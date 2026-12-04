@@ -26,7 +26,7 @@ public final class ClientEvents {
     public static final KeyMapping CAST_SECONDARY = new KeyMapping("key.arcaneguilds.cast_secondary",
         InputConstants.Type.KEYSYM, 88, CATEGORY);
     private static final Component MANA = Component.translatable("hud.arcaneguilds.mana");
-    private static final Component DAMAGE = Component.translatable("hud.arcaneguilds.damage");
+    private static final Component POWER = Component.translatable("hud.arcaneguilds.damage");
     private static final Component JEWEL = Component.translatable("hud.arcaneguilds.jewel");
     private static final Element[] ELEMENTS = Element.values();
     private static final MagicType[] TYPES = MagicType.values();
@@ -50,14 +50,14 @@ public final class ClientEvents {
         Component progress = atCap ? Component.translatable("hud.arcaneguilds.max_level")
             : Component.translatable("hud.arcaneguilds.xp", level.training() % MageLevel.POINTS_PER_LEVEL, MageLevel.POINTS_PER_LEVEL);
         Component mana = Component.literal((int) stats.mana() + "/" + (int) stats.maxMana());
-        Component damage = Component.literal("+" + level.damageBonusPercent() + "%");
+        Component power = Component.literal(Integer.toString(level.power()));
         Component jewel = Component.literal(Integer.toString(stats.jewel()));
 
         Font font = client.font;
         int width = Math.max(100, font.width(identity));
         width = Math.max(width, font.width(heading) + 12 + font.width(progress));
         width = Math.max(width, font.width(MANA) + 12 + font.width(mana));
-        width = Math.max(width, font.width(DAMAGE) + 12 + font.width(damage));
+        width = Math.max(width, font.width(POWER) + 12 + font.width(power));
         width = Math.max(width, font.width(JEWEL) + 12 + font.width(jewel));
         int x = 6;
         int y = Math.max(6, graphics.guiHeight() / 4 - 34);
@@ -73,7 +73,7 @@ public final class ClientEvents {
             / (float) MageLevel.POINTS_PER_LEVEL, accent);
         row(graphics, font, left, right, y + 35, MANA, mana, 0xFFBFE6FF);
         bar(graphics, left, right, y + 45, stats.maxMana() > 0 ? stats.mana() / stats.maxMana() : 0, 0xFF67CFFF);
-        row(graphics, font, left, right, y + 51, DAMAGE, damage, 0xFFFFFFFF);
+        row(graphics, font, left, right, y + 51, POWER, power, 0xFFFFFFFF);
         row(graphics, font, left, right, y + 62, JEWEL, jewel, 0xFFFFDA84);
     }
 

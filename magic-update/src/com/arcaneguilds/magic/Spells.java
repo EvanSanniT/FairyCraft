@@ -13,6 +13,7 @@ import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -28,12 +29,16 @@ import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class Spells {
+    private static final ParticleOptions STONE_CHIPS = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.TUFF.defaultBlockState());
+    private static final ParticleOptions ICE_CHIPS = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState());
+
     private Spells() {}
 
     public static String spellKey(Element element, int slot) {
@@ -141,7 +146,7 @@ public final class Spells {
 
     private static boolean flame(ServerPlayer player, boolean holder, int tier) {
         List<LivingEntity> hits = line(player, holder ? 20 + 2 * tier : 18 + 2 * tier,
-            holder ? 2 + (tier == 2 ? 1 : 0) : 1, ParticleTypes.FLAME);
+            holder ? 2 + (tier == 2 ? 1 : 0) : 1);
         player.playSound(SoundEvents.BLAZE_SHOOT, 0.8f, 1.1f);
         boolean success = false;
         for (LivingEntity hit : hits) {
@@ -160,7 +165,7 @@ public final class Spells {
         double radius = holder ? 6 + tier : 3.5 + 0.5 * tier;
         List<LivingEntity> targets = holder ? cone(player, radius, 0.55, 4 + tier) : around(player, radius, 5 + tier);
         if (holder) {
-            trace(player, player.getEyePosition().add(player.getLookAngle().scale(radius)), ParticleTypes.FLAME);
+            fan(player, radius, 0.55);
         } else {
             ring(player, player.position(), radius, ParticleTypes.FLAME);
         }
@@ -178,7 +183,7 @@ public final class Spells {
     }
 
     private static boolean waterJet(ServerPlayer player, boolean holder, int tier) {
-        List<LivingEntity> targets = line(player, (holder ? 16 : 18) + 2 * tier, 1, ParticleTypes.SPLASH);
+        List<LivingEntity> targets = line(player, (holder ? 16 : 18) + 2 * tier, 1);
         if (targets.isEmpty()) {
             return false;
         }
@@ -199,6 +204,7 @@ public final class Spells {
         boolean success = false;
         for (ServerPlayer ally : allies(player, radius)) {
             success |= ally.getHealth() < ally.getMaxHealth() || ally.isOnFire();
+            motes(player, ally, ParticleTypes.FALLING_WATER, 12);
             ally.heal((holder ? 3 : 5) + tier);
             ally.clearFire();
             if (holder) {
@@ -212,10 +218,10 @@ public final class Spells {
     }
 
     private static boolean gale(ServerPlayer player, boolean holder, int tier) {
-        List<LivingEntity> targets = holder ? line(player, 16 + 2 * tier, 2 + tier, ParticleTypes.CLOUD)
+        List<LivingEntity> targets = holder ? line(player, 16 + 2 * tier, 2 + tier)
             : cone(player, 6 + tier, 0.5, 5 + tier);
         if (!holder) {
-            trace(player, rayEnd(player, 6 + tier), ParticleTypes.CLOUD);
+            fan(player, 6 + tier, 0.5);
         }
         boolean success = false;
         for (LivingEntity hit : targets) {
@@ -233,6 +239,7 @@ public final class Spells {
         if (holder) {
             move(player, direction.scale(0.9 + 0.1 * tier).add(0, 0.35, 0));
             for (ServerPlayer ally : allies(player, 4 + tier)) {
+                motes(player, ally, ParticleTypes.CLOUD, 6);
                 ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60 + tier * 20, 0));
                 ally.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 60 + tier * 20, 0));
             }
@@ -246,9 +253,9 @@ public final class Spells {
 
     private static boolean stoneSpike(ServerPlayer player, boolean holder, int tier) {
         List<LivingEntity> targets = holder ? cone(player, 6 + tier, 0.6, 3 + tier)
-            : line(player, 16 + 2 * tier, 1, ParticleTypes.CRIT);
+            : line(player, 16 + 2 * tier, 1);
         if (holder) {
-            trace(player, rayEnd(player, 6 + tier), ParticleTypes.CRIT);
+            fan(player, 6 + tier, 0.6);
         }
         boolean success = false;
         for (LivingEntity hit : targets) {
@@ -269,23 +276,25 @@ public final class Spells {
         boolean inCombat = !around(player, 12, 1).isEmpty();
         if (holder) {
             for (ServerPlayer ally : allies(player, 4 + tier)) {
+                motes(player, ally, STONE_CHIPS, 14);
                 ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 80 + 20 * tier, 0));
             }
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 45, 0));
         } else {
+            motes(player, player, STONE_CHIPS, 18);
             player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 55 + 15 * tier, 1));
         }
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.4f, 1.3f);
-        ring(player, player.position(), holder ? 4 + tier : 1.2, ParticleTypes.CRIT);
+        ring(player, player.position(), holder ? 4 + tier : 1.2, STONE_CHIPS);
         return inCombat;
     }
 
     private static boolean lightning(ServerPlayer player, boolean holder, int tier) {
         if (!holder) {
-            List<LivingEntity> targets = line(player, 23 + 2 * tier, 1, ParticleTypes.ELECTRIC_SPARK);
+            List<LivingEntity> targets = line(player, 23 + 2 * tier, 1);
             return !targets.isEmpty() && hurt(player, targets.getFirst(), 7 + tier);
         }
-        List<LivingEntity> initial = line(player, 19 + 2 * tier, 1, ParticleTypes.ELECTRIC_SPARK);
+        List<LivingEntity> initial = line(player, 19 + 2 * tier, 1);
         if (initial.isEmpty() || !hurt(player, initial.getFirst(), 5 + tier)) {
             return false;
         }
@@ -296,7 +305,7 @@ public final class Spells {
                 && origin.distanceTo(target) <= radius && origin.hasLineOfSight(target) && player.hasLineOfSight(target))
             .stream().sorted(Comparator.comparingDouble(origin::distanceToSqr)).limit(1 + tier).forEach(target -> {
                 hurt(player, target, 2 + tier);
-                sparks(player.serverLevel(), origin.getEyePosition(), target.getEyePosition(), ParticleTypes.ELECTRIC_SPARK);
+                CastCircles.trail(player, origin.getEyePosition(), target.getEyePosition());
             });
         return true;
     }
@@ -313,6 +322,7 @@ public final class Spells {
             }
             return success;
         }
+        CastCircles.trail(player, player.getEyePosition(), rayEnd(player, 3));
         move(player, horizontalLook(player).scale(1.05 + 0.18 * tier).add(0, 0.12, 0));
         player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 35 + tier * 12, 0));
         ring(player, player.position(), 0.9, ParticleTypes.ELECTRIC_SPARK);
@@ -321,9 +331,9 @@ public final class Spells {
 
     private static boolean frost(ServerPlayer player, boolean holder, int tier) {
         List<LivingEntity> targets = holder ? cone(player, 6 + tier, 0.62, 2 + tier)
-            : line(player, 19 + 2 * tier, 1, ParticleTypes.SNOWFLAKE);
+            : line(player, 19 + 2 * tier, 1);
         if (holder) {
-            trace(player, rayEnd(player, 6 + tier), ParticleTypes.SNOWFLAKE);
+            fan(player, 6 + tier, 0.62);
         }
         boolean success = false;
         for (LivingEntity target : targets) {
@@ -369,6 +379,8 @@ public final class Spells {
         BlockState state = ModRegistry.SHAPED_ICE.get().defaultBlockState();
         for (BlockPos pos : cells) {
             if (level.setBlockAndUpdate(pos, state)) {
+                level.sendParticles(ICE_CHIPS, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5,
+                    6, 0.34, 0.22, 0.34, 0.04);
                 level.scheduleTick(pos, state.getBlock(), (holder ? 140 : 100) + 10 * tier);
             }
         }
@@ -376,8 +388,21 @@ public final class Spells {
     }
 
     private static boolean hurt(ServerPlayer player, LivingEntity target, float damage) {
-        MageLevel level = player.getData(ModRegistry.MAGIC).mageLevel();
-        return target.hurt(player.damageSources().indirectMagic(player, player), damage * (1f + level.damageBonusPercent() / 100f));
+        MagicData data = player.getData(ModRegistry.MAGIC);
+        if (!target.hurt(player.damageSources().indirectMagic(player, player), data.mageLevel().spellDamage(damage))) {
+            return false;
+        }
+        ParticleOptions impact = switch (data.element()) {
+            case FIRE -> ParticleTypes.FLAME;
+            case WATER -> ParticleTypes.SPLASH;
+            case WIND -> ParticleTypes.CLOUD;
+            case EARTH -> STONE_CHIPS;
+            case LIGHTNING -> ParticleTypes.ELECTRIC_SPARK;
+            case ICE -> ICE_CHIPS;
+            case NONE -> ParticleTypes.CRIT;
+        };
+        motes(player, target, impact, 8 + data.mageLevel().level());
+        return true;
     }
 
     private static void push(LivingEntity entity, Vec3 from, double strength) {
@@ -401,7 +426,7 @@ public final class Spells {
             ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation();
     }
 
-    private static List<LivingEntity> line(ServerPlayer player, double range, int limit, ParticleOptions particle) {
+    private static List<LivingEntity> line(ServerPlayer player, double range, int limit) {
         ServerLevel level = player.serverLevel();
         Vec3 start = player.getEyePosition();
         Vec3 end = rayEnd(player, range);
@@ -422,7 +447,7 @@ public final class Spells {
                 visualEnd = hit.getLocation();
             }
         }
-        trace(player, visualEnd, particle);
+        CastCircles.trail(player, start, visualEnd);
         return targets;
     }
 
@@ -464,15 +489,21 @@ public final class Spells {
         return entity instanceof Enemy;
     }
 
-    private static void trace(ServerPlayer player, Vec3 end, ParticleOptions particle) {
-        sparks(player.serverLevel(), player.getEyePosition(), end, particle);
+    private static void motes(ServerPlayer player, LivingEntity target, ParticleOptions particle, int count) {
+        player.serverLevel().sendParticles(particle, target.getX(), target.getY(0.55), target.getZ(),
+            count, target.getBbWidth() * 0.4, target.getBbHeight() * 0.22, target.getBbWidth() * 0.4, 0.055);
     }
 
-    private static void sparks(ServerLevel level, Vec3 from, Vec3 end, ParticleOptions particle) {
-        int points = Math.clamp((int) from.distanceTo(end), 1, 16);
-        for (int i = 1; i <= points; i++) {
-            Vec3 point = from.lerp(end, (double) i / points);
-            level.sendParticles(particle, point.x, point.y, point.z, 1, 0.02, 0.02, 0.02, 0);
+    private static void fan(ServerPlayer player, double range, double arc) {
+        Vec3 start = player.getEyePosition();
+        Vec3 forward = player.getLookAngle();
+        Vec3 right = Vec3.directionFromRotation(0, player.getYRot() + 90);
+        for (int i = -1; i <= 1; i++) {
+            double angle = i * Math.acos(arc);
+            Vec3 direction = forward.scale(Math.cos(angle)).add(right.scale(Math.sin(angle)));
+            Vec3 end = player.serverLevel().clip(new ClipContext(start, start.add(direction.scale(range)),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation();
+            CastCircles.trail(player, start, end);
         }
     }
 
@@ -480,7 +511,7 @@ public final class Spells {
         for (int i = 0; i < 16; i++) {
             double angle = Math.PI * i / 8;
             player.serverLevel().sendParticles(particle, center.x + radius * Math.cos(angle), center.y + 0.2,
-                center.z + radius * Math.sin(angle), 1, 0, 0.1, 0, 0);
+                center.z + radius * Math.sin(angle), 3, 0.05, 0.12, 0.05, 0.015);
         }
     }
 

@@ -25,6 +25,10 @@ public final class CastCircleParticle extends TextureSheetParticle {
     @SubscribeEvent
     public static void providers(RegisterParticleProvidersEvent event) {
         for (Element element : Element.choosable()) {
+            event.registerSpecial(CastCircles.trailOf(element), (type, level, x, y, z, dx, dy, dz) -> {
+                SpellTrail.draw(level, new Vec3(x, y, z), new Vec3(dx, dy, dz), element);
+                return null;
+            });
             event.registerSpriteSet(CastCircles.of(element), sprites -> (type, level, x, y, z, dx, dy, dz) ->
                 new CastCircleParticle(level, x, y, z, new Vec3(dx, dy, dz), sprites, element));
         }
