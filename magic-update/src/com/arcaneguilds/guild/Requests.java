@@ -12,11 +12,13 @@ import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -34,12 +36,12 @@ public final class Requests {
         new Job(Items.AMETHYST_SHARD, 8, 4), new Job(Items.ENDER_PEARL, 2, 6), new Job(Items.BLAZE_ROD, 3, 6),
         new Job(Items.HONEY_BOTTLE, 4, 4)
     );
-    private static final Map<UUID, Long> lastBoardUse = new HashMap<>();
+    private static final Map<UUID, BoardAccess> lastBoardUse = new HashMap<>();
 
     private Requests() {}
 
     public static long today(ServerPlayer player) {
-        return player.serverLevel().getDayTime() / 24000L;
+        return player.server.overworld().getDayTime() / 24000L;
     }
 
     public static List<Job> jobsFor(long day) {
@@ -48,13 +50,13 @@ public final class Requests {
         return shuffled.subList(0, PER_DAY);
     }
 
-    public static void showBoard(ServerPlayer player) {
+    public static void showBoard(ServerPlayer player, BlockPos pos) {
         GuildData data = GuildData.get(player.server);
         if (data.of(player.getUUID()) == null) {
             player.sendSystemMessage(Component.translatable("message.arcaneguilds.board.no_guild").withStyle(ChatFormatting.GRAY));
             return;
         }
-        lastBoardUse.put(player.getUUID(), player.serverLevel().getGameTime());
+        lastBoardUse.put(player.getUUID(), new BoardAccess(player.serverLevel(), pos.immutable(), player.serverLevel().getGameTime()));
         long day = today(player);
         player.sendSystemMessage(Component.translatable("message.arcaneguilds.board.title", day + 1)
             .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
@@ -76,6 +78,22 @@ public final class Requests {
             }
             player.sendSystemMessage(line);
         }
+        DefenseRequests.showOffer(player, data, day);
+        SilverContracts.showOffer(player);
+    }
+
+    static BlockPos openBoard(ServerPlayer player) {
+        BoardAccess access = lastBoardUse.get(player.getUUID());
+        ServerLevel level = player.serverLevel();
+        if (access == null || access.level() != level || level.getGameTime() - access.opened() > BOARD_WINDOW_TICKS
+            || !access.pos().closerToCenterThan(player.position(), 8) || !isBoard(level, access.pos())) {
+            return null;
+        }
+        return access.pos();
+    }
+
+    static boolean isBoard(ServerLevel level, BlockPos pos) {
+        return level.isLoaded(pos) && level.getBlockState(pos).is(ModRegistry.REQUEST_BOARD.get());
     }
 
     public static Component turnIn(ServerPlayer player, int index) {
@@ -84,8 +102,7 @@ public final class Requests {
         if (guild == null) {
             return Component.translatable("message.arcaneguilds.board.no_guild");
         }
-        Long last = lastBoardUse.get(player.getUUID());
-        if (last == null || player.serverLevel().getGameTime() - last > BOARD_WINDOW_TICKS) {
+        if (openBoard(player) == null) {
             return Component.translatable("message.arcaneguilds.board.too_far");
         }
         if (index < 0 || index >= PER_DAY) {
@@ -108,15 +125,20 @@ public final class Requests {
         }
         data.markCompleted(player.getUUID(), day, index);
         data.addFame(guild, 1);
-        MagicData magic = player.getData(ModRegistry.MAGIC);
-        magic.growMaxMana(MANA_REWARD);
-        magic.earnJewel(job.emeralds());
-        MagicTraining.rewardRequest(player, magic);
-        player.setData(ModRegistry.MAGIC, magic);
-        ModNetwork.sync(player);
+        MagicData magic = rewardMage(player, job.emeralds(), MANA_REWARD);
         player.sendSystemMessage(Component.translatable("message.arcaneguilds.board.complete", job.emeralds(),
             guild.name, (int) magic.maxMana()).withStyle(ChatFormatting.GREEN));
         return null;
+    }
+
+    static MagicData rewardMage(ServerPlayer player, int jewel, float mana) {
+        MagicData magic = player.getData(ModRegistry.MAGIC);
+        magic.growMaxMana(mana);
+        magic.earnJewel(jewel);
+        MagicTraining.rewardRequest(player, magic);
+        player.setData(ModRegistry.MAGIC, magic);
+        ModNetwork.sync(player);
+        return magic;
     }
 
     public static void forget(UUID player) {
@@ -124,4 +146,6 @@ public final class Requests {
     }
 
     public record Job(Item item, int count, int emeralds) {}
+
+    private record BoardAccess(ServerLevel level, BlockPos pos, long opened) {}
 }

@@ -5,8 +5,11 @@ import com.arcaneguilds.magic.Element;
 import com.arcaneguilds.magic.MagicData;
 import com.arcaneguilds.magic.MagicType;
 import com.arcaneguilds.magic.Spells;
+import com.arcaneguilds.magic.Waylight;
+import com.arcaneguilds.guild.DefenseRequests;
 import com.arcaneguilds.guild.GuildData;
 import com.arcaneguilds.guild.Requests;
+import com.arcaneguilds.guild.SilverContracts;
 import com.arcaneguilds.network.ModNetwork.SyncMagic;
 import com.arcaneguilds.registry.ModRegistry;
 import com.mojang.authlib.GameProfile;
@@ -25,8 +28,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -102,7 +109,8 @@ public class MagicTrainingTests {
         var data = player.getData(ModRegistry.MAGIC);
         data.choose(MagicType.HOLDER, Element.ICE);
         GuildData.get(player.server).create("Wallet-" + player.getUUID(), player.getUUID());
-        Requests.showBoard(player);
+        var board = helper.absolutePos(new BlockPos(1, 1, 1));
+        openBoard(player, board);
         var jobs = Requests.jobsFor(Requests.today(player));
         int balance = 0;
         for (int slot = 0; slot < 2; slot++) {
@@ -150,7 +158,8 @@ public class MagicTrainingTests {
     private static ServerPlayer survivalPlayer(GameTestHelper helper) {
         var level = helper.getLevel();
         var server = level.getServer();
-        var profile = new GameProfile(UUID.randomUUID(), "magic-test-player");
+        UUID id = UUID.randomUUID();
+        var profile = new GameProfile(id, "Mage" + id.toString().substring(0, 8));
         var cookie = CommonListenerCookie.createInitial(profile, false);
         var player = new ServerPlayer(server, level, profile, cookie.clientInformation());
         var connection = new Connection(PacketFlow.SERVERBOUND);
@@ -158,5 +167,67 @@ public class MagicTrainingTests {
         server.getPlayerList().placeNewPlayer(connection, player, cookie);
         player.setGameMode(GameType.SURVIVAL);
         return player;
+    }
+
+    @GameTest(template = "empty", batch = "board-defense", timeoutTicks = 400)
+    public static void coOpDefenseAndSilverContract(GameTestHelper helper) {
+        var leader = survivalPlayer(helper);
+        var ally = survivalPlayer(helper);
+        var leaderData = leader.getData(ModRegistry.MAGIC);
+        var allyData = ally.getData(ModRegistry.MAGIC);
+        leaderData.choose(MagicType.HOLDER, Element.ICE);
+        allyData.choose(MagicType.CASTER, Element.WATER);
+        GuildData guilds = GuildData.get(leader.server);
+        var guild = guilds.create("Defense-" + leader.getUUID(), leader.getUUID());
+        guilds.addMember(guild, ally.getUUID());
+        var board = helper.absolutePos(new BlockPos(3, 1, 3));
+        var level = helper.getLevel();
+        for (int x = -6; x <= 6; x++) {
+            for (int z = -6; z <= 6; z++) {
+                level.setBlockAndUpdate(board.offset(x, -1, z), Blocks.STONE.defaultBlockState());
+            }
+        }
+        openBoard(leader, board);
+        openBoard(ally, board);
+        helper.assertTrue(SilverContracts.buy(leader) != null, "Contract opened before a successful defense");
+        helper.assertTrue(DefenseRequests.join(leader) == null && DefenseRequests.join(ally) == null, "Guildmates could not form a party");
+        helper.runAfterDelay(205, () -> {
+            var raiders = level.getEntitiesOfClass(Mob.class, new AABB(board).inflate(16),
+                mob -> mob.getTags().contains("arcaneguilds.defense_mob"));
+            helper.assertTrue(raiders.size() == 3, "A two-mage defense should spawn three raiders");
+            raiders.forEach(mob -> mob.setNoAi(true));
+            helper.runAfterDelay(45, () -> {
+                raiders.forEach(mob -> mob.hurt(leader.damageSources().playerAttack(leader), 100f));
+                helper.runAfterDelay(2, () -> {
+                    helper.assertTrue(leaderData.hasCompletedDefense() && allyData.hasCompletedDefense()
+                        && leaderData.jewel() == 12 && allyData.jewel() == 12 && guild.fame == 2,
+                        "Both participating guildmates should earn credit and Jewel exactly once");
+                    helper.assertTrue(DefenseRequests.join(leader) != null, "Defense could be claimed again the same day");
+                    helper.assertTrue(SilverContracts.buy(ally) != null, "Caster could sign the Holder contract");
+                    helper.assertTrue(SilverContracts.buy(leader) == null && leaderData.jewel() == 0
+                        && leaderData.hasSilverContract(), "Holder should be able to spend Jewel on the key");
+                    helper.assertTrue(SilverContracts.buy(leader) != null, "The board sold a duplicate key");
+                    leader.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModRegistry.SILVER_STAR_KEY.get()));
+                    float mana = leaderData.mana();
+                    helper.assertTrue(Waylight.summon(leader) && leaderData.mana() == mana - Waylight.MANA,
+                        "The key did not summon Waylight and spend mana");
+                    helper.assertTrue(ally.hasEffect(MobEffects.NIGHT_VISION), "Waylight did not help a nearby guildmate");
+                    helper.assertTrue(!Waylight.summon(leader), "Waylight could be cast twice during cooldown");
+                    var saved = MagicData.CODEC.encodeStart(NbtOps.INSTANCE, leaderData).getOrThrow();
+                    var loaded = MagicData.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
+                    helper.assertTrue(loaded.hasSilverContract() && loaded.hasCompletedDefense()
+                        && loaded.silverCooldownLeft(leader.server.overworld().getGameTime()) > 0,
+                        "Defense, contract, or summon cooldown was lost on reload");
+                    helper.succeed();
+                });
+            });
+        });
+    }
+
+    private static void openBoard(ServerPlayer player, BlockPos board) {
+        player.serverLevel().setBlockAndUpdate(board, ModRegistry.REQUEST_BOARD.get().defaultBlockState());
+        player.moveTo(Vec3.atBottomCenterOf(board.north()));
+        player.setNoGravity(true);
+        Requests.showBoard(player, board);
     }
 }

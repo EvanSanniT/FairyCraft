@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "arcaneguilds:item/golden_star_key" }
+}

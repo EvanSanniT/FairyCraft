@@ -21,9 +21,12 @@ public final class MagicData {
         Codec.LONG.optionalFieldOf("secondary_cooldown", 0L).forGetter(data -> data.cooldownUntil[1]),
         Codec.LONG.optionalFieldOf("primary_practice_after", 0L).forGetter(data -> data.practiceAfter[0]),
         Codec.LONG.optionalFieldOf("secondary_practice_after", 0L).forGetter(data -> data.practiceAfter[1]),
-        Codec.INT.optionalFieldOf("jewel", 0).forGetter(MagicData::jewel)
+        Codec.INT.optionalFieldOf("jewel", 0).forGetter(MagicData::jewel),
+        Codec.BOOL.optionalFieldOf("defense_completed", false).forGetter(MagicData::hasCompletedDefense),
+        Codec.BOOL.optionalFieldOf("silver_contract", false).forGetter(MagicData::hasSilverContract),
+        Codec.LONG.optionalFieldOf("silver_cooldown", 0L).forGetter(data -> data.silverCooldown)
     ).apply(builder, (type, element, mana, maximum, primary, secondary, firstCooldown, secondCooldown,
-                     firstPractice, secondPractice, jewel) -> {
+                     firstPractice, secondPractice, jewel, defenseCompleted, silverContract, silverCooldown) -> {
         MagicData data = new MagicData(MagicType.byName(type), Element.byName(element), mana, maximum);
         data.experience[0] = Math.clamp(primary, 0, MASTER_XP);
         data.experience[1] = Math.clamp(secondary, 0, MASTER_XP);
@@ -33,6 +36,9 @@ public final class MagicData {
         data.practiceAfter[1] = secondPractice;
         data.mana = Math.clamp(mana, 0f, data.maxMana());
         data.jewel = Math.max(0, jewel);
+        data.defenseCompleted = defenseCompleted;
+        data.silverContract = silverContract;
+        data.silverCooldown = Math.max(0L, silverCooldown);
         return data;
     }));
 
@@ -41,6 +47,9 @@ public final class MagicData {
     private float mana;
     private float baseMaxMana;
     private int jewel;
+    private boolean defenseCompleted;
+    private boolean silverContract;
+    private long silverCooldown;
     private final int[] experience = new int[2];
     private final long[] cooldownUntil = new long[2];
     private final long[] practiceAfter = new long[2];
@@ -62,6 +71,21 @@ public final class MagicData {
     public float maxMana() { return baseMaxMana + mageLevel().manaBonus(); }
     public MageLevel mageLevel() { return new MageLevel(experience[0] + experience[1]); }
     public int jewel() { return jewel; }
+
+    public boolean trySpendJewel(int amount) {
+        if (amount < 0 || jewel < amount) {
+            return false;
+        }
+        jewel -= amount;
+        return true;
+    }
+
+    public boolean hasCompletedDefense() { return defenseCompleted; }
+    public void completeDefense() { defenseCompleted = true; }
+    public boolean hasSilverContract() { return silverContract; }
+    public void signSilverContract() { silverContract = true; }
+    public long silverCooldownLeft(long time) { return Math.max(0, silverCooldown - time); }
+    public void startSilverCooldown(long time, int ticks) { silverCooldown = time + ticks; }
 
     public void earnJewel(int amount) {
         if (amount > 0) {

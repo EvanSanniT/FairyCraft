@@ -44,7 +44,7 @@ public final class Spells {
     }
 
     static String kitKey(MagicData data, int slot) {
-        return "kit." + spellKey(data.element(), slot) + "." + data.type().name().toLowerCase(Locale.ROOT);
+        return SpellSpec.key(data.type(), data.element(), slot);
     }
 
     public static void cast(ServerPlayer player, int slot) {
@@ -59,7 +59,7 @@ public final class Spells {
         if (MagicTraining.hasPendingCast(player) || !canCast(player, data, slot)) {
             return;
         }
-        Spell spell = spell(data, slot);
+        SpellSpec spell = SpellSpec.of(data.type(), data.element(), slot);
         if (spell.windup() != 0) {
             MagicTraining.beginCast(player, data, slot, spell.windup());
         } else {
@@ -86,7 +86,7 @@ public final class Spells {
                 String.format(Locale.ROOT, "%.1f", remaining / 20.0));
             return false;
         }
-        if (!player.isCreative() && data.mana() < spell(data, slot).mana()) {
+        if (!player.isCreative() && data.mana() < SpellSpec.of(data.type(), data.element(), slot).mana()) {
             message(player, "message.arcaneguilds.no_mana");
             return false;
         }
@@ -98,7 +98,7 @@ public final class Spells {
         if (!player.isAlive() || player.isSpectator() || !data.hasChosen() || !canCast(player, data, slot)) {
             return;
         }
-        Spell spell = spell(data, slot);
+        SpellSpec spell = SpellSpec.of(data.type(), data.element(), slot);
         boolean holder = data.type() == MagicType.HOLDER;
         int tier = data.tier(slot);
         List<BlockPos> wall = List.of();
@@ -138,25 +138,6 @@ public final class Spells {
         }
         player.setData(ModRegistry.MAGIC, data);
         ModNetwork.sync(player);
-    }
-
-    private static Spell spell(MagicData data, int slot) {
-        boolean holder = data.type() == MagicType.HOLDER;
-        return switch (data.element()) {
-            case FIRE -> slot == 0 ? new Spell(holder ? 17 : 12, holder ? 20 : 14, 0)
-                : new Spell(holder ? 30 : 25, holder ? 110 : 85, holder ? 8 : 0);
-            case WATER -> slot == 0 ? new Spell(holder ? 14 : 10, holder ? 20 : 14, 0)
-                : new Spell(holder ? 37 : 32, holder ? 200 : 160, holder ? 8 : 0);
-            case WIND -> slot == 0 ? new Spell(holder ? 16 : 14, holder ? 22 : 20, 0)
-                : new Spell(holder ? 27 : 20, holder ? 150 : 100, holder ? 8 : 0);
-            case EARTH -> slot == 0 ? new Spell(holder ? 21 : 15, holder ? 34 : 26, 0)
-                : new Spell(holder ? 34 : 27, holder ? 280 : 220, 0);
-            case LIGHTNING -> slot == 0 ? new Spell(holder ? 29 : 23, holder ? 68 : 48, 0)
-                : new Spell(holder ? 23 : 16, holder ? 104 : 65, holder ? 8 : 0);
-            case ICE -> slot == 0 ? new Spell(holder ? 17 : 12, holder ? 23 : 15, 0)
-                : new Spell(holder ? 30 : 24, holder ? 240 : 200, holder ? 12 : 0);
-            case NONE -> throw new IllegalArgumentException("A spell requires an element");
-        };
     }
 
     private static boolean flame(ServerPlayer player, boolean holder, int tier) {
@@ -509,6 +490,4 @@ public final class Spells {
     static void message(ServerPlayer player, String key, Object... args) {
         player.displayClientMessage(Component.translatable(key, args).withStyle(ChatFormatting.GRAY), true);
     }
-
-    private record Spell(int mana, int cooldown, int windup) {}
 }

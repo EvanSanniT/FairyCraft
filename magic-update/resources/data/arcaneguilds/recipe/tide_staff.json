@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [ " GO", " SG", "S  " ],
+  "key": {
+    "O": { "item": "minecraft:prismarine_crystals" },
+    "G": { "item": "minecraft:gold_nugget" },
+    "S": { "item": "minecraft:stick" }
+  },
+  "result": { "id": "arcaneguilds:tide_staff", "count": 1 }
+}

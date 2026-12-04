@@ -1,0 +1,195 @@
+package com.arcaneguilds.guild;
+
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.saveddata.SavedData;
+
+public class GuildData extends SavedData {
+   private static final String FILE = "arcaneguilds_guilds";
+   private static final Factory<GuildData> FACTORY = new Factory<>(GuildData::new, GuildData::load, null);
+   private final Map<String, GuildData.Guild> guilds = new LinkedHashMap<>();
+   private final Map<UUID, GuildData.Guild> byPlayer = new HashMap<>();
+   private final Map<UUID, Set<String>> completedRequests = new HashMap<>();
+
+   public static GuildData get(MinecraftServer server) {
+      return server.overworld().getDataStorage().computeIfAbsent(FACTORY, FILE);
+   }
+
+   public Collection<GuildData.Guild> all() {
+      return this.guilds.values();
+   }
+
+   public GuildData.Guild byName(String name) {
+      return this.guilds.get(name.toLowerCase(Locale.ROOT));
+   }
+
+   public GuildData.Guild of(UUID player) {
+      return this.byPlayer.get(player);
+   }
+
+   public boolean sameGuild(UUID a, UUID b) {
+      GuildData.Guild g = this.byPlayer.get(a);
+      return g != null && g == this.byPlayer.get(b);
+   }
+
+   public GuildData.Guild create(String name, UUID leader) {
+      GuildData.Guild g = new GuildData.Guild(name, leader);
+      this.guilds.put(name.toLowerCase(Locale.ROOT), g);
+      this.byPlayer.put(leader, g);
+      this.setDirty();
+      return g;
+   }
+
+   public void addMember(GuildData.Guild g, UUID player) {
+      g.members.add(player);
+      g.invites.remove(player);
+      this.byPlayer.put(player, g);
+      this.setDirty();
+   }
+
+   public void removeMember(GuildData.Guild g, UUID player) {
+      g.members.remove(player);
+      this.byPlayer.remove(player);
+      if (g.members.isEmpty()) {
+         this.guilds.remove(g.name.toLowerCase(Locale.ROOT));
+      } else if (g.leader.equals(player)) {
+         g.leader = g.members.iterator().next();
+      }
+
+      this.setDirty();
+   }
+
+   public void disband(GuildData.Guild g) {
+      for (UUID m : g.members) {
+         this.byPlayer.remove(m);
+      }
+
+      this.guilds.remove(g.name.toLowerCase(Locale.ROOT));
+      this.setDirty();
+   }
+
+   public void addFame(GuildData.Guild g, int amount) {
+      g.fame += amount;
+      this.setDirty();
+   }
+
+   public void changed() {
+      this.setDirty();
+   }
+
+   public boolean hasCompleted(UUID player, long day, int index) {
+      Set<String> done = this.completedRequests.get(player);
+      return done != null && done.contains(day + ":" + index);
+   }
+
+   public void markCompleted(UUID player, long day, int index) {
+      Set<String> done = this.completedRequests.computeIfAbsent(player, k -> new HashSet<>());
+      done.removeIf(s -> !s.startsWith(day + ":"));
+      done.add(day + ":" + index);
+      this.setDirty();
+   }
+
+   @Override
+   public CompoundTag save(CompoundTag tag, Provider registries) {
+      ListTag list = new ListTag();
+
+      for (GuildData.Guild g : this.guilds.values()) {
+         CompoundTag gt = new CompoundTag();
+         gt.putString("name", g.name);
+         gt.putUUID("leader", g.leader);
+         gt.putString("color", g.color.getName());
+         gt.putInt("fame", g.fame);
+         ListTag members = new ListTag();
+
+         for (UUID m : g.members) {
+            members.add(NbtUtils.createUUID(m));
+         }
+
+         gt.put("members", members);
+         list.add(gt);
+      }
+
+      tag.put("guilds", list);
+      CompoundTag done = new CompoundTag();
+      this.completedRequests.forEach((uuid, set) -> {
+         ListTag l = new ListTag();
+
+         for (String s : set) {
+            l.add(StringTag.valueOf(s));
+         }
+
+         done.put(uuid.toString(), l);
+      });
+      tag.put("completed", done);
+      return tag;
+   }
+
+   public static GuildData load(CompoundTag tag, Provider registries) {
+      GuildData data = new GuildData();
+
+      for (Tag t : tag.getList("guilds", 10)) {
+         CompoundTag gt = (CompoundTag)t;
+         GuildData.Guild g = new GuildData.Guild(gt.getString("name"), gt.getUUID("leader"));
+         ChatFormatting color = ChatFormatting.getByName(gt.getString("color"));
+         if (color != null) {
+            g.color = color;
+         }
+
+         g.fame = gt.getInt("fame");
+
+         for (Tag m : gt.getList("members", 11)) {
+            g.members.add(NbtUtils.loadUUID(m));
+         }
+
+         data.guilds.put(g.name.toLowerCase(Locale.ROOT), g);
+
+         for (UUID m : g.members) {
+            data.byPlayer.put(m, g);
+         }
+      }
+
+      CompoundTag done = tag.getCompound("completed");
+
+      for (String key : done.getAllKeys()) {
+         Set<String> set = new HashSet<>();
+
+         for (Tag s : done.getList(key, 8)) {
+            set.add(s.getAsString());
+         }
+
+         data.completedRequests.put(UUID.fromString(key), set);
+      }
+
+      return data;
+   }
+
+   public static class Guild {
+      public final String name;
+      public UUID leader;
+      public final Set<UUID> members = new LinkedHashSet<>();
+      public ChatFormatting color = ChatFormatting.LIGHT_PURPLE;
+      public int fame;
+      public final Set<UUID> invites = new HashSet<>();
+
+      Guild(String name, UUID leader) {
+         this.name = name;
+         this.leader = leader;
+         this.members.add(leader);
+      }
+   }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [ "WPW", "PFP", "WPW" ],
+  "key": {
+    "W": { "tag": "minecraft:planks" },
+    "P": { "item": "minecraft:paper" },
+    "F": { "item": "minecraft:feather" }
+  },
+  "result": { "id": "arcaneguilds:request_board", "count": 1 }
+}

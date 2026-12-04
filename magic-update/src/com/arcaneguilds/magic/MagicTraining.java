@@ -82,6 +82,7 @@ public final class MagicTraining {
             player.sendSystemMessage(Component.translatable("message.arcaneguilds.training.progress",
                 Component.translatable(key), rank(tier), data.experience(slot), next).withStyle(ChatFormatting.AQUA));
             player.sendSystemMessage(Component.translatable(key + ".desc").withStyle(ChatFormatting.GRAY));
+            player.sendSystemMessage(SpellSpec.of(data.type(), data.element(), slot).timing().copy().withStyle(ChatFormatting.GRAY));
         }
         player.sendSystemMessage(Component.translatable("message.arcaneguilds.training.howto").withStyle(ChatFormatting.GRAY));
         return 1;
