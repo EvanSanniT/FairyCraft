@@ -155,6 +155,67 @@ public class MagicTrainingTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void waterAndIceChainExtendsSlow(GameTestHelper helper) {
+        checkChain(helper, Element.WATER, Element.ICE, 12, true);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 120)
+    public static void waterAndIceWindowExpires(GameTestHelper helper) {
+        checkChain(helper, Element.WATER, Element.ICE, 60, false);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void windAndFireChainAddsKnockback(GameTestHelper helper) {
+        checkChain(helper, Element.WIND, Element.FIRE, 12, true);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 120)
+    public static void expiredWindDoesNotBoostFire(GameTestHelper helper) {
+        checkChain(helper, Element.WIND, Element.FIRE, 60, false);
+    }
+
+    private static void checkChain(GameTestHelper helper, Element setup, Element finish, int delay, boolean expected) {
+        var first = survivalPlayer(helper);
+        var second = survivalPlayer(helper);
+        var guilds = GuildData.get(first.server);
+        guilds.addMember(guilds.create("Chain" + first.getUUID(), first.getUUID()), second.getUUID());
+        first.getData(ModRegistry.MAGIC).choose(MagicType.CASTER, setup);
+        second.getData(ModRegistry.MAGIC).choose(MagicType.CASTER, finish);
+        var origin = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(0, 1, 0)));
+        first.setNoGravity(true);
+        second.setNoGravity(true);
+        first.moveTo(origin);
+        second.moveTo(origin.add(1, 0, 0));
+        var target = helper.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(0, 1, 4));
+        var start = target.position();
+        target.setNoGravity(true);
+        first.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition().subtract(0, 0.25, 0));
+        Spells.cast(first, 0);
+        helper.assertTrue(first.getData(ModRegistry.MAGIC).experience(0) == 1, "Setup spell should hit");
+        target.setDeltaMovement(Vec3.ZERO);
+        helper.runAfterDelay(delay, () -> {
+            target.moveTo(start);
+            target.setDeltaMovement(Vec3.ZERO);
+            second.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition().subtract(0, 0.25, 0));
+            Spells.cast(second, 0);
+            helper.assertTrue(second.getData(ModRegistry.MAGIC).experience(0) == 1, "Finisher should hit");
+            if (finish == Element.ICE) {
+                var slow = target.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+                helper.assertTrue(slow != null && slow.getDuration() == (expected ? 40 : 20),
+                    "Only active Soaked should extend the slow");
+            } else {
+                helper.assertTrue((target.getDeltaMovement().horizontalDistance() > 0.8) == expected,
+                    "Only active Windborne should add the Fire knockback");
+            }
+            if (expected) {
+                String key = finish == Element.ICE ? "arcaneguilds.soaked_until" : "arcaneguilds.windborne_until";
+                helper.assertTrue(!target.getPersistentData().contains(key), "Finisher should consume the setup");
+            }
+            helper.succeed();
+        });
+    }
+
     private static ServerPlayer survivalPlayer(GameTestHelper helper) {
         var level = helper.getLevel();
         var server = level.getServer();
