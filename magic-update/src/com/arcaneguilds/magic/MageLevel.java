@@ -17,7 +17,11 @@ public record MageLevel(int training) {
         return 5 * (level() - 1);
     }
 
-    public int damageBonusPercent() {
-        return 2 * (level() - 1);
+    public int power() {
+        return 100 + 8 * (level() - 1);
+    }
+
+    public float spellDamage(float rankedBaseDamage) {
+        return rankedBaseDamage * power() / 100f;
     }
 }

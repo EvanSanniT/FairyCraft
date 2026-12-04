@@ -150,8 +150,31 @@ public class MagicTrainingTests {
         player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition().subtract(0, 0.3, 0));
         float initialHealth = target.getHealth();
         Spells.cast(player, 0);
-        helper.assertTrue(Math.abs(initialHealth - target.getHealth() - 3.06f) < 0.001f,
-            "Level 2 should deal 2% extra damage with the untrained water jet");
+        helper.assertTrue(Math.abs(initialHealth - target.getHealth() - 3.24f) < 0.001f,
+            "Level 2 should deal 8% extra damage with the untrained water jet");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void masterHolderPowerScalesPiercingHits(GameTestHelper helper) {
+        var player = survivalPlayer(helper);
+        var data = player.getData(ModRegistry.MAGIC);
+        data.choose(MagicType.HOLDER, Element.FIRE);
+        for (int i = 0; i < MagicData.MASTER_XP; i++) {
+            data.study(0);
+            data.study(1);
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModRegistry.EMBER_STAFF.get()));
+        Vec3 from = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(0, 1, 0)));
+        player.moveTo(from.x, from.y, from.z, 0, 0);
+        var first = helper.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(0, 1, 2));
+        var second = helper.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(0, 1, 4));
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, second.getEyePosition().subtract(0, 0.15, 0));
+        Spells.cast(player, 0);
+        for (var target : java.util.List.of(first, second)) {
+            helper.assertTrue(Math.abs(target.getMaxHealth() - target.getHealth() - 10.32f) < 0.001f,
+                "Each pierced enemy should take the Master base of 6 scaled by 172 Power");
+        }
         helper.succeed();
     }
 

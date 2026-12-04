@@ -42,7 +42,7 @@ public final class TrainingChecks {
         require(data.jewel() == 0 && data.mageLevel().level() == 1, "Existing character starts with an empty wallet");
         data.study(1);
         require(data.mageLevel().level() == 2 && data.maxMana() == 125, "First level combines both spells");
-        require(data.mageLevel().damageBonusPercent() == 2, "First spell damage bonus");
+        require(data.mageLevel().power() == 108, "First spell damage bonus");
         data.earnJewel(19);
         data.regen(200);
         var saved = MagicData.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
@@ -54,7 +54,7 @@ public final class TrainingChecks {
             restored.study(1);
         }
         require(restored.mageLevel().level() == 10 && restored.maxMana() == 165
-            && restored.mageLevel().damageBonusPercent() == 18, "Maximum level bonuses");
+            && restored.mageLevel().power() == 172, "Maximum level bonuses");
         restored.reset();
         require(restored.jewel() == 19 && restored.mageLevel().level() == 1 && restored.maxMana() == 100,
             "Magic reset preserves the wallet and clears training bonuses");

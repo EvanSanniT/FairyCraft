@@ -26,7 +26,7 @@ public final class ModNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("4");
+        var registrar = event.registrar("5");
         registrar.playToClient(OpenChoice.TYPE, OpenChoice.CODEC,
             (msg, ctx) -> ctx.enqueueWork(ClientPayloads::openChoice));
         registrar.playToClient(SyncMagic.TYPE, SyncMagic.CODEC,
