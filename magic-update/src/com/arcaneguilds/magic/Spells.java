@@ -34,9 +34,6 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class Spells {
-    private static final String SOAKED_UNTIL = "arcaneguilds.soaked_until";
-    private static final String COMBO_READY = "arcaneguilds.ice_combo_ready";
-
     private Spells() {}
 
     public static String spellKey(Element element, int slot) {
@@ -129,7 +126,7 @@ public final class Spells {
             case WIND -> slot == 0 ? gale(player, holder, tier) : windMovement(player, holder, tier);
             case EARTH -> slot == 0 ? stoneSpike(player, holder, tier) : stoneSkin(player, holder, tier);
             case LIGHTNING -> slot == 0 ? lightning(player, holder, tier) : sparkStep(player, holder, tier);
-            case ICE -> slot == 0 ? frost(player, holder, tier, now) : placeIce(player, wall, holder, tier);
+            case ICE -> slot == 0 ? frost(player, holder, tier) : placeIce(player, wall, holder, tier);
             case NONE -> false;
         };
         if (practiced && !player.isCreative()) {
@@ -150,6 +147,9 @@ public final class Spells {
         for (LivingEntity hit : hits) {
             if (hurt(player, hit, (holder ? 4 : 5) + tier)) {
                 hit.igniteForSeconds(2 + tier);
+                if (SpellChain.CINDERLIFT.finish(player, hit)) {
+                    push(hit, player.position(), 1.25);
+                }
                 success = true;
             }
         }
@@ -169,7 +169,8 @@ public final class Spells {
         for (LivingEntity hit : targets) {
             if (hurt(player, hit, 4 + tier)) {
                 hit.igniteForSeconds((holder ? 3 : 2) + tier);
-                push(hit, player.position(), holder ? 0.5 : 0.9);
+                double strength = holder ? 0.5 : 0.9;
+                push(hit, player.position(), strength + (SpellChain.CINDERLIFT.finish(player, hit) ? 1.25 : 0));
                 success = true;
             }
         }
@@ -188,7 +189,7 @@ public final class Spells {
         hit.clearFire();
         Vec3 source = holder ? hit.position().add(hit.position().subtract(player.position())) : player.position();
         push(hit, source, 1 + 0.2 * tier);
-        hit.getPersistentData().putLong(SOAKED_UNTIL, clock(player) + 60);
+        SpellChain.RIMELOCK.prime(player, hit);
         return true;
     }
 
@@ -220,6 +221,7 @@ public final class Spells {
         for (LivingEntity hit : targets) {
             if (hurt(player, hit, (holder ? 3 : 2) + tier)) {
                 push(hit, player.position(), (holder ? 1 : 1.6) + 0.2 * tier);
+                SpellChain.CINDERLIFT.prime(player, hit);
                 success = true;
             }
         }
@@ -317,7 +319,7 @@ public final class Spells {
         return true;
     }
 
-    private static boolean frost(ServerPlayer player, boolean holder, int tier, long now) {
+    private static boolean frost(ServerPlayer player, boolean holder, int tier) {
         List<LivingEntity> targets = holder ? cone(player, 6 + tier, 0.62, 2 + tier)
             : line(player, 19 + 2 * tier, 1, ParticleTypes.SNOWFLAKE);
         if (holder) {
@@ -328,14 +330,7 @@ public final class Spells {
             if (!hurt(player, target, (holder ? 3 : 5) + tier)) {
                 continue;
             }
-            var status = target.getPersistentData();
-            boolean combo = status.getLong(SOAKED_UNTIL) > now && status.getLong(COMBO_READY) <= now;
-            if (combo) {
-                status.remove(SOAKED_UNTIL);
-                status.putLong(COMBO_READY, now + 80);
-                player.serverLevel().sendParticles(ParticleTypes.SNOWFLAKE, target.getX(), target.getEyeY(), target.getZ(),
-                    14, 0.3, 0.3, 0.3, 0.05);
-            }
+            boolean combo = SpellChain.RIMELOCK.finish(player, target);
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,
                 20 + 8 * tier + (combo ? 20 : 0), tier == 2 ? 1 : 0));
             success = true;

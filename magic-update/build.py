@@ -10,7 +10,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-VERSION = "0.5.0-preview.1"
+VERSION = "0.5.0-preview.2"
 LOADER = "21.1.268"
 
 

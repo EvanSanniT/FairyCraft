@@ -2,11 +2,11 @@
 
 FairyCraft is a Minecraft 1.21.1 RPG modpack for NeoForge 21.1.268. Its Arcane Guilds mod lets you join a guild, choose Caster or Holder magic, and train an elemental specialty.
 
-## Play 0.5.0-preview.1
+## Play 0.5.0-preview.2
 
-- **CurseForge** — Download the [client modpack ZIP](releases/0.5.0-preview.1/FairyCraft-0.5.0-preview.1-CurseForge.zip) and keep it zipped. In the CurseForge desktop app, open **Minecraft → Import → Choose .zip file**. Select the downloaded file, then click **Play** on the FairyCraft profile.
-- **Dedicated server** — Extract the [server ZIP](releases/0.5.0-preview.1/FairyCraft-0.5.0-preview.1-Server.zip) and follow the [server setup instructions](magic-update/SERVER.md). Everyone who joins uses the matching client pack.
-- **Manual install** — Put the [mod JAR](releases/0.5.0-preview.1/arcaneguilds-0.5.0-preview.1.jar) in the `mods` folder of a matching NeoForge instance.
+- **CurseForge** — Download the [client modpack ZIP](releases/0.5.0-preview.2/FairyCraft-0.5.0-preview.2-CurseForge.zip) and keep it zipped. In the CurseForge desktop app, open **Minecraft → Import → Choose .zip file**. Select the downloaded file, then click **Play** on the FairyCraft profile.
+- **Dedicated server** — Extract the [server ZIP](releases/0.5.0-preview.2/FairyCraft-0.5.0-preview.2-Server.zip) and follow the [server setup instructions](magic-update/SERVER.md). Everyone who joins uses the matching client pack.
+- **Manual install** — Put the [mod JAR](releases/0.5.0-preview.2/arcaneguilds-0.5.0-preview.2.jar) in the `mods` folder of a matching NeoForge instance.
 
 ## Train your magic
 
@@ -20,7 +20,11 @@ The translucent panel on the left shows your magic type and element, mage level,
 
 ![A level 2 Water Caster with 16 Jewel after completing five guild requests](magic-update/mage-hud.png)
 
-Water magic can soak a target so an Ice spell can slow it for longer. Two guildmates can use the combo together. Caster and Holder kits draw on the different ways Gray shapes ice, Lucy uses magical tools, and Wendy protects teammates. The request board follows the series’ use of guild jobs to bring different mages together. [Gray](https://www.fairytail100yq.com/character/gray-fullbuster.html) · [Lucy](https://www.fairytail100yq.com/character/lucy-heartfilia.html) · [Wendy](https://www.fairytail100yq.com/character/wendy-marvell.html) · [Kodansha series overview](https://licensing.kodansha.com/title/fairy-tail/)
+Water primaries release a moving ripple. Ice primaries break their circle into four shards that fly along the cast.
+
+Two mages can chain successful hits on the same enemy. **Rimelock** starts with a Water primary. An Ice primary within three seconds adds one second to its slow. **Cinderlift** starts with a Wind primary. Either Fire spell within three seconds adds knockback away from the Fire mage. The action bar shows the opening and confirms the finisher. Each chain has its own four-second lockout on that enemy.
+
+Caster and Holder kits draw on the different ways Gray shapes ice, Lucy uses magical tools, and Wendy protects teammates. The request board follows the series’ use of guild jobs to bring different mages together. [Gray](https://www.fairytail100yq.com/character/gray-fullbuster.html) · [Lucy](https://www.fairytail100yq.com/character/lucy-heartfilia.html) · [Wendy](https://www.fairytail100yq.com/character/wendy-marvell.html) · [Kodansha series overview](https://licensing.kodansha.com/title/fairy-tail/)
 
 ## Defend a guild board
 
@@ -33,4 +37,4 @@ Water magic can soak a target so an Ice spell can slow it for longer. Two guildm
 
 The mod builds from [Java source](magic-update/src) and [resources](magic-update/resources). The missing base classes were recovered from the 0.3.0 release JAR, which included the original 0.1.0 classes. The build also runs checks for legacy saves, spell ranks, and cooldowns. [Fairy Tail research and design notes](docs/magic-research.md)
 
-Install Java 21, Python 3, a local NeoForge 21.1.268 server and client, and [ECJ 3.42.0](https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.42.0/ecj-3.42.0.jar). Build from the repository root with `python magic-update/build.py <neoforge-server-folder> <neoforge-client-folder> <ecj.jar>`. The resulting archives go into `releases/0.5.0-preview.1`.
+Install Java 21, Python 3, a local NeoForge 21.1.268 server and client, and [ECJ 3.42.0](https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.42.0/ecj-3.42.0.jar). Build from the repository root with `python magic-update/build.py <neoforge-server-folder> <neoforge-client-folder> <ecj.jar>`. The resulting archives go into `releases/0.5.0-preview.2`.

@@ -113,7 +113,7 @@
   "message.arcaneguilds.training.title": "%s %s · Spell training",
   "message.arcaneguilds.training.progress": "%s · %s · %s/%s training",
   "message.arcaneguilds.training.upgrade": "%s reached %s. Your spell grew stronger.",
-  "message.arcaneguilds.training.howto": "Practice with useful casts and turn in guild requests to improve your spells. Adept unlocks at 12 training and Master at 36.",
+  "message.arcaneguilds.training.howto": "Practice with useful casts and turn in guild requests to improve your spells. Adept unlocks at 12 training and Master at 36. Chain Water into Ice to extend a slow, or Wind into Fire for knockback. Land the follow-up within 3 seconds.",
   "message.arcaneguilds.training.charging": "Charging %s…",
   "message.arcaneguilds.training.interrupted": "Your cast was interrupted.",
   "message.arcaneguilds.training.wall_blocked": "There is no clear space for your ice wall.",
@@ -203,5 +203,9 @@
   "message.arcaneguilds.silver.cooldown": "Waylight can return in %ss.",
   "message.arcaneguilds.silver.summoned": "Waylight will reveal nearby threats for eight seconds.",
   "tooltip.arcaneguilds.silver.spirit": "Summon Waylight to mark nearby threats and grant your guild night vision.",
-  "tooltip.arcaneguilds.silver.cost": "%s mana • %ss cooldown • main hand"
+  "tooltip.arcaneguilds.silver.cost": "%s mana • %ss cooldown • main hand",
+  "chain.arcaneguilds.rimelock.ready": "%s is Soaked • land an Ice primary within 3s",
+  "chain.arcaneguilds.rimelock.landed": "Rimelock • %s slowed for longer",
+  "chain.arcaneguilds.cinderlift.ready": "%s is Windborne • land a Fire spell within 3s",
+  "chain.arcaneguilds.cinderlift.landed": "Cinderlift • %s knocked back"
 }
