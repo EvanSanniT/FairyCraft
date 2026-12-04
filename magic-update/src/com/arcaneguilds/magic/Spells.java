@@ -62,6 +62,7 @@ public final class Spells {
         SpellSpec spell = SpellSpec.of(data.type(), data.element(), slot);
         if (spell.windup() != 0) {
             MagicTraining.beginCast(player, data, slot, spell.windup());
+            CastCircles.show(player, data, slot, true);
         } else {
             finish(player, slot);
         }
@@ -121,6 +122,7 @@ public final class Spells {
         }
         long now = clock(player);
         data.startCooldown(slot, now, spell.cooldown());
+        CastCircles.show(player, data, slot, false);
         boolean practiced = switch (data.element()) {
             case FIRE -> slot == 0 ? flame(player, holder, tier) : burst(player, holder, tier);
             case WATER -> slot == 0 ? waterJet(player, holder, tier) : mend(player, holder, tier);
