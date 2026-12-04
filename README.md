@@ -2,15 +2,15 @@
 
 FairyCraft is a Minecraft 1.21.1 RPG modpack for NeoForge 21.1.268. Its Arcane Guilds mod lets you join a guild, choose Caster or Holder magic, and train an elemental specialty.
 
-## Play 0.5.0-preview.3
+## Play 0.5.3
 
-- **CurseForge** — Download the [client modpack ZIP](releases/0.5.0-preview.3/FairyCraft-0.5.0-preview.3-CurseForge.zip) and keep it zipped. In the CurseForge desktop app, open **Minecraft → Import → Choose .zip file**. Select the downloaded file, then click **Play** on the FairyCraft profile.
-- **Dedicated server** — Extract the [server ZIP](releases/0.5.0-preview.3/FairyCraft-0.5.0-preview.3-Server.zip) and follow the [server setup instructions](magic-update/SERVER.md). Everyone who joins uses the matching client pack.
-- **Manual install** — Put the [mod JAR](releases/0.5.0-preview.3/arcaneguilds-0.5.0-preview.3.jar) in the `mods` folder of a matching NeoForge instance.
+- **CurseForge** — Download the [client modpack ZIP](releases/0.5.3/FairyCraft-0.5.3-CurseForge.zip) and keep it zipped. In the CurseForge desktop app, open **Minecraft → Import → Choose .zip file**. Select the downloaded file, then click **Play** on the FairyCraft profile.
+- **Dedicated server** — Extract the [server ZIP](releases/0.5.3/FairyCraft-0.5.3-Server.zip) and follow the [server setup instructions](magic-update/SERVER.md). Everyone who joins uses the matching client pack.
+- **Manual install** — Put the [mod JAR](releases/0.5.3/arcaneguilds-0.5.3.jar) in the `mods` folder of a matching NeoForge instance.
 
 ## Train your magic
 
-In the casting preview, each element has an original animated circle. Primary spells project it along your aim. Secondary spells open it at your feet. Holder windups gather a smaller circle near your staff before release.
+Each element has an original animated circle. Primary spells project it along your aim. Secondary spells open it at your feet. Holder windups gather a smaller circle near your staff before release.
 
 Choose Fire, Water, Wind, Earth, Lightning, or Ice. Each element has a two-spell Caster kit and a distinct two-spell Holder kit. The awakening screen previews the exact kit, mana costs, and casting times. Use **Z** and **X** to cast, or use right-click and sneak-right-click with a matching staff in your main hand as a Holder. Some Holder spells need a brief charge.
 
@@ -50,4 +50,4 @@ Choose an element and how you channel it at awakening. The two techniques and th
 
 The mod builds from [Java source](magic-update/src) and [resources](magic-update/resources). The missing base classes were recovered from the 0.3.0 release JAR, which included the original 0.1.0 classes. The build also runs checks for legacy saves, spell ranks, and cooldowns. [Fairy Tail research and design notes](docs/magic-research.md)
 
-Install Java 21, Python 3, a local NeoForge 21.1.268 server and client, and [ECJ 3.42.0](https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.42.0/ecj-3.42.0.jar). Build from the repository root with `python magic-update/build.py <neoforge-server-folder> <neoforge-client-folder> <ecj.jar>`. The resulting archives go into `releases/0.5.0-preview.3`.
+Install Java 21, Python 3, a local NeoForge 21.1.268 server and client, and [ECJ 3.42.0](https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.42.0/ecj-3.42.0.jar). Build from the repository root with `python magic-update/build.py <neoforge-server-folder> <neoforge-client-folder> <ecj.jar>`. The resulting archives go into `releases/0.5.3`.
