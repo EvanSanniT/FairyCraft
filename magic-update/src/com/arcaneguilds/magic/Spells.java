@@ -398,7 +398,8 @@ public final class Spells {
     }
 
     private static boolean hurt(ServerPlayer player, LivingEntity target, float damage) {
-        return target.hurt(player.damageSources().indirectMagic(player, player), damage);
+        MageLevel level = player.getData(ModRegistry.MAGIC).mageLevel();
+        return target.hurt(player.damageSources().indirectMagic(player, player), damage * (1f + level.damageBonusPercent() / 100f));
     }
 
     private static void push(LivingEntity entity, Vec3 from, double strength) {

@@ -12,14 +12,14 @@ from zipfile import ZIP_DEFLATED, ZipFile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 OLD_VERSION = "0.1.0"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 LOADER = "21.1.268"
 BASE_HASH = "6f5419e0720fe88249034308110a788bfc5741bb476ba37cc4e2e9fff3815e2c"
 LANG = "assets/arcaneguilds/lang/en_us.json"
 MOD_INFO = "META-INF/neoforge.mods.toml"
 
 
-def build(server: Path, compiler: Path):
+def build(server: Path, client: Path, compiler: Path):
     old = ROOT / "releases" / OLD_VERSION
     base = old / f"arcaneguilds-{OLD_VERSION}.jar"
     if hashlib.sha256(base.read_bytes()).hexdigest() != BASE_HASH:
@@ -30,8 +30,14 @@ def build(server: Path, compiler: Path):
     universal = neo / f"neoforge-{LOADER}-universal.jar"
     if not patched.is_file() or not universal.is_file():
         raise ValueError(f"Install NeoForge {LOADER} into the supplied server folder first")
+    client_libs = client / "libraries"
+    patched_client = client_libs / "net/neoforged/neoforge" / LOADER / f"neoforge-{LOADER}-client.jar"
+    mapped_client = sorted((client_libs / "net/minecraft/client").glob("1.21.1-*/*-srg.jar"))
+    if not patched_client.is_file() or len(mapped_client) != 1:
+        raise ValueError(f"Install NeoForge {LOADER} into the supplied Minecraft client folder first")
     classpath = os.pathsep.join(map(str, dict.fromkeys([
-        base, patched, universal, *sorted(libraries.rglob("*.jar"))
+        base, patched_client, patched, universal, *mapped_client, *sorted(libraries.rglob("*.jar")),
+        *sorted(client_libs.rglob("*.jar"))
     ])))
     sources = sorted((HERE / "src").rglob("*.java"))
     with tempfile.TemporaryDirectory() as tmp:
@@ -89,6 +95,7 @@ def build(server: Path, compiler: Path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("neoforge_server", type=lambda value: Path(value).resolve())
+    parser.add_argument("neoforge_client", type=lambda value: Path(value).resolve())
     parser.add_argument("ecj_jar", type=lambda value: Path(value).resolve())
     args = parser.parse_args()
-    build(args.neoforge_server, args.ecj_jar)
+    build(args.neoforge_server, args.neoforge_client, args.ecj_jar)

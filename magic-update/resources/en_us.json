@@ -75,5 +75,13 @@
   "kit.spell.arcaneguilds.ice.0.holder": "Rime Fan",
   "kit.spell.arcaneguilds.ice.0.holder.desc": "Slow multiple enemies and consume Soaked on each. Training increases the possible targets and reach.",
   "kit.spell.arcaneguilds.ice.1.holder": "Angled Ice Wall",
-  "kit.spell.arcaneguilds.ice.1.holder.desc": "Charge a wall that covers two sides. Mastery adds width and depth."
+  "kit.spell.arcaneguilds.ice.1.holder.desc": "Charge a wall that covers two sides. Mastery adds width and depth.",
+  "hud.arcaneguilds.level": "Mage Lv. %s",
+  "hud.arcaneguilds.xp": "%s/%s XP",
+  "hud.arcaneguilds.max_level": "MAX",
+  "hud.arcaneguilds.mana": "Mana",
+  "hud.arcaneguilds.damage": "Spell damage",
+  "hud.arcaneguilds.jewel": "Jewel",
+  "message.arcaneguilds.board.job": "Bring %1$s %2$s → %3$s emeralds + %3$s Jewel",
+  "message.arcaneguilds.board.complete": "Request complete! +%1$s emeralds, +%1$s Jewel and +1 fame for %2$s. Max mana: %3$s."
 }

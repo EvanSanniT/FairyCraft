@@ -5,8 +5,12 @@ import com.arcaneguilds.magic.Element;
 import com.arcaneguilds.magic.MagicData;
 import com.arcaneguilds.magic.MagicType;
 import com.arcaneguilds.magic.Spells;
+import com.arcaneguilds.guild.GuildData;
+import com.arcaneguilds.guild.Requests;
+import com.arcaneguilds.network.ModNetwork.SyncMagic;
 import com.arcaneguilds.registry.ModRegistry;
 import com.mojang.authlib.GameProfile;
+import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.UUID;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -90,6 +94,57 @@ public class MagicTrainingTests {
             helper.assertTrue(data.mana() == data.maxMana() && data.experience(1) == 0, "Interrupted spell trained or spent mana");
             helper.succeed();
         });
+    }
+
+    @GameTest(template = "empty")
+    public static void guildRewardsSyncToWalletOnce(GameTestHelper helper) {
+        var player = survivalPlayer(helper);
+        var data = player.getData(ModRegistry.MAGIC);
+        data.choose(MagicType.HOLDER, Element.ICE);
+        GuildData.get(player.server).create("Wallet-" + player.getUUID(), player.getUUID());
+        Requests.showBoard(player);
+        var jobs = Requests.jobsFor(Requests.today(player));
+        int balance = 0;
+        for (int slot = 0; slot < 2; slot++) {
+            var job = jobs.get(slot);
+            helper.assertTrue(Requests.turnIn(player, slot) != null && data.jewel() == balance,
+                "An incomplete request paid Jewel");
+            player.getInventory().add(new ItemStack(job.item(), job.count()));
+            helper.assertTrue(Requests.turnIn(player, slot) == null, "A completed job was rejected");
+            balance += job.emeralds();
+            helper.assertTrue(Requests.turnIn(player, slot) != null && data.jewel() == balance,
+                "Wallet should credit each completed job exactly once");
+        }
+        var buffer = Unpooled.buffer();
+        try {
+            SyncMagic.CODEC.encode(buffer, SyncMagic.from(data));
+            var displayed = SyncMagic.CODEC.decode(buffer);
+            helper.assertTrue(displayed.jewel() == balance && displayed.training() == 4 && displayed.maxMana() == 104
+                && displayed.mana() == data.mana() && displayed.magicType() == MagicType.HOLDER.ordinal()
+                && displayed.element() == Element.ICE.ordinal(), "HUD packet must match the player's saved stats");
+        } finally {
+            buffer.release();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void mageLevelIncreasesActualSpellDamage(GameTestHelper helper) {
+        var player = survivalPlayer(helper);
+        var data = player.getData(ModRegistry.MAGIC);
+        data.choose(MagicType.CASTER, Element.WATER);
+        for (int i = 0; i < 8; i++) {
+            data.study(1);
+        }
+        Vec3 from = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(0, 1, 0)));
+        player.moveTo(from.x, from.y, from.z, 0, 0);
+        var target = helper.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(0, 1, 4));
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition().subtract(0, 0.3, 0));
+        float initialHealth = target.getHealth();
+        Spells.cast(player, 0);
+        helper.assertTrue(Math.abs(initialHealth - target.getHealth() - 3.06f) < 0.001f,
+            "Level 2 should deal 2% extra damage with the untrained water jet");
+        helper.succeed();
     }
 
     private static ServerPlayer survivalPlayer(GameTestHelper helper) {

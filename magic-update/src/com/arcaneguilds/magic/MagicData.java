@@ -14,15 +14,16 @@ public final class MagicData {
         Codec.STRING.optionalFieldOf("type", "NONE").forGetter(data -> data.type.name()),
         Codec.STRING.optionalFieldOf("element", "NONE").forGetter(data -> data.element.name()),
         Codec.FLOAT.optionalFieldOf("mana", START_MAX_MANA).forGetter(MagicData::mana),
-        Codec.FLOAT.optionalFieldOf("max_mana", START_MAX_MANA).forGetter(MagicData::maxMana),
+        Codec.FLOAT.optionalFieldOf("max_mana", START_MAX_MANA).forGetter(data -> data.baseMaxMana),
         Codec.INT.optionalFieldOf("primary_xp", 0).forGetter(data -> data.experience(0)),
         Codec.INT.optionalFieldOf("secondary_xp", 0).forGetter(data -> data.experience(1)),
         Codec.LONG.optionalFieldOf("primary_cooldown", 0L).forGetter(data -> data.cooldownUntil[0]),
         Codec.LONG.optionalFieldOf("secondary_cooldown", 0L).forGetter(data -> data.cooldownUntil[1]),
         Codec.LONG.optionalFieldOf("primary_practice_after", 0L).forGetter(data -> data.practiceAfter[0]),
-        Codec.LONG.optionalFieldOf("secondary_practice_after", 0L).forGetter(data -> data.practiceAfter[1])
+        Codec.LONG.optionalFieldOf("secondary_practice_after", 0L).forGetter(data -> data.practiceAfter[1]),
+        Codec.INT.optionalFieldOf("jewel", 0).forGetter(MagicData::jewel)
     ).apply(builder, (type, element, mana, maximum, primary, secondary, firstCooldown, secondCooldown,
-                     firstPractice, secondPractice) -> {
+                     firstPractice, secondPractice, jewel) -> {
         MagicData data = new MagicData(MagicType.byName(type), Element.byName(element), mana, maximum);
         data.experience[0] = Math.clamp(primary, 0, MASTER_XP);
         data.experience[1] = Math.clamp(secondary, 0, MASTER_XP);
@@ -30,13 +31,16 @@ public final class MagicData {
         data.cooldownUntil[1] = secondCooldown;
         data.practiceAfter[0] = firstPractice;
         data.practiceAfter[1] = secondPractice;
+        data.mana = Math.clamp(mana, 0f, data.maxMana());
+        data.jewel = Math.max(0, jewel);
         return data;
     }));
 
     private MagicType type;
     private Element element;
     private float mana;
-    private float maxMana;
+    private float baseMaxMana;
+    private int jewel;
     private final int[] experience = new int[2];
     private final long[] cooldownUntil = new long[2];
     private final long[] practiceAfter = new long[2];
@@ -48,14 +52,22 @@ public final class MagicData {
     public MagicData(MagicType type, Element element, float mana, float maxMana) {
         this.type = type;
         this.element = element;
-        this.maxMana = maxMana;
-        this.mana = Math.min(mana, maxMana);
+        this.baseMaxMana = Math.clamp(maxMana, START_MAX_MANA, MANA_CAP);
+        this.mana = Math.clamp(mana, 0, this.baseMaxMana);
     }
 
     public MagicType type() { return type; }
     public Element element() { return element; }
     public float mana() { return mana; }
-    public float maxMana() { return maxMana; }
+    public float maxMana() { return baseMaxMana + mageLevel().manaBonus(); }
+    public MageLevel mageLevel() { return new MageLevel(experience[0] + experience[1]); }
+    public int jewel() { return jewel; }
+
+    public void earnJewel(int amount) {
+        if (amount > 0) {
+            jewel = (int) Math.min(Integer.MAX_VALUE, (long) jewel + amount);
+        }
+    }
     public int experience(int slot) { return experience[slot]; }
 
     public boolean hasChosen() {
@@ -65,12 +77,12 @@ public final class MagicData {
     public void choose(MagicType type, Element element) {
         this.type = type;
         this.element = element;
-        mana = maxMana;
+        mana = maxMana();
     }
 
     public void reset() {
         choose(MagicType.NONE, Element.NONE);
-        maxMana = START_MAX_MANA;
+        baseMaxMana = START_MAX_MANA;
         mana = START_MAX_MANA;
         for (int slot = 0; slot < 2; slot++) {
             experience[slot] = 0;
@@ -80,7 +92,7 @@ public final class MagicData {
     }
 
     public void regen(float amount) {
-        mana = Math.min(maxMana, mana + amount);
+        mana = Math.min(maxMana(), mana + amount);
     }
 
     public boolean trySpend(float amount) {
@@ -92,7 +104,7 @@ public final class MagicData {
     }
 
     public void growMaxMana(float amount) {
-        maxMana = Math.min(MANA_CAP, maxMana + amount);
+        baseMaxMana = Math.min(MANA_CAP, baseMaxMana + amount);
     }
 
     public boolean onCooldown(int slot, long time) {

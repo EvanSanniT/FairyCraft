@@ -110,6 +110,7 @@ public final class Requests {
         data.addFame(guild, 1);
         MagicData magic = player.getData(ModRegistry.MAGIC);
         magic.growMaxMana(MANA_REWARD);
+        magic.earnJewel(job.emeralds());
         MagicTraining.rewardRequest(player, magic);
         player.setData(ModRegistry.MAGIC, magic);
         ModNetwork.sync(player);
