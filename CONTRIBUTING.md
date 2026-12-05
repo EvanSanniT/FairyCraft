@@ -19,6 +19,10 @@
 3. Open a PR that says `Closes #<issue>`. Squash-merge once the area owner approves. Changes to shared core code (registry, network, events, `ArcaneGuilds.java`, build) need a look from both people.
 4. Keep `main` playable. Bump the network protocol when client and server must update together.
 
+## Versions
+
+FairyCraft stays below 1.0 until the project is finished: **1.0.0 is the final release.** Every release from 0.8.0 on bumps the last number: 0.8.1, 0.8.2, 0.8.3, and so on. Use the same number in the mod version, the git tag (`v0.8.1`) and the GitHub Release title. Bump the network protocol separately whenever clients and server must update together. Older releases (0.1.0 to 0.8.0) keep their original numbers.
+
 ## Releases
 
 Built JARs and ZIPs are not committed. `build.py` writes them to `releases/<version>/` (git-ignored); attach them to a GitHub Release tagged `v<version>`. Past builds are published by the **Publish archived releases** workflow.
