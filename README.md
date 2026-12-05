@@ -34,13 +34,27 @@ Create a guild with `/guild create <name>`, invite with `/guild invite <player>`
 
 Return to the hall to collect. Crewmates who missed the delivery collect on their next visit. Guild Request Boards also offer daily deliveries and a co-op defense.
 
+## Repository map
+
+| Path | What it is | Owner |
+| --- | --- | --- |
+| `magic-update/` | All mod source today (Java, resources, art, `build.py`). Moves to `common/`, `neoforge/`, `fabric/` and `tools/` in the multi-loader work ([#6](https://github.com/EvanSanniT/FairyCraft/issues/6)). | shared |
+| `magic-update/src/com/arcaneguilds/magic/`, `client/` | Schools, spells, Ledger | @EvanSanniT |
+| `magic-update/src/com/arcaneguilds/guild/`, `port/` | Guilds, Bellwake port, jobs, Jewel | @bmichel32 |
+| `docs/magic/` | Magic research and the [Codex implementation plan](docs/magic/codex-implementation-plan.md) | @EvanSanniT |
+| `docs/guilds/`, `docs/terraforming/` | Guild and terraforming plans | @bmichel32 |
+| `.github/` | CODEOWNERS, issue template, workflows | shared |
+| [Releases](https://github.com/EvanSanniT/FairyCraft/releases) | Downloadable client and server builds (not stored in the code) | shared |
+
+The mod's internal id is `arcaneguilds` (its first name); FairyCraft is the pack and repository name.
+
 ## Team
 
 | Area | Owner | Tracking issue |
 | --- | --- | --- |
-| Magic: schools, spells, Ledger | Evan | [#3](https://github.com/EvanSanniT/FairyCraft/issues/3) |
-| Guilds: guilds, Bellwake, jobs, Jewel | Collaborator | [#4](https://github.com/EvanSanniT/FairyCraft/issues/4) |
-| Terraforming: terrain, worldgen | Collaborator | [#5](https://github.com/EvanSanniT/FairyCraft/issues/5) |
+| Magic: schools, spells, Ledger | [@EvanSanniT](https://github.com/EvanSanniT) | [#3](https://github.com/EvanSanniT/FairyCraft/issues/3) |
+| Guilds: guilds, Bellwake, jobs, Jewel | [@bmichel32](https://github.com/bmichel32) | [#4](https://github.com/EvanSanniT/FairyCraft/issues/4) |
+| Terraforming: terrain, worldgen | [@bmichel32](https://github.com/bmichel32) | [#5](https://github.com/EvanSanniT/FairyCraft/issues/5) |
 | Multi-loader build (NeoForge + Fabric) | Shared | [#6](https://github.com/EvanSanniT/FairyCraft/issues/6) |
 
 Branch naming, labels and review rules are in [CONTRIBUTING.md](CONTRIBUTING.md). Area docs live in [docs/magic](docs/magic), [docs/guilds](docs/guilds) and [docs/terraforming](docs/terraforming).

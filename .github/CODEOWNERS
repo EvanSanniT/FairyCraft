@@ -1,9 +1,7 @@
 # Who reviews what. Later rules win.
-# TODO: replace @EvanSanniT on the guilds and terraforming lines with the
-# collaborator's GitHub handle once they are added to the repository.
 
 # Shared core and build: reviewed by both
-*                                             @EvanSanniT
+*                                             @EvanSanniT @bmichel32
 
 # Paths under /common/ are the post-multi-loader layout (docs/magic/codex-implementation-plan.md, Phase A).
 
@@ -15,18 +13,18 @@
 /common/src/main/java/com/arcaneguilds/magic/ @EvanSanniT
 /tools/art/                                   @EvanSanniT
 
-# Guilds (collaborator)
-/magic-update/src/com/arcaneguilds/guild/     @EvanSanniT
-/magic-update/src/com/arcaneguilds/port/      @EvanSanniT
-/magic-update/resources/data/arcaneguilds/function/port/ @EvanSanniT
-/magic-update/resources/data/arcaneguilds/dimension/     @EvanSanniT
-/docs/guilds/                                 @EvanSanniT
-/common/src/main/java/com/arcaneguilds/guild/ @EvanSanniT
-/common/src/main/java/com/arcaneguilds/port/  @EvanSanniT
+# Guilds (bmichel32)
+/magic-update/src/com/arcaneguilds/guild/     @bmichel32
+/magic-update/src/com/arcaneguilds/port/      @bmichel32
+/magic-update/resources/data/arcaneguilds/function/port/ @bmichel32
+/magic-update/resources/data/arcaneguilds/dimension/     @bmichel32
+/docs/guilds/                                 @bmichel32
+/common/src/main/java/com/arcaneguilds/guild/ @bmichel32
+/common/src/main/java/com/arcaneguilds/port/  @bmichel32
 
-# Terraforming (collaborator)
-/magic-update/src/com/arcaneguilds/world/     @EvanSanniT
-/magic-update/resources/data/arcaneguilds/worldgen/ @EvanSanniT
-/docs/terraforming/                           @EvanSanniT
-/common/src/main/java/com/arcaneguilds/world/ @EvanSanniT
-/common/src/main/resources/data/arcaneguilds/worldgen/ @EvanSanniT
+# Terraforming (bmichel32)
+/magic-update/src/com/arcaneguilds/world/     @bmichel32
+/magic-update/resources/data/arcaneguilds/worldgen/ @bmichel32
+/docs/terraforming/                           @bmichel32
+/common/src/main/java/com/arcaneguilds/world/ @bmichel32
+/common/src/main/resources/data/arcaneguilds/worldgen/ @bmichel32

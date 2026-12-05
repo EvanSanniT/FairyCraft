@@ -4,9 +4,9 @@
 
 | Area | Owner | Label | Branch prefix | Docs |
 | --- | --- | --- | --- | --- |
-| Magic: schools, spells, Ledger, casting | Evan | `area:magic` | `magic/` | [docs/magic](docs/magic) |
-| Guilds: guilds, Bellwake port, jobs, Jewel | Collaborator | `area:guilds` | `guilds/` | [docs/guilds](docs/guilds) |
-| Terraforming: terrain, worldgen, structures | Collaborator | `area:terraforming` | `terra/` | [docs/terraforming](docs/terraforming) |
+| Magic: schools, spells, Ledger, casting | [@EvanSanniT](https://github.com/EvanSanniT) | `area:magic` | `magic/` | [docs/magic](docs/magic) |
+| Guilds: guilds, Bellwake port, jobs, Jewel | [@bmichel32](https://github.com/bmichel32) | `area:guilds` | `guilds/` | [docs/guilds](docs/guilds) |
+| Terraforming: terrain, worldgen, structures | [@bmichel32](https://github.com/bmichel32) | `area:terraforming` | `terra/` | [docs/terraforming](docs/terraforming) |
 | Server pack and hosting | Shared | `area:server` | `server/` | `magic-update/SERVER.md` |
 | Build, loaders, CI, releases | Shared | `area:build` | `build/` | |
 
