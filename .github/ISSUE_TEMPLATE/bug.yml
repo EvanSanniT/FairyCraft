@@ -1,0 +1,35 @@
+name: Bug report
+description: Something in the modpack or server is broken
+labels: ["type:bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Magic, Guilds, Terraforming, Server, Build]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: FairyCraft version and loader
+      placeholder: "0.8.0, NeoForge 21.1.268"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Bind Ice-Make\n2. Hold Z near a wall\n3. ..."
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Paste latest.log lines or drag in screenshots.
