@@ -1,5 +1,7 @@
 # Working on FairyCraft
 
+This repository is the **FairyCraft modpack** as a whole. Magic, guilds, terraforming and the server pack are areas of one pack, and every release ships all of them together under one version number.
+
 ## Who owns what
 
 | Area | Owner | Label | Branch prefix | Docs |
@@ -21,8 +23,8 @@
 
 ## Versions
 
-FairyCraft stays below 1.0 until the project is finished: **1.0.0 is the final release.** Every release from 0.8.0 on bumps the last number: 0.8.1, 0.8.2, 0.8.3, and so on. Use the same number in the mod version, the git tag (`v0.8.1`) and the GitHub Release title. Bump the network protocol separately whenever clients and server must update together. Older releases (0.1.0 to 0.8.0) keep their original numbers.
+FairyCraft stays below 1.0 until the project is finished: **1.0.0 is the final release.** Each release is a modpack release, not a release of one area. Every release from 0.8.0 on bumps the last number: 0.8.1, 0.8.2, 0.8.3, and so on. Use the same number in the mod version, the git tag (`v0.8.1`) and the GitHub Release title. Bump the network protocol separately whenever clients and server must update together. Older releases (0.1.0 to 0.8.0) keep their original numbers.
 
 ## Releases
 
-Built JARs and ZIPs are not committed. `build.py` writes them to `releases/<version>/` (git-ignored); attach them to a GitHub Release tagged `v<version>`. Past builds are published by the **Publish archived releases** workflow.
+Built JARs and ZIPs are not committed. `build.py` writes them to `releases/<version>/` (git-ignored); attach them to a GitHub Release tagged `v<version>`. Use **Generate release notes** on GitHub: `.github/release.yml` groups the merged PRs into Magic, Guilds, Terraforming, Server and Build sections by their `area:` label. Milestones are named after the release (`FairyCraft 0.8.1`); put any issue in the release it should ship in. Past builds are published by the **Publish archived releases** workflow.

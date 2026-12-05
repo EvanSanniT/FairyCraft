@@ -36,6 +36,9 @@ Return to the hall to collect. Crewmates who missed the delivery collect on thei
 
 ## Repository map
 
+This repository is the whole FairyCraft modpack. Each [release](https://github.com/EvanSanniT/FairyCraft/releases) ships every area together under one version (0.8.1, 0.8.2, … until the 1.0 final release); the areas below only say who works on what.
+
+
 | Path | What it is | Owner |
 | --- | --- | --- |
 | `magic-update/` | All mod source today (Java, resources, art, `build.py`). Moves to `common/`, `neoforge/`, `fabric/` and `tools/` in the multi-loader work ([#6](https://github.com/EvanSanniT/FairyCraft/issues/6)). | shared |
