@@ -1,6 +1,6 @@
 # AGENTS.md: how a coding agent works on FairyCraft
 
-This file is for an AI coding agent (ChatGPT, Codex or similar) implementing FairyCraft. Read all of it before you change anything, and follow it on every task. Use your highest reasoning effort. Plan before you code, and check your own work before you report.
+This file is for every AI coding agent working on FairyCraft: Codex, ChatGPT and Claude. They share one workflow and one GitHub branch per step, so whichever agent stops, another can pick up where it left off (sections 3a and 3b). Read all of it before you change anything, and follow it on every task. Use your highest reasoning effort. Plan before you code, and check your own work before you report.
 
 FairyCraft is a Fairy Tail themed Minecraft **modpack and server**: mod id `arcaneguilds`, Minecraft Java 1.21.1, Java 21, built for **both NeoForge and Fabric**. The goal is a finished, polished game. Every task should move both the mod and the server closer to that.
 
@@ -17,7 +17,7 @@ If two documents disagree, this file wins, then the plan, then the style guide.
 
 ## 2. Hard rules (never break these)
 
-1. **Ask Evan before every push to GitHub.** This covers commits pushed to any branch, tags, releases, PRs, issues and labels. When a step is ready, stop and show him a summary, the test results and the screenshots or recording (section 5). Push only after he says yes. Never force-push `main`.
+1. **Ask Evan before pushing to `main`.** Merging into `main`, tags, GitHub Releases, issues, labels and changes to anyone else's branch all need his yes first. When a step is ready, stop and show him a summary, the test results and the screenshots or recording (section 5). **One standing exception (Evan approved it):** you must commit and push work-in-progress checkpoints to the step's own work branch without asking, so the work survives if you stop midway (section 3a). Never force-push `main`, and never merge your own work branch.
 2. **Follow the phases in order.** Phase 1 is every non-Lost magic a player can pick at the start, each with two moves, plus a server ready to host. Phase 2 is progression and combos. Phase 3 is Lost Magic and power-up transformations. Do not start a later phase, or a later step, until the current one is done and Evan has approved it.
 3. **Two-move kits.** Every school starts with exactly two moves: slot 1 is a single-target DPS move, and slot 2 is either an AoE move or a defensive move. The `KitRules` validator enforces this. Do not weaken it.
 4. **Both loaders.** All gameplay and rendering code lives in `common` and is compiled against vanilla Minecraft plus Architectury API. No `net.neoforged` or `net.fabricmc` import may appear in `common`. Loader-specific code goes in `neoforge/` or `fabric/` behind an interface.
@@ -32,13 +32,44 @@ If two documents disagree, this file wins, then the plan, then the style guide.
 
 Do this loop for every numbered step in the plan.
 
+0. **Open the work branch** (section 3a): create it from the latest `main`, or resume it if it already exists. Push it right away, together with a first `HANDOFF.md`.
 1. **Restate the step.** Write a short plan listing the files you will touch, the data you will add, the tests you will write, and the visual result you expect (quote the vfx-spec rows).
 2. **Build the logic first**, with tests: JUnit in `common` for rules and math, and GameTests in `neoforge` for in-world behavior.
 3. **Build the visuals to the spec.** Follow the style guide's five beats (circle → wind-up → release → impact → linger), the move's palette, and the sound layers. Use the shared VFX toolkit (style guide section 6). Do not hand-roll particles inside each move.
 4. **Run everything:** `./gradlew build`, the JUnit tests, `:neoforge:runGameTestServer`, and a smoke test on each loader with `:fabric:runClient` and `:neoforge:runClient` (or the dedicated server plus a client).
 5. **Check it visually** (section 5). If a move does not meet its "looks right when" line in the vfx spec, it is not done.
 6. **Self-review** against section 6 of this file and the checklist in section 12 of the style guide.
-7. **Report to Evan** using the template in section 7, then wait for his yes before pushing.
+7. **Report to Evan** using the template in section 7, then wait for his yes before anything goes to `main`.
+
+## 3a. Work branches, checkpoints and handoff (so nothing is lost)
+
+Your session can end at any moment: a usage limit, a timeout or a crash. Anything that exists only in your sandbox is then lost. So the work lives on GitHub as you go.
+
+- **One branch per step**, named `<area>/step-<n.n>-<topic>` with the area prefix from CONTRIBUTING.md, for example `build/step-1.1-multiloader` or `magic/step-1.2-kit-rule`. Create it from the latest `main`.
+- **Checkpoint often.** Commit and push to that branch after every meaningful sub-task (a module compiles, a class family is moved, a test passes, an asset set is added), and at least every 30 minutes of work. You don't need to ask Evan first. A checkpoint may be unfinished or fail tests, but it must say so in the commit message (`WIP: …`, then `tests: failing <name>` when relevant).
+- **Before you run anything long** (a full build, GameTests, client runs), commit and push first.
+- **Keep `HANDOFF.md` at the repo root of the work branch, and update it in every checkpoint.** It must hold:
+  - the step and its goal (link the plan section)
+  - **Last agent:** who wrote this checkpoint (Codex, ChatGPT or Claude), and when
+  - **Done:** finished sub-tasks, with commit hashes
+  - **In progress:** what you were doing, and exactly where you stopped
+  - **Next:** the remaining sub-tasks in order
+  - **Tests:** the last result of build, JUnit, GameTests, and the Fabric and NeoForge runs, with the date
+  - **Decisions and open questions:** anything you chose, or need Evan to choose
+  - **How to run:** the commands that reproduce the current state
+- **Never** push to `main`, merge, tag, release, force-push, or delete someone else's branch. Those still need Evan's yes. Delete `HANDOFF.md` in the final commit before the step is merged.
+- **If you cannot push** (no network, or credentials are missing in a cloud task), say so in your first reply and stop. Don't keep working where the work can be lost. Ask Evan to give the task push access to the repository.
+
+## 3b. Picking up an unfinished step
+
+Any agent (Codex, ChatGPT or Claude) resuming the work does this:
+
+1. Fetch the repository and find the step's work branch (`git branch -r | grep step-`). Check it out.
+2. Read `HANDOFF.md`, then `git log --oneline main..HEAD`, to see what's done and where the last session stopped.
+3. Rebuild and re-run the tests listed in `HANDOFF.md` to confirm the state. Don't trust old results.
+4. Merge or rebase the latest `main` into the branch only if `main` moved and the step needs it. Rebasing your own work branch is fine; never rebase `main`.
+5. Continue from **Next**, keep checkpointing to the same branch, and keep `HANDOFF.md` current.
+6. When the step's definition of done passes, report to Evan with the section 7 template and wait for his yes before it goes to `main`.
 
 ## 4. Repository map (after build step 1.1)
 
@@ -75,7 +106,7 @@ tools/art/  source art (SVG circles, sprite sources) and scripts that export PNG
 - [ ] Every new text string has a lang key and every new sound has a `sounds.json` entry with subtitles.
 - [ ] Saves from the previous release load.
 - [ ] Docs are updated (plan tables, README keys, server docs) where the step changed them.
-- [ ] Nothing has been pushed yet: you have asked Evan.
+- [ ] Work is pushed to the step's work branch with a current `HANDOFF.md`, and nothing has gone to `main`: you have asked Evan.
 
 ## 7. Report template
 
@@ -85,9 +116,10 @@ What changed: <3–6 bullets, player-facing first>
 Tests: build ✓/✗, JUnit n/n, GameTests n/n, Fabric client ✓/✗, NeoForge client ✓/✗
 Visual check: <screenshots/clip list>; reduced motion ✓/✗; frame cost +x ms
 Open issues: <anything not done, any canon name you could not verify>
-Ready to push? Waiting for Evan's yes.
+Work branch: <branch name> @ <last commit>
+Ready to merge to main? Waiting for Evan's yes.
 ```
 
 ## 8. Prompt Evan can paste to start a session
 
-> You are implementing FairyCraft. Read AGENTS.md fully, then the files it lists, in order. We are on **Phase <n>, step <n.n>: <title>**. Work at high effort. Follow the step loop in AGENTS.md section 3, meet the visual style guide and the vfx spec for every move you touch, and do not push anything: when you are done, report with the template in section 7 and wait for my yes.
+> You are implementing FairyCraft. Read AGENTS.md fully, then the files it lists, in order. We are on **Phase <n>, step <n.n>: <title>**. Work at high effort. Follow the step loop in AGENTS.md section 3, meet the visual style guide and the vfx spec for every move you touch, and work on a step branch with frequent pushed checkpoints and a HANDOFF.md (section 3a). If a branch for this step already exists, resume it (section 3b). Do not push to main, merge, tag or release: when you are done, report with the template in section 7 and wait for my yes.
