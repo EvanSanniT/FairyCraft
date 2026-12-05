@@ -1,10 +1,10 @@
-# FairyCraft · The Magnolia Guild Ledger
+# FairyCraft
 
-FairyCraft 0.8.0 is a Minecraft Java 1.21.1 RPG for NeoForge 21.1.268. Bind one school, practice its fixed techniques, and share contracts with a player-run guild.
+FairyCraft is a Fairy Tail inspired Minecraft modpack and server. Current release: **0.8.0, The Magnolia Guild Ledger**, a Minecraft Java 1.21.1 RPG for NeoForge 21.1.268. Bind one school, practice its fixed techniques, and share contracts with a player-run guild.
 
 ## Play
 
-Import the zipped [CurseForge profile](releases/0.8.0/FairyCraft-0.8.0-CurseForge.zip) in the CurseForge desktop app under **Minecraft → Import**, then click **Play**. Everyone joining a server needs the matching build. [Server pack](releases/0.8.0/FairyCraft-0.8.0-Server.zip) · [Operator instructions](magic-update/SERVER.md)
+Download `FairyCraft-0.8.0-CurseForge.zip` from the [latest release](https://github.com/EvanSanniT/FairyCraft/releases/latest) and import it in the CurseForge desktop app under **Minecraft → Import**, then click **Play**. Everyone joining a server needs the matching build. [Server pack and all versions](https://github.com/EvanSanniT/FairyCraft/releases) · [Operator instructions](magic-update/SERVER.md)
 
 The Ledger opens on first join. Browse a tab, select a school, preview its technique, then choose **Sign the Ledger → Confirm Binding**. Escape defers enrollment. Open it again with **K** or `/ledger`. **Z** casts; hold and release it for Gray’s shield. **X** exits Demon form early. Rebind all three in Minecraft’s controls. **Motion: low** reduces embellishments and keeps the three illustrated practice beats still.
 
@@ -34,6 +34,34 @@ Create a guild with `/guild create <name>`, invite with `/guild invite <player>`
 
 Return to the hall to collect. Crewmates who missed the delivery collect on their next visit. Guild Request Boards also offer daily deliveries and a co-op defense.
 
+## Repository map
+
+This repository is the whole FairyCraft modpack. Each [release](https://github.com/EvanSanniT/FairyCraft/releases) ships every area together under one version (0.8.1, 0.8.2, … until the 1.0 final release); the areas below only say who works on what.
+
+
+| Path | What it is | Owner |
+| --- | --- | --- |
+| `magic-update/` | All mod source today (Java, resources, art, `build.py`). Moves to `common/`, `neoforge/`, `fabric/` and `tools/` in the multi-loader work ([#6](https://github.com/EvanSanniT/FairyCraft/issues/6)). | shared |
+| `magic-update/src/com/arcaneguilds/magic/`, `client/` | Schools, spells, Ledger | @EvanSanniT |
+| `magic-update/src/com/arcaneguilds/guild/`, `port/` | Guilds, Bellwake port, jobs, Jewel | @bmichel32 |
+| `docs/magic/` | Magic research and the [Codex implementation plan](docs/magic/codex-implementation-plan.md) | @EvanSanniT |
+| `docs/guilds/`, `docs/terraforming/` | Guild and terraforming plans | @bmichel32 |
+| `.github/` | CODEOWNERS, issue template, workflows | shared |
+| [Releases](https://github.com/EvanSanniT/FairyCraft/releases) | Downloadable client and server builds (not stored in the code) | shared |
+
+The mod's internal id is `arcaneguilds` (its first name); FairyCraft is the pack and repository name.
+
+## Team
+
+| Area | Owner | Tracking issue |
+| --- | --- | --- |
+| Magic: schools, spells, Ledger | [@EvanSanniT](https://github.com/EvanSanniT) | [#3](https://github.com/EvanSanniT/FairyCraft/issues/3) |
+| Guilds: guilds, Bellwake, jobs, Jewel | [@bmichel32](https://github.com/bmichel32) | [#4](https://github.com/EvanSanniT/FairyCraft/issues/4) |
+| Terraforming: terrain, worldgen | [@bmichel32](https://github.com/bmichel32) | [#5](https://github.com/EvanSanniT/FairyCraft/issues/5) |
+| Multi-loader build (NeoForge + Fabric) | Shared | [#6](https://github.com/EvanSanniT/FairyCraft/issues/6) |
+
+Branch naming, labels and review rules are in [CONTRIBUTING.md](CONTRIBUTING.md). Area docs live in [docs/magic](docs/magic), [docs/guilds](docs/guilds) and [docs/terraforming](docs/terraforming).
+
 ## Development
 
-Build with Java 21, Python 3 and ECJ 3.42.0 using `python magic-update/build.py <neoforge-server-folder> <neoforge-client-folder> <ecj.jar>`. Source, original art and resources are under `magic-update`. The resulting client/server ZIPs embed the same JAR. For NeoForge GameTestServer, prepare a fresh fixture using `python magic-update/test/setup_bellwake_world.py <test-world-folder> <vanilla-resource-jar>`, then run with that world and the `arcaneguilds` test namespace. [Phase 1 implementation and migration](docs/magnolia-phase-one.md)
+Build with Java 21, Python 3 and ECJ 3.42.0 using `python magic-update/build.py <neoforge-server-folder> <neoforge-client-folder> <ecj.jar>`. Source, original art and resources are under `magic-update`. The resulting client/server ZIPs embed the same JAR and land in the git-ignored `releases/<version>/`; attach them to a GitHub Release. For NeoForge GameTestServer, prepare a fresh fixture using `python magic-update/test/setup_bellwake_world.py <test-world-folder> <vanilla-resource-jar>`, then run with that world and the `arcaneguilds` test namespace. [Phase 1 implementation and migration](docs/magic/magnolia-phase-one.md)

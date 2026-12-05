@@ -1,0 +1,32 @@
+name: Publish archived releases
+
+# One-off: turns the builds that used to be committed under releases/ into
+# GitHub Releases. Run it once from the Actions tab after this PR merges.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0b499771d84ad229f60988439c81153ca9903af7
+          fetch-depth: 0
+      - name: Create one release per archived version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(ls releases | sort -V | tail -1)
+          for v in $(ls releases | sort -V); do
+            if gh release view "v$v" >/dev/null 2>&1; then echo "v$v exists"; continue; fi
+            sha=$(git log --diff-filter=A --format=%H -1 -- "releases/$v")
+            flags=""
+            case "$v" in *preview*) flags="--prerelease";; esac
+            [ "$v" = "$latest" ] && flags="$flags --latest" || flags="$flags --latest=false"
+            gh release create "v$v" releases/$v/* --target "$sha" --title "FairyCraft $v" \
+              --notes "Archived build, previously committed under releases/$v." $flags
+          done

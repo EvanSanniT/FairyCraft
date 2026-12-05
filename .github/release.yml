@@ -1,0 +1,15 @@
+# Groups auto-generated notes for each FairyCraft modpack release by area.
+changelog:
+  categories:
+    - title: Magic
+      labels: [area:magic]
+    - title: Guilds
+      labels: [area:guilds]
+    - title: Terraforming
+      labels: [area:terraforming]
+    - title: Server
+      labels: [area:server]
+    - title: Build and tooling
+      labels: [area:build]
+    - title: Other changes
+      labels: ["*"]
