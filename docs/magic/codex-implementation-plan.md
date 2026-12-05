@@ -1,6 +1,6 @@
 # Codex implementation plan: FairyCraft roadmap to a finished mod and server
 
-**Paste this whole file to Codex.** It is written as instructions to the implementing agent. Background research: [research/mods-and-games.md](research/mods-and-games.md) and [research/fairy-tail-reference.md](research/fairy-tail-reference.md).
+**Paste this whole file to Codex.** Agents must also follow [`AGENTS.md`](../../AGENTS.md) (workflow, hard rules, report format), the [visual style guide](visual-style-guide.md) and the [per-move VFX specs](vfx-specs.md); every player-visible feature must meet them. It is written as instructions to the implementing agent. Background research: [research/mods-and-games.md](research/mods-and-games.md) and [research/fairy-tail-reference.md](research/fairy-tail-reference.md).
 
 ---
 
@@ -214,6 +214,10 @@ Split `Casting.java` into:
 - `TempBlocks` (walls and ice, reverting after a timer and on server stop).
 
 Keep server-authoritative targeting. Client sends only `CastIntent(slot, chargeTicks, lookTarget?)`.
+
+### 4.5b Visual layer
+
+Build the shared VFX toolkit from [visual-style-guide.md](visual-style-guide.md) section 6 (`FxRenderTypes`, `FxParticles`, `CircleRenderer`, `TrailRenderer`, `BeamRenderer`, `ShockwaveRenderer`, `ShieldRenderer`, `HitFlash`, `ScreenFx`, `FxTimeline`, `FxBudget`), plus the new two-slot HUD (section 8 of the guide). Every move's `visual` JSON block drives the five beats, and each move must meet its row in [vfx-specs.md](vfx-specs.md).
 
 ### 4.6 Save migration (schema 1 → 2)
 
