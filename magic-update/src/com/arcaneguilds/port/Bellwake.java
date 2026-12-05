@@ -3,7 +3,7 @@ package com.arcaneguilds.port;
 import com.arcaneguilds.ArcaneGuilds;
 import com.arcaneguilds.guild.GuildData;
 import com.arcaneguilds.guild.GuildData.Guild;
-import com.arcaneguilds.magic.MagicTraining;
+
 import com.arcaneguilds.network.ModNetwork;
 import com.arcaneguilds.registry.ModRegistry;
 import java.util.List;
@@ -56,10 +56,6 @@ public final class Bellwake {
             root.then(Commands.literal(action).executes(c -> act(c.getSource().getPlayerOrException(), action)));
         }
         for (String job : JOBS) root.then(Commands.literal(job).executes(c -> accept(c.getSource().getPlayerOrException(), job)));
-        var kit = Commands.literal("kit");
-        for (String role : List.of("flame", "ice", "spirit"))
-            kit.then(Commands.literal(role).executes(c -> pick(c.getSource().getPlayerOrException(), role)));
-        root.then(kit);
         var vote = Commands.literal("vote");
         for (String choice : List.of("beacon", "library"))
             vote.then(Commands.literal(choice).executes(c -> vote(c.getSource().getPlayerOrException(), choice)));
@@ -165,9 +161,6 @@ public final class Bellwake {
     private static int board(ServerPlayer p, Guild g) {
         claim(p, g);
         tell(p, objective(g));
-        if (!group(g, "kits").contains(p.getStringUUID())) {
-            for (String role : List.of("flame", "ice", "spirit")) link(p, "Learn " + role + " for this playtest", "kit " + role);
-        } else tell(p, "Harbor kit: " + group(g, "kits").getString(p.getStringUUID()) + " • V to cast, sneak + V for support.");
         if (g.port.getString("job").isEmpty()) {
             link(p, "Pilot's Passage · escort · 12 Jewel", "escort");
             link(p, "The Salt Ledger · mansion retrieval · 16 Jewel", "retrieval");
@@ -183,25 +176,11 @@ public final class Bellwake {
         return 1;
     }
 
-    static int pick(ServerPlayer p, String role) {
-        var g = guild(p);
-        if (!hall(p,g) || !List.of("flame","ice","spirit").contains(role)) return tell(p, "Choose a harbor kit at your guild hall.");
-        var kits = group(g,"kits");
-        if (kits.contains(p.getStringUUID())) return tell(p, "Your harbor kit is already bound.");
-        kits.putString(p.getStringUUID(), role); dirty(p);
-        String moves = switch (role) {
-            case "ice" -> "Ice-Make: V shoots a slowing shard. Sneak + V raises frost armor.";
-            case "spirit" -> "Spirit Calling: V sends a revealing wisp. Sneak + V heals and wards nearby guildmates.";
-            default -> "Flame: V fires a bolt. Sneak + V releases a close-range burst.";
-        };
-        return tell(p, moves + " Your Z/X spells also work here.");
-    }
-
     static int accept(ServerPlayer p, String job) {
         var g = guild(p);
         if (!hall(p,g) || !JOBS.contains(job)) return tell(p, "Accept contracts at the guild hall.");
         if (!g.port.getString("job").isEmpty()) return tell(p, "Your guild already has an active crew. Use /port join.");
-        if (!group(g,"kits").contains(p.getStringUUID()) || p.isSpectator()) return tell(p, "Choose your harbor kit before taking a job.");
+        if (p.isSpectator()) return tell(p,"Leave spectator mode to join a crew.");
         g.port.putString("job",job); g.port.putString("phase","outbound"); g.port.putString("captain",p.getStringUUID());
         join(p,g);
         announce(p.serverLevel(),g,p.getScoreboardName() + " took " + job + ". Visit /port to join. " + objective(g));
@@ -211,7 +190,7 @@ public final class Bellwake {
         var crew = group(g,"crew");
         if (g.port.getString("job").isEmpty() || !g.port.getString("phase").equals("outbound"))
             return tell(p,"The crew can form until fieldwork starts.");
-        if (!group(g,"kits").contains(p.getStringUUID()) || p.isSpectator()) return tell(p,"Choose a kit before joining.");
+        if (p.isSpectator()) return tell(p,"Leave spectator mode to join a crew.");
         if (crew.size() >= 4 && !crew.contains(p.getStringUUID())) return tell(p,"This crew is full.");
         crew.putBoolean(p.getStringUUID(),true); dirty(p);
         return tell(p,"You are on the crew. " + objective(g));
@@ -233,7 +212,7 @@ public final class Bellwake {
         if (!hall(p,g) || !enlisted(p,g) || !g.port.getString("phase").equals("return")) return tell(p,"Complete the shared objective and return to the hall.");
         String job = g.port.getString("job");
         int jewel = job.equals("warden") ? 24 : job.equals("retrieval") ? 16 : 12;
-        var lessons = group(g,"lessons");
+        var lessons = group(g,"ledgerLessons");
         var claims = group(g,"claims"); var crew = group(g,"crew");
         for (String id : crew.getAllKeys()) {
             claims.putInt(id, claims.getInt(id) + jewel);
@@ -255,8 +234,10 @@ public final class Bellwake {
         claims.remove(p.getStringUUID());
         var data = p.getData(ModRegistry.MAGIC);
         data.earnJewel(amount);
-        var lessons = group(g,"lessons");
-        for (int i = 0; i < lessons.getInt(p.getStringUUID()); i++) MagicTraining.rewardRequest(p,data);
+        var lessons = group(g,"ledgerLessons");
+        if (!p.isCreative() && !p.isSpectator())
+            for (int i=0;i<Math.min(72,lessons.getInt(p.getStringUUID()));i++) data.study();
+        group(g,"lessons").remove(p.getStringUUID());
         lessons.remove(p.getStringUUID());
         p.setData(ModRegistry.MAGIC,data); ModNetwork.sync(p); dirty(p);
         tell(p,"Collected " + amount + " Jewel from the guild.");
@@ -372,7 +353,7 @@ public final class Bellwake {
                 g.port.putUUID("actor",mob.getUUID()); g.port.putString("phase","field");
                 GuildData.get(server).changed();
                 announce(sea,g,escort ? "Mira will walk the market route while a crewmate stays within ten blocks. Ring the bell together." :
-                    "Ice opens a three-second fracture. Another mage's Flame shatters it. Solo hits also wear the ward down.");
+                    "Strike the ward, then have another crewmate hit within three seconds. Solo mages can use six spaced weapon hits.");
             }
             Entity actor = actor(sea,g);
             if (!(actor instanceof Mob mob)) continue;
@@ -380,7 +361,7 @@ public final class Bellwake {
             if (escort) {
                 if (nearest.distanceToSqr(mob) <= 100) walkPilot(mob,g);
             } else {
-                if (server.getTickCount() % 10 == 0) HarborMagic.showWard(mob,sea);
+                if (server.getTickCount() % 10 == 0) WardenWard.showWard(mob,sea);
                 mob.setTarget(nearest);
                 if (!site.closerToCenterThan(mob.position(),17)) mob.teleportTo(site.getX()+0.5,site.getY(),site.getZ()+0.5);
             }

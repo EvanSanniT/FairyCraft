@@ -1,133 +1,422 @@
 package com.arcaneguilds.client;
 
-import com.arcaneguilds.magic.Element;
-import com.arcaneguilds.magic.MagicType;
-import com.arcaneguilds.magic.SpellSpec;
-import com.arcaneguilds.network.ModNetwork;
+import com.arcaneguilds.ArcaneGuilds;
+import com.arcaneguilds.magic.*;
+
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-public class MagicChoiceScreen extends Screen {
-   private MagicType type = MagicType.NONE;
-   private Element element = Element.NONE;
-   private int step = 1;
+public final class MagicChoiceScreen extends Screen {
+    enum Page {
+        BROWSE,
+        DETAILS,
+        SIGN,
+        RECEIPT
+    }
 
-   public MagicChoiceScreen() {
-      super(Component.translatable("screen.arcaneguilds.choose.title"));
-   }
+    private School.Path tab = School.Path.CASTER;
+    private School school;
+    private Page page = Page.BROWSE;
+    private boolean waiting, stats;
+    private int clock, preview = -100, retry;
+    private int x, y, w, h, list;
+    private boolean compact;
 
-   @Override
-   protected void init() {
-      int cx = this.width / 2;
-      int y = this.height / 2;
-      if (this.step == 1) {
-         this.addRenderableWidget(
-            Button.builder(Component.translatable(MagicType.CASTER.translationKey()), b -> this.pickType(MagicType.CASTER))
-               .bounds(cx - 155, y + 40, 150, 20)
-               .build()
-         );
-         this.addRenderableWidget(
-            Button.builder(Component.translatable(MagicType.HOLDER.translationKey()), b -> this.pickType(MagicType.HOLDER))
-               .bounds(cx + 5, y + 40, 150, 20)
-               .build()
-         );
-      } else if (this.step == 2) {
-         Element[] all = Element.choosable();
-         int perRow = 3;
-         int bw = 90;
-         int gap = 6;
-         int total = perRow * bw + (perRow - 1) * gap;
+    public MagicChoiceScreen() {
+        super(Component.literal("Magnolia Guild Ledger"));
+    }
 
-         for (int i = 0; i < all.length; i++) {
-            Element e = all[i];
-            int col = i % perRow;
-            int row = i / perRow;
-            this.addRenderableWidget(
-               Button.builder(Component.translatable(e.translationKey()).withStyle(e.chatColor), b -> this.pickElement(e))
-                  .bounds(cx - total / 2 + col * (bw + gap), y - 10 + row * 24, bw, 20)
-                  .build()
-            );
-         }
+    private void button(String label, int left, int top, int wide, Runnable action) {
+        addRenderableWidget(
+                new Button(
+                        left,
+                        top,
+                        wide,
+                        18,
+                        Component.literal(label),
+                        b -> action.run(),
+                        supplier -> supplier.get()) {
+                    @Override
+                    protected void renderWidget(GuiGraphics g, int mx, int my, float part) {
+                        int x = getX(), y = getY(), w = getWidth(), h = getHeight();
+                        boolean selected = label.startsWith("•") || label.startsWith("›");
+                        boolean focus = isHoveredOrFocused();
+                        g.fill(x, y, x + w, y + h, focus ? 0xff844922 : 0xff795c40);
+                        g.fill(
+                                x + 1,
+                                y + 1,
+                                x + w - 1,
+                                y + h - 2,
+                                selected ? 0xffe0b96d : focus ? 0xffffebbc : 0xffeed7af);
+                        g.fill(x + 2, y + 2, x + 4, y + h - 3, selected ? 0xff8a412e : 0xffb68a54);
+                        renderScrollingString(g, font, 5, 0xff392c25);
+                    }
+                });
+    }
 
-         this.addRenderableWidget(Button.builder(Component.translatable("screen.arcaneguilds.back"), b -> {
-            this.step = 1;
-            this.rebuildWidgets();
-         }).bounds(cx - 50, y + 60, 100, 20).build());
-      } else {
-         this.addRenderableWidget(
-            Button.builder(Component.translatable("screen.arcaneguilds.confirm"), b -> this.confirm()).bounds(cx - 155, y + 60, 150, 20).build()
-         );
-         this.addRenderableWidget(Button.builder(Component.translatable("screen.arcaneguilds.back"), b -> {
-            this.step = 2;
-            this.rebuildWidgets();
-         }).bounds(cx + 5, y + 60, 150, 20).build());
-      }
-   }
+    private void change(Page p) {
+        page = p;
+        rebuildWidgets();
+    }
 
-   private void pickType(MagicType t) {
-      this.type = t;
-      this.step = 2;
-      this.rebuildWidgets();
-   }
+    private void pick(School s) {
+        school = s;
+        preview = -100;
+        stats = false;
+        change(compact ? Page.DETAILS : Page.BROWSE);
+    }
 
-   private void pickElement(Element e) {
-      this.element = e;
-      this.step = 3;
-      this.rebuildWidgets();
-   }
+    static String path(School.Path p) {
+        return switch (p) {
+            case CASTER -> "Caster";
+            case HOLDER -> "Holder";
+            case TRANSFORMATION -> "Transformation";
+        };
+    }
 
-   private void confirm() {
-      ModNetwork.chooseFromClient(this.type, this.element);
-      this.onClose();
-   }
+    private String gear() {
+        return switch (school) {
+            case SWORD_MAGIC -> "Heaven’s Wheel blade";
+            case CARD_MAGIC -> "Cana’s enchanted deck";
+            case GUNS_MAGIC -> "Alzack’s paired focus and Bisca’s focus";
+            default -> "No equipment required";
+        };
+    }
 
-   @Override
-   public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-      super.render(g, mouseX, mouseY, partialTick);
-      int cx = this.width / 2;
-      int y = this.height / 2;
-      g.drawCenteredString(this.font, this.title, cx, y - 80, 14725375);
-      if (this.step == 1) {
-         g.drawCenteredString(this.font, Component.translatable("screen.arcaneguilds.choose.type"), cx, y - 60, 16777215);
-         g.drawWordWrap(this.font, Component.translatable("screen.arcaneguilds.caster.desc"), cx - 155, y - 40, 150, 13421772);
-         g.drawWordWrap(this.font, Component.translatable("screen.arcaneguilds.holder.desc"), cx + 5, y - 40, 150, 13421772);
-      } else if (this.step == 2) {
-         g.drawCenteredString(
-            this.font, Component.translatable("screen.arcaneguilds.choose.element", Component.translatable(this.type.translationKey())), cx, y - 60, 16777215
-         );
-         g.drawCenteredString(this.font, Component.translatable("screen.arcaneguilds.choose.hint"), cx, y - 40, 11184810);
-      } else {
-         g.drawCenteredString(
-            this.font,
-            Component.translatable(
-               "screen.arcaneguilds.summary", Component.translatable(this.element.translationKey()), Component.translatable(this.type.translationKey())
-            ),
-            cx,
-            y - 60,
-            this.element.rgb
-         );
-         drawSpell(g, cx, y - 44, 0);
-         drawSpell(g, cx, y, 1);
-         g.drawCenteredString(font, Component.translatable(type == MagicType.HOLDER
-            ? "screen.arcaneguilds.controls.holder" : "screen.arcaneguilds.controls.caster"), cx, y + 45, 0xFFCC91);
-      }
-   }
+    private School bound() {
+        return School.find(ClientPayloads.state.getString("school"));
+    }
 
-   private void drawSpell(GuiGraphics graphics, int center, int top, int slot) {
-      String key = SpellSpec.key(type, element, slot);
-      Component input = (slot == 0 ? ClientEvents.CAST_PRIMARY : ClientEvents.CAST_SECONDARY).getTranslatedKeyMessage();
-      graphics.drawCenteredString(font, Component.translatable("screen.arcaneguilds.spell_preview",
-         input, Component.translatable(key)), center, top, 0xFFFFFF);
-      graphics.drawCenteredString(font, SpellSpec.of(type, element, slot).timing(), center, top + 11, 0x86D4EE);
-      int descriptionWidth = Math.min(310, width - 12);
-      graphics.drawWordWrap(font, Component.translatable(key + ".desc"), center - descriptionWidth / 2,
-         top + 22, descriptionWidth, 0xDDDDDD);
-   }
+    @Override
+    protected void init() {
+        w = Math.min(width - 12, 490);
+        h = Math.min(height - 8, 260);
+        x = (width - w) / 2;
+        y = (height - h) / 2;
+        compact = w < 410;
+        list = compact ? w - 20 : 116;
+        if (page == Page.SIGN) {
+            button(
+                    "Back",
+                    x + 10,
+                    y + h - 26,
+                    66,
+                    () -> change(compact ? Page.DETAILS : Page.BROWSE));
+            button(
+                    waiting ? "Checking enrollment…" : "Confirm Binding",
+                    x + w - 150,
+                    y + h - 26,
+                    140,
+                    () -> {
+                        if (!waiting) {
+                            waiting = true;
+                            retry = clock + 60;
+                            ClientPayloads.intent("bind", school.id);
+                            rebuildWidgets();
+                        }
+                    });
+            return;
+        }
+        if (page == Page.RECEIPT) {
+            button("Done", x + w - 84, y + h - 26, 74, this::onClose);
+            return;
+        }
+        if (page != Page.DETAILS) {
+            int n = 0;
+            for (var p : School.Path.values()) {
+                int wide = (w - 20) / 3;
+                button(
+                        (p == tab ? "• " : "") + path(p),
+                        x + 10 + n++ * wide,
+                        y + 29,
+                        wide,
+                        () -> {
+                            tab = p;
+                            school = null;
+                            preview = -100;
+                            change(Page.BROWSE);
+                        });
+            }
+            int row = y + 62;
+            for (var s : School.values())
+                if (s.path == tab) {
+                    button(
+                            (s == school ? "› " : "") + s.title().getString(),
+                            x + 10,
+                            row,
+                            list,
+                            () -> pick(s));
+                    row += 19;
+                }
+        }
+        button(
+                page == Page.DETAILS ? "Back" : "Not now",
+                x + 10,
+                y + h - 23,
+                65,
+                () -> {
+                    if (page == Page.DETAILS) change(Page.BROWSE);
+                    else onClose();
+                });
+        button(
+                reduced() ? "Motion: low" : "Motion: full",
+                x + w - 95,
+                y + 5,
+                85,
+                () -> {
+                    LedgerEffects.setLow(!reduced());
+                    rebuildWidgets();
+                });
+        if (school != null && (!compact || page == Page.DETAILS)) {
+            button(
+                    "Practice Preview",
+                    x + w - 175,
+                    y + h - 23,
+                    72,
+                    () -> {
+                        preview = clock;
+                    });
+            button(
+                    bound() == null
+                            ? "Sign the Ledger"
+                            : ClientPayloads.state.getInt("pending") != 0
+                                    ? "Claim gear"
+                                    : "Enrollment",
+                    x + w - 101,
+                    y + h - 23,
+                    91,
+                    () -> {
+                        if (bound() == null) change(Page.SIGN);
+                        else if (ClientPayloads.state.getInt("pending") != 0)
+                            ClientPayloads.intent("claim", "");
+                        else {
+                            school = bound();
+                            change(Page.RECEIPT);
+                        }
+                    });
+            button(
+                    stats ? "Hide costs" : "Costs",
+                    x + w - 65,
+                    y + 49,
+                    55,
+                    () -> {
+                        stats = !stats;
+                        rebuildWidgets();
+                    });
+        }
+    }
 
-   @Override
-   public boolean isPauseScreen() {
-      return false;
-   }
+    private boolean reduced() {
+        return LedgerEffects.low();
+    }
+
+    void ack() {
+        if (waiting) {
+            waiting = false;
+            if (bound() != null) {
+                school = bound();
+                change(Page.RECEIPT);
+            } else rebuildWidgets();
+        }
+    }
+
+    @Override
+    public void tick() {
+        clock++;
+        if (waiting && clock >= retry) {
+            ClientPayloads.intent("state", "");
+            retry = clock + 60;
+        }
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    @Override
+    public void onClose() {
+        if (page == Page.SIGN && !waiting) {
+            change(compact ? Page.DETAILS : Page.BROWSE);
+            return;
+        }
+        super.onClose();
+    }
+
+    private void wrap(GuiGraphics g, String s, int left, int top, int wide, int color) {
+        g.drawWordWrap(font, Component.literal(s), left, top, wide, color);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float partial) {
+        g.blit(ArcaneGuilds.id("textures/gui/magnolia.png"), x, y, w, h, 0, 0, 480, 256, 480, 256);
+        int ink = 0xff38271d;
+        g.drawString(font, "Magnolia Guild Ledger", x + 12, y + 10, 0xffffe3ac, true);
+        if (page == Page.SIGN || page == Page.RECEIPT) {
+            if (page == Page.RECEIPT) {
+                int sx = x + w - 45, sy = y + 62;
+                g.fill(sx - 14, sy - 14, sx + 14, sy + 13, 0xff914833);
+                g.fill(sx - 10, sy - 16, sx + 10, sy + 15, 0xff914833);
+                g.drawCenteredString(font, "FC", sx, sy - 4, 0xffffdf95);
+            }
+            g.drawString(
+                    font,
+                    page == Page.SIGN ? "Sign your enrollment" : "◆  Enrolled in Magnolia",
+                    x + 17,
+                    y + 52,
+                    ink,
+                    false);
+            g.drawString(
+                    font,
+                    path(school.path) + "  /  " + school.title().getString(),
+                    x + 17,
+                    y + 72,
+                    ink,
+                    false);
+            wrap(
+                    g,
+                    page == Page.SIGN
+                            ? "This binds your school. "
+                                    + gear()
+                                    + ". Your guild membership is preserved."
+                            : "Practice request: "
+                                    + school.help
+                                    + " Cast ["
+                                    + ClientEvents.glyph(ClientEvents.CAST)
+                                    + "]. "
+                                    + (ClientPayloads.state.getInt("pending") != 0
+                                            ? "Make inventory space and use /ledger claim."
+                                            : "Try it in a clear lane away from other players."),
+                    x + 17,
+                    y + 94,
+                    w - 45,
+                    ink);
+        } else {
+            if (page != Page.DETAILS && !compact)
+                g.fill(
+                        x + 8,
+                        y + 60,
+                        x + list + 12,
+                        y
+                                + 64
+                                + 19
+                                        * (int)
+                                                java.util.Arrays.stream(School.values())
+                                                        .filter(s -> s.path == tab)
+                                                        .count(),
+                        0xffab8459);
+            if (page != Page.DETAILS)
+                g.drawString(
+                        font,
+                        switch (tab) {
+                            case CASTER -> "Cast from yourself";
+                            case HOLDER -> "Cast through equipment";
+                            case TRANSFORMATION -> "Take on a form";
+                        },
+                        x + 11,
+                        y + 51,
+                        ink,
+                        false);
+            if (!compact || page == Page.DETAILS) {
+                int left = compact ? x + 15 : x + list + 24,
+                        top = y + (compact ? 32 : 69),
+                        wide = x + w - left - 15;
+                if (school == null)
+                    wrap(
+                            g,
+                            "Welcome to Magnolia. Sign the ledger when you know what kind of mage"
+                                    + " you want to be. Choose a request slip to inspect it.",
+                            left,
+                            top + 12,
+                            wide,
+                            ink);
+                else {
+                    g.drawString(font, school.character, left, top, ink, false);
+                    int ty = top + 13;
+                    for (var move : school.moves) {
+                        g.drawString(font, move.display(), left, ty, 0xff704326, false);
+                        ty += 10;
+                    }
+                    wrap(
+                            g,
+                            stats
+                                    ? school.moves.stream()
+                                            .map(
+                                                    m ->
+                                                            m.cost
+                                                                    + " Ethernano / "
+                                                                    + m.cooldown
+                                                                    + " ticks")
+                                            .collect(java.util.stream.Collectors.joining("  •  "))
+                                    : school.help,
+                            left,
+                            ty + 2,
+                            wide,
+                            ink);
+                    int by = y + h - (compact ? 69 : 82);
+                    if (by > ty + 22) {
+                        g.drawString(
+                                font,
+                                "Cast ["
+                                        + ClientEvents.glyph(ClientEvents.CAST)
+                                        + "]  •  "
+                                        + (school == School.DEMON
+                                                ? "Exit ["
+                                                        + ClientEvents.glyph(ClientEvents.EXIT)
+                                                        + "]"
+                                                : school.path == School.Path.HOLDER
+                                                        ? gear()
+                                                        : "Item-free"),
+                                left,
+                                by - 12,
+                                ink,
+                                false);
+                        var art =
+                                ArcaneGuilds.id(
+                                        "textures/gui/"
+                                                + school.name().toLowerCase(java.util.Locale.ROOT)
+                                                + ".png");
+                        int beat = Math.clamp((clock - preview) / 15, 0, 2);
+                        boolean playing =
+                                !reduced() && clock - preview >= 0 && clock - preview < 45;
+                        for (int i = 0; i < 3; i++) {
+                            int xx = left + i * (wide / 3), yy = by;
+                            boolean active = playing && beat == i;
+                            int size = Math.min(compact ? 43 : 60, wide / 3 - 4),
+                                    height = (int) (size * .65);
+                            int lift =
+                                    active
+                                            ? (int)
+                                                    (3
+                                                            * Math.sin(
+                                                                    Math.PI
+                                                                            * ((clock - preview)
+                                                                                            % 15
+                                                                                    + partial)
+                                                                            / 15))
+                                            : 0;
+                            g.fill(
+                                    xx - 1,
+                                    yy - 1 - lift,
+                                    xx + size + 1,
+                                    yy + height + 1 - lift,
+                                    active ? 0xff985a31 : 0xffb79970);
+                            g.blit(art, xx, yy - lift, size, height, i * 48, 0, 48, 34, 144, 34);
+                            g.drawString(
+                                    font,
+                                    new String[] {"Tell", "Move", "Result"}[i],
+                                    xx,
+                                    yy + height + 1,
+                                    ink,
+                                    false);
+                        }
+                    }
+                }
+            }
+        }
+        // Screen.render draws a background before its children; keep our authored paper visible.
+        for (var widget : renderables) widget.render(g, mx, my, partial);
+    }
 }

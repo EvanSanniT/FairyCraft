@@ -1,7 +1,7 @@
 package com.arcaneguilds.guild;
 
 import com.arcaneguilds.magic.MagicData;
-import com.arcaneguilds.magic.MagicTraining;
+
 import com.arcaneguilds.network.ModNetwork;
 import com.arcaneguilds.registry.ModRegistry;
 import java.util.ArrayList;
@@ -79,7 +79,7 @@ public final class Requests {
             player.sendSystemMessage(line);
         }
         DefenseRequests.showOffer(player, data, day);
-        SilverContracts.showOffer(player);
+
     }
 
     static BlockPos openBoard(ServerPlayer player) {
@@ -133,9 +133,9 @@ public final class Requests {
 
     static MagicData rewardMage(ServerPlayer player, int jewel, float mana) {
         MagicData magic = player.getData(ModRegistry.MAGIC);
-        magic.growMaxMana(mana);
+
         magic.earnJewel(jewel);
-        MagicTraining.rewardRequest(player, magic);
+        if (!player.isCreative() && !player.isSpectator()) magic.study();
         player.setData(ModRegistry.MAGIC, magic);
         ModNetwork.sync(player);
         return magic;

@@ -1,12 +1,13 @@
-# FairyCraft 0.7.0 dedicated server
+# FairyCraft 0.8.0 server
 
-You need Java 21 and a Minecraft Java Edition client for each player. The server and all players use Minecraft **1.21.1**, NeoForge **21.1.268**, and FairyCraft **0.7.0**.
+Use Minecraft Java 1.21.1, NeoForge 21.1.268 and Java 21. Extract this ZIP into the server folder and install that exact NeoForge server build there. Start with `run.bat nogui` or `bash run.sh nogui`. Review the Minecraft EULA before accepting it for your server. Each player imports the matching FairyCraft CurseForge ZIP. [NeoForge installer](https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.268/neoforge-21.1.268-installer.jar) · [Minecraft EULA](https://www.minecraft.net/en-us/eula)
 
-1. Extract the server ZIP into a new folder. Run the official NeoForge 21.1.268 installer with **Install server** selected and choose that folder. From a terminal in that folder, you can run `java -jar neoforge-21.1.268-installer.jar --installServer .`. [NeoForge installer](https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.268/neoforge-21.1.268-installer.jar)
-2. Start the server with `run.bat nogui` on Windows or `bash run.sh nogui` on Linux or macOS. Read and accept the Minecraft server EULA before starting for play. [Minecraft EULA](https://www.minecraft.net/en-us/eula)
-3. In the CurseForge desktop app, select **Minecraft → Import → Choose .zip file** and pick **FairyCraft-0.7.0-CurseForge.zip**. Click **Play** on the FairyCraft profile. In Minecraft, add the server address under **Multiplayer**. For a private server, keep `online-mode=true` in `server.properties`, run `whitelist on` in the server console, and add each Minecraft username with `whitelist add <username>`.
-4. Use `/magictraining` in game to see both spells and their mastery. On Normal, Easy, or Hard difficulty, guildmates can start a Board Defense at a Guild Request Board placed on clear ground.
+## Upgrade from 0.7.0
 
-Before upgrading an existing server, back up the world and server configuration. Stop the server and replace its old Arcane Guilds JAR with the new one. Have everyone upgrade their client pack before joining the upgraded world. Existing magic, guild memberships, training, and Jewel carry over.
+1. Stop the server. Back up the complete world, playerdata, mods, configs and existing pack. Test with a separate copy before upgrading your live server.
+2. Replace the previous arcaneguilds JAR with the single 0.8.0 JAR. Upgrade all clients together. Protocol 8 requires matching builds.
+3. Each returning player chooses a new school in the Magnolia Guild Ledger. Verify their Jewel and guild, then check their existing port and outstanding claims. Old staves and keys stay in storage as ordinary items. The separate port kit and its input were retired.
+4. Use `/ledger recover <player>` as an operator for lost Holder equipment. Previous bound foci become invalid. If inventory is full, the player can claim later with `/ledger claim`.
+5. For rollback, stop the server and restore the complete pre-upgrade backup with its matching binaries.
 
-For the Bellwake playtest, create a guild with `/guild create <name>` and have its members visit `/port`. The port generates on first entry. Choose harbor kits at the lectern, take one shared contract, and have the rest of the crew join before leaving. Use Easy, Normal, or Hard difficulty for the Warden.
+For a private server, keep online authentication enabled and allowlist your players. Use Easy, Normal or Hard for hostile encounters. A guildmate can enter Bellwake with `/port`; its three field jobs support 1–4 players.

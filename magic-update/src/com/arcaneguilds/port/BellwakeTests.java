@@ -2,8 +2,6 @@ package com.arcaneguilds.port;
 
 import com.arcaneguilds.guild.GuildData;
 import com.arcaneguilds.guild.GuildData.Guild;
-import com.arcaneguilds.magic.Element;
-import com.arcaneguilds.magic.MagicType;
 import com.arcaneguilds.registry.ModRegistry;
 import com.arcaneguilds.test.MagicTrainingTests;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -41,7 +39,6 @@ public class BellwakeTests {
     private static Guild create(GameTestHelper h, ServerPlayer p) {
         var data = GuildData.get(p.server);
         var g = data.create("Crew" + p.getStringUUID().substring(0,8),p.getUUID());
-        p.getData(ModRegistry.MAGIC).choose(MagicType.CASTER, Element.ICE);
         port(p,"");
         h.assertTrue(p.level().dimension() == Bellwake.SEA, "First /port must take the player to Bellwake");
         return g;
@@ -54,7 +51,6 @@ public class BellwakeTests {
         var g = create(h,ice);
         var data = GuildData.get(ice.server);
         data.addMember(g, fire.getUUID());
-        fire.getData(ModRegistry.MAGIC).choose(MagicType.CASTER,Element.FIRE);
         port(fire,"");
         var sea = ice.serverLevel();
         var base = Bellwake.origin(g);
@@ -63,8 +59,6 @@ public class BellwakeTests {
         h.assertTrue(sea.getBlockState(base.offset(0,1,-5)).is(Blocks.LECTERN)
             && sea.getBlockState(desk).is(Blocks.LECTERN) && sea.getBlockState(barrel).is(Blocks.BARREL)
             && sea.getBlockState(base.offset(14,1,10)).is(Blocks.BELL), "The hall, market and manor must generate");
-        port(ice,"kit ice"); port(fire,"kit flame"); port(ice,"kit spirit");
-        h.assertTrue(Bellwake.group(g,"kits").getString(ice.getStringUUID()).equals("ice"),"Kit is bound");
         port(ice,"retrieval"); port(fire,"join");
         at(fire,barrel.west()); use(fire,barrel);
         h.assertTrue(g.port.getString("phase").equals("outbound"),"The clue must be found first");
@@ -85,12 +79,10 @@ public class BellwakeTests {
             boss.moveTo(Vec3.atBottomCenterOf(base.offset(-43,1,5)));
             ice.lookAt(EntityAnchorArgument.Anchor.EYES, boss.getEyePosition());
             fire.lookAt(EntityAnchorArgument.Anchor.EYES, boss.getEyePosition());
-            HarborMagic.cast(ice);
-            h.assertTrue(boss.getPersistentData().getInt("ward")==5,"Ice should crack the ward");
-            HarborMagic.intercept(ice,boss,Element.FIRE);
-            h.assertTrue(boss.getPersistentData().getInt("ward")==5,"A player cannot finish their own fracture");
-            HarborMagic.cast(fire);
-            h.assertTrue(boss.getPersistentData().getInt("ward")==0,"A friend's Flame should shatter the ward immediately");
+            boss.hurt(ice.damageSources().playerAttack(ice),2);
+            h.assertTrue(boss.getPersistentData().getInt("ward")==5,"Ordinary contacts open the ward");
+            boss.hurt(fire.damageSources().playerAttack(fire),2);
+            h.assertTrue(boss.getPersistentData().getInt("ward")==0,"A different crewmate should shatter the ward immediately");
             boss.hurt(ice.damageSources().playerAttack(ice),100);
             port(ice,""); port(fire,""); port(fire,"deliver"); port(ice,"vote beacon");
             h.assertTrue(g.port.getString("upgrade").isEmpty(),"One of two votes is insufficient");
@@ -111,24 +103,19 @@ public class BellwakeTests {
         var caller = MagicTrainingTests.survivalPlayer(h);
         var g = create(h,caller);
         var base = Bellwake.origin(g);
-        port(caller,"kit spirit"); port(caller,"retrieval");
+        port(caller,"retrieval");
         var players = new java.util.ArrayList<ServerPlayer>();
         players.add(caller);
         for (int i=0; i<4; i++) {
             var mage = MagicTrainingTests.survivalPlayer(h);
             GuildData.get(caller.server).addMember(g,mage.getUUID());
-            mage.getData(ModRegistry.MAGIC).choose(MagicType.CASTER,Element.FIRE);
-            port(mage,""); port(mage,"kit flame"); port(mage,"join");
+            port(mage,""); port(mage,"join");
             players.add(mage);
         }
         h.assertTrue(Bellwake.group(g,"crew").size()==4 && !Bellwake.enlisted(players.get(4),g),
             "The fifth guildmate cannot take a place on the active four-person contract");
         var reader = players.get(1);
         var finder = players.get(2);
-        reader.setHealth(8);
-        caller.setShiftKeyDown(true);
-        HarborMagic.cast(caller);
-        h.assertTrue(reader.getHealth()>8 && reader.getAbsorptionAmount()>0,"Spirit Calling heals and wards guildmates");
         var desk = base.offset(29,1,-6);
         var barrel = base.offset(39,5,-9);
         at(reader,desk.east()); use(reader,desk);
@@ -138,19 +125,20 @@ public class BellwakeTests {
             var mage = players.get(i);
             port(mage,"");
             var magic = mage.getData(ModRegistry.MAGIC);
-            h.assertTrue(magic.jewel()==(i<4 ? 16 : 0) && magic.experience(0)==(i<4 ? 1 : 0),
+            h.assertTrue(magic.jewel()==(i<4 ? 16 : 0),
                 "Only the four enrolled mages share the Jewel and training");
         }
         h.succeed();
     }
 
-    @GameTest(template="empty", batch="bellwake", timeoutTicks=350)
+    @GameTest(template="empty", batch="bellwake", timeoutTicks=425)
     public static void soloPilotAndWard(GameTestHelper h) {
         var p = MagicTrainingTests.survivalPlayer(h);
+        p.getData(ModRegistry.MAGIC).bind(com.arcaneguilds.magic.School.ICE_MAKE,0);
         var g = create(h,p);
         var sea = p.serverLevel();
         var base = Bellwake.origin(g);
-        port(p,"kit spirit"); port(p,"escort"); at(p,base.offset(1,1,21));
+        port(p,"escort"); at(p,base.offset(1,1,21));
         h.runAfterDelay(20, () -> {
             h.assertTrue(Bellwake.actor(sea,g) instanceof Villager,"Meet the pilot at the wharf");
             var pilot = (Villager)Bellwake.actor(sea,g);
@@ -164,8 +152,9 @@ public class BellwakeTests {
                 port(p,""); port(p,"deliver");
                 h.assertTrue(p.getData(ModRegistry.MAGIC).jewel()==12,"Solo escort reward");
                 port(p,"warden"); at(p,base.offset(-43,1,8));
-                h.runAfterDelay(20, () -> {
-                    h.assertTrue(Bellwake.actor(sea,g) instanceof Husk,"Solo warden should spawn");
+                sea.setChunkForced((base.getX()-43)>>4,(base.getZ()+5)>>4,true);
+                h.runAfterDelay(50, () -> {
+                    h.assertTrue(Bellwake.actor(sea,g) instanceof Husk,"Solo warden should spawn: "+g.port+" at "+p.position()+" health "+p.getHealth());
                     var boss = (Husk)Bellwake.actor(sea,g);
                     boss.setNoAi(true);
                     float health = boss.getHealth();

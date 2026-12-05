@@ -1,3 +1,5 @@
+> Historical research for earlier FairyCraft builds. The current roster and controls are in the [Magnolia Phase 1 notes](magnolia-phase-one.md).
+
 # FairyCraft magic research and design
 
 ## Direction

@@ -24,7 +24,7 @@ license="All Rights Reserved"
 modId="arcaneguilds" #mandatory
 
 # The version number of the mod
-version="0.7.0" #mandatory
+version="0.8.0" #mandatory
 
 # A display name for the mod
 displayName="Arcane Guilds" #mandatory
@@ -46,7 +46,7 @@ displayName="Arcane Guilds" #mandatory
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Join a magic guild with your friends! Choose Caster or Holder magic and master fire, water, wind, earth, lightning, or ice.
+Sign the Magnolia Guild Ledger, bind a school, and take shared jobs with your guild in Bellwake.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.

@@ -1,9 +1,9 @@
 package com.arcaneguilds.magic;
 
-/** Mage level is derived from both spell slots, including training earned by older characters. */
+/** Mage level is derived from completed Ledger-era jobs. */
 public record MageLevel(int training) {
     public static final int POINTS_PER_LEVEL = 8;
-    public static final int MAX_TRAINING = 2 * MagicData.MASTER_XP;
+    public static final int MAX_TRAINING = 72;
 
     public MageLevel {
         training = Math.clamp(training, 0, MAX_TRAINING);

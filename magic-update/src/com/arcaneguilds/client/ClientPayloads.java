@@ -1,25 +1,38 @@
 package com.arcaneguilds.client;
 
 import com.arcaneguilds.network.ModNetwork;
+
 import net.minecraft.client.Minecraft;
+import net.minecraft.nbt.CompoundTag;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class ClientPayloads {
-    private static ModNetwork.SyncMagic stats;
+    static CompoundTag state = new CompoundTag();
+    static long syncedAt;
+    static boolean open;
+    private static long sequence;
 
-    private ClientPayloads() {}
-
-    public static void openChoice() {
-        Minecraft client = Minecraft.getInstance();
-        if (!(client.screen instanceof MagicChoiceScreen)) {
-            client.setScreen(new MagicChoiceScreen());
-        }
+    static void intent(String action, String school) {
+        PacketDistributor.sendToServer(
+                new ModNetwork.Intent(action, school, state.getInt("revision"), ++sequence));
     }
 
-    public static void sync(ModNetwork.SyncMagic update) {
-        stats = update;
+    public static void sync(CompoundTag t) {
+        var mc = Minecraft.getInstance();
+        state = t;
+        syncedAt = mc.level == null ? 0 : mc.level.getGameTime();
+        if (t.getBoolean("open")) open = true;
+        if (mc.screen instanceof MagicChoiceScreen screen) screen.ack();
     }
 
-    static ModNetwork.SyncMagic stats() { return stats; }
+    public static void effect(CompoundTag t) {
+        LedgerEffects.receive(t);
+    }
 
-    static void clear() { stats = null; }
+    static void clear() {
+        state = new CompoundTag();
+        open = false;
+        sequence = 0;
+        LedgerEffects.clear();
+    }
 }

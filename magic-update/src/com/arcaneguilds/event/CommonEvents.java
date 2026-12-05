@@ -4,7 +4,7 @@ import com.arcaneguilds.command.ModCommands;
 import com.arcaneguilds.guild.GuildData;
 import com.arcaneguilds.guild.Requests;
 import com.arcaneguilds.magic.MagicData;
-import com.arcaneguilds.magic.MagicType;
+
 import com.arcaneguilds.network.ModNetwork;
 import com.arcaneguilds.registry.ModRegistry;
 import net.minecraft.network.chat.Component;
@@ -23,8 +23,6 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent.Post;
 
 @EventBusSubscriber(modid = "arcaneguilds")
 public final class CommonEvents {
-   private static final float CASTER_REGEN = 3.0F;
-   private static final float HOLDER_REGEN = 2.5F;
 
    private CommonEvents() {
    }
@@ -70,8 +68,8 @@ public final class CommonEvents {
    public static void onTick(Post event) {
       if (event.getEntity() instanceof ServerPlayer p && p.tickCount % 20 == 0) {
          MagicData d = (MagicData)p.getData(ModRegistry.MAGIC);
-         if (d.hasChosen() && !(d.mana() >= d.maxMana())) {
-            d.regen(d.type() == MagicType.HOLDER ? HOLDER_REGEN : CASTER_REGEN);
+         if (d.hasChosen() && d.mana() < d.maxMana() && p.server.overworld().getGameTime() >= d.regenAfter) {
+            d.regen(6);
             ModNetwork.sync(p);
          }
       }

@@ -3,11 +3,9 @@ package com.arcaneguilds.command;
 import com.arcaneguilds.guild.GuildData;
 import com.arcaneguilds.guild.Requests;
 import com.arcaneguilds.guild.DefenseRequests;
-import com.arcaneguilds.guild.SilverContracts;
-import com.arcaneguilds.magic.MagicData;
-import com.arcaneguilds.magic.Spells;
+
+
 import com.arcaneguilds.network.ModNetwork;
-import com.arcaneguilds.registry.ModRegistry;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -61,19 +59,20 @@ public final class ModCommands {
             .then(Commands.literal("request").then(Commands.argument("index", IntegerArgumentType.integer(0, 2)).executes(ModCommands::request)))
             .then(Commands.literal("defend").executes(c ->
                requestResult(c, DefenseRequests.join(c.getSource().getPlayerOrException()))))
-            .then(Commands.literal("silverkey").executes(c ->
-               requestResult(c, SilverContracts.buy(c.getSource().getPlayerOrException()))))
       );
       d.register(
-         Commands.literal("magic")
-            .executes(ModCommands::magicInfo)
-            .then(Commands.literal("info").executes(ModCommands::magicInfo))
-            .then(Commands.literal("choose").executes(ModCommands::magicChoose))
-            .then(
-               Commands.literal("reset")
-                  .requires(s -> s.hasPermission(2))
-                  .then(Commands.argument("players", EntityArgument.players()).executes(ModCommands::magicReset))
-            )
+         Commands.literal("ledger")
+            .executes(c -> { ModNetwork.openChoiceScreen(c.getSource().getPlayerOrException()); return 1; })
+            .then(Commands.literal("claim").executes(c -> {
+                ModNetwork.claim(c.getSource().getPlayerOrException()); return 1;
+            }))
+            .then(Commands.literal("recover").requires(source -> source.hasPermission(2))
+                .then(Commands.argument("player", EntityArgument.player()).executes(c -> {
+                    var player = EntityArgument.getPlayer(c,"player");
+                    ModNetwork.recover(player);
+                    c.getSource().sendSuccess(() -> Component.literal("Reissued the bound focus set for "+player.getScoreboardName()),true);
+                    return 1;
+                })))
       );
    }
 
@@ -282,55 +281,6 @@ public final class ModCommands {
          return 0;
       }
       return 1;
-   }
-
-   private static int magicInfo(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-      ServerPlayer p = c.getSource().getPlayerOrException();
-      MagicData d = (MagicData)p.getData(ModRegistry.MAGIC);
-      if (!d.hasChosen()) {
-         ModNetwork.openChoiceScreen(p);
-         return fail(c, "message.arcaneguilds.magic.not_chosen");
-      } else {
-         c.getSource()
-            .sendSuccess(
-               () -> Component.translatable(
-                  "message.arcaneguilds.magic.info",
-                  Component.translatable(d.element().translationKey()).withStyle(d.element().chatColor),
-                  Component.translatable(d.type().translationKey()),
-                  (int)d.mana(),
-                  (int)d.maxMana(),
-                  Component.translatable(Spells.spellKey(d.element(), 0)),
-                  Component.translatable(Spells.spellKey(d.element(), 1))
-               ),
-               false
-            );
-         return 1;
-      }
-   }
-
-   private static int magicChoose(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-      ServerPlayer p = c.getSource().getPlayerOrException();
-      if (((MagicData)p.getData(ModRegistry.MAGIC)).hasChosen()) {
-         return fail(c, "message.arcaneguilds.magic.already_chosen");
-      } else {
-         ModNetwork.openChoiceScreen(p);
-         return 1;
-      }
-   }
-
-   private static int magicReset(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-      Collection<ServerPlayer> players = EntityArgument.getPlayers(c, "players");
-
-      for (ServerPlayer p : players) {
-         MagicData d = (MagicData)p.getData(ModRegistry.MAGIC);
-         d.reset();
-         p.setData(ModRegistry.MAGIC, d);
-         ModNetwork.sync(p);
-         ModNetwork.openChoiceScreen(p);
-      }
-
-      c.getSource().sendSuccess(() -> Component.translatable("message.arcaneguilds.magic.reset", players.size()), true);
-      return players.size();
    }
 
    public static MutableComponent tag(GuildData.Guild g) {

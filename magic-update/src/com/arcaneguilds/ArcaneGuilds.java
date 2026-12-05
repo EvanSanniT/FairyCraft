@@ -1,7 +1,7 @@
 package com.arcaneguilds;
 
 import com.arcaneguilds.registry.ModRegistry;
-import com.arcaneguilds.magic.CastCircles;
+
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -13,7 +13,7 @@ public class ArcaneGuilds {
 
    public ArcaneGuilds(IEventBus modBus, ModContainer container) {
       ModRegistry.register(modBus);
-      CastCircles.register(modBus);
+
    }
 
    public static ResourceLocation id(String path) {
