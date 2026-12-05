@@ -4,13 +4,13 @@ How magic in FairyCraft must look, sound and feel. Every move, HUD element and s
 
 ## 1. Art direction in one paragraph
 
-FairyCraft should look like a **polished Minecraft magic modpack**, in the same family as Iron's Spells 'n Spellbooks or Ars Nouveau, with Fairy Tail as the inspiration for *what* each magic does. We are **not recreating the anime** in Minecraft: no cel-shaded look, no character likenesses, no shot-for-shot scenes. Every spell announces itself with a glowing magic circle and a short wind-up, then a bright, fast release that ends in a satisfying impact. Everything is built from vanilla-style pixel-art particles, blocky models and Minecraft sounds, with bold saturated color and glowing cores, so it sits naturally next to vanilla blocks and mobs. Effects must be readable from a distance, so a player 15 blocks away can tell which spell is coming and where it will land. They should never be noise: clear shapes beat particle soup.
+**Target look: the *Nightmare's Fairy Tail* mod Evan shared.** Its magic is made of **stylized 3D shapes**: lances, blades, spheres, rings, walls, beams and creature forms, built as low-poly meshes with **cel shading** (one lit tone and one shadow tone per face, no gradients) and a **dark ink outline**, plus **glowing parts** that bloom softly. Flat geometric **magic seals** spin under and in front of the caster. Square pixel particles, chunky debris, ground marks (scorch, cracks, frost), short hit pauses, light camera shake and keyframed cast poses make every hit land. The result reads like Fairy Tail magic rendered inside Minecraft, sitting next to blocky players and mobs. **We match that style with our own code and art.** We never copy its files, and we do not recreate anime scenes or character likenesses. Rough concept mockups of the intended look are in `docs/magic/media/concept/`. Effects must be readable from a distance, so a player 15 blocks away can tell which spell is coming and where it will land. They should never be noise: clear shapes beat particle soup.
 
 **Pillars:**
 1. **Readable.** Every move has a unique silhouette (lance, wave, ring, wall, pillar). Its telegraph shows where it will hit before it does.
-2. **Satisfying feedback.** A short wind-up, a fast release and a clear impact (hit flash, small knockback, a sharp sound), with a short linger after. It should feel as good as a good modpack spell, never over the top.
+2. **Punchy feedback.** A short wind-up and pose, a fast release, then a heavy impact: hit flash, a 2–3 tick hit pause on big hits, debris, a ground mark, light shake and a sharp sound, with a short linger after.
 3. **One school, one color story.** Each school owns a palette, and its circle, particles, HUD icon and Ledger page all use it.
-4. **Minecraft-native.** Pixel-art particle sprites at 8×8 or 16×16, no blurry gradients, and textures snapped to the 16-pixel grid. Shapes are built from quads and blocks rather than smooth meshes.
+4. **Cel-shaded shapes, pixel particles.** Solid magic is low-poly meshes with two-tone cel shading and an ink outline (no smooth gradients). Particles stay square pixel sprites at 8×8 or 16×16, so the magic sits naturally in Minecraft.
 5. **Respectful of performance and comfort.** It stays within budget with 20 players, and reduced motion is always honored.
 
 ## 2. The five beats of every move
@@ -88,6 +88,12 @@ Build these in `common/.../magic/client/vfx/` during build step 1.2. Moves descr
 | `ShieldRenderer` | A translucent plane or dome with a hex or flower pattern, crack overlays at 50% and 25%, and a shatter into `shard` particles. |
 | `HitFlash` | A white overlay on the struck entity for 2 t, plus a small upward knock. |
 | `ScreenFx` | A light camera shake (max 0.3°, 4 t) for heavy impacts within 6 blocks, and a brief edge vignette in school color when the player casts slot 2. It goes through a platform interface: the NeoForge camera event on NeoForge, a small client mixin on Fabric. It is off in reduced motion. |
+| `MeshFx` | **The core of the look.** A small data-driven mesh library: each shape is a JSON list of parts (vertices or primitive plus `material` = `cel` / `flat` / `glow`, `color`, `shade`, `alpha`, `outline` width, `ink` color), stored in `assets/arcaneguilds/vfx_models/`. Primitives are lance, crystal, blade, sphere (with a detail setting), ring, tube, slab and wall. Render with vanilla buffers only, so it works on both loaders: per-face two-tone cel shading computed on the CPU from face normal · light direction, an **inverted-hull outline** (back faces pushed out along the normals, drawn in the ink color), and `glow` parts drawn again in `additiveGlow`. |
+| `Materials` | One material per element (ice, water, purple fire, wind, lightning, earth, steel, cards, dark, light, star, ink or rune, soul flame), each with a color, shade, ink and optional scrolling texture overlay. A move picks a shape plus a material (a Lance shape with the Ice material), like Maker magic. |
+| `CastPoses` | Keyframed arm and body poses for casting (arm thrust, palm-on-fist, two-hand charge, overhead raise, sword slash), in first and third person with blend in and out. Phase 1 builds a small own pose system on `HumanoidModel` arm rotations behind a platform hook. A player-animation library is allowed only if Evan approves the dependency. |
+| `Decals` | Ground marks left by impacts (scorch, crack, frost, wet, star burn), drawn as projected quads that fade over 10 s, capped per chunk. |
+| `HitPause` | A 2–3 tick freeze of the attacker's and target's animations and effects on heavy hits (client-side only, never server time). |
+| `WeatherScreen` | Light screen-space tints for magic weather (frost edge, heat shimmer, dark vignette in Satan Soul), off in photosensitivity mode. |
 | `FxTimeline` | Plays the five beats from a move's `visual` JSON block, so timings are data, not code. |
 | `FxBudget` | Counts live particles per player and globally, and thins out spawns when over budget (section 9). |
 
@@ -107,7 +113,7 @@ Extend the move JSON `visual` block to drive this:
 
 ## 7. Models and textures
 
-- **Projectile and summon models:** simple original models built from cubes and quads, sized for Minecraft, with emissive layers for glowing parts. For example, an ice lance is three stretched, tapered crystal quads, and Leo's summon is a blocky golden lion spirit made of glowing cubes and particles, in the style of a vanilla mob rather than an anime character. A geometry library is allowed only if Evan approves a dependency later; Phase 1 uses vanilla entity renderers.
+- **Projectile, summon and form models:** original low-poly meshes in the `MeshFx` format, cel-shaded with ink outlines and glow parts. For example, an ice lance is a six-sided crystal with a pale lit face, a blue shade face and a dark outline, and Leo's summon is a golden lion spirit built from faceted cel-shaded parts with a glowing mane. Keep shapes bold and readable at Minecraft scale, roughly 50 to 400 faces each.
 - **Holder items** (keys, deck, guns, staves, sword, dolls): 16×16 pixel-art item textures with a 2-frame shimmer. Each has its own original design in the school palette and looks like a modded Minecraft item.
 - **Walls and terrain effects:** temporary blocks with custom textures (`shaped_ice`, `iron_rock`, `letter_wall`, `rune_barrier`). Each has a translucent or emissive layer, cracks as it nears expiry, and breaks with a particle burst, never just disappearing.
 
@@ -140,13 +146,14 @@ Extend the move JSON `visual` block to drive this:
 
 ## 11. Accessibility and comfort
 
-- The existing **reduced motion** toggle (`config/fairycraft-reduced-motion`) keeps every circle, ground marker, shape and impact, but cuts particle counts to about 35%, turns off camera shake and vignette, and shortens lingering effects.
+- The existing **reduced motion** toggle (`config/fairycraft-reduced-motion`) keeps every circle, ground marker, shape and impact, but cuts particle counts to about 35%, turns off camera shake, hit pause and vignette, and shortens lingering effects.
+- Add a client **Magic visuals** settings page: curve detail (mesh faces), magic particle amount, textures on magic, impact debris, ground marks, speed trails, weather screen effects, camera shake strength, hit pause, screen flashes, and a photosensitivity mode that softens all of these at once.
 - Don't rely on color alone: every AoE has a visible shape outline, and every defensive move has a distinct sound.
 - Avoid full-screen flashes. Flashes stay local to the effect and last 3 t or less.
 
 ## 12. Visual review checklist (agents run this before reporting)
 
-- [ ] It looks like it belongs in a polished Minecraft modpack (vanilla-style pixels, blocky shapes), not like an attempt to recreate an anime scene.
+- [ ] It matches the target look: cel-shaded low-poly shapes with ink outlines, glowing parts and seals, pixel particles, and impact debris and marks. It is built from our own assets, and it is not a copied anime scene.
 - [ ] All five beats are visible, with timings matching the vfx spec within ±2 t.
 - [ ] The palette matches section 3, and core elements are full-bright while the rest is lit normally.
 - [ ] The move is identifiable from 15 blocks away in a screenshot.

@@ -4,7 +4,9 @@ The visual, timing and sound spec for all 40 starting moves (20 schools × 2). R
 
 **Timing notation:** `C/W/R/T/I` = circle / wind-up / release / travel-or-active / impact-and-linger, in ticks. Each "Looks right when" line is the acceptance check, and a move that fails it is not done.
 
-**Inspired by:** the Fairy Tail idea behind the move, in one line. It tells you what the spell *does* and its basic shape. It is not a scene to recreate: build every effect as a Minecraft modpack effect with vanilla-style particles, blocky models and our own assets.
+**Inspired by:** the Fairy Tail idea behind the move, in one line. It tells you what the spell *does* and its basic shape, not a scene to copy.
+
+**Look:** every solid shape in this file (lances, spheres, blades, walls, waves, summons, forms) is a `MeshFx` low-poly mesh with two-tone cel shading, an ink outline and glow parts, in the style of the *Nightmare's Fairy Tail* reference ([style guide](visual-style-guide.md) section 1). Particles are square pixel sprites. Heavy impacts add a hit pause, debris and a ground mark. Every cast plays a `CastPoses` pose.
 
 ---
 
@@ -166,13 +168,13 @@ The visual, timing and sound spec for all 40 starting moves (20 schools × 2). R
 
 **Open Gate of the Lion: Leo** (slot 1, single-target), Regulus Impact
 - Inspired by: a golden gate opens, Leo appears, and he strikes with a fist of light.
-- Beats: C 4 (a golden circle with star motifs, and the key glints in Lucy's hand) / W 8 (a vertical gate of light opens beside Lucy with a starburst) / R 2 (a blocky golden lion spirit built from glowing cubes and star particles leaps out and dashes to the target) / T 6 / I 12 (Regulus Impact: a lion-head-shaped light burst on the target, then Leo fades into stars back through the gate).
+- Beats: C 4 (a golden circle with star motifs, and the key glints in Lucy's hand) / W 8 (a vertical gate of light opens beside Lucy with a starburst) / R 2 (a cel-shaded golden lion spirit with a glowing mane leaps out and dashes to the target) / T 6 / I 12 (Regulus Impact: a lion-head-shaped light burst on the target, then Leo fades into stars back through the gate).
 - Sound: gate `block.bell.use` p1.6 + `block.amethyst_block.chime`; strike `entity.player.attack.crit` + `entity.firework_rocket.twinkle`; fade `block.amethyst_block.chime` p2.0.
 - Looks right when: the gate, the lion spirit and the golden strike read as a summon, not a projectile.
 
 **Open Gate of the Water Bearer: Aquarius** (slot 2, AoE)
 - Inspired by: Aquarius appears from water and sweeps foes away with a huge wave (and often hits Lucy too).
-- Beats: C 4 (golden circle) / W 10 (the gate opens on water, and a blocky water spirit holding an urn rises from it) / R 2 (a large curling wave rolls out from the urn across the AoE) / T 10 (the wave travels, knocking foes back, and splashes Lucy a little) / I 10 (spray, and Aquarius fades with a splash).
+- Beats: C 4 (golden circle) / W 10 (the gate opens on water, and a cel-shaded water spirit holding an urn rises from it) / R 2 (a large curling wave rolls out from the urn across the AoE) / T 10 (the wave travels, knocking foes back, and splashes Lucy a little) / I 10 (spray, and Aquarius fades with a splash).
 - Sound: gate `block.bell.use`; wave `ambient.underwater.exit` + `entity.player.splash.high_speed` loud; end `entity.generic.splash`.
 - Looks right when: the wave reads as huge and sweeping, and Lucy visibly gets splashed.
 
@@ -208,13 +210,13 @@ The visual, timing and sound spec for all 40 starting moves (20 schools × 2). R
 
 **Animal Soul: Cat** (slot 1, single-target)
 - Inspired by: a cat Take Over with claws, quick scratching attacks.
-- Beats: C 2 (soft pink palette) / W 3 (a cat-ear and tail overlay layer appears on the player model (vanilla skin-layer style), and claws extend) / R 3 hits × 2 t (three pink-white claw-slash arcs on one target) / T 6 / I 6 (scratch marks flash on the target, with tiny fur particles).
+- Beats: C 2 (soft pink palette) / W 3 (cel-shaded cat ears, tail and claw meshes attach to the player model, and claws extend) / R 3 hits × 2 t (three pink-white claw-slash arcs on one target) / T 6 / I 6 (scratch marks flash on the target, with tiny fur particles).
 - Sound: transform `entity.cat.ambient` p1.2; slashes `entity.player.attack.sweep` p1.8 ×3; impact `entity.cat.hiss` quiet.
 - Looks right when: the cat features appear, and three distinct slashes land on one target.
 
 **Animal Soul: Penguin** (slot 2, AoE)
 - Inspired by: a giant penguin form that smashes opponents with its weight.
-- Beats: C 3 (ground circle) / W 6 (Lisanna puffs into a round, blocky penguin form (a scaled-up vanilla-style penguin model) and hops up) / R 2 (a belly-flop slam) / T 2 / I 12 (a ground shockwave ring at radius 3, snow and dust burst, a small camera shake within 5 blocks, and a small bounce back to normal).
+- Beats: C 3 (ground circle) / W 6 (Lisanna puffs into a round cel-shaded penguin form and hops up) / R 2 (a belly-flop slam) / T 2 / I 12 (a ground shockwave ring at radius 3, snow and dust burst, a small camera shake within 5 blocks, and a small bounce back to normal).
 - Sound: hop `entity.slime.jump` p0.8; slam `entity.generic.big_fall` + `block.snow.break` loud; bounce `entity.slime.squish`.
 - Looks right when: the penguin form is readable, and the slam ring matches the AoE.
 
