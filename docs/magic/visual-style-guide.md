@@ -4,11 +4,11 @@ How magic in FairyCraft must look, sound and feel. Every move, HUD element and s
 
 ## 1. Art direction in one paragraph
 
-Fairy Tail magic is **loud, colorful and readable**. Every spell announces itself with a glowing magic circle, a held breath of wind-up, then a bright, fast release that ends in a punchy impact. It should look like the anime translated into Minecraft's world: bold saturated color, bright glowing cores with darker edges, crisp shapes, and a little pixel-art texture so it sits naturally next to vanilla blocks. Effects must be readable from a distance, so a player 15 blocks away can tell which spell is coming and where it will land. They should never be noise: clear shapes beat particle soup.
+FairyCraft should look like a **polished Minecraft magic modpack**, in the same family as Iron's Spells 'n Spellbooks or Ars Nouveau, with Fairy Tail as the inspiration for *what* each magic does. We are **not recreating the anime** in Minecraft: no cel-shaded look, no character likenesses, no shot-for-shot scenes. Every spell announces itself with a glowing magic circle and a short wind-up, then a bright, fast release that ends in a satisfying impact. Everything is built from vanilla-style pixel-art particles, blocky models and Minecraft sounds, with bold saturated color and glowing cores, so it sits naturally next to vanilla blocks and mobs. Effects must be readable from a distance, so a player 15 blocks away can tell which spell is coming and where it will land. They should never be noise: clear shapes beat particle soup.
 
 **Pillars:**
 1. **Readable.** Every move has a unique silhouette (lance, wave, ring, wall, pillar). Its telegraph shows where it will hit before it does.
-2. **Anime punch.** A short wind-up, a fast release and a hard impact (hit flash, small knockback, a sharp sound), with a short linger after.
+2. **Satisfying feedback.** A short wind-up, a fast release and a clear impact (hit flash, small knockback, a sharp sound), with a short linger after. It should feel as good as a good modpack spell, never over the top.
 3. **One school, one color story.** Each school owns a palette, and its circle, particles, HUD icon and Ledger page all use it.
 4. **Minecraft-native.** Pixel-art particle sprites at 8×8 or 16×16, no blurry gradients, and textures snapped to the 16-pixel grid. Shapes are built from quads and blocks rather than smooth meshes.
 5. **Respectful of performance and comfort.** It stays within budget with 20 players, and reduced motion is always honored.
@@ -107,8 +107,8 @@ Extend the move JSON `visual` block to drive this:
 
 ## 7. Models and textures
 
-- **Projectile and summon models:** simple original models built from cubes and quads, sized for Minecraft, with emissive layers for glowing parts. For example, an ice lance is three stretched, tapered crystal quads, and Leo is a golden humanoid silhouette with a mane of light. A geometry library is allowed only if Evan approves a dependency later; Phase 1 uses vanilla entity renderers.
-- **Holder items** (keys, deck, guns, staves, sword, dolls): 16×16 pixel-art item textures with a 2-frame shimmer. Each has its own original design in the school palette, and none is traced from anime frames.
+- **Projectile and summon models:** simple original models built from cubes and quads, sized for Minecraft, with emissive layers for glowing parts. For example, an ice lance is three stretched, tapered crystal quads, and Leo's summon is a blocky golden lion spirit made of glowing cubes and particles, in the style of a vanilla mob rather than an anime character. A geometry library is allowed only if Evan approves a dependency later; Phase 1 uses vanilla entity renderers.
+- **Holder items** (keys, deck, guns, staves, sword, dolls): 16×16 pixel-art item textures with a 2-frame shimmer. Each has its own original design in the school palette and looks like a modded Minecraft item.
 - **Walls and terrain effects:** temporary blocks with custom textures (`shaped_ice`, `iron_rock`, `letter_wall`, `rune_barrier`). Each has a translucent or emissive layer, cracks as it nears expiry, and breaks with a particle burst, never just disappearing.
 
 ## 8. HUD, Ledger and UI
@@ -146,6 +146,7 @@ Extend the move JSON `visual` block to drive this:
 
 ## 12. Visual review checklist (agents run this before reporting)
 
+- [ ] It looks like it belongs in a polished Minecraft modpack (vanilla-style pixels, blocky shapes), not like an attempt to recreate an anime scene.
 - [ ] All five beats are visible, with timings matching the vfx spec within ±2 t.
 - [ ] The palette matches section 3, and core elements are full-bright while the rest is lit normally.
 - [ ] The move is identifiable from 15 blocks away in a screenshot.
