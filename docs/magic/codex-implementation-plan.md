@@ -31,15 +31,15 @@ Two people work on this repo:
 3. **Do not change guild or Bellwake behavior.** You may move those files into the new module layout and replace NeoForge-only calls with the platform layer, nothing else. Their gameplay, save formats and tests must be unchanged.
 4. **Steps are commits.** Do the phases, and the numbered steps inside them, in order. Each step must compile both loaders and pass all tests before you commit. Push each completed step to `main` (Evan's instruction). If `main` has moved, rebase onto it first; never force-push `main`. If a step cannot pass, stop and report instead of pushing. Finish a phase completely before starting the next.
 5. **Keep save compatibility.** A 0.8.0 world must load in the new build: guilds, Jewel, Bellwake chunks, claims and the player's chosen school survive.
-6. **Versions bump the patch number only** (Evan's rule): 0.8.1, 0.8.2, 0.8.3 and so on. **1.0.0 is the finished project** and is tagged only when Evan says so. Mapping: step 1.1 → 0.8.1 (milestone "0.8.1 Multi-loader build"), steps 1.2–1.4 → 0.8.2 (milestone "0.8.2 Starter moves"), step 1.5 → 0.8.3, Phase 2 steps → 0.8.4–0.8.7, Phase 3 steps → 0.8.8 onward. Bump the network protocol (9, 10, …) on any release that changes packets.
+6. **Versions are FairyCraft modpack releases and bump the patch number only** (Evan's rule): 0.8.1, 0.8.2, 0.8.3 and so on. A version belongs to the whole pack (magic, guilds and terraforming together), not to magic alone. **1.0.0 is the finished project** and is tagged only when Evan says so. Each completed step ships in the next modpack release; the milestones are plain "FairyCraft 0.8.1", "FairyCraft 0.8.2", etc. Expected order: step 1.1 in 0.8.1, steps 1.2–1.4 in 0.8.2, step 1.5 in 0.8.3, then Phase 2 and Phase 3 steps in the following 0.8.x releases. Bump the network protocol (9, 10, …) on any release that changes packets.
 
 ## 2. Roadmap
 
 | Phase | Goal | Mod work | Server work | Release |
 | --- | --- | --- | --- | --- |
-| **1. Every starting magic** | A new player can pick any non-Lost magic and fight with its two moves, on Fabric or NeoForge | Multiloader build, data-driven moves, the two-move kit rule, all 20 starting schools | Server packs for both loaders, config, start scripts, backups, CI and GitHub Releases | 0.8.1–0.8.3 |
-| **2. Progression** | Mages grow: ranks, mastery, moves 3 and 4, mana growth | Mastery XP, rank gates, move unlocks, Ledger progression page | Progression config, anti-farming limits, balance logging, leaderboard | 0.8.4–0.8.7 |
-| **3. Combos and Lost Magic** | The full Fairy Tail fantasy: chained moves, Unison Raids, Dragon/God/Devil Slayers and other Lost Magic | Combo system, Unison Raid, Lost Magic schools and how to earn them, Dragon Force | Events and arena hooks, performance pass with a full server, 1.0 launch checklist | 0.8.8 onward; 1.0.0 only when Evan calls the game finished |
+| **1. Every starting magic** | A new player can pick any non-Lost magic and fight with its two moves, on Fabric or NeoForge | Multiloader build, data-driven moves, the two-move kit rule, all 20 starting schools | Server packs for both loaders, config, start scripts, backups, CI and GitHub Releases | next 0.8.x modpack releases |
+| **2. Progression** | Mages grow: ranks, mastery, moves 3 and 4, mana growth | Mastery XP, rank gates, move unlocks, Ledger progression page | Progression config, anti-farming limits, balance logging, leaderboard | following 0.8.x releases |
+| **3. Combos and Lost Magic** | The full Fairy Tail fantasy: chained moves, Unison Raids, Dragon/God/Devil Slayers and other Lost Magic | Combo system, Unison Raid, Lost Magic schools and how to earn them, Dragon Force | Events and arena hooks, performance pass with a full server, 1.0 launch checklist | later 0.8.x releases; 1.0.0 only when Evan calls the game finished |
 
 Lost Magic is never pickable at the start. Guild and terraforming features belong to the collaborator; this plan only adds hooks they can use.
 
@@ -279,7 +279,7 @@ Candidates to add to Phase 1 once their spell names are verified: Evergreen (Fai
 - [ ] Z and X cast slots 1 and 2 with independent cooldowns on both loaders; V leaves forms.
 - [ ] A 0.8.0 world loads with guilds, Jewel, Bellwake and school choice intact.
 - [ ] A dedicated server on each loader starts from the start script, two clients cast against each other with PvP on, and `backup.sh` produces a restorable world.
-- [ ] Tagged `v0.8.3` with a GitHub Release.
+- [ ] Shipped in a FairyCraft 0.8.x modpack release on GitHub Releases.
 
 # Phase 2: magic progression
 
@@ -331,7 +331,7 @@ Each school grows to four moves. Slot 3 unlocks at **rank C plus 25% school mast
 - `/arcaneguilds stats <player>` and a `/arcaneguilds top` leaderboard by rank and mastery.
 - Balance log: optional server config writes one line per cast (move, damage, targets) to `logs/arcaneguilds-balance.csv` for tuning.
 
-**Phase 2 done when:** ranks and mastery persist through death, relog and server restart on both loaders; slots 3 and 4 unlock at the right ranks; GameTests cover each unlock; each step tagged as its own patch release, ending at `v0.8.7`.
+**Phase 2 done when:** ranks and mastery persist through death, relog and server restart on both loaders; slots 3 and 4 unlock at the right ranks; GameTests cover each unlock; each step shipped in a 0.8.x modpack release.
 
 # Phase 3: combos and Lost Magic
 
