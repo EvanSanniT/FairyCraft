@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:overworld",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "minecraft:ocean", "features": false, "lakes": false, "structure_overrides": [],
+      "layers": [
+        {"block":"minecraft:bedrock","height":1},
+        {"block":"minecraft:stone","height":119},
+        {"block":"minecraft:sand","height":3},
+        {"block":"minecraft:water","height":5}
+      ]
+    }
+  }
+}

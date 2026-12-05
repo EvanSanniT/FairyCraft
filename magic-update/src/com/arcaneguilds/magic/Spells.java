@@ -425,6 +425,7 @@ public final class Spells {
 
     static boolean hurt(ServerPlayer player, LivingEntity target, float damage) {
         MagicData data = player.getData(ModRegistry.MAGIC);
+        if (com.arcaneguilds.port.HarborMagic.intercept(player, target, data.element())) return false;
         if (!target.hurt(player.damageSources().indirectMagic(player, player), data.mageLevel().spellDamage(damage))) {
             return false;
         }

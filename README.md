@@ -2,11 +2,20 @@
 
 FairyCraft is a Minecraft 1.21.1 RPG modpack for NeoForge 21.1.268. Its Arcane Guilds mod lets you join a guild, choose Caster or Holder magic, and train an elemental specialty.
 
-## Play 0.6.0
+## Play 0.7.0
 
-- **CurseForge** — Download the [client modpack ZIP](releases/0.6.0/FairyCraft-0.6.0-CurseForge.zip) and keep it zipped. In the CurseForge desktop app, open **Minecraft → Import → Choose .zip file**. Select the downloaded file, then click **Play** on the FairyCraft profile.
-- **Dedicated server** — Extract the [server ZIP](releases/0.6.0/FairyCraft-0.6.0-Server.zip) and follow the [server setup instructions](magic-update/SERVER.md). Everyone who joins uses the matching client pack.
-- **Manual install** — Put the [mod JAR](releases/0.6.0/arcaneguilds-0.6.0.jar) in the `mods` folder of a matching NeoForge instance.
+- **CurseForge** — Download the [client modpack ZIP](releases/0.7.0/FairyCraft-0.7.0-CurseForge.zip) and keep it zipped. In the CurseForge desktop app, open **Minecraft → Import → Choose .zip file**. Select the downloaded file, then click **Play** on the FairyCraft profile.
+- **Dedicated server** — Extract the [server ZIP](releases/0.7.0/FairyCraft-0.7.0-Server.zip) and follow the [server setup instructions](magic-update/SERVER.md). Everyone who joins uses the matching client pack.
+- **Manual install** — Put the [mod JAR](releases/0.7.0/arcaneguilds-0.7.0.jar) in the `mods` folder of a matching NeoForge instance.
+
+## Four-player playtest in Bellwake
+
+1. Create a guild with `/guild create <name>`, invite each friend with `/guild invite <player>`, and have them run `/guild join <name>`. Use **Easy, Normal, or Hard** for the island fight.
+2. Each player runs `/port` to visit the guild's own port. At the hall lectern, click a kit to bind it for that guild. **Flame** fires bolts and bursts, **Ice-Make** slows enemies and grants frost armor, and **Spirit Calling** reveals enemies and heals nearby guildmates. Use **V** for the first technique and **sneak + V** for the second. These harbor techniques use your mana and Magic Power inside Bellwake. Your ordinary Z/X spells work too.
+3. One player accepts a job. Up to three guildmates click **Join this guild crew** at the hall before fieldwork begins. The crew shares each objective. Use `/port status` for directions.
+4. For **Pilot's Passage**, meet Mira on the south wharf, walk with her to the fish market, and ring the bell. For **The Salt Ledger**, read the downstairs lectern at Greywake House and search the upstairs archive. For **The Undertow Warden**, cross the west causeway. Ice opens a three-second fracture for a different mage's Flame. Solo players can wear through the shield with six spaced hits from any kit, then defeat the exposed boss.
+5. Return to the lectern with `/port` and deliver the report. The jobs pay **12, 16, and 24 Jewel** per enrolled mage, respectively. A crewmate who missed the return can collect on their next visit. The mansion also teaches a wider Flame burst, longer Ice armor, or longer-range Spirit healing. After the Warden, its crew can vote for a beacon or reading room. A majority builds it beside the hall.
+6. For a first session, ask four friends to start with the escort. After they collect their Jewel, see whether anyone takes a second job without prompting. Use `/port home` to return to where you entered.
 
 ## Train your magic
 
@@ -65,4 +74,6 @@ Choose an element and how you channel it at awakening. The two techniques and th
 
 The mod builds from [Java source](magic-update/src) and [resources](magic-update/resources). The missing base classes were recovered from the 0.3.0 release JAR, which included the original 0.1.0 classes. The build also runs checks for legacy saves, spell ranks, and cooldowns. [Fairy Tail research and design notes](docs/magic-research.md)
 
-Install Java 21, Python 3, a local NeoForge 21.1.268 server and client, and [ECJ 3.42.0](https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.42.0/ecj-3.42.0.jar). Build from the repository root with `python magic-update/build.py <neoforge-server-folder> <neoforge-client-folder> <ecj.jar>`. The resulting archives go into `releases/0.6.0`.
+Install Java 21, Python 3, a local NeoForge 21.1.268 server and client, and [ECJ 3.42.0](https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.42.0/ecj-3.42.0.jar). Build from the repository root with `python magic-update/build.py <neoforge-server-folder> <neoforge-client-folder> <ecj.jar>`. The resulting archives go into `releases/0.7.0`.
+
+For automated server tests, prepare a fresh test world with `python magic-update/test/setup_bellwake_world.py <test-world-folder> <vanilla-resource-jar>`, then launch the NeoForge GameTestServer with that world and the `arcaneguilds` test namespace. The test launcher loads dimensions from its flat preset. Ordinary clients and dedicated servers load Bellwake directly from the mod.

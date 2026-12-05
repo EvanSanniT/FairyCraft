@@ -361,7 +361,7 @@ public class MagicTrainingTests {
         });
     }
 
-    private static ServerPlayer survivalPlayer(GameTestHelper helper) {
+    public static ServerPlayer survivalPlayer(GameTestHelper helper) {
         var level = helper.getLevel();
         var server = level.getServer();
         UUID id = UUID.randomUUID();

@@ -21,6 +21,8 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 
 public final class ClientEvents {
     public static final String CATEGORY = "key.categories.arcaneguilds";
+    public static final KeyMapping HARBOR_CAST = new KeyMapping("key.arcaneguilds.harbor_cast",
+        InputConstants.Type.KEYSYM, 86, CATEGORY);
     public static final KeyMapping CAST_PRIMARY = new KeyMapping("key.arcaneguilds.cast_primary",
         InputConstants.Type.KEYSYM, 90, CATEGORY);
     public static final KeyMapping CAST_SECONDARY = new KeyMapping("key.arcaneguilds.cast_secondary",
@@ -97,6 +99,10 @@ public final class ClientEvents {
             if (Minecraft.getInstance().player == null) {
                 return;
             }
+            while (HARBOR_CAST.consumeClick()) {
+                if (Minecraft.getInstance().player.level().dimension() == com.arcaneguilds.port.Bellwake.SEA)
+                    ModNetwork.harborFromClient();
+            }
             while (CAST_PRIMARY.consumeClick()) {
                 ModNetwork.castFromClient(0);
             }
@@ -124,6 +130,7 @@ public final class ClientEvents {
     public static final class ModBus {
         @SubscribeEvent
         public static void keys(RegisterKeyMappingsEvent event) {
+            event.register(HARBOR_CAST);
             event.register(CAST_PRIMARY);
             event.register(CAST_SECONDARY);
         }

@@ -27,7 +27,7 @@ public final class ModNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("6");
+        var registrar = event.registrar("7");
         registrar.playToClient(OpenChoice.TYPE, OpenChoice.CODEC,
             (msg, ctx) -> ctx.enqueueWork(ClientPayloads::openChoice));
         registrar.playToClient(SyncMagic.TYPE, SyncMagic.CODEC,
@@ -42,6 +42,9 @@ public final class ModNetwork {
                 if (msg.cancel()) IceWallCharge.cancelKey(player);
                 else IceWallCharge.release(player, false);
             }
+        }));
+        registrar.playToServer(HarborCast.TYPE, HarborCast.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer player) com.arcaneguilds.port.HarborMagic.cast(player);
         }));
         registrar.playToServer(CastSpell.TYPE, CastSpell.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer player) {
@@ -136,6 +139,14 @@ public final class ModNetwork {
         public static final Type<EndWallHold> TYPE = new Type<>(ArcaneGuilds.id("end_wall_hold"));
         public static final StreamCodec<ByteBuf, EndWallHold> CODEC = ByteBufCodecs.BOOL.map(EndWallHold::new, EndWallHold::cancel);
         public Type<EndWallHold> type() { return TYPE; }
+    }
+
+    public static void harborFromClient() { PacketDistributor.sendToServer(new HarborCast()); }
+
+    public record HarborCast() implements CustomPacketPayload {
+        public static final Type<HarborCast> TYPE = new Type<>(ArcaneGuilds.id("harbor_cast"));
+        public static final StreamCodec<ByteBuf, HarborCast> CODEC = StreamCodec.unit(new HarborCast());
+        public Type<HarborCast> type() { return TYPE; }
     }
 
     public record CastSpell(int slot) implements CustomPacketPayload {

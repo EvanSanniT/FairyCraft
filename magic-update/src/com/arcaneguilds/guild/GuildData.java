@@ -22,12 +22,21 @@ import net.minecraft.world.level.saveddata.SavedData;
 public class GuildData extends SavedData {
    private static final String FILE = "arcaneguilds_guilds";
    private static final Factory<GuildData> FACTORY = new Factory<>(GuildData::new, GuildData::load, null);
+   private int lastPort;
    private final Map<String, GuildData.Guild> guilds = new LinkedHashMap<>();
    private final Map<UUID, GuildData.Guild> byPlayer = new HashMap<>();
    private final Map<UUID, Set<String>> completedRequests = new HashMap<>();
 
    public static GuildData get(MinecraftServer server) {
       return server.overworld().getDataStorage().computeIfAbsent(FACTORY, FILE);
+   }
+
+   public int allocatePort(Guild guild) {
+      if (guild.portId == 0) {
+         guild.portId = ++lastPort;
+         setDirty();
+      }
+      return guild.portId;
    }
 
    public Collection<GuildData.Guild> all() {
@@ -106,11 +115,14 @@ public class GuildData extends SavedData {
 
    @Override
    public CompoundTag save(CompoundTag tag, Provider registries) {
+      tag.putInt("last_port", lastPort);
       ListTag list = new ListTag();
 
       for (GuildData.Guild g : this.guilds.values()) {
          CompoundTag gt = new CompoundTag();
          gt.putString("name", g.name);
+         gt.putInt("port_id", g.portId);
+         gt.put("port", g.port.copy());
          gt.putUUID("leader", g.leader);
          gt.putString("color", g.color.getName());
          gt.putInt("fame", g.fame);
@@ -141,6 +153,7 @@ public class GuildData extends SavedData {
 
    public static GuildData load(CompoundTag tag, Provider registries) {
       GuildData data = new GuildData();
+      data.lastPort = tag.getInt("last_port");
 
       for (Tag t : tag.getList("guilds", 10)) {
          CompoundTag gt = (CompoundTag)t;
@@ -151,6 +164,8 @@ public class GuildData extends SavedData {
          }
 
          g.fame = gt.getInt("fame");
+         g.portId = gt.getInt("port_id");
+         g.port = gt.getCompound("port");
 
          for (Tag m : gt.getList("members", 11)) {
             g.members.add(NbtUtils.loadUUID(m));
@@ -184,6 +199,8 @@ public class GuildData extends SavedData {
       public final Set<UUID> members = new LinkedHashSet<>();
       public ChatFormatting color = ChatFormatting.LIGHT_PURPLE;
       public int fame;
+      public int portId;
+      public CompoundTag port = new CompoundTag();
       public final Set<UUID> invites = new HashSet<>();
 
       Guild(String name, UUID leader) {

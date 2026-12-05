@@ -51,6 +51,7 @@
   "spell.arcaneguilds.ice.1": "Ice Shape: Wall",
   "spell.arcaneguilds.ice.1.desc": "Hold and release for larger, more distant cover. Frost Staff Holders shape an angled wall.",
   "key.categories.arcaneguilds": "Arcane Guilds",
+  "key.arcaneguilds.harbor_cast": "Cast Bellwake kit technique (sneak for support)",
   "key.arcaneguilds.cast_primary": "Cast first spell",
   "key.arcaneguilds.cast_secondary": "Cast second spell",
   "hud.arcaneguilds.label": "%s %s",
