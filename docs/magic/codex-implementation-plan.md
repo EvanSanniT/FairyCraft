@@ -212,21 +212,21 @@ Keep server-authoritative targeting. Client sends only `CastIntent(slot, chargeT
 
 ## 4. Phase C: convert the 11 existing schools to two-move kits
 
-Keep every existing move id; add the second move. Scenes must be checked against the episode before release, as in 0.8.0.
+Keep every existing move id; add the second move. Every move name below was checked against the character's wiki spell list in December 2026 (see [research/fairy-tail-reference.md](research/fairy-tail-reference.md), cells marked ✓). Before release, also confirm the scene in the episode, as in 0.8.0. Do not invent move names: if a needed move has no canon name, stop and ask instead of making one up.
 
 | School | Path | Slot 1: single-target DPS | Slot 2: AoE or defensive | Notes |
 | --- | --- | --- | --- | --- |
 | `ice_make` (Gray) | Caster | **Ice-Make: Lance** (new): BOLT, 3 ice spears at one target, 9 dmg, 60 t | **Ice-Make: Shield** (existing): DEFENSIVE / SHIELD | Lance is canon for Gray. |
 | `water` (Juvia) | Caster | **Water Lock** (new): STRIKE/hold, traps one foe in a water sphere, 3 dmg/s for 3 s, slows | **Water Slicer** (existing): AOE / LANE | |
-| `fire` (Macao) | Caster | **Purple Flare** (new): BOLT stream at one foe, 9 dmg, sticky burn | **Purple Rain** (existing): AOE / RAIN | Purple fire does not spread to blocks. |
-| `wind` (Erigor) | Caster | **Emera Baram** (new): BOLT, thin wind blade, 10 dmg, pierce 0 | **Storm Shred** (existing): AOE / LANE (widen to 3 blocks, max 6 targets) | |
-| `lightning` (Yuri; Laxus's pre-slayer lightning) | Caster | **Lightning Magic** (existing): BOLT | **Raging Bolt** (new): AOE / BURST at target point, 6 dmg, radius 3, 0.5 s telegraph | Raging Bolt is Laxus's Lightning Magic spell, not a slayer move. |
+| `fire` (Macao) | Caster | **Purple Rain** (existing, refocused): BOLT, a burst of purple flame bullets at one target, 9 dmg | **Purple Net** (new): AOE / BURST ring of fire erupting around the caster, traps (slows) up to 6 foes, 5 dmg | Canon: Purple Rain shoots flame bullets at a target; Purple Net traps a group around Macao. Purple fire does not spread to blocks. |
+| `wind` (Erigor) | Caster | **Storm Shred** (existing, narrowed to max 1 target): BOLT, two cutting pulses in a narrow lane, 10 dmg | **Storm Mail** (new): DEFENSIVE / ARMOR, wind armor: −40% projectile damage, knockback on melee attackers, +15% melee damage for 5 s | Canon: Storm Mail repels attacks and strengthens Erigor's blows. |
+| `lightning` (Yuri; Laxus's non-slayer Lightning Magic) | Caster | **Lightning Magic** (existing): BOLT | **Thunder Palace** (new, scaled down): AOE, four lacrima orbs appear in a 4-block ring at the aimed spot and strike everything inside after a 0.75 s telegraph, 6 dmg | Thunder Palace is Laxus's Lightning Magic, not slayer magic. Raging Bolt moved to the Lightning Dragon Slayer school (the wiki lists it as slayer magic). |
 | `earth` (Jura) | Caster | **Iron Rock Spikes** (existing, narrowed to one target): STRIKE at ground under one foe, 9 dmg, 16 t root | **Iron Rock Wall** (new): DEFENSIVE / WALL, 5×3 stone wall, 6 s | |
 | `sword_magic` (Erza) | Holder (Requip stock) | **Black Wing: Moon Flash** (new): STRIKE dash-slash, 10 dmg | **Heaven's Wheel: Blumenblatt** (existing): AOE / BURST of blades | Item: `heavens_wheel_blade` (existing) enables both. |
-| `card_magic` (Cana) | Holder (deck) | **Thunderbolt's Fate** (existing, narrowed to one target): BOLT | **Card Fan** (new, FairyCraft name): AOE / RAIN of 5 thrown cards | Item: `cana_magic_deck`. |
+| `card_magic` (Cana) | Holder (deck) | **Explosion Cards** (new): BOLT, a curve of cards launches a burst of flame at one target, 9 dmg | **Thunderbolt's Fate** (existing): AOE / BURST, lightning strikes up to 6 foes around Cana | Canon: Thunderbolt's Fate hits multiple opponents around her, so it is the AoE. Item: `cana_magic_deck`. |
 | `guns_magic` (Alzack & Bisca) | Holder (guns) | **Homing Shot** (existing): BOLT, lock-on | **Tornado Shot** (existing): AOE / LANE whirlwind | Remove the shared cooldown; either focus enables both moves. |
-| `beast` (Elfman) | Transformation | **Beast Arm: Iron Bull** (existing): STRIKE | **Full-Body Take Over: Lizardman** (new): DEFENSIVE / ARMOR, −40% damage and reflect 25% melee for 5 s | Casting either move enters the form. |
-| `demon` (Mirajane) | Transformation | **Evil Spark** (new): BOLT of dark lightning, 10 dmg | **Soul Extinctor** (existing): AOE / BURST | Casting either move enters Satan Soul for 12 s (refreshed on cast). V leaves early. Satan Soul itself is no longer a separate move. |
+| `beast` (Elfman) | Transformation | **Beast Arm: Iron Bull** (existing): STRIKE | **Beast Soul: Lizardman** (new): DEFENSIVE / ARMOR, −50% melee and −25% other damage for 5 s, 2 thorns damage to melee attackers | Canon: Lizardman's scales make Elfman very hard to damage in close combat. Casting either move enters the form. |
+| `demon` (Mirajane) | Transformation | **Evil Spark** (new): STRIKE, close-range electricity through both hands, 10 dmg, brief stun | **Soul Extinctor** (existing): AOE / BURST | Casting either move enters Satan Soul for 12 s (refreshed on cast). V leaves early. Satan Soul itself is no longer a separate move. |
 
 ## 5. Phase D: first wave of new schools
 
@@ -237,14 +237,25 @@ Each one is a JSON school, two JSON moves, a Ledger slip, a lang entry, an origi
 | `fire_dragon_slayer` | Natsu Dragneel | Caster (Slayer) | Fire Dragon's Iron Fist: STRIKE, burn | Fire Dragon's Roar: AOE / CONE | D |
 | `iron_dragon_slayer` | Gajeel Redfox | Caster (Slayer) | Iron Dragon's Club: BOLT (extending arm), pierce armor 20% | Iron Dragon's Scales: DEFENSIVE / ARMOR | D |
 | `sky_dragon_slayer` | Wendy Marvell | Caster (Slayer) | Sky Dragon's Claw: STRIKE with knockback | Sky Dragon's Roar: AOE / CONE, pushes back | D |
-| `lightning_dragon_slayer` | Laxus Dreyar | Caster (Slayer) | Lightning Dragon's Jaw: STRIKE, chains to 0 extra | Lightning Dragon's Roar: AOE / CONE | C |
-| `celestial_spirit` | Lucy Heartfilia | Holder (keys) | Open Gate of the Lion: Leo (Regulus Impact): SUMMON → one punch at one foe | Open Gate of the Water Bearer: Aquarius: SUMMON → AOE / BURST wave that also hits the caster lightly (canon joke, 1 dmg) | D |
-| `solid_script` | Levy McGarden | Caster | Solid Script: Fire: BOLT | Solid Script: Guard: DEFENSIVE / WALL of letters | D |
-| `jutsu_shiki` | Freed Justine | Caster | Dark Écriture: Pain: STRIKE | Jutsu Shiki: Rune Barrier: DEFENSIVE / WALL that enemies cannot cross for 5 s | C |
-| `animal_soul` | Lisanna Strauss | Transformation | Animal Soul: Cat (claw combo): STRIKE | Animal Soul: Harpy (wing gust): AOE / BURST | D |
-| `edolas_staves` | Mystogan | Holder (staves) | Staff Thrust (FairyCraft name): BOLT | Five-Layered Magic Circle: Sacred Song: AOE / BURST column | B |
+| `lightning_dragon_slayer` | Laxus Dreyar | Caster (Slayer) | Raging Bolt: BOLT, a large bolt drops onto one target from above | Lightning Dragon's Roar: AOE / CONE, brief paralysis (slowness IV, 1 s) | C |
+| `celestial_spirit` | Lucy Heartfilia | Holder (keys) | Open Gate of the Lion: Leo (Regulus Impact): SUMMON → one light-fist punch at one foe | Open Gate of the Water Bearer: Aquarius: SUMMON → AOE / BURST wave that sweeps many foes and also splashes the caster for 1 dmg (Aquarius's canon temper) | D |
+| `solid_script` | Levy McGarden | Caster | Solid Script: Fire: BOLT, the word FIRE flies at one target | Solid Script: Guard: DEFENSIVE / WALL, a barrier of letters | D |
+| `script_magic` | Freed Justine | Caster | Dark Écriture: Pain: STRIKE, writes a rune on one foe, 9 dmg over 2 s | Dark Écriture: Reflection: DEFENSIVE / SHIELD, a rune in front of Freed returns the next projectile or spell to its caster (window 2 s) | C |
+| `animal_soul` | Lisanna Strauss | Transformation | Animal Soul: Cat: STRIKE, fast claw combo (3 hits) on one target | Animal Soul: Penguin: AOE / BURST, leaps and body-slams, 6 dmg radius 3 | D |
+| `edolas_staves` | Mystogan | Holder (staves) | Ground Shattering Wave: BOLT/ground, purple waves rise under one target, 10 dmg | Five Layered Magic Circle: Sacred Song: AOE / BURST, beam from five rune circles above the aimed spot | B |
 
 Holder items for new schools: `celestial_key_leo`, `celestial_key_aquarius` (both needed; held in inventory, not hand), `edolas_staff_bundle`. Celestial summons are short-lived entities with simple original models (or particle silhouettes in this phase).
+
+**Wave 2 (after wave 1 ships; same rules).** All names verified on the wiki.
+
+| School id | Character | Path | Slot 1: single-target | Slot 2: AoE / defensive | Default unlock |
+| --- | --- | --- | --- | --- | --- |
+| `white_dragon_slayer` | Sting Eucliffe | Caster (Slayer) | White Dragon's Claw: STRIKE, leaves a Stigma mark (+15% damage taken from Sting for 4 s) | Holy Ray: AOE / RAIN of light beams | C |
+| `shadow_dragon_slayer` | Rogue Cheney | Caster (Slayer) | Shadow Dragon's Slash: STRIKE | Shadow Dragon's Roar: AOE / CONE | C |
+| `dynamic_ice_make` | Lyon Vastia | Caster | Ice-Make: Eagle: BOLT, a flock of ice eagles homes on one target | Ice-Make: Snow Dragon: AOE / LANE | C |
+| `heavenly_body` | Jellal Fernandes | Caster | Altairis: BOLT, dark sphere at one target | Grand Chariot: AOE, seven light orbs strike an area | A |
+| `gravity_sword` | Kagura Mikazuchi | Holder (sword) | Undrawn Long Sword Style: "Slice" Kata: STRIKE | Gravity Change: AOE / BURST, heavy gravity slows and damages foes nearby | B |
+| `ice_devil_slayer` | Gray Fullbuster (later arc) | Caster (Slayer) | Ice Devil's Zeroth Long Sword: STRIKE, freezes briefly | Ice Devil's Rage: AOE / CONE | A |
 
 Slayer passive: standing in fire (Fire), during a thunderstorm or after being hit by lightning (Lightning), or eating an iron ingot (Iron) restores 15 Ethernano, 30 s internal cooldown. Sky: breathing open air at high altitude regenerates mana 25% faster.
 
@@ -252,6 +263,7 @@ Slayer passive: standing in fire (Fire), during a thunderstorm or after being hi
 
 - `MageRank { D, C, B, A, S, WIZARD_SAINT }` lives in `common/.../core/rank/`. Magic **reads** it through `RankProvider` and never writes it. The guilds owner implements `RankProvider` from job completions; until then, a default provider returns `D` and `/arcaneguilds rank set <player> <rank>` (op only) sets it for testing.
 - Rank gates which schools a player may pick in the Ledger (`unlock_rank`) and, later, moves 3 and 4 per school (not in this plan).
+- Ethernano capacity grows with use (pattern from Mahou Tsukai): +1 max Ethernano per 40 spent, capped by rank (D 100, C 130, B 160, A 200, S 250, Wizard Saint 300). Store the counter in the player data.
 - Fire `MagicEvents.MOVE_CAST` and `MagicEvents.MOVE_KILL` (Architectury `Event`) so guild jobs can count "defeat 5 husks with magic" without importing magic internals.
 - Game rules: `arcaneguildsMagicPvP` (default true), `arcaneguildsMagicGriefing` (default false: walls and ice are temporary and never replace non-air blocks).
 
