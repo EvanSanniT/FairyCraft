@@ -5,11 +5,15 @@
 # Shared core and build: reviewed by both
 *                                             @EvanSanniT
 
+# Paths under /common/ are the post-multi-loader layout (docs/magic/codex-implementation-plan.md, Phase A).
+
 # Magic (Evan)
 /magic-update/src/com/arcaneguilds/magic/     @EvanSanniT
 /magic-update/src/com/arcaneguilds/client/    @EvanSanniT
 /magic-update/art/                            @EvanSanniT
 /docs/magic/                                  @EvanSanniT
+/common/src/main/java/com/arcaneguilds/magic/ @EvanSanniT
+/tools/art/                                   @EvanSanniT
 
 # Guilds (collaborator)
 /magic-update/src/com/arcaneguilds/guild/     @EvanSanniT
@@ -17,8 +21,12 @@
 /magic-update/resources/data/arcaneguilds/function/port/ @EvanSanniT
 /magic-update/resources/data/arcaneguilds/dimension/     @EvanSanniT
 /docs/guilds/                                 @EvanSanniT
+/common/src/main/java/com/arcaneguilds/guild/ @EvanSanniT
+/common/src/main/java/com/arcaneguilds/port/  @EvanSanniT
 
 # Terraforming (collaborator)
 /magic-update/src/com/arcaneguilds/world/     @EvanSanniT
 /magic-update/resources/data/arcaneguilds/worldgen/ @EvanSanniT
 /docs/terraforming/                           @EvanSanniT
+/common/src/main/java/com/arcaneguilds/world/ @EvanSanniT
+/common/src/main/resources/data/arcaneguilds/worldgen/ @EvanSanniT
