@@ -3,6 +3,7 @@ package com.arcaneguilds.network;
 import com.arcaneguilds.ArcaneGuilds;
 import com.arcaneguilds.client.ClientPayloads;
 import com.arcaneguilds.magic.Element;
+import com.arcaneguilds.magic.IceWallCharge;
 import com.arcaneguilds.magic.MagicData;
 import com.arcaneguilds.magic.MagicType;
 import com.arcaneguilds.magic.Spells;
@@ -26,7 +27,7 @@ public final class ModNetwork {
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("5");
+        var registrar = event.registrar("6");
         registrar.playToClient(OpenChoice.TYPE, OpenChoice.CODEC,
             (msg, ctx) -> ctx.enqueueWork(ClientPayloads::openChoice));
         registrar.playToClient(SyncMagic.TYPE, SyncMagic.CODEC,
@@ -34,6 +35,12 @@ public final class ModNetwork {
         registrar.playToServer(ChooseMagic.TYPE, ChooseMagic.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer player) {
                 handleChoose(player, msg);
+            }
+        }));
+        registrar.playToServer(EndWallHold.TYPE, EndWallHold.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer player) {
+                if (msg.cancel()) IceWallCharge.cancelKey(player);
+                else IceWallCharge.release(player, false);
             }
         }));
         registrar.playToServer(CastSpell.TYPE, CastSpell.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> {
@@ -119,6 +126,16 @@ public final class ModNetwork {
         public static final StreamCodec<ByteBuf, ChooseMagic> CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, ChooseMagic::magicType, ByteBufCodecs.VAR_INT, ChooseMagic::element, ChooseMagic::new);
         public Type<ChooseMagic> type() { return TYPE; }
+    }
+
+    public static void endWallHold(boolean cancel) {
+        PacketDistributor.sendToServer(new EndWallHold(cancel));
+    }
+
+    public record EndWallHold(boolean cancel) implements CustomPacketPayload {
+        public static final Type<EndWallHold> TYPE = new Type<>(ArcaneGuilds.id("end_wall_hold"));
+        public static final StreamCodec<ByteBuf, EndWallHold> CODEC = ByteBufCodecs.BOOL.map(EndWallHold::new, EndWallHold::cancel);
+        public Type<EndWallHold> type() { return TYPE; }
     }
 
     public record CastSpell(int slot) implements CustomPacketPayload {

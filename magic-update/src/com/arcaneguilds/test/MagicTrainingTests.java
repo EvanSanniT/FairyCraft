@@ -1,6 +1,7 @@
 package com.arcaneguilds.test;
 
 import com.arcaneguilds.magic.MagicTraining;
+import com.arcaneguilds.magic.IceWallCharge;
 import com.arcaneguilds.magic.Element;
 import com.arcaneguilds.magic.MagicData;
 import com.arcaneguilds.magic.MagicType;
@@ -42,6 +43,127 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("arcaneguilds")
 @PrefixGameTestTemplate(false)
 public class MagicTrainingTests {
+    @GameTest(template = "empty")
+    public static void halfChargedKeyboardWall(GameTestHelper helper) {
+        checkWall(helper, false, 12, 5, 3, 5);
+    }
+
+    @GameTest(template = "empty")
+    public static void tapFrostStaffWall(GameTestHelper helper) {
+        checkWall(helper, true, 0, 3, 2, 3);
+    }
+
+    @GameTest(template = "empty")
+    public static void fullFrostStaffWall(GameTestHelper helper) {
+        checkWall(helper, true, 26, 7, 4, 7);
+    }
+
+    private static void checkWall(GameTestHelper helper, boolean staff, int hold, int width, int height, int reach) {
+        var player = survivalPlayer(helper);
+        var data = player.getData(ModRegistry.MAGIC);
+        data.choose(staff ? MagicType.HOLDER : MagicType.CASTER, Element.ICE);
+        var base = helper.absolutePos(new BlockPos(4, 12, 1));
+        player.moveTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0, 0);
+        player.setNoGravity(true);
+        if (staff) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModRegistry.FROST_STAFF.get()));
+            player.setShiftKeyDown(true);
+            player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+            IceWallCharge.release(player, false);
+        } else {
+            Spells.cast(player, 1);
+        }
+        float mana = data.mana();
+        Runnable release = () -> {
+            var center = base.relative(player.getDirection(), reach);
+            helper.assertTrue(helper.getLevel().getBlockState(center).isAir(), "Wall appeared before release");
+            if (staff) player.releaseUsingItem();
+            else IceWallCharge.release(player, false);
+            var side = player.getDirection().getClockWise();
+            var edge = center.relative(side, width / 2);
+            for (int x = -width / 2; x <= width / 2; x++) {
+                for (int y = 0; y < height; y++) {
+                    helper.assertTrue(helper.getLevel().getBlockState(center.relative(side, x).above(y)).is(ModRegistry.SHAPED_ICE.get()),
+                        "Missing charged wall block at stage " + hold + " x=" + x + " y=" + y);
+                }
+            }
+            helper.assertTrue(helper.getLevel().getBlockState(edge.relative(side)).isAir()
+                && helper.getLevel().getBlockState(center.above(height)).isAir(), "Wall exceeded charged dimensions");
+            if (staff) helper.assertTrue(helper.getLevel().getBlockState(edge.relative(player.getDirection().getOpposite())).is(ModRegistry.SHAPED_ICE.get()), "Staff wall needs a corner");
+            helper.assertTrue(Math.abs(data.mana() - (mana - (staff ? 30 : 24))) < 0.01, "Wrong mana cost");
+            IceWallCharge.release(player, staff);
+            helper.assertTrue(data.experience(1) == 1, "A wall release should train once");
+            helper.succeed();
+        };
+        if (hold == 0) release.run();
+        else helper.runAfterDelay(hold, release);
+    }
+
+    @GameTest(template = "empty")
+    public static void adeptWaterCanPrepareHealingOnTerrain(GameTestHelper helper) {
+        var mage = survivalPlayer(helper);
+        var ally = survivalPlayer(helper);
+        var guilds = GuildData.get(mage.server);
+        guilds.addMember(guilds.create("Seal" + mage.getUUID(), mage.getUUID()), ally.getUUID());
+        var data = mage.getData(ModRegistry.MAGIC);
+        data.choose(MagicType.CASTER, Element.WATER);
+        for (int i = 0; i < MagicData.ADEPT_XP; i++) data.study(0);
+        var base = helper.absolutePos(new BlockPos(1, 14, 0));
+        mage.moveTo(Vec3.atBottomCenterOf(base));
+        mage.setNoGravity(true);
+        var stone = base.offset(0, 1, 9);
+        helper.getLevel().setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
+        mage.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(stone));
+        Spells.cast(mage, 0);
+        ally.moveTo(Vec3.atBottomCenterOf(base.offset(0, 0, 7)));
+        ally.setHealth(6);
+        Spells.cast(mage, 1);
+        helper.assertTrue(ally.getHealth() == 9 && data.experience(0) == MagicData.ADEPT_XP,
+            "A surface seal should heal a distant guildmate without farming primary training");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 140)
+    public static void distantFireSealHitsAndExpires(GameTestHelper helper) {
+        var mage = survivalPlayer(helper);
+        var data = mage.getData(ModRegistry.MAGIC);
+        data.choose(MagicType.CASTER, Element.FIRE);
+        var base = helper.absolutePos(new BlockPos(1, 14, 1));
+        mage.moveTo(Vec3.atBottomCenterOf(base));
+        mage.setNoGravity(true);
+        var target = helper.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 14, 10));
+        target.setNoGravity(true);
+        Vec3 marked = target.position();
+        mage.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition().subtract(0, 0.25, 0));
+        Spells.cast(mage, 0);
+        helper.assertTrue(data.experience(0) == 1, "Primary spell missed the seal target");
+        target.setDeltaMovement(Vec3.ZERO);
+        helper.runAfterDelay(16, () -> {
+            target.moveTo(marked);
+            target.setDeltaMovement(Vec3.ZERO);
+            target.clearFire();
+            float hp = target.getHealth();
+            Spells.cast(mage, 1);
+            helper.assertTrue(target.getHealth() < hp && target.isOnFire(), "Distant seal should erupt outside local burst range");
+            helper.runAfterDelay(14, () -> {
+                target.moveTo(marked);
+                target.setHealth(target.getMaxHealth());
+                target.clearFire();
+                Spells.cast(mage, 0);
+                helper.assertTrue(target.getHealth() < target.getMaxHealth(), "Second primary must create a fresh seal");
+                target.setDeltaMovement(Vec3.ZERO);
+                target.clearFire();
+                helper.runAfterDelay(101, () -> {
+                    target.moveTo(marked);
+                    float before = target.getHealth();
+                    Spells.cast(mage, 1);
+                    helper.assertTrue(!target.isOnFire() && target.getHealth() == before, "Expired seal should not erupt");
+                    helper.succeed();
+                });
+            });
+        });
+    }
+
     @GameTest(template = "empty")
     public static void legacyTrainingAndCooldownsRoundTrip(GameTestHelper helper) {
         CompoundTag legacy = new CompoundTag();

@@ -58,16 +58,26 @@ public final class Spells {
             ModNetwork.openChoiceScreen(player);
             return;
         }
-        if (MagicTraining.hasPendingCast(player) || !canCast(player, data, slot)) {
+        if (MagicTraining.hasPendingCast(player) || IceWallCharge.active(player) || !canCast(player, data, slot)) {
             return;
         }
         SpellSpec spell = SpellSpec.of(data.type(), data.element(), slot);
-        if (spell.windup() != 0) {
+        if (data.element() == Element.ICE && slot == 1) {
+            IceWallCharge.begin(player, data, false);
+        } else if (spell.windup() != 0) {
             MagicTraining.beginCast(player, data, slot, spell.windup());
             CastCircles.show(player, data, slot, true);
         } else {
             finish(player, slot);
         }
+    }
+
+    public static boolean beginStaffWall(ServerPlayer player) {
+        MagicData data = player.getData(ModRegistry.MAGIC);
+        if (!player.isAlive() || player.isSpectator() || data.type() != MagicType.HOLDER || data.element() != Element.ICE
+            || MagicTraining.hasPendingCast(player) || IceWallCharge.active(player) || !canCast(player, data, 1)) return false;
+        IceWallCharge.begin(player, data, true);
+        return true;
     }
 
     static boolean hasFocus(ServerPlayer player, Element element) {
@@ -96,7 +106,9 @@ public final class Spells {
         return true;
     }
 
-    static void finish(ServerPlayer player, int slot) {
+    static void finish(ServerPlayer player, int slot) { finish(player, slot, 0); }
+
+    static void finish(ServerPlayer player, int slot, int wallStage) {
         MagicData data = player.getData(ModRegistry.MAGIC);
         if (!player.isAlive() || player.isSpectator() || !data.hasChosen() || !canCast(player, data, slot)) {
             return;
@@ -106,7 +118,7 @@ public final class Spells {
         int tier = data.tier(slot);
         List<BlockPos> wall = List.of();
         if (data.element() == Element.ICE && slot == 1) {
-            wall = wallPositions(player, holder, tier);
+            wall = wallPositions(player, holder, tier, wallStage);
             if (wall.isEmpty()) {
                 message(player, "message.arcaneguilds.training.wall_blocked");
                 return;
@@ -125,6 +137,7 @@ public final class Spells {
         long now = clock(player);
         data.startCooldown(slot, now, spell.cooldown());
         CastCircles.show(player, data, slot, false);
+        boolean sealEffect = slot == 1 && SpellSeals.discharge(player, tier);
         boolean practiced = switch (data.element()) {
             case FIRE -> slot == 0 ? flame(player, holder, tier) : burst(player, holder, tier);
             case WATER -> slot == 0 ? waterJet(player, holder, tier) : mend(player, holder, tier);
@@ -134,7 +147,16 @@ public final class Spells {
             case ICE -> slot == 0 ? frost(player, holder, tier) : placeIce(player, wall, holder, tier);
             case NONE -> false;
         };
-        if (practiced && !player.isCreative()) {
+        if (slot == 0 && !practiced && tier >= 1) {
+            Vec3 start = player.getEyePosition();
+            var aim = player.serverLevel().clip(new ClipContext(start, start.add(player.getLookAngle().scale(12)),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+            if (aim.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+                Vec3 face = Vec3.atLowerCornerOf(aim.getDirection().getNormal());
+                SpellSeals.mark(player, aim.getLocation().add(face.scale(0.08)));
+            }
+        }
+        if ((practiced || sealEffect) && !player.isCreative()) {
             int oldTier = data.tier(slot);
             if (data.practice(slot, now)) {
                 MagicTraining.announceUpgrade(player, data, slot, oldTier);
@@ -150,7 +172,7 @@ public final class Spells {
         player.playSound(SoundEvents.BLAZE_SHOOT, 0.8f, 1.1f);
         boolean success = false;
         for (LivingEntity hit : hits) {
-            if (hurt(player, hit, (holder ? 4 : 5) + tier)) {
+            if (primaryHit(player, hit, (holder ? 4 : 5) + tier)) {
                 hit.igniteForSeconds(2 + tier);
                 if (SpellChain.CINDERLIFT.finish(player, hit)) {
                     push(hit, player.position(), 1.25);
@@ -188,7 +210,7 @@ public final class Spells {
             return false;
         }
         LivingEntity hit = targets.getFirst();
-        if (!hurt(player, hit, 3 + tier)) {
+        if (!primaryHit(player, hit, 3 + tier)) {
             return false;
         }
         hit.clearFire();
@@ -225,7 +247,7 @@ public final class Spells {
         }
         boolean success = false;
         for (LivingEntity hit : targets) {
-            if (hurt(player, hit, (holder ? 3 : 2) + tier)) {
+            if (primaryHit(player, hit, (holder ? 3 : 2) + tier)) {
                 push(hit, player.position(), (holder ? 1 : 1.6) + 0.2 * tier);
                 SpellChain.CINDERLIFT.prime(player, hit);
                 success = true;
@@ -259,7 +281,8 @@ public final class Spells {
         }
         boolean success = false;
         for (LivingEntity hit : targets) {
-            if (hurt(player, hit, (holder ? 4 : 6) + tier)) {
+            if (primaryHit(player, hit, (holder ? 4 : 6) + tier)) {
+                CastCircles.trail(player, hit.position(), hit.getEyePosition().add(0, 0.4, 0));
                 if (holder) {
                     hit.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 + 10 * tier, 0));
                 } else {
@@ -292,10 +315,16 @@ public final class Spells {
     private static boolean lightning(ServerPlayer player, boolean holder, int tier) {
         if (!holder) {
             List<LivingEntity> targets = line(player, 23 + 2 * tier, 1);
-            return !targets.isEmpty() && hurt(player, targets.getFirst(), 7 + tier);
+            if (targets.isEmpty()) return false;
+            LivingEntity target = targets.getFirst();
+            Vec3 head = target.getEyePosition();
+            Vec3 top = player.serverLevel().clip(new ClipContext(head, head.add(0, 4, 0),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation();
+            CastCircles.trail(player, top, head);
+            return primaryHit(player, target, 7 + tier);
         }
         List<LivingEntity> initial = line(player, 19 + 2 * tier, 1);
-        if (initial.isEmpty() || !hurt(player, initial.getFirst(), 5 + tier)) {
+        if (initial.isEmpty() || !primaryHit(player, initial.getFirst(), 5 + tier)) {
             return false;
         }
         LivingEntity origin = initial.getFirst();
@@ -304,7 +333,7 @@ public final class Spells {
             target -> target != origin && isEnemy(player.serverLevel(), player, target)
                 && origin.distanceTo(target) <= radius && origin.hasLineOfSight(target) && player.hasLineOfSight(target))
             .stream().sorted(Comparator.comparingDouble(origin::distanceToSqr)).limit(1 + tier).forEach(target -> {
-                hurt(player, target, 2 + tier);
+                primaryHit(player, target, 2 + tier);
                 CastCircles.trail(player, origin.getEyePosition(), target.getEyePosition());
             });
         return true;
@@ -337,7 +366,7 @@ public final class Spells {
         }
         boolean success = false;
         for (LivingEntity target : targets) {
-            if (!hurt(player, target, (holder ? 3 : 5) + tier)) {
+            if (!primaryHit(player, target, (holder ? 3 : 5) + tier)) {
                 continue;
             }
             boolean combo = SpellChain.RIMELOCK.finish(player, target);
@@ -348,23 +377,24 @@ public final class Spells {
         return success;
     }
 
-    private static List<BlockPos> wallPositions(ServerPlayer player, boolean holder, int tier) {
+    private static List<BlockPos> wallPositions(ServerPlayer player, boolean holder, int tier, int stage) {
         ServerLevel level = player.serverLevel();
         Direction face = player.getDirection();
         Direction side = face.getClockWise();
-        BlockPos center = player.blockPosition().relative(face, 3);
+        BlockPos center = player.blockPosition().relative(face, 3 + 2 * stage);
         List<BlockPos> cells = new ArrayList<>();
-        int halfWidth = tier == 2 ? 2 : 1;
+        int halfWidth = 1 + stage + (tier == 2 ? 1 : 0);
         for (int x = -halfWidth; x <= halfWidth; x++) {
-            for (int y = 0; y < 2; y++) {
+            for (int y = 0; y < 2 + stage; y++) {
                 cells.add(center.relative(side, x).above(y));
             }
         }
         if (holder) {
             BlockPos corner = center.relative(side, halfWidth);
             for (int depth = 1; depth <= (tier == 2 ? 2 : 1); depth++) {
-                cells.add(corner.relative(face.getOpposite(), depth));
-                cells.add(corner.relative(face.getOpposite(), depth).above());
+                for (int y = 0; y < 2 + stage; y++) {
+                    cells.add(corner.relative(face.getOpposite(), depth).above(y));
+                }
             }
         }
         return cells.stream().filter(pos -> level.isLoaded(pos) && level.mayInteract(player, pos)
@@ -387,7 +417,13 @@ public final class Spells {
         return true;
     }
 
-    private static boolean hurt(ServerPlayer player, LivingEntity target, float damage) {
+    private static boolean primaryHit(ServerPlayer player, LivingEntity target, float damage) {
+        if (!hurt(player, target, damage)) return false;
+        SpellSeals.mark(player, target.position().add(0, 0.2, 0));
+        return true;
+    }
+
+    static boolean hurt(ServerPlayer player, LivingEntity target, float damage) {
         MagicData data = player.getData(ModRegistry.MAGIC);
         if (!target.hurt(player.damageSources().indirectMagic(player, player), data.mageLevel().spellDamage(damage))) {
             return false;
@@ -401,7 +437,11 @@ public final class Spells {
             case ICE -> ICE_CHIPS;
             case NONE -> ParticleTypes.CRIT;
         };
-        motes(player, target, impact, 8 + data.mageLevel().level());
+        motes(player, target, impact, 16 + data.mageLevel().level());
+        if (data.element() == Element.FIRE) {
+            motes(player, target, ParticleTypes.LAVA, 6);
+            motes(player, target, ParticleTypes.SMOKE, 7);
+        }
         return true;
     }
 
@@ -508,8 +548,15 @@ public final class Spells {
     }
 
     private static void ring(ServerPlayer player, Vec3 center, double radius, ParticleOptions particle) {
-        for (int i = 0; i < 16; i++) {
-            double angle = Math.PI * i / 8;
+        boolean flame = particle == ParticleTypes.FLAME;
+        int samples = flame ? 32 : 20;
+        for (int i = 0; i < samples; i++) {
+            double angle = Math.PI * 2 * i / samples;
+            if (flame && i % 2 == 0) {
+                double inner = radius * 0.78;
+                player.serverLevel().sendParticles(ParticleTypes.SMALL_FLAME, center.x + inner * Math.cos(angle),
+                    center.y + 0.55, center.z + inner * Math.sin(angle), 4, 0.07, 0.18, 0.07, 0.025);
+            }
             player.serverLevel().sendParticles(particle, center.x + radius * Math.cos(angle), center.y + 0.2,
                 center.z + radius * Math.sin(angle), 3, 0.05, 0.12, 0.05, 0.015);
         }

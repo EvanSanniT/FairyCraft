@@ -2,11 +2,11 @@
 
 FairyCraft is a Minecraft 1.21.1 RPG modpack for NeoForge 21.1.268. Its Arcane Guilds mod lets you join a guild, choose Caster or Holder magic, and train an elemental specialty.
 
-## Play 0.5.3
+## Play 0.6.0
 
-- **CurseForge** — Download the [client modpack ZIP](releases/0.5.3/FairyCraft-0.5.3-CurseForge.zip) and keep it zipped. In the CurseForge desktop app, open **Minecraft → Import → Choose .zip file**. Select the downloaded file, then click **Play** on the FairyCraft profile.
-- **Dedicated server** — Extract the [server ZIP](releases/0.5.3/FairyCraft-0.5.3-Server.zip) and follow the [server setup instructions](magic-update/SERVER.md). Everyone who joins uses the matching client pack.
-- **Manual install** — Put the [mod JAR](releases/0.5.3/arcaneguilds-0.5.3.jar) in the `mods` folder of a matching NeoForge instance.
+- **CurseForge** — Download the [client modpack ZIP](releases/0.6.0/FairyCraft-0.6.0-CurseForge.zip) and keep it zipped. In the CurseForge desktop app, open **Minecraft → Import → Choose .zip file**. Select the downloaded file, then click **Play** on the FairyCraft profile.
+- **Dedicated server** — Extract the [server ZIP](releases/0.6.0/FairyCraft-0.6.0-Server.zip) and follow the [server setup instructions](magic-update/SERVER.md). Everyone who joins uses the matching client pack.
+- **Manual install** — Put the [mod JAR](releases/0.6.0/arcaneguilds-0.6.0.jar) in the `mods` folder of a matching NeoForge instance.
 
 ## Train your magic
 
@@ -19,6 +19,21 @@ Each spell earns training from useful casts, up to one point every five seconds 
 The translucent panel on the left shows your magic type and element, mage level, progress, mana, Magic Power, and Jewel balance. Both spells contribute to your mage level. Every eight combined training points grant +5 maximum mana and +8 Magic Power, up to level 10. Guild jobs award one Jewel per emerald in the listed payout. Existing training counts on upgrade, and your wallet starts at zero. Jewel persists through death and magic resets.
 
 ![A level 2 Water Caster with 16 Jewel after completing five guild requests](magic-update/mage-hud.png)
+
+A primary hit stamps a seal on the ground where the enemy stood. For five seconds, your secondary can trigger a second effect at that position, even if the enemy has moved. You need line of sight and must stay within 32 blocks. Each mage has one seal. At Adept primary mastery, aiming a primary at a visible surface within 12 blocks can place a seal there before an enemy arrives. A terrain cast spends mana and gives no practice point. Staff seals cover a wider area; secondary mastery increases reach and the number of targets. Both normal spells still work independently.
+
+| Element | Fixed seal technique | What happens at the seal |
+| --- | --- | --- |
+| Fire | Kiln Bloom | Ignite enemies and deal Power-scaled damage. |
+| Water | Returning Tide | Heal and extinguish nearby guildmates or yourself. |
+| Wind | Lift Column | Launch nearby enemies upward. |
+| Earth | Shale Bind | Slow enemies caught on the marked ground. |
+| Lightning | Forkfall | Strike enemies inside the seal with individual arcs. |
+| Ice | Rime Snare | Slow enemies at the seal as you raise cover. |
+
+Hold the secondary spell key (default **X**) for Ice Wall, then release it to place cover. A Frost Staff also supports sneaking and holding the use button. A tap makes a 3×2 wall three blocks ahead. At 0.6 seconds it becomes 5×3 at five blocks, and at 1.2 seconds it becomes 7×4 at seven blocks. Master adds two blocks of width at every stage. The action bar previews the current size and distance. Mana and cooldown apply once on successful release.
+
+Fire attacks have a bright flame core, violet rim, and rising embers. Blaze Burst forms a double ring, and successful Fire hits scatter sparks and smoke. Other magic attacks leave denser trails and larger impacts.
 
 Water primaries release a moving ripple. Ice primaries break their circle into four shards that fly along the cast.
 
@@ -50,4 +65,4 @@ Choose an element and how you channel it at awakening. The two techniques and th
 
 The mod builds from [Java source](magic-update/src) and [resources](magic-update/resources). The missing base classes were recovered from the 0.3.0 release JAR, which included the original 0.1.0 classes. The build also runs checks for legacy saves, spell ranks, and cooldowns. [Fairy Tail research and design notes](docs/magic-research.md)
 
-Install Java 21, Python 3, a local NeoForge 21.1.268 server and client, and [ECJ 3.42.0](https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.42.0/ecj-3.42.0.jar). Build from the repository root with `python magic-update/build.py <neoforge-server-folder> <neoforge-client-folder> <ecj.jar>`. The resulting archives go into `releases/0.5.3`.
+Install Java 21, Python 3, a local NeoForge 21.1.268 server and client, and [ECJ 3.42.0](https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.42.0/ecj-3.42.0.jar). Build from the repository root with `python magic-update/build.py <neoforge-server-folder> <neoforge-client-folder> <ecj.jar>`. The resulting archives go into `releases/0.6.0`.

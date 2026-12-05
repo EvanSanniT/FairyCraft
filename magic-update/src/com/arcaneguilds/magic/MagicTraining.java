@@ -36,6 +36,8 @@ public final class MagicTraining {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
+        IceWallCharge.tick(player);
+        SpellSeals.tick(player);
         PendingCast pending = PENDING.get(player);
         if (pending == null) {
             return;
@@ -57,6 +59,8 @@ public final class MagicTraining {
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             PENDING.remove(player);
+            IceWallCharge.clear(player);
+            SpellSeals.clear(player);
         }
     }
 
@@ -75,6 +79,8 @@ public final class MagicTraining {
         player.sendSystemMessage(Component.translatable("message.arcaneguilds.training.title",
             Component.translatable(data.element().translationKey()),
             Component.translatable(data.type().translationKey())).withStyle(ChatFormatting.GOLD));
+        player.sendSystemMessage(Component.translatable(data.element().translationKey() + ".seal.help")
+            .withStyle(data.element().chatColor));
         for (int slot = 0; slot < 2; slot++) {
             int tier = data.tier(slot);
             int next = tier == 0 ? MagicData.ADEPT_XP : MagicData.MASTER_XP;

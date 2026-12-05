@@ -18,7 +18,7 @@ public final class CastCircles {
     private static final Map<Element, Supplier<SimpleParticleType>> CIRCLES = new EnumMap<>(Element.class);
     private static final Map<Element, Supplier<SimpleParticleType>> TRAILS = new EnumMap<>(Element.class);
     // A zero-count vanilla particle packet passes the scaled normal to the particle provider.
-    public static final int CHARGE = 1, AIMED = 2, FIELD = 3;
+    public static final int CHARGE = 1, AIMED = 2, FIELD = 3, SEAL = 4;
 
     static {
         for (Element element : Element.choosable()) {

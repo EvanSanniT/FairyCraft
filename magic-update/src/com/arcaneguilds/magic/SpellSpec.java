@@ -31,7 +31,7 @@ public record SpellSpec(int mana, int cooldown, int windup) {
             case LIGHTNING -> slot == 0 ? new SpellSpec(holder ? 29 : 23, holder ? 68 : 48, 0)
                 : new SpellSpec(holder ? 23 : 16, holder ? 104 : 65, holder ? 8 : 0);
             case ICE -> slot == 0 ? new SpellSpec(holder ? 17 : 12, holder ? 23 : 15, 0)
-                : new SpellSpec(holder ? 30 : 24, holder ? 240 : 200, holder ? 12 : 0);
+                : new SpellSpec(holder ? 30 : 24, holder ? 240 : 200, 0);
             case NONE -> throw new IllegalArgumentException("A spell requires an element");
         };
     }

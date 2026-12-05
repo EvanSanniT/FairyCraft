@@ -25,10 +25,8 @@ public final class CastCircleParticle extends TextureSheetParticle {
     @SubscribeEvent
     public static void providers(RegisterParticleProvidersEvent event) {
         for (Element element : Element.choosable()) {
-            event.registerSpecial(CastCircles.trailOf(element), (type, level, x, y, z, dx, dy, dz) -> {
-                SpellTrail.draw(level, new Vec3(x, y, z), new Vec3(dx, dy, dz), element);
-                return null;
-            });
+            event.registerSpriteSet(CastCircles.trailOf(element), sprites -> (type, level, x, y, z, dx, dy, dz) ->
+                SpellTrail.create(level, new Vec3(x, y, z), new Vec3(dx, dy, dz), element, sprites));
             event.registerSpriteSet(CastCircles.of(element), sprites -> (type, level, x, y, z, dx, dy, dz) ->
                 new CastCircleParticle(level, x, y, z, new Vec3(dx, dy, dz), sprites, element));
         }
@@ -60,6 +58,7 @@ public final class CastCircleParticle extends TextureSheetParticle {
         double progress = Math.min(1, (age + partialTick) / lifetime);
         double ease = 1 - Math.pow(1 - progress, 3);
         double radius = switch (phase) {
+            case CastCircles.SEAL -> 0.70 + 0.08 * Math.sin(progress * Math.PI);
             case CastCircles.CHARGE -> 0.48 - 0.22 * ease;
             case CastCircles.FIELD -> 0.55 + 1.25 * ease;
             default -> 0.30 + 0.42 * ease;

@@ -1,6 +1,8 @@
 package com.arcaneguilds.item;
 
 import com.arcaneguilds.magic.Element;
+import com.arcaneguilds.magic.IceWallCharge;
+import net.minecraft.world.entity.LivingEntity;
 import com.arcaneguilds.magic.MagicData;
 import com.arcaneguilds.magic.MagicType;
 import com.arcaneguilds.magic.Spells;
@@ -32,6 +34,8 @@ public class FocusItem extends Item {
    @Override
    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
       ItemStack stack = player.getItemInHand(hand);
+      if (hand != InteractionHand.MAIN_HAND) return InteractionResultHolder.pass(stack);
+      boolean wall = element == Element.ICE && player.isShiftKeyDown();
       if (!level.isClientSide() && player instanceof ServerPlayer sp) {
          MagicData data = (MagicData)sp.getData(ModRegistry.MAGIC);
          if (data.type() != MagicType.HOLDER || data.element() != this.element) {
@@ -43,10 +47,28 @@ public class FocusItem extends Item {
             return InteractionResultHolder.fail(stack);
          }
 
-         Spells.cast(sp, sp.isShiftKeyDown() ? 1 : 0);
+         if (wall) {
+            if (!Spells.beginStaffWall(sp)) return InteractionResultHolder.fail(stack);
+         } else {
+            Spells.cast(sp, sp.isShiftKeyDown() ? 1 : 0);
+         }
       }
 
+      if (wall) {
+         player.startUsingItem(hand);
+         return InteractionResultHolder.consume(stack);
+      }
       return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+   }
+
+   @Override
+   public int getUseDuration(ItemStack stack, LivingEntity user) {
+      return element == Element.ICE ? 72000 : super.getUseDuration(stack, user);
+   }
+
+   @Override
+   public void releaseUsing(ItemStack stack, Level level, LivingEntity user, int remaining) {
+      if (element == Element.ICE && user instanceof ServerPlayer player) IceWallCharge.release(player, true);
    }
 
    @Override

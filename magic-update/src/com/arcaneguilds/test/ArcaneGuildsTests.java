@@ -71,6 +71,7 @@ public class ArcaneGuildsTests {
       player.moveTo(from.x, from.y, from.z, 0.0F, 0.0F);
       BlockPos wallCenter = helper.absolutePos(new BlockPos(2, 1, 1)).relative(player.getDirection(), 3);
       Spells.cast(player, 1);
+      com.arcaneguilds.magic.IceWallCharge.release(player, false);
       helper.assertTrue(
          helper.getLevel().getBlockState(wallCenter).is(ModRegistry.SHAPED_ICE.get()),
          "Ice wall should appear 3 blocks in front (facing " + player.getDirection() + ")"

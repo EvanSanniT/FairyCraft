@@ -90,6 +90,8 @@ public final class ClientEvents {
 
     @EventBusSubscriber(modid = "arcaneguilds", value = Dist.CLIENT)
     public static final class GameBus {
+        private static boolean holdingWall;
+
         @SubscribeEvent
         public static void tick(ClientTickEvent.Post event) {
             if (Minecraft.getInstance().player == null) {
@@ -99,12 +101,21 @@ public final class ClientEvents {
                 ModNetwork.castFromClient(0);
             }
             while (CAST_SECONDARY.consumeClick()) {
-                ModNetwork.castFromClient(1);
+                if (!holdingWall) {
+                    ModNetwork.castFromClient(1);
+                    var stats = ClientPayloads.stats();
+                    holdingWall = stats != null && stats.element() == Element.ICE.ordinal();
+                }
+            }
+            if (holdingWall && (!CAST_SECONDARY.isDown() || Minecraft.getInstance().screen != null)) {
+                ModNetwork.endWallHold(Minecraft.getInstance().screen != null);
+                holdingWall = false;
             }
         }
 
         @SubscribeEvent
         public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
+            holdingWall = false;
             ClientPayloads.clear();
         }
     }
