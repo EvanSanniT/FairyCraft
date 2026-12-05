@@ -1,6 +1,6 @@
-# FairyCraft · The Magnolia Guild Ledger
+# FairyCraft
 
-FairyCraft 0.8.0 is a Minecraft Java 1.21.1 RPG for NeoForge 21.1.268. Bind one school, practice its fixed techniques, and share contracts with a player-run guild.
+FairyCraft is a Fairy Tail inspired Minecraft modpack and server. Current release: **0.8.0, The Magnolia Guild Ledger**, a Minecraft Java 1.21.1 RPG for NeoForge 21.1.268. Bind one school, practice its fixed techniques, and share contracts with a player-run guild.
 
 ## Play
 
