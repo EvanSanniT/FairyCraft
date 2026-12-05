@@ -27,4 +27,4 @@ FairyCraft stays below 1.0 until the project is finished: **1.0.0 is the final r
 
 ## Releases
 
-Built JARs and ZIPs are not committed. `build.py` writes them to `releases/<version>/` (git-ignored); attach them to a GitHub Release tagged `v<version>`. Use **Generate release notes** on GitHub: `.github/release.yml` groups the merged PRs into Magic, Guilds, Terraforming, Server and Build sections by their `area:` label. Milestones are named after the release (`FairyCraft 0.8.1`); put any issue in the release it should ship in. Past builds are published by the **Publish archived releases** workflow.
+Built JARs and ZIPs are not committed. `build.py` writes them to `releases/<version>/` (git-ignored); attach them to a GitHub Release tagged `v<version>`. Use **Generate release notes** on GitHub: `.github/release.yml` groups the merged PRs into Magic, Guilds, Terraforming, Server and Build sections by their `area:` label. Milestones are named after the release (`FairyCraft 0.8.1`); put any issue in the release it should ship in.

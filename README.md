@@ -2,6 +2,12 @@
 
 FairyCraft is a Fairy Tail inspired Minecraft modpack and server. Current release: **0.8.0, The Magnolia Guild Ledger**, a Minecraft Java 1.21.1 RPG for NeoForge 21.1.268. Bind one school, practice its fixed techniques, and share contracts with a player-run guild.
 
+<p align="center">
+  <img src="magic-update/mage-hud.png" width="49%" alt="In-game mage HUD showing school, level, mana and Jewel">
+  <img src="docs/magic/media/concept/01_ice_make_lance.png" width="49%" alt="Concept mockup of Ice-Make: Lance">
+</p>
+<p align="center"><sub>Left: the mage HUD in game (earlier build). Right: concept mockup of the planned magic style, not a screenshot.</sub></p>
+
 ## Play
 
 Download `FairyCraft-0.8.0-CurseForge.zip` from the [latest release](https://github.com/EvanSanniT/FairyCraft/releases/latest) and import it in the CurseForge desktop app under **Minecraft → Import**, then click **Play**. Everyone joining a server needs the matching build. [Server pack and all versions](https://github.com/EvanSanniT/FairyCraft/releases) · [Operator instructions](magic-update/SERVER.md)
