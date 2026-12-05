@@ -1,0 +1,24 @@
+# Who reviews what. Later rules win.
+# TODO: replace @EvanSanniT on the guilds and terraforming lines with the
+# collaborator's GitHub handle once they are added to the repository.
+
+# Shared core and build: reviewed by both
+*                                             @EvanSanniT
+
+# Magic (Evan)
+/magic-update/src/com/arcaneguilds/magic/     @EvanSanniT
+/magic-update/src/com/arcaneguilds/client/    @EvanSanniT
+/magic-update/art/                            @EvanSanniT
+/docs/magic/                                  @EvanSanniT
+
+# Guilds (collaborator)
+/magic-update/src/com/arcaneguilds/guild/     @EvanSanniT
+/magic-update/src/com/arcaneguilds/port/      @EvanSanniT
+/magic-update/resources/data/arcaneguilds/function/port/ @EvanSanniT
+/magic-update/resources/data/arcaneguilds/dimension/     @EvanSanniT
+/docs/guilds/                                 @EvanSanniT
+
+# Terraforming (collaborator)
+/magic-update/src/com/arcaneguilds/world/     @EvanSanniT
+/magic-update/resources/data/arcaneguilds/worldgen/ @EvanSanniT
+/docs/terraforming/                           @EvanSanniT

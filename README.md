@@ -4,7 +4,7 @@ FairyCraft 0.8.0 is a Minecraft Java 1.21.1 RPG for NeoForge 21.1.268. Bind one 
 
 ## Play
 
-Import the zipped [CurseForge profile](releases/0.8.0/FairyCraft-0.8.0-CurseForge.zip) in the CurseForge desktop app under **Minecraft → Import**, then click **Play**. Everyone joining a server needs the matching build. [Server pack](releases/0.8.0/FairyCraft-0.8.0-Server.zip) · [Operator instructions](magic-update/SERVER.md)
+Download `FairyCraft-0.8.0-CurseForge.zip` from the [latest release](https://github.com/EvanSanniT/FairyCraft/releases/latest) and import it in the CurseForge desktop app under **Minecraft → Import**, then click **Play**. Everyone joining a server needs the matching build. [Server pack and all versions](https://github.com/EvanSanniT/FairyCraft/releases) · [Operator instructions](magic-update/SERVER.md)
 
 The Ledger opens on first join. Browse a tab, select a school, preview its technique, then choose **Sign the Ledger → Confirm Binding**. Escape defers enrollment. Open it again with **K** or `/ledger`. **Z** casts; hold and release it for Gray’s shield. **X** exits Demon form early. Rebind all three in Minecraft’s controls. **Motion: low** reduces embellishments and keeps the three illustrated practice beats still.
 
@@ -34,6 +34,17 @@ Create a guild with `/guild create <name>`, invite with `/guild invite <player>`
 
 Return to the hall to collect. Crewmates who missed the delivery collect on their next visit. Guild Request Boards also offer daily deliveries and a co-op defense.
 
+## Team
+
+| Area | Owner | Tracking issue |
+| --- | --- | --- |
+| Magic: schools, spells, Ledger | Evan | [#3](https://github.com/EvanSanniT/FairyCraft/issues/3) |
+| Guilds: guilds, Bellwake, jobs, Jewel | Collaborator | [#4](https://github.com/EvanSanniT/FairyCraft/issues/4) |
+| Terraforming: terrain, worldgen | Collaborator | [#5](https://github.com/EvanSanniT/FairyCraft/issues/5) |
+| Multi-loader build (NeoForge + Fabric) | Shared | [#6](https://github.com/EvanSanniT/FairyCraft/issues/6) |
+
+Branch naming, labels and review rules are in [CONTRIBUTING.md](CONTRIBUTING.md). Area docs live in [docs/magic](docs/magic), [docs/guilds](docs/guilds) and [docs/terraforming](docs/terraforming).
+
 ## Development
 
-Build with Java 21, Python 3 and ECJ 3.42.0 using `python magic-update/build.py <neoforge-server-folder> <neoforge-client-folder> <ecj.jar>`. Source, original art and resources are under `magic-update`. The resulting client/server ZIPs embed the same JAR. For NeoForge GameTestServer, prepare a fresh fixture using `python magic-update/test/setup_bellwake_world.py <test-world-folder> <vanilla-resource-jar>`, then run with that world and the `arcaneguilds` test namespace. [Phase 1 implementation and migration](docs/magnolia-phase-one.md)
+Build with Java 21, Python 3 and ECJ 3.42.0 using `python magic-update/build.py <neoforge-server-folder> <neoforge-client-folder> <ecj.jar>`. Source, original art and resources are under `magic-update`. The resulting client/server ZIPs embed the same JAR and land in the git-ignored `releases/<version>/`; attach them to a GitHub Release. For NeoForge GameTestServer, prepare a fresh fixture using `python magic-update/test/setup_bellwake_world.py <test-world-folder> <vanilla-resource-jar>`, then run with that world and the `arcaneguilds` test namespace. [Phase 1 implementation and migration](docs/magic/magnolia-phase-one.md)
