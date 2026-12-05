@@ -26,7 +26,7 @@ Two people work on this repo:
 
 ## 1. Ground rules
 
-1. **Goal.** (a) The mod builds and runs on **both NeoForge and Fabric** for 1.21.1 from one codebase. (b) Every Caster, Holder and Transformation school starts with **exactly two moves**: **one single-target DPS move**, plus **either one AoE move or one defensive move**. (c) The game is finished in three build phases, each moving both the mod and the server toward completion: **Phase 1** every magic a player can pick at the start, with its two moves, on a server that is ready to host; **Phase 2** magic progression; **Phase 3** combos and Lost Magic. See section 2.
+1. **Goal.** (a) The mod builds and runs on **both NeoForge and Fabric** for 1.21.1 from one codebase. (b) Every Caster, Holder and Transformation school starts with **exactly two moves**: **one single-target DPS move**, plus **either one AoE move or one defensive move**. (c) The game is finished in three build phases, each moving both the mod and the server toward completion: **Phase 1** every magic a player can pick at the start, with its two moves, on a server that is ready to host; **Phase 2** magic progression and combos; **Phase 3** Lost Magic and power-up transformations. See section 2.
 2. **Do not copy** code, textures, models, sounds or text from other mods, including `nightmaresfairytail-*.jar` (All Rights Reserved). Mechanics in the research doc are inspiration only. All art stays original to this repo.
 3. **Do not change guild or Bellwake behavior.** You may move those files into the new module layout and replace NeoForge-only calls with the platform layer, nothing else. Their gameplay, save formats and tests must be unchanged.
 4. **Steps are commits.** Do the phases, and the numbered steps inside them, in order. Each step must compile both loaders and pass all tests before you commit. Push each completed step to `main` (Evan's instruction). If `main` has moved, rebase onto it first; never force-push `main`. If a step cannot pass, stop and report instead of pushing. Finish a phase completely before starting the next.
@@ -38,10 +38,10 @@ Two people work on this repo:
 | Phase | Goal | Mod work | Server work | Release |
 | --- | --- | --- | --- | --- |
 | **1. Every starting magic** | A new player can pick any non-Lost magic and fight with its two moves, on Fabric or NeoForge | Multiloader build, data-driven moves, the two-move kit rule, all 20 starting schools | Server packs for both loaders, config, start scripts, backups, CI and GitHub Releases | next 0.8.x modpack releases |
-| **2. Progression** | Mages grow: ranks, mastery, moves 3 and 4, mana growth | Mastery XP, rank gates, move unlocks, Ledger progression page | Progression config, anti-farming limits, balance logging, leaderboard | following 0.8.x releases |
-| **3. Combos and Lost Magic** | The full Fairy Tail fantasy: chained moves, Unison Raids, Dragon/God/Devil Slayers and other Lost Magic | Combo system, Unison Raid, Lost Magic schools and how to earn them, Dragon Force | Events and arena hooks, performance pass with a full server, 1.0 launch checklist | later 0.8.x releases; 1.0.0 only when Evan calls the game finished |
+| **2. Progression and combos** | Mages grow and fight together: ranks, mastery, moves 3 and 4, mana growth, move chains, Unison Raids | Mastery XP, rank gates, move unlocks, Ledger progression page, combo system, Unison Raid | Progression config, anti-farming limits, balance logging, leaderboard | following 0.8.x releases |
+| **3. Lost Magic and power-up transformations** | The top end of Fairy Tail: Dragon/God/Devil Slayers, other Lost Magic, and power-up forms such as Dragon Force and Satan Soul: Halphas | Lost Magic schools and how to earn them, a form system for power-ups | Events and arena hooks, performance pass with a full server, 1.0 launch checklist | later 0.8.x releases; 1.0.0 only when Evan calls the game finished |
 
-Lost Magic is never pickable at the start. Guild and terraforming features belong to the collaborator; this plan only adds hooks they can use.
+Lost Magic is never pickable at the start. "Transformation" as a magic type (Take Over: Elfman, Mirajane, Lisanna) is starting magic in Phase 1; Phase 3 "transformations" are power-up forms layered on top of a school. Guild and terraforming features belong to the collaborator; this plan only adds hooks they can use.
 
 # Phase 1: every starting magic, two moves each
 
@@ -281,7 +281,7 @@ Candidates to add to Phase 1 once their spell names are verified: Evergreen (Fai
 - [ ] A dedicated server on each loader starts from the start script, two clients cast against each other with PvP on, and `backup.sh` produces a restorable world.
 - [ ] Shipped in a FairyCraft 0.8.x modpack release on GitHub Releases.
 
-# Phase 2: magic progression
+# Phase 2: magic progression and combos
 
 Goal: a mage grows from rookie to Wizard Saint. Do not start until Phase 1 is done and released.
 
@@ -306,21 +306,22 @@ Each school grows to four moves. Slot 3 unlocks at **rank C plus 25% school mast
 | sword_magic | Heaven's Wheel: Circle Sword | Heaven's Wheel: Trinity Sword |
 | card_magic | Icicle (freeze) | Summoned Lightning (trap) |
 | guns_magic | none verified yet | none verified yet |
-| beast | Beast Soul: Weretiger (speed) | Beast Soul: Full-Body Take Over |
-| demon | Darkness Stream (bind) | Satan Soul: Halphas (empowered form) |
+| beast | Beast Arm: Black Bull (heavy punch) | Beast Arm: Jet Black Sword (cutting arm) |
+| demon | Darkness Stream (bind) | Evil Explosion |
 | celestial_spirit | Open Gate of the Golden Bull: Taurus | Urano Metria |
 | solid_script | Solid Script: Oil (immobilize) | Solid Script: Thunder (multi-target) |
-| script_magic | Jutsu Shiki barrier (enemies cannot leave for 5 s) | Dark Écriture: Darkness (form) |
+| script_magic | Jutsu Shiki barrier (enemies cannot leave for 5 s) | Dark Écriture: Destruction |
 | animal_soul | Animal Soul: Bird (glide) | Animal Soul: Snake (bind) |
 | seith_magic | Baryon Formation | Figure Eyes (PvE: control a mob for 10 s) |
 | edolas_staves | Skyscraper (illusion, blinds) | Sleep Magic (PvE sleep; 1 s stun in PvP) |
 | dynamic_ice_make | Ice-Make: Diamond Cage | Ice-Make: Snow Tiger |
 | gravity_sword | "Flight" Kata (leap) | "Strength" Kata |
-| heavenly_body | Meteor (speed form) | True Heavenly Body Magic: Sema (rank S only) |
+| heavenly_body | Bind Snake (bind) | True Heavenly Body Magic: Sema (rank S only) |
 
 ## 10. Step 2.3: mana growth, passives and the Ledger
 
 - Ethernano capacity grows with use (pattern from Mahou Tsukai): +1 max Ethernano per 40 spent, capped by rank (D 100, C 130, B 160, A 200, S 250, Wizard Saint 300). Regeneration +10% per rank.
+- **Second Origin:** at rank S, a once-per-fight mana refill.
 - One passive per school at rank A (examples: Ice-Make walls last longer; Celestial summons stay a second longer; Take Over forms cost less).
 - Ledger gets a progression page per school: mastery bar, next unlock, rank requirements.
 
@@ -331,19 +332,19 @@ Each school grows to four moves. Slot 3 unlocks at **rank C plus 25% school mast
 - `/arcaneguilds stats <player>` and a `/arcaneguilds top` leaderboard by rank and mastery.
 - Balance log: optional server config writes one line per cast (move, damage, targets) to `logs/arcaneguilds-balance.csv` for tuning.
 
-**Phase 2 done when:** ranks and mastery persist through death, relog and server restart on both loaders; slots 3 and 4 unlock at the right ranks; GameTests cover each unlock; each step shipped in a 0.8.x modpack release.
+## 12. Step 2.5: combos and Unison Raids
 
-# Phase 3: combos and Lost Magic
+- **Chains within a school:** casting slot 1 then slot 2 (or 3 then 4) within 1.5 s triggers a defined follow-up bonus (for example Ice-Make: Lance into Shield refunds 30% cost; Water Lock into Water Slicer deals +20% to the trapped foe). Define chains in each school JSON under `"chains"`.
+- **Unison Raid (two players):** both players hold the Unison key (default **U**) while looking at each other within 8 blocks, then cast together within 1 s. Compatible pairs and their attack come from canon: Gray + Juvia (water and ice Unison Raid), Cana + Lisanna + Levy (Triple Unison Explosion, three players), and, once Phase 3 adds them, Sting + Rogue (Holy Shadow Dragon's Flash Fang). Cost: both players' full slot-4 cooldown.
+- Combo damage counts for mastery and guild job hooks.
+
+**Phase 2 done when:** chains and a two-player Unison Raid work on both loaders; ranks and mastery persist through death, relog and server restart on both loaders; slots 3 and 4 unlock at the right ranks; GameTests cover each unlock; each step shipped in a 0.8.x modpack release.
+
+# Phase 3: Lost Magic and power-up transformations
 
 Goal: the full fantasy. Do not start until Phase 2 is done and released.
 
-## 12. Step 3.1: combos
-
-- **Chains within a school:** casting slot 1 then slot 2 (or 3 then 4) within 1.5 s triggers a defined follow-up bonus (for example Ice-Make: Lance into Shield refunds 30% cost; Water Lock into Water Slicer deals +20% to the trapped foe). Define chains in each school JSON under `"chains"`.
-- **Unison Raid (two players):** both players hold the Unison key (default **U**) while looking at each other within 8 blocks, then cast together within 1 s. Compatible pairs and their attack come from canon: Gray + Juvia (water and ice Unison Raid), Cana + Lisanna + Levy (Triple Unison Explosion, three players), Sting + Rogue (Holy Shadow Dragon's Flash Fang, Phase 3 schools). Cost: both players' full slot-4 cooldown.
-- Combo damage counts for mastery and guild job hooks.
-
-## 13. Step 3.2: Lost Magic
+## 13. Step 3.1: Lost Magic
 
 Lost Magic is learned as a **second school** at rank A, keeping the first (like Gray learning Ice Devil Slayer on top of Ice-Make). Earn it through a quest that uses the existing (currently inert) **Dragon Lacrima** item: in canon, Laxus and Cobra became Dragon Slayers through implanted lacrima. The quest content and where it happens is shared with the guilds and terraforming owner; magic provides the item behavior and the unlock.
 
@@ -360,14 +361,32 @@ Lost Magic is learned as a **second school** at rank A, keeping the first (like 
 Further Lost Magic to research and add: Sky God Slayer (Chelia), Lightning God Slayer (Orga), Poison Dragon Slayer (Cobra), Crash (Gildarts), Memory-Make (Rufus), Arc of Time (Ultear), Arc of Embodiment (Rustyrose). Lost schools follow the same two-move start and grow to four with mastery like any school.
 
 - **Slayer passive:** standing in fire (Fire), during a thunderstorm or after being hit by lightning (Lightning), or eating an iron ingot (Iron) restores 15 Ethernano, 30 s internal cooldown. Sky: open air at high altitude regenerates mana 25% faster.
-- **Dragon Force / Second Origin:** rank S awakening. Dragon Force is a 15 s empowered state for Slayers (+30% damage, new visuals); Second Origin is a once-per-fight mana refill for everyone at rank S.
 
-## 14. Step 3.3: server and 1.0 launch
+## 14. Step 3.2: power-up transformations
+
+A **form** is a timed power-up layered on a school the player already has. It is not a new school and does not change the two starting moves. Data: `data/arcaneguilds/magic/forms/<id>.json` with `school`, `unlock` (rank plus a condition), `duration_ticks`, `cost`, stat changes, and optional replacement visuals or one empowered move. Enter with **G** (rebindable); leave with V or on timeout. One form at a time; forms share one cooldown.
+
+| Form | School | Unlock | Effect (first pass) |
+| --- | --- | --- | --- |
+| Dragon Force | any Dragon Slayer | rank S | 15 s, +30% damage, +20% speed, slayer roar gains range |
+| Lightning Flame Dragon Mode | fire_dragon_slayer | rank A, after being hit by Lightning Dragon magic (canon: Natsu eats Laxus's lightning) | 15 s, fire moves add a lightning chain |
+| Iron Shadow Dragon Mode | iron_dragon_slayer | rank A, after being hit by Shadow Dragon magic | 15 s, short shadow dashes, iron moves pierce |
+| White Shadow Dragon Mode | shadow_dragon_slayer | rank A | 15 s, shadow moves deal holy damage |
+| Satan Soul: Halphas / Sitri | demon | rank A / S | 15 s, Halphas: flight and speed; Sitri: fire-and-darkness damage |
+| Beast Soul: Full-Body Take Over | beast | rank A | 15 s, larger, +40% melee, knockback immunity |
+| Star Dress (Leo, Aquarius, Taurus forms) | celestial_spirit | rank B per contracted key | 20 s, Lucy fights directly with that spirit's power (Regulus Impact punch, water wave, Taurus strength) |
+| Dark Écriture: Darkness | script_magic | rank A | 15 s, demon form, flight |
+| Requip armors (Black Wing, Purgatory, Adamantine) | sword_magic | rank B / A / S | swap armor for 20 s: Black Wing speed, Purgatory damage, Adamantine −60% damage taken |
+| Meteor | heavenly_body | rank A | 10 s, very fast movement |
+
+Further form candidates once verified: Fire Dragon King Mode, Etherious forms, Demon Factor, Ice Devil Slayer's Demon Slayer Mark.
+
+## 15. Step 3.3: server and 1.0 launch
 
 - Event and arena hooks: a PvP arena mode flag and team-safe damage so the guilds owner can build Grand Magic Games style events.
 - Performance pass: 20 players casting on one dedicated server; keep server tick p95 under 25 ms; cap particles per player.
 - Final 1.0 checklist: both loaders, full backup and restore drill, README and server docs current, then Evan decides whether it is ready to tag `v1.0.0`.
 
-## 15. Out of scope
+## 16. Out of scope
 
 Exceed companions, armor sets, lock-on and dash (consider after 1.0), the guild rank implementation itself, quest and world content (collaborator), and all terraforming work.
