@@ -26,7 +26,7 @@ Two people work on this repo:
 
 ## 1. Ground rules
 
-1. **Goal.** (a) The mod builds and runs on **both NeoForge and Fabric** for 1.21.1 from one codebase. (b) Every Caster, Holder and Transformation school starts with **exactly two moves**: **one single-target DPS move**, plus **either one AoE move or one defensive move**.
+1. **Goal.** (a) The mod builds and runs on **both NeoForge and Fabric** for 1.21.1 from one codebase. (b) Every Caster, Holder and Transformation school starts with **exactly two moves**: **one single-target DPS move**, plus **either one AoE move or one defensive move**. (c) Content ships in three game phases: **Phase 1 Rookie** (build now), **Phase 2 Advanced**, **Phase 3 Lost Magic** (all Dragon, God and Devil Slayers and other Lost Magic). See section 5.
 2. **Do not copy** code, textures, models, sounds or text from other mods, including `nightmaresfairytail-*.jar` (All Rights Reserved). Mechanics in the research doc are inspiration only. All art stays original to this repo.
 3. **Do not change guild or Bellwake behavior.** You may move those files into the new module layout and replace NeoForge-only calls with the platform layer, nothing else. Their gameplay, save formats and tests must be unchanged.
 4. **Phases are commits.** Do the phases in order. Each phase must compile both loaders and pass all tests before you commit. Push each completed phase to `main` (Evan's instruction). If `main` has moved, rebase onto it first; never force-push `main`. If a phase cannot pass, stop and report instead of pushing.
@@ -119,23 +119,23 @@ Move JSON in `common/src/main/resources/data/arcaneguilds/magic/moves/<id>.json`
 
 ```json
 {
-  "id": "arcaneguilds:fire_dragon_iron_fist",
-  "school": "arcaneguilds:fire_dragon_slayer",
+  "id": "arcaneguilds:ice_make_lance",
+  "school": "arcaneguilds:ice_make",
   "slot": 1,
   "role": "single_target",
-  "shape": "strike",
+  "shape": "bolt",
   "cast": { "type": "instant", "windup_ticks": 4 },
   "cost": 16,
   "cooldown_ticks": 60,
   "damage": 9.0,
-  "range": 4.0,
+  "range": 18.0,
   "radius": 0.0,
   "max_targets": 1,
-  "effects": [ { "type": "burn", "seconds": 3 } ],
+  "effects": [ { "type": "slow", "seconds": 2, "amplifier": 0 } ],
   "requires_item": null,
   "form": null,
-  "visual": { "color": "#FF6A1A", "circle": "fire", "particles": "flame" },
-  "source": { "character": "Natsu Dragneel", "scene": "E1 · Natsu at Hargeon" }
+  "visual": { "color": "#9FE3FF", "circle": "ice", "particles": "snowflake" },
+  "source": { "character": "Gray Fullbuster", "scene": "check episode before release" }
 }
 ```
 
@@ -143,14 +143,15 @@ School JSON in `data/arcaneguilds/magic/schools/<id>.json`:
 
 ```json
 {
-  "id": "arcaneguilds:fire_dragon_slayer",
+  "id": "arcaneguilds:ice_make",
   "path": "caster",
-  "family": "Dragon Slayer",
-  "character": "Natsu Dragneel",
-  "starter_moves": ["arcaneguilds:fire_dragon_iron_fist", "arcaneguilds:fire_dragon_roar"],
+  "tier": "rookie",
+  "family": "Maker Magic",
+  "character": "Gray Fullbuster",
+  "starter_moves": ["arcaneguilds:ice_make_lance", "arcaneguilds:ice_make_shield"],
   "unlock_rank": "D",
-  "element_identity": "Burst damage and burn",
-  "passive": { "type": "eat_element", "element": "fire" }
+  "element_identity": "Shapes and cover",
+  "passive": null
 }
 ```
 
@@ -228,36 +229,59 @@ Keep every existing move id; add the second move. Every move name below was chec
 | `beast` (Elfman) | Transformation | **Beast Arm: Iron Bull** (existing): STRIKE | **Beast Soul: Lizardman** (new): DEFENSIVE / ARMOR, −50% melee and −25% other damage for 5 s, 2 thorns damage to melee attackers | Canon: Lizardman's scales make Elfman very hard to damage in close combat. Casting either move enters the form. |
 | `demon` (Mirajane) | Transformation | **Evil Spark** (new): STRIKE, close-range electricity through both hands, 10 dmg, brief stun | **Soul Extinctor** (existing): AOE / BURST | Casting either move enters Satan Soul for 12 s (refreshed on cast). V leaves early. Satan Soul itself is no longer a separate move. |
 
-## 5. Phase D: first wave of new schools
+## 5. Phase D: game phases and new schools
 
-Each one is a JSON school, two JSON moves, a Ledger slip, a lang entry, an original magic-circle SVG under `tools/art/circles/`, and GameTest coverage. `unlock_rank` is a server config value per school (default shown).
+FairyCraft's content comes in three **game phases**. Every school JSON carries `"tier": "rookie" | "advanced" | "lost"`. Do not confuse these with the build phases A–F of this plan.
+
+| Game phase | Tier | What it covers | Release |
+| --- | --- | --- | --- |
+| **Phase 1: Rookie** | `rookie` | Ordinary guild magic a new mage can learn: the 11 existing schools plus the four below. No Lost Magic. | **Build now** (0.9.0) |
+| **Phase 2: Advanced** | `advanced` | Stronger non-Lost magic used by S-Class and ace mages | Later (0.10.x). Data and names are ready below; do not build until Evan asks. |
+| **Phase 3: Lost Magic** | `lost` | All Slayer magic (Dragon, God, Devil) and other Lost Magic: Crash, Memory-Make, Arc of Time, Arc of Embodiment | Later (0.11.x). Do not build until Evan asks. |
+
+`KitRules` adds one check: a school with tier `lost` must not have `unlock_rank` D or C, and no `lost` school may ship in a build where the server config `maxTier` is below `lost` (default `rookie` for 0.9.0).
+
+Each new school is a JSON school, two JSON moves, a Ledger slip, a lang entry, an original magic-circle SVG under `tools/art/circles/`, and GameTest coverage. `unlock_rank` is a server config value per school (default shown).
+
+### Phase 1: Rookie (build in this plan)
+
+The 11 converted schools from section 4, plus:
 
 | School id | Character | Path | Slot 1: single-target | Slot 2: AoE / defensive | Default unlock |
 | --- | --- | --- | --- | --- | --- |
-| `fire_dragon_slayer` | Natsu Dragneel | Caster (Slayer) | Fire Dragon's Iron Fist: STRIKE, burn | Fire Dragon's Roar: AOE / CONE | D |
-| `iron_dragon_slayer` | Gajeel Redfox | Caster (Slayer) | Iron Dragon's Club: BOLT (extending arm), pierce armor 20% | Iron Dragon's Scales: DEFENSIVE / ARMOR | D |
-| `sky_dragon_slayer` | Wendy Marvell | Caster (Slayer) | Sky Dragon's Claw: STRIKE with knockback | Sky Dragon's Roar: AOE / CONE, pushes back | D |
-| `lightning_dragon_slayer` | Laxus Dreyar | Caster (Slayer) | Raging Bolt: BOLT, a large bolt drops onto one target from above | Lightning Dragon's Roar: AOE / CONE, brief paralysis (slowness IV, 1 s) | C |
 | `celestial_spirit` | Lucy Heartfilia | Holder (keys) | Open Gate of the Lion: Leo (Regulus Impact): SUMMON → one light-fist punch at one foe | Open Gate of the Water Bearer: Aquarius: SUMMON → AOE / BURST wave that sweeps many foes and also splashes the caster for 1 dmg (Aquarius's canon temper) | D |
 | `solid_script` | Levy McGarden | Caster | Solid Script: Fire: BOLT, the word FIRE flies at one target | Solid Script: Guard: DEFENSIVE / WALL, a barrier of letters | D |
 | `script_magic` | Freed Justine | Caster | Dark Écriture: Pain: STRIKE, writes a rune on one foe, 9 dmg over 2 s | Dark Écriture: Reflection: DEFENSIVE / SHIELD, a rune in front of Freed returns the next projectile or spell to its caster (window 2 s) | C |
 | `animal_soul` | Lisanna Strauss | Transformation | Animal Soul: Cat: STRIKE, fast claw combo (3 hits) on one target | Animal Soul: Penguin: AOE / BURST, leaps and body-slams, 6 dmg radius 3 | D |
-| `edolas_staves` | Mystogan | Holder (staves) | Ground Shattering Wave: BOLT/ground, purple waves rise under one target, 10 dmg | Five Layered Magic Circle: Sacred Song: AOE / BURST, beam from five rune circles above the aimed spot | B |
 
-Holder items for new schools: `celestial_key_leo`, `celestial_key_aquarius` (both needed; held in inventory, not hand), `edolas_staff_bundle`. Celestial summons are short-lived entities with simple original models (or particle silhouettes in this phase).
+Holder items: `celestial_key_leo`, `celestial_key_aquarius` (both needed; held in inventory, not hand). Celestial summons are short-lived entities with simple original models (or particle silhouettes in this phase).
 
-**Wave 2 (after wave 1 ships; same rules).** All names verified on the wiki.
+### Phase 2: Advanced (later; do not build yet)
 
 | School id | Character | Path | Slot 1: single-target | Slot 2: AoE / defensive | Default unlock |
 | --- | --- | --- | --- | --- | --- |
-| `white_dragon_slayer` | Sting Eucliffe | Caster (Slayer) | White Dragon's Claw: STRIKE, leaves a Stigma mark (+15% damage taken from Sting for 4 s) | Holy Ray: AOE / RAIN of light beams | C |
-| `shadow_dragon_slayer` | Rogue Cheney | Caster (Slayer) | Shadow Dragon's Slash: STRIKE | Shadow Dragon's Roar: AOE / CONE | C |
-| `dynamic_ice_make` | Lyon Vastia | Caster | Ice-Make: Eagle: BOLT, a flock of ice eagles homes on one target | Ice-Make: Snow Dragon: AOE / LANE | C |
-| `heavenly_body` | Jellal Fernandes | Caster | Altairis: BOLT, dark sphere at one target | Grand Chariot: AOE, seven light orbs strike an area | A |
+| `edolas_staves` | Mystogan | Holder (staves) | Ground Shattering Wave: purple waves rise under one target, 10 dmg | Five Layered Magic Circle: Sacred Song: AOE / BURST, beam from five rune circles above the aimed spot | B |
+| `dynamic_ice_make` | Lyon Vastia | Caster | Ice-Make: Eagle: BOLT, a flock of ice eagles homes on one target | Ice-Make: Snow Dragon: AOE / LANE | B |
 | `gravity_sword` | Kagura Mikazuchi | Holder (sword) | Undrawn Long Sword Style: "Slice" Kata: STRIKE | Gravity Change: AOE / BURST, heavy gravity slows and damages foes nearby | B |
-| `ice_devil_slayer` | Gray Fullbuster (later arc) | Caster (Slayer) | Ice Devil's Zeroth Long Sword: STRIKE, freezes briefly | Ice Devil's Rage: AOE / CONE | A |
+| `heavenly_body` | Jellal Fernandes | Caster | Altairis: BOLT, dark sphere at one target | Grand Chariot: AOE, seven light orbs strike an area | A |
 
-Slayer passive: standing in fire (Fire), during a thunderstorm or after being hit by lightning (Lightning), or eating an iron ingot (Iron) restores 15 Ethernano, 30 s internal cooldown. Sky: breathing open air at high altitude regenerates mana 25% faster.
+Holder item: `edolas_staff_bundle`.
+
+### Phase 3: Lost Magic (later; do not build yet)
+
+| School id | Character | Family | Slot 1: single-target | Slot 2: AoE / defensive | Default unlock |
+| --- | --- | --- | --- | --- | --- |
+| `fire_dragon_slayer` | Natsu Dragneel | Dragon Slayer | Fire Dragon's Iron Fist: STRIKE, burn | Fire Dragon's Roar: AOE / CONE | B |
+| `iron_dragon_slayer` | Gajeel Redfox | Dragon Slayer | Iron Dragon's Club: BOLT (extending arm), pierce armor 20% | Iron Dragon's Scales: DEFENSIVE / ARMOR | B |
+| `sky_dragon_slayer` | Wendy Marvell | Dragon Slayer | Sky Dragon's Claw: STRIKE with knockback | Sky Dragon's Roar: AOE / CONE, pushes back | B |
+| `lightning_dragon_slayer` | Laxus Dreyar | Dragon Slayer | Raging Bolt: BOLT, a large bolt drops onto one target from above | Lightning Dragon's Roar: AOE / CONE, brief paralysis (slowness IV, 1 s) | A |
+| `white_dragon_slayer` | Sting Eucliffe | Dragon Slayer | White Dragon's Claw: STRIKE, leaves a Stigma mark (+15% damage taken from Sting for 4 s) | Holy Ray: AOE / RAIN of light beams | A |
+| `shadow_dragon_slayer` | Rogue Cheney | Dragon Slayer | Shadow Dragon's Slash: STRIKE | Shadow Dragon's Roar: AOE / CONE | A |
+| `ice_devil_slayer` | Gray Fullbuster (later arc) | Devil Slayer | Ice Devil's Zeroth Long Sword: STRIKE, freezes briefly | Ice Devil's Rage: AOE / CONE | S |
+
+Further Phase 3 candidates, kits still to research: Sky God Slayer (Chelia), Lightning God Slayer (Orga), Poison Dragon Slayer (Cobra), Crash (Gildarts), Memory-Make (Rufus), Arc of Time (Ultear), Arc of Embodiment (Rustyrose).
+
+Slayer passive (Phase 3): standing in fire (Fire), during a thunderstorm or after being hit by lightning (Lightning), or eating an iron ingot (Iron) restores 15 Ethernano, 30 s internal cooldown. Sky: breathing open air at high altitude regenerates mana 25% faster.
 
 ## 6. Phase E: progression hooks (magic side only)
 
@@ -281,6 +305,7 @@ Slayer passive: standing in fire (Fire), during a thunderstorm or after being hi
 - [ ] `common` has zero loader imports (check task passes).
 - [ ] All 23 existing GameTests pass, plus new per-move GameTests.
 - [ ] `KitRules` unit tests pass; every school has exactly one single-target move and one AoE or defensive move.
+- [ ] 0.9.0 ships only Phase 1 (Rookie) schools; no `lost` or `advanced` school is enabled.
 - [ ] Z and X cast slots 1 and 2 with independent cooldowns on both loaders; V leaves forms.
 - [ ] A 0.8.0 world loads with guilds, Jewel, Bellwake and school choice intact.
 - [ ] Dedicated server starts on both loaders and two clients can cast against each other with PvP on.
@@ -289,4 +314,4 @@ Slayer passive: standing in fire (Fire), during a thunderstorm or after being hi
 
 ## 9. Out of scope for this plan
 
-Moves 3–4 per school, Unison Raid, lock-on and dash, Dragon Force, Second Origin, armor sets, Exceed companions, the guild rank implementation, and all terraforming work. Those come after 0.9.0 ships.
+Phase 2 (Advanced) and Phase 3 (Lost Magic) schools, moves 3–4 per school, Unison Raid, lock-on and dash, Dragon Force, Second Origin, armor sets, Exceed companions, the guild rank implementation, and all terraforming work. Those come after 0.9.0 ships.
