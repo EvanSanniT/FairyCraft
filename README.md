@@ -53,7 +53,7 @@ The mod's internal id is `arcaneguilds` (its first name); FairyCraft is the pack
 
 ## Team
 
-FairyCraft is built by [@EvanSanniT](https://github.com/EvanSanniT) and [@bmichel32](https://github.com/bmichel32). Nobody owns an area: each of us picks an issue by assigning ourselves on GitHub. The [project board](https://github.com/users/EvanSanniT/projects) shows what is to do, in progress and done.
+FairyCraft is built by [@EvanSanniT](https://github.com/EvanSanniT) and [@bmichel32](https://github.com/bmichel32). Nobody owns an area: each of us picks an issue by assigning ourselves on GitHub. The [project board](https://github.com/users/EvanSanniT/projects/4) shows what is to do, in progress and done.
 
 | Area | Tracking issue |
 | --- | --- |

@@ -12,7 +12,7 @@ This repository is the **FairyCraft modpack** as a whole. Magic, guilds, terrafo
 | Server pack and hosting | `area:server` | `server/` | `magic-update/SERVER.md` |
 | Build, loaders, CI, releases | `area:build` | `build/` | |
 
-Nobody owns an area. Issues are not pre-assigned: pick one by clicking **assign yourself** on it, so the other person can see it is taken. Unassign yourself if you drop it. The project board shows every issue as To do, In progress, In review or Done. Labels: `priority:high` means do it first, `good first task` means small and self-contained, `blocked` means waiting on another issue.
+Nobody owns an area. Issues are not pre-assigned: pick one by clicking **assign yourself** on it, so the other person can see it is taken. Unassign yourself if you drop it. The [project board](https://github.com/users/EvanSanniT/projects/4) shows every issue as To do, In progress, In review or Done. Labels: `priority:high` means do it first, `good first task` means small and self-contained, `blocked` means waiting on another issue.
 
 ## Workflow
 
