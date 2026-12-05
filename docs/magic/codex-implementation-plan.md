@@ -1,0 +1,280 @@
+# Codex implementation plan: multiloader FairyCraft and two-move magic kits
+
+**Paste this whole file to Codex.** It is written as instructions to the implementing agent. Background research: [research/mods-and-games.md](research/mods-and-games.md) and [research/fairy-tail-reference.md](research/fairy-tail-reference.md).
+
+---
+
+## 0. Context for Codex
+
+You are working in `EvanSanniT/FairyCraft`. The mod id is `arcaneguilds` (display name "Arcane Guilds", pack name FairyCraft), currently **v0.8.0**, Minecraft **Java 1.21.1**, **NeoForge 21.1.268**, **Java 21**, network protocol 8.
+
+Today the source lives in `magic-update/src/com/arcaneguilds/**` (about 4,800 lines). There is no Gradle: `magic-update/build.py` compiles with ECJ against a locally installed NeoForge. There is no CI. Release JARs and ZIPs are committed under `releases/`.
+
+Key current classes:
+- `magic/School.java`: enum of 11 schools with `Path { CASTER, HOLDER, TRANSFORMATION }`. Most schools have **one** move.
+- `magic/Move.java`: enum of 13 moves (`name, ethernano cost, cooldown ticks, ...`, optional required item).
+- `magic/Casting.java`: one NeoForge `@EventBusSubscriber` server controller for every move.
+- `magic/MagicData.java`, `registry/ModRegistry.java`: player attachment (schema 1) and registries.
+- `client/ClientEvents.java`: K opens the Ledger, **Z** casts, **X** leaves Demon form.
+- `guild/**`, `port/**` (Bellwake dimension), `block/**`, `command/**`, `network/ModNetwork.java`, `event/CommonEvents.java`.
+- Tests: 23 NeoForge GameTests in `test/` and `port/BellwakeTests.java`.
+
+Two people work on this repo:
+- **Evan (magic):** `com.arcaneguilds.magic`, Ledger client screens and effects, `art/circles`.
+- **Collaborator (guilds and terraforming):** `guild/`, `port/` (Bellwake), and a future `com.arcaneguilds.world` package plus `data/arcaneguilds/worldgen`.
+- **Shared core:** `ArcaneGuilds`, `registry`, `network`, `event`, build files.
+
+## 1. Ground rules
+
+1. **Goal.** (a) The mod builds and runs on **both NeoForge and Fabric** for 1.21.1 from one codebase. (b) Every Caster, Holder and Transformation school starts with **exactly two moves**: **one single-target DPS move**, plus **either one AoE move or one defensive move**.
+2. **Do not copy** code, textures, models, sounds or text from other mods, including `nightmaresfairytail-*.jar` (All Rights Reserved). Mechanics in the research doc are inspiration only. All art stays original to this repo.
+3. **Do not change guild or Bellwake behavior.** You may move those files into the new module layout and replace NeoForge-only calls with the platform layer, nothing else. Their gameplay, save formats and tests must be unchanged.
+4. **Phases are commits.** Do the phases in order. Each phase must compile both loaders and pass all tests before you commit. Push each completed phase to `main` (Evan's instruction). If `main` has moved, rebase onto it first; never force-push `main`. If a phase cannot pass, stop and report instead of pushing.
+5. **Keep save compatibility.** A 0.8.0 world must load in the new build: guilds, Jewel, Bellwake chunks, claims and the player's chosen school survive.
+6. Version for the result: **0.9.0**. Network protocol: **9**.
+
+## 2. Phase A: Gradle multiloader skeleton (Architectury)
+
+Create a standard Architectury project at the repo root. Use the generator's layout (generate.architectury.dev) for Minecraft 1.21.1 with Fabric and NeoForge, Mojang mappings.
+
+```
+settings.gradle            include 'common', 'fabric', 'neoforge'
+build.gradle               architectury-plugin 3.4.x, dev.architectury.loom 1.7–1.9 (pick the newest that supports 1.21.1)
+gradle.properties          minecraft_version=1.21.1
+                           mod_version=0.9.0
+                           maven_group=com.arcaneguilds
+                           archives_name=arcaneguilds
+                           architectury_api_version=13.0.8
+                           fabric_loader_version=0.16.x (latest for 1.21.1)
+                           fabric_api_version=0.116.x+1.21.1 (latest for 1.21.1)
+                           neoforge_version=21.1.268
+common/                    vanilla + Architectury API only
+fabric/                    fabric.mod.json, entrypoints, Fabric-only services
+neoforge/                  neoforge.mods.toml, @Mod entrypoint, NeoForge-only services, GameTests
+gradlew, gradle/wrapper    commit the wrapper
+```
+
+Verify the exact latest versions of Architectury Loom, Fabric Loader and Fabric API for 1.21.1 on Modrinth/Maven before pinning them. Use Java 21 toolchains.
+
+Move code:
+
+| From | To |
+| --- | --- |
+| `magic-update/src/com/arcaneguilds/magic/**` | `common/src/main/java/com/arcaneguilds/magic/**` |
+| `magic-update/src/com/arcaneguilds/client/**` | `common/src/main/java/com/arcaneguilds/magic/client/**` (Ledger, effects, payload handlers) |
+| `guild/**`, `port/**`, `block/**` | `common/src/main/java/com/arcaneguilds/guild/**`, `.../port/**`, `.../block/**` (same package names) |
+| `ArcaneGuilds`, `registry`, `network`, `event`, `command` | `common/src/main/java/com/arcaneguilds/core/**` |
+| new | `common/src/main/java/com/arcaneguilds/world/package-info.java` (empty package for terraforming) |
+| `magic-update/resources/assets/**`, `data/**` | `common/src/main/resources/**` |
+| `META-INF/neoforge.mods.toml` | `neoforge/src/main/resources/META-INF/` |
+| new | `fabric/src/main/resources/fabric.mod.json` |
+| GameTests | `neoforge/src/main/java/com/arcaneguilds/neoforge/test/**` (they use NeoForge's GameTest hooks) |
+| `magic-update/art/**`, `test/setup_bellwake_world.py` | `tools/art/**`, `tools/test/**` |
+
+Replace NeoForge-only APIs in `common`:
+
+| NeoForge API used today | Common replacement |
+| --- | --- |
+| `DeferredRegister` / NeoForge registries | `dev.architectury.registry.registries.DeferredRegister` |
+| `@EventBusSubscriber`, `ServerTickEvent`, `LivingDamageEvent`, `PlayerEvent.Clone` etc. | `dev.architectury.event.events.common.*` (`TickEvent`, `EntityEvent`, `PlayerEvent`). Where Architectury has no hook (for example incoming-damage modification), add an interface in `core/platform/` and implement it with a NeoForge event in `neoforge/` and a Fabric event or a small mixin in `fabric/`. |
+| `PacketDistributor`, `CustomPacketPayload` registration | `dev.architectury.networking.NetworkManager` with `CustomPacketPayload` types (1.21 style) |
+| `RegisterKeyMappingsEvent` | `dev.architectury.registry.client.keymappings.KeyMappingRegistry` |
+| `AttachmentType` for player data | `core/platform/PlayerStore` interface: NeoForge `AttachmentType` in `neoforge/`, Fabric Data Attachment API (`fabric-data-attachment-api-v1`) in `fabric/`. Same NBT codec, same attachment id, so NeoForge saves keep working. |
+| NeoForge `SavedData` | vanilla `SavedData` (already vanilla) |
+| `RegisterCommandsEvent` | `dev.architectury.event.events.common.CommandRegistrationEvent` |
+| Dimension JSON (`bellwake.json`) | unchanged, data pack works on both loaders |
+
+Use `@ExpectPlatform` only for small leftovers. Keep `common` free of any `net.neoforged` or `net.fabricmc` import; add a Gradle check task (`checkCommonImports`) that fails the build if one appears.
+
+Retire `magic-update/build.py` once Gradle produces both JARs. Keep the `releases/` folder untouched in this phase.
+
+**Acceptance A:** `./gradlew build` produces `fabric/build/libs/arcaneguilds-fabric-0.9.0.jar` and `neoforge/build/libs/arcaneguilds-neoforge-0.9.0.jar`. The NeoForge GameTests pass via `./gradlew :neoforge:runGameTestServer`. Both `:fabric:runServer` and `:neoforge:runServer` start a dedicated server with the 0.8.0 content and stop cleanly (`/stop`). Gameplay is unchanged at this point.
+
+## 3. Phase B: data-driven moves and the two-move kit rule
+
+### 3.1 Model
+
+Replace the `Move` enum with data loaded from JSON, and give `School` exactly two starter slots.
+
+```java
+// common/.../magic/MoveRole.java
+public enum MoveRole { SINGLE_TARGET, AOE, DEFENSIVE }
+
+// common/.../magic/MoveShape.java  (one Java implementation per shape)
+public enum MoveShape {
+    BOLT,        // projectile or hitscan at one target, lock-on aware
+    STRIKE,      // melee-range empowered hit on one target
+    CONE,        // breath / roar
+    LANE,        // line of width w, length l
+    BURST,       // sphere around caster or impact point
+    RAIN,        // several projectiles in a spread
+    WALL,        // temporary block wall (reuse ShapedIceBlock pattern, generalize to TempBlock)
+    SHIELD,      // frontal guard that absorbs N hits or X damage
+    ARMOR,       // self buff: damage reduction / reflect for a duration
+    SUMMON       // short-lived entity performs one attack then despawns (Celestial spirits)
+}
+```
+
+Move JSON in `common/src/main/resources/data/arcaneguilds/magic/moves/<id>.json`:
+
+```json
+{
+  "id": "arcaneguilds:fire_dragon_iron_fist",
+  "school": "arcaneguilds:fire_dragon_slayer",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": { "type": "instant", "windup_ticks": 4 },
+  "cost": 16,
+  "cooldown_ticks": 60,
+  "damage": 9.0,
+  "range": 4.0,
+  "radius": 0.0,
+  "max_targets": 1,
+  "effects": [ { "type": "burn", "seconds": 3 } ],
+  "requires_item": null,
+  "form": null,
+  "visual": { "color": "#FF6A1A", "circle": "fire", "particles": "flame" },
+  "source": { "character": "Natsu Dragneel", "scene": "E1 · Natsu at Hargeon" }
+}
+```
+
+School JSON in `data/arcaneguilds/magic/schools/<id>.json`:
+
+```json
+{
+  "id": "arcaneguilds:fire_dragon_slayer",
+  "path": "caster",
+  "family": "Dragon Slayer",
+  "character": "Natsu Dragneel",
+  "starter_moves": ["arcaneguilds:fire_dragon_iron_fist", "arcaneguilds:fire_dragon_roar"],
+  "unlock_rank": "D",
+  "element_identity": "Burst damage and burn",
+  "passive": { "type": "eat_element", "element": "fire" }
+}
+```
+
+Load both with a reload listener (Architectury `ReloadListenerRegistry`), sync the catalog to clients on join and on `/reload`.
+
+### 3.2 The kit rule (enforced in code)
+
+`KitRules.validate(School, List<MoveDef>)` runs at load time and in unit tests. It fails if any of these is false:
+
+1. The school has **exactly 2** starter moves.
+2. Slot 1 has role `SINGLE_TARGET` and `max_targets == 1`.
+3. Slot 2 has role `AOE` (with `max_targets >= 3` and a radius, cone or lane width) **or** role `DEFENSIVE` (shape `SHIELD`, `WALL` or `ARMOR`, `damage` may be 0).
+4. Every school has `path` in `caster | holder | transformation`.
+5. Holder moves name a `requires_item`; Caster moves do not.
+6. Transformation moves name a `form`.
+
+On load failure, log the school id and reason and refuse to enable that school (do not crash the server). In tests, fail the build.
+
+### 3.3 Controls
+
+| Key (default) | Action |
+| --- | --- |
+| **Z** | Cast slot 1 (single-target). Hold for moves with `cast.type = charge`. |
+| **X** | Cast slot 2 (AoE or defensive). Hold for charge moves (Ice-Make Shield keeps its tap/hold behavior). |
+| **V** | Leave the current Transformation form early (was X in 0.8.0). |
+| **K** | Open the Magnolia Guild Ledger. |
+
+Each move has its **own cooldown**. There is no shared global cooldown beyond a 6-tick anti-spam gap between any two casts. The HUD shows both slots with key glyph, cost and a cooldown sweep.
+
+### 3.4 Single-target, AoE and defensive budgets
+
+Use these to tune every move. Damage is in half-hearts (vanilla damage points) before Magic Power scaling.
+
+| Role | Damage per cast | Targets | Cooldown | Cost |
+| --- | --- | --- | --- | --- |
+| SINGLE_TARGET | 8–11 | 1 | 50–80 ticks | 14–18 |
+| AOE | 5–7 per target | up to 6 | 70–110 ticks | 16–22 |
+| DEFENSIVE | 0–4 | — | 90–140 ticks | 14–20; absorbs 2 hits or 10 damage, or −40% damage for 4–6 s |
+
+Single-target moves should be the best damage per second against one enemy. AoE moves should do less to one target but more in total against groups. Defensive moves trade damage for survival.
+
+### 3.5 Server controller
+
+Split `Casting.java` into:
+- `CastController` (validates cost, cooldown, item, form, and dispatches),
+- one `ShapeHandler` per `MoveShape`,
+- `FormController` (Transformation lifetime),
+- `TempBlocks` (walls and ice, reverting after a timer and on server stop).
+
+Keep server-authoritative targeting. Client sends only `CastIntent(slot, chargeTicks, lookTarget?)`.
+
+### 3.6 Save migration (schema 1 → 2)
+
+- Keep the attachment id and Jewel and defense fields.
+- Keep the chosen school id. Per-move cooldowns start at 0. Old single-move data maps to the school's two new starters.
+- Old Holder item ids stay registered. `alzack_focus` and `bisca_focus` both satisfy the new Guns kit.
+
+**Acceptance B:** JUnit tests in `common/src/test/java` cover `KitRules` (all shipped schools pass; a fixture with 1 move, 3 moves, two AoE moves, or a defensive slot 1 fails). A GameTest casts each slot of each school on a target dummy and checks damage, targets hit and cooldown. A 0.8.0 player file loads with school, Jewel and guild intact.
+
+## 4. Phase C: convert the 11 existing schools to two-move kits
+
+Keep every existing move id; add the second move. Scenes must be checked against the episode before release, as in 0.8.0.
+
+| School | Path | Slot 1: single-target DPS | Slot 2: AoE or defensive | Notes |
+| --- | --- | --- | --- | --- |
+| `ice_make` (Gray) | Caster | **Ice-Make: Lance** (new): BOLT, 3 ice spears at one target, 9 dmg, 60 t | **Ice-Make: Shield** (existing): DEFENSIVE / SHIELD | Lance is canon for Gray. |
+| `water` (Juvia) | Caster | **Water Lock** (new): STRIKE/hold, traps one foe in a water sphere, 3 dmg/s for 3 s, slows | **Water Slicer** (existing): AOE / LANE | |
+| `fire` (Macao) | Caster | **Purple Flare** (new): BOLT stream at one foe, 9 dmg, sticky burn | **Purple Rain** (existing): AOE / RAIN | Purple fire does not spread to blocks. |
+| `wind` (Erigor) | Caster | **Emera Baram** (new): BOLT, thin wind blade, 10 dmg, pierce 0 | **Storm Shred** (existing): AOE / LANE (widen to 3 blocks, max 6 targets) | |
+| `lightning` (Yuri; Laxus's pre-slayer lightning) | Caster | **Lightning Magic** (existing): BOLT | **Raging Bolt** (new): AOE / BURST at target point, 6 dmg, radius 3, 0.5 s telegraph | Raging Bolt is Laxus's Lightning Magic spell, not a slayer move. |
+| `earth` (Jura) | Caster | **Iron Rock Spikes** (existing, narrowed to one target): STRIKE at ground under one foe, 9 dmg, 16 t root | **Iron Rock Wall** (new): DEFENSIVE / WALL, 5×3 stone wall, 6 s | |
+| `sword_magic` (Erza) | Holder (Requip stock) | **Black Wing: Moon Flash** (new): STRIKE dash-slash, 10 dmg | **Heaven's Wheel: Blumenblatt** (existing): AOE / BURST of blades | Item: `heavens_wheel_blade` (existing) enables both. |
+| `card_magic` (Cana) | Holder (deck) | **Thunderbolt's Fate** (existing, narrowed to one target): BOLT | **Card Fan** (new, FairyCraft name): AOE / RAIN of 5 thrown cards | Item: `cana_magic_deck`. |
+| `guns_magic` (Alzack & Bisca) | Holder (guns) | **Homing Shot** (existing): BOLT, lock-on | **Tornado Shot** (existing): AOE / LANE whirlwind | Remove the shared cooldown; either focus enables both moves. |
+| `beast` (Elfman) | Transformation | **Beast Arm: Iron Bull** (existing): STRIKE | **Full-Body Take Over: Lizardman** (new): DEFENSIVE / ARMOR, −40% damage and reflect 25% melee for 5 s | Casting either move enters the form. |
+| `demon` (Mirajane) | Transformation | **Evil Spark** (new): BOLT of dark lightning, 10 dmg | **Soul Extinctor** (existing): AOE / BURST | Casting either move enters Satan Soul for 12 s (refreshed on cast). V leaves early. Satan Soul itself is no longer a separate move. |
+
+## 5. Phase D: first wave of new schools
+
+Each one is a JSON school, two JSON moves, a Ledger slip, a lang entry, an original magic-circle SVG under `tools/art/circles/`, and GameTest coverage. `unlock_rank` is a server config value per school (default shown).
+
+| School id | Character | Path | Slot 1: single-target | Slot 2: AoE / defensive | Default unlock |
+| --- | --- | --- | --- | --- | --- |
+| `fire_dragon_slayer` | Natsu Dragneel | Caster (Slayer) | Fire Dragon's Iron Fist: STRIKE, burn | Fire Dragon's Roar: AOE / CONE | D |
+| `iron_dragon_slayer` | Gajeel Redfox | Caster (Slayer) | Iron Dragon's Club: BOLT (extending arm), pierce armor 20% | Iron Dragon's Scales: DEFENSIVE / ARMOR | D |
+| `sky_dragon_slayer` | Wendy Marvell | Caster (Slayer) | Sky Dragon's Claw: STRIKE with knockback | Sky Dragon's Roar: AOE / CONE, pushes back | D |
+| `lightning_dragon_slayer` | Laxus Dreyar | Caster (Slayer) | Lightning Dragon's Jaw: STRIKE, chains to 0 extra | Lightning Dragon's Roar: AOE / CONE | C |
+| `celestial_spirit` | Lucy Heartfilia | Holder (keys) | Open Gate of the Lion: Leo (Regulus Impact): SUMMON → one punch at one foe | Open Gate of the Water Bearer: Aquarius: SUMMON → AOE / BURST wave that also hits the caster lightly (canon joke, 1 dmg) | D |
+| `solid_script` | Levy McGarden | Caster | Solid Script: Fire: BOLT | Solid Script: Guard: DEFENSIVE / WALL of letters | D |
+| `jutsu_shiki` | Freed Justine | Caster | Dark Écriture: Pain: STRIKE | Jutsu Shiki: Rune Barrier: DEFENSIVE / WALL that enemies cannot cross for 5 s | C |
+| `animal_soul` | Lisanna Strauss | Transformation | Animal Soul: Cat (claw combo): STRIKE | Animal Soul: Harpy (wing gust): AOE / BURST | D |
+| `edolas_staves` | Mystogan | Holder (staves) | Staff Thrust (FairyCraft name): BOLT | Five-Layered Magic Circle: Sacred Song: AOE / BURST column | B |
+
+Holder items for new schools: `celestial_key_leo`, `celestial_key_aquarius` (both needed; held in inventory, not hand), `edolas_staff_bundle`. Celestial summons are short-lived entities with simple original models (or particle silhouettes in this phase).
+
+Slayer passive: standing in fire (Fire), during a thunderstorm or after being hit by lightning (Lightning), or eating an iron ingot (Iron) restores 15 Ethernano, 30 s internal cooldown. Sky: breathing open air at high altitude regenerates mana 25% faster.
+
+## 6. Phase E: progression hooks (magic side only)
+
+- `MageRank { D, C, B, A, S, WIZARD_SAINT }` lives in `common/.../core/rank/`. Magic **reads** it through `RankProvider` and never writes it. The guilds owner implements `RankProvider` from job completions; until then, a default provider returns `D` and `/arcaneguilds rank set <player> <rank>` (op only) sets it for testing.
+- Rank gates which schools a player may pick in the Ledger (`unlock_rank`) and, later, moves 3 and 4 per school (not in this plan).
+- Fire `MagicEvents.MOVE_CAST` and `MagicEvents.MOVE_KILL` (Architectury `Event`) so guild jobs can count "defeat 5 husks with magic" without importing magic internals.
+- Game rules: `arcaneguildsMagicPvP` (default true), `arcaneguildsMagicGriefing` (default false: walls and ice are temporary and never replace non-air blocks).
+
+## 7. Phase F: CI, server pack and docs
+
+1. `.github/workflows/build.yml`: on push and pull request, set up Java 21, `./gradlew build`, run JUnit, run `:neoforge:runGameTestServer`, upload both JARs as artifacts.
+2. Server packs: update `docs/` server instructions (currently `magic-update/SERVER.md`) with both loaders: NeoForge 21.1.268 + Architectury API 13.0.8, or Fabric Loader + Fabric API + Architectury API 13.0.8. Note that players need the matching loader build.
+3. Stop committing release JARs under `releases/`. Publish them as GitHub Releases from a tag (`v0.9.0`) instead. Leave the existing `releases/` folder in place unless Evan says to remove it.
+4. Update `README.md`: loaders, keys (Z, X, V, K), the two-move rule, and the module/owner layout.
+5. Update `docs/magic/` with the final move table and any balance changes.
+
+## 8. Definition of done
+
+- [ ] `./gradlew build` green on CI; Fabric and NeoForge JARs produced.
+- [ ] `common` has zero loader imports (check task passes).
+- [ ] All 23 existing GameTests pass, plus new per-move GameTests.
+- [ ] `KitRules` unit tests pass; every school has exactly one single-target move and one AoE or defensive move.
+- [ ] Z and X cast slots 1 and 2 with independent cooldowns on both loaders; V leaves forms.
+- [ ] A 0.8.0 world loads with guilds, Jewel, Bellwake and school choice intact.
+- [ ] Dedicated server starts on both loaders and two clients can cast against each other with PvP on.
+- [ ] No code or assets copied from other mods.
+- [ ] Each phase pushed to `main` as its own commit (or PR, if branch protection requires it).
+
+## 9. Out of scope for this plan
+
+Moves 3–4 per school, Unison Raid, lock-on and dash, Dragon Force, Second Origin, armor sets, Exceed companions, the guild rank implementation, and all terraforming work. Those come after 0.9.0 ships.
