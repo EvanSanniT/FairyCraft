@@ -22,7 +22,8 @@ public final class ClientPayloads {
         state = t;
         syncedAt = mc.level == null ? 0 : mc.level.getGameTime();
         if (t.getBoolean("open")) open = true;
-        if (mc.screen instanceof MagicChoiceScreen screen) screen.ack();
+        if (mc.screen instanceof MagicChoiceScreen screen)
+            screen.ack(t.getBoolean("enrollment_reply"));
     }
 
     public static void effect(CompoundTag t) {

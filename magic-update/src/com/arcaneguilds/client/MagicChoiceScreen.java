@@ -85,6 +85,42 @@ public final class MagicChoiceScreen extends Screen {
         };
     }
 
+    @Override
+    public Component getNarrationMessage() {
+        if (school == null)
+            return Component.literal(
+                    "Magnolia Guild Ledger. "
+                            + path(tab)
+                            + ". Select a school to inspect its practice request.");
+        String techniques =
+                school.moves.stream()
+                        .map(m -> m.display().getString())
+                        .collect(java.util.stream.Collectors.joining(" and "));
+        String step =
+                switch (page) {
+                    case SIGN ->
+                            waiting
+                                    ? "Checking enrollment."
+                                    : "Confirm binding to this school or go back.";
+                    case RECEIPT -> "Enrollment confirmed. Practice request.";
+                    default -> "Practice preview available.";
+                };
+        return Component.literal(
+                path(school.path)
+                        + ". "
+                        + school.title().getString()
+                        + ". "
+                        + school.character
+                        + ". "
+                        + techniques
+                        + ". "
+                        + school.help
+                        + " "
+                        + gear()
+                        + ". "
+                        + step);
+    }
+
     private School bound() {
         return School.find(ClientPayloads.state.getString("school"));
     }
@@ -199,7 +235,7 @@ public final class MagicChoiceScreen extends Screen {
             button(
                     stats ? "Hide costs" : "Costs",
                     x + w - 65,
-                    y + 49,
+                    y + (compact ? 26 : 49),
                     55,
                     () -> {
                         stats = !stats;
@@ -212,8 +248,8 @@ public final class MagicChoiceScreen extends Screen {
         return LedgerEffects.low();
     }
 
-    void ack() {
-        if (waiting) {
+    void ack(boolean reply) {
+        if (waiting && (reply || bound() != null)) {
             waiting = false;
             if (bound() != null) {
                 school = bound();

@@ -90,9 +90,9 @@ public final class ModNetwork {
                                                     && p.isAlive()
                                                     && d.bind(School.find(m.school), m.revision))
                                                 claim(p);
-                                            else sync(p);
+                                            else send(p, false, true);
                                         }
-                                        case "state" -> sync(p);
+                                        case "state" -> send(p, false, true);
                                         case "claim" -> claim(p);
                                         case "start", "release", "cancel", "exit" -> {
                                             if (m.revision == d.revision)
@@ -136,14 +136,14 @@ public final class ModNetwork {
     }
 
     public static void sync(ServerPlayer p) {
-        send(p, false);
+        send(p, false, false);
     }
 
     public static void openChoiceScreen(ServerPlayer p) {
-        send(p, true);
+        send(p, true, false);
     }
 
-    private static void send(ServerPlayer p, boolean open) {
+    private static void send(ServerPlayer p, boolean open, boolean reply) {
         if (p.connection == null || !p.connection.hasChannel(State.TYPE)) return;
         var d = p.getData(ModRegistry.MAGIC);
         var t = new CompoundTag();
@@ -159,6 +159,7 @@ public final class ModNetwork {
                 (int) Math.clamp(d.ready - p.server.overworld().getGameTime(), 0L, 1000L));
         t.putBoolean("spent", Casting.finisherSpent(p));
         t.putBoolean("open", open);
+        t.putBoolean("enrollment_reply", reply);
         PacketDistributor.sendToPlayer(p, new State(t));
     }
 }
