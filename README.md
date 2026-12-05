@@ -36,29 +36,31 @@ Return to the hall to collect. Crewmates who missed the delivery collect on thei
 
 ## Repository map
 
-This repository is the whole FairyCraft modpack. Each [release](https://github.com/EvanSanniT/FairyCraft/releases) ships every area together under one version (0.8.1, 0.8.2, … until the 1.0 final release); the areas below only say who works on what.
+This repository is the whole FairyCraft modpack. Each [release](https://github.com/EvanSanniT/FairyCraft/releases) ships every area together under one version (0.8.1, 0.8.2, … until the 1.0 final release); the table below shows where each part lives.
 
 
-| Path | What it is | Owner |
-| --- | --- | --- |
-| `magic-update/` | All mod source today (Java, resources, art, `build.py`). Moves to `common/`, `neoforge/`, `fabric/` and `tools/` in the multi-loader work ([#6](https://github.com/EvanSanniT/FairyCraft/issues/6)). | shared |
-| `magic-update/src/com/arcaneguilds/magic/`, `client/` | Schools, spells, Ledger | @EvanSanniT |
-| `magic-update/src/com/arcaneguilds/guild/`, `port/` | Guilds, Bellwake port, jobs, Jewel | @bmichel32 |
-| `docs/magic/` | Magic research and the [Codex implementation plan](docs/magic/codex-implementation-plan.md) | @EvanSanniT |
-| `docs/guilds/`, `docs/terraforming/` | Guild and terraforming plans | @bmichel32 |
-| `.github/` | CODEOWNERS, issue template, workflows | shared |
-| [Releases](https://github.com/EvanSanniT/FairyCraft/releases) | Downloadable client and server builds (not stored in the code) | shared |
+| Path | What it is |
+| --- | --- |
+| `magic-update/` | All mod source today (Java, resources, art, `build.py`). Moves to `common/`, `neoforge/`, `fabric/` and `tools/` in the multi-loader work ([#6](https://github.com/EvanSanniT/FairyCraft/issues/6)). |
+| `magic-update/src/com/arcaneguilds/magic/`, `client/` | Schools, spells, Ledger |
+| `magic-update/src/com/arcaneguilds/guild/`, `port/` | Guilds, Bellwake port, jobs, Jewel |
+| `docs/magic/` | Magic research and the [Codex implementation plan](docs/magic/codex-implementation-plan.md) |
+| `docs/guilds/`, `docs/terraforming/` | Guild and terraforming plans |
+| `.github/` | Issue template, release notes config, workflows |
+| [Releases](https://github.com/EvanSanniT/FairyCraft/releases) | Downloadable client and server builds (not stored in the code) |
 
 The mod's internal id is `arcaneguilds` (its first name); FairyCraft is the pack and repository name.
 
 ## Team
 
-| Area | Owner | Tracking issue |
-| --- | --- | --- |
-| Magic: schools, spells, Ledger | [@EvanSanniT](https://github.com/EvanSanniT) | [#3](https://github.com/EvanSanniT/FairyCraft/issues/3) |
-| Guilds: guilds, Bellwake, jobs, Jewel | [@bmichel32](https://github.com/bmichel32) | [#4](https://github.com/EvanSanniT/FairyCraft/issues/4) |
-| Terraforming: terrain, worldgen | [@bmichel32](https://github.com/bmichel32) | [#5](https://github.com/EvanSanniT/FairyCraft/issues/5) |
-| Multi-loader build (NeoForge + Fabric) | Shared | [#6](https://github.com/EvanSanniT/FairyCraft/issues/6) |
+FairyCraft is built by [@EvanSanniT](https://github.com/EvanSanniT) and [@bmichel32](https://github.com/bmichel32). Nobody owns an area: each of us picks an issue by assigning ourselves on GitHub.
+
+| Area | Tracking issue |
+| --- | --- |
+| Magic: schools, spells, Ledger | [#3](https://github.com/EvanSanniT/FairyCraft/issues/3) |
+| Guilds: guilds, Bellwake, jobs, Jewel | [#4](https://github.com/EvanSanniT/FairyCraft/issues/4) |
+| Terraforming: terrain, worldgen | [#5](https://github.com/EvanSanniT/FairyCraft/issues/5) |
+| Multi-loader build (NeoForge + Fabric) | [#6](https://github.com/EvanSanniT/FairyCraft/issues/6) |
 
 Branch naming, labels and review rules are in [CONTRIBUTING.md](CONTRIBUTING.md). Area docs live in [docs/magic](docs/magic), [docs/guilds](docs/guilds) and [docs/terraforming](docs/terraforming).
 

@@ -19,9 +19,9 @@ Key current classes:
 - `guild/**`, `port/**` (Bellwake dimension), `block/**`, `command/**`, `network/ModNetwork.java`, `event/CommonEvents.java`.
 - Tests: 23 NeoForge GameTests in `test/` and `port/BellwakeTests.java`.
 
-Two people work on this repo:
-- **Evan (magic):** `com.arcaneguilds.magic`, Ledger client screens and effects, `art/circles`.
-- **Collaborator (guilds and terraforming):** `guild/`, `port/` (Bellwake), and a future `com.arcaneguilds.world` package plus `data/arcaneguilds/worldgen`.
+Areas of the code (Evan and bmichel32 pick issues in any area; nobody owns one):
+- **Magic:** `com.arcaneguilds.magic`, Ledger client screens and effects, `art/circles`.
+- **Guilds and terraforming:** `guild/`, `port/` (Bellwake), and a future `com.arcaneguilds.world` package plus `data/arcaneguilds/worldgen`.
 - **Shared core:** `ArcaneGuilds`, `registry`, `network`, `event`, build files.
 
 ## 1. Ground rules
@@ -41,7 +41,7 @@ Two people work on this repo:
 | **2. Progression and combos** | Mages grow and fight together: ranks, mastery, moves 3 and 4, mana growth, move chains, Unison Raids | Mastery XP, rank gates, move unlocks, Ledger progression page, combo system, Unison Raid | Progression config, anti-farming limits, balance logging, leaderboard | following 0.8.x releases |
 | **3. Lost Magic and power-up transformations** | The top end of Fairy Tail: Dragon/God/Devil Slayers, other Lost Magic, and power-up forms such as Dragon Force and Satan Soul: Halphas | Lost Magic schools and how to earn them, a form system for power-ups | Events and arena hooks, performance pass with a full server, 1.0 launch checklist | later 0.8.x releases; 1.0.0 only when Evan calls the game finished |
 
-Lost Magic is never pickable at the start. "Transformation" as a magic type (Take Over: Elfman, Mirajane, Lisanna) is starting magic in Phase 1; Phase 3 "transformations" are power-up forms layered on top of a school. Guild and terraforming features belong to the collaborator; this plan only adds hooks they can use.
+Lost Magic is never pickable at the start. "Transformation" as a magic type (Take Over: Elfman, Mirajane, Lisanna) is starting magic in Phase 1; Phase 3 "transformations" are power-up forms layered on top of a school. Guild and terraforming features are separate issues (#4, #5); this plan only adds hooks they can use.
 
 # Phase 1: every starting magic, two moves each
 
@@ -273,7 +273,7 @@ Candidates to add to Phase 1 once their spell names are verified: Evergreen (Fai
 4. Server config file `config/arcaneguilds-server.toml` (via Architectury-compatible config or a small own TOML/JSON loader): `magicPvP`, `magicGriefing`, per-school enable flags, cooldown and damage multipliers. Game rules `arcaneguildsMagicPvP` (default true) and `arcaneguildsMagicGriefing` (default false: walls and ice are temporary and never replace non-air blocks).
 5. When a client with the wrong protocol or loader build joins, show a clear disconnect message naming the needed version.
 6. `releases/` is git-ignored (the repo reorg moved old builds to GitHub Releases). Publish every build as a GitHub Release from its tag.
-7. Update `README.md`: loaders, keys (Z, X, V, K), the two-move rule, the roadmap, and the module/owner layout.
+7. Update `README.md`: loaders, keys (Z, X, V, K), the two-move rule, the roadmap, and the module layout.
 
 **Phase 1 done when:**
 - [ ] `./gradlew build` green on CI; Fabric and NeoForge JARs and server ZIPs produced.
@@ -291,7 +291,7 @@ Goal: a mage grows from rookie to Wizard Saint. Do not start until Phase 1 is do
 
 ## 8. Step 2.1: ranks and mastery
 
-- `MageRank { D, C, B, A, S, WIZARD_SAINT }` lives in `common/.../core/rank/`. Magic **reads** it through `RankProvider` and never writes it. The guilds owner implements `RankProvider` from job completions; until then, the default provider computes rank from total magic mastery, and `/arcaneguilds rank set <player> <rank>` (op only) overrides it.
+- `MageRank { D, C, B, A, S, WIZARD_SAINT }` lives in `common/.../core/rank/`. Magic **reads** it through `RankProvider` and never writes it. Guilds work (#17) implements `RankProvider` from job completions; until then, the default provider computes rank from total magic mastery, and `/arcaneguilds rank set <player> <rank>` (op only) overrides it.
 - **Mastery XP per school:** gained from hits on hostile mobs and players (PvP counts only once per target per minute), guild job completions (via the hook below), and training on target dummies (capped per day). Store per school so switching schools keeps progress.
 - Fire `MagicEvents.MOVE_CAST`, `MOVE_HIT` and `MOVE_KILL` (Architectury `Event`) so guild jobs can count "defeat 5 husks with magic" without importing magic internals.
 
@@ -350,7 +350,7 @@ Goal: the full fantasy. Do not start until Phase 2 is done and released.
 
 ## 13. Step 3.1: Lost Magic
 
-Lost Magic is learned as a **second school** at rank A, keeping the first (like Gray learning Ice Devil Slayer on top of Ice-Make). Earn it through a quest that uses the existing (currently inert) **Dragon Lacrima** item: in canon, Laxus and Cobra became Dragon Slayers through implanted lacrima. The quest content and where it happens is shared with the guilds and terraforming owner; magic provides the item behavior and the unlock.
+Lost Magic is learned as a **second school** at rank A, keeping the first (like Gray learning Ice Devil Slayer on top of Ice-Make). Earn it through a quest that uses the existing (currently inert) **Dragon Lacrima** item: in canon, Laxus and Cobra became Dragon Slayers through implanted lacrima. The quest content and where it happens is guilds and terraforming work (#18); magic provides the item behavior and the unlock.
 
 | School id | Character | Family | Slot 1: single-target | Slot 2: AoE / defensive |
 | --- | --- | --- | --- | --- |
@@ -387,10 +387,10 @@ Further form candidates once verified: Fire Dragon King Mode, Etherious forms, D
 
 ## 15. Step 3.3: server and 1.0 launch
 
-- Event and arena hooks: a PvP arena mode flag and team-safe damage so the guilds owner can build Grand Magic Games style events.
+- Event and arena hooks: a PvP arena mode flag and team-safe damage so guilds work can build Grand Magic Games style events.
 - Performance pass: 20 players casting on one dedicated server; keep server tick p95 under 25 ms; cap particles per player.
 - Final 1.0 checklist: both loaders, full backup and restore drill, README and server docs current, then Evan decides whether it is ready to tag `v1.0.0`.
 
 ## 16. Out of scope
 
-Exceed companions, armor sets, lock-on and dash (consider after 1.0), the guild rank implementation itself, quest and world content (collaborator), and all terraforming work.
+Exceed companions, armor sets, lock-on and dash (consider after 1.0), the guild rank implementation itself, quest and world content (guilds and terraforming issues), and all terraforming work.
