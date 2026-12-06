@@ -40,6 +40,8 @@ final class AutoBench {
 
     private record Job(String name, String camera, Runnable start) {}
 
+    static com.arcaneguilds.magic.Move handForm;
+
     private static Stage stage = Stage.TITLE;
     private static int wait, ticks;
     private static final Deque<Job> jobs = new ArrayDeque<>();
@@ -138,8 +140,8 @@ final class AutoBench {
             LookBench.show(LookScenes.Scene.HERO, root.resolve("rain"));
         }));
         // L7 forms on two stand-ins facing the camera, then from the side.
-        jobs.add(new Job("forms", "poses", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms"))));
-        jobs.add(new Job("forms-side", "side", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms-side"))));
+        jobs.add(new Job("forms", "forms", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms"))));
+        jobs.add(new Job("forms-side", "forms-side", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms-side"))));
         jobs.add(new Job("shapes", "front", () -> LookBench.show(LookScenes.Scene.SHAPES, root.resolve("shapes"))));
         jobs.add(new Job("moves-side", "side", () -> LookBench.catalog(root.resolve("moves-side"))));
         // Every move again from 4 blocks, square to the flight path, to judge the L7 re-skins up close.
@@ -170,6 +172,22 @@ final class AutoBench {
             LookBench.keepHud = true;
             LookBench.show(LookScenes.Scene.HERO, root.resolve("hud"));
         }));
+        for (var move : new com.arcaneguilds.magic.Move[]{com.arcaneguilds.magic.Move.BEAST_ARM_IRON_BULL,
+                com.arcaneguilds.magic.Move.SATAN_SOUL}) {
+            String name = "hand-" + move.id;
+            jobs.add(new Job(name, "caster", () -> {
+                var mc = Minecraft.getInstance();
+                server(mc, "gamemode survival @a");
+                server(mc, "item replace entity @a weapon.mainhand with minecraft:air");
+                mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
+                handForm = move;
+                LookBench.keepHud = true;
+                LookBench.show(LookScenes.Scene.FORMS, root.resolve(name));
+            }));
+        }
+        // Focused local runs use the same scenes and hooks as the full CI catalog.
+        if (Boolean.getBoolean("fairycraft.benchFormsOnly"))
+            jobs.removeIf(job -> !job.name.startsWith("forms") && !job.name.startsWith("hand-"));
     }
 
     private static void run(Minecraft mc) {
@@ -233,6 +251,8 @@ final class AutoBench {
                     case "herocam" -> tp(o.add(8.5, 3.2, -1.5), o.add(0, 1.2, 5.5));
                     // Over the Soul Extinctor caster's shoulder, so the HUD frame shows the scene too.
                     case "hudcam" -> tp(o.add(-1.9, 0, -1.4), o.add(-0.6, 1.5, 8));
+                    case "forms" -> tp(o.add(.25, .1, -3.0), o.add(0, -.5, 1.5));
+                    case "forms-side" -> tp(o.add(7, .5, 8.5), o.add(0, -.1, 1.5));
                     case "poses" -> tp(o.add(0, 1.6, -2.5), o.add(0, 1.3, 6));
                     case "front" -> tp(o.add(0, 1.4, -1.5), o.add(0, 1.2, 4));
                     default -> tp(o.add(6.5, 1, -3.5), o.add(0, 1, 3.5));

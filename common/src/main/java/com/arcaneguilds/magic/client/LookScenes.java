@@ -358,6 +358,10 @@ final class LookScenes {
     private static void forms(Vec3 origin) {
         var level = net.minecraft.client.Minecraft.getInstance().level;
         if (level == null) return;
+        if (AutoBench.handForm != null) {
+            handForm();
+            return;
+        }
         for (int k = 0; k < FORMERS.length; k++) {
             if (FORMERS[k] != null && FORMERS[k].level() == level && !FORMERS[k].isRemoved()) continue;
             var profile = new com.mojang.authlib.GameProfile(
@@ -371,6 +375,14 @@ final class LookScenes {
             FORMERS[k] = p;
         }
         int age = LookBench.age(), beat = LookBench.beat();
+        var demon = FORMERS[1];
+        boolean crouching = beat == 2 || beat == 3;
+        demon.setPose(crouching ? net.minecraft.world.entity.Pose.CROUCHING : net.minecraft.world.entity.Pose.STANDING);
+        demon.setShiftKeyDown(crouching);
+        demon.yHeadRot = demon.yHeadRotO = 180 + (crouching ? 35 : 0);
+        demon.setXRot(crouching ? 25 : 0);
+        demon.xRotO = demon.getXRot();
+        FORMERS[0].setMainArm(beat == 3 ? net.minecraft.world.entity.HumanoidArm.LEFT : net.minecraft.world.entity.HumanoidArm.RIGHT);
         if (age == formAge && beat == formBeat) return;
         formAge = age;
         formBeat = beat;
@@ -387,11 +399,28 @@ final class LookScenes {
             var c = FORMERS[k];
             if (c == null) continue;
             int id = c.getId();
-            Vec3 eye = c.getEyePosition(), ahead = eye.add(0, 0, -3);
+            Vec3 eye = c.getEyePosition();
             LedgerEffects.benchReceive(fx(FORM_MOVES[k], "form", id, eye, eye.add(0, 0, -1), 140, 1, poseStamp), 20);
-            if (st[0] >= 0) LedgerEffects.benchReceive(fx(FORM_POSES[k], "tell", id, eye, ahead, 12, 1, poseStamp), st[0]);
-            if (st[1] >= 0) LedgerEffects.benchReceive(fx(FORM_POSES[k], "strike", id, eye, ahead, 8, .45, poseStamp), st[1]);
+            if (st[0] >= 0) CastFx.tell(id, FORM_POSES[k], st[0]);
+            if (st[1] >= 0) CastFx.release(id, FORM_POSES[k], st[1]);
         }
+        LookBench.redraw();
+    }
+
+    // The last two jobs run on the actual local player in the disposable AutoBench world.
+    private static void handForm() {
+        int beat = LookBench.beat();
+        if (beat < 0) return;
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        var move = AutoBench.handForm;
+        float swing = switch (beat) { case 1 -> .15f; case 2 -> .5f; case 3 -> .8f; default -> 0; };
+        player.swingingArm = net.minecraft.world.InteractionHand.MAIN_HAND;
+        player.oAttackAnim = player.attackAnim = swing;
+        if (formBeat == beat && LedgerEffects.hasForm(player.getId(), move)) return;
+        formBeat = beat;
+        LedgerEffects.clear();
+        Vec3 eye = player.getEyePosition();
+        LedgerEffects.benchReceive(fx(move, "form", player.getId(), eye, eye.add(player.getLookAngle()), 140, 1, ++poseStamp), 10);
         LookBench.redraw();
     }
 
