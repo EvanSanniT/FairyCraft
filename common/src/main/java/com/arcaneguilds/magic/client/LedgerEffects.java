@@ -726,11 +726,15 @@ public final class LedgerEffects {
             case PURPLE_RAIN -> {
                 if (!tell) {
                     // Hero slice: a violet fireball with a gold core and flickering flame tongues.
-                    m.trail(z, Math.min(1.8, z), .16, SchoolFx.FIRE.primary);
-                    Vec3 head = m.at(0, 0, z);
+                    // The five bolts leave together; a small per-bolt lag makes the volley read as
+                    // separate fireballs instead of one clump near the hands.
+                    int seed = Double.hashCode(t.b.x * 7 + t.b.z);
+                    double bz = Math.max(.3, z - (Math.floorMod(seed, 4)) * .35);
+                    m.trail(bz, Math.min(1.8, bz), .16, SchoolFx.FIRE.primary);
+                    Vec3 head = m.at(0, 0, bz);
                     set(HF, m.forward());
-                    HeroShapes.purpleBolt(m.canvas(), head.x, head.y, head.z, HF, u * t.duration,
-                            Double.hashCode(t.b.x * 7 + t.b.z), m.canvas().light());
+                    HeroShapes.purpleBolt(m.canvas(), head.x, head.y, head.z, HF, u * t.duration, seed,
+                            m.canvas().light());
                     break;
                 }
                 double d = .28;

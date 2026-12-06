@@ -295,7 +295,9 @@ final class LookScenes {
                     LedgerEffects.benchReceive(fx(m, "guard", id, center, center.add(0, 0, 1), 45, 1.3, poseStamp), st[1]);
                 } else if (m == com.arcaneguilds.magic.Move.PURPLE_RAIN) {
                     for (int i = -2; i <= 2; i++)
-                        LedgerEffects.benchReceive(fx(m, "strike", id, hand, target.add(i * .25, 0, 0), 9, 1, poseStamp), st[1]);
+                        // Same fan as the server: 0.105 rad between bolts.
+                        LedgerEffects.benchReceive(fx(m, "strike", id, hand,
+                                hand.add(target.subtract(hand).yRot(i * 0.105f)), 9, 1, poseStamp), st[1]);
                 } else LedgerEffects.benchReceive(fx(m, "strike", id, hand, target, 10, .45, poseStamp), st[1]);
             }
             if (m == com.arcaneguilds.magic.Move.PURPLE_RAIN && st[2] >= 0)

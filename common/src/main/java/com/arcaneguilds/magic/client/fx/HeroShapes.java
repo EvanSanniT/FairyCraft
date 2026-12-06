@@ -103,22 +103,22 @@ public final class HeroShapes {
         Materials.Material mat = Materials.PURPLE_FLAME;
         FxMesh ball = Primitives.sphere(1, 1);
         double pulse = 1 + .08 * Math.sin(age * 2.3 + seed);
-        POSE.origin(hx, hy, hz).aim(dir[0], dir[1], dir[2]).scale(.17 * pulse);
+        POSE.origin(hx, hy, hz).aim(dir[0], dir[1], dir[2]).scale(.22 * pulse);
         MeshFx.body(ball, POSE, mat, light, out.solid());
         MeshFx.outline(ball, POSE, MeshFx.outlineWidth(mat.outline(), POSE), Materials.INK, out.ink());
-        POSE.scale(.09);
+        POSE.scale(.11);
         MeshFx.glow(ball, POSE, Materials.argb(1, 0xFFD087), out.glow());
-        POSE.scale(.26 * pulse);
-        MeshFx.glow(ball, POSE, Materials.argb(.35f, 0xC77BFF), out.glow());
+        POSE.scale(.27 * pulse);
+        MeshFx.glow(ball, POSE, Materials.argb(.16f, 0xC77BFF), out.glow());
         FxMesh tongue = Primitives.lance(1, .5, 5, .25);
         for (int i = 0; i < 3; i++) {
             double a = seed * .7 + i * 2.1 + age * .9;
-            double len = .45 + .15 * Math.sin(age * 3.1 + i + seed);
-            double ox = Math.cos(a) * .06, oy = Math.sin(a) * .06;
+            double len = .6 + .2 * Math.sin(age * 3.1 + i + seed);
+            double ox = Math.cos(a) * .08, oy = Math.sin(a) * .08;
             POSE.origin(hx, hy, hz).aim(-dir[0], -dir[1], -dir[2]).roll(a);
             double px = POSE.x[0] * ox + POSE.y[0] * oy, py = POSE.x[1] * ox + POSE.y[1] * oy,
                     pz = POSE.x[2] * ox + POSE.y[2] * oy;
-            POSE.origin(hx + px, hy + py, hz + pz).scale(.13, .13, len);
+            POSE.origin(hx + px, hy + py, hz + pz).scale(.16, .16, len);
             MeshFx.body(tongue, POSE, mat.tile(), Materials.argb(1, i == 0 ? 0xDC77F0 : mat.lit()),
                     Materials.argb(1, mat.shade()), light, out.solid());
             MeshFx.outline(tongue, POSE, MeshFx.outlineWidth(mat.outline() * .8f, POSE), Materials.INK, out.ink());
@@ -165,21 +165,30 @@ public final class HeroShapes {
 
     public static final int DOME_TICKS = 16;
 
-    /** The dome blast at the beam's end: a dark core that swells and collapses inside a violet shell. */
+    /**
+     * The dome blast at the beam's end: a dark core inside a smoky violet shell with a bright violet
+     * rim and an ink line. The shell is translucent and writes depth, so nothing additive washes
+     * it out to white against a day sky; it swells, holds, then collapses into the core.
+     */
     public static void dome(FxTarget out, double cx, double cy, double cz, double maxRadius, double age, int light) {
         if (age < 0 || age >= DOME_TICKS) return;
-        double t = age / DOME_TICKS;
-        double shell = maxRadius * (1 - Math.pow(1 - Math.min(1, age / 6), 3));
-        double core = maxRadius * .55 * Math.min(1, age / 3) * (age < 8 ? 1 : Math.max(0, 1 - (age - 8) / 8));
+        double grow = 1 - Math.pow(1 - Math.min(1, age / 6), 3);
+        double collapse = age < 11 ? 1 : Math.max(0, 1 - (age - 11) / 5);
+        double shell = maxRadius * grow * (.25 + .75 * collapse);
+        double core = maxRadius * .5 * Math.min(1, age / 3) * (age < 9 ? 1 : Math.max(0, 1 - (age - 9) / 7));
         FxMesh ball = Primitives.sphere(1, 2);
         if (core > .02) {
-            POSE.origin(cx, cy, cz).aim(0, 0, 1).scale(core, core * .8, core);
+            POSE.origin(cx, cy, cz).aim(0, 0, 1).roll(age * .15).scale(core, core * .85, core);
             MeshFx.body(ball, POSE, Materials.Tile.DEMON, DEMON_CORE, DEMON_CORE_SHADE, light, out.solid());
             MeshFx.outline(ball, POSE, MeshFx.outlineWidth(.035f, POSE), Materials.INK, out.ink());
         }
+        if (shell < .05) return;
+        float a = (float) (.62 * collapse + .2);
         POSE.origin(cx, cy, cz).aim(0, 0, 1).scale(shell, shell * .8, shell);
-        MeshFx.glow(ball, POSE, Materials.argb((float) (.55 * (1 - t)), DEMON_RIM), out.glow());
-        POSE.scale(shell * 1.08, shell * .86, shell * 1.08);
-        MeshFx.glow(ball, POSE, Materials.argb((float) (.25 * (1 - t)), 0xF8C8FF), out.glow());
+        MeshFx.body(ball, POSE, Materials.Tile.WHITE, Materials.argb(a * .75f, 0x7A35B0),
+                Materials.argb(a, 0x25093A), MeshFx.FULL_BRIGHT, out.translucent());
+        float rim = MeshFx.outlineWidth(.07f, POSE);
+        MeshFx.outline(ball, POSE, rim, 0xFF000000 | DEMON_RIM, out.ink());
+        MeshFx.outline(ball, POSE, rim + MeshFx.outlineWidth(.045f, POSE), Materials.INK, out.ink());
     }
 }

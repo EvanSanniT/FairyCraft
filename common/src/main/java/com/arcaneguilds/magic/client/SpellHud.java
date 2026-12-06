@@ -80,6 +80,14 @@ final class SpellHud {
         int base = fx.sealLayer(0), emblem = fx.sealLayer(2);
         blitSeal(g, base, x + 2, y + 2, SLOT - 4);
         blitSeal(g, emblem, x + 4, y + 4, SLOT - 8);
+        if (active) {
+            // A second, additive pass lifts dark school colours (Demon, Fire) off the dark slot.
+            RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
+                    com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
+            blitSeal(g, base, x + 2, y + 2, SLOT - 4);
+            blitSeal(g, emblem, x + 4, y + 4, SLOT - 8);
+            RenderSystem.defaultBlendFunc();
+        }
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
         double f = sweep(cooldown, m.cooldown);

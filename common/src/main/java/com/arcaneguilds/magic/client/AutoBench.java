@@ -140,8 +140,10 @@ final class AutoBench {
         }));
         // The spell HUD over the hero slice, as a Demon mage with Ethernano part spent and
         // Satan Soul cooling down. Last: it switches to survival so the hotbar shows.
-        jobs.add(new Job("hud", "caster", () -> {
+        jobs.add(new Job("hud", "hudcam", () -> {
             var mc = Minecraft.getInstance();
+            // Hide the bench's own chat lines so the frame shows only the HUD a player sees.
+            mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
             server(mc, "gamemode survival @a");
             var state = new net.minecraft.nbt.CompoundTag();
             state.putString("school", com.arcaneguilds.magic.School.DEMON.id);
@@ -216,6 +218,8 @@ final class AutoBench {
                     // A second player watching five casters from the front.
                     // Three-quarter view across the hero casters towards the 10-block dummy.
                     case "herocam" -> tp(o.add(8.5, 3.2, -1.5), o.add(0, 1.2, 5.5));
+                    // Over the Soul Extinctor caster's shoulder, so the HUD frame shows the scene too.
+                    case "hudcam" -> tp(o.add(-1.9, 0, -1.4), o.add(-0.6, 1.5, 8));
                     case "poses" -> tp(o.add(0, 1.6, -2.5), o.add(0, 1.3, 6));
                     case "front" -> tp(o.add(0, 1.4, -1.5), o.add(0, 1.2, 4));
                     default -> tp(o.add(6.5, 1, -3.5), o.add(0, 1, 3.5));

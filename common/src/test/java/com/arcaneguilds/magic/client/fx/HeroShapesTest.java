@@ -72,9 +72,10 @@ class HeroShapesTest {
         assertTrue(beam.solid > 0 && beam.glow > 0);
         var dome = new Count();
         HeroShapes.dome(dome, 0, 0, 12, 2.6, 4, MeshFx.FULL_BRIGHT);
-        assertTrue(dome.solid > 0 && dome.glow > 0);
+        assertTrue(dome.solid > 0 && dome.translucent > 0 && dome.ink > dome.solid);
+        assertEquals(0, dome.glow, "no additive shell: it washed out to white against the sky");
         var gone = new Count();
         HeroShapes.dome(gone, 0, 0, 12, 2.6, HeroShapes.DOME_TICKS, MeshFx.FULL_BRIGHT);
-        assertEquals(0, gone.solid + gone.glow);
+        assertEquals(0, gone.solid + gone.glow + gone.translucent + gone.ink);
     }
 }
