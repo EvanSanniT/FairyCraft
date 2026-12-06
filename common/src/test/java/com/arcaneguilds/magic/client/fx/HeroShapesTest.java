@@ -80,4 +80,23 @@ class HeroShapesTest {
         HeroShapes.dome(gone, 0, 0, 12, 2.6, HeroShapes.DOME_TICKS, MeshFx.FULL_BRIGHT);
         assertEquals(0, gone.solid + gone.glow + gone.translucent + gone.ink);
     }
+
+    @Test
+    void purpleRainArcsUpAndLandsOnTheTarget() {
+        double[] p = new double[3], d = new double[3];
+        HeroShapes.rainArc(0, 1, 0, 0, 1, 10, 2, 0, p, d);
+        assertEquals(0, p[2], 1e-9);
+        assertTrue(d[1] > 0, "leaves climbing");
+        HeroShapes.rainArc(0, 1, 0, 0, 1, 10, 2, .5, p, d);
+        assertEquals(3, p[1], 1e-9, "top of the arc is lift above the chord");
+        HeroShapes.rainArc(0, 1, 0, 0, 1, 10, 2, 1, p, d);
+        assertEquals(10, p[2], 1e-9);
+        assertEquals(1, p[1], 1e-9);
+        assertTrue(d[1] < 0, "lands diving");
+        assertEquals(1, HeroShapes.rainProgress(1, .18), 1e-9, "a lagging bolt still lands by the end");
+        assertEquals(0, HeroShapes.rainProgress(.1, .18), 1e-9);
+        var c = new Count();
+        HeroShapes.rainBolt(c, 0, 1, 0, 0, 1, 10, 2, .4, 3, 7, MeshFx.FULL_BRIGHT);
+        assertTrue(c.solid > 0 && c.ink > 0 && c.glow > 0);
+    }
 }

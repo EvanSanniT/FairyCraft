@@ -160,32 +160,98 @@ public final class HeroShapes {
     // ---- Purple Rain ----
 
     /**
-     * One violet fireball with a gold core at the head, flying along unit {@code dir}, with three
-     * flickering flame tongues streaming back. {@code seed} varies the flicker between bolts.
+     * The volley rains down: each bolt leaves the hand, climbs and dives onto its target along a
+     * parabola. {@code lag} in [0, 0.25) holds a bolt back a little so the five read as separate
+     * shots; every bolt still lands by the end of the strike. Returns s, the bolt's own progress.
+     */
+    public static double rainProgress(double u, double lag) {
+        return Math.clamp((u - lag) / (1 - lag), 0, 1);
+    }
+
+    /** Arc height for a bolt flying {@code len} blocks; {@code vary} in [0, 1) per bolt. */
+    public static double rainLift(double len, double vary) {
+        return Math.min(2.4, .2 * len + .4) * (.8 + .4 * vary);
+    }
+
+    /** The point at progress {@code s} from a to b, {@code lift} above the chord at the middle; and its unit heading. */
+    public static void rainArc(double ax, double ay, double az, double bx, double by, double bz, double lift, double s,
+                               double[] pos, double[] dir) {
+        double h = 4 * s * (1 - s), dh = 4 * (1 - 2 * s);
+        pos[0] = ax + (bx - ax) * s;
+        pos[1] = ay + (by - ay) * s + lift * h;
+        pos[2] = az + (bz - az) * s;
+        if (dir == null) return;
+        double dx = bx - ax, dy = by - ay + lift * dh, dz = bz - az, l = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (l < 1e-9) {
+            dir[0] = 0;
+            dir[1] = 0;
+            dir[2] = 1;
+            return;
+        }
+        dir[0] = dx / l;
+        dir[1] = dy / l;
+        dir[2] = dz / l;
+    }
+
+    private static final double[] RAIN_TRAIL = new double[Trails.TRAIL_POINTS * 3], RP = new double[3];
+
+    /**
+     * A whole Purple Rain bolt at progress {@code s} along its arc: the fireball plus a violet flame
+     * ribbon and a thin gold core ribbon that follow the curve behind it.
+     */
+    public static void rainBolt(FxTarget out, double ax, double ay, double az, double bx, double by, double bz,
+                                double lift, double s, double age, long seed, int light) {
+        if (s <= 0 || s >= 1) return;
+        double len = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay) + (bz - az) * (bz - az)) + lift;
+        double back = Math.min(s, 2.2 / Math.max(len, .5));
+        int n = Trails.TRAIL_POINTS;
+        for (int i = 0; i < n; i++) {
+            rainArc(ax, ay, az, bx, by, bz, lift, s - back * i / (n - 1), RP, null);
+            RAIN_TRAIL[i * 3] = RP[0];
+            RAIN_TRAIL[i * 3 + 1] = RP[1];
+            RAIN_TRAIL[i * 3 + 2] = RP[2];
+        }
+        Trails.ribbon(RAIN_TRAIL, n, .34, 0xB04BFF, .75f, out.glow());
+        Trails.ribbon(RAIN_TRAIL, n, .1, 0xFFD087, .9f, out.glow());
+        rainArc(ax, ay, az, bx, by, bz, lift, s, RP, BOLT_DIR);
+        purpleBolt(out, RP[0], RP[1], RP[2], BOLT_DIR, age, seed, light);
+    }
+
+    private static final double[] BOLT_DIR = new double[3];
+
+    /**
+     * One violet fireball, a teardrop stretched along unit {@code dir}: an outlined cel body with a
+     * white-hot centre in a gold core, and five flickering flame tongues streaming back.
+     * {@code seed} varies the flicker between bolts.
      */
     public static void purpleBolt(FxTarget out, double hx, double hy, double hz, double[] dir, double age, long seed,
                                   int light) {
         Materials.Material mat = Materials.PURPLE_FLAME;
         FxMesh ball = Primitives.sphere(1, 1);
         double pulse = 1 + .08 * Math.sin(age * 2.3 + seed);
-        POSE.origin(hx, hy, hz).aim(dir[0], dir[1], dir[2]).scale(.22 * pulse);
+        POSE.origin(hx, hy, hz).aim(dir[0], dir[1], dir[2]).scale(.26 * pulse, .26 * pulse, .32 * pulse);
         MeshFx.body(ball, POSE, mat, light, out.solid());
         MeshFx.outline(ball, POSE, MeshFx.outlineWidth(mat.outline(), POSE), Materials.INK, out.ink());
-        POSE.scale(.11);
+        POSE.origin(hx + dir[0] * .06, hy + dir[1] * .06, hz + dir[2] * .06).scale(.16);
         MeshFx.glow(ball, POSE, Materials.argb(1, 0xFFD087), out.glow());
-        POSE.scale(.27 * pulse);
-        MeshFx.glow(ball, POSE, Materials.argb(.16f, 0xC77BFF), out.glow());
+        POSE.scale(.08);
+        MeshFx.glow(ball, POSE, Materials.argb(1, 0xFFFBEA), out.glow());
+        POSE.origin(hx, hy, hz).scale(.42 * pulse);
+        MeshFx.glow(ball, POSE, Materials.argb(.14f, 0xC77BFF), out.glow());
         FxMesh tongue = Primitives.lance(1, .5, 5, .25);
-        for (int i = 0; i < 3; i++) {
-            double a = seed * .7 + i * 2.1 + age * .9;
-            double len = .6 + .2 * Math.sin(age * 3.1 + i + seed);
-            double ox = Math.cos(a) * .08, oy = Math.sin(a) * .08;
+        for (int i = 0; i < 5; i++) {
+            double a = seed * .7 + i * 1.26 + age * .9;
+            double len = (i % 2 == 0 ? .8 : .55) + .22 * Math.sin(age * 3.1 + i * 1.7 + seed);
+            double r = i % 2 == 0 ? .11 : .15;
+            double ox = Math.cos(a) * r, oy = Math.sin(a) * r;
             POSE.origin(hx, hy, hz).aim(-dir[0], -dir[1], -dir[2]).roll(a);
             double px = POSE.x[0] * ox + POSE.y[0] * oy, py = POSE.x[1] * ox + POSE.y[1] * oy,
                     pz = POSE.x[2] * ox + POSE.y[2] * oy;
-            POSE.origin(hx + px, hy + py, hz + pz).scale(.16, .16, len);
-            MeshFx.body(tongue, POSE, mat.tile(), Materials.argb(1, i == 0 ? 0xDC77F0 : mat.lit()),
-                    Materials.argb(1, mat.shade()), light, out.solid());
+            double w = i % 2 == 0 ? .2 : .14;
+            POSE.origin(hx + px, hy + py, hz + pz).scale(w, w, len);
+            int lit = i == 0 ? 0xFFD087 : i % 2 == 0 ? 0xDC77F0 : mat.lit();
+            MeshFx.body(tongue, POSE, mat.tile(), Materials.argb(1, lit), Materials.argb(1, mat.shade()), light,
+                    out.solid());
             MeshFx.outline(tongue, POSE, MeshFx.outlineWidth(mat.outline() * .8f, POSE), Materials.INK, out.ink());
         }
     }

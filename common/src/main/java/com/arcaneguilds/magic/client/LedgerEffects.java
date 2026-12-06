@@ -111,6 +111,21 @@ public final class LedgerEffects {
         return at != null && at >= start;
     }
 
+    private static final double[] RAIN_POS = new double[3], RAIN_DIR = new double[3];
+
+    // Purple Rain: a fixed seed per bolt (its target), the lag that staggers it, and its arc variation.
+    private static long rainSeed(Track t) {
+        return Double.hashCode(t.b.x * 7 + t.b.z);
+    }
+
+    private static double rainLag(long seed) {
+        return Math.floorMod(seed, 4) * .06;
+    }
+
+    private static double rainVary(long seed) {
+        return Math.floorMod(seed >> 3, 7) / 7.0;
+    }
+
     /** Moves whose strike travels, so they get trail particles and a miss puff. */
     private static boolean projectile(Move m) {
         return m == Move.PURPLE_RAIN || m == Move.TORNADO_SHOT || m == Move.HOMING_SHOT
@@ -132,6 +147,17 @@ public final class LedgerEffects {
             if (!t.phase.equals("strike") || !projectile(t.move)) continue;
             double u = Math.min(1, (now - t.start + 1) / (double) t.duration);
             Vec3 dir = t.b.subtract(t.a);
+            if (t.move == Move.PURPLE_RAIN) {
+                // Embers follow the bolt's arc, not the straight line.
+                long seed = rainSeed(t);
+                double s = HeroShapes.rainProgress(u, rainLag(seed));
+                if (s <= 0) continue;
+                HeroShapes.rainArc(t.a.x, t.a.y, t.a.z, t.b.x, t.b.y, t.b.z,
+                        HeroShapes.rainLift(dir.length(), rainVary(seed)), s, RAIN_POS, RAIN_DIR);
+                MagicFx.travel(t.move, t.owner, t.stamp, new Vec3(RAIN_POS[0], RAIN_POS[1], RAIN_POS[2]),
+                        new Vec3(RAIN_DIR[0], RAIN_DIR[1], RAIN_DIR[2]));
+                continue;
+            }
             MagicFx.travel(t.move, t.owner, t.stamp, t.a.add(dir.scale(u)), dir);
         }
         MagicFx.tick(mc);
@@ -720,16 +746,13 @@ public final class LedgerEffects {
             }
             case PURPLE_RAIN -> {
                 if (!tell) {
-                    // Hero slice: a violet fireball with a gold core and flickering flame tongues.
-                    // The five bolts leave together; a small per-bolt lag makes the volley read as
-                    // separate fireballs instead of one clump near the hands.
-                    int seed = Double.hashCode(t.b.x * 7 + t.b.z);
-                    double bz = Math.max(.3, z - (Math.floorMod(seed, 4)) * .35);
-                    m.trail(bz, Math.min(1.8, bz), .16, SchoolFx.FIRE.primary);
-                    Vec3 head = m.at(0, 0, bz);
-                    set(HF, m.forward());
-                    HeroShapes.purpleBolt(m.canvas(), head.x, head.y, head.z, HF, u * t.duration, seed,
-                            m.canvas().light());
+                    // Hero slice. The volley rains down: each bolt climbs and dives onto its target, a little
+                    // behind or ahead of the others so the five read as separate fireballs.
+                    long seed = rainSeed(t);
+                    double s = HeroShapes.rainProgress(u, rainLag(seed));
+                    Vec3 o = m.origin(), end = m.at(0, 0, len);
+                    HeroShapes.rainBolt(m.canvas(), o.x, o.y, o.z, end.x, end.y, end.z,
+                            HeroShapes.rainLift(len, rainVary(seed)), s, u * t.duration, seed, m.canvas().light());
                     break;
                 }
                 double d = .28;
