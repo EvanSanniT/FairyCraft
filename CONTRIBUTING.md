@@ -27,4 +27,4 @@ FairyCraft stays below 1.0 until the project is finished: **1.0.0 is the final r
 
 ## Releases
 
-Built JARs and ZIPs are not committed. Gradle writes each loader JAR to its module’s `build/libs/`. Attach approved artifacts to a GitHub Release tagged `v<version>`. Use **Generate release notes** on GitHub: `.github/release.yml` groups the merged PRs into Magic, Guilds, Terraforming, Server and Build sections by their `area:` label. Milestones are named after the release (`FairyCraft 0.8.1`); put any issue in the release it should ship in.
+Built JARs and ZIPs are not committed. Gradle writes each loader JAR to its module’s `build/libs/`. To publish an approved version, run **Actions → Release**: it builds both loaders and publishes `v<version>` (from `mod_version` in `gradle.properties`) with the mod JARs, a CurseForge ZIP and a server ZIP for each loader. Use **Generate release notes** on GitHub: `.github/release.yml` groups the merged PRs into Magic, Guilds, Terraforming, Server and Build sections by their `area:` label. Milestones are named after the release (`FairyCraft 0.8.1`); put any issue in the release it should ship in.
