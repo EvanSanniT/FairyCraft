@@ -1,24 +1,28 @@
-# Issue 27 · L6 hero slice and HUD
-Last agent: Claude, 2026-12-06. [Goal and gate](docs/magic/look-update.md#the-steps). Branch `magic/look-l6-hero`, stacked on L5 (`magic/look-l5-poses` @ 74f51dc, PR #32) → L4 (#31) → L3 (#30) → L2 (#29) → L1 (#28). Nothing merged; merging and the 0.8.2 release need Evan's yes.
+# Issue 27 · L7 re-skin the other ten moves (first half of step 1.2, issue #10)
+Last agent: Claude, 2026-12-06. [Plan](docs/magic/look-update.md#the-steps) ("After L6, step 1.2 first rebuilds the other 10 existing moves on the toolkit"). Branch `magic/look-l7-reskin`, stacked on L6 (`magic/look-l6-hero`, PR #33) → L5 (#32) → L4 (#31) → L3 (#30) → L2 (#29) → L1 (#28). Nothing merged; merging and the 0.8.2 release need Evan's yes.
 
-**Gate** — Evan plays them and says "this is the look". Then release 0.8.2.
+**Gate** — Every one of the ten moves reads at a glance on the bench (`moves-close`, 4 blocks, square to the path) and Evan is happy with them in game.
 
-**Done (CI fully green on both loaders: run 47624739687 @ 0a537de)**
-- `fx/HeroShapes` (pure, tested): **Ice-Make: Shield** = 12 translucent outlined crystal petals in the guard oval that snap open (ease-out-back, 3 ticks), a shimmer sweeping round every 10 ticks, a glowing crystal heart, dark cracks after the first blocked hit, and a shatter (20 ice shards + frost puff + frost mark) when it breaks or ends. **Purple Rain** = violet cel fireballs with gold glowing cores and three flickering flame tongues; struck targets keep licking purple flame for 3 s (visual only). **Soul Extinctor** = a black orb with a violet rim that grows during the tell while dark motes are drawn in, a black cel-core beam inside violet glow layers, and a dome blast where it ends (dark core that swells and collapses in a violet shell) with a ring, rune mark, heavy sound and shake.
-- `SpellHud`: two slots right of the hotbar with the school's seal (outer ring + emblem) as the icon, a radial cooldown sweep in the edge colour, the Ethernano cost, a 3-tick flash when ready, the cast key on the slot it fires, a padlock for an empty slot, and a slim school-coloured Ethernano bar with a shimmer that flashes red on a failed cast. The old left panel stays for level and Jewel.
-- Client tracking: shield hits counted from `clash` messages; shield `end` → shatter; Soul Extinctor `strike` → dome.
-- Bench: `/fc vfx hero` (three stand-in casters: shield, Purple Rain at the 10-block dummy, Soul Extinctor; beats = charging, firing, impact, cracks and burns, shatter). AutoBench jobs `hero` (three-quarter camera), `hero-front` (behind the casters), `hud` (last: survival mode, a fake Demon state so the HUD shows over the hero scene). CI prints them.
-- JUnit: `HeroShapesTest` (5). Local plain fx core: 44/44.
+**Done (CI green on both loaders: run 47674584973 @ c205063)**
+- `fx/MoveShapes` (pure geometry, `MoveShapesTest`), drawn from `LedgerEffects.draw()` and `form()`:
+  - **Water Slicer**: three low crescent water blades (new `Primitives.crescent`) with glow edges and spray ribbons; a ground lane marker (±1.45, the hit width) during the tell.
+  - **Storm Shred**: one upright wind crescent per server pulse (the server sends two strikes 11 ticks apart) with tip streaks; a small spinning crescent at the hand during the tell.
+  - **Tornado Shot**: a travelling cone of five spinning wind hoops (gold-tinted every other one), three helix streaks and a gold slug. Drawn per 4-tick flight segment, allowed to reach back behind the segment start.
+  - **Homing Shot**: gold slug with a two-layer tracer; the tell puts a spinning lock-on reticle on the locked foe (`t.b`, uses `drawCamera`).
+  - **Lightning Magic**: a jagged cel bolt from the hand to the target, re-rolled every tick, two forks, glowing ends, yellow with a violet edge; three tiny bolts crawl round the hand in the tell.
+  - **Thunderbolt's Fate**: tell = three cards (Lightning, Reverse Tower, Lovers: original simple glyphs on both faces) floating overhead, fanned then stacking; strike = a violet-gold bolt from 7 blocks up onto the target.
+  - **Iron Rock Spikes**: tell = glowing cracks running out on the ground; strike = seven stone spikes snap up leaning in over the target, rubble at the base, sinking in the last 4 ticks of the hold.
+  - **Heaven's Wheel: Blumenblatt**: tell = a wheel of twelve swords behind the caster spinning into place; strike = a fan of three swords with white streaks.
+  - **Beast Arm: Iron Bull**: plated gauntlet with a fist block, three knuckle horns and a pulsing ready glow (body and first person).
+  - **Satan Soul**: flapping bat wings (bones + translucent membranes), two curved horns, a swaying spade tail, faint violet aura; three dark claws in first person.
+- Purple Rain (on L6, merged in): bolts arc up and dive, fan out sideways mid-flight and close onto their real lanes, teardrop fireballs, curved purple+gold trails, embers follow the arc. Bench job `rain` films it alone.
+- Bench: `moves-close` catalog job; CI prints `moves-close-windup` and one `close-<move>-day-release` frame per move. Frames: project files `magic/look-l7/`.
 
-**In progress** — Evan's first feedback (Dec 6): Ice-Make Shield was too small, so it is now a floating ice wall (`HeroShapes.iceWall`): 2 wide on tap, 3.2 on hold, 2 tall, bottom 0.25 above the ground, five turned facets, leaning crystals on top, icicles below, side spikes, cracks and a shatter across its width. The server hitbox (`IceGuard`) is that exact rectangle (constants HEIGHT, LIFT, REACH, WIDE, NARROW). Shield GameTests centre the caster and use skyAccess so the bigger wall fits the test box. A 3.2-wide wall falls back to 2 wide in tight spaces and needs about 2.3 blocks of headroom. Waiting on Evan to play the three moves again. Frames: project files magic/look-l6/ice-wall/.
+**Known limits / next ideas**
+- Forms are drawn in the body frame (feet + facing), not attached to arm bones, so the Iron Bull gauntlet stays at the arm's resting spot when the arm swings. A player render layer on both loaders would fix it.
+- The `moves-close` camera frames the flight path, so effects near the caster sit at the right edge.
+- Bench timing drifts a few ticks (real ticks pass while Mesa renders), so beats are approximate.
 
-**Next** — Ask Evan to play the three moves and say whether "this is the look". Only after his yes: merge the stack (#28 → #32, then L6) and run the Release workflow for 0.8.2.
+**Next** — Show Evan the L7 frames, take his notes, open the L7 PR (base `magic/look-l6-hero`). Then the data-driven refactor of step 1.2 (#10). Note #10's `TempBlocks` conflicts with the no-terrain rule (AGENTS.md rule 10): walls are magic shapes, never blocks.
 
-**Tests** — 2026-12-06 local: plain fx core JUnit 44/44. Game-side code is only compiled on GitHub (sandbox cannot reach Maven).
-
-**Decisions** — Gameplay of the three moves is unchanged (Purple Rain still fires its five bolts as one fan, so the visuals don't stagger them 2 ticks apart like the spec's first draft). The HUD cooldown sweep is drawn pixel by pixel in the GUI (no custom shader). The form-timer ring around the slots is left for when Take Over forms get their own timers (step 1.2+).
-
-**How to run** — Java 21. `./gradlew build`, `./gradlew :neoforge:runGameTestServer`, `./gradlew :fabric:runBenchClient` / `:neoforge:runBenchClient`, or in game `/fc vfx hero`.
-
----
-Earlier steps: L5 PR #32 (gate run 47615321743), L4 PR #31 (47613895491), L3 PR #30 (47611357303), L2 PR #29 (47609406695).
+**Tests** — 2026-12-06 local: plain fx core JUnit 49/49. Game-side code is only compiled on GitHub (sandbox cannot reach Maven).
