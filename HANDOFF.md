@@ -1,0 +1,9 @@
+# Issue 27 · L1 look-dev bench
+Last agent: Codex, 2026-12-06. [Goal and gates](docs/magic/look-update.md#the-steps).
+
+**Done** — Read issue 27 and the project guides. Base is the current main.
+**In progress** — L1 baseline gallery for the 13 existing moves.
+**Next** — Build replay controls and capture, verify 130 images on both loaders, then stack the L2 through L6 branches in order.
+**Tests** — No L1 checks run yet. Step 1.1 passed the clean build, 2 JUnit tests, 23 GameTests and both clients.
+**Decisions** — Isolate the operator's bench from ordinary worlds and combat. Keep screenshots out of the mod JAR.
+**How to run** — Java 21, `./gradlew build :neoforge:runGameTestServer`, then `:fabric:runClient` and `:neoforge:runClient`.
