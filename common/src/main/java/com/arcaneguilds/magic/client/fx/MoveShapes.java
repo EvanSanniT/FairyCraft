@@ -573,30 +573,34 @@ public final class MoveShapes {
         demonHorns(out, fr, null, light);
     }
 
+    // Reused on the render thread. Four transformed players should cost the same storage as one.
+    private static final double[] ROOT = new double[3], WAIST = new double[3];
+    private static final double[][] TIPS = new double[3][3], HORN = new double[3][3], TAIL = new double[2][3];
+    private static final double[] UNIT_X = {1, 0, 0}, UNIT_Y = {0, 1, 0}, UNIT_Z = {0, 0, 1};
+
     /** Wings, tail and aura share the renderer's animated torso transform. */
     public static void demonBody(FxTarget out, Frame fr, double age, int light) {
         Materials.Material demon = Materials.DEMON;
         double flap = .25 * Math.sin(age * .15);
         FxMesh plate = Primitives.slab(1, 1, 1);
         for (int side = -1; side <= 1; side += 2) {
-            double[] root = fr.at(side * .2, 1.35, -.2, new double[3]);
-            double[][] tips = new double[3][];
+            double[] root = fr.at(side * .2, 1.35, -.2, ROOT);
             for (int b = 0; b < 3; b++) {
                 double spread = .55 + b * .35, lift = .65 - b * .45 + flap * (1 + b * .3);
-                tips[b] = fr.at(side * (.3 + spread), 1.35 + lift, -.35 - .25 * b - .1 * Math.abs(flap), new double[3]);
-                rod(out, root, tips[b], .05 - b * .008, .012, demon, 0x2A0B3E, light, false);
+                fr.at(side * (.3 + spread), 1.35 + lift, -.35 - .25 * b - .1 * Math.abs(flap), TIPS[b]);
+                rod(out, root, TIPS[b], .05 - b * .008, .012, demon, 0x2A0B3E, light, false);
             }
             // Membranes between the bones (and from the last bone down to the waist).
-            double[] waist = fr.at(side * .25, .95, -.25, new double[3]);
-            membrane(out, root, tips[0], tips[1], light);
-            membrane(out, root, tips[1], tips[2], light);
-            membrane(out, root, tips[2], waist, light);
+            double[] waist = fr.at(side * .25, .95, -.25, WAIST);
+            membrane(out, root, TIPS[0], TIPS[1], light);
+            membrane(out, root, TIPS[1], TIPS[2], light);
+            membrane(out, root, TIPS[2], waist, light);
         }
         // Tail: a swaying chain of segments ending in a spade.
-        double[] prev = fr.at(0, .95, -.18, new double[3]);
+        double[] prev = fr.at(0, .95, -.18, TAIL[0]);
         for (int i = 1; i <= 5; i++) {
             double t = i / 5.0, sway = Math.sin(age * .2 + t * 2.5) * .18 * t;
-            double[] p = fr.at(sway, .95 - .55 * t + .35 * t * t, -.18 - .55 * t, new double[3]);
+            double[] p = fr.at(sway, .95 - .55 * t + .35 * t * t, -.18 - .55 * t, TAIL[i % 2]);
             rod(out, prev, p, .06 - .008 * i, .045 - .006 * i, demon, demon.lit(), light, false);
             prev = p;
         }
@@ -617,22 +621,22 @@ public final class MoveShapes {
             double[] h0, h1, h2;
             if (limbs != null) {
                 // Model x is the player's left, so the right horn (side +1) sits at model -x.
-                h0 = hornPoint(fr, limbs, -side * 2.6, -7.6, -1.2);
-                h1 = hornPoint(fr, limbs, -side * 4.2, -10.4, -.2);
-                h2 = hornPoint(fr, limbs, -side * 3.9, -12.6, 2.6);
+                h0 = hornPoint(fr, limbs, -side * 2.6, -7.6, -1.2, HORN[0]);
+                h1 = hornPoint(fr, limbs, -side * 4.2, -10.4, -.2, HORN[1]);
+                h2 = hornPoint(fr, limbs, -side * 3.9, -12.6, 2.6, HORN[2]);
             } else {
-                h0 = fr.at(side * .16, 1.85, .02, new double[3]);
-                h1 = fr.at(side * .26, 2.05, -.05, new double[3]);
-                h2 = fr.at(side * .24, 2.22, -.2, new double[3]);
+                h0 = fr.at(side * .16, 1.85, .02, HORN[0]);
+                h1 = fr.at(side * .26, 2.05, -.05, HORN[1]);
+                h2 = fr.at(side * .24, 2.22, -.2, HORN[2]);
             }
             rod(out, h0, h1, .055, .04, demon, 0xE8DCCB, light, false);
             rod(out, h1, h2, .04, .008, demon, 0xE8DCCB, light, false);
         }
     }
 
-    private static double[] hornPoint(Frame fr, float[] limbs, double x, double y, double z) {
+    private static double[] hornPoint(Frame fr, float[] limbs, double x, double y, double z, double[] out) {
         limbPoint(limbs, HEAD, x, y, z, LP);
-        return fr.at(LP[0], LP[1], LP[2], new double[3]);
+        return fr.at(LP[0], LP[1], LP[2], out);
     }
 
     private static final FxMesh.Plate WING = new FxMesh.Plate();
@@ -640,7 +644,7 @@ public final class MoveShapes {
     // One translucent membrane triangle (as a thin plate) with an ink edge.
     private static void membrane(FxTarget out, double[] a, double[] b, double[] c, int light) {
         for (int k = 0; k < 3; k++) A[k] = (b[k] + c[k]) / 2 * .96 + a[k] * .04;
-        POSE.origin(0, 0, 0).axes(new double[] {1, 0, 0}, new double[] {0, 1, 0}, new double[] {0, 0, 1}).scale(1);
+        POSE.origin(0, 0, 0).axes(UNIT_X, UNIT_Y, UNIT_Z).scale(1);
         FxMesh m = WING.set(a, b, A, c, .02);
         MeshFx.body(m, POSE, Materials.Tile.DEMON, Materials.argb(.78f, 0x5A1F7A), Materials.argb(.85f, 0x2A0B3E), light,
                 out.translucent());

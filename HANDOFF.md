@@ -32,3 +32,5 @@ Claude (same day, after b391f52): added a `forms` bench scene (`LookScenes.Scene
 **Tests** — 2026-12-06 local: plain fx core JUnit 49/49. Game-side code is only compiled on GitHub (sandbox cannot reach Maven).
 
 Codex implementation checkpoint: ff8a10d was integrated. The player layer samples final posed parts in the entity pass for both skins on both loaders. Rendering still runs through the existing distance/shape cap. The torso carries the wings, tail and aura; head and arm are independent. The main-hand overlay now uses the actual vanilla arm or held-item transform. Previous baseline build and 24 GameTests passed locally. Next: compile this revision, add and capture a bench scene with animated player models, inspect each loader.
+
+92f97c0 passed the local multiloader build, JUnit and all 24 NeoForge GameTests. Claude's 064e27c supplies the animated front and side forms scenes. Codex added a matrix regression for both punching arms and reused the wing, horn and tail work arrays. Next: run that regression and compare the two loaders' in-game captures.

@@ -55,7 +55,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
 
     // MoveShapes uses blocks from the feet, while the player model uses blocks down from the neck.
     // The entity matrix already includes player scale, crouch, swim, mounting and elytra rotations.
-    private static void copyFrame(PoseStack source, PoseStack.Pose dest) {
+    static void copyFrame(PoseStack source, PoseStack.Pose dest) {
         float scale = (float) (1 / MoveShapes.PLAYER_SCALE);
         dest.pose().set(source.last().pose()).translate(0, (float) MoveShapes.MODEL_Y, 0)
                 .scale(scale, -scale, -scale);
