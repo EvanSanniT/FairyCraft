@@ -125,13 +125,55 @@ public final class MoveShapes {
         Trails.ribbon(RIB, n, width, rgb, alpha, out.glow());
     }
 
+    /** A lane marker on the ground: two glowing edge lines and faint cross ticks, local y {@code y}. */
+    public static void laneMarker(FxTarget out, Frame fr, double halfWidth, double from, double to, double y, int rgb,
+                                  float alpha) {
+        for (int side = -1; side <= 1; side += 2) {
+            fr.at(side * halfWidth, y, from, A);
+            fr.at(side * halfWidth, y, to, B);
+            Trails.beam(A[0], A[1], A[2], B[0], B[1], B[2], .06, Materials.argb(alpha, rgb), out.glow());
+        }
+        for (double z = from + 1; z < to; z += 1.5) {
+            fr.at(-halfWidth, y, z, A);
+            fr.at(halfWidth, y, z, B);
+            Trails.beam(A[0], A[1], A[2], B[0], B[1], B[2], .03, Materials.argb(alpha * .45f, rgb), out.glow());
+        }
+    }
+
+    /** A small crescent spinning in front of the hand while a blade move charges. */
+    public static void handCrescent(FxTarget out, Frame fr, Materials.Material mat, int glowRgb, double age,
+                                    int light) {
+        fr.at(0, 0, .15, A);
+        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).roll(age * .6).scale(.45);
+        FxMesh blade = Primitives.crescent(.5, 1.15, .24, .07, 10);
+        cel(out, blade, mat, light, true);
+        MeshFx.glow(blade, POSE, Materials.argb(.35f, glowRgb), out.glow());
+    }
+
+    /** Satan Soul in first person: three dark claws over the hand with a violet glow. */
+    public static void demonClaw(FxTarget out, Frame fr, double age, int light) {
+        FxMesh claw = Primitives.crystal(1, .5, 4);
+        double pulse = .3 + .2 * Math.sin(age * .3);
+        for (int i = -1; i <= 1; i++) {
+            fr.at(i * .07, .02, .1, A);
+            fr.dir(i * .15, .1, 1, Z);
+            norm(Z);
+            POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).scale(.045, .045, .2);
+            cel(out, claw, Materials.DEMON, 0x2A0B3E, light, false);
+            MeshFx.glow(claw, POSE, Materials.argb((float) pulse, 0xC77BFF), out.glow());
+        }
+    }
+
     // ---- Storm Shred ----
 
-    /** Two upright pale-green wind crescents, the second a little behind, with streaks off the tips. */
-    public static void stormShred(FxTarget out, Frame fr, double z, double age, int light) {
+    /**
+     * Upright pale-green wind crescents ({@code blades} of them, each a little behind the last) with
+     * streaks off the tips. The server sends Storm Shred's two pulses as two strikes, so one each.
+     */
+    public static void stormShred(FxTarget out, Frame fr, double z, double age, int blades, int light) {
         Materials.Material mat = Materials.WIND;
         FxMesh blade = Primitives.crescent(.5, 1.15, .24, .07, 10);
-        for (int k = 0; k < 2; k++) {
+        for (int k = 0; k < blades; k++) {
             double zz = z - k * 1.1;
             if (zz < .25) continue;
             double s = k == 0 ? 1 : .8, roll = 1.25 + k * .5;
@@ -159,7 +201,7 @@ public final class MoveShapes {
         FxMesh hoop = Primitives.ring(1, .07, 20, 5);
         for (int i = 0; i < 5; i++) {
             double zz = z - i * .3;
-            if (zz < .1) break;
+            if (zz < -1.2) break;
             double rad = .62 - i * .1;
             fr.at(0, 0, zz, A);
             POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).roll(age * .9 + i * .7).scale(rad, rad * .92, rad);
@@ -170,7 +212,7 @@ public final class MoveShapes {
             for (int i = 0; i < n; i++) {
                 double t = i / (double) (n - 1), zz = z - t * 1.3, rad = .6 - t * .45;
                 double a = age * 1.1 + s * Math.PI * 2 / 3 + t * 4;
-                fr.at(Math.cos(a) * rad, Math.sin(a) * rad, Math.max(.05, zz), A);
+                fr.at(Math.cos(a) * rad, Math.sin(a) * rad, zz, A);
                 System.arraycopy(A, 0, HELIX, i * 3, 3);
             }
             Trails.ribbon(HELIX, n, .09, s == 0 ? 0xFFE7A8 : 0xE0FFAF, .8f, out.glow());

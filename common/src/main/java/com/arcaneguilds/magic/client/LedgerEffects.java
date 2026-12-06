@@ -13,6 +13,7 @@ import com.arcaneguilds.magic.client.fx.SchoolFx;
 import com.arcaneguilds.magic.client.fx.Seals;
 import com.arcaneguilds.magic.client.fx.Trails;
 import com.arcaneguilds.magic.client.fx.HeroShapes;
+import com.arcaneguilds.magic.client.fx.MoveShapes;
 import com.arcaneguilds.magic.client.fx.FxBudget;
 import com.mojang.blaze3d.vertex.PoseStack;
 
@@ -429,6 +430,7 @@ public final class LedgerEffects {
         var level = mc.level;
         if (level == null) return;
         var canvas = FxCanvas.begin(pose.last());
+        drawCamera = camera;
         int shapes = 0;
         for (var t : tracks) {
             Entity owner = level.getEntity(t.owner);
@@ -670,36 +672,57 @@ public final class LedgerEffects {
     // Hits each caster's shield has taken since it opened (cracks show after the first).
     private static final Map<Integer, Integer> guardHits = new HashMap<>();
 
+    private static final MoveShapes.Frame FR = new MoveShapes.Frame();
+    /** The camera position for this frame's draw, for shapes placed at world points (the homing reticle). */
+    private static Vec3 drawCamera = Vec3.ZERO;
+
+    private static void vec(Vec3 v, double[] out) {
+        out[0] = v.x;
+        out[1] = v.y;
+        out[2] = v.z;
+    }
+    private static final double[] P1 = new double[3], P2 = new double[3], P3 = new double[3];
+
+    // The mesh's basis as a MoveShapes frame, origin shifted by local (x, y, z).
+    private static MoveShapes.Frame frame(Mesh m, double x, double y, double z) {
+        Vec3 o = m.at(x, y, z);
+        set(HR, m.right());
+        set(HU, m.up());
+        set(HF, m.forward());
+        return FR.set(o.x, o.y, o.z, HR, HU, HF);
+    }
+
+    private static double formAge() {
+        var mc = Minecraft.getInstance();
+        return mc.level == null ? 0 : mc.level.getGameTime() % 100000;
+    }
+
+    /**
+     * A transformation's visible parts. {@code first}: the first-person hand (frame at the hand,
+     * forward into the screen); otherwise the body (frame at the feet, forward = facing).
+     */
     private static void form(Mesh m, Move move, boolean first) {
-        if (move == Move.BEAST_ARM_IRON_BULL || first) {
-            double x = first ? 0 : 0.39, y = first ? 0 : 1.43, z = first ? 0 : 0.03;
-            int plate = move == Move.BEAST_ARM_IRON_BULL ? 0xff838491 : 0xff914984;
-            if (move != Move.BEAST_ARM_IRON_BULL) m = m.with(Materials.DEMON);
-            m.rod(x, y, z, x + 0.04, y - 0.41, z + 0.14, 0.25, 0.23, plate);
-            for (int i = -1; i <= 1; i++)
-                m.rod(
-                        x + i * 0.08,
-                        y - 0.34,
-                        z + 0.19,
-                        x + i * 0.08,
-                        y - 0.48,
-                        z + 0.34,
-                        0.052,
-                        0.008,
-                        0xffded5aa);
+        var out = m.canvas();
+        int light = out.light();
+        double age = formAge();
+        if (move == Move.BEAST_ARM_IRON_BULL) {
+            var fr = frame(m, 0, 0, 0);
+            if (first) {
+                fr.at(0, -.08, -.28, P1);
+                fr.at(0, 0, .1, P2);
+            } else {
+                fr.at(.38, 1.22, .02, P1);
+                fr.at(.41, .8, .14, P2);
+            }
+            set(HF, m.forward());
+            MoveShapes.ironGauntlet(out, P1, P2, first ? HU : HF, age, light);
             return;
         }
-        for (int sign : new int[] {-1, 1}) {
-            var a = m.at(sign * 0.22, 1.35, -0.15);
-            var b = m.at(sign * 0.79, 1.88, -0.26);
-            var c = m.at(sign * 1.08, 1.18, -0.4);
-            var d = m.at(sign * 0.48, 1.02, -0.34);
-            m.quad(a, b, c, d, 0xff72375f);
-            m.rod(sign * .22, 1.35, -.15, sign * .79, 1.88, -.26, .08, .04, 0xff382139);
-            m.rod(sign * .15, 1.73, 0, sign * .29, 2.03, -.07, .09, .01, 0xffd3bdba);
+        if (first) {
+            MoveShapes.demonClaw(out, frame(m, 0, 0, 0), age, light);
+            return;
         }
-        m.rod(0, .91, -.13, .21, .52, -.55, .08, .065, 0xff794369);
-        m.rod(.21, .52, -.55, .37, .67, -.85, .07, .017, 0xffae6f96);
+        MoveShapes.satanSoul(out, frame(m, 0, 0, 0), age, light);
     }
 
     /** Aim preview: a faint outline of the wall's pane where it will form. */
@@ -732,22 +755,9 @@ public final class LedgerEffects {
                 }
             }
             case WATER_SLICER -> {
-                if (!tell) m.trail(z, Math.min(z, 1.2), .22, SchoolFx.WATER.primary);
-                for (int k = -1; k <= 1; k++) {
-                    for (int i = -3; i < 3; i++) {
-                        double q = i * .20, r = q + .20;
-                        m.rod(
-                                k * .90 + q,
-                                q * q * .75,
-                                z - q * q,
-                                k * .90 + r,
-                                r * r * .75,
-                                z - r * r,
-                                .078,
-                                .065,
-                                0xff89e1f2);
-                    }
-                }
+                if (tell) MoveShapes.laneMarker(m.canvas(), frame(m, 0, 0, 0), 1.45, .8, Move.WATER_SLICER.range,
+                        -1.5, SchoolFx.WATER.primary, (float) (.3 + .5 * u));
+                else MoveShapes.waterSlicer(m.canvas(), frame(m, 0, 0, 0), z, u * t.duration, m.canvas().light());
             }
             case PURPLE_RAIN -> {
                 if (!tell) {
@@ -781,177 +791,63 @@ public final class LedgerEffects {
                     }
                 }
             }
-            case STORM_SHRED, TORNADO_SHOT -> {
-                if (!tell) m.trail(z, Math.min(1.4, z), .3, SchoolFx.WIND.primary);
-                double rad = t.move == Move.TORNADO_SHOT ? .52 : .33;
-                int n = lowFx ? 9 : 18;
-                for (int i = 0; i < n; i++) {
-                    double a = i * Math.PI * 2 / n + u * 4, b = (i + 1) * Math.PI * 2 / n + u * 4;
-                    m.rod(
-                            Math.cos(a) * rad,
-                            Math.sin(a) * rad,
-                            z + i * .038,
-                            Math.cos(b) * rad,
-                            Math.sin(b) * rad,
-                            z + (i + 1) * .038,
-                            .05,
-                            .034,
-                            0xffc4ebcc);
-                }
-                if (tell && t.move == Move.TORNADO_SHOT)
-                    for (int s : new int[] {-1, 1})
-                        m.rod(s * .4, -.16, -.3, s * .15, 0, .22, .12, .035, 0xffb6c5c7);
+            case STORM_SHRED -> {
+                if (tell) MoveShapes.handCrescent(m.canvas(), frame(m, 0, 0, 0), Materials.WIND, 0xE0FFAF,
+                        u * t.duration, m.canvas().light());
+                else MoveShapes.stormShred(m.canvas(), frame(m, 0, 0, 0), z, u * t.duration, 1, m.canvas().light());
             }
-            case YURI_LIGHTNING_MAGIC, THUNDERBOLTS_FATE -> {
-                if (tell && t.move == Move.THUNDERBOLTS_FATE) {
-                    for (int i = 0; i < Math.min(3, 1 + (int) (u * 3)); i++) {
-                        double x = (i - 1) * .27 * (1 - u);
-                        m.quad(
-                                m.at(x - .10, -.16, i * .02),
-                                m.at(x + .10, -.16, i * .02),
-                                m.at(x + .10, .16, i * .02),
-                                m.at(x - .10, .16, i * .02),
-                                new int[] {0xffd4b562, 0xffbe816d, 0xffa97998}[i]);
-                        double plane = i * .02 + .014;
-                        if (i == 0) {
-                            m.rod(x + .03, .11, plane, x - .04, 0, plane, .018, .014, 0xff503a33);
-                            m.rod(x - .04, 0, plane, x + .02, -.1, plane, .014, .008, 0xff503a33);
-                        }
-                        if (i == 1) {
-                            m.rod(x, -.10, plane, x, .08, plane, .017, .050, 0xff533638);
-                        }
-                        if (i == 2)
-                            for (int side : new int[] {-1, 1})
-                                m.rod(
-                                        x + side * .05,
-                                        .05,
-                                        plane,
-                                        x,
-                                        -.06,
-                                        plane,
-                                        .035,
-                                        .012,
-                                        0xff603949);
-                    }
-                } else {
-                    m = m.with(Materials.LIGHTNING);
-                    double d = tell ? .6 : len, px = 0, py = 0;
-                    if (!tell) {
-                        boolean fate = t.move == Move.THUNDERBOLTS_FATE;
-                        m.beam(0, d, .06, SchoolFx.LIGHTNING.core, fate ? SchoolFx.LIGHTNING.edge : SchoolFx.LIGHTNING.primary,
-                                true, t.stamp * 31 + (long) (u * 12));
-                    }
-                    for (int i = 1; i <= 7; i++) {
-                        double x = Math.sin(i * 5.7) * .23, y = Math.cos(i * 3.8) * .26;
-                        m.rod(
-                                px,
-                                py,
-                                (i - 1) * d / 7,
-                                x,
-                                y,
-                                i * d / 7,
-                                .08,
-                                .052,
-                                t.move == Move.THUNDERBOLTS_FATE ? 0xffd8b5ff : 0xffffe281);
-                        if (!lowFx && i % 3 == 0)
-                            m.rod(
-                                    x,
-                                    y,
-                                    i * d / 7,
-                                    x + .38,
-                                    y + .24,
-                                    (i + .55) * d / 7,
-                                    .052,
-                                    .008,
-                                    0xfff6e7a9);
-                        px = x;
-                        py = y;
-                    }
+            case TORNADO_SHOT -> {
+                if (tell)
+                    for (int s : new int[] {-1, 1})
+                        m.with(Materials.GUN).rod(s * .4, -.16, -.3, s * .15, 0, .22, .12, .035, 0xffb6c5c7);
+                else MoveShapes.tornadoShot(m.canvas(), frame(m, 0, 0, 0), z, u * t.duration, m.canvas().light());
+            }
+            case YURI_LIGHTNING_MAGIC -> {
+                long step = t.stamp * 31 + (long) (u * t.duration);
+                if (tell) MoveShapes.handSparks(m.canvas(), frame(m, 0, 0, 0), u * t.duration, step, m.canvas().light());
+                else {
+                    // Instant and re-rolled every tick, hand to target, yellow with a violet edge.
+                    vec(m.at(.2, -.3, .4), P1);
+                    vec(m.at(0, 0, len), P2);
+                    MoveShapes.bolt(m.canvas(), P1, P2, .07, step, 0xFFE680, 0xBCA0FF, m.canvas().light());
+                }
+            }
+            case THUNDERBOLTS_FATE -> {
+                if (tell) MoveShapes.fateCards(m.canvas(), frame(m, 0, 0, 0), u, u * t.duration, m.canvas().light());
+                else {
+                    // The cards call it down: a violet-gold bolt from the sky onto the target.
+                    long step = t.stamp * 17 + (long) (u * t.duration);
+                    vec(m.at(0, 0, len), P2);
+                    P1[0] = P2[0] + (MoveShapes.hash(t.stamp, 3) - .5) * 1.5;
+                    P1[1] = P2[1] + 7;
+                    P1[2] = P2[2] + (MoveShapes.hash(t.stamp, 4) - .5) * 1.5;
+                    MoveShapes.bolt(m.canvas(), P1, P2, .1, step, 0xD8B5FF, 0xFFE680, m.canvas().light());
                 }
             }
             case IRON_ROCK_SPIKES -> {
-                for (int i = 0; i < 6; i++) {
-                    double a = i * Math.PI / 3, x = Math.cos(a), z1 = Math.sin(a);
-                    if (!tell)
-                        m.rod(
-                                x * .96,
-                                0,
-                                z1 * .96,
-                                x * .71,
-                                .9 + (.3 * (i % 2)),
-                                z1 * .71,
-                                .22,
-                                .018,
-                                0xffa59172);
-                    else
-                        m.rod(
-                                x * .96,
-                                .03,
-                                z1 * .96,
-                                x * .80,
-                                .18,
-                                z1 * .80,
-                                .065,
-                                .012,
-                                0xffad916b);
-                }
+                if (tell) MoveShapes.groundCracks(m.canvas(), frame(m, 0, 0, 0), u, t.stamp, 0xFFC861);
+                else MoveShapes.rockSpikes(m.canvas(), frame(m, 0, 0, 0), u * t.duration, t.duration,
+                        m.canvas().light());
             }
             case HEAVENS_WHEEL_BLUMENBLATT -> {
-                if (tell)
-                    for (int sign : new int[] {-1, 1}) {
-                        m.rod(sign * .22, -.22, -.65, sign * .44, -.32, -.70, .17, .11, 0xffa6bfcd);
-                        m.rod(sign * .31, -.32, -.36, sign * .51, .08, .13, .075, .012, 0xffe0e7ee);
-                    }
-                if (tell)
-                    for (int i = 0; i < Math.min(7, 2 + (int) (u * 7)); i++) {
-                        double a = (i - 3) * .35,
-                                x = Math.sin(a),
-                                y = Math.cos(a),
-                                d = -.6 - (i % 3) * .29;
-                        m.rod(
-                                x * .65,
-                                y * .45 - .12,
-                                d,
-                                x * 1.35,
-                                y * 1.22,
-                                d + .15,
-                                .115,
-                                .008,
-                                0xffd5e6f1);
-                        m.rod(
-                                x * .65 - .12,
-                                y * .45 - .12,
-                                d,
-                                x * .65 + .12,
-                                y * .45 - .12,
-                                d,
-                                .045,
-                                .045,
-                                0xffa28245);
-                    }
-                else
-                    for (int s : new int[] {-1, 1})
-                        m.rod(s * .75, .56, .1, -s * .46, -.23, len, .11, .012, 0xffe0eaf5);
+                if (tell) MoveShapes.swordWheel(m.canvas(), frame(m, 0, .1, -.5), u, u * t.duration,
+                        m.canvas().light());
+                else MoveShapes.swordFan(m.canvas(), frame(m, 0, 0, 0), z, m.canvas().light());
             }
             case HOMING_SHOT -> {
                 if (tell) {
-                    for (int i = 0; i < 4; i++) {
-                        double a = i * Math.PI / 2;
-                        m.rod(
-                                Math.cos(a) * .32,
-                                Math.sin(a) * .32,
-                                .25,
-                                Math.cos(a) * .20,
-                                Math.sin(a) * .20,
-                                .25,
-                                .038,
-                                .035,
-                                0xffdc9979);
+                    // The lock-on ring sits on the locked foe.
+                    Vec3 o = m.origin(), target = t.b.subtract(drawCamera);
+                    Vec3 d = target.subtract(o);
+                    double reach = d.length();
+                    var fr = frame(m, 0, 0, 0);
+                    if (reach > .5) {
+                        set(HF, d.scale(1 / reach));
+                        fr = FR.set(o.x, o.y, o.z, HR, HU, HF);
                     }
-                } else {
-                    m.rod(0, 0, 0, 0, 0, len, .12, .02, 0xfff0ba88);
-                    m.trail(len, len, .12, SchoolFx.GUNS_MAGIC.primary);
-                }
+                    MoveShapes.reticle(m.canvas(), fr, Math.max(.4, reach), u * t.duration * 4, .45,
+                            m.canvas().light());
+                } else MoveShapes.homingShot(m.canvas(), frame(m, 0, 0, 0), z, m.canvas().light());
             }
             case BEAST_ARM_IRON_BULL, SATAN_SOUL -> form(m, t.move, true);
             case SOUL_EXTINCTOR -> {
