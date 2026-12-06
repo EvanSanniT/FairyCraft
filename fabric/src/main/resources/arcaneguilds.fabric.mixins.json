@@ -11,6 +11,8 @@
     "GuildTabMixin"
   ],
   "client": [
+    "FormArmMixin",
+    "FormGripMixin",
     "HandMixin",
     "CameraShakeMixin",
     "CastPoseMixin"

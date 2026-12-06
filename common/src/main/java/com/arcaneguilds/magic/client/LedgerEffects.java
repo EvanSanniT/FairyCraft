@@ -36,7 +36,21 @@ public final class LedgerEffects {
             Vec3 b,
             int duration,
             double size,
-            long start) {}
+            long start,
+            PlayerFormLayer.Attachment attachment) {
+        Track(Move move, String phase, int owner, long stamp, Vec3 a, Vec3 b, int duration, double size, long start) {
+            this(move, phase, owner, stamp, a, b, duration, size, start,
+                    phase.equals("form") ? new PlayerFormLayer.Attachment(move) : null);
+        }
+    }
+
+    static PlayerFormLayer.Attachment attachment(int owner) {
+        for (int i = tracks.size() - 1; i >= 0; i--) {
+            Track track = tracks.get(i);
+            if (track.owner == owner && track.attachment != null) return track.attachment;
+        }
+        return null;
+    }
 
     private static final List<Track> tracks = new ArrayList<>();
     private static Object world;
@@ -442,14 +456,7 @@ public final class LedgerEffects {
                 if (t.phase.equals("form")) {
                     if (owner == mc.player && mc.options.getCameraType().isFirstPerson()) continue;
                     a = feet;
-                    // The body's yaw, not the head's: the parts ride the torso and arms.
-                    float yaw = owner instanceof net.minecraft.world.entity.LivingEntity living
-                            ? net.minecraft.util.Mth.rotLerp(partial, living.yBodyRotO, living.yBodyRot)
-                            : owner.getYRot();
-                    dir = Vec3.directionFromRotation(0, yaw);
-                    formLimbs = CastFx.limbs(owner.getId());
-                    formLeftArm = owner instanceof net.minecraft.world.entity.LivingEntity living2
-                            && living2.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT;
+                    if (!t.attachment.visibleThisFrame()) continue;
                 } else {
                     a =
                             feet.add(0, owner.getEyeHeight() - 0.18, 0)
@@ -464,6 +471,11 @@ public final class LedgerEffects {
             canvas.light(light(level, a));
             double age = Math.max(0, level.getGameTime() - t.start + partial),
                     progress = Math.min(1, age / t.duration);
+            if (t.attachment != null) {
+                t.attachment.draw(canvas, age);
+                canvas.pose(pose.last());
+                continue;
+            }
             if (seal) {
                 drawSeals(canvas, t, owner, a, dir, camera, age);
                 if (t.phase.equals("fizzle")) continue;
@@ -488,11 +500,7 @@ public final class LedgerEffects {
             if (t.phase.equals("tell") && t.move == Move.IRON_ROCK_SPIKES) {
                 mesh = basis(canvas, t.b.subtract(camera), new Vec3(0, 0, 1), t.move);
             }
-            if (t.phase.equals("form")) {
-                form(mesh, t.move, false);
-                formLimbs = null;
-            }
-            else draw(mesh, t, progress, dir.length());
+            draw(mesh, t, progress, dir.length());
         }
         ImpactFx.render(canvas, camera, partial);
         CastFx.render(canvas, camera, partial);
@@ -642,25 +650,6 @@ public final class LedgerEffects {
         var mc = Minecraft.getInstance();
         if (mc.player == null || hand != InteractionHand.MAIN_HAND) return;
         FxCanvas canvas = null;
-        for (var t : tracks)
-            if (t.owner == mc.player.getId() && t.phase.equals("form")) {
-                if (canvas == null)
-                    canvas = FxCanvas.begin(pose.last()).light(light(mc.player.level(), mc.player.getEyePosition()));
-                var mesh =
-                        basis(
-                                canvas,
-                                new Vec3(
-                                        mc.player.getMainArm()
-                                                        == net.minecraft.world.entity.HumanoidArm
-                                                                .RIGHT
-                                                ? 0.29
-                                                : -0.29,
-                                        -0.31,
-                                        -0.54),
-                                new Vec3(0, 0, -1),
-                                t.move);
-                form(mesh, t.move, true);
-            }
         // First-person hand seal: your own tell shows a small seal spinning in front of your hand.
         long now = mc.level == null ? 0 : mc.level.getGameTime();
         for (var t : tracks)
@@ -711,25 +700,16 @@ public final class LedgerEffects {
      * A transformation's visible parts. {@code first}: the first-person hand (frame at the hand,
      * forward into the screen); otherwise the body (frame at the feet, forward = facing).
      */
-    // Set by world() for the form being drawn: the wearer's captured limbs (null = resting pose) and arm.
-    private static float[] formLimbs;
-    private static boolean formLeftArm;
-
     private static void form(Mesh m, Move move, boolean first) {
         var out = m.canvas();
         int light = out.light();
         double age = formAge();
-        float[] limbs = first ? null : formLimbs;
         if (move == Move.BEAST_ARM_IRON_BULL) {
             var fr = frame(m, 0, 0, 0);
             if (first) {
                 fr.at(0, -.08, -.28, P1);
                 fr.at(0, 0, .1, P2);
                 set(P3, m.up());
-            } else if (limbs != null) {
-                // Follows the arm as it swings and punches.
-                MoveShapes.armPoints(fr, limbs, formLeftArm, P1, P2, P3);
-                for (int k = 0; k < 3; k++) P3[k] -= P1[k];
             } else {
                 fr.at(.38, 1.22, .02, P1);
                 fr.at(.41, .8, .14, P2);
@@ -742,13 +722,7 @@ public final class LedgerEffects {
             MoveShapes.demonClaw(out, frame(m, 0, 0, 0), age, light);
             return;
         }
-        MoveShapes.satanSoul(out, frame(m, 0, 0, 0), limbs, age, light);
-    }
-
-    /** Whether {@code id} wears a form now, so CastFx captures its limbs for the form parts. */
-    static boolean wearsForm(int id) {
-        for (var t : tracks) if (t.owner == id && t.phase.equals("form")) return true;
-        return false;
+        MoveShapes.satanSoul(out, frame(m, 0, 0, 0), age, light);
     }
 
     /** Aim preview: a faint outline of the wall's pane where it will form. */

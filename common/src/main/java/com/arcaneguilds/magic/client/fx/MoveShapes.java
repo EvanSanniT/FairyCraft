@@ -151,6 +151,17 @@ public final class MoveShapes {
     }
 
     /** Satan Soul in first person: three dark claws over the hand with a violet glow. */
+    private static final Frame CLAW_FRAME = new Frame();
+
+    public static void demonHand(FxTarget out, double[] elbow, double[] fist, double[] front, double age, int light) {
+        for (int k = 0; k < 3; k++) SD[k] = fist[k] - elbow[k];
+        norm(SD);
+        cross(front, SD, X);
+        norm(X);
+        cross(SD, X, Y);
+        demonClaw(out, CLAW_FRAME.set(fist[0], fist[1], fist[2], X, Y, SD), age, light);
+    }
+
     public static void demonClaw(FxTarget out, Frame fr, double age, int light) {
         FxMesh claw = Primitives.crystal(1, .5, 4);
         double pulse = .3 + .2 * Math.sin(age * .3);
@@ -480,7 +491,7 @@ public final class MoveShapes {
     /** Offsets into a limbs array: per part, pivot x, y, z (model units) then xRot, yRot, zRot. */
     public static final int RIGHT_ARM = 0, LEFT_ARM = 6, HEAD = 12, BODY = 18, LIMB_FLOATS = 24;
     /** Players are drawn at 15/16 scale; the model's origin sits 1.501 blocks up, y pointing down. */
-    static final double PLAYER_SCALE = .9375, MODEL_Y = 1.501;
+    public static final double PLAYER_SCALE = .9375, MODEL_Y = 1.501;
 
     /**
      * Where a point given in a model part's own space (model units, y down, -z forward) ends up in
@@ -558,11 +569,12 @@ public final class MoveShapes {
      * a spade-tipped tail. Frame origin at the feet, forward = body facing.
      */
     public static void satanSoul(FxTarget out, Frame fr, double age, int light) {
-        satanSoul(out, fr, null, age, light);
+        demonBody(out, fr, age, light);
+        demonHorns(out, fr, null, light);
     }
 
-    /** As above; with {@code limbs} the horns ride the head as it turns and nods. */
-    public static void satanSoul(FxTarget out, Frame fr, float[] limbs, double age, int light) {
+    /** Wings, tail and aura share the renderer's animated torso transform. */
+    public static void demonBody(FxTarget out, Frame fr, double age, int light) {
         Materials.Material demon = Materials.DEMON;
         double flap = .25 * Math.sin(age * .15);
         FxMesh plate = Primitives.slab(1, 1, 1);
@@ -579,20 +591,6 @@ public final class MoveShapes {
             membrane(out, root, tips[0], tips[1], light);
             membrane(out, root, tips[1], tips[2], light);
             membrane(out, root, tips[2], waist, light);
-            // Horn: three segments curving up and back.
-            double[] h0, h1, h2;
-            if (limbs != null) {
-                // Model x is the player's left, so the right horn (side +1) sits at model -x.
-                h0 = hornPoint(fr, limbs, -side * 2.6, -7.6, -1.2);
-                h1 = hornPoint(fr, limbs, -side * 4.2, -10.4, -.2);
-                h2 = hornPoint(fr, limbs, -side * 3.9, -12.6, 2.6);
-            } else {
-                h0 = fr.at(side * .16, 1.85, .02, new double[3]);
-                h1 = fr.at(side * .26, 2.05, -.05, new double[3]);
-                h2 = fr.at(side * .24, 2.22, -.2, new double[3]);
-            }
-            rod(out, h0, h1, .055, .04, demon, 0xE8DCCB, light, false);
-            rod(out, h1, h2, .04, .008, demon, 0xE8DCCB, light, false);
         }
         // Tail: a swaying chain of segments ending in a spade.
         double[] prev = fr.at(0, .95, -.18, new double[3]);
@@ -610,6 +608,26 @@ public final class MoveShapes {
         fr.at(0, 1.4, -.1, A);
         POSE.origin(A[0], A[1], A[2]).aim(0, 0, 1).scale(.6 + .03 * Math.sin(age * .5), .7, .45);
         MeshFx.glow(Primitives.sphere(1, 1), POSE, Materials.argb(.08f, 0xC77BFF), out.glow());
+    }
+
+    public static void demonHorns(FxTarget out, Frame fr, float[] limbs, int light) {
+        Materials.Material demon = Materials.DEMON;
+        for (int side = -1; side <= 1; side += 2) {
+            // Horn: three segments curving up and back.
+            double[] h0, h1, h2;
+            if (limbs != null) {
+                // Model x is the player's left, so the right horn (side +1) sits at model -x.
+                h0 = hornPoint(fr, limbs, -side * 2.6, -7.6, -1.2);
+                h1 = hornPoint(fr, limbs, -side * 4.2, -10.4, -.2);
+                h2 = hornPoint(fr, limbs, -side * 3.9, -12.6, 2.6);
+            } else {
+                h0 = fr.at(side * .16, 1.85, .02, new double[3]);
+                h1 = fr.at(side * .26, 2.05, -.05, new double[3]);
+                h2 = fr.at(side * .24, 2.22, -.2, new double[3]);
+            }
+            rod(out, h0, h1, .055, .04, demon, 0xE8DCCB, light, false);
+            rod(out, h1, h2, .04, .008, demon, 0xE8DCCB, light, false);
+        }
     }
 
     private static double[] hornPoint(Frame fr, float[] limbs, double x, double y, double z) {
