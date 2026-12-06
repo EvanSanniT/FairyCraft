@@ -1,5 +1,7 @@
 # Issue 27 · L7 re-skin the other ten moves (first half of step 1.2, issue #10)
-Last agent: Claude, 2026-12-06. [Plan](docs/magic/look-update.md#the-steps) ("After L6, step 1.2 first rebuilds the other 10 existing moves on the toolkit"). Branch `magic/look-l7-reskin`, stacked on L6 (`magic/look-l6-hero`, PR #33) → L5 (#32) → L4 (#31) → L3 (#30) → L2 (#29) → L1 (#28). Nothing merged; merging and the 0.8.2 release need Evan's yes.
+Last agent: Codex, 2026-12-06. [Plan](docs/magic/look-update.md#the-steps) ("After L6, step 1.2 first rebuilds the other 10 existing moves on the toolkit"). Branch `magic/look-l7-reskin`, stacked on L6 (`magic/look-l6-hero`, PR #33) → L5 (#32) → L4 (#31) → L3 (#30) → L2 (#29) → L1 (#28). Nothing merged; merging and the 0.8.2 release need Evan's yes.
+
+**Current checkpoint (2026-12-06)** — Resumed at e053a21 on PR #34. Implement the player render layer on both loaders: main-arm plates follow the punch, horns follow the head, wings and tail follow the torso. Keep the existing original meshes and the established spell budget. Test posed and neutral players in the bench, both arm choices, first-person swings, and the existing build and GameTests. The move spec asks for “the arm visibly changes into metal.” Claude pushed ff8a10d concurrently. It adds main-arm and head transforms; resume from that commit. Remaining work: use the actual player renderer transform and final torso pose, verify animated forms and first-person arm motion.
 
 **Gate** — Every one of the ten moves reads at a glance on the bench (`moves-close`, 4 blocks, square to the path) and Evan is happy with them in game.
 
