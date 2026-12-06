@@ -139,6 +139,8 @@ final class AutoBench {
         }));
         jobs.add(new Job("shapes", "front", () -> LookBench.show(LookScenes.Scene.SHAPES, root.resolve("shapes"))));
         jobs.add(new Job("moves-side", "side", () -> LookBench.catalog(root.resolve("moves-side"))));
+        // Every move again from 4 blocks, square to the flight path, to judge the L7 re-skins up close.
+        jobs.add(new Job("moves-close", "hero", () -> LookBench.catalog(root.resolve("moves-close"))));
         // Last, because it clears the dummies so all five casters stand in one clear row.
         jobs.add(new Job("poses", "poses", () -> {
             server(Minecraft.getInstance(), "kill @e[type=minecraft:armor_stand]");
