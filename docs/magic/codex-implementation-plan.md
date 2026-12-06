@@ -104,7 +104,7 @@ Retire `magic-update/build.py` once Gradle produces both JARs. Do not add anythi
 
 ## 3b. The look update (L1–L6), before step 1.2
 
-Evan approved this on 2026-12-06. Build the VFX toolkit and prove it on three existing moves before any kit work, so every new move is built on it once. Full spec, steps, enhancements and the performance budget: **[look-update.md](look-update.md)**.
+Evan approved this on 2026-12-06 (issue #27). Build the VFX toolkit and prove it on three existing moves before any kit work, so every new move is built on it once. Full spec, steps, enhancements and the performance budget: **[look-update.md](look-update.md)**.
 
 | Step | Branch | Gate |
 | --- | --- | --- |

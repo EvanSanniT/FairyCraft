@@ -81,7 +81,7 @@ Claude and Codex both work from this setup, so either one can pick up when the o
   | Plan step | Issue | Branch |
   | --- | --- | --- |
   | 1.1 Multiloader build | #6 (merged in 0.8.1; Evan closes it after testing) | `build/step-1.1-multiloader` |
-  | L1–L6 Look update (before 1.2, ships 0.8.2) | issue to be opened | `magic/look-l<n>-<topic>` (see look-update.md) |
+  | L1–L6 Look update (before 1.2, ships 0.8.2) | #27 | `magic/look-l<n>-<topic>` (see look-update.md) |
   | 1.2 Data-driven moves and kit rule | #10 | `magic/step-1.2-kit-rule` |
   | 1.3 Two-move kits for the 11 schools | #11 | `magic/step-1.3-existing-kits` |
   | 1.4 The 9 remaining starting schools | #12 | `magic/step-1.4-new-schools` |
