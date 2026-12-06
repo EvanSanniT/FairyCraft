@@ -31,13 +31,13 @@ Areas of the code (Evan and bmichel32 pick issues in any area; nobody owns one):
 3. **Do not change guild or Bellwake behavior.** You may move those files into the new module layout and replace NeoForge-only calls with the platform layer, nothing else. Their gameplay, save formats and tests must be unchanged.
 4. **Steps are commits.** Do the phases, and the numbered steps inside them, in order. Each step must compile both loaders and pass all tests before you commit. Work on one branch per step and push work-in-progress checkpoints to it, with a `HANDOFF.md`, as you go, so another agent can resume if you stop (AGENTS.md sections 3a and 3b). **Ask Evan before anything goes to `main`:** when a step is ready, show him what changed and the test results, and merge to `main` only after he says yes. If `main` has moved, rebase onto it first; never force-push `main`. If a step cannot pass, stop and report instead of asking to push. Tags and GitHub Releases also need his yes. Finish a phase completely before starting the next.
 5. **Keep save compatibility.** A 0.8.0 world must load in the new build: guilds, Jewel, Bellwake chunks, claims and the player's chosen school survive.
-6. **Versions are FairyCraft modpack releases and bump the patch number only** (Evan's rule): 0.8.1, 0.8.2, 0.8.3 and so on. A version belongs to the whole pack (magic, guilds and terraforming together), not to magic alone. **1.0.0 is the finished project** and is tagged only when Evan says so. Each completed step ships in the next modpack release; the milestones are plain "FairyCraft 0.8.1", "FairyCraft 0.8.2", etc. Expected order: step 1.1 in 0.8.1, steps 1.2–1.4 in 0.8.2, step 1.5 in 0.8.3, then Phase 2 and Phase 3 steps in the following 0.8.x releases. Bump the network protocol (9, 10, …) on any release that changes packets.
+6. **Versions are FairyCraft modpack releases and bump the patch number only** (Evan's rule): 0.8.1, 0.8.2, 0.8.3 and so on. A version belongs to the whole pack (magic, guilds and terraforming together), not to magic alone. **1.0.0 is the finished project** and is tagged only when Evan says so. Each completed step ships in the next modpack release; the milestones are plain "FairyCraft 0.8.1", "FairyCraft 0.8.2", etc. Expected order: step 1.1 in 0.8.1, the look update (L1–L6, [look-update.md](look-update.md)) in 0.8.2, steps 1.2–1.4 in the following releases, step 1.5 in parallel whenever it is ready, then Phase 2 and Phase 3 steps in later 0.8.x releases. Bump the network protocol (9, 10, …) on any release that changes packets.
 
 ## 2. Roadmap
 
 | Phase | Goal | Mod work | Server work | Release |
 | --- | --- | --- | --- | --- |
-| **1. Every starting magic** | A new player can pick any non-Lost magic and fight with its two moves, on Fabric or NeoForge | Multiloader build, data-driven moves, the two-move kit rule, all 20 starting schools | Server packs for both loaders, config, start scripts, backups, CI and GitHub Releases | next 0.8.x modpack releases |
+| **1. Every starting magic** | A new player can pick any non-Lost magic and fight with its two moves, on Fabric or NeoForge | Multiloader build, the look update (VFX toolkit, our own particles, hero slice), data-driven moves, the two-move kit rule, all 20 starting schools | Server packs for both loaders, config, start scripts, backups, CI and GitHub Releases | next 0.8.x modpack releases |
 | **2. Progression and combos** | Mages grow and fight together: ranks, mastery, moves 3 and 4, mana growth, move chains, Unison Raids | Mastery XP, rank gates, move unlocks, Ledger progression page, combo system, Unison Raid | Progression config, anti-farming limits, balance logging, leaderboard | following 0.8.x releases |
 | **3. Lost Magic and power-up transformations** | The top end of Fairy Tail: Dragon/God/Devil Slayers, other Lost Magic, and power-up forms such as Dragon Force and Satan Soul: Halphas | Lost Magic schools and how to earn them, a form system for power-ups | Events and arena hooks, performance pass with a full server, 1.0 launch checklist | later 0.8.x releases; 1.0.0 only when Evan calls the game finished |
 
@@ -101,6 +101,21 @@ Use `@ExpectPlatform` only for small leftovers. Keep `common` free of any `net.n
 Retire `magic-update/build.py` once Gradle produces both JARs. Do not add anything under `releases/`.
 
 **Acceptance 1.1:** `./gradlew build` produces `fabric/build/libs/arcaneguilds-fabric-0.8.1.jar` and `neoforge/build/libs/arcaneguilds-neoforge-0.8.1.jar`. The NeoForge GameTests pass via `./gradlew :neoforge:runGameTestServer`. Both `:fabric:runServer` and `:neoforge:runServer` start a dedicated server with the 0.8.0 content and stop cleanly (`/stop`). Gameplay is unchanged at this point.
+
+## 3b. The look update (L1–L6), before step 1.2
+
+Evan approved this on 2026-12-06. Build the VFX toolkit and prove it on three existing moves before any kit work, so every new move is built on it once. Full spec, steps, enhancements and the performance budget: **[look-update.md](look-update.md)**.
+
+| Step | Branch | Gate |
+| --- | --- | --- |
+| L1 Look-dev bench | `magic/look-l1-bench` | Any move replays and saves five-beat screenshots, day and night |
+| L2 Render core (cel shading, ink outline, glow, materials) | `magic/look-l2-render-core` | An in-game ice lance matches the concept render; `debugQuads` gone from magic |
+| L3 Seals, our own particles, trails, `FxBudget` | `magic/look-l3-particles` | School readable from its seal at 15 blocks; caps hold with 4 casters |
+| L4 Impact, status tints, clash sparks, sound stacks | `magic/look-l4-impact` | Heavy hits visibly and audibly land |
+| L5 Cast poses, callouts, casting silhouette, fizzle | `magic/look-l5-poses` | Others can read the coming move before it fires |
+| L6 Hero slice (Ice-Make: Shield, Purple Rain, Soul Extinctor) and two-slot HUD | `magic/look-l6-hero-slice` | Evan's sign-off, then release 0.8.2 |
+
+**Acceptance (look update):** all six gates pass on both loaders, the performance budget in look-update.md holds, and Evan has signed off the hero slice.
 
 ## 4. Step 1.2: data-driven moves and the two-move kit rule
 
@@ -217,7 +232,7 @@ Keep server-authoritative targeting. Client sends only `CastIntent(slot, chargeT
 
 ### 4.5b Visual layer
 
-Build the shared VFX toolkit from [visual-style-guide.md](visual-style-guide.md) section 6 (`FxRenderTypes`, `FxParticles`, `CircleRenderer`, `TrailRenderer`, `BeamRenderer`, `ShockwaveRenderer`, `ShieldRenderer`, `HitFlash`, `ScreenFx`, `FxTimeline`, `FxBudget`), plus the new two-slot HUD (section 8 of the guide). Every move's `visual` JSON block drives the five beats, and each move must meet its row in [vfx-specs.md](vfx-specs.md).
+The toolkit already exists after the look update. First rebuild the 10 remaining existing moves on it, then move every look into its JSON `visual` block. The toolkit is the one from [visual-style-guide.md](visual-style-guide.md) section 6 (`FxRenderTypes`, `FxParticles`, `CircleRenderer`, `TrailRenderer`, `BeamRenderer`, `ShockwaveRenderer`, `ShieldRenderer`, `HitFlash`, `ScreenFx`, `FxTimeline`, `FxBudget`), plus the new two-slot HUD (section 8 of the guide). Every move's `visual` JSON block drives the five beats, and each move must meet its row in [vfx-specs.md](vfx-specs.md).
 
 ### 4.6 Save migration (schema 1 → 2)
 

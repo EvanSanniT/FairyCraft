@@ -10,7 +10,7 @@ How magic in FairyCraft must look, sound and feel. Every move, HUD element and s
 1. **Readable.** Every move has a unique silhouette (lance, wave, ring, wall, pillar). Its telegraph shows where it will hit before it does.
 2. **Punchy feedback.** A short wind-up and pose, a fast release, then a heavy impact: hit flash, a 2–3 tick hit pause on big hits, debris, a ground mark, light shake and a sharp sound, with a short linger after.
 3. **One school, one color story.** Each school owns a palette, and its circle, particles, HUD icon and Ledger page all use it.
-4. **Cel-shaded shapes, pixel particles.** Solid magic is low-poly meshes with two-tone cel shading and an ink outline (no smooth gradients). Particles stay square pixel sprites at 8×8 or 16×16, so the magic sits naturally in Minecraft.
+4. **Cel-shaded shapes, pixel particles.** Solid magic is low-poly meshes with two-tone cel shading and an ink outline (no smooth gradients). Particles are our own pixel sprites at 16×16 with the same ink outline, drawn per school, so the magic sits naturally in Minecraft but never looks like a vanilla particle. No vanilla particle types in magic (Evan, 2026-12-06).
 5. **Respectful of performance and comfort.** It stays within budget with 20 players, and reduced motion is always honored.
 
 ## 2. The five beats of every move
@@ -127,6 +127,8 @@ Extend the move JSON `visual` block to drive this:
 - **UI scale:** test at GUI scales 2, 3 and 4, and at 740×480 (the existing compact-screen case).
 
 ## 9. Performance budgets
+
+**Superseded by the performance budget in [look-update.md](look-update.md)** (60 particles per cast, 150 per player, 600 total, 32 decals, distance tiers 24/48/64, the Full/Balanced/Minimal setting, nothing visual on the server). The table below is the older version, kept for reference.
 
 | Budget | Limit |
 | --- | --- |

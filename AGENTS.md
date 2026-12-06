@@ -10,6 +10,7 @@ FairyCraft is a Fairy Tail themed Minecraft **modpack and server**: mod id `arca
 2. [`docs/magic/codex-implementation-plan.md`](docs/magic/codex-implementation-plan.md): the roadmap. It covers the phases, the steps inside each phase, the move tables, the data model, controls and the definition of done.
 3. [`docs/magic/visual-style-guide.md`](docs/magic/visual-style-guide.md): how everything must look, sound and feel. **This is the quality bar.**
 4. [`docs/magic/vfx-specs.md`](docs/magic/vfx-specs.md): the visual and sound spec for every Phase 1 move.
+   - [`docs/magic/look-update.md`](docs/magic/look-update.md): the look update (steps L1–L6) that comes before step 1.2, our own particles, the enhancement list and the **performance budget**.
 5. [`docs/magic/research/fairy-tail-reference.md`](docs/magic/research/fairy-tail-reference.md): canon names and what each spell does.
 6. [`CONTRIBUTING.md`](CONTRIBUTING.md): areas, issue picking, branch names, versions and releases.
 
@@ -22,7 +23,7 @@ If two documents disagree, this file wins, then the plan, then the style guide.
 3. **Two-move kits.** Every school starts with exactly two moves: slot 1 is a single-target DPS move, and slot 2 is either an AoE move or a defensive move. The `KitRules` validator enforces this. Do not weaken it.
 4. **Both loaders.** All gameplay and rendering code lives in `common` and is compiled against vanilla Minecraft plus Architectury API. No `net.neoforged` or `net.fabricmc` import may appear in `common`. Loader-specific code goes in `neoforge/` or `fabric/` behind an interface.
 5. **Canon names only.** Move names come from the verified lists in the Fairy Tail reference (cells marked ✓). If a needed move has no verified canon name, stop and ask. Never invent a name.
-6. **Match the target look.** Magic must look like the *Nightmare's Fairy Tail* mod Evan shared: cel-shaded low-poly 3D magic shapes with ink outlines, glowing seals and parts, pixel particles, chunky impacts with debris, ground marks and hit pause, and keyframed cast poses (see the style guide). Recreate that style with our own code and art, and never copy its files. Do not recreate anime scenes or character likenesses.
+6. **Match the target look.** Magic must look like the *Nightmare's Fairy Tail* mod Evan shared: cel-shaded low-poly 3D magic shapes with ink outlines, glowing seals and parts, pixel particles, chunky impacts with debris, ground marks and hit pause, and keyframed cast poses (see the style guide). Recreate that style with our own code and art, and never copy its files. Do not recreate anime scenes or character likenesses. Magic uses **our own particle sprites and shape textures, never vanilla particle types** (Evan, 2026-12-06), and never `RenderType.debugQuads()`. Every visual must stay inside the performance budget in look-update.md: visuals run on each player's game, never on the server.
 7. **Original assets only.** Do not copy code, textures, models, sounds or text from any other mod, including `nightmaresfairytail-*.jar` (All Rights Reserved), or from the anime itself (no ripped frames, audio or logos). Make every texture, model, particle sprite and sound yourself, or build it from vanilla Minecraft assets at runtime.
 8. **Stay in your issue's area.** Work only on the area of the issue you were given. When a step only needs to move another area's code (for example guilds or Bellwake during the multiloader move), keep it compiling and do not change how it behaves. Add hooks that area can use instead of editing its logic.
 9. **Keep saves working.** A 0.8.0 world must still load: guilds, Jewel, Bellwake chunks and the player's school all survive.
@@ -80,6 +81,7 @@ Claude and Codex both work from this setup, so either one can pick up when the o
   | Plan step | Issue | Branch |
   | --- | --- | --- |
   | 1.1 Multiloader build | #6 (merged in 0.8.1; Evan closes it after testing) | `build/step-1.1-multiloader` |
+  | L1–L6 Look update (before 1.2, ships 0.8.2) | issue to be opened | `magic/look-l<n>-<topic>` (see look-update.md) |
   | 1.2 Data-driven moves and kit rule | #10 | `magic/step-1.2-kit-rule` |
   | 1.3 Two-move kits for the 11 schools | #11 | `magic/step-1.3-existing-kits` |
   | 1.4 The 9 remaining starting schools | #12 | `magic/step-1.4-new-schools` |
