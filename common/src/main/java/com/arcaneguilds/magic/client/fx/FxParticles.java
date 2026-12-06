@@ -123,7 +123,13 @@ public final class FxParticles {
 
     /** How a burst moves and looks. Immutable; make one per effect and reuse it. */
     public record Style(SchoolFx school, double speed, double spread, double up, float gravity, float drag,
-                        float size, int minLife, int maxLife) {}
+                        float size, int minLife, int maxLife, Sprite only, int rgb) {
+        /** The school's own sprites and colours. */
+        public Style(SchoolFx school, double speed, double spread, double up, float gravity, float drag,
+                     float size, int minLife, int maxLife) {
+            this(school, speed, spread, up, gravity, drag, size, minLife, maxLife, null, -1);
+        }
+    }
 
     /**
      * Spawns up to {@code requested} particles at a point, pushed along (dx, dy, dz) with random
@@ -157,9 +163,9 @@ public final class FxParticles {
             life[slot] = s.minLife() + (int) (random() * (s.maxLife() - s.minLife() + 1));
             owner[slot] = player;
             cast[slot] = castId;
-            Sprite sp2 = s.school().sprite(k);
+            Sprite sp2 = s.only() != null ? s.only() : s.school().sprite(k);
             sprite[slot] = (byte) sp2.ordinal();
-            color[slot] = s.school().tint(sp2, k);
+            color[slot] = s.rgb() >= 0 ? s.rgb() : s.school().tint(sp2, k);
             priority[slot] = mine;
             added++;
         }

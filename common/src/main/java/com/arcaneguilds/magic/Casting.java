@@ -70,6 +70,18 @@ public final class Casting {
         p.displayClientMessage(Component.literal(msg), true);
     }
 
+    private static final Map<ServerPlayer, Long> fizzled = new WeakHashMap<>();
+
+    /** A cast that cannot start (no Ethernano, cooling down) visibly sputters out; at most twice a second. */
+    private static void fizzle(ServerPlayer p, Move m) {
+        long time = now(p);
+        Long last = fizzled.get(p);
+        if (last != null && time - last < 10) return;
+        fizzled.put(p, time);
+        Vec3 eye = p.getEyePosition();
+        fx(p, m, "nomana", eye, eye.add(p.getLookAngle()), 20, 1);
+    }
+
     /**
      * Who a cast can hurt: any mob, hostile, neutral or passive (Evan, 2026-12-06), and players
      * with PvP on. Never the caster, their own pets or allies, villagers and other NPCs (Bellwake
@@ -171,8 +183,12 @@ public final class Casting {
             hint(p, "Hold your bound focus. Use /ledger claim for pending equipment.");
             return;
         }
-        if (m != Move.SOUL_EXTINCTOR && now(p) < d.ready) return;
+        if (m != Move.SOUL_EXTINCTOR && now(p) < d.ready) {
+            fizzle(p, m);
+            return;
+        }
         if (d.mana() < m.cost) {
+            fizzle(p, m);
             hint(p, "Recover more Ethernano first.");
             return;
         }

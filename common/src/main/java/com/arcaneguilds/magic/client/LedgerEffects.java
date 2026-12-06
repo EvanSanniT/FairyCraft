@@ -70,6 +70,7 @@ public final class LedgerEffects {
         tracks.clear();
         world = null;
         MagicFx.clear();
+        CastFx.clear();
     }
 
     static void tick() {
@@ -77,6 +78,7 @@ public final class LedgerEffects {
         if (level != world) {
             tracks.clear();
             MagicFx.clear();
+            CastFx.clear();
             world = level;
         }
         if (level == null) return;
@@ -124,11 +126,25 @@ public final class LedgerEffects {
             MagicFx.travel(t.move, t.owner, t.stamp, t.a.add(dir.scale(u)), dir);
         }
         MagicFx.tick(mc);
+        CastFx.tick();
     }
 
     static boolean hasForm(int owner, Move m) {
         return tracks.stream()
                 .anyMatch(t -> t.owner == owner && t.phase.equals("form") && t.move == m);
+    }
+
+    // Bench only: how many ticks ago the message being received "arrived".
+    private static int aged;
+
+    /** Bench only: receives an fx message as if it had arrived {@code ticksAgo} ticks earlier. */
+    static void benchReceive(CompoundTag n, int ticksAgo) {
+        aged = ticksAgo;
+        try {
+            receive(n);
+        } finally {
+            aged = 0;
+        }
     }
 
     static void receive(CompoundTag n) {
@@ -158,11 +174,20 @@ public final class LedgerEffects {
             ImpactFx.clash(m, at);
             return;
         }
+        if (phase.equals("nomana")) {
+            // Out of Ethernano (or still cooling down): the seal sputters out with grey smoke.
+            tracks.removeIf(t -> t.owner == owner && t.phase.equals("fizzle"));
+            tracks.add(new Track(m, "fizzle", owner, stamp, Vec3.ZERO, Vec3.ZERO, Seals.FIZZLE, 1, level.getGameTime() - aged));
+            Vec3 look = new Vec3(n.getDouble("u"), n.getDouble("v"), n.getDouble("w")).subtract(at);
+            CastFx.noMana(owner, m, at.add(look.scale(.6)).add(0, -.3, 0));
+            return;
+        }
         if (phase.equals("end")
                 && tracks.stream().anyMatch(t -> t.owner == owner && t.move == m && t.phase.equals("tell"))) {
             // A cast that ends during its tell fizzles: the seal sputters out.
             tracks.add(new Track(m, "fizzle", owner, stamp, Vec3.ZERO, Vec3.ZERO, Seals.FIZZLE, 1, level.getGameTime()));
             SoundStacks.play(SoundStacks.FIZZLE, at);
+            CastFx.cancel(owner);
         } else if (phase.equals("end")
                 && tracks.stream().anyMatch(t -> t.owner == owner && t.move == m
                         && (t.phase.equals("guard") || t.phase.equals("form")))) {
@@ -183,7 +208,7 @@ public final class LedgerEffects {
                         b,
                         Math.clamp(n.getInt("ticks"), 1, 150),
                         n.getDouble("size"),
-                        level.getGameTime());
+                        level.getGameTime() - aged);
         if (tracks.stream()
                 .anyMatch(
                         v ->
@@ -197,9 +222,16 @@ public final class LedgerEffects {
                         && v.phase.equals("strike"))) {
             MagicFx.release(m, owner, t.stamp, a, b.subtract(a));
             SoundStacks.play(m, SoundStacks.Beat.RELEASE, a);
+            CastFx.release(owner, m, aged);
         }
-        if (phase.equals("tell")) SoundStacks.play(m, SoundStacks.Beat.WINDUP, a);
-        if (phase.equals("guard") || phase.equals("form")) SoundStacks.play(m, SoundStacks.Beat.RELEASE, a);
+        if (phase.equals("tell")) {
+            SoundStacks.play(m, SoundStacks.Beat.WINDUP, a);
+            CastFx.tell(owner, m, aged);
+        }
+        if (phase.equals("guard") || phase.equals("form")) {
+            SoundStacks.play(m, SoundStacks.Beat.RELEASE, a);
+            CastFx.release(owner, m, aged);
+        }
         if (tracks.size() >= 256) tracks.remove(0);
         tracks.add(t);
     }
@@ -343,7 +375,7 @@ public final class LedgerEffects {
     }
 
     public static void world(PoseStack pose, Vec3 camera, float partial) {
-        if (tracks.isEmpty() && !LookBench.active() && MagicFx.PARTICLES.live() == 0 && ImpactFx.idle()) return;
+        if (tracks.isEmpty() && !LookBench.active() && MagicFx.PARTICLES.live() == 0 && ImpactFx.idle() && CastFx.idle()) return;
         var mc = Minecraft.getInstance();
         var level = mc.level;
         if (level == null) return;
@@ -402,6 +434,7 @@ public final class LedgerEffects {
             else draw(mesh, t, progress, dir.length());
         }
         ImpactFx.render(canvas, camera, partial);
+        CastFx.render(canvas, camera, partial);
         MagicFx.render(canvas, camera, partial);
         if (LookBench.active()) {
             canvas.light(light(level, LookBench.origin().add(0, 1, 0)));
@@ -410,6 +443,7 @@ public final class LedgerEffects {
             LookBench.rendered();
         }
         canvas.end();
+        CastFx.renderCallouts(pose, camera, partial);
     }
 
     /** Seal radius in the caster's hand and on the ground, in blocks. */
@@ -554,8 +588,23 @@ public final class LedgerEffects {
                                 t.move);
                 form(mesh, t.move, true);
             }
+        // First-person hand seal: your own tell shows a small seal spinning in front of your hand.
+        long now = mc.level == null ? 0 : mc.level.getGameTime();
+        for (var t : tracks)
+            if (t.owner == mc.player.getId() && (t.phase.equals("tell") || t.phase.equals("fizzle"))) {
+                if (canvas == null)
+                    canvas = FxCanvas.begin(pose.last()).light(light(mc.player.level(), mc.player.getEyePosition()));
+                double side = mc.player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? .26 : -.26;
+                FP_N[0] = 0;
+                FP_N[1] = 0;
+                FP_N[2] = 1;
+                Seals.draw(MagicFx.school(t.move), side, -.2, -.62, FP_N, FP_UP, .16, now - t.start,
+                        t.phase.equals("fizzle") ? Seals.Mode.FIZZLE : Seals.Mode.CAST, canvas.seal(), canvas.sealGlow());
+            }
         if (canvas != null) canvas.end();
     }
+
+    private static final double[] FP_N = new double[3], FP_UP = {0, 1, 0};
 
     private static void form(Mesh m, Move move, boolean first) {
         if (move == Move.BEAST_ARM_IRON_BULL || first) {

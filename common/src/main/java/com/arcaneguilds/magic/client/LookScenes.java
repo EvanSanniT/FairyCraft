@@ -32,14 +32,20 @@ final class LookScenes {
          * normal purple-flame hit on the 3-block one, a miss and a clash. Each captured beat shows a
          * later stage of the same impacts: marks, flash, ring and debris, falling debris, the marks left.
          */
-        IMPACT
+        IMPACT,
+        /**
+         * L5 gate: five stand-in casters (client-only player models) facing the camera, one per cast
+         * pose, with seals, silhouettes and callouts. Beats: tell starting, tell held, release, release
+         * held, easing out.
+         */
+        POSES
     }
 
     private static final int LANCE_TICKS = 24, SHAPES_TICKS = 80, IMPACT_TICKS = 40;
     private static final FxPose POSE = new FxPose();
 
     static int duration(Scene scene) {
-        return scene == Scene.LANCE ? LANCE_TICKS : scene == Scene.IMPACT ? IMPACT_TICKS : SHAPES_TICKS;
+        return scene == Scene.LANCE ? LANCE_TICKS : scene == Scene.IMPACT || scene == Scene.POSES ? IMPACT_TICKS : SHAPES_TICKS;
     }
 
     // Peaks seen while CROWD runs: live particles, most from one player, most from one cast.
@@ -51,6 +57,7 @@ final class LookScenes {
         impactAge = -1;
         impactBeat = -2;
         ImpactFx.clear();
+        removeCasters();
         crowdClock = 0;
     }
 
@@ -63,6 +70,7 @@ final class LookScenes {
     /** Called every client tick while a scene is shown (even when the frame is frozen for capture). */
     static void tick(Scene scene, Vec3 origin) {
         if (scene == Scene.IMPACT) impacts(origin);
+        if (scene == Scene.POSES) poses(origin);
         if (scene != Scene.CROWD) return;
         int clock = crowdClock++;
         Vec3 target = origin.add(0, 1.2, 10.5);
@@ -113,6 +121,105 @@ final class LookScenes {
         LookBench.redraw();
     }
 
+    // ---- POSES ----
+
+    private static final com.arcaneguilds.magic.Move[] POSE_MOVES = {
+        com.arcaneguilds.magic.Move.ICE_MAKE_SHIELD, // fist on palm
+        com.arcaneguilds.magic.Move.WATER_SLICER, // palm thrust
+        com.arcaneguilds.magic.Move.IRON_ROCK_SPIKES, // overhead raise
+        com.arcaneguilds.magic.Move.SOUL_EXTINCTOR, // two-hand charge
+        com.arcaneguilds.magic.Move.HEAVENS_WHEEL_BLUMENBLATT // sword slash
+    };
+    private static final double[][] CASTER_AT = {{-5.2, 6.5}, {-2.6, 6.5}, {0, 1.6}, {2.6, 6.5}, {5.2, 6.5}};
+    private static final net.minecraft.client.player.RemotePlayer[] CASTERS = new net.minecraft.client.player.RemotePlayer[5];
+    // For each captured beat: ticks since the tell began, and since the release (-1 = not yet).
+    private static final int[][] POSE_STAGE = {{1, -1}, {8, -1}, {15, 1}, {18, 4}, {23, 9}};
+    private static int poseAge = -1, poseBeat = -2;
+
+    static void removeCasters() {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        for (int k = 0; k < CASTERS.length; k++) {
+            if (CASTERS[k] != null && level != null)
+                level.removeEntity(CASTERS[k].getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            CASTERS[k] = null;
+        }
+        poseAge = -1;
+        poseBeat = -2;
+    }
+
+    private static void spawnCasters(Vec3 origin) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level == null) return;
+        for (int k = 0; k < CASTERS.length; k++) {
+            if (CASTERS[k] != null && CASTERS[k].level() == level && !CASTERS[k].isRemoved()) continue;
+            var profile = new com.mojang.authlib.GameProfile(
+                    java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-caster-" + k).getBytes()), "Caster" + (k + 1));
+            var p = new net.minecraft.client.player.RemotePlayer(level, profile);
+            Vec3 at = origin.add(CASTER_AT[k][0], 0, CASTER_AT[k][1]);
+            p.moveTo(at.x, at.y, at.z, 180, 0);
+            p.setYHeadRot(180);
+            p.yBodyRot = p.yBodyRotO = 180;
+            level.addEntity(p);
+            CASTERS[k] = p;
+        }
+    }
+
+    private static net.minecraft.nbt.CompoundTag fx(com.arcaneguilds.magic.Move m, String phase, int owner, Vec3 a, Vec3 b,
+                                                    int ticks, double size, long stamp) {
+        var t = new net.minecraft.nbt.CompoundTag();
+        t.putString("move", m.id);
+        t.putString("phase", phase);
+        t.putInt("owner", owner);
+        t.putLong("stamp", stamp);
+        t.putInt("ticks", ticks);
+        t.putDouble("size", size);
+        t.putDouble("x", a.x);
+        t.putDouble("y", a.y);
+        t.putDouble("z", a.z);
+        t.putDouble("u", b.x);
+        t.putDouble("v", b.y);
+        t.putDouble("w", b.z);
+        return t;
+    }
+
+    private static long poseStamp;
+
+    private static void poses(Vec3 origin) {
+        spawnCasters(origin);
+        int age = LookBench.age(), beat = LookBench.beat();
+        if (age == poseAge && beat == poseBeat) return;
+        poseAge = age;
+        poseBeat = beat;
+        int sinceTell, sinceRelease;
+        if (beat >= 0) {
+            sinceTell = POSE_STAGE[beat][0];
+            sinceRelease = POSE_STAGE[beat][1];
+            LedgerEffects.clear();
+        } else if (age % 30 == 0) {
+            sinceTell = 0;
+            sinceRelease = -1;
+        } else if (age % 30 == 14) {
+            sinceTell = -1;
+            sinceRelease = 0;
+        } else return;
+        poseStamp++;
+        for (int k = 0; k < CASTERS.length; k++) {
+            var c = CASTERS[k];
+            if (c == null) continue;
+            var m = POSE_MOVES[k];
+            Vec3 eye = c.getEyePosition(), ahead = eye.add(0, -.2, -3);
+            if (sinceTell >= 0)
+                LedgerEffects.benchReceive(fx(m, "tell", c.getId(), eye, ahead, 40, 1, poseStamp), sinceTell);
+            if (sinceRelease >= 0) {
+                String phase = m == com.arcaneguilds.magic.Move.ICE_MAKE_SHIELD ? "guard" : "strike";
+                Vec3 a = eye.add(0, -.35, -.5);
+                LedgerEffects.benchReceive(fx(m, phase, c.getId(), a, a.add(0, 0, -2.5), 12,
+                        phase.equals("guard") ? 1.4 : .5, poseStamp), sinceRelease);
+            }
+        }
+        LookBench.redraw();
+    }
+
     /** Five evenly spaced beats across the scene. */
     static int sample(Scene scene, int beat) {
         return Math.round(beat * (duration(scene) - 1) / 4f);
@@ -125,7 +232,7 @@ final class LookScenes {
             case SHAPES -> shapes(canvas, origin, age);
             case SEALS -> seals(canvas, origin, age);
             case CROWD -> crowd(canvas, origin, age);
-            case IMPACT -> {}
+            case IMPACT, POSES -> {}
         }
     }
 

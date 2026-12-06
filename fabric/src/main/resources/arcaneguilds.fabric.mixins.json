@@ -12,7 +12,8 @@
   ],
   "client": [
     "HandMixin",
-    "CameraShakeMixin"
+    "CameraShakeMixin",
+    "CastPoseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

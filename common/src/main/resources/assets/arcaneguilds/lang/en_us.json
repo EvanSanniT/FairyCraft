@@ -97,5 +97,7 @@
   "arcaneguilds.effects.balanced": "Balanced",
   "arcaneguilds.effects.minimal": "Minimal",
   "arcaneguilds.shake.on": "Magic camera shake: on",
-  "arcaneguilds.shake.off": "Magic camera shake: off"
+  "arcaneguilds.shake.off": "Magic camera shake: off",
+  "arcaneguilds.callouts.on": "Move callouts: on",
+  "arcaneguilds.callouts.off": "Move callouts: off"
 }

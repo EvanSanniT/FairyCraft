@@ -58,6 +58,7 @@ public final class MagicFx {
 
     static void init() {
         ImpactFx.init();
+        CastFx.init();
         try {
             var p = settings();
             if (Files.isRegularFile(p))
@@ -76,6 +77,9 @@ public final class MagicFx {
             dispatcher.register(literal("fc").then(literal("shake")
                     .then(literal("on").executes(c -> { ImpactFx.shake(true); return 1; }))
                     .then(literal("off").executes(c -> { ImpactFx.shake(false); return 1; }))));
+            dispatcher.register(literal("fc").then(literal("callouts")
+                    .then(literal("on").executes(c -> { CastFx.callouts(true); return 1; }))
+                    .then(literal("off").executes(c -> { CastFx.callouts(false); return 1; }))));
         });
     }
 
