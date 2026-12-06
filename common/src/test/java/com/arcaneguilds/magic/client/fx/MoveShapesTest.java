@@ -89,4 +89,20 @@ class MoveShapesTest {
         MoveShapes.bolt(b, new double[] {0, 1, 0}, new double[] {0, 1, 8}, .07, 2, 0xFFE680, 0xBCA0FF, 0);
         assertNotEquals(firstA[0], firstB[0], 1e-6);
     }
+
+    @Test
+    void limbPointPutsTheRestingRightFistAtTheRightHip() {
+        float[] l = new float[MoveShapes.LIMB_FLOATS];
+        l[MoveShapes.RIGHT_ARM] = -5;
+        l[MoveShapes.RIGHT_ARM + 1] = 2;
+        double[] p = MoveShapes.limbPoint(l, MoveShapes.RIGHT_ARM, -1, 9.5, 0, new double[3]);
+        assertEquals(.35, p[0], .01, "on the right");
+        assertEquals(.73, p[1], .01, "hip height");
+        assertEquals(0, p[2], 1e-9);
+        // Arm raised straight forward (xRot = -90 degrees): the fist moves forward to shoulder height.
+        l[MoveShapes.RIGHT_ARM + 3] = (float) -Math.PI / 2;
+        MoveShapes.limbPoint(l, MoveShapes.RIGHT_ARM, -1, 9.5, 0, p);
+        assertTrue(p[2] > .5, "forward " + p[2]);
+        assertEquals(.9375 * (1.501 - 2 / 16.0), p[1], .02, "shoulder height");
+    }
 }

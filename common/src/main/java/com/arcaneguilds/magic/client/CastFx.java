@@ -1,5 +1,7 @@
 package com.arcaneguilds.magic.client;
 
+import com.arcaneguilds.magic.client.fx.MoveShapes;
+
 import com.arcaneguilds.magic.Move;
 import com.arcaneguilds.magic.client.fx.FxCanvas;
 import com.arcaneguilds.magic.client.fx.FxParticles;
@@ -150,6 +152,40 @@ public final class CastFx {
 
     /** Called at the end of {@code HumanoidModel.setupAnim} on both loaders. */
     public static void apply(HumanoidModel<?> model, LivingEntity e, float ageInTicks) {
+        pose(model, e, ageInTicks);
+        limbs(model, e);
+    }
+
+    /** Final limb angles and pivots of casters wearing a form, per entity id, so form parts can follow the arms and head. */
+    private static final Map<Integer, float[]> LIMBS = new HashMap<>();
+
+    /** The limbs captured this frame for {@code id}, or null. Layout: see {@link MoveShapes#limbPoint}. */
+    static float[] limbs(int id) {
+        return LIMBS.get(id);
+    }
+
+    private static void limbs(HumanoidModel<?> model, LivingEntity e) {
+        if (!LedgerEffects.wearsForm(e.getId())) {
+            if (!LIMBS.isEmpty()) LIMBS.remove(e.getId());
+            return;
+        }
+        float[] l = LIMBS.computeIfAbsent(e.getId(), k -> new float[MoveShapes.LIMB_FLOATS]);
+        put(l, MoveShapes.RIGHT_ARM, model.rightArm);
+        put(l, MoveShapes.LEFT_ARM, model.leftArm);
+        put(l, MoveShapes.HEAD, model.head);
+        put(l, MoveShapes.BODY, model.body);
+    }
+
+    private static void put(float[] l, int at, net.minecraft.client.model.geom.ModelPart part) {
+        l[at] = part.x;
+        l[at + 1] = part.y;
+        l[at + 2] = part.z;
+        l[at + 3] = part.xRot;
+        l[at + 4] = part.yRot;
+        l[at + 5] = part.zRot;
+    }
+
+    private static void pose(HumanoidModel<?> model, LivingEntity e, float ageInTicks) {
         if (STATES.isEmpty()) return;
         var s = STATES.get(e.getId());
         if (s == null) return;

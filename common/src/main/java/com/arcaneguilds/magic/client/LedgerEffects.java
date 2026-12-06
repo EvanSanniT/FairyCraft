@@ -442,7 +442,14 @@ public final class LedgerEffects {
                 if (t.phase.equals("form")) {
                     if (owner == mc.player && mc.options.getCameraType().isFirstPerson()) continue;
                     a = feet;
-                    dir = Vec3.directionFromRotation(0, owner.getYRot());
+                    // The body's yaw, not the head's: the parts ride the torso and arms.
+                    float yaw = owner instanceof net.minecraft.world.entity.LivingEntity living
+                            ? net.minecraft.util.Mth.rotLerp(partial, living.yBodyRotO, living.yBodyRot)
+                            : owner.getYRot();
+                    dir = Vec3.directionFromRotation(0, yaw);
+                    formLimbs = CastFx.limbs(owner.getId());
+                    formLeftArm = owner instanceof net.minecraft.world.entity.LivingEntity living2
+                            && living2.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT;
                 } else {
                     a =
                             feet.add(0, owner.getEyeHeight() - 0.18, 0)
@@ -481,7 +488,10 @@ public final class LedgerEffects {
             if (t.phase.equals("tell") && t.move == Move.IRON_ROCK_SPIKES) {
                 mesh = basis(canvas, t.b.subtract(camera), new Vec3(0, 0, 1), t.move);
             }
-            if (t.phase.equals("form")) form(mesh, t.move, false);
+            if (t.phase.equals("form")) {
+                form(mesh, t.move, false);
+                formLimbs = null;
+            }
             else draw(mesh, t, progress, dir.length());
         }
         ImpactFx.render(canvas, camera, partial);
@@ -701,28 +711,44 @@ public final class LedgerEffects {
      * A transformation's visible parts. {@code first}: the first-person hand (frame at the hand,
      * forward into the screen); otherwise the body (frame at the feet, forward = facing).
      */
+    // Set by world() for the form being drawn: the wearer's captured limbs (null = resting pose) and arm.
+    private static float[] formLimbs;
+    private static boolean formLeftArm;
+
     private static void form(Mesh m, Move move, boolean first) {
         var out = m.canvas();
         int light = out.light();
         double age = formAge();
+        float[] limbs = first ? null : formLimbs;
         if (move == Move.BEAST_ARM_IRON_BULL) {
             var fr = frame(m, 0, 0, 0);
             if (first) {
                 fr.at(0, -.08, -.28, P1);
                 fr.at(0, 0, .1, P2);
+                set(P3, m.up());
+            } else if (limbs != null) {
+                // Follows the arm as it swings and punches.
+                MoveShapes.armPoints(fr, limbs, formLeftArm, P1, P2, P3);
+                for (int k = 0; k < 3; k++) P3[k] -= P1[k];
             } else {
                 fr.at(.38, 1.22, .02, P1);
                 fr.at(.41, .8, .14, P2);
+                set(P3, m.forward());
             }
-            set(HF, m.forward());
-            MoveShapes.ironGauntlet(out, P1, P2, first ? HU : HF, age, light);
+            MoveShapes.ironGauntlet(out, P1, P2, P3, age, light);
             return;
         }
         if (first) {
             MoveShapes.demonClaw(out, frame(m, 0, 0, 0), age, light);
             return;
         }
-        MoveShapes.satanSoul(out, frame(m, 0, 0, 0), age, light);
+        MoveShapes.satanSoul(out, frame(m, 0, 0, 0), limbs, age, light);
+    }
+
+    /** Whether {@code id} wears a form now, so CastFx captures its limbs for the form parts. */
+    static boolean wearsForm(int id) {
+        for (var t : tracks) if (t.owner == id && t.phase.equals("form")) return true;
+        return false;
     }
 
     /** Aim preview: a faint outline of the wall's pane where it will form. */

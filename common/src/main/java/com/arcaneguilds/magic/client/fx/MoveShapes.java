@@ -475,6 +475,48 @@ public final class MoveShapes {
         }
     }
 
+    // ---- Limbs (form parts that follow the player model) ----
+
+    /** Offsets into a limbs array: per part, pivot x, y, z (model units) then xRot, yRot, zRot. */
+    public static final int RIGHT_ARM = 0, LEFT_ARM = 6, HEAD = 12, BODY = 18, LIMB_FLOATS = 24;
+    /** Players are drawn at 15/16 scale; the model's origin sits 1.501 blocks up, y pointing down. */
+    static final double PLAYER_SCALE = .9375, MODEL_Y = 1.501;
+
+    /**
+     * Where a point given in a model part's own space (model units, y down, -z forward) ends up in
+     * the body frame (right, up, forward, in blocks from the feet), using the part's pivot and
+     * rotation as captured this frame. Same order as vanilla: rotate X, then Y, then Z, then move to
+     * the pivot.
+     */
+    public static double[] limbPoint(float[] limbs, int part, double lx, double ly, double lz, double[] out) {
+        double a = limbs[part + 3], b = limbs[part + 4], c = limbs[part + 5];
+        double ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cc = Math.cos(c),
+                sc = Math.sin(c);
+        double y1 = ly * ca - lz * sa, z1 = ly * sa + lz * ca;
+        double x2 = lx * cb + z1 * sb, z2 = -lx * sb + z1 * cb;
+        double x3 = x2 * cc - y1 * sc, y3 = x2 * sc + y1 * cc;
+        double mx = x3 + limbs[part], my = y3 + limbs[part + 1], mz = z2 + limbs[part + 2];
+        out[0] = -PLAYER_SCALE * mx / 16;
+        out[1] = PLAYER_SCALE * (MODEL_Y - my / 16);
+        out[2] = -PLAYER_SCALE * mz / 16;
+        return out;
+    }
+
+    private static final double[] LP = new double[3];
+
+    /** Gauntlet points on the given arm: elbow, fist and a point in front of the elbow (camera-relative). */
+    public static void armPoints(Frame fr, float[] limbs, boolean leftArm, double[] elbow, double[] fist,
+                                 double[] front) {
+        int part = leftArm ? LEFT_ARM : RIGHT_ARM;
+        double x = leftArm ? 1 : -1;
+        limbPoint(limbs, part, x, 3.5, 0, LP);
+        fr.at(LP[0], LP[1], LP[2], elbow);
+        limbPoint(limbs, part, x, 9.5, 0, LP);
+        fr.at(LP[0], LP[1], LP[2], fist);
+        limbPoint(limbs, part, x, 3.5, -3, LP);
+        fr.at(LP[0], LP[1], LP[2], front);
+    }
+
     // ---- Forms ----
 
     /**
@@ -516,6 +558,11 @@ public final class MoveShapes {
      * a spade-tipped tail. Frame origin at the feet, forward = body facing.
      */
     public static void satanSoul(FxTarget out, Frame fr, double age, int light) {
+        satanSoul(out, fr, null, age, light);
+    }
+
+    /** As above; with {@code limbs} the horns ride the head as it turns and nods. */
+    public static void satanSoul(FxTarget out, Frame fr, float[] limbs, double age, int light) {
         Materials.Material demon = Materials.DEMON;
         double flap = .25 * Math.sin(age * .15);
         FxMesh plate = Primitives.slab(1, 1, 1);
@@ -533,8 +580,17 @@ public final class MoveShapes {
             membrane(out, root, tips[1], tips[2], light);
             membrane(out, root, tips[2], waist, light);
             // Horn: three segments curving up and back.
-            double[] h0 = fr.at(side * .16, 1.85, .02, new double[3]), h1 = fr.at(side * .26, 2.05, -.05, new double[3]),
-                    h2 = fr.at(side * .24, 2.22, -.2, new double[3]);
+            double[] h0, h1, h2;
+            if (limbs != null) {
+                // Model x is the player's left, so the right horn (side +1) sits at model -x.
+                h0 = hornPoint(fr, limbs, -side * 2.6, -7.6, -1.2);
+                h1 = hornPoint(fr, limbs, -side * 4.2, -10.4, -.2);
+                h2 = hornPoint(fr, limbs, -side * 3.9, -12.6, 2.6);
+            } else {
+                h0 = fr.at(side * .16, 1.85, .02, new double[3]);
+                h1 = fr.at(side * .26, 2.05, -.05, new double[3]);
+                h2 = fr.at(side * .24, 2.22, -.2, new double[3]);
+            }
             rod(out, h0, h1, .055, .04, demon, 0xE8DCCB, light, false);
             rod(out, h1, h2, .04, .008, demon, 0xE8DCCB, light, false);
         }
@@ -554,6 +610,11 @@ public final class MoveShapes {
         fr.at(0, 1.4, -.1, A);
         POSE.origin(A[0], A[1], A[2]).aim(0, 0, 1).scale(.6 + .03 * Math.sin(age * .5), .7, .45);
         MeshFx.glow(Primitives.sphere(1, 1), POSE, Materials.argb(.08f, 0xC77BFF), out.glow());
+    }
+
+    private static double[] hornPoint(Frame fr, float[] limbs, double x, double y, double z) {
+        limbPoint(limbs, HEAD, x, y, z, LP);
+        return fr.at(LP[0], LP[1], LP[2], new double[3]);
     }
 
     private static final FxMesh.Plate WING = new FxMesh.Plate();
