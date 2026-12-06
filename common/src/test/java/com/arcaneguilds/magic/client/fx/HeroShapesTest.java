@@ -93,10 +93,14 @@ class HeroShapesTest {
         assertEquals(10, p[2], 1e-9);
         assertEquals(1, p[1], 1e-9);
         assertTrue(d[1] < 0, "lands diving");
+        HeroShapes.rainArc(0, 1, 0, 0, 1, 10, 2, .8, .5, p, d);
+        assertEquals(.8, Math.abs(p[0]), 1e-9, "splays sideways mid-flight");
+        HeroShapes.rainArc(0, 1, 0, 0, 1, 10, 2, .8, 1, p, d);
+        assertEquals(0, p[0], 1e-9, "and closes back onto the target");
         assertEquals(1, HeroShapes.rainProgress(1, .18), 1e-9, "a lagging bolt still lands by the end");
         assertEquals(0, HeroShapes.rainProgress(.1, .18), 1e-9);
         var c = new Count();
-        HeroShapes.rainBolt(c, 0, 1, 0, 0, 1, 10, 2, .4, 3, 7, MeshFx.FULL_BRIGHT);
+        HeroShapes.rainBolt(c, 0, 1, 0, 0, 1, 10, 2, .8, .4, 3, 7, MeshFx.FULL_BRIGHT);
         assertTrue(c.solid > 0 && c.ink > 0 && c.glow > 0);
     }
 }
