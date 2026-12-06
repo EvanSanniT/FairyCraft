@@ -1,31 +1,24 @@
-# Issue 27 · L5 poses, callouts, silhouette
-Last agent: Claude, 2026-12-06. [Goal and gate](docs/magic/look-update.md#the-steps). Branch `magic/look-l5-poses`, stacked on L4 (`magic/look-l4-impact` @ 81e6fa5, PR #31) → L3 (#30) → L2 (#29) → L1 (#28). Nothing merged; merging needs Evan's yes.
+# Issue 27 · L6 hero slice and HUD
+Last agent: Claude, 2026-12-06. [Goal and gate](docs/magic/look-update.md#the-steps). Branch `magic/look-l6-hero`, stacked on L5 (`magic/look-l5-poses` @ 74f51dc, PR #32) → L4 (#31) → L3 (#30) → L2 (#29) → L1 (#28). Nothing merged; merging and the 0.8.2 release need Evan's yes.
 
-**Gate** — A second player can tell which school and move is coming from your pose, seal and silhouette before it fires.
+**Gate** — Evan plays them and says "this is the look". Then release 0.8.2.
 
-**L5 gate: PASS (2026-12-06, CI run 47615321743 @ 8bd038a).** Bench `poses` on Fabric and NeoForge: before anything fires, the five stand-in casters each show a different pose, a different seal colour and emblem, and a school-colour silhouette; on release their move names pop up above them. (In the bench the casters stand 2.6 blocks apart, so the long names overlap; real fights rarely stack casters that tight.)
+**Done (first checkpoint, not yet CI-verified)**
+- `fx/HeroShapes` (pure, tested): **Ice-Make: Shield** = 12 translucent outlined crystal petals in the guard oval that snap open (ease-out-back, 3 ticks), a shimmer sweeping round every 10 ticks, a glowing crystal heart, dark cracks after the first blocked hit, and a shatter (20 ice shards + frost puff + frost mark) when it breaks or ends. **Purple Rain** = violet cel fireballs with gold glowing cores and three flickering flame tongues; struck targets keep licking purple flame for 3 s (visual only). **Soul Extinctor** = a black orb with a violet rim that grows during the tell while dark motes are drawn in, a black cel-core beam inside violet glow layers, and a dome blast where it ends (dark core that swells and collapses in a violet shell) with a ring, rune mark, heavy sound and shake.
+- `SpellHud`: two slots right of the hotbar with the school's seal (outer ring + emblem) as the icon, a radial cooldown sweep in the edge colour, the Ethernano cost, a 3-tick flash when ready, the cast key on the slot it fires, a padlock for an empty slot, and a slim school-coloured Ethernano bar with a shimmer that flashes red on a failed cast. The old left panel stays for level and Jewel.
+- Client tracking: shield hits counted from `clash` messages; shield `end` → shatter; Soul Extinctor `strike` → dome.
+- Bench: `/fc vfx hero` (three stand-in casters: shield, Purple Rain at the 10-block dummy, Soul Extinctor; beats = charging, firing, impact, cracks and burns, shatter). AutoBench jobs `hero` (three-quarter camera), `hero-front` (behind the casters), `hud` (last: survival mode, a fake Demon state so the HUD shows over the hero scene). CI prints them.
+- JUnit: `HeroShapesTest` (5). Local plain fx core: 44/44.
 
-**Done**
-- `fx/Poses` (pure, tested): five cast poses (fist-on-palm, palm thrust, overhead raise, two-hand charge, sword slash), each a wind-up held through the tell and a release that snaps, holds 6 ticks and eases out over 5. Model arm angles blend in and out.
-- `CastFx` (client): per-caster cast state from the fx messages; poses applied at the end of `HumanoidModel.setupAnim` through `CastPoseMixin` on Fabric and on NeoForge (new `arcaneguilds.neoforge.mixins.json`, declared in `neoforge.mods.toml`); left-handed casters mirror. Silhouette = two additive school-colour hulls around the caster that pulse during the tell and fade 4 ticks after release (hidden for your own first-person view). Callouts = the move's display name above other casters (24 blocks), ink-outlined in the school colour, popping in and fading over 30 ticks; your own goes to the action bar. `/fc callouts on|off`.
-- Move → pose: Ice-Make Shield fist-on-palm; Water Slicer, Lightning Magic, Tornado Shot, Homing Shot palm thrust; Purple Rain, Iron Rock Spikes, Thunderbolt's Fate overhead; Storm Shred, Satan Soul, Soul Extinctor two-hand charge; Heaven's Wheel, Beast Arm sword slash.
-- First person: your own tell shows a small seal spinning in front of your hand (`LedgerEffects.hands`).
-- Out of Ethernano or still cooling down: server sends a `nomana` fx phase (at most twice a second per player; same payload, protocol 8); clients show the seal fizzle, grey smoke (new single-sprite tinted `FxParticles.Style`) and the dull fizzle sound.
-- Hit pause also freezes poses (they run on the fx clock).
-- Bench: `/fc vfx poses` spawns five client-only stand-in player models facing the camera, one per pose; captured beats = tell starting, tell held, release, release held, easing out. AutoBench job `poses` (runs last and clears the armor-stand dummies so the row is clear), camera `poses`; CI prints the sheets.
-- JUnit: `PosesTest` (5). Local plain fx core: 39/39.
+**In progress** — First CI run of this checkpoint.
 
-**In progress** — Nothing. Waiting for Evan's review of the L5 PR.
+**Next** — Fix CI if red, read the hero and HUD sheets, open the L6 PR (base `magic/look-l5-poses`), then ask Evan to play the three moves and say whether "this is the look". Only after his yes: merge the stack (#28 → #32, then L6) and run the Release workflow for 0.8.2.
 
-**Next** — L6 hero slice (Ice-Make Shield, Purple Rain, Soul Extinctor) + two-slot HUD → Evan sign-off → 0.8.2 only with his yes.
+**Tests** — 2026-12-06 local: plain fx core JUnit 44/44. Game-side code is only compiled on GitHub (sandbox cannot reach Maven).
 
-**Tests** — 2026-12-06 GitHub Actions run 47615321743: build ✓ (both loaders, both mixin configs applied), JUnit ✓, NeoForge GameTests 24/24 ✓, Fabric and NeoForge bench clients ✓, budget ✓. Local plain fx core JUnit 39/39.
+**Decisions** — Gameplay of the three moves is unchanged (Purple Rain still fires its five bolts as one fan, so the visuals don't stagger them 2 ticks apart like the spec's first draft). The HUD cooldown sweep is drawn pixel by pixel in the GUI (no custom shader). The form-timer ring around the slots is left for when Take Over forms get their own timers (step 1.2+).
 
-**Answered by Evan (2026-12-06)** — Magic hits passive and neutral mobs (not NPCs, armor stands, own pets); walls are solid MeshFx shapes, not blocks. Both done on L4.
-
-**Decisions** — The silhouette is our own additive aura, not vanilla's glowing outline: vanilla's outline shows through walls, which would give casters away in PvP, and needs two more mixins per loader. First-person arm poses are left out (vanilla re-poses the first-person arm itself and the hand hook can't move it cleanly); the first-person hand seal plus the action-bar callout cover your own view. Callouts use the move's canon display name.
-
-**How to run** — Java 21. `./gradlew build`, `./gradlew :neoforge:runGameTestServer`, `./gradlew :fabric:runBenchClient` / `:neoforge:runBenchClient`, or in game `/fc vfx poses`, `/fc callouts off`.
+**How to run** — Java 21. `./gradlew build`, `./gradlew :neoforge:runGameTestServer`, `./gradlew :fabric:runBenchClient` / `:neoforge:runBenchClient`, or in game `/fc vfx hero`.
 
 ---
-Earlier steps: L4 PR #31 (gate run 47613895491), L3 PR #30 (47611357303), L2 PR #29 (47609406695).
+Earlier steps: L5 PR #32 (gate run 47615321743), L4 PR #31 (47613895491), L3 PR #30 (47611357303), L2 PR #29 (47609406695).

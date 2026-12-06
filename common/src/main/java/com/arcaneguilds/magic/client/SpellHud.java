@@ -1,0 +1,133 @@
+package com.arcaneguilds.magic.client;
+
+import com.arcaneguilds.magic.Move;
+import com.arcaneguilds.magic.School;
+import com.arcaneguilds.magic.client.fx.FxRenderTypes;
+import com.arcaneguilds.magic.client.fx.Materials;
+import com.arcaneguilds.magic.client.fx.SchoolFx;
+import com.mojang.blaze3d.systems.RenderSystem;
+
+import net.minecraft.client.AttackIndicatorStatus;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+
+/**
+ * The two-slot spell HUD (style guide section 8), right of the hotbar: each slot shows the move's
+ * school seal, a radial cooldown sweep in the school's edge colour, its Ethernano cost and a short
+ * flash when it comes off cooldown; the slot your cast key fires is outlined and labelled with the
+ * key. A slim Ethernano bar sits above, school-coloured with a moving shimmer, flashing red when a
+ * cast fails for lack of Ethernano. An empty slot shows a dim padlock.
+ */
+final class SpellHud {
+    private SpellHud() {}
+
+    static final int SLOT = 22, GAP = 2, SEAL_TILE = 128, SEAL_SHEET = 1024;
+    private static long failUntil, flashUntil;
+    private static int lastCooldown;
+
+    /** A cast of yours fizzled for lack of Ethernano or cooldown. */
+    static void fail() {
+        var mc = Minecraft.getInstance();
+        if (mc.level != null) failUntil = mc.level.getGameTime() + 10;
+    }
+
+    /** Fraction of the cooldown sweep still covering a slot (1 = just cast, 0 = ready). */
+    static double sweep(int remaining, int total) {
+        if (remaining <= 0 || total <= 0) return 0;
+        return Math.min(1, remaining / (double) total);
+    }
+
+    /** Is pixel (px, py) of a {@code size} square under a clockwise sweep starting at 12 o'clock? */
+    static boolean covered(int px, int py, int size, double fraction) {
+        if (fraction <= 0) return false;
+        if (fraction >= 1) return true;
+        double c = size / 2.0, dx = px + .5 - c, dy = py + .5 - c;
+        double angle = Math.atan2(dx, -dy);
+        if (angle < 0) angle += Math.PI * 2;
+        // The covered part is what has not yet swept clear: the last `fraction` of the turn.
+        return angle >= (1 - fraction) * Math.PI * 2;
+    }
+
+    static void draw(GuiGraphics g, School school, Move cast, int cooldown, float mana, float max, String key) {
+        var mc = Minecraft.getInstance();
+        if (school == null || mc.level == null) return;
+        long now = mc.level.getGameTime();
+        if (lastCooldown > 0 && cooldown <= 0) flashUntil = now + 3;
+        lastCooldown = cooldown;
+        int cx = g.guiWidth() / 2;
+        int x = cx + 91 + 8 + (mc.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR ? 22 : 0);
+        int y = g.guiHeight() - SLOT - 1;
+        Move first = school.moves.getFirst();
+        Move second = school.moves.size() > 1 ? school.moves.get(1) : null;
+        SchoolFx fx = MagicFx.school(first);
+        slot(g, x, y, first, cast == first, cast == first ? cooldown : 0, fx, key, now);
+        if (second != null) slot(g, x + SLOT + GAP, y, second, cast == second, cast == second ? cooldown : 0, fx, key, now);
+        else padlock(g, x + SLOT + GAP, y);
+        bar(g, x, y - 5, SLOT * 2 + GAP, mana, max, fx, now);
+    }
+
+    private static void slot(GuiGraphics g, int x, int y, Move m, boolean active, int cooldown, SchoolFx fx, String key,
+                             long now) {
+        g.fill(x, y, x + SLOT, y + SLOT, 0xC0161220);
+        int border = active ? 0xFF000000 | fx.primary : 0xFF3A3346;
+        g.fill(x, y, x + SLOT, y + 1, border);
+        g.fill(x, y + SLOT - 1, x + SLOT, y + SLOT, border);
+        g.fill(x, y, x + 1, y + SLOT, border);
+        g.fill(x + SLOT - 1, y, x + SLOT, y + SLOT, border);
+        // Seal signature: the school's outer ring and emblem from the seal sheet.
+        RenderSystem.enableBlend();
+        if (!active) RenderSystem.setShaderColor(.55f, .55f, .6f, 1);
+        int base = fx.sealLayer(0), emblem = fx.sealLayer(2);
+        blitSeal(g, base, x + 2, y + 2, SLOT - 4);
+        blitSeal(g, emblem, x + 4, y + 4, SLOT - 8);
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+        RenderSystem.disableBlend();
+        double f = sweep(cooldown, m.cooldown);
+        if (f > 0) {
+            int c = 0xA0000000 | Materials.darken(fx.edge, .45f);
+            int inner = SLOT - 2;
+            for (int py = 0; py < inner; py++)
+                for (int px = 0; px < inner; px++)
+                    if (covered(px, py, inner, f)) g.fill(x + 1 + px, y + 1 + py, x + 2 + px, y + 2 + py, c);
+        }
+        if (active && now < flashUntil) g.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, 0x90FFFFFF);
+        var font = Minecraft.getInstance().font;
+        var pose = g.pose();
+        pose.pushPose();
+        pose.translate(x, y, 0);
+        pose.scale(.5f, .5f, 1);
+        String cost = Integer.toString(m.cost);
+        g.drawString(font, cost, SLOT * 2 - 3 - font.width(cost), SLOT * 2 - 10, 0xFFA6E5EC, true);
+        if (active) g.drawString(font, key, 3, 3, 0xFFF3E8CC, true);
+        pose.popPose();
+    }
+
+    private static void blitSeal(GuiGraphics g, int layer, int x, int y, int size) {
+        int col = layer % 8, row = layer / 8;
+        g.blit(FxRenderTypes.SEALS, x, y, size, size, col * SEAL_TILE, row * SEAL_TILE, SEAL_TILE, SEAL_TILE,
+                SEAL_SHEET, SEAL_SHEET);
+    }
+
+    private static void padlock(GuiGraphics g, int x, int y) {
+        g.fill(x, y, x + SLOT, y + SLOT, 0x80161220);
+        int c = 0xFF4A4458;
+        g.fill(x + 7, y + 10, x + 15, y + 17, c);
+        g.fill(x + 8, y + 6, x + 9, y + 10, c);
+        g.fill(x + 13, y + 6, x + 14, y + 10, c);
+        g.fill(x + 8, y + 5, x + 14, y + 6, c);
+        g.fill(x + 10, y + 12, x + 12, y + 15, 0xFF1C1826);
+    }
+
+    private static void bar(GuiGraphics g, int x, int y, int w, float mana, float max, SchoolFx fx, long now) {
+        g.fill(x, y, x + w, y + 3, 0xC0161220);
+        boolean failing = now < failUntil;
+        int fill = max <= 0 ? 0 : (int) (w * Math.clamp(mana / max, 0, 1));
+        int color = failing && (now & 2) == 0 ? 0xFFE04A4A : 0xFF000000 | fx.primary;
+        g.fill(x, y, x + fill, y + 3, color);
+        if (fill > 4) {
+            int band = (int) ((now * 2) % (w + 12)) - 6;
+            int a = Math.max(x, x + band), b = Math.min(x + fill, x + band + 4);
+            if (b > a) g.fill(a, y, b, y + 3, 0x60FFFFFF);
+        }
+    }
+}

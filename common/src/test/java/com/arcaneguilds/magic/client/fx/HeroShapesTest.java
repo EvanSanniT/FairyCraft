@@ -1,0 +1,80 @@
+package com.arcaneguilds.magic.client.fx;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.Test;
+
+class HeroShapesTest {
+    /** Counts vertices per pass. */
+    static class Count implements FxTarget {
+        int solid, translucent, ink, glow;
+        public MeshFx.Sink solid() { return (x, y, z, c, u, v, l) -> solid++; }
+        public MeshFx.Sink translucent() { return (x, y, z, c, u, v, l) -> translucent++; }
+        public MeshFx.Sink ink() { return (x, y, z, c, u, v, l) -> ink++; }
+        public MeshFx.Sink glow() { return (x, y, z, c, u, v, l) -> glow++; }
+        public int light() { return MeshFx.FULL_BRIGHT; }
+    }
+
+    private static final double[] R = {1, 0, 0}, U = {0, 1, 0}, F = {0, 0, -1};
+
+    @Test
+    void shieldSnapsOpenWithOvershoot() {
+        assertEquals(0, HeroShapes.snap(0, 3), 1e-9);
+        double peak = 0;
+        for (double t = 0; t <= 3; t += .1) peak = Math.max(peak, HeroShapes.snap(t, 3));
+        assertTrue(peak > 1.05);
+        assertEquals(1, HeroShapes.snap(10, 3), 1e-9);
+    }
+
+    @Test
+    void shieldIsATranslucentOutlinedFlowerThatCracks() {
+        var whole = new Count();
+        HeroShapes.shieldFlower(whole, 0, 1, 5, R, U, F, 1.3, .8, 6, 0, MeshFx.FULL_BRIGHT);
+        assertTrue(whole.translucent > 0 && whole.ink > 0 && whole.solid > 0);
+        var cracked = new Count();
+        HeroShapes.shieldFlower(cracked, 0, 1, 5, R, U, F, 1.3, .8, 6, 1, MeshFx.FULL_BRIGHT);
+        assertTrue(cracked.translucent > whole.translucent, "cracks add dark lines after a hit");
+        var closed = new Count();
+        HeroShapes.shieldFlower(closed, 0, 1, 5, R, U, F, 1.3, .8, 0, 0, MeshFx.FULL_BRIGHT);
+        assertEquals(0, closed.translucent + closed.solid, "nothing before it opens");
+    }
+
+    @Test
+    void shieldPetalsStayInsideTheGuardOval() {
+        double[] maxX = {0}, maxY = {0};
+        FxTarget t = new Count() {
+            @Override public MeshFx.Sink translucent() {
+                return (x, y, z, c, u, v, l) -> {
+                    maxX[0] = Math.max(maxX[0], Math.abs(x));
+                    maxY[0] = Math.max(maxY[0], Math.abs(y - 1));
+                };
+            }
+        };
+        HeroShapes.shieldFlower(t, 0, 1, 5, R, U, F, 1.3, .8, 20, 0, MeshFx.FULL_BRIGHT);
+        assertTrue(maxX[0] <= 1.3 * 1.05 && maxX[0] > 1.0, "width " + maxX[0]);
+        assertTrue(maxY[0] <= .8 * 1.1 && maxY[0] > .6, "height " + maxY[0]);
+    }
+
+    @Test
+    void purpleBoltHasCelBodyInkAndAGoldCore() {
+        var c = new Count();
+        HeroShapes.purpleBolt(c, 0, 1, 5, new double[] {0, 0, 1}, 3, 7, MeshFx.FULL_BRIGHT);
+        assertTrue(c.solid > 0 && c.ink == c.solid && c.glow > 0);
+    }
+
+    @Test
+    void soulExtinctorOrbBeamAndDome() {
+        var orb = new Count();
+        HeroShapes.demonOrb(orb, 0, 1, 2, .3, 4, MeshFx.FULL_BRIGHT);
+        assertTrue(orb.solid > 0 && orb.glow > 0);
+        var beam = new Count();
+        HeroShapes.demonBeam(beam, 0, 1, 2, 0, 1, 12, 1, 10, MeshFx.FULL_BRIGHT);
+        assertTrue(beam.solid > 0 && beam.glow > 0);
+        var dome = new Count();
+        HeroShapes.dome(dome, 0, 0, 12, 2.6, 4, MeshFx.FULL_BRIGHT);
+        assertTrue(dome.solid > 0 && dome.glow > 0);
+        var gone = new Count();
+        HeroShapes.dome(gone, 0, 0, 12, 2.6, HeroShapes.DOME_TICKS, MeshFx.FULL_BRIGHT);
+        assertEquals(0, gone.solid + gone.glow);
+    }
+}

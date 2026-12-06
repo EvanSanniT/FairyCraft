@@ -198,6 +198,9 @@ final class LookBench {
         if (move != null || scene != null) age = (age + 1) % length();
     }
 
+    // Bench only: capture with the HUD showing (for the spell HUD shots).
+    static boolean keepHud;
+
     /** Plays a scene and captures its five beats by day and night into {@code dir} (or a new folder). */
     static void show(LookScenes.Scene sc, Path dir) {
         if (sc != scene) LookScenes.resetPeaks();
@@ -241,7 +244,7 @@ final class LookBench {
                         .resolve("screenshots/fairycraft-bench")
                         .resolve(Long.toString(System.currentTimeMillis()));
         previousHud = mc.options.hideGui;
-        mc.options.hideGui = true;
+        mc.options.hideGui = !keepHud;
         all = catalog;
         shot = 0;
         selectShot();

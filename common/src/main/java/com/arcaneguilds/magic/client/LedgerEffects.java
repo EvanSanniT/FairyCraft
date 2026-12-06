@@ -12,6 +12,7 @@ import com.arcaneguilds.magic.client.fx.Primitives;
 import com.arcaneguilds.magic.client.fx.SchoolFx;
 import com.arcaneguilds.magic.client.fx.Seals;
 import com.arcaneguilds.magic.client.fx.Trails;
+import com.arcaneguilds.magic.client.fx.HeroShapes;
 import com.arcaneguilds.magic.client.fx.FxBudget;
 import com.mojang.blaze3d.vertex.PoseStack;
 
@@ -71,6 +72,7 @@ public final class LedgerEffects {
         world = null;
         MagicFx.clear();
         CastFx.clear();
+        guardHits.clear();
     }
 
     static void tick() {
@@ -120,6 +122,13 @@ public final class LedgerEffects {
         if (mc.level == null) return;
         long now = mc.level.getGameTime();
         for (var t : tracks) {
+            if (t.phase.equals("tell") && t.move == Move.SOUL_EXTINCTOR) {
+                Entity owner = mc.level.getEntity(t.owner);
+                if (owner != null)
+                    MagicFx.inward(owner.position().add(0, owner.getEyeHeight() - .18, 0)
+                            .add(owner.getLookAngle().scale(.7)), t.owner, t.stamp);
+                continue;
+            }
             if (!t.phase.equals("strike") || !projectile(t.move)) continue;
             double u = Math.min(1, (now - t.start + 1) / (double) t.duration);
             Vec3 dir = t.b.subtract(t.a);
@@ -172,6 +181,7 @@ public final class LedgerEffects {
         }
         if (phase.equals("clash")) {
             ImpactFx.clash(m, at);
+            if (m == Move.ICE_MAKE_SHIELD) guardHits.merge(owner, 1, Integer::sum);
             return;
         }
         if (phase.equals("nomana")) {
@@ -180,6 +190,7 @@ public final class LedgerEffects {
             tracks.add(new Track(m, "fizzle", owner, stamp, Vec3.ZERO, Vec3.ZERO, Seals.FIZZLE, 1, level.getGameTime() - aged));
             Vec3 look = new Vec3(n.getDouble("u"), n.getDouble("v"), n.getDouble("w")).subtract(at);
             CastFx.noMana(owner, m, at.add(look.scale(.6)).add(0, -.3, 0));
+            if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.getId() == owner) SpellHud.fail();
             return;
         }
         if (phase.equals("end")
@@ -192,6 +203,11 @@ public final class LedgerEffects {
                 && tracks.stream().anyMatch(t -> t.owner == owner && t.move == m
                         && (t.phase.equals("guard") || t.phase.equals("form")))) {
             SoundStacks.play(m, SoundStacks.Beat.END, at);
+            // The shield never just vanishes: it shatters into shards with a frost puff.
+            for (var g : tracks)
+                if (g.owner == owner && g.move == Move.ICE_MAKE_SHIELD && g.phase.equals("guard"))
+                    ImpactFx.shatter(g.a, g.b.subtract(g.a), g.size);
+            guardHits.remove(owner);
         }
         if (phase.equals("end") || phase.equals("form") || phase.equals("guard"))
             tracks.removeIf(t -> t.owner == owner && t.move == m && !t.phase.equals("fizzle"));
@@ -231,7 +247,9 @@ public final class LedgerEffects {
         if (phase.equals("guard") || phase.equals("form")) {
             SoundStacks.play(m, SoundStacks.Beat.RELEASE, a);
             CastFx.release(owner, m, aged);
+            if (phase.equals("guard")) guardHits.remove(owner);
         }
+        if (phase.equals("strike") && m == Move.SOUL_EXTINCTOR) ImpactFx.dome(m, b, aged);
         if (tracks.size() >= 256) tracks.remove(0);
         tracks.add(t);
     }
@@ -512,8 +530,20 @@ public final class LedgerEffects {
         double range = move.range;
         if (move == Move.ICE_MAKE_SHIELD) {
             var mesh = basis(canvas, feet.add(0, 1.05, 1.6).subtract(camera), forward, move);
-            drawGuard(mesh, age >= 9 ? 1.3 : .8, tell);
+            if (tell) drawGuard(mesh, age >= 9 ? 1.3 : .8, true);
+            else {
+                Vec3 o = mesh.origin();
+                set(HR, mesh.right());
+                set(HU, mesh.up());
+                set(HF, mesh.forward());
+                HeroShapes.shieldFlower(canvas, o.x, o.y, o.z, HR, HU, HF, 1.3, IceGuard.HEIGHT, elapsed,
+                        elapsed > duration / 2 ? 1 : 0, canvas.light());
+            }
             return;
+        }
+        if (!tell && move == Move.SOUL_EXTINCTOR) {
+            Vec3 end = eye.add(0, 0, range).subtract(camera);
+            HeroShapes.dome(canvas, end.x, end.y, end.z, 2.6, elapsed, canvas.light());
         }
         if (!tell && (move == Move.SATAN_SOUL || move == Move.BEAST_ARM_IRON_BULL)) {
             form(basis(canvas, feet.subtract(camera), forward, move), move, false);
@@ -605,6 +635,9 @@ public final class LedgerEffects {
     }
 
     private static final double[] FP_N = new double[3], FP_UP = {0, 1, 0};
+    private static final double[] HR = new double[3], HU = new double[3], HF = new double[3];
+    // Hits each caster's shield has taken since it opened (cracks show after the first).
+    private static final Map<Integer, Integer> guardHits = new HashMap<>();
 
     private static void form(Mesh m, Move move, boolean first) {
         if (move == Move.BEAST_ARM_IRON_BULL || first) {
@@ -661,7 +694,16 @@ public final class LedgerEffects {
         double z = tell ? 0 : len * u;
         switch (t.move) {
             case ICE_MAKE_SHIELD -> {
-                drawGuard(m, t.size, tell);
+                if (tell) drawGuard(m, t.size, true);
+                else {
+                    // Hero slice: the crystal flower snaps open, shimmers, and cracks after a hit.
+                    Vec3 o = m.origin();
+                    set(HR, m.right());
+                    set(HU, m.up());
+                    set(HF, m.forward());
+                    HeroShapes.shieldFlower(m.canvas(), o.x, o.y, o.z, HR, HU, HF, t.size, IceGuard.HEIGHT,
+                            u * t.duration, guardHits.getOrDefault(t.owner, 0), m.canvas().light());
+                }
             }
             case WATER_SLICER -> {
                 if (!tell) m.trail(z, Math.min(z, 1.2), .22, SchoolFx.WATER.primary);
@@ -682,8 +724,16 @@ public final class LedgerEffects {
                 }
             }
             case PURPLE_RAIN -> {
-                double d = tell ? .28 : Math.min(1.5, z);
-                if (!tell) m.trail(z, Math.min(1.8, z), .16, SchoolFx.FIRE.primary);
+                if (!tell) {
+                    // Hero slice: a violet fireball with a gold core and flickering flame tongues.
+                    m.trail(z, Math.min(1.8, z), .16, SchoolFx.FIRE.primary);
+                    Vec3 head = m.at(0, 0, z);
+                    set(HF, m.forward());
+                    HeroShapes.purpleBolt(m.canvas(), head.x, head.y, head.z, HF, u * t.duration,
+                            Double.hashCode(t.b.x * 7 + t.b.z), m.canvas().light());
+                    break;
+                }
+                double d = .28;
                 m.rod(0, 0, z - d, 0, 0, z, .045, .19, 0xff9a37c0);
                 m.glowRod(0, 0, z - .12, 0, 0, z + .19, .12, .02, 0xffffd087);
                 if (!tell && !lowFx) {
@@ -877,10 +927,17 @@ public final class LedgerEffects {
             }
             case BEAST_ARM_IRON_BULL, SATAN_SOUL -> form(m, t.move, true);
             case SOUL_EXTINCTOR -> {
-                double r = tell ? .12 + u * .25 : .34;
-                if (!tell) m.beam(0, z, .2, SchoolFx.DEMON.core, SchoolFx.DEMON.primary, false, 0);
-                m.rod(0, 0, z - r, 0, 0, z, .035, r, 0xff723963);
-                m.rod(0, 0, z, 0, 0, z + r, r, .035, 0xffc582ae);
+                // Hero slice: a black orb with a violet rim grows, then fires a black-cored beam.
+                double age = u * t.duration;
+                Vec3 o = m.origin();
+                if (tell) HeroShapes.demonOrb(m.canvas(), o.x, o.y, o.z, .12 + u * .25, age, m.canvas().light());
+                else {
+                    Vec3 end = m.at(0, 0, len);
+                    HeroShapes.demonBeam(m.canvas(), o.x, o.y, o.z, end.x, end.y, end.z, age, t.duration,
+                            m.canvas().light());
+                    HeroShapes.demonOrb(m.canvas(), o.x, o.y, o.z, .37 * Math.max(0, 1 - age / 4), age,
+                            m.canvas().light());
+                }
             }
         }
     }

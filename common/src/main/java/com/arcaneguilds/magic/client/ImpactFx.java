@@ -49,13 +49,27 @@ public final class ImpactFx {
     private static final Impacts.Status[] flashStatus = new Impacts.Status[FLASHES];
     private static int flashNext;
 
+    private static final int DOMES = 8, BURNS = 16;
+    private static final double[] domeX = new double[DOMES], domeY = new double[DOMES], domeZ = new double[DOMES],
+            domeBorn = new double[DOMES];
+    private static int domeNext;
+    private static final int[] burnEntity = new int[BURNS];
+    private static final double[] burnUntil = new double[BURNS];
+    private static int burnNext;
+
     /** Magic-effects time in ticks: client ticks that were not hit-paused. */
     private static long clock;
     private static boolean shakeOn = true;
 
     static {
+        resetSlots();
+    }
+
+    private static void resetSlots() {
         for (int i = 0; i < RINGS; i++) ringBorn[i] = -1000;
         for (int i = 0; i < FLASHES; i++) flashBorn[i] = -1000;
+        for (int i = 0; i < DOMES; i++) domeBorn[i] = -1000;
+        for (int i = 0; i < BURNS; i++) burnUntil[i] = -1000;
     }
 
     private static Path shakeSetting() {
@@ -93,7 +107,13 @@ public final class ImpactFx {
         clock++;
         DEBRIS.tick();
         DECALS.tick(clock);
+        tickBurns();
         return true;
+    }
+
+    /** Bench only: ages debris by one tick so a captured beat shows shards already flying. */
+    static void tickDebrisForBench() {
+        DEBRIS.tick();
     }
 
     static void clear() {
@@ -101,8 +121,7 @@ public final class ImpactFx {
         DEBRIS.clear();
         PAUSE.clear();
         SHAKE.clear();
-        for (int i = 0; i < RINGS; i++) ringBorn[i] = -1000;
-        for (int i = 0; i < FLASHES; i++) flashBorn[i] = -1000;
+        resetSlots();
     }
 
     static boolean idle() {
@@ -113,6 +132,8 @@ public final class ImpactFx {
         double n = -1000;
         for (double b : ringBorn) n = Math.max(n, b);
         for (double b : flashBorn) n = Math.max(n, b);
+        for (double b : domeBorn) n = Math.max(n, b);
+        for (double b : burnUntil) n = Math.max(n, b - 20);
         return n;
     }
 
@@ -213,6 +234,7 @@ public final class ImpactFx {
         SchoolFx school = MagicFx.school(m);
         double born = clock - aged;
         flash(at, school, born);
+        if (school == SchoolFx.FIRE && aged == 0) burn(at);
         if (aged == 0) {
             SoundStacks.play(m, SoundStacks.Beat.IMPACT, at);
             SoundStacks.play(heavy ? SoundStacks.HEAVY : SoundStacks.HIT, at);
@@ -234,6 +256,69 @@ public final class ImpactFx {
         if (aged > 0) return;
         if (!LedgerEffects.low() && d < 24) PAUSE.hit(3);
         if (!LedgerEffects.low() && shakeOn) SHAKE.hit(d, clock);
+    }
+
+    private static final com.arcaneguilds.magic.client.fx.FxParticles.Style LICK =
+            new com.arcaneguilds.magic.client.fx.FxParticles.Style(SchoolFx.FIRE, .04, .5, 1, -.003f, .9f, .16f, 6, 10,
+                    com.arcaneguilds.magic.client.fx.FxParticles.Sprite.FLAME, 0xC77BFF);
+
+    /** Purple flame keeps licking a struck target for 3 s (visual only, it never spreads to blocks). */
+    private static void burn(Vec3 at) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        for (var e : mc.level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(1.5))) {
+            int i = burnNext;
+            burnNext = (burnNext + 1) % BURNS;
+            burnEntity[i] = e.getId();
+            burnUntil[i] = clock + 60;
+            return;
+        }
+    }
+
+    private static void tickBurns() {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        for (int i = 0; i < BURNS; i++) {
+            if (burnUntil[i] <= clock) continue;
+            Entity e = mc.level.getEntity(burnEntity[i]);
+            if (e == null || !e.isAlive()) {
+                burnUntil[i] = -1000;
+                continue;
+            }
+            if ((clock & 1) != 0) continue;
+            AABB box = e.getBoundingBox();
+            double x = box.minX + Math.random() * box.getXsize(), y = box.minY + Math.random() * box.getYsize(),
+                    z = box.minZ + Math.random() * box.getZsize();
+            MagicFx.PARTICLES.burst(LICK, 1, x, y, z, 0, 1, 0, distance(new Vec3(x, y, z)), e.getId(), -3, false, false);
+        }
+    }
+
+    /** The Ice-Make shield breaks: 20 shards, a frost puff and a frost mark below. */
+    static void shatter(Vec3 center, Vec3 normal, double radius) {
+        var mc = Minecraft.getInstance();
+        double g = mc.level == null ? Double.NaN : ground(mc.level, center);
+        if (budget().level() != FxBudget.Level.MINIMAL)
+            DEBRIS.burst(Materials.ICE_GLASS, budget().level() == FxBudget.Level.FULL ? 20 : 10, center.x, center.y,
+                    center.z, Double.isNaN(g) ? center.y - 1 : g, .8);
+        MagicFx.benchBurst(SchoolFx.ICE_MAKE, 2, 14, center, normal, 0, -4, false);
+        decal(com.arcaneguilds.magic.Move.ICE_MAKE_SHIELD, center, radius, clock);
+    }
+
+    /** Soul Extinctor's dome blast where the beam ends, with a ring, a rune mark and a shake. */
+    static void dome(Move m, Vec3 at, int aged) {
+        int i = domeNext;
+        domeNext = (domeNext + 1) % DOMES;
+        domeX[i] = at.x;
+        domeY[i] = at.y;
+        domeZ[i] = at.z;
+        domeBorn[i] = clock - aged;
+        ring(m, at, 3.2, clock - aged);
+        decal(m, at, 1.5, clock - aged);
+        if (aged == 0) {
+            SoundStacks.play(SoundStacks.HEAVY, at);
+            double d = distance(at);
+            if (!LedgerEffects.low() && shakeOn) SHAKE.hit(d * .75, clock);
+        }
     }
 
     /** A strike ended on nothing: a dull sound and a small mark if it came down near the ground. */
@@ -279,6 +364,13 @@ public final class ImpactFx {
             double r = Impacts.ringRadius(age, ringR[i]);
             Impacts.ring(ringX[i] - camera.x, ringY[i] - camera.y, ringZ[i] - camera.z, r, .55, ringRgb[i], a, canvas.glow());
             Impacts.ring(ringX[i] - camera.x, ringY[i] - camera.y, ringZ[i] - camera.z, r * .7, .25, 0xFFFFFF, a * .6f, canvas.glow());
+        }
+        for (int i = 0; i < DOMES; i++) {
+            double age = now - domeBorn[i];
+            if (age < 0 || age >= com.arcaneguilds.magic.client.fx.HeroShapes.DOME_TICKS) continue;
+            com.arcaneguilds.magic.client.fx.HeroShapes.dome(canvas, domeX[i] - camera.x, domeY[i] - camera.y,
+                    domeZ[i] - camera.z, 2.6, age, FxCanvas.magicLight(LevelRenderer.getLightColor(level,
+                            BlockPos.containing(domeX[i], domeY[i] + 1, domeZ[i]))));
         }
         var sphere = Primitives.sphere(1, 1);
         for (int i = 0; i < FLASHES; i++) {

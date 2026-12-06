@@ -129,12 +129,31 @@ final class AutoBench {
         jobs.add(new Job("crowd", "side", () -> LookBench.show(LookScenes.Scene.CROWD, root.resolve("crowd"))));
         jobs.add(new Job("impact-side", "side", () -> LookBench.show(LookScenes.Scene.IMPACT, root.resolve("impact-side"))));
         jobs.add(new Job("impact-close", "impact", () -> LookBench.show(LookScenes.Scene.IMPACT, root.resolve("impact-close"))));
+        jobs.add(new Job("hero", "herocam", () -> LookBench.show(LookScenes.Scene.HERO, root.resolve("hero"))));
+        jobs.add(new Job("hero-front", "poses", () -> LookBench.show(LookScenes.Scene.HERO, root.resolve("hero-front"))));
         jobs.add(new Job("shapes", "front", () -> LookBench.show(LookScenes.Scene.SHAPES, root.resolve("shapes"))));
         jobs.add(new Job("moves-side", "side", () -> LookBench.catalog(root.resolve("moves-side"))));
         // Last, because it clears the dummies so all five casters stand in one clear row.
         jobs.add(new Job("poses", "poses", () -> {
             server(Minecraft.getInstance(), "kill @e[type=minecraft:armor_stand]");
             LookBench.show(LookScenes.Scene.POSES, root.resolve("poses"));
+        }));
+        // The spell HUD over the hero slice, as a Demon mage with Ethernano part spent and
+        // Satan Soul cooling down. Last: it switches to survival so the hotbar shows.
+        jobs.add(new Job("hud", "caster", () -> {
+            var mc = Minecraft.getInstance();
+            server(mc, "gamemode survival @a");
+            var state = new net.minecraft.nbt.CompoundTag();
+            state.putString("school", com.arcaneguilds.magic.School.DEMON.id);
+            state.putInt("training", 40);
+            state.putInt("jewel", 120);
+            state.putFloat("mana", 38);
+            state.putFloat("max", 100);
+            state.putInt("cooldown", 160); // counts down through the captures, so the sweep shows
+            ClientPayloads.state = state;
+            ClientPayloads.syncedAt = mc.level.getGameTime();
+            LookBench.keepHud = true;
+            LookBench.show(LookScenes.Scene.HERO, root.resolve("hud"));
         }));
     }
 
@@ -195,6 +214,8 @@ final class AutoBench {
                     // Four and a half blocks from the 10-block dummy, three-quarter view.
                     case "impact" -> tp(o.add(3.2, 1.7, 6.8), o.add(0, 0.8, 10));
                     // A second player watching five casters from the front.
+                    // Three-quarter view across the hero casters towards the 10-block dummy.
+                    case "herocam" -> tp(o.add(8.5, 3.2, -1.5), o.add(0, 1.2, 5.5));
                     case "poses" -> tp(o.add(0, 1.6, -2.5), o.add(0, 1.3, 6));
                     case "front" -> tp(o.add(0, 1.4, -1.5), o.add(0, 1.2, 4));
                     default -> tp(o.add(6.5, 1, -3.5), o.add(0, 1, 3.5));

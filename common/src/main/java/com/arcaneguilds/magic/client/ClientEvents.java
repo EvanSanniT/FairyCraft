@@ -79,6 +79,16 @@ public final class ClientEvents {
         ClientGuiEvent.RENDER_HUD.register((g, dt) -> draw(g));
     }
 
+    private static Move currentMove(School school) {
+        var mc = Minecraft.getInstance();
+        var m = school.moves.getFirst();
+        if (school == School.GUNS_MAGIC
+                && mc.player.getMainHandItem().is(com.arcaneguilds.core.registry.ModRegistry.FOCI.get("bisca_focus").get()))
+            m = Move.HOMING_SHOT;
+        if (school == School.DEMON && LedgerEffects.hasForm(mc.player.getId(), Move.SATAN_SOUL)) m = Move.SOUL_EXTINCTOR;
+        return m;
+    }
+
     static void draw(GuiGraphics g) {
         var mc = Minecraft.getInstance();
         var s = ClientPayloads.state;
@@ -117,6 +127,9 @@ public final class ClientEvents {
                                 0,
                                 s.getInt("cooldown")
                                         - (mc.level.getGameTime() - ClientPayloads.syncedAt));
+        // The spell slots, cooldown and Ethernano bar now sit right of the hotbar (SpellHud).
+        var cast = school == null ? null : (s.getBoolean("spent") && LedgerEffects.hasForm(mc.player.getId(), Move.SATAN_SOUL) ? null : currentMove(school));
+        SpellHud.draw(g, school, cast, cd, s.getFloat("mana"), s.getFloat("max"), glyph(CAST));
         g.fill(x, y, x + w, y + 61, 0x76221918);
         g.fill(x, y, x + 2, y + 61, 0xffbe9553);
         g.drawString(

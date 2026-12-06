@@ -160,6 +160,19 @@ public final class MagicFx {
         burst(m, 2, miss ? 5 : heavy ? 18 : 12, at, new Vec3(0, 1, 0), owner, cast, heavy);
     }
 
+    private static final FxParticles.Style INWARD = new FxParticles.Style(SchoolFx.DEMON, .11, .06, 0, 0, 1f, .13f,
+            9, 10, FxParticles.Sprite.WISP, 0x3E1158);
+    private static final java.util.Random RANDOM = new java.util.Random();
+
+    /** Dark motes drawn in towards a charging orb (Soul Extinctor's wind-up). */
+    static void inward(Vec3 center, int owner, long cast) {
+        for (int k = 0; k < 2; k++) {
+            Vec3 off = new Vec3(RANDOM.nextGaussian(), RANDOM.nextGaussian(), RANDOM.nextGaussian()).normalize().scale(1.05);
+            Vec3 at = center.add(off);
+            PARTICLES.burst(INWARD, 1, at.x, at.y, at.z, -off.x, -off.y, -off.z, distance(at), owner, cast, mine(owner), false);
+        }
+    }
+
     /** Bench only: makes particles for a cast id without a move. */
     static int benchBurst(SchoolFx school, int style, int count, Vec3 at, Vec3 dir, int owner, long cast, boolean mine) {
         return PARTICLES.burst(STYLES.get(school)[style], count, at.x, at.y, at.z, dir.x, dir.y, dir.z, distance(at),
