@@ -131,8 +131,8 @@ final class AutoBench {
         jobs.add(new Job("impact-close", "impact", () -> LookBench.show(LookScenes.Scene.IMPACT, root.resolve("impact-close"))));
         jobs.add(new Job("hero", "herocam", () -> LookBench.show(LookScenes.Scene.HERO, root.resolve("hero"))));
         jobs.add(new Job("hero-front", "poses", () -> LookBench.show(LookScenes.Scene.HERO, root.resolve("hero-front"))));
-        // Purple Rain alone, side on, so the volley's arcs read without the other two moves.
-        jobs.add(new Job("rain", "side", () -> {
+        // Purple Rain alone, square to its flight path 4 blocks away, so the volley's arcs read without the other two moves.
+        jobs.add(new Job("rain", "hero", () -> {
             LookScenes.removeHeroes();
             LookScenes.heroOnly = 1;
             LookBench.show(LookScenes.Scene.HERO, root.resolve("rain"));
