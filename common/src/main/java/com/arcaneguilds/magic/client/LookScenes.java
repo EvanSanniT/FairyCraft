@@ -110,6 +110,7 @@ final class LookScenes {
         ImpactFx.hit(com.arcaneguilds.magic.Move.PURPLE_RAIN, origin.add(0, 1.2, 3), false, aged);
         ImpactFx.miss(com.arcaneguilds.magic.Move.WATER_SLICER, origin.add(2.5, .1, 6));
         ImpactFx.clash(com.arcaneguilds.magic.Move.ICE_MAKE_SHIELD, origin.add(-2, 1.2, 6));
+        LookBench.redraw();
     }
 
     /** Five evenly spaced beats across the scene. */

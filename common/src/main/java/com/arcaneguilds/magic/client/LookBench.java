@@ -86,6 +86,12 @@ final class LookBench {
         rendered = true;
     }
 
+    /** The scene changed the world: the next capture must wait for a frame drawn after this. */
+    static void redraw() {
+        rendered = false;
+        settle = Math.max(settle, 1);
+    }
+
     static void init() {
         KeyMappingRegistry.register(CAPTURE);
         ClientCommandRegistrationEvent.EVENT.register(
