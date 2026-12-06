@@ -18,3 +18,24 @@ tasks.register('checkCommonImports') {
     }
 }
 check.dependsOn checkCommonImports
+
+// Look update rule (docs/magic/look-update.md): magic draws with MeshFx and our own particles.
+// No debugQuads, and no vanilla particle types in magic code. Casting.java still spawns one
+// vanilla CRIT burst server-side; L3/L4 replace it with FxParticles, then remove the exception.
+tasks.register('checkMagicLook') {
+    def magic = fileTree('src/main/java/com/arcaneguilds/magic')
+    inputs.files(magic)
+    doLast {
+        def allowed = ['Casting.java']
+        magic.each { file ->
+            def text = file.text
+            if (text.contains('debugQuads')) {
+                throw new GradleException("RenderType.debugQuads in magic code (use MeshFx): ${file}")
+            }
+            if (text =~ /\bParticleTypes\b/ && !(file.name in allowed)) {
+                throw new GradleException("Vanilla particle type in magic code (use our own particles): ${file}")
+            }
+        }
+    }
+}
+check.dependsOn checkMagicLook

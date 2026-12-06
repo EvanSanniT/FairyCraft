@@ -28,10 +28,14 @@ final class LookBench {
                     InputConstants.Type.KEYSYM,
                     295,
                     "key.categories.arcaneguilds");
+    private static final net.minecraft.world.phys.Vec3 GALLERY_ORIGIN =
+            new net.minecraft.world.phys.Vec3(.5, 0, .5);
     private static Move move;
+    private static LookScenes.Scene scene;
     private static int age, speed = 1, subtick, light, shot = -1, settle;
     private static boolean paused, all, rendered, previousHud;
     private static Path output;
+    private static net.minecraft.world.phys.Vec3 origin = GALLERY_ORIGIN;
 
     static boolean gallery() {
         var level = Minecraft.getInstance().level;
@@ -40,11 +44,33 @@ final class LookBench {
     }
 
     static boolean active() {
-        return move != null && gallery();
+        return (move != null || scene != null) && (gallery() || AutoBench.running());
     }
 
     static Move move() {
         return move;
+    }
+
+    /** A look-update scene (L2+) instead of a legacy move, or null. */
+    static LookScenes.Scene scene() {
+        return scene;
+    }
+
+    /** Feet of the bench caster; the gallery's stand, or the unattended run's spawn. */
+    static net.minecraft.world.phys.Vec3 origin() {
+        return origin;
+    }
+
+    static void origin(net.minecraft.world.phys.Vec3 feet) {
+        origin = feet;
+    }
+
+    private static String subject() {
+        return (scene != null ? scene.name() : move.name()).toLowerCase(Locale.ROOT);
+    }
+
+    private static int length() {
+        return scene != null ? LookScenes.duration(scene) : move.tell + BenchTimeline.duration(move) + 10;
     }
 
     static int age() {
@@ -66,6 +92,7 @@ final class LookBench {
                                         .executes(
                                                 c -> {
                                                     move = m;
+                                                    scene = null;
                                                     begin(false);
                                                     return 1;
                                                 }));
@@ -75,9 +102,19 @@ final class LookBench {
                                     .executes(
                                             c -> {
                                                 move = Move.values()[0];
+                                                scene = null;
                                                 begin(true);
                                                 return 1;
                                             }));
+                    for (LookScenes.Scene sc : LookScenes.Scene.values()) {
+                        root.then(
+                                literal(sc.name().toLowerCase(Locale.ROOT))
+                                        .executes(
+                                                c -> {
+                                                    show(sc, null);
+                                                    return 1;
+                                                }));
+                    }
                     root.then(
                             literal("pause")
                                     .executes(
@@ -147,7 +184,27 @@ final class LookBench {
     }
 
     private static void advance() {
-        if (move != null) age = (age + 1) % (move.tell + BenchTimeline.duration(move) + 10);
+        if (move != null || scene != null) age = (age + 1) % length();
+    }
+
+    /** Plays a scene and captures its five beats by day and night into {@code dir} (or a new folder). */
+    static void show(LookScenes.Scene sc, Path dir) {
+        scene = sc;
+        move = null;
+        begin(false);
+        if (dir != null) output = dir;
+    }
+
+    /** Captures every legacy move into {@code dir}. */
+    static void catalog(Path dir) {
+        scene = null;
+        move = Move.values()[0];
+        begin(true);
+        output = dir;
+    }
+
+    static boolean capturing() {
+        return shot >= 0;
     }
 
     private static void stopCapture() {
@@ -158,6 +215,7 @@ final class LookBench {
     static void reset() {
         stopCapture();
         move = null;
+        scene = null;
         paused = false;
         speed = 1;
     }
@@ -178,7 +236,7 @@ final class LookBench {
     }
 
     private static void selectShot() {
-        age = BenchTimeline.sample(move, shot % 5);
+        age = scene != null ? LookScenes.sample(scene, shot % 5) : BenchTimeline.sample(move, shot % 5);
         light = shot < 5 ? 0 : 2;
         settle = shot % 5 == 0 ? 20 : 2;
         rendered = false;
@@ -186,7 +244,7 @@ final class LookBench {
 
     static void tick(Minecraft mc) {
         if (!active()) {
-            if (move != null) reset();
+            if (move != null || scene != null) reset();
             return;
         }
         if (CAPTURE.consumeClick()) begin(false);
@@ -204,7 +262,7 @@ final class LookBench {
         }
         if (!rendered || --settle > 0) return;
         String file =
-                move.name().toLowerCase(Locale.ROOT)
+                subject()
                         + "-"
                         + (light == 0 ? "day" : "night")
                         + "-"
@@ -220,7 +278,7 @@ final class LookBench {
             return;
         }
         if (++shot == 10) {
-            if (!all || move.ordinal() + 1 == Move.values().length) {
+            if (scene != null || !all || move.ordinal() + 1 == Move.values().length) {
                 stopCapture();
                 paused = false;
                 age = 0;

@@ -1,0 +1,6 @@
+{
+  "parts": [
+    {"shape": "sphere", "radius": 0.32, "detail": 1, "material": "demon", "outline": 0.03},
+    {"shape": "ring", "radius": 0.5, "tube": 0.035, "segments": 20, "sides": 4, "material": "demon", "kind": "glow", "rotate": [90, 0, 0], "alpha": 0.8}
+  ]
+}

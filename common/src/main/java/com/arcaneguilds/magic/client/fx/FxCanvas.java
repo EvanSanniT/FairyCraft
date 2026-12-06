@@ -1,0 +1,77 @@
+package com.arcaneguilds.magic.client.fx;
+
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+
+import java.util.LinkedHashMap;
+
+/**
+ * Game side of MeshFx: one buffer per pass, so bodies, ink and glow can be written in any order
+ * and still draw as four batches in the right order when {@link #end()} runs. Render thread only;
+ * the native buffers are allocated once and reused every frame.
+ */
+public final class FxCanvas implements FxTarget {
+    private static FxCanvas instance;
+
+    private final MultiBufferSource.BufferSource source;
+    private final Adapter solid, translucent, ink, glow;
+    private PoseStack.Pose pose;
+    private int light = MeshFx.FULL_BRIGHT;
+
+    private FxCanvas() {
+        var fixed = new LinkedHashMap<RenderType, ByteBufferBuilder>();
+        for (RenderType type : FxRenderTypes.passes()) fixed.put(type, new ByteBufferBuilder(1 << 18));
+        source = MultiBufferSource.immediateWithBuffers(fixed, new ByteBufferBuilder(1536));
+        solid = new Adapter(FxRenderTypes.CEL);
+        translucent = new Adapter(FxRenderTypes.TRANSLUCENT_WORLD);
+        ink = new Adapter(FxRenderTypes.INK);
+        glow = new Adapter(FxRenderTypes.ADDITIVE_GLOW);
+    }
+
+    /** Starts a frame of spell shapes drawn with {@code pose} (camera-relative positions). */
+    public static FxCanvas begin(PoseStack.Pose pose) {
+        if (instance == null) instance = new FxCanvas();
+        instance.pose = pose;
+        instance.light = MeshFx.FULL_BRIGHT;
+        return instance;
+    }
+
+    public FxCanvas light(int packed) {
+        light = packed;
+        return this;
+    }
+
+    public FxCanvas pose(PoseStack.Pose pose) {
+        this.pose = pose;
+        return this;
+    }
+
+    /** Draws everything written since {@link #begin}: solid, translucent, ink, then glow. */
+    public void end() {
+        source.endBatch();
+    }
+
+    @Override public MeshFx.Sink solid() { return solid; }
+    @Override public MeshFx.Sink translucent() { return translucent; }
+    @Override public MeshFx.Sink ink() { return ink; }
+    @Override public MeshFx.Sink glow() { return glow; }
+    @Override public int light() { return light; }
+
+    private final class Adapter implements MeshFx.Sink {
+        private final RenderType type;
+
+        Adapter(RenderType type) {
+            this.type = type;
+        }
+
+        @Override
+        public void vertex(float x, float y, float z, int argb, float u, float v, int packedLight) {
+            VertexConsumer out = source.getBuffer(type);
+            out.addVertex(pose, x, y, z).setColor(argb).setUv(u, v).setLight(packedLight);
+        }
+    }
+}

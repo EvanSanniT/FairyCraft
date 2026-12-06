@@ -1,17 +1,22 @@
-# Issue 27 · L1 look-dev bench
-Last agent: Codex, 2026-12-06. [Goal and gates](docs/magic/look-update.md#the-steps).
+# Issue 27 · L2 render core
+Last agent: Claude, 2026-12-06. [Goal and gate](docs/magic/look-update.md#the-steps). Branch `magic/look-l2-render-core`, stacked on L1 (`magic/look-l1-bench` @ 4d5c724, PR #28, not merged).
 
-**Done** — Read issue 27 and the project guides. Base is the current main.
-**In progress** — L1 baseline gallery for the 13 existing moves.
-**Next** — Build replay controls and capture, verify 130 images on both loaders, then stack the L2 through L6 branches in order.
-**Tests** — No L1 checks run yet. Step 1.1 passed the clean build, 2 JUnit tests, 23 GameTests and both clients.
-**Decisions** — Isolate the operator's bench from ordinary worlds and combat. Keep screenshots out of the mod JAR.
-**How to run** — Java 21, `./gradlew build :neoforge:runGameTestServer`, then `:fabric:runClient` and `:neoforge:runClient`.
+**Gate** — On the bench, an ice lance in game matches the concept render: two tones per face, an unbroken outline, a full-bright core.
 
-L1 implementation checkpoint: gallery datapack, client command and shared legacy mesh preview are wired. Use the gallery pack in a disposable world's datapacks, enter with /function fc_bench:enter, then /fc vfx all. Compilation and in-game capture pending.
+**Done**
+- `magic/client/fx/` (plain Java core, unit-tested): `FxMesh` (shared-vertex meshes, smooth normals, miter for sharp tips, planar UVs, reusable `Plate`), `Primitives` (lance, crystal, blade, sphere, ring, slab, wall, petal, prism), `FxPose`, `MeshFx` (two-tone cel per face from a key light that is part world, part view; inverted-hull ink outline that thickens with distance; additive glow), `Materials` (14 element materials on one original 16×16 tile sheet), `FxModel` + JSON shapes in `assets/arcaneguilds/vfx_models/`.
+- Game side: `FxRenderTypes` (CEL, TRANSLUCENT_WORLD, INK, ADDITIVE_GLOW/BEAM; vanilla `RenderType.create` + text shader only), `FxCanvas` (own fixed buffers, draws the four passes in order), `FxModels` (loads/caches JSON, cleared on resource reload).
+- `LedgerEffects`: all 13 moves now draw through MeshFx (legacy rods → outlined cel prisms, flat quads → outlined plates). No `debugQuads` left; `checkMagicLook` in `common` fails the build on `debugQuads` or vanilla `ParticleTypes` in magic (Casting.java's CRIT burst allowed until L3/L4).
+- Bench: `/fc vfx lance` (three ice lances to the 10-block dummy) and `/fc vfx shapes` (all primitives and sample shapes). `AutoBench` + `runBenchClient` make a flat world, capture lance (side, caster, ten), shapes and all 13 moves, then quit.
+- Texture sheet source: `tools/art/fx/make_materials.py` (original, generated).
+- CI: `.github/workflows/ci.yml` builds, runs JUnit, GameTests, and the bench on both loaders under Xvfb, uploading screenshots.
 
-8fe24ec contains the first runnable bench. Added a timeline regression test and gallery operator instructions. First two-module build reached the GameTests; Fabric and NeoForge screenshots remain the next gate. No later step is started.
+**In progress** — First CI run of this checkpoint.
 
-L1 validation, 2026-12-06: the build and all three JUnit tests passed at 4ee24db. The 23 NeoForge GameTests passed on the gallery implementation at 8fe24ec. Fabric ran /fc vfx all and captured 130 PNGs. All 13 sets passed filename, dimensions, lit-vs-night sky and release-vs-expiry checks. The side-view shield was visually inspected. NeoForge gallery smoke is running.
+**Next** — Fix whatever CI finds, review the CI bench screenshots against `docs/magic/media/look-update/` lance concept, then report to Evan.
 
-L1 gate PASS on Fabric and NeoForge: each client saved all 13 moves × 5 beats × 2 lighting presets. Data is under docs/magic/media/L1 locally and the review archive is FairyCraft-L1-baselines.zip. L2 may now branch from this checkpoint. Issue 27 stays open through L6.
+**Tests** — 2026-12-06: `MeshFxTest` 9/9 locally (plain javac + JUnit, no Gradle: this sandbox cannot reach the Maven hosts). Gradle build, GameTests and clients: see the CI run for this commit.
+
+**Decisions** — New branch for L2 (L1 stays reviewable in #28). Cel key light is half world (from above) and half from the viewer so a shape's visible side always reads. Outline width is constant up to 4.5 blocks, then grows with distance. Legacy moves keep their 0.8.1 shapes, re-skinned only; their real rebuild is L6 / step 1.2.
+
+**How to run** — Java 21. `./gradlew build` (JUnit + checks), `./gradlew :neoforge:runGameTestServer`, `./gradlew :fabric:runBenchClient` / `:neoforge:runBenchClient` (unattended screenshots in `<loader>/run-bench/screenshots/fairycraft-bench/auto/`), or the gallery datapack and `/fc vfx lance`.

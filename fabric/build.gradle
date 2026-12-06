@@ -29,3 +29,13 @@ loom.runs {
     server { runDir 'run-server' }
 }
 tasks.named('runServer') { standardInput = System.in }
+
+// Unattended look-dev bench (CI): makes a flat world, captures the bench scenes, then quits.
+loom.runs {
+    benchClient {
+        client()
+        runDir 'run-bench'
+        vmArg '-Dfairycraft.autobench=true'
+        programArgs '--width', '1280', '--height', '720'
+    }
+}

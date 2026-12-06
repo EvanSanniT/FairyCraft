@@ -1,0 +1,7 @@
+{
+  "parts": [
+    {"shape": "lance", "length": 1.7, "radius": 0.18, "sides": 6, "back": 0.22, "material": "ice", "outline": 0.028},
+    {"shape": "lance", "length": 1.1, "radius": 0.06, "sides": 6, "back": 0.5, "material": "ice", "kind": "glow", "alpha": 0.95},
+    {"shape": "sphere", "radius": 0.09, "detail": 1, "material": "ice", "kind": "glow", "offset": [0, 0, -0.42], "alpha": 0.55}
+  ]
+}

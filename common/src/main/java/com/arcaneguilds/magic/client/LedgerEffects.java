@@ -2,10 +2,16 @@ package com.arcaneguilds.magic.client;
 
 import com.arcaneguilds.magic.IceGuard;
 import com.arcaneguilds.magic.Move;
-import com.mojang.blaze3d.vertex.*;
+import com.arcaneguilds.magic.client.fx.FxCanvas;
+import com.arcaneguilds.magic.client.fx.FxMesh;
+import com.arcaneguilds.magic.client.fx.FxPose;
+import com.arcaneguilds.magic.client.fx.Materials;
+import com.arcaneguilds.magic.client.fx.Materials.Material;
+import com.arcaneguilds.magic.client.fx.MeshFx;
+import com.arcaneguilds.magic.client.fx.Primitives;
+import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -115,28 +121,47 @@ public final class LedgerEffects {
         tracks.add(t);
     }
 
-    // A local basis in metres. Each rod is a tapered four-sided solid with a lit face and two
-    // shaded faces.
+    // A local basis in blocks. Each legacy rod is now a tapered MeshFx prism: cel-shaded in two
+    // tones of its part colour, with the move's material texture and an ink outline.
     private record Mesh(
-            VertexConsumer out,
-            PoseStack.Pose pose,
-            Vec3 origin,
-            Vec3 right,
-            Vec3 up,
-            Vec3 forward) {
+            FxCanvas canvas, Vec3 origin, Vec3 right, Vec3 up, Vec3 forward, Material material) {
+        private static final FxPose POSE = new FxPose();
+        private static final FxMesh.Plate PLATE = new FxMesh.Plate();
+        private static final double[] R = new double[3], U = new double[3], F = new double[3];
+
+        Mesh with(Material m) {
+            return new Mesh(canvas, origin, right, up, forward, m);
+        }
+
         Vec3 at(double x, double y, double z) {
             return origin.add(right.scale(x)).add(up.scale(y)).add(forward.scale(z));
         }
 
-        void vertex(Vec3 v, int color) {
-            out.addVertex(pose, (float) v.x, (float) v.y, (float) v.z).setColor(color);
+        private static int shade(int color) {
+            return (color & 0xff000000) | Materials.darken(color & 0xffffff, 0.58f);
         }
 
+        private void draw(FxMesh shape, int color, boolean glow) {
+            if (glow) {
+                MeshFx.glow(shape, POSE, color, canvas.glow());
+                return;
+            }
+            boolean clear = (color >>> 24) < 0xff || material.translucent();
+            int lit = clear ? Materials.argb(Math.min(material.alpha(), (color >>> 24) / 255f), color) : color;
+            MeshFx.body(shape, POSE, material.tile(), lit, shade(lit), canvas.light(),
+                    clear ? canvas.translucent() : canvas.solid());
+            MeshFx.outline(shape, POSE, MeshFx.outlineWidth(material.outline() * 0.8f, POSE),
+                    Materials.INK, canvas.ink());
+        }
+
+        // A flat four-cornered part, drawn as a thin outlined plate.
         void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int color) {
-            vertex(a, color);
-            vertex(b, color);
-            vertex(c, color);
-            vertex(d, color);
+            POSE.origin(0, 0, 0).axes(new double[] {1, 0, 0}, new double[] {0, 1, 0}, new double[] {0, 0, 1}).scale(1);
+            draw(PLATE.set(xyz(a), xyz(b), xyz(c), xyz(d), 0.03), color, false);
+        }
+
+        private static double[] xyz(Vec3 v) {
+            return new double[] {v.x, v.y, v.z};
         }
 
         void rod(
@@ -149,36 +174,67 @@ public final class LedgerEffects {
                 double radius,
                 double tip,
                 int color) {
-            Vec3 a = at(x, y, z), b = at(u, v, w), axis = b.subtract(a).normalize();
-            Vec3
-                    side =
-                            axis.cross(
-                                            Math.abs(axis.y) > 0.9
-                                                    ? new Vec3(1, 0, 0)
-                                                    : new Vec3(0, 1, 0))
-                                    .normalize(),
+            rod(x, y, z, u, v, w, radius, tip, color, false);
+        }
+
+        /** A glowing rod: full-bright and additive, with no outline (core colours only). */
+        void glowRod(double x, double y, double z, double u, double v, double w, double radius, double tip, int color) {
+            rod(x, y, z, u, v, w, radius, tip, color, true);
+        }
+
+        private void rod(
+                double x, double y, double z, double u, double v, double w,
+                double radius, double tip, int color, boolean glow) {
+            Vec3 a = at(x, y, z), b = at(u, v, w), delta = b.subtract(a);
+            double length = delta.length();
+            if (length < 1e-4) return;
+            Vec3 axis = delta.scale(1 / length);
+            Vec3 side =
+                    axis.cross(Math.abs(axis.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0))
+                            .normalize(),
                     other = axis.cross(side);
-            Vec3[] sides = {side, other, side.scale(-1), other.scale(-1)};
-            for (int i = 0; i < 4; i++) {
-                var p = sides[i];
-                var q = sides[(i + 1) % 4];
-                int shade = i % 2 == 0 ? color : (color & 0xff000000) | ((color & 0x00fefefe) >> 1);
-                quad(
-                        a.add(p.scale(radius)),
-                        a.add(q.scale(radius)),
-                        b.add(q.scale(tip)),
-                        b.add(p.scale(tip)),
-                        shade);
-            }
+            double r = Math.max(radius, 0.004);
+            set(R, side);
+            set(U, other);
+            set(F, axis);
+            POSE.origin(a.x, a.y, a.z).axes(R, U, F).scale(r, r, length);
+            draw(Primitives.prism(4, Math.max(tip, 0.002) / r), color, glow);
+        }
+
+        private static void set(double[] out, Vec3 v) {
+            out[0] = v.x;
+            out[1] = v.y;
+            out[2] = v.z;
         }
     }
 
-    private static Mesh basis(VertexConsumer out, PoseStack.Pose pose, Vec3 a, Vec3 dir) {
+    private static Material material(Move m) {
+        return switch (m) {
+            case ICE_MAKE_SHIELD -> Materials.ICE_GLASS;
+            case WATER_SLICER -> Materials.WATER;
+            case PURPLE_RAIN -> Materials.PURPLE_FLAME;
+            case STORM_SHRED, TORNADO_SHOT -> Materials.WIND;
+            case YURI_LIGHTNING_MAGIC -> Materials.LIGHTNING;
+            case THUNDERBOLTS_FATE -> Materials.CARD;
+            case IRON_ROCK_SPIKES -> Materials.EARTH;
+            case HEAVENS_WHEEL_BLUMENBLATT -> Materials.STEEL;
+            case HOMING_SHOT -> Materials.GUN;
+            case BEAST_ARM_IRON_BULL -> Materials.IRON;
+            case SATAN_SOUL, SOUL_EXTINCTOR -> Materials.DEMON;
+        };
+    }
+
+    private static Mesh basis(FxCanvas canvas, Vec3 a, Vec3 dir, Move move) {
         Vec3 f = dir.normalize();
         if (f.lengthSqr() < 0.5) f = new Vec3(0, 0, 1);
         Vec3 right = f.cross(new Vec3(0, 1, 0)).normalize();
         if (right.lengthSqr() < 0.1) right = new Vec3(1, 0, 0);
-        return new Mesh(out, pose, a, right, right.cross(f).normalize(), f);
+        return new Mesh(canvas, a, right, right.cross(f).normalize(), f, material(move));
+    }
+
+    private static int light(net.minecraft.world.level.Level level, Vec3 world) {
+        return net.minecraft.client.renderer.LevelRenderer.getLightColor(
+                level, net.minecraft.core.BlockPos.containing(world));
     }
 
     public static void world(PoseStack pose, Vec3 camera, float partial) {
@@ -186,9 +242,7 @@ public final class LedgerEffects {
         var mc = Minecraft.getInstance();
         var level = mc.level;
         if (level == null) return;
-        var buffer = mc.renderBuffers().bufferSource();
-        var rt = RenderType.debugQuads();
-        var out = buffer.getBuffer(rt);
+        var canvas = FxCanvas.begin(pose.last());
         for (var t : tracks) {
             Entity owner = level.getEntity(t.owner);
             Vec3 a = t.a, dir = t.b.subtract(a);
@@ -206,44 +260,47 @@ public final class LedgerEffects {
                     dir = owner.getLookAngle();
                 }
             }
+            canvas.light(light(level, a));
             double age = Math.max(0, level.getGameTime() - t.start + partial),
                     progress = Math.min(1, age / t.duration);
             var mesh =
                     basis(
-                            out,
-                            pose.last(),
+                            canvas,
                             a.subtract(camera),
                             t.move == Move.IRON_ROCK_SPIKES && t.phase.equals("strike")
                                     ? new Vec3(0, 0, 1)
-                                    : dir);
+                                    : dir,
+                            t.move);
             if (t.phase.equals("tell")
                     && t.move == Move.ICE_MAKE_SHIELD
                     && owner instanceof net.minecraft.world.entity.player.Player player) {
                 var surface = IceGuard.aim(player, age >= 9);
                 if (surface == null) continue;
-                mesh = basis(out, pose.last(), surface.center().subtract(camera), surface.normal());
+                mesh = basis(canvas, surface.center().subtract(camera), surface.normal(), t.move);
                 drawGuard(mesh, surface.radius(), true);
                 continue;
             }
             if (t.phase.equals("tell") && t.move == Move.IRON_ROCK_SPIKES) {
-                mesh = basis(out, pose.last(), t.b.subtract(camera), new Vec3(0, 0, 1));
+                mesh = basis(canvas, t.b.subtract(camera), new Vec3(0, 0, 1), t.move);
             }
             if (t.phase.equals("form")) form(mesh, t.move, false);
             else draw(mesh, t, progress, dir.length());
         }
         if (LookBench.active()) {
-            preview(out, pose.last(), camera);
+            canvas.light(light(level, LookBench.origin().add(0, 1, 0)));
+            if (LookBench.scene() != null) LookScenes.draw(canvas, LookBench.scene(), LookBench.origin().subtract(camera), LookBench.age());
+            else preview(canvas, camera);
             LookBench.rendered();
         }
-        buffer.endBatch(rt);
+        canvas.end();
     }
 
     // Sample the legacy meshes with an independent clock and a stationary test caster.
-    private static void preview(VertexConsumer out, PoseStack.Pose pose, Vec3 camera) {
+    private static void preview(FxCanvas canvas, Vec3 camera) {
         Move move = LookBench.move();
         int age = LookBench.age();
         Vec3 forward = new Vec3(0, 0, 1);
-        Vec3 feet = new Vec3(.5, 0, .5);
+        Vec3 feet = LookBench.origin();
         Vec3 eye = feet.add(0, 1.62, 0);
         boolean tell = age < move.tell;
         String phase = tell ? "tell" : "strike";
@@ -253,12 +310,12 @@ public final class LedgerEffects {
         Vec3 origin = tell ? eye.add(0, -.18, .7) : eye;
         double range = move.range;
         if (move == Move.ICE_MAKE_SHIELD) {
-            var mesh = basis(out, pose, feet.add(0, 1.05, 1.6).subtract(camera), forward);
+            var mesh = basis(canvas, feet.add(0, 1.05, 1.6).subtract(camera), forward, move);
             drawGuard(mesh, age >= 9 ? 1.3 : .8, tell);
             return;
         }
         if (!tell && (move == Move.SATAN_SOUL || move == Move.BEAST_ARM_IRON_BULL)) {
-            form(basis(out, pose, feet.subtract(camera), forward), move, false);
+            form(basis(canvas, feet.subtract(camera), forward, move), move, false);
             return;
         }
         if (move == Move.IRON_ROCK_SPIKES) origin = feet.add(0, .04, 3);
@@ -285,7 +342,7 @@ public final class LedgerEffects {
                 Vec3 delta = end.subtract(start);
                 var track = new Track(move, phase, 0, 0, start, end, 4, 1, 0);
                 draw(
-                        basis(out, pose, start.subtract(camera), delta),
+                        basis(canvas, start.subtract(camera), delta, move),
                         track,
                         (elapsed - step + 1) / 4.0,
                         delta.length());
@@ -297,7 +354,7 @@ public final class LedgerEffects {
             Vec3 direction = forward.yRot(i * .105f);
             var track = new Track(move, phase, 0, 0, origin, origin.add(direction), duration, 1, 0);
             draw(
-                    basis(out, pose, origin.subtract(camera), direction),
+                    basis(canvas, origin.subtract(camera), direction, move),
                     track,
                     elapsed / (double) duration,
                     range);
@@ -310,12 +367,14 @@ public final class LedgerEffects {
             net.minecraft.client.renderer.MultiBufferSource buffer) {
         var mc = Minecraft.getInstance();
         if (mc.player == null || hand != InteractionHand.MAIN_HAND) return;
+        FxCanvas canvas = null;
         for (var t : tracks)
             if (t.owner == mc.player.getId() && t.phase.equals("form")) {
+                if (canvas == null)
+                    canvas = FxCanvas.begin(pose.last()).light(light(mc.player.level(), mc.player.getEyePosition()));
                 var mesh =
                         basis(
-                                buffer.getBuffer(RenderType.debugQuads()),
-                                pose.last(),
+                                canvas,
                                 new Vec3(
                                         mc.player.getMainArm()
                                                         == net.minecraft.world.entity.HumanoidArm
@@ -324,15 +383,18 @@ public final class LedgerEffects {
                                                 : -0.29,
                                         -0.31,
                                         -0.54),
-                                new Vec3(0, 0, -1));
+                                new Vec3(0, 0, -1),
+                                t.move);
                 form(mesh, t.move, true);
             }
+        if (canvas != null) canvas.end();
     }
 
     private static void form(Mesh m, Move move, boolean first) {
         if (move == Move.BEAST_ARM_IRON_BULL || first) {
             double x = first ? 0 : 0.39, y = first ? 0 : 1.43, z = first ? 0 : 0.03;
             int plate = move == Move.BEAST_ARM_IRON_BULL ? 0xff838491 : 0xff914984;
+            if (move != Move.BEAST_ARM_IRON_BULL) m = m.with(Materials.DEMON);
             m.rod(x, y, z, x + 0.04, y - 0.41, z + 0.14, 0.25, 0.23, plate);
             for (int i = -1; i <= 1; i++)
                 m.rod(
@@ -405,7 +467,7 @@ public final class LedgerEffects {
             case PURPLE_RAIN -> {
                 double d = tell ? .28 : Math.min(1.5, z);
                 m.rod(0, 0, z - d, 0, 0, z, .045, .19, 0xff9a37c0);
-                m.rod(0, 0, z - .12, 0, 0, z + .19, .12, .02, 0xffffd087);
+                m.glowRod(0, 0, z - .12, 0, 0, z + .19, .12, .02, 0xffffd087);
                 if (!tell && !lowFx) {
                     for (int i = 0; i < 3; i++) {
                         double spin = t.stamp * .7 + i * 2.1 + u * 5, behind = (i + 1) * d * .29;
@@ -475,6 +537,7 @@ public final class LedgerEffects {
                                         0xff603949);
                     }
                 } else {
+                    m = m.with(Materials.LIGHTNING);
                     double d = tell ? .6 : len, px = 0, py = 0;
                     for (int i = 1; i <= 7; i++) {
                         double x = Math.sin(i * 5.7) * .23, y = Math.cos(i * 3.8) * .26;

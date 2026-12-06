@@ -1,0 +1,107 @@
+name: Build and test
+
+# Builds both loaders, runs the JUnit tests and the NeoForge GameTests, and on magic
+# branches runs the look-dev bench in a headless client on each loader, uploading
+# its screenshots. Cloud agent sandboxes cannot reach the Maven hosts, so agents
+# read these results instead of building locally.
+on:
+  push:
+    branches: ['magic/**', 'build/**', 'guilds/**', 'terra/**', 'server/**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build, checks and JUnit
+        run: ./gradlew build --no-daemon --stacktrace
+      - name: Test reports and software previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-reports
+          path: |
+            common/build/reports/tests/
+            common/build/fx-preview/
+          if-no-files-found: ignore
+
+  gametest:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: NeoForge GameTests
+        run: ./gradlew :neoforge:runGameTestServer --no-daemon
+
+  bench:
+    needs: build
+    if: startsWith(github.ref, 'refs/heads/magic/') || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        loader: [fabric, neoforge]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Headless OpenGL
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils
+      - name: Client options for an unattended run
+        run: |
+          mkdir -p ${{ matrix.loader }}/run-bench
+          cat > ${{ matrix.loader }}/run-bench/options.txt <<'OPT'
+          version:3955
+          onboardAccessibility:false
+          pauseOnLostFocus:false
+          tutorialStep:none
+          joinedFirstServer:true
+          skipMultiplayerWarning:true
+          renderDistance:6
+          simulationDistance:5
+          maxFps:30
+          guiScale:2
+          narrator:0
+          soundCategory_master:0.0
+          OPT
+      - name: Run the bench (Mesa software rendering)
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          MESA_GL_VERSION_OVERRIDE: '4.5'
+        run: |
+          timeout 30m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :${{ matrix.loader }}:runBenchClient --no-daemon
+          test -f ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto/DONE
+      - name: Bench screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-${{ matrix.loader }}
+          path: |
+            ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto/
+            ${{ matrix.loader }}/run-bench/logs/latest.log
+          if-no-files-found: warn

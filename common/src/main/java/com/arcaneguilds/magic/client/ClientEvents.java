@@ -64,6 +64,11 @@ public final class ClientEvents {
 
     public static void init() {
         LookBench.init();
+        AutoBench.init();
+        dev.architectury.registry.ReloadListenerRegistry.register(
+                net.minecraft.server.packs.PackType.CLIENT_RESOURCES,
+                (net.minecraft.server.packs.resources.ResourceManagerReloadListener)
+                        manager -> com.arcaneguilds.magic.client.fx.FxModels.clear());
         KeyMappingRegistry.register(CAST);
         KeyMappingRegistry.register(EXIT);
         KeyMappingRegistry.register(LEDGER);
