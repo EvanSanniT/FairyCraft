@@ -1,0 +1,93 @@
+package com.arcaneguilds.core;
+
+import com.arcaneguilds.core.command.ModCommands;
+import com.arcaneguilds.core.event.CommonEvents;
+import com.arcaneguilds.core.network.ModNetwork;
+import com.arcaneguilds.core.registry.ModRegistry;
+import com.arcaneguilds.guild.DefenseRequests;
+import com.arcaneguilds.guild.Requests;
+import com.arcaneguilds.magic.Casting;
+import com.arcaneguilds.port.Bellwake;
+import com.arcaneguilds.port.WardenWard;
+
+import dev.architectury.event.EventResult;
+import dev.architectury.event.events.common.*;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+
+public final class ArcaneGuilds {
+    private ArcaneGuilds() {}
+
+    public static final String MODID = "arcaneguilds";
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MODID, path);
+    }
+
+    public static void init() {
+        ModRegistry.register();
+        ModNetwork.register();
+        CommandRegistrationEvent.EVENT.register(
+                (dispatcher, context, selection) -> {
+                    ModCommands.register(dispatcher);
+                    Bellwake.commands(dispatcher);
+                });
+        PlayerEvent.PLAYER_JOIN.register(CommonEvents::login);
+        PlayerEvent.PLAYER_QUIT.register(
+                p -> {
+                    Casting.clear(p);
+                    Requests.forget(p.getUUID());
+                });
+        PlayerEvent.PLAYER_RESPAWN.register((p, end, reason) -> ModNetwork.sync(p));
+        PlayerEvent.CHANGE_DIMENSION.register(
+                (p, from, to) -> {
+                    Casting.clear(p);
+                    ModNetwork.sync(p);
+                });
+        TickEvent.PLAYER_POST.register(
+                p -> {
+                    if (p instanceof ServerPlayer mage) CommonEvents.tick(mage);
+                });
+        TickEvent.SERVER_POST.register(Casting::tick);
+        TickEvent.SERVER_POST.register(DefenseRequests::tick);
+        TickEvent.SERVER_POST.register(Bellwake::tick);
+        LifecycleEvent.SERVER_STOPPING.register(DefenseRequests::stop);
+        EntityEvent.LIVING_DEATH.register(
+                (entity, source) -> {
+                    if (entity instanceof ServerPlayer p) Casting.clear(p);
+                    Bellwake.death(entity);
+                    return EventResult.pass();
+                });
+        InteractionEvent.RIGHT_CLICK_BLOCK.register(
+                (p, hand, pos, face) ->
+                        p instanceof ServerPlayer mage && Bellwake.interact(mage, hand, pos)
+                                ? EventResult.interruptTrue()
+                                : EventResult.pass());
+        BlockEvent.BREAK.register(
+                (world, pos, state, p, xp) ->
+                        !p.isCreative() && Bellwake.inTown(world, pos)
+                                ? EventResult.interruptFalse()
+                                : EventResult.pass());
+        BlockEvent.PLACE.register(
+                (world, pos, state, entity) ->
+                        entity instanceof ServerPlayer p
+                                        && !p.isCreative()
+                                        && Bellwake.inTown(world, pos)
+                                ? EventResult.interruptFalse()
+                                : EventResult.pass());
+        ExplosionEvent.DETONATE.register(
+                (level, explosion, entities) -> {
+                    if (level.dimension() == Bellwake.SEA)
+                        explosion.getToBlow().removeIf(pos -> Bellwake.inTown(level, pos));
+                });
+    }
+
+    public static boolean blocksDamage(LivingEntity target, DamageSource source) {
+        return CommonEvents.friendlyFire(target, source.getEntity())
+                || DefenseRequests.blocksDamage(source.getEntity(), target)
+                || WardenWard.blocksDamage(target, source);
+    }
+}

@@ -41,9 +41,9 @@ This repository is the whole FairyCraft modpack. Each [release](https://github.c
 
 | Path | What it is | Owner |
 | --- | --- | --- |
-| `magic-update/` | All mod source today (Java, resources, art, `build.py`). Moves to `common/`, `neoforge/`, `fabric/` and `tools/` in the multi-loader work ([#6](https://github.com/EvanSanniT/FairyCraft/issues/6)). | shared |
-| `magic-update/src/com/arcaneguilds/magic/`, `client/` | Schools, spells, Ledger | @EvanSanniT |
-| `magic-update/src/com/arcaneguilds/guild/`, `port/` | Guilds, Bellwake port, jobs, Jewel | @bmichel32 |
+| `common/`, `fabric/`, `neoforge/` | Shared game and rendering code, loader entrypoints and platform adapters | shared |
+| `common/src/main/java/com/arcaneguilds/magic/`, including `client/` | Schools, spells, Ledger | @EvanSanniT |
+| `common/src/main/java/com/arcaneguilds/guild/`, `port/` | Guilds, Bellwake port, jobs, Jewel | @bmichel32 |
 | `docs/magic/` | Magic research and the [Codex implementation plan](docs/magic/codex-implementation-plan.md) | @EvanSanniT |
 | `docs/guilds/`, `docs/terraforming/` | Guild and terraforming plans | @bmichel32 |
 | `.github/` | CODEOWNERS, issue template, workflows | shared |
@@ -64,4 +64,13 @@ Branch naming, labels and review rules are in [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Development
 
-Build with Java 21, Python 3 and ECJ 3.42.0 using `python magic-update/build.py <neoforge-server-folder> <neoforge-client-folder> <ecj.jar>`. Source, original art and resources are under `magic-update`. The resulting client/server ZIPs embed the same JAR and land in the git-ignored `releases/<version>/`; attach them to a GitHub Release. For NeoForge GameTestServer, prepare a fresh fixture using `python magic-update/test/setup_bellwake_world.py <test-world-folder> <vanilla-resource-jar>`, then run with that world and the `arcaneguilds` test namespace. [Phase 1 implementation and migration](docs/magic/magnolia-phase-one.md)
+Use a Java 21 JDK and the checked-in wrapper. Run `./gradlew build` (Windows: `gradlew.bat build`). The build runs the common JUnit tests and checks that the shared module has no loader imports. The two installable artifacts are:
+
+- `fabric/build/libs/arcaneguilds-fabric-0.8.1.jar`
+- `neoforge/build/libs/arcaneguilds-neoforge-0.8.1.jar`
+
+Use the JAR matching your loader with Architectury API 13.0.8 for that loader. Fabric also requires Fabric API 0.116.19+1.21.1. Each player and server should use matching builds. Registry IDs, the schema-1 attachment, Ledger controls and the existing guild jobs carry forward from 0.8.0.
+
+Run `./gradlew :neoforge:runGameTestServer` for the in-world suite. It prepares a disposable flat world containing Bellwake under `neoforge/build/gametest` on every run. Use `:fabric:runServer` or `:neoforge:runServer` for a persistent development world, and the corresponding `runClient` task for the client. Launch directories are `run-server/` and `run-client/` inside each loader module. Keep a backup before opening a previous release's world.
+
+Original art sources live in `tools/art/`. [0.8.0 save and content reference](docs/magic/magnolia-phase-one.md)

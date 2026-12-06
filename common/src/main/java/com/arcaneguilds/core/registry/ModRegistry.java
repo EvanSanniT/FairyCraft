@@ -1,0 +1,112 @@
+package com.arcaneguilds.core.registry;
+
+import com.arcaneguilds.block.RequestBoardBlock;
+import com.arcaneguilds.block.ShapedIceBlock;
+
+import dev.architectury.registry.CreativeTabRegistry;
+import dev.architectury.registry.registries.DeferredRegister;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.level.material.MapColor;
+
+import java.util.function.Supplier;
+
+public final class ModRegistry {
+    public static final DeferredRegister<Block> BLOCKS =
+            DeferredRegister.create("arcaneguilds", Registries.BLOCK);
+    public static final DeferredRegister<Item> ITEMS =
+            DeferredRegister.create("arcaneguilds", Registries.ITEM);
+    public static final DeferredRegister<CreativeModeTab> TABS =
+            DeferredRegister.create("arcaneguilds", Registries.CREATIVE_MODE_TAB);
+
+    // Preserve saved stacks and registry IDs as ordinary inert items.
+    static {
+        for (String id :
+                java.util.List.of(
+                        "ember_staff",
+                        "tide_staff",
+                        "gale_staff",
+                        "terra_staff",
+                        "storm_staff",
+                        "frost_staff",
+                        "silver_star_key",
+                        "golden_star_key",
+                        "dragon_lacrima"))
+            ITEMS.register(id, () -> new Item(new Item.Properties().stacksTo(1)));
+    }
+
+    public static final java.util.Map<String, Supplier<Item>> FOCI =
+            new java.util.LinkedHashMap<>();
+
+    static {
+        for (var move : com.arcaneguilds.magic.Move.values())
+            if (!move.focus.isEmpty())
+                FOCI.put(
+                        move.focus,
+                        ITEMS.register(
+                                move.focus, () -> new Item(new Item.Properties().stacksTo(1))));
+    }
+
+    public static final Supplier<ShapedIceBlock> SHAPED_ICE =
+            BLOCKS.register(
+                    "shaped_ice",
+                    () ->
+                            new ShapedIceBlock(
+                                    Properties.of()
+                                            .mapColor(MapColor.ICE)
+                                            .strength(0.5F)
+                                            .friction(0.98F)
+                                            .sound(SoundType.GLASS)
+                                            .noOcclusion()
+                                            .noLootTable()
+                                            .isValidSpawn((s, l, p, e) -> false)
+                                            .isRedstoneConductor((s, l, p) -> false)
+                                            .isSuffocating((s, l, p) -> false)
+                                            .isViewBlocking((s, l, p) -> false)));
+    public static final Supplier<RequestBoardBlock> REQUEST_BOARD =
+            BLOCKS.register(
+                    "request_board",
+                    () ->
+                            new RequestBoardBlock(
+                                    Properties.ofFullCopy(
+                                            net.minecraft.world.level.block.Blocks.OAK_PLANKS)));
+    public static final Supplier<BlockItem> REQUEST_BOARD_ITEM =
+            ITEMS.register(
+                    "request_board",
+                    () -> new BlockItem(REQUEST_BOARD.get(), new Item.Properties()));
+    public static final Supplier<CreativeModeTab> TAB =
+            TABS.register(
+                    "main",
+                    () ->
+                            CreativeTabRegistry.create(
+                                    builder ->
+                                            builder.title(
+                                                            Component.translatable(
+                                                                    "itemGroup.arcaneguilds"))
+                                                    .icon(
+                                                            () ->
+                                                                    new ItemStack(
+                                                                            REQUEST_BOARD_ITEM
+                                                                                    .get()))
+                                                    .displayItems(
+                                                            (params, out) -> {
+                                                                out.accept(
+                                                                        REQUEST_BOARD_ITEM.get());
+                                                            })));
+
+    private ModRegistry() {}
+
+    public static void register() {
+        BLOCKS.register();
+        ITEMS.register();
+        TABS.register();
+    }
+}

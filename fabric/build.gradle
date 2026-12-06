@@ -1,0 +1,31 @@
+architectury {
+    compileOnly()
+    platformSetupLoomIde()
+    fabric()
+}
+configurations {
+    common
+    compileClasspath.extendsFrom common
+    transformedCommon
+}
+dependencies {
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    modImplementation "dev.architectury:architectury-fabric:${architectury_api_version}"
+    common(project(path: ":common", configuration: "namedElements")) { transitive = false }
+    transformedCommon(project(path: ":common", configuration: "transformProductionFabric")) { transitive = false }
+}
+// Include pretransformed common classes in the development and production mod alike.
+// The runtime transformer's worker pools would otherwise keep dedicated JVMs alive after /stop.
+processResources {
+    dependsOn configurations.transformedCommon
+    from({ configurations.transformedCommon.collect { zipTree(it) } }) {
+        exclude 'META-INF/MANIFEST.MF'
+    }
+}
+
+loom.runs {
+    client { runDir 'run-client' }
+    server { runDir 'run-server' }
+}
+tasks.named('runServer') { standardInput = System.in }

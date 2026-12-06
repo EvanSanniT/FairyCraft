@@ -1,0 +1,72 @@
+package com.arcaneguilds.neoforge;
+
+import com.arcaneguilds.core.ArcaneGuilds;
+import com.arcaneguilds.core.event.CommonEvents;
+import com.arcaneguilds.guild.DefenseRequests;
+import com.arcaneguilds.magic.Casting;
+
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.*;
+import net.neoforged.fml.common.*;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.*;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+
+@Mod(ArcaneGuilds.MODID)
+@EventBusSubscriber(modid = ArcaneGuilds.MODID)
+public final class NeoFairyCraft {
+    public NeoFairyCraft(IEventBus bus) {
+        NeoStore.ATTACHMENTS.register(bus);
+        ArcaneGuilds.init();
+    }
+
+    @SubscribeEvent
+    public static void pre(EntityTickEvent.Pre e) {
+        Casting.entityTick(e.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void post(EntityTickEvent.Post e) {
+        Casting.holdPinned(e.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void incoming(LivingIncomingDamageEvent e) {
+        if (ArcaneGuilds.blocksDamage(e.getEntity(), e.getSource())) e.setCanceled(true);
+        else e.setAmount(Casting.punch(e.getEntity(), e.getSource(), e.getAmount()));
+    }
+
+    @SubscribeEvent
+    public static void track(PlayerEvent.StartTracking e) {
+        if (e.getEntity() instanceof ServerPlayer viewer && e.getTarget() instanceof ServerPlayer p)
+            Casting.track(viewer, p);
+    }
+
+    @SubscribeEvent
+    public static void load(EntityJoinLevelEvent e) {
+        if (e.loadedFromDisk() && DefenseRequests.encounterMob(e.getEntity())) e.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void drops(LivingDropsEvent e) {
+        if (DefenseRequests.encounterMob(e.getEntity())) e.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void xp(LivingExperienceDropEvent e) {
+        if (DefenseRequests.encounterMob(e.getEntity())) e.setDroppedExperience(0);
+    }
+
+    @SubscribeEvent
+    public static void name(PlayerEvent.NameFormat e) {
+        if (e.getEntity() instanceof ServerPlayer p)
+            e.setDisplayname(CommonEvents.displayName(p, e.getDisplayname()));
+    }
+
+    @SubscribeEvent
+    public static void tab(PlayerEvent.TabListNameFormat e) {
+        if (e.getEntity() instanceof ServerPlayer p)
+            e.setDisplayName(CommonEvents.displayName(p, e.getDisplayName()));
+    }
+}
