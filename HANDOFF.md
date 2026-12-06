@@ -11,11 +11,16 @@ Last agent: Claude, 2026-12-06. [Goal and gate](docs/magic/look-update.md#the-st
 - Texture sheet source: `tools/art/fx/make_materials.py` (original, generated).
 - CI: `.github/workflows/ci.yml` builds, runs JUnit, GameTests, and the bench on both loaders under Xvfb, uploading screenshots.
 
-**In progress** — First CI run of this checkpoint.
+**L2 gate: PASS (2026-12-06, CI run 47609406695 @ d137cdc).** Bench `lance-hero` frames on Fabric and NeoForge show two tones per face, an unbroken ink outline and a full-bright core, matching the concept render. Frames are in the run's `bench-*` artifacts and as JPEG contact sheets printed in the bench job logs (between `=====FCIMG` markers; decode with base64).
+- Also added (Evan, 2026-12-06): AGENTS.md rule 10 "magic hits mobs, never terrain"; plan, style guide, VFX specs and look-update.md updated. No 0.8.1 move places or breaks blocks.
 
-**Next** — Fix whatever CI finds, review the CI bench screenshots against `docs/magic/media/look-update/` lance concept, then report to Evan.
+**In progress** — Nothing. Waiting for Evan's review.
 
-**Tests** — 2026-12-06: `MeshFxTest` 9/9 locally (plain javac + JUnit, no Gradle: this sandbox cannot reach the Maven hosts). Gradle build, GameTests and clients: see the CI run for this commit.
+**Next** — Evan reviews the L2 PR. Then L3 (`magic/look-l3-particles`) from this branch: seals, FxParticles (replace Casting.java's CRIT burst, then drop the checkMagicLook exception), trails, beams, FxBudget.
+
+**Tests** — 2026-12-06 on GitHub Actions run 47609406695: build ✓ (both loaders), JUnit ✓ (MeshFxTest 9/9 + BenchTimelineTest + existing), NeoForge GameTests 23/23 ✓, Fabric bench client ✓, NeoForge bench client ✓ (lance ×4 cameras, shapes, all 13 moves × 5 beats × day/night). This sandbox cannot reach the Maven hosts or the artifact store; read results from the job logs.
+
+**Open questions for Evan** — (1) Magic hurts hostile mobs and PvP players only today (`Casting.enemy`: `instanceof Enemy`); passive and neutral mobs are not hit. (2) Planned wall moves (Iron Rock Wall, rune barriers) were specced as temporary blocks; under the new rule they become shapes with server hitboxes.
 
 **Decisions** — New branch for L2 (L1 stays reviewable in #28). Cel key light is half world (from above) and half from the viewer so a shape's visible side always reads. Outline width is constant up to 4.5 blocks, then grows with distance. Legacy moves keep their 0.8.1 shapes, re-skinned only; their real rebuild is L6 / step 1.2.
 
