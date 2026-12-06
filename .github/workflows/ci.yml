@@ -110,12 +110,12 @@ jobs:
             montage "$@" -tile 5x -geometry 512x288+2+2 -quality 80 /tmp/$n.jpg
             echo "=====FCIMG $n====="; base64 -w0 /tmp/$n.jpg; echo; echo "=====END $n====="
           }
-          for f in lance-hero/lance-day-release.png lance-hero/lance-night-release.png seals/seals-day-release.png seals/seals-night-linger.png crowd/crowd-day-impact.png impact-close/impact-day-wind-up.png impact-close/impact-day-impact.png impact-close/impact-night-linger.png impact-side/impact-day-release.png poses/poses-day-wind-up.png poses/poses-day-release.png poses/poses-night-wind-up.png hero/hero-day-wind-up.png hero/hero-day-release.png hero/hero-day-impact.png hero/hero-day-linger.png hero/hero-night-impact.png hero-front/hero-day-release.png rain/hero-day-release.png rain/hero-day-impact.png hud/hero-day-impact.png; do
+          for f in lance-hero/lance-day-release.png lance-hero/lance-night-release.png seals/seals-day-release.png seals/seals-night-linger.png crowd/crowd-day-impact.png impact-close/impact-day-wind-up.png impact-close/impact-day-impact.png impact-close/impact-night-linger.png impact-side/impact-day-release.png poses/poses-day-wind-up.png poses/poses-day-release.png poses/poses-night-wind-up.png hero/hero-day-wind-up.png hero/hero-day-release.png hero/hero-day-impact.png hero/hero-day-linger.png hero/hero-night-impact.png hero-front/hero-day-release.png rain/hero-day-release.png rain/hero-day-impact.png forms/forms-day-release.png forms/forms-day-impact.png forms-side/forms-day-impact.png hud/hero-day-impact.png; do
             [ -f $f ] || continue; n=full-$(basename $(dirname $f))-$(basename $f .png)
             convert $f -quality 88 /tmp/$n.jpg
             echo "=====FCIMG $n====="; base64 -w0 /tmp/$n.jpg; echo; echo "=====END $n====="
           done
-          for d in lance-hero lance-side lance-caster lance-ten seals crowd impact-side impact-close poses hero hero-front rain hud shapes; do sheet $d $(ls $d/*.png 2>/dev/null); done
+          for d in lance-hero lance-side lance-caster lance-ten seals crowd impact-side impact-close poses hero hero-front rain forms forms-side hud shapes; do sheet $d $(ls $d/*.png 2>/dev/null); done
           sheet moves-release $(ls moves-side/*-day-release.png 2>/dev/null)
           sheet moves-night $(ls moves-side/*-night-impact.png 2>/dev/null)
           sheet moves-close-windup $(ls moves-close/*-day-wind-up.png 2>/dev/null)

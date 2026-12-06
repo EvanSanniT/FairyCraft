@@ -137,6 +137,9 @@ final class AutoBench {
             LookScenes.heroOnly = 1;
             LookBench.show(LookScenes.Scene.HERO, root.resolve("rain"));
         }));
+        // L7 forms on two stand-ins facing the camera, then from the side.
+        jobs.add(new Job("forms", "poses", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms"))));
+        jobs.add(new Job("forms-side", "side", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms-side"))));
         jobs.add(new Job("shapes", "front", () -> LookBench.show(LookScenes.Scene.SHAPES, root.resolve("shapes"))));
         jobs.add(new Job("moves-side", "side", () -> LookBench.catalog(root.resolve("moves-side"))));
         // Every move again from 4 blocks, square to the flight path, to judge the L7 re-skins up close.

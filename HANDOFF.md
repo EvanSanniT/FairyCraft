@@ -3,6 +3,8 @@ Last agent: Codex, 2026-12-06. [Plan](docs/magic/look-update.md#the-steps) ("Aft
 
 **Current checkpoint (2026-12-06)** — Resumed at e053a21 on PR #34. Implement the player render layer on both loaders: main-arm plates follow the punch, horns follow the head, wings and tail follow the torso. Keep the existing original meshes and the established spell budget. Test posed and neutral players in the bench, both arm choices, first-person swings, and the existing build and GameTests. The move spec asks for “the arm visibly changes into metal.” Claude pushed ff8a10d concurrently. It adds main-arm and head transforms; resume from that commit. Remaining work: use the actual player renderer transform and final torso pose, verify animated forms and first-person arm motion.
 
+Claude (same day, after b391f52): added a `forms` bench scene (`LookScenes.Scene.FORMS`, AutoBench jobs `forms` and `forms-side`) with two stand-ins facing the camera, one wearing Iron Bull and punching, one wearing Satan Soul and charging Soul Extinctor, through rest / wind-up / held / release / after. CI prints `forms/forms-day-release`, `forms/forms-day-impact` and `forms-side/forms-day-impact`, plus a `forms` contact sheet. Use it to check whatever player render layer lands next. Claude is not touching the render layer, so Codex can take it without conflicts.
+
 **Gate** — Every one of the ten moves reads at a glance on the bench (`moves-close`, 4 blocks, square to the path) and Evan is happy with them in game.
 
 **Done (CI green on both loaders: run 47674584973 @ c205063)**

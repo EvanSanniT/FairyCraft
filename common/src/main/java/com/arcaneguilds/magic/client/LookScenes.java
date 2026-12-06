@@ -43,14 +43,20 @@ final class LookScenes {
          * L6 hero slice: Ice-Make: Shield, Purple Rain and Soul Extinctor cast by three stand-ins at
          * the 10-block dummy. Beats: charging, firing, impact, cracks and burns, shield shatter.
          */
-        HERO
+        HERO,
+        /**
+         * L7 forms: two stand-ins facing the camera wearing Beast Arm: Iron Bull and Satan Soul,
+         * moving through cast poses so the gauntlet and horns can be seen following the arm and head.
+         * Beats: resting, wind-up starting, wind-up held, release, after.
+         */
+        FORMS
     }
 
     private static final int LANCE_TICKS = 24, SHAPES_TICKS = 80, IMPACT_TICKS = 40;
     private static final FxPose POSE = new FxPose();
 
     static int duration(Scene scene) {
-        return scene == Scene.LANCE ? LANCE_TICKS : scene == Scene.IMPACT || scene == Scene.POSES || scene == Scene.HERO ? IMPACT_TICKS : SHAPES_TICKS;
+        return scene == Scene.LANCE ? LANCE_TICKS : scene == Scene.IMPACT || scene == Scene.POSES || scene == Scene.HERO || scene == Scene.FORMS ? IMPACT_TICKS : SHAPES_TICKS;
     }
 
     // Peaks seen while CROWD runs: live particles, most from one player, most from one cast.
@@ -64,6 +70,7 @@ final class LookScenes {
         ImpactFx.clear();
         removeCasters();
         removeHeroes();
+        removeFormers();
         crowdClock = 0;
     }
 
@@ -78,6 +85,7 @@ final class LookScenes {
         if (scene == Scene.IMPACT) impacts(origin);
         if (scene == Scene.POSES) poses(origin);
         if (scene == Scene.HERO) hero(origin);
+        if (scene == Scene.FORMS) forms(origin);
         if (scene != Scene.CROWD) return;
         int clock = crowdClock++;
         Vec3 target = origin.add(0, 1.2, 10.5);
@@ -321,6 +329,72 @@ final class LookScenes {
         LookBench.redraw();
     }
 
+    // ---- FORMS ----
+
+    private static final com.arcaneguilds.magic.Move[] FORM_MOVES = {
+        com.arcaneguilds.magic.Move.BEAST_ARM_IRON_BULL, com.arcaneguilds.magic.Move.SATAN_SOUL
+    };
+    // The move whose cast pose each wearer plays: Iron Bull punches, Satan Soul charges Soul Extinctor.
+    private static final com.arcaneguilds.magic.Move[] FORM_POSES = {
+        com.arcaneguilds.magic.Move.BEAST_ARM_IRON_BULL, com.arcaneguilds.magic.Move.SOUL_EXTINCTOR
+    };
+    private static final double[] FORM_X = {1.1, -1.1};
+    private static final net.minecraft.client.player.RemotePlayer[] FORMERS = new net.minecraft.client.player.RemotePlayer[2];
+    // Per beat: ticks since the tell (-1 none), since the release (-1 none).
+    private static final int[][] FORM_STAGE = {{-1, -1}, {2, -1}, {9, -1}, {14, 1}, {-1, -1}};
+    private static int formAge = -1, formBeat = -2;
+
+    static void removeFormers() {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        for (int k = 0; k < FORMERS.length; k++) {
+            if (FORMERS[k] != null && level != null)
+                level.removeEntity(FORMERS[k].getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            FORMERS[k] = null;
+        }
+        formAge = -1;
+        formBeat = -2;
+    }
+
+    private static void forms(Vec3 origin) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level == null) return;
+        for (int k = 0; k < FORMERS.length; k++) {
+            if (FORMERS[k] != null && FORMERS[k].level() == level && !FORMERS[k].isRemoved()) continue;
+            var profile = new com.mojang.authlib.GameProfile(
+                    java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-form-" + k).getBytes()), "Form" + (k + 1));
+            var p = new net.minecraft.client.player.RemotePlayer(level, profile);
+            Vec3 at = origin.add(FORM_X[k], 0, 1.5);
+            p.moveTo(at.x, at.y, at.z, 180, 0);
+            p.setYHeadRot(180);
+            p.yBodyRot = p.yBodyRotO = 180;
+            level.addEntity(p);
+            FORMERS[k] = p;
+        }
+        int age = LookBench.age(), beat = LookBench.beat();
+        if (age == formAge && beat == formBeat) return;
+        formAge = age;
+        formBeat = beat;
+        int[] st;
+        if (beat >= 0) {
+            st = FORM_STAGE[beat];
+            LedgerEffects.clear();
+        } else if (age % 40 == 0) st = new int[] {-1, -1};
+        else if (age % 40 == 10) st = new int[] {0, -1};
+        else if (age % 40 == 22) st = new int[] {-1, 0};
+        else return;
+        poseStamp++;
+        for (int k = 0; k < FORMERS.length; k++) {
+            var c = FORMERS[k];
+            if (c == null) continue;
+            int id = c.getId();
+            Vec3 eye = c.getEyePosition(), ahead = eye.add(0, 0, -3);
+            LedgerEffects.benchReceive(fx(FORM_MOVES[k], "form", id, eye, eye.add(0, 0, -1), 140, 1, poseStamp), 20);
+            if (st[0] >= 0) LedgerEffects.benchReceive(fx(FORM_POSES[k], "tell", id, eye, ahead, 12, 1, poseStamp), st[0]);
+            if (st[1] >= 0) LedgerEffects.benchReceive(fx(FORM_POSES[k], "strike", id, eye, ahead, 8, .45, poseStamp), st[1]);
+        }
+        LookBench.redraw();
+    }
+
     /** Five evenly spaced beats across the scene. */
     static int sample(Scene scene, int beat) {
         return Math.round(beat * (duration(scene) - 1) / 4f);
@@ -333,7 +407,7 @@ final class LookScenes {
             case SHAPES -> shapes(canvas, origin, age);
             case SEALS -> seals(canvas, origin, age);
             case CROWD -> crowd(canvas, origin, age);
-            case IMPACT, POSES, HERO -> {}
+            case IMPACT, POSES, HERO, FORMS -> {}
         }
     }
 
