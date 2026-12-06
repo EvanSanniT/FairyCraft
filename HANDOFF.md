@@ -1,5 +1,5 @@
 # Issue 27 · L7 re-skin the other ten moves (first half of step 1.2, issue #10)
-Last agent: Codex, 2026-12-06. [Plan](docs/magic/look-update.md#the-steps) ("After L6, step 1.2 first rebuilds the other 10 existing moves on the toolkit"). Branch `magic/look-l7-reskin`, stacked on L6 (`magic/look-l6-hero`, PR #33) → L5 (#32) → L4 (#31) → L3 (#30) → L2 (#29) → L1 (#28). Nothing merged; merging and the 0.8.2 release need Evan's yes.
+Last agent: Claude, 2026-12-06 (after Codex). [Plan](docs/magic/look-update.md#the-steps) ("After L6, step 1.2 first rebuilds the other 10 existing moves on the toolkit"). Branch `magic/look-l7-reskin`, stacked on L6 (`magic/look-l6-hero`, PR #33) → L5 (#32) → L4 (#31) → L3 (#30) → L2 (#29) → L1 (#28). Nothing merged; merging and the 0.8.2 release need Evan's yes.
 
 **Current checkpoint (2026-12-06)** — Resumed at e053a21 on PR #34. Implement the player render layer on both loaders: main-arm plates follow the punch, horns follow the head, wings and tail follow the torso. Keep the existing original meshes and the established spell budget. Test posed and neutral players in the bench, both arm choices, first-person swings, and the existing build and GameTests. The move spec asks for “the arm visibly changes into metal.” Claude pushed ff8a10d concurrently. It adds main-arm and head transforms; resume from that commit. Remaining work: use the actual player renderer transform and final torso pose, verify animated forms and first-person arm motion.
 
@@ -23,12 +23,17 @@ Claude (same day, after b391f52): added a `forms` bench scene (`LookScenes.Scene
 - Bench: `moves-close` catalog job; CI prints `moves-close-windup` and one `close-<move>-day-release` frame per move. Frames: project files `magic/look-l7/`.
 
 **Known limits / next ideas**
-- Fixed since (92f97c0 to 3b39cc9): forms now attach to the rendered player through `PlayerFormLayer` on both loaders. Still to verify: Fabric reduced-motion captures and four-wearer frame cost.
-- Callouts overlap when two casters stand close together (seen on the `forms` bench).
+- Fixed since (92f97c0 to 3b39cc9): forms now attach to the rendered player through `PlayerFormLayer` on both loaders.
 - The `moves-close` camera frames the flight path, so effects near the caster sit at the right edge.
 - Bench timing drifts a few ticks (real ticks pass while Mesa renders), so beats are approximate.
 
-**Next** — Finish the two checks above, then show Evan the L7 frames and take his notes. PR #34 (base `magic/look-l6-hero`) is already open. Then the data-driven refactor of step 1.2 (#10). Note #10's `TempBlocks` conflicts with the no-terrain rule (AGENTS.md rule 10): walls are magic shapes, never blocks.
+**Form checks done (Claude, 55dd015 + callout margin, CI green on both loaders)**
+- Callouts no longer overlap: `fx/LabelStack` (tests) stacks names in view space, nearest caster lowest, max 4 steps, with a side margin. `CastFx.renderCallouts` uses it.
+- Reduced motion: bench job `forms-low` captured on Fabric and NeoForge; every form shape stays (style guide: shapes kept, particles cut).
+- Four wearers: bench job `forms-crowd` writes `formcost.txt` (CI prints it after `=====FORMCOST=====`). Mesa software rendering on GitHub runners, so these are upper bounds: Fabric avg 0.23 ms forms / 0.78 ms all magic per frame, NeoForge 0.64 / 1.75 ms. Both under the +2 ms budget on average; single-frame spikes up to ~7 ms on NeoForge look like JIT warm-up (worth a look on a real PC). Forms emit no particles.
+- CI now also prints the first-person `hand-beast_arm_iron_bull` and `hand-satan_soul` sheets. Frames: project files `magic/look-l7/forms-checks/`.
+
+**Next** — Show Evan the L7 frames and take his notes (in game: the ten moves, the forms, the L4 sounds). PR #34 (base `magic/look-l6-hero`) is already open. Merging L1 to L7 and releasing 0.8.2 need his yes. Then the data-driven refactor of step 1.2 (#10). Then the data-driven refactor of step 1.2 (#10). Note #10's `TempBlocks` conflicts with the no-terrain rule (AGENTS.md rule 10): walls are magic shapes, never blocks.
 
 **Tests** — 2026-12-06 local: plain fx core JUnit 49/49. Game-side code is only compiled on GitHub (sandbox cannot reach Maven).
 

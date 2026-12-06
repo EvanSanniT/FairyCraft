@@ -248,7 +248,8 @@ public final class CastFx {
             double d = DEPTH[i];
             LX[i] = -(p.x * left.x() + p.y * left.y() + p.z * left.z()) / d;
             LY[i] = (p.x * up.x() + p.y * up.y() + p.z * up.z()) / d;
-            LW[i] = mc.font.width(SHOWN[i].move.display()) * CALLOUT_BASE / 2 / d;
+            // A little side margin so names never butt up against each other.
+            LW[i] = (mc.font.width(SHOWN[i].move.display()) + 12) * CALLOUT_BASE / 2 / d;
             LH[i] = line / d;
         }
         LabelStack.place(LX, LY, LW, LH, n, STEPS);
