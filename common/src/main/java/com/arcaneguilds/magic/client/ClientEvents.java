@@ -34,6 +34,7 @@ public final class ClientEvents {
 
         if (mc.player == null) return;
         LedgerEffects.tick();
+        LookBench.tick(mc);
         if (ClientPayloads.open
                 && mc.player.tickCount > 24
                 && mc.player.isAlive()
@@ -56,11 +57,13 @@ public final class ClientEvents {
     }
 
     public static void logout() {
+        LookBench.reset();
         held = false;
         ClientPayloads.clear();
     }
 
     public static void init() {
+        LookBench.init();
         KeyMappingRegistry.register(CAST);
         KeyMappingRegistry.register(EXIT);
         KeyMappingRegistry.register(LEDGER);

@@ -182,7 +182,7 @@ public final class LedgerEffects {
     }
 
     public static void world(PoseStack pose, Vec3 camera, float partial) {
-        if (tracks.isEmpty()) return;
+        if (tracks.isEmpty() && !LookBench.active()) return;
         var mc = Minecraft.getInstance();
         var level = mc.level;
         if (level == null) return;
@@ -231,7 +231,66 @@ public final class LedgerEffects {
             if (t.phase.equals("form")) form(mesh, t.move, false);
             else draw(mesh, t, progress, dir.length());
         }
+        if (LookBench.active()) { preview(out, pose.last(), camera); LookBench.rendered(); }
         buffer.endBatch(rt);
+    }
+
+    // Sample the legacy meshes with an independent clock and a stationary test caster.
+    private static void preview(VertexConsumer out, PoseStack.Pose pose, Vec3 camera) {
+        Move move = LookBench.move();
+        int age = LookBench.age();
+        Vec3 forward = new Vec3(0, 0, 1);
+        Vec3 feet = new Vec3(.5, 0, .5);
+        Vec3 eye = feet.add(0, 1.62, 0);
+        boolean tell = age < move.tell;
+        String phase = tell ? "tell" : "strike";
+        int elapsed = tell ? age : age - move.tell;
+        int duration = tell ? move.tell : LookBench.duration(move);
+        if (elapsed >= duration) return;
+        Vec3 origin = tell ? eye.add(0, -.18, .7) : eye;
+        double range = move.range;
+        if (move == Move.ICE_MAKE_SHIELD) {
+            var mesh = basis(out, pose, feet.add(0, 1.05, 1.6).subtract(camera), forward);
+            drawGuard(mesh, age >= 9 ? 1.3 : .8, tell);
+            return;
+        }
+        if (!tell && (move == Move.SATAN_SOUL || move == Move.BEAST_ARM_IRON_BULL)) {
+            form(basis(out, pose, feet.subtract(camera), forward), move, false);
+            return;
+        }
+        if (move == Move.IRON_ROCK_SPIKES) origin = feet.add(0, .04, 3);
+        if (!tell && move == Move.HEAVENS_WHEEL_BLUMENBLATT) {
+            origin = eye.add(0, -.45, 3);
+            range = 2.2;
+        }
+        if (move == Move.STORM_SHRED && !tell) {
+            if (elapsed == 10) return;
+            if (elapsed >= 11) elapsed -= 11;
+            duration = 10;
+        }
+        if (!tell && (move == Move.TORNADO_SHOT || move == Move.HOMING_SHOT)) {
+            int flight = move == Move.TORNADO_SHOT ? 8 : 10;
+            for (int step = Math.max(1, elapsed - 2); step <= Math.min(flight, elapsed + 1); step++) {
+                double a = (step - 1.0) / flight, b = step / (double) flight;
+                Vec3 start = eye.add(0, 0, range * a), end = eye.add(0, 0, range * b);
+                if (move == Move.HOMING_SHOT) {
+                    start = eye.add(-.9 * Math.sin(a * Math.PI), -.6 * a, 10 * a);
+                    end = eye.add(-.9 * Math.sin(b * Math.PI), -.6 * b, 10 * b);
+                }
+                Vec3 delta = end.subtract(start);
+                var track = new Track(move, phase, 0, 0, start, end, 4, 1, 0);
+                draw(basis(out, pose, start.subtract(camera), delta), track,
+                        (elapsed - step + 1) / 4.0, delta.length());
+            }
+            return;
+        }
+        int spread = !tell && move == Move.PURPLE_RAIN ? 2 : 0;
+        for (int i = -spread; i <= spread; i++) {
+            Vec3 direction = forward.yRot(i * .105f);
+            var track = new Track(move, phase, 0, 0, origin, origin.add(direction), duration, 1, 0);
+            draw(basis(out, pose, origin.subtract(camera), direction), track,
+                    elapsed / (double) duration, range);
+        }
     }
 
     public static void hands(

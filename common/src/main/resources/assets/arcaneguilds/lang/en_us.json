@@ -1,4 +1,7 @@
 {
+  "key.arcaneguilds.bench_capture": "Capture gallery beats",
+  "arcaneguilds.bench.error": "Gallery capture failed: %s",
+  "arcaneguilds.bench.saved": "Gallery screenshots saved to %s",
   "itemGroup.arcaneguilds": "Arcane Guilds",
   "item.arcaneguilds.ember_staff": "Ember Staff",
   "item.arcaneguilds.tide_staff": "Tide Staff",

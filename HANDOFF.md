@@ -7,3 +7,5 @@ Last agent: Codex, 2026-12-06. [Goal and gates](docs/magic/look-update.md#the-st
 **Tests** — No L1 checks run yet. Step 1.1 passed the clean build, 2 JUnit tests, 23 GameTests and both clients.
 **Decisions** — Isolate the operator's bench from ordinary worlds and combat. Keep screenshots out of the mod JAR.
 **How to run** — Java 21, `./gradlew build :neoforge:runGameTestServer`, then `:fabric:runClient` and `:neoforge:runClient`.
+
+L1 implementation checkpoint: gallery datapack, client command and shared legacy mesh preview are wired. Use the gallery pack in a disposable world's datapacks, enter with /function fc_bench:enter, then /fc vfx all. Compilation and in-game capture pending.
