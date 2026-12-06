@@ -2,23 +2,23 @@
 
 This repository is the **FairyCraft modpack** as a whole. Magic, guilds, terraforming and the server pack are areas of one pack, and every release ships all of them together under one version number.
 
-## Who owns what
+## Areas
 
-| Area | Owner | Label | Branch prefix | Docs |
-| --- | --- | --- | --- | --- |
-| Magic: schools, spells, Ledger, casting | [@EvanSanniT](https://github.com/EvanSanniT) | `area:magic` | `magic/` | [docs/magic](docs/magic) |
-| Guilds: guilds, Bellwake port, jobs, Jewel | [@bmichel32](https://github.com/bmichel32) | `area:guilds` | `guilds/` | [docs/guilds](docs/guilds) |
-| Terraforming: terrain, worldgen, structures | [@bmichel32](https://github.com/bmichel32) | `area:terraforming` | `terra/` | [docs/terraforming](docs/terraforming) |
-| Server pack and hosting | Shared | `area:server` | `server/` | `magic-update/SERVER.md` |
-| Build, loaders, CI, releases | Shared | `area:build` | `build/` | |
+| Area | Label | Branch prefix | Docs |
+| --- | --- | --- | --- |
+| Magic: schools, spells, Ledger, casting | `area:magic` | `magic/` | [docs/magic](docs/magic) |
+| Guilds: guilds, Bellwake port, jobs, Jewel | `area:guilds` | `guilds/` | [docs/guilds](docs/guilds) |
+| Terraforming: terrain, worldgen, structures | `area:terraforming` | `terra/` | [docs/terraforming](docs/terraforming) |
+| Server pack and hosting | `area:server` | `server/` | `magic-update/SERVER.md` |
+| Build, loaders, CI, releases | `area:build` | `build/` | |
 
-`.github/CODEOWNERS` requests a review from the owner of any file a PR touches.
+Nobody owns an area. Issues are not pre-assigned: pick one by clicking **assign yourself** on it, so the other person can see it is taken. Unassign yourself if you drop it. The [project board](https://github.com/users/EvanSanniT/projects/4) shows every issue as To do, In progress, In review or Done. Labels: `priority:high` means do it first, `good first task` means small and self-contained, `blocked` means waiting on another issue.
 
 ## Workflow
 
-1. Open or pick an issue and give it an `area:` label.
+1. Pick an open, unassigned issue and assign yourself (or open a new one with an `area:` label).
 2. Branch from `main` as `<prefix>/<short-topic>`, for example `magic/ice-make-lance` or `terra/magnolia-hills`.
-3. Open a PR that says `Closes #<issue>`. Squash-merge once the area owner approves. Changes to shared core code (registry, network, events, `ArcaneGuilds.java`, build) need a look from both people.
+3. Open a PR that says `Closes #<issue>`. Ask the other person to review, and squash-merge once they approve.
 4. Keep `main` playable. Bump the network protocol when client and server must update together.
 
 ## Versions
@@ -27,4 +27,4 @@ FairyCraft stays below 1.0 until the project is finished: **1.0.0 is the final r
 
 ## Releases
 
-Built JARs and ZIPs are not committed. Gradle writes each loader JAR to its module’s `build/libs/`. Attach approved artifacts to a GitHub Release tagged `v<version>`. Use **Generate release notes** on GitHub: `.github/release.yml` groups the merged PRs into Magic, Guilds, Terraforming, Server and Build sections by their `area:` label. Milestones are named after the release (`FairyCraft 0.8.1`); put any issue in the release it should ship in. Past builds are published by the **Publish archived releases** workflow.
+Built JARs and ZIPs are not committed. Gradle writes each loader JAR to its module’s `build/libs/`. To publish an approved version, run **Actions → Release**: it builds both loaders and publishes `v<version>` (from `mod_version` in `gradle.properties`) with the mod JARs, a CurseForge ZIP and a server ZIP for each loader. Use **Generate release notes** on GitHub: `.github/release.yml` groups the merged PRs into Magic, Guilds, Terraforming, Server and Build sections by their `area:` label. Milestones are named after the release (`FairyCraft 0.8.1`); put any issue in the release it should ship in.

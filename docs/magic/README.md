@@ -1,6 +1,6 @@
 # Magic
 
-Owner: [@EvanSanniT](https://github.com/EvanSanniT). Tracking issue: #3.
+Tracking issue: #3.
 
 Covers schools, spells, the Ledger, casting and Holder equipment. Every Caster, Holder and Transformation school starts with two moves: one single-target DPS attack plus either one AoE attack or one defensive spell.
 

@@ -1,0 +1,90 @@
+name: Release
+
+# Builds both loaders from the chosen ref and publishes a FairyCraft modpack
+# release: mod JARs, a CurseForge profile ZIP per loader and a server ZIP per
+# loader. Run it from the Actions tab once Evan approves a version.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag or commit to build"
+        default: main
+      prerelease:
+        description: "Mark as a pre-release"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build both loaders
+        run: ./gradlew build --no-daemon
+      - name: Package modpack files
+        id: pkg
+        run: |
+          set -euo pipefail
+          prop() { grep "^$1=" gradle.properties | cut -d= -f2-; }
+          V=$(prop mod_version); MC=$(prop minecraft_version)
+          NEO=$(prop neoforge_version); FL=$(prop fabric_loader_version)
+          FAPI=$(prop fabric_api_version); ARCH=$(prop architectury_api_version)
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          out=dist; rm -rf $out; mkdir -p $out deps
+          NEO_JAR=neoforge/build/libs/arcaneguilds-neoforge-$V.jar
+          FAB_JAR=fabric/build/libs/arcaneguilds-fabric-$V.jar
+          test -f $NEO_JAR && test -f $FAB_JAR
+          # Required libraries (redistributed unmodified: Architectury API LGPL-3.0, Fabric API Apache-2.0)
+          curl -fsSLo deps/architectury-neoforge-$ARCH.jar https://maven.architectury.dev/dev/architectury/architectury-neoforge/$ARCH/architectury-neoforge-$ARCH.jar
+          curl -fsSLo deps/architectury-fabric-$ARCH.jar https://maven.architectury.dev/dev/architectury/architectury-fabric/$ARCH/architectury-fabric-$ARCH.jar
+          curl -fsSLo deps/fabric-api-$FAPI.jar "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$FAPI/fabric-api-$FAPI.jar"
+          cp $NEO_JAR $out/; cp $FAB_JAR $out/
+
+          pack() { # loader-label loader-id mod-jar dep-jars...
+            label=$1; id=$2; jar=$3; shift 3
+            d=$(mktemp -d); mkdir -p $d/overrides/mods
+            cp $jar "$@" $d/overrides/mods/
+            cat > $d/manifest.json <<JSON
+          {"minecraft":{"version":"$MC","modLoaders":[{"id":"$id","primary":true}]},
+           "manifestType":"minecraftModpack","manifestVersion":1,
+           "name":"FairyCraft ($label)","version":"$V","author":"FairyCraft","files":[],"overrides":"overrides"}
+          JSON
+            (cd $d && zip -qr "$GITHUB_WORKSPACE/$out/FairyCraft-$V-$label-CurseForge.zip" manifest.json overrides)
+            s=$(mktemp -d); mkdir -p $s/mods; cp $jar "$@" $s/mods/
+            cp magic-update/SERVER.md $s/SERVER.md 2>/dev/null || true
+            (cd $s && zip -qr "$GITHUB_WORKSPACE/$out/FairyCraft-$V-$label-Server.zip" .)
+          }
+          pack NeoForge "neoforge-$NEO" $NEO_JAR deps/architectury-neoforge-$ARCH.jar
+          pack Fabric "fabric-$FL" $FAB_JAR deps/architectury-fabric-$ARCH.jar deps/fabric-api-$FAPI.jar
+          ls -la $out
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.pkg.outputs.version }}
+        run: |
+          set -euo pipefail
+          prop() { grep "^$1=" gradle.properties | cut -d= -f2-; }
+          cat > notes.md <<NOTES
+          FairyCraft modpack $V for Minecraft $(prop minecraft_version), now on **NeoForge and Fabric** from one codebase.
+
+          ## Install
+          - **CurseForge (players):** download \`FairyCraft-$V-NeoForge-CurseForge.zip\` (or the Fabric one), then in CurseForge choose **Minecraft → Create Custom Profile → Import**. Use Chrome, or turn off Safari's "Open safe files after downloading", so the ZIP stays zipped.
+          - **Server:** download the matching \`FairyCraft-$V-<loader>-Server.zip\` and put its \`mods\` folder in a server running NeoForge $(prop neoforge_version) or Fabric Loader $(prop fabric_loader_version). Everyone must use the same loader and version.
+          - The \`arcaneguilds-*.jar\` files are the mod alone. They need Architectury API $(prop architectury_api_version), and Fabric also needs Fabric API. Both are bundled in the ZIPs.
+
+          See the auto-generated changes below. Bundled libraries are unmodified: Architectury API (LGPL-3.0) and Fabric API (Apache-2.0).
+          NOTES
+          flags="--latest"
+          [ "${{ inputs.prerelease }}" = "true" ] && flags="--prerelease --latest=false"
+          gh release create "v$V" dist/* --target "$(git rev-parse HEAD)" \
+            --title "FairyCraft $V" --notes-file notes.md --generate-notes $flags

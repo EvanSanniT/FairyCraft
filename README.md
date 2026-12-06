@@ -2,9 +2,15 @@
 
 FairyCraft is a Fairy Tail inspired Minecraft modpack and server. Current release: **0.8.0, The Magnolia Guild Ledger**, a Minecraft Java 1.21.1 RPG for NeoForge 21.1.268. Bind one school, practice its fixed techniques, and share contracts with a player-run guild.
 
+<p align="center">
+  <img src="magic-update/mage-hud.png" width="49%" alt="In-game mage HUD showing school, level, mana and Jewel">
+  <img src="docs/magic/media/concept/01_ice_make_lance.png" width="49%" alt="Concept mockup of Ice-Make: Lance">
+</p>
+<p align="center"><sub>Left: the mage HUD in game (earlier build). Right: concept mockup of the planned magic style, not a screenshot.</sub></p>
+
 ## Play
 
-Download `FairyCraft-0.8.0-CurseForge.zip` from the [latest release](https://github.com/EvanSanniT/FairyCraft/releases/latest) and import it in the CurseForge desktop app under **Minecraft → Import**, then click **Play**. Everyone joining a server needs the matching build. [Server pack and all versions](https://github.com/EvanSanniT/FairyCraft/releases) · [Operator instructions](magic-update/SERVER.md)
+Download the CurseForge ZIP for your loader (`FairyCraft-<version>-NeoForge-CurseForge.zip` or `-Fabric-CurseForge.zip`) from the [latest release](https://github.com/EvanSanniT/FairyCraft/releases/latest) and import it in the CurseForge desktop app under **Minecraft → Create Custom Profile → Import**, then click **Play**. Everyone joining a server needs the same version and loader. [Server packs and all versions](https://github.com/EvanSanniT/FairyCraft/releases) · [Operator instructions](magic-update/SERVER.md)
 
 The Ledger opens on first join. Browse a tab, select a school, preview its technique, then choose **Sign the Ledger → Confirm Binding**. Escape defers enrollment. Open it again with **K** or `/ledger`. **Z** casts; hold and release it for Gray’s shield. **X** exits Demon form early. Rebind all three in Minecraft’s controls. **Motion: low** reduces embellishments and keeps the three illustrated practice beats still.
 
@@ -36,29 +42,31 @@ Return to the hall to collect. Crewmates who missed the delivery collect on thei
 
 ## Repository map
 
-This repository is the whole FairyCraft modpack. Each [release](https://github.com/EvanSanniT/FairyCraft/releases) ships every area together under one version (0.8.1, 0.8.2, … until the 1.0 final release); the areas below only say who works on what.
+This repository is the whole FairyCraft modpack. Each [release](https://github.com/EvanSanniT/FairyCraft/releases) ships every area together under one version (0.8.1, 0.8.2, … until the 1.0 final release); the table below shows where each part lives.
 
 
-| Path | What it is | Owner |
-| --- | --- | --- |
-| `common/`, `fabric/`, `neoforge/` | Shared game and rendering code, loader entrypoints and platform adapters | shared |
-| `common/src/main/java/com/arcaneguilds/magic/`, including `client/` | Schools, spells, Ledger | @EvanSanniT |
-| `common/src/main/java/com/arcaneguilds/guild/`, `port/` | Guilds, Bellwake port, jobs, Jewel | @bmichel32 |
-| `docs/magic/` | Magic research and the [Codex implementation plan](docs/magic/codex-implementation-plan.md) | @EvanSanniT |
-| `docs/guilds/`, `docs/terraforming/` | Guild and terraforming plans | @bmichel32 |
-| `.github/` | CODEOWNERS, issue template, workflows | shared |
-| [Releases](https://github.com/EvanSanniT/FairyCraft/releases) | Downloadable client and server builds (not stored in the code) | shared |
+| Path | What it is |
+| --- | --- |
+| `common/`, `fabric/`, `neoforge/` | Shared game and rendering code, loader entrypoints and platform adapters |
+| `common/src/main/java/com/arcaneguilds/magic/`, including `client/` | Schools, spells, Ledger |
+| `common/src/main/java/com/arcaneguilds/guild/`, `port/` | Guilds, Bellwake port, jobs, Jewel |
+| `docs/magic/` | Magic research and the [Codex implementation plan](docs/magic/codex-implementation-plan.md) |
+| `docs/guilds/`, `docs/terraforming/` | Guild and terraforming plans |
+| `.github/` | Issue forms, PR template, release notes config |
+| [Releases](https://github.com/EvanSanniT/FairyCraft/releases) | Downloadable client and server builds (not stored in the code) |
 
 The mod's internal id is `arcaneguilds` (its first name); FairyCraft is the pack and repository name.
 
 ## Team
 
-| Area | Owner | Tracking issue |
-| --- | --- | --- |
-| Magic: schools, spells, Ledger | [@EvanSanniT](https://github.com/EvanSanniT) | [#3](https://github.com/EvanSanniT/FairyCraft/issues/3) |
-| Guilds: guilds, Bellwake, jobs, Jewel | [@bmichel32](https://github.com/bmichel32) | [#4](https://github.com/EvanSanniT/FairyCraft/issues/4) |
-| Terraforming: terrain, worldgen | [@bmichel32](https://github.com/bmichel32) | [#5](https://github.com/EvanSanniT/FairyCraft/issues/5) |
-| Multi-loader build (NeoForge + Fabric) | Shared | [#6](https://github.com/EvanSanniT/FairyCraft/issues/6) |
+FairyCraft is built by [@EvanSanniT](https://github.com/EvanSanniT) and [@bmichel32](https://github.com/bmichel32). Nobody owns an area: each of us picks an issue by assigning ourselves on GitHub. The [project board](https://github.com/users/EvanSanniT/projects/4) shows what is to do, in progress and done.
+
+| Area | Tracking issue |
+| --- | --- |
+| Magic: schools, spells, Ledger | [#3](https://github.com/EvanSanniT/FairyCraft/issues/3) |
+| Guilds: guilds, Bellwake, jobs, Jewel | [#4](https://github.com/EvanSanniT/FairyCraft/issues/4) |
+| Terraforming: terrain, worldgen | [#5](https://github.com/EvanSanniT/FairyCraft/issues/5) |
+| Multi-loader build (NeoForge + Fabric) | [#6](https://github.com/EvanSanniT/FairyCraft/issues/6) |
 
 Branch naming, labels and review rules are in [CONTRIBUTING.md](CONTRIBUTING.md). Area docs live in [docs/magic](docs/magic), [docs/guilds](docs/guilds) and [docs/terraforming](docs/terraforming).
 

@@ -1,0 +1,20 @@
+name: Task
+description: Research, docs, cleanup or other work that is not a feature or bug
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Magic, Guilds, Terraforming, Server, Build]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What needs doing
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when

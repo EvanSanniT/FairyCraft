@@ -11,7 +11,7 @@ FairyCraft is a Fairy Tail themed Minecraft **modpack and server**: mod id `arca
 3. [`docs/magic/visual-style-guide.md`](docs/magic/visual-style-guide.md): how everything must look, sound and feel. **This is the quality bar.**
 4. [`docs/magic/vfx-specs.md`](docs/magic/vfx-specs.md): the visual and sound spec for every Phase 1 move.
 5. [`docs/magic/research/fairy-tail-reference.md`](docs/magic/research/fairy-tail-reference.md): canon names and what each spell does.
-6. [`CONTRIBUTING.md`](CONTRIBUTING.md): area owners, branch names, versions and releases.
+6. [`CONTRIBUTING.md`](CONTRIBUTING.md): areas, issue picking, branch names, versions and releases.
 
 If two documents disagree, this file wins, then the plan, then the style guide.
 
@@ -24,7 +24,7 @@ If two documents disagree, this file wins, then the plan, then the style guide.
 5. **Canon names only.** Move names come from the verified lists in the Fairy Tail reference (cells marked ✓). If a needed move has no verified canon name, stop and ask. Never invent a name.
 6. **Match the target look.** Magic must look like the *Nightmare's Fairy Tail* mod Evan shared: cel-shaded low-poly 3D magic shapes with ink outlines, glowing seals and parts, pixel particles, chunky impacts with debris, ground marks and hit pause, and keyframed cast poses (see the style guide). Recreate that style with our own code and art, and never copy its files. Do not recreate anime scenes or character likenesses.
 7. **Original assets only.** Do not copy code, textures, models, sounds or text from any other mod, including `nightmaresfairytail-*.jar` (All Rights Reserved), or from the anime itself (no ripped frames, audio or logos). Make every texture, model, particle sprite and sound yourself, or build it from vanilla Minecraft assets at runtime.
-8. **Stay in your area.** Magic is Evan's. Guilds, Bellwake and terraforming belong to the collaborator (bmichel32). Only touch their code to keep it compiling during the multiloader move, and do not change how it behaves. Add hooks they can use instead of editing their logic.
+8. **Stay in your issue's area.** Work only on the area of the issue you were given. When a step only needs to move another area's code (for example guilds or Bellwake during the multiloader move), keep it compiling and do not change how it behaves. Add hooks that area can use instead of editing its logic.
 9. **Keep saves working.** A 0.8.0 world must still load: guilds, Jewel, Bellwake chunks and the player's school all survive.
 10. **Versions.** Every release is a FairyCraft modpack release and bumps the patch number only (0.8.1, 0.8.2, …). Only Evan decides when to tag 1.0.0.
 
@@ -78,8 +78,8 @@ common/src/main/java/com/arcaneguilds/
   core/            entrypoint, registry, network, events, platform interfaces, rank
   magic/           schools, moves, casting, forms, KitRules
   magic/client/    HUD, Ledger screens, VFX toolkit, per-shape renderers, sounds
-  guild/  port/    collaborator's code (guilds, Bellwake): do not change behavior
-  world/           terraforming (collaborator)
+  guild/  port/    guilds and Bellwake: do not change behavior from magic work
+  world/           terraforming
 common/src/main/resources/
   data/arcaneguilds/magic/schools/*.json, moves/*.json, forms/*.json
   assets/arcaneguilds/textures/particle/, textures/gui/, sounds.json, sounds/, lang/
