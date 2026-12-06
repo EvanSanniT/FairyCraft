@@ -23,11 +23,12 @@ Claude (same day, after b391f52): added a `forms` bench scene (`LookScenes.Scene
 - Bench: `moves-close` catalog job; CI prints `moves-close-windup` and one `close-<move>-day-release` frame per move. Frames: project files `magic/look-l7/`.
 
 **Known limits / next ideas**
-- Forms are drawn in the body frame (feet + facing), not attached to arm bones, so the Iron Bull gauntlet stays at the arm's resting spot when the arm swings. A player render layer on both loaders would fix it.
+- Fixed since (92f97c0 to 3b39cc9): forms now attach to the rendered player through `PlayerFormLayer` on both loaders. Still to verify: Fabric reduced-motion captures and four-wearer frame cost.
+- Callouts overlap when two casters stand close together (seen on the `forms` bench).
 - The `moves-close` camera frames the flight path, so effects near the caster sit at the right edge.
 - Bench timing drifts a few ticks (real ticks pass while Mesa renders), so beats are approximate.
 
-**Next** — Show Evan the L7 frames, take his notes, open the L7 PR (base `magic/look-l6-hero`). Then the data-driven refactor of step 1.2 (#10). Note #10's `TempBlocks` conflicts with the no-terrain rule (AGENTS.md rule 10): walls are magic shapes, never blocks.
+**Next** — Finish the two checks above, then show Evan the L7 frames and take his notes. PR #34 (base `magic/look-l6-hero`) is already open. Then the data-driven refactor of step 1.2 (#10). Note #10's `TempBlocks` conflicts with the no-terrain rule (AGENTS.md rule 10): walls are magic shapes, never blocks.
 
 **Tests** — 2026-12-06 local: plain fx core JUnit 49/49. Game-side code is only compiled on GitHub (sandbox cannot reach Maven).
 
