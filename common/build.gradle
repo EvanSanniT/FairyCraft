@@ -1,0 +1,20 @@
+architectury { common('fabric', 'neoforge') }
+dependencies {
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "dev.architectury:architectury:${architectury_api_version}"
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+}
+test { useJUnitPlatform() }
+tasks.register('checkCommonImports') {
+    def sources = files(sourceSets.main.allJava, sourceSets.test.allJava)
+    inputs.files(sources)
+    doLast {
+        sources.each { file ->
+            if (file.text =~ /\bnet\.(?:neoforged|fabricmc)\./) {
+                throw new GradleException("Loader dependency in common: ${file}")
+            }
+        }
+    }
+}
+check.dependsOn checkCommonImports

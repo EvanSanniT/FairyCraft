@@ -1,0 +1,55 @@
+package com.arcaneguilds.core.event;
+
+import com.arcaneguilds.core.command.ModCommands;
+import com.arcaneguilds.core.network.ModNetwork;
+import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.guild.GuildData;
+import com.arcaneguilds.magic.MagicData;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+
+public final class CommonEvents {
+
+    private CommonEvents() {}
+
+    public static void login(ServerPlayer p) {
+        ModNetwork.sync(p);
+        if (!PlayerStore.INSTANCE.magic(p).hasChosen()) {
+            ModNetwork.openChoiceScreen(p);
+        }
+
+        PlayerStore.INSTANCE.refreshName(p);
+    }
+
+    public static void tick(ServerPlayer p) {
+        if (p.tickCount % 20 != 0) return;
+        MagicData d = PlayerStore.INSTANCE.magic(p);
+        if (d.hasChosen()
+                && d.mana() < d.maxMana()
+                && p.server.overworld().getGameTime() >= d.regenAfter) {
+            d.regen(6);
+            ModNetwork.sync(p);
+        }
+    }
+
+    public static Component displayName(ServerPlayer p, Component original) {
+        var guild = GuildData.get(p.server).of(p.getUUID());
+        return guild == null
+                ? original
+                : ModCommands.tag(guild)
+                        .append(" ")
+                        .append(
+                                original == null
+                                        ? Component.literal(p.getGameProfile().getName())
+                                        : original);
+    }
+
+    public static boolean friendlyFire(
+            net.minecraft.world.entity.Entity victim, net.minecraft.world.entity.Entity source) {
+        return victim instanceof ServerPlayer p
+                && source instanceof ServerPlayer ally
+                && p != ally
+                && GuildData.get(p.server).sameGuild(p.getUUID(), ally.getUUID());
+    }
+}

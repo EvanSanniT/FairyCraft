@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "arcaneguilds",
+  "name": "Arcane Guilds",
+  "version": "${version}",
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.arcaneguilds.fabric.FabricFairyCraft"],
+    "client": ["com.arcaneguilds.fabric.FabricClient"]
+  },
+  "mixins": ["arcaneguilds.fabric.mixins.json"],
+  "depends": {
+    "minecraft": "1.21.1", "java": ">=21", "fabricloader": ">=0.16.14",
+    "architectury": ">=13.0.8 <14", "fabric-api": ">=0.116.19"
+  }
+}

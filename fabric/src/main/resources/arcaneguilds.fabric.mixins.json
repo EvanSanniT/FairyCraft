@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "package": "com.arcaneguilds.fabric.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "EntitySaveMixin",
+    "ServerTickMixin",
+    "DamageMixin",
+    "StoredEncounterMixin",
+    "GuildNameMixin",
+    "GuildTabMixin"
+  ],
+  "client": [
+    "HandMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
