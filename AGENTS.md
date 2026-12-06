@@ -17,7 +17,7 @@ If two documents disagree, this file wins, then the plan, then the style guide.
 
 ## 2. Hard rules (never break these)
 
-1. **Ask Evan before pushing to `main`.** Merging into `main`, tags, GitHub Releases, issues, labels and changes to anyone else's branch all need his yes first. When a step is ready, stop and show him a summary, the test results and the screenshots or recording (section 5). **One standing exception (Evan approved it):** you must commit and push work-in-progress checkpoints to the step's own work branch without asking, so the work survives if you stop midway (section 3a). Never force-push `main`, and never merge your own work branch.
+1. **Ask Evan before pushing to `main`.** Merging into `main`, tags, releases (the `releases/` folder, the Release workflow, GitHub Releases), closing issues, labels and changes to anyone else's branch all need his yes first. When a step is ready, stop and show him a summary, the test results and the screenshots or recording (section 5). **One standing exception (Evan approved it):** you must commit and push work-in-progress checkpoints to the step's own work branch without asking, so the work survives if you stop midway (section 3a). Never force-push `main`, and never merge your own work branch.
 2. **Follow the phases in order.** Phase 1 is every non-Lost magic a player can pick at the start, each with two moves, plus a server ready to host. Phase 2 is progression and combos. Phase 3 is Lost Magic and power-up transformations. Do not start a later phase, or a later step, until the current one is done and Evan has approved it.
 3. **Two-move kits.** Every school starts with exactly two moves: slot 1 is a single-target DPS move, and slot 2 is either an AoE move or a defensive move. The `KitRules` validator enforces this. Do not weaken it.
 4. **Both loaders.** All gameplay and rendering code lives in `common` and is compiled against vanilla Minecraft plus Architectury API. No `net.neoforged` or `net.fabricmc` import may appear in `common`. Loader-specific code goes in `neoforge/` or `fabric/` behind an interface.
@@ -71,6 +71,29 @@ Any agent (Codex, ChatGPT or Claude) resuming the work does this:
 5. Continue from **Next**, keep checkpointing to the same branch, and keep `HANDOFF.md` current.
 6. When the step's definition of done passes, report to Evan with the section 7 template and wait for his yes before it goes to `main`.
 
+## 3c. How the GitHub repo is organized (same for every agent)
+
+Claude and Codex both work from this setup, so either one can pick up when the other runs out of usage.
+
+- **Issues = the to-do list.** Each plan step has a GitHub issue. Nobody owns an area, and issues are not pre-assigned. Evan and Brad (`bmichel32`) pick one by assigning themselves. As an agent, work on the issue Evan names. Don't assign or unassign people yourself.
+
+  | Plan step | Issue | Branch |
+  | --- | --- | --- |
+  | 1.1 Multiloader build | #6 (merged in 0.8.1; Evan closes it after testing) | `build/step-1.1-multiloader` |
+  | 1.2 Data-driven moves and kit rule | #10 | `magic/step-1.2-kit-rule` |
+  | 1.3 Two-move kits for the 11 schools | #11 | `magic/step-1.3-existing-kits` |
+  | 1.4 The 9 remaining starting schools | #12 | `magic/step-1.4-new-schools` |
+  | 1.5 Server ready to host | #22 | `server/step-1.5-hosting` |
+  | Phase 2 / Phase 3 | #13 / #14 | `magic/step-2.n-…` / `magic/step-3.n-…` |
+
+  Guilds (#4, #15–#18) and terraforming (#5, #19–#21) issues are Brad's areas of work. Only touch that code when a step says so.
+- **Labels:** `area:magic|guilds|terraforming|server|build`, `type:feature|bug|research|docs`, `priority:high`, `good first task`, `blocked`.
+- **Board:** [FairyCraft Roadmap](https://github.com/users/EvanSanniT/projects/4) has the columns Backlog → Ready → In progress → In review → Done. New issues land in Backlog automatically, closed ones move to Done, and the Magic, Guilds, Terraforming and By release tabs filter it. Your report tells Evan which column the issue belongs in now.
+- **Pull requests:** open one from the step branch when the step is ready for review, and fill in the PR template (`Closes #<issue>` plus the checklist). One step per PR. Evan merges, or tells an agent to.
+- **New issues:** use the Bug, Feature or Task form and pick an Area.
+- **Releases live in the `releases/` folder.** Every downloadable build is in `releases/<version>/`: the mod JARs, a CurseForge ZIP and a server ZIP for each loader. [`releases/README.md`](releases/README.md) marks the latest. This is where Evan and players download from. Never hand-copy builds there. To publish (only after Evan's yes), bump `mod_version` in `gradle.properties` by one patch number (0.8.1 → 0.8.2), merge that to `main`, then run **Actions → Release**. It builds both loaders on GitHub, commits `releases/<version>/`, updates "Latest", and also creates a GitHub Release copy.
+- **If your sandbox can't build** (Gradle can't reach the NeoForge, Fabric or Architectury Maven servers), say so in `HANDOFF.md` under **Tests**. Push the branch, and ask Evan to run the build on his computer or through GitHub Actions. Never report a build as passing when you could not run it.
+
 ## 4. Repository map (after build step 1.1)
 
 ```
@@ -86,6 +109,8 @@ common/src/main/resources/
 fabric/   neoforge/   loader entrypoints and services
 server/   start scripts, backup script, example config, server README
 tools/art/  source art (SVG circles, sprite sources) and scripts that export PNGs
+releases/   every downloadable build, one folder per version (written by Actions → Release)
+.github/    issue forms, PR template, release-notes config, Release workflow
 ```
 
 ## 5. Visual verification (required for anything players can see)
@@ -117,9 +142,10 @@ Tests: build ✓/✗, JUnit n/n, GameTests n/n, Fabric client ✓/✗, NeoForge 
 Visual check: <screenshots/clip list>; reduced motion ✓/✗; frame cost +x ms
 Open issues: <anything not done, any canon name you could not verify>
 Work branch: <branch name> @ <last commit>
+Issue / PR: #<issue> / #<pr> (board column: <column>)
 Ready to merge to main? Waiting for Evan's yes.
 ```
 
 ## 8. Prompt Evan can paste to start a session
 
-> You are implementing FairyCraft. Read AGENTS.md fully, then the files it lists, in order. We are on **Phase <n>, step <n.n>: <title>**. Work at high effort. Follow the step loop in AGENTS.md section 3, meet the visual style guide and the vfx spec for every move you touch, and work on a step branch with frequent pushed checkpoints and a HANDOFF.md (section 3a). If a branch for this step already exists, resume it (section 3b). Do not push to main, merge, tag or release: when you are done, report with the template in section 7 and wait for my yes.
+> You are implementing FairyCraft. Read AGENTS.md fully, then the files it lists, in order. We are on **Phase <n>, step <n.n>: <title>** (issue #<n>). Work at high effort. Follow the step loop in AGENTS.md section 3, meet the visual style guide and the vfx spec for every move you touch, and work on a step branch with frequent pushed checkpoints and a HANDOFF.md (section 3a). If a branch for this step already exists, resume it (section 3b). Do not push to main, merge, tag or release: when you are done, report with the template in section 7 and wait for my yes.
