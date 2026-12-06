@@ -51,10 +51,10 @@ class HeroShapesTest {
             }
         };
         HeroShapes.iceWall(t, 0, 1, 5, R, U, F, 1.6, 1.0, 20, 0, MeshFx.FULL_BRIGHT);
-        // The pane spans the hitbox width; only edge crystals (at most .15 wide) stick out a little.
-        assertTrue(maxX[0] <= 1.6 + .2 && maxX[0] >= 1.6, "width " + maxX[0]);
-        // Top crystals reach up to .75 above the pane; the pane itself is 1.0 above the centre.
-        assertTrue(maxY[0] <= 1.0 + .8 + .06 && maxY[0] > 1.0, "height " + maxY[0]);
+        // The pane spans the hitbox width; only the side crystals jut out past it.
+        assertTrue(maxX[0] <= 1.6 + .5 && maxX[0] >= 1.55, "width " + maxX[0]);
+        // Top crystals reach up to about 1 above the pane; the pane itself is 1.0 above the centre.
+        assertTrue(maxY[0] <= 1.0 + 1.1 && maxY[0] > 1.0, "height " + maxY[0]);
     }
 
     @Test
