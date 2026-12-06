@@ -84,7 +84,8 @@ public class LedgerTests {
                 });
     }
 
-    @GameTest(template = "empty", batch = "guard")
+    // skyAccess: the wall is over 2 blocks tall and would hit the test's barrier ceiling.
+    @GameTest(template = "empty", batch = "guard", skyAccess = true)
     public static void shieldInterceptsTwoArrows(GameTestHelper h) {
         var p = mage(h, School.ICE_MAKE);
         p.setYRot(0);
@@ -318,7 +319,7 @@ public class LedgerTests {
                 });
     }
 
-    @GameTest(template = "empty", batch = "tap_cover")
+    @GameTest(template = "empty", batch = "tap_cover", skyAccess = true)
     public static void tapLeavesOuterLaneOpen(GameTestHelper h) {
         var p = mage(h, School.ICE_MAKE);
         p.setYRot(0);
