@@ -68,6 +68,17 @@ final class AutoBench {
     private static void tick(Minecraft mc) {
         ticks++;
         if (mc.screen instanceof PauseScreen) mc.setScreen(null);
+        if (running()) {
+            // A new player is offered the school picker; the bench needs a clear view.
+            ClientPayloads.open = false;
+            if (mc.screen != null) {
+                log("closing " + mc.screen.getClass().getSimpleName());
+                mc.setScreen(null);
+            }
+        }
+        if (ticks % 600 == 0)
+            log("tick " + ticks + ", stage " + stage + ", fps " + mc.getFps()
+                    + (job != null ? ", job " + job.name + ", capturing " + LookBench.capturing() : ""));
         switch (stage) {
             case TITLE -> {
                 if (mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen) {
@@ -119,8 +130,11 @@ final class AutoBench {
 
     private static void run(Minecraft mc) {
         if (job != null && started) {
-            if (LookBench.capturing()) return;
-            log("finished " + job.name);
+            if (LookBench.capturing() && --wait > 0) return;
+            if (LookBench.capturing()) {
+                log("gave up on " + job.name + " (no progress)");
+                LookBench.reset();
+            } else log("finished " + job.name);
             job = null;
         }
         if (job == null) {
@@ -138,6 +152,7 @@ final class AutoBench {
         log("capturing " + job.name);
         job.start.run();
         started = true;
+        wait = 20 * 60 * 8; // watchdog: eight minutes per job
     }
 
     private static void camera(Minecraft mc, String preset) {

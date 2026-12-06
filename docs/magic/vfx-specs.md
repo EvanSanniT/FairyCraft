@@ -90,7 +90,7 @@ The visual, timing and sound spec for all 40 starting moves (20 schools × 2). R
 
 **Iron Rock Wall** (slot 2, defensive)
 - Inspired by: rock slabs rise from the ground to block attacks.
-- Beats: C 3 (ground circle where the wall will be) / W 4 (a ground crack line traces the 5×3 footprint) / R 4 (the wall rises from the ground with dust and a camera shake within 6 blocks) / T 120 (temporary `iron_rock` blocks with an ore-glint texture, which crack as they near expiry) / I 10 (they crumble downward into dust).
+- Beats: C 3 (ground circle where the wall will be) / W 4 (a ground crack line traces the 5×3 footprint) / R 4 (the wall rises from the ground with dust and a camera shake within 6 blocks) / T 120 (a MeshFx stone wall with ore-glint seams and a server-side hitbox, never real blocks; it cracks as it nears expiry) / I 10 (they crumble downward into dust).
 - Sound: rise `block.stone.place` ×3 staggered + `block.anvil.land` p0.6 quiet; crumble `block.stone.break` p0.7.
 - Looks right when: the wall rises rather than popping in, blocks projectiles, and crumbles at the end without leaving any blocks.
 

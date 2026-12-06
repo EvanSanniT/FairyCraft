@@ -115,7 +115,7 @@ Extend the move JSON `visual` block to drive this:
 
 - **Projectile, summon and form models:** original low-poly meshes in the `MeshFx` format, cel-shaded with ink outlines and glow parts. For example, an ice lance is a six-sided crystal with a pale lit face, a blue shade face and a dark outline, and Leo's summon is a golden lion spirit built from faceted cel-shaded parts with a glowing mane. Keep shapes bold and readable at Minecraft scale, roughly 50 to 400 faces each.
 - **Holder items** (keys, deck, guns, staves, sword, dolls): 16×16 pixel-art item textures with a 2-frame shimmer. Each has its own original design in the school palette and looks like a modded Minecraft item.
-- **Walls and terrain effects:** temporary blocks with custom textures (`shaped_ice`, `iron_rock`, `letter_wall`, `rune_barrier`). Each has a translucent or emissive layer, cracks as it nears expiry, and breaks with a particle burst, never just disappearing.
+- **Walls and terrain effects:** MeshFx shapes, never blocks (magic never changes terrain, AGENTS.md rule 10): `wall` and `slab` parts in the element's material, with a server-side hitbox that blocks mobs and projectiles. Each has a translucent or glowing layer, cracks as it nears expiry, and breaks with a particle burst, never just disappearing. Frost, scorch and cracks on the ground are decals.
 
 ## 8. HUD, Ledger and UI
 

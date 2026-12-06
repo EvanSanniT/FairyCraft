@@ -19,6 +19,7 @@ Concept renders are in [`media/look-update/`](media/look-update/). They come fro
 3. **Every move, every phase.** All 40 Phase 1 moves, and later the Phase 2 and Phase 3 moves, are built on this toolkit.
 4. **Everyone nearby sees every spell.** Effects are drawn by every player's game within 64 blocks, from one small cast message. Only screen shake, FOV kick and the HUD are personal to one player.
 5. **Original assets only**, as AGENTS.md requires.
+6. **Magic hits mobs, never terrain** (Evan, 2026-12-06). Moves affect mobs (and players with PvP on) but never break, place or replace blocks. Walls are shapes with hitboxes; world reactions are decals.
 
 First particle set (drawn for the renders, redraw at final quality in L3): ice glint, frost flake, ice shard, purple flame, gold ember, rune, rock chip, dust puff, ore spark, demon wisp, dark star. See [`media/look-update/particle-sheet.webp`](media/look-update/particle-sheet.webp). `00_shield_0.8.1.webp` is a redraw of what 0.8.1 renders today, for comparison.
 

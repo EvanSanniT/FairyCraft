@@ -71,7 +71,7 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - name: Headless OpenGL
-        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils imagemagick
       - name: Client options for an unattended run
         run: |
           mkdir -p ${{ matrix.loader }}/run-bench
@@ -94,8 +94,20 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
           MESA_GL_VERSION_OVERRIDE: '4.5'
         run: |
-          timeout 30m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :${{ matrix.loader }}:runBenchClient --no-daemon
+          timeout 25m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :${{ matrix.loader }}:runBenchClient --no-daemon
           test -f ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto/DONE
+      - name: Contact sheets in the log (for agents that cannot download artifacts)
+        if: always()
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto 2>/dev/null || exit 0
+          sheet() { # name, files...
+            n=$1; shift; [ $# -gt 0 ] || return 0
+            montage "$@" -tile 5x -geometry 512x288+2+2 -quality 80 /tmp/$n.jpg
+            echo "=====FCIMG $n====="; base64 -w0 /tmp/$n.jpg; echo; echo "=====END $n====="
+          }
+          for d in lance-side lance-caster lance-ten shapes; do sheet $d $(ls $d/*.png 2>/dev/null); done
+          sheet moves-release $(ls moves-side/*-day-release.png 2>/dev/null)
+          sheet moves-night $(ls moves-side/*-night-impact.png 2>/dev/null)
       - name: Bench screenshots
         if: always()
         uses: actions/upload-artifact@v4
