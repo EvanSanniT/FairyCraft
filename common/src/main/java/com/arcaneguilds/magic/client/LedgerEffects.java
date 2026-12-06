@@ -126,6 +126,10 @@ public final class LedgerEffects {
         return Math.floorMod(seed >> 3, 7) / 7.0;
     }
 
+    private static double rainSide(long seed) {
+        return Math.floorMod(seed * 0x9E3779B97F4A7C15L >>> 40, 1000) / 1000.0;
+    }
+
     /** Moves whose strike travels, so they get trail particles and a miss puff. */
     private static boolean projectile(Move m) {
         return m == Move.PURPLE_RAIN || m == Move.TORNADO_SHOT || m == Move.HOMING_SHOT
@@ -153,7 +157,8 @@ public final class LedgerEffects {
                 double s = HeroShapes.rainProgress(u, rainLag(seed));
                 if (s <= 0) continue;
                 HeroShapes.rainArc(t.a.x, t.a.y, t.a.z, t.b.x, t.b.y, t.b.z,
-                        HeroShapes.rainLift(dir.length(), rainVary(seed)), s, RAIN_POS, RAIN_DIR);
+                        HeroShapes.rainLift(dir.length(), rainVary(seed)),
+                        HeroShapes.rainSplay(dir.length(), rainSide(seed)), s, RAIN_POS, RAIN_DIR);
                 MagicFx.travel(t.move, t.owner, t.stamp, new Vec3(RAIN_POS[0], RAIN_POS[1], RAIN_POS[2]),
                         new Vec3(RAIN_DIR[0], RAIN_DIR[1], RAIN_DIR[2]));
                 continue;
@@ -752,7 +757,8 @@ public final class LedgerEffects {
                     double s = HeroShapes.rainProgress(u, rainLag(seed));
                     Vec3 o = m.origin(), end = m.at(0, 0, len);
                     HeroShapes.rainBolt(m.canvas(), o.x, o.y, o.z, end.x, end.y, end.z,
-                            HeroShapes.rainLift(len, rainVary(seed)), s, u * t.duration, seed, m.canvas().light());
+                            HeroShapes.rainLift(len, rainVary(seed)), HeroShapes.rainSplay(len, rainSide(seed)), s,
+                            u * t.duration, seed, m.canvas().light());
                     break;
                 }
                 double d = .28;

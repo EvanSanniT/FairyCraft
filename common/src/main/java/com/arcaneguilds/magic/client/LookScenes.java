@@ -239,6 +239,8 @@ final class LookScenes {
     private static final int[][] HERO_STAGE = {{6, -1, -1, 0, -1}, {14, 2, -1, 0, -1}, {17, 5, 0, 1, -1},
         {21, 9, 4, 1, -1}, {-1, -1, 10, 1, 3}};
     private static int heroAge = -1, heroBeat = -2;
+    /** Bench: when 0 to 2, only that hero caster stands and casts (a close-up of one move). */
+    static int heroOnly = -1;
 
     static void removeHeroes() {
         var level = net.minecraft.client.Minecraft.getInstance().level;
@@ -255,6 +257,7 @@ final class LookScenes {
         var level = net.minecraft.client.Minecraft.getInstance().level;
         if (level == null) return;
         for (int k = 0; k < HEROES.length; k++) {
+            if (heroOnly >= 0 && k != heroOnly) continue;
             if (HEROES[k] != null && HEROES[k].level() == level && !HEROES[k].isRemoved()) continue;
             var profile = new com.mojang.authlib.GameProfile(
                     java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-hero-" + k).getBytes()), "Hero" + (k + 1));

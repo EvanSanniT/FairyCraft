@@ -170,18 +170,42 @@ public final class HeroShapes {
 
     /** Arc height for a bolt flying {@code len} blocks; {@code vary} in [0, 1) per bolt. */
     public static double rainLift(double len, double vary) {
-        return Math.min(2.4, .2 * len + .4) * (.8 + .4 * vary);
+        return Math.min(2.4, .2 * len + .4) * (.6 + .8 * vary);
+    }
+
+    /** Sideways splay at the middle of the flight, in blocks; {@code vary} in [0, 1) per bolt. */
+    public static double rainSplay(double len, double vary) {
+        return Math.min(1.1, .1 * len + .2) * (vary * 2 - 1);
     }
 
     /** The point at progress {@code s} from a to b, {@code lift} above the chord at the middle; and its unit heading. */
     public static void rainArc(double ax, double ay, double az, double bx, double by, double bz, double lift, double s,
                                double[] pos, double[] dir) {
+        rainArc(ax, ay, az, bx, by, bz, lift, 0, s, pos, dir);
+    }
+
+    /**
+     * As above, also bowing {@code splay} blocks sideways at the middle, so a volley fans out like a
+     * shower and closes back onto its targets.
+     */
+    public static void rainArc(double ax, double ay, double az, double bx, double by, double bz, double lift,
+                               double splay, double s, double[] pos, double[] dir) {
         double h = 4 * s * (1 - s), dh = 4 * (1 - 2 * s);
-        pos[0] = ax + (bx - ax) * s;
+        // Horizontal side axis of the chord.
+        double cx = bz - az, cz = -(bx - ax), cl = Math.sqrt(cx * cx + cz * cz);
+        if (cl < 1e-9) {
+            cx = 1;
+            cz = 0;
+            cl = 1;
+        }
+        cx /= cl;
+        cz /= cl;
+        pos[0] = ax + (bx - ax) * s + cx * splay * h;
         pos[1] = ay + (by - ay) * s + lift * h;
-        pos[2] = az + (bz - az) * s;
+        pos[2] = az + (bz - az) * s + cz * splay * h;
         if (dir == null) return;
-        double dx = bx - ax, dy = by - ay + lift * dh, dz = bz - az, l = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        double dx = bx - ax + cx * splay * dh, dy = by - ay + lift * dh, dz = bz - az + cz * splay * dh,
+                l = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (l < 1e-9) {
             dir[0] = 0;
             dir[1] = 0;
@@ -200,20 +224,20 @@ public final class HeroShapes {
      * ribbon and a thin gold core ribbon that follow the curve behind it.
      */
     public static void rainBolt(FxTarget out, double ax, double ay, double az, double bx, double by, double bz,
-                                double lift, double s, double age, long seed, int light) {
+                                double lift, double splay, double s, double age, long seed, int light) {
         if (s <= 0 || s >= 1) return;
         double len = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay) + (bz - az) * (bz - az)) + lift;
         double back = Math.min(s, 2.2 / Math.max(len, .5));
         int n = Trails.TRAIL_POINTS;
         for (int i = 0; i < n; i++) {
-            rainArc(ax, ay, az, bx, by, bz, lift, s - back * i / (n - 1), RP, null);
+            rainArc(ax, ay, az, bx, by, bz, lift, splay, s - back * i / (n - 1), RP, null);
             RAIN_TRAIL[i * 3] = RP[0];
             RAIN_TRAIL[i * 3 + 1] = RP[1];
             RAIN_TRAIL[i * 3 + 2] = RP[2];
         }
-        Trails.ribbon(RAIN_TRAIL, n, .34, 0xB04BFF, .75f, out.glow());
-        Trails.ribbon(RAIN_TRAIL, n, .1, 0xFFD087, .9f, out.glow());
-        rainArc(ax, ay, az, bx, by, bz, lift, s, RP, BOLT_DIR);
+        Trails.ribbon(RAIN_TRAIL, n, .42, 0xB04BFF, .85f, out.glow());
+        Trails.ribbon(RAIN_TRAIL, n, .12, 0xFFD087, .95f, out.glow());
+        rainArc(ax, ay, az, bx, by, bz, lift, splay, s, RP, BOLT_DIR);
         purpleBolt(out, RP[0], RP[1], RP[2], BOLT_DIR, age, seed, light);
     }
 

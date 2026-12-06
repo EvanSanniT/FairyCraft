@@ -131,6 +131,12 @@ final class AutoBench {
         jobs.add(new Job("impact-close", "impact", () -> LookBench.show(LookScenes.Scene.IMPACT, root.resolve("impact-close"))));
         jobs.add(new Job("hero", "herocam", () -> LookBench.show(LookScenes.Scene.HERO, root.resolve("hero"))));
         jobs.add(new Job("hero-front", "poses", () -> LookBench.show(LookScenes.Scene.HERO, root.resolve("hero-front"))));
+        // Purple Rain alone, side on, so the volley's arcs read without the other two moves.
+        jobs.add(new Job("rain", "side", () -> {
+            LookScenes.removeHeroes();
+            LookScenes.heroOnly = 1;
+            LookBench.show(LookScenes.Scene.HERO, root.resolve("rain"));
+        }));
         jobs.add(new Job("shapes", "front", () -> LookBench.show(LookScenes.Scene.SHAPES, root.resolve("shapes"))));
         jobs.add(new Job("moves-side", "side", () -> LookBench.catalog(root.resolve("moves-side"))));
         // Last, because it clears the dummies so all five casters stand in one clear row.
@@ -154,6 +160,8 @@ final class AutoBench {
             state.putInt("cooldown", 160); // counts down through the captures, so the sweep shows
             ClientPayloads.state = state;
             ClientPayloads.syncedAt = mc.level.getGameTime();
+            LookScenes.removeHeroes();
+            LookScenes.heroOnly = -1;
             LookBench.keepHud = true;
             LookBench.show(LookScenes.Scene.HERO, root.resolve("hud"));
         }));
