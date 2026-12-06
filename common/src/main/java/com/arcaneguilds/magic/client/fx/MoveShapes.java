@@ -45,7 +45,7 @@ public final class MoveShapes {
             Z = new double[3];
 
     /** A fixed pseudo-random number in [0, 1) for (index, salt). */
-    static double hash(long i, int salt) {
+    public static double hash(long i, int salt) {
         long h = (i * 31L + salt) * 0x9E3779B97F4A7C15L;
         h ^= h >>> 31;
         h *= 0xBF58476D1CE4E5B9L;
