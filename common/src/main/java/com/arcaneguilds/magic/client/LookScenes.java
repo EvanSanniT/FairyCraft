@@ -291,8 +291,8 @@ final class LookScenes {
             if (st[0] >= 0) LedgerEffects.benchReceive(fx(m, "tell", id, eye, target, 40, 1, poseStamp), st[0]);
             if (st[1] >= 0) {
                 if (m == com.arcaneguilds.magic.Move.ICE_MAKE_SHIELD) {
-                    Vec3 center = c.position().add(0, 1.05, 1.6);
-                    LedgerEffects.benchReceive(fx(m, "guard", id, center, center.add(0, 0, 1), 45, 1.3, poseStamp), st[1]);
+                    Vec3 center = c.position().add(0, com.arcaneguilds.magic.IceGuard.LIFT, com.arcaneguilds.magic.IceGuard.REACH);
+                    LedgerEffects.benchReceive(fx(m, "guard", id, center, center.add(0, 0, 1), 45, com.arcaneguilds.magic.IceGuard.WIDE, poseStamp), st[1]);
                 } else if (m == com.arcaneguilds.magic.Move.PURPLE_RAIN) {
                     for (int i = -2; i <= 2; i++)
                         // Same fan as the server: 0.105 rad between bolts.
@@ -303,13 +303,13 @@ final class LookScenes {
             if (m == com.arcaneguilds.magic.Move.PURPLE_RAIN && st[2] >= 0)
                 ImpactFx.hit(m, dummy, false, st[2]);
             if (m == com.arcaneguilds.magic.Move.ICE_MAKE_SHIELD) {
-                Vec3 center = c.position().add(0, 1.05, 1.6);
+                Vec3 center = c.position().add(0, com.arcaneguilds.magic.IceGuard.LIFT, com.arcaneguilds.magic.IceGuard.REACH);
                 if (st[3] > 0 && st[1] < 0 && st[4] < 0)
-                    LedgerEffects.benchReceive(fx(m, "guard", id, center, center.add(0, 0, 1), 45, 1.3, poseStamp), 8);
+                    LedgerEffects.benchReceive(fx(m, "guard", id, center, center.add(0, 0, 1), 45, com.arcaneguilds.magic.IceGuard.WIDE, poseStamp), 8);
                 for (int h = 0; h < st[3]; h++)
                     LedgerEffects.benchReceive(fx(m, "clash", id, center.add(.3, .2, 0), center.add(.3, .2, 1), 1, 1, poseStamp), 0);
                 if (st[4] >= 0) {
-                    LedgerEffects.benchReceive(fx(m, "guard", id, center, center.add(0, 0, 1), 45, 1.3, poseStamp), 20);
+                    LedgerEffects.benchReceive(fx(m, "guard", id, center, center.add(0, 0, 1), 45, com.arcaneguilds.magic.IceGuard.WIDE, poseStamp), 20);
                     LedgerEffects.benchReceive(fx(m, "end", id, center, center.add(0, 0, 1), 2, 1, poseStamp), 0);
                     for (int i = 0; i < st[4]; i++) ImpactFx.tickDebrisForBench();
                 }

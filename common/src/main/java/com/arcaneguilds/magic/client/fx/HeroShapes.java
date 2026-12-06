@@ -2,7 +2,7 @@ package com.arcaneguilds.magic.client.fx;
 
 /**
  * L6 hero slice: the three moves rebuilt to final quality, one per kind of move. Ice-Make: Shield
- * (defensive) is a translucent crystal flower that snaps open, shimmers, cracks after a hit and
+ * (defensive) is a floating ice wall that forms, bobs, shimmers, cracks after a hit and
  * shatters; Purple Rain (single target) is a stream of violet fireballs with gold cores and
  * flickering flame tongues; Soul Extinctor (beam and blast) is a black orb with a violet rim, a
  * black-cored beam and a dome blast. Pure geometry: positions are relative to the camera.
@@ -11,9 +11,8 @@ public final class HeroShapes {
     private HeroShapes() {}
 
     private static final FxPose POSE = new FxPose();
-    private static final double[] X = new double[3], Y = new double[3], Z = new double[3];
 
-    /** Ease-out-back from 0 to 1 over {@code ticks}: the snap of the flower opening. */
+    /** Ease-out-back from 0 to 1 over {@code ticks}: the snap of a shape forming. */
     public static double snap(double age, double ticks) {
         double u = Math.clamp(age / ticks, 0, 1) - 1;
         return 1 + 2.7 * u * u * u + 1.7 * u * u;
@@ -21,74 +20,114 @@ public final class HeroShapes {
 
     // ---- Ice-Make: Shield ----
 
-    public static final int PETALS = 12;
     /** Shield ink cracks: dark, thin. */
     public static final int CRACK = 0xFF1B2E44;
+    /** Crystals along the wall's top and bottom edges. */
+    public static final int EDGE_CRYSTALS = 9;
 
     /**
-     * The crystal flower in the plane spanned by {@code right} and {@code up}, facing {@code fwd},
-     * {@code radius} wide and {@code height} tall. {@code age} in ticks since it opened; {@code cracks}
-     * = hits taken (0, 1 or more). Petals alternate two ice tones, with a shimmer sweeping round every
-     * 10 ticks and a glowing crystal heart.
+     * The floating ice wall in the plane spanned by {@code right} and {@code up}, facing {@code fwd}:
+     * {@code 2 * halfWidth} wide and {@code 2 * halfHeight} tall around the origin. A thick clear pane
+     * with facet lines, jagged crystals along the top and icicles hanging from the bottom, bobbing
+     * gently in the air. {@code age} in ticks since it formed; {@code cracks} = hits taken. A shimmer
+     * sweeps across every 12 ticks.
      */
-    public static void shieldFlower(FxTarget out, double ox, double oy, double oz, double[] right, double[] up,
-                                    double[] fwd, double radius, double height, double age, int cracks, int light) {
-        double open = snap(age, 3);
+    public static void iceWall(FxTarget out, double ox, double oy, double oz, double[] right, double[] up,
+                               double[] fwd, double halfWidth, double halfHeight, double age, int cracks, int light) {
+        double open = snap(age, 4);
         if (open <= 0.01) return;
         Materials.Material mat = Materials.ICE_GLASS;
-        double shimmerAngle = (age % 10) / 10 * Math.PI * 2;
-        FxMesh petal = Primitives.petal(1, .62, .12);
-        for (int i = 0; i < PETALS; i++) {
-            double c = (i + .5) * Math.PI * 2 / PETALS;
-            double cx = Math.cos(c), cy = Math.sin(c);
-            // Petal length reaches the ellipse radius x height at this angle.
-            double len = 1 / Math.sqrt((cx / radius) * (cx / radius) + (cy / height) * (cy / height));
-            for (int k = 0; k < 3; k++) {
-                Y[k] = right[k] * cx + up[k] * cy; // radial
-                X[k] = -right[k] * cy + up[k] * cx; // tangent
-                Z[k] = fwd[k];
-            }
-            double s = len * open * (i % 2 == 0 ? 1 : .9);
-            double push = (i % 2 == 0 ? .02 : .06);
-            POSE.origin(ox + fwd[0] * push, oy + fwd[1] * push, oz + fwd[2] * push).axes(X, Y, Z)
-                    .scale(s * .75, s, s * .9);
-            int lit = Materials.argb(mat.alpha(), i % 2 == 0 ? mat.lit() : 0x7CD6F2);
-            int shade = Materials.argb(mat.alpha(), mat.shade());
-            MeshFx.body(petal, POSE, mat.tile(), lit, shade, light, out.translucent());
-            MeshFx.outline(petal, POSE, MeshFx.outlineWidth(mat.outline(), POSE), Materials.INK, out.ink());
-            double d = Math.abs(Math.IEEEremainder(c - shimmerAngle, Math.PI * 2));
-            if (d < .7) MeshFx.glow(petal, POSE, Materials.argb((float) (.35 * (1 - d / .7)), 0xE7FAFF), out.glow());
-            if (cracks > 0 && (i * 7 + cracks) % 3 != 0) crack(out, i, cracks, len * open);
+        double bob = .05 * Math.sin(age * .22);
+        ox += up[0] * bob;
+        oy += up[1] * bob;
+        oz += up[2] * bob;
+        double hw = halfWidth * (.35 + .65 * open), hh = halfHeight * open;
+        // The pane: thick clear ice with an ink outline.
+        FxMesh slab = Primitives.slab(1, 1, 1);
+        POSE.origin(ox, oy, oz).axes(right, up, fwd).scale(hw * 2, hh * 2, .2);
+        MeshFx.body(slab, POSE, mat, light, out.translucent());
+        MeshFx.outline(slab, POSE, MeshFx.outlineWidth(mat.outline(), POSE), Materials.INK, out.ink());
+        // Facet lines: a few slanted bright streaks on the face, like cut crystal.
+        double front = .11;
+        for (int i = 0; i < 4; i++) {
+            double x0 = (-.75 + i * .5) * hw, x1 = x0 + (i % 2 == 0 ? .35 : -.3) * hw;
+            double y0 = -hh * .8, y1 = hh * .8;
+            line(out, ox, oy, oz, right, up, fwd, x0, y0, x1, y1, front, .03, 0xBFEFFF, out.glow(), .35f);
         }
-        // Crystal heart.
-        POSE.origin(ox + fwd[0] * .1, oy + fwd[1] * .1, oz + fwd[2] * .1).axes(right, up, fwd).scale(.16 * open);
-        FxMesh heart = Primitives.sphere(1, 1);
-        MeshFx.body(heart, POSE, mat.tile(), Materials.argb(1, 0xE7FAFF), Materials.argb(1, mat.lit()), light, out.solid());
-        MeshFx.outline(heart, POSE, MeshFx.outlineWidth(mat.outline(), POSE), Materials.INK, out.ink());
-        POSE.scale(.26 * open);
-        MeshFx.glow(heart, POSE, Materials.argb(.4f, 0xE7FAFF), out.glow());
+        // Shimmer: a bright band sliding across the face.
+        double sweep = ((age % 12) / 12) * 2.6 - 1.3;
+        if (Math.abs(sweep) < 1) {
+            double sx = sweep * hw;
+            line(out, ox, oy, oz, right, up, fwd, sx - .2 * hw, -hh * .95, sx + .2 * hw, hh * .95, front + .01,
+                    .22 * hw, 0xE7FAFF, out.glow(), (float) (.28 * (1 - Math.abs(sweep))));
+        }
+        // Crystals: tall jagged points along the top, shorter icicles hanging below.
+        FxMesh spike = Primitives.crystal(1, .5, 6);
+        for (int i = 0; i < EDGE_CRYSTALS; i++) {
+            double x = (-1 + (i + .5) * 2.0 / EDGE_CRYSTALS) * hw;
+            long h = i * 0x9E3779B97F4A7C15L;
+            double rnd = ((h >>> 33) % 1000) / 1000.0;
+            double top = (.35 + .4 * rnd) * open, bottom = (.18 + .22 * (1 - rnd)) * open;
+            double w = .2 + .1 * rnd;
+            edge(out, mat, spike, ox, oy, oz, right, up, fwd, x, hh * .92, 1, w, top, light);
+            if (i % 2 == 1 || rnd > .5) edge(out, mat, spike, ox, oy, oz, right, up, fwd, x, -hh * .92, -1, w * .8,
+                    bottom, light);
+        }
+        if (cracks > 0) {
+            for (int c = 0; c < Math.min(cracks, 4) * 2; c++) crack(out, ox, oy, oz, right, up, fwd, hw, hh, c);
+        }
     }
 
-    private static final double[] CA = new double[3], CB = new double[3];
+    private static final double[] EU = new double[3], EF = new double[3], ER = new double[3];
 
-    // A jagged dark crack running out along one petal (petal frame already in X, Y, Z / POSE origin).
-    private static void crack(FxTarget out, int petal, int cracks, double len) {
-        double ox = POSE.ox + Z[0] * .09, oy = POSE.oy + Z[1] * .09, oz = POSE.oz + Z[2] * .09;
-        double t = .15, side = 0;
-        long h = petal * 0x9E3779B97F4A7C15L + cracks;
-        for (int seg = 0; seg < 4; seg++) {
+    // One crystal standing on (dir = 1) or hanging from (dir = -1) the pane edge at x along right.
+    private static void edge(FxTarget out, Materials.Material mat, FxMesh spike, double ox, double oy, double oz,
+                             double[] right, double[] up, double[] fwd, double x, double y, int dir, double w,
+                             double len, int light) {
+        if (len < .02) return;
+        for (int k = 0; k < 3; k++) {
+            EF[k] = up[k] * dir; // crystal axis (+Z of the mesh)
+            EU[k] = fwd[k];
+            ER[k] = right[k] * dir;
+        }
+        POSE.origin(ox + right[0] * x + up[0] * y, oy + right[1] * x + up[1] * y, oz + right[2] * x + up[2] * y)
+                .axes(ER, EU, EF).scale(w, w * .6, len);
+        int lit = Materials.argb(mat.alpha(), dir > 0 ? 0x9FE6FA : mat.lit());
+        MeshFx.body(spike, POSE, mat.tile(), lit, Materials.argb(mat.alpha(), mat.shade()), light, out.translucent());
+        MeshFx.outline(spike, POSE, MeshFx.outlineWidth(mat.outline(), POSE), Materials.INK, out.ink());
+    }
+
+    private static final double[] LA = new double[3], LB = new double[3];
+
+    // A straight band on the pane face from (x0, y0) to (x1, y1), in the wall's own plane.
+    private static void line(FxTarget out, double ox, double oy, double oz, double[] right, double[] up,
+                             double[] fwd, double x0, double y0, double x1, double y1, double front, double width,
+                             int rgb, MeshFx.Sink sink, float alpha) {
+        for (int k = 0; k < 3; k++) {
+            LA[k] = right[k] * x0 + up[k] * y0 + fwd[k] * front;
+            LB[k] = right[k] * x1 + up[k] * y1 + fwd[k] * front;
+        }
+        Trails.beam(ox + LA[0], oy + LA[1], oz + LA[2], ox + LB[0], oy + LB[1], oz + LB[2], width,
+                (Math.round(alpha * 255) << 24) | rgb, sink);
+    }
+
+    // A jagged dark crack running out from a point on the face; same crack for the same index.
+    private static void crack(FxTarget out, double ox, double oy, double oz, double[] right, double[] up,
+                              double[] fwd, double hw, double hh, int index) {
+        long h = (index + 1) * 0x9E3779B97F4A7C15L;
+        h ^= h >>> 29;
+        double x = (((h >>> 8) % 1000) / 1000.0 - .5) * hw * 1.2, y = (((h >>> 20) % 1000) / 1000.0 - .5) * hh;
+        double angle = ((h >>> 32) % 628) / 100.0;
+        for (int seg = 0; seg < 5; seg++) {
             h ^= h << 13;
             h ^= h >>> 7;
             h ^= h << 17;
-            double nt = t + .17, ns = Math.clamp(side + ((h >>> 40) % 100 / 100.0 - .5) * .18, -.16, .16);
-            for (int k = 0; k < 3; k++) {
-                CA[k] = Y[k] * t * len + X[k] * side * len;
-                CB[k] = Y[k] * nt * len + X[k] * ns * len;
-            }
-            Trails.beam(ox + CA[0], oy + CA[1], oz + CA[2], ox + CB[0], oy + CB[1], oz + CB[2], .025,
-                    CRACK, out.translucent());
-            t = nt;
-            side = ns;
+            angle += (((h >>> 40) % 100) / 100.0 - .5) * 1.1;
+            double step = .28, nx = Math.clamp(x + Math.cos(angle) * step, -hw, hw),
+                    ny = Math.clamp(y + Math.sin(angle) * step, -hh, hh);
+            line(out, ox, oy, oz, right, up, fwd, x, y, nx, ny, .105, .035, CRACK & 0xFFFFFF, out.translucent(), 1);
+            x = nx;
+            y = ny;
         }
     }
 

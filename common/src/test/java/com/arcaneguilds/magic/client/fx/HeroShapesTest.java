@@ -27,20 +27,20 @@ class HeroShapesTest {
     }
 
     @Test
-    void shieldIsATranslucentOutlinedFlowerThatCracks() {
+    void shieldIsATranslucentOutlinedWallThatCracks() {
         var whole = new Count();
-        HeroShapes.shieldFlower(whole, 0, 1, 5, R, U, F, 1.3, .8, 6, 0, MeshFx.FULL_BRIGHT);
-        assertTrue(whole.translucent > 0 && whole.ink > 0 && whole.solid > 0);
+        HeroShapes.iceWall(whole, 0, 1, 5, R, U, F, 1.6, 1.0, 6, 0, MeshFx.FULL_BRIGHT);
+        assertTrue(whole.translucent > 0 && whole.ink > 0 && whole.glow > 0);
         var cracked = new Count();
-        HeroShapes.shieldFlower(cracked, 0, 1, 5, R, U, F, 1.3, .8, 6, 1, MeshFx.FULL_BRIGHT);
+        HeroShapes.iceWall(cracked, 0, 1, 5, R, U, F, 1.6, 1.0, 6, 1, MeshFx.FULL_BRIGHT);
         assertTrue(cracked.translucent > whole.translucent, "cracks add dark lines after a hit");
         var closed = new Count();
-        HeroShapes.shieldFlower(closed, 0, 1, 5, R, U, F, 1.3, .8, 0, 0, MeshFx.FULL_BRIGHT);
+        HeroShapes.iceWall(closed, 0, 1, 5, R, U, F, 1.6, 1.0, 0, 0, MeshFx.FULL_BRIGHT);
         assertEquals(0, closed.translucent + closed.solid, "nothing before it opens");
     }
 
     @Test
-    void shieldPetalsStayInsideTheGuardOval() {
+    void wallPaneMatchesTheHitboxAndFloats() {
         double[] maxX = {0}, maxY = {0};
         FxTarget t = new Count() {
             @Override public MeshFx.Sink translucent() {
@@ -50,9 +50,11 @@ class HeroShapesTest {
                 };
             }
         };
-        HeroShapes.shieldFlower(t, 0, 1, 5, R, U, F, 1.3, .8, 20, 0, MeshFx.FULL_BRIGHT);
-        assertTrue(maxX[0] <= 1.3 * 1.05 && maxX[0] > 1.0, "width " + maxX[0]);
-        assertTrue(maxY[0] <= .8 * 1.1 && maxY[0] > .6, "height " + maxY[0]);
+        HeroShapes.iceWall(t, 0, 1, 5, R, U, F, 1.6, 1.0, 20, 0, MeshFx.FULL_BRIGHT);
+        // The pane spans the hitbox width; only edge crystals (at most .15 wide) stick out a little.
+        assertTrue(maxX[0] <= 1.6 + .2 && maxX[0] >= 1.6, "width " + maxX[0]);
+        // Top crystals reach up to .75 above the pane; the pane itself is 1.0 above the centre.
+        assertTrue(maxY[0] <= 1.0 + .8 + .06 && maxY[0] > 1.0, "height " + maxY[0]);
     }
 
     @Test

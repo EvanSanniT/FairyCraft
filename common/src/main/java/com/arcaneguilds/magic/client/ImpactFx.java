@@ -293,13 +293,20 @@ public final class ImpactFx {
         }
     }
 
-    /** The Ice-Make shield breaks: 20 shards, a frost puff and a frost mark below. */
+    /** The Ice-Make wall breaks: shards from across its width, a frost puff and a frost mark below. */
     static void shatter(Vec3 center, Vec3 normal, double radius) {
         var mc = Minecraft.getInstance();
         double g = mc.level == null ? Double.NaN : ground(mc.level, center);
-        if (budget().level() != FxBudget.Level.MINIMAL)
-            DEBRIS.burst(Materials.ICE_GLASS, budget().level() == FxBudget.Level.FULL ? 20 : 10, center.x, center.y,
-                    center.z, Double.isNaN(g) ? center.y - 1 : g, .8);
+        if (budget().level() != FxBudget.Level.MINIMAL) {
+            int each = budget().level() == FxBudget.Level.FULL ? 8 : 4;
+            double sx = -normal.z, sz = normal.x, sl = Math.sqrt(sx * sx + sz * sz);
+            if (sl < 1e-4) { sx = 1; sz = 0; sl = 1; }
+            for (int k = -1; k <= 1; k++) {
+                double off = k * radius * .6 / sl;
+                DEBRIS.burst(Materials.ICE_GLASS, each, center.x + sx * off, center.y, center.z + sz * off,
+                        Double.isNaN(g) ? center.y - 1 : g, .8);
+            }
+        }
         MagicFx.benchBurst(SchoolFx.ICE_MAKE, 2, 14, center, normal, 0, -4, false);
         decal(com.arcaneguilds.magic.Move.ICE_MAKE_SHIELD, center, radius, clock);
     }

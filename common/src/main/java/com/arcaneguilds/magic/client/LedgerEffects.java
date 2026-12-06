@@ -529,14 +529,14 @@ public final class LedgerEffects {
         }
         double range = move.range;
         if (move == Move.ICE_MAKE_SHIELD) {
-            var mesh = basis(canvas, feet.add(0, 1.05, 1.6).subtract(camera), forward, move);
-            if (tell) drawGuard(mesh, age >= 9 ? 1.3 : .8, true);
+            var mesh = basis(canvas, feet.add(0, IceGuard.LIFT, IceGuard.REACH).subtract(camera), forward, move);
+            if (tell) drawGuard(mesh, age >= 9 ? IceGuard.WIDE : IceGuard.NARROW, true);
             else {
                 Vec3 o = mesh.origin();
                 set(HR, mesh.right());
                 set(HU, mesh.up());
                 set(HF, mesh.forward());
-                HeroShapes.shieldFlower(canvas, o.x, o.y, o.z, HR, HU, HF, 1.3, IceGuard.HEIGHT, elapsed,
+                HeroShapes.iceWall(canvas, o.x, o.y, o.z, HR, HU, HF, IceGuard.WIDE, IceGuard.HEIGHT, elapsed,
                         elapsed > duration / 2 ? 1 : 0, canvas.light());
             }
             return;
@@ -671,21 +671,16 @@ public final class LedgerEffects {
         m.rod(.21, .52, -.55, .37, .67, -.85, .07, .017, 0xffae6f96);
     }
 
+    /** Aim preview: a faint outline of the wall's pane where it will form. */
     private static void drawGuard(Mesh m, double r, boolean tell) {
         double h = IceGuard.HEIGHT;
-        for (int i = 0; i < 12; i++) {
-            double a = i * Math.PI / 6, b = (i + 1) * Math.PI / 6, c = (a + b) / 2;
-            var root = m.at(0, 0, 0);
-            var left = m.at(Math.cos(a) * r * .87, Math.sin(a) * h * .87, 0);
-            var tip = m.at(Math.cos(c) * r, Math.sin(c) * h, .09);
-            var right = m.at(Math.cos(b) * r * .87, Math.sin(b) * h * .87, 0);
-            m.quad(
-                    root,
-                    left,
-                    tip,
-                    right,
-                    tell ? 0x9076bedb : i % 2 == 0 ? 0xcc9ae8f7 : 0xcc5fbbde);
-        }
+        m.quad(m.at(-r, -h, 0), m.at(r, -h, 0), m.at(r, h, 0), m.at(-r, h, 0), tell ? 0x5076bedb : 0xcc9ae8f7);
+        int edge = 0xb0bff1ff;
+        double e = .05;
+        m.quad(m.at(-r, h - e, .01), m.at(r, h - e, .01), m.at(r, h, .01), m.at(-r, h, .01), edge);
+        m.quad(m.at(-r, -h, .01), m.at(r, -h, .01), m.at(r, -h + e, .01), m.at(-r, -h + e, .01), edge);
+        m.quad(m.at(-r, -h, .01), m.at(-r + e, -h, .01), m.at(-r + e, h, .01), m.at(-r, h, .01), edge);
+        m.quad(m.at(r - e, -h, .01), m.at(r, -h, .01), m.at(r, h, .01), m.at(r - e, h, .01), edge);
     }
 
     private static void draw(Mesh m, Track t, double u, double len) {
@@ -696,12 +691,12 @@ public final class LedgerEffects {
             case ICE_MAKE_SHIELD -> {
                 if (tell) drawGuard(m, t.size, true);
                 else {
-                    // Hero slice: the crystal flower snaps open, shimmers, and cracks after a hit.
+                    // Hero slice: the floating ice wall forms, bobs, shimmers, and cracks with each hit.
                     Vec3 o = m.origin();
                     set(HR, m.right());
                     set(HU, m.up());
                     set(HF, m.forward());
-                    HeroShapes.shieldFlower(m.canvas(), o.x, o.y, o.z, HR, HU, HF, t.size, IceGuard.HEIGHT,
+                    HeroShapes.iceWall(m.canvas(), o.x, o.y, o.z, HR, HU, HF, t.size, IceGuard.HEIGHT,
                             u * t.duration, guardHits.getOrDefault(t.owner, 0), m.canvas().light());
                 }
             }

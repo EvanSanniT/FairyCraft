@@ -19,10 +19,11 @@ The visual, timing and sound spec for all 40 starting moves (20 schools × 2). R
 - Looks right when: the three lances are visibly separate, converge on one target, and break into blue-white shards; from 15 blocks away it clearly reads as "ice spears."
 
 **Ice-Make: Shield** (slot 2, defensive), existing move, upgraded
-- Inspired by: a large flower-shaped ice shield blooms in front of Gray.
-- Beats: C 2 (ground circle at the feet) / W tap 0 or hold 9 (petals grow with the hold) / R 2 (the flower snaps open: a narrow 3-petal guard on tap, a wide 6-petal guard on hold) / T while active (a translucent crystal flower with a slow shimmer pulse every 10 t) / I on break (it cracks after the 1st hit and shatters into 20 shards and a frost puff on the 2nd).
+- Inspired by: Gray throws up a large wall of ice in front of himself. Evan (Dec 2026): a floating ice wall, big enough to hide behind, replaced the earlier flower design.
+- Beats: C 2 (ground circle at the feet) / W tap 0 or hold 9 (a faint pane outline previews where the wall forms) / R 4 (the wall forms out from the centre: 2 blocks wide on tap, 3.2 on hold, 2 tall, its bottom floating 0.25 above the ground) / T while active (a thick clear pane with facet lines, jagged crystals on top, icicles below, a slow bob and a shimmer sweep every 12 t) / I on break (it cracks after the 1st hit and shatters into shards from across its width, with a frost puff, on the 2nd).
 - Sound: open `block.amethyst_cluster.place` + `block.glass.place` p1.5; hit `block.amethyst_block.hit`; break `block.glass.break` p0.9 louder.
-- Looks right when: the flower shape is obvious, cracks show after one hit, and the shatter is a satisfying burst, not a vanish.
+- Hitbox: the server blocks projectiles inside exactly the drawn pane (`IceGuard`): a magic shape, never blocks.
+- Looks right when: it reads as a wall you can hide behind, cracks show after one hit, and the shatter is a satisfying burst, not a vanish.
 
 ## water: Juvia Lockser
 

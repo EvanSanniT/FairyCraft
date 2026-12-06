@@ -96,7 +96,7 @@ public class LedgerTests {
                     Casting.input(p, "release");
                     var d = PlayerStore.INSTANCE.magic(p);
                     h.assertTrue(d.mana() == 84, "Guard commits once on release");
-                    var a = p.position().add(1.0, 1.05, 3.2);
+                    var a = p.position().add(1.4, 1.05, 3.2);
                     var bolts = new java.util.ArrayList<Arrow>();
                     for (int i = 0; i < 2; i++) {
                         var bolt =
@@ -325,7 +325,7 @@ public class LedgerTests {
         p.setXRot(0);
         Casting.input(p, "start");
         Casting.input(p, "release");
-        var outer = p.position().add(1.03, 1.05, 3.2);
+        var outer = p.position().add(1.25, 1.05, 3.2);
         var bolt =
                 new Arrow(
                         p.serverLevel(),
