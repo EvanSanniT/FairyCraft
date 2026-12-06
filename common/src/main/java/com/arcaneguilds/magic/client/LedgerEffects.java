@@ -9,6 +9,10 @@ import com.arcaneguilds.magic.client.fx.Materials;
 import com.arcaneguilds.magic.client.fx.Materials.Material;
 import com.arcaneguilds.magic.client.fx.MeshFx;
 import com.arcaneguilds.magic.client.fx.Primitives;
+import com.arcaneguilds.magic.client.fx.SchoolFx;
+import com.arcaneguilds.magic.client.fx.Seals;
+import com.arcaneguilds.magic.client.fx.Trails;
+import com.arcaneguilds.magic.client.fx.FxBudget;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.Minecraft;
@@ -65,15 +69,43 @@ public final class LedgerEffects {
     static void clear() {
         tracks.clear();
         world = null;
+        MagicFx.clear();
     }
 
     static void tick() {
         var level = Minecraft.getInstance().level;
         if (level != world) {
             tracks.clear();
+            MagicFx.clear();
             world = level;
         }
-        if (level != null) tracks.removeIf(t -> level.getGameTime() - t.start >= t.duration);
+        if (level == null) return;
+        long now = level.getGameTime();
+        tracks.removeIf(t -> {
+            boolean done = now - t.start >= t.duration;
+            // A strike that ends without a hit message leaves a small puff where it stopped.
+            if (done && t.phase.equals("strike") && projectile(t.move)) MagicFx.impact(t.move, t.owner, t.stamp, t.b, false, true);
+            return done;
+        });
+    }
+
+    /** Moves whose strike travels, so they get trail particles and a miss puff. */
+    private static boolean projectile(Move m) {
+        return m == Move.PURPLE_RAIN || m == Move.TORNADO_SHOT || m == Move.HOMING_SHOT
+                || m == Move.WATER_SLICER || m == Move.STORM_SHRED;
+    }
+
+    /** One client tick of visuals: particles, plus trail sparkle behind travelling strikes. */
+    static void tickParticles(Minecraft mc) {
+        if (mc.level == null) return;
+        long now = mc.level.getGameTime();
+        for (var t : tracks) {
+            if (!t.phase.equals("strike") || !projectile(t.move)) continue;
+            double u = Math.min(1, (now - t.start + 1) / (double) t.duration);
+            Vec3 dir = t.b.subtract(t.a);
+            MagicFx.travel(t.move, t.owner, t.stamp, t.a.add(dir.scale(u)), dir);
+        }
+        MagicFx.tick(mc);
     }
 
     static boolean hasForm(int owner, Move m) {
@@ -93,8 +125,20 @@ public final class LedgerEffects {
         if (m == null) return;
         String phase = n.getString("phase");
         int owner = n.getInt("owner");
+        long stamp = n.getLong("stamp");
+        if (phase.equals("hit")) {
+            // Our own impact burst replaces the server's vanilla CRIT particles.
+            MagicFx.impact(m, owner, stamp, new Vec3(n.getDouble("x"), n.getDouble("y"), n.getDouble("z")),
+                    n.getDouble("size") > 0, false);
+            return;
+        }
+        if (phase.equals("end")
+                && tracks.stream().anyMatch(t -> t.owner == owner && t.move == m && t.phase.equals("tell"))) {
+            // A cast that ends during its tell fizzles: the seal sputters out.
+            tracks.add(new Track(m, "fizzle", owner, stamp, Vec3.ZERO, Vec3.ZERO, Seals.FIZZLE, 1, level.getGameTime()));
+        }
         if (phase.equals("end") || phase.equals("form") || phase.equals("guard"))
-            tracks.removeIf(t -> t.owner == owner && t.move == m);
+            tracks.removeIf(t -> t.owner == owner && t.move == m && !t.phase.equals("fizzle"));
         if (phase.equals("end")) return;
         Vec3 a = new Vec3(n.getDouble("x"), n.getDouble("y"), n.getDouble("z"));
         Vec3 b = new Vec3(n.getDouble("u"), n.getDouble("v"), n.getDouble("w"));
@@ -117,6 +161,10 @@ public final class LedgerEffects {
                                         && v.phase.equals(phase)
                                         && v.move == m
                                         && v.b.equals(b))) return;
+        if (phase.equals("strike")
+                && tracks.stream().noneMatch(v -> v.owner == owner && v.stamp == t.stamp && v.move == m
+                        && v.phase.equals("strike")))
+            MagicFx.release(m, owner, t.stamp, a, b.subtract(a));
         if (tracks.size() >= 256) tracks.remove(0);
         tracks.add(t);
     }
@@ -206,6 +254,28 @@ public final class LedgerEffects {
             out[1] = v.y;
             out[2] = v.z;
         }
+
+        private static final double[] TRAIL = new double[Trails.TRAIL_POINTS * 3];
+
+        /** A tapering ribbon behind a head at local z, {@code back} blocks long. */
+        void trail(double z, double back, double width, int rgb) {
+            if (back <= 0.05) return;
+            int n = Trails.TRAIL_POINTS;
+            for (int i = 0; i < n; i++) {
+                Vec3 p = at(0, 0, z - back * i / (n - 1));
+                TRAIL[i * 3] = p.x;
+                TRAIL[i * 3 + 1] = p.y;
+                TRAIL[i * 3 + 2] = p.z;
+            }
+            Trails.ribbon(TRAIL, n, width, rgb, .85f, canvas.glow());
+        }
+
+        /** A layered beam along local z; jagged ones re-roll their zig-zag every step. */
+        void beam(double z0, double z1, double width, int core, int glow, boolean jagged, long step) {
+            Vec3 a = at(0, 0, z0), b = at(0, 0, z1);
+            Trails.layeredBeam(a.x, a.y, a.z, b.x, b.y, b.z, width, core, glow, jagged, step,
+                    Math.max(2, (int) Math.min(16, (z1 - z0) * 2)), canvas.glow());
+        }
     }
 
     private static Material material(Move m) {
@@ -238,15 +308,17 @@ public final class LedgerEffects {
     }
 
     public static void world(PoseStack pose, Vec3 camera, float partial) {
-        if (tracks.isEmpty() && !LookBench.active()) return;
+        if (tracks.isEmpty() && !LookBench.active() && MagicFx.PARTICLES.live() == 0) return;
         var mc = Minecraft.getInstance();
         var level = mc.level;
         if (level == null) return;
         var canvas = FxCanvas.begin(pose.last());
+        int shapes = 0;
         for (var t : tracks) {
             Entity owner = level.getEntity(t.owner);
             Vec3 a = t.a, dir = t.b.subtract(a);
-            if (t.phase.equals("form") || t.phase.equals("tell")) {
+            boolean seal = t.phase.equals("tell") || t.phase.equals("fizzle");
+            if (t.phase.equals("form") || seal) {
                 if (owner == null) continue;
                 Vec3 feet = owner.getPosition(partial);
                 if (t.phase.equals("form")) {
@@ -260,9 +332,17 @@ public final class LedgerEffects {
                     dir = owner.getLookAngle();
                 }
             }
+            // Budget: nothing past 64 blocks, at most 40 shapes (your own always draw).
+            double distance = a.distanceTo(camera);
+            boolean mine = mc.player != null && t.owner == mc.player.getId();
+            if (!FxBudget.inRange(distance) || (++shapes > FxBudget.SHAPES && !mine)) continue;
             canvas.light(light(level, a));
             double age = Math.max(0, level.getGameTime() - t.start + partial),
                     progress = Math.min(1, age / t.duration);
+            if (seal) {
+                drawSeals(canvas, t, owner, a, dir, camera, age);
+                if (t.phase.equals("fizzle")) continue;
+            }
             var mesh =
                     basis(
                             canvas,
@@ -286,6 +366,7 @@ public final class LedgerEffects {
             if (t.phase.equals("form")) form(mesh, t.move, false);
             else draw(mesh, t, progress, dir.length());
         }
+        MagicFx.render(canvas, camera, partial);
         if (LookBench.active()) {
             canvas.light(light(level, LookBench.origin().add(0, 1, 0)));
             if (LookBench.scene() != null) LookScenes.draw(canvas, LookBench.scene(), LookBench.origin().subtract(camera), LookBench.age());
@@ -293,6 +374,43 @@ public final class LedgerEffects {
             LookBench.rendered();
         }
         canvas.end();
+    }
+
+    /** Seal radius in the caster's hand and on the ground, in blocks. */
+    static final double HAND_SEAL = .6, GROUND_SEAL = 1.3;
+    private static final double[] N = new double[3], UPV = new double[3];
+
+    /** Moves that also draw their seal on the ground: AoE, defensive and transformation casts. */
+    private static boolean groundSeal(Move m) {
+        return switch (m) {
+            case ICE_MAKE_SHIELD, PURPLE_RAIN, STORM_SHRED, HEAVENS_WHEEL_BLUMENBLATT, SATAN_SOUL,
+                    BEAST_ARM_IRON_BULL, THUNDERBOLTS_FATE -> true;
+            default -> false;
+        };
+    }
+
+    private static void set(double[] out, Vec3 v) {
+        out[0] = v.x;
+        out[1] = v.y;
+        out[2] = v.z;
+    }
+
+    // Seals for a tell (or a fizzle): one facing the aim in front of the hand, and for some
+    // moves one on the ground under the caster (or under the target for Iron Rock Spikes).
+    private static void drawSeals(FxCanvas canvas, Track t, Entity owner, Vec3 hand, Vec3 dir, Vec3 camera, double age) {
+        SchoolFx school = MagicFx.school(t.move);
+        Seals.Mode mode = t.phase.equals("fizzle") ? Seals.Mode.FIZZLE : Seals.Mode.CAST;
+        Vec3 aim = dir.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : dir.normalize();
+        Vec3 c = hand.add(aim.scale(0.15)).subtract(camera);
+        set(N, aim);
+        set(UPV, new Vec3(0, 1, 0));
+        Seals.draw(school, c.x, c.y, c.z, N, UPV, HAND_SEAL, age, mode, canvas.seal(), canvas.sealGlow());
+        if (mode == Seals.Mode.FIZZLE || !groundSeal(t.move) && t.move != Move.IRON_ROCK_SPIKES) return;
+        Vec3 ground = t.move == Move.IRON_ROCK_SPIKES ? t.b : owner.position();
+        Vec3 g = ground.add(0, 0.04, 0).subtract(camera);
+        set(N, new Vec3(0, 1, 0));
+        set(UPV, new Vec3(aim.x, 0, aim.z).lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : new Vec3(aim.x, 0, aim.z).normalize());
+        Seals.draw(school, g.x, g.y, g.z, N, UPV, GROUND_SEAL, age, mode, canvas.seal(), canvas.sealGlow());
     }
 
     // Sample the legacy meshes with an independent clock and a stationary test caster.
@@ -308,6 +426,19 @@ public final class LedgerEffects {
         int duration = tell ? move.tell : BenchTimeline.duration(move);
         if (elapsed >= duration) return;
         Vec3 origin = tell ? eye.add(0, -.18, .7) : eye;
+        if (tell) { // seals, as drawSeals would for a real cast
+            SchoolFx school = MagicFx.school(move);
+            set(N, new Vec3(0, 0, 1));
+            set(UPV, new Vec3(0, 1, 0));
+            Vec3 c = eye.add(0, -.18, .85).subtract(camera);
+            Seals.draw(school, c.x, c.y, c.z, N, UPV, HAND_SEAL, elapsed, Seals.Mode.CAST, canvas.seal(), canvas.sealGlow());
+            if (groundSeal(move) || move == Move.IRON_ROCK_SPIKES) {
+                Vec3 g = (move == Move.IRON_ROCK_SPIKES ? feet.add(0, 0, 3) : feet).add(0, .04, 0).subtract(camera);
+                set(N, new Vec3(0, 1, 0));
+                set(UPV, new Vec3(0, 0, 1));
+                Seals.draw(school, g.x, g.y, g.z, N, UPV, GROUND_SEAL, elapsed, Seals.Mode.CAST, canvas.seal(), canvas.sealGlow());
+            }
+        }
         double range = move.range;
         if (move == Move.ICE_MAKE_SHIELD) {
             var mesh = basis(canvas, feet.add(0, 1.05, 1.6).subtract(camera), forward, move);
@@ -448,6 +579,7 @@ public final class LedgerEffects {
                 drawGuard(m, t.size, tell);
             }
             case WATER_SLICER -> {
+                if (!tell) m.trail(z, Math.min(z, 1.2), .22, SchoolFx.WATER.primary);
                 for (int k = -1; k <= 1; k++) {
                     for (int i = -3; i < 3; i++) {
                         double q = i * .20, r = q + .20;
@@ -466,6 +598,7 @@ public final class LedgerEffects {
             }
             case PURPLE_RAIN -> {
                 double d = tell ? .28 : Math.min(1.5, z);
+                if (!tell) m.trail(z, Math.min(1.8, z), .16, SchoolFx.FIRE.primary);
                 m.rod(0, 0, z - d, 0, 0, z, .045, .19, 0xff9a37c0);
                 m.glowRod(0, 0, z - .12, 0, 0, z + .19, .12, .02, 0xffffd087);
                 if (!tell && !lowFx) {
@@ -486,6 +619,7 @@ public final class LedgerEffects {
                 }
             }
             case STORM_SHRED, TORNADO_SHOT -> {
+                if (!tell) m.trail(z, Math.min(1.4, z), .3, SchoolFx.WIND.primary);
                 double rad = t.move == Move.TORNADO_SHOT ? .52 : .33;
                 int n = lowFx ? 9 : 18;
                 for (int i = 0; i < n; i++) {
@@ -539,6 +673,11 @@ public final class LedgerEffects {
                 } else {
                     m = m.with(Materials.LIGHTNING);
                     double d = tell ? .6 : len, px = 0, py = 0;
+                    if (!tell) {
+                        boolean fate = t.move == Move.THUNDERBOLTS_FATE;
+                        m.beam(0, d, .06, SchoolFx.LIGHTNING.core, fate ? SchoolFx.LIGHTNING.edge : SchoolFx.LIGHTNING.primary,
+                                true, t.stamp * 31 + (long) (u * 12));
+                    }
                     for (int i = 1; i <= 7; i++) {
                         double x = Math.sin(i * 5.7) * .23, y = Math.cos(i * 3.8) * .26;
                         m.rod(
@@ -646,11 +785,15 @@ public final class LedgerEffects {
                                 .035,
                                 0xffdc9979);
                     }
-                } else m.rod(0, 0, 0, 0, 0, len, .12, .02, 0xfff0ba88);
+                } else {
+                    m.rod(0, 0, 0, 0, 0, len, .12, .02, 0xfff0ba88);
+                    m.trail(len, len, .12, SchoolFx.GUNS_MAGIC.primary);
+                }
             }
             case BEAST_ARM_IRON_BULL, SATAN_SOUL -> form(m, t.move, true);
             case SOUL_EXTINCTOR -> {
                 double r = tell ? .12 + u * .25 : .34;
+                if (!tell) m.beam(0, z, .2, SchoolFx.DEMON.core, SchoolFx.DEMON.primary, false, 0);
                 m.rod(0, 0, z - r, 0, 0, z, .035, r, 0xff723963);
                 m.rod(0, 0, z, 0, 0, z + r, r, .035, 0xffc582ae);
             }

@@ -1,0 +1,158 @@
+package com.arcaneguilds.magic.client;
+
+import static dev.architectury.event.events.client.ClientCommandRegistrationEvent.literal;
+
+import com.arcaneguilds.magic.Move;
+import com.arcaneguilds.magic.School;
+import com.arcaneguilds.magic.client.fx.FxBudget;
+import com.arcaneguilds.magic.client.fx.FxCanvas;
+import com.arcaneguilds.magic.client.fx.FxParticles;
+import com.arcaneguilds.magic.client.fx.SchoolFx;
+
+import dev.architectury.event.events.client.ClientCommandRegistrationEvent;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.Vec3;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.EnumMap;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Game side of the L3 toolkit: one particle pool and budget for this client, the "Magic effects"
+ * setting ({@code /fc effects full|balanced|minimal}, saved in config), and the bursts a move
+ * plays on release, in flight and on impact. Nothing here runs on the server.
+ */
+public final class MagicFx {
+    private MagicFx() {}
+
+    static final FxParticles PARTICLES = new FxParticles(new FxBudget());
+    private static final Map<Move, SchoolFx> SCHOOL = new EnumMap<>(Move.class);
+    private static final Map<SchoolFx, FxParticles.Style[]> STYLES = new EnumMap<>(SchoolFx.class);
+    private static final double[] RIGHT = new double[3], UP = new double[3];
+
+    static {
+        for (School s : School.values())
+            for (Move m : s.moves) SCHOOL.put(m, SchoolFx.of(s.id));
+        for (SchoolFx s : SchoolFx.values())
+            STYLES.put(s, new FxParticles.Style[] {
+                // release: a quick forward burst
+                new FxParticles.Style(s, .16, .55, .1, .004f, .86f, .16f, 8, 14),
+                // travel: slow sparkle left behind
+                new FxParticles.Style(s, .03, 1, .2, .001f, .9f, .12f, 6, 10),
+                // impact: a wide pop that falls
+                new FxParticles.Style(s, .22, 1, .35, .012f, .84f, .2f, 10, 18)
+            });
+    }
+
+    static SchoolFx school(Move m) {
+        return SCHOOL.getOrDefault(m, SchoolFx.ICE_MAKE);
+    }
+
+    private static Path settings() {
+        return Minecraft.getInstance().gameDirectory.toPath().resolve("config/fairycraft-magic-effects");
+    }
+
+    static void init() {
+        try {
+            var p = settings();
+            if (Files.isRegularFile(p))
+                PARTICLES.budget().level(FxBudget.Level.valueOf(Files.readString(p).trim().toUpperCase(Locale.ROOT)));
+        } catch (Exception e) {
+            com.mojang.logging.LogUtils.getLogger().warn("Ignoring FairyCraft magic effects setting", e);
+        }
+        ClientCommandRegistrationEvent.EVENT.register((dispatcher, ctx) -> {
+            var effects = literal("effects");
+            for (FxBudget.Level level : FxBudget.Level.values())
+                effects.then(literal(level.name().toLowerCase(Locale.ROOT)).executes(c -> {
+                    set(level);
+                    return 1;
+                }));
+            dispatcher.register(literal("fc").then(effects));
+        });
+    }
+
+    static void set(FxBudget.Level level) {
+        PARTICLES.budget().level(level);
+        try {
+            Files.createDirectories(settings().getParent());
+            Files.writeString(settings(), level.name().toLowerCase(Locale.ROOT));
+        } catch (java.io.IOException e) {
+            com.mojang.logging.LogUtils.getLogger().warn("Unable to save FairyCraft magic effects setting", e);
+        }
+        var player = Minecraft.getInstance().player;
+        if (player != null)
+            player.displayClientMessage(Component.translatable("arcaneguilds.effects.set",
+                    Component.translatable("arcaneguilds.effects." + level.name().toLowerCase(Locale.ROOT))), true);
+    }
+
+    static void clear() {
+        PARTICLES.clear();
+    }
+
+    static void tick(Minecraft mc) {
+        var budget = PARTICLES.budget();
+        budget.reducedMotion(LedgerEffects.low());
+        budget.vanilla(switch (mc.options.particles().get()) {
+            case ALL -> 1;
+            case DECREASED -> .5;
+            case MINIMAL -> .25;
+        });
+        var cam = mc.gameRenderer.getMainCamera().getPosition();
+        PARTICLES.camera(cam.x, cam.y, cam.z);
+        PARTICLES.tick();
+    }
+
+    static void render(FxCanvas canvas, Vec3 camera, float partial) {
+        if (PARTICLES.live() == 0) return;
+        var c = Minecraft.getInstance().gameRenderer.getMainCamera();
+        var left = c.getLeftVector();
+        var up = c.getUpVector();
+        RIGHT[0] = -left.x();
+        RIGHT[1] = -left.y();
+        RIGHT[2] = -left.z();
+        UP[0] = up.x();
+        UP[1] = up.y();
+        UP[2] = up.z();
+        PARTICLES.emit(camera.x, camera.y, camera.z, RIGHT, UP, partial, canvas.particle(), canvas.particleGlow());
+    }
+
+    private static boolean mine(int owner) {
+        var p = Minecraft.getInstance().player;
+        return p != null && p.getId() == owner;
+    }
+
+    private static double distance(Vec3 at) {
+        return Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(at);
+    }
+
+    private static int burst(Move m, int style, int count, Vec3 at, Vec3 dir, int owner, long cast, boolean heavy) {
+        var s = STYLES.get(school(m))[style];
+        return PARTICLES.burst(s, count, at.x, at.y, at.z, dir.x, dir.y, dir.z, distance(at), owner, cast,
+                mine(owner), heavy);
+    }
+
+    /** Release: 6 to 12 particles at the source, pushed along the cast. */
+    static void release(Move m, int owner, long cast, Vec3 at, Vec3 dir) {
+        burst(m, 0, 10, at, dir, owner, cast, false);
+    }
+
+    /** In flight: a couple of particles left behind the head. */
+    static void travel(Move m, int owner, long cast, Vec3 at, Vec3 dir) {
+        burst(m, 1, 2, at, dir.scale(-1), owner, cast, false);
+    }
+
+    /** Impact on a target (heavy hits get the bigger cap) or the end of a miss. */
+    static void impact(Move m, int owner, long cast, Vec3 at, boolean heavy, boolean miss) {
+        burst(m, 2, miss ? 5 : heavy ? 18 : 12, at, new Vec3(0, 1, 0), owner, cast, heavy);
+    }
+
+    /** Bench only: makes particles for a cast id without a move. */
+    static int benchBurst(SchoolFx school, int style, int count, Vec3 at, Vec3 dir, int owner, long cast, boolean mine) {
+        return PARTICLES.burst(STYLES.get(school)[style], count, at.x, at.y, at.z, dir.x, dir.y, dir.z, distance(at),
+                owner, cast, mine, false);
+    }
+}

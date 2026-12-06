@@ -125,6 +125,8 @@ final class AutoBench {
         jobs.add(new Job("lance-side", "side", () -> LookBench.show(LookScenes.Scene.LANCE, root.resolve("lance-side"))));
         jobs.add(new Job("lance-caster", "caster", () -> LookBench.show(LookScenes.Scene.LANCE, root.resolve("lance-caster"))));
         jobs.add(new Job("lance-ten", "ten", () -> LookBench.show(LookScenes.Scene.LANCE, root.resolve("lance-ten"))));
+        jobs.add(new Job("seals", "caster", () -> LookBench.show(LookScenes.Scene.SEALS, root.resolve("seals"))));
+        jobs.add(new Job("crowd", "side", () -> LookBench.show(LookScenes.Scene.CROWD, root.resolve("crowd"))));
         jobs.add(new Job("shapes", "front", () -> LookBench.show(LookScenes.Scene.SHAPES, root.resolve("shapes"))));
         jobs.add(new Job("moves-side", "side", () -> LookBench.catalog(root.resolve("moves-side"))));
     }
@@ -136,6 +138,25 @@ final class AutoBench {
                 log("gave up on " + job.name + " (no progress)");
                 LookBench.reset();
             } else log("finished " + job.name);
+            if (job.name.equals("crowd")) {
+                String report = "casts=" + LookScenes.crowdCasts + " peakLive=" + LookScenes.peakLive
+                        + " peakPlayer=" + LookScenes.peakPlayer + " peakCast=" + LookScenes.peakCast
+                        + " caps=" + com.arcaneguilds.magic.client.fx.FxBudget.TOTAL + "/"
+                        + com.arcaneguilds.magic.client.fx.FxBudget.PER_PLAYER + "/"
+                        + com.arcaneguilds.magic.client.fx.FxBudget.PER_CAST_HEAVY;
+                boolean ok = LookScenes.crowdCasts > 0
+                        && LookScenes.peakLive <= com.arcaneguilds.magic.client.fx.FxBudget.TOTAL
+                        && LookScenes.peakPlayer <= com.arcaneguilds.magic.client.fx.FxBudget.PER_PLAYER
+                        && LookScenes.peakCast <= com.arcaneguilds.magic.client.fx.FxBudget.PER_CAST_HEAVY;
+                report += ok ? " result=PASS" : " result=FAIL";
+                log("budget " + report);
+                try {
+                    Files.createDirectories(root());
+                    Files.writeString(root().resolve("budget.txt"), report + "\n");
+                } catch (java.io.IOException e) {
+                    log("could not write budget.txt: " + e);
+                }
+            }
             job = null;
         }
         if (job == null) {

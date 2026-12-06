@@ -7,6 +7,8 @@ import com.arcaneguilds.magic.client.fx.FxPose;
 import com.arcaneguilds.magic.client.fx.Materials;
 import com.arcaneguilds.magic.client.fx.MeshFx;
 import com.arcaneguilds.magic.client.fx.Primitives;
+import com.arcaneguilds.magic.client.fx.SchoolFx;
+import com.arcaneguilds.magic.client.fx.Seals;
 
 import net.minecraft.world.phys.Vec3;
 
@@ -20,7 +22,11 @@ final class LookScenes {
 
     enum Scene {
         LANCE,
-        SHAPES
+        SHAPES,
+        /** L3 gate: every school's seal at the size cast in hand, 15 blocks from the caster. */
+        SEALS,
+        /** L3 gate: four casters spamming bursts; FxBudget must hold every cap. */
+        CROWD
     }
 
     private static final int LANCE_TICKS = 24, SHAPES_TICKS = 80;
@@ -30,6 +36,48 @@ final class LookScenes {
         return scene == Scene.LANCE ? LANCE_TICKS : SHAPES_TICKS;
     }
 
+    // Peaks seen while CROWD runs: live particles, most from one player, most from one cast.
+    static int peakLive, peakPlayer, peakCast, crowdCasts;
+    private static int crowdClock;
+
+    static void resetPeaks() {
+        peakLive = peakPlayer = peakCast = crowdCasts = 0;
+        crowdClock = 0;
+    }
+
+    private static final SchoolFx[] CROWD_SCHOOLS = {SchoolFx.FIRE, SchoolFx.ICE_MAKE, SchoolFx.LIGHTNING, SchoolFx.DEMON};
+
+    private static Vec3 crowdCaster(int k) {
+        return new Vec3(k < 2 ? -4 + k * 1.5 : 2.5 + (k - 2) * 1.5, 0, 5 + (k % 2) * 2);
+    }
+
+    /** Called every client tick while a scene is shown (even when the frame is frozen for capture). */
+    static void tick(Scene scene, Vec3 origin) {
+        if (scene != Scene.CROWD) return;
+        int clock = crowdClock++;
+        Vec3 target = origin.add(0, 1.2, 10.5);
+        for (int k = 0; k < 4; k++) {
+            int owner = -1000 - k;
+            long cast = (clock + k * 2) / 8;
+            Vec3 hand = origin.add(crowdCaster(k)).add(0, 1.4, 0);
+            Vec3 dir = target.subtract(hand);
+            int phase = (clock + k * 2) % 8;
+            if (phase == 0) {
+                crowdCasts++;
+                MagicFx.benchBurst(CROWD_SCHOOLS[k], 0, 10, hand, dir, owner, cast, false);
+            }
+            // Five bolts in flight each tick, as a heavy multi-projectile cast.
+            for (int b = 0; b < 5; b++) {
+                Vec3 at = hand.add(dir.scale((phase + 1) / 8.0)).add((b - 2) * .3, 0, 0);
+                MagicFx.benchBurst(CROWD_SCHOOLS[k], 1, 2, at, dir.scale(-1), owner, cast, false);
+                if (phase == 7) MagicFx.benchBurst(CROWD_SCHOOLS[k], 2, 18, target.add((b - 2) * .3, 0, 0), new Vec3(0, 1, 0), owner, cast, false);
+            }
+            peakPlayer = Math.max(peakPlayer, MagicFx.PARTICLES.liveFrom(owner));
+            peakCast = Math.max(peakCast, MagicFx.PARTICLES.liveFromCast(owner, cast));
+        }
+        peakLive = Math.max(peakLive, MagicFx.PARTICLES.live());
+    }
+
     /** Five evenly spaced beats across the scene. */
     static int sample(Scene scene, int beat) {
         return Math.round(beat * (duration(scene) - 1) / 4f);
@@ -37,8 +85,12 @@ final class LookScenes {
 
     /** {@code origin} is the bench caster's feet, relative to the camera. */
     static void draw(FxCanvas canvas, Scene scene, Vec3 origin, int age) {
-        if (scene == Scene.LANCE) lances(canvas, origin, age);
-        else shapes(canvas, origin, age);
+        switch (scene) {
+            case LANCE -> lances(canvas, origin, age);
+            case SHAPES -> shapes(canvas, origin, age);
+            case SEALS -> seals(canvas, origin, age);
+            case CROWD -> crowd(canvas, origin, age);
+        }
     }
 
     // Hand of a caster facing +Z, and the chest of the 10-block dummy.
@@ -58,6 +110,39 @@ final class LookScenes {
             Vec3 a = lancePos(u, k), b = lancePos(u + 0.02, k), p = origin.add(a);
             POSE.origin(p.x, p.y, p.z).aim(b.x - a.x, b.y - a.y, b.z - a.z).scale(1).roll(0.4 * k);
             model.draw(POSE, canvas);
+        }
+    }
+
+    private static final double[] N = new double[3], UP = {0, 1, 0};
+
+    private static void seals(FxCanvas canvas, Vec3 origin, int age) {
+        N[0] = 0;
+        N[1] = 0;
+        N[2] = -1;
+        SchoolFx[] all = SchoolFx.values();
+        for (int i = 0; i < all.length; i++) {
+            Vec3 p = origin.add((i % 10 - 4.5) * 1.5, i < 10 ? 2.6 : 1.1, 15);
+            Seals.draw(all[i], p.x, p.y, p.z, N, UP, LedgerEffects.HAND_SEAL, age + 20, Seals.Mode.CAST,
+                    canvas.seal(), canvas.sealGlow());
+        }
+        // A cast spinning in and a failed one fizzling, closer up.
+        Vec3 a = origin.add(-1.2, 1.5, 5), b = origin.add(1.2, 1.5, 5);
+        Seals.draw(SchoolFx.ICE_MAKE, a.x, a.y, a.z, N, UP, LedgerEffects.HAND_SEAL, age % 20, Seals.Mode.CAST,
+                canvas.seal(), canvas.sealGlow());
+        Seals.draw(SchoolFx.FIRE, b.x, b.y, b.z, N, UP, LedgerEffects.HAND_SEAL, age % 12, Seals.Mode.FIZZLE,
+                canvas.seal(), canvas.sealGlow());
+    }
+
+    private static void crowd(FxCanvas canvas, Vec3 origin, int age) {
+        for (int k = 0; k < 4; k++) {
+            Vec3 hand = origin.add(crowdCaster(k)).add(0, 1.4, 0);
+            Vec3 dir = new Vec3(0, 1.2, 10.5).subtract(crowdCaster(k).add(0, 1.4, 0)).normalize();
+            Vec3 c = hand.add(dir.scale(.4));
+            N[0] = dir.x;
+            N[1] = dir.y;
+            N[2] = dir.z;
+            Seals.draw(CROWD_SCHOOLS[k], c.x, c.y, c.z, N, UP, LedgerEffects.HAND_SEAL, age + 20, Seals.Mode.CAST,
+                    canvas.seal(), canvas.sealGlow());
         }
     }
 

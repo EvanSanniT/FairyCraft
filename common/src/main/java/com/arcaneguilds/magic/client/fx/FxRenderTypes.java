@@ -96,11 +96,46 @@ public final class FxRenderTypes extends RenderStateShard {
                             .setWriteMaskState(COLOR_WRITE)
                             .createCompositeState(false));
 
-    /** Layered beam quads (BeamRenderer, step L3): additive like glow parts. */
+    /** Layered beam and trail quads: additive like glow parts. */
     public static final RenderType BEAM = ADDITIVE_GLOW;
 
-    /** Draw order for one frame of spell shapes. */
+    public static final ResourceLocation SEALS =
+            ResourceLocation.fromNamespaceAndPath("arcaneguilds", "textures/fx/seals.png");
+    public static final ResourceLocation PARTICLES =
+            ResourceLocation.fromNamespaceAndPath("arcaneguilds", "textures/fx/particles.png");
+
+    private static RenderType flat(String name, ResourceLocation texture, boolean additive, boolean blur) {
+        return RenderType.create(
+                name,
+                DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
+                VertexFormat.Mode.QUADS,
+                BUFFER,
+                false,
+                !additive,
+                RenderType.CompositeState.builder()
+                        .setShaderState(RENDERTYPE_TEXT_SHADER)
+                        .setTextureState(new TextureStateShard(texture, blur, false))
+                        .setTransparencyState(additive ? LIGHTNING_TRANSPARENCY : TRANSLUCENT_TRANSPARENCY)
+                        .setCullState(NO_CULL)
+                        .setLightmapState(LIGHTMAP)
+                        .setWriteMaskState(COLOR_WRITE)
+                        .createCompositeState(false));
+    }
+
+    /** Seal layers: smooth-filtered, both sides, blended, full-bright, no depth writes. */
+    public static final RenderType SEAL = flat("arcaneguilds_fx_seal", SEALS, false, true);
+
+    public static final RenderType SEAL_GLOW = flat("arcaneguilds_fx_seal_glow", SEALS, true, true);
+
+    /** Our particle sprites: pixel-sharp, blended. */
+    public static final RenderType PARTICLE = flat("arcaneguilds_fx_particle", PARTICLES, false, false);
+
+    public static final RenderType PARTICLE_GLOW = flat("arcaneguilds_fx_particle_glow", PARTICLES, true, false);
+
+    /** Draw order for one frame of spell visuals. */
     public static RenderType[] passes() {
-        return new RenderType[] {CEL, TRANSLUCENT_WORLD, INK, ADDITIVE_GLOW};
+        return new RenderType[] {
+            CEL, TRANSLUCENT_WORLD, INK, SEAL, PARTICLE, ADDITIVE_GLOW, SEAL_GLOW, PARTICLE_GLOW
+        };
     }
 }

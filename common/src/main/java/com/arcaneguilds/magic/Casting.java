@@ -265,7 +265,7 @@ public final class Casting {
                                     LivingEntity.class,
                                     new AABB(t.floor, t.floor).inflate(1.25, 1.8, 1.25),
                                     e -> enemy(p, e) && p.hasLineOfSight(e))) {
-                if (hit(p, e, m.damage) && !(e instanceof ServerPlayer))
+                if (hit(p, m, e, m.damage) && !(e instanceof ServerPlayer))
                     pins.put(e, new Pin(e.position(), time + 16));
             }
         } else if (m == Move.HEAVENS_WHEEL_BLUMENBLATT) {
@@ -288,7 +288,7 @@ public final class Casting {
                 fx(p, m, "strike", a, b, 9, 1);
                 for (var e : targets(p, a, b, 0.23)) contacts.merge(e, 1, Integer::sum);
             }
-            contacts.forEach((e, n) -> hit(p, e, Math.min(n, 3) * m.damage));
+            contacts.forEach((e, n) -> hit(p, m, e, Math.min(n, 3) * m.damage));
         } else if (m == Move.TORNADO_SHOT || m == Move.HOMING_SHOT || m == Move.STORM_SHRED) {
             flights.put(p, new Flight(m, a, dir, t.target, time));
             if (m == Move.STORM_SHRED) strike(p, m, a, end, 0.35, m.damage);
@@ -305,30 +305,20 @@ public final class Casting {
         ModNetwork.sync(p);
     }
 
-    private static boolean hit(ServerPlayer p, LivingEntity e, int damage) {
+    private static boolean hit(ServerPlayer p, Move m, LivingEntity e, int damage) {
         boolean accepted =
                 e.hurt(
                         p.damageSources().indirectMagic(p, p),
                         PlayerStore.INSTANCE.magic(p).mageLevel().spellDamage(damage));
-        if (accepted)
-            p.serverLevel()
-                    .sendParticles(
-                            net.minecraft.core.particles.ParticleTypes.CRIT,
-                            e.getX(),
-                            e.getY(0.55),
-                            e.getZ(),
-                            6,
-                            0.2,
-                            0.3,
-                            0.2,
-                            0.05);
+        // Players nearby draw our own impact burst; the server spawns no particles.
+        if (accepted) fx(p, m, "hit", body(e), body(e), 1, damage >= 10 ? 1 : 0);
         return accepted;
     }
 
     private static void strike(ServerPlayer p, Move m, Vec3 a, Vec3 b, double width, int damage) {
         fx(p, m, "strike", a, b, 10, width);
         for (var e : targets(p, a, b, width))
-            if (hit(p, e, damage) && m == Move.TORNADO_SHOT) {
+            if (hit(p, m, e, damage) && m == Move.TORNADO_SHOT) {
                 Vec3 push = b.subtract(a).normalize().scale(0.45);
                 e.push(push.x, 0.12, push.z);
             }
@@ -373,7 +363,7 @@ public final class Casting {
         var contacts = targets(p, a, b, f.move == Move.HOMING_SHOT ? 0.22 : 0.6);
         if (f.target != null) contacts.removeIf(e -> e != f.target);
         for (var e : contacts)
-            if (hit(p, e, f.move.damage) && f.move == Move.TORNADO_SHOT)
+            if (hit(p, f.move, e, f.move.damage) && f.move == Move.TORNADO_SHOT)
                 e.push(f.direction.x * 0.4, 0.14, f.direction.z * 0.4);
         if (!contacts.isEmpty() || step >= duration || b.distanceToSqr(next) > 0.001)
             flights.remove(p);

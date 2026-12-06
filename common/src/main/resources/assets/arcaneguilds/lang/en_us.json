@@ -91,5 +91,9 @@
   "school.arcaneguilds.card_magic": "Card Magic",
   "school.arcaneguilds.guns_magic": "Guns Magic",
   "school.arcaneguilds.beast": "Beast",
-  "school.arcaneguilds.demon": "Demon"
+  "school.arcaneguilds.demon": "Demon",
+  "arcaneguilds.effects.set": "Magic effects: %s",
+  "arcaneguilds.effects.full": "Full",
+  "arcaneguilds.effects.balanced": "Balanced",
+  "arcaneguilds.effects.minimal": "Minimal"
 }

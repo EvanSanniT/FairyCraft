@@ -18,7 +18,7 @@ public final class FxCanvas implements FxTarget {
     private static FxCanvas instance;
 
     private final MultiBufferSource.BufferSource source;
-    private final Adapter solid, translucent, ink, glow;
+    private final Adapter solid, translucent, ink, glow, seal, sealGlow, particle, particleGlow;
     private PoseStack.Pose pose;
     private int light = MeshFx.FULL_BRIGHT;
 
@@ -30,6 +30,10 @@ public final class FxCanvas implements FxTarget {
         translucent = new Adapter(FxRenderTypes.TRANSLUCENT_WORLD);
         ink = new Adapter(FxRenderTypes.INK);
         glow = new Adapter(FxRenderTypes.ADDITIVE_GLOW);
+        seal = new Adapter(FxRenderTypes.SEAL);
+        sealGlow = new Adapter(FxRenderTypes.SEAL_GLOW);
+        particle = new Adapter(FxRenderTypes.PARTICLE);
+        particleGlow = new Adapter(FxRenderTypes.PARTICLE_GLOW);
     }
 
     /** Starts a frame of spell shapes drawn with {@code pose} (camera-relative positions). */
@@ -56,7 +60,7 @@ public final class FxCanvas implements FxTarget {
         return this;
     }
 
-    /** Draws everything written since {@link #begin}: solid, translucent, ink, then glow. */
+    /** Draws everything written since {@link #begin}, pass by pass in {@link FxRenderTypes#passes} order. */
     public void end() {
         source.endBatch();
     }
@@ -65,6 +69,10 @@ public final class FxCanvas implements FxTarget {
     @Override public MeshFx.Sink translucent() { return translucent; }
     @Override public MeshFx.Sink ink() { return ink; }
     @Override public MeshFx.Sink glow() { return glow; }
+    @Override public MeshFx.Sink seal() { return seal; }
+    @Override public MeshFx.Sink sealGlow() { return sealGlow; }
+    @Override public MeshFx.Sink particle() { return particle; }
+    @Override public MeshFx.Sink particleGlow() { return particleGlow; }
     @Override public int light() { return light; }
 
     private final class Adapter implements MeshFx.Sink {

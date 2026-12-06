@@ -179,7 +179,7 @@ final class LookBench {
                                                     return 1;
                                                 }));
                     }
-                    dispatcher.register(literal("fc").requires(c -> gallery()).then(root));
+                    dispatcher.register(literal("fc").then(root.requires(c -> gallery())));
                 });
     }
 
@@ -189,6 +189,7 @@ final class LookBench {
 
     /** Plays a scene and captures its five beats by day and night into {@code dir} (or a new folder). */
     static void show(LookScenes.Scene sc, Path dir) {
+        if (sc != scene) LookScenes.resetPeaks();
         scene = sc;
         move = null;
         begin(false);
@@ -249,6 +250,7 @@ final class LookBench {
         }
         if (CAPTURE.consumeClick()) begin(false);
         mc.level.setDayTime(TIMES[light]);
+        if (scene != null) LookScenes.tick(scene, origin);
         if (mc.screen != null) {
             rendered = false;
             return;

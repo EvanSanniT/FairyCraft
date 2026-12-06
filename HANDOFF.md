@@ -1,27 +1,26 @@
-# Issue 27 · L2 render core
-Last agent: Claude, 2026-12-06. [Goal and gate](docs/magic/look-update.md#the-steps). Branch `magic/look-l2-render-core`, stacked on L1 (`magic/look-l1-bench` @ 4d5c724, PR #28, not merged).
+# Issue 27 · L3 seals, particles, trails
+Last agent: Claude, 2026-12-06. [Goal and gate](docs/magic/look-update.md#the-steps). Branch `magic/look-l3-particles`, stacked on L2 (`magic/look-l2-render-core` @ 7e793d7, PR #29) which is stacked on L1 (PR #28). Nothing merged; merging needs Evan's yes.
 
-**Gate** — On the bench, an ice lance in game matches the concept render: two tones per face, an unbroken outline, a full-bright core.
+**Gate** — From 15 blocks you can name the school from its seal, and 4 players casting stay under the particle caps.
 
-**Done**
-- `magic/client/fx/` (plain Java core, unit-tested): `FxMesh` (shared-vertex meshes, smooth normals, miter for sharp tips, planar UVs, reusable `Plate`), `Primitives` (lance, crystal, blade, sphere, ring, slab, wall, petal, prism), `FxPose`, `MeshFx` (two-tone cel per face from a key light that is part world, part view; inverted-hull ink outline that thickens with distance; additive glow), `Materials` (14 element materials on one original 16×16 tile sheet), `FxModel` + JSON shapes in `assets/arcaneguilds/vfx_models/`.
-- Game side: `FxRenderTypes` (CEL, TRANSLUCENT_WORLD, INK, ADDITIVE_GLOW/BEAM; vanilla `RenderType.create` + text shader only), `FxCanvas` (own fixed buffers, draws the four passes in order), `FxModels` (loads/caches JSON, cleared on resource reload).
-- `LedgerEffects`: all 13 moves now draw through MeshFx (legacy rods → outlined cel prisms, flat quads → outlined plates). No `debugQuads` left; `checkMagicLook` in `common` fails the build on `debugQuads` or vanilla `ParticleTypes` in magic (Casting.java's CRIT burst allowed until L3/L4).
-- Bench: `/fc vfx lance` (three ice lances to the 10-block dummy) and `/fc vfx shapes` (all primitives and sample shapes). `AutoBench` + `runBenchClient` make a flat world, capture lance (side, caster, ten), shapes and all 13 moves, then quit.
-- Texture sheet source: `tools/art/fx/make_materials.py` (original, generated).
-- CI: `.github/workflows/ci.yml` builds, runs JUnit, GameTests, and the bench on both loaders under Xvfb, uploading screenshots.
+**Done (first checkpoint, not yet CI-verified)**
+- Art (original, generated): `tools/art/fx/make_seals.py` → `textures/fx/seals.png` (20 schools × 3 layers: outer ring, middle ring, emblem; 128 px each, ink outline). `tools/art/fx/make_particles.py` → `textures/fx/particles.png` (33 white 16×16 frames, ink outline, tinted per school: glint, flake, shard, flame×4, ember, rune, chip, puff×4, spark, wisp×4, star, card, ring×3, drop, streak).
+- `fx/SchoolFx` (20 schools: colours, sprites, seal tiles), `fx/FxBudget` (caps 60/90 per cast, 150 per player, 600 total, 40 shapes, 64-block range; detail 1 / .3 / 0 at 24 / 48 blocks; Full/Balanced/Minimal; follows vanilla Particles option and reduced motion), `fx/FxParticles` (pooled struct-of-arrays, evicts oldest/farthest others first, never your own), `fx/Seals` (spin-in with overshoot, counter-spinning rings, pulse, fizzle), `fx/Trails` (tapered ribbons, layered and jagged beams).
+- `FxRenderTypes` SEAL, SEAL_GLOW, PARTICLE, PARTICLE_GLOW; `FxCanvas` draws 8 passes in order.
+- `MagicFx` (client): release / travel / impact bursts per school, `/fc effects full|balanced|minimal` (saved in `config/fairycraft-magic-effects`).
+- `LedgerEffects`: hand seal on every tell, ground seal for shield, Purple Rain, Storm Shred, Heaven's Wheel, Satan Soul, Beast Arm, Thunderbolt's Fate, Iron Rock Spikes; fizzle seal when a cast is cancelled; trails on projectiles; jagged beams for lightning; layered beam for Soul Extinctor; miss puffs.
+- Server: `Casting.hit` sends an fx `"hit"` phase (same payload, no protocol bump) instead of `sendParticles(CRIT)`. `checkMagicLook` now has no exceptions: `debugQuads`, `ParticleTypes` or `sendParticles` anywhere in magic fails the build.
+- Bench: `/fc vfx seals` (all 20 seals in two rows 15 blocks away, plus spin-in and fizzle demos), `/fc vfx crowd` (4 casters spamming multi-bolt moves; records peak live/per-player/per-cast). AutoBench runs both and writes `budget.txt` with `result=PASS|FAIL`; CI fails on FAIL and prints seals/crowd sheets in the log.
+- JUnit: `FxBudgetTest` (incl. 4 casters for 30 s under every cap), `SealsTrailsTest`. Local run of the plain fx core: 24/24.
 
-**L2 gate: PASS (2026-12-06, CI run 47609406695 @ d137cdc).** Bench `lance-hero` frames on Fabric and NeoForge show two tones per face, an unbroken ink outline and a full-bright core, matching the concept render. Frames are in the run's `bench-*` artifacts and as JPEG contact sheets printed in the bench job logs (between `=====FCIMG` markers; decode with base64).
-- Also added (Evan, 2026-12-06): AGENTS.md rule 10 "magic hits mobs, never terrain"; plan, style guide, VFX specs and look-update.md updated. No 0.8.1 move places or breaks blocks.
+**In progress** — First CI run of this checkpoint (compile of game-side code is only checked on GitHub).
 
-**In progress** — Nothing. Waiting for Evan's review.
+**Next** — Fix CI if red. Read the `seals` / `crowd` sheets and `budget.txt` in the bench logs and judge the gate. Open the L3 PR (base `magic/look-l2-render-core`). Then L4 impact juice + sound stacks (`magic/look-l4-impact`).
 
-**Next** — Evan reviews the L2 PR. Then L3 (`magic/look-l3-particles`) from this branch: seals, FxParticles (replace Casting.java's CRIT burst, then drop the checkMagicLook exception), trails, beams, FxBudget.
+**Tests** — 2026-12-06 local: plain fx core JUnit 24/24 (javac + JUnit console; MeshFxTest, FxBudgetTest, SealsTrailsTest). Game-side code not compiled locally (sandbox cannot reach Maven).
 
-**Tests** — 2026-12-06 on GitHub Actions run 47609406695: build ✓ (both loaders), JUnit ✓ (MeshFxTest 9/9 + BenchTimelineTest + existing), NeoForge GameTests 23/23 ✓, Fabric bench client ✓, NeoForge bench client ✓ (lance ×4 cameras, shapes, all 13 moves × 5 beats × day/night). This sandbox cannot reach the Maven hosts or the artifact store; read results from the job logs.
+**Open questions for Evan** — (1) Should passive and neutral mobs be hit (today: hostile mobs + PvP players only)? (2) Walls as shapes with server hitboxes instead of temporary blocks: OK?
 
-**Open questions for Evan** — (1) Magic hurts hostile mobs and PvP players only today (`Casting.enemy`: `instanceof Enemy`); passive and neutral mobs are not hit. (2) Planned wall moves (Iron Rock Wall, rune barriers) were specced as temporary blocks; under the new rule they become shapes with server hitboxes.
+**Decisions** — Particles are our own pooled system drawn through FxCanvas, not registered vanilla particle types: vanilla particles cannot be capped per cast/player and would count against the vanilla limit. Seal art is generated by script for all 20 schools in one consistent style (the 6 SVGs in `tools/art/circles` were the reference). Hits reuse the existing fx payload with a new phase name, so clients and server stay on protocol 8.
 
-**Decisions** — New branch for L2 (L1 stays reviewable in #28). Cel key light is half world (from above) and half from the viewer so a shape's visible side always reads. Outline width is constant up to 4.5 blocks, then grows with distance. Legacy moves keep their 0.8.1 shapes, re-skinned only; their real rebuild is L6 / step 1.2.
-
-**How to run** — Java 21. `./gradlew build` (JUnit + checks), `./gradlew :neoforge:runGameTestServer`, `./gradlew :fabric:runBenchClient` / `:neoforge:runBenchClient` (unattended screenshots in `<loader>/run-bench/screenshots/fairycraft-bench/auto/`), or the gallery datapack and `/fc vfx lance`.
+**How to run** — Java 21. `./gradlew build`, `./gradlew :neoforge:runGameTestServer`, `./gradlew :fabric:runBenchClient` / `:neoforge:runBenchClient`, or in game `/fc vfx seals`, `/fc vfx crowd`, `/fc effects balanced`.
