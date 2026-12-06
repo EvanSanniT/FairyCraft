@@ -129,9 +129,13 @@ final class AutoBench {
         jobs.add(new Job("crowd", "side", () -> LookBench.show(LookScenes.Scene.CROWD, root.resolve("crowd"))));
         jobs.add(new Job("impact-side", "side", () -> LookBench.show(LookScenes.Scene.IMPACT, root.resolve("impact-side"))));
         jobs.add(new Job("impact-close", "impact", () -> LookBench.show(LookScenes.Scene.IMPACT, root.resolve("impact-close"))));
-        jobs.add(new Job("poses", "poses", () -> LookBench.show(LookScenes.Scene.POSES, root.resolve("poses"))));
         jobs.add(new Job("shapes", "front", () -> LookBench.show(LookScenes.Scene.SHAPES, root.resolve("shapes"))));
         jobs.add(new Job("moves-side", "side", () -> LookBench.catalog(root.resolve("moves-side"))));
+        // Last, because it clears the dummies so all five casters stand in one clear row.
+        jobs.add(new Job("poses", "poses", () -> {
+            server(Minecraft.getInstance(), "kill @e[type=minecraft:armor_stand]");
+            LookBench.show(LookScenes.Scene.POSES, root.resolve("poses"));
+        }));
     }
 
     private static void run(Minecraft mc) {

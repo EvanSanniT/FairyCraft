@@ -130,7 +130,7 @@ final class LookScenes {
         com.arcaneguilds.magic.Move.SOUL_EXTINCTOR, // two-hand charge
         com.arcaneguilds.magic.Move.HEAVENS_WHEEL_BLUMENBLATT // sword slash
     };
-    private static final double[][] CASTER_AT = {{-5.2, 6.5}, {-2.6, 6.5}, {0, 1.6}, {2.6, 6.5}, {5.2, 6.5}};
+    private static final double[][] CASTER_AT = {{-5.2, 6.5}, {-2.6, 6.5}, {0, 6.5}, {2.6, 6.5}, {5.2, 6.5}};
     private static final net.minecraft.client.player.RemotePlayer[] CASTERS = new net.minecraft.client.player.RemotePlayer[5];
     // For each captured beat: ticks since the tell began, and since the release (-1 = not yet).
     private static final int[][] POSE_STAGE = {{1, -1}, {8, -1}, {15, 1}, {18, 4}, {23, 9}};
