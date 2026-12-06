@@ -10,7 +10,7 @@ FairyCraft is a Fairy Tail inspired Minecraft modpack and server. Current releas
 
 ## Play
 
-Download the CurseForge ZIP for your loader (`FairyCraft-<version>-NeoForge-CurseForge.zip` or `-Fabric-CurseForge.zip`) from the [latest release](https://github.com/EvanSanniT/FairyCraft/releases/latest) and import it in the CurseForge desktop app under **Minecraft → Create Custom Profile → Import**, then click **Play**. Everyone joining a server needs the same version and loader. [Server packs and all versions](https://github.com/EvanSanniT/FairyCraft/releases) · [Operator instructions](magic-update/SERVER.md)
+**Downloads are in the [`releases/`](releases/) folder.** Open the newest version folder (now [0.8.1](releases/0.8.1/)) and grab `FairyCraft-0.8.1-NeoForge-CurseForge.zip` (or the Fabric one). Import it in the CurseForge desktop app under **Minecraft → Create Custom Profile → Import**, then click **Play**. Everyone joining a server needs the same version and loader; server ZIPs are in the same folder. [Which file do I want?](releases/README.md) · [Operator instructions](magic-update/SERVER.md)
 
 The Ledger opens on first join. Browse a tab, select a school, preview its technique, then choose **Sign the Ledger → Confirm Binding**. Escape defers enrollment. Open it again with **K** or `/ledger`. **Z** casts; hold and release it for Gray’s shield. **X** exits Demon form early. Rebind all three in Minecraft’s controls. **Motion: low** reduces embellishments and keeps the three illustrated practice beats still.
 
@@ -42,7 +42,7 @@ Return to the hall to collect. Crewmates who missed the delivery collect on thei
 
 ## Repository map
 
-This repository is the whole FairyCraft modpack. Each [release](https://github.com/EvanSanniT/FairyCraft/releases) ships every area together under one version (0.8.1, 0.8.2, … until the 1.0 final release); the table below shows where each part lives.
+This repository is the whole FairyCraft modpack. Each release in [`releases/`](releases/) ships every area together under one version (0.8.1, 0.8.2, … until the 1.0 final release); the table below shows where each part lives.
 
 
 | Path | What it is |
@@ -53,7 +53,7 @@ This repository is the whole FairyCraft modpack. Each [release](https://github.c
 | `docs/magic/` | Magic research and the [Codex implementation plan](docs/magic/codex-implementation-plan.md) |
 | `docs/guilds/`, `docs/terraforming/` | Guild and terraforming plans |
 | `.github/` | Issue forms, PR template, release notes config |
-| [Releases](https://github.com/EvanSanniT/FairyCraft/releases) | Downloadable client and server builds (not stored in the code) |
+| `releases/` | Every downloadable build, one folder per version ([which file?](releases/README.md)) |
 
 The mod's internal id is `arcaneguilds` (its first name); FairyCraft is the pack and repository name.
 
