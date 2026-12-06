@@ -83,10 +83,28 @@ public final class LedgerEffects {
         long now = level.getGameTime();
         tracks.removeIf(t -> {
             boolean done = now - t.start >= t.duration;
-            // A strike that ends without a hit message leaves a small puff where it stopped.
-            if (done && t.phase.equals("strike") && projectile(t.move)) MagicFx.impact(t.move, t.owner, t.stamp, t.b, false, true);
+            // A strike that ends without a hit message: a small puff where it stopped, and once per
+            // cast a dull miss sound, so a hit and a miss sound different.
+            if (done && t.phase.equals("strike") && !hitSince(t.owner, t.move, t.start)) {
+                if (projectile(t.move)) MagicFx.impact(t.move, t.owner, t.stamp, t.b, false, true);
+                if (missed.size() > 256) missed.clear();
+                Long before = missed.put(key(t.owner, t.move), t.stamp);
+                if (before == null || before != t.stamp) ImpactFx.miss(t.move, t.b);
+            }
             return done;
         });
+    }
+
+    // Last hit per caster and move (client game time), and the last cast a miss sound played for.
+    private static final Map<Long, Long> lastHit = new HashMap<>(), missed = new HashMap<>();
+
+    private static long key(int owner, Move m) {
+        return ((long) owner << 8) | m.ordinal();
+    }
+
+    private static boolean hitSince(int owner, Move m, long start) {
+        Long at = lastHit.get(key(owner, m));
+        return at != null && at >= start;
     }
 
     /** Moves whose strike travels, so they get trail particles and a miss puff. */
@@ -126,16 +144,29 @@ public final class LedgerEffects {
         String phase = n.getString("phase");
         int owner = n.getInt("owner");
         long stamp = n.getLong("stamp");
+        Vec3 at = new Vec3(n.getDouble("x"), n.getDouble("y"), n.getDouble("z"));
         if (phase.equals("hit")) {
             // Our own impact burst replaces the server's vanilla CRIT particles.
-            MagicFx.impact(m, owner, stamp, new Vec3(n.getDouble("x"), n.getDouble("y"), n.getDouble("z")),
-                    n.getDouble("size") > 0, false);
+            boolean heavy = n.getDouble("size") > 0;
+            MagicFx.impact(m, owner, stamp, at, heavy, false);
+            ImpactFx.hit(m, at, heavy);
+            if (lastHit.size() > 256) lastHit.clear();
+            lastHit.put(key(owner, m), level.getGameTime());
+            return;
+        }
+        if (phase.equals("clash")) {
+            ImpactFx.clash(m, at);
             return;
         }
         if (phase.equals("end")
                 && tracks.stream().anyMatch(t -> t.owner == owner && t.move == m && t.phase.equals("tell"))) {
             // A cast that ends during its tell fizzles: the seal sputters out.
             tracks.add(new Track(m, "fizzle", owner, stamp, Vec3.ZERO, Vec3.ZERO, Seals.FIZZLE, 1, level.getGameTime()));
+            SoundStacks.play(SoundStacks.FIZZLE, at);
+        } else if (phase.equals("end")
+                && tracks.stream().anyMatch(t -> t.owner == owner && t.move == m
+                        && (t.phase.equals("guard") || t.phase.equals("form")))) {
+            SoundStacks.play(m, SoundStacks.Beat.END, at);
         }
         if (phase.equals("end") || phase.equals("form") || phase.equals("guard"))
             tracks.removeIf(t -> t.owner == owner && t.move == m && !t.phase.equals("fizzle"));
@@ -163,8 +194,12 @@ public final class LedgerEffects {
                                         && v.b.equals(b))) return;
         if (phase.equals("strike")
                 && tracks.stream().noneMatch(v -> v.owner == owner && v.stamp == t.stamp && v.move == m
-                        && v.phase.equals("strike")))
+                        && v.phase.equals("strike"))) {
             MagicFx.release(m, owner, t.stamp, a, b.subtract(a));
+            SoundStacks.play(m, SoundStacks.Beat.RELEASE, a);
+        }
+        if (phase.equals("tell")) SoundStacks.play(m, SoundStacks.Beat.WINDUP, a);
+        if (phase.equals("guard") || phase.equals("form")) SoundStacks.play(m, SoundStacks.Beat.RELEASE, a);
         if (tracks.size() >= 256) tracks.remove(0);
         tracks.add(t);
     }
@@ -278,7 +313,7 @@ public final class LedgerEffects {
         }
     }
 
-    private static Material material(Move m) {
+    static Material material(Move m) {
         return switch (m) {
             case ICE_MAKE_SHIELD -> Materials.ICE_GLASS;
             case WATER_SLICER -> Materials.WATER;
@@ -308,7 +343,7 @@ public final class LedgerEffects {
     }
 
     public static void world(PoseStack pose, Vec3 camera, float partial) {
-        if (tracks.isEmpty() && !LookBench.active() && MagicFx.PARTICLES.live() == 0) return;
+        if (tracks.isEmpty() && !LookBench.active() && MagicFx.PARTICLES.live() == 0 && ImpactFx.idle()) return;
         var mc = Minecraft.getInstance();
         var level = mc.level;
         if (level == null) return;
@@ -366,6 +401,7 @@ public final class LedgerEffects {
             if (t.phase.equals("form")) form(mesh, t.move, false);
             else draw(mesh, t, progress, dir.length());
         }
+        ImpactFx.render(canvas, camera, partial);
         MagicFx.render(canvas, camera, partial);
         if (LookBench.active()) {
             canvas.light(light(level, LookBench.origin().add(0, 1, 0)));

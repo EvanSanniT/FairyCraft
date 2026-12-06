@@ -11,7 +11,8 @@
     "GuildTabMixin"
   ],
   "client": [
-    "HandMixin"
+    "HandMixin",
+    "CameraShakeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

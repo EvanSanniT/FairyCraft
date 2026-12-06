@@ -1,28 +1,30 @@
-# Issue 27 · L3 seals, particles, trails
-Last agent: Claude, 2026-12-06. [Goal and gate](docs/magic/look-update.md#the-steps). Branch `magic/look-l3-particles`, stacked on L2 (`magic/look-l2-render-core` @ 7e793d7, PR #29) which is stacked on L1 (PR #28). Nothing merged; merging needs Evan's yes.
+# Issue 27 · L4 impact and sound
+Last agent: Claude, 2026-12-06. [Goal and gate](docs/magic/look-update.md#the-steps). Branch `magic/look-l4-impact`, stacked on L3 (`magic/look-l3-particles` @ c0b25d8, PR #30) → L2 (PR #29) → L1 (PR #28). Nothing merged; merging needs Evan's yes.
 
-**Gate** — From 15 blocks you can name the school from its seal, and 4 players casting stay under the particle caps.
+**Gate** — You can hear a hit from a miss with your eyes closed, and a heavy hit visibly lands: flash, pause, ring, debris, mark.
 
-**L3 gate: PASS (2026-12-06, CI run 47611357303 @ fcba9f0).** Bench `seals` frames on Fabric and NeoForge show all 20 seals at 15 blocks, each with its own colour and emblem, by day and night. `crowd` (4 casters, 29 casts): peak 385 live / 119 per player / 60 per cast against caps 600 / 150 / 90, `result=PASS` on both loaders. Frames are printed in the bench job logs.
+**Done (first checkpoint, not yet CI-verified)**
+- Pure, unit-tested (`magic/client/fx/`): `Decals` (32 ground marks: scorch, crack, frost, splash, star, slash, rune, claw; fade over the last 30%; same mark refreshes instead of stacking), `Debris` (48 outlined cel chunks in the move's material that fly, tumble, bounce on the ground and shrink away), `Impacts` (shockwave rings, hit-flash alpha with status tints frost/burn/shock/curse, `Pause` ≤3 ticks, `Shake` ≤0.3° for 4 ticks within 6 blocks).
+- Art: `tools/art/fx/make_decals.py` → `textures/fx/decals.png` (original, generated). New `DECAL` render type (world-lit, view-offset layering) drawn after ink.
+- `ImpactFx` (client): heavy hit = flash on the struck entity + status tint, 3-tick hit pause of magic effects (fx clock; server time never pauses), ground ring, 7 debris (4 Balanced, 0 Minimal), mark, shake. Normal hit = flash + small mark. Miss = dull sound + small mark near ground. Clash = two-colour sparks + clang.
+- `SoundStacks` (client): windup / release / impact / end layers per move from vfx-specs (layered vanilla events, ±8% pitch), shared HIT, HEAVY, MISS, CLASH, FIZZLE stacks, far tail 16–48 blocks for big moves. The server no longer plays the tell cue; every client plays the stacks from the fx messages it already gets.
+- Hit vs miss: the client remembers hits per caster+move; a strike that ends with no hit plays MISS once per cast.
+- Server: `Casting` sends a `clash` fx phase when the Ice-Make Shield stops a projectile (same payload, protocol 8 kept).
+- Camera shake hooks: NeoForge `ViewportEvent.ComputeCameraAngles`, Fabric `CameraShakeMixin` on `Camera.setup`. Off with reduced motion or `/fc shake off`.
+- Bench: `/fc vfx impact` (heavy earth hit at 10 blocks, heavy demon hit at 15, normal purple-flame hit at 3, a miss, a clash); captured beats show stages 40/0/3/6/16 ticks after the hits. AutoBench jobs `impact-side`, `impact-close`; CI prints them.
+- JUnit: `ImpactsTest` (10). Local plain fx core: 34/34.
 
-**Done**
-- Art (original, generated): `tools/art/fx/make_seals.py` → `textures/fx/seals.png` (20 schools × 3 layers: outer ring, middle ring, emblem; 128 px each, ink outline). `tools/art/fx/make_particles.py` → `textures/fx/particles.png` (33 white 16×16 frames, ink outline, tinted per school: glint, flake, shard, flame×4, ember, rune, chip, puff×4, spark, wisp×4, star, card, ring×3, drop, streak).
-- `fx/SchoolFx` (20 schools: colours, sprites, seal tiles), `fx/FxBudget` (caps 60/90 per cast, 150 per player, 600 total, 40 shapes, 64-block range; detail 1 / .3 / 0 at 24 / 48 blocks; Full/Balanced/Minimal; follows vanilla Particles option and reduced motion), `fx/FxParticles` (pooled struct-of-arrays, evicts oldest/farthest others first, never your own), `fx/Seals` (spin-in with overshoot, counter-spinning rings, pulse, fizzle), `fx/Trails` (tapered ribbons, layered and jagged beams).
-- `FxRenderTypes` SEAL, SEAL_GLOW, PARTICLE, PARTICLE_GLOW; `FxCanvas` draws 8 passes in order.
-- `MagicFx` (client): release / travel / impact bursts per school, `/fc effects full|balanced|minimal` (saved in `config/fairycraft-magic-effects`).
-- `LedgerEffects`: hand seal on every tell, ground seal for shield, Purple Rain, Storm Shred, Heaven's Wheel, Satan Soul, Beast Arm, Thunderbolt's Fate, Iron Rock Spikes; fizzle seal when a cast is cancelled; trails on projectiles; jagged beams for lightning; layered beam for Soul Extinctor; miss puffs.
-- Server: `Casting.hit` sends an fx `"hit"` phase (same payload, no protocol bump) instead of `sendParticles(CRIT)`. `checkMagicLook` now has no exceptions: `debugQuads`, `ParticleTypes` or `sendParticles` anywhere in magic fails the build.
-- Bench: `/fc vfx seals` (all 20 seals in two rows 15 blocks away, plus spin-in and fizzle demos), `/fc vfx crowd` (4 casters spamming multi-bolt moves; records peak live/per-player/per-cast). AutoBench runs both and writes `budget.txt` with `result=PASS|FAIL`; CI fails on FAIL and prints seals/crowd sheets in the log.
-- JUnit: `FxBudgetTest` (incl. 4 casters for 30 s under every cap), `SealsTrailsTest`. Local run of the plain fx core: 24/24.
+**In progress** — First CI run of this checkpoint.
 
-**In progress** — Nothing. After the gate run the seals scene was tidied (rows raised above the 3-block dummy, demos moved beside it); waiting for Evan's review of the L3 PR.
+**Next** — Fix CI if red, read the impact sheets, judge the gate (sound half is judged from the stacks; CI has no audio), open the L4 PR (base `magic/look-l3-particles`). Then L5 poses, callouts, silhouette (`magic/look-l5-poses`).
 
-**Next** — L4 impact juice + sound stacks (`magic/look-l4-impact`).
-
-**Tests** — 2026-12-06 GitHub Actions run 47611357303: build ✓ (both loaders, checkMagicLook with no exceptions), JUnit ✓, NeoForge GameTests ✓, Fabric and NeoForge bench clients ✓, budget ✓. Local: plain fx core JUnit 24/24 (javac + JUnit console; MeshFxTest, FxBudgetTest, SealsTrailsTest). Game-side code not compiled locally (sandbox cannot reach Maven).
+**Tests** — 2026-12-06 local: plain fx core JUnit 34/34. Game-side code is only compiled on GitHub (sandbox cannot reach Maven).
 
 **Open questions for Evan** — (1) Should passive and neutral mobs be hit (today: hostile mobs + PvP players only)? (2) Walls as shapes with server hitboxes instead of temporary blocks: OK?
 
-**Decisions** — Particles are our own pooled system drawn through FxCanvas, not registered vanilla particle types: vanilla particles cannot be capped per cast/player and would count against the vanilla limit. Seal art is generated by script for all 20 schools in one consistent style (the 6 SVGs in `tools/art/circles` were the reference). Hits reuse the existing fx payload with a new phase name, so clients and server stay on protocol 8.
+**Decisions** — Hit pause freezes our magic effects (particles, debris, rings, flashes) for 3 ticks, not entity animations: freezing vanilla entity animation needs invasive mixins on both loaders. Hit flash is an additive glow hull over the struck entity's box rather than a recolour of its model, for the same reason. Sounds are client-side layered vanilla events by id (no new registry entries yet; custom sounds come later). Shield "crack" visuals on each blocked hit are left for the hero-slice shield rebuild in L6. The slot-2 edge vignette is part of the HUD work in L6.
 
-**How to run** — Java 21. `./gradlew build`, `./gradlew :neoforge:runGameTestServer`, `./gradlew :fabric:runBenchClient` / `:neoforge:runBenchClient`, or in game `/fc vfx seals`, `/fc vfx crowd`, `/fc effects balanced`.
+**How to run** — Java 21. `./gradlew build`, `./gradlew :neoforge:runGameTestServer`, `./gradlew :fabric:runBenchClient` / `:neoforge:runBenchClient`, or in game `/fc vfx impact`, `/fc shake off`, `/fc effects balanced`.
+
+---
+Previous step (L3) passed its gate on CI run 47611357303; see PR #30.

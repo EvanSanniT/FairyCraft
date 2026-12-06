@@ -127,6 +127,8 @@ final class AutoBench {
         jobs.add(new Job("lance-ten", "ten", () -> LookBench.show(LookScenes.Scene.LANCE, root.resolve("lance-ten"))));
         jobs.add(new Job("seals", "caster", () -> LookBench.show(LookScenes.Scene.SEALS, root.resolve("seals"))));
         jobs.add(new Job("crowd", "side", () -> LookBench.show(LookScenes.Scene.CROWD, root.resolve("crowd"))));
+        jobs.add(new Job("impact-side", "side", () -> LookBench.show(LookScenes.Scene.IMPACT, root.resolve("impact-side"))));
+        jobs.add(new Job("impact-close", "impact", () -> LookBench.show(LookScenes.Scene.IMPACT, root.resolve("impact-close"))));
         jobs.add(new Job("shapes", "front", () -> LookBench.show(LookScenes.Scene.SHAPES, root.resolve("shapes"))));
         jobs.add(new Job("moves-side", "side", () -> LookBench.catalog(root.resolve("moves-side"))));
     }
@@ -185,6 +187,8 @@ final class AutoBench {
                     // Square to the flight path, about 4 blocks away, like the concept render.
                     case "hero" -> tp(o.add(4.2, 0.2, 4.2), o.add(0, 1.6, 4.6));
                     case "ten" -> tp(o.add(10, 1, 3), o.add(0, 1, 3));
+                    // Four and a half blocks from the 10-block dummy, three-quarter view.
+                    case "impact" -> tp(o.add(3.2, 1.7, 6.8), o.add(0, 0.8, 10));
                     case "front" -> tp(o.add(0, 1.4, -1.5), o.add(0, 1.2, 4));
                     default -> tp(o.add(6.5, 1, -3.5), o.add(0, 1, 3.5));
                 };

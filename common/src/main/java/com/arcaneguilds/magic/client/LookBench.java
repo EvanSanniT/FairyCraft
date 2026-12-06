@@ -73,6 +73,11 @@ final class LookBench {
         return scene != null ? LookScenes.duration(scene) : move.tell + BenchTimeline.duration(move) + 10;
     }
 
+    /** The beat being captured (0 to 4), or -1 while the scene plays freely. */
+    static int beat() {
+        return shot < 0 ? -1 : shot % 5;
+    }
+
     static int age() {
         return age;
     }

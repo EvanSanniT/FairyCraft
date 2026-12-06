@@ -95,5 +95,7 @@
   "arcaneguilds.effects.set": "Magic effects: %s",
   "arcaneguilds.effects.full": "Full",
   "arcaneguilds.effects.balanced": "Balanced",
-  "arcaneguilds.effects.minimal": "Minimal"
+  "arcaneguilds.effects.minimal": "Minimal",
+  "arcaneguilds.shake.on": "Magic camera shake: on",
+  "arcaneguilds.shake.off": "Magic camera shake: off"
 }

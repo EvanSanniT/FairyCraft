@@ -57,6 +57,7 @@ public final class MagicFx {
     }
 
     static void init() {
+        ImpactFx.init();
         try {
             var p = settings();
             if (Files.isRegularFile(p))
@@ -72,6 +73,9 @@ public final class MagicFx {
                     return 1;
                 }));
             dispatcher.register(literal("fc").then(effects));
+            dispatcher.register(literal("fc").then(literal("shake")
+                    .then(literal("on").executes(c -> { ImpactFx.shake(true); return 1; }))
+                    .then(literal("off").executes(c -> { ImpactFx.shake(false); return 1; }))));
         });
     }
 
@@ -91,6 +95,7 @@ public final class MagicFx {
 
     static void clear() {
         PARTICLES.clear();
+        ImpactFx.clear();
     }
 
     static void tick(Minecraft mc) {
@@ -103,7 +108,8 @@ public final class MagicFx {
         });
         var cam = mc.gameRenderer.getMainCamera().getPosition();
         PARTICLES.camera(cam.x, cam.y, cam.z);
-        PARTICLES.tick();
+        // The hit pause holds particles, debris and rings still for a few ticks.
+        if (ImpactFx.tick()) PARTICLES.tick();
     }
 
     static void render(FxCanvas canvas, Vec3 camera, float partial) {

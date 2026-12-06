@@ -26,14 +26,20 @@ final class LookScenes {
         /** L3 gate: every school's seal at the size cast in hand, 15 blocks from the caster. */
         SEALS,
         /** L3 gate: four casters spamming bursts; FxBudget must hold every cap. */
-        CROWD
+        CROWD,
+        /**
+         * L4 gate: a heavy earth hit on the 10-block dummy, a heavy demon hit on the 15-block one, a
+         * normal purple-flame hit on the 3-block one, a miss and a clash. Each captured beat shows a
+         * later stage of the same impacts: marks, flash, ring and debris, falling debris, the marks left.
+         */
+        IMPACT
     }
 
-    private static final int LANCE_TICKS = 24, SHAPES_TICKS = 80;
+    private static final int LANCE_TICKS = 24, SHAPES_TICKS = 80, IMPACT_TICKS = 40;
     private static final FxPose POSE = new FxPose();
 
     static int duration(Scene scene) {
-        return scene == Scene.LANCE ? LANCE_TICKS : SHAPES_TICKS;
+        return scene == Scene.LANCE ? LANCE_TICKS : scene == Scene.IMPACT ? IMPACT_TICKS : SHAPES_TICKS;
     }
 
     // Peaks seen while CROWD runs: live particles, most from one player, most from one cast.
@@ -42,6 +48,9 @@ final class LookScenes {
 
     static void resetPeaks() {
         peakLive = peakPlayer = peakCast = crowdCasts = 0;
+        impactAge = -1;
+        impactBeat = -2;
+        ImpactFx.clear();
         crowdClock = 0;
     }
 
@@ -53,6 +62,7 @@ final class LookScenes {
 
     /** Called every client tick while a scene is shown (even when the frame is frozen for capture). */
     static void tick(Scene scene, Vec3 origin) {
+        if (scene == Scene.IMPACT) impacts(origin);
         if (scene != Scene.CROWD) return;
         int clock = crowdClock++;
         Vec3 target = origin.add(0, 1.2, 10.5);
@@ -78,6 +88,30 @@ final class LookScenes {
         peakLive = Math.max(peakLive, MagicFx.PARTICLES.live());
     }
 
+    private static int impactAge = -1, impactBeat = -2;
+    /** How long ago (fx ticks) the impacts happened for each captured beat. */
+    private static final int[] IMPACT_STAGE = {40, 0, 3, 6, 16};
+
+    private static void impacts(Vec3 origin) {
+        int age = LookBench.age(), beat = LookBench.beat();
+        if (age == impactAge && beat == impactBeat) return;
+        impactAge = age;
+        impactBeat = beat;
+        int aged;
+        if (beat >= 0) {
+            // Each captured beat shows one clean stage, not leftovers from the previous beat.
+            ImpactFx.clear();
+            aged = IMPACT_STAGE[beat];
+        }
+        else if (age % 20 == 0) aged = 0;
+        else return;
+        ImpactFx.hit(com.arcaneguilds.magic.Move.IRON_ROCK_SPIKES, origin.add(0, 1.2, 10), true, aged);
+        ImpactFx.hit(com.arcaneguilds.magic.Move.SOUL_EXTINCTOR, origin.add(0, 1.2, 15), true, aged);
+        ImpactFx.hit(com.arcaneguilds.magic.Move.PURPLE_RAIN, origin.add(0, 1.2, 3), false, aged);
+        ImpactFx.miss(com.arcaneguilds.magic.Move.WATER_SLICER, origin.add(2.5, .1, 6));
+        ImpactFx.clash(com.arcaneguilds.magic.Move.ICE_MAKE_SHIELD, origin.add(-2, 1.2, 6));
+    }
+
     /** Five evenly spaced beats across the scene. */
     static int sample(Scene scene, int beat) {
         return Math.round(beat * (duration(scene) - 1) / 4f);
@@ -90,6 +124,7 @@ final class LookScenes {
             case SHAPES -> shapes(canvas, origin, age);
             case SEALS -> seals(canvas, origin, age);
             case CROWD -> crowd(canvas, origin, age);
+            case IMPACT -> {}
         }
     }
 

@@ -12,8 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -189,28 +187,7 @@ public final class Casting {
                 target != null ? body(target) : floor != null ? floor : eye.add(p.getLookAngle()),
                 m.tell,
                 1);
-        var cue =
-                switch (m) {
-                    case ICE_MAKE_SHIELD -> SoundEvents.AMETHYST_BLOCK_CHIME;
-                    case WATER_SLICER -> SoundEvents.PLAYER_SPLASH;
-                    case PURPLE_RAIN -> SoundEvents.FIRECHARGE_USE;
-                    case STORM_SHRED, TORNADO_SHOT -> SoundEvents.ELYTRA_FLYING;
-                    case YURI_LIGHTNING_MAGIC -> SoundEvents.LIGHTNING_BOLT_IMPACT;
-                    case IRON_ROCK_SPIKES -> SoundEvents.STONE_BREAK;
-                    case HEAVENS_WHEEL_BLUMENBLATT -> SoundEvents.ARMOR_EQUIP_IRON.value();
-                    case THUNDERBOLTS_FATE -> SoundEvents.BOOK_PAGE_TURN;
-                    case HOMING_SHOT -> SoundEvents.TRIPWIRE_CLICK_ON;
-                    case BEAST_ARM_IRON_BULL -> SoundEvents.RAVAGER_STEP;
-                    case SATAN_SOUL, SOUL_EXTINCTOR -> SoundEvents.ENDERMAN_TELEPORT;
-                };
-        p.level()
-                .playSound(
-                        null,
-                        p.blockPosition(),
-                        cue,
-                        SoundSource.PLAYERS,
-                        .42f,
-                        m == Move.YURI_LIGHTNING_MAGIC ? 1.7f : 1.1f);
+        // Players nearby play the move's layered windup sound from the tell message.
     }
 
     private static void commit(ServerPlayer p, Tell t) {
@@ -415,6 +392,8 @@ public final class Casting {
                     contact.dot(new Vec3(-g.normal.z, 0, g.normal.x)), contact.y, g.radius))
                 continue;
             bolt.discard();
+            Vec3 at = g.center.add(contact);
+            fx(p, Move.ICE_MAKE_SHIELD, "clash", at, at.add(g.normal), 1, 1);
             if (--g.hits == 0) endGuard(p, g);
             break;
         }

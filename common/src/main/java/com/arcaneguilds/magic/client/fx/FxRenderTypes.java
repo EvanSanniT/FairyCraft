@@ -132,10 +132,35 @@ public final class FxRenderTypes extends RenderStateShard {
 
     public static final RenderType PARTICLE_GLOW = flat("arcaneguilds_fx_particle_glow", PARTICLES, true, false);
 
+    public static final ResourceLocation DECALS =
+            ResourceLocation.fromNamespaceAndPath("arcaneguilds", "textures/fx/decals.png");
+
+    /**
+     * Ground marks: pixel-sharp, blended, lit by the world, pulled towards the camera a little
+     * (vanilla's view-offset layering) so they never fight the block top they lie on.
+     */
+    public static final RenderType DECAL =
+            RenderType.create(
+                    "arcaneguilds_fx_decal",
+                    DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
+                    VertexFormat.Mode.QUADS,
+                    BUFFER,
+                    false,
+                    true,
+                    RenderType.CompositeState.builder()
+                            .setShaderState(RENDERTYPE_TEXT_SHADER)
+                            .setTextureState(new TextureStateShard(DECALS, false, false))
+                            .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                            .setCullState(NO_CULL)
+                            .setLightmapState(LIGHTMAP)
+                            .setLayeringState(VIEW_OFFSET_Z_LAYERING)
+                            .setWriteMaskState(COLOR_WRITE)
+                            .createCompositeState(false));
+
     /** Draw order for one frame of spell visuals. */
     public static RenderType[] passes() {
         return new RenderType[] {
-            CEL, TRANSLUCENT_WORLD, INK, SEAL, PARTICLE, ADDITIVE_GLOW, SEAL_GLOW, PARTICLE_GLOW
+            CEL, TRANSLUCENT_WORLD, INK, DECAL, SEAL, PARTICLE, ADDITIVE_GLOW, SEAL_GLOW, PARTICLE_GLOW
         };
     }
 }

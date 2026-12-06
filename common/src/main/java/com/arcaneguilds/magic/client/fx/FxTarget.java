@@ -1,7 +1,7 @@
 package com.arcaneguilds.magic.client.fx;
 
 /**
- * The passes spell visuals draw into. Order: solid, translucent, ink, seal, particle, glow,
+ * The passes spell visuals draw into. Order: solid, translucent, ink, decal, seal, particle, glow,
  * seal glow, particle glow.
  */
 public interface FxTarget {
@@ -31,6 +31,11 @@ public interface FxTarget {
     /** Glowing particle sprites, additive. */
     default MeshFx.Sink particleGlow() {
         return glow();
+    }
+
+    /** Ground marks (decal sheet), alpha-blended, world-lit. */
+    default MeshFx.Sink decal() {
+        return translucent();
     }
 
     /** Packed lightmap value for lit (non-glow) bodies at the shape being drawn. */
