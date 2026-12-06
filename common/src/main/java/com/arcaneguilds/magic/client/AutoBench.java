@@ -174,7 +174,7 @@ final class AutoBench {
         }));
         for (var move : new com.arcaneguilds.magic.Move[]{com.arcaneguilds.magic.Move.BEAST_ARM_IRON_BULL,
                 com.arcaneguilds.magic.Move.SATAN_SOUL}) {
-            String name = "hand-" + move.id;
+            String name = "hand-" + move.name().toLowerCase(Locale.ROOT);
             jobs.add(new Job(name, "caster", () -> {
                 var mc = Minecraft.getInstance();
                 server(mc, "gamemode survival @a");
