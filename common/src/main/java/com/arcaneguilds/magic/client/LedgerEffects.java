@@ -231,7 +231,10 @@ public final class LedgerEffects {
             if (t.phase.equals("form")) form(mesh, t.move, false);
             else draw(mesh, t, progress, dir.length());
         }
-        if (LookBench.active()) { preview(out, pose.last(), camera); LookBench.rendered(); }
+        if (LookBench.active()) {
+            preview(out, pose.last(), camera);
+            LookBench.rendered();
+        }
         buffer.endBatch(rt);
     }
 
@@ -245,7 +248,7 @@ public final class LedgerEffects {
         boolean tell = age < move.tell;
         String phase = tell ? "tell" : "strike";
         int elapsed = tell ? age : age - move.tell;
-        int duration = tell ? move.tell : LookBench.duration(move);
+        int duration = tell ? move.tell : BenchTimeline.duration(move);
         if (elapsed >= duration) return;
         Vec3 origin = tell ? eye.add(0, -.18, .7) : eye;
         double range = move.range;
@@ -270,7 +273,9 @@ public final class LedgerEffects {
         }
         if (!tell && (move == Move.TORNADO_SHOT || move == Move.HOMING_SHOT)) {
             int flight = move == Move.TORNADO_SHOT ? 8 : 10;
-            for (int step = Math.max(1, elapsed - 2); step <= Math.min(flight, elapsed + 1); step++) {
+            for (int step = Math.max(1, elapsed - 2);
+                    step <= Math.min(flight, elapsed + 1);
+                    step++) {
                 double a = (step - 1.0) / flight, b = step / (double) flight;
                 Vec3 start = eye.add(0, 0, range * a), end = eye.add(0, 0, range * b);
                 if (move == Move.HOMING_SHOT) {
@@ -279,8 +284,11 @@ public final class LedgerEffects {
                 }
                 Vec3 delta = end.subtract(start);
                 var track = new Track(move, phase, 0, 0, start, end, 4, 1, 0);
-                draw(basis(out, pose, start.subtract(camera), delta), track,
-                        (elapsed - step + 1) / 4.0, delta.length());
+                draw(
+                        basis(out, pose, start.subtract(camera), delta),
+                        track,
+                        (elapsed - step + 1) / 4.0,
+                        delta.length());
             }
             return;
         }
@@ -288,8 +296,11 @@ public final class LedgerEffects {
         for (int i = -spread; i <= spread; i++) {
             Vec3 direction = forward.yRot(i * .105f);
             var track = new Track(move, phase, 0, 0, origin, origin.add(direction), duration, 1, 0);
-            draw(basis(out, pose, origin.subtract(camera), direction), track,
-                    elapsed / (double) duration, range);
+            draw(
+                    basis(out, pose, origin.subtract(camera), direction),
+                    track,
+                    elapsed / (double) duration,
+                    range);
         }
     }
 

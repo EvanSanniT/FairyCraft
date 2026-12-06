@@ -9,3 +9,5 @@ Last agent: Codex, 2026-12-06. [Goal and gates](docs/magic/look-update.md#the-st
 **How to run** — Java 21, `./gradlew build :neoforge:runGameTestServer`, then `:fabric:runClient` and `:neoforge:runClient`.
 
 L1 implementation checkpoint: gallery datapack, client command and shared legacy mesh preview are wired. Use the gallery pack in a disposable world's datapacks, enter with /function fc_bench:enter, then /fc vfx all. Compilation and in-game capture pending.
+
+8fe24ec contains the first runnable bench. Added a timeline regression test and gallery operator instructions. First two-module build reached the GameTests; Fabric and NeoForge screenshots remain the next gate. No later step is started.
