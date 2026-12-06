@@ -105,7 +105,12 @@ jobs:
             montage "$@" -tile 5x -geometry 512x288+2+2 -quality 80 /tmp/$n.jpg
             echo "=====FCIMG $n====="; base64 -w0 /tmp/$n.jpg; echo; echo "=====END $n====="
           }
-          for d in lance-side lance-caster lance-ten shapes; do sheet $d $(ls $d/*.png 2>/dev/null); done
+          for f in lance-hero/lance-day-release.png lance-hero/lance-night-release.png; do
+            [ -f $f ] || continue; n=full-$(basename $(dirname $f))-$(basename $f .png)
+            convert $f -quality 88 /tmp/$n.jpg
+            echo "=====FCIMG $n====="; base64 -w0 /tmp/$n.jpg; echo; echo "=====END $n====="
+          done
+          for d in lance-hero lance-side lance-caster lance-ten shapes; do sheet $d $(ls $d/*.png 2>/dev/null); done
           sheet moves-release $(ls moves-side/*-day-release.png 2>/dev/null)
           sheet moves-night $(ls moves-side/*-night-impact.png 2>/dev/null)
       - name: Bench screenshots

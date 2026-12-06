@@ -106,8 +106,8 @@ final class AutoBench {
                 LookBench.origin(o);
                 log("bench origin " + o);
                 server(mc, "gamemode spectator @a");
-                // The gallery's caster stand and dummies at 3, 10 and 15 blocks.
-                for (int d : new int[] {0, 3, 10, 15})
+                // The gallery's dummies at 3, 10 and 15 blocks (the camera stands in for the caster).
+                for (int d : new int[] {3, 10, 15})
                     server(mc, String.format(Locale.ROOT,
                             "summon minecraft:armor_stand %.2f %.2f %.2f {ShowArms:1b,NoGravity:1b,Invulnerable:1b}",
                             o.x, o.y, o.z + d));
@@ -121,6 +121,7 @@ final class AutoBench {
 
     private static void plan() {
         Path root = root();
+        jobs.add(new Job("lance-hero", "hero", () -> LookBench.show(LookScenes.Scene.LANCE, root.resolve("lance-hero"))));
         jobs.add(new Job("lance-side", "side", () -> LookBench.show(LookScenes.Scene.LANCE, root.resolve("lance-side"))));
         jobs.add(new Job("lance-caster", "caster", () -> LookBench.show(LookScenes.Scene.LANCE, root.resolve("lance-caster"))));
         jobs.add(new Job("lance-ten", "ten", () -> LookBench.show(LookScenes.Scene.LANCE, root.resolve("lance-ten"))));
@@ -160,6 +161,8 @@ final class AutoBench {
         String cmd =
                 switch (preset) {
                     case "caster" -> tp(o.add(0, 0, -0.8), null);
+                    // Square to the flight path, about 4 blocks away, like the concept render.
+                    case "hero" -> tp(o.add(4.2, 0.2, 4.2), o.add(0, 1.6, 4.6));
                     case "ten" -> tp(o.add(10, 1, 3), o.add(0, 1, 3));
                     case "front" -> tp(o.add(0, 1.4, -1.5), o.add(0, 1.2, 4));
                     default -> tp(o.add(6.5, 1, -3.5), o.add(0, 1, 3.5));

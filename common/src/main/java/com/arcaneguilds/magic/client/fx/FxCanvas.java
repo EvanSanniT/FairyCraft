@@ -40,6 +40,12 @@ public final class FxCanvas implements FxTarget {
         return instance;
     }
 
+    /** Spell shapes give off a little light: block light at least 8, so they read at night. */
+    public static int magicLight(int packed) {
+        int block = Math.max(packed & 0xFFFF, 8 << 4);
+        return (packed & 0xFFFF0000) | block;
+    }
+
     public FxCanvas light(int packed) {
         light = packed;
         return this;

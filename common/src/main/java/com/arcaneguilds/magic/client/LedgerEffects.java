@@ -233,8 +233,8 @@ public final class LedgerEffects {
     }
 
     private static int light(net.minecraft.world.level.Level level, Vec3 world) {
-        return net.minecraft.client.renderer.LevelRenderer.getLightColor(
-                level, net.minecraft.core.BlockPos.containing(world));
+        return FxCanvas.magicLight(net.minecraft.client.renderer.LevelRenderer.getLightColor(
+                level, net.minecraft.core.BlockPos.containing(world)));
     }
 
     public static void world(PoseStack pose, Vec3 camera, float partial) {
