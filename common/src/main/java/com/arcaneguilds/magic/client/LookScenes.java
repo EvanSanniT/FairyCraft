@@ -418,10 +418,15 @@ final class LookScenes {
         player.oAttackAnim = player.attackAnim = swing;
         if (formBeat == beat && LedgerEffects.hasForm(player.getId(), move)) return;
         formBeat = beat;
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        // The final beat exercises the item grip instead of the empty-arm renderer.
+        player.setItemInHand(hand, beat == 4
+                ? new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK)
+                : net.minecraft.world.item.ItemStack.EMPTY);
         LedgerEffects.clear();
         Vec3 eye = player.getEyePosition();
         LedgerEffects.benchReceive(fx(move, "form", player.getId(), eye, eye.add(player.getLookAngle()), 140, 1, ++poseStamp), 10);
-        LookBench.redraw();
+        LookBench.redrawAfter(8);
     }
 
     /** Five evenly spaced beats across the scene. */

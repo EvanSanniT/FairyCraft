@@ -180,6 +180,13 @@ final class AutoBench {
                 server(mc, "gamemode survival @a");
                 server(mc, "item replace entity @a weapon.mainhand with minecraft:air");
                 mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
+                var state = new net.minecraft.nbt.CompoundTag();
+                state.putString("school", (move == com.arcaneguilds.magic.Move.SATAN_SOUL
+                        ? com.arcaneguilds.magic.School.DEMON : com.arcaneguilds.magic.School.BEAST).id);
+                state.putFloat("mana", 65);
+                state.putFloat("max", 100);
+                ClientPayloads.state = state;
+                ClientPayloads.syncedAt = mc.level.getGameTime();
                 handForm = move;
                 LookBench.keepHud = true;
                 LookBench.show(LookScenes.Scene.FORMS, root.resolve(name));
