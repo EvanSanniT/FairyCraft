@@ -31,6 +31,12 @@ public class LedgerTests {
         return p;
     }
 
+    // The wide ice wall is 3.2 blocks across: stand in the middle of the 5-wide test floor so it
+    // clears the test's barrier walls.
+    private static void centre(GameTestHelper h, ServerPlayer p) {
+        p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 2, 1))));
+    }
+
     private static void equip(ServerPlayer p, Move m) {
         if (m.focus.isEmpty()) return;
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
@@ -84,10 +90,11 @@ public class LedgerTests {
                 });
     }
 
-    // skyAccess: the wall is over 2 blocks tall and would hit the test's barrier ceiling.
+    // skyAccess: the wall's top (2.3 above the feet) would hit the test's barrier ceiling.
     @GameTest(template = "empty", batch = "guard", skyAccess = true)
     public static void shieldInterceptsTwoArrows(GameTestHelper h) {
         var p = mage(h, School.ICE_MAKE);
+        centre(h, p);
         p.setYRot(0);
         p.setXRot(0);
         Casting.input(p, "start");
@@ -322,6 +329,7 @@ public class LedgerTests {
     @GameTest(template = "empty", batch = "tap_cover", skyAccess = true)
     public static void tapLeavesOuterLaneOpen(GameTestHelper h) {
         var p = mage(h, School.ICE_MAKE);
+        centre(h, p);
         p.setYRot(0);
         p.setXRot(0);
         Casting.input(p, "start");
