@@ -142,6 +142,19 @@ final class AutoBench {
         // L7 forms on two stand-ins facing the camera, then from the side.
         jobs.add(new Job("forms", "forms", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms"))));
         jobs.add(new Job("forms-side", "forms-side", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms-side"))));
+        // The same forms with reduced motion on: every shape stays, particles drop to about a third.
+        jobs.add(new Job("forms-low", "forms", () -> {
+            LedgerEffects.setLow(true);
+            LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms-low"));
+        }));
+        // Four wearers side by side: callouts must not overlap, and the form cost is measured.
+        jobs.add(new Job("forms-crowd", "forms-crowd", () -> {
+            LedgerEffects.setLow(false);
+            LookScenes.removeFormers();
+            LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms-crowd"));
+            LookScenes.formCrowd = true;
+            LedgerEffects.resetFormCost();
+        }));
         jobs.add(new Job("shapes", "front", () -> LookBench.show(LookScenes.Scene.SHAPES, root.resolve("shapes"))));
         jobs.add(new Job("moves-side", "side", () -> LookBench.catalog(root.resolve("moves-side"))));
         // Every move again from 4 blocks, square to the flight path, to judge the L7 re-skins up close.
@@ -204,6 +217,17 @@ final class AutoBench {
                 log("gave up on " + job.name + " (no progress)");
                 LookBench.reset();
             } else log("finished " + job.name);
+            if (job.name.equals("forms-crowd")) {
+                String report = LedgerEffects.formCostReport() + " peakLive=" + LookScenes.formPeakLive
+                        + " cap=" + com.arcaneguilds.magic.client.fx.FxBudget.TOTAL;
+                log("formcost " + report);
+                try {
+                    Files.createDirectories(root());
+                    Files.writeString(root().resolve("formcost.txt"), report + "\n");
+                } catch (java.io.IOException e) {
+                    log("could not write formcost.txt: " + e);
+                }
+            }
             if (job.name.equals("crowd")) {
                 String report = "casts=" + LookScenes.crowdCasts + " peakLive=" + LookScenes.peakLive
                         + " peakPlayer=" + LookScenes.peakPlayer + " peakCast=" + LookScenes.peakCast
@@ -259,6 +283,7 @@ final class AutoBench {
                     // Over the Soul Extinctor caster's shoulder, so the HUD frame shows the scene too.
                     case "hudcam" -> tp(o.add(-1.9, 0, -1.4), o.add(-0.6, 1.5, 8));
                     case "forms" -> tp(o.add(.25, .1, -3.0), o.add(0, -.5, 1.5));
+                    case "forms-crowd" -> tp(o.add(.25, .3, -4.2), o.add(0, -.2, 1.5));
                     case "forms-side" -> tp(o.add(7, .5, 8.5), o.add(0, -.1, 1.5));
                     case "poses" -> tp(o.add(0, 1.6, -2.5), o.add(0, 1.3, 6));
                     case "front" -> tp(o.add(0, 1.4, -1.5), o.add(0, 1.2, 4));

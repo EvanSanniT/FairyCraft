@@ -4,6 +4,7 @@ import com.arcaneguilds.magic.Move;
 import com.arcaneguilds.magic.client.fx.FxCanvas;
 import com.arcaneguilds.magic.client.fx.FxParticles;
 import com.arcaneguilds.magic.client.fx.FxPose;
+import com.arcaneguilds.magic.client.fx.LabelStack;
 import com.arcaneguilds.magic.client.fx.Materials;
 import com.arcaneguilds.magic.client.fx.MeshFx;
 import com.arcaneguilds.magic.client.fx.Poses;
@@ -207,34 +208,77 @@ public final class CastFx {
         }
     }
 
-    /** Move names above other casters, ink-outlined in the school colour, popping in then fading. */
+    /**
+     * Move names above other casters, ink-outlined in the school colour, popping in then fading.
+     * Names that would overlap on screen stack upwards, nearest caster lowest.
+     */
     static void renderCallouts(PoseStack pose, Vec3 camera, float partial) {
         var mc = Minecraft.getInstance();
         if (mc.level == null || CALLOUTS.isEmpty()) return;
         double now = ImpactFx.now(partial);
-        var buffers = mc.renderBuffers().bufferSource();
+        var cam = mc.gameRenderer.getMainCamera();
+        org.joml.Vector3f look = cam.getLookVector(), up = cam.getUpVector(), left = cam.getLeftVector();
+        double line = (mc.font.lineHeight + 2) * CALLOUT_BASE;
+        int n = 0;
         for (var entry : CALLOUTS.entrySet()) {
+            if (n == SHOWN.length) break;
             Entity e = mc.level.getEntity(entry.getKey());
             if (e == null) continue;
             var c = entry.getValue();
             double t = now - c.born;
-            float alpha = calloutAlpha(t);
-            if (alpha <= 0) continue;
+            if (calloutAlpha(t) <= 0) continue;
             Vec3 p = e.getPosition(partial).add(0, e.getBbHeight() + .95, 0).subtract(camera);
-            if (p.length() > CALLOUT_RANGE) continue;
-            float scale = .03f * (float) calloutScale(t);
+            double depth = p.x * look.x() + p.y * look.y() + p.z * look.z();
+            if (p.length() > CALLOUT_RANGE || depth < .1) continue;
+            // Insert by depth so the nearest name is placed first and keeps its spot.
+            int i = n++;
+            while (i > 0 && DEPTH[i - 1] > depth) {
+                SHOWN[i] = SHOWN[i - 1];
+                AT[i] = AT[i - 1];
+                DEPTH[i] = DEPTH[i - 1];
+                i--;
+            }
+            SHOWN[i] = c;
+            AT[i] = p;
+            DEPTH[i] = depth;
+        }
+        if (n == 0) return;
+        for (int i = 0; i < n; i++) {
+            Vec3 p = AT[i];
+            double d = DEPTH[i];
+            LX[i] = -(p.x * left.x() + p.y * left.y() + p.z * left.z()) / d;
+            LY[i] = (p.x * up.x() + p.y * up.y() + p.z * up.z()) / d;
+            LW[i] = mc.font.width(SHOWN[i].move.display()) * CALLOUT_BASE / 2 / d;
+            LH[i] = line / d;
+        }
+        LabelStack.place(LX, LY, LW, LH, n, STEPS);
+        var buffers = mc.renderBuffers().bufferSource();
+        for (int i = 0; i < n; i++) {
+            var c = SHOWN[i];
+            double t = now - c.born, lift = LabelStack.bottom(0, line, STEPS[i]);
+            Vec3 p = AT[i].add(up.x() * lift, up.y() * lift, up.z() * lift);
+            float scale = (float) (CALLOUT_BASE * calloutScale(t));
             pose.pushPose();
             pose.translate(p.x, p.y, p.z);
             pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
             pose.scale(scale, -scale, scale);
             var text = c.move.display().getVisualOrderText();
-            int a = Math.max(5, (int) (alpha * 255)) << 24;
+            int a = Math.max(5, (int) (calloutAlpha(t) * 255)) << 24;
             mc.font.drawInBatch8xOutline(text, -mc.font.width(text) / 2f, 0, a | MagicFx.school(c.move).primary,
                     a | (Materials.INK & 0xFFFFFF), pose.last().pose(), buffers, LightTexture.FULL_BRIGHT);
             pose.popPose();
+            SHOWN[i] = null;
+            AT[i] = null;
         }
         buffers.endBatch();
     }
+
+    private static final double CALLOUT_BASE = .03;
+    private static final Callout[] SHOWN = new Callout[32];
+    private static final Vec3[] AT = new Vec3[32];
+    private static final double[] DEPTH = new double[32], LX = new double[32], LY = new double[32],
+            LW = new double[32], LH = new double[32];
+    private static final int[] STEPS = new int[32];
 
     /** Pops in with a small overshoot over 4 ticks. */
     static double calloutScale(double t) {

@@ -338,8 +338,11 @@ final class LookScenes {
     private static final com.arcaneguilds.magic.Move[] FORM_POSES = {
         com.arcaneguilds.magic.Move.BEAST_ARM_IRON_BULL, com.arcaneguilds.magic.Move.SOUL_EXTINCTOR
     };
-    private static final double[] FORM_X = {1.1, -1.1};
-    private static final net.minecraft.client.player.RemotePlayer[] FORMERS = new net.minecraft.client.player.RemotePlayer[2];
+    private static final double[] FORM_X = {1.1, -1.1}, CROWD_X = {2.4, .8, -.8, -2.4};
+    private static final net.minecraft.client.player.RemotePlayer[] FORMERS = new net.minecraft.client.player.RemotePlayer[4];
+    /** Bench: four wearers (Iron Bull, Satan Soul, Iron Bull, Satan Soul) to check the frame cost and callouts. */
+    static boolean formCrowd;
+    static int formPeakLive;
     // Per beat: ticks since the tell (-1 none), since the release (-1 none).
     private static final int[][] FORM_STAGE = {{-1, -1}, {2, -1}, {9, -1}, {14, 1}, {-1, -1}};
     private static int formAge = -1, formBeat = -2;
@@ -353,6 +356,8 @@ final class LookScenes {
         }
         formAge = -1;
         formBeat = -2;
+        formCrowd = false;
+        formPeakLive = 0;
     }
 
     private static void forms(Vec3 origin) {
@@ -362,12 +367,14 @@ final class LookScenes {
             handForm();
             return;
         }
-        for (int k = 0; k < FORMERS.length; k++) {
+        int wearers = formCrowd ? 4 : 2;
+        formPeakLive = Math.max(formPeakLive, MagicFx.PARTICLES.live());
+        for (int k = 0; k < wearers; k++) {
             if (FORMERS[k] != null && FORMERS[k].level() == level && !FORMERS[k].isRemoved()) continue;
             var profile = new com.mojang.authlib.GameProfile(
                     java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-form-" + k).getBytes()), "Form" + (k + 1));
             var p = new net.minecraft.client.player.RemotePlayer(level, profile);
-            Vec3 at = origin.add(FORM_X[k], 0, 1.5);
+            Vec3 at = origin.add(formCrowd ? CROWD_X[k] : FORM_X[k], 0, 1.5);
             p.moveTo(at.x, at.y, at.z, 180, 0);
             p.setYHeadRot(180);
             p.yBodyRot = p.yBodyRotO = 180;
@@ -400,9 +407,9 @@ final class LookScenes {
             if (c == null) continue;
             int id = c.getId();
             Vec3 eye = c.getEyePosition();
-            LedgerEffects.benchReceive(fx(FORM_MOVES[k], "form", id, eye, eye.add(0, 0, -1), 140, 1, poseStamp), 20);
-            if (st[0] >= 0) CastFx.tell(id, FORM_POSES[k], st[0]);
-            if (st[1] >= 0) CastFx.release(id, FORM_POSES[k], st[1]);
+            LedgerEffects.benchReceive(fx(FORM_MOVES[k % 2], "form", id, eye, eye.add(0, 0, -1), 140, 1, poseStamp), 20);
+            if (st[0] >= 0) CastFx.tell(id, FORM_POSES[k % 2], st[0]);
+            if (st[1] >= 0) CastFx.release(id, FORM_POSES[k % 2], st[1]);
         }
         LookBench.redraw();
     }

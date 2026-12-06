@@ -39,6 +39,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         if (!inWorld || player.isInvisible() || player.isSpectator()) return;
         Attachment attachment = LedgerEffects.attachment(player.getId());
         if (attachment == null) return;
+        long t0 = System.nanoTime();
         var model = getParentModel();
         attachment.left = player.getMainArm() == HumanoidArm.LEFT;
         attachment.captureArm(model);
@@ -51,6 +52,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
             stack.popPose();
         }
         attachment.frameSeen = frame;
+        LedgerEffects.layerNanos += System.nanoTime() - t0;
     }
 
     // MoveShapes uses blocks from the feet, while the player model uses blocks down from the neck.

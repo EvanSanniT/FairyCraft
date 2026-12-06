@@ -438,7 +438,39 @@ public final class LedgerEffects {
                 level, net.minecraft.core.BlockPos.containing(world)));
     }
 
+    // Bench: CPU time spent on magic in the world pass, and on the form meshes inside it.
+    private static long costFrames, worldNanos, worldMax, formNanos, formMax, formDraws, frameForm;
+    static long layerNanos;
+
+    static void resetFormCost() {
+        costFrames = worldNanos = worldMax = formNanos = formMax = formDraws = layerNanos = 0;
+    }
+
+    static String formCostReport() {
+        double n = Math.max(1, costFrames);
+        return String.format(java.util.Locale.ROOT,
+                "frames=%d formDrawsPerFrame=%.1f avgFormMs=%.3f maxFormMs=%.3f avgLayerMs=%.3f avgMagicWorldMs=%.3f maxMagicWorldMs=%.3f",
+                costFrames, formDraws / n, formNanos / n / 1e6, formMax / 1e6, layerNanos / n / 1e6,
+                worldNanos / n / 1e6, worldMax / 1e6);
+    }
+
     public static void world(PoseStack pose, Vec3 camera, float partial) {
+        if (!LookBench.active()) {
+            drawWorld(pose, camera, partial);
+            return;
+        }
+        long t0 = System.nanoTime();
+        frameForm = 0;
+        drawWorld(pose, camera, partial);
+        long spent = System.nanoTime() - t0;
+        costFrames++;
+        worldNanos += spent;
+        worldMax = Math.max(worldMax, spent);
+        formNanos += frameForm;
+        formMax = Math.max(formMax, frameForm);
+    }
+
+    private static void drawWorld(PoseStack pose, Vec3 camera, float partial) {
         if (tracks.isEmpty() && !LookBench.active() && MagicFx.PARTICLES.live() == 0 && ImpactFx.idle() && CastFx.idle()) return;
         var mc = Minecraft.getInstance();
         var level = mc.level;
@@ -472,7 +504,10 @@ public final class LedgerEffects {
             double age = Math.max(0, level.getGameTime() - t.start + partial),
                     progress = Math.min(1, age / t.duration);
             if (t.attachment != null) {
+                long f0 = System.nanoTime();
                 t.attachment.draw(canvas, age);
+                frameForm += System.nanoTime() - f0;
+                formDraws++;
                 canvas.pose(pose.last());
                 continue;
             }
