@@ -3,7 +3,9 @@ Last agent: Claude, 2026-12-06. [Goal and gate](docs/magic/look-update.md#the-st
 
 **Gate** — From 15 blocks you can name the school from its seal, and 4 players casting stay under the particle caps.
 
-**Done (first checkpoint, not yet CI-verified)**
+**L3 gate: PASS (2026-12-06, CI run 47611357303 @ fcba9f0).** Bench `seals` frames on Fabric and NeoForge show all 20 seals at 15 blocks, each with its own colour and emblem, by day and night. `crowd` (4 casters, 29 casts): peak 385 live / 119 per player / 60 per cast against caps 600 / 150 / 90, `result=PASS` on both loaders. Frames are printed in the bench job logs.
+
+**Done**
 - Art (original, generated): `tools/art/fx/make_seals.py` → `textures/fx/seals.png` (20 schools × 3 layers: outer ring, middle ring, emblem; 128 px each, ink outline). `tools/art/fx/make_particles.py` → `textures/fx/particles.png` (33 white 16×16 frames, ink outline, tinted per school: glint, flake, shard, flame×4, ember, rune, chip, puff×4, spark, wisp×4, star, card, ring×3, drop, streak).
 - `fx/SchoolFx` (20 schools: colours, sprites, seal tiles), `fx/FxBudget` (caps 60/90 per cast, 150 per player, 600 total, 40 shapes, 64-block range; detail 1 / .3 / 0 at 24 / 48 blocks; Full/Balanced/Minimal; follows vanilla Particles option and reduced motion), `fx/FxParticles` (pooled struct-of-arrays, evicts oldest/farthest others first, never your own), `fx/Seals` (spin-in with overshoot, counter-spinning rings, pulse, fizzle), `fx/Trails` (tapered ribbons, layered and jagged beams).
 - `FxRenderTypes` SEAL, SEAL_GLOW, PARTICLE, PARTICLE_GLOW; `FxCanvas` draws 8 passes in order.
@@ -13,11 +15,11 @@ Last agent: Claude, 2026-12-06. [Goal and gate](docs/magic/look-update.md#the-st
 - Bench: `/fc vfx seals` (all 20 seals in two rows 15 blocks away, plus spin-in and fizzle demos), `/fc vfx crowd` (4 casters spamming multi-bolt moves; records peak live/per-player/per-cast). AutoBench runs both and writes `budget.txt` with `result=PASS|FAIL`; CI fails on FAIL and prints seals/crowd sheets in the log.
 - JUnit: `FxBudgetTest` (incl. 4 casters for 30 s under every cap), `SealsTrailsTest`. Local run of the plain fx core: 24/24.
 
-**In progress** — First CI run of this checkpoint (compile of game-side code is only checked on GitHub).
+**In progress** — Nothing. After the gate run the seals scene was tidied (rows raised above the 3-block dummy, demos moved beside it); waiting for Evan's review of the L3 PR.
 
-**Next** — Fix CI if red. Read the `seals` / `crowd` sheets and `budget.txt` in the bench logs and judge the gate. Open the L3 PR (base `magic/look-l2-render-core`). Then L4 impact juice + sound stacks (`magic/look-l4-impact`).
+**Next** — L4 impact juice + sound stacks (`magic/look-l4-impact`).
 
-**Tests** — 2026-12-06 local: plain fx core JUnit 24/24 (javac + JUnit console; MeshFxTest, FxBudgetTest, SealsTrailsTest). Game-side code not compiled locally (sandbox cannot reach Maven).
+**Tests** — 2026-12-06 GitHub Actions run 47611357303: build ✓ (both loaders, checkMagicLook with no exceptions), JUnit ✓, NeoForge GameTests ✓, Fabric and NeoForge bench clients ✓, budget ✓. Local: plain fx core JUnit 24/24 (javac + JUnit console; MeshFxTest, FxBudgetTest, SealsTrailsTest). Game-side code not compiled locally (sandbox cannot reach Maven).
 
 **Open questions for Evan** — (1) Should passive and neutral mobs be hit (today: hostile mobs + PvP players only)? (2) Walls as shapes with server hitboxes instead of temporary blocks: OK?
 

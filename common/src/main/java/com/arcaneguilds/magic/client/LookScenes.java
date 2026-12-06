@@ -121,12 +121,13 @@ final class LookScenes {
         N[2] = -1;
         SchoolFx[] all = SchoolFx.values();
         for (int i = 0; i < all.length; i++) {
-            Vec3 p = origin.add((i % 10 - 4.5) * 1.5, i < 10 ? 2.6 : 1.1, 15);
+            // Both rows sit above the 3-block dummy as seen from the caster camera.
+            Vec3 p = origin.add((i % 10 - 4.5) * 1.5, i < 10 ? 4.75 : 3.7, 15);
             Seals.draw(all[i], p.x, p.y, p.z, N, UP, LedgerEffects.HAND_SEAL, age + 20, Seals.Mode.CAST,
                     canvas.seal(), canvas.sealGlow());
         }
         // A cast spinning in and a failed one fizzling, closer up.
-        Vec3 a = origin.add(-1.2, 1.5, 5), b = origin.add(1.2, 1.5, 5);
+        Vec3 a = origin.add(-2.4, 1.1, 5), b = origin.add(2.4, 1.1, 5); // beside the dummy
         Seals.draw(SchoolFx.ICE_MAKE, a.x, a.y, a.z, N, UP, LedgerEffects.HAND_SEAL, age % 20, Seals.Mode.CAST,
                 canvas.seal(), canvas.sealGlow());
         Seals.draw(SchoolFx.FIRE, b.x, b.y, b.z, N, UP, LedgerEffects.HAND_SEAL, age % 12, Seals.Mode.FIZZLE,
