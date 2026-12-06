@@ -20,7 +20,7 @@ Last agent: Claude, 2026-12-06. [Goal and gate](docs/magic/look-update.md#the-st
 
 **Tests** — 2026-12-06 local: plain fx core JUnit 34/34. Game-side code is only compiled on GitHub (sandbox cannot reach Maven).
 
-**Open questions for Evan** — (1) Should passive and neutral mobs be hit (today: hostile mobs + PvP players only)? (2) Walls as shapes with server hitboxes instead of temporary blocks: OK?
+**Answered by Evan (2026-12-06)** — (1) Yes, magic hits passive and neutral mobs too: `Casting.enemy` now allows any mob except villagers/NPCs (Bellwake quest actors), armor stands, invulnerable mobs and the caster's own pets; GameTest `magicHitsMobsButNotNpcsOrPets`. (2) Yes, walls are solid MeshFx shapes with server hitboxes, not blocks.
 
 **Decisions** — Hit pause freezes our magic effects (particles, debris, rings, flashes) for 3 ticks, not entity animations: freezing vanilla entity animation needs invasive mixins on both loaders. Hit flash is an additive glow hull over the struck entity's box rather than a recolour of its model, for the same reason. Sounds are client-side layered vanilla events by id (no new registry entries yet; custom sounds come later). Shield "crack" visuals on each blocked hit are left for the hero-slice shield rebuild in L6. The slot-2 edge vignette is part of the HUD work in L6.
 

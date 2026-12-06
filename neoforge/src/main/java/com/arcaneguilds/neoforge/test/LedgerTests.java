@@ -123,6 +123,27 @@ public class LedgerTests {
                 });
     }
 
+    @GameTest(template = "empty")
+    public static void magicHitsMobsButNotNpcsOrPets(GameTestHelper h) {
+        var p = mage(h, School.FIRE);
+        var cow = h.spawnWithNoFreeWill(EntityType.COW, new BlockPos(1, 2, 3));
+        var wolf = h.spawnWithNoFreeWill(EntityType.WOLF, new BlockPos(2, 2, 3));
+        var golem = h.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new BlockPos(3, 2, 3));
+        var creeper = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 4));
+        var villager = h.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(2, 2, 4));
+        var stand = h.spawn(EntityType.ARMOR_STAND, new BlockPos(3, 2, 4));
+        var pet = h.spawnWithNoFreeWill(EntityType.WOLF, new BlockPos(1, 2, 5));
+        pet.tame(p);
+        h.assertTrue(Casting.enemy(p, cow), "Passive mobs can be hit");
+        h.assertTrue(Casting.enemy(p, wolf), "Neutral mobs can be hit");
+        h.assertTrue(Casting.enemy(p, golem), "Golems can be hit");
+        h.assertTrue(Casting.enemy(p, creeper), "Hostile mobs can be hit");
+        h.assertFalse(Casting.enemy(p, villager), "Villagers (quest actors) are never hit");
+        h.assertFalse(Casting.enemy(p, stand), "Armor stands are never hit");
+        h.assertFalse(Casting.enemy(p, pet), "Your own pet is never hit");
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "forms")
     public static void beastConsumesOnePunch(GameTestHelper h) {
         var p = mage(h, School.BEAST);

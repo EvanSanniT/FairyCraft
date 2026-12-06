@@ -13,7 +13,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.level.ClipContext;
@@ -71,7 +70,12 @@ public final class Casting {
         p.displayClientMessage(Component.literal(msg), true);
     }
 
-    private static boolean enemy(ServerPlayer p, LivingEntity e) {
+    /**
+     * Who a cast can hurt: any mob, hostile, neutral or passive (Evan, 2026-12-06), and players
+     * with PvP on. Never the caster, their own pets or allies, villagers and other NPCs (Bellwake
+     * quest actors are villagers), armor stands, invulnerable mobs, or anything in spawn protection.
+     */
+    public static boolean enemy(ServerPlayer p, LivingEntity e) {
         if (!e.isAlive()
                 || e == p
                 || e.isAlliedTo(p)
@@ -83,7 +87,9 @@ public final class Casting {
                     && p.server.isPvpAllowed()
                     && p.canHarmPlayer(mage)
                     && !GuildData.get(p.server).sameGuild(p.getUUID(), mage.getUUID());
-        return e instanceof Enemy;
+        return !(e instanceof net.minecraft.world.entity.decoration.ArmorStand)
+                && !(e instanceof net.minecraft.world.entity.npc.Npc)
+                && !e.isInvulnerable();
     }
 
     private static Vec3 clip(ServerPlayer p, Vec3 a, Vec3 b) {
