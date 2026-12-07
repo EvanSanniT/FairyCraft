@@ -3,6 +3,8 @@
   "package": "com.arcaneguilds.neoforge.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "FormArmMixin",
+    "FormGripMixin",
     "CastPoseMixin"
   ],
   "injectors": {

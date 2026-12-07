@@ -88,8 +88,12 @@ final class LookBench {
 
     /** The scene changed the world: the next capture must wait for a frame drawn after this. */
     static void redraw() {
+        redrawAfter(1);
+    }
+
+    static void redrawAfter(int ticks) {
         rendered = false;
-        settle = Math.max(settle, 1);
+        settle = Math.max(settle, ticks);
     }
 
     static void init() {

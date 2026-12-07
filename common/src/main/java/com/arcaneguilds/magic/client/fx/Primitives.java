@@ -292,6 +292,47 @@ public final class Primitives {
                 });
     }
 
+    /**
+     * A crescent blade lying in the XZ plane: an arc of radius {@code radius} whose middle leads at
+     * the origin (+Z is the way it flies) and whose tips sweep back {@code halfAngle} radians each
+     * way. Diamond cross-section, widest ({@code width}) in the middle, {@code thick} tall, tapering
+     * to points. Each segment is its own small solid so the winding stays right on the curve.
+     */
+    public static FxMesh crescent(double radius, double halfAngle, double width, double thick, int segments) {
+        return cached(
+                "crescent" + radius + "/" + halfAngle + "/" + width + "/" + thick + "/" + segments,
+                () -> {
+                    var b = new FxMesh.Builder();
+                    double[][] ring = new double[segments + 1][];
+                    for (int i = 0; i <= segments; i++) {
+                        double t = -1 + 2.0 * i / segments, a = t * halfAngle;
+                        double w = Math.max(.04, Math.pow(Math.cos(t * Math.PI / 2), .7));
+                        double px = Math.sin(a) * radius, pz = (Math.cos(a) - 1) * radius;
+                        double nx = Math.sin(a), nz = Math.cos(a);
+                        ring[i] = new double[] {px, pz, nx, nz, w};
+                    }
+                    for (int i = 0; i < segments; i++) {
+                        int[][] v = new int[2][4];
+                        for (int e = 0; e < 2; e++) {
+                            double[] q = ring[i + e];
+                            double hw = width * q[4] / 2, ht = thick * q[4] / 2;
+                            v[e][0] = b.vertex(q[0] + q[2] * hw, 0, q[1] + q[3] * hw); // leading edge
+                            v[e][1] = b.vertex(q[0], ht, q[1]);
+                            v[e][2] = b.vertex(q[0] - q[2] * hw * .6, 0, q[1] - q[3] * hw * .6); // back edge
+                            v[e][3] = b.vertex(q[0], -ht, q[1]);
+                        }
+                        for (int k = 0; k < 4; k++) {
+                            int j = (k + 1) % 4;
+                            b.face(v[0][k], v[0][j], v[1][j], v[1][k]);
+                        }
+                        b.face(v[0][0], v[0][1], v[0][2], v[0][3]);
+                        b.face(v[1][0], v[1][1], v[1][2], v[1][3]);
+                        b.group();
+                    }
+                    return b.build();
+                });
+    }
+
     /** A tapered prism along +Z from radius 1 at z=0 to {@code taper} at z=1 (legacy rods, beams). */
     public static FxMesh prism(int sides, double taper) {
         double t = Math.max(0.001, Math.round(taper * 64) / 64.0);
