@@ -62,9 +62,9 @@ public enum School {
             Move.IRON_ROCK_WALL),
     SWORD_MAGIC(
             Path.HOLDER,
-            "Sword Magic",
+            "Requip Magic",
             "Erza Scarlet",
-            "Sword Magic",
+            "Requip: The Knight",
             "E26 · Heaven’s Wheel against Aria.",
             "Z: dash and cut one foe with a cross slash. X: blitz up to sixteen blocks, slashing every foe.",
             Move.BLACK_WING_MOON_FLASH,

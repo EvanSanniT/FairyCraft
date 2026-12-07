@@ -12,21 +12,21 @@ FairyCraft is a Fairy Tail inspired Minecraft modpack and server. Current releas
 
 **Downloads are in the [`releases/`](releases/) folder.** Open the newest version folder (now [0.8.2](releases/0.8.2/)) and grab `FairyCraft-0.8.2-NeoForge-CurseForge.zip` (or the Fabric one). Import it in the CurseForge desktop app under **Minecraft → Create Custom Profile → Import**, then click **Play**. Everyone joining a server needs the same version and loader; server ZIPs are in the same folder. [Which file do I want?](releases/README.md) · [Operator instructions](magic-update/SERVER.md)
 
-The Ledger opens on first join. Browse a tab, select a school, preview its technique, then choose **Sign the Ledger → Confirm Binding**. Escape defers enrollment. Open it again with **K** or `/ledger`. **Z** casts slot 1 (single target) and **X** casts slot 2 (area or defensive); a school with one move so far fires it from either key. Hold and release for Gray’s shield. **V** ends a transformation or lets the ice wall go. Rebind all four in Minecraft’s controls. **Motion: low** reduces embellishments and keeps the three illustrated practice beats still.
+The Ledger opens on first join. Browse a tab, select a school, preview its technique, then choose **Sign the Ledger → Confirm Binding**. Escape defers enrollment. Open it again with **K** or `/ledger`. **Z** casts slot 1 (single target) and **X** casts slot 2 (area or defensive); every school has one of each. Hold and release for Gray’s shield. **V** ends a transformation or lets the ice wall go. Rebind all four in Minecraft’s controls. **Motion: low** reduces embellishments and keeps the three illustrated practice beats still.
 
-| Path | School and anime reference | Starter technique |
-| --- | --- | --- |
-| Caster | Ice-Make · Gray | Ice-Make: Shield. Hold for nine ticks for the wider wall. The wall is solid: players and mobs cannot walk through it, and it stops projectiles and enemy spells (tridents bounce off). It holds while your Ethernano lasts (4 a second, 5 more per blocked hit) and goes when you cast anything else or press **V**. |
-| Caster | Water · Juvia | Water Slicer sweeps a broad lane; the blades cut each foe as they reach it. |
-| Caster | Fire · Macao | Purple Rain arcs five violet bolts in a fan; each lands on the first foe in its lane. Up to three bolts count against one target. |
-| Caster | Wind · Erigor | Storm Shred sends two travelling wind crescents down a narrow lane. |
-| Caster | Lightning · Yuri | A short forward Lightning Magic discharge. |
-| Caster | Earth · Jura | Iron Rock Spikes raise a tall cage of stone around a visible patch of floor up to 20 blocks away and pin mobs for almost two seconds. |
-| Holder | Sword Magic · Erza | Heaven’s Wheel: Blumenblatt blitzes up to sixteen blocks and the swords cut every foe along the path. |
-| Holder | Card Magic · Cana | Thunderbolt’s Fate combines three enchanted cards to call a bolt down on the first foe in the lane, striking everything close to where it lands. |
-| Holder | Guns Magic · Alzack and Bisca | Alzack’s focus releases Tornado Shot. Bisca’s focus locks a visible foe for Homing Shot. They share a cooldown. |
-| Transformation | Beast · Elfman | Beast Arm: Iron Bull powers every empty-hand punch while the form holds. |
-| Transformation | Demon · Mirajane | Enter Satan Soul, then cast Soul Extinctor once while transformed. Its beam ends in a dome blast that hits everything inside. |
+| Path | School and anime reference | Z: single target | X: area or defensive |
+| --- | --- | --- | --- |
+| Caster | Ice-Make · Gray | Ice-Make: Lance. Three ice lances converge on the first foe in your lane and chill it (slowed 2 s). | Ice-Make: Shield. Hold for nine ticks for the wider wall. The wall is solid: players and mobs cannot walk through it, and it stops projectiles and enemy spells (tridents bounce off). It holds while your Ethernano lasts (4 a second, 5 more per blocked hit) and goes when you cast anything else or press **V**. |
+| Caster | Water · Juvia | Water Lock traps one foe in a sphere of water for 3 s: held in place (players slowed hard) and hurt once a second. | Water Slicer sweeps a broad lane; the blades cut each foe as they reach it. |
+| Caster | Fire · Macao | Purple Rain arcs five violet bolts in a fan; each lands on the first foe in its lane. Up to three bolts count against one target. | Purple Net: a ring of violet fire laces into a net 4 blocks round you, burning and slowing up to six foes. |
+| Caster | Wind · Erigor | Storm Shred sends two travelling wind crescents at the first foe in a narrow lane. | Storm Mail: wind armor for 5 s. Projectiles do 40% less, melee attackers are thrown back, and your own blows hit 15% harder. |
+| Caster | Lightning · Yuri | A Lightning Magic bolt at one foe. | Thunder Palace: four lacrima orbs hang round the aimed spot and, after a 0.75 s warning, strike everything inside the 4-block ring. |
+| Caster | Earth · Jura | Iron Rock Spikes raise a tall cage of stone around one foe on a visible patch of floor up to 20 blocks away and pin it for almost two seconds. | Iron Rock Wall: a 5 by 3 stone wall rises in front of you for 6 s. It is solid and stops projectiles and enemy spells; it never places blocks. |
+| Holder | Requip Magic · Erza | Black Wing: Moon Flash dashes to the first foe in your lane and cuts it with a cross slash. | Heaven’s Wheel: Blumenblatt blitzes up to sixteen blocks and the swords cut every foe along the path. |
+| Holder | Card Magic · Cana | Explosion Cards: a curve of cards launches a flame burst at one foe. | Thunderbolt’s Fate combines three enchanted cards to call a bolt down on the first foe in the lane, striking everything close to where it lands. |
+| Holder | Guns Magic · Alzack and Bisca | Homing Shot locks a visible foe. | Tornado Shot sends a whirlwind down a lane. Either focus fires both, and each move has its own cooldown. |
+| Transformation | Beast · Elfman | Beast Arm: Iron Bull powers every empty-hand punch while the form holds. | Beast Soul: Lizardman. Scales halve melee damage, cut other damage by a quarter and bite melee attackers. Cast the other Take Over to swap. |
+| Transformation | Demon · Mirajane | Soul Extinctor, once per Satan Soul: a beam that ends in a dome blast. | Satan Soul. Its wings fly: jump again in mid-air to glide. |
 
 Transformations have no timer: they burn 4 Ethernano a second, pause recovery while held, and end at zero or when you press **V**. Satan Soul's wings fly: jump again in mid-air to glide lying flat, hold forward to beat the wings, hold jump to climb.
 

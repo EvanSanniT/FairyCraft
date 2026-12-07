@@ -33,7 +33,7 @@ Every school now has its two-move kit from plan section 5 (canon names only), wi
 
 ## Next
 1. CI green on this branch (build, JUnit, GameTests, bench on both loaders), then look at the bench sheets for the nine new moves and fix anything that reads wrong.
-2. Rename Sword Magic to **Requip Magic** (display only; keep the id `sword_magic` so saves load). Evan asked for it before Phase 1 is done.
+2. Done: Sword Magic is shown as **Requip Magic** (family "Requip: The Knight"); the id stays `sword_magic` so saves load.
 3. Step 1.4: the nine new schools (plan section 6).
 4. Try-before-you-pick practice arena, dev balance sheet, then step 1.5 server-ready (0.8.3). Releases need Evan's yes.
 
