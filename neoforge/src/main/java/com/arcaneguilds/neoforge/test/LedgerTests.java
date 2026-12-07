@@ -340,14 +340,14 @@ public class LedgerTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "guard_end", skyAccess = true, timeoutTicks = 200)
+    @GameTest(template = "empty", batch = "guard_end", skyAccess = true, timeoutTicks = 400)
     public static void shieldStandsUntilTwoHits(GameTestHelper h) {
         var holder = new ServerPlayer[1];
-        holder[0] = wallUp(h, () -> h.runAfterDelay(60, () -> {
+        holder[0] = wallUp(h, () -> h.runAfterDelay(230, () -> {
             var p = holder[0];
             var area = p.getBoundingBox().inflate(6);
             h.assertFalse(h.getLevel().getEntitiesOfClass(IceWallPart.class, area).isEmpty(),
-                    "Made ice has no timer: the wall outlasts the old 45 ticks");
+                    "Made ice has no timer: the solid wall is still there after 11 seconds");
             h.assertTrue(PlayerStore.INSTANCE.magic(p).mana() >= 84,
                     "Made ice costs Ethernano only when cast");
             var at = p.position().add(.5, 1.05, 3.2);

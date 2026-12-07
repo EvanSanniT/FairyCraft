@@ -28,8 +28,8 @@ public final class IceWallPart extends Entity {
     public static final float SIZE = .5f;
     /** Columns sit at most this far apart, so even a diagonal wall has no gap a mob fits through. */
     static final double STEP = .45;
-    /** A column left behind (the guard was lost without cleanup) removes itself after this. */
-    private static final int MAX_LIFE = 200;
+    /** How often (ticks) a column checks that its wall still stands; a stray one removes itself. */
+    private static final int CHECK = 20;
 
     public IceWallPart(EntityType<? extends IceWallPart> type, Level level) {
         super(type, level);
@@ -59,7 +59,9 @@ public final class IceWallPart extends Entity {
 
     @Override
     public void tick() {
-        if (!level().isClientSide && tickCount > MAX_LIFE) discard();
+        // The wall has no timer (it stands until it breaks or its caster casts again), so a column
+        // lives as long as its wall; one left behind by a lost wall removes itself.
+        if (!level().isClientSide && tickCount % CHECK == 0 && !Casting.holds(this)) discard();
     }
 
     @Override

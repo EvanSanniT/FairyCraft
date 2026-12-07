@@ -650,6 +650,12 @@ public final class Casting {
         return amount;
     }
 
+    /** Whether a solid wall column still belongs to a standing wall. */
+    static boolean holds(IceWallPart part) {
+        for (var g : guards.values()) if (g.parts.contains(part)) return true;
+        return false;
+    }
+
     /** Whether the player holds this transformation right now. */
     public static boolean inForm(ServerPlayer p, Move m) {
         var f = forms.get(p);
