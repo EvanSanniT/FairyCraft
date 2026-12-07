@@ -140,6 +140,16 @@ public final class MagicData {
         return now >= readyAt(m) && now >= lastCast + CAST_GAP;
     }
 
+    /**
+     * Burns Ethernano held by a transformation and pauses recovery. False once it is empty, when
+     * the form must drop.
+     */
+    public boolean drain(float amount, long now) {
+        mana = Math.max(0, mana - amount);
+        regenAfter = Math.max(regenAfter, now + 20);
+        return mana > 0;
+    }
+
     public void regen(float amount) {
         mana = Math.min(maxMana(), mana + amount);
     }

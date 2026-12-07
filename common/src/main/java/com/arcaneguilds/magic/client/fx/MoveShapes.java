@@ -394,24 +394,26 @@ public final class MoveShapes {
      * the hold.
      */
     public static void rockSpikes(FxTarget out, Frame fr, double age, double life, int light) {
-        double rise = HeroShapes.snap(age, 3), sink = age < life - 4 ? 1 : Math.max(0, (life - age) / 4);
+        // Evan (2026-12-07): taller, bigger spikes that stand longer. They cage a 1.6-block ring up
+        // to 3 blocks high, matching the server's hit area (SpellGeometry.SPIKES_*).
+        double rise = HeroShapes.snap(age, 4), sink = age < life - 6 ? 1 : Math.max(0, (life - age) / 6);
         double k = rise * sink;
         if (k <= .01) return;
         FxMesh spike = Primitives.crystal(1, .5, 5);
-        for (int i = 0; i < 7; i++) {
-            double a = i * Math.PI * 2 / 7 + hash(i, 1) * .4, rad = .85 + .2 * hash(i, 2);
-            double h = (.95 + .5 * hash(i, 3)) * k, w = .3 + .12 * hash(i, 4);
-            fr.at(Math.cos(a) * rad, -.15, Math.sin(a) * rad, A);
+        for (int i = 0; i < 9; i++) {
+            double a = i * Math.PI * 2 / 9 + hash(i, 1) * .35, rad = 1.25 + .3 * hash(i, 2);
+            double h = (2.1 + 1.1 * hash(i, 3)) * k, w = .5 + .2 * hash(i, 4);
+            fr.at(Math.cos(a) * rad, -.2, Math.sin(a) * rad, A);
             // Lean inward over the target.
-            fr.dir(-Math.cos(a) * .45, 1, -Math.sin(a) * .45, Z);
+            fr.dir(-Math.cos(a) * .4, 1, -Math.sin(a) * .4, Z);
             norm(Z);
             POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).roll(hash(i, 5) * 6).scale(w, w * .85, h);
             cel(out, spike, Materials.EARTH, i % 2 == 0 ? Materials.EARTH.lit() : 0xB98252, light, false);
         }
         // Rubble chunks at the base.
         FxMesh chunk = Primitives.sphere(1, 0);
-        for (int i = 0; i < 5; i++) {
-            double a = i * 1.3 + .4, rad = .55 + .5 * hash(i, 6), s = (.1 + .08 * hash(i, 7)) * k;
+        for (int i = 0; i < 7; i++) {
+            double a = i * 1.3 + .4, rad = .8 + .8 * hash(i, 6), s = (.16 + .12 * hash(i, 7)) * k;
             fr.at(Math.cos(a) * rad, -.05, Math.sin(a) * rad, A);
             POSE.origin(A[0], A[1], A[2]).aim(0, 0, 1).roll(i).scale(s);
             cel(out, chunk, Materials.EARTH, 0x8E6A44, light, false);
@@ -580,13 +582,22 @@ public final class MoveShapes {
 
     /** Wings, tail and aura share the renderer's animated torso transform. */
     public static void demonBody(FxTarget out, Frame fr, double age, int light) {
+        demonBody(out, fr, age, false, light);
+    }
+
+    /**
+     * {@code flying}: the wings carry the mage (Satan Soul flight), so they open wide and beat
+     * hard and fast instead of the slow idle flap.
+     */
+    public static void demonBody(FxTarget out, Frame fr, double age, boolean flying, int light) {
         Materials.Material demon = Materials.DEMON;
-        double flap = .25 * Math.sin(age * .15);
+        double flap = flying ? .6 * Math.sin(age * .55) : .25 * Math.sin(age * .15);
+        double open = flying ? .35 : 0;
         FxMesh plate = Primitives.slab(1, 1, 1);
         for (int side = -1; side <= 1; side += 2) {
             double[] root = fr.at(side * .2, 1.35, -.2, ROOT);
             for (int b = 0; b < 3; b++) {
-                double spread = .55 + b * .35, lift = .65 - b * .45 + flap * (1 + b * .3);
+                double spread = .55 + open + b * (.35 + open), lift = .65 - b * .45 + flap * (1 + b * .3);
                 fr.at(side * (.3 + spread), 1.35 + lift, -.35 - .25 * b - .1 * Math.abs(flap), TIPS[b]);
                 rod(out, root, TIPS[b], .05 - b * .008, .012, demon, 0x2A0B3E, light, false);
             }

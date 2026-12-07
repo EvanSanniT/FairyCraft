@@ -40,6 +40,7 @@ public final class ClientEvents {
         LedgerEffects.tick();
         LedgerEffects.tickParticles(mc);
         LookBench.tick(mc);
+        WingsClient.tick(mc);
         if (ClientPayloads.open
                 && mc.player.tickCount > 24
                 && mc.player.isAlive()
@@ -79,10 +80,15 @@ public final class ClientEvents {
         LookBench.init();
         AutoBench.init();
         MagicFx.init();
+        WingsClient.init();
         dev.architectury.registry.ReloadListenerRegistry.register(
                 net.minecraft.server.packs.PackType.CLIENT_RESOURCES,
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener)
                         manager -> com.arcaneguilds.magic.client.fx.FxModels.clear());
+        // The ice wall's solid columns are invisible: the client draws the ice from the guard message.
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.ICE_WALL,
+                net.minecraft.client.renderer.entity.NoopRenderer::new);
         KeyMappingRegistry.register(CAST);
         KeyMappingRegistry.register(CAST_2);
         KeyMappingRegistry.register(EXIT);

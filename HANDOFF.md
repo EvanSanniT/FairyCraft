@@ -1,3 +1,18 @@
+# Issue 11 · Step 1.3 two-move kits for the 11 existing schools
+Last agent: Claude, 2026-12-07. [Plan section 5](docs/magic/codex-implementation-plan.md#5-step-13-convert-the-11-existing-schools-to-two-move-kits). Branch `magic/step-1.3-two-move-kits`, from `magic/step-1.2-kit-rule` (draft PR #46, not merged) **plus a merge of `claude/project-thread-n0aals`** (the "spells work like they look" branch: solid ice wall, sweeps, landings, form drain, longer ranges, Satan Soul wings). Merging needs Evan's yes. Evan (Dec 7 23:25): after 1.2, keep going to complete Phase 1.
+
+## Merge notes (step 1.2 + spell-fix branch)
+- Their range changes are now in the move JSONs (Water 24, Purple Rain 20, Storm 28, Lightning 24, Spikes 20, Blumenblatt dash 16, Fate 24, Tornado 28, Homing 32, Soul Extinctor 28).
+- Targeting: `CastTargets` keeps `enemy` and `nearest`; their wall-aware `clip`/`lane`/`targets`/`lock`/`ground` live in `Casting` (they need the ice-wall guards).
+- `max_targets` also caps their sweeps, landings and blasts (Storm Shred and Soul Extinctor's dome hit one foe).
+- Exit key stays V (their text said X); Iron Bull's "already transformed" hint now says V.
+- When that branch gets new commits, merge them in again (`git fetch origin claude/project-thread-n0aals && git merge FETCH_HEAD`).
+
+## Step 1.3 status
+- In progress. See "Next" at the end.
+
+---
+
 # Issue 10 · Step 1.2 data-driven moves and the two-move kit rule
 Last agent: Claude, 2026-12-07. [Plan section 4](docs/magic/codex-implementation-plan.md#4-step-12-data-driven-moves-and-the-two-move-kit-rule). Branch `magic/step-1.2-kit-rule`, from `main` after the 0.8.2 release (look update L1–L7 merged in #33, released as `releases/0.8.2/`). Merging needs Evan's yes.
 

@@ -11,11 +11,11 @@ final class BenchTimeline {
             case ICE_MAKE_SHIELD -> 45;
             case SATAN_SOUL -> 140;
             case BEAST_ARM_IRON_BULL -> 120;
-            case IRON_ROCK_SPIKES -> 16;
-            case PURPLE_RAIN -> 9;
+            case IRON_ROCK_SPIKES -> com.arcaneguilds.magic.SpellGeometry.SPIKES_TICKS;
+            case PURPLE_RAIN -> com.arcaneguilds.magic.SpellGeometry.RAIN_TICKS;
             case STORM_SHRED -> 21;
-            case TORNADO_SHOT -> 11;
-            case HOMING_SHOT -> 13;
+            case TORNADO_SHOT -> com.arcaneguilds.magic.SpellGeometry.TORNADO_TICKS + 3;
+            case HOMING_SHOT -> com.arcaneguilds.magic.SpellGeometry.HOMING_TICKS + 3;
             default -> 10;
         };
     }

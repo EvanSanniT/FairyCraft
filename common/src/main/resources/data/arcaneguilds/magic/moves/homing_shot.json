@@ -11,7 +11,7 @@
   "cost": 22,
   "cooldown_ticks": 20,
   "damage": 6,
-  "range": 14,
+  "range": 32,
   "radius": 0,
   "max_targets": 1,
   "requires_item": [

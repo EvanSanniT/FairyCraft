@@ -158,7 +158,7 @@ public class LedgerTests {
     }
 
     @GameTest(template = "empty", batch = "forms")
-    public static void beastConsumesOnePunch(GameTestHelper h) {
+    public static void beastPunchesWhileFormHolds(GameTestHelper h) {
         var p = mage(h, School.BEAST);
         var mob = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 2));
         float hp = mob.getHealth();
@@ -170,8 +170,62 @@ public class LedgerTests {
                     mob.hurt(p.damageSources().playerAttack(p), 1);
                     h.assertTrue(hp - mob.getHealth() == 6, "Unarmed Beast punch capped at six");
                     mob.invulnerableTime = 0;
+                    mob.hurt(p.damageSources().playerAttack(p), .5f);
+                    h.assertTrue(hp - mob.getHealth() == 9, "A half-charged iron punch hits for half");
+                    Casting.input(p, "exit");
+                    mob.invulnerableTime = 0;
                     mob.hurt(p.damageSources().playerAttack(p), 1);
-                    h.assertTrue(hp - mob.getHealth() == 7, "Only one empowered punch");
+                    h.assertTrue(hp - mob.getHealth() == 10, "X lets the form go: a plain punch again");
+                    h.succeed();
+                });
+    }
+
+    @GameTest(template = "empty", batch = "forms", timeoutTicks = 800)
+    public static void formsBurnEthernanoUntilEmpty(GameTestHelper h) {
+        var p = mage(h, School.BEAST);
+        var d = PlayerStore.INSTANCE.magic(p);
+        Casting.input(p, "start");
+        h.runAfterDelay(
+                12,
+                () -> {
+                    float entered = d.mana();
+                    h.runAfterDelay(
+                            20,
+                            () -> {
+                                h.assertTrue(
+                                        Math.abs(entered - d.mana() - Casting.FORM_DRAIN) < .5f,
+                                        "A form burns about FORM_DRAIN Ethernano a second; was "
+                                                + entered + " now " + d.mana());
+                                d.drain(d.mana() - .1f, p.server.overworld().getGameTime());
+                                h.runAfterDelay(
+                                        3,
+                                        () -> {
+                                            var mob = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 2));
+                                            float hp = mob.getHealth();
+                                            mob.hurt(p.damageSources().playerAttack(p), 1);
+                                            h.assertTrue(hp - mob.getHealth() == 1,
+                                                    "At zero Ethernano the form drops");
+                                            h.succeed();
+                                        });
+                            });
+                });
+    }
+
+    @GameTest(template = "empty", batch = "wings", skyAccess = true)
+    public static void satanSoulWingsGlide(GameTestHelper h) {
+        var p = mage(h, School.DEMON);
+        p.moveTo(p.getX(), p.getY() + 2, p.getZ());
+        p.setOnGround(false);
+        h.assertFalse(p.tryToStartFallFlying(), "No wings, no flight without an elytra");
+        Casting.input(p, "start2");
+        h.runAfterDelay(
+                14,
+                () -> {
+                    p.setOnGround(false);
+                    h.assertTrue(Wings.active(p), "Satan Soul has working wings");
+                    h.assertTrue(p.tryToStartFallFlying() && p.isFallFlying(), "The wings start a glide, lying flat");
+                    Casting.input(p, "exit");
+                    h.assertFalse(Wings.active(p), "Leaving the form takes the wings away");
                     h.succeed();
                 });
     }
@@ -189,15 +243,18 @@ public class LedgerTests {
                 14,
                 () -> {
                     var d = PlayerStore.INSTANCE.magic(p);
-                    h.assertTrue(d.mana() == 78 && mob.getHealth() == hp, "Entry has its own cost");
+                    // The form burns a little Ethernano every tick on top of each cast's cost.
+                    h.assertTrue(d.mana() <= 78 && d.mana() > 77 && mob.getHealth() == hp, "Entry has its own cost");
+                    float before = d.mana();
                     Casting.input(p, "start1");
                     Casting.input(p, "start1");
                     h.runAfterDelay(
                             14,
                             () -> {
+                                float spent = before - d.mana();
                                 h.assertTrue(
-                                        d.mana() == 65 && mob.getHealth() == hp - 8,
-                                        "Finisher released exactly once");
+                                        spent >= 13 && spent < 13 + 3.5f && mob.getHealth() == hp - 8,
+                                        "Finisher released exactly once (spent " + spent + ")");
                                 Casting.input(p, "start1");
                                 Casting.input(p, "start1");
                                 h.runAfterDelay(
@@ -245,6 +302,100 @@ public class LedgerTests {
                             "Recovery invalidates previous generation");
                     h.succeed();
                 });
+    }
+
+    /** Raises a wide ice wall in front of an Ice-Make mage standing mid-floor, facing +z. */
+    private static ServerPlayer wallUp(GameTestHelper h, Runnable then) {
+        var p = mage(h, School.ICE_MAKE);
+        centre(h, p);
+        p.setYRot(0);
+        p.setXRot(0);
+        Casting.input(p, "start");
+        h.runAfterDelay(10, () -> {
+            Casting.input(p, "release");
+            then.run();
+        });
+        return p;
+    }
+
+    @GameTest(template = "empty", batch = "guard_walk", skyAccess = true)
+    public static void shieldStopsMobsAndPlayers(GameTestHelper h) {
+        var holder = new ServerPlayer[1];
+        holder[0] = wallUp(h, () -> {
+            var p = holder[0];
+            double wallZ = p.getZ() + IceGuard.REACH;
+            var mob = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(2, 2, 1));
+            mob.setNoGravity(true);
+            mob.moveTo(p.getX(), p.getY(), wallZ + 1.5, 180, 0);
+            var walker = MagicTrainingTests.survivalPlayer(h);
+            walker.setNoGravity(true);
+            walker.moveTo(p.getX() - 1, p.getY(), wallZ + 1.5, 180, 0);
+            h.runAfterDelay(1, () -> {
+                h.assertTrue(
+                        h.getLevel().getEntitiesOfClass(IceWallPart.class, p.getBoundingBox().inflate(4)).size() >= 7,
+                        "The wide wall stands as solid columns");
+                mob.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(0, 0, -3));
+                walker.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(0, 0, -3));
+                h.assertTrue(mob.getZ() > wallZ, "A mob cannot walk through the ice wall (z " + mob.getZ() + ")");
+                h.assertTrue(walker.getZ() > wallZ, "A player cannot walk through the ice wall (z " + walker.getZ() + ")");
+                // Near the end of the pane it is just as solid.
+                mob.moveTo(p.getX() + 1.4, p.getY(), wallZ + 1.5, 180, 0);
+                mob.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(0, 0, -3));
+                h.assertTrue(mob.getZ() > wallZ, "The wall's edge is solid too");
+                h.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = "empty", batch = "guard_end", skyAccess = true, timeoutTicks = 200)
+    public static void shieldHoldsWhileEthernanoLasts(GameTestHelper h) {
+        var holder = new ServerPlayer[1];
+        holder[0] = wallUp(h, () -> h.runAfterDelay(60, () -> {
+            var p = holder[0];
+            var d = PlayerStore.INSTANCE.magic(p);
+            var area = p.getBoundingBox().inflate(6);
+            h.assertFalse(h.getLevel().getEntitiesOfClass(IceWallPart.class, area).isEmpty(),
+                    "The wall outlasts the old 45-tick timer while Ethernano lasts");
+            h.assertTrue(d.mana() < 84 - 3.5f, "Holding the wall burns Ethernano (" + d.mana() + ")");
+            d.drain(d.mana() - .1f, p.server.overworld().getGameTime());
+            h.runAfterDelay(3, () -> {
+                h.assertTrue(h.getLevel().getEntitiesOfClass(IceWallPart.class, area).isEmpty(),
+                        "No solid ice is left once Ethernano runs out");
+                h.succeed();
+            });
+        }));
+    }
+
+    @GameTest(template = "empty", batch = "guard_exit", skyAccess = true)
+    public static void exitLetsTheWallGo(GameTestHelper h) {
+        var holder = new ServerPlayer[1];
+        holder[0] = wallUp(h, () -> h.runAfterDelay(2, () -> {
+            var p = holder[0];
+            Casting.input(p, "exit");
+            h.assertTrue(h.getLevel().getEntitiesOfClass(IceWallPart.class, p.getBoundingBox().inflate(6)).isEmpty(),
+                    "Letting the form/wall go removes the solid ice at once");
+            h.succeed();
+        }));
+    }
+
+    @GameTest(template = "empty", batch = "guard_spell", skyAccess = true)
+    public static void shieldStopsEnemySpells(GameTestHelper h) {
+        var holder = new ServerPlayer[1];
+        holder[0] = wallUp(h, () -> {
+            var p = holder[0];
+            var foe = mage(h, School.WATER);
+            foe.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 2, 6))));
+            var mob = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(3, 2, 1));
+            mob.setNoGravity(true);
+            foe.lookAt(EntityAnchorArgument.Anchor.EYES, mob.getBoundingBox().getCenter());
+            float hp = mob.getHealth();
+            Casting.input(foe, "start");
+            h.runAfterDelay(20, () -> {
+                h.assertTrue(mob.getHealth() == hp, "Water Slicer breaks on the ice wall, not the mob behind it");
+                h.assertTrue(PlayerStore.INSTANCE.magic(foe).mana() < 100, "The blocked cast was still paid for");
+                h.succeed();
+            });
+        });
     }
 
     @GameTest(template = "empty", batch = "ledger")

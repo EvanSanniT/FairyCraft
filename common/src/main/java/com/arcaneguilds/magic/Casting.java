@@ -40,18 +40,44 @@ public final class Casting {
     }
 
     private static final class Guard {
+        final ServerPlayer owner;
         final Vec3 center, normal;
         final double radius;
         final long until;
+        /** The solid columns players and mobs bump into. */
+        final List<IceWallPart> parts;
         int hits = 2;
 
-        Guard(Vec3 center, Vec3 normal, double radius, long until) {
+        Guard(ServerPlayer owner, Vec3 center, Vec3 normal, double radius, long until, List<IceWallPart> parts) {
+            this.owner = owner;
             this.center = center;
             this.normal = normal;
             this.radius = radius;
             this.until = until;
+            this.parts = parts;
         }
     }
+
+    /** A strike that travels down its lane over a few ticks and hits each foe when it gets there, as drawn. */
+    private record Sweep(Move move, Vec3 from, Vec3 to, double width, float damage, long start, int ticks,
+                         Set<LivingEntity> struck) {}
+
+    private static final Map<ServerPlayer, List<Sweep>> sweeps = new WeakHashMap<>();
+
+    /** A hit that lands a few ticks after the cast, when the drawn shot arrives (Purple Rain). */
+    private record Landing(Move move, LivingEntity target, float damage, long at) {}
+
+    private static final Map<ServerPlayer, List<Landing>> landings = new WeakHashMap<>();
+
+    /** Ethernano a transformation burns each second while it is held (Evan: like DBC forms burn Ki). */
+    public static final float FORM_DRAIN = 4;
+    /**
+     * Ice-Make: Shield (Evan): the wall holds while Ethernano lasts, burning SHIELD_DRAIN a
+     * second, and goes as soon as the caster casts anything else. Each hit it blocks costs
+     * SHIELD_HIT_COST. SHIELD_HIT_LIMIT > 0 would also shatter it after that many hits.
+     */
+    public static final float SHIELD_DRAIN = 4, SHIELD_HIT_COST = 5;
+    public static final int SHIELD_HIT_LIMIT = 0;
 
     private static final Map<ServerPlayer, Tell> pending = new WeakHashMap<>();
     private static final Map<ServerPlayer, Form> forms = new WeakHashMap<>();
@@ -91,6 +117,104 @@ public final class Casting {
         return CastTargets.enemy(p, e);
     }
 
+    /** Where a line from a to b stops: at a solid block, or at an ice wall raised by someone else. */
+    private static Vec3 clip(ServerPlayer p, Vec3 a, Vec3 b) {
+        Vec3 end =
+                p.level()
+                        .clip(new ClipContext(a, b, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p))
+                        .getLocation();
+        var wall = wallHit(p, a, end);
+        return wall == null ? end : wall.at;
+    }
+
+    private record WallHit(Guard guard, Vec3 at) {}
+
+    /** The first ice wall, not the caster's own, that the line from a to b runs into. */
+    private static WallHit wallHit(ServerPlayer p, Vec3 a, Vec3 b) {
+        WallHit best = null;
+        double bestT = 2;
+        for (Guard g : guards.values()) {
+            if (g.owner == p || g.owner.level() != p.level()) continue;
+            double t =
+                    SpellGeometry.crossing(
+                            a.subtract(g.center).dot(g.normal), b.subtract(g.center).dot(g.normal));
+            if (t < 0 || t >= bestT) continue;
+            Vec3 at = a.lerp(b, t), local = at.subtract(g.center);
+            if (!IceGuard.contains(local.dot(new Vec3(-g.normal.z, 0, g.normal.x)), local.y, g.radius))
+                continue;
+            bestT = t;
+            best = new WallHit(g, at);
+        }
+        return best;
+    }
+
+    /**
+     * The end of a spell's lane from a towards b. If an enemy's ice wall stops it, the wall takes
+     * one hit (shown as a clash on the ice), as for an arrow.
+     */
+    private static Vec3 lane(ServerPlayer p, Vec3 a, Vec3 b) {
+        Vec3 end =
+                p.level()
+                        .clip(new ClipContext(a, b, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p))
+                        .getLocation();
+        var wall = wallHit(p, a, end);
+        if (wall == null) return end;
+        clash(wall.guard, wall.at);
+        return wall.at;
+    }
+
+    /** A blocked hit: shown as a clash on the ice, and paid for from the caster's Ethernano. */
+    private static void clash(Guard g, Vec3 at) {
+        fx(g.owner, Move.ICE_MAKE_SHIELD, "clash", at, at.add(g.normal), 1, 1);
+        boolean broken = SHIELD_HIT_LIMIT > 0 && --g.hits <= 0;
+        if (broken || !PlayerStore.INSTANCE.magic(g.owner).drain(SHIELD_HIT_COST, now(g.owner))) {
+            endGuard(g.owner, g);
+            ModNetwork.sync(g.owner);
+        }
+    }
+
+    private static Vec3 body(LivingEntity e) {
+        return e.getBoundingBox().getCenter();
+    }
+
+    private static LivingEntity lock(ServerPlayer p, double range) {
+        Vec3 a = p.getEyePosition(), b = clip(p, a, a.add(p.getLookAngle().scale(range)));
+        return targets(p, a, b, 0.45).stream()
+                .min(Comparator.comparingDouble(p::distanceToSqr))
+                .orElse(null);
+    }
+
+    private static List<LivingEntity> targets(ServerPlayer p, Vec3 a, Vec3 b, double width) {
+        return p.level()
+                .getEntitiesOfClass(
+                        LivingEntity.class,
+                        new AABB(a, b).inflate(width + 1),
+                        e ->
+                                enemy(p, e)
+                                        && (e.getBoundingBox().inflate(width).clip(a, b).isPresent()
+                                                || e.getBoundingBox().inflate(width).contains(a))
+                                        && clip(p, a, body(e)).distanceToSqr(body(e)) < 0.01);
+    }
+
+    private static Vec3 ground(ServerPlayer p) {
+        LivingEntity e = lock(p, Move.IRON_ROCK_SPIKES.range());
+        Vec3 a = e == null ? p.getEyePosition() : e.position().add(0, 0.65, 0);
+        Vec3 b = e == null ? a.add(p.getLookAngle().scale(Move.IRON_ROCK_SPIKES.range())) : a.add(0, -2, 0);
+        var hit =
+                p.level()
+                        .clip(
+                                new ClipContext(
+                                        a,
+                                        b,
+                                        ClipContext.Block.COLLIDER,
+                                        ClipContext.Fluid.NONE,
+                                        p));
+        return hit.getType() == HitResult.Type.BLOCK
+                        && hit.getDirection() == net.minecraft.core.Direction.UP
+                ? hit.getLocation()
+                : null;
+    }
+
     public static void input(ServerPlayer p, String action) {
         if (!p.isAlive() || p.isSpectator()) return;
         var d = PlayerStore.INSTANCE.magic(p);
@@ -101,7 +225,9 @@ public final class Casting {
             return;
         }
         if (action.equals("exit")) {
-            if (f != null && f.move == Move.SATAN_SOUL) clear(p);
+            if (f != null) endForm(p);
+            var g = guards.get(p);
+            if (g != null) endGuard(p, g);
             return;
         }
         if (action.startsWith("release")) {
@@ -115,6 +241,10 @@ public final class Casting {
             hint(p, MagicKits.catalog().isEnabled(d.school.id) || MagicKits.catalog().schools().isEmpty()
                     ? "Nothing is bound to that slot yet."
                     : "This magic is turned off on this server.");
+            return;
+        }
+        if (m == Move.BEAST_ARM_IRON_BULL && f != null && f.move == Move.BEAST_ARM_IRON_BULL) {
+            hint(p, "Already transformed. Punch bare-handed, or let the form go with V.");
             return;
         }
         boolean inSatanSoul = f != null && f.move == Move.SATAN_SOUL;
@@ -206,14 +336,15 @@ public final class Casting {
                         || !p.hasLineOfSight(t.target)
                         || p.distanceTo(t.target) > m.range() + 1)) return;
         if (t.floor != null
-                && (p.getEyePosition().distanceTo(t.floor) > 9
+                && (p.getEyePosition().distanceTo(t.floor) > m.range() + 1
                         || clip(p, p.getEyePosition(), t.floor).distanceTo(t.floor) > 0.1
                         || p.level()
                                 .getBlockState(BlockPos.containing(t.floor.add(0, -0.03, 0)))
                                 .isAir())) return;
-        Vec3 a = p.getEyePosition(),
-                dir = p.getLookAngle(),
-                end = clip(p, a, a.add(dir.scale(m.range())));
+        Vec3 a = p.getEyePosition(), dir = p.getLookAngle();
+        // Casting anything else lets the ice wall go (Evan); a new wall replaces the old one.
+        var standing = guards.get(p);
+        if (standing != null) endGuard(p, standing);
         if (m == Move.ICE_MAKE_SHIELD) {
             var surface = IceGuard.aim(p, time - t.start >= 9);
             if (surface == null) {
@@ -223,26 +354,38 @@ public final class Casting {
             var center = surface.center();
             var front = surface.normal();
             double radius = surface.radius();
-            guards.put(p, new Guard(center, front, radius, time + 45));
-            fx(p, m, "guard", center, center.add(front), 45, radius);
+            guards.put(p, new Guard(p, center, front, radius, Long.MAX_VALUE,
+                    IceWallPart.raise(p.serverLevel(), surface)));
+            fx(p, m, "guard", center, center.add(front), FORM_TICKS, radius);
         } else if (m == Move.BEAST_ARM_IRON_BULL || m == Move.SATAN_SOUL) {
-            int ticks = m == Move.SATAN_SOUL ? 140 : 120;
-            forms.put(p, new Form(m, time + ticks));
-            fx(p, m, "form", a, a.add(dir), ticks, 1);
+            // No timer: the form holds until Ethernano runs out or the mage lets it go (V).
+            forms.put(p, new Form(m, Long.MAX_VALUE));
+            fx(p, m, "form", a, a.add(dir), FORM_TICKS, 1);
         } else if (m == Move.IRON_ROCK_SPIKES) {
-            fx(p, m, "strike", t.floor, t.floor.add(0, 1, 0), 16, 1);
+            fx(p, m, "strike", t.floor, t.floor.add(0, 1, 0), SpellGeometry.SPIKES_TICKS, 1);
             for (var e :
                     nearest(p, m, p.level()
                             .getEntitiesOfClass(
                                     LivingEntity.class,
-                                    new AABB(t.floor, t.floor).inflate(1.25, 1.8, 1.25),
-                                    e -> enemy(p, e) && p.hasLineOfSight(e)))) {
+                                    new AABB(
+                                            t.floor.x - SpellGeometry.SPIKES_RADIUS,
+                                            t.floor.y - .2,
+                                            t.floor.z - SpellGeometry.SPIKES_RADIUS,
+                                            t.floor.x + SpellGeometry.SPIKES_RADIUS,
+                                            t.floor.y + SpellGeometry.SPIKES_HEIGHT,
+                                            t.floor.z + SpellGeometry.SPIKES_RADIUS),
+                                    e -> enemy(p, e) && p.hasLineOfSight(e))) {
                 if (hit(p, m, e, m.damage()) && !(e instanceof ServerPlayer))
-                    pins.put(e, new Pin(e.position(), time + 16));
+                    pins.put(e, new Pin(e.position(), time + SpellGeometry.SPIKES_TICKS));
             }
         } else if (m == Move.HEAVENS_WHEEL_BLUMENBLATT) {
+            // A speed blitz (Evan): the mage darts up to `range` blocks down the lane, through
+            // foes but not through blocks or ice walls, and the swords sweep the whole path,
+            // cutting every foe they pass, then a little past where the mage stops.
             Vec3 flat = new Vec3(dir.x, 0, dir.z).normalize(), from = p.position(), to = from;
-            for (int i = 1; i <= 12; i++) {
+            Vec3 start = p.getEyePosition().add(0, -0.45, 0);
+            int steps = (int) Math.round(m.range() / 0.25);
+            for (int i = 1; i <= steps; i++) {
                 Vec3 step = flat.scale(i * 0.25);
                 if (!p.level().noCollision(p, p.getBoundingBox().move(step))
                         || !p.level()
@@ -252,27 +395,36 @@ public final class Casting {
             }
             p.teleportTo(to.x, to.y, to.z);
             Vec3 h = p.getEyePosition().add(0, -0.45, 0);
-            strike(p, m, h, clip(p, h, h.add(flat.scale(2.2))), 0.9, m.damage());
+            sweep(p, m, start, h.add(flat.scale(2.2)), 0.9, m.damage(), time, BLITZ_TICKS);
         } else if (m == Move.PURPLE_RAIN) {
-            var contacts = new HashMap<LivingEntity, Integer>();
+            // Each bolt arcs onto the first foe in its lane (or where the lane stops) and burns
+            // it when it lands, as drawn; up to three bolts on one foe stack.
+            var contacts = new LinkedHashMap<LivingEntity, Integer>();
             for (int i = -2; i <= 2; i++) {
-                Vec3 b = clip(p, a, a.add(dir.yRot(i * 0.105f).scale(m.range())));
-                fx(p, m, "strike", a, b, 9, 1);
-                for (var e : targets(p, a, b, 0.23)) contacts.merge(e, 1, Integer::sum);
+                Vec3 b = lane(p, a, a.add(dir.yRot(i * 0.105f).scale(m.range())));
+                var first = targets(p, a, b, 0.23).stream()
+                        .min(Comparator.comparingDouble(e -> e.distanceToSqr(a)))
+                        .orElse(null);
+                fx(p, m, "strike", a, first == null ? b : body(first), SpellGeometry.RAIN_TICKS, 1);
+                if (first != null) contacts.merge(first, 1, Integer::sum);
             }
+            var queue = landings.computeIfAbsent(p, k -> new ArrayList<>());
             for (var e : nearest(p, m, contacts.keySet()))
-                hit(p, m, e, Math.min(contacts.get(e), 3) * m.damage());
+                queue.add(new Landing(m, e, Math.min(contacts.get(e), 3) * m.damage(), time + SpellGeometry.RAIN_TICKS - 1));
         } else if (m == Move.TORNADO_SHOT || m == Move.HOMING_SHOT || m == Move.STORM_SHRED) {
             flights.put(p, new Flight(m, a, dir, t.target, time));
-            if (m == Move.STORM_SHRED) strike(p, m, a, end, 0.35, m.damage());
+            if (m == Move.STORM_SHRED) sweep(p, m, a, a.add(dir.scale(m.range())), STORM_WIDTH, m.damage(), time);
+        } else if (m == Move.WATER_SLICER) {
+            // The three blades sweep down the lane (about 2 blocks a tick); each foe is cut as they reach it.
+            sweep(p, m, a, a.add(dir.scale(m.range())), 1.45, m.damage(), time);
+        } else if (m == Move.THUNDERBOLTS_FATE) {
+            fate(p, m, a, dir);
+        } else if (m == Move.SOUL_EXTINCTOR) {
+            Vec3 end = lane(p, a, a.add(dir.scale(m.range())));
+            var struck = strike(p, m, a, end, 0.45, m.damage());
+            blast(p, m, end, SpellGeometry.DOME_RADIUS, m.damage(), struck);
         } else {
-            strike(
-                    p,
-                    m,
-                    a,
-                    end,
-                    m == Move.WATER_SLICER ? 1.45 : m == Move.THUNDERBOLTS_FATE ? 1.1 : 0.45,
-                    m.damage());
+            strike(p, m, a, lane(p, a, a.add(dir.scale(m.range()))), 0.45, m.damage());
         }
         d.commit(m, time);
         ModNetwork.sync(p);
@@ -288,13 +440,90 @@ public final class Casting {
         return accepted;
     }
 
-    private static void strike(ServerPlayer p, Move m, Vec3 a, Vec3 b, double width, float damage) {
+    private static List<LivingEntity> strike(ServerPlayer p, Move m, Vec3 a, Vec3 b, double width, float damage) {
         fx(p, m, "strike", a, b, 10, width);
-        for (var e : nearest(p, m, targets(p, a, b, width)))
+        var found = nearest(p, m, targets(p, a, b, width));
+        for (var e : found)
             if (hit(p, m, e, damage) && m == Move.TORNADO_SHOT) {
                 Vec3 push = b.subtract(a).normalize().scale(0.45);
                 e.push(push.x, 0.12, push.z);
             }
+        return found;
+    }
+
+    /** Storm Shred's crescent reaches about half a block either side of its lane. */
+    private static final double STORM_WIDTH = 0.45;
+    /** How long the client keeps a form drawn per message; the server re-sends before it runs out. */
+    private static final int FORM_TICKS = 24000;
+
+    /** Starts a sweeping strike: drawn and resolved over the same ticks from a to the lane's end. */
+    private static void sweep(ServerPlayer p, Move m, Vec3 a, Vec3 b, double width, float damage, long time) {
+        sweep(p, m, a, b, width, damage, time, -1);
+    }
+
+    /** Heaven's Wheel's swords cross the whole blitz in this many ticks. */
+    private static final int BLITZ_TICKS = 4;
+
+    private static void sweep(ServerPlayer p, Move m, Vec3 a, Vec3 b, double width, float damage, long time,
+                              int ticks) {
+        Vec3 end = lane(p, a, b);
+        if (ticks < 0) ticks = SpellGeometry.sweepTicks(a.distanceTo(end));
+        fx(p, m, "strike", a, end, ticks, width);
+        var s = new Sweep(m, a, end, width, damage, time, ticks,
+                Collections.newSetFromMap(new IdentityHashMap<>()));
+        sweeps.computeIfAbsent(p, k -> new ArrayList<>()).add(s);
+    }
+
+    /** Moves each sweep's front on by a tick and cuts the foes it has reached. True when it is done. */
+    private static boolean sweepStep(ServerPlayer p, Sweep s, long time) {
+        double u = SpellGeometry.sweepFront(time - s.start, s.ticks);
+        if (u <= 0) return false;
+        Vec3 front = s.from.lerp(s.to, u);
+        for (var e : nearest(p, s.move, targets(p, s.from, front, s.width))) {
+            if (s.struck.size() >= s.move.maxTargets()) break;
+            if (s.struck.add(e)) hit(p, s.move, e, s.damage);
+        }
+        return u >= 1;
+    }
+
+    /**
+     * Thunderbolt's Fate: the bolt comes down from the sky onto the first foe in the aimed lane
+     * (or where the lane stops), and strikes everything within FATE_RADIUS of where it lands.
+     */
+    private static void fate(ServerPlayer p, Move m, Vec3 a, Vec3 dir) {
+        Vec3 end = lane(p, a, a.add(dir.scale(m.range())));
+        var first = targets(p, a, end, 1.1).stream()
+                .min(Comparator.comparingDouble(e -> e.distanceToSqr(a)))
+                .orElse(null);
+        Vec3 at = first == null ? end : body(first);
+        fx(p, m, "strike", a, at, 10, SpellGeometry.FATE_RADIUS);
+        blast(p, m, at, SpellGeometry.FATE_RADIUS, m.damage(), List.of());
+    }
+
+    /** Hits every foe within {@code radius} of a point that the point can see, except those already struck. */
+    private static void blast(ServerPlayer p, Move m, Vec3 at, double radius, float damage,
+                              Collection<LivingEntity> already) {
+        var area = new AABB(at, at).inflate(radius);
+        var found = new ArrayList<>(p.level().getEntitiesOfClass(LivingEntity.class, area.inflate(1), e -> enemy(p, e)));
+        found.sort(Comparator.comparingDouble(e -> e.distanceToSqr(at)));
+        int left = m.maxTargets() - already.size();
+        for (var e : found) {
+            if (left <= 0) break;
+            if (already.contains(e)) continue;
+            Vec3 near = closest(e.getBoundingBox(), at);
+            if (near.distanceToSqr(at) > radius * radius) continue;
+            Vec3 from = at.add(body(e).subtract(at).normalize().scale(-.05));
+            if (clip(p, from, body(e)).distanceToSqr(body(e)) > 0.01) continue;
+            hit(p, m, e, damage);
+            left--;
+        }
+    }
+
+    private static Vec3 closest(AABB box, Vec3 v) {
+        return new Vec3(
+                Math.clamp(v.x, box.minX, box.maxX),
+                Math.clamp(v.y, box.minY, box.maxY),
+                Math.clamp(v.z, box.minZ, box.maxZ));
     }
 
     private static Vec3 flightPoint(Flight f, int step, int duration) {
@@ -310,13 +539,7 @@ public final class Casting {
         if (f.move == Move.STORM_SHRED) {
             // Space the smaller second pulse beyond vanilla damage immunity.
             if (step >= 11) {
-                strike(
-                        p,
-                        f.move,
-                        f.origin,
-                        clip(p, f.origin, f.origin.add(f.direction.scale(f.move.range()))),
-                        0.35,
-                        2);
+                sweep(p, f.move, f.origin, f.origin.add(f.direction.scale(f.move.range())), STORM_WIDTH, 2, time);
                 flights.remove(p);
             }
             return;
@@ -328,10 +551,13 @@ public final class Casting {
             flights.remove(p);
             return;
         }
-        int duration = f.move == Move.HOMING_SHOT ? 10 : 8;
+        // About two blocks a tick: a homing shot at a near foe arrives sooner than one at range.
+        int duration = f.move == Move.HOMING_SHOT
+                ? (int) Math.clamp(Math.round(f.origin.distanceTo(body(f.target)) / 2), 4, SpellGeometry.HOMING_TICKS)
+                : SpellGeometry.TORNADO_TICKS;
         Vec3 a = flightPoint(f, step - 1, duration),
                 next = flightPoint(f, step, duration),
-                b = clip(p, a, next);
+                b = lane(p, a, next);
         fx(p, f.move, "strike", a, b, 4, 1);
         var contacts = targets(p, a, b, f.move == Move.HOMING_SHOT ? 0.22 : 0.6);
         if (f.target != null) contacts.removeIf(e -> e != f.target);
@@ -354,8 +580,25 @@ public final class Casting {
         }
         var f = forms.get(p);
         if (f != null && time >= f.until) endForm(p);
+        else if (f != null) {
+            // Holding a form burns Ethernano every tick and pauses recovery; at zero it drops.
+            var d = PlayerStore.INSTANCE.magic(p);
+            if (!d.drain(FORM_DRAIN / 20f, time)) {
+                endForm(p);
+                hint(p, "Out of Ethernano: the transformation fades.");
+                ModNetwork.sync(p);
+            } else if (time % 10 == 0) ModNetwork.sync(p);
+        }
         var g = guards.get(p);
         if (g != null && time >= g.until) endGuard(p, g);
+        else if (g != null) {
+            var d = PlayerStore.INSTANCE.magic(p);
+            if (!d.drain(SHIELD_DRAIN / 20f, time)) {
+                endGuard(p, g);
+                hint(p, "Out of Ethernano: the ice wall melts.");
+                ModNetwork.sync(p);
+            } else if (time % 10 == 0 && forms.get(p) == null) ModNetwork.sync(p);
+        }
         var t = pending.get(p);
         if (t != null) {
             if (!ModNetwork.owns(p, t.move)) pending.remove(p);
@@ -363,6 +606,20 @@ public final class Casting {
         }
         var flight = flights.get(p);
         if (flight != null) travel(p, flight, time);
+        var list = sweeps.get(p);
+        if (list != null) {
+            list.removeIf(s -> sweepStep(p, s, time));
+            if (list.isEmpty()) sweeps.remove(p);
+        }
+        var due = landings.get(p);
+        if (due != null) {
+            due.removeIf(l -> {
+                if (time < l.at) return false;
+                if (enemy(p, l.target)) hit(p, l.move, l.target, l.damage);
+                return true;
+            });
+            if (due.isEmpty()) landings.remove(p);
+        }
     }
     public static void entityTick(Entity entity) {
         if (!(entity.level() instanceof ServerLevel level)) return;
@@ -374,9 +631,7 @@ public final class Casting {
                 if (living instanceof Mob mob) mob.getNavigation().stop();
             }
         }
-        if (!(entity instanceof Projectile bolt)
-                || bolt instanceof ThrownTrident
-                || guards.isEmpty()) return;
+        if (!(entity instanceof Projectile bolt) || guards.isEmpty()) return;
         for (var entry : List.copyOf(guards.entrySet())) {
             var p = entry.getKey();
             Guard g = entry.getValue();
@@ -388,10 +643,13 @@ public final class Casting {
             if (!IceGuard.contains(
                     contact.dot(new Vec3(-g.normal.z, 0, g.normal.x)), contact.y, g.radius))
                 continue;
-            bolt.discard();
-            Vec3 at = g.center.add(contact);
-            fx(p, Move.ICE_MAKE_SHIELD, "clash", at, at.add(g.normal), 1, 1);
-            if (--g.hits == 0) endGuard(p, g);
+            // A trident is someone's weapon: it bounces off and drops instead of vanishing.
+            if (bolt instanceof ThrownTrident) {
+                bolt.setDeltaMovement(v.scale(-.15));
+                bolt.hasImpulse = true;
+            }
+            else bolt.discard();
+            clash(g, g.center.add(contact));
             break;
         }
     }
@@ -412,10 +670,18 @@ public final class Casting {
                 && now(p) < f.until
                 && p.getMainHandItem().isEmpty()
                 && enemy(p, entity)) {
-            amount = PlayerStore.INSTANCE.magic(p).mageLevel().spellDamage(6);
-            endForm(p);
+            // Every bare-handed punch lands with the iron fist while the form holds (it burns
+            // Ethernano instead of ending on the first punch). A half-charged swing hits for less,
+            // as a vanilla punch does: an empty hand deals 1 at full charge, so amount is the charge.
+            amount = PlayerStore.INSTANCE.magic(p).mageLevel().spellDamage(6) * Math.min(1.5f, amount);
         }
         return amount;
+    }
+
+    /** Whether the player holds this transformation right now. */
+    public static boolean inForm(ServerPlayer p, Move m) {
+        var f = forms.get(p);
+        return f != null && f.move == m;
     }
 
     public static boolean finisherSpent(ServerPlayer p) {
@@ -424,7 +690,8 @@ public final class Casting {
     }
 
     private static void endGuard(ServerPlayer p, Guard g) {
-        guards.remove(p);
+        if (guards.get(p) == g) guards.remove(p);
+        for (var part : g.parts) part.discard();
         fx(p, Move.ICE_MAKE_SHIELD, "end", g.center, g.center.add(g.normal), 2, 1);
     }
 
@@ -436,6 +703,8 @@ public final class Casting {
     public static void clear(ServerPlayer p) {
         pending.remove(p);
         flights.remove(p);
+        sweeps.remove(p);
+        landings.remove(p);
         endForm(p);
         var g = guards.get(p);
         if (g != null) endGuard(p, g);
@@ -452,7 +721,7 @@ public final class Casting {
                             "form",
                             p.position(),
                             p.position(),
-                            (int) (f.until - now(p)),
+                            (int) Math.min(FORM_TICKS, f.until - now(p)),
                             1));
         if (g != null)
             send(
@@ -463,7 +732,7 @@ public final class Casting {
                             "guard",
                             g.center,
                             g.center.add(g.normal),
-                            (int) (g.until - now(p)),
+                            (int) Math.min(FORM_TICKS, g.until - now(p)),
                             g.radius));
     }
 
