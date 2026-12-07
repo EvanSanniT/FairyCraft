@@ -158,6 +158,8 @@ final class AutoBench {
         jobs.add(new Job("shapes", "front", () -> LookBench.show(LookScenes.Scene.SHAPES, root.resolve("shapes"))));
         jobs.add(new Job("moves-side", "side", () -> LookBench.catalog(root.resolve("moves-side"))));
         // Every move again from 4 blocks, square to the flight path, to judge the L7 re-skins up close.
+        // Keep the full caster-to-target lane in frame alongside the close-up catalog.
+        jobs.add(new Job("moves-wide", "lane", () -> LookBench.catalog(root.resolve("moves-wide"))));
         jobs.add(new Job("moves-close", "hero", () -> LookBench.catalog(root.resolve("moves-close"))));
         // Last, because it clears the dummies so all five casters stand in one clear row.
         jobs.add(new Job("poses", "poses", () -> {
@@ -273,6 +275,7 @@ final class AutoBench {
                 switch (preset) {
                     case "caster" -> tp(o.add(0, 0, -0.8), null);
                     // Square to the flight path, about 4 blocks away, like the concept render.
+                    case "lane" -> tp(o.add(11, 2.5, 5), o.add(0, 0.5, 5));
                     case "hero" -> tp(o.add(4.2, 0.2, 4.2), o.add(0, 1.6, 4.6));
                     case "ten" -> tp(o.add(10, 1, 3), o.add(0, 1, 3));
                     // Four and a half blocks from the 10-block dummy, three-quarter view.
