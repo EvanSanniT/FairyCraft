@@ -1,0 +1,70 @@
+package com.arcaneguilds.magic.client.fx;
+
+import com.arcaneguilds.magic.client.fx.FxParticles.Sprite;
+
+import java.util.Locale;
+
+/**
+ * Per-school look: palette (visual style guide section 3), seal (row of
+ * {@code textures/fx/seals.png}, drawn by tools/art/fx/make_seals.py) and particle sprites.
+ * Covers all 20 Phase 1 schools, including the 9 that have no moves yet.
+ */
+public enum SchoolFx {
+    ICE_MAKE(0xE7FAFF, 0x65DAFF, 0x1B5E8C, Sprite.FLAKE, Sprite.GLINT, Sprite.SHARD),
+    WATER(0xAAFCF0, 0x3FAAFF, 0x14407A, Sprite.DROP, Sprite.GLINT, Sprite.PUFF),
+    FIRE(0xFFDD92, 0xB04BFF, 0x3A0F5C, Sprite.FLAME, Sprite.EMBER),
+    WIND(0xE0FFAF, 0x79D995, 0x2C6B45, Sprite.STREAK, Sprite.PUFF, Sprite.GLINT),
+    LIGHTNING(0xFFF09B, 0xFFD43B, 0xBCA0FF, Sprite.SPARK, Sprite.GLINT),
+    EARTH(0xFFE8A0, 0xDF9650, 0x5B3A1E, Sprite.CHIP, Sprite.PUFF, Sprite.SPARK),
+    SWORD_MAGIC(0xFFFFFF, 0xC9D3E0, 0xC0392B, Sprite.GLINT, Sprite.STAR),
+    CARD_MAGIC(0xFFF3C4, 0xE74C3C, 0x2E86DE, Sprite.CARD, Sprite.GLINT),
+    GUNS_MAGIC(0xFFF7D6, 0xF5B041, 0x4A3B2A, Sprite.SPARK, Sprite.RING),
+    BEAST(0xFFE0B2, 0x8D6E63, 0x3E2723, Sprite.PUFF, Sprite.CHIP),
+    DEMON(0xF8C8FF, 0x6A1B9A, 0x1A0526, Sprite.WISP, Sprite.STAR),
+    CELESTIAL_SPIRIT(0xFFF8E1, 0xF4D03F, 0x1F3A93, Sprite.STAR, Sprite.GLINT),
+    SOLID_SCRIPT(0xFFFFFF, 0x5DADE2, 0x1B2631, Sprite.RUNE, Sprite.GLINT),
+    SCRIPT_MAGIC(0xE8D7FF, 0x8E44AD, 0x1B1036, Sprite.RUNE, Sprite.STAR),
+    ANIMAL_SOUL(0xFFFFFF, 0xF5B7B1, 0x6E2C00, Sprite.GLINT, Sprite.PUFF),
+    SEITH_MAGIC(0xD4FFE9, 0x1ABC9C, 0x0B3D2E, Sprite.WISP, Sprite.EMBER),
+    EDOLAS_STAVES(0xF2F3F4, 0x9B59B6, 0x17202A, Sprite.RUNE, Sprite.PUFF),
+    DYNAMIC_ICE_MAKE(0xF0FBFF, 0xA9CCE3, 0x2E4053, Sprite.FLAKE, Sprite.SHARD),
+    GRAVITY_SWORD(0xF5EEF8, 0x7D3C98, 0x0B0B1A, Sprite.STAR, Sprite.RING),
+    HEAVENLY_BODY(0xFFFFFF, 0xD6EAF8, 0x0B1A3A, Sprite.STAR, Sprite.GLINT);
+
+    public final int core, primary, edge;
+    private final Sprite[] sprites;
+
+    SchoolFx(int core, int primary, int edge, Sprite... sprites) {
+        this.core = core;
+        this.primary = primary;
+        this.edge = edge;
+        this.sprites = sprites;
+    }
+
+    /** The k-th particle sprite of this school (wraps). */
+    public Sprite sprite(int k) {
+        return sprites[Math.floorMod(k, sprites.length)];
+    }
+
+    public int spriteCount() {
+        return sprites.length;
+    }
+
+    /** Particle tint: core for glowing sprites, primary otherwise, with a little edge colour. */
+    public int tint(Sprite s, int k) {
+        if (s.glow) return core;
+        return k % 4 == 3 ? edge : primary;
+    }
+
+    /** The seal's three layers on the sheet: outer ring, middle polygon, emblem. */
+    public int sealLayer(int layer) {
+        return ordinal() * 3 + layer;
+    }
+
+    /** By school id such as {@code arcaneguilds:ice_make} or {@code ice_make}; null if unknown. */
+    public static SchoolFx of(String id) {
+        String key = id.substring(id.indexOf(':') + 1).toUpperCase(Locale.ROOT);
+        for (SchoolFx s : values()) if (s.name().equals(key)) return s;
+        return null;
+    }
+}

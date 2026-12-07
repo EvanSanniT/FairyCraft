@@ -1,0 +1,542 @@
+package com.arcaneguilds.magic.client;
+
+import com.arcaneguilds.magic.client.fx.FxCanvas;
+import com.arcaneguilds.magic.client.fx.FxMesh;
+import com.arcaneguilds.magic.client.fx.FxModels;
+import com.arcaneguilds.magic.client.fx.FxPose;
+import com.arcaneguilds.magic.client.fx.Materials;
+import com.arcaneguilds.magic.client.fx.MeshFx;
+import com.arcaneguilds.magic.client.fx.Primitives;
+import com.arcaneguilds.magic.client.fx.SchoolFx;
+import com.arcaneguilds.magic.client.fx.Seals;
+
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Look-update bench scenes that are not moves yet. LANCE is the L2 gate: three ice lances in flight
+ * towards the 10-block dummy, as in the concept render. SHAPES shows every MeshFx primitive in a
+ * material, plus the sample spell shapes, for review.
+ */
+final class LookScenes {
+    private LookScenes() {}
+
+    enum Scene {
+        LANCE,
+        SHAPES,
+        /** L3 gate: every school's seal at the size cast in hand, 15 blocks from the caster. */
+        SEALS,
+        /** L3 gate: four casters spamming bursts; FxBudget must hold every cap. */
+        CROWD,
+        /**
+         * L4 gate: a heavy earth hit on the 10-block dummy, a heavy demon hit on the 15-block one, a
+         * normal purple-flame hit on the 3-block one, a miss and a clash. Each captured beat shows a
+         * later stage of the same impacts: marks, flash, ring and debris, falling debris, the marks left.
+         */
+        IMPACT,
+        /**
+         * L5 gate: five stand-in casters (client-only player models) facing the camera, one per cast
+         * pose, with seals, silhouettes and callouts. Beats: tell starting, tell held, release, release
+         * held, easing out.
+         */
+        POSES,
+        /**
+         * L6 hero slice: Ice-Make: Shield, Purple Rain and Soul Extinctor cast by three stand-ins at
+         * the 10-block dummy. Beats: charging, firing, impact, cracks and burns, shield shatter.
+         */
+        HERO,
+        /**
+         * L7 forms: two stand-ins facing the camera wearing Beast Arm: Iron Bull and Satan Soul,
+         * moving through cast poses so the gauntlet and horns can be seen following the arm and head.
+         * Beats: resting, wind-up starting, wind-up held, release, after.
+         */
+        FORMS
+    }
+
+    private static final int LANCE_TICKS = 24, SHAPES_TICKS = 80, IMPACT_TICKS = 40;
+    private static final FxPose POSE = new FxPose();
+
+    static int duration(Scene scene) {
+        return scene == Scene.LANCE ? LANCE_TICKS : scene == Scene.IMPACT || scene == Scene.POSES || scene == Scene.HERO || scene == Scene.FORMS ? IMPACT_TICKS : SHAPES_TICKS;
+    }
+
+    // Peaks seen while CROWD runs: live particles, most from one player, most from one cast.
+    static int peakLive, peakPlayer, peakCast, crowdCasts;
+    private static int crowdClock;
+
+    static void resetPeaks() {
+        peakLive = peakPlayer = peakCast = crowdCasts = 0;
+        impactAge = -1;
+        impactBeat = -2;
+        ImpactFx.clear();
+        removeCasters();
+        removeHeroes();
+        removeFormers();
+        crowdClock = 0;
+    }
+
+    private static final SchoolFx[] CROWD_SCHOOLS = {SchoolFx.FIRE, SchoolFx.ICE_MAKE, SchoolFx.LIGHTNING, SchoolFx.DEMON};
+
+    private static Vec3 crowdCaster(int k) {
+        return new Vec3(k < 2 ? -4 + k * 1.5 : 2.5 + (k - 2) * 1.5, 0, 5 + (k % 2) * 2);
+    }
+
+    /** Called every client tick while a scene is shown (even when the frame is frozen for capture). */
+    static void tick(Scene scene, Vec3 origin) {
+        if (scene == Scene.IMPACT) impacts(origin);
+        if (scene == Scene.POSES) poses(origin);
+        if (scene == Scene.HERO) hero(origin);
+        if (scene == Scene.FORMS) forms(origin);
+        if (scene != Scene.CROWD) return;
+        int clock = crowdClock++;
+        Vec3 target = origin.add(0, 1.2, 10.5);
+        for (int k = 0; k < 4; k++) {
+            int owner = -1000 - k;
+            long cast = (clock + k * 2) / 8;
+            Vec3 hand = origin.add(crowdCaster(k)).add(0, 1.4, 0);
+            Vec3 dir = target.subtract(hand);
+            int phase = (clock + k * 2) % 8;
+            if (phase == 0) {
+                crowdCasts++;
+                MagicFx.benchBurst(CROWD_SCHOOLS[k], 0, 10, hand, dir, owner, cast, false);
+            }
+            // Five bolts in flight each tick, as a heavy multi-projectile cast.
+            for (int b = 0; b < 5; b++) {
+                Vec3 at = hand.add(dir.scale((phase + 1) / 8.0)).add((b - 2) * .3, 0, 0);
+                MagicFx.benchBurst(CROWD_SCHOOLS[k], 1, 2, at, dir.scale(-1), owner, cast, false);
+                if (phase == 7) MagicFx.benchBurst(CROWD_SCHOOLS[k], 2, 18, target.add((b - 2) * .3, 0, 0), new Vec3(0, 1, 0), owner, cast, false);
+            }
+            peakPlayer = Math.max(peakPlayer, MagicFx.PARTICLES.liveFrom(owner));
+            peakCast = Math.max(peakCast, MagicFx.PARTICLES.liveFromCast(owner, cast));
+        }
+        peakLive = Math.max(peakLive, MagicFx.PARTICLES.live());
+    }
+
+    private static int impactAge = -1, impactBeat = -2;
+    /** How long ago (fx ticks) the impacts happened for each captured beat. */
+    private static final int[] IMPACT_STAGE = {40, 0, 3, 6, 16};
+
+    private static void impacts(Vec3 origin) {
+        int age = LookBench.age(), beat = LookBench.beat();
+        if (age == impactAge && beat == impactBeat) return;
+        impactAge = age;
+        impactBeat = beat;
+        int aged;
+        if (beat >= 0) {
+            // Each captured beat shows one clean stage, not leftovers from the previous beat.
+            ImpactFx.clear();
+            aged = IMPACT_STAGE[beat];
+        }
+        else if (age % 20 == 0) aged = 0;
+        else return;
+        ImpactFx.hit(com.arcaneguilds.magic.Move.IRON_ROCK_SPIKES, origin.add(0, 1.2, 10), true, aged);
+        ImpactFx.hit(com.arcaneguilds.magic.Move.SOUL_EXTINCTOR, origin.add(0, 1.2, 15), true, aged);
+        ImpactFx.hit(com.arcaneguilds.magic.Move.PURPLE_RAIN, origin.add(0, 1.2, 3), false, aged);
+        ImpactFx.miss(com.arcaneguilds.magic.Move.WATER_SLICER, origin.add(2.5, .1, 6));
+        ImpactFx.clash(com.arcaneguilds.magic.Move.ICE_MAKE_SHIELD, origin.add(-2, 1.2, 6));
+        LookBench.redraw();
+    }
+
+    // ---- POSES ----
+
+    private static final com.arcaneguilds.magic.Move[] POSE_MOVES = {
+        com.arcaneguilds.magic.Move.ICE_MAKE_SHIELD, // fist on palm
+        com.arcaneguilds.magic.Move.WATER_SLICER, // palm thrust
+        com.arcaneguilds.magic.Move.IRON_ROCK_SPIKES, // overhead raise
+        com.arcaneguilds.magic.Move.SOUL_EXTINCTOR, // two-hand charge
+        com.arcaneguilds.magic.Move.HEAVENS_WHEEL_BLUMENBLATT // sword slash
+    };
+    private static final double[][] CASTER_AT = {{-5.2, 6.5}, {-2.6, 6.5}, {0, 6.5}, {2.6, 6.5}, {5.2, 6.5}};
+    private static final net.minecraft.client.player.RemotePlayer[] CASTERS = new net.minecraft.client.player.RemotePlayer[5];
+    // For each captured beat: ticks since the tell began, and since the release (-1 = not yet).
+    private static final int[][] POSE_STAGE = {{1, -1}, {8, -1}, {15, 1}, {18, 4}, {23, 9}};
+    private static int poseAge = -1, poseBeat = -2;
+
+    static void removeCasters() {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        for (int k = 0; k < CASTERS.length; k++) {
+            if (CASTERS[k] != null && level != null)
+                level.removeEntity(CASTERS[k].getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            CASTERS[k] = null;
+        }
+        poseAge = -1;
+        poseBeat = -2;
+    }
+
+    private static void spawnCasters(Vec3 origin) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level == null) return;
+        for (int k = 0; k < CASTERS.length; k++) {
+            if (CASTERS[k] != null && CASTERS[k].level() == level && !CASTERS[k].isRemoved()) continue;
+            var profile = new com.mojang.authlib.GameProfile(
+                    java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-caster-" + k).getBytes()), "Caster" + (k + 1));
+            var p = new net.minecraft.client.player.RemotePlayer(level, profile);
+            Vec3 at = origin.add(CASTER_AT[k][0], 0, CASTER_AT[k][1]);
+            p.moveTo(at.x, at.y, at.z, 180, 0);
+            p.setYHeadRot(180);
+            p.yBodyRot = p.yBodyRotO = 180;
+            level.addEntity(p);
+            CASTERS[k] = p;
+        }
+    }
+
+    private static net.minecraft.nbt.CompoundTag fx(com.arcaneguilds.magic.Move m, String phase, int owner, Vec3 a, Vec3 b,
+                                                    int ticks, double size, long stamp) {
+        var t = new net.minecraft.nbt.CompoundTag();
+        t.putString("move", m.id);
+        t.putString("phase", phase);
+        t.putInt("owner", owner);
+        t.putLong("stamp", stamp);
+        t.putInt("ticks", ticks);
+        t.putDouble("size", size);
+        t.putDouble("x", a.x);
+        t.putDouble("y", a.y);
+        t.putDouble("z", a.z);
+        t.putDouble("u", b.x);
+        t.putDouble("v", b.y);
+        t.putDouble("w", b.z);
+        return t;
+    }
+
+    private static long poseStamp;
+
+    private static void poses(Vec3 origin) {
+        spawnCasters(origin);
+        int age = LookBench.age(), beat = LookBench.beat();
+        if (age == poseAge && beat == poseBeat) return;
+        poseAge = age;
+        poseBeat = beat;
+        int sinceTell, sinceRelease;
+        if (beat >= 0) {
+            sinceTell = POSE_STAGE[beat][0];
+            sinceRelease = POSE_STAGE[beat][1];
+            LedgerEffects.clear();
+        } else if (age % 30 == 0) {
+            sinceTell = 0;
+            sinceRelease = -1;
+        } else if (age % 30 == 14) {
+            sinceTell = -1;
+            sinceRelease = 0;
+        } else return;
+        poseStamp++;
+        for (int k = 0; k < CASTERS.length; k++) {
+            var c = CASTERS[k];
+            if (c == null) continue;
+            var m = POSE_MOVES[k];
+            Vec3 eye = c.getEyePosition(), ahead = eye.add(0, -.2, -3);
+            if (sinceTell >= 0)
+                LedgerEffects.benchReceive(fx(m, "tell", c.getId(), eye, ahead, 40, 1, poseStamp), sinceTell);
+            if (sinceRelease >= 0) {
+                String phase = m == com.arcaneguilds.magic.Move.ICE_MAKE_SHIELD ? "guard" : "strike";
+                Vec3 a = eye.add(0, -.35, -.5);
+                LedgerEffects.benchReceive(fx(m, phase, c.getId(), a, a.add(0, 0, -2.5), 12,
+                        phase.equals("guard") ? 1.4 : .5, poseStamp), sinceRelease);
+            }
+        }
+        LookBench.redraw();
+    }
+
+    // ---- HERO ----
+
+    private static final com.arcaneguilds.magic.Move[] HERO_MOVES = {
+        com.arcaneguilds.magic.Move.ICE_MAKE_SHIELD, com.arcaneguilds.magic.Move.PURPLE_RAIN,
+        com.arcaneguilds.magic.Move.SOUL_EXTINCTOR
+    };
+    private static final double[] HERO_X = {3.5, 0, -3.5};
+    private static final net.minecraft.client.player.RemotePlayer[] HEROES = new net.minecraft.client.player.RemotePlayer[3];
+    // Per beat: ticks since tell, since release (-1 none), since the purple hit (-1 none), shield hits, shattered ago (-1 not).
+    private static final int[][] HERO_STAGE = {{6, -1, -1, 0, -1}, {14, 2, -1, 0, -1}, {17, 5, 0, 1, -1},
+        {21, 9, 4, 1, -1}, {-1, -1, 10, 1, 3}};
+    private static int heroAge = -1, heroBeat = -2;
+    /** Bench: when 0 to 2, only that hero caster stands and casts (a close-up of one move). */
+    static int heroOnly = -1;
+
+    static void removeHeroes() {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        for (int k = 0; k < HEROES.length; k++) {
+            if (HEROES[k] != null && level != null)
+                level.removeEntity(HEROES[k].getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            HEROES[k] = null;
+        }
+        heroAge = -1;
+        heroBeat = -2;
+    }
+
+    private static void hero(Vec3 origin) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level == null) return;
+        for (int k = 0; k < HEROES.length; k++) {
+            if (heroOnly >= 0 && k != heroOnly) continue;
+            if (HEROES[k] != null && HEROES[k].level() == level && !HEROES[k].isRemoved()) continue;
+            var profile = new com.mojang.authlib.GameProfile(
+                    java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-hero-" + k).getBytes()), "Hero" + (k + 1));
+            var p = new net.minecraft.client.player.RemotePlayer(level, profile);
+            Vec3 at = origin.add(HERO_X[k], 0, 1.5);
+            p.moveTo(at.x, at.y, at.z, 0, 0);
+            p.setYHeadRot(0);
+            p.yBodyRot = p.yBodyRotO = 0;
+            level.addEntity(p);
+            HEROES[k] = p;
+        }
+        int age = LookBench.age(), beat = LookBench.beat();
+        if (age == heroAge && beat == heroBeat) return;
+        heroAge = age;
+        heroBeat = beat;
+        int[] st;
+        if (beat >= 0) {
+            st = HERO_STAGE[beat];
+            LedgerEffects.clear();
+            ImpactFx.clear();
+        } else if (age % 40 == 0) st = new int[] {0, -1, -1, 0, -1};
+        else if (age % 40 == 14) st = new int[] {-1, 0, -1, 0, -1};
+        else if (age % 40 == 17) st = new int[] {-1, -1, 0, 1, -1};
+        else return;
+        poseStamp++;
+        Vec3 dummy = origin.add(0, 1.2, 10);
+        for (int k = 0; k < HEROES.length; k++) {
+            var c = HEROES[k];
+            if (c == null) continue;
+            var m = HERO_MOVES[k];
+            int id = c.getId();
+            Vec3 eye = c.getEyePosition(), hand = eye.add(0, -.35, .5);
+            Vec3 target = dummy.add(HERO_X[k] * .5, 0, 0);
+            if (st[0] >= 0) LedgerEffects.benchReceive(fx(m, "tell", id, eye, target, 40, 1, poseStamp), st[0]);
+            if (st[1] >= 0) {
+                if (m == com.arcaneguilds.magic.Move.ICE_MAKE_SHIELD) {
+                    Vec3 center = c.position().add(0, com.arcaneguilds.magic.IceGuard.LIFT, com.arcaneguilds.magic.IceGuard.REACH);
+                    LedgerEffects.benchReceive(fx(m, "guard", id, center, center.add(0, 0, 1), 45, com.arcaneguilds.magic.IceGuard.WIDE, poseStamp), st[1]);
+                } else if (m == com.arcaneguilds.magic.Move.PURPLE_RAIN) {
+                    for (int i = -2; i <= 2; i++)
+                        // Same fan as the server: 0.105 rad between bolts.
+                        LedgerEffects.benchReceive(fx(m, "strike", id, hand,
+                                hand.add(target.subtract(hand).yRot(i * 0.105f)), 9, 1, poseStamp), st[1]);
+                } else LedgerEffects.benchReceive(fx(m, "strike", id, hand, target, 10, .45, poseStamp), st[1]);
+            }
+            if (m == com.arcaneguilds.magic.Move.PURPLE_RAIN && st[2] >= 0)
+                ImpactFx.hit(m, dummy, false, st[2]);
+            if (m == com.arcaneguilds.magic.Move.ICE_MAKE_SHIELD) {
+                Vec3 center = c.position().add(0, com.arcaneguilds.magic.IceGuard.LIFT, com.arcaneguilds.magic.IceGuard.REACH);
+                if (st[3] > 0 && st[1] < 0 && st[4] < 0)
+                    LedgerEffects.benchReceive(fx(m, "guard", id, center, center.add(0, 0, 1), 45, com.arcaneguilds.magic.IceGuard.WIDE, poseStamp), 8);
+                for (int h = 0; h < st[3]; h++)
+                    LedgerEffects.benchReceive(fx(m, "clash", id, center.add(.3, .2, 0), center.add(.3, .2, 1), 1, 1, poseStamp), 0);
+                if (st[4] >= 0) {
+                    LedgerEffects.benchReceive(fx(m, "guard", id, center, center.add(0, 0, 1), 45, com.arcaneguilds.magic.IceGuard.WIDE, poseStamp), 20);
+                    LedgerEffects.benchReceive(fx(m, "end", id, center, center.add(0, 0, 1), 2, 1, poseStamp), 0);
+                    for (int i = 0; i < st[4]; i++) ImpactFx.tickDebrisForBench();
+                }
+            }
+        }
+        LookBench.redraw();
+    }
+
+    // ---- FORMS ----
+
+    private static final com.arcaneguilds.magic.Move[] FORM_MOVES = {
+        com.arcaneguilds.magic.Move.BEAST_ARM_IRON_BULL, com.arcaneguilds.magic.Move.SATAN_SOUL
+    };
+    // The move whose cast pose each wearer plays: Iron Bull punches, Satan Soul charges Soul Extinctor.
+    private static final com.arcaneguilds.magic.Move[] FORM_POSES = {
+        com.arcaneguilds.magic.Move.BEAST_ARM_IRON_BULL, com.arcaneguilds.magic.Move.SOUL_EXTINCTOR
+    };
+    private static final double[] FORM_X = {1.1, -1.1}, CROWD_X = {2.4, .8, -.8, -2.4};
+    private static final net.minecraft.client.player.RemotePlayer[] FORMERS = new net.minecraft.client.player.RemotePlayer[4];
+    /** Bench: four wearers (Iron Bull, Satan Soul, Iron Bull, Satan Soul) to check the frame cost and callouts. */
+    static boolean formCrowd;
+    static int formPeakLive;
+    // Per beat: ticks since the tell (-1 none), since the release (-1 none).
+    private static final int[][] FORM_STAGE = {{-1, -1}, {2, -1}, {9, -1}, {14, 1}, {-1, -1}};
+    private static int formAge = -1, formBeat = -2;
+
+    static void removeFormers() {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        for (int k = 0; k < FORMERS.length; k++) {
+            if (FORMERS[k] != null && level != null)
+                level.removeEntity(FORMERS[k].getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            FORMERS[k] = null;
+        }
+        formAge = -1;
+        formBeat = -2;
+        formCrowd = false;
+        formPeakLive = 0;
+    }
+
+    private static void forms(Vec3 origin) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level == null) return;
+        if (AutoBench.handForm != null) {
+            handForm();
+            return;
+        }
+        int wearers = formCrowd ? 4 : 2;
+        formPeakLive = Math.max(formPeakLive, MagicFx.PARTICLES.live());
+        for (int k = 0; k < wearers; k++) {
+            if (FORMERS[k] != null && FORMERS[k].level() == level && !FORMERS[k].isRemoved()) continue;
+            var profile = new com.mojang.authlib.GameProfile(
+                    java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-form-" + k).getBytes()), "Form" + (k + 1));
+            var p = new net.minecraft.client.player.RemotePlayer(level, profile);
+            Vec3 at = origin.add(formCrowd ? CROWD_X[k] : FORM_X[k], 0, 1.5);
+            p.moveTo(at.x, at.y, at.z, 180, 0);
+            p.setYHeadRot(180);
+            p.yBodyRot = p.yBodyRotO = 180;
+            level.addEntity(p);
+            FORMERS[k] = p;
+        }
+        int age = LookBench.age(), beat = LookBench.beat();
+        var demon = FORMERS[1];
+        boolean crouching = beat == 2 || beat == 3;
+        demon.setPose(crouching ? net.minecraft.world.entity.Pose.CROUCHING : net.minecraft.world.entity.Pose.STANDING);
+        demon.setShiftKeyDown(crouching);
+        demon.yHeadRot = demon.yHeadRotO = 180 + (crouching ? 35 : 0);
+        demon.setXRot(crouching ? 25 : 0);
+        demon.xRotO = demon.getXRot();
+        FORMERS[0].setMainArm(beat == 3 ? net.minecraft.world.entity.HumanoidArm.LEFT : net.minecraft.world.entity.HumanoidArm.RIGHT);
+        if (age == formAge && beat == formBeat) return;
+        formAge = age;
+        formBeat = beat;
+        int[] st;
+        if (beat >= 0) {
+            st = FORM_STAGE[beat];
+            LedgerEffects.clear();
+        } else if (age % 40 == 0) st = new int[] {-1, -1};
+        else if (age % 40 == 10) st = new int[] {0, -1};
+        else if (age % 40 == 22) st = new int[] {-1, 0};
+        else return;
+        poseStamp++;
+        for (int k = 0; k < FORMERS.length; k++) {
+            var c = FORMERS[k];
+            if (c == null) continue;
+            int id = c.getId();
+            Vec3 eye = c.getEyePosition();
+            LedgerEffects.benchReceive(fx(FORM_MOVES[k % 2], "form", id, eye, eye.add(0, 0, -1), 140, 1, poseStamp), 20);
+            if (st[0] >= 0) CastFx.tell(id, FORM_POSES[k % 2], st[0]);
+            if (st[1] >= 0) CastFx.release(id, FORM_POSES[k % 2], st[1]);
+        }
+        LookBench.redraw();
+    }
+
+    // The last two jobs run on the actual local player in the disposable AutoBench world.
+    private static void handForm() {
+        int beat = LookBench.beat();
+        if (beat < 0) return;
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        var move = AutoBench.handForm;
+        float swing = switch (beat) { case 1 -> .15f; case 2 -> .5f; case 3 -> .8f; default -> 0; };
+        player.swingingArm = net.minecraft.world.InteractionHand.MAIN_HAND;
+        player.oAttackAnim = player.attackAnim = swing;
+        if (formBeat == beat && LedgerEffects.hasForm(player.getId(), move)) return;
+        formBeat = beat;
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        // The final beat exercises the item grip instead of the empty-arm renderer.
+        player.setItemInHand(hand, beat == 4
+                ? new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK)
+                : net.minecraft.world.item.ItemStack.EMPTY);
+        LedgerEffects.clear();
+        Vec3 eye = player.getEyePosition();
+        LedgerEffects.benchReceive(fx(move, "form", player.getId(), eye, eye.add(player.getLookAngle()), 140, 1, ++poseStamp), 10);
+        LookBench.redrawAfter(8);
+    }
+
+    /** Five evenly spaced beats across the scene. */
+    static int sample(Scene scene, int beat) {
+        return Math.round(beat * (duration(scene) - 1) / 4f);
+    }
+
+    /** {@code origin} is the bench caster's feet, relative to the camera. */
+    static void draw(FxCanvas canvas, Scene scene, Vec3 origin, int age) {
+        switch (scene) {
+            case LANCE -> lances(canvas, origin, age);
+            case SHAPES -> shapes(canvas, origin, age);
+            case SEALS -> seals(canvas, origin, age);
+            case CROWD -> crowd(canvas, origin, age);
+            case IMPACT, POSES, HERO, FORMS -> {}
+        }
+    }
+
+    // Hand of a caster facing +Z, and the chest of the 10-block dummy.
+    private static final Vec3 HAND = new Vec3(-0.35, 1.35, 0.7), TARGET = new Vec3(0, 1.3, 10.5);
+    private static final Vec3[] SPREAD = {new Vec3(0, .75, .25), new Vec3(0, .05, -.35), new Vec3(0, -.55, .5)};
+
+    private static Vec3 lancePos(double u, int k) {
+        double arc = Math.sin(Math.PI * Math.clamp(u, 0, 1));
+        return HAND.lerp(TARGET, u).add(SPREAD[k].scale(arc));
+    }
+
+    private static void lances(FxCanvas canvas, Vec3 origin, int age) {
+        var model = FxModels.get("ice_lance");
+        for (int k = 0; k < 3; k++) {
+            // Staggered launch, then flight to just short of the dummy.
+            double u = Math.clamp((age - k * 1.5) / (LANCE_TICKS - 4.0), 0.05, 0.92);
+            Vec3 a = lancePos(u, k), b = lancePos(u + 0.02, k), p = origin.add(a);
+            POSE.origin(p.x, p.y, p.z).aim(b.x - a.x, b.y - a.y, b.z - a.z).scale(1).roll(0.4 * k);
+            model.draw(POSE, canvas);
+        }
+    }
+
+    private static final double[] N = new double[3], UP = {0, 1, 0};
+
+    private static void seals(FxCanvas canvas, Vec3 origin, int age) {
+        N[0] = 0;
+        N[1] = 0;
+        N[2] = -1;
+        SchoolFx[] all = SchoolFx.values();
+        for (int i = 0; i < all.length; i++) {
+            // Both rows sit above the 3-block dummy as seen from the caster camera.
+            Vec3 p = origin.add((i % 10 - 4.5) * 1.5, i < 10 ? 4.75 : 3.7, 15);
+            Seals.draw(all[i], p.x, p.y, p.z, N, UP, LedgerEffects.HAND_SEAL, age + 20, Seals.Mode.CAST,
+                    canvas.seal(), canvas.sealGlow());
+        }
+        // A cast spinning in and a failed one fizzling, closer up.
+        Vec3 a = origin.add(-2.4, 1.1, 5), b = origin.add(2.4, 1.1, 5); // beside the dummy
+        Seals.draw(SchoolFx.ICE_MAKE, a.x, a.y, a.z, N, UP, LedgerEffects.HAND_SEAL, age % 20, Seals.Mode.CAST,
+                canvas.seal(), canvas.sealGlow());
+        Seals.draw(SchoolFx.FIRE, b.x, b.y, b.z, N, UP, LedgerEffects.HAND_SEAL, age % 12, Seals.Mode.FIZZLE,
+                canvas.seal(), canvas.sealGlow());
+    }
+
+    private static void crowd(FxCanvas canvas, Vec3 origin, int age) {
+        for (int k = 0; k < 4; k++) {
+            Vec3 hand = origin.add(crowdCaster(k)).add(0, 1.4, 0);
+            Vec3 dir = new Vec3(0, 1.2, 10.5).subtract(crowdCaster(k).add(0, 1.4, 0)).normalize();
+            Vec3 c = hand.add(dir.scale(.4));
+            N[0] = dir.x;
+            N[1] = dir.y;
+            N[2] = dir.z;
+            Seals.draw(CROWD_SCHOOLS[k], c.x, c.y, c.z, N, UP, LedgerEffects.HAND_SEAL, age + 20, Seals.Mode.CAST,
+                    canvas.seal(), canvas.sealGlow());
+        }
+    }
+
+    private static void shapes(FxCanvas canvas, Vec3 origin, int age) {
+        FxMesh[] row = {
+            Primitives.lance(1.2, .16, 6, .22),
+            Primitives.crystal(.9, .22, 6),
+            Primitives.blade(1.1, .22, .05),
+            Primitives.sphere(.3, 1),
+            Primitives.ring(.4, .05, 24, 4),
+            Primitives.slab(.6, .6, .2),
+            Primitives.wall(1.2, .7, .5, 4, 3),
+            Primitives.petal(.9, .36, .07)
+        };
+        double spin = age * Math.PI * 2 / SHAPES_TICKS;
+        for (int i = 0; i < row.length; i++) {
+            var mat = Materials.ALL[i % Materials.ALL.length];
+            Vec3 p = origin.add((i - 3.5) * 0.85, 2.2, 4);
+            POSE.origin(p.x, p.y, p.z).aim(Math.sin(spin + i), 0.4, -Math.cos(spin + i)).scale(1);
+            MeshFx.body(row[i], POSE, mat, canvas.light(), mat.translucent() ? canvas.translucent() : canvas.solid());
+            MeshFx.outline(row[i], POSE, MeshFx.outlineWidth(mat.outline(), POSE), Materials.INK, canvas.ink());
+        }
+        String[] models = {"ice_lance", "purple_rain_bolt", "demon_orb", "steel_blade", "iron_rock_wall"};
+        for (int i = 0; i < models.length; i++) {
+            Vec3 p = origin.add((i - 2) * 1.6, i == 4 ? 0 : 0.9, 4.5);
+            POSE.origin(p.x, p.y, p.z).aim(i == 4 ? 0 : Math.sin(spin), 0, i == 4 ? -1 : -Math.cos(spin)).scale(i == 4 ? 0.5 : 1);
+            FxModels.get(models[i]).draw(POSE, canvas);
+        }
+        // A six-petal shield, facing the caster.
+        var petal = FxModels.get("ice_shield_petal");
+        Vec3 c = origin.add(3.6, 1.4, 4.5);
+        for (int k = 0; k < 6; k++) {
+            POSE.origin(c.x, c.y, c.z).aim(0, 0, -1).roll(k * Math.PI / 3 + Math.PI / 6).scale(0.7);
+            petal.draw(POSE, canvas);
+        }
+    }
+}

@@ -18,3 +18,22 @@ tasks.register('checkCommonImports') {
     }
 }
 check.dependsOn checkCommonImports
+
+// Look update rule (docs/magic/look-update.md): magic draws with MeshFx and our own particles.
+// No debugQuads, no vanilla particle types and no server-spawned particles in magic code.
+tasks.register('checkMagicLook') {
+    def magic = fileTree('src/main/java/com/arcaneguilds/magic')
+    inputs.files(magic)
+    doLast {
+        magic.each { file ->
+            def text = file.text
+            if (text.contains('debugQuads')) {
+                throw new GradleException("RenderType.debugQuads in magic code (use MeshFx): ${file}")
+            }
+            if (text =~ /\bParticleTypes\b/ || text.contains('sendParticles')) {
+                throw new GradleException("Vanilla or server-side particles in magic code (use FxParticles): ${file}")
+            }
+        }
+    }
+}
+check.dependsOn checkMagicLook

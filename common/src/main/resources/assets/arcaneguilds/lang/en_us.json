@@ -1,4 +1,7 @@
 {
+  "key.arcaneguilds.bench_capture": "Capture gallery beats",
+  "arcaneguilds.bench.error": "Gallery capture failed: %s",
+  "arcaneguilds.bench.saved": "Gallery screenshots saved to %s",
   "itemGroup.arcaneguilds": "Arcane Guilds",
   "item.arcaneguilds.ember_staff": "Ember Staff",
   "item.arcaneguilds.tide_staff": "Tide Staff",
@@ -88,5 +91,13 @@
   "school.arcaneguilds.card_magic": "Card Magic",
   "school.arcaneguilds.guns_magic": "Guns Magic",
   "school.arcaneguilds.beast": "Beast",
-  "school.arcaneguilds.demon": "Demon"
+  "school.arcaneguilds.demon": "Demon",
+  "arcaneguilds.effects.set": "Magic effects: %s",
+  "arcaneguilds.effects.full": "Full",
+  "arcaneguilds.effects.balanced": "Balanced",
+  "arcaneguilds.effects.minimal": "Minimal",
+  "arcaneguilds.shake.on": "Magic camera shake: on",
+  "arcaneguilds.shake.off": "Magic camera shake: off",
+  "arcaneguilds.callouts.on": "Move callouts: on",
+  "arcaneguilds.callouts.off": "Move callouts: off"
 }

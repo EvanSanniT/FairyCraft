@@ -34,6 +34,8 @@ public final class ClientEvents {
 
         if (mc.player == null) return;
         LedgerEffects.tick();
+        LedgerEffects.tickParticles(mc);
+        LookBench.tick(mc);
         if (ClientPayloads.open
                 && mc.player.tickCount > 24
                 && mc.player.isAlive()
@@ -56,17 +58,35 @@ public final class ClientEvents {
     }
 
     public static void logout() {
+        LookBench.reset();
         held = false;
         ClientPayloads.clear();
     }
 
     public static void init() {
+        LookBench.init();
+        AutoBench.init();
+        MagicFx.init();
+        dev.architectury.registry.ReloadListenerRegistry.register(
+                net.minecraft.server.packs.PackType.CLIENT_RESOURCES,
+                (net.minecraft.server.packs.resources.ResourceManagerReloadListener)
+                        manager -> com.arcaneguilds.magic.client.fx.FxModels.clear());
         KeyMappingRegistry.register(CAST);
         KeyMappingRegistry.register(EXIT);
         KeyMappingRegistry.register(LEDGER);
         ClientTickEvent.CLIENT_POST.register(ClientEvents::tick);
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> logout());
         ClientGuiEvent.RENDER_HUD.register((g, dt) -> draw(g));
+    }
+
+    private static Move currentMove(School school) {
+        var mc = Minecraft.getInstance();
+        var m = school.moves.getFirst();
+        if (school == School.GUNS_MAGIC
+                && mc.player.getMainHandItem().is(com.arcaneguilds.core.registry.ModRegistry.FOCI.get("bisca_focus").get()))
+            m = Move.HOMING_SHOT;
+        if (school == School.DEMON && LedgerEffects.hasForm(mc.player.getId(), Move.SATAN_SOUL)) m = Move.SOUL_EXTINCTOR;
+        return m;
     }
 
     static void draw(GuiGraphics g) {
@@ -107,6 +127,9 @@ public final class ClientEvents {
                                 0,
                                 s.getInt("cooldown")
                                         - (mc.level.getGameTime() - ClientPayloads.syncedAt));
+        // The spell slots, cooldown and Ethernano bar now sit right of the hotbar (SpellHud).
+        var cast = school == null ? null : (s.getBoolean("spent") && LedgerEffects.hasForm(mc.player.getId(), Move.SATAN_SOUL) ? null : currentMove(school));
+        SpellHud.draw(g, school, cast, cd, s.getFloat("mana"), s.getFloat("max"), glyph(CAST));
         g.fill(x, y, x + w, y + 61, 0x76221918);
         g.fill(x, y, x + 2, y + 61, 0xffbe9553);
         g.drawString(

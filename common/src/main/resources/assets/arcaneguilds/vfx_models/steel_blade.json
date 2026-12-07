@@ -1,0 +1,6 @@
+{
+  "parts": [
+    {"shape": "blade", "length": 1.3, "width": 0.24, "thick": 0.05, "material": "steel", "outline": 0.024},
+    {"shape": "slab", "width": 0.34, "height": 0.06, "depth": 0.06, "material": "card", "offset": [0, 0, -0.03]}
+  ]
+}

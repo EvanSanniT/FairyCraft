@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "com.arcaneguilds.neoforge.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "FormArmMixin",
+    "FormGripMixin",
+    "CastPoseMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

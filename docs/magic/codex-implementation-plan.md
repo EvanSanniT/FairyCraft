@@ -135,7 +135,7 @@ public enum MoveShape {
     LANE,        // line of width w, length l
     BURST,       // sphere around caster or impact point
     RAIN,        // several projectiles in a spread
-    WALL,        // temporary block wall (reuse ShapedIceBlock pattern, generalize to TempBlock)
+    WALL,        // MeshFx wall shape with a server-side hitbox; never places blocks (AGENTS.md rule 10)
     SHIELD,      // frontal guard that absorbs N hits or X damage
     ARMOR,       // self buff: damage reduction / reflect for a duration
     SUMMON       // short-lived entity performs one attack then despawns (Celestial spirits)
@@ -285,7 +285,7 @@ Candidates to add to Phase 1 once their spell names are verified: Evergreen (Fai
 1. `.github/workflows/build.yml`: on push and pull request, set up Java 21, `./gradlew build`, run JUnit, run `:neoforge:runGameTestServer`, upload both JARs as artifacts. On a `v*` tag, attach the JARs and server ZIPs to a GitHub Release.
 2. `server/` folder (new): `server.properties.example` (PvP on, view distance 8, simulation distance 6, whitelist on), `start-neoforge.sh` / `.bat`, `start-fabric.sh` / `.bat` with `-Xms4G -Xmx6G` defaults and Aikar's G1 flags, `eula.txt` left for the owner to accept, and a `backup.sh` that stops saving (`save-off`, `save-all`), zips the world with a timestamp, keeps the last 14, then `save-on`. Document a cron line for a nightly run.
 3. `server/README.md`: how to install each loader, which JARs go where (our JAR plus Architectury API 13.0.8; Fabric also needs Fabric API), whitelist and ops commands, how to update between versions, and how to restore a backup. Replace `magic-update/SERVER.md` with it.
-4. Server config file `config/arcaneguilds-server.toml` (via Architectury-compatible config or a small own TOML/JSON loader): `magicPvP`, `magicGriefing`, per-school enable flags, cooldown and damage multipliers. Game rules `arcaneguildsMagicPvP` (default true) and `arcaneguildsMagicGriefing` (default false: walls and ice are temporary and never replace non-air blocks).
+4. Server config file `config/arcaneguilds-server.toml` (via Architectury-compatible config or a small own TOML/JSON loader): `magicPvP`, per-school enable flags, cooldown and damage multipliers. Game rule `arcaneguildsMagicPvP` (default true). There is no griefing option: magic never changes terrain (Evan, 2026-12-06; AGENTS.md rule 10).
 5. When a client with the wrong protocol or loader build joins, show a clear disconnect message naming the needed version.
 6. `releases/` is git-ignored (the repo reorg moved old builds to GitHub Releases). Publish every build as a GitHub Release from its tag.
 7. Update `README.md`: loaders, keys (Z, X, V, K), the two-move rule, the roadmap, and the module layout.

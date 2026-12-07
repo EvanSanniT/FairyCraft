@@ -12,10 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.*;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.level.ClipContext;
@@ -73,7 +70,24 @@ public final class Casting {
         p.displayClientMessage(Component.literal(msg), true);
     }
 
-    private static boolean enemy(ServerPlayer p, LivingEntity e) {
+    private static final Map<ServerPlayer, Long> fizzled = new WeakHashMap<>();
+
+    /** A cast that cannot start (no Ethernano, cooling down) visibly sputters out; at most twice a second. */
+    private static void fizzle(ServerPlayer p, Move m) {
+        long time = now(p);
+        Long last = fizzled.get(p);
+        if (last != null && time - last < 10) return;
+        fizzled.put(p, time);
+        Vec3 eye = p.getEyePosition();
+        fx(p, m, "nomana", eye, eye.add(p.getLookAngle()), 20, 1);
+    }
+
+    /**
+     * Who a cast can hurt: any mob, hostile, neutral or passive (Evan, 2026-12-06), and players
+     * with PvP on. Never the caster, their own pets or allies, villagers and other NPCs (Bellwake
+     * quest actors are villagers), armor stands, invulnerable mobs, or anything in spawn protection.
+     */
+    public static boolean enemy(ServerPlayer p, LivingEntity e) {
         if (!e.isAlive()
                 || e == p
                 || e.isAlliedTo(p)
@@ -85,7 +99,9 @@ public final class Casting {
                     && p.server.isPvpAllowed()
                     && p.canHarmPlayer(mage)
                     && !GuildData.get(p.server).sameGuild(p.getUUID(), mage.getUUID());
-        return e instanceof Enemy;
+        return !(e instanceof net.minecraft.world.entity.decoration.ArmorStand)
+                && !(e instanceof net.minecraft.world.entity.npc.Npc)
+                && !e.isInvulnerable();
     }
 
     private static Vec3 clip(ServerPlayer p, Vec3 a, Vec3 b) {
@@ -167,8 +183,12 @@ public final class Casting {
             hint(p, "Hold your bound focus. Use /ledger claim for pending equipment.");
             return;
         }
-        if (m != Move.SOUL_EXTINCTOR && now(p) < d.ready) return;
+        if (m != Move.SOUL_EXTINCTOR && now(p) < d.ready) {
+            fizzle(p, m);
+            return;
+        }
         if (d.mana() < m.cost) {
+            fizzle(p, m);
             hint(p, "Recover more Ethernano first.");
             return;
         }
@@ -189,28 +209,7 @@ public final class Casting {
                 target != null ? body(target) : floor != null ? floor : eye.add(p.getLookAngle()),
                 m.tell,
                 1);
-        var cue =
-                switch (m) {
-                    case ICE_MAKE_SHIELD -> SoundEvents.AMETHYST_BLOCK_CHIME;
-                    case WATER_SLICER -> SoundEvents.PLAYER_SPLASH;
-                    case PURPLE_RAIN -> SoundEvents.FIRECHARGE_USE;
-                    case STORM_SHRED, TORNADO_SHOT -> SoundEvents.ELYTRA_FLYING;
-                    case YURI_LIGHTNING_MAGIC -> SoundEvents.LIGHTNING_BOLT_IMPACT;
-                    case IRON_ROCK_SPIKES -> SoundEvents.STONE_BREAK;
-                    case HEAVENS_WHEEL_BLUMENBLATT -> SoundEvents.ARMOR_EQUIP_IRON.value();
-                    case THUNDERBOLTS_FATE -> SoundEvents.BOOK_PAGE_TURN;
-                    case HOMING_SHOT -> SoundEvents.TRIPWIRE_CLICK_ON;
-                    case BEAST_ARM_IRON_BULL -> SoundEvents.RAVAGER_STEP;
-                    case SATAN_SOUL, SOUL_EXTINCTOR -> SoundEvents.ENDERMAN_TELEPORT;
-                };
-        p.level()
-                .playSound(
-                        null,
-                        p.blockPosition(),
-                        cue,
-                        SoundSource.PLAYERS,
-                        .42f,
-                        m == Move.YURI_LIGHTNING_MAGIC ? 1.7f : 1.1f);
+        // Players nearby play the move's layered windup sound from the tell message.
     }
 
     private static void commit(ServerPlayer p, Tell t) {
@@ -265,7 +264,7 @@ public final class Casting {
                                     LivingEntity.class,
                                     new AABB(t.floor, t.floor).inflate(1.25, 1.8, 1.25),
                                     e -> enemy(p, e) && p.hasLineOfSight(e))) {
-                if (hit(p, e, m.damage) && !(e instanceof ServerPlayer))
+                if (hit(p, m, e, m.damage) && !(e instanceof ServerPlayer))
                     pins.put(e, new Pin(e.position(), time + 16));
             }
         } else if (m == Move.HEAVENS_WHEEL_BLUMENBLATT) {
@@ -288,7 +287,7 @@ public final class Casting {
                 fx(p, m, "strike", a, b, 9, 1);
                 for (var e : targets(p, a, b, 0.23)) contacts.merge(e, 1, Integer::sum);
             }
-            contacts.forEach((e, n) -> hit(p, e, Math.min(n, 3) * m.damage));
+            contacts.forEach((e, n) -> hit(p, m, e, Math.min(n, 3) * m.damage));
         } else if (m == Move.TORNADO_SHOT || m == Move.HOMING_SHOT || m == Move.STORM_SHRED) {
             flights.put(p, new Flight(m, a, dir, t.target, time));
             if (m == Move.STORM_SHRED) strike(p, m, a, end, 0.35, m.damage);
@@ -305,30 +304,20 @@ public final class Casting {
         ModNetwork.sync(p);
     }
 
-    private static boolean hit(ServerPlayer p, LivingEntity e, int damage) {
+    private static boolean hit(ServerPlayer p, Move m, LivingEntity e, int damage) {
         boolean accepted =
                 e.hurt(
                         p.damageSources().indirectMagic(p, p),
                         PlayerStore.INSTANCE.magic(p).mageLevel().spellDamage(damage));
-        if (accepted)
-            p.serverLevel()
-                    .sendParticles(
-                            net.minecraft.core.particles.ParticleTypes.CRIT,
-                            e.getX(),
-                            e.getY(0.55),
-                            e.getZ(),
-                            6,
-                            0.2,
-                            0.3,
-                            0.2,
-                            0.05);
+        // Players nearby draw our own impact burst; the server spawns no particles.
+        if (accepted) fx(p, m, "hit", body(e), body(e), 1, damage >= 10 ? 1 : 0);
         return accepted;
     }
 
     private static void strike(ServerPlayer p, Move m, Vec3 a, Vec3 b, double width, int damage) {
         fx(p, m, "strike", a, b, 10, width);
         for (var e : targets(p, a, b, width))
-            if (hit(p, e, damage) && m == Move.TORNADO_SHOT) {
+            if (hit(p, m, e, damage) && m == Move.TORNADO_SHOT) {
                 Vec3 push = b.subtract(a).normalize().scale(0.45);
                 e.push(push.x, 0.12, push.z);
             }
@@ -373,7 +362,7 @@ public final class Casting {
         var contacts = targets(p, a, b, f.move == Move.HOMING_SHOT ? 0.22 : 0.6);
         if (f.target != null) contacts.removeIf(e -> e != f.target);
         for (var e : contacts)
-            if (hit(p, e, f.move.damage) && f.move == Move.TORNADO_SHOT)
+            if (hit(p, f.move, e, f.move.damage) && f.move == Move.TORNADO_SHOT)
                 e.push(f.direction.x * 0.4, 0.14, f.direction.z * 0.4);
         if (!contacts.isEmpty() || step >= duration || b.distanceToSqr(next) > 0.001)
             flights.remove(p);
@@ -425,6 +414,8 @@ public final class Casting {
                     contact.dot(new Vec3(-g.normal.z, 0, g.normal.x)), contact.y, g.radius))
                 continue;
             bolt.discard();
+            Vec3 at = g.center.add(contact);
+            fx(p, Move.ICE_MAKE_SHIELD, "clash", at, at.add(g.normal), 1, 1);
             if (--g.hits == 0) endGuard(p, g);
             break;
         }

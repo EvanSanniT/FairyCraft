@@ -1,0 +1,355 @@
+package com.arcaneguilds.magic.client;
+
+import dev.architectury.event.events.client.ClientTickEvent;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.WorldDimensions;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
+
+import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Locale;
+import java.util.function.Function;
+
+/**
+ * Unattended look-dev bench for CI: with {@code -Dfairycraft.autobench=true} (the {@code
+ * runBenchClient} Gradle task) the client makes a flat creative world, captures the bench scenes
+ * from fixed cameras into {@code screenshots/fairycraft-bench/auto/}, writes {@code DONE} and quits.
+ * It never runs in a normal game.
+ */
+final class AutoBench {
+    static final boolean ENABLED = Boolean.getBoolean("fairycraft.autobench");
+
+    private enum Stage { TITLE, LOADING, SETTLE, RUN, DONE }
+
+    private record Job(String name, String camera, Runnable start) {}
+
+    static com.arcaneguilds.magic.Move handForm;
+
+    private static Stage stage = Stage.TITLE;
+    private static int wait, ticks;
+    private static final Deque<Job> jobs = new ArrayDeque<>();
+    private static Job job;
+    private static boolean started;
+
+    private AutoBench() {}
+
+    static boolean running() {
+        return ENABLED && (stage == Stage.SETTLE || stage == Stage.RUN);
+    }
+
+    static void init() {
+        if (!ENABLED) return;
+        ClientTickEvent.CLIENT_POST.register(AutoBench::tick);
+    }
+
+    private static Path root() {
+        return Minecraft.getInstance().gameDirectory.toPath().resolve("screenshots/fairycraft-bench/auto");
+    }
+
+    private static void log(String message) {
+        com.mojang.logging.LogUtils.getLogger().info("[FairyCraft bench] {}", message);
+    }
+
+    private static void tick(Minecraft mc) {
+        ticks++;
+        if (mc.screen instanceof PauseScreen) mc.setScreen(null);
+        if (running()) {
+            // A new player is offered the school picker; the bench needs a clear view.
+            ClientPayloads.open = false;
+            if (mc.screen != null) {
+                log("closing " + mc.screen.getClass().getSimpleName());
+                mc.setScreen(null);
+            }
+        }
+        if (ticks % 600 == 0)
+            log("tick " + ticks + ", stage " + stage + ", fps " + mc.getFps()
+                    + (job != null ? ", job " + job.name + ", capturing " + LookBench.capturing() : ""));
+        switch (stage) {
+            case TITLE -> {
+                if (mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen) {
+                    log("creating a flat bench world");
+                    createWorld(mc);
+                    stage = Stage.LOADING;
+                }
+            }
+            case LOADING -> {
+                if (mc.player != null && mc.level != null && mc.screen == null) {
+                    stage = Stage.SETTLE;
+                    wait = 80;
+                    server(mc, "gamerule doDaylightCycle false");
+                    server(mc, "gamerule doWeatherCycle false");
+                    server(mc, "gamerule doMobSpawning false");
+                    server(mc, "weather clear");
+                    server(mc, "time set 6000");
+                }
+            }
+            case SETTLE -> {
+                if (--wait > 0) return;
+                int x = mc.player.getBlockX(), z = mc.player.getBlockZ();
+                int y = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+                Vec3 o = new Vec3(x + .5, y, z + .5);
+                LookBench.origin(o);
+                log("bench origin " + o);
+                server(mc, "gamemode spectator @a");
+                // The gallery's dummies at 3, 10 and 15 blocks (the camera stands in for the caster).
+                for (int d : new int[] {3, 10, 15})
+                    server(mc, String.format(Locale.ROOT,
+                            "summon minecraft:armor_stand %.2f %.2f %.2f {ShowArms:1b,NoGravity:1b,Invulnerable:1b}",
+                            o.x, o.y, o.z + d));
+                plan();
+                stage = Stage.RUN;
+            }
+            case RUN -> run(mc);
+            case DONE -> {}
+        }
+    }
+
+    private static void plan() {
+        Path root = root();
+        jobs.add(new Job("lance-hero", "hero", () -> LookBench.show(LookScenes.Scene.LANCE, root.resolve("lance-hero"))));
+        jobs.add(new Job("lance-side", "side", () -> LookBench.show(LookScenes.Scene.LANCE, root.resolve("lance-side"))));
+        jobs.add(new Job("lance-caster", "caster", () -> LookBench.show(LookScenes.Scene.LANCE, root.resolve("lance-caster"))));
+        jobs.add(new Job("lance-ten", "ten", () -> LookBench.show(LookScenes.Scene.LANCE, root.resolve("lance-ten"))));
+        jobs.add(new Job("seals", "caster", () -> LookBench.show(LookScenes.Scene.SEALS, root.resolve("seals"))));
+        jobs.add(new Job("crowd", "side", () -> LookBench.show(LookScenes.Scene.CROWD, root.resolve("crowd"))));
+        jobs.add(new Job("impact-side", "side", () -> LookBench.show(LookScenes.Scene.IMPACT, root.resolve("impact-side"))));
+        jobs.add(new Job("impact-close", "impact", () -> LookBench.show(LookScenes.Scene.IMPACT, root.resolve("impact-close"))));
+        jobs.add(new Job("hero", "herocam", () -> LookBench.show(LookScenes.Scene.HERO, root.resolve("hero"))));
+        jobs.add(new Job("hero-front", "poses", () -> LookBench.show(LookScenes.Scene.HERO, root.resolve("hero-front"))));
+        // Purple Rain alone, square to its flight path 4 blocks away, so the volley's arcs read without the other two moves.
+        jobs.add(new Job("rain", "hero", () -> {
+            LookScenes.removeHeroes();
+            LookScenes.heroOnly = 1;
+            LookBench.show(LookScenes.Scene.HERO, root.resolve("rain"));
+        }));
+        // L7 forms on two stand-ins facing the camera, then from the side.
+        jobs.add(new Job("forms", "forms", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms"))));
+        jobs.add(new Job("forms-side", "forms-side", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms-side"))));
+        // The same forms with reduced motion on: every shape stays, particles drop to about a third.
+        jobs.add(new Job("forms-low", "forms", () -> {
+            LedgerEffects.setLow(true);
+            LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms-low"));
+        }));
+        // Four wearers side by side: callouts must not overlap, and the form cost is measured.
+        jobs.add(new Job("forms-crowd", "forms-crowd", () -> {
+            LedgerEffects.setLow(false);
+            LookScenes.removeFormers();
+            LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms-crowd"));
+            LookScenes.formCrowd = true;
+            LedgerEffects.resetFormCost();
+        }));
+        jobs.add(new Job("shapes", "front", () -> LookBench.show(LookScenes.Scene.SHAPES, root.resolve("shapes"))));
+        jobs.add(new Job("moves-side", "side", () -> LookBench.catalog(root.resolve("moves-side"))));
+        // Every move again from 4 blocks, square to the flight path, to judge the L7 re-skins up close.
+        // Keep the full caster-to-target lane in frame alongside the close-up catalog.
+        jobs.add(new Job("moves-wide", "lane", () -> LookBench.catalog(root.resolve("moves-wide"))));
+        jobs.add(new Job("moves-close", "hero", () -> LookBench.catalog(root.resolve("moves-close"))));
+        // Last, because it clears the dummies so all five casters stand in one clear row.
+        jobs.add(new Job("poses", "poses", () -> {
+            server(Minecraft.getInstance(), "kill @e[type=minecraft:armor_stand]");
+            LookBench.show(LookScenes.Scene.POSES, root.resolve("poses"));
+        }));
+        // The spell HUD over the hero slice, as a Demon mage with Ethernano part spent and
+        // Satan Soul cooling down. Last: it switches to survival so the hotbar shows.
+        jobs.add(new Job("hud", "hudcam", () -> {
+            var mc = Minecraft.getInstance();
+            // Hide the bench's own chat lines so the frame shows only the HUD a player sees.
+            mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
+            server(mc, "gamemode survival @a");
+            var state = new net.minecraft.nbt.CompoundTag();
+            state.putString("school", com.arcaneguilds.magic.School.DEMON.id);
+            state.putInt("training", 40);
+            state.putInt("jewel", 120);
+            state.putFloat("mana", 38);
+            state.putFloat("max", 100);
+            state.putInt("cooldown", 160); // counts down through the captures, so the sweep shows
+            ClientPayloads.state = state;
+            ClientPayloads.syncedAt = mc.level.getGameTime();
+            LookScenes.removeHeroes();
+            LookScenes.heroOnly = -1;
+            LookBench.keepHud = true;
+            LookBench.show(LookScenes.Scene.HERO, root.resolve("hud"));
+        }));
+        for (var move : new com.arcaneguilds.magic.Move[]{com.arcaneguilds.magic.Move.BEAST_ARM_IRON_BULL,
+                com.arcaneguilds.magic.Move.SATAN_SOUL}) {
+            String name = "hand-" + move.name().toLowerCase(Locale.ROOT);
+            jobs.add(new Job(name, "caster", () -> {
+                var mc = Minecraft.getInstance();
+                server(mc, "gamemode survival @a");
+                server(mc, "item replace entity @a weapon.mainhand with minecraft:air");
+                mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
+                var state = new net.minecraft.nbt.CompoundTag();
+                state.putString("school", (move == com.arcaneguilds.magic.Move.SATAN_SOUL
+                        ? com.arcaneguilds.magic.School.DEMON : com.arcaneguilds.magic.School.BEAST).id);
+                state.putFloat("mana", 65);
+                state.putFloat("max", 100);
+                ClientPayloads.state = state;
+                ClientPayloads.syncedAt = mc.level.getGameTime();
+                handForm = move;
+                LookBench.keepHud = true;
+                LookBench.show(LookScenes.Scene.FORMS, root.resolve(name));
+            }));
+        }
+        // Focused local runs use the same scenes and hooks as the full CI catalog.
+        if (Boolean.getBoolean("fairycraft.benchFormsOnly"))
+            jobs.removeIf(job -> !job.name.startsWith("forms") && !job.name.startsWith("hand-"));
+    }
+
+    private static void run(Minecraft mc) {
+        if (job != null && started) {
+            if (LookBench.capturing() && --wait > 0) return;
+            if (LookBench.capturing()) {
+                log("gave up on " + job.name + " (no progress)");
+                LookBench.reset();
+            } else log("finished " + job.name);
+            if (job.name.equals("forms-crowd")) {
+                String report = LedgerEffects.formCostReport() + " peakLive=" + LookScenes.formPeakLive
+                        + " cap=" + com.arcaneguilds.magic.client.fx.FxBudget.TOTAL;
+                log("formcost " + report);
+                try {
+                    Files.createDirectories(root());
+                    Files.writeString(root().resolve("formcost.txt"), report + "\n");
+                } catch (java.io.IOException e) {
+                    log("could not write formcost.txt: " + e);
+                }
+            }
+            if (job.name.equals("crowd")) {
+                String report = "casts=" + LookScenes.crowdCasts + " peakLive=" + LookScenes.peakLive
+                        + " peakPlayer=" + LookScenes.peakPlayer + " peakCast=" + LookScenes.peakCast
+                        + " caps=" + com.arcaneguilds.magic.client.fx.FxBudget.TOTAL + "/"
+                        + com.arcaneguilds.magic.client.fx.FxBudget.PER_PLAYER + "/"
+                        + com.arcaneguilds.magic.client.fx.FxBudget.PER_CAST_HEAVY;
+                boolean ok = LookScenes.crowdCasts > 0
+                        && LookScenes.peakLive <= com.arcaneguilds.magic.client.fx.FxBudget.TOTAL
+                        && LookScenes.peakPlayer <= com.arcaneguilds.magic.client.fx.FxBudget.PER_PLAYER
+                        && LookScenes.peakCast <= com.arcaneguilds.magic.client.fx.FxBudget.PER_CAST_HEAVY;
+                report += ok ? " result=PASS" : " result=FAIL";
+                log("budget " + report);
+                try {
+                    Files.createDirectories(root());
+                    Files.writeString(root().resolve("budget.txt"), report + "\n");
+                } catch (java.io.IOException e) {
+                    log("could not write budget.txt: " + e);
+                }
+            }
+            job = null;
+        }
+        if (job == null) {
+            job = jobs.poll();
+            started = false;
+            if (job == null) {
+                finish(mc);
+                return;
+            }
+            camera(mc, job.camera);
+            wait = 30;
+            return;
+        }
+        if (--wait > 0) return;
+        log("capturing " + job.name);
+        job.start.run();
+        started = true;
+        wait = 20 * 60 * 8; // watchdog: eight minutes per job
+    }
+
+    private static void camera(Minecraft mc, String preset) {
+        Vec3 o = LookBench.origin();
+        String cmd =
+                switch (preset) {
+                    case "caster" -> tp(o.add(0, 0, -0.8), null);
+                    // Square to the flight path, about 4 blocks away, like the concept render.
+                    case "lane" -> tp(o.add(11, 2.5, 5), o.add(0, 0.5, 5));
+                    case "hero" -> tp(o.add(4.2, 0.2, 4.2), o.add(0, 1.6, 4.6));
+                    case "ten" -> tp(o.add(10, 1, 3), o.add(0, 1, 3));
+                    // Four and a half blocks from the 10-block dummy, three-quarter view.
+                    case "impact" -> tp(o.add(3.2, 1.7, 6.8), o.add(0, 0.8, 10));
+                    // A second player watching five casters from the front.
+                    // Three-quarter view across the hero casters towards the 10-block dummy.
+                    case "herocam" -> tp(o.add(8.5, 3.2, -1.5), o.add(0, 1.2, 5.5));
+                    // Over the Soul Extinctor caster's shoulder, so the HUD frame shows the scene too.
+                    case "hudcam" -> tp(o.add(-1.9, 0, -1.4), o.add(-0.6, 1.5, 8));
+                    case "forms" -> tp(o.add(.25, .1, -3.0), o.add(0, -.5, 1.5));
+                    case "forms-crowd" -> tp(o.add(.25, .3, -4.2), o.add(0, -.2, 1.5));
+                    case "forms-side" -> tp(o.add(7, .5, 8.5), o.add(0, -.1, 1.5));
+                    case "poses" -> tp(o.add(0, 1.6, -2.5), o.add(0, 1.3, 6));
+                    case "front" -> tp(o.add(0, 1.4, -1.5), o.add(0, 1.2, 4));
+                    default -> tp(o.add(6.5, 1, -3.5), o.add(0, 1, 3.5));
+                };
+        server(mc, cmd);
+    }
+
+    private static String tp(Vec3 at, Vec3 facing) {
+        if (facing == null) return String.format(Locale.ROOT, "tp @a %.3f %.3f %.3f 0 0", at.x, at.y, at.z);
+        return String.format(Locale.ROOT, "tp @a %.3f %.3f %.3f facing %.3f %.3f %.3f",
+                at.x, at.y, at.z, facing.x, facing.y, facing.z);
+    }
+
+    private static void finish(Minecraft mc) {
+        stage = Stage.DONE;
+        try {
+            Files.createDirectories(root());
+            Files.writeString(root().resolve("DONE"), "ticks=" + ticks + "\n");
+        } catch (java.io.IOException e) {
+            log("could not write DONE: " + e);
+        }
+        log("all captures saved under " + root());
+        mc.stop();
+    }
+
+    /** Runs a command on the integrated server with full permission (no cheats setting needed). */
+    private static void server(Minecraft mc, String command) {
+        var server = mc.getSingleplayerServer();
+        if (server == null) return;
+        server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command));
+    }
+
+    private static void createWorld(Minecraft mc) {
+        String name = "fc-bench-" + System.currentTimeMillis();
+        var settings =
+                new LevelSettings(
+                        name, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(),
+                        WorldDataConfiguration.DEFAULT);
+        var options = new WorldOptions(20261206L, false, false);
+        Function<HolderLookup.Provider, WorldDimensions> dims =
+                p -> p.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions();
+        // The parameter list of createFreshLevel moved between versions; match it by type.
+        Object flows = mc.createWorldOpenFlows();
+        for (Method m : flows.getClass().getMethods()) {
+            if (!m.getName().equals("createFreshLevel")) continue;
+            Class<?>[] types = m.getParameterTypes();
+            Object[] args = new Object[types.length];
+            for (int i = 0; i < types.length; i++) {
+                Class<?> t = types[i];
+                if (t == String.class) args[i] = name;
+                else if (t == LevelSettings.class) args[i] = settings;
+                else if (t == WorldOptions.class) args[i] = options;
+                else if (t == Function.class) args[i] = dims;
+                else if (Screen.class.isAssignableFrom(t)) args[i] = new TitleScreen();
+            }
+            try {
+                m.invoke(flows, args);
+                return;
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException("Could not create the bench world", e);
+            }
+        }
+        throw new IllegalStateException("WorldOpenFlows.createFreshLevel not found");
+    }
+}

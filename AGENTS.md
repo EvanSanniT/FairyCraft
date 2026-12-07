@@ -27,7 +27,8 @@ If two documents disagree, this file wins, then the plan, then the style guide.
 7. **Original assets only.** Do not copy code, textures, models, sounds or text from any other mod, including `nightmaresfairytail-*.jar` (All Rights Reserved), or from the anime itself (no ripped frames, audio or logos). Make every texture, model, particle sprite and sound yourself, or build it from vanilla Minecraft assets at runtime.
 8. **Stay in your issue's area.** Work only on the area of the issue you were given. When a step only needs to move another area's code (for example guilds or Bellwake during the multiloader move), keep it compiling and do not change how it behaves. Add hooks that area can use instead of editing its logic.
 9. **Keep saves working.** A 0.8.0 world must still load: guilds, Jewel, Bellwake chunks and the player's school all survive.
-10. **Versions.** Every release is a FairyCraft modpack release and bumps the patch number only (0.8.1, 0.8.2, …). Only Evan decides when to tag 1.0.0.
+10. **Magic hits mobs, never terrain** (Evan, 2026-12-06). Moves damage and affect mobs (hostile, neutral and passive alike; never villagers or other NPCs, armor stands, or the caster's own pets: Evan confirmed 2026-12-06) and, where PvP is on, players. They never break, place or replace blocks, not even temporarily, because of griefing. Walls, ice and other solid spells are MeshFx shapes with server-side hitboxes that block mobs and projectiles; ground marks, frost, scorch and cracks are visual-only decals.
+11. **Versions.** Every release is a FairyCraft modpack release and bumps the patch number only (0.8.1, 0.8.2, …). Only Evan decides when to tag 1.0.0.
 
 ## 3. How to work a step
 

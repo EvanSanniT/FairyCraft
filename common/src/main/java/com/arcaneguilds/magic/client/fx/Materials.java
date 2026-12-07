@@ -1,0 +1,96 @@
+package com.arcaneguilds.magic.client.fx;
+
+import java.util.Locale;
+
+/**
+ * One material per element, like Maker magic: a move picks a shape plus a material. Colours follow
+ * the school palettes in the visual style guide (section 3). Each material samples one original
+ * 16x16 tile of {@code textures/fx/materials.png} (drawn by tools/art/fx/make_materials.py).
+ */
+public final class Materials {
+    private Materials() {}
+
+    /** Dark ink used for every outline, the same as the particle sprites. */
+    public static final int INK = 0xFF16121F;
+
+    /** Tiles of the material sheet, in sheet order (8 per row). */
+    public enum Tile {
+        WHITE, FLARE, ICE, WATER, FLAME, WIND, LIGHTNING, EARTH, STEEL, CARD, GUN, FUR, IRON, DEMON, RUNE;
+
+        public static final int COLUMNS = 8, ROWS = 4, SIZE = 16;
+        // Half a texel inside the tile so nearest sampling never bleeds into the neighbour.
+        private static final float INSET = 0.5f;
+
+        public float u(float local) {
+            int col = ordinal() % COLUMNS;
+            return (col * SIZE + INSET + local * (SIZE - 2 * INSET)) / (COLUMNS * SIZE);
+        }
+
+        public float v(float local) {
+            int row = ordinal() / COLUMNS;
+            return (row * SIZE + INSET + local * (SIZE - 2 * INSET)) / (ROWS * SIZE);
+        }
+    }
+
+    /**
+     * @param lit colour of faces turned to the light (RGB)
+     * @param shade colour of faces turned away (RGB)
+     * @param glow core colour for full-bright glow parts (RGB)
+     * @param alpha body opacity, 1 for solid shapes; below 1 draws translucent (shields, walls)
+     * @param outline default ink outline width in blocks at close range
+     */
+    public record Material(String id, Tile tile, int lit, int shade, int glow, float alpha, float outline) {
+        public boolean translucent() {
+            return alpha < 0.999f;
+        }
+
+        public int litArgb() {
+            return argb(alpha, lit);
+        }
+
+        public int shadeArgb() {
+            return argb(alpha, shade);
+        }
+
+        /** A copy tinted to a legacy part colour: lit = colour, shade = darker colour. */
+        public Material tinted(int argb) {
+            int rgb = argb & 0xFFFFFF;
+            float a = ((argb >>> 24) & 0xFF) / 255f;
+            return new Material(id, tile, rgb, darken(rgb, 0.58f), glow, Math.min(alpha, a), outline);
+        }
+    }
+
+    public static final Material ICE = new Material("ice", Tile.ICE, 0xBDEFFF, 0x4BA8D8, 0xE7FAFF, 1f, .028f);
+    public static final Material ICE_GLASS = new Material("ice_glass", Tile.ICE, 0x9AE8F7, 0x4FA9D2, 0xE7FAFF, .82f, .024f);
+    public static final Material WATER = new Material("water", Tile.WATER, 0x7CCBFF, 0x2A6FC2, 0xAAFCF0, .9f, .024f);
+    public static final Material PURPLE_FLAME = new Material("purple_flame", Tile.FLAME, 0xC77BFF, 0x6E2AB4, 0xFFDD92, 1f, .03f);
+    public static final Material WIND = new Material("wind", Tile.WIND, 0xC4EBCC, 0x5FAE79, 0xE0FFAF, .88f, .02f);
+    public static final Material LIGHTNING = new Material("lightning", Tile.LIGHTNING, 0xFFE680, 0xD9A620, 0xFFF09B, 1f, .022f);
+    public static final Material EARTH = new Material("earth", Tile.EARTH, 0xC8925A, 0x75502F, 0xFFC861, 1f, .035f);
+    public static final Material STEEL = new Material("steel", Tile.STEEL, 0xE6ECF4, 0x8794AA, 0xFFFFFF, 1f, .024f);
+    public static final Material CARD = new Material("card", Tile.CARD, 0xFFF3C4, 0xC9A86A, 0xFFF3C4, 1f, .018f);
+    public static final Material GUN = new Material("gun", Tile.GUN, 0xFFCF7A, 0xB97A22, 0xFFF7D6, 1f, .022f);
+    public static final Material BEAST = new Material("beast", Tile.FUR, 0xA98C80, 0x65493F, 0xFFE0B2, 1f, .03f);
+    public static final Material IRON = new Material("iron", Tile.IRON, 0xA7A9B8, 0x5C5E6E, 0xDED5AA, 1f, .03f);
+    public static final Material DEMON = new Material("demon", Tile.DEMON, 0x9046BC, 0x3E1158, 0xF8C8FF, 1f, .03f);
+    public static final Material RUNE = new Material("rune", Tile.RUNE, 0xE8D7FF, 0x8E44AD, 0xE8D7FF, 1f, .02f);
+
+    public static final Material[] ALL = {
+        ICE, ICE_GLASS, WATER, PURPLE_FLAME, WIND, LIGHTNING, EARTH, STEEL, CARD, GUN, BEAST, IRON, DEMON, RUNE
+    };
+
+    public static Material byId(String id) {
+        String key = id.toLowerCase(Locale.ROOT);
+        for (Material m : ALL) if (m.id.equals(key)) return m;
+        throw new IllegalArgumentException("Unknown spell material " + id);
+    }
+
+    public static int argb(float alpha, int rgb) {
+        return (Math.round(Math.clamp(alpha, 0f, 1f) * 255) << 24) | (rgb & 0xFFFFFF);
+    }
+
+    public static int darken(int rgb, float k) {
+        int r = (int) (((rgb >> 16) & 0xFF) * k), g = (int) (((rgb >> 8) & 0xFF) * k), b = (int) ((rgb & 0xFF) * k);
+        return (r << 16) | (g << 8) | b;
+    }
+}

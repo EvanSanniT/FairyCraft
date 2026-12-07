@@ -13,7 +13,7 @@ All IDs use the namespace `arcaneguilds`. Default **Z** casts. Holder equipment 
 
 | School | Technique ID | Casting cue and result | Ethernano / cooldown (ticks) | Scene |
 | --- | --- | --- | --- | --- |
-| ice_make | ice_make_shield | Tap for a narrow flower guard, hold for nine ticks for wide cover. Two frontal projectile contacts shatter it. | 16 / 95 | Gray confronts Juvia. [E25](https://www.crunchyroll.com/watch/GR9P90006/a-flower-blooms-in-the-rain) |
+| ice_make | ice_make_shield | Tap for a narrow floating ice wall (2 wide), hold for nine ticks for a wide one (3.2 wide); both 2 tall. Two frontal projectile contacts shatter it. | 16 / 95 | Gray confronts Juvia. [E25](https://www.crunchyroll.com/watch/GR9P90006/a-flower-blooms-in-the-rain) |
 | water | water_slicer | Three low crescent edges sweep one broad lane. Each foe takes one hit. | 15 / 50 | Juvia answers Gray. [E25](https://www.crunchyroll.com/watch/GR9P90006/a-flower-blooms-in-the-rain) |
 | fire | purple_rain | Five hot-core violet pellets fan outward. Their overlapping contacts favor close range. | 17 / 62 | Macao fights Wakaba. [E43](https://www.crunchyroll.com/watch/GR49WJ3V6/defeat-your-friends-to-save-your-friends) |
 | wind | storm_shred | A narrow lane carries two cutting pulses. | 16 / 64 | Erigor fights Natsu. [E8](https://www.crunchyroll.com/watch/GRVN33JPY/the-strongest-team) |

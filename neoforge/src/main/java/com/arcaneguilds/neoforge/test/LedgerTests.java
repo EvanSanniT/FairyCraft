@@ -31,6 +31,12 @@ public class LedgerTests {
         return p;
     }
 
+    // The wide ice wall is 3.2 blocks across: stand in the middle of the 5-wide test floor so it
+    // clears the test's barrier walls.
+    private static void centre(GameTestHelper h, ServerPlayer p) {
+        p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 2, 1))));
+    }
+
     private static void equip(ServerPlayer p, Move m) {
         if (m.focus.isEmpty()) return;
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
@@ -84,9 +90,11 @@ public class LedgerTests {
                 });
     }
 
-    @GameTest(template = "empty", batch = "guard")
+    // skyAccess: the wall's top (2.3 above the feet) would hit the test's barrier ceiling.
+    @GameTest(template = "empty", batch = "guard", skyAccess = true)
     public static void shieldInterceptsTwoArrows(GameTestHelper h) {
         var p = mage(h, School.ICE_MAKE);
+        centre(h, p);
         p.setYRot(0);
         p.setXRot(0);
         Casting.input(p, "start");
@@ -96,7 +104,7 @@ public class LedgerTests {
                     Casting.input(p, "release");
                     var d = PlayerStore.INSTANCE.magic(p);
                     h.assertTrue(d.mana() == 84, "Guard commits once on release");
-                    var a = p.position().add(1.0, 1.05, 3.2);
+                    var a = p.position().add(1.4, 1.05, 3.2);
                     var bolts = new java.util.ArrayList<Arrow>();
                     for (int i = 0; i < 2; i++) {
                         var bolt =
@@ -121,6 +129,27 @@ public class LedgerTests {
                                 h.succeed();
                             });
                 });
+    }
+
+    @GameTest(template = "empty")
+    public static void magicHitsMobsButNotNpcsOrPets(GameTestHelper h) {
+        var p = mage(h, School.FIRE);
+        var cow = h.spawnWithNoFreeWill(EntityType.COW, new BlockPos(1, 2, 3));
+        var wolf = h.spawnWithNoFreeWill(EntityType.WOLF, new BlockPos(2, 2, 3));
+        var golem = h.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new BlockPos(3, 2, 3));
+        var creeper = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 4));
+        var villager = h.spawnWithNoFreeWill(EntityType.VILLAGER, new BlockPos(2, 2, 4));
+        var stand = h.spawn(EntityType.ARMOR_STAND, new BlockPos(3, 2, 4));
+        var pet = h.spawnWithNoFreeWill(EntityType.WOLF, new BlockPos(1, 2, 5));
+        pet.tame(p);
+        h.assertTrue(Casting.enemy(p, cow), "Passive mobs can be hit");
+        h.assertTrue(Casting.enemy(p, wolf), "Neutral mobs can be hit");
+        h.assertTrue(Casting.enemy(p, golem), "Golems can be hit");
+        h.assertTrue(Casting.enemy(p, creeper), "Hostile mobs can be hit");
+        h.assertFalse(Casting.enemy(p, villager), "Villagers (quest actors) are never hit");
+        h.assertFalse(Casting.enemy(p, stand), "Armor stands are never hit");
+        h.assertFalse(Casting.enemy(p, pet), "Your own pet is never hit");
+        h.succeed();
     }
 
     @GameTest(template = "empty", batch = "forms")
@@ -297,14 +326,15 @@ public class LedgerTests {
                 });
     }
 
-    @GameTest(template = "empty", batch = "tap_cover")
+    @GameTest(template = "empty", batch = "tap_cover", skyAccess = true)
     public static void tapLeavesOuterLaneOpen(GameTestHelper h) {
         var p = mage(h, School.ICE_MAKE);
+        centre(h, p);
         p.setYRot(0);
         p.setXRot(0);
         Casting.input(p, "start");
         Casting.input(p, "release");
-        var outer = p.position().add(1.03, 1.05, 3.2);
+        var outer = p.position().add(1.25, 1.05, 3.2);
         var bolt =
                 new Arrow(
                         p.serverLevel(),

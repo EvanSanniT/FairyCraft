@@ -11,7 +11,11 @@
     "GuildTabMixin"
   ],
   "client": [
-    "HandMixin"
+    "FormArmMixin",
+    "FormGripMixin",
+    "HandMixin",
+    "CameraShakeMixin",
+    "CastPoseMixin"
   ],
   "injectors": {
     "defaultRequire": 1
