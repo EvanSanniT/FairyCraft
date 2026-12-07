@@ -4,6 +4,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 public final class MagicData {
+    /** 1 = 0.8.0 to 0.8.2 (one shared cooldown). 2 = step 1.2 (a cooldown per move). */
+    public static final int SCHEMA = 2;
+    /** Ticks between any two casts, so the two slots cannot be fired on the same tick. */
+    public static final int CAST_GAP = 6;
     // Legacy fields are deliberately unread except for the wallet and defense flag.
     public static final Codec<MagicData> CODEC =
             RecordCodecBuilder.create(
@@ -43,10 +47,6 @@ public final class MagicData {
                                                     .optionalFieldOf("move_ready", java.util.Map.of())
                                                     .forGetter(d -> java.util.Map.copyOf(d.moveReady)))
                                     .apply(b, MagicData::new));
-    /** 1 = 0.8.0 to 0.8.2 (one shared cooldown). 2 = step 1.2 (a cooldown per move). */
-    public static final int SCHEMA = 2;
-    /** Ticks between any two casts, so the two slots cannot be fired on the same tick. */
-    public static final int CAST_GAP = 6;
     private final java.util.Map<String, Long> moveReady = new java.util.HashMap<>();
     private long lastCast = Long.MIN_VALUE / 2;
     public School school;
