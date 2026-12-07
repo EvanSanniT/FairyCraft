@@ -55,3 +55,9 @@ Resumed at 6c917e4 (issue #27, PR #34). Inspected the ten NeoForge daylight rele
 Tests: recorded build, GameTests and both loader benches passed at 6c917e4. No local rerun or gameplay change in this review. To reproduce the numbers, open screenshots/fairycraft-bench/auto/formcost.txt inside each bench artifact on that run. Four form draws per frame: Fabric (89 frames) averaged 0.287 ms for forms and 1.257 ms for all magic world rendering, peak 5.070 ms for magic; NeoForge (82 frames) averaged 0.411 and 2.094 ms respectively, peak 9.781 ms. The latter average exceeds 2 ms on this runner. These counters time render sections; they do not establish the change in total frame time versus idle.
 
 Next: compare four wearers against an idle baseline on a real client, especially NeoForge. Review all ten moves in motion, the two forms during swings and L4 sounds with Evan. Record feedback before proceeding to the data-driven part of #10.
+
+## Phase 1 L7 full-lane capture — Codex, 2026-12-07
+
+Resumed from 4626b21. AutoBench now records an additional moves-wide catalog on both loaders. The camera is 11 blocks off the caster-to-target lane and looks down toward its midpoint. Compare the same beat in moves-wide and moves-close to distinguish camera clipping from missing spell geometry. Existing cameras and game effects are preserved.
+
+Reproduce with ./gradlew :fabric:runBenchClient or ./gradlew :neoforge:runBenchClient. Inspect screenshots/fairycraft-bench/auto/moves-wide in the resulting bench artifact. At checkpoint time the new renders and CI results are pending. Real-client four-wearer versus idle timing and Evan’s live spell and sound review remain open.
