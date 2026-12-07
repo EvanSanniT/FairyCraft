@@ -385,6 +385,27 @@ public class LedgerTests {
         attack(h, School.EARTH, Move.IRON_ROCK_SPIKES);
     }
 
+    // Step 1.2: a single-target move (max_targets 1) hits only the nearest of two foes in its lane.
+    @GameTest(template = "empty", batch = "max_targets")
+    public static void singleTargetHitsOnlyTheNearest(GameTestHelper h) {
+        var p = mage(h, School.WIND);
+        var near = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 4));
+        var far = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 6));
+        for (var foe : java.util.List.of(near, far)) {
+            foe.setNoGravity(true);
+            foe.setNoAi(true);
+        }
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, far.getBoundingBox().getCenter());
+        Casting.input(p, "start1");
+        h.runAfterDelay(
+                Move.STORM_SHRED.tell() + 14,
+                () -> {
+                    h.assertTrue(near.getHealth() < near.getMaxHealth(), "The nearest foe is hit");
+                    h.assertTrue(far.getHealth() == far.getMaxHealth(), "A single-target move stops at one foe");
+                    h.succeed();
+                });
+    }
+
     @GameTest(template = "empty", batch = "heavens_wheel_blumenblatt")
     public static void heavens_wheel_blumenblatt(GameTestHelper h) {
         attack(h, School.SWORD_MAGIC, Move.HEAVENS_WHEEL_BLUMENBLATT);

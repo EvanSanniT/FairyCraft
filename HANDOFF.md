@@ -24,10 +24,15 @@ Last agent: Claude, 2026-12-07. [Plan section 4](docs/magic/codex-implementation
 - HUD: both slots with their own key, cost and cooldown sweep from the state sync (`slot1/2`, `cost1/2`, `cd1/2`, `cdt1/2`, `either`). A legacy school shows its move once with "[Z/X]".
 - GameTests updated for the slots (Demon finisher on X, Guns swap test drops to a plain stack, `attack()` picks the move's key and checks its own cooldown).
 
+- CI green on 1ff0ec2 (build, JUnit, GameTests, bench, both loaders). The GameTest server logs "13 moves, 11 of 11 schools enabled" plus one warning per legacy school.
+- New GameTest `singleTargetHitsOnlyTheNearest` (Storm Shred, two foes in its lane).
+
+Gate status: every damaging move has an `attack()` GameTest (damage, pays once, its own cooldown) on its own key; Ice-Make Shield, Iron Bull and Satan Soul / Soul Extinctor have their own tests; max targets has a test; save migration is covered by `MagicPersistenceTest` (schema 0 and 1). Guild data lives in its own world save and is untouched.
+
 ## Next, in order
-1. CI check of the controls commit.
-5. Split `Casting` into `CastController` + shape handlers + `FormController`.
-6. GameTests: each slot of each school on a dummy (damage, targets, cooldown); 0.8.0 player file loads.
+1. Split `Casting` (about 560 lines) into `CastController` (cost, cooldown, item, form, dispatch) + one handler per shape + `FormController`, with no behavior change; CI must stay green.
+2. Mark PR #46 ready and ask Evan to play it: Z / X / V keys, both HUD slots, Guns with either focus, Demon (Z enters Satan Soul, X fires Soul Extinctor).
+3. Then step 1.3 (#11): the second move for the 9 legacy schools (canon names in plan section 5) and drop `legacy_kit`.
 
 **Tests** — The sandbox cannot build the mod (Maven hosts are blocked). Pure classes are compiled and tested locally; everything else is built and tested on GitHub Actions (`ci.yml`: build, JUnit, GameTests, bench on both loaders).
 
