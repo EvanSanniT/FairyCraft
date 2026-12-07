@@ -1,0 +1,140 @@
+package com.arcaneguilds.magic.kit;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.google.gson.JsonParser;
+
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+class KitRulesTest {
+    private static final String S = "test:school";
+
+    private static MoveDef move(String id, int slot, MoveRole role, MoveShape shape, int maxTargets, double radius) {
+        return new MoveDef(id, S, slot, role, shape, false, 4, 16, 60, 9, 12, radius, maxTargets, List.of(), null, id);
+    }
+
+    private static final MoveDef BOLT = move("test:bolt", 1, MoveRole.SINGLE_TARGET, MoveShape.BOLT, 1, 0);
+    private static final MoveDef BURST = move("test:burst", 2, MoveRole.AOE, MoveShape.BURST, 6, 3);
+    private static final MoveDef WALL = move("test:wall", 2, MoveRole.DEFENSIVE, MoveShape.WALL, 1, 0);
+
+    private static Map<String, MoveDef> all(MoveDef... ms) {
+        Map<String, MoveDef> out = new HashMap<>();
+        for (var m : ms) out.put(m.id(), m);
+        return out;
+    }
+
+    private static SchoolDef caster(String... ids) {
+        return new SchoolDef(S, SchoolDef.Path.CASTER, false, List.of(ids), false);
+    }
+
+    @Test
+    void singleTargetPlusAoePasses() {
+        assertEquals(List.of(), KitRules.validate(caster("test:bolt", "test:burst"), all(BOLT, BURST)));
+    }
+
+    @Test
+    void singleTargetPlusDefensivePasses() {
+        assertEquals(List.of(), KitRules.validate(caster("test:bolt", "test:wall"), all(BOLT, WALL)));
+    }
+
+    @Test
+    void oneMoveFails() {
+        assertFalse(KitRules.validate(caster("test:bolt"), all(BOLT)).isEmpty());
+    }
+
+    @Test
+    void threeMovesFail() {
+        assertFalse(KitRules.validate(caster("test:bolt", "test:burst", "test:wall"), all(BOLT, BURST, WALL)).isEmpty());
+    }
+
+    @Test
+    void twoAoeMovesFail() {
+        var first = move("test:burst1", 1, MoveRole.AOE, MoveShape.BURST, 6, 3);
+        assertFalse(KitRules.validate(caster("test:burst1", "test:burst"), all(first, BURST)).isEmpty());
+    }
+
+    @Test
+    void defensiveInSlotOneFails() {
+        var guard = move("test:guard", 1, MoveRole.DEFENSIVE, MoveShape.SHIELD, 1, 0);
+        assertFalse(KitRules.validate(caster("test:guard", "test:burst"), all(guard, BURST)).isEmpty());
+    }
+
+    @Test
+    void aoeNeedsThreeTargetsAndAnArea() {
+        var narrow = move("test:narrow", 2, MoveRole.AOE, MoveShape.BURST, 2, 3);
+        var flat = move("test:flat", 2, MoveRole.AOE, MoveShape.BURST, 6, 0);
+        assertFalse(KitRules.validate(caster("test:bolt", "test:narrow"), all(BOLT, narrow)).isEmpty());
+        assertFalse(KitRules.validate(caster("test:bolt", "test:flat"), all(BOLT, flat)).isEmpty());
+    }
+
+    @Test
+    void holderMovesNeedAnItemAndCasterMovesMustNot() {
+        var holder = new SchoolDef(S, SchoolDef.Path.HOLDER, false, List.of("test:bolt", "test:burst"), false);
+        assertFalse(KitRules.validate(holder, all(BOLT, BURST)).isEmpty());
+        var itemBolt = new MoveDef("test:bolt", S, 1, MoveRole.SINGLE_TARGET, MoveShape.BOLT, false, 4, 16, 60, 9,
+                12, 0, 1, List.of("test:deck"), null, "x");
+        assertFalse(KitRules.validate(caster("test:bolt", "test:burst"), all(itemBolt, BURST)).isEmpty());
+    }
+
+    @Test
+    void transformationMovesNeedAForm() {
+        var form = new SchoolDef(S, SchoolDef.Path.TRANSFORMATION, false, List.of("test:bolt", "test:burst"), false);
+        assertFalse(KitRules.validate(form, all(BOLT, BURST)).isEmpty());
+    }
+
+    @Test
+    void aBrokenSchoolIsDisabledNotFatal() {
+        var good = caster("test:bolt", "test:burst");
+        var bad = new SchoolDef("test:bad", SchoolDef.Path.CASTER, false, List.of("test:bolt"), false);
+        var legacy = new SchoolDef("test:old", SchoolDef.Path.CASTER, false, List.of("test:bolt"), true);
+        var c = new KitCatalog(all(BOLT, BURST), Map.of(S, good, "test:bad", bad, "test:old", legacy), List.of());
+        assertTrue(c.isEnabled(S));
+        assertFalse(c.isEnabled("test:bad"));
+        assertTrue(c.isEnabled("test:old"), "legacy kits stay playable until step 1.3");
+        assertFalse(c.problems().isEmpty());
+        assertFalse(c.warnings().isEmpty());
+        assertEquals(BOLT, c.starter(S, 1));
+        assertEquals(BURST, c.starter(S, 2));
+        assertNull(c.starter("test:bad", 1));
+    }
+
+    /** The shipped data: every file parses, every school is enabled, and only legacy kits break the rule. */
+    @Test
+    void shippedSchoolsLoad() throws IOException {
+        Path root = Path.of("src/main/resources/data/arcaneguilds/magic");
+        if (!Files.isDirectory(root)) root = Path.of("common").resolve(root);
+        Map<String, MoveDef> moves = new HashMap<>();
+        Map<String, SchoolDef> schools = new HashMap<>();
+        List<String> errors = new ArrayList<>();
+        try (var files = Files.list(root.resolve("moves"))) {
+            for (var f : files.toList()) {
+                String id = "arcaneguilds:" + f.getFileName().toString().replace(".json", "");
+                moves.put(id, KitJson.move(id, JsonParser.parseString(Files.readString(f)).getAsJsonObject()));
+            }
+        }
+        try (var files = Files.list(root.resolve("schools"))) {
+            for (var f : files.toList()) {
+                String id = "arcaneguilds:" + f.getFileName().toString().replace(".json", "");
+                schools.put(id, KitJson.school(id, JsonParser.parseString(Files.readString(f)).getAsJsonObject()));
+            }
+        }
+        assertEquals(13, moves.size());
+        assertEquals(11, schools.size());
+        var c = new KitCatalog(moves, schools, errors);
+        assertEquals(List.of(), c.problems());
+        assertEquals(11, c.enabled().size());
+        for (var s : schools.values()) {
+            if (!s.legacyKit()) assertEquals(List.of(), KitRules.validate(s, moves), s.id());
+            for (String m : s.starterMoves()) assertNotNull(moves.get(m), m);
+        }
+        assertEquals(List.of(), KitRules.validate(schools.get("arcaneguilds:guns_magic"), moves));
+    }
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Heaven’s Wheel: Blumenblatt",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 12
+  },
+  "cost": 23,
+  "cooldown_ticks": 100,
+  "damage": 7,
+  "range": 3,
+  "radius": 0.9,
+  "max_targets": 6,
+  "requires_item": "arcaneguilds:heavens_wheel_blade",
+  "source": {
+    "character": "Erza Scarlet"
+  }
+}

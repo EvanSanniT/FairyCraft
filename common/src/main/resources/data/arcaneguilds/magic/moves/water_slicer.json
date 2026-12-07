@@ -1,0 +1,20 @@
+{
+  "title": "Water Slicer",
+  "school": "arcaneguilds:water",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 15,
+  "cooldown_ticks": 50,
+  "damage": 5,
+  "range": 11,
+  "radius": 1.45,
+  "max_targets": 6,
+  "source": {
+    "character": "Juvia Lockser"
+  }
+}

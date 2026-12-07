@@ -1,0 +1,21 @@
+{
+  "title": "Soul Extinctor",
+  "school": "arcaneguilds:demon",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 12
+  },
+  "cost": 13,
+  "cooldown_ticks": 0,
+  "damage": 8,
+  "range": 10,
+  "radius": 0.45,
+  "max_targets": 6,
+  "form": "arcaneguilds:satan_soul",
+  "source": {
+    "character": "Mirajane Strauss"
+  }
+}

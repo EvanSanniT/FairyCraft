@@ -1,0 +1,20 @@
+{
+  "title": "Purple Rain",
+  "school": "arcaneguilds:fire",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 17,
+  "cooldown_ticks": 62,
+  "damage": 2,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 1,
+  "source": {
+    "character": "Macao Conbolt"
+  }
+}

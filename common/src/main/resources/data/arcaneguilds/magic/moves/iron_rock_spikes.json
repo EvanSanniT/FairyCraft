@@ -1,0 +1,20 @@
+{
+  "title": "Iron Rock Spikes",
+  "school": "arcaneguilds:earth",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 11
+  },
+  "cost": 18,
+  "cooldown_ticks": 80,
+  "damage": 3,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 1,
+  "source": {
+    "character": "Jura Neekis"
+  }
+}

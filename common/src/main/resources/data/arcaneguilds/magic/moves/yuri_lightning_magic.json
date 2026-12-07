@@ -1,0 +1,20 @@
+{
+  "title": "Lightning Magic",
+  "school": "arcaneguilds:lightning",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 18,
+  "cooldown_ticks": 70,
+  "damage": 5,
+  "range": 9,
+  "radius": 0,
+  "max_targets": 1,
+  "source": {
+    "character": "Yuri Dreyar"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "title": "Tornado Shot",
+  "school": "arcaneguilds:guns_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 19,
+  "cooldown_ticks": 72,
+  "damage": 5,
+  "range": 12,
+  "radius": 0.6,
+  "max_targets": 6,
+  "requires_item": [
+    "arcaneguilds:alzack_focus",
+    "arcaneguilds:bisca_focus"
+  ],
+  "source": {
+    "character": "Alzack Connell"
+  }
+}
