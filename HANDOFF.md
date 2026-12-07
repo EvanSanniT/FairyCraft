@@ -30,7 +30,7 @@ Last agent: Claude, 2026-12-07. [Plan section 4](docs/magic/codex-implementation
 Gate status: every damaging move has an `attack()` GameTest (damage, pays once, its own cooldown) on its own key; Ice-Make Shield, Iron Bull and Satan Soul / Soul Extinctor have their own tests; max targets has a test; save migration is covered by `MagicPersistenceTest` (schema 0 and 1). Guild data lives in its own world save and is untouched.
 
 ## Next, in order
-1. Split `Casting` (about 560 lines) into `CastController` (cost, cooldown, item, form, dispatch) + one handler per shape + `FormController`, with no behavior change; CI must stay green.
+1. Casting split, first part done: targeting (`enemy`, line of sight, lock-on, lanes, ground aim, max targets) moved to `CastTargets`; `Casting` is now the controller plus each move's server code. Per-shape handlers and a `FormController` are left for step 1.3, when the new moves make the shapes shared (today each branch is one move). No behavior change; check CI.
 2. Mark PR #46 ready and ask Evan to play it: Z / X / V keys, both HUD slots, Guns with either focus, Demon (Z enters Satan Soul, X fires Soul Extinctor).
 3. Then step 1.3 (#11): the second move for the 9 legacy schools (canon names in plan section 5) and drop `legacy_kit`.
 

@@ -19,6 +19,10 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.*;
 
 import java.util.*;
+
+import static com.arcaneguilds.magic.CastTargets.*;
+
+/** Cast controller: keys, cost, cooldown, items and forms, then each move's server shape. */
 public final class Casting {
     private Casting() {}
 
@@ -82,83 +86,9 @@ public final class Casting {
         fx(p, m, "nomana", eye, eye.add(p.getLookAngle()), 20, 1);
     }
 
-    /**
-     * Who a cast can hurt: any mob, hostile, neutral or passive (Evan, 2026-12-06), and players
-     * with PvP on. Never the caster, their own pets or allies, villagers and other NPCs (Bellwake
-     * quest actors are villagers), armor stands, invulnerable mobs, or anything in spawn protection.
-     */
+    /** Who a cast can hurt; see {@link CastTargets#enemy}. */
     public static boolean enemy(ServerPlayer p, LivingEntity e) {
-        if (!e.isAlive()
-                || e == p
-                || e.isAlliedTo(p)
-                || p.server.isUnderSpawnProtection(p.serverLevel(), e.blockPosition(), p))
-            return false;
-        if (e instanceof ServerPlayer mage)
-            return !mage.isCreative()
-                    && !mage.isSpectator()
-                    && p.server.isPvpAllowed()
-                    && p.canHarmPlayer(mage)
-                    && !GuildData.get(p.server).sameGuild(p.getUUID(), mage.getUUID());
-        return !(e instanceof net.minecraft.world.entity.decoration.ArmorStand)
-                && !(e instanceof net.minecraft.world.entity.npc.Npc)
-                && !e.isInvulnerable();
-    }
-
-    /** The foes a cast may hit: at most the move's max_targets, the nearest to the caster first. */
-    private static List<LivingEntity> nearest(ServerPlayer p, Move m, Collection<? extends LivingEntity> found) {
-        var list = new ArrayList<LivingEntity>(found);
-        int max = m.maxTargets();
-        if (list.size() <= max) return list;
-        list.sort(Comparator.comparingDouble(p::distanceToSqr));
-        return new ArrayList<>(list.subList(0, max));
-    }
-
-    private static Vec3 clip(ServerPlayer p, Vec3 a, Vec3 b) {
-        return p.level()
-                .clip(new ClipContext(a, b, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p))
-                .getLocation();
-    }
-
-    private static Vec3 body(LivingEntity e) {
-        return e.getBoundingBox().getCenter();
-    }
-
-    private static LivingEntity lock(ServerPlayer p, double range) {
-        Vec3 a = p.getEyePosition(), b = clip(p, a, a.add(p.getLookAngle().scale(range)));
-        return targets(p, a, b, 0.45).stream()
-                .min(Comparator.comparingDouble(p::distanceToSqr))
-                .orElse(null);
-    }
-
-    private static List<LivingEntity> targets(ServerPlayer p, Vec3 a, Vec3 b, double width) {
-        return p.level()
-                .getEntitiesOfClass(
-                        LivingEntity.class,
-                        new AABB(a, b).inflate(width + 1),
-                        e ->
-                                enemy(p, e)
-                                        && (e.getBoundingBox().inflate(width).clip(a, b).isPresent()
-                                                || e.getBoundingBox().inflate(width).contains(a))
-                                        && clip(p, a, body(e)).distanceToSqr(body(e)) < 0.01);
-    }
-
-    private static Vec3 ground(ServerPlayer p) {
-        LivingEntity e = lock(p, 8);
-        Vec3 a = e == null ? p.getEyePosition() : e.position().add(0, 0.65, 0);
-        Vec3 b = e == null ? a.add(p.getLookAngle().scale(8)) : a.add(0, -2, 0);
-        var hit =
-                p.level()
-                        .clip(
-                                new ClipContext(
-                                        a,
-                                        b,
-                                        ClipContext.Block.COLLIDER,
-                                        ClipContext.Fluid.NONE,
-                                        p));
-        return hit.getType() == HitResult.Type.BLOCK
-                        && hit.getDirection() == net.minecraft.core.Direction.UP
-                ? hit.getLocation()
-                : null;
+        return CastTargets.enemy(p, e);
     }
 
     public static void input(ServerPlayer p, String action) {
