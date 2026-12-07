@@ -341,19 +341,25 @@ public class LedgerTests {
     }
 
     @GameTest(template = "empty", batch = "guard_end", skyAccess = true, timeoutTicks = 200)
-    public static void shieldHoldsWhileEthernanoLasts(GameTestHelper h) {
+    public static void shieldStandsUntilTwoHits(GameTestHelper h) {
         var holder = new ServerPlayer[1];
         holder[0] = wallUp(h, () -> h.runAfterDelay(60, () -> {
             var p = holder[0];
-            var d = PlayerStore.INSTANCE.magic(p);
             var area = p.getBoundingBox().inflate(6);
             h.assertFalse(h.getLevel().getEntitiesOfClass(IceWallPart.class, area).isEmpty(),
-                    "The wall outlasts the old 45-tick timer while Ethernano lasts");
-            h.assertTrue(d.mana() < 84 - 3.5f, "Holding the wall burns Ethernano (" + d.mana() + ")");
-            d.drain(d.mana() - .1f, p.server.overworld().getGameTime());
-            h.runAfterDelay(3, () -> {
+                    "Made ice has no timer: the wall outlasts the old 45 ticks");
+            h.assertTrue(PlayerStore.INSTANCE.magic(p).mana() >= 84,
+                    "Made ice costs Ethernano only when cast");
+            var at = p.position().add(.5, 1.05, 3.2);
+            for (int i = 0; i < 2; i++) {
+                var bolt = new Arrow(p.serverLevel(), at.x, at.y, at.z, new ItemStack(Items.ARROW), null);
+                bolt.setNoGravity(true);
+                bolt.setDeltaMovement(0, 0, -1.8);
+                p.serverLevel().addFreshEntity(bolt);
+            }
+            h.runAfterDelay(4, () -> {
                 h.assertTrue(h.getLevel().getEntitiesOfClass(IceWallPart.class, area).isEmpty(),
-                        "No solid ice is left once Ethernano runs out");
+                        "The second blocked hit shatters the wall");
                 h.succeed();
             });
         }));

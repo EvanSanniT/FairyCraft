@@ -68,11 +68,11 @@ public final class Casting {
     /** Ethernano a transformation burns each second while it is held (Evan: like DBC forms burn Ki). */
     public static final float FORM_DRAIN = 4;
     /**
-     * Ice-Make: Shield (Evan): the wall holds while Ethernano lasts, burning SHIELD_DRAIN a
-     * second, goes as soon as the caster casts anything else, and shatters on its
-     * SHIELD_HIT_LIMIT-th blocked hit (Evan kept the 2-hit break). Hits cost no extra Ethernano.
+     * Ice-Make: Shield (Evan): made ice costs Ethernano only when cast (SHIELD_DRAIN 0), then
+     * stands until its SHIELD_HIT_LIMIT-th blocked hit shatters it, or the caster casts anything
+     * else or lets it go. Hits cost no extra Ethernano.
      */
-    public static final float SHIELD_DRAIN = 4, SHIELD_HIT_COST = 0;
+    public static final float SHIELD_DRAIN = 0, SHIELD_HIT_COST = 0;
     public static final int SHIELD_HIT_LIMIT = 2;
 
     private static final Map<ServerPlayer, Tell> pending = new WeakHashMap<>();
@@ -180,7 +180,8 @@ public final class Casting {
     private static void clash(Guard g, Vec3 at) {
         fx(g.owner, Move.ICE_MAKE_SHIELD, "clash", at, at.add(g.normal), 1, 1);
         boolean broken = SHIELD_HIT_LIMIT > 0 && --g.hits <= 0;
-        if (broken || !PlayerStore.INSTANCE.magic(g.owner).drain(SHIELD_HIT_COST, now(g.owner))) {
+        if (broken || SHIELD_HIT_COST > 0
+                && !PlayerStore.INSTANCE.magic(g.owner).drain(SHIELD_HIT_COST, now(g.owner))) {
             endGuard(g.owner, g);
             ModNetwork.sync(g.owner);
         }
@@ -562,7 +563,7 @@ public final class Casting {
         }
         var g = guards.get(p);
         if (g != null && time >= g.until) endGuard(p, g);
-        else if (g != null) {
+        else if (g != null && SHIELD_DRAIN > 0) {
             var d = PlayerStore.INSTANCE.magic(p);
             if (!d.drain(SHIELD_DRAIN / 20f, time)) {
                 endGuard(p, g);

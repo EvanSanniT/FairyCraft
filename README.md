@@ -16,7 +16,7 @@ The Ledger opens on first join. Browse a tab, select a school, preview its techn
 
 | Path | School and anime reference | Starter technique |
 | --- | --- | --- |
-| Caster | Ice-Make · Gray | Ice-Make: Shield. Hold for nine ticks for the wider wall. The wall is solid: players and mobs cannot walk through it, and it stops projectiles and enemy spells (tridents bounce off). It holds while your Ethernano lasts (4 a second), shatters on the second hit it blocks, and goes when you cast anything else or press **X**. |
+| Caster | Ice-Make · Gray | Ice-Make: Shield. Hold for nine ticks for the wider wall. The wall is solid: players and mobs cannot walk through it, and it stops projectiles and enemy spells (tridents bounce off). It costs Ethernano only when cast, stands until the second hit it blocks shatters it, and goes when you cast anything else or press **X**. |
 | Caster | Water · Juvia | Water Slicer sweeps a broad lane; the blades cut each foe as they reach it. |
 | Caster | Fire · Macao | Purple Rain arcs five violet bolts in a fan; each lands on the first foe in its lane. Up to three bolts count against one target. |
 | Caster | Wind · Erigor | Storm Shred sends two travelling wind crescents down a narrow lane. |
