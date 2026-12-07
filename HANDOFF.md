@@ -22,7 +22,7 @@ Last agent: Claude, 2026-12-07. [Plan section 4](docs/magic/codex-implementation
 - Controls: Z = slot 1, X = slot 2 (new key `cast_slot_2`), V = leave Satan Soul (was X; players who rebound it keep their binding), K = Ledger. Intents `start1/start2/release1/release2` (old `start/release` still mean slot 1). `Casting.slotMove(data, slot)` picks the move from the data; a legacy one-move school fires it from either key. Demon: X enters Satan Soul, Z fires Soul Extinctor while in form.
 - Holder items: `requires_item` may list several items; Guns Magic's two foci each fire both moves.
 - HUD: both slots with their own key, cost and cooldown sweep from the state sync (`slot1/2`, `cost1/2`, `cd1/2`, `cdt1/2`, `either`). A legacy school shows its move once with "[Z/X]".
-- GameTests updated for the slots (Demon finisher on X, Guns swap test drops to a plain stack, `attack()` picks the move's key and checks its own cooldown).
+- GameTests updated for the slots (Demon enters on X and fires on Z, Guns swap test drops to a plain stack, `attack()` picks the move's key and checks its own cooldown).
 
 - CI green on 1ff0ec2 (build, JUnit, GameTests, bench, both loaders). The GameTest server logs "13 moves, 11 of 11 schools enabled" plus one warning per legacy school.
 - New GameTest `singleTargetHitsOnlyTheNearest` (Storm Shred, two foes in its lane).
@@ -31,7 +31,7 @@ Gate status: every damaging move has an `attack()` GameTest (damage, pays once, 
 
 ## Next, in order
 1. Casting split, first part done: targeting (`enemy`, line of sight, lock-on, lanes, ground aim, max targets) moved to `CastTargets`; `Casting` is now the controller plus each move's server code. Per-shape handlers and a `FormController` are left for step 1.3, when the new moves make the shapes shared (today each branch is one move). No behavior change; check CI.
-2. Mark PR #46 ready and ask Evan to play it: Z / X / V keys, both HUD slots, Guns with either focus, Demon (Z enters Satan Soul, X fires Soul Extinctor).
+2. Mark PR #46 ready and ask Evan to play it: Z / X / V keys, both HUD slots, Guns with either focus, Demon (X enters Satan Soul, Z fires Soul Extinctor).
 3. Then step 1.3 (#11): the second move for the 9 legacy schools (canon names in plan section 5) and drop `legacy_kit`.
 
 **Tests** — The sandbox cannot build the mod (Maven hosts are blocked). Pure classes are compiled and tested locally; everything else is built and tested on GitHub Actions (`ci.yml`: build, JUnit, GameTests, bench on both loaders).
