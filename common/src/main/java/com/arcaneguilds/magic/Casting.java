@@ -457,7 +457,7 @@ public final class Casting {
                                             t.floor.x + SpellGeometry.SPIKES_RADIUS,
                                             t.floor.y + SpellGeometry.SPIKES_HEIGHT,
                                             t.floor.z + SpellGeometry.SPIKES_RADIUS),
-                                    e -> enemy(p, e) && p.hasLineOfSight(e))) {
+                                    e -> enemy(p, e) && p.hasLineOfSight(e)))) {
                 if (hit(p, m, e, m.damage()) && !(e instanceof ServerPlayer))
                     pins.put(e, new Pin(e.position(), time + SpellGeometry.SPIKES_TICKS));
             }
