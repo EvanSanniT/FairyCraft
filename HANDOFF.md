@@ -46,3 +46,12 @@ Codex implementation checkpoint: ff8a10d was integrated. The player layer sample
 a670256 passed 54/54 JUnit and 24/24 GameTests, and the NeoForge client produced the first-person and third-person sets. The third-person punch and crouch and the first-person knuckles and claws have been visually inspected. Use filesystem-safe move names in the hand-shot directories for Windows and Actions artifacts. Remaining verification: Fabric reduced-motion captures and measured four-wearer frame cost.
 
 The local NeoForge hand frames confirm the empty-hand gauntlet and claws follow the swing. Added a held-item final beat to exercise the other vanilla render path, allowing time for the equip animation, and set the test HUD to the corresponding school. These fixtures run only in the disposable automated bench.
+
+
+## L7 review checkpoint — Codex, 2026-12-07
+
+Resumed at 6c917e4 (issue #27, PR #34). Inspected the ten NeoForge daylight release frames from [push run 47688917011](https://github.com/EvanSanniT/FairyCraft/actions/runs/47688917011). The camera clips Water Slicer, Satan Soul and part of Tornado Shot at the right edge and Iron Rock Spikes at the bottom. Use the forms and side views for transformations. Static frames cannot establish live readability or sound.
+
+Tests: recorded build, GameTests and both loader benches passed at 6c917e4. No local rerun or gameplay change in this review. To reproduce the numbers, open screenshots/fairycraft-bench/auto/formcost.txt inside each bench artifact on that run. Four form draws per frame: Fabric (89 frames) averaged 0.287 ms for forms and 1.257 ms for all magic world rendering, peak 5.070 ms for magic; NeoForge (82 frames) averaged 0.411 and 2.094 ms respectively, peak 9.781 ms. The latter average exceeds 2 ms on this runner. These counters time render sections; they do not establish the change in total frame time versus idle.
+
+Next: compare four wearers against an idle baseline on a real client, especially NeoForge. Review all ten moves in motion, the two forms during swings and L4 sounds with Evan. Record feedback before proceeding to the data-driven part of #10.
