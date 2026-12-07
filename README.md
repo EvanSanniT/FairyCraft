@@ -10,7 +10,7 @@ FairyCraft is a Fairy Tail inspired Minecraft modpack and server. Current releas
 
 ## Play
 
-**Downloads are in the [`releases/`](releases/) folder.** Open the newest version folder (now [0.8.1](releases/0.8.1/)) and grab `FairyCraft-0.8.1-NeoForge-CurseForge.zip` (or the Fabric one). Import it in the CurseForge desktop app under **Minecraft → Create Custom Profile → Import**, then click **Play**. Everyone joining a server needs the same version and loader; server ZIPs are in the same folder. [Which file do I want?](releases/README.md) · [Operator instructions](magic-update/SERVER.md)
+**Downloads are in the [`releases/`](releases/) folder.** Open the newest version folder (now [0.8.2](releases/0.8.2/)) and grab `FairyCraft-0.8.2-NeoForge-CurseForge.zip` (or the Fabric one). Import it in the CurseForge desktop app under **Minecraft → Create Custom Profile → Import**, then click **Play**. Everyone joining a server needs the same version and loader; server ZIPs are in the same folder. [Which file do I want?](releases/README.md) · [Operator instructions](magic-update/SERVER.md)
 
 The Ledger opens on first join. Browse a tab, select a school, preview its technique, then choose **Sign the Ledger → Confirm Binding**. Escape defers enrollment. Open it again with **K** or `/ledger`. **Z** casts; hold and release it for Gray’s shield. **X** exits Demon form early. Rebind all three in Minecraft’s controls. **Motion: low** reduces embellishments and keeps the three illustrated practice beats still.
 
