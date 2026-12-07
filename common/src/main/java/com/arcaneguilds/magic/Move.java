@@ -10,7 +10,7 @@ public enum Move {
     YURI_LIGHTNING_MAGIC("Lightning Magic", 18, 70, 6, 9, 5),
     IRON_ROCK_SPIKES("Iron Rock Spikes", 18, 80, 11, 8, 3),
     HEAVENS_WHEEL_BLUMENBLATT(
-            "Heaven’s Wheel: Blumenblatt", 23, 100, 12, 3, 7, "heavens_wheel_blade"),
+            "Heaven’s Wheel: Blumenblatt", 23, 100, 12, 8, 7, "heavens_wheel_blade"),
     THUNDERBOLTS_FATE("Thunderbolt’s Fate", 22, 105, 14, 10, 7, "cana_magic_deck"),
     TORNADO_SHOT("Tornado Shot", 19, 72, 8, 12, 5, "alzack_focus"),
     HOMING_SHOT("Homing Shot", 22, 95, 14, 14, 6, "bisca_focus"),

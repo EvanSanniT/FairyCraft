@@ -12,7 +12,7 @@ public enum School {
             "Gray Fullbuster",
             "Ice-Make",
             "E25 · Gray guards against Juvia.",
-            "Hold and release for a wider flower shield. Stops incoming projectiles.",
+            "Hold and release for a wider ice wall. Solid: blocks foes, projectiles and spells.",
             Move.ICE_MAKE_SHIELD),
     WATER(
             Path.CASTER,
@@ -60,7 +60,7 @@ public enum School {
             "Erza Scarlet",
             "Sword Magic",
             "E26 · Heaven’s Wheel against Aria.",
-            "Brace behind a fan of blades, step forward and slash.",
+            "Blitz up to eight blocks and slash every foe on the way.",
             Move.HEAVENS_WHEEL_BLUMENBLATT),
     CARD_MAGIC(
             Path.HOLDER,
@@ -68,7 +68,7 @@ public enum School {
             "Cana Alberona",
             "Card Magic",
             "E22 · Cana combines three cards.",
-            "Stack Lightning, Reverse Tower and Lovers for a frontal shock.",
+            "Stack Lightning, Reverse Tower and Lovers to call a bolt onto a foe.",
             Move.THUNDERBOLTS_FATE),
     GUNS_MAGIC(
             Path.HOLDER,
@@ -85,7 +85,7 @@ public enum School {
             "Elfman Strauss",
             "Caster · Beast Soul Take Over",
             "E24 · Iron Bull arm against Sol.",
-            "Morph one arm. Land one empowered empty-hand punch.",
+            "Morph one arm. Bare-handed punches hit hard; burns Ethernano, X to end.",
             Move.BEAST_ARM_IRON_BULL),
     DEMON(
             Path.TRANSFORMATION,
@@ -93,7 +93,7 @@ public enum School {
             "Mirajane Strauss",
             "Caster · Satan Soul Take Over",
             "E45 · Mirajane faces Freed.",
-            "Enter Satan Soul. Cast again for one Soul Extinctor.",
+            "Enter Satan Soul (burns Ethernano, X to end). Cast again for one Soul Extinctor.",
             Move.SATAN_SOUL,
             Move.SOUL_EXTINCTOR);
 

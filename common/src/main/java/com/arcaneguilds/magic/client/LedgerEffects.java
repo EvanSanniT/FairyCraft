@@ -268,7 +268,8 @@ public final class LedgerEffects {
                         n.getLong("stamp"),
                         a,
                         b,
-                        Math.clamp(n.getInt("ticks"), 1, 150),
+                        // Forms hold until the server ends them (they last as long as Ethernano does).
+                        Math.clamp(n.getInt("ticks"), 1, phase.equals("form") ? 24000 : 150),
                         n.getDouble("size"),
                         level.getGameTime() - aged);
         if (tracks.stream()

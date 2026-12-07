@@ -12,21 +12,23 @@ FairyCraft is a Fairy Tail inspired Minecraft modpack and server. Current releas
 
 **Downloads are in the [`releases/`](releases/) folder.** Open the newest version folder (now [0.8.2](releases/0.8.2/)) and grab `FairyCraft-0.8.2-NeoForge-CurseForge.zip` (or the Fabric one). Import it in the CurseForge desktop app under **Minecraft → Create Custom Profile → Import**, then click **Play**. Everyone joining a server needs the same version and loader; server ZIPs are in the same folder. [Which file do I want?](releases/README.md) · [Operator instructions](magic-update/SERVER.md)
 
-The Ledger opens on first join. Browse a tab, select a school, preview its technique, then choose **Sign the Ledger → Confirm Binding**. Escape defers enrollment. Open it again with **K** or `/ledger`. **Z** casts; hold and release it for Gray’s shield. **X** exits Demon form early. Rebind all three in Minecraft’s controls. **Motion: low** reduces embellishments and keeps the three illustrated practice beats still.
+The Ledger opens on first join. Browse a tab, select a school, preview its technique, then choose **Sign the Ledger → Confirm Binding**. Escape defers enrollment. Open it again with **K** or `/ledger`. **Z** casts; hold and release it for Gray’s shield. **X** ends a transformation. Rebind all three in Minecraft’s controls. **Motion: low** reduces embellishments and keeps the three illustrated practice beats still.
 
 | Path | School and anime reference | Starter technique |
 | --- | --- | --- |
-| Caster | Ice-Make · Gray | Ice-Make: Shield. Hold for nine ticks for the wider guard. It stops up to two incoming projectiles from the front and lasts 45 ticks. Tridents pass through. |
-| Caster | Water · Juvia | Water Slicer sweeps a broad lane in one cast. |
-| Caster | Fire · Macao | Purple Rain sends five violet pellets in a fan. Up to three contacts count against one target. |
-| Caster | Wind · Erigor | Storm Shred cuts twice down a narrow lane. |
+| Caster | Ice-Make · Gray | Ice-Make: Shield. Hold for nine ticks for the wider wall. The wall is solid: players and mobs cannot walk through it, and it stops up to two projectiles or enemy spells (tridents bounce off). It lasts 45 ticks. |
+| Caster | Water · Juvia | Water Slicer sweeps a broad lane; the blades cut each foe as they reach it. |
+| Caster | Fire · Macao | Purple Rain arcs five violet bolts in a fan; each lands on the first foe in its lane. Up to three bolts count against one target. |
+| Caster | Wind · Erigor | Storm Shred sends two travelling wind crescents down a narrow lane. |
 | Caster | Lightning · Yuri | A short forward Lightning Magic discharge. |
 | Caster | Earth · Jura | Iron Rock Spikes rise around a visible patch of solid floor and briefly pin mobs. |
-| Holder | Sword Magic · Erza | Heaven’s Wheel: Blumenblatt advances into paired slashes with the bound blade. |
-| Holder | Card Magic · Cana | Thunderbolt’s Fate combines three enchanted cards for one frontal shock. |
+| Holder | Sword Magic · Erza | Heaven’s Wheel: Blumenblatt blitzes up to eight blocks and the swords cut every foe along the path. |
+| Holder | Card Magic · Cana | Thunderbolt’s Fate combines three enchanted cards to call a bolt down on the first foe in the lane, striking everything close to where it lands. |
 | Holder | Guns Magic · Alzack and Bisca | Alzack’s focus releases Tornado Shot. Bisca’s focus locks a visible foe for Homing Shot. They share a cooldown. |
-| Transformation | Beast · Elfman | Beast Arm: Iron Bull enhances one ordinary empty-hand punch. |
-| Transformation | Demon · Mirajane | Enter Satan Soul, then cast Soul Extinctor once while transformed. |
+| Transformation | Beast · Elfman | Beast Arm: Iron Bull powers every empty-hand punch while the form holds. |
+| Transformation | Demon · Mirajane | Enter Satan Soul, then cast Soul Extinctor once while transformed. Its beam ends in a dome blast that hits everything inside. |
+
+Transformations have no timer: they burn 4 Ethernano a second, pause recovery while held, and end at zero or when you press **X**.
 
 Holders receive their school’s bound equipment. With a full inventory, make space and use **/ledger claim**. An operator can replace lost gear with **/ledger recover <player>**. Replacement invalidates the old set. The HUD shows your school, level, Magic Power, Ethernano and Jewel. Guild work trains bound mages. Every eight points adds a level, up to level ten. Direct spell damage scales from 100% to 172%. Range and control duration are fixed.
 

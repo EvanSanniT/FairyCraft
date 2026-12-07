@@ -1,4 +1,5 @@
 {
+  "entity.arcaneguilds.ice_wall": "Ice-Make Wall",
   "key.arcaneguilds.bench_capture": "Capture gallery beats",
   "arcaneguilds.bench.error": "Gallery capture failed: %s",
   "arcaneguilds.bench.saved": "Gallery screenshots saved to %s",
