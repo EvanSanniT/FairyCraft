@@ -12,7 +12,7 @@ public enum School {
             "Gray Fullbuster",
             "Ice-Make",
             "E25 · Gray guards against Juvia.",
-            "Z: three ice lances at one foe. X: an ice wall (hold for wider); solid, holds while Ethernano lasts.",
+            "Move 1: three ice lances at one foe. Move 2: an ice wall (hold for wider); solid, holds while Ethernano lasts.",
             Move.ICE_MAKE_LANCE,
             Move.ICE_MAKE_SHIELD),
     WATER(
@@ -21,7 +21,7 @@ public enum School {
             "Juvia Lockser",
             "Water Magic",
             "E25 · Juvia fights Gray.",
-            "Z: trap one foe in a sphere of water. X: sweep a broad lane with water blades.",
+            "Move 1: trap one foe in a sphere of water. Move 2: sweep a broad lane with water blades.",
             Move.WATER_LOCK,
             Move.WATER_SLICER),
     FIRE(
@@ -30,7 +30,7 @@ public enum School {
             "Macao Conbolt",
             "Purple Flare",
             "E43 · Macao faces Wakaba.",
-            "Z: violet flame bullets at one foe. X: a net of fire traps foes around you.",
+            "Move 1: violet flame bullets at one foe. Move 2: a net of fire traps foes around you.",
             Move.PURPLE_RAIN,
             Move.PURPLE_NET),
     WIND(
@@ -39,7 +39,7 @@ public enum School {
             "Erigor",
             "Wind Magic",
             "E8 · Erigor fights Natsu.",
-            "Z: two cutting wind blades at one foe. X: wind armor turns arrows and throws back attackers.",
+            "Move 1: two cutting wind blades at one foe. Move 2: wind armor turns arrows and throws back attackers.",
             Move.STORM_SHRED,
             Move.STORM_MAIL),
     LIGHTNING(
@@ -48,7 +48,7 @@ public enum School {
             "Yuri Dreyar",
             "Lightning Magic",
             "Zerø E273 · Blue Skull, before the Jade.",
-            "Z: a lightning bolt at one foe. X: four lacrima orbs strike everything in a ring.",
+            "Move 1: a lightning bolt at one foe. Move 2: four lacrima orbs strike everything in a ring.",
             Move.YURI_LIGHTNING_MAGIC,
             Move.THUNDER_PALACE),
     EARTH(
@@ -57,7 +57,7 @@ public enum School {
             "Jura Neekis",
             "Earth Magic",
             "E55 · Jura pins his opponent.",
-            "Z: spikes pin one foe (aim at the ground under it). X: a solid rock wall rises in front of you.",
+            "Move 1: spikes pin one foe (aim at the ground under it). Move 2: a solid rock wall rises in front of you.",
             Move.IRON_ROCK_SPIKES,
             Move.IRON_ROCK_WALL),
     SWORD_MAGIC(
@@ -66,7 +66,7 @@ public enum School {
             "Erza Scarlet",
             "Requip: The Knight",
             "E26 · Heaven’s Wheel against Aria.",
-            "Z: dash and cut one foe with a cross slash. X: blitz up to sixteen blocks, slashing every foe.",
+            "Move 1: dash and cut one foe with a cross slash. Move 2: blitz up to sixteen blocks, slashing every foe.",
             Move.BLACK_WING_MOON_FLASH,
             Move.HEAVENS_WHEEL_BLUMENBLATT),
     CARD_MAGIC(
@@ -75,7 +75,7 @@ public enum School {
             "Cana Alberona",
             "Card Magic",
             "E22 · Cana combines three cards.",
-            "Z: a curve of cards fires a flame burst at one foe. X: three cards call lightning onto a group.",
+            "Move 1: a curve of cards fires a flame burst at one foe. Move 2: three cards call lightning onto a group.",
             Move.EXPLOSION_CARDS,
             Move.THUNDERBOLTS_FATE),
     GUNS_MAGIC(
@@ -93,7 +93,7 @@ public enum School {
             "Elfman Strauss",
             "Caster · Beast Soul Take Over",
             "E24 · Iron Bull arm against Sol.",
-            "Z: an iron arm, bare-handed punches hit hard. X: Lizardman scales shrug off blows. Burn Ethernano, V to end.",
+            "Move 1: an iron arm, bare-handed punches hit hard. Move 2: Lizardman scales shrug off blows. Burn Ethernano, V to end.",
             Move.BEAST_ARM_IRON_BULL,
             Move.BEAST_SOUL_LIZARDMAN),
     DEMON(
@@ -102,7 +102,7 @@ public enum School {
             "Mirajane Strauss",
             "Caster · Satan Soul Take Over",
             "E45 · Mirajane faces Freed.",
-            "X enters Satan Soul (burns Ethernano, V to end). Z then fires one Soul Extinctor.",
+            "Move 2 enters Satan Soul (burns Ethernano, V to end). Move 1 then fires one Soul Extinctor.",
             Move.SOUL_EXTINCTOR,
             Move.SATAN_SOUL);
 

@@ -12,6 +12,9 @@ public final class KitRules {
     private KitRules() {}
 
     /** Every way the school breaks the rule, in plain words; empty when it passes. */
+    /** Starter moves recharge in 1 second at most (Evan, 2026-12-07); Ethernano cost limits spam. */
+    public static final int MAX_STARTER_COOLDOWN = 20;
+
     public static List<String> validate(SchoolDef school, Map<String, MoveDef> moves) {
         List<String> problems = new ArrayList<>();
         if (school.path() == null) problems.add("path must be caster, holder or transformation");
@@ -35,6 +38,8 @@ public final class KitRules {
                     problems.add(m.id() + " in slot 2 must be aoe (max_targets >= 3 and a radius or width) "
                             + "or defensive (shield, wall or armor)");
             }
+            if (m.cooldownTicks() > MAX_STARTER_COOLDOWN)
+                problems.add(m.id() + " cooldown must be at most " + MAX_STARTER_COOLDOWN + " ticks (1 s) for a starter move");
             if (school.path() == SchoolDef.Path.HOLDER && !m.needsItem())
                 problems.add(m.id() + " is a Holder move and must name requires_item");
             if (school.path() == SchoolDef.Path.CASTER && m.needsItem())

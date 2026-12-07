@@ -9,9 +9,9 @@ Last agent: Claude, 2026-12-07. [Plan section 5](docs/magic/codex-implementation
 - When that branch gets new commits, merge them in again (`git fetch origin claude/project-thread-n0aals && git merge FETCH_HEAD`).
 
 ## Step 1.3 status
-Every school now has its two-move kit from plan section 5 (canon names only), with the slot order Evan set (Demon: Z Soul Extinctor, X Satan Soul). No `legacy_kit` is left; `KitRulesTest` checks every school passes, two moves each, slot numbers match.
+Every school now has its two-move kit from plan section 5 (canon names only), with the slot order Evan set (Demon: move 1 Soul Extinctor, move 2 Satan Soul). No `legacy_kit` is left; `KitRulesTest` checks every school passes, two moves each, slot numbers match.
 
-| School | Z (slot 1) | X (slot 2) | New move's server behaviour |
+| School | Move 1 | Move 2 | New move's server behaviour |
 | --- | --- | --- | --- |
 | Ice-Make | **Ice-Make: Lance** (new) | Ice-Make: Shield | Three lances fly to the first foe in the lane (24) and hit on arrival; slowed 2 s |
 | Water | **Water Lock** (new) | Water Slicer | Sphere on the first foe in the lane (20): 3 hits, one a second; mobs pinned, players Slowness IV, 3 s |
@@ -30,6 +30,15 @@ Every school now has its two-move kit from plan section 5 (canon names only), wi
 - Holder items: `School.foci()` lists each needed item once, so Erza still gets one blade and Cana one deck for both moves.
 - Visuals: `fx/KitShapes` (cel + ink + glow like `MoveShapes`), wired in `LedgerEffects` (new `aura` fx phase for Storm Mail follows the mage), `PlayerFormLayer` (Lizardman scales, spines, tail, scaled arm), sounds in `SoundStacks`, poses in `CastFx`, decals in `ImpactFx`, bench timings in `BenchTimeline`, bench previews in `LedgerEffects.benchKit`.
 - GameTests: one `attack()` per new damage move, plus `waterLockHurtsEverySecond`, `stormMailTurnsProjectilesAndThrowsBack`, `lizardmanShrugsOffBlows`, `rockWallStandsThenCrumbles`. Ice and Water tests that meant the old single move now press X (`start2`).
+
+## Cooldown rule (Evan, Dec 7 23:49): starter moves recharge in 1 s at most
+
+`KitRules.MAX_STARTER_COOLDOWN = 20`: a starter move with `cooldown_ticks` above 20 is a kit problem (test `starterCooldownOverOneSecondFails`). Also in AGENTS.md rule 3 and plan 4.4. Applies to the 9 new schools in step 1.4. Later (phase 2) moves may recharge slower.
+
+## Controls (Evan, Dec 7 23:45): Shift + scroll picks, R casts
+- No key per slot any more: hold Shift and turn the wheel to pick a move (`ClientEvents.selected`, wraps over however many slots the school has, so 4 slots later just work); the wheel then does not move the hotbar (Architectury `ClientRawInputEvent.MOUSE_SCROLLED`, interrupted). **R** (`key.arcaneguilds.cast`, default 82) casts the picked move by sending `start<slot>`/`release<slot>`; the server side is unchanged. V leaves a form or the ice wall, K opens the Ledger. The X binding (`cast_slot_2`) is gone.
+- HUD: the picked slot has a gold frame and the R glyph; the other shows ⇧. The action line reads "<move> [R] · Shift+Scroll".
+- Below, older notes that say Z / X mean move 1 / move 2.
 
 ## Next
 1. CI green on this branch (build, JUnit, GameTests, bench on both loaders), then look at the bench sheets for the nine new moves and fix anything that reads wrong.

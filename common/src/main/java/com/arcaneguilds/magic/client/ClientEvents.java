@@ -12,9 +12,9 @@ import net.minecraft.client.*;
 import net.minecraft.client.gui.GuiGraphics;
 
 public final class ClientEvents {
-    // Step 1.2 controls: Z = slot 1 (single-target), X = slot 2 (AoE or defensive), V = leave form.
-    public static final KeyMapping CAST = key("cast", 90),
-            CAST_2 = key("cast_slot_2", 88),
+    // Controls (Evan, 2026-12-07): hold Shift and scroll to pick a move, R casts the picked move,
+    // V leaves a form, K opens the Ledger. No key per slot, so it keeps working with four slots.
+    public static final KeyMapping CAST = key("cast", 82),
             EXIT = key("exit_form", 86),
             LEDGER = key("ledger", 75);
 
@@ -31,6 +31,29 @@ public final class ClientEvents {
     }
 
     static boolean held;
+    /** The picked move slot (0-based); Shift + mouse wheel moves it. */
+    static int selected;
+
+    /**
+     * Shift + wheel cycles the picked move instead of the hotbar. Wheel down goes to the next slot,
+     * up to the previous; it wraps round the slots the school has.
+     */
+    static boolean scroll(Minecraft mc, double amount) {
+        if (mc.player == null || mc.screen != null || amount == 0 || !mc.options.keyShift.isDown()) return false;
+        int slots = slotCount();
+        if (slots <= 1) return false;
+        selected = Math.floorMod(selected + (amount < 0 ? 1 : -1), slots);
+        SpellHud.picked();
+        return true;
+    }
+
+    /** How many move slots the bound school has (two in Phase 1, up to four later). */
+    static int slotCount() {
+        var s = ClientPayloads.state;
+        int n = 0;
+        while (n < 4 && !s.getString("slot" + (n + 1)).isEmpty()) n++;
+        return n;
+    }
     /** The cast key being held (1 or 2), or 0. One cast at a time; the server also spaces casts. */
     private static int heldSlot;
 
@@ -50,18 +73,14 @@ public final class ClientEvents {
             mc.setScreen(new MagicChoiceScreen());
         }
         while (LEDGER.consumeClick()) if (mc.screen == null) mc.setScreen(new MagicChoiceScreen());
+        int slots = slotCount();
+        if (slots > 0 && selected >= slots) selected = 0;
         while (CAST.consumeClick())
             if (mc.screen == null && heldSlot == 0) {
-                ClientPayloads.intent("start1", "");
-                heldSlot = 1;
+                heldSlot = Math.max(1, Math.min(slots, selected + 1));
+                ClientPayloads.intent("start" + heldSlot, "");
             }
-        while (CAST_2.consumeClick())
-            if (mc.screen == null && heldSlot == 0) {
-                ClientPayloads.intent("start2", "");
-                heldSlot = 2;
-            }
-        KeyMapping heldKey = heldSlot == 1 ? CAST : CAST_2;
-        if (heldSlot != 0 && (!heldKey.isDown() || mc.screen != null)) {
+        if (heldSlot != 0 && (!CAST.isDown() || mc.screen != null)) {
             ClientPayloads.intent(mc.screen == null ? "release" + heldSlot : "cancel", "");
             heldSlot = 0;
         }
@@ -73,6 +92,7 @@ public final class ClientEvents {
         LookBench.reset();
         held = false;
         heldSlot = 0;
+        selected = 0;
         ClientPayloads.clear();
     }
 
@@ -93,7 +113,10 @@ public final class ClientEvents {
                 com.arcaneguilds.core.registry.ModRegistry.ROCK_WALL,
                 net.minecraft.client.renderer.entity.NoopRenderer::new);
         KeyMappingRegistry.register(CAST);
-        KeyMappingRegistry.register(CAST_2);
+        dev.architectury.event.events.client.ClientRawInputEvent.MOUSE_SCROLLED.register(
+                (client, amountX, amountY) -> scroll(client, amountY)
+                        ? dev.architectury.event.EventResult.interruptFalse()
+                        : dev.architectury.event.EventResult.pass());
         KeyMappingRegistry.register(EXIT);
         KeyMappingRegistry.register(LEDGER);
         ClientTickEvent.CLIENT_POST.register(ClientEvents::tick);
@@ -116,7 +139,8 @@ public final class ClientEvents {
         Move[] slots = new Move[2];
         int[] cds = new int[2], totals = new int[2], costs = new int[2];
         boolean[] usable = new boolean[2];
-        String[] keys = {glyph(CAST), glyph(CAST_2)};
+        // Only the picked slot casts on the cast key; the other shows the Shift + wheel hint.
+        String[] keys = {selected == 0 ? glyph(CAST) : "⇧", selected == 1 ? glyph(CAST) : "⇧"};
         boolean inForm = LedgerEffects.hasForm(mc.player.getId(), Move.SATAN_SOUL);
         if (school != null) {
             StringBuilder line = new StringBuilder();
@@ -131,12 +155,10 @@ public final class ClientEvents {
                         && (slots[i] != Move.SATAN_SOUL || !inForm)
                         && (slots[i] != Move.BEAST_ARM_IRON_BULL && slots[i] != Move.BEAST_SOUL_LIZARDMAN
                                 || !LedgerEffects.hasForm(mc.player.getId(), slots[i]));
-                if (line.length() > 0) line.append("  ");
-                line.append(slots[i].display().getString()).append(" [").append(keys[i]).append("]");
+                if (i == selected)
+                    line.append(slots[i].display().getString()).append(" [").append(glyph(CAST)).append("]");
             }
-            // A legacy one-move school (until step 1.3) fires its move from either key.
-            if (s.getBoolean("either") && slots[0] != null)
-                line = new StringBuilder(slots[0].display().getString() + " [" + keys[0] + "/" + keys[1] + "]");
+            if (line.length() > 0 && slotCount() > 1) line.append("  ·  Shift+Scroll");
             if (line.length() > 0) action = line.toString();
         }
         int cd = Math.max(cds[0], cds[1]);

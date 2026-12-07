@@ -69,6 +69,7 @@ public class LedgerTests {
                         && Casting.slotMove(PlayerStore.INSTANCE.magic(p), 1) != m
                 ? "start2"
                 : "start1";
+        long cast = p.server.overworld().getGameTime();
         Casting.input(p, start);
         Casting.input(p, start);
         h.assertTrue(PlayerStore.INSTANCE.magic(p).mana() == 100, "No charge during tell");
@@ -88,7 +89,7 @@ public class LedgerTests {
                     var d = PlayerStore.INSTANCE.magic(p);
                     h.assertTrue(
                             d.mana() == 100 - m.cost()
-                                    && d.readyAt(m) > p.server.overworld().getGameTime(),
+                                    && d.readyAt(m) >= cast + m.tell() + m.cooldown(),
                             m + " must pay once and start its own cooldown");
                     h.assertTrue(
                             h.getLevel().getBlockState(feet.below()).is(Blocks.STONE),
@@ -677,10 +678,10 @@ public class LedgerTests {
                     h.assertTrue(zombie.getHealth() < hp, "The scales bite back");
                     float magic = Casting.punch(p, p.damageSources().magic(), 8);
                     h.assertTrue(Math.abs(magic - 6) < .01, "Other damage cut by a quarter: " + magic);
-                    // Iron Bull from the other key swaps the form.
-                    Casting.input(p, "start1");
+                    // Iron Bull, the other move, swaps the form (after the 6-tick gap between casts).
+                    h.runAfterDelay(MagicData.CAST_GAP, () -> Casting.input(p, "start1"));
                     h.runAfterDelay(
-                            Move.BEAST_ARM_IRON_BULL.tell() + 2,
+                            MagicData.CAST_GAP + Move.BEAST_ARM_IRON_BULL.tell() + 2,
                             () -> {
                                 h.assertTrue(Casting.inForm(p, Move.BEAST_ARM_IRON_BULL), "Swapped to Iron Bull");
                                 h.succeed();

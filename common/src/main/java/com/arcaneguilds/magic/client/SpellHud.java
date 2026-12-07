@@ -48,8 +48,9 @@ final class SpellHud {
     }
 
     /**
-     * Both slots with their own key, cost and cooldown sweep (step 1.2: Z fires slot 1, X slot 2).
-     * A slot is lit while it can be cast; an empty slot shows a dim padlock.
+     * Both slots with cost and cooldown sweep. The picked slot (Shift + wheel) wears a gold frame
+     * and the cast key's glyph; R casts it. A slot is lit while it can be cast; an empty slot shows
+     * a dim padlock.
      */
     static void draw(GuiGraphics g, School school, Move[] slots, int[] cooldowns, int[] totals, int[] costs,
                      boolean[] usable, float mana, float max, String[] keys) {
@@ -66,6 +67,14 @@ final class SpellHud {
             int sx = x + i * (SLOT + GAP);
             if (slots[i] == null) padlock(g, sx, y);
             else {
+                if (i == ClientEvents.selected) {
+                    // The picked move: a gold frame round the slot, brighter just after a pick.
+                    int gold = now < pickedUntil ? 0xFFFFF0B0 : 0xFFE8B84A;
+                    g.fill(sx - 2, y - 2, sx + SLOT + 2, y, gold);
+                    g.fill(sx - 2, y + SLOT, sx + SLOT + 2, y + SLOT + 2, gold);
+                    g.fill(sx - 2, y, sx, y + SLOT, gold);
+                    g.fill(sx + SLOT, y, sx + SLOT + 2, y + SLOT, gold);
+                }
                 flashUntil = flashes[i];
                 slot(g, sx, y, slots[i], usable[i] && cooldowns[i] <= 0, cooldowns[i], totals[i], costs[i], fx,
                         keys[i], now);
@@ -75,6 +84,13 @@ final class SpellHud {
     }
 
     private static final long[] flashes = new long[2];
+    private static long pickedUntil;
+
+    /** A move was just picked with Shift + wheel: its frame flashes briefly. */
+    static void picked() {
+        var mc = Minecraft.getInstance();
+        if (mc.level != null) pickedUntil = mc.level.getGameTime() + 4;
+    }
     private static final int[] lastCooldowns = new int[2];
 
     private static void slot(GuiGraphics g, int x, int y, Move m, boolean active, int cooldown, int total, int costValue,

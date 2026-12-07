@@ -18,7 +18,7 @@ class KitRulesTest {
     private static final String S = "test:school";
 
     private static MoveDef move(String id, int slot, MoveRole role, MoveShape shape, int maxTargets, double radius) {
-        return new MoveDef(id, S, slot, role, shape, false, 4, 16, 60, 9, 12, radius, maxTargets, List.of(), null, id);
+        return new MoveDef(id, S, slot, role, shape, false, 4, 16, 20, 9, 12, radius, maxTargets, List.of(), null, id);
     }
 
     private static final MoveDef BOLT = move("test:bolt", 1, MoveRole.SINGLE_TARGET, MoveShape.BOLT, 1, 0);
@@ -43,6 +43,15 @@ class KitRulesTest {
     @Test
     void singleTargetPlusDefensivePasses() {
         assertEquals(List.of(), KitRules.validate(caster("test:bolt", "test:wall"), all(BOLT, WALL)));
+    }
+
+    @Test
+    void starterCooldownOverOneSecondFails() {
+        var slow = new MoveDef("test:bolt", S, 1, MoveRole.SINGLE_TARGET, MoveShape.BOLT, false, 4, 16, 21, 9, 12, 0, 1,
+                List.of(), null, "test:bolt");
+        var problems = KitRules.validate(caster("test:bolt", "test:burst"), all(slow, BURST));
+        assertEquals(1, problems.size(), problems.toString());
+        assertTrue(problems.get(0).contains("20 ticks"), problems.toString());
     }
 
     @Test
@@ -79,7 +88,7 @@ class KitRulesTest {
     void holderMovesNeedAnItemAndCasterMovesMustNot() {
         var holder = new SchoolDef(S, SchoolDef.Path.HOLDER, false, List.of("test:bolt", "test:burst"), false);
         assertFalse(KitRules.validate(holder, all(BOLT, BURST)).isEmpty());
-        var itemBolt = new MoveDef("test:bolt", S, 1, MoveRole.SINGLE_TARGET, MoveShape.BOLT, false, 4, 16, 60, 9,
+        var itemBolt = new MoveDef("test:bolt", S, 1, MoveRole.SINGLE_TARGET, MoveShape.BOLT, false, 4, 16, 20, 9,
                 12, 0, 1, List.of("test:deck"), null, "x");
         assertFalse(KitRules.validate(caster("test:bolt", "test:burst"), all(itemBolt, BURST)).isEmpty());
     }
