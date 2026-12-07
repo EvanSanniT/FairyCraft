@@ -37,7 +37,7 @@ class MagicPersistenceTest {
                 copy.school == d.school
                         && copy.pending == 2
                         && copy.mana() == 81
-                        && copy.ready == 1072
+                        && copy.ready == 1000 + Move.TORNADO_SHOT.cooldown()
                         && copy.jewel() == 319,
                 "Restart and migration retry");
     }
