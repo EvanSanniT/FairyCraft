@@ -1,6 +1,6 @@
 # Spells work like they look (Evan, 2026-12-07)
 
-Goal: every move's gameplay matches its visuals (Evan: "ice make shield needs to act like a shield where you cant run through it ... thats for all spells"). Also, per Evan the same day: transformations burn Ethernano while held (like DBC forms burn Ki), and Heaven's Wheel blitzes further.
+Goal: every move's gameplay matches its visuals (Evan: "ice make shield needs to act like a shield where you cant run through it ... thats for all spells"). Also, per Evan the same day: transformations burn Ethernano while held (like DBC forms burn Ki), Heaven's Wheel blitzes further, every spell reaches much further, and Iron Rock Spikes are taller and stand longer.
 Branch `claude/project-thread-n0aals` from `main` @ 626db36 (0.8.2). Not a numbered plan step. Nothing merged; merging and releases need Evan's yes.
 
 **Last agent:** Claude, 2026-12-07.
@@ -15,17 +15,21 @@ Branch `claude/project-thread-n0aals` from `main` @ 626db36 (0.8.2). Not a numbe
 | Purple Rain | 5 bolts arc and land at their lane's end after 9 ticks | Instant pierce along straight lanes; bolts drawn landing behind the foe | Each bolt lands on the first foe in its lane (or lane end); damage applied 8 ticks later as it lands |
 | Thunderbolt's Fate | Bolt from the sky onto the lane's end | Hit everything along the lane from the caster, nothing at the strike point | Bolt lands on the first foe in the lane (width 1.1) or the lane end; hits all foes within 1.3 of the strike point |
 | Soul Extinctor | Beam plus a 2.6-radius dome at its end | Beam only | Beam plus dome blast (2.6) at the end, each foe once |
-| Iron Rock Spikes | Ring of spikes ~1 block out, ~1.5 high | Box ±1.25, 1.8 below the floor too | Box ±1.15, from 0.2 below to 1.6 above the floor |
-| Heaven's Wheel | Swords fan down the lane | 3-block dash then a 2.2 slash | Evan: longer blitz. Dash up to 8 blocks (range 3 → 8); swords sweep the whole path in 4 ticks and cut every foe on it |
+| Iron Rock Spikes | Ring of spikes ~1 block out, ~1.5 high, 16 ticks | Box ±1.25, 1.8 below the floor too | Evan: bigger and longer. 9 spikes 2.1–3.2 tall in a 1.25–1.55 ring, stand 36 ticks (`SPIKES_TICKS`); hit box ±1.6, 0.2 below to 3 above the floor; mobs pinned for the hold |
+| Heaven's Wheel | Swords fan down the lane | 3-block dash then a 2.2 slash | Evan: longer blitz. Dash up to 16 blocks (range 3 → 16); swords sweep the whole path in 4 ticks and cut every foe on it |
 | Beast Arm: Iron Bull | Gauntlet stays on | One powered punch then form ends (or 6 s) | Every bare-handed punch powered (scaled by swing charge) while the form holds |
 | Satan Soul / Iron Bull | Form | 7 s / 6 s timer | Evan chose: no timer, burn 4 Ethernano/s (`Casting.FORM_DRAIN`), no regen while held, drop at 0 or X (X now ends either form). Client keeps form tracks up to 24000 ticks |
 | Lightning Magic, Tornado Shot, Homing Shot | | Already matched | Only: stop at enemy ice walls |
+
+## Ranges (Evan: "much longer")
+Water Slicer 11→24, Purple Rain 8→20, Storm Shred 13→28, Lightning 9→24, Iron Rock Spikes 8→20 (aim and lock too), Blumenblatt 3→16, Thunderbolt's Fate 10→24, Tornado Shot 12→28, Homing Shot 14→32, Soul Extinctor 10→28. Speeds kept near 2 blocks a tick: sweeps `SpellGeometry.sweepTicks(len)` (6–14 ticks), Purple Rain lands at 11 ticks (drawn over 12), Tornado flies 14 ticks, Homing 4–16 by distance. Clients draw the same ticks from the server's messages; bench timings follow the constants.
 
 ## Done
 - Code: `Casting` (sweeps, landings, walls, blasts, form drain), `IceWallPart` (entity), `SpellGeometry` (pure math + `SpellGeometryTest`), `ModRegistry.ICE_WALL` (entity type, not saved), `NoopRenderer` registered in `ClientEvents`, `MagicData.drain`, `LedgerEffects` form clamp, school blurbs, README.
 - GameTests: new `shieldStopsMobsAndPlayers`, `shieldColumnsGoWhenItEnds`, `shieldStopsEnemySpells`, `formsBurnEthernanoUntilEmpty`, `beastPunchesWhileFormHolds` (replaces `beastConsumesOnePunch`); `oneSoulExtinctor` allows for drain.
 
 ## Tests
+- CI run 47941206416 @ 79d5519 (before the range/spikes change): build + JUnit ✓, NeoForge GameTests ✓, benches pending.
 - The cloud sandbox cannot reach the Maven repositories, so nothing was compiled locally. CI (`ci.yml`, workflow_dispatch on this branch) is the build of record; see the latest run.
 
 ## Next

@@ -198,9 +198,9 @@ public final class Casting {
     }
 
     private static Vec3 ground(ServerPlayer p) {
-        LivingEntity e = lock(p, 8);
+        LivingEntity e = lock(p, Move.IRON_ROCK_SPIKES.range);
         Vec3 a = e == null ? p.getEyePosition() : e.position().add(0, 0.65, 0);
-        Vec3 b = e == null ? a.add(p.getLookAngle().scale(8)) : a.add(0, -2, 0);
+        Vec3 b = e == null ? a.add(p.getLookAngle().scale(Move.IRON_ROCK_SPIKES.range)) : a.add(0, -2, 0);
         var hit =
                 p.level()
                         .clip(
@@ -301,7 +301,7 @@ public final class Casting {
                         || !p.hasLineOfSight(t.target)
                         || p.distanceTo(t.target) > m.range + 1)) return;
         if (t.floor != null
-                && (p.getEyePosition().distanceTo(t.floor) > 9
+                && (p.getEyePosition().distanceTo(t.floor) > m.range + 1
                         || clip(p, p.getEyePosition(), t.floor).distanceTo(t.floor) > 0.1
                         || p.level()
                                 .getBlockState(BlockPos.containing(t.floor.add(0, -0.03, 0)))
@@ -326,7 +326,7 @@ public final class Casting {
             forms.put(p, new Form(m, Long.MAX_VALUE));
             fx(p, m, "form", a, a.add(dir), FORM_TICKS, 1);
         } else if (m == Move.IRON_ROCK_SPIKES) {
-            fx(p, m, "strike", t.floor, t.floor.add(0, 1, 0), 16, 1);
+            fx(p, m, "strike", t.floor, t.floor.add(0, 1, 0), SpellGeometry.SPIKES_TICKS, 1);
             for (var e :
                     p.level()
                             .getEntitiesOfClass(
@@ -340,7 +340,7 @@ public final class Casting {
                                             t.floor.z + SpellGeometry.SPIKES_RADIUS),
                                     e -> enemy(p, e) && p.hasLineOfSight(e))) {
                 if (hit(p, m, e, m.damage) && !(e instanceof ServerPlayer))
-                    pins.put(e, new Pin(e.position(), time + 16));
+                    pins.put(e, new Pin(e.position(), time + SpellGeometry.SPIKES_TICKS));
             }
         } else if (m == Move.HEAVENS_WHEEL_BLUMENBLATT) {
             // A speed blitz (Evan): the mage darts up to `range` blocks down the lane, through
@@ -374,12 +374,12 @@ public final class Casting {
             }
             var queue = landings.computeIfAbsent(p, k -> new ArrayList<>());
             contacts.forEach((e, n) ->
-                    queue.add(new Landing(m, e, Math.min(n, 3) * m.damage, time + SpellGeometry.RAIN_TICKS)));
+                    queue.add(new Landing(m, e, Math.min(n, 3) * m.damage, time + SpellGeometry.RAIN_TICKS - 1)));
         } else if (m == Move.TORNADO_SHOT || m == Move.HOMING_SHOT || m == Move.STORM_SHRED) {
             flights.put(p, new Flight(m, a, dir, t.target, time));
             if (m == Move.STORM_SHRED) sweep(p, m, a, a.add(dir.scale(m.range)), STORM_WIDTH, m.damage, time);
         } else if (m == Move.WATER_SLICER) {
-            // The three blades sweep down the lane over SWEEP_TICKS; each foe is cut as they reach it.
+            // The three blades sweep down the lane (about 2 blocks a tick); each foe is cut as they reach it.
             sweep(p, m, a, a.add(dir.scale(m.range)), 1.45, m.damage, time);
         } else if (m == Move.THUNDERBOLTS_FATE) {
             fate(p, m, a, dir);
@@ -420,9 +420,9 @@ public final class Casting {
     /** How long the client keeps a form drawn per message; the server re-sends before it runs out. */
     private static final int FORM_TICKS = 24000;
 
-    /** Starts a sweeping strike: drawn and resolved over SWEEP_TICKS from a to the lane's end. */
+    /** Starts a sweeping strike: drawn and resolved over the same ticks from a to the lane's end. */
     private static void sweep(ServerPlayer p, Move m, Vec3 a, Vec3 b, double width, int damage, long time) {
-        sweep(p, m, a, b, width, damage, time, SpellGeometry.SWEEP_TICKS);
+        sweep(p, m, a, b, width, damage, time, -1);
     }
 
     /** Heaven's Wheel's swords cross the whole blitz in this many ticks. */
@@ -431,6 +431,7 @@ public final class Casting {
     private static void sweep(ServerPlayer p, Move m, Vec3 a, Vec3 b, double width, int damage, long time,
                               int ticks) {
         Vec3 end = lane(p, a, b);
+        if (ticks < 0) ticks = SpellGeometry.sweepTicks(a.distanceTo(end));
         fx(p, m, "strike", a, end, ticks, width);
         var s = new Sweep(m, a, end, width, damage, time, ticks,
                 Collections.newSetFromMap(new IdentityHashMap<>()));
@@ -507,7 +508,10 @@ public final class Casting {
             flights.remove(p);
             return;
         }
-        int duration = f.move == Move.HOMING_SHOT ? 10 : 8;
+        // About two blocks a tick: a homing shot at a near foe arrives sooner than one at range.
+        int duration = f.move == Move.HOMING_SHOT
+                ? (int) Math.clamp(Math.round(f.origin.distanceTo(body(f.target)) / 2), 4, SpellGeometry.HOMING_TICKS)
+                : SpellGeometry.TORNADO_TICKS;
         Vec3 a = flightPoint(f, step - 1, duration),
                 next = flightPoint(f, step, duration),
                 b = lane(p, a, next);

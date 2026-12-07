@@ -647,7 +647,8 @@ public final class LedgerEffects {
             duration = 10;
         }
         if (!tell && (move == Move.TORNADO_SHOT || move == Move.HOMING_SHOT)) {
-            int flight = move == Move.TORNADO_SHOT ? 8 : 10;
+            int flight = move == Move.TORNADO_SHOT ? com.arcaneguilds.magic.SpellGeometry.TORNADO_TICKS
+                    : com.arcaneguilds.magic.SpellGeometry.HOMING_TICKS;
             for (int step = Math.max(1, elapsed - 2);
                     step <= Math.min(flight, elapsed + 1);
                     step++) {

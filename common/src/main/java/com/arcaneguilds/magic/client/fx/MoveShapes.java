@@ -394,24 +394,26 @@ public final class MoveShapes {
      * the hold.
      */
     public static void rockSpikes(FxTarget out, Frame fr, double age, double life, int light) {
-        double rise = HeroShapes.snap(age, 3), sink = age < life - 4 ? 1 : Math.max(0, (life - age) / 4);
+        // Evan (2026-12-07): taller, bigger spikes that stand longer. They cage a 1.6-block ring up
+        // to 3 blocks high, matching the server's hit area (SpellGeometry.SPIKES_*).
+        double rise = HeroShapes.snap(age, 4), sink = age < life - 6 ? 1 : Math.max(0, (life - age) / 6);
         double k = rise * sink;
         if (k <= .01) return;
         FxMesh spike = Primitives.crystal(1, .5, 5);
-        for (int i = 0; i < 7; i++) {
-            double a = i * Math.PI * 2 / 7 + hash(i, 1) * .4, rad = .85 + .2 * hash(i, 2);
-            double h = (.95 + .5 * hash(i, 3)) * k, w = .3 + .12 * hash(i, 4);
-            fr.at(Math.cos(a) * rad, -.15, Math.sin(a) * rad, A);
+        for (int i = 0; i < 9; i++) {
+            double a = i * Math.PI * 2 / 9 + hash(i, 1) * .35, rad = 1.25 + .3 * hash(i, 2);
+            double h = (2.1 + 1.1 * hash(i, 3)) * k, w = .5 + .2 * hash(i, 4);
+            fr.at(Math.cos(a) * rad, -.2, Math.sin(a) * rad, A);
             // Lean inward over the target.
-            fr.dir(-Math.cos(a) * .45, 1, -Math.sin(a) * .45, Z);
+            fr.dir(-Math.cos(a) * .4, 1, -Math.sin(a) * .4, Z);
             norm(Z);
             POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).roll(hash(i, 5) * 6).scale(w, w * .85, h);
             cel(out, spike, Materials.EARTH, i % 2 == 0 ? Materials.EARTH.lit() : 0xB98252, light, false);
         }
         // Rubble chunks at the base.
         FxMesh chunk = Primitives.sphere(1, 0);
-        for (int i = 0; i < 5; i++) {
-            double a = i * 1.3 + .4, rad = .55 + .5 * hash(i, 6), s = (.1 + .08 * hash(i, 7)) * k;
+        for (int i = 0; i < 7; i++) {
+            double a = i * 1.3 + .4, rad = .8 + .8 * hash(i, 6), s = (.16 + .12 * hash(i, 7)) * k;
             fr.at(Math.cos(a) * rad, -.05, Math.sin(a) * rad, A);
             POSE.origin(A[0], A[1], A[2]).aim(0, 0, 1).roll(i).scale(s);
             cel(out, chunk, Materials.EARTH, 0x8E6A44, light, false);

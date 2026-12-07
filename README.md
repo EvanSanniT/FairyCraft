@@ -21,8 +21,8 @@ The Ledger opens on first join. Browse a tab, select a school, preview its techn
 | Caster | Fire · Macao | Purple Rain arcs five violet bolts in a fan; each lands on the first foe in its lane. Up to three bolts count against one target. |
 | Caster | Wind · Erigor | Storm Shred sends two travelling wind crescents down a narrow lane. |
 | Caster | Lightning · Yuri | A short forward Lightning Magic discharge. |
-| Caster | Earth · Jura | Iron Rock Spikes rise around a visible patch of solid floor and briefly pin mobs. |
-| Holder | Sword Magic · Erza | Heaven’s Wheel: Blumenblatt blitzes up to eight blocks and the swords cut every foe along the path. |
+| Caster | Earth · Jura | Iron Rock Spikes raise a tall cage of stone around a visible patch of floor up to 20 blocks away and pin mobs for almost two seconds. |
+| Holder | Sword Magic · Erza | Heaven’s Wheel: Blumenblatt blitzes up to sixteen blocks and the swords cut every foe along the path. |
 | Holder | Card Magic · Cana | Thunderbolt’s Fate combines three enchanted cards to call a bolt down on the first foe in the lane, striking everything close to where it lands. |
 | Holder | Guns Magic · Alzack and Bisca | Alzack’s focus releases Tornado Shot. Bisca’s focus locks a visible foe for Homing Shot. They share a cooldown. |
 | Transformation | Beast · Elfman | Beast Arm: Iron Bull powers every empty-hand punch while the form holds. |

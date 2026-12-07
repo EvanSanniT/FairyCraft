@@ -60,7 +60,7 @@ public enum School {
             "Erza Scarlet",
             "Sword Magic",
             "E26 · Heaven’s Wheel against Aria.",
-            "Blitz up to eight blocks and slash every foe on the way.",
+            "Blitz up to sixteen blocks and slash every foe on the way.",
             Move.HEAVENS_WHEEL_BLUMENBLATT),
     CARD_MAGIC(
             Path.HOLDER,

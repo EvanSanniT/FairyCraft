@@ -8,16 +8,21 @@ package com.arcaneguilds.magic;
 public final class SpellGeometry {
     private SpellGeometry() {}
 
-    /** Ticks a sweeping strike (Water Slicer, Storm Shred) takes to reach the end of its lane; the client draws it over the same ticks. */
+    /** Ticks a sweeping strike (Water Slicer, Storm Shred) takes for a 20-block lane; the client draws it over the same ticks. */
     public static final int SWEEP_TICKS = 10;
+    /** Ticks Tornado Shot and Homing Shot fly (ranges 28 and 32: about two blocks a tick). */
+    public static final int TORNADO_TICKS = 14, HOMING_TICKS = 16;
+    /** How long Iron Rock Spikes stand (and pin mobs), drawn for the same ticks. */
+    public static final int SPIKES_TICKS = 36;
+
     /** Ticks before Purple Rain's bolts land; the client arcs them over the same ticks. */
-    public static final int RAIN_TICKS = 9;
+    public static final int RAIN_TICKS = 12;
     /** Soul Extinctor's dome at the end of the beam: the client draws it 2.6 blocks across at its widest. */
     public static final double DOME_RADIUS = 2.6;
     /** Thunderbolt's Fate: the bolt from the sky and its burst hit this far round where it lands. */
     public static final double FATE_RADIUS = 1.3;
-    /** Iron Rock Spikes: the ring of spikes reaches about a block out and 1.5 up from the floor. */
-    public static final double SPIKES_RADIUS = 1.15, SPIKES_HEIGHT = 1.6;
+    /** Iron Rock Spikes: the ring of spikes reaches about 1.6 blocks out and up to 3 above the floor. */
+    public static final double SPIKES_RADIUS = 1.6, SPIKES_HEIGHT = 3;
 
     /**
      * Sideways offsets of the solid columns along an ice wall {@code 2 * radius} wide, columns
@@ -39,6 +44,11 @@ public final class SpellGeometry {
         if (from == to || from > 0 && to > 0 || from < 0 && to < 0) return -1;
         if (from == 0) return 0;
         return from / (from - to);
+    }
+
+    /** Ticks a sweep takes down a lane {@code length} blocks long: about two blocks a tick. */
+    public static int sweepTicks(double length) {
+        return (int) Math.clamp(Math.round(length / 2), 6, 14);
     }
 
     /** How far down its lane a sweep has travelled after {@code age} ticks, as a fraction 0..1. */
