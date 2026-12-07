@@ -74,8 +74,8 @@ Branch naming, labels and review rules are in [CONTRIBUTING.md](CONTRIBUTING.md)
 
 Use a Java 21 JDK and the checked-in wrapper. Run `./gradlew build` (Windows: `gradlew.bat build`). The build runs the common JUnit tests and checks that the shared module has no loader imports. The two installable artifacts are:
 
-- `fabric/build/libs/arcaneguilds-fabric-0.8.1.jar`
-- `neoforge/build/libs/arcaneguilds-neoforge-0.8.1.jar`
+- `fabric/build/libs/arcaneguilds-fabric-0.8.2.jar`
+- `neoforge/build/libs/arcaneguilds-neoforge-0.8.2.jar`
 
 Use the JAR matching your loader with Architectury API 13.0.8 for that loader. Fabric also requires Fabric API 0.116.19+1.21.1. Each player and server should use matching builds. Registry IDs, the schema-1 attachment, Ledger controls and the existing guild jobs carry forward from 0.8.0.
 
