@@ -183,22 +183,23 @@ public class LedgerTests {
         mob.setNoGravity(true);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, mob.getBoundingBox().getCenter());
         float hp = mob.getHealth();
-        Casting.input(p, "start");
+        // Evan: the transformation is the second spell. X enters Satan Soul, Z fires Soul Extinctor.
+        Casting.input(p, "start2");
         h.runAfterDelay(
                 14,
                 () -> {
                     var d = PlayerStore.INSTANCE.magic(p);
                     h.assertTrue(d.mana() == 78 && mob.getHealth() == hp, "Entry has its own cost");
-                    Casting.input(p, "start2");
-                    Casting.input(p, "start2");
+                    Casting.input(p, "start1");
+                    Casting.input(p, "start1");
                     h.runAfterDelay(
                             14,
                             () -> {
                                 h.assertTrue(
                                         d.mana() == 65 && mob.getHealth() == hp - 8,
                                         "Finisher released exactly once");
-                                Casting.input(p, "start2");
-                                Casting.input(p, "start2");
+                                Casting.input(p, "start1");
+                                Casting.input(p, "start1");
                                 h.runAfterDelay(
                                         15,
                                         () -> {

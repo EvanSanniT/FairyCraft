@@ -93,7 +93,7 @@ public enum School {
             "Mirajane Strauss",
             "Caster · Satan Soul Take Over",
             "E45 · Mirajane faces Freed.",
-            "Enter Satan Soul. Cast again for one Soul Extinctor.",
+            "Slot 2 enters Satan Soul. Slot 1 then fires one Soul Extinctor.",
             Move.SATAN_SOUL,
             Move.SOUL_EXTINCTOR);
 
