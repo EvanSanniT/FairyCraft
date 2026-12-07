@@ -27,6 +27,12 @@ public enum Move {
     /** The 0.8.1 numbers; the server uses the loaded data ({@link MagicKits}) when it has it. */
     public final int cost, cooldown, tell, range, damage;
 
+    /** The built-in move with this id ("arcaneguilds:water_slicer"), or null. */
+    public static Move byId(String id) {
+        for (Move m : values()) if (m.id.equals(id)) return m;
+        return null;
+    }
+
     public com.arcaneguilds.magic.kit.MoveDef def() {
         return MagicKits.def(this);
     }

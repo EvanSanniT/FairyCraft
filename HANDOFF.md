@@ -19,10 +19,13 @@ Last agent: Claude, 2026-12-07. [Plan section 4](docs/magic/codex-implementation
 - Save schema 2 (`MagicData`): a cooldown per move (`move_ready`) plus a 6-tick gap between any two casts; schema 1 saves keep school, Ethernano, training, Jewel and defense, and per-move cooldowns start at 0. `MagicPersistenceTest.schemaOneSaveMovesToPerMoveCooldowns`.
 - Clients don't need the catalog yet: visuals key off the `Move` enum and fx packets carry durations. The HUD will get per-slot cost and cooldown through the existing state sync (no new packet, protocol stays 8).
 
+- Controls: Z = slot 1, X = slot 2 (new key `cast_slot_2`), V = leave Satan Soul (was X; players who rebound it keep their binding), K = Ledger. Intents `start1/start2/release1/release2` (old `start/release` still mean slot 1). `Casting.slotMove(data, slot)` picks the move from the data; a legacy one-move school fires it from either key. Demon: Z enters Satan Soul, X fires Soul Extinctor while in form.
+- Holder items: `requires_item` may list several items; Guns Magic's two foci each fire both moves.
+- HUD: both slots with their own key, cost and cooldown sweep from the state sync (`slot1/2`, `cost1/2`, `cd1/2`, `cdt1/2`, `either`). A legacy school shows its move once with "[Z/X]".
+- GameTests updated for the slots (Demon finisher on X, Guns swap test drops to a plain stack, `attack()` picks the move's key and checks its own cooldown).
+
 ## Next, in order
-1. (done: reload listener, data-driven numbers, per-move cooldowns, schema 2)
-2. CI check of the above (first commit that touches game code).
-3. Controls: Z = slot 1, X = slot 2, V = leave form (was X), K = Ledger. Legacy schools: both keys cast the one move. 6-tick gap between any two casts. HUD shows both slots.
+1. CI check of the controls commit.
 5. Split `Casting` into `CastController` + shape handlers + `FormController`.
 6. GameTests: each slot of each school on a dummy (damage, targets, cooldown); 0.8.0 player file loads.
 

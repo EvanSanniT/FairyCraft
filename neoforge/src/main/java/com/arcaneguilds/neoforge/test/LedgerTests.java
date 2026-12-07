@@ -63,11 +63,16 @@ public class LedgerTests {
         h.getLevel().setBlockAndUpdate(feet.below(), Blocks.STONE.defaultBlockState());
         p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
         float hp = target.getHealth();
-        Casting.input(p, "start");
-        Casting.input(p, "start");
+        // Step 1.2: each move has its own key (slot 1 = Z, slot 2 = X).
+        String start = Casting.slotMove(PlayerStore.INSTANCE.magic(p), 2) == m
+                        && Casting.slotMove(PlayerStore.INSTANCE.magic(p), 1) != m
+                ? "start2"
+                : "start1";
+        Casting.input(p, start);
+        Casting.input(p, start);
         h.assertTrue(PlayerStore.INSTANCE.magic(p).mana() == 100, "No charge during tell");
         h.runAfterDelay(
-                m.tell + 13,
+                m.tell() + 13,
                 () -> {
                     h.assertTrue(
                             target.getHealth() < hp,
@@ -80,9 +85,9 @@ public class LedgerTests {
                                     + target.position());
                     var d = PlayerStore.INSTANCE.magic(p);
                     h.assertTrue(
-                            d.mana() == 100 - m.cost
-                                    && d.ready > p.server.overworld().getGameTime(),
-                            m + " must pay once and share school cooldown");
+                            d.mana() == 100 - m.cost()
+                                    && d.readyAt(m) > p.server.overworld().getGameTime(),
+                            m + " must pay once and start its own cooldown");
                     h.assertTrue(
                             h.getLevel().getBlockState(feet.below()).is(Blocks.STONE),
                             "Floor preserved");
@@ -184,16 +189,16 @@ public class LedgerTests {
                 () -> {
                     var d = PlayerStore.INSTANCE.magic(p);
                     h.assertTrue(d.mana() == 78 && mob.getHealth() == hp, "Entry has its own cost");
-                    Casting.input(p, "start");
-                    Casting.input(p, "start");
+                    Casting.input(p, "start2");
+                    Casting.input(p, "start2");
                     h.runAfterDelay(
                             14,
                             () -> {
                                 h.assertTrue(
                                         d.mana() == 65 && mob.getHealth() == hp - 8,
                                         "Finisher released exactly once");
-                                Casting.input(p, "start");
-                                Casting.input(p, "start");
+                                Casting.input(p, "start2");
+                                Casting.input(p, "start2");
                                 h.runAfterDelay(
                                         15,
                                         () -> {
@@ -223,8 +228,9 @@ public class LedgerTests {
         p.getInventory().setItem(1, ItemStack.EMPTY);
         ModNetwork.claim(p);
         ModNetwork.claim(p);
-        Casting.input(p, "start");
-        p.getInventory().selected = 1;
+        // Tornado Shot is slot 2. Either Guns focus fires it, so swap to a plain stack mid-tell.
+        Casting.input(p, "start2");
+        p.getInventory().selected = 2;
         h.runAfterDelay(
                 10,
                 () -> {

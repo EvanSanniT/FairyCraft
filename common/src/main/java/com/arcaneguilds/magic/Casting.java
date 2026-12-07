@@ -174,20 +174,33 @@ public final class Casting {
             if (f != null && f.move == Move.SATAN_SOUL) clear(p);
             return;
         }
-        if (action.equals("release")) {
+        if (action.startsWith("release")) {
             if (hold != null && hold.move == Move.ICE_MAKE_SHIELD) commit(p, hold);
             return;
         }
-        if (!action.equals("start") || hold != null || !d.hasChosen()) return;
-        Move m = d.school.moves.getFirst();
-        if (f != null && f.move == Move.SATAN_SOUL) {
-            if (f.spent) {
-                clear(p);
+        if (!action.startsWith("start") || hold != null || !d.hasChosen()) return;
+        int slot = action.equals("start2") ? 2 : 1;
+        Move m = slotMove(d, slot);
+        if (m == null) {
+            hint(p, MagicKits.catalog().isEnabled(d.school.id) || MagicKits.catalog().schools().isEmpty()
+                    ? "Nothing is bound to that slot yet."
+                    : "This magic is turned off on this server.");
+            return;
+        }
+        boolean inSatanSoul = f != null && f.move == Move.SATAN_SOUL;
+        if (m == Move.SOUL_EXTINCTOR) {
+            if (!inSatanSoul) {
+                hint(p, "Enter Satan Soul first.");
                 return;
             }
-            m = Move.SOUL_EXTINCTOR;
-        } else if (d.school == School.GUNS_MAGIC && ModNetwork.owns(p, Move.HOMING_SHOT))
-            m = Move.HOMING_SHOT;
+            if (f.spent) {
+                hint(p, "Soul Extinctor is spent. Leave Satan Soul to recover.");
+                return;
+            }
+        } else if (m == Move.SATAN_SOUL && inSatanSoul) {
+            hint(p, "Already in Satan Soul.");
+            return;
+        }
         if (!ModNetwork.owns(p, m)) {
             hint(p, "Hold your bound focus. Use /ledger claim for pending equipment.");
             return;
@@ -219,6 +232,27 @@ public final class Casting {
                 m.tell(),
                 1);
         // Players nearby play the move's layered windup sound from the tell message.
+    }
+
+    /**
+     * The move a cast key fires: the school's starter for that slot from the loaded data. A legacy
+     * school with one move (until step 1.3) fires it from either key. Null when the school is
+     * disabled by the kit rule or the slot is empty.
+     */
+    public static Move slotMove(MagicData d, int slot) {
+        if (d.school == null) return null;
+        var catalog = MagicKits.catalog();
+        var school = catalog.schools().get(d.school.id);
+        if (school == null) {
+            // Before the first data load (and in unit tests): the 0.8.x order.
+            var moves = d.school.moves;
+            return moves.size() == 1 ? moves.getFirst() : slot <= moves.size() ? moves.get(slot - 1) : null;
+        }
+        if (!catalog.isEnabled(d.school.id)) return null;
+        var def = catalog.starter(d.school.id, slot);
+        if (def == null && school.legacyKit() && school.starterMoves().size() == 1)
+            def = catalog.move(school.starterMoves().getFirst());
+        return def == null ? null : Move.byId(def.id());
     }
 
     private static void commit(ServerPlayer p, Tell t) {

@@ -102,7 +102,8 @@ public final class ModNetwork {
                                         }
                                         case "state" -> send(p, false, true);
                                         case "claim" -> claim(p);
-                                        case "start", "release", "cancel", "exit" -> {
+                                        case "start", "start1", "start2", "release", "release1", "release2",
+                                                "cancel", "exit" -> {
                                             if (m.revision == d.revision)
                                                 Casting.input(p, m.action);
                                         }
@@ -125,14 +126,27 @@ public final class ModNetwork {
         sync(p);
     }
 
+    /**
+     * Holder moves need one of their items in the main hand, bound to this mage. The data's
+     * {@code requires_item} lists every item that works (Guns Magic: either focus fires both moves).
+     */
     public static boolean owns(ServerPlayer p, Move m) {
-        if (m.focus.isEmpty()) return true;
+        var def = m.def();
+        java.util.List<String> items =
+                def != null && def.needsItem()
+                        ? def.requiresItems()
+                        : m.focus.isEmpty() ? java.util.List.of() : java.util.List.of(ArcaneGuilds.MODID + ":" + m.focus);
+        if (items.isEmpty()) return true;
         var stack = p.getMainHandItem();
-        if (!stack.is(ModRegistry.FOCI.get(m.focus).get())) return false;
-        var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        return tag.hasUUID("owner")
-                && p.getUUID().equals(tag.getUUID("owner"))
-                && tag.getInt("revision") == PlayerStore.INSTANCE.magic(p).revision;
+        for (String id : items) {
+            var focus = ModRegistry.FOCI.get(id.substring(id.indexOf(':') + 1));
+            if (focus == null || !stack.is(focus.get())) continue;
+            var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+            return tag.hasUUID("owner")
+                    && p.getUUID().equals(tag.getUUID("owner"))
+                    && tag.getInt("revision") == PlayerStore.INSTANCE.magic(p).revision;
+        }
+        return false;
     }
 
     public static void recover(ServerPlayer p) {
@@ -166,6 +180,19 @@ public final class ModNetwork {
                 "cooldown",
                 (int) Math.clamp(d.ready - p.server.overworld().getGameTime(), 0L, 1000L));
         t.putBoolean("spent", Casting.finisherSpent(p));
+        // The two spell slots: move id, cost, cooldown left and its full length (for the sweep).
+        long time = p.server.overworld().getGameTime();
+        Move first = Casting.slotMove(d, 1);
+        // A legacy one-move school fires the same move from both keys: show it once.
+        t.putBoolean("either", first != null && first == Casting.slotMove(d, 2));
+        for (int slot = 1; slot <= 2; slot++) {
+            Move m = Casting.slotMove(d, slot);
+            if (m == null || slot == 2 && m == first) continue;
+            t.putString("slot" + slot, m.id);
+            t.putInt("cost" + slot, m.cost());
+            t.putInt("cd" + slot, (int) Math.clamp(d.readyAt(m) - time, 0L, 6000L));
+            t.putInt("cdt" + slot, m.cooldown());
+        }
         t.putBoolean("open", open);
         t.putBoolean("enrollment_reply", reply);
         NetworkManager.sendToPlayer(p, new State(t));

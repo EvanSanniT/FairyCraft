@@ -12,8 +12,10 @@ import net.minecraft.client.*;
 import net.minecraft.client.gui.GuiGraphics;
 
 public final class ClientEvents {
+    // Step 1.2 controls: Z = slot 1 (single-target), X = slot 2 (AoE or defensive), V = leave form.
     public static final KeyMapping CAST = key("cast", 90),
-            EXIT = key("exit_form", 88),
+            CAST_2 = key("cast_slot_2", 88),
+            EXIT = key("exit_form", 86),
             LEDGER = key("ledger", 75);
 
     private static KeyMapping key(String name, int code) {
@@ -29,6 +31,8 @@ public final class ClientEvents {
     }
 
     static boolean held;
+    /** The cast key being held (1 or 2), or 0. One cast at a time; the server also spaces casts. */
+    private static int heldSlot;
 
     public static void tick(Minecraft mc) {
 
@@ -46,20 +50,28 @@ public final class ClientEvents {
         }
         while (LEDGER.consumeClick()) if (mc.screen == null) mc.setScreen(new MagicChoiceScreen());
         while (CAST.consumeClick())
-            if (mc.screen == null) {
-                ClientPayloads.intent("start", "");
-                held = true;
+            if (mc.screen == null && heldSlot == 0) {
+                ClientPayloads.intent("start1", "");
+                heldSlot = 1;
             }
-        if (held && (!CAST.isDown() || mc.screen != null)) {
-            ClientPayloads.intent(mc.screen == null ? "release" : "cancel", "");
-            held = false;
+        while (CAST_2.consumeClick())
+            if (mc.screen == null && heldSlot == 0) {
+                ClientPayloads.intent("start2", "");
+                heldSlot = 2;
+            }
+        KeyMapping heldKey = heldSlot == 1 ? CAST : CAST_2;
+        if (heldSlot != 0 && (!heldKey.isDown() || mc.screen != null)) {
+            ClientPayloads.intent(mc.screen == null ? "release" + heldSlot : "cancel", "");
+            heldSlot = 0;
         }
+        held = heldSlot != 0;
         while (EXIT.consumeClick()) if (mc.screen == null) ClientPayloads.intent("exit", "");
     }
 
     public static void logout() {
         LookBench.reset();
         held = false;
+        heldSlot = 0;
         ClientPayloads.clear();
     }
 
@@ -72,21 +84,12 @@ public final class ClientEvents {
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener)
                         manager -> com.arcaneguilds.magic.client.fx.FxModels.clear());
         KeyMappingRegistry.register(CAST);
+        KeyMappingRegistry.register(CAST_2);
         KeyMappingRegistry.register(EXIT);
         KeyMappingRegistry.register(LEDGER);
         ClientTickEvent.CLIENT_POST.register(ClientEvents::tick);
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> logout());
         ClientGuiEvent.RENDER_HUD.register((g, dt) -> draw(g));
-    }
-
-    private static Move currentMove(School school) {
-        var mc = Minecraft.getInstance();
-        var m = school.moves.getFirst();
-        if (school == School.GUNS_MAGIC
-                && mc.player.getMainHandItem().is(com.arcaneguilds.core.registry.ModRegistry.FOCI.get("bisca_focus").get()))
-            m = Move.HOMING_SHOT;
-        if (school == School.DEMON && LedgerEffects.hasForm(mc.player.getId(), Move.SATAN_SOUL)) m = Move.SOUL_EXTINCTOR;
-        return m;
     }
 
     static void draw(GuiGraphics g) {
@@ -100,36 +103,36 @@ public final class ClientEvents {
         var school = School.find(s.getString("school"));
         var lvl = new MageLevel(s.getInt("training"));
         String action = "Open Ledger [" + glyph(LEDGER) + "]";
+        long since = mc.level.getGameTime() - ClientPayloads.syncedAt;
+        Move[] slots = new Move[2];
+        int[] cds = new int[2], totals = new int[2], costs = new int[2];
+        boolean[] usable = new boolean[2];
+        String[] keys = {glyph(CAST), glyph(CAST_2)};
+        boolean inForm = LedgerEffects.hasForm(mc.player.getId(), Move.SATAN_SOUL);
         if (school != null) {
-            var m = school.moves.getFirst();
-            if (school == School.GUNS_MAGIC
-                    && mc.player
-                            .getMainHandItem()
-                            .is(
-                                    com.arcaneguilds.core.registry.ModRegistry.FOCI
-                                            .get("bisca_focus")
-                                            .get())) m = Move.HOMING_SHOT;
-            if (school == School.DEMON && LedgerEffects.hasForm(mc.player.getId(), Move.SATAN_SOUL))
-                m = Move.SOUL_EXTINCTOR;
-            action =
-                    (s.getBoolean("spent") && m == Move.SOUL_EXTINCTOR
-                                    ? "Leave Satan Soul"
-                                    : m.display().getString())
-                            + " ["
-                            + glyph(CAST)
-                            + "]";
+            StringBuilder line = new StringBuilder();
+            for (int i = 0; i < 2; i++) {
+                slots[i] = Move.byId(s.getString("slot" + (i + 1)));
+                if (slots[i] == null) continue;
+                cds[i] = (int) Math.max(0, s.getInt("cd" + (i + 1)) - since);
+                totals[i] = s.getInt("cdt" + (i + 1));
+                costs[i] = s.getInt("cost" + (i + 1));
+                usable[i] = s.getFloat("mana") >= costs[i]
+                        && (slots[i] != Move.SOUL_EXTINCTOR || inForm && !s.getBoolean("spent"))
+                        && (slots[i] != Move.SATAN_SOUL || !inForm);
+                if (line.length() > 0) line.append("  ");
+                line.append(slots[i].display().getString()).append(" [").append(keys[i]).append("]");
+            }
+            // A legacy one-move school (until step 1.3) fires its move from either key.
+            if (s.getBoolean("either") && slots[0] != null)
+                line = new StringBuilder(slots[0].display().getString() + " [" + keys[0] + "/" + keys[1] + "]");
+            if (line.length() > 0) action = line.toString();
         }
+        int cd = Math.max(cds[0], cds[1]);
         var f = mc.font;
         int w = Math.max(124, f.width(action) + 12), x = 6, y = g.guiHeight() / 4;
-        int cd =
-                (int)
-                        Math.max(
-                                0,
-                                s.getInt("cooldown")
-                                        - (mc.level.getGameTime() - ClientPayloads.syncedAt));
-        // The spell slots, cooldown and Ethernano bar now sit right of the hotbar (SpellHud).
-        var cast = school == null ? null : (s.getBoolean("spent") && LedgerEffects.hasForm(mc.player.getId(), Move.SATAN_SOUL) ? null : currentMove(school));
-        SpellHud.draw(g, school, cast, cd, s.getFloat("mana"), s.getFloat("max"), glyph(CAST));
+        // The spell slots, cooldowns and Ethernano bar sit right of the hotbar (SpellHud).
+        SpellHud.draw(g, school, slots, cds, totals, costs, usable, s.getFloat("mana"), s.getFloat("max"), keys);
         g.fill(x, y, x + w, y + 61, 0x76221918);
         g.fill(x, y, x + 2, y + 61, 0xffbe9553);
         g.drawString(

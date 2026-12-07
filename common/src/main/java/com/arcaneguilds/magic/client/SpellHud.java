@@ -23,7 +23,6 @@ final class SpellHud {
 
     static final int SLOT = 22, GAP = 2, SEAL_TILE = 128, SEAL_SHEET = 1024;
     private static long failUntil, flashUntil;
-    private static int lastCooldown;
 
     /** A cast of yours fizzled for lack of Ethernano or cooldown. */
     static void fail() {
@@ -48,26 +47,38 @@ final class SpellHud {
         return angle >= (1 - fraction) * Math.PI * 2;
     }
 
-    static void draw(GuiGraphics g, School school, Move cast, int cooldown, float mana, float max, String key) {
+    /**
+     * Both slots with their own key, cost and cooldown sweep (step 1.2: Z fires slot 1, X slot 2).
+     * A slot is lit while it can be cast; an empty slot shows a dim padlock.
+     */
+    static void draw(GuiGraphics g, School school, Move[] slots, int[] cooldowns, int[] totals, int[] costs,
+                     boolean[] usable, float mana, float max, String[] keys) {
         var mc = Minecraft.getInstance();
         if (school == null || mc.level == null) return;
         long now = mc.level.getGameTime();
-        if (lastCooldown > 0 && cooldown <= 0) flashUntil = now + 3;
-        lastCooldown = cooldown;
         int cx = g.guiWidth() / 2;
         int x = cx + 91 + 8 + (mc.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR ? 22 : 0);
         int y = g.guiHeight() - SLOT - 1;
-        Move first = school.moves.getFirst();
-        Move second = school.moves.size() > 1 ? school.moves.get(1) : null;
-        SchoolFx fx = MagicFx.school(first);
-        slot(g, x, y, first, cast == first, cast == first ? cooldown : 0, fx, key, now);
-        if (second != null) slot(g, x + SLOT + GAP, y, second, cast == second, cast == second ? cooldown : 0, fx, key, now);
-        else padlock(g, x + SLOT + GAP, y);
+        SchoolFx fx = MagicFx.school(school.moves.getFirst());
+        for (int i = 0; i < 2; i++) {
+            if (lastCooldowns[i] > 0 && cooldowns[i] <= 0) flashes[i] = now + 3;
+            lastCooldowns[i] = cooldowns[i];
+            int sx = x + i * (SLOT + GAP);
+            if (slots[i] == null) padlock(g, sx, y);
+            else {
+                flashUntil = flashes[i];
+                slot(g, sx, y, slots[i], usable[i] && cooldowns[i] <= 0, cooldowns[i], totals[i], costs[i], fx,
+                        keys[i], now);
+            }
+        }
         bar(g, x, y - 5, SLOT * 2 + GAP, mana, max, fx, now);
     }
 
-    private static void slot(GuiGraphics g, int x, int y, Move m, boolean active, int cooldown, SchoolFx fx, String key,
-                             long now) {
+    private static final long[] flashes = new long[2];
+    private static final int[] lastCooldowns = new int[2];
+
+    private static void slot(GuiGraphics g, int x, int y, Move m, boolean active, int cooldown, int total, int costValue,
+                             SchoolFx fx, String key, long now) {
         g.fill(x, y, x + SLOT, y + SLOT, 0xC0161220);
         int border = active ? 0xFF000000 | fx.primary : 0xFF3A3346;
         g.fill(x, y, x + SLOT, y + 1, border);
@@ -90,7 +101,7 @@ final class SpellHud {
         }
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
-        double f = sweep(cooldown, m.cooldown);
+        double f = sweep(cooldown, total > 0 ? total : m.cooldown);
         if (f > 0) {
             int c = 0xA0000000 | Materials.darken(fx.edge, .45f);
             int inner = SLOT - 2;
@@ -104,9 +115,9 @@ final class SpellHud {
         pose.pushPose();
         pose.translate(x, y, 0);
         pose.scale(.5f, .5f, 1);
-        String cost = Integer.toString(m.cost);
+        String cost = Integer.toString(costValue > 0 ? costValue : m.cost);
         g.drawString(font, cost, SLOT * 2 - 3 - font.width(cost), SLOT * 2 - 10, 0xFFA6E5EC, true);
-        if (active) g.drawString(font, key, 3, 3, 0xFFF3E8CC, true);
+        g.drawString(font, key, 3, 3, active ? 0xFFF3E8CC : 0xFF8A8296, true);
         pose.popPose();
     }
 
