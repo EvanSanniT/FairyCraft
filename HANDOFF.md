@@ -15,11 +15,14 @@ Last agent: Claude, 2026-12-07. [Plan section 4](docs/magic/codex-implementation
 - `KitRulesTest` (11 tests, including the shipped data). Local: `javac` + JUnit console with Gson, 11/11.
 - CI also prints Brad's `moves-wide` catalog (release and impact sheets) to check camera clipping against `moves-close`.
 
+- `MagicKits`: server-data reload listener builds the `KitCatalog` on load and `/reload`, logs warnings and problems. `Move.cost()/cooldown()/tell()/range()/damage()/maxTargets()` read the data (enum numbers are the fallback before the first load and in unit tests). `Casting` uses them and hits at most `max_targets` foes, nearest first.
+- Save schema 2 (`MagicData`): a cooldown per move (`move_ready`) plus a 6-tick gap between any two casts; schema 1 saves keep school, Ethernano, training, Jewel and defense, and per-move cooldowns start at 0. `MagicPersistenceTest.schemaOneSaveMovesToPerMoveCooldowns`.
+- Clients don't need the catalog yet: visuals key off the `Move` enum and fx packets carry durations. The HUD will get per-slot cost and cooldown through the existing state sync (no new packet, protocol stays 8).
+
 ## Next, in order
-1. Reload listener (Architectury `ReloadListenerRegistry`, server data) building `KitCatalog`; log problems and warnings; sync the catalog to clients on join and `/reload`.
-2. `Move` reads its numbers from the catalog (`Move.def()`); `Casting` uses `max_targets` (nearest first) and per-move cooldowns.
+1. (done: reload listener, data-driven numbers, per-move cooldowns, schema 2)
+2. CI check of the above (first commit that touches game code).
 3. Controls: Z = slot 1, X = slot 2, V = leave form (was X), K = Ledger. Legacy schools: both keys cast the one move. 6-tick gap between any two casts. HUD shows both slots.
-4. Save schema 1 → 2: keep school, Jewel, defense and guild; per-move cooldowns start at 0.
 5. Split `Casting` into `CastController` + shape handlers + `FormController`.
 6. GameTests: each slot of each school on a dummy (damage, targets, cooldown); 0.8.0 player file loads.
 

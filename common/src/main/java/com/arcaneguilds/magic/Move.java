@@ -24,7 +24,44 @@ public enum Move {
                 "move." + id.replace(':', '.'), title);
     }
 
+    /** The 0.8.1 numbers; the server uses the loaded data ({@link MagicKits}) when it has it. */
     public final int cost, cooldown, tell, range, damage;
+
+    public com.arcaneguilds.magic.kit.MoveDef def() {
+        return MagicKits.def(this);
+    }
+
+    public int cost() {
+        var d = def();
+        return d == null ? cost : d.cost();
+    }
+
+    public int cooldown() {
+        var d = def();
+        return d == null ? cooldown : d.cooldownTicks();
+    }
+
+    /** Wind-up ticks between the tell and the release. */
+    public int tell() {
+        var d = def();
+        return d == null ? tell : d.windupTicks();
+    }
+
+    public double range() {
+        var d = def();
+        return d == null ? range : d.range();
+    }
+
+    public float damage() {
+        var d = def();
+        return d == null ? damage : (float) d.damage();
+    }
+
+    /** At most this many foes are hit by one cast; the nearest first. */
+    public int maxTargets() {
+        var d = def();
+        return d == null ? Integer.MAX_VALUE : Math.max(1, d.maxTargets());
+    }
 
     Move(String title, int cost, int cooldown, int tell, int range, int damage) {
         this(title, cost, cooldown, tell, range, damage, "");

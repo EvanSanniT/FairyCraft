@@ -104,6 +104,15 @@ public final class Casting {
                 && !e.isInvulnerable();
     }
 
+    /** The foes a cast may hit: at most the move's max_targets, the nearest to the caster first. */
+    private static List<LivingEntity> nearest(ServerPlayer p, Move m, Collection<? extends LivingEntity> found) {
+        var list = new ArrayList<LivingEntity>(found);
+        int max = m.maxTargets();
+        if (list.size() <= max) return list;
+        list.sort(Comparator.comparingDouble(p::distanceToSqr));
+        return new ArrayList<>(list.subList(0, max));
+    }
+
     private static Vec3 clip(ServerPlayer p, Vec3 a, Vec3 b) {
         return p.level()
                 .clip(new ClipContext(a, b, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p))
@@ -183,16 +192,16 @@ public final class Casting {
             hint(p, "Hold your bound focus. Use /ledger claim for pending equipment.");
             return;
         }
-        if (m != Move.SOUL_EXTINCTOR && now(p) < d.ready) {
+        if (m != Move.SOUL_EXTINCTOR && !d.canCast(m, now(p))) {
             fizzle(p, m);
             return;
         }
-        if (d.mana() < m.cost) {
+        if (d.mana() < m.cost()) {
             fizzle(p, m);
             hint(p, "Recover more Ethernano first.");
             return;
         }
-        LivingEntity target = m == Move.HOMING_SHOT ? lock(p, m.range) : null;
+        LivingEntity target = m == Move.HOMING_SHOT ? lock(p, m.range()) : null;
         Vec3 floor = m == Move.IRON_ROCK_SPIKES ? ground(p) : null;
         if (m == Move.HOMING_SHOT && target == null
                 || m == Move.IRON_ROCK_SPIKES && floor == null) {
@@ -207,7 +216,7 @@ public final class Casting {
                 "tell",
                 eye,
                 target != null ? body(target) : floor != null ? floor : eye.add(p.getLookAngle()),
-                m.tell,
+                m.tell(),
                 1);
         // Players nearby play the move's layered windup sound from the tell message.
     }
@@ -219,7 +228,7 @@ public final class Casting {
         long time = now(p);
         if (!d.hasChosen()
                 || d.revision != t.revision
-                || d.mana() < m.cost
+                || d.mana() < m.cost()
                 || !ModNetwork.owns(p, m)
                 || !p.isAlive()
                 || p.isSpectator()) return;
@@ -231,7 +240,7 @@ public final class Casting {
         if (t.target != null
                 && (!enemy(p, t.target)
                         || !p.hasLineOfSight(t.target)
-                        || p.distanceTo(t.target) > m.range + 1)) return;
+                        || p.distanceTo(t.target) > m.range() + 1)) return;
         if (t.floor != null
                 && (p.getEyePosition().distanceTo(t.floor) > 9
                         || clip(p, p.getEyePosition(), t.floor).distanceTo(t.floor) > 0.1
@@ -240,7 +249,7 @@ public final class Casting {
                                 .isAir())) return;
         Vec3 a = p.getEyePosition(),
                 dir = p.getLookAngle(),
-                end = clip(p, a, a.add(dir.scale(m.range)));
+                end = clip(p, a, a.add(dir.scale(m.range())));
         if (m == Move.ICE_MAKE_SHIELD) {
             var surface = IceGuard.aim(p, time - t.start >= 9);
             if (surface == null) {
@@ -259,12 +268,12 @@ public final class Casting {
         } else if (m == Move.IRON_ROCK_SPIKES) {
             fx(p, m, "strike", t.floor, t.floor.add(0, 1, 0), 16, 1);
             for (var e :
-                    p.level()
+                    nearest(p, m, p.level()
                             .getEntitiesOfClass(
                                     LivingEntity.class,
                                     new AABB(t.floor, t.floor).inflate(1.25, 1.8, 1.25),
-                                    e -> enemy(p, e) && p.hasLineOfSight(e))) {
-                if (hit(p, m, e, m.damage) && !(e instanceof ServerPlayer))
+                                    e -> enemy(p, e) && p.hasLineOfSight(e)))) {
+                if (hit(p, m, e, m.damage()) && !(e instanceof ServerPlayer))
                     pins.put(e, new Pin(e.position(), time + 16));
             }
         } else if (m == Move.HEAVENS_WHEEL_BLUMENBLATT) {
@@ -279,18 +288,19 @@ public final class Casting {
             }
             p.teleportTo(to.x, to.y, to.z);
             Vec3 h = p.getEyePosition().add(0, -0.45, 0);
-            strike(p, m, h, clip(p, h, h.add(flat.scale(2.2))), 0.9, m.damage);
+            strike(p, m, h, clip(p, h, h.add(flat.scale(2.2))), 0.9, m.damage());
         } else if (m == Move.PURPLE_RAIN) {
             var contacts = new HashMap<LivingEntity, Integer>();
             for (int i = -2; i <= 2; i++) {
-                Vec3 b = clip(p, a, a.add(dir.yRot(i * 0.105f).scale(m.range)));
+                Vec3 b = clip(p, a, a.add(dir.yRot(i * 0.105f).scale(m.range())));
                 fx(p, m, "strike", a, b, 9, 1);
                 for (var e : targets(p, a, b, 0.23)) contacts.merge(e, 1, Integer::sum);
             }
-            contacts.forEach((e, n) -> hit(p, m, e, Math.min(n, 3) * m.damage));
+            for (var e : nearest(p, m, contacts.keySet()))
+                hit(p, m, e, Math.min(contacts.get(e), 3) * m.damage());
         } else if (m == Move.TORNADO_SHOT || m == Move.HOMING_SHOT || m == Move.STORM_SHRED) {
             flights.put(p, new Flight(m, a, dir, t.target, time));
-            if (m == Move.STORM_SHRED) strike(p, m, a, end, 0.35, m.damage);
+            if (m == Move.STORM_SHRED) strike(p, m, a, end, 0.35, m.damage());
         } else {
             strike(
                     p,
@@ -298,13 +308,13 @@ public final class Casting {
                     a,
                     end,
                     m == Move.WATER_SLICER ? 1.45 : m == Move.THUNDERBOLTS_FATE ? 1.1 : 0.45,
-                    m.damage);
+                    m.damage());
         }
         d.commit(m, time);
         ModNetwork.sync(p);
     }
 
-    private static boolean hit(ServerPlayer p, Move m, LivingEntity e, int damage) {
+    private static boolean hit(ServerPlayer p, Move m, LivingEntity e, float damage) {
         boolean accepted =
                 e.hurt(
                         p.damageSources().indirectMagic(p, p),
@@ -314,9 +324,9 @@ public final class Casting {
         return accepted;
     }
 
-    private static void strike(ServerPlayer p, Move m, Vec3 a, Vec3 b, double width, int damage) {
+    private static void strike(ServerPlayer p, Move m, Vec3 a, Vec3 b, double width, float damage) {
         fx(p, m, "strike", a, b, 10, width);
-        for (var e : targets(p, a, b, width))
+        for (var e : nearest(p, m, targets(p, a, b, width)))
             if (hit(p, m, e, damage) && m == Move.TORNADO_SHOT) {
                 Vec3 push = b.subtract(a).normalize().scale(0.45);
                 e.push(push.x, 0.12, push.z);
@@ -325,7 +335,7 @@ public final class Casting {
 
     private static Vec3 flightPoint(Flight f, int step, int duration) {
         double u = step / (double) duration;
-        if (f.target == null) return f.origin.add(f.direction.scale(f.move.range * u));
+        if (f.target == null) return f.origin.add(f.direction.scale(f.move.range() * u));
         Vec3 side = new Vec3(-f.direction.z, 0, f.direction.x).scale(Math.sin(u * Math.PI) * 0.9);
         return f.origin.lerp(body(f.target), u).add(side);
     }
@@ -340,7 +350,7 @@ public final class Casting {
                         p,
                         f.move,
                         f.origin,
-                        clip(p, f.origin, f.origin.add(f.direction.scale(f.move.range))),
+                        clip(p, f.origin, f.origin.add(f.direction.scale(f.move.range()))),
                         0.35,
                         2);
                 flights.remove(p);
@@ -350,7 +360,7 @@ public final class Casting {
         if (f.target != null
                 && (!enemy(p, f.target)
                         || !p.hasLineOfSight(f.target)
-                        || f.origin.distanceTo(body(f.target)) > f.move.range + 1)) {
+                        || f.origin.distanceTo(body(f.target)) > f.move.range() + 1)) {
             flights.remove(p);
             return;
         }
@@ -361,8 +371,9 @@ public final class Casting {
         fx(p, f.move, "strike", a, b, 4, 1);
         var contacts = targets(p, a, b, f.move == Move.HOMING_SHOT ? 0.22 : 0.6);
         if (f.target != null) contacts.removeIf(e -> e != f.target);
+        contacts = nearest(p, f.move, contacts);
         for (var e : contacts)
-            if (hit(p, f.move, e, f.move.damage) && f.move == Move.TORNADO_SHOT)
+            if (hit(p, f.move, e, f.move.damage()) && f.move == Move.TORNADO_SHOT)
                 e.push(f.direction.x * 0.4, 0.14, f.direction.z * 0.4);
         if (!contacts.isEmpty() || step >= duration || b.distanceToSqr(next) > 0.001)
             flights.remove(p);
@@ -384,7 +395,7 @@ public final class Casting {
         var t = pending.get(p);
         if (t != null) {
             if (!ModNetwork.owns(p, t.move)) pending.remove(p);
-            else if (time >= t.start + t.move.tell) commit(p, t);
+            else if (time >= t.start + t.move.tell()) commit(p, t);
         }
         var flight = flights.get(p);
         if (flight != null) travel(p, flight, time);

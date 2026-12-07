@@ -11,7 +11,7 @@ public final class MagicData {
                             b.group(
                                             Codec.INT
                                                     .optionalFieldOf("ledger_schema", 0)
-                                                    .forGetter(d -> 1),
+                                                    .forGetter(d -> SCHEMA),
                                             Codec.STRING
                                                     .optionalFieldOf("school", "")
                                                     .forGetter(MagicData::schoolId),
@@ -38,8 +38,17 @@ public final class MagicData {
                                                     .forGetter(MagicData::jewel),
                                             Codec.BOOL
                                                     .optionalFieldOf("defense_completed", false)
-                                                    .forGetter(MagicData::hasCompletedDefense))
+                                                    .forGetter(MagicData::hasCompletedDefense),
+                                            Codec.unboundedMap(Codec.STRING, Codec.LONG)
+                                                    .optionalFieldOf("move_ready", java.util.Map.of())
+                                                    .forGetter(d -> java.util.Map.copyOf(d.moveReady)))
                                     .apply(b, MagicData::new));
+    /** 1 = 0.8.0 to 0.8.2 (one shared cooldown). 2 = step 1.2 (a cooldown per move). */
+    public static final int SCHEMA = 2;
+    /** Ticks between any two casts, so the two slots cannot be fired on the same tick. */
+    public static final int CAST_GAP = 6;
+    private final java.util.Map<String, Long> moveReady = new java.util.HashMap<>();
+    private long lastCast = Long.MIN_VALUE / 2;
     public School school;
     public int revision, pending, training;
     public long ready, regenAfter;
@@ -59,10 +68,13 @@ public final class MagicData {
             long ready,
             long regen,
             int jewel,
-            boolean defense) {
+            boolean defense,
+            java.util.Map<String, Long> moveReady) {
         this.jewel = Math.max(0, jewel);
         this.defense = defense;
-        if (schema == 1) {
+        // Schema 1 saves keep their school, Ethernano, training, Jewel and defense; per-move
+        // cooldowns start at 0 because schema 1 only had one shared cooldown.
+        if (schema >= 1 && schema <= SCHEMA) {
             school = School.find(id);
             revision = Math.max(0, rev);
             if (school != null) {
@@ -71,6 +83,7 @@ public final class MagicData {
                 this.mana = Float.isFinite(mana) ? Math.clamp(mana, 0, maxMana()) : 100;
                 this.ready = ready;
                 regenAfter = regen;
+                if (schema >= 2) this.moveReady.putAll(moveReady);
             }
         }
     }
@@ -110,9 +123,21 @@ public final class MagicData {
     }
 
     public void commit(Move m, long now) {
-        mana -= m.cost;
-        ready = Math.max(ready, now + m.cooldown);
+        mana -= m.cost();
+        moveReady.put(m.id, now + m.cooldown());
+        ready = now + m.cooldown();
+        lastCast = now;
         regenAfter = now + 20;
+    }
+
+    /** The game time this move is ready again (0 when it has never been cast). */
+    public long readyAt(Move m) {
+        return moveReady.getOrDefault(m.id, 0L);
+    }
+
+    /** False while this move cools down or within {@link #CAST_GAP} ticks of the last cast. */
+    public boolean canCast(Move m, long now) {
+        return now >= readyAt(m) && now >= lastCast + CAST_GAP;
     }
 
     public void regen(float amount) {
