@@ -2,7 +2,7 @@
   "path": "caster",
   "lost_magic": false,
   "starter_moves": [
+    "arcaneguilds:water_lock",
     "arcaneguilds:water_slicer"
-  ],
-  "legacy_kit": true
+  ]
 }

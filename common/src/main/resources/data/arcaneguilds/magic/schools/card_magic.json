@@ -2,7 +2,7 @@
   "path": "holder",
   "lost_magic": false,
   "starter_moves": [
+    "arcaneguilds:explosion_cards",
     "arcaneguilds:thunderbolts_fate"
-  ],
-  "legacy_kit": true
+  ]
 }

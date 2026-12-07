@@ -114,9 +114,9 @@ public final class ModNetwork {
     public static void claim(ServerPlayer p) {
         var d = PlayerStore.INSTANCE.magic(p);
         if (d.hasChosen())
-            for (int i = 0; i < d.school.moves.size(); i++) {
+            for (int i = 0; i < d.school.foci().size(); i++) {
                 if ((d.pending & (1 << i)) == 0 || p.getInventory().getFreeSlot() < 0) continue;
-                var stack = new ItemStack(ModRegistry.FOCI.get(d.school.moves.get(i).focus).get());
+                var stack = new ItemStack(ModRegistry.FOCI.get(d.school.foci().get(i)).get());
                 var tag = new CompoundTag();
                 tag.putUUID("owner", p.getUUID());
                 tag.putInt("revision", d.revision);

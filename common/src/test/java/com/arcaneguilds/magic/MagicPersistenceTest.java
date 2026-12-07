@@ -75,9 +75,11 @@ class MagicPersistenceTest {
                                 && m.cost > 0
                                 && (s.scene.startsWith("E") || s == School.LIGHTNING),
                         "Catalog metadata");
+        // Step 1.3: every school has exactly two moves and every built-in move belongs to one school.
+        for (var s : School.values()) assertTrue(s.moves.size() == 2, s + " has a two-move kit");
         assertTrue(
                 School.values().length == 11
-                        && ids.size() == 13
+                        && ids.size() == 22
                         && ids.size() == Move.values().length,
                 "Closed roster");
     }

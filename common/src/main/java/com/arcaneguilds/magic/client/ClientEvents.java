@@ -89,6 +89,9 @@ public final class ClientEvents {
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.ICE_WALL,
                 net.minecraft.client.renderer.entity.NoopRenderer::new);
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.ROCK_WALL,
+                net.minecraft.client.renderer.entity.NoopRenderer::new);
         KeyMappingRegistry.register(CAST);
         KeyMappingRegistry.register(CAST_2);
         KeyMappingRegistry.register(EXIT);
@@ -125,7 +128,9 @@ public final class ClientEvents {
                 costs[i] = s.getInt("cost" + (i + 1));
                 usable[i] = s.getFloat("mana") >= costs[i]
                         && (slots[i] != Move.SOUL_EXTINCTOR || inForm && !s.getBoolean("spent"))
-                        && (slots[i] != Move.SATAN_SOUL || !inForm);
+                        && (slots[i] != Move.SATAN_SOUL || !inForm)
+                        && (slots[i] != Move.BEAST_ARM_IRON_BULL && slots[i] != Move.BEAST_SOUL_LIZARDMAN
+                                || !LedgerEffects.hasForm(mc.player.getId(), slots[i]));
                 if (line.length() > 0) line.append("  ");
                 line.append(slots[i].display().getString()).append(" [").append(keys[i]).append("]");
             }

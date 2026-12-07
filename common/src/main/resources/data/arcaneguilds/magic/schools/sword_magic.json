@@ -2,7 +2,7 @@
   "path": "holder",
   "lost_magic": false,
   "starter_moves": [
+    "arcaneguilds:black_wing_moon_flash",
     "arcaneguilds:heavens_wheel_blumenblatt"
-  ],
-  "legacy_kit": true
+  ]
 }

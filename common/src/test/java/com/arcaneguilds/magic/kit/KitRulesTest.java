@@ -106,7 +106,7 @@ class KitRulesTest {
         assertNull(c.starter("test:bad", 1));
     }
 
-    /** The shipped data: every file parses, every school is enabled, and only legacy kits break the rule. */
+    /** The shipped data: every file parses, and every school is enabled with a valid two-move kit. */
     @Test
     void shippedSchoolsLoad() throws IOException {
         Path root = Path.of("src/main/resources/data/arcaneguilds/magic");
@@ -126,14 +126,21 @@ class KitRulesTest {
                 schools.put(id, KitJson.school(id, JsonParser.parseString(Files.readString(f)).getAsJsonObject()));
             }
         }
-        assertEquals(13, moves.size());
-        assertEquals(11, schools.size());
+        // Step 1.3: every school has its two-move kit and passes the rule; no legacy kits are left.
+        assertEquals(2 * schools.size(), moves.size(), "two moves per school, no strays");
         var c = new KitCatalog(moves, schools, errors);
         assertEquals(List.of(), c.problems());
-        assertEquals(11, c.enabled().size());
+        assertEquals(List.of(), c.warnings());
+        assertEquals(schools.size(), c.enabled().size());
         for (var s : schools.values()) {
-            if (!s.legacyKit()) assertEquals(List.of(), KitRules.validate(s, moves), s.id());
-            for (String m : s.starterMoves()) assertNotNull(moves.get(m), m);
+            assertFalse(s.legacyKit(), s.id() + " is still a legacy kit");
+            assertEquals(List.of(), KitRules.validate(s, moves), s.id());
+            for (int slot = 1; slot <= 2; slot++) {
+                var m = moves.get(s.starterMoves().get(slot - 1));
+                assertNotNull(m, s.id() + " slot " + slot);
+                assertEquals(s.id(), m.school(), m.id());
+                assertEquals(slot, m.slot(), m.id());
+            }
         }
         assertEquals(List.of(), KitRules.validate(schools.get("arcaneguilds:guns_magic"), moves));
     }

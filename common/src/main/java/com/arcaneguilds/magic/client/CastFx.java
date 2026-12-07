@@ -58,6 +58,11 @@ public final class CastFx {
             case PURPLE_RAIN, IRON_ROCK_SPIKES, THUNDERBOLTS_FATE -> Poses.Pose.OVERHEAD;
             case STORM_SHRED, SATAN_SOUL, SOUL_EXTINCTOR -> Poses.Pose.TWO_HAND_CHARGE;
             case HEAVENS_WHEEL_BLUMENBLATT, BEAST_ARM_IRON_BULL -> Poses.Pose.SWORD_SLASH;
+            case ICE_MAKE_LANCE -> Poses.Pose.FIST_ON_PALM;
+            case WATER_LOCK, EXPLOSION_CARDS -> Poses.Pose.PALM_THRUST;
+            case PURPLE_NET, THUNDER_PALACE, IRON_ROCK_WALL -> Poses.Pose.OVERHEAD;
+            case STORM_MAIL, BEAST_SOUL_LIZARDMAN -> Poses.Pose.TWO_HAND_CHARGE;
+            case BLACK_WING_MOON_FLASH -> Poses.Pose.SWORD_SLASH;
         };
     }
 

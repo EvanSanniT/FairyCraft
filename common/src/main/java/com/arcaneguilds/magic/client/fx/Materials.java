@@ -74,9 +74,11 @@ public final class Materials {
     public static final Material IRON = new Material("iron", Tile.IRON, 0xA7A9B8, 0x5C5E6E, 0xDED5AA, 1f, .03f);
     public static final Material DEMON = new Material("demon", Tile.DEMON, 0x9046BC, 0x3E1158, 0xF8C8FF, 1f, .03f);
     public static final Material RUNE = new Material("rune", Tile.RUNE, 0xE8D7FF, 0x8E44AD, 0xE8D7FF, 1f, .02f);
+    /** Beast Soul: Lizardman's green-brown scales (step 1.3), on the earth texture. */
+    public static final Material LIZARD = new Material("lizard", Tile.EARTH, 0x8FAE55, 0x3E5A26, 0xD8E8A0, 1f, .03f);
 
     public static final Material[] ALL = {
-        ICE, ICE_GLASS, WATER, PURPLE_FLAME, WIND, LIGHTNING, EARTH, STEEL, CARD, GUN, BEAST, IRON, DEMON, RUNE
+        ICE, ICE_GLASS, WATER, PURPLE_FLAME, WIND, LIGHTNING, EARTH, STEEL, CARD, GUN, BEAST, IRON, DEMON, RUNE, LIZARD
     };
 
     public static Material byId(String id) {

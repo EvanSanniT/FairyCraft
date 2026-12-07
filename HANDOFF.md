@@ -9,7 +9,33 @@ Last agent: Claude, 2026-12-07. [Plan section 5](docs/magic/codex-implementation
 - When that branch gets new commits, merge them in again (`git fetch origin claude/project-thread-n0aals && git merge FETCH_HEAD`).
 
 ## Step 1.3 status
-- In progress. See "Next" at the end.
+Every school now has its two-move kit from plan section 5 (canon names only), with the slot order Evan set (Demon: Z Soul Extinctor, X Satan Soul). No `legacy_kit` is left; `KitRulesTest` checks every school passes, two moves each, slot numbers match.
+
+| School | Z (slot 1) | X (slot 2) | New move's server behaviour |
+| --- | --- | --- | --- |
+| Ice-Make | **Ice-Make: Lance** (new) | Ice-Make: Shield | Three lances fly to the first foe in the lane (24) and hit on arrival; slowed 2 s |
+| Water | **Water Lock** (new) | Water Slicer | Sphere on the first foe in the lane (20): 3 hits, one a second; mobs pinned, players Slowness IV, 3 s |
+| Fire | Purple Rain | **Purple Net** (new) | Radius 4 round the caster, up to 6 foes, 5 dmg + Slowness II 2 s; ring and net drawn exactly at 4 |
+| Wind | Storm Shred | **Storm Mail** (new) | 5 s wind armor: projectiles ×0.6, melee attackers knocked back, own melee ×1.15 (`Casting.guarded`/`punch`) |
+| Lightning | Lightning Magic | **Thunder Palace** (new) | Four orbs at the first foe in the lane (or lane end), radius 4, strike after 15 ticks (0.75 s), up to 6 |
+| Earth | Iron Rock Spikes | **Iron Rock Wall** (new) | 5 wide × 3 tall stone wall 2.6 ahead for 6 s: solid columns (`ModRegistry.ROCK_WALL`, same `IceWallPart` class), blocks projectiles and enemy spells; free (no drain), not dropped by other casts |
+| Sword (Erza) | **Black Wing: Moon Flash** (new) | Heaven's Wheel: Blumenblatt | Dash to the first foe in the lane (14) and cross-slash it, 7 dmg; needs the blade |
+| Card | **Explosion Cards** (new) | Thunderbolt's Fate | Flame burst flies to the first foe (24), 6 dmg; needs the deck |
+| Guns | Homing Shot | Tornado Shot | unchanged |
+| Beast | Beast Arm: Iron Bull | **Beast Soul: Lizardman** (new) | A form like the others (no timer, burns Ethernano, V ends): melee ×0.5, other ×0.75, 2 thorns to melee attackers. Casting the other Take Over swaps forms |
+| Demon | Soul Extinctor | Satan Soul | unchanged |
+
+- Numbers live in `data/arcaneguilds/magic/moves/*.json` (cooldowns 20 ticks per Evan). The `Move` enum mirrors them for clients (Ledger stats, bench).
+- `max_targets` caps every hit path, including sweeps, landings and blasts.
+- Holder items: `School.foci()` lists each needed item once, so Erza still gets one blade and Cana one deck for both moves.
+- Visuals: `fx/KitShapes` (cel + ink + glow like `MoveShapes`), wired in `LedgerEffects` (new `aura` fx phase for Storm Mail follows the mage), `PlayerFormLayer` (Lizardman scales, spines, tail, scaled arm), sounds in `SoundStacks`, poses in `CastFx`, decals in `ImpactFx`, bench timings in `BenchTimeline`, bench previews in `LedgerEffects.benchKit`.
+- GameTests: one `attack()` per new damage move, plus `waterLockHurtsEverySecond`, `stormMailTurnsProjectilesAndThrowsBack`, `lizardmanShrugsOffBlows`, `rockWallStandsThenCrumbles`. Ice and Water tests that meant the old single move now press X (`start2`).
+
+## Next
+1. CI green on this branch (build, JUnit, GameTests, bench on both loaders), then look at the bench sheets for the nine new moves and fix anything that reads wrong.
+2. Rename Sword Magic to **Requip Magic** (display only; keep the id `sword_magic` so saves load). Evan asked for it before Phase 1 is done.
+3. Step 1.4: the nine new schools (plan section 6).
+4. Try-before-you-pick practice arena, dev balance sheet, then step 1.5 server-ready (0.8.3). Releases need Evan's yes.
 
 ---
 

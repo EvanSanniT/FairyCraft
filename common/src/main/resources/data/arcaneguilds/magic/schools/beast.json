@@ -2,7 +2,7 @@
   "path": "transformation",
   "lost_magic": false,
   "starter_moves": [
-    "arcaneguilds:beast_arm_iron_bull"
-  ],
-  "legacy_kit": true
+    "arcaneguilds:beast_arm_iron_bull",
+    "arcaneguilds:beast_soul_lizardman"
+  ]
 }

@@ -91,7 +91,7 @@ public final class MagicData {
     public int focusMask() {
         return school == null || school.path != School.Path.HOLDER
                 ? 0
-                : (1 << school.moves.size()) - 1;
+                : (1 << school.foci().size()) - 1;
     }
 
     public String schoolId() {

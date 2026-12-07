@@ -166,6 +166,13 @@ public final class ImpactFx {
             case IRON_ROCK_SPIKES -> Decals.Mark.CRACK;
             case BEAST_ARM_IRON_BULL -> Decals.Mark.CLAW;
             case SATAN_SOUL, SOUL_EXTINCTOR -> Decals.Mark.RUNE;
+            case ICE_MAKE_LANCE -> Decals.Mark.FROST;
+            case WATER_LOCK -> Decals.Mark.SPLASH;
+            case PURPLE_NET, EXPLOSION_CARDS -> Decals.Mark.SCORCH;
+            case STORM_MAIL, BLACK_WING_MOON_FLASH -> Decals.Mark.SLASH;
+            case THUNDER_PALACE -> Decals.Mark.STAR;
+            case IRON_ROCK_WALL -> Decals.Mark.CRACK;
+            case BEAST_SOUL_LIZARDMAN -> Decals.Mark.CLAW;
         };
     }
 

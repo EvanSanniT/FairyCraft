@@ -39,24 +39,65 @@ public final class Casting {
         }
     }
 
+    /** A solid magic wall: Ice-Make: Shield's floating ice, or Iron Rock Wall's stone (step 1.3). */
     private static final class Guard {
         final ServerPlayer owner;
+        final Move move;
         final Vec3 center, normal;
-        final double radius;
+        final double radius, halfHeight;
         final long until;
         /** The solid columns players and mobs bump into. */
         final List<IceWallPart> parts;
         int hits = 2;
 
-        Guard(ServerPlayer owner, Vec3 center, Vec3 normal, double radius, long until, List<IceWallPart> parts) {
+        Guard(ServerPlayer owner, Move move, Vec3 center, Vec3 normal, double radius, double halfHeight, long until,
+              List<IceWallPart> parts) {
             this.owner = owner;
+            this.move = move;
             this.center = center;
             this.normal = normal;
             this.radius = radius;
+            this.halfHeight = halfHeight;
             this.until = until;
             this.parts = parts;
         }
+
+        /** Whether a point on the wall's plane (offsets from the centre) is inside the drawn wall. */
+        boolean covers(double horizontal, double vertical) {
+            return Math.abs(horizontal) <= radius && Math.abs(vertical) <= halfHeight;
+        }
     }
+
+    /** Water Lock: a foe held in a sphere of water, hurt once a second until it pops. */
+    private static final class Hold {
+        final Move move;
+        final LivingEntity target;
+        final long until;
+        long next;
+
+        Hold(Move move, LivingEntity target, long next, long until) {
+            this.move = move;
+            this.target = target;
+            this.next = next;
+            this.until = until;
+        }
+    }
+
+    private static final Map<ServerPlayer, List<Hold>> holds = new WeakHashMap<>();
+
+    /** An area blast that lands a while after the cast, when its drawn warning ends (Thunder Palace). */
+    private record Delayed(Move move, Vec3 at, double radius, float damage, long due) {}
+
+    private static final Map<ServerPlayer, List<Delayed>> delayed = new WeakHashMap<>();
+
+    /** A timed self-buff that is not a transformation (Storm Mail's wind armor). */
+    private record Aura(Move move, long until) {}
+
+    private static final Map<ServerPlayer, Aura> auras = new WeakHashMap<>();
+
+    /** Step 1.3 timings, drawn by clients for the same ticks. */
+    public static final int WATER_LOCK_TICKS = 60, NET_TICKS = 40, MAIL_TICKS = 100, PALACE_DELAY = 15,
+            ROCK_WALL_TICKS = 120;
 
     /** A strike that travels down its lane over a few ticks and hits each foe when it gets there, as drawn. */
     private record Sweep(Move move, Vec3 from, Vec3 to, double width, float damage, long start, int ticks,
@@ -140,7 +181,7 @@ public final class Casting {
                             a.subtract(g.center).dot(g.normal), b.subtract(g.center).dot(g.normal));
             if (t < 0 || t >= bestT) continue;
             Vec3 at = a.lerp(b, t), local = at.subtract(g.center);
-            if (!IceGuard.contains(local.dot(new Vec3(-g.normal.z, 0, g.normal.x)), local.y, g.radius))
+            if (!g.covers(local.dot(new Vec3(-g.normal.z, 0, g.normal.x)), local.y))
                 continue;
             bestT = t;
             best = new WallHit(g, at);
@@ -163,9 +204,10 @@ public final class Casting {
         return wall.at;
     }
 
-    /** A blocked hit: shown as a clash on the ice, and paid for from the caster's Ethernano. */
+    /** A blocked hit: shown as a clash on the wall; the ice is paid for from the caster's Ethernano. */
     private static void clash(Guard g, Vec3 at) {
-        fx(g.owner, Move.ICE_MAKE_SHIELD, "clash", at, at.add(g.normal), 1, 1);
+        fx(g.owner, g.move, "clash", at, at.add(g.normal), 1, 1);
+        if (g.move != Move.ICE_MAKE_SHIELD) return; // Iron Rock Wall stands its full time for free.
         boolean broken = SHIELD_HIT_LIMIT > 0 && --g.hits <= 0;
         if (broken || !PlayerStore.INSTANCE.magic(g.owner).drain(SHIELD_HIT_COST, now(g.owner))) {
             endGuard(g.owner, g);
@@ -245,6 +287,10 @@ public final class Casting {
         }
         if (m == Move.BEAST_ARM_IRON_BULL && f != null && f.move == Move.BEAST_ARM_IRON_BULL) {
             hint(p, "Already transformed. Punch bare-handed, or let the form go with V.");
+            return;
+        }
+        if (m == Move.BEAST_SOUL_LIZARDMAN && f != null && f.move == Move.BEAST_SOUL_LIZARDMAN) {
+            hint(p, "Already in Lizardman. Let the form go with V.");
             return;
         }
         boolean inSatanSoul = f != null && f.move == Move.SATAN_SOUL;
@@ -343,8 +389,9 @@ public final class Casting {
                                 .isAir())) return;
         Vec3 a = p.getEyePosition(), dir = p.getLookAngle();
         // Casting anything else lets the ice wall go (Evan); a new wall replaces the old one.
+        // Iron Rock Wall stands its time whatever else the mage casts, unless it is raised again.
         var standing = guards.get(p);
-        if (standing != null) endGuard(p, standing);
+        if (standing != null && (standing.move == Move.ICE_MAKE_SHIELD || standing.move == m)) endGuard(p, standing);
         if (m == Move.ICE_MAKE_SHIELD) {
             var surface = IceGuard.aim(p, time - t.start >= 9);
             if (surface == null) {
@@ -354,13 +401,49 @@ public final class Casting {
             var center = surface.center();
             var front = surface.normal();
             double radius = surface.radius();
-            guards.put(p, new Guard(p, center, front, radius, Long.MAX_VALUE,
+            guards.put(p, new Guard(p, m, center, front, radius, IceGuard.HEIGHT, Long.MAX_VALUE,
                     IceWallPart.raise(p.serverLevel(), surface)));
             fx(p, m, "guard", center, center.add(front), FORM_TICKS, radius);
-        } else if (m == Move.BEAST_ARM_IRON_BULL || m == Move.SATAN_SOUL) {
+        } else if (m == Move.BEAST_ARM_IRON_BULL || m == Move.SATAN_SOUL || m == Move.BEAST_SOUL_LIZARDMAN) {
             // No timer: the form holds until Ethernano runs out or the mage lets it go (V).
+            // Elfman swaps straight from one Take Over to the other.
+            var old = forms.get(p);
+            if (old != null && old.move != m) endForm(p);
             forms.put(p, new Form(m, Long.MAX_VALUE));
             fx(p, m, "form", a, a.add(dir), FORM_TICKS, 1);
+        } else if (m == Move.ICE_MAKE_LANCE || m == Move.EXPLOSION_CARDS) {
+            // A shot that flies to the first foe in the lane and hits it when it arrives, as drawn.
+            shot(p, m, a, dir, time);
+        } else if (m == Move.WATER_LOCK) {
+            waterLock(p, m, a, dir, time);
+        } else if (m == Move.PURPLE_NET) {
+            // Fire erupts in a ring round Macao and laces into a net: every foe inside is burnt and slowed.
+            Vec3 feet = p.position().add(0, .3, 0);
+            fx(p, m, "strike", feet, feet.add(new Vec3(dir.x, 0, dir.z).normalize()), NET_TICKS, netRadius(m));
+            for (var e : blast(p, m, feet, netRadius(m), m.damage(), List.of()))
+                e.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, NET_TICKS, 1), p);
+        } else if (m == Move.STORM_MAIL) {
+            auras.put(p, new Aura(m, time + MAIL_TICKS));
+            fx(p, m, "aura", p.position(), p.position().add(dir), MAIL_TICKS, 1);
+        } else if (m == Move.THUNDER_PALACE) {
+            // Four lacrima orbs hang round the aimed spot and strike everything inside after a warning.
+            Vec3 end = lane(p, a, a.add(dir.scale(m.range())));
+            var first = targets(p, a, end, 1.0).stream()
+                    .min(Comparator.comparingDouble(e -> e.distanceToSqr(a)))
+                    .orElse(null);
+            Vec3 spot = floorBelow(p, first == null ? end.subtract(dir.scale(.3)) : first.position().add(0, .3, 0));
+            double radius = netRadius(m);
+            fx(p, m, "strike", spot, spot.add(0, 3, 0), PALACE_DELAY + 12, radius);
+            delayed.computeIfAbsent(p, k -> new ArrayList<>())
+                    .add(new Delayed(m, spot.add(0, .9, 0), radius, m.damage(), time + PALACE_DELAY));
+        } else if (m == Move.IRON_ROCK_WALL) {
+            if (!rockWall(p, m, time)) {
+                hint(p, "Make room in front of you for the wall.");
+                return;
+            }
+        } else if (m == Move.BLACK_WING_MOON_FLASH) {
+            moonFlash(p, m, a, dir, time);
         } else if (m == Move.IRON_ROCK_SPIKES) {
             fx(p, m, "strike", t.floor, t.floor.add(0, 1, 0), SpellGeometry.SPIKES_TICKS, 1);
             for (var e :
@@ -428,6 +511,120 @@ public final class Casting {
         }
         d.commit(m, time);
         ModNetwork.sync(p);
+    }
+
+    /** The radius of a move's area (its data), at least one block. */
+    private static double netRadius(Move m) {
+        var d = m.def();
+        return d == null ? 4 : Math.max(1, d.radius());
+    }
+
+    /** The floor under a point (up to 6 blocks down), or the point itself when there is none. */
+    private static Vec3 floorBelow(ServerPlayer p, Vec3 at) {
+        var hit = p.level().clip(new ClipContext(at, at.add(0, -6, 0), ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, p));
+        return hit.getType() == HitResult.Type.BLOCK ? hit.getLocation() : at;
+    }
+
+    /** About two and a half blocks a tick, like the other shots; at least two ticks so it reads. */
+    private static int flightTicks(double distance) {
+        return (int) Math.clamp(Math.round(distance / 2.5), 2, 12);
+    }
+
+    /** The first foe in a lane from a (nearest first), or null. */
+    private static LivingEntity firstIn(ServerPlayer p, Vec3 a, Vec3 b, double width) {
+        return targets(p, a, b, width).stream()
+                .min(Comparator.comparingDouble(e -> e.distanceToSqr(a)))
+                .orElse(null);
+    }
+
+    /**
+     * Ice-Make: Lance and Explosion Cards: the shot flies to the first foe in the lane (or where the
+     * lane stops) and hits it on arrival. Lances leave the target chilled (slowed for 2 s).
+     */
+    private static void shot(ServerPlayer p, Move m, Vec3 a, Vec3 dir, long time) {
+        Vec3 end = lane(p, a, a.add(dir.scale(m.range())));
+        var first = firstIn(p, a, end, 0.45);
+        Vec3 to = first == null ? end : body(first);
+        int ticks = flightTicks(a.distanceTo(to));
+        fx(p, m, "strike", a, to, ticks, 1);
+        if (first != null)
+            landings.computeIfAbsent(p, k -> new ArrayList<>()).add(new Landing(m, first, m.damage(), time + ticks));
+    }
+
+    /** What a landed shot does besides damage. */
+    private static void landed(ServerPlayer p, Move m, LivingEntity e) {
+        if (m == Move.ICE_MAKE_LANCE)
+            e.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 0), p);
+    }
+
+    /**
+     * Water Lock: a ribbon of water whips to the first foe in the lane and a sphere of water closes
+     * round it. Mobs are held in place and players slowed hard for 3 s; it hurts once a second.
+     */
+    private static void waterLock(ServerPlayer p, Move m, Vec3 a, Vec3 dir, long time) {
+        Vec3 end = lane(p, a, a.add(dir.scale(m.range())));
+        var first = firstIn(p, a, end, 0.6);
+        if (first == null) {
+            fx(p, m, "strike", a, end, 4, 0);
+            return;
+        }
+        fx(p, m, "strike", a, body(first), WATER_LOCK_TICKS, first.getBbWidth() * .5 + first.getBbHeight() * .35);
+        holds.computeIfAbsent(p, k -> new ArrayList<>()).add(new Hold(m, first, time, time + WATER_LOCK_TICKS));
+        if (first instanceof ServerPlayer) first.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, WATER_LOCK_TICKS, 3), p);
+        else pins.put(first, new Pin(first.position(), time + WATER_LOCK_TICKS));
+    }
+
+    /** Iron Rock Wall: a 5×3 stone wall rises a few blocks ahead, solid like the ice wall, for 6 s. */
+    public static final double ROCK_REACH = 2.6, ROCK_HALF_HEIGHT = 1.5;
+
+    private static boolean rockWall(ServerPlayer p, Move m, long time) {
+        Vec3 front = Vec3.directionFromRotation(0, p.getYRot());
+        Vec3 base = floorBelow(p, p.position().add(front.scale(ROCK_REACH)).add(0, 1.2, 0));
+        if (base.y < p.getY() - 2.5) base = new Vec3(base.x, p.getY(), base.z);
+        Vec3 center = base.add(0, ROCK_HALF_HEIGHT, 0);
+        Vec3 eye = p.getEyePosition();
+        if (p.level().clip(new ClipContext(eye, center, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p))
+                        .getLocation().distanceTo(center) > .05) return false;
+        double radius = netRadius(m);
+        var parts = IceWallPart.raise(p.serverLevel(), ModRegistry.ROCK_WALL.get(), base, front, radius);
+        guards.put(p, new Guard(p, m, center, front, radius, ROCK_HALF_HEIGHT, time + ROCK_WALL_TICKS, parts));
+        fx(p, m, "guard", center, center.add(front), ROCK_WALL_TICKS, radius);
+        return true;
+    }
+
+    /**
+     * Black Wing: Moon Flash: Erza dashes to the first foe in the lane (up to the move's range,
+     * stopping at blocks and walls) and cuts it with a cross slash. With no foe she dashes the lane.
+     */
+    private static void moonFlash(ServerPlayer p, Move m, Vec3 a, Vec3 dir, long time) {
+        Vec3 end = lane(p, a, a.add(dir.scale(m.range())));
+        var first = firstIn(p, a, end, 0.6);
+        Vec3 flat = new Vec3(dir.x, 0, dir.z);
+        if (flat.lengthSqr() < 1e-4) flat = Vec3.directionFromRotation(0, p.getYRot());
+        flat = flat.normalize();
+        double reach = first == null ? m.range() : Math.max(0, Math.sqrt(p.distanceToSqr(first)) - 1.3);
+        Vec3 start = p.getEyePosition().add(0, -0.45, 0);
+        dash(p, flat, reach);
+        Vec3 to = first == null ? p.getEyePosition().add(0, -0.45, 0).add(flat.scale(1.2)) : body(first);
+        fx(p, m, "strike", start, to, 14, 1);
+        if (first != null && enemy(p, first)) hit(p, m, first, m.damage());
+    }
+
+    /** Moves the mage up to {@code reach} blocks along a flat direction, stopping at blocks. */
+    private static void dash(ServerPlayer p, Vec3 flat, double reach) {
+        Vec3 from = p.position(), to = from;
+        int steps = (int) Math.round(reach / 0.25);
+        for (int i = 1; i <= steps; i++) {
+            Vec3 step = flat.scale(i * 0.25);
+            if (!p.level().noCollision(p, p.getBoundingBox().move(step))
+                    || !p.level().getWorldBorder().isWithinBounds(BlockPos.containing(from.add(step)))
+                    || wallHit(p, p.getEyePosition(), p.getEyePosition().add(step)) != null) break;
+            to = from.add(step);
+        }
+        if (to != from) p.teleportTo(to.x, to.y, to.z);
     }
 
     private static boolean hit(ServerPlayer p, Move m, LivingEntity e, float damage) {
@@ -501,8 +698,9 @@ public final class Casting {
     }
 
     /** Hits every foe within {@code radius} of a point that the point can see, except those already struck. */
-    private static void blast(ServerPlayer p, Move m, Vec3 at, double radius, float damage,
+    private static List<LivingEntity> blast(ServerPlayer p, Move m, Vec3 at, double radius, float damage,
                               Collection<LivingEntity> already) {
+        var struck = new ArrayList<LivingEntity>();
         var area = new AABB(at, at).inflate(radius);
         var found = new ArrayList<>(p.level().getEntitiesOfClass(LivingEntity.class, area.inflate(1), e -> enemy(p, e)));
         found.sort(Comparator.comparingDouble(e -> e.distanceToSqr(at)));
@@ -514,9 +712,10 @@ public final class Casting {
             if (near.distanceToSqr(at) > radius * radius) continue;
             Vec3 from = at.add(body(e).subtract(at).normalize().scale(-.05));
             if (clip(p, from, body(e)).distanceToSqr(body(e)) > 0.01) continue;
-            hit(p, m, e, damage);
+            if (hit(p, m, e, damage)) struck.add(e);
             left--;
         }
+        return struck;
     }
 
     private static Vec3 closest(AABB box, Vec3 v) {
@@ -591,7 +790,7 @@ public final class Casting {
         }
         var g = guards.get(p);
         if (g != null && time >= g.until) endGuard(p, g);
-        else if (g != null) {
+        else if (g != null && g.move == Move.ICE_MAKE_SHIELD) {
             var d = PlayerStore.INSTANCE.magic(p);
             if (!d.drain(SHIELD_DRAIN / 20f, time)) {
                 endGuard(p, g);
@@ -615,11 +814,37 @@ public final class Casting {
         if (due != null) {
             due.removeIf(l -> {
                 if (time < l.at) return false;
-                if (enemy(p, l.target)) hit(p, l.move, l.target, l.damage);
+                if (enemy(p, l.target) && hit(p, l.move, l.target, l.damage)) landed(p, l.move, l.target);
                 return true;
             });
             if (due.isEmpty()) landings.remove(p);
         }
+        var held = holds.get(p);
+        if (held != null) {
+            held.removeIf(h -> {
+                if (!h.target.isAlive() || !enemy(p, h.target)) {
+                    pins.remove(h.target);
+                    return true;
+                }
+                if (time >= h.next && time < h.until) {
+                    hit(p, h.move, h.target, h.move.damage());
+                    h.next += 20;
+                }
+                return time >= h.until;
+            });
+            if (held.isEmpty()) holds.remove(p);
+        }
+        var blasts = delayed.get(p);
+        if (blasts != null) {
+            blasts.removeIf(b -> {
+                if (time < b.due) return false;
+                blast(p, b.move, b.at, b.radius, b.damage, List.of());
+                return true;
+            });
+            if (blasts.isEmpty()) delayed.remove(p);
+        }
+        var aura = auras.get(p);
+        if (aura != null && time >= aura.until) auras.remove(p);
     }
     public static void entityTick(Entity entity) {
         if (!(entity.level() instanceof ServerLevel level)) return;
@@ -640,8 +865,7 @@ public final class Casting {
             double z = a.dot(g.normal), dz = v.dot(g.normal);
             if (z < 0 || dz >= 0 || z + dz > 0) continue;
             Vec3 contact = a.add(v.scale(-z / dz));
-            if (!IceGuard.contains(
-                    contact.dot(new Vec3(-g.normal.z, 0, g.normal.x)), contact.y, g.radius))
+            if (!g.covers(contact.dot(new Vec3(-g.normal.z, 0, g.normal.x)), contact.y))
                 continue;
             // A trident is someone's weapon: it bounces off and drops instead of vanishing.
             if (bolt instanceof ThrownTrident) {
@@ -660,20 +884,69 @@ public final class Casting {
             mob.setPos(pin.anchor.x, mob.getY(), pin.anchor.z);
         }
     }
+    /**
+     * Every hit on a living thing passes through here on both loaders (NeoForge's incoming-damage
+     * event, Fabric's hurt mixin): Iron Bull's punches, Storm Mail and Lizardman change the amount.
+     */
     public static float punch(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source, float amount) {
-        if (!(source.getDirectEntity() instanceof ServerPlayer p)
-                || !source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK))
-            return amount;
+        if (source.getDirectEntity() instanceof ServerPlayer p
+                && source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)) {
+            var f = forms.get(p);
+            if (f != null
+                    && f.move == Move.BEAST_ARM_IRON_BULL
+                    && now(p) < f.until
+                    && p.getMainHandItem().isEmpty()
+                    && enemy(p, entity)) {
+                // Every bare-handed punch lands with the iron fist while the form holds (it burns
+                // Ethernano instead of ending on the first punch). A half-charged swing hits for less,
+                // as a vanilla punch does: an empty hand deals 1 at full charge, so amount is the charge.
+                amount = PlayerStore.INSTANCE.magic(p).mageLevel().spellDamage(6) * Math.min(1.5f, amount);
+            }
+            // Storm Mail strengthens Erigor's blows.
+            var aura = auras.get(p);
+            if (aura != null && aura.move == Move.STORM_MAIL && now(p) < aura.until) amount *= MAIL_MELEE_BONUS;
+        }
+        if (entity instanceof ServerPlayer wearer) amount = guarded(wearer, source, amount);
+        return amount;
+    }
+
+    /** Storm Mail: projectiles lose this share; melee attackers are thrown back; own blows gain 15%. */
+    public static final float MAIL_PROJECTILE = .6f, MAIL_MELEE_BONUS = 1.15f;
+    /** Lizardman: melee hits are halved and the rest cut by a quarter; melee attackers take 2. */
+    public static final float LIZARD_MELEE = .5f, LIZARD_OTHER = .75f, LIZARD_THORNS = 2;
+
+    private static boolean melee(net.minecraft.world.damagesource.DamageSource source) {
+        return source.getDirectEntity() instanceof LivingEntity
+                && (source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
+                        || source.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK)
+                        || source.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK_NO_AGGRO));
+    }
+
+    private static float guarded(ServerPlayer p, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        if (amount <= 0 || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return amount;
+        long time = now(p);
+        // Only the first hit that gets through the target's damage immunity throws back or bites.
+        boolean fresh = p.invulnerableTime <= 10;
+        var aura = auras.get(p);
+        if (aura != null && aura.move == Move.STORM_MAIL && time < aura.until) {
+            if (source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE)) {
+                amount *= MAIL_PROJECTILE;
+                if (fresh) fx(p, Move.STORM_MAIL, "clash", body(p), body(p).add(p.getLookAngle()), 1, 1);
+            } else if (melee(source) && fresh && source.getDirectEntity() instanceof LivingEntity attacker) {
+                attacker.knockback(.9, p.getX() - attacker.getX(), p.getZ() - attacker.getZ());
+                attacker.hurtMarked = true;
+                fx(p, Move.STORM_MAIL, "clash", body(attacker), body(p), 1, 1);
+            }
+        }
         var f = forms.get(p);
-        if (f != null
-                && f.move == Move.BEAST_ARM_IRON_BULL
-                && now(p) < f.until
-                && p.getMainHandItem().isEmpty()
-                && enemy(p, entity)) {
-            // Every bare-handed punch lands with the iron fist while the form holds (it burns
-            // Ethernano instead of ending on the first punch). A half-charged swing hits for less,
-            // as a vanilla punch does: an empty hand deals 1 at full charge, so amount is the charge.
-            amount = PlayerStore.INSTANCE.magic(p).mageLevel().spellDamage(6) * Math.min(1.5f, amount);
+        if (f != null && f.move == Move.BEAST_SOUL_LIZARDMAN && time < f.until) {
+            if (melee(source)) {
+                amount *= LIZARD_MELEE;
+                if (fresh && source.getDirectEntity() instanceof LivingEntity attacker && attacker != p) {
+                    attacker.hurt(p.damageSources().thorns(p), LIZARD_THORNS);
+                    fx(p, Move.BEAST_SOUL_LIZARDMAN, "clash", body(p), body(attacker), 1, 1);
+                }
+            } else amount *= LIZARD_OTHER;
         }
         return amount;
     }
@@ -692,7 +965,7 @@ public final class Casting {
     private static void endGuard(ServerPlayer p, Guard g) {
         if (guards.get(p) == g) guards.remove(p);
         for (var part : g.parts) part.discard();
-        fx(p, Move.ICE_MAKE_SHIELD, "end", g.center, g.center.add(g.normal), 2, 1);
+        fx(p, g.move, "end", g.center, g.center.add(g.normal), 2, 1);
     }
 
     private static void endForm(ServerPlayer p) {
@@ -705,6 +978,9 @@ public final class Casting {
         flights.remove(p);
         sweeps.remove(p);
         landings.remove(p);
+        holds.remove(p);
+        delayed.remove(p);
+        if (auras.remove(p) != null) fx(p, Move.STORM_MAIL, "end", p.position(), p.position(), 2, 1);
         endForm(p);
         var g = guards.get(p);
         if (g != null) endGuard(p, g);
@@ -728,12 +1004,15 @@ public final class Casting {
                     viewer,
                     packet(
                             p,
-                            Move.ICE_MAKE_SHIELD,
+                            g.move,
                             "guard",
                             g.center,
                             g.center.add(g.normal),
                             (int) Math.min(FORM_TICKS, g.until - now(p)),
                             g.radius));
+        var aura = auras.get(p);
+        if (aura != null)
+            send(viewer, packet(p, aura.move, "aura", p.position(), p.position(), (int) (aura.until - now(p)), 1));
     }
 
     private static void send(ServerPlayer p, ModNetwork.Effect fx) {
