@@ -36,6 +36,7 @@ public final class ClientEvents {
         LedgerEffects.tick();
         LedgerEffects.tickParticles(mc);
         LookBench.tick(mc);
+        WingsClient.tick(mc);
         if (ClientPayloads.open
                 && mc.player.tickCount > 24
                 && mc.player.isAlive()
@@ -67,6 +68,7 @@ public final class ClientEvents {
         LookBench.init();
         AutoBench.init();
         MagicFx.init();
+        WingsClient.init();
         dev.architectury.registry.ReloadListenerRegistry.register(
                 net.minecraft.server.packs.PackType.CLIENT_RESOURCES,
                 (net.minecraft.server.packs.resources.ResourceManagerReloadListener)

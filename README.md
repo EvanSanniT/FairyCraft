@@ -16,7 +16,7 @@ The Ledger opens on first join. Browse a tab, select a school, preview its techn
 
 | Path | School and anime reference | Starter technique |
 | --- | --- | --- |
-| Caster | Ice-Make · Gray | Ice-Make: Shield. Hold for nine ticks for the wider wall. The wall is solid: players and mobs cannot walk through it, and it stops up to two projectiles or enemy spells (tridents bounce off). It lasts 45 ticks. |
+| Caster | Ice-Make · Gray | Ice-Make: Shield. Hold for nine ticks for the wider wall. The wall is solid: players and mobs cannot walk through it, and it stops projectiles and enemy spells (tridents bounce off). It holds while your Ethernano lasts (4 a second, 5 more per blocked hit) and goes when you cast anything else or press **X**. |
 | Caster | Water · Juvia | Water Slicer sweeps a broad lane; the blades cut each foe as they reach it. |
 | Caster | Fire · Macao | Purple Rain arcs five violet bolts in a fan; each lands on the first foe in its lane. Up to three bolts count against one target. |
 | Caster | Wind · Erigor | Storm Shred sends two travelling wind crescents down a narrow lane. |
@@ -28,7 +28,7 @@ The Ledger opens on first join. Browse a tab, select a school, preview its techn
 | Transformation | Beast · Elfman | Beast Arm: Iron Bull powers every empty-hand punch while the form holds. |
 | Transformation | Demon · Mirajane | Enter Satan Soul, then cast Soul Extinctor once while transformed. Its beam ends in a dome blast that hits everything inside. |
 
-Transformations have no timer: they burn 4 Ethernano a second, pause recovery while held, and end at zero or when you press **X**.
+Transformations have no timer: they burn 4 Ethernano a second, pause recovery while held, and end at zero or when you press **X**. Satan Soul's wings fly: jump again in mid-air to glide lying flat, hold forward to beat the wings, hold jump to climb.
 
 Holders receive their school’s bound equipment. With a full inventory, make space and use **/ledger claim**. An operator can replace lost gear with **/ledger recover <player>**. Replacement invalidates the old set. The HUD shows your school, level, Magic Power, Ethernano and Jewel. Guild work trains bound mages. Every eight points adds a level, up to level ten. Direct spell damage scales from 100% to 172%. Range and control duration are fixed.
 

@@ -206,6 +206,25 @@ public class LedgerTests {
                 });
     }
 
+    @GameTest(template = "empty", batch = "wings", skyAccess = true)
+    public static void satanSoulWingsGlide(GameTestHelper h) {
+        var p = mage(h, School.DEMON);
+        p.moveTo(p.getX(), p.getY() + 2, p.getZ());
+        p.setOnGround(false);
+        h.assertFalse(p.tryToStartFallFlying(), "No wings, no flight without an elytra");
+        Casting.input(p, "start");
+        h.runAfterDelay(
+                14,
+                () -> {
+                    p.setOnGround(false);
+                    h.assertTrue(Wings.active(p), "Satan Soul has working wings");
+                    h.assertTrue(p.tryToStartFallFlying() && p.isFallFlying(), "The wings start a glide, lying flat");
+                    Casting.input(p, "exit");
+                    h.assertFalse(Wings.active(p), "Leaving the form takes the wings away");
+                    h.succeed();
+                });
+    }
+
     @GameTest(template = "empty", batch = "forms")
     public static void oneSoulExtinctor(GameTestHelper h) {
         var p = mage(h, School.DEMON);
@@ -321,13 +340,33 @@ public class LedgerTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "guard_end", skyAccess = true, timeoutTicks = 120)
-    public static void shieldColumnsGoWhenItEnds(GameTestHelper h) {
+    @GameTest(template = "empty", batch = "guard_end", skyAccess = true, timeoutTicks = 200)
+    public static void shieldHoldsWhileEthernanoLasts(GameTestHelper h) {
         var holder = new ServerPlayer[1];
-        holder[0] = wallUp(h, () -> h.runAfterDelay(50, () -> {
-            h.assertTrue(
-                    h.getLevel().getEntitiesOfClass(IceWallPart.class, holder[0].getBoundingBox().inflate(6)).isEmpty(),
-                    "No solid ice is left once the wall melts");
+        holder[0] = wallUp(h, () -> h.runAfterDelay(60, () -> {
+            var p = holder[0];
+            var d = PlayerStore.INSTANCE.magic(p);
+            var area = p.getBoundingBox().inflate(6);
+            h.assertFalse(h.getLevel().getEntitiesOfClass(IceWallPart.class, area).isEmpty(),
+                    "The wall outlasts the old 45-tick timer while Ethernano lasts");
+            h.assertTrue(d.mana() < 84 - 3.5f, "Holding the wall burns Ethernano (" + d.mana() + ")");
+            d.drain(d.mana() - .1f, p.server.overworld().getGameTime());
+            h.runAfterDelay(3, () -> {
+                h.assertTrue(h.getLevel().getEntitiesOfClass(IceWallPart.class, area).isEmpty(),
+                        "No solid ice is left once Ethernano runs out");
+                h.succeed();
+            });
+        }));
+    }
+
+    @GameTest(template = "empty", batch = "guard_exit", skyAccess = true)
+    public static void exitLetsTheWallGo(GameTestHelper h) {
+        var holder = new ServerPlayer[1];
+        holder[0] = wallUp(h, () -> h.runAfterDelay(2, () -> {
+            var p = holder[0];
+            Casting.input(p, "exit");
+            h.assertTrue(h.getLevel().getEntitiesOfClass(IceWallPart.class, p.getBoundingBox().inflate(6)).isEmpty(),
+                    "Letting the form/wall go removes the solid ice at once");
             h.succeed();
         }));
     }

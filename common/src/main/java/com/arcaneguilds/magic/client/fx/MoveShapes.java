@@ -582,13 +582,22 @@ public final class MoveShapes {
 
     /** Wings, tail and aura share the renderer's animated torso transform. */
     public static void demonBody(FxTarget out, Frame fr, double age, int light) {
+        demonBody(out, fr, age, false, light);
+    }
+
+    /**
+     * {@code flying}: the wings carry the mage (Satan Soul flight), so they open wide and beat
+     * hard and fast instead of the slow idle flap.
+     */
+    public static void demonBody(FxTarget out, Frame fr, double age, boolean flying, int light) {
         Materials.Material demon = Materials.DEMON;
-        double flap = .25 * Math.sin(age * .15);
+        double flap = flying ? .6 * Math.sin(age * .55) : .25 * Math.sin(age * .15);
+        double open = flying ? .35 : 0;
         FxMesh plate = Primitives.slab(1, 1, 1);
         for (int side = -1; side <= 1; side += 2) {
             double[] root = fr.at(side * .2, 1.35, -.2, ROOT);
             for (int b = 0; b < 3; b++) {
-                double spread = .55 + b * .35, lift = .65 - b * .45 + flap * (1 + b * .3);
+                double spread = .55 + open + b * (.35 + open), lift = .65 - b * .45 + flap * (1 + b * .3);
                 fr.at(side * (.3 + spread), 1.35 + lift, -.35 - .25 * b - .1 * Math.abs(flap), TIPS[b]);
                 rod(out, root, TIPS[b], .05 - b * .008, .012, demon, 0x2A0B3E, light, false);
             }

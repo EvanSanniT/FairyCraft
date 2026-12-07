@@ -42,6 +42,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         long t0 = System.nanoTime();
         var model = getParentModel();
         attachment.left = player.getMainArm() == HumanoidArm.LEFT;
+        attachment.flying = WingsClient.flying(player);
         attachment.captureArm(model);
         capturePart(attachment.limbs, MoveShapes.HEAD, model.head);
         copyFrame(stack, attachment.root);
@@ -77,7 +78,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         final PoseStack.Pose root = new PoseStack().last(), torso = new PoseStack().last();
         final float[] limbs = new float[MoveShapes.LIMB_FLOATS];
         long frameSeen = -1;
-        boolean left;
+        boolean left, flying;
 
         Attachment(Move move) {
             this.move = move;
@@ -97,7 +98,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                 drawArm(canvas, age);
             } else {
                 MoveShapes.demonHorns(canvas, LOCAL, limbs, canvas.light());
-                MoveShapes.demonBody(canvas.pose(torso), LOCAL, age, canvas.light());
+                MoveShapes.demonBody(canvas.pose(torso), LOCAL, age, flying, canvas.light());
             }
         }
 

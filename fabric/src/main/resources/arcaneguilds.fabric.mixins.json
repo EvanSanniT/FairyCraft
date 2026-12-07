@@ -8,7 +8,9 @@
     "DamageMixin",
     "StoredEncounterMixin",
     "GuildNameMixin",
-    "GuildTabMixin"
+    "GuildTabMixin",
+    "WingGlideMixin",
+    "WingTakeOffMixin"
   ],
   "client": [
     "FormArmMixin",

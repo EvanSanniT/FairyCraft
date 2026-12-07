@@ -67,6 +67,13 @@ public final class Casting {
 
     /** Ethernano a transformation burns each second while it is held (Evan: like DBC forms burn Ki). */
     public static final float FORM_DRAIN = 4;
+    /**
+     * Ice-Make: Shield (Evan): the wall holds while Ethernano lasts, burning SHIELD_DRAIN a
+     * second, and goes as soon as the caster casts anything else. Each hit it blocks costs
+     * SHIELD_HIT_COST. SHIELD_HIT_LIMIT > 0 would also shatter it after that many hits.
+     */
+    public static final float SHIELD_DRAIN = 4, SHIELD_HIT_COST = 5;
+    public static final int SHIELD_HIT_LIMIT = 0;
 
     private static final Map<ServerPlayer, Tell> pending = new WeakHashMap<>();
     private static final Map<ServerPlayer, Form> forms = new WeakHashMap<>();
@@ -169,9 +176,14 @@ public final class Casting {
         return wall.at;
     }
 
+    /** A blocked hit: shown as a clash on the ice, and paid for from the caster's Ethernano. */
     private static void clash(Guard g, Vec3 at) {
         fx(g.owner, Move.ICE_MAKE_SHIELD, "clash", at, at.add(g.normal), 1, 1);
-        if (--g.hits <= 0) endGuard(g.owner, g);
+        boolean broken = SHIELD_HIT_LIMIT > 0 && --g.hits <= 0;
+        if (broken || !PlayerStore.INSTANCE.magic(g.owner).drain(SHIELD_HIT_COST, now(g.owner))) {
+            endGuard(g.owner, g);
+            ModNetwork.sync(g.owner);
+        }
     }
 
     private static Vec3 body(LivingEntity e) {
@@ -227,6 +239,8 @@ public final class Casting {
         }
         if (action.equals("exit")) {
             if (f != null) endForm(p);
+            var g = guards.get(p);
+            if (g != null) endGuard(p, g);
             return;
         }
         if (action.equals("release")) {
@@ -307,6 +321,9 @@ public final class Casting {
                                 .getBlockState(BlockPos.containing(t.floor.add(0, -0.03, 0)))
                                 .isAir())) return;
         Vec3 a = p.getEyePosition(), dir = p.getLookAngle();
+        // Casting anything else lets the ice wall go (Evan); a new wall replaces the old one.
+        var standing = guards.get(p);
+        if (standing != null) endGuard(p, standing);
         if (m == Move.ICE_MAKE_SHIELD) {
             var surface = IceGuard.aim(p, time - t.start >= 9);
             if (surface == null) {
@@ -316,11 +333,9 @@ public final class Casting {
             var center = surface.center();
             var front = surface.normal();
             double radius = surface.radius();
-            var old = guards.get(p);
-            if (old != null) endGuard(p, old);
-            guards.put(p, new Guard(p, center, front, radius, time + 45,
+            guards.put(p, new Guard(p, center, front, radius, Long.MAX_VALUE,
                     IceWallPart.raise(p.serverLevel(), surface)));
-            fx(p, m, "guard", center, center.add(front), 45, radius);
+            fx(p, m, "guard", center, center.add(front), FORM_TICKS, radius);
         } else if (m == Move.BEAST_ARM_IRON_BULL || m == Move.SATAN_SOUL) {
             // No timer: the form holds until Ethernano runs out or the mage lets it go (X).
             forms.put(p, new Form(m, Long.MAX_VALUE));
@@ -547,6 +562,14 @@ public final class Casting {
         }
         var g = guards.get(p);
         if (g != null && time >= g.until) endGuard(p, g);
+        else if (g != null) {
+            var d = PlayerStore.INSTANCE.magic(p);
+            if (!d.drain(SHIELD_DRAIN / 20f, time)) {
+                endGuard(p, g);
+                hint(p, "Out of Ethernano: the ice wall melts.");
+                ModNetwork.sync(p);
+            } else if (time % 10 == 0 && forms.get(p) == null) ModNetwork.sync(p);
+        }
         var t = pending.get(p);
         if (t != null) {
             if (!ModNetwork.owns(p, t.move)) pending.remove(p);
@@ -597,9 +620,7 @@ public final class Casting {
                 bolt.hasImpulse = true;
             }
             else bolt.discard();
-            Vec3 at = g.center.add(contact);
-            fx(p, Move.ICE_MAKE_SHIELD, "clash", at, at.add(g.normal), 1, 1);
-            if (--g.hits == 0) endGuard(p, g);
+            clash(g, g.center.add(contact));
             break;
         }
     }
@@ -626,6 +647,12 @@ public final class Casting {
             amount = PlayerStore.INSTANCE.magic(p).mageLevel().spellDamage(6) * Math.min(1.5f, amount);
         }
         return amount;
+    }
+
+    /** Whether the player holds this transformation right now. */
+    public static boolean inForm(ServerPlayer p, Move m) {
+        var f = forms.get(p);
+        return f != null && f.move == m;
     }
 
     public static boolean finisherSpent(ServerPlayer p) {
@@ -676,7 +703,7 @@ public final class Casting {
                             "guard",
                             g.center,
                             g.center.add(g.normal),
-                            (int) (g.until - now(p)),
+                            (int) Math.min(FORM_TICKS, g.until - now(p)),
                             g.radius));
     }
 
