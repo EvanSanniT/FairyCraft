@@ -1,6 +1,6 @@
 # AGENTS.md: how a coding agent works on FairyCraft
 
-This file is for every AI coding agent working on FairyCraft: Codex, ChatGPT and Claude. They share one workflow and one GitHub branch per step, so whichever agent stops, another can pick up where it left off (sections 3a and 3b). Read all of it before you change anything, and follow it on every task. Use your highest reasoning effort. Plan before you code, and check your own work before you report.
+This file is for every AI coding agent working on FairyCraft: Codex, ChatGPT, Claude and Antigravity. They share one workflow and one GitHub branch per step, so whichever agent stops, another can pick up where it left off (sections 3a and 3b). Read all of it before you change anything, and follow it on every task. Use your highest reasoning effort. Plan before you code, and check your own work before you report.
 
 FairyCraft is a Fairy Tail themed Minecraft **modpack and server**: mod id `arcaneguilds`, Minecraft Java 1.21.1, Java 21, built for **both NeoForge and Fabric**. The goal is a finished, polished game. Every task should move both the mod and the server closer to that.
 
@@ -52,7 +52,7 @@ Your session can end at any moment: a usage limit, a timeout or a crash. Anythin
 - **Before you run anything long** (a full build, GameTests, client runs), commit and push first.
 - **Keep `HANDOFF.md` at the repo root of the work branch, and update it in every checkpoint.** It must hold:
   - the step and its goal (link the plan section)
-  - **Last agent:** who wrote this checkpoint (Codex, ChatGPT or Claude), and when
+  - **Last agent:** who wrote this checkpoint (Codex, ChatGPT, Claude or Antigravity), and when
   - **Done:** finished sub-tasks, with commit hashes
   - **In progress:** what you were doing, and exactly where you stopped
   - **Next:** the remaining sub-tasks in order
@@ -64,7 +64,7 @@ Your session can end at any moment: a usage limit, a timeout or a crash. Anythin
 
 ## 3b. Picking up an unfinished step
 
-Any agent (Codex, ChatGPT or Claude) resuming the work does this:
+Any agent (Codex, ChatGPT, Claude or Antigravity) resuming the work does this:
 
 1. Fetch the repository and find the step's work branch (`git branch -r | grep step-`). Check it out.
 2. Read `HANDOFF.md`, then `git log --oneline main..HEAD`, to see what's done and where the last session stopped.
@@ -75,7 +75,7 @@ Any agent (Codex, ChatGPT or Claude) resuming the work does this:
 
 ## 3c. How the GitHub repo is organized (same for every agent)
 
-Claude and Codex both work from this setup, so either one can pick up when the other runs out of usage.
+Claude, Codex and Antigravity all work from this setup, so any of them can pick up when another runs out of usage.
 
 - **Issues = the to-do list.** Each plan step has a GitHub issue. Nobody owns an area, and issues are not pre-assigned. Evan and Brad (`bmichel32`) pick one by assigning themselves. As an agent, work on the issue Evan names. Don't assign or unassign people yourself.
 

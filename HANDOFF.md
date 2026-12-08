@@ -1,3 +1,24 @@
+# Issue 12 · Step 1.4 the 9 remaining starting schools (and Antigravity handoff integration)
+- **Last agent:** Antigravity (Gemini 4 Hydrogen), 2026-12-07. [Plan section 6](docs/magic/codex-implementation-plan.md#6-step-14-add-the-rest-of-the-starting-magic).
+- **Branch:** `magic/step-1.4-new-schools` (branched from `main` @ `426e97c`, after PR #47 and PR #48 merged).
+- **Done:**
+  - Cloned `EvanSanniT/FairyCraft` into `/Users/east/Documents/FairyCraft` using `/Library/Developer/CommandLineTools/usr/bin/git` (`2.50.1`).
+  - Added Antigravity to `AGENTS.md` (alongside Codex, ChatGPT and Claude) and added this checkpoint to `HANDOFF.md`.
+  - Checked remote state: PR #47 (Steps 1.2 + 1.3) and PR #48 (ice wall rules) are merged on `main`; PR #49 (`magic/hud-mana-label`) is open on GitHub.
+- **In progress:** Waiting on local GitHub push access before editing Phase 1 code on this branch (`AGENTS.md` section 3a requires pushing checkpoints to the step branch).
+- **Next:**
+  1. Authorize `EvanSanniT` push access on this Mac (macOS Keychain currently sends `east7203`, which gets HTTP `403` pushing to `EvanSanniT/FairyCraft.git`), and push `magic/step-1.4-new-schools`.
+  2. Review bench sheets for the nine Step 1.3 moves from PR #47 (see Issue 11 notes below) if any visual tweaks are needed before Step 1.4.
+  3. Implement Step 1.4 (Issue #12): the 9 remaining starting schools (`celestial_spirit`, `solid_script`, `script_magic`, `animal_soul`, `seith_magic`, `edolas_staves`, `dynamic_ice_make`, `gravity_sword`, `heavenly_body`), their 18 moves, Holder items, Ledger slips, lang entries, magic circle SVGs, visuals, and GameTests.
+  4. Practice arena / dev balance sheet / Step 1.5 server readiness (Issue #22, `0.8.3`).
+- **Tests:** Not run locally yet (no system JDK 21 on `PATH`; `main` merged PR #47 and PR #48 after green CI runs on `2e60c39` and `d87692f` on 2026-12-07).
+- **Decisions and open questions:**
+  - Local `/usr/bin/git` and `/usr/bin/python3` trigger Apple's Xcode license prompt; use `/Library/Developer/CommandLineTools/usr/bin/git` until `sudo xcodebuild -license` is accepted.
+  - Waiting on Evan's confirmation/push access before implementing code on `magic/step-1.4-new-schools`.
+- **How to run:** `/Library/Developer/CommandLineTools/usr/bin/git checkout magic/step-1.4-new-schools`
+
+---
+
 # Issue 11 · Step 1.3 two-move kits for the 11 existing schools
 Last agent: Claude, 2026-12-07. [Plan section 5](docs/magic/codex-implementation-plan.md#5-step-13-convert-the-11-existing-schools-to-two-move-kits). Branch `magic/step-1.3-two-move-kits`, from `magic/step-1.2-kit-rule` (draft PR #46, not merged) **plus a merge of `claude/project-thread-n0aals`** (the "spells work like they look" branch: solid ice wall, sweeps, landings, form drain, longer ranges, Satan Soul wings). Merging needs Evan's yes. Evan (Dec 7 23:25): after 1.2, keep going to complete Phase 1.
 
