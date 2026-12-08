@@ -1,7 +1,7 @@
 # HANDOFF: step 1.7, Phase 1 hardening
 
 - **Plan:** [docs/magic/phase-2-plan.md](docs/magic/phase-2-plan.md) section 1.3 (on branch `claude/project-thread-hpnp8l`, PR #52).
-- **Branch:** `magic/step-1.7-hardening`, based on `magic/step-1.6-school-categories` (0.8.4, PR #51, not merged yet). Rebase onto `main` once #51 merges.
+- **Branch:** `magic/step-1.7-hardening`, based on `main` (0.8.4 merged and released, 64e4d0c, merged in).
 - **Last agent:** Claude, 2026-12-08.
 - **Goal:** one place for cast state, partial-only starter forms, first-person seals fully on screen, a GameTest and a bench screenshot for every starter move. Ships as 0.8.5 after Evan's or Brad's yes.
 
@@ -17,7 +17,7 @@
 - Waiting on CI for the last checkpoint.
 
 ## Next
-- When CI is green: report to Evan; after his or Brad's yes, rebase on main once #51 is merged, bump `mod_version` to 0.8.5, open the PR, release.
+- When CI is green: report to Evan; after his or Brad's yes, bump `mod_version` to 0.8.5, open the PR, release.
 
 ## Tests
 - CI pending for the first checkpoint.
