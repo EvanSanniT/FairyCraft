@@ -41,7 +41,8 @@ Stop, push, and ask Evan (or Brad, for guild and terraforming hooks) when:
 | --- | --- |
 | Kits | Every school starts with exactly 2 moves: slot 1 single-target damage, slot 2 AoE or defensive (Evan). Enforced by `KitRules`. |
 | Starter cooldowns | 1 second (20 ticks) at most (Evan, 2026-12-07). Learned moves may have longer cooldowns. |
-| Controls | **Shift + scroll** picks the move, **R** casts it, **V** leaves a transformation, **K** opens the Ledger (Evan, 2026-12-07). Phase 2 adds **P** character menu, **B** hold to charge, **U** Unison Raid. All rebindable. |
+| Controls | **Shift + scroll** picks the move, **R** casts it, **V** leaves a transformation, **K** opens the player menu, which replaces the Ledger (Evan, 2026-12-07 and 2026-12-08). Phase 2 adds **B** hold to charge and **U** Unison Raid. All rebindable. |
+| Magic choice | Picked once, on first join, after the Practice Arena. It can't be changed; only Lost Magic or arcane magic adds a second one later (Evan, 2026-12-08). |
 | Ice-Make: Shield | Costs Ethernano only on cast, no drain, breaks on the 2nd hit, vanishes when the caster casts another spell (Evan). |
 | Transformations | Drain Ethernano continuously while active, no timer; they end when Ethernano runs out or on V (Evan, 2026-12-07). |
 | Before Prestige I | Transformations are **partial only**: a beast arm, demon arms and wings, animal ears and paws (Evan, 2026-12-08). |
@@ -123,8 +124,8 @@ Small steps, each one release. Content-heavy waves are split into batches so a s
 | 2.1 | Four new Misc magics (High Speed, Teleport, Titan, Sensory Link), on a new data-driven move engine | 0.8.6 | 1.7 |
 | 2.2 | Levels 1–100, ranks D to S, XP from fighting and guild jobs, rank-up moment | 0.8.7 | 2.1 |
 | 2.3 | Seven stats with growth per magic type, mage baseline, Magic Deficiency | 0.8.8 | 2.2 |
-| 2.4 | Side stat panel and character menu (P) | 0.8.9 | 2.3 |
-| 2.5 | Learned moves and the 4-move loadout, Spellbook, swaps at the guild hall | 0.8.10 | 2.4 |
+| 2.4 | Side stat panel and the tabbed player menu on K (replaces the Ledger) | 0.8.9 | 2.3 |
+| 2.5 | Learned moves and the 4-move loadout (Techniques tab), swaps at the guild hall | 0.8.10 | 2.4 |
 | 2.6 | Learning moves (training mastery, Spell Scrolls, Spell Tomes) and pool wave 1 (2 new moves per magic) | 0.8.11 | 2.5 |
 | 2.7 | Charging (B), overcharge, Ethernano growth, Second Origin, school passives | 0.8.12 | 2.3 |
 | 2.8 | Move tiers 1–5 and mastery effects | 0.8.13 | 2.6 |
@@ -274,18 +275,29 @@ The move JSON gains two fields:
 - **Tests:** JUnit for all maths; GameTests: a level-up adds the school's growth; 0 Ethernano drops max health to 20 with current health scaled; casting is refused during Deficiency; it ends at 5%.
 - **Acceptance:** stats persist and apply on both loaders; Brad is told about the Speed hook (note in the PR).
 
-### Step 2.4: side stat panel and character menu
+### Step 2.4: side stat panel and the player menu (K)
 
-**Goal:** players always see who they are (rank, level, health, Ethernano) and can open a character sheet with P.
+**Goal:** players always see who they are on a side panel, and K opens a tabbed player menu in the spirit of Dragon Block C that replaces the Ledger (Evan, 2026-12-08).
 
-- **Branch:** `magic/step-2.4-character-menu` · **Ships in:** 0.8.9 · **Depends on:** 2.3.
-- **Files:** new `magic/client/SidePanel.java`, `CharacterScreen.java`; `SpellHud` (slots move right of the hotbar); `ClientEvents` (P key); textures under `assets/arcaneguilds/textures/gui/`; lang.
-- **Look:** parchment and ink like the Ledger. Mockups: `docs/magic/media/concept/05_side_hud.png` and `06_character_menu.png` (Evan likes them). Spec: [vfx-specs-phase-2.md](vfx-specs-phase-2.md) "Side stat panel" and "Character menu".
-- **Side panel (top-left, can be moved or hidden in options):** rank seal, name, prestige numeral, level ("Lv 63 · B 4"), school, guild (from `GuildHooks.guildOf`, hidden if none), a form chip while transformed, Health bar (replaces vanilla hearts), Ethernano bar, thin XP bar (replaces vanilla XP bar), status icons.
-- **Character menu (P, also a Ledger tab):** player model with guild emblem and form; level, XP bar and the 7 stats with their bonus (and + buttons once Training Points exist); school, mastery bar, equipped moves; prestige rewards panel ("Coming soon" while empty); lifetime counters (kills, jobs, trials, combinations, moves learned n/30).
-- **Tasks:** 1. Sync packet for the panel data. 2. Side panel with GUI scale and small-window fit rules. 3. Character screen. 4. Options: panel position, hide vanilla hearts and XP (on by default).
-- **Tests:** JUnit for layout fit at GUI scales 1–4; bench screenshots of panel and menu at 1280×720 and 1920×1080 on both loaders.
-- **Acceptance:** looks like the mockups; no overlap with hotbar, chat or boss bars; readable at GUI scale 2.
+- **Branch:** `magic/step-2.4-player-menu` · **Ships in:** 0.8.9 · **Depends on:** 2.3.
+- **Why the Ledger goes:** a player's magic is fixed after the first-join pick (only Lost Magic or arcane magic adds another later), so the Ledger's school page has no job left. Everything else it shows moves into the tabs below.
+- **Files:** new `magic/client/SidePanel.java`, `magic/client/menu/PlayerMenuScreen.java` and one class per tab; `ClientEvents` (K opens the player menu; the first-join magic pick stays in `MagicChoiceScreen`); `ModNetwork` (server refuses any school change after the pick, except an op command); `SpellHud` (slots move right of the hotbar); textures under `assets/arcaneguilds/textures/gui/`; lang.
+- **Look:** parchment and ink, our own art. Mockups: `docs/magic/media/concept/05_side_hud.png` and `06_character_menu.png` (Evan likes them). Spec: [vfx-specs-phase-2.md](vfx-specs-phase-2.md) "Side stat panel" and "Character menu" (extend it with the tab strip before code).
+- **Side panel (top-left, can be moved or hidden in options):** rank seal, name, prestige numeral, level ("Lv 63 · B 4"), magic, guild (from `GuildHooks.guildOf`, hidden if none), a form chip while transformed, Health bar (replaces vanilla hearts), Ethernano bar, thin XP bar (replaces vanilla XP bar), status icons.
+- **Player menu tabs** (each tab is empty or shows "Coming in 2.x" until its step lands, so the menu ships now and fills up):
+
+| Tab | Contents | Filled by |
+| --- | --- | --- |
+| Character | player model with guild emblem and current form, rank seal, prestige numeral, level and XP bar, the 7 stats with their bonus (+ buttons and Training Points from Prestige III), lifetime counters | 2.2, 2.3 |
+| Techniques | every pool move as a card (learned in colour with tier pips; unlearned as a silhouette with how to learn it), the 4 slots, 3 presets; editing only at the guild hall | 2.5, 2.6, 2.8 |
+| Forms | the magic's transformations: partial forms, full forms shown locked with the prestige they need, drain per second and stat changes; Star Dress for Celestial; the aura editor | 2.10, 2.14 |
+| Training | mastery bar, the magic's trials with best scores and medals, daily and weekly challenges, mentor letters | 2.9 |
+| Guild | guild name, role and jobs through `GuildHooks`; hidden if the player is in no guild or the hook is missing | Brad's guild work |
+| Records | combinations found (n / total), Unison Raids unlocked, prestige rewards ("Coming soon" while empty) | 2.10, 2.12, 2.13 |
+
+- **Tasks:** 1. Sync packet for the panel and menu data. 2. Side panel with GUI scale and small-window fit rules. 3. Menu frame with the tab strip, K binding, Ledger screen removed. 4. Character tab. 5. School lock on the server (and an op-only `/arcaneguilds magic set <player> <school>` for support). 6. Options: panel position, hide vanilla hearts and XP (on by default).
+- **Tests:** JUnit for layout fit at GUI scales 1–4; GameTest that a school change intent after the pick is refused; bench screenshots of panel and each tab at 1280×720 and 1920×1080 on both loaders.
+- **Acceptance:** K opens the menu on both loaders; no Ledger screen is reachable; looks like the mockups; no overlap with hotbar, chat or boss bars; readable at GUI scale 2.
 
 ### Step 2.5: learned moves and the 4-move loadout
 
@@ -312,7 +324,7 @@ The move JSON gains two fields:
 ```
 
   Step 1.6 already put Lance and Snow Dragon in Ice-Make's `pool_moves`: move them into this file.
-- **Spellbook screen:** all pool moves as cards. Learned ones in full colour with tier pips (2.8); unlearned ones as a silhouette with how to learn them. Drag a card onto a slot to equip (only at the hall; elsewhere it's read-only).
+- **Techniques tab** (player menu, step 2.4): all pool moves as cards. Learned ones in full colour with tier pips (2.8); unlearned ones as a silhouette with how to learn them. Drag a card onto a slot to equip (only at the hall; elsewhere it's read-only).
 - **Tasks:** 1. Pool files and `validatePool` (warning mode). 2. Data and sync. 3. Server-side cast from slot with checks (learned, equipped, slot unlocked). 4. Shift+scroll over 2/3/4 slots; locked slots shown with a wax seal and the rank needed. 5. Spellbook screen. 6. Lectern block and hook. 7. Commands: `/arcaneguilds moves learn|forget|list`.
 - **Tests:** GameTests: equip and cast from slot 3 at rank C; refused at rank D; second signature refused; swap refused away from a hall or in combat; a forged intent for an unlearned move does nothing.
 - **Acceptance:** both loaders, dedicated server; saves keep loadouts through relog and death.
@@ -368,7 +380,7 @@ The move JSON gains two fields:
   2. **One trial per school** for this step (the other two per school come with the pool waves). Ideas from the older draft: Ice-Make "Sculptor", Water "Current Run", Fire "Lantern Line", Lightning "Reflex Grid", Card Magic "Full House", Solid Script "Spelling Bee", Guns "Shooting Gallery", Take Over "Beast Course", Celestial "Gate Keeper", Requip "Thousand Cuts", Heavenly Body "Constellation", plus High Speed "Blur Run", Titan "Giant Steps", Teleport "Blink Maze", Sensory Link "Linked Targets". VFX and HUD spec rows first.
   3. **Training Dummy** block: damage numbers, move XP, daily cap.
   4. **Sparring:** `/spar <player>`: a ring appears, nobody dies (the loser drops to 1 HP), both get capped XP.
-  5. **Daily challenges:** three rotating ones and one weekly, shown in the Ledger and side panel.
+  5. **Daily challenges:** three rotating ones and one weekly, shown in the Training tab and side panel.
 - **Creative extra (Evan may cut): Ghost runs.** A trial records your best run as a faint ink silhouette that races you next time, and guildmates can race each other's ghosts. Cheap to build (position samples every 4 ticks) and makes trials replayable.
 - **Mentor arcs** (rare, 4 moves per pool) come with pool wave 2 (step 2.14), when there are moves for mentors to teach.
 - **Acceptance:** each school's trial is playable start to finish on both loaders; daily caps hold; gold on a trial gives a cosmetic circle trim.
@@ -379,10 +391,10 @@ The move JSON gains two fields:
 
 - **Branch:** `magic/step-2.10-prestige` · **Ships in:** 0.8.15 · **Depends on:** 2.9.
 - **Files:** new `magic/progress/Prestige.java`, `magic/trial/STrial.java`; `data/arcaneguilds/magic/prestige/<1..5>.json`; `data/arcaneguilds/magic/forms/*.json`; `client/AuraEditorScreen.java`; `PlayerFormLayer`.
-- **S-Class Trial:** entered from the Ledger at Lv 100. Co-op: up to 2 partners of any rank, only the candidate's result counts. Trial I: a guardian boss. II: two guardians. III: a timed gauntlet. IV: a boss that copies the candidate's magic. V: an echo of a seated Wizard Saint (or a strong preset). Fail: no loss, 24 h wait. Pass: prestige +1, back to Lv 1. Kept: school, learned moves, loadouts, tiers, mastery, Jewel, guild. Stats reset to base on Prestige I and II (regrowing +10% faster per prestige); Prestige III gives the free reset and Training Points; IV and V keep stats.
+- **S-Class Trial:** entered from the Character tab at Lv 100. Co-op: up to 2 partners of any rank, only the candidate's result counts. Trial I: a guardian boss. II: two guardians. III: a timed gauntlet. IV: a boss that copies the candidate's magic. V: an echo of a seated Wizard Saint (or a strong preset). Fail: no loss, 24 h wait. Pass: prestige +1, back to Lv 1. Kept: school, learned moves, loadouts, tiers, mastery, Jewel, guild. Stats reset to base on Prestige I and II (regrowing +10% faster per prestige); Prestige III gives the free reset and Training Points; IV and V keep stats.
 - **Arena:** until Brad or a terraforming step provides a trial island, a small generated arena in its own dimension (or a config-chosen sealed area). **Ask Brad** before building anything larger.
 - **Prestige I reward (decided):**
-  - **Custom base aura:** an aura editor in the character menu: colour (from a palette per school plus neutrals), style (flame, sparks, mist, petals, static), intensity. Shown while charging, in forms, and on rank-ups, on everyone's screen. Sent as 3 bytes so it stays cheap.
+  - **Custom base aura:** an aura editor in the Forms tab: colour (from a palette per school plus neutrals), style (flame, sparks, mist, petals, static), intensity. Shown while charging, in forms, and on rank-ups, on everyone's screen. Sent as 3 bytes so it stays cheap.
   - **Full transformations** for magics that have them. Proposed list *(confirm with Evan)*:
 
 | School | Before Prestige I (partial) | From Prestige I (full) |
@@ -391,6 +403,8 @@ The move JSON gains two fields:
 | beast (Take Over: Beast Soul) | Beast Arm: Iron Bull, Lizardman scales on arms | Beast Soul: Full-Body Take Over |
 | animal_soul | Cat and Penguin ears, paws, tail | full Animal Soul forms |
 | script_magic (Freed) | none | Dark Écriture: Darkness (canon demon form) |
+
+    Celestial Spirit magic is the exception (Evan, 2026-12-08): its full transformation, Star Dress, unlocks at **Prestige III** (see "Celestial Spirit magic" under step 2.14). At Prestige I a Celestial mage gets the aura and summoned spirits stay 50% longer *(tunable)*.
 
     Full forms drain more Ethernano than partial ones and are stronger. They are not Phase 3 power-ups (Dragon Force and the like stay in Phase 3). Data in `forms/<id>.json`: `school`, `tier` (`partial`/`full`), `requires_prestige`, `drain_per_second`, stat changes, attachments or body model.
 - **Prestige II to V rewards:** build the hook only. Reward types `aura_choice`, `stat_points`, `circle_trim`, `title_style`, `item`, `move_unlock`, `xp_bonus` read from `prestige/<n>.json`, empty for now; the menu shows "Coming soon".
@@ -442,6 +456,32 @@ The move JSON gains two fields:
   5. GameTest per new move; bench screenshots; balance sheet.
 - **Acceptance:** `validatePool` passes for 15 per school in the batch; every original name approved.
 
+### Celestial Spirit magic: keys, contracts and Star Dress (pool waves 2 and 3)
+
+Evan asked for creative liberty here (2026-12-08). Celestial's pool is built around collecting keys, and its full transformation is Star Dress at Prestige III. Every name marked *verify* needs a wiki check and Evan's approval before it is built (AGENTS.md rule 5).
+
+- **The pool is the key ring.** Of Celestial's 30 moves, most are gates: the 12 gold Zodiac keys and about 8 silver keys (Horologium, Lyra, Crux, Canis Minor "Plue", Pyxis and others, *verify*). The rest are Lucy's own spells: Fleuve d'étoiles (star whip, training move) and Urano Metria (rank S signature), *verify*.
+- **Getting keys.** A gate move is learned by obtaining its key item. Silver keys: shops, Bellwake treasure, quests (canon: Lucy buys Plue's key in a shop). Gold keys: rare, from Zodiac boss trials, S-rank guild jobs and events. Keys are tradeable until contracted.
+- **Contracts.** First use of a key opens a short contract scene: the player picks which in-game weekdays the spirit is free (a canon gag). On those days that spirit deals +20% *(tunable)*. Stored per key in `MagicData`.
+- **Open gates.** Most gates stay one-shot attacks, like Leo and Aquarius in Phase 1. A few are held summons that fight beside the caster and drain Ethernano while out (Taurus bodyguard, Horologium shelter, Lyra's song buff). Gates open at once: 1 at rank D, 2 at rank B, 3 from Prestige III.
+- **Star Dress (Prestige III).** For every contracted gold key with a canon Star Dress, a dress unlocks in the Forms tab. It is a full transformation: the outfit becomes the spirit's (whole-silhouette change, allowed after prestige), the mage takes the spirit's attributes, Fleuve d'étoiles takes the spirit's element, and the dress adds one attack in slot 1 while worn. It drains Ethernano until 0 or V; switching dress takes 3 s. Data: `forms/star_dress_<spirit>.json` with `requires_prestige: 3` and `requires_key`.
+
+| Star Dress (*verify*) | Attributes while worn | Dress attack |
+| --- | --- | --- |
+| Taurus Form | Strength up, knockback immunity | whip slam with knock-up |
+| Leo Form | Speed up, light damage | punch combo |
+| Virgo Form | Speed and dodge up | chain-whip flurry |
+| Aquarius Form | stronger in rain or water | spiral water wave |
+| Sagittarius Form | range +50% | long-range star arrows |
+| Scorpio Form | hits blind briefly | sand blast |
+| Gemini Form | takes on the element of the last foe that hit you | mirror strike |
+| Cancer Form | faster combo hits | twin-blade cuts |
+| Capricorn Form | melee counters | martial-arts counter |
+
+- Hydro Screw (celestial_spirit + water) stays Celestial's Unison Raid.
+- **Optional server rule** `uniqueZodiacKeys` (off by default): one copy of each gold Zodiac key per server.
+- Build order: wave 2 adds the key items, contracts, silver gates and the first 4 gold gates; wave 3 adds the rest. Star Dress lands in wave 3 (or right after step 2.10 if Evan wants it earlier).
+
 ### Step 2.15: server progression launch
 
 **Goal:** progression holds up on a real public server.
@@ -449,7 +489,7 @@ The move JSON gains two fields:
 - **Branch:** `server/step-2.15-progression-launch` · **Ships in:** 0.8.23 · **Depends on:** 2.11, 2.13.
 - **Tasks:**
   1. **Anti-farming:** no XP from spawner mobs within 16 blocks of the player's last 20 kills; none from mobs killed by fall, lava or suffocation within 3 s of a magic hit; PvP XP once a minute per pair, none between same-IP players unless allowed in config.
-  2. **Leaderboards:** `/arcaneguilds top [level|prestige|school]` and a Ledger "Guild Hall" page.
+  2. **Leaderboards:** `/arcaneguilds top [level|prestige|school]` and a Records tab leaderboard page.
   3. **Season tool:** `/arcaneguilds season reset --confirm` archives progress to `world/arcaneguilds/seasons/<date>.json` and resets progression (moves kept unless `--moves`). Jewel and guilds untouched. Op only.
   4. **Load test:** a dedicated server on each loader with 10 bots casting for 10 minutes stays above 18 TPS; record results in the PR.
   5. **Docs:** `server/README.md` and the main README (keys, ranks, prestige, learning moves).
@@ -479,3 +519,5 @@ Same batches and per-batch tasks as 2.14, adding the rank S signature, the rest 
 3. Canon move names for the four Misc magics (step 2.1, task 6).
 4. Ghost runs in training (step 2.9): keep or cut?
 5. Speed stat: confirm per-point value with Brad's dodge design.
+6. What is "arcane magic"? Assumed: a rare way to gain a second magic, like Lost Magic. Item, quest or something else?
+7. Celestial: keep the weekday contract scene and the optional one-key-per-server rule?
