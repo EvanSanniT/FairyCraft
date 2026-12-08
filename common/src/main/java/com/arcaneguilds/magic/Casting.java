@@ -85,17 +85,98 @@ public final class Casting {
         }
     }
 
-    private static final Map<ServerPlayer, List<Hold>> holds = new WeakHashMap<>();
+    /**
+     * Everything one mage has in flight (step 1.7): the wound-up cast, form, wall, flight, aura and
+     * timed hits. One per player, keyed by UUID, so nothing hangs on to an old ServerPlayer after a
+     * respawn, and {@link #clear} drops it all in one place on death, logout and dimension change.
+     */
+    private static final class CasterState {
+        Tell pending;
+        Form form;
+        Guard guard;
+        Flight flight;
+        Aura aura;
+        Long fizzled;
+        List<Hold> holds;
+        List<Delayed> delayed;
+        List<Sweep> sweeps;
+        List<Landing> landings;
+
+        boolean empty() {
+            return pending == null && form == null && guard == null && flight == null && aura == null
+                    && fizzled == null && holds == null && delayed == null && sweeps == null && landings == null;
+        }
+    }
+
+    private static final Map<UUID, CasterState> casters = new HashMap<>();
+
+    /** One field of every mage's {@link CasterState}, read and written like the per-player map it replaced. */
+    private static final class Slot<V> {
+        private final java.util.function.Function<CasterState, V> read;
+        private final java.util.function.BiConsumer<CasterState, V> write;
+
+        Slot(java.util.function.Function<CasterState, V> read, java.util.function.BiConsumer<CasterState, V> write) {
+            this.read = read;
+            this.write = write;
+        }
+
+        V get(ServerPlayer p) {
+            var s = casters.get(p.getUUID());
+            return s == null ? null : read.apply(s);
+        }
+
+        V put(ServerPlayer p, V value) {
+            var s = casters.computeIfAbsent(p.getUUID(), k -> new CasterState());
+            V old = read.apply(s);
+            write.accept(s, value);
+            return old;
+        }
+
+        V remove(ServerPlayer p) {
+            var s = casters.get(p.getUUID());
+            if (s == null) return null;
+            V old = read.apply(s);
+            write.accept(s, null);
+            if (s.empty()) casters.remove(p.getUUID());
+            return old;
+        }
+
+        V computeIfAbsent(ServerPlayer p, java.util.function.Function<? super ServerPlayer, ? extends V> make) {
+            V v = get(p);
+            if (v == null) {
+                v = make.apply(p);
+                put(p, v);
+            }
+            return v;
+        }
+
+        /** A snapshot of every mage's value, so callers may end walls while they walk it. */
+        List<V> values() {
+            var out = new ArrayList<V>();
+            for (var s : casters.values()) {
+                V v = read.apply(s);
+                if (v != null) out.add(v);
+            }
+            return out;
+        }
+
+        boolean isEmpty() {
+            for (var s : casters.values()) if (read.apply(s) != null) return false;
+            return true;
+        }
+    }
+
+    private static final Slot<List<Hold>> holds = new Slot<>(s -> s.holds, (s, v) -> s.holds = v);
 
     /** An area blast that lands a while after the cast, when its drawn warning ends (Thunder Palace). */
     private record Delayed(Move move, Vec3 at, double radius, float damage, long due) {}
 
-    private static final Map<ServerPlayer, List<Delayed>> delayed = new WeakHashMap<>();
+    private static final Slot<List<Delayed>> delayed = new Slot<>(s -> s.delayed, (s, v) -> s.delayed = v);
 
     /** A timed self-buff that is not a transformation (Storm Mail's wind armor). */
     private record Aura(Move move, long until) {}
 
-    private static final Map<ServerPlayer, Aura> auras = new WeakHashMap<>();
+    private static final Slot<Aura> auras = new Slot<>(s -> s.aura, (s, v) -> s.aura = v);
 
     /** Step 1.3 & Step 1.4 timings, drawn by clients for the same ticks. */
     public static final int WATER_LOCK_TICKS = 60, NET_TICKS = 40, MAIL_TICKS = 100, PALACE_DELAY = 15,
@@ -107,7 +188,7 @@ public final class Casting {
     private record Sweep(Move move, Vec3 from, Vec3 to, double width, float damage, long start, int ticks,
                          Set<LivingEntity> struck) {}
 
-    private static final Map<ServerPlayer, List<Sweep>> sweeps = new WeakHashMap<>();
+    private static final Slot<List<Sweep>> sweeps = new Slot<>(s -> s.sweeps, (s, v) -> s.sweeps = v);
 
     /** A hit that lands a few ticks after the cast, when the drawn shot or combo arrives. */
     private record Landing(Move move, LivingEntity target, float damage, long at, boolean resetImmunity) {
@@ -116,7 +197,7 @@ public final class Casting {
         }
     }
 
-    private static final Map<ServerPlayer, List<Landing>> landings = new WeakHashMap<>();
+    private static final Slot<List<Landing>> landings = new Slot<>(s -> s.landings, (s, v) -> s.landings = v);
 
     /** Ethernano a transformation burns each second while it is held (Evan: like DBC forms burn Ki). */
     public static final float FORM_DRAIN = 4;
@@ -128,14 +209,14 @@ public final class Casting {
     public static final float SHIELD_DRAIN = 0, SHIELD_HIT_COST = 0;
     public static final int SHIELD_HIT_LIMIT = 2;
 
-    private static final Map<ServerPlayer, Tell> pending = new WeakHashMap<>();
-    private static final Map<ServerPlayer, Form> forms = new WeakHashMap<>();
-    private static final Map<ServerPlayer, Guard> guards = new WeakHashMap<>();
+    private static final Slot<Tell> pending = new Slot<>(s -> s.pending, (s, v) -> s.pending = v);
+    private static final Slot<Form> forms = new Slot<>(s -> s.form, (s, v) -> s.form = v);
+    private static final Slot<Guard> guards = new Slot<>(s -> s.guard, (s, v) -> s.guard = v);
 
     private record Flight(
             Move move, Vec3 origin, Vec3 direction, LivingEntity target, long start) {}
 
-    private static final Map<ServerPlayer, Flight> flights = new WeakHashMap<>();
+    private static final Slot<Flight> flights = new Slot<>(s -> s.flight, (s, v) -> s.flight = v);
 
     private record Pin(Vec3 anchor, long until) {}
 
@@ -149,7 +230,7 @@ public final class Casting {
         p.displayClientMessage(Component.literal(msg), true);
     }
 
-    private static final Map<ServerPlayer, Long> fizzled = new WeakHashMap<>();
+    private static final Slot<Long> fizzled = new Slot<>(s -> s.fizzled, (s, v) -> s.fizzled = v);
 
     /** A cast that cannot start (no Ethernano, cooling down) visibly sputters out; at most twice a second. */
     private static void fizzle(ServerPlayer p, Move m) {
@@ -1020,9 +1101,8 @@ public final class Casting {
             }
         }
         if (!(entity instanceof Projectile bolt) || guards.isEmpty()) return;
-        for (var entry : List.copyOf(guards.entrySet())) {
-            var p = entry.getKey();
-            Guard g = entry.getValue();
+        for (Guard g : guards.values()) {
+            var p = g.owner;
             if (p.level() != level || bolt.getOwner() == p) continue;
             Vec3 a = bolt.position().subtract(g.center), v = bolt.getDeltaMovement();
             double z = a.dot(g.normal), dz = v.dot(g.normal);
@@ -1165,7 +1245,19 @@ public final class Casting {
         endForm(p);
         var g = guards.get(p);
         if (g != null) endGuard(p, g);
+        casters.remove(p.getUUID());
     }
+
+    /** Server stopped: forget every mage's casts (walls were entities of the closed world). */
+    public static void reset() {
+        casters.clear();
+    }
+
+    /** Whether the player has anything in flight; GameTests use it to check {@link #clear}. */
+    public static boolean idle(ServerPlayer p) {
+        return !casters.containsKey(p.getUUID());
+    }
+
     public static void track(ServerPlayer viewer, ServerPlayer p) {
         var f = forms.get(p);
         var g = guards.get(p);
