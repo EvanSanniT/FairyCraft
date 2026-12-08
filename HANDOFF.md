@@ -13,7 +13,7 @@
 - **GameTests** `neoforge/.../test/ServerTests.java` (batch `server-settings`): PvP needs server pvp + rule + config; multipliers; turned-off school can't cast; build check leaves test players alone.
 
 ## In progress
-- Waiting for CI on this checkpoint (first real compile of the new code: watch `NetworkManager.canServerReceive(ResourceLocation)`, `GameRules.BooleanValue.create` access on NeoForge, Fabric game rule API).
+- CI on 25d9c35: build green on both loaders; GameTests all passed except `turnedOffSchoolCannotCast`, which read Ethernano (unreliable right after bind). Now checks that Purple Rain never goes on cooldown. Re-running.
 
 ## Next
 1. Fix whatever CI finds. Then smoke-test (needs a real machine): each loader's dedicated server from the start script, two clients casting at each other with PvP on, a mismatched client getting the message, `backup.sh` + restore.

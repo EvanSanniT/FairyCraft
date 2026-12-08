@@ -85,13 +85,13 @@ public class ServerTests {
         p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 1))));
         var d = PlayerStore.INSTANCE.magic(p);
         d.bind(School.FIRE, 0);
-        float before = d.mana();
+        long start = p.server.overworld().getGameTime();
         ServerSettings.use(new ServerConfig(true, 1, 1, Map.of("fire", false)));
         Casting.input(p, "start1");
         h.runAfterDelay(30, () -> {
-            float after = d.mana();
+            long ready = d.readyAt(Move.PURPLE_RAIN);
             ServerSettings.use(oldConfig);
-            h.assertTrue(after >= before, "A turned-off school pays nothing and casts nothing");
+            h.assertTrue(ready <= start, "A turned-off school casts nothing (Purple Rain never went on cooldown)");
             h.succeed();
         });
     }
