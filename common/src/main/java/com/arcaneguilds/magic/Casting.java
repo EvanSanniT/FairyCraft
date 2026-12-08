@@ -113,12 +113,12 @@ public final class Casting {
     /** Ethernano a transformation burns each second while it is held (Evan: like DBC forms burn Ki). */
     public static final float FORM_DRAIN = 4;
     /**
-     * Ice-Make: Shield (Evan): the wall holds while Ethernano lasts, burning SHIELD_DRAIN a
-     * second, and goes as soon as the caster casts anything else. Each hit it blocks costs
-     * SHIELD_HIT_COST. SHIELD_HIT_LIMIT > 0 would also shatter it after that many hits.
+     * Ice-Make: Shield (Evan): made ice costs Ethernano only when cast (SHIELD_DRAIN 0), then
+     * stands until its SHIELD_HIT_LIMIT-th blocked hit shatters it, or the caster casts anything
+     * else or lets it go. Hits cost no extra Ethernano.
      */
-    public static final float SHIELD_DRAIN = 4, SHIELD_HIT_COST = 5;
-    public static final int SHIELD_HIT_LIMIT = 0;
+    public static final float SHIELD_DRAIN = 0, SHIELD_HIT_COST = 0;
+    public static final int SHIELD_HIT_LIMIT = 2;
 
     private static final Map<ServerPlayer, Tell> pending = new WeakHashMap<>();
     private static final Map<ServerPlayer, Form> forms = new WeakHashMap<>();
@@ -209,7 +209,8 @@ public final class Casting {
         fx(g.owner, g.move, "clash", at, at.add(g.normal), 1, 1);
         if (g.move != Move.ICE_MAKE_SHIELD) return; // Iron Rock Wall stands its full time for free.
         boolean broken = SHIELD_HIT_LIMIT > 0 && --g.hits <= 0;
-        if (broken || !PlayerStore.INSTANCE.magic(g.owner).drain(SHIELD_HIT_COST, now(g.owner))) {
+        if (broken || SHIELD_HIT_COST > 0
+                && !PlayerStore.INSTANCE.magic(g.owner).drain(SHIELD_HIT_COST, now(g.owner))) {
             endGuard(g.owner, g);
             ModNetwork.sync(g.owner);
         }
@@ -790,7 +791,7 @@ public final class Casting {
         }
         var g = guards.get(p);
         if (g != null && time >= g.until) endGuard(p, g);
-        else if (g != null && g.move == Move.ICE_MAKE_SHIELD) {
+        else if (g != null && g.move == Move.ICE_MAKE_SHIELD && SHIELD_DRAIN > 0) {
             var d = PlayerStore.INSTANCE.magic(p);
             if (!d.drain(SHIELD_DRAIN / 20f, time)) {
                 endGuard(p, g);
@@ -949,6 +950,12 @@ public final class Casting {
             } else amount *= LIZARD_OTHER;
         }
         return amount;
+    }
+
+    /** Whether a solid wall column (ice or rock) still belongs to a standing wall. */
+    static boolean standing(IceWallPart part) {
+        for (var g : guards.values()) if (g.parts.contains(part)) return true;
+        return false;
     }
 
     /** Whether the player holds this transformation right now. */

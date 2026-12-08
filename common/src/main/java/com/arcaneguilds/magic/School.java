@@ -12,7 +12,7 @@ public enum School {
             "Gray Fullbuster",
             "Ice-Make",
             "E25 · Gray guards against Juvia.",
-            "Move 1: three ice lances at one foe. Move 2: an ice wall (hold for wider); solid, holds while Ethernano lasts.",
+            "Move 1: three ice lances at one foe. Move 2: an ice wall (hold for wider); solid, stands until two hits break it.",
             Move.ICE_MAKE_LANCE,
             Move.ICE_MAKE_SHIELD),
     WATER(

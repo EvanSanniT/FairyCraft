@@ -350,23 +350,33 @@ public class LedgerTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "guard_end", skyAccess = true, timeoutTicks = 200)
-    public static void shieldHoldsWhileEthernanoLasts(GameTestHelper h) {
+    @GameTest(template = "empty", batch = "guard_end", skyAccess = true, timeoutTicks = 400)
+    public static void shieldStandsUntilTwoHits(GameTestHelper h) {
         var holder = new ServerPlayer[1];
-        holder[0] = wallUp(h, () -> h.runAfterDelay(60, () -> {
-            var p = holder[0];
-            var d = PlayerStore.INSTANCE.magic(p);
-            var area = p.getBoundingBox().inflate(6);
-            h.assertFalse(h.getLevel().getEntitiesOfClass(IceWallPart.class, area).isEmpty(),
-                    "The wall outlasts the old 45-tick timer while Ethernano lasts");
-            h.assertTrue(d.mana() < 84 - 3.5f, "Holding the wall burns Ethernano (" + d.mana() + ")");
-            d.drain(d.mana() - .1f, p.server.overworld().getGameTime());
-            h.runAfterDelay(3, () -> {
-                h.assertTrue(h.getLevel().getEntitiesOfClass(IceWallPart.class, area).isEmpty(),
-                        "No solid ice is left once Ethernano runs out");
-                h.succeed();
+        var cast = new float[1];
+        holder[0] = wallUp(h, () -> {
+            cast[0] = PlayerStore.INSTANCE.magic(holder[0]).mana();
+            h.runAfterDelay(230, () -> {
+                var p = holder[0];
+                var area = p.getBoundingBox().inflate(6);
+                h.assertFalse(h.getLevel().getEntitiesOfClass(IceWallPart.class, area).isEmpty(),
+                        "Made ice has no timer: the solid wall is still there after 11 seconds");
+                h.assertTrue(PlayerStore.INSTANCE.magic(p).mana() >= cast[0],
+                        "Made ice costs Ethernano only when cast");
+                var at = p.position().add(.5, 1.05, 3.2);
+                for (int i = 0; i < 2; i++) {
+                    var bolt = new Arrow(p.serverLevel(), at.x, at.y, at.z, new ItemStack(Items.ARROW), null);
+                    bolt.setNoGravity(true);
+                    bolt.setDeltaMovement(0, 0, -1.8);
+                    p.serverLevel().addFreshEntity(bolt);
+                }
+                h.runAfterDelay(4, () -> {
+                    h.assertTrue(h.getLevel().getEntitiesOfClass(IceWallPart.class, area).isEmpty(),
+                            "The second blocked hit shatters the wall");
+                    h.succeed();
+                });
             });
-        }));
+        });
     }
 
     @GameTest(template = "empty", batch = "guard_exit", skyAccess = true)

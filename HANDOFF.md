@@ -6,6 +6,7 @@ Last agent: Claude, 2026-12-07. [Plan section 5](docs/magic/codex-implementation
 - Targeting: `CastTargets` keeps `enemy` and `nearest`; their wall-aware `clip`/`lane`/`targets`/`lock`/`ground` live in `Casting` (they need the ice-wall guards).
 - `max_targets` also caps their sweeps, landings and blasts (Storm Shred and Soul Extinctor's dome hit one foe).
 - Exit key stays V (their text said X); Iron Bull's "already transformed" hint now says V.
+- Ice-Make: Shield final rule (Evan, 23:34): costs Ethernano only when cast (`SHIELD_DRAIN` 0), no timer, shatters on its 2nd blocked hit (`SHIELD_HIT_LIMIT` 2), still dropped by any other cast or V. Wall columns (ice and rock) live while `Casting.standing(part)` finds them in a guard, no fixed 10 s life. Brought onto main by the spell-fix branch (claude/project-thread-n0aals) after 3a1a505, fdc65e3, b618811.
 - When that branch gets new commits, merge them in again (`git fetch origin claude/project-thread-n0aals && git merge FETCH_HEAD`).
 
 ## Step 1.3 status
