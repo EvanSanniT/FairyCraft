@@ -182,7 +182,7 @@ Evan (Dec 8 2026): before any Phase 2 work, every Phase 1 move must behave the w
 
 **Goal:** moves are defined entirely in data, and the four new Misc magics prove it. Evan asked for the Misc magics as the first Phase 2 step; the engine is part A because adding them the old way would add eight more hard-coded branches (R1).
 
-- **Branch:** `magic/step-2.1-move-engine` · **Ships in:** 0.8.6 · **Depends on:** 1.7.
+- **Branch:** `magic/step-2.1-move-engine` · **Ships in:** 0.8.7 · **Depends on:** 2.0 (merged first: its `SpellShot` travelling shots, pins, solid barriers and per-move `fx.tint` become behaviors and presets here, and its `BehaviourTests` must keep passing unchanged).
 - **Files:** `magic/Move.java` (removed), `magic/Casting.java`, new `magic/behavior/*.java`, `magic/kit/MoveDef.java`, `magic/kit/KitJson.java`, `magic/kit/KitCatalog.java`, `magic/client/LedgerEffects.java`, `magic/client/fx/MoveShapes.java`, `KitShapes.java`, `Step14Shapes.java`, `data/arcaneguilds/magic/moves/*.json`, `schools/*.json`, lang file.
 
 **Part A: engine (no player-visible change)**
@@ -214,16 +214,19 @@ The move JSON gains two fields:
 
 **Part B: four Misc magics**
 
-| School id | Canon user | Category | Slot 1 (single target) | Slot 2 (AoE or defensive) |
-| --- | --- | --- | --- | --- |
-| `high_speed` | Jet | Misc | *verify* | *verify* |
-| `teleport` | Mest Gryder ("Direct Line") | Misc | *verify* | *verify* |
-| `titan` | Makarov | Misc | *verify* | *verify* |
-| `sensory_link` | Meredy | Misc | *verify* (candidate: Maguilty Sodom) | *verify* (candidate: Maguilty Sense) |
+Names approved by Evan (Dec 8 2026; descriptive names allowed where canon has none). Sources in `research/r1-misc-magics.md`.
 
-- **Ask first:** none of these moves has a ✓ canon name yet. Task 6 is research: for each school, find two canon attacks with sources (Fairy Tail wiki, chapter or episode), add them to `research/fairy-tail-reference.md`, push, and ask Evan to approve the names before task 7. Where canon has no clear second attack (likely Jet and Mest), list that and propose options; Evan decides.
+| School id | Canon user | Slot 1 (single target) | Slot 2 (AoE or defensive) | Behaviors |
+| --- | --- | --- | --- | --- |
+| `high_speed` | Jet | **Falcon Heavenward** (canon): rush in, kick that launches the foe | **High Speed: Rush** (descriptive, AoE): dash through a line of foes, hitting each | `dash` + `strike`; `dash` with `pierce` |
+| `teleport` | Mest Gryder | **Direct Line** (canon): blink behind one foe in sight and strike | **Direct Line: Rescue** (descriptive, defensive): blink up to 8 blocks out of an attack, or swap an ally out of one (canon Wendy rescue) | `blink` (range param) + `strike`; `blink` self/ally |
+| `titan` | Makarov | **Giant: Fist** (descriptive, canon ch. 215): one arm grows huge and punches | **Giant: Stomp** (descriptive, canon wave kick): giant leg stomp, AoE shockwave, no terrain change | `strike` + `burst`; partial enlargement only (scale attribute on the limb visual), full giant form waits for Prestige I quests |
+| `sensory_link` | Meredy | **Maguilty Sodom** (canon): teal blades that hit the sense of pain | **Maguilty Rays** (canon, AoE): volley of yellow blades | `projectile` (SpellShot) + `rain` |
+
+Pool moves for later waves: Sensory Link, Three Spread Sensory Link (signature), Maguilty Water (Unison Raid, step 2.15).
+
 - **Tasks (continued):**
-  6. Research and name approval (above).
+  6. ~~Research and name approval~~ done (table above).
   7. Write each school JSON (`"path": "misc"`) and its 2 move JSONs, using only existing behaviors where possible. High Speed fits `dash` + `strike`; Teleport fits `dash` (blink) + `strike`; Titan fits `strike` (giant fist) + `burst` (stomp), scaling the caster's model while the move plays; Sensory Link fits `bind` (link: damage to one target is shared to linked foes) + `rain`. If a new behavior is truly needed, add it once in a reusable form (for example `blink` with a parameter for range).
   8. VFX spec rows for the 8 moves, then FX presets (reuse and tint first).
   9. GameTests per move; add the four schools to the pick screen, Practice Arena and balance sheet.
