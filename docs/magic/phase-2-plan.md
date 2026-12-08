@@ -6,7 +6,7 @@ Every step below is sized so one agent session can finish it, or hand it off cle
 
 ---
 
-> **Current version (Dec 8 2026, v3):** the styled plan page https://claude.ai/artifact/WexUdWQdwU88WbTbxWdm9U is ahead of this file. It adds step 2.0 (below), renumbers the build to 2.1–2.18 (0.8.7–0.8.30), the gentler power scale (100 HP, x10 monster bonus), the Arsenal, Celestial stages, forms earned through story-arc quests opened by each Prestige (research R7), and 12 Zodiac keys per server. This file gets fully synced before Gemini starts 2.1; step 2.0 below is final.
+> **Current version (Dec 8 2026, v3):** the styled plan page https://claude.ai/artifact/WexUdWQdwU88WbTbxWdm9U is ahead of this file. It adds step 2.0 (below), renumbers the build to 2.1–2.18 (0.8.7–0.8.30), the gentler power scale (100 HP, x10 monster bonus), the Arsenal, Celestial stages, forms earned through story-arc quests opened by each Prestige (research R7), and all 12 Zodiac keys earnable by every Celestial mage (one of each, no replicas; Evan Dec 8 19:10). Evan approved the R1 descriptive Misc names and the power numbers. This file gets fully synced before Gemini starts 2.1; step 2.0 below is final.
 
 ## 0. How to use this plan (read first)
 
