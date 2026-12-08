@@ -406,6 +406,7 @@ public final class MagicChoiceScreen extends Screen {
                             case CASTER -> "Cast from yourself";
                             case HOLDER -> "Cast through equipment";
                             case TRANSFORMATION -> "Take on a form";
+                            case MISC -> "Magic that fits no element";
                         },
                         x + 11,
                         y + 51,
