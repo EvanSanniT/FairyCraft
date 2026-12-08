@@ -13,6 +13,7 @@ Evan (Dec 8 2026): before Phase 2, every Phase 1 move must work the way it looks
 | R5 | Traps hold the target in place for their full duration, players and mobs alike. | **Water Lock pins mobs but only gives players Slowness IV. Purple Net and Gravity Change only give Slowness II.** |
 | R6 | Armour forms reduce damage while held. | Lizardman has a damage branch (≈ line 1197); Satan Soul: check a cut exists. Storm Mail cuts vanilla projectiles to 60% and throws melee back; **check enemy spells are cut too**. |
 | R7 | No move ever places or breaks blocks. | Existing rule; keep a test. |
+| R8 | **Spells crash into each other** (Evan, Dec 8 19:46). Two enemy spells that meet in the air clash: the stronger one carries on weakened by the weaker one's damage, equal ones both burst. | **New.** Bolts and lanes are instant ray casts today, so they never meet. Make bolt and lane moves travel: a server-side `SpellShot` (start, direction, speed about 40 blocks/s, damage, owner) advanced each tick; each tick test its segment against enemy shots (capsule vs capsule, radius = move width) and against walls/blocks as now. On a meet: reuse the `clash` fx phase, compare damage (later Magic Power and tier), subtract the weaker, despawn at 0. Strikes and bursts land on the target and don't clash. Own and party spells never clash. Budget: shots are a few per cast, no entity per shot (records in `CasterState`). |
 
 ## Per move
 
@@ -51,5 +52,5 @@ Evan (Dec 8 2026): before Phase 2, every Phase 1 move must work the way it looks
 - Ledger: no drop-shadow smear (done, fbd11c2), tidier layout (WIP 2790dd3). Bench screenshot at GUI scale 2, 3, 4 and compact width.
 - Fire colours per move (Evan, Dec 8): Purple Rain stays purple; Purple Net purple with a red-orange outer ring; new per-move fx tint field so pool moves can be orange-red, blue, green (Rainbow Fire: Stink Flame) or rainbow.
 
-## Open reading
-"Magic collision on" (Evan) is read as R1-R4: spells hit what they touch and never pass through walls or blocks. If Evan means spells clashing with each other in the air, that is a new feature; ask before building it.
+## Reading
+"Magic collision on" (Evan) = R1-R4 (spells hit what they touch, never pass walls or blocks) plus R8 (spells crash into each other), confirmed Dec 8 19:46.
