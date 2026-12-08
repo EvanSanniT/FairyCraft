@@ -33,7 +33,12 @@ public final class ServerSettings {
     }
 
     public static List<String> schoolIds() {
-        return Arrays.stream(School.values()).map(s -> s.id).toList();
+        return Arrays.stream(School.values()).map(ServerSettings::key).toList();
+    }
+
+    /** A school's name in the config file: its id without the {@code arcaneguilds:} namespace. */
+    public static String key(School school) {
+        return school.id.substring(school.id.indexOf(':') + 1);
     }
 
     public static void load(MinecraftServer server) {
@@ -80,7 +85,7 @@ public final class ServerSettings {
     }
 
     public static boolean schoolEnabled(School school) {
-        return school == null || current.schoolEnabled(school.id);
+        return school == null || current.schoolEnabled(key(school));
     }
 
     public static double cooldownMultiplier() {
