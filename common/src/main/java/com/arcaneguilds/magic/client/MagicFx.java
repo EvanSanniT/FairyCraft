@@ -52,6 +52,21 @@ public final class MagicFx {
         return SCHOOL.getOrDefault(m, SchoolFx.ICE_MAKE);
     }
 
+    /** Per-move primary tint when overridden in move JSON ({@code fx.tint} / rainbow), else the school colour. */
+    static int tint(Move m, long tick) {
+        var fx = m.fx();
+        int fallback = school(m).primary;
+        return fx.hasTint() ? fx.resolvedTint(tick, fallback) : fallback;
+    }
+
+    private static int particleOverride(Move m, long tick) {
+        var fx = m.fx();
+        int base = school(m).primary;
+        if (!fx.hasTint()) return -1;
+        int resolved = fx.resolvedTint(tick, base);
+        return resolved == base && !fx.rainbow() ? -1 : resolved;
+    }
+
     private static Path settings() {
         return Minecraft.getInstance().gameDirectory.toPath().resolve("config/fairycraft-magic-effects");
     }
@@ -141,8 +156,10 @@ public final class MagicFx {
 
     private static int burst(Move m, int style, int count, Vec3 at, Vec3 dir, int owner, long cast, boolean heavy) {
         var s = STYLES.get(school(m))[style];
+        var mc = Minecraft.getInstance();
+        long tick = mc.level == null ? cast : mc.level.getGameTime();
         return PARTICLES.burst(s, count, at.x, at.y, at.z, dir.x, dir.y, dir.z, distance(at), owner, cast,
-                mine(owner), heavy);
+                mine(owner), heavy, particleOverride(m, tick));
     }
 
     /** Release: 6 to 12 particles at the source, pushed along the cast. */

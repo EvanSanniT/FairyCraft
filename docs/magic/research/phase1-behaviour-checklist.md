@@ -9,11 +9,11 @@ Evan (Dec 8 2026): before Phase 2, every Phase 1 move must work the way it looks
 | R1 | Spells stop at the first solid block. | Done: `clip()` / `lane()` use `ClipContext.Block.COLLIDER`. Test it per move shape (bolt, lane, strike, burst, summon). |
 | R2 | Spells stop at an enemy magic wall and the wall takes the hit. Own spells pass own walls. | Done for lanes and bolts via `wallHit()` (all `Guard`s). Check bursts: `burst` targets use a line-of-sight `clip` per target (≈ line 951), so a wall between the burst centre and a target must protect it. Test. |
 | R3 | A spell hits what it touches: the first body in its path, not one behind it. | `lock()` picks the nearest target on the line. Test: two dummies in a line, only the front one is hit by single-target bolts. |
-| R4 | Walls are solid: players and mobs can't walk through, arrows and enemy spells stop. | Ice-Make: Shield, Iron Rock Wall, Solid Script: Guard use solid `IceWallPart` / `ROCK_WALL` parts. **Dark Écriture: Reflection and X Formation have no solid parts** (frontal plane only, "no solid block columns"). |
-| R5 | Traps hold the target in place for their full duration, players and mobs alike. | **Water Lock pins mobs but only gives players Slowness IV. Purple Net and Gravity Change only give Slowness II.** |
-| R6 | Armour forms reduce damage while held. | Lizardman has a damage branch (≈ line 1197); Satan Soul: check a cut exists. Storm Mail cuts vanilla projectiles to 60% and throws melee back; **check enemy spells are cut too**. |
-| R7 | No move ever places or breaks blocks. | Existing rule; keep a test. |
-| R8 | **Spells crash into each other** (Evan, Dec 8 19:46). Two enemy spells that meet in the air clash: the stronger one carries on weakened by the weaker one's damage, equal ones both burst. | **New.** Bolts and lanes are instant ray casts today, so they never meet. Make bolt and lane moves travel: a server-side `SpellShot` (start, direction, speed about 40 blocks/s, damage, owner) advanced each tick; each tick test its segment against enemy shots (capsule vs capsule, radius = move width) and against walls/blocks as now. On a meet: reuse the `clash` fx phase, compare damage (later Magic Power and tier), subtract the weaker, despawn at 0. Strikes and bursts land on the target and don't clash. Own and party spells never clash. Budget: shots are a few per cast, no entity per shot (records in `CasterState`). |
+| R4 | Walls are solid: players and mobs can't walk through, arrows and enemy spells stop. | **Fixed & tested:** All 5 barriers (Ice-Make: Shield, Iron Rock Wall, Solid Script: Guard, Dark Écriture: Reflection, X Formation) now raise solid `IceWallPart` columns (`BehaviourTests.r4AllWallsAreSolid`). |
+| R5 | Traps hold the target in place for their full duration, players and mobs alike. | **Fixed & tested:** Water Lock (`60 t`), Purple Net (`40 t`), and Gravity Change (`40 t`) pin both players and mobs every server tick (`BehaviourTests.r5TrapsPinBothPlayersAndMobs`, `move04`, `move07`, `move27`). |
+| R6 | Armour forms reduce damage while held. | **Fixed & tested:** Storm Mail cuts arrows and enemy spells (`60%`) and knocks melee back; Lizardman cuts melee (`50%` + thorns) & other (`75%`); Satan Soul cuts incoming hits (`75%`) (`BehaviourTests.r6FormsAndAurasCutIncomingSpellsAndAttacks`). |
+| R7 | No move ever places or breaks blocks. | **Tested (`BehaviourTests.r7NoMovePlacesOrBreaksBlocks`).** |
+| R8 | **Spells crash into each other** (Evan, Dec 8 19:46). Two enemy spells that meet in the air clash: the stronger one carries on weakened by the weaker one's damage, equal ones both burst. | **Implemented & tested:** Bolt and lane moves travel as server-side `SpellShot`s (~40 blocks/s) in `CasterState`, testing segment-vs-segment capsule collisions via `SpellGeometry.closestSegments` (`BehaviourTests.r8EqualBoltsBurstAndStrongerCarriesOn`, `r8PartySpellsNeverClashAndBurstsDoNotClash`). Strikes and bursts do not clash; own and guildmate spells never clash. |
 
 ## Per move
 
@@ -49,8 +49,8 @@ Evan (Dec 8 2026): before Phase 2, every Phase 1 move must work the way it looks
 | Altairis, Grand Chariot | Heavenly Body | dark sphere / star burst | bolt / burst | test |
 
 ## Also in step 2.0
-- Ledger: no drop-shadow smear (done, fbd11c2), tidier layout (WIP 2790dd3). Bench screenshot at GUI scale 2, 3, 4 and compact width.
-- Fire colours per move (Evan, Dec 8): Purple Rain stays purple; Purple Net purple with a red-orange outer ring; new per-move fx tint field so pool moves can be orange-red, blue, green (Rainbow Fire: Stink Flame) or rainbow.
+- Ledger: no drop-shadow smear (done, fbd11c2), tidier layout (WIP 2790dd3). `AutoBench` captures `ledger` screenshots at GUI scale 2, 3, and 4 (compact width `< 410`, browse & details).
+- Fire colours per move (Evan, Dec 8): `purple_rain.json` keeps `#B04BFF`; `purple_net.json` sets `#B04BFF` with `#FF5522` red-orange outer ring (`KitShapes.purpleNet`, tested in `KitShapesTest`); `MoveDef.Fx` adds per-move `fx.tint` / `rainbow` across meshes, particles, impacts, and cast silhouettes (`KitRulesTest`).
 
 ## Reading
 "Magic collision on" (Evan) = R1-R4 (spells hit what they touch, never pass walls or blocks) plus R8 (spells crash into each other), confirmed Dec 8 19:46.

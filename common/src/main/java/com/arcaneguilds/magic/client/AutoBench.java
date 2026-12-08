@@ -46,8 +46,18 @@ final class AutoBench {
     private static int wait, ticks;
     private static final Deque<Job> jobs = new ArrayDeque<>();
     private static Job job;
-    private static boolean started, locked;
+    private static boolean started, locked, ledgerSetup;
     private static float lockedYaw, lockedPitch;
+    private static int ledgerStep = -1, ledgerWait, savedGuiScale;
+
+    private static final int[] LEDGER_SCALES = {2, 2, 3, 4, 4};
+    private static final String[] LEDGER_FILES = {
+        "ledger-scale2-empty.png",
+        "ledger-scale2-fire.png",
+        "ledger-scale3-fire.png",
+        "ledger-scale4-compact-browse.png",
+        "ledger-scale4-compact-details.png"
+    };
 
     private AutoBench() {}
 
@@ -72,9 +82,9 @@ final class AutoBench {
         ticks++;
         if (mc.screen instanceof PauseScreen) mc.setScreen(null);
         if (running()) {
-            // A new player is offered the school picker; the bench needs a clear view.
+            // A new player is offered the school picker; the bench needs a clear view except during Ledger shots.
             ClientPayloads.open = false;
-            if (mc.screen != null) {
+            if (ledgerStep < 0 && mc.screen != null) {
                 log("closing " + mc.screen.getClass().getSimpleName());
                 mc.setScreen(null);
             }
@@ -262,11 +272,24 @@ final class AutoBench {
             }
             job = null;
         }
+        if (ledgerStep >= 0) {
+            runLedger(mc);
+            return;
+        }
         if (job == null) {
             job = jobs.poll();
             started = false;
             locked = false;
             if (job == null) {
+                if (!Boolean.getBoolean("fairycraft.benchFormsOnly")) {
+                    LookBench.keepHud = false;
+                    LookBench.reset();
+                    savedGuiScale = mc.options.guiScale().get();
+                    ledgerStep = 0;
+                    ledgerSetup = false;
+                    runLedger(mc);
+                    return;
+                }
                 finish(mc);
                 return;
             }
@@ -284,6 +307,41 @@ final class AutoBench {
         job.start.run();
         started = true;
         wait = 20 * 60 * 8; // watchdog: eight minutes per job
+    }
+
+    private static void runLedger(Minecraft mc) {
+        if (!ledgerSetup) {
+            int scale = LEDGER_SCALES[ledgerStep];
+            var school = ledgerStep == 0 ? null : com.arcaneguilds.magic.School.FIRE;
+            boolean stats = ledgerStep == 1 || ledgerStep == 2 || ledgerStep == 4;
+            var page = ledgerStep == 4
+                    ? MagicChoiceScreen.Page.DETAILS
+                    : MagicChoiceScreen.Page.BROWSE;
+            mc.options.guiScale().set(scale);
+            mc.resizeDisplay();
+            mc.setScreen(MagicChoiceScreen.benchPreview(school, stats, page));
+            ledgerSetup = true;
+            ledgerWait = 4;
+            log("capturing " + LEDGER_FILES[ledgerStep] + " (guiScale=" + scale + ")");
+            return;
+        }
+        if (--ledgerWait > 0) return;
+        Path dir = root().resolve("ledger");
+        try (var image = net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+            Files.createDirectories(dir);
+            image.writeToFile(dir.resolve(LEDGER_FILES[ledgerStep]).toFile());
+        } catch (java.io.IOException e) {
+            log("could not save " + LEDGER_FILES[ledgerStep] + ": " + e);
+        }
+        ledgerStep++;
+        ledgerSetup = false;
+        if (ledgerStep >= LEDGER_FILES.length) {
+            ledgerStep = -1;
+            mc.options.guiScale().set(savedGuiScale);
+            mc.resizeDisplay();
+            mc.setScreen(null);
+            finish(mc);
+        }
     }
 
     private static void camera(Minecraft mc, String preset) {

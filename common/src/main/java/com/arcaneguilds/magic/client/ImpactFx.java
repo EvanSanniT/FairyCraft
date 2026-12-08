@@ -186,11 +186,12 @@ public final class ImpactFx {
     /** Decal tint: dark marks take a dark shade of the school colour, frost and splash stay light. */
     static int markRgb(Move m) {
         SchoolFx s = MagicFx.school(m);
+        int primary = MagicFx.tint(m, clock);
         return switch (mark(m)) {
             case FROST -> 0xD8F6FF;
             case SPLASH -> 0x3A6FB0;
-            case STAR -> Materials.darken(s.primary, .55f);
-            default -> Materials.darken(s.edge, .35f);
+            case STAR -> Materials.darken(primary, .55f);
+            default -> primary != s.primary ? Materials.darken(primary, .4f) : Materials.darken(s.edge, .35f);
         };
     }
 
@@ -212,7 +213,7 @@ public final class ImpactFx {
         ringZ[i] = at.z;
         ringR[i] = radius;
         ringBorn[i] = born;
-        ringRgb[i] = MagicFx.school(m).primary;
+        ringRgb[i] = MagicFx.tint(m, clock);
     }
 
     private static void flash(Vec3 at, SchoolFx school, double born) {

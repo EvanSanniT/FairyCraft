@@ -153,33 +153,44 @@ public final class KitShapes {
 
     /**
      * Purple Net round the caster (frame on the ground at the feet, up = world up): a ring of
-     * violet flames at exactly {@code radius} and a glowing net laced across the disc. It erupts,
-     * holds for {@code life} ticks with flickering flames, then flares and dissolves.
+     * violet flames at {@code radius}, a glowing net laced across the disc, and a distinct outer
+     * ring (red-orange by default) marking the boundary.
      */
     public static void purpleNet(FxTarget out, Frame fr, double radius, double age, double life, int light) {
+        purpleNet(out, fr, radius, age, life, light, Materials.PURPLE_FLAME.lit(), 0xFF5522);
+    }
+
+    public static void purpleNet(FxTarget out, Frame fr, double radius, double age, double life, int light,
+                                 int flameRgb, int ringRgb) {
         if (age >= life) return;
         double rise = HeroShapes.snap(age, 3), fade = age > life - 10 ? Math.max(0, (life - age) / 10) : 1;
         double flare = age > life - 10 ? 1 + .6 * Math.sin(Math.PI * (1 - fade)) : 1;
         FxMesh flame = Primitives.crystal(1, .5, 5);
+        int netRgb = flameRgb == Materials.PURPLE_FLAME.lit() ? 0xDC77F0 : flameRgb;
+        Materials.Material flameMat = flameRgb == Materials.PURPLE_FLAME.lit()
+                ? Materials.PURPLE_FLAME
+                : Materials.PURPLE_FLAME.tinted(0xFF000000 | flameRgb);
         int n = 18;
         for (int i = 0; i < n; i++) {
             double a = i * Math.PI * 2 / n, h = (.55 + .35 * MoveShapes.hash(i, 1)
                     + .12 * Math.sin(age * .6 + i)) * rise * fade * flare;
             if (h < .03) continue;
-            fr.at(Math.cos(a) * radius, 0, Math.sin(a) * radius, A);
+            fr.at(Math.cos(a) * radius * .92, 0, Math.sin(a) * radius * .92, A);
             POSE.origin(A[0], A[1], A[2]).aim(fr.u[0], fr.u[1], fr.u[2]).roll(a + age * .1).scale(.16, .16, h);
-            cel(out, flame, Materials.PURPLE_FLAME, i % 2 == 0 ? Materials.PURPLE_FLAME.lit() : 0x9A37C0, light,
-                    false);
+            cel(out, flame, flameMat, i % 2 == 0 ? flameMat.lit() : Materials.darken(flameRgb, .76f), light, false);
             POSE.scale(.24, .24, h * .7);
             MeshFx.glow(flame, POSE, Materials.argb(.35f * (float) fade, 0xFFDD92), out.glow());
         }
-        // The edge ring on the ground matches the hit radius exactly.
-        float alpha = (float) (.75 * rise * fade);
+        // Distinct outer perimeter ring (red-orange on Purple Net) framing the purple barrier.
+        float alpha = (float) (.85 * rise * fade);
         for (int i = 0; i < n * 2; i++) {
             double a0 = i * Math.PI / n, a1 = (i + 1) * Math.PI / n;
-            fr.at(Math.cos(a0) * radius, .05, Math.sin(a0) * radius, A);
-            fr.at(Math.cos(a1) * radius, .05, Math.sin(a1) * radius, B);
-            beam(out, A, B, .09, Materials.argb(alpha, 0xC77BFF));
+            fr.at(Math.cos(a0) * radius, .06, Math.sin(a0) * radius, A);
+            fr.at(Math.cos(a1) * radius, .06, Math.sin(a1) * radius, B);
+            beam(out, A, B, .11, Materials.argb(alpha, ringRgb));
+            fr.at(Math.cos(a0) * (radius + .1), .05, Math.sin(a0) * (radius + .1), A);
+            fr.at(Math.cos(a1) * (radius + .1), .05, Math.sin(a1) * (radius + .1), B);
+            beam(out, A, B, .05, Materials.argb(alpha * .6f, 0xFF9944));
         }
         // The net: two sets of lines laced across the disc, clipped to the circle.
         double step = radius / 3.2, spin = .35 + age * .01;
@@ -190,7 +201,7 @@ public final class KitShapes {
                 if (half < .1) continue;
                 fr.at(-sa * o + ca * -half, .06, ca * o + sa * -half, A);
                 fr.at(-sa * o + ca * half, .06, ca * o + sa * half, B);
-                beam(out, A, B, .05, Materials.argb(alpha * .7f, 0xDC77F0));
+                beam(out, A, B, .05, Materials.argb(alpha * .7f, netRgb));
             }
         }
     }

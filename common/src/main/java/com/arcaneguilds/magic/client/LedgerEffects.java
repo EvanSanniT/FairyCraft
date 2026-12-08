@@ -417,7 +417,7 @@ public final class LedgerEffects {
     }
 
     static Material material(Move m) {
-        return switch (m) {
+        Material base = switch (m) {
             case ICE_MAKE_SHIELD -> Materials.ICE_GLASS;
             case WATER_SLICER -> Materials.WATER;
             case PURPLE_RAIN -> Materials.PURPLE_FLAME;
@@ -450,6 +450,22 @@ public final class LedgerEffects {
             case UNDRAWN_SLICE_KATA, GRAVITY_CHANGE -> Materials.GRAVITY;
             case ALTAIRIS, GRAND_CHARIOT -> Materials.STAR;
         };
+        var fx = m.fx();
+        if (!fx.hasTint()) return base;
+        var level = Minecraft.getInstance().level;
+        long tick = level == null ? 0 : level.getGameTime();
+        int schoolPrimary = MagicFx.school(m).primary;
+        int tint = fx.resolvedTint(tick, schoolPrimary);
+        if (!fx.rainbow() && tint == schoolPrimary) return base;
+        return base.tinted(0xFF000000 | tint);
+    }
+
+    private static int netFlameTint(Move move, long tick) {
+        var fx = move.fx();
+        int schoolPrimary = MagicFx.school(move).primary;
+        if (!fx.hasTint()) return Materials.PURPLE_FLAME.lit();
+        int tint = fx.resolvedTint(tick, Materials.PURPLE_FLAME.lit());
+        return !fx.rainbow() && Objects.equals(fx.tint(), schoolPrimary) ? Materials.PURPLE_FLAME.lit() : tint;
     }
 
     private static Mesh basis(FxCanvas canvas, Vec3 a, Vec3 dir, Move move) {
@@ -776,8 +792,11 @@ public final class LedgerEffects {
         switch (move) {
             case STORM_MAIL -> KitShapes.stormMail(canvas, frame(basis(canvas, feet.subtract(camera), forward, move), 0, 0, 0),
                     elapsed, duration, light);
-            case PURPLE_NET -> KitShapes.purpleNet(canvas, frame(basis(canvas, feet.subtract(camera), forward, move), 0, 0, 0),
-                    4, elapsed, duration, light);
+            case PURPLE_NET -> {
+                var fx = move.fx();
+                KitShapes.purpleNet(canvas, frame(basis(canvas, feet.subtract(camera), forward, move), 0, 0, 0),
+                        4, elapsed, duration, light, netFlameTint(move, elapsed), fx.resolvedRingTint(0xFF5522));
+            }
             case IRON_ROCK_WALL -> KitShapes.rockWall(canvas,
                     frame(basis(canvas, feet.add(0, 0, com.arcaneguilds.magic.Casting.ROCK_REACH).subtract(camera), forward,
                             move), 0, 0, 0),
@@ -1025,7 +1044,8 @@ public final class LedgerEffects {
                     Vec3 o = m.origin(), end = m.at(0, 0, len);
                     HeroShapes.rainBolt(m.canvas(), o.x, o.y, o.z, end.x, end.y, end.z,
                             HeroShapes.rainLift(len, rainVary(seed)), HeroShapes.rainSplay(len, rainSide(seed)), s,
-                            u * t.duration, seed, m.canvas().light());
+                            u * t.duration, seed, m.canvas().light(),
+                            t.move.fx().resolvedTint(Math.round(t.stamp + u * t.duration), 0xB04BFF));
                     break;
                 }
                 double d = .28;
@@ -1125,10 +1145,14 @@ public final class LedgerEffects {
                 }
             }
             case PURPLE_NET -> {
+                var fx = t.move.fx();
                 if (tell) MoveShapes.handCrescent(m.canvas(), frame(m, 0, 0, 0), Materials.PURPLE_FLAME, 0xFFDD92,
                         u * t.duration, m.canvas().light());
-                else KitShapes.purpleNet(m.canvas(), frame(m, 0, -.3, 0), t.size, u * t.duration, t.duration,
-                        m.canvas().light());
+                else {
+                    long tick = Math.round(t.stamp + u * t.duration);
+                    KitShapes.purpleNet(m.canvas(), frame(m, 0, -.3, 0), t.size, u * t.duration, t.duration,
+                            m.canvas().light(), netFlameTint(t.move, tick), fx.resolvedRingTint(0xFF5522));
+                }
             }
             case STORM_MAIL -> {
                 if (tell) MoveShapes.handCrescent(m.canvas(), frame(m, 0, 0, 0), Materials.WIND, 0xE0FFAF,

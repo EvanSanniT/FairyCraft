@@ -225,6 +225,11 @@ public final class HeroShapes {
      */
     public static void rainBolt(FxTarget out, double ax, double ay, double az, double bx, double by, double bz,
                                 double lift, double splay, double s, double age, long seed, int light) {
+        rainBolt(out, ax, ay, az, bx, by, bz, lift, splay, s, age, seed, light, 0xB04BFF);
+    }
+
+    public static void rainBolt(FxTarget out, double ax, double ay, double az, double bx, double by, double bz,
+                                double lift, double splay, double s, double age, long seed, int light, int tintRgb) {
         if (s <= 0 || s >= 1) return;
         double len = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay) + (bz - az) * (bz - az)) + lift;
         double back = Math.min(s, 2.2 / Math.max(len, .5));
@@ -235,22 +240,31 @@ public final class HeroShapes {
             RAIN_TRAIL[i * 3 + 1] = RP[1];
             RAIN_TRAIL[i * 3 + 2] = RP[2];
         }
-        Trails.ribbon(RAIN_TRAIL, n, .42, 0xB04BFF, .85f, out.glow());
+        Trails.ribbon(RAIN_TRAIL, n, .42, tintRgb, .85f, out.glow());
         Trails.ribbon(RAIN_TRAIL, n, .12, 0xFFD087, .95f, out.glow());
         rainArc(ax, ay, az, bx, by, bz, lift, splay, s, RP, BOLT_DIR);
-        purpleBolt(out, RP[0], RP[1], RP[2], BOLT_DIR, age, seed, light);
+        purpleBolt(out, RP[0], RP[1], RP[2], BOLT_DIR, age, seed, light, tintRgb);
     }
 
     private static final double[] BOLT_DIR = new double[3];
 
-    /**
-     * One violet fireball, a teardrop stretched along unit {@code dir}: an outlined cel body with a
-     * white-hot centre in a gold core, and five flickering flame tongues streaming back.
-     * {@code seed} varies the flicker between bolts.
-     */
     public static void purpleBolt(FxTarget out, double hx, double hy, double hz, double[] dir, double age, long seed,
                                   int light) {
-        Materials.Material mat = Materials.PURPLE_FLAME;
+        purpleBolt(out, hx, hy, hz, dir, age, seed, light, 0xB04BFF);
+    }
+
+    /**
+     * One flame bolt, stretched along unit {@code dir}: an outlined cel body with a white-hot
+     * centre in a gold core, and five flickering flame tongues streaming back.
+     */
+    public static void purpleBolt(FxTarget out, double hx, double hy, double hz, double[] dir, double age, long seed,
+                                  int light, int tintRgb) {
+        boolean custom = tintRgb != 0xB04BFF;
+        Materials.Material mat = custom
+                ? Materials.PURPLE_FLAME.tinted(0xFF000000 | tintRgb)
+                : Materials.PURPLE_FLAME;
+        int rim = custom ? tintRgb : 0xC77BFF;
+        int mid = custom ? tintRgb : 0xDC77F0;
         FxMesh ball = Primitives.sphere(1, 1);
         double pulse = 1 + .08 * Math.sin(age * 2.3 + seed);
         POSE.origin(hx, hy, hz).aim(dir[0], dir[1], dir[2]).scale(.26 * pulse, .26 * pulse, .32 * pulse);
@@ -261,7 +275,7 @@ public final class HeroShapes {
         POSE.scale(.08);
         MeshFx.glow(ball, POSE, Materials.argb(1, 0xFFFBEA), out.glow());
         POSE.origin(hx, hy, hz).scale(.42 * pulse);
-        MeshFx.glow(ball, POSE, Materials.argb(.14f, 0xC77BFF), out.glow());
+        MeshFx.glow(ball, POSE, Materials.argb(.14f, rim), out.glow());
         FxMesh tongue = Primitives.lance(1, .5, 5, .25);
         for (int i = 0; i < 5; i++) {
             double a = seed * .7 + i * 1.26 + age * .9;
@@ -273,7 +287,7 @@ public final class HeroShapes {
                     pz = POSE.x[2] * ox + POSE.y[2] * oy;
             double w = i % 2 == 0 ? .2 : .14;
             POSE.origin(hx + px, hy + py, hz + pz).scale(w, w, len);
-            int lit = i == 0 ? 0xFFD087 : i % 2 == 0 ? 0xDC77F0 : mat.lit();
+            int lit = i == 0 ? 0xFFD087 : i % 2 == 0 ? mid : mat.lit();
             MeshFx.body(tongue, POSE, mat.tile(), Materials.argb(1, lit), Materials.argb(1, mat.shade()), light,
                     out.solid());
             MeshFx.outline(tongue, POSE, MeshFx.outlineWidth(mat.outline() * .8f, POSE), Materials.INK, out.ink());

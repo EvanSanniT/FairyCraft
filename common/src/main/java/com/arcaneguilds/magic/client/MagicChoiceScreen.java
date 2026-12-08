@@ -28,6 +28,16 @@ public final class MagicChoiceScreen extends Screen {
         super(Component.literal("Magnolia Guild Ledger"));
     }
 
+    /** Look-dev bench only: opens the Ledger preconfigured at a chosen school, page and costs toggle. */
+    static MagicChoiceScreen benchPreview(School school, boolean stats, Page page) {
+        MagicChoiceScreen screen = new MagicChoiceScreen();
+        screen.school = school;
+        if (school != null) screen.tab = school.path;
+        screen.stats = stats;
+        screen.page = page;
+        return screen;
+    }
+
     private void button(String label, int left, int top, int wide, Runnable action) {
         button(label, left, top, wide, 18, action);
     }
