@@ -452,6 +452,19 @@ public final class Casting {
                     : "This magic is turned off on this server.");
             return;
         }
+        startCast(p, d, m);
+    }
+
+    /** GameTest helper for school pool moves not yet assigned to a cast slot (step 2.0 audit). */
+    public static void castPoolForTest(ServerPlayer p, Move m) {
+        if (!p.isAlive() || p.isSpectator() || pending.get(p) != null) return;
+        var d = state(p);
+        if (!d.hasChosen()) return;
+        startCast(p, d, m);
+    }
+
+    private static void startCast(ServerPlayer p, MagicData d, Move m) {
+        var f = forms.get(p);
         if (m == Move.BEAST_ARM_IRON_BULL && f != null && f.move == Move.BEAST_ARM_IRON_BULL) {
             hint(p, "Already transformed. Punch bare-handed, or let the form go with V.");
             return;
@@ -754,7 +767,10 @@ public final class Casting {
     }
 
     private static boolean standingOnGround(net.minecraft.world.level.Level level, LivingEntity e) {
-        return e.onGround() || !level.noCollision(e.getBoundingBox().move(0, -0.35, 0));
+        if (e.onGround()) return true;
+        AABB box = e.getBoundingBox();
+        AABB feet = new AABB(box.minX, box.minY - 0.35, box.minZ, box.maxX, box.minY - 0.01, box.maxZ);
+        return !level.noBlockCollision(e, feet);
     }
 
     /** Travelling straight bolt: creates a server-side SpellShot (~40 blocks/s) and its client trail. */
