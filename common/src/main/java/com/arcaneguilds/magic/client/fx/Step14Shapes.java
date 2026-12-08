@@ -331,19 +331,20 @@ public final class Step14Shapes {
         }
     }
 
-    /** Plump navy-white cel-shaded penguin suit, flippers, and yellow-orange beak on the wearer. */
+    /**
+     * Partial penguin Take Over (step 1.7: before Prestige I a form adds parts to the player, never
+     * a whole new body): a white belly plate on the chest, navy flippers at the shoulders and a
+     * yellow-orange beak. The player's own body and skin stay visible.
+     */
     public static void penguinBody(FxTarget out, Frame fr, double age, int light) {
         FxMesh round = Primitives.sphere(1, 1);
-        fr.at(0, 1.05, 0, A);
-        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.55, .62, .5);
-        cel(out, round, Materials.PENGUIN, Materials.PENGUIN.lit(), light, false);
-        fr.at(0, 1.0, .28, A);
-        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.4, .48, .3);
+        fr.at(0, 1.05, .17, A);
+        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.26, .34, .08);
         cel(out, round, Materials.PENGUIN, 0xFFFFFF, light, false);
         FxMesh flipper = Primitives.blade(.42, .16, .04);
         double flap = Math.sin(age * .35) * .25;
         for (int s = -1; s <= 1; s += 2) {
-            fr.at(s * .52, 1.12, 0, A);
+            fr.at(s * .4, 1.36, 0, A);
             POSE.origin(A[0], A[1], A[2]).aim(fr.r[0] * s * .45 - fr.u[0] * (.75 + flap),
                     fr.r[1] * s * .45 - fr.u[1] * (.75 + flap),
                     fr.r[2] * s * .45 - fr.u[2] * (.75 + flap)).scale(1);

@@ -117,6 +117,12 @@ Extend the move JSON `visual` block to drive this:
 - **Holder items** (keys, deck, guns, staves, sword, dolls): 16×16 pixel-art item textures with a 2-frame shimmer. Each has its own original design in the school palette and looks like a modded Minecraft item.
 - **Walls and terrain effects:** MeshFx shapes, never blocks (magic never changes terrain, AGENTS.md rule 10): `wall` and `slab` parts in the element's material, with a server-side hitbox that blocks mobs and projectiles. Each has a translucent or glowing layer, cracks as it nears expiry, and breaks with a particle burst, never just disappearing. Frost, scorch and cracks on the ground are decals.
 
+### 7a. Partial and full transformations (Evan, 2026-12-08)
+
+- **Before Prestige I every transformation is partial.** A partial form adds parts to the vanilla player model: a beast arm or gauntlet, claws, horns, wings, a tail, ears, scale plates, flippers, a beak, a belly plate. The player's own body, head and skin stay visible and keep their shape. Never replace or cover the whole body.
+- **Full transformations unlock at Prestige I**, for magic types that have them. A full form may change the whole silhouette (a new body model or a body re-skin). Full forms are Phase 2 step 2.10; Phase 3 power-ups such as Dragon Force are separate.
+- Starter forms checked in step 1.7: Beast Arm: Iron Bull (gauntlet), Beast Soul: Lizardman (arm, back and shoulder scales, spines, tail), Satan Soul (horns, claws, wings, tail, aura), Animal Soul: Cat (ears, claws, tail) and Animal Soul: Penguin (belly plate, flippers, beak; it was a full-body suit before 1.7).
+
 ## 8. HUD, Ledger and UI
 
 - **Spell HUD** (bottom center, just above the hotbar): two square slots labeled with the bound key (Z, X; later C, R). Each shows the move icon (a 32×32 pixel-art icon in the school palette), a radial cooldown sweep in the edge color, its Ethernano cost, and a 3 t flash when the move comes off cooldown. An empty or locked slot shows a dim padlock.
