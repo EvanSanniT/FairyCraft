@@ -125,70 +125,74 @@ public final class Step14Shapes {
 
     /** 3D cel-shaded block strokes spelling short uppercase words (FIRE, GUARD) centered at frame. */
     private static void drawWord(FxTarget out, String word, Frame fr, double size, Materials.Material mat,
-                                 int lit, int glowRgb, float glowAlpha, int shown, int light, boolean clear) {
+                                 int lit, int glowRgb, float glowAlpha, int shown, int light, boolean clear,
+                                 double depthScale) {
         FxMesh slab = Primitives.slab(1, 1, 1);
-        double step = size * 1.1, x0 = -(word.length() - 1) * step * .5;
+        double step = size * 1.18, x0 = -(word.length() - 1) * step * .5;
         for (int i = 0; i < Math.min(shown, word.length()); i++) {
-            drawGlyph(out, slab, word.charAt(i), fr, x0 + i * step, size, mat, lit, glowRgb, glowAlpha, light, clear);
+            drawGlyph(out, slab, word.charAt(i), fr, x0 + i * step, size, mat, lit, glowRgb, glowAlpha, light,
+                    clear, depthScale);
         }
     }
 
     private static void drawGlyph(FxTarget out, FxMesh slab, char ch, Frame fr, double cx, double size,
-                                  Materials.Material mat, int lit, int glowRgb, float glowAlpha, int light, boolean clear) {
-        double h = size * .85, w = size * .65, t = size * .18;
+                                  Materials.Material mat, int lit, int glowRgb, float glowAlpha, int light,
+                                  boolean clear, double depthScale) {
+        double h = size * .85, w = size * .62, t = size * .18;
         switch (ch) {
             case 'F' -> {
-                glyphBar(out, slab, fr, cx - w * .3, 0, 0, t, h, light, mat, lit, glowRgb, glowAlpha, clear);
-                glyphBar(out, slab, fr, cx, h * .4, 0, w, t, light, mat, lit, glowRgb, glowAlpha, clear);
-                glyphBar(out, slab, fr, cx - w * .08, 0, 0, w * .75, t, light, mat, lit, glowRgb, glowAlpha, clear);
+                glyphBar(out, slab, fr, cx - w * .3, 0, 0, t, h, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
+                glyphBar(out, slab, fr, cx, h * .4, 0, w, t, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
+                glyphBar(out, slab, fr, cx - w * .08, 0, 0, w * .75, t, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
             }
-            case 'I' -> glyphBar(out, slab, fr, cx, 0, 0, t, h, light, mat, lit, glowRgb, glowAlpha, clear);
+            case 'I' -> glyphBar(out, slab, fr, cx, 0, 0, t, h, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
             case 'R' -> {
-                glyphBar(out, slab, fr, cx - w * .3, 0, 0, t, h, light, mat, lit, glowRgb, glowAlpha, clear);
-                glyphBar(out, slab, fr, cx, h * .4, 0, w, t, light, mat, lit, glowRgb, glowAlpha, clear);
-                glyphBar(out, slab, fr, cx, 0, 0, w, t, light, mat, lit, glowRgb, glowAlpha, clear);
-                glyphBar(out, slab, fr, cx + w * .3, h * .2, 0, t, h * .45, light, mat, lit, glowRgb, glowAlpha, clear);
-                glyphBar(out, slab, fr, cx + w * .25, -h * .22, 0, t, h * .45, light, mat, lit, glowRgb, glowAlpha, clear);
+                glyphBar(out, slab, fr, cx - w * .3, 0, 0, t, h, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
+                glyphBar(out, slab, fr, cx, h * .4, 0, w, t, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
+                glyphBar(out, slab, fr, cx, 0, 0, w, t, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
+                glyphBar(out, slab, fr, cx + w * .3, h * .2, 0, t, h * .45, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
+                glyphBar(out, slab, fr, cx + w * .25, -h * .22, 0, t, h * .45, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
             }
             case 'E' -> {
-                glyphBar(out, slab, fr, cx - w * .3, 0, 0, t, h, light, mat, lit, glowRgb, glowAlpha, clear);
+                glyphBar(out, slab, fr, cx - w * .3, 0, 0, t, h, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
                 for (double y : new double[] {h * .4, 0, -h * .4})
-                    glyphBar(out, slab, fr, cx, y, 0, w, t, light, mat, lit, glowRgb, glowAlpha, clear);
+                    glyphBar(out, slab, fr, cx, y, 0, w, t, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
             }
             case 'G' -> {
-                glyphBar(out, slab, fr, cx - w * .3, 0, 0, t, h, light, mat, lit, glowRgb, glowAlpha, clear);
-                glyphBar(out, slab, fr, cx, h * .4, 0, w, t, light, mat, lit, glowRgb, glowAlpha, clear);
-                glyphBar(out, slab, fr, cx, -h * .4, 0, w, t, light, mat, lit, glowRgb, glowAlpha, clear);
-                glyphBar(out, slab, fr, cx + w * .3, -h * .2, 0, t, h * .45, light, mat, lit, glowRgb, glowAlpha, clear);
+                glyphBar(out, slab, fr, cx - w * .3, 0, 0, t, h, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
+                glyphBar(out, slab, fr, cx, h * .4, 0, w, t, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
+                glyphBar(out, slab, fr, cx, -h * .4, 0, w, t, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
+                glyphBar(out, slab, fr, cx + w * .3, -h * .2, 0, t, h * .45, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
             }
             case 'U' -> {
-                glyphBar(out, slab, fr, cx - w * .3, .05 * h, 0, t, h * .9, light, mat, lit, glowRgb, glowAlpha, clear);
-                glyphBar(out, slab, fr, cx + w * .3, .05 * h, 0, t, h * .9, light, mat, lit, glowRgb, glowAlpha, clear);
-                glyphBar(out, slab, fr, cx, -h * .4, 0, w, t, light, mat, lit, glowRgb, glowAlpha, clear);
+                glyphBar(out, slab, fr, cx - w * .3, .05 * h, 0, t, h * .9, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
+                glyphBar(out, slab, fr, cx + w * .3, .05 * h, 0, t, h * .9, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
+                glyphBar(out, slab, fr, cx, -h * .4, 0, w, t, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
             }
             case 'A' -> {
-                glyphBar(out, slab, fr, cx - w * .3, 0, 0, t, h, light, mat, lit, glowRgb, glowAlpha, clear);
-                glyphBar(out, slab, fr, cx + w * .3, 0, 0, t, h, light, mat, lit, glowRgb, glowAlpha, clear);
-                glyphBar(out, slab, fr, cx, h * .4, 0, w, t, light, mat, lit, glowRgb, glowAlpha, clear);
-                glyphBar(out, slab, fr, cx, 0, 0, w, t, light, mat, lit, glowRgb, glowAlpha, clear);
+                glyphBar(out, slab, fr, cx - w * .3, 0, 0, t, h, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
+                glyphBar(out, slab, fr, cx + w * .3, 0, 0, t, h, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
+                glyphBar(out, slab, fr, cx, h * .4, 0, w, t, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
+                glyphBar(out, slab, fr, cx, 0, 0, w, t, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
             }
             case 'D' -> {
-                glyphBar(out, slab, fr, cx - w * .3, 0, 0, t, h, light, mat, lit, glowRgb, glowAlpha, clear);
-                glyphBar(out, slab, fr, cx + w * .28, 0, 0, t, h * .76, light, mat, lit, glowRgb, glowAlpha, clear);
-                glyphBar(out, slab, fr, cx, h * .4, 0, w * .85, t, light, mat, lit, glowRgb, glowAlpha, clear);
-                glyphBar(out, slab, fr, cx, -h * .4, 0, w * .85, t, light, mat, lit, glowRgb, glowAlpha, clear);
+                glyphBar(out, slab, fr, cx - w * .3, 0, 0, t, h, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
+                glyphBar(out, slab, fr, cx + w * .28, 0, 0, t, h * .76, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
+                glyphBar(out, slab, fr, cx, h * .4, 0, w * .85, t, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
+                glyphBar(out, slab, fr, cx, -h * .4, 0, w * .85, t, light, mat, lit, glowRgb, glowAlpha, clear, depthScale);
             }
         }
     }
 
     private static void glyphBar(FxTarget out, FxMesh slab, Frame fr, double lx, double ly, double lz,
                                  double sx, double sy, int light, Materials.Material mat, int lit,
-                                 int glowRgb, float glowAlpha, boolean clear) {
+                                 int glowRgb, float glowAlpha, boolean clear, double depthScale) {
+        double sz = Math.min(sx, sy) * depthScale;
         fr.at(lx, ly, lz, A);
-        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(sx, sy, Math.min(sx, sy) * .9);
+        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(sx, sy, sz);
         cel(out, slab, mat, lit, light, clear);
         if (glowAlpha > 0) {
-            POSE.scale(sx * 1.18, sy * 1.18, Math.min(sx, sy));
+            POSE.scale(sx * 1.18, sy * 1.18, sz * 1.1);
             MeshFx.glow(slab, POSE, Materials.argb(glowAlpha, glowRgb), out.glow());
         }
     }
@@ -196,13 +200,13 @@ public final class Step14Shapes {
     public static void scriptFire(FxTarget out, Frame fr, boolean tell, double z, double u, double age, int light) {
         if (tell) {
             int shown = 1 + Math.min(3, (int) (u * 4));
-            drawWord(out, "FIRE", fr, .45, Materials.SCRIPT_BLUE, 0xFFFFFF, 0x5DADE2, .45f, shown, light, false);
+            drawWord(out, "FIRE", fr, .45, Materials.SCRIPT_BLUE, 0xFFFFFF, 0x5DADE2, .45f, shown, light, false, .95);
             return;
         }
         fr.at(0, 0, z, A);
         Frame at = new Frame().set(A[0], A[1], A[2], fr.r, fr.u, fr.f);
         drawWord(out, "FIRE", at, .52, Materials.PURPLE_FLAME.tinted(0xFFFF8A2A), 0xFFFF8A2A, 0xFFD27A, .65f, 4,
-                MeshFx.FULL_BRIGHT, false);
+                MeshFx.FULL_BRIGHT, false, .95);
         fr.dir(0, 0, 1, Z);
         norm(Z);
         tail(out, A, Z, Math.min(z, 2.0), .32, 0xFF8A2A, .75f);
@@ -215,13 +219,13 @@ public final class Step14Shapes {
         if (rise * fade < .03) return;
         FxMesh pane = Primitives.slab(1, 1, 1);
         fr.at(0, height * .5 * rise, 0, A);
-        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(halfWidth * 2, height * rise, .18);
+        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(halfWidth * 2, height * rise, .16);
         MeshFx.body(pane, POSE, Materials.Tile.RUNE, Materials.argb(.38f * (float) fade, 0x5DADE2),
                 Materials.argb(.5f * (float) fade, 0x1B2631), light, out.translucent());
         MeshFx.outline(pane, POSE, MeshFx.outlineWidth(.024f, POSE), Materials.INK, out.ink());
-        Frame mid = new Frame().set(A[0], A[1], A[2] + .02, fr.r, fr.u, fr.f);
-        drawWord(out, "GUARD", mid, Math.min(.75, halfWidth * .36) * rise, Materials.SCRIPT_BLUE, 0xFFFFFF,
-                0x5DADE2, .5f * (float) fade, 5, MeshFx.FULL_BRIGHT, true);
+        Frame mid = new Frame().set(A[0], A[1], A[2], fr.r, fr.u, fr.f);
+        drawWord(out, "GUARD", mid, Math.min(.72, halfWidth * .35) * rise, Materials.SCRIPT_BLUE, 0xFDFEFE,
+                0x5DADE2, .55f * (float) fade, 5, MeshFx.FULL_BRIGHT, true, 2.2);
     }
 
     // ---- 3. Script Magic: Freed Justine ----
@@ -257,8 +261,8 @@ public final class Step14Shapes {
         FxMesh slab = Primitives.slab(1, 1, 1);
         fr.at(0, 0, 0, A);
         POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(radius * 2 * snap, 2.2 * snap, .08);
-        MeshFx.body(slab, POSE, Materials.Tile.RUNE, Materials.argb(.32f * (float) fade, 0x8E44AD),
-                Materials.argb(.45f * (float) fade, 0x1B1036), light, out.translucent());
+        MeshFx.body(slab, POSE, Materials.Tile.RUNE, Materials.argb(.42f * (float) fade, 0x8E44AD),
+                Materials.argb(.58f * (float) fade, 0x1B1036), light, out.translucent());
         MeshFx.outline(slab, POSE, MeshFx.outlineWidth(.022f, POSE), Materials.INK, out.ink());
         FxMesh ring = Primitives.ring(1, .05, 24, 4);
         POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).roll(-age * .2).scale(.85 * snap);
@@ -336,6 +340,15 @@ public final class Step14Shapes {
         fr.at(0, 1.0, .28, A);
         POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.4, .48, .3);
         cel(out, round, Materials.PENGUIN, 0xFFFFFF, light, false);
+        FxMesh flipper = Primitives.blade(.42, .16, .04);
+        double flap = Math.sin(age * .35) * .25;
+        for (int s = -1; s <= 1; s += 2) {
+            fr.at(s * .52, 1.12, 0, A);
+            POSE.origin(A[0], A[1], A[2]).aim(fr.r[0] * s * .45 - fr.u[0] * (.75 + flap),
+                    fr.r[1] * s * .45 - fr.u[1] * (.75 + flap),
+                    fr.r[2] * s * .45 - fr.u[2] * (.75 + flap)).scale(1);
+            cel(out, flipper, Materials.PENGUIN, Materials.PENGUIN.lit(), light, false);
+        }
         FxMesh beak = Primitives.crystal(1, .5, 4);
         fr.at(0, 1.56, .28, A);
         POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(.12, .08, .25);
@@ -591,6 +604,7 @@ public final class Step14Shapes {
         double after = age - fireAt, fade = fired ? Math.max(0, 1 - after / 14) : 1;
         if (fade <= 0) return;
         FxMesh star = Primitives.sphere(1, 0);
+        FxMesh gndRing = Primitives.ring(1, .06, 16, 4);
         double[] sky = new double[3], gnd = new double[3], prev = null;
         for (int i = 0; i < 7; i++) {
             double gx = DIPPER[i][0] * radius * .85, gz = DIPPER[i][1] * radius * .85;
@@ -601,7 +615,7 @@ public final class Step14Shapes {
             MeshFx.glow(star, POSE, Materials.argb(.75f * (float) fade, 0xF7DC6F), out.glow());
             fr.at(gx, .08, gz, gnd);
             POSE.origin(gnd[0], gnd[1], gnd[2]).aim(fr.u[0], fr.u[1], fr.u[2]).scale(.45 * fade);
-            MeshFx.glow(Primitives.ring(1, .06, 16, 4), POSE, Materials.argb(.65f * (float) fade, 0xD6EAF8), out.glow());
+            MeshFx.glow(gndRing, POSE, Materials.argb(.65f * (float) fade, 0xD6EAF8), out.glow());
             if (prev != null) beam(out, prev, sky, .05, Materials.argb(.55f * (float) fade, 0xD6EAF8));
             prev = sky.clone();
             if (fired && after >= i * .5 && after < i * .5 + 8) {

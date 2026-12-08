@@ -819,6 +819,8 @@ public final class LedgerEffects {
                     frame(basis(canvas, eye.add(0, -.2, 1.8).subtract(camera), forward, move), 0, 0, 0), 1.6, elapsed,
                     duration, light);
             case ANIMAL_SOUL_CAT -> {
+                com.arcaneguilds.magic.client.fx.Step14Shapes.catBody(canvas,
+                        frame(basis(canvas, feet.subtract(camera), forward, move), 0, 0, 0), elapsed, light);
                 vec(eye.add(0, -.3, .5).subtract(camera), P1);
                 vec(feet.add(0, 1.0, 3).subtract(camera), P2);
                 com.arcaneguilds.magic.client.fx.Step14Shapes.catSlash(canvas, P1, P2, elapsed, light);
@@ -930,7 +932,13 @@ public final class LedgerEffects {
                 fr.at(0, 0, .1, P2);
                 set(P3, m.up());
                 com.arcaneguilds.magic.client.fx.Step14Shapes.catArm(out, P1, P2, P3, age, light);
-            } else com.arcaneguilds.magic.client.fx.Step14Shapes.catBody(out, fr, age, light);
+            } else {
+                com.arcaneguilds.magic.client.fx.Step14Shapes.catBody(out, fr, age, light);
+                fr.at(.38, 1.22, .02, P1);
+                fr.at(.41, .8, .14, P2);
+                set(P3, m.forward());
+                com.arcaneguilds.magic.client.fx.Step14Shapes.catArm(out, P1, P2, P3, age, light);
+            }
             return;
         }
         if (move == Move.ANIMAL_SOUL_PENGUIN) {
