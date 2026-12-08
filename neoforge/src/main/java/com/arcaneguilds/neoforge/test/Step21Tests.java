@@ -69,6 +69,9 @@ public class Step21Tests {
         }
     }
 
+    /** Vanilla gives a newly placed player 60 ticks of spawn invulnerability; damage tests wait it out. */
+    private static final int SPAWN_SAFE = 62;
+
     private static void clear(ServerPlayer... players) {
         for (var p : players) if (p != null) Casting.clear(p);
     }
@@ -230,10 +233,15 @@ public class Step21Tests {
         });
     }
 
-    @GameTest(template = "empty", batch = "step21")
+    @GameTest(template = "empty", batch = "step21", timeoutTicks = 200)
     public static void elementAdvantageFireBeatsIceInEqualClash(GameTestHelper h) {
         var fireMage = mage(h, School.CARD_MAGIC, 2, 1);
         var iceMage = mage(h, School.ICE_MAKE, 2, 7);
+        // New players ignore damage for their first 60 ticks (vanilla spawn protection).
+        h.runAfterDelay(SPAWN_SAFE, () -> elementClash(h, fireMage, iceMage));
+    }
+
+    private static void elementClash(GameTestHelper h, ServerPlayer fireMage, ServerPlayer iceMage) {
         MoveDef fireBolt = MagicKits.def("arcaneguilds:explosion_cards"); // dmg 6, fire
         MoveDef iceBolt = MagicKits.def("arcaneguilds:ice_make_eagle");   // dmg 6, ice
         equip(fireMage, fireBolt);
@@ -251,10 +259,14 @@ public class Step21Tests {
         });
     }
 
-    @GameTest(template = "empty", batch = "step21")
+    @GameTest(template = "empty", batch = "step21", timeoutTicks = 200)
     public static void headOnClashStruggleWonByRecast(GameTestHelper h) {
         var mageA = mage(h, School.CARD_MAGIC, 2, 1);
         var mageB = mage(h, School.CARD_MAGIC, 2, 7);
+        h.runAfterDelay(SPAWN_SAFE, () -> struggle(h, mageA, mageB));
+    }
+
+    private static void struggle(GameTestHelper h, ServerPlayer mageA, ServerPlayer mageB) {
         MoveDef bolt = MagicKits.def("arcaneguilds:explosion_cards");
         equip(mageA, bolt);
         equip(mageB, bolt);
@@ -303,12 +315,17 @@ public class Step21Tests {
         });
     }
 
-    @GameTest(template = "empty", batch = "step21")
+    @GameTest(template = "empty", batch = "step21", timeoutTicks = 200)
     public static void pinnedPlayerBreaksFreeOnJumpAndMobCannot(GameTestHelper h) {
         var waterMageA = mage(h, School.WATER, 1, 1);
         var waterMageB = mage(h, School.WATER, 3, 1);
         var trappedPlayer = mage(h, School.WIND, 1, 5);
         var trappedMob = creeper(h, 3, 5);
+        h.runAfterDelay(SPAWN_SAFE, () -> breakFree(h, waterMageA, waterMageB, trappedPlayer, trappedMob));
+    }
+
+    private static void breakFree(GameTestHelper h, ServerPlayer waterMageA, ServerPlayer waterMageB,
+                                  ServerPlayer trappedPlayer, Creeper trappedMob) {
 
         waterMageA.lookAt(EntityAnchorArgument.Anchor.EYES, trappedPlayer.getBoundingBox().getCenter());
         waterMageB.lookAt(EntityAnchorArgument.Anchor.EYES, trappedMob.getBoundingBox().getCenter());
@@ -319,9 +336,11 @@ public class Step21Tests {
             h.assertTrue(Casting.isPinned(trappedPlayer), "Player is pinned by Water Lock");
             h.assertTrue(Casting.isPinned(trappedMob), "Mob is pinned by Water Lock");
 
+            // The pin snaps a moved mob back on the next tick, so check after it has run.
             Vec3 mobStart = trappedMob.position();
             trappedMob.move(MoverType.SELF, new Vec3(0, 0, 2));
-            h.assertTrue(trappedMob.position().distanceTo(mobStart) < 0.25, "Pinned mob cannot break free or walk away");
+            h.runAfterDelay(2, () -> h.assertTrue(trappedMob.position().distanceTo(mobStart) < 0.25,
+                    "Pinned mob cannot break free or walk away"));
 
             Vec3 playerStart = trappedPlayer.position();
             float manaBeforeBreak = PlayerStore.INSTANCE.magic(trappedPlayer).mana();

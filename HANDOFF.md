@@ -17,6 +17,7 @@
   - Added `neoforge/src/main/java/com/arcaneguilds/neoforge/test/Step21Tests.java` (12 new GameTests covering all 8 Misc moves + rescue self-blink + Part C `#10`, `#11`, `#12`).
 
 ## In progress
+- Claude (Dec 8 ~21:00 UTC): root cause of the 3 Part C failures = vanilla spawn invulnerability (a newly placed ServerPlayer ignores damage for 60 ticks; BehaviourTests already wait 62). Step21Tests now wait `SPAWN_SAFE = 62` ticks before the clash, struggle and break-free tests, and the pinned-mob check runs 2 ticks after the move. Waiting on CI.
 - Debugging the 3 failing Part C GameTests in `neoforge/src/main/java/com/arcaneguilds/neoforge/test/Step21Tests.java` (`112/115` passed; all 103 baseline + all 9 Part B Misc magic move GameTests passed).
 
 ## Next
