@@ -6,6 +6,12 @@ Every step below is sized so one agent session can finish it, or hand it off cle
 
 ---
 
+> **SCOPE (Evan, Dec 8 2026 20:21 UTC): Phase 2 is ONLY the magic system.** Do not build quests, story arcs, trials, dailies, drop sources, NPCs, Wizard Saint seats, leaderboards or any other content. Where the magic needs something from content, build a hook instead: a per-form `unlocked` flag, an Arsenal `grant(player, item)` call, a `prestige(player)` action, XP and mastery `award(...)` calls, each with an op-only command for testing. Until content exists: forms unlock automatically at their Prestige (stand-in, config `forms.autoUnlockAtPrestige=true`), prestige is triggered by `/fc prestige` at Lv 100.
+>
+> **Phase 2 step map (supersedes section 2.1 and any later numbering below):** 2.0 behaviour audit (merged 3477ace) · 2.1 move engine, 4 Misc magics, combat feel (0.8.7) · 2.2 power scale (0.8.8) · 2.3 levels, ranks, XP (0.8.9) · 2.4 seven stats (0.8.10) · 2.5 player menu K: Character, Techniques, Forms, Arsenal, Records (0.8.11) · 2.6 loadout (0.8.12) · 2.7 Arsenal system + learning moves, grant hooks (0.8.13) · 2.8 Celestial and Requip Arsenals (0.8.14) · 2.9 Ethernano (0.8.15) · 2.10 move tiers (0.8.16) · 2.11 prestige and forms with unlock flags (0.8.17) · 2.12 combinations (0.8.18) · 2.13 Unison Raids, nearby-ally check (0.8.19) · 2.14 wave 2: pools to 15 + Arsenal data (0.8.20–23) · 2.15 wave 3: pools to 30 + all keys and Legendary armours as data (0.8.24–27).
+>
+> **Moved to a later content phase:** story-arc form quests, Zodiac trials, Star Dress quests, S-Class Trial event, training trials/dailies/sparring/ghost runs (old 2.11), Arsenal drop sources (shops, chests, bosses, guild jobs, blacksmith, stargazing, places of power), dark-mage and boss content, Wizard Saint seats (old 2.13), parties, leaderboards, season reset, load test (old 2.17).
+
 > **Current version (Dec 8 2026, v3):** the styled plan page https://claude.ai/artifact/WexUdWQdwU88WbTbxWdm9U is ahead of this file. It adds step 2.0 (below), renumbers the build to 2.1–2.18 (0.8.7–0.8.30), the gentler power scale (100 HP, x10 monster bonus), the Arsenal, Celestial stages, forms earned through story-arc quests opened by each Prestige (research R7), and all 12 Zodiac keys earnable by every Celestial mage (one of each, no replicas; Evan Dec 8 19:10). Evan approved the R1 descriptive Misc names and the power numbers. This file gets fully synced before Gemini starts 2.1; step 2.0 below is final.
 
 ## 0. How to use this plan (read first)
