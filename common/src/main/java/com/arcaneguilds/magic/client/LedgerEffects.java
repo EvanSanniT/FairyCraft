@@ -653,7 +653,7 @@ public final class LedgerEffects {
                 Seals.draw(school, g.x, g.y, g.z, N, UPV, GROUND_SEAL, elapsed, Seals.Mode.CAST, canvas.seal(), canvas.sealGlow());
             }
         }
-        double range = move.range;
+        double range = move == Move.ICE_MAKE_LANCE || move == Move.EXPLOSION_CARDS ? 10 : move.range;
         if (move == Move.ICE_MAKE_SHIELD) {
             var mesh = basis(canvas, feet.add(0, IceGuard.LIFT, IceGuard.REACH).subtract(camera), forward, move);
             if (tell) drawGuard(mesh, age >= 9 ? IceGuard.WIDE : IceGuard.NARROW, true);
@@ -665,6 +665,13 @@ public final class LedgerEffects {
                 HeroShapes.iceWall(canvas, o.x, o.y, o.z, HR, HU, HF, IceGuard.WIDE, IceGuard.HEIGHT, elapsed,
                         elapsed > duration / 2 ? 1 : 0, canvas.light());
             }
+            return;
+        }
+        if (tell && move == Move.IRON_ROCK_WALL) {
+            var mesh = basis(canvas, feet.add(0, 0, com.arcaneguilds.magic.Casting.ROCK_REACH).subtract(camera),
+                    forward, move);
+            com.arcaneguilds.magic.client.fx.KitShapes.wallFootprint(canvas, frame(mesh, 0, 0, 0), rockHalfWidth(),
+                    Math.min(1, (elapsed + 1.0) / Math.max(1, duration)), 0xFFC861);
             return;
         }
         if (!tell && move == Move.SOUL_EXTINCTOR) {
@@ -739,7 +746,7 @@ public final class LedgerEffects {
                     frame(basis(canvas, feet.add(0, 0, 7).subtract(camera), forward, move), 0, 0, 0), 4, elapsed,
                     com.arcaneguilds.magic.Casting.PALACE_DELAY, 3, light);
             case WATER_LOCK -> {
-                Vec3 hand = eye.add(0, -.18, .7).subtract(camera), foe = feet.add(0, .9, 5).subtract(camera);
+                Vec3 hand = eye.add(0, -.18, .7).subtract(camera), foe = feet.add(0, .9, 3).subtract(camera);
                 vec(hand, P1);
                 vec(foe, P2);
                 KitShapes.waterWhip(canvas, P1, P2, elapsed, light);
@@ -825,7 +832,13 @@ public final class LedgerEffects {
                 fr.at(0, 0, .1, P2);
                 set(P3, m.up());
                 com.arcaneguilds.magic.client.fx.KitShapes.lizardArm(out, P1, P2, P3, age, light);
-            } else com.arcaneguilds.magic.client.fx.KitShapes.lizardBody(out, fr, age, light);
+            } else {
+                com.arcaneguilds.magic.client.fx.KitShapes.lizardBody(out, fr, age, light);
+                fr.at(.38, 1.22, .02, P1);
+                fr.at(.41, .8, .14, P2);
+                set(P3, m.forward());
+                com.arcaneguilds.magic.client.fx.KitShapes.lizardArm(out, P1, P2, P3, age, light);
+            }
             return;
         }
         if (move == Move.BEAST_ARM_IRON_BULL) {

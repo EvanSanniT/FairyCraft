@@ -23,6 +23,7 @@ final class BenchTimeline {
             case IRON_ROCK_WALL -> com.arcaneguilds.magic.Casting.ROCK_WALL_TICKS;
             case BLACK_WING_MOON_FLASH -> 14;
             case BEAST_SOUL_LIZARDMAN -> 120;
+            case ICE_MAKE_LANCE, EXPLOSION_CARDS -> 10;
             default -> 10;
         };
     }
@@ -32,9 +33,22 @@ final class BenchTimeline {
             case 0 -> 0;
             case 1 -> move.tell - 1;
             case 2 -> move.tell + 1;
-            case 3 -> move.tell + duration(move) - 2;
+            case 3 -> move.tell + impactOffset(move);
             case 4 -> move.tell + duration(move);
             default -> throw new IllegalArgumentException("Unknown capture beat " + beat);
+        };
+    }
+
+    /** Peak/impact tick before long or delayed effects start fading or sinking away. */
+    private static int impactOffset(Move move) {
+        return switch (move) {
+            case THUNDER_PALACE -> com.arcaneguilds.magic.Casting.PALACE_DELAY + 1;
+            case PURPLE_NET -> 16;
+            case STORM_MAIL -> 20;
+            case IRON_ROCK_WALL -> 104;
+            case WATER_LOCK -> 24;
+            case BLACK_WING_MOON_FLASH -> 6;
+            default -> duration(move) - 2;
         };
     }
 }

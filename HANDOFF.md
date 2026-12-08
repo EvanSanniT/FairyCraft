@@ -1,21 +1,24 @@
 # Issue 12 · Step 1.4 the 9 remaining starting schools (and Antigravity handoff integration)
-- **Last agent:** Antigravity (Gemini 4 Hydrogen), 2026-12-07. [Plan section 6](docs/magic/codex-implementation-plan.md#6-step-14-add-the-rest-of-the-starting-magic).
+- **Last agent:** Antigravity, 2026-12-07. [Plan section 6](docs/magic/codex-implementation-plan.md#6-step-14-add-the-rest-of-the-starting-magic).
 - **Branch:** `magic/step-1.4-new-schools` (branched from `main` @ `426e97c`, after PR #47 and PR #48 merged).
 - **Done:**
-  - Cloned `EvanSanniT/FairyCraft` into `/Users/east/Documents/FairyCraft` using `/Library/Developer/CommandLineTools/usr/bin/git` (`2.50.1`).
-  - Added Antigravity to `AGENTS.md` (alongside Codex, ChatGPT and Claude) and added this checkpoint to `HANDOFF.md`.
-  - Checked remote state: PR #47 (Steps 1.2 + 1.3) and PR #48 (ice wall rules) are merged on `main`; PR #49 (`magic/hud-mana-label`) is open on GitHub.
-- **In progress:** Waiting on local GitHub push access before editing Phase 1 code on this branch (`AGENTS.md` section 3a requires pushing checkpoints to the step branch).
+  - Added Antigravity to `AGENTS.md` and pushed initial branch checkpoint (`1550d95`; CI `47976267071` passed build, gametest, and NeoForge/Fabric bench).
+  - Installed Temurin JDK `21.0.13.1` locally (`~/Library/Java/JavaVirtualMachines/jdk-21.0.13.1+2/Contents/Home`) and ran `:neoforge:runBenchClient` to inspect the 9 Step 1.3 moves from PR #47 across `moves-wide`, `moves-close`, `moves-side`, `forms`, and `hud`.
+  - Fixed Step 1.3 bench/visual issues found in the review:
+    - `BenchTimeline`: set `impactOffset` (`beat == 3`) before fade/sink/bolt-end for `THUNDER_PALACE` (`PALACE_DELAY + 1`), `PURPLE_NET`, `STORM_MAIL`, `IRON_ROCK_WALL` (crack phase at full height), `WATER_LOCK`, and `BLACK_WING_MOON_FLASH`.
+    - `KitShapes` & `Materials.LIZARD`: drew `thunderPalace` lightning orbs clearly at early release and early arcs; started `moonFlash` cross slash at `age >= 0` with Z-depth so side cameras read an `X`; added igniting card fan to `cardBlast` early ticks; thinned `Materials.LIZARD` outline (`.016f`) and chunked `lizardBody`/`lizardArm` scales/spines so silhouettes read green rather than ink-black at range.
+    - `LedgerEffects`: targeted bench range `10` for `ICE_MAKE_LANCE` / `EXPLOSION_CARDS`, placed `WATER_LOCK` sphere on the `z = 3` dummy, drew `IRON_ROCK_WALL` ground crack footprint on `tell` in preview, and included `lizardArm` alongside `lizardBody` in `form(..., BEAST_SOUL_LIZARDMAN, false)`.
+    - Added `KitShapesTest` and peak-beat assertions in `BenchTimelineTest`.
+- **In progress:** Running full `./gradlew build`, `:neoforge:runGameTestServer`, and `:neoforge:runBenchClient` to visually verify all Step 1.3 fixes before implementing Step 1.4.
 - **Next:**
-  1. Authorize `EvanSanniT` push access on this Mac (macOS Keychain currently sends `east7203`, which gets HTTP `403` pushing to `EvanSanniT/FairyCraft.git`), and push `magic/step-1.4-new-schools`.
-  2. Review bench sheets for the nine Step 1.3 moves from PR #47 (see Issue 11 notes below) if any visual tweaks are needed before Step 1.4.
-  3. Implement Step 1.4 (Issue #12): the 9 remaining starting schools (`celestial_spirit`, `solid_script`, `script_magic`, `animal_soul`, `seith_magic`, `edolas_staves`, `dynamic_ice_make`, `gravity_sword`, `heavenly_body`), their 18 moves, Holder items, Ledger slips, lang entries, magic circle SVGs, visuals, and GameTests.
-  4. Practice arena / dev balance sheet / Step 1.5 server readiness (Issue #22, `0.8.3`).
-- **Tests:** Not run locally yet (no system JDK 21 on `PATH`; `main` merged PR #47 and PR #48 after green CI runs on `2e60c39` and `d87692f` on 2026-12-07).
+  1. Visually verify updated Step 1.3 bench screenshots (`moves-wide`, `moves-close`, `moves-side`), push verified Step 1.3 polish checkpoint.
+  2. Implement Step 1.4 (Issue #12): the 9 remaining starting schools (`celestial_spirit`, `solid_script`, `script_magic`, `animal_soul`, `seith_magic`, `edolas_staves`, `dynamic_ice_make`, `gravity_sword`, `heavenly_body`), their 18 moves, Holder items, Ledger slips, lang entries, magic circle SVGs, visuals, and GameTests (note: confirm `seith_magic` Bickslow `X Formation` canon verification per `AGENTS.md` Rule 5).
+  3. Practice arena ("Try before you pick") + starter balance sheet + Step 1.5 server readiness (Issue #22, `0.8.3`).
+- **Tests:** `:common:check` passed (`checkCommonImports`, `checkMagicLook`, `:common:test`); full build, GameTests, and updated bench pending next command.
 - **Decisions and open questions:**
-  - Local `/usr/bin/git` and `/usr/bin/python3` trigger Apple's Xcode license prompt; use `/Library/Developer/CommandLineTools/usr/bin/git` until `sudo xcodebuild -license` is accepted.
-  - Waiting on Evan's confirmation/push access before implementing code on `magic/step-1.4-new-schools`.
-- **How to run:** `/Library/Developer/CommandLineTools/usr/bin/git checkout magic/step-1.4-new-schools`
+  - Local `/usr/bin/git` triggers Apple's Xcode license prompt; use `/Library/Developer/CommandLineTools/usr/bin/git`.
+  - Canon-name note for upcoming Step 1.4 (`AGENTS.md` #5): `docs/magic/research/fairy-tail-reference.md` has `seith_magic` (`X Formation`) un-checked in Bickslow's row; stop and ask Evan when reaching `seith_magic` unless already verified.
+- **How to run:** `JAVA_HOME="$HOME/Library/Java/JavaVirtualMachines/jdk-21.0.13.1+2/Contents/Home" PATH="$JAVA_HOME/bin:$PATH" ./gradlew build :neoforge:runGameTestServer :neoforge:runBenchClient --no-daemon`
 
 ---
 

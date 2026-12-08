@@ -243,7 +243,7 @@ public final class KitShapes {
         boolean fired = age >= fireAt;
         double after = age - fireAt, fade = fired ? Math.max(0, 1 - after / 12) : 1;
         if (fade <= 0) return;
-        double show = Math.min(1, age / Math.max(1, fireAt * .6));
+        double show = .28 + .72 * Math.min(1, age / Math.max(1, fireAt * .5));
         FxMesh orb = Primitives.sphere(1, 1);
         double[][] orbs = ORBS;
         for (int i = 0; i < 4; i++) {
@@ -268,10 +268,10 @@ public final class KitShapes {
         long step = stamp * 7 + (long) age;
         if (!fired) {
             // Sparks arcing between neighbouring orbs.
-            if (age > 3)
+            if (age >= 1)
                 for (int i = 0; i < 4; i++)
-                    if (MoveShapes.hash(step, i) < .5)
-                        MoveShapes.bolt(out, orbs[i].clone(), orbs[(i + 1) % 4].clone(), .03, step + i, 0xFFE680,
+                    if (MoveShapes.hash(step, i) < .65)
+                        MoveShapes.bolt(out, orbs[i].clone(), orbs[(i + 1) % 4].clone(), .035, step + i, 0xFFE680,
                                 0xBCA0FF, light);
             return;
         }
@@ -389,14 +389,14 @@ public final class KitShapes {
                 }
             }
         }
-        // The cross: two crossed slashes centred on the target.
-        if (age > 1 && age < 14) {
-            double grow = Math.min(1, (age - 1) / 2), hold = age < 10 ? 1 : Math.max(0, (14 - age) / 4);
+        // The cross: two crossed slashes centred on the target, slightly bowed in Z so side views read clearly.
+        if (age >= 0 && age < 14) {
+            double grow = Math.min(1, (age + 1) / 3.0), hold = age < 10 ? 1 : Math.max(0, (14 - age) / 4);
             double r = .95 * grow;
             for (int s = -1; s <= 1; s += 2) {
                 for (int k = 0; k < 3; k++) {
-                    A[k] = target[k] + (X[k] * s + Y[k]) * r * .7;
-                    B[k] = target[k] - (X[k] * s + Y[k]) * r * .7;
+                    A[k] = target[k] + (X[k] * s + Y[k] + Z[k] * s * .42) * r * .7;
+                    B[k] = target[k] - (X[k] * s + Y[k] + Z[k] * s * .42) * r * .7;
                 }
                 beam(out, A, B, .26, Materials.argb(.55f * (float) hold, 0xFF4A5A));
                 beam(out, A, B, .1, Materials.argb(.95f * (float) hold, 0xFFFFFF));
@@ -425,6 +425,20 @@ public final class KitShapes {
 
     /** The flame burst flying from the cards at the foe: an orange fireball, card embers trailing. */
     public static void cardBlast(FxTarget out, Frame fr, double z, double age, long stamp, int light) {
+        if (age < 3) {
+            float fade = (float) Math.max(0, 1 - age / 3);
+            FxMesh ignited = Primitives.slab(1, 1, 1);
+            for (int i = 0; i < 5; i++) {
+                double a = (i - 2) * .38;
+                fr.dir(Math.cos(a), 0, -Math.sin(a), X);
+                norm(X);
+                fr.at(Math.sin(a) * .7, -.05, .35 + Math.cos(a) * .25, B);
+                POSE.origin(B[0], B[1], B[2]).axes(X, fr.u, fr.f).scale(.24 * fade, .36 * fade, .02);
+                cel(out, ignited, Materials.CARD, 0xFFF3C4, light, false);
+                POSE.scale(.3 * fade, .42 * fade, .03);
+                MeshFx.glow(ignited, POSE, Materials.argb(.55f * fade, 0xFF9A3C), out.glow());
+            }
+        }
         fr.at(0, 0, z, A);
         fr.dir(0, 0, 1, Z);
         norm(Z);
@@ -458,34 +472,33 @@ public final class KitShapes {
      */
     public static void lizardBody(FxTarget out, Frame fr, double age, int light) {
         Materials.Material skin = Materials.LIZARD;
-        FxMesh scale = Primitives.petal(1, .8, .2);
-        for (int row = 0; row < 4; row++) {
-            double y = 1.4 - row * .17;
-            for (int col = -2; col <= 2; col++) {
-                double x = col * .1 + (row % 2) * .05;
-                if (Math.abs(x) > .24) continue;
-                fr.at(x, y, -.15, A);
+        FxMesh scale = Primitives.petal(1, .9, .38);
+        for (int row = 0; row < 3; row++) {
+            double y = 1.42 - row * .22;
+            for (int col = -1; col <= 1; col++) {
+                double x = col * .15 + (row % 2) * .04;
+                fr.at(x, y, -.14, A);
                 fr.dir(0, -1, -.35, Z);
                 norm(Z);
-                POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).scale(.11, .11, .16);
-                cel(out, scale, skin, (row + col) % 2 == 0 ? skin.lit() : 0x5E7A3A, light, false);
+                POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).scale(.13, .13, .18);
+                cel(out, scale, skin, (row + col) % 2 == 0 ? skin.lit() : 0x6E8E46, light, false);
             }
         }
         // Shoulder plates.
         for (int side = -1; side <= 1; side += 2) {
-            fr.at(side * .33, 1.45, 0, A);
+            fr.at(side * .34, 1.45, 0, A);
             fr.dir(side, .5, 0, Z);
             norm(Z);
-            POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).scale(.2, .2, .14);
-            cel(out, scale, skin, 0x5E7A3A, light, false);
+            POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).scale(.22, .22, .16);
+            cel(out, scale, skin, skin.lit(), light, false);
         }
         // Spines down the back.
         FxMesh spine = Primitives.crystal(1, .5, 4);
         for (int i = 0; i < 5; i++) {
-            fr.at(0, 1.48 - i * .14, -.17, A);
+            fr.at(0, 1.48 - i * .15, -.17, A);
             fr.dir(0, .4, -1, Z);
             norm(Z);
-            POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).scale(.05, .05, .16 - i * .015);
+            POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).scale(.07, .07, .18 - i * .015);
             cel(out, spine, skin, 0xD8C38A, light, false);
         }
         // Tail: thick, tapering, swaying, resting near the ground.
@@ -493,7 +506,7 @@ public final class KitShapes {
         for (int i = 1; i <= 6; i++) {
             double t = i / 6.0, sway = Math.sin(age * .15 + t * 2.2) * .22 * t;
             double[] p = fr.at(sway, .8 - .7 * t + .1 * t * t, -.16 - .75 * t, i % 2 == 0 ? T0 : T1);
-            MoveShapes.rod(out, prev, p, .12 - .016 * i, .1 - .015 * i, skin, i % 2 == 0 ? skin.lit() : 0x5E7A3A,
+            MoveShapes.rod(out, prev, p, .12 - .015 * i, .1 - .014 * i, skin, i % 2 == 0 ? skin.lit() : 0x6E8E46,
                     light, false);
             prev = p;
         }
@@ -509,20 +522,20 @@ public final class KitShapes {
         norm(X);
         cross(Z, X, Y);
         Materials.Material skin = Materials.LIZARD;
-        FxMesh scale = Primitives.petal(1, .8, .2);
+        FxMesh scale = Primitives.petal(1, .9, .38);
         for (int i = 0; i < 4; i++) {
             for (int s = -1; s <= 1; s++) {
                 for (int k = 0; k < 3; k++)
                     A[k] = elbow[k] + Z[k] * len * (.1 + i * .22) + X[k] * s * .09 + Y[k] * .13;
-                POSE.origin(A[0], A[1], A[2]).aim(Z[0] + Y[0] * .4, Z[1] + Y[1] * .4, Z[2] + Y[2] * .4).scale(.09, .09, .14);
-                cel(out, scale, skin, (i + s) % 2 == 0 ? skin.lit() : 0x5E7A3A, light, false);
+                POSE.origin(A[0], A[1], A[2]).aim(Z[0] + Y[0] * .4, Z[1] + Y[1] * .4, Z[2] + Y[2] * .4).scale(.1, .1, .15);
+                cel(out, scale, skin, (i + s) % 2 == 0 ? skin.lit() : 0x6E8E46, light, false);
             }
         }
         FxMesh claw = Primitives.crystal(1, .5, 4);
         for (int i = -1; i <= 1; i++) {
             for (int k = 0; k < 3; k++) A[k] = fist[k] + X[k] * i * .08 + Z[k] * .08;
             POSE.origin(A[0], A[1], A[2]).aim(Z[0] - Y[0] * .3, Z[1] - Y[1] * .3, Z[2] - Y[2] * .3)
-                    .scale(.04, .04, .16);
+                    .scale(.05, .05, .17);
             cel(out, claw, skin, 0xE8DCCB, light, false);
         }
     }
