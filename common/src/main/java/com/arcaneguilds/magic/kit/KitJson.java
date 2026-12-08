@@ -29,7 +29,34 @@ public final class KitJson {
                 integer(o, "max_targets", 1),
                 strings(o.get("requires_item")),
                 text(o, "form", null),
-                text(o, "title", id));
+                text(o, "title", id),
+                fx(o));
+    }
+
+    private static MoveDef.Fx fx(JsonObject o) {
+        if (!o.has("fx") || o.get("fx").isJsonNull()) return MoveDef.Fx.NONE;
+        if (!o.get("fx").isJsonObject()) throw new IllegalArgumentException("fx must be an object");
+        JsonObject fx = o.getAsJsonObject("fx");
+        String tintRaw = text(fx, "tint", null);
+        boolean rainbow = tintRaw != null && tintRaw.equalsIgnoreCase("rainbow");
+        Integer tint = tintRaw == null || rainbow ? null : rgb(tintRaw, "fx.tint");
+        Integer ring = fx.has("ring_tint") && !fx.get("ring_tint").isJsonNull()
+                ? rgb(text(fx, "ring_tint", null), "fx.ring_tint")
+                : null;
+        return new MoveDef.Fx(tint, ring, rainbow);
+    }
+
+    private static int rgb(String raw, String field) {
+        if (raw == null) throw new IllegalArgumentException("missing " + field);
+        String s = raw.trim();
+        if (s.startsWith("#")) s = s.substring(1);
+        else if (s.startsWith("0x") || s.startsWith("0X")) s = s.substring(2);
+        if (s.length() != 6) throw new IllegalArgumentException("invalid " + field + " \"" + raw + "\"");
+        try {
+            return Integer.parseInt(s, 16) & 0xFFFFFF;
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("invalid " + field + " \"" + raw + "\"");
+        }
     }
 
     public static SchoolDef school(String id, JsonObject o) {

@@ -109,6 +109,11 @@ public enum Move {
         return d == null ? Integer.MAX_VALUE : Math.max(1, d.maxTargets());
     }
 
+    public com.arcaneguilds.magic.kit.MoveDef.Fx fx() {
+        var d = def();
+        return d == null ? com.arcaneguilds.magic.kit.MoveDef.Fx.NONE : d.fx();
+    }
+
     Move(String title, int cost, int cooldown, int tell, int range, int damage) {
         this(title, cost, cooldown, tell, range, damage, "");
     }
