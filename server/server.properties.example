@@ -1,0 +1,17 @@
+# FairyCraft server settings. Copy this file to server.properties and change what you need.
+# Only the lines below differ from vanilla defaults; Minecraft fills in the rest on first start.
+motd=FairyCraft
+pvp=true
+difficulty=normal
+view-distance=8
+simulation-distance=6
+white-list=true
+enforce-whitelist=true
+online-mode=true
+max-players=20
+spawn-protection=16
+# Optional: turn RCON on so backup.sh can pause saving while the server runs.
+# Pick a long random password and never open the RCON port to the internet.
+enable-rcon=false
+rcon.port=25575
+rcon.password=

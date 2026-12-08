@@ -63,7 +63,8 @@ jobs:
           JSON
             (cd $d && zip -qr "$GITHUB_WORKSPACE/$out/FairyCraft-$V-$label-CurseForge.zip" manifest.json overrides)
             s=$(mktemp -d); mkdir -p $s/mods; cp $jar "$@" $s/mods/
-            cp magic-update/SERVER.md $s/SERVER.md 2>/dev/null || true
+            cp -r server/. $s/
+            chmod +x $s/*.sh
             (cd $s && zip -qr "$GITHUB_WORKSPACE/$out/FairyCraft-$V-$label-Server.zip" .)
           }
           pack NeoForge "neoforge-$NEO" $NEO_JAR deps/architectury-neoforge-$ARCH.jar

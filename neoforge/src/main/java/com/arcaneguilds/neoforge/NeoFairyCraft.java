@@ -19,6 +19,11 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 public final class NeoFairyCraft {
     public NeoFairyCraft(IEventBus bus) {
         NeoStore.ATTACHMENTS.register(bus);
+        com.arcaneguilds.core.config.ServerSettings.magicPvPRule =
+                net.minecraft.world.level.GameRules.register(
+                        com.arcaneguilds.core.config.ServerSettings.MAGIC_PVP_RULE,
+                        net.minecraft.world.level.GameRules.Category.PLAYER,
+                        net.minecraft.world.level.GameRules.BooleanValue.create(true));
         ArcaneGuilds.init();
     }
 

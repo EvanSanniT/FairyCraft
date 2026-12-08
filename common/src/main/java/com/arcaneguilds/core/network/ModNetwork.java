@@ -1,6 +1,7 @@
 package com.arcaneguilds.core.network;
 
 import com.arcaneguilds.core.ArcaneGuilds;
+import com.arcaneguilds.core.config.ServerSettings;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.core.registry.ModRegistry;
 import com.arcaneguilds.magic.*;
@@ -14,6 +15,7 @@ import io.netty.buffer.ByteBuf;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.*;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
@@ -66,6 +68,7 @@ public final class ModNetwork {
     }
 
     public static void register() {
+        Handshake.register();
         if (Platform.getEnvironment() == Env.CLIENT) {
             NetworkManager.registerReceiver(
                     NetworkManager.s2c(),
@@ -94,14 +97,23 @@ public final class ModNetwork {
                                     var d = PlayerStore.INSTANCE.magic(p);
                                     switch (m.action) {
                                         case "bind" -> {
-                                            if (!p.isSpectator()
+                                            if (!ServerSettings.schoolEnabled(School.find(m.school))) {
+                                                p.displayClientMessage(Component.literal(
+                                                        "That magic is turned off on this server."), true);
+                                                send(p, false, true);
+                                            } else if (!p.isSpectator()
                                                     && p.isAlive()
                                                     && d.bind(School.find(m.school), m.revision)) {
                                                 PracticeArena.leave(p);
                                                 claim(p);
                                             } else send(p, false, true);
                                         }
-                                        case "try" -> PracticeArena.enter(p, School.find(m.school));
+                                        case "try" -> {
+                                            if (ServerSettings.schoolEnabled(School.find(m.school)))
+                                                PracticeArena.enter(p, School.find(m.school));
+                                            else p.displayClientMessage(Component.literal(
+                                                    "That magic is turned off on this server."), true);
+                                        }
                                         case "leave_try" -> PracticeArena.leave(p);
                                         case "state" -> send(p, false, true);
                                         case "claim" -> claim(p);

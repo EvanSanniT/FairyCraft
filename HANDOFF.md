@@ -1,30 +1,24 @@
 # HANDOFF: Step 1.5 — Server ready to host (`#22`)
 
 - **Plan section:** [Step 1.5: make the server ready to host](docs/magic/codex-implementation-plan.md#L283-L301) (`issue #22`, branch `server/step-1.5-hosting`)
-- **Last agent:** Antigravity (Gemini 4 Hydrogen (XHigh)), 2026-12-07 23:03 CST
-- **Quota status:** ~`38%` remaining (`quota_resets: 2026-12-08T08:49:58Z`), paused cleanly before Step 1.5 edits per Evan's handoff check.
+- **Last agent:** Claude (Opus 5.5), 2026-12-08 ~05:30 UTC, picking up from Antigravity/Gemini's handoff below.
 
-## Done
-- Merged Step 1.4 (`magic/step-1.4-new-schools`) into `main` at `4431260` (dropped previous `HANDOFF.md` at `01c06fe` prior to squash merge). All Steps 1.1–1.4 (20 starting schools, 40 starter moves, `PracticeArena`, `StarterBalanceSheetTest`, Phase 1 VFX/sounds/models) are now on `main`.
-- Created and pushed branch `server/step-1.5-hosting` from `main` (`4431260`).
-- Verified via source grep (`common/src/`, `fabric/src/`, `neoforge/src/`) that no `server/` folder, `arcaneguildsMagicPvP` gamerule, `arcaneguilds-server.toml` config, or protocol/version handshake check exists yet.
+## Done (Claude, this checkpoint)
+- **Server pack `server/`:** `server.properties.example` (pvp on, view 8, simulation 6, whitelist + enforce, online-mode), `jvm-flags.txt` (Aikar's G1 flags; dropped `G1RSetUpdatingPauseIntervalMillis`, obsolete on Java 21), `start-neoforge.sh/.bat` (`@libraries/.../unix_args.txt` / `win_args.txt`), `start-fabric.sh/.bat` (`fabric-server-launch.jar` or `fabric-server-mc.*.jar`), `MIN_RAM`/`MAX_RAM` (4G/6G). Scripts copy the example to `server.properties` on first start; `eula.txt` is left for the owner.
+- **`server/backup.sh`:** pauses saving through RCON (`mcrcon`) or the `fairycraft` tmux session (`save-off`, `save-all flush`, wait, zip, `save-on`), else backs up as stopped; excludes `session.lock`; keeps newest `KEEP=14`; cron line in the header and README. Tested locally: rotation, restore by unzip, and the tmux path (console got `save-off`, `save-all flush`, `save-on`).
+- **`server/README.md`** replaces `magic-update/SERVER.md` (deleted). Release workflow copies `server/` into each Server ZIP. README/CONTRIBUTING links updated.
+- **Server config** `config/arcaneguilds-server.toml`: `core/config/ServerConfig` (plain-Java TOML subset parser/writer, JUnit `ServerConfigTest`) + `ServerSettings` (loads on `SERVER_STARTING`, rewrites the file when a school is missing, resets on stop). `magicPvP`, `cooldownMultiplier`/`damageMultiplier` (0.1–10, applied in `Move.cooldown()/damage()`), `[schools]` flags (blocked in Ledger bind, Practice Arena "try" and `Casting.input`).
+- **Game rule `arcaneguildsMagicPvP`** (default true): registered per loader because vanilla's `BooleanValue.create` is package-private (NeoForge: `GameRules.register` + `BooleanValue.create` via NeoForge's AT; Fabric: `GameRuleRegistry` + `GameRuleFactory`). `CastTargets.enemy` hits players only with server pvp AND config AND rule.
+- **Build check:** `core/network/BuildCheck` (plain Java, `PROTOCOL = 9`, JUnit `BuildCheckTest`) + `Handshake` (new C2S `arcaneguilds:hello` payload sent on `CLIENT_PLAYER_JOIN`; server kicks a wrong protocol/version/loader at once, and a client that says nothing within 10 s, with "This server runs FairyCraft X for Loader..."). Exempt: singleplayer host, `GameTestServer`.
+- **GameTests** `neoforge/.../test/ServerTests.java` (batch `server-settings`): PvP needs server pvp + rule + config; multipliers; turned-off school can't cast; build check leaves test players alone.
 
 ## In progress
-- Ready for Step 1.5 (`#22`) implementation; no code changes started yet on `server/step-1.5-hosting`.
+- Waiting for CI on this checkpoint (first real compile of the new code: watch `NetworkManager.canServerReceive(ResourceLocation)`, `GameRules.BooleanValue.create` access on NeoForge, Fabric game rule API).
 
 ## Next
-1. **Server config & PvP gamerule (logic first + tests):**
-   - Add loader-neutral `config/arcaneguilds-server.toml` support in `common` (`magicPvP`, per-school enable flags, cooldown multiplier, damage multiplier) using Architectury / pure-Java config I/O (zero `net.neoforged` / `net.fabricmc` imports in `common`).
-   - Add `arcaneguildsMagicPvP` gamerule (default `true`) and wire it cleanly with config + `CastTargets.enemy` and `ArcaneGuilds.blocksDamage` (while keeping 0.8.0 saves working and never breaking/placing terrain blocks).
-2. **Protocol / build mismatch guard:**
-   - Add a client/server protocol & version compatibility check (`ModNetwork` / loader join or configuration handshake) that disconnects mismatched clients with a clear message naming the needed version/build.
-3. **Server pack & workflow/docs updates:**
-   - Add `server/`: `server.properties.example` (PvP on, view distance 8, simulation distance 6, whitelist on), `start-neoforge.sh`/`.bat`, `start-fabric.sh`/`.bat` (`-Xms4G -Xmx6G` defaults + Aikar's G1 flags), `backup.sh` (`save-off`, `save-all`, timestamped zip, retain last 14, `save-on`, cron example), and `server/README.md` replacing `magic-update/SERVER.md`.
-   - Update `.github/workflows/release.yml` (currently copies `magic-update/SERVER.md` at line 66) to package `server/` files into the Server ZIPs.
-   - Update root `README.md` with Step 1.5 server hosting / config / roadmap / module-layout notes without reverting Step 1.4 updates.
-4. **Tests & verification:**
-   - Add JUnit tests in `common/src/test` and NeoForge GameTests in `neoforge/src/main/java/com/arcaneguilds/neoforge/test/` for `arcaneguilds-server.toml`, school enable flags, multipliers, `arcaneguildsMagicPvP`, and protocol/version check.
-   - Run `./gradlew clean build :neoforge:runGameTestServer --no-daemon`, smoke-test Fabric and NeoForge dedicated server startup + 2-client PvP / backup flow, verify CI on `server/**`, update `HANDOFF.md`, and report to Evan (`AGENTS.md` §7) before merging to `main`, bumping `mod_version` (`0.8.2` -> `0.8.3`), tagging, or running **Actions → Release**.
+1. Fix whatever CI finds. Then smoke-test (needs a real machine): each loader's dedicated server from the start script, two clients casting at each other with PvP on, a mismatched client getting the message, `backup.sh` + restore.
+2. Root `README.md`: short server/config section pointing to `server/README.md` (controls there are already Shift+scroll / R / V / K).
+3. Report to Evan (AGENTS.md section 7). Only with his yes: delete this HANDOFF, merge to `main`, bump `mod_version` to 0.8.3, run Actions → Release.
 
 ## Plan vs current `main` alignment (`AGENTS.md` wins where docs differ)
 - **CI & Releases:** `.github/workflows/ci.yml` (`build`, `gametest` on `server/**`, `bench` on `magic/**` + PRs) and `.github/workflows/release.yml` already exist, and `AGENTS.md` specifies `releases/` is committed by `Actions → Release` — do **not** gitignore `releases/` or replace CI with a conflicting workflow.

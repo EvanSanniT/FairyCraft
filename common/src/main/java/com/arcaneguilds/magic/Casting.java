@@ -304,6 +304,10 @@ public final class Casting {
         }
         if (!action.startsWith("start") || hold != null || !d.hasChosen()) return;
         int slot = action.equals("start2") ? 2 : 1;
+        if (!com.arcaneguilds.core.config.ServerSettings.schoolEnabled(d.school)) {
+            hint(p, "This magic is turned off on this server.");
+            return;
+        }
         Move m = slotMove(d, slot);
         if (m == null) {
             hint(p, MagicKits.catalog().isEnabled(d.school.id) || MagicKits.catalog().schools().isEmpty()

@@ -82,7 +82,8 @@ public enum Move {
 
     public int cooldown() {
         var d = def();
-        return d == null ? cooldown : d.cooldownTicks();
+        int base = d == null ? cooldown : d.cooldownTicks();
+        return (int) Math.round(base * com.arcaneguilds.core.config.ServerSettings.cooldownMultiplier());
     }
 
     /** Wind-up ticks between the tell and the release. */
@@ -98,7 +99,8 @@ public enum Move {
 
     public float damage() {
         var d = def();
-        return d == null ? damage : (float) d.damage();
+        float base = d == null ? damage : (float) d.damage();
+        return base * (float) com.arcaneguilds.core.config.ServerSettings.damageMultiplier();
     }
 
     /** At most this many foes are hit by one cast; the nearest first. */
