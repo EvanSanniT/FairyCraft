@@ -183,6 +183,25 @@ public class LedgerTests {
                 });
     }
 
+    // Step 1.7: death, logout and dimension change all call Casting.clear, which must leave
+    // nothing of the mage's casts behind (one CasterState per mage, dropped whole).
+    @GameTest(template = "empty", batch = "forms")
+    public static void clearDropsEveryCast(GameTestHelper h) {
+        var p = mage(h, School.BEAST);
+        h.assertTrue(Casting.idle(p), "A fresh mage has nothing in flight");
+        Casting.input(p, "start");
+        h.runAfterDelay(
+                12,
+                () -> {
+                    h.assertTrue(Casting.inForm(p, Move.BEAST_ARM_IRON_BULL), "Iron Bull holds");
+                    h.assertFalse(Casting.idle(p), "The form is cast state");
+                    Casting.clear(p);
+                    h.assertFalse(Casting.inForm(p, Move.BEAST_ARM_IRON_BULL), "Clear ends the form");
+                    h.assertTrue(Casting.idle(p), "Clear drops the whole cast state");
+                    h.succeed();
+                });
+    }
+
     @GameTest(template = "empty", batch = "forms", timeoutTicks = 800)
     public static void formsBurnEthernanoUntilEmpty(GameTestHelper h) {
         var p = mage(h, School.BEAST);

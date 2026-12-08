@@ -45,6 +45,7 @@ public final class ArcaneGuilds {
         LifecycleEvent.SERVER_STOPPED.register(server -> {
             com.arcaneguilds.core.config.ServerSettings.reset();
             com.arcaneguilds.core.network.Handshake.clear();
+            Casting.reset();
         });
         PlayerEvent.PLAYER_QUIT.register(
                 p -> {

@@ -1,6 +1,12 @@
 package com.arcaneguilds.magic;
 
-/** Mage level is derived from completed Ledger-era jobs. */
+/**
+ * Mage level is derived from completed Ledger-era jobs.
+ *
+ * @deprecated Phase 2 step 2.2 replaces this 1-10 level with levels 1-100 and ranks D-S
+ *     (docs/magic/phase-2-plan.md). Keep it working until then; don't build new features on it.
+ */
+@Deprecated
 public record MageLevel(int training) {
     public static final int POINTS_PER_LEVEL = 8;
     public static final int MAX_TRAINING = 72;
