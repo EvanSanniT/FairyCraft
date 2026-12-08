@@ -29,7 +29,11 @@ public enum SchoolFx {
     EDOLAS_STAVES(0xF2F3F4, 0x9B59B6, 0x17202A, Sprite.RUNE, Sprite.PUFF),
     DYNAMIC_ICE_MAKE(0xF0FBFF, 0xA9CCE3, 0x2E4053, Sprite.FLAKE, Sprite.SHARD),
     GRAVITY_SWORD(0xF5EEF8, 0x7D3C98, 0x0B0B1A, Sprite.STAR, Sprite.RING),
-    HEAVENLY_BODY(0xFFFFFF, 0xD6EAF8, 0x0B1A3A, Sprite.STAR, Sprite.GLINT);
+    HEAVENLY_BODY(0xFFFFFF, 0xD6EAF8, 0x0B1A3A, Sprite.STAR, Sprite.GLINT),
+    HIGH_SPEED(0xE8FFF8, 0x2ECC71, 0x1E8449, Sprite.STREAK, Sprite.GLINT),
+    TELEPORT(0xEBF5FB, 0x3498DB, 0x1B2631, Sprite.GLINT, Sprite.RING),
+    TITAN(0xFEF9E7, 0xD35400, 0x512E15, Sprite.CHIP, Sprite.PUFF),
+    SENSORY_LINK(0xE8FFFF, 0x16A085, 0x8E44AD, Sprite.WISP, Sprite.STAR);
 
     public final int core, primary, edge;
     private final Sprite[] sprites;

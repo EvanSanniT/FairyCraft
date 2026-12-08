@@ -15,7 +15,7 @@ public final class Seals {
     }
 
     public static final int SPIN_IN = 5, FIZZLE = 8;
-    private static final int COLUMNS = 8, ROWS = 8;
+    static final int COLUMNS = 8, ROWS = 16;
     private static final double[] U = new double[3], V = new double[3];
 
     /** Scale of a casting seal at {@code age} ticks: overshoots to 1.1, settles at 1, then pulses. */

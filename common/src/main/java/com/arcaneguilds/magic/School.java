@@ -141,7 +141,35 @@ public enum School {
             "Jellal Fernandes",
             "Heavenly Body Magic",
             "E39 · Jellal raises seven stars.",
-            "Move 1: Altairis hurls a dark starlight orb. Move 2: Grand Chariot drops seven star strikes on an area.");
+            "Move 1: Altairis hurls a dark starlight orb. Move 2: Grand Chariot drops seven star strikes on an area."),
+    HIGH_SPEED(
+            Path.MISC,
+            "High Speed",
+            "Jet",
+            "High Speed Magic",
+            "E12 · Jet blurs down the courtyard.",
+            "Move 1: Falcon Heavenward dashes in and launches one foe skyward. Move 2: High Speed: Rush slices through a line of foes."),
+    TELEPORT(
+            Path.MISC,
+            "Teleport",
+            "Mest Gryder",
+            "Teleportation Magic",
+            "E100 · Mest blinks across the battlefield.",
+            "Move 1: Direct Line warps behind a foe for a sudden strike. Move 2: Direct Line: Rescue swaps an ally out of danger or blinks clear."),
+    TITAN(
+            Path.MISC,
+            "Titan",
+            "Makarov Dreyar",
+            "Giant Magic",
+            "E105 · Makarov enlarges one iron-strong fist.",
+            "Move 1: Giant: Fist enlarges an arm for a heavy punch. Move 2: Giant: Stomp unleashes a shockwave ring around your feet."),
+    SENSORY_LINK(
+            Path.MISC,
+            "Sensory Link",
+            "Meredy",
+            "Maguilty Sense",
+            "E108 · Meredy summons teal and gold blades.",
+            "Move 1: Maguilty Sodom hurls curved teal pain blades. Move 2: Maguilty Rays rains golden blade volleys across an area.");
 
     public enum Path {
         CASTER,

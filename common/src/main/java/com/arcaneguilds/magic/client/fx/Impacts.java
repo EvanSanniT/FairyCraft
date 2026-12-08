@@ -37,7 +37,7 @@ public final class Impacts {
                 case ICE_MAKE, DYNAMIC_ICE_MAKE -> FROST;
                 case FIRE, SOLID_SCRIPT -> BURN;
                 case LIGHTNING, HEAVENLY_BODY -> SHOCK;
-                case DEMON, SEITH_MAGIC, SCRIPT_MAGIC -> CURSE;
+                case DEMON, SEITH_MAGIC, SCRIPT_MAGIC, SENSORY_LINK -> CURSE;
                 default -> NONE;
             };
         }

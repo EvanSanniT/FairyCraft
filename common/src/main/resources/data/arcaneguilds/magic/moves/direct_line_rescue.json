@@ -1,0 +1,32 @@
+{
+  "title": "Direct Line: Rescue",
+  "school": "arcaneguilds:teleport",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "shield",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 18,
+  "cooldown_ticks": 20,
+  "damage": 0,
+  "range": 8,
+  "radius": 1.5,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:blink",
+    "kind": "rescue",
+    "swap_ally": true,
+    "width": 1.2
+  },
+  "fx": {
+    "preset": "arcaneguilds:direct_line_rescue",
+    "seal": "teleport"
+  },
+  "element": "spatial",
+  "damage_type": "magic",
+  "source": {
+    "character": "Mest Gryder"
+  }
+}

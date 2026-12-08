@@ -144,7 +144,7 @@ class KitRulesTest {
         int pool = schools.values().stream().mapToInt(s -> s.poolMoves().size()).sum();
         assertEquals(2, pool, "Ice-Make keeps Lance and Snow Dragon in its pool");
         assertEquals(2 * schools.size() + pool, moves.size(), "two starters per school plus pool moves, no strays");
-        assertEquals(3, schools.values().stream().filter(s -> s.path() == SchoolDef.Path.MISC).count(), "three Misc schools");
+        assertEquals(7, schools.values().stream().filter(s -> s.path() == SchoolDef.Path.MISC).count(), "seven Misc schools");
         assertFalse(schools.containsKey("arcaneguilds:dynamic_ice_make"), "Dynamic Ice-Make merged into Ice-Make");
         var c = new KitCatalog(moves, schools, errors);
         assertEquals(List.of(), c.problems());

@@ -15,6 +15,7 @@ import com.arcaneguilds.magic.client.fx.MoveShapes;
 import com.arcaneguilds.magic.client.fx.Poses.Pose;
 import com.arcaneguilds.magic.client.fx.SchoolFx;
 import com.arcaneguilds.magic.client.fx.Step14Shapes;
+import com.arcaneguilds.magic.client.fx.Step21Shapes;
 import com.arcaneguilds.magic.kit.MoveDef;
 
 import net.minecraft.world.phys.Vec3;
@@ -584,6 +585,100 @@ final class FxPresets {
                     Step14Shapes.grandChariot(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
                             feet.add(0, 0, 7).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
                             4.5, elapsed, Casting.CHARIOT_DELAY, canvas.light());
+                    return true;
+                });
+
+        // Step 2.1 Four Misc Magics
+        reg("arcaneguilds:falcon_heavenward", Materials.HIGH_SPEED, Mark.SLASH, Pose.SWORD_SLASH)
+                .duration(12).benchRange(6)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step21Shapes.falconHeavenward(
+                        m.canvas(), LedgerEffects.frame(m, 0, 0, 0), tell, Math.max(2, len),
+                        u * t.duration(), t.duration(), d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0x2ECC71),
+                        m.canvas().light()));
+
+        reg("arcaneguilds:high_speed_rush", Materials.HIGH_SPEED, Mark.SLASH, Pose.TWO_HAND_CHARGE)
+                .groundSeal().duration(14).benchRange(12)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step21Shapes.highSpeedRush(
+                        m.canvas(), LedgerEffects.frame(m, 0, 0, 0), tell, Math.max(4, len),
+                        Math.max(.8, t.size()), u * t.duration(), t.duration(),
+                        d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0x2ECC71), m.canvas().light()));
+
+        reg("arcaneguilds:direct_line", Materials.TELEPORT, Mark.SLASH, Pose.SWORD_SLASH)
+                .duration(12)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    LedgerEffects.vec(m.origin(), p1);
+                    LedgerEffects.vec(t.b().subtract(cam), p2);
+                    Step21Shapes.directLine(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), p1, p2, tell,
+                            u * t.duration(), t.duration(),
+                            d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0x3498DB), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    LedgerEffects.vec(eye.add(0, -.2, 0).subtract(cam), p1);
+                    LedgerEffects.vec(feet.add(0, 1.0, 5).subtract(cam), p2);
+                    Step21Shapes.directLine(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            eye.add(0, -.2, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            p1, p2, false, elapsed, duration, 0x3498DB, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:direct_line_rescue", Materials.TELEPORT, Mark.RUNE, Pose.PALM_THRUST)
+                .groundSeal().duration(14)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    LedgerEffects.vec(m.origin(), p1);
+                    LedgerEffects.vec(t.b().subtract(cam), p2);
+                    Step21Shapes.directLineRescue(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), p1, p2, tell,
+                            u * t.duration(), t.duration(),
+                            d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0x3498DB), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    LedgerEffects.vec(feet.add(0, 1.0, 0).subtract(cam), p1);
+                    LedgerEffects.vec(feet.add(0, 1.0, 6).subtract(cam), p2);
+                    Step21Shapes.directLineRescue(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.add(0, 1.0, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            p1, p2, false, elapsed, duration, 0x3498DB, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:giant_fist", Materials.TITAN, Mark.CRACK, Pose.OVERHEAD)
+                .duration(12).benchRange(5.5)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step21Shapes.giantFist(
+                        m.canvas(), LedgerEffects.frame(m, 0, 0, 0), tell, Math.max(2, len),
+                        u * t.duration(), t.duration(),
+                        d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0xD35400), m.canvas().light()));
+
+        reg("arcaneguilds:giant_stomp", Materials.TITAN, Mark.CRACK, Pose.OVERHEAD)
+                .groundSeal().duration(16)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step21Shapes.giantStomp(
+                        m.canvas(), LedgerEffects.frame(m, 0, -.25, 0), Math.max(2, t.size()), tell,
+                        u * t.duration(), t.duration(),
+                        d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0xD35400), m.canvas().light()))
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    Step21Shapes.giantStomp(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            4.5, false, elapsed, duration, 0xD35400, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:maguilty_sodom", Materials.SENSORY_TEAL, Mark.SLASH, Pose.PALM_THRUST)
+                .projectileTrail().duration(12)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    int rgb = d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0x16A085);
+                    if (tell) Step21Shapes.maguiltySodomTell(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u,
+                            u * t.duration(), rgb, m.canvas().light());
+                    else Step21Shapes.maguiltySodom(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), len, u,
+                            u * t.duration(), rgb, m.canvas().light());
+                });
+
+        reg("arcaneguilds:maguilty_rays", Materials.SENSORY_RAY, Mark.STAR, Pose.OVERHEAD)
+                .targetGroundSeal().strikeOriginZ().aimTellAtB().duration(20).impactOffset(4)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step21Shapes.maguiltyRays(
+                        m.canvas(), LedgerEffects.frame(m, 0, tell ? -.05 : 0, 0), Math.max(2, t.size()), tell,
+                        u * t.duration(), t.duration(),
+                        d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0xFFF176), m.canvas().light()))
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    Step21Shapes.maguiltyRays(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.add(0, 0, 5).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            4.0, false, elapsed, duration, 0xFFF176, canvas.light());
                     return true;
                 });
     }

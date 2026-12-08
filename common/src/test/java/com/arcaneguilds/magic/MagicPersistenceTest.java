@@ -83,9 +83,9 @@ class MagicPersistenceTest {
                         "Catalog metadata");
         }
         assertTrue(
-                School.values().length == 19
-                        && ids.size() == 38
-                        && catalog.moves().size() == 40
+                School.values().length == 23
+                        && ids.size() == 46
+                        && catalog.moves().size() == 48
                         && !ids.contains("arcaneguilds:ice_make_lance")
                         && !ids.contains("arcaneguilds:ice_make_snow_dragon"),
                 "Closed roster");

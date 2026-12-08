@@ -63,8 +63,8 @@ class StarterBalanceSheetTest {
                 defs.put(id, KitJson.move(id, JsonParser.parseString(Files.readString(f)).getAsJsonObject()));
             }
         }
-        assertEquals(19, School.values().length, "expected 19 Phase 1 starter schools");
-        assertEquals(40, defs.size(), "expected 40 move JSON files");
+        assertEquals(23, School.values().length, "expected 23 Phase 1 + Step 2.1 starter schools");
+        assertEquals(48, defs.size(), "expected 48 move JSON files");
 
         List<Entry> entries = new ArrayList<>();
         Map<MoveRole, List<Entry>> byRole = new EnumMap<>(MoveRole.class);

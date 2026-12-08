@@ -169,6 +169,30 @@ final class SoundStacks {
         stack("arcaneguilds:grand_chariot", "block.beacon.ambient@1.4*.5+entity.firework_rocket.twinkle*.6",
                 "block.amethyst_block.break*.7+entity.lightning_bolt.impact@1.4*.4~10",
                 "entity.lightning_bolt.impact@1.8*.5", "", "entity.lightning_bolt.thunder@1.1");
+        stack("arcaneguilds:falcon_heavenward", "item.elytra.flying@1.4*.45",
+                "entity.player.attack.sweep@1.6*.75+entity.breeze.shoot@1.5*.55",
+                "entity.player.attack.knockback@1.1*.8+entity.breeze.wind_burst@1.4*.4", "", "");
+        stack("arcaneguilds:high_speed_rush", "entity.breeze.inhale@1.4*.4",
+                "entity.breeze.wind_burst@1.4*.75+entity.player.attack.sweep@1.8*.6",
+                "entity.player.attack.strong@1.1*.65", "", "entity.breeze.wind_burst@0.8");
+        stack("arcaneguilds:direct_line", "block.amethyst_block.resonate@1.6*.4",
+                "entity.enderman.teleport@1.4*.7+entity.player.attack.sweep@1.5*.6",
+                "entity.player.attack.crit@1.4*.7+block.glass.hit@1.6*.4", "", "");
+        stack("arcaneguilds:direct_line_rescue", "block.beacon.ambient@1.8*.35",
+                "entity.enderman.teleport@1.6*.65+entity.shulker.teleport@1.4*.5",
+                "block.amethyst_block.chime@1.4*.6", "", "");
+        stack("arcaneguilds:giant_fist", "entity.iron_golem.step@0.7*.6+entity.ravager.step@0.8*.4",
+                "entity.iron_golem.attack@0.75*.85+entity.player.attack.sweep@0.65*.6",
+                "entity.generic.explode@0.9*.45+entity.player.attack.strong@0.7*.8", "", "entity.generic.explode@0.5");
+        stack("arcaneguilds:giant_stomp", "entity.ravager.step@0.6*.7",
+                "entity.generic.explode@0.7*.6+block.anvil.land@0.65*.5",
+                "entity.iron_golem.damage@0.7*.75+block.stone.break@0.75*.6", "", "entity.generic.explode@0.6");
+        stack("arcaneguilds:maguilty_sodom", "block.amethyst_block.chime@1.5*.5",
+                "item.trident.throw@1.4*.75+entity.player.attack.sweep@1.4*.5",
+                "entity.player.attack.crit@1.2*.6+block.glass.break@1.7*.35", "", "");
+        stack("arcaneguilds:maguilty_rays", "block.amethyst_cluster.resonate@1.5*.55",
+                "item.trident.throw@1.6*.6+item.trident.throw@1.8*.5~4+item.trident.throw@1.5*.5~8",
+                "entity.arrow.hit@1.5*.6+block.amethyst_block.hit@1.6*.4", "", "item.trident.throw@0.6");
     }
 
     static List<Layer> parse(String spec) {

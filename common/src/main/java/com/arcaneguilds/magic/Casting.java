@@ -1518,6 +1518,14 @@ public final class Casting {
         return form != null && form.spent;
     }
 
+    public static boolean inStruggle(ServerPlayer p) {
+        return activeStruggle(p) != null;
+    }
+
+    public static boolean isPinned(LivingEntity e) {
+        return pins.containsKey(e);
+    }
+
     private static void endGuard(ServerPlayer p, Guard g) {
         if (guards.get(p) == g) guards.remove(p);
         for (var part : g.parts) part.discard();

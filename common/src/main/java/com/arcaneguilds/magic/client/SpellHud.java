@@ -17,7 +17,7 @@ import net.minecraft.client.gui.GuiGraphics;
 final class SpellHud {
     private SpellHud() {}
 
-    static final int SLOT = 22, GAP = 2, SEAL_TILE = 128, SEAL_SHEET = 1024;
+    static final int SLOT = 22, GAP = 2, SEAL_TILE = 128, SEAL_SHEET_W = 1024, SEAL_SHEET_H = 2048;
     private static long failUntil, flashUntil;
 
     static void fail() {
@@ -124,7 +124,7 @@ final class SpellHud {
     private static void blitSeal(GuiGraphics g, int layer, int x, int y, int size) {
         int col = layer % 8, row = layer / 8;
         g.blit(FxRenderTypes.SEALS, x, y, size, size, col * SEAL_TILE, row * SEAL_TILE, SEAL_TILE, SEAL_TILE,
-                SEAL_SHEET, SEAL_SHEET);
+                SEAL_SHEET_W, SEAL_SHEET_H);
     }
 
     private static void padlock(GuiGraphics g, int x, int y) {

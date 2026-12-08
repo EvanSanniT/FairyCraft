@@ -1,0 +1,34 @@
+{
+  "title": "Giant: Fist",
+  "school": "arcaneguilds:titan",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 18,
+  "cooldown_ticks": 20,
+  "damage": 6,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.9,
+    "knockback": 0.55,
+    "vertical_push": 0.2,
+    "duration_ticks": 12
+  },
+  "fx": {
+    "preset": "arcaneguilds:giant_fist",
+    "seal": "titan"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "character": "Makarov Dreyar"
+  }
+}

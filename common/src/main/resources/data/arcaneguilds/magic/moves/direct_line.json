@@ -1,0 +1,32 @@
+{
+  "title": "Direct Line",
+  "school": "arcaneguilds:teleport",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 18,
+  "cooldown_ticks": 20,
+  "damage": 6,
+  "range": 18,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:blink",
+    "kind": "behind",
+    "behind_offset": 1.5,
+    "width": 0.75
+  },
+  "fx": {
+    "preset": "arcaneguilds:direct_line",
+    "seal": "teleport"
+  },
+  "element": "spatial",
+  "damage_type": "physical",
+  "source": {
+    "character": "Mest Gryder"
+  }
+}
