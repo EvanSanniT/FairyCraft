@@ -27,6 +27,19 @@ class KitShapesTest {
         KitShapes.purpleNet(c, fr, 4, 16, 40, L);
         assertTrue(c.solid > 0 && c.ink > 0 && c.glow > 0, "purple net");
 
+        // Purple Net perimeter emits a red-orange outer ring alongside purple interior flames.
+        boolean[] seenOuterRing = {false};
+        var probeRing = new HeroShapesTest.Count() {
+            @Override
+            public MeshFx.Sink glow() {
+                return (x, y, z, color, u, v, l) -> {
+                    if ((color & 0xFFFFFF) == 0xFF5522 && x * x + z * z > 15.0) seenOuterRing[0] = true;
+                };
+            }
+        };
+        KitShapes.purpleNet(probeRing, fr, 4, 16, 40, L);
+        assertTrue(seenOuterRing[0], "purple net draws red-orange outer ring on radius");
+
         c = new HeroShapesTest.Count();
         KitShapes.stormMail(c, fr, 20, 100, L);
         assertTrue(c.translucent > 0 && c.ink > 0 && c.glow > 0, "storm mail");

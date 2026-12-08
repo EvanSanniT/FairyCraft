@@ -28,6 +28,16 @@ public final class MagicChoiceScreen extends Screen {
         super(Component.literal("Magnolia Guild Ledger"));
     }
 
+    /** Look-dev bench only: opens the Ledger preconfigured at a chosen school, page and costs toggle. */
+    static MagicChoiceScreen benchPreview(School school, boolean stats, Page page) {
+        MagicChoiceScreen screen = new MagicChoiceScreen();
+        screen.school = school;
+        if (school != null) screen.tab = school.path;
+        screen.stats = stats;
+        screen.page = page;
+        return screen;
+    }
+
     private void button(String label, int left, int top, int wide, Runnable action) {
         button(label, left, top, wide, 18, action);
     }
@@ -55,7 +65,17 @@ public final class MagicChoiceScreen extends Screen {
                                 y + h - 2,
                                 selected ? 0xffe0b96d : focus ? 0xffffebbc : 0xffeed7af);
                         g.fill(x + 2, y + 2, x + 4, y + h - 3, selected ? 0xff8a412e : 0xffb68a54);
-                        renderScrollingString(g, font, 5, 0xff392c25);
+                        // No drop shadow: a dark shadow under dark ink smears the label (Evan, Dec 8).
+                        String text = getMessage().getString();
+                        int room = w - 12;
+                        if (font.width(text) > room) text = text.replace("Transformation", "Transform");
+                        int tw = font.width(text);
+                        float k = tw > room ? room / (float) tw : 1f;
+                        g.pose().pushPose();
+                        g.pose().translate(x + 4 + (w - 4) / 2, y + (h - 1) / 2, 0);
+                        g.pose().scale(k, k, 1f);
+                        g.drawString(font, text, -tw / 2, -4, 0xff2a1d15, false);
+                        g.pose().popPose();
                     }
                 });
     }
@@ -143,7 +163,7 @@ public final class MagicChoiceScreen extends Screen {
         x = (width - w) / 2;
         y = (height - h) / 2;
         compact = w < 410;
-        list = compact ? w - 20 : 116;
+        list = compact ? w - 20 : 124;
         if (page == Page.SIGN) {
             button(
                     "Back",
@@ -192,12 +212,12 @@ public final class MagicChoiceScreen extends Screen {
             boolean scrolled = shown.size() > vis;
             int rowWide = scrolled ? list - 16 : list;
             scroll = Math.clamp(scroll, 0, Math.max(0, shown.size() - vis));
-            int row = y + 62;
+            int row = y + (compact ? 62 : 68);
             for (int i = scroll; i < Math.min(shown.size(), scroll + vis); i++) {
                 var s = shown.get(i);
                 button(
                         (s == school ? "› " : "") + s.title().getString(),
-                        x + 10,
+                        x + (compact ? 10 : 12),
                         row,
                         rowWide,
                         16,
@@ -206,12 +226,12 @@ public final class MagicChoiceScreen extends Screen {
             }
             if (scrolled) {
                 if (scroll > 0)
-                    button("▲", x + 10 + rowWide + 2, y + 62, 14, 16, () -> {
+                    button("▲", x + 12 + rowWide + 2, y + 68, 14, 16, () -> {
                         scroll--;
                         rebuildWidgets();
                     });
                 if (scroll + vis < shown.size())
-                    button("▼", x + 10 + rowWide + 2, y + 62 + (vis - 1) * 17, 14, 16, () -> {
+                    button("▼", x + 12 + rowWide + 2, y + 68 + (vis - 1) * 17, 14, 16, () -> {
                         scroll++;
                         rebuildWidgets();
                     });
@@ -278,9 +298,9 @@ public final class MagicChoiceScreen extends Screen {
                     });
             button(
                     stats ? "Hide costs" : "Costs",
-                    x + w - 65,
-                    y + (compact ? 26 : 49),
-                    55,
+                    x + w - 64,
+                    y + (compact ? 32 : 54),
+                    52,
                     () -> {
                         stats = !stats;
                         rebuildWidgets();
@@ -307,7 +327,7 @@ public final class MagicChoiceScreen extends Screen {
     }
 
     private int visibleRows() {
-        return Math.max(1, (h - 26 - 62) / 17);
+        return Math.max(1, (h - 32 - 68) / 17);
     }
 
     @Override
@@ -347,38 +367,73 @@ public final class MagicChoiceScreen extends Screen {
         g.drawWordWrap(font, Component.literal(s), left, top, wide, color);
     }
 
+    private static final int INK = 0xff2a1d15, MUTED = 0xff6b4a2e, ACCENT = 0xff8a412e,
+            FRAME = 0xff8a6a44, SHEET = 0xfff4e4c2, STRIP = 0xffdcbd84;
+
+    /** A framed sheet of lighter paper; returns the top of its body, under an optional header strip. */
+    private int panel(GuiGraphics g, int x0, int y0, int x1, int y1, String header) {
+        g.fill(x0, y0, x1, y1, FRAME);
+        g.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, SHEET);
+        if (header == null) return y0 + 6;
+        g.fill(x0 + 1, y0 + 1, x1 - 1, y0 + 13, STRIP);
+        g.fill(x0 + 1, y0 + 13, x1 - 1, y0 + 14, FRAME);
+        g.drawString(font, header, x0 + 6, y0 + 4, INK, false);
+        return y0 + 18;
+    }
+
+    private void big(GuiGraphics g, String s, int left, int top, boolean centred) {
+        g.pose().pushPose();
+        g.pose().translate(left - (centred ? font.width(s) * 3 / 4 : 0), top, 0);
+        g.pose().scale(1.5f, 1.5f, 1f);
+        g.drawString(font, s, 0, 0, INK, false);
+        g.pose().popPose();
+    }
+
+    /** Word-wraps with measured lines; returns the y under the last line. */
+    private int lines(GuiGraphics g, String s, int left, int top, int wide, int color, boolean centred) {
+        for (var line : font.split(Component.literal(s), wide)) {
+            int lx = centred ? left + (wide - font.width(line)) / 2 : left;
+            g.drawString(font, line, lx, top, color, false);
+            top += 10;
+        }
+        return top;
+    }
+
+    private static String role(Move m) {
+        try {
+            var d = m.def();
+            if (d == null || d.role() == null) return "";
+            return switch (d.role()) {
+                case SINGLE_TARGET -> "Single target";
+                case AOE -> "Area";
+                case DEFENSIVE -> "Defensive";
+            };
+        } catch (RuntimeException e) {
+            return "";
+        }
+    }
+
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
         g.blit(ArcaneGuilds.id("textures/gui/magnolia.png"), x, y, w, h, 0, 0, 480, 256, 480, 256);
-        int ink = 0xff38271d;
         g.drawString(font, "Magnolia Guild Ledger", x + 12, y + 10, 0xffffe3ac, true);
+        int pb = y + h - 29;
+        g.fill(x + 8, pb + 1, x + w - 8, pb + 2, FRAME);
         if (page == Page.SIGN || page == Page.RECEIPT) {
+            int left = x + 17, wide = w - 34;
+            int top = panel(g, x + 8, y + 28, x + w - 8, pb - 3, page == Page.SIGN ? "Sign your enrollment" : "Enrolled in Magnolia");
             if (page == Page.RECEIPT) {
-                int sx = x + w - 45, sy = y + 62;
+                int sx = x + w - 40, sy = top + 18;
                 g.fill(sx - 14, sy - 14, sx + 14, sy + 13, 0xff914833);
                 g.fill(sx - 10, sy - 16, sx + 10, sy + 15, 0xff914833);
                 g.drawCenteredString(font, "FC", sx, sy - 4, 0xffffdf95);
             }
-            g.drawString(
-                    font,
-                    page == Page.SIGN ? "Sign your enrollment" : "◆  Enrolled in Magnolia",
-                    x + 17,
-                    y + 52,
-                    ink,
-                    false);
-            g.drawString(
-                    font,
-                    path(school.path) + "  /  " + school.title().getString(),
-                    x + 17,
-                    y + 72,
-                    ink,
-                    false);
-            wrap(
+            big(g, school.title().getString(), left, top + 4, false);
+            g.drawString(font, path(school.path) + " magic, as used by " + school.character, left, top + 22, MUTED, false);
+            lines(
                     g,
                     page == Page.SIGN
-                            ? "This binds your school. "
-                                    + gear()
-                                    + ". Your guild membership is preserved."
+                            ? "Your magic is yours for life. " + gear() + ". Your guild membership is kept."
                             : "Practice request: "
                                     + school.help
                                     + " Cast ["
@@ -387,125 +442,69 @@ public final class MagicChoiceScreen extends Screen {
                                     + (ClientPayloads.state.getInt("pending") != 0
                                             ? "Make inventory space and use /ledger claim."
                                             : "Try it in a clear lane away from other players."),
-                    x + 17,
-                    y + 94,
-                    w - 45,
-                    ink);
+                    left,
+                    top + 40,
+                    wide - 40,
+                    INK,
+                    false);
         } else {
             if (page != Page.DETAILS && !compact)
-                g.fill(
-                        x + 8,
-                        y + 60,
-                        x + list + 12,
-                        y + 63 + 17 * Math.min(tabSchools().size(), visibleRows()),
-                        0xffab8459);
-            if (page != Page.DETAILS)
-                g.drawString(
-                        font,
+                panel(g, x + 8, y + 50, x + list + 16, pb - 3,
                         switch (tab) {
                             case CASTER -> "Cast from yourself";
                             case HOLDER -> "Cast through equipment";
                             case TRANSFORMATION -> "Take on a form";
                             case MISC -> "Magic that fits no element";
-                        },
-                        x + 11,
-                        y + 51,
-                        ink,
-                        false);
+                        });
             if (!compact || page == Page.DETAILS) {
-                int left = compact ? x + 15 : x + list + 24,
-                        top = y + (compact ? 32 : 69),
-                        wide = x + w - left - 15;
-                if (school == null)
-                    wrap(
-                            g,
-                            "Welcome to Magnolia. Sign the ledger when you know what kind of mage"
-                                    + " you want to be. Choose a request slip to inspect it.",
-                            left,
-                            top + 12,
-                            wide,
-                            ink);
-                else {
-                    g.drawString(font, school.character, left, top, ink, false);
-                    int ty = top + 13;
+                int px0 = compact ? x + 8 : x + list + 22, px1 = x + w - 8,
+                        pt = compact ? y + 28 : y + 50, pbot = pb - 3;
+                int left = px0 + 8, wide = px1 - px0 - 16;
+                if (school == null) {
+                    panel(g, px0, pt, px1, pbot, null);
+                    int mid = (pt + pbot) / 2 - 24;
+                    big(g, "Choose your magic", px0 + (px1 - px0) / 2, mid, true);
+                    lines(g, "Pick a school on the left to read about it. Try it first, then sign the ledger when you know what kind of mage you want to be.",
+                            left + 10, mid + 22, wide - 20, MUTED, true);
+                } else {
+                    int top = panel(g, px0, pt, px1, pbot, null);
+                    big(g, school.title().getString(), left, top, false);
+                    g.drawString(font, path(school.path) + " magic, as used by " + school.character, left, top + 16, MUTED, false);
+                    int ty = top + 30;
+                    g.fill(left, ty, px1 - 8, ty + 1, FRAME);
+                    ty += 5;
+                    g.drawString(font, "Starter moves", left, ty, ACCENT, false);
+                    ty += 12;
                     for (var move : school.moves) {
-                        g.drawString(font, move.display(), left, ty, 0xff704326, false);
-                        ty += 10;
+                        g.fill(left, ty, px1 - 8, ty + 14, FRAME);
+                        g.fill(left + 1, ty + 1, px1 - 9, ty + 13, 0xffeed7af);
+                        g.fill(left + 2, ty + 2, left + 4, ty + 12, ACCENT);
+                        g.drawString(font, move.display(), left + 8, ty + 3, INK, false);
+                        String r = stats ? move.cost + " Ethernano, " + move.cooldown + " ticks" : role(move);
+                        g.drawString(font, r, px1 - 12 - font.width(r), ty + 3, MUTED, false);
+                        ty += 16;
                     }
-                    wrap(
-                            g,
-                            stats
-                                    ? school.moves.stream()
-                                            .map(
-                                                    m ->
-                                                            m.cost
-                                                                    + " Ethernano / "
-                                                                    + m.cooldown
-                                                                    + " ticks")
-                                            .collect(java.util.stream.Collectors.joining("  •  "))
-                                    : school.help,
-                            left,
-                            ty + 2,
-                            wide,
-                            ink);
-                    int by = y + h - (compact ? 69 : 82);
-                    if (by > ty + 22) {
-                        g.drawString(
-                                font,
-                                "Cast ["
-                                        + ClientEvents.glyph(ClientEvents.CAST)
-                                        + "]  •  "
-                                        + (school.path == School.Path.TRANSFORMATION
-                                                ? "Exit ["
-                                                        + ClientEvents.glyph(ClientEvents.EXIT)
-                                                        + "]"
-                                                : school.path == School.Path.HOLDER
-                                                        ? gear()
-                                                        : "Item-free"),
-                                left,
-                                by - 12,
-                                ink,
-                                false);
-                        var art =
-                                ArcaneGuilds.id(
-                                        "textures/gui/"
-                                                + school.name().toLowerCase(java.util.Locale.ROOT)
-                                                + ".png");
+                    ty = lines(g, school.help, left, ty + 4, wide, INK, false);
+                    String cast = "Cast [" + ClientEvents.glyph(ClientEvents.CAST) + "]  •  "
+                            + (school.path == School.Path.TRANSFORMATION
+                                    ? "Exit [" + ClientEvents.glyph(ClientEvents.EXIT) + "]"
+                                    : school.path == School.Path.HOLDER ? gear() : "Item-free");
+                    int size = Math.min(compact ? 43 : 60, wide / 3 - 6), height = (int) (size * .65);
+                    int by = pbot - height - 16;
+                    if (by > ty + 16) {
+                        g.drawString(font, cast, left, by - 13, MUTED, false);
+                        var art = ArcaneGuilds.id("textures/gui/" + school.name().toLowerCase(java.util.Locale.ROOT) + ".png");
                         int beat = Math.clamp((clock - preview) / 15, 0, 2);
-                        boolean playing =
-                                !reduced() && clock - preview >= 0 && clock - preview < 45;
+                        boolean playing = !reduced() && clock - preview >= 0 && clock - preview < 45;
                         for (int i = 0; i < 3; i++) {
                             int xx = left + i * (wide / 3), yy = by;
                             boolean active = playing && beat == i;
-                            int size = Math.min(compact ? 43 : 60, wide / 3 - 4),
-                                    height = (int) (size * .65);
-                            int lift =
-                                    active
-                                            ? (int)
-                                                    (3
-                                                            * Math.sin(
-                                                                    Math.PI
-                                                                            * ((clock - preview)
-                                                                                            % 15
-                                                                                    + partial)
-                                                                            / 15))
-                                            : 0;
-                            g.fill(
-                                    xx - 1,
-                                    yy - 1 - lift,
-                                    xx + size + 1,
-                                    yy + height + 1 - lift,
-                                    active ? 0xff985a31 : 0xffb79970);
+                            int lift = active ? (int) (3 * Math.sin(Math.PI * ((clock - preview) % 15 + partial) / 15)) : 0;
+                            g.fill(xx - 1, yy - 1 - lift, xx + size + 1, yy + height + 1 - lift, active ? 0xff985a31 : 0xffb79970);
                             g.blit(art, xx, yy - lift, size, height, i * 48, 0, 48, 34, 144, 34);
-                            g.drawString(
-                                    font,
-                                    new String[] {"Tell", "Move", "Result"}[i],
-                                    xx,
-                                    yy + height + 1,
-                                    ink,
-                                    false);
+                            g.drawString(font, new String[] {"Tell", "Move", "Result"}[i], xx, yy + height + 3, MUTED, false);
                         }
-                    }
+                    } else if (pbot - 14 > ty) g.drawString(font, cast, left, pbot - 14, MUTED, false);
                 }
             }
         }

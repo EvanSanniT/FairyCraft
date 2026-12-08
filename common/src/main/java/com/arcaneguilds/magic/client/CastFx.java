@@ -125,7 +125,7 @@ public final class CastFx {
         if (mc.player != null && mc.player.getId() == owner) {
             if (aged == 0)
                 mc.player.displayClientMessage(Component.empty().append(m.display())
-                        .withStyle(st -> st.withColor(TextColor.fromRgb(MagicFx.school(m).primary)).withBold(true)), true);
+                        .withStyle(st -> st.withColor(TextColor.fromRgb(MagicFx.tint(m, Math.round(ImpactFx.now(0))))).withBold(true)), true);
             if (mc.options.getCameraType().isFirstPerson()) return;
         }
         CALLOUTS.put(owner, new Callout(m, ImpactFx.now(0) - aged));
@@ -213,8 +213,9 @@ public final class CastFx {
             AABB box = e.getBoundingBox();
             Vec3 c = box.getCenter().add(e.getPosition(partial).subtract(e.position())).subtract(camera);
             SchoolFx school = MagicFx.school(s.move);
+            int primary = MagicFx.tint(s.move, Math.round(now));
             POSE.origin(c.x, c.y, c.z).axes(R, U, F).scale(box.getXsize() * .78, box.getYsize() * .6, box.getZsize() * .78);
-            MeshFx.glow(sphere, POSE, Materials.argb(a, school.primary), canvas.glow());
+            MeshFx.glow(sphere, POSE, Materials.argb(a, primary), canvas.glow());
             POSE.scale(box.getXsize() * .95, box.getYsize() * .68, box.getZsize() * .95);
             MeshFx.glow(sphere, POSE, Materials.argb(a * .45f, school.edge), canvas.glow());
         }

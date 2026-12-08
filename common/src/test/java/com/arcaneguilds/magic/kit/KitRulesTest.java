@@ -157,5 +157,32 @@ class KitRulesTest {
             }
         }
         assertEquals(List.of(), KitRules.validate(schools.get("arcaneguilds:guns_magic"), moves));
+        var rainFx = moves.get("arcaneguilds:purple_rain").fx();
+        assertEquals(0xB04BFF, rainFx.tint());
+        assertFalse(rainFx.rainbow());
+        var netFx = moves.get("arcaneguilds:purple_net").fx();
+        assertEquals(0xB04BFF, netFx.tint());
+        assertEquals(0xFF5522, netFx.ringTint());
+    }
+
+    @Test
+    void moveFxParsesTintsAndRainbow() {
+        var base = """
+                {"school":"%s","slot":1,"role":"single_target","shape":"bolt",
+                 "cost":16,"cooldown_ticks":20,"damage":5,"range":20,"max_targets":1,
+                 "fx":{"tint":"#FF5522","ring_tint":"#22AAFF"}}
+                """.formatted(S);
+        var m = KitJson.move("test:tint", JsonParser.parseString(base).getAsJsonObject());
+        assertEquals(0xFF5522, m.fx().tint());
+        assertEquals(0x22AAFF, m.fx().ringTint());
+        assertFalse(m.fx().rainbow());
+
+        var rainbow = KitJson.move("test:rainbow", JsonParser.parseString(
+                base.replace("#FF5522", "rainbow")).getAsJsonObject());
+        assertTrue(rainbow.fx().rainbow());
+        assertNotEquals(rainbow.fx().resolvedTint(0, 0), rainbow.fx().resolvedTint(8, 0));
+
+        assertThrows(IllegalArgumentException.class, () -> KitJson.move("test:bad_tint",
+                JsonParser.parseString(base.replace("#FF5522", "#ZZZZZZ")).getAsJsonObject()));
     }
 }

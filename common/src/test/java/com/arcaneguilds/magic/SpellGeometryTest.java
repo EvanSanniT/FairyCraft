@@ -39,4 +39,21 @@ class SpellGeometryTest {
         assertEquals(.5, SpellGeometry.sweepFront(5, SpellGeometry.SWEEP_TICKS), 1e-9);
         assertEquals(1, SpellGeometry.sweepFront(40, SpellGeometry.SWEEP_TICKS));
     }
+
+    @Test
+    void closestSegmentsDetectsMidAirMeetingAndNearMisses() {
+        // Head-on opposing segments along Z: A (0 -> 4) and B (4 -> 0) meet cleanly mid-way.
+        var headOn = SpellGeometry.closestSegments(0, 1, 0, 0, 1, 4, 0, 1, 4, 0, 1, 0);
+        assertEquals(0, headOn.distSq(), 1e-9);
+
+        // Crossing orthogonal shots meet at (0, 1, 2), t = 0.5 for both.
+        var cross = SpellGeometry.closestSegments(0, 1, 0, 0, 1, 4, -2, 1, 2, 2, 1, 2);
+        assertEquals(0, cross.distSq(), 1e-9);
+        assertEquals(.5, cross.tA(), 1e-9);
+        assertEquals(.5, cross.tB(), 1e-9);
+
+        // Skewed separation by 0.6 blocks vertically stays within combined radius 0.9, outside 0.5.
+        var skew = SpellGeometry.closestSegments(0, 1, 0, 0, 1, 4, -2, 1.6, 2, 2, 1.6, 2);
+        assertEquals(.36, skew.distSq(), 1e-9);
+    }
 }

@@ -55,4 +55,52 @@ public final class SpellGeometry {
     public static double sweepFront(double age, int ticks) {
         return Math.clamp(age / ticks, 0, 1);
     }
+
+    /** Closest approach between segments A (a0..a1) and B (b0..b1), parameters tA and tB in [0, 1]. */
+    public record SegmentHit(double distSq, double tA, double tB) {}
+
+    /**
+     * Squared shortest distance and closest parameters between two 3D line segments (Ericson,
+     * ClosestPtSegmentSegment), used by mid-air capsule-vs-capsule spell clashes.
+     */
+    public static SegmentHit closestSegments(
+            double ax0, double ay0, double az0, double ax1, double ay1, double az1,
+            double bx0, double by0, double bz0, double bx1, double by1, double bz1) {
+        double ux = ax1 - ax0, uy = ay1 - ay0, uz = az1 - az0;
+        double vx = bx1 - bx0, vy = by1 - by0, vz = bz1 - bz0;
+        double wx = ax0 - bx0, wy = ay0 - by0, wz = az0 - bz0;
+        double a = ux * ux + uy * uy + uz * uz;
+        double e = vx * vx + vy * vy + vz * vz;
+        double f = vx * wx + vy * wy + vz * wz;
+        final double eps = 1e-12;
+        double s, t;
+        if (a <= eps && e <= eps) {
+            s = t = 0;
+        } else if (a <= eps) {
+            s = 0;
+            t = Math.clamp(f / e, 0, 1);
+        } else {
+            double c = ux * wx + uy * wy + uz * wz;
+            if (e <= eps) {
+                t = 0;
+                s = Math.clamp(-c / a, 0, 1);
+            } else {
+                double b = ux * vx + uy * vy + uz * vz;
+                double denom = a * e - b * b;
+                s = denom != 0 ? Math.clamp((b * f - c * e) / denom, 0, 1) : 0;
+                t = (b * s + f) / e;
+                if (t < 0) {
+                    t = 0;
+                    s = Math.clamp(-c / a, 0, 1);
+                } else if (t > 1) {
+                    t = 1;
+                    s = Math.clamp((b - c) / a, 0, 1);
+                }
+            }
+        }
+        double dx = (ax0 + ux * s) - (bx0 + vx * t);
+        double dy = (ay0 + uy * s) - (by0 + vy * t);
+        double dz = (az0 + uz * s) - (bz0 + vz * t);
+        return new SegmentHit(dx * dx + dy * dy + dz * dz, s, t);
+    }
 }

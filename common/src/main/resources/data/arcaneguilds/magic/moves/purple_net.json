@@ -14,6 +14,10 @@
   "range": 0,
   "radius": 4,
   "max_targets": 6,
+  "fx": {
+    "tint": "#B04BFF",
+    "ring_tint": "#FF5522"
+  },
   "source": {
     "character": "Macao Conbolt"
   }

@@ -137,6 +137,12 @@ public final class FxParticles {
      */
     public int burst(Style s, int requested, double px, double py, double pz, double dx, double dy, double dz,
                      double distance, int player, long castId, boolean mine, boolean heavy) {
+        return burst(s, requested, px, py, pz, dx, dy, dz, distance, player, castId, mine, heavy, -1);
+    }
+
+    /** Zero-allocation per-move tint override ({@code rgbOverride >= 0}) on top of {@link Style}. */
+    public int burst(Style s, int requested, double px, double py, double pz, double dx, double dy, double dz,
+                     double distance, int player, long castId, boolean mine, boolean heavy, int rgbOverride) {
         int n = budget.allowed(requested, distance, mine, heavy, liveFromCast(player, castId));
         int added = 0;
         double dl = Math.sqrt(dx * dx + dy * dy + dz * dz);
@@ -165,7 +171,7 @@ public final class FxParticles {
             cast[slot] = castId;
             Sprite sp2 = s.only() != null ? s.only() : s.school().sprite(k);
             sprite[slot] = (byte) sp2.ordinal();
-            color[slot] = s.rgb() >= 0 ? s.rgb() : s.school().tint(sp2, k);
+            color[slot] = rgbOverride >= 0 ? rgbOverride : s.rgb() >= 0 ? s.rgb() : s.school().tint(sp2, k);
             priority[slot] = mine;
             added++;
         }
