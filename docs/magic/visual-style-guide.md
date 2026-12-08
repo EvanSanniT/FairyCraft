@@ -119,9 +119,10 @@ Extend the move JSON `visual` block to drive this:
 
 ### 7a. Partial and full transformations (Evan, 2026-12-08)
 
-- **Before Prestige I every transformation is partial.** A partial form adds parts to the vanilla player model: a beast arm or gauntlet, claws, horns, wings, a tail, ears, scale plates, flippers, a beak, a belly plate. The player's own body, head and skin stay visible and keep their shape. Never replace or cover the whole body.
-- **Full transformations unlock at Prestige I**, for magic types that have them. A full form may change the whole silhouette (a new body model or a body re-skin). Full forms are Phase 2 step 2.10; Phase 3 power-ups such as Dragon Force are separate.
-- Starter forms checked in step 1.7: Beast Arm: Iron Bull (gauntlet), Beast Soul: Lizardman (arm, back and shoulder scales, spines, tail), Satan Soul (horns, claws, wings, tail, aura), Animal Soul: Cat (ears, claws, tail) and Animal Soul: Penguin (belly plate, flippers, beak; it was a full-body suit before 1.7).
+- **A full transformation that stays up while you have Ethernano needs Prestige I.** Before that, a held form must be partial: it adds parts to the vanilla player model (a beast arm or gauntlet, claws, horns, wings, a tail, ears, scale plates) and the player's own body, head and skin stay visible.
+- **A form that appears only for one attack is fine at any prestige**, even if it covers the whole body (Animal Soul: Penguin's belly-slide suit, Animal Soul: Cat's short claw form).
+- **Full transformations unlock at Prestige I**, for magic types that have them, and may change the whole silhouette. They are Phase 2 step 2.10; Phase 3 power-ups such as Dragon Force are separate.
+- Held starter forms checked in step 1.7, all partial: Beast Arm: Iron Bull (gauntlet), Beast Soul: Lizardman (arm, back and shoulder scales, spines, tail), Satan Soul (horns, claws, wings for the glide, tail, aura).
 
 ## 8. HUD, Ledger and UI
 
