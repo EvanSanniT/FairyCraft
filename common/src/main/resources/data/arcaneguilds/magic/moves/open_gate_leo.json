@@ -15,6 +15,14 @@
   "radius": 0,
   "max_targets": 1,
   "requires_item": "arcaneguilds:celestial_key_leo",
+  "behavior": { "type": "arcaneguilds:summon", "kind": "single_shot", "speed": 2.0, "width": 0.45 },
+  "fx": {
+    "preset": "arcaneguilds:open_gate_leo",
+    "seal": "celestial_spirit"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "inventory_focus": true,
   "source": {
     "character": "Lucy Heartfilia"
   }

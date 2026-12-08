@@ -14,9 +14,14 @@
   "range": 20,
   "radius": 0,
   "max_targets": 1,
+  "behavior": { "type": "arcaneguilds:projectile", "count": 5, "spread_rad": 0.105, "width": 0.23, "duration_ticks": 11, "max_hits_per_target": 3, "reset_immunity": true },
   "fx": {
+    "preset": "arcaneguilds:purple_rain",
+    "seal": "fire",
     "tint": "#B04BFF"
   },
+  "element": "fire",
+  "damage_type": "magic",
   "source": {
     "character": "Macao Conbolt"
   }

@@ -6,9 +6,14 @@ import java.util.List;
  * One move, as loaded from {@code data/<ns>/magic/moves/<name>.json}. Plain data: no game classes,
  * so the kit rule can be unit tested without Minecraft.
  *
- * @param requiresItems Holder moves: any one of these item ids enables the move (empty for others)
- * @param form          Transformation moves: the form the move enters or needs (null for others)
- * @param fx            Optional visual tint specification (rgb primary, outer ring rgb, or rainbow)
+ * @param requiresItems  Holder moves: any one of these item ids enables the move (empty for others)
+ * @param inventoryFocus True when the required item works from anywhere in the inventory (keys)
+ * @param form           Transformation moves: the form the move enters or needs (null for others)
+ * @param behavior       Server behavior descriptor ({@code type} + data-driven parameters)
+ * @param fx             Client visual preset, seal override, tints and cast pose override
+ * @param element        Element id ({@link Elements}) used for clash matchups
+ * @param damageType     Damage classification ({@code magic}, {@code physical}, {@code true})
+ * @param signature      True for a magic's rank-B signature move (eligible for rainbow tint)
  */
 public record MoveDef(
         String id,
@@ -25,13 +30,28 @@ public record MoveDef(
         double radius,
         int maxTargets,
         List<String> requiresItems,
+        boolean inventoryFocus,
         String form,
         String title,
-        Fx fx) {
+        BehaviorDef behavior,
+        Fx fx,
+        String element,
+        String damageType,
+        boolean signature) {
 
-    /** Optional per-move FX tints parsed from {@code "fx": { "tint": ..., "ring_tint": ... }}. */
-    public record Fx(Integer tint, Integer ringTint, boolean rainbow) {
-        public static final Fx NONE = new Fx(null, null, false);
+    /**
+     * Client visual configuration parsed from {@code "fx": { "preset": ..., "seal": ..., "tint": ..., "ring_tint": ..., "pose": ... }}.
+     */
+    public record Fx(String preset, String seal, Integer tint, Integer ringTint, boolean rainbow, String pose) {
+        public static final Fx NONE = new Fx(null, null, null, null, false, null);
+
+        public Fx(Integer tint, Integer ringTint, boolean rainbow) {
+            this(null, null, tint, ringTint, rainbow, null);
+        }
+
+        public boolean hasPreset() {
+            return preset != null && !preset.isBlank();
+        }
 
         public boolean hasTint() {
             return rainbow || tint != null;
@@ -84,15 +104,53 @@ public record MoveDef(
             String form,
             String title) {
         this(id, school, slot, role, shape, charge, windupTicks, cost, cooldownTicks, damage, range, radius,
-                maxTargets, requiresItems, form, title, Fx.NONE);
+                maxTargets, requiresItems, false, form, title, BehaviorDef.NONE, Fx.NONE, "none", "magic", false);
+    }
+
+    public MoveDef(
+            String id,
+            String school,
+            int slot,
+            MoveRole role,
+            MoveShape shape,
+            boolean charge,
+            int windupTicks,
+            int cost,
+            int cooldownTicks,
+            double damage,
+            double range,
+            double radius,
+            int maxTargets,
+            List<String> requiresItems,
+            String form,
+            String title,
+            Fx fx) {
+        this(id, school, slot, role, shape, charge, windupTicks, cost, cooldownTicks, damage, range, radius,
+                maxTargets, requiresItems, false, form, title, BehaviorDef.NONE, fx, "none", "magic", false);
     }
 
     public MoveDef {
         requiresItems = requiresItems == null ? List.of() : List.copyOf(requiresItems);
+        behavior = behavior == null ? BehaviorDef.NONE : behavior;
         fx = fx == null ? Fx.NONE : fx;
+        element = Elements.normalize(element);
+        damageType = damageType == null || damageType.isBlank() ? "magic" : Elements.normalize(damageType);
     }
 
     public boolean needsItem() {
         return !requiresItems.isEmpty();
+    }
+
+    /** Seal key (`ice_make`, etc.): explicit {@code fx.seal} when present, otherwise this move's school id. */
+    public String sealKey() {
+        if (fx.seal() != null && !fx.seal().isBlank()) return fx.seal();
+        return school;
+    }
+
+    /** Registry path segment of the required focus items (e.g. {@code heavens_wheel_blade}). */
+    public List<String> focusPaths() {
+        return requiresItems.stream()
+                .map(s -> s.contains(":") ? s.substring(s.indexOf(':') + 1) : s)
+                .toList();
     }
 }

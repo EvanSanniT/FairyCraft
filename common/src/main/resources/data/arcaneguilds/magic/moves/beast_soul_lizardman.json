@@ -15,6 +15,13 @@
   "radius": 0,
   "max_targets": 1,
   "form": "arcaneguilds:lizardman",
+  "behavior": { "type": "arcaneguilds:form", "persist": true, "drain_per_sec": 3.0, "melee_cut": 0.5, "other_cut": 0.75, "thorns": 2.0, "already_hint": "Already in Lizardman. Let the form go with V." },
+  "fx": {
+    "preset": "arcaneguilds:lizardman",
+    "seal": "beast"
+  },
+  "element": "physical",
+  "damage_type": "magic",
   "source": {
     "character": "Elfman Strauss"
   }

@@ -15,6 +15,13 @@
   "radius": 0,
   "max_targets": 1,
   "form": "arcaneguilds:satan_soul",
+  "behavior": { "type": "arcaneguilds:finisher", "required_form": "arcaneguilds:satan_soul", "speed": 2.8, "width": 0.45, "dome_radius": 2.6 },
+  "fx": {
+    "preset": "arcaneguilds:soul_extinctor",
+    "seal": "demon"
+  },
+  "element": "dark",
+  "damage_type": "magic",
   "source": {
     "character": "Mirajane Strauss"
   }

@@ -17,8 +17,12 @@ import java.util.Map;
 class KitRulesTest {
     private static final String S = "test:school";
 
+    private static final BehaviorDef DEF_BEHAVIOR = BehaviorDef.of(KnownBehaviors.PROJECTILE);
+    private static final MoveDef.Fx DEF_FX = new MoveDef.Fx("arcaneguilds:ice_lance", "ice_make", null, null, false, null);
+
     private static MoveDef move(String id, int slot, MoveRole role, MoveShape shape, int maxTargets, double radius) {
-        return new MoveDef(id, S, slot, role, shape, false, 4, 16, 20, 9, 12, radius, maxTargets, List.of(), null, id);
+        return new MoveDef(id, S, slot, role, shape, false, 4, 16, 20, 9, 12, radius, maxTargets, List.of(),
+                false, null, id, DEF_BEHAVIOR, DEF_FX, "ice", "magic", false);
     }
 
     private static final MoveDef BOLT = move("test:bolt", 1, MoveRole.SINGLE_TARGET, MoveShape.BOLT, 1, 0);
@@ -48,7 +52,7 @@ class KitRulesTest {
     @Test
     void starterCooldownOverOneSecondFails() {
         var slow = new MoveDef("test:bolt", S, 1, MoveRole.SINGLE_TARGET, MoveShape.BOLT, false, 4, 16, 21, 9, 12, 0, 1,
-                List.of(), null, "test:bolt");
+                List.of(), false, null, "test:bolt", DEF_BEHAVIOR, DEF_FX, "ice", "magic", false);
         var problems = KitRules.validate(caster("test:bolt", "test:burst"), all(slow, BURST));
         assertEquals(1, problems.size(), problems.toString());
         assertTrue(problems.get(0).contains("20 ticks"), problems.toString());
@@ -89,7 +93,7 @@ class KitRulesTest {
         var holder = new SchoolDef(S, SchoolDef.Path.HOLDER, false, List.of("test:bolt", "test:burst"), false);
         assertFalse(KitRules.validate(holder, all(BOLT, BURST)).isEmpty());
         var itemBolt = new MoveDef("test:bolt", S, 1, MoveRole.SINGLE_TARGET, MoveShape.BOLT, false, 4, 16, 20, 9,
-                12, 0, 1, List.of("test:deck"), null, "x");
+                12, 0, 1, List.of("test:deck"), false, null, "x", DEF_BEHAVIOR, DEF_FX, "ice", "magic", false);
         assertFalse(KitRules.validate(caster("test:bolt", "test:burst"), all(itemBolt, BURST)).isEmpty());
     }
 
@@ -184,5 +188,45 @@ class KitRulesTest {
 
         assertThrows(IllegalArgumentException.class, () -> KitJson.move("test:bad_tint",
                 JsonParser.parseString(base.replace("#FF5522", "#ZZZZZZ")).getAsJsonObject()));
+    }
+
+    @Test
+    void unknownBehaviorOrFxPresetFailsKitRules() {
+        var badBehavior = new MoveDef("test:bolt", S, 1, MoveRole.SINGLE_TARGET, MoveShape.BOLT, false, 4, 16, 20, 9, 12,
+                0, 1, List.of(), false, null, "b", BehaviorDef.of("arcaneguilds:not_real"), DEF_FX, "ice", "magic", false);
+        assertTrue(KitRules.validate(caster("test:bolt", "test:burst"), all(badBehavior, BURST))
+                .stream().anyMatch(p -> p.contains("unknown behavior")));
+
+        var badPreset = new MoveDef("test:bolt", S, 1, MoveRole.SINGLE_TARGET, MoveShape.BOLT, false, 4, 16, 20, 9, 12,
+                0, 1, List.of(), false, null, "b", DEF_BEHAVIOR,
+                new MoveDef.Fx("arcaneguilds:nope", "ice_make", null, null, false, null), "ice", "magic", false);
+        assertTrue(KitRules.validate(caster("test:bolt", "test:burst"), all(badPreset, BURST))
+                .stream().anyMatch(p -> p.contains("unknown fx preset")));
+
+        var badElement = new MoveDef("test:bolt", S, 1, MoveRole.SINGLE_TARGET, MoveShape.BOLT, false, 4, 16, 20, 9, 12,
+                0, 1, List.of(), false, null, "b", DEF_BEHAVIOR, DEF_FX, "plasma", "magic", false);
+        assertTrue(KitRules.validate(caster("test:bolt", "test:burst"), all(badElement, BURST))
+                .stream().anyMatch(p -> p.contains("unknown element")));
+    }
+
+    @Test
+    void rainbowSignatureRulesAllowOneSignaturePerSchoolOnly() {
+        var rainbowFx = new MoveDef.Fx("arcaneguilds:ice_lance", "ice_make", null, null, true, null);
+        var nonSigRainbow = new MoveDef("test:bolt", S, 1, MoveRole.SINGLE_TARGET, MoveShape.BOLT, false, 4, 16, 20, 9, 12,
+                0, 1, List.of(), false, null, "b", DEF_BEHAVIOR, rainbowFx, "fire", "magic", false);
+        assertTrue(KitRules.validate(caster("test:bolt", "test:burst"), all(nonSigRainbow, BURST))
+                .stream().anyMatch(p -> p.contains("signature")));
+
+        var sig1 = new MoveDef("test:sig1", S, 1, MoveRole.SINGLE_TARGET, MoveShape.BOLT, false, 4, 16, 20, 9, 12,
+                0, 1, List.of(), false, null, "s1", DEF_BEHAVIOR, rainbowFx, "fire", "magic", true);
+        var sig2 = new MoveDef("test:sig2", S, 2, MoveRole.AOE, MoveShape.BURST, false, 4, 16, 20, 9, 12,
+                3, 6, List.of(), false, null, "s2", DEF_BEHAVIOR, rainbowFx, "fire", "magic", true);
+        var oneRainbow = new SchoolDef(S, SchoolDef.Path.CASTER, false, List.of("test:sig1", "test:burst"), false);
+        assertEquals(List.of(), KitRules.validate(oneRainbow, all(sig1, BURST)));
+
+        var twoRainbow = new SchoolDef(S, SchoolDef.Path.CASTER, false, List.of("test:bolt", "test:burst"), false,
+                List.of("test:sig1", "test:sig2"));
+        assertTrue(KitRules.validate(twoRainbow, all(BOLT, BURST, sig1, sig2))
+                .stream().anyMatch(p -> p.contains("rainbow moves")));
     }
 }

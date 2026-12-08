@@ -5,21 +5,22 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The two-move kit rule (plan section 4.2). A school that breaks it is disabled with a log line;
- * the server never crashes over bad data.
+ * The two-move kit rule and move engine validation (Step 1.2 + Step 2.1). A school that breaks it
+ * is disabled with a clear log line; the server never crashes over bad data.
  */
 public final class KitRules {
     private KitRules() {}
 
-    /** Every way the school breaks the rule, in plain words; empty when it passes. */
     /** Starter moves recharge in 1 second at most (Evan, 2026-12-07); Ethernano cost limits spam. */
     public static final int MAX_STARTER_COOLDOWN = 20;
 
+    /** Every way the school breaks the rule, in plain words; empty when it passes. */
     public static List<String> validate(SchoolDef school, Map<String, MoveDef> moves) {
         List<String> problems = new ArrayList<>();
         if (school.path() == null) problems.add("path must be caster, holder, transformation or misc");
         var ids = school.starterMoves();
         if (ids.size() != 2) problems.add("needs exactly 2 starter moves, has " + ids.size());
+        int rainbowCount = 0;
         for (int i = 0; i < ids.size(); i++) {
             MoveDef m = moves.get(ids.get(i));
             if (m == null) {
@@ -46,14 +47,40 @@ public final class KitRules {
                 problems.add(m.id() + " is a Caster move and must not need an item");
             if (school.path() == SchoolDef.Path.TRANSFORMATION && (m.form() == null || m.form().isEmpty()))
                 problems.add(m.id() + " is a Transformation move and must name a form");
+            validateEngineFields(m, problems);
+            if (m.fx().rainbow()) rainbowCount++;
         }
         if (ids.size() == 2 && ids.get(0).equals(ids.get(1))) problems.add("the two starters are the same move");
         for (String id : school.poolMoves()) {
             MoveDef m = moves.get(id);
-            if (m == null) problems.add("pool move " + id + " is not a known move");
-            else if (!school.id().equals(m.school())) problems.add("pool move " + id + " belongs to " + m.school());
+            if (m == null) {
+                problems.add("pool move " + id + " is not a known move");
+                continue;
+            }
+            if (!school.id().equals(m.school())) problems.add("pool move " + id + " belongs to " + m.school());
             if (ids.contains(id)) problems.add("pool move " + id + " is also a starter");
+            validateEngineFields(m, problems);
+            if (m.fx().rainbow()) rainbowCount++;
         }
+        if (rainbowCount > 1)
+            problems.add(school.id() + " has " + rainbowCount + " rainbow moves; at most one signature move may be rainbow");
         return problems;
+    }
+
+    private static void validateEngineFields(MoveDef m, List<String> problems) {
+        if (!m.behavior().isPresent())
+            problems.add(m.id() + " is missing behavior.type");
+        else if (!KnownBehaviors.isKnown(m.behavior().type()))
+            problems.add(m.id() + " has unknown behavior \"" + m.behavior().type() + "\"");
+        if (!m.fx().hasPreset())
+            problems.add(m.id() + " is missing fx.preset");
+        else if (!KnownFxPresets.isKnown(m.fx().preset()))
+            problems.add(m.id() + " has unknown fx preset \"" + m.fx().preset() + "\"");
+        if (!Elements.isValidElement(m.element()))
+            problems.add(m.id() + " has unknown element \"" + m.element() + "\"");
+        if (!Elements.isValidDamageType(m.damageType()))
+            problems.add(m.id() + " has unknown damage_type \"" + m.damageType() + "\"");
+        if (m.fx().rainbow() && !m.signature())
+            problems.add(m.id() + " uses rainbow tint without being marked signature");
     }
 }

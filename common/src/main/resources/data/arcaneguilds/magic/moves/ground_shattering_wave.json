@@ -15,6 +15,13 @@
   "radius": 0,
   "max_targets": 1,
   "requires_item": "arcaneguilds:edolas_staff_bundle",
+  "behavior": { "type": "arcaneguilds:strike", "kind": "spot_pillar", "width": 0.65, "duration_ticks": 14 },
+  "fx": {
+    "preset": "arcaneguilds:ground_shattering_wave",
+    "seal": "edolas_staves"
+  },
+  "element": "earth",
+  "damage_type": "magic",
   "source": {
     "character": "Mystogan"
   }

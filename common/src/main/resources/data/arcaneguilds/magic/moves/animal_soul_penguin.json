@@ -15,6 +15,13 @@
   "radius": 3.0,
   "max_targets": 6,
   "form": "arcaneguilds:animal_soul_penguin",
+  "behavior": { "type": "arcaneguilds:delayed_burst", "form_ticks": 30, "hop_y": 0.38, "delay_ticks": 8, "duration_ticks": 20 },
+  "fx": {
+    "preset": "arcaneguilds:animal_soul_penguin",
+    "seal": "animal_soul"
+  },
+  "element": "water",
+  "damage_type": "magic",
   "source": {
     "character": "Lisanna Strauss"
   }

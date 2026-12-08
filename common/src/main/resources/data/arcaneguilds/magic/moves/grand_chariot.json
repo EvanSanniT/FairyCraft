@@ -14,6 +14,13 @@
   "range": 24,
   "radius": 4.5,
   "max_targets": 6,
+  "behavior": { "type": "arcaneguilds:delayed_burst", "delay_ticks": 16, "duration_ticks": 30, "fx_height": 7.0 },
+  "fx": {
+    "preset": "arcaneguilds:grand_chariot",
+    "seal": "heavenly_body"
+  },
+  "element": "celestial",
+  "damage_type": "magic",
   "source": {
     "character": "Jellal Fernandes"
   }

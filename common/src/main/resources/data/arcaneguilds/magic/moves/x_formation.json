@@ -15,6 +15,13 @@
   "radius": 1.6,
   "max_targets": 1,
   "requires_item": "arcaneguilds:seith_dolls",
+  "behavior": { "type": "arcaneguilds:shield", "life_ticks": 60, "hits": 3, "reflect": false },
+  "fx": {
+    "preset": "arcaneguilds:x_formation",
+    "seal": "seith_magic"
+  },
+  "element": "dark",
+  "damage_type": "magic",
   "source": {
     "character": "Bickslow"
   }

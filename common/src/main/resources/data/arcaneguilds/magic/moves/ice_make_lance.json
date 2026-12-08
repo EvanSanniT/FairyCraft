@@ -14,6 +14,13 @@
   "range": 24,
   "radius": 0,
   "max_targets": 1,
+  "behavior": { "type": "arcaneguilds:projectile", "speed": 2.0, "width": 0.45, "slow_ticks": 40, "slow_amp": 0 },
+  "fx": {
+    "preset": "arcaneguilds:ice_lance",
+    "seal": "ice_make"
+  },
+  "element": "ice",
+  "damage_type": "magic",
   "source": {
     "character": "Gray Fullbuster"
   }

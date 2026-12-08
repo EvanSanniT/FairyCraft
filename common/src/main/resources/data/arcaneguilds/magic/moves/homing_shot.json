@@ -18,6 +18,13 @@
     "arcaneguilds:alzack_focus",
     "arcaneguilds:bisca_focus"
   ],
+  "behavior": { "type": "arcaneguilds:projectile", "speed": 2.0, "width": 0.35, "homing": true, "require_target": true, "max_homing_ticks": 12 },
+  "fx": {
+    "preset": "arcaneguilds:homing_shot",
+    "seal": "guns_magic"
+  },
+  "element": "physical",
+  "damage_type": "magic",
   "source": {
     "character": "Bisca Connell"
   }

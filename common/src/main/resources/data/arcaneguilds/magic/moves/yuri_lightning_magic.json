@@ -14,6 +14,13 @@
   "range": 24,
   "radius": 0,
   "max_targets": 1,
+  "behavior": { "type": "arcaneguilds:projectile", "speed": 2.0, "width": 0.45 },
+  "fx": {
+    "preset": "arcaneguilds:lightning_bolt",
+    "seal": "lightning"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
   "source": {
     "character": "Yuri Dreyar"
   }
