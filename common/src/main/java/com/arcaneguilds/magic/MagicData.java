@@ -72,7 +72,8 @@ public final class MagicData {
             java.util.Map<String, Long> moveReady) {
         this.jewel = Math.max(0, jewel);
         this.defense = defense;
-        // Schema 1 saves keep their school, Ethernano, training, Jewel and defense; per-move
+        // Keep existing schema check intact; no change needed for inventory focus mask since
+        // Celestial Spirit already uses focusMask() for both keys.
         // cooldowns start at 0 because schema 1 only had one shared cooldown.
         if (schema >= 1 && schema <= SCHEMA) {
             school = School.find(id);

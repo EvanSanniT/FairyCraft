@@ -1,0 +1,20 @@
+{
+  "title": "Ice-Make: Snow Dragon",
+  "school": "arcaneguilds:dynamic_ice_make",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 20,
+  "cooldown_ticks": 20,
+  "damage": 6,
+  "range": 24,
+  "radius": 1.6,
+  "max_targets": 6,
+  "source": {
+    "character": "Lyon Vastia"
+  }
+}

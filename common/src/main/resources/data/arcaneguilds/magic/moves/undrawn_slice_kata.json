@@ -1,0 +1,21 @@
+{
+  "title": "Undrawn Long Sword Style: \"Slice\" Kata",
+  "school": "arcaneguilds:gravity_sword",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 18,
+  "cooldown_ticks": 20,
+  "damage": 6,
+  "range": 10,
+  "radius": 0,
+  "max_targets": 1,
+  "requires_item": "arcaneguilds:archenemy_sword",
+  "source": {
+    "character": "Kagura Mikazuchi"
+  }
+}

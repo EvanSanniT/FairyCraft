@@ -1,0 +1,21 @@
+{
+  "title": "Open Gate of the Water Bearer: Aquarius",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "summon",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 20,
+  "cooldown_ticks": 20,
+  "damage": 5,
+  "range": 20,
+  "radius": 4.5,
+  "max_targets": 6,
+  "requires_item": "arcaneguilds:celestial_key_aquarius",
+  "source": {
+    "character": "Lucy Heartfilia"
+  }
+}

@@ -438,6 +438,17 @@ public final class LedgerEffects {
             case BLACK_WING_MOON_FLASH -> Materials.STEEL;
             case EXPLOSION_CARDS -> Materials.CARD;
             case BEAST_SOUL_LIZARDMAN -> Materials.LIZARD;
+            case OPEN_GATE_LEO -> Materials.CELESTIAL;
+            case OPEN_GATE_AQUARIUS -> Materials.WATER;
+            case SOLID_SCRIPT_FIRE, SOLID_SCRIPT_GUARD -> Materials.SCRIPT_BLUE;
+            case DARK_ECRITURE_PAIN, DARK_ECRITURE_REFLECTION -> Materials.RUNE;
+            case ANIMAL_SOUL_CAT -> Materials.ANIMAL;
+            case ANIMAL_SOUL_PENGUIN -> Materials.PENGUIN;
+            case LINE_FORMATION, X_FORMATION -> Materials.SEITH;
+            case GROUND_SHATTERING_WAVE, FIVE_LAYERED_SACRED_SONG -> Materials.EDOLAS;
+            case ICE_MAKE_EAGLE, ICE_MAKE_SNOW_DRAGON -> Materials.LYON_ICE;
+            case UNDRAWN_SLICE_KATA, GRAVITY_CHANGE -> Materials.GRAVITY;
+            case ALTAIRIS, GRAND_CHARIOT -> Materials.STAR;
         };
     }
 
@@ -598,7 +609,9 @@ public final class LedgerEffects {
         return switch (m) {
             case ICE_MAKE_SHIELD, PURPLE_RAIN, STORM_SHRED, HEAVENS_WHEEL_BLUMENBLATT, SATAN_SOUL,
                     BEAST_ARM_IRON_BULL, THUNDERBOLTS_FATE, PURPLE_NET, STORM_MAIL, THUNDER_PALACE, IRON_ROCK_WALL,
-                    BEAST_SOUL_LIZARDMAN -> true;
+                    BEAST_SOUL_LIZARDMAN, OPEN_GATE_AQUARIUS, SOLID_SCRIPT_GUARD, ANIMAL_SOUL_PENGUIN,
+                    X_FORMATION, GROUND_SHATTERING_WAVE, FIVE_LAYERED_SACRED_SONG, ICE_MAKE_SNOW_DRAGON,
+                    GRAVITY_CHANGE, GRAND_CHARIOT -> true;
             default -> false;
         };
     }

@@ -75,12 +75,18 @@ class MagicPersistenceTest {
                                 && m.cost > 0
                                 && (s.scene.startsWith("E") || s == School.LIGHTNING),
                         "Catalog metadata");
-        // Step 1.3: every school has exactly two moves and every built-in move belongs to one school.
+        // Step 1.4: all 20 starting schools have two-move kits -> 40 built-in moves total.
         for (var s : School.values()) assertTrue(s.moves.size() == 2, s + " has a two-move kit");
         assertTrue(
-                School.values().length == 11
-                        && ids.size() == 22
+                School.values().length == 20
+                        && ids.size() == 40
                         && ids.size() == Move.values().length,
                 "Closed roster");
+        assertTrue(
+                Move.OPEN_GATE_LEO.inventoryFocus()
+                        && Move.OPEN_GATE_AQUARIUS.inventoryFocus()
+                        && !Move.LINE_FORMATION.inventoryFocus()
+                        && School.CELESTIAL_SPIRIT.foci().size() == 2,
+                "Celestial Spirit uses both keys from inventory");
     }
 }

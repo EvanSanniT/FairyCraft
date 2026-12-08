@@ -10,14 +10,21 @@
     - `LedgerEffects`: targeted bench range `10` for `ICE_MAKE_LANCE` / `EXPLOSION_CARDS`, placed `WATER_LOCK` sphere on the `z = 3` dummy, drew `IRON_ROCK_WALL` ground crack footprint on `tell` in preview, and included `lizardArm` alongside `lizardBody` in `form(..., BEAST_SOUL_LIZARDMAN, false)`.
     - Added `KitShapesTest` and peak-beat assertions in `BenchTimelineTest`.
     - Visually confirmed updated PNGs: `thunder_palace` shows orbs+arcs on `release` and all 4 bolts+shockwave on `impact`, `water_lock` engulfs the 3m dummy, `purple_net`/`storm_mail`/`iron_rock_wall` read at full height, `moon_flash` reads as an `X` from both side and close views on both `release` and `impact`, `explosion_cards` & `ice_make_lance` strike cleanly at the 10m dummy, and `beast_soul_lizardman` shows green scales/tail/arm/claws.
-- **In progress:** Starting Step 1.4 (Issue #12: the 9 remaining starting schools).
+  - Added Step 1.4 Milestone 1+2 (all 9 remaining starting schools & 18 moves -> 20 schools / 40 starter moves total):
+    - `School`, `Move`, `ModNetwork` (inventory-focus support for `celestial_key_leo` / `celestial_key_aquarius`), `MagicChoiceScreen` (scrollable list + `gear()` + `TRANSFORMATION` `Exit [V]`), `en_us.json`, 9 school JSONs, 18 move JSONs.
+    - Verified Bickslow `Line Formation` and `X Formation` on `fairytail.fandom.com` and marked `✓` in `docs/magic/research/fairy-tail-reference.md`.
+    - Implemented full server behavior in `Casting.java` (Aquarius caster 1-dmg splash, Solid Script: Fire 2s burn, Solid Script: Guard solid wall, Dark Écriture: Pain 3-hit pulse, Dark Écriture: Reflection projectile/spell return, Animal Soul Cat 3-hit combo & Penguin hop+slam, X Formation 3-hit shield, Sacred Song, Eagle homing+slow, Snow Dragon lane+slow, Slice Kata, Gravity Change down-push+slow, Altairis, Grand Chariot, Line Formation, Wave).
+    - Updated `CastFx`, `ImpactFx`, `Impacts`, `SoundStacks`, `BenchTimeline`, `Materials`, `MagicPersistenceTest`, and added 21 Step 1.4 GameTests in `LedgerTests.java`.
+- **In progress:** Running `:common:check :neoforge:runGameTestServer` to verify all 62 GameTests before building Step 1.4 original SVGs, Ledger strips, Holder item icons, `Step14Shapes` VFX, and `PlayerFormLayer` meshes.
 - **Next:**
-  1. Implement Step 1.4 (Issue #12): the 9 remaining starting schools (`celestial_spirit`, `solid_script`, `script_magic`, `animal_soul`, `seith_magic`, `edolas_staves`, `dynamic_ice_make`, `gravity_sword`, `heavenly_body`), their 18 moves, Holder items, Ledger slips, lang entries, magic circle SVGs, visuals, and GameTests (note: ask Evan on `seith_magic` Bickslow `X Formation` canon verification per `AGENTS.md` Rule 5 if unverified).
-  2. Practice arena ("Try before you pick") + starter balance sheet + Step 1.5 server readiness (Issue #22, `0.8.3`).
-- **Tests:** `:common:check` passed; `./gradlew build` passed; `:neoforge:runGameTestServer` 41/41 passed (2.634 s); `:neoforge:runBenchClient` passed (`budget.txt`: `casts=30 peakLive=385 peakPlayer=119 peakCast=60 caps=600/150/90 result=PASS`; `formcost.txt`: `avgFormMs=0.075 maxFormMs=0.108 avgMagicWorldMs=0.150 peakLive=0 cap=600`) (2026-12-07).
+  1. Confirm `:neoforge:runGameTestServer` passes all tests.
+  2. Milestone 3: generate Step 1.4 original SVGs (`tools/art/circles/`), 9 Ledger 3-beat strips (`textures/gui/`), 5 Holder item sprites+models (`textures/item/`, `models/item/`), implement `Step14Shapes.java` + `PlayerFormLayer` Cat/Penguin meshes + `LedgerEffects` wiring, and visually verify on `:neoforge:runBenchClient`.
+  3. Practice arena ("Try before you pick") + Starter balance sheet JUnit test + Step 1.5 server readiness (Issue #22).
+- **Tests:** `:common:check` passed (all 20 schools pass `KitRules` + `MagicPersistenceTest` + `BenchTimelineTest`); GameTest run pending.
 - **Decisions and open questions:**
   - Local `/usr/bin/git` triggers Apple's Xcode license prompt; use `/Library/Developer/CommandLineTools/usr/bin/git`.
-  - Canon-name check for Step 1.4 (`AGENTS.md` #5): `docs/magic/research/fairy-tail-reference.md` has `seith_magic` (`X Formation`) un-checked in Bickslow's row; confirm with Evan before finalizing `seith_magic`.
+  - Updated `fairy-tail-reference.md` Bickslow (`seith_magic`) row to `✓` after confirming `Line Formation` and `X Formation` on `fairytail.fandom.com`.
+  - `celestial_key_leo` and `celestial_key_aquarius` check the full player inventory via `Move.inventoryFocus()` per `codex-implementation-plan.md` line 279; other Holder foci require main hand.
 - **How to run:** `JAVA_HOME="$HOME/Library/Java/JavaVirtualMachines/jdk-21.0.13.1+2/Contents/Home" PATH="$JAVA_HOME/bin:$PATH" ./gradlew build :neoforge:runGameTestServer :neoforge:runBenchClient --no-daemon`
 
 ---

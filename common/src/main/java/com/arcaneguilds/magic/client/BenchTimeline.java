@@ -24,6 +24,21 @@ final class BenchTimeline {
             case BLACK_WING_MOON_FLASH -> 14;
             case BEAST_SOUL_LIZARDMAN -> 120;
             case ICE_MAKE_LANCE, EXPLOSION_CARDS -> 10;
+            case OPEN_GATE_LEO -> 12;
+            case OPEN_GATE_AQUARIUS -> 22;
+            case SOLID_SCRIPT_FIRE, LINE_FORMATION, ICE_MAKE_EAGLE, ALTAIRIS -> 10;
+            case SOLID_SCRIPT_GUARD -> com.arcaneguilds.magic.Casting.SCRIPT_GUARD_TICKS;
+            case DARK_ECRITURE_PAIN -> com.arcaneguilds.magic.Casting.PAIN_TICKS;
+            case DARK_ECRITURE_REFLECTION -> com.arcaneguilds.magic.Casting.REFLECT_TICKS;
+            case ANIMAL_SOUL_CAT -> 12;
+            case ANIMAL_SOUL_PENGUIN -> com.arcaneguilds.magic.Casting.PENGUIN_DELAY + 12;
+            case X_FORMATION -> com.arcaneguilds.magic.Casting.X_FORMATION_TICKS;
+            case GROUND_SHATTERING_WAVE -> 14;
+            case FIVE_LAYERED_SACRED_SONG -> 16;
+            case ICE_MAKE_SNOW_DRAGON -> 16;
+            case UNDRAWN_SLICE_KATA -> 12;
+            case GRAVITY_CHANGE -> com.arcaneguilds.magic.Casting.GRAVITY_TICKS;
+            case GRAND_CHARIOT -> com.arcaneguilds.magic.Casting.CHARIOT_DELAY + 14;
             default -> 10;
         };
     }
@@ -48,6 +63,14 @@ final class BenchTimeline {
             case IRON_ROCK_WALL -> 104;
             case WATER_LOCK -> 24;
             case BLACK_WING_MOON_FLASH -> 6;
+            case SOLID_SCRIPT_GUARD -> 20;
+            case DARK_ECRITURE_PAIN -> 16;
+            case DARK_ECRITURE_REFLECTION -> 14;
+            case X_FORMATION -> 20;
+            case GRAVITY_CHANGE -> 16;
+            case ANIMAL_SOUL_PENGUIN -> com.arcaneguilds.magic.Casting.PENGUIN_DELAY + 2;
+            case GRAND_CHARIOT -> com.arcaneguilds.magic.Casting.CHARIOT_DELAY + 2;
+            case OPEN_GATE_AQUARIUS -> 10;
             default -> duration(move) - 2;
         };
     }

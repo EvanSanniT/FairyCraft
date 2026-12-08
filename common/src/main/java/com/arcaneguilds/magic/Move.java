@@ -29,8 +29,33 @@ public enum Move {
     BEAST_ARM_IRON_BULL("Beast Arm: Iron Bull", 20, 20, 10, 0, 6),
     BEAST_SOUL_LIZARDMAN("Beast Soul: Lizardman", 20, 20, 10, 0, 0),
     SATAN_SOUL("Satan Soul", 22, 20, 12, 0, 0),
-    SOUL_EXTINCTOR("Soul Extinctor", 13, 0, 12, 28, 8);
+    SOUL_EXTINCTOR("Soul Extinctor", 13, 0, 12, 28, 8),
+    // Step 1.4: the 9 remaining starting schools (18 moves -> 40 starter moves total).
+    OPEN_GATE_LEO("Open Gate of the Lion: Leo", 18, 20, 8, 20, 6, "celestial_key_leo"),
+    OPEN_GATE_AQUARIUS("Open Gate of the Water Bearer: Aquarius", 20, 20, 10, 20, 5, "celestial_key_aquarius"),
+    SOLID_SCRIPT_FIRE("Solid Script: Fire", 17, 20, 8, 24, 6),
+    SOLID_SCRIPT_GUARD("Solid Script: Guard", 18, 20, 6, 0, 0),
+    DARK_ECRITURE_PAIN("Dark Écriture: Pain", 18, 20, 7, 20, 2),
+    DARK_ECRITURE_REFLECTION("Dark Écriture: Reflection", 18, 20, 4, 0, 0),
+    ANIMAL_SOUL_CAT("Animal Soul: Cat", 16, 20, 5, 10, 2),
+    ANIMAL_SOUL_PENGUIN("Animal Soul: Penguin", 19, 20, 6, 0, 6),
+    LINE_FORMATION("Line Formation", 17, 20, 8, 24, 6, "seith_dolls"),
+    X_FORMATION("X Formation", 18, 20, 5, 0, 0, "seith_dolls"),
+    GROUND_SHATTERING_WAVE("Ground Shattering Wave", 18, 20, 8, 20, 6, "edolas_staff_bundle"),
+    FIVE_LAYERED_SACRED_SONG(
+            "Five Layered Magic Circle: Sacred Song", 21, 20, 12, 24, 6, "edolas_staff_bundle"),
+    ICE_MAKE_EAGLE("Ice-Make: Eagle", 17, 20, 8, 24, 6),
+    ICE_MAKE_SNOW_DRAGON("Ice-Make: Snow Dragon", 20, 20, 8, 24, 6),
+    UNDRAWN_SLICE_KATA("Undrawn Long Sword Style: \"Slice\" Kata", 18, 20, 6, 10, 6, "archenemy_sword"),
+    GRAVITY_CHANGE("Gravity Change", 19, 20, 8, 0, 5, "archenemy_sword"),
+    ALTAIRIS("Altairis", 18, 20, 10, 24, 6),
+    GRAND_CHARIOT("Grand Chariot", 22, 20, 14, 24, 6);
     public final String title, focus, id;
+
+    /** Celestial keys work from anywhere in the inventory rather than requiring the main hand. */
+    public boolean inventoryFocus() {
+        return focus.equals("celestial_key_leo") || focus.equals("celestial_key_aquarius");
+    }
 
     public net.minecraft.network.chat.Component display() {
         return net.minecraft.network.chat.Component.translatableWithFallback(

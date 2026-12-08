@@ -127,8 +127,8 @@ public final class ModNetwork {
     }
 
     /**
-     * Holder moves need one of their items in the main hand, bound to this mage. The data's
-     * {@code requires_item} lists every item that works (Guns Magic: either focus fires both moves).
+     * Holder moves need one of their bound items. Hand-held foci must be in the main hand; keys
+     * (Celestial Spirit) work from anywhere in the player's inventory.
      */
     public static boolean owns(ServerPlayer p, Move m) {
         var def = m.def();
@@ -137,14 +137,25 @@ public final class ModNetwork {
                         ? def.requiresItems()
                         : m.focus.isEmpty() ? java.util.List.of() : java.util.List.of(ArcaneGuilds.MODID + ":" + m.focus);
         if (items.isEmpty()) return true;
-        var stack = p.getMainHandItem();
+        int rev = PlayerStore.INSTANCE.magic(p).revision;
+        if (m.inventoryFocus()) {
+            var inv = p.getInventory();
+            for (int slot = 0; slot < inv.getContainerSize(); slot++)
+                if (matchesFocus(p, inv.getItem(slot), items, rev)) return true;
+            return false;
+        }
+        return matchesFocus(p, p.getMainHandItem(), items, rev);
+    }
+
+    private static boolean matchesFocus(
+            ServerPlayer p, ItemStack stack, java.util.List<String> items, int revision) {
+        if (stack.isEmpty()) return false;
         for (String id : items) {
             var focus = ModRegistry.FOCI.get(id.substring(id.indexOf(':') + 1));
             if (focus == null || !stack.is(focus.get())) continue;
             var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-            return tag.hasUUID("owner")
-                    && p.getUUID().equals(tag.getUUID("owner"))
-                    && tag.getInt("revision") == PlayerStore.INSTANCE.magic(p).revision;
+            if (tag.hasUUID("owner") && p.getUUID().equals(tag.getUUID("owner")) && tag.getInt("revision") == revision)
+                return true;
         }
         return false;
     }

@@ -20,7 +20,7 @@ public final class MagicChoiceScreen extends Screen {
     private School school;
     private Page page = Page.BROWSE;
     private boolean waiting, stats;
-    private int clock, preview = -100, retry;
+    private int clock, preview = -100, retry, scroll;
     private int x, y, w, h, list;
     private boolean compact;
 
@@ -29,12 +29,16 @@ public final class MagicChoiceScreen extends Screen {
     }
 
     private void button(String label, int left, int top, int wide, Runnable action) {
+        button(label, left, top, wide, 18, action);
+    }
+
+    private void button(String label, int left, int top, int wide, int tall, Runnable action) {
         addRenderableWidget(
                 new Button(
                         left,
                         top,
                         wide,
-                        18,
+                        tall,
                         Component.literal(label),
                         b -> action.run(),
                         supplier -> supplier.get()) {
@@ -81,6 +85,10 @@ public final class MagicChoiceScreen extends Screen {
             case SWORD_MAGIC -> "Heaven’s Wheel blade";
             case CARD_MAGIC -> "Cana’s enchanted deck";
             case GUNS_MAGIC -> "Alzack’s paired focus and Bisca’s focus";
+            case CELESTIAL_SPIRIT -> "Leo and Aquarius keys (kept in inventory)";
+            case SEITH_MAGIC -> "Bickslow’s soul dolls";
+            case EDOLAS_STAVES -> "Mystogan’s Edolas staves";
+            case GRAVITY_SWORD -> "Archenemy";
             default -> "No equipment required";
         };
     }
@@ -172,20 +180,39 @@ public final class MagicChoiceScreen extends Screen {
                             tab = p;
                             school = null;
                             preview = -100;
+                            scroll = 0;
                             change(Page.BROWSE);
                         });
             }
+            var shown = tabSchools();
+            int vis = visibleRows();
+            boolean scrolled = shown.size() > vis;
+            int rowWide = scrolled ? list - 16 : list;
+            scroll = Math.clamp(scroll, 0, Math.max(0, shown.size() - vis));
             int row = y + 62;
-            for (var s : School.values())
-                if (s.path == tab) {
-                    button(
-                            (s == school ? "› " : "") + s.title().getString(),
-                            x + 10,
-                            row,
-                            list,
-                            () -> pick(s));
-                    row += 19;
-                }
+            for (int i = scroll; i < Math.min(shown.size(), scroll + vis); i++) {
+                var s = shown.get(i);
+                button(
+                        (s == school ? "› " : "") + s.title().getString(),
+                        x + 10,
+                        row,
+                        rowWide,
+                        16,
+                        () -> pick(s));
+                row += 17;
+            }
+            if (scrolled) {
+                if (scroll > 0)
+                    button("▲", x + 10 + rowWide + 2, y + 62, 14, 16, () -> {
+                        scroll--;
+                        rebuildWidgets();
+                    });
+                if (scroll + vis < shown.size())
+                    button("▼", x + 10 + rowWide + 2, y + 62 + (vis - 1) * 17, 14, 16, () -> {
+                        scroll++;
+                        rebuildWidgets();
+                    });
+            }
         }
         button(
                 page == Page.DETAILS ? "Back" : "Not now",
@@ -256,6 +283,24 @@ public final class MagicChoiceScreen extends Screen {
                 change(Page.RECEIPT);
             } else rebuildWidgets();
         }
+    }
+
+    private java.util.List<School> tabSchools() {
+        return java.util.Arrays.stream(School.values()).filter(s -> s.path == tab).toList();
+    }
+
+    private int visibleRows() {
+        return Math.max(1, (h - 26 - 62) / 17);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        if (page == Page.BROWSE && tabSchools().size() > visibleRows()) {
+            scroll = Math.clamp(scroll + (dy < 0 ? 1 : -1), 0, Math.max(0, tabSchools().size() - visibleRows()));
+            rebuildWidgets();
+            return true;
+        }
+        return super.mouseScrolled(mx, my, dx, dy);
     }
 
     @Override
@@ -335,13 +380,7 @@ public final class MagicChoiceScreen extends Screen {
                         x + 8,
                         y + 60,
                         x + list + 12,
-                        y
-                                + 64
-                                + 19
-                                        * (int)
-                                                java.util.Arrays.stream(School.values())
-                                                        .filter(s -> s.path == tab)
-                                                        .count(),
+                        y + 63 + 17 * Math.min(tabSchools().size(), visibleRows()),
                         0xffab8459);
             if (page != Page.DETAILS)
                 g.drawString(
@@ -398,7 +437,7 @@ public final class MagicChoiceScreen extends Screen {
                                 "Cast ["
                                         + ClientEvents.glyph(ClientEvents.CAST)
                                         + "]  •  "
-                                        + (school == School.DEMON
+                                        + (school.path == School.Path.TRANSFORMATION
                                                 ? "Exit ["
                                                         + ClientEvents.glyph(ClientEvents.EXIT)
                                                         + "]"
