@@ -267,10 +267,10 @@ public class Step21Tests {
         h.runAfterDelay(9, () -> {
             h.assertTrue(Casting.inStruggle(mageA) && Casting.inStruggle(mageB),
                     "Head-on equal shots opened 10-tick struggle window");
-            int manaBeforeRecast = PlayerStore.INSTANCE.magic(mageA).mana();
+            float manaBeforeRecast = PlayerStore.INSTANCE.magic(mageA).mana();
             Casting.input(mageA, "start1"); // Recast adds power & spends Ethernano
-            int manaAfterRecast = PlayerStore.INSTANCE.magic(mageA).mana();
-            h.assertTrue(manaAfterRecast == manaBeforeRecast - bolt.cost(),
+            float manaAfterRecast = PlayerStore.INSTANCE.magic(mageA).mana();
+            h.assertTrue(Math.abs(manaAfterRecast - (manaBeforeRecast - bolt.cost())) < 0.1f,
                     "Recast during struggle spent normal move cost: " + manaBeforeRecast + " -> " + manaAfterRecast);
             h.runAfterDelay(16, () -> {
                 clear(mageA, mageB);
@@ -324,10 +324,10 @@ public class Step21Tests {
             h.assertTrue(trappedMob.position().distanceTo(mobStart) < 0.25, "Pinned mob cannot break free or walk away");
 
             Vec3 playerStart = trappedPlayer.position();
-            int manaBeforeBreak = PlayerStore.INSTANCE.magic(trappedPlayer).mana();
+            float manaBeforeBreak = PlayerStore.INSTANCE.magic(trappedPlayer).mana();
             Casting.input(trappedPlayer, "break_free");
             h.assertFalse(Casting.isPinned(trappedPlayer), "Jump break_free immediately freed pinned player");
-            h.assertTrue(PlayerStore.INSTANCE.magic(trappedPlayer).mana() == manaBeforeBreak - Casting.BREAK_FREE_COST,
+            h.assertTrue(Math.abs(PlayerStore.INSTANCE.magic(trappedPlayer).mana() - (manaBeforeBreak - Casting.BREAK_FREE_COST)) < 0.1f,
                     "Break-free spent 15 Ethernano");
             h.assertTrue(Casting.breakFreeCooldown(trappedPlayer) > 0, "Break-free started 2s cooldown");
             trappedPlayer.move(MoverType.SELF, new Vec3(0, 0, 2));
