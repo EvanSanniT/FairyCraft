@@ -55,7 +55,17 @@ public final class MagicChoiceScreen extends Screen {
                                 y + h - 2,
                                 selected ? 0xffe0b96d : focus ? 0xffffebbc : 0xffeed7af);
                         g.fill(x + 2, y + 2, x + 4, y + h - 3, selected ? 0xff8a412e : 0xffb68a54);
-                        renderScrollingString(g, font, 5, 0xff392c25);
+                        // No drop shadow: a dark shadow under dark ink smears the label (Evan, Dec 8).
+                        String text = getMessage().getString();
+                        int room = w - 12;
+                        if (font.width(text) > room) text = text.replace("Transformation", "Transform");
+                        int tw = font.width(text);
+                        float k = tw > room ? room / (float) tw : 1f;
+                        g.pose().pushPose();
+                        g.pose().translate(x + 4 + (w - 4) / 2, y + (h - 1) / 2, 0);
+                        g.pose().scale(k, k, 1f);
+                        g.drawString(font, text, -tw / 2, -4, 0xff2a1d15, false);
+                        g.pose().popPose();
                     }
                 });
     }
