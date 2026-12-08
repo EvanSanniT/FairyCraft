@@ -302,6 +302,8 @@ Candidates to add to Phase 1 once their spell names are verified: Evergreen (Fai
 
 # Phase 2: magic progression and combos
 
+> **Superseded:** the working Phase 2 plan, with small steps for Gemini, Claude and Codex, is [phase-2-plan.md](phase-2-plan.md) (2026-12-08). Where the two disagree, phase-2-plan.md wins.
+
 Goal: a mage grows from rookie to Wizard Saint. Do not start until Phase 1 is done and released.
 
 ## 8. Step 2.1: ranks and mastery
