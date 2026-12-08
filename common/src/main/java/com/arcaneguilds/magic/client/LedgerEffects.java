@@ -553,7 +553,10 @@ public final class LedgerEffects {
                     basis(
                             canvas,
                             a.subtract(camera),
-                            (t.move == Move.IRON_ROCK_SPIKES || t.move == Move.THUNDER_PALACE) && t.phase.equals("strike")
+                            (t.move == Move.IRON_ROCK_SPIKES || t.move == Move.THUNDER_PALACE
+                                            || t.move == Move.FIVE_LAYERED_SACRED_SONG || t.move == Move.GRAND_CHARIOT
+                                            || t.move == Move.DARK_ECRITURE_PAIN || t.move == Move.GROUND_SHATTERING_WAVE)
+                                    && t.phase.equals("strike")
                                     ? new Vec3(0, 0, 1)
                                     : dir,
                             t.move);
@@ -567,17 +570,19 @@ public final class LedgerEffects {
                 continue;
             }
             if (t.phase.equals("tell")
-                    && t.move == Move.IRON_ROCK_WALL
+                    && (t.move == Move.IRON_ROCK_WALL || t.move == Move.SOLID_SCRIPT_GUARD)
                     && owner instanceof net.minecraft.world.entity.player.Player player) {
                 // Aim preview: the footprint where the wall will rise, as the server places it.
                 Vec3 front = Vec3.directionFromRotation(0, player.getYRot());
                 Vec3 base = player.getPosition(partial).add(front.scale(com.arcaneguilds.magic.Casting.ROCK_REACH));
                 mesh = basis(canvas, base.subtract(camera), front, t.move);
                 com.arcaneguilds.magic.client.fx.KitShapes.wallFootprint(canvas, frame(mesh, 0, 0, 0),
-                        rockHalfWidth(), Math.min(1, age / Math.max(1, t.duration)), 0xFFC861);
+                        rockHalfWidth(), Math.min(1, age / Math.max(1, t.duration)),
+                        t.move == Move.IRON_ROCK_WALL ? 0xFFC861 : 0x5DADE2);
                 continue;
             }
-            if (t.phase.equals("tell") && t.move == Move.IRON_ROCK_SPIKES) {
+            if (t.phase.equals("tell") && (t.move == Move.IRON_ROCK_SPIKES
+                    || t.move == Move.FIVE_LAYERED_SACRED_SONG || t.move == Move.GRAND_CHARIOT)) {
                 mesh = basis(canvas, t.b.subtract(camera), new Vec3(0, 0, 1), t.move);
             }
             draw(mesh, t, progress, dir.length());
@@ -666,7 +671,10 @@ public final class LedgerEffects {
                 Seals.draw(school, g.x, g.y, g.z, N, UPV, GROUND_SEAL, elapsed, Seals.Mode.CAST, canvas.seal(), canvas.sealGlow());
             }
         }
-        double range = move == Move.ICE_MAKE_LANCE || move == Move.EXPLOSION_CARDS ? 10 : move.range;
+        double range = move == Move.ICE_MAKE_LANCE || move == Move.EXPLOSION_CARDS
+                || move == Move.OPEN_GATE_LEO || move == Move.SOLID_SCRIPT_FIRE
+                || move == Move.LINE_FORMATION || move == Move.ICE_MAKE_EAGLE
+                || move == Move.ALTAIRIS ? 10 : move.range;
         if (move == Move.ICE_MAKE_SHIELD) {
             var mesh = basis(canvas, feet.add(0, IceGuard.LIFT, IceGuard.REACH).subtract(camera), forward, move);
             if (tell) drawGuard(mesh, age >= 9 ? IceGuard.WIDE : IceGuard.NARROW, true);
@@ -680,11 +688,30 @@ public final class LedgerEffects {
             }
             return;
         }
-        if (tell && move == Move.IRON_ROCK_WALL) {
+        if (tell && (move == Move.IRON_ROCK_WALL || move == Move.SOLID_SCRIPT_GUARD)) {
             var mesh = basis(canvas, feet.add(0, 0, com.arcaneguilds.magic.Casting.ROCK_REACH).subtract(camera),
                     forward, move);
             com.arcaneguilds.magic.client.fx.KitShapes.wallFootprint(canvas, frame(mesh, 0, 0, 0), rockHalfWidth(),
-                    Math.min(1, (elapsed + 1.0) / Math.max(1, duration)), 0xFFC861);
+                    Math.min(1, (elapsed + 1.0) / Math.max(1, duration)),
+                    move == Move.IRON_ROCK_WALL ? 0xFFC861 : 0x5DADE2);
+            return;
+        }
+        if (tell && move == Move.FIVE_LAYERED_SACRED_SONG) {
+            com.arcaneguilds.magic.client.fx.Step14Shapes.sacredSong(canvas,
+                    frame(basis(canvas, feet.add(0, 0, 7).subtract(camera), forward, move), 0, 0, 0),
+                    4.0, true, elapsed / (double) Math.max(1, duration), elapsed, canvas.light());
+            return;
+        }
+        if (tell && move == Move.GRAND_CHARIOT) {
+            com.arcaneguilds.magic.client.fx.Step14Shapes.grandChariot(canvas,
+                    frame(basis(canvas, feet.add(0, 0, 7).subtract(camera), forward, move), 0, 0, 0),
+                    4.5, elapsed, 99, canvas.light());
+            return;
+        }
+        if (tell && move == Move.GROUND_SHATTERING_WAVE) {
+            com.arcaneguilds.magic.client.fx.Step14Shapes.groundWave(canvas,
+                    frame(basis(canvas, feet.add(0, 0, 3).subtract(camera), forward, move), 0, 0, 0),
+                    true, elapsed / (double) Math.max(1, duration), elapsed, duration, canvas.light());
             return;
         }
         if (!tell && move == Move.SOUL_EXTINCTOR) {
@@ -770,6 +797,64 @@ public final class LedgerEffects {
                 vec(eye.add(0, -.45, 4).subtract(camera), P2);
                 KitShapes.moonFlash(canvas, P1, P2, elapsed, light);
             }
+            case OPEN_GATE_LEO -> {
+                vec(eye.add(0, -.25, .6).subtract(camera), P1);
+                vec(feet.add(0, 1.0, 10).subtract(camera), P2);
+                com.arcaneguilds.magic.client.fx.Step14Shapes.celestialGate(canvas,
+                        frame(basis(canvas, feet.subtract(camera), forward, move), 0, 0, 0), 1, elapsed, 0xF4D03F, light);
+                com.arcaneguilds.magic.client.fx.Step14Shapes.leoStrike(canvas, P1, P2,
+                        elapsed / (double) Math.max(1, duration), elapsed, light);
+            }
+            case OPEN_GATE_AQUARIUS -> com.arcaneguilds.magic.client.fx.Step14Shapes.aquariusWave(canvas,
+                    frame(basis(canvas, feet.add(0, 0, 1.8).subtract(camera), forward, move), 0, 0, 0), 4.5, elapsed,
+                    duration, light);
+            case SOLID_SCRIPT_GUARD -> com.arcaneguilds.magic.client.fx.Step14Shapes.scriptGuard(canvas,
+                    frame(basis(canvas, feet.add(0, 0, com.arcaneguilds.magic.Casting.ROCK_REACH).subtract(camera),
+                            forward, move), 0, 0, 0),
+                    rockHalfWidth() * .9, 2.8, elapsed, duration, light);
+            case DARK_ECRITURE_PAIN -> com.arcaneguilds.magic.client.fx.Step14Shapes.ecriturePain(canvas,
+                    frame(basis(canvas, feet.add(0, 0, 3).subtract(camera), forward, move), 0, 0, 0), false,
+                    elapsed, duration, light);
+            case DARK_ECRITURE_REFLECTION -> com.arcaneguilds.magic.client.fx.Step14Shapes.ecritureReflection(canvas,
+                    frame(basis(canvas, eye.add(0, -.2, 1.8).subtract(camera), forward, move), 0, 0, 0), 1.6, elapsed,
+                    duration, light);
+            case ANIMAL_SOUL_CAT -> {
+                vec(eye.add(0, -.3, .5).subtract(camera), P1);
+                vec(feet.add(0, 1.0, 3).subtract(camera), P2);
+                com.arcaneguilds.magic.client.fx.Step14Shapes.catSlash(canvas, P1, P2, elapsed, light);
+            }
+            case ANIMAL_SOUL_PENGUIN -> com.arcaneguilds.magic.client.fx.Step14Shapes.penguinSlam(canvas,
+                    frame(basis(canvas, feet.subtract(camera), forward, move), 0, 0, 0), 3.0,
+                    com.arcaneguilds.magic.Casting.PENGUIN_DELAY, elapsed, duration, light);
+            case X_FORMATION -> com.arcaneguilds.magic.client.fx.Step14Shapes.xFormation(canvas,
+                    frame(basis(canvas, eye.add(0, -.2, 1.8).subtract(camera), forward, move), 0, 0, 0), 1.6, elapsed,
+                    duration, light);
+            case GROUND_SHATTERING_WAVE -> com.arcaneguilds.magic.client.fx.Step14Shapes.groundWave(canvas,
+                    frame(basis(canvas, feet.add(0, 0, 3).subtract(camera), forward, move), 0, 0, 0), false,
+                    elapsed / (double) Math.max(1, duration), elapsed, duration, light);
+            case FIVE_LAYERED_SACRED_SONG -> com.arcaneguilds.magic.client.fx.Step14Shapes.sacredSong(canvas,
+                    frame(basis(canvas, feet.add(0, 0, 7).subtract(camera), forward, move), 0, 0, 0), 4.0, false, 1,
+                    elapsed, light);
+            case ICE_MAKE_EAGLE -> {
+                vec(eye.subtract(camera), P1);
+                vec(feet.add(0, 1.0, 10).subtract(camera), P2);
+                com.arcaneguilds.magic.client.fx.Step14Shapes.iceEagles(canvas, P1, P2, false,
+                        elapsed / (double) Math.max(1, duration), elapsed, light);
+            }
+            case ICE_MAKE_SNOW_DRAGON -> com.arcaneguilds.magic.client.fx.Step14Shapes.snowDragon(canvas,
+                    frame(basis(canvas, eye.add(0, -.3, 0).subtract(camera), forward, move), 0, 0, 0),
+                    14 * elapsed / (double) Math.max(1, duration), elapsed, light);
+            case UNDRAWN_SLICE_KATA -> {
+                vec(eye.add(0, -.3, 0).subtract(camera), P1);
+                vec(feet.add(0, 1.0, 3).subtract(camera), P2);
+                com.arcaneguilds.magic.client.fx.Step14Shapes.sliceKata(canvas, P1, P2, false, elapsed, light);
+            }
+            case GRAVITY_CHANGE -> com.arcaneguilds.magic.client.fx.Step14Shapes.gravityChange(canvas,
+                    frame(basis(canvas, feet.subtract(camera), forward, move), 0, 0, 0), 4.5, elapsed, duration,
+                    light);
+            case GRAND_CHARIOT -> com.arcaneguilds.magic.client.fx.Step14Shapes.grandChariot(canvas,
+                    frame(basis(canvas, feet.add(0, 0, 7).subtract(camera), forward, move), 0, 0, 0), 4.5, elapsed,
+                    com.arcaneguilds.magic.Casting.CHARIOT_DELAY, light);
             default -> {
                 return false;
             }
@@ -838,6 +923,20 @@ public final class LedgerEffects {
         var out = m.canvas();
         int light = out.light();
         double age = formAge();
+        if (move == Move.ANIMAL_SOUL_CAT) {
+            var fr = frame(m, 0, 0, 0);
+            if (first) {
+                fr.at(0, -.08, -.28, P1);
+                fr.at(0, 0, .1, P2);
+                set(P3, m.up());
+                com.arcaneguilds.magic.client.fx.Step14Shapes.catArm(out, P1, P2, P3, age, light);
+            } else com.arcaneguilds.magic.client.fx.Step14Shapes.catBody(out, fr, age, light);
+            return;
+        }
+        if (move == Move.ANIMAL_SOUL_PENGUIN) {
+            if (!first) com.arcaneguilds.magic.client.fx.Step14Shapes.penguinBody(out, frame(m, 0, 0, 0), age, light);
+            return;
+        }
         if (move == Move.BEAST_SOUL_LIZARDMAN) {
             var fr = frame(m, 0, 0, 0);
             if (first) {
@@ -1065,6 +1164,94 @@ public final class LedgerEffects {
                             m.canvas().light());
                 }
             }
+            case OPEN_GATE_LEO -> {
+                if (tell) com.arcaneguilds.magic.client.fx.Step14Shapes.celestialGate(m.canvas(), frame(m, 0, -1.4, 0),
+                        u, u * t.duration, 0xF4D03F, m.canvas().light());
+                else {
+                    vec(m.origin(), P1);
+                    vec(m.at(0, 0, len), P2);
+                    com.arcaneguilds.magic.client.fx.Step14Shapes.leoStrike(m.canvas(), P1, P2, u, u * t.duration,
+                            m.canvas().light());
+                }
+            }
+            case OPEN_GATE_AQUARIUS -> {
+                if (tell) com.arcaneguilds.magic.client.fx.Step14Shapes.celestialGate(m.canvas(), frame(m, 0, -1.4, 0),
+                        u, u * t.duration, 0x3FAAFF, m.canvas().light());
+                else com.arcaneguilds.magic.client.fx.Step14Shapes.aquariusWave(m.canvas(), frame(m, 0, 0, 0),
+                        Math.max(2, t.size), u * t.duration, t.duration, m.canvas().light());
+            }
+            case SOLID_SCRIPT_FIRE -> com.arcaneguilds.magic.client.fx.Step14Shapes.scriptFire(m.canvas(),
+                    frame(m, 0, 0, 0), tell, z, u, u * t.duration, m.canvas().light());
+            case SOLID_SCRIPT_GUARD -> {
+                if (!tell) com.arcaneguilds.magic.client.fx.Step14Shapes.scriptGuard(m.canvas(),
+                        frame(m, 0, -1.4, 0), t.size, 2.8, u * t.duration, t.duration, m.canvas().light());
+            }
+            case DARK_ECRITURE_PAIN -> com.arcaneguilds.magic.client.fx.Step14Shapes.ecriturePain(m.canvas(),
+                    frame(m, 0, tell ? 0 : -.8, 0), tell, u * t.duration, t.duration, m.canvas().light());
+            case DARK_ECRITURE_REFLECTION -> {
+                if (tell) MoveShapes.handCrescent(m.canvas(), frame(m, 0, 0, 0), Materials.RUNE, 0xE8D7FF,
+                        u * t.duration, m.canvas().light());
+                else com.arcaneguilds.magic.client.fx.Step14Shapes.ecritureReflection(m.canvas(), frame(m, 0, 0, 0),
+                        Math.max(1.2, t.size), u * t.duration, t.duration, m.canvas().light());
+            }
+            case ANIMAL_SOUL_CAT -> {
+                if (tell) form(m, t.move, true);
+                else {
+                    vec(m.origin(), P1);
+                    vec(m.at(0, 0, len), P2);
+                    com.arcaneguilds.magic.client.fx.Step14Shapes.catSlash(m.canvas(), P1, P2, u * t.duration,
+                            m.canvas().light());
+                }
+            }
+            case ANIMAL_SOUL_PENGUIN -> {
+                if (tell) MoveShapes.handCrescent(m.canvas(), frame(m, 0, 0, 0), Materials.ANIMAL, 0xFFFFFF,
+                        u * t.duration, m.canvas().light());
+                else com.arcaneguilds.magic.client.fx.Step14Shapes.penguinSlam(m.canvas(), frame(m, 0, -.3, 0),
+                        Math.max(2, t.size), com.arcaneguilds.magic.Casting.PENGUIN_DELAY, u * t.duration, t.duration,
+                        m.canvas().light());
+            }
+            case LINE_FORMATION -> com.arcaneguilds.magic.client.fx.Step14Shapes.lineFormation(m.canvas(),
+                    frame(m, 0, 0, 0), tell, z, u, u * t.duration, m.canvas().light());
+            case X_FORMATION -> {
+                if (tell) MoveShapes.handCrescent(m.canvas(), frame(m, 0, 0, 0), Materials.SEITH, 0xD4FFE9,
+                        u * t.duration, m.canvas().light());
+                else com.arcaneguilds.magic.client.fx.Step14Shapes.xFormation(m.canvas(), frame(m, 0, 0, 0),
+                        Math.max(1.2, t.size), u * t.duration, t.duration, m.canvas().light());
+            }
+            case GROUND_SHATTERING_WAVE -> com.arcaneguilds.magic.client.fx.Step14Shapes.groundWave(m.canvas(),
+                    frame(m, 0, tell ? -1.4 : 0, 0), tell, u, u * t.duration, t.duration, m.canvas().light());
+            case FIVE_LAYERED_SACRED_SONG -> com.arcaneguilds.magic.client.fx.Step14Shapes.sacredSong(m.canvas(),
+                    frame(m, 0, tell ? -1.4 : 0, 0), Math.max(2, t.size), tell, u, u * t.duration,
+                    m.canvas().light());
+            case ICE_MAKE_EAGLE -> {
+                vec(m.origin(), P1);
+                vec(m.at(0, 0, tell ? 2 : len), P2);
+                com.arcaneguilds.magic.client.fx.Step14Shapes.iceEagles(m.canvas(), P1, P2, tell, u, u * t.duration,
+                        m.canvas().light());
+            }
+            case ICE_MAKE_SNOW_DRAGON -> {
+                if (tell) MoveShapes.laneMarker(m.canvas(), frame(m, 0, 0, 0), 1.6, .8, Move.ICE_MAKE_SNOW_DRAGON.range,
+                        -1.5, SchoolFx.DYNAMIC_ICE_MAKE.primary, (float) (.3 + .5 * u));
+                else com.arcaneguilds.magic.client.fx.Step14Shapes.snowDragon(m.canvas(), frame(m, 0, 0, 0), z,
+                        u * t.duration, m.canvas().light());
+            }
+            case UNDRAWN_SLICE_KATA -> {
+                vec(m.origin(), P1);
+                vec(m.at(0, 0, len), P2);
+                com.arcaneguilds.magic.client.fx.Step14Shapes.sliceKata(m.canvas(), P1, P2, tell, u * t.duration,
+                        m.canvas().light());
+            }
+            case GRAVITY_CHANGE -> {
+                if (tell) MoveShapes.handCrescent(m.canvas(), frame(m, 0, 0, 0), Materials.GRAVITY, 0xF5EEF8,
+                        u * t.duration, m.canvas().light());
+                else com.arcaneguilds.magic.client.fx.Step14Shapes.gravityChange(m.canvas(), frame(m, 0, -.3, 0),
+                        Math.max(2, t.size), u * t.duration, t.duration, m.canvas().light());
+            }
+            case ALTAIRIS -> com.arcaneguilds.magic.client.fx.Step14Shapes.altairis(m.canvas(), frame(m, 0, 0, 0),
+                    tell, z, u * t.duration, m.canvas().light());
+            case GRAND_CHARIOT -> com.arcaneguilds.magic.client.fx.Step14Shapes.grandChariot(m.canvas(),
+                    frame(m, 0, tell ? -1.4 : 0, 0), Math.max(2, t.size), tell ? u * 10 : u * t.duration,
+                    com.arcaneguilds.magic.Casting.CHARIOT_DELAY, m.canvas().light());
         }
     }
 }

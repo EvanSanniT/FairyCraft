@@ -15,11 +15,15 @@
     - Verified Bickslow `Line Formation` and `X Formation` on `fairytail.fandom.com` and marked `✓` in `docs/magic/research/fairy-tail-reference.md`.
     - Implemented full server behavior in `Casting.java` (Aquarius caster 1-dmg splash, Solid Script: Fire 2s burn, Solid Script: Guard solid wall, Dark Écriture: Pain 3-hit pulse, Dark Écriture: Reflection projectile/spell return, Animal Soul Cat 3-hit combo & Penguin hop+slam, X Formation 3-hit shield, Sacred Song, Eagle homing+slow, Snow Dragon lane+slow, Slice Kata, Gravity Change down-push+slow, Altairis, Grand Chariot, Line Formation, Wave).
     - Updated `CastFx`, `ImpactFx`, `Impacts`, `SoundStacks`, `BenchTimeline`, `Materials`, `MagicPersistenceTest`, and added 21 Step 1.4 GameTests in `LedgerTests.java` (fixed `aquariusSplashesCasterToo` spawn invulnerability timing; all 62/62 NeoForge GameTests passed).
-- **In progress:** Starting Step 1.4 Milestone 3 (original art SVGs, Ledger strips, Holder item sprites/models, bespoke cel+ink 3D shapes `Step14Shapes.java`, `PlayerFormLayer` Cat/Penguin forms, and visual bench verification).
+  - Added Step 1.4 Milestone 3 original art + VFX + forms:
+    - Generated 9 original magic-circle SVGs under `tools/art/circles/`, 9 Ledger 3-beat strips (`textures/gui/*.png`), and 5 Holder item sprites + models (`textures/item/*.png`, `models/item/*.json`) via `tools/art/generate_step14.java`.
+    - Implemented all 18 bespoke cel-shaded low-poly 3D shapes in `common/src/main/java/com/arcaneguilds/magic/client/fx/Step14Shapes.java` (Leo gate & lion spirit, Aquarius spirit & giant wave, 3D readable Solid Script `FIRE` / `GUARD`, Dark Écriture rune circle & reflection mirror, Animal Soul Cat ears/tail/claws & Penguin hop/slam, Seith stacked totem dolls & X shield, Mystogan ground wave & 5-layered Sacred Song circles, Lyon flapping ice eagles & serpentine snow dragon, Kagura crisp purple slash & downward gravity crush, Jellal star-filled Altairis & 7-star Big Dipper Grand Chariot).
+    - Wired `PlayerFormLayer` (Cat & Penguin), `LedgerEffects` (`drawWorld`, `preview`, `benchKit`, `form`, `draw`), and added `Step14ShapesTest`.
+- **In progress:** Running `./gradlew build :neoforge:runGameTestServer :neoforge:runBenchClient` to visually verify all 18 new Step 1.4 moves across all camera angles, day & night.
 - **Next:**
-  1. Milestone 3: generate 9 original magic-circle SVGs (`tools/art/circles/`), 9 Ledger 3-beat strips (`textures/gui/`), 5 Holder item sprites+models (`textures/item/`, `models/item/`), implement `Step14Shapes.java` + `PlayerFormLayer` Cat/Penguin meshes + `LedgerEffects` wiring, and visually verify all 18 new moves on `:neoforge:runBenchClient`.
-  2. Practice arena ("Try before you pick") + Starter balance sheet JUnit test + Step 1.5 server readiness (Issue #22).
-- **Tests:** `:common:check` passed (`checkCommonImports`, `checkMagicLook`, all 20 schools `KitRules` + `MagicPersistenceTest` + `BenchTimelineTest`); `:neoforge:runGameTestServer` 62/62 passed (3.349 s) (2026-12-07).
+  1. Visually inspect rendered `moves-wide`, `moves-close`, and `moves-side` screenshots for all 18 Step 1.4 moves and polish anything that reads poorly.
+  2. Add Starter balance sheet JUnit test (`look-update.md`: within 15% of role median across all 40 starter moves), verify Try-before-you-pick / practice preview flow, and implement Step 1.5 server readiness (Issue #22).
+- **Tests:** `:common:check` passed (`checkCommonImports`, `checkMagicLook`, `Step14ShapesTest`, all 20 schools `KitRules` + `MagicPersistenceTest` + `BenchTimelineTest`); full build, 62 GameTests, and full 40-move NeoForge bench pending next run.
 - **Decisions and open questions:**
   - Local `/usr/bin/git` triggers Apple's Xcode license prompt; use `/Library/Developer/CommandLineTools/usr/bin/git`.
   - Updated `fairy-tail-reference.md` Bickslow (`seith_magic`) row to `✓` after confirming `Line Formation` and `X Formation` on `fairytail.fandom.com`.
