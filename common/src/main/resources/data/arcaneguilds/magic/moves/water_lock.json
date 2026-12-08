@@ -1,0 +1,20 @@
+{
+  "title": "Water Lock",
+  "school": "arcaneguilds:water",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 18,
+  "cooldown_ticks": 20,
+  "damage": 2,
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1,
+  "source": {
+    "character": "Juvia Lockser"
+  }
+}

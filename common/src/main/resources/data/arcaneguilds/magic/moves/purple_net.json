@@ -1,0 +1,20 @@
+{
+  "title": "Purple Net",
+  "school": "arcaneguilds:fire",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 19,
+  "cooldown_ticks": 20,
+  "damage": 5,
+  "range": 0,
+  "radius": 4,
+  "max_targets": 6,
+  "source": {
+    "character": "Macao Conbolt"
+  }
+}

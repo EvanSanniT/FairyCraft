@@ -57,17 +57,25 @@ public class LedgerTests {
         var target =
                 h.spawnWithNoFreeWill(
                         EntityType.CREEPER,
-                        new BlockPos(1, 2, m == Move.HEAVENS_WHEEL_BLUMENBLATT ? 5 : 6));
+                        // Purple Net reaches 4 blocks round the caster, so its foe stands closer.
+                        new BlockPos(1, 2, m == Move.HEAVENS_WHEEL_BLUMENBLATT ? 5 : m == Move.PURPLE_NET ? 3 : 6));
         target.setNoGravity(true);
         var feet = target.blockPosition();
         h.getLevel().setBlockAndUpdate(feet.below(), Blocks.STONE.defaultBlockState());
         p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
         float hp = target.getHealth();
-        Casting.input(p, "start");
-        Casting.input(p, "start");
+        // Step 1.2: each move has its own key (slot 1 = Z, slot 2 = X).
+        String start = Casting.slotMove(PlayerStore.INSTANCE.magic(p), 2) == m
+                        && Casting.slotMove(PlayerStore.INSTANCE.magic(p), 1) != m
+                ? "start2"
+                : "start1";
+        long cast = p.server.overworld().getGameTime();
+        Casting.input(p, start);
+        Casting.input(p, start);
         h.assertTrue(PlayerStore.INSTANCE.magic(p).mana() == 100, "No charge during tell");
         h.runAfterDelay(
-                m.tell + 13,
+                // Thunder Palace strikes after its orbs' warning.
+                m.tell() + 13 + (m == Move.THUNDER_PALACE ? Casting.PALACE_DELAY : 0),
                 () -> {
                     h.assertTrue(
                             target.getHealth() < hp,
@@ -80,9 +88,9 @@ public class LedgerTests {
                                     + target.position());
                     var d = PlayerStore.INSTANCE.magic(p);
                     h.assertTrue(
-                            d.mana() == 100 - m.cost
-                                    && d.ready > p.server.overworld().getGameTime(),
-                            m + " must pay once and share school cooldown");
+                            d.mana() == 100 - m.cost()
+                                    && d.readyAt(m) >= cast + m.tell() + m.cooldown(),
+                            m + " must pay once and start its own cooldown");
                     h.assertTrue(
                             h.getLevel().getBlockState(feet.below()).is(Blocks.STONE),
                             "Floor preserved");
@@ -97,7 +105,7 @@ public class LedgerTests {
         centre(h, p);
         p.setYRot(0);
         p.setXRot(0);
-        Casting.input(p, "start");
+        Casting.input(p, "start2");
         h.runAfterDelay(
                 10,
                 () -> {
@@ -212,7 +220,7 @@ public class LedgerTests {
         p.moveTo(p.getX(), p.getY() + 2, p.getZ());
         p.setOnGround(false);
         h.assertFalse(p.tryToStartFallFlying(), "No wings, no flight without an elytra");
-        Casting.input(p, "start");
+        Casting.input(p, "start2");
         h.runAfterDelay(
                 14,
                 () -> {
@@ -232,7 +240,8 @@ public class LedgerTests {
         mob.setNoGravity(true);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, mob.getBoundingBox().getCenter());
         float hp = mob.getHealth();
-        Casting.input(p, "start");
+        // Evan: the transformation is the second spell. X enters Satan Soul, Z fires Soul Extinctor.
+        Casting.input(p, "start2");
         h.runAfterDelay(
                 14,
                 () -> {
@@ -240,8 +249,8 @@ public class LedgerTests {
                     // The form burns a little Ethernano every tick on top of each cast's cost.
                     h.assertTrue(d.mana() <= 78 && d.mana() > 77 && mob.getHealth() == hp, "Entry has its own cost");
                     float before = d.mana();
-                    Casting.input(p, "start");
-                    Casting.input(p, "start");
+                    Casting.input(p, "start1");
+                    Casting.input(p, "start1");
                     h.runAfterDelay(
                             14,
                             () -> {
@@ -249,8 +258,8 @@ public class LedgerTests {
                                 h.assertTrue(
                                         spent >= 13 && spent < 13 + 3.5f && mob.getHealth() == hp - 8,
                                         "Finisher released exactly once (spent " + spent + ")");
-                                Casting.input(p, "start");
-                                Casting.input(p, "start");
+                                Casting.input(p, "start1");
+                                Casting.input(p, "start1");
                                 h.runAfterDelay(
                                         15,
                                         () -> {
@@ -280,8 +289,9 @@ public class LedgerTests {
         p.getInventory().setItem(1, ItemStack.EMPTY);
         ModNetwork.claim(p);
         ModNetwork.claim(p);
-        Casting.input(p, "start");
-        p.getInventory().selected = 1;
+        // Tornado Shot is slot 2. Either Guns focus fires it, so swap to a plain stack mid-tell.
+        Casting.input(p, "start2");
+        p.getInventory().selected = 2;
         h.runAfterDelay(
                 10,
                 () -> {
@@ -303,7 +313,7 @@ public class LedgerTests {
         centre(h, p);
         p.setYRot(0);
         p.setXRot(0);
-        Casting.input(p, "start");
+        Casting.input(p, "start2");
         h.runAfterDelay(10, () -> {
             Casting.input(p, "release");
             then.run();
@@ -343,26 +353,30 @@ public class LedgerTests {
     @GameTest(template = "empty", batch = "guard_end", skyAccess = true, timeoutTicks = 400)
     public static void shieldStandsUntilTwoHits(GameTestHelper h) {
         var holder = new ServerPlayer[1];
-        holder[0] = wallUp(h, () -> h.runAfterDelay(230, () -> {
-            var p = holder[0];
-            var area = p.getBoundingBox().inflate(6);
-            h.assertFalse(h.getLevel().getEntitiesOfClass(IceWallPart.class, area).isEmpty(),
-                    "Made ice has no timer: the solid wall is still there after 11 seconds");
-            h.assertTrue(PlayerStore.INSTANCE.magic(p).mana() >= 84,
-                    "Made ice costs Ethernano only when cast");
-            var at = p.position().add(.5, 1.05, 3.2);
-            for (int i = 0; i < 2; i++) {
-                var bolt = new Arrow(p.serverLevel(), at.x, at.y, at.z, new ItemStack(Items.ARROW), null);
-                bolt.setNoGravity(true);
-                bolt.setDeltaMovement(0, 0, -1.8);
-                p.serverLevel().addFreshEntity(bolt);
-            }
-            h.runAfterDelay(4, () -> {
-                h.assertTrue(h.getLevel().getEntitiesOfClass(IceWallPart.class, area).isEmpty(),
-                        "The second blocked hit shatters the wall");
-                h.succeed();
+        var cast = new float[1];
+        holder[0] = wallUp(h, () -> {
+            cast[0] = PlayerStore.INSTANCE.magic(holder[0]).mana();
+            h.runAfterDelay(230, () -> {
+                var p = holder[0];
+                var area = p.getBoundingBox().inflate(6);
+                h.assertFalse(h.getLevel().getEntitiesOfClass(IceWallPart.class, area).isEmpty(),
+                        "Made ice has no timer: the solid wall is still there after 11 seconds");
+                h.assertTrue(PlayerStore.INSTANCE.magic(p).mana() >= cast[0],
+                        "Made ice costs Ethernano only when cast");
+                var at = p.position().add(.5, 1.05, 3.2);
+                for (int i = 0; i < 2; i++) {
+                    var bolt = new Arrow(p.serverLevel(), at.x, at.y, at.z, new ItemStack(Items.ARROW), null);
+                    bolt.setNoGravity(true);
+                    bolt.setDeltaMovement(0, 0, -1.8);
+                    p.serverLevel().addFreshEntity(bolt);
+                }
+                h.runAfterDelay(4, () -> {
+                    h.assertTrue(h.getLevel().getEntitiesOfClass(IceWallPart.class, area).isEmpty(),
+                            "The second blocked hit shatters the wall");
+                    h.succeed();
+                });
             });
-        }));
+        });
     }
 
     @GameTest(template = "empty", batch = "guard_exit", skyAccess = true)
@@ -388,7 +402,7 @@ public class LedgerTests {
             mob.setNoGravity(true);
             foe.lookAt(EntityAnchorArgument.Anchor.EYES, mob.getBoundingBox().getCenter());
             float hp = mob.getHealth();
-            Casting.input(foe, "start");
+            Casting.input(foe, "start2");
             h.runAfterDelay(20, () -> {
                 h.assertTrue(mob.getHealth() == hp, "Water Slicer breaks on the ice wall, not the mob behind it");
                 h.assertTrue(PlayerStore.INSTANCE.magic(foe).mana() < 100, "The blocked cast was still paid for");
@@ -406,7 +420,7 @@ public class LedgerTests {
         var wall = h.absolutePos(new BlockPos(1, 3, 3));
         h.getLevel().setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
         h.getLevel().setBlockAndUpdate(wall.below(), Blocks.STONE.defaultBlockState());
-        Casting.input(p, "start");
+        Casting.input(p, "start2");
         h.runAfterDelay(
                 8,
                 () -> {
@@ -437,8 +451,8 @@ public class LedgerTests {
             foe.setNoGravity(true);
             foe.setNoAi(true);
         }
-        Casting.input(p, "start");
-        Casting.input(p, "start");
+        Casting.input(p, "start2");
+        Casting.input(p, "start2");
         h.runAfterDelay(
                 12,
                 () -> {
@@ -450,7 +464,7 @@ public class LedgerTests {
                     h.assertTrue(
                             outside.getHealth() == outside.getMaxHealth() && data.mana() == 130,
                             "Level ten preserves the lane and charges one cast");
-                    Casting.input(p, "start");
+                    Casting.input(p, "start2");
                     h.runAfterDelay(
                             8,
                             () -> {
@@ -489,7 +503,7 @@ public class LedgerTests {
         centre(h, p);
         p.setYRot(0);
         p.setXRot(0);
-        Casting.input(p, "start");
+        Casting.input(p, "start2");
         Casting.input(p, "release");
         var outer = p.position().add(1.25, 1.05, 3.2);
         var bolt =
@@ -536,6 +550,27 @@ public class LedgerTests {
         attack(h, School.EARTH, Move.IRON_ROCK_SPIKES);
     }
 
+    // Step 1.2: a single-target move (max_targets 1) hits only the nearest of two foes in its lane.
+    @GameTest(template = "empty", batch = "max_targets")
+    public static void singleTargetHitsOnlyTheNearest(GameTestHelper h) {
+        var p = mage(h, School.WIND);
+        var near = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 4));
+        var far = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 6));
+        for (var foe : java.util.List.of(near, far)) {
+            foe.setNoGravity(true);
+            foe.setNoAi(true);
+        }
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, far.getBoundingBox().getCenter());
+        Casting.input(p, "start1");
+        h.runAfterDelay(
+                Move.STORM_SHRED.tell() + 14,
+                () -> {
+                    h.assertTrue(near.getHealth() < near.getMaxHealth(), "The nearest foe is hit");
+                    h.assertTrue(far.getHealth() == far.getMaxHealth(), "A single-target move stops at one foe");
+                    h.succeed();
+                });
+    }
+
     @GameTest(template = "empty", batch = "heavens_wheel_blumenblatt")
     public static void heavens_wheel_blumenblatt(GameTestHelper h) {
         attack(h, School.SWORD_MAGIC, Move.HEAVENS_WHEEL_BLUMENBLATT);
@@ -554,5 +589,136 @@ public class LedgerTests {
     @GameTest(template = "empty", batch = "homing_shot")
     public static void homing_shot(GameTestHelper h) {
         attack(h, School.GUNS_MAGIC, Move.HOMING_SHOT);
+    }
+
+    // ---- Step 1.3: the second move of every school ----
+
+    @GameTest(template = "empty", batch = "ice_make_lance")
+    public static void ice_make_lance(GameTestHelper h) {
+        attack(h, School.ICE_MAKE, Move.ICE_MAKE_LANCE);
+    }
+
+    @GameTest(template = "empty", batch = "water_lock")
+    public static void water_lock(GameTestHelper h) {
+        attack(h, School.WATER, Move.WATER_LOCK);
+    }
+
+    @GameTest(template = "empty", batch = "purple_net")
+    public static void purple_net(GameTestHelper h) {
+        attack(h, School.FIRE, Move.PURPLE_NET);
+    }
+
+    @GameTest(template = "empty", batch = "thunder_palace")
+    public static void thunder_palace(GameTestHelper h) {
+        attack(h, School.LIGHTNING, Move.THUNDER_PALACE);
+    }
+
+    @GameTest(template = "empty", batch = "black_wing_moon_flash")
+    public static void black_wing_moon_flash(GameTestHelper h) {
+        attack(h, School.SWORD_MAGIC, Move.BLACK_WING_MOON_FLASH);
+    }
+
+    @GameTest(template = "empty", batch = "explosion_cards")
+    public static void explosion_cards(GameTestHelper h) {
+        attack(h, School.CARD_MAGIC, Move.EXPLOSION_CARDS);
+    }
+
+    // Water Lock holds a foe and hurts it once a second for three seconds, then lets go.
+    @GameTest(template = "empty", batch = "water_lock_hold", timeoutTicks = 200)
+    public static void waterLockHurtsEverySecond(GameTestHelper h) {
+        var p = mage(h, School.WATER);
+        var mob = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 5));
+        mob.setNoGravity(true);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, mob.getBoundingBox().getCenter());
+        float hp = mob.getHealth();
+        Casting.input(p, "start1");
+        h.runAfterDelay(
+                Move.WATER_LOCK.tell() + 3,
+                () -> {
+                    float first = hp - mob.getHealth();
+                    h.assertTrue(first > 0, "The sphere hurts as it closes");
+                    h.runAfterDelay(
+                            Casting.WATER_LOCK_TICKS + 5,
+                            () -> {
+                                float lost = hp - mob.getHealth();
+                                h.assertTrue(lost > first * 2.5f, "Three hits in three seconds: lost " + lost
+                                        + " after a first hit of " + first);
+                                h.succeed();
+                            });
+                });
+    }
+
+    // Storm Mail: arrows and other projectiles lose 40%, melee attackers are thrown back, and the
+    // wearer's own punches hit 15% harder.
+    @GameTest(template = "empty", batch = "storm_mail")
+    public static void stormMailTurnsProjectilesAndThrowsBack(GameTestHelper h) {
+        var p = mage(h, School.WIND);
+        var zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 3));
+        zombie.setNoGravity(true);
+        Casting.input(p, "start2");
+        h.runAfterDelay(
+                Move.STORM_MAIL.tell() + 2,
+                () -> {
+                    float shot = Casting.punch(p, p.damageSources().mobProjectile(zombie, zombie), 10);
+                    h.assertTrue(Math.abs(shot - 6) < .01, "Projectiles lose 40%: " + shot);
+                    Vec3 before = zombie.getDeltaMovement();
+                    float melee = Casting.punch(p, p.damageSources().mobAttack(zombie), 10);
+                    h.assertTrue(melee == 10, "Melee is not reduced by Storm Mail");
+                    h.assertTrue(zombie.getDeltaMovement().distanceTo(before) > .1, "The attacker is thrown back");
+                    h.assertTrue(PlayerStore.INSTANCE.magic(p).mana() == 100 - Move.STORM_MAIL.cost(),
+                            "Storm Mail costs once");
+                    h.succeed();
+                });
+    }
+
+    // Beast Soul: Lizardman halves melee damage, cuts the rest by a quarter and bites back.
+    @GameTest(template = "empty", batch = "lizardman")
+    public static void lizardmanShrugsOffBlows(GameTestHelper h) {
+        var p = mage(h, School.BEAST);
+        var zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 3));
+        zombie.setNoGravity(true);
+        float hp = zombie.getHealth();
+        Casting.input(p, "start2");
+        h.runAfterDelay(
+                Move.BEAST_SOUL_LIZARDMAN.tell() + 2,
+                () -> {
+                    h.assertTrue(Casting.inForm(p, Move.BEAST_SOUL_LIZARDMAN), "Lizardman is a form");
+                    float melee = Casting.punch(p, p.damageSources().mobAttack(zombie), 10);
+                    h.assertTrue(Math.abs(melee - 5) < .01, "Melee halved: " + melee);
+                    h.assertTrue(zombie.getHealth() < hp, "The scales bite back");
+                    float magic = Casting.punch(p, p.damageSources().magic(), 8);
+                    h.assertTrue(Math.abs(magic - 6) < .01, "Other damage cut by a quarter: " + magic);
+                    // Iron Bull, the other move, swaps the form (after the 6-tick gap between casts).
+                    h.runAfterDelay(MagicData.CAST_GAP, () -> Casting.input(p, "start1"));
+                    h.runAfterDelay(
+                            MagicData.CAST_GAP + Move.BEAST_ARM_IRON_BULL.tell() + 2,
+                            () -> {
+                                h.assertTrue(Casting.inForm(p, Move.BEAST_ARM_IRON_BULL), "Swapped to Iron Bull");
+                                h.succeed();
+                            });
+                });
+    }
+
+    // Iron Rock Wall: solid stone columns rise in front of the mage (never blocks) and go after 6 s.
+    @GameTest(template = "empty", batch = "rock_wall", skyAccess = true, timeoutTicks = 220)
+    public static void rockWallStandsThenCrumbles(GameTestHelper h) {
+        var p = mage(h, School.EARTH);
+        centre(h, p);
+        p.setYRot(0);
+        Casting.input(p, "start2");
+        h.runAfterDelay(
+                Move.IRON_ROCK_WALL.tell() + 2,
+                () -> {
+                    var parts = h.getLevel().getEntities(ModRegistry.ROCK_WALL.get(),
+                            p.getBoundingBox().inflate(6), e -> true);
+                    h.assertTrue(parts.size() >= 5, "Solid columns along the wall: " + parts.size());
+                    h.runAfterDelay(
+                            Casting.ROCK_WALL_TICKS + 4,
+                            () -> {
+                                h.assertTrue(h.getLevel().getEntities(ModRegistry.ROCK_WALL.get(),
+                                        p.getBoundingBox().inflate(6), e -> true).isEmpty(), "The wall goes");
+                                h.succeed();
+                            });
+                });
     }
 }

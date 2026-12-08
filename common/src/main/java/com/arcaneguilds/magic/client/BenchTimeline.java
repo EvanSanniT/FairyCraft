@@ -16,6 +16,13 @@ final class BenchTimeline {
             case STORM_SHRED -> 21;
             case TORNADO_SHOT -> com.arcaneguilds.magic.SpellGeometry.TORNADO_TICKS + 3;
             case HOMING_SHOT -> com.arcaneguilds.magic.SpellGeometry.HOMING_TICKS + 3;
+            case WATER_LOCK -> com.arcaneguilds.magic.Casting.WATER_LOCK_TICKS;
+            case PURPLE_NET -> com.arcaneguilds.magic.Casting.NET_TICKS;
+            case STORM_MAIL -> com.arcaneguilds.magic.Casting.MAIL_TICKS;
+            case THUNDER_PALACE -> com.arcaneguilds.magic.Casting.PALACE_DELAY + 12;
+            case IRON_ROCK_WALL -> com.arcaneguilds.magic.Casting.ROCK_WALL_TICKS;
+            case BLACK_WING_MOON_FLASH -> 14;
+            case BEAST_SOUL_LIZARDMAN -> 120;
             default -> 10;
         };
     }

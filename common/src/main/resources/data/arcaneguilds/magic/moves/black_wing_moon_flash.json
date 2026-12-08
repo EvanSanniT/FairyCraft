@@ -1,0 +1,21 @@
+{
+  "title": "Black Wing: Moon Flash",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 4
+  },
+  "cost": 18,
+  "cooldown_ticks": 20,
+  "damage": 7,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 1,
+  "requires_item": "arcaneguilds:heavens_wheel_blade",
+  "source": {
+    "character": "Erza Scarlet"
+  }
+}

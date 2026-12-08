@@ -57,11 +57,28 @@ public final class IceWallPart extends Entity {
         return parts;
     }
 
+    /**
+     * Raises the solid columns of any upright magic wall {@code 2 * radius} wide whose bottom
+     * centre is {@code base}, facing {@code normal} (Iron Rock Wall uses the 3-tall type).
+     */
+    static List<IceWallPart> raise(ServerLevel level, EntityType<IceWallPart> type, Vec3 base, Vec3 normal,
+                                   double radius) {
+        Vec3 side = new Vec3(-normal.z, 0, normal.x);
+        var parts = new ArrayList<IceWallPart>();
+        for (double x : SpellGeometry.columnOffsets(radius, SIZE, STEP)) {
+            Vec3 at = base.add(side.scale(x));
+            var part = new IceWallPart(type, level);
+            part.moveTo(at.x, at.y, at.z, 0, 0);
+            if (level.addFreshEntity(part)) parts.add(part);
+        }
+        return parts;
+    }
+
     @Override
     public void tick() {
-        // The wall has no timer (it stands until it breaks or its caster casts again), so a column
-        // lives as long as its wall; one left behind by a lost wall removes itself.
-        if (!level().isClientSide && tickCount % CHECK == 0 && !Casting.holds(this)) discard();
+        // Walls have no fixed life here (the ice wall stands until it breaks or its caster casts
+        // again), so a column lives as long as its wall; one left behind removes itself.
+        if (!level().isClientSide && tickCount % CHECK == 0 && !Casting.standing(this)) discard();
     }
 
     @Override

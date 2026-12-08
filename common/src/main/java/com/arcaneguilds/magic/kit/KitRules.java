@@ -1,0 +1,53 @@
+package com.arcaneguilds.magic.kit;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The two-move kit rule (plan section 4.2). A school that breaks it is disabled with a log line;
+ * the server never crashes over bad data.
+ */
+public final class KitRules {
+    private KitRules() {}
+
+    /** Every way the school breaks the rule, in plain words; empty when it passes. */
+    /** Starter moves recharge in 1 second at most (Evan, 2026-12-07); Ethernano cost limits spam. */
+    public static final int MAX_STARTER_COOLDOWN = 20;
+
+    public static List<String> validate(SchoolDef school, Map<String, MoveDef> moves) {
+        List<String> problems = new ArrayList<>();
+        if (school.path() == null) problems.add("path must be caster, holder or transformation");
+        var ids = school.starterMoves();
+        if (ids.size() != 2) problems.add("needs exactly 2 starter moves, has " + ids.size());
+        for (int i = 0; i < ids.size(); i++) {
+            MoveDef m = moves.get(ids.get(i));
+            if (m == null) {
+                problems.add("starter " + ids.get(i) + " is not a known move");
+                continue;
+            }
+            int slot = i + 1;
+            if (m.slot() != slot) problems.add(m.id() + " is listed in slot " + slot + " but says slot " + m.slot());
+            if (!school.id().equals(m.school())) problems.add(m.id() + " belongs to " + m.school());
+            if (slot == 1 && (m.role() != MoveRole.SINGLE_TARGET || m.maxTargets() != 1))
+                problems.add(m.id() + " in slot 1 must be single_target with max_targets 1");
+            if (slot == 2) {
+                boolean aoe = m.role() == MoveRole.AOE && m.maxTargets() >= 3 && m.radius() > 0;
+                boolean guard = m.role() == MoveRole.DEFENSIVE && m.shape() != null && m.shape().defensive();
+                if (!aoe && !guard)
+                    problems.add(m.id() + " in slot 2 must be aoe (max_targets >= 3 and a radius or width) "
+                            + "or defensive (shield, wall or armor)");
+            }
+            if (m.cooldownTicks() > MAX_STARTER_COOLDOWN)
+                problems.add(m.id() + " cooldown must be at most " + MAX_STARTER_COOLDOWN + " ticks (1 s) for a starter move");
+            if (school.path() == SchoolDef.Path.HOLDER && !m.needsItem())
+                problems.add(m.id() + " is a Holder move and must name requires_item");
+            if (school.path() == SchoolDef.Path.CASTER && m.needsItem())
+                problems.add(m.id() + " is a Caster move and must not need an item");
+            if (school.path() == SchoolDef.Path.TRANSFORMATION && (m.form() == null || m.form().isEmpty()))
+                problems.add(m.id() + " is a Transformation move and must name a form");
+        }
+        if (ids.size() == 2 && ids.get(0).equals(ids.get(1))) problems.add("the two starters are the same move");
+        return problems;
+    }
+}

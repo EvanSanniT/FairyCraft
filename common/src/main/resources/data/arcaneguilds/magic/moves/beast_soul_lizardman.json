@@ -1,0 +1,21 @@
+{
+  "title": "Beast Soul: Lizardman",
+  "school": "arcaneguilds:beast",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 20,
+  "cooldown_ticks": 20,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:lizardman",
+  "source": {
+    "character": "Elfman Strauss"
+  }
+}
