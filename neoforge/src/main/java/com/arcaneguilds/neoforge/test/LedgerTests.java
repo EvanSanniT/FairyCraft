@@ -916,7 +916,7 @@ public class LedgerTests {
                 });
     }
 
-    @GameTest(template = "empty", batch = "step14_practice_arena", timeoutTicks = 120)
+    @GameTest(template = "empty", batch = "step14_practice_arena", timeoutTicks = 200)
     public static void tryBeforeYouPickCastsAndCleansUp(GameTestHelper h) {
         var p = MagicTrainingTests.survivalPlayer(h);
         Vec3 homePos = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 1)));
@@ -930,17 +930,28 @@ public class LedgerTests {
             if (PracticeArena.isPracticeItem(p.getInventory().getItem(s))) hasTrialKey = true;
         }
         h.assertTrue(hasTrialKey, "Trial granted temporary Celestial keys");
-        Casting.input(p, "start1");
-        h.runAfterDelay(
-                Move.OPEN_GATE_LEO.tell() + 4,
-                () -> {
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(
+                        PracticeArena.dummy(p) instanceof net.minecraft.world.entity.animal.IronGolem g && g.isAlive(),
+                        "Practice arena spawned dummy: " + PracticeArena.debug(p)))
+                .thenExecute(() -> {
+                    var dummy = PracticeArena.dummy(p);
+                    p.lookAt(EntityAnchorArgument.Anchor.EYES, dummy.getBoundingBox().getCenter());
+                    Casting.input(p, "start1");
+                })
+                .thenIdle(Move.OPEN_GATE_LEO.tell() + 12)
+                .thenExecute(() -> {
                     var dummies = p.serverLevel().getEntitiesOfClass(
-                            net.minecraft.world.entity.monster.Husk.class,
+                            net.minecraft.world.entity.animal.IronGolem.class,
                             p.getBoundingBox().inflate(24),
                             PracticeArena::isDummy);
-                    h.assertTrue(dummies.size() == 1, "Practice arena spawned one dummy");
-                    h.assertTrue(dummies.getFirst().getHealth() < 100f,
-                            "Trial spell hit practice dummy");
+                    h.assertTrue(dummies.size() == 1,
+                            "Practice arena spawned one dummy, found " + dummies.size()
+                                    + " in " + p.serverLevel().dimension().location());
+                    var dummy = dummies.getFirst();
+                    h.assertTrue(dummy.getHealth() < 100f,
+                            "Trial spell hit practice dummy: hp=" + dummy.getHealth()
+                                    + " mana=" + Casting.state(p).mana());
                     PracticeArena.enter(p, School.SOLID_SCRIPT);
                     PracticeArena.leave(p);
                     h.assertTrue(!PracticeArena.active(p), "Leave ended trial session");

@@ -16,7 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
@@ -50,6 +50,7 @@ public final class PracticeArena {
         final int lane;
         final ResourceKey<Level> arenaDim;
         final BlockPos base;
+        final long enteredAt;
         School school;
         MagicData data;
         UUID dummyId;
@@ -57,7 +58,7 @@ public final class PracticeArena {
         boolean transferring;
 
         Session(UUID player, ResourceKey<Level> backDim, Vec3 backPos, float yaw, float pitch,
-                int lane, ResourceKey<Level> arenaDim, BlockPos base, School school, MagicData data) {
+                int lane, ResourceKey<Level> arenaDim, BlockPos base, long enteredAt, School school, MagicData data) {
             this.player = player;
             this.backDim = backDim;
             this.backPos = backPos;
@@ -66,6 +67,7 @@ public final class PracticeArena {
             this.lane = lane;
             this.arenaDim = arenaDim;
             this.base = base;
+            this.enteredAt = enteredAt;
             this.school = school;
             this.data = data;
         }
@@ -87,6 +89,24 @@ public final class PracticeArena {
 
     public static boolean isDummy(Entity entity) {
         return entity != null && entity.getTags().contains(DUMMY_TAG);
+    }
+
+    public static Entity dummy(ServerPlayer p) {
+        Session s = SESSIONS.get(p.getUUID());
+        if (s == null || s.dummyId == null) return null;
+        ServerLevel arena = p.server.getLevel(s.arenaDim);
+        return arena == null ? null : arena.getEntity(s.dummyId);
+    }
+
+    public static String debug(ServerPlayer p) {
+        Session s = SESSIONS.get(p.getUUID());
+        if (s == null) return "no_session";
+        ServerLevel arena = p.server.getLevel(s.arenaDim);
+        BlockPos dpos = s.base.offset(0, 1, 10);
+        return "dummyId=" + s.dummyId
+                + " ticking=" + (arena != null && arena.isPositionEntityTicking(dpos))
+                + " loaded=" + (arena != null && arena.isLoaded(dpos))
+                + " tickCount=" + (arena == null ? -1 : arena.getGameTime());
     }
 
     public static boolean inArena(net.minecraft.world.level.LevelAccessor level, BlockPos pos) {
@@ -125,14 +145,18 @@ public final class PracticeArena {
         trial.revision = persistent.revision;
 
         Session session = new Session(p.getUUID(), backDim, backPos, yaw, pitch, lane,
-                arena.dimension(), base, school, trial);
+                arena.dimension(), base, p.server.overworld().getGameTime(), school, trial);
         if (existing != null) discardDummy(arena, existing);
         SESSIONS.put(p.getUUID(), session);
 
         Casting.clear(p);
         stripPracticeItems(p);
+        if (existing == null) forceDeck(arena, base, true);
+        int minCx = ((base.getX() - 8) >> 4) - 2, maxCx = ((base.getX() + 8) >> 4) + 2;
+        int minCz = ((base.getZ() - 5) >> 4) - 2, maxCz = ((base.getZ() + 27) >> 4) + 2;
+        for (int cx = minCx; cx <= maxCx; cx++)
+            for (int cz = minCz; cz <= maxCz; cz++) arena.getChunk(cx, cz);
         buildDeck(arena, base);
-        spawnDummy(arena, session);
         giveTrialFoci(p, school, trial.revision);
 
         session.transferring = true;
@@ -142,6 +166,7 @@ public final class PracticeArena {
             session.transferring = false;
         }
         p.fallDistance = 0;
+        spawnDummy(arena, session);
         ModNetwork.sync(p);
 
         Move m1 = Casting.slotMove(trial, 1), m2 = Casting.slotMove(trial, 2);
@@ -157,7 +182,10 @@ public final class PracticeArena {
         if (s == null) return;
         Casting.clear(p);
         ServerLevel arena = p.server.getLevel(s.arenaDim);
-        if (arena != null) discardDummy(arena, s);
+        if (arena != null) {
+            discardDummy(arena, s);
+            forceDeck(arena, s.base, false);
+        }
         ServerLevel back = p.server.getLevel(s.backDim);
         if (back == null) back = p.server.overworld();
         s.transferring = true;
@@ -212,24 +240,32 @@ public final class PracticeArena {
                 }
                 p.fallDistance = 0;
             }
+            if (!arena.isPositionEntityTicking(s.base.offset(0, 1, 10))) continue;
             Entity dummy = s.dummyId == null ? null : arena.getEntity(s.dummyId);
-            if (!(dummy instanceof Husk husk) || !husk.isAlive()) {
+            if (!(dummy instanceof IronGolem golem) || !golem.isAlive()) {
+                discardDummy(arena, s);
                 spawnDummy(arena, s);
             } else {
-                if (husk.hurtTime > 0) s.lastDummyHurt = gameTime;
-                if (husk.getHealth() < 15f || gameTime - s.lastDummyHurt >= 30 && husk.getHealth() < husk.getMaxHealth()) {
-                    husk.setHealth(husk.getMaxHealth());
-                    husk.clearFire();
+                if (golem.hurtTime > 0) s.lastDummyHurt = gameTime;
+                if (golem.getHealth() < 15f || gameTime - s.lastDummyHurt >= 30 && golem.getHealth() < golem.getMaxHealth()) {
+                    golem.setHealth(golem.getMaxHealth());
+                    golem.clearFire();
                 }
                 double targetX = s.base.getX() + 0.5, targetY = s.base.getY() + 1.0, targetZ = s.base.getZ() + 10.5;
                 if (gameTime - s.lastDummyHurt >= 30
-                        && husk.position().distanceToSqr(targetX, targetY, targetZ) > 0.25) {
-                    husk.teleportTo(targetX, targetY, targetZ);
-                    husk.setDeltaMovement(Vec3.ZERO);
+                        && golem.position().distanceToSqr(targetX, targetY, targetZ) > 0.25) {
+                    golem.teleportTo(targetX, targetY, targetZ);
+                    golem.setDeltaMovement(Vec3.ZERO);
                 }
-                husk.fallDistance = 0;
+                golem.fallDistance = 0;
             }
         }
+    }
+
+    private static void forceDeck(ServerLevel arena, BlockPos base, boolean forced) {
+        for (int cx = (base.getX() - 8) >> 4; cx <= (base.getX() + 8) >> 4; cx++)
+            for (int cz = (base.getZ() - 5) >> 4; cz <= (base.getZ() + 27) >> 4; cz++)
+                arena.setChunkForced(cx, cz, forced);
     }
 
     private static void discardDummy(ServerLevel arena, Session s) {
@@ -240,7 +276,7 @@ public final class PracticeArena {
     }
 
     private static void spawnDummy(ServerLevel arena, Session s) {
-        Husk dummy = EntityType.HUSK.create(arena);
+        IronGolem dummy = EntityType.IRON_GOLEM.create(arena);
         if (dummy == null) return;
         double x = s.base.getX() + 0.5, y = s.base.getY() + 1.0, z = s.base.getZ() + 10.5;
         dummy.moveTo(x, y, z, 180f, 0f);
