@@ -230,7 +230,14 @@ Pool moves for later waves: Sensory Link, Three Spread Sensory Link (signature),
   7. Write each school JSON (`"path": "misc"`) and its 2 move JSONs, using only existing behaviors where possible. High Speed fits `dash` + `strike`; Teleport fits `dash` (blink) + `strike`; Titan fits `strike` (giant fist) + `burst` (stomp), scaling the caster's model while the move plays; Sensory Link fits `bind` (link: damage to one target is shared to linked foes) + `rain`. If a new behavior is truly needed, add it once in a reusable form (for example `blink` with a parameter for range).
   8. VFX spec rows for the 8 moves, then FX presets (reuse and tint first).
   9. GameTests per move; add the four schools to the pick screen, Practice Arena and balance sheet.
-- **Tests:** behavior JUnit tests, all starter GameTests unchanged, 8 new GameTests, balance sheet within 15% of role targets.
+**Part C: combat feel (Evan approved all four, Dec 8 2026 20:15 UTC)**
+
+  10. **Element advantage in clashes.** Moves get `element` (part A). When two `SpellShot`s clash within 25% of each other's damage, the element decides: water > fire, fire > ice, ice > water, lightning > water (table in `magic/kit/Elements.java`, data-driven so later elements slot in). Advantage counts as +50% damage for the clash only. No advantage = old rule (equal bursts, stronger continues weakened).
+  11. **Clash struggles.** A head-on clash (shots meeting within 30° of opposite) opens a 10-tick struggle: both shots freeze at the meeting point, a 3-tick hit pause and both casters' seals flare (`clash` fx phase, plus a new `struggle` phase). Each recast of a move by either caster during the window adds that move's damage to their side (costs Ethernano as normal). Highest side wins and its shot continues with the difference; a tie bursts both. Server-only logic; works on mobs that never recast.
+  12. **Break free from traps.** Pinned players (Water Lock, Purple Net, Gravity Change) can turn and cast but not move. Pressing jump while pinned spends 15 Ethernano to break free early (cooldown 2 s, shows a `breakfree` fx burst). Mobs can't break free. Damage-over-time holds stop when broken.
+  13. **Rainbow signatures.** Every magic's rank-B signature move uses `fx.tint: "rainbow"` (built in step 2.0) as an outer accent on its own palette, so everyone recognises a signature. `KitRules` checks that each school has at most one rainbow move and that it is the signature.
+
+- **Tests:** behavior JUnit tests, all starter GameTests unchanged, 8 new GameTests, GameTests for element wins, a struggle won by recasting, a trapped player breaking free (and a mob that can't), balance sheet within 15% of role targets.
 - **Acceptance:** `Move.java` is gone; adding a move needs only JSON, lang and (optionally) a preset; the 4 Misc magics are pickable, pass `KitRules` and look right in bench screenshots on both loaders; 0.8.5 saves load.
 
 ### Step 2.2: levels, ranks and XP
