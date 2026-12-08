@@ -10,18 +10,31 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 
 /**
  * The two-slot spell HUD (style guide section 8), right of the hotbar: each slot shows the move's
  * school seal, a radial cooldown sweep in the school's edge colour, its Ethernano cost and a short
  * flash when it comes off cooldown; the slot your cast key fires is outlined and labelled with the
- * key. A slim Ethernano bar sits above, school-coloured with a moving shimmer, flashing red when a
- * cast fails for lack of Ethernano. An empty slot shows a dim padlock.
+ * key. A slim Ethernano bar sits above, after a "Mana:" label, school-coloured with a moving shimmer,
+ * flashing red when a cast fails for lack of Ethernano. An empty slot shows a dim padlock.
+ *
+ * <p>The Fiore Combat mod in the same pack draws its "Stam:" row with this exact shape (label at the
+ * slot column, bar {@link #LABEL_W} px in) one row higher, so stamina stacks over mana. Keep
+ * {@link #BAR_RISE} and {@link #LABEL_W} in step with it if this row moves.
  */
 final class SpellHud {
     private SpellHud() {}
 
     static final int SLOT = 22, GAP = 2, SEAL_TILE = 128, SEAL_SHEET = 1024;
+    /**
+     * The mana row sits this far above the slots, so its label clears the picked slot's 2 px gold
+     * frame: bar top at screen bottom − 31, label 2 px higher.
+     */
+    static final int BAR_RISE = 8;
+    /** Width of the label column; the bar starts after it. */
+    static final int LABEL_W = 30;
+    private static final Component MANA_LABEL = Component.translatable("hud.arcaneguilds.mana");
     private static long failUntil, flashUntil;
 
     /** A cast of yours fizzled for lack of Ethernano or cooldown. */
@@ -80,7 +93,8 @@ final class SpellHud {
                         keys[i], now);
             }
         }
-        bar(g, x, y - 5, SLOT * 2 + GAP, mana, max, fx, now);
+        g.drawString(mc.font, MANA_LABEL, x, y - BAR_RISE - 2, 0xFFA6E5EC, true);
+        bar(g, x + LABEL_W, y - BAR_RISE, SLOT * 2 + GAP, mana, max, fx, now);
     }
 
     private static final long[] flashes = new long[2];

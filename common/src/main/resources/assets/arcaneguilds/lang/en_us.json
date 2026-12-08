@@ -17,6 +17,7 @@
   "item.arcaneguilds.dragon_lacrima": "Dragon Lacrima",
   "block.arcaneguilds.request_board": "Guild Request Board",
   "key.categories.arcaneguilds": "Arcane Guilds",
+  "hud.arcaneguilds.mana": "Mana:",
   "message.arcaneguilds.guild.bad_name": "Guild names must be 3-16 letters, numbers or _.",
   "message.arcaneguilds.guild.already_in": "You are already in a guild. Use /guild leave first.",
   "message.arcaneguilds.guild.taken": "A guild with that name already exists.",
