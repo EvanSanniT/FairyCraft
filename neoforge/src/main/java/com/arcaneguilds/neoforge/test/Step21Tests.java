@@ -344,7 +344,8 @@ public class Step21Tests {
 
             Vec3 playerStart = trappedPlayer.position();
             float manaBeforeBreak = PlayerStore.INSTANCE.magic(trappedPlayer).mana();
-            Casting.input(trappedPlayer, "break_free");
+            // The jump key sends the "break_free" intent, which ModNetwork routes to Casting.breakFree.
+            h.assertTrue(Casting.breakFree(trappedPlayer), "Break-free accepted while pinned");
             h.assertFalse(Casting.isPinned(trappedPlayer), "Jump break_free immediately freed pinned player");
             h.assertTrue(Math.abs(PlayerStore.INSTANCE.magic(trappedPlayer).mana() - (manaBeforeBreak - Casting.BREAK_FREE_COST)) < 0.1f,
                     "Break-free spent 15 Ethernano");
