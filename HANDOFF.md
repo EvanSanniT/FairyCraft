@@ -13,12 +13,12 @@
 - **GameTests** `neoforge/.../test/ServerTests.java` (batch `server-settings`): PvP needs server pvp + rule + config; multipliers; turned-off school can't cast; build check leaves test players alone.
 
 ## In progress
-- CI on 25d9c35/b26d233: build green on both loaders; all GameTests pass except `turnedOffSchoolCannotCast`, a real bug: School.id is `arcaneguilds:fire` but the config keys schools by bare name. Fixed with `ServerSettings.key(School)`; re-running.
+- Nothing half-done. CI green on 517f6cd (build both loaders, all JUnit, all NeoForge GameTests incl. the 4 new `ServerTests`). The bug CI caught: `School.id` is `arcaneguilds:fire`, so the config keys schools by bare name via `ServerSettings.key(School)`.
 
 ## Next
-1. Fix whatever CI finds. Then smoke-test (needs a real machine): each loader's dedicated server from the start script, two clients casting at each other with PvP on, a mismatched client getting the message, `backup.sh` + restore.
-2. Root `README.md`: short server/config section pointing to `server/README.md` (controls there are already Shift+scroll / R / V / K).
-3. Report to Evan (AGENTS.md section 7). Only with his yes: delete this HANDOFF, merge to `main`, bump `mod_version` to 0.8.3, run Actions → Release.
+1. **Real-machine smoke test (Phase 1 gate, needs Evan/Brad):** each loader's dedicated server from `server/start-*.sh`, two clients cast at each other with PvP on, `/gamerule arcaneguildsMagicPvP false` stops it, a 0.8.2 client gets the "This server runs FairyCraft ..." message, `backup.sh` then restore.
+2. Report to Evan (done in chat, Dec 8). Only with his yes: delete this HANDOFF, merge to `main`, bump `mod_version` to 0.8.3, run Actions → Release (the Server ZIP now carries `server/`).
+3. Not done (optional): root README server section beyond the existing "Hosting a server" link.
 
 ## Plan vs current `main` alignment (`AGENTS.md` wins where docs differ)
 - **CI & Releases:** `.github/workflows/ci.yml` (`build`, `gametest` on `server/**`, `bench` on `magic/**` + PRs) and `.github/workflows/release.yml` already exist, and `AGENTS.md` specifies `releases/` is committed by `Actions → Release` — do **not** gitignore `releases/` or replace CI with a conflicting workflow.
