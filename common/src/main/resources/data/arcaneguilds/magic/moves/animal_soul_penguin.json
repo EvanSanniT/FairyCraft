@@ -1,0 +1,21 @@
+{
+  "title": "Animal Soul: Penguin",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 19,
+  "cooldown_ticks": 20,
+  "damage": 6,
+  "range": 0,
+  "radius": 3.0,
+  "max_targets": 6,
+  "form": "arcaneguilds:animal_soul_penguin",
+  "source": {
+    "character": "Lisanna Strauss"
+  }
+}

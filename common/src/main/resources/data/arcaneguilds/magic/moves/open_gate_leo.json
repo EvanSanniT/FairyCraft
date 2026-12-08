@@ -1,0 +1,21 @@
+{
+  "title": "Open Gate of the Lion: Leo",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "summon",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 18,
+  "cooldown_ticks": 20,
+  "damage": 6,
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1,
+  "requires_item": "arcaneguilds:celestial_key_leo",
+  "source": {
+    "character": "Lucy Heartfilia"
+  }
+}

@@ -75,10 +75,21 @@ public final class Materials {
     public static final Material DEMON = new Material("demon", Tile.DEMON, 0x9046BC, 0x3E1158, 0xF8C8FF, 1f, .03f);
     public static final Material RUNE = new Material("rune", Tile.RUNE, 0xE8D7FF, 0x8E44AD, 0xE8D7FF, 1f, .02f);
     /** Beast Soul: Lizardman's green-brown scales (step 1.3), on the earth texture. */
-    public static final Material LIZARD = new Material("lizard", Tile.EARTH, 0x8FAE55, 0x3E5A26, 0xD8E8A0, 1f, .03f);
+    public static final Material LIZARD = new Material("lizard", Tile.EARTH, 0x8FAE55, 0x4A6B2D, 0xD8E8A0, 1f, .016f);
+    /** Step 1.4 starter school materials (palette tones from visual-style-guide section 3). */
+    public static final Material CELESTIAL = new Material("celestial", Tile.FLARE, 0xF4D03F, 0x1F3A93, 0xFFF8E1, 1f, .022f);
+    public static final Material SCRIPT_BLUE = new Material("script_blue", Tile.RUNE, 0x5DADE2, 0x1B2631, 0xFFFFFF, .92f, .02f);
+    public static final Material ANIMAL = new Material("animal", Tile.FUR, 0xF5B7B1, 0x6E2C00, 0xFFFFFF, 1f, .022f);
+    public static final Material PENGUIN = new Material("penguin", Tile.FUR, 0x2C3E50, 0x141B24, 0xFFFFFF, 1f, .024f);
+    public static final Material SEITH = new Material("seith", Tile.DEMON, 0x1ABC9C, 0x0B3D2E, 0xD4FFE9, 1f, .022f);
+    public static final Material EDOLAS = new Material("edolas", Tile.RUNE, 0x9B59B6, 0x3D4652, 0xF2F3F4, 1f, .022f);
+    public static final Material LYON_ICE = new Material("lyon_ice", Tile.ICE, 0xA9CCE3, 0x2E4053, 0xF0FBFF, .9f, .024f);
+    public static final Material GRAVITY = new Material("gravity", Tile.DEMON, 0x7D3C98, 0x160926, 0xF5EEF8, 1f, .024f);
+    public static final Material STAR = new Material("star", Tile.FLARE, 0xD6EAF8, 0x1B3568, 0xFFFFFF, 1f, .022f);
 
     public static final Material[] ALL = {
-        ICE, ICE_GLASS, WATER, PURPLE_FLAME, WIND, LIGHTNING, EARTH, STEEL, CARD, GUN, BEAST, IRON, DEMON, RUNE, LIZARD
+        ICE, ICE_GLASS, WATER, PURPLE_FLAME, WIND, LIGHTNING, EARTH, STEEL, CARD, GUN, BEAST, IRON, DEMON, RUNE,
+        LIZARD, CELESTIAL, SCRIPT_BLUE, ANIMAL, PENGUIN, SEITH, EDOLAS, LYON_ICE, GRAVITY, STAR
     };
 
     public static Material byId(String id) {

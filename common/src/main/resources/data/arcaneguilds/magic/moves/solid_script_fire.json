@@ -1,0 +1,20 @@
+{
+  "title": "Solid Script: Fire",
+  "school": "arcaneguilds:solid_script",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 17,
+  "cooldown_ticks": 20,
+  "damage": 6,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "source": {
+    "character": "Levy McGarden"
+  }
+}

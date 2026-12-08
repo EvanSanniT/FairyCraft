@@ -3,6 +3,7 @@ package com.arcaneguilds.fabric.mixin;
 import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.guild.DefenseRequests;
 import com.arcaneguilds.magic.Casting;
+import com.arcaneguilds.magic.PracticeArena;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -32,6 +33,7 @@ abstract class DamageMixin {
 
     @Inject(method = "dropAllDeathLoot", at = @At("HEAD"), cancellable = true)
     private void skipJobLoot(ServerLevel level, DamageSource source, CallbackInfo ci) {
-        if (DefenseRequests.encounterMob((LivingEntity) (Object) this)) ci.cancel();
+        var entity = (LivingEntity) (Object) this;
+        if (DefenseRequests.encounterMob(entity) || PracticeArena.isDummy(entity)) ci.cancel();
     }
 }

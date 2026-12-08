@@ -35,9 +35,9 @@ public final class Impacts {
         public static Status of(SchoolFx school) {
             return switch (school) {
                 case ICE_MAKE, DYNAMIC_ICE_MAKE -> FROST;
-                case FIRE -> BURN;
+                case FIRE, SOLID_SCRIPT -> BURN;
                 case LIGHTNING, HEAVENLY_BODY -> SHOCK;
-                case DEMON, SEITH_MAGIC -> CURSE;
+                case DEMON, SEITH_MAGIC, SCRIPT_MAGIC -> CURSE;
                 default -> NONE;
             };
         }

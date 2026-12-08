@@ -7,6 +7,7 @@ import com.arcaneguilds.core.registry.ModRegistry;
 import com.arcaneguilds.guild.DefenseRequests;
 import com.arcaneguilds.guild.Requests;
 import com.arcaneguilds.magic.Casting;
+import com.arcaneguilds.magic.PracticeArena;
 import com.arcaneguilds.port.Bellwake;
 import com.arcaneguilds.port.WardenWard;
 
@@ -39,12 +40,18 @@ public final class ArcaneGuilds {
         PlayerEvent.PLAYER_JOIN.register(CommonEvents::login);
         PlayerEvent.PLAYER_QUIT.register(
                 p -> {
+                    PracticeArena.leave(p);
                     Casting.clear(p);
                     Requests.forget(p.getUUID());
                 });
-        PlayerEvent.PLAYER_RESPAWN.register((p, end, reason) -> ModNetwork.sync(p));
+        PlayerEvent.PLAYER_RESPAWN.register(
+                (p, end, reason) -> {
+                    PracticeArena.leave(p);
+                    ModNetwork.sync(p);
+                });
         PlayerEvent.CHANGE_DIMENSION.register(
                 (p, from, to) -> {
+                    PracticeArena.onDimensionChange(p);
                     Casting.clear(p);
                     ModNetwork.sync(p);
                 });
@@ -53,12 +60,20 @@ public final class ArcaneGuilds {
                     if (p instanceof ServerPlayer mage) CommonEvents.tick(mage);
                 });
         TickEvent.SERVER_POST.register(Casting::tick);
+        TickEvent.SERVER_POST.register(PracticeArena::tick);
         TickEvent.SERVER_POST.register(DefenseRequests::tick);
         TickEvent.SERVER_POST.register(Bellwake::tick);
-        LifecycleEvent.SERVER_STOPPING.register(DefenseRequests::stop);
+        LifecycleEvent.SERVER_STOPPING.register(
+                server -> {
+                    DefenseRequests.stop(server);
+                    PracticeArena.clearAll();
+                });
         EntityEvent.LIVING_DEATH.register(
                 (entity, source) -> {
-                    if (entity instanceof ServerPlayer p) Casting.clear(p);
+                    if (entity instanceof ServerPlayer p) {
+                        PracticeArena.stripPracticeItems(p);
+                        Casting.clear(p);
+                    }
                     Bellwake.death(entity);
                     return EventResult.pass();
                 });
@@ -69,14 +84,14 @@ public final class ArcaneGuilds {
                                 : EventResult.pass());
         BlockEvent.BREAK.register(
                 (world, pos, state, p, xp) ->
-                        !p.isCreative() && Bellwake.inTown(world, pos)
+                        !p.isCreative() && (Bellwake.inTown(world, pos) || PracticeArena.inArena(world, pos))
                                 ? EventResult.interruptFalse()
                                 : EventResult.pass());
         BlockEvent.PLACE.register(
                 (world, pos, state, entity) ->
                         entity instanceof ServerPlayer p
                                         && !p.isCreative()
-                                        && Bellwake.inTown(world, pos)
+                                        && (Bellwake.inTown(world, pos) || PracticeArena.inArena(world, pos))
                                 ? EventResult.interruptFalse()
                                 : EventResult.pass());
         ExplosionEvent.DETONATE.register(

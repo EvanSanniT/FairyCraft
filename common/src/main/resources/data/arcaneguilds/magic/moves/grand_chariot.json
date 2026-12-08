@@ -1,0 +1,20 @@
+{
+  "title": "Grand Chariot",
+  "school": "arcaneguilds:heavenly_body",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 14
+  },
+  "cost": 22,
+  "cooldown_ticks": 20,
+  "damage": 6,
+  "range": 24,
+  "radius": 4.5,
+  "max_targets": 6,
+  "source": {
+    "character": "Jellal Fernandes"
+  }
+}

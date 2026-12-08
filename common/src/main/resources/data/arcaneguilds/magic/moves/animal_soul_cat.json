@@ -1,0 +1,21 @@
+{
+  "title": "Animal Soul: Cat",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 16,
+  "cooldown_ticks": 20,
+  "damage": 2,
+  "range": 10,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:animal_soul_cat",
+  "source": {
+    "character": "Lisanna Strauss"
+  }
+}

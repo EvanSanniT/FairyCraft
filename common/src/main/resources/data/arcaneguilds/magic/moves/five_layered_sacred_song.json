@@ -1,0 +1,21 @@
+{
+  "title": "Five Layered Magic Circle: Sacred Song",
+  "school": "arcaneguilds:edolas_staves",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 12
+  },
+  "cost": 21,
+  "cooldown_ticks": 20,
+  "damage": 6,
+  "range": 24,
+  "radius": 4.0,
+  "max_targets": 6,
+  "requires_item": "arcaneguilds:edolas_staff_bundle",
+  "source": {
+    "character": "Mystogan"
+  }
+}

@@ -173,6 +173,13 @@ public final class ImpactFx {
             case THUNDER_PALACE -> Decals.Mark.STAR;
             case IRON_ROCK_WALL -> Decals.Mark.CRACK;
             case BEAST_SOUL_LIZARDMAN -> Decals.Mark.CLAW;
+            case OPEN_GATE_LEO, ANIMAL_SOUL_PENGUIN, FIVE_LAYERED_SACRED_SONG, ALTAIRIS, GRAND_CHARIOT -> Decals.Mark.STAR;
+            case OPEN_GATE_AQUARIUS -> Decals.Mark.SPLASH;
+            case SOLID_SCRIPT_FIRE -> Decals.Mark.SCORCH;
+            case SOLID_SCRIPT_GUARD, DARK_ECRITURE_PAIN, DARK_ECRITURE_REFLECTION, GROUND_SHATTERING_WAVE -> Decals.Mark.RUNE;
+            case ANIMAL_SOUL_CAT, LINE_FORMATION, X_FORMATION, UNDRAWN_SLICE_KATA -> Decals.Mark.SLASH;
+            case ICE_MAKE_EAGLE, ICE_MAKE_SNOW_DRAGON -> Decals.Mark.FROST;
+            case GRAVITY_CHANGE -> Decals.Mark.CRACK;
         };
     }
 

@@ -1,0 +1,8 @@
+{
+  "path": "holder",
+  "lost_magic": false,
+  "starter_moves": [
+    "arcaneguilds:undrawn_slice_kata",
+    "arcaneguilds:gravity_change"
+  ]
+}

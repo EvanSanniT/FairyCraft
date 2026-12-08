@@ -38,7 +38,7 @@ public class LedgerTests {
     }
 
     private static void equip(ServerPlayer p, Move m) {
-        if (m.focus.isEmpty()) return;
+        if (m.focus.isEmpty() || m.inventoryFocus()) return;
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
             var stack = p.getInventory().getItem(i);
             if (stack.is(ModRegistry.FOCI.get(m.focus).get())) {
@@ -54,11 +54,9 @@ public class LedgerTests {
     private static void attack(GameTestHelper h, School school, Move m) {
         var p = mage(h, school);
         equip(p, m);
-        var target =
-                h.spawnWithNoFreeWill(
-                        EntityType.CREEPER,
-                        // Purple Net reaches 4 blocks round the caster, so its foe stands closer.
-                        new BlockPos(1, 2, m == Move.HEAVENS_WHEEL_BLUMENBLATT ? 5 : m == Move.PURPLE_NET ? 3 : 6));
+        int z = m == Move.HEAVENS_WHEEL_BLUMENBLATT ? 5
+                : (m == Move.PURPLE_NET || m == Move.ANIMAL_SOUL_PENGUIN || m == Move.GRAVITY_CHANGE) ? 3 : 6;
+        var target = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, z));
         target.setNoGravity(true);
         var feet = target.blockPosition();
         h.getLevel().setBlockAndUpdate(feet.below(), Blocks.STONE.defaultBlockState());
@@ -73,9 +71,11 @@ public class LedgerTests {
         Casting.input(p, start);
         Casting.input(p, start);
         h.assertTrue(PlayerStore.INSTANCE.magic(p).mana() == 100, "No charge during tell");
+        int extra = m == Move.THUNDER_PALACE ? Casting.PALACE_DELAY
+                : m == Move.GRAND_CHARIOT ? Casting.CHARIOT_DELAY
+                : m == Move.ANIMAL_SOUL_PENGUIN ? Casting.PENGUIN_DELAY : 0;
         h.runAfterDelay(
-                // Thunder Palace strikes after its orbs' warning.
-                m.tell() + 13 + (m == Move.THUNDER_PALACE ? Casting.PALACE_DELAY : 0),
+                m.tell() + 13 + extra,
                 () -> {
                     h.assertTrue(
                             target.getHealth() < hp,
@@ -719,6 +719,252 @@ public class LedgerTests {
                                         p.getBoundingBox().inflate(6), e -> true).isEmpty(), "The wall goes");
                                 h.succeed();
                             });
+                });
+    }
+
+    // ---- Step 1.4: the 9 remaining starting schools (18 moves) ----
+
+    @GameTest(template = "empty", batch = "step14_leo")
+    public static void openGateLeo(GameTestHelper h) { attack(h, School.CELESTIAL_SPIRIT, Move.OPEN_GATE_LEO); }
+
+    @GameTest(template = "empty", batch = "step14_aquarius")
+    public static void openGateAquarius(GameTestHelper h) { attack(h, School.CELESTIAL_SPIRIT, Move.OPEN_GATE_AQUARIUS); }
+
+    @GameTest(template = "empty", batch = "step14_script_fire")
+    public static void solidScriptFire(GameTestHelper h) { attack(h, School.SOLID_SCRIPT, Move.SOLID_SCRIPT_FIRE); }
+
+    @GameTest(template = "empty", batch = "step14_pain")
+    public static void darkEcriturePain(GameTestHelper h) { attack(h, School.SCRIPT_MAGIC, Move.DARK_ECRITURE_PAIN); }
+
+    @GameTest(template = "empty", batch = "step14_cat")
+    public static void animalSoulCat(GameTestHelper h) { attack(h, School.ANIMAL_SOUL, Move.ANIMAL_SOUL_CAT); }
+
+    @GameTest(template = "empty", batch = "step14_penguin")
+    public static void animalSoulPenguin(GameTestHelper h) { attack(h, School.ANIMAL_SOUL, Move.ANIMAL_SOUL_PENGUIN); }
+
+    @GameTest(template = "empty", batch = "step14_line")
+    public static void lineFormation(GameTestHelper h) { attack(h, School.SEITH_MAGIC, Move.LINE_FORMATION); }
+
+    @GameTest(template = "empty", batch = "step14_wave")
+    public static void groundShatteringWave(GameTestHelper h) {
+        attack(h, School.EDOLAS_STAVES, Move.GROUND_SHATTERING_WAVE);
+    }
+
+    @GameTest(template = "empty", batch = "step14_sacred_song")
+    public static void fiveLayeredSacredSong(GameTestHelper h) {
+        attack(h, School.EDOLAS_STAVES, Move.FIVE_LAYERED_SACRED_SONG);
+    }
+
+    @GameTest(template = "empty", batch = "step14_eagle")
+    public static void iceMakeEagle(GameTestHelper h) { attack(h, School.DYNAMIC_ICE_MAKE, Move.ICE_MAKE_EAGLE); }
+
+    @GameTest(template = "empty", batch = "step14_snow_dragon")
+    public static void iceMakeSnowDragon(GameTestHelper h) {
+        attack(h, School.DYNAMIC_ICE_MAKE, Move.ICE_MAKE_SNOW_DRAGON);
+    }
+
+    @GameTest(template = "empty", batch = "step14_slice_kata")
+    public static void undrawnSliceKata(GameTestHelper h) {
+        attack(h, School.GRAVITY_SWORD, Move.UNDRAWN_SLICE_KATA);
+    }
+
+    @GameTest(template = "empty", batch = "step14_gravity")
+    public static void gravityChange(GameTestHelper h) { attack(h, School.GRAVITY_SWORD, Move.GRAVITY_CHANGE); }
+
+    @GameTest(template = "empty", batch = "step14_altairis")
+    public static void altairis(GameTestHelper h) { attack(h, School.HEAVENLY_BODY, Move.ALTAIRIS); }
+
+    @GameTest(template = "empty", batch = "step14_grand_chariot")
+    public static void grandChariot(GameTestHelper h) { attack(h, School.HEAVENLY_BODY, Move.GRAND_CHARIOT); }
+
+    @GameTest(template = "empty", batch = "step14_script_guard", skyAccess = true, timeoutTicks = 180)
+    public static void solidScriptGuardStandsThenGoes(GameTestHelper h) {
+        var p = mage(h, School.SOLID_SCRIPT);
+        centre(h, p);
+        p.setYRot(0);
+        Casting.input(p, "start2");
+        h.runAfterDelay(
+                Move.SOLID_SCRIPT_GUARD.tell() + 2,
+                () -> {
+                    var parts = h.getLevel().getEntities(ModRegistry.ROCK_WALL.get(),
+                            p.getBoundingBox().inflate(6), e -> true);
+                    h.assertTrue(parts.size() >= 4, "GUARD wall columns raised: " + parts.size());
+                    h.runAfterDelay(
+                            Casting.SCRIPT_GUARD_TICKS + 4,
+                            () -> {
+                                h.assertTrue(h.getLevel().getEntities(ModRegistry.ROCK_WALL.get(),
+                                        p.getBoundingBox().inflate(6), e -> true).isEmpty(), "GUARD expires");
+                                h.succeed();
+                            });
+                });
+    }
+
+    @GameTest(template = "empty", batch = "step14_reflection")
+    public static void darkEcritureReflectionTurnsArrowBack(GameTestHelper h) {
+        var p = mage(h, School.SCRIPT_MAGIC);
+        centre(h, p);
+        p.setYRot(0);
+        p.setXRot(0);
+        Casting.input(p, "start2");
+        h.runAfterDelay(
+                Move.DARK_ECRITURE_REFLECTION.tell() + 2,
+                () -> {
+                    var a = p.position().add(0, 1.3, 3.0);
+                    var bolt = new Arrow(p.serverLevel(), a.x, a.y, a.z, new ItemStack(Items.ARROW), null);
+                    bolt.setNoGravity(true);
+                    bolt.setDeltaMovement(0, 0, -1.6);
+                    p.serverLevel().addFreshEntity(bolt);
+                    h.runAfterDelay(
+                            4,
+                            () -> {
+                                h.assertTrue(!bolt.isRemoved(), "Reflected arrow stays flying");
+                                h.assertTrue(bolt.getDeltaMovement().z > 0.2,
+                                        "Reflection sends arrow back: vz=" + bolt.getDeltaMovement().z);
+                                h.assertTrue(bolt.getOwner() == p, "Reflected arrow now owned by caster");
+                                h.succeed();
+                            });
+                });
+    }
+
+    @GameTest(template = "empty", batch = "step14_x_formation")
+    public static void xFormationInterceptsArrows(GameTestHelper h) {
+        var p = mage(h, School.SEITH_MAGIC);
+        equip(p, Move.X_FORMATION);
+        centre(h, p);
+        p.setYRot(0);
+        p.setXRot(0);
+        Casting.input(p, "start2");
+        h.runAfterDelay(
+                Move.X_FORMATION.tell() + 2,
+                () -> {
+                    var a = p.position().add(0, 1.3, 3.0);
+                    var bolts = new java.util.ArrayList<Arrow>();
+                    for (int i = 0; i < 2; i++) {
+                        var bolt = new Arrow(p.serverLevel(), a.x, a.y, a.z, new ItemStack(Items.ARROW), null);
+                        bolt.setNoGravity(true);
+                        bolt.setDeltaMovement(0, 0, -1.6);
+                        p.serverLevel().addFreshEntity(bolt);
+                        bolts.add(bolt);
+                    }
+                    h.runAfterDelay(
+                            4,
+                            () -> {
+                                h.assertTrue(bolts.stream().allMatch(Arrow::isRemoved),
+                                        "X Formation intercepts both arrows");
+                                h.succeed();
+                            });
+                });
+    }
+
+    @GameTest(template = "empty", batch = "step14_aquarius_splash", timeoutTicks = 120)
+    public static void aquariusSplashesCasterToo(GameTestHelper h) {
+        var p = mage(h, School.CELESTIAL_SPIRIT);
+        var inv = p.getInventory();
+        for (int s = 0; s < 9; s++) {
+            if (!inv.getItem(s).isEmpty()) {
+                inv.setItem(9 + s, inv.getItem(s));
+                inv.setItem(s, ItemStack.EMPTY);
+            }
+        }
+        h.assertTrue(p.getMainHandItem().isEmpty(), "Keys kept in inventory, main hand free");
+        var target = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 6));
+        target.setNoGravity(true);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+        h.runAfterDelay(62, () -> {
+            float selfHp = p.getHealth();
+            Casting.input(p, "start2");
+            h.runAfterDelay(
+                    Move.OPEN_GATE_AQUARIUS.tell() + 4,
+                    () -> {
+                        h.assertTrue(p.getHealth() < selfHp, "Aquarius splashes Lucy for 1");
+                        h.succeed();
+                    });
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step14_pain_ticks", timeoutTicks = 120)
+    public static void painPulsesThreeTimes(GameTestHelper h) {
+        var p = mage(h, School.SCRIPT_MAGIC);
+        var mob = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 5));
+        mob.setNoGravity(true);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, mob.getBoundingBox().getCenter());
+        float hp = mob.getHealth();
+        Casting.input(p, "start1");
+        h.runAfterDelay(
+                Move.DARK_ECRITURE_PAIN.tell() + Casting.PAIN_TICKS + 4,
+                () -> {
+                    float lost = hp - mob.getHealth();
+                    h.assertTrue(lost >= 5.5f, "Pain deals 3 pulsing hits (~6 dmg): lost " + lost);
+                    h.succeed();
+                });
+    }
+
+    @GameTest(template = "empty", batch = "step14_cat_combo")
+    public static void catLandsThreeClawHits(GameTestHelper h) {
+        var p = mage(h, School.ANIMAL_SOUL);
+        var mob = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 4));
+        mob.setNoGravity(true);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, mob.getBoundingBox().getCenter());
+        float hp = mob.getHealth();
+        Casting.input(p, "start1");
+        h.runAfterDelay(
+                Move.ANIMAL_SOUL_CAT.tell() + 8,
+                () -> {
+                    float lost = hp - mob.getHealth();
+                    h.assertTrue(lost >= 5.5f, "Cat lands 3 rapid hits (6 dmg): lost " + lost);
+                    h.succeed();
+                });
+    }
+
+    @GameTest(template = "empty", batch = "step14_practice_arena", timeoutTicks = 200)
+    public static void tryBeforeYouPickCastsAndCleansUp(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        Vec3 homePos = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 1)));
+        p.moveTo(homePos);
+        p.setNoGravity(true);
+        PracticeArena.enter(p, School.CELESTIAL_SPIRIT);
+        h.assertTrue(PracticeArena.active(p), "Unbound player entered practice arena");
+        h.assertTrue(!PlayerStore.INSTANCE.magic(p).hasChosen(), "Persistent school stays unbound during trial");
+        boolean hasTrialKey = false;
+        for (int s = 0; s < p.getInventory().getContainerSize(); s++) {
+            if (PracticeArena.isPracticeItem(p.getInventory().getItem(s))) hasTrialKey = true;
+        }
+        h.assertTrue(hasTrialKey, "Trial granted temporary Celestial keys");
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(
+                        PracticeArena.dummy(p) instanceof net.minecraft.world.entity.animal.IronGolem g && g.isAlive(),
+                        "Practice arena spawned dummy: " + PracticeArena.debug(p)))
+                .thenExecute(() -> {
+                    var dummy = PracticeArena.dummy(p);
+                    p.lookAt(EntityAnchorArgument.Anchor.EYES, dummy.getBoundingBox().getCenter());
+                    Casting.input(p, "start1");
+                })
+                .thenIdle(Move.OPEN_GATE_LEO.tell() + 12)
+                .thenExecute(() -> {
+                    var dummies = p.serverLevel().getEntitiesOfClass(
+                            net.minecraft.world.entity.animal.IronGolem.class,
+                            p.getBoundingBox().inflate(24),
+                            PracticeArena::isDummy);
+                    h.assertTrue(dummies.size() == 1,
+                            "Practice arena spawned one dummy, found " + dummies.size()
+                                    + " in " + p.serverLevel().dimension().location());
+                    var dummy = dummies.getFirst();
+                    h.assertTrue(dummy.getHealth() < 100f,
+                            "Trial spell hit practice dummy: hp=" + dummy.getHealth()
+                                    + " mana=" + Casting.state(p).mana());
+                    PracticeArena.enter(p, School.SOLID_SCRIPT);
+                    PracticeArena.leave(p);
+                    h.assertTrue(!PracticeArena.active(p), "Leave ended trial session");
+                    h.assertTrue(!PlayerStore.INSTANCE.magic(p).hasChosen(),
+                            "Persistent school stays unbound after leaving trial");
+                    for (int s = 0; s < p.getInventory().getContainerSize(); s++) {
+                        h.assertTrue(!PracticeArena.isPracticeItem(p.getInventory().getItem(s)),
+                                "No temporary trial items survive leaving practice");
+                    }
+                    h.assertTrue(p.position().distanceTo(homePos) < 1.5,
+                            "Leave restored original position");
+                    PracticeArena.clearAll();
+                    h.succeed();
                 });
     }
 }

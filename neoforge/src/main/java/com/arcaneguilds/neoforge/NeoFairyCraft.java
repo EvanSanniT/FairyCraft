@@ -4,6 +4,7 @@ import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.core.event.CommonEvents;
 import com.arcaneguilds.guild.DefenseRequests;
 import com.arcaneguilds.magic.Casting;
+import com.arcaneguilds.magic.PracticeArena;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.*;
@@ -45,17 +46,20 @@ public final class NeoFairyCraft {
 
     @SubscribeEvent
     public static void load(EntityJoinLevelEvent e) {
-        if (e.loadedFromDisk() && DefenseRequests.encounterMob(e.getEntity())) e.setCanceled(true);
+        if (e.loadedFromDisk() && (DefenseRequests.encounterMob(e.getEntity()) || PracticeArena.isDummy(e.getEntity())))
+            e.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void drops(LivingDropsEvent e) {
-        if (DefenseRequests.encounterMob(e.getEntity())) e.setCanceled(true);
+        if (DefenseRequests.encounterMob(e.getEntity()) || PracticeArena.isDummy(e.getEntity()))
+            e.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void xp(LivingExperienceDropEvent e) {
-        if (DefenseRequests.encounterMob(e.getEntity())) e.setDroppedExperience(0);
+        if (DefenseRequests.encounterMob(e.getEntity()) || PracticeArena.isDummy(e.getEntity()))
+            e.setDroppedExperience(0);
     }
 
     @SubscribeEvent

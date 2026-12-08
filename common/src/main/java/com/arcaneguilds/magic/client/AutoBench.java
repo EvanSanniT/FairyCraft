@@ -46,7 +46,8 @@ final class AutoBench {
     private static int wait, ticks;
     private static final Deque<Job> jobs = new ArrayDeque<>();
     private static Job job;
-    private static boolean started;
+    private static boolean started, locked;
+    private static float lockedYaw, lockedPitch;
 
     private AutoBench() {}
 
@@ -76,6 +77,16 @@ final class AutoBench {
             if (mc.screen != null) {
                 log("closing " + mc.screen.getClass().getSimpleName());
                 mc.setScreen(null);
+            }
+            // Keep the cursor ungrabbed so desktop mouse motion or focus loss never pans the camera.
+            if (mc.mouseHandler.isMouseGrabbed()) mc.mouseHandler.releaseMouse();
+            if (locked && mc.player != null) {
+                mc.player.setYRot(lockedYaw);
+                mc.player.setXRot(lockedPitch);
+                mc.player.yRotO = lockedYaw;
+                mc.player.xRotO = lockedPitch;
+                mc.player.yHeadRot = lockedYaw;
+                mc.player.yHeadRotO = lockedYaw;
             }
         }
         if (ticks % 600 == 0)
@@ -254,6 +265,7 @@ final class AutoBench {
         if (job == null) {
             job = jobs.poll();
             started = false;
+            locked = false;
             if (job == null) {
                 finish(mc);
                 return;
@@ -263,6 +275,11 @@ final class AutoBench {
             return;
         }
         if (--wait > 0) return;
+        if (mc.player != null) {
+            lockedYaw = mc.player.getYRot();
+            lockedPitch = mc.player.getXRot();
+            locked = true;
+        }
         log("capturing " + job.name);
         job.start.run();
         started = true;

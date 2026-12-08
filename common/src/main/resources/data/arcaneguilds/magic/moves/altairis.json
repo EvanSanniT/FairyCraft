@@ -1,0 +1,20 @@
+{
+  "title": "Altairis",
+  "school": "arcaneguilds:heavenly_body",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 18,
+  "cooldown_ticks": 20,
+  "damage": 6,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "source": {
+    "character": "Jellal Fernandes"
+  }
+}

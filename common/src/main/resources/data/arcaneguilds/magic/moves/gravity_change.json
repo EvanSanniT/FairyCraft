@@ -1,0 +1,21 @@
+{
+  "title": "Gravity Change",
+  "school": "arcaneguilds:gravity_sword",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 19,
+  "cooldown_ticks": 20,
+  "damage": 5,
+  "range": 0,
+  "radius": 4.5,
+  "max_targets": 6,
+  "requires_item": "arcaneguilds:archenemy_sword",
+  "source": {
+    "character": "Kagura Mikazuchi"
+  }
+}

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><g fill="none" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="120" cy="120" r="102" stroke="#1abc9c" stroke-width="3.2"/>
+<circle cx="120" cy="120" r="72" stroke="#d4ffe9" stroke-width="1.8"/>
+<g transform="rotate(0.0 120 120)">
+<path d="M125,24 A96,96 0 0 1 205,92" stroke="#1abc9c" stroke-width="3.2"/>
+<path d="M120,48 L138,76 L120,90 L102,76 Z" stroke="#d4ffe9" stroke-width="2.4"/>
+<path d="M106,36 Q120,18 134,36" stroke="#d4ffe9" stroke-width="2.4"/>
+</g>
+<g transform="rotate(72.0 120 120)">
+<path d="M125,24 A96,96 0 0 1 205,92" stroke="#1abc9c" stroke-width="3.2"/>
+<path d="M120,48 L138,76 L120,90 L102,76 Z" stroke="#1abc9c" stroke-width="2.4"/>
+<path d="M106,36 Q120,18 134,36" stroke="#d4ffe9" stroke-width="2.4"/>
+</g>
+<g transform="rotate(144.0 120 120)">
+<path d="M125,24 A96,96 0 0 1 205,92" stroke="#1abc9c" stroke-width="3.2"/>
+<path d="M120,48 L138,76 L120,90 L102,76 Z" stroke="#d4ffe9" stroke-width="2.4"/>
+<path d="M106,36 Q120,18 134,36" stroke="#d4ffe9" stroke-width="2.4"/>
+</g>
+<g transform="rotate(216.0 120 120)">
+<path d="M125,24 A96,96 0 0 1 205,92" stroke="#1abc9c" stroke-width="3.2"/>
+<path d="M120,48 L138,76 L120,90 L102,76 Z" stroke="#1abc9c" stroke-width="2.4"/>
+<path d="M106,36 Q120,18 134,36" stroke="#d4ffe9" stroke-width="2.4"/>
+</g>
+<g transform="rotate(288.0 120 120)">
+<path d="M125,24 A96,96 0 0 1 205,92" stroke="#1abc9c" stroke-width="3.2"/>
+<path d="M120,48 L138,76 L120,90 L102,76 Z" stroke="#d4ffe9" stroke-width="2.4"/>
+<path d="M106,36 Q120,18 134,36" stroke="#d4ffe9" stroke-width="2.4"/>
+</g>
+</g></svg>

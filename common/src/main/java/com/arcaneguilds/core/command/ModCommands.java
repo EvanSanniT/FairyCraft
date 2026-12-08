@@ -8,6 +8,7 @@ import com.arcaneguilds.guild.DefenseRequests;
 
 
 import com.arcaneguilds.core.network.ModNetwork;
+import com.arcaneguilds.magic.PracticeArena;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -67,6 +68,9 @@ public final class ModCommands {
             .executes(c -> { ModNetwork.openChoiceScreen(c.getSource().getPlayerOrException()); return 1; })
             .then(Commands.literal("claim").executes(c -> {
                 ModNetwork.claim(c.getSource().getPlayerOrException()); return 1;
+            }))
+            .then(Commands.literal("leave").executes(c -> {
+                PracticeArena.leave(c.getSource().getPlayerOrException()); return 1;
             }))
             .then(Commands.literal("recover").requires(source -> source.hasPermission(2))
                 .then(Commands.argument("player", EntityArgument.player()).executes(c -> {

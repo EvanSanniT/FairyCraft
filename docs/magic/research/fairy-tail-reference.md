@@ -46,7 +46,7 @@ Column **Path** maps each magic to FairyCraft's three paths: **Caster** (magic f
 | Levy McGarden | Solid Script | Caster | ✓ Solid Script: Fire (shield or thrown at target), Guard (barrier), Silent, Iron (edible), Hole, Storm, Oil (immobilize), Air, Markings, Water, Thunder (multiple targets), Drill, Bullet, Shine, Mask, Sword, Carriage |
 | Freed Justine | Jutsu Shiki (rune barriers with rules); Dark Écriture | Caster | ✓ Jutsu Shiki barriers (rules: no exit until a condition, no magic, age limits). Dark Écriture: Pain, Fear, Death, Destruction, Reflection (sends an attack back), Wings, Teleportation, Darkness (demon form), Absolute Shadow (armored knight) |
 | Evergreen | Fairy Magic; Stone Eyes | Caster | Fairy Machine Gun: Leprechaun, Fairy Bomb: Gremlin, Stone Eyes |
-| Bickslow | Seith Magic; Figure Eyes | Caster (with doll totems) | Baryon Formation, Line Formation, Human Possession |
+| Bickslow | Seith Magic; Figure Eyes | Caster / Holder (with doll totems) | ✓ Line Formation (dolls stack vertically to fire a crescent beam), X Formation (dolls form an X to block attacks), Baryon Formation, Human Possession |
 | Alzack Connell | Guns Magic | Holder (guns) | Tornado Shot (E42–43), Magic Bullet |
 | Bisca Connell (Mulan) | Requip: The Gunner; Guns Magic | Holder (guns) | Homing Shot, Target Lock, Magic Bullet |
 | Macao Conbolt | Purple Flare | Caster | ✓ Purple Net (fire erupts to trap a group around him), Purple Rain (flame bullets at a target). Purple Flare is the magic; wind and water cannot put it out |

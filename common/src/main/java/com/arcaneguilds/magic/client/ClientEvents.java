@@ -170,7 +170,11 @@ public final class ClientEvents {
         g.fill(x, y, x + 2, y + 61, 0xffbe9553);
         g.drawString(
                 f,
-                school == null ? "Unbound mage" : school.title().getString(),
+                school == null
+                        ? "Unbound mage"
+                        : s.getBoolean("practice")
+                                ? "Trial · " + school.title().getString()
+                                : school.title().getString(),
                 x + 6,
                 y + 4,
                 0xfff5ddaf);

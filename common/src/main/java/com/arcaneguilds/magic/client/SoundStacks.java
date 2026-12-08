@@ -118,6 +118,61 @@ final class SoundStacks {
         stack(Move.SOUL_EXTINCTOR, "block.beacon.power_select@0.6*.6",
                 "entity.wither.shoot@0.6*.8+entity.warden.sonic_boom@1.4*.4",
                 "entity.generic.explode@1.4*.5+entity.wither.hurt@1.2*.4", "", "entity.warden.sonic_boom@0.7");
+        // Step 1.4 moves (vfx-specs.md sound lines, vanilla sounds only).
+        stack(Move.OPEN_GATE_LEO, "block.bell.use@1.6*.7+block.amethyst_block.chime*.6",
+                "entity.player.attack.crit*.8+entity.firework_rocket.twinkle*.6",
+                "entity.iron_golem.attack@1.3*.7", "block.amethyst_block.chime@2.0*.5", "");
+        stack(Move.OPEN_GATE_AQUARIUS, "block.bell.use*.7",
+                "ambient.underwater.exit*.8+entity.player.splash.high_speed*.9",
+                "entity.generic.splash*.8", "entity.generic.splash@1.2*.6", "entity.generic.splash@0.6");
+        stack(Move.SOLID_SCRIPT_FIRE,
+                "item.book.page_turn@1.8*.6+item.book.page_turn@1.8*.5~2+block.enchantment_table.use*.35",
+                "item.firecharge.use*.8", "entity.blaze.shoot@1.4*.7", "", "");
+        stack(Move.SOLID_SCRIPT_GUARD, "item.book.page_turn*.7+item.book.page_turn@1.2*.6~2",
+                "block.glass.place@1.4*.8", "block.amethyst_block.hit*.7",
+                "block.enchantment_table.use@0.6*.7", "");
+        stack(Move.DARK_ECRITURE_PAIN, "item.trident.throw@1.6*.4+block.enchantment_table.use*.6",
+                "entity.evoker.cast_spell@1.4*.6", "entity.evoker.cast_spell@1.6*.4",
+                "block.fire.extinguish@1.8*.5", "");
+        stack(Move.DARK_ECRITURE_REFLECTION, "block.enchantment_table.use@1.6*.7",
+                "entity.evoker.cast_spell@1.2*.5", "entity.shulker.shoot*.7+block.amethyst_block.hit@1.6*.8",
+                "block.amethyst_block.chime@0.8*.6", "");
+        stack(Move.ANIMAL_SOUL_CAT, "entity.cat.ambient@1.2*.6",
+                "entity.player.attack.sweep@1.8*.7+entity.player.attack.sweep@1.9*.6~2+entity.player.attack.sweep@2.0*.6~4",
+                "entity.cat.hiss*.45", "", "");
+        stack(Move.ANIMAL_SOUL_PENGUIN, "entity.slime.jump@0.8*.7",
+                "entity.generic.big_fall*.9+block.snow.break*.8~6",
+                "block.snow.break*.7", "entity.slime.squish*.6", "");
+        stack(Move.LINE_FORMATION, "block.wood.place@1.6*.7+block.wood.place@1.7*.6~2",
+                "entity.vex.charge*.6+entity.player.attack.sweep@1.4*.7",
+                "entity.vex.hurt@1.2*.6", "", "");
+        stack(Move.X_FORMATION, "block.wood.hit*.6+entity.vex.ambient*.4",
+                "block.wood.hit@1.3*.7", "block.chain.hit*.8", "entity.vex.ambient@1.4*.5", "");
+        stack(Move.GROUND_SHATTERING_WAVE, "block.wood.place*.7+block.wood.place@1.1*.6~2",
+                "block.respawn_anchor.charge*.6+block.portal.trigger@1.6*.3",
+                "block.stone.break@0.8*.6", "block.fire.extinguish@0.8*.5", "");
+        stack(Move.FIVE_LAYERED_SACRED_SONG,
+                "block.beacon.ambient*.5+block.beacon.ambient@1.3*.5~3+block.beacon.ambient@1.6*.5~6",
+                "block.beacon.activate*.7+entity.warden.sonic_boom*.35",
+                "entity.generic.explode@1.2*.6", "", "entity.generic.explode@0.6");
+        stack(Move.ICE_MAKE_EAGLE, "block.amethyst_block.resonate@1.3*.5",
+                "entity.phantom.flap@1.6*.7+block.glass.place*.6",
+                "block.glass.break@1.3*.6", "", "");
+        stack(Move.ICE_MAKE_SNOW_DRAGON, "block.powder_snow.place*.7",
+                "entity.ender_dragon.growl@1.8*.35+block.glass.step@1.4*.6",
+                "block.glass.break@0.9*.8", "", "entity.ender_dragon.growl@0.7");
+        stack(Move.UNDRAWN_SLICE_KATA, "block.respawn_anchor.ambient@0.6*.4",
+                "entity.player.attack.sweep@0.7*.8+item.trident.hit*.7",
+                "entity.player.attack.knockback*.8", "", "");
+        stack(Move.GRAVITY_CHANGE, "block.beacon.ambient@0.5*.5",
+                "block.anvil.land@0.5*.6+entity.warden.heartbeat*.5",
+                "block.anvil.land@0.6*.5", "entity.breeze.wind_burst@0.6*.5", "block.anvil.land@0.4");
+        stack(Move.ALTAIRIS, "block.beacon.power_select@1.4*.6+entity.firework_rocket.twinkle_far*.5",
+                "entity.ender_eye.launch*.8", "entity.generic.explode@1.4*.6+block.amethyst_block.chime*.6",
+                "", "");
+        stack(Move.GRAND_CHARIOT, "block.beacon.ambient@1.4*.5+entity.firework_rocket.twinkle*.6",
+                "block.amethyst_block.break*.7+entity.lightning_bolt.impact@1.4*.4~10",
+                "entity.lightning_bolt.impact@1.8*.5", "", "entity.lightning_bolt.thunder@1.1");
     }
 
     static List<Layer> parse(String spec) {
