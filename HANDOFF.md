@@ -3,21 +3,21 @@
 - **Branch:** `magic/step-1.4-new-schools` (branched from `main` @ `426e97c`, after PR #47 and PR #48 merged).
 - **Done:**
   - Added Antigravity to `AGENTS.md` and pushed initial branch checkpoint (`1550d95`; CI `47976267071` passed build, gametest, and NeoForge/Fabric bench).
-  - Installed Temurin JDK `21.0.13.1` locally (`~/Library/Java/JavaVirtualMachines/jdk-21.0.13.1+2/Contents/Home`) and ran `:neoforge:runBenchClient` to inspect the 9 Step 1.3 moves from PR #47 across `moves-wide`, `moves-close`, `moves-side`, `forms`, and `hud`.
-  - Fixed Step 1.3 bench/visual issues found in the review:
+  - Installed Temurin JDK `21.0.13.1` locally (`~/Library/Java/JavaVirtualMachines/jdk-21.0.13.1+2/Contents/Home`) and completed full Step 1.3 bench review across `moves-wide`, `moves-close`, `moves-side`, `forms`, and `hud`.
+  - Fixed and visually re-verified Step 1.3 bench/visual issues (`83b9b99`):
     - `BenchTimeline`: set `impactOffset` (`beat == 3`) before fade/sink/bolt-end for `THUNDER_PALACE` (`PALACE_DELAY + 1`), `PURPLE_NET`, `STORM_MAIL`, `IRON_ROCK_WALL` (crack phase at full height), `WATER_LOCK`, and `BLACK_WING_MOON_FLASH`.
     - `KitShapes` & `Materials.LIZARD`: drew `thunderPalace` lightning orbs clearly at early release and early arcs; started `moonFlash` cross slash at `age >= 0` with Z-depth so side cameras read an `X`; added igniting card fan to `cardBlast` early ticks; thinned `Materials.LIZARD` outline (`.016f`) and chunked `lizardBody`/`lizardArm` scales/spines so silhouettes read green rather than ink-black at range.
     - `LedgerEffects`: targeted bench range `10` for `ICE_MAKE_LANCE` / `EXPLOSION_CARDS`, placed `WATER_LOCK` sphere on the `z = 3` dummy, drew `IRON_ROCK_WALL` ground crack footprint on `tell` in preview, and included `lizardArm` alongside `lizardBody` in `form(..., BEAST_SOUL_LIZARDMAN, false)`.
     - Added `KitShapesTest` and peak-beat assertions in `BenchTimelineTest`.
-- **In progress:** Running full `./gradlew build`, `:neoforge:runGameTestServer`, and `:neoforge:runBenchClient` to visually verify all Step 1.3 fixes before implementing Step 1.4.
+    - Visually confirmed updated PNGs: `thunder_palace` shows orbs+arcs on `release` and all 4 bolts+shockwave on `impact`, `water_lock` engulfs the 3m dummy, `purple_net`/`storm_mail`/`iron_rock_wall` read at full height, `moon_flash` reads as an `X` from both side and close views on both `release` and `impact`, `explosion_cards` & `ice_make_lance` strike cleanly at the 10m dummy, and `beast_soul_lizardman` shows green scales/tail/arm/claws.
+- **In progress:** Starting Step 1.4 (Issue #12: the 9 remaining starting schools).
 - **Next:**
-  1. Visually verify updated Step 1.3 bench screenshots (`moves-wide`, `moves-close`, `moves-side`), push verified Step 1.3 polish checkpoint.
-  2. Implement Step 1.4 (Issue #12): the 9 remaining starting schools (`celestial_spirit`, `solid_script`, `script_magic`, `animal_soul`, `seith_magic`, `edolas_staves`, `dynamic_ice_make`, `gravity_sword`, `heavenly_body`), their 18 moves, Holder items, Ledger slips, lang entries, magic circle SVGs, visuals, and GameTests (note: confirm `seith_magic` Bickslow `X Formation` canon verification per `AGENTS.md` Rule 5).
-  3. Practice arena ("Try before you pick") + starter balance sheet + Step 1.5 server readiness (Issue #22, `0.8.3`).
-- **Tests:** `:common:check` passed (`checkCommonImports`, `checkMagicLook`, `:common:test`); full build, GameTests, and updated bench pending next command.
+  1. Implement Step 1.4 (Issue #12): the 9 remaining starting schools (`celestial_spirit`, `solid_script`, `script_magic`, `animal_soul`, `seith_magic`, `edolas_staves`, `dynamic_ice_make`, `gravity_sword`, `heavenly_body`), their 18 moves, Holder items, Ledger slips, lang entries, magic circle SVGs, visuals, and GameTests (note: ask Evan on `seith_magic` Bickslow `X Formation` canon verification per `AGENTS.md` Rule 5 if unverified).
+  2. Practice arena ("Try before you pick") + starter balance sheet + Step 1.5 server readiness (Issue #22, `0.8.3`).
+- **Tests:** `:common:check` passed; `./gradlew build` passed; `:neoforge:runGameTestServer` 41/41 passed (2.634 s); `:neoforge:runBenchClient` passed (`budget.txt`: `casts=30 peakLive=385 peakPlayer=119 peakCast=60 caps=600/150/90 result=PASS`; `formcost.txt`: `avgFormMs=0.075 maxFormMs=0.108 avgMagicWorldMs=0.150 peakLive=0 cap=600`) (2026-12-07).
 - **Decisions and open questions:**
   - Local `/usr/bin/git` triggers Apple's Xcode license prompt; use `/Library/Developer/CommandLineTools/usr/bin/git`.
-  - Canon-name note for upcoming Step 1.4 (`AGENTS.md` #5): `docs/magic/research/fairy-tail-reference.md` has `seith_magic` (`X Formation`) un-checked in Bickslow's row; stop and ask Evan when reaching `seith_magic` unless already verified.
+  - Canon-name check for Step 1.4 (`AGENTS.md` #5): `docs/magic/research/fairy-tail-reference.md` has `seith_magic` (`X Formation`) un-checked in Bickslow's row; confirm with Evan before finalizing `seith_magic`.
 - **How to run:** `JAVA_HOME="$HOME/Library/Java/JavaVirtualMachines/jdk-21.0.13.1+2/Contents/Home" PATH="$JAVA_HOME/bin:$PATH" ./gradlew build :neoforge:runGameTestServer :neoforge:runBenchClient --no-daemon`
 
 ---
