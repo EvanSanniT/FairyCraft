@@ -214,11 +214,11 @@ Use these to tune every move. Damage is in half-hearts (vanilla damage points) b
 
 | Role | Damage per cast | Targets | Cooldown | Cost |
 | --- | --- | --- | --- | --- |
-| SINGLE_TARGET | 8–11 | 1 | 50–80 ticks | 14–18 |
-| AOE | 5–7 per target | up to 6 | 70–110 ticks | 16–22 |
-| DEFENSIVE | 0–4 | — | 90–140 ticks | 14–20; absorbs 2 hits or 10 damage, or −40% damage for 4–6 s |
+| SINGLE_TARGET | 8–11 | 1 | ≤ 20 ticks | 14–18 |
+| AOE | 5–7 per target | up to 6 | ≤ 20 ticks | 16–22 |
+| DEFENSIVE | 0–4 | — | ≤ 20 ticks | 14–20; absorbs 2 hits or 10 damage, or −40% damage for 4–6 s |
 
-Single-target moves should be the best damage per second against one enemy. AoE moves should do less to one target but more in total against groups. Defensive moves trade damage for survival.
+Starter cooldowns are 1 second (20 ticks) at most (Evan, 2026-12-07); Ethernano cost limits spam, and only later moves may recharge slower. Single-target moves should be the best damage per second against one enemy. AoE moves should do less to one target but more in total against groups. Defensive moves trade damage for survival.
 
 ### 4.5 Server controller
 

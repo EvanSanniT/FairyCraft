@@ -1,0 +1,20 @@
+{
+  "title": "Storm Shred",
+  "school": "arcaneguilds:wind",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 16,
+  "cooldown_ticks": 20,
+  "damage": 3,
+  "range": 28,
+  "radius": 0,
+  "max_targets": 1,
+  "source": {
+    "character": "Erigor"
+  }
+}

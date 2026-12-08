@@ -26,6 +26,48 @@ public final class ModRegistry {
             DeferredRegister.create("arcaneguilds", Registries.ITEM);
     public static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create("arcaneguilds", Registries.CREATIVE_MODE_TAB);
+    public static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> ENTITIES =
+            DeferredRegister.create("arcaneguilds", Registries.ENTITY_TYPE);
+
+    /** The solid, invisible columns of an Ice-Make: Shield wall (not blocks: magic never changes terrain). */
+    public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.magic.IceWallPart>>
+            ICE_WALL =
+                    ENTITIES.register(
+                            "ice_wall",
+                            () ->
+                                    net.minecraft.world.entity.EntityType.Builder
+                                            .<com.arcaneguilds.magic.IceWallPart>of(
+                                                    com.arcaneguilds.magic.IceWallPart::new,
+                                                    net.minecraft.world.entity.MobCategory.MISC)
+                                            .sized(
+                                                    com.arcaneguilds.magic.IceWallPart.SIZE,
+                                                    (float) (2 * com.arcaneguilds.magic.IceGuard.HEIGHT))
+                                            .noSave()
+                                            .noSummon()
+                                            .fireImmune()
+                                            .clientTrackingRange(8)
+                                            .updateInterval(20)
+                                            .build("ice_wall"));
+
+    /** The solid, invisible columns of an Iron Rock Wall: 3 blocks tall (step 1.3). */
+    public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.magic.IceWallPart>>
+            ROCK_WALL =
+                    ENTITIES.register(
+                            "rock_wall",
+                            () ->
+                                    net.minecraft.world.entity.EntityType.Builder
+                                            .<com.arcaneguilds.magic.IceWallPart>of(
+                                                    com.arcaneguilds.magic.IceWallPart::new,
+                                                    net.minecraft.world.entity.MobCategory.MISC)
+                                            .sized(
+                                                    com.arcaneguilds.magic.IceWallPart.SIZE,
+                                                    (float) (2 * com.arcaneguilds.magic.Casting.ROCK_HALF_HEIGHT))
+                                            .noSave()
+                                            .noSummon()
+                                            .fireImmune()
+                                            .clientTrackingRange(8)
+                                            .updateInterval(20)
+                                            .build("rock_wall"));
 
     // Preserve saved stacks and registry IDs as ordinary inert items.
     static {
@@ -48,7 +90,7 @@ public final class ModRegistry {
 
     static {
         for (var move : com.arcaneguilds.magic.Move.values())
-            if (!move.focus.isEmpty())
+            if (!move.focus.isEmpty() && !FOCI.containsKey(move.focus))
                 FOCI.put(
                         move.focus,
                         ITEMS.register(
@@ -107,6 +149,7 @@ public final class ModRegistry {
     public static void register() {
         BLOCKS.register();
         ITEMS.register();
+        ENTITIES.register();
         TABS.register();
     }
 }

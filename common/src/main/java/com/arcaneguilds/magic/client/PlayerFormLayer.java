@@ -42,10 +42,11 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         long t0 = System.nanoTime();
         var model = getParentModel();
         attachment.left = player.getMainArm() == HumanoidArm.LEFT;
+        attachment.flying = WingsClient.flying(player);
         attachment.captureArm(model);
         capturePart(attachment.limbs, MoveShapes.HEAD, model.head);
         copyFrame(stack, attachment.root);
-        if (attachment.move == Move.SATAN_SOUL) {
+        if (attachment.move == Move.SATAN_SOUL || attachment.move == Move.BEAST_SOUL_LIZARDMAN) {
             stack.pushPose();
             model.body.translateAndRotate(stack);
             copyFrame(stack, attachment.torso);
@@ -77,7 +78,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         final PoseStack.Pose root = new PoseStack().last(), torso = new PoseStack().last();
         final float[] limbs = new float[MoveShapes.LIMB_FLOATS];
         long frameSeen = -1;
-        boolean left;
+        boolean left, flying;
 
         Attachment(Move move) {
             this.move = move;
@@ -95,9 +96,12 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
             canvas.pose(root);
             if (move == Move.BEAST_ARM_IRON_BULL) {
                 drawArm(canvas, age);
+            } else if (move == Move.BEAST_SOUL_LIZARDMAN) {
+                drawArm(canvas, age);
+                com.arcaneguilds.magic.client.fx.KitShapes.lizardBody(canvas.pose(torso), LOCAL, age, canvas.light());
             } else {
                 MoveShapes.demonHorns(canvas, LOCAL, limbs, canvas.light());
-                MoveShapes.demonBody(canvas.pose(torso), LOCAL, age, canvas.light());
+                MoveShapes.demonBody(canvas.pose(torso), LOCAL, age, flying, canvas.light());
             }
         }
 
@@ -106,6 +110,8 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
             for (int axis = 0; axis < 3; axis++) FRONT[axis] -= ELBOW[axis];
             if (move == Move.BEAST_ARM_IRON_BULL) {
                 MoveShapes.ironGauntlet(canvas, ELBOW, FIST, FRONT, age, canvas.light());
+            } else if (move == Move.BEAST_SOUL_LIZARDMAN) {
+                com.arcaneguilds.magic.client.fx.KitShapes.lizardArm(canvas, ELBOW, FIST, FRONT, age, canvas.light());
             } else {
                 // In first person the claws grow from the knuckles along the forearm.
                 MoveShapes.demonHand(canvas, ELBOW, FIST, FRONT, age, canvas.light());
@@ -129,6 +135,9 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         FxCanvas canvas = FxCanvas.begin(stack.last()).light(FxCanvas.magicLight(light));
         if (attachment.move == Move.BEAST_ARM_IRON_BULL)
             MoveShapes.ironGauntlet(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP, player.tickCount, canvas.light());
+        else if (attachment.move == Move.BEAST_SOUL_LIZARDMAN)
+            com.arcaneguilds.magic.client.fx.KitShapes.lizardArm(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP,
+                    player.tickCount, canvas.light());
         else
             MoveShapes.demonHand(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP, player.tickCount, canvas.light());
         canvas.end();

@@ -30,6 +30,7 @@ public final class ArcaneGuilds {
     public static void init() {
         ModRegistry.register();
         ModNetwork.register();
+        com.arcaneguilds.magic.MagicKits.init();
         CommandRegistrationEvent.EVENT.register(
                 (dispatcher, context, selection) -> {
                     ModCommands.register(dispatcher);

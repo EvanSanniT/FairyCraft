@@ -14,6 +14,7 @@ import com.arcaneguilds.magic.client.fx.Seals;
 import com.arcaneguilds.magic.client.fx.Trails;
 import com.arcaneguilds.magic.client.fx.HeroShapes;
 import com.arcaneguilds.magic.client.fx.MoveShapes;
+import com.arcaneguilds.magic.client.fx.KitShapes;
 import com.arcaneguilds.magic.client.fx.FxBudget;
 import com.mojang.blaze3d.vertex.PoseStack;
 
@@ -148,7 +149,8 @@ public final class LedgerEffects {
     /** Moves whose strike travels, so they get trail particles and a miss puff. */
     private static boolean projectile(Move m) {
         return m == Move.PURPLE_RAIN || m == Move.TORNADO_SHOT || m == Move.HOMING_SHOT
-                || m == Move.WATER_SLICER || m == Move.STORM_SHRED;
+                || m == Move.WATER_SLICER || m == Move.STORM_SHRED || m == Move.ICE_MAKE_LANCE
+                || m == Move.EXPLOSION_CARDS;
     }
 
     /** One client tick of visuals: particles, plus trail sparkle behind travelling strikes. */
@@ -253,9 +255,13 @@ public final class LedgerEffects {
             for (var g : tracks)
                 if (g.owner == owner && g.move == Move.ICE_MAKE_SHIELD && g.phase.equals("guard"))
                     ImpactFx.shatter(g.a, g.b.subtract(g.a), g.size);
+                else if (g.owner == owner && g.move == Move.IRON_ROCK_WALL && g.phase.equals("guard"))
+                    ImpactFx.hit(Move.IRON_ROCK_WALL, g.a, true); // it crumbles into rubble and dust
             guardHits.remove(owner);
-        }
-        if (phase.equals("end") || phase.equals("form") || phase.equals("guard"))
+        } else if (phase.equals("end")
+                && tracks.stream().anyMatch(t -> t.owner == owner && t.move == m && t.phase.equals("aura")))
+            SoundStacks.play(m, SoundStacks.Beat.END, at);
+        if (phase.equals("end") || phase.equals("form") || phase.equals("guard") || phase.equals("aura"))
             tracks.removeIf(t -> t.owner == owner && t.move == m && !t.phase.equals("fizzle"));
         if (phase.equals("end")) return;
         Vec3 a = new Vec3(n.getDouble("x"), n.getDouble("y"), n.getDouble("z"));
@@ -268,7 +274,8 @@ public final class LedgerEffects {
                         n.getLong("stamp"),
                         a,
                         b,
-                        Math.clamp(n.getInt("ticks"), 1, 150),
+                        // Forms and the ice wall hold until the server ends them (as long as Ethernano lasts).
+                        Math.clamp(n.getInt("ticks"), 1, phase.equals("form") || phase.equals("guard") ? 24000 : 150),
                         n.getDouble("size"),
                         level.getGameTime() - aged);
         if (tracks.stream()
@@ -290,7 +297,7 @@ public final class LedgerEffects {
             SoundStacks.play(m, SoundStacks.Beat.WINDUP, a);
             CastFx.tell(owner, m, aged);
         }
-        if (phase.equals("guard") || phase.equals("form")) {
+        if (phase.equals("guard") || phase.equals("form") || phase.equals("aura")) {
             SoundStacks.play(m, SoundStacks.Beat.RELEASE, a);
             CastFx.release(owner, m, aged);
             if (phase.equals("guard")) guardHits.remove(owner);
@@ -422,6 +429,15 @@ public final class LedgerEffects {
             case HOMING_SHOT -> Materials.GUN;
             case BEAST_ARM_IRON_BULL -> Materials.IRON;
             case SATAN_SOUL, SOUL_EXTINCTOR -> Materials.DEMON;
+            case ICE_MAKE_LANCE -> Materials.ICE;
+            case WATER_LOCK -> Materials.WATER;
+            case PURPLE_NET -> Materials.PURPLE_FLAME;
+            case STORM_MAIL -> Materials.WIND;
+            case THUNDER_PALACE -> Materials.LIGHTNING;
+            case IRON_ROCK_WALL -> Materials.EARTH;
+            case BLACK_WING_MOON_FLASH -> Materials.STEEL;
+            case EXPLOSION_CARDS -> Materials.CARD;
+            case BEAST_SOUL_LIZARDMAN -> Materials.LIZARD;
         };
     }
 
@@ -482,6 +498,13 @@ public final class LedgerEffects {
             Entity owner = level.getEntity(t.owner);
             Vec3 a = t.a, dir = t.b.subtract(a);
             boolean seal = t.phase.equals("tell") || t.phase.equals("fizzle");
+            if (t.phase.equals("aura")) {
+                // Storm Mail wraps the mage wherever they go.
+                if (owner == null) continue;
+                a = owner.getPosition(partial);
+                Vec3 look = owner.getLookAngle();
+                dir = new Vec3(look.x, 0, look.z).lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : new Vec3(look.x, 0, look.z);
+            }
             if (t.phase.equals("form") || seal) {
                 if (owner == null) continue;
                 Vec3 feet = owner.getPosition(partial);
@@ -519,7 +542,7 @@ public final class LedgerEffects {
                     basis(
                             canvas,
                             a.subtract(camera),
-                            t.move == Move.IRON_ROCK_SPIKES && t.phase.equals("strike")
+                            (t.move == Move.IRON_ROCK_SPIKES || t.move == Move.THUNDER_PALACE) && t.phase.equals("strike")
                                     ? new Vec3(0, 0, 1)
                                     : dir,
                             t.move);
@@ -530,6 +553,17 @@ public final class LedgerEffects {
                 if (surface == null) continue;
                 mesh = basis(canvas, surface.center().subtract(camera), surface.normal(), t.move);
                 drawGuard(mesh, surface.radius(), true);
+                continue;
+            }
+            if (t.phase.equals("tell")
+                    && t.move == Move.IRON_ROCK_WALL
+                    && owner instanceof net.minecraft.world.entity.player.Player player) {
+                // Aim preview: the footprint where the wall will rise, as the server places it.
+                Vec3 front = Vec3.directionFromRotation(0, player.getYRot());
+                Vec3 base = player.getPosition(partial).add(front.scale(com.arcaneguilds.magic.Casting.ROCK_REACH));
+                mesh = basis(canvas, base.subtract(camera), front, t.move);
+                com.arcaneguilds.magic.client.fx.KitShapes.wallFootprint(canvas, frame(mesh, 0, 0, 0),
+                        rockHalfWidth(), Math.min(1, age / Math.max(1, t.duration)), 0xFFC861);
                 continue;
             }
             if (t.phase.equals("tell") && t.move == Move.IRON_ROCK_SPIKES) {
@@ -554,11 +588,17 @@ public final class LedgerEffects {
     static final double HAND_SEAL = .6, GROUND_SEAL = 1.3;
     private static final double[] N = new double[3], UPV = new double[3];
 
+    /** Iron Rock Wall's half width: the move's radius as the server sends it, 2.5 blocks by default. */
+    private static double rockHalfWidth() {
+        return 2.5;
+    }
+
     /** Moves that also draw their seal on the ground: AoE, defensive and transformation casts. */
     private static boolean groundSeal(Move m) {
         return switch (m) {
             case ICE_MAKE_SHIELD, PURPLE_RAIN, STORM_SHRED, HEAVENS_WHEEL_BLUMENBLATT, SATAN_SOUL,
-                    BEAST_ARM_IRON_BULL, THUNDERBOLTS_FATE -> true;
+                    BEAST_ARM_IRON_BULL, THUNDERBOLTS_FATE, PURPLE_NET, STORM_MAIL, THUNDER_PALACE, IRON_ROCK_WALL,
+                    BEAST_SOUL_LIZARDMAN -> true;
             default -> false;
         };
     }
@@ -631,10 +671,12 @@ public final class LedgerEffects {
             Vec3 end = eye.add(0, 0, range).subtract(camera);
             HeroShapes.dome(canvas, end.x, end.y, end.z, 2.6, elapsed, canvas.light());
         }
-        if (!tell && (move == Move.SATAN_SOUL || move == Move.BEAST_ARM_IRON_BULL)) {
+        if (!tell && (move == Move.SATAN_SOUL || move == Move.BEAST_ARM_IRON_BULL
+                || move == Move.BEAST_SOUL_LIZARDMAN)) {
             form(basis(canvas, feet.subtract(camera), forward, move), move, false);
             return;
         }
+        if (!tell && benchKit(canvas, camera, move, feet, eye, elapsed, duration)) return;
         if (move == Move.IRON_ROCK_SPIKES) origin = feet.add(0, .04, 3);
         if (!tell && move == Move.HEAVENS_WHEEL_BLUMENBLATT) {
             origin = eye.add(0, -.45, 3);
@@ -646,7 +688,8 @@ public final class LedgerEffects {
             duration = 10;
         }
         if (!tell && (move == Move.TORNADO_SHOT || move == Move.HOMING_SHOT)) {
-            int flight = move == Move.TORNADO_SHOT ? 8 : 10;
+            int flight = move == Move.TORNADO_SHOT ? com.arcaneguilds.magic.SpellGeometry.TORNADO_TICKS
+                    : com.arcaneguilds.magic.SpellGeometry.HOMING_TICKS;
             for (int step = Math.max(1, elapsed - 2);
                     step <= Math.min(flight, elapsed + 1);
                     step++) {
@@ -676,6 +719,42 @@ public final class LedgerEffects {
                     elapsed / (double) duration,
                     range);
         }
+    }
+
+    /** Step 1.3 moves on the bench: drawn where a real cast would put them, in front of the stand-in. */
+    private static boolean benchKit(FxCanvas canvas, Vec3 camera, Move move, Vec3 feet, Vec3 eye, int elapsed,
+                                    int duration) {
+        Vec3 forward = new Vec3(0, 0, 1);
+        int light = canvas.light();
+        switch (move) {
+            case STORM_MAIL -> KitShapes.stormMail(canvas, frame(basis(canvas, feet.subtract(camera), forward, move), 0, 0, 0),
+                    elapsed, duration, light);
+            case PURPLE_NET -> KitShapes.purpleNet(canvas, frame(basis(canvas, feet.subtract(camera), forward, move), 0, 0, 0),
+                    4, elapsed, duration, light);
+            case IRON_ROCK_WALL -> KitShapes.rockWall(canvas,
+                    frame(basis(canvas, feet.add(0, 0, com.arcaneguilds.magic.Casting.ROCK_REACH).subtract(camera), forward,
+                            move), 0, 0, 0),
+                    rockHalfWidth(), 2 * com.arcaneguilds.magic.Casting.ROCK_HALF_HEIGHT, elapsed, duration, 7, light);
+            case THUNDER_PALACE -> KitShapes.thunderPalace(canvas,
+                    frame(basis(canvas, feet.add(0, 0, 7).subtract(camera), forward, move), 0, 0, 0), 4, elapsed,
+                    com.arcaneguilds.magic.Casting.PALACE_DELAY, 3, light);
+            case WATER_LOCK -> {
+                Vec3 hand = eye.add(0, -.18, .7).subtract(camera), foe = feet.add(0, .9, 5).subtract(camera);
+                vec(hand, P1);
+                vec(foe, P2);
+                KitShapes.waterWhip(canvas, P1, P2, elapsed, light);
+                KitShapes.waterSphere(canvas, P2[0], P2[1], P2[2], 1.0, elapsed, duration, light);
+            }
+            case BLACK_WING_MOON_FLASH -> {
+                vec(eye.add(0, -.45, 0).subtract(camera), P1);
+                vec(eye.add(0, -.45, 4).subtract(camera), P2);
+                KitShapes.moonFlash(canvas, P1, P2, elapsed, light);
+            }
+            default -> {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static void hands(
@@ -739,6 +818,16 @@ public final class LedgerEffects {
         var out = m.canvas();
         int light = out.light();
         double age = formAge();
+        if (move == Move.BEAST_SOUL_LIZARDMAN) {
+            var fr = frame(m, 0, 0, 0);
+            if (first) {
+                fr.at(0, -.08, -.28, P1);
+                fr.at(0, 0, .1, P2);
+                set(P3, m.up());
+                com.arcaneguilds.magic.client.fx.KitShapes.lizardArm(out, P1, P2, P3, age, light);
+            } else com.arcaneguilds.magic.client.fx.KitShapes.lizardBody(out, fr, age, light);
+            return;
+        }
         if (move == Move.BEAST_ARM_IRON_BULL) {
             var fr = frame(m, 0, 0, 0);
             if (first) {
@@ -884,7 +973,59 @@ public final class LedgerEffects {
                             m.canvas().light());
                 } else MoveShapes.homingShot(m.canvas(), frame(m, 0, 0, 0), z, m.canvas().light());
             }
-            case BEAST_ARM_IRON_BULL, SATAN_SOUL -> form(m, t.move, true);
+            case BEAST_ARM_IRON_BULL, SATAN_SOUL, BEAST_SOUL_LIZARDMAN -> form(m, t.move, true);
+            case ICE_MAKE_LANCE -> {
+                if (tell) KitShapes.lanceTell(m.canvas(), frame(m, 0, 0, 0), u, u * t.duration, m.canvas().light());
+                else KitShapes.lances(m.canvas(), frame(m, 0, 0, 0), len, u, m.canvas().light());
+            }
+            case WATER_LOCK -> {
+                if (tell) MoveShapes.handCrescent(m.canvas(), frame(m, 0, 0, 0), Materials.WATER, 0xAAFCF0,
+                        u * t.duration, m.canvas().light());
+                else {
+                    vec(m.origin(), P1);
+                    vec(m.at(0, 0, len), P2);
+                    double age = u * t.duration;
+                    KitShapes.waterWhip(m.canvas(), P1, P2, age, m.canvas().light());
+                    if (t.size > 0)
+                        KitShapes.waterSphere(m.canvas(), P2[0], P2[1], P2[2], Math.max(.6, t.size), age, t.duration,
+                                m.canvas().light());
+                }
+            }
+            case PURPLE_NET -> {
+                if (tell) MoveShapes.handCrescent(m.canvas(), frame(m, 0, 0, 0), Materials.PURPLE_FLAME, 0xFFDD92,
+                        u * t.duration, m.canvas().light());
+                else KitShapes.purpleNet(m.canvas(), frame(m, 0, -.3, 0), t.size, u * t.duration, t.duration,
+                        m.canvas().light());
+            }
+            case STORM_MAIL -> {
+                if (tell) MoveShapes.handCrescent(m.canvas(), frame(m, 0, 0, 0), Materials.WIND, 0xE0FFAF,
+                        u * t.duration, m.canvas().light());
+                else KitShapes.stormMail(m.canvas(), frame(m, 0, 0, 0), u * t.duration, t.duration, m.canvas().light());
+            }
+            case THUNDER_PALACE -> {
+                long step = t.stamp * 31 + (long) (u * t.duration);
+                if (tell) MoveShapes.handSparks(m.canvas(), frame(m, 0, 0, 0), u * t.duration, step, m.canvas().light());
+                else KitShapes.thunderPalace(m.canvas(), frame(m, 0, 0, 0), t.size, u * t.duration,
+                        com.arcaneguilds.magic.Casting.PALACE_DELAY, t.stamp, m.canvas().light());
+            }
+            case IRON_ROCK_WALL -> {
+                if (!tell) KitShapes.rockWall(m.canvas(), frame(m, 0, -com.arcaneguilds.magic.Casting.ROCK_HALF_HEIGHT, 0),
+                        t.size, 2 * com.arcaneguilds.magic.Casting.ROCK_HALF_HEIGHT, u * t.duration, t.duration, t.stamp,
+                        m.canvas().light());
+            }
+            case BLACK_WING_MOON_FLASH -> {
+                if (tell) MoveShapes.handCrescent(m.canvas(), frame(m, 0, 0, 0), Materials.DEMON, 0xFF4A5A,
+                        u * t.duration, m.canvas().light());
+                else {
+                    vec(m.origin(), P1);
+                    vec(m.at(0, 0, len), P2);
+                    KitShapes.moonFlash(m.canvas(), P1, P2, u * t.duration, m.canvas().light());
+                }
+            }
+            case EXPLOSION_CARDS -> {
+                if (tell) KitShapes.cardFan(m.canvas(), frame(m, 0, 0, 0), u, u * t.duration, m.canvas().light());
+                else KitShapes.cardBlast(m.canvas(), frame(m, 0, 0, 0), z, u * t.duration, t.stamp, m.canvas().light());
+            }
             case SOUL_EXTINCTOR -> {
                 // Hero slice: a black orb with a violet rim grows, then fires a black-cored beam.
                 double age = u * t.duration;

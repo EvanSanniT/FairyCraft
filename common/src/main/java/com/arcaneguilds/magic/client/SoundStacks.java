@@ -87,6 +87,34 @@ final class SoundStacks {
         stack(Move.SATAN_SOUL, "entity.enderman.teleport@0.7*.5",
                 "entity.wither.ambient@1.2*.4+block.respawn_anchor.charge@0.7*.6",
                 "entity.wither.hurt@1.4*.4", "block.respawn_anchor.deplete@0.8*.6", "entity.wither.shoot@0.5");
+        // Step 1.3 moves (vfx-specs.md sound lines, vanilla sounds only).
+        stack(Move.ICE_MAKE_LANCE, "block.amethyst_block.resonate@1.2*.4",
+                "block.amethyst_block.break@1.4*.7+entity.player.attack.sweep@1.6*.5",
+                "block.glass.break@1.2*.6+block.powder_snow.break*.8", "", "");
+        stack(Move.WATER_LOCK, "ambient.underwater.enter*.35",
+                "entity.player.splash@1.3*.7+block.bubble_column.upwards_ambient*.8",
+                "entity.generic.splash*.7", "entity.generic.splash@1.2*.8+block.pointed_dripstone.drip_water", "");
+        stack(Move.PURPLE_NET, "block.fire.ambient@1.2*.6",
+                "item.firecharge.use@0.8*.8+block.fire.ambient*1.0+block.fire.ambient@0.8*.6~6",
+                "entity.blaze.hurt@1.6*.35", "block.fire.extinguish@1.4*.6", "item.firecharge.use@0.5");
+        stack(Move.STORM_MAIL, "item.elytra.flying@1.4*.35",
+                "entity.breeze.wind_burst@1.2*.6+item.elytra.flying@1.0*.4",
+                "entity.breeze.deflect*.8", "entity.breeze.wind_burst@1.2*.6", "");
+        stack(Move.THUNDER_PALACE, "block.beacon.ambient@1.8*.6",
+                "block.beacon.activate@1.9*.5+entity.lightning_bolt.thunder*.3~15+entity.lightning_bolt.impact*.8~15",
+                "entity.lightning_bolt.impact@1.8*.5", "", "entity.lightning_bolt.thunder@1.2");
+        stack(Move.IRON_ROCK_WALL, "block.stone.hit@0.6*.6",
+                "block.stone.place*.9+block.stone.place@0.8*.8~2+block.stone.place@0.7*.8~4+block.anvil.land@0.6*.25",
+                "block.stone.hit@0.8*.7", "block.stone.break@0.7*.9+block.gravel.break@0.8*.6", "entity.generic.explode@0.5");
+        stack(Move.BLACK_WING_MOON_FLASH, "item.armor.equip_iron@1.3*.5",
+                "entity.player.attack.sweep@0.9*.9+item.trident.throw*.6",
+                "entity.player.attack.crit*.8+block.anvil.place@2.0*.25", "", "entity.player.attack.sweep@0.5");
+        stack(Move.EXPLOSION_CARDS, "item.book.page_turn*.8+item.book.page_turn@1.2*.7~3+item.book.page_turn@1.4*.7~6",
+                "item.firecharge.use*.8",
+                "entity.generic.explode@1.5*.35+block.fire.extinguish@1.6*.3", "", "");
+        stack(Move.BEAST_SOUL_LIZARDMAN, "entity.turtle.shamble*.8",
+                "item.armor.equip_turtle*.9+entity.ravager.roar@1.5*.35",
+                "block.chain.hit*.8", "entity.turtle.egg_crack*.8", "");
         stack(Move.SOUL_EXTINCTOR, "block.beacon.power_select@0.6*.6",
                 "entity.wither.shoot@0.6*.8+entity.warden.sonic_boom@1.4*.4",
                 "entity.generic.explode@1.4*.5+entity.wither.hurt@1.2*.4", "", "entity.warden.sonic_boom@0.7");

@@ -1,0 +1,21 @@
+{
+  "title": "Explosion Cards",
+  "school": "arcaneguilds:card_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 17,
+  "cooldown_ticks": 20,
+  "damage": 6,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "requires_item": "arcaneguilds:cana_magic_deck",
+  "source": {
+    "character": "Cana Alberona"
+  }
+}

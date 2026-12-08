@@ -37,9 +37,32 @@ class MagicPersistenceTest {
                 copy.school == d.school
                         && copy.pending == 2
                         && copy.mana() == 81
-                        && copy.ready == 1072
+                        && copy.ready == 1000 + Move.TORNADO_SHOT.cooldown()
                         && copy.jewel() == 319,
                 "Restart and migration retry");
+    }
+
+    @Test
+    void schemaOneSaveMovesToPerMoveCooldowns() {
+        var old = new CompoundTag();
+        old.putInt("ledger_schema", 1);
+        old.putString("school", School.GUNS_MAGIC.id);
+        old.putInt("jewel", 50);
+        old.putBoolean("defense_completed", true);
+        old.putLong("ledger_ready", 5000);
+        var d = MagicData.CODEC.parse(NbtOps.INSTANCE, old).getOrThrow();
+        assertTrue(d.school == School.GUNS_MAGIC && d.jewel() == 50 && d.hasCompletedDefense(), "School and Jewel kept");
+        assertTrue(d.readyAt(Move.HOMING_SHOT) == 0 && d.canCast(Move.HOMING_SHOT, 0), "Per-move cooldowns start at 0");
+        d.commit(Move.HOMING_SHOT, 100);
+        assertTrue(!d.canCast(Move.TORNADO_SHOT, 100 + MagicData.CAST_GAP - 1), "Gap between casts");
+        assertTrue(d.canCast(Move.TORNADO_SHOT, 100 + MagicData.CAST_GAP), "The other slot has its own cooldown");
+        assertTrue(!d.canCast(Move.HOMING_SHOT, 100 + MagicData.CAST_GAP), "The cast move cools down");
+        var copy =
+                MagicData.CODEC
+                        .parse(NbtOps.INSTANCE, MagicData.CODEC.encodeStart(NbtOps.INSTANCE, d).getOrThrow())
+                        .getOrThrow();
+        assertTrue(copy.readyAt(Move.HOMING_SHOT) == 100 + Move.HOMING_SHOT.cooldown(), "Cooldowns survive a restart");
+        assertTrue(copy.readyAt(Move.TORNADO_SHOT) == 0, "Untouched move stays ready");
     }
 
     @Test
@@ -52,9 +75,11 @@ class MagicPersistenceTest {
                                 && m.cost > 0
                                 && (s.scene.startsWith("E") || s == School.LIGHTNING),
                         "Catalog metadata");
+        // Step 1.3: every school has exactly two moves and every built-in move belongs to one school.
+        for (var s : School.values()) assertTrue(s.moves.size() == 2, s + " has a two-move kit");
         assertTrue(
                 School.values().length == 11
-                        && ids.size() == 13
+                        && ids.size() == 22
                         && ids.size() == Move.values().length,
                 "Closed roster");
     }

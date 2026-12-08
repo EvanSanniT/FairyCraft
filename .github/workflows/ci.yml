@@ -119,6 +119,8 @@ jobs:
           sheet moves-release $(ls moves-side/*-day-release.png 2>/dev/null)
           sheet moves-night $(ls moves-side/*-night-impact.png 2>/dev/null)
           sheet moves-close-windup $(ls moves-close/*-day-wind-up.png 2>/dev/null)
+          sheet moves-wide-release $(ls moves-wide/*-day-release.png 2>/dev/null)
+          sheet moves-wide-impact $(ls moves-wide/*-day-impact.png 2>/dev/null)
           for f in moves-close/*-day-release.png; do
             [ -f "$f" ] || continue; n=close-$(basename $f .png)
             convert "$f" -resize 960x -quality 85 /tmp/$n.jpg
