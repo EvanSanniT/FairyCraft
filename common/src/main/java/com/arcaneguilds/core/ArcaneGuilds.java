@@ -38,6 +38,14 @@ public final class ArcaneGuilds {
                     Bellwake.commands(dispatcher);
                 });
         PlayerEvent.PLAYER_JOIN.register(CommonEvents::login);
+        PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.network.Handshake::join);
+        PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.core.network.Handshake::quit);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.core.network.Handshake::tick);
+        LifecycleEvent.SERVER_STARTING.register(com.arcaneguilds.core.config.ServerSettings::load);
+        LifecycleEvent.SERVER_STOPPED.register(server -> {
+            com.arcaneguilds.core.config.ServerSettings.reset();
+            com.arcaneguilds.core.network.Handshake.clear();
+        });
         PlayerEvent.PLAYER_QUIT.register(
                 p -> {
                     PracticeArena.leave(p);

@@ -121,6 +121,7 @@ public final class ClientEvents {
         KeyMappingRegistry.register(LEDGER);
         ClientTickEvent.CLIENT_POST.register(ClientEvents::tick);
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> logout());
+        ClientPlayerEvent.CLIENT_PLAYER_JOIN.register(p -> com.arcaneguilds.core.network.Handshake.hello());
         ClientGuiEvent.RENDER_HUD.register((g, dt) -> draw(g));
     }
 

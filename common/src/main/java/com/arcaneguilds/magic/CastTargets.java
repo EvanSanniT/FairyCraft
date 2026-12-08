@@ -33,6 +33,7 @@ final class CastTargets {
             return !mage.isCreative()
                     && !mage.isSpectator()
                     && p.server.isPvpAllowed()
+                    && com.arcaneguilds.core.config.ServerSettings.magicPvP(p.server)
                     && p.canHarmPlayer(mage)
                     && !GuildData.get(p.server).sameGuild(p.getUUID(), mage.getUUID());
         return !(e instanceof net.minecraft.world.entity.decoration.ArmorStand)

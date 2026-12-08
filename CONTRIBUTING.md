@@ -9,7 +9,7 @@ This repository is the **FairyCraft modpack** as a whole. Magic, guilds, terrafo
 | Magic: schools, spells, Ledger, casting | `area:magic` | `magic/` | [docs/magic](docs/magic) |
 | Guilds: guilds, Bellwake port, jobs, Jewel | `area:guilds` | `guilds/` | [docs/guilds](docs/guilds) |
 | Terraforming: terrain, worldgen, structures | `area:terraforming` | `terra/` | [docs/terraforming](docs/terraforming) |
-| Server pack and hosting | `area:server` | `server/` | `magic-update/SERVER.md` |
+| Server pack and hosting | `area:server` | `server/` | `server/README.md` |
 | Build, loaders, CI, releases | `area:build` | `build/` | |
 
 Nobody owns an area. Issues are not pre-assigned: pick one by clicking **assign yourself** on it, so the other person can see it is taken. Unassign yourself if you drop it. The [project board](https://github.com/users/EvanSanniT/projects/4) shows every issue as To do, In progress, In review or Done. Labels: `priority:high` means do it first, `good first task` means small and self-contained, `blocked` means waiting on another issue.
