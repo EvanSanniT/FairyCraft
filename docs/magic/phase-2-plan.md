@@ -6,6 +6,8 @@ Every step below is sized so one agent session can finish it, or hand it off cle
 
 ---
 
+> **Current version (Dec 8 2026, v3):** the styled plan page https://claude.ai/artifact/WexUdWQdwU88WbTbxWdm9U is ahead of this file. It adds step 2.0 (below), renumbers the build to 2.1–2.18 (0.8.7–0.8.30), the gentler power scale (100 HP, x10 monster bonus), the Arsenal, Celestial stages, forms earned through story-arc quests opened by each Prestige (research R7), and 12 Zodiac keys per server. This file gets fully synced before Gemini starts 2.1; step 2.0 below is final.
+
 ## 0. How to use this plan (read first)
 
 ### 0.1 Before every step
@@ -121,6 +123,7 @@ Small steps, each one release. Content-heavy waves are split into batches so a s
 
 | Step | What players get | Ships in | Depends on |
 | --- | --- | --- | --- |
+| 2.0 | Pre-step: Phase 1 behaviour audit (magic collision, every shield blocks like Ice-Make Shield, traps hold, one GameTest per move) | 0.8.6 | 1.7 |
 | 2.1 | Four new Misc magics (High Speed, Teleport, Titan, Sensory Link), on a new data-driven move engine | 0.8.6 | 1.7 |
 | 2.2 | Levels 1–100, ranks D to S, XP from fighting and guild jobs, rank-up moment | 0.8.7 | 2.1 |
 | 2.3 | Seven stats with growth per magic type, mage baseline, Magic Deficiency | 0.8.8 | 2.2 |
@@ -153,6 +156,20 @@ Steps 2.7, 2.9 and 2.12 only depend on earlier foundations, so two agents can wo
 ---
 
 ## 3. Phase 2 steps
+
+### Step 2.0 (pre-step): Phase 1 works like it looks
+
+Evan (Dec 8 2026): before any Phase 2 work, every Phase 1 move must behave the way it looks. Ice-Make: Shield is the reference. Nothing else in Phase 2 starts until this step is merged.
+
+**Rules to enforce**
+- Magic collision on: every projectile and beam stops at the first solid block, enemy magic wall or body in its path. No spell damages through a wall. Own spells pass own walls (existing rule).
+- Every defensive wall (Ice-Make: Shield, Iron Rock Wall, Solid Script: Guard, Dark Écriture: Reflection, X Formation) is solid: it blocks players, mobs, arrows and enemy spells, keeps its hit limit and shatters visibly. Reflection and X Formation currently only catch hits (no solid parts, `Casting` frontal barrier path): give them solid parts like `IceWallPart.raise`.
+- Storm Mail weakens enemy spells as well as vanilla projectiles; Satan Soul and Lizardman apply their damage cut.
+- Traps (Purple Net, Water Lock, Gravity Change) really hold players and mobs for their duration.
+
+**Split:** Claude writes the per-move expected-behaviour checklist (`docs/magic/research/phase1-behaviour-checklist.md`). Gemini fixes the code and adds one GameTest per move in batch `behaviour` (wall blocks a test arrow and a test spell; trap target does not move; spell does not pass a wall).
+
+**Done when:** every move in the checklist has a passing GameTest on both loaders, CI green, bench frames reviewed. Ships as 0.8.6 with Evan's or Brad's yes.
 
 ### Step 2.1: the move engine, then four Misc magics
 
