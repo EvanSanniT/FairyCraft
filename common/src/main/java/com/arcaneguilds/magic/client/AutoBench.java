@@ -40,7 +40,7 @@ final class AutoBench {
 
     private record Job(String name, String camera, Runnable start) {}
 
-    static com.arcaneguilds.magic.Move handForm;
+    static com.arcaneguilds.magic.kit.MoveDef handForm;
 
     private static Stage stage = Stage.TITLE;
     private static int wait, ticks;
@@ -208,17 +208,17 @@ final class AutoBench {
             LookBench.keepHud = true;
             LookBench.show(LookScenes.Scene.HERO, root.resolve("hud"));
         }));
-        for (var move : new com.arcaneguilds.magic.Move[]{com.arcaneguilds.magic.Move.BEAST_ARM_IRON_BULL,
-                com.arcaneguilds.magic.Move.SATAN_SOUL}) {
-            String name = "hand-" + move.name().toLowerCase(Locale.ROOT);
+        for (String moveId : new String[]{"arcaneguilds:beast_arm_iron_bull", "arcaneguilds:satan_soul"}) {
+            var move = com.arcaneguilds.magic.MagicKits.def(moveId);
+            String slug = moveId.substring(moveId.indexOf(':') + 1);
+            String name = "hand-" + slug;
             jobs.add(new Job(name, "caster", () -> {
                 var mc = Minecraft.getInstance();
                 server(mc, "gamemode survival @a");
                 server(mc, "item replace entity @a weapon.mainhand with minecraft:air");
                 mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
                 var state = new net.minecraft.nbt.CompoundTag();
-                state.putString("school", (move == com.arcaneguilds.magic.Move.SATAN_SOUL
-                        ? com.arcaneguilds.magic.School.DEMON : com.arcaneguilds.magic.School.BEAST).id);
+                state.putString("school", move.school());
                 state.putFloat("mana", 65);
                 state.putFloat("max", 100);
                 ClientPayloads.state = state;

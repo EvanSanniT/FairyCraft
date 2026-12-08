@@ -1,8 +1,8 @@
 package com.arcaneguilds.magic.client;
 
-import com.arcaneguilds.magic.Move;
 import com.arcaneguilds.magic.client.fx.FxCanvas;
 import com.arcaneguilds.magic.client.fx.MoveShapes;
+import com.arcaneguilds.magic.kit.MoveDef;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.world.entity.HumanoidArm;
 
-/** Captures the final player pose. The world pass still owns distance, shape budget and batching. */
+/** Captures the final player pose for active form attachments using FX preset IDs. */
 public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     private static long frame;
     private static boolean inWorld;
@@ -46,8 +46,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         attachment.captureArm(model);
         capturePart(attachment.limbs, MoveShapes.HEAD, model.head);
         copyFrame(stack, attachment.root);
-        if (attachment.move == Move.SATAN_SOUL || attachment.move == Move.BEAST_SOUL_LIZARDMAN
-                || attachment.move == Move.ANIMAL_SOUL_CAT || attachment.move == Move.ANIMAL_SOUL_PENGUIN) {
+        if (attachment.hasTorso()) {
             stack.pushPose();
             model.body.translateAndRotate(stack);
             copyFrame(stack, attachment.torso);
@@ -57,8 +56,6 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         LedgerEffects.layerNanos += System.nanoTime() - t0;
     }
 
-    // MoveShapes uses blocks from the feet, while the player model uses blocks down from the neck.
-    // The entity matrix already includes player scale, crouch, swim, mounting and elytra rotations.
     static void copyFrame(PoseStack source, PoseStack.Pose dest) {
         float scale = (float) (1 / MoveShapes.PLAYER_SCALE);
         dest.pose().set(source.last().pose()).translate(0, (float) MoveShapes.MODEL_Y, 0)
@@ -75,14 +72,23 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
     }
 
     static final class Attachment {
-        final Move move;
+        final MoveDef move;
+        final String preset;
         final PoseStack.Pose root = new PoseStack().last(), torso = new PoseStack().last();
         final float[] limbs = new float[MoveShapes.LIMB_FLOATS];
         long frameSeen = -1;
         boolean left, flying;
 
-        Attachment(Move move) {
+        Attachment(MoveDef move) {
             this.move = move;
+            this.preset = FxPresets.presetId(move);
+        }
+
+        boolean hasTorso() {
+            return "arcaneguilds:satan_soul".equals(preset)
+                    || "arcaneguilds:lizardman".equals(preset)
+                    || "arcaneguilds:animal_soul_cat".equals(preset)
+                    || "arcaneguilds:animal_soul_penguin".equals(preset);
         }
 
         boolean visibleThisFrame() {
@@ -95,40 +101,41 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
 
         void draw(FxCanvas canvas, double age) {
             canvas.pose(root);
-            if (move == Move.BEAST_ARM_IRON_BULL) {
-                drawArm(canvas, age);
-            } else if (move == Move.BEAST_SOUL_LIZARDMAN) {
-                drawArm(canvas, age);
-                com.arcaneguilds.magic.client.fx.KitShapes.lizardBody(canvas.pose(torso), LOCAL, age, canvas.light());
-            } else if (move == Move.ANIMAL_SOUL_CAT) {
-                drawArm(canvas, age);
-                com.arcaneguilds.magic.client.fx.Step14Shapes.catBody(canvas.pose(torso), LOCAL, age, canvas.light());
-            } else if (move == Move.ANIMAL_SOUL_PENGUIN) {
-                com.arcaneguilds.magic.client.fx.Step14Shapes.penguinBody(canvas.pose(torso), LOCAL, age, canvas.light());
-            } else {
-                MoveShapes.demonHorns(canvas, LOCAL, limbs, canvas.light());
-                MoveShapes.demonBody(canvas.pose(torso), LOCAL, age, flying, canvas.light());
+            switch (preset) {
+                case "arcaneguilds:beast_arm" -> drawArm(canvas, age);
+                case "arcaneguilds:lizardman" -> {
+                    drawArm(canvas, age);
+                    com.arcaneguilds.magic.client.fx.KitShapes.lizardBody(canvas.pose(torso), LOCAL, age, canvas.light());
+                }
+                case "arcaneguilds:animal_soul_cat" -> {
+                    drawArm(canvas, age);
+                    com.arcaneguilds.magic.client.fx.Step14Shapes.catBody(canvas.pose(torso), LOCAL, age, canvas.light());
+                }
+                case "arcaneguilds:animal_soul_penguin" ->
+                        com.arcaneguilds.magic.client.fx.Step14Shapes.penguinBody(canvas.pose(torso), LOCAL, age, canvas.light());
+                default -> {
+                    MoveShapes.demonHorns(canvas, LOCAL, limbs, canvas.light());
+                    MoveShapes.demonBody(canvas.pose(torso), LOCAL, age, flying, canvas.light());
+                }
             }
         }
 
         void drawArm(FxCanvas canvas, double age) {
             MoveShapes.armPoints(LOCAL, limbs, left, ELBOW, FIST, FRONT);
             for (int axis = 0; axis < 3; axis++) FRONT[axis] -= ELBOW[axis];
-            if (move == Move.BEAST_ARM_IRON_BULL) {
-                MoveShapes.ironGauntlet(canvas, ELBOW, FIST, FRONT, age, canvas.light());
-            } else if (move == Move.BEAST_SOUL_LIZARDMAN) {
-                com.arcaneguilds.magic.client.fx.KitShapes.lizardArm(canvas, ELBOW, FIST, FRONT, age, canvas.light());
-            } else if (move == Move.ANIMAL_SOUL_CAT) {
-                com.arcaneguilds.magic.client.fx.Step14Shapes.catArm(canvas, ELBOW, FIST, FRONT, age, canvas.light());
-            } else if (move != Move.ANIMAL_SOUL_PENGUIN) {
-                // In first person the claws grow from the knuckles along the forearm.
-                MoveShapes.demonHand(canvas, ELBOW, FIST, FRONT, age, canvas.light());
+            switch (preset) {
+                case "arcaneguilds:beast_arm" ->
+                        MoveShapes.ironGauntlet(canvas, ELBOW, FIST, FRONT, age, canvas.light());
+                case "arcaneguilds:lizardman" ->
+                        com.arcaneguilds.magic.client.fx.KitShapes.lizardArm(canvas, ELBOW, FIST, FRONT, age, canvas.light());
+                case "arcaneguilds:animal_soul_cat" ->
+                        com.arcaneguilds.magic.client.fx.Step14Shapes.catArm(canvas, ELBOW, FIST, FRONT, age, canvas.light());
+                case "arcaneguilds:animal_soul_penguin" -> {}
+                default -> MoveShapes.demonHand(canvas, ELBOW, FIST, FRONT, age, canvas.light());
             }
         }
     }
 
-    // Vanilla hides the skin arm for most held items. Their grip matrix still carries the swing,
-    // equip and use animations. Maps use the normal visible-arm hook instead.
     private static final double[] GRIP_ELBOW = {0, -.24, .30}, GRIP_FIST = {0, -.10, .04}, GRIP_UP = {0, 1, 0};
 
     public static void heldItem(net.minecraft.world.entity.LivingEntity entity,
@@ -141,16 +148,18 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         Attachment attachment = LedgerEffects.attachment(player.getId());
         if (attachment == null) return;
         FxCanvas canvas = FxCanvas.begin(stack.last()).light(FxCanvas.magicLight(light));
-        if (attachment.move == Move.BEAST_ARM_IRON_BULL)
-            MoveShapes.ironGauntlet(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP, player.tickCount, canvas.light());
-        else if (attachment.move == Move.BEAST_SOUL_LIZARDMAN)
-            com.arcaneguilds.magic.client.fx.KitShapes.lizardArm(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP,
-                    player.tickCount, canvas.light());
-        else if (attachment.move == Move.ANIMAL_SOUL_CAT)
-            com.arcaneguilds.magic.client.fx.Step14Shapes.catArm(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP,
-                    player.tickCount, canvas.light());
-        else if (attachment.move != Move.ANIMAL_SOUL_PENGUIN)
-            MoveShapes.demonHand(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP, player.tickCount, canvas.light());
+        switch (attachment.preset) {
+            case "arcaneguilds:beast_arm" ->
+                    MoveShapes.ironGauntlet(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP, player.tickCount, canvas.light());
+            case "arcaneguilds:lizardman" ->
+                    com.arcaneguilds.magic.client.fx.KitShapes.lizardArm(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP,
+                            player.tickCount, canvas.light());
+            case "arcaneguilds:animal_soul_cat" ->
+                    com.arcaneguilds.magic.client.fx.Step14Shapes.catArm(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP,
+                            player.tickCount, canvas.light());
+            case "arcaneguilds:animal_soul_penguin" -> {}
+            default -> MoveShapes.demonHand(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP, player.tickCount, canvas.light());
+        }
         canvas.end();
     }
 

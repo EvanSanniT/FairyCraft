@@ -38,6 +38,11 @@ public final class MagicKits {
     private static volatile KitCatalog catalog = KitCatalog.empty();
     private static volatile KitCatalog clientCatalog = null;
     private static volatile KitCatalog bundledCache = null;
+    private static volatile Runnable onReload;
+
+    public static void setOnReload(Runnable hook) {
+        onReload = hook;
+    }
 
     public static KitCatalog catalog() {
         return catalog;
@@ -67,6 +72,7 @@ public final class MagicKits {
                 catalog.moves().size(), catalog.enabled().size(), catalog.schools().size());
         catalog.warnings().forEach(w -> log.warn("FairyCraft magic: {}", w));
         catalog.problems().forEach(p -> log.error("FairyCraft magic: {}", p));
+        if (onReload != null) onReload.run();
     }
 
     static KitCatalog load(ResourceManager manager) {
@@ -165,10 +171,5 @@ public final class MagicKits {
     /** The loaded (or bundled) data for a move id ({@code arcaneguilds:ice_make_lance}), or null. */
     public static MoveDef def(String id) {
         return id == null ? null : active().move(id);
-    }
-
-    /** Temporary bridge while Move enum callers migrate cleanly. */
-    public static MoveDef def(Move m) {
-        return m == null ? null : def(m.id);
     }
 }

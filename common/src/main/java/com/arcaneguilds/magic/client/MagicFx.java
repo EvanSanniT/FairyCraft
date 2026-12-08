@@ -2,12 +2,11 @@ package com.arcaneguilds.magic.client;
 
 import static dev.architectury.event.events.client.ClientCommandRegistrationEvent.literal;
 
-import com.arcaneguilds.magic.Move;
-import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.client.fx.FxBudget;
 import com.arcaneguilds.magic.client.fx.FxCanvas;
 import com.arcaneguilds.magic.client.fx.FxParticles;
 import com.arcaneguilds.magic.client.fx.SchoolFx;
+import com.arcaneguilds.magic.kit.MoveDef;
 
 import dev.architectury.event.events.client.ClientCommandRegistrationEvent;
 
@@ -23,43 +22,51 @@ import java.util.Map;
 
 /**
  * Game side of the L3 toolkit: one particle pool and budget for this client, the "Magic effects"
- * setting ({@code /fc effects full|balanced|minimal}, saved in config), and the bursts a move
- * plays on release, in flight and on impact. Nothing here runs on the server.
+ * setting, and bursts a move plays on release, in flight, on impact, and on trap break-free.
  */
 public final class MagicFx {
     private MagicFx() {}
 
     static final FxParticles PARTICLES = new FxParticles(new FxBudget());
-    private static final Map<Move, SchoolFx> SCHOOL = new EnumMap<>(Move.class);
     private static final Map<SchoolFx, FxParticles.Style[]> STYLES = new EnumMap<>(SchoolFx.class);
     private static final double[] RIGHT = new double[3], UP = new double[3];
 
     static {
-        for (School s : School.values())
-            for (Move m : s.moves) SCHOOL.put(m, SchoolFx.of(s.id));
         for (SchoolFx s : SchoolFx.values())
             STYLES.put(s, new FxParticles.Style[] {
-                // release: a quick forward burst
                 new FxParticles.Style(s, .16, .55, .1, .004f, .86f, .16f, 8, 14),
-                // travel: slow sparkle left behind
                 new FxParticles.Style(s, .03, 1, .2, .001f, .9f, .12f, 6, 10),
-                // impact: a wide pop that falls
                 new FxParticles.Style(s, .22, 1, .35, .012f, .84f, .2f, 10, 18)
             });
     }
 
-    static SchoolFx school(Move m) {
-        return SCHOOL.getOrDefault(m, SchoolFx.ICE_MAKE);
+    static SchoolFx school(MoveDef m) {
+        if (m != null) {
+            SchoolFx fx = SchoolFx.of(m.sealKey());
+            if (fx != null) return fx;
+            if (m.school() != null) {
+                fx = SchoolFx.of(m.school());
+                if (fx != null) return fx;
+            }
+        }
+        return SchoolFx.ICE_MAKE;
+    }
+
+    static SchoolFx school(String schoolId) {
+        SchoolFx fx = schoolId == null ? null : SchoolFx.of(schoolId);
+        return fx == null ? SchoolFx.ICE_MAKE : fx;
     }
 
     /** Per-move primary tint when overridden in move JSON ({@code fx.tint} / rainbow), else the school colour. */
-    static int tint(Move m, long tick) {
-        var fx = m.fx();
+    static int tint(MoveDef m, long tick) {
         int fallback = school(m).primary;
+        if (m == null) return fallback;
+        var fx = m.fx();
         return fx.hasTint() ? fx.resolvedTint(tick, fallback) : fallback;
     }
 
-    private static int particleOverride(Move m, long tick) {
+    private static int particleOverride(MoveDef m, long tick) {
+        if (m == null) return -1;
         var fx = m.fx();
         int base = school(m).primary;
         if (!fx.hasTint()) return -1;
@@ -127,7 +134,6 @@ public final class MagicFx {
         });
         var cam = mc.gameRenderer.getMainCamera().getPosition();
         PARTICLES.camera(cam.x, cam.y, cam.z);
-        // The hit pause holds particles, debris and rings still for a few ticks.
         if (ImpactFx.tick()) PARTICLES.tick();
     }
 
@@ -154,7 +160,7 @@ public final class MagicFx {
         return Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(at);
     }
 
-    private static int burst(Move m, int style, int count, Vec3 at, Vec3 dir, int owner, long cast, boolean heavy) {
+    private static int burst(MoveDef m, int style, int count, Vec3 at, Vec3 dir, int owner, long cast, boolean heavy) {
         var s = STYLES.get(school(m))[style];
         var mc = Minecraft.getInstance();
         long tick = mc.level == null ? cast : mc.level.getGameTime();
@@ -162,26 +168,26 @@ public final class MagicFx {
                 mine(owner), heavy, particleOverride(m, tick));
     }
 
-    /** Release: 6 to 12 particles at the source, pushed along the cast. */
-    static void release(Move m, int owner, long cast, Vec3 at, Vec3 dir) {
+    static void release(MoveDef m, int owner, long cast, Vec3 at, Vec3 dir) {
         burst(m, 0, 10, at, dir, owner, cast, false);
     }
 
-    /** In flight: a couple of particles left behind the head. */
-    static void travel(Move m, int owner, long cast, Vec3 at, Vec3 dir) {
+    static void travel(MoveDef m, int owner, long cast, Vec3 at, Vec3 dir) {
         burst(m, 1, 2, at, dir.scale(-1), owner, cast, false);
     }
 
-    /** Impact on a target (heavy hits get the bigger cap) or the end of a miss. */
-    static void impact(Move m, int owner, long cast, Vec3 at, boolean heavy, boolean miss) {
+    static void impact(MoveDef m, int owner, long cast, Vec3 at, boolean heavy, boolean miss) {
         burst(m, 2, miss ? 5 : heavy ? 18 : 12, at, new Vec3(0, 1, 0), owner, cast, heavy);
+    }
+
+    static void breakFree(MoveDef m, int owner, long cast, Vec3 at) {
+        burst(m, 2, 16, at, new Vec3(0, 1, 0), owner, cast, false);
     }
 
     private static final FxParticles.Style INWARD = new FxParticles.Style(SchoolFx.DEMON, .11, .06, 0, 0, 1f, .13f,
             9, 10, FxParticles.Sprite.WISP, 0x3E1158);
     private static final java.util.Random RANDOM = new java.util.Random();
 
-    /** Dark motes drawn in towards a charging orb (Soul Extinctor's wind-up). */
     static void inward(Vec3 center, int owner, long cast) {
         for (int k = 0; k < 2; k++) {
             Vec3 off = new Vec3(RANDOM.nextGaussian(), RANDOM.nextGaussian(), RANDOM.nextGaussian()).normalize().scale(1.05);
@@ -190,7 +196,6 @@ public final class MagicFx {
         }
     }
 
-    /** Bench only: makes particles for a cast id without a move. */
     static int benchBurst(SchoolFx school, int style, int count, Vec3 at, Vec3 dir, int owner, long cast, boolean mine) {
         return PARTICLES.burst(STYLES.get(school)[style], count, at.x, at.y, at.z, dir.x, dir.y, dir.z, distance(at),
                 owner, cast, mine, false);

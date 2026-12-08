@@ -3,6 +3,7 @@ package com.arcaneguilds.neoforge.test;
 import com.arcaneguilds.core.platform.PlayerStore;
 
 import com.arcaneguilds.magic.*;
+import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.registry.ModRegistry;
 
@@ -37,11 +38,16 @@ public class LedgerTests {
         p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 2, 1))));
     }
 
-    private static void equip(ServerPlayer p, Move m) {
-        if (m.focus.isEmpty() || m.inventoryFocus()) return;
+    private static MoveDef def(String id) {
+        return MagicKits.def(id);
+    }
+
+    private static void equip(ServerPlayer p, MoveDef m) {
+        if (m.focusPaths().isEmpty() || m.inventoryFocus()) return;
+        String focus = m.focusPaths().getFirst();
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
             var stack = p.getInventory().getItem(i);
-            if (stack.is(ModRegistry.FOCI.get(m.focus).get())) {
+            if (stack.is(ModRegistry.FOCI.get(focus).get())) {
                 int slot = p.getInventory().selected;
                 var old = p.getInventory().getItem(slot);
                 p.getInventory().setItem(slot, stack);
@@ -51,11 +57,14 @@ public class LedgerTests {
         }
     }
 
-    private static void attack(GameTestHelper h, School school, Move m) {
+    private static void attack(GameTestHelper h, School school, MoveDef m) {
         var p = mage(h, school);
         equip(p, m);
-        int z = m == Move.HEAVENS_WHEEL_BLUMENBLATT ? 5
-                : (m == Move.PURPLE_NET || m == Move.ANIMAL_SOUL_PENGUIN || m == Move.GRAVITY_CHANGE) ? 3 : 6;
+        String id = m.id();
+        int z = id.equals("arcaneguilds:heavens_wheel_blumenblatt") ? 5
+                : (id.equals("arcaneguilds:purple_net")
+                        || id.equals("arcaneguilds:animal_soul_penguin")
+                        || id.equals("arcaneguilds:gravity_change")) ? 3 : 6;
         var target = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, z));
         target.setNoGravity(true);
         var feet = target.blockPosition();
@@ -63,23 +72,24 @@ public class LedgerTests {
         p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
         float hp = target.getHealth();
         // Step 1.2: each move has its own key (slot 1 = Z, slot 2 = X).
-        String start = Casting.slotMove(PlayerStore.INSTANCE.magic(p), 2) == m
-                        && Casting.slotMove(PlayerStore.INSTANCE.magic(p), 1) != m
+        var d0 = PlayerStore.INSTANCE.magic(p);
+        String start = m.equals(Casting.slotDef(d0, 2))
+                        && !m.equals(Casting.slotDef(d0, 1))
                 ? "start2"
                 : "start1";
         long cast = p.server.overworld().getGameTime();
         Casting.input(p, start);
         Casting.input(p, start);
         h.assertTrue(PlayerStore.INSTANCE.magic(p).mana() == 100, "No charge during tell");
-        int extra = m == Move.THUNDER_PALACE ? Casting.PALACE_DELAY
-                : m == Move.GRAND_CHARIOT ? Casting.CHARIOT_DELAY
-                : m == Move.ANIMAL_SOUL_PENGUIN ? Casting.PENGUIN_DELAY : 0;
+        int extra = id.equals("arcaneguilds:thunder_palace") ? Casting.PALACE_DELAY
+                : id.equals("arcaneguilds:grand_chariot") ? Casting.CHARIOT_DELAY
+                : id.equals("arcaneguilds:animal_soul_penguin") ? Casting.PENGUIN_DELAY : 0;
         h.runAfterDelay(
-                m.tell() + 13 + extra,
+                m.windupTicks() + 13 + extra,
                 () -> {
                     h.assertTrue(
                             target.getHealth() < hp,
-                            m
+                            id
                                     + " missed; mana "
                                     + PlayerStore.INSTANCE.magic(p).mana()
                                     + ", source "
@@ -89,8 +99,8 @@ public class LedgerTests {
                     var d = PlayerStore.INSTANCE.magic(p);
                     h.assertTrue(
                             d.mana() == 100 - m.cost()
-                                    && d.readyAt(m) >= cast + m.tell() + m.cooldown(),
-                            m + " must pay once and start its own cooldown");
+                                    && d.readyAt(m) >= cast + m.windupTicks() + m.scaledCooldown(),
+                            id + " must pay once and start its own cooldown");
                     h.assertTrue(
                             h.getLevel().getBlockState(feet.below()).is(Blocks.STONE),
                             "Floor preserved");
@@ -193,10 +203,10 @@ public class LedgerTests {
         h.runAfterDelay(
                 12,
                 () -> {
-                    h.assertTrue(Casting.inForm(p, Move.BEAST_ARM_IRON_BULL), "Iron Bull holds");
+                    h.assertTrue(Casting.inForm(p, "arcaneguilds:beast_arm_iron_bull"), "Iron Bull holds");
                     h.assertFalse(Casting.idle(p), "The form is cast state");
                     Casting.clear(p);
-                    h.assertFalse(Casting.inForm(p, Move.BEAST_ARM_IRON_BULL), "Clear ends the form");
+                    h.assertFalse(Casting.inForm(p, "arcaneguilds:beast_arm_iron_bull"), "Clear ends the form");
                     h.assertTrue(Casting.idle(p), "Clear drops the whole cast state");
                     h.succeed();
                 });
@@ -303,7 +313,7 @@ public class LedgerTests {
         ModNetwork.claim(p);
         var old = p.getInventory().getItem(0).copy();
         h.assertTrue(
-                d.pending == 2 && ModNetwork.owns(p, Move.TORNADO_SHOT),
+                d.pending == 2 && ModNetwork.owns(p, def("arcaneguilds:tornado_shot")),
                 "Issue exactly the first free piece");
         p.getInventory().setItem(1, ItemStack.EMPTY);
         ModNetwork.claim(p);
@@ -320,7 +330,7 @@ public class LedgerTests {
                     ModNetwork.recover(p);
                     p.setItemInHand(InteractionHand.MAIN_HAND, old);
                     h.assertFalse(
-                            ModNetwork.owns(p, Move.TORNADO_SHOT),
+                            ModNetwork.owns(p, def("arcaneguilds:tornado_shot")),
                             "Recovery invalidates previous generation");
                     h.succeed();
                 });
@@ -546,27 +556,27 @@ public class LedgerTests {
 
     @GameTest(template = "empty", batch = "water_slicer")
     public static void water_slicer(GameTestHelper h) {
-        attack(h, School.WATER, Move.WATER_SLICER);
+        attack(h, School.WATER, def("arcaneguilds:water_slicer"));
     }
 
     @GameTest(template = "empty", batch = "purple_rain")
     public static void purple_rain(GameTestHelper h) {
-        attack(h, School.FIRE, Move.PURPLE_RAIN);
+        attack(h, School.FIRE, def("arcaneguilds:purple_rain"));
     }
 
     @GameTest(template = "empty", batch = "storm_shred")
     public static void storm_shred(GameTestHelper h) {
-        attack(h, School.WIND, Move.STORM_SHRED);
+        attack(h, School.WIND, def("arcaneguilds:storm_shred"));
     }
 
     @GameTest(template = "empty", batch = "yuri_lightning_magic")
     public static void yuri_lightning_magic(GameTestHelper h) {
-        attack(h, School.LIGHTNING, Move.YURI_LIGHTNING_MAGIC);
+        attack(h, School.LIGHTNING, def("arcaneguilds:yuri_lightning_magic"));
     }
 
     @GameTest(template = "empty", batch = "iron_rock_spikes")
     public static void iron_rock_spikes(GameTestHelper h) {
-        attack(h, School.EARTH, Move.IRON_ROCK_SPIKES);
+        attack(h, School.EARTH, def("arcaneguilds:iron_rock_spikes"));
     }
 
     // Step 1.2: a single-target move (max_targets 1) hits only the nearest of two foes in its lane.
@@ -582,7 +592,7 @@ public class LedgerTests {
         p.lookAt(EntityAnchorArgument.Anchor.EYES, far.getBoundingBox().getCenter());
         Casting.input(p, "start1");
         h.runAfterDelay(
-                Move.STORM_SHRED.tell() + 14,
+                def("arcaneguilds:storm_shred").windupTicks() + 14,
                 () -> {
                     h.assertTrue(near.getHealth() < near.getMaxHealth(), "The nearest foe is hit");
                     h.assertTrue(far.getHealth() == far.getMaxHealth(), "A single-target move stops at one foe");
@@ -592,49 +602,49 @@ public class LedgerTests {
 
     @GameTest(template = "empty", batch = "heavens_wheel_blumenblatt")
     public static void heavens_wheel_blumenblatt(GameTestHelper h) {
-        attack(h, School.SWORD_MAGIC, Move.HEAVENS_WHEEL_BLUMENBLATT);
+        attack(h, School.SWORD_MAGIC, def("arcaneguilds:heavens_wheel_blumenblatt"));
     }
 
     @GameTest(template = "empty", batch = "thunderbolts_fate")
     public static void thunderbolts_fate(GameTestHelper h) {
-        attack(h, School.CARD_MAGIC, Move.THUNDERBOLTS_FATE);
+        attack(h, School.CARD_MAGIC, def("arcaneguilds:thunderbolts_fate"));
     }
 
     @GameTest(template = "empty", batch = "tornado_shot")
     public static void tornado_shot(GameTestHelper h) {
-        attack(h, School.GUNS_MAGIC, Move.TORNADO_SHOT);
+        attack(h, School.GUNS_MAGIC, def("arcaneguilds:tornado_shot"));
     }
 
     @GameTest(template = "empty", batch = "homing_shot")
     public static void homing_shot(GameTestHelper h) {
-        attack(h, School.GUNS_MAGIC, Move.HOMING_SHOT);
+        attack(h, School.GUNS_MAGIC, def("arcaneguilds:homing_shot"));
     }
 
     // ---- Step 1.3: the second move of every school ----
 
     @GameTest(template = "empty", batch = "water_lock")
     public static void water_lock(GameTestHelper h) {
-        attack(h, School.WATER, Move.WATER_LOCK);
+        attack(h, School.WATER, def("arcaneguilds:water_lock"));
     }
 
     @GameTest(template = "empty", batch = "purple_net")
     public static void purple_net(GameTestHelper h) {
-        attack(h, School.FIRE, Move.PURPLE_NET);
+        attack(h, School.FIRE, def("arcaneguilds:purple_net"));
     }
 
     @GameTest(template = "empty", batch = "thunder_palace")
     public static void thunder_palace(GameTestHelper h) {
-        attack(h, School.LIGHTNING, Move.THUNDER_PALACE);
+        attack(h, School.LIGHTNING, def("arcaneguilds:thunder_palace"));
     }
 
     @GameTest(template = "empty", batch = "black_wing_moon_flash")
     public static void black_wing_moon_flash(GameTestHelper h) {
-        attack(h, School.SWORD_MAGIC, Move.BLACK_WING_MOON_FLASH);
+        attack(h, School.SWORD_MAGIC, def("arcaneguilds:black_wing_moon_flash"));
     }
 
     @GameTest(template = "empty", batch = "explosion_cards")
     public static void explosion_cards(GameTestHelper h) {
-        attack(h, School.CARD_MAGIC, Move.EXPLOSION_CARDS);
+        attack(h, School.CARD_MAGIC, def("arcaneguilds:explosion_cards"));
     }
 
     // Water Lock holds a foe and hurts it once a second for three seconds, then lets go.
@@ -647,7 +657,7 @@ public class LedgerTests {
         float hp = mob.getHealth();
         Casting.input(p, "start1");
         h.runAfterDelay(
-                Move.WATER_LOCK.tell() + 3,
+                def("arcaneguilds:water_lock").windupTicks() + 3,
                 () -> {
                     float first = hp - mob.getHealth();
                     h.assertTrue(first > 0, "The sphere hurts as it closes");
@@ -671,7 +681,7 @@ public class LedgerTests {
         zombie.setNoGravity(true);
         Casting.input(p, "start2");
         h.runAfterDelay(
-                Move.STORM_MAIL.tell() + 2,
+                def("arcaneguilds:storm_mail").windupTicks() + 2,
                 () -> {
                     float shot = Casting.punch(p, p.damageSources().mobProjectile(zombie, zombie), 10);
                     h.assertTrue(Math.abs(shot - 6) < .01, "Projectiles lose 40%: " + shot);
@@ -679,7 +689,7 @@ public class LedgerTests {
                     float melee = Casting.punch(p, p.damageSources().mobAttack(zombie), 10);
                     h.assertTrue(melee == 10, "Melee is not reduced by Storm Mail");
                     h.assertTrue(zombie.getDeltaMovement().distanceTo(before) > .1, "The attacker is thrown back");
-                    h.assertTrue(PlayerStore.INSTANCE.magic(p).mana() == 100 - Move.STORM_MAIL.cost(),
+                    h.assertTrue(PlayerStore.INSTANCE.magic(p).mana() == 100 - def("arcaneguilds:storm_mail").cost(),
                             "Storm Mail costs once");
                     h.succeed();
                 });
@@ -694,9 +704,9 @@ public class LedgerTests {
         float hp = zombie.getHealth();
         Casting.input(p, "start2");
         h.runAfterDelay(
-                Move.BEAST_SOUL_LIZARDMAN.tell() + 2,
+                def("arcaneguilds:beast_soul_lizardman").windupTicks() + 2,
                 () -> {
-                    h.assertTrue(Casting.inForm(p, Move.BEAST_SOUL_LIZARDMAN), "Lizardman is a form");
+                    h.assertTrue(Casting.inForm(p, "arcaneguilds:beast_soul_lizardman"), "Lizardman is a form");
                     float melee = Casting.punch(p, p.damageSources().mobAttack(zombie), 10);
                     h.assertTrue(Math.abs(melee - 5) < .01, "Melee halved: " + melee);
                     h.assertTrue(zombie.getHealth() < hp, "The scales bite back");
@@ -705,9 +715,9 @@ public class LedgerTests {
                     // Iron Bull, the other move, swaps the form (after the 6-tick gap between casts).
                     h.runAfterDelay(MagicData.CAST_GAP, () -> Casting.input(p, "start1"));
                     h.runAfterDelay(
-                            MagicData.CAST_GAP + Move.BEAST_ARM_IRON_BULL.tell() + 2,
+                            MagicData.CAST_GAP + def("arcaneguilds:beast_arm_iron_bull").windupTicks() + 2,
                             () -> {
-                                h.assertTrue(Casting.inForm(p, Move.BEAST_ARM_IRON_BULL), "Swapped to Iron Bull");
+                                h.assertTrue(Casting.inForm(p, "arcaneguilds:beast_arm_iron_bull"), "Swapped to Iron Bull");
                                 h.succeed();
                             });
                 });
@@ -721,7 +731,7 @@ public class LedgerTests {
         p.setYRot(0);
         Casting.input(p, "start2");
         h.runAfterDelay(
-                Move.IRON_ROCK_WALL.tell() + 2,
+                def("arcaneguilds:iron_rock_wall").windupTicks() + 2,
                 () -> {
                     var parts = h.getLevel().getEntities(ModRegistry.ROCK_WALL.get(),
                             p.getBoundingBox().inflate(6), e -> true);
@@ -739,52 +749,52 @@ public class LedgerTests {
     // ---- Step 1.4: the 9 remaining starting schools (18 moves) ----
 
     @GameTest(template = "empty", batch = "step14_leo")
-    public static void openGateLeo(GameTestHelper h) { attack(h, School.CELESTIAL_SPIRIT, Move.OPEN_GATE_LEO); }
+    public static void openGateLeo(GameTestHelper h) { attack(h, School.CELESTIAL_SPIRIT, def("arcaneguilds:open_gate_leo")); }
 
     @GameTest(template = "empty", batch = "step14_aquarius")
-    public static void openGateAquarius(GameTestHelper h) { attack(h, School.CELESTIAL_SPIRIT, Move.OPEN_GATE_AQUARIUS); }
+    public static void openGateAquarius(GameTestHelper h) { attack(h, School.CELESTIAL_SPIRIT, def("arcaneguilds:open_gate_aquarius")); }
 
     @GameTest(template = "empty", batch = "step14_script_fire")
-    public static void solidScriptFire(GameTestHelper h) { attack(h, School.SOLID_SCRIPT, Move.SOLID_SCRIPT_FIRE); }
+    public static void solidScriptFire(GameTestHelper h) { attack(h, School.SOLID_SCRIPT, def("arcaneguilds:solid_script_fire")); }
 
     @GameTest(template = "empty", batch = "step14_pain")
-    public static void darkEcriturePain(GameTestHelper h) { attack(h, School.SCRIPT_MAGIC, Move.DARK_ECRITURE_PAIN); }
+    public static void darkEcriturePain(GameTestHelper h) { attack(h, School.SCRIPT_MAGIC, def("arcaneguilds:dark_ecriture_pain")); }
 
     @GameTest(template = "empty", batch = "step14_cat")
-    public static void animalSoulCat(GameTestHelper h) { attack(h, School.ANIMAL_SOUL, Move.ANIMAL_SOUL_CAT); }
+    public static void animalSoulCat(GameTestHelper h) { attack(h, School.ANIMAL_SOUL, def("arcaneguilds:animal_soul_cat")); }
 
     @GameTest(template = "empty", batch = "step14_penguin")
-    public static void animalSoulPenguin(GameTestHelper h) { attack(h, School.ANIMAL_SOUL, Move.ANIMAL_SOUL_PENGUIN); }
+    public static void animalSoulPenguin(GameTestHelper h) { attack(h, School.ANIMAL_SOUL, def("arcaneguilds:animal_soul_penguin")); }
 
     @GameTest(template = "empty", batch = "step14_line")
-    public static void lineFormation(GameTestHelper h) { attack(h, School.SEITH_MAGIC, Move.LINE_FORMATION); }
+    public static void lineFormation(GameTestHelper h) { attack(h, School.SEITH_MAGIC, def("arcaneguilds:line_formation")); }
 
     @GameTest(template = "empty", batch = "step14_wave")
     public static void groundShatteringWave(GameTestHelper h) {
-        attack(h, School.EDOLAS_STAVES, Move.GROUND_SHATTERING_WAVE);
+        attack(h, School.EDOLAS_STAVES, def("arcaneguilds:ground_shattering_wave"));
     }
 
     @GameTest(template = "empty", batch = "step14_sacred_song")
     public static void fiveLayeredSacredSong(GameTestHelper h) {
-        attack(h, School.EDOLAS_STAVES, Move.FIVE_LAYERED_SACRED_SONG);
+        attack(h, School.EDOLAS_STAVES, def("arcaneguilds:five_layered_sacred_song"));
     }
 
     @GameTest(template = "empty", batch = "step14_eagle")
-    public static void iceMakeEagle(GameTestHelper h) { attack(h, School.ICE_MAKE, Move.ICE_MAKE_EAGLE); }
+    public static void iceMakeEagle(GameTestHelper h) { attack(h, School.ICE_MAKE, def("arcaneguilds:ice_make_eagle")); }
 
     @GameTest(template = "empty", batch = "step14_slice_kata")
     public static void undrawnSliceKata(GameTestHelper h) {
-        attack(h, School.GRAVITY_SWORD, Move.UNDRAWN_SLICE_KATA);
+        attack(h, School.GRAVITY_SWORD, def("arcaneguilds:undrawn_slice_kata"));
     }
 
     @GameTest(template = "empty", batch = "step14_gravity")
-    public static void gravityChange(GameTestHelper h) { attack(h, School.GRAVITY_SWORD, Move.GRAVITY_CHANGE); }
+    public static void gravityChange(GameTestHelper h) { attack(h, School.GRAVITY_SWORD, def("arcaneguilds:gravity_change")); }
 
     @GameTest(template = "empty", batch = "step14_altairis")
-    public static void altairis(GameTestHelper h) { attack(h, School.HEAVENLY_BODY, Move.ALTAIRIS); }
+    public static void altairis(GameTestHelper h) { attack(h, School.HEAVENLY_BODY, def("arcaneguilds:altairis")); }
 
     @GameTest(template = "empty", batch = "step14_grand_chariot")
-    public static void grandChariot(GameTestHelper h) { attack(h, School.HEAVENLY_BODY, Move.GRAND_CHARIOT); }
+    public static void grandChariot(GameTestHelper h) { attack(h, School.HEAVENLY_BODY, def("arcaneguilds:grand_chariot")); }
 
     @GameTest(template = "empty", batch = "step14_script_guard", skyAccess = true, timeoutTicks = 180)
     public static void solidScriptGuardStandsThenGoes(GameTestHelper h) {
@@ -793,7 +803,7 @@ public class LedgerTests {
         p.setYRot(0);
         Casting.input(p, "start2");
         h.runAfterDelay(
-                Move.SOLID_SCRIPT_GUARD.tell() + 2,
+                def("arcaneguilds:solid_script_guard").windupTicks() + 2,
                 () -> {
                     var parts = h.getLevel().getEntities(ModRegistry.ROCK_WALL.get(),
                             p.getBoundingBox().inflate(6), e -> true);
@@ -816,7 +826,7 @@ public class LedgerTests {
         p.setXRot(0);
         Casting.input(p, "start2");
         h.runAfterDelay(
-                Move.DARK_ECRITURE_REFLECTION.tell() + 2,
+                def("arcaneguilds:dark_ecriture_reflection").windupTicks() + 2,
                 () -> {
                     var a = p.position().add(0, 1.3, 3.0);
                     var bolt = new Arrow(p.serverLevel(), a.x, a.y, a.z, new ItemStack(Items.ARROW), null);
@@ -838,13 +848,13 @@ public class LedgerTests {
     @GameTest(template = "empty", batch = "step14_x_formation")
     public static void xFormationInterceptsArrows(GameTestHelper h) {
         var p = mage(h, School.SEITH_MAGIC);
-        equip(p, Move.X_FORMATION);
+        equip(p, def("arcaneguilds:x_formation"));
         centre(h, p);
         p.setYRot(0);
         p.setXRot(0);
         Casting.input(p, "start2");
         h.runAfterDelay(
-                Move.X_FORMATION.tell() + 2,
+                def("arcaneguilds:x_formation").windupTicks() + 2,
                 () -> {
                     var a = p.position().add(0, 1.3, 3.0);
                     var bolts = new java.util.ArrayList<Arrow>();
@@ -883,7 +893,7 @@ public class LedgerTests {
             float selfHp = p.getHealth();
             Casting.input(p, "start2");
             h.runAfterDelay(
-                    Move.OPEN_GATE_AQUARIUS.tell() + 4,
+                    def("arcaneguilds:open_gate_aquarius").windupTicks() + 4,
                     () -> {
                         h.assertTrue(p.getHealth() < selfHp, "Aquarius splashes Lucy for 1");
                         h.succeed();
@@ -900,7 +910,7 @@ public class LedgerTests {
         float hp = mob.getHealth();
         Casting.input(p, "start1");
         h.runAfterDelay(
-                Move.DARK_ECRITURE_PAIN.tell() + Casting.PAIN_TICKS + 4,
+                def("arcaneguilds:dark_ecriture_pain").windupTicks() + Casting.PAIN_TICKS + 4,
                 () -> {
                     float lost = hp - mob.getHealth();
                     h.assertTrue(lost >= 5.5f, "Pain deals 3 pulsing hits (~6 dmg): lost " + lost);
@@ -917,7 +927,7 @@ public class LedgerTests {
         float hp = mob.getHealth();
         Casting.input(p, "start1");
         h.runAfterDelay(
-                Move.ANIMAL_SOUL_CAT.tell() + 8,
+                def("arcaneguilds:animal_soul_cat").windupTicks() + 8,
                 () -> {
                     float lost = hp - mob.getHealth();
                     h.assertTrue(lost >= 5.5f, "Cat lands 3 rapid hits (6 dmg): lost " + lost);
@@ -948,7 +958,7 @@ public class LedgerTests {
                     p.lookAt(EntityAnchorArgument.Anchor.EYES, dummy.getBoundingBox().getCenter());
                     Casting.input(p, "start1");
                 })
-                .thenIdle(Move.OPEN_GATE_LEO.tell() + 12)
+                .thenIdle(def("arcaneguilds:open_gate_leo").windupTicks() + 12)
                 .thenExecute(() -> {
                     var dummies = p.serverLevel().getEntitiesOfClass(
                             net.minecraft.world.entity.animal.IronGolem.class,

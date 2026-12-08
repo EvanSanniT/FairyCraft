@@ -88,13 +88,20 @@ public final class ModRegistry {
     public static final java.util.Map<String, Supplier<Item>> FOCI =
             new java.util.LinkedHashMap<>();
 
+    private static final java.util.List<String> FOCUS_IDS = java.util.List.of(
+            "heavens_wheel_blade",
+            "cana_magic_deck",
+            "alzack_focus",
+            "bisca_focus",
+            "celestial_key_leo",
+            "celestial_key_aquarius",
+            "seith_dolls",
+            "edolas_staff_bundle",
+            "archenemy_sword");
+
     static {
-        for (var move : com.arcaneguilds.magic.Move.values())
-            if (!move.focus.isEmpty() && !FOCI.containsKey(move.focus))
-                FOCI.put(
-                        move.focus,
-                        ITEMS.register(
-                                move.focus, () -> new Item(new Item.Properties().stacksTo(1))));
+        for (String focus : FOCUS_IDS)
+            FOCI.put(focus, ITEMS.register(focus, () -> new Item(new Item.Properties().stacksTo(1))));
     }
 
     public static final Supplier<ShapedIceBlock> SHAPED_ICE =

@@ -147,6 +147,21 @@ public record MoveDef(
         return school;
     }
 
+    /** Language key for this move ({@code move.arcaneguilds.<name>}). */
+    public String translationKey() {
+        return "move." + id.replace(':', '.');
+    }
+
+    /** Cooldown in ticks after the server multiplier. */
+    public int scaledCooldown() {
+        return (int) Math.round(cooldownTicks * com.arcaneguilds.core.config.ServerSettings.cooldownMultiplier());
+    }
+
+    /** Base spell damage after the server multiplier. */
+    public float scaledDamage() {
+        return (float) (damage * com.arcaneguilds.core.config.ServerSettings.damageMultiplier());
+    }
+
     /** Registry path segment of the required focus items (e.g. {@code heavens_wheel_blade}). */
     public List<String> focusPaths() {
         return requiresItems.stream()

@@ -542,9 +542,9 @@ public final class Casting {
         startCast(p, d, m);
     }
 
-    public static void castPoolForTest(ServerPlayer p, Move m) {
-        if (m == null) return;
-        castPoolForTest(p, MagicKits.def(m.id));
+    public static void castPoolForTest(ServerPlayer p, String moveId) {
+        if (moveId == null) return;
+        castPoolForTest(p, MagicKits.def(moveId));
     }
 
     public static void castPoolForTest(ServerPlayer p, MoveDef m) {
@@ -636,11 +636,6 @@ public final class Casting {
         if (def == null && school.legacyKit() && school.starterMoves().size() == 1)
             def = catalog.move(school.starterMoves().getFirst());
         return def;
-    }
-
-    public static Move slotMove(MagicData d, int slot) {
-        MoveDef def = slotDef(d, slot);
-        return def == null ? null : Move.byId(def.id());
     }
 
     private static void commit(ServerPlayer p, Tell t) {
@@ -872,7 +867,7 @@ public final class Casting {
     }
 
     private static float effectiveDamage(ServerPlayer p, float raw) {
-        return state(p).mageLevel().spellDamage(raw);
+        return state(p).mageLevel().spellDamage(raw * (float) ServerSettings.damageMultiplier());
     }
 
     private static void landed(ServerPlayer p, MoveDef m, LivingEntity e) {
@@ -1506,10 +1501,6 @@ public final class Casting {
     static boolean standing(IceWallPart part) {
         for (var g : guards.values()) if (g.parts.contains(part)) return true;
         return false;
-    }
-
-    public static boolean inForm(ServerPlayer p, Move m) {
-        return m != null && inForm(p, m.id);
     }
 
     public static boolean inForm(ServerPlayer p, String moveId) {

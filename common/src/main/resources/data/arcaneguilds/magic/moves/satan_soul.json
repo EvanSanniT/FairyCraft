@@ -15,7 +15,7 @@
   "radius": 0,
   "max_targets": 1,
   "form": "arcaneguilds:satan_soul",
-  "behavior": { "type": "arcaneguilds:form", "persist": true, "drain_per_sec": 3.0, "melee_cut": 0.75, "other_cut": 0.75, "wings": true, "already_hint": "Already in Satan Soul." },
+  "behavior": { "type": "arcaneguilds:form", "persist": true, "drain_per_sec": 4.0, "melee_cut": 0.75, "other_cut": 0.75, "wings": true, "already_hint": "Already in Satan Soul." },
   "fx": {
     "preset": "arcaneguilds:satan_soul",
     "seal": "demon"

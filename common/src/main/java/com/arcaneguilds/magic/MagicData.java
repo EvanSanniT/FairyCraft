@@ -128,10 +128,6 @@ public final class MagicData {
         commit(m.id(), m.cost(), cd, now);
     }
 
-    public void commit(Move m, long now) {
-        commit(m.id, m.cost(), m.cooldown(), now);
-    }
-
     public void commit(String id, int cost, int cooldownTicks, long now) {
         mana -= cost;
         moveReady.put(id, now + cooldownTicks);
@@ -149,17 +145,9 @@ public final class MagicData {
         return readyAt(m.id());
     }
 
-    public long readyAt(Move m) {
-        return readyAt(m.id);
-    }
-
     /** False while this move cools down or within {@link #CAST_GAP} ticks of the last cast. */
     public boolean canCast(com.arcaneguilds.magic.kit.MoveDef m, long now) {
         return now >= readyAt(m.id()) && now >= lastCast + CAST_GAP;
-    }
-
-    public boolean canCast(Move m, long now) {
-        return now >= readyAt(m.id) && now >= lastCast + CAST_GAP;
     }
 
     /** Spends {@code amount} Ethernano and pauses recovery; false if insufficient. */

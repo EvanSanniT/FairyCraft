@@ -17,6 +17,7 @@ public final class CommonEvents {
 
     public static void login(ServerPlayer p) {
         PracticeArena.cleanStale(p);
+        ModNetwork.sendCatalog(p);
         ModNetwork.sync(p);
         if (!PlayerStore.INSTANCE.magic(p).hasChosen()) {
             ModNetwork.openChoiceScreen(p);

@@ -25,7 +25,8 @@ class MagicPersistenceTest {
                 d.bind(School.GUNS_MAGIC, 0) && d.pending == 3 && !d.bind(School.FIRE, 0),
                 "Atomic enrollment");
         d.pending = 2;
-        d.commit(Move.TORNADO_SHOT, 1000);
+        var tornado = MagicKits.def("arcaneguilds:tornado_shot");
+        d.commit(tornado, 1000);
         d.study();
         var copy =
                 MagicData.CODEC
@@ -37,7 +38,7 @@ class MagicPersistenceTest {
                 copy.school == d.school
                         && copy.pending == 2
                         && copy.mana() == 81
-                        && copy.ready == 1000 + Move.TORNADO_SHOT.cooldown()
+                        && copy.ready == 1000 + tornado.scaledCooldown()
                         && copy.jewel() == 319,
                 "Restart and migration retry");
     }
@@ -51,45 +52,48 @@ class MagicPersistenceTest {
         old.putBoolean("defense_completed", true);
         old.putLong("ledger_ready", 5000);
         var d = MagicData.CODEC.parse(NbtOps.INSTANCE, old).getOrThrow();
+        var homing = MagicKits.def("arcaneguilds:homing_shot");
+        var tornado = MagicKits.def("arcaneguilds:tornado_shot");
         assertTrue(d.school == School.GUNS_MAGIC && d.jewel() == 50 && d.hasCompletedDefense(), "School and Jewel kept");
-        assertTrue(d.readyAt(Move.HOMING_SHOT) == 0 && d.canCast(Move.HOMING_SHOT, 0), "Per-move cooldowns start at 0");
-        d.commit(Move.HOMING_SHOT, 100);
-        assertTrue(!d.canCast(Move.TORNADO_SHOT, 100 + MagicData.CAST_GAP - 1), "Gap between casts");
-        assertTrue(d.canCast(Move.TORNADO_SHOT, 100 + MagicData.CAST_GAP), "The other slot has its own cooldown");
-        assertTrue(!d.canCast(Move.HOMING_SHOT, 100 + MagicData.CAST_GAP), "The cast move cools down");
+        assertTrue(d.readyAt(homing) == 0 && d.canCast(homing, 0), "Per-move cooldowns start at 0");
+        d.commit(homing, 100);
+        assertTrue(!d.canCast(tornado, 100 + MagicData.CAST_GAP - 1), "Gap between casts");
+        assertTrue(d.canCast(tornado, 100 + MagicData.CAST_GAP), "The other slot has its own cooldown");
+        assertTrue(!d.canCast(homing, 100 + MagicData.CAST_GAP), "The cast move cools down");
         var copy =
                 MagicData.CODEC
                         .parse(NbtOps.INSTANCE, MagicData.CODEC.encodeStart(NbtOps.INSTANCE, d).getOrThrow())
                         .getOrThrow();
-        assertTrue(copy.readyAt(Move.HOMING_SHOT) == 100 + Move.HOMING_SHOT.cooldown(), "Cooldowns survive a restart");
-        assertTrue(copy.readyAt(Move.TORNADO_SHOT) == 0, "Untouched move stays ready");
+        assertTrue(copy.readyAt(homing) == 100 + homing.scaledCooldown(), "Cooldowns survive a restart");
+        assertTrue(copy.readyAt(tornado) == 0, "Untouched move stays ready");
     }
 
     @Test
     void catalogContainsAllLegacyMoves() {
+        var catalog = MagicKits.bundled();
         var ids = new HashSet<String>();
-        for (var s : School.values())
-            for (var m : s.moves)
+        for (var s : School.values()) {
+            var defs = s.starterDefs();
+            assertTrue(defs.size() == 2, s + " has a two-move kit");
+            for (var m : defs)
                 assertTrue(
-                        ids.add(m.id)
-                                && m.cost > 0
+                        ids.add(m.id())
+                                && m.cost() > 0
                                 && (s.scene.startsWith("E") || s == School.LIGHTNING),
                         "Catalog metadata");
-        // Dec 8: 19 starting schools (Dynamic Ice-Make merged into Ice-Make) -> 38 starters, plus
-        // Ice-Make's two pool moves (Lance, Snow Dragon) = 40 built-in moves.
-        for (var s : School.values()) assertTrue(s.moves.size() == 2, s + " has a two-move kit");
+        }
         assertTrue(
                 School.values().length == 19
                         && ids.size() == 38
-                        && Move.values().length == 40
-                        && !ids.contains(Move.ICE_MAKE_LANCE.id)
-                        && !ids.contains(Move.ICE_MAKE_SNOW_DRAGON.id),
+                        && catalog.moves().size() == 40
+                        && !ids.contains("arcaneguilds:ice_make_lance")
+                        && !ids.contains("arcaneguilds:ice_make_snow_dragon"),
                 "Closed roster");
         assertTrue(School.find("arcaneguilds:dynamic_ice_make") == School.ICE_MAKE, "Old Dynamic Ice-Make saves load as Ice-Make");
         assertTrue(
-                Move.OPEN_GATE_LEO.inventoryFocus()
-                        && Move.OPEN_GATE_AQUARIUS.inventoryFocus()
-                        && !Move.LINE_FORMATION.inventoryFocus()
+                catalog.move("arcaneguilds:open_gate_leo").inventoryFocus()
+                        && catalog.move("arcaneguilds:open_gate_aquarius").inventoryFocus()
+                        && !catalog.move("arcaneguilds:line_formation").inventoryFocus()
                         && School.CELESTIAL_SPIRIT.foci().size() == 2,
                 "Celestial Spirit uses both keys from inventory");
     }
