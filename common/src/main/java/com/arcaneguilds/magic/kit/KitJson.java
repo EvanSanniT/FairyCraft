@@ -39,7 +39,8 @@ public final class KitJson {
                 path == null ? null : enumOf(SchoolDef.Path.class, path, "path"),
                 o.has("lost_magic") && o.get("lost_magic").getAsBoolean(),
                 strings(o.get("starter_moves")),
-                o.has("legacy_kit") && o.get("legacy_kit").getAsBoolean());
+                o.has("legacy_kit") && o.get("legacy_kit").getAsBoolean(),
+                strings(o.get("pool_moves")));
     }
 
     private static List<String> strings(JsonElement e) {

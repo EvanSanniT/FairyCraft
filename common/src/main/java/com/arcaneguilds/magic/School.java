@@ -9,11 +9,11 @@ public enum School {
     ICE_MAKE(
             Path.CASTER,
             "Ice-Make",
-            "Gray Fullbuster",
+            "Gray Fullbuster & Lyon Vastia",
             "Ice-Make",
-            "E25 · Gray guards against Juvia.",
-            "Move 1: three ice lances at one foe. Move 2: an ice wall (hold for wider); solid, stands until two hits break it.",
-            Move.ICE_MAKE_LANCE,
+            "E17 · Lyon shapes living ice beasts; E25 · Gray guards against Juvia.",
+            "Move 1: a flock of ice eagles swoops onto one foe. Move 2: an ice wall (hold for wider); solid, stands until two hits break it.",
+            Move.ICE_MAKE_EAGLE,
             Move.ICE_MAKE_SHIELD),
     WATER(
             Path.CASTER,
@@ -115,7 +115,7 @@ public enum School {
             Move.OPEN_GATE_LEO,
             Move.OPEN_GATE_AQUARIUS),
     SOLID_SCRIPT(
-            Path.CASTER,
+            Path.MISC,
             "Solid Script",
             "Levy McGarden",
             "Solid Script",
@@ -124,7 +124,7 @@ public enum School {
             Move.SOLID_SCRIPT_FIRE,
             Move.SOLID_SCRIPT_GUARD),
     SCRIPT_MAGIC(
-            Path.CASTER,
+            Path.MISC,
             "Dark Écriture",
             "Freed Justine",
             "Letter Magic · Dark Écriture",
@@ -159,15 +159,6 @@ public enum School {
             "Hold Edolas staves. Move 1: purple waves erupt under one foe. Move 2: Sacred Song blasts through five circles.",
             Move.GROUND_SHATTERING_WAVE,
             Move.FIVE_LAYERED_SACRED_SONG),
-    DYNAMIC_ICE_MAKE(
-            Path.CASTER,
-            "Dynamic Ice-Make",
-            "Lyon Vastia",
-            "Ice-Make (Dynamic)",
-            "E17 · Lyon shapes living ice beasts.",
-            "Move 1: a flock of ice eagles swoops onto one foe. Move 2: a serpentine snow dragon sweeps the lane.",
-            Move.ICE_MAKE_EAGLE,
-            Move.ICE_MAKE_SNOW_DRAGON),
     GRAVITY_SWORD(
             Path.HOLDER,
             "Gravity Sword",
@@ -178,7 +169,7 @@ public enum School {
             Move.UNDRAWN_SLICE_KATA,
             Move.GRAVITY_CHANGE),
     HEAVENLY_BODY(
-            Path.CASTER,
+            Path.MISC,
             "Heavenly Body",
             "Jellal Fernandes",
             "Heavenly Body Magic",
@@ -190,7 +181,9 @@ public enum School {
     public enum Path {
         CASTER,
         HOLDER,
-        TRANSFORMATION
+        TRANSFORMATION,
+        /** Magic that fits no other category (Evan, 2026-12-08): Solid Script, Dark Écriture, Heavenly Body. */
+        MISC
     }
 
     public final Path path;
@@ -225,6 +218,8 @@ public enum School {
     }
 
     public static School find(String id) {
+        // Dynamic Ice-Make merged into Ice-Make (Evan, 2026-12-08); its players keep their magic.
+        if ("arcaneguilds:dynamic_ice_make".equals(id)) return ICE_MAKE;
         for (School s : values()) if (s.id.equals(id)) return s;
         return null;
     }

@@ -2,7 +2,11 @@
   "path": "caster",
   "lost_magic": false,
   "starter_moves": [
-    "arcaneguilds:ice_make_lance",
+    "arcaneguilds:ice_make_eagle",
     "arcaneguilds:ice_make_shield"
+  ],
+  "pool_moves": [
+    "arcaneguilds:ice_make_lance",
+    "arcaneguilds:ice_make_snow_dragon"
   ]
 }

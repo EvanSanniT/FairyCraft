@@ -17,7 +17,7 @@ public final class KitRules {
 
     public static List<String> validate(SchoolDef school, Map<String, MoveDef> moves) {
         List<String> problems = new ArrayList<>();
-        if (school.path() == null) problems.add("path must be caster, holder or transformation");
+        if (school.path() == null) problems.add("path must be caster, holder, transformation or misc");
         var ids = school.starterMoves();
         if (ids.size() != 2) problems.add("needs exactly 2 starter moves, has " + ids.size());
         for (int i = 0; i < ids.size(); i++) {
@@ -48,6 +48,12 @@ public final class KitRules {
                 problems.add(m.id() + " is a Transformation move and must name a form");
         }
         if (ids.size() == 2 && ids.get(0).equals(ids.get(1))) problems.add("the two starters are the same move");
+        for (String id : school.poolMoves()) {
+            MoveDef m = moves.get(id);
+            if (m == null) problems.add("pool move " + id + " is not a known move");
+            else if (!school.id().equals(m.school())) problems.add("pool move " + id + " belongs to " + m.school());
+            if (ids.contains(id)) problems.add("pool move " + id + " is also a starter");
+        }
         return problems;
     }
 }

@@ -75,13 +75,17 @@ class MagicPersistenceTest {
                                 && m.cost > 0
                                 && (s.scene.startsWith("E") || s == School.LIGHTNING),
                         "Catalog metadata");
-        // Step 1.4: all 20 starting schools have two-move kits -> 40 built-in moves total.
+        // Dec 8: 19 starting schools (Dynamic Ice-Make merged into Ice-Make) -> 38 starters, plus
+        // Ice-Make's two pool moves (Lance, Snow Dragon) = 40 built-in moves.
         for (var s : School.values()) assertTrue(s.moves.size() == 2, s + " has a two-move kit");
         assertTrue(
-                School.values().length == 20
-                        && ids.size() == 40
-                        && ids.size() == Move.values().length,
+                School.values().length == 19
+                        && ids.size() == 38
+                        && Move.values().length == 40
+                        && !ids.contains(Move.ICE_MAKE_LANCE.id)
+                        && !ids.contains(Move.ICE_MAKE_SNOW_DRAGON.id),
                 "Closed roster");
+        assertTrue(School.find("arcaneguilds:dynamic_ice_make") == School.ICE_MAKE, "Old Dynamic Ice-Make saves load as Ice-Make");
         assertTrue(
                 Move.OPEN_GATE_LEO.inventoryFocus()
                         && Move.OPEN_GATE_AQUARIUS.inventoryFocus()
