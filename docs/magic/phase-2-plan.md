@@ -169,6 +169,9 @@ Evan (Dec 8 2026): before any Phase 2 work, every Phase 1 move must behave the w
 
 - Ledger text must be readable (Evan, Dec 8 19:29: "near illegible"). `MagicChoiceScreen` stays as the first-join pick screen after step 2.5. First add a bench scene that screenshots it at GUI scales 2, 3 and 4 and in the compact layout, then fix the cause. Suspects from the code: the wrapped help text in `render` is not measured, so it can run into the "Cast [R]" line and the Tell/Move/Result art (the `by > ty + 22` check only counts the move lines); text drawn over the scaled 480×256 `magnolia.png`; any menu blur drawn over the text. Rules: no text over art or other text, ink 0xff38271d (or darker) on the plain parchment only, measure wrapped text with `font.split`, and the step 2.5 player menu follows the same rules.
 
+- Ledger layout more organised (Evan, Dec 8 19:32, screenshot): framed list panel, framed details sheet with move slips and roles, centred empty state, footer divider. Started as WIP on `magic/step-2.0-behaviour-audit` (PR 54).
+- Fire magic colours: a nice mix of purple and red (Evan, Dec 8 19:33). Shift `SchoolFx.FIRE`, `Materials.PURPLE_FLAME` and the flame/ember sprites from purple+gold toward magenta-red while keeping Macao's purple; update the style guide palette.
+
 **Split:** Claude writes the per-move expected-behaviour checklist (`docs/magic/research/phase1-behaviour-checklist.md`). Gemini fixes the code and adds one GameTest per move in batch `behaviour` (wall blocks a test arrow and a test spell; trap target does not move; spell does not pass a wall).
 
 **Done when:** every move in the checklist has a passing GameTest on both loaders, CI green, bench frames reviewed. Ships as 0.8.6 with Evan's or Brad's yes.
