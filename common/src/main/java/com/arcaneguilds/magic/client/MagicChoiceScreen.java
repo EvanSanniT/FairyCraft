@@ -130,7 +130,9 @@ public final class MagicChoiceScreen extends Screen {
     }
 
     private School bound() {
-        return School.find(ClientPayloads.state.getString("school"));
+        return ClientPayloads.state.getBoolean("practice")
+                ? null
+                : School.find(ClientPayloads.state.getString("school"));
     }
 
     @Override
@@ -233,6 +235,20 @@ public final class MagicChoiceScreen extends Screen {
                     rebuildWidgets();
                 });
         if (school != null && (!compact || page == Page.DETAILS)) {
+            if (bound() == null) {
+                boolean activeTrial = ClientPayloads.state.getBoolean("practice")
+                        && school == School.find(ClientPayloads.state.getString("school"));
+                int tryWide = compact ? 42 : 48;
+                button(
+                        activeTrial ? "End Try" : "Try",
+                        x + w - 175 - tryWide - 4,
+                        y + h - 23,
+                        tryWide,
+                        () -> {
+                            ClientPayloads.intent(activeTrial ? "leave_try" : "try", activeTrial ? "" : school.id);
+                            onClose();
+                        });
+            }
             button(
                     "Practice Preview",
                     x + w - 175,

@@ -96,10 +96,13 @@ public final class ModNetwork {
                                         case "bind" -> {
                                             if (!p.isSpectator()
                                                     && p.isAlive()
-                                                    && d.bind(School.find(m.school), m.revision))
+                                                    && d.bind(School.find(m.school), m.revision)) {
+                                                PracticeArena.leave(p);
                                                 claim(p);
-                                            else send(p, false, true);
+                                            } else send(p, false, true);
                                         }
+                                        case "try" -> PracticeArena.enter(p, School.find(m.school));
+                                        case "leave_try" -> PracticeArena.leave(p);
                                         case "state" -> send(p, false, true);
                                         case "claim" -> claim(p);
                                         case "start", "start1", "start2", "release", "release1", "release2",
@@ -137,24 +140,28 @@ public final class ModNetwork {
                         ? def.requiresItems()
                         : m.focus.isEmpty() ? java.util.List.of() : java.util.List.of(ArcaneGuilds.MODID + ":" + m.focus);
         if (items.isEmpty()) return true;
-        int rev = PlayerStore.INSTANCE.magic(p).revision;
+        int rev = Casting.state(p).revision;
+        boolean practicing = PracticeArena.active(p);
         if (m.inventoryFocus()) {
             var inv = p.getInventory();
             for (int slot = 0; slot < inv.getContainerSize(); slot++)
-                if (matchesFocus(p, inv.getItem(slot), items, rev)) return true;
+                if (matchesFocus(p, inv.getItem(slot), items, rev, practicing)) return true;
             return false;
         }
-        return matchesFocus(p, p.getMainHandItem(), items, rev);
+        return matchesFocus(p, p.getMainHandItem(), items, rev, practicing);
     }
 
     private static boolean matchesFocus(
-            ServerPlayer p, ItemStack stack, java.util.List<String> items, int revision) {
+            ServerPlayer p, ItemStack stack, java.util.List<String> items, int revision, boolean practicing) {
         if (stack.isEmpty()) return false;
         for (String id : items) {
             var focus = ModRegistry.FOCI.get(id.substring(id.indexOf(':') + 1));
             if (focus == null || !stack.is(focus.get())) continue;
             var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-            if (tag.hasUUID("owner") && p.getUUID().equals(tag.getUUID("owner")) && tag.getInt("revision") == revision)
+            if (tag.hasUUID("owner")
+                    && p.getUUID().equals(tag.getUUID("owner"))
+                    && tag.getInt("revision") == revision
+                    && tag.getBoolean(PracticeArena.PRACTICE_ITEM_TAG) == practicing)
                 return true;
         }
         return false;
@@ -178,11 +185,13 @@ public final class ModNetwork {
 
     private static void send(ServerPlayer p, boolean open, boolean reply) {
         if (p.connection == null || !NetworkManager.canPlayerReceive(p, State.TYPE)) return;
-        var d = PlayerStore.INSTANCE.magic(p);
+        var persistent = PlayerStore.INSTANCE.magic(p);
+        var d = Casting.state(p);
         var t = new CompoundTag();
         t.putString("school", d.schoolId());
-        t.putInt("revision", d.revision);
-        t.putInt("pending", d.pending);
+        t.putBoolean("practice", PracticeArena.active(p));
+        t.putInt("revision", persistent.revision);
+        t.putInt("pending", persistent.pending);
         t.putFloat("mana", d.mana());
         t.putFloat("max", d.maxMana());
         t.putInt("training", d.training);

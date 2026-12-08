@@ -4,7 +4,9 @@ import com.arcaneguilds.core.command.ModCommands;
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.guild.GuildData;
+import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.magic.MagicData;
+import com.arcaneguilds.magic.PracticeArena;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,6 +16,7 @@ public final class CommonEvents {
     private CommonEvents() {}
 
     public static void login(ServerPlayer p) {
+        PracticeArena.cleanStale(p);
         ModNetwork.sync(p);
         if (!PlayerStore.INSTANCE.magic(p).hasChosen()) {
             ModNetwork.openChoiceScreen(p);
@@ -24,11 +27,11 @@ public final class CommonEvents {
 
     public static void tick(ServerPlayer p) {
         if (p.tickCount % 20 != 0) return;
-        MagicData d = PlayerStore.INSTANCE.magic(p);
+        MagicData d = Casting.state(p);
         if (d.hasChosen()
                 && d.mana() < d.maxMana()
                 && p.server.overworld().getGameTime() >= d.regenAfter) {
-            d.regen(6);
+            d.regen(PracticeArena.active(p) ? 16 : 6);
             ModNetwork.sync(p);
         }
     }

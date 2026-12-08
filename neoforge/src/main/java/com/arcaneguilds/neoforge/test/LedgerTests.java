@@ -915,4 +915,45 @@ public class LedgerTests {
                     h.succeed();
                 });
     }
+
+    @GameTest(template = "empty", batch = "step14_practice_arena", timeoutTicks = 120)
+    public static void tryBeforeYouPickCastsAndCleansUp(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        Vec3 homePos = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 1)));
+        p.moveTo(homePos);
+        p.setNoGravity(true);
+        PracticeArena.enter(p, School.CELESTIAL_SPIRIT);
+        h.assertTrue(PracticeArena.active(p), "Unbound player entered practice arena");
+        h.assertTrue(!PlayerStore.INSTANCE.magic(p).hasChosen(), "Persistent school stays unbound during trial");
+        boolean hasTrialKey = false;
+        for (int s = 0; s < p.getInventory().getContainerSize(); s++) {
+            if (PracticeArena.isPracticeItem(p.getInventory().getItem(s))) hasTrialKey = true;
+        }
+        h.assertTrue(hasTrialKey, "Trial granted temporary Celestial keys");
+        Casting.input(p, "start1");
+        h.runAfterDelay(
+                Move.OPEN_GATE_LEO.tell() + 4,
+                () -> {
+                    var dummies = p.serverLevel().getEntitiesOfClass(
+                            net.minecraft.world.entity.monster.Husk.class,
+                            p.getBoundingBox().inflate(24),
+                            PracticeArena::isDummy);
+                    h.assertTrue(dummies.size() == 1, "Practice arena spawned one dummy");
+                    h.assertTrue(dummies.getFirst().getHealth() < 100f,
+                            "Trial spell hit practice dummy");
+                    PracticeArena.enter(p, School.SOLID_SCRIPT);
+                    PracticeArena.leave(p);
+                    h.assertTrue(!PracticeArena.active(p), "Leave ended trial session");
+                    h.assertTrue(!PlayerStore.INSTANCE.magic(p).hasChosen(),
+                            "Persistent school stays unbound after leaving trial");
+                    for (int s = 0; s < p.getInventory().getContainerSize(); s++) {
+                        h.assertTrue(!PracticeArena.isPracticeItem(p.getInventory().getItem(s)),
+                                "No temporary trial items survive leaving practice");
+                    }
+                    h.assertTrue(p.position().distanceTo(homePos) < 1.5,
+                            "Leave restored original position");
+                    PracticeArena.clearAll();
+                    h.succeed();
+                });
+    }
 }

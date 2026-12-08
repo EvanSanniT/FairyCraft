@@ -546,13 +546,21 @@ public final class Step14Shapes {
         cross(UP, Z, X);
         norm(X);
         cross(Z, X, Y);
-        // Single crisp diagonal purple arc slash across the target.
+        // Bold cel-shaded katana crescent slash arc + luminous steel/violet wave across the target.
+        FxMesh blade = Primitives.crescent(.85, 1.35, .24, .06, 10);
         for (int k = 0; k < 3; k++) {
-            A[k] = target[k] + (X[k] * .9 + Y[k] * .65 + Z[k] * .45);
-            B[k] = target[k] - (X[k] * .9 + Y[k] * .65 + Z[k] * .45);
+            T0[k] = X[k] * .65 + Y[k] * .65;
+            T1[k] = -X[k] * .65 + Y[k] * .65;
+            A[k] = target[k] + (X[k] * 1.15 + Y[k] * .9 + Z[k] * .45);
+            B[k] = target[k] - (X[k] * 1.15 + Y[k] * .9 + Z[k] * .45);
         }
-        beam(out, A, B, .28, Materials.argb(.75f * (float) fade, 0x4A235A));
-        beam(out, A, B, .09, Materials.argb(.95f * (float) fade, 0xF5EEF8));
+        norm(T0);
+        POSE.origin(target[0], target[1], target[2]).axes(T0, Z, Y).scale(1.1);
+        cel(out, blade, Materials.GRAVITY, 0xF5EEF8, MeshFx.FULL_BRIGHT, true);
+        POSE.scale(1.22);
+        MeshFx.glow(blade, POSE, Materials.argb(.65f * (float) fade, 0x7D3C98), out.glow());
+        beam(out, A, B, .36, Materials.argb(.75f * (float) fade, 0x4A235A));
+        beam(out, A, B, .13, Materials.argb(.95f * (float) fade, 0xF5EEF8));
     }
 
     public static void gravityChange(FxTarget out, Frame fr, double radius, double age, double life, int light) {
@@ -578,18 +586,20 @@ public final class Step14Shapes {
     // ---- 9. Heavenly Body (Jellal) ----
 
     public static void altairis(FxTarget out, Frame fr, boolean tell, double z, double age, int light) {
-        double r = tell ? .18 + Math.min(.32, age * .04) : .44;
+        double r = tell ? .22 + Math.min(.28, age * .035) : .48;
         fr.at(0, tell ? .75 : 0, z, A);
         FxMesh ball = Primitives.sphere(1, 1);
         POSE.origin(A[0], A[1], A[2]).aim(0, 0, 1).roll(age * .25).scale(r);
-        MeshFx.body(ball, POSE, Materials.Tile.DEMON, 0x1B1F3A, 0x050814, MeshFx.FULL_BRIGHT, out.solid());
-        MeshFx.outline(ball, POSE, MeshFx.outlineWidth(.025f, POSE), 0xFFF7DC6F, out.glow());
-        POSE.scale(r * 1.45);
-        MeshFx.glow(ball, POSE, Materials.argb(.45f, 0xD6EAF8), out.glow());
+        MeshFx.body(ball, POSE, Materials.Tile.DEMON, 0xFF1B1F3A, 0xFF050814, MeshFx.FULL_BRIGHT, out.solid());
+        MeshFx.outline(ball, POSE, MeshFx.outlineWidth(.026f, POSE), 0xFFF7DC6F, out.ink());
+        FxMesh ring = Primitives.ring(1, .055, 24, 4);
+        POSE.origin(A[0], A[1], A[2]).aim(fr.u[0] + fr.r[0] * .45, fr.u[1] + fr.r[1] * .45,
+                fr.u[2] + fr.r[2] * .45).roll(age * .35).scale(r * 1.48);
+        MeshFx.glow(ring, POSE, Materials.argb(.75f, 0xF7DC6F), out.glow());
         if (!tell) {
             fr.dir(0, 0, 1, Z);
             norm(Z);
-            tail(out, A, Z, Math.min(z, 2.4), .24, 0xD6EAF8, .75f);
+            tail(out, A, Z, Math.min(z, 2.4), .24, 0x5B2C6F, .78f);
         }
     }
 

@@ -229,8 +229,7 @@ public final class Casting {
             return;
         }
         boolean broken = SHIELD_HIT_LIMIT > 0 && --g.hits <= 0;
-        if (broken || SHIELD_HIT_COST > 0
-                && !PlayerStore.INSTANCE.magic(g.owner).drain(SHIELD_HIT_COST, now(g.owner))) {
+        if (broken || SHIELD_HIT_COST > 0 && !state(g.owner).drain(SHIELD_HIT_COST, now(g.owner))) {
             endGuard(g.owner, g);
             ModNetwork.sync(g.owner);
         }
@@ -278,9 +277,15 @@ public final class Casting {
                 : null;
     }
 
+    /** Transient practice data while trying a school in the arena, otherwise the player's saved data. */
+    public static MagicData state(ServerPlayer p) {
+        MagicData trial = PracticeArena.magic(p);
+        return trial != null ? trial : PlayerStore.INSTANCE.magic(p);
+    }
+
     public static void input(ServerPlayer p, String action) {
         if (!p.isAlive() || p.isSpectator()) return;
-        var d = PlayerStore.INSTANCE.magic(p);
+        var d = state(p);
         var hold = pending.get(p);
         var f = forms.get(p);
         if (action.equals("cancel")) {
@@ -386,7 +391,7 @@ public final class Casting {
 
     private static void commit(ServerPlayer p, Tell t) {
         pending.remove(p);
-        var d = PlayerStore.INSTANCE.magic(p);
+        var d = state(p);
         Move m = t.move;
         long time = now(p);
         if (!d.hasChosen()
@@ -776,7 +781,7 @@ public final class Casting {
         boolean accepted =
                 e.hurt(
                         p.damageSources().indirectMagic(p, p),
-                        PlayerStore.INSTANCE.magic(p).mageLevel().spellDamage(damage));
+                        state(p).mageLevel().spellDamage(damage));
         // Players nearby draw our own impact burst; the server spawns no particles.
         if (accepted) fx(p, m, "hit", body(e), body(e), 1, damage >= 10 ? 1 : 0);
         return accepted;
@@ -931,7 +936,7 @@ public final class Casting {
         if (f != null && time >= f.until) endForm(p);
         else if (f != null && f.until == Long.MAX_VALUE) {
             // Persistent forms burn Ethernano every tick; timed Animal Soul forms drop automatically.
-            var d = PlayerStore.INSTANCE.magic(p);
+            var d = state(p);
             if (!d.drain(FORM_DRAIN / 20f, time)) {
                 endForm(p);
                 hint(p, "Out of Ethernano: the transformation fades.");
@@ -941,7 +946,7 @@ public final class Casting {
         var g = guards.get(p);
         if (g != null && time >= g.until) endGuard(p, g);
         else if (g != null && g.move == Move.ICE_MAKE_SHIELD && SHIELD_DRAIN > 0) {
-            var d = PlayerStore.INSTANCE.magic(p);
+            var d = state(p);
             if (!d.drain(SHIELD_DRAIN / 20f, time)) {
                 endGuard(p, g);
                 hint(p, "Out of Ethernano: the ice wall melts.");
@@ -1066,7 +1071,7 @@ public final class Casting {
                 // Every bare-handed punch lands with the iron fist while the form holds (it burns
                 // Ethernano instead of ending on the first punch). A half-charged swing hits for less,
                 // as a vanilla punch does: an empty hand deals 1 at full charge, so amount is the charge.
-                amount = PlayerStore.INSTANCE.magic(p).mageLevel().spellDamage(6) * Math.min(1.5f, amount);
+                amount = state(p).mageLevel().spellDamage(6) * Math.min(1.5f, amount);
             }
             // Storm Mail strengthens Erigor's blows.
             var aura = auras.get(p);

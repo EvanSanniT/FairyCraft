@@ -1,0 +1,320 @@
+package com.arcaneguilds.magic;
+
+import com.arcaneguilds.core.network.ModNetwork;
+import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.core.registry.ModRegistry;
+import com.arcaneguilds.port.Bellwake;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Isolated practice arena for "Try before you pick" (look-update.md section 5): an unbound mage
+ * tests a school's two starter moves against a self-healing dummy without binding their school or
+ * modifying persistent progression or real inventory.
+ */
+public final class PracticeArena {
+    public static final String DUMMY_TAG = "arcaneguilds.practice_dummy";
+    public static final String PRACTICE_ITEM_TAG = "practice";
+
+    private static final int DECK_Z = -512;
+    private static final int DECK_Y_SEA = 160;
+    private static final int DECK_Y_OVERWORLD = 260;
+    private static final int LANE_STEP = 256;
+
+    private static final class Session {
+        final UUID player;
+        final ResourceKey<Level> backDim;
+        final Vec3 backPos;
+        final float yaw, pitch;
+        final int lane;
+        final ResourceKey<Level> arenaDim;
+        final BlockPos base;
+        School school;
+        MagicData data;
+        UUID dummyId;
+        long lastDummyHurt = -100;
+        boolean transferring;
+
+        Session(UUID player, ResourceKey<Level> backDim, Vec3 backPos, float yaw, float pitch,
+                int lane, ResourceKey<Level> arenaDim, BlockPos base, School school, MagicData data) {
+            this.player = player;
+            this.backDim = backDim;
+            this.backPos = backPos;
+            this.yaw = yaw;
+            this.pitch = pitch;
+            this.lane = lane;
+            this.arenaDim = arenaDim;
+            this.base = base;
+            this.school = school;
+            this.data = data;
+        }
+    }
+
+    private static final Map<UUID, Session> SESSIONS = new HashMap<>();
+    private static int nextLane = 1;
+
+    private PracticeArena() {}
+
+    public static boolean active(ServerPlayer p) {
+        return SESSIONS.containsKey(p.getUUID());
+    }
+
+    public static MagicData magic(ServerPlayer p) {
+        Session s = SESSIONS.get(p.getUUID());
+        return s == null ? null : s.data;
+    }
+
+    public static boolean isDummy(Entity entity) {
+        return entity != null && entity.getTags().contains(DUMMY_TAG);
+    }
+
+    public static boolean inArena(net.minecraft.world.level.LevelAccessor level, BlockPos pos) {
+        if (!(level instanceof ServerLevel sl) || SESSIONS.isEmpty()) return false;
+        ResourceKey<Level> dim = sl.dimension();
+        for (Session s : SESSIONS.values()) {
+            if (!s.arenaDim.equals(dim)) continue;
+            int dx = pos.getX() - s.base.getX(), dz = pos.getZ() - s.base.getZ();
+            int dy = pos.getY() - s.base.getY();
+            if (dx >= -8 && dx <= 8 && dz >= -5 && dz <= 30 && dy >= -1 && dy <= 16) return true;
+        }
+        return false;
+    }
+
+    public static void enter(ServerPlayer p, School school) {
+        if (p.isSpectator() || !p.isAlive() || school == null) return;
+        MagicData persistent = PlayerStore.INSTANCE.magic(p);
+        if (persistent.hasChosen()) {
+            p.sendSystemMessage(Component.translatable("message.arcaneguilds.practice.already_bound"));
+            return;
+        }
+        ServerLevel sea = p.server.getLevel(Bellwake.SEA);
+        ServerLevel arena = sea != null ? sea : p.server.overworld();
+        int deckY = sea != null ? DECK_Y_SEA : DECK_Y_OVERWORLD;
+
+        Session existing = SESSIONS.get(p.getUUID());
+        ResourceKey<Level> backDim = existing != null ? existing.backDim : p.level().dimension();
+        Vec3 backPos = existing != null ? existing.backPos : p.position();
+        float yaw = existing != null ? existing.yaw : p.getYRot();
+        float pitch = existing != null ? existing.pitch : p.getXRot();
+        int lane = existing != null ? existing.lane : nextLane++;
+        BlockPos base = existing != null ? existing.base : new BlockPos(lane * LANE_STEP, deckY, DECK_Z);
+
+        MagicData trial = new MagicData();
+        trial.school = school;
+        trial.revision = persistent.revision;
+
+        Session session = new Session(p.getUUID(), backDim, backPos, yaw, pitch, lane,
+                arena.dimension(), base, school, trial);
+        if (existing != null) discardDummy(arena, existing);
+        SESSIONS.put(p.getUUID(), session);
+
+        Casting.clear(p);
+        stripPracticeItems(p);
+        buildDeck(arena, base);
+        spawnDummy(arena, session);
+        giveTrialFoci(p, school, trial.revision);
+
+        session.transferring = true;
+        try {
+            p.teleportTo(arena, base.getX() + 0.5, base.getY() + 1.0, base.getZ() + 0.5, 0f, 0f);
+        } finally {
+            session.transferring = false;
+        }
+        p.fallDistance = 0;
+        ModNetwork.sync(p);
+
+        Move m1 = Casting.slotMove(trial, 1), m2 = Casting.slotMove(trial, 2);
+        p.sendSystemMessage(Component.translatable("message.arcaneguilds.practice.enter",
+                school.title(),
+                m1 == null ? Component.literal("-") : m1.display(),
+                m2 == null ? Component.literal("-") : m2.display()));
+    }
+
+    public static void leave(ServerPlayer p) {
+        Session s = SESSIONS.remove(p.getUUID());
+        stripPracticeItems(p);
+        if (s == null) return;
+        Casting.clear(p);
+        ServerLevel arena = p.server.getLevel(s.arenaDim);
+        if (arena != null) discardDummy(arena, s);
+        ServerLevel back = p.server.getLevel(s.backDim);
+        if (back == null) back = p.server.overworld();
+        s.transferring = true;
+        try {
+            p.teleportTo(back, s.backPos.x, s.backPos.y, s.backPos.z, s.yaw, s.pitch);
+        } finally {
+            s.transferring = false;
+        }
+        p.fallDistance = 0;
+        if (p.connection != null) {
+            ModNetwork.sync(p);
+            p.sendSystemMessage(Component.translatable("message.arcaneguilds.practice.leave"));
+        }
+    }
+
+    public static void cleanStale(ServerPlayer p) {
+        if (!active(p)) stripPracticeItems(p);
+    }
+
+    public static void onDimensionChange(ServerPlayer p) {
+        Session s = SESSIONS.get(p.getUUID());
+        if (s != null && !s.transferring && !p.level().dimension().equals(s.arenaDim)) leave(p);
+    }
+
+    public static void clearAll() {
+        SESSIONS.clear();
+        nextLane = 1;
+    }
+
+    public static void tick(MinecraftServer server) {
+        if (SESSIONS.isEmpty()) return;
+        long gameTime = server.overworld().getGameTime();
+        for (Session s : new ArrayList<>(SESSIONS.values())) {
+            ServerPlayer p = server.getPlayerList().getPlayer(s.player);
+            ServerLevel arena = server.getLevel(s.arenaDim);
+            if (p == null || arena == null) {
+                if (arena != null) discardDummy(arena, s);
+                SESSIONS.remove(s.player);
+                continue;
+            }
+            if (!p.level().dimension().equals(s.arenaDim)) {
+                leave(p);
+                continue;
+            }
+            double distSq = p.position().distanceToSqr(s.base.getX() + 0.5, s.base.getY() + 1.0, s.base.getZ() + 5.0);
+            if (distSq > 36 * 36 || p.getY() < s.base.getY() - 6) {
+                s.transferring = true;
+                try {
+                    p.teleportTo(arena, s.base.getX() + 0.5, s.base.getY() + 1.0, s.base.getZ() + 0.5, 0f, 0f);
+                } finally {
+                    s.transferring = false;
+                }
+                p.fallDistance = 0;
+            }
+            Entity dummy = s.dummyId == null ? null : arena.getEntity(s.dummyId);
+            if (!(dummy instanceof Husk husk) || !husk.isAlive()) {
+                spawnDummy(arena, s);
+            } else {
+                if (husk.hurtTime > 0) s.lastDummyHurt = gameTime;
+                if (husk.getHealth() < 15f || gameTime - s.lastDummyHurt >= 30 && husk.getHealth() < husk.getMaxHealth()) {
+                    husk.setHealth(husk.getMaxHealth());
+                    husk.clearFire();
+                }
+                double targetX = s.base.getX() + 0.5, targetY = s.base.getY() + 1.0, targetZ = s.base.getZ() + 10.5;
+                if (gameTime - s.lastDummyHurt >= 30
+                        && husk.position().distanceToSqr(targetX, targetY, targetZ) > 0.25) {
+                    husk.teleportTo(targetX, targetY, targetZ);
+                    husk.setDeltaMovement(Vec3.ZERO);
+                }
+                husk.fallDistance = 0;
+            }
+        }
+    }
+
+    private static void discardDummy(ServerLevel arena, Session s) {
+        if (s.dummyId == null) return;
+        Entity e = arena.getEntity(s.dummyId);
+        if (e != null) e.discard();
+        s.dummyId = null;
+    }
+
+    private static void spawnDummy(ServerLevel arena, Session s) {
+        Husk dummy = EntityType.HUSK.create(arena);
+        if (dummy == null) return;
+        double x = s.base.getX() + 0.5, y = s.base.getY() + 1.0, z = s.base.getZ() + 10.5;
+        dummy.moveTo(x, y, z, 180f, 0f);
+        dummy.setYHeadRot(180f);
+        dummy.setYBodyRot(180f);
+        dummy.setNoAi(true);
+        dummy.setSilent(true);
+        dummy.setPersistenceRequired();
+        dummy.addTag(DUMMY_TAG);
+        dummy.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100.0);
+        dummy.setHealth(100f);
+        dummy.setCustomName(Component.literal("Practice Dummy · " + s.school.title().getString()));
+        dummy.setCustomNameVisible(true);
+        if (arena.addFreshEntity(dummy)) s.dummyId = dummy.getUUID();
+    }
+
+    private static void buildDeck(ServerLevel arena, BlockPos base) {
+        for (int dx = -6; dx <= 6; dx++) {
+            for (int dz = -3; dz <= 27; dz++) {
+                boolean curb = dx == -6 || dx == 6 || dz == -3 || dz == 27;
+                boolean laneMark = dx == 0 && dz >= 1 && dz <= 10;
+                var floor = curb
+                        ? Blocks.STONE_BRICKS.defaultBlockState()
+                        : laneMark
+                                ? Blocks.POLISHED_ANDESITE.defaultBlockState()
+                                : Blocks.SMOOTH_STONE.defaultBlockState();
+                arena.setBlockAndUpdate(base.offset(dx, 0, dz), floor);
+                for (int dy = 1; dy <= 7; dy++) {
+                    var fill = (curb && dy == 1)
+                            ? Blocks.STONE_BRICK_SLAB.defaultBlockState()
+                            : Blocks.AIR.defaultBlockState();
+                    arena.setBlockAndUpdate(base.offset(dx, dy, dz), fill);
+                }
+            }
+        }
+    }
+
+    private static void giveTrialFoci(ServerPlayer p, School school, int revision) {
+        if (school.foci().isEmpty()) return;
+        var inv = p.getInventory();
+        for (int i = 0; i < school.foci().size(); i++) {
+            String focusId = school.foci().get(i);
+            var reg = ModRegistry.FOCI.get(focusId);
+            if (reg == null) continue;
+            var stack = new ItemStack(reg.get());
+            var tag = new CompoundTag();
+            tag.putUUID("owner", p.getUUID());
+            tag.putInt("revision", revision);
+            tag.putBoolean(PRACTICE_ITEM_TAG, true);
+            stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+            boolean placed = false;
+            if (i == 0 && school != School.CELESTIAL_SPIRIT && inv.getSelected().isEmpty()) {
+                inv.setItem(inv.selected, stack);
+                placed = true;
+            } else if (inv.getFreeSlot() >= 0) {
+                placed = inv.add(stack);
+            }
+            if (!placed) {
+                p.sendSystemMessage(Component.translatable("message.arcaneguilds.practice.full_inventory",
+                        school.title()));
+            }
+        }
+    }
+
+    public static void stripPracticeItems(ServerPlayer p) {
+        var inv = p.getInventory();
+        for (int slot = 0; slot < inv.getContainerSize(); slot++) {
+            ItemStack stack = inv.getItem(slot);
+            if (!stack.isEmpty() && isPracticeItem(stack)) inv.setItem(slot, ItemStack.EMPTY);
+        }
+    }
+
+    public static boolean isPracticeItem(ItemStack stack) {
+        var data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+        return !data.isEmpty() && data.copyTag().getBoolean(PRACTICE_ITEM_TAG);
+    }
+}
