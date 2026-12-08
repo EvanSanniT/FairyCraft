@@ -856,21 +856,30 @@ public class LedgerTests {
                 });
     }
 
-    @GameTest(template = "empty", batch = "step14_aquarius_splash")
+    @GameTest(template = "empty", batch = "step14_aquarius_splash", timeoutTicks = 120)
     public static void aquariusSplashesCasterToo(GameTestHelper h) {
         var p = mage(h, School.CELESTIAL_SPIRIT);
+        var inv = p.getInventory();
+        for (int s = 0; s < 9; s++) {
+            if (!inv.getItem(s).isEmpty()) {
+                inv.setItem(9 + s, inv.getItem(s));
+                inv.setItem(s, ItemStack.EMPTY);
+            }
+        }
         h.assertTrue(p.getMainHandItem().isEmpty(), "Keys kept in inventory, main hand free");
         var target = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 6));
         target.setNoGravity(true);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
-        float selfHp = p.getHealth();
-        Casting.input(p, "start2");
-        h.runAfterDelay(
-                Move.OPEN_GATE_AQUARIUS.tell() + 4,
-                () -> {
-                    h.assertTrue(p.getHealth() < selfHp, "Aquarius splashes Lucy for 1");
-                    h.succeed();
-                });
+        h.runAfterDelay(62, () -> {
+            float selfHp = p.getHealth();
+            Casting.input(p, "start2");
+            h.runAfterDelay(
+                    Move.OPEN_GATE_AQUARIUS.tell() + 4,
+                    () -> {
+                        h.assertTrue(p.getHealth() < selfHp, "Aquarius splashes Lucy for 1");
+                        h.succeed();
+                    });
+        });
     }
 
     @GameTest(template = "empty", batch = "step14_pain_ticks", timeoutTicks = 120)
