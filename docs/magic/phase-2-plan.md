@@ -182,7 +182,7 @@ Evan (Dec 8 2026): before any Phase 2 work, every Phase 1 move must behave the w
 
 **Goal:** moves are defined entirely in data, and the four new Misc magics prove it. Evan asked for the Misc magics as the first Phase 2 step; the engine is part A because adding them the old way would add eight more hard-coded branches (R1).
 
-- **Branch:** `magic/step-2.1-move-engine` · **Ships in:** 0.8.7 · **Depends on:** 2.0 (merged first: its `SpellShot` travelling shots, pins, solid barriers and per-move `fx.tint` become behaviors and presets here, and its `BehaviourTests` must keep passing unchanged).
+- **Branch:** `magic/step-2.1-move-engine` (from main @ 3477ace) · **Ships in:** 0.8.7 · **Depends on:** 2.0 (merged to main 3477ace, Dec 8; not yet released, Evan: release later: its `SpellShot` travelling shots, pins, solid barriers and per-move `fx.tint` become behaviors and presets here, and its `BehaviourTests` must keep passing unchanged).
 - **Files:** `magic/Move.java` (removed), `magic/Casting.java`, new `magic/behavior/*.java`, `magic/kit/MoveDef.java`, `magic/kit/KitJson.java`, `magic/kit/KitCatalog.java`, `magic/client/LedgerEffects.java`, `magic/client/fx/MoveShapes.java`, `KitShapes.java`, `Step14Shapes.java`, `data/arcaneguilds/magic/moves/*.json`, `schools/*.json`, lang file.
 
 **Part A: engine (no player-visible change)**
