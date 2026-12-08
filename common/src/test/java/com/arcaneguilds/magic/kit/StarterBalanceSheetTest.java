@@ -69,8 +69,8 @@ class StarterBalanceSheetTest {
                 defs.put(id, KitJson.move(id, JsonParser.parseString(Files.readString(f)).getAsJsonObject()));
             }
         }
-        assertEquals(20, School.values().length, "expected 20 Phase 1 starter schools");
-        assertEquals(40, Move.values().length, "expected 40 Phase 1 starter moves");
+        assertEquals(19, School.values().length, "expected 19 Phase 1 starter schools (Dynamic Ice-Make merged into Ice-Make, Dec 8)");
+        assertEquals(40, Move.values().length, "expected 40 built-in moves (38 starters + Ice-Make pool: Lance, Snow Dragon)");
         assertEquals(40, defs.size(), "expected 40 move JSON files");
 
         List<Entry> entries = new ArrayList<>();

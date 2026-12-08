@@ -77,6 +77,7 @@ public final class MagicChoiceScreen extends Screen {
             case CASTER -> "Caster";
             case HOLDER -> "Holder";
             case TRANSFORMATION -> "Transformation";
+            case MISC -> "Misc";
         };
     }
 
@@ -172,7 +173,7 @@ public final class MagicChoiceScreen extends Screen {
         if (page != Page.DETAILS) {
             int n = 0;
             for (var p : School.Path.values()) {
-                int wide = (w - 20) / 3;
+                int wide = (w - 20) / School.Path.values().length;
                 button(
                         (p == tab ? "• " : "") + path(p),
                         x + 10 + n++ * wide,

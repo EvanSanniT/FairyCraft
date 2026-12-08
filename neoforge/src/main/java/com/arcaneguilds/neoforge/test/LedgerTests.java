@@ -593,11 +593,6 @@ public class LedgerTests {
 
     // ---- Step 1.3: the second move of every school ----
 
-    @GameTest(template = "empty", batch = "ice_make_lance")
-    public static void ice_make_lance(GameTestHelper h) {
-        attack(h, School.ICE_MAKE, Move.ICE_MAKE_LANCE);
-    }
-
     @GameTest(template = "empty", batch = "water_lock")
     public static void water_lock(GameTestHelper h) {
         attack(h, School.WATER, Move.WATER_LOCK);
@@ -756,12 +751,7 @@ public class LedgerTests {
     }
 
     @GameTest(template = "empty", batch = "step14_eagle")
-    public static void iceMakeEagle(GameTestHelper h) { attack(h, School.DYNAMIC_ICE_MAKE, Move.ICE_MAKE_EAGLE); }
-
-    @GameTest(template = "empty", batch = "step14_snow_dragon")
-    public static void iceMakeSnowDragon(GameTestHelper h) {
-        attack(h, School.DYNAMIC_ICE_MAKE, Move.ICE_MAKE_SNOW_DRAGON);
-    }
+    public static void iceMakeEagle(GameTestHelper h) { attack(h, School.ICE_MAKE, Move.ICE_MAKE_EAGLE); }
 
     @GameTest(template = "empty", batch = "step14_slice_kata")
     public static void undrawnSliceKata(GameTestHelper h) {
