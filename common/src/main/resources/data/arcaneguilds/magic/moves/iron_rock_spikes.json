@@ -14,6 +14,13 @@
   "range": 20,
   "radius": 0,
   "max_targets": 1,
+  "behavior": { "type": "arcaneguilds:strike", "kind": "ground_spikes", "require_ground": true, "pin_ticks": 26, "spike_radius": 1.25, "spike_height": 2.2 },
+  "fx": {
+    "preset": "arcaneguilds:iron_rock_spikes",
+    "seal": "earth"
+  },
+  "element": "earth",
+  "damage_type": "magic",
   "source": {
     "character": "Jura Neekis"
   }

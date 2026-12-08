@@ -28,22 +28,30 @@ public final class KitJson {
                 number(o, "radius", 0),
                 integer(o, "max_targets", 1),
                 strings(o.get("requires_item")),
+                flag(o, "inventory_focus", false),
                 text(o, "form", null),
                 text(o, "title", id),
-                fx(o));
+                BehaviorDef.parse(o),
+                fx(o),
+                text(o, "element", "none"),
+                text(o, "damage_type", "magic"),
+                flag(o, "signature", false));
     }
 
     private static MoveDef.Fx fx(JsonObject o) {
         if (!o.has("fx") || o.get("fx").isJsonNull()) return MoveDef.Fx.NONE;
         if (!o.get("fx").isJsonObject()) throw new IllegalArgumentException("fx must be an object");
         JsonObject fx = o.getAsJsonObject("fx");
+        String preset = text(fx, "preset", null);
+        String seal = text(fx, "seal", null);
+        String pose = text(fx, "pose", null);
         String tintRaw = text(fx, "tint", null);
         boolean rainbow = tintRaw != null && tintRaw.equalsIgnoreCase("rainbow");
         Integer tint = tintRaw == null || rainbow ? null : rgb(tintRaw, "fx.tint");
         Integer ring = fx.has("ring_tint") && !fx.get("ring_tint").isJsonNull()
                 ? rgb(text(fx, "ring_tint", null), "fx.ring_tint")
                 : null;
-        return new MoveDef.Fx(tint, ring, rainbow);
+        return new MoveDef.Fx(preset, seal, tint, ring, rainbow, pose);
     }
 
     private static int rgb(String raw, String field) {
@@ -97,5 +105,9 @@ public final class KitJson {
 
     private static double number(JsonObject o, String key, double fallback) {
         return o.has(key) && !o.get(key).isJsonNull() ? o.get(key).getAsDouble() : fallback;
+    }
+
+    private static boolean flag(JsonObject o, String key, boolean fallback) {
+        return o.has(key) && !o.get(key).isJsonNull() ? o.get(key).getAsBoolean() : fallback;
     }
 }

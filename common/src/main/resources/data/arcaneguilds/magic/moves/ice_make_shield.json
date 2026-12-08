@@ -14,6 +14,13 @@
   "range": 2,
   "radius": 1.6,
   "max_targets": 1,
+  "behavior": { "type": "arcaneguilds:wall", "kind": "ice_shield", "hits": 2, "drain_per_sec": 0, "replace_on_other_cast": true, "charge_ticks": 9 },
+  "fx": {
+    "preset": "arcaneguilds:ice_shield",
+    "seal": "ice_make"
+  },
+  "element": "ice",
+  "damage_type": "magic",
   "source": {
     "character": "Gray Fullbuster"
   }

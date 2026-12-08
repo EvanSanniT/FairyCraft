@@ -169,11 +169,12 @@ public final class PracticeArena {
         spawnDummy(arena, session);
         ModNetwork.sync(p);
 
-        Move m1 = Casting.slotMove(trial, 1), m2 = Casting.slotMove(trial, 2);
+        var m1 = Casting.slotDef(trial, 1);
+        var m2 = Casting.slotDef(trial, 2);
         p.sendSystemMessage(Component.translatable("message.arcaneguilds.practice.enter",
                 school.title(),
-                m1 == null ? Component.literal("-") : m1.display(),
-                m2 == null ? Component.literal("-") : m2.display()));
+                m1 == null ? Component.literal("-") : Component.translatableWithFallback(m1.translationKey(), m1.title()),
+                m2 == null ? Component.literal("-") : Component.translatableWithFallback(m2.translationKey(), m2.title())));
     }
 
     public static void leave(ServerPlayer p) {

@@ -1,6 +1,8 @@
 package com.arcaneguilds.magic.client;
 
 import com.arcaneguilds.magic.*;
+import com.arcaneguilds.magic.kit.KnownBehaviors;
+import com.arcaneguilds.magic.kit.MoveDef;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import dev.architectury.event.events.client.ClientGuiEvent;
@@ -56,6 +58,7 @@ public final class ClientEvents {
     }
     /** The cast key being held (1 or 2), or 0. One cast at a time; the server also spaces casts. */
     private static int heldSlot;
+    private static boolean jumpWasDown;
 
     public static void tick(Minecraft mc) {
 
@@ -64,6 +67,11 @@ public final class ClientEvents {
         LedgerEffects.tickParticles(mc);
         LookBench.tick(mc);
         WingsClient.tick(mc);
+        boolean jumpDown = mc.options.keyJump.isDown();
+        if (jumpDown && !jumpWasDown && mc.screen == null && ClientPayloads.state.getBoolean("pinned")) {
+            ClientPayloads.intent("break_free", "");
+        }
+        jumpWasDown = jumpDown;
         if (ClientPayloads.open
                 && mc.player.tickCount > 24
                 && mc.player.isAlive()
@@ -92,6 +100,7 @@ public final class ClientEvents {
         LookBench.reset();
         held = false;
         heldSlot = 0;
+        jumpWasDown = false;
         selected = 0;
         ClientPayloads.clear();
     }
@@ -137,27 +146,33 @@ public final class ClientEvents {
         var lvl = new MageLevel(s.getInt("training"));
         String action = "Open Ledger [" + glyph(LEDGER) + "]";
         long since = mc.level.getGameTime() - ClientPayloads.syncedAt;
-        Move[] slots = new Move[2];
+        MoveDef[] slots = new MoveDef[2];
         int[] cds = new int[2], totals = new int[2], costs = new int[2];
         boolean[] usable = new boolean[2];
         // Only the picked slot casts on the cast key; the other shows the Shift + wheel hint.
         String[] keys = {selected == 0 ? glyph(CAST) : "⇧", selected == 1 ? glyph(CAST) : "⇧"};
-        boolean inForm = LedgerEffects.hasForm(mc.player.getId(), Move.SATAN_SOUL);
+        boolean inSatanSoul = LedgerEffects.hasForm(mc.player.getId(), "arcaneguilds:satan_soul");
         if (school != null) {
             StringBuilder line = new StringBuilder();
             for (int i = 0; i < 2; i++) {
-                slots[i] = Move.byId(s.getString("slot" + (i + 1)));
+                slots[i] = MagicKits.def(s.getString("slot" + (i + 1)));
                 if (slots[i] == null) continue;
                 cds[i] = (int) Math.max(0, s.getInt("cd" + (i + 1)) - since);
                 totals[i] = s.getInt("cdt" + (i + 1));
                 costs[i] = s.getInt("cost" + (i + 1));
+                boolean isFinisher = KnownBehaviors.FINISHER.equals(slots[i].behavior().type());
+                String reqForm = slots[i].behavior().text("required_form", "");
+                boolean formOk = !isFinisher
+                        || (LedgerEffects.hasForm(mc.player.getId(), reqForm) && !s.getBoolean("spent"));
+                boolean persistentForm = KnownBehaviors.FORM.equals(slots[i].behavior().type())
+                        && slots[i].behavior().flag("persist", true);
                 usable[i] = s.getFloat("mana") >= costs[i]
-                        && (slots[i] != Move.SOUL_EXTINCTOR || inForm && !s.getBoolean("spent"))
-                        && (slots[i] != Move.SATAN_SOUL || !inForm)
-                        && (slots[i] != Move.BEAST_ARM_IRON_BULL && slots[i] != Move.BEAST_SOUL_LIZARDMAN
-                                || !LedgerEffects.hasForm(mc.player.getId(), slots[i]));
+                        && formOk
+                        && (!persistentForm || !LedgerEffects.hasForm(mc.player.getId(), slots[i].id()));
                 if (i == selected)
-                    line.append(slots[i].display().getString()).append(" [").append(glyph(CAST)).append("]");
+                    line.append(net.minecraft.network.chat.Component.translatableWithFallback(
+                            slots[i].translationKey(), slots[i].title()).getString())
+                            .append(" [").append(glyph(CAST)).append("]");
             }
             if (line.length() > 0 && slotCount() > 1) line.append("  ·  Shift+Scroll");
             if (line.length() > 0) action = line.toString();
@@ -206,8 +221,7 @@ public final class ClientEvents {
                 0xff6fc4d7);
         g.drawString(f, action, x + 6, y + 43, 0xfff3e8cc);
         if (cd > 0
-                && !(school == School.DEMON
-                        && LedgerEffects.hasForm(mc.player.getId(), Move.SATAN_SOUL)))
+                && !(school == School.DEMON && inSatanSoul))
             g.drawString(f, "Recovering " + ((cd + 19) / 20) + "s", x + 6, y + 53, 0xffebba87);
     }
 }

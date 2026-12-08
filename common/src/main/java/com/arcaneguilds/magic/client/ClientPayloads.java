@@ -29,10 +29,15 @@ public final class ClientPayloads {
         LedgerEffects.receive(t);
     }
 
+    public static void catalog(CompoundTag t) {
+        com.arcaneguilds.magic.MagicKits.setClientCatalog(com.arcaneguilds.magic.kit.KitCatalogNbt.read(t));
+    }
+
     static void clear() {
         state = new CompoundTag();
         open = false;
         sequence = 0;
         LedgerEffects.clear();
+        com.arcaneguilds.magic.MagicKits.setClientCatalog(null);
     }
 }

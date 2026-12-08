@@ -1,10 +1,10 @@
 package com.arcaneguilds.magic.client;
 
-import com.arcaneguilds.magic.Move;
 import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.client.fx.FxRenderTypes;
 import com.arcaneguilds.magic.client.fx.Materials;
 import com.arcaneguilds.magic.client.fx.SchoolFx;
+import com.arcaneguilds.magic.kit.MoveDef;
 import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.minecraft.client.AttackIndicatorStatus;
@@ -12,47 +12,34 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
- * The two-slot spell HUD (style guide section 8), right of the hotbar: each slot shows the move's
- * school seal, a radial cooldown sweep in the school's edge colour, its Ethernano cost and a short
- * flash when it comes off cooldown; the slot your cast key fires is outlined and labelled with the
- * key. A slim Ethernano bar sits above, school-coloured with a moving shimmer, flashing red when a
- * cast fails for lack of Ethernano. An empty slot shows a dim padlock.
+ * The two-slot spell HUD right of the hotbar reading slot MoveDefs from {@link com.arcaneguilds.magic.MagicKits}.
  */
 final class SpellHud {
     private SpellHud() {}
 
-    static final int SLOT = 22, GAP = 2, SEAL_TILE = 128, SEAL_SHEET = 1024;
+    static final int SLOT = 22, GAP = 2, SEAL_TILE = 128, SEAL_SHEET_W = 1024, SEAL_SHEET_H = 2048;
     private static long failUntil, flashUntil;
 
-    /** A cast of yours fizzled for lack of Ethernano or cooldown. */
     static void fail() {
         var mc = Minecraft.getInstance();
         if (mc.level != null) failUntil = mc.level.getGameTime() + 10;
     }
 
-    /** Fraction of the cooldown sweep still covering a slot (1 = just cast, 0 = ready). */
     static double sweep(int remaining, int total) {
         if (remaining <= 0 || total <= 0) return 0;
         return Math.min(1, remaining / (double) total);
     }
 
-    /** Is pixel (px, py) of a {@code size} square under a clockwise sweep starting at 12 o'clock? */
     static boolean covered(int px, int py, int size, double fraction) {
         if (fraction <= 0) return false;
         if (fraction >= 1) return true;
         double c = size / 2.0, dx = px + .5 - c, dy = py + .5 - c;
         double angle = Math.atan2(dx, -dy);
         if (angle < 0) angle += Math.PI * 2;
-        // The covered part is what has not yet swept clear: the last `fraction` of the turn.
         return angle >= (1 - fraction) * Math.PI * 2;
     }
 
-    /**
-     * Both slots with cost and cooldown sweep. The picked slot (Shift + wheel) wears a gold frame
-     * and the cast key's glyph; R casts it. A slot is lit while it can be cast; an empty slot shows
-     * a dim padlock.
-     */
-    static void draw(GuiGraphics g, School school, Move[] slots, int[] cooldowns, int[] totals, int[] costs,
+    static void draw(GuiGraphics g, School school, MoveDef[] slots, int[] cooldowns, int[] totals, int[] costs,
                      boolean[] usable, float mana, float max, String[] keys) {
         var mc = Minecraft.getInstance();
         if (school == null || mc.level == null) return;
@@ -60,7 +47,7 @@ final class SpellHud {
         int cx = g.guiWidth() / 2;
         int x = cx + 91 + 8 + (mc.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR ? 22 : 0);
         int y = g.guiHeight() - SLOT - 1;
-        SchoolFx fx = MagicFx.school(school.moves.getFirst());
+        SchoolFx fx = slots[0] != null ? MagicFx.school(slots[0]) : MagicFx.school(school.id);
         for (int i = 0; i < 2; i++) {
             if (lastCooldowns[i] > 0 && cooldowns[i] <= 0) flashes[i] = now + 3;
             lastCooldowns[i] = cooldowns[i];
@@ -68,7 +55,6 @@ final class SpellHud {
             if (slots[i] == null) padlock(g, sx, y);
             else {
                 if (i == ClientEvents.selected) {
-                    // The picked move: a gold frame round the slot, brighter just after a pick.
                     int gold = now < pickedUntil ? 0xFFFFF0B0 : 0xFFE8B84A;
                     g.fill(sx - 2, y - 2, sx + SLOT + 2, y, gold);
                     g.fill(sx - 2, y + SLOT, sx + SLOT + 2, y + SLOT + 2, gold);
@@ -86,14 +72,14 @@ final class SpellHud {
     private static final long[] flashes = new long[2];
     private static long pickedUntil;
 
-    /** A move was just picked with Shift + wheel: its frame flashes briefly. */
     static void picked() {
         var mc = Minecraft.getInstance();
         if (mc.level != null) pickedUntil = mc.level.getGameTime() + 4;
     }
+
     private static final int[] lastCooldowns = new int[2];
 
-    private static void slot(GuiGraphics g, int x, int y, Move m, boolean active, int cooldown, int total, int costValue,
+    private static void slot(GuiGraphics g, int x, int y, MoveDef m, boolean active, int cooldown, int total, int costValue,
                              SchoolFx fx, String key, long now) {
         g.fill(x, y, x + SLOT, y + SLOT, 0xC0161220);
         int border = active ? 0xFF000000 | fx.primary : 0xFF3A3346;
@@ -101,14 +87,12 @@ final class SpellHud {
         g.fill(x, y + SLOT - 1, x + SLOT, y + SLOT, border);
         g.fill(x, y, x + 1, y + SLOT, border);
         g.fill(x + SLOT - 1, y, x + SLOT, y + SLOT, border);
-        // Seal signature: the school's outer ring and emblem from the seal sheet.
         RenderSystem.enableBlend();
         if (!active) RenderSystem.setShaderColor(.55f, .55f, .6f, 1);
         int base = fx.sealLayer(0), emblem = fx.sealLayer(2);
         blitSeal(g, base, x + 2, y + 2, SLOT - 4);
         blitSeal(g, emblem, x + 4, y + 4, SLOT - 8);
         if (active) {
-            // A second, additive pass lifts dark school colours (Demon, Fire) off the dark slot.
             RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
                     com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
             blitSeal(g, base, x + 2, y + 2, SLOT - 4);
@@ -117,7 +101,7 @@ final class SpellHud {
         }
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
-        double f = sweep(cooldown, total > 0 ? total : m.cooldown);
+        double f = sweep(cooldown, total > 0 ? total : m.cooldownTicks());
         if (f > 0) {
             int c = 0xA0000000 | Materials.darken(fx.edge, .45f);
             int inner = SLOT - 2;
@@ -131,7 +115,7 @@ final class SpellHud {
         pose.pushPose();
         pose.translate(x, y, 0);
         pose.scale(.5f, .5f, 1);
-        String cost = Integer.toString(costValue > 0 ? costValue : m.cost);
+        String cost = Integer.toString(costValue > 0 ? costValue : m.cost());
         g.drawString(font, cost, SLOT * 2 - 3 - font.width(cost), SLOT * 2 - 10, 0xFFA6E5EC, true);
         g.drawString(font, key, 3, 3, active ? 0xFFF3E8CC : 0xFF8A8296, true);
         pose.popPose();
@@ -140,7 +124,7 @@ final class SpellHud {
     private static void blitSeal(GuiGraphics g, int layer, int x, int y, int size) {
         int col = layer % 8, row = layer / 8;
         g.blit(FxRenderTypes.SEALS, x, y, size, size, col * SEAL_TILE, row * SEAL_TILE, SEAL_TILE, SEAL_TILE,
-                SEAL_SHEET, SEAL_SHEET);
+                SEAL_SHEET_W, SEAL_SHEET_H);
     }
 
     private static void padlock(GuiGraphics g, int x, int y) {

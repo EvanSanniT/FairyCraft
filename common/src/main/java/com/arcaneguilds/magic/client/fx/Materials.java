@@ -86,10 +86,17 @@ public final class Materials {
     public static final Material LYON_ICE = new Material("lyon_ice", Tile.ICE, 0xA9CCE3, 0x2E4053, 0xF0FBFF, .9f, .024f);
     public static final Material GRAVITY = new Material("gravity", Tile.DEMON, 0x7D3C98, 0x160926, 0xF5EEF8, 1f, .024f);
     public static final Material STAR = new Material("star", Tile.FLARE, 0xD6EAF8, 0x1B3568, 0xFFFFFF, 1f, .022f);
+    /** Step 2.1 four Misc magics. */
+    public static final Material HIGH_SPEED = new Material("high_speed", Tile.WIND, 0x2ECC71, 0x168A4A, 0xE8FFF8, .88f, .02f);
+    public static final Material TELEPORT = new Material("teleport", Tile.FLARE, 0x5DADE2, 0x1F5D99, 0xEBF5FB, .85f, .02f);
+    public static final Material TITAN = new Material("titan", Tile.IRON, 0xE67E22, 0x7E3A10, 0xFEF9E7, 1f, .035f);
+    public static final Material SENSORY_TEAL = new Material("sensory_teal", Tile.DEMON, 0x16A085, 0x0B5345, 0xE8FFFF, .95f, .022f);
+    public static final Material SENSORY_RAY = new Material("sensory_ray", Tile.FLARE, 0xFFF176, 0xD4AC0D, 0xFFFFE0, .95f, .022f);
 
     public static final Material[] ALL = {
         ICE, ICE_GLASS, WATER, PURPLE_FLAME, WIND, LIGHTNING, EARTH, STEEL, CARD, GUN, BEAST, IRON, DEMON, RUNE,
-        LIZARD, CELESTIAL, SCRIPT_BLUE, ANIMAL, PENGUIN, SEITH, EDOLAS, LYON_ICE, GRAVITY, STAR
+        LIZARD, CELESTIAL, SCRIPT_BLUE, ANIMAL, PENGUIN, SEITH, EDOLAS, LYON_ICE, GRAVITY, STAR,
+        HIGH_SPEED, TELEPORT, TITAN, SENSORY_TEAL, SENSORY_RAY
     };
 
     public static Material byId(String id) {

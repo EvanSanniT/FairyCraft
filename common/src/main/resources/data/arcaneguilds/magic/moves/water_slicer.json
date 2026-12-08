@@ -14,6 +14,13 @@
   "range": 24,
   "radius": 1.45,
   "max_targets": 6,
+  "behavior": { "type": "arcaneguilds:lane", "width": 1.45, "pierce": true },
+  "fx": {
+    "preset": "arcaneguilds:water_slicer",
+    "seal": "water"
+  },
+  "element": "water",
+  "damage_type": "magic",
   "source": {
     "character": "Juvia Lockser"
   }

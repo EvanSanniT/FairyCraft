@@ -15,6 +15,13 @@
   "radius": 1.1,
   "max_targets": 6,
   "requires_item": "arcaneguilds:cana_magic_deck",
+  "behavior": { "type": "arcaneguilds:burst", "aimed_lane_spot": true, "lock_width": 1.1, "area_radius": 2.6 },
+  "fx": {
+    "preset": "arcaneguilds:thunderbolts_fate",
+    "seal": "card_magic"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
   "source": {
     "character": "Cana Alberona"
   }

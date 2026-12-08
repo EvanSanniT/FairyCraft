@@ -5,7 +5,7 @@ import com.arcaneguilds.core.config.ServerSettings;
 import com.arcaneguilds.core.network.Handshake;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.Casting;
-import com.arcaneguilds.magic.Move;
+import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.School;
 
 import net.minecraft.core.BlockPos;
@@ -62,14 +62,15 @@ public class ServerTests {
     @GameTest(template = "empty", batch = "server-settings")
     public static void multipliersScaleEveryMove(GameTestHelper h) {
         var oldConfig = ServerSettings.get();
-        int cooldown = Move.TORNADO_SHOT.cooldown();
-        float damage = Move.TORNADO_SHOT.damage();
+        var tornado = MagicKits.def("arcaneguilds:tornado_shot");
+        int cooldown = tornado.scaledCooldown();
+        float damage = tornado.scaledDamage();
         int scaledCooldown;
         float scaledDamage;
         try {
             ServerSettings.use(new ServerConfig(true, 2, 0.5, Map.of()));
-            scaledCooldown = Move.TORNADO_SHOT.cooldown();
-            scaledDamage = Move.TORNADO_SHOT.damage();
+            scaledCooldown = tornado.scaledCooldown();
+            scaledDamage = tornado.scaledDamage();
         } finally {
             ServerSettings.use(oldConfig);
         }
@@ -89,7 +90,7 @@ public class ServerTests {
         ServerSettings.use(new ServerConfig(true, 1, 1, Map.of("fire", false)));
         Casting.input(p, "start1");
         h.runAfterDelay(30, () -> {
-            long ready = d.readyAt(Move.PURPLE_RAIN);
+            long ready = d.readyAt("arcaneguilds:purple_rain");
             ServerSettings.use(oldConfig);
             h.assertTrue(ready <= start, "A turned-off school casts nothing (Purple Rain never went on cooldown)");
             h.succeed();

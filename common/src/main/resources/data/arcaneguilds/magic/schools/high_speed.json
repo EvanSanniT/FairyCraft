@@ -1,0 +1,8 @@
+{
+  "path": "misc",
+  "lost_magic": false,
+  "starter_moves": [
+    "arcaneguilds:falcon_heavenward",
+    "arcaneguilds:high_speed_rush"
+  ]
+}

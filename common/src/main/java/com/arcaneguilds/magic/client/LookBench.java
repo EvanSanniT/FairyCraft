@@ -2,7 +2,8 @@ package com.arcaneguilds.magic.client;
 
 import static dev.architectury.event.events.client.ClientCommandRegistrationEvent.literal;
 
-import com.arcaneguilds.magic.Move;
+import com.arcaneguilds.magic.MagicKits;
+import com.arcaneguilds.magic.kit.MoveDef;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import dev.architectury.event.events.client.ClientCommandRegistrationEvent;
@@ -16,6 +17,7 @@ import net.minecraft.network.chat.Component;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Locale;
 
 /** Local clock and framebuffer capture for the optional gallery datapack. */
@@ -30,7 +32,9 @@ final class LookBench {
                     "key.categories.arcaneguilds");
     private static final net.minecraft.world.phys.Vec3 GALLERY_ORIGIN =
             new net.minecraft.world.phys.Vec3(.5, 0, .5);
-    private static Move move;
+    private static MoveDef move;
+    private static List<MoveDef> catalogMoves = List.of();
+    private static int catalogIndex;
     private static LookScenes.Scene scene;
     private static int age, speed = 1, subtick, light, shot = -1, settle;
     private static boolean paused, all, rendered, previousHud;
@@ -47,8 +51,14 @@ final class LookBench {
         return (move != null || scene != null) && (gallery() || AutoBench.running());
     }
 
-    static Move move() {
+    static MoveDef move() {
         return move;
+    }
+
+    private static List<MoveDef> allMoves() {
+        return MagicKits.active().moves().values().stream()
+                .sorted(java.util.Comparator.comparing(MoveDef::id))
+                .toList();
     }
 
     /** A look-update scene (L2+) instead of a legacy move, or null. */
@@ -65,12 +75,17 @@ final class LookBench {
         origin = feet;
     }
 
+    private static String moveSlug(MoveDef m) {
+        String id = m.id();
+        return id.substring(id.indexOf(':') + 1).toLowerCase(Locale.ROOT);
+    }
+
     private static String subject() {
-        return (scene != null ? scene.name() : move.name()).toLowerCase(Locale.ROOT);
+        return scene != null ? scene.name().toLowerCase(Locale.ROOT) : moveSlug(move);
     }
 
     private static int length() {
-        return scene != null ? LookScenes.duration(scene) : move.tell + BenchTimeline.duration(move) + 10;
+        return scene != null ? LookScenes.duration(scene) : move.windupTicks() + BenchTimeline.duration(move) + 10;
     }
 
     /** The beat being captured (0 to 4), or -1 while the scene plays freely. */
@@ -101,9 +116,9 @@ final class LookBench {
         ClientCommandRegistrationEvent.EVENT.register(
                 (dispatcher, ctx) -> {
                     var root = literal("vfx");
-                    for (Move m : Move.values()) {
+                    for (MoveDef m : allMoves()) {
                         root.then(
-                                literal(m.name().toLowerCase(Locale.ROOT))
+                                literal(moveSlug(m))
                                         .executes(
                                                 c -> {
                                                     move = m;
@@ -116,7 +131,9 @@ final class LookBench {
                             literal("all")
                                     .executes(
                                             c -> {
-                                                move = Move.values()[0];
+                                                catalogMoves = allMoves();
+                                                catalogIndex = 0;
+                                                move = catalogMoves.isEmpty() ? null : catalogMoves.getFirst();
                                                 scene = null;
                                                 begin(true);
                                                 return 1;
@@ -214,10 +231,12 @@ final class LookBench {
         if (dir != null) output = dir;
     }
 
-    /** Captures every legacy move into {@code dir}. */
+    /** Captures every move into {@code dir}. */
     static void catalog(Path dir) {
         scene = null;
-        move = Move.values()[0];
+        catalogMoves = allMoves();
+        catalogIndex = 0;
+        move = catalogMoves.isEmpty() ? null : catalogMoves.getFirst();
         begin(true);
         output = dir;
     }
@@ -298,7 +317,7 @@ final class LookBench {
             return;
         }
         if (++shot == 10) {
-            if (scene != null || !all || move.ordinal() + 1 == Move.values().length) {
+            if (scene != null || !all || catalogIndex + 1 >= catalogMoves.size()) {
                 stopCapture();
                 paused = false;
                 age = 0;
@@ -308,7 +327,7 @@ final class LookBench {
                 return;
             }
             shot = 0;
-            move = Move.values()[move.ordinal() + 1];
+            move = catalogMoves.get(++catalogIndex);
         }
         selectShot();
     }

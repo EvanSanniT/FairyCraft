@@ -67,8 +67,26 @@ public final class ModNetwork {
         }
     }
 
+    public record Catalog(CompoundTag tag) implements CustomPacketPayload {
+        public static final Type<Catalog> TYPE = new Type<>(ArcaneGuilds.id("magic_catalog"));
+        static final StreamCodec<ByteBuf, Catalog> CODEC =
+                ByteBufCodecs.COMPOUND_TAG.map(Catalog::new, Catalog::tag);
+
+        public Type<Catalog> type() {
+            return TYPE;
+        }
+    }
+
+    private static volatile net.minecraft.server.MinecraftServer activeServer;
+
     public static void register() {
         Handshake.register();
+        dev.architectury.event.events.common.LifecycleEvent.SERVER_STARTING.register(s -> activeServer = s);
+        dev.architectury.event.events.common.LifecycleEvent.SERVER_STOPPED.register(s -> activeServer = null);
+        MagicKits.setOnReload(() -> {
+            var s = activeServer;
+            if (s != null) broadcastCatalog(s);
+        });
         if (Platform.getEnvironment() == Env.CLIENT) {
             NetworkManager.registerReceiver(
                     NetworkManager.s2c(),
@@ -80,9 +98,15 @@ public final class ModNetwork {
                     Effect.TYPE,
                     Effect.CODEC,
                     (m, c) -> c.queue(() -> ClientPayloads.effect(m.tag)));
+            NetworkManager.registerReceiver(
+                    NetworkManager.s2c(),
+                    Catalog.TYPE,
+                    Catalog.CODEC,
+                    (m, c) -> c.queue(() -> ClientPayloads.catalog(m.tag)));
         } else {
             NetworkManager.registerS2CPayloadType(State.TYPE, State.CODEC);
             NetworkManager.registerS2CPayloadType(Effect.TYPE, Effect.CODEC);
+            NetworkManager.registerS2CPayloadType(Catalog.TYPE, Catalog.CODEC);
         }
         NetworkManager.registerReceiver(
                 NetworkManager.c2s(),
@@ -117,6 +141,7 @@ public final class ModNetwork {
                                         case "leave_try" -> PracticeArena.leave(p);
                                         case "state" -> send(p, false, true);
                                         case "claim" -> claim(p);
+                                        case "break_free" -> Casting.breakFree(p);
                                         case "start", "start1", "start2", "release", "release1", "release2",
                                                 "cancel", "exit" -> {
                                             if (m.revision == d.revision)
@@ -145,16 +170,26 @@ public final class ModNetwork {
      * Holder moves need one of their bound items. Hand-held foci must be in the main hand; keys
      * (Celestial Spirit) work from anywhere in the player's inventory.
      */
-    public static boolean owns(ServerPlayer p, Move m) {
-        var def = m.def();
-        java.util.List<String> items =
-                def != null && def.needsItem()
-                        ? def.requiresItems()
-                        : m.focus.isEmpty() ? java.util.List.of() : java.util.List.of(ArcaneGuilds.MODID + ":" + m.focus);
+    public static void sendCatalog(ServerPlayer p) {
+        if (p.connection == null || !NetworkManager.canPlayerReceive(p, Catalog.TYPE)) return;
+        NetworkManager.sendToPlayer(p, new Catalog(com.arcaneguilds.magic.kit.KitCatalogNbt.write(MagicKits.active())));
+    }
+
+    public static void broadcastCatalog(net.minecraft.server.MinecraftServer server) {
+        var packet = new Catalog(com.arcaneguilds.magic.kit.KitCatalogNbt.write(MagicKits.active()));
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (p.connection != null && NetworkManager.canPlayerReceive(p, Catalog.TYPE))
+                NetworkManager.sendToPlayer(p, packet);
+        }
+    }
+
+    public static boolean owns(ServerPlayer p, com.arcaneguilds.magic.kit.MoveDef def) {
+        if (def == null) return false;
+        java.util.List<String> items = def.requiresItems();
         if (items.isEmpty()) return true;
         int rev = Casting.state(p).revision;
         boolean practicing = PracticeArena.active(p);
-        if (m.inventoryFocus()) {
+        if (def.inventoryFocus()) {
             var inv = p.getInventory();
             for (int slot = 0; slot < inv.getContainerSize(); slot++)
                 if (matchesFocus(p, inv.getItem(slot), items, rev, practicing)) return true;
@@ -212,18 +247,21 @@ public final class ModNetwork {
                 "cooldown",
                 (int) Math.clamp(d.ready - p.server.overworld().getGameTime(), 0L, 1000L));
         t.putBoolean("spent", Casting.finisherSpent(p));
+        t.putBoolean("pinned", Casting.isPinned(p));
+        t.putInt("break_free_cd", Casting.breakFreeCooldown(p));
         // The two spell slots: move id, cost, cooldown left and its full length (for the sweep).
         long time = p.server.overworld().getGameTime();
-        Move first = Casting.slotMove(d, 1);
+        var first = Casting.slotDef(d, 1);
         // A legacy one-move school fires the same move from both keys: show it once.
-        t.putBoolean("either", first != null && first == Casting.slotMove(d, 2));
+        t.putBoolean("either", first != null && first.equals(Casting.slotDef(d, 2)));
         for (int slot = 1; slot <= 2; slot++) {
-            Move m = Casting.slotMove(d, slot);
-            if (m == null || slot == 2 && m == first) continue;
-            t.putString("slot" + slot, m.id);
+            var m = Casting.slotDef(d, slot);
+            if (m == null || slot == 2 && m.equals(first)) continue;
+            t.putString("slot" + slot, m.id());
             t.putInt("cost" + slot, m.cost());
             t.putInt("cd" + slot, (int) Math.clamp(d.readyAt(m) - time, 0L, 6000L));
-            t.putInt("cdt" + slot, m.cooldown());
+            int cd = (int) Math.round(m.cooldownTicks() * ServerSettings.cooldownMultiplier());
+            t.putInt("cdt" + slot, cd);
         }
         t.putBoolean("open", open);
         t.putBoolean("enrollment_reply", reply);

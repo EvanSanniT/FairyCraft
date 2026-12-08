@@ -122,8 +122,8 @@ public final class MagicChoiceScreen extends Screen {
                             + path(tab)
                             + ". Select a school to inspect its practice request.");
         String techniques =
-                school.moves.stream()
-                        .map(m -> m.display().getString())
+                school.starterDefs().stream()
+                        .map(m -> Component.translatableWithFallback(m.translationKey(), m.title()).getString())
                         .collect(java.util.stream.Collectors.joining(" and "));
         String step =
                 switch (page) {
@@ -399,18 +399,13 @@ public final class MagicChoiceScreen extends Screen {
         return top;
     }
 
-    private static String role(Move m) {
-        try {
-            var d = m.def();
-            if (d == null || d.role() == null) return "";
-            return switch (d.role()) {
-                case SINGLE_TARGET -> "Single target";
-                case AOE -> "Area";
-                case DEFENSIVE -> "Defensive";
-            };
-        } catch (RuntimeException e) {
-            return "";
-        }
+    private static String role(com.arcaneguilds.magic.kit.MoveDef d) {
+        if (d == null || d.role() == null) return "";
+        return switch (d.role()) {
+            case SINGLE_TARGET -> "Single target";
+            case AOE -> "Area";
+            case DEFENSIVE -> "Defensive";
+        };
     }
 
     @Override
@@ -475,12 +470,13 @@ public final class MagicChoiceScreen extends Screen {
                     ty += 5;
                     g.drawString(font, "Starter moves", left, ty, ACCENT, false);
                     ty += 12;
-                    for (var move : school.moves) {
+                    for (var move : school.starterDefs()) {
                         g.fill(left, ty, px1 - 8, ty + 14, FRAME);
                         g.fill(left + 1, ty + 1, px1 - 9, ty + 13, 0xffeed7af);
                         g.fill(left + 2, ty + 2, left + 4, ty + 12, ACCENT);
-                        g.drawString(font, move.display(), left + 8, ty + 3, INK, false);
-                        String r = stats ? move.cost + " Ethernano, " + move.cooldown + " ticks" : role(move);
+                        g.drawString(font, Component.translatableWithFallback(move.translationKey(), move.title()),
+                                left + 8, ty + 3, INK, false);
+                        String r = stats ? move.cost() + " Ethernano, " + move.cooldownTicks() + " ticks" : role(move);
                         g.drawString(font, r, px1 - 12 - font.width(r), ty + 3, MUTED, false);
                         ty += 16;
                     }

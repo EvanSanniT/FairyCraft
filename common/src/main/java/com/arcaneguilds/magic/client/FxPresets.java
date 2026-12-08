@@ -1,0 +1,705 @@
+package com.arcaneguilds.magic.client;
+
+import com.arcaneguilds.magic.Casting;
+import com.arcaneguilds.magic.IceGuard;
+import com.arcaneguilds.magic.SpellGeometry;
+import com.arcaneguilds.magic.client.LedgerEffects.Mesh;
+import com.arcaneguilds.magic.client.LedgerEffects.Track;
+import com.arcaneguilds.magic.client.fx.Decals.Mark;
+import com.arcaneguilds.magic.client.fx.FxCanvas;
+import com.arcaneguilds.magic.client.fx.HeroShapes;
+import com.arcaneguilds.magic.client.fx.KitShapes;
+import com.arcaneguilds.magic.client.fx.Materials;
+import com.arcaneguilds.magic.client.fx.Materials.Material;
+import com.arcaneguilds.magic.client.fx.MoveShapes;
+import com.arcaneguilds.magic.client.fx.Poses.Pose;
+import com.arcaneguilds.magic.client.fx.SchoolFx;
+import com.arcaneguilds.magic.client.fx.Step14Shapes;
+import com.arcaneguilds.magic.client.fx.Step21Shapes;
+import com.arcaneguilds.magic.kit.MoveDef;
+
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Registry of named client FX presets ({@code arcaneguilds:<name>}). Every preset accepts the
+ * move's JSON {@code tint}, {@code ring_tint}, {@code seal} and {@code radius} so new moves can
+ * reuse an existing visual cleanly.
+ */
+final class FxPresets {
+    private FxPresets() {}
+
+    @FunctionalInterface
+    interface WorldDrawer {
+        void draw(Mesh m, Track t, MoveDef def, double u, double len, boolean tell, boolean lowFx, double z,
+                  Vec3 drawCamera, double[] p1, double[] p2, double[] hr, double[] hu, double[] hf);
+    }
+
+    @FunctionalInterface
+    interface BenchDrawer {
+        boolean draw(FxCanvas canvas, Vec3 camera, MoveDef def, Vec3 feet, Vec3 eye, int elapsed, int duration,
+                     double[] p1, double[] p2);
+    }
+
+    static final class Preset {
+        final String id;
+        final Material material;
+        final Mark mark;
+        final Pose pose;
+        boolean groundSeal;
+        boolean projectileTrail;
+        boolean strikeOriginZ;
+        boolean aimTellAtB;
+        boolean targetGroundSeal;
+        double benchRange = -1;
+        int benchDuration = 10;
+        int benchImpactOffset = -1;
+        WorldDrawer world = (m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {};
+        BenchDrawer bench;
+
+        Preset(String id, Material material, Mark mark, Pose pose) {
+            this.id = id;
+            this.material = material;
+            this.mark = mark;
+            this.pose = pose;
+        }
+
+        Preset groundSeal() { this.groundSeal = true; return this; }
+        Preset projectileTrail() { this.projectileTrail = true; return this; }
+        Preset strikeOriginZ() { this.strikeOriginZ = true; return this; }
+        Preset aimTellAtB() { this.aimTellAtB = true; return this; }
+        Preset targetGroundSeal() { this.targetGroundSeal = true; return this; }
+        Preset benchRange(double r) { this.benchRange = r; return this; }
+        Preset duration(int d) { this.benchDuration = d; return this; }
+        Preset impactOffset(int o) { this.benchImpactOffset = o; return this; }
+        Preset world(WorldDrawer w) { this.world = w; return this; }
+        Preset bench(BenchDrawer b) { this.bench = b; return this; }
+
+        Material material() { return material; }
+        Mark mark() { return mark; }
+        Pose pose() { return pose; }
+        int duration() { return benchDuration; }
+        int impactOffset() { return benchImpactOffset >= 0 ? benchImpactOffset : Math.max(1, benchDuration - 2); }
+    }
+
+    private static final Map<String, Preset> PRESETS = new HashMap<>();
+    private static final Preset FALLBACK = new Preset("arcaneguilds:fallback", Materials.ICE, Mark.RUNE, Pose.PALM_THRUST)
+            .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                if (!tell) {
+                    int rgb = MagicFx.tint(d, Math.round(t.stamp() + u * t.duration()));
+                    m.rod(0, 0, Math.max(0, z - .8), 0, 0, z, .06, .14, 0xFF000000 | rgb);
+                }
+            });
+
+    private static Preset reg(String id, Material mat, Mark mark, Pose pose) {
+        Preset p = new Preset(id, mat, mark, pose);
+        PRESETS.put(id, p);
+        return p;
+    }
+
+    static {
+        reg("arcaneguilds:ice_shield", Materials.ICE_GLASS, Mark.FROST, Pose.FIST_ON_PALM)
+                .groundSeal().duration(45)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) LedgerEffects.drawGuard(m, t.size(), true);
+                    else {
+                        Vec3 o = m.origin();
+                        LedgerEffects.set(hr, m.right());
+                        LedgerEffects.set(hu, m.up());
+                        LedgerEffects.set(hf, m.forward());
+                        HeroShapes.iceWall(m.canvas(), o.x, o.y, o.z, hr, hu, hf, t.size(), IceGuard.HEIGHT,
+                                u * t.duration(), LedgerEffects.guardHits().getOrDefault(t.owner(), 0), m.canvas().light());
+                    }
+                });
+
+        reg("arcaneguilds:water_slicer", Materials.WATER, Mark.SPLASH, Pose.PALM_THRUST)
+                .projectileTrail()
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) MoveShapes.laneMarker(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), 1.45, .8,
+                            d == null ? 24 : d.range(), -1.5, SchoolFx.WATER.primary, (float) (.3 + .5 * u));
+                    else MoveShapes.waterSlicer(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), z, u * t.duration(), m.canvas().light());
+                });
+
+        reg("arcaneguilds:purple_rain", Materials.PURPLE_FLAME, Mark.SCORCH, Pose.OVERHEAD)
+                .groundSeal().projectileTrail().duration(SpellGeometry.RAIN_TICKS)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (!tell) {
+                        long seed = LedgerEffects.rainSeed(t);
+                        double s = HeroShapes.rainProgress(u, LedgerEffects.rainLag(seed));
+                        Vec3 o = m.origin(), end = m.at(0, 0, len);
+                        HeroShapes.rainBolt(m.canvas(), o.x, o.y, o.z, end.x, end.y, end.z,
+                                HeroShapes.rainLift(len, LedgerEffects.rainVary(seed)),
+                                HeroShapes.rainSplay(len, LedgerEffects.rainSide(seed)), s,
+                                u * t.duration(), seed, m.canvas().light(),
+                                d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0xB04BFF));
+                        return;
+                    }
+                    double d0 = .28;
+                    m.rod(0, 0, z - d0, 0, 0, z, .045, .19, 0xff9a37c0);
+                    m.glowRod(0, 0, z - .12, 0, 0, z + .19, .12, .02, 0xffffd087);
+                });
+
+        reg("arcaneguilds:storm_shred", Materials.WIND, Mark.SLASH, Pose.TWO_HAND_CHARGE)
+                .groundSeal().projectileTrail().duration(21)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Materials.WIND, 0xE0FFAF,
+                            u * t.duration(), m.canvas().light());
+                    else MoveShapes.stormShred(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), z, u * t.duration(), 1, m.canvas().light());
+                });
+
+        reg("arcaneguilds:tornado_shot", Materials.WIND, Mark.SCORCH, Pose.PALM_THRUST)
+                .projectileTrail().duration(SpellGeometry.TORNADO_TICKS + 3)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell)
+                        for (int s : new int[] {-1, 1})
+                            m.with(Materials.GUN).rod(s * .4, -.16, -.3, s * .15, 0, .22, .12, .035, 0xffb6c5c7);
+                    else MoveShapes.tornadoShot(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), z, u * t.duration(), m.canvas().light());
+                });
+
+        reg("arcaneguilds:lightning_bolt", Materials.LIGHTNING, Mark.STAR, Pose.PALM_THRUST)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    long step = t.stamp() * 31 + (long) (u * t.duration());
+                    if (tell) MoveShapes.handSparks(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u * t.duration(), step, m.canvas().light());
+                    else {
+                        LedgerEffects.vec(m.at(.2, -.3, .4), p1);
+                        LedgerEffects.vec(m.at(0, 0, len), p2);
+                        MoveShapes.bolt(m.canvas(), p1, p2, .07, step, 0xFFE680, 0xBCA0FF, m.canvas().light());
+                    }
+                });
+
+        reg("arcaneguilds:thunderbolts_fate", Materials.CARD, Mark.STAR, Pose.OVERHEAD)
+                .groundSeal()
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) MoveShapes.fateCards(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u, u * t.duration(), m.canvas().light());
+                    else {
+                        long step = t.stamp() * 17 + (long) (u * t.duration());
+                        LedgerEffects.vec(m.at(0, 0, len), p2);
+                        p1[0] = p2[0] + (MoveShapes.hash(t.stamp(), 3) - .5) * 1.5;
+                        p1[1] = p2[1] + 7;
+                        p1[2] = p2[2] + (MoveShapes.hash(t.stamp(), 4) - .5) * 1.5;
+                        MoveShapes.bolt(m.canvas(), p1, p2, .1, step, 0xD8B5FF, 0xFFE680, m.canvas().light());
+                    }
+                });
+
+        reg("arcaneguilds:iron_rock_spikes", Materials.EARTH, Mark.CRACK, Pose.OVERHEAD)
+                .strikeOriginZ().aimTellAtB().targetGroundSeal().duration(SpellGeometry.SPIKES_TICKS)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) MoveShapes.groundCracks(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u, t.stamp(), 0xFFC861);
+                    else MoveShapes.rockSpikes(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u * t.duration(), t.duration(),
+                            m.canvas().light());
+                });
+
+        reg("arcaneguilds:blumenblatt", Materials.STEEL, Mark.SLASH, Pose.SWORD_SLASH)
+                .groundSeal()
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) MoveShapes.swordWheel(m.canvas(), LedgerEffects.frame(m, 0, .1, -.5), u, u * t.duration(),
+                            m.canvas().light());
+                    else MoveShapes.swordFan(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), z, m.canvas().light());
+                });
+
+        reg("arcaneguilds:homing_shot", Materials.GUN, Mark.SCORCH, Pose.PALM_THRUST)
+                .projectileTrail().duration(SpellGeometry.HOMING_TICKS + 3)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) {
+                        Vec3 o = m.origin(), target = t.b().subtract(cam);
+                        Vec3 dd = target.subtract(o);
+                        double reach = dd.length();
+                        var fr = LedgerEffects.frame(m, 0, 0, 0);
+                        if (reach > .5) {
+                            LedgerEffects.set(hf, dd.scale(1 / reach));
+                            fr = LedgerEffects.frameRaw(o.x, o.y, o.z, hr, hu, hf);
+                        }
+                        MoveShapes.reticle(m.canvas(), fr, Math.max(.4, reach), u * t.duration() * 4, .45,
+                                m.canvas().light());
+                    } else MoveShapes.homingShot(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), z, m.canvas().light());
+                });
+
+        reg("arcaneguilds:beast_arm", Materials.IRON, Mark.CLAW, Pose.SWORD_SLASH)
+                .groundSeal().duration(120)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> LedgerEffects.form(m, d, true));
+
+        reg("arcaneguilds:lizardman", Materials.LIZARD, Mark.CLAW, Pose.TWO_HAND_CHARGE)
+                .groundSeal().duration(120)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> LedgerEffects.form(m, d, true));
+
+        reg("arcaneguilds:satan_soul", Materials.DEMON, Mark.RUNE, Pose.TWO_HAND_CHARGE)
+                .groundSeal().duration(140)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> LedgerEffects.form(m, d, true));
+
+        reg("arcaneguilds:soul_extinctor", Materials.DEMON, Mark.RUNE, Pose.TWO_HAND_CHARGE)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    double age = u * t.duration();
+                    Vec3 o = m.origin();
+                    if (tell) HeroShapes.demonOrb(m.canvas(), o.x, o.y, o.z, .12 + u * .25, age, m.canvas().light());
+                    else {
+                        Vec3 end = m.at(0, 0, len);
+                        HeroShapes.demonBeam(m.canvas(), o.x, o.y, o.z, end.x, end.y, end.z, age, t.duration(),
+                                m.canvas().light());
+                        HeroShapes.demonOrb(m.canvas(), o.x, o.y, o.z, .37 * Math.max(0, 1 - age / 4), age,
+                                m.canvas().light());
+                    }
+                });
+
+        reg("arcaneguilds:ice_lance", Materials.ICE, Mark.FROST, Pose.FIST_ON_PALM)
+                .projectileTrail().benchRange(10)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) KitShapes.lanceTell(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u, u * t.duration(), m.canvas().light());
+                    else KitShapes.lances(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), len, u, m.canvas().light());
+                });
+
+        reg("arcaneguilds:water_lock", Materials.WATER, Mark.SPLASH, Pose.PALM_THRUST)
+                .duration(Casting.WATER_LOCK_TICKS).impactOffset(24)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Materials.WATER, 0xAAFCF0,
+                            u * t.duration(), m.canvas().light());
+                    else {
+                        LedgerEffects.vec(m.origin(), p1);
+                        LedgerEffects.vec(m.at(0, 0, len), p2);
+                        double age = u * t.duration();
+                        KitShapes.waterWhip(m.canvas(), p1, p2, age, m.canvas().light());
+                        if (t.size() > 0)
+                            KitShapes.waterSphere(m.canvas(), p2[0], p2[1], p2[2], Math.max(.6, t.size()), age, t.duration(),
+                                    m.canvas().light());
+                    }
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    Vec3 hand = eye.add(0, -.18, .7).subtract(cam), foe = feet.add(0, .9, 3).subtract(cam);
+                    LedgerEffects.vec(hand, p1);
+                    LedgerEffects.vec(foe, p2);
+                    int light = canvas.light();
+                    KitShapes.waterWhip(canvas, p1, p2, elapsed, light);
+                    KitShapes.waterSphere(canvas, p2[0], p2[1], p2[2], 1.0, elapsed, duration, light);
+                    return true;
+                });
+
+        reg("arcaneguilds:purple_net", Materials.PURPLE_FLAME, Mark.SCORCH, Pose.OVERHEAD)
+                .groundSeal().duration(Casting.NET_TICKS).impactOffset(16)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Materials.PURPLE_FLAME, 0xFFDD92,
+                            u * t.duration(), m.canvas().light());
+                    else {
+                        long tick = Math.round(t.stamp() + u * t.duration());
+                        KitShapes.purpleNet(m.canvas(), LedgerEffects.frame(m, 0, -.3, 0), t.size(), u * t.duration(), t.duration(),
+                                m.canvas().light(), LedgerEffects.netFlameTint(d, tick), d.fx().resolvedRingTint(0xFF5522));
+                    }
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    KitShapes.purpleNet(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas, feet.subtract(cam),
+                            new Vec3(0, 0, 1), d), 0, 0, 0), 4, elapsed, duration, canvas.light(),
+                            LedgerEffects.netFlameTint(d, elapsed), d.fx().resolvedRingTint(0xFF5522));
+                    return true;
+                });
+
+        reg("arcaneguilds:storm_mail", Materials.WIND, Mark.SLASH, Pose.TWO_HAND_CHARGE)
+                .groundSeal().duration(Casting.MAIL_TICKS).impactOffset(20)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Materials.WIND, 0xE0FFAF,
+                            u * t.duration(), m.canvas().light());
+                    else KitShapes.stormMail(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u * t.duration(), t.duration(), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    KitShapes.stormMail(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas, feet.subtract(cam),
+                            new Vec3(0, 0, 1), d), 0, 0, 0), elapsed, duration, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:thunder_palace", Materials.LIGHTNING, Mark.STAR, Pose.OVERHEAD)
+                .groundSeal().strikeOriginZ().duration(Casting.PALACE_DELAY + 12).impactOffset(Casting.PALACE_DELAY + 1)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    long step = t.stamp() * 31 + (long) (u * t.duration());
+                    if (tell) MoveShapes.handSparks(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u * t.duration(), step, m.canvas().light());
+                    else KitShapes.thunderPalace(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), t.size(), u * t.duration(),
+                            Casting.PALACE_DELAY, t.stamp(), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    KitShapes.thunderPalace(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.add(0, 0, 7).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            4, elapsed, Casting.PALACE_DELAY, 3, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:iron_rock_wall", Materials.EARTH, Mark.CRACK, Pose.OVERHEAD)
+                .groundSeal().duration(Casting.ROCK_WALL_TICKS).impactOffset(104)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (!tell) KitShapes.rockWall(m.canvas(), LedgerEffects.frame(m, 0, -Casting.ROCK_HALF_HEIGHT, 0),
+                            t.size(), 2 * Casting.ROCK_HALF_HEIGHT, u * t.duration(), t.duration(), t.stamp(), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    KitShapes.rockWall(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.add(0, 0, Casting.ROCK_REACH).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            LedgerEffects.rockHalfWidth(), 2 * Casting.ROCK_HALF_HEIGHT, elapsed, duration, 7, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:moon_flash", Materials.STEEL, Mark.SLASH, Pose.SWORD_SLASH)
+                .duration(14).impactOffset(6)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Materials.DEMON, 0xFF4A5A,
+                            u * t.duration(), m.canvas().light());
+                    else {
+                        LedgerEffects.vec(m.origin(), p1);
+                        LedgerEffects.vec(m.at(0, 0, len), p2);
+                        KitShapes.moonFlash(m.canvas(), p1, p2, u * t.duration(), m.canvas().light());
+                    }
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    LedgerEffects.vec(eye.add(0, -.45, 0).subtract(cam), p1);
+                    LedgerEffects.vec(eye.add(0, -.45, 4).subtract(cam), p2);
+                    KitShapes.moonFlash(canvas, p1, p2, elapsed, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:explosion_cards", Materials.CARD, Mark.SCORCH, Pose.PALM_THRUST)
+                .projectileTrail().benchRange(10)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) KitShapes.cardFan(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u, u * t.duration(), m.canvas().light());
+                    else KitShapes.cardBlast(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), z, u * t.duration(), t.stamp(), m.canvas().light());
+                });
+
+        reg("arcaneguilds:open_gate_leo", Materials.CELESTIAL, Mark.STAR, Pose.OVERHEAD)
+                .benchRange(10).duration(12)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) Step14Shapes.celestialGate(m.canvas(), LedgerEffects.frame(m, 0, -1.4, 0),
+                            u, u * t.duration(), 0xF4D03F, m.canvas().light());
+                    else {
+                        LedgerEffects.vec(m.origin(), p1);
+                        LedgerEffects.vec(m.at(0, 0, len), p2);
+                        Step14Shapes.leoStrike(m.canvas(), p1, p2, u, u * t.duration(), m.canvas().light());
+                    }
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    LedgerEffects.vec(eye.add(0, -.25, .6).subtract(cam), p1);
+                    LedgerEffects.vec(feet.add(0, 1.0, 10).subtract(cam), p2);
+                    int light = canvas.light();
+                    Step14Shapes.celestialGate(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0), 1, elapsed, 0xF4D03F, light);
+                    Step14Shapes.leoStrike(canvas, p1, p2, elapsed / (double) Math.max(1, duration), elapsed, light);
+                    return true;
+                });
+
+        reg("arcaneguilds:open_gate_aquarius", Materials.WATER, Mark.SPLASH, Pose.OVERHEAD)
+                .groundSeal().duration(22).impactOffset(10)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) Step14Shapes.celestialGate(m.canvas(), LedgerEffects.frame(m, 0, -1.4, 0),
+                            u, u * t.duration(), 0x3FAAFF, m.canvas().light());
+                    else Step14Shapes.aquariusWave(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
+                            Math.max(2, t.size()), u * t.duration(), t.duration(), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    Step14Shapes.aquariusWave(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.add(0, 0, 1.8).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            4.5, elapsed, duration, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:solid_script_fire", Materials.SCRIPT_BLUE, Mark.SCORCH, Pose.PALM_THRUST)
+                .benchRange(10)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step14Shapes.scriptFire(
+                        m.canvas(), LedgerEffects.frame(m, 0, 0, 0), tell, z, u, u * t.duration(), m.canvas().light()));
+
+        reg("arcaneguilds:solid_script_guard", Materials.SCRIPT_BLUE, Mark.RUNE, Pose.PALM_THRUST)
+                .groundSeal().duration(Casting.SCRIPT_GUARD_TICKS).impactOffset(20)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (!tell) Step14Shapes.scriptGuard(m.canvas(), LedgerEffects.frame(m, 0, -1.4, 0),
+                            t.size(), 2.8, u * t.duration(), t.duration(), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    Step14Shapes.scriptGuard(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.add(0, 0, Casting.ROCK_REACH).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            LedgerEffects.rockHalfWidth() * .9, 2.8, elapsed, duration, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:dark_ecriture_pain", Materials.RUNE, Mark.RUNE, Pose.SWORD_SLASH)
+                .strikeOriginZ().duration(Casting.PAIN_TICKS).impactOffset(16)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step14Shapes.ecriturePain(
+                        m.canvas(), LedgerEffects.frame(m, 0, tell ? 0 : -.8, 0), tell, u * t.duration(), t.duration(), m.canvas().light()))
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    Step14Shapes.ecriturePain(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.add(0, 0, 3).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            false, elapsed, duration, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:dark_ecriture_reflection", Materials.RUNE, Mark.RUNE, Pose.PALM_THRUST)
+                .duration(Casting.REFLECT_TICKS).impactOffset(14)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Materials.RUNE, 0xE8D7FF,
+                            u * t.duration(), m.canvas().light());
+                    else Step14Shapes.ecritureReflection(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
+                            Math.max(1.2, t.size()), u * t.duration(), t.duration(), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    Step14Shapes.ecritureReflection(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            eye.add(0, -.2, 1.8).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            1.6, elapsed, duration, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:animal_soul_cat", Materials.ANIMAL, Mark.SLASH, Pose.SWORD_SLASH)
+                .duration(12)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) LedgerEffects.form(m, d, true);
+                    else {
+                        LedgerEffects.vec(m.origin(), p1);
+                        LedgerEffects.vec(m.at(0, 0, len), p2);
+                        Step14Shapes.catSlash(m.canvas(), p1, p2, u * t.duration(), m.canvas().light());
+                    }
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    Step14Shapes.catBody(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0), elapsed, canvas.light());
+                    LedgerEffects.vec(eye.add(0, -.3, .5).subtract(cam), p1);
+                    LedgerEffects.vec(feet.add(0, 1.0, 3).subtract(cam), p2);
+                    Step14Shapes.catSlash(canvas, p1, p2, elapsed, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:animal_soul_penguin", Materials.PENGUIN, Mark.STAR, Pose.TWO_HAND_CHARGE)
+                .groundSeal().duration(Casting.PENGUIN_DELAY + 12).impactOffset(Casting.PENGUIN_DELAY + 2)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Materials.ANIMAL, 0xFFFFFF,
+                            u * t.duration(), m.canvas().light());
+                    else Step14Shapes.penguinSlam(m.canvas(), LedgerEffects.frame(m, 0, -.3, 0),
+                            Math.max(2, t.size()), Casting.PENGUIN_DELAY, u * t.duration(), t.duration(), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    Step14Shapes.penguinSlam(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            3.0, Casting.PENGUIN_DELAY, elapsed, duration, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:line_formation", Materials.SEITH, Mark.SLASH, Pose.OVERHEAD)
+                .benchRange(10)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step14Shapes.lineFormation(
+                        m.canvas(), LedgerEffects.frame(m, 0, 0, 0), tell, z, u, u * t.duration(), m.canvas().light()));
+
+        reg("arcaneguilds:x_formation", Materials.SEITH, Mark.SLASH, Pose.PALM_THRUST)
+                .groundSeal().duration(Casting.X_FORMATION_TICKS).impactOffset(20)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Materials.SEITH, 0xD4FFE9,
+                            u * t.duration(), m.canvas().light());
+                    else Step14Shapes.xFormation(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
+                            Math.max(1.2, t.size()), u * t.duration(), t.duration(), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    Step14Shapes.xFormation(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            eye.add(0, -.2, 1.8).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            1.6, elapsed, duration, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:ground_shattering_wave", Materials.EDOLAS, Mark.RUNE, Pose.TWO_HAND_CHARGE)
+                .groundSeal().strikeOriginZ().duration(14)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step14Shapes.groundWave(
+                        m.canvas(), LedgerEffects.frame(m, 0, tell ? -1.4 : 0, 0), tell, u, u * t.duration(), t.duration(), m.canvas().light()))
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    Step14Shapes.groundWave(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.add(0, 0, 3).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            false, elapsed / (double) Math.max(1, duration), elapsed, duration, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:sacred_song", Materials.EDOLAS, Mark.STAR, Pose.TWO_HAND_CHARGE)
+                .groundSeal().strikeOriginZ().aimTellAtB().duration(16)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step14Shapes.sacredSong(
+                        m.canvas(), LedgerEffects.frame(m, 0, tell ? -1.4 : 0, 0), Math.max(2, t.size()), tell, u, u * t.duration(), m.canvas().light()))
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    Step14Shapes.sacredSong(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.add(0, 0, 7).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            4.0, false, 1, elapsed, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:ice_eagle", Materials.LYON_ICE, Mark.FROST, Pose.PALM_THRUST)
+                .benchRange(10)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    LedgerEffects.vec(m.origin(), p1);
+                    LedgerEffects.vec(m.at(0, 0, tell ? 2 : len), p2);
+                    Step14Shapes.iceEagles(m.canvas(), p1, p2, tell, u, u * t.duration(), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    LedgerEffects.vec(eye.subtract(cam), p1);
+                    LedgerEffects.vec(feet.add(0, 1.0, 10).subtract(cam), p2);
+                    Step14Shapes.iceEagles(canvas, p1, p2, false, elapsed / (double) Math.max(1, duration), elapsed, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:snow_dragon", Materials.LYON_ICE, Mark.FROST, Pose.FIST_ON_PALM)
+                .groundSeal().duration(16)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) MoveShapes.laneMarker(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), 1.6, .8,
+                            d == null ? 24 : d.range(), -1.5, SchoolFx.DYNAMIC_ICE_MAKE.primary, (float) (.3 + .5 * u));
+                    else Step14Shapes.snowDragon(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), z, u * t.duration(), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    Step14Shapes.snowDragon(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            eye.add(0, -.3, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            14 * elapsed / (double) Math.max(1, duration), elapsed, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:slice_kata", Materials.GRAVITY, Mark.SLASH, Pose.SWORD_SLASH)
+                .duration(12)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    LedgerEffects.vec(m.origin(), p1);
+                    LedgerEffects.vec(m.at(0, 0, len), p2);
+                    Step14Shapes.sliceKata(m.canvas(), p1, p2, tell, u * t.duration(), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    LedgerEffects.vec(eye.add(0, -.3, 0).subtract(cam), p1);
+                    LedgerEffects.vec(feet.add(0, 1.0, 3).subtract(cam), p2);
+                    Step14Shapes.sliceKata(canvas, p1, p2, false, elapsed, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:gravity_change", Materials.GRAVITY, Mark.CRACK, Pose.OVERHEAD)
+                .groundSeal().duration(Casting.GRAVITY_TICKS).impactOffset(16)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Materials.GRAVITY, 0xF5EEF8,
+                            u * t.duration(), m.canvas().light());
+                    else Step14Shapes.gravityChange(m.canvas(), LedgerEffects.frame(m, 0, -.3, 0),
+                            Math.max(2, t.size()), u * t.duration(), t.duration(), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    Step14Shapes.gravityChange(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0), 4.5, elapsed, duration, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:altairis", Materials.STAR, Mark.STAR, Pose.TWO_HAND_CHARGE)
+                .benchRange(10)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step14Shapes.altairis(
+                        m.canvas(), LedgerEffects.frame(m, 0, 0, 0), tell, z, u * t.duration(), m.canvas().light()));
+
+        reg("arcaneguilds:grand_chariot", Materials.STAR, Mark.STAR, Pose.OVERHEAD)
+                .groundSeal().strikeOriginZ().aimTellAtB().duration(Casting.CHARIOT_DELAY + 14).impactOffset(Casting.CHARIOT_DELAY + 2)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step14Shapes.grandChariot(
+                        m.canvas(), LedgerEffects.frame(m, 0, tell ? -1.4 : 0, 0), Math.max(2, t.size()),
+                        tell ? u * 10 : u * t.duration(), Casting.CHARIOT_DELAY, m.canvas().light()))
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    Step14Shapes.grandChariot(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.add(0, 0, 7).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            4.5, elapsed, Casting.CHARIOT_DELAY, canvas.light());
+                    return true;
+                });
+
+        // Step 2.1 Four Misc Magics
+        reg("arcaneguilds:falcon_heavenward", Materials.HIGH_SPEED, Mark.SLASH, Pose.SWORD_SLASH)
+                .duration(12).benchRange(6)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step21Shapes.falconHeavenward(
+                        m.canvas(), LedgerEffects.frame(m, 0, 0, 0), tell, Math.max(2, len),
+                        u * t.duration(), t.duration(), d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0x2ECC71),
+                        m.canvas().light()));
+
+        reg("arcaneguilds:high_speed_rush", Materials.HIGH_SPEED, Mark.SLASH, Pose.TWO_HAND_CHARGE)
+                .groundSeal().duration(14).benchRange(12)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step21Shapes.highSpeedRush(
+                        m.canvas(), LedgerEffects.frame(m, 0, 0, 0), tell, Math.max(4, len),
+                        Math.max(.8, t.size()), u * t.duration(), t.duration(),
+                        d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0x2ECC71), m.canvas().light()));
+
+        reg("arcaneguilds:direct_line", Materials.TELEPORT, Mark.SLASH, Pose.SWORD_SLASH)
+                .duration(12)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    LedgerEffects.vec(m.origin(), p1);
+                    LedgerEffects.vec(t.b().subtract(cam), p2);
+                    Step21Shapes.directLine(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), p1, p2, tell,
+                            u * t.duration(), t.duration(),
+                            d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0x3498DB), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    LedgerEffects.vec(eye.add(0, -.2, 0).subtract(cam), p1);
+                    LedgerEffects.vec(feet.add(0, 1.0, 5).subtract(cam), p2);
+                    Step21Shapes.directLine(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            eye.add(0, -.2, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            p1, p2, false, elapsed, duration, 0x3498DB, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:direct_line_rescue", Materials.TELEPORT, Mark.RUNE, Pose.PALM_THRUST)
+                .groundSeal().duration(14)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    LedgerEffects.vec(m.origin(), p1);
+                    LedgerEffects.vec(t.b().subtract(cam), p2);
+                    Step21Shapes.directLineRescue(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), p1, p2, tell,
+                            u * t.duration(), t.duration(),
+                            d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0x3498DB), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    LedgerEffects.vec(feet.add(0, 1.0, 0).subtract(cam), p1);
+                    LedgerEffects.vec(feet.add(0, 1.0, 6).subtract(cam), p2);
+                    Step21Shapes.directLineRescue(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.add(0, 1.0, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            p1, p2, false, elapsed, duration, 0x3498DB, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:giant_fist", Materials.TITAN, Mark.CRACK, Pose.OVERHEAD)
+                .duration(12).benchRange(5.5)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step21Shapes.giantFist(
+                        m.canvas(), LedgerEffects.frame(m, 0, 0, 0), tell, Math.max(2, len),
+                        u * t.duration(), t.duration(),
+                        d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0xD35400), m.canvas().light()));
+
+        reg("arcaneguilds:giant_stomp", Materials.TITAN, Mark.CRACK, Pose.OVERHEAD)
+                .groundSeal().duration(16)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step21Shapes.giantStomp(
+                        m.canvas(), LedgerEffects.frame(m, 0, -.25, 0), Math.max(2, t.size()), tell,
+                        u * t.duration(), t.duration(),
+                        d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0xD35400), m.canvas().light()))
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    Step21Shapes.giantStomp(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            4.5, false, elapsed, duration, 0xD35400, canvas.light());
+                    return true;
+                });
+
+        reg("arcaneguilds:maguilty_sodom", Materials.SENSORY_TEAL, Mark.SLASH, Pose.PALM_THRUST)
+                .projectileTrail().duration(12)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    int rgb = d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0x16A085);
+                    if (tell) Step21Shapes.maguiltySodomTell(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u,
+                            u * t.duration(), rgb, m.canvas().light());
+                    else Step21Shapes.maguiltySodom(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), len, u,
+                            u * t.duration(), rgb, m.canvas().light());
+                });
+
+        reg("arcaneguilds:maguilty_rays", Materials.SENSORY_RAY, Mark.STAR, Pose.OVERHEAD)
+                .targetGroundSeal().strikeOriginZ().aimTellAtB().duration(20).impactOffset(4)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step21Shapes.maguiltyRays(
+                        m.canvas(), LedgerEffects.frame(m, 0, tell ? -.05 : 0, 0), Math.max(2, t.size()), tell,
+                        u * t.duration(), t.duration(),
+                        d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0xFFF176), m.canvas().light()))
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    Step21Shapes.maguiltyRays(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.add(0, 0, 5).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            4.0, false, elapsed, duration, 0xFFF176, canvas.light());
+                    return true;
+                });
+    }
+
+    static Preset get(MoveDef def) {
+        if (def != null && def.fx().hasPreset()) {
+            Preset p = PRESETS.get(def.fx().preset());
+            if (p != null) return p;
+        }
+        return FALLBACK;
+    }
+
+    static Preset byId(String presetId) {
+        return presetId == null ? FALLBACK : PRESETS.getOrDefault(presetId, FALLBACK);
+    }
+
+    static Map<String, Preset> all() {
+        return Collections.unmodifiableMap(PRESETS);
+    }
+
+    static String presetId(MoveDef def) {
+        return def != null && def.fx().hasPreset() ? def.fx().preset() : "";
+    }
+}

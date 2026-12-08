@@ -15,6 +15,13 @@
   "radius": 0.9,
   "max_targets": 6,
   "requires_item": "arcaneguilds:heavens_wheel_blade",
+  "behavior": { "type": "arcaneguilds:lane", "kind": "blitz", "width": 0.9, "blitz_ticks": 4, "overshoot": 2.2 },
+  "fx": {
+    "preset": "arcaneguilds:blumenblatt",
+    "seal": "sword_magic"
+  },
+  "element": "physical",
+  "damage_type": "magic",
   "source": {
     "character": "Erza Scarlet"
   }

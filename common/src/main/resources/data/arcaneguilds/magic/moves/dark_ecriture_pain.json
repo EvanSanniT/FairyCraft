@@ -14,6 +14,13 @@
   "range": 20,
   "radius": 0,
   "max_targets": 1,
+  "behavior": { "type": "arcaneguilds:bind", "duration_ticks": 45, "interval_ticks": 15, "width": 0.55, "pin": false, "reset_immunity": true, "anchor_target": true },
+  "fx": {
+    "preset": "arcaneguilds:dark_ecriture_pain",
+    "seal": "script_magic"
+  },
+  "element": "dark",
+  "damage_type": "magic",
   "source": {
     "character": "Freed Justine"
   }

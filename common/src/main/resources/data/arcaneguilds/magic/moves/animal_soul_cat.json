@@ -15,6 +15,13 @@
   "radius": 0,
   "max_targets": 1,
   "form": "arcaneguilds:animal_soul_cat",
+  "behavior": { "type": "arcaneguilds:form", "persist": false, "duration_ticks": 24, "combo_hits": 3, "combo_gap": 2, "dash_offset": 1.5, "width": 0.7 },
+  "fx": {
+    "preset": "arcaneguilds:animal_soul_cat",
+    "seal": "animal_soul"
+  },
+  "element": "physical",
+  "damage_type": "magic",
   "source": {
     "character": "Lisanna Strauss"
   }

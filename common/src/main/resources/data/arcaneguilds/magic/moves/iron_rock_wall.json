@@ -14,6 +14,13 @@
   "range": 0,
   "radius": 2.5,
   "max_targets": 1,
+  "behavior": { "type": "arcaneguilds:wall", "kind": "rock_wall", "reach": 2.6, "half_height": 1.5, "life_ticks": 120, "hits": 0 },
+  "fx": {
+    "preset": "arcaneguilds:iron_rock_wall",
+    "seal": "earth"
+  },
+  "element": "earth",
+  "damage_type": "magic",
   "source": {
     "character": "Jura Neekis"
   }

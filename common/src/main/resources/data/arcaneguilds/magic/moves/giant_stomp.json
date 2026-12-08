@@ -1,0 +1,33 @@
+{
+  "title": "Giant: Stomp",
+  "school": "arcaneguilds:titan",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 20,
+  "cooldown_ticks": 20,
+  "damage": 6,
+  "range": 0,
+  "radius": 4.5,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "knockback": 0.7,
+    "vertical_push": 0.35,
+    "duration_ticks": 16
+  },
+  "fx": {
+    "preset": "arcaneguilds:giant_stomp",
+    "seal": "titan"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "character": "Makarov Dreyar"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "title": "Falcon Heavenward",
+  "school": "arcaneguilds:high_speed",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 18,
+  "cooldown_ticks": 20,
+  "damage": 6,
+  "range": 16,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.65,
+    "stop_offset": 1.3,
+    "knockback": 0.35,
+    "launch_y": 0.48,
+    "duration_ticks": 12
+  },
+  "fx": {
+    "preset": "arcaneguilds:falcon_heavenward",
+    "seal": "high_speed"
+  },
+  "element": "speed",
+  "damage_type": "physical",
+  "source": {
+    "character": "Jet"
+  }
+}

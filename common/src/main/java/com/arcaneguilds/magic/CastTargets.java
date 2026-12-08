@@ -41,13 +41,12 @@ final class CastTargets {
                 && !e.isInvulnerable();
     }
 
-    /** The foes a cast may hit: at most the move's max_targets, the nearest to the caster first. */
-    static List<LivingEntity> nearest(ServerPlayer p, Move m, Collection<? extends LivingEntity> found) {
+    /** The foes a cast may hit: at most {@code maxTargets}, the nearest to the caster first. */
+    static List<LivingEntity> nearest(ServerPlayer p, int maxTargets, Collection<? extends LivingEntity> found) {
         var list = new ArrayList<LivingEntity>(found);
-        int max = m.maxTargets();
-        if (list.size() <= max) return list;
+        if (list.size() <= maxTargets) return list;
         list.sort(Comparator.comparingDouble(p::distanceToSqr));
-        return new ArrayList<>(list.subList(0, max));
+        return new ArrayList<>(list.subList(0, maxTargets));
     }
 
     static Vec3 clip(ServerPlayer p, Vec3 a, Vec3 b) {

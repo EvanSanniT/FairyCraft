@@ -1,0 +1,8 @@
+{
+  "path": "misc",
+  "lost_magic": false,
+  "starter_moves": [
+    "arcaneguilds:giant_fist",
+    "arcaneguilds:giant_stomp"
+  ]
+}

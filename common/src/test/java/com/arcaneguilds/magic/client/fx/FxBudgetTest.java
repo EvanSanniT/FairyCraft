@@ -111,12 +111,13 @@ class FxBudgetTest {
 
     @Test
     void everyPhaseOneSchoolHasASealAndSprites() {
-        assertEquals(20, SchoolFx.values().length);
+        assertEquals(24, SchoolFx.values().length);
         for (SchoolFx s : SchoolFx.values()) {
             assertTrue(s.spriteCount() > 0);
-            assertTrue(s.sealLayer(2) < 64, "seal layers fit the 8x8 sheet");
+            assertTrue(s.sealLayer(2) < 128, "seal layers fit the 8x16 sheet");
         }
         assertEquals(SchoolFx.ICE_MAKE, SchoolFx.of("arcaneguilds:ice_make"));
+        assertEquals(SchoolFx.HIGH_SPEED, SchoolFx.of("arcaneguilds:high_speed"));
         assertNull(SchoolFx.of("arcaneguilds:dragon_slayer"));
     }
 }

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><g fill="none" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="120" cy="120" r="102" stroke="#2ecc71" stroke-width="3.2"/>
+<circle cx="120" cy="120" r="72" stroke="#e8fff8" stroke-width="1.8"/>
+<g transform="rotate(0.0 120 120)">
+<path d="M125,24 A96,96 0 0 1 205,92" stroke="#2ecc71" stroke-width="2.8"/>
+<path d="M120,44 L132,76 L120,68 L108,76 Z" stroke="#2ecc71" stroke-width="2.2"/>
+<circle cx="120" cy="28" r="3.0" fill="#e8fff8"/>
+</g>
+<g transform="rotate(45.0 120 120)">
+<path d="M125,24 A96,96 0 0 1 205,92" stroke="#2ecc71" stroke-width="2.8"/>
+<path d="M120,44 L132,76 L120,68 L108,76 Z" stroke="#e8fff8" stroke-width="2.2"/>
+<circle cx="120" cy="28" r="3.0" fill="#e8fff8"/>
+</g>
+<g transform="rotate(90.0 120 120)">
+<path d="M125,24 A96,96 0 0 1 205,92" stroke="#2ecc71" stroke-width="2.8"/>
+<path d="M120,44 L132,76 L120,68 L108,76 Z" stroke="#2ecc71" stroke-width="2.2"/>
+<circle cx="120" cy="28" r="3.0" fill="#e8fff8"/>
+</g>
+<g transform="rotate(135.0 120 120)">
+<path d="M125,24 A96,96 0 0 1 205,92" stroke="#2ecc71" stroke-width="2.8"/>
+<path d="M120,44 L132,76 L120,68 L108,76 Z" stroke="#e8fff8" stroke-width="2.2"/>
+<circle cx="120" cy="28" r="3.0" fill="#e8fff8"/>
+</g>
+<g transform="rotate(180.0 120 120)">
+<path d="M125,24 A96,96 0 0 1 205,92" stroke="#2ecc71" stroke-width="2.8"/>
+<path d="M120,44 L132,76 L120,68 L108,76 Z" stroke="#2ecc71" stroke-width="2.2"/>
+<circle cx="120" cy="28" r="3.0" fill="#e8fff8"/>
+</g>
+<g transform="rotate(225.0 120 120)">
+<path d="M125,24 A96,96 0 0 1 205,92" stroke="#2ecc71" stroke-width="2.8"/>
+<path d="M120,44 L132,76 L120,68 L108,76 Z" stroke="#e8fff8" stroke-width="2.2"/>
+<circle cx="120" cy="28" r="3.0" fill="#e8fff8"/>
+</g>
+<g transform="rotate(270.0 120 120)">
+<path d="M125,24 A96,96 0 0 1 205,92" stroke="#2ecc71" stroke-width="2.8"/>
+<path d="M120,44 L132,76 L120,68 L108,76 Z" stroke="#2ecc71" stroke-width="2.2"/>
+<circle cx="120" cy="28" r="3.0" fill="#e8fff8"/>
+</g>
+<g transform="rotate(315.0 120 120)">
+<path d="M125,24 A96,96 0 0 1 205,92" stroke="#2ecc71" stroke-width="2.8"/>
+<path d="M120,44 L132,76 L120,68 L108,76 Z" stroke="#e8fff8" stroke-width="2.2"/>
+<circle cx="120" cy="28" r="3.0" fill="#e8fff8"/>
+</g>
+</g></svg>

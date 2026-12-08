@@ -1,0 +1,34 @@
+{
+  "title": "Maguilty Rays",
+  "school": "arcaneguilds:sensory_link",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "rain",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 21,
+  "cooldown_ticks": 20,
+  "damage": 6,
+  "range": 20,
+  "radius": 4.0,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:rain",
+    "waves": 3,
+    "wave_interval_ticks": 4,
+    "reset_immunity": true,
+    "fx_height": 6.0
+  },
+  "fx": {
+    "preset": "arcaneguilds:maguilty_rays",
+    "seal": "sensory_link",
+    "tint": "#FFF176"
+  },
+  "element": "arcane",
+  "damage_type": "magic",
+  "source": {
+    "character": "Meredy"
+  }
+}

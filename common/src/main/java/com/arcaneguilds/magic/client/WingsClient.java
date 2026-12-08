@@ -1,6 +1,5 @@
 package com.arcaneguilds.magic.client;
 
-import com.arcaneguilds.magic.Move;
 import com.arcaneguilds.magic.Wings;
 
 import net.minecraft.client.Minecraft;
@@ -23,7 +22,7 @@ final class WingsClient {
     private static boolean jumpWas;
 
     static void init() {
-        Wings.client(p -> LedgerEffects.hasForm(p.getId(), Move.SATAN_SOUL));
+        Wings.client(p -> LedgerEffects.hasForm(p.getId(), "arcaneguilds:satan_soul"));
     }
 
     static void tick(Minecraft mc) {

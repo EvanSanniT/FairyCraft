@@ -1,6 +1,6 @@
 package com.arcaneguilds.magic.client;
 
-import com.arcaneguilds.magic.Move;
+import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.magic.client.fx.FxCanvas;
 import com.arcaneguilds.magic.client.fx.FxParticles;
 import com.arcaneguilds.magic.client.fx.FxPose;
@@ -39,38 +39,29 @@ public final class CastFx {
     private CastFx() {}
 
     private static final class State {
-        Move move;
+        MoveDef move;
         Poses.Pose pose;
         double windup = Double.NaN, release = Double.NaN;
     }
 
-    private record Callout(Move move, double born) {}
+    private record Callout(MoveDef move, double born) {}
 
     private static final Map<Integer, State> STATES = new HashMap<>();
     private static final Map<Integer, Callout> CALLOUTS = new HashMap<>();
     private static final double CALLOUT_TICKS = 30, CALLOUT_RANGE = 24, AURA_AFTER = 4;
     private static boolean callouts = true;
 
-    static Poses.Pose pose(Move m) {
-        return switch (m) {
-            case ICE_MAKE_SHIELD -> Poses.Pose.FIST_ON_PALM;
-            case WATER_SLICER, YURI_LIGHTNING_MAGIC, TORNADO_SHOT, HOMING_SHOT -> Poses.Pose.PALM_THRUST;
-            case PURPLE_RAIN, IRON_ROCK_SPIKES, THUNDERBOLTS_FATE -> Poses.Pose.OVERHEAD;
-            case STORM_SHRED, SATAN_SOUL, SOUL_EXTINCTOR -> Poses.Pose.TWO_HAND_CHARGE;
-            case HEAVENS_WHEEL_BLUMENBLATT, BEAST_ARM_IRON_BULL -> Poses.Pose.SWORD_SLASH;
-            case ICE_MAKE_LANCE -> Poses.Pose.FIST_ON_PALM;
-            case WATER_LOCK, EXPLOSION_CARDS -> Poses.Pose.PALM_THRUST;
-            case PURPLE_NET, THUNDER_PALACE, IRON_ROCK_WALL -> Poses.Pose.OVERHEAD;
-            case STORM_MAIL, BEAST_SOUL_LIZARDMAN -> Poses.Pose.TWO_HAND_CHARGE;
-            case BLACK_WING_MOON_FLASH -> Poses.Pose.SWORD_SLASH;
-            case OPEN_GATE_LEO, OPEN_GATE_AQUARIUS, LINE_FORMATION, GRAVITY_CHANGE, GRAND_CHARIOT -> Poses.Pose.OVERHEAD;
-            case SOLID_SCRIPT_FIRE, SOLID_SCRIPT_GUARD, DARK_ECRITURE_REFLECTION, ICE_MAKE_EAGLE, X_FORMATION ->
-                    Poses.Pose.PALM_THRUST;
-            case DARK_ECRITURE_PAIN, UNDRAWN_SLICE_KATA, ANIMAL_SOUL_CAT -> Poses.Pose.SWORD_SLASH;
-            case GROUND_SHATTERING_WAVE, FIVE_LAYERED_SACRED_SONG, ALTAIRIS, ANIMAL_SOUL_PENGUIN ->
-                    Poses.Pose.TWO_HAND_CHARGE;
-            case ICE_MAKE_SNOW_DRAGON -> Poses.Pose.FIST_ON_PALM;
-        };
+    static Poses.Pose pose(MoveDef m) {
+        if (m != null && m.fx().pose() != null && !m.fx().pose().isBlank()) {
+            try {
+                return Poses.Pose.valueOf(m.fx().pose().trim().toUpperCase(java.util.Locale.ROOT));
+            } catch (IllegalArgumentException ignored) {}
+        }
+        return FxPresets.get(m).pose;
+    }
+
+    private static Component displayName(MoveDef m) {
+        return Component.translatableWithFallback(m.translationKey(), m.title());
     }
 
     private static Path calloutSetting() {
@@ -103,7 +94,8 @@ public final class CastFx {
     }
 
     /** A cast's tell began {@code aged} fx ticks ago. */
-    static void tell(int owner, Move m, int aged) {
+    static void tell(int owner, MoveDef m, int aged) {
+        if (m == null) return;
         var s = STATES.computeIfAbsent(owner, k -> new State());
         s.move = m;
         s.pose = pose(m);
@@ -112,9 +104,10 @@ public final class CastFx {
     }
 
     /** The spell fired {@code aged} fx ticks ago: snap to the release pose and call out its name. */
-    static void release(int owner, Move m, int aged) {
+    static void release(int owner, MoveDef m, int aged) {
+        if (m == null) return;
         var s = STATES.computeIfAbsent(owner, k -> new State());
-        if (s.move != m || Double.isNaN(s.windup)) {
+        if (s.move == null || !s.move.id().equals(m.id()) || Double.isNaN(s.windup)) {
             s.move = m;
             s.pose = pose(m);
             s.windup = ImpactFx.now(0) - aged - 1;
@@ -124,7 +117,7 @@ public final class CastFx {
         var mc = Minecraft.getInstance();
         if (mc.player != null && mc.player.getId() == owner) {
             if (aged == 0)
-                mc.player.displayClientMessage(Component.empty().append(m.display())
+                mc.player.displayClientMessage(Component.empty().append(displayName(m))
                         .withStyle(st -> st.withColor(TextColor.fromRgb(MagicFx.tint(m, Math.round(ImpactFx.now(0))))).withBold(true)), true);
             if (mc.options.getCameraType().isFirstPerson()) return;
         }
@@ -140,7 +133,7 @@ public final class CastFx {
             .22f, 14, 20, FxParticles.Sprite.PUFF, 0x8C8A90);
 
     /** Out of Ethernano: grey smoke at the hand and a dull fizzle (the seal sputter is drawn by LedgerEffects). */
-    static void noMana(int owner, Move m, Vec3 hand) {
+    static void noMana(int owner, MoveDef m, Vec3 hand) {
         STATES.remove(owner);
         SoundStacks.play(SoundStacks.FIZZLE, hand);
         MagicFx.PARTICLES.burst(SMOKE, 8, hand.x, hand.y, hand.z, 0, 1, 0,
@@ -262,7 +255,7 @@ public final class CastFx {
             LX[i] = -(p.x * left.x() + p.y * left.y() + p.z * left.z()) / d;
             LY[i] = (p.x * up.x() + p.y * up.y() + p.z * up.z()) / d;
             // A little side margin so names never butt up against each other.
-            LW[i] = (mc.font.width(SHOWN[i].move.display()) + 12) * CALLOUT_BASE / 2 / d;
+            LW[i] = (mc.font.width(displayName(SHOWN[i].move)) + 12) * CALLOUT_BASE / 2 / d;
             LH[i] = line / d;
         }
         LabelStack.place(LX, LY, LW, LH, n, STEPS);
@@ -276,9 +269,9 @@ public final class CastFx {
             pose.translate(p.x, p.y, p.z);
             pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
             pose.scale(scale, -scale, scale);
-            var text = c.move.display().getVisualOrderText();
+            var text = displayName(c.move).getVisualOrderText();
             int a = Math.max(5, (int) (calloutAlpha(t) * 255)) << 24;
-            mc.font.drawInBatch8xOutline(text, -mc.font.width(text) / 2f, 0, a | MagicFx.school(c.move).primary,
+            mc.font.drawInBatch8xOutline(text, -mc.font.width(text) / 2f, 0, a | MagicFx.tint(c.move, Math.round(now)),
                     a | (Materials.INK & 0xFFFFFF), pose.last().pose(), buffers, LightTexture.FULL_BRIGHT);
             pose.popPose();
             SHOWN[i] = null;

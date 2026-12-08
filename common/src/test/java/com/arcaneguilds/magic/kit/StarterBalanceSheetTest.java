@@ -2,7 +2,6 @@ package com.arcaneguilds.magic.kit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.arcaneguilds.magic.Move;
 import com.arcaneguilds.magic.School;
 import com.google.gson.JsonParser;
 
@@ -21,16 +20,12 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Generates the dev-only starter balance sheet across all 40 Phase 1 moves and flags any move more
- * than 15% off the median of its role (look-update.md section 4.4 / 9).
+ * Generates the starter balance sheet across all shipped moves in {@code magic/moves/*.json} and
+ * flags any move more than 15% off the median of its role.
  */
 class StarterBalanceSheetTest {
     private static final double MAX_MEDIAN_DRIFT = 0.15;
 
-    /**
-     * Explicit design outliers allowed outside ±15% of role median with gameplay rationale (e.g.
-     * integer half-heart rounding 5/7 vs median 6 = ±16.7%, heavy CC pins, or once-per-form bursts).
-     */
     private static final Map<String, String> DOCUMENTED_OUTLIERS = Map.ofEntries(
             Map.entry("arcaneguilds:soul_extinctor", "once-per-form finisher (dmg/cost)"),
             Map.entry("arcaneguilds:iron_rock_spikes", "long immobilize CC trade-off (dmg/DPS)"),
@@ -51,7 +46,6 @@ class StarterBalanceSheetTest {
 
     private record Entry(
             MoveDef def,
-            Move enumMove,
             double effectiveDamage,
             double cycleSeconds,
             double dps,
@@ -59,7 +53,7 @@ class StarterBalanceSheetTest {
             int hitsToDefeatPlayer) {}
 
     @Test
-    void shippedMovesMatchEnumAndWriteBalanceSheet() throws IOException {
+    void shippedMovesMeetBalanceSheetTargets() throws IOException {
         Path root = Path.of("src/main/resources/data/arcaneguilds/magic");
         if (!Files.isDirectory(root)) root = Path.of("common").resolve(root);
         Map<String, MoveDef> defs = new HashMap<>();
@@ -69,30 +63,21 @@ class StarterBalanceSheetTest {
                 defs.put(id, KitJson.move(id, JsonParser.parseString(Files.readString(f)).getAsJsonObject()));
             }
         }
-        assertEquals(19, School.values().length, "expected 19 Phase 1 starter schools (Dynamic Ice-Make merged into Ice-Make, Dec 8)");
-        assertEquals(40, Move.values().length, "expected 40 built-in moves (38 starters + Ice-Make pool: Lance, Snow Dragon)");
-        assertEquals(40, defs.size(), "expected 40 move JSON files");
+        assertEquals(23, School.values().length, "expected 23 Phase 1 + Step 2.1 starter schools");
+        assertEquals(48, defs.size(), "expected 48 move JSON files");
 
         List<Entry> entries = new ArrayList<>();
         Map<MoveRole, List<Entry>> byRole = new EnumMap<>(MoveRole.class);
         for (MoveRole r : MoveRole.values()) byRole.put(r, new ArrayList<>());
 
-        for (Move m : Move.values()) {
-            MoveDef d = defs.get(m.id);
-            assertNotNull(d, "missing JSON for " + m.id);
-            assertEquals(m.cost, d.cost(), "cost mismatch for " + m.id);
-            assertEquals(m.cooldown, d.cooldownTicks(), "cooldown mismatch for " + m.id);
-            assertEquals(m.tell, d.windupTicks(), "windup mismatch for " + m.id);
-            assertEquals(m.range, (int) Math.round(d.range()), "range mismatch for " + m.id);
-            assertEquals(m.damage, (int) Math.round(d.damage()), "damage mismatch for " + m.id);
-            assertTrue(d.cooldownTicks() <= 20, "starter cooldown > 20t for " + m.id);
-
-            double effDmg = effectiveDamage(m);
+        for (MoveDef d : defs.values()) {
+            assertTrue(d.cooldownTicks() <= 20, "starter cooldown > 20t for " + d.id());
+            double effDmg = effectiveDamage(d);
             double cycle = Math.max(0.5, (d.windupTicks() + d.cooldownTicks()) / 20.0);
             double dps = effDmg / cycle;
             double dpc = d.cost() > 0 ? effDmg / d.cost() : 0;
             int hits = effDmg > 0 ? (int) Math.ceil(20.0 / effDmg) : 0;
-            Entry e = new Entry(d, m, effDmg, cycle, dps, dpc, hits);
+            Entry e = new Entry(d, effDmg, cycle, dps, dpc, hits);
             entries.add(e);
             byRole.get(d.role()).add(e);
         }
@@ -109,7 +94,7 @@ class StarterBalanceSheetTest {
 
         List<String> unreviewed = new ArrayList<>();
         StringBuilder sheet = new StringBuilder();
-        sheet.append("# Starter Move Balance Sheet (40 Phase 1 Moves)\n\n");
+        sheet.append("# Starter Move Balance Sheet (" + defs.size() + " Moves)\n\n");
         for (MoveRole role : MoveRole.values()) {
             double[] m = medians.get(role);
             sheet.append(String.format(Locale.ROOT,
@@ -163,7 +148,6 @@ class StarterBalanceSheetTest {
         Files.writeString(report, sheet.toString());
         assertTrue(Files.size(report) > 500, "balance sheet was not written");
 
-        // Verify all 18 Step 1.4 new moves remain tightly within ±15% on cost and no unexpected outliers exist.
         Set<String> step14Costs = Set.of(
                 "arcaneguilds:open_gate_leo", "arcaneguilds:open_gate_aquarius",
                 "arcaneguilds:solid_script_fire", "arcaneguilds:solid_script_guard",
@@ -175,21 +159,35 @@ class StarterBalanceSheetTest {
                 "arcaneguilds:undrawn_slice_kata", "arcaneguilds:gravity_change",
                 "arcaneguilds:altairis", "arcaneguilds:grand_chariot");
         for (Entry e : entries) {
-            if (!step14Costs.contains(e.enumMove.id)) continue;
+            if (!step14Costs.contains(e.def.id())) continue;
             double costDrift = Math.abs(drift(e.def.cost(), medians.get(e.def.role())[1]));
             assertTrue(costDrift <= MAX_MEDIAN_DRIFT,
-                    "Step 1.4 cost >15% off role median for " + e.enumMove.id + ": " + costDrift);
+                    "Step 1.4 cost >15% off role median for " + e.def.id() + ": " + costDrift);
         }
 
         assertTrue(unreviewed.isEmpty(),
                 "Unreviewed balance outliers >15% of role median: " + String.join("; ", unreviewed));
     }
 
-    private static double effectiveDamage(Move m) {
-        return switch (m) {
-            case WATER_LOCK, PURPLE_RAIN, DARK_ECRITURE_PAIN, ANIMAL_SOUL_CAT -> m.damage * 3.0;
-            case STORM_SHRED -> m.damage + 2.0;
-            default -> m.damage;
+    private static double effectiveDamage(MoveDef d) {
+        BehaviorDef b = d.behavior();
+        return switch (b.type()) {
+            case KnownBehaviors.BIND -> {
+                int dur = Math.max(1, b.integer("duration_ticks", 20));
+                int interval = Math.max(1, b.integer("interval_ticks", 20));
+                int ticks = (dur - 1) / interval + 1;
+                yield d.damage() * ticks;
+            }
+            case KnownBehaviors.PROJECTILE -> {
+                int hits = b.integer("max_hits_per_target", 0);
+                yield hits > 0 ? d.damage() * hits : d.damage();
+            }
+            case KnownBehaviors.FORM -> {
+                int hits = b.integer("combo_hits", 1);
+                yield d.damage() * Math.max(1, hits);
+            }
+            case KnownBehaviors.LANE -> d.damage() + b.num("follow_up_damage", 0);
+            default -> d.damage();
         };
     }
 

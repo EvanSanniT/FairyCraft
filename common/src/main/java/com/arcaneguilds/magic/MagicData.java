@@ -123,22 +123,39 @@ public final class MagicData {
         return 100 + mageLevel().manaBonus();
     }
 
-    public void commit(Move m, long now) {
-        mana -= m.cost();
-        moveReady.put(m.id, now + m.cooldown());
-        ready = now + m.cooldown();
+    public void commit(com.arcaneguilds.magic.kit.MoveDef m, long now) {
+        int cd = (int) Math.round(m.cooldownTicks() * com.arcaneguilds.core.config.ServerSettings.cooldownMultiplier());
+        commit(m.id(), m.cost(), cd, now);
+    }
+
+    public void commit(String id, int cost, int cooldownTicks, long now) {
+        mana -= cost;
+        moveReady.put(id, now + cooldownTicks);
+        ready = now + cooldownTicks;
         lastCast = now;
         regenAfter = now + 20;
     }
 
     /** The game time this move is ready again (0 when it has never been cast). */
-    public long readyAt(Move m) {
-        return moveReady.getOrDefault(m.id, 0L);
+    public long readyAt(String id) {
+        return moveReady.getOrDefault(id, 0L);
+    }
+
+    public long readyAt(com.arcaneguilds.magic.kit.MoveDef m) {
+        return readyAt(m.id());
     }
 
     /** False while this move cools down or within {@link #CAST_GAP} ticks of the last cast. */
-    public boolean canCast(Move m, long now) {
-        return now >= readyAt(m) && now >= lastCast + CAST_GAP;
+    public boolean canCast(com.arcaneguilds.magic.kit.MoveDef m, long now) {
+        return now >= readyAt(m.id()) && now >= lastCast + CAST_GAP;
+    }
+
+    /** Spends {@code amount} Ethernano and pauses recovery; false if insufficient. */
+    public boolean spend(float amount, long now) {
+        if (mana < amount) return false;
+        mana -= amount;
+        regenAfter = Math.max(regenAfter, now + 20);
+        return true;
     }
 
     /**

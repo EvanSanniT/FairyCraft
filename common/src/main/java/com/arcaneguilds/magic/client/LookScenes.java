@@ -128,22 +128,26 @@ final class LookScenes {
         }
         else if (age % 20 == 0) aged = 0;
         else return;
-        ImpactFx.hit(com.arcaneguilds.magic.Move.IRON_ROCK_SPIKES, origin.add(0, 1.2, 10), true, aged);
-        ImpactFx.hit(com.arcaneguilds.magic.Move.SOUL_EXTINCTOR, origin.add(0, 1.2, 15), true, aged);
-        ImpactFx.hit(com.arcaneguilds.magic.Move.PURPLE_RAIN, origin.add(0, 1.2, 3), false, aged);
-        ImpactFx.miss(com.arcaneguilds.magic.Move.WATER_SLICER, origin.add(2.5, .1, 6));
-        ImpactFx.clash(com.arcaneguilds.magic.Move.ICE_MAKE_SHIELD, origin.add(-2, 1.2, 6));
+        ImpactFx.hit(def("arcaneguilds:iron_rock_spikes"), origin.add(0, 1.2, 10), true, aged);
+        ImpactFx.hit(def("arcaneguilds:soul_extinctor"), origin.add(0, 1.2, 15), true, aged);
+        ImpactFx.hit(def("arcaneguilds:purple_rain"), origin.add(0, 1.2, 3), false, aged);
+        ImpactFx.miss(def("arcaneguilds:water_slicer"), origin.add(2.5, .1, 6));
+        ImpactFx.clash(def("arcaneguilds:ice_make_shield"), origin.add(-2, 1.2, 6));
         LookBench.redraw();
+    }
+
+    private static com.arcaneguilds.magic.kit.MoveDef def(String id) {
+        return com.arcaneguilds.magic.MagicKits.def(id);
     }
 
     // ---- POSES ----
 
-    private static final com.arcaneguilds.magic.Move[] POSE_MOVES = {
-        com.arcaneguilds.magic.Move.ICE_MAKE_SHIELD, // fist on palm
-        com.arcaneguilds.magic.Move.WATER_SLICER, // palm thrust
-        com.arcaneguilds.magic.Move.IRON_ROCK_SPIKES, // overhead raise
-        com.arcaneguilds.magic.Move.SOUL_EXTINCTOR, // two-hand charge
-        com.arcaneguilds.magic.Move.HEAVENS_WHEEL_BLUMENBLATT // sword slash
+    private static final String[] POSE_MOVES = {
+        "arcaneguilds:ice_make_shield",
+        "arcaneguilds:water_slicer",
+        "arcaneguilds:iron_rock_spikes",
+        "arcaneguilds:soul_extinctor",
+        "arcaneguilds:heavens_wheel_blumenblatt"
     };
     private static final double[][] CASTER_AT = {{-5.2, 6.5}, {-2.6, 6.5}, {0, 6.5}, {2.6, 6.5}, {5.2, 6.5}};
     private static final net.minecraft.client.player.RemotePlayer[] CASTERS = new net.minecraft.client.player.RemotePlayer[5];
@@ -179,10 +183,10 @@ final class LookScenes {
         }
     }
 
-    private static net.minecraft.nbt.CompoundTag fx(com.arcaneguilds.magic.Move m, String phase, int owner, Vec3 a, Vec3 b,
+    private static net.minecraft.nbt.CompoundTag fx(com.arcaneguilds.magic.kit.MoveDef m, String phase, int owner, Vec3 a, Vec3 b,
                                                     int ticks, double size, long stamp) {
         var t = new net.minecraft.nbt.CompoundTag();
-        t.putString("move", m.id);
+        t.putString("move", m.id());
         t.putString("phase", phase);
         t.putInt("owner", owner);
         t.putLong("stamp", stamp);
@@ -221,12 +225,12 @@ final class LookScenes {
         for (int k = 0; k < CASTERS.length; k++) {
             var c = CASTERS[k];
             if (c == null) continue;
-            var m = POSE_MOVES[k];
+            var m = def(POSE_MOVES[k]);
             Vec3 eye = c.getEyePosition(), ahead = eye.add(0, -.2, -3);
             if (sinceTell >= 0)
                 LedgerEffects.benchReceive(fx(m, "tell", c.getId(), eye, ahead, 40, 1, poseStamp), sinceTell);
             if (sinceRelease >= 0) {
-                String phase = m == com.arcaneguilds.magic.Move.ICE_MAKE_SHIELD ? "guard" : "strike";
+                String phase = "arcaneguilds:ice_make_shield".equals(m.id()) ? "guard" : "strike";
                 Vec3 a = eye.add(0, -.35, -.5);
                 LedgerEffects.benchReceive(fx(m, phase, c.getId(), a, a.add(0, 0, -2.5), 12,
                         phase.equals("guard") ? 1.4 : .5, poseStamp), sinceRelease);
@@ -237,9 +241,8 @@ final class LookScenes {
 
     // ---- HERO ----
 
-    private static final com.arcaneguilds.magic.Move[] HERO_MOVES = {
-        com.arcaneguilds.magic.Move.ICE_MAKE_SHIELD, com.arcaneguilds.magic.Move.PURPLE_RAIN,
-        com.arcaneguilds.magic.Move.SOUL_EXTINCTOR
+    private static final String[] HERO_MOVES = {
+        "arcaneguilds:ice_make_shield", "arcaneguilds:purple_rain", "arcaneguilds:soul_extinctor"
     };
     private static final double[] HERO_X = {3.5, 0, -3.5};
     private static final net.minecraft.client.player.RemotePlayer[] HEROES = new net.minecraft.client.player.RemotePlayer[3];
@@ -295,25 +298,24 @@ final class LookScenes {
         for (int k = 0; k < HEROES.length; k++) {
             var c = HEROES[k];
             if (c == null) continue;
-            var m = HERO_MOVES[k];
+            var m = def(HERO_MOVES[k]);
             int id = c.getId();
             Vec3 eye = c.getEyePosition(), hand = eye.add(0, -.35, .5);
             Vec3 target = dummy.add(HERO_X[k] * .5, 0, 0);
             if (st[0] >= 0) LedgerEffects.benchReceive(fx(m, "tell", id, eye, target, 40, 1, poseStamp), st[0]);
             if (st[1] >= 0) {
-                if (m == com.arcaneguilds.magic.Move.ICE_MAKE_SHIELD) {
+                if ("arcaneguilds:ice_make_shield".equals(m.id())) {
                     Vec3 center = c.position().add(0, com.arcaneguilds.magic.IceGuard.LIFT, com.arcaneguilds.magic.IceGuard.REACH);
                     LedgerEffects.benchReceive(fx(m, "guard", id, center, center.add(0, 0, 1), 45, com.arcaneguilds.magic.IceGuard.WIDE, poseStamp), st[1]);
-                } else if (m == com.arcaneguilds.magic.Move.PURPLE_RAIN) {
+                } else if ("arcaneguilds:purple_rain".equals(m.id())) {
                     for (int i = -2; i <= 2; i++)
-                        // Same fan as the server: 0.105 rad between bolts.
                         LedgerEffects.benchReceive(fx(m, "strike", id, hand,
                                 hand.add(target.subtract(hand).yRot(i * 0.105f)), 9, 1, poseStamp), st[1]);
                 } else LedgerEffects.benchReceive(fx(m, "strike", id, hand, target, 10, .45, poseStamp), st[1]);
             }
-            if (m == com.arcaneguilds.magic.Move.PURPLE_RAIN && st[2] >= 0)
+            if ("arcaneguilds:purple_rain".equals(m.id()) && st[2] >= 0)
                 ImpactFx.hit(m, dummy, false, st[2]);
-            if (m == com.arcaneguilds.magic.Move.ICE_MAKE_SHIELD) {
+            if ("arcaneguilds:ice_make_shield".equals(m.id())) {
                 Vec3 center = c.position().add(0, com.arcaneguilds.magic.IceGuard.LIFT, com.arcaneguilds.magic.IceGuard.REACH);
                 if (st[3] > 0 && st[1] < 0 && st[4] < 0)
                     LedgerEffects.benchReceive(fx(m, "guard", id, center, center.add(0, 0, 1), 45, com.arcaneguilds.magic.IceGuard.WIDE, poseStamp), 8);
@@ -331,12 +333,11 @@ final class LookScenes {
 
     // ---- FORMS ----
 
-    private static final com.arcaneguilds.magic.Move[] FORM_MOVES = {
-        com.arcaneguilds.magic.Move.BEAST_ARM_IRON_BULL, com.arcaneguilds.magic.Move.SATAN_SOUL
+    private static final String[] FORM_MOVES = {
+        "arcaneguilds:beast_arm_iron_bull", "arcaneguilds:satan_soul"
     };
-    // The move whose cast pose each wearer plays: Iron Bull punches, Satan Soul charges Soul Extinctor.
-    private static final com.arcaneguilds.magic.Move[] FORM_POSES = {
-        com.arcaneguilds.magic.Move.BEAST_ARM_IRON_BULL, com.arcaneguilds.magic.Move.SOUL_EXTINCTOR
+    private static final String[] FORM_POSES = {
+        "arcaneguilds:beast_arm_iron_bull", "arcaneguilds:soul_extinctor"
     };
     private static final double[] FORM_X = {1.1, -1.1}, CROWD_X = {2.4, .8, -.8, -2.4};
     private static final net.minecraft.client.player.RemotePlayer[] FORMERS = new net.minecraft.client.player.RemotePlayer[4];
@@ -407,9 +408,9 @@ final class LookScenes {
             if (c == null) continue;
             int id = c.getId();
             Vec3 eye = c.getEyePosition();
-            LedgerEffects.benchReceive(fx(FORM_MOVES[k % 2], "form", id, eye, eye.add(0, 0, -1), 140, 1, poseStamp), 20);
-            if (st[0] >= 0) CastFx.tell(id, FORM_POSES[k % 2], st[0]);
-            if (st[1] >= 0) CastFx.release(id, FORM_POSES[k % 2], st[1]);
+            LedgerEffects.benchReceive(fx(def(FORM_MOVES[k % 2]), "form", id, eye, eye.add(0, 0, -1), 140, 1, poseStamp), 20);
+            if (st[0] >= 0) CastFx.tell(id, def(FORM_POSES[k % 2]), st[0]);
+            if (st[1] >= 0) CastFx.release(id, def(FORM_POSES[k % 2]), st[1]);
         }
         LookBench.redraw();
     }
@@ -423,7 +424,7 @@ final class LookScenes {
         float swing = switch (beat) { case 1 -> .15f; case 2 -> .5f; case 3 -> .8f; default -> 0; };
         player.swingingArm = net.minecraft.world.InteractionHand.MAIN_HAND;
         player.oAttackAnim = player.attackAnim = swing;
-        if (formBeat == beat && LedgerEffects.hasForm(player.getId(), move)) return;
+        if (formBeat == beat && LedgerEffects.hasForm(player.getId(), move.id())) return;
         formBeat = beat;
         var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
         // The final beat exercises the item grip instead of the empty-arm renderer.

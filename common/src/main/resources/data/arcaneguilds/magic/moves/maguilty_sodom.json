@@ -1,0 +1,32 @@
+{
+  "title": "Maguilty Sodom",
+  "school": "arcaneguilds:sensory_link",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 18,
+  "cooldown_ticks": 20,
+  "damage": 6,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.45
+  },
+  "fx": {
+    "preset": "arcaneguilds:maguilty_sodom",
+    "seal": "sensory_link",
+    "tint": "#16A085"
+  },
+  "element": "arcane",
+  "damage_type": "magic",
+  "source": {
+    "character": "Meredy"
+  }
+}

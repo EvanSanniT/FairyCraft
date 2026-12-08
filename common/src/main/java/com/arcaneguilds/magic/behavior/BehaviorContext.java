@@ -1,0 +1,116 @@
+package com.arcaneguilds.magic.behavior;
+
+import com.arcaneguilds.magic.MagicData;
+import com.arcaneguilds.magic.kit.BehaviorDef;
+import com.arcaneguilds.magic.kit.MoveDef;
+
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Server execution context passed to {@link SpellBehavior#execute(BehaviorContext)}.
+ */
+public interface BehaviorContext {
+    ServerPlayer caster();
+
+    MagicData data();
+
+    MoveDef move();
+
+    BehaviorDef params();
+
+    long now();
+
+    Vec3 eye();
+
+    Vec3 look();
+
+    Vec3 flatDir();
+
+    LivingEntity tellTarget();
+
+    Vec3 tellFloor();
+
+    long tellElapsedTicks();
+
+    Vec3 clip(Vec3 a, Vec3 b);
+
+    Vec3 lane(Vec3 a, Vec3 b);
+
+    LivingEntity lock(double range);
+
+    LivingEntity firstIn(Vec3 a, Vec3 b, double width);
+
+    /** First valid ally entity in front of caster within {@code range}, never a hostile/practice dummy. */
+    LivingEntity firstAllyIn(Vec3 a, Vec3 b, double width);
+
+    Vec3 aimedSpot(double width);
+
+    Vec3 aimedFloorBelow(Vec3 at);
+
+    List<LivingEntity> areaTargets(Vec3 at, double radius, Collection<LivingEntity> skip);
+
+    List<LivingEntity> targets(Vec3 a, Vec3 b, double width);
+
+    List<LivingEntity> nearest(Collection<? extends LivingEntity> found);
+
+    double netRadius();
+
+    float effectiveDamage(double raw);
+
+    boolean hit(LivingEntity target, double damage);
+
+    List<LivingEntity> blast(Vec3 at, double radius, double damage, Collection<LivingEntity> skip);
+
+    void applyLandedEffects(LivingEntity target, MoveDef sourceMove);
+
+    void spawnShot(Vec3 origin, Vec3 dir, double speed, double width, double maxDist, LivingEntity target,
+                   int homingDuration, boolean pierce, boolean domeOnEnd, double domeRadius,
+                   double damage, Map<LivingEntity, Integer> sharedHits);
+
+    void queueShot(Vec3 origin, Vec3 dir, double width, double damage, long dueTick);
+
+    void addSweep(Vec3 a, Vec3 b, double width, double damage, int ticks);
+
+    void addDelayed(Vec3 at, double radius, double damage, long dueTick);
+
+    void addRain(Vec3 spot, double radius, double damagePerWave, int waves, int intervalTicks, long startTick);
+
+    void addHold(LivingEntity target, int intervalTicks, int durationTicks, boolean pin, boolean resetImmunity,
+                 boolean slowPlayer, int slowAmp, boolean linkShare);
+
+    void addComboLanding(LivingEntity target, double damage, long dueTick, boolean resetImmunity);
+
+    void pin(LivingEntity target, long untilTick, boolean heavyGravity);
+
+    void dashCaster(Vec3 flatDir, double reach);
+
+    boolean teleportEntitySafe(LivingEntity entity, Vec3 dest);
+
+    void clearPins(LivingEntity entity);
+
+    void addAura(int durationTicks);
+
+    String activeFormId();
+
+    boolean isFormSpent();
+
+    void markFormSpent();
+
+    void enterForm(long untilTick);
+
+    boolean placeAimedShield(boolean chargeWide);
+
+    boolean placeShieldWall(double radius, int hits, long untilTick, boolean reflect);
+
+    boolean placeGroundWall(double reach, double halfHeight, double radius, int lifeTicks);
+
+    void fx(String phase, Vec3 a, Vec3 b, int ticks, double size);
+
+    void hint(String message);
+}

@@ -1,6 +1,6 @@
 package com.arcaneguilds.magic.client;
 
-import com.arcaneguilds.magic.Move;
+import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.magic.client.fx.Debris;
 import com.arcaneguilds.magic.client.fx.Decals;
 import com.arcaneguilds.magic.client.fx.FxBudget;
@@ -156,35 +156,12 @@ public final class ImpactFx {
         return Double.NaN;
     }
 
-    static Decals.Mark mark(Move m) {
-        return switch (m) {
-            case ICE_MAKE_SHIELD -> Decals.Mark.FROST;
-            case WATER_SLICER -> Decals.Mark.SPLASH;
-            case PURPLE_RAIN, TORNADO_SHOT, HOMING_SHOT -> Decals.Mark.SCORCH;
-            case STORM_SHRED, HEAVENS_WHEEL_BLUMENBLATT -> Decals.Mark.SLASH;
-            case YURI_LIGHTNING_MAGIC, THUNDERBOLTS_FATE -> Decals.Mark.STAR;
-            case IRON_ROCK_SPIKES -> Decals.Mark.CRACK;
-            case BEAST_ARM_IRON_BULL -> Decals.Mark.CLAW;
-            case SATAN_SOUL, SOUL_EXTINCTOR -> Decals.Mark.RUNE;
-            case ICE_MAKE_LANCE -> Decals.Mark.FROST;
-            case WATER_LOCK -> Decals.Mark.SPLASH;
-            case PURPLE_NET, EXPLOSION_CARDS -> Decals.Mark.SCORCH;
-            case STORM_MAIL, BLACK_WING_MOON_FLASH -> Decals.Mark.SLASH;
-            case THUNDER_PALACE -> Decals.Mark.STAR;
-            case IRON_ROCK_WALL -> Decals.Mark.CRACK;
-            case BEAST_SOUL_LIZARDMAN -> Decals.Mark.CLAW;
-            case OPEN_GATE_LEO, ANIMAL_SOUL_PENGUIN, FIVE_LAYERED_SACRED_SONG, ALTAIRIS, GRAND_CHARIOT -> Decals.Mark.STAR;
-            case OPEN_GATE_AQUARIUS -> Decals.Mark.SPLASH;
-            case SOLID_SCRIPT_FIRE -> Decals.Mark.SCORCH;
-            case SOLID_SCRIPT_GUARD, DARK_ECRITURE_PAIN, DARK_ECRITURE_REFLECTION, GROUND_SHATTERING_WAVE -> Decals.Mark.RUNE;
-            case ANIMAL_SOUL_CAT, LINE_FORMATION, X_FORMATION, UNDRAWN_SLICE_KATA -> Decals.Mark.SLASH;
-            case ICE_MAKE_EAGLE, ICE_MAKE_SNOW_DRAGON -> Decals.Mark.FROST;
-            case GRAVITY_CHANGE -> Decals.Mark.CRACK;
-        };
+    static Decals.Mark mark(MoveDef m) {
+        return FxPresets.get(m).mark();
     }
 
     /** Decal tint: dark marks take a dark shade of the school colour, frost and splash stay light. */
-    static int markRgb(Move m) {
+    static int markRgb(MoveDef m) {
         SchoolFx s = MagicFx.school(m);
         int primary = MagicFx.tint(m, clock);
         return switch (mark(m)) {
@@ -195,7 +172,7 @@ public final class ImpactFx {
         };
     }
 
-    private static void decal(Move m, Vec3 at, double radius, double born) {
+    private static void decal(MoveDef m, Vec3 at, double radius, double born) {
         var mc = Minecraft.getInstance();
         if (mc.level == null || budget().level() == FxBudget.Level.MINIMAL) return;
         double g = ground(mc.level, at);
@@ -203,7 +180,7 @@ public final class ImpactFx {
         DECALS.add(mark(m), at.x, g, at.z, radius, markRgb(m), born, budget().decalTicks());
     }
 
-    private static void ring(Move m, Vec3 at, double radius, double born) {
+    private static void ring(MoveDef m, Vec3 at, double radius, double born) {
         var mc = Minecraft.getInstance();
         double g = mc.level == null ? Double.NaN : ground(mc.level, at);
         int i = ringNext;
@@ -237,7 +214,7 @@ public final class ImpactFx {
     }
 
     /** A move struck a target at {@code at}. */
-    static void hit(Move m, Vec3 at, boolean heavy) {
+    static void hit(MoveDef m, Vec3 at, boolean heavy) {
         hit(m, at, heavy, 0);
     }
 
@@ -245,7 +222,7 @@ public final class ImpactFx {
      * A hit that happened {@code aged} fx ticks ago (the bench uses this to capture each stage of an
      * impact on its own beat). Only a fresh hit pauses, shakes and plays sound.
      */
-    static void hit(Move m, Vec3 at, boolean heavy, int aged) {
+    static void hit(MoveDef m, Vec3 at, boolean heavy, int aged) {
         SchoolFx school = MagicFx.school(m);
         double born = clock - aged;
         flash(at, school, born);
@@ -323,11 +300,17 @@ public final class ImpactFx {
             }
         }
         MagicFx.benchBurst(SchoolFx.ICE_MAKE, 2, 14, center, normal, 0, -4, false);
-        decal(com.arcaneguilds.magic.Move.ICE_MAKE_SHIELD, center, radius, clock);
+        decal(com.arcaneguilds.magic.MagicKits.def("arcaneguilds:ice_make_shield"), center, radius, clock);
+    }
+
+    /** Trap broken early by jump: ring burst and crystal-wind break sound. */
+    static void breakFree(MoveDef m, Vec3 at) {
+        SoundStacks.play(SoundStacks.BREAKFREE, at);
+        ring(m, at, 1.8, clock);
     }
 
     /** Soul Extinctor's dome blast where the beam ends, with a ring, a rune mark and a shake. */
-    static void dome(Move m, Vec3 at, int aged) {
+    static void dome(MoveDef m, Vec3 at, int aged) {
         int i = domeNext;
         domeNext = (domeNext + 1) % DOMES;
         domeX[i] = at.x;
@@ -344,13 +327,13 @@ public final class ImpactFx {
     }
 
     /** A strike ended on nothing: a dull sound and a small mark if it came down near the ground. */
-    static void miss(Move m, Vec3 at) {
+    static void miss(MoveDef m, Vec3 at) {
         SoundStacks.play(SoundStacks.MISS, at);
         decal(m, at, .35, clock);
     }
 
     /** A move hit a shield or wall: a two-colour spark burst and a clang. */
-    static void clash(Move shield, Vec3 at) {
+    static void clash(MoveDef shield, Vec3 at) {
         SoundStacks.play(SoundStacks.CLASH, at);
         MagicFx.benchBurst(MagicFx.school(shield), 2, 8, at, new Vec3(0, 1, 0), 0, -1, false);
         MagicFx.benchBurst(SchoolFx.LIGHTNING, 2, 6, at, new Vec3(0, 1, 0), 0, -1, false);

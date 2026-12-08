@@ -15,6 +15,13 @@
   "radius": 4.0,
   "max_targets": 6,
   "requires_item": "arcaneguilds:edolas_staff_bundle",
+  "behavior": { "type": "arcaneguilds:burst", "aimed_ground": true, "fx_height": 6.0, "duration_ticks": 16 },
+  "fx": {
+    "preset": "arcaneguilds:sacred_song",
+    "seal": "edolas_staves"
+  },
+  "element": "arcane",
+  "damage_type": "magic",
   "source": {
     "character": "Mystogan"
   }

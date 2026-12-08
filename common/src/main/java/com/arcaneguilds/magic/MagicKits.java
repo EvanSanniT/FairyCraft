@@ -12,24 +12,52 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 
+import java.io.InputStreamReader;
+import java.net.JarURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Enumeration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.jar.JarEntry;
+import java.util.jar.JarFile;
 
 /**
  * Loads the move and school data ({@code data/<ns>/magic/moves} and {@code .../schools}) on every
- * data load and {@code /reload}, and checks the two-move kit rule. Bad files and broken schools are
- * logged and left out; the server keeps running.
+ * data load and {@code /reload}, and checks the two-move kit rule. Falls back to the bundled
+ * classpath resources in unit tests and before the first server sync.
  */
 public final class MagicKits {
     private MagicKits() {}
 
     private static volatile KitCatalog catalog = KitCatalog.empty();
+    private static volatile KitCatalog clientCatalog = null;
+    private static volatile KitCatalog bundledCache = null;
+    private static volatile Runnable onReload;
+
+    public static void setOnReload(Runnable hook) {
+        onReload = hook;
+    }
 
     public static KitCatalog catalog() {
         return catalog;
+    }
+
+    /** Returns the active server catalog, client-synced catalog, or bundled fallback (JUnit/client pre-join). */
+    public static KitCatalog active() {
+        if (!catalog.schools().isEmpty()) return catalog;
+        var client = clientCatalog;
+        if (client != null && !client.schools().isEmpty()) return client;
+        return bundled();
+    }
+
+    public static void setClientCatalog(KitCatalog synced) {
+        clientCatalog = synced == null ? null : synced;
     }
 
     public static void init() {
@@ -44,6 +72,7 @@ public final class MagicKits {
                 catalog.moves().size(), catalog.enabled().size(), catalog.schools().size());
         catalog.warnings().forEach(w -> log.warn("FairyCraft magic: {}", w));
         catalog.problems().forEach(p -> log.error("FairyCraft magic: {}", p));
+        if (onReload != null) onReload.run();
     }
 
     static KitCatalog load(ResourceManager manager) {
@@ -55,12 +84,25 @@ public final class MagicKits {
         return new KitCatalog(moves, schools, errors);
     }
 
+    /** Loads the shipped classpath {@code data/arcaneguilds/magic} JSONs without needing a MinecraftServer. */
+    public static synchronized KitCatalog bundled() {
+        if (bundledCache != null) return bundledCache;
+        List<String> errors = new ArrayList<>();
+        Map<String, MoveDef> moves = new TreeMap<>();
+        Map<String, SchoolDef> schools = new TreeMap<>();
+        readClasspath("data/arcaneguilds/magic/moves", errors,
+                (id, json) -> moves.put(id, KitJson.move(id, json)));
+        readClasspath("data/arcaneguilds/magic/schools", errors,
+                (id, json) -> schools.put(id, KitJson.school(id, json)));
+        bundledCache = new KitCatalog(moves, schools, errors);
+        return bundledCache;
+    }
+
     private interface Entry {
         void accept(String id, com.google.gson.JsonObject json);
     }
 
     private static void read(ResourceManager manager, String folder, List<String> errors, Entry entry) {
-        // Sorted so the load order (and any duplicate warnings) are the same on every machine.
         var found = new TreeMap<ResourceLocation, net.minecraft.server.packs.resources.Resource>(
                 manager.listResources(folder, rl -> rl.getPath().endsWith(".json")));
         for (var e : found.entrySet()) {
@@ -75,8 +117,59 @@ public final class MagicKits {
         }
     }
 
-    /** The loaded data for a built-in move, or null before the first load. */
-    public static MoveDef def(Move m) {
-        return catalog.move(m.id);
+    private static void readClasspath(String folder, List<String> errors, Entry entry) {
+        try {
+            ClassLoader cl = MagicKits.class.getClassLoader();
+            Enumeration<URL> urls = cl.getResources(folder);
+            while (urls.hasMoreElements()) {
+                URL url = urls.nextElement();
+                String protocol = url.getProtocol();
+                if ("file".equals(protocol)) {
+                    Path dir = Path.of(url.toURI());
+                    if (!Files.isDirectory(dir)) continue;
+                    try (var stream = Files.list(dir)) {
+                        for (Path p : stream.sorted().toList()) {
+                            String name = p.getFileName().toString();
+                            if (!name.endsWith(".json")) continue;
+                            String id = "arcaneguilds:" + name.substring(0, name.length() - 5);
+                            try (var reader = Files.newBufferedReader(p, StandardCharsets.UTF_8)) {
+                                entry.accept(id, JsonParser.parseReader(reader).getAsJsonObject());
+                            } catch (Exception ex) {
+                                errors.add(p + " skipped: " + ex.getMessage());
+                            }
+                        }
+                    }
+                } else if ("jar".equals(protocol)) {
+                    JarURLConnection conn = (JarURLConnection) url.openConnection();
+                    String prefix = folder.endsWith("/") ? folder : folder + "/";
+                    try (JarFile jar = conn.getJarFile()) {
+                        var names = new TreeMap<String, JarEntry>();
+                        var entries = jar.entries();
+                        while (entries.hasMoreElements()) {
+                            JarEntry je = entries.nextElement();
+                            if (!je.isDirectory() && je.getName().startsWith(prefix) && je.getName().endsWith(".json"))
+                                names.put(je.getName(), je);
+                        }
+                        for (var e : names.entrySet()) {
+                            String file = e.getKey().substring(prefix.length());
+                            if (file.contains("/")) continue;
+                            String id = "arcaneguilds:" + file.substring(0, file.length() - 5);
+                            try (var reader = new InputStreamReader(jar.getInputStream(e.getValue()), StandardCharsets.UTF_8)) {
+                                entry.accept(id, JsonParser.parseReader(reader).getAsJsonObject());
+                            } catch (Exception ex) {
+                                errors.add(e.getKey() + " skipped: " + ex.getMessage());
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            errors.add(folder + " classpath scan skipped: " + ex.getMessage());
+        }
+    }
+
+    /** The loaded (or bundled) data for a move id ({@code arcaneguilds:ice_make_lance}), or null. */
+    public static MoveDef def(String id) {
+        return id == null ? null : active().move(id);
     }
 }
