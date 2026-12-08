@@ -1,6 +1,8 @@
 package com.arcaneguilds.magic.client;
 
+import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.magic.client.fx.FxCanvas;
+import com.arcaneguilds.magic.client.fx.FxParticles;
 import com.arcaneguilds.magic.client.fx.FxPose;
 import com.arcaneguilds.magic.client.fx.LabelStack;
 import com.arcaneguilds.magic.client.fx.Materials;
@@ -8,7 +10,6 @@ import com.arcaneguilds.magic.client.fx.MeshFx;
 import com.arcaneguilds.magic.client.fx.Poses;
 import com.arcaneguilds.magic.client.fx.Primitives;
 import com.arcaneguilds.magic.client.fx.SchoolFx;
-import com.arcaneguilds.magic.kit.MoveDef;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.Minecraft;
@@ -25,11 +26,14 @@ import net.minecraft.world.phys.Vec3;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 
 /**
- * L5: caster poses, glow silhouettes, and overhead callouts driven by {@link MoveDef} and {@link FxPresets}.
+ * L5: what other players see before a spell fires. The caster's arms take the move's cast pose
+ * (third person, both loaders), a school-coloured silhouette glows around them while they cast,
+ * and the move's name pops up above them as it fires (your own goes to the action bar). Running
+ * out of Ethernano makes the seal sputter out with grey smoke and a dull sound. All client side,
+ * timed on the fx clock so the hit pause freezes poses too.
  */
 public final class CastFx {
     private CastFx() {}
@@ -50,10 +54,14 @@ public final class CastFx {
     static Poses.Pose pose(MoveDef m) {
         if (m != null && m.fx().pose() != null && !m.fx().pose().isBlank()) {
             try {
-                return Poses.Pose.valueOf(m.fx().pose().trim().toUpperCase(Locale.ROOT));
+                return Poses.Pose.valueOf(m.fx().pose().trim().toUpperCase(java.util.Locale.ROOT));
             } catch (IllegalArgumentException ignored) {}
         }
-        return FxPresets.get(m).pose();
+        return FxPresets.get(m).pose;
+    }
+
+    private static Component displayName(MoveDef m) {
+        return Component.translatableWithFallback(m.translationKey(), m.title());
     }
 
     private static Path calloutSetting() {
@@ -85,168 +93,208 @@ public final class CastFx {
         CALLOUTS.clear();
     }
 
+    /** A cast's tell began {@code aged} fx ticks ago. */
     static void tell(int owner, MoveDef m, int aged) {
         if (m == null) return;
-        State s = STATES.computeIfAbsent(owner, k -> new State());
+        var s = STATES.computeIfAbsent(owner, k -> new State());
         s.move = m;
         s.pose = pose(m);
-        s.windup = ImpactFx.now() - aged;
+        s.windup = ImpactFx.now(0) - aged;
         s.release = Double.NaN;
     }
 
+    /** The spell fired {@code aged} fx ticks ago: snap to the release pose and call out its name. */
     static void release(int owner, MoveDef m, int aged) {
         if (m == null) return;
-        double now = ImpactFx.now() - aged;
-        State s = STATES.computeIfAbsent(owner, k -> new State());
-        s.move = m;
-        s.pose = pose(m);
-        if (Double.isNaN(s.windup)) s.windup = now - Math.max(1, m.windupTicks());
-        s.release = now;
-        var mc = Minecraft.getInstance();
-        boolean self = mc.player != null && mc.player.getId() == owner;
-        if (!callouts) return;
-        Component title = Component.translatableWithFallback(m.translationKey(), m.title());
-        if (self) {
-            if (mc.player != null) mc.player.displayClientMessage(
-                    title.copy().withStyle(st -> st.withColor(TextColor.fromRgb(MagicFx.tint(m, (long) now)))), true);
-            return;
+        var s = STATES.computeIfAbsent(owner, k -> new State());
+        if (s.move == null || !s.move.id().equals(m.id()) || Double.isNaN(s.windup)) {
+            s.move = m;
+            s.pose = pose(m);
+            s.windup = ImpactFx.now(0) - aged - 1;
         }
-        CALLOUTS.put(owner, new Callout(m, now));
+        s.release = ImpactFx.now(0) - aged;
+        if (!callouts) return;
+        var mc = Minecraft.getInstance();
+        if (mc.player != null && mc.player.getId() == owner) {
+            if (aged == 0)
+                mc.player.displayClientMessage(Component.empty().append(displayName(m))
+                        .withStyle(st -> st.withColor(TextColor.fromRgb(MagicFx.tint(m, Math.round(ImpactFx.now(0))))).withBold(true)), true);
+            if (mc.options.getCameraType().isFirstPerson()) return;
+        }
+        CALLOUTS.put(owner, new Callout(m, ImpactFx.now(0) - aged));
     }
 
+    /** The cast ended before it fired. */
     static void cancel(int owner) {
         STATES.remove(owner);
     }
 
+    private static final FxParticles.Style SMOKE = new FxParticles.Style(SchoolFx.EARTH, .03, .5, .8, -.002f, .9f,
+            .22f, 14, 20, FxParticles.Sprite.PUFF, 0x8C8A90);
+
+    /** Out of Ethernano: grey smoke at the hand and a dull fizzle (the seal sputter is drawn by LedgerEffects). */
     static void noMana(int owner, MoveDef m, Vec3 hand) {
-        cancel(owner);
+        STATES.remove(owner);
         SoundStacks.play(SoundStacks.FIZZLE, hand);
-        var school = MagicFx.school(m);
-        var mc = Minecraft.getInstance();
-        boolean mine = mc.player != null && mc.player.getId() == owner;
-        long tick = mc.level == null ? 0 : mc.level.getGameTime();
-        for (int k = 0; k < 4; k++)
-            MagicFx.PARTICLES.burst(FIZZLE_PUFF, 1, hand.x, hand.y, hand.z, (RANDOM.nextDouble() - .5) * .3,
-                    .15 + RANDOM.nextDouble() * .2, (RANDOM.nextDouble() - .5) * .3,
-                    mc.gameRenderer.getMainCamera().getPosition().distanceTo(hand), owner, tick, mine, false,
-                    Materials.desaturate(school.edge, .7f));
+        MagicFx.PARTICLES.burst(SMOKE, 8, hand.x, hand.y, hand.z, 0, 1, 0,
+                Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(hand), owner, -2,
+                Minecraft.getInstance().player != null && Minecraft.getInstance().player.getId() == owner, false);
     }
 
-    private static final com.arcaneguilds.magic.client.fx.FxParticles.Style FIZZLE_PUFF =
-            new com.arcaneguilds.magic.client.fx.FxParticles.Style(SchoolFx.ICE_MAKE, .04, 1, .15, 0, .88f, .16f, 8, 12,
-                    com.arcaneguilds.magic.client.fx.FxParticles.Sprite.PUFF, 0x808080);
-    private static final java.util.Random RANDOM = new java.util.Random();
+    static void tick() {
+        double now = ImpactFx.now(0);
+        STATES.values().removeIf(s -> !Double.isNaN(s.release) && now - s.release > Poses.HOLD + Poses.EASE_OUT
+                || Double.isNaN(s.release) && now - s.windup > 200);
+        CALLOUTS.values().removeIf(c -> now - c.born > CALLOUT_TICKS);
+    }
 
     static boolean idle() {
         return STATES.isEmpty() && CALLOUTS.isEmpty();
     }
 
-    static void tick() {
-        double now = ImpactFx.now();
-        STATES.values().removeIf(s -> !Double.isNaN(s.release) && now - s.release > Poses.RELEASE_TICKS + Poses.OUT_TICKS);
-        CALLOUTS.values().removeIf(c -> now - c.born > CALLOUT_TICKS);
-    }
+    private static final float[] OUT = new float[6];
 
-    public static void pose(LivingEntity entity, HumanoidModel<?> model) {
-        State s = STATES.get(entity.getId());
-        if (s == null || s.move == null) return;
-        double now = ImpactFx.now(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true));
-        if (!Poses.angles(s.pose, s.move.windupTicks(), now - s.windup,
-                Double.isNaN(s.release) ? Double.NaN : now - s.release, ANGLES)) return;
-        boolean left = entity.getMainArm() == HumanoidArm.LEFT;
+    /** Called at the end of {@code HumanoidModel.setupAnim} on both loaders. */
+    public static void apply(HumanoidModel<?> model, LivingEntity e, float ageInTicks) {
+        if (STATES.isEmpty()) return;
+        var s = STATES.get(e.getId());
+        if (s == null) return;
+        float partial = ageInTicks - (float) Math.floor(ageInTicks);
+        double w = Poses.angles(s.pose, ImpactFx.now(partial), s.windup, s.release, OUT);
+        if (w <= 0) return;
+        boolean left = e.getMainArm() == HumanoidArm.LEFT;
+        // Left-handed casters mirror the pose: arms swap and turn the other way.
         var main = left ? model.leftArm : model.rightArm;
         var off = left ? model.rightArm : model.leftArm;
-        double sign = left ? -1 : 1;
-        main.xRot += (float) ANGLES[0];
-        main.yRot += (float) (ANGLES[1] * sign);
-        main.zRot += (float) (ANGLES[2] * sign);
-        off.xRot += (float) ANGLES[3];
-        off.yRot += (float) (ANGLES[4] * sign);
-        off.zRot += (float) (ANGLES[5] * sign);
+        float m = left ? -1 : 1;
+        main.xRot = Poses.blend(main.xRot, OUT[0], w);
+        main.yRot = Poses.blend(main.yRot, OUT[1] * m, w);
+        main.zRot = Poses.blend(main.zRot, OUT[2] * m, w);
+        off.xRot = Poses.blend(off.xRot, OUT[3], w);
+        off.yRot = Poses.blend(off.yRot, OUT[4] * m, w);
+        off.zRot = Poses.blend(off.zRot, OUT[5] * m, w);
     }
 
-    private static final double[] ANGLES = new double[6];
-    private static final FxPose POSE = new FxPose();
-    private static final com.arcaneguilds.magic.client.fx.FxMesh COLUMN = Primitives.cylinder(12, 1, 1);
+    /** Silhouette strength while casting: pulsing during the tell, fading just after it fires. */
+    static float aura(double now, double windup, double release) {
+        if (Double.isNaN(windup) || now < windup) return 0;
+        double base = .2 + .06 * Math.sin((now - windup) * .8);
+        double rise = Math.min(1, (now - windup) / 3);
+        if (!Double.isNaN(release) && now >= release) {
+            double t = now - release;
+            return t >= AURA_AFTER ? 0 : (float) (base * (1 - t / AURA_AFTER));
+        }
+        return (float) (base * rise);
+    }
 
+    private static final FxPose POSE = new FxPose();
+    private static final double[] R = {1, 0, 0}, U = {0, 1, 0}, F = {0, 0, 1};
+
+    /** School-coloured silhouettes around casters, in the additive glow pass. */
     static void render(FxCanvas canvas, Vec3 camera, float partial) {
-        if (STATES.isEmpty()) return;
         var mc = Minecraft.getInstance();
-        var level = mc.level;
-        if (level == null) return;
+        if (mc.level == null || STATES.isEmpty()) return;
         double now = ImpactFx.now(partial);
-        for (var e : STATES.entrySet()) {
-            double alpha = auraAlpha(e.getValue(), now);
-            if (alpha <= 0) continue;
-            Entity entity = level.getEntity(e.getKey());
-            if (!(entity instanceof LivingEntity living)) continue;
-            if (entity == mc.player && mc.options.getCameraType().isFirstPerson()) continue;
-            if (e.getKey() == mc.player.getId()) alpha *= .5;
-            AABB box = living.getBoundingBox();
-            double rx = living.getBbWidth() * .58, h = living.getBbHeight() * 1.04;
-            Vec3 base = living.getPosition(partial).subtract(camera);
-            POSE.origin(base.x, base.y + h * .5, base.z).identity().scale(rx, h * .5, rx);
-            int rgb = MagicFx.tint(e.getValue().move, (long) now);
-            int color = Materials.argb((float) alpha, rgb);
-            MeshFx.body(COLUMN, POSE, Materials.SILHOUETTE.tile(), color, color, LightTexture.FULL_BRIGHT,
-                    canvas.additive());
-            double glow = alpha * .35;
-            if (glow > .02) {
-                POSE.origin(base.x, base.y + h * .5, base.z).identity().scale(rx * 1.15, h * .53, rx * 1.15);
-                int gColor = Materials.argb((float) glow, MagicFx.school(e.getValue().move).core);
-                MeshFx.body(COLUMN, POSE, Materials.SILHOUETTE.tile(), gColor, gColor, LightTexture.FULL_BRIGHT,
-                        canvas.additive());
-            }
-            if (box.getSize() < 0) break;
+        var sphere = Primitives.sphere(1, 1);
+        for (var entry : STATES.entrySet()) {
+            var s = entry.getValue();
+            float a = aura(now, s.windup, s.release);
+            if (a <= 0) continue;
+            Entity e = mc.level.getEntity(entry.getKey());
+            if (e == null) continue;
+            if (e == mc.player && mc.options.getCameraType().isFirstPerson()) continue;
+            AABB box = e.getBoundingBox();
+            Vec3 c = box.getCenter().add(e.getPosition(partial).subtract(e.position())).subtract(camera);
+            SchoolFx school = MagicFx.school(s.move);
+            int primary = MagicFx.tint(s.move, Math.round(now));
+            POSE.origin(c.x, c.y, c.z).axes(R, U, F).scale(box.getXsize() * .78, box.getYsize() * .6, box.getZsize() * .78);
+            MeshFx.glow(sphere, POSE, Materials.argb(a, primary), canvas.glow());
+            POSE.scale(box.getXsize() * .95, box.getYsize() * .68, box.getZsize() * .95);
+            MeshFx.glow(sphere, POSE, Materials.argb(a * .45f, school.edge), canvas.glow());
         }
     }
 
-    private static double auraAlpha(State s, double now) {
-        if (Double.isNaN(s.release)) return .25 * Math.min(1, (now - s.windup) / 4);
-        double after = now - s.release;
-        return after > AURA_AFTER ? 0 : .32 * (1 - after / AURA_AFTER);
-    }
-
+    /**
+     * Move names above other casters, ink-outlined in the school colour, popping in then fading.
+     * Names that would overlap on screen stack upwards, nearest caster lowest.
+     */
     static void renderCallouts(PoseStack pose, Vec3 camera, float partial) {
-        if (!callouts || CALLOUTS.isEmpty()) return;
         var mc = Minecraft.getInstance();
-        var level = mc.level;
-        if (level == null) return;
-        var font = mc.font;
-        var buffers = mc.renderBuffers().bufferSource();
+        if (mc.level == null || CALLOUTS.isEmpty()) return;
         double now = ImpactFx.now(partial);
-        var entries = CALLOUTS.entrySet().stream()
-                .map(e -> new CalloutItem(e.getKey(), e.getValue(), level.getEntity(e.getKey())))
-                .filter(item -> item.entity instanceof LivingEntity living && living.isAlive())
-                .map(item -> new StackRow(item, camera.distanceTo(item.entity.getPosition(partial))))
-                .filter(row -> row.distance <= CALLOUT_RANGE)
-                .toList();
-        var stacks = new LabelStack();
-        for (StackRow row : entries) {
-            Entity entity = row.item.entity;
-            Callout c = row.item.callout;
-            double age = now - c.born;
-            double alpha = LabelStack.alpha(age, CALLOUT_TICKS);
-            if (alpha <= .02) continue;
-            Vec3 feet = entity.getPosition(partial).subtract(camera);
-            double worldHeight = entity.getBbHeight() + .55 + stacks.liftFor(entity.getId(), feet.x, feet.z, .55, row.distance);
-            double scale = LabelStack.scale(age, .025f);
-            Component title = Component.translatableWithFallback(c.move.translationKey(), c.move.title());
-            int fg = Materials.argb((float) alpha, MagicFx.tint(c.move, (long) now));
-            int outline = Materials.argb((float) alpha, 0x1A1026);
+        var cam = mc.gameRenderer.getMainCamera();
+        org.joml.Vector3f look = cam.getLookVector(), up = cam.getUpVector(), left = cam.getLeftVector();
+        double line = (mc.font.lineHeight + 2) * CALLOUT_BASE;
+        int n = 0;
+        for (var entry : CALLOUTS.entrySet()) {
+            if (n == SHOWN.length) break;
+            Entity e = mc.level.getEntity(entry.getKey());
+            if (e == null) continue;
+            var c = entry.getValue();
+            double t = now - c.born;
+            if (calloutAlpha(t) <= 0) continue;
+            Vec3 p = e.getPosition(partial).add(0, e.getBbHeight() + .95, 0).subtract(camera);
+            double depth = p.x * look.x() + p.y * look.y() + p.z * look.z();
+            if (p.length() > CALLOUT_RANGE || depth < .1) continue;
+            // Insert by depth so the nearest name is placed first and keeps its spot.
+            int i = n++;
+            while (i > 0 && DEPTH[i - 1] > depth) {
+                SHOWN[i] = SHOWN[i - 1];
+                AT[i] = AT[i - 1];
+                DEPTH[i] = DEPTH[i - 1];
+                i--;
+            }
+            SHOWN[i] = c;
+            AT[i] = p;
+            DEPTH[i] = depth;
+        }
+        if (n == 0) return;
+        for (int i = 0; i < n; i++) {
+            Vec3 p = AT[i];
+            double d = DEPTH[i];
+            LX[i] = -(p.x * left.x() + p.y * left.y() + p.z * left.z()) / d;
+            LY[i] = (p.x * up.x() + p.y * up.y() + p.z * up.z()) / d;
+            // A little side margin so names never butt up against each other.
+            LW[i] = (mc.font.width(displayName(SHOWN[i].move)) + 12) * CALLOUT_BASE / 2 / d;
+            LH[i] = line / d;
+        }
+        LabelStack.place(LX, LY, LW, LH, n, STEPS);
+        var buffers = mc.renderBuffers().bufferSource();
+        for (int i = 0; i < n; i++) {
+            var c = SHOWN[i];
+            double t = now - c.born, lift = LabelStack.bottom(0, line, STEPS[i]);
+            Vec3 p = AT[i].add(up.x() * lift, up.y() * lift, up.z() * lift);
+            float scale = (float) (CALLOUT_BASE * calloutScale(t));
             pose.pushPose();
-            pose.translate(feet.x, feet.y + worldHeight, feet.z);
-            pose.mulPose(mc.gameRenderer.getMainCamera().rotation());
-            pose.scale((float) scale, (float) -scale, (float) scale);
-            float x = -font.width(title) / 2f;
-            font.drawInBatch8xOutline(title.getVisualOrderText(), x, 0, fg, outline, pose.last().pose(), buffers,
-                    LightTexture.FULL_BRIGHT);
+            pose.translate(p.x, p.y, p.z);
+            pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
+            pose.scale(scale, -scale, scale);
+            var text = displayName(c.move).getVisualOrderText();
+            int a = Math.max(5, (int) (calloutAlpha(t) * 255)) << 24;
+            mc.font.drawInBatch8xOutline(text, -mc.font.width(text) / 2f, 0, a | MagicFx.tint(c.move, Math.round(now)),
+                    a | (Materials.INK & 0xFFFFFF), pose.last().pose(), buffers, LightTexture.FULL_BRIGHT);
             pose.popPose();
+            SHOWN[i] = null;
+            AT[i] = null;
         }
         buffers.endBatch();
     }
 
-    private record CalloutItem(int owner, Callout callout, Entity entity) {}
+    private static final double CALLOUT_BASE = .03;
+    private static final Callout[] SHOWN = new Callout[32];
+    private static final Vec3[] AT = new Vec3[32];
+    private static final double[] DEPTH = new double[32], LX = new double[32], LY = new double[32],
+            LW = new double[32], LH = new double[32];
+    private static final int[] STEPS = new int[32];
 
-    private record StackRow(CalloutItem item, double distance) {}
+    /** Pops in with a small overshoot over 4 ticks. */
+    static double calloutScale(double t) {
+        double u = Math.clamp(t / 4, 0, 1) - 1;
+        return 1 + 2.2 * u * u * u + 1.2 * u * u;
+    }
+
+    static float calloutAlpha(double t) {
+        if (t < 0 || t >= CALLOUT_TICKS) return 0;
+        return t < CALLOUT_TICKS - 8 ? 1 : (float) ((CALLOUT_TICKS - t) / 8);
+    }
 }

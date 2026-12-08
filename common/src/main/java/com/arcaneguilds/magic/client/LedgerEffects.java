@@ -146,7 +146,7 @@ public final class LedgerEffects {
     }
 
     private static boolean projectile(MoveDef m) {
-        return FxPresets.get(m).projectileTrail();
+        return FxPresets.get(m).projectileTrail;
     }
 
     static void tickParticles(Minecraft mc) {
@@ -513,7 +513,7 @@ public final class LedgerEffects {
             if (t.phase.equals("struggle")) {
                 Vec3 mid = a.subtract(camera);
                 double r = 0.25 + 0.04 * Math.sin(age * 1.4);
-                STRUGGLE_POSE.origin(mid.x, mid.y, mid.z).identity().scale(r);
+                STRUGGLE_POSE.origin(mid.x, mid.y, mid.z).scale(r);
                 int rgb = MagicFx.tint(t.move, (long) (t.start + age));
                 MeshFx.glow(STRUGGLE_SPHERE, STRUGGLE_POSE, Materials.argb(0.75f, rgb), canvas.glow());
                 Impacts.ring(mid.x, mid.y, mid.z, 0.55 + 0.1 * Math.sin(age), 0.18, rgb, 0.8f, canvas.glow());
@@ -536,7 +536,7 @@ public final class LedgerEffects {
             var mesh = basis(
                     canvas,
                     a.subtract(camera),
-                    preset.strikeOriginZ() && t.phase.equals("strike") ? new Vec3(0, 0, 1) : dir,
+                    preset.strikeOriginZ && t.phase.equals("strike") ? new Vec3(0, 0, 1) : dir,
                     t.move);
             if (t.phase.equals("tell") && "arcaneguilds:ice_shield".equals(preset.id)
                     && owner instanceof net.minecraft.world.entity.player.Player player) {
@@ -557,7 +557,7 @@ public final class LedgerEffects {
                         "arcaneguilds:iron_rock_wall".equals(preset.id) ? 0xFFC861 : 0x5DADE2);
                 continue;
             }
-            if (t.phase.equals("tell") && preset.aimTellAtB()) {
+            if (t.phase.equals("tell") && preset.aimTellAtB) {
                 mesh = basis(canvas, t.b.subtract(camera), new Vec3(0, 0, 1), t.move);
             }
             draw(mesh, t, progress, dir.length());
@@ -597,8 +597,8 @@ public final class LedgerEffects {
         set(UPV, new Vec3(0, 1, 0));
         Seals.draw(school, c.x, c.y, c.z, N, UPV, HAND_SEAL, age, mode, canvas.seal(), canvas.sealGlow());
         var preset = FxPresets.get(t.move);
-        if (mode == Seals.Mode.FIZZLE || (!preset.groundSeal() && !preset.targetGroundSeal())) return;
-        Vec3 ground = preset.targetGroundSeal() ? t.b : owner.position();
+        if (mode == Seals.Mode.FIZZLE || (!preset.groundSeal && !preset.targetGroundSeal)) return;
+        Vec3 ground = preset.targetGroundSeal ? t.b : owner.position();
         Vec3 g = ground.add(0, .04, 0).subtract(camera);
         set(N, new Vec3(0, 1, 0));
         set(UPV, new Vec3(aim.x, 0, aim.z).lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : new Vec3(aim.x, 0, aim.z).normalize());
@@ -626,8 +626,8 @@ public final class LedgerEffects {
             set(UPV, new Vec3(0, 1, 0));
             Vec3 c = eye.add(0, -.18, .85).subtract(camera);
             Seals.draw(school, c.x, c.y, c.z, N, UPV, HAND_SEAL, elapsed, Seals.Mode.CAST, canvas.seal(), canvas.sealGlow());
-            if (preset.groundSeal() || preset.targetGroundSeal()) {
-                Vec3 g = (preset.targetGroundSeal() ? feet.add(0, 0, 3) : feet).add(0, .04, 0).subtract(camera);
+            if (preset.groundSeal || preset.targetGroundSeal) {
+                Vec3 g = (preset.targetGroundSeal ? feet.add(0, 0, 3) : feet).add(0, .04, 0).subtract(camera);
                 set(N, new Vec3(0, 1, 0));
                 set(UPV, new Vec3(0, 0, 1));
                 Seals.draw(school, g.x, g.y, g.z, N, UPV, GROUND_SEAL, elapsed, Seals.Mode.CAST, canvas.seal(), canvas.sealGlow());
@@ -683,7 +683,7 @@ public final class LedgerEffects {
             return;
         }
         if (!tell && preset.bench != null && preset.bench.draw(canvas, camera, move, feet, eye, elapsed, duration, P1, P2)) return;
-        if (preset.targetGroundSeal()) origin = feet.add(0, .04, 3);
+        if (preset.targetGroundSeal) origin = feet.add(0, .04, 3);
         if (!tell && "arcaneguilds:blumenblatt".equals(preset.id)) {
             origin = eye.add(0, -.45, 3);
             range = 2.2;
