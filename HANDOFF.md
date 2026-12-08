@@ -1,43 +1,39 @@
 # HANDOFF — Step 2.1: Data-Driven Move Engine & Four Misc Magics
 
-- **Plan reference:** `origin/claude/project-thread-hpnp8l:docs/magic/phase-2-plan.md` (§3 "Step 2.1: the move engine, then four Misc magics", Parts A, B, C + SCOPE note Dec 8 2026) & `docs/magic/research/r1-misc-magics.md`
+- **Plan reference:** `origin/claude/project-thread-hpnp8l:docs/magic/phase-2-plan.md` (§3 "Step 2.1", Parts A, B, C + Dec 8 SCOPE note) & `docs/magic/research/r1-misc-magics.md`
 - **Branch:** `magic/step-2.1-move-engine` (branched from `main` @ `3477ace`)
-- **Last agent:** Antigravity (`Gemini 4 Hydrogen (XHigh)`), 2026-12-08T14:25-06:00
+- **Last agent:** Antigravity (`Gemini 4 Hydrogen (XHigh)`), 2026-12-08T14:30-06:00
 
 ## Done
 - `39f3c75`: Initialized `magic/step-2.1-move-engine` and `HANDOFF.md`.
-- Checkpoint 1 (pending commit):
-  - Added `Elements.java` (element validation + symmetric ±25% clash window / +50% advantage matchup table), `BehaviorDef.java`, `KnownBehaviors.java`, `KnownFxPresets.java`.
-  - Extended `MoveDef.java` (with `behavior`, expanded `fx` `preset`/`seal`/`pose`, `element`, `damageType`, `signature`, `inventoryFocus`), `KitJson.java`, and `KitRules.java` (enforcing known `behavior.type`, `fx.preset`, `element`, `damage_type`, and rainbow signature rule #13).
-  - Updated all 40 existing move JSONs (`data/arcaneguilds/magic/moves/*.json`) with `behavior`, `fx.preset`, `fx.seal`, `element`, `damage_type`, and `inventory_focus` on Celestial keys.
-  - Added `ElementsTest.java` and new engine/rainbow validation tests in `KitRulesTest.java`; verified `:common:test` (96/96), `:common:checkCommonImports`, `:common:checkMagicLook`.
+- `f453dda`: Checkpoint 1 — Schema extensions (`MoveDef`, `BehaviorDef`, `Elements`, `KnownBehaviors`, `KnownFxPresets`, `KitJson`, `KitRules`) + all 40 existing move JSONs updated + `ElementsTest` / `KitRulesTest`.
+- Checkpoint 2 (pending commit):
+  - Created `com.arcaneguilds.magic.behavior.*`: `BehaviorRegistry`, `BehaviorMath`, `BehaviorContext`, `SpellBehavior`, plus all 17 reusable behavior handlers (`Projectile`, `Hitscan`, `Strike`, `Cone`, `Lane`, `Burst`, `DelayedBurst`, `Rain`, `Wall`, `Shield`, `Aura`, `Form`, `Bind`, `Dash`, `Blink`, `Summon`, `Finisher`).
+  - Added bundled classpath loader & client catalog holder in `MagicKits.java`.
+  - Refactored `Casting.java`, `MagicData.java`, `CastTargets.java`, `ModNetwork.java`, and `Wings.java` to dispatch exclusively through `MoveDef` + `BehaviorRegistry` + data parameters.
+  - Implemented Part C combat mechanics in `Casting` & `ModNetwork`: `#10` Element advantage clashes (`Elements.resolveClash`), `#11` 10-tick head-on Clash Struggles with recast power boost + `"struggle"` FX phase, `#12` trap `breakFree(ServerPlayer)` (15 Ethernano, 2s cooldown, stops holds, `"breakfree"` fx burst).
+  - Added `BehaviorMathTest.java`; `:common:test` (102/102), `:common:checkCommonImports`, `:common:checkMagicLook` pass.
 
 ## In progress
-- Checkpoint 2: Build server `magic/behavior/` registry and port `Casting.java` family-by-family without changing starter behavior.
+- Running `./gradlew clean :neoforge:runGameTestServer --no-daemon` to verify all 103 baseline NeoForge GameTests pass on the new server behavior engine.
 
 ## Next
-1. **Part A — Server behavior registry (`magic/behavior/`):**
-   - Create `BehaviorRegistry`, `SpellBehavior`, `BehaviorContext` + reusable behavior handlers (`projectile`, `hitscan`, `strike`, `cone`, `lane`, `burst`, `delayed_burst`, `rain`, `wall`, `shield`, `aura`, `form`, `bind`, `dash`, `blink`, `summon`, `finisher`).
-   - Add behavior math unit tests verifying every ID in `KnownBehaviors.ALL` is registered.
-   - Refactor `Casting.java` to dispatch through `MoveDef` & `BehaviorRegistry` instead of `if (m == Move.X)` chains; verify `:neoforge:runGameTestServer` passes all 103 baseline GameTests.
-2. **Part C — Four Combat Feel features:**
-   - Element advantage (`Elements.resolveClash`) + head-on 10-tick clash struggles (`struggle` fx phase, 3-tick hit pause, seal flare, recast boosts) in `Casting.advanceShots`.
-   - Jump break-free from traps (`15` Ethernano, `2 s` cooldown, `breakfree` fx burst, mobs can't break free, stops DoT holds).
-3. **Part A — Client preset registry & `Move.java` removal:**
-   - Build bundled + synced `KitCatalog` access for clients/JUnit, FX preset registry (`magic/client/`), decouple `School.java` from `Move`, delete `Move.java`, preserve `ModRegistry.FOCI` and 0.8.5 saves.
-4. **Part B — Four Misc Magics (`high_speed`, `teleport`, `titan`, `sensory_link`):**
-   - Write VFX spec rows (`docs/magic/vfx-specs-phase-2.md`), 4 school JSONs, 8 move JSONs, SVG circles, `seals.png` tiles + Ledger strips, `en_us.json`, sounds, presets, and GameTests.
-5. **Final verification:** Full `./gradlew clean build :neoforge:runGameTestServer --no-daemon` + CI run across both loaders.
+1. **Part A — Client preset registry, `Move.java` removal, & jump Break-Free input:**
+   - Sync `KitCatalog` on login & `/reload` via `ModNetwork.CatalogSync` -> `ClientPayloads`.
+   - Extract FX presets (`FxPresets.java`), wire `LedgerEffects`, `MagicFx`, `ImpactFx`, `CastFx`, `PlayerFormLayer`, `SoundStacks`, `SpellHud`, `MagicChoiceScreen`, `LookBench`, `AutoBench`, and `PracticeArena` strictly to `MoveDef` / `KitCatalog` + send `break_free` on jump when pinned.
+   - Decouple `School.java` from `Move`, preserve explicit `ModRegistry.FOCI` list for 0.8.x save compatibility, and delete `Move.java`.
+2. **Part B — Four Misc Magics (`high_speed`, `teleport`, `titan`, `sensory_link`):**
+   - Author VFX spec rows (`docs/magic/vfx-specs-phase-2.md`), 4 school JSONs, 8 move JSONs, SVG circles, `seals.png` extensions + Ledger strips, `en_us.json`, sound stacks, FX presets, balance sheet + Practice Arena updates, and GameTests for all 8 moves + Part C combat mechanics.
+3. **Final verification:** `./gradlew clean build :neoforge:runGameTestServer --no-daemon` + CI green on both loaders (`build`, `gametest`, `bench (fabric)`, `bench (neoforge)`).
 
 ## Tests
-- `:common:test`: 96/96 passed (`2026-12-08`)
+- `:common:test`: 102/102 passed (`2026-12-08`)
 - `:common:checkCommonImports`: passed (`2026-12-08`)
 - `:common:checkMagicLook`: passed (`2026-12-08`)
-- NeoForge GameTests: baseline `103/103` from `3477ace` (re-running after Checkpoint 2 server refactor).
+- `:neoforge:runGameTestServer`: queued next.
 
 ## Decisions and open questions
-- Followed Evan's Dec 8 SCOPE update: Phase 2 implements ONLY the magic system (no quests/trials/NPCs/content); Step 2.1 scope itself is unchanged.
-- `KnownBehaviors` and `KnownFxPresets` live in `common/.../magic/kit/` without client imports so `KitRules` validates on dedicated servers, integrated clients, and JUnit cleanly.
+- Part C combat mechanics (Elements, Struggle, Break Free) are live on server; client `"break_free"` jump trigger + `"struggle"`/`"breakfree"` FX rendering arrive in Checkpoint 3.
 
 ## How to run
 ```bash

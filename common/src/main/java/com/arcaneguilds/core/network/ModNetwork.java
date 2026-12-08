@@ -117,6 +117,7 @@ public final class ModNetwork {
                                         case "leave_try" -> PracticeArena.leave(p);
                                         case "state" -> send(p, false, true);
                                         case "claim" -> claim(p);
+                                        case "break_free" -> Casting.breakFree(p);
                                         case "start", "start1", "start2", "release", "release1", "release2",
                                                 "cancel", "exit" -> {
                                             if (m.revision == d.revision)
@@ -146,15 +147,16 @@ public final class ModNetwork {
      * (Celestial Spirit) work from anywhere in the player's inventory.
      */
     public static boolean owns(ServerPlayer p, Move m) {
-        var def = m.def();
-        java.util.List<String> items =
-                def != null && def.needsItem()
-                        ? def.requiresItems()
-                        : m.focus.isEmpty() ? java.util.List.of() : java.util.List.of(ArcaneGuilds.MODID + ":" + m.focus);
+        return owns(p, m == null ? null : m.def());
+    }
+
+    public static boolean owns(ServerPlayer p, com.arcaneguilds.magic.kit.MoveDef def) {
+        if (def == null) return false;
+        java.util.List<String> items = def.requiresItems();
         if (items.isEmpty()) return true;
         int rev = Casting.state(p).revision;
         boolean practicing = PracticeArena.active(p);
-        if (m.inventoryFocus()) {
+        if (def.inventoryFocus()) {
             var inv = p.getInventory();
             for (int slot = 0; slot < inv.getContainerSize(); slot++)
                 if (matchesFocus(p, inv.getItem(slot), items, rev, practicing)) return true;
@@ -212,6 +214,8 @@ public final class ModNetwork {
                 "cooldown",
                 (int) Math.clamp(d.ready - p.server.overworld().getGameTime(), 0L, 1000L));
         t.putBoolean("spent", Casting.finisherSpent(p));
+        t.putBoolean("pinned", Casting.isPinned(p));
+        t.putInt("break_free_cd", Casting.breakFreeCooldown(p));
         // The two spell slots: move id, cost, cooldown left and its full length (for the sweep).
         long time = p.server.overworld().getGameTime();
         Move first = Casting.slotMove(d, 1);
