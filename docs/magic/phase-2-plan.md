@@ -167,6 +167,8 @@ Evan (Dec 8 2026): before any Phase 2 work, every Phase 1 move must behave the w
 - Storm Mail weakens enemy spells as well as vanilla projectiles; Satan Soul and Lizardman apply their damage cut.
 - Traps (Purple Net, Water Lock, Gravity Change) really hold players and mobs for their duration.
 
+- Ledger text must be readable (Evan, Dec 8 19:29: "near illegible"). `MagicChoiceScreen` stays as the first-join pick screen after step 2.5. First add a bench scene that screenshots it at GUI scales 2, 3 and 4 and in the compact layout, then fix the cause. Suspects from the code: the wrapped help text in `render` is not measured, so it can run into the "Cast [R]" line and the Tell/Move/Result art (the `by > ty + 22` check only counts the move lines); text drawn over the scaled 480×256 `magnolia.png`; any menu blur drawn over the text. Rules: no text over art or other text, ink 0xff38271d (or darker) on the plain parchment only, measure wrapped text with `font.split`, and the step 2.5 player menu follows the same rules.
+
 **Split:** Claude writes the per-move expected-behaviour checklist (`docs/magic/research/phase1-behaviour-checklist.md`). Gemini fixes the code and adds one GameTest per move in batch `behaviour` (wall blocks a test arrow and a test spell; trap target does not move; spell does not pass a wall).
 
 **Done when:** every move in the checklist has a passing GameTest on both loaders, CI green, bench frames reviewed. Ships as 0.8.6 with Evan's or Brad's yes.
