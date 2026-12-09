@@ -52,4 +52,22 @@ public final class NeoClient {
     public static void hand(RenderHandEvent e) {
         LedgerEffects.hands(e.getHand(), e.getPoseStack(), e.getMultiBufferSource());
     }
+
+    @SubscribeEvent
+    public static void hideHearts(RenderGuiLayerEvent.Pre e) {
+        if (!net.neoforged.neoforge.client.gui.VanillaGuiLayers.PLAYER_HEALTH.equals(e.getName())
+                || !ClientEvents.shouldHideVanillaHearts()) return;
+        e.setCanceled(true);
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.player == null) return;
+        int absorption = net.minecraft.util.Mth.ceil(mc.player.getAbsorptionAmount());
+        if (absorption > 0) {
+            int rows = net.minecraft.util.Mth.ceil(absorption / 20.0f);
+            int rowHeight = Math.max(10 - (rows - 2), 3);
+            int x = e.getGuiGraphics().guiWidth() / 2 - 91;
+            int y = e.getGuiGraphics().guiHeight() - mc.gui.leftHeight;
+            ClientEvents.drawAbsorptionHearts(e.getGuiGraphics(), mc.player, x, y, rowHeight, absorption);
+            mc.gui.leftHeight += (rows - 1) * rowHeight + 10;
+        }
+    }
 }

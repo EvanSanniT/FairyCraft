@@ -50,7 +50,7 @@ final class AutoBench {
     private static float lockedYaw, lockedPitch;
     private static int ledgerStep = -1, ledgerWait, savedGuiScale;
 
-    private static final int[] LEDGER_SCALES = {2, 2, 3, 4, 4, 2, 3, 4};
+    private static final int[] LEDGER_SCALES = {2, 2, 3, 4, 4, 2, 3, 4, 2, 2};
     private static final String[] LEDGER_FILES = {
         "ledger-scale2-empty.png",
         "ledger-scale2-fire.png",
@@ -59,7 +59,9 @@ final class AutoBench {
         "ledger-scale4-compact-details.png",
         "ledger-scale2-hover.png",
         "ledger-scale3-hover.png",
-        "ledger-scale4-hover.png"
+        "ledger-scale4-hover.png",
+        "ledger-stat-sword.png",
+        "ledger-stat-titan.png"
     };
 
     private AutoBench() {}
@@ -202,13 +204,22 @@ final class AutoBench {
             // Hide the bench's own chat lines so the frame shows only the HUD a player sees.
             mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
             server(mc, "gamemode survival @a");
+            var demonStats = com.arcaneguilds.magic.progress.Stats.allocateAuto(
+                    63, com.arcaneguilds.magic.progress.Stats.weightsFor(com.arcaneguilds.magic.School.DEMON),
+                    com.arcaneguilds.magic.MagicKits.stats());
+            double demonHp = com.arcaneguilds.magic.progress.Stats.maxHealth(
+                    true, demonStats.get(com.arcaneguilds.magic.progress.Stat.HEALTH),
+                    com.arcaneguilds.magic.Power.config(), com.arcaneguilds.magic.MagicKits.stats());
+            float demonMaxMana = com.arcaneguilds.magic.progress.Stats.maxMana(
+                    true, demonStats.get(com.arcaneguilds.magic.progress.Stat.ETHERNANO),
+                    com.arcaneguilds.magic.Power.config(), com.arcaneguilds.magic.MagicKits.stats());
             var srv = mc.getSingleplayerServer();
             if (srv != null) {
                 srv.execute(() -> {
                     for (var sp : srv.getPlayerList().getPlayers()) {
                         var attr = sp.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
-                        if (attr != null) attr.setBaseValue(100.0);
-                        sp.setHealth(100f);
+                        if (attr != null) attr.setBaseValue(demonHp);
+                        sp.setHealth((float) demonHp);
                     }
                 });
             }
@@ -217,9 +228,12 @@ final class AutoBench {
             state.putInt("level", 63);
             state.putInt("prestige", 2);
             state.putFloat("xp_frac", 0.65f);
+            var statsTag = new net.minecraft.nbt.CompoundTag();
+            for (var e : demonStats.entrySet()) statsTag.putInt(e.getKey().id, e.getValue());
+            state.put("stats", statsTag);
             state.putInt("jewel", 120);
-            state.putFloat("mana", 38);
-            state.putFloat("max", 100);
+            state.putFloat("mana", Math.min(38f, demonMaxMana));
+            state.putFloat("max", demonMaxMana);
             state.putInt("cooldown", 160); // counts down through the captures, so the sweep shows
             ClientPayloads.state = state;
             ClientPayloads.syncedAt = mc.level.getGameTime();
@@ -332,12 +346,17 @@ final class AutoBench {
     private static void runLedger(Minecraft mc) {
         if (!ledgerSetup) {
             int scale = LEDGER_SCALES[ledgerStep];
-            var school = ledgerStep == 0 ? null : com.arcaneguilds.magic.School.FIRE;
+            var school = switch (ledgerStep) {
+                case 0 -> null;
+                case 8 -> com.arcaneguilds.magic.School.SWORD_MAGIC;
+                case 9 -> com.arcaneguilds.magic.School.TITAN;
+                default -> com.arcaneguilds.magic.School.FIRE;
+            };
             boolean stats = ledgerStep != 0 && ledgerStep != 3;
             var page = ledgerStep == 4 || ledgerStep == 7
                     ? MagicChoiceScreen.Page.DETAILS
                     : MagicChoiceScreen.Page.BROWSE;
-            int hoverSlot = ledgerStep >= 5 ? 0 : -1;
+            int hoverSlot = ledgerStep >= 5 && ledgerStep <= 7 ? 0 : -1;
             mc.options.guiScale().set(scale);
             mc.resizeDisplay();
             mc.setScreen(MagicChoiceScreen.benchPreview(school, stats, page, hoverSlot));

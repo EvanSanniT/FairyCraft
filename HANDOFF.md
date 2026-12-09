@@ -1,10 +1,10 @@
 # HANDOFF: Step 2.4, the seven stats (ships in 0.8.10)
 
-Status: **in progress (Checkpoint 2 complete)**. Spec by Claude, code by Antigravity. Branched from the step 2.3 branch (PR 57, waiting on Evan's merge yes,
+Status: **in progress (Checkpoint 3 visual + UI implementation complete, running Fabric AutoBench & CI)**. Spec by Claude, code by Antigravity. Branched from the step 2.3 branch (PR 57, waiting on Evan's merge yes,
 on top of PR 56). Once both are on main, merge main into this branch (no rebase). Read AGENTS.md first; push WIP checkpoints often.
 Scope: magic system only.
 
-- **Last agent:** Antigravity — 2026-12-09 (Checkpoint 2: stat effects wired into `Power`, `Casting`, `CommonEvents`, `Progression`, `ModNetwork`, `/fc stats` commands, cast-time Magic Power snapshotting so clashes/sweeps stay consistent, and `Step24Tests` GameTests — all 115 JUnit + 134 GameTests passing)
+- **Last agent:** Antigravity — 2026-12-09 (Checkpoint 3: added vanilla heart hiding on Fabric `HudHeartMixin` and NeoForge `NeoClient`, reusable `StatShapeWidget` radar chart on Ledger school page + 3-school `AutoBench` shots, and compact 7-stat grid with hover `Stats.describe` tooltips on side HUD; all builds, checks, JUnit & GameTests passing; starting Fabric AutoBench visual check)
 
 ## Done
 - **Checkpoint 1 (`ae574e8`):**
@@ -13,19 +13,24 @@ Scope: magic system only.
   - Updated `SchoolDef`, `KitJson`, `MagicKits`, `KitCatalogNbt`, `ModNetwork`, and `ClientPayloads` to load and sync `stats.json` and per-school weights.
   - Updated `MagicData` (`SCHEMA = 5`) with `StatProfile` (`points`, `manual`, `unspent`), schema `<= 4 -> 5` migration from level/school, dynamic `maxMana()`, and stat recomputation on `bind`/`unbind`.
   - Added `StatsTest` and updated `MagicPersistenceTest` and `StarterBalanceSheetTest`.
-- **Checkpoint 2:**
+- **Checkpoint 2 (`a3b0349`):**
   - Wired Health (`MAGE_HEALTH_ID`, cap 400 HP), Speed (`MAGE_SPEED_ID`, cap +25%, plus `Stats.speed(Player)` hook), Strength (+1%/pt fist & form melee), Magic Power (+0.75%/pt spell damage via `Power.applySpellScale` with cast-time snapshot so clash/struggle math keeps raw move damage and multi-target sweeps don't shift mid-cast), Defense (-0.3%/pt linear to 100 then smooth diminishing to 60% cap, after mob halving), Ethernano (+1 max mana, cap 400), and Focus (+1%/pt regen, -0.3%/pt wind-up capped at -30%) across `Power`, `Casting`, and `CommonEvents`.
   - Wired auto-allocation recomputation in `Progression` / `ModNetwork` reload, `"stats"` sync payload, and `/fc stats get|set` op commands in `ModCommands`.
   - Added `neoforge/src/main/java/com/arcaneguilds/neoforge/test/Step24Tests.java`.
+- **Checkpoint 3:**
+  - Hid vanilla health hearts for chosen mages while keeping absorption hearts and armor bar cleanly stacked on both Fabric (`HudHeartMixin` + `HudHeartInvoker`) and NeoForge (`NeoClient.hideHearts` via `RenderGuiLayerEvent.Pre` on `VanillaGuiLayers.PLAYER_HEALTH`).
+  - Added reusable 7-axis `StatShapeWidget` radar chart on the Magnolia Guild Ledger school pane (`MagicChoiceScreen`) and added `ledger-stat-sword.png` + `ledger-stat-titan.png` alongside `ledger-scale2-fire.png` in `AutoBench`.
+  - Added compact 2-column 7-stat readout right under the XP bar in `ClientEvents` (sized inside the parchment box) with hover `Stats.describe` tooltips.
 
 ## In progress
-- **Checkpoint 3:** Hide vanilla hearts for chosen mages (keeping armor + absorption) on both Fabric and NeoForge, build `StatShapeWidget` + Ledger school page & 3-school bench captures, add compact 7-stat list & hover tooltips to the HUD side panel, verify visually & check CI.
+- Running `:fabric:runBenchClient` locally to inspect the regenerated HUD & 3-school `StatShapeWidget` Ledger screenshots, and waiting on GitHub Actions CI (`build`, `gametest`, `bench (fabric)`, `bench (neoforge)`).
 
 ## Next
-- Implement vanilla heart hiding (`HudHeartMixin` on Fabric + `NeoClient` GUI layer hook on NeoForge), `StatShapeWidget` + `MagicChoiceScreen` school page integration, `ClientEvents` side HUD 7-stat grid & hover tooltips, `AutoBench` updates for `hud` + 3-school `StatShapeWidget` screenshots, `.github/workflows/ci.yml` sheet updates, and visual/CI verification.
+- Visually inspect `hud/hero-day-impact.png` (confirm vanilla hearts hidden + 7-stat list fits cleanly), `ledger/ledger-scale2-fire.png`, `ledger/ledger-scale4-compact-details.png`, `ledger/ledger-stat-sword.png`, and `ledger/ledger-stat-titan.png`, plus `budget.txt` / `formcost.txt`.
+- Fix any visual spacing tweaks if needed, verify all 4 GitHub Actions CI jobs pass on final commit, and report Step 2.4 with `AGENTS.md` §7 template.
 
 ## Tests
-- Checkpoint 2 (`clean build :common:checkCommonImports :common:checkMagicLook :neoforge:runGameTestServer --no-daemon`): `BUILD SUCCESSFUL in 18s`, `23` JUnit suites (`115/115` tests, `0` skipped/failed/errored), NeoForge GameTests `All 134 required tests passed :)`.
+- Checkpoint 3 (`clean build :common:checkCommonImports :common:checkMagicLook :neoforge:runGameTestServer --no-daemon`): `BUILD SUCCESSFUL in 20s`, `23` JUnit suites (`115/115` tests, `0` skipped/failed/errored), NeoForge GameTests `All 134 required tests passed :)`.
 
 ## Rules (Evan)
 - Seven stats: **Strength, Health, Defense, Ethernano, Magic Power, Focus, Speed** (Speed added for Brad's dodge work).

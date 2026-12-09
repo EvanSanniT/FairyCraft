@@ -145,6 +145,37 @@ public final class ClientEvents {
                 !ClientPayloads.state.getString("school").isEmpty());
     }
 
+    /** Renders only vanilla absorption hearts for NeoForge when {@code PLAYER_HEALTH} is canceled. */
+    public static void drawAbsorptionHearts(
+            GuiGraphics g,
+            net.minecraft.world.entity.player.Player player,
+            int xLeft,
+            int yBase,
+            int rowHeight,
+            int absorption) {
+        if (absorption <= 0) return;
+        boolean hc = player.level().getLevelData().isHardcore();
+        var container = net.minecraft.resources.ResourceLocation.withDefaultNamespace(
+                hc ? "hud/heart/container_hardcore" : "hud/heart/container");
+        var full = net.minecraft.resources.ResourceLocation.withDefaultNamespace(
+                hc ? "hud/heart/absorbing_hardcore_full" : "hud/heart/absorbing_full");
+        var half = net.minecraft.resources.ResourceLocation.withDefaultNamespace(
+                hc ? "hud/heart/absorbing_hardcore_half" : "hud/heart/absorbing_half");
+        int hearts = net.minecraft.util.Mth.ceil(absorption / 2.0);
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        for (int i = hearts - 1; i >= 0; i--) {
+            int row = i / 10;
+            int col = i % 10;
+            int hx = xLeft + col * 8;
+            int hy = yBase - row * rowHeight;
+            g.blitSprite(container, hx, hy, 9, 9);
+            int val = i * 2;
+            if (val + 1 < absorption) g.blitSprite(full, hx, hy, 9, 9);
+            else if (val + 1 == absorption) g.blitSprite(half, hx, hy, 9, 9);
+        }
+        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
+    }
+
     static void draw(GuiGraphics g) {
         var mc = Minecraft.getInstance();
         var s = ClientPayloads.state;
@@ -204,14 +235,28 @@ public final class ClientEvents {
         String hpText = "HP " + Math.round(mc.player.getHealth()) + " / " + Math.round(mc.player.getMaxHealth());
         String manaText = "Ethernano " + (int) s.getFloat("mana") + "/" + (int) s.getFloat("max");
         int lvlW = 12 + f.width(rankBadge + "   " + jewelText);
+        var allStats = com.arcaneguilds.magic.progress.Stat.values();
+        int[] statVals = new int[allStats.length];
+        int maxColW = 0;
+        boolean showStats = school != null;
+        if (showStats) {
+            for (int i = 0; i < allStats.length; i++) {
+                statVals[i] = ClientPayloads.syncedStat(allStats[i]);
+                maxColW = Math.max(maxColW, f.width(allStats[i].shortName + " " + statVals[i]));
+            }
+        }
+        int colGap = 10;
+        int statsLineW = showStats ? maxColW * 2 + colGap : 0;
+        int statsH = showStats ? 38 : 0;
         int w = Math.max(132, Math.max(
-                Math.max(f.width(titleComp), lvlW),
+                Math.max(f.width(titleComp), Math.max(lvlW, statsLineW)),
                 Math.max(f.width(action), Math.max(f.width(hpText), f.width(manaText)))) + 12);
         int x = 6, y = g.guiHeight() / 4;
+        int boxH = 79 + statsH;
         // The spell slots, cooldowns and Ethernano bar sit right of the hotbar (SpellHud).
         SpellHud.draw(g, school, slots, cds, totals, costs, usable, s.getFloat("mana"), s.getFloat("max"), keys);
-        g.fill(x, y, x + w, y + 79, 0x76221918);
-        g.fill(x, y, x + 2, y + 79, 0xffbe9553);
+        g.fill(x, y, x + w, y + boxH, 0x76221918);
+        g.fill(x, y, x + 2, y + boxH, 0xffbe9553);
         g.drawString(f, titleComp, x + 6, y + 4, 0xfff5ddaf);
         // Side-panel rank badge (ink-backed chip in rank color) + level/prestige + Jewel count.
         g.fill(x + 6, y + 15, x + 15, y + 25, 0xff1d1514);
@@ -220,6 +265,35 @@ public final class ClientEvents {
         g.drawString(f, rankBadge + "   " + jewelText, x + 18, y + 16, rank.color);
         g.fill(x + 6, y + 26, x + w - 6, y + 28, 0x90454950);
         g.fill(x + 6, y + 26, x + 6 + (int) ((w - 12) * xpFrac), y + 28, rank.color);
+
+        com.arcaneguilds.magic.progress.Stat hoveredStat = null;
+        int hoveredVal = 0;
+        int mx = -1, my = -1;
+        if (showStats) {
+            boolean cursorFree = mc.screen != null || !mc.mouseHandler.isMouseGrabbed();
+            if (cursorFree) {
+                mx = (int) (mc.mouseHandler.xpos() * g.guiWidth() / Math.max(1, mc.getWindow().getScreenWidth()));
+                my = (int) (mc.mouseHandler.ypos() * g.guiHeight() / Math.max(1, mc.getWindow().getScreenHeight()));
+            }
+            int colW = Math.max(maxColW, (w - 12 - colGap) / 2);
+            for (int i = 0; i < allStats.length; i++) {
+                int col = i & 1;
+                int row = i >> 1;
+                int sx = x + 6 + col * (colW + colGap);
+                int sy = y + 31 + row * 9;
+                boolean hover = cursorFree && mx >= sx - 1 && mx <= sx + colW && my >= sy && my <= sy + 8;
+                if (hover) {
+                    g.fill(sx - 1, sy, sx + colW, sy + 8, 0x44f5ddaf);
+                    hoveredStat = allStats[i];
+                    hoveredVal = statVals[i];
+                }
+                g.drawString(f, allStats[i].shortName, sx, sy, allStats[i].color, false);
+                String numStr = Integer.toString(statVals[i]);
+                g.drawString(f, numStr, sx + colW - f.width(numStr), sy, 0xfff3e8cc, false);
+            }
+        }
+
+        int syOff = y + statsH;
         float hpRatio = Math.clamp(mc.player.getHealth() / Math.max(1f, mc.player.getMaxHealth()), 0f, 1f);
         boolean lowHp = hpRatio > 0f && hpRatio < 0.25f;
         float pulse = lowHp && !LedgerEffects.low()
@@ -227,17 +301,24 @@ public final class ClientEvents {
                 : (lowHp ? 1.0f : 0.0f);
         int hpTextColor = lowHp ? (pulse > 0.5f ? 0xffff4545 : 0xffff9e9e) : 0xffffb3b3;
         int hpBarColor = lowHp ? (pulse > 0.5f ? 0xffff2e2e : 0xffcc3535) : 0xffd95656;
-        g.drawString(f, hpText, x + 6, y + 32, hpTextColor);
-        g.fill(x + 6, y + 42, x + w - 6, y + 44, 0x90454950);
-        g.fill(x + 6, y + 42, x + 6 + (int) ((w - 12) * hpRatio), y + 44, hpBarColor);
-        g.drawString(f, manaText, x + 6, y + 47, 0xffa6e5ec);
-        g.fill(x + 6, y + 57, x + w - 6, y + 59, 0x90454950);
+        g.drawString(f, hpText, x + 6, syOff + 32, hpTextColor);
+        g.fill(x + 6, syOff + 42, x + w - 6, syOff + 44, 0x90454950);
+        g.fill(x + 6, syOff + 42, x + 6 + (int) ((w - 12) * hpRatio), syOff + 44, hpBarColor);
+        g.drawString(f, manaText, x + 6, syOff + 47, 0xffa6e5ec);
+        g.fill(x + 6, syOff + 57, x + w - 6, syOff + 59, 0x90454950);
         float manaRatio = Math.clamp(s.getFloat("mana") / Math.max(1f, s.getFloat("max")), 0f, 1f);
-        g.fill(x + 6, y + 57, x + 6 + (int) ((w - 12) * manaRatio), y + 59, 0xff6fc4d7);
-        g.drawString(f, action, x + 6, y + 62, 0xfff3e8cc);
+        g.fill(x + 6, syOff + 57, x + 6 + (int) ((w - 12) * manaRatio), syOff + 59, 0xff6fc4d7);
+        g.drawString(f, action, x + 6, syOff + 62, 0xfff3e8cc);
         if (cd > 0
                 && !(school == School.DEMON && inSatanSoul))
-            g.drawString(f, "Recovering " + ((cd + 19) / 20) + "s", x + 6, y + 71, 0xffebba87);
+            g.drawString(f, "Recovering " + ((cd + 19) / 20) + "s", x + 6, syOff + 71, 0xffebba87);
+        if (hoveredStat != null) {
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 260);
+            g.renderTooltip(f, net.minecraft.network.chat.Component.literal(
+                    com.arcaneguilds.magic.progress.Stats.describe(hoveredStat, hoveredVal)), mx, my);
+            g.pose().popPose();
+        }
         long popUntil = ClientPayloads.ownRankPopUntil();
         if (popUntil > mc.level.getGameTime()) {
             var popRank = ClientPayloads.ownRankPopRank();

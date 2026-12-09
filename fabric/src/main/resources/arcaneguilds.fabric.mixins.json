@@ -16,6 +16,8 @@
     "FormArmMixin",
     "FormGripMixin",
     "HandMixin",
+    "HudHeartInvoker",
+    "HudHeartMixin",
     "CameraShakeMixin",
     "CastPoseMixin"
   ],
