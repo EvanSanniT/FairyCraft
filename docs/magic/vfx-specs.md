@@ -6,6 +6,8 @@ The visual, timing and sound spec for all 40 starting moves (20 schools × 2). R
 
 **Inspired by:** the Fairy Tail idea behind the move, in one line. It tells you what the spell *does* and its basic shape, not a scene to copy.
 
+**Wall sizes (Evan, 2026-12-09):** every defensive wall or shield (Ice-Make: Shield, Iron Rock Wall, Solid Script: Guard, Dark Écriture: Reflection, X Formation) uses Ice-Make: Shield's size and is solid: a tap makes a wall 2 blocks wide, holding the cast 9 ticks makes one 3.2 wide, and every wall is 2 tall and stands 1.8 blocks in front of the caster. Ice, Reflection and X Formation float with their bottom 0.25 above the ground; Iron Rock Wall and Solid Script: Guard stand on the floor. The shared numbers live in `IceGuard`; each move keeps its own look, life and hit count.
+
 **Look:** every solid shape in this file (lances, spheres, blades, walls, waves, summons, forms) is a `MeshFx` low-poly mesh with two-tone cel shading, an ink outline and glow parts, in the style of the *Nightmare's Fairy Tail* reference ([style guide](visual-style-guide.md) section 1). Particles are square pixel sprites. Heavy impacts add a hit pause, debris and a ground mark. Every cast plays a `CastPoses` pose.
 
 ---
@@ -91,7 +93,7 @@ The visual, timing and sound spec for all 40 starting moves (20 schools × 2). R
 
 **Iron Rock Wall** (slot 2, defensive)
 - Inspired by: rock slabs rise from the ground to block attacks.
-- Beats: C 3 (ground circle where the wall will be) / W 4 (a ground crack line traces the 5×3 footprint) / R 4 (the wall rises from the ground with dust and a camera shake within 6 blocks) / T 120 (a MeshFx stone wall with ore-glint seams and a server-side hitbox, never real blocks; it cracks as it nears expiry) / I 10 (they crumble downward into dust).
+- Beats: C 3 (ground circle where the wall will be) / W tap 0 or hold 9 (a ground crack line traces the footprint: 2 wide on tap, 3.2 on hold) / R 4 (the wall, 2 tall, rises from the ground with dust and a camera shake within 6 blocks) / T 120 (a MeshFx stone wall with ore-glint seams and a server-side hitbox, never real blocks; it cracks as it nears expiry) / I 10 (they crumble downward into dust).
 - Sound: rise `block.stone.place` ×3 staggered + `block.anvil.land` p0.6 quiet; crumble `block.stone.break` p0.7.
 - Looks right when: the wall rises rather than popping in, blocks projectiles, and crumbles at the end without leaving any blocks.
 
@@ -189,7 +191,7 @@ The visual, timing and sound spec for all 40 starting moves (20 schools × 2). R
 
 **Solid Script: Guard** (slot 2, defensive)
 - Inspired by: a barrier made from the word GUARD.
-- Beats: C 2 / W 4 (GUARD is written in large letters) / R 2 (the letters solidify into a glowing wall) / T 100 (translucent `letter_wall` blocks with GUARD on them, which pulse when hit) / I 8 (the letters break apart into floating glyph particles).
+- Beats: C 2 / W tap 0 or hold 9 (GUARD is written in large letters; a footprint line shows the width) / R 2 (the letters solidify into a glowing wall standing on the floor, 2 wide on tap, 3.2 on hold, 2 tall) / T 100 (translucent `letter_wall` blocks with GUARD on them, which pulse when hit) / I 8 (the letters break apart into floating glyph particles).
 - Sound: write `item.book.page_turn` ×3; solidify `block.glass.place` p1.4; hit `block.amethyst_block.hit`; end `block.enchantment_table.use` reversed feel (p0.6).
 - Looks right when: the barrier visibly says GUARD and blocks shots.
 
@@ -203,7 +205,7 @@ The visual, timing and sound spec for all 40 starting moves (20 schools × 2). R
 
 **Dark Écriture: Reflection** (slot 2, defensive)
 - Inspired by: a rune placed in front of Freed sends an attack back at its caster.
-- Beats: C 2 / W 2 (a fast rune scrawl in front) / R 1 (a flat rune plane appears) / T 40 (the rune glows; when a projectile or spell hits it, the rune flares and sends the attack back along its path, recolored purple) / I 6 (it fades or shatters after reflecting).
+- Beats: C 2 / W tap 0 or hold 9 (a fast rune scrawl in front, over a faint pane outline) / R 1 (a flat rune plane appears, 2 wide on tap, 3.2 on hold, 2 tall, floating like the ice wall) / T 40 (the rune glows; when a projectile or spell hits it, the rune flares and sends the attack back along its path, recolored purple) / I 6 (it fades or shatters after reflecting).
 - Sound: place `block.enchantment_table.use` p1.6; reflect `entity.shulker.shoot` + `block.amethyst_block.hit` p1.6; fade `block.amethyst_block.chime` p0.8.
 - Looks right when: the rune plane is visible, and a reflected shot clearly turns around.
 
@@ -231,7 +233,7 @@ The visual, timing and sound spec for all 40 starting moves (20 schools × 2). R
 
 **X Formation** (slot 2, defensive)
 - Inspired by: his dolls form an X around him to block attacks.
-- Beats: C 2 / W 3 (the dolls rush into position) / R 2 (the dolls lock into an X shape in front, linked by soul-light lines) / T 80 (the X shield glows; hits make the dolls jitter and spark) / I 6 (the dolls scatter back to orbit).
+- Beats: C 2 / W tap 0 or hold 9 (the dolls rush into position over a faint pane outline) / R 2 (the dolls lock into an X shape in front, linked by soul-light lines, spanning a solid wall 2 wide on tap, 3.2 on hold, 2 tall) / T 80 (the X shield glows; hits make the dolls jitter and spark) / I 6 (the dolls scatter back to orbit).
 - Sound: form `block.wood.hit` ×4 + `entity.vex.ambient`; hit `block.chain.hit`; end `entity.vex.ambient` p1.4.
 - Looks right when: an X made of dolls is clearly visible and blocks attacks.
 

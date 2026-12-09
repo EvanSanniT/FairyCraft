@@ -49,7 +49,7 @@ public final class ModRegistry {
                                             .updateInterval(20)
                                             .build("ice_wall"));
 
-    /** The solid, invisible columns of an Iron Rock Wall: 3 blocks tall (step 1.3). */
+    /** The solid, invisible columns of the grounded walls (Iron Rock Wall, Solid Script: Guard): 2 blocks tall, like the ice wall. */
     public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.magic.IceWallPart>>
             ROCK_WALL =
                     ENTITIES.register(

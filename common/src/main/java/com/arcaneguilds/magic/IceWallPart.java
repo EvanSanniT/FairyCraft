@@ -48,25 +48,13 @@ public final class IceWallPart extends Entity {
 
     /** Raises the solid columns for a wall; the caller discards them when it ends. */
     static List<IceWallPart> raise(ServerLevel level, IceGuard wall) {
-        var parts = new ArrayList<IceWallPart>();
-        for (Vec3 at : columns(wall)) {
-            var part = new IceWallPart(ModRegistry.ICE_WALL.get(), level);
-            part.moveTo(at.x, at.y, at.z, 0, 0);
-            if (level.addFreshEntity(part)) parts.add(part);
-        }
-        return parts;
+        return raise(level, ModRegistry.ICE_WALL.get(), wall);
     }
 
-    /**
-     * Raises the solid columns of any upright magic wall {@code 2 * radius} wide whose bottom
-     * centre is {@code base}, facing {@code normal} (Iron Rock Wall uses the 3-tall type).
-     */
-    static List<IceWallPart> raise(ServerLevel level, EntityType<IceWallPart> type, Vec3 base, Vec3 normal,
-                                   double radius) {
-        Vec3 side = new Vec3(-normal.z, 0, normal.x);
+    /** Raises the solid columns of {@code type} (both types are 2 blocks tall) for a wall. */
+    static List<IceWallPart> raise(ServerLevel level, EntityType<IceWallPart> type, IceGuard wall) {
         var parts = new ArrayList<IceWallPart>();
-        for (double x : SpellGeometry.columnOffsets(radius, SIZE, STEP)) {
-            Vec3 at = base.add(side.scale(x));
+        for (Vec3 at : columns(wall)) {
             var part = new IceWallPart(type, level);
             part.moveTo(at.x, at.y, at.z, 0, 0);
             if (level.addFreshEntity(part)) parts.add(part);

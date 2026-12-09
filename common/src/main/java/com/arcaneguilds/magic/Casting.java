@@ -25,6 +25,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -312,7 +313,8 @@ public final class Casting {
     public static final float SHIELD_DRAIN = 0, SHIELD_HIT_COST = 0;
     public static final int SHIELD_HIT_LIMIT = 2;
     public static final double SHOT_SPEED = 2.0;
-    public static final double ROCK_REACH = 2.6, ROCK_HALF_HEIGHT = 1.5;
+    /** Grounded walls (Iron Rock Wall, Solid Script: Guard) share Ice-Make: Shield's reach and height. */
+    public static final double ROCK_REACH = IceGuard.REACH, ROCK_HALF_HEIGHT = IceGuard.HEIGHT;
     private static final int FORM_TICKS = 24000;
     private static final int STRUGGLE_TICKS = 10;
 
@@ -895,28 +897,22 @@ public final class Casting {
         }
 
         @Override
-        public boolean placeShieldWall(double radius, int hits, long untilTick, boolean reflect) {
-            Vec3 front = Vec3.directionFromRotation(0, p.getYRot());
-            Vec3 center = p.getEyePosition().add(front.scale(1.8)).add(0, -0.2, 0);
-            Vec3 base = new Vec3(center.x, Math.min(p.getY() + 0.1, center.y - IceGuard.HEIGHT), center.z);
-            var parts = IceWallPart.raise(p.serverLevel(), ModRegistry.ICE_WALL.get(), base, front, radius);
-            guards.put(p, new Guard(p, m, center, front, radius, 1.3, untilTick, hits, parts));
-            fx("guard", center, center.add(front), (int) (untilTick - time), radius);
-            return true;
+        public boolean placeShieldWall(boolean chargeWide, int hits, long untilTick, boolean reflect) {
+            return placeWall(IceGuard.aim(p, chargeWide, false), ModRegistry.ICE_WALL.get(), hits, untilTick);
         }
 
         @Override
-        public boolean placeGroundWall(double reach, double halfHeight, double radius, int lifeTicks) {
-            Vec3 front = Vec3.directionFromRotation(0, p.getYRot());
-            Vec3 base = floorBelow(p, p.position().add(front.scale(reach)).add(0, 1.2, 0));
-            if (base.y < p.getY() - 2.5) base = new Vec3(base.x, p.getY(), base.z);
-            Vec3 center = base.add(0, halfHeight, 0);
-            Vec3 eyePos = p.getEyePosition();
-            if (p.level().clip(new ClipContext(eyePos, center, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p))
-                    .getLocation().distanceTo(center) > 0.05) return false;
-            var parts = IceWallPart.raise(p.serverLevel(), ModRegistry.ROCK_WALL.get(), base, front, radius);
-            guards.put(p, new Guard(p, m, center, front, radius, halfHeight, time + lifeTicks, 0, parts));
-            fx("guard", center, center.add(front), lifeTicks, radius);
+        public boolean placeGroundWall(boolean chargeWide, int lifeTicks) {
+            return placeWall(IceGuard.aim(p, chargeWide, true), ModRegistry.ROCK_WALL.get(), 0, time + lifeTicks);
+        }
+
+        /** Every timed wall: the Ice-Make: Shield size and solid columns, lasting until a tick. */
+        private boolean placeWall(IceGuard surface, EntityType<IceWallPart> type, int hits, long untilTick) {
+            if (surface == null) return false;
+            Vec3 center = surface.center(), front = surface.normal();
+            var parts = IceWallPart.raise(p.serverLevel(), type, surface);
+            guards.put(p, new Guard(p, m, center, front, surface.radius(), IceGuard.HEIGHT, untilTick, hits, parts));
+            fx("guard", center, center.add(front), (int) (untilTick - time), surface.radius());
             return true;
         }
 
