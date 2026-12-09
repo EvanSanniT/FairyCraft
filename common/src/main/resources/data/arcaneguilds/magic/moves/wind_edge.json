@@ -1,0 +1,33 @@
+{
+  "title": "Wind Edge",
+  "school": "arcaneguilds:card_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.5
+  },
+  "fx": {
+    "preset": "arcaneguilds:storm_shred",
+    "seal": "card_magic",
+    "tint": "#BDE8D0"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "requires_item": "arcaneguilds:cana_magic_deck",
+  "source": {
+    "character": "Cana Alberona",
+    "canon": true
+  }
+}

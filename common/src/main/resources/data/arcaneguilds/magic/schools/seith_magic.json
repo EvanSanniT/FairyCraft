@@ -5,13 +5,21 @@
     "arcaneguilds:line_formation",
     "arcaneguilds:x_formation"
   ],
+  "pool_moves": [
+    "arcaneguilds:victory_formation",
+    "arcaneguilds:human_possession"
+  ],
+  "grows": {
+    "arcaneguilds:victory_formation": "arcaneguilds:line_formation",
+    "arcaneguilds:human_possession": "arcaneguilds:x_formation"
+  },
   "stat_weights": {
     "strength": 0.05,
-    "health": 0.10,
-    "defense": 0.10,
-    "ethernano": 0.20,
+    "health": 0.1,
+    "defense": 0.1,
+    "ethernano": 0.2,
     "magic_power": 0.25,
-    "focus": 0.20,
-    "speed": 0.10
+    "focus": 0.2,
+    "speed": 0.1
   }
 }

@@ -1,0 +1,36 @@
+{
+  "title": "Magic Wind Palm",
+  "school": "arcaneguilds:wind",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 10,
+  "range": 0,
+  "radius": 3.2,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 3.2,
+    "knockback": 1.0,
+    "vertical_push": 0.3,
+    "duration_ticks": 14
+  },
+  "fx": {
+    "preset": "arcaneguilds:giant_stomp",
+    "seal": "wind",
+    "tint": "#BDE8D0"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "character": "Erigor",
+    "canon": true
+  }
+}

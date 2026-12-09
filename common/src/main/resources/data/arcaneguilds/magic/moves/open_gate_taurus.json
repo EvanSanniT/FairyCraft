@@ -1,0 +1,41 @@
+{
+  "title": "Open Gate: Taurus",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "summon",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 16,
+  "radius": 0,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:summon",
+    "kind": "wave",
+    "knockback": 0.7,
+    "vertical_push": 0.3,
+    "self_damage": 0.0,
+    "duration_ticks": 22
+  },
+  "fx": {
+    "preset": "arcaneguilds:open_gate_aquarius",
+    "seal": "celestial_spirit",
+    "tint": "#C08A3A"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "requires_item": [
+    "arcaneguilds:celestial_key_leo",
+    "arcaneguilds:celestial_key_aquarius"
+  ],
+  "inventory_focus": true,
+  "source": {
+    "character": "Lucy Heartfilia",
+    "canon": true
+  }
+}

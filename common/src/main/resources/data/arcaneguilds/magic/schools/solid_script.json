@@ -5,13 +5,21 @@
     "arcaneguilds:solid_script_fire",
     "arcaneguilds:solid_script_guard"
   ],
+  "pool_moves": [
+    "arcaneguilds:solid_script_iron",
+    "arcaneguilds:solid_script_storm"
+  ],
+  "grows": {
+    "arcaneguilds:solid_script_iron": "arcaneguilds:solid_script_fire",
+    "arcaneguilds:solid_script_storm": "arcaneguilds:solid_script_guard"
+  },
   "stat_weights": {
     "strength": 0.05,
-    "health": 0.10,
-    "defense": 0.20,
-    "ethernano": 0.20,
-    "magic_power": 0.20,
-    "focus": 0.20,
+    "health": 0.1,
+    "defense": 0.2,
+    "ethernano": 0.2,
+    "magic_power": 0.2,
+    "focus": 0.2,
     "speed": 0.05
   }
 }

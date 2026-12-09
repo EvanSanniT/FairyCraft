@@ -1,0 +1,37 @@
+{
+  "title": "Storm Bringer",
+  "school": "arcaneguilds:wind",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 14,
+  "range": 24,
+  "radius": 1.2,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 1.6,
+    "width": 1.2,
+    "pierce": true,
+    "knockback": 0.45,
+    "vertical_push": 0.2,
+    "per_tick_fx": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:tornado_shot",
+    "seal": "wind",
+    "tint": "#BDE8D0"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "character": "Erigor",
+    "canon": true
+  }
+}

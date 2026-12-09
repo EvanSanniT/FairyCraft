@@ -1,0 +1,37 @@
+{
+  "title": "Beast Arm: Black Bull",
+  "school": "arcaneguilds:beast",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 14,
+  "range": 6,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.9,
+    "knockback": 0.6,
+    "vertical_push": 0.2,
+    "duration_ticks": 12
+  },
+  "fx": {
+    "preset": "arcaneguilds:giant_fist",
+    "seal": "beast",
+    "tint": "#3A3030"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "character": "Elfman Strauss",
+    "canon": true
+  },
+  "form": "arcaneguilds:beast_arm"
+}

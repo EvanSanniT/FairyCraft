@@ -5,13 +5,21 @@
     "arcaneguilds:homing_shot",
     "arcaneguilds:tornado_shot"
   ],
+  "pool_moves": [
+    "arcaneguilds:paralyze_bullet",
+    "arcaneguilds:spark_shot"
+  ],
+  "grows": {
+    "arcaneguilds:paralyze_bullet": "arcaneguilds:homing_shot",
+    "arcaneguilds:spark_shot": "arcaneguilds:tornado_shot"
+  },
   "stat_weights": {
     "strength": 0.05,
-    "health": 0.10,
-    "defense": 0.10,
+    "health": 0.1,
+    "defense": 0.1,
     "ethernano": 0.15,
     "magic_power": 0.25,
-    "focus": 0.20,
+    "focus": 0.2,
     "speed": 0.15
   }
 }

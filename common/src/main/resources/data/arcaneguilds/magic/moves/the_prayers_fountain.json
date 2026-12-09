@@ -1,0 +1,37 @@
+{
+  "title": "The Prayer's Fountain",
+  "school": "arcaneguilds:card_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 14,
+  "range": 24,
+  "radius": 2.6,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "aimed_ground": true,
+    "area_radius": 2.6,
+    "vertical_push": 0.8,
+    "fx_height": 6.0,
+    "duration_ticks": 18
+  },
+  "fx": {
+    "preset": "arcaneguilds:sacred_song",
+    "seal": "card_magic",
+    "tint": "#3A8FE0"
+  },
+  "element": "water",
+  "damage_type": "magic",
+  "requires_item": "arcaneguilds:cana_magic_deck",
+  "source": {
+    "character": "Cana Alberona",
+    "canon": true
+  }
+}

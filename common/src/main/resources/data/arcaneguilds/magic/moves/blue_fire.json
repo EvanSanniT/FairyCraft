@@ -1,0 +1,35 @@
+{
+  "title": "Blue Fire",
+  "school": "arcaneguilds:fire",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.45,
+    "slow_ticks": 60,
+    "slow_amp": 1
+  },
+  "fx": {
+    "preset": "arcaneguilds:solid_script_fire",
+    "seal": "fire",
+    "tint": "#4FA8FF"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "Romeo Conbolt",
+    "canon": true
+  }
+}

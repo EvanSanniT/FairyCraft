@@ -5,13 +5,21 @@
     "arcaneguilds:ground_shattering_wave",
     "arcaneguilds:five_layered_sacred_song"
   ],
+  "pool_moves": [
+    "arcaneguilds:skyscraper",
+    "arcaneguilds:mist_veil"
+  ],
+  "grows": {
+    "arcaneguilds:skyscraper": "arcaneguilds:ground_shattering_wave",
+    "arcaneguilds:mist_veil": "arcaneguilds:five_layered_sacred_song"
+  },
   "stat_weights": {
     "strength": 0.05,
-    "health": 0.10,
-    "defense": 0.20,
-    "ethernano": 0.20,
-    "magic_power": 0.20,
-    "focus": 0.20,
+    "health": 0.1,
+    "defense": 0.2,
+    "ethernano": 0.2,
+    "magic_power": 0.2,
+    "focus": 0.2,
     "speed": 0.05
   }
 }

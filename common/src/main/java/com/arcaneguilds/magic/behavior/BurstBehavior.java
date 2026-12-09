@@ -39,6 +39,17 @@ public final class BurstBehavior implements SpellBehavior {
             double radius = ctx.netRadius();
             ctx.fx("strike", spot, spot.add(0, b.num("fx_height", 6.0), 0), b.integer("duration_ticks", 16), radius);
             ctx.blast(spot.add(0, 0.9, 0), radius, m.damage(), List.of());
+            // Step 2.7: an aimed spot can bury what it hits too (Rock Avalanche).
+            int groundSlow = b.integer("slow_ticks", 0);
+            boolean groundPin = b.flag("pin", false);
+            if (groundSlow > 0 || groundPin) {
+                int pinUntil = b.integer("duration_ticks", 16);
+                for (var e : ctx.areaTargets(spot.add(0, 0.9, 0), radius, List.of())) {
+                    if (groundPin) ctx.pin(e, ctx.now() + pinUntil, false);
+                    if (groundSlow > 0)
+                        e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, groundSlow, b.integer("slow_amp", 1)), ctx.caster());
+                }
+            }
             return true;
         }
 

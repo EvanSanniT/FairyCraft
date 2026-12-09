@@ -5,12 +5,20 @@
     "arcaneguilds:soul_extinctor",
     "arcaneguilds:satan_soul"
   ],
+  "pool_moves": [
+    "arcaneguilds:evil_explosion",
+    "arcaneguilds:darkness_stream"
+  ],
+  "grows": {
+    "arcaneguilds:evil_explosion": "arcaneguilds:soul_extinctor",
+    "arcaneguilds:darkness_stream": "arcaneguilds:satan_soul"
+  },
   "stat_weights": {
     "strength": 0.25,
-    "health": 0.10,
-    "defense": 0.10,
+    "health": 0.1,
+    "defense": 0.1,
     "ethernano": 0.15,
-    "magic_power": 0.20,
+    "magic_power": 0.2,
     "focus": 0.05,
     "speed": 0.15
   }

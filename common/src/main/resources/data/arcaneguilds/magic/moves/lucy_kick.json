@@ -1,0 +1,40 @@
+{
+  "title": "Lucy Kick",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 10,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.2,
+    "knockback": 0.6,
+    "duration_ticks": 10
+  },
+  "fx": {
+    "preset": "arcaneguilds:moon_flash",
+    "seal": "celestial_spirit",
+    "tint": "#FFD9A0"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "requires_item": [
+    "arcaneguilds:celestial_key_leo",
+    "arcaneguilds:celestial_key_aquarius"
+  ],
+  "inventory_focus": true,
+  "source": {
+    "character": "Lucy Heartfilia",
+    "canon": true
+  }
+}

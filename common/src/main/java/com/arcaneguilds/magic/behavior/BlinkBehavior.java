@@ -46,9 +46,33 @@ public final class BlinkBehavior implements SpellBehavior {
             return true;
         }
 
+        if ("back".equals(kind)) {
+            // Step 2.7 Direct Line: Recall: warp straight back, away from where you face.
+            Vec3 start = ctx.caster().position();
+            ctx.clearPins(ctx.caster());
+            Vec3 back = ctx.flatDir().scale(-1);
+            Vec3 feet = start.add(0, 0.2, 0);
+            Vec3 stop = ctx.clip(feet, feet.add(back.scale(range)));
+            ctx.dashCaster(back, Math.max(0, feet.distanceTo(stop) - 0.6));
+            ctx.fx("guard", start.add(0, 1, 0), ctx.caster().position().add(0, 1, 0), 14, ctx.netRadius());
+            return true;
+        }
+
         Vec3 end = ctx.clip(eye, eye.add(dir.scale(range)));
         LivingEntity target = ctx.firstIn(eye, end, b.num("width", 0.75));
         Vec3 from = eye;
+        if ("drop".equals(kind)) {
+            // Step 2.7 Direct Line: Drop: warp a foe a few blocks up and let it fall.
+            if (target == null) return false;
+            Vec3 up = target.position().add(0, b.num("lift", 4.0), 0);
+            Vec3 clear = ctx.clip(target.position().add(0, 1, 0), up.add(0, 1, 0));
+            Vec3 dest = new Vec3(up.x, Math.min(up.y, clear.y - 1.2), up.z);
+            ctx.clearPins(target);
+            ctx.teleportEntitySafe(target, dest);
+            ctx.fx("strike", from, target.getBoundingBox().getCenter(), 12, 1);
+            ctx.hit(target, ctx.move().damage());
+            return true;
+        }
         if (target != null) {
             Vec3 aimHorizontal = target.position().subtract(ctx.caster().position());
             Vec3 stepDir = new Vec3(aimHorizontal.x, 0, aimHorizontal.z);

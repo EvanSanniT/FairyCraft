@@ -1,0 +1,36 @@
+{
+  "title": "Lightning Body",
+  "school": "arcaneguilds:lightning",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 6,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 3,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "pierce": true,
+    "width": 0.9,
+    "stop_offset": 1.0,
+    "duration_ticks": 10,
+    "self_effects": "speed:60:1"
+  },
+  "fx": {
+    "preset": "arcaneguilds:falcon_heavenward",
+    "seal": "lightning",
+    "tint": "#FFE14A"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "character": "Laxus Dreyar",
+    "canon": true
+  }
+}

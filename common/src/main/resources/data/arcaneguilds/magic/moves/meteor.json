@@ -1,0 +1,34 @@
+{
+  "title": "Meteor",
+  "school": "arcaneguilds:heavenly_body",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 120,
+    "melee_bonus": 1.3,
+    "self_effects": "speed:120:3"
+  },
+  "fx": {
+    "preset": "arcaneguilds:storm_mail",
+    "seal": "heavenly_body",
+    "tint": "#F5E6A0"
+  },
+  "element": "celestial",
+  "damage_type": "magic",
+  "source": {
+    "character": "Jellal Fernandes",
+    "canon": true
+  }
+}

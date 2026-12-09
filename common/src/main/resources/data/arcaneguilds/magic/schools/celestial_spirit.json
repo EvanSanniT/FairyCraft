@@ -5,12 +5,20 @@
     "arcaneguilds:open_gate_leo",
     "arcaneguilds:open_gate_aquarius"
   ],
+  "pool_moves": [
+    "arcaneguilds:lucy_kick",
+    "arcaneguilds:open_gate_taurus"
+  ],
+  "grows": {
+    "arcaneguilds:lucy_kick": "arcaneguilds:open_gate_leo",
+    "arcaneguilds:open_gate_taurus": "arcaneguilds:open_gate_aquarius"
+  },
   "stat_weights": {
     "strength": 0.05,
-    "health": 0.10,
-    "defense": 0.10,
+    "health": 0.1,
+    "defense": 0.1,
     "ethernano": 0.35,
-    "magic_power": 0.10,
+    "magic_power": 0.1,
     "focus": 0.25,
     "speed": 0.05
   }

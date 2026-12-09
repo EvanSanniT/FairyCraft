@@ -1,0 +1,32 @@
+{
+  "title": "Direct Line: Recall",
+  "school": "arcaneguilds:teleport",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "shield",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 0,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 0,
+  "behavior": {
+    "type": "arcaneguilds:blink",
+    "kind": "back",
+    "self_effects": "speed:20:0"
+  },
+  "fx": {
+    "preset": "arcaneguilds:direct_line_rescue",
+    "seal": "teleport",
+    "tint": "#C9B3FF"
+  },
+  "element": "spatial",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "title": "Dark Écriture: Wings",
+  "school": "arcaneguilds:script_magic",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 0,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 120,
+    "self_effects": "slow_falling:120:0,jump_boost:120:1"
+  },
+  "fx": {
+    "preset": "arcaneguilds:storm_mail",
+    "seal": "script_magic",
+    "tint": "#3A1A4A"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Freed Justine",
+    "canon": true
+  }
+}

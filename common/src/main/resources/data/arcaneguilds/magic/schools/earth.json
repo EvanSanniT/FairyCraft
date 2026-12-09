@@ -5,13 +5,21 @@
     "arcaneguilds:iron_rock_spikes",
     "arcaneguilds:iron_rock_wall"
   ],
+  "pool_moves": [
+    "arcaneguilds:talus",
+    "arcaneguilds:rock_avalanche"
+  ],
+  "grows": {
+    "arcaneguilds:talus": "arcaneguilds:iron_rock_spikes",
+    "arcaneguilds:rock_avalanche": "arcaneguilds:iron_rock_wall"
+  },
   "stat_weights": {
     "strength": 0.05,
-    "health": 0.20,
-    "defense": 0.30,
-    "ethernano": 0.10,
-    "magic_power": 0.20,
-    "focus": 0.10,
+    "health": 0.2,
+    "defense": 0.3,
+    "ethernano": 0.1,
+    "magic_power": 0.2,
+    "focus": 0.1,
     "speed": 0.05
   }
 }

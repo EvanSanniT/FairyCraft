@@ -5,13 +5,21 @@
     "arcaneguilds:black_wing_moon_flash",
     "arcaneguilds:heavens_wheel_blumenblatt"
   ],
+  "pool_moves": [
+    "arcaneguilds:heavens_wheel_circle_sword",
+    "arcaneguilds:heavens_wheel_pentagram_sword"
+  ],
+  "grows": {
+    "arcaneguilds:heavens_wheel_circle_sword": "arcaneguilds:black_wing_moon_flash",
+    "arcaneguilds:heavens_wheel_pentagram_sword": "arcaneguilds:heavens_wheel_blumenblatt"
+  },
   "stat_weights": {
-    "strength": 0.30,
+    "strength": 0.3,
     "health": 0.15,
     "defense": 0.25,
     "ethernano": 0.05,
-    "magic_power": 0.10,
+    "magic_power": 0.1,
     "focus": 0.05,
-    "speed": 0.10
+    "speed": 0.1
   }
 }
