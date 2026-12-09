@@ -1,6 +1,11 @@
 # HANDOFF: Step 2.6, the move loadout (ships in 0.8.12)
 
-Status: **spec ready, not started**. Spec by Claude, code by Gemini (or Claude if Evan asks). Branch `magic/step-2.6-loadout` from main 161c760
+Status: **built by Claude, waiting on CI** (Evan, Dec 9: Claude builds it). All three picks are coded; tests written:
+`LoadoutRulesTest`, `SpellHudColumnsTest`, `Step26Tests` (GameTests), bench rows `loadout-menu-*` / `loadout-hud-*` in the
+`menu` sheet. Next if you resume: read CI (build, gametest, bench), fix what fails, check the loadout screenshots, then the PR.
+Code: `LoadoutRules` (rules + swap areas), `MagicData.Loadout` (schema 7), `ModNetwork.loadoutIntent`, `PracticeArena.enterLoadout`,
+`ModRegistry.LOADOUT_LACRIMA`, `/fc move grant|revoke`, `/fc loadout bypass`, `PlayerMenuScreen.techniques`, `SpellHud` 2-4 slots.
+Branch `magic/step-2.6-loadout` from main 161c760
 (steps 2.4, 2.5 and the 2.5 follow-up merged, none released yet). Read AGENTS.md first; push WIP checkpoints often. Scope: magic system only.
 
 ## Goal
@@ -15,8 +20,10 @@ Not picked: per-move use counts (leave out).
 - Known moves = the 2 starters + learned moves (`MagicData` `learned` list). Learning arrives in 2.7; for now ops grant with
   `/fc move grant <player> <move>` and `/fc move revoke <player> <move>` (only moves of the mage's own magic, starters or `pool_moves`).
 - Slots by rank: `LoadoutRules.slots(level, prestige)` = 2 (D), 3 (C), 4 (B, A, S), 4 for any prestige >= 1. Never fewer than 2.
-- No duplicates; at most one `signature: true` move; at most **one held form** (persist form). That slot casts the equipped
-  transformation (`FormSlots`, step 2.5 follow-up): generalise `FormSlots.transformationSlot` to "the loadout slot holding a held form".
+- No duplicates; at most one `signature: true` move. (The "one held form" rule was DROPPED: Beast's two starters, Iron Bull and
+  Lizardman, are both held forms.) The transformation slot = the LAST held form in the active loadout; it casts the equipped
+  transformation (`FormSlots.transformationSlot(catalog, MagicData)`).
+- No signature moves exist in the data yet, so the signature limit is covered by a JUnit test with a patched catalog only.
 - Empty loadout (old saves) = the 2 starters in their old order, so nothing changes for existing players.
 - When the rank drops (prestige resets level) and slots shrink, keep the extra moves saved but only the first N cast.
 - Swaps: the server accepts `loadout_set` / `preset_save` / `preset_load` only when `LoadoutRules.canSwap(player)` is true:

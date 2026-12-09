@@ -254,7 +254,7 @@ public final class ClientEvents {
         int boxH = 79;
         // The spell slots, cooldowns and Mana bar sit right of the hotbar (SpellHud).
         SpellHud.draw(g, school, slots, cds, totals, costs, usable, s.getFloat("mana"), s.getFloat("max"), keys,
-                Math.max(allowed, slotCount()));
+                allowed > 0 ? Math.max(allowed, slotCount()) : n);
         hudShown = true;
         hudX0 = x;
         hudY0 = y;

@@ -148,34 +148,7 @@ public final class ModNetwork {
                                         case "leave_try" -> PracticeArena.leave(p);
                                         case "state" -> send(p, false, true);
                                         case "claim" -> claim(p);
-                                        case "loadout_set", "preset_save", "preset_load" -> {
-                                            // Step 2.6: moves change only at the guild hall (a Loadout Lacrima for now).
-                                            var catalog = com.arcaneguilds.magic.MagicKits.active();
-                                            if (!com.arcaneguilds.magic.LoadoutRules.canSwap(p)) {
-                                                p.displayClientMessage(Component.literal(
-                                                        "Visit a Loadout Lacrima at your guild hall to change moves."), true);
-                                            } else if (m.action.equals("loadout_set")) {
-                                                var ids = java.util.Arrays.stream(m.school.split(","))
-                                                        .map(String::trim).filter(x -> !x.isEmpty()).toList();
-                                                String why = com.arcaneguilds.magic.LoadoutRules.problem(catalog, d, ids);
-                                                if (why != null) p.displayClientMessage(Component.literal(why), true);
-                                                else {
-                                                    com.arcaneguilds.magic.Casting.clear(p);
-                                                    com.arcaneguilds.magic.LoadoutRules.set(catalog, d, ids);
-                                                    p.displayClientMessage(Component.literal("Loadout saved."), true);
-                                                }
-                                            } else {
-                                                int index = m.school.length() == 1 ? m.school.charAt(0) - '0' : -1;
-                                                boolean ok = m.action.equals("preset_save")
-                                                        ? com.arcaneguilds.magic.LoadoutRules.savePreset(catalog, d, index)
-                                                        : com.arcaneguilds.magic.LoadoutRules.loadPreset(catalog, d, index);
-                                                if (ok && m.action.equals("preset_load")) com.arcaneguilds.magic.Casting.clear(p);
-                                                p.displayClientMessage(Component.literal(ok
-                                                        ? (m.action.equals("preset_save") ? "Preset saved." : "Preset loaded.")
-                                                        : "That preset can't be used."), true);
-                                            }
-                                            send(p, false, true);
-                                        }
+                                        case "loadout_set", "preset_save", "preset_load" -> loadoutIntent(p, m.action, m.school);
                                         case "practice_loadout" -> {
                                             var ids = java.util.Arrays.stream(m.school.split(","))
                                                     .map(String::trim).filter(x -> !x.isEmpty()).toList();
@@ -191,13 +164,51 @@ public final class ModNetwork {
                                             send(p, false, true);
                                         }
                                         case "break_free" -> Casting.breakFreePress(p);
-                                        case "start", "start1", "start2", "release", "release1", "release2",
+                                        case "start", "start1", "start2", "start3", "start4",
+                                                "release", "release1", "release2", "release3", "release4",
                                                 "cancel", "exit" -> {
                                             if (m.revision == d.revision)
                                                 Casting.input(p, m.action);
                                         }
                                     }
                                 }));
+    }
+
+    /**
+     * Step 2.6: {@code loadout_set} (comma-separated move ids), {@code preset_save} / {@code preset_load}
+     * ("0".."2"). Moves change only at the guild hall (a Loadout Lacrima for now). Public for GameTests.
+     */
+    public static boolean loadoutIntent(ServerPlayer p, String action, String payload) {
+        var d = PlayerStore.INSTANCE.magic(p);
+        var catalog = com.arcaneguilds.magic.MagicKits.active();
+        boolean ok;
+        if (!com.arcaneguilds.magic.LoadoutRules.canSwap(p)) {
+            p.displayClientMessage(Component.literal(
+                    "Visit a Loadout Lacrima at your guild hall to change moves."), true);
+            ok = false;
+        } else if (action.equals("loadout_set")) {
+            var ids = java.util.Arrays.stream(payload.split(","))
+                    .map(String::trim).filter(x -> !x.isEmpty()).toList();
+            String why = com.arcaneguilds.magic.LoadoutRules.problem(catalog, d, ids);
+            ok = why == null;
+            if (!ok) p.displayClientMessage(Component.literal(why), true);
+            else {
+                Casting.clear(p);
+                com.arcaneguilds.magic.LoadoutRules.set(catalog, d, ids);
+                p.displayClientMessage(Component.literal("Loadout saved."), true);
+            }
+        } else {
+            int index = payload.length() == 1 ? payload.charAt(0) - '0' : -1;
+            boolean save = action.equals("preset_save");
+            ok = save ? com.arcaneguilds.magic.LoadoutRules.savePreset(catalog, d, index)
+                    : com.arcaneguilds.magic.LoadoutRules.loadPreset(catalog, d, index);
+            if (ok && !save) Casting.clear(p);
+            p.displayClientMessage(Component.literal(ok
+                    ? (save ? "Preset saved." : "Preset loaded.")
+                    : "That preset can't be used."), true);
+        }
+        send(p, false, true);
+        return ok;
     }
 
     public static void claim(ServerPlayer p) {
