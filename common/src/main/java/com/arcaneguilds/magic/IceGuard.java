@@ -26,7 +26,7 @@ public record IceGuard(Vec3 center, Vec3 normal, double radius) {
     }
 
     /** Whether a cast held for {@code heldTicks} makes the wide wall. */
-    public static boolean wide(long heldTicks) {
+    public static boolean wide(double heldTicks) {
         return heldTicks >= CHARGE_TICKS;
     }
 

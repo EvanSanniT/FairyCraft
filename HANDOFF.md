@@ -11,7 +11,7 @@
 - Visuals: script guard 2 tall, Reflection pane 2 tall, X Formation spans the wall, tap/hold aim outlines for all walls; vfx-specs.md wall-size note.
 - Tests: JUnit `WallSizesTest`; GameTests `wallSize1..5` (tap/hold span + column height); `raiseBarrier` releases any charge cast.
 
-**In progress / Next:** CI on the PR (both loaders), screenshots from the bench, then ask Evan to merge.
+**In progress / Next:** first CI run failed to compile (double age passed to IceGuard.wide(long)); fixed by taking a double. Waiting on CI, then bench screenshots, then ask Evan to merge.
 
 **Tests:** see the PR's CI.
 
