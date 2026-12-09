@@ -10,6 +10,9 @@
     "arcaneguilds:evil_explosion",
     "arcaneguilds:darkness_stream"
   ],
+  "full_forms": [
+    "arcaneguilds:satan_soul_full"
+  ],
   "grows": {
     "arcaneguilds:evil_explosion": "arcaneguilds:soul_extinctor",
     "arcaneguilds:darkness_stream": "arcaneguilds:satan_soul"

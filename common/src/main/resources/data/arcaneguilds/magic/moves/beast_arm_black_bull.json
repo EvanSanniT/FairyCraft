@@ -16,7 +16,6 @@
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:strike",
-    "form_only": true,
     "kind": "giant_fist",
     "width": 0.9,
     "knockback": 0.6,

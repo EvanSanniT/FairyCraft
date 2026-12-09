@@ -64,7 +64,7 @@
   "message.arcaneguilds.defense.no_credit": "Remain within the defense area for at least two seconds and be there when the last raider falls to earn credit.",
   "message.arcaneguilds.defense.success": "Board defended! +%s Jewel and Ledger training.",
   "key.arcaneguilds.cast": "Cast the picked move (Shift + scroll picks)",
-  "key.arcaneguilds.exit_form": "Leave a transformation or ice wall",
+  "key.arcaneguilds.exit_form": "Take your equipped full transformation, or leave a form or ice wall",
   "key.arcaneguilds.ledger": "Open the Guild Ledger",
   "item.arcaneguilds.heavens_wheel_blade": "Heaven’s Wheel Blade",
   "item.arcaneguilds.cana_magic_deck": "Cana’s Enchanted Deck",

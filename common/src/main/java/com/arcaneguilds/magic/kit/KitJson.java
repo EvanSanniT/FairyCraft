@@ -85,7 +85,8 @@ public final class KitJson {
                 weights,
                 growsMap(o.get("grows")),
                 arsenal(o.get("arsenal")),
-                MagicRole.of(text(o, "role", null)));
+                MagicRole.of(text(o, "role", null)),
+                strings(o.get("full_forms")));
     }
 
     /**

@@ -579,9 +579,12 @@ public final class Casting {
             return;
         }
         if (action.equals("exit")) {
-            if (f != null) endForm(p);
             var g = guards.get(p);
+            if (f != null) endForm(p);
             if (g != null) endGuard(p, g);
+            // Step 2.10 (Evan, Dec 9): full transformations never take a spell slot. With no form or wall up,
+            // V takes the full form equipped in the Forms tab.
+            if (f == null && g == null && hold == null && d.hasChosen()) transform(p, d);
             return;
         }
         if (action.startsWith("release")) {
@@ -609,6 +612,23 @@ public final class Casting {
             return;
         }
         startCast(p, d, m);
+    }
+
+    /** Step 2.10: enters the equipped full transformation (the V key), with the usual cost and checks. */
+    public static void transform(ServerPlayer p, MagicData d) {
+        if (!ServerSettings.schoolEnabled(d.school)) {
+            hint(p, "This magic is turned off on this server.");
+            return;
+        }
+        var catalog = MagicKits.active();
+        MoveDef form = FormSlots.equipped(catalog, d);
+        if (form == null) {
+            var school = catalog.schools().get(d.schoolId());
+            if (school != null && !school.fullForms().isEmpty())
+                hint(p, "Full transformations open at Prestige I.");
+            return;
+        }
+        startCast(p, d, form);
     }
 
     public static void castPoolForTest(ServerPlayer p, String moveId) {
@@ -707,10 +727,10 @@ public final class Casting {
         return slot >= 1 && slot <= list.size() ? list.get(slot - 1) : null;
     }
 
-    /** The held transformation (Satan Soul, Lizardman) the player is in, or null. */
+    /** The full transformation the player is in (its loadout is up), or null; partial forms are spells. */
     public static MoveDef heldForm(ServerPlayer p) {
         var f = forms.get(p);
-        return f != null && FormSlots.isHeldForm(f.move) ? f.move : null;
+        return f != null && FormSlots.isFullForm(f.move) ? f.move : null;
     }
 
     /** True while the player is in a form whose key is {@code key} ({@code "form"} of a held form move). */
@@ -730,11 +750,6 @@ public final class Casting {
         MoveDef def = slot >= 1 && slot <= active.size() ? active.get(slot - 1) : null;
         if (def == null && slot == 2 && school.legacyKit() && school.starterMoves().size() == 1)
             def = catalog.move(school.starterMoves().getFirst());
-        // Step 2.5: the transformation slot casts the equipped transformation.
-        if (def != null && slot == FormSlots.transformationSlot(catalog, d)) {
-            var equipped = FormSlots.equipped(catalog, d);
-            if (equipped != null) def = equipped;
-        }
         return def;
     }
 
@@ -943,8 +958,14 @@ public final class Casting {
             var old = forms.get(p);
             if (old != null && !old.move.id().equals(m.id())) endForm(p);
             forms.put(p, new Form(m, untilTick));
-            // Step 2.9: the spell bar swaps to this form's loadout.
-            if (old == null || !old.move.id().equals(m.id())) ModNetwork.sync(p);
+            // Step 2.9/2.10: a full form brings its own loadout and may change the mage's role.
+            if (old == null || !old.move.id().equals(m.id())) {
+                var md = state(p);
+                md.formRole = FormSlots.isFullForm(m)
+                        ? com.arcaneguilds.magic.kit.MagicRole.of(m.behavior().text("role", null)) : null;
+                Power.syncAttributes(p);
+                ModNetwork.sync(p);
+            }
         }
 
         @Override
@@ -1760,6 +1781,8 @@ public final class Casting {
         var f = forms.remove(p);
         if (f != null) {
             fx(p, f.move, "end", p.position(), p.position(), 2, 1);
+            state(p).formRole = null;
+            Power.syncAttributes(p);
             ModNetwork.sync(p); // Step 2.9: back to the normal loadout
         }
     }

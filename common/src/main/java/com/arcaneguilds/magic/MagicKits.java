@@ -331,6 +331,9 @@ public final class MagicKits {
 
     /** Step 2.8: the role of a mage's magic. */
     public static com.arcaneguilds.magic.kit.MagicRole role(MagicData d) {
-        return d == null || !d.hasChosen() ? com.arcaneguilds.magic.kit.MagicRole.NONE : role(d.schoolId());
+        if (d == null || !d.hasChosen()) return com.arcaneguilds.magic.kit.MagicRole.NONE;
+        // Step 2.10 (Evan, Dec 9): a full transformation (or soul) can have its own power type.
+        if (d.formRole != null && d.formRole != com.arcaneguilds.magic.kit.MagicRole.NONE) return d.formRole;
+        return role(d.schoolId());
     }
 }

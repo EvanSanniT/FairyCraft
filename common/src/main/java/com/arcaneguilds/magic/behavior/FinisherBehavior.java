@@ -21,11 +21,19 @@ public final class FinisherBehavior implements SpellBehavior {
         return true;
     }
 
+    /** The required form itself, or a full form of the same family (step 2.10: full Satan Soul counts). */
+    static boolean inRequiredForm(String req, String activeFormId) {
+        if (activeFormId == null) return false;
+        if (req.equals(activeFormId)) return true;
+        var form = com.arcaneguilds.magic.MagicKits.def(activeFormId);
+        return form != null && req.equals(form.form());
+    }
+
     @Override
     public PreCast preCast(ServerPlayer p, MoveDef m, BehaviorDef b, LivingEntity lockedTarget, Vec3 aimedFloor,
                            String activeFormId, boolean finisherSpent) {
         String req = b.text("required_form", m.school());
-        if (!req.equals(activeFormId)) return PreCast.deny("Enter Satan Soul first.");
+        if (!inRequiredForm(req, activeFormId)) return PreCast.deny("Enter Satan Soul first.");
         if (finisherSpent) return PreCast.deny(m.title() + " is spent. Leave Satan Soul to recover.");
         return PreCast.ok(lockedTarget, aimedFloor);
     }
@@ -34,7 +42,7 @@ public final class FinisherBehavior implements SpellBehavior {
     public boolean execute(BehaviorContext ctx) {
         BehaviorDef b = ctx.params();
         String req = b.text("required_form", ctx.move().school());
-        if (!req.equals(ctx.activeFormId()) || ctx.isFormSpent()) return false;
+        if (!inRequiredForm(req, ctx.activeFormId()) || ctx.isFormSpent()) return false;
         ctx.markFormSpent();
         double speed = b.num("speed", 2.8);
         double width = b.num("width", 0.45);
