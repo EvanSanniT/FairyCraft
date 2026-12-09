@@ -47,7 +47,7 @@ import static com.arcaneguilds.magic.CastTargets.*;
 public final class Casting {
     private Casting() {}
 
-    private record Tell(MoveDef move, long start, int revision, LivingEntity target, Vec3 floor) {}
+    private record Tell(MoveDef move, long start, int windup, int revision, LivingEntity target, Vec3 floor) {}
 
     private static final class Form {
         final MoveDef move;
@@ -97,10 +97,11 @@ public final class Casting {
         final int interval;
         final long until;
         final boolean resetImmunity, linkShare;
+        final float spellMult;
         long next;
 
         Hold(MoveDef move, LivingEntity target, int interval, long next, long until,
-             boolean resetImmunity, boolean linkShare) {
+             boolean resetImmunity, boolean linkShare, float spellMult) {
             this.move = move;
             this.target = target;
             this.interval = interval;
@@ -108,6 +109,7 @@ public final class Casting {
             this.until = until;
             this.resetImmunity = resetImmunity;
             this.linkShare = linkShare;
+            this.spellMult = spellMult;
         }
     }
 
@@ -116,14 +118,14 @@ public final class Casting {
         final MoveDef move;
         final Vec3 at;
         final double radius;
-        final float damagePerWave;
+        final float damagePerWave, spellMult;
         final int interval;
         final boolean resetImmunity;
         int wavesLeft;
         long nextDue;
 
         Rain(MoveDef move, Vec3 at, double radius, float damagePerWave, int waves, int interval,
-             long nextDue, boolean resetImmunity) {
+             long nextDue, boolean resetImmunity, float spellMult) {
             this.move = move;
             this.at = at;
             this.radius = radius;
@@ -132,6 +134,7 @@ public final class Casting {
             this.interval = interval;
             this.nextDue = nextDue;
             this.resetImmunity = resetImmunity;
+            this.spellMult = spellMult;
         }
     }
 
@@ -146,6 +149,7 @@ public final class Casting {
         final int homingDuration;
         final boolean pierce, domeOnEnd, perTickFx, resetImmunity;
         final int maxTargets;
+        final float spellMult;
         final Set<LivingEntity> struck;
         final Map<LivingEntity, Integer> castHits;
         Vec3 pos;
@@ -156,7 +160,7 @@ public final class Casting {
 
         SpellShot(MoveDef move, ServerPlayer owner, long stamp, Vec3 origin, Vec3 direction, double speed,
                   double width, double maxDistance, LivingEntity target, int homingDuration, boolean pierce,
-                  boolean domeOnEnd, double domeRadius, int maxTargets, float damage,
+                  boolean domeOnEnd, double domeRadius, int maxTargets, float damage, float spellMult,
                   Map<LivingEntity, Integer> castHits) {
             this.move = move;
             this.owner = owner;
@@ -174,6 +178,7 @@ public final class Casting {
             this.domeRadius = domeRadius;
             this.maxTargets = maxTargets;
             this.damage = damage;
+            this.spellMult = spellMult;
             this.struck = Collections.newSetFromMap(new IdentityHashMap<>());
             this.castHits = castHits;
             this.perTickFx = move.behavior().flag("per_tick_fx", false);
@@ -199,8 +204,8 @@ public final class Casting {
     }
 
     /** Second pulse queued slightly after release (Storm Shred's follow-up wind crescent). */
-    private record QueuedShot(MoveDef move, Vec3 origin, Vec3 direction, double width, float damage, long due,
-                              Map<LivingEntity, Integer> sharedHits) {}
+    private record QueuedShot(MoveDef move, Vec3 origin, Vec3 direction, double width, float damage, float spellMult,
+                              long due, Map<LivingEntity, Integer> sharedHits) {}
 
     private static final class CasterState {
         Tell pending;
@@ -281,7 +286,7 @@ public final class Casting {
 
     private static final Slot<List<Hold>> holds = new Slot<>(s -> s.holds, (s, v) -> s.holds = v);
 
-    private record Delayed(MoveDef move, Vec3 at, double radius, float damage, long due) {}
+    private record Delayed(MoveDef move, Vec3 at, double radius, float damage, float spellMult, long due) {}
 
     private static final Slot<List<Delayed>> delayed = new Slot<>(s -> s.delayed, (s, v) -> s.delayed = v);
 
@@ -294,12 +299,12 @@ public final class Casting {
             X_FORMATION_TICKS = 80, CAT_FORM_TICKS = 40, PENGUIN_FORM_TICKS = 16, PENGUIN_DELAY = 6,
             GRAVITY_TICKS = 40, CHARIOT_DELAY = 10;
 
-    private record Sweep(MoveDef move, Vec3 from, Vec3 to, double width, float damage, long start, int ticks,
+    private record Sweep(MoveDef move, Vec3 from, Vec3 to, double width, float damage, float spellMult, long start, int ticks,
                          Set<LivingEntity> struck) {}
 
     private static final Slot<List<Sweep>> sweeps = new Slot<>(s -> s.sweeps, (s, v) -> s.sweeps = v);
 
-    private record Landing(MoveDef move, LivingEntity target, float damage, long at, boolean resetImmunity) {}
+    private record Landing(MoveDef move, LivingEntity target, float damage, float spellMult, long at, boolean resetImmunity) {}
 
     private static final Slot<List<Landing>> landings = new Slot<>(s -> s.landings, (s, v) -> s.landings = v);
 
@@ -673,12 +678,13 @@ public final class Casting {
             hint(p, "Recover more Ethernano first.");
             return;
         }
-        pending.put(p, new Tell(m, now(p), d.revision, pre.target(), pre.floor()));
+        int windup = com.arcaneguilds.magic.progress.Stats.windupTicks(d, m);
+        pending.put(p, new Tell(m, now(p), windup, d.revision, pre.target(), pre.floor()));
         Vec3 eye = p.getEyePosition();
         fx(p, m, "tell", eye,
                 pre.target() != null ? body(pre.target())
                         : pre.floor() != null ? pre.floor() : eye.add(p.getLookAngle()),
-                m.windupTicks(), 1);
+                windup, 1);
     }
 
     /** The data-driven move definition for slot 1 or 2 of {@code d}'s bound school, or null. */
@@ -790,14 +796,16 @@ public final class Casting {
                               double damage, Map<LivingEntity, Integer> sharedHits) {
             shots.computeIfAbsent(p, k -> new ArrayList<>())
                     .add(new SpellShot(m, p, time, origin, ray, speed, width, maxDist, target, homingDuration,
-                            pierce, domeOnEnd, domeRadius, m.maxTargets(), (float) damage, sharedHits));
+                            pierce, domeOnEnd, domeRadius, m.maxTargets(), (float) damage,
+                            com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p), sharedHits));
         }
 
         @Override
         public void queueShot(Vec3 origin, Vec3 ray, double width, double damage, long dueTick,
                               Map<LivingEntity, Integer> sharedHits) {
             queued.computeIfAbsent(p, k -> new ArrayList<>())
-                    .add(new QueuedShot(m, origin, ray, width, (float) damage, dueTick, sharedHits));
+                    .add(new QueuedShot(m, origin, ray, width, (float) damage,
+                            com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p), dueTick, sharedHits));
         }
 
         @Override
@@ -808,21 +816,24 @@ public final class Casting {
         @Override
         public void addDelayed(Vec3 at, double radius, double damage, long dueTick) {
             delayed.computeIfAbsent(p, k -> new ArrayList<>())
-                    .add(new Delayed(m, at, radius, (float) damage, dueTick));
+                    .add(new Delayed(m, at, radius, (float) damage,
+                            com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p), dueTick));
         }
 
         @Override
         public void addRain(Vec3 spot, double radius, double damagePerWave, int waves, int interval, long startTick) {
             rains.computeIfAbsent(p, k -> new ArrayList<>())
                     .add(new Rain(m, spot, radius, (float) damagePerWave, waves, interval, startTick,
-                            m.behavior().flag("reset_immunity", true)));
+                            m.behavior().flag("reset_immunity", true),
+                            com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p)));
         }
 
         @Override
         public void addHold(LivingEntity target, int interval, int duration, boolean pin, boolean resetImmunity,
                             boolean slowPlayer, int slowAmp, boolean linkShare) {
             holds.computeIfAbsent(p, k -> new ArrayList<>())
-                    .add(new Hold(m, target, interval, time, time + duration, resetImmunity, linkShare));
+                    .add(new Hold(m, target, interval, time, time + duration, resetImmunity, linkShare,
+                            com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p)));
             if (pin) Casting.pin(target, time + duration, false, m);
             if (slowPlayer && target instanceof ServerPlayer)
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, slowAmp), p);
@@ -831,7 +842,8 @@ public final class Casting {
         @Override
         public void addComboLanding(LivingEntity target, double damage, long atTick, boolean resetImmunity) {
             landings.computeIfAbsent(p, k -> new ArrayList<>())
-                    .add(new Landing(m, target, (float) damage, atTick, resetImmunity));
+                    .add(new Landing(m, target, (float) damage,
+                            com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p), atTick, resetImmunity));
         }
 
         @Override public void pin(LivingEntity target, long untilTick, boolean heavy) { Casting.pin(target, untilTick, heavy, m); }
@@ -969,15 +981,20 @@ public final class Casting {
     }
 
     private static boolean hit(ServerPlayer p, MoveDef m, LivingEntity e, float damage) {
-        return hitRaw(p, m, e, effectiveDamage(p, damage));
+        return hitRaw(p, m, e, effectiveDamage(p, damage), now(p),
+                com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p));
+    }
+
+    private static boolean hit(ServerPlayer p, MoveDef m, LivingEntity e, float damage, float spellMult) {
+        return hitRaw(p, m, e, effectiveDamage(p, damage), now(p), spellMult);
     }
 
     private static boolean hitRaw(ServerPlayer p, MoveDef m, LivingEntity e, float damage) {
-        return hitRaw(p, m, e, damage, now(p));
+        return hitRaw(p, m, e, damage, now(p), com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p));
     }
 
-    private static boolean hitRaw(ServerPlayer p, MoveDef m, LivingEntity e, float damage, long castStamp) {
-        float finalDamage = Power.applyMonsterBonus(e, damage);
+    private static boolean hitRaw(ServerPlayer p, MoveDef m, LivingEntity e, float damage, long castStamp, float spellMult) {
+        float finalDamage = Power.applySpellScale(spellMult, e, damage);
         boolean bonus = Power.isNonBossMonster(e) && Power.config().monsterBonus() > 1.0;
         float hpBefore = e.getHealth();
         boolean accepted = finalDamage > 0 && e.hurt(p.damageSources().indirectMagic(p, p), finalDamage);
@@ -995,7 +1012,9 @@ public final class Casting {
         if (ticks < 0) ticks = SpellGeometry.sweepTicks(a.distanceTo(end));
         fx(p, m, "strike", a, end, ticks, width);
         sweeps.computeIfAbsent(p, k -> new ArrayList<>())
-                .add(new Sweep(m, a, end, width, damage, time, ticks, Collections.newSetFromMap(new IdentityHashMap<>())));
+                .add(new Sweep(m, a, end, width, damage,
+                        com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p),
+                        time, ticks, Collections.newSetFromMap(new IdentityHashMap<>())));
     }
 
     private static boolean sweepStep(ServerPlayer p, Sweep s, long time) {
@@ -1004,7 +1023,7 @@ public final class Casting {
         Vec3 front = s.from.lerp(s.to, u);
         for (var e : nearest(p, s.move.maxTargets(), targets(p, s.from, front, s.width))) {
             if (s.struck.size() >= s.move.maxTargets()) break;
-            if (s.struck.add(e) && hit(p, s.move, e, s.damage)) landed(p, s.move, e);
+            if (s.struck.add(e) && hit(p, s.move, e, s.damage, s.spellMult)) landed(p, s.move, e);
         }
         return u >= 1;
     }
@@ -1030,14 +1049,20 @@ public final class Casting {
 
     private static List<LivingEntity> blast(ServerPlayer p, MoveDef m, Vec3 at, double radius, float damage,
                                             Collection<LivingEntity> already) {
-        return blastRaw(p, m, at, radius, effectiveDamage(p, damage), already);
+        return blastRaw(p, m, at, radius, effectiveDamage(p, damage),
+                com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p), already);
+    }
+
+    private static List<LivingEntity> blast(ServerPlayer p, MoveDef m, Vec3 at, double radius, float damage,
+                                            float spellMult, Collection<LivingEntity> already) {
+        return blastRaw(p, m, at, radius, effectiveDamage(p, damage), spellMult, already);
     }
 
     private static List<LivingEntity> blastRaw(ServerPlayer p, MoveDef m, Vec3 at, double radius, float damage,
-                                               Collection<LivingEntity> already) {
+                                               float spellMult, Collection<LivingEntity> already) {
         var struck = new ArrayList<LivingEntity>();
         for (var e : areaTargets(p, m, at, radius, already))
-            if (hitRaw(p, m, e, damage)) struck.add(e);
+            if (hitRaw(p, m, e, damage, now(p), spellMult)) struck.add(e);
         return struck;
     }
 
@@ -1223,12 +1248,12 @@ public final class Casting {
                                 if (s.resetImmunity) target.invulnerableTime = 0;
                             }
                         }
-                        if (shouldHit && hitRaw(s.owner, s.move, target, s.damage, s.stamp)) {
+                        if (shouldHit && hitRaw(s.owner, s.move, target, s.damage, s.stamp, s.spellMult)) {
                             landed(s.owner, s.move, target);
                             s.struck.add(target);
                         }
                         if (s.domeOnEnd)
-                            blastRaw(s.owner, s.move, body(target), s.domeRadius, s.damage, s.struck);
+                            blastRaw(s.owner, s.move, body(target), s.domeRadius, s.damage, s.spellMult, s.struck);
                         done = true;
                     }
                 } else {
@@ -1237,7 +1262,7 @@ public final class Casting {
                         if (s.castHits != null && !s.castHits.containsKey(e) && s.castHits.size() >= s.maxTargets) continue;
                         if (s.struck.add(e)) {
                             if (s.castHits != null) s.castHits.merge(e, 1, Integer::sum);
-                            if (hitRaw(s.owner, s.move, e, s.damage, s.stamp)) {
+                            if (hitRaw(s.owner, s.move, e, s.damage, s.stamp, s.spellMult)) {
                                 double kb = s.move.behavior().num("knockback", 0.0);
                                 double vp = s.move.behavior().num("vertical_push", 0.14);
                                 if (kb > 0) e.push(s.direction.x * kb, vp, s.direction.z * kb);
@@ -1253,7 +1278,7 @@ public final class Casting {
                     done = true;
                 } else if (step.blockedByBlock) {
                     if (s.domeOnEnd)
-                        blastRaw(s.owner, s.move, step.end, s.domeRadius, s.damage, s.struck);
+                        blastRaw(s.owner, s.move, step.end, s.domeRadius, s.damage, s.spellMult, s.struck);
                     done = true;
                 } else {
                     s.pos = step.end;
@@ -1263,7 +1288,7 @@ public final class Casting {
                             : s.traveled >= s.maxDistance - 1e-4;
                     if (reached) {
                         if (s.domeOnEnd)
-                            blastRaw(s.owner, s.move, step.end, s.domeRadius, s.damage, s.struck);
+                            blastRaw(s.owner, s.move, step.end, s.domeRadius, s.damage, s.spellMult, s.struck);
                         done = true;
                     }
                 }
@@ -1317,7 +1342,7 @@ public final class Casting {
         var t = pending.get(p);
         if (t != null) {
             if (!ModNetwork.owns(p, t.move)) pending.remove(p);
-            else if (time >= t.start + t.move.windupTicks()) commit(p, t);
+            else if (time >= t.start + t.windup) commit(p, t);
         }
         var q = queued.get(p);
         if (q != null) {
@@ -1327,7 +1352,7 @@ public final class Casting {
                         .add(new SpellShot(qs.move, p, time, qs.origin, qs.direction,
                                 Math.max(SHOT_SPEED, qs.move.range() / Math.max(1, SpellGeometry.sweepTicks(qs.move.range()))),
                                 qs.width, qs.move.range(), null, 0, true, false, 0, qs.move.maxTargets(),
-                                qs.damage, qs.sharedHits));
+                                qs.damage, qs.spellMult, qs.sharedHits));
                 return true;
             });
             if (q.isEmpty()) queued.remove(p);
@@ -1343,7 +1368,7 @@ public final class Casting {
                 if (time < l.at) return false;
                 if (enemy(p, l.target)) {
                     if (l.resetImmunity) l.target.invulnerableTime = 0;
-                    if (hit(p, l.move, l.target, l.damage)) landed(p, l.move, l.target);
+                    if (hit(p, l.move, l.target, l.damage, l.spellMult)) landed(p, l.move, l.target);
                 }
                 return true;
             });
@@ -1358,7 +1383,7 @@ public final class Casting {
                 }
                 if (time >= h.next && time < h.until) {
                     if (h.resetImmunity) h.target.invulnerableTime = 0;
-                    hit(p, h.move, h.target, (float) h.move.damage());
+                    hit(p, h.move, h.target, (float) h.move.damage(), h.spellMult);
                     h.next += h.interval;
                 }
                 return time >= h.until;
@@ -1369,7 +1394,7 @@ public final class Casting {
         if (blasts != null) {
             blasts.removeIf(b -> {
                 if (time < b.due) return false;
-                blast(p, b.move, b.at, b.radius, b.damage, List.of());
+                blast(p, b.move, b.at, b.radius, b.damage, b.spellMult, List.of());
                 return true;
             });
             if (blasts.isEmpty()) delayed.remove(p);
@@ -1380,7 +1405,7 @@ public final class Casting {
                 if (time < r.nextDue) return false;
                 for (var e : areaTargets(p, r.move, r.at, r.radius, List.of())) {
                     if (r.resetImmunity) e.invulnerableTime = 0;
-                    hit(p, r.move, e, r.damagePerWave);
+                    hit(p, r.move, e, r.damagePerWave, r.spellMult);
                 }
                 r.wavesLeft--;
                 r.nextDue += r.interval;
@@ -1478,7 +1503,7 @@ public final class Casting {
             if (f != null && now(p) < f.until && p.getMainHandItem().isEmpty() && enemy(p, entity)) {
                 double meleeDmg = f.move.behavior().num("melee_damage", 0);
                 if (meleeDmg > 0) {
-                    amount = Power.damageFor(p, entity, (float) meleeDmg) * Math.min(1.5f, amount);
+                    amount = Power.formMeleeDamageFor(p, entity, (float) meleeDmg) * Math.min(1.5f, amount);
                     formOverride = true;
                     formBonus = Power.isNonBossMonster(entity) && Power.config().monsterBonus() > 1.0;
                     formMove = f.move;

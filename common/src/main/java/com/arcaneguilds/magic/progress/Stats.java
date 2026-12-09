@@ -7,7 +7,6 @@ import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.Power;
 import com.arcaneguilds.magic.PracticeArena;
 import com.arcaneguilds.magic.School;
-import com.arcaneguilds.magic.client.ClientPayloads;
 import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.magic.kit.PowerConfig;
 import com.arcaneguilds.magic.kit.SchoolDef;
@@ -19,6 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.ToIntFunction;
 
 /**
  * Seven-stat allocation, pure scaling calculations, tooltip descriptions, and server sync helpers
@@ -26,6 +26,17 @@ import java.util.Map;
  */
 public final class Stats {
     private Stats() {}
+
+    private static volatile ToIntFunction<Player> clientSpeedPoints = p -> 0;
+
+    public static void setClientSpeedProvider(ToIntFunction<Player> provider) {
+        clientSpeedPoints = provider == null ? p -> 0 : provider;
+    }
+
+    /** True for chosen/trial mages (vanilla health hearts are skipped while armor and absorption stay). */
+    public static boolean hideVanillaHearts(boolean hasChosenMagic) {
+        return hasChosenMagic;
+    }
 
     public static StatsConfig config() {
         return MagicKits.stats();
@@ -188,12 +199,12 @@ public final class Stats {
 
     /**
      * Hook for Brad's dodge work: movement/dodge speed multiplier ({@code 1.0 .. 1.25}). Works both
-     * server-side (via {@link PlayerStore}) and client-side (via synced {@link ClientPayloads}).
+     * server-side (via {@link PlayerStore}) and client-side (via registered client state provider).
      */
     public static double speed(Player player) {
         if (player instanceof ServerPlayer sp) return 1.0 + speedBonus(sp);
-        if (player != null && player.level().isClientSide && ClientPayloads.isLocalPlayer(player)) {
-            return 1.0 + speedBonus(ClientPayloads.syncedStat(Stat.SPEED), config());
+        if (player != null && player.level().isClientSide) {
+            return 1.0 + speedBonus(clientSpeedPoints.applyAsInt(player), config());
         }
         return 1.0;
     }
@@ -219,11 +230,12 @@ public final class Stats {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) recompute(p);
     }
 
-    /** Op helper: assigns an exact point value for one stat cleanly and syncs attributes + HUD. */
+    /** Op / test helper: assigns an exact point value cleanly and preserves it during combat XP gains. */
     public static void setStat(ServerPlayer player, Stat stat, int points) {
         if (player == null || stat == null) return;
         MagicData d = PlayerStore.INSTANCE.magic(player);
         d.setStat(stat, Math.max(0, points));
+        d.setManualStats(true, d.unspentPoints());
         d.clampMana();
         Power.syncAttributes(player);
         ModNetwork.sync(player);

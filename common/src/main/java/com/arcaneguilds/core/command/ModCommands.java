@@ -147,6 +147,42 @@ public final class ModCommands {
                                             + " (" + com.arcaneguilds.magic.progress.MageRank.formatLabel(data.level(), data.prestige()) + ")"), true);
                             return 1;
                         })))))
+            .then(Commands.literal("stats")
+                .then(Commands.literal("get")
+                    .then(Commands.argument("player", EntityArgument.player()).executes(c -> {
+                        var target = EntityArgument.getPlayer(c, "player");
+                        var data = PlayerStore.INSTANCE.magic(target);
+                        StringBuilder sb = new StringBuilder();
+                        sb.append(target.getGameProfile().getName())
+                                .append(" (").append(com.arcaneguilds.magic.progress.MageRank.formatLabel(data.level(), data.prestige())).append("): ");
+                        var allStats = com.arcaneguilds.magic.progress.Stat.values();
+                        for (int i = 0; i < allStats.length; i++) {
+                            if (i > 0) sb.append(", ");
+                            sb.append(allStats[i].shortName).append("=").append(data.stat(allStats[i]));
+                        }
+                        c.getSource().sendSuccess(() -> Component.literal(sb.toString()), false);
+                        return 1;
+                    })))
+                .then(Commands.literal("set")
+                    .then(Commands.argument("player", EntityArgument.player())
+                        .then(Commands.argument("stat", StringArgumentType.word())
+                            .suggests((c, b) -> SharedSuggestionProvider.suggest(
+                                    java.util.Arrays.stream(com.arcaneguilds.magic.progress.Stat.values()).map(s -> s.id), b))
+                            .then(Commands.argument("points", IntegerArgumentType.integer(0, 10000)).executes(c -> {
+                                var target = EntityArgument.getPlayer(c, "player");
+                                String statRaw = StringArgumentType.getString(c, "stat");
+                                var stat = com.arcaneguilds.magic.progress.Stat.byName(statRaw);
+                                if (stat == null) {
+                                    c.getSource().sendFailure(Component.literal("Unknown stat: " + statRaw));
+                                    return 0;
+                                }
+                                int pts = IntegerArgumentType.getInteger(c, "points");
+                                com.arcaneguilds.magic.progress.Stats.setStat(target, stat, pts);
+                                c.getSource().sendSuccess(() -> Component.literal(
+                                        target.getGameProfile().getName() + " · "
+                                                + com.arcaneguilds.magic.progress.Stats.describe(stat, pts)), true);
+                                return 1;
+                            }))))))
       );
    }
 

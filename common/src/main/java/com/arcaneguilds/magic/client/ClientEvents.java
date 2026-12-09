@@ -106,6 +106,10 @@ public final class ClientEvents {
     }
 
     public static void init() {
+        com.arcaneguilds.magic.progress.Stats.setClientSpeedProvider(
+                p -> ClientPayloads.isLocalPlayer(p)
+                        ? ClientPayloads.syncedStat(com.arcaneguilds.magic.progress.Stat.SPEED)
+                        : 0);
         LookBench.init();
         AutoBench.init();
         MagicFx.init();
@@ -132,6 +136,13 @@ public final class ClientEvents {
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> logout());
         ClientPlayerEvent.CLIENT_PLAYER_JOIN.register(p -> com.arcaneguilds.core.network.Handshake.hello());
         ClientGuiEvent.RENDER_HUD.register((g, dt) -> draw(g));
+    }
+
+    /** True for chosen/trial mages (vanilla health hearts are skipped while armor and absorption stay). */
+    public static boolean shouldHideVanillaHearts() {
+        var mc = Minecraft.getInstance();
+        return mc.player != null && com.arcaneguilds.magic.progress.Stats.hideVanillaHearts(
+                !ClientPayloads.state.getString("school").isEmpty());
     }
 
     static void draw(GuiGraphics g) {

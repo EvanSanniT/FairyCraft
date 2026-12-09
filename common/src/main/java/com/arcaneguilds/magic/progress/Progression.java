@@ -198,6 +198,7 @@ public final class Progression {
         MagicData d = PlayerStore.INSTANCE.magic(player);
         int clamped = Math.clamp(level, 1, cfg.maxLevel());
         long xp = XpCurve.xpForLevel(clamped, d.prestige(), cfg);
+        if (d.prestige() < Stats.config().manualPrestige()) d.setManualStats(false, 0);
         applyProgress(player, d, clamped, xp, d.prestige());
     }
 
@@ -210,6 +211,9 @@ public final class Progression {
         int lv = Math.clamp(d.level(), 1, cfg.maxLevel());
         long xp = XpCurve.xpForLevel(lv, clampedPrestige, cfg);
         d.setProgress(lv, xp, clampedPrestige);
+        if (clampedPrestige < Stats.config().manualPrestige()) d.setManualStats(false, 0);
+        Stats.recompute(player);
+        Power.syncAttributes(player);
         ModNetwork.sync(player);
         ModNetwork.broadcastRank(player, false);
     }
@@ -220,6 +224,13 @@ public final class Progression {
         MageRank newRank = MageRank.forLevel(nextLevel);
         boolean rankedUp = newRank.ordinal() > oldRank.ordinal();
         d.setProgress(nextLevel, nextXp, prestige);
+        if (d.isManualStats()) {
+            int gained = Math.max(0, nextLevel - oldLevel) * Stats.config().pointsPerLevel();
+            if (gained > 0) d.setManualStats(true, d.unspentPoints() + gained);
+        } else {
+            Stats.recompute(player);
+        }
+        Power.syncAttributes(player);
         ModNetwork.sync(player);
         ModNetwork.broadcastRank(player, rankedUp);
         if (rankedUp) {
