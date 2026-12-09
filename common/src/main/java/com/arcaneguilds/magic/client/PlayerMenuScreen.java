@@ -669,7 +669,7 @@ public final class PlayerMenuScreen extends Screen {
         }
         cy += 12;
         String when = ids.isEmpty() ? "Nothing collected yet. Where entries come from arrives with the content phase."
-                : "What each entry does arrives with step " + a.step() + ".";
+                : "Entries are collected for now; what each one does in a fight comes in a later step.";
         for (String line : MenuLayout.wrap(when, room, font::width)) {
             if (cy + 9 > bottom - 4) break;
             g.drawString(font, line, left, cy, MUTED, false);

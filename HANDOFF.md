@@ -1,6 +1,11 @@
 # HANDOFF: Step 2.7, Arsenal and learning moves (ships in 0.8.13)
 
-Status: **spec written, building** (Claude). Branch `magic/step-2.7-arsenal` from main 19ae24e (2.4-2.6 merged, none released).
+Status: **systems built and green on CI (7b540bc); waiting on Evan's OK of the 46 move names** (Claude).
+Done: mastery (`progress/Mastery`, cost/damage hooks in Casting, HUD pips, card stars), growth (`MoveGrowth`, school JSON `grows`),
+Spell Scrolls (`item/SpellScrollItem`, `LoadoutRules.scrollProblem`, `/fc scroll give`), Arsenal (`ArsenalRules`, school JSON `arsenal`,
+`/fc arsenal give|remove`, Arsenal tab), `/fc mastery add`. Save block is `collection` (uses + arsenal), schema 8. Mastery numbers are
+constants in `Mastery` (not progression.json). Ice-Make has its grows (Lance from Eagle, Snow Dragon from Shield) and 2 sample
+Arsenal entries (Lyon's Ape, Snow Tiger). Next: once names are approved, the 44 other move JSONs + each school's `grows`. Branch `magic/step-2.7-arsenal` from main 19ae24e (2.4-2.6 merged, none released).
 Read AGENTS.md first; push WIP checkpoints often. Scope: magic system only (no quests, drops, NPCs: build hooks + op commands).
 
 Evan picked all five recommendations (Dec 9 19:13 UTC):
