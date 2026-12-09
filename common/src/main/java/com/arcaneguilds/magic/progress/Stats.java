@@ -266,7 +266,7 @@ public final class Stats {
             case ETHERNANO -> {
                 int total = (int) Math.round(maxMana(true, pts, p, c));
                 int gain = Math.max(0, total - p.maxMana());
-                yield "Ethernano " + pts + ": +" + gain + " max Ethernano (total " + total + ")";
+                yield "Mana " + pts + ": +" + gain + " max Mana (total " + total + ")";
             }
             case MAGIC_POWER -> "Magic Power " + pts + ": spells +" + pct(pts * c.magicPowerPerPoint() * 100.0) + " %";
             case FOCUS -> "Focus " + pts + ": regen +" + pct(pts * c.focusRegenPerPoint() * 100.0)

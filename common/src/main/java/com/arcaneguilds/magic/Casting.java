@@ -424,7 +424,7 @@ public final class Casting {
         }
         var d = state(p);
         if (!d.spend(BREAK_FREE_COST, time)) {
-            hint(p, "Need 15 Ethernano to break free.");
+            hint(p, "Need 15 Mana to break free.");
             return false;
         }
         breakFreeMashes.remove(p.getUUID());
@@ -629,7 +629,7 @@ public final class Casting {
         }
         if (d.mana() < m.cost()) {
             fizzle(p, m);
-            hint(p, "Recover more Ethernano first.");
+            hint(p, "Recover more Mana first.");
             return true;
         }
         long time = now(p);
@@ -675,7 +675,7 @@ public final class Casting {
         }
         if (d.mana() < m.cost()) {
             fizzle(p, m);
-            hint(p, "Recover more Ethernano first.");
+            hint(p, "Recover more Mana first.");
             return;
         }
         int windup = com.arcaneguilds.magic.progress.Stats.windupTicks(d, m);
@@ -1330,7 +1330,7 @@ public final class Casting {
             float drain = (float) f.move.behavior().num("drain_per_sec", FORM_DRAIN);
             if (!d.drain(drain / 20f, time)) {
                 endForm(p);
-                hint(p, "Out of Ethernano: the transformation fades.");
+                hint(p, "Out of Mana: the transformation fades.");
                 ModNetwork.sync(p);
             } else if (time % 10 == 0) ModNetwork.sync(p);
         }
@@ -1342,7 +1342,7 @@ public final class Casting {
                 var d = state(p);
                 if (!d.drain(drain / 20f, time)) {
                     endGuard(p, g);
-                    hint(p, "Out of Ethernano: the ice wall melts.");
+                    hint(p, "Out of Mana: the ice wall melts.");
                     ModNetwork.sync(p);
                 } else if (time % 10 == 0 && forms.get(p) == null) ModNetwork.sync(p);
             }

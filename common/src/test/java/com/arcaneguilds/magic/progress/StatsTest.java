@@ -100,7 +100,7 @@ class StatsTest {
         assertEquals("Strength 10: melee +10 %", Stats.describe(Stat.STRENGTH, 10, cfg, power));
         assertEquals("Health 20: +20 max HP (total 120)", Stats.describe(Stat.HEALTH, 20, cfg, power));
         assertEquals("Defense 100: dmg taken -30 %", Stats.describe(Stat.DEFENSE, 100, cfg, power));
-        assertEquals("Ethernano 15: +15 max Ethernano (total 115)", Stats.describe(Stat.ETHERNANO, 15, cfg, power));
+        assertEquals("Mana 15: +15 max Mana (total 115)", Stats.describe(Stat.ETHERNANO, 15, cfg, power));
         assertEquals("Focus 20: regen +20 %, wind-up -6 %", Stats.describe(Stat.FOCUS, 20, cfg, power));
         assertEquals("Speed 25: speed +5 %", Stats.describe(Stat.SPEED, 25, cfg, power));
 

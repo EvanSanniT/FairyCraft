@@ -202,7 +202,7 @@ public final class PlayerMenuScreen extends Screen {
         String hp = minecraft != null && minecraft.player != null
                 ? "Health " + Math.round(minecraft.player.getHealth()) + " / " + Math.round(minecraft.player.getMaxHealth())
                 : "";
-        String mana = "Ethernano " + (int) s.getFloat("mana") + " / " + (int) s.getFloat("max");
+        String mana = "Mana " + (int) s.getFloat("mana") + " / " + (int) s.getFloat("max");
         String clashes = "Clashes won " + s.getInt("clashes_won");
         for (String line : new String[] {hp, mana, clashes}) {
             if (line.isEmpty() || y2 + 9 > bottom - 4) continue;
@@ -333,7 +333,7 @@ public final class PlayerMenuScreen extends Screen {
         String name = Component.translatableWithFallback(m.translationKey(), m.title()).getString();
         boolean held = FormSlots.isHeldForm(m);
         double drain = held ? m.behavior().num("drain_per_sec", com.arcaneguilds.magic.Casting.FORM_DRAIN) : 0;
-        String kind = held ? "Partial form · drains " + PersonalBests.format(drain) + " Ethernano/s"
+        String kind = held ? "Partial form · drains " + PersonalBests.format(drain) + " Mana/s"
                 : "Attack form · a strike, not a held form";
         int bw = font.width(button) + 14, bx = left + room - bw - 4, by = cy + 4;
         g.drawString(font, MenuLayout.fit(name, bx - left - 12, font::width), left + 8, cy + 3, INK, false);
@@ -428,13 +428,13 @@ public final class PlayerMenuScreen extends Screen {
         return null;
     }
 
-    /** "14 dmg · 8 Ethernano · 1 s cooldown"; forms say "Form" instead of a damage number. */
+    /** "14 dmg · 8 Mana · 1 s cooldown"; forms say "Form" instead of a damage number. */
     static String meta(MoveDef m) {
         boolean form = KnownBehaviors.FORM.equals(m.behavior().type()) && m.damage() <= 0;
         String head = form ? "Form" : MagicChoiceScreen.moveDamageLabel(m);
         int cd = m.cooldownTicks();
         String tail = cd <= 0 ? "no cooldown" : PersonalBests.format(cd / 20.0) + " s cooldown";
-        return head + " · " + m.cost() + " Ethernano · " + tail;
+        return head + " · " + m.cost() + " Mana · " + tail;
     }
 
     @Override
