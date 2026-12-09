@@ -8,13 +8,13 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 16,
+  "cost": 8,
   "cooldown_ticks": 20,
-  "damage": 3,
+  "damage": 6,
   "range": 28,
   "radius": 0,
   "max_targets": 1,
-  "behavior": { "type": "arcaneguilds:lane", "width": 0.45, "pierce": true, "follow_up_delay": 11, "follow_up_damage": 2.0 },
+  "behavior": { "type": "arcaneguilds:lane", "width": 0.45, "pierce": true, "follow_up_delay": 11, "follow_up_damage": 4.0 },
   "fx": {
     "preset": "arcaneguilds:storm_shred",
     "seal": "wind"

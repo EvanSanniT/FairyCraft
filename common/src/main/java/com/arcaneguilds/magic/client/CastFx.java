@@ -45,11 +45,17 @@ public final class CastFx {
     }
 
     private record Callout(MoveDef move, double born) {}
+    private record WorldCallout(MoveDef move, Component label, Vec3 at, double born) {}
+    private record DamageNumber(MoveDef move, Vec3 at, float amount, boolean bonus, double born, double dx, double dz) {}
+    private record LabelEntry(Component text, Vec3 at, int rgb, float alpha, float scale) {}
 
     private static final Map<Integer, State> STATES = new HashMap<>();
     private static final Map<Integer, Callout> CALLOUTS = new HashMap<>();
-    private static final double CALLOUT_TICKS = 30, CALLOUT_RANGE = 24, AURA_AFTER = 4;
-    private static boolean callouts = true;
+    private static final WorldCallout[] WIN_CALLOUTS = new WorldCallout[8];
+    private static final DamageNumber[] NUMBERS = new DamageNumber[32];
+    private static int winNext, numberNext;
+    private static final double CALLOUT_TICKS = 30, DAMAGE_TICKS = 20, CALLOUT_RANGE = 24, AURA_AFTER = 4;
+    private static boolean callouts = true, damageNumbers = true;
 
     static Poses.Pose pose(MoveDef m) {
         if (m != null && m.fx().pose() != null && !m.fx().pose().isBlank()) {
@@ -68,8 +74,13 @@ public final class CastFx {
         return Minecraft.getInstance().gameDirectory.toPath().resolve("config/fairycraft-no-callouts");
     }
 
+    private static Path damageNumberSetting() {
+        return Minecraft.getInstance().gameDirectory.toPath().resolve("config/fairycraft-no-damage-numbers");
+    }
+
     static void init() {
         callouts = !Files.isRegularFile(calloutSetting());
+        damageNumbers = !Files.isRegularFile(damageNumberSetting());
     }
 
     static void callouts(boolean on) {
@@ -88,9 +99,45 @@ public final class CastFx {
             player.displayClientMessage(Component.translatable(on ? "arcaneguilds.callouts.on" : "arcaneguilds.callouts.off"), true);
     }
 
+    static void damageNumbers(boolean on) {
+        damageNumbers = on;
+        try {
+            if (on) Files.deleteIfExists(damageNumberSetting());
+            else {
+                Files.createDirectories(damageNumberSetting().getParent());
+                Files.writeString(damageNumberSetting(), "off");
+            }
+        } catch (java.io.IOException e) {
+            com.mojang.logging.LogUtils.getLogger().warn("Unable to save FairyCraft damage number setting", e);
+        }
+        var player = Minecraft.getInstance().player;
+        if (player != null)
+            player.displayClientMessage(Component.translatable(on ? "arcaneguilds.damagenumbers.on" : "arcaneguilds.damagenumbers.off"), true);
+    }
+
     static void clear() {
         STATES.clear();
         CALLOUTS.clear();
+        java.util.Arrays.fill(WIN_CALLOUTS, null);
+        java.util.Arrays.fill(NUMBERS, null);
+    }
+
+    static void damageNumber(MoveDef m, Vec3 at, float amount, boolean bonus) {
+        if (!damageNumbers || amount <= 0f) return;
+        int cap = LedgerEffects.low() ? 12 : NUMBERS.length;
+        int i = numberNext;
+        numberNext = (numberNext + 1) % cap;
+        double angle = (i * 2.39996) % (Math.PI * 2);
+        double r = ((i % 4) + 1) * 0.06;
+        NUMBERS[i] = new DamageNumber(m, at, amount, bonus, ImpactFx.now(0), Math.cos(angle) * r, Math.sin(angle) * r);
+    }
+
+    static void clashWon(MoveDef m, Vec3 at) {
+        if (!callouts) return;
+        int i = winNext;
+        winNext = (winNext + 1) % WIN_CALLOUTS.length;
+        WIN_CALLOUTS[i] = new WorldCallout(m, Component.translatable("callout.arcaneguilds.clash_won"),
+                at.add(0, 0.55, 0), ImpactFx.now(0));
     }
 
     /** A cast's tell began {@code aged} fx ticks ago. */
@@ -146,10 +193,19 @@ public final class CastFx {
         STATES.values().removeIf(s -> !Double.isNaN(s.release) && now - s.release > Poses.HOLD + Poses.EASE_OUT
                 || Double.isNaN(s.release) && now - s.windup > 200);
         CALLOUTS.values().removeIf(c -> now - c.born > CALLOUT_TICKS);
+        for (int i = 0; i < WIN_CALLOUTS.length; i++) {
+            if (WIN_CALLOUTS[i] != null && now - WIN_CALLOUTS[i].born > CALLOUT_TICKS) WIN_CALLOUTS[i] = null;
+        }
+        for (int i = 0; i < NUMBERS.length; i++) {
+            if (NUMBERS[i] != null && now - NUMBERS[i].born > DAMAGE_TICKS) NUMBERS[i] = null;
+        }
     }
 
     static boolean idle() {
-        return STATES.isEmpty() && CALLOUTS.isEmpty();
+        if (!STATES.isEmpty() || !CALLOUTS.isEmpty()) return false;
+        for (var wc : WIN_CALLOUTS) if (wc != null) return false;
+        for (var dn : NUMBERS) if (dn != null) return false;
+        return true;
     }
 
     private static final float[] OUT = new float[6];
@@ -215,12 +271,12 @@ public final class CastFx {
     }
 
     /**
-     * Move names above other casters, ink-outlined in the school colour, popping in then fading.
-     * Names that would overlap on screen stack upwards, nearest caster lowest.
+     * Move names above other casters, clash callouts and floating damage numbers, ink-outlined
+     * in the school colour (gold on monster-bonus hits), popping in then fading via {@link LabelStack}.
      */
     static void renderCallouts(PoseStack pose, Vec3 camera, float partial) {
         var mc = Minecraft.getInstance();
-        if (mc.level == null || CALLOUTS.isEmpty()) return;
+        if (mc.level == null) return;
         double now = ImpactFx.now(partial);
         var cam = mc.gameRenderer.getMainCamera();
         org.joml.Vector3f look = cam.getLookVector(), up = cam.getUpVector(), left = cam.getLeftVector();
@@ -232,21 +288,33 @@ public final class CastFx {
             if (e == null) continue;
             var c = entry.getValue();
             double t = now - c.born;
-            if (calloutAlpha(t) <= 0) continue;
+            float a = calloutAlpha(t);
+            if (a <= 0) continue;
             Vec3 p = e.getPosition(partial).add(0, e.getBbHeight() + .95, 0).subtract(camera);
-            double depth = p.x * look.x() + p.y * look.y() + p.z * look.z();
-            if (p.length() > CALLOUT_RANGE || depth < .1) continue;
-            // Insert by depth so the nearest name is placed first and keeps its spot.
-            int i = n++;
-            while (i > 0 && DEPTH[i - 1] > depth) {
-                SHOWN[i] = SHOWN[i - 1];
-                AT[i] = AT[i - 1];
-                DEPTH[i] = DEPTH[i - 1];
-                i--;
-            }
-            SHOWN[i] = c;
-            AT[i] = p;
-            DEPTH[i] = depth;
+            n = addLabel(n, p, look, displayName(c.move), MagicFx.tint(c.move, Math.round(now)), a,
+                    (float) (CALLOUT_BASE * calloutScale(t)));
+        }
+        for (var wc : WIN_CALLOUTS) {
+            if (wc == null || n == SHOWN.length) continue;
+            double t = now - wc.born;
+            float a = calloutAlpha(t);
+            if (a <= 0) continue;
+            Vec3 p = wc.at.subtract(camera);
+            int rgb = wc.move != null ? MagicFx.tint(wc.move, Math.round(now)) : 0xFFE382;
+            n = addLabel(n, p, look, wc.label, rgb, a, (float) (CALLOUT_BASE * 1.1 * calloutScale(t)));
+        }
+        int numCap = LedgerEffects.low() ? 12 : NUMBERS.length;
+        for (int idx = 0; idx < numCap && n < SHOWN.length; idx++) {
+            var dn = NUMBERS[idx];
+            if (dn == null) continue;
+            double t = now - dn.born;
+            float a = damageAlpha(t);
+            if (a <= 0) continue;
+            Vec3 p = dn.at.add(dn.dx, 0.45 + t * 0.045, dn.dz).subtract(camera);
+            int rgb = dn.bonus ? 0xFFD447 : (dn.move != null ? MagicFx.tint(dn.move, Math.round(now)) : 0xF5E6C8);
+            float mul = dn.bonus ? 1.35f : 0.95f;
+            n = addLabel(n, p, look, Component.literal(formatDamage(dn.amount)), rgb, a,
+                    (float) (CALLOUT_BASE * mul * calloutScale(t)));
         }
         if (n == 0) return;
         for (int i = 0; i < n; i++) {
@@ -254,24 +322,22 @@ public final class CastFx {
             double d = DEPTH[i];
             LX[i] = -(p.x * left.x() + p.y * left.y() + p.z * left.z()) / d;
             LY[i] = (p.x * up.x() + p.y * up.y() + p.z * up.z()) / d;
-            // A little side margin so names never butt up against each other.
-            LW[i] = (mc.font.width(displayName(SHOWN[i].move)) + 12) * CALLOUT_BASE / 2 / d;
-            LH[i] = line / d;
+            LW[i] = (mc.font.width(SHOWN[i].text) + 12) * SHOWN[i].scale / 2 / d;
+            LH[i] = (mc.font.lineHeight + 2) * SHOWN[i].scale / d;
         }
         LabelStack.place(LX, LY, LW, LH, n, STEPS);
         var buffers = mc.renderBuffers().bufferSource();
         for (int i = 0; i < n; i++) {
             var c = SHOWN[i];
-            double t = now - c.born, lift = LabelStack.bottom(0, line, STEPS[i]);
+            double lift = LabelStack.bottom(0, line, STEPS[i]);
             Vec3 p = AT[i].add(up.x() * lift, up.y() * lift, up.z() * lift);
-            float scale = (float) (CALLOUT_BASE * calloutScale(t));
             pose.pushPose();
             pose.translate(p.x, p.y, p.z);
             pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
-            pose.scale(scale, -scale, scale);
-            var text = displayName(c.move).getVisualOrderText();
-            int a = Math.max(5, (int) (calloutAlpha(t) * 255)) << 24;
-            mc.font.drawInBatch8xOutline(text, -mc.font.width(text) / 2f, 0, a | MagicFx.tint(c.move, Math.round(now)),
+            pose.scale(c.scale, -c.scale, c.scale);
+            var text = c.text.getVisualOrderText();
+            int a = Math.max(5, (int) (c.alpha * 255)) << 24;
+            mc.font.drawInBatch8xOutline(text, -mc.font.width(text) / 2f, 0, a | (c.rgb & 0xFFFFFF),
                     a | (Materials.INK & 0xFFFFFF), pose.last().pose(), buffers, LightTexture.FULL_BRIGHT);
             pose.popPose();
             SHOWN[i] = null;
@@ -280,12 +346,34 @@ public final class CastFx {
         buffers.endBatch();
     }
 
+    private static int addLabel(int n, Vec3 p, org.joml.Vector3f look, Component text, int rgb, float alpha, float scale) {
+        double depth = p.x * look.x() + p.y * look.y() + p.z * look.z();
+        if (p.length() > CALLOUT_RANGE || depth < .1) return n;
+        int i = n++;
+        while (i > 0 && DEPTH[i - 1] > depth) {
+            SHOWN[i] = SHOWN[i - 1];
+            AT[i] = AT[i - 1];
+            DEPTH[i] = DEPTH[i - 1];
+            i--;
+        }
+        SHOWN[i] = new LabelEntry(text, p, rgb, alpha, scale);
+        AT[i] = p;
+        DEPTH[i] = depth;
+        return n;
+    }
+
+    static String formatDamage(float amount) {
+        int rounded = Math.round(amount);
+        if (Math.abs(amount - rounded) < 0.05f) return Integer.toString(rounded);
+        return String.format(java.util.Locale.ROOT, "%.1f", amount);
+    }
+
     private static final double CALLOUT_BASE = .03;
-    private static final Callout[] SHOWN = new Callout[32];
-    private static final Vec3[] AT = new Vec3[32];
-    private static final double[] DEPTH = new double[32], LX = new double[32], LY = new double[32],
-            LW = new double[32], LH = new double[32];
-    private static final int[] STEPS = new int[32];
+    private static final LabelEntry[] SHOWN = new LabelEntry[64];
+    private static final Vec3[] AT = new Vec3[64];
+    private static final double[] DEPTH = new double[64], LX = new double[64], LY = new double[64],
+            LW = new double[64], LH = new double[64];
+    private static final int[] STEPS = new int[64];
 
     /** Pops in with a small overshoot over 4 ticks. */
     static double calloutScale(double t) {
@@ -296,5 +384,10 @@ public final class CastFx {
     static float calloutAlpha(double t) {
         if (t < 0 || t >= CALLOUT_TICKS) return 0;
         return t < CALLOUT_TICKS - 8 ? 1 : (float) ((CALLOUT_TICKS - t) / 8);
+    }
+
+    static float damageAlpha(double t) {
+        if (t < 0 || t >= DAMAGE_TICKS) return 0;
+        return t < DAMAGE_TICKS - 6 ? 1 : (float) ((DAMAGE_TICKS - t) / 6);
     }
 }

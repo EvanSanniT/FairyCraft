@@ -7,6 +7,7 @@ import com.arcaneguilds.core.registry.ModRegistry;
 import com.arcaneguilds.guild.DefenseRequests;
 import com.arcaneguilds.guild.Requests;
 import com.arcaneguilds.magic.Casting;
+import com.arcaneguilds.magic.Power;
 import com.arcaneguilds.magic.PracticeArena;
 import com.arcaneguilds.port.Bellwake;
 import com.arcaneguilds.port.WardenWard;
@@ -56,12 +57,14 @@ public final class ArcaneGuilds {
         PlayerEvent.PLAYER_RESPAWN.register(
                 (p, end, reason) -> {
                     PracticeArena.leave(p);
+                    Power.syncAttributes(p);
                     ModNetwork.sync(p);
                 });
         PlayerEvent.CHANGE_DIMENSION.register(
                 (p, from, to) -> {
                     PracticeArena.onDimensionChange(p);
                     Casting.clear(p);
+                    Power.syncAttributes(p);
                     ModNetwork.sync(p);
                 });
         TickEvent.PLAYER_POST.register(

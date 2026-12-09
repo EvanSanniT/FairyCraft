@@ -8,6 +8,8 @@ import com.arcaneguilds.guild.DefenseRequests;
 
 
 import com.arcaneguilds.core.network.ModNetwork;
+import com.arcaneguilds.magic.Casting;
+import com.arcaneguilds.magic.Power;
 import com.arcaneguilds.magic.PracticeArena;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
@@ -77,6 +79,17 @@ public final class ModCommands {
                     var player = EntityArgument.getPlayer(c,"player");
                     ModNetwork.recover(player);
                     c.getSource().sendSuccess(() -> Component.literal("Reissued the bound focus set for "+player.getScoreboardName()),true);
+                    return 1;
+                })))
+            .then(Commands.literal("reset").requires(source -> source.hasPermission(2))
+                .then(Commands.argument("player", EntityArgument.player()).executes(c -> {
+                    var player = EntityArgument.getPlayer(c, "player");
+                    PracticeArena.leave(player);
+                    Casting.clear(player);
+                    PlayerStore.INSTANCE.magic(player).unbind();
+                    Power.syncAttributes(player);
+                    ModNetwork.sync(player);
+                    c.getSource().sendSuccess(() -> Component.literal("Reset magic binding for " + player.getScoreboardName()), true);
                     return 1;
                 })))
       );

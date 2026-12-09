@@ -15,7 +15,20 @@ public final class KitCatalogNbt {
     private KitCatalogNbt() {}
 
     public static CompoundTag write(KitCatalog catalog) {
+        return write(catalog, PowerConfig.DEFAULT);
+    }
+
+    public static CompoundTag write(KitCatalog catalog, PowerConfig power) {
         CompoundTag out = new CompoundTag();
+        PowerConfig p = power == null ? PowerConfig.DEFAULT : power;
+        CompoundTag pt = new CompoundTag();
+        pt.putDouble("mage_max_health", p.mageMaxHealth());
+        pt.putDouble("monster_bonus", p.monsterBonus());
+        pt.putDouble("mob_damage_taken", p.mobDamageTaken());
+        pt.putDouble("fist_bonus_vs_players", p.fistBonusVsPlayers());
+        pt.putDouble("fist_monster_bonus", p.fistMonsterBonus());
+        pt.putInt("max_mana", p.maxMana());
+        out.put("power", pt);
         ListTag schools = new ListTag();
         for (SchoolDef s : catalog.schools().values()) {
             CompoundTag st = new CompoundTag();
@@ -135,6 +148,18 @@ public final class KitCatalogNbt {
                     readStrings(st.getList("pool", Tag.TAG_STRING))));
         }
         return new KitCatalog(moves, schools, List.of());
+    }
+
+    public static PowerConfig readPower(CompoundTag in) {
+        if (in == null || !in.contains("power", Tag.TAG_COMPOUND)) return PowerConfig.DEFAULT;
+        CompoundTag pt = in.getCompound("power");
+        return new PowerConfig(
+                pt.contains("mage_max_health") ? pt.getDouble("mage_max_health") : PowerConfig.DEFAULT.mageMaxHealth(),
+                pt.contains("monster_bonus") ? pt.getDouble("monster_bonus") : PowerConfig.DEFAULT.monsterBonus(),
+                pt.contains("mob_damage_taken") ? pt.getDouble("mob_damage_taken") : PowerConfig.DEFAULT.mobDamageTaken(),
+                pt.contains("fist_bonus_vs_players") ? pt.getDouble("fist_bonus_vs_players") : PowerConfig.DEFAULT.fistBonusVsPlayers(),
+                pt.contains("fist_monster_bonus") ? pt.getDouble("fist_monster_bonus") : PowerConfig.DEFAULT.fistMonsterBonus(),
+                pt.contains("max_mana") ? pt.getInt("max_mana") : PowerConfig.DEFAULT.maxMana());
     }
 
     private static ListTag writeStrings(List<String> values) {

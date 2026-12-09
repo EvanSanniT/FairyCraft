@@ -59,13 +59,15 @@ public final class LaneBehavior implements SpellBehavior {
         int ticks = SpellGeometry.sweepTicks(a.distanceTo(end));
         double speed = Math.max(MIN_LANE_SHOT_SPEED, m.range() / Math.max(1, ticks));
         double dmg = ctx.effectiveDamage(m.damage());
-        ctx.fx("strike", a, end, ticks, width);
-        ctx.spawnShot(a, dir, speed, width, m.range(), null, 0, b.flag("pierce", true), false, 0, dmg, null);
-
         int delay = b.integer("follow_up_delay", 0);
         double followDmg = b.num("follow_up_damage", 0);
+        java.util.Map<net.minecraft.world.entity.LivingEntity, Integer> castHits =
+                delay > 0 && followDmg > 0 ? new java.util.IdentityHashMap<>() : null;
+        ctx.fx("strike", a, end, ticks, width);
+        ctx.spawnShot(a, dir, speed, width, m.range(), null, 0, b.flag("pierce", true), false, 0, dmg, castHits);
+
         if (delay > 0 && followDmg > 0)
-            ctx.queueShot(a, dir, width, ctx.effectiveDamage(followDmg), ctx.now() + delay);
+            ctx.queueShot(a, dir, width, ctx.effectiveDamage(followDmg), ctx.now() + delay, castHits);
         return true;
     }
 }

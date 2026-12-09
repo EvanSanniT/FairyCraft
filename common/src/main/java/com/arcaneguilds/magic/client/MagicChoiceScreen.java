@@ -20,7 +20,7 @@ public final class MagicChoiceScreen extends Screen {
     private School school;
     private Page page = Page.BROWSE;
     private boolean waiting, stats;
-    private int clock, preview = -100, retry, scroll;
+    private int clock, preview = -100, retry, scroll, benchHoverSlot = -1;
     private int x, y, w, h, list;
     private boolean compact;
 
@@ -30,11 +30,16 @@ public final class MagicChoiceScreen extends Screen {
 
     /** Look-dev bench only: opens the Ledger preconfigured at a chosen school, page and costs toggle. */
     static MagicChoiceScreen benchPreview(School school, boolean stats, Page page) {
+        return benchPreview(school, stats, page, -1);
+    }
+
+    static MagicChoiceScreen benchPreview(School school, boolean stats, Page page, int hoverSlot) {
         MagicChoiceScreen screen = new MagicChoiceScreen();
         screen.school = school;
         if (school != null) screen.tab = school.path;
         screen.stats = stats;
         screen.page = page;
+        screen.benchHoverSlot = hoverSlot;
         return screen;
     }
 
@@ -414,6 +419,8 @@ public final class MagicChoiceScreen extends Screen {
         g.drawString(font, "Magnolia Guild Ledger", x + 12, y + 10, 0xffffe3ac, true);
         int pb = y + h - 29;
         g.fill(x + 8, pb + 1, x + w - 8, pb + 2, FRAME);
+        com.arcaneguilds.magic.kit.MoveDef hoveredMove = null;
+        int hoverLeft = 0, hoverRight = 0, hoverTop = 0;
         if (page == Page.SIGN || page == Page.RECEIPT) {
             int left = x + 17, wide = w - 34;
             int top = panel(g, x + 8, y + 28, x + w - 8, pb - 3, page == Page.SIGN ? "Sign your enrollment" : "Enrolled in Magnolia");
@@ -470,41 +477,113 @@ public final class MagicChoiceScreen extends Screen {
                     ty += 5;
                     g.drawString(font, "Starter moves", left, ty, ACCENT, false);
                     ty += 12;
+                    int idx = 0;
                     for (var move : school.starterDefs()) {
+                        boolean rowHover = benchHoverSlot == idx
+                                || (mx >= left && mx <= px1 - 8 && my >= ty && my <= ty + 14);
                         g.fill(left, ty, px1 - 8, ty + 14, FRAME);
-                        g.fill(left + 1, ty + 1, px1 - 9, ty + 13, 0xffeed7af);
+                        g.fill(left + 1, ty + 1, px1 - 9, ty + 13, rowHover ? 0xffffebbc : 0xffeed7af);
                         g.fill(left + 2, ty + 2, left + 4, ty + 12, ACCENT);
                         g.drawString(font, Component.translatableWithFallback(move.translationKey(), move.title()),
                                 left + 8, ty + 3, INK, false);
                         String r = stats ? move.cost() + " Ethernano, " + move.cooldownTicks() + " ticks" : role(move);
                         g.drawString(font, r, px1 - 12 - font.width(r), ty + 3, MUTED, false);
+                        if (rowHover && hoveredMove == null) {
+                            hoveredMove = move;
+                            hoverLeft = left;
+                            hoverRight = px1 - 8;
+                            hoverTop = ty;
+                        }
                         ty += 16;
+                        idx++;
                     }
                     ty = lines(g, school.help, left, ty + 4, wide, INK, false);
                     String cast = "Cast [" + ClientEvents.glyph(ClientEvents.CAST) + "]  •  "
                             + (school.path == School.Path.TRANSFORMATION
                                     ? "Exit [" + ClientEvents.glyph(ClientEvents.EXIT) + "]"
                                     : school.path == School.Path.HOLDER ? gear() : "Item-free");
-                    int size = Math.min(compact ? 43 : 60, wide / 3 - 6), height = (int) (size * .65);
-                    int by = pbot - height - 16;
-                    if (by > ty + 16) {
-                        g.drawString(font, cast, left, by - 13, MUTED, false);
-                        var art = ArcaneGuilds.id("textures/gui/" + school.name().toLowerCase(java.util.Locale.ROOT) + ".png");
-                        int beat = Math.clamp((clock - preview) / 15, 0, 2);
-                        boolean playing = !reduced() && clock - preview >= 0 && clock - preview < 45;
-                        for (int i = 0; i < 3; i++) {
-                            int xx = left + i * (wide / 3), yy = by;
-                            boolean active = playing && beat == i;
-                            int lift = active ? (int) (3 * Math.sin(Math.PI * ((clock - preview) % 15 + partial) / 15)) : 0;
-                            g.fill(xx - 1, yy - 1 - lift, xx + size + 1, yy + height + 1 - lift, active ? 0xff985a31 : 0xffb79970);
-                            g.blit(art, xx, yy - lift, size, height, i * 48, 0, 48, 34, 144, 34);
-                            g.drawString(font, new String[] {"Tell", "Move", "Result"}[i], xx, yy + height + 3, MUTED, false);
-                        }
-                    } else if (pbot - 14 > ty) g.drawString(font, cast, left, pbot - 14, MUTED, false);
+                    if (pbot - 14 > ty) g.drawString(font, cast, left, pbot - 14, MUTED, false);
                 }
             }
         }
         // Screen.render draws a background before its children; keep our authored paper visible.
         for (var child : children()) if (child instanceof net.minecraft.client.gui.components.Renderable widget) widget.render(g, mx, my, partial);
+        if (hoveredMove != null && school != null)
+            renderMoveHoverCard(g, hoveredMove, hoverLeft, hoverRight, hoverTop, partial);
+    }
+
+    private void renderMoveHoverCard(
+            GuiGraphics g,
+            com.arcaneguilds.magic.kit.MoveDef move,
+            int anchorLeft,
+            int anchorRight,
+            int anchorTop,
+            float partial) {
+        String title = Component.translatableWithFallback(move.translationKey(), move.title()).getString();
+        String roleLabel = role(move);
+        String meta = moveDamageLabel(move) + " · " + move.cost() + " Ethernano · " + move.cooldownTicks() + "t";
+        int panelW = 48, panelH = 34, panelGap = 3;
+        int stripW = panelW * 3 + panelGap * 2;
+        int cardW = Math.min(width - 8, Math.max(stripW + 12,
+                Math.max(font.width(title) + font.width(roleLabel) + 20, font.width(meta) + 12)));
+        int cardH = 6 + 11 + 10 + 4 + panelH + 11 + 5;
+        int cx = Math.clamp((anchorLeft + anchorRight - cardW) / 2, 4, Math.max(4, width - cardW - 4));
+        int cy = anchorTop + 16;
+        if (cy + cardH > height - 4) cy = anchorTop - cardH - 2;
+        cy = Math.clamp(cy, 4, Math.max(4, height - cardH - 4));
+
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 200);
+        g.fill(cx, cy, cx + cardW, cy + cardH, FRAME);
+        g.fill(cx + 1, cy + 1, cx + cardW - 1, cy + cardH - 1, SHEET);
+        g.fill(cx + 1, cy + 1, cx + cardW - 1, cy + 13, STRIP);
+        g.fill(cx + 1, cy + 13, cx + cardW - 1, cy + 14, FRAME);
+        g.fill(cx + 2, cy + 2, cx + 4, cy + 12, ACCENT);
+        g.drawString(font, title, cx + 7, cy + 3, INK, false);
+        g.drawString(font, roleLabel, cx + cardW - 6 - font.width(roleLabel), cy + 3, MUTED, false);
+        g.drawString(font, meta, cx + 6, cy + 17, MUTED, false);
+
+        var art = ArcaneGuilds.id("textures/gui/" + school.name().toLowerCase(java.util.Locale.ROOT) + ".png");
+        int beat = Math.clamp((clock - preview) / 15, 0, 2);
+        boolean playing = !reduced() && clock - preview >= 0 && clock - preview < 45;
+        int sx = cx + (cardW - stripW) / 2;
+        int sy = cy + 29;
+        String[] labels = {"Tell", "Move", "Result"};
+        for (int i = 0; i < 3; i++) {
+            int xx = sx + i * (panelW + panelGap);
+            boolean active = playing && beat == i;
+            int lift = active ? (int) (2 * Math.sin(Math.PI * ((clock - preview) % 15 + partial) / 15)) : 0;
+            g.fill(xx - 1, sy - 1 - lift, xx + panelW + 1, sy + panelH + 1 - lift, active ? 0xff985a31 : 0xffb79970);
+            g.blit(art, xx, sy - lift, panelW, panelH, i * 48, 0, 48, 34, 144, 34);
+            g.drawString(font, labels[i], xx, sy + panelH + 3, MUTED, false);
+        }
+        g.pose().popPose();
+    }
+
+    private static String moveDamageLabel(com.arcaneguilds.magic.kit.MoveDef d) {
+        if (d.damage() <= 0) return "Defense";
+        var b = d.behavior();
+        int perHit = (int) Math.round(d.damage());
+        return switch (b.type()) {
+            case com.arcaneguilds.magic.kit.KnownBehaviors.BIND -> {
+                int dur = Math.max(1, b.integer("duration_ticks", 20));
+                int interval = Math.max(1, b.integer("interval_ticks", 20));
+                int hits = (dur - 1) / interval + 1;
+                yield hits > 1 ? (perHit * hits) + " dmg (" + perHit + "x" + hits + ")" : perHit + " dmg";
+            }
+            case com.arcaneguilds.magic.kit.KnownBehaviors.PROJECTILE -> {
+                int hits = b.integer("max_hits_per_target", 0);
+                yield hits > 1 ? (perHit * hits) + " dmg (" + perHit + "x" + hits + ")" : perHit + " dmg";
+            }
+            case com.arcaneguilds.magic.kit.KnownBehaviors.FORM -> {
+                int hits = Math.max(1, b.integer("combo_hits", 1));
+                yield hits > 1 ? (perHit * hits) + " dmg (" + perHit + "x" + hits + ")" : perHit + " dmg";
+            }
+            case com.arcaneguilds.magic.kit.KnownBehaviors.LANE -> {
+                int follow = (int) Math.round(b.num("follow_up_damage", 0));
+                yield follow > 0 ? (perHit + follow) + " dmg (" + perHit + "+" + follow + ")" : perHit + " dmg";
+            }
+            default -> perHit + " dmg";
+        };
     }
 }

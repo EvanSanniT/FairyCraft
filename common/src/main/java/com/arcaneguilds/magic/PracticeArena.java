@@ -248,7 +248,7 @@ public final class PracticeArena {
                 spawnDummy(arena, s);
             } else {
                 if (golem.hurtTime > 0) s.lastDummyHurt = gameTime;
-                if (golem.getHealth() < 15f || gameTime - s.lastDummyHurt >= 30 && golem.getHealth() < golem.getMaxHealth()) {
+                if (golem.getHealth() < 200f || gameTime - s.lastDummyHurt >= 30 && golem.getHealth() < golem.getMaxHealth()) {
                     golem.setHealth(golem.getMaxHealth());
                     golem.clearFire();
                 }
@@ -287,8 +287,8 @@ public final class PracticeArena {
         dummy.setSilent(true);
         dummy.setPersistenceRequired();
         dummy.addTag(DUMMY_TAG);
-        dummy.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100.0);
-        dummy.setHealth(100f);
+        dummy.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+        dummy.setHealth(1000f);
         dummy.setCustomName(Component.literal("Practice Dummy · " + s.school.title().getString()));
         dummy.setCustomNameVisible(true);
         if (arena.addFreshEntity(dummy)) s.dummyId = dummy.getUUID();

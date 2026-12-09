@@ -42,6 +42,13 @@ public class LedgerTests {
         return MagicKits.def(id);
     }
 
+    private static <T extends net.minecraft.world.entity.LivingEntity> T tank(T e, float hp) {
+        var attr = e.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        if (attr != null) attr.setBaseValue(hp);
+        e.setHealth(hp);
+        return e;
+    }
+
     private static void equip(ServerPlayer p, MoveDef m) {
         if (m.focusPaths().isEmpty() || m.inventoryFocus()) return;
         String focus = m.focusPaths().getFirst();
@@ -121,7 +128,8 @@ public class LedgerTests {
                 () -> {
                     Casting.input(p, "release");
                     var d = PlayerStore.INSTANCE.magic(p);
-                    h.assertTrue(d.mana() == 84, "Guard commits once on release");
+                    h.assertTrue(d.mana() == 100 - def("arcaneguilds:ice_make_shield").cost(),
+                            "Guard commits once on release");
                     var a = p.position().add(1.4, 1.05, 3.2);
                     var bolts = new java.util.ArrayList<Arrow>();
                     for (int i = 0; i < 2; i++) {
@@ -173,7 +181,7 @@ public class LedgerTests {
     @GameTest(template = "empty", batch = "forms")
     public static void beastPunchesWhileFormHolds(GameTestHelper h) {
         var p = mage(h, School.BEAST);
-        var mob = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 2));
+        var mob = tank(h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 2)), 500f);
         float hp = mob.getHealth();
         Casting.input(p, "start");
         h.runAfterDelay(
@@ -181,14 +189,14 @@ public class LedgerTests {
                 () -> {
                     h.assertTrue(mob.getHealth() == hp, "Morphing alone cannot damage a foe");
                     mob.hurt(p.damageSources().playerAttack(p), 1);
-                    h.assertTrue(hp - mob.getHealth() == 6, "Unarmed Beast punch capped at six");
+                    h.assertTrue(hp - mob.getHealth() == 120, "Unarmed Beast punch hits for 12 * 10 vs mob");
                     mob.invulnerableTime = 0;
                     mob.hurt(p.damageSources().playerAttack(p), .5f);
-                    h.assertTrue(hp - mob.getHealth() == 9, "A half-charged iron punch hits for half");
+                    h.assertTrue(hp - mob.getHealth() == 180, "A half-charged iron punch hits for 60");
                     Casting.input(p, "exit");
                     mob.invulnerableTime = 0;
                     mob.hurt(p.damageSources().playerAttack(p), 1);
-                    h.assertTrue(hp - mob.getHealth() == 10, "X lets the form go: a plain punch again");
+                    h.assertTrue(hp - mob.getHealth() == 200, "X lets the form go: mage bare-hand hits mob for 20");
                     h.succeed();
                 });
     }
@@ -232,11 +240,11 @@ public class LedgerTests {
                                 h.runAfterDelay(
                                         3,
                                         () -> {
-                                            var mob = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 2));
+                                            var mob = tank(h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 2)), 500f);
                                             float hp = mob.getHealth();
                                             mob.hurt(p.damageSources().playerAttack(p), 1);
-                                            h.assertTrue(hp - mob.getHealth() == 1,
-                                                    "At zero Ethernano the form drops");
+                                            h.assertTrue(hp - mob.getHealth() == 20,
+                                                    "At zero Ethernano the form drops to mage bare-hand 20 vs mob");
                                             h.succeed();
                                         });
                             });
@@ -265,7 +273,7 @@ public class LedgerTests {
     @GameTest(template = "empty", batch = "forms")
     public static void oneSoulExtinctor(GameTestHelper h) {
         var p = mage(h, School.DEMON);
-        var mob = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 5));
+        var mob = tank(h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 5)), 500f);
         mob.setNoGravity(true);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, mob.getBoundingBox().getCenter());
         float hp = mob.getHealth();
@@ -276,7 +284,7 @@ public class LedgerTests {
                 () -> {
                     var d = PlayerStore.INSTANCE.magic(p);
                     // The form burns a little Ethernano every tick on top of each cast's cost.
-                    h.assertTrue(d.mana() <= 78 && d.mana() > 77 && mob.getHealth() == hp, "Entry has its own cost");
+                    h.assertTrue(d.mana() <= 90 && d.mana() > 89 && mob.getHealth() == hp, "Entry has its own cost");
                     float before = d.mana();
                     Casting.input(p, "start1");
                     Casting.input(p, "start1");
@@ -284,8 +292,9 @@ public class LedgerTests {
                             14,
                             () -> {
                                 float spent = before - d.mana();
+                                int cost = def("arcaneguilds:soul_extinctor").cost();
                                 h.assertTrue(
-                                        spent >= 13 && spent < 13 + 3.5f && mob.getHealth() == hp - 8,
+                                        spent >= cost && spent < cost + 3.5f && mob.getHealth() == hp - 140,
                                         "Finisher released exactly once (spent " + spent + ")");
                                 Casting.input(p, "start1");
                                 Casting.input(p, "start1");
@@ -293,7 +302,7 @@ public class LedgerTests {
                                         15,
                                         () -> {
                                             h.assertTrue(
-                                                    mob.getHealth() == hp - 8,
+                                                    mob.getHealth() == hp - 140,
                                                     "No out-of-form finisher");
                                             h.succeed();
                                         });
@@ -443,7 +452,7 @@ public class LedgerTests {
     @GameTest(template = "empty", batch = "ledger")
     public static void solidWallStopsBothDamageAndLock(GameTestHelper h) {
         var p = mage(h, School.WATER);
-        var mob = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 5));
+        var mob = tank(h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 5)), 500f);
         mob.setNoGravity(true);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, mob.getBoundingBox().getCenter());
         var wall = h.absolutePos(new BlockPos(1, 3, 3));
@@ -455,7 +464,7 @@ public class LedgerTests {
                 () -> {
                     h.assertTrue(
                             mob.getHealth() == mob.getMaxHealth()
-                                    && PlayerStore.INSTANCE.magic(p).mana() == 85,
+                                    && PlayerStore.INSTANCE.magic(p).mana() == 100 - def("arcaneguilds:water_slicer").cost(),
                             "An obstructed legal wave pays and stops");
                     h.succeed();
                 });
@@ -469,9 +478,9 @@ public class LedgerTests {
         data.regen(45);
         p.setYRot(0);
         p.setXRot(0);
-        var center = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 5));
-        var edge = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 5));
-        var outside = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 5));
+        var center = tank(h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 5)), 500f);
+        var edge = tank(h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 5)), 500f);
+        var outside = tank(h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 5)), 500f);
         var start = p.position();
         center.setPos(start.x, start.y, start.z + 4);
         edge.setPos(start.x + 1.5, start.y, start.z + 4);
@@ -482,22 +491,23 @@ public class LedgerTests {
         }
         Casting.input(p, "start2");
         Casting.input(p, "start2");
+        float manaExpected = 100 + 45 - def("arcaneguilds:water_slicer").cost();
         h.runAfterDelay(
                 12,
                 () -> {
-                    float expected = center.getMaxHealth() - 8.6f;
+                    float expected = center.getMaxHealth() - 172f;
                     h.assertTrue(
-                            Math.abs(center.getHealth() - expected) < .02
-                                    && Math.abs(edge.getHealth() - expected) < .02,
-                            "Level ten broad wave hits through its edge at 172% power");
+                            Math.abs(center.getHealth() - expected) < .1
+                                    && Math.abs(edge.getHealth() - expected) < .1,
+                            "Level ten broad wave hits through its edge at 172% power * 10x monster bonus");
                     h.assertTrue(
-                            outside.getHealth() == outside.getMaxHealth() && data.mana() == 130,
+                            outside.getHealth() == outside.getMaxHealth() && data.mana() == manaExpected,
                             "Level ten preserves the lane and charges one cast");
                     Casting.input(p, "start2");
                     h.runAfterDelay(
                             8,
                             () -> {
-                                h.assertTrue(data.mana() == 130, "Cooldown rejects repeat cast");
+                                h.assertTrue(data.mana() == manaExpected, "Cooldown rejects repeat cast");
                                 h.succeed();
                             });
                 });
@@ -651,7 +661,7 @@ public class LedgerTests {
     @GameTest(template = "empty", batch = "water_lock_hold", timeoutTicks = 200)
     public static void waterLockHurtsEverySecond(GameTestHelper h) {
         var p = mage(h, School.WATER);
-        var mob = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 5));
+        var mob = tank(h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 5)), 500f);
         mob.setNoGravity(true);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, mob.getBoundingBox().getCenter());
         float hp = mob.getHealth();
@@ -684,10 +694,11 @@ public class LedgerTests {
                 def("arcaneguilds:storm_mail").windupTicks() + 2,
                 () -> {
                     float shot = Casting.punch(p, p.damageSources().mobProjectile(zombie, zombie), 10);
-                    h.assertTrue(Math.abs(shot - 6) < .01, "Projectiles lose 40%: " + shot);
+                    // Power scale halves mob attacker damage first (10 -> 5), then Storm Mail cuts 40% (-> 3).
+                    h.assertTrue(Math.abs(shot - 3) < .01, "Projectiles lose 40% after mob scaling: " + shot);
                     Vec3 before = zombie.getDeltaMovement();
                     float melee = Casting.punch(p, p.damageSources().mobAttack(zombie), 10);
-                    h.assertTrue(melee == 10, "Melee is not reduced by Storm Mail");
+                    h.assertTrue(Math.abs(melee - 5) < .01, "Melee keeps post-mob-scale damage: " + melee);
                     h.assertTrue(zombie.getDeltaMovement().distanceTo(before) > .1, "The attacker is thrown back");
                     h.assertTrue(PlayerStore.INSTANCE.magic(p).mana() == 100 - def("arcaneguilds:storm_mail").cost(),
                             "Storm Mail costs once");
@@ -708,7 +719,8 @@ public class LedgerTests {
                 () -> {
                     h.assertTrue(Casting.inForm(p, "arcaneguilds:beast_soul_lizardman"), "Lizardman is a form");
                     float melee = Casting.punch(p, p.damageSources().mobAttack(zombie), 10);
-                    h.assertTrue(Math.abs(melee - 5) < .01, "Melee halved: " + melee);
+                    // Power scale halves mob attacker damage (10 -> 5), then Lizardman halves melee (-> 2.5).
+                    h.assertTrue(Math.abs(melee - 2.5f) < .01, "Melee halved after mob scaling: " + melee);
                     h.assertTrue(zombie.getHealth() < hp, "The scales bite back");
                     float magic = Casting.punch(p, p.damageSources().magic(), 8);
                     h.assertTrue(Math.abs(magic - 6) < .01, "Other damage cut by a quarter: " + magic);
@@ -904,7 +916,7 @@ public class LedgerTests {
     @GameTest(template = "empty", batch = "step14_pain_ticks", timeoutTicks = 120)
     public static void painPulsesThreeTimes(GameTestHelper h) {
         var p = mage(h, School.SCRIPT_MAGIC);
-        var mob = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 5));
+        var mob = tank(h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 5)), 500f);
         mob.setNoGravity(true);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, mob.getBoundingBox().getCenter());
         float hp = mob.getHealth();
@@ -913,7 +925,7 @@ public class LedgerTests {
                 def("arcaneguilds:dark_ecriture_pain").windupTicks() + Casting.PAIN_TICKS + 4,
                 () -> {
                     float lost = hp - mob.getHealth();
-                    h.assertTrue(lost >= 5.5f, "Pain deals 3 pulsing hits (~6 dmg): lost " + lost);
+                    h.assertTrue(lost >= 115f, "Pain deals 3 pulsing hits (~120 mob-scaled dmg): lost " + lost);
                     h.succeed();
                 });
     }
@@ -921,7 +933,7 @@ public class LedgerTests {
     @GameTest(template = "empty", batch = "step14_cat_combo")
     public static void catLandsThreeClawHits(GameTestHelper h) {
         var p = mage(h, School.ANIMAL_SOUL);
-        var mob = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 4));
+        var mob = tank(h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 4)), 500f);
         mob.setNoGravity(true);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, mob.getBoundingBox().getCenter());
         float hp = mob.getHealth();
@@ -930,7 +942,7 @@ public class LedgerTests {
                 def("arcaneguilds:animal_soul_cat").windupTicks() + 8,
                 () -> {
                     float lost = hp - mob.getHealth();
-                    h.assertTrue(lost >= 5.5f, "Cat lands 3 rapid hits (6 dmg): lost " + lost);
+                    h.assertTrue(lost >= 115f, "Cat lands 3 rapid hits (120 mob-scaled dmg): lost " + lost);
                     h.succeed();
                 });
     }
@@ -968,7 +980,7 @@ public class LedgerTests {
                             "Practice arena spawned one dummy, found " + dummies.size()
                                     + " in " + p.serverLevel().dimension().location());
                     var dummy = dummies.getFirst();
-                    h.assertTrue(dummy.getHealth() < 100f,
+                    h.assertTrue(dummy.getHealth() < dummy.getMaxHealth(),
                             "Trial spell hit practice dummy: hp=" + dummy.getHealth()
                                     + " mana=" + Casting.state(p).mana());
                     PracticeArena.enter(p, School.SOLID_SCRIPT);

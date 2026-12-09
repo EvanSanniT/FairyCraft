@@ -6,6 +6,7 @@ import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.guild.GuildData;
 import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.magic.MagicData;
+import com.arcaneguilds.magic.Power;
 import com.arcaneguilds.magic.PracticeArena;
 
 import net.minecraft.network.chat.Component;
@@ -18,6 +19,7 @@ public final class CommonEvents {
     public static void login(ServerPlayer p) {
         PracticeArena.cleanStale(p);
         ModNetwork.sendCatalog(p);
+        Power.syncAttributes(p);
         ModNetwork.sync(p);
         if (!PlayerStore.INSTANCE.magic(p).hasChosen()) {
             ModNetwork.openChoiceScreen(p);

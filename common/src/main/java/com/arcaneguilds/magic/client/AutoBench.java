@@ -50,13 +50,16 @@ final class AutoBench {
     private static float lockedYaw, lockedPitch;
     private static int ledgerStep = -1, ledgerWait, savedGuiScale;
 
-    private static final int[] LEDGER_SCALES = {2, 2, 3, 4, 4};
+    private static final int[] LEDGER_SCALES = {2, 2, 3, 4, 4, 2, 3, 4};
     private static final String[] LEDGER_FILES = {
         "ledger-scale2-empty.png",
         "ledger-scale2-fire.png",
         "ledger-scale3-fire.png",
         "ledger-scale4-compact-browse.png",
-        "ledger-scale4-compact-details.png"
+        "ledger-scale4-compact-details.png",
+        "ledger-scale2-hover.png",
+        "ledger-scale3-hover.png",
+        "ledger-scale4-hover.png"
     };
 
     private AutoBench() {}
@@ -313,13 +316,14 @@ final class AutoBench {
         if (!ledgerSetup) {
             int scale = LEDGER_SCALES[ledgerStep];
             var school = ledgerStep == 0 ? null : com.arcaneguilds.magic.School.FIRE;
-            boolean stats = ledgerStep == 1 || ledgerStep == 2 || ledgerStep == 4;
-            var page = ledgerStep == 4
+            boolean stats = ledgerStep != 0 && ledgerStep != 3;
+            var page = ledgerStep == 4 || ledgerStep == 7
                     ? MagicChoiceScreen.Page.DETAILS
                     : MagicChoiceScreen.Page.BROWSE;
+            int hoverSlot = ledgerStep >= 5 ? 0 : -1;
             mc.options.guiScale().set(scale);
             mc.resizeDisplay();
-            mc.setScreen(MagicChoiceScreen.benchPreview(school, stats, page));
+            mc.setScreen(MagicChoiceScreen.benchPreview(school, stats, page, hoverSlot));
             ledgerSetup = true;
             ledgerWait = 4;
             log("capturing " + LEDGER_FILES[ledgerStep] + " (guiScale=" + scale + ")");

@@ -3,6 +3,7 @@ package com.arcaneguilds.magic;
 import com.arcaneguilds.magic.kit.KitCatalog;
 import com.arcaneguilds.magic.kit.KitJson;
 import com.arcaneguilds.magic.kit.MoveDef;
+import com.arcaneguilds.magic.kit.PowerConfig;
 import com.arcaneguilds.magic.kit.SchoolDef;
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
@@ -38,6 +39,9 @@ public final class MagicKits {
     private static volatile KitCatalog catalog = KitCatalog.empty();
     private static volatile KitCatalog clientCatalog = null;
     private static volatile KitCatalog bundledCache = null;
+    private static volatile PowerConfig serverPower = null;
+    private static volatile PowerConfig clientPower = null;
+    private static volatile PowerConfig bundledPower = null;
     private static volatile Runnable onReload;
 
     public static void setOnReload(Runnable hook) {
@@ -46,6 +50,20 @@ public final class MagicKits {
 
     public static KitCatalog catalog() {
         return catalog;
+    }
+
+    /** Active power scale: server datapack -> client synced -> bundled classpath -> default. */
+    public static PowerConfig power() {
+        PowerConfig p = serverPower;
+        if (p != null) return p;
+        PowerConfig c = clientPower;
+        if (c != null) return c;
+        PowerConfig b = bundledPower();
+        return b != null ? b : PowerConfig.DEFAULT;
+    }
+
+    public static void setClientPower(PowerConfig synced) {
+        clientPower = synced;
     }
 
     /** Returns the active server catalog, client-synced catalog, or bundled fallback (JUnit/client pre-join). */
@@ -67,12 +85,44 @@ public final class MagicKits {
 
     private static void reload(ResourceManager manager) {
         catalog = load(manager);
+        serverPower = loadPower(manager);
         var log = LogUtils.getLogger();
-        log.info("FairyCraft magic: {} moves, {} of {} schools enabled",
-                catalog.moves().size(), catalog.enabled().size(), catalog.schools().size());
+        log.info("FairyCraft magic: {} moves, {} of {} schools enabled (mageMaxHp={}, monsterBonus={}x)",
+                catalog.moves().size(), catalog.enabled().size(), catalog.schools().size(),
+                serverPower.mageMaxHealth(), serverPower.monsterBonus());
         catalog.warnings().forEach(w -> log.warn("FairyCraft magic: {}", w));
         catalog.problems().forEach(p -> log.error("FairyCraft magic: {}", p));
         if (onReload != null) onReload.run();
+    }
+
+    static PowerConfig loadPower(ResourceManager manager) {
+        try {
+            var res = manager.getResource(com.arcaneguilds.core.ArcaneGuilds.id("magic/power.json"));
+            if (res.isPresent()) {
+                try (var reader = res.get().openAsReader()) {
+                    return PowerConfig.parse(JsonParser.parseReader(reader).getAsJsonObject());
+                }
+            }
+        } catch (Exception ex) {
+            LogUtils.getLogger().warn("FairyCraft magic/power.json skipped: {}", ex.getMessage());
+        }
+        return bundledPower();
+    }
+
+    public static synchronized PowerConfig bundledPower() {
+        if (bundledPower != null) return bundledPower;
+        try (var in = MagicKits.class.getClassLoader().getResourceAsStream("data/arcaneguilds/magic/power.json")) {
+            if (in != null) {
+                try (var reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+                    bundledPower = PowerConfig.parse(JsonParser.parseReader(reader).getAsJsonObject());
+                    return bundledPower;
+                }
+            }
+        } catch (Exception ex) {
+            LogUtils.getLogger().warn("FairyCraft bundled power.json skipped: {}", ex.getMessage());
+        }
+        bundledPower = PowerConfig.DEFAULT;
+        return bundledPower;
     }
 
     static KitCatalog load(ResourceManager manager) {

@@ -8,14 +8,14 @@
     "type": "instant",
     "windup_ticks": 10
   },
-  "cost": 20,
+  "cost": 10,
   "cooldown_ticks": 20,
-  "damage": 6,
+  "damage": 12,
   "range": 0,
   "radius": 0,
   "max_targets": 1,
   "form": "arcaneguilds:beast_arm",
-  "behavior": { "type": "arcaneguilds:form", "persist": true, "drain_per_sec": 4.0, "melee_damage": 6.0, "already_hint": "Already transformed. Punch bare-handed, or let the form go with V." },
+  "behavior": { "type": "arcaneguilds:form", "persist": true, "drain_per_sec": 4.0, "melee_damage": 12.0, "already_hint": "Already transformed. Punch bare-handed, or let the form go with V." },
   "fx": {
     "preset": "arcaneguilds:beast_arm",
     "seal": "beast"

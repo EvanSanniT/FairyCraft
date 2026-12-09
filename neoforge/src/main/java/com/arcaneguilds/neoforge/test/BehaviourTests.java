@@ -80,6 +80,14 @@ public class BehaviourTests {
         return mob;
     }
 
+    private static Creeper tankCreeper(GameTestHelper h, int x, int y, int z) {
+        var mob = creeper(h, x, y, z);
+        var attr = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        if (attr != null) attr.setBaseValue(500.0);
+        mob.setHealth(500f);
+        return mob;
+    }
+
     private static void castMove(ServerPlayer p, MoveDef m) {
         var d = PlayerStore.INSTANCE.magic(p);
         equip(p, m);
@@ -245,7 +253,7 @@ public class BehaviourTests {
     public static void r5TrapsPinBothPlayersAndMobs(GameTestHelper h) {
         var caster = mage(h, School.WATER, 2, 1);
         var victimPlayer = mage(h, School.LIGHTNING, 2, 4);
-        var victimMob = creeper(h, 2, 2, 5);
+        var victimMob = tankCreeper(h, 2, 2, 5);
         victimPlayer.lookAt(EntityAnchorArgument.Anchor.EYES, caster.getBoundingBox().getCenter());
         caster.lookAt(EntityAnchorArgument.Anchor.EYES, victimPlayer.getBoundingBox().getCenter());
         Vec3 playerStart = victimPlayer.position();
@@ -286,10 +294,10 @@ public class BehaviourTests {
             float demonMelee = Casting.punch(demonMage, demonMage.damageSources().mobAttack(attacker), 10);
             float lizardSpell = Casting.punch(lizardMage, lizardMage.damageSources().indirectMagic(attacker, attacker), 10);
             clear(stormMage, demonMage, lizardMage);
-            h.assertTrue(Math.abs(stormSpell - 6f) < 0.05f, "Storm Mail cuts enemy spells to 60%: " + stormSpell);
-            h.assertTrue(Math.abs(demonSpell - 7.5f) < 0.05f && Math.abs(demonMelee - 7.5f) < 0.05f,
-                    "Satan Soul cuts spell & melee to 75%: spell=" + demonSpell + " melee=" + demonMelee);
-            h.assertTrue(Math.abs(lizardSpell - 7.5f) < 0.05f, "Lizardman cuts spells to 75%: " + lizardSpell);
+            h.assertTrue(Math.abs(stormSpell - 3f) < 0.05f, "Storm Mail cuts enemy mob spells (5 -> 3) to 60%: " + stormSpell);
+            h.assertTrue(Math.abs(demonSpell - 3.75f) < 0.05f && Math.abs(demonMelee - 3.75f) < 0.05f,
+                    "Satan Soul cuts mob spell & melee (5 -> 3.75) to 75%: spell=" + demonSpell + " melee=" + demonMelee);
+            h.assertTrue(Math.abs(lizardSpell - 3.75f) < 0.05f, "Lizardman cuts mob spells (5 -> 3.75) to 75%: " + lizardSpell);
             h.succeed();
         });
     }
@@ -338,8 +346,8 @@ public class BehaviourTests {
                     clear(a, b, strong, weak);
                     h.assertTrue(strong.getHealth() == strongHp, "Weaker bolt burst on clash");
                     float lost = weakHp - weak.getHealth();
-                    h.assertTrue(Math.abs(lost - 1f) < 0.05f,
-                            "Stronger bolt (6) carried on after meeting weaker (5) dealing 1 damage; lost=" + lost);
+                    h.assertTrue(Math.abs(lost - 2f) < 0.05f,
+                            "Stronger bolt (12) carried on after meeting weaker (10) dealing 2 damage; lost=" + lost);
                     h.succeed();
                 });
             });
@@ -547,8 +555,8 @@ public class BehaviourTests {
             Vec3 before = foe.getDeltaMovement();
             Casting.punch(p, p.damageSources().mobAttack(foe), 10);
             clear(p);
-            h.assertTrue(Math.abs(arrowDmg - 6f) < 0.05f && Math.abs(spellDmg - 6f) < 0.05f,
-                    "Storm Mail cut arrow and spell to 60%: arrow=" + arrowDmg + " spell=" + spellDmg);
+            h.assertTrue(Math.abs(arrowDmg - 3f) < 0.05f && Math.abs(spellDmg - 3f) < 0.05f,
+                    "Storm Mail cut mob arrow and spell (5 -> 3) to 60%: arrow=" + arrowDmg + " spell=" + spellDmg);
             h.assertTrue(foe.getDeltaMovement().distanceTo(before) > 0.1, "Storm Mail threw melee attacker back");
             h.succeed();
         });
@@ -642,13 +650,13 @@ public class BehaviourTests {
     @GameTest(template = "empty", batch = "behaviour", timeoutTicks = 120)
     public static void move16_beastArmIronBullUnarmedPunch(GameTestHelper h) {
         var p = mage(h, School.BEAST, 2, 1);
-        var mob = creeper(h, 2, 2, 2);
+        var mob = tankCreeper(h, 2, 2, 2);
         castMove(p, def("arcaneguilds:beast_arm_iron_bull"));
         h.runAfterDelay(def("arcaneguilds:beast_arm_iron_bull").windupTicks() + 2, () -> {
             float hp = mob.getHealth();
             mob.hurt(p.damageSources().playerAttack(p), 1);
             clear(p);
-            h.assertTrue(hp - mob.getHealth() == 6f, "Iron Bull punch dealt 6");
+            h.assertTrue(hp - mob.getHealth() == 120f, "Iron Bull punch dealt 120 vs mob");
             h.succeed();
         });
     }
@@ -662,7 +670,7 @@ public class BehaviourTests {
             float melee = Casting.punch(p, p.damageSources().mobAttack(mob), 10);
             float spell = Casting.punch(p, p.damageSources().indirectMagic(mob, mob), 8);
             clear(p);
-            h.assertTrue(Math.abs(melee - 5f) < 0.05f && Math.abs(spell - 6f) < 0.05f, "Lizardman reduced damage");
+            h.assertTrue(Math.abs(melee - 2.5f) < 0.05f && Math.abs(spell - 3f) < 0.05f, "Lizardman reduced mob damage");
             h.assertTrue(mob.getHealth() < mob.getMaxHealth(), "Lizardman thorns damaged attacker");
             h.succeed();
         });
@@ -671,19 +679,19 @@ public class BehaviourTests {
     @GameTest(template = "empty", batch = "behaviour", timeoutTicks = 120)
     public static void move18_satanSoulCutsDamageAndSoulExtinctorOnce(GameTestHelper h) {
         var p = mage(h, School.DEMON, 2, 1);
-        var mob = creeper(h, 2, 2, 5);
+        var mob = tankCreeper(h, 2, 2, 5);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, mob.getBoundingBox().getCenter());
         castMove(p, def("arcaneguilds:satan_soul"));
         h.runAfterDelay(def("arcaneguilds:satan_soul").windupTicks() + 2, () -> {
             float cut = Casting.punch(p, p.damageSources().indirectMagic(mob, mob), 8);
-            h.assertTrue(Math.abs(cut - 6f) < 0.05f, "Satan Soul cut incoming spell to 75%");
+            h.assertTrue(Math.abs(cut - 3f) < 0.05f, "Satan Soul cut incoming mob spell to 75% (4 -> 3)");
             castMove(p, def("arcaneguilds:soul_extinctor"));
             h.runAfterDelay(def("arcaneguilds:soul_extinctor").windupTicks() + 8, () -> {
-                h.assertTrue(mob.getHealth() == mob.getMaxHealth() - 8f, "Soul Extinctor fired once for 8");
+                h.assertTrue(mob.getHealth() == mob.getMaxHealth() - 140f, "Soul Extinctor fired once for 140 vs mob");
                 castMove(p, def("arcaneguilds:soul_extinctor"));
                 h.runAfterDelay(def("arcaneguilds:soul_extinctor").windupTicks() + 5, () -> {
                     clear(p);
-                    h.assertTrue(mob.getHealth() == mob.getMaxHealth() - 8f, "Soul Extinctor cannot refire in same form");
+                    h.assertTrue(mob.getHealth() == mob.getMaxHealth() - 140f, "Soul Extinctor cannot refire in same form");
                     h.succeed();
                 });
             });

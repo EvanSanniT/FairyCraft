@@ -37,7 +37,7 @@ class MagicPersistenceTest {
         assertTrue(
                 copy.school == d.school
                         && copy.pending == 2
-                        && copy.mana() == 81
+                        && copy.mana() == copy.maxMana() - tornado.cost()
                         && copy.ready == 1000 + tornado.scaledCooldown()
                         && copy.jewel() == 319,
                 "Restart and migration retry");
@@ -66,6 +66,30 @@ class MagicPersistenceTest {
                         .getOrThrow();
         assertTrue(copy.readyAt(homing) == 100 + homing.scaledCooldown(), "Cooldowns survive a restart");
         assertTrue(copy.readyAt(tornado) == 0, "Untouched move stays ready");
+    }
+
+    @Test
+    void schemaTwoSaveMigratesClashesWonCleanly() {
+        var old = new CompoundTag();
+        old.putInt("ledger_schema", 2);
+        old.putString("school", School.FIRE.id);
+        old.putFloat("ethernano", 64f);
+        old.putInt("jewel", 120);
+        var moveReady = new CompoundTag();
+        moveReady.putLong("arcaneguilds:purple_rain", 900L);
+        old.put("move_ready", moveReady);
+        var d = MagicData.CODEC.parse(NbtOps.INSTANCE, old).getOrThrow();
+        assertTrue(d.school == School.FIRE && d.mana() == 64f && d.clashesWon() == 0
+                && d.readyAt(MagicKits.def("arcaneguilds:purple_rain")) == 900L, "Schema 2 migrates with 0 clashesWon");
+        d.recordClashWin();
+        d.recordClashWin();
+        var encoded = (CompoundTag) MagicData.CODEC.encodeStart(NbtOps.INSTANCE, d).getOrThrow();
+        assertTrue(encoded.getInt("ledger_schema") == MagicData.SCHEMA, "Re-encodes as Schema 3");
+        var copy = MagicData.CODEC.parse(NbtOps.INSTANCE, encoded).getOrThrow();
+        assertTrue(copy.clashesWon() == 2 && copy.mana() == 64f && copy.jewel() == 120,
+                "clashes_won survives round-trip");
+        copy.unbind();
+        assertTrue(!copy.hasChosen() && copy.clashesWon() == 2, "unbind preserves lifetime clashesWon");
     }
 
     @Test
