@@ -489,7 +489,7 @@ public final class MagicChoiceScreen extends Screen {
                         g.fill(left + 2, ty + 2, left + 4, ty + rowH - 2, ACCENT);
                         g.drawString(font, Component.translatableWithFallback(move.translationKey(), move.title()),
                                 left + 8, ty + (compact ? 2 : 3), INK, false);
-                        String r = stats ? move.cost() + " Ethernano, " + move.cooldownTicks() + " ticks" : role(move);
+                        String r = stats ? move.cost() + " Mana, " + move.cooldownTicks() + " ticks" : role(move);
                         g.drawString(font, r, px1 - 12 - font.width(r), ty + (compact ? 2 : 3), MUTED, false);
                         if (rowHover && hoveredMove == null) {
                             hoveredMove = move;
@@ -536,7 +536,7 @@ public final class MagicChoiceScreen extends Screen {
             float partial) {
         String title = Component.translatableWithFallback(move.translationKey(), move.title()).getString();
         String roleLabel = role(move);
-        String meta = moveDamageLabel(move) + " · " + move.cost() + " Ethernano · " + move.cooldownTicks() + "t";
+        String meta = moveDamageLabel(move) + " · " + move.cost() + " Mana · " + move.cooldownTicks() + "t";
         int panelW = 48, panelH = 34, panelGap = 3;
         int stripW = panelW * 3 + panelGap * 2;
         int cardW = Math.min(width - 8, Math.max(stripW + 12,

@@ -241,27 +241,14 @@ public final class ClientEvents {
         String rankBadge = com.arcaneguilds.magic.progress.MageRank.formatLabel(lv, prestige);
         String jewelText = s.getInt("jewel") + " Jewel";
         String hpText = "HP " + Math.round(mc.player.getHealth()) + " / " + Math.round(mc.player.getMaxHealth());
-        String manaText = "Ethernano " + (int) s.getFloat("mana") + "/" + (int) s.getFloat("max");
-        int lvlW = 12 + f.width(rankBadge + "   " + jewelText);
-        var allStats = com.arcaneguilds.magic.progress.Stat.values();
-        int[] statVals = new int[allStats.length];
-        int maxColW = 0;
-        boolean showStats = school != null;
-        if (showStats) {
-            for (int i = 0; i < allStats.length; i++) {
-                statVals[i] = ClientPayloads.syncedStat(allStats[i]);
-                maxColW = Math.max(maxColW, STAT_DOT + f.width(allStats[i].shortName + " " + statVals[i]));
-            }
-        }
-        int colGap = 10;
-        int statsLineW = showStats ? maxColW * 2 + colGap : 0;
-        int statsH = showStats ? 38 : 0;
-        int w = Math.max(132, Math.max(
-                Math.max(f.width(titleComp), Math.max(lvlW, statsLineW)),
-                Math.max(f.width(action), Math.max(f.width(hpText), f.width(manaText)))) + 12);
+        // Evan (Dec 9): stats live in the K menu, and Mana already shows above the spell slots, so the side
+        // box keeps rank, HP and Jewel only.
+        int lvlW = 12 + f.width(rankBadge);
+        int w = Math.max(120, Math.max(Math.max(f.width(titleComp), lvlW),
+                Math.max(f.width(action), Math.max(f.width(hpText), f.width(jewelText)))) + 12);
         int x = 6, y = g.guiHeight() / 4;
-        int boxH = 79 + statsH;
-        // The spell slots, cooldowns and Ethernano bar sit right of the hotbar (SpellHud).
+        int boxH = 79;
+        // The spell slots, cooldowns and Mana bar sit right of the hotbar (SpellHud).
         SpellHud.draw(g, school, slots, cds, totals, costs, usable, s.getFloat("mana"), s.getFloat("max"), keys);
         hudShown = true;
         hudX0 = x;
@@ -270,74 +257,38 @@ public final class ClientEvents {
         hudY1 = y + boxH;
         hudGuiW = g.guiWidth();
         hudGuiH = g.guiHeight();
-        g.fill(x, y, x + w, y + boxH, 0x76221918);
-        g.fill(x, y, x + 2, y + boxH, 0xffbe9553);
-        g.drawString(f, titleComp, x + 6, y + 4, 0xfff5ddaf);
-        // Side-panel rank badge (ink-backed chip in rank color) + level/prestige + Jewel count.
-        g.fill(x + 6, y + 15, x + 15, y + 25, 0xff1d1514);
-        g.fill(x + 7, y + 16, x + 14, y + 24, (rank.color & 0xFFFFFF) | 0x44000000);
-        g.drawString(f, rank.letter, x + 8, y + 16, rank.color, false);
-        // Light ink: rank D's dark colour was hard to read on the box; the chip keeps the rank colour.
-        g.drawString(f, rankBadge + "   " + jewelText, x + 18, y + 16, 0xfff3e8cc, false);
-        g.fill(x + 6, y + 26, x + w - 6, y + 28, 0x90454950);
-        g.fill(x + 6, y + 26, x + 6 + (int) ((w - 12) * xpFrac), y + 28, rank.color);
+        // Parchment and ink like the K menu (Evan, Dec 9), kept see-through so the world shows behind it.
+        int ink = PlayerMenuScreen.INK, muted = PlayerMenuScreen.MUTED;
+        g.fill(x, y, x + w, y + boxH, 0xb08a6a44);
+        g.fill(x + 1, y + 1, x + w - 1, y + boxH - 1, 0xb4f4e4c2);
+        g.fill(x + 1, y + 1, x + w - 1, y + 14, 0xc8dcbd84);
+        g.fill(x + 1, y + 14, x + w - 1, y + 15, 0xb08a6a44);
+        g.fill(x + 1, y + 1, x + 3, y + boxH - 1, PlayerMenuScreen.accentFor(school));
+        g.drawString(f, titleComp, x + 6, y + 4, ink, false);
+        // Rank chip in the rank colour, then "Lv 63 · B II" in ink.
+        g.fill(x + 6, y + 17, x + 15, y + 27, ink);
+        g.fill(x + 7, y + 18, x + 14, y + 26, 0xff000000 | rank.color);
+        g.drawString(f, rank.letter, x + 8, y + 18, ink, false);
+        g.drawString(f, rankBadge, x + 18, y + 18, ink, false);
+        g.fill(x + 6, y + 29, x + w - 6, y + 31, 0x50000000);
+        g.fill(x + 6, y + 29, x + 6 + (int) ((w - 12) * xpFrac), y + 31, 0xff000000 | rank.color);
 
-        com.arcaneguilds.magic.progress.Stat hoveredStat = null;
-        int hoveredVal = 0;
-        int mx = -1, my = -1;
-        if (showStats) {
-            boolean cursorFree = mc.screen != null || !mc.mouseHandler.isMouseGrabbed();
-            if (cursorFree) {
-                mx = (int) (mc.mouseHandler.xpos() * g.guiWidth() / Math.max(1, mc.getWindow().getScreenWidth()));
-                my = (int) (mc.mouseHandler.ypos() * g.guiHeight() / Math.max(1, mc.getWindow().getScreenHeight()));
-            }
-            int colW = Math.max(maxColW, (w - 12 - colGap) / 2);
-            for (int i = 0; i < allStats.length; i++) {
-                int col = i & 1;
-                int row = i >> 1;
-                int sx = x + 6 + col * (colW + colGap);
-                int sy = y + 31 + row * 9;
-                boolean hover = cursorFree && mx >= sx - 1 && mx <= sx + colW && my >= sy && my <= sy + 8;
-                if (hover) {
-                    g.fill(sx - 1, sy, sx + colW, sy + 8, 0x44f5ddaf);
-                    hoveredStat = allStats[i];
-                    hoveredVal = statVals[i];
-                }
-                // Light ink name + a coloured pip: dark stat colours were unreadable on the box (Evan, Dec 9).
-                g.fill(sx, sy + 1, sx + 5, sy + 6, 0xff1d1514);
-                g.fill(sx + 1, sy + 2, sx + 4, sy + 5, allStats[i].color | 0xff000000);
-                g.drawString(f, allStats[i].shortName, sx + STAT_DOT, sy, 0xfff3e8cc, false);
-                String numStr = Integer.toString(statVals[i]);
-                g.drawString(f, numStr, sx + colW - f.width(numStr), sy, 0xfff3e8cc, false);
-            }
-        }
-
-        int syOff = y + statsH;
+        int syOff = y + 2;
         float hpRatio = Math.clamp(mc.player.getHealth() / Math.max(1f, mc.player.getMaxHealth()), 0f, 1f);
         boolean lowHp = hpRatio > 0f && hpRatio < 0.25f;
         float pulse = lowHp && !LedgerEffects.low()
                 ? (float) (0.5 + 0.5 * Math.sin(mc.level.getGameTime() * 0.45))
                 : (lowHp ? 1.0f : 0.0f);
-        int hpTextColor = lowHp ? (pulse > 0.5f ? 0xffff4545 : 0xffff9e9e) : 0xffffb3b3;
-        int hpBarColor = lowHp ? (pulse > 0.5f ? 0xffff2e2e : 0xffcc3535) : 0xffd95656;
-        g.drawString(f, hpText, x + 6, syOff + 32, hpTextColor);
-        g.fill(x + 6, syOff + 42, x + w - 6, syOff + 44, 0x90454950);
+        int hpTextColor = lowHp ? (pulse > 0.5f ? 0xffc0141c : 0xff7a1d22) : 0xff8e2630;
+        int hpBarColor = lowHp ? (pulse > 0.5f ? 0xffff2e2e : 0xffcc3535) : 0xffd24a55;
+        g.drawString(f, hpText, x + 6, syOff + 32, hpTextColor, false);
+        g.fill(x + 6, syOff + 42, x + w - 6, syOff + 44, 0x50000000);
         g.fill(x + 6, syOff + 42, x + 6 + (int) ((w - 12) * hpRatio), syOff + 44, hpBarColor);
-        g.drawString(f, manaText, x + 6, syOff + 47, 0xffa6e5ec);
-        g.fill(x + 6, syOff + 57, x + w - 6, syOff + 59, 0x90454950);
-        float manaRatio = Math.clamp(s.getFloat("mana") / Math.max(1f, s.getFloat("max")), 0f, 1f);
-        g.fill(x + 6, syOff + 57, x + 6 + (int) ((w - 12) * manaRatio), syOff + 59, 0xff6fc4d7);
-        g.drawString(f, action, x + 6, syOff + 62, 0xfff3e8cc);
+        g.drawString(f, jewelText, x + 6, syOff + 48, 0xff7a5410, false);
+        g.drawString(f, action, x + 6, syOff + 58, ink, false);
         if (cd > 0
                 && !(school == School.DEMON && inSatanSoul))
-            g.drawString(f, "Recovering " + ((cd + 19) / 20) + "s", x + 6, syOff + 71, 0xffebba87);
-        if (hoveredStat != null) {
-            g.pose().pushPose();
-            g.pose().translate(0, 0, 260);
-            g.renderTooltip(f, net.minecraft.network.chat.Component.literal(
-                    com.arcaneguilds.magic.progress.Stats.describe(hoveredStat, hoveredVal)), mx, my);
-            g.pose().popPose();
-        }
+            g.drawString(f, "Recovering " + ((cd + 19) / 20) + "s", x + 6, syOff + 67, muted, false);
         long popUntil = ClientPayloads.ownRankPopUntil();
         if (popUntil > mc.level.getGameTime()) {
             var popRank = ClientPayloads.ownRankPopRank();
@@ -365,8 +316,6 @@ public final class ClientEvents {
         }
     }
 
-    /** Width of the stat pip plus its gap, before the stat's short name. */
-    static final int STAT_DOT = 7;
     /** The side HUD box in GUI pixels, as last drawn; world callouts step around it (step 2.5). */
     static boolean hudShown;
     static int hudX0, hudY0, hudX1, hudY1, hudGuiW = 1, hudGuiH = 1;

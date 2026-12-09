@@ -148,6 +148,15 @@ public final class ModNetwork {
                                         case "leave_try" -> PracticeArena.leave(p);
                                         case "state" -> send(p, false, true);
                                         case "claim" -> claim(p);
+                                        case "equip_form" -> {
+                                            // Step 2.5: one transformation equipped at a time; swap only while not transformed.
+                                            if (com.arcaneguilds.magic.Casting.hasForm(p))
+                                                p.displayClientMessage(Component.literal(
+                                                        "Leave your transformation before equipping another."), true);
+                                            else com.arcaneguilds.magic.FormSlots.equip(
+                                                    com.arcaneguilds.magic.MagicKits.active(), d, m.school);
+                                            send(p, false, true);
+                                        }
                                         case "break_free" -> Casting.breakFreePress(p);
                                         case "start", "start1", "start2", "release", "release1", "release2",
                                                 "cancel", "exit" -> {
@@ -343,6 +352,13 @@ public final class ModNetwork {
         recTag.putInt("bosses_defeated", rec.bossesDefeated());
         recTag.putInt("highest_level", rec.highestLevel());
         t.put("records", recTag);
+        var formsTag = new CompoundTag();
+        var equippedForm = com.arcaneguilds.magic.FormSlots.equipped(com.arcaneguilds.magic.MagicKits.active(), persistent);
+        formsTag.putString("equipped", equippedForm == null ? "" : equippedForm.id());
+        var unlockedTag = new net.minecraft.nbt.ListTag();
+        for (String id : persistent.forms().unlocked()) unlockedTag.add(net.minecraft.nbt.StringTag.valueOf(id));
+        formsTag.put("unlocked", unlockedTag);
+        t.put("forms", formsTag);
         t.putInt(
                 "cooldown",
                 (int) Math.clamp(d.ready - p.server.overworld().getGameTime(), 0L, 1000L));

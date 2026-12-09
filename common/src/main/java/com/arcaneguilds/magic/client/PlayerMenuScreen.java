@@ -1,8 +1,10 @@
 package com.arcaneguilds.magic.client;
 
 import com.arcaneguilds.core.ArcaneGuilds;
+import com.arcaneguilds.magic.FormSlots;
 import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.School;
+import com.arcaneguilds.magic.SchoolMenu;
 import com.arcaneguilds.magic.kit.KnownBehaviors;
 import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.magic.progress.MageRank;
@@ -46,6 +48,10 @@ public final class PlayerMenuScreen extends Screen {
             FRAME = 0xff8a6a44, SHEET = 0xfff4e4c2, STRIP = 0xffdcbd84, ROW = 0xffeed7af;
 
     private Tab tab = Tab.CHARACTER;
+    /** The magic's own colour, for stripes and chips (never for text). */
+    private int accent = ACCENT;
+    private record Click(int x, int y, int w, int h, Runnable action) {}
+    private final List<Click> clicks = new ArrayList<>();
     private int x, y, w, h;
     private boolean compact;
 
@@ -76,6 +82,7 @@ public final class PlayerMenuScreen extends Screen {
         w = f.w();
         h = f.h();
         compact = f.compact();
+        accent = accentFor(school());
         // Ask for fresh numbers (records change on hits without a sync of their own).
         if (!AutoBench.running()) ClientPayloads.intent("state", "");
         Tab[] tabs = Tab.values();
@@ -84,7 +91,7 @@ public final class PlayerMenuScreen extends Screen {
         for (int i = 0; i < tabs.length; i++) {
             Tab t = tabs[i];
             addRenderableWidget(new ParchmentButton(tx, y + 26, widths[i], 18,
-                    (t == tab ? "• " : "") + t.label, t == tab, () -> {
+                    (t == tab ? "• " : "") + t.label, t == tab, accent, () -> {
                         tab = t;
                         rebuildWidgets();
                     }));
@@ -106,8 +113,17 @@ public final class PlayerMenuScreen extends Screen {
     public void render(GuiGraphics g, int mx, int my, float partial) {
         g.blit(ArcaneGuilds.id("textures/gui/magnolia.png"), x, y, w, h, 0, 0, 480, 256, 480, 256);
         var school = school();
+        clicks.clear();
+        accent = accentFor(school);
         String title = school == null ? "Mage Record" : "Mage Record · " + school.title().getString();
-        g.drawString(font, MenuLayout.fit(title, w - 24, font::width), x + 12, y + 9, 0xffffe3ac, true);
+        title = MenuLayout.fit(title, w - 24, font::width);
+        g.drawString(font, title, x + 12, y + 9, 0xffffe3ac, true);
+        if (school != null) {
+            // "Caster · Gray Fullbuster & Lyon Vastia" on the right of the title bar.
+            int roomRight = w - 24 - font.width(title) - 12;
+            String who = MenuLayout.fit(SchoolMenu.pathLabel(school) + " · " + school.character, roomRight, font::width);
+            if (!who.isEmpty()) g.drawString(font, who, x + w - 12 - font.width(who), y + 9, 0xffe6cf9f, true);
+        }
         int top = y + 48, bottom = y + h - 29;
         g.fill(x + 8, bottom + 1, x + w - 8, bottom + 2, FRAME);
         Component tooltip = null;
@@ -118,7 +134,7 @@ public final class PlayerMenuScreen extends Screen {
             tooltip = switch (tab) {
                 case CHARACTER -> character(g, school, top, bottom - 3, mx, my);
                 case TECHNIQUES -> techniques(g, school, top, bottom - 3, mx, my);
-                case FORMS -> forms(g, school, top, bottom - 3);
+                case FORMS -> forms(g, school, top, bottom - 3, mx, my);
                 case ARSENAL -> arsenal(g, school, top, bottom - 3);
                 case RECORDS -> records(g, top, bottom - 3);
             };
@@ -186,7 +202,7 @@ public final class PlayerMenuScreen extends Screen {
         String hp = minecraft != null && minecraft.player != null
                 ? "Health " + Math.round(minecraft.player.getHealth()) + " / " + Math.round(minecraft.player.getMaxHealth())
                 : "";
-        String mana = "Ethernano " + (int) s.getFloat("mana") + " / " + (int) s.getFloat("max");
+        String mana = "Mana " + (int) s.getFloat("mana") + " / " + (int) s.getFloat("max");
         String clashes = "Clashes won " + s.getInt("clashes_won");
         for (String line : new String[] {hp, mana, clashes}) {
             if (line.isEmpty() || y2 + 9 > bottom - 4) continue;
@@ -197,7 +213,7 @@ public final class PlayerMenuScreen extends Screen {
     }
 
     private Component techniques(GuiGraphics g, School school, int top, int bottom, int mx, int my) {
-        int top2 = panel(g, x + 8, top, x + w - 8, bottom, "Starter moves");
+        int top2 = panel(g, x + 8, top, x + w - 8, bottom, school.title().getString() + " starter moves");
         int left = x + 16, room = w - 32;
         Component tip = null;
         int cy = top2;
@@ -206,7 +222,7 @@ public final class PlayerMenuScreen extends Screen {
             boolean hover = mx >= left && mx < left + room && my >= cy && my < cy + 28;
             g.fill(left, cy, left + room, cy + 28, FRAME);
             g.fill(left + 1, cy + 1, left + room - 1, cy + 27, hover ? 0xffffebbc : ROW);
-            g.fill(left + 2, cy + 2, left + 4, cy + 26, ACCENT);
+            g.fill(left + 2, cy + 2, left + 4, cy + 26, accent);
             String name = Component.translatableWithFallback(m.translationKey(), m.title()).getString();
             String role = MagicChoiceScreen.role(m);
             g.drawString(font, MenuLayout.fit(name, room - 16 - font.width(role) - 8, font::width), left + 8, cy + 4, INK, false);
@@ -230,53 +246,153 @@ public final class PlayerMenuScreen extends Screen {
         return tip;
     }
 
-    private Component forms(GuiGraphics g, School school, int top, int bottom) {
-        int top2 = panel(g, x + 8, top, x + w - 8, bottom, "Forms");
+    private Component forms(GuiGraphics g, School school, int top, int bottom, int mx, int my) {
+        int top2 = panel(g, x + 8, top, x + w - 8, bottom, school.title().getString() + " forms");
         int left = x + 16, room = w - 32, cy = top2;
-        List<MoveDef> forms = new ArrayList<>();
-        for (var m : school.starterDefs())
-            if (KnownBehaviors.FORM.equals(m.behavior().type())) forms.add(m);
-        for (var m : forms) {
-            if (cy + 26 > bottom - 30) break;
-            g.fill(left, cy, left + room, cy + 24, FRAME);
-            g.fill(left + 1, cy + 1, left + room - 1, cy + 23, ROW);
-            g.fill(left + 2, cy + 2, left + 4, cy + 22, ACCENT);
-            String name = Component.translatableWithFallback(m.translationKey(), m.title()).getString();
-            boolean held = m.behavior().flag("persist", true);
-            String kind = held ? "Partial form · usable now" : "Attack form · usable now";
-            g.drawString(font, MenuLayout.fit(name, room - 14, font::width), left + 8, cy + 3, INK, false);
-            double drain = held ? m.behavior().num("drain_per_sec", com.arcaneguilds.magic.Casting.FORM_DRAIN) : 0;
-            String meta = drain > 0 ? kind + " · drains " + PersonalBests.format(drain) + " Ethernano/s" : kind;
-            g.drawString(font, MenuLayout.fit(meta, room - 14, font::width), left + 8, cy + 13, MUTED, false);
-            cy += 28;
+        var catalog = MagicKits.active();
+        // Equipped transformation, as the server last sent it (falls back to the starter form).
+        String equippedId = state().getCompound("forms").getString("equipped");
+        List<MoveDef> held = new ArrayList<>(), attacks = new ArrayList<>();
+        for (var m : school.starterDefs()) {
+            if (FormSlots.isHeldForm(m)) held.add(m);
+            else if (KnownBehaviors.FORM.equals(m.behavior().type())) attacks.add(m);
         }
-        if (forms.isEmpty()) {
-            g.drawString(font, MenuLayout.fit("This magic has no forms yet.", room, font::width), left, cy, MUTED, false);
-            cy += 12;
+        int slot = FormSlots.transformationSlot(catalog, school);
+        List<MoveDef> options = new ArrayList<>();
+        if (slot > 0) options.add(catalog.starter(school.id, slot));
+        var unlocked = state().getCompound("forms").getList("unlocked", net.minecraft.nbt.Tag.TAG_STRING);
+        for (int i = 0; i < unlocked.size(); i++) {
+            MoveDef m = catalog.move(unlocked.getString(i));
+            if (FormSlots.isHeldForm(m) && school.id.equals(m.school()) && !options.contains(m) && !held.contains(m)) options.add(m);
         }
-        String full = switch (school) {
-            case CELESTIAL_SPIRIT -> "Star Dress: wear a Zodiac spirit's dress from Prestige III, one for each gold key you hold.";
-            default -> "Full transformations that stay up while you have Ethernano unlock from Prestige I. Each one is earned in its own story quest later.";
-        };
-        for (String line : MenuLayout.wrap(full, room, font::width)) {
-            if (cy + 9 > bottom - 4) break;
-            g.drawString(font, line, left, cy + 2, MUTED, false);
-            cy += 10;
+        if (equippedId.isEmpty() && !options.isEmpty()) equippedId = options.getFirst().id();
+        Component tip = null;
+        if (!options.isEmpty()) {
+            g.drawString(font, MenuLayout.fit("Transformation · one equipped at a time", room, font::width), left, cy, MUTED, false);
+            cy += 11;
+            for (var m : options) {
+                if (cy + 24 > bottom - 4) break;
+                boolean on = m.id().equals(equippedId);
+                formCard(g, m, left, cy, room, on ? "Equipped" : "Equip", on, mx, my,
+                        on ? null : () -> ClientPayloads.intent("equip_form", m.id()));
+                cy += 27;
+            }
         }
-        return null;
+        // Held forms that are not the transformation slot (Beast's Iron Bull) and attack-only forms stay moves.
+        List<MoveDef> moveForms = new ArrayList<>(attacks);
+        for (var m : held) if (!options.contains(m)) moveForms.add(m);
+        for (var m : moveForms) {
+            if (cy + 24 > bottom - 4) break;
+            formCard(g, m, left, cy, room, "In its slot", false, mx, my, null);
+            cy += 27;
+        }
+        var full = SchoolMenu.fullForms(school);
+        int prestige = Math.max(0, state().getInt("prestige"));
+        if (!full.isEmpty() && cy + 20 <= bottom - 4) {
+            cy += 2;
+            g.drawString(font, MenuLayout.fit("Full transformations · unlocked by Prestige, each earned in its story quest later",
+                    room, font::width), left, cy, MUTED, false);
+            cy += 11;
+            int cols = room >= 300 && full.size() > 3 ? 2 : 1, gap = 8;
+            int colW = (room - gap * (cols - 1)) / cols;
+            for (int i = 0; i < full.size(); i++) {
+                int col = i % cols, rowY = cy + (i / cols) * 12;
+                if (rowY + 10 > bottom - 3) break;
+                var f = full.get(i);
+                int fx0 = left + col * (colW + gap);
+                boolean reached = prestige >= f.prestige();
+                String req = "Prestige " + MageRank.prestigeRoman(f.prestige());
+                int chipW = font.width(req) + 6;
+                g.fill(fx0, rowY - 1, fx0 + colW, rowY + 10, reached ? 0x40dcbd84 : 0x26000000);
+                lockIcon(g, fx0 + 1, rowY, reached);
+                g.drawString(font, MenuLayout.fit(f.name(), colW - chipW - 14, font::width), fx0 + 10, rowY + 1,
+                        reached ? INK : MUTED, false);
+                g.fill(fx0 + colW - chipW, rowY - 1, fx0 + colW, rowY + 10, reached ? accent : 0xffb8a07a);
+                g.drawString(font, req, fx0 + colW - chipW + 3, rowY + 1, reached ? 0xfffff3d6 : INK, false);
+            }
+        } else if (full.isEmpty() && options.isEmpty() && moveForms.isEmpty()) {
+            for (String line : MenuLayout.wrap(school.title().getString()
+                    + " has no transformations. Prestige I still unlocks your aura.", room, font::width)) {
+                if (cy + 9 > bottom - 4) break;
+                g.drawString(font, line, left, cy + 2, MUTED, false);
+                cy += 10;
+            }
+        } else if (full.isEmpty() && cy + 9 <= bottom - 4) {
+            g.drawString(font, MenuLayout.fit("No full transformation for this magic. Prestige I unlocks your aura.",
+                    room, font::width), left, cy + 2, MUTED, false);
+        }
+        return tip;
+    }
+
+    /** A form card with a right-hand button (or a plain label when {@code action} is null). */
+    private void formCard(GuiGraphics g, MoveDef m, int left, int cy, int room, String button, boolean selected,
+            int mx, int my, Runnable action) {
+        g.fill(left, cy, left + room, cy + 24, FRAME);
+        g.fill(left + 1, cy + 1, left + room - 1, cy + 23, selected ? 0xfffbe7bd : ROW);
+        g.fill(left + 2, cy + 2, left + 4, cy + 22, accent);
+        String name = Component.translatableWithFallback(m.translationKey(), m.title()).getString();
+        boolean held = FormSlots.isHeldForm(m);
+        double drain = held ? m.behavior().num("drain_per_sec", com.arcaneguilds.magic.Casting.FORM_DRAIN) : 0;
+        String kind = held ? "Partial form · drains " + PersonalBests.format(drain) + " Mana/s"
+                : "Attack form · a strike, not a held form";
+        int bw = font.width(button) + 14, bx = left + room - bw - 4, by = cy + 4;
+        g.drawString(font, MenuLayout.fit(name, bx - left - 12, font::width), left + 8, cy + 3, INK, false);
+        g.drawString(font, MenuLayout.fit(kind, bx - left - 12, font::width), left + 8, cy + 13, MUTED, false);
+        if (action == null && !selected) {
+            g.drawString(font, button, left + room - 6 - font.width(button), cy + 8, MUTED, false);
+            return;
+        }
+        boolean hover = action != null && mx >= bx && mx < bx + bw && my >= by && my < by + 16;
+        g.fill(bx, by, bx + bw, by + 16, hover ? 0xff844922 : 0xff795c40);
+        g.fill(bx + 1, by + 1, bx + bw - 1, by + 14, selected ? 0xffe0b96d : hover ? 0xffffebbc : 0xffeed7af);
+        g.fill(bx + 2, by + 2, bx + 4, by + 13, selected ? accent : 0xffb68a54);
+        g.drawString(font, button, bx + 8, by + 4, INK, false);
+        if (action != null) clicks.add(new Click(bx, by, bw, 16, action));
+    }
+
+    /** A tiny padlock, open when the Prestige is reached. */
+    private void lockIcon(GuiGraphics g, int x0, int y0, boolean open) {
+        int c = open ? accent : MUTED;
+        g.fill(x0 + 1, y0 + 4, x0 + 7, y0 + 9, c);
+        g.fill(x0 + 2, y0 + 1, x0 + 3, y0 + 4, c);
+        g.fill(x0 + (open ? 6 : 5), y0 + 1, x0 + (open ? 7 : 6), y0 + (open ? 2 : 4), c);
+        g.fill(x0 + 2, y0, x0 + (open ? 7 : 6), y0 + 1, c);
     }
 
     private Component arsenal(GuiGraphics g, School school, int top, int bottom) {
-        int top2 = panel(g, x + 8, top, x + w - 8, bottom, "Arsenal");
+        var a = SchoolMenu.arsenal(school);
+        int top2 = panel(g, x + 8, top, x + w - 8, bottom, a.name());
         int left = x + 16, room = w - 32, cy = top2;
-        String what = switch (school) {
-            case CELESTIAL_SPIRIT -> "Your silver and gold keys will be kept here.";
-            case SWORD_MAGIC -> "Your armours and blades, Common to Legendary, will be kept here.";
-            default -> "The gear and items your magic collects will be kept here.";
-        };
-        for (String line : MenuLayout.wrap(what + " Coming in step 2.7.", room, font::width)) {
+        String[][] rows = {{"Collect", a.collects()}, {"Gives", a.gives()}};
+        int labelW = Math.max(font.width("Collect"), font.width("Gives")) + 8;
+        for (String[] row : rows) {
+            var lines = MenuLayout.wrap(row[1], room - labelW, font::width);
             if (cy + 9 > bottom - 4) break;
-            g.drawString(font, line, left, cy, INK, false);
+            g.drawString(font, row[0], left, cy, MUTED, false);
+            for (String line : lines) {
+                if (cy + 9 > bottom - 4) break;
+                g.drawString(font, line, left + labelW, cy, INK, false);
+                cy += 10;
+            }
+            cy += 3;
+        }
+        // Empty slots the Arsenal will fill; capacity grows with rank from step 2.7.
+        int size = 20, gap = 4, n = Math.max(1, Math.min(12, (room + gap) / (size + gap)));
+        if (cy + size + 14 <= bottom - 4) {
+            cy += 2;
+            for (int i = 0; i < n; i++) {
+                int sx = left + i * (size + gap);
+                g.fill(sx, cy, sx + size, cy + size, FRAME);
+                g.fill(sx + 1, cy + 1, sx + size - 1, cy + size - 1, 0xffe9d3a6);
+                g.fill(sx + 1, cy + size - 3, sx + size - 1, cy + size - 1, i == 0 ? accent : 0xffd7bd8c);
+                g.drawString(font, "?", sx + (size - font.width("?")) / 2, cy + 6, 0xffb8a07a, false);
+            }
+            cy += size + 6;
+        }
+        String when = "Your " + a.name() + " opens in step " + a.step() + "; where items drop comes with the content phase.";
+        for (String line : MenuLayout.wrap(when, room, font::width)) {
+            if (cy + 9 > bottom - 4) break;
+            g.drawString(font, line, left, cy, MUTED, false);
             cy += 10;
         }
         return null;
@@ -312,13 +428,40 @@ public final class PlayerMenuScreen extends Screen {
         return null;
     }
 
-    /** "14 dmg · 8 Ethernano · 1 s cooldown"; forms say "Form" instead of a damage number. */
+    /** "14 dmg · 8 Mana · 1 s cooldown"; forms say "Form" instead of a damage number. */
     static String meta(MoveDef m) {
         boolean form = KnownBehaviors.FORM.equals(m.behavior().type()) && m.damage() <= 0;
         String head = form ? "Form" : MagicChoiceScreen.moveDamageLabel(m);
         int cd = m.cooldownTicks();
         String tail = cd <= 0 ? "no cooldown" : PersonalBests.format(cd / 20.0) + " s cooldown";
-        return head + " · " + m.cost() + " Ethernano · " + tail;
+        return head + " · " + m.cost() + " Mana · " + tail;
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        if (button == 0) {
+            for (var c : clicks) {
+                if (mx >= c.x() && mx < c.x() + c.w() && my >= c.y() && my < c.y() + c.h()) {
+                    c.action().run();
+                    playClick();
+                    return true;
+                }
+            }
+        }
+        return super.mouseClicked(mx, my, button);
+    }
+
+    private void playClick() {
+        if (minecraft != null)
+            minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                    net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0f));
+    }
+
+    /** The magic's darker edge colour, so stripes read on parchment; the Ledger's red when unknown. */
+    static int accentFor(School school) {
+        if (school == null) return ACCENT;
+        var fx = MagicFx.school(school.id);
+        return fx == null ? ACCENT : 0xff000000 | (fx.edge & 0xffffff);
     }
 
     // ---------------------------------------------------------------- drawing helpers
@@ -352,10 +495,16 @@ public final class PlayerMenuScreen extends Screen {
     /** The Ledger's parchment button, shared look. */
     static final class ParchmentButton extends Button {
         private final boolean selected;
+        private final int stripe;
 
         ParchmentButton(int x, int y, int w, int h, String label, boolean selected, Runnable action) {
+            this(x, y, w, h, label, selected, ACCENT, action);
+        }
+
+        ParchmentButton(int x, int y, int w, int h, String label, boolean selected, int stripe, Runnable action) {
             super(x, y, w, h, Component.literal(label), b -> action.run(), DEFAULT_NARRATION);
             this.selected = selected;
+            this.stripe = stripe;
         }
 
         @Override
@@ -365,7 +514,7 @@ public final class PlayerMenuScreen extends Screen {
             var font = net.minecraft.client.Minecraft.getInstance().font;
             g.fill(x, y, x + w, y + h, focus ? 0xff844922 : 0xff795c40);
             g.fill(x + 1, y + 1, x + w - 1, y + h - 2, selected ? 0xffe0b96d : focus ? 0xffffebbc : 0xffeed7af);
-            g.fill(x + 2, y + 2, x + 4, y + h - 3, selected ? 0xff8a412e : 0xffb68a54);
+            g.fill(x + 2, y + 2, x + 4, y + h - 3, selected ? stripe : 0xffb68a54);
             String text = MenuLayout.fit(getMessage().getString(), w - 10, font::width);
             g.drawString(font, text, x + 4 + (w - 4 - font.width(text)) / 2, y + (h - 8) / 2, INK, false);
         }

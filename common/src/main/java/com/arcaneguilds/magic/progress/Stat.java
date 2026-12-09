@@ -7,7 +7,8 @@ public enum Stat {
     STRENGTH("strength", "Strength", "STR", 0xffe06d53),
     HEALTH("health", "Health", "HP", 0xffe05a6d),
     DEFENSE("defense", "Defense", "DEF", 0xff7da6d9),
-    ETHERNANO("ethernano", "Ethernano", "ETH", 0xff6fc4d7),
+    // Shown as Mana (Evan, Dec 9); the id stays "ethernano" so saves and commands keep working.
+    ETHERNANO("ethernano", "Mana", "MNA", 0xff6fc4d7),
     MAGIC_POWER("magic_power", "Magic Power", "MAG", 0xffc686ff),
     FOCUS("focus", "Focus", "FOC", 0xffebcc6e),
     SPEED("speed", "Speed", "SPD", 0xff72d99b);
@@ -29,7 +30,8 @@ public enum Stat {
         String clean = raw.trim().toLowerCase(Locale.ROOT);
         for (Stat s : values()) {
             if (s.id.equals(clean) || s.shortName.toLowerCase(Locale.ROOT).equals(clean)
-                    || s.name().toLowerCase(Locale.ROOT).equals(clean)) {
+                    || s.name().toLowerCase(Locale.ROOT).equals(clean)
+                    || (s == ETHERNANO && (clean.equals("mana") || clean.equals("eth")))) {
                 return s;
             }
         }

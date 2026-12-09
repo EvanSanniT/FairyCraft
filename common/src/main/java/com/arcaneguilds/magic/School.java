@@ -78,14 +78,14 @@ public enum School {
             "Elfman Strauss",
             "Caster · Beast Soul Take Over",
             "E24 · Iron Bull arm against Sol.",
-            "Move 1: an iron arm, bare-handed punches hit hard. Move 2: Lizardman scales shrug off blows. Burn Ethernano, V to end."),
+            "Move 1: an iron arm, bare-handed punches hit hard. Move 2: Lizardman scales shrug off blows. Burn Mana, V to end."),
     DEMON(
             Path.TRANSFORMATION,
             "Demon",
             "Mirajane Strauss",
             "Caster · Satan Soul Take Over",
             "E45 · Mirajane faces Freed.",
-            "Move 2 enters Satan Soul (burns Ethernano, V to end). Move 1 then fires one Soul Extinctor."),
+            "Move 2 enters Satan Soul (burns Mana, V to end). Move 1 then fires one Soul Extinctor."),
     CELESTIAL_SPIRIT(
             Path.HOLDER,
             "Celestial Spirit",
