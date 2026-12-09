@@ -192,7 +192,7 @@ public final class ClientEvents {
         String jewelText = s.getInt("jewel") + " Jewel";
         String hpText = "HP " + Math.round(mc.player.getHealth()) + " / " + Math.round(mc.player.getMaxHealth());
         String manaText = "Ethernano " + (int) s.getFloat("mana") + "/" + (int) s.getFloat("max");
-        int lvlW = f.width(rankBadge) + 8 + f.width(jewelText);
+        int lvlW = 12 + f.width(rankBadge + "   " + jewelText);
         int w = Math.max(132, Math.max(
                 Math.max(f.width(titleComp), lvlW),
                 Math.max(f.width(action), Math.max(f.width(hpText), f.width(manaText)))) + 12);

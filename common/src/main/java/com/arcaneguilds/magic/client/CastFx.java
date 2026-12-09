@@ -127,9 +127,13 @@ public final class CastFx {
     }
 
     static void rankFlash(int owner, Vec3 at, int rgb, String letter) {
+        rankFlash(owner, at, rgb, letter, 0);
+    }
+
+    static void rankFlash(int owner, Vec3 at, int rgb, String letter, int aged) {
         int i = rankFlashNext;
         rankFlashNext = (rankFlashNext + 1) % RANK_FLASHES.length;
-        RANK_FLASHES[i] = new RankFlash(owner, at, rgb, letter, ImpactFx.now(0));
+        RANK_FLASHES[i] = new RankFlash(owner, at, rgb, letter, ImpactFx.now(0) - aged);
     }
 
     static void damageNumber(MoveDef m, Vec3 at, float amount, boolean bonus) {
@@ -293,7 +297,7 @@ public final class CastFx {
             if (rf == null) continue;
             double age = now - rf.born;
             if (age < 0 || age >= RANK_FLASH_TICKS) continue;
-            float fade = (float) Math.sin(Math.PI * Math.clamp(age / RANK_FLASH_TICKS, 0, 1));
+            float fade = (float) Math.sin(Math.PI * Math.clamp((age + 4) / (RANK_FLASH_TICKS + 4), 0, 1));
             Entity e = mc.level.getEntity(rf.owner);
             Vec3 center = e != null
                     ? e.getPosition(partial).add(0, e.getBbHeight() * 0.55, 0)
@@ -336,14 +340,14 @@ public final class CastFx {
                 pose.pushPose();
                 pose.translate(head.x, head.y, head.z);
                 pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
-                pose.scale(-scale, -scale, scale);
+                pose.scale(scale, -scale, scale);
                 float nameHalf = mc.font.width(player.getDisplayName()) / 2f;
                 String seal = "[" + tr.rank().letter + "]";
                 int sealW = mc.font.width(seal);
                 mc.font.drawInBatch8xOutline(
                         Component.literal(seal).getVisualOrderText(),
                         -nameHalf - sealW - 5,
-                        -4,
+                        0,
                         0xFF000000 | (tr.rank().color & 0xFFFFFF),
                         0xFF000000 | (Materials.INK & 0xFFFFFF),
                         pose.last().pose(),
@@ -354,7 +358,7 @@ public final class CastFx {
                     mc.font.drawInBatch8xOutline(
                             Component.literal(roman).getVisualOrderText(),
                             nameHalf + 5,
-                            -4,
+                            0,
                             0xFF000000 | (com.arcaneguilds.magic.progress.MageRank.PRESTIGE_COLOR & 0xFFFFFF),
                             0xFF000000 | (Materials.INK & 0xFFFFFF),
                             pose.last().pose(),
@@ -379,7 +383,7 @@ public final class CastFx {
                     pose.pushPose();
                     pose.translate(at.x, at.y, at.z);
                     pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
-                    pose.scale(-s, -s, s);
+                    pose.scale(s, -s, s);
                     mc.font.drawInBatch8xOutline(vo, -mc.font.width(vo) / 2f, 0,
                             0xFFFFD447, 0xFF000000 | (Materials.INK & 0xFFFFFF),
                             pose.last().pose(), buffers, LightTexture.FULL_BRIGHT);

@@ -462,6 +462,7 @@ final class LookScenes {
     }
 
     private static final net.minecraft.client.player.RemotePlayer[] RANKERS = new net.minecraft.client.player.RemotePlayer[2];
+    private static int rankBeat = -2;
 
     static void removeRankers() {
         var level = net.minecraft.client.Minecraft.getInstance().level;
@@ -473,6 +474,7 @@ final class LookScenes {
             }
             RANKERS[k] = null;
         }
+        rankBeat = -2;
     }
 
     private static void ranks(Vec3 origin) {
@@ -493,9 +495,19 @@ final class LookScenes {
                 RANKERS[k] = p;
             }
         }
-        long popUntil = LookBench.beat() == 2 ? level.getGameTime() + 100L : 0L;
+        int beat = LookBench.beat();
+        long popUntil = beat == 2 ? level.getGameTime() + 100L : 0L;
         ClientPayloads.setBenchRank(RANKERS[0].getId(), 18, com.arcaneguilds.magic.progress.MageRank.D, 0, 0);
         ClientPayloads.setBenchRank(RANKERS[1].getId(), 92, com.arcaneguilds.magic.progress.MageRank.S, 4, popUntil);
+        if (beat != rankBeat) {
+            rankBeat = beat;
+            if (beat == 2) {
+                CastFx.rankFlash(RANKERS[1].getId(), RANKERS[1].position(),
+                        com.arcaneguilds.magic.progress.MageRank.S.color,
+                        com.arcaneguilds.magic.progress.MageRank.S.letter, 12);
+                LookBench.redraw();
+            }
+        }
     }
 
     // Hand of a caster facing +Z, and the chest of the 10-block dummy.

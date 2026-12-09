@@ -1,28 +1,18 @@
 # HANDOFF: Step 2.3, levels, ranks and XP (ships in 0.8.9)
 
 - **Branch:** `magic/step-2.3-levels`
-- **Last agent:** Antigravity — 2026-12-08 (Checkpoint 2: XP triggers, `/fc` op commands, overhead tracked rank/prestige badges, rank-up flash & broadcast, dummy DPS readout, AutoBench ranks day/night scene, and `Step23Tests`)
+- **Last agent:** Antigravity — 2026-12-08 (Checkpoint 3: fixed billboard X-axis scale on overhead rank seals & dummy DPS, enabled nameplates during `ranks` bench scene, added 100 HP integrated server sync in `hud` bench scene, and fixed `120 Jewel` HUD width margin)
 
 ## Done
 - **Checkpoint 1 (`57409f9`):** `progression.json`, `ProgressionConfig`, `MageRank`, `XpCurve`, `Progression`, `MagicData` `SCHEMA = 4` (removed `MageLevel`), `ProgressionTest`, `MagicPersistenceTest` migration, side HUD level/rank/XP bar & low-HP pulse.
-- **Checkpoint 2 (committing before full build + GameTest run):**
-  - Hooked `Progression` XP triggers in `Casting` (`hitRaw` 3-mob-per-cast limit via `s.stamp`, `breakFree`, `recordClashWin`), `ArcaneGuilds` (`LIVING_DEATH` magic kill XP + `reset`), and `PracticeArena` (2 XP per dummy hit, rolling 5s DPS + last-hit readout via `ModNetwork.sendDummyDps`).
-  - Added tracked overhead rank & prestige sync (`ModNetwork.sendRankTo` / `broadcastRank` hooked into `CommonEvents.login`, `Casting.track`, `bind`, `/ledger reset`, respawn, dim change) and `ClientPayloads` cache.
-  - Added overhead rank seal + gold prestige Roman numeral rendering (`CastFx.renderOverhead`) obeying vanilla name-tag visibility rules (`sneaking`, `invisibility`, scoreboard team visibility), 5s rank-up pop, dummy 5s DPS readout, glowing rank-up flash (`CastFx`, `ImpactFx`, `SoundStacks.RANK_UP`, `LedgerEffects`), and HUD rank-up banner (`ClientEvents`).
-  - Added `Scene.RANKS` (`Apprentice` Lv 18 D & `GuildAce` Lv 92 S IV) to `LookScenes` / `AutoBench` (day & night) + `.github/workflows/ci.yml` contact sheet.
-  - Added `/fc rank get|set <player> <level>`, `/fc xp add <player> <amount>`, `/fc prestige set <player> <0-5>` (`ModCommands`) and `Step23Tests`.
+- **Checkpoint 2 (`e9fba11`, `7aba6a5`):** Hooked XP triggers, `/fc` op commands, tracked overhead rank/prestige sync & rendering, rank-up flash/banner/broadcast, dummy 5s DPS readout, `AutoBench` `ranks` scene, and `Step23Tests` (110/110 JUnit + 130/130 NeoForge GameTests passed).
+- **Checkpoint 3:** Fixed overhead `pose.scale(scale, -scale, scale)` orientation, set `LookBench.keepHud = true` with empty `ClientPayloads.state` during `ranks` bench captures, fixed `100` HP sync in `hud` bench scene, and padded `ClientEvents` `lvlW` for the `18px` rank chip offset.
 
 ## In progress
-- Running clean multiloader build, checks, JUnit, `:neoforge:runGameTestServer`, and verifying bench visuals.
-
-## Next
-1. Fix any build/GameTest/bench issues if any appear.
-2. Verify CI green (`build`, `gametest`, `bench (fabric)`, `bench (neoforge)`).
-3. Present final Step 2.3 report to Evan.
+- Running clean verification (`build`, checks, JUnit, `:neoforge:runGameTestServer`, `:fabric:runBenchClient`) and verifying GitHub Actions CI.
 
 ## Tests
-- Checkpoint 1 JUnit + checks passed (`BUILD SUCCESSFUL in 6s`).
-- Full build & `:neoforge:runGameTestServer`: running right after this commit.
+- Pending final run on `HEAD` right after this commit. (Prior run on `7aba6a5`: clean build green, 110/110 JUnit passed, 130/130 NeoForge GameTests passed, `:fabric:runBenchClient` `budget.txt result=PASS`.)
 
 ## How to run
 ```bash
