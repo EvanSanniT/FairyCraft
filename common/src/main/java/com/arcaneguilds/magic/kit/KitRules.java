@@ -86,6 +86,21 @@ public final class KitRules {
                 problems.add(g.getKey() + " grows from " + g.getValue() + ", which is not a move of " + school.id());
             if (g.getKey().equals(g.getValue())) problems.add(g.getKey() + " grows from itself");
         }
+        // Step 2.9: Arsenal entries that teach moves or forms name moves of this magic.
+        for (var e : school.arsenal()) {
+            var taught = new ArrayList<String>(e.moves());
+            taught.addAll(e.fullMoves());
+            for (String id : taught)
+                if (!school.poolMoves().contains(id) && !school.starterMoves().contains(id))
+                    problems.add("Arsenal entry " + e.id() + " teaches " + id + ", which is not in the pool");
+            for (String f : new String[] {e.form(), e.fullForm()}) {
+                if (f.isEmpty()) continue;
+                MoveDef fm = moves.get(f);
+                if (fm == null || !school.id().equals(fm.school())
+                        || !"arcaneguilds:form".equals(fm.behavior().type()))
+                    problems.add("Arsenal entry " + e.id() + " unlocks " + f + ", which is not a form of " + school.id());
+            }
+        }
         if (rainbowCount > 1)
             problems.add(school.id() + " has " + rainbowCount + " rainbow moves; at most one signature move may be rainbow");
         return problems;

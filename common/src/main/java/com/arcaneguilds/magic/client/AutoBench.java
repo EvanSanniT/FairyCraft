@@ -73,6 +73,11 @@ final class AutoBench {
         // Step 2.7: the Arsenal shelf at rank D (3 slots) and B (8), mastery stars on cards and the HUD.
         {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.ICE_MAKE, "d"},
         {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.ICE_MAKE, "b"},
+        // Step 2.9: Demon's normal loadout (form-only cards badged), Satan Soul's own loadout, and the spell
+        // HUD while in Satan Soul (the form sits in the last slot).
+        {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.DEMON, "fn"},
+        {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.DEMON, "fs"},
+        {null, com.arcaneguilds.magic.School.DEMON, "fs"},
     };
     private static String benchLoadout = "";
 
@@ -494,7 +499,28 @@ final class AutoBench {
             }
             default -> { }
         }
+        // Step 2.9: a rank-B Demon who learned Evil Explosion and Darkness Stream (Satan Soul only).
+        var formLoadouts = new net.minecraft.nbt.CompoundTag();
+        if (variant.startsWith("f")) {
+            String satan = "arcaneguilds:satan_soul", extinctor = "arcaneguilds:soul_extinctor";
+            String evil = "arcaneguilds:evil_explosion", stream = "arcaneguilds:darkness_stream";
+            known.add(evil);
+            known.add(stream);
+            st.putInt("level", 63);
+            st.putInt("prestige", 0);
+            swap = true;
+            var ft = new net.minecraft.nbt.CompoundTag();
+            ft.put("active", strings(java.util.List.of(evil, stream, extinctor, satan)));
+            ft.put("choices", strings(java.util.List.of(evil, stream, extinctor)));
+            formLoadouts.put(satan, ft);
+            if (variant.equals("fs")) {
+                active.clear();
+                active.addAll(java.util.List.of(evil, stream, extinctor, satan));
+                st.putString("in_form", satan);
+            }
+        }
         var tag = new net.minecraft.nbt.CompoundTag();
+        tag.put("forms", formLoadouts);
         tag.put("active", strings(active));
         tag.put("known", strings(known));
         var presets = new net.minecraft.nbt.ListTag();
@@ -506,6 +532,7 @@ final class AutoBench {
         tag.putBoolean("can_swap", swap);
         st.put("loadout", tag);
         for (int i = 1; i <= 4; i++) st.putString("slot" + i, i <= active.size() ? active.get(i - 1) : "");
+        if (variant.equals("fs")) tag.put("active", strings(starters)); // the normal loadout stays as saved
         // Step 2.7/2.8 mastery and Arsenal: Eagle at four stars, Shield at two; a Snow Tiger (and an Ape from B).
         var uses = new net.minecraft.nbt.CompoundTag();
         uses.putInt("arcaneguilds:ice_make_eagle", 1200);
@@ -554,7 +581,8 @@ final class AutoBench {
                 int scale = benchLoadout.equals("b4") ? 4 : 2;
                 mc.options.guiScale().set(scale);
                 mc.resizeDisplay();
-                mc.setScreen(PlayerMenuScreen.benchPreview((PlayerMenuScreen.Tab) row[0]));
+                mc.setScreen(PlayerMenuScreen.benchPreview((PlayerMenuScreen.Tab) row[0],
+                        benchLoadout.equals("fs") ? "arcaneguilds:satan_soul" : ""));
                 log("capturing " + menuFile(menuStep) + " (guiScale=" + scale + ")");
             } else if (menuStep < shots) {
                 int scale = MENU_SCALES[menuStep / MENU_TABS.length];

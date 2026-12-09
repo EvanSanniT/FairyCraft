@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic.kit;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -7,7 +8,18 @@ import java.util.Locale;
  * listed in its school JSON under {@code "arsenal"}. What each entry does in play arrives with its
  * magic's own step (2.8 keys and armours); 2.7 builds the shelf, rarity and capacity.
  */
-public record ArsenalEntry(String id, String title, Rarity rarity, String source) {
+public record ArsenalEntry(String id, String title, Rarity rarity, String source, String form, List<String> moves,
+                           String fullForm, List<String> fullMoves, String sourceMob) {
+    /** Step 2.7 shape: a shelf entry with no moves. */
+    public ArsenalEntry(String id, String title, Rarity rarity, String source) {
+        this(id, title, rarity, source, "", List.of(), "", List.of(), "");
+    }
+
+    /** Step 2.9: true when owning this entry teaches moves or a form (a Take Over soul, a card, a weapon). */
+    public boolean teaches() {
+        return !form.isEmpty() || !moves.isEmpty() || !fullForm.isEmpty() || !fullMoves.isEmpty();
+    }
+
     public enum Rarity {
         COMMON("Common", 0xFF8C8C8C),
         UNCOMMON("Uncommon", 0xFF4E9A3A),
@@ -33,5 +45,13 @@ public record ArsenalEntry(String id, String title, Rarity rarity, String source
         title = title == null || title.isBlank() ? id : title;
         rarity = rarity == null ? Rarity.COMMON : rarity;
         source = source == null ? "" : source;
+        // Step 2.9 (Evan, Dec 9): souls, cards and weapons bring their own moves. "form" is a held form
+        // (partial transformation), "moves" its spells; "full_form" and "full_moves" open at Prestige I.
+        // "source_mob" (an entity id or #tag) is the mini or legendary boss whose defeat grants it.
+        form = form == null ? "" : form;
+        moves = moves == null ? List.of() : List.copyOf(moves);
+        fullForm = fullForm == null ? "" : fullForm;
+        fullMoves = fullMoves == null ? List.of() : List.copyOf(fullMoves);
+        sourceMob = sourceMob == null ? "" : sourceMob;
     }
 }

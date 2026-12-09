@@ -88,7 +88,10 @@ public final class KitJson {
                 MagicRole.of(text(o, "role", null)));
     }
 
-    /** {@code "arsenal": [{"id", "title", "rarity", "source"}]} (step 2.7). */
+    /**
+     * {@code "arsenal": [{"id", "title", "rarity", "source"}]} (step 2.7), plus step 2.9's optional
+     * {@code "form", "moves", "full_form", "full_moves", "source_mob"}.
+     */
     private static List<ArsenalEntry> arsenal(JsonElement e) {
         var out = new ArrayList<ArsenalEntry>();
         if (e == null || e.isJsonNull()) return out;
@@ -96,7 +99,9 @@ public final class KitJson {
         for (var x : e.getAsJsonArray()) {
             var o = x.getAsJsonObject();
             out.add(new ArsenalEntry(text(o, "id", null), text(o, "title", null),
-                    ArsenalEntry.Rarity.parse(text(o, "rarity", "common")), text(o, "source", "")));
+                    ArsenalEntry.Rarity.parse(text(o, "rarity", "common")), text(o, "source", ""),
+                    text(o, "form", ""), strings(o.get("moves")), text(o, "full_form", ""),
+                    strings(o.get("full_moves")), text(o, "source_mob", "")));
         }
         return out;
     }

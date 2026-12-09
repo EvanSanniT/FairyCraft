@@ -77,4 +77,71 @@ public final class ArsenalRules {
         d.setCollection(d.collection().withArsenal(next));
         return true;
     }
+
+    // ---------------------------------------------------------------- step 2.9: entries that teach
+
+    /** Moves the mage's shelf teaches: each entry's "moves", and its "full_moves" from Prestige I. */
+    public static List<String> taughtMoves(KitCatalog catalog, MagicData d) {
+        var out = new ArrayList<String>();
+        boolean full = d != null && d.prestige() >= 1;
+        for (var e : shelf(catalog, d)) {
+            for (String m : e.moves()) if (!out.contains(m)) out.add(m);
+            if (full) for (String m : e.fullMoves()) if (!out.contains(m)) out.add(m);
+        }
+        return out;
+    }
+
+    /** Held forms the mage's shelf unlocks: each entry's "form", and its "full_form" from Prestige I. */
+    public static List<String> taughtForms(KitCatalog catalog, MagicData d) {
+        var out = new ArrayList<String>();
+        boolean full = d != null && d.prestige() >= 1;
+        for (var e : shelf(catalog, d)) {
+            if (!e.form().isEmpty() && !out.contains(e.form())) out.add(e.form());
+            if (full && !e.fullForm().isEmpty() && !out.contains(e.fullForm())) out.add(e.fullForm());
+        }
+        return out;
+    }
+
+    /**
+     * The entry of the mage's magic whose {@code source_mob} matches a defeated mob: its entity id
+     * ({@code minecraft:warden}) or one of its tags ({@code #arcaneguilds:soul_bosses}); null when none does.
+     */
+    public static ArsenalEntry forMob(KitCatalog catalog, MagicData d, String entityId, java.util.Collection<String> tags) {
+        if (d == null || d.school == null) return null;
+        var school = catalog.schools().get(d.school.id);
+        if (school == null) return null;
+        for (var e : school.arsenal()) {
+            String src = e.sourceMob();
+            if (src.isEmpty() || d.collection().arsenal().contains(e.id())) continue;
+            if (src.startsWith("#") ? tags.contains(src.substring(1)) : src.equals(entityId)) return e;
+        }
+        return null;
+    }
+
+    /**
+     * Step 2.9 hook (Evan, Dec 9: souls come from defeating mini boss and legendary boss mobs): when a mage
+     * defeats a mob some entry of their magic names as {@code source_mob}, that entry joins their shelf and
+     * teaches its moves. The bosses themselves arrive with the content phase; ops grant with
+     * {@code /fc arsenal give}. Returns the entry claimed, or null.
+     */
+    public static ArsenalEntry onMobDefeated(net.minecraft.server.level.ServerPlayer killer,
+                                             net.minecraft.world.entity.LivingEntity mob) {
+        if (killer == null || mob == null || mob instanceof net.minecraft.server.level.ServerPlayer) return null;
+        var d = com.arcaneguilds.core.platform.PlayerStore.INSTANCE.magic(killer);
+        var catalog = MagicKits.active();
+        String id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString();
+        var tags = mob.getType().builtInRegistryHolder().tags().map(t -> t.location().toString()).toList();
+        var e = forMob(catalog, d, id, tags);
+        if (e == null) return null;
+        String why = problem(catalog, d, e.id());
+        if (why != null) {
+            killer.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    e.title() + " slips away. " + why), true);
+            return null;
+        }
+        grant(catalog, d, e.id());
+        com.arcaneguilds.magic.progress.Mastery.banner(killer, "Claimed " + e.title() + "!");
+        com.arcaneguilds.core.network.ModNetwork.sync(killer);
+        return e;
+    }
 }

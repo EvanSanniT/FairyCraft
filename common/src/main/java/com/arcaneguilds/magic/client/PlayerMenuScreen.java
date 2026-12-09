@@ -61,8 +61,14 @@ public final class PlayerMenuScreen extends Screen {
 
     /** Look-dev bench only: opens straight at one tab. */
     static PlayerMenuScreen benchPreview(Tab tab) {
+        return benchPreview(tab, "");
+    }
+
+    /** Step 2.9 bench: the Techniques tab already on a form's loadout. */
+    static PlayerMenuScreen benchPreview(Tab tab, String formId) {
         var s = new PlayerMenuScreen();
         s.tab = tab;
+        s.editForm = formId == null ? "" : formId;
         return s;
     }
 
@@ -106,7 +112,7 @@ public final class PlayerMenuScreen extends Screen {
             for (int i = 0; i < labels.length; i++) {
                 int bw = Math.min(font.width(labels[i]) + 16, (w - 100) / 3);
                 var b = new ParchmentButton(bx, y + h - 23, bw, 18, labels[i], false, accent, actions[i]);
-                b.active = i != 0 || canSwap();
+                b.active = i == 0 ? canSwap() : i != 1 || editForm.isEmpty();
                 addRenderableWidget(b);
                 bx += bw + 4;
             }
@@ -248,6 +254,49 @@ public final class PlayerMenuScreen extends Screen {
     private int pickedSlot = -1;
     private int cardScroll;
     private int cardRowsShown, cardRowsTotal;
+    /** Step 2.9: whose loadout the tab edits: "" = the normal one, else a held form's move id. */
+    private String editForm = "";
+
+    /** Step 2.9: the held forms that have their own loadout, in the order the Forms tab lists them. */
+    private List<String> loadoutForms() {
+        var out = new ArrayList<String>();
+        var per = loadoutTag().getCompound("forms");
+        for (String id : list(state().getCompound("forms"), "options")) if (per.contains(id)) out.add(id);
+        for (String id : per.getAllKeys()) if (!out.contains(id)) out.add(id);
+        return out;
+    }
+
+    private CompoundTag formLoadout() {
+        return loadoutTag().getCompound("forms").getCompound(editForm);
+    }
+
+    /** Slots the player fills: all of them, or in a form all but the last (the form itself sits there). */
+    private int editableSlots() {
+        return editForm.isEmpty() ? allowedSlots() : Math.max(1, allowedSlots() - 1);
+    }
+
+    private void switchLoadout(String formId) {
+        editForm = formId;
+        draftDirty = false;
+        pickedMove = null;
+        pickedSlot = -1;
+        cardScroll = 0;
+        rebuildWidgets();
+    }
+
+    private static String name(MoveDef m) {
+        return Component.translatableWithFallback(m.translationKey(), m.title()).getString();
+    }
+
+    /** Step 2.9: the held form a form-only move belongs to (its display name), or null. */
+    private String formOf(MoveDef m) {
+        if (!com.arcaneguilds.magic.LoadoutRules.isFormOnly(m)) return null;
+        for (String id : loadoutForms()) {
+            MoveDef f = MagicKits.def(id);
+            if (f != null && com.arcaneguilds.magic.LoadoutRules.belongsTo(m, f)) return name(f);
+        }
+        return "its transformation";
+    }
 
     private CompoundTag loadoutTag() {
         return state().getCompound("loadout");
@@ -271,7 +320,14 @@ public final class PlayerMenuScreen extends Screen {
 
     /** Reloads the draft from what the server says the mage carries, unless the player is mid-edit. */
     private void syncDraft() {
+        if (!editForm.isEmpty() && !loadoutTag().getCompound("forms").contains(editForm)) editForm = "";
         if (draftDirty) return;
+        if (!editForm.isEmpty()) {
+            var inForm = list(formLoadout(), "active");
+            if (!inForm.isEmpty()) inForm.removeLast(); // the form itself, always last
+            for (int i = 0; i < 4; i++) draft[i] = i < inForm.size() ? inForm.get(i) : null;
+            return;
+        }
         var active = list(loadoutTag(), "active");
         if (active.isEmpty())
             for (int i = 1; i <= 4; i++) {
@@ -283,7 +339,7 @@ public final class PlayerMenuScreen extends Screen {
 
     private List<String> draftIds() {
         var out = new ArrayList<String>();
-        for (int i = 0; i < allowedSlots(); i++) if (draft[i] != null && !out.contains(draft[i])) out.add(draft[i]);
+        for (int i = 0; i < editableSlots(); i++) if (draft[i] != null && !out.contains(draft[i])) out.add(draft[i]);
         return out;
     }
 
@@ -295,6 +351,8 @@ public final class PlayerMenuScreen extends Screen {
         for (String id : ids) {
             MoveDef m = MagicKits.def(id);
             if (m != null && m.signature()) sig++;
+            if (m != null && editForm.isEmpty() && formOf(m) != null)
+                return name(m) + " only works in " + formOf(m) + ". Put it in that form's loadout.";
         }
         return sig > 1 ? "Only one signature move at a time." : null;
     }
@@ -307,14 +365,15 @@ public final class PlayerMenuScreen extends Screen {
 
     private void saveLoadout() {
         if (!canSwap() || draftProblem() != null) return;
-        ClientPayloads.intent("loadout_set", String.join(",", draftIds()));
+        if (editForm.isEmpty()) ClientPayloads.intent("loadout_set", String.join(",", draftIds()));
+        else ClientPayloads.intent("form_loadout_set", editForm + "|" + String.join(",", draftIds()));
         draftDirty = false;
         pickedMove = null;
         pickedSlot = -1;
     }
 
     private void practiceLoadout() {
-        if (draftProblem() != null) return;
+        if (!editForm.isEmpty() || draftProblem() != null) return;
         ClientPayloads.intent("practice_loadout", String.join(",", draftIds()));
         onClose();
     }
@@ -329,8 +388,34 @@ public final class PlayerMenuScreen extends Screen {
     private Component techniques(GuiGraphics g, School school, int top, int bottom, int mx, int my) {
         syncDraft();
         int allowed = allowedSlots();
-        int top2 = panel(g, x + 8, top, x + w - 8, bottom, school.title().getString() + " loadout · " + allowed
-                + (allowed == 1 ? " slot" : " slots"));
+        int editable = editableSlots();
+        // Step 2.9 (Evan, Dec 9): each transformation has its own loadout. Chips on the header pick which.
+        var formIds = loadoutForms();
+        var chips = new ArrayList<String>();
+        if (!formIds.isEmpty()) {
+            chips.add("");
+            chips.addAll(formIds);
+        }
+        int chipsW = 0;
+        for (String c : chips) chipsW += chipLabelWidth(c) + 2;
+        MoveDef editing = editForm.isEmpty() ? null : MagicKits.def(editForm);
+        String header = editing == null ? school.title().getString() + " loadout · " + allowed + (allowed == 1 ? " slot" : " slots")
+                : "In " + name(editing) + " · " + allowed + (allowed == 1 ? " slot" : " slots");
+        int top2 = panel(g, x + 8, top, x + w - 8, bottom, MenuLayout.fit(header, w - 28 - chipsW, font::width));
+        if (!chips.isEmpty()) {
+            int cx = x + w - 10 - chipsW;
+            for (String c : chips) {
+                int cw0 = chipLabelWidth(c);
+                boolean on = c.equals(editForm);
+                boolean hover = mx >= cx && mx < cx + cw0 && my >= top + 2 && my < top + 12;
+                g.fill(cx, top + 2, cx + cw0, top + 12, on ? accent : FRAME);
+                g.fill(cx + 1, top + 3, cx + cw0 - 1, top + 11, on ? 0xfffbe7bd : hover ? 0xffffebbc : ROW);
+                g.drawString(font, chipLabel(c), cx + 4, top + 3, INK, false);
+                final String id = c;
+                if (!on) clicks.add(new Click(cx, top + 2, cw0, 10, () -> switchLoadout(id)));
+                cx += cw0 + 2;
+            }
+        }
         int left = x + 16, room = w - 32;
         Component tip = null;
         boolean swap = canSwap();
@@ -340,6 +425,18 @@ public final class PlayerMenuScreen extends Screen {
         for (int i = 0; i < 4; i++) {
             int sx = left + i * (sw + gap), sy = top2;
             boolean locked = i >= allowed;
+            if (editing != null && i == allowed - 1) {
+                // The form's own slot: casting it again lets the form go. Not editable.
+                g.fill(sx, sy, sx + sw, sy + sh, accent);
+                g.fill(sx + 1, sy + 1, sx + sw - 1, sy + sh - 1, 0xffefd9ae);
+                g.drawString(font, Integer.toString(i + 1), sx + 4, sy + 3, MUTED, false);
+                g.drawString(font, MenuLayout.fit(name(editing), sw - 16, font::width), sx + 14, sy + (compact ? 6 : 4), INK, false);
+                if (!compact)
+                    g.drawString(font, MenuLayout.fit("Form · lets go", sw - 16, font::width), sx + 14, sy + 13, MUTED, false);
+                if (mx >= sx && mx < sx + sw && my >= sy && my < sy + sh)
+                    tip = Component.literal(name(editing) + " stays in its slot: cast it again to let the form go.");
+                continue;
+            }
             boolean picked = i == pickedSlot;
             boolean hover = mx >= sx && mx < sx + sw && my >= sy && my < sy + sh;
             g.fill(sx, sy, sx + sw, sy + sh, picked ? accent : FRAME);
@@ -375,9 +472,14 @@ public final class PlayerMenuScreen extends Screen {
         // 2. Presets: load or save (saving needs the guild hall too).
         var presets = loadoutTag().getList("presets", net.minecraft.nbt.Tag.TAG_LIST);
         int px = left;
-        g.drawString(font, "Presets", px, cy + 2, MUTED, false);
-        px += font.width("Presets") + 6;
-        for (int pass = 0; pass < 2; pass++) {
+        if (editing != null) {
+            g.drawString(font, MenuLayout.fit("This loadout casts while you are in " + name(editing)
+                    + ". Its own moves only work here.", room, font::width), px, cy + 2, MUTED, false);
+        } else {
+            g.drawString(font, "Presets", px, cy + 2, MUTED, false);
+            px += font.width("Presets") + 6;
+        }
+        for (int pass = 0; pass < (editing == null ? 2 : 0); pass++) {
             String label = pass == 0 ? "Load" : "Save to";
             g.drawString(font, label, px, cy + 2, MUTED, false);
             px += font.width(label) + 3;
@@ -406,28 +508,31 @@ public final class PlayerMenuScreen extends Screen {
         // 3. Known moves (starters + learned), 2 columns, scroll with the wheel.
         var known = list(loadoutTag(), "known");
         if (known.isEmpty()) for (var m : school.starterDefs()) known.add(m.id());
+        var cardIds = editing == null ? known : list(formLoadout(), "choices");
         int cols = compact ? 1 : 2, cgap = 6, ch = 24;
         int cw = (room - cgap * (cols - 1)) / cols;
         int hintH = 11;
         int rowsRoom = Math.max(1, (bottom - 4 - hintH - cy + 3) / (ch + 3));
-        cardRowsTotal = (known.size() + cols - 1) / cols;
+        cardRowsTotal = (cardIds.size() + cols - 1) / cols;
         cardRowsShown = rowsRoom;
         cardScroll = Math.clamp(cardScroll, 0, Math.max(0, cardRowsTotal - rowsRoom));
-        for (int i = cardScroll * cols; i < known.size(); i++) {
+        for (int i = cardScroll * cols; i < cardIds.size(); i++) {
             int row = i / cols - cardScroll, col = i % cols;
             if (row >= rowsRoom) break;
-            MoveDef m = MagicKits.def(known.get(i));
+            MoveDef m = MagicKits.def(cardIds.get(i));
             if (m == null) continue;
             int kx = left + col * (cw + cgap), ky = cy + row * (ch + 3);
             int inSlot = -1;
-            for (int sIdx = 0; sIdx < allowed; sIdx++) if (m.id().equals(draft[sIdx])) inSlot = sIdx;
+            for (int sIdx = 0; sIdx < editable; sIdx++) if (m.id().equals(draft[sIdx])) inSlot = sIdx;
+            String onlyIn = formOf(m);
             boolean picked = m.id().equals(pickedMove);
             boolean hover = mx >= kx && mx < kx + cw && my >= ky && my < ky + ch;
             g.fill(kx, ky, kx + cw, ky + ch, picked ? accent : FRAME);
             g.fill(kx + 1, ky + 1, kx + cw - 1, ky + ch - 1, picked ? 0xfffbe7bd : hover ? 0xffffebbc : ROW);
             g.fill(kx + 2, ky + 2, kx + 4, ky + ch - 2, accent);
             String name = Component.translatableWithFallback(m.translationKey(), m.title()).getString();
-            String badge = inSlot >= 0 ? "Slot " + (inSlot + 1) : m.signature() ? "Signature" : MagicChoiceScreen.role(m);
+            String badge = inSlot >= 0 ? "Slot " + (inSlot + 1) : onlyIn != null ? "Form only"
+                    : m.signature() ? "Signature" : MagicChoiceScreen.role(m);
             g.drawString(font, MenuLayout.fit(name, cw - 16 - font.width(badge) - 6, font::width), kx + 8, ky + 3, INK, false);
             g.drawString(font, badge, kx + cw - 5 - font.width(badge), ky + 3, inSlot >= 0 ? accent : MUTED, false);
             // Step 2.7 mastery: stars, the cost they lower, and uses to the next star in the tooltip.
@@ -458,8 +563,10 @@ public final class PlayerMenuScreen extends Screen {
             int next = com.arcaneguilds.magic.progress.Mastery.toNext(uses);
             String grow = growHint(m, uses, child);
             if (hover) tip = Component.literal(name + ": " + line + " · " + uses + (uses == 1 ? " use" : " uses")
-                    + (next > 0 ? ", " + next + " to the next star" : ", fully mastered") + (grow.isEmpty() ? "" : " · " + grow));
+                    + (next > 0 ? ", " + next + " to the next star" : ", fully mastered") + (grow.isEmpty() ? "" : " · " + grow)
+                    + (onlyIn == null ? "" : " · Only works in " + onlyIn));
             final String id = m.id();
+            if (editing == null && onlyIn != null) continue; // set it in its form's loadout
             clicks.add(new Click(kx, ky, cw, ch, () -> {
                 if (pickedSlot >= 0) {
                     putInSlot(pickedSlot, id);
@@ -487,6 +594,17 @@ public final class PlayerMenuScreen extends Screen {
         g.drawString(font, MenuLayout.fit(hint, room2, font::width), left, bottom - 3 - hintH + 2,
                 problem != null ? 0xffa02a2a : MUTED, false);
         return tip;
+    }
+
+    /** Step 2.9: a loadout chip's label: "Normal" or the form's name. */
+    private String chipLabel(String formId) {
+        if (formId.isEmpty()) return "Normal";
+        MoveDef f = MagicKits.def(formId);
+        return f == null ? formId : MenuLayout.fit(name(f), 70, font::width);
+    }
+
+    private int chipLabelWidth(String formId) {
+        return font.width(chipLabel(formId)) + 8;
     }
 
     /** Step 2.8: the not-yet-learned move that {@code m} grows into (its display name), or null. */

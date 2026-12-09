@@ -68,7 +68,118 @@ public final class LoadoutRules {
             MoveDef m = catalog.move(id);
             if (!out.contains(m)) out.add(m);
         }
+        // Step 2.9: moves taught by Arsenal entries (a soul's spells, a card, a weapon).
+        for (String id : ArsenalRules.taughtMoves(catalog, d)) {
+            if (!ofSchool(catalog, d.school, id)) continue;
+            MoveDef m = catalog.move(id);
+            if (!out.contains(m)) out.add(m);
+        }
         return out;
+    }
+
+    // ---------------------------------------------------------------- step 2.9: form loadouts
+
+    /**
+     * Step 2.9 (Evan, Dec 9): a move that only works inside its transformation (Evil Explosion in Satan
+     * Soul). It names the form in {@code "form"} and sets {@code "form_only": true} in its behavior.
+     */
+    public static boolean isFormOnly(MoveDef m) {
+        return m != null && m.form() != null && !m.form().isEmpty() && m.behavior().flag("form_only", false);
+    }
+
+    /** The form key a held form move stands for ({@code "form"} in its JSON, else its own id). */
+    public static String formKey(MoveDef heldForm) {
+        if (heldForm == null) return "";
+        return heldForm.form() != null && !heldForm.form().isEmpty() ? heldForm.form() : heldForm.id();
+    }
+
+    /** True when form-only move {@code m} belongs to held form {@code heldForm}. */
+    public static boolean belongsTo(MoveDef m, MoveDef heldForm) {
+        return isFormOnly(m) && heldForm != null && m.form().equals(formKey(heldForm));
+    }
+
+    /**
+     * Moves that can go in {@code heldForm}'s loadout: its own form-only moves, then the mage's other moves
+     * (another held form included: casting it swaps forms, as Elfman does). Never the form itself, which
+     * always sits in the last slot.
+     */
+    public static List<MoveDef> formChoices(KitCatalog catalog, MagicData d, MoveDef heldForm) {
+        var out = new ArrayList<MoveDef>();
+        if (heldForm == null) return out;
+        var known = known(catalog, d);
+        for (MoveDef m : known) if (belongsTo(m, heldForm)) out.add(m);
+        for (MoveDef m : known)
+            if (!isFormOnly(m) && !m.equals(heldForm) && !out.contains(m)) out.add(m);
+        return out;
+    }
+
+    /** Held transformations with a loadout of their own: the ones the mage knows, then any they can equip. */
+    public static List<MoveDef> loadoutForms(KitCatalog catalog, MagicData d) {
+        var out = new ArrayList<MoveDef>();
+        if (d == null || d.school == null) return out;
+        for (MoveDef m : known(catalog, d)) if (FormSlots.isHeldForm(m) && !out.contains(m)) out.add(m);
+        for (MoveDef m : FormSlots.equippable(catalog, d)) if (FormSlots.isHeldForm(m) && !out.contains(m)) out.add(m);
+        return out;
+    }
+
+    /**
+     * What casts while in {@code heldForm}: its saved form loadout (or, unsaved, its form-only moves and then
+     * the normal loadout's moves), one slot short of the rank's slots, and the form itself last so the same
+     * slot lets the form go.
+     */
+    public static List<MoveDef> activeInForm(KitCatalog catalog, MagicData d, MoveDef heldForm) {
+        var out = new ArrayList<MoveDef>();
+        if (d == null || d.school == null || heldForm == null) return out;
+        int room = Math.max(1, slots(d)) - 1;
+        var choices = formChoices(catalog, d, heldForm);
+        var saved = d.loadout().formSlots(heldForm.id());
+        for (String id : saved) {
+            if (out.size() >= room) break;
+            MoveDef m = catalog.move(id);
+            if (m != null && choices.contains(m) && !out.contains(m)) out.add(m);
+        }
+        if (saved.isEmpty()) {
+            for (MoveDef m : choices) {
+                if (out.size() >= room) break;
+                if (belongsTo(m, heldForm)) out.add(m);
+            }
+            for (MoveDef m : active(catalog, d)) {
+                if (out.size() >= room) break;
+                if (choices.contains(m) && !out.contains(m)) out.add(m);
+            }
+        }
+        out.add(heldForm);
+        return out;
+    }
+
+    /** Why {@code ids} can't be {@code heldForm}'s loadout (the form itself is added, so not listed), or null. */
+    public static String formProblem(KitCatalog catalog, MagicData d, MoveDef heldForm, List<String> ids) {
+        if (d == null || d.school == null) return "Pick your magic first.";
+        if (heldForm == null || !loadoutForms(catalog, d).contains(heldForm)) return "You can't take that form.";
+        if (ids == null) return "Keep at least one move.";
+        int room = Math.max(1, slots(d)) - 1;
+        if (ids.size() > room) return "In a form your rank carries " + room + (room == 1 ? " move" : " moves")
+                + " besides the form.";
+        var choices = formChoices(catalog, d, heldForm);
+        Set<String> seen = new HashSet<>();
+        int signatures = 0;
+        for (String id : ids) {
+            MoveDef m = catalog.move(id);
+            if (m == null || !known(catalog, d).contains(m)) return "You haven't learned that move.";
+            if (!choices.contains(m)) return isFormOnly(m) ? "That move belongs to another form."
+                    : "The form already has its own slot.";
+            if (!seen.add(id)) return "Each move goes in one slot.";
+            if (m.signature()) signatures++;
+        }
+        if (signatures > 1) return "Only one signature move at a time.";
+        return null;
+    }
+
+    /** Saves {@code heldForm}'s loadout; false (nothing changes) when {@link #formProblem} finds one. */
+    public static boolean setForm(KitCatalog catalog, MagicData d, MoveDef heldForm, List<String> ids) {
+        if (formProblem(catalog, d, heldForm, ids) != null) return false;
+        d.setLoadout(d.loadout().withFormSlots(heldForm.id(), ids));
+        return true;
     }
 
     /** The moves that cast, in slot order: the saved loadout cut to the rank's slots, or the starters. */
@@ -80,7 +191,7 @@ public final class LoadoutRules {
         for (String id : d.loadout().slots()) {
             if (out.size() >= max) break;
             MoveDef m = catalog.move(id);
-            if (m != null && known.contains(m) && !out.contains(m)) out.add(m);
+            if (m != null && known.contains(m) && !isFormOnly(m) && !out.contains(m)) out.add(m);
         }
         if (out.isEmpty()) {
             // No saved loadout (older saves) or nothing valid left: the starters, as before step 2.6.
@@ -106,6 +217,7 @@ public final class LoadoutRules {
         for (String id : ids) {
             MoveDef m = catalog.move(id);
             if (m == null || !known.contains(m)) return "You haven't learned that move.";
+            if (isFormOnly(m)) return "That move only works in its form. Put it in the form's loadout.";
             if (!seen.add(id)) return "Each move goes in one slot.";
             if (m.signature()) signatures++;
         }
@@ -166,7 +278,13 @@ public final class LoadoutRules {
         learned.remove(moveId);
         var slots = new ArrayList<>(d.loadout().slots());
         slots.remove(moveId);
-        d.setLoadout(new MagicData.Loadout(slots, d.loadout().presets(), learned));
+        var forms = new java.util.LinkedHashMap<String, List<String>>();
+        for (var e : d.loadout().formSlots().entrySet()) {
+            var f = new ArrayList<>(e.getValue());
+            f.remove(moveId);
+            forms.put(e.getKey(), f);
+        }
+        d.setLoadout(new MagicData.Loadout(slots, d.loadout().presets(), learned, forms));
         return true;
     }
 
