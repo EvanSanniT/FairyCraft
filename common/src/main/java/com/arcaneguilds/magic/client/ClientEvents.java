@@ -179,11 +179,14 @@ public final class ClientEvents {
         }
         int cd = Math.max(cds[0], cds[1]);
         var f = mc.font;
-        int w = Math.max(124, f.width(action) + 12), x = 6, y = g.guiHeight() / 4;
+        String hpText = "HP " + Math.round(mc.player.getHealth()) + " / " + Math.round(mc.player.getMaxHealth());
+        String manaText = "Ethernano " + (int) s.getFloat("mana") + "/" + (int) s.getFloat("max");
+        int w = Math.max(124, Math.max(f.width(action), Math.max(f.width(hpText), f.width(manaText))) + 12);
+        int x = 6, y = g.guiHeight() / 4;
         // The spell slots, cooldowns and Ethernano bar sit right of the hotbar (SpellHud).
         SpellHud.draw(g, school, slots, cds, totals, costs, usable, s.getFloat("mana"), s.getFloat("max"), keys);
-        g.fill(x, y, x + w, y + 61, 0x76221918);
-        g.fill(x, y, x + 2, y + 61, 0xffbe9553);
+        g.fill(x, y, x + w, y + 75, 0x76221918);
+        g.fill(x, y, x + 2, y + 75, 0xffbe9553);
         g.drawString(
                 f,
                 school == null
@@ -206,22 +209,17 @@ public final class ClientEvents {
                 x + 6,
                 y + 16,
                 0xffeeeeee);
-        g.drawString(
-                f,
-                "Ethernano " + (int) s.getFloat("mana") + "/" + (int) s.getFloat("max"),
-                x + 6,
-                y + 28,
-                0xffa6e5ec);
+        g.drawString(f, hpText, x + 6, y + 28, 0xffffb3b3);
         g.fill(x + 6, y + 38, x + w - 6, y + 40, 0x90454950);
-        g.fill(
-                x + 6,
-                y + 38,
-                x + 6 + (int) ((w - 12) * s.getFloat("mana") / s.getFloat("max")),
-                y + 40,
-                0xff6fc4d7);
-        g.drawString(f, action, x + 6, y + 43, 0xfff3e8cc);
+        float hpRatio = Math.clamp(mc.player.getHealth() / Math.max(1f, mc.player.getMaxHealth()), 0f, 1f);
+        g.fill(x + 6, y + 38, x + 6 + (int) ((w - 12) * hpRatio), y + 40, 0xffd95656);
+        g.drawString(f, manaText, x + 6, y + 43, 0xffa6e5ec);
+        g.fill(x + 6, y + 53, x + w - 6, y + 55, 0x90454950);
+        float manaRatio = Math.clamp(s.getFloat("mana") / Math.max(1f, s.getFloat("max")), 0f, 1f);
+        g.fill(x + 6, y + 53, x + 6 + (int) ((w - 12) * manaRatio), y + 55, 0xff6fc4d7);
+        g.drawString(f, action, x + 6, y + 58, 0xfff3e8cc);
         if (cd > 0
                 && !(school == School.DEMON && inSatanSoul))
-            g.drawString(f, "Recovering " + ((cd + 19) / 20) + "s", x + 6, y + 53, 0xffebba87);
+            g.drawString(f, "Recovering " + ((cd + 19) / 20) + "s", x + 6, y + 67, 0xffebba87);
     }
 }

@@ -338,8 +338,8 @@ public class BehaviourTests {
                     clear(a, b, strong, weak);
                     h.assertTrue(strong.getHealth() == strongHp, "Weaker bolt burst on clash");
                     float lost = weakHp - weak.getHealth();
-                    h.assertTrue(Math.abs(lost - 1f) < 0.05f,
-                            "Stronger bolt (6) carried on after meeting weaker (5) dealing 1 damage; lost=" + lost);
+                    h.assertTrue(Math.abs(lost - 2f) < 0.05f,
+                            "Stronger bolt (12) carried on after meeting weaker (10) dealing 2 damage; lost=" + lost);
                     h.succeed();
                 });
             });

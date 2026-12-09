@@ -35,6 +35,7 @@ final class SoundStacks {
     static final List<Layer> CLASH = parse("item.shield.block@1.4*.8+block.anvil.land@2.0*.3+block.amethyst_block.hit@1.2*.8");
     static final List<Layer> FIZZLE = parse("block.fire.extinguish@1.8*.3+block.redstone_torch.burnout@1.2*.4");
     static final List<Layer> BREAKFREE = parse("block.glass.break@1.4*.75+entity.breeze.wind_burst@1.4*.7");
+    static final List<Layer> BREAKFREE_CRACK = parse("block.amethyst_cluster.hit@1.5*.6+block.glass.step@1.7*.45");
 
     private static void stack(String key, String windup, String release, String impact, String end, String far) {
         var beats = new EnumMap<Beat, List<Layer>>(Beat.class);

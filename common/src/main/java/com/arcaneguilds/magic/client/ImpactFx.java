@@ -309,6 +309,18 @@ public final class ImpactFx {
         ring(m, at, 1.8, clock);
     }
 
+    /** Small crack feedback on each partial jump press while breaking out of a trap. */
+    static void breakFreeCrack(MoveDef m, Vec3 at) {
+        SoundStacks.play(SoundStacks.BREAKFREE_CRACK, at);
+        if (budget().level() != FxBudget.Level.MINIMAL && FxBudget.detail(distance(at)) > 0) {
+            var mc = Minecraft.getInstance();
+            double g = mc.level == null ? Double.NaN : ground(mc.level, at);
+            DEBRIS.burst(LedgerEffects.material(m), budget().level() == FxBudget.Level.FULL ? 5 : 3,
+                    at.x, at.y, at.z, Double.isNaN(g) ? at.y - 1.0 : g, .7);
+        }
+        MagicFx.benchBurst(MagicFx.school(m), 2, 6, at, new Vec3(0, 1, 0), -1, -1, false);
+    }
+
     /** Soul Extinctor's dome blast where the beam ends, with a ring, a rune mark and a shake. */
     static void dome(MoveDef m, Vec3 at, int aged) {
         int i = domeNext;

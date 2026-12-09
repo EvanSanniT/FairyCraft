@@ -208,11 +208,28 @@ public final class LedgerEffects {
         long stamp = n.getLong("stamp");
         Vec3 at = new Vec3(n.getDouble("x"), n.getDouble("y"), n.getDouble("z"));
         if (phase.equals("hit")) {
-            boolean heavy = n.getDouble("size") > 0;
-            MagicFx.impact(m, owner, stamp, at, heavy, false);
-            ImpactFx.hit(m, at, heavy);
-            if (lastHit.size() > 256) lastHit.clear();
-            lastHit.put(key(owner, m), level.getGameTime());
+            boolean dmgOnly = n.getBoolean("dmg_only");
+            if (!dmgOnly) {
+                boolean heavy = n.getDouble("size") > 0;
+                MagicFx.impact(m, owner, stamp, at, heavy, false);
+                ImpactFx.hit(m, at, heavy);
+                if (lastHit.size() > 256) lastHit.clear();
+                lastHit.put(key(owner, m), level.getGameTime());
+            }
+            if (n.contains("dmg") && Minecraft.getInstance().player != null
+                    && Minecraft.getInstance().player.getId() == owner) {
+                CastFx.damageNumber(m, at, n.getFloat("dmg"), n.getBoolean("bonus"));
+            }
+            return;
+        }
+        if (phase.equals("clash_won")) {
+            if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.getId() == owner) {
+                CastFx.clashWon(m, at);
+            }
+            return;
+        }
+        if (phase.equals("breakfree_crack")) {
+            ImpactFx.breakFreeCrack(m, at);
             return;
         }
         if (phase.equals("breakfree")) {

@@ -102,6 +102,9 @@ public final class MagicFx {
             dispatcher.register(literal("fc").then(literal("callouts")
                     .then(literal("on").executes(c -> { CastFx.callouts(true); return 1; }))
                     .then(literal("off").executes(c -> { CastFx.callouts(false); return 1; }))));
+            dispatcher.register(literal("fc").then(literal("damagenumbers")
+                    .then(literal("on").executes(c -> { CastFx.damageNumbers(true); return 1; }))
+                    .then(literal("off").executes(c -> { CastFx.damageNumbers(false); return 1; }))));
         });
     }
 

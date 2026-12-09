@@ -8,7 +8,7 @@
     "type": "charge",
     "windup_ticks": 16
   },
-  "cost": 16,
+  "cost": 8,
   "cooldown_ticks": 20,
   "damage": 0,
   "range": 2,
