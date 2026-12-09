@@ -61,7 +61,17 @@ final class AutoBench {
         {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.CELESTIAL_SPIRIT},
         {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.ICE_MAKE},
         {PlayerMenuScreen.Tab.CHARACTER, com.arcaneguilds.magic.School.ICE_MAKE},
+        // Step 2.6 loadout strip: 2 slots at D, 3 at C beside a Lacrima, 4 at B away from one, and the
+        // spell HUD with 3 and 4 slots (null tab = HUD only).
+        {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.ICE_MAKE, "d"},
+        {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.ICE_MAKE, "c"},
+        {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.ICE_MAKE, "b"},
+        {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.ICE_MAKE, "b4"},
+        {null, com.arcaneguilds.magic.School.ICE_MAKE, "c"},
+        {null, com.arcaneguilds.magic.School.ICE_MAKE, "b"},
+        {null, com.arcaneguilds.magic.School.ICE_MAKE, "b4"},
     };
+    private static String benchLoadout = "";
 
     private static final int[] LEDGER_SCALES = {2, 2, 3, 4, 4, 2, 3, 4, 2, 2};
     private static final String[] LEDGER_FILES = {
@@ -408,6 +418,9 @@ final class AutoBench {
         if (step >= base + MENU_SCHOOLS.length) return "menu-hud-new-best.png";
         if (step >= base) {
             var row = MENU_SCHOOLS[step - base];
+            if (row.length > 2)
+                return (row[0] == null ? "loadout-hud-" : "loadout-menu-") + row[2]
+                        + (row[0] == null ? "" : "-scale" + (row[2].equals("b4") ? 4 : 2)) + ".png";
             return "menu-school-" + ((com.arcaneguilds.magic.School) row[1]).name().toLowerCase(java.util.Locale.ROOT) + "-"
                     + ((PlayerMenuScreen.Tab) row[0]).name().toLowerCase(java.util.Locale.ROOT) + ".png";
         }
@@ -439,8 +452,63 @@ final class AutoBench {
         st.putInt("pending", 1);
         st.remove("forms");
         st.putInt("clashes_won", 41);
+        loadoutState(st, demon, benchLoadout);
         ClientPayloads.state = st;
         if (mc.level != null) ClientPayloads.syncedAt = mc.level.getGameTime();
+    }
+
+    /**
+     * Step 2.6 bench loadouts for Ice-Make (Snow Dragon learned from C): "d" 2 slots at a Lacrima, "c" 3 slots
+     * at a Lacrima with a preset, "b"/"b4" 4 slots (one empty) away from one. Other magics carry their starters.
+     */
+    private static void loadoutState(net.minecraft.nbt.CompoundTag st, com.arcaneguilds.magic.School school, String variant) {
+        var starters = school.starterDefs().stream().map(com.arcaneguilds.magic.kit.MoveDef::id).toList();
+        var known = new java.util.ArrayList<>(starters);
+        var active = new java.util.ArrayList<>(starters);
+        int slots = 4;
+        boolean swap = false;
+        String dragon = "arcaneguilds:ice_make_snow_dragon";
+        switch (variant) {
+            case "d" -> {
+                slots = 2;
+                swap = true;
+                st.putInt("level", 20);
+                st.putInt("prestige", 0);
+            }
+            case "c" -> {
+                slots = 3;
+                swap = true;
+                known.add(dragon);
+                active.addFirst(dragon);
+                st.putInt("level", 55);
+                st.putInt("prestige", 0);
+            }
+            case "b", "b4" -> {
+                known.add(dragon);
+                active.add(dragon);
+                st.putInt("level", 63);
+                st.putInt("prestige", 0);
+            }
+            default -> { }
+        }
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.put("active", strings(active));
+        tag.put("known", strings(known));
+        var presets = new net.minecraft.nbt.ListTag();
+        presets.add(strings(variant.equals("c") ? active : java.util.List.of()));
+        presets.add(strings(java.util.List.of()));
+        presets.add(strings(java.util.List.of()));
+        tag.put("presets", presets);
+        tag.putInt("slots", slots);
+        tag.putBoolean("can_swap", swap);
+        st.put("loadout", tag);
+        for (int i = 1; i <= 4; i++) st.putString("slot" + i, i <= active.size() ? active.get(i - 1) : "");
+    }
+
+    private static net.minecraft.nbt.ListTag strings(java.util.List<String> ids) {
+        var l = new net.minecraft.nbt.ListTag();
+        for (String id : ids) l.add(net.minecraft.nbt.StringTag.valueOf(id));
+        return l;
     }
 
     private static void runMenu(Minecraft mc) {
@@ -450,12 +518,22 @@ final class AutoBench {
             var benchSchool = menuStep >= base && menuStep < base + MENU_SCHOOLS.length
                     ? (com.arcaneguilds.magic.School) MENU_SCHOOLS[menuStep - base][1]
                     : com.arcaneguilds.magic.School.DEMON;
+            var row = menuStep >= base && menuStep < base + MENU_SCHOOLS.length ? MENU_SCHOOLS[menuStep - base] : null;
+            benchLoadout = row != null && row.length > 2 ? (String) row[2] : "";
             menuState(mc, benchSchool);
-            if (menuStep >= base && menuStep < base + MENU_SCHOOLS.length) {
-                mc.options.guiScale().set(2);
+            if (row != null && row[0] == null) {
+                // Spell HUD only, over the world, with 3 or 4 slots.
+                int scale = benchLoadout.equals("b4") ? 4 : 2;
+                mc.options.guiScale().set(scale);
                 mc.resizeDisplay();
-                mc.setScreen(PlayerMenuScreen.benchPreview((PlayerMenuScreen.Tab) MENU_SCHOOLS[menuStep - base][0]));
-                log("capturing " + menuFile(menuStep) + " (guiScale=2)");
+                mc.setScreen(null);
+                log("capturing " + menuFile(menuStep) + " (guiScale=" + scale + ")");
+            } else if (row != null) {
+                int scale = benchLoadout.equals("b4") ? 4 : 2;
+                mc.options.guiScale().set(scale);
+                mc.resizeDisplay();
+                mc.setScreen(PlayerMenuScreen.benchPreview((PlayerMenuScreen.Tab) row[0]));
+                log("capturing " + menuFile(menuStep) + " (guiScale=" + scale + ")");
             } else if (menuStep < shots) {
                 int scale = MENU_SCALES[menuStep / MENU_TABS.length];
                 mc.options.guiScale().set(scale);

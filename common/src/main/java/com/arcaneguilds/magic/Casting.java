@@ -589,7 +589,8 @@ public final class Casting {
             return;
         }
         if (!action.startsWith("start") || hold != null || !d.hasChosen()) return;
-        int slot = action.equals("start2") ? 2 : 1;
+        // start1..start4 (step 2.6 loadout); anything else casts slot 1 as before.
+        int slot = action.length() == 6 && action.charAt(5) >= '1' && action.charAt(5) <= '4' ? action.charAt(5) - '0' : 1;
         if (!ServerSettings.schoolEnabled(d.school)) {
             hint(p, "This magic is turned off on this server.");
             return;
@@ -689,17 +690,19 @@ public final class Casting {
                 windup, 1);
     }
 
-    /** The data-driven move definition for slot 1 or 2 of {@code d}'s bound school, or null. */
+    /** The move that casts from loadout slot {@code slot} (1-4) of {@code d}'s magic, or null. */
     public static MoveDef slotDef(MagicData d, int slot) {
         if (d.school == null) return null;
         var catalog = MagicKits.active();
         var school = catalog.schools().get(d.school.id);
         if (school == null || !catalog.isEnabled(d.school.id)) return null;
-        var def = catalog.starter(d.school.id, slot);
-        if (def == null && school.legacyKit() && school.starterMoves().size() == 1)
+        // Step 2.6: the carried moves (the starters until a loadout is saved).
+        var active = LoadoutRules.active(catalog, d);
+        MoveDef def = slot >= 1 && slot <= active.size() ? active.get(slot - 1) : null;
+        if (def == null && slot == 2 && school.legacyKit() && school.starterMoves().size() == 1)
             def = catalog.move(school.starterMoves().getFirst());
         // Step 2.5: the transformation slot casts the equipped transformation.
-        if (def != null && slot == FormSlots.transformationSlot(catalog, d.school)) {
+        if (def != null && slot == FormSlots.transformationSlot(catalog, d)) {
             var equipped = FormSlots.equipped(catalog, d);
             if (equipped != null) def = equipped;
         }

@@ -98,6 +98,19 @@ public final class PlayerMenuScreen extends Screen {
             tx += widths[i];
         }
         addRenderableWidget(new ParchmentButton(x + w - 70, y + h - 23, 60, 18, "Close", false, this::onClose));
+        if (tab == Tab.TECHNIQUES && school() != null) {
+            // Step 2.6: save needs the guild hall (a Loadout Lacrima); practice works anywhere.
+            int bx = x + 10;
+            String[] labels = {"Save loadout", "Practice", "Clear slot"};
+            Runnable[] actions = {this::saveLoadout, this::practiceLoadout, this::clearPickedSlot};
+            for (int i = 0; i < labels.length; i++) {
+                int bw = Math.min(font.width(labels[i]) + 16, (w - 100) / 3);
+                var b = new ParchmentButton(bx, y + h - 23, bw, 18, labels[i], false, accent, actions[i]);
+                b.active = i != 0 || canSwap();
+                addRenderableWidget(b);
+                bx += bw + 4;
+            }
+        }
         if (tab == Tab.CHARACTER && state().getInt("pending") != 0) {
             addRenderableWidget(new ParchmentButton(x + 10, y + h - 23, 84, 18, "Claim gear", false,
                     () -> ClientPayloads.intent("claim", "")));
@@ -212,38 +225,241 @@ public final class PlayerMenuScreen extends Screen {
         return tip;
     }
 
+    // ---------------------------------------------------------------- Techniques: the loadout (step 2.6)
+
+    /** The loadout being edited: slot ids (null = empty), kept across tab switches until saved. */
+    private final String[] draft = new String[4];
+    private boolean draftDirty;
+    /** A move card picked to drop into a slot, or a filled slot picked to clear or replace. */
+    private String pickedMove;
+    private int pickedSlot = -1;
+    private int cardScroll;
+    private int cardRowsShown, cardRowsTotal;
+
+    private CompoundTag loadoutTag() {
+        return state().getCompound("loadout");
+    }
+
+    private static List<String> list(CompoundTag t, String key) {
+        var out = new ArrayList<String>();
+        var l = t.getList(key, net.minecraft.nbt.Tag.TAG_STRING);
+        for (int i = 0; i < l.size(); i++) out.add(l.getString(i));
+        return out;
+    }
+
+    private int allowedSlots() {
+        int n = loadoutTag().getInt("slots");
+        return n <= 0 ? 2 : Math.min(4, n);
+    }
+
+    private boolean canSwap() {
+        return loadoutTag().getBoolean("can_swap");
+    }
+
+    /** Reloads the draft from what the server says the mage carries, unless the player is mid-edit. */
+    private void syncDraft() {
+        if (draftDirty) return;
+        var active = list(loadoutTag(), "active");
+        if (active.isEmpty())
+            for (int i = 1; i <= 4; i++) {
+                String id = state().getString("slot" + i);
+                if (!id.isEmpty()) active.add(id);
+            }
+        for (int i = 0; i < 4; i++) draft[i] = i < active.size() ? active.get(i) : null;
+    }
+
+    private List<String> draftIds() {
+        var out = new ArrayList<String>();
+        for (int i = 0; i < allowedSlots(); i++) if (draft[i] != null && !out.contains(draft[i])) out.add(draft[i]);
+        return out;
+    }
+
+    /** Client-side check before sending (the server checks again). */
+    private String draftProblem() {
+        var ids = draftIds();
+        if (ids.isEmpty()) return "Keep at least one move.";
+        int sig = 0;
+        for (String id : ids) {
+            MoveDef m = MagicKits.def(id);
+            if (m != null && m.signature()) sig++;
+        }
+        return sig > 1 ? "Only one signature move at a time." : null;
+    }
+
+    private void putInSlot(int slot, String id) {
+        for (int i = 0; i < 4; i++) if (id.equals(draft[i])) draft[i] = null;
+        draft[slot] = id;
+        draftDirty = true;
+    }
+
+    private void saveLoadout() {
+        if (!canSwap() || draftProblem() != null) return;
+        ClientPayloads.intent("loadout_set", String.join(",", draftIds()));
+        draftDirty = false;
+        pickedMove = null;
+        pickedSlot = -1;
+    }
+
+    private void practiceLoadout() {
+        if (draftProblem() != null) return;
+        ClientPayloads.intent("practice_loadout", String.join(",", draftIds()));
+        onClose();
+    }
+
+    private void clearPickedSlot() {
+        if (pickedSlot < 0) return;
+        draft[pickedSlot] = null;
+        draftDirty = true;
+        pickedSlot = -1;
+    }
+
     private Component techniques(GuiGraphics g, School school, int top, int bottom, int mx, int my) {
-        int top2 = panel(g, x + 8, top, x + w - 8, bottom, school.title().getString() + " starter moves");
+        syncDraft();
+        int allowed = allowedSlots();
+        int top2 = panel(g, x + 8, top, x + w - 8, bottom, school.title().getString() + " loadout · " + allowed
+                + (allowed == 1 ? " slot" : " slots"));
         int left = x + 16, room = w - 32;
         Component tip = null;
-        int cy = top2;
-        for (var m : school.starterDefs()) {
-            if (cy + 30 > bottom - 14) break;
-            boolean hover = mx >= left && mx < left + room && my >= cy && my < cy + 28;
-            g.fill(left, cy, left + room, cy + 28, FRAME);
-            g.fill(left + 1, cy + 1, left + room - 1, cy + 27, hover ? 0xffffebbc : ROW);
-            g.fill(left + 2, cy + 2, left + 4, cy + 26, accent);
-            String name = Component.translatableWithFallback(m.translationKey(), m.title()).getString();
-            String role = MagicChoiceScreen.role(m);
-            g.drawString(font, MenuLayout.fit(name, room - 16 - font.width(role) - 8, font::width), left + 8, cy + 4, INK, false);
-            g.drawString(font, role, left + room - 6 - font.width(role), cy + 4, MUTED, false);
-            String meta = meta(m);
-            g.drawString(font, MenuLayout.fit(meta, room - 14, font::width), left + 8, cy + 16, MUTED, false);
-            if (hover) tip = Component.literal(name + ": " + meta);
-            cy += 32;
+        boolean swap = canSwap();
+        // 1. The slot strip.
+        int gap = 4, sh = compact ? 20 : 24;
+        int sw = Math.min(110, (room - gap * 3) / 4);
+        for (int i = 0; i < 4; i++) {
+            int sx = left + i * (sw + gap), sy = top2;
+            boolean locked = i >= allowed;
+            boolean picked = i == pickedSlot;
+            boolean hover = mx >= sx && mx < sx + sw && my >= sy && my < sy + sh;
+            g.fill(sx, sy, sx + sw, sy + sh, picked ? accent : FRAME);
+            g.fill(sx + 1, sy + 1, sx + sw - 1, sy + sh - 1, locked ? 0xffd9c49c : hover ? 0xffffebbc : picked ? 0xfffbe7bd : ROW);
+            String num = Integer.toString(i + 1);
+            g.drawString(font, num, sx + 4, sy + 3, MUTED, false);
+            if (locked) {
+                lockIcon(g, sx + sw / 2 - 4, sy + (sh - 10) / 2, false);
+                String need = "Rank " + com.arcaneguilds.magic.LoadoutRules.rankFor(i + 1);
+                g.drawString(font, MenuLayout.fit(need, sw - 26, font::width), sx + sw / 2 + 6, sy + (sh - 8) / 2, MUTED, false);
+                continue;
+            }
+            MoveDef m = draft[i] == null ? null : MagicKits.def(draft[i]);
+            if (m == null) {
+                g.drawString(font, MenuLayout.fit("Empty", sw - 14, font::width), sx + 12, sy + (sh - 8) / 2, 0xff9c8463, false);
+            } else {
+                g.fill(sx + 1, sy + sh - 3, sx + sw - 1, sy + sh - 1, accent);
+                String name = Component.translatableWithFallback(m.translationKey(), m.title()).getString();
+                g.drawString(font, MenuLayout.fit(name, sw - 16, font::width), sx + 14, sy + (compact ? 6 : 4), INK, false);
+                if (!compact)
+                    g.drawString(font, MenuLayout.fit(MagicChoiceScreen.role(m), sw - 16, font::width), sx + 14, sy + 13, MUTED, false);
+                if (hover) tip = Component.literal(name + ": " + meta(m));
+            }
+            final int slot = i;
+            clicks.add(new Click(sx, sy, sw, sh, () -> {
+                if (pickedMove != null) {
+                    putInSlot(slot, pickedMove);
+                    pickedMove = null;
+                } else pickedSlot = pickedSlot == slot ? -1 : slot;
+            }));
         }
+        int cy = top2 + sh + 4;
+        // 2. Presets: load or save (saving needs the guild hall too).
+        var presets = loadoutTag().getList("presets", net.minecraft.nbt.Tag.TAG_LIST);
+        int px = left;
+        g.drawString(font, "Presets", px, cy + 2, MUTED, false);
+        px += font.width("Presets") + 6;
+        for (int pass = 0; pass < 2; pass++) {
+            String label = pass == 0 ? "Load" : "Save to";
+            g.drawString(font, label, px, cy + 2, MUTED, false);
+            px += font.width(label) + 3;
+            for (int i = 0; i < 3; i++) {
+                String roman = MageRank.prestigeRoman(i + 1);
+                boolean filled = i < presets.size() && !presets.getList(i).isEmpty();
+                boolean enabled = swap && (pass == 1 || filled);
+                int bw = font.width(roman) + 8;
+                boolean hover = enabled && mx >= px && mx < px + bw && my >= cy && my < cy + 11;
+                g.fill(px, cy, px + bw, cy + 11, enabled ? (hover ? 0xff844922 : FRAME) : 0xffb8a07a);
+                g.fill(px + 1, cy + 1, px + bw - 1, cy + 10, enabled ? (hover ? 0xffffebbc : ROW) : 0xffe2cfa8);
+                g.drawString(font, roman, px + 4, cy + 2, enabled ? INK : 0xff9c8463, false);
+                if (enabled) {
+                    final int idx = i;
+                    final boolean save = pass == 1;
+                    clicks.add(new Click(px, cy, bw, 11, () -> {
+                        ClientPayloads.intent(save ? "preset_save" : "preset_load", Integer.toString(idx));
+                        if (!save) draftDirty = false;
+                    }));
+                }
+                px += bw + 2;
+            }
+            px += 8;
+        }
+        cy += 15;
+        // 3. Known moves (starters + learned), 2 columns, scroll with the wheel.
+        var known = list(loadoutTag(), "known");
+        if (known.isEmpty()) for (var m : school.starterDefs()) known.add(m.id());
+        int cols = compact ? 1 : 2, cgap = 6, ch = 24;
+        int cw = (room - cgap * (cols - 1)) / cols;
+        int hintH = 11;
+        int rowsRoom = Math.max(1, (bottom - 4 - hintH - cy + 3) / (ch + 3));
+        cardRowsTotal = (known.size() + cols - 1) / cols;
+        cardRowsShown = rowsRoom;
+        cardScroll = Math.clamp(cardScroll, 0, Math.max(0, cardRowsTotal - rowsRoom));
+        for (int i = cardScroll * cols; i < known.size(); i++) {
+            int row = i / cols - cardScroll, col = i % cols;
+            if (row >= rowsRoom) break;
+            MoveDef m = MagicKits.def(known.get(i));
+            if (m == null) continue;
+            int kx = left + col * (cw + cgap), ky = cy + row * (ch + 3);
+            int inSlot = -1;
+            for (int sIdx = 0; sIdx < allowed; sIdx++) if (m.id().equals(draft[sIdx])) inSlot = sIdx;
+            boolean picked = m.id().equals(pickedMove);
+            boolean hover = mx >= kx && mx < kx + cw && my >= ky && my < ky + ch;
+            g.fill(kx, ky, kx + cw, ky + ch, picked ? accent : FRAME);
+            g.fill(kx + 1, ky + 1, kx + cw - 1, ky + ch - 1, picked ? 0xfffbe7bd : hover ? 0xffffebbc : ROW);
+            g.fill(kx + 2, ky + 2, kx + 4, ky + ch - 2, accent);
+            String name = Component.translatableWithFallback(m.translationKey(), m.title()).getString();
+            String badge = inSlot >= 0 ? "Slot " + (inSlot + 1) : m.signature() ? "Signature" : MagicChoiceScreen.role(m);
+            g.drawString(font, MenuLayout.fit(name, cw - 16 - font.width(badge) - 6, font::width), kx + 8, ky + 3, INK, false);
+            g.drawString(font, badge, kx + cw - 5 - font.width(badge), ky + 3, inSlot >= 0 ? accent : MUTED, false);
+            g.drawString(font, MenuLayout.fit(meta(m), cw - 14, font::width), kx + 8, ky + 13, MUTED, false);
+            if (hover) tip = Component.literal(name + ": " + meta(m));
+            final String id = m.id();
+            clicks.add(new Click(kx, ky, cw, ch, () -> {
+                if (pickedSlot >= 0) {
+                    putInSlot(pickedSlot, id);
+                    pickedSlot = -1;
+                } else pickedMove = id.equals(pickedMove) ? null : id;
+            }));
+        }
+        if (cardRowsTotal > rowsRoom) {
+            String more = "Scroll for more (" + (cardScroll + 1) + "/" + (cardRowsTotal - rowsRoom + 1) + ")";
+            g.drawString(font, more, left + room - font.width(more), bottom - 3 - hintH + 2, MUTED, false);
+        }
+        // 4. One hint line: a problem, where to swap, or how many moves are left to learn.
+        String problem = draftProblem();
         var def = MagicKits.active().schools().get(school.id);
         int pool = def == null ? 0 : def.poolMoves().size();
-        // Never name the future pool before it can be learned (Evan, Dec 6): only how many there are.
-        String more = pool > 0
-                ? pool + " more moves to learn. Learning arrives in step 2.7, the 4-move loadout in 2.6."
-                : "More moves to learn arrive in step 2.7, the 4-move loadout in 2.6.";
-        for (String line : MenuLayout.wrap(more, room, font::width)) {
-            if (cy + 9 > bottom - 4) break;
-            g.drawString(font, line, left, cy + 2, MUTED, false);
-            cy += 10;
-        }
+        int learnedPool = Math.max(0, known.size() - school.starterDefs().size());
+        String hint = problem != null ? problem
+                : !swap ? "Visit a Loadout Lacrima at your guild hall to change moves. Practice works anywhere."
+                : pickedMove != null ? "Now click a slot for it."
+                : pickedSlot >= 0 ? "Click a move for slot " + (pickedSlot + 1) + ", or Clear slot."
+                : draftDirty ? "Not saved yet: press Save loadout."
+                // Never name the future pool (Evan, Dec 6): only how many moves are left to learn.
+                : learnLine(pool - learnedPool);
+        int room2 = cardRowsTotal > rowsRoom ? room - font.width("Scroll for more (9/9)") - 8 : room;
+        g.drawString(font, MenuLayout.fit(hint, room2, font::width), left, bottom - 3 - hintH + 2,
+                problem != null ? 0xffa02a2a : MUTED, false);
         return tip;
+    }
+
+    static String learnLine(int left) {
+        return left <= 0 ? "Every move of this magic learned." : left == 1 ? "1 more move to learn." : left + " more moves to learn.";
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double sx, double sy) {
+        if (tab == Tab.TECHNIQUES && cardRowsTotal > cardRowsShown) {
+            cardScroll = Math.clamp(cardScroll - (int) Math.signum(sy), 0, cardRowsTotal - cardRowsShown);
+            return true;
+        }
+        return super.mouseScrolled(mx, my, sx, sy);
     }
 
     private Component forms(GuiGraphics g, School school, int top, int bottom, int mx, int my) {
@@ -257,9 +473,15 @@ public final class PlayerMenuScreen extends Screen {
             if (FormSlots.isHeldForm(m)) held.add(m);
             else if (KnownBehaviors.FORM.equals(m.behavior().type())) attacks.add(m);
         }
-        int slot = FormSlots.transformationSlot(catalog, school);
         List<MoveDef> options = new ArrayList<>();
-        if (slot > 0) options.add(catalog.starter(school.id, slot));
+        // Step 2.6: the server sends the choices for the loadout the mage carries now.
+        var serverOptions = state().getCompound("forms").getList("options", net.minecraft.nbt.Tag.TAG_STRING);
+        for (int i = 0; i < serverOptions.size(); i++) {
+            MoveDef m = catalog.move(serverOptions.getString(i));
+            if (m != null && !options.contains(m)) options.add(m);
+        }
+        int slot = FormSlots.transformationSlot(catalog, school);
+        if (options.isEmpty() && slot > 0) options.add(catalog.starter(school.id, slot));
         var unlocked = state().getCompound("forms").getList("unlocked", net.minecraft.nbt.Tag.TAG_STRING);
         for (int i = 0; i < unlocked.size(); i++) {
             MoveDef m = catalog.move(unlocked.getString(i));

@@ -12,7 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
- * The two-slot spell HUD right of the hotbar reading slot MoveDefs from {@link com.arcaneguilds.magic.MagicKits}.
+ * The spell HUD right of the hotbar (2-4 slots, step 2.6), reading slot MoveDefs from {@link com.arcaneguilds.magic.MagicKits}.
  */
 final class SpellHud {
     private SpellHud() {}
@@ -41,19 +41,39 @@ final class SpellHud {
 
     static void draw(GuiGraphics g, School school, MoveDef[] slots, int[] cooldowns, int[] totals, int[] costs,
                      boolean[] usable, float mana, float max, String[] keys) {
+        draw(g, school, slots, cooldowns, totals, costs, usable, mana, max, keys, slots.length);
+    }
+
+    /** Columns that fit right of the hotbar; 4 slots wrap to 2x2 on narrow screens (GUI scale 4 at 720p). */
+    static int columns(int n, int x, int guiWidth) {
+        int fit = Math.max(1, (guiWidth - 2 - x + GAP) / (SLOT + GAP));
+        return Math.max(1, Math.min(n, fit >= n ? n : Math.max(2, Math.min(fit, (n + 1) / 2))));
+    }
+
+    /**
+     * Step 2.6: 2-4 slots. The selected slot sits 3 px higher in a gold frame; slots past {@code unlocked}
+     * show a padlock (rank-locked), empty unlocked slots an empty frame.
+     */
+    static void draw(GuiGraphics g, School school, MoveDef[] slots, int[] cooldowns, int[] totals, int[] costs,
+                     boolean[] usable, float mana, float max, String[] keys, int unlocked) {
         var mc = Minecraft.getInstance();
         if (school == null || mc.level == null) return;
         long now = mc.level.getGameTime();
+        int n = Math.min(MAX, slots.length);
         int cx = g.guiWidth() / 2;
         int x = cx + 91 + 8 + (mc.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR ? 22 : 0);
-        int y = g.guiHeight() - SLOT - 1;
+        int cols = columns(n, x, g.guiWidth()), rows = (n + cols - 1) / cols;
+        int y0 = g.guiHeight() - SLOT - 1 - (rows - 1) * (SLOT + GAP + 3);
         SchoolFx fx = slots[0] != null ? MagicFx.school(slots[0]) : MagicFx.school(school.id);
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < n; i++) {
             if (lastCooldowns[i] > 0 && cooldowns[i] <= 0) flashes[i] = now + 3;
             lastCooldowns[i] = cooldowns[i];
-            int sx = x + i * (SLOT + GAP);
-            if (slots[i] == null) padlock(g, sx, y);
-            else {
+            int sx = x + (i % cols) * (SLOT + GAP);
+            int y = y0 + (i / cols) * (SLOT + GAP + 3) - (i == ClientEvents.selected && slots[i] != null ? 3 : 0);
+            if (slots[i] == null) {
+                if (i < unlocked) empty(g, sx, y);
+                else padlock(g, sx, y);
+            } else {
                 if (i == ClientEvents.selected) {
                     int gold = now < pickedUntil ? 0xFFFFF0B0 : 0xFFE8B84A;
                     g.fill(sx - 2, y - 2, sx + SLOT + 2, y, gold);
@@ -66,10 +86,21 @@ final class SpellHud {
                         keys[i], now);
             }
         }
-        bar(g, x, y - 5, SLOT * 2 + GAP, mana, max, fx, now);
+        bar(g, x, y0 - 8, SLOT * cols + GAP * (cols - 1), mana, max, fx, now);
     }
 
-    private static final long[] flashes = new long[2];
+    static final int MAX = 4;
+
+    private static void empty(GuiGraphics g, int x, int y) {
+        g.fill(x, y, x + SLOT, y + SLOT, 0x60161220);
+        int c = 0xFF3A3346;
+        g.fill(x, y, x + SLOT, y + 1, c);
+        g.fill(x, y + SLOT - 1, x + SLOT, y + SLOT, c);
+        g.fill(x, y, x + 1, y + SLOT, c);
+        g.fill(x + SLOT - 1, y, x + SLOT, y + SLOT, c);
+    }
+
+    private static final long[] flashes = new long[4];
     private static long pickedUntil;
 
     static void picked() {
@@ -77,7 +108,7 @@ final class SpellHud {
         if (mc.level != null) pickedUntil = mc.level.getGameTime() + 4;
     }
 
-    private static final int[] lastCooldowns = new int[2];
+    private static final int[] lastCooldowns = new int[4];
 
     private static void slot(GuiGraphics g, int x, int y, MoveDef m, boolean active, int cooldown, int total, int costValue,
                              SchoolFx fx, String key, long now) {

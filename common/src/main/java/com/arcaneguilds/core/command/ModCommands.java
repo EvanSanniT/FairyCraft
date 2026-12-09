@@ -38,6 +38,43 @@ public final class ModCommands {
    private ModCommands() {
    }
 
+   /** Move ids (without the namespace) of the target's own magic, for /fc move suggestions. */
+   private static java.util.List<String> moveSuggestions(CommandContext<CommandSourceStack> c) {
+      try {
+         var target = EntityArgument.getPlayer(c, "player");
+         var d = PlayerStore.INSTANCE.magic(target);
+         var def = d.school == null ? null : com.arcaneguilds.magic.MagicKits.active().schools().get(d.school.id);
+         if (def == null) return java.util.List.of();
+         var out = new java.util.ArrayList<String>();
+         for (String id : def.poolMoves()) out.add(id.substring(id.indexOf(':') + 1));
+         return out;
+      } catch (CommandSyntaxException e) {
+         return java.util.List.of();
+      }
+   }
+
+   private static int moveCommand(CommandContext<CommandSourceStack> c, boolean grant) throws CommandSyntaxException {
+      var target = EntityArgument.getPlayer(c, "player");
+      String raw = StringArgumentType.getString(c, "move").trim();
+      String id = raw.contains(":") ? raw : "arcaneguilds:" + raw;
+      var d = PlayerStore.INSTANCE.magic(target);
+      var catalog = com.arcaneguilds.magic.MagicKits.active();
+      boolean ok = grant ? com.arcaneguilds.magic.LoadoutRules.learn(catalog, d, id)
+            : com.arcaneguilds.magic.LoadoutRules.forget(d, id);
+      if (!ok) {
+         c.getSource().sendFailure(Component.literal(grant
+               ? "Not a move of " + target.getGameProfile().getName() + "'s magic: " + raw
+               : target.getGameProfile().getName() + " hasn't learned " + raw));
+         return 0;
+      }
+      ModNetwork.sync(target);
+      var m = catalog.move(id);
+      String name = m == null ? raw : Component.translatableWithFallback(m.translationKey(), m.title()).getString();
+      c.getSource().sendSuccess(() -> Component.literal((grant ? "Taught " : "Took back ") + name
+            + (grant ? " to " : " from ") + target.getGameProfile().getName()), true);
+      return 1;
+   }
+
    public static void register(CommandDispatcher<CommandSourceStack> d) {
       d.register(
          Commands.literal("guild")
@@ -147,6 +184,28 @@ public final class ModCommands {
                                             + " (" + com.arcaneguilds.magic.progress.MageRank.formatLabel(data.level(), data.prestige()) + ")"), true);
                             return 1;
                         })))))
+            // Step 2.6: grant or take back moves for loadout testing (learning arrives in 2.7).
+            .then(Commands.literal("move")
+                .then(Commands.literal("grant")
+                    .then(Commands.argument("player", EntityArgument.player())
+                        .then(Commands.argument("move", StringArgumentType.greedyString())
+                            .suggests((c, b) -> SharedSuggestionProvider.suggest(moveSuggestions(c), b))
+                            .executes(c -> moveCommand(c, true)))))
+                .then(Commands.literal("revoke")
+                    .then(Commands.argument("player", EntityArgument.player())
+                        .then(Commands.argument("move", StringArgumentType.greedyString())
+                            .suggests((c, b) -> SharedSuggestionProvider.suggest(moveSuggestions(c), b))
+                            .executes(c -> moveCommand(c, false))))))
+            .then(Commands.literal("loadout")
+                .then(Commands.literal("bypass").executes(c -> {
+                    var self = c.getSource().getPlayerOrException();
+                    boolean on = com.arcaneguilds.magic.LoadoutRules.toggleBypass(self);
+                    ModNetwork.sync(self);
+                    c.getSource().sendSuccess(() -> Component.literal(on
+                            ? "You can change your loadout anywhere (op bypass on)."
+                            : "Loadout changes need a Loadout Lacrima again."), false);
+                    return 1;
+                })))
             .then(Commands.literal("magic")
                 .then(Commands.literal("set")
                     .then(Commands.argument("player", EntityArgument.player())

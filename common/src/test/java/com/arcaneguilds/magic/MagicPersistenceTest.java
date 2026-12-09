@@ -186,7 +186,7 @@ class MagicPersistenceTest {
         assertTrue(d.level() == 40 && d.clashesWon() == 9, "Schema 5 data kept");
         d.setRecords(new MagicData.Records(168f, 46.5f, 7, 3, 41));
         var encoded = (net.minecraft.nbt.CompoundTag) MagicData.CODEC.encodeStart(NbtOps.INSTANCE, d).getOrThrow();
-        assertTrue(encoded.getInt("ledger_schema") == 6 && MagicData.SCHEMA == 6, "Re-encodes as Schema 6");
+        assertTrue(encoded.getInt("ledger_schema") == MagicData.SCHEMA && MagicData.SCHEMA >= 6, "Re-encodes at the current schema");
         assertTrue(encoded.contains("records"), "Records live in their own block");
         var back = MagicData.CODEC.parse(NbtOps.INSTANCE, encoded).getOrThrow();
         assertTrue(back.records().equals(new MagicData.Records(168f, 46.5f, 7, 3, 41)), "Records survive a restart");

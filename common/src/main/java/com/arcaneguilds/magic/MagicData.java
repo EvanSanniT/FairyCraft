@@ -16,8 +16,9 @@ public final class MagicData {
      * 1 = 0.8.0–0.8.2. 2 = step 1.2 (per-move cd). 3 = step 2.2 (clashes_won).
      * 4 = step 2.3 (level/xp/prestige). 5 = step 2.4 (seven stats + manual mode flag).
      * 6 = step 2.5 (personal bests in a nested "records" block, equipped transformation in a nested "forms" block).
+     * 7 = step 2.6 (move loadout, presets and learned moves in a nested "loadout" block).
      */
-    public static final int SCHEMA = 6;
+    public static final int SCHEMA = 7;
     /** Ticks between any two casts, so the two slots cannot be fired on the same tick. */
     public static final int CAST_GAP = 6;
 
@@ -69,6 +70,49 @@ public final class MagicData {
         public Forms {
             equipped = equipped == null ? "" : equipped;
             unlocked = unlocked == null ? java.util.List.of() : java.util.List.copyOf(new java.util.LinkedHashSet<>(unlocked));
+        }
+    }
+
+    /**
+     * Step 2.6: the moves a mage carries (in slot order), three saved presets and the moves learned beyond
+     * the starters. An empty {@code slots} list means "the two starters", so older saves change nothing.
+     */
+    public record Loadout(java.util.List<String> slots, java.util.List<java.util.List<String>> presets,
+                          java.util.List<String> learned) {
+        public static final int PRESETS = 3, MAX_SLOTS = 4;
+        public static final Loadout EMPTY = new Loadout(java.util.List.of(), java.util.List.of(), java.util.List.of());
+        public static final Codec<Loadout> CODEC = RecordCodecBuilder.create(b -> b.group(
+                Codec.STRING.listOf().optionalFieldOf("slots", java.util.List.of()).forGetter(Loadout::slots),
+                Codec.STRING.listOf().listOf().optionalFieldOf("presets", java.util.List.of()).forGetter(Loadout::presets),
+                Codec.STRING.listOf().optionalFieldOf("learned", java.util.List.of()).forGetter(Loadout::learned))
+                .apply(b, Loadout::new));
+
+        public Loadout {
+            slots = slots == null ? java.util.List.of()
+                    : java.util.List.copyOf(slots.subList(0, Math.min(MAX_SLOTS, slots.size())));
+            var ps = new java.util.ArrayList<java.util.List<String>>();
+            if (presets != null)
+                for (int i = 0; i < Math.min(PRESETS, presets.size()); i++) {
+                    var one = presets.get(i) == null ? java.util.List.<String>of() : presets.get(i);
+                    ps.add(java.util.List.copyOf(one.subList(0, Math.min(MAX_SLOTS, one.size()))));
+                }
+            while (ps.size() < PRESETS) ps.add(java.util.List.of());
+            presets = java.util.List.copyOf(ps);
+            learned = learned == null ? java.util.List.of() : java.util.List.copyOf(new java.util.LinkedHashSet<>(learned));
+        }
+
+        public Loadout withSlots(java.util.List<String> next) {
+            return new Loadout(next, presets, learned);
+        }
+
+        public Loadout withPreset(int index, java.util.List<String> moves) {
+            var ps = new java.util.ArrayList<>(presets);
+            ps.set(index, moves == null ? java.util.List.of() : moves);
+            return new Loadout(slots, ps, learned);
+        }
+
+        public Loadout withLearned(java.util.List<String> next) {
+            return new Loadout(slots, presets, next);
         }
     }
 
@@ -129,23 +173,30 @@ public final class MagicData {
 
     public static final Codec<MagicData> CODEC =
             Codec.mapPair(
-                            Codec.mapPair(MAIN_CODEC, Records.CODEC.optionalFieldOf("records", Records.EMPTY)),
-                            Forms.CODEC.optionalFieldOf("forms", Forms.EMPTY))
+                            Codec.mapPair(
+                                    Codec.mapPair(MAIN_CODEC, Records.CODEC.optionalFieldOf("records", Records.EMPTY)),
+                                    Forms.CODEC.optionalFieldOf("forms", Forms.EMPTY)),
+                            Loadout.CODEC.optionalFieldOf("loadout", Loadout.EMPTY))
                     .xmap(
-                            outer -> {
+                            top -> {
+                                var outer = top.getFirst();
                                 var pair = outer.getFirst();
                                 MagicData d = pair.getFirst();
                                 d.forms = outer.getSecond();
+                                d.loadout = top.getSecond();
                                 Records r = pair.getSecond();
                                 // Saves from before schema 6 start their records at the level they already reached.
                                 d.records = new Records(r.biggestHit(), r.strongestStruggle(), r.mostClashesMinute(),
                                         r.bossesDefeated(), Math.max(r.highestLevel(), d.level));
                                 return d;
                             },
-                            d -> com.mojang.datafixers.util.Pair.of(com.mojang.datafixers.util.Pair.of(d, d.records), d.forms))
+                            d -> com.mojang.datafixers.util.Pair.of(
+                                    com.mojang.datafixers.util.Pair.of(com.mojang.datafixers.util.Pair.of(d, d.records), d.forms),
+                                    d.loadout))
                     .codec();
     private Records records = Records.EMPTY;
     private Forms forms = Forms.EMPTY;
+    private Loadout loadout = Loadout.EMPTY;
     private final java.util.Map<String, Long> moveReady = new java.util.HashMap<>();
     private final EnumMap<Stat, Integer> stats = Stats.emptyMap();
     private long lastCast = Long.MIN_VALUE / 2;
@@ -241,6 +292,7 @@ public final class MagicData {
         school = choice;
         revision++;
         forms = new Forms("", forms.unlocked());
+        loadout = Loadout.EMPTY;
         pending = focusMask();
         if (!manualStats) {
             setStats(Stats.allocateAuto(this.level, Stats.weightsFor(choice), MagicKits.stats()), false, 0);
@@ -332,6 +384,14 @@ public final class MagicData {
         return clashesWon;
     }
 
+    public Loadout loadout() {
+        return loadout;
+    }
+
+    public void setLoadout(Loadout next) {
+        loadout = next == null ? Loadout.EMPTY : next;
+    }
+
     public Forms forms() {
         return forms;
     }
@@ -361,6 +421,7 @@ public final class MagicData {
         school = choice;
         revision++;
         forms = new Forms("", forms.unlocked());
+        loadout = Loadout.EMPTY;
         pending = focusMask();
         moveReady.clear();
         ready = 0;
@@ -374,6 +435,7 @@ public final class MagicData {
         school = null;
         revision++;
         forms = new Forms("", forms.unlocked());
+        loadout = Loadout.EMPTY;
         pending = 0;
         moveReady.clear();
         ready = 0;

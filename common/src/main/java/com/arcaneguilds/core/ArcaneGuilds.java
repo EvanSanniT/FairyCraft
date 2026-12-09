@@ -49,6 +49,7 @@ public final class ArcaneGuilds {
             Casting.reset();
             com.arcaneguilds.magic.progress.Progression.reset();
             com.arcaneguilds.magic.progress.PersonalBests.reset();
+            com.arcaneguilds.magic.LoadoutRules.reset();
             PracticeArena.resetStats();
         });
         PlayerEvent.PLAYER_QUIT.register(

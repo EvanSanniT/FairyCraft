@@ -199,15 +199,19 @@ public final class ClientEvents {
         float xpFrac = Math.clamp(s.getFloat("xp_frac"), 0f, 1f);
         String action = (school == null ? "Open Ledger [" : "Open Menu [") + glyph(LEDGER) + "]";
         long since = mc.level.getGameTime() - ClientPayloads.syncedAt;
-        MoveDef[] slots = new MoveDef[2];
-        int[] cds = new int[2], totals = new int[2], costs = new int[2];
-        boolean[] usable = new boolean[2];
-        // Only the picked slot casts on the cast key; the other shows the Shift + wheel hint.
-        String[] keys = {selected == 0 ? glyph(CAST) : "⇧", selected == 1 ? glyph(CAST) : "⇧"};
+        // Step 2.6: 2-4 slots, as many as the rank carries (or the moves sent, whichever is more).
+        int allowed = Math.clamp(s.getCompound("loadout").getInt("slots"), 0, 4);
+        int n = Math.clamp(Math.max(slotCount(), allowed), 2, 4);
+        MoveDef[] slots = new MoveDef[n];
+        int[] cds = new int[n], totals = new int[n], costs = new int[n];
+        boolean[] usable = new boolean[n];
+        // Only the picked slot casts on the cast key; the others show the Shift + wheel hint.
+        String[] keys = new String[n];
+        for (int i = 0; i < n; i++) keys[i] = selected == i ? glyph(CAST) : "⇧";
         boolean inSatanSoul = LedgerEffects.hasForm(mc.player.getId(), "arcaneguilds:satan_soul");
         if (school != null) {
             StringBuilder line = new StringBuilder();
-            for (int i = 0; i < 2; i++) {
+            for (int i = 0; i < n; i++) {
                 slots[i] = MagicKits.def(s.getString("slot" + (i + 1)));
                 if (slots[i] == null) continue;
                 cds[i] = (int) Math.max(0, s.getInt("cd" + (i + 1)) - since);
@@ -249,7 +253,8 @@ public final class ClientEvents {
         int x = 6, y = g.guiHeight() / 4;
         int boxH = 79;
         // The spell slots, cooldowns and Mana bar sit right of the hotbar (SpellHud).
-        SpellHud.draw(g, school, slots, cds, totals, costs, usable, s.getFloat("mana"), s.getFloat("max"), keys);
+        SpellHud.draw(g, school, slots, cds, totals, costs, usable, s.getFloat("mana"), s.getFloat("max"), keys,
+                allowed > 0 ? Math.max(allowed, slotCount()) : n);
         hudShown = true;
         hudX0 = x;
         hudY0 = y;
