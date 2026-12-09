@@ -1,5 +1,7 @@
 package com.arcaneguilds.magic.kit;
 
+import com.arcaneguilds.magic.progress.StatWeights;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -14,10 +16,25 @@ public final class KitRules {
     /** Starter moves recharge in 1 second at most (Evan, 2026-12-07); Ethernano cost limits spam. */
     public static final int MAX_STARTER_COOLDOWN = 20;
 
+    /** A stat at the top weight that is not one of the role's lead stats, or null when the top fits. */
+    static String offRoleTopStat(MagicRole role, StatWeights w) {
+        double max = w.max();
+        for (var st : com.arcaneguilds.magic.progress.Stat.values())
+            if (Math.abs(w.get(st) - max) <= 1e-9 && !role.leadStats.contains(st)) return st.id;
+        return null;
+    }
+
     /** Every way the school breaks the rule, in plain words; empty when it passes. */
     public static List<String> validate(SchoolDef school, Map<String, MoveDef> moves) {
         List<String> problems = new ArrayList<>();
         if (school.path() == null) problems.add("path must be caster, holder, transformation or misc");
+        // Step 2.8: a magic's fastest-growing stat fits its role (shipped schools all name a role: KitRulesTest).
+        if (school.role() != MagicRole.NONE && school.statWeights() != StatWeights.BALANCED) {
+            String off = offRoleTopStat(school.role(), school.statWeights());
+            if (off != null)
+                problems.add("a " + school.role().id() + " should grow " + school.role().leadStats
+                        + " fastest, but " + off + " is tied for or holds the top stat weight");
+        }
         var ids = school.starterMoves();
         if (ids.size() != 2) problems.add("needs exactly 2 starter moves, has " + ids.size());
         int rainbowCount = 0;

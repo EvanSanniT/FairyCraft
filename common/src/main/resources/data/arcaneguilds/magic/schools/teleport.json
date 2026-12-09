@@ -1,6 +1,7 @@
 {
   "path": "misc",
   "lost_magic": false,
+  "role": "speed",
   "starter_moves": [
     "arcaneguilds:direct_line",
     "arcaneguilds:direct_line_rescue"
@@ -16,10 +17,10 @@
   "stat_weights": {
     "strength": 0.05,
     "health": 0.1,
-    "defense": 0.15,
+    "defense": 0.1,
     "ethernano": 0.2,
     "magic_power": 0.1,
     "focus": 0.2,
-    "speed": 0.2
+    "speed": 0.25
   }
 }

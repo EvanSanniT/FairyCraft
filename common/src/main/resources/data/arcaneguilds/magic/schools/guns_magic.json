@@ -1,6 +1,7 @@
 {
   "path": "holder",
   "lost_magic": false,
+  "role": "attacker",
   "starter_moves": [
     "arcaneguilds:homing_shot",
     "arcaneguilds:tornado_shot"

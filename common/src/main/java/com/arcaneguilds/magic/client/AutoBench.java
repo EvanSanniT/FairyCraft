@@ -506,10 +506,10 @@ final class AutoBench {
         tag.putBoolean("can_swap", swap);
         st.put("loadout", tag);
         for (int i = 1; i <= 4; i++) st.putString("slot" + i, i <= active.size() ? active.get(i - 1) : "");
-        // Step 2.7 mastery and Arsenal: Eagle at two stars, Shield at one; a Snow Tiger (and an Ape from B).
+        // Step 2.7/2.8 mastery and Arsenal: Eagle at four stars, Shield at two; a Snow Tiger (and an Ape from B).
         var uses = new net.minecraft.nbt.CompoundTag();
-        uses.putInt("arcaneguilds:ice_make_eagle", 140);
-        uses.putInt("arcaneguilds:ice_make_shield", 30);
+        uses.putInt("arcaneguilds:ice_make_eagle", 1200);
+        uses.putInt("arcaneguilds:ice_make_shield", 260);
         uses.putInt(dragon, 5);
         st.put("uses", uses);
         for (int i = 1; i <= 4; i++) {
@@ -567,7 +567,7 @@ final class AutoBench {
                 mc.resizeDisplay();
                 mc.setScreen(null);
                 long now = mc.level == null ? 0 : mc.level.getGameTime();
-                ClientPayloads.markNewBest(now + 200, "NEW BEST · " + com.arcaneguilds.magic.progress.PersonalBests.Kind.BIGGEST_HIT.label + " 168");
+                ClientPayloads.markNewBest(now + 200, "NEW BEST · " + com.arcaneguilds.magic.progress.PersonalBests.Kind.BIGGEST_HIT.label + " " + com.arcaneguilds.magic.Power.shown(168));
                 log("capturing " + menuFile(menuStep));
             }
             ledgerSetup = true;

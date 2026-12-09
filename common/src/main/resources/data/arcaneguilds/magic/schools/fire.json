@@ -1,6 +1,7 @@
 {
   "path": "caster",
   "lost_magic": false,
+  "role": "attacker",
   "starter_moves": [
     "arcaneguilds:purple_rain",
     "arcaneguilds:purple_net"

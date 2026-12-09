@@ -1,6 +1,7 @@
 {
   "path": "holder",
   "lost_magic": false,
+  "role": "support",
   "starter_moves": [
     "arcaneguilds:open_gate_leo",
     "arcaneguilds:open_gate_aquarius"

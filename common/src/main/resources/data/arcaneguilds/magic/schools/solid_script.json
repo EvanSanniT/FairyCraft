@@ -1,6 +1,7 @@
 {
   "path": "misc",
   "lost_magic": false,
+  "role": "support",
   "starter_moves": [
     "arcaneguilds:solid_script_fire",
     "arcaneguilds:solid_script_guard"
@@ -16,10 +17,10 @@
   "stat_weights": {
     "strength": 0.05,
     "health": 0.1,
-    "defense": 0.2,
-    "ethernano": 0.2,
-    "magic_power": 0.2,
-    "focus": 0.2,
+    "defense": 0.15,
+    "ethernano": 0.25,
+    "magic_power": 0.15,
+    "focus": 0.25,
     "speed": 0.05
   }
 }

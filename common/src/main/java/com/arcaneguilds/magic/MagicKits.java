@@ -321,4 +321,16 @@ public final class MagicKits {
     public static MoveDef def(String id) {
         return id == null ? null : active().move(id);
     }
+
+    /** Step 2.8: the role of a magic (by school id), NONE when unknown. */
+    public static com.arcaneguilds.magic.kit.MagicRole role(String schoolId) {
+        if (schoolId == null || schoolId.isEmpty()) return com.arcaneguilds.magic.kit.MagicRole.NONE;
+        var s = active().schools().get(schoolId);
+        return s == null ? com.arcaneguilds.magic.kit.MagicRole.NONE : s.role();
+    }
+
+    /** Step 2.8: the role of a mage's magic. */
+    public static com.arcaneguilds.magic.kit.MagicRole role(MagicData d) {
+        return d == null || !d.hasChosen() ? com.arcaneguilds.magic.kit.MagicRole.NONE : role(d.schoolId());
+    }
 }

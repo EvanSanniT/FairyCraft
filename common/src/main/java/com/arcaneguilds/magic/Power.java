@@ -39,6 +39,11 @@ public final class Power {
         return MagicKits.power();
     }
 
+    /** Step 2.8: a game number as players read it (x display_scale), e.g. 100 HP reads "1,000". */
+    public static String shown(double raw) {
+        return String.format(java.util.Locale.ROOT, "%,d", config().shown(raw));
+    }
+
     /** True for any non-boss {@link Mob}; excludes players, non-mobs and entities in {@code arcaneguilds:bosses}. */
     public static boolean isNonBossMonster(LivingEntity target) {
         return target instanceof Mob && !target.getType().is(BOSSES);
@@ -110,6 +115,9 @@ public final class Power {
         AttributeInstance speedAttr = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speedAttr != null) {
             double speedBonus = chosen ? Stats.speedBonus(data.stat(Stat.SPEED), Stats.config()) : 0.0;
+            // Step 2.8: Speed magics move 10% faster on top of the Speed stat.
+            if (chosen && MagicKits.role(data) == com.arcaneguilds.magic.kit.MagicRole.SPEED)
+                speedBonus += com.arcaneguilds.magic.kit.MagicRole.SPEED_BONUS;
             AttributeModifier existingSpeed = speedAttr.getModifier(MAGE_SPEED_ID);
             if (chosen && speedBonus > 1e-6) {
                 if (existingSpeed == null || Math.abs(existingSpeed.amount() - speedBonus) > 1e-6) {
@@ -160,6 +168,9 @@ public final class Power {
                             || source.is(DamageTypes.INDIRECT_MAGIC))) {
                 double reduction = Stats.defenseReduction(mage);
                 if (reduction > 0.0) amount *= (float) Math.max(0.0, 1.0 - reduction);
+                // Step 2.8: Tank magics take 10% less damage.
+                if (MagicKits.role(PlayerStore.INSTANCE.magic(mage)) == com.arcaneguilds.magic.kit.MagicRole.TANK)
+                    amount *= com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN;
             }
         }
         return new IncomingResult(amount, fistHit, fistMonster);

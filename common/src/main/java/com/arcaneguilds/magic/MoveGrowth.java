@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * Step 2.7 moves that grow (Evan's pick 2, Dec 9): a school's {@code grows} map says which pool move
  * grows out of which move. When the parent reaches {@link #GROW_AT} mastery stars, the mage learns the
- * child. The menu only ever hints "Grows at ★2" and never names the child before it is learned.
+ * child. Step 2.8 (Evan's pick 5): the Techniques card names the child it grows into, with a progress bar.
  */
 public final class MoveGrowth {
     private MoveGrowth() {}

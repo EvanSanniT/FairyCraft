@@ -294,7 +294,7 @@ public class LedgerTests {
                                 float spent = before - d.mana();
                                 int cost = def("arcaneguilds:soul_extinctor").cost();
                                 h.assertTrue(
-                                        spent >= cost && spent < cost + 3.5f && mob.getHealth() == hp - 140,
+                                        spent >= cost && spent < cost + 3.5f && Math.abs(mob.getHealth() - (hp - 140 * com.arcaneguilds.magic.kit.MagicRole.ATTACK_BONUS)) < 0.05f,
                                         "Finisher released exactly once (spent " + spent + ")");
                                 Casting.input(p, "start1");
                                 Casting.input(p, "start1");
@@ -302,7 +302,7 @@ public class LedgerTests {
                                         15,
                                         () -> {
                                             h.assertTrue(
-                                                    mob.getHealth() == hp - 140,
+                                                    Math.abs(mob.getHealth() - (hp - 140 * com.arcaneguilds.magic.kit.MagicRole.ATTACK_BONUS)) < 0.05f,
                                                     "No out-of-form finisher");
                                             h.succeed();
                                         });
@@ -718,11 +718,13 @@ public class LedgerTests {
                 () -> {
                     h.assertTrue(Casting.inForm(p, "arcaneguilds:beast_soul_lizardman"), "Lizardman is a form");
                     float melee = Casting.punch(p, p.damageSources().mobAttack(zombie), 10);
-                    // Power scale halves mob attacker damage (10 -> 5), then Lizardman halves melee (-> 2.5).
-                    h.assertTrue(Math.abs(melee - 2.5f) < .01, "Melee halved after mob scaling: " + melee);
+                    // Power scale halves mob attacker damage (10 -> 5), then Lizardman halves melee (-> 2.5);
+                    // Step 2.8: Beast is a tank, so 10% less again.
+                    float tank = com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN;
+                    h.assertTrue(Math.abs(melee - 2.5f * tank) < .01, "Melee halved after mob scaling: " + melee);
                     h.assertTrue(zombie.getHealth() < hp, "The scales bite back");
                     float magic = Casting.punch(p, p.damageSources().magic(), 8);
-                    h.assertTrue(Math.abs(magic - 6) < .01, "Other damage cut by a quarter: " + magic);
+                    h.assertTrue(Math.abs(magic - 6 * tank) < .01, "Other damage cut by a quarter: " + magic);
                     // Iron Bull, the other move, swaps the form (after the 6-tick gap between casts).
                     h.runAfterDelay(MagicData.CAST_GAP, () -> Casting.input(p, "start1"));
                     h.runAfterDelay(

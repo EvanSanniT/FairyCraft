@@ -164,7 +164,10 @@ public final class Stats {
     }
 
     public static float regenMultiplier(MagicData d) {
-        return d != null && d.hasChosen() ? regenMultiplier(d.stat(Stat.FOCUS), config()) : 1.0f;
+        if (d == null || !d.hasChosen()) return 1.0f;
+        float role = com.arcaneguilds.magic.MagicKits.role(d) == com.arcaneguilds.magic.kit.MagicRole.SUPPORT
+                ? com.arcaneguilds.magic.kit.MagicRole.SUPPORT_REGEN : 1.0f;
+        return regenMultiplier(d.stat(Stat.FOCUS), config()) * role;
     }
 
     /** Cast wind-up reduction ratio in {@code [0, 0.30]} from Focus ({@code -0.3%/pt}). */
@@ -260,19 +263,24 @@ public final class Stats {
             case HEALTH -> {
                 int total = (int) Math.round(maxHealth(true, pts, p, c));
                 int gain = Math.max(0, total - (int) Math.round(p.mageMaxHealth()));
-                yield "Health " + pts + ": +" + gain + " max HP (total " + total + ")";
+                yield "Health " + pts + ": +" + shown(p, gain) + " max HP (total " + shown(p, total) + ")";
             }
             case DEFENSE -> "Defense " + pts + ": dmg taken -" + pct(defenseReduction(pts, c) * 100.0) + " %";
             case ETHERNANO -> {
                 int total = (int) Math.round(maxMana(true, pts, p, c));
                 int gain = Math.max(0, total - p.maxMana());
-                yield "Mana " + pts + ": +" + gain + " max Mana (total " + total + ")";
+                yield "Mana " + pts + ": +" + shown(p, gain) + " max Mana (total " + shown(p, total) + ")";
             }
             case MAGIC_POWER -> "Magic Power " + pts + ": spells +" + pct(pts * c.magicPowerPerPoint() * 100.0) + " %";
             case FOCUS -> "Focus " + pts + ": regen +" + pct(pts * c.focusRegenPerPoint() * 100.0)
                     + " %, wind-up -" + pct(windupReduction(pts, c) * 100.0) + " %";
             case SPEED -> "Speed " + pts + ": speed +" + pct(speedBonus(pts, c) * 100.0) + " %";
         };
+    }
+
+    /** Step 2.8: a number as players read it (x display_scale, with thousands commas). */
+    private static String shown(PowerConfig p, double raw) {
+        return String.format(java.util.Locale.ROOT, "%,d", p.shown(raw));
     }
 
     private static String pct(double val) {

@@ -15,17 +15,18 @@ import java.util.UUID;
 
 /**
  * Step 2.7 move mastery (Evan's pick 1, Dec 9): a move earns stars as it is used. A use is a cast that
- * hit a living target, counted once per cast however many it hit. Stars at 25 / 100 / 300 uses; each
+ * hit a living target, counted once per cast however many it hit. Step 2.8: five stars at 50 / 200 / 500 /
+ * 1000 / 2000 uses (Evan, Dec 9: "inflate the hits to master moves"); each
  * star takes 1 Mana off the cost (never below half) and adds 4% damage.
  */
 public final class Mastery {
     private Mastery() {}
 
-    public static final int[] STAR_USES = {25, 100, 300};
+    public static final int[] STAR_USES = {50, 200, 500, 1000, 2000};
     public static final int MAX_STARS = STAR_USES.length;
     public static final double DAMAGE_PER_STAR = 0.04;
 
-    /** Stars for a use count: 0-3. */
+    /** Stars for a use count: 0-5. */
     public static int stars(int uses) {
         int s = 0;
         for (int need : STAR_USES) if (uses >= need) s++;
@@ -36,7 +37,7 @@ public final class Mastery {
         return d == null || m == null ? 0 : stars(d.collection().uses(m.id()));
     }
 
-    /** Uses still needed for the next star, or 0 at three stars. */
+    /** Uses still needed for the next star, or 0 at full stars. */
     public static int toNext(int uses) {
         for (int need : STAR_USES) if (uses < need) return need - uses;
         return 0;

@@ -378,7 +378,7 @@ public final class CastFx {
                 if (at.lengthSqr() <= 4096.0) {
                     drew = true;
                     String text = Component.translatable("callout.arcaneguilds.dummy_dps",
-                            String.format(java.util.Locale.ROOT, "%.1f", dps.dps()),
+                            com.arcaneguilds.magic.Power.shown(dps.dps()),
                             formatDamage(dps.lastHit())).getString();
                     var vo = Component.literal(text).getVisualOrderText();
                     float s = 0.028f;
@@ -521,10 +521,9 @@ public final class CastFx {
         return n;
     }
 
+    /** Step 2.8: damage as players read it (x display_scale, so 12.5 reads "125"). */
     static String formatDamage(float amount) {
-        int rounded = Math.round(amount);
-        if (Math.abs(amount - rounded) < 0.05f) return Integer.toString(rounded);
-        return String.format(java.util.Locale.ROOT, "%.1f", amount);
+        return com.arcaneguilds.magic.Power.shown(amount);
     }
 
     private static final double CALLOUT_BASE = .03;

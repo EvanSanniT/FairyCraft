@@ -19,7 +19,7 @@ final class SpellHud {
 
     static final int SLOT = 22, GAP = 2, SEAL_TILE = 128, SEAL_SHEET_W = 1024, SEAL_SHEET_H = 2048;
     private static long failUntil, flashUntil;
-    /** Step 2.7: mastery stars of the slot being drawn (0-3), shown as gold pips along its bottom-left. */
+    /** Step 2.7: mastery stars of the slot being drawn (0-5), shown as gold pips along its bottom-left. */
     private static int slotStars;
 
     static void fail() {
@@ -149,14 +149,16 @@ final class SpellHud {
         pose.pushPose();
         pose.translate(x, y, 0);
         pose.scale(.5f, .5f, 1);
-        String cost = Integer.toString(costValue > 0 ? costValue : m.cost());
+        String cost = com.arcaneguilds.magic.Power.shown(costValue > 0 ? costValue : m.cost());
         g.drawString(font, cost, SLOT * 2 - 3 - font.width(cost), SLOT * 2 - 10, 0xFFA6E5EC, true);
         g.drawString(font, key, 3, 3, active ? 0xFFF3E8CC : 0xFF8A8296, true);
         pose.popPose();
-        for (int s = 0; s < Math.min(3, slotStars); s++) {
-            int px = x + 3 + s * 4, py = y + SLOT - 5;
-            g.fill(px - 1, py - 1, px + 3, py + 3, 0xFF3A2410);
-            g.fill(px, py, px + 2, py + 2, 0xFFFFD24A);
+        // Step 2.8: up to five pips, 3 px apart, on one dark strip.
+        int pips = Math.min(com.arcaneguilds.magic.progress.Mastery.MAX_STARS, slotStars);
+        if (pips > 0) {
+            int py = y + SLOT - 5;
+            g.fill(x + 2, py - 1, x + 3 + pips * 3, py + 3, 0xFF3A2410);
+            for (int s = 0; s < pips; s++) g.fill(x + 3 + s * 3, py, x + 5 + s * 3, py + 2, 0xFFFFD24A);
         }
     }
 

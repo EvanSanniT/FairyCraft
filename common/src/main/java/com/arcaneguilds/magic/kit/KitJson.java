@@ -84,7 +84,8 @@ public final class KitJson {
                 strings(o.get("pool_moves")),
                 weights,
                 growsMap(o.get("grows")),
-                arsenal(o.get("arsenal")));
+                arsenal(o.get("arsenal")),
+                MagicRole.of(text(o, "role", null)));
     }
 
     /** {@code "arsenal": [{"id", "title", "rarity", "source"}]} (step 2.7). */

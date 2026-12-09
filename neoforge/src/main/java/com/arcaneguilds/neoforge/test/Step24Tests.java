@@ -64,20 +64,22 @@ public class Step24Tests {
             Casting.input(caster, "start1");
             h.runAfterDelay(32, () -> {
                 float lost = hpBefore - victim.getHealth();
-                h.assertTrue(Math.abs(lost - 21f) < 0.1f,
-                        "Expected 21 spell damage from +100 Magic Power, got " + lost);
+                // Step 2.8: Ice-Make is an attacker (+10%) and Earth a tank (-10%).
+                float roles = com.arcaneguilds.magic.kit.MagicRole.ATTACK_BONUS * com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN;
+                h.assertTrue(Math.abs(lost - 21f * roles) < 0.1f,
+                        "Expected 21 spell damage from +100 Magic Power (x roles), got " + lost);
 
                 // 2. Defense +100 pts (-30%) lowers mob damage AFTER 0.5x halving and lowers non-fist player damage.
                 Stats.setStat(victim, Stat.DEFENSE, 100);
                 float mobHit = Casting.punch(victim, victim.damageSources().mobAttack(zombie), 10f);
-                h.assertTrue(Math.abs(mobHit - 3.5f) < 0.05f,
-                        "Expected 3.5 mob dmg (10 * 0.5 * 0.7), got " + mobHit);
+                h.assertTrue(Math.abs(mobHit - 3.5f * com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN) < 0.05f,
+                        "Expected 3.5 mob dmg (10 * 0.5 * 0.7, x tank), got " + mobHit);
                 caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
                         new ItemStack(net.minecraft.world.item.Items.STICK));
                 float playerMelee = Casting.punch(victim, victim.damageSources().playerAttack(caster), 10f);
                 caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                h.assertTrue(Math.abs(playerMelee - 7.0f) < 0.05f,
-                        "Expected 7.0 player dmg (10 * 0.7), got " + playerMelee);
+                h.assertTrue(Math.abs(playerMelee - 7.0f * com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN) < 0.05f,
+                        "Expected 7.0 player dmg (10 * 0.7, x tank), got " + playerMelee);
 
                 // Spell cast against Defense 100 target deals 21 * 0.7 = 14.7.
                 float hpBeforeDef = victim.getHealth();
@@ -85,7 +87,7 @@ public class Step24Tests {
                 Casting.input(caster, "start1");
                 h.runAfterDelay(24, () -> {
                     float lostDef = hpBeforeDef - victim.getHealth();
-                    h.assertTrue(Math.abs(lostDef - 14.7f) < 0.15f,
+                    h.assertTrue(Math.abs(lostDef - 14.7f * roles) < 0.15f,
                             "Expected 14.7 spell dmg against Defense 100, got " + lostDef);
                     clear(caster, victim);
                     h.succeed();
@@ -130,7 +132,8 @@ public class Step24Tests {
         h.assertTrue(!Stats.hideVanillaHearts(PlayerStore.INSTANCE.magic(unbound).hasChosen()),
                 "Non-mage hearts remain untouched (flag false)");
 
-        var m = mage(h, School.HIGH_SPEED, 1, 1);
+        // Step 2.8: a Fire mage (attacker), so the Speed role edge doesn't add to the stat modifier here.
+        var m = mage(h, School.FIRE, 1, 1);
         var data = PlayerStore.INSTANCE.magic(m);
         h.assertTrue(Stats.hideVanillaHearts(data.hasChosen()),
                 "Chosen mage hearts are hidden (flag true)");

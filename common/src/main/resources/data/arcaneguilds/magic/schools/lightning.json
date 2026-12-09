@@ -1,6 +1,7 @@
 {
   "path": "caster",
   "lost_magic": false,
+  "role": "speed",
   "starter_moves": [
     "arcaneguilds:yuri_lightning_magic",
     "arcaneguilds:thunder_palace"
@@ -18,8 +19,8 @@
     "health": 0.05,
     "defense": 0.1,
     "ethernano": 0.15,
-    "magic_power": 0.3,
+    "magic_power": 0.2,
     "focus": 0.15,
-    "speed": 0.2
+    "speed": 0.3
   }
 }

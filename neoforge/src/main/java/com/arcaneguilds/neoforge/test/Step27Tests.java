@@ -56,8 +56,8 @@ public class Step27Tests {
         var p = mage(h, School.ICE_MAKE, 20, 1, 1);
         var d = PlayerStore.INSTANCE.magic(p);
         var eagle = MagicKits.def(EAGLE);
-        Mastery.addUses(p, d, eagle, 99); // one hit short of two stars
-        h.assertTrue(Mastery.stars(d, eagle) == 1, "One star at 99 uses");
+        Mastery.addUses(p, d, eagle, 199); // one hit short of two stars
+        h.assertTrue(Mastery.stars(d, eagle) == 1, "One star at 199 uses");
         h.assertFalse(d.loadout().learned().contains(LANCE), "Lance not learned yet");
         var t = target(h, 1, 6);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, t.getBoundingBox().getCenter());
@@ -67,8 +67,8 @@ public class Step27Tests {
         Casting.input(p, "start1");
         h.runAfterDelay(eagle.windupTicks() + 20, () -> {
             h.assertTrue(t.getHealth() < 1000f, "Eagle hit the target");
-            h.assertTrue(d.collection().uses(EAGLE) == 100, "One use per cast, got " + d.collection().uses(EAGLE));
-            h.assertTrue(Mastery.stars(d, eagle) == 2, "Two stars at 100 uses");
+            h.assertTrue(d.collection().uses(EAGLE) == 200, "One use per cast, got " + d.collection().uses(EAGLE));
+            h.assertTrue(Mastery.stars(d, eagle) == 2, "Two stars at 200 uses");
             h.assertTrue(d.loadout().learned().contains(LANCE), "Eagle grew into Lance");
             h.assertTrue(Math.abs(mana - paid - d.mana()) < 3f, "Paid the mastery cost (allowing regen): "
                     + mana + " -> " + d.mana());

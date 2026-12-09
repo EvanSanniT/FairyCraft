@@ -1,6 +1,7 @@
 {
   "path": "holder",
   "lost_magic": false,
+  "role": "control",
   "starter_moves": [
     "arcaneguilds:line_formation",
     "arcaneguilds:x_formation"
@@ -18,8 +19,8 @@
     "health": 0.1,
     "defense": 0.1,
     "ethernano": 0.2,
-    "magic_power": 0.25,
-    "focus": 0.2,
+    "magic_power": 0.2,
+    "focus": 0.25,
     "speed": 0.1
   }
 }

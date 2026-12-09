@@ -40,6 +40,7 @@ public final class KitCatalogNbt {
         pt.putDouble("fist_bonus_vs_players", p.fistBonusVsPlayers());
         pt.putDouble("fist_monster_bonus", p.fistMonsterBonus());
         pt.putInt("max_mana", p.maxMana());
+        pt.putInt("display_scale", p.displayScale());
         out.put("power", pt);
         ProgressionConfig pc = prog == null ? ProgressionConfig.DEFAULT : prog;
         CompoundTag prt = new CompoundTag();
@@ -104,6 +105,7 @@ public final class KitCatalogNbt {
                 ars.add(at);
             }
             st.put("arsenal", ars);
+            st.putString("role", s.role().id());
             CompoundTag wt = new CompoundTag();
             for (Stat stat : Stat.values()) wt.putDouble(stat.id, s.statWeights().get(stat));
             st.put("stat_weights", wt);
@@ -225,7 +227,8 @@ public final class KitCatalogNbt {
                     readStrings(st.getList("pool", Tag.TAG_STRING)),
                     weights,
                     readGrows(st.getCompound("grows")),
-                    readArsenal(st.getList("arsenal", Tag.TAG_COMPOUND))));
+                    readArsenal(st.getList("arsenal", Tag.TAG_COMPOUND)),
+                    st.contains("role") ? MagicRole.of(st.getString("role")) : MagicRole.NONE));
         }
         return new KitCatalog(moves, schools, List.of());
     }
@@ -260,7 +263,8 @@ public final class KitCatalogNbt {
                 pt.contains("mob_damage_taken") ? pt.getDouble("mob_damage_taken") : PowerConfig.DEFAULT.mobDamageTaken(),
                 pt.contains("fist_bonus_vs_players") ? pt.getDouble("fist_bonus_vs_players") : PowerConfig.DEFAULT.fistBonusVsPlayers(),
                 pt.contains("fist_monster_bonus") ? pt.getDouble("fist_monster_bonus") : PowerConfig.DEFAULT.fistMonsterBonus(),
-                pt.contains("max_mana") ? pt.getInt("max_mana") : PowerConfig.DEFAULT.maxMana());
+                pt.contains("max_mana") ? pt.getInt("max_mana") : PowerConfig.DEFAULT.maxMana(),
+                pt.contains("display_scale") ? pt.getInt("display_scale") : PowerConfig.DEFAULT.displayScale());
     }
 
     public static ProgressionConfig readProgression(CompoundTag in) {

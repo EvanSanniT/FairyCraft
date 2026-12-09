@@ -1,6 +1,7 @@
 {
   "path": "holder",
   "lost_magic": false,
+  "role": "attacker",
   "starter_moves": [
     "arcaneguilds:black_wing_moon_flash",
     "arcaneguilds:heavens_wheel_blumenblatt"
