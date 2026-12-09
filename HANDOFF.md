@@ -20,4 +20,4 @@ spells cast anywhere; "form only" is for full-form spells. Full forms (and souls
 - Tests: Step29RulesTest rewritten, FormSlotsTest, counts 92 -> 94, Step29Tests gametests.
 
 ## Next
-- CI, screenshots, PR, Evan's merge yes.
+- CI run 48428431998 all green, screenshots checked. PR 67 open; waiting on Evan. Drop HANDOFF.md before merging.
