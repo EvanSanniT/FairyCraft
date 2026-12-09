@@ -163,6 +163,18 @@ public final class ModCommands {
                         c.getSource().sendSuccess(() -> Component.literal(sb.toString()), false);
                         return 1;
                     })))
+                .then(Commands.literal("auto")
+                    .then(Commands.argument("player", EntityArgument.player()).executes(c -> {
+                        // Undo "/fc stats set": back to automatic growth from level and school weights.
+                        var target = EntityArgument.getPlayer(c, "player");
+                        PlayerStore.INSTANCE.magic(target).setManualStats(false, 0);
+                        com.arcaneguilds.magic.progress.Stats.recompute(target);
+                        com.arcaneguilds.magic.Power.syncAttributes(target);
+                        ModNetwork.sync(target);
+                        c.getSource().sendSuccess(() -> Component.literal(
+                                target.getGameProfile().getName() + " · stats back to automatic growth"), true);
+                        return 1;
+                    })))
                 .then(Commands.literal("set")
                     .then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.argument("stat", StringArgumentType.word())
