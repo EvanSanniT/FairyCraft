@@ -163,5 +163,6 @@
   "message.arcaneguilds.practice.already_bound": "Your magic school is already bound.",
   "message.arcaneguilds.practice.enter": "Practice arena (%s): trying %s and %s. Press K to bind or leave.",
   "message.arcaneguilds.practice.leave": "Left the practice arena.",
-  "message.arcaneguilds.practice.full_inventory": "Clear an inventory slot for temporary %s trial gear."
+  "message.arcaneguilds.practice.full_inventory": "Clear an inventory slot for temporary %s trial gear.",
+  "block.arcaneguilds.loadout_lacrima": "Loadout Lacrima"
 }

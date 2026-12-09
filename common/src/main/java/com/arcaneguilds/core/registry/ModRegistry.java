@@ -131,6 +131,25 @@ public final class ModRegistry {
             ITEMS.register(
                     "request_board",
                     () -> new BlockItem(REQUEST_BOARD.get(), new Item.Properties()));
+    /**
+     * Step 2.6: where mages change their move loadout until Brad's guild hall exists. Ops place it
+     * (creative tab only, no recipe); it glows softly and can't be pushed by pistons.
+     */
+    public static final Supplier<net.minecraft.world.level.block.Block> LOADOUT_LACRIMA =
+            BLOCKS.register(
+                    "loadout_lacrima",
+                    () ->
+                            new net.minecraft.world.level.block.Block(
+                                    Properties.of()
+                                            .mapColor(MapColor.COLOR_CYAN)
+                                            .strength(3.0F, 1200.0F)
+                                            .sound(SoundType.AMETHYST)
+                                            .lightLevel(s -> 9)
+                                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final Supplier<BlockItem> LOADOUT_LACRIMA_ITEM =
+            ITEMS.register(
+                    "loadout_lacrima",
+                    () -> new BlockItem(LOADOUT_LACRIMA.get(), new Item.Properties()));
     public static final Supplier<CreativeModeTab> TAB =
             TABS.register(
                     "main",
@@ -149,6 +168,8 @@ public final class ModRegistry {
                                                             (params, out) -> {
                                                                 out.accept(
                                                                         REQUEST_BOARD_ITEM.get());
+                                                                out.accept(
+                                                                        LOADOUT_LACRIMA_ITEM.get());
                                                             })));
 
     private ModRegistry() {}

@@ -148,6 +148,39 @@ public final class ModNetwork {
                                         case "leave_try" -> PracticeArena.leave(p);
                                         case "state" -> send(p, false, true);
                                         case "claim" -> claim(p);
+                                        case "loadout_set", "preset_save", "preset_load" -> {
+                                            // Step 2.6: moves change only at the guild hall (a Loadout Lacrima for now).
+                                            var catalog = com.arcaneguilds.magic.MagicKits.active();
+                                            if (!com.arcaneguilds.magic.LoadoutRules.canSwap(p)) {
+                                                p.displayClientMessage(Component.literal(
+                                                        "Visit a Loadout Lacrima at your guild hall to change moves."), true);
+                                            } else if (m.action.equals("loadout_set")) {
+                                                var ids = java.util.Arrays.stream(m.school.split(","))
+                                                        .map(String::trim).filter(x -> !x.isEmpty()).toList();
+                                                String why = com.arcaneguilds.magic.LoadoutRules.problem(catalog, d, ids);
+                                                if (why != null) p.displayClientMessage(Component.literal(why), true);
+                                                else {
+                                                    com.arcaneguilds.magic.Casting.clear(p);
+                                                    com.arcaneguilds.magic.LoadoutRules.set(catalog, d, ids);
+                                                    p.displayClientMessage(Component.literal("Loadout saved."), true);
+                                                }
+                                            } else {
+                                                int index = m.school.length() == 1 ? m.school.charAt(0) - '0' : -1;
+                                                boolean ok = m.action.equals("preset_save")
+                                                        ? com.arcaneguilds.magic.LoadoutRules.savePreset(catalog, d, index)
+                                                        : com.arcaneguilds.magic.LoadoutRules.loadPreset(catalog, d, index);
+                                                if (ok && m.action.equals("preset_load")) com.arcaneguilds.magic.Casting.clear(p);
+                                                p.displayClientMessage(Component.literal(ok
+                                                        ? (m.action.equals("preset_save") ? "Preset saved." : "Preset loaded.")
+                                                        : "That preset can't be used."), true);
+                                            }
+                                            send(p, false, true);
+                                        }
+                                        case "practice_loadout" -> {
+                                            var ids = java.util.Arrays.stream(m.school.split(","))
+                                                    .map(String::trim).filter(x -> !x.isEmpty()).toList();
+                                            PracticeArena.enterLoadout(p, ids);
+                                        }
                                         case "equip_form" -> {
                                             // Step 2.5: one transformation equipped at a time; swap only while not transformed.
                                             if (com.arcaneguilds.magic.Casting.hasForm(p))
@@ -317,6 +350,12 @@ public final class ModNetwork {
         return t;
     }
 
+    private static net.minecraft.nbt.ListTag ids(java.util.List<String> list) {
+        var tag = new net.minecraft.nbt.ListTag();
+        for (String id : list) tag.add(net.minecraft.nbt.StringTag.valueOf(id));
+        return tag;
+    }
+
     private static void send(ServerPlayer p, boolean open, boolean reply) {
         if (p.connection == null || !NetworkManager.canPlayerReceive(p, State.TYPE)) return;
         var persistent = PlayerStore.INSTANCE.magic(p);
@@ -352,13 +391,28 @@ public final class ModNetwork {
         recTag.putInt("bosses_defeated", rec.bossesDefeated());
         recTag.putInt("highest_level", rec.highestLevel());
         t.put("records", recTag);
+        var catalog = com.arcaneguilds.magic.MagicKits.active();
         var formsTag = new CompoundTag();
-        var equippedForm = com.arcaneguilds.magic.FormSlots.equipped(com.arcaneguilds.magic.MagicKits.active(), persistent);
+        var equippedForm = com.arcaneguilds.magic.FormSlots.equipped(catalog, persistent);
         formsTag.putString("equipped", equippedForm == null ? "" : equippedForm.id());
+        formsTag.put("options", ids(com.arcaneguilds.magic.FormSlots.equippable(catalog, persistent).stream()
+                .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
         var unlockedTag = new net.minecraft.nbt.ListTag();
         for (String id : persistent.forms().unlocked()) unlockedTag.add(net.minecraft.nbt.StringTag.valueOf(id));
         formsTag.put("unlocked", unlockedTag);
         t.put("forms", formsTag);
+        // Step 2.6 loadout: what the menu needs (carried, known, presets, slots for the rank, swap allowed here).
+        var loadoutTag = new CompoundTag();
+        loadoutTag.put("active", ids(com.arcaneguilds.magic.LoadoutRules.active(catalog, persistent).stream()
+                .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
+        loadoutTag.put("known", ids(com.arcaneguilds.magic.LoadoutRules.known(catalog, persistent).stream()
+                .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
+        var presetsTag = new net.minecraft.nbt.ListTag();
+        for (var preset : persistent.loadout().presets()) presetsTag.add(ids(preset));
+        loadoutTag.put("presets", presetsTag);
+        loadoutTag.putInt("slots", com.arcaneguilds.magic.LoadoutRules.slots(persistent));
+        loadoutTag.putBoolean("can_swap", com.arcaneguilds.magic.LoadoutRules.canSwap(p));
+        t.put("loadout", loadoutTag);
         t.putInt(
                 "cooldown",
                 (int) Math.clamp(d.ready - p.server.overworld().getGameTime(), 0L, 1000L));
@@ -370,7 +424,7 @@ public final class ModNetwork {
         var first = Casting.slotDef(d, 1);
         // A legacy one-move school fires the same move from both keys: show it once.
         t.putBoolean("either", first != null && first.equals(Casting.slotDef(d, 2)));
-        for (int slot = 1; slot <= 2; slot++) {
+        for (int slot = 1; slot <= com.arcaneguilds.magic.MagicData.Loadout.MAX_SLOTS; slot++) {
             var m = Casting.slotDef(d, slot);
             if (m == null || slot == 2 && m.equals(first)) continue;
             t.putString("slot" + slot, m.id());

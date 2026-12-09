@@ -8,8 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Step 2.5: a mage equips one transformation at a time (Evan, Dec 9). Each magic has at most one
- * transformation slot, the starter slot that holds a held form (Satan Soul, Lizardman). What that
+ * Step 2.5: a mage equips one transformation at a time (Evan, Dec 9). The loadout has at most one
+ * transformation slot, the last carried move that is a held form (Satan Soul, Lizardman). What that
  * slot casts is the equipped transformation. Choices are the slot's own starter form plus held forms of
  * the same magic that were unlocked (step 2.11's switch fills that list; until then it is empty).
  * Attack-only forms (Cat, Penguin) are attacks, not transformations, and are never equipped.
@@ -29,17 +29,27 @@ public final class FormSlots {
         return 0;
     }
 
-    /** The transformations this mage may equip, starter first. Empty when the magic has none. */
+    /**
+     * The loadout slot (1-based) of the transformation: the last carried move that is a held form; 0 when
+     * the loadout carries none. With the starter loadout this is the starter rule above.
+     */
+    public static int transformationSlot(KitCatalog catalog, MagicData d) {
+        var active = LoadoutRules.active(catalog, d);
+        for (int i = active.size() - 1; i >= 0; i--) if (isHeldForm(active.get(i))) return i + 1;
+        return 0;
+    }
+
+    /** The transformations this mage may equip, the carried form first. Empty when none is carried. */
     public static List<MoveDef> equippable(KitCatalog catalog, MagicData d) {
         var out = new ArrayList<MoveDef>();
         if (d == null || d.school == null) return out;
-        int slot = transformationSlot(catalog, d.school);
+        var active = LoadoutRules.active(catalog, d);
+        int slot = transformationSlot(catalog, d);
         if (slot == 0) return out;
-        out.add(catalog.starter(d.school.id, slot));
-        MoveDef other = catalog.starter(d.school.id, 3 - slot);
+        out.add(active.get(slot - 1));
         for (String id : d.forms().unlocked()) {
             MoveDef m = catalog.move(id);
-            if (isHeldForm(m) && d.school.id.equals(m.school()) && !out.contains(m) && !m.equals(other)) out.add(m);
+            if (isHeldForm(m) && d.school.id.equals(m.school()) && !out.contains(m) && !active.contains(m)) out.add(m);
         }
         return out;
     }

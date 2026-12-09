@@ -170,6 +170,40 @@ public final class PracticeArena {
             p.sendSystemMessage(Component.translatable("message.arcaneguilds.practice.already_bound"));
             return;
         }
+        MagicData trial = new MagicData();
+        trial.school = school;
+        trial.revision = persistent.revision;
+        open(p, school, trial);
+    }
+
+    /**
+     * Step 2.6 "practice a loadout": a bound mage tries a drafted loadout on the dummy without saving it.
+     * The trial is a copy of the mage (magic, level, stats, learned moves) carrying the drafted moves.
+     */
+    public static void enterLoadout(ServerPlayer p, java.util.List<String> moves) {
+        if (p.isSpectator() || !p.isAlive()) return;
+        MagicData persistent = PlayerStore.INSTANCE.magic(p);
+        if (!persistent.hasChosen()) return;
+        var catalog = MagicKits.active();
+        String why = LoadoutRules.problem(catalog, persistent, moves);
+        if (why != null) {
+            p.displayClientMessage(Component.literal(why), true);
+            return;
+        }
+        MagicData trial = new MagicData();
+        trial.school = persistent.school;
+        trial.revision = persistent.revision;
+        trial.setProgress(persistent.level(), persistent.xp(), persistent.prestige());
+        var stats = com.arcaneguilds.magic.progress.Stats.emptyMap();
+        stats.putAll(persistent.statsView());
+        trial.setStats(stats, persistent.isManualStats(), persistent.unspentPoints());
+        trial.setForms(persistent.forms());
+        trial.setLoadout(persistent.loadout().withSlots(moves));
+        trial.regen(trial.maxMana());
+        open(p, persistent.school, trial);
+    }
+
+    private static void open(ServerPlayer p, School school, MagicData trial) {
         ServerLevel sea = p.server.getLevel(Bellwake.SEA);
         ServerLevel arena = sea != null ? sea : p.server.overworld();
         int deckY = sea != null ? DECK_Y_SEA : DECK_Y_OVERWORLD;
@@ -181,10 +215,6 @@ public final class PracticeArena {
         float pitch = existing != null ? existing.pitch : p.getXRot();
         int lane = existing != null ? existing.lane : nextLane++;
         BlockPos base = existing != null ? existing.base : new BlockPos(lane * LANE_STEP, deckY, DECK_Z);
-
-        MagicData trial = new MagicData();
-        trial.school = school;
-        trial.revision = persistent.revision;
 
         Session session = new Session(p.getUUID(), backDim, backPos, yaw, pitch, lane,
                 arena.dimension(), base, p.server.overworld().getGameTime(), school, trial);
