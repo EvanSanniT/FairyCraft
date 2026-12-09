@@ -147,6 +147,35 @@ public final class ModCommands {
                                             + " (" + com.arcaneguilds.magic.progress.MageRank.formatLabel(data.level(), data.prestige()) + ")"), true);
                             return 1;
                         })))))
+            .then(Commands.literal("magic")
+                .then(Commands.literal("set")
+                    .then(Commands.argument("player", EntityArgument.player())
+                        .then(Commands.argument("school", StringArgumentType.greedyString())
+                            .suggests((c, b) -> SharedSuggestionProvider.suggest(
+                                    java.util.Arrays.stream(com.arcaneguilds.magic.School.values())
+                                            .map(sc -> sc.id.substring(sc.id.indexOf(':') + 1)), b))
+                            .executes(c -> {
+                                // Support only: a mage's magic is fixed after the first pick (Evan, Dec 8).
+                                var target = EntityArgument.getPlayer(c, "player");
+                                String raw = StringArgumentType.getString(c, "school").trim();
+                                var school = com.arcaneguilds.magic.School.find(raw.contains(":") ? raw : "arcaneguilds:" + raw);
+                                if (school == null) {
+                                    c.getSource().sendFailure(Component.literal("Unknown magic: " + raw));
+                                    return 0;
+                                }
+                                PracticeArena.leave(target);
+                                com.arcaneguilds.magic.Casting.clear(target);
+                                var data = PlayerStore.INSTANCE.magic(target);
+                                data.rebind(school);
+                                com.arcaneguilds.magic.Power.syncAttributes(target);
+                                ModNetwork.claim(target);
+                                ModNetwork.sync(target);
+                                ModNetwork.broadcastRank(target, false);
+                                c.getSource().sendSuccess(() -> Component.literal(
+                                        target.getGameProfile().getName() + " now uses " + school.title().getString()
+                                                + " (level and records kept)"), true);
+                                return 1;
+                            })))))
             .then(Commands.literal("stats")
                 .then(Commands.literal("get")
                     .then(Commands.argument("player", EntityArgument.player()).executes(c -> {

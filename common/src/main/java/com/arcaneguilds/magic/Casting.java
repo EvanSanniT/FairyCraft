@@ -1003,6 +1003,7 @@ public final class Casting {
             hitFx(p, m, body(e), dealt, bonus, false);
             if (PracticeArena.isDummy(e)) PracticeArena.recordDummyHit(p, e, dealt);
             com.arcaneguilds.magic.progress.Progression.awardSpellHit(p, castStamp, e);
+            com.arcaneguilds.magic.progress.PersonalBests.onHit(p, dealt);
         }
         return accepted;
     }
@@ -1126,8 +1127,10 @@ public final class Casting {
             fx(st.b.owner, st.b.move, "clash", st.point, st.point.add(st.b.direction), 1, 1);
             if (outcome.remainingA() > 0f && outcome.remainingB() <= 0f) {
                 recordClashWin(st.a.owner, st.a.move, st.point, st.a.direction);
+                com.arcaneguilds.magic.progress.PersonalBests.onStruggleWin(st.a.owner, st.powerA);
             } else if (outcome.remainingB() > 0f && outcome.remainingA() <= 0f) {
                 recordClashWin(st.b.owner, st.b.move, st.point, st.b.direction);
+                com.arcaneguilds.magic.progress.PersonalBests.onStruggleWin(st.b.owner, st.powerB);
             }
             if (st.a.damage <= 0) removeShot(st.a);
             if (st.b.damage <= 0) removeShot(st.b);
@@ -1539,6 +1542,7 @@ public final class Casting {
                 hitFx(attacker, fxMove, body(entity), amount,
                         formOverride ? formBonus : scaled.fistMonsterBonus(), !formOverride);
             }
+            com.arcaneguilds.magic.progress.PersonalBests.onHit(attacker, amount);
         }
         return amount;
     }
@@ -1764,6 +1768,7 @@ public final class Casting {
     private static void recordClashWin(ServerPlayer winner, MoveDef move, Vec3 point, Vec3 dir) {
         if (winner == null || !winner.isAlive()) return;
         PlayerStore.INSTANCE.magic(winner).recordClashWin();
+        com.arcaneguilds.magic.progress.PersonalBests.onClashWin(winner);
         ModNetwork.sync(winner);
         if (move != null) send(winner, packet(winner, move, "clash_won", point, point.add(dir), 30, 1));
         com.arcaneguilds.magic.progress.Progression.awardClashWin(winner);

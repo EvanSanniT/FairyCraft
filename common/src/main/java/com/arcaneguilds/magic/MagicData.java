@@ -15,8 +15,9 @@ public final class MagicData {
     /**
      * 1 = 0.8.0–0.8.2. 2 = step 1.2 (per-move cd). 3 = step 2.2 (clashes_won).
      * 4 = step 2.3 (level/xp/prestige). 5 = step 2.4 (seven stats + manual mode flag).
+     * 6 = step 2.5 (personal bests in a nested "records" block).
      */
-    public static final int SCHEMA = 5;
+    public static final int SCHEMA = 6;
     /** Ticks between any two casts, so the two slots cannot be fired on the same tick. */
     public static final int CAST_GAP = 6;
 
@@ -30,9 +31,33 @@ public final class MagicData {
                 .apply(b, StatProfile::new));
     }
 
+    /**
+     * Step 2.5 personal bests for the Records tab. Its own block, because the main codec already has
+     * DFU's maximum of 16 fields.
+     */
+    public record Records(float biggestHit, float strongestStruggle, int mostClashesMinute, int bossesDefeated,
+                          int highestLevel) {
+        public static final Records EMPTY = new Records(0f, 0f, 0, 0, 1);
+        public static final Codec<Records> CODEC = RecordCodecBuilder.create(b -> b.group(
+                Codec.FLOAT.optionalFieldOf("biggest_hit", 0f).forGetter(Records::biggestHit),
+                Codec.FLOAT.optionalFieldOf("strongest_struggle", 0f).forGetter(Records::strongestStruggle),
+                Codec.INT.optionalFieldOf("most_clashes_minute", 0).forGetter(Records::mostClashesMinute),
+                Codec.INT.optionalFieldOf("bosses_defeated", 0).forGetter(Records::bossesDefeated),
+                Codec.INT.optionalFieldOf("highest_level", 1).forGetter(Records::highestLevel))
+                .apply(b, Records::new));
+
+        public Records {
+            biggestHit = Float.isFinite(biggestHit) ? Math.max(0f, biggestHit) : 0f;
+            strongestStruggle = Float.isFinite(strongestStruggle) ? Math.max(0f, strongestStruggle) : 0f;
+            mostClashesMinute = Math.max(0, mostClashesMinute);
+            bossesDefeated = Math.max(0, bossesDefeated);
+            highestLevel = Math.max(1, highestLevel);
+        }
+    }
+
     // Legacy fields are deliberately unread except for the wallet, defense flag, and schema < 4 training migration.
-    public static final Codec<MagicData> CODEC =
-            RecordCodecBuilder.create(
+    private static final com.mojang.serialization.MapCodec<MagicData> MAIN_CODEC =
+            RecordCodecBuilder.mapCodec(
                     b ->
                             b.group(
                                             Codec.INT
@@ -84,6 +109,21 @@ public final class MagicData {
                                                     .optionalFieldOf("stat_profile", StatProfile.EMPTY)
                                                     .forGetter(MagicData::statProfile))
                                     .apply(b, MagicData::new));
+
+    public static final Codec<MagicData> CODEC =
+            Codec.mapPair(MAIN_CODEC, Records.CODEC.optionalFieldOf("records", Records.EMPTY))
+                    .xmap(
+                            pair -> {
+                                MagicData d = pair.getFirst();
+                                Records r = pair.getSecond();
+                                // Saves from before schema 6 start their records at the level they already reached.
+                                d.records = new Records(r.biggestHit(), r.strongestStruggle(), r.mostClashesMinute(),
+                                        r.bossesDefeated(), Math.max(r.highestLevel(), d.level));
+                                return d;
+                            },
+                            d -> com.mojang.datafixers.util.Pair.of(d, d.records))
+                    .codec();
+    private Records records = Records.EMPTY;
     private final java.util.Map<String, Long> moveReady = new java.util.HashMap<>();
     private final EnumMap<Stat, Integer> stats = Stats.emptyMap();
     private long lastCast = Long.MIN_VALUE / 2;
@@ -269,8 +309,32 @@ public final class MagicData {
         return clashesWon;
     }
 
+    public Records records() {
+        return records;
+    }
+
+    public void setRecords(Records next) {
+        records = next == null ? Records.EMPTY : next;
+    }
+
     public void recordClashWin() {
         clashesWon = (int) Math.min(Integer.MAX_VALUE, (long) clashesWon + 1);
+    }
+
+    /**
+     * Op support only ({@code /fc magic set}): moves a mage to another school after the pick. Level,
+     * XP, prestige and records stay; stats are recomputed for the new school unless they are manual.
+     */
+    public boolean rebind(School choice) {
+        if (choice == null) return false;
+        school = choice;
+        revision++;
+        pending = focusMask();
+        moveReady.clear();
+        ready = 0;
+        if (!manualStats) setStats(Stats.allocateAuto(level, Stats.weightsFor(choice), MagicKits.stats()), false, 0);
+        clampMana();
+        return true;
     }
 
     public boolean unbind() {

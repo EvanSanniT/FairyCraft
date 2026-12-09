@@ -140,6 +140,7 @@ public final class Progression {
         if (!d.hasChosen()) return;
         ProgressionConfig cfg = config();
         if (victim.getType().is(Power.BOSSES)) {
+            PersonalBests.onBossKill(killer);
             long day = killer.server.overworld().getGameTime() / 24000L;
             String typeId = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString();
             if (TRACKER.recordBossKill(killer.getUUID(), day, typeId)) addXp(killer, cfg.bossKillXp());
@@ -224,6 +225,7 @@ public final class Progression {
         MageRank newRank = MageRank.forLevel(nextLevel);
         boolean rankedUp = newRank.ordinal() > oldRank.ordinal();
         d.setProgress(nextLevel, nextXp, prestige);
+        PersonalBests.onLevel(player, nextLevel);
         if (d.isManualStats()) {
             int gained = Math.max(0, nextLevel - oldLevel) * Stats.config().pointsPerLevel();
             if (gained > 0) d.setManualStats(true, d.unspentPoints() + gained);

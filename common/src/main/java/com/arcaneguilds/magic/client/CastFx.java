@@ -464,12 +464,32 @@ public final class CastFx {
             LW[i] = (mc.font.width(SHOWN[i].text) + 12) * SHOWN[i].scale / 2 / d;
             LH[i] = (mc.font.lineHeight + 2) * SHOWN[i].scale / d;
         }
+        // Step 2.5: step labels around the side HUD box (drawn last frame) so it never hides them. Moved
+        // before stacking, so labels pushed beside the box still stack instead of printing over each other.
+        double[] hud = ClientEvents.hudShown
+                ? HudDodge.guiToNdc(ClientEvents.hudX0, ClientEvents.hudY0, ClientEvents.hudX1, ClientEvents.hudY1,
+                        ClientEvents.hudGuiW, ClientEvents.hudGuiH)
+                : null;
+        var proj = com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix();
+        for (int i = 0; i < n; i++) {
+            SHIFT[i] = hud == null ? 0 : HudDodge.shift(LX[i], LW[i], LY[i] + LH[i] * .25, LH[i] * 1.25,
+                    proj.m00(), proj.m11(), hud[0], hud[1], hud[2], hud[3]);
+            LX[i] += SHIFT[i];
+        }
         LabelStack.place(LX, LY, LW, LH, n, STEPS);
         var buffers = mc.renderBuffers().bufferSource();
         for (int i = 0; i < n; i++) {
             var c = SHOWN[i];
             double lift = LabelStack.bottom(0, line, STEPS[i]);
-            Vec3 p = AT[i].add(up.x() * lift, up.y() * lift, up.z() * lift);
+            if (hud != null) {
+                // A label lifted by the stack into the box moves right too.
+                double top = LY[i] + (lift + LH[i] * DEPTH[i] * .25) / DEPTH[i];
+                SHIFT[i] += HudDodge.shift(LX[i], LW[i], top, LH[i] * 1.25, proj.m00(), proj.m11(),
+                        hud[0], hud[1], hud[2], hud[3]);
+            }
+            double dx = SHIFT[i] * DEPTH[i];
+            Vec3 p = AT[i].add(up.x() * lift - left.x() * dx, up.y() * lift - left.y() * dx,
+                    up.z() * lift - left.z() * dx);
             pose.pushPose();
             pose.translate(p.x, p.y, p.z);
             pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
@@ -511,7 +531,7 @@ public final class CastFx {
     private static final LabelEntry[] SHOWN = new LabelEntry[64];
     private static final Vec3[] AT = new Vec3[64];
     private static final double[] DEPTH = new double[64], LX = new double[64], LY = new double[64],
-            LW = new double[64], LH = new double[64];
+            LW = new double[64], LH = new double[64], SHIFT = new double[64];
     private static final int[] STEPS = new int[64];
 
     /** Pops in with a small overshoot over 4 ticks. */
