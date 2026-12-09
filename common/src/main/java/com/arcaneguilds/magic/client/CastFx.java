@@ -267,9 +267,11 @@ public final class CastFx {
     /** School-coloured silhouettes around casters, in the additive glow pass. */
     static void render(FxCanvas canvas, Vec3 camera, float partial) {
         var mc = Minecraft.getInstance();
-        if (mc.level == null || STATES.isEmpty()) return;
+        if (mc.level == null) return;
         double now = ImpactFx.now(partial);
         var sphere = Primitives.sphere(1, 1);
+        // Rank-up rings can play with no caster aura active (e.g. /fc xp add, guild-job XP), so they
+        // are drawn below even when STATES is empty.
         for (var entry : STATES.entrySet()) {
             var s = entry.getValue();
             float a = aura(now, s.windup, s.release);
