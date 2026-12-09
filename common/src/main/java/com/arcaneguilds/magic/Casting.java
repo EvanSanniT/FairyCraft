@@ -1615,6 +1615,12 @@ public final class Casting {
         return false;
     }
 
+    /** True while any form (Transformation magic, Requip armour, etc.) is active on the mage. */
+    public static boolean hasForm(ServerPlayer p) {
+        var f = forms.get(p);
+        return f != null && now(p) < f.until;
+    }
+
     public static boolean inForm(ServerPlayer p, String moveId) {
         var f = forms.get(p);
         return f != null && moveId != null && f.move.id().equals(moveId);

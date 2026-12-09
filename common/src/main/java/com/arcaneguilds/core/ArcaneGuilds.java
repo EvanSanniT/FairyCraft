@@ -92,7 +92,10 @@ public final class ArcaneGuilds {
                     }
                     if (source != null
                             && source.getEntity() instanceof ServerPlayer killer
-                            && source.is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC)) {
+                            && (source.is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC)
+                                    // Form melee (Lizardman, Iron Bull, Satan Soul...) is a Transformation mage's magic.
+                                    || (source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
+                                            && Casting.hasForm(killer)))) {
                         com.arcaneguilds.magic.progress.Progression.awardMobKill(killer, entity);
                     }
                     Bellwake.death(entity);
