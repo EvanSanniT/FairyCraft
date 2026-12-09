@@ -567,7 +567,7 @@ final class AutoBench {
                 mc.resizeDisplay();
                 mc.setScreen(null);
                 long now = mc.level == null ? 0 : mc.level.getGameTime();
-                ClientPayloads.markNewBest(now + 200, "NEW BEST · " + com.arcaneguilds.magic.progress.PersonalBests.Kind.BIGGEST_HIT.label + " 168");
+                ClientPayloads.markNewBest(now + 200, "NEW BEST · " + com.arcaneguilds.magic.progress.PersonalBests.Kind.BIGGEST_HIT.label + " " + com.arcaneguilds.magic.Power.shown(168));
                 log("capturing " + menuFile(menuStep));
             }
             ledgerSetup = true;

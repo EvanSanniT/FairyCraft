@@ -221,10 +221,12 @@ public final class PlayerMenuScreen extends Screen {
         String clashes = "Clashes won " + s.getInt("clashes_won");
         // Step 2.8: the magic's role and its small edge, in the role colour.
         var role = com.arcaneguilds.magic.MagicKits.role(school.id);
-        if (role != com.arcaneguilds.magic.kit.MagicRole.NONE && y2 + 9 <= bottom - 4) {
-            String roleLine = MenuLayout.fit(role.label + " · " + role.edge, room - 9, font::width);
+        if (role != com.arcaneguilds.magic.kit.MagicRole.NONE && y2 + 20 <= bottom - 4) {
+            // Keep clear of the stat chart on the right (it reaches below the stat rows): label, then its edge.
             statDot(g, left, y2 + 1, 0xff000000 | role.colour);
-            g.drawString(font, roleLine, left + 9, y2, INK, false);
+            g.drawString(font, role.label, left + 9, y2, INK, false);
+            y2 += 10;
+            g.drawString(font, MenuLayout.fit(role.edge, statRoom - 9, font::width), left + 9, y2, MUTED, false);
             y2 += 11;
         }
         for (String line : new String[] {hp, mana, clashes}) {
