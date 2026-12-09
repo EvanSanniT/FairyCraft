@@ -198,18 +198,29 @@ public final class Step14Shapes {
     }
 
     public static void scriptFire(FxTarget out, Frame fr, boolean tell, double z, double u, double age, int light) {
+        scriptWord(out, fr, tell, z, u, age, light, "FIRE", 0xFF8A2A);
+    }
+
+    /** Step 2.7: Solid Script writes the word of the move (FIRE, IRON, ...) in its own colour. */
+    public static void scriptWord(FxTarget out, Frame fr, boolean tell, double z, double u, double age, int light,
+                                  String word, int rgb) {
         if (tell) {
-            int shown = 1 + Math.min(3, (int) (u * 4));
-            drawWord(out, "FIRE", fr, .45, Materials.SCRIPT_BLUE, 0xFFFFFF, 0x5DADE2, .45f, shown, light, false, .95);
+            int shown = 1 + Math.min(word.length() - 1, (int) (u * word.length()));
+            drawWord(out, word, fr, .45, Materials.SCRIPT_BLUE, 0xFFFFFF, 0x5DADE2, .45f, shown, light, false, .95);
             return;
         }
         fr.at(0, 0, z, A);
         Frame at = new Frame().set(A[0], A[1], A[2], fr.r, fr.u, fr.f);
-        drawWord(out, "FIRE", at, .52, Materials.PURPLE_FLAME.tinted(0xFFFF8A2A), 0xFFFF8A2A, 0xFFD27A, .65f, 4,
-                MeshFx.FULL_BRIGHT, false, .95);
+        drawWord(out, word, at, .52, Materials.PURPLE_FLAME.tinted(0xFF000000 | rgb), 0xFF000000 | rgb,
+                lighter(rgb), .65f, word.length(), MeshFx.FULL_BRIGHT, false, .95);
         fr.dir(0, 0, 1, Z);
         norm(Z);
-        tail(out, A, Z, Math.min(z, 2.0), .32, 0xFF8A2A, .75f);
+        tail(out, A, Z, Math.min(z, 2.0), .32, rgb, .75f);
+    }
+
+    private static int lighter(int rgb) {
+        int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255;
+        return ((r + (255 - r) / 2) << 16) | ((g + (255 - g) / 2) << 8) | (b + (255 - b) / 2);
     }
 
     public static void scriptGuard(FxTarget out, Frame fr, double halfWidth, double height, double age,
@@ -454,6 +465,11 @@ public final class Step14Shapes {
     }
 
     public static void sacredSong(FxTarget out, Frame fr, double radius, boolean tell, double u, double age, int light) {
+        sacredSong(out, fr, radius, tell, u, age, light, 0x9B59B6);
+    }
+
+    /** Step 2.7: the accent colour follows the move's fx.tint (Water Nebula blue, Stink Flame green). */
+    public static void sacredSong(FxTarget out, Frame fr, double radius, boolean tell, double u, double age, int light, int accent) {
         FxMesh ring = Primitives.ring(1, .06, 28, 4);
         int litTop = tell ? 1 + (int) (u * 5) : 5;
         for (int i = 0; i < 5; i++) {
@@ -461,14 +477,14 @@ public final class Step14Shapes {
             double spin = (i % 2 == 0 ? 1 : -1) * age * .15;
             fr.at(0, y, 0, A);
             POSE.origin(A[0], A[1], A[2]).aim(fr.u[0], fr.u[1], fr.u[2]).roll(spin).scale(r);
-            cel(out, ring, Materials.EDOLAS, i < litTop ? 0xF2F3F4 : 0x9B59B6, MeshFx.FULL_BRIGHT, true);
+            cel(out, ring, Materials.EDOLAS, i < litTop ? 0xF2F3F4 : accent, MeshFx.FULL_BRIGHT, true);
             POSE.scale(r * 1.08);
-            MeshFx.glow(ring, POSE, Materials.argb(i < litTop ? .65f : .25f, 0x9B59B6), out.glow());
+            MeshFx.glow(ring, POSE, Materials.argb(i < litTop ? .65f : .25f, accent), out.glow());
         }
         if (tell) return;
         fr.at(0, 5.6, 0, A);
         fr.at(0, .05, 0, B);
-        beam(out, A, B, .95, Materials.argb(.55f, 0x9B59B6));
+        beam(out, A, B, .95, Materials.argb(.55f, accent));
         beam(out, A, B, .4, Materials.argb(.95f, 0xF2F3F4));
         fr.at(0, .1, 0, C);
         POSE.origin(C[0], C[1], C[2]).aim(fr.u[0], fr.u[1], fr.u[2]).scale(radius);

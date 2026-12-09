@@ -22,7 +22,7 @@
     "duration_ticks": 20
   },
   "fx": {
-    "preset": "arcaneguilds:animal_soul_penguin",
+    "preset": "arcaneguilds:giant_stomp",
     "seal": "animal_soul",
     "tint": "#F2E6D8"
   },
