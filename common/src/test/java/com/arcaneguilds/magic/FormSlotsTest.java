@@ -28,16 +28,19 @@ class FormSlotsTest {
 
     @Test
     void equipOnlyWhatThisMageMayEquip() {
+        // Step 2.10: only full transformations are equipped (partial forms are spells in slots).
         var c = MagicKits.active();
         var beast = mage(School.BEAST);
-        assertEquals("arcaneguilds:beast_soul_lizardman", FormSlots.equipped(c, beast).id(), "Starter form by default");
-        assertFalse(FormSlots.equip(c, beast, "arcaneguilds:beast_arm_iron_bull"), "Iron Bull stays a move in slot 1");
-        assertFalse(FormSlots.equip(c, beast, "arcaneguilds:satan_soul"), "Another magic's form");
-        assertTrue(FormSlots.equip(c, beast, "arcaneguilds:beast_soul_lizardman"));
-        FormSlots.unlock(beast, "arcaneguilds:satan_soul");
+        assertNull(FormSlots.equipped(c, beast), "No full form before Prestige I");
+        beast.setProgress(20, com.arcaneguilds.magic.progress.XpCurve.xpForLevel(20, 1, MagicKits.progression()), 1);
+        assertEquals("arcaneguilds:beast_soul_full", FormSlots.equipped(c, beast).id(), "Beast Soul at Prestige I");
+        assertFalse(FormSlots.equip(c, beast, "arcaneguilds:beast_arm_iron_bull"), "Iron Bull stays a spell");
+        assertFalse(FormSlots.equip(c, beast, "arcaneguilds:satan_soul_full"), "Another magic's form");
+        assertTrue(FormSlots.equip(c, beast, "arcaneguilds:beast_soul_full"));
+        FormSlots.unlock(beast, "arcaneguilds:satan_soul_full");
         assertEquals(1, FormSlots.equippable(c, beast).size(), "Unlocking another magic's form adds nothing");
         assertNull(FormSlots.equipped(c, mage(School.FIRE)), "Fire has no transformation");
-        assertFalse(FormSlots.equip(c, mage(School.FIRE), "arcaneguilds:satan_soul"));
+        assertFalse(FormSlots.equip(c, mage(School.FIRE), "arcaneguilds:satan_soul_full"));
     }
 
     @Test
@@ -53,12 +56,13 @@ class FormSlotsTest {
     void equippedFormSurvivesARestartAndClearsOnRebind() {
         var c = MagicKits.active();
         var d = mage(School.DEMON);
-        assertTrue(FormSlots.equip(c, d, "arcaneguilds:satan_soul"));
+        d.setProgress(20, com.arcaneguilds.magic.progress.XpCurve.xpForLevel(20, 1, MagicKits.progression()), 1);
+        assertTrue(FormSlots.equip(c, d, "arcaneguilds:satan_soul_full"));
         FormSlots.unlock(d, "arcaneguilds:some_future_form");
         var tag = (CompoundTag) MagicData.CODEC.encodeStart(NbtOps.INSTANCE, d).getOrThrow();
         assertTrue(tag.contains("forms"), "Own nested block");
         var back = MagicData.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow();
-        assertEquals("arcaneguilds:satan_soul", back.forms().equipped());
+        assertEquals("arcaneguilds:satan_soul_full", back.forms().equipped());
         assertEquals(java.util.List.of("arcaneguilds:some_future_form"), back.forms().unlocked());
         back.rebind(School.BEAST);
         assertEquals("", back.forms().equipped(), "A new magic starts on its own starter form");

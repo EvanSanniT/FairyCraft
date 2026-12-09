@@ -16,7 +16,6 @@
   "max_targets": 6,
   "behavior": {
     "type": "arcaneguilds:burst",
-    "form_only": true,
     "aimed_lane_spot": true,
     "lock_width": 1.1,
     "area_radius": 2.8

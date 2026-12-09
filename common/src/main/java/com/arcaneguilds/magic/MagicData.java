@@ -263,6 +263,8 @@ public final class MagicData {
     private long lastCast = Long.MIN_VALUE / 2;
     public School school;
     public int revision, pending;
+    /** Step 2.10: the role of the full transformation the mage is in (not saved), or null for the magic's own. */
+    public com.arcaneguilds.magic.kit.MagicRole formRole;
     public long ready, regenAfter;
     private float mana = 100;
     private int jewel, clashesWon;

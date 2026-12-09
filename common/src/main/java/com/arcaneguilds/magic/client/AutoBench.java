@@ -73,11 +73,12 @@ final class AutoBench {
         // Step 2.7: the Arsenal shelf at rank D (3 slots) and B (8), mastery stars on cards and the HUD.
         {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.ICE_MAKE, "d"},
         {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.ICE_MAKE, "b"},
-        // Step 2.9: Demon's normal loadout (form-only cards badged), Satan Soul's own loadout, and the spell
-        // HUD while in Satan Soul (the form sits in the last slot).
+        // Step 2.10: Demon's normal loadout, full Satan Soul's own loadout, the spell HUD in it, and the Forms
+        // tab with the full form equipped.
         {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.DEMON, "fn"},
         {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.DEMON, "fs"},
         {null, com.arcaneguilds.magic.School.DEMON, "fs"},
+        {PlayerMenuScreen.Tab.FORMS, com.arcaneguilds.magic.School.DEMON, "ff"},
     };
     private static String benchLoadout = "";
 
@@ -499,24 +500,31 @@ final class AutoBench {
             }
             default -> { }
         }
-        // Step 2.9: a rank-B Demon who learned Evil Explosion and Darkness Stream (Satan Soul only).
+        // Step 2.10: a rank-B, Prestige I Demon who learned Evil Explosion and Darkness Stream; full Satan Soul
+        // (V, no slot) has its own loadout. Partial Satan Soul stays a spell in slot 2.
         var formLoadouts = new net.minecraft.nbt.CompoundTag();
         if (variant.startsWith("f")) {
             String satan = "arcaneguilds:satan_soul", extinctor = "arcaneguilds:soul_extinctor";
+            String full = "arcaneguilds:satan_soul_full";
             String evil = "arcaneguilds:evil_explosion", stream = "arcaneguilds:darkness_stream";
             known.add(evil);
             known.add(stream);
             st.putInt("level", 63);
-            st.putInt("prestige", 0);
+            st.putInt("prestige", 1);
             swap = true;
             var ft = new net.minecraft.nbt.CompoundTag();
             ft.put("active", strings(java.util.List.of(evil, stream, extinctor, satan)));
-            ft.put("choices", strings(java.util.List.of(evil, stream, extinctor)));
-            formLoadouts.put(satan, ft);
+            ft.put("choices", strings(java.util.List.of(extinctor, satan, evil, stream)));
+            formLoadouts.put(full, ft);
+            var formsTag = new net.minecraft.nbt.CompoundTag();
+            formsTag.putString("equipped", full);
+            formsTag.put("options", strings(java.util.List.of(full)));
+            formsTag.put("unlocked", strings(java.util.List.of()));
+            st.put("forms", formsTag);
             if (variant.equals("fs")) {
                 active.clear();
                 active.addAll(java.util.List.of(evil, stream, extinctor, satan));
-                st.putString("in_form", satan);
+                st.putString("in_form", full);
             }
         }
         var tag = new net.minecraft.nbt.CompoundTag();
@@ -582,7 +590,7 @@ final class AutoBench {
                 mc.options.guiScale().set(scale);
                 mc.resizeDisplay();
                 mc.setScreen(PlayerMenuScreen.benchPreview((PlayerMenuScreen.Tab) row[0],
-                        benchLoadout.equals("fs") ? "arcaneguilds:satan_soul" : ""));
+                        benchLoadout.equals("fs") ? "arcaneguilds:satan_soul_full" : ""));
                 log("capturing " + menuFile(menuStep) + " (guiScale=" + scale + ")");
             } else if (menuStep < shots) {
                 int scale = MENU_SCALES[menuStep / MENU_TABS.length];

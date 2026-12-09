@@ -20,45 +20,72 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** Step 2.9: the spell bar swaps to a transformation's own loadout, and back when the form ends. */
+/** Steps 2.9/2.10: V takes the equipped full form and its own loadout; partial forms stay spells. */
 @GameTestHolder("arcaneguilds")
 @PrefixGameTestTemplate(false)
 public class Step29Tests {
-    static final String SATAN = "arcaneguilds:satan_soul", EXTINCTOR = "arcaneguilds:soul_extinctor",
-            EVIL = "arcaneguilds:evil_explosion";
+    static final String SATAN = "arcaneguilds:satan_soul", SATAN_FULL = "arcaneguilds:satan_soul_full",
+            EXTINCTOR = "arcaneguilds:soul_extinctor", EVIL = "arcaneguilds:evil_explosion",
+            IRON_BULL = "arcaneguilds:beast_arm_iron_bull", BEAST_FULL = "arcaneguilds:beast_soul_full";
 
     private static ServerPlayer mage(GameTestHelper h, School s, int level) {
+        return mage(h, s, level, 0);
+    }
+
+    private static ServerPlayer mage(GameTestHelper h, School s, int level, int prestige) {
         var p = MagicTrainingTests.survivalPlayer(h);
         p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 2, 1))));
         p.setNoGravity(true);
         var d = PlayerStore.INSTANCE.magic(p);
         d.bind(s, 0);
-        d.setProgress(level, XpCurve.xpForLevel(level, 0, MagicKits.progression()), 0);
+        d.setProgress(level, XpCurve.xpForLevel(level, prestige, MagicKits.progression()), prestige);
         Power.syncAttributes(p);
         ModNetwork.claim(p);
         return p;
     }
 
     @GameTest(template = "empty", batch = "step29", timeoutTicks = 120)
-    public static void satanSoulBringsItsOwnLoadout(GameTestHelper h) {
-        var p = mage(h, School.DEMON, 63);
+    public static void vTakesTheFullFormAndItsOwnLoadout(GameTestHelper h) {
+        var p = mage(h, School.DEMON, 63, 1);
         var d = PlayerStore.INSTANCE.magic(p);
-        LoadoutRules.learn(MagicKits.active(), d, EVIL);
-        h.assertTrue(Casting.slotDef(p, d, 1).id().equals(EXTINCTOR), "Out of form slot 1 is Soul Extinctor");
-        h.assertTrue(Casting.slotDef(p, d, 3) == null, "Evil Explosion never sits in the normal bar");
-        Casting.input(p, "start2");
-        int enter = MagicKits.def(SATAN).windupTicks() + 2;
-        h.runAfterDelay(enter, () -> {
-            h.assertTrue(Casting.inForm(p, SATAN), "In Satan Soul");
+        var c = MagicKits.active();
+        LoadoutRules.learn(c, d, EVIL);
+        h.assertTrue(LoadoutRules.setForm(c, d, MagicKits.def(SATAN_FULL), java.util.List.of(EVIL, EXTINCTOR)),
+                "Full form loadout saved");
+        h.assertTrue(Casting.slotDef(p, d, 1).id().equals(EXTINCTOR), "Normal slot 1 is Soul Extinctor");
+        h.assertTrue(Casting.slotDef(p, d, 2).id().equals(SATAN), "Partial Satan Soul is a spell in slot 2");
+        Casting.input(p, "exit"); // V
+        h.runAfterDelay(MagicKits.def(SATAN_FULL).windupTicks() + 2, () -> {
+            h.assertTrue(Casting.inForm(p, SATAN_FULL), "V took the equipped full form");
             h.assertTrue(Casting.slotDef(p, d, 1).id().equals(EVIL), "Slot 1 is now Evil Explosion");
             h.assertTrue(Casting.slotDef(p, d, 2).id().equals(EXTINCTOR), "Then Soul Extinctor");
-            h.assertTrue(Casting.slotDef(p, d, 3).id().equals(SATAN), "The form sits last");
+            h.assertTrue(Casting.slotDef(p, d, 3) == null, "The full form takes no slot");
+            h.assertTrue(com.arcaneguilds.magic.MagicKits.role(d) == com.arcaneguilds.magic.kit.MagicRole.ATTACKER,
+                    "Full Satan Soul fights as an attacker");
             long now = p.server.overworld().getGameTime();
             h.runAfterDelay(MagicData.CAST_GAP, () -> Casting.input(p, "start1"));
             h.runAfterDelay(MagicData.CAST_GAP + MagicKits.def(EVIL).windupTicks() + 4, () -> {
-                h.assertTrue(d.readyAt(MagicKits.def(EVIL)) > now, "Evil Explosion cast inside the form");
-                Casting.clear(p);
+                h.assertTrue(d.readyAt(MagicKits.def(EVIL)) > now, "Evil Explosion cast from the form's bar");
+                Casting.input(p, "exit"); // V again
+                h.assertFalse(Casting.hasForm(p), "V again lets the form go");
                 h.assertTrue(Casting.slotDef(p, d, 1).id().equals(EXTINCTOR), "Back to the normal bar");
+                h.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step29", timeoutTicks = 80)
+    public static void partialFormsStaySpellsAndFullFormsWaitForPrestige(GameTestHelper h) {
+        var p = mage(h, School.BEAST, 20);
+        var d = PlayerStore.INSTANCE.magic(p);
+        Casting.input(p, "exit"); // V before Prestige I: nothing to take
+        h.runAfterDelay(MagicKits.def(BEAST_FULL).windupTicks() + 2, () -> {
+            h.assertFalse(Casting.hasForm(p), "No full form before Prestige I");
+            Casting.input(p, "start1"); // Iron Bull, a partial form, from its slot
+            h.runAfterDelay(MagicKits.def(IRON_BULL).windupTicks() + 2, () -> {
+                h.assertTrue(Casting.inForm(p, IRON_BULL), "Iron Bull cast from slot 1");
+                h.assertTrue(Casting.slotDef(p, d, 1).id().equals(IRON_BULL), "A partial form keeps the normal bar");
+                Casting.clear(p);
                 h.succeed();
             });
         });

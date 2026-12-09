@@ -80,23 +80,26 @@ public final class ArsenalRules {
 
     // ---------------------------------------------------------------- step 2.9: entries that teach
 
-    /** Moves the mage's shelf teaches: each entry's "moves", and its "full_moves" from Prestige I. */
+    /**
+     * Moves the mage's shelf teaches: each entry's partial "form" (a spell, as Iron Bull is) and "moves", and
+     * its "full_moves" from Prestige I.
+     */
     public static List<String> taughtMoves(KitCatalog catalog, MagicData d) {
         var out = new ArrayList<String>();
         boolean full = d != null && d.prestige() >= 1;
         for (var e : shelf(catalog, d)) {
+            if (!e.form().isEmpty() && !out.contains(e.form())) out.add(e.form());
             for (String m : e.moves()) if (!out.contains(m)) out.add(m);
             if (full) for (String m : e.fullMoves()) if (!out.contains(m)) out.add(m);
         }
         return out;
     }
 
-    /** Held forms the mage's shelf unlocks: each entry's "form", and its "full_form" from Prestige I. */
+    /** Full transformations the mage's shelf unlocks: each entry's "full_form", from Prestige I. */
     public static List<String> taughtForms(KitCatalog catalog, MagicData d) {
         var out = new ArrayList<String>();
         boolean full = d != null && d.prestige() >= 1;
         for (var e : shelf(catalog, d)) {
-            if (!e.form().isEmpty() && !out.contains(e.form())) out.add(e.form());
             if (full && !e.fullForm().isEmpty() && !out.contains(e.fullForm())) out.add(e.fullForm());
         }
         return out;

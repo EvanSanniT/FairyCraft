@@ -111,6 +111,7 @@ public final class KitCatalogNbt {
             }
             st.put("arsenal", ars);
             st.putString("role", s.role().id());
+            st.put("full_forms", writeStrings(s.fullForms()));
             CompoundTag wt = new CompoundTag();
             for (Stat stat : Stat.values()) wt.putDouble(stat.id, s.statWeights().get(stat));
             st.put("stat_weights", wt);
@@ -233,7 +234,8 @@ public final class KitCatalogNbt {
                     weights,
                     readGrows(st.getCompound("grows")),
                     readArsenal(st.getList("arsenal", Tag.TAG_COMPOUND)),
-                    st.contains("role") ? MagicRole.of(st.getString("role")) : MagicRole.NONE));
+                    st.contains("role") ? MagicRole.of(st.getString("role")) : MagicRole.NONE,
+                    readStrings(st.getList("full_forms", Tag.TAG_STRING))));
         }
         return new KitCatalog(moves, schools, List.of());
     }

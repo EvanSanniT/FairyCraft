@@ -17,10 +17,18 @@ import java.util.List;
  *                     parent reaches {@code com.arcaneguilds.magic.MoveGrowth#GROW_AT} mastery stars)
  * @param arsenal      step 2.7 Arsenal shelf entries this magic can collect
  * @param role         step 2.8 fighting role (attacker, tank, speed, control, support)
+ * @param fullForms    step 2.10 full transformations (Prestige I and up): equipped in the Forms tab, taken with
+ *                     V, each with its own loadout; never in a spell slot
  */
 public record SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
                         List<String> poolMoves, StatWeights statWeights, java.util.Map<String, String> grows,
-                        List<ArsenalEntry> arsenal, MagicRole role) {
+                        List<ArsenalEntry> arsenal, MagicRole role, List<String> fullForms) {
+    public SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
+                     List<String> poolMoves, StatWeights statWeights, java.util.Map<String, String> grows,
+                     List<ArsenalEntry> arsenal, MagicRole role) {
+        this(id, path, lostMagic, starterMoves, legacyKit, poolMoves, statWeights, grows, arsenal, role, List.of());
+    }
+
     public SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
                      List<String> poolMoves, StatWeights statWeights, java.util.Map<String, String> grows,
                      List<ArsenalEntry> arsenal) {
@@ -57,6 +65,7 @@ public record SchoolDef(String id, Path path, boolean lostMagic, List<String> st
     public SchoolDef {
         starterMoves = starterMoves == null ? List.of() : List.copyOf(starterMoves);
         poolMoves = poolMoves == null ? List.of() : List.copyOf(poolMoves);
+        fullForms = fullForms == null ? List.of() : List.copyOf(fullForms);
         statWeights = statWeights == null ? StatWeights.BALANCED : statWeights;
         grows = grows == null ? java.util.Map.of() : java.util.Map.copyOf(grows);
         arsenal = arsenal == null ? List.of() : List.copyOf(arsenal);

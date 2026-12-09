@@ -270,9 +270,9 @@ public final class PlayerMenuScreen extends Screen {
         return loadoutTag().getCompound("forms").getCompound(editForm);
     }
 
-    /** Slots the player fills: all of them, or in a form all but the last (the form itself sits there). */
+    /** Slots the player fills: every one (step 2.10: forms go on V, never in a slot). */
     private int editableSlots() {
-        return editForm.isEmpty() ? allowedSlots() : Math.max(1, allowedSlots() - 1);
+        return allowedSlots();
     }
 
     private void switchLoadout(String formId) {
@@ -324,7 +324,6 @@ public final class PlayerMenuScreen extends Screen {
         if (draftDirty) return;
         if (!editForm.isEmpty()) {
             var inForm = list(formLoadout(), "active");
-            if (!inForm.isEmpty()) inForm.removeLast(); // the form itself, always last
             for (int i = 0; i < 4; i++) draft[i] = i < inForm.size() ? inForm.get(i) : null;
             return;
         }
@@ -346,7 +345,6 @@ public final class PlayerMenuScreen extends Screen {
     /** Client-side check before sending (the server checks again). */
     private String draftProblem() {
         var ids = draftIds();
-        if (ids.isEmpty()) return "Keep at least one move.";
         int sig = 0;
         for (String id : ids) {
             MoveDef m = MagicKits.def(id);
@@ -425,18 +423,6 @@ public final class PlayerMenuScreen extends Screen {
         for (int i = 0; i < 4; i++) {
             int sx = left + i * (sw + gap), sy = top2;
             boolean locked = i >= allowed;
-            if (editing != null && i == allowed - 1) {
-                // The form's own slot: casting it again lets the form go. Not editable.
-                g.fill(sx, sy, sx + sw, sy + sh, accent);
-                g.fill(sx + 1, sy + 1, sx + sw - 1, sy + sh - 1, 0xffefd9ae);
-                g.drawString(font, Integer.toString(i + 1), sx + 4, sy + 3, MUTED, false);
-                g.drawString(font, MenuLayout.fit(name(editing), sw - 16, font::width), sx + 14, sy + (compact ? 6 : 4), INK, false);
-                if (!compact)
-                    g.drawString(font, MenuLayout.fit("Form · lets go", sw - 16, font::width), sx + 14, sy + 13, MUTED, false);
-                if (mx >= sx && mx < sx + sw && my >= sy && my < sy + sh)
-                    tip = Component.literal(name(editing) + " stays in its slot: cast it again to let the form go.");
-                continue;
-            }
             boolean picked = i == pickedSlot;
             boolean hover = mx >= sx && mx < sx + sw && my >= sy && my < sy + sh;
             g.fill(sx, sy, sx + sw, sy + sh, picked ? accent : FRAME);
@@ -473,8 +459,8 @@ public final class PlayerMenuScreen extends Screen {
         var presets = loadoutTag().getList("presets", net.minecraft.nbt.Tag.TAG_LIST);
         int px = left;
         if (editing != null) {
-            g.drawString(font, MenuLayout.fit("This loadout casts while you are in " + name(editing)
-                    + ". Its own moves only work here.", room, font::width), px, cy + 2, MUTED, false);
+            g.drawString(font, MenuLayout.fit("Casts while you are in " + name(editing)
+                    + " (V transforms, V again lets go). Its own moves only work here.", room, font::width), px, cy + 2, MUTED, false);
         } else {
             g.drawString(font, "Presets", px, cy + 2, MUTED, false);
             px += font.width("Presets") + 6;
@@ -508,7 +494,12 @@ public final class PlayerMenuScreen extends Screen {
         // 3. Known moves (starters + learned), 2 columns, scroll with the wheel.
         var known = list(loadoutTag(), "known");
         if (known.isEmpty()) for (var m : school.starterDefs()) known.add(m.id());
-        var cardIds = editing == null ? known : list(formLoadout(), "choices");
+        // Step 2.10: full forms never take a slot (they live on V and in the Forms tab), so no card for them here.
+        var cardIds = new ArrayList<String>();
+        for (String id : editing == null ? known : list(formLoadout(), "choices")) {
+            MoveDef km = MagicKits.def(id);
+            if (km != null && !FormSlots.isFullForm(km)) cardIds.add(id);
+        }
         int cols = compact ? 1 : 2, cgap = 6, ch = 24;
         int cw = (room - cgap * (cols - 1)) / cols;
         int hintH = 11;
@@ -659,17 +650,13 @@ public final class PlayerMenuScreen extends Screen {
             MoveDef m = catalog.move(serverOptions.getString(i));
             if (m != null && !options.contains(m)) options.add(m);
         }
-        int slot = FormSlots.transformationSlot(catalog, school);
-        if (options.isEmpty() && slot > 0) options.add(catalog.starter(school.id, slot));
-        var unlocked = state().getCompound("forms").getList("unlocked", net.minecraft.nbt.Tag.TAG_STRING);
-        for (int i = 0; i < unlocked.size(); i++) {
-            MoveDef m = catalog.move(unlocked.getString(i));
-            if (FormSlots.isHeldForm(m) && school.id.equals(m.school()) && !options.contains(m) && !held.contains(m)) options.add(m);
-        }
         if (equippedId.isEmpty() && !options.isEmpty()) equippedId = options.getFirst().id();
         Component tip = null;
+        var full = SchoolMenu.fullForms(school);
         if (!options.isEmpty()) {
-            g.drawString(font, MenuLayout.fit("Transformation · one equipped at a time", room, font::width), left, cy, MUTED, false);
+            // Step 2.10 (Evan, Dec 9): a full transformation never takes a spell slot. Equip one; V takes it.
+            g.drawString(font, MenuLayout.fit("Full transformation · equip one, V transforms, V again lets go",
+                    room, font::width), left, cy, MUTED, false);
             cy += 11;
             for (var m : options) {
                 if (cy + 24 > bottom - 4) break;
@@ -677,17 +664,37 @@ public final class PlayerMenuScreen extends Screen {
                 formCard(g, m, left, cy, room, on ? "Equipped" : "Equip", on, mx, my,
                         on ? null : () -> ClientPayloads.intent("equip_form", m.id()));
                 cy += 27;
+                if (on && cy + 10 <= bottom - 4) {
+                    // Its own loadout, which the spell bar swaps to while you are in it (set in Techniques).
+                    var spells = new ArrayList<String>();
+                    for (String id : list(loadoutTag().getCompound("forms").getCompound(m.id()), "active")) {
+                        MoveDef sm = MagicKits.def(id);
+                        if (sm != null) spells.add(name(sm));
+                    }
+                    String line = "Its loadout: " + (spells.isEmpty() ? "your normal moves" : String.join(", ", spells))
+                            + " · change it in Techniques";
+                    g.drawString(font, MenuLayout.fit(line, room - 10, font::width), left + 8, cy - 1, INK, false);
+                    cy += 11;
+                }
             }
+        } else if (!full.isEmpty() && cy + 10 <= bottom - 4) {
+            g.drawString(font, MenuLayout.fit("Full transformation · opens at Prestige I, then V transforms (no spell slot)",
+                    room, font::width), left, cy, MUTED, false);
+            cy += 12;
         }
-        // Held forms that are not the transformation slot (Beast's Iron Bull) and attack-only forms stay moves.
-        List<MoveDef> moveForms = new ArrayList<>(attacks);
-        for (var m : held) if (!options.contains(m)) moveForms.add(m);
+        // Partial forms (Iron Bull, Satan Soul) and attack forms (Cat, Penguin) are spells in your slots.
+        List<MoveDef> moveForms = new ArrayList<>(held);
+        moveForms.addAll(attacks);
+        if (!moveForms.isEmpty() && cy + 34 <= bottom - 4) {
+            g.drawString(font, MenuLayout.fit("Partial forms · spells, cast from your slots", room, font::width),
+                    left, cy, MUTED, false);
+            cy += 11;
+        }
         for (var m : moveForms) {
             if (cy + 24 > bottom - 4) break;
-            formCard(g, m, left, cy, room, "In its slot", false, mx, my, null);
+            formCard(g, m, left, cy, room, "Spell slot", false, mx, my, null);
             cy += 27;
         }
-        var full = SchoolMenu.fullForms(school);
         int prestige = Math.max(0, state().getInt("prestige"));
         if (!full.isEmpty() && cy + 20 <= bottom - 4) {
             cy += 2;
@@ -734,7 +741,10 @@ public final class PlayerMenuScreen extends Screen {
         String name = Component.translatableWithFallback(m.translationKey(), m.title()).getString();
         boolean held = FormSlots.isHeldForm(m);
         double drain = held ? m.behavior().num("drain_per_sec", com.arcaneguilds.magic.Casting.FORM_DRAIN) : 0;
-        String kind = held ? "Partial form · drains " + com.arcaneguilds.magic.Power.shown(drain) + " Mana/s"
+        var formRole = com.arcaneguilds.magic.kit.MagicRole.of(m.behavior().text("role", null));
+        String kind = FormSlots.isFullForm(m) ? "Full form · drains " + com.arcaneguilds.magic.Power.shown(drain) + " Mana/s"
+                        + (formRole == com.arcaneguilds.magic.kit.MagicRole.NONE ? "" : " · " + formRole.label)
+                : held ? "Partial form · drains " + com.arcaneguilds.magic.Power.shown(drain) + " Mana/s"
                 : "Attack form · a strike, not a held form";
         int bw = font.width(button) + 14, bx = left + room - bw - 4, by = cy + 4;
         g.drawString(font, MenuLayout.fit(name, bx - left - 12, font::width), left + 8, cy + 3, INK, false);

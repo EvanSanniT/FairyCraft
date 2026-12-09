@@ -8,11 +8,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Step 2.5: a mage equips one transformation at a time (Evan, Dec 9). The loadout has at most one
- * transformation slot, the last carried move that is a held form (Satan Soul, Lizardman). What that
- * slot casts is the equipped transformation. Choices are the slot's own starter form plus held forms of
- * the same magic that were unlocked (step 2.11's switch fills that list; until then it is empty).
- * Attack-only forms (Cat, Penguin) are attacks, not transformations, and are never equipped.
+ * Step 2.10 (Evan, Dec 9): partial transformations (Iron Bull, Lizardman, Satan Soul's horns and wings) are
+ * spells in slots. FULL transformations (Full-Body Take Over: Beast Soul, Satan Soul's full body) never take a
+ * slot: the Forms tab equips one, V transforms into it (V again lets go), and while in it the spell bar
+ * shows that form's own loadout. A full form may carry its own role (tank, speed, attacker...).
  */
 public final class FormSlots {
     private FormSlots() {}
@@ -29,30 +28,35 @@ public final class FormSlots {
         return 0;
     }
 
-    /**
-     * The loadout slot (1-based) of the transformation: the last carried move that is a held form; 0 when
-     * the loadout carries none. With the starter loadout this is the starter rule above.
-     */
-    public static int transformationSlot(KitCatalog catalog, MagicData d) {
-        var active = LoadoutRules.active(catalog, d);
-        for (int i = active.size() - 1; i >= 0; i--) if (isHeldForm(active.get(i))) return i + 1;
-        return 0;
+    /** Step 2.10: a full transformation (behavior {@code "full": true}): equipped, taken with V, never slotted. */
+    public static boolean isFullForm(MoveDef m) {
+        return isHeldForm(m) && m.behavior().flag("full", false);
     }
 
-    /** The transformations this mage may equip, the carried form first. Empty when none is carried. */
+    /** The Prestige a full form needs ({@code "prestige"} in its behavior, at least I). */
+    public static int prestigeFor(MoveDef m) {
+        return Math.max(1, m.behavior().integer("prestige", 1));
+    }
+
+    /**
+     * The full transformations this mage may equip: their magic's {@code full_forms} whose Prestige they
+     * reached (the stand-in until each form's story quest exists), then unlocked and Arsenal-taught ones.
+     */
     public static List<MoveDef> equippable(KitCatalog catalog, MagicData d) {
         var out = new ArrayList<MoveDef>();
         if (d == null || d.school == null) return out;
-        var active = LoadoutRules.active(catalog, d);
-        int slot = transformationSlot(catalog, d);
-        if (slot == 0) return out;
-        out.add(active.get(slot - 1));
+        var school = catalog.schools().get(d.school.id);
+        if (school != null)
+            for (String id : school.fullForms()) {
+                MoveDef m = catalog.move(id);
+                if (isFullForm(m) && d.prestige() >= prestigeFor(m) && !out.contains(m)) out.add(m);
+            }
         var ids = new ArrayList<>(d.forms().unlocked());
-        // Step 2.9: forms that Arsenal entries unlock (a Take Over soul's partial form, its full form at Prestige I).
+        // Step 2.9: forms that Arsenal entries unlock (a soul's full form at Prestige I).
         for (String id : ArsenalRules.taughtForms(catalog, d)) if (!ids.contains(id)) ids.add(id);
         for (String id : ids) {
             MoveDef m = catalog.move(id);
-            if (isHeldForm(m) && d.school.id.equals(m.school()) && !out.contains(m) && !active.contains(m)) out.add(m);
+            if (isFullForm(m) && d.school.id.equals(m.school()) && !out.contains(m)) out.add(m);
         }
         return out;
     }

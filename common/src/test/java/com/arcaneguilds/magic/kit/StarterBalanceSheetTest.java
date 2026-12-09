@@ -63,7 +63,7 @@ class StarterBalanceSheetTest {
             }
         }
         assertEquals(23, School.values().length, "expected 23 Phase 1 + Step 2.1 starter schools");
-        assertEquals(92, defs.size(), "expected 92 move JSON files (46 starters + 46 pool moves)");
+        assertEquals(94, defs.size(), "expected 94 move JSON files (46 starters + 46 pool moves + 2 full forms)");
         // Step 2.7: this sheet covers starters only; pool moves have their own wave targets.
         java.util.Set<String> starterIds = new java.util.HashSet<>();
         try (var files = Files.list(root.resolve("schools"))) {

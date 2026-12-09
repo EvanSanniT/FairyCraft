@@ -99,7 +99,19 @@ public final class KitRules {
                 if (fm == null || !school.id().equals(fm.school())
                         || !"arcaneguilds:form".equals(fm.behavior().type()))
                     problems.add("Arsenal entry " + e.id() + " unlocks " + f + ", which is not a form of " + school.id());
+                else if (f.equals(e.fullForm()) != fm.behavior().flag("full", false))
+                    problems.add("Arsenal entry " + e.id() + ": " + f + (f.equals(e.fullForm())
+                            ? " is not a full transformation" : " is a full transformation; use full_form"));
             }
+        }
+        // Step 2.10: full transformations are held forms of this magic marked "full", never starters or pool.
+        for (String id : school.fullForms()) {
+            MoveDef fm = moves.get(id);
+            if (fm == null || !school.id().equals(fm.school()) || !"arcaneguilds:form".equals(fm.behavior().type())
+                    || !fm.behavior().flag("persist", true) || !fm.behavior().flag("full", false))
+                problems.add(id + " is listed in full_forms of " + school.id() + " but is not a full held form of it");
+            else if (school.starterMoves().contains(id) || school.poolMoves().contains(id))
+                problems.add(id + " is a full transformation; it can't also be a slot move");
         }
         if (rainbowCount > 1)
             problems.add(school.id() + " has " + rainbowCount + " rainbow moves; at most one signature move may be rainbow");
