@@ -113,6 +113,23 @@ public final class KitRules {
             else if (school.starterMoves().contains(id) || school.poolMoves().contains(id))
                 problems.add(id + " is a full transformation; it can't also be a slot move");
         }
+        // Step 2.11: a full-form spell ("form_only") names the form key of one of this magic's full
+        // transformations (its own list or an Arsenal soul's full form), and is never a starter.
+        var fullKeys = new java.util.HashSet<String>();
+        var fullIds = new ArrayList<String>(school.fullForms());
+        for (var e : school.arsenal()) if (!e.fullForm().isEmpty()) fullIds.add(e.fullForm());
+        for (String id : fullIds) {
+            MoveDef fm = moves.get(id);
+            if (fm != null) fullKeys.add(fm.form() != null && !fm.form().isEmpty() ? fm.form() : fm.id());
+        }
+        for (MoveDef m : moves.values()) {
+            if (!school.id().equals(m.school()) || !m.behavior().flag("form_only", false)) continue;
+            if (m.form() == null || !fullKeys.contains(m.form()))
+                problems.add(m.id() + " is a full-form spell but " + m.form() + " is not a full transformation of " + school.id());
+            if (school.starterMoves().contains(m.id()))
+                problems.add(m.id() + " is a full-form spell; it can't be a starter");
+            validateEngineFields(m, problems);
+        }
         if (rainbowCount > 1)
             problems.add(school.id() + " has " + rainbowCount + " rainbow moves; at most one signature move may be rainbow");
         return problems;

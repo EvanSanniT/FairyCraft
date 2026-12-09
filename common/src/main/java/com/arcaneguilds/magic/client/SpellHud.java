@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic.client;
 
+import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.client.fx.FxRenderTypes;
 import com.arcaneguilds.magic.client.fx.Materials;
@@ -89,7 +90,50 @@ final class SpellHud {
                         keys[i], now);
             }
         }
-        bar(g, x, y0 - 8, SLOT * cols + GAP * (cols - 1), mana, max, fx, now);
+        int blockW = SLOT * cols + GAP * (cols - 1);
+        bar(g, x, y0 - 8, blockW, mana, max, fx, now);
+        formFrame(g, x, y0, blockW, rows, mana, now);
+    }
+
+    /** Light enough to read on any background: the tint mixed 40% toward white. */
+    static int lighten(int rgb) {
+        int r = (rgb >> 16) & 0xFF, gr = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
+        r += (255 - r) * 2 / 5;
+        gr += (255 - gr) * 2 / 5;
+        b += (255 - b) * 2 / 5;
+        return 0xFF000000 | r << 16 | gr << 8 | b;
+    }
+
+    /** Seconds of the full form left at {@code drainPerSec}; 0 when not draining. */
+    static int secondsLeft(float mana, float drainPerSec) {
+        return drainPerSec <= 0 ? 0 : (int) Math.ceil(Math.max(0, mana) / drainPerSec);
+    }
+
+    /**
+     * Step 2.11 (Evan's pick 2): in a full transformation the spell bar gets a border in the form's colour,
+     * plus a thin bar and a seconds count for how long the Mana keeps the form up.
+     */
+    private static void formFrame(GuiGraphics g, int x, int y0, int w, int rows, float mana, long now) {
+        var st = ClientPayloads.state;
+        MoveDef form = MagicKits.def(st.getString("in_form"));
+        float drain = st.getFloat("form_drain");
+        if (form == null || drain <= 0) return;
+        int tint = lighten(form.fx().resolvedTint(now, MagicFx.school(form).primary));
+        int top = y0 - 16, bottom = y0 + rows * SLOT + (rows - 1) * (GAP + 3) + 2;
+        int l = x - 4, r = x + w + 4;
+        g.fill(l, top, r, top + 1, tint);
+        g.fill(l, bottom, r, bottom + 1, tint);
+        g.fill(l, top, l + 1, bottom + 1, tint);
+        g.fill(r - 1, top, r, bottom + 1, tint);
+        int secs = secondsLeft(mana, drain);
+        // The bar empties over the first minute shown; at 10 s or less it pulses red.
+        float frac = Math.clamp(secs / 60f, 0f, 1f);
+        boolean low = secs <= 10 && (now & 8) == 0;
+        g.fill(x, y0 - 13, x + w, y0 - 11, 0xC0161220);
+        g.fill(x, y0 - 13, x + (int) (w * frac), y0 - 11, low ? 0xFFE04A4A : tint);
+        var f = Minecraft.getInstance().font;
+        String label = secs + "s";
+        g.drawString(f, label, r - f.width(label) - 1, top - 9, low ? 0xFFE04A4A : tint, true);
     }
 
     static final int MAX = 4;

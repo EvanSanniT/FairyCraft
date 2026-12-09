@@ -1,0 +1,75 @@
+package com.arcaneguilds.neoforge.test;
+
+import com.arcaneguilds.core.network.ModNetwork;
+import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.magic.Casting;
+import com.arcaneguilds.magic.MagicKits;
+import com.arcaneguilds.magic.Power;
+import com.arcaneguilds.magic.School;
+import com.arcaneguilds.magic.progress.XpCurve;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** Step 2.11: full forms arrive with a shockwave, Beast Soul grows the mage, and running dry exhausts. */
+@GameTestHolder("arcaneguilds")
+@PrefixGameTestTemplate(false)
+public class Step211Tests {
+    static final String BEAST_FULL = "arcaneguilds:beast_soul_full", RAMPAGE = "arcaneguilds:beast_soul_rampage";
+
+    private static ServerPlayer mage(GameTestHelper h, School s, int level, int prestige) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 2, 2))));
+        p.setNoGravity(true);
+        var d = PlayerStore.INSTANCE.magic(p);
+        d.bind(s, 0);
+        d.setProgress(level, XpCurve.xpForLevel(level, prestige, MagicKits.progression()), prestige);
+        Power.syncAttributes(p);
+        ModNetwork.claim(p);
+        return p;
+    }
+
+    @GameTest(template = "empty", batch = "step211", timeoutTicks = 80)
+    public static void theEntranceShockwavePushesEnemiesBack(GameTestHelper h) {
+        var p = mage(h, School.BEAST, 20, 1);
+        var zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(4, 2, 2));
+        var far = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(2, 2, 7));
+        h.runAfterDelay(2, () -> {
+            int pushed = Casting.entrance(p, MagicKits.def(BEAST_FULL));
+            h.assertTrue(pushed == 1, "Only the zombie in reach is pushed, got " + pushed);
+            Vec3 away = zombie.position().subtract(p.position());
+            h.assertTrue(zombie.getDeltaMovement().x * away.x + zombie.getDeltaMovement().z * away.z > 0,
+                    "Pushed away from the mage");
+            h.assertTrue(far.getDeltaMovement().horizontalDistanceSqr() < 1e-6, "The far zombie stays put");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step211", timeoutTicks = 120)
+    public static void beastSoulGrowsTheMageAndRunningDryExhausts(GameTestHelper h) {
+        var p = mage(h, School.BEAST, 20, 1);
+        var d = PlayerStore.INSTANCE.magic(p);
+        Casting.input(p, "exit"); // V
+        h.runAfterDelay(MagicKits.def(BEAST_FULL).windupTicks() + 2, () -> {
+            h.assertTrue(Casting.inForm(p, BEAST_FULL), "V took Beast Soul");
+            h.assertTrue(Math.abs(p.getAttributeValue(Attributes.SCALE) - 1.2) < 1e-6,
+                    "Beast Soul makes the mage a fifth bigger, got " + p.getAttributeValue(Attributes.SCALE));
+            h.assertTrue(Casting.slotDef(p, d, 1).id().equals(RAMPAGE), "Rampage leads the form's bar");
+            d.drain(d.mana() - 0.1f, p.server.overworld().getGameTime());
+            h.runAfterDelay(5, () -> {
+                h.assertFalse(Casting.hasForm(p), "Out of Mana: the form fades");
+                h.assertTrue(p.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "And the mage is exhausted");
+                h.assertTrue(Math.abs(p.getAttributeValue(Attributes.SCALE) - 1.0) < 1e-6, "Back to normal size");
+                h.succeed();
+            });
+        });
+    }
+}

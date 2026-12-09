@@ -310,6 +310,40 @@ public final class Casting {
     private static final Slot<List<Landing>> landings = new Slot<>(s -> s.landings, (s, v) -> s.landings = v);
 
     public static final float FORM_DRAIN = 4;
+    /** Step 2.11 pick 5: Slowness II after a full form runs out of Mana (3 s). */
+    public static final int EXHAUST_TICKS = 60;
+    /** Step 2.11 pick 1: how far the full-form entrance shockwave pushes enemies, and how hard. */
+    public static final double ENTRANCE_RADIUS = 4.0, ENTRANCE_PUSH = 1.1;
+    private static final net.minecraft.resources.ResourceLocation FORM_SCALE_ID =
+            com.arcaneguilds.core.ArcaneGuilds.id("form_scale");
+
+    /** Step 2.11 pick 3: a form's {@code "scale"} (Beast Soul 1.2) grows the mage while it lasts; 1 resets. */
+    static void setFormScale(ServerPlayer p, double scale) {
+        var attr = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
+        if (attr == null) return;
+        attr.removeModifier(FORM_SCALE_ID);
+        if (Math.abs(scale - 1.0) > 1e-3)
+            attr.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(FORM_SCALE_ID,
+                    scale - 1.0, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+    }
+
+    /**
+     * Step 2.11 pick 1: entering a full form sends out a shockwave that pushes nearby enemies back (no damage,
+     * never terrain) and shows the burst to everyone around.
+     */
+    public static int entrance(ServerPlayer p, MoveDef form) {
+        Vec3 at = p.position();
+        int pushed = 0;
+        for (LivingEntity e : p.level().getEntitiesOfClass(LivingEntity.class,
+                new AABB(at, at).inflate(ENTRANCE_RADIUS))) {
+            if (e == p || !enemy(p, e) || e.distanceToSqr(at) > ENTRANCE_RADIUS * ENTRANCE_RADIUS) continue;
+            e.knockback(ENTRANCE_PUSH, at.x - e.getX(), at.z - e.getZ());
+            e.hurtMarked = true;
+            pushed++;
+        }
+        fx(p, form, "hit", at.add(0, .1, 0), at.add(0, 1.1, 0), 14, ENTRANCE_RADIUS);
+        return pushed;
+    }
     public static final float SHIELD_DRAIN = 0, SHIELD_HIT_COST = 0;
     public static final int SHIELD_HIT_LIMIT = 2;
     public static final double SHOT_SPEED = 2.0;
@@ -963,6 +997,8 @@ public final class Casting {
                 var md = state(p);
                 md.formRole = FormSlots.isFullForm(m)
                         ? com.arcaneguilds.magic.kit.MagicRole.of(m.behavior().text("role", null)) : null;
+                setFormScale(p, m.behavior().num("scale", 1.0));
+                if (FormSlots.isFullForm(m)) entrance(p, m);
                 Power.syncAttributes(p);
                 ModNetwork.sync(p);
             }
@@ -1426,8 +1462,13 @@ public final class Casting {
             var d = state(p);
             float drain = (float) f.move.behavior().num("drain_per_sec", FORM_DRAIN);
             if (!d.drain(drain / 20f, time)) {
+                boolean full = FormSlots.isFullForm(f.move);
                 endForm(p);
-                hint(p, "Out of Mana: the transformation fades.");
+                if (full) {
+                    // Step 2.11 pick 5: riding a full form to empty leaves the mage exhausted for a moment.
+                    p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, EXHAUST_TICKS, 1));
+                    hint(p, "Out of Mana: the transformation fades and you are exhausted.");
+                } else hint(p, "Out of Mana: the transformation fades.");
                 ModNetwork.sync(p);
             } else if (time % 10 == 0) ModNetwork.sync(p);
         }
@@ -1782,6 +1823,7 @@ public final class Casting {
         if (f != null) {
             fx(p, f.move, "end", p.position(), p.position(), 2, 1);
             state(p).formRole = null;
+            setFormScale(p, 1.0);
             Power.syncAttributes(p);
             ModNetwork.sync(p); // Step 2.9: back to the normal loadout
         }
