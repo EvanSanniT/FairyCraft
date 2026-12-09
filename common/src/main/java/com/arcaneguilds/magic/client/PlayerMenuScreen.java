@@ -211,8 +211,7 @@ public final class PlayerMenuScreen extends Screen {
             String role = MagicChoiceScreen.role(m);
             g.drawString(font, MenuLayout.fit(name, room - 16 - font.width(role) - 8, font::width), left + 8, cy + 4, INK, false);
             g.drawString(font, role, left + room - 6 - font.width(role), cy + 4, MUTED, false);
-            String meta = MagicChoiceScreen.moveDamageLabel(m) + " · " + m.cost() + " Ethernano · "
-                    + m.cooldownTicks() + " ticks";
+            String meta = meta(m);
             g.drawString(font, MenuLayout.fit(meta, room - 14, font::width), left + 8, cy + 16, MUTED, false);
             if (hover) tip = Component.literal(name + ": " + meta);
             cy += 32;
@@ -311,6 +310,15 @@ public final class PlayerMenuScreen extends Screen {
             cy += 10;
         }
         return null;
+    }
+
+    /** "14 dmg · 8 Ethernano · 1 s cooldown"; forms say "Form" instead of a damage number. */
+    static String meta(MoveDef m) {
+        boolean form = KnownBehaviors.FORM.equals(m.behavior().type()) && m.damage() <= 0;
+        String head = form ? "Form" : MagicChoiceScreen.moveDamageLabel(m);
+        int cd = m.cooldownTicks();
+        String tail = cd <= 0 ? "no cooldown" : PersonalBests.format(cd / 20.0) + " s cooldown";
+        return head + " · " + m.cost() + " Ethernano · " + tail;
     }
 
     // ---------------------------------------------------------------- drawing helpers

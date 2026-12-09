@@ -403,14 +403,18 @@ final class AutoBench {
     /** A level-63 Demon mage with some records and unclaimed gear, so every tab has content. */
     private static void menuState(Minecraft mc) {
         var st = ClientPayloads.state.copy();
-        if (com.arcaneguilds.magic.School.find(st.getString("school")) == null) {
-            st.putString("school", com.arcaneguilds.magic.School.DEMON.id);
-            st.putInt("level", 63);
-            st.putInt("prestige", 2);
-            st.putFloat("xp_frac", 0.65f);
-            st.putFloat("mana", 38f);
-            st.putFloat("max", 120f);
-        }
+        var demon = com.arcaneguilds.magic.School.DEMON;
+        st.putString("school", demon.id);
+        st.putInt("level", 63);
+        st.putInt("prestige", 2);
+        st.putFloat("xp_frac", 0.65f);
+        var auto = com.arcaneguilds.magic.progress.Stats.allocateAuto(
+                63, com.arcaneguilds.magic.progress.Stats.weightsFor(demon), com.arcaneguilds.magic.MagicKits.stats());
+        var statsTag = new net.minecraft.nbt.CompoundTag();
+        for (var e : auto.entrySet()) statsTag.putInt(e.getKey().id, e.getValue());
+        st.put("stats", statsTag);
+        st.putFloat("mana", 38f);
+        st.putFloat("max", 128f);
         var records = new net.minecraft.nbt.CompoundTag();
         records.putFloat("biggest_hit", 168f);
         records.putFloat("strongest_struggle", 46.5f);

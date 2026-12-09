@@ -197,7 +197,7 @@ public final class ClientEvents {
         int prestige = Math.max(0, s.getInt("prestige"));
         var rank = com.arcaneguilds.magic.progress.MageRank.forLevel(lv);
         float xpFrac = Math.clamp(s.getFloat("xp_frac"), 0f, 1f);
-        String action = "Open Ledger [" + glyph(LEDGER) + "]";
+        String action = (school == null ? "Open Ledger [" : "Open Menu [") + glyph(LEDGER) + "]";
         long since = mc.level.getGameTime() - ClientPayloads.syncedAt;
         MoveDef[] slots = new MoveDef[2];
         int[] cds = new int[2], totals = new int[2], costs = new int[2];
@@ -277,7 +277,8 @@ public final class ClientEvents {
         g.fill(x + 6, y + 15, x + 15, y + 25, 0xff1d1514);
         g.fill(x + 7, y + 16, x + 14, y + 24, (rank.color & 0xFFFFFF) | 0x44000000);
         g.drawString(f, rank.letter, x + 8, y + 16, rank.color, false);
-        g.drawString(f, rankBadge + "   " + jewelText, x + 18, y + 16, rank.color);
+        // Light ink: rank D's dark colour was hard to read on the box; the chip keeps the rank colour.
+        g.drawString(f, rankBadge + "   " + jewelText, x + 18, y + 16, 0xfff3e8cc, false);
         g.fill(x + 6, y + 26, x + w - 6, y + 28, 0x90454950);
         g.fill(x + 6, y + 26, x + 6 + (int) ((w - 12) * xpFrac), y + 28, rank.color);
 
