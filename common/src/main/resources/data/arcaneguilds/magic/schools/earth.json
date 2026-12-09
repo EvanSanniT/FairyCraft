@@ -1,6 +1,7 @@
 {
   "path": "caster",
   "lost_magic": false,
+  "role": "tank",
   "starter_moves": [
     "arcaneguilds:iron_rock_spikes",
     "arcaneguilds:iron_rock_wall"

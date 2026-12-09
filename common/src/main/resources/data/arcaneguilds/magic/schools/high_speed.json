@@ -1,6 +1,7 @@
 {
   "path": "misc",
   "lost_magic": false,
+  "role": "speed",
   "starter_moves": [
     "arcaneguilds:falcon_heavenward",
     "arcaneguilds:high_speed_rush"

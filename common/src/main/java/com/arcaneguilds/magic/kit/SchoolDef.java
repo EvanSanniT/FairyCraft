@@ -16,10 +16,17 @@ import java.util.List;
  * @param grows        step 2.7 moves that grow: pool move id -> the move it grows from (learned when the
  *                     parent reaches {@code com.arcaneguilds.magic.MoveGrowth#GROW_AT} mastery stars)
  * @param arsenal      step 2.7 Arsenal shelf entries this magic can collect
+ * @param role         step 2.8 fighting role (attacker, tank, speed, control, support)
  */
 public record SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
                         List<String> poolMoves, StatWeights statWeights, java.util.Map<String, String> grows,
-                        List<ArsenalEntry> arsenal) {
+                        List<ArsenalEntry> arsenal, MagicRole role) {
+    public SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
+                     List<String> poolMoves, StatWeights statWeights, java.util.Map<String, String> grows,
+                     List<ArsenalEntry> arsenal) {
+        this(id, path, lostMagic, starterMoves, legacyKit, poolMoves, statWeights, grows, arsenal, MagicRole.NONE);
+    }
+
     public SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
                      List<String> poolMoves, StatWeights statWeights) {
         this(id, path, lostMagic, starterMoves, legacyKit, poolMoves, statWeights, java.util.Map.of(), List.of());
@@ -53,5 +60,6 @@ public record SchoolDef(String id, Path path, boolean lostMagic, List<String> st
         statWeights = statWeights == null ? StatWeights.BALANCED : statWeights;
         grows = grows == null ? java.util.Map.of() : java.util.Map.copyOf(grows);
         arsenal = arsenal == null ? List.of() : List.copyOf(arsenal);
+        role = role == null ? MagicRole.NONE : role;
     }
 }

@@ -213,10 +213,20 @@ public final class PlayerMenuScreen extends Screen {
         }
         int y2 = sy0 + 4 * 12 + 6;
         String hp = minecraft != null && minecraft.player != null
-                ? "Health " + Math.round(minecraft.player.getHealth()) + " / " + Math.round(minecraft.player.getMaxHealth())
+                ? "Health " + com.arcaneguilds.magic.Power.shown(Math.ceil(minecraft.player.getHealth()))
+                        + " / " + com.arcaneguilds.magic.Power.shown(minecraft.player.getMaxHealth())
                 : "";
-        String mana = "Mana " + (int) s.getFloat("mana") + " / " + (int) s.getFloat("max");
+        String mana = "Mana " + com.arcaneguilds.magic.Power.shown((int) s.getFloat("mana"))
+                + " / " + com.arcaneguilds.magic.Power.shown((int) s.getFloat("max"));
         String clashes = "Clashes won " + s.getInt("clashes_won");
+        // Step 2.8: the magic's role and its small edge, in the role colour.
+        var role = com.arcaneguilds.magic.MagicKits.role(school.id);
+        if (role != com.arcaneguilds.magic.kit.MagicRole.NONE && y2 + 9 <= bottom - 4) {
+            String roleLine = MenuLayout.fit(role.label + " · " + role.edge, room - 9, font::width);
+            statDot(g, left, y2 + 1, 0xff000000 | role.colour);
+            g.drawString(font, roleLine, left + 9, y2, INK, false);
+            y2 += 11;
+        }
         for (String line : new String[] {hp, mana, clashes}) {
             if (line.isEmpty() || y2 + 9 > bottom - 4) continue;
             g.drawString(font, MenuLayout.fit(line, room, font::width), left, y2, MUTED, false);
@@ -427,9 +437,23 @@ public final class PlayerMenuScreen extends Screen {
                 g.drawString(font, marks, kx + 8, ky + 13, 0xffb8860b, false);
                 starW = font.width(marks) + 4;
             }
-            g.drawString(font, MenuLayout.fit(line, cw - 14 - starW, font::width), kx + 8 + starW, ky + 13, MUTED, false);
+            // Step 2.8 (Evan's pick 5): the move this one grows into, with a bar to the growing star.
+            String child = growChild(m, known);
+            int arrowW = 0;
+            if (child != null) {
+                String arrow = "→ " + child;
+                arrow = MenuLayout.fit(arrow, Math.max(30, (cw - 14 - starW) / 2), font::width);
+                arrowW = font.width(arrow) + 6;
+                g.drawString(font, arrow, kx + cw - 5 - font.width(arrow), ky + 13, accent, false);
+                int need = com.arcaneguilds.magic.progress.Mastery.STAR_USES[
+                        com.arcaneguilds.magic.MoveGrowth.growsAt(MagicKits.active(), m.id()) - 1];
+                int bx0 = kx + 8, bx1 = kx + cw - 5;
+                g.fill(bx0, ky + ch - 3, bx1, ky + ch - 2, 0xffc9ad7c);
+                g.fill(bx0, ky + ch - 3, bx0 + (int) ((bx1 - bx0) * Math.min(1.0, uses / (double) need)), ky + ch - 2, accent);
+            }
+            g.drawString(font, MenuLayout.fit(line, cw - 14 - starW - arrowW, font::width), kx + 8 + starW, ky + 13, MUTED, false);
             int next = com.arcaneguilds.magic.progress.Mastery.toNext(uses);
-            String grow = growHint(m, stars);
+            String grow = growHint(m, uses, child);
             if (hover) tip = Component.literal(name + ": " + line + " · " + uses + (uses == 1 ? " use" : " uses")
                     + (next > 0 ? ", " + next + " to the next star" : ", fully mastered") + (grow.isEmpty() ? "" : " · " + grow));
             final String id = m.id();
@@ -462,11 +486,25 @@ public final class PlayerMenuScreen extends Screen {
         return tip;
     }
 
-    /** "Grows at ★2" on a move another one grows from, once it has a star (never names the child). */
-    private static String growHint(MoveDef m, int stars) {
-        if (stars <= 0) return "";
+    /** Step 2.8: the not-yet-learned move that {@code m} grows into (its display name), or null. */
+    private static String growChild(MoveDef m, List<String> known) {
+        var catalog = MagicKits.active();
+        if (com.arcaneguilds.magic.MoveGrowth.growsAt(catalog, m.id()) <= 0) return null;
+        for (String c : com.arcaneguilds.magic.MoveGrowth.children(catalog, m.id())) {
+            if (known.contains(c)) continue;
+            MoveDef cd = MagicKits.def(c);
+            if (cd != null) return Component.translatableWithFallback(cd.translationKey(), cd.title()).getString();
+        }
+        return null;
+    }
+
+    /** "Grows into Lance at ★★ (150 uses to go)" for the tooltip, or "" when nothing is left to grow. */
+    private static String growHint(MoveDef m, int uses, String child) {
+        if (child == null) return "";
         int at = com.arcaneguilds.magic.MoveGrowth.growsAt(MagicKits.active(), m.id());
-        return at > stars ? "Grows at " + com.arcaneguilds.magic.progress.Mastery.marks(at) : "";
+        int left = Math.max(0, com.arcaneguilds.magic.progress.Mastery.STAR_USES[at - 1] - uses);
+        return "Grows into " + child + " at " + com.arcaneguilds.magic.progress.Mastery.marks(at)
+                + (left > 0 ? " (" + left + (left == 1 ? " use" : " uses") + " to go)" : "");
     }
 
     static String learnLine(int left) {
@@ -575,7 +613,7 @@ public final class PlayerMenuScreen extends Screen {
         String name = Component.translatableWithFallback(m.translationKey(), m.title()).getString();
         boolean held = FormSlots.isHeldForm(m);
         double drain = held ? m.behavior().num("drain_per_sec", com.arcaneguilds.magic.Casting.FORM_DRAIN) : 0;
-        String kind = held ? "Partial form · drains " + PersonalBests.format(drain) + " Mana/s"
+        String kind = held ? "Partial form · drains " + com.arcaneguilds.magic.Power.shown(drain) + " Mana/s"
                 : "Attack form · a strike, not a held form";
         int bw = font.width(button) + 14, bx = left + room - bw - 4, by = cy + 4;
         g.drawString(font, MenuLayout.fit(name, bx - left - 12, font::width), left + 8, cy + 3, INK, false);
@@ -691,7 +729,7 @@ public final class PlayerMenuScreen extends Screen {
         var r = state().getCompound("records");
         var s = state();
         String[][] rows = {
-            {PersonalBests.Kind.BIGGEST_HIT.label, PersonalBests.format(r.getFloat("biggest_hit"))},
+            {PersonalBests.Kind.BIGGEST_HIT.label, com.arcaneguilds.magic.Power.shown(r.getFloat("biggest_hit"))},
             {PersonalBests.Kind.STRONGEST_STRUGGLE.label, PersonalBests.format(r.getFloat("strongest_struggle"))},
             {PersonalBests.Kind.CLASHES_MINUTE.label, Integer.toString(r.getInt("most_clashes_minute"))},
             {PersonalBests.Kind.BOSSES.label, Integer.toString(r.getInt("bosses_defeated"))},
@@ -726,7 +764,7 @@ public final class PlayerMenuScreen extends Screen {
         String head = form ? "Form" : MagicChoiceScreen.moveDamageLabel(m);
         int cd = m.cooldownTicks();
         String tail = cd <= 0 ? "no cooldown" : PersonalBests.format(cd / 20.0) + " s cooldown";
-        return head + " · " + cost + " Mana · " + tail;
+        return head + " · " + com.arcaneguilds.magic.Power.shown(cost) + " Mana · " + tail;
     }
 
     @Override

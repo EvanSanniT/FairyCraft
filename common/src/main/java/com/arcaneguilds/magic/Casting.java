@@ -1025,8 +1025,11 @@ public final class Casting {
 
     private static boolean hitRaw(ServerPlayer p, MoveDef m, LivingEntity e, float damage, long castStamp, float spellMult) {
         // Step 2.7: mastery stars add 4% damage each.
+        var role = MagicKits.role(state(p));
+        float roleMult = role == com.arcaneguilds.magic.kit.MagicRole.ATTACKER
+                ? com.arcaneguilds.magic.kit.MagicRole.ATTACK_BONUS : 1.0f;
         float finalDamage = Power.applySpellScale(spellMult, e,
-                damage * com.arcaneguilds.magic.progress.Mastery.damageMultiplier(state(p), m));
+                damage * roleMult * com.arcaneguilds.magic.progress.Mastery.damageMultiplier(state(p), m));
         boolean bonus = Power.isNonBossMonster(e) && Power.config().monsterBonus() > 1.0;
         float hpBefore = e.getHealth();
         boolean accepted = finalDamage > 0 && e.hurt(p.damageSources().indirectMagic(p, p), finalDamage);
@@ -1042,6 +1045,11 @@ public final class Casting {
         if (accepted) {
             float dealt = !e.isDeadOrDying() && hpBefore - e.getHealth() > 0.05f ? hpBefore - e.getHealth() : finalDamage;
             hitFx(p, m, body(e), dealt, bonus, false);
+            // Step 2.8: Control magics slow whatever their spells hit for half a second.
+            if (role == com.arcaneguilds.magic.kit.MagicRole.CONTROL && e.isAlive())
+                e.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN,
+                        com.arcaneguilds.magic.kit.MagicRole.CONTROL_SLOW_TICKS, 0), p);
             if (PracticeArena.isDummy(e)) PracticeArena.recordDummyHit(p, e, dealt);
             com.arcaneguilds.magic.progress.Progression.awardSpellHit(p, castStamp, e);
             com.arcaneguilds.magic.progress.PersonalBests.onHit(p, dealt);

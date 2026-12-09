@@ -244,7 +244,8 @@ public final class ClientEvents {
                 .copy().withStyle(net.minecraft.ChatFormatting.BOLD);
         String rankBadge = com.arcaneguilds.magic.progress.MageRank.formatLabel(lv, prestige);
         String jewelText = s.getInt("jewel") + " Jewel";
-        String hpText = "HP " + Math.round(mc.player.getHealth()) + " / " + Math.round(mc.player.getMaxHealth());
+        String hpText = "HP " + com.arcaneguilds.magic.Power.shown(Math.ceil(mc.player.getHealth()))
+                + " / " + com.arcaneguilds.magic.Power.shown(mc.player.getMaxHealth());
         // Evan (Dec 9): stats live in the K menu, and Mana already shows above the spell slots, so the side
         // box keeps rank, HP and Jewel only.
         int lvlW = 12 + f.width(rankBadge);

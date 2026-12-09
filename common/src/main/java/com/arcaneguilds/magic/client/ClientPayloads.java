@@ -92,7 +92,9 @@ public final class ClientPayloads {
         if (mc.level == null || mc.player == null || mc.player.getId() != t.getInt("owner")) return;
         float value = t.getFloat("value");
         markNewBest(mc.level.getGameTime() + NEW_BEST_TICKS,
-                "NEW BEST · " + t.getString("label") + " " + com.arcaneguilds.magic.progress.PersonalBests.format(value));
+                "NEW BEST · " + t.getString("label") + " " + ("BIGGEST_HIT".equals(t.getString("kind"))
+                        ? com.arcaneguilds.magic.Power.shown(value)
+                        : com.arcaneguilds.magic.progress.PersonalBests.format(value)));
         // Keep an open menu current without waiting for the next state sync.
         String key = switch (t.getString("kind")) {
             case "BIGGEST_HIT" -> "biggest_hit";

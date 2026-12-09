@@ -97,6 +97,23 @@ public final class MagicChoiceScreen extends Screen {
         change(compact ? Page.DETAILS : Page.BROWSE);
     }
 
+    /** Step 2.8: a small role chip ("Attacker") right-aligned at {@code right}; its edge shows in the tooltip line. */
+    private void roleChip(GuiGraphics g, School school, int right, int y) {
+        var role = com.arcaneguilds.magic.MagicKits.role(school.id);
+        if (role == com.arcaneguilds.magic.kit.MagicRole.NONE) return;
+        int tw = font.width(role.label);
+        int x0 = right - tw - 8;
+        g.fill(x0, y - 1, right, y + 10, 0xff000000 | role.colour);
+        g.fill(x0 + 1, y, right - 1, y + 9, 0xff2b1d12);
+        g.drawString(font, role.label, x0 + 4, y + 1, 0xff000000 | role.colour, false);
+    }
+
+    /** Step 2.8: " Attacker: hits harder ..." appended to a school's help line. */
+    static String roleEdge(School school) {
+        var role = com.arcaneguilds.magic.MagicKits.role(school.id);
+        return role == com.arcaneguilds.magic.kit.MagicRole.NONE ? "" : " " + role.label + ": " + role.edge;
+    }
+
     static String path(School.Path p) {
         return switch (p) {
             case CASTER -> "Caster";
@@ -141,6 +158,8 @@ public final class MagicChoiceScreen extends Screen {
                 };
         return Component.literal(
                 path(school.path)
+                        + ". "
+                        + com.arcaneguilds.magic.MagicKits.role(school.id).label
                         + ". "
                         + school.title().getString()
                         + ". "
@@ -473,6 +492,7 @@ public final class MagicChoiceScreen extends Screen {
                     big(g, school.title().getString(), left, top, false);
                     g.drawString(font, path(school.path) + " magic, as used by " + school.character,
                             left, top + (compact ? 14 : 16), MUTED, false);
+                    roleChip(g, school, px1 - 8, top);
                     int ty = top + (compact ? 25 : 30);
                     g.fill(left, ty, px1 - 8, ty + 1, FRAME);
                     ty += compact ? 3 : 5;
@@ -489,7 +509,7 @@ public final class MagicChoiceScreen extends Screen {
                         g.fill(left + 2, ty + 2, left + 4, ty + rowH - 2, ACCENT);
                         g.drawString(font, Component.translatableWithFallback(move.translationKey(), move.title()),
                                 left + 8, ty + (compact ? 2 : 3), INK, false);
-                        String r = stats ? move.cost() + " Mana, " + move.cooldownTicks() + " ticks" : role(move);
+                        String r = stats ? com.arcaneguilds.magic.Power.shown(move.cost()) + " Mana, " + move.cooldownTicks() + " ticks" : role(move);
                         g.drawString(font, r, px1 - 12 - font.width(r), ty + (compact ? 2 : 3), MUTED, false);
                         if (rowHover && hoveredMove == null) {
                             hoveredMove = move;
@@ -504,7 +524,7 @@ public final class MagicChoiceScreen extends Screen {
                     int availH = bottomLimit - (ty + 2);
                     int chartRadius = availH >= 64 ? 23 : (availH >= 48 ? 17 : (availH >= 34 ? 12 : 0));
                     int textWide = chartRadius > 0 ? Math.max(80, wide - (chartRadius * 2 + 34)) : wide;
-                    int afterHelp = lines(g, school.help, left, ty + (compact ? 2 : 4), textWide, INK, false);
+                    int afterHelp = lines(g, school.help + roleEdge(school), left, ty + (compact ? 2 : 4), textWide, INK, false);
                     if (chartRadius > 0) {
                         int chartCx = px1 - 12 - chartRadius - 12;
                         int chartCy = (ty + 2 + bottomLimit) / 2;
@@ -536,7 +556,7 @@ public final class MagicChoiceScreen extends Screen {
             float partial) {
         String title = Component.translatableWithFallback(move.translationKey(), move.title()).getString();
         String roleLabel = role(move);
-        String meta = moveDamageLabel(move) + " · " + move.cost() + " Mana · " + move.cooldownTicks() + "t";
+        String meta = moveDamageLabel(move) + " · " + com.arcaneguilds.magic.Power.shown(move.cost()) + " Mana · " + move.cooldownTicks() + "t";
         int panelW = 48, panelH = 34, panelGap = 3;
         int stripW = panelW * 3 + panelGap * 2;
         int cardW = Math.min(width - 8, Math.max(stripW + 12,
@@ -578,7 +598,9 @@ public final class MagicChoiceScreen extends Screen {
     static String moveDamageLabel(com.arcaneguilds.magic.kit.MoveDef d) {
         if (d.damage() <= 0) return "Defense";
         var b = d.behavior();
-        int perHit = (int) Math.round(d.damage());
+        // Step 2.8: shown x display_scale (12 reads 120).
+        int scale = com.arcaneguilds.magic.Power.config().displayScale();
+        int perHit = (int) Math.round(d.damage() * scale);
         return switch (b.type()) {
             case com.arcaneguilds.magic.kit.KnownBehaviors.BIND -> {
                 int dur = Math.max(1, b.integer("duration_ticks", 20));
@@ -595,7 +617,7 @@ public final class MagicChoiceScreen extends Screen {
                 yield hits > 1 ? (perHit * hits) + " dmg (" + perHit + "x" + hits + ")" : perHit + " dmg";
             }
             case com.arcaneguilds.magic.kit.KnownBehaviors.LANE -> {
-                int follow = (int) Math.round(b.num("follow_up_damage", 0));
+                int follow = (int) Math.round(b.num("follow_up_damage", 0) * scale);
                 yield follow > 0 ? (perHit + follow) + " dmg (" + perHit + "+" + follow + ")" : perHit + " dmg";
             }
             default -> perHit + " dmg";

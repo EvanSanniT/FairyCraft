@@ -1,6 +1,7 @@
 {
   "path": "misc",
   "lost_magic": false,
+  "role": "support",
   "starter_moves": [
     "arcaneguilds:maguilty_sodom",
     "arcaneguilds:maguilty_rays"
@@ -17,9 +18,9 @@
     "strength": 0.05,
     "health": 0.15,
     "defense": 0.1,
-    "ethernano": 0.2,
-    "magic_power": 0.25,
-    "focus": 0.2,
+    "ethernano": 0.25,
+    "magic_power": 0.15,
+    "focus": 0.25,
     "speed": 0.05
   }
 }

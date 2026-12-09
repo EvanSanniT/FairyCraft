@@ -1,6 +1,7 @@
 {
   "path": "transformation",
   "lost_magic": false,
+  "role": "attacker",
   "starter_moves": [
     "arcaneguilds:soul_extinctor",
     "arcaneguilds:satan_soul"

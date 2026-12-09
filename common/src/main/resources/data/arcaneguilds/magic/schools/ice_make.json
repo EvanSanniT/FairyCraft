@@ -1,6 +1,7 @@
 {
   "path": "caster",
   "lost_magic": false,
+  "role": "attacker",
   "starter_moves": [
     "arcaneguilds:ice_make_eagle",
     "arcaneguilds:ice_make_shield"
@@ -30,9 +31,9 @@
   "stat_weights": {
     "strength": 0.05,
     "health": 0.1,
-    "defense": 0.2,
+    "defense": 0.15,
     "ethernano": 0.15,
-    "magic_power": 0.25,
+    "magic_power": 0.3,
     "focus": 0.15,
     "speed": 0.1
   }

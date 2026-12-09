@@ -1,6 +1,7 @@
 {
   "path": "misc",
   "lost_magic": false,
+  "role": "tank",
   "starter_moves": [
     "arcaneguilds:giant_fist",
     "arcaneguilds:giant_stomp"

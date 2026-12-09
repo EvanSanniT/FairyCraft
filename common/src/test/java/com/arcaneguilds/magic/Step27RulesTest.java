@@ -30,15 +30,17 @@ class Step27RulesTest {
     }
 
     @Test
-    void starsComeAt25And100And300Uses() {
-        assertEquals(0, Mastery.stars(24));
-        assertEquals(1, Mastery.stars(25));
-        assertEquals(2, Mastery.stars(100));
-        assertEquals(3, Mastery.stars(300));
-        assertEquals(3, Mastery.stars(5000));
-        assertEquals(1, Mastery.toNext(24));
-        assertEquals(75, Mastery.toNext(25));
-        assertEquals(0, Mastery.toNext(300));
+    void fiveStarsCome_at50_200_500_1000_2000Uses() {
+        assertEquals(0, Mastery.stars(49));
+        assertEquals(1, Mastery.stars(50));
+        assertEquals(2, Mastery.stars(200));
+        assertEquals(3, Mastery.stars(500));
+        assertEquals(4, Mastery.stars(1000));
+        assertEquals(5, Mastery.stars(2000));
+        assertEquals(5, Mastery.stars(50000));
+        assertEquals(1, Mastery.toNext(49));
+        assertEquals(150, Mastery.toNext(50));
+        assertEquals(0, Mastery.toNext(2000));
         assertEquals("", Mastery.marks(0));
         assertEquals("★★", Mastery.marks(2));
     }
@@ -52,7 +54,9 @@ class Step27RulesTest {
         assertEquals(0, Mastery.cost(0, 3));
         assertEquals(1.0f, Mastery.damageMultiplier(0));
         assertEquals(1.12f, Mastery.damageMultiplier(3), 1e-6);
-        assertEquals(1.12f, Mastery.damageMultiplier(9), 1e-6, "Capped at three stars");
+        assertEquals(1.20f, Mastery.damageMultiplier(5), 1e-6);
+        assertEquals(1.20f, Mastery.damageMultiplier(9), 1e-6, "Capped at five stars");
+        assertEquals(4, Mastery.cost(8, 5), "Five stars: half of 8");
     }
 
     @Test
@@ -68,7 +72,7 @@ class Step27RulesTest {
         var d = mage(School.ICE_MAKE, 20, 0);
         var eagle = MagicKits.def(EAGLE);
         int base = eagle.cost();
-        Mastery.addUses(null, d, eagle, 100);
+        Mastery.addUses(null, d, eagle, 200);
         assertEquals(2, Mastery.stars(d, eagle));
         assertEquals(Math.max((base + 1) / 2, base - 2), Mastery.cost(d, eagle));
         float before = d.mana();

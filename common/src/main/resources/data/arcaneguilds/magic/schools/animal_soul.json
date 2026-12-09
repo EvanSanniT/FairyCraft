@@ -1,6 +1,7 @@
 {
   "path": "transformation",
   "lost_magic": false,
+  "role": "speed",
   "starter_moves": [
     "arcaneguilds:animal_soul_cat",
     "arcaneguilds:animal_soul_penguin"
@@ -14,12 +15,12 @@
     "arcaneguilds:animal_soul_rabbit": "arcaneguilds:animal_soul_penguin"
   },
   "stat_weights": {
-    "strength": 0.25,
+    "strength": 0.2,
     "health": 0.15,
     "defense": 0.1,
     "ethernano": 0.1,
     "magic_power": 0.05,
     "focus": 0.1,
-    "speed": 0.25
+    "speed": 0.3
   }
 }
