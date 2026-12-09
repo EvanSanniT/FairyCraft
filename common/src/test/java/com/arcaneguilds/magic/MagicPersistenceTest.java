@@ -222,7 +222,7 @@ class MagicPersistenceTest {
         assertTrue(
                 School.values().length == 23
                         && ids.size() == 46
-                        && catalog.moves().size() == 48
+                        && catalog.moves().size() == 92
                         && !ids.contains("arcaneguilds:ice_make_lance")
                         && !ids.contains("arcaneguilds:ice_make_snow_dragon"),
                 "Closed roster");
