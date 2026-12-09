@@ -4,7 +4,6 @@ import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.LoadoutRules;
 import com.arcaneguilds.magic.MagicKits;
-import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.magic.progress.Mastery;
 
@@ -52,26 +51,13 @@ public class SpellScrollItem extends Item {
                 Component.translatableWithFallback(m.translationKey(), m.title()));
     }
 
-    /** Why this mage can't read it, or null when they learn the move. Pure enough to call from tests. */
-    public static String refusal(com.arcaneguilds.magic.MagicData d, MoveDef m) {
-        if (m == null) return "The ink has faded. This scroll teaches nothing.";
-        School school = School.find(m.school());
-        String magic = school == null ? "another magic" : school.title().getString();
-        if (d == null || !d.hasChosen() || !m.school().equals(d.schoolId()))
-            return "Written in " + magic + ". Only its mages can read it.";
-        if (d.loadout().learned().contains(m.id()) || LoadoutRules.known(MagicKits.active(), d).contains(m))
-            return "You already know this move.";
-        if (!LoadoutRules.ofSchool(MagicKits.active(), d.school, m.id())) return "This scroll teaches nothing you can learn.";
-        return null;
-    }
-
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide || !(player instanceof ServerPlayer p)) return InteractionResultHolder.success(stack);
         var d = PlayerStore.INSTANCE.magic(p);
         MoveDef m = MagicKits.def(moveId(stack));
-        String why = refusal(d, m);
+        String why = LoadoutRules.scrollProblem(MagicKits.active(), d, m);
         if (why != null) {
             p.displayClientMessage(Component.literal(why), true);
             return InteractionResultHolder.fail(stack);
