@@ -492,7 +492,7 @@ public final class MagicChoiceScreen extends Screen {
                     big(g, school.title().getString(), left, top, false);
                     g.drawString(font, path(school.path) + " magic, as used by " + school.character,
                             left, top + (compact ? 14 : 16), MUTED, false);
-                    roleChip(g, school, px1 - 8, top);
+                    roleChip(g, school, px1 - 8, top + (compact ? 14 : 16)); // below the Hide costs button
                     int ty = top + (compact ? 25 : 30);
                     g.fill(left, ty, px1 - 8, ty + 1, FRAME);
                     ty += compact ? 3 : 5;
