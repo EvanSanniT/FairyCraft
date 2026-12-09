@@ -471,38 +471,53 @@ public final class MagicChoiceScreen extends Screen {
                 } else {
                     int top = panel(g, px0, pt, px1, pbot, null);
                     big(g, school.title().getString(), left, top, false);
-                    g.drawString(font, path(school.path) + " magic, as used by " + school.character, left, top + 16, MUTED, false);
-                    int ty = top + 30;
+                    g.drawString(font, path(school.path) + " magic, as used by " + school.character,
+                            left, top + (compact ? 14 : 16), MUTED, false);
+                    int ty = top + (compact ? 25 : 30);
                     g.fill(left, ty, px1 - 8, ty + 1, FRAME);
-                    ty += 5;
+                    ty += compact ? 3 : 5;
                     g.drawString(font, "Starter moves", left, ty, ACCENT, false);
-                    ty += 12;
+                    ty += compact ? 10 : 12;
                     int idx = 0;
+                    int rowH = compact ? 12 : 14;
+                    int rowStep = compact ? 13 : 16;
                     for (var move : school.starterDefs()) {
                         boolean rowHover = benchHoverSlot == idx
-                                || (mx >= left && mx <= px1 - 8 && my >= ty && my <= ty + 14);
-                        g.fill(left, ty, px1 - 8, ty + 14, FRAME);
-                        g.fill(left + 1, ty + 1, px1 - 9, ty + 13, rowHover ? 0xffffebbc : 0xffeed7af);
-                        g.fill(left + 2, ty + 2, left + 4, ty + 12, ACCENT);
+                                || (mx >= left && mx <= px1 - 8 && my >= ty && my <= ty + rowH);
+                        g.fill(left, ty, px1 - 8, ty + rowH, FRAME);
+                        g.fill(left + 1, ty + 1, px1 - 9, ty + rowH - 1, rowHover ? 0xffffebbc : 0xffeed7af);
+                        g.fill(left + 2, ty + 2, left + 4, ty + rowH - 2, ACCENT);
                         g.drawString(font, Component.translatableWithFallback(move.translationKey(), move.title()),
-                                left + 8, ty + 3, INK, false);
+                                left + 8, ty + (compact ? 2 : 3), INK, false);
                         String r = stats ? move.cost() + " Ethernano, " + move.cooldownTicks() + " ticks" : role(move);
-                        g.drawString(font, r, px1 - 12 - font.width(r), ty + 3, MUTED, false);
+                        g.drawString(font, r, px1 - 12 - font.width(r), ty + (compact ? 2 : 3), MUTED, false);
                         if (rowHover && hoveredMove == null) {
                             hoveredMove = move;
                             hoverLeft = left;
                             hoverRight = px1 - 8;
                             hoverTop = ty;
                         }
-                        ty += 16;
+                        ty += rowStep;
                         idx++;
                     }
-                    ty = lines(g, school.help, left, ty + 4, wide, INK, false);
+                    int bottomLimit = pbot - 14;
+                    int availH = bottomLimit - (ty + 2);
+                    int chartRadius = availH >= 64 ? 23 : (availH >= 48 ? 17 : (availH >= 34 ? 12 : 0));
+                    int textWide = chartRadius > 0 ? Math.max(80, wide - (chartRadius * 2 + 34)) : wide;
+                    int afterHelp = lines(g, school.help, left, ty + (compact ? 2 : 4), textWide, INK, false);
+                    if (chartRadius > 0) {
+                        int chartCx = px1 - 12 - chartRadius - 12;
+                        int chartCy = (ty + 2 + bottomLimit) / 2;
+                        StatShapeWidget.render(
+                                g, font, chartCx, chartCy, chartRadius,
+                                school.id, com.arcaneguilds.magic.progress.Stats.weightsFor(school),
+                                mx, my, hoveredMove == null);
+                    }
                     String cast = "Cast [" + ClientEvents.glyph(ClientEvents.CAST) + "]  •  "
                             + (school.path == School.Path.TRANSFORMATION
                                     ? "Exit [" + ClientEvents.glyph(ClientEvents.EXIT) + "]"
                                     : school.path == School.Path.HOLDER ? gear() : "Item-free");
-                    if (pbot - 14 > ty) g.drawString(font, cast, left, pbot - 14, MUTED, false);
+                    if (pbot - 12 > Math.max(afterHelp - 1, ty + 2)) g.drawString(font, cast, left, pbot - 12, MUTED, false);
                 }
             }
         }

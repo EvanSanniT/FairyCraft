@@ -65,6 +65,19 @@ class StarterBalanceSheetTest {
         assertEquals(23, School.values().length, "expected 23 Phase 1 + Step 2.1 starter schools");
         assertEquals(48, defs.size(), "expected 48 move JSON files");
 
+        for (School school : School.values()) {
+            String slug = school.id.substring(school.id.indexOf(':') + 1);
+            Path schoolPath = root.resolve("schools").resolve(slug + ".json");
+            assertTrue(Files.isRegularFile(schoolPath), "missing school JSON " + schoolPath);
+            var json = JsonParser.parseString(Files.readString(schoolPath)).getAsJsonObject();
+            assertTrue(json.has("stat_weights"), "missing stat_weights in " + school.id);
+            SchoolDef sd = KitJson.school(school.id, json);
+            assertEquals(1.0, sd.statWeights().sum(), 1e-6,
+                    "stat_weights must sum to 1.0 in " + school.id);
+            assertTrue(sd.statWeights().max() <= 0.4 + 1e-9,
+                    "no stat weight may exceed 0.4 in " + school.id + " (got " + sd.statWeights().max() + ")");
+        }
+
         List<Entry> entries = new ArrayList<>();
         Map<MoveRole, List<Entry>> byRole = new EnumMap<>(MoveRole.class);
         for (MoveRole r : MoveRole.values()) byRole.put(r, new ArrayList<>());

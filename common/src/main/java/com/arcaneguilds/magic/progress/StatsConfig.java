@@ -1,0 +1,86 @@
+package com.arcaneguilds.magic.progress;
+
+import com.google.gson.JsonObject;
+
+/**
+ * Reloadable stat-scaling parameters loaded from {@code data/<ns>/magic/stats.json}. Pure Java so
+ * JUnit tests execute cleanly without booting Minecraft.
+ */
+public record StatsConfig(
+        int pointsPerLevel,
+        int manualPrestige,
+        double strengthPerPoint,
+        double healthPerPoint,
+        double healthTotalCap,
+        double defensePerPoint,
+        int defenseSoftCapPoints,
+        double defenseMaxReduction,
+        int ethernanoPerPoint,
+        int ethernanoTotalCap,
+        double magicPowerPerPoint,
+        double focusRegenPerPoint,
+        double focusWindupPerPoint,
+        double focusWindupMaxReduction,
+        double speedPerPoint,
+        double speedMaxBonus) {
+
+    public static final StatsConfig DEFAULT = new StatsConfig(
+            3, 3,
+            0.01,
+            1.0, 400.0,
+            0.003, 100, 0.60,
+            1, 400,
+            0.0075,
+            0.01, 0.003, 0.30,
+            0.002, 0.25);
+
+    public StatsConfig {
+        pointsPerLevel = Math.clamp(pointsPerLevel, 0, 100);
+        manualPrestige = Math.clamp(manualPrestige, 0, 20);
+        strengthPerPoint = Math.max(0.0, strengthPerPoint);
+        healthPerPoint = Math.max(0.0, healthPerPoint);
+        healthTotalCap = Math.clamp(healthTotalCap, 20.0, 1024.0);
+        defensePerPoint = Math.max(0.0, defensePerPoint);
+        defenseSoftCapPoints = Math.max(1, defenseSoftCapPoints);
+        defenseMaxReduction = Math.clamp(defenseMaxReduction, 0.0, 0.95);
+        ethernanoPerPoint = Math.max(0, ethernanoPerPoint);
+        ethernanoTotalCap = Math.clamp(ethernanoTotalCap, 1, 10000);
+        magicPowerPerPoint = Math.max(0.0, magicPowerPerPoint);
+        focusRegenPerPoint = Math.max(0.0, focusRegenPerPoint);
+        focusWindupPerPoint = Math.max(0.0, focusWindupPerPoint);
+        focusWindupMaxReduction = Math.clamp(focusWindupMaxReduction, 0.0, 0.9);
+        speedPerPoint = Math.max(0.0, speedPerPoint);
+        speedMaxBonus = Math.clamp(speedMaxBonus, 0.0, 2.0);
+    }
+
+    public static StatsConfig parse(JsonObject json) {
+        if (json == null) return DEFAULT;
+        return new StatsConfig(
+                numInt(json, "points_per_level", DEFAULT.pointsPerLevel),
+                numInt(json, "manual_prestige", DEFAULT.manualPrestige),
+                numDouble(json, "strength_per_point", DEFAULT.strengthPerPoint),
+                numDouble(json, "health_per_point", DEFAULT.healthPerPoint),
+                numDouble(json, "health_total_cap", DEFAULT.healthTotalCap),
+                numDouble(json, "defense_per_point", DEFAULT.defensePerPoint),
+                numInt(json, "defense_soft_cap_points", DEFAULT.defenseSoftCapPoints),
+                numDouble(json, "defense_max_reduction", DEFAULT.defenseMaxReduction),
+                numInt(json, "ethernano_per_point", DEFAULT.ethernanoPerPoint),
+                numInt(json, "ethernano_total_cap", DEFAULT.ethernanoTotalCap),
+                numDouble(json, "magic_power_per_point", DEFAULT.magicPowerPerPoint),
+                numDouble(json, "focus_regen_per_point", DEFAULT.focusRegenPerPoint),
+                numDouble(json, "focus_windup_per_point", DEFAULT.focusWindupPerPoint),
+                numDouble(json, "focus_windup_max_reduction", DEFAULT.focusWindupMaxReduction),
+                numDouble(json, "speed_per_point", DEFAULT.speedPerPoint),
+                numDouble(json, "speed_max_bonus", DEFAULT.speedMaxBonus));
+    }
+
+    private static int numInt(JsonObject o, String k, int def) {
+        return o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsInt() : def;
+    }
+
+    private static double numDouble(JsonObject o, String k, double def) {
+        if (!o.has(k) || !o.get(k).isJsonPrimitive()) return def;
+        double v = o.get(k).getAsDouble();
+        return Double.isFinite(v) ? v : def;
+    }
+}

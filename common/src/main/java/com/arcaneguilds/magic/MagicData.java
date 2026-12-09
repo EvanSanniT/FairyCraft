@@ -1,15 +1,35 @@
 package com.arcaneguilds.magic;
 
 import com.arcaneguilds.magic.progress.MageRank;
+import com.arcaneguilds.magic.progress.Stat;
+import com.arcaneguilds.magic.progress.Stats;
 import com.arcaneguilds.magic.progress.XpCurve;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 public final class MagicData {
-    /** 1 = 0.8.0–0.8.2. 2 = step 1.2 (per-move cd). 3 = step 2.2 (clashes_won). 4 = step 2.3 (level/xp/prestige). */
-    public static final int SCHEMA = 4;
+    /**
+     * 1 = 0.8.0–0.8.2. 2 = step 1.2 (per-move cd). 3 = step 2.2 (clashes_won).
+     * 4 = step 2.3 (level/xp/prestige). 5 = step 2.4 (seven stats + manual mode flag).
+     */
+    public static final int SCHEMA = 5;
     /** Ticks between any two casts, so the two slots cannot be fired on the same tick. */
     public static final int CAST_GAP = 6;
+
+    /** Serialized stat allocation block (keeps {@link #CODEC} within DFU's 16-field group cap). */
+    public record StatProfile(Map<String, Integer> points, boolean manual, int unspent) {
+        public static final StatProfile EMPTY = new StatProfile(Map.of(), false, 0);
+        public static final Codec<StatProfile> CODEC = RecordCodecBuilder.create(b -> b.group(
+                Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("points", Map.of()).forGetter(StatProfile::points),
+                Codec.BOOL.optionalFieldOf("manual", false).forGetter(StatProfile::manual),
+                Codec.INT.optionalFieldOf("unspent", 0).forGetter(StatProfile::unspent))
+                .apply(b, StatProfile::new));
+    }
+
     // Legacy fields are deliberately unread except for the wallet, defense flag, and schema < 4 training migration.
     public static final Codec<MagicData> CODEC =
             RecordCodecBuilder.create(
@@ -46,8 +66,8 @@ public final class MagicData {
                                                     .optionalFieldOf("defense_completed", false)
                                                     .forGetter(MagicData::hasCompletedDefense),
                                             Codec.unboundedMap(Codec.STRING, Codec.LONG)
-                                                    .optionalFieldOf("move_ready", java.util.Map.of())
-                                                    .forGetter(d -> java.util.Map.copyOf(d.moveReady)),
+                                                    .optionalFieldOf("move_ready", Map.of())
+                                                    .forGetter(d -> Map.copyOf(d.moveReady)),
                                             Codec.INT
                                                     .optionalFieldOf("clashes_won", 0)
                                                     .forGetter(MagicData::clashesWon),
@@ -59,18 +79,22 @@ public final class MagicData {
                                                     .forGetter(MagicData::xp),
                                             Codec.INT
                                                     .optionalFieldOf("prestige", 0)
-                                                    .forGetter(MagicData::prestige))
+                                                    .forGetter(MagicData::prestige),
+                                            StatProfile.CODEC
+                                                    .optionalFieldOf("stat_profile", StatProfile.EMPTY)
+                                                    .forGetter(MagicData::statProfile))
                                     .apply(b, MagicData::new));
     private final java.util.Map<String, Long> moveReady = new java.util.HashMap<>();
+    private final EnumMap<Stat, Integer> stats = Stats.emptyMap();
     private long lastCast = Long.MIN_VALUE / 2;
     public School school;
     public int revision, pending;
     public long ready, regenAfter;
     private float mana = 100;
     private int jewel, clashesWon;
-    private int level = 1, prestige = 0;
+    private int level = 1, prestige = 0, unspentPoints = 0;
     private long xp = 0L;
-    private boolean defense;
+    private boolean defense, manualStats = false;
 
     public MagicData() {
         this.mana = MagicKits.power().maxMana();
@@ -91,11 +115,13 @@ public final class MagicData {
             int clashesWon,
             int level,
             long xp,
-            int prestige) {
+            int prestige,
+            StatProfile statProfile) {
         this.jewel = Math.max(0, jewel);
         this.defense = defense;
         this.clashesWon = schema >= 3 ? Math.max(0, clashesWon) : 0;
         var prog = MagicKits.progression();
+        var statsCfg = MagicKits.stats();
         if (schema >= 1 && schema <= SCHEMA) {
             school = School.find(id);
             revision = Math.max(0, rev);
@@ -112,9 +138,21 @@ public final class MagicData {
                 this.prestige = 0;
                 this.xp = XpCurve.xpForLevel(this.level, 0, prog);
             }
+            if (schema >= 5 && statProfile != null) {
+                this.manualStats = statProfile.manual();
+                this.unspentPoints = Math.max(0, statProfile.unspent());
+                if (this.manualStats || !statProfile.points().isEmpty()) {
+                    Stats.copyFromMap(statProfile.points(), this.stats);
+                } else if (school != null) {
+                    this.stats.putAll(Stats.allocateAuto(this.level, Stats.weightsFor(school), statsCfg));
+                }
+            } else if (school != null) {
+                // Schema <= 4 migration: compute allocated stats from saved level and school weights.
+                this.stats.putAll(Stats.allocateAuto(this.level, Stats.weightsFor(school), statsCfg));
+            }
             if (school != null) {
                 this.pending = pending & focusMask();
-                this.mana = Float.isFinite(mana) ? Math.clamp(mana, 0, maxMana()) : MagicKits.power().maxMana();
+                this.mana = Float.isFinite(mana) ? Math.clamp(mana, 0, maxMana()) : maxMana();
                 this.ready = ready;
                 regenAfter = regen;
                 if (schema >= 2) this.moveReady.putAll(moveReady);
@@ -141,7 +179,57 @@ public final class MagicData {
         school = choice;
         revision++;
         pending = focusMask();
+        if (!manualStats) {
+            setStats(Stats.allocateAuto(this.level, Stats.weightsFor(choice), MagicKits.stats()), false, 0);
+        }
+        clampMana();
         return true;
+    }
+
+    public int stat(Stat stat) {
+        return stat == null ? 0 : stats.getOrDefault(stat, 0);
+    }
+
+    public Map<Stat, Integer> statsView() {
+        return Map.copyOf(stats);
+    }
+
+    public void setStat(Stat stat, int points) {
+        if (stat != null) stats.put(stat, Math.max(0, points));
+    }
+
+    public void setStats(EnumMap<Stat, Integer> next, boolean manual, int unspent) {
+        for (Stat s : Stat.values()) stats.put(s, next == null ? 0 : Math.max(0, next.getOrDefault(s, 0)));
+        this.manualStats = manual;
+        this.unspentPoints = Math.max(0, unspent);
+    }
+
+    public void clearStats() {
+        for (Stat s : Stat.values()) stats.put(s, 0);
+        this.unspentPoints = 0;
+    }
+
+    public boolean isManualStats() {
+        return manualStats;
+    }
+
+    public void setManualStats(boolean manual, int unspent) {
+        this.manualStats = manual;
+        this.unspentPoints = Math.max(0, unspent);
+    }
+
+    public int unspentPoints() {
+        return unspentPoints;
+    }
+
+    private StatProfile statProfile() {
+        Map<String, Integer> map = new LinkedHashMap<>();
+        for (Stat s : Stat.values()) map.put(s.id, stat(s));
+        return new StatProfile(map, manualStats, unspentPoints);
+    }
+
+    public void clampMana() {
+        mana = Math.clamp(mana, 0f, maxMana());
     }
 
     public int level() {
@@ -174,7 +262,7 @@ public final class MagicData {
     }
 
     public float maxMana() {
-        return MagicKits.power().maxMana();
+        return Stats.maxMana(this, MagicKits.power(), MagicKits.stats());
     }
 
     public int clashesWon() {
@@ -192,7 +280,9 @@ public final class MagicData {
         pending = 0;
         moveReady.clear();
         ready = 0;
-        mana = Math.min(mana, maxMana());
+        manualStats = false;
+        clearStats();
+        clampMana();
         return true;
     }
 

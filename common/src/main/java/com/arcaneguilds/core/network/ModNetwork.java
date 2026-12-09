@@ -86,6 +86,7 @@ public final class ModNetwork {
         MagicKits.setOnReload(() -> {
             var s = activeServer;
             if (s != null) {
+                com.arcaneguilds.magic.progress.Stats.recomputeAll(s);
                 com.arcaneguilds.magic.Power.syncAll(s);
                 broadcastCatalog(s);
                 for (ServerPlayer player : s.getPlayerList().getPlayers()) sync(player);
@@ -181,12 +182,12 @@ public final class ModNetwork {
         if (p.connection == null || !NetworkManager.canPlayerReceive(p, Catalog.TYPE)) return;
         NetworkManager.sendToPlayer(
                 p, new Catalog(com.arcaneguilds.magic.kit.KitCatalogNbt.write(
-                        MagicKits.active(), MagicKits.power(), MagicKits.progression())));
+                        MagicKits.active(), MagicKits.power(), MagicKits.progression(), MagicKits.stats())));
     }
 
     public static void broadcastCatalog(net.minecraft.server.MinecraftServer server) {
         var packet = new Catalog(com.arcaneguilds.magic.kit.KitCatalogNbt.write(
-                MagicKits.active(), MagicKits.power(), MagicKits.progression()));
+                MagicKits.active(), MagicKits.power(), MagicKits.progression(), MagicKits.stats()));
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (p.connection != null && NetworkManager.canPlayerReceive(p, Catalog.TYPE))
                 NetworkManager.sendToPlayer(p, packet);
@@ -310,6 +311,13 @@ public final class ModNetwork {
         t.putString("rank", persistent.rank().letter);
         t.putFloat("xp_frac", com.arcaneguilds.magic.progress.XpCurve.progressFraction(
                 persistent.xp(), persistent.level(), persistent.prestige(), prog));
+        var statsTag = new CompoundTag();
+        for (var st : com.arcaneguilds.magic.progress.Stat.values()) {
+            statsTag.putInt(st.id, d.stat(st));
+        }
+        t.put("stats", statsTag);
+        t.putBoolean("manual_stats", persistent.isManualStats());
+        t.putInt("unspent_points", persistent.unspentPoints());
         t.putInt("jewel", d.jewel());
         t.putInt("clashes_won", persistent.clashesWon());
         t.putInt(

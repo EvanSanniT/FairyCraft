@@ -4,5 +4,14 @@
   "starter_moves": [
     "arcaneguilds:black_wing_moon_flash",
     "arcaneguilds:heavens_wheel_blumenblatt"
-  ]
+  ],
+  "stat_weights": {
+    "strength": 0.30,
+    "health": 0.15,
+    "defense": 0.25,
+    "ethernano": 0.05,
+    "magic_power": 0.10,
+    "focus": 0.05,
+    "speed": 0.10
+  }
 }

@@ -8,5 +8,14 @@
   "pool_moves": [
     "arcaneguilds:ice_make_lance",
     "arcaneguilds:ice_make_snow_dragon"
-  ]
+  ],
+  "stat_weights": {
+    "strength": 0.05,
+    "health": 0.10,
+    "defense": 0.20,
+    "ethernano": 0.15,
+    "magic_power": 0.25,
+    "focus": 0.15,
+    "speed": 0.10
+  }
 }

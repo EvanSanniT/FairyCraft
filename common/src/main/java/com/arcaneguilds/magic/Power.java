@@ -4,11 +4,14 @@ import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.core.config.ServerSettings;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.kit.PowerConfig;
+import com.arcaneguilds.magic.progress.Stat;
+import com.arcaneguilds.magic.progress.Stats;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -20,14 +23,15 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /**
- * Step 2.2 mage power scale: 100 HP baseline via attribute modifier, x10 spell damage vs non-boss
- * monsters, half mob damage taken by mages, and mage bare-fist bonus. Clash math continues to use
- * pre-monster damage and never passes through {@link #monsterMultiplier(LivingEntity)}.
+ * Mage power scale (Step 2.2) + seven-stat integration (Step 2.4): 100+ HP & Speed attributes,
+ * Magic Power on spells, Strength on fists/form melee, and Defense after mob halving. Clash math
+ * continues to use {@link #playerDamageFor(ServerPlayer, float)} without Magic Power or monster bonus.
  */
 public final class Power {
     private Power() {}
 
     public static final ResourceLocation MAGE_HEALTH_ID = ArcaneGuilds.id("mage_max_health");
+    public static final ResourceLocation MAGE_SPEED_ID = ArcaneGuilds.id("mage_speed");
     public static final TagKey<EntityType<?>> BOSSES =
             TagKey.create(Registries.ENTITY_TYPE, ArcaneGuilds.id("bosses"));
 
@@ -45,43 +49,77 @@ public final class Power {
         return isNonBossMonster(target) ? (float) config().monsterBonus() : 1.0f;
     }
 
-    /** Player/clash damage scale: raw x ServerSettings.damageMultiplier(). */
+    /** Clash/base damage scale: raw x ServerSettings.damageMultiplier() (no Magic Power or monster bonus). */
     public static float playerDamageFor(ServerPlayer caster, float raw) {
         if (raw <= 0f) return 0f;
         return raw * (float) ServerSettings.damageMultiplier();
     }
 
-    /** Applies the monster bonus to an already player-scaled damage value. */
+    /** Applies the monster bonus to an already scaled damage value. */
     public static float applyMonsterBonus(LivingEntity target, float playerScaled) {
         return playerScaled * monsterMultiplier(target);
     }
 
-    /** Full spell damage against {@code target}: raw x damageMultiplier x monsterBonus. */
-    public static float damageFor(ServerPlayer caster, LivingEntity target, float raw) {
-        return applyMonsterBonus(target, playerDamageFor(caster, raw));
+    /** Applies Magic Power and monster bonus to a player-scaled spell hit. */
+    public static float applySpellScale(ServerPlayer caster, LivingEntity target, float playerScaled) {
+        return applySpellScale(Stats.magicPowerMultiplier(caster), target, playerScaled);
     }
 
-    /** Synchronizes {@code mage_max_health} for one player; heals to full only when first applied. */
+    /** Applies a pre-snapshotted Magic Power multiplier and monster bonus to a spell hit. */
+    public static float applySpellScale(float magicPowerMultiplier, LivingEntity target, float playerScaled) {
+        if (playerScaled <= 0f) return 0f;
+        return applyMonsterBonus(target, playerScaled * magicPowerMultiplier);
+    }
+
+    /** Full spell damage against {@code target}: raw x damageMultiplier x magicPower x monsterBonus. */
+    public static float damageFor(ServerPlayer caster, LivingEntity target, float raw) {
+        return applySpellScale(caster, target, playerDamageFor(caster, raw));
+    }
+
+    /** Form melee damage against {@code target}: raw x damageMultiplier x strength x monsterBonus. */
+    public static float formMeleeDamageFor(ServerPlayer caster, LivingEntity target, float raw) {
+        return applyMonsterBonus(target, playerDamageFor(caster, raw) * Stats.strengthMultiplier(caster));
+    }
+
+    /** Synchronizes {@code mage_max_health} and {@code mage_speed}; heals to full only when first applied. */
     public static void syncAttributes(ServerPlayer player) {
         if (player == null) return;
-        AttributeInstance attr = player.getAttribute(Attributes.MAX_HEALTH);
-        if (attr == null) return;
-        boolean chosen = PlayerStore.INSTANCE.magic(player).hasChosen();
-        double bonus = config().mageMaxHealth() - 20.0;
-        AttributeModifier existing = attr.getModifier(MAGE_HEALTH_ID);
-        if (chosen) {
-            if (existing == null || Math.abs(existing.amount() - bonus) > 1e-4) {
-                boolean firstTime = existing == null;
-                if (existing != null) attr.removeModifier(MAGE_HEALTH_ID);
-                if (Math.abs(bonus) > 1e-4) {
-                    attr.addPermanentModifier(new AttributeModifier(
-                            MAGE_HEALTH_ID, bonus, AttributeModifier.Operation.ADD_VALUE));
+        MagicData data = PlayerStore.INSTANCE.magic(player);
+        boolean chosen = data.hasChosen();
+        AttributeInstance healthAttr = player.getAttribute(Attributes.MAX_HEALTH);
+        if (healthAttr != null) {
+            double targetMax = Stats.maxHealth(chosen, data.stat(Stat.HEALTH), config(), Stats.config());
+            double bonus = targetMax - 20.0;
+            AttributeModifier existing = healthAttr.getModifier(MAGE_HEALTH_ID);
+            if (chosen) {
+                if (existing == null || Math.abs(existing.amount() - bonus) > 1e-4) {
+                    boolean firstTime = existing == null;
+                    if (existing != null) healthAttr.removeModifier(MAGE_HEALTH_ID);
+                    if (Math.abs(bonus) > 1e-4) {
+                        healthAttr.addPermanentModifier(new AttributeModifier(
+                                MAGE_HEALTH_ID, bonus, AttributeModifier.Operation.ADD_VALUE));
+                    }
+                    if (firstTime) player.setHealth(player.getMaxHealth());
+                    else if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
                 }
-                if (firstTime) player.setHealth(player.getMaxHealth());
+            } else if (existing != null) {
+                healthAttr.removeModifier(MAGE_HEALTH_ID);
+                if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
             }
-        } else if (existing != null) {
-            attr.removeModifier(MAGE_HEALTH_ID);
-            if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
+        }
+        AttributeInstance speedAttr = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speedAttr != null) {
+            double speedBonus = chosen ? Stats.speedBonus(data.stat(Stat.SPEED), Stats.config()) : 0.0;
+            AttributeModifier existingSpeed = speedAttr.getModifier(MAGE_SPEED_ID);
+            if (chosen && speedBonus > 1e-6) {
+                if (existingSpeed == null || Math.abs(existingSpeed.amount() - speedBonus) > 1e-6) {
+                    if (existingSpeed != null) speedAttr.removeModifier(MAGE_SPEED_ID);
+                    speedAttr.addPermanentModifier(new AttributeModifier(
+                            MAGE_SPEED_ID, speedBonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                }
+            } else if (existingSpeed != null) {
+                speedAttr.removeModifier(MAGE_SPEED_ID);
+            }
         }
     }
 
@@ -94,8 +132,9 @@ public final class Power {
     public record IncomingResult(float amount, boolean mageFistHit, boolean fistMonsterBonus) {}
 
     /**
-     * Applies mage empty-hand fist bonuses (leaving weapons untouched) and halves incoming damage
-     * from {@link Mob} attackers onto chosen mages (players, fall, fire and void stay full strength).
+     * Applies mage empty-hand fist + Strength bonuses (leaving weapons untouched), halves incoming
+     * damage from {@link Mob} attackers onto chosen mages, and applies Defense reduction after
+     * mob halving on combat/magic damage.
      */
     public static IncomingResult scaleIncoming(LivingEntity victim, DamageSource source, float amount, boolean formOverride) {
         PowerConfig cfg = config();
@@ -106,14 +145,22 @@ public final class Power {
                 && source.is(DamageTypes.PLAYER_ATTACK)
                 && attacker.getMainHandItem().isEmpty()
                 && PlayerStore.INSTANCE.magic(attacker).hasChosen()) {
-            amount = scaleFistAmount(amount, cfg, isNonBossMonster(victim));
+            amount = scaleFistAmount(amount, cfg, isNonBossMonster(victim)) * Stats.strengthMultiplier(attacker);
             fistHit = amount > 0f;
             fistMonster = isNonBossMonster(victim) && cfg.fistMonsterBonus() > 1.0;
         }
-        if (victim instanceof ServerPlayer mage
-                && PlayerStore.INSTANCE.magic(mage).hasChosen()
-                && source.getEntity() instanceof Mob) {
-            amount *= (float) cfg.mobDamageTaken();
+        if (victim instanceof ServerPlayer mage && PlayerStore.INSTANCE.magic(mage).hasChosen()) {
+            if (source.getEntity() instanceof Mob) {
+                amount *= (float) cfg.mobDamageTaken();
+            }
+            if (amount > 0f
+                    && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                    && (source.getEntity() != null
+                            || source.is(DamageTypes.MAGIC)
+                            || source.is(DamageTypes.INDIRECT_MAGIC))) {
+                double reduction = Stats.defenseReduction(mage);
+                if (reduction > 0.0) amount *= (float) Math.max(0.0, 1.0 - reduction);
+            }
         }
         return new IncomingResult(amount, fistHit, fistMonster);
     }

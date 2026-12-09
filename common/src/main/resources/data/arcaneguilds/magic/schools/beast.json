@@ -4,5 +4,14 @@
   "starter_moves": [
     "arcaneguilds:beast_arm_iron_bull",
     "arcaneguilds:beast_soul_lizardman"
-  ]
+  ],
+  "stat_weights": {
+    "strength": 0.30,
+    "health": 0.25,
+    "defense": 0.20,
+    "ethernano": 0.10,
+    "magic_power": 0.05,
+    "focus": 0.05,
+    "speed": 0.05
+  }
 }

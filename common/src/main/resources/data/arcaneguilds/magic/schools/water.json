@@ -4,5 +4,14 @@
   "starter_moves": [
     "arcaneguilds:water_lock",
     "arcaneguilds:water_slicer"
-  ]
+  ],
+  "stat_weights": {
+    "strength": 0.05,
+    "health": 0.15,
+    "defense": 0.15,
+    "ethernano": 0.20,
+    "magic_power": 0.25,
+    "focus": 0.10,
+    "speed": 0.10
+  }
 }

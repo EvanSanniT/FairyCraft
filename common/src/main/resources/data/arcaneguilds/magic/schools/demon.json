@@ -4,5 +4,14 @@
   "starter_moves": [
     "arcaneguilds:soul_extinctor",
     "arcaneguilds:satan_soul"
-  ]
+  ],
+  "stat_weights": {
+    "strength": 0.25,
+    "health": 0.10,
+    "defense": 0.10,
+    "ethernano": 0.15,
+    "magic_power": 0.20,
+    "focus": 0.05,
+    "speed": 0.15
+  }
 }

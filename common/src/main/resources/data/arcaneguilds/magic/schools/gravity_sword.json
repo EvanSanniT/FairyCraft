@@ -4,5 +4,14 @@
   "starter_moves": [
     "arcaneguilds:undrawn_slice_kata",
     "arcaneguilds:gravity_change"
-  ]
+  ],
+  "stat_weights": {
+    "strength": 0.30,
+    "health": 0.15,
+    "defense": 0.20,
+    "ethernano": 0.05,
+    "magic_power": 0.15,
+    "focus": 0.05,
+    "speed": 0.10
+  }
 }

@@ -1,0 +1,18 @@
+{
+  "points_per_level": 3,
+  "manual_prestige": 3,
+  "strength_per_point": 0.01,
+  "health_per_point": 1.0,
+  "health_total_cap": 400.0,
+  "defense_per_point": 0.003,
+  "defense_soft_cap_points": 100,
+  "defense_max_reduction": 0.60,
+  "ethernano_per_point": 1,
+  "ethernano_total_cap": 400,
+  "magic_power_per_point": 0.0075,
+  "focus_regen_per_point": 0.01,
+  "focus_windup_per_point": 0.003,
+  "focus_windup_max_reduction": 0.30,
+  "speed_per_point": 0.002,
+  "speed_max_bonus": 0.25
+}

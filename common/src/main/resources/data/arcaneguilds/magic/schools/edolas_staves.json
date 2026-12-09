@@ -4,5 +4,14 @@
   "starter_moves": [
     "arcaneguilds:ground_shattering_wave",
     "arcaneguilds:five_layered_sacred_song"
-  ]
+  ],
+  "stat_weights": {
+    "strength": 0.05,
+    "health": 0.10,
+    "defense": 0.20,
+    "ethernano": 0.20,
+    "magic_power": 0.20,
+    "focus": 0.20,
+    "speed": 0.05
+  }
 }
