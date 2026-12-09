@@ -260,7 +260,7 @@ public final class Step14Shapes {
         double snap = HeroShapes.snap(age, 2);
         FxMesh slab = Primitives.slab(1, 1, 1);
         fr.at(0, 0, 0, A);
-        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(radius * 2 * snap, 2.2 * snap, .08);
+        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(radius * 2 * snap, 2 * com.arcaneguilds.magic.IceGuard.HEIGHT * snap, .08);
         MeshFx.body(slab, POSE, Materials.Tile.RUNE, Materials.argb(.42f * (float) fade, 0x8E44AD),
                 Materials.argb(.58f * (float) fade, 0x1B1036), light, out.translucent());
         MeshFx.outline(slab, POSE, MeshFx.outlineWidth(.022f, POSE), Materials.INK, out.ink());
@@ -422,7 +422,8 @@ public final class Step14Shapes {
         double fade = age > life - 6 ? Math.max(0, (life - age) / 6) : 1;
         double snap = HeroShapes.snap(age, 3);
         double[][] c = new double[4][3];
-        double w = radius * .72 * snap, h = .9 * snap;
+        // The X spans the solid wall (Ice-Make: Shield size: narrow on a tap, wide when held).
+        double w = radius * .85 * snap, h = .9 * com.arcaneguilds.magic.IceGuard.HEIGHT * snap;
         fr.at(-w, h, 0, c[0]);
         fr.at(w, -h, 0, c[1]);
         fr.at(w, h, 0, c[2]);

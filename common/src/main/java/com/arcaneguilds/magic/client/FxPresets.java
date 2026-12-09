@@ -403,13 +403,13 @@ final class FxPresets {
         reg("arcaneguilds:solid_script_guard", Materials.SCRIPT_BLUE, Mark.RUNE, Pose.PALM_THRUST)
                 .groundSeal().duration(Casting.SCRIPT_GUARD_TICKS).impactOffset(20)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
-                    if (!tell) Step14Shapes.scriptGuard(m.canvas(), LedgerEffects.frame(m, 0, -1.4, 0),
-                            t.size(), 2.8, u * t.duration(), t.duration(), m.canvas().light());
+                    if (!tell) Step14Shapes.scriptGuard(m.canvas(), LedgerEffects.frame(m, 0, -IceGuard.HEIGHT, 0),
+                            t.size(), 2 * IceGuard.HEIGHT, u * t.duration(), t.duration(), m.canvas().light());
                 })
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
                     Step14Shapes.scriptGuard(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
                             feet.add(0, 0, Casting.ROCK_REACH).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
-                            LedgerEffects.rockHalfWidth() * .9, 2.8, elapsed, duration, canvas.light());
+                            LedgerEffects.rockHalfWidth(), 2 * IceGuard.HEIGHT, elapsed, duration, canvas.light());
                     return true;
                 });
 
@@ -430,12 +430,12 @@ final class FxPresets {
                     if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Materials.RUNE, 0xE8D7FF,
                             u * t.duration(), m.canvas().light());
                     else Step14Shapes.ecritureReflection(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
-                            Math.max(1.2, t.size()), u * t.duration(), t.duration(), m.canvas().light());
+                            t.size(), u * t.duration(), t.duration(), m.canvas().light());
                 })
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
                     Step14Shapes.ecritureReflection(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
-                            eye.add(0, -.2, 1.8).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
-                            1.6, elapsed, duration, canvas.light());
+                            feet.add(0, IceGuard.LIFT, IceGuard.REACH).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            IceGuard.WIDE, elapsed, duration, canvas.light());
                     return true;
                 });
 
@@ -484,12 +484,12 @@ final class FxPresets {
                     if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Materials.SEITH, 0xD4FFE9,
                             u * t.duration(), m.canvas().light());
                     else Step14Shapes.xFormation(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
-                            Math.max(1.2, t.size()), u * t.duration(), t.duration(), m.canvas().light());
+                            t.size(), u * t.duration(), t.duration(), m.canvas().light());
                 })
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
                     Step14Shapes.xFormation(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
-                            eye.add(0, -.2, 1.8).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
-                            1.6, elapsed, duration, canvas.light());
+                            feet.add(0, IceGuard.LIFT, IceGuard.REACH).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            IceGuard.WIDE, elapsed, duration, canvas.light());
                     return true;
                 });
 

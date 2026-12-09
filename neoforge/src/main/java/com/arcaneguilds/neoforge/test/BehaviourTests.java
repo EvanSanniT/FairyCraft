@@ -111,8 +111,9 @@ public class BehaviourTests {
         p.setYRot(0);
         p.setXRot(0);
         castMove(p, m);
-        if (m.id().equals("arcaneguilds:ice_make_shield")) {
-            h.runAfterDelay(10, () -> {
+        if (m.charge()) {
+            // Walls are held casts (Ice-Make: Shield's size rule): release after the wide threshold.
+            h.runAfterDelay(IceGuard.CHARGE_TICKS + 1, () -> {
                 Casting.input(p, "release");
                 then.run();
             });
@@ -595,6 +596,70 @@ public class BehaviourTests {
             h.assertTrue(h.getLevel().getBlockState(h.absolutePos(new BlockPos(2, 2, 4))).isAir(), "No blocks placed");
             h.succeed();
         });
+    }
+
+    /**
+     * Every defensive wall has Ice-Make: Shield's size (Evan, 2026-12-09): a tap raises solid
+     * columns spanning 2 blocks, a held cast 3.2, and each column is 2 tall.
+     */
+    private static void wallTapAndHoldSizes(GameTestHelper h, School school, String moveId) {
+        var m = def(moveId);
+        var p = mage(h, school, 2, 1);
+        p.setYRot(0);
+        p.setXRot(0);
+        castMove(p, m);
+        h.runAfterDelay(1, () -> Casting.input(p, "release"));
+        h.runAfterDelay(4, () -> {
+            assertWallSpan(h, p, 2 * IceGuard.NARROW, moveId + " tap");
+            Casting.clear(p);
+        });
+        h.runAfterDelay(30, () -> castMove(p, m));
+        h.runAfterDelay(30 + IceGuard.CHARGE_TICKS + 2, () -> Casting.input(p, "release"));
+        h.runAfterDelay(30 + IceGuard.CHARGE_TICKS + 5, () -> {
+            assertWallSpan(h, p, 2 * IceGuard.WIDE, moveId + " hold");
+            Casting.clear(p);
+            h.succeed();
+        });
+    }
+
+    private static void assertWallSpan(GameTestHelper h, ServerPlayer owner, double width, String what) {
+        var parts = h.getLevel().getEntitiesOfClass(IceWallPart.class, owner.getBoundingBox().inflate(6));
+        h.assertFalse(parts.isEmpty(), what + ": raised solid columns");
+        double min = Double.MAX_VALUE, max = -Double.MAX_VALUE;
+        for (var part : parts) {
+            var box = part.getBoundingBox();
+            min = Math.min(min, box.minX);
+            max = Math.max(max, box.maxX);
+            h.assertTrue(Math.abs(box.getYsize() - 2 * IceGuard.HEIGHT) < 1e-3,
+                    what + ": columns are 2 tall, got " + box.getYsize());
+        }
+        h.assertTrue(Math.abs((max - min) - width) < 0.1,
+                what + ": wall spans " + width + " blocks, got " + (max - min));
+    }
+
+    @GameTest(template = "empty", batch = "behaviour", skyAccess = true, timeoutTicks = 120)
+    public static void wallSize1_iceMakeShield(GameTestHelper h) {
+        wallTapAndHoldSizes(h, School.ICE_MAKE, "arcaneguilds:ice_make_shield");
+    }
+
+    @GameTest(template = "empty", batch = "behaviour", skyAccess = true, timeoutTicks = 120)
+    public static void wallSize2_ironRockWall(GameTestHelper h) {
+        wallTapAndHoldSizes(h, School.EARTH, "arcaneguilds:iron_rock_wall");
+    }
+
+    @GameTest(template = "empty", batch = "behaviour", skyAccess = true, timeoutTicks = 120)
+    public static void wallSize3_solidScriptGuard(GameTestHelper h) {
+        wallTapAndHoldSizes(h, School.SOLID_SCRIPT, "arcaneguilds:solid_script_guard");
+    }
+
+    @GameTest(template = "empty", batch = "behaviour", skyAccess = true, timeoutTicks = 120)
+    public static void wallSize4_darkEcritureReflection(GameTestHelper h) {
+        wallTapAndHoldSizes(h, School.SCRIPT_MAGIC, "arcaneguilds:dark_ecriture_reflection");
+    }
+
+    @GameTest(template = "empty", batch = "behaviour", skyAccess = true, timeoutTicks = 120)
+    public static void wallSize5_xFormation(GameTestHelper h) {
+        wallTapAndHoldSizes(h, School.SEITH_MAGIC, "arcaneguilds:x_formation");
     }
 
     @GameTest(template = "empty", batch = "behaviour", skyAccess = true, timeoutTicks = 120)

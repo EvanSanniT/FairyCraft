@@ -111,9 +111,11 @@ public interface BehaviorContext {
 
     boolean placeAimedShield(boolean chargeWide);
 
-    boolean placeShieldWall(double radius, int hits, long untilTick, boolean reflect);
+    /** A floating wall the Ice-Make: Shield size (narrow on a tap, wide when held) that lasts until a tick. */
+    boolean placeShieldWall(boolean chargeWide, int hits, long untilTick, boolean reflect);
 
-    boolean placeGroundWall(double reach, double halfHeight, double radius, int lifeTicks);
+    /** A wall the Ice-Make: Shield size standing on the floor (Iron Rock Wall, Solid Script: Guard). */
+    boolean placeGroundWall(boolean chargeWide, int lifeTicks);
 
     void fx(String phase, Vec3 a, Vec3 b, int ticks, double size);
 

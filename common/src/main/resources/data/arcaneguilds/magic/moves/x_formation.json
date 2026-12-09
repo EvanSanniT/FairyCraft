@@ -5,8 +5,8 @@
   "role": "defensive",
   "shape": "shield",
   "cast": {
-    "type": "instant",
-    "windup_ticks": 5
+    "type": "charge",
+    "windup_ticks": 16
   },
   "cost": 9,
   "cooldown_ticks": 20,

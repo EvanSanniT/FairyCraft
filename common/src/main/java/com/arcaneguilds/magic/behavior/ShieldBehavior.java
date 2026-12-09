@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic.behavior;
 
+import com.arcaneguilds.magic.IceGuard;
 import com.arcaneguilds.magic.kit.BehaviorDef;
 import com.arcaneguilds.magic.kit.KnownBehaviors;
 
@@ -16,6 +17,11 @@ public final class ShieldBehavior implements SpellBehavior {
         int hits = Math.max(1, b.integer("hits", 1));
         int life = Math.max(1, b.integer("life_ticks", 50));
         boolean reflect = b.flag("reflect", false);
-        return ctx.placeShieldWall(ctx.netRadius(), hits, ctx.now() + life, reflect);
+        boolean wide = IceGuard.wide(ctx.tellElapsedTicks());
+        if (!ctx.placeShieldWall(wide, hits, ctx.now() + life, reflect)) {
+            ctx.hint("Make room in front of you for the shield.");
+            return false;
+        }
+        return true;
     }
 }

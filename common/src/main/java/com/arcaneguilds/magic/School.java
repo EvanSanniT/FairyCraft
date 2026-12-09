@@ -50,7 +50,7 @@ public enum School {
             "Jura Neekis",
             "Earth Magic",
             "E55 · Jura pins his opponent.",
-            "Move 1: spikes pin one foe (aim at the ground under it). Move 2: a solid rock wall rises in front of you."),
+            "Move 1: spikes pin one foe (aim at the ground under it). Move 2: a solid rock wall rises in front of you (hold for wider)."),
     SWORD_MAGIC(
             Path.HOLDER,
             "Requip Magic",
@@ -99,14 +99,14 @@ public enum School {
             "Levy McGarden",
             "Solid Script",
             "E21 · Levy fights with written words.",
-            "Move 1: hurls blazing FIRE letters at one foe. Move 2: GUARD solidifies into a protective letter barrier."),
+            "Move 1: hurls blazing FIRE letters at one foe. Move 2: GUARD solidifies into a solid letter wall (hold for wider)."),
     SCRIPT_MAGIC(
             Path.MISC,
             "Dark Écriture",
             "Freed Justine",
             "Letter Magic · Dark Écriture",
             "E45 · Freed carves runes into combat.",
-            "Move 1: Pain pulses damage over 2 s on one foe. Move 2: Reflection returns projectiles and spells."),
+            "Move 1: Pain pulses damage over 2 s on one foe. Move 2: Reflection raises a solid wall that returns projectiles and spells (hold for wider)."),
     ANIMAL_SOUL(
             Path.TRANSFORMATION,
             "Animal Soul",
@@ -120,7 +120,7 @@ public enum School {
             "Bickslow",
             "Seith Magic",
             "E44 · Bickslow arrays his soul dolls.",
-            "Hold soul dolls. Move 1: Line Formation fires a crescent beam. Move 2: X Formation raises a doll shield."),
+            "Hold soul dolls. Move 1: Line Formation fires a crescent beam. Move 2: X Formation raises a solid doll wall (hold for wider)."),
     EDOLAS_STAVES(
             Path.HOLDER,
             "Edolas Staves",

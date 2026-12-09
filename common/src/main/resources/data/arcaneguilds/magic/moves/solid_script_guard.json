@@ -5,16 +5,16 @@
   "role": "defensive",
   "shape": "wall",
   "cast": {
-    "type": "instant",
-    "windup_ticks": 6
+    "type": "charge",
+    "windup_ticks": 16
   },
   "cost": 9,
   "cooldown_ticks": 20,
   "damage": 0,
   "range": 0,
-  "radius": 2.2,
+  "radius": 1.6,
   "max_targets": 1,
-  "behavior": { "type": "arcaneguilds:wall", "kind": "rock_wall", "reach": 2.6, "half_height": 1.4, "life_ticks": 100, "hits": 0 },
+  "behavior": { "type": "arcaneguilds:wall", "kind": "rock_wall", "life_ticks": 100, "hits": 0 },
   "fx": {
     "preset": "arcaneguilds:solid_script_guard",
     "seal": "solid_script"
