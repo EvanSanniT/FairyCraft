@@ -62,6 +62,13 @@ public final class KitRules {
             validateEngineFields(m, problems);
             if (m.fx().rainbow()) rainbowCount++;
         }
+        for (var g : school.grows().entrySet()) {
+            if (!school.poolMoves().contains(g.getKey()))
+                problems.add("grown move " + g.getKey() + " is not in the pool");
+            if (!ids.contains(g.getValue()) && !school.poolMoves().contains(g.getValue()))
+                problems.add(g.getKey() + " grows from " + g.getValue() + ", which is not a move of " + school.id());
+            if (g.getKey().equals(g.getValue())) problems.add(g.getKey() + " grows from itself");
+        }
         if (rainbowCount > 1)
             problems.add(school.id() + " has " + rainbowCount + " rainbow moves; at most one signature move may be rainbow");
         return problems;

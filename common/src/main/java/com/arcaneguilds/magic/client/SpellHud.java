@@ -19,6 +19,8 @@ final class SpellHud {
 
     static final int SLOT = 22, GAP = 2, SEAL_TILE = 128, SEAL_SHEET_W = 1024, SEAL_SHEET_H = 2048;
     private static long failUntil, flashUntil;
+    /** Step 2.7: mastery stars of the slot being drawn (0-3), shown as gold pips along its bottom-left. */
+    private static int slotStars;
 
     static void fail() {
         var mc = Minecraft.getInstance();
@@ -82,6 +84,7 @@ final class SpellHud {
                     g.fill(sx + SLOT, y, sx + SLOT + 2, y + SLOT, gold);
                 }
                 flashUntil = flashes[i];
+                slotStars = ClientPayloads.state.getInt("stars" + (i + 1));
                 slot(g, sx, y, slots[i], usable[i] && cooldowns[i] <= 0, cooldowns[i], totals[i], costs[i], fx,
                         keys[i], now);
             }
@@ -150,6 +153,11 @@ final class SpellHud {
         g.drawString(font, cost, SLOT * 2 - 3 - font.width(cost), SLOT * 2 - 10, 0xFFA6E5EC, true);
         g.drawString(font, key, 3, 3, active ? 0xFFF3E8CC : 0xFF8A8296, true);
         pose.popPose();
+        for (int s = 0; s < Math.min(3, slotStars); s++) {
+            int px = x + 3 + s * 4, py = y + SLOT - 5;
+            g.fill(px - 1, py - 1, px + 3, py + 3, 0xFF3A2410);
+            g.fill(px, py, px + 2, py + 2, 0xFFFFD24A);
+        }
     }
 
     private static void blitSeal(GuiGraphics g, int layer, int x, int y, int size) {

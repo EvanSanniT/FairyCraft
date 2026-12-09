@@ -148,7 +148,7 @@ public final class PlayerMenuScreen extends Screen {
                 case CHARACTER -> character(g, school, top, bottom - 3, mx, my);
                 case TECHNIQUES -> techniques(g, school, top, bottom - 3, mx, my);
                 case FORMS -> forms(g, school, top, bottom - 3, mx, my);
-                case ARSENAL -> arsenal(g, school, top, bottom - 3);
+                case ARSENAL -> arsenal(g, school, top, bottom - 3, mx, my);
                 case RECORDS -> records(g, top, bottom - 3);
             };
         }
@@ -417,8 +417,21 @@ public final class PlayerMenuScreen extends Screen {
             String badge = inSlot >= 0 ? "Slot " + (inSlot + 1) : m.signature() ? "Signature" : MagicChoiceScreen.role(m);
             g.drawString(font, MenuLayout.fit(name, cw - 16 - font.width(badge) - 6, font::width), kx + 8, ky + 3, INK, false);
             g.drawString(font, badge, kx + cw - 5 - font.width(badge), ky + 3, inSlot >= 0 ? accent : MUTED, false);
-            g.drawString(font, MenuLayout.fit(meta(m), cw - 14, font::width), kx + 8, ky + 13, MUTED, false);
-            if (hover) tip = Component.literal(name + ": " + meta(m));
+            // Step 2.7 mastery: stars, the cost they lower, and uses to the next star in the tooltip.
+            int uses = state().getCompound("uses").getInt(m.id());
+            int stars = com.arcaneguilds.magic.progress.Mastery.stars(uses);
+            String line = meta(m, com.arcaneguilds.magic.progress.Mastery.cost(m.cost(), stars));
+            int starW = 0;
+            if (stars > 0) {
+                String marks = com.arcaneguilds.magic.progress.Mastery.marks(stars);
+                g.drawString(font, marks, kx + 8, ky + 13, 0xffb8860b, false);
+                starW = font.width(marks) + 4;
+            }
+            g.drawString(font, MenuLayout.fit(line, cw - 14 - starW, font::width), kx + 8 + starW, ky + 13, MUTED, false);
+            int next = com.arcaneguilds.magic.progress.Mastery.toNext(uses);
+            String grow = growHint(m, stars);
+            if (hover) tip = Component.literal(name + ": " + line + " · " + uses + (uses == 1 ? " use" : " uses")
+                    + (next > 0 ? ", " + next + " to the next star" : ", fully mastered") + (grow.isEmpty() ? "" : " · " + grow));
             final String id = m.id();
             clicks.add(new Click(kx, ky, cw, ch, () -> {
                 if (pickedSlot >= 0) {
@@ -447,6 +460,13 @@ public final class PlayerMenuScreen extends Screen {
         g.drawString(font, MenuLayout.fit(hint, room2, font::width), left, bottom - 3 - hintH + 2,
                 problem != null ? 0xffa02a2a : MUTED, false);
         return tip;
+    }
+
+    /** "Grows at ★2" on a move another one grows from, once it has a star (never names the child). */
+    private static String growHint(MoveDef m, int stars) {
+        if (stars <= 0) return "";
+        int at = com.arcaneguilds.magic.MoveGrowth.growsAt(MagicKits.active(), m.id());
+        return at > stars ? "Grows at " + com.arcaneguilds.magic.progress.Mastery.marks(at) : "";
     }
 
     static String learnLine(int left) {
@@ -581,9 +601,12 @@ public final class PlayerMenuScreen extends Screen {
         g.fill(x0 + 2, y0, x0 + (open ? 7 : 6), y0 + 1, c);
     }
 
-    private Component arsenal(GuiGraphics g, School school, int top, int bottom) {
+    private Component arsenal(GuiGraphics g, School school, int top, int bottom, int mx, int my) {
         var a = SchoolMenu.arsenal(school);
-        int top2 = panel(g, x + 8, top, x + w - 8, bottom, a.name());
+        var tag = state().getCompound("arsenal");
+        int capacity = Math.clamp(tag.getInt("capacity"), 0, com.arcaneguilds.magic.ArsenalRules.MAX);
+        var ids = list(tag, "entries");
+        int top2 = panel(g, x + 8, top, x + w - 8, bottom, a.name() + " · " + ids.size() + " / " + capacity);
         int left = x + 16, room = w - 32, cy = top2;
         String[][] rows = {{"Collect", a.collects()}, {"Gives", a.gives()}};
         int labelW = Math.max(font.width("Collect"), font.width("Gives")) + 8;
@@ -598,26 +621,69 @@ public final class PlayerMenuScreen extends Screen {
             }
             cy += 3;
         }
-        // Empty slots the Arsenal will fill; capacity grows with rank from step 2.7.
-        int size = 20, gap = 4, n = Math.max(1, Math.min(12, (room + gap) / (size + gap)));
-        if (cy + size + 14 <= bottom - 4) {
-            cy += 2;
-            for (int i = 0; i < n; i++) {
-                int sx = left + i * (size + gap);
-                g.fill(sx, cy, sx + size, cy + size, FRAME);
-                g.fill(sx + 1, cy + 1, sx + size - 1, cy + size - 1, 0xffe9d3a6);
-                g.fill(sx + 1, cy + size - 3, sx + size - 1, cy + size - 1, i == 0 ? accent : 0xffd7bd8c);
-                g.drawString(font, "?", sx + (size - font.width("?")) / 2, cy + 6, 0xffb8a07a, false);
+        // Step 2.7 shelf: collected entries framed in their rarity colour, empty slots up to the rank's
+        // capacity, padlocks (with the rank that opens them) up to 16.
+        var def = MagicKits.active().schools().get(school.id);
+        Component tip = null;
+        int max = com.arcaneguilds.magic.ArsenalRules.MAX;
+        int size = compact ? 18 : 22, gap = 4;
+        int perRow = Math.max(1, Math.min(8, (room + gap) / (size + gap)));
+        int rowsNeeded = (max + perRow - 1) / perRow;
+        cy += 2;
+        for (int i = 0; i < max; i++) {
+            int row = i / perRow, col = i % perRow;
+            int sx = left + col * (size + gap), sy = cy + row * (size + gap);
+            if (sy + size > bottom - 14) break;
+            boolean hover = mx >= sx && mx < sx + size && my >= sy && my < sy + size;
+            var e = i < ids.size() && def != null ? def.arsenalEntry(ids.get(i)) : null;
+            if (e != null) {
+                g.fill(sx, sy, sx + size, sy + size, e.rarity().color);
+                g.fill(sx + 2, sy + 2, sx + size - 2, sy + size - 2, hover ? 0xffffebbc : 0xfff4e4c2);
+                String initials = initials(e.title());
+                g.drawString(font, initials, sx + (size - font.width(initials)) / 2, sy + (size - 8) / 2, INK, false);
+                if (hover) tip = Component.literal(e.title() + " · " + e.rarity().label
+                        + (e.source().isEmpty() ? "" : " · " + e.source()));
+            } else if (i < capacity) {
+                g.fill(sx, sy, sx + size, sy + size, FRAME);
+                g.fill(sx + 1, sy + 1, sx + size - 1, sy + size - 1, 0xffe9d3a6);
+                g.drawString(font, "?", sx + (size - font.width("?")) / 2, sy + (size - 8) / 2, 0xffb8a07a, false);
+            } else {
+                g.fill(sx, sy, sx + size, sy + size, 0xffb8a07a);
+                g.fill(sx + 1, sy + 1, sx + size - 1, sy + size - 1, 0xffd9c49c);
+                lockIcon(g, sx + size / 2 - 4, sy + 2, false);
+                String r = com.arcaneguilds.magic.ArsenalRules.rankFor(i + 1);
+                g.drawString(font, r, sx + (size - font.width(r)) / 2, sy + size - 9, MUTED, false);
+                if (hover) tip = Component.literal("Opens at rank " + r);
             }
-            cy += size + 6;
         }
-        String when = "Your " + a.name() + " opens in step " + a.step() + "; where items drop comes with the content phase.";
+        cy += rowsNeeded * (size + gap) + 2;
+        // A one-line legend of the rarities, then where entries come from.
+        int lx = left;
+        for (var r : com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.values()) {
+            if (cy + 9 > bottom - 4) break;
+            int lw = font.width(r.label);
+            if (lx + 10 + lw > left + room) break;
+            g.fill(lx, cy + 1, lx + 7, cy + 8, r.color);
+            g.drawString(font, r.label, lx + 9, cy, MUTED, false);
+            lx += 9 + lw + 8;
+        }
+        cy += 12;
+        String when = ids.isEmpty() ? "Nothing collected yet. Where entries come from arrives with the content phase."
+                : "What each entry does arrives with step " + a.step() + ".";
         for (String line : MenuLayout.wrap(when, room, font::width)) {
             if (cy + 9 > bottom - 4) break;
             g.drawString(font, line, left, cy, MUTED, false);
             cy += 10;
         }
-        return null;
+        return tip;
+    }
+
+    /** "Snow Tiger" -> "ST", "Ape" -> "Ap". */
+    static String initials(String title) {
+        var words = title.trim().split("[\\s:-]+");
+        if (words.length >= 2) return ("" + words[0].charAt(0) + words[1].charAt(0)).toUpperCase(java.util.Locale.ROOT);
+        String w = words.length == 0 ? "?" : words[0];
+        return w.length() <= 2 ? w : w.substring(0, 2);
     }
 
     private Component records(GuiGraphics g, int top, int bottom) {
@@ -652,11 +718,15 @@ public final class PlayerMenuScreen extends Screen {
 
     /** "14 dmg · 8 Mana · 1 s cooldown"; forms say "Form" instead of a damage number. */
     static String meta(MoveDef m) {
+        return meta(m, m.cost());
+    }
+
+    static String meta(MoveDef m, int cost) {
         boolean form = KnownBehaviors.FORM.equals(m.behavior().type()) && m.damage() <= 0;
         String head = form ? "Form" : MagicChoiceScreen.moveDamageLabel(m);
         int cd = m.cooldownTicks();
         String tail = cd <= 0 ? "no cooldown" : PersonalBests.format(cd / 20.0) + " s cooldown";
-        return head + " · " + m.cost() + " Mana · " + tail;
+        return head + " · " + cost + " Mana · " + tail;
     }
 
     @Override

@@ -150,6 +150,12 @@ public final class ModRegistry {
             ITEMS.register(
                     "loadout_lacrima",
                     () -> new BlockItem(LOADOUT_LACRIMA.get(), new Item.Properties()));
+    /** Step 2.7: teaches one move to a mage of its magic; tradeable; ops give them (no creative tab entry). */
+    public static final Supplier<Item> SPELL_SCROLL =
+            ITEMS.register(
+                    "spell_scroll",
+                    () -> new com.arcaneguilds.magic.item.SpellScrollItem(
+                            new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
     public static final Supplier<CreativeModeTab> TAB =
             TABS.register(
                     "main",

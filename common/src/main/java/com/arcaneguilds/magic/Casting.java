@@ -630,7 +630,7 @@ public final class Casting {
                     : "Hold your bound focus.") + " Use /ledger claim for pending equipment.");
             return true;
         }
-        if (d.mana() < m.cost()) {
+        if (d.mana() < com.arcaneguilds.magic.progress.Mastery.cost(d, m)) {
             fizzle(p, m);
             hint(p, "Recover more Mana first.");
             return true;
@@ -676,7 +676,7 @@ public final class Casting {
             fizzle(p, m);
             return;
         }
-        if (d.mana() < m.cost()) {
+        if (d.mana() < com.arcaneguilds.magic.progress.Mastery.cost(d, m)) {
             fizzle(p, m);
             hint(p, "Recover more Mana first.");
             return;
@@ -716,7 +716,7 @@ public final class Casting {
         long time = now(p);
         if (!d.hasChosen()
                 || d.revision != t.revision
-                || d.mana() < m.cost()
+                || d.mana() < com.arcaneguilds.magic.progress.Mastery.cost(d, m)
                 || !ModNetwork.owns(p, m)
                 || !p.isAlive()
                 || p.isSpectator()) return;
@@ -998,7 +998,9 @@ public final class Casting {
     }
 
     private static boolean hitRaw(ServerPlayer p, MoveDef m, LivingEntity e, float damage, long castStamp, float spellMult) {
-        float finalDamage = Power.applySpellScale(spellMult, e, damage);
+        // Step 2.7: mastery stars add 4% damage each.
+        float finalDamage = Power.applySpellScale(spellMult, e,
+                damage * com.arcaneguilds.magic.progress.Mastery.damageMultiplier(state(p), m));
         boolean bonus = Power.isNonBossMonster(e) && Power.config().monsterBonus() > 1.0;
         float hpBefore = e.getHealth();
         boolean accepted = finalDamage > 0 && e.hurt(p.damageSources().indirectMagic(p, p), finalDamage);
@@ -1008,6 +1010,7 @@ public final class Casting {
             if (PracticeArena.isDummy(e)) PracticeArena.recordDummyHit(p, e, dealt);
             com.arcaneguilds.magic.progress.Progression.awardSpellHit(p, castStamp, e);
             com.arcaneguilds.magic.progress.PersonalBests.onHit(p, dealt);
+            com.arcaneguilds.magic.progress.Mastery.onHit(p, m, now(p));
         }
         return accepted;
     }

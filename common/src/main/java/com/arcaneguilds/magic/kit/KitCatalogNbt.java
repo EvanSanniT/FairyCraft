@@ -91,6 +91,19 @@ public final class KitCatalogNbt {
             st.putBoolean("legacy", s.legacyKit());
             st.put("starters", writeStrings(s.starterMoves()));
             st.put("pool", writeStrings(s.poolMoves()));
+            CompoundTag gr = new CompoundTag();
+            for (var en : s.grows().entrySet()) gr.putString(en.getKey(), en.getValue());
+            st.put("grows", gr);
+            ListTag ars = new ListTag();
+            for (var a : s.arsenal()) {
+                CompoundTag at = new CompoundTag();
+                at.putString("id", a.id());
+                at.putString("title", a.title());
+                at.putString("rarity", a.rarity().name());
+                at.putString("source", a.source());
+                ars.add(at);
+            }
+            st.put("arsenal", ars);
             CompoundTag wt = new CompoundTag();
             for (Stat stat : Stat.values()) wt.putDouble(stat.id, s.statWeights().get(stat));
             st.put("stat_weights", wt);
@@ -210,9 +223,32 @@ public final class KitCatalogNbt {
                     readStrings(st.getList("starters", Tag.TAG_STRING)),
                     st.getBoolean("legacy"),
                     readStrings(st.getList("pool", Tag.TAG_STRING)),
-                    weights));
+                    weights,
+                    readGrows(st.getCompound("grows")),
+                    readArsenal(st.getList("arsenal", Tag.TAG_COMPOUND))));
         }
         return new KitCatalog(moves, schools, List.of());
+    }
+
+    private static List<ArsenalEntry> readArsenal(ListTag list) {
+        var out = new java.util.ArrayList<ArsenalEntry>();
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag at = list.getCompound(i);
+            ArsenalEntry.Rarity r;
+            try {
+                r = ArsenalEntry.Rarity.valueOf(at.getString("rarity"));
+            } catch (IllegalArgumentException e) {
+                r = ArsenalEntry.Rarity.COMMON;
+            }
+            out.add(new ArsenalEntry(at.getString("id"), at.getString("title"), r, at.getString("source")));
+        }
+        return out;
+    }
+
+    private static java.util.Map<String, String> readGrows(CompoundTag gr) {
+        var out = new java.util.LinkedHashMap<String, String>();
+        for (String k : gr.getAllKeys()) out.put(k, gr.getString(k));
+        return out;
     }
 
     public static PowerConfig readPower(CompoundTag in) {

@@ -13,9 +13,18 @@ import java.util.List;
  * @param legacyKit    true while the school still has its one 0.8.x move (step 1.3 adds the second
  *                     and clears this). Kit-rule problems are then logged instead of disabling it.
  * @param statWeights  relative growth weights across the seven stats for automatic leveling
+ * @param grows        step 2.7 moves that grow: pool move id -> the move it grows from (learned when the
+ *                     parent reaches {@code com.arcaneguilds.magic.MoveGrowth#GROW_AT} mastery stars)
+ * @param arsenal      step 2.7 Arsenal shelf entries this magic can collect
  */
 public record SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
-                        List<String> poolMoves, StatWeights statWeights) {
+                        List<String> poolMoves, StatWeights statWeights, java.util.Map<String, String> grows,
+                        List<ArsenalEntry> arsenal) {
+    public SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
+                     List<String> poolMoves, StatWeights statWeights) {
+        this(id, path, lostMagic, starterMoves, legacyKit, poolMoves, statWeights, java.util.Map.of(), List.of());
+    }
+
     public SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit) {
         this(id, path, lostMagic, starterMoves, legacyKit, List.of(), StatWeights.BALANCED);
     }
@@ -23,6 +32,12 @@ public record SchoolDef(String id, Path path, boolean lostMagic, List<String> st
     public SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
                      List<String> poolMoves) {
         this(id, path, lostMagic, starterMoves, legacyKit, poolMoves, StatWeights.BALANCED);
+    }
+
+    /** The shelf entry with this id, or null. */
+    public ArsenalEntry arsenalEntry(String entryId) {
+        for (var e : arsenal) if (e.id().equals(entryId)) return e;
+        return null;
     }
 
     public enum Path {
@@ -36,5 +51,7 @@ public record SchoolDef(String id, Path path, boolean lostMagic, List<String> st
         starterMoves = starterMoves == null ? List.of() : List.copyOf(starterMoves);
         poolMoves = poolMoves == null ? List.of() : List.copyOf(poolMoves);
         statWeights = statWeights == null ? StatWeights.BALANCED : statWeights;
+        grows = grows == null ? java.util.Map.of() : java.util.Map.copyOf(grows);
+        arsenal = arsenal == null ? List.of() : List.copyOf(arsenal);
     }
 }
