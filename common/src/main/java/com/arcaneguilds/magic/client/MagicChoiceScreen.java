@@ -97,12 +97,12 @@ public final class MagicChoiceScreen extends Screen {
         change(compact ? Page.DETAILS : Page.BROWSE);
     }
 
-    /** Step 2.8: a small role chip ("Attacker") right-aligned at {@code right}; its edge shows in the tooltip line. */
-    private void roleChip(GuiGraphics g, School school, int right, int y) {
+    /** Step 2.8: a small role chip ("Attacker") starting at {@code x0}, drawn only if it ends before {@code limit}. */
+    private void roleChip(GuiGraphics g, School school, int x0, int y, int limit) {
         var role = com.arcaneguilds.magic.MagicKits.role(school.id);
         if (role == com.arcaneguilds.magic.kit.MagicRole.NONE) return;
-        int tw = font.width(role.label);
-        int x0 = right - tw - 8;
+        int right = x0 + font.width(role.label) + 8;
+        if (right > limit) return;
         g.fill(x0, y - 1, right, y + 10, 0xff000000 | role.colour);
         g.fill(x0 + 1, y, right - 1, y + 9, 0xff2b1d12);
         g.drawString(font, role.label, x0 + 4, y + 1, 0xff000000 | role.colour, false);
@@ -492,7 +492,8 @@ public final class MagicChoiceScreen extends Screen {
                     big(g, school.title().getString(), left, top, false);
                     g.drawString(font, path(school.path) + " magic, as used by " + school.character,
                             left, top + (compact ? 14 : 16), MUTED, false);
-                    roleChip(g, school, px1 - 8, top + (compact ? 14 : 16)); // below the Hide costs button
+                    // Right after the big title, left of the Hide costs button; skipped when there's no room.
+                    roleChip(g, school, left + font.width(school.title().getString()) * 3 / 2 + 8, top + 1, px1 - 84);
                     int ty = top + (compact ? 25 : 30);
                     g.fill(left, ty, px1 - 8, ty + 1, FRAME);
                     ty += compact ? 3 : 5;
