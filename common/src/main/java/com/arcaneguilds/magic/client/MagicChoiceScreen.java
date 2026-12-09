@@ -521,8 +521,7 @@ public final class MagicChoiceScreen extends Screen {
             float partial) {
         String title = Component.translatableWithFallback(move.translationKey(), move.title()).getString();
         String roleLabel = role(move);
-        String meta = (move.damage() > 0 ? Math.round(move.damage()) + " dmg · " : "Defense · ")
-                + move.cost() + " Ethernano · " + move.cooldownTicks() + "t";
+        String meta = moveDamageLabel(move) + " · " + move.cost() + " Ethernano · " + move.cooldownTicks() + "t";
         int panelW = 48, panelH = 34, panelGap = 3;
         int stripW = panelW * 3 + panelGap * 2;
         int cardW = Math.min(width - 8, Math.max(stripW + 12,
@@ -559,5 +558,32 @@ public final class MagicChoiceScreen extends Screen {
             g.drawString(font, labels[i], xx, sy + panelH + 3, MUTED, false);
         }
         g.pose().popPose();
+    }
+
+    private static String moveDamageLabel(com.arcaneguilds.magic.kit.MoveDef d) {
+        if (d.damage() <= 0) return "Defense";
+        var b = d.behavior();
+        int perHit = (int) Math.round(d.damage());
+        return switch (b.type()) {
+            case com.arcaneguilds.magic.kit.KnownBehaviors.BIND -> {
+                int dur = Math.max(1, b.integer("duration_ticks", 20));
+                int interval = Math.max(1, b.integer("interval_ticks", 20));
+                int hits = (dur - 1) / interval + 1;
+                yield hits > 1 ? (perHit * hits) + " dmg (" + perHit + "x" + hits + ")" : perHit + " dmg";
+            }
+            case com.arcaneguilds.magic.kit.KnownBehaviors.PROJECTILE -> {
+                int hits = b.integer("max_hits_per_target", 0);
+                yield hits > 1 ? (perHit * hits) + " dmg (" + perHit + "x" + hits + ")" : perHit + " dmg";
+            }
+            case com.arcaneguilds.magic.kit.KnownBehaviors.FORM -> {
+                int hits = Math.max(1, b.integer("combo_hits", 1));
+                yield hits > 1 ? (perHit * hits) + " dmg (" + perHit + "x" + hits + ")" : perHit + " dmg";
+            }
+            case com.arcaneguilds.magic.kit.KnownBehaviors.LANE -> {
+                int follow = (int) Math.round(b.num("follow_up_damage", 0));
+                yield follow > 0 ? (perHit + follow) + " dmg (" + perHit + "+" + follow + ")" : perHit + " dmg";
+            }
+            default -> perHit + " dmg";
+        };
     }
 }

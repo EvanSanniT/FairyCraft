@@ -1,33 +1,27 @@
 # HANDOFF — Step 2.2: power scale + Part B combat feel extras
 
 - **Step:** Phase 2, Step 2.2 (`power scale`, ships in 0.8.8) on branch `magic/step-2.2-power-scale`
-- **Last agent:** Antigravity — 2026-12-08 (Checkpoint 2: move rescale, HUD HP, Part B client UI/VFX, updated NeoForge GameTests & `Step22Tests`)
+- **Last agent:** Antigravity — 2026-12-08 (Checkpoint 4: HUD box width & Ledger hover-card effective damage fixes after visual inspection)
 
 ## Done
-- **Checkpoint 1 (`093e88f`):**
+- **Part A (Power Scale):**
   - Reloadable `data/arcaneguilds/magic/power.json`, `tags/entity_type/bosses.json`, `PowerConfig`, `Power`, `PowerTest`, synced via `KitCatalogNbt`/`ClientPayloads`.
-  - `MagicData` `SCHEMA = 3` + `"clashes_won"` CODEC + schema 2 -> 3 migration test in `MagicPersistenceTest`.
-  - Permanent `arcaneguilds:mage_max_health` `AttributeModifier` synced on login/respawn/dim-change/bind/claim/reload, removed by `/ledger reset <player>` (`ModCommands`).
-  - `Casting`: spell & fist `monster_bonus`, `mob_damage_taken` halving, `"hit"` fx damage payload, 3-press 20-tick `breakFreePress`, `"clash_won"` fx + `recordClashWin()`, `PracticeArena` dummy `MAX_HEALTH = 1000.0`.
-- **Checkpoint 2 (unverified on GameTest yet — committing before full clean build + GameTest run):**
-  - Rescaled all 48 move JSONs (`cost` 8..10, non-zero effective damage 10..14, `0` defensive kept) + updated `StarterBalanceSheetTest` assertions and `Hits(100HP)`.
-  - `ClientEvents`: side panel displays numeric `HP <cur> / <max>` and health bar alongside Ethernano without hiding vanilla hearts.
-  - Floating damage numbers (`CastFx` via `LabelStack`, school-colored or larger/gold on monster bonus, `/fc damagenumbers on|off` persisted in `config/fairycraft-no-damage-numbers`), `"Clash won!"` callout, and `breakfree_crack` visual/audio (`ImpactFx`, `SoundStacks`, `LedgerEffects`, `en_us.json`).
-  - `MagicChoiceScreen` & `AutoBench`: replaced bottom inline art strip with measured non-clipping Tell/Move/Result hover card rendered after `children()` without drop shadows; added GUI scale 2, 3, and 4 hover captures to `AutoBench`.
-  - Updated `BehaviourTests`, `Step21Tests` (3-tap break-free), `LedgerTests` for new scale + added `Step22Tests`.
+  - Permanent `arcaneguilds:mage_max_health` `AttributeModifier` synced on login/respawn/dim-change/bind/claim/reload, removed on reset (`/ledger reset <player>`).
+  - Spell & fist `monster_bonus`, `mob_damage_taken` halving for mages (`Mob` attackers only; PvP/fall/fire/void stay full), weapon separation, Practice Dummy `1000` HP.
+  - Rescaled all 48 move JSONs (`cost` 8..10, non-zero effective damage 10..14, `0` defensive kept) + `StarterBalanceSheetTest` assertions and `Hits(100HP)`.
+  - Fixed `LaneBehavior` + `Casting.queueShot` sharing `castHits` so follow-up gusts respect `max_targets` even when target #1 dies on initial hit.
+  - Side HUD displays numeric `HP <cur> / <max>` and health bar alongside Ethernano while keeping vanilla hearts visible; panel width measures all lines including school title and `Lv/Power/Jewel`.
+- **Part B (Combat Feel Extras):**
+  - Floating damage numbers via `CastFx` & `LabelStack` (school-colored or larger/gold on monster bonus, attacker screen only, `/fc damagenumbers on|off` persisted in `config/fairycraft-no-damage-numbers`).
+  - 3-tap jump break-free (`20` tick mash window) with `breakfree_crack` shard burst & sound on presses 1 and 2 (`SoundStacks`, `ImpactFx`, `LedgerEffects`).
+  - `"Clash won!"` callout on winner's screen (`CastFx`, `en_us.json`) + `MagicData` `SCHEMA = 3` (`clashes_won`) with migration test.
+  - Replaced bottom inline Ledger art strip with measured non-clipping Tell/Move/Result hover card rendered after `children()` without drop shadows, showing effective damage breakdown (`12 dmg (4x3)`, etc.); added GUI scale 2, 3, and 4 hover captures to `AutoBench`.
 
 ## In progress
-- Running clean multiloader build, NeoForge GameTests, and checking GitHub Actions CI (`build`, `gametest`, `bench`).
-
-## Next
-1. Run `./gradlew clean build :common:checkCommonImports :common:checkMagicLook :neoforge:runGameTestServer --no-daemon` and fix any test/compile issues.
-2. Push final verified checkpoint and verify GitHub Actions CI passes across `build`, `gametest`, `bench (fabric)`, `bench (neoforge)`.
-3. Inspect `AutoBench` screenshots (including `ledger-scale{2,3,4}-hover.png`) if local bench is run or via CI artifacts, then report to Evan.
+- Running final clean verification (`build`, checks, JUnit, `:neoforge:runGameTestServer`, `:fabric:runBenchClient`) and verifying GitHub Actions CI (`build`, `gametest`, `bench (fabric)`, `bench (neoforge)`).
 
 ## Tests
-- Checkpoint 1: `./gradlew :common:test :common:checkCommonImports :common:checkMagicLook --no-daemon` passed (`PowerTest`, `MagicPersistenceTest`, etc.).
-- Pre-Checkpoint-2 common: `./gradlew clean :common:test :common:checkCommonImports :common:checkMagicLook --no-daemon` passed (including rescaled `StarterBalanceSheetTest` with 48 moves).
-- Full build & `:neoforge:runGameTestServer`: pending run right after this commit.
+- Pending final run on `HEAD` right after this commit. (Prior run on `830d9dd`: clean build green, 106/106 JUnit passed, 123/123 NeoForge GameTests passed, `:fabric:runBenchClient` green with `budget.txt result=PASS`.)
 
 ## How to run
 ```bash

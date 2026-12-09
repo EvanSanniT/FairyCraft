@@ -179,36 +179,25 @@ public final class ClientEvents {
         }
         int cd = Math.max(cds[0], cds[1]);
         var f = mc.font;
+        var titleComp = (inSatanSoul ? net.minecraft.network.chat.Component.literal("Satan Soul")
+                : school == null ? net.minecraft.network.chat.Component.literal("Unbound mage")
+                : s.getBoolean("practice")
+                        ? net.minecraft.network.chat.Component.literal("Trial · " + school.title().getString())
+                        : school.title())
+                .copy().withStyle(net.minecraft.ChatFormatting.BOLD);
+        String lvlText = "Lv " + lvl.level() + "   Power " + lvl.power() + "   " + s.getInt("jewel") + " Jewel";
         String hpText = "HP " + Math.round(mc.player.getHealth()) + " / " + Math.round(mc.player.getMaxHealth());
         String manaText = "Ethernano " + (int) s.getFloat("mana") + "/" + (int) s.getFloat("max");
-        int w = Math.max(124, Math.max(f.width(action), Math.max(f.width(hpText), f.width(manaText))) + 12);
+        int w = Math.max(124, Math.max(
+                Math.max(f.width(titleComp), f.width(lvlText)),
+                Math.max(f.width(action), Math.max(f.width(hpText), f.width(manaText)))) + 12);
         int x = 6, y = g.guiHeight() / 4;
         // The spell slots, cooldowns and Ethernano bar sit right of the hotbar (SpellHud).
         SpellHud.draw(g, school, slots, cds, totals, costs, usable, s.getFloat("mana"), s.getFloat("max"), keys);
         g.fill(x, y, x + w, y + 75, 0x76221918);
         g.fill(x, y, x + 2, y + 75, 0xffbe9553);
-        g.drawString(
-                f,
-                school == null
-                        ? "Unbound mage"
-                        : s.getBoolean("practice")
-                                ? "Trial · " + school.title().getString()
-                                : school.title().getString(),
-                x + 6,
-                y + 4,
-                0xfff5ddaf);
-        g.drawString(
-                f,
-                "Lv "
-                        + lvl.level()
-                        + "   Power "
-                        + lvl.power()
-                        + "   "
-                        + s.getInt("jewel")
-                        + " Jewel",
-                x + 6,
-                y + 16,
-                0xffeeeeee);
+        g.drawString(f, titleComp, x + 6, y + 4, 0xfff5ddaf);
+        g.drawString(f, lvlText, x + 6, y + 16, 0xffeeeeee);
         g.drawString(f, hpText, x + 6, y + 28, 0xffffb3b3);
         g.fill(x + 6, y + 38, x + w - 6, y + 40, 0x90454950);
         float hpRatio = Math.clamp(mc.player.getHealth() / Math.max(1f, mc.player.getMaxHealth()), 0f, 1f);
