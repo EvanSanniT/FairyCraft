@@ -1,6 +1,6 @@
 # HANDOFF: Step 2.5, the player menu on K (ships in 0.8.11)
 
-Status: **built by Claude, waiting on CI** (Evan asked Claude to start 2.5 right away, Dec 9 15:25 UTC). Step 2.4 is merged (main 7e1d071) and main is merged into this branch.
+Status: **done, CI green on both loaders (78bfd43), waiting on Evan to merge** (Evan asked Claude to start 2.5 right away, Dec 9 15:25 UTC). Step 2.4 is merged (main 7e1d071) and main is merged into this branch.
 
 ### What is in (Claude, Dec 9)
 - `magic/client/PlayerMenuScreen` (one screen, a method per tab; tabs are `ParchmentButton`s) + pure `MenuLayout` (frame, tab widths, fit, wrap).
@@ -21,8 +21,8 @@ Status: **built by Claude, waiting on CI** (Evan asked Claude to start 2.5 right
 - Bench: after the Ledger shots, `menu/` gets every tab at GUI scale 2 and 4 (1280x720) plus the new-best banner; `menu` added to the CI sheet list.
 
 ### Left / next
-- Read the `menu` contact sheet on both loaders and fix any overflow, especially scale 4 (320x180, compact frame).
-- Then Claude reviews and sends Evan recommendations for 2.6.
+- Menu and HUD contact sheets checked on CI (scale 2 and 4 readable; callouts dodge the box and still stack, 78bfd43).
+- Evan's merge yes, then step 2.6 (4-move loadout) with the recommendations he picks.
 Read AGENTS.md first; push WIP checkpoints often. Scope: magic system only.
 
 ## Goal
