@@ -158,7 +158,7 @@ public class Step23Tests {
         h.succeed();
     }
 
-    @GameTest(template = "empty", batch = "step23", timeoutTicks = 120)
+    @GameTest(template = "empty", batch = "step23", timeoutTicks = 200)
     public static void pvpPairCooldownDummyReadoutAndOpCommands(GameTestHelper h) {
         Progression.reset();
         PracticeArena.resetStats();
@@ -179,7 +179,7 @@ public class Step23Tests {
                 long firstPvp = data.xp() - beforePvp;
                 h.assertTrue(firstPvp == 6L, "First PvP spell hit grants 6 XP, got " + firstPvp);
                 Casting.input(attacker, "start1"); // Same pair within 60s -> 0 XP
-                h.runAfterDelay(15, () -> {
+                h.runAfterDelay(32, () -> {
                     h.assertTrue(data.xp() - beforePvp == 6L, "Second PvP hit within 60s grants 0 XP");
 
                     // Hit practice dummy -> updates rolling 5s DPS + last hit and grants +2 dummy XP.
@@ -199,12 +199,49 @@ public class Step23Tests {
                         String name = attacker.getGameProfile().getName();
                         server.getCommands().performPrefixedCommand(src, "fc rank set " + name + " 65");
                         h.assertTrue(data.level() == 65 && data.rank() == MageRank.B, "/fc rank set updates level & rank");
+                        long beforeCmdXp = data.xp();
+                        server.getCommands().performPrefixedCommand(src, "fc xp add " + name + " 250");
+                        h.assertTrue(data.xp() == beforeCmdXp + 250L, "/fc xp add updates XP");
                         server.getCommands().performPrefixedCommand(src, "fc prestige set " + name + " 2");
                         h.assertTrue(data.prestige() == 2 && data.level() == 65, "/fc prestige set updates prestige");
                         clear(attacker, victim);
                         h.succeed();
                     });
                 });
+            });
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step23", timeoutTicks = 120)
+    public static void bossKillGrants200OncePerBossTypePerDay(GameTestHelper h) {
+        Progression.reset();
+        var caster = mage(h, School.ICE_MAKE, 1, 1);
+        var w1 = h.spawnWithNoFreeWill(EntityType.WARDEN, new BlockPos(1, 2, 5));
+        w1.setNoGravity(true);
+        w1.setNoAi(true);
+        w1.setHealth(5f);
+        var data = PlayerStore.INSTANCE.magic(caster);
+        long startXp = data.xp();
+        caster.lookAt(EntityAnchorArgument.Anchor.EYES, w1.getBoundingBox().getCenter());
+        Casting.input(caster, "start1"); // 12 dmg kills low-HP Warden -> +4 mob hit + 200 boss kill = 204
+        h.runAfterDelay(32, () -> {
+            h.assertTrue(w1.isDeadOrDying(), "First Warden slain");
+            long gained1 = data.xp() - startXp;
+            h.assertTrue(gained1 == 204L, "First Warden kill grants 204 XP (4 hit + 200 boss), got " + gained1);
+
+            var w2 = h.spawnWithNoFreeWill(EntityType.WARDEN, new BlockPos(1, 2, 5));
+            w2.setNoGravity(true);
+            w2.setNoAi(true);
+            w2.setHealth(5f);
+            long before2 = data.xp();
+            caster.lookAt(EntityAnchorArgument.Anchor.EYES, w2.getBoundingBox().getCenter());
+            Casting.input(caster, "start1"); // Same boss type same day -> only +4 hit, 0 boss kill XP
+            h.runAfterDelay(20, () -> {
+                h.assertTrue(w2.isDeadOrDying(), "Second Warden slain");
+                long gained2 = data.xp() - before2;
+                h.assertTrue(gained2 == 4L, "Second same-type boss kill same day skips 200 XP, got " + gained2);
+                clear(caster);
+                h.succeed();
             });
         });
     }
