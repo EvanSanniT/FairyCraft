@@ -147,6 +147,18 @@ public final class LoadoutRules {
         return true;
     }
 
+    /** Step 2.7 Spell Scroll: why {@code d} can't read a scroll of {@code m}, or null when they learn it. */
+    public static String scrollProblem(KitCatalog catalog, MagicData d, MoveDef m) {
+        if (m == null) return "The ink has faded. This scroll teaches nothing.";
+        School school = School.find(m.school());
+        String magic = school == null ? "another magic" : school.title().getString();
+        if (d == null || !d.hasChosen() || !m.school().equals(d.schoolId()))
+            return "Written in " + magic + ". Only its mages can read it.";
+        if (known(catalog, d).contains(m)) return "You already know this move.";
+        if (!ofSchool(catalog, d.school, m.id())) return "This scroll teaches nothing you can learn.";
+        return null;
+    }
+
     /** Op support ({@code /fc move revoke}): forgets a learned move and takes it out of the loadout. */
     public static boolean forget(MagicData d, String moveId) {
         if (!d.loadout().learned().contains(moveId)) return false;

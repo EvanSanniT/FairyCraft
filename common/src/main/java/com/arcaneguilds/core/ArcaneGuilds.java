@@ -33,6 +33,7 @@ public final class ArcaneGuilds {
         ModRegistry.register();
         ModNetwork.register();
         com.arcaneguilds.magic.MagicKits.init();
+        com.arcaneguilds.magic.MoveGrowth.init();
         CommandRegistrationEvent.EVENT.register(
                 (dispatcher, context, selection) -> {
                     ModCommands.register(dispatcher);
@@ -50,6 +51,7 @@ public final class ArcaneGuilds {
             com.arcaneguilds.magic.progress.Progression.reset();
             com.arcaneguilds.magic.progress.PersonalBests.reset();
             com.arcaneguilds.magic.LoadoutRules.reset();
+            com.arcaneguilds.magic.progress.Mastery.reset();
             PracticeArena.resetStats();
         });
         PlayerEvent.PLAYER_QUIT.register(

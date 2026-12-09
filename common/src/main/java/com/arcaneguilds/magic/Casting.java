@@ -630,7 +630,7 @@ public final class Casting {
                     : "Hold your bound focus.") + " Use /ledger claim for pending equipment.");
             return true;
         }
-        if (d.mana() < m.cost()) {
+        if (d.mana() < com.arcaneguilds.magic.progress.Mastery.cost(d, m)) {
             fizzle(p, m);
             hint(p, "Recover more Mana first.");
             return true;
@@ -676,7 +676,7 @@ public final class Casting {
             fizzle(p, m);
             return;
         }
-        if (d.mana() < m.cost()) {
+        if (d.mana() < com.arcaneguilds.magic.progress.Mastery.cost(d, m)) {
             fizzle(p, m);
             hint(p, "Recover more Mana first.");
             return;
@@ -716,7 +716,7 @@ public final class Casting {
         long time = now(p);
         if (!d.hasChosen()
                 || d.revision != t.revision
-                || d.mana() < m.cost()
+                || d.mana() < com.arcaneguilds.magic.progress.Mastery.cost(d, m)
                 || !ModNetwork.owns(p, m)
                 || !p.isAlive()
                 || p.isSpectator()) return;
@@ -736,7 +736,33 @@ public final class Casting {
 
         if (!behavior.execute(new Context(p, d, m, t, time))) return;
         d.commit(m, time);
+        // Step 2.7: buffs on the caster ("self_effects"); a self move with no damage counts a mastery use per cast.
+        String self = m.behavior().text("self_effects", "");
+        if (!self.isEmpty()) applyEffects(p, self);
+        if (m.damage() <= 0 && !self.isEmpty()) com.arcaneguilds.magic.progress.Mastery.onHit(p, m, time);
         ModNetwork.sync(p);
+    }
+
+    /**
+     * Step 2.7: status effects from a move's behavior, written {@code "nausea:100:0,poison:60:0"}
+     * (vanilla effect id : ticks : amplifier). Unknown ids are skipped.
+     */
+    public static void applyEffects(LivingEntity e, String spec) {
+        if (e == null || spec == null || spec.isBlank()) return;
+        for (String part : spec.split(",")) {
+            String[] f = part.trim().split(":");
+            if (f.length < 2) continue;
+            try {
+                var id = net.minecraft.resources.ResourceLocation.parse(f[0].contains(".") ? f[0] : "minecraft:" + f[0]);
+                var holder = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getHolder(id);
+                if (holder.isEmpty()) continue;
+                int ticks = Integer.parseInt(f[1]);
+                int amp = f.length > 2 ? Integer.parseInt(f[2]) : 0;
+                e.addEffect(new net.minecraft.world.effect.MobEffectInstance(holder.get(), ticks, amp));
+            } catch (RuntimeException ignored) {
+                // A typo in data must never break a cast.
+            }
+        }
     }
 
     private static final class Context implements BehaviorContext {
@@ -998,16 +1024,28 @@ public final class Casting {
     }
 
     private static boolean hitRaw(ServerPlayer p, MoveDef m, LivingEntity e, float damage, long castStamp, float spellMult) {
-        float finalDamage = Power.applySpellScale(spellMult, e, damage);
+        // Step 2.7: mastery stars add 4% damage each.
+        float finalDamage = Power.applySpellScale(spellMult, e,
+                damage * com.arcaneguilds.magic.progress.Mastery.damageMultiplier(state(p), m));
         boolean bonus = Power.isNonBossMonster(e) && Power.config().monsterBonus() > 1.0;
         float hpBefore = e.getHealth();
         boolean accepted = finalDamage > 0 && e.hurt(p.damageSources().indirectMagic(p, p), finalDamage);
+        // Step 2.7: on-hit status effects ("effects"), also for no-damage moves (Stink Flame, Skyscraper).
+        String onHit = m.behavior().text("effects", "");
+        if (!onHit.isEmpty() && (accepted || finalDamage <= 0) && e.isAlive()) {
+            applyEffects(e, onHit);
+            if (finalDamage <= 0) {
+                hitFx(p, m, body(e), 0f, false, false);
+                com.arcaneguilds.magic.progress.Mastery.onHit(p, m, now(p));
+            }
+        }
         if (accepted) {
             float dealt = !e.isDeadOrDying() && hpBefore - e.getHealth() > 0.05f ? hpBefore - e.getHealth() : finalDamage;
             hitFx(p, m, body(e), dealt, bonus, false);
             if (PracticeArena.isDummy(e)) PracticeArena.recordDummyHit(p, e, dealt);
             com.arcaneguilds.magic.progress.Progression.awardSpellHit(p, castStamp, e);
             com.arcaneguilds.magic.progress.PersonalBests.onHit(p, dealt);
+            com.arcaneguilds.magic.progress.Mastery.onHit(p, m, now(p));
         }
         return accepted;
     }

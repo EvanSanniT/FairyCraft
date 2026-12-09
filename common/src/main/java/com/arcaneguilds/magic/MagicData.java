@@ -18,7 +18,7 @@ public final class MagicData {
      * 6 = step 2.5 (personal bests in a nested "records" block, equipped transformation in a nested "forms" block).
      * 7 = step 2.6 (move loadout, presets and learned moves in a nested "loadout" block).
      */
-    public static final int SCHEMA = 7;
+    public static final int SCHEMA = 8;
     /** Ticks between any two casts, so the two slots cannot be fired on the same tick. */
     public static final int CAST_GAP = 6;
 
@@ -116,6 +116,37 @@ public final class MagicData {
         }
     }
 
+    /**
+     * Step 2.7: uses per move (a cast that hit a living target) for mastery stars, and the Arsenal
+     * shelf (entry ids; rarity and owner magic come from data). Kept across an op rebind.
+     */
+    public record Collection(java.util.Map<String, Integer> uses, java.util.List<String> arsenal) {
+        public static final Collection EMPTY = new Collection(java.util.Map.of(), java.util.List.of());
+        public static final Codec<Collection> CODEC = RecordCodecBuilder.create(b -> b.group(
+                Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("uses", java.util.Map.of()).forGetter(Collection::uses),
+                Codec.STRING.listOf().optionalFieldOf("arsenal", java.util.List.of()).forGetter(Collection::arsenal))
+                .apply(b, Collection::new));
+
+        public Collection {
+            uses = uses == null ? java.util.Map.of() : java.util.Map.copyOf(uses);
+            arsenal = arsenal == null ? java.util.List.of() : java.util.List.copyOf(new java.util.LinkedHashSet<>(arsenal));
+        }
+
+        public int uses(String moveId) {
+            return uses.getOrDefault(moveId, 0);
+        }
+
+        public Collection withUse(String moveId, int count) {
+            var next = new java.util.HashMap<>(uses);
+            next.put(moveId, Math.max(0, count));
+            return new Collection(next, arsenal);
+        }
+
+        public Collection withArsenal(java.util.List<String> next) {
+            return new Collection(uses, next);
+        }
+    }
+
     // Legacy fields are deliberately unread except for the wallet, defense flag, and schema < 4 training migration.
     private static final com.mojang.serialization.MapCodec<MagicData> MAIN_CODEC =
             RecordCodecBuilder.mapCodec(
@@ -172,31 +203,35 @@ public final class MagicData {
                                     .apply(b, MagicData::new));
 
     public static final Codec<MagicData> CODEC =
-            Codec.mapPair(
+            Codec.mapPair(Codec.mapPair(
                             Codec.mapPair(
                                     Codec.mapPair(MAIN_CODEC, Records.CODEC.optionalFieldOf("records", Records.EMPTY)),
                                     Forms.CODEC.optionalFieldOf("forms", Forms.EMPTY)),
-                            Loadout.CODEC.optionalFieldOf("loadout", Loadout.EMPTY))
+                            Loadout.CODEC.optionalFieldOf("loadout", Loadout.EMPTY)),
+                            Collection.CODEC.optionalFieldOf("collection", Collection.EMPTY))
                     .xmap(
-                            top -> {
+                            all -> {
+                                var top = all.getFirst();
                                 var outer = top.getFirst();
                                 var pair = outer.getFirst();
                                 MagicData d = pair.getFirst();
                                 d.forms = outer.getSecond();
                                 d.loadout = top.getSecond();
+                                d.collection = all.getSecond();
                                 Records r = pair.getSecond();
                                 // Saves from before schema 6 start their records at the level they already reached.
                                 d.records = new Records(r.biggestHit(), r.strongestStruggle(), r.mostClashesMinute(),
                                         r.bossesDefeated(), Math.max(r.highestLevel(), d.level));
                                 return d;
                             },
-                            d -> com.mojang.datafixers.util.Pair.of(
+                            d -> com.mojang.datafixers.util.Pair.of(com.mojang.datafixers.util.Pair.of(
                                     com.mojang.datafixers.util.Pair.of(com.mojang.datafixers.util.Pair.of(d, d.records), d.forms),
-                                    d.loadout))
+                                    d.loadout), d.collection))
                     .codec();
     private Records records = Records.EMPTY;
     private Forms forms = Forms.EMPTY;
     private Loadout loadout = Loadout.EMPTY;
+    private Collection collection = Collection.EMPTY;
     private final java.util.Map<String, Long> moveReady = new java.util.HashMap<>();
     private final EnumMap<Stat, Integer> stats = Stats.emptyMap();
     private long lastCast = Long.MIN_VALUE / 2;
@@ -388,6 +423,14 @@ public final class MagicData {
         return loadout;
     }
 
+    public Collection collection() {
+        return collection;
+    }
+
+    public void setCollection(Collection next) {
+        collection = next == null ? Collection.EMPTY : next;
+    }
+
     public void setLoadout(Loadout next) {
         loadout = next == null ? Loadout.EMPTY : next;
     }
@@ -436,6 +479,7 @@ public final class MagicData {
         revision++;
         forms = new Forms("", forms.unlocked());
         loadout = Loadout.EMPTY;
+        collection = Collection.EMPTY;
         pending = 0;
         moveReady.clear();
         ready = 0;
@@ -447,7 +491,7 @@ public final class MagicData {
 
     public void commit(com.arcaneguilds.magic.kit.MoveDef m, long now) {
         int cd = (int) Math.round(m.cooldownTicks() * com.arcaneguilds.core.config.ServerSettings.cooldownMultiplier());
-        commit(m.id(), m.cost(), cd, now);
+        commit(m.id(), com.arcaneguilds.magic.progress.Mastery.cost(this, m), cd, now);
     }
 
     public void commit(String id, int cost, int cooldownTicks, long now) {

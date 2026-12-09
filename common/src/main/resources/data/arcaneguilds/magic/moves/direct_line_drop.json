@@ -1,0 +1,33 @@
+{
+  "title": "Direct Line: Drop",
+  "school": "arcaneguilds:teleport",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 6,
+  "range": 18,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:blink",
+    "kind": "drop",
+    "lift": 4.0,
+    "width": 0.75
+  },
+  "fx": {
+    "preset": "arcaneguilds:direct_line",
+    "seal": "teleport",
+    "tint": "#C9B3FF"
+  },
+  "element": "spatial",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

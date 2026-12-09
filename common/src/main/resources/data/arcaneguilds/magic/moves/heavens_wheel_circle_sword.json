@@ -1,0 +1,37 @@
+{
+  "title": "Heaven's Wheel: Circle Sword",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 22,
+  "radius": 0,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "count": 5,
+    "spread_rad": 0.22,
+    "speed": 2.0,
+    "width": 0.35,
+    "duration_ticks": 12
+  },
+  "fx": {
+    "preset": "arcaneguilds:ice_lance",
+    "seal": "sword_magic",
+    "tint": "#D8DDE6"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "requires_item": "arcaneguilds:heavens_wheel_blade",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": true
+  }
+}

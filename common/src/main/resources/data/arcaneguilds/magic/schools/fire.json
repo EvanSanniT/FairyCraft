@@ -5,13 +5,21 @@
     "arcaneguilds:purple_rain",
     "arcaneguilds:purple_net"
   ],
+  "pool_moves": [
+    "arcaneguilds:blue_fire",
+    "arcaneguilds:rainbow_fire_stink_flame"
+  ],
+  "grows": {
+    "arcaneguilds:blue_fire": "arcaneguilds:purple_rain",
+    "arcaneguilds:rainbow_fire_stink_flame": "arcaneguilds:purple_net"
+  },
   "stat_weights": {
     "strength": 0.05,
-    "health": 0.10,
-    "defense": 0.10,
+    "health": 0.1,
+    "defense": 0.1,
     "ethernano": 0.15,
     "magic_power": 0.35,
     "focus": 0.15,
-    "speed": 0.10
+    "speed": 0.1
   }
 }

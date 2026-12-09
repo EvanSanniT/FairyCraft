@@ -1,0 +1,36 @@
+{
+  "title": "Sensory Link",
+  "school": "arcaneguilds:sensory_link",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 2,
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:bind",
+    "duration_ticks": 100,
+    "interval_ticks": 50,
+    "width": 0.6,
+    "pin": false,
+    "link_share": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:dark_ecriture_pain",
+    "seal": "sensory_link",
+    "tint": "#3FC7B0"
+  },
+  "element": "arcane",
+  "damage_type": "magic",
+  "source": {
+    "character": "Meredy",
+    "canon": true
+  }
+}

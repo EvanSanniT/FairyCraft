@@ -5,12 +5,20 @@
     "arcaneguilds:falcon_heavenward",
     "arcaneguilds:high_speed_rush"
   ],
+  "pool_moves": [
+    "arcaneguilds:high_speed_afterimage",
+    "arcaneguilds:high_speed_kick_barrage"
+  ],
+  "grows": {
+    "arcaneguilds:high_speed_afterimage": "arcaneguilds:falcon_heavenward",
+    "arcaneguilds:high_speed_kick_barrage": "arcaneguilds:high_speed_rush"
+  },
   "stat_weights": {
     "strength": 0.15,
-    "health": 0.10,
+    "health": 0.1,
     "defense": 0.05,
-    "ethernano": 0.10,
-    "magic_power": 0.10,
+    "ethernano": 0.1,
+    "magic_power": 0.1,
     "focus": 0.15,
     "speed": 0.35
   }

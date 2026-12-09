@@ -1,0 +1,35 @@
+{
+  "title": "Giant: Palm",
+  "school": "arcaneguilds:titan",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 11,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 3,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 1.8,
+    "knockback": 1.0,
+    "vertical_push": 0.25,
+    "duration_ticks": 12
+  },
+  "fx": {
+    "preset": "arcaneguilds:giant_fist",
+    "seal": "titan",
+    "tint": "#E0C090"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  }
+}

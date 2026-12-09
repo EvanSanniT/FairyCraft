@@ -199,6 +199,7 @@ public final class PracticeArena {
         trial.setStats(stats, persistent.isManualStats(), persistent.unspentPoints());
         trial.setForms(persistent.forms());
         trial.setLoadout(persistent.loadout().withSlots(moves));
+        trial.setCollection(persistent.collection());
         trial.regen(trial.maxMana());
         open(p, persistent.school, trial);
     }

@@ -397,8 +397,9 @@ final class FxPresets {
 
         reg("arcaneguilds:solid_script_fire", Materials.SCRIPT_BLUE, Mark.SCORCH, Pose.PALM_THRUST)
                 .benchRange(10)
-                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step14Shapes.scriptFire(
-                        m.canvas(), LedgerEffects.frame(m, 0, 0, 0), tell, z, u, u * t.duration(), m.canvas().light()));
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step14Shapes.scriptWord(
+                        m.canvas(), LedgerEffects.frame(m, 0, 0, 0), tell, z, u, u * t.duration(), m.canvas().light(),
+                        scriptWord(d), d == null ? 0xFF8A2A : d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0xFF8A2A)));
 
         reg("arcaneguilds:solid_script_guard", Materials.SCRIPT_BLUE, Mark.RUNE, Pose.PALM_THRUST)
                 .groundSeal().duration(Casting.SCRIPT_GUARD_TICKS).impactOffset(20)
@@ -507,11 +508,12 @@ final class FxPresets {
         reg("arcaneguilds:sacred_song", Materials.EDOLAS, Mark.STAR, Pose.TWO_HAND_CHARGE)
                 .groundSeal().strikeOriginZ().aimTellAtB().duration(16)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step14Shapes.sacredSong(
-                        m.canvas(), LedgerEffects.frame(m, 0, tell ? -1.4 : 0, 0), Math.max(2, t.size()), tell, u, u * t.duration(), m.canvas().light()))
+                        m.canvas(), LedgerEffects.frame(m, 0, tell ? -1.4 : 0, 0), Math.max(2, t.size()), tell, u, u * t.duration(), m.canvas().light(),
+                        d == null ? 0x9B59B6 : d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0x9B59B6)))
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
                     Step14Shapes.sacredSong(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
                             feet.add(0, 0, 7).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
-                            4.0, false, 1, elapsed, canvas.light());
+                            4.0, false, 1, elapsed, canvas.light(), d == null ? 0x9B59B6 : d.fx().resolvedTint(elapsed, 0x9B59B6));
                     return true;
                 });
 
@@ -655,7 +657,7 @@ final class FxPresets {
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
                     Step21Shapes.giantStomp(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
                             feet.subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
-                            4.5, false, elapsed, duration, 0xD35400, canvas.light());
+                            4.5, false, elapsed, duration, d == null ? 0xD35400 : d.fx().resolvedTint(elapsed, 0xD35400), canvas.light());
                     return true;
                 });
 
@@ -678,9 +680,18 @@ final class FxPresets {
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
                     Step21Shapes.maguiltyRays(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
                             feet.add(0, 0, 5).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
-                            4.0, false, elapsed, duration, 0xFFF176, canvas.light());
+                            4.0, false, elapsed, duration, d == null ? 0xFFF176 : d.fx().resolvedTint(elapsed, 0xFFF176), canvas.light());
                     return true;
                 });
+    }
+
+    /** Step 2.7: the word a Solid Script move writes, from its title ("Solid Script: Iron" -> IRON). */
+    static String scriptWord(MoveDef d) {
+        if (d == null) return "FIRE";
+        String t = d.title();
+        int c = t.lastIndexOf(':');
+        String w = (c >= 0 ? t.substring(c + 1) : t).trim().toUpperCase(java.util.Locale.ROOT);
+        return w.isEmpty() || w.length() > 8 ? "FIRE" : w;
     }
 
     static Preset get(MoveDef def) {

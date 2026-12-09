@@ -5,8 +5,16 @@
     "arcaneguilds:giant_fist",
     "arcaneguilds:giant_stomp"
   ],
+  "pool_moves": [
+    "arcaneguilds:giant_palm",
+    "arcaneguilds:giant_grip"
+  ],
+  "grows": {
+    "arcaneguilds:giant_palm": "arcaneguilds:giant_fist",
+    "arcaneguilds:giant_grip": "arcaneguilds:giant_stomp"
+  },
   "stat_weights": {
-    "strength": 0.30,
+    "strength": 0.3,
     "health": 0.35,
     "defense": 0.15,
     "ethernano": 0.05,

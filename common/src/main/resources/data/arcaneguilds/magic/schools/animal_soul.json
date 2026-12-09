@@ -5,13 +5,21 @@
     "arcaneguilds:animal_soul_cat",
     "arcaneguilds:animal_soul_penguin"
   ],
+  "pool_moves": [
+    "arcaneguilds:animal_soul_bird",
+    "arcaneguilds:animal_soul_rabbit"
+  ],
+  "grows": {
+    "arcaneguilds:animal_soul_bird": "arcaneguilds:animal_soul_cat",
+    "arcaneguilds:animal_soul_rabbit": "arcaneguilds:animal_soul_penguin"
+  },
   "stat_weights": {
     "strength": 0.25,
     "health": 0.15,
-    "defense": 0.10,
-    "ethernano": 0.10,
+    "defense": 0.1,
+    "ethernano": 0.1,
     "magic_power": 0.05,
-    "focus": 0.10,
+    "focus": 0.1,
     "speed": 0.25
   }
 }

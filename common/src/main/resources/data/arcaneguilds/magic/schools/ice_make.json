@@ -9,13 +9,31 @@
     "arcaneguilds:ice_make_lance",
     "arcaneguilds:ice_make_snow_dragon"
   ],
+  "grows": {
+    "arcaneguilds:ice_make_lance": "arcaneguilds:ice_make_eagle",
+    "arcaneguilds:ice_make_snow_dragon": "arcaneguilds:ice_make_shield"
+  },
+  "arsenal": [
+    {
+      "id": "arcaneguilds:creature_ape",
+      "title": "Ape",
+      "rarity": "uncommon",
+      "source": "Lyon's Ice-Make: Ape"
+    },
+    {
+      "id": "arcaneguilds:creature_snow_tiger",
+      "title": "Snow Tiger",
+      "rarity": "rare",
+      "source": "Lyon's Ice-Make: Snow Tiger"
+    }
+  ],
   "stat_weights": {
     "strength": 0.05,
-    "health": 0.10,
-    "defense": 0.20,
+    "health": 0.1,
+    "defense": 0.2,
     "ethernano": 0.15,
     "magic_power": 0.25,
     "focus": 0.15,
-    "speed": 0.10
+    "speed": 0.1
   }
 }

@@ -5,13 +5,21 @@
     "arcaneguilds:water_lock",
     "arcaneguilds:water_slicer"
   ],
+  "pool_moves": [
+    "arcaneguilds:water_cane",
+    "arcaneguilds:water_nebula"
+  ],
+  "grows": {
+    "arcaneguilds:water_cane": "arcaneguilds:water_lock",
+    "arcaneguilds:water_nebula": "arcaneguilds:water_slicer"
+  },
   "stat_weights": {
     "strength": 0.05,
     "health": 0.15,
     "defense": 0.15,
-    "ethernano": 0.20,
+    "ethernano": 0.2,
     "magic_power": 0.25,
-    "focus": 0.10,
-    "speed": 0.10
+    "focus": 0.1,
+    "speed": 0.1
   }
 }

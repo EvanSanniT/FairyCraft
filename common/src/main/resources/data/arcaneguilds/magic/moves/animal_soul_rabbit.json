@@ -1,0 +1,36 @@
+{
+  "title": "Animal Soul: Rabbit",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 0,
+  "radius": 2.6,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "form_ticks": 30,
+    "hop_y": 0.6,
+    "delay_ticks": 10,
+    "duration_ticks": 20
+  },
+  "fx": {
+    "preset": "arcaneguilds:giant_stomp",
+    "seal": "animal_soul",
+    "tint": "#F2E6D8"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": true
+  },
+  "form": "arcaneguilds:animal_soul_rabbit"
+}

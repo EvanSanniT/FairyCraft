@@ -52,6 +52,15 @@ public final class ClientPayloads {
             receiveNewBest(t);
             return;
         }
+        if (phase.equals("banner")) {
+            // Step 2.7: a move reached a mastery star, grew into a new move, or a scroll was read.
+            var mc = Minecraft.getInstance();
+            if (mc.level != null && mc.player != null && mc.player.getId() == t.getInt("owner")) {
+                markNewBest(mc.level.getGameTime() + NEW_BEST_TICKS, t.getString("text"));
+                CastFx.rankFlash(mc.player.getId(), mc.player.position(), NEW_BEST_GOLD, "★");
+            }
+            return;
+        }
         LedgerEffects.receive(t);
     }
 

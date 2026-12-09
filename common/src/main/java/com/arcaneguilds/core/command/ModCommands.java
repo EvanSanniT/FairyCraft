@@ -75,6 +75,87 @@ public final class ModCommands {
       return 1;
    }
 
+   /** Every pool move id (without the namespace), for /fc scroll give suggestions. */
+   private static java.util.List<String> poolSuggestions() {
+      var out = new java.util.ArrayList<String>();
+      for (var s : com.arcaneguilds.magic.MagicKits.active().schools().values())
+         for (String id : s.poolMoves()) out.add(id.substring(id.indexOf(':') + 1));
+      return out;
+   }
+
+   private static String fullId(String raw) {
+      raw = raw.trim();
+      return raw.contains(":") ? raw : "arcaneguilds:" + raw;
+   }
+
+   private static int scrollGive(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+      var target = EntityArgument.getPlayer(c, "player");
+      String id = fullId(StringArgumentType.getString(c, "move"));
+      var m = com.arcaneguilds.magic.MagicKits.def(id);
+      if (m == null) {
+         c.getSource().sendFailure(Component.literal("No such move: " + id));
+         return 0;
+      }
+      var stack = com.arcaneguilds.magic.item.SpellScrollItem.of(
+            com.arcaneguilds.core.registry.ModRegistry.SPELL_SCROLL.get(), id, 1);
+      if (!target.getInventory().add(stack)) target.drop(stack, false);
+      String name = Component.translatableWithFallback(m.translationKey(), m.title()).getString();
+      c.getSource().sendSuccess(() -> Component.literal("Gave a Spell Scroll: " + name + " to "
+            + target.getGameProfile().getName()), true);
+      return 1;
+   }
+
+   private static int masteryAdd(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+      var target = EntityArgument.getPlayer(c, "player");
+      String id = fullId(StringArgumentType.getString(c, "move"));
+      int uses = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "uses");
+      var d = PlayerStore.INSTANCE.magic(target);
+      var m = com.arcaneguilds.magic.MagicKits.def(id);
+      if (m == null || !m.school().equals(d.schoolId())) {
+         c.getSource().sendFailure(Component.literal("Not a move of " + target.getGameProfile().getName() + "'s magic: " + id));
+         return 0;
+      }
+      com.arcaneguilds.magic.progress.Mastery.addUses(target, d, m, uses);
+      ModNetwork.sync(target);
+      int total = d.collection().uses(id);
+      c.getSource().sendSuccess(() -> Component.literal(m.title() + ": " + total + " uses ("
+            + com.arcaneguilds.magic.progress.Mastery.stars(total) + " stars)"), true);
+      return 1;
+   }
+
+   private static java.util.List<String> arsenalSuggestions(CommandContext<CommandSourceStack> c) {
+      try {
+         var d = PlayerStore.INSTANCE.magic(EntityArgument.getPlayer(c, "player"));
+         var def = d.school == null ? null : com.arcaneguilds.magic.MagicKits.active().schools().get(d.school.id);
+         if (def == null) return java.util.List.of();
+         return def.arsenal().stream().map(e -> e.id().substring(e.id().indexOf(':') + 1)).toList();
+      } catch (CommandSyntaxException e) {
+         return java.util.List.of();
+      }
+   }
+
+   private static int arsenalGive(CommandContext<CommandSourceStack> c, boolean give) throws CommandSyntaxException {
+      var target = EntityArgument.getPlayer(c, "player");
+      String id = fullId(StringArgumentType.getString(c, "entry"));
+      var d = PlayerStore.INSTANCE.magic(target);
+      var catalog = com.arcaneguilds.magic.MagicKits.active();
+      if (give) {
+         String why = com.arcaneguilds.magic.ArsenalRules.problem(catalog, d, id);
+         if (why != null) {
+            c.getSource().sendFailure(Component.literal(why));
+            return 0;
+         }
+         com.arcaneguilds.magic.ArsenalRules.grant(catalog, d, id);
+      } else if (!com.arcaneguilds.magic.ArsenalRules.remove(d, id)) {
+         c.getSource().sendFailure(Component.literal(target.getGameProfile().getName() + " doesn't have " + id));
+         return 0;
+      }
+      ModNetwork.sync(target);
+      c.getSource().sendSuccess(() -> Component.literal((give ? "Added " : "Removed ") + id
+            + (give ? " to " : " from ") + target.getGameProfile().getName() + "'s Arsenal"), true);
+      return 1;
+   }
+
    public static void register(CommandDispatcher<CommandSourceStack> d) {
       d.register(
          Commands.literal("guild")
@@ -196,6 +277,29 @@ public final class ModCommands {
                         .then(Commands.argument("move", StringArgumentType.greedyString())
                             .suggests((c, b) -> SharedSuggestionProvider.suggest(moveSuggestions(c), b))
                             .executes(c -> moveCommand(c, false))))))
+            // Step 2.7: Spell Scrolls (ops give them until drops exist) and mastery for testing.
+            .then(Commands.literal("scroll")
+                .then(Commands.literal("give")
+                    .then(Commands.argument("player", EntityArgument.player())
+                        .then(Commands.argument("move", StringArgumentType.greedyString())
+                            .suggests((c, b) -> SharedSuggestionProvider.suggest(poolSuggestions(), b))
+                            .executes(ModCommands::scrollGive)))))
+            .then(Commands.literal("arsenal")
+                .then(Commands.literal("give")
+                    .then(Commands.argument("player", EntityArgument.player())
+                        .then(Commands.argument("entry", StringArgumentType.greedyString())
+                            .suggests((c, b) -> SharedSuggestionProvider.suggest(arsenalSuggestions(c), b))
+                            .executes(c -> arsenalGive(c, true)))))
+                .then(Commands.literal("remove")
+                    .then(Commands.argument("player", EntityArgument.player())
+                        .then(Commands.argument("entry", StringArgumentType.greedyString())
+                            .executes(c -> arsenalGive(c, false))))))
+            .then(Commands.literal("mastery")
+                .then(Commands.literal("add")
+                    .then(Commands.argument("player", EntityArgument.player())
+                        .then(Commands.argument("uses", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 1000))
+                            .then(Commands.argument("move", StringArgumentType.greedyString())
+                                .executes(ModCommands::masteryAdd))))))
             .then(Commands.literal("loadout")
                 .then(Commands.literal("bypass").executes(c -> {
                     var self = c.getSource().getPlayerOrException();

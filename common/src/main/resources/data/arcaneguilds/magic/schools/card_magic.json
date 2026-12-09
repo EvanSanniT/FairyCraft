@@ -5,13 +5,21 @@
     "arcaneguilds:explosion_cards",
     "arcaneguilds:thunderbolts_fate"
   ],
+  "pool_moves": [
+    "arcaneguilds:wind_edge",
+    "arcaneguilds:the_prayers_fountain"
+  ],
+  "grows": {
+    "arcaneguilds:wind_edge": "arcaneguilds:explosion_cards",
+    "arcaneguilds:the_prayers_fountain": "arcaneguilds:thunderbolts_fate"
+  },
   "stat_weights": {
     "strength": 0.05,
-    "health": 0.10,
-    "defense": 0.10,
+    "health": 0.1,
+    "defense": 0.1,
     "ethernano": 0.25,
     "magic_power": 0.25,
-    "focus": 0.20,
+    "focus": 0.2,
     "speed": 0.05
   }
 }

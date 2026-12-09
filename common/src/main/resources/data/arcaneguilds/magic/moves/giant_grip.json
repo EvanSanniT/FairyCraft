@@ -1,0 +1,34 @@
+{
+  "title": "Giant: Grip",
+  "school": "arcaneguilds:titan",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 8,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 1.0,
+    "pin_ticks": 40,
+    "duration_ticks": 12
+  },
+  "fx": {
+    "preset": "arcaneguilds:giant_fist",
+    "seal": "titan",
+    "tint": "#E0C090"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  }
+}

@@ -5,13 +5,21 @@
     "arcaneguilds:dark_ecriture_pain",
     "arcaneguilds:dark_ecriture_reflection"
   ],
+  "pool_moves": [
+    "arcaneguilds:dark_ecriture_fear",
+    "arcaneguilds:dark_ecriture_wings"
+  ],
+  "grows": {
+    "arcaneguilds:dark_ecriture_fear": "arcaneguilds:dark_ecriture_pain",
+    "arcaneguilds:dark_ecriture_wings": "arcaneguilds:dark_ecriture_reflection"
+  },
   "stat_weights": {
     "strength": 0.05,
-    "health": 0.10,
-    "defense": 0.20,
+    "health": 0.1,
+    "defense": 0.2,
     "ethernano": 0.15,
     "magic_power": 0.25,
-    "focus": 0.20,
+    "focus": 0.2,
     "speed": 0.05
   }
 }

@@ -1,0 +1,37 @@
+{
+  "title": "Dark Écriture: Fear",
+  "school": "arcaneguilds:script_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 2,
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:bind",
+    "duration_ticks": 30,
+    "interval_ticks": 15,
+    "width": 0.55,
+    "pin": false,
+    "reset_immunity": true,
+    "effects": "weakness:100:0,slowness:100:1"
+  },
+  "fx": {
+    "preset": "arcaneguilds:dark_ecriture_pain",
+    "seal": "script_magic",
+    "tint": "#5A2A6A"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Freed Justine",
+    "canon": true
+  }
+}

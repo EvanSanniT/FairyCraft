@@ -1,0 +1,34 @@
+{
+  "title": "High Speed: Afterimage",
+  "school": "arcaneguilds:high_speed",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 0,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "projectile_cut": 0.0,
+    "spell_cut": 0.5,
+    "self_effects": "speed:60:2"
+  },
+  "fx": {
+    "preset": "arcaneguilds:storm_mail",
+    "seal": "high_speed",
+    "tint": "#FFB050"
+  },
+  "element": "speed",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

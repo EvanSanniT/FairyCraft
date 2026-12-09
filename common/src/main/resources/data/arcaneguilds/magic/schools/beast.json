@@ -5,11 +5,19 @@
     "arcaneguilds:beast_arm_iron_bull",
     "arcaneguilds:beast_soul_lizardman"
   ],
+  "pool_moves": [
+    "arcaneguilds:beast_arm_black_bull",
+    "arcaneguilds:beast_arm_bear"
+  ],
+  "grows": {
+    "arcaneguilds:beast_arm_black_bull": "arcaneguilds:beast_arm_iron_bull",
+    "arcaneguilds:beast_arm_bear": "arcaneguilds:beast_soul_lizardman"
+  },
   "stat_weights": {
-    "strength": 0.30,
+    "strength": 0.3,
     "health": 0.25,
-    "defense": 0.20,
-    "ethernano": 0.10,
+    "defense": 0.2,
+    "ethernano": 0.1,
     "magic_power": 0.05,
     "focus": 0.05,
     "speed": 0.05

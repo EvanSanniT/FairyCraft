@@ -424,6 +424,16 @@ public final class ModNetwork {
         loadoutTag.putInt("slots", com.arcaneguilds.magic.LoadoutRules.slots(persistent));
         loadoutTag.putBoolean("can_swap", com.arcaneguilds.magic.LoadoutRules.canSwap(p));
         t.put("loadout", loadoutTag);
+        // Step 2.7: uses per known move (mastery stars on the Techniques cards).
+        var usesTag = new CompoundTag();
+        for (var km : com.arcaneguilds.magic.LoadoutRules.known(catalog, persistent))
+            usesTag.putInt(km.id(), persistent.collection().uses(km.id()));
+        t.put("uses", usesTag);
+        var arsenalTag = new CompoundTag();
+        arsenalTag.putInt("capacity", com.arcaneguilds.magic.ArsenalRules.capacity(persistent));
+        arsenalTag.put("entries", ids(com.arcaneguilds.magic.ArsenalRules.shelf(catalog, persistent).stream()
+                .map(com.arcaneguilds.magic.kit.ArsenalEntry::id).toList()));
+        t.put("arsenal", arsenalTag);
         t.putInt(
                 "cooldown",
                 (int) Math.clamp(d.ready - p.server.overworld().getGameTime(), 0L, 1000L));
@@ -439,7 +449,8 @@ public final class ModNetwork {
             var m = Casting.slotDef(d, slot);
             if (m == null || slot == 2 && m.equals(first)) continue;
             t.putString("slot" + slot, m.id());
-            t.putInt("cost" + slot, m.cost());
+            t.putInt("cost" + slot, com.arcaneguilds.magic.progress.Mastery.cost(d, m));
+            t.putInt("stars" + slot, com.arcaneguilds.magic.progress.Mastery.stars(persistent, m));
             t.putInt("cd" + slot, (int) Math.clamp(d.readyAt(m) - time, 0L, 6000L));
             int cd = (int) Math.round(m.cooldownTicks() * ServerSettings.cooldownMultiplier());
             t.putInt("cdt" + slot, cd);

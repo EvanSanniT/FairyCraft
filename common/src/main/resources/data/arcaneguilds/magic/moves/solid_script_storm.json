@@ -1,0 +1,36 @@
+{
+  "title": "Solid Script: Storm",
+  "school": "arcaneguilds:solid_script",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 10,
+  "range": 18,
+  "radius": 1.2,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 1.5,
+    "width": 1.2,
+    "pierce": true,
+    "knockback": 1.0,
+    "vertical_push": 0.15
+  },
+  "fx": {
+    "preset": "arcaneguilds:tornado_shot",
+    "seal": "solid_script",
+    "tint": "#E8F4FF"
+  },
+  "element": "script",
+  "damage_type": "magic",
+  "source": {
+    "character": "Levy McGarden",
+    "canon": true
+  }
+}

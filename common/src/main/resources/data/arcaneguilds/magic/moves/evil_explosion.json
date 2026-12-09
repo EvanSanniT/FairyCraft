@@ -1,0 +1,35 @@
+{
+  "title": "Evil Explosion",
+  "school": "arcaneguilds:demon",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 14,
+  "range": 24,
+  "radius": 2.8,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "aimed_lane_spot": true,
+    "lock_width": 1.1,
+    "area_radius": 2.8
+  },
+  "fx": {
+    "preset": "arcaneguilds:thunderbolts_fate",
+    "seal": "demon",
+    "tint": "#7A2A9A"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Mirajane Strauss",
+    "canon": true
+  },
+  "form": "arcaneguilds:satan_soul"
+}

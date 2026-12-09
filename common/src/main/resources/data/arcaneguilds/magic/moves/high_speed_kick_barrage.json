@@ -1,0 +1,34 @@
+{
+  "title": "High Speed: Kick Barrage",
+  "school": "arcaneguilds:high_speed",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.0,
+    "launch_y": 0.7,
+    "duration_ticks": 10
+  },
+  "fx": {
+    "preset": "arcaneguilds:high_speed_rush",
+    "seal": "high_speed",
+    "tint": "#FFB050"
+  },
+  "element": "speed",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

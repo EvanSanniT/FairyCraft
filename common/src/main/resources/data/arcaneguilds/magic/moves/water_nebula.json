@@ -1,0 +1,35 @@
+{
+  "title": "Water Nebula",
+  "school": "arcaneguilds:water",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 14,
+  "range": 24,
+  "radius": 2.8,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "aimed_ground": true,
+    "area_radius": 2.8,
+    "fx_height": 5.0,
+    "duration_ticks": 16
+  },
+  "fx": {
+    "preset": "arcaneguilds:sacred_song",
+    "seal": "water",
+    "tint": "#3A8FE0"
+  },
+  "element": "water",
+  "damage_type": "magic",
+  "source": {
+    "character": "Juvia Lockser",
+    "canon": true
+  }
+}

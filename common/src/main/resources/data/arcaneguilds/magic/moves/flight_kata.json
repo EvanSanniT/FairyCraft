@@ -1,0 +1,35 @@
+{
+  "title": "\"Flight\" Kata",
+  "school": "arcaneguilds:gravity_sword",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:blink",
+    "kind": "behind",
+    "behind_offset": 1.2,
+    "width": 0.7
+  },
+  "fx": {
+    "preset": "arcaneguilds:direct_line",
+    "seal": "gravity_sword",
+    "tint": "#7A4ACF"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "requires_item": "arcaneguilds:archenemy_sword",
+  "source": {
+    "character": "Kagura Mikazuchi",
+    "canon": true
+  }
+}

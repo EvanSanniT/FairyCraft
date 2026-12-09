@@ -142,7 +142,7 @@ class KitRulesTest {
         // Step 1.3: every school has its two-move kit and passes the rule; no legacy kits are left.
         // Dec 8: pool moves (Ice-Make's Lance and Snow Dragon) are known moves but not starters.
         int pool = schools.values().stream().mapToInt(s -> s.poolMoves().size()).sum();
-        assertEquals(2, pool, "Ice-Make keeps Lance and Snow Dragon in its pool");
+        assertEquals(2 * schools.size(), pool, "step 2.7: every school has two pool moves");
         assertEquals(2 * schools.size() + pool, moves.size(), "two starters per school plus pool moves, no strays");
         assertEquals(7, schools.values().stream().filter(s -> s.path() == SchoolDef.Path.MISC).count(), "seven Misc schools");
         assertFalse(schools.containsKey("arcaneguilds:dynamic_ice_make"), "Dynamic Ice-Make merged into Ice-Make");

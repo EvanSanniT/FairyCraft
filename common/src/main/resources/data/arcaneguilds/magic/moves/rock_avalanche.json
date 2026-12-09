@@ -1,0 +1,37 @@
+{
+  "title": "Rock Avalanche",
+  "school": "arcaneguilds:earth",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 14,
+  "range": 20,
+  "radius": 3.0,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "aimed_ground": true,
+    "area_radius": 3.0,
+    "pin": true,
+    "slow_ticks": 60,
+    "fx_height": 5.0,
+    "duration_ticks": 18
+  },
+  "fx": {
+    "preset": "arcaneguilds:giant_stomp",
+    "seal": "earth",
+    "tint": "#8B6B4A"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "character": "Jura Neekis",
+    "canon": true
+  }
+}

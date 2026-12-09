@@ -82,7 +82,31 @@ public final class KitJson {
                 strings(o.get("starter_moves")),
                 o.has("legacy_kit") && o.get("legacy_kit").getAsBoolean(),
                 strings(o.get("pool_moves")),
-                weights);
+                weights,
+                growsMap(o.get("grows")),
+                arsenal(o.get("arsenal")));
+    }
+
+    /** {@code "arsenal": [{"id", "title", "rarity", "source"}]} (step 2.7). */
+    private static List<ArsenalEntry> arsenal(JsonElement e) {
+        var out = new ArrayList<ArsenalEntry>();
+        if (e == null || e.isJsonNull()) return out;
+        if (!e.isJsonArray()) throw new IllegalArgumentException("arsenal must be a list");
+        for (var x : e.getAsJsonArray()) {
+            var o = x.getAsJsonObject();
+            out.add(new ArsenalEntry(text(o, "id", null), text(o, "title", null),
+                    ArsenalEntry.Rarity.parse(text(o, "rarity", "common")), text(o, "source", "")));
+        }
+        return out;
+    }
+
+    /** {@code "grows": {"<pool move>": "<move it grows from>"}} (step 2.7). */
+    private static java.util.Map<String, String> growsMap(JsonElement e) {
+        var out = new java.util.LinkedHashMap<String, String>();
+        if (e == null || e.isJsonNull()) return out;
+        if (!e.isJsonObject()) throw new IllegalArgumentException("grows must be an object");
+        for (var en : e.getAsJsonObject().entrySet()) out.put(en.getKey(), en.getValue().getAsString());
+        return out;
     }
 
     private static List<String> strings(JsonElement e) {

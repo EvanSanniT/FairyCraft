@@ -1,0 +1,37 @@
+{
+  "title": "\"Strength\" Kata",
+  "school": "arcaneguilds:gravity_sword",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 14,
+  "range": 0,
+  "radius": 3.0,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 3.0,
+    "knockback": 0.5,
+    "vertical_push": -0.3,
+    "duration_ticks": 16
+  },
+  "fx": {
+    "preset": "arcaneguilds:giant_stomp",
+    "seal": "gravity_sword",
+    "tint": "#7A4ACF"
+  },
+  "element": "gravity",
+  "damage_type": "magic",
+  "requires_item": "arcaneguilds:archenemy_sword",
+  "source": {
+    "character": "Kagura Mikazuchi",
+    "canon": true
+  }
+}

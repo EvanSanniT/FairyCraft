@@ -155,7 +155,7 @@ class LoadoutRulesTest {
         LoadoutRules.set(c, d, List.of(DRAGON, EAGLE, SHIELD));
         LoadoutRules.savePreset(c, d, 1);
         var tag = (CompoundTag) MagicData.CODEC.encodeStart(NbtOps.INSTANCE, d).getOrThrow();
-        assertEquals(7, tag.getInt("ledger_schema"));
+        assertEquals(MagicData.SCHEMA, tag.getInt("ledger_schema"));
         assertTrue(tag.contains("loadout"), "Own nested block");
         var back = MagicData.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow();
         assertEquals(d.loadout(), back.loadout());

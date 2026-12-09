@@ -1,0 +1,35 @@
+{
+  "title": "Heaven's Wheel: Pentagram Sword",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 14,
+  "range": 10,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "lane_cut",
+    "width": 0.7,
+    "duration_ticks": 12
+  },
+  "fx": {
+    "preset": "arcaneguilds:slice_kata",
+    "seal": "sword_magic",
+    "tint": "#E8E0FF"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "requires_item": "arcaneguilds:heavens_wheel_blade",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": true
+  }
+}
