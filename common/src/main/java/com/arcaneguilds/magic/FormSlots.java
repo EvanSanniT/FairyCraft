@@ -47,7 +47,10 @@ public final class FormSlots {
         int slot = transformationSlot(catalog, d);
         if (slot == 0) return out;
         out.add(active.get(slot - 1));
-        for (String id : d.forms().unlocked()) {
+        var ids = new ArrayList<>(d.forms().unlocked());
+        // Step 2.9: forms that Arsenal entries unlock (a Take Over soul's partial form, its full form at Prestige I).
+        for (String id : ArsenalRules.taughtForms(catalog, d)) if (!ids.contains(id)) ids.add(id);
+        for (String id : ids) {
             MoveDef m = catalog.move(id);
             if (isHeldForm(m) && d.school.id.equals(m.school()) && !out.contains(m) && !active.contains(m)) out.add(m);
         }

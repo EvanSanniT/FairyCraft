@@ -102,6 +102,9 @@ public final class ArcaneGuilds {
                                             && Casting.hasForm(killer)))) {
                         com.arcaneguilds.magic.progress.Progression.awardMobKill(killer, entity);
                     }
+                    // Step 2.9: a soul (or other Arsenal entry) whose source mob this was.
+                    if (source != null && source.getEntity() instanceof ServerPlayer slayer)
+                        com.arcaneguilds.magic.ArsenalRules.onMobDefeated(slayer, entity);
                     Bellwake.death(entity);
                     return EventResult.pass();
                 });

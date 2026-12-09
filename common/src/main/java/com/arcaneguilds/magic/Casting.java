@@ -595,7 +595,13 @@ public final class Casting {
             hint(p, "This magic is turned off on this server.");
             return;
         }
-        MoveDef m = slotDef(d, slot);
+        MoveDef m = slotDef(p, d, slot);
+        // Step 2.9: a form-only move (Evil Explosion) casts only inside its transformation.
+        if (m != null && LoadoutRules.isFormOnly(m) && !inFormKey(p, m.form())) {
+            hint(p, Component.translatableWithFallback(m.translationKey(), m.title()).getString()
+                    + " only works in its transformation.");
+            return;
+        }
         if (m == null) {
             hint(p, MagicKits.active().isEnabled(d.schoolId()) || MagicKits.active().schools().isEmpty()
                     ? "Nothing is bound to that slot yet."
@@ -688,6 +694,29 @@ public final class Casting {
                 pre.target() != null ? body(pre.target())
                         : pre.floor() != null ? pre.floor() : eye.add(p.getLookAngle()),
                 windup, 1);
+    }
+
+    /**
+     * Step 2.9: the move slot {@code slot} casts for this player right now. Inside a held transformation that
+     * is the form's own loadout (Evan, Dec 9: "each form should have its own unique loadout").
+     */
+    public static MoveDef slotDef(ServerPlayer p, MagicData d, int slot) {
+        MoveDef held = heldForm(p);
+        if (held == null || d.school == null) return slotDef(d, slot);
+        var list = LoadoutRules.activeInForm(MagicKits.active(), d, held);
+        return slot >= 1 && slot <= list.size() ? list.get(slot - 1) : null;
+    }
+
+    /** The held transformation (Satan Soul, Lizardman) the player is in, or null. */
+    public static MoveDef heldForm(ServerPlayer p) {
+        var f = forms.get(p);
+        return f != null && FormSlots.isHeldForm(f.move) ? f.move : null;
+    }
+
+    /** True while the player is in a form whose key is {@code key} ({@code "form"} of a held form move). */
+    public static boolean inFormKey(ServerPlayer p, String key) {
+        var f = forms.get(p);
+        return f != null && key != null && key.equals(LoadoutRules.formKey(f.move));
     }
 
     /** The move that casts from loadout slot {@code slot} (1-4) of {@code d}'s magic, or null. */
@@ -914,6 +943,8 @@ public final class Casting {
             var old = forms.get(p);
             if (old != null && !old.move.id().equals(m.id())) endForm(p);
             forms.put(p, new Form(m, untilTick));
+            // Step 2.9: the spell bar swaps to this form's loadout.
+            if (old == null || !old.move.id().equals(m.id())) ModNetwork.sync(p);
         }
 
         @Override
@@ -1727,7 +1758,10 @@ public final class Casting {
 
     private static void endForm(ServerPlayer p) {
         var f = forms.remove(p);
-        if (f != null) fx(p, f.move, "end", p.position(), p.position(), 2, 1);
+        if (f != null) {
+            fx(p, f.move, "end", p.position(), p.position(), 2, 1);
+            ModNetwork.sync(p); // Step 2.9: back to the normal loadout
+        }
     }
 
     public static void clear(ServerPlayer p) {

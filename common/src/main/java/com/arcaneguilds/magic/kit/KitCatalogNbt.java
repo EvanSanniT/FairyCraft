@@ -102,6 +102,11 @@ public final class KitCatalogNbt {
                 at.putString("title", a.title());
                 at.putString("rarity", a.rarity().name());
                 at.putString("source", a.source());
+                at.putString("form", a.form());
+                at.put("moves", writeStrings(a.moves()));
+                at.putString("full_form", a.fullForm());
+                at.put("full_moves", writeStrings(a.fullMoves()));
+                at.putString("source_mob", a.sourceMob());
                 ars.add(at);
             }
             st.put("arsenal", ars);
@@ -243,7 +248,9 @@ public final class KitCatalogNbt {
             } catch (IllegalArgumentException e) {
                 r = ArsenalEntry.Rarity.COMMON;
             }
-            out.add(new ArsenalEntry(at.getString("id"), at.getString("title"), r, at.getString("source")));
+            out.add(new ArsenalEntry(at.getString("id"), at.getString("title"), r, at.getString("source"),
+                    at.getString("form"), readStrings(at.getList("moves", Tag.TAG_STRING)), at.getString("full_form"),
+                    readStrings(at.getList("full_moves", Tag.TAG_STRING)), at.getString("source_mob")));
         }
         return out;
     }

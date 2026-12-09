@@ -16,6 +16,7 @@
   "max_targets": 6,
   "behavior": {
     "type": "arcaneguilds:burst",
+    "form_only": true,
     "centered_on_caster": true,
     "area_radius": 3.0,
     "knockback": 0.6,

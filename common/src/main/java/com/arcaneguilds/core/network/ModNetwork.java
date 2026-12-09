@@ -148,7 +148,7 @@ public final class ModNetwork {
                                         case "leave_try" -> PracticeArena.leave(p);
                                         case "state" -> send(p, false, true);
                                         case "claim" -> claim(p);
-                                        case "loadout_set", "preset_save", "preset_load" -> loadoutIntent(p, m.action, m.school);
+                                        case "loadout_set", "preset_save", "preset_load", "form_loadout_set" -> loadoutIntent(p, m.action, m.school);
                                         case "practice_loadout" -> {
                                             var ids = java.util.Arrays.stream(m.school.split(","))
                                                     .map(String::trim).filter(x -> !x.isEmpty()).toList();
@@ -186,6 +186,20 @@ public final class ModNetwork {
             p.displayClientMessage(Component.literal(
                     "Visit a Loadout Lacrima at your guild hall to change moves."), true);
             ok = false;
+        } else if (action.equals("form_loadout_set")) {
+            // Step 2.9: "<form move id>|<move ids, comma-separated>" saves that form's own loadout.
+            int bar = payload.indexOf('|');
+            var form = catalog.move(bar < 0 ? payload : payload.substring(0, bar));
+            var ids = bar < 0 ? java.util.List.<String>of() : java.util.Arrays.stream(payload.substring(bar + 1).split(","))
+                    .map(String::trim).filter(x -> !x.isEmpty()).toList();
+            String why = com.arcaneguilds.magic.LoadoutRules.formProblem(catalog, d, form, ids);
+            ok = why == null;
+            if (!ok) p.displayClientMessage(Component.literal(why), true);
+            else {
+                Casting.clear(p);
+                com.arcaneguilds.magic.LoadoutRules.setForm(catalog, d, form, ids);
+                p.displayClientMessage(Component.literal(form.title() + " loadout saved."), true);
+            }
         } else if (action.equals("loadout_set")) {
             var ids = java.util.Arrays.stream(payload.split(","))
                     .map(String::trim).filter(x -> !x.isEmpty()).toList();
@@ -423,6 +437,17 @@ public final class ModNetwork {
         loadoutTag.put("presets", presetsTag);
         loadoutTag.putInt("slots", com.arcaneguilds.magic.LoadoutRules.slots(persistent));
         loadoutTag.putBoolean("can_swap", com.arcaneguilds.magic.LoadoutRules.canSwap(p));
+        // Step 2.9: each held transformation's own loadout (what casts in it, and what may go in it).
+        var formLoadouts = new CompoundTag();
+        for (var form : com.arcaneguilds.magic.LoadoutRules.loadoutForms(catalog, persistent)) {
+            var ft = new CompoundTag();
+            ft.put("active", ids(com.arcaneguilds.magic.LoadoutRules.activeInForm(catalog, persistent, form).stream()
+                    .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
+            ft.put("choices", ids(com.arcaneguilds.magic.LoadoutRules.formChoices(catalog, persistent, form).stream()
+                    .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
+            formLoadouts.put(form.id(), ft);
+        }
+        loadoutTag.put("forms", formLoadouts);
         t.put("loadout", loadoutTag);
         // Step 2.7: uses per known move (mastery stars on the Techniques cards).
         var usesTag = new CompoundTag();
@@ -442,11 +467,13 @@ public final class ModNetwork {
         t.putInt("break_free_cd", Casting.breakFreeCooldown(p));
         // The two spell slots: move id, cost, cooldown left and its full length (for the sweep).
         long time = p.server.overworld().getGameTime();
-        var first = Casting.slotDef(d, 1);
+        var first = Casting.slotDef(p, d, 1);
         // A legacy one-move school fires the same move from both keys: show it once.
-        t.putBoolean("either", first != null && first.equals(Casting.slotDef(d, 2)));
+        t.putBoolean("either", first != null && first.equals(Casting.slotDef(p, d, 2)));
+        var heldForm = Casting.heldForm(p);
+        t.putString("in_form", heldForm == null ? "" : heldForm.id());
         for (int slot = 1; slot <= com.arcaneguilds.magic.MagicData.Loadout.MAX_SLOTS; slot++) {
-            var m = Casting.slotDef(d, slot);
+            var m = Casting.slotDef(p, d, slot);
             if (m == null || slot == 2 && m.equals(first)) continue;
             t.putString("slot" + slot, m.id());
             t.putInt("cost" + slot, com.arcaneguilds.magic.progress.Mastery.cost(d, m));

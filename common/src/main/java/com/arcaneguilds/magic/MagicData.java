@@ -78,14 +78,22 @@ public final class MagicData {
      * the starters. An empty {@code slots} list means "the two starters", so older saves change nothing.
      */
     public record Loadout(java.util.List<String> slots, java.util.List<java.util.List<String>> presets,
-                          java.util.List<String> learned) {
+                          java.util.List<String> learned, java.util.Map<String, java.util.List<String>> formSlots) {
         public static final int PRESETS = 3, MAX_SLOTS = 4;
         public static final Loadout EMPTY = new Loadout(java.util.List.of(), java.util.List.of(), java.util.List.of());
         public static final Codec<Loadout> CODEC = RecordCodecBuilder.create(b -> b.group(
                 Codec.STRING.listOf().optionalFieldOf("slots", java.util.List.of()).forGetter(Loadout::slots),
                 Codec.STRING.listOf().listOf().optionalFieldOf("presets", java.util.List.of()).forGetter(Loadout::presets),
-                Codec.STRING.listOf().optionalFieldOf("learned", java.util.List.of()).forGetter(Loadout::learned))
+                Codec.STRING.listOf().optionalFieldOf("learned", java.util.List.of()).forGetter(Loadout::learned),
+                // Step 2.9: one loadout per held form (form move id -> the moves it carries, the form itself not listed).
+                Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf())
+                        .optionalFieldOf("form_slots", java.util.Map.of()).forGetter(Loadout::formSlots))
                 .apply(b, Loadout::new));
+
+        public Loadout(java.util.List<String> slots, java.util.List<java.util.List<String>> presets,
+                       java.util.List<String> learned) {
+            this(slots, presets, learned, java.util.Map.of());
+        }
 
         public Loadout {
             slots = slots == null ? java.util.List.of()
@@ -99,20 +107,38 @@ public final class MagicData {
             while (ps.size() < PRESETS) ps.add(java.util.List.of());
             presets = java.util.List.copyOf(ps);
             learned = learned == null ? java.util.List.of() : java.util.List.copyOf(new java.util.LinkedHashSet<>(learned));
+            var fs = new java.util.LinkedHashMap<String, java.util.List<String>>();
+            if (formSlots != null)
+                for (var e : formSlots.entrySet())
+                    if (e.getKey() != null && e.getValue() != null)
+                        fs.put(e.getKey(), java.util.List.copyOf(e.getValue().subList(0, Math.min(MAX_SLOTS, e.getValue().size()))));
+            formSlots = java.util.Collections.unmodifiableMap(fs);
         }
 
         public Loadout withSlots(java.util.List<String> next) {
-            return new Loadout(next, presets, learned);
+            return new Loadout(next, presets, learned, formSlots);
         }
 
         public Loadout withPreset(int index, java.util.List<String> moves) {
             var ps = new java.util.ArrayList<>(presets);
             ps.set(index, moves == null ? java.util.List.of() : moves);
-            return new Loadout(slots, ps, learned);
+            return new Loadout(slots, ps, learned, formSlots);
         }
 
         public Loadout withLearned(java.util.List<String> next) {
-            return new Loadout(slots, presets, next);
+            return new Loadout(slots, presets, next, formSlots);
+        }
+
+        /** Step 2.9: the saved loadout of one held form (empty when none was saved). */
+        public java.util.List<String> formSlots(String formId) {
+            return formSlots.getOrDefault(formId, java.util.List.of());
+        }
+
+        public Loadout withFormSlots(String formId, java.util.List<String> moves) {
+            var fs = new java.util.LinkedHashMap<>(formSlots);
+            if (moves == null || moves.isEmpty()) fs.remove(formId);
+            else fs.put(formId, moves);
+            return new Loadout(slots, presets, learned, fs);
         }
     }
 

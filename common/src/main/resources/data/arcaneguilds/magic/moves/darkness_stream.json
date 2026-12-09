@@ -16,6 +16,7 @@
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:lane",
+    "form_only": true,
     "width": 0.7,
     "pierce": true,
     "slow_ticks": 50
