@@ -23,6 +23,6 @@ boss / legendary boss defeats; up to 16 souls per Take Over magic. Phase 2 build
   form-only cards show "Form only" and can't go in the normal loadout; Practice is off in form view.
 - Tests: JUnit `Step29RulesTest`, GameTest `Step29Tests`; bench rows Demon "fn", "fs", HUD "fs".
 
-## Next
-- Push, CI (both loaders), read bench sheet `menu` for loadout-menu-fn/fs and loadout-hud-fs.
-- PR, then ask Evan (merge, release later?). Recommendations after the step.
+## Status
+- CI run 48416484351 all green (build+JUnit, gametest, bench fabric+neoforge). Screenshots checked.
+- PR 66 open; waiting on Evan's merge yes. Drop this HANDOFF.md in a commit before merging.
