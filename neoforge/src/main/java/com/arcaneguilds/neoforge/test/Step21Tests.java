@@ -321,6 +321,9 @@ public class Step21Tests {
         var waterMageB = mage(h, School.WATER, 3, 1);
         var trappedPlayer = mage(h, School.WIND, 1, 5);
         var trappedMob = creeper(h, 3, 5);
+        var attr = trappedMob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        if (attr != null) attr.setBaseValue(200.0);
+        trappedMob.setHealth(200f);
         h.runAfterDelay(SPAWN_SAFE, () -> breakFree(h, waterMageA, waterMageB, trappedPlayer, trappedMob));
     }
 

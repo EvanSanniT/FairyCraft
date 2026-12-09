@@ -73,7 +73,12 @@ public interface BehaviorContext {
                    int homingDuration, boolean pierce, boolean domeOnEnd, double domeRadius,
                    double damage, Map<LivingEntity, Integer> sharedHits);
 
-    void queueShot(Vec3 origin, Vec3 dir, double width, double damage, long dueTick);
+    default void queueShot(Vec3 origin, Vec3 dir, double width, double damage, long dueTick) {
+        queueShot(origin, dir, width, damage, dueTick, null);
+    }
+
+    void queueShot(Vec3 origin, Vec3 dir, double width, double damage, long dueTick,
+                   Map<LivingEntity, Integer> sharedHits);
 
     void addSweep(Vec3 a, Vec3 b, double width, double damage, int ticks);
 

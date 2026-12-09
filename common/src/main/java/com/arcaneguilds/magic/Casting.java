@@ -199,7 +199,8 @@ public final class Casting {
     }
 
     /** Second pulse queued slightly after release (Storm Shred's follow-up wind crescent). */
-    private record QueuedShot(MoveDef move, Vec3 origin, Vec3 direction, double width, float damage, long due) {}
+    private record QueuedShot(MoveDef move, Vec3 origin, Vec3 direction, double width, float damage, long due,
+                              Map<LivingEntity, Integer> sharedHits) {}
 
     private static final class CasterState {
         Tell pending;
@@ -792,9 +793,10 @@ public final class Casting {
         }
 
         @Override
-        public void queueShot(Vec3 origin, Vec3 ray, double width, double damage, long dueTick) {
+        public void queueShot(Vec3 origin, Vec3 ray, double width, double damage, long dueTick,
+                              Map<LivingEntity, Integer> sharedHits) {
             queued.computeIfAbsent(p, k -> new ArrayList<>())
-                    .add(new QueuedShot(m, origin, ray, width, (float) damage, dueTick));
+                    .add(new QueuedShot(m, origin, ray, width, (float) damage, dueTick, sharedHits));
         }
 
         @Override
@@ -1225,11 +1227,15 @@ public final class Casting {
                 } else {
                     for (var e : contacts) {
                         if (s.struck.size() >= s.maxTargets) break;
-                        if (s.struck.add(e) && hitRaw(s.owner, s.move, e, s.damage)) {
-                            double kb = s.move.behavior().num("knockback", 0.0);
-                            double vp = s.move.behavior().num("vertical_push", 0.14);
-                            if (kb > 0) e.push(s.direction.x * kb, vp, s.direction.z * kb);
-                            landed(s.owner, s.move, e);
+                        if (s.castHits != null && !s.castHits.containsKey(e) && s.castHits.size() >= s.maxTargets) continue;
+                        if (s.struck.add(e)) {
+                            if (s.castHits != null) s.castHits.merge(e, 1, Integer::sum);
+                            if (hitRaw(s.owner, s.move, e, s.damage)) {
+                                double kb = s.move.behavior().num("knockback", 0.0);
+                                double vp = s.move.behavior().num("vertical_push", 0.14);
+                                if (kb > 0) e.push(s.direction.x * kb, vp, s.direction.z * kb);
+                                landed(s.owner, s.move, e);
+                            }
                         }
                     }
                 }
@@ -1314,7 +1320,7 @@ public final class Casting {
                         .add(new SpellShot(qs.move, p, time, qs.origin, qs.direction,
                                 Math.max(SHOT_SPEED, qs.move.range() / Math.max(1, SpellGeometry.sweepTicks(qs.move.range()))),
                                 qs.width, qs.move.range(), null, 0, true, false, 0, qs.move.maxTargets(),
-                                qs.damage, null));
+                                qs.damage, qs.sharedHits));
                 return true;
             });
             if (q.isEmpty()) queued.remove(p);

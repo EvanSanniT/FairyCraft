@@ -464,7 +464,7 @@ public class LedgerTests {
                 () -> {
                     h.assertTrue(
                             mob.getHealth() == mob.getMaxHealth()
-                    h.assertTrue(PlayerStore.INSTANCE.magic(p).mana() == 100 - def("arcaneguilds:water_slicer").cost(),
+                                    && PlayerStore.INSTANCE.magic(p).mana() == 100 - def("arcaneguilds:water_slicer").cost(),
                             "An obstructed legal wave pays and stops");
                     h.succeed();
                 });

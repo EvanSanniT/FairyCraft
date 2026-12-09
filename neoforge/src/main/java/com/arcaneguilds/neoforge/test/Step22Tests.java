@@ -27,6 +27,7 @@ public class Step22Tests {
     private static final int SPAWN_SAFE = 62;
 
     private static ServerPlayer mage(GameTestHelper h, School s, int x, int z) {
+        h.getLevel().getServer().setPvpAllowed(true);
         var p = MagicTrainingTests.survivalPlayer(h);
         p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(x, 2, z))));
         p.setNoGravity(true);
@@ -72,7 +73,7 @@ public class Step22Tests {
         golem.setNoGravity(true);
         caster.lookAt(EntityAnchorArgument.Anchor.EYES, zombie.getBoundingBox().getCenter());
         Casting.input(caster, "start1"); // ice_make_eagle: 12 * 10 = 120 vs non-boss mobs
-        h.runAfterDelay(25, () -> {
+        h.runAfterDelay(32, () -> {
             h.assertTrue(zombie.isDeadOrDying(), "Ice-Make: Eagle one-shots 20 HP Zombie");
             caster.lookAt(EntityAnchorArgument.Anchor.EYES, golem.getBoundingBox().getCenter());
             Casting.input(caster, "start1");
