@@ -1,0 +1,8 @@
+{
+  "mage_max_health": 100.0,
+  "monster_bonus": 10.0,
+  "mob_damage_taken": 0.5,
+  "fist_bonus_vs_players": 4.0,
+  "fist_monster_bonus": 4.0,
+  "max_mana": 100
+}

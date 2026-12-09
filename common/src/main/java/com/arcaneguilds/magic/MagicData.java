@@ -4,8 +4,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 public final class MagicData {
-    /** 1 = 0.8.0 to 0.8.2 (one shared cooldown). 2 = step 1.2 (a cooldown per move). */
-    public static final int SCHEMA = 2;
+    /** 1 = 0.8.0 to 0.8.2 (shared cd). 2 = step 1.2 (per-move cd). 3 = step 2.2 (clashes_won). */
+    public static final int SCHEMA = 3;
     /** Ticks between any two casts, so the two slots cannot be fired on the same tick. */
     public static final int CAST_GAP = 6;
     // Legacy fields are deliberately unread except for the wallet and defense flag.
@@ -45,7 +45,10 @@ public final class MagicData {
                                                     .forGetter(MagicData::hasCompletedDefense),
                                             Codec.unboundedMap(Codec.STRING, Codec.LONG)
                                                     .optionalFieldOf("move_ready", java.util.Map.of())
-                                                    .forGetter(d -> java.util.Map.copyOf(d.moveReady)))
+                                                    .forGetter(d -> java.util.Map.copyOf(d.moveReady)),
+                                            Codec.INT
+                                                    .optionalFieldOf("clashes_won", 0)
+                                                    .forGetter(MagicData::clashesWon))
                                     .apply(b, MagicData::new));
     private final java.util.Map<String, Long> moveReady = new java.util.HashMap<>();
     private long lastCast = Long.MIN_VALUE / 2;
@@ -53,10 +56,12 @@ public final class MagicData {
     public int revision, pending, training;
     public long ready, regenAfter;
     private float mana = 100;
-    private int jewel;
+    private int jewel, clashesWon;
     private boolean defense;
 
-    public MagicData() {}
+    public MagicData() {
+        this.mana = MagicKits.power().maxMana();
+    }
 
     private MagicData(
             int schema,
@@ -69,9 +74,11 @@ public final class MagicData {
             long regen,
             int jewel,
             boolean defense,
-            java.util.Map<String, Long> moveReady) {
+            java.util.Map<String, Long> moveReady,
+            int clashesWon) {
         this.jewel = Math.max(0, jewel);
         this.defense = defense;
+        this.clashesWon = schema >= 3 ? Math.max(0, clashesWon) : 0;
         // Keep existing schema check intact; no change needed for inventory focus mask since
         // Celestial Spirit already uses focusMask() for both keys.
         // cooldowns start at 0 because schema 1 only had one shared cooldown.
@@ -81,7 +88,7 @@ public final class MagicData {
             if (school != null) {
                 this.pending = pending & focusMask();
                 this.training = Math.clamp(training, 0, 72);
-                this.mana = Float.isFinite(mana) ? Math.clamp(mana, 0, maxMana()) : 100;
+                this.mana = Float.isFinite(mana) ? Math.clamp(mana, 0, maxMana()) : MagicKits.power().maxMana();
                 this.ready = ready;
                 regenAfter = regen;
                 if (schema >= 2) this.moveReady.putAll(moveReady);
@@ -120,7 +127,26 @@ public final class MagicData {
     }
 
     public float maxMana() {
-        return 100 + mageLevel().manaBonus();
+        return MagicKits.power().maxMana() + mageLevel().manaBonus();
+    }
+
+    public int clashesWon() {
+        return clashesWon;
+    }
+
+    public void recordClashWin() {
+        clashesWon = (int) Math.min(Integer.MAX_VALUE, (long) clashesWon + 1);
+    }
+
+    public boolean unbind() {
+        if (school == null) return false;
+        school = null;
+        revision++;
+        pending = 0;
+        moveReady.clear();
+        ready = 0;
+        mana = Math.min(mana, maxMana());
+        return true;
     }
 
     public void commit(com.arcaneguilds.magic.kit.MoveDef m, long now) {

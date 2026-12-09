@@ -85,7 +85,11 @@ public final class ModNetwork {
         dev.architectury.event.events.common.LifecycleEvent.SERVER_STOPPED.register(s -> activeServer = null);
         MagicKits.setOnReload(() -> {
             var s = activeServer;
-            if (s != null) broadcastCatalog(s);
+            if (s != null) {
+                com.arcaneguilds.magic.Power.syncAll(s);
+                broadcastCatalog(s);
+                for (ServerPlayer player : s.getPlayerList().getPlayers()) sync(player);
+            }
         });
         if (Platform.getEnvironment() == Env.CLIENT) {
             NetworkManager.registerReceiver(
@@ -129,6 +133,7 @@ public final class ModNetwork {
                                                     && p.isAlive()
                                                     && d.bind(School.find(m.school), m.revision)) {
                                                 PracticeArena.leave(p);
+                                                com.arcaneguilds.magic.Power.syncAttributes(p);
                                                 claim(p);
                                             } else send(p, false, true);
                                         }
@@ -141,7 +146,7 @@ public final class ModNetwork {
                                         case "leave_try" -> PracticeArena.leave(p);
                                         case "state" -> send(p, false, true);
                                         case "claim" -> claim(p);
-                                        case "break_free" -> Casting.breakFree(p);
+                                        case "break_free" -> Casting.breakFreePress(p);
                                         case "start", "start1", "start2", "release", "release1", "release2",
                                                 "cancel", "exit" -> {
                                             if (m.revision == d.revision)
@@ -153,6 +158,7 @@ public final class ModNetwork {
 
     public static void claim(ServerPlayer p) {
         var d = PlayerStore.INSTANCE.magic(p);
+        com.arcaneguilds.magic.Power.syncAttributes(p);
         if (d.hasChosen())
             for (int i = 0; i < d.school.foci().size(); i++) {
                 if ((d.pending & (1 << i)) == 0 || p.getInventory().getFreeSlot() < 0) continue;
@@ -172,11 +178,12 @@ public final class ModNetwork {
      */
     public static void sendCatalog(ServerPlayer p) {
         if (p.connection == null || !NetworkManager.canPlayerReceive(p, Catalog.TYPE)) return;
-        NetworkManager.sendToPlayer(p, new Catalog(com.arcaneguilds.magic.kit.KitCatalogNbt.write(MagicKits.active())));
+        NetworkManager.sendToPlayer(
+                p, new Catalog(com.arcaneguilds.magic.kit.KitCatalogNbt.write(MagicKits.active(), MagicKits.power())));
     }
 
     public static void broadcastCatalog(net.minecraft.server.MinecraftServer server) {
-        var packet = new Catalog(com.arcaneguilds.magic.kit.KitCatalogNbt.write(MagicKits.active()));
+        var packet = new Catalog(com.arcaneguilds.magic.kit.KitCatalogNbt.write(MagicKits.active(), MagicKits.power()));
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (p.connection != null && NetworkManager.canPlayerReceive(p, Catalog.TYPE))
                 NetworkManager.sendToPlayer(p, packet);
@@ -243,6 +250,7 @@ public final class ModNetwork {
         t.putFloat("max", d.maxMana());
         t.putInt("training", d.training);
         t.putInt("jewel", d.jewel());
+        t.putInt("clashes_won", persistent.clashesWon());
         t.putInt(
                 "cooldown",
                 (int) Math.clamp(d.ready - p.server.overworld().getGameTime(), 0L, 1000L));

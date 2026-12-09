@@ -31,6 +31,7 @@ public final class ClientPayloads {
 
     public static void catalog(CompoundTag t) {
         com.arcaneguilds.magic.MagicKits.setClientCatalog(com.arcaneguilds.magic.kit.KitCatalogNbt.read(t));
+        com.arcaneguilds.magic.MagicKits.setClientPower(com.arcaneguilds.magic.kit.KitCatalogNbt.readPower(t));
     }
 
     static void clear() {
@@ -39,5 +40,6 @@ public final class ClientPayloads {
         sequence = 0;
         LedgerEffects.clear();
         com.arcaneguilds.magic.MagicKits.setClientCatalog(null);
+        com.arcaneguilds.magic.MagicKits.setClientPower(null);
     }
 }

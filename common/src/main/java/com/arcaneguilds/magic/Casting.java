@@ -325,6 +325,14 @@ public final class Casting {
     private static final List<Struggle> struggles = new ArrayList<>();
     private static final Map<UUID, Long> breakFreeReady = new HashMap<>();
 
+    private static final class BreakMash {
+        int count;
+        long windowEnd;
+    }
+
+    private static final Map<UUID, BreakMash> breakFreeMashes = new HashMap<>();
+    public static final int BREAK_FREE_PRESSES = 3, BREAK_FREE_WINDOW = 20;
+
     private record Pin(Vec3 anchor, long until, boolean heavyGravity, MoveDef source) {}
 
     private static final Map<LivingEntity, Pin> pins = new WeakHashMap<>();
@@ -353,8 +361,52 @@ public final class Casting {
     }
 
     /**
+     * Step 2.2 Part B #7: 3 jump presses within 20 ticks while pinned. Presses 1 and 2 emit a trap
+     * crack pulse; press 3 delegates to {@link #breakFree(ServerPlayer)}.
+     */
+    public static boolean breakFreePress(ServerPlayer p) {
+        if (!p.isAlive() || p.isSpectator() || !isPinned(p)) {
+            breakFreeMashes.remove(p.getUUID());
+            return false;
+        }
+        long time = now(p);
+        long ready = breakFreeReady.getOrDefault(p.getUUID(), 0L);
+        if (time < ready) {
+            hint(p, "Break free is cooling down.");
+            return false;
+        }
+        BreakMash mash = breakFreeMashes.get(p.getUUID());
+        if (mash == null || time > mash.windowEnd) {
+            mash = new BreakMash();
+            mash.count = 1;
+            mash.windowEnd = time + BREAK_FREE_WINDOW;
+            breakFreeMashes.put(p.getUUID(), mash);
+        } else {
+            mash.count++;
+        }
+        if (mash.count < BREAK_FREE_PRESSES) {
+            MoveDef fxMove = holdMoveOn(p);
+            if (fxMove == null) {
+                var pin = pins.get(p);
+                fxMove = pin != null ? pin.source : slotDef(state(p), 1);
+            }
+            if (fxMove != null) fx(p, fxMove, "breakfree_crack", body(p), body(p).add(0, 1, 0), 8, mash.count);
+            return false;
+        }
+        breakFreeMashes.remove(p.getUUID());
+        return breakFree(p);
+    }
+
+    private static MoveDef holdMoveOn(LivingEntity target) {
+        for (var list : holds.values())
+            for (var h : list)
+                if (h.target == target) return h.move;
+        return null;
+    }
+
+    /**
      * Step 2.1 Part C #12: pinned players spend 15 Ethernano on jump (2 s cooldown) to break free
-     * early and stop DoT holds on them. Mobs never break free.
+     * early and stop DoT holds on them. Mobs never break free. Kept public for direct test calls.
      */
     public static boolean breakFree(ServerPlayer p) {
         if (!p.isAlive() || p.isSpectator() || !isPinned(p)) return false;
@@ -369,6 +421,7 @@ public final class Casting {
             hint(p, "Need 15 Ethernano to break free.");
             return false;
         }
+        breakFreeMashes.remove(p.getUUID());
         breakFreeReady.put(p.getUUID(), time + BREAK_FREE_COOLDOWN);
         Pin pin = pins.remove(p);
         MoveDef fxMove = clearHoldsOn(p);
@@ -867,7 +920,7 @@ public final class Casting {
     }
 
     private static float effectiveDamage(ServerPlayer p, float raw) {
-        return state(p).mageLevel().spellDamage(raw * (float) ServerSettings.damageMultiplier());
+        return Power.playerDamageFor(p, raw);
     }
 
     private static void landed(ServerPlayer p, MoveDef m, LivingEntity e) {
@@ -917,8 +970,14 @@ public final class Casting {
     }
 
     private static boolean hitRaw(ServerPlayer p, MoveDef m, LivingEntity e, float damage) {
-        boolean accepted = damage > 0 && e.hurt(p.damageSources().indirectMagic(p, p), damage);
-        if (accepted) fx(p, m, "hit", body(e), body(e), 1, damage >= 10 ? 1 : 0);
+        float finalDamage = Power.applyMonsterBonus(e, damage);
+        boolean bonus = Power.isNonBossMonster(e) && Power.config().monsterBonus() > 1.0;
+        float hpBefore = e.getHealth();
+        boolean accepted = finalDamage > 0 && e.hurt(p.damageSources().indirectMagic(p, p), finalDamage);
+        if (accepted) {
+            float dealt = !e.isDeadOrDying() && hpBefore - e.getHealth() > 0.05f ? hpBefore - e.getHealth() : finalDamage;
+            hitFx(p, m, body(e), dealt, bonus, false);
+        }
         return accepted;
     }
 
@@ -1031,6 +1090,11 @@ public final class Casting {
             st.b.damage = outcome.remainingB();
             fx(st.a.owner, st.a.move, "clash", st.point, st.point.add(st.a.direction), 1, 1);
             fx(st.b.owner, st.b.move, "clash", st.point, st.point.add(st.b.direction), 1, 1);
+            if (outcome.remainingA() > 0f && outcome.remainingB() <= 0f) {
+                recordClashWin(st.a.owner, st.a.move, st.point, st.a.direction);
+            } else if (outcome.remainingB() > 0f && outcome.remainingA() <= 0f) {
+                recordClashWin(st.b.owner, st.b.move, st.point, st.b.direction);
+            }
             if (st.a.damage <= 0) removeShot(st.a);
             if (st.b.damage <= 0) removeShot(st.b);
             it.remove();
@@ -1120,6 +1184,11 @@ public final class Casting {
                 if (b.shot.damage <= 0) b.killedInClash = true;
                 fx(a.shot.owner, a.shot.move, "clash", mid, mid.add(a.shot.direction), 1, 1);
                 fx(b.shot.owner, b.shot.move, "clash", mid, mid.add(b.shot.direction), 1, 1);
+                if (outcome.remainingA() > 0f && outcome.remainingB() <= 0f) {
+                    recordClashWin(a.shot.owner, a.shot.move, mid, a.shot.direction);
+                } else if (outcome.remainingB() > 0f && outcome.remainingA() <= 0f) {
+                    recordClashWin(b.shot.owner, b.shot.move, mid, b.shot.direction);
+                }
                 if (a.killedInClash) break;
             }
         }
@@ -1387,14 +1456,26 @@ public final class Casting {
     }
 
     public static float punch(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        boolean formOverride = false;
+        boolean formBonus = false;
+        MoveDef formMove = null;
         if (source.getDirectEntity() instanceof ServerPlayer p
                 && source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)) {
             var f = forms.get(p);
             if (f != null && now(p) < f.until && p.getMainHandItem().isEmpty() && enemy(p, entity)) {
                 double meleeDmg = f.move.behavior().num("melee_damage", 0);
-                if (meleeDmg > 0)
-                    amount = state(p).mageLevel().spellDamage((float) meleeDmg) * Math.min(1.5f, amount);
+                if (meleeDmg > 0) {
+                    amount = Power.damageFor(p, entity, (float) meleeDmg) * Math.min(1.5f, amount);
+                    formOverride = true;
+                    formBonus = Power.isNonBossMonster(entity) && Power.config().monsterBonus() > 1.0;
+                    formMove = f.move;
+                }
             }
+        }
+        var scaled = Power.scaleIncoming(entity, source, amount, formOverride);
+        amount = scaled.amount();
+        if (source.getDirectEntity() instanceof ServerPlayer p
+                && source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)) {
             var aura = auras.get(p);
             if (aura != null && now(p) < aura.until) {
                 double bonus = aura.move.behavior().num("melee_bonus", 1.0);
@@ -1403,6 +1484,17 @@ public final class Casting {
         }
         if (entity instanceof ServerPlayer wearer) amount = guarded(wearer, source, amount);
         if (!forwardingLink && amount > 0) forwardSensoryLink(entity, source, amount);
+        if ((scaled.mageFistHit() || formOverride)
+                && amount > 0f
+                && entity.invulnerableTime <= 10
+                && !entity.isInvulnerableTo(source)
+                && source.getDirectEntity() instanceof ServerPlayer attacker) {
+            MoveDef fxMove = formMove != null ? formMove : slotDef(state(attacker), 1);
+            if (fxMove != null) {
+                hitFx(attacker, fxMove, body(entity), amount,
+                        formOverride ? formBonus : scaled.fistMonsterBonus(), !formOverride);
+            }
+        }
         return amount;
     }
 
@@ -1543,6 +1635,7 @@ public final class Casting {
         delayed.remove(p);
         rains.remove(p);
         pins.remove(p);
+        breakFreeMashes.remove(p.getUUID());
         struggles.removeIf(st -> {
             if (st.a.owner == p || st.b.owner == p) {
                 st.a.damage = 0;
@@ -1566,6 +1659,7 @@ public final class Casting {
         pins.clear();
         struggles.clear();
         breakFreeReady.clear();
+        breakFreeMashes.clear();
     }
 
     public static boolean idle(ServerPlayer p) {
@@ -1592,7 +1686,7 @@ public final class Casting {
             NetworkManager.sendToPlayer(p, fx);
     }
 
-    private static ModNetwork.Effect packet(
+    private static CompoundTag packetTag(
             ServerPlayer p, MoveDef m, String phase, Vec3 a, Vec3 b, int ticks, double size) {
         var t = new CompoundTag();
         t.putString("move", m.id());
@@ -1607,7 +1701,33 @@ public final class Casting {
         t.putDouble("u", b.x);
         t.putDouble("v", b.y);
         t.putDouble("w", b.z);
-        return new ModNetwork.Effect(t);
+        return t;
+    }
+
+    private static ModNetwork.Effect packet(
+            ServerPlayer p, MoveDef m, String phase, Vec3 a, Vec3 b, int ticks, double size) {
+        return new ModNetwork.Effect(packetTag(p, m, phase, a, b, ticks, size));
+    }
+
+    private static void recordClashWin(ServerPlayer winner, MoveDef move, Vec3 point, Vec3 dir) {
+        if (winner == null || !winner.isAlive()) return;
+        PlayerStore.INSTANCE.magic(winner).recordClashWin();
+        ModNetwork.sync(winner);
+        if (move != null) send(winner, packet(winner, move, "clash_won", point, point.add(dir), 30, 1));
+    }
+
+    private static void hitFx(ServerPlayer p, MoveDef m, Vec3 at, float dmg, boolean bonus, boolean dmgOnly) {
+        CompoundTag t = packetTag(p, m, "hit", at, at, 1, dmg >= 10f ? 1 : 0);
+        t.putFloat("dmg", dmg);
+        t.putBoolean("bonus", bonus);
+        t.putBoolean("dmg_only", dmgOnly);
+        var fx = new ModNetwork.Effect(t);
+        if (dmgOnly) {
+            send(p, fx);
+            return;
+        }
+        for (var viewer : p.serverLevel().players())
+            if (viewer.distanceToSqr(p) <= 64 * 64) send(viewer, fx);
     }
 
     private static void fx(ServerPlayer p, MoveDef m, String phase, Vec3 a, Vec3 b, int ticks, double size) {
