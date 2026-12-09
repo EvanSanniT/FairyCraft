@@ -1,5 +1,7 @@
 package com.arcaneguilds.magic.kit;
 
+import com.arcaneguilds.magic.progress.StatWeights;
+
 import java.util.List;
 
 /**
@@ -10,11 +12,17 @@ import java.util.List;
  * @param poolMoves    moves this school can learn later (phase 2); never castable or shown before then
  * @param legacyKit    true while the school still has its one 0.8.x move (step 1.3 adds the second
  *                     and clears this). Kit-rule problems are then logged instead of disabling it.
+ * @param statWeights  relative growth weights across the seven stats for automatic leveling
  */
 public record SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
-                        List<String> poolMoves) {
+                        List<String> poolMoves, StatWeights statWeights) {
     public SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit) {
-        this(id, path, lostMagic, starterMoves, legacyKit, List.of());
+        this(id, path, lostMagic, starterMoves, legacyKit, List.of(), StatWeights.BALANCED);
+    }
+
+    public SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
+                     List<String> poolMoves) {
+        this(id, path, lostMagic, starterMoves, legacyKit, poolMoves, StatWeights.BALANCED);
     }
 
     public enum Path {
@@ -27,5 +35,6 @@ public record SchoolDef(String id, Path path, boolean lostMagic, List<String> st
     public SchoolDef {
         starterMoves = starterMoves == null ? List.of() : List.copyOf(starterMoves);
         poolMoves = poolMoves == null ? List.of() : List.copyOf(poolMoves);
+        statWeights = statWeights == null ? StatWeights.BALANCED : statWeights;
     }
 }

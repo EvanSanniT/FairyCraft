@@ -1,8 +1,28 @@
 # HANDOFF: Step 2.4, the seven stats (ships in 0.8.10)
 
-Status: **not started**. Spec by Claude, code by Gemini. Branched from the step 2.3 branch (PR 57, waiting on Evan's merge yes,
+Status: **in progress (Checkpoint 1 complete)**. Spec by Claude, code by Antigravity. Branched from the step 2.3 branch (PR 57, waiting on Evan's merge yes,
 on top of PR 56). Once both are on main, merge main into this branch (no rebase). Read AGENTS.md first; push WIP checkpoints often.
 Scope: magic system only.
+
+- **Last agent:** Antigravity — 2026-12-09 (Checkpoint 1: `stats.json`, `Stat`, `StatsConfig`, `StatWeights`, `Stats`, all 23 school `"stat_weights"`, `MagicData` schema `4 -> 5`, catalog sync, `StatsTest`, `MagicPersistenceTest`, `StarterBalanceSheetTest` — all common JUnit passing)
+
+## Done
+- **Checkpoint 1:**
+  - Added `common/src/main/resources/data/arcaneguilds/magic/stats.json` and `Stat`, `StatsConfig`, `StatWeights`, `Stats` under `com.arcaneguilds.magic.progress`.
+  - Added balanced `"stat_weights"` (summing to `1.0`, each `<= 0.4`) across all 23 schools in `data/arcaneguilds/magic/schools/*.json`.
+  - Updated `SchoolDef`, `KitJson`, `MagicKits`, `KitCatalogNbt`, `ModNetwork`, and `ClientPayloads` to load and sync `stats.json` and per-school weights.
+  - Updated `MagicData` (`SCHEMA = 5`) with `StatProfile` (`points`, `manual`, `unspent`), schema `<= 4 -> 5` migration from level/school, dynamic `maxMana()`, and stat recomputation on `bind`/`unbind`.
+  - Added `StatsTest` and updated `MagicPersistenceTest` and `StarterBalanceSheetTest`.
+
+## In progress
+- **Checkpoint 2:** Apply stat effects (`Power`, `Casting`, `CommonEvents`, `Progression`, `ModNetwork`, `/fc stats` command) and add `Step24Tests` NeoForge GameTests.
+
+## Next
+- Checkpoint 2: wire all 7 stat effects + `/fc stats` + `Step24Tests`.
+- Checkpoint 3: hide vanilla hearts for chosen mages (keeping armor + absorption) on both Fabric and NeoForge, build `StatShapeWidget` + Ledger school page & 3-school bench captures, add compact 7-stat list & hover tooltips to the HUD side panel, verify visuals & CI.
+
+## Tests
+- Checkpoint 1 (`clean :common:test :common:checkCommonImports :common:checkMagicLook`): `BUILD SUCCESSFUL in 5s` (`23` JUnit suites, `115/115` tests, `0` skipped, `0` failures, `0` errors).
 
 ## Rules (Evan)
 - Seven stats: **Strength, Health, Defense, Ethernano, Magic Power, Focus, Speed** (Speed added for Brad's dodge work).

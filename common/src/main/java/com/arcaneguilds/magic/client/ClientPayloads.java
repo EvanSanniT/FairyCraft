@@ -2,9 +2,11 @@ package com.arcaneguilds.magic.client;
 
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.magic.progress.MageRank;
+import com.arcaneguilds.magic.progress.Stat;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -109,10 +111,21 @@ public final class ClientPayloads {
         ownRankPopUntil = 0;
     }
 
+    public static boolean isLocalPlayer(Player player) {
+        return player != null && Minecraft.getInstance().player == player;
+    }
+
+    public static int syncedStat(Stat stat) {
+        if (stat == null || state == null) return 0;
+        if (!state.contains("stats", CompoundTag.TAG_COMPOUND)) return 0;
+        return Math.max(0, state.getCompound("stats").getInt(stat.id));
+    }
+
     public static void catalog(CompoundTag t) {
         com.arcaneguilds.magic.MagicKits.setClientCatalog(com.arcaneguilds.magic.kit.KitCatalogNbt.read(t));
         com.arcaneguilds.magic.MagicKits.setClientPower(com.arcaneguilds.magic.kit.KitCatalogNbt.readPower(t));
         com.arcaneguilds.magic.MagicKits.setClientProgression(com.arcaneguilds.magic.kit.KitCatalogNbt.readProgression(t));
+        com.arcaneguilds.magic.MagicKits.setClientStats(com.arcaneguilds.magic.kit.KitCatalogNbt.readStats(t));
     }
 
     static void clear() {
@@ -124,5 +137,6 @@ public final class ClientPayloads {
         com.arcaneguilds.magic.MagicKits.setClientCatalog(null);
         com.arcaneguilds.magic.MagicKits.setClientPower(null);
         com.arcaneguilds.magic.MagicKits.setClientProgression(null);
+        com.arcaneguilds.magic.MagicKits.setClientStats(null);
     }
 }

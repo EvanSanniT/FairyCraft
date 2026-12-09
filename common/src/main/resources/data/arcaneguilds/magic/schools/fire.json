@@ -4,5 +4,14 @@
   "starter_moves": [
     "arcaneguilds:purple_rain",
     "arcaneguilds:purple_net"
-  ]
+  ],
+  "stat_weights": {
+    "strength": 0.05,
+    "health": 0.10,
+    "defense": 0.10,
+    "ethernano": 0.15,
+    "magic_power": 0.35,
+    "focus": 0.15,
+    "speed": 0.10
+  }
 }

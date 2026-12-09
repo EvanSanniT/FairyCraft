@@ -4,5 +4,14 @@
   "starter_moves": [
     "arcaneguilds:giant_fist",
     "arcaneguilds:giant_stomp"
-  ]
+  ],
+  "stat_weights": {
+    "strength": 0.30,
+    "health": 0.35,
+    "defense": 0.15,
+    "ethernano": 0.05,
+    "magic_power": 0.05,
+    "focus": 0.05,
+    "speed": 0.05
+  }
 }

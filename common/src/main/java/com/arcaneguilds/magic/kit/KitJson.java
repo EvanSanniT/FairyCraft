@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic.kit;
 
+import com.arcaneguilds.magic.progress.StatWeights;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
@@ -69,13 +70,19 @@ public final class KitJson {
 
     public static SchoolDef school(String id, JsonObject o) {
         String path = text(o, "path", null);
+        StatWeights weights = StatWeights.BALANCED;
+        if (o.has("stat_weights") && !o.get("stat_weights").isJsonNull()) {
+            if (!o.get("stat_weights").isJsonObject()) throw new IllegalArgumentException("stat_weights must be an object");
+            weights = StatWeights.parse(o.getAsJsonObject("stat_weights"));
+        }
         return new SchoolDef(
                 id,
                 path == null ? null : enumOf(SchoolDef.Path.class, path, "path"),
                 o.has("lost_magic") && o.get("lost_magic").getAsBoolean(),
                 strings(o.get("starter_moves")),
                 o.has("legacy_kit") && o.get("legacy_kit").getAsBoolean(),
-                strings(o.get("pool_moves")));
+                strings(o.get("pool_moves")),
+                weights);
     }
 
     private static List<String> strings(JsonElement e) {

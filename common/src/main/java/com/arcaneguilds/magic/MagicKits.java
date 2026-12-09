@@ -6,6 +6,7 @@ import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.magic.kit.PowerConfig;
 import com.arcaneguilds.magic.kit.SchoolDef;
 import com.arcaneguilds.magic.progress.ProgressionConfig;
+import com.arcaneguilds.magic.progress.StatsConfig;
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 
@@ -46,6 +47,9 @@ public final class MagicKits {
     private static volatile ProgressionConfig serverProgression = null;
     private static volatile ProgressionConfig clientProgression = null;
     private static volatile ProgressionConfig bundledProgression = null;
+    private static volatile StatsConfig serverStats = null;
+    private static volatile StatsConfig clientStats = null;
+    private static volatile StatsConfig bundledStats = null;
     private static volatile Runnable onReload;
 
     public static void setOnReload(Runnable hook) {
@@ -84,6 +88,20 @@ public final class MagicKits {
         clientProgression = synced;
     }
 
+    /** Active stats scaling config: server -> client synced -> bundled -> default. */
+    public static StatsConfig stats() {
+        StatsConfig s = serverStats;
+        if (s != null) return s;
+        StatsConfig c = clientStats;
+        if (c != null) return c;
+        StatsConfig b = bundledStats();
+        return b != null ? b : StatsConfig.DEFAULT;
+    }
+
+    public static void setClientStats(StatsConfig synced) {
+        clientStats = synced;
+    }
+
     /** Returns the active server catalog, client-synced catalog, or bundled fallback (JUnit/client pre-join). */
     public static KitCatalog active() {
         if (!catalog.schools().isEmpty()) return catalog;
@@ -105,13 +123,45 @@ public final class MagicKits {
         catalog = load(manager);
         serverPower = loadPower(manager);
         serverProgression = loadProgression(manager);
+        serverStats = loadStats(manager);
         var log = LogUtils.getLogger();
-        log.info("FairyCraft magic: {} moves, {} of {} schools enabled (mageMaxHp={}, monsterBonus={}x, maxLv={})",
+        log.info("FairyCraft magic: {} moves, {} of {} schools enabled (mageMaxHp={}, monsterBonus={}x, maxLv={}, ptsPerLv={})",
                 catalog.moves().size(), catalog.enabled().size(), catalog.schools().size(),
-                serverPower.mageMaxHealth(), serverPower.monsterBonus(), serverProgression.maxLevel());
+                serverPower.mageMaxHealth(), serverPower.monsterBonus(), serverProgression.maxLevel(),
+                serverStats.pointsPerLevel());
         catalog.warnings().forEach(w -> log.warn("FairyCraft magic: {}", w));
         catalog.problems().forEach(p -> log.error("FairyCraft magic: {}", p));
         if (onReload != null) onReload.run();
+    }
+
+    static StatsConfig loadStats(ResourceManager manager) {
+        try {
+            var res = manager.getResource(com.arcaneguilds.core.ArcaneGuilds.id("magic/stats.json"));
+            if (res.isPresent()) {
+                try (var reader = res.get().openAsReader()) {
+                    return StatsConfig.parse(JsonParser.parseReader(reader).getAsJsonObject());
+                }
+            }
+        } catch (Exception ex) {
+            LogUtils.getLogger().warn("FairyCraft magic/stats.json skipped: {}", ex.getMessage());
+        }
+        return bundledStats();
+    }
+
+    public static synchronized StatsConfig bundledStats() {
+        if (bundledStats != null) return bundledStats;
+        try (var in = MagicKits.class.getClassLoader().getResourceAsStream("data/arcaneguilds/magic/stats.json")) {
+            if (in != null) {
+                try (var reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+                    bundledStats = StatsConfig.parse(JsonParser.parseReader(reader).getAsJsonObject());
+                    return bundledStats;
+                }
+            }
+        } catch (Exception ex) {
+            LogUtils.getLogger().warn("FairyCraft bundled stats.json skipped: {}", ex.getMessage());
+        }
+        bundledStats = StatsConfig.DEFAULT;
+        return bundledStats;
     }
 
     static ProgressionConfig loadProgression(ResourceManager manager) {

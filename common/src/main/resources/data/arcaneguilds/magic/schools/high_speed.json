@@ -4,5 +4,14 @@
   "starter_moves": [
     "arcaneguilds:falcon_heavenward",
     "arcaneguilds:high_speed_rush"
-  ]
+  ],
+  "stat_weights": {
+    "strength": 0.15,
+    "health": 0.10,
+    "defense": 0.05,
+    "ethernano": 0.10,
+    "magic_power": 0.10,
+    "focus": 0.15,
+    "speed": 0.35
+  }
 }

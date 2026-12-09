@@ -1,0 +1,289 @@
+package com.arcaneguilds.magic.progress;
+
+import com.arcaneguilds.core.network.ModNetwork;
+import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.magic.MagicData;
+import com.arcaneguilds.magic.MagicKits;
+import com.arcaneguilds.magic.Power;
+import com.arcaneguilds.magic.PracticeArena;
+import com.arcaneguilds.magic.School;
+import com.arcaneguilds.magic.client.ClientPayloads;
+import com.arcaneguilds.magic.kit.MoveDef;
+import com.arcaneguilds.magic.kit.PowerConfig;
+import com.arcaneguilds.magic.kit.SchoolDef;
+
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+
+import java.util.EnumMap;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Seven-stat allocation, pure scaling calculations, tooltip descriptions, and server sync helpers
+ * for Step 2.4.
+ */
+public final class Stats {
+    private Stats() {}
+
+    public static StatsConfig config() {
+        return MagicKits.stats();
+    }
+
+    public static StatWeights weightsFor(School school) {
+        return school == null ? StatWeights.BALANCED : weightsFor(school.id);
+    }
+
+    public static StatWeights weightsFor(String schoolId) {
+        if (schoolId == null || schoolId.isBlank()) return StatWeights.BALANCED;
+        SchoolDef def = MagicKits.active().schools().get(schoolId);
+        return def != null && def.statWeights() != null ? def.statWeights() : StatWeights.BALANCED;
+    }
+
+    /**
+     * Distributes {@code (level - 1) * pointsPerLevel} points deterministically across the seven
+     * stats according to {@code weights}, carrying fractional remainders step by step so rounding
+     * is fair and monotonically non-decreasing with level.
+     */
+    public static EnumMap<Stat, Integer> allocateAuto(int level, StatWeights weights, StatsConfig cfg) {
+        EnumMap<Stat, Integer> result = new EnumMap<>(Stat.class);
+        Stat[] all = Stat.values();
+        for (Stat s : all) result.put(s, 0);
+        int totalPoints = Math.max(0, level - 1) * (cfg == null ? StatsConfig.DEFAULT.pointsPerLevel() : cfg.pointsPerLevel());
+        if (totalPoints <= 0) return result;
+        double[] norm = (weights == null ? StatWeights.BALANCED : weights).normalized();
+        int[] counts = new int[all.length];
+        double[] carry = new double[all.length];
+        for (int p = 0; p < totalPoints; p++) {
+            int best = 0;
+            double bestCarry = -Double.MAX_VALUE;
+            for (int i = 0; i < all.length; i++) {
+                carry[i] += norm[i];
+                if (carry[i] > bestCarry + 1e-12
+                        || (Math.abs(carry[i] - bestCarry) <= 1e-12 && norm[i] > norm[best] + 1e-12)) {
+                    best = i;
+                    bestCarry = carry[i];
+                }
+            }
+            counts[best]++;
+            carry[best] -= 1.0;
+        }
+        for (int i = 0; i < all.length; i++) result.put(all[i], counts[i]);
+        return result;
+    }
+
+    /** Fist and form melee multiplier ({@code 1 + pts * 0.01}). */
+    public static float strengthMultiplier(int strengthPts, StatsConfig cfg) {
+        StatsConfig c = cfg == null ? StatsConfig.DEFAULT : cfg;
+        return 1.0f + Math.max(0, strengthPts) * (float) c.strengthPerPoint();
+    }
+
+    public static float strengthMultiplier(ServerPlayer player) {
+        if (player == null) return 1.0f;
+        MagicData d = dataOf(player);
+        return d != null && d.hasChosen() ? strengthMultiplier(d.stat(Stat.STRENGTH), config()) : 1.0f;
+    }
+
+    /** Total max HP for a chosen mage ({@code min(400, base + healthPts * 1)}), or 20 for non-mages. */
+    public static double maxHealth(boolean chosen, int healthPts, PowerConfig power, StatsConfig cfg) {
+        if (!chosen) return 20.0;
+        PowerConfig p = power == null ? PowerConfig.DEFAULT : power;
+        StatsConfig c = cfg == null ? StatsConfig.DEFAULT : cfg;
+        return Math.min(c.healthTotalCap(), p.mageMaxHealth() + Math.max(0, healthPts) * c.healthPerPoint());
+    }
+
+    public static double maxHealth(MagicData d, PowerConfig power, StatsConfig cfg) {
+        return d != null && d.hasChosen() ? maxHealth(true, d.stat(Stat.HEALTH), power, cfg) : 20.0;
+    }
+
+    /**
+     * Defense damage-taken reduction in {@code [0, 0.60]}: linear {@code -0.3%/pt} up to 100
+     * points ({@code 30%}), then C1-smooth hyperbolic diminishing returns toward the {@code 60%} cap.
+     */
+    public static double defenseReduction(int defensePts, StatsConfig cfg) {
+        StatsConfig c = cfg == null ? StatsConfig.DEFAULT : cfg;
+        int p = Math.max(0, defensePts);
+        double per = c.defensePerPoint();
+        double cap = c.defenseMaxReduction();
+        if (p == 0 || per <= 0.0 || cap <= 0.0) return 0.0;
+        int soft = c.defenseSoftCapPoints();
+        double baseAtSoft = soft * per;
+        if (p <= soft || baseAtSoft >= cap) return Math.min(cap, p * per);
+        double headroom = cap - baseAtSoft;
+        double k = headroom / per;
+        double excess = p - soft;
+        return Math.min(cap, baseAtSoft + headroom * (excess / (excess + k)));
+    }
+
+    public static double defenseReduction(ServerPlayer player) {
+        if (player == null) return 0.0;
+        MagicData d = dataOf(player);
+        return d != null && d.hasChosen() ? defenseReduction(d.stat(Stat.DEFENSE), config()) : 0.0;
+    }
+
+    /** Max Ethernano: {@code min(400, power.maxMana + ethernanoPts * 1)} for chosen mages. */
+    public static float maxMana(boolean chosen, int ethPts, PowerConfig power, StatsConfig cfg) {
+        PowerConfig p = power == null ? PowerConfig.DEFAULT : power;
+        if (!chosen) return p.maxMana();
+        StatsConfig c = cfg == null ? StatsConfig.DEFAULT : cfg;
+        return Math.min(c.ethernanoTotalCap(), p.maxMana() + Math.max(0, ethPts) * c.ethernanoPerPoint());
+    }
+
+    public static float maxMana(MagicData d, PowerConfig power, StatsConfig cfg) {
+        return d != null ? maxMana(d.hasChosen(), d.stat(Stat.ETHERNANO), power, cfg) : (power == null ? 100 : power.maxMana());
+    }
+
+    /** Spell damage multiplier from Magic Power ({@code 1 + pts * 0.0075}). */
+    public static float magicPowerMultiplier(int magicPowerPts, StatsConfig cfg) {
+        StatsConfig c = cfg == null ? StatsConfig.DEFAULT : cfg;
+        return 1.0f + Math.max(0, magicPowerPts) * (float) c.magicPowerPerPoint();
+    }
+
+    public static float magicPowerMultiplier(ServerPlayer player) {
+        if (player == null) return 1.0f;
+        MagicData d = dataOf(player);
+        return d != null && d.hasChosen() ? magicPowerMultiplier(d.stat(Stat.MAGIC_POWER), config()) : 1.0f;
+    }
+
+    /** Ethernano recovery rate multiplier from Focus ({@code 1 + pts * 0.01}). */
+    public static float regenMultiplier(int focusPts, StatsConfig cfg) {
+        StatsConfig c = cfg == null ? StatsConfig.DEFAULT : cfg;
+        return 1.0f + Math.max(0, focusPts) * (float) c.focusRegenPerPoint();
+    }
+
+    public static float regenMultiplier(MagicData d) {
+        return d != null && d.hasChosen() ? regenMultiplier(d.stat(Stat.FOCUS), config()) : 1.0f;
+    }
+
+    /** Cast wind-up reduction ratio in {@code [0, 0.30]} from Focus ({@code -0.3%/pt}). */
+    public static double windupReduction(int focusPts, StatsConfig cfg) {
+        StatsConfig c = cfg == null ? StatsConfig.DEFAULT : cfg;
+        return Math.min(c.focusWindupMaxReduction(), Math.max(0, focusPts) * c.focusWindupPerPoint());
+    }
+
+    public static int windupTicks(int baseTicks, int focusPts, StatsConfig cfg) {
+        if (baseTicks <= 0) return 0;
+        return Math.max(1, (int) Math.round(baseTicks * (1.0 - windupReduction(focusPts, cfg))));
+    }
+
+    public static int windupTicks(MagicData d, MoveDef m) {
+        if (m == null) return 0;
+        int base = m.windupTicks();
+        if (d == null || !d.hasChosen()) return base;
+        return windupTicks(base, d.stat(Stat.FOCUS), config());
+    }
+
+    /** Movement speed bonus ratio in {@code [0, 0.25]} from Speed ({@code +0.2%/pt}). */
+    public static double speedBonus(int speedPts, StatsConfig cfg) {
+        StatsConfig c = cfg == null ? StatsConfig.DEFAULT : cfg;
+        return Math.min(c.speedMaxBonus(), Math.max(0, speedPts) * c.speedPerPoint());
+    }
+
+    public static double speedBonus(ServerPlayer player) {
+        if (player == null) return 0.0;
+        MagicData d = dataOf(player);
+        return d != null && d.hasChosen() ? speedBonus(d.stat(Stat.SPEED), config()) : 0.0;
+    }
+
+    /**
+     * Hook for Brad's dodge work: movement/dodge speed multiplier ({@code 1.0 .. 1.25}). Works both
+     * server-side (via {@link PlayerStore}) and client-side (via synced {@link ClientPayloads}).
+     */
+    public static double speed(Player player) {
+        if (player instanceof ServerPlayer sp) return 1.0 + speedBonus(sp);
+        if (player != null && player.level().isClientSide && ClientPayloads.isLocalPlayer(player)) {
+            return 1.0 + speedBonus(ClientPayloads.syncedStat(Stat.SPEED), config());
+        }
+        return 1.0;
+    }
+
+    /**
+     * Recomputes automatic stat allocation if the player has not switched to manual Prestige III
+     * allocation, syncs attributes (HP & Speed), and updates clients if requested.
+     */
+    public static void recompute(ServerPlayer player) {
+        if (player == null) return;
+        MagicData d = PlayerStore.INSTANCE.magic(player);
+        StatsConfig cfg = config();
+        if (d.hasChosen() && !d.isManualStats()) {
+            d.setStats(allocateAuto(d.level(), weightsFor(d.school), cfg), false, 0);
+        } else if (!d.hasChosen() && !d.isManualStats()) {
+            d.clearStats();
+        }
+        d.clampMana();
+    }
+
+    public static void recomputeAll(MinecraftServer server) {
+        if (server == null) return;
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) recompute(p);
+    }
+
+    /** Op helper: assigns an exact point value for one stat cleanly and syncs attributes + HUD. */
+    public static void setStat(ServerPlayer player, Stat stat, int points) {
+        if (player == null || stat == null) return;
+        MagicData d = PlayerStore.INSTANCE.magic(player);
+        d.setStat(stat, Math.max(0, points));
+        d.clampMana();
+        Power.syncAttributes(player);
+        ModNetwork.sync(player);
+    }
+
+    /** Human-readable effect description for HUD & Character tab hover tooltips. */
+    public static String describe(Stat stat, int points) {
+        return describe(stat, points, config(), Power.config());
+    }
+
+    public static String describe(Stat stat, int points, StatsConfig cfg) {
+        return describe(stat, points, cfg, Power.config());
+    }
+
+    public static String describe(Stat stat, int points, StatsConfig cfg, PowerConfig power) {
+        if (stat == null) return "";
+        StatsConfig c = cfg == null ? StatsConfig.DEFAULT : cfg;
+        PowerConfig p = power == null ? PowerConfig.DEFAULT : power;
+        int pts = Math.max(0, points);
+        return switch (stat) {
+            case STRENGTH -> "Strength " + pts + ": melee +" + pct(pts * c.strengthPerPoint() * 100.0) + " %";
+            case HEALTH -> {
+                int total = (int) Math.round(maxHealth(true, pts, p, c));
+                int gain = Math.max(0, total - (int) Math.round(p.mageMaxHealth()));
+                yield "Health " + pts + ": +" + gain + " max HP (total " + total + ")";
+            }
+            case DEFENSE -> "Defense " + pts + ": dmg taken -" + pct(defenseReduction(pts, c) * 100.0) + " %";
+            case ETHERNANO -> {
+                int total = (int) Math.round(maxMana(true, pts, p, c));
+                int gain = Math.max(0, total - p.maxMana());
+                yield "Ethernano " + pts + ": +" + gain + " max Ethernano (total " + total + ")";
+            }
+            case MAGIC_POWER -> "Magic Power " + pts + ": spells +" + pct(pts * c.magicPowerPerPoint() * 100.0) + " %";
+            case FOCUS -> "Focus " + pts + ": regen +" + pct(pts * c.focusRegenPerPoint() * 100.0)
+                    + " %, wind-up -" + pct(windupReduction(pts, c) * 100.0) + " %";
+            case SPEED -> "Speed " + pts + ": speed +" + pct(speedBonus(pts, c) * 100.0) + " %";
+        };
+    }
+
+    private static String pct(double val) {
+        double rounded = Math.round(val * 10.0) / 10.0;
+        if (Math.abs(rounded - Math.rint(rounded)) < 1e-6) return Long.toString(Math.round(rounded));
+        return String.format(Locale.ROOT, "%.1f", rounded);
+    }
+
+    private static MagicData dataOf(ServerPlayer player) {
+        MagicData trial = PracticeArena.magic(player);
+        return trial != null ? trial : PlayerStore.INSTANCE.magic(player);
+    }
+
+    public static EnumMap<Stat, Integer> emptyMap() {
+        EnumMap<Stat, Integer> out = new EnumMap<>(Stat.class);
+        for (Stat s : Stat.values()) out.put(s, 0);
+        return out;
+    }
+
+    public static void copyFromMap(Map<String, Integer> raw, EnumMap<Stat, Integer> dest) {
+        for (Stat s : Stat.values()) {
+            int val = raw != null && raw.containsKey(s.id) ? Math.max(0, raw.get(s.id)) : 0;
+            dest.put(s, val);
+        }
+    }
+}

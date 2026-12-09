@@ -129,6 +129,49 @@ class MagicPersistenceTest {
     }
 
     @Test
+    void schemaFourMigratesStatsFromLevelAndSchoolAndPersistsSchemaFive() {
+        var prog = MagicKits.progression();
+        var statsCfg = MagicKits.stats();
+        var s4 = new net.minecraft.nbt.CompoundTag();
+        s4.putInt("ledger_schema", 4);
+        s4.putString("school", School.FIRE.id);
+        s4.putFloat("ethernano", 100f);
+        s4.putInt("level", 50);
+        s4.putLong("xp", com.arcaneguilds.magic.progress.XpCurve.xpForLevel(50, 0, prog));
+        s4.putInt("prestige", 0);
+
+        var migrated = MagicData.CODEC.parse(NbtOps.INSTANCE, s4).getOrThrow();
+        var expected = com.arcaneguilds.magic.progress.Stats.allocateAuto(
+                50, com.arcaneguilds.magic.progress.Stats.weightsFor(School.FIRE), statsCfg);
+        for (var st : com.arcaneguilds.magic.progress.Stat.values()) {
+            assertTrue(migrated.stat(st) == expected.get(st),
+                    "Schema 4 Lv 50 migration mismatch for " + st);
+        }
+        assertTrue(migrated.maxMana() == 100f + expected.get(com.arcaneguilds.magic.progress.Stat.ETHERNANO),
+                "Migrated Ethernano raises maxMana");
+
+        // Schema 5 persists saved Ethernano > 100 and manual flag without overwriting or clamping.
+        migrated.setManualStats(true, 12);
+        migrated.setStat(com.arcaneguilds.magic.progress.Stat.ETHERNANO, 45);
+        migrated.regen(200f);
+        float fullMana = migrated.mana();
+        assertTrue(fullMana == 145f, "Full mana reaches 145 with 45 ETH");
+        var encoded = (net.minecraft.nbt.CompoundTag) MagicData.CODEC.encodeStart(NbtOps.INSTANCE, migrated).getOrThrow();
+        assertTrue(encoded.getInt("ledger_schema") == MagicData.SCHEMA, "Re-encodes as Schema 5");
+        var reloaded = MagicData.CODEC.parse(NbtOps.INSTANCE, encoded).getOrThrow();
+        assertTrue(reloaded.isManualStats()
+                        && reloaded.unspentPoints() == 12
+                        && reloaded.stat(com.arcaneguilds.magic.progress.Stat.ETHERNANO) == 45
+                        && reloaded.mana() == 145f,
+                "Schema 5 stats, manual flag, unspent points, and high mana survive round-trip");
+        reloaded.unbind();
+        assertTrue(!reloaded.hasChosen()
+                        && reloaded.stat(com.arcaneguilds.magic.progress.Stat.MAGIC_POWER) == 0
+                        && reloaded.mana() == 100f,
+                "unbind clears stats and clamps mana back to baseline");
+    }
+
+    @Test
     void catalogContainsAllLegacyMoves() {
         var catalog = MagicKits.bundled();
         var ids = new HashSet<String>();

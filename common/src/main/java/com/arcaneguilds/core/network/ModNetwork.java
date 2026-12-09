@@ -181,12 +181,12 @@ public final class ModNetwork {
         if (p.connection == null || !NetworkManager.canPlayerReceive(p, Catalog.TYPE)) return;
         NetworkManager.sendToPlayer(
                 p, new Catalog(com.arcaneguilds.magic.kit.KitCatalogNbt.write(
-                        MagicKits.active(), MagicKits.power(), MagicKits.progression())));
+                        MagicKits.active(), MagicKits.power(), MagicKits.progression(), MagicKits.stats())));
     }
 
     public static void broadcastCatalog(net.minecraft.server.MinecraftServer server) {
         var packet = new Catalog(com.arcaneguilds.magic.kit.KitCatalogNbt.write(
-                MagicKits.active(), MagicKits.power(), MagicKits.progression()));
+                MagicKits.active(), MagicKits.power(), MagicKits.progression(), MagicKits.stats()));
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (p.connection != null && NetworkManager.canPlayerReceive(p, Catalog.TYPE))
                 NetworkManager.sendToPlayer(p, packet);

@@ -4,5 +4,14 @@
   "starter_moves": [
     "arcaneguilds:maguilty_sodom",
     "arcaneguilds:maguilty_rays"
-  ]
+  ],
+  "stat_weights": {
+    "strength": 0.05,
+    "health": 0.15,
+    "defense": 0.10,
+    "ethernano": 0.20,
+    "magic_power": 0.25,
+    "focus": 0.20,
+    "speed": 0.05
+  }
 }

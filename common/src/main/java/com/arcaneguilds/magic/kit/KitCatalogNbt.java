@@ -1,6 +1,9 @@
 package com.arcaneguilds.magic.kit;
 
 import com.arcaneguilds.magic.progress.ProgressionConfig;
+import com.arcaneguilds.magic.progress.Stat;
+import com.arcaneguilds.magic.progress.StatWeights;
+import com.arcaneguilds.magic.progress.StatsConfig;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -24,6 +27,10 @@ public final class KitCatalogNbt {
     }
 
     public static CompoundTag write(KitCatalog catalog, PowerConfig power, ProgressionConfig prog) {
+        return write(catalog, power, prog, StatsConfig.DEFAULT);
+    }
+
+    public static CompoundTag write(KitCatalog catalog, PowerConfig power, ProgressionConfig prog, StatsConfig stats) {
         CompoundTag out = new CompoundTag();
         PowerConfig p = power == null ? PowerConfig.DEFAULT : power;
         CompoundTag pt = new CompoundTag();
@@ -56,6 +63,25 @@ public final class KitCatalogNbt {
         prt.putInt("dummy_hit_xp", pc.dummyHitXp());
         prt.putInt("dummy_daily_cap", pc.dummyDailyCap());
         out.put("progression", prt);
+        StatsConfig sc = stats == null ? StatsConfig.DEFAULT : stats;
+        CompoundTag stc = new CompoundTag();
+        stc.putInt("points_per_level", sc.pointsPerLevel());
+        stc.putInt("manual_prestige", sc.manualPrestige());
+        stc.putDouble("strength_per_point", sc.strengthPerPoint());
+        stc.putDouble("health_per_point", sc.healthPerPoint());
+        stc.putDouble("health_total_cap", sc.healthTotalCap());
+        stc.putDouble("defense_per_point", sc.defensePerPoint());
+        stc.putInt("defense_soft_cap_points", sc.defenseSoftCapPoints());
+        stc.putDouble("defense_max_reduction", sc.defenseMaxReduction());
+        stc.putInt("ethernano_per_point", sc.ethernanoPerPoint());
+        stc.putInt("ethernano_total_cap", sc.ethernanoTotalCap());
+        stc.putDouble("magic_power_per_point", sc.magicPowerPerPoint());
+        stc.putDouble("focus_regen_per_point", sc.focusRegenPerPoint());
+        stc.putDouble("focus_windup_per_point", sc.focusWindupPerPoint());
+        stc.putDouble("focus_windup_max_reduction", sc.focusWindupMaxReduction());
+        stc.putDouble("speed_per_point", sc.speedPerPoint());
+        stc.putDouble("speed_max_bonus", sc.speedMaxBonus());
+        out.put("stats", stc);
         ListTag schools = new ListTag();
         for (SchoolDef s : catalog.schools().values()) {
             CompoundTag st = new CompoundTag();
@@ -65,6 +91,9 @@ public final class KitCatalogNbt {
             st.putBoolean("legacy", s.legacyKit());
             st.put("starters", writeStrings(s.starterMoves()));
             st.put("pool", writeStrings(s.poolMoves()));
+            CompoundTag wt = new CompoundTag();
+            for (Stat stat : Stat.values()) wt.putDouble(stat.id, s.statWeights().get(stat));
+            st.put("stat_weights", wt);
             schools.add(st);
         }
         out.put("schools", schools);
@@ -166,13 +195,22 @@ public final class KitCatalogNbt {
             CompoundTag st = sList.getCompound(i);
             String id = st.getString("id");
             SchoolDef.Path path = st.contains("path") ? SchoolDef.Path.valueOf(st.getString("path")) : null;
+            StatWeights weights = StatWeights.BALANCED;
+            if (st.contains("stat_weights", Tag.TAG_COMPOUND)) {
+                CompoundTag wt = st.getCompound("stat_weights");
+                Stat[] allStats = Stat.values();
+                double[] raw = new double[allStats.length];
+                for (int k = 0; k < allStats.length; k++) raw[k] = Math.max(0.0, wt.getDouble(allStats[k].id));
+                weights = new StatWeights(raw);
+            }
             schools.put(id, new SchoolDef(
                     id,
                     path,
                     st.getBoolean("lost"),
                     readStrings(st.getList("starters", Tag.TAG_STRING)),
                     st.getBoolean("legacy"),
-                    readStrings(st.getList("pool", Tag.TAG_STRING))));
+                    readStrings(st.getList("pool", Tag.TAG_STRING)),
+                    weights));
         }
         return new KitCatalog(moves, schools, List.of());
     }
@@ -213,6 +251,29 @@ public final class KitCatalogNbt {
                 pr.contains("guild_job_xp") ? pr.getInt("guild_job_xp") : d.guildJobXp(),
                 pr.contains("dummy_hit_xp") ? pr.getInt("dummy_hit_xp") : d.dummyHitXp(),
                 pr.contains("dummy_daily_cap") ? pr.getInt("dummy_daily_cap") : d.dummyDailyCap());
+    }
+
+    public static StatsConfig readStats(CompoundTag in) {
+        if (in == null || !in.contains("stats", Tag.TAG_COMPOUND)) return StatsConfig.DEFAULT;
+        CompoundTag st = in.getCompound("stats");
+        StatsConfig d = StatsConfig.DEFAULT;
+        return new StatsConfig(
+                st.contains("points_per_level") ? st.getInt("points_per_level") : d.pointsPerLevel(),
+                st.contains("manual_prestige") ? st.getInt("manual_prestige") : d.manualPrestige(),
+                st.contains("strength_per_point") ? st.getDouble("strength_per_point") : d.strengthPerPoint(),
+                st.contains("health_per_point") ? st.getDouble("health_per_point") : d.healthPerPoint(),
+                st.contains("health_total_cap") ? st.getDouble("health_total_cap") : d.healthTotalCap(),
+                st.contains("defense_per_point") ? st.getDouble("defense_per_point") : d.defensePerPoint(),
+                st.contains("defense_soft_cap_points") ? st.getInt("defense_soft_cap_points") : d.defenseSoftCapPoints(),
+                st.contains("defense_max_reduction") ? st.getDouble("defense_max_reduction") : d.defenseMaxReduction(),
+                st.contains("ethernano_per_point") ? st.getInt("ethernano_per_point") : d.ethernanoPerPoint(),
+                st.contains("ethernano_total_cap") ? st.getInt("ethernano_total_cap") : d.ethernanoTotalCap(),
+                st.contains("magic_power_per_point") ? st.getDouble("magic_power_per_point") : d.magicPowerPerPoint(),
+                st.contains("focus_regen_per_point") ? st.getDouble("focus_regen_per_point") : d.focusRegenPerPoint(),
+                st.contains("focus_windup_per_point") ? st.getDouble("focus_windup_per_point") : d.focusWindupPerPoint(),
+                st.contains("focus_windup_max_reduction") ? st.getDouble("focus_windup_max_reduction") : d.focusWindupMaxReduction(),
+                st.contains("speed_per_point") ? st.getDouble("speed_per_point") : d.speedPerPoint(),
+                st.contains("speed_max_bonus") ? st.getDouble("speed_max_bonus") : d.speedMaxBonus());
     }
 
     private static ListTag writeStrings(List<String> values) {
