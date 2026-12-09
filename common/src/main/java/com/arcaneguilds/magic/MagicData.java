@@ -360,6 +360,7 @@ public final class MagicData {
         if (choice == null) return false;
         school = choice;
         revision++;
+        forms = new Forms("", forms.unlocked());
         pending = focusMask();
         moveReady.clear();
         ready = 0;
