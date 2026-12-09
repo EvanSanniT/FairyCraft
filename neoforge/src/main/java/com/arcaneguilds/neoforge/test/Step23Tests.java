@@ -50,7 +50,6 @@ public class Step23Tests {
 
     @GameTest(template = "empty", batch = "step23")
     public static void zombieKillGivesHitAndKillXp(GameTestHelper h) {
-        Progression.reset();
         var caster = mage(h, School.ICE_MAKE, 1, 1);
         var zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 5));
         zombie.setNoGravity(true);
@@ -70,7 +69,6 @@ public class Step23Tests {
 
     @GameTest(template = "empty", batch = "step23", timeoutTicks = 120)
     public static void clashWinAndBreakFreeGiveXp(GameTestHelper h) {
-        Progression.reset();
         var strong = mage(h, School.CARD_MAGIC, 1, 1);
         var weak = mage(h, School.LIGHTNING, 1, 6);
         var water = mage(h, School.WATER, 3, 1);
@@ -103,7 +101,6 @@ public class Step23Tests {
 
     @GameTest(template = "empty", batch = "step23")
     public static void rankUp49To50FiresCClassChatAndLevel100StopsGaining(GameTestHelper h) {
-        Progression.reset();
         var mage = mage(h, School.FIRE, 1, 1);
         var cfg = MagicKits.progression();
         Progression.setLevel(mage, 49);
@@ -128,7 +125,6 @@ public class Step23Tests {
 
     @GameTest(template = "empty", batch = "step23")
     public static void xpSurvivesDeathRelogDimensionAndGuildHook(GameTestHelper h) {
-        Progression.reset();
         var mage = mage(h, School.WIND, 1, 1);
         var data = PlayerStore.INSTANCE.magic(mage);
         int guildGranted = Progression.awardGuildJob(mage);
@@ -160,7 +156,6 @@ public class Step23Tests {
 
     @GameTest(template = "empty", batch = "step23", timeoutTicks = 200)
     public static void pvpPairCooldownDummyReadoutAndOpCommands(GameTestHelper h) {
-        Progression.reset();
         PracticeArena.resetStats();
         var attacker = mage(h, School.ICE_MAKE, 1, 1);
         var victim = mage(h, School.FIRE, 1, 5);
@@ -214,7 +209,6 @@ public class Step23Tests {
 
     @GameTest(template = "empty", batch = "step23", timeoutTicks = 120)
     public static void bossKillGrants200OncePerBossTypePerDay(GameTestHelper h) {
-        Progression.reset();
         var caster = mage(h, School.ICE_MAKE, 1, 1);
         var w1 = h.spawnWithNoFreeWill(EntityType.WARDEN, new BlockPos(1, 2, 5));
         w1.setNoGravity(true);
@@ -248,7 +242,6 @@ public class Step23Tests {
 
     @GameTest(template = "empty", batch = "step23")
     public static void anotherPlayerReceivesTrackedRankAndPrestigeSync(GameTestHelper h) {
-        Progression.reset();
         var viewer = mage(h, School.WATER, 1, 1);
         var target = mage(h, School.FIRE, 2, 1);
         Progression.setLevel(target, 75);
