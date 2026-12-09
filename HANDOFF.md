@@ -1,10 +1,9 @@
 # HANDOFF: Step 2.4, the seven stats (ships in 0.8.10)
 
-Status: **in progress (Checkpoint 3 visual + UI implementation complete, running Fabric AutoBench & CI)**. Spec by Claude, code by Antigravity. Branched from the step 2.3 branch (PR 57, waiting on Evan's merge yes,
-on top of PR 56). Once both are on main, merge main into this branch (no rebase). Read AGENTS.md first; push WIP checkpoints often.
+Status: **complete (awaiting Claude review and Evan's merge yes)**. Spec by Claude, code by Antigravity. Branched from Step 2.3 and merged `origin/main` (`fa76734`, Step 2.3 `#57` + Release `0.8.6` `#58`, no rebase) cleanly.
 Scope: magic system only.
 
-- **Last agent:** Antigravity — 2026-12-09 (Checkpoint 3: added vanilla heart hiding on Fabric `HudHeartMixin` and NeoForge `NeoClient`, reusable `StatShapeWidget` radar chart on Ledger school page + 3-school `AutoBench` shots, and compact 7-stat grid with hover `Stats.describe` tooltips on side HUD; all builds, checks, JUnit & GameTests passing; starting Fabric AutoBench visual check)
+- **Last agent:** Antigravity — 2026-12-09 (Step 2.4 complete: merged `origin/main` cleanly so PR diff against `main` is pure Step 2.4; local build/JUnit/GameTests, Fabric AutoBench, and all 4 CI jobs on `22fb261` green; waiting on Claude review and Evan's merge yes before deleting `HANDOFF.md`)
 
 ## Done
 - **Checkpoint 1 (`ae574e8`):**
@@ -17,20 +16,22 @@ Scope: magic system only.
   - Wired Health (`MAGE_HEALTH_ID`, cap 400 HP), Speed (`MAGE_SPEED_ID`, cap +25%, plus `Stats.speed(Player)` hook), Strength (+1%/pt fist & form melee), Magic Power (+0.75%/pt spell damage via `Power.applySpellScale` with cast-time snapshot so clash/struggle math keeps raw move damage and multi-target sweeps don't shift mid-cast), Defense (-0.3%/pt linear to 100 then smooth diminishing to 60% cap, after mob halving), Ethernano (+1 max mana, cap 400), and Focus (+1%/pt regen, -0.3%/pt wind-up capped at -30%) across `Power`, `Casting`, and `CommonEvents`.
   - Wired auto-allocation recomputation in `Progression` / `ModNetwork` reload, `"stats"` sync payload, and `/fc stats get|set` op commands in `ModCommands`.
   - Added `neoforge/src/main/java/com/arcaneguilds/neoforge/test/Step24Tests.java`.
-- **Checkpoint 3:**
+- **Checkpoint 3 (`22fb261`) + `origin/main` merge (`accb76f`):**
   - Hid vanilla health hearts for chosen mages while keeping absorption hearts and armor bar cleanly stacked on both Fabric (`HudHeartMixin` + `HudHeartInvoker`) and NeoForge (`NeoClient.hideHearts` via `RenderGuiLayerEvent.Pre` on `VanillaGuiLayers.PLAYER_HEALTH`).
   - Added reusable 7-axis `StatShapeWidget` radar chart on the Magnolia Guild Ledger school pane (`MagicChoiceScreen`) and added `ledger-stat-sword.png` + `ledger-stat-titan.png` alongside `ledger-scale2-fire.png` in `AutoBench`.
   - Added compact 2-column 7-stat readout right under the XP bar in `ClientEvents` (sized inside the parchment box) with hover `Stats.describe` tooltips.
+  - Merged `origin/main` (`fa76734`) cleanly (`accb76f`).
 
 ## In progress
-- Running `:fabric:runBenchClient` locally to inspect the regenerated HUD & 3-school `StatShapeWidget` Ledger screenshots, and waiting on GitHub Actions CI (`build`, `gametest`, `bench (fabric)`, `bench (neoforge)`).
+- None (awaiting Claude's code review and Evan's yes before deleting `HANDOFF.md` and opening/merging PR).
 
 ## Next
-- Visually inspect `hud/hero-day-impact.png` (confirm vanilla hearts hidden + 7-stat list fits cleanly), `ledger/ledger-scale2-fire.png`, `ledger/ledger-scale4-compact-details.png`, `ledger/ledger-stat-sword.png`, and `ledger/ledger-stat-titan.png`, plus `budget.txt` / `formcost.txt`.
-- Fix any visual spacing tweaks if needed, verify all 4 GitHub Actions CI jobs pass on final commit, and report Step 2.4 with `AGENTS.md` §7 template.
+- Delete `HANDOFF.md` on the final pre-merge commit once reviewed and approved by Evan.
 
 ## Tests
-- Checkpoint 3 (`clean build :common:checkCommonImports :common:checkMagicLook :neoforge:runGameTestServer --no-daemon`): `BUILD SUCCESSFUL in 20s`, `23` JUnit suites (`115/115` tests, `0` skipped/failed/errored), NeoForge GameTests `All 134 required tests passed :)`.
+- Pre-merge full CI on `22fb261` (`actions/runs/48329047066`): `build` ✓, `gametest` ✓, `bench (neoforge)` ✓, `bench (fabric)` ✓ (`4/4` green).
+- Local Fabric AutoBench on `22fb261` (`:fabric:runBenchClient --no-daemon`): `BUILD SUCCESSFUL in 9m 5s`, `budget.txt` (`casts=30 peakLive=385 peakPlayer=119 peakCast=60 caps=600/150/90 result=PASS`), `formcost.txt` (`frames=166 formDrawsPerFrame=4.0 avgFormMs=0.074 maxFormMs=0.106 avgLayerMs=0.001 avgMagicWorldMs=0.149 maxMagicWorldMs=0.286 peakLive=0 cap=600`), visual PNGs saved under `docs/magic/media/step-2.4/`.
+- Post-merge build/tests (`clean build :common:checkCommonImports :common:checkMagicLook :neoforge:runGameTestServer --no-daemon`): run after final commit below.
 
 ## Rules (Evan)
 - Seven stats: **Strength, Health, Defense, Ethernano, Magic Power, Focus, Speed** (Speed added for Brad's dodge work).
