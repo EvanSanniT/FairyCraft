@@ -7,8 +7,8 @@ package com.arcaneguilds.core.network;
 public final class BuildCheck {
     private BuildCheck() {}
 
-    /** Bump whenever a payload changes shape or meaning. 9 = adds the hello payload (0.8.3). */
-    public static final int PROTOCOL = 9;
+    /** Bump whenever a payload changes shape or meaning. 9 = adds the hello payload (0.8.3); 10 = Phase 2 steps 2.0-2.3 payloads: shots, clashes, power/progression catalog, rank sync (0.8.6). */
+    public static final int PROTOCOL = 10;
 
     public record Build(int protocol, String version, String loader) {
         String label() {
