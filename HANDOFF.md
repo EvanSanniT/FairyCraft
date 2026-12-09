@@ -10,19 +10,10 @@
 - **Checkpoint 3 (`58ac0f5`):** Fixed `CastFx.renderOverhead` & `dummyDps` X-axis billboard scale (`pose.scale(scale, -scale, scale)` instead of `-scale`), enabled nameplates during `AutoBench` `"ranks"` (`LookBench.keepHud = true` with empty `ClientPayloads.state`), set integrated-server player `Attributes.MAX_HEALTH = 100` in `AutoBench` `"hud"`, and padded `ClientEvents` `lvlW` for the `18px` rank chip offset.
 
 ## In progress
-- Visual verification on `58ac0f5` (`hud` and `ranks` PNGs inspected cleanly, but spotted one bug in `CastFx.render` noted below) and diagnosing why GitHub Actions `gametest` failed on CI while local NeoForge GameTests pass `130/130`.
+- None. Claude finished the step (Dec 9): Step23Tests no longer call `Progression.reset()` (it raced other tests in the batch and wiped the Warden daily record); rank-up rings draw when no caster aura is active; form melee kills give kill XP (`Casting.hasForm`). CI green on 709335c (build, gametest, bench both loaders); ranks + hud sheets checked.
 
 ## Next
-1. **Fix `CastFx.java:270` rank flash early-return:**
-   - Currently `CastFx.render` has `if (mc.level == null || STATES.isEmpty()) return;` at line `270` before calling `renderRankFlashes(canvas, camera, now, partial, sphere)` at line `289`. Because `STATES` is empty during `LookScenes.ranks` (and during out-of-combat rank-ups like `/fc xp add` or guild jobs), the glowing 3D rank-up flash rings in `renderRankFlashes` never draw in `ranks-day-impact.png` or `ranks-night-impact.png`.
-   - Update `CastFx.render` so `renderRankFlashes` runs whenever any entry in `RANK_FLASHES` is active even when `STATES.isEmpty()`, and re-check `ranks-day-impact.png` / `ranks-night-impact.png` in `:fabric:runBenchClient`.
-2. **Diagnose & fix GitHub Actions `gametest` failure on CI:**
-   - CI run `48218359286` (on `58ac0f5`, job `148012898099`, `https://github.com/EvanSanniT/FairyCraft/actions/runs/48218359286/job/148012898099`) and run `48216918045` (on `7aba6a5`) both failed the `NeoForge GameTests` step (`Process completed with exit code 1`), while `build` passed (`48218359286`) and local clean `rm -rf neoforge/run-gametest && ./gradlew :neoforge:runGameTestServer --no-daemon` passed `130/130` (`BUILD SUCCESSFUL in 18s`).
-   - Could not read raw CI logs from this sandbox (unauthenticated Actions log download returns 403 and the local webview browser hit `ISOLATED_WORLD_UNAVAILABLE`). Check job `148012898099` logs to see which test failed on Linux CI and fix it.
-3. **Final visual & CI verification:**
-   - Verify the practice dummy owner-only 5s DPS + last-hit floating readout and `<25%` HP low-health pulsing HUD bar (screenshots/clip).
-   - Confirm all 4 CI jobs (`build`, `gametest`, `bench (fabric)`, `bench (neoforge)`) succeed.
-   - Delete `HANDOFF.md` on the final commit before merging into `main` (and check whether Step 2.2 `PR 56` has been merged by Evan).
+- Waiting on Evan's merge yes (after PR 56). Delete this file before merging.
 
 ## Tests
 - **Local `58ac0f5` build, checks, JUnit & GameTests:**
