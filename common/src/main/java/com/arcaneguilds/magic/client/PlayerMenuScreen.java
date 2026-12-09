@@ -345,9 +345,9 @@ public final class PlayerMenuScreen extends Screen {
             } else {
                 g.fill(sx + 1, sy + sh - 3, sx + sw - 1, sy + sh - 1, accent);
                 String name = Component.translatableWithFallback(m.translationKey(), m.title()).getString();
-                g.drawString(font, MenuLayout.fit(name, sw - 14, font::width), sx + 12, sy + (compact ? 6 : 4), INK, false);
+                g.drawString(font, MenuLayout.fit(name, sw - 16, font::width), sx + 14, sy + (compact ? 6 : 4), INK, false);
                 if (!compact)
-                    g.drawString(font, MenuLayout.fit(MagicChoiceScreen.role(m), sw - 14, font::width), sx + 12, sy + 13, MUTED, false);
+                    g.drawString(font, MenuLayout.fit(MagicChoiceScreen.role(m), sw - 16, font::width), sx + 14, sy + 13, MUTED, false);
                 if (hover) tip = Component.literal(name + ": " + meta(m));
             }
             final int slot = i;
@@ -442,11 +442,15 @@ public final class PlayerMenuScreen extends Screen {
                 : pickedSlot >= 0 ? "Click a move for slot " + (pickedSlot + 1) + ", or Clear slot."
                 : draftDirty ? "Not saved yet: press Save loadout."
                 // Never name the future pool (Evan, Dec 6): only how many moves are left to learn.
-                : (pool - learnedPool) + " more moves to learn (step 2.7).";
+                : learnLine(pool - learnedPool);
         int room2 = cardRowsTotal > rowsRoom ? room - font.width("Scroll for more (9/9)") - 8 : room;
         g.drawString(font, MenuLayout.fit(hint, room2, font::width), left, bottom - 3 - hintH + 2,
                 problem != null ? 0xffa02a2a : MUTED, false);
         return tip;
+    }
+
+    static String learnLine(int left) {
+        return left <= 0 ? "Every move of this magic learned." : left == 1 ? "1 more move to learn." : left + " more moves to learn.";
     }
 
     @Override
