@@ -323,7 +323,7 @@ public final class MagicChoiceScreen extends Screen {
             button(
                     stats ? "Hide costs" : "Costs",
                     x + w - 64,
-                    y + (compact ? 32 : 54),
+                    y + (compact || page == Page.DETAILS ? 32 : 54),
                     52,
                     () -> {
                         stats = !stats;
@@ -478,8 +478,10 @@ public final class MagicChoiceScreen extends Screen {
                             case MISC -> "Magic that fits no element";
                         });
             if (!compact || page == Page.DETAILS) {
-                int px0 = compact ? x + 8 : x + list + 22, px1 = x + w - 8,
-                        pt = compact ? y + 28 : y + 50, pbot = pb - 3;
+                // Evan (Dec 9): on the details page the school list is hidden, so the panel takes the full width.
+                boolean full = compact || page == Page.DETAILS;
+                int px0 = full ? x + 8 : x + list + 22, px1 = x + w - 8,
+                        pt = full ? y + 28 : y + 50, pbot = pb - 3;
                 int left = px0 + 8, wide = px1 - px0 - 16;
                 if (school == null) {
                     panel(g, px0, pt, px1, pbot, null);

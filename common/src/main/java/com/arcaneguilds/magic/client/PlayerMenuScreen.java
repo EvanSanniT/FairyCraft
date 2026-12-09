@@ -208,7 +208,8 @@ public final class PlayerMenuScreen extends Screen {
             g.drawString(font, num, sx + colW - font.width(num), sy, INK, false);
         }
         if (chartR > 0) {
-            int cx = left + room - chartR - 10, cy = sy0 + chartR + 4;
+            // Evan (Dec 9): the STR label sat on the XP bar; the chart starts lower.
+            int cx = left + room - chartR - 10, cy = sy0 + chartR + 12;
             StatShapeWidget.render(g, font, cx, cy, chartR, school.id, Stats.weightsFor(school), mx, my, tip == null);
         }
         int y2 = sy0 + 4 * 12 + 6;
