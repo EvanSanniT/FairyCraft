@@ -298,7 +298,8 @@ public class BehaviourTests {
             h.assertTrue(Math.abs(stormSpell - 3f) < 0.05f, "Storm Mail cuts enemy mob spells (5 -> 3) to 60%: " + stormSpell);
             h.assertTrue(Math.abs(demonSpell - 3.75f) < 0.05f && Math.abs(demonMelee - 3.75f) < 0.05f,
                     "Satan Soul cuts mob spell & melee (5 -> 3.75) to 75%: spell=" + demonSpell + " melee=" + demonMelee);
-            h.assertTrue(Math.abs(lizardSpell - 3.75f) < 0.05f, "Lizardman cuts mob spells (5 -> 3.75) to 75%: " + lizardSpell);
+            h.assertTrue(Math.abs(lizardSpell - 3.75f * com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN) < 0.05f,
+                    "Lizardman cuts mob spells (5 -> 3.75) to 75%, and Beast is a tank: " + lizardSpell);
             h.succeed();
         });
     }
@@ -735,7 +736,9 @@ public class BehaviourTests {
             float melee = Casting.punch(p, p.damageSources().mobAttack(mob), 10);
             float spell = Casting.punch(p, p.damageSources().indirectMagic(mob, mob), 8);
             clear(p);
-            h.assertTrue(Math.abs(melee - 2.5f) < 0.05f && Math.abs(spell - 3f) < 0.05f, "Lizardman reduced mob damage");
+            float tank = com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN; // Step 2.8: Beast is a tank
+            h.assertTrue(Math.abs(melee - 2.5f * tank) < 0.05f && Math.abs(spell - 3f * tank) < 0.05f,
+                    "Lizardman reduced mob damage: " + melee + " / " + spell);
             h.assertTrue(mob.getHealth() < mob.getMaxHealth(), "Lizardman thorns damaged attacker");
             h.succeed();
         });
@@ -752,11 +755,12 @@ public class BehaviourTests {
             h.assertTrue(Math.abs(cut - 3f) < 0.05f, "Satan Soul cut incoming mob spell to 75% (4 -> 3)");
             castMove(p, def("arcaneguilds:soul_extinctor"));
             h.runAfterDelay(def("arcaneguilds:soul_extinctor").windupTicks() + 8, () -> {
-                h.assertTrue(mob.getHealth() == mob.getMaxHealth() - 140f, "Soul Extinctor fired once for 140 vs mob");
+                float hit = 140f * com.arcaneguilds.magic.kit.MagicRole.ATTACK_BONUS; // Step 2.8: Demon is an attacker
+                h.assertTrue(Math.abs(mob.getHealth() - (mob.getMaxHealth() - hit)) < 0.05f, "Soul Extinctor fired once for 154 vs mob");
                 castMove(p, def("arcaneguilds:soul_extinctor"));
                 h.runAfterDelay(def("arcaneguilds:soul_extinctor").windupTicks() + 5, () -> {
                     clear(p);
-                    h.assertTrue(mob.getHealth() == mob.getMaxHealth() - 140f, "Soul Extinctor cannot refire in same form");
+                    h.assertTrue(Math.abs(mob.getHealth() - (mob.getMaxHealth() - hit)) < 0.05f, "Soul Extinctor cannot refire in same form");
                     h.succeed();
                 });
             });
