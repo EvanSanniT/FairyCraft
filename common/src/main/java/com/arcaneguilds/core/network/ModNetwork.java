@@ -135,6 +135,7 @@ public final class ModNetwork {
                                                 PracticeArena.leave(p);
                                                 com.arcaneguilds.magic.Power.syncAttributes(p);
                                                 claim(p);
+                                                broadcastRank(p, false);
                                             } else send(p, false, true);
                                         }
                                         case "try" -> {
@@ -239,16 +240,28 @@ public final class ModNetwork {
         send(p, true, false);
     }
 
+    private static volatile java.util.function.BiConsumer<ServerPlayer, CompoundTag> rankSinkForTest;
+
+    public static void setRankSinkForTest(java.util.function.BiConsumer<ServerPlayer, CompoundTag> sink) {
+        rankSinkForTest = sink;
+    }
+
     public static void sendRankTo(ServerPlayer viewer, ServerPlayer target) {
-        if (viewer == null || target == null || viewer.connection == null
-                || !NetworkManager.canPlayerReceive(viewer, Effect.TYPE)) return;
-        NetworkManager.sendToPlayer(viewer, new Effect(rankTag(target, false)));
+        if (viewer == null || target == null) return;
+        CompoundTag tag = rankTag(target, false);
+        var sink = rankSinkForTest;
+        if (sink != null) sink.accept(viewer, tag);
+        if (viewer.connection == null || !NetworkManager.canPlayerReceive(viewer, Effect.TYPE)) return;
+        NetworkManager.sendToPlayer(viewer, new Effect(tag));
     }
 
     public static void broadcastRank(ServerPlayer target, boolean pop) {
         if (target == null || target.server == null) return;
-        var packet = new Effect(rankTag(target, pop));
+        CompoundTag tag = rankTag(target, pop);
+        var sink = rankSinkForTest;
+        var packet = new Effect(tag);
         for (ServerPlayer viewer : target.serverLevel().players()) {
+            if (sink != null) sink.accept(viewer, tag);
             if (viewer.connection != null && NetworkManager.canPlayerReceive(viewer, Effect.TYPE)) {
                 NetworkManager.sendToPlayer(viewer, packet);
             }

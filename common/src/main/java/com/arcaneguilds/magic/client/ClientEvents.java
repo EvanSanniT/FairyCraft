@@ -227,5 +227,17 @@ public final class ClientEvents {
         if (cd > 0
                 && !(school == School.DEMON && inSatanSoul))
             g.drawString(f, "Recovering " + ((cd + 19) / 20) + "s", x + 6, y + 71, 0xffebba87);
+        long popUntil = ClientPayloads.ownRankPopUntil();
+        if (popUntil > mc.level.getGameTime()) {
+            var popRank = ClientPayloads.ownRankPopRank();
+            String banner = "RANK UP · " + popRank.title;
+            int bw = f.width(banner) + 18;
+            int bx = (g.guiWidth() - bw) / 2;
+            int by = 14;
+            g.fill(bx, by, bx + bw, by + 16, 0xb0221918);
+            g.fill(bx, by, bx + 2, by + 16, popRank.color);
+            g.fill(bx + bw - 2, by, bx + bw, by + 16, popRank.color);
+            g.drawString(f, banner, bx + 9, by + 4, popRank.color);
+        }
     }
 }

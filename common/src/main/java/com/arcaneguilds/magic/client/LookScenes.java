@@ -49,14 +49,20 @@ final class LookScenes {
          * moving through cast poses so the gauntlet and horns can be seen following the arm and head.
          * Beats: resting, wind-up starting, wind-up held, release, after.
          */
-        FORMS
+        FORMS,
+        /**
+         * Step 2.3 overhead rank seals & prestige numerals: two mages at different ranks/prestige
+         * captured in daylight and at night.
+         */
+        RANKS
     }
 
-    private static final int LANCE_TICKS = 24, SHAPES_TICKS = 80, IMPACT_TICKS = 40;
+    private static final int LANCE_TICKS = 24, SHAPES_TICKS = 80, IMPACT_TICKS = 40, RANKS_TICKS = 24;
     private static final FxPose POSE = new FxPose();
 
     static int duration(Scene scene) {
-        return scene == Scene.LANCE ? LANCE_TICKS : scene == Scene.IMPACT || scene == Scene.POSES || scene == Scene.HERO || scene == Scene.FORMS ? IMPACT_TICKS : SHAPES_TICKS;
+        return scene == Scene.LANCE || scene == Scene.RANKS ? LANCE_TICKS
+                : scene == Scene.IMPACT || scene == Scene.POSES || scene == Scene.HERO || scene == Scene.FORMS ? IMPACT_TICKS : SHAPES_TICKS;
     }
 
     // Peaks seen while CROWD runs: live particles, most from one player, most from one cast.
@@ -71,6 +77,7 @@ final class LookScenes {
         removeCasters();
         removeHeroes();
         removeFormers();
+        removeRankers();
         crowdClock = 0;
     }
 
@@ -86,6 +93,7 @@ final class LookScenes {
         if (scene == Scene.POSES) poses(origin);
         if (scene == Scene.HERO) hero(origin);
         if (scene == Scene.FORMS) forms(origin);
+        if (scene == Scene.RANKS) ranks(origin);
         if (scene != Scene.CROWD) return;
         int clock = crowdClock++;
         Vec3 target = origin.add(0, 1.2, 10.5);
@@ -449,8 +457,45 @@ final class LookScenes {
             case SHAPES -> shapes(canvas, origin, age);
             case SEALS -> seals(canvas, origin, age);
             case CROWD -> crowd(canvas, origin, age);
-            case IMPACT, POSES, HERO, FORMS -> {}
+            case IMPACT, POSES, HERO, FORMS, RANKS -> {}
         }
+    }
+
+    private static final net.minecraft.client.player.RemotePlayer[] RANKERS = new net.minecraft.client.player.RemotePlayer[2];
+
+    static void removeRankers() {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        for (int k = 0; k < RANKERS.length; k++) {
+            if (RANKERS[k] != null) {
+                ClientPayloads.setBenchRank(RANKERS[k].getId(), 1, null, 0, 0);
+                if (level != null)
+                    level.removeEntity(RANKERS[k].getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            }
+            RANKERS[k] = null;
+        }
+    }
+
+    private static void ranks(Vec3 origin) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level == null) return;
+        String[] names = {"Apprentice", "GuildAce"};
+        double[] xs = {-1.5, 1.5};
+        for (int k = 0; k < RANKERS.length; k++) {
+            if (RANKERS[k] == null || RANKERS[k].level() != level || RANKERS[k].isRemoved()) {
+                var profile = new com.mojang.authlib.GameProfile(
+                        java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-rank-" + k).getBytes()), names[k]);
+                var p = new net.minecraft.client.player.RemotePlayer(level, profile);
+                Vec3 at = origin.add(xs[k], 0, 4.8);
+                p.moveTo(at.x, at.y, at.z, 180, 0);
+                p.setYHeadRot(180);
+                p.yBodyRot = p.yBodyRotO = 180;
+                level.addEntity(p);
+                RANKERS[k] = p;
+            }
+        }
+        long popUntil = LookBench.beat() == 2 ? level.getGameTime() + 100L : 0L;
+        ClientPayloads.setBenchRank(RANKERS[0].getId(), 18, com.arcaneguilds.magic.progress.MageRank.D, 0, 0);
+        ClientPayloads.setBenchRank(RANKERS[1].getId(), 92, com.arcaneguilds.magic.progress.MageRank.S, 4, popUntil);
     }
 
     // Hand of a caster facing +Z, and the chest of the 10-block dummy.

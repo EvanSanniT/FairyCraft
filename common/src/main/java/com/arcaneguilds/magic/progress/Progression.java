@@ -92,9 +92,15 @@ public final class Progression {
     }
 
     private static final Tracker TRACKER = new Tracker();
+    private static volatile Component lastRankBroadcast;
 
     public static void reset() {
         TRACKER.clear();
+        lastRankBroadcast = null;
+    }
+
+    public static Component lastRankBroadcast() {
+        return lastRankBroadcast;
     }
 
     public static ProgressionConfig config() {
@@ -220,6 +226,7 @@ public final class Progression {
             Casting.rankUpFx(player, newRank);
             var msg = Component.translatable(
                     "message.arcaneguilds.rank_up", player.getGameProfile().getName(), newRank.title);
+            lastRankBroadcast = msg;
             if (player.server != null) {
                 player.server.getPlayerList().broadcastSystemMessage(msg, false);
             } else {

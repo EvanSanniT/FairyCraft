@@ -429,6 +429,7 @@ public final class Casting {
         if (fxMove == null && pin != null) fxMove = pin.source;
         if (fxMove == null) fxMove = slotDef(d, 1);
         if (fxMove != null) fx(p, fxMove, "breakfree", body(p), body(p).add(0, 1, 0), 12, 1);
+        com.arcaneguilds.magic.progress.Progression.awardBreakFree(p);
         ModNetwork.sync(p);
         return true;
     }
@@ -972,6 +973,10 @@ public final class Casting {
     }
 
     private static boolean hitRaw(ServerPlayer p, MoveDef m, LivingEntity e, float damage) {
+        return hitRaw(p, m, e, damage, now(p));
+    }
+
+    private static boolean hitRaw(ServerPlayer p, MoveDef m, LivingEntity e, float damage, long castStamp) {
         float finalDamage = Power.applyMonsterBonus(e, damage);
         boolean bonus = Power.isNonBossMonster(e) && Power.config().monsterBonus() > 1.0;
         float hpBefore = e.getHealth();
@@ -979,6 +984,8 @@ public final class Casting {
         if (accepted) {
             float dealt = !e.isDeadOrDying() && hpBefore - e.getHealth() > 0.05f ? hpBefore - e.getHealth() : finalDamage;
             hitFx(p, m, body(e), dealt, bonus, false);
+            if (PracticeArena.isDummy(e)) PracticeArena.recordDummyHit(p, e, dealt);
+            com.arcaneguilds.magic.progress.Progression.awardSpellHit(p, castStamp, e);
         }
         return accepted;
     }
@@ -1216,7 +1223,7 @@ public final class Casting {
                                 if (s.resetImmunity) target.invulnerableTime = 0;
                             }
                         }
-                        if (shouldHit && hitRaw(s.owner, s.move, target, s.damage)) {
+                        if (shouldHit && hitRaw(s.owner, s.move, target, s.damage, s.stamp)) {
                             landed(s.owner, s.move, target);
                             s.struck.add(target);
                         }
@@ -1230,7 +1237,7 @@ public final class Casting {
                         if (s.castHits != null && !s.castHits.containsKey(e) && s.castHits.size() >= s.maxTargets) continue;
                         if (s.struck.add(e)) {
                             if (s.castHits != null) s.castHits.merge(e, 1, Integer::sum);
-                            if (hitRaw(s.owner, s.move, e, s.damage)) {
+                            if (hitRaw(s.owner, s.move, e, s.damage, s.stamp)) {
                                 double kb = s.move.behavior().num("knockback", 0.0);
                                 double vp = s.move.behavior().num("vertical_push", 0.14);
                                 if (kb > 0) e.push(s.direction.x * kb, vp, s.direction.z * kb);
@@ -1490,6 +1497,13 @@ public final class Casting {
         }
         if (entity instanceof ServerPlayer wearer) amount = guarded(wearer, source, amount);
         if (!forwardingLink && amount > 0) forwardSensoryLink(entity, source, amount);
+        if (amount > 0f
+                && PracticeArena.isDummy(entity)
+                && entity.invulnerableTime <= 10
+                && !entity.isInvulnerableTo(source)
+                && source.getDirectEntity() instanceof ServerPlayer attacker) {
+            PracticeArena.recordDummyHit(attacker, entity, amount);
+        }
         if ((scaled.mageFistHit() || formOverride)
                 && amount > 0f
                 && entity.invulnerableTime <= 10
@@ -1721,6 +1735,7 @@ public final class Casting {
         PlayerStore.INSTANCE.magic(winner).recordClashWin();
         ModNetwork.sync(winner);
         if (move != null) send(winner, packet(winner, move, "clash_won", point, point.add(dir), 30, 1));
+        com.arcaneguilds.magic.progress.Progression.awardClashWin(winner);
     }
 
     private static void hitFx(ServerPlayer p, MoveDef m, Vec3 at, float dmg, boolean bonus, boolean dmgOnly) {

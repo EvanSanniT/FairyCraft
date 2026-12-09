@@ -74,9 +74,51 @@ public final class PracticeArena {
     }
 
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
+    private static final Map<String, DummyTracker> DUMMY_STATS = new HashMap<>();
     private static int nextLane = 1;
 
+    private static final class DummyTracker {
+        final java.util.ArrayDeque<double[]> samples = new java.util.ArrayDeque<>();
+        float lastHit;
+    }
+
     private PracticeArena() {}
+
+    public static void resetStats() {
+        DUMMY_STATS.clear();
+    }
+
+    /** Records hit damage against a practice dummy and sends rolling 5s DPS + last hit to owner. */
+    public static void recordDummyHit(ServerPlayer attacker, Entity dummy, float damage) {
+        if (attacker == null || dummy == null || damage <= 0f || attacker.server == null) return;
+        long now = attacker.server.overworld().getGameTime();
+        String key = attacker.getUUID() + ":" + dummy.getId();
+        if (DUMMY_STATS.size() > 256) DUMMY_STATS.clear();
+        DummyTracker tr = DUMMY_STATS.computeIfAbsent(key, k -> new DummyTracker());
+        while (!tr.samples.isEmpty() && now - tr.samples.peekFirst()[0] >= 100L) tr.samples.pollFirst();
+        tr.samples.addLast(new double[] {now, damage});
+        tr.lastHit = damage;
+        double total = 0;
+        for (double[] s : tr.samples) total += s[1];
+        ModNetwork.sendDummyDps(attacker, dummy.getId(), total / 5.0, damage);
+    }
+
+    public static double dummyDps(ServerPlayer attacker, Entity dummy) {
+        if (attacker == null || dummy == null || attacker.server == null) return 0.0;
+        DummyTracker tr = DUMMY_STATS.get(attacker.getUUID() + ":" + dummy.getId());
+        if (tr == null) return 0.0;
+        long now = attacker.server.overworld().getGameTime();
+        while (!tr.samples.isEmpty() && now - tr.samples.peekFirst()[0] >= 100L) tr.samples.pollFirst();
+        double total = 0;
+        for (double[] s : tr.samples) total += s[1];
+        return total / 5.0;
+    }
+
+    public static float dummyLastHit(ServerPlayer attacker, Entity dummy) {
+        if (attacker == null || dummy == null) return 0f;
+        DummyTracker tr = DUMMY_STATS.get(attacker.getUUID() + ":" + dummy.getId());
+        return tr == null ? 0f : tr.lastHit;
+    }
 
     public static boolean active(ServerPlayer p) {
         return SESSIONS.containsKey(p.getUUID());

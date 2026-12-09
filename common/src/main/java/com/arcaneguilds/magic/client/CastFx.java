@@ -47,14 +47,17 @@ public final class CastFx {
     private record Callout(MoveDef move, double born) {}
     private record WorldCallout(MoveDef move, Component label, Vec3 at, double born) {}
     private record DamageNumber(MoveDef move, Vec3 at, float amount, boolean bonus, double born, double dx, double dz) {}
+    private record RankFlash(int owner, Vec3 fallbackAt, int color, String letter, double born) {}
     private record LabelEntry(Component text, Vec3 at, int rgb, float alpha, float scale) {}
 
     private static final Map<Integer, State> STATES = new HashMap<>();
     private static final Map<Integer, Callout> CALLOUTS = new HashMap<>();
     private static final WorldCallout[] WIN_CALLOUTS = new WorldCallout[8];
     private static final DamageNumber[] NUMBERS = new DamageNumber[32];
-    private static int winNext, numberNext;
-    private static final double CALLOUT_TICKS = 30, DAMAGE_TICKS = 20, CALLOUT_RANGE = 24, AURA_AFTER = 4;
+    private static final RankFlash[] RANK_FLASHES = new RankFlash[8];
+    private static int winNext, numberNext, rankFlashNext;
+    private static final double CALLOUT_TICKS = 30, DAMAGE_TICKS = 20, RANK_FLASH_TICKS = 45,
+            CALLOUT_RANGE = 24, AURA_AFTER = 4;
     private static boolean callouts = true, damageNumbers = true;
 
     static Poses.Pose pose(MoveDef m) {
@@ -120,6 +123,13 @@ public final class CastFx {
         CALLOUTS.clear();
         java.util.Arrays.fill(WIN_CALLOUTS, null);
         java.util.Arrays.fill(NUMBERS, null);
+        java.util.Arrays.fill(RANK_FLASHES, null);
+    }
+
+    static void rankFlash(int owner, Vec3 at, int rgb, String letter) {
+        int i = rankFlashNext;
+        rankFlashNext = (rankFlashNext + 1) % RANK_FLASHES.length;
+        RANK_FLASHES[i] = new RankFlash(owner, at, rgb, letter, ImpactFx.now(0));
     }
 
     static void damageNumber(MoveDef m, Vec3 at, float amount, boolean bonus) {
@@ -199,12 +209,16 @@ public final class CastFx {
         for (int i = 0; i < NUMBERS.length; i++) {
             if (NUMBERS[i] != null && now - NUMBERS[i].born > DAMAGE_TICKS) NUMBERS[i] = null;
         }
+        for (int i = 0; i < RANK_FLASHES.length; i++) {
+            if (RANK_FLASHES[i] != null && now - RANK_FLASHES[i].born > RANK_FLASH_TICKS) RANK_FLASHES[i] = null;
+        }
     }
 
     static boolean idle() {
         if (!STATES.isEmpty() || !CALLOUTS.isEmpty()) return false;
         for (var wc : WIN_CALLOUTS) if (wc != null) return false;
         for (var dn : NUMBERS) if (dn != null) return false;
+        for (var rf : RANK_FLASHES) if (rf != null) return false;
         return true;
     }
 
@@ -268,6 +282,125 @@ public final class CastFx {
             POSE.scale(box.getXsize() * .95, box.getYsize() * .68, box.getZsize() * .95);
             MeshFx.glow(sphere, POSE, Materials.argb(a * .45f, school.edge), canvas.glow());
         }
+        renderRankFlashes(canvas, camera, now, partial, sphere);
+    }
+
+    private static void renderRankFlashes(
+            FxCanvas canvas, Vec3 camera, double now, float partial, com.arcaneguilds.magic.client.fx.FxMesh sphere) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        for (var rf : RANK_FLASHES) {
+            if (rf == null) continue;
+            double age = now - rf.born;
+            if (age < 0 || age >= RANK_FLASH_TICKS) continue;
+            float fade = (float) Math.sin(Math.PI * Math.clamp(age / RANK_FLASH_TICKS, 0, 1));
+            Entity e = mc.level.getEntity(rf.owner);
+            Vec3 center = e != null
+                    ? e.getPosition(partial).add(0, e.getBbHeight() * 0.55, 0)
+                    : rf.fallbackAt.add(0, 1.0, 0);
+            Vec3 c = center.subtract(camera);
+            double rad = 1.1 + (age / RANK_FLASH_TICKS) * 1.4;
+            com.arcaneguilds.magic.client.fx.Impacts.ring(c.x, c.y - 0.6, c.z, rad, 0.35, rf.color, fade * 0.85f, canvas.glow());
+            com.arcaneguilds.magic.client.fx.Impacts.ring(c.x, c.y + 0.35, c.z, rad * 0.78, 0.25, 0xFFF7D7, fade * 0.7f, canvas.glow());
+            if (!LedgerEffects.low()) {
+                POSE.origin(c.x, c.y, c.z).axes(R, U, F).scale(rad * 0.55, 1.1, rad * 0.55);
+                MeshFx.glow(sphere, POSE, Materials.argb(fade * 0.28f, rf.color), canvas.glow());
+            }
+        }
+    }
+
+    /**
+     * Renders persistent overhead mage rank seals (and gold prestige Roman numerals) next to every
+     * visible player's nameplate, plus owner-only practice dummy DPS / last-hit readout.
+     */
+    static void renderOverhead(PoseStack pose, Vec3 camera, float partial) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        var buffers = mc.renderBuffers().bufferSource();
+        long gameTime = mc.level.getGameTime();
+        boolean drew = false;
+        if (Minecraft.renderNames()) {
+            var camEntity = mc.getCameraEntity();
+            for (var player : mc.level.players()) {
+                if (player == camEntity || player.isDiscrete() || player.isInvisibleTo(mc.player)) continue;
+                var tr = ClientPayloads.trackedRank(player.getId());
+                if (tr == null || !tr.chosen()) continue;
+                if (!teamShowsName(player, mc.player)) continue;
+                Vec3 head = player.getPosition(partial).add(0, player.getBbHeight() + 0.52, 0).subtract(camera);
+                if (head.lengthSqr() > 4096.0) continue;
+                drew = true;
+                boolean popping = tr.popUntil() > gameTime;
+                float pop = !popping ? 1.0f
+                        : LedgerEffects.low() ? 1.4f : (float) (1.25 + 0.35 * Math.sin((gameTime + partial) * 0.35));
+                float scale = 0.025f * pop;
+                pose.pushPose();
+                pose.translate(head.x, head.y, head.z);
+                pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
+                pose.scale(-scale, -scale, scale);
+                float nameHalf = mc.font.width(player.getDisplayName()) / 2f;
+                String seal = "[" + tr.rank().letter + "]";
+                int sealW = mc.font.width(seal);
+                mc.font.drawInBatch8xOutline(
+                        Component.literal(seal).getVisualOrderText(),
+                        -nameHalf - sealW - 5,
+                        -4,
+                        0xFF000000 | (tr.rank().color & 0xFFFFFF),
+                        0xFF000000 | (Materials.INK & 0xFFFFFF),
+                        pose.last().pose(),
+                        buffers,
+                        LightTexture.FULL_BRIGHT);
+                if (tr.prestige() > 0) {
+                    String roman = com.arcaneguilds.magic.progress.MageRank.prestigeRoman(tr.prestige());
+                    mc.font.drawInBatch8xOutline(
+                            Component.literal(roman).getVisualOrderText(),
+                            nameHalf + 5,
+                            -4,
+                            0xFF000000 | (com.arcaneguilds.magic.progress.MageRank.PRESTIGE_COLOR & 0xFFFFFF),
+                            0xFF000000 | (Materials.INK & 0xFFFFFF),
+                            pose.last().pose(),
+                            buffers,
+                            LightTexture.FULL_BRIGHT);
+                }
+                pose.popPose();
+            }
+        }
+        var dps = ClientPayloads.dummyDps(gameTime);
+        if (dps != null) {
+            Entity dummy = mc.level.getEntity(dps.entityId());
+            if (dummy != null && dummy.isAlive()) {
+                Vec3 at = dummy.getPosition(partial).add(0, dummy.getBbHeight() + 0.92, 0).subtract(camera);
+                if (at.lengthSqr() <= 4096.0) {
+                    drew = true;
+                    String text = Component.translatable("callout.arcaneguilds.dummy_dps",
+                            String.format(java.util.Locale.ROOT, "%.1f", dps.dps()),
+                            formatDamage(dps.lastHit())).getString();
+                    var vo = Component.literal(text).getVisualOrderText();
+                    float s = 0.028f;
+                    pose.pushPose();
+                    pose.translate(at.x, at.y, at.z);
+                    pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
+                    pose.scale(-s, -s, s);
+                    mc.font.drawInBatch8xOutline(vo, -mc.font.width(vo) / 2f, 0,
+                            0xFFFFD447, 0xFF000000 | (Materials.INK & 0xFFFFFF),
+                            pose.last().pose(), buffers, LightTexture.FULL_BRIGHT);
+                    pose.popPose();
+                }
+            }
+        }
+        if (drew) buffers.endBatch();
+    }
+
+    private static boolean teamShowsName(net.minecraft.world.entity.player.Player target,
+                                         net.minecraft.world.entity.player.Player viewer) {
+        var team = target.getTeam();
+        if (team == null) return true;
+        var viewerTeam = viewer.getTeam();
+        return switch (team.getNameTagVisibility()) {
+            case NEVER -> false;
+            case HIDE_FOR_OTHER_TEAMS -> viewerTeam != null && team.isAlliedTo(viewerTeam);
+            case HIDE_FOR_OWN_TEAM -> viewerTeam == null || !team.isAlliedTo(viewerTeam);
+            case ALWAYS -> true;
+        };
     }
 
     /**

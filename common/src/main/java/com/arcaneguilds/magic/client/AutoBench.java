@@ -190,6 +190,7 @@ final class AutoBench {
             server(Minecraft.getInstance(), "kill @e[type=minecraft:armor_stand]");
             LookBench.show(LookScenes.Scene.POSES, root.resolve("poses"));
         }));
+        jobs.add(new Job("ranks", "poses", () -> LookBench.show(LookScenes.Scene.RANKS, root.resolve("ranks"))));
         // The spell HUD over the hero slice, as a Demon mage with Ethernano part spent and
         // Satan Soul cooling down. Last: it switches to survival so the hotbar shows.
         jobs.add(new Job("hud", "hudcam", () -> {

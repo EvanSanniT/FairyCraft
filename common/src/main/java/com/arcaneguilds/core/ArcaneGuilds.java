@@ -47,6 +47,8 @@ public final class ArcaneGuilds {
             com.arcaneguilds.core.config.ServerSettings.reset();
             com.arcaneguilds.core.network.Handshake.clear();
             Casting.reset();
+            com.arcaneguilds.magic.progress.Progression.reset();
+            PracticeArena.resetStats();
         });
         PlayerEvent.PLAYER_QUIT.register(
                 p -> {
@@ -59,6 +61,7 @@ public final class ArcaneGuilds {
                     PracticeArena.leave(p);
                     Power.syncAttributes(p);
                     ModNetwork.sync(p);
+                    ModNetwork.broadcastRank(p, false);
                 });
         PlayerEvent.CHANGE_DIMENSION.register(
                 (p, from, to) -> {
@@ -66,6 +69,7 @@ public final class ArcaneGuilds {
                     Casting.clear(p);
                     Power.syncAttributes(p);
                     ModNetwork.sync(p);
+                    ModNetwork.broadcastRank(p, false);
                 });
         TickEvent.PLAYER_POST.register(
                 p -> {
@@ -85,6 +89,11 @@ public final class ArcaneGuilds {
                     if (entity instanceof ServerPlayer p) {
                         PracticeArena.stripPracticeItems(p);
                         Casting.clear(p);
+                    }
+                    if (source != null
+                            && source.getEntity() instanceof ServerPlayer killer
+                            && source.is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC)) {
+                        com.arcaneguilds.magic.progress.Progression.awardMobKill(killer, entity);
                     }
                     Bellwake.death(entity);
                     return EventResult.pass();
