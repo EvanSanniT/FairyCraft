@@ -80,7 +80,11 @@ public final class ClientEvents {
             ClientPayloads.open = false;
             mc.setScreen(new MagicChoiceScreen());
         }
-        while (LEDGER.consumeClick()) if (mc.screen == null) mc.setScreen(new MagicChoiceScreen());
+        // Step 2.5: magic is fixed after the pick, so K opens the player menu from then on.
+        while (LEDGER.consumeClick())
+            if (mc.screen == null)
+                mc.setScreen(School.find(ClientPayloads.state.getString("school")) != null
+                        ? new PlayerMenuScreen() : new MagicChoiceScreen());
         int slots = slotCount();
         if (slots > 0 && selected >= slots) selected = 0;
         while (CAST.consumeClick())
@@ -183,7 +187,11 @@ public final class ClientEvents {
                 || mc.options.hideGui
                 || mc.getDebugOverlay().showDebugScreen()
                 || mc.screen instanceof MagicChoiceScreen
-                || s.isEmpty()) return;
+                || mc.screen instanceof PlayerMenuScreen
+                || s.isEmpty()) {
+            hudShown = false;
+            return;
+        }
         var school = School.find(s.getString("school"));
         int lv = Math.max(1, s.getInt("level"));
         int prestige = Math.max(0, s.getInt("prestige"));
@@ -242,7 +250,7 @@ public final class ClientEvents {
         if (showStats) {
             for (int i = 0; i < allStats.length; i++) {
                 statVals[i] = ClientPayloads.syncedStat(allStats[i]);
-                maxColW = Math.max(maxColW, f.width(allStats[i].shortName + " " + statVals[i]));
+                maxColW = Math.max(maxColW, STAT_DOT + f.width(allStats[i].shortName + " " + statVals[i]));
             }
         }
         int colGap = 10;
@@ -255,6 +263,13 @@ public final class ClientEvents {
         int boxH = 79 + statsH;
         // The spell slots, cooldowns and Ethernano bar sit right of the hotbar (SpellHud).
         SpellHud.draw(g, school, slots, cds, totals, costs, usable, s.getFloat("mana"), s.getFloat("max"), keys);
+        hudShown = true;
+        hudX0 = x;
+        hudY0 = y;
+        hudX1 = x + w;
+        hudY1 = y + boxH;
+        hudGuiW = g.guiWidth();
+        hudGuiH = g.guiHeight();
         g.fill(x, y, x + w, y + boxH, 0x76221918);
         g.fill(x, y, x + 2, y + boxH, 0xffbe9553);
         g.drawString(f, titleComp, x + 6, y + 4, 0xfff5ddaf);
@@ -287,7 +302,10 @@ public final class ClientEvents {
                     hoveredStat = allStats[i];
                     hoveredVal = statVals[i];
                 }
-                g.drawString(f, allStats[i].shortName, sx, sy, allStats[i].color, false);
+                // Light ink name + a coloured pip: dark stat colours were unreadable on the box (Evan, Dec 9).
+                g.fill(sx, sy + 1, sx + 5, sy + 6, 0xff1d1514);
+                g.fill(sx + 1, sy + 2, sx + 4, sy + 5, allStats[i].color | 0xff000000);
+                g.drawString(f, allStats[i].shortName, sx + STAT_DOT, sy, 0xfff3e8cc, false);
                 String numStr = Integer.toString(statVals[i]);
                 g.drawString(f, numStr, sx + colW - f.width(numStr), sy, 0xfff3e8cc, false);
             }
@@ -331,5 +349,24 @@ public final class ClientEvents {
             g.fill(bx + bw - 2, by, bx + bw, by + 16, popRank.color);
             g.drawString(f, banner, bx + 9, by + 4, popRank.color);
         }
+        long bestUntil = ClientPayloads.newBestUntil();
+        if (bestUntil > mc.level.getGameTime()) {
+            // Under the rank-up banner when both show at once.
+            String banner = ClientPayloads.newBestText();
+            int gold = 0xff000000 | ClientPayloads.NEW_BEST_GOLD;
+            int bw = f.width(banner) + 18;
+            int bx = (g.guiWidth() - bw) / 2;
+            int by = popUntil > mc.level.getGameTime() ? 34 : 14;
+            g.fill(bx, by, bx + bw, by + 16, 0xb0221918);
+            g.fill(bx, by, bx + 2, by + 16, gold);
+            g.fill(bx + bw - 2, by, bx + bw, by + 16, gold);
+            g.drawString(f, banner, bx + 9, by + 4, gold);
+        }
     }
+
+    /** Width of the stat pip plus its gap, before the stat's short name. */
+    static final int STAT_DOT = 7;
+    /** The side HUD box in GUI pixels, as last drawn; world callouts step around it (step 2.5). */
+    static boolean hudShown;
+    static int hudX0, hudY0, hudX1, hudY1, hudGuiW = 1, hudGuiH = 1;
 }

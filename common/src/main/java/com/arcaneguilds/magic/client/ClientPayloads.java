@@ -48,6 +48,10 @@ public final class ClientPayloads {
             receiveDummyDps(t);
             return;
         }
+        if (phase.equals("new_best")) {
+            receiveNewBest(t);
+            return;
+        }
         LedgerEffects.receive(t);
     }
 
@@ -71,6 +75,47 @@ public final class ClientPayloads {
         if (!pop && prev != null && prev.popUntil > now) popUntil = prev.popUntil;
         RANKS.put(id, new TrackedRank(true, lv, rank, prestige, popUntil));
         if (pop && mc.player != null && mc.player.getId() == id) markOwnRankPop(now + 100L, rank);
+    }
+
+    /** Step 2.5: a personal best beaten (only ever sent to its owner). Gold banner + gold seal flash. */
+    private static void receiveNewBest(CompoundTag t) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null || mc.player.getId() != t.getInt("owner")) return;
+        float value = t.getFloat("value");
+        markNewBest(mc.level.getGameTime() + NEW_BEST_TICKS,
+                "NEW BEST · " + t.getString("label") + " " + com.arcaneguilds.magic.progress.PersonalBests.format(value));
+        // Keep an open menu current without waiting for the next state sync.
+        String key = switch (t.getString("kind")) {
+            case "BIGGEST_HIT" -> "biggest_hit";
+            case "STRONGEST_STRUGGLE" -> "strongest_struggle";
+            case "CLASHES_MINUTE" -> "most_clashes_minute";
+            default -> "";
+        };
+        if (!key.isEmpty()) {
+            CompoundTag r = state.getCompound("records");
+            if (key.equals("most_clashes_minute")) r.putInt(key, Math.round(value));
+            else r.putFloat(key, value);
+            state.put("records", r);
+        }
+        CastFx.rankFlash(mc.player.getId(), mc.player.position(), NEW_BEST_GOLD, "★");
+    }
+
+    static final int NEW_BEST_GOLD = 0xffd24a;
+    static final long NEW_BEST_TICKS = 70L;
+    private static long newBestUntil;
+    private static String newBestText = "";
+
+    static void markNewBest(long until, String text) {
+        newBestUntil = until;
+        newBestText = text;
+    }
+
+    static long newBestUntil() {
+        return newBestUntil;
+    }
+
+    static String newBestText() {
+        return newBestText;
     }
 
     private static void receiveDummyDps(CompoundTag t) {
@@ -109,6 +154,7 @@ public final class ClientPayloads {
         RANKS.clear();
         dummyDps = null;
         ownRankPopUntil = 0;
+        newBestUntil = 0;
     }
 
     public static boolean isLocalPlayer(Player player) {

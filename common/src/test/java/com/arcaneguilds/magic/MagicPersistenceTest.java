@@ -172,6 +172,40 @@ class MagicPersistenceTest {
     }
 
     @Test
+    void schemaFiveGainsRecordsStartingAtTheCurrentLevel() {
+        var s5 = new net.minecraft.nbt.CompoundTag();
+        s5.putInt("ledger_schema", 5);
+        s5.putString("school", School.ICE_MAKE.id);
+        s5.putInt("level", 40);
+        s5.putLong("xp", com.arcaneguilds.magic.progress.XpCurve.xpForLevel(40, 0, MagicKits.progression()));
+        s5.putInt("clashes_won", 9);
+        var d = MagicData.CODEC.parse(NbtOps.INSTANCE, s5).getOrThrow();
+        var r = d.records();
+        assertTrue(r.highestLevel() == 40 && r.biggestHit() == 0f && r.bossesDefeated() == 0,
+                "Old saves start records empty, highest level = level reached");
+        assertTrue(d.level() == 40 && d.clashesWon() == 9, "Schema 5 data kept");
+        d.setRecords(new MagicData.Records(168f, 46.5f, 7, 3, 41));
+        var encoded = (net.minecraft.nbt.CompoundTag) MagicData.CODEC.encodeStart(NbtOps.INSTANCE, d).getOrThrow();
+        assertTrue(encoded.getInt("ledger_schema") == 6 && MagicData.SCHEMA == 6, "Re-encodes as Schema 6");
+        assertTrue(encoded.contains("records"), "Records live in their own block");
+        var back = MagicData.CODEC.parse(NbtOps.INSTANCE, encoded).getOrThrow();
+        assertTrue(back.records().equals(new MagicData.Records(168f, 46.5f, 7, 3, 41)), "Records survive a restart");
+        assertTrue(back.school == School.ICE_MAKE && back.level() == 40, "Main block unchanged");
+    }
+
+    @Test
+    void rebindKeepsProgressAndRecords() {
+        var d = new MagicData();
+        assertTrue(d.bind(School.FIRE, 0));
+        d.setRecords(new MagicData.Records(90f, 0f, 0, 1, 20));
+        assertTrue(!d.bind(School.WATER, 0), "Players can't change magic after the pick");
+        int rev = d.revision;
+        assertTrue(d.rebind(School.WATER), "Ops can");
+        assertTrue(d.school == School.WATER && d.revision == rev + 1, "School and revision move on");
+        assertTrue(d.records().biggestHit() == 90f, "Records stay");
+    }
+
+    @Test
     void catalogContainsAllLegacyMoves() {
         var catalog = MagicKits.bundled();
         var ids = new HashSet<String>();

@@ -1,6 +1,28 @@
 # HANDOFF: Step 2.5, the player menu on K (ships in 0.8.11)
 
-Status: **not started**. Spec by Claude, code by Gemini. Step 2.4 is merged (main 7e1d071) and main is merged into this branch.
+Status: **built by Claude, waiting on CI** (Evan asked Claude to start 2.5 right away, Dec 9 15:25 UTC). Step 2.4 is merged (main 7e1d071) and main is merged into this branch.
+
+### What is in (Claude, Dec 9)
+- `magic/client/PlayerMenuScreen` (one screen, a method per tab; tabs are `ParchmentButton`s) + pure `MenuLayout` (frame, tab widths, fit, wrap).
+  K opens it once a magic is chosen, else the Ledger. Opening sends intent `state` so records are fresh. "Claim gear" shows when gear is pending.
+- Techniques shows the 2 starters as cards and only a **count** of pool moves (never their names, Evan's rule). Forms lists partial/attack
+  forms with drain (default `Casting.FORM_DRAIN`) and the Prestige note (Celestial: Star Dress at Prestige III). Arsenal: placeholder text.
+- Records: `MagicData.Records` in a nested `records` block (schema 6; main codec is at DFU's 16-field cap), `progress/PersonalBests`
+  (pure `offer` + `clashesInWindow`, hooks in `Casting.hitRaw/punch/resolveStruggles/recordClashWin`, `Progression` boss kill + level).
+  The struggle record is the winning **struggle power**, not ticks (a struggle's length says little about who was strong).
+  A beaten best (not the first value; never bosses/levels) sends effect `new_best` to its owner, max once per 60 ticks:
+  gold HUD banner "NEW BEST · Biggest hit 168" + gold seal flash (`ClientPayloads.receiveNewBest`).
+- `/fc magic set <player> <school>` (op 2) uses `MagicData.rebind`: keeps level, XP, prestige and records, recomputes auto stats.
+  Player bind after the pick was already refused by `MagicData.bind`.
+- HUD: stat names in light ink with a coloured pip; the side box rect is published (`ClientEvents.hud*`) and `CastFx.renderCallouts`
+  moves overlapping labels right of it (pure maths in `HudDodge`).
+- Tests: JUnit `PersonalBestsTest`, `MenuLayoutTest`, `HudDodgeTest`, schema 5->6 + rebind in `MagicPersistenceTest`;
+  GameTests `Step25Tests` (bind refused + `/fc magic set`, new-best flash once, spell hit + boss kill fill records).
+- Bench: after the Ledger shots, `menu/` gets every tab at GUI scale 2 and 4 (1280x720) plus the new-best banner; `menu` added to the CI sheet list.
+
+### Left / next
+- Read the `menu` contact sheet on both loaders and fix any overflow, especially scale 4 (320x180, compact frame).
+- Then Claude reviews and sends Evan recommendations for 2.6.
 Read AGENTS.md first; push WIP checkpoints often. Scope: magic system only.
 
 ## Goal

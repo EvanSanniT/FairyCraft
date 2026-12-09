@@ -49,6 +49,10 @@ final class AutoBench {
     private static boolean started, locked, ledgerSetup;
     private static float lockedYaw, lockedPitch;
     private static int ledgerStep = -1, ledgerWait, savedGuiScale;
+    private static int menuStep = -1;
+    // Step 2.5 player menu: every tab at GUI scales 2 and 4, then the HUD's new-best banner.
+    private static final PlayerMenuScreen.Tab[] MENU_TABS = PlayerMenuScreen.Tab.values();
+    private static final int[] MENU_SCALES = {2, 4};
 
     private static final int[] LEDGER_SCALES = {2, 2, 3, 4, 4, 2, 3, 4, 2, 2};
     private static final String[] LEDGER_FILES = {
@@ -89,7 +93,7 @@ final class AutoBench {
         if (running()) {
             // A new player is offered the school picker; the bench needs a clear view except during Ledger shots.
             ClientPayloads.open = false;
-            if (ledgerStep < 0 && mc.screen != null) {
+            if (ledgerStep < 0 && menuStep < 0 && mc.screen != null) {
                 log("closing " + mc.screen.getClass().getSimpleName());
                 mc.setScreen(null);
             }
@@ -310,6 +314,10 @@ final class AutoBench {
             runLedger(mc);
             return;
         }
+        if (menuStep >= 0) {
+            runMenu(mc);
+            return;
+        }
         if (job == null) {
             job = jobs.poll();
             started = false;
@@ -377,6 +385,80 @@ final class AutoBench {
         ledgerSetup = false;
         if (ledgerStep >= LEDGER_FILES.length) {
             ledgerStep = -1;
+            menuStep = 0;
+            ledgerSetup = false;
+        }
+    }
+
+    private static int menuShots() {
+        return MENU_TABS.length * MENU_SCALES.length + 1;
+    }
+
+    private static String menuFile(int step) {
+        if (step >= MENU_TABS.length * MENU_SCALES.length) return "menu-hud-new-best.png";
+        int scale = MENU_SCALES[step / MENU_TABS.length];
+        return "menu-scale" + scale + "-" + MENU_TABS[step % MENU_TABS.length].name().toLowerCase(java.util.Locale.ROOT) + ".png";
+    }
+
+    /** A level-63 Demon mage with some records and unclaimed gear, so every tab has content. */
+    private static void menuState(Minecraft mc) {
+        var st = ClientPayloads.state.copy();
+        if (com.arcaneguilds.magic.School.find(st.getString("school")) == null) {
+            st.putString("school", com.arcaneguilds.magic.School.DEMON.id);
+            st.putInt("level", 63);
+            st.putInt("prestige", 2);
+            st.putFloat("xp_frac", 0.65f);
+            st.putFloat("mana", 38f);
+            st.putFloat("max", 120f);
+        }
+        var records = new net.minecraft.nbt.CompoundTag();
+        records.putFloat("biggest_hit", 168f);
+        records.putFloat("strongest_struggle", 46.5f);
+        records.putInt("most_clashes_minute", 7);
+        records.putInt("bosses_defeated", 3);
+        records.putInt("highest_level", 63);
+        st.put("records", records);
+        st.putInt("pending", 1);
+        st.putInt("clashes_won", 41);
+        ClientPayloads.state = st;
+        if (mc.level != null) ClientPayloads.syncedAt = mc.level.getGameTime();
+    }
+
+    private static void runMenu(Minecraft mc) {
+        int shots = MENU_TABS.length * MENU_SCALES.length;
+        if (!ledgerSetup) {
+            menuState(mc);
+            if (menuStep < shots) {
+                int scale = MENU_SCALES[menuStep / MENU_TABS.length];
+                mc.options.guiScale().set(scale);
+                mc.resizeDisplay();
+                mc.setScreen(PlayerMenuScreen.benchPreview(MENU_TABS[menuStep % MENU_TABS.length]));
+                log("capturing " + menuFile(menuStep) + " (guiScale=" + scale + ")");
+            } else {
+                mc.options.guiScale().set(2);
+                mc.resizeDisplay();
+                mc.setScreen(null);
+                long now = mc.level == null ? 0 : mc.level.getGameTime();
+                ClientPayloads.markNewBest(now + 200, "NEW BEST · " + com.arcaneguilds.magic.progress.PersonalBests.Kind.BIGGEST_HIT.label + " 168");
+                log("capturing " + menuFile(menuStep));
+            }
+            ledgerSetup = true;
+            ledgerWait = 6;
+            return;
+        }
+        if (--ledgerWait > 0) return;
+        Path dir = root().resolve("menu");
+        try (var image = net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+            Files.createDirectories(dir);
+            image.writeToFile(dir.resolve(menuFile(menuStep)).toFile());
+        } catch (java.io.IOException e) {
+            log("could not save " + menuFile(menuStep) + ": " + e);
+        }
+        menuStep++;
+        ledgerSetup = false;
+        if (menuStep >= menuShots()) {
+            menuStep = -1;
+            ClientPayloads.markNewBest(0, "");
             mc.options.guiScale().set(savedGuiScale);
             mc.resizeDisplay();
             mc.setScreen(null);

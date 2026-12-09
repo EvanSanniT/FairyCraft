@@ -465,11 +465,23 @@ public final class CastFx {
             LH[i] = (mc.font.lineHeight + 2) * SHOWN[i].scale / d;
         }
         LabelStack.place(LX, LY, LW, LH, n, STEPS);
+        // Step 2.5: step labels around the side HUD box (drawn last frame) so it never hides them.
+        double[] hud = ClientEvents.hudShown
+                ? HudDodge.guiToNdc(ClientEvents.hudX0, ClientEvents.hudY0, ClientEvents.hudX1, ClientEvents.hudY1,
+                        ClientEvents.hudGuiW, ClientEvents.hudGuiH)
+                : null;
+        var proj = com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix();
         var buffers = mc.renderBuffers().bufferSource();
         for (int i = 0; i < n; i++) {
             var c = SHOWN[i];
             double lift = LabelStack.bottom(0, line, STEPS[i]);
             Vec3 p = AT[i].add(up.x() * lift, up.y() * lift, up.z() * lift);
+            if (hud != null) {
+                double top = LY[i] + (lift + LH[i] * DEPTH[i] * .25) / DEPTH[i];
+                double dx = HudDodge.shift(LX[i], LW[i], top, LH[i] * 1.25, proj.m00(), proj.m11(),
+                        hud[0], hud[1], hud[2], hud[3]) * DEPTH[i];
+                if (dx > 0) p = p.add(-left.x() * dx, -left.y() * dx, -left.z() * dx);
+            }
             pose.pushPose();
             pose.translate(p.x, p.y, p.z);
             pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());

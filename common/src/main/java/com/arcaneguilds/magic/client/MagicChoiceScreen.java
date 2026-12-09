@@ -404,7 +404,7 @@ public final class MagicChoiceScreen extends Screen {
         return top;
     }
 
-    private static String role(com.arcaneguilds.magic.kit.MoveDef d) {
+    static String role(com.arcaneguilds.magic.kit.MoveDef d) {
         if (d == null || d.role() == null) return "";
         return switch (d.role()) {
             case SINGLE_TARGET -> "Single target";
@@ -575,7 +575,7 @@ public final class MagicChoiceScreen extends Screen {
         g.pose().popPose();
     }
 
-    private static String moveDamageLabel(com.arcaneguilds.magic.kit.MoveDef d) {
+    static String moveDamageLabel(com.arcaneguilds.magic.kit.MoveDef d) {
         if (d.damage() <= 0) return "Defense";
         var b = d.behavior();
         int perHit = (int) Math.round(d.damage());

@@ -269,6 +269,21 @@ public final class ModNetwork {
         }
     }
 
+    private static volatile java.util.function.BiConsumer<ServerPlayer, CompoundTag> effectSinkForTest;
+
+    public static void setEffectSinkForTest(java.util.function.BiConsumer<ServerPlayer, CompoundTag> sink) {
+        effectSinkForTest = sink;
+    }
+
+    /** Sends one effect tag (it carries its own "phase") to this player only. */
+    public static void sendEffect(ServerPlayer p, CompoundTag t) {
+        if (p == null || t == null) return;
+        var sink = effectSinkForTest;
+        if (sink != null) sink.accept(p, t);
+        if (p.connection == null || !NetworkManager.canPlayerReceive(p, Effect.TYPE)) return;
+        NetworkManager.sendToPlayer(p, new Effect(t));
+    }
+
     public static void sendDummyDps(ServerPlayer owner, int dummyEntityId, double dps5s, float lastHit) {
         if (owner == null || owner.connection == null
                 || !NetworkManager.canPlayerReceive(owner, Effect.TYPE)) return;
@@ -320,6 +335,14 @@ public final class ModNetwork {
         t.putInt("unspent_points", persistent.unspentPoints());
         t.putInt("jewel", d.jewel());
         t.putInt("clashes_won", persistent.clashesWon());
+        var rec = persistent.records();
+        var recTag = new CompoundTag();
+        recTag.putFloat("biggest_hit", rec.biggestHit());
+        recTag.putFloat("strongest_struggle", rec.strongestStruggle());
+        recTag.putInt("most_clashes_minute", rec.mostClashesMinute());
+        recTag.putInt("bosses_defeated", rec.bossesDefeated());
+        recTag.putInt("highest_level", rec.highestLevel());
+        t.put("records", recTag);
         t.putInt(
                 "cooldown",
                 (int) Math.clamp(d.ready - p.server.overworld().getGameTime(), 0L, 1000L));
