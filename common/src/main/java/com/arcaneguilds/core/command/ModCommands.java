@@ -89,9 +89,64 @@ public final class ModCommands {
                     PlayerStore.INSTANCE.magic(player).unbind();
                     Power.syncAttributes(player);
                     ModNetwork.sync(player);
+                    ModNetwork.broadcastRank(player, false);
                     c.getSource().sendSuccess(() -> Component.literal("Reset magic binding for " + player.getScoreboardName()), true);
                     return 1;
                 })))
+      );
+      d.register(
+         Commands.literal("fc")
+            .requires(source -> source.hasPermission(2))
+            .then(Commands.literal("rank")
+                .then(Commands.literal("get")
+                    .then(Commands.argument("player", EntityArgument.player()).executes(c -> {
+                        var target = EntityArgument.getPlayer(c, "player");
+                        var data = PlayerStore.INSTANCE.magic(target);
+                        c.getSource().sendSuccess(() -> Component.literal(
+                                target.getGameProfile().getName() + ": "
+                                        + com.arcaneguilds.magic.progress.MageRank.formatLabel(data.level(), data.prestige())
+                                        + " (" + data.xp() + " XP)"), false);
+                        return 1;
+                    })))
+                .then(Commands.literal("set")
+                    .then(Commands.argument("player", EntityArgument.player())
+                        .then(Commands.argument("level", IntegerArgumentType.integer(1, 100)).executes(c -> {
+                            var target = EntityArgument.getPlayer(c, "player");
+                            int lv = IntegerArgumentType.getInteger(c, "level");
+                            com.arcaneguilds.magic.progress.Progression.setLevel(target, lv);
+                            var data = PlayerStore.INSTANCE.magic(target);
+                            c.getSource().sendSuccess(() -> Component.literal(
+                                    "Set " + target.getGameProfile().getName() + " to "
+                                            + com.arcaneguilds.magic.progress.MageRank.formatLabel(data.level(), data.prestige())), true);
+                            return 1;
+                        })))))
+            .then(Commands.literal("xp")
+                .then(Commands.literal("add")
+                    .then(Commands.argument("player", EntityArgument.player())
+                        .then(Commands.argument("amount", IntegerArgumentType.integer(1, 1000000)).executes(c -> {
+                            var target = EntityArgument.getPlayer(c, "player");
+                            int amt = IntegerArgumentType.getInteger(c, "amount");
+                            int granted = com.arcaneguilds.magic.progress.Progression.addXp(target, amt);
+                            var data = PlayerStore.INSTANCE.magic(target);
+                            c.getSource().sendSuccess(() -> Component.literal(
+                                    "Added " + granted + " XP to " + target.getGameProfile().getName() + " ("
+                                            + com.arcaneguilds.magic.progress.MageRank.formatLabel(data.level(), data.prestige())
+                                            + ", " + data.xp() + " XP)"), true);
+                            return 1;
+                        })))))
+            .then(Commands.literal("prestige")
+                .then(Commands.literal("set")
+                    .then(Commands.argument("player", EntityArgument.player())
+                        .then(Commands.argument("prestige", IntegerArgumentType.integer(0, 5)).executes(c -> {
+                            var target = EntityArgument.getPlayer(c, "player");
+                            int pVal = IntegerArgumentType.getInteger(c, "prestige");
+                            com.arcaneguilds.magic.progress.Progression.setPrestige(target, pVal);
+                            var data = PlayerStore.INSTANCE.magic(target);
+                            c.getSource().sendSuccess(() -> Component.literal(
+                                    "Set " + target.getGameProfile().getName() + " prestige to " + data.prestige()
+                                            + " (" + com.arcaneguilds.magic.progress.MageRank.formatLabel(data.level(), data.prestige()) + ")"), true);
+                            return 1;
+                        })))))
       );
    }
 

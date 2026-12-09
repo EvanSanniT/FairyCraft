@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic.kit;
 
+import com.arcaneguilds.magic.progress.ProgressionConfig;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -19,6 +20,10 @@ public final class KitCatalogNbt {
     }
 
     public static CompoundTag write(KitCatalog catalog, PowerConfig power) {
+        return write(catalog, power, ProgressionConfig.DEFAULT);
+    }
+
+    public static CompoundTag write(KitCatalog catalog, PowerConfig power, ProgressionConfig prog) {
         CompoundTag out = new CompoundTag();
         PowerConfig p = power == null ? PowerConfig.DEFAULT : power;
         CompoundTag pt = new CompoundTag();
@@ -29,6 +34,28 @@ public final class KitCatalogNbt {
         pt.putDouble("fist_monster_bonus", p.fistMonsterBonus());
         pt.putInt("max_mana", p.maxMana());
         out.put("power", pt);
+        ProgressionConfig pc = prog == null ? ProgressionConfig.DEFAULT : prog;
+        CompoundTag prt = new CompoundTag();
+        prt.putInt("max_level", pc.maxLevel());
+        prt.putInt("prestige_max", pc.prestigeMax());
+        prt.putDouble("prestige_step", pc.prestigeStep());
+        prt.putDouble("xp_divisor", pc.xpDivisor());
+        prt.putInt("mob_hit_xp", pc.mobHitXp());
+        prt.putInt("mob_hit_max_targets", pc.mobHitMaxTargets());
+        prt.putInt("mob_kill_per_20hp", pc.mobKillPer20Hp());
+        prt.putInt("mob_kill_min", pc.mobKillMin());
+        prt.putInt("mob_kill_max", pc.mobKillMax());
+        prt.putInt("boss_kill_xp", pc.bossKillXp());
+        prt.putInt("pvp_hit_xp", pc.pvpHitXp());
+        prt.putInt("pvp_hit_cooldown_ticks", pc.pvpHitCooldownTicks());
+        prt.putInt("clash_win_xp", pc.clashWinXp());
+        prt.putInt("clash_win_max_per_min", pc.clashWinMaxPerMin());
+        prt.putInt("clash_win_window_ticks", pc.clashWinWindowTicks());
+        prt.putInt("break_free_xp", pc.breakFreeXp());
+        prt.putInt("guild_job_xp", pc.guildJobXp());
+        prt.putInt("dummy_hit_xp", pc.dummyHitXp());
+        prt.putInt("dummy_daily_cap", pc.dummyDailyCap());
+        out.put("progression", prt);
         ListTag schools = new ListTag();
         for (SchoolDef s : catalog.schools().values()) {
             CompoundTag st = new CompoundTag();
@@ -160,6 +187,32 @@ public final class KitCatalogNbt {
                 pt.contains("fist_bonus_vs_players") ? pt.getDouble("fist_bonus_vs_players") : PowerConfig.DEFAULT.fistBonusVsPlayers(),
                 pt.contains("fist_monster_bonus") ? pt.getDouble("fist_monster_bonus") : PowerConfig.DEFAULT.fistMonsterBonus(),
                 pt.contains("max_mana") ? pt.getInt("max_mana") : PowerConfig.DEFAULT.maxMana());
+    }
+
+    public static ProgressionConfig readProgression(CompoundTag in) {
+        if (in == null || !in.contains("progression", Tag.TAG_COMPOUND)) return ProgressionConfig.DEFAULT;
+        CompoundTag pr = in.getCompound("progression");
+        ProgressionConfig d = ProgressionConfig.DEFAULT;
+        return new ProgressionConfig(
+                pr.contains("max_level") ? pr.getInt("max_level") : d.maxLevel(),
+                pr.contains("prestige_max") ? pr.getInt("prestige_max") : d.prestigeMax(),
+                pr.contains("prestige_step") ? pr.getDouble("prestige_step") : d.prestigeStep(),
+                pr.contains("xp_divisor") ? pr.getDouble("xp_divisor") : d.xpDivisor(),
+                pr.contains("mob_hit_xp") ? pr.getInt("mob_hit_xp") : d.mobHitXp(),
+                pr.contains("mob_hit_max_targets") ? pr.getInt("mob_hit_max_targets") : d.mobHitMaxTargets(),
+                pr.contains("mob_kill_per_20hp") ? pr.getInt("mob_kill_per_20hp") : d.mobKillPer20Hp(),
+                pr.contains("mob_kill_min") ? pr.getInt("mob_kill_min") : d.mobKillMin(),
+                pr.contains("mob_kill_max") ? pr.getInt("mob_kill_max") : d.mobKillMax(),
+                pr.contains("boss_kill_xp") ? pr.getInt("boss_kill_xp") : d.bossKillXp(),
+                pr.contains("pvp_hit_xp") ? pr.getInt("pvp_hit_xp") : d.pvpHitXp(),
+                pr.contains("pvp_hit_cooldown_ticks") ? pr.getInt("pvp_hit_cooldown_ticks") : d.pvpHitCooldownTicks(),
+                pr.contains("clash_win_xp") ? pr.getInt("clash_win_xp") : d.clashWinXp(),
+                pr.contains("clash_win_max_per_min") ? pr.getInt("clash_win_max_per_min") : d.clashWinMaxPerMin(),
+                pr.contains("clash_win_window_ticks") ? pr.getInt("clash_win_window_ticks") : d.clashWinWindowTicks(),
+                pr.contains("break_free_xp") ? pr.getInt("break_free_xp") : d.breakFreeXp(),
+                pr.contains("guild_job_xp") ? pr.getInt("guild_job_xp") : d.guildJobXp(),
+                pr.contains("dummy_hit_xp") ? pr.getInt("dummy_hit_xp") : d.dummyHitXp(),
+                pr.contains("dummy_daily_cap") ? pr.getInt("dummy_daily_cap") : d.dummyDailyCap());
     }
 
     private static ListTag writeStrings(List<String> values) {

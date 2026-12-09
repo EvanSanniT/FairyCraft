@@ -321,6 +321,20 @@ public final class ImpactFx {
         MagicFx.benchBurst(MagicFx.school(m), 2, 6, at, new Vec3(0, 1, 0), -1, -1, false);
     }
 
+    /** Big celebratory seal flash & ring around a mage advancing to a new guild rank. */
+    static void rankRing(Vec3 at, int rgb) {
+        SoundStacks.play(SoundStacks.RANK_UP, at);
+        int i = ringNext;
+        ringNext = (ringNext + 1) % RINGS;
+        double g = Minecraft.getInstance().level == null ? Double.NaN : ground(Minecraft.getInstance().level, at);
+        ringX[i] = at.x;
+        ringY[i] = Double.isNaN(g) ? at.y : g + 0.05;
+        ringZ[i] = at.z;
+        ringR[i] = 2.8;
+        ringBorn[i] = clock;
+        ringRgb[i] = rgb;
+    }
+
     /** Soul Extinctor's dome blast where the beam ends, with a ring, a rune mark and a shake. */
     static void dome(MoveDef m, Vec3 at, int aged) {
         int i = domeNext;

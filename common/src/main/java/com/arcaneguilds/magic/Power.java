@@ -45,11 +45,10 @@ public final class Power {
         return isNonBossMonster(target) ? (float) config().monsterBonus() : 1.0f;
     }
 
-    /** Player/clash damage scale: raw x ServerSettings.damageMultiplier() x MageLevel. */
+    /** Player/clash damage scale: raw x ServerSettings.damageMultiplier(). */
     public static float playerDamageFor(ServerPlayer caster, float raw) {
         if (raw <= 0f) return 0f;
-        float mult = raw * (float) ServerSettings.damageMultiplier();
-        return caster == null ? mult : Casting.state(caster).mageLevel().spellDamage(mult);
+        return raw * (float) ServerSettings.damageMultiplier();
     }
 
     /** Applies the monster bonus to an already player-scaled damage value. */
@@ -57,7 +56,7 @@ public final class Power {
         return playerScaled * monsterMultiplier(target);
     }
 
-    /** Full spell damage against {@code target}: raw x damageMultiplier x MageLevel x monsterBonus. */
+    /** Full spell damage against {@code target}: raw x damageMultiplier x monsterBonus. */
     public static float damageFor(ServerPlayer caster, LivingEntity target, float raw) {
         return applyMonsterBonus(target, playerDamageFor(caster, raw));
     }

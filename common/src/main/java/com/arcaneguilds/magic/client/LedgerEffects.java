@@ -232,6 +232,14 @@ public final class LedgerEffects {
             ImpactFx.breakFreeCrack(m, at);
             return;
         }
+        if (phase.equals("rank_up")) {
+            int rankColor = n.getInt("rank_color");
+            ImpactFx.rankRing(at, rankColor);
+            CastFx.rankFlash(owner, at, rankColor, n.getString("rank_letter"));
+            MagicFx.benchBurst(MagicFx.school(m), 2, low() ? 8 : 20, at.add(0, 1.0, 0),
+                    new Vec3(0, 1, 0), owner, stamp, true);
+            return;
+        }
         if (phase.equals("breakfree")) {
             ImpactFx.breakFree(m, at);
             MagicFx.breakFree(m, owner, stamp, at);
@@ -484,6 +492,7 @@ public final class LedgerEffects {
     private static final FxMesh STRUGGLE_SPHERE = Primitives.sphere(1, 1);
 
     private static void drawWorld(PoseStack pose, Vec3 camera, float partial) {
+        CastFx.renderOverhead(pose, camera, partial);
         if (tracks.isEmpty() && !LookBench.active() && MagicFx.PARTICLES.live() == 0 && ImpactFx.idle() && CastFx.idle()) return;
         var mc = Minecraft.getInstance();
         var level = mc.level;

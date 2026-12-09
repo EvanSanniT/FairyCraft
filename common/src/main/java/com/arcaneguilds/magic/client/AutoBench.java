@@ -190,6 +190,11 @@ final class AutoBench {
             server(Minecraft.getInstance(), "kill @e[type=minecraft:armor_stand]");
             LookBench.show(LookScenes.Scene.POSES, root.resolve("poses"));
         }));
+        jobs.add(new Job("ranks", "poses", () -> {
+            ClientPayloads.state = new net.minecraft.nbt.CompoundTag();
+            LookBench.keepHud = true;
+            LookBench.show(LookScenes.Scene.RANKS, root.resolve("ranks"));
+        }));
         // The spell HUD over the hero slice, as a Demon mage with Ethernano part spent and
         // Satan Soul cooling down. Last: it switches to survival so the hotbar shows.
         jobs.add(new Job("hud", "hudcam", () -> {
@@ -197,9 +202,21 @@ final class AutoBench {
             // Hide the bench's own chat lines so the frame shows only the HUD a player sees.
             mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
             server(mc, "gamemode survival @a");
+            var srv = mc.getSingleplayerServer();
+            if (srv != null) {
+                srv.execute(() -> {
+                    for (var sp : srv.getPlayerList().getPlayers()) {
+                        var attr = sp.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+                        if (attr != null) attr.setBaseValue(100.0);
+                        sp.setHealth(100f);
+                    }
+                });
+            }
             var state = new net.minecraft.nbt.CompoundTag();
             state.putString("school", com.arcaneguilds.magic.School.DEMON.id);
-            state.putInt("training", 40);
+            state.putInt("level", 63);
+            state.putInt("prestige", 2);
+            state.putFloat("xp_frac", 0.65f);
             state.putInt("jewel", 120);
             state.putFloat("mana", 38);
             state.putFloat("max", 100);

@@ -21,6 +21,10 @@ public final class CommonEvents {
         ModNetwork.sendCatalog(p);
         Power.syncAttributes(p);
         ModNetwork.sync(p);
+        ModNetwork.broadcastRank(p, false);
+        for (ServerPlayer other : p.serverLevel().players()) {
+            if (other != p) ModNetwork.sendRankTo(p, other);
+        }
         if (!PlayerStore.INSTANCE.magic(p).hasChosen()) {
             ModNetwork.openChoiceScreen(p);
         }

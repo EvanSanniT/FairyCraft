@@ -19,7 +19,7 @@ class MagicPersistenceTest {
         legacy.putBoolean("defense_completed", true);
         var d = MagicData.CODEC.parse(NbtOps.INSTANCE, legacy).getOrThrow();
         assertTrue(
-                !d.hasChosen() && d.jewel() == 319 && d.hasCompletedDefense() && d.training == 0,
+                !d.hasChosen() && d.jewel() == 319 && d.hasCompletedDefense() && d.level() == 1,
                 "Legacy migration");
         assertTrue(
                 d.bind(School.GUNS_MAGIC, 0) && d.pending == 3 && !d.bind(School.FIRE, 0),
@@ -90,6 +90,42 @@ class MagicPersistenceTest {
                 "clashes_won survives round-trip");
         copy.unbind();
         assertTrue(!copy.hasChosen() && copy.clashesWon() == 2, "unbind preserves lifetime clashesWon");
+    }
+
+    @Test
+    void schemaThreeMigratesOldLevelsAndPersistsPrestigeAndXp() {
+        var prog = MagicKits.progression();
+        // Old training=0 -> old level 1 -> new level 5; training=32 -> old level 5 -> 25; training=72 -> old level 10 -> capped at 49.
+        int[] trainings = {0, 32, 72};
+        int[] expected = {5, 25, 49};
+        for (int i = 0; i < trainings.length; i++) {
+            var old = new CompoundTag();
+            old.putInt("ledger_schema", 3);
+            old.putString("school", School.WATER.id);
+            old.putFloat("ethernano", 100f);
+            old.putInt("ledger_training", trainings[i]);
+            old.putInt("clashes_won", 4);
+            var migrated = MagicData.CODEC.parse(NbtOps.INSTANCE, old).getOrThrow();
+            assertTrue(migrated.level() == expected[i]
+                            && migrated.prestige() == 0
+                            && migrated.xp() == com.arcaneguilds.magic.progress.XpCurve.xpForLevel(expected[i], 0, prog)
+                            && migrated.clashesWon() == 4,
+                    "Schema 3 training=" + trainings[i] + " migrates to level " + expected[i]);
+        }
+
+        var d = new MagicData();
+        d.bind(School.FIRE, 0);
+        d.setProgress(63, com.arcaneguilds.magic.progress.XpCurve.xpForLevel(63, 2, prog) + 250, 2);
+        var encoded = (CompoundTag) MagicData.CODEC.encodeStart(NbtOps.INSTANCE, d).getOrThrow();
+        assertTrue(encoded.getInt("ledger_schema") == MagicData.SCHEMA, "Re-encodes as Schema 4");
+        var reloaded = MagicData.CODEC.parse(NbtOps.INSTANCE, encoded).getOrThrow();
+        assertTrue(reloaded.level() == 63
+                        && reloaded.prestige() == 2
+                        && reloaded.xp() == com.arcaneguilds.magic.progress.XpCurve.xpForLevel(63, 2, prog) + 250,
+                "Schema 4 level, xp, and prestige survive round-trip");
+        reloaded.unbind();
+        assertTrue(!reloaded.hasChosen() && reloaded.level() == 63 && reloaded.prestige() == 2,
+                "XP and prestige persist across unbind");
     }
 
     @Test

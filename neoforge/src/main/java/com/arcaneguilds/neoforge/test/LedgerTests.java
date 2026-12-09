@@ -474,7 +474,6 @@ public class LedgerTests {
     public static void highPowerKeepsWaterLaneAndCooldown(GameTestHelper h) {
         var p = mage(h, School.WATER);
         var data = PlayerStore.INSTANCE.magic(p);
-        data.training = 72;
         data.regen(45);
         p.setYRot(0);
         p.setXRot(0);
@@ -491,18 +490,18 @@ public class LedgerTests {
         }
         Casting.input(p, "start2");
         Casting.input(p, "start2");
-        float manaExpected = 100 + 45 - def("arcaneguilds:water_slicer").cost();
+        float manaExpected = 100 - def("arcaneguilds:water_slicer").cost();
         h.runAfterDelay(
                 12,
                 () -> {
-                    float expected = center.getMaxHealth() - 172f;
+                    float expected = center.getMaxHealth() - 100f;
                     h.assertTrue(
                             Math.abs(center.getHealth() - expected) < .1
                                     && Math.abs(edge.getHealth() - expected) < .1,
-                            "Level ten broad wave hits through its edge at 172% power * 10x monster bonus");
+                            "Broad water wave hits through its edge cleanly without old MageLevel inflation");
                     h.assertTrue(
                             outside.getHealth() == outside.getMaxHealth() && data.mana() == manaExpected,
-                            "Level ten preserves the lane and charges one cast");
+                            "Water Slicer preserves the lane and charges one cast");
                     Casting.input(p, "start2");
                     h.runAfterDelay(
                             8,

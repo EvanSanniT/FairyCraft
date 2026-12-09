@@ -1,14 +1,16 @@
 package com.arcaneguilds.magic;
 
+import com.arcaneguilds.magic.progress.MageRank;
+import com.arcaneguilds.magic.progress.XpCurve;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 public final class MagicData {
-    /** 1 = 0.8.0 to 0.8.2 (shared cd). 2 = step 1.2 (per-move cd). 3 = step 2.2 (clashes_won). */
-    public static final int SCHEMA = 3;
+    /** 1 = 0.8.0–0.8.2. 2 = step 1.2 (per-move cd). 3 = step 2.2 (clashes_won). 4 = step 2.3 (level/xp/prestige). */
+    public static final int SCHEMA = 4;
     /** Ticks between any two casts, so the two slots cannot be fired on the same tick. */
     public static final int CAST_GAP = 6;
-    // Legacy fields are deliberately unread except for the wallet and defense flag.
+    // Legacy fields are deliberately unread except for the wallet, defense flag, and schema < 4 training migration.
     public static final Codec<MagicData> CODEC =
             RecordCodecBuilder.create(
                     b ->
@@ -30,7 +32,7 @@ public final class MagicData {
                                                     .forGetter(d -> d.mana),
                                             Codec.INT
                                                     .optionalFieldOf("ledger_training", 0)
-                                                    .forGetter(d -> d.training),
+                                                    .forGetter(d -> 0),
                                             Codec.LONG
                                                     .optionalFieldOf("ledger_ready", 0L)
                                                     .forGetter(d -> d.ready),
@@ -48,15 +50,26 @@ public final class MagicData {
                                                     .forGetter(d -> java.util.Map.copyOf(d.moveReady)),
                                             Codec.INT
                                                     .optionalFieldOf("clashes_won", 0)
-                                                    .forGetter(MagicData::clashesWon))
+                                                    .forGetter(MagicData::clashesWon),
+                                            Codec.INT
+                                                    .optionalFieldOf("level", 1)
+                                                    .forGetter(MagicData::level),
+                                            Codec.LONG
+                                                    .optionalFieldOf("xp", 0L)
+                                                    .forGetter(MagicData::xp),
+                                            Codec.INT
+                                                    .optionalFieldOf("prestige", 0)
+                                                    .forGetter(MagicData::prestige))
                                     .apply(b, MagicData::new));
     private final java.util.Map<String, Long> moveReady = new java.util.HashMap<>();
     private long lastCast = Long.MIN_VALUE / 2;
     public School school;
-    public int revision, pending, training;
+    public int revision, pending;
     public long ready, regenAfter;
     private float mana = 100;
     private int jewel, clashesWon;
+    private int level = 1, prestige = 0;
+    private long xp = 0L;
     private boolean defense;
 
     public MagicData() {
@@ -69,25 +82,38 @@ public final class MagicData {
             int rev,
             int pending,
             float mana,
-            int training,
+            int legacyTraining,
             long ready,
             long regen,
             int jewel,
             boolean defense,
             java.util.Map<String, Long> moveReady,
-            int clashesWon) {
+            int clashesWon,
+            int level,
+            long xp,
+            int prestige) {
         this.jewel = Math.max(0, jewel);
         this.defense = defense;
         this.clashesWon = schema >= 3 ? Math.max(0, clashesWon) : 0;
-        // Keep existing schema check intact; no change needed for inventory focus mask since
-        // Celestial Spirit already uses focusMask() for both keys.
-        // cooldowns start at 0 because schema 1 only had one shared cooldown.
+        var prog = MagicKits.progression();
         if (schema >= 1 && schema <= SCHEMA) {
             school = School.find(id);
             revision = Math.max(0, rev);
+            if (schema >= 4) {
+                this.prestige = Math.clamp(prestige, 0, prog.prestigeMax());
+                int clampedLv = Math.clamp(level, 1, prog.maxLevel());
+                long minXp = XpCurve.xpForLevel(clampedLv, this.prestige, prog);
+                long maxXp = XpCurve.xpForLevel(prog.maxLevel(), this.prestige, prog);
+                this.xp = Math.clamp(xp, minXp, maxXp);
+                this.level = Math.max(clampedLv, XpCurve.levelForXp(this.xp, this.prestige, prog));
+            } else if (school != null) {
+                int oldLevel = 1 + Math.clamp(legacyTraining, 0, 72) / 8;
+                this.level = Math.clamp(oldLevel * 5, 1, 49);
+                this.prestige = 0;
+                this.xp = XpCurve.xpForLevel(this.level, 0, prog);
+            }
             if (school != null) {
                 this.pending = pending & focusMask();
-                this.training = Math.clamp(training, 0, 72);
                 this.mana = Float.isFinite(mana) ? Math.clamp(mana, 0, maxMana()) : MagicKits.power().maxMana();
                 this.ready = ready;
                 regenAfter = regen;
@@ -118,8 +144,29 @@ public final class MagicData {
         return true;
     }
 
-    public MageLevel mageLevel() {
-        return new MageLevel(training);
+    public int level() {
+        return level;
+    }
+
+    public long xp() {
+        return xp;
+    }
+
+    public int prestige() {
+        return prestige;
+    }
+
+    public MageRank rank() {
+        return MageRank.forLevel(level);
+    }
+
+    public void setProgress(int level, long xp, int prestige) {
+        var prog = MagicKits.progression();
+        this.prestige = Math.clamp(prestige, 0, prog.prestigeMax());
+        this.level = Math.clamp(level, 1, prog.maxLevel());
+        long minXp = XpCurve.xpForLevel(this.level, this.prestige, prog);
+        long maxXp = XpCurve.xpForLevel(prog.maxLevel(), this.prestige, prog);
+        this.xp = Math.clamp(xp, minXp, maxXp);
     }
 
     public float mana() {
@@ -127,7 +174,7 @@ public final class MagicData {
     }
 
     public float maxMana() {
-        return MagicKits.power().maxMana() + mageLevel().manaBonus();
+        return MagicKits.power().maxMana();
     }
 
     public int clashesWon() {
@@ -198,9 +245,9 @@ public final class MagicData {
         mana = Math.min(maxMana(), mana + amount);
     }
 
-    public void study() {
-        if (hasChosen()) training = Math.min(72, training + 1);
-    }
+    /** Legacy guild-job compatibility stub; XP now routes through {@code Progression}. */
+    @Deprecated
+    public void study() {}
 
     public int jewel() {
         return jewel;
