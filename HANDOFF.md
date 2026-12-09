@@ -1,7 +1,6 @@
 # HANDOFF: Step 2.5, the player menu on K (ships in 0.8.11)
 
-Status: **not started**. Spec by Claude, code by Gemini. Branched from the step 2.4 branch (PR 59, waiting on Evan's merge yes).
-Once 2.4 is on main, merge main into this branch (no rebase; conflicts in files 2.4 already had resolve to this branch's side).
+Status: **not started**. Spec by Claude, code by Gemini. Step 2.4 is merged (main 7e1d071) and main is merged into this branch.
 Read AGENTS.md first; push WIP checkpoints often. Scope: magic system only.
 
 ## Goal
