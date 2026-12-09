@@ -179,11 +179,13 @@ public final class ModNetwork {
     public static void sendCatalog(ServerPlayer p) {
         if (p.connection == null || !NetworkManager.canPlayerReceive(p, Catalog.TYPE)) return;
         NetworkManager.sendToPlayer(
-                p, new Catalog(com.arcaneguilds.magic.kit.KitCatalogNbt.write(MagicKits.active(), MagicKits.power())));
+                p, new Catalog(com.arcaneguilds.magic.kit.KitCatalogNbt.write(
+                        MagicKits.active(), MagicKits.power(), MagicKits.progression())));
     }
 
     public static void broadcastCatalog(net.minecraft.server.MinecraftServer server) {
-        var packet = new Catalog(com.arcaneguilds.magic.kit.KitCatalogNbt.write(MagicKits.active(), MagicKits.power()));
+        var packet = new Catalog(com.arcaneguilds.magic.kit.KitCatalogNbt.write(
+                MagicKits.active(), MagicKits.power(), MagicKits.progression()));
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (p.connection != null && NetworkManager.canPlayerReceive(p, Catalog.TYPE))
                 NetworkManager.sendToPlayer(p, packet);
@@ -237,6 +239,46 @@ public final class ModNetwork {
         send(p, true, false);
     }
 
+    public static void sendRankTo(ServerPlayer viewer, ServerPlayer target) {
+        if (viewer == null || target == null || viewer.connection == null
+                || !NetworkManager.canPlayerReceive(viewer, Effect.TYPE)) return;
+        NetworkManager.sendToPlayer(viewer, new Effect(rankTag(target, false)));
+    }
+
+    public static void broadcastRank(ServerPlayer target, boolean pop) {
+        if (target == null || target.server == null) return;
+        var packet = new Effect(rankTag(target, pop));
+        for (ServerPlayer viewer : target.serverLevel().players()) {
+            if (viewer.connection != null && NetworkManager.canPlayerReceive(viewer, Effect.TYPE)) {
+                NetworkManager.sendToPlayer(viewer, packet);
+            }
+        }
+    }
+
+    public static void sendDummyDps(ServerPlayer owner, int dummyEntityId, double dps5s, float lastHit) {
+        if (owner == null || owner.connection == null
+                || !NetworkManager.canPlayerReceive(owner, Effect.TYPE)) return;
+        var t = new CompoundTag();
+        t.putString("phase", "dummy_dps");
+        t.putInt("owner", dummyEntityId);
+        t.putDouble("dps", dps5s);
+        t.putFloat("last_hit", lastHit);
+        NetworkManager.sendToPlayer(owner, new Effect(t));
+    }
+
+    private static CompoundTag rankTag(ServerPlayer target, boolean pop) {
+        var d = PlayerStore.INSTANCE.magic(target);
+        var t = new CompoundTag();
+        t.putString("phase", "rank_sync");
+        t.putInt("owner", target.getId());
+        t.putBoolean("chosen", d.hasChosen());
+        t.putInt("level", d.level());
+        t.putInt("rank", d.rank().ordinal());
+        t.putInt("prestige", d.prestige());
+        t.putBoolean("pop", pop);
+        return t;
+    }
+
     private static void send(ServerPlayer p, boolean open, boolean reply) {
         if (p.connection == null || !NetworkManager.canPlayerReceive(p, State.TYPE)) return;
         var persistent = PlayerStore.INSTANCE.magic(p);
@@ -248,7 +290,13 @@ public final class ModNetwork {
         t.putInt("pending", persistent.pending);
         t.putFloat("mana", d.mana());
         t.putFloat("max", d.maxMana());
-        t.putInt("training", d.training);
+        var prog = MagicKits.progression();
+        t.putInt("level", persistent.level());
+        t.putLong("xp", persistent.xp());
+        t.putInt("prestige", persistent.prestige());
+        t.putString("rank", persistent.rank().letter);
+        t.putFloat("xp_frac", com.arcaneguilds.magic.progress.XpCurve.progressFraction(
+                persistent.xp(), persistent.level(), persistent.prestige(), prog));
         t.putInt("jewel", d.jewel());
         t.putInt("clashes_won", persistent.clashesWon());
         t.putInt(

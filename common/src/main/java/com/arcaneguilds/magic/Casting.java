@@ -1673,6 +1673,7 @@ public final class Casting {
     }
 
     public static void track(ServerPlayer viewer, ServerPlayer p) {
+        ModNetwork.sendRankTo(viewer, p);
         var f = forms.get(p);
         var g = guards.get(p);
         if (f != null)
@@ -1734,6 +1735,21 @@ public final class Casting {
         }
         for (var viewer : p.serverLevel().players())
             if (viewer.distanceToSqr(p) <= 64 * 64) send(viewer, fx);
+    }
+
+    /** Sends the world-space rank-up flash & stamp effect to nearby viewers. */
+    public static void rankUpFx(ServerPlayer p, com.arcaneguilds.magic.progress.MageRank newRank) {
+        if (p == null || newRank == null) return;
+        MoveDef m = slotDef(PlayerStore.INSTANCE.magic(p), 1);
+        if (m == null) m = MagicKits.def("arcaneguilds:purple_rain");
+        if (m == null) return;
+        CompoundTag t = packetTag(p, m, "rank_up", p.position(), p.position().add(0, 1, 0), 100, newRank.ordinal());
+        t.putInt("rank_color", newRank.color);
+        t.putString("rank_letter", newRank.letter);
+        var fx = new ModNetwork.Effect(t);
+        for (var viewer : p.serverLevel().players()) {
+            if (viewer.distanceToSqr(p) <= 64 * 64) send(viewer, fx);
+        }
     }
 
     private static void fx(ServerPlayer p, MoveDef m, String phase, Vec3 a, Vec3 b, int ticks, double size) {

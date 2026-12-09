@@ -143,7 +143,10 @@ public final class ClientEvents {
                 || mc.screen instanceof MagicChoiceScreen
                 || s.isEmpty()) return;
         var school = School.find(s.getString("school"));
-        var lvl = new MageLevel(s.getInt("training"));
+        int lv = Math.max(1, s.getInt("level"));
+        int prestige = Math.max(0, s.getInt("prestige"));
+        var rank = com.arcaneguilds.magic.progress.MageRank.forLevel(lv);
+        float xpFrac = Math.clamp(s.getFloat("xp_frac"), 0f, 1f);
         String action = "Open Ledger [" + glyph(LEDGER) + "]";
         long since = mc.level.getGameTime() - ClientPayloads.syncedAt;
         MoveDef[] slots = new MoveDef[2];
@@ -185,30 +188,44 @@ public final class ClientEvents {
                         ? net.minecraft.network.chat.Component.literal("Trial · " + school.title().getString())
                         : school.title())
                 .copy().withStyle(net.minecraft.ChatFormatting.BOLD);
-        String lvlText = "Lv " + lvl.level() + "   Power " + lvl.power() + "   " + s.getInt("jewel") + " Jewel";
+        String rankBadge = com.arcaneguilds.magic.progress.MageRank.formatLabel(lv, prestige);
+        String jewelText = s.getInt("jewel") + " Jewel";
         String hpText = "HP " + Math.round(mc.player.getHealth()) + " / " + Math.round(mc.player.getMaxHealth());
         String manaText = "Ethernano " + (int) s.getFloat("mana") + "/" + (int) s.getFloat("max");
-        int w = Math.max(124, Math.max(
-                Math.max(f.width(titleComp), f.width(lvlText)),
+        int lvlW = f.width(rankBadge) + 8 + f.width(jewelText);
+        int w = Math.max(132, Math.max(
+                Math.max(f.width(titleComp), lvlW),
                 Math.max(f.width(action), Math.max(f.width(hpText), f.width(manaText)))) + 12);
         int x = 6, y = g.guiHeight() / 4;
         // The spell slots, cooldowns and Ethernano bar sit right of the hotbar (SpellHud).
         SpellHud.draw(g, school, slots, cds, totals, costs, usable, s.getFloat("mana"), s.getFloat("max"), keys);
-        g.fill(x, y, x + w, y + 75, 0x76221918);
-        g.fill(x, y, x + 2, y + 75, 0xffbe9553);
+        g.fill(x, y, x + w, y + 79, 0x76221918);
+        g.fill(x, y, x + 2, y + 79, 0xffbe9553);
         g.drawString(f, titleComp, x + 6, y + 4, 0xfff5ddaf);
-        g.drawString(f, lvlText, x + 6, y + 16, 0xffeeeeee);
-        g.drawString(f, hpText, x + 6, y + 28, 0xffffb3b3);
-        g.fill(x + 6, y + 38, x + w - 6, y + 40, 0x90454950);
+        // Side-panel rank badge (ink-backed chip in rank color) + level/prestige + Jewel count.
+        g.fill(x + 6, y + 15, x + 15, y + 25, 0xff1d1514);
+        g.fill(x + 7, y + 16, x + 14, y + 24, (rank.color & 0xFFFFFF) | 0x44000000);
+        g.drawString(f, rank.letter, x + 8, y + 16, rank.color, false);
+        g.drawString(f, rankBadge + "   " + jewelText, x + 18, y + 16, rank.color);
+        g.fill(x + 6, y + 26, x + w - 6, y + 28, 0x90454950);
+        g.fill(x + 6, y + 26, x + 6 + (int) ((w - 12) * xpFrac), y + 28, rank.color);
         float hpRatio = Math.clamp(mc.player.getHealth() / Math.max(1f, mc.player.getMaxHealth()), 0f, 1f);
-        g.fill(x + 6, y + 38, x + 6 + (int) ((w - 12) * hpRatio), y + 40, 0xffd95656);
-        g.drawString(f, manaText, x + 6, y + 43, 0xffa6e5ec);
-        g.fill(x + 6, y + 53, x + w - 6, y + 55, 0x90454950);
+        boolean lowHp = hpRatio > 0f && hpRatio < 0.25f;
+        float pulse = lowHp && !LedgerEffects.low()
+                ? (float) (0.5 + 0.5 * Math.sin(mc.level.getGameTime() * 0.45))
+                : (lowHp ? 1.0f : 0.0f);
+        int hpTextColor = lowHp ? (pulse > 0.5f ? 0xffff4545 : 0xffff9e9e) : 0xffffb3b3;
+        int hpBarColor = lowHp ? (pulse > 0.5f ? 0xffff2e2e : 0xffcc3535) : 0xffd95656;
+        g.drawString(f, hpText, x + 6, y + 32, hpTextColor);
+        g.fill(x + 6, y + 42, x + w - 6, y + 44, 0x90454950);
+        g.fill(x + 6, y + 42, x + 6 + (int) ((w - 12) * hpRatio), y + 44, hpBarColor);
+        g.drawString(f, manaText, x + 6, y + 47, 0xffa6e5ec);
+        g.fill(x + 6, y + 57, x + w - 6, y + 59, 0x90454950);
         float manaRatio = Math.clamp(s.getFloat("mana") / Math.max(1f, s.getFloat("max")), 0f, 1f);
-        g.fill(x + 6, y + 53, x + 6 + (int) ((w - 12) * manaRatio), y + 55, 0xff6fc4d7);
-        g.drawString(f, action, x + 6, y + 58, 0xfff3e8cc);
+        g.fill(x + 6, y + 57, x + 6 + (int) ((w - 12) * manaRatio), y + 59, 0xff6fc4d7);
+        g.drawString(f, action, x + 6, y + 62, 0xfff3e8cc);
         if (cd > 0
                 && !(school == School.DEMON && inSatanSoul))
-            g.drawString(f, "Recovering " + ((cd + 19) / 20) + "s", x + 6, y + 67, 0xffebba87);
+            g.drawString(f, "Recovering " + ((cd + 19) / 20) + "s", x + 6, y + 71, 0xffebba87);
     }
 }

@@ -1,0 +1,21 @@
+{
+  "max_level": 100,
+  "prestige_max": 5,
+  "prestige_step": 0.2,
+  "xp_divisor": 20.0,
+  "mob_hit_xp": 4,
+  "mob_hit_max_targets": 3,
+  "mob_kill_per_20hp": 10,
+  "mob_kill_min": 5,
+  "mob_kill_max": 60,
+  "boss_kill_xp": 200,
+  "pvp_hit_xp": 6,
+  "pvp_hit_cooldown_ticks": 1200,
+  "clash_win_xp": 15,
+  "clash_win_max_per_min": 10,
+  "clash_win_window_ticks": 1200,
+  "break_free_xp": 10,
+  "guild_job_xp": 300,
+  "dummy_hit_xp": 2,
+  "dummy_daily_cap": 400
+}

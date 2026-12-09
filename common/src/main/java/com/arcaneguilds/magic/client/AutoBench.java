@@ -197,9 +197,13 @@ final class AutoBench {
             // Hide the bench's own chat lines so the frame shows only the HUD a player sees.
             mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
             server(mc, "gamemode survival @a");
+            server(mc, "attribute @a minecraft:generic.max_health base set 100");
+            server(mc, "effect give @a minecraft:instant_health 1 10 true");
             var state = new net.minecraft.nbt.CompoundTag();
             state.putString("school", com.arcaneguilds.magic.School.DEMON.id);
-            state.putInt("training", 40);
+            state.putInt("level", 63);
+            state.putInt("prestige", 2);
+            state.putFloat("xp_frac", 0.65f);
             state.putInt("jewel", 120);
             state.putFloat("mana", 38);
             state.putFloat("max", 100);
