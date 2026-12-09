@@ -1,47 +1,51 @@
-# HANDOFF: Step 2.3, levels, ranks and XP (ships in 0.8.9)
+# HANDOFF: Step 2.4, the seven stats (ships in 0.8.10)
 
-- **Step & Goal:** Phase 2, Step 2.3 — levels, mage ranks (`D/C/B/A/S`), prestige (`0–5`), XP curve & sources, `MagicData` schema 4 migration (removing `MageLevel`), rank-up broadcast/flash/banner, overhead rank badges + gold prestige Roman numerals, practice dummy rolling 5s DPS readout, `<25%` low-HP HUD warning pulse, side HUD level/rank/XP bar, and `/fc rank|xp|prestige` op commands (branched from `magic/step-2.2-power-scale @ 87ed5fc`).
-- **Branch:** `magic/step-2.3-levels` @ `58ac0f5` (plus this `HANDOFF.md` commit)
-- **Last agent:** Antigravity — 2026-12-08
+Status: **not started**. Spec by Claude, code by Gemini. Branched from the step 2.3 branch (PR 57, waiting on Evan's merge yes,
+on top of PR 56). Once both are on main, merge main into this branch (no rebase). Read AGENTS.md first; push WIP checkpoints often.
+Scope: magic system only.
 
-## Done
-- **Checkpoint 1 (`57409f9`):** Added `data/arcaneguilds/magic/progression.json`, `ProgressionConfig`, `MageRank`, `XpCurve`, `Progression`; wired catalog sync in `MagicKits`, `KitCatalogNbt`, `ClientPayloads`; bumped `MagicData` `SCHEMA = 4` with schema `<= 3` migration (`clamp(5 * ledger_training, 1, 49)`) and removed `MageLevel` + scaling from `Power`; added `ProgressionTest` and schema 3 → 4 `MagicPersistenceTest`.
-- **Checkpoint 2 (`e9fba11`, `7aba6a5`):** Hooked XP triggers (`Casting` mob/PvP/clash/break-free/dummy, `ArcaneGuilds` `LIVING_DEATH` / `SERVER_STOPPED` reset, `Progression.awardGuildJob`); added `/fc rank get|set`, `/fc xp add`, `/fc prestige set` (`ModCommands`); added tracked rank & dummy DPS sync (`ModNetwork`); added side HUD rank/level/XP bar + `<25%` low-HP warning + rank-up banner (`ClientEvents`), rank-up sound/rings/overhead badges & dummy DPS readout (`CastFx`, `ImpactFx`, `SoundStacks`), `LookScenes.Scene.RANKS` + `AutoBench` `"ranks"` job + `.github/workflows/ci.yml` `ranks` sheet, `en_us.json` keys, and `Step23Tests`.
-- **Checkpoint 3 (`58ac0f5`):** Fixed `CastFx.renderOverhead` & `dummyDps` X-axis billboard scale (`pose.scale(scale, -scale, scale)` instead of `-scale`), enabled nameplates during `AutoBench` `"ranks"` (`LookBench.keepHud = true` with empty `ClientPayloads.state`), set integrated-server player `Attributes.MAX_HEALTH = 100` in `AutoBench` `"hud"`, and padded `ClientEvents` `lvlW` for the `18px` rank chip offset.
+## Rules (Evan)
+- Seven stats: **Strength, Health, Defense, Ethernano, Magic Power, Focus, Speed** (Speed added for Brad's dodge work).
+- Until Prestige III, stats grow automatically: **3 points per level**, split by the school's weights. From Prestige III players
+  allocate freely with a free reset (that part is step 2.11; build the data so it can switch to manual later).
+- Power stays gentle (Evan: early PvP fun, not too much health): a level-100 mage should beat a level-1 mage clearly but not one-shot them.
 
-## In progress
-- None. Claude finished the step (Dec 9): Step23Tests no longer call `Progression.reset()` (it raced other tests in the batch and wiped the Warden daily record); rank-up rings draw when no caster aura is active; form melee kills give kill XP (`Casting.hasForm`). CI green on 709335c (build, gametest, bench both loaders); ranks + hud sheets checked.
+## Data
+- `data/arcaneguilds/magic/stats.json` (reloadable, synced like power.json). Starting numbers, all tunable:
 
-## Next
-- Waiting on Evan's merge yes (after PR 56). Delete this file before merging.
+| Stat | Effect per point | Cap |
+| --- | --- | --- |
+| Strength | fist and form melee +1 % | none |
+| Health | +1 max HP (on top of power.json's 100) | total max HP 400 |
+| Defense | damage taken -0.3 %, diminishing past 100 points | 60 % reduction |
+| Ethernano | +1 max Ethernano | 400 |
+| Magic Power | spell damage +0.75 % (players and monsters) | none |
+| Focus | Ethernano regen +1 %, cast wind-up -0.3 % | wind-up -30 % |
+| Speed | movement speed +0.2 % (attribute modifier); `Stats.speed(p)` hook for Brad's dodge | +25 % |
+
+- Each school JSON gets `"stat_weights"`: 7 numbers that sum to 1.0. Examples: Fire leans Magic Power, Requip (sword_magic) leans
+  Strength and Defense, High Speed leans Speed, Celestial leans Ethernano and Focus, Titan leans Health and Strength. Gemini drafts all
+  23; the balance test checks every school sums to 1.0 and no stat weight is above 0.4.
+
+## Tasks
+1. `progress/Stats` + `StatsConfig`: points from level and weights (fractional points accumulate so rounding is fair); save the
+   allocated points in MagicData (schema 4 -> 5, migration from level). Recompute on level-up, prestige set and reload.
+2. Apply effects: Health / Speed as fixed-id attribute modifiers (like `Power.MAGE_HEALTH_ID`); Magic Power and Strength in
+   `Power.damageFor` / `punch`; Defense in the incoming-damage path (after the mob halving); Ethernano in `maxMana()`; Focus in regen
+   and `startCast` wind-up. Clash maths keeps raw move damage.
+3. **Hide vanilla hearts for mages** (Evan approved): skip the vanilla health bar render for players who picked a magic (absorption
+   and the HUD number stay); non-mages keep hearts. Keep the armour bar. Both loaders (GUI layer / render event).
+4. **Stat tooltips with the real effect** (Evan approved): `Stats.describe(stat, points)` returns text like
+   "Magic Power 12: spells +9 %". Show on hover over each stat line in the side panel now; step 2.5's Character tab reuses it.
+5. **School stat shape** (Evan approved): a small 7-point radar chart of the school's weights, ink outline, school colour fill.
+   Build it as a reusable widget now (`StatShapeWidget`), show it on the Ledger school page (so players see it before picking),
+   and step 2.5 puts it in the Character tab. Bench screenshot for 3 schools.
+6. Side panel: a compact 7-stat list (short names) under the XP bar; keep it inside the measured box.
+7. Op command: `/fc stats get <player>`; `/fc stats set <player> <stat> <points>` for testing.
 
 ## Tests
-- **Local `58ac0f5` build, checks, JUnit & GameTests:**
-  - `./gradlew clean build :common:checkCommonImports :common:checkMagicLook :neoforge:runGameTestServer --no-daemon` → `BUILD SUCCESSFUL in 23s`
-  - JUnit (`common/build/test-results/test/TEST-*.xml`): `22` suites, `110` tests, `0` skipped, `0` failures, `0` errors (`110/110` passed)
-  - NeoForge GameTests: `All 130 required tests passed :)` (`130/130` passed)
-  - Clean NeoForge GameTests re-run (`rm -rf neoforge/run-gametest && ./gradlew :neoforge:runGameTestServer --no-daemon`): `All 130 required tests passed :)`, `BUILD SUCCESSFUL in 18s`
-- **Local `58ac0f5` Fabric AutoBench (`./gradlew :fabric:runBenchClient --no-daemon`):**
-  - `BUILD SUCCESSFUL in 9m 5s`
-  - `budget.txt`: `casts=30 peakLive=385 peakPlayer=119 peakCast=60 caps=600/150/90 result=PASS`
-  - `formcost.txt`: `frames=171 formDrawsPerFrame=4.0 avgFormMs=0.083 maxFormMs=0.106 avgLayerMs=0.001 avgMagicWorldMs=0.164 maxMagicWorldMs=0.287 peakLive=0 cap=600`
-  - Visually inspected `fabric/run-bench/screenshots/fairycraft-bench/auto/`:
-    - `hud/hero-day-impact.png` ✓ (`Demon`, `[B] Lv 63 · B II  120 Jewel` cleanly inside box, `HP 100 / 100`, thin gold XP bar, `Ethernano 38/100`)
-    - `ranks/ranks-day-wind-up.png`, `ranks/ranks-day-impact.png`, `ranks/ranks-night-impact.png` (nameplates `[D] Apprentice` and `[S] GuildAce IV` un-mirrored and `[S]` popped on beat 2 ✓; missing 3D rank flash ring due to `CastFx.java:270` early-return bug noted above)
-- **Local NeoForge client:** Not run locally on Mac (`glfwGetPrimaryMonitor` headless display issue on EarlyDisplay); covered by CI `bench (neoforge)`.
-- **GitHub Actions CI (`58ac0f5`, run `48218359286`):**
-  - `build`: `success`
-  - `gametest` (`148012898099`): `failure` (needs log inspection)
-  - `bench (fabric)` / `bench (neoforge)`: still `in_progress` at handoff push time (this `HANDOFF.md` push triggers a new CI run due to `cancel-in-progress: true`).
+JUnit: points per level and per school weights, fractional carry, caps (Defense 60 %, HP 400, Speed +25 %), every school's weights sum to 1.0, schema 4 -> 5 migration, `describe` text.
+GameTests: Magic Power raises spell damage on a player; Defense lowers mob and player damage; Health raises max HP and survives relog; Speed modifier applied; non-mage hearts untouched (flag check) and mage hearts hidden (flag check).
 
-## Decisions and open questions
-- Kept deprecated no-op `MagicData.study()` stub so untouched `Bellwake.java:229` and `Requests.java:140` keep compiling without modifying `guild/`/`port/` behavior (`AGENTS.md` §2 rule 8).
-- Left Step 2.2 `PR 56` (`magic/step-2.2-power-scale @ 87ed5fc`) untouched for Evan's merge decision; `magic/step-2.3-levels` was branched directly from it (`5c5c4e3`).
-
-## How to run
-```bash
-JAVA_HOME="$HOME/Library/Java/JavaVirtualMachines/jdk-21.0.13.1+2/Contents/Home" PATH="$JAVA_HOME/bin:$PATH" \
-  ./gradlew clean build :common:checkCommonImports :common:checkMagicLook :neoforge:runGameTestServer --no-daemon
-JAVA_HOME="$HOME/Library/Java/JavaVirtualMachines/jdk-21.0.13.1+2/Contents/Home" PATH="$JAVA_HOME/bin:$PATH" \
-  ./gradlew :fabric:runBenchClient --no-daemon
-```
+## Done when
+CI green (build, gametest, bench both loaders), Claude reviews, Evan says merge. Don't bump mod_version.
