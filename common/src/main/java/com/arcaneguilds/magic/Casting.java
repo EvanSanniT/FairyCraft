@@ -696,6 +696,11 @@ public final class Casting {
         var def = catalog.starter(d.school.id, slot);
         if (def == null && school.legacyKit() && school.starterMoves().size() == 1)
             def = catalog.move(school.starterMoves().getFirst());
+        // Step 2.5: the transformation slot casts the equipped transformation.
+        if (def != null && slot == FormSlots.transformationSlot(catalog, d.school)) {
+            var equipped = FormSlots.equipped(catalog, d);
+            if (equipped != null) def = equipped;
+        }
         return def;
     }
 

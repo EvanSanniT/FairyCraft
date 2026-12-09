@@ -15,7 +15,7 @@ public final class MagicData {
     /**
      * 1 = 0.8.0–0.8.2. 2 = step 1.2 (per-move cd). 3 = step 2.2 (clashes_won).
      * 4 = step 2.3 (level/xp/prestige). 5 = step 2.4 (seven stats + manual mode flag).
-     * 6 = step 2.5 (personal bests in a nested "records" block).
+     * 6 = step 2.5 (personal bests in a nested "records" block, equipped transformation in a nested "forms" block).
      */
     public static final int SCHEMA = 6;
     /** Ticks between any two casts, so the two slots cannot be fired on the same tick. */
@@ -52,6 +52,23 @@ public final class MagicData {
             mostClashesMinute = Math.max(0, mostClashesMinute);
             bossesDefeated = Math.max(0, bossesDefeated);
             highestLevel = Math.max(1, highestLevel);
+        }
+    }
+
+    /**
+     * Step 2.5: the one transformation a mage has equipped (Evan, Dec 9: "only one at a time") and the
+     * forms unlocked beyond the starters (filled by step 2.11's unlock switch). Empty = the starter form.
+     */
+    public record Forms(String equipped, java.util.List<String> unlocked) {
+        public static final Forms EMPTY = new Forms("", java.util.List.of());
+        public static final Codec<Forms> CODEC = RecordCodecBuilder.create(b -> b.group(
+                Codec.STRING.optionalFieldOf("equipped", "").forGetter(Forms::equipped),
+                Codec.STRING.listOf().optionalFieldOf("unlocked", java.util.List.of()).forGetter(Forms::unlocked))
+                .apply(b, Forms::new));
+
+        public Forms {
+            equipped = equipped == null ? "" : equipped;
+            unlocked = unlocked == null ? java.util.List.of() : java.util.List.copyOf(new java.util.LinkedHashSet<>(unlocked));
         }
     }
 
@@ -111,19 +128,24 @@ public final class MagicData {
                                     .apply(b, MagicData::new));
 
     public static final Codec<MagicData> CODEC =
-            Codec.mapPair(MAIN_CODEC, Records.CODEC.optionalFieldOf("records", Records.EMPTY))
+            Codec.mapPair(
+                            Codec.mapPair(MAIN_CODEC, Records.CODEC.optionalFieldOf("records", Records.EMPTY)),
+                            Forms.CODEC.optionalFieldOf("forms", Forms.EMPTY))
                     .xmap(
-                            pair -> {
+                            outer -> {
+                                var pair = outer.getFirst();
                                 MagicData d = pair.getFirst();
+                                d.forms = outer.getSecond();
                                 Records r = pair.getSecond();
                                 // Saves from before schema 6 start their records at the level they already reached.
                                 d.records = new Records(r.biggestHit(), r.strongestStruggle(), r.mostClashesMinute(),
                                         r.bossesDefeated(), Math.max(r.highestLevel(), d.level));
                                 return d;
                             },
-                            d -> com.mojang.datafixers.util.Pair.of(d, d.records))
+                            d -> com.mojang.datafixers.util.Pair.of(com.mojang.datafixers.util.Pair.of(d, d.records), d.forms))
                     .codec();
     private Records records = Records.EMPTY;
+    private Forms forms = Forms.EMPTY;
     private final java.util.Map<String, Long> moveReady = new java.util.HashMap<>();
     private final EnumMap<Stat, Integer> stats = Stats.emptyMap();
     private long lastCast = Long.MIN_VALUE / 2;
@@ -218,6 +240,7 @@ public final class MagicData {
         if (school != null || choice == null || revision != expected) return false;
         school = choice;
         revision++;
+        forms = new Forms("", forms.unlocked());
         pending = focusMask();
         if (!manualStats) {
             setStats(Stats.allocateAuto(this.level, Stats.weightsFor(choice), MagicKits.stats()), false, 0);
@@ -309,6 +332,14 @@ public final class MagicData {
         return clashesWon;
     }
 
+    public Forms forms() {
+        return forms;
+    }
+
+    public void setForms(Forms next) {
+        forms = next == null ? Forms.EMPTY : next;
+    }
+
     public Records records() {
         return records;
     }
@@ -341,6 +372,7 @@ public final class MagicData {
         if (school == null) return false;
         school = null;
         revision++;
+        forms = new Forms("", forms.unlocked());
         pending = 0;
         moveReady.clear();
         ready = 0;

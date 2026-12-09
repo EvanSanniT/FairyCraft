@@ -53,6 +53,15 @@ final class AutoBench {
     // Step 2.5 player menu: every tab at GUI scales 2 and 4, then the HUD's new-best banner.
     private static final PlayerMenuScreen.Tab[] MENU_TABS = PlayerMenuScreen.Tab.values();
     private static final int[] MENU_SCALES = {2, 4};
+    // Each magic's own Forms and Arsenal (Evan, Dec 9: specific for each magic school), at GUI scale 2.
+    private static final Object[][] MENU_SCHOOLS = {
+        {PlayerMenuScreen.Tab.FORMS, com.arcaneguilds.magic.School.BEAST},
+        {PlayerMenuScreen.Tab.FORMS, com.arcaneguilds.magic.School.SWORD_MAGIC},
+        {PlayerMenuScreen.Tab.FORMS, com.arcaneguilds.magic.School.FIRE},
+        {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.CELESTIAL_SPIRIT},
+        {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.ICE_MAKE},
+        {PlayerMenuScreen.Tab.CHARACTER, com.arcaneguilds.magic.School.ICE_MAKE},
+    };
 
     private static final int[] LEDGER_SCALES = {2, 2, 3, 4, 4, 2, 3, 4, 2, 2};
     private static final String[] LEDGER_FILES = {
@@ -391,19 +400,24 @@ final class AutoBench {
     }
 
     private static int menuShots() {
-        return MENU_TABS.length * MENU_SCALES.length + 1;
+        return MENU_TABS.length * MENU_SCALES.length + MENU_SCHOOLS.length + 1;
     }
 
     private static String menuFile(int step) {
-        if (step >= MENU_TABS.length * MENU_SCALES.length) return "menu-hud-new-best.png";
+        int base = MENU_TABS.length * MENU_SCALES.length;
+        if (step >= base + MENU_SCHOOLS.length) return "menu-hud-new-best.png";
+        if (step >= base) {
+            var row = MENU_SCHOOLS[step - base];
+            return "menu-school-" + ((com.arcaneguilds.magic.School) row[1]).name().toLowerCase(java.util.Locale.ROOT) + "-"
+                    + ((PlayerMenuScreen.Tab) row[0]).name().toLowerCase(java.util.Locale.ROOT) + ".png";
+        }
         int scale = MENU_SCALES[step / MENU_TABS.length];
         return "menu-scale" + scale + "-" + MENU_TABS[step % MENU_TABS.length].name().toLowerCase(java.util.Locale.ROOT) + ".png";
     }
 
     /** A level-63 Demon mage with some records and unclaimed gear, so every tab has content. */
-    private static void menuState(Minecraft mc) {
+    private static void menuState(Minecraft mc, com.arcaneguilds.magic.School demon) {
         var st = ClientPayloads.state.copy();
-        var demon = com.arcaneguilds.magic.School.DEMON;
         st.putString("school", demon.id);
         st.putInt("level", 63);
         st.putInt("prestige", 2);
@@ -423,6 +437,7 @@ final class AutoBench {
         records.putInt("highest_level", 63);
         st.put("records", records);
         st.putInt("pending", 1);
+        st.remove("forms");
         st.putInt("clashes_won", 41);
         ClientPayloads.state = st;
         if (mc.level != null) ClientPayloads.syncedAt = mc.level.getGameTime();
@@ -431,8 +446,17 @@ final class AutoBench {
     private static void runMenu(Minecraft mc) {
         int shots = MENU_TABS.length * MENU_SCALES.length;
         if (!ledgerSetup) {
-            menuState(mc);
-            if (menuStep < shots) {
+            int base = shots;
+            var benchSchool = menuStep >= base && menuStep < base + MENU_SCHOOLS.length
+                    ? (com.arcaneguilds.magic.School) MENU_SCHOOLS[menuStep - base][1]
+                    : com.arcaneguilds.magic.School.DEMON;
+            menuState(mc, benchSchool);
+            if (menuStep >= base && menuStep < base + MENU_SCHOOLS.length) {
+                mc.options.guiScale().set(2);
+                mc.resizeDisplay();
+                mc.setScreen(PlayerMenuScreen.benchPreview((PlayerMenuScreen.Tab) MENU_SCHOOLS[menuStep - base][0]));
+                log("capturing " + menuFile(menuStep) + " (guiScale=2)");
+            } else if (menuStep < shots) {
                 int scale = MENU_SCALES[menuStep / MENU_TABS.length];
                 mc.options.guiScale().set(scale);
                 mc.resizeDisplay();
