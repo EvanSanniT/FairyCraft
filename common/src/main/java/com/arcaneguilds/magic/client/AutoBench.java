@@ -70,6 +70,9 @@ final class AutoBench {
         {null, com.arcaneguilds.magic.School.ICE_MAKE, "c"},
         {null, com.arcaneguilds.magic.School.ICE_MAKE, "b"},
         {null, com.arcaneguilds.magic.School.ICE_MAKE, "b4"},
+        // Step 2.7: the Arsenal shelf at rank D (3 slots) and B (8), mastery stars on cards and the HUD.
+        {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.ICE_MAKE, "d"},
+        {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.ICE_MAKE, "b"},
     };
     private static String benchLoadout = "";
 
@@ -419,7 +422,7 @@ final class AutoBench {
         if (step >= base) {
             var row = MENU_SCHOOLS[step - base];
             if (row.length > 2)
-                return (row[0] == null ? "loadout-hud-" : "loadout-menu-") + row[2]
+                return (row[0] == null ? "loadout-hud-" : row[0] == PlayerMenuScreen.Tab.ARSENAL ? "arsenal-menu-" : "loadout-menu-") + row[2]
                         + (row[0] == null ? "" : "-scale" + (row[2].equals("b4") ? 4 : 2)) + ".png";
             return "menu-school-" + ((com.arcaneguilds.magic.School) row[1]).name().toLowerCase(java.util.Locale.ROOT) + "-"
                     + ((PlayerMenuScreen.Tab) row[0]).name().toLowerCase(java.util.Locale.ROOT) + ".png";
@@ -503,6 +506,25 @@ final class AutoBench {
         tag.putBoolean("can_swap", swap);
         st.put("loadout", tag);
         for (int i = 1; i <= 4; i++) st.putString("slot" + i, i <= active.size() ? active.get(i - 1) : "");
+        // Step 2.7 mastery and Arsenal: Eagle at two stars, Shield at one; a Snow Tiger (and an Ape from B).
+        var uses = new net.minecraft.nbt.CompoundTag();
+        uses.putInt("arcaneguilds:ice_make_eagle", 140);
+        uses.putInt("arcaneguilds:ice_make_shield", 30);
+        uses.putInt(dragon, 5);
+        st.put("uses", uses);
+        for (int i = 1; i <= 4; i++) {
+            String id = i <= active.size() ? active.get(i - 1) : "";
+            st.putInt("stars" + i, com.arcaneguilds.magic.progress.Mastery.stars(uses.getInt(id)));
+        }
+        var ars = new net.minecraft.nbt.CompoundTag();
+        ars.putInt("capacity", com.arcaneguilds.magic.ArsenalRules.capacity(st.getInt("level"), st.getInt("prestige")));
+        var entries = new java.util.ArrayList<String>();
+        if (school == com.arcaneguilds.magic.School.ICE_MAKE) {
+            entries.add("arcaneguilds:creature_snow_tiger");
+            if (variant.startsWith("b")) entries.add("arcaneguilds:creature_ape");
+        }
+        ars.put("entries", strings(entries));
+        st.put("arsenal", ars);
     }
 
     private static net.minecraft.nbt.ListTag strings(java.util.List<String> ids) {

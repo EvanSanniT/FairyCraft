@@ -96,7 +96,7 @@ public class Step27Tests {
     }
 
     @GameTest(template = "empty", batch = "step27")
-    public static void arsenalGiveRefusesAFullShelfAndOtherMagics(GameTestHelper h) {
+    public static void arsenalGiveRefusesOtherMagicsAndScrollGiveWorks(GameTestHelper h) {
         var p = mage(h, School.ICE_MAKE, 10, 1, 1);
         var fire = mage(h, School.FIRE, 10, 3, 1);
         var d = PlayerStore.INSTANCE.magic(p);
