@@ -63,6 +63,10 @@ class StarterBalanceSheetTest {
             }
         }
         assertEquals(23, java.util.Arrays.stream(School.values()).filter(s -> !s.lostMagic).count(), "expected 23 Phase 1 + Step 2.1 starter schools");
+        defs.values().removeIf(move -> {
+            School school = School.find(move.school());
+            return school != null && school.lostMagic;
+        });
         assertEquals(117, defs.size(), "expected 117 move JSON files (46 starters + 46 pool moves + 2 full forms + 8 full-form spells + 15 item spells)");
         // Step 2.7: this sheet covers starters only; pool moves have their own wave targets.
         java.util.Set<String> starterIds = new java.util.HashSet<>();

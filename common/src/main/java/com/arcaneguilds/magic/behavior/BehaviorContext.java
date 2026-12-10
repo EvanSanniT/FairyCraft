@@ -111,6 +111,8 @@ public interface BehaviorContext {
 
     void addAura(int durationTicks);
 
+    void queueRoar();
+
     String activeFormId();
 
     boolean isFormSpent();

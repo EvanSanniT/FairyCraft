@@ -14,12 +14,12 @@ class Step31RulesTest {
             if (!school.lostMagic) continue;
             count++;
             var kit = MagicKits.bundled().schools().get(school.id);
-            assertTrue(kit.wip() && kit.lostMagic());
+            assertTrue(kit.lostMagic());
             assertFalse(new MagicData().bind(school, 0));
             assertEquals(2, kit.starterMoves().size());
             assertEquals(2, kit.poolMoves().size());
             assertTrue(com.arcaneguilds.magic.kit.Elements.VALID_ELEMENTS.contains(kit.lost().element()));
-            assertEquals(List.of(), com.arcaneguilds.magic.kit.KitRules.validate(kit, Map.of()));
+            assertEquals(List.of(), com.arcaneguilds.magic.kit.KitRules.validate(kit, MagicKits.bundled().moves()));
         }
         assertEquals(15, count);
     }

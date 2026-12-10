@@ -20,6 +20,7 @@ public final class KnownFxPresets {
             "arcaneguilds:purple_rain",
             "arcaneguilds:purple_net",
             "arcaneguilds:storm_shred",
+            "arcaneguilds:dragon_roar",
             "arcaneguilds:storm_mail",
             "arcaneguilds:lightning_bolt",
             "arcaneguilds:thunder_palace",

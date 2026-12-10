@@ -294,6 +294,25 @@ final class FxPresets {
                     return true;
                 });
 
+        reg("arcaneguilds:dragon_roar", Materials.PURPLE_FLAME, Mark.SCORCH, Pose.TWO_HAND_CHARGE)
+                .groundSeal().duration(16).impactOffset(10)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    var material = roarMaterial(d);
+                    int tint = d.fx().resolvedTint(t.stamp(), material.lit());
+                    if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
+                            material, tint, u * t.duration(), m.canvas().light());
+                    else MoveShapes.dragonRoar(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
+                            len, t.size(), u, tint, material, m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    var material = roarMaterial(d);
+                    var fr = LedgerEffects.frame(LedgerEffects.basis(canvas, eye.subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0);
+                    MoveShapes.dragonRoar(canvas, fr, d.range(), d.behavior().num("half_angle_deg", 24),
+                            Math.clamp((double) elapsed / duration, 0, 1), d.fx().resolvedTint(elapsed, material.lit()),
+                            material, canvas.light());
+                    return true;
+                });
+
         reg("arcaneguilds:storm_mail", Materials.WIND, Mark.SLASH, Pose.TWO_HAND_CHARGE)
                 .groundSeal().duration(Casting.MAIL_TICKS).impactOffset(20)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
@@ -696,6 +715,15 @@ final class FxPresets {
      * Step 2.15 (Evan's pick 1 after step 2.13): own looks for the full-form and item spells. Each
      * keeps the flags and frame of the preset it used to borrow, so it lines up with the server hit.
      */
+    private static Materials.Material roarMaterial(MoveDef move) {
+        return switch (move.element()) {
+            case "iron" -> Materials.IRON;
+            case "lightning" -> Materials.LIGHTNING;
+            case "wind" -> Materials.WIND;
+            default -> Materials.PURPLE_FLAME;
+        };
+    }
+
     private static void registerStep215() {
         // ---- dashes: start at the hand, end where the dash lands ----
         reg("arcaneguilds:trinity_sword", Materials.STEEL, Mark.SLASH, Pose.SWORD_SLASH)

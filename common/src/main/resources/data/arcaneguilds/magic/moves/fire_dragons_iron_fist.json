@@ -1,0 +1,35 @@
+{
+  "title": "Fire Dragon's Iron Fist",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 5,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 4,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.65,
+    "duration_ticks": 10,
+    "burn_ticks": 40
+  },
+  "fx": {
+    "preset": "arcaneguilds:giant_fist",
+    "seal": "fire",
+    "tint": "#FF7544"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:fire_dragon_slayer",
+  "element": "fire",
+  "source": {
+    "character": "Natsu Dragneel",
+    "canon": true
+  }
+}

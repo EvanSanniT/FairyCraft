@@ -194,18 +194,42 @@ public final class Casting {
         }
     }
 
+    private record Roar(Context cast, ServerLevel level, double power) {
+        boolean valid() {
+            return cast.p.isAlive() && !cast.p.isSpectator() && cast.p.serverLevel() == level
+                    && cast.d.revision == cast.t.revision;
+        }
+
+        void land(double remaining) {
+            if (valid() && power > 0 && remaining > 0)
+                com.arcaneguilds.magic.behavior.ConeBehavior.land(cast, remaining / power);
+        }
+
+        SpellShot contender() {
+            return new SpellShot(cast.m, cast.p, cast.time, cast.a, cast.dir, 0, 0, 0, null, 0,
+                    false, false, 0, cast.m.maxTargets(), (float) power, 1, null);
+        }
+    }
+
     /** Head-on clash struggle frozen for 10 ticks while casters may recast moves to add power. */
     private static final class Struggle {
         final SpellShot a, b;
         final Vec3 point;
         final long endsAt;
+        final Roar roarA, roarB;
         float powerA, powerB;
 
         Struggle(SpellShot a, SpellShot b, Vec3 point, long endsAt) {
+            this(a, b, point, endsAt, null, null);
+        }
+
+        Struggle(SpellShot a, SpellShot b, Vec3 point, long endsAt, Roar roarA, Roar roarB) {
             this.a = a;
             this.b = b;
             this.point = point;
             this.endsAt = endsAt;
+            this.roarA = roarA;
+            this.roarB = roarB;
             this.powerA = a.damage;
             this.powerB = b.damage;
         }
@@ -372,6 +396,7 @@ public final class Casting {
     private static final Slot<Long> fizzled = new Slot<>(s -> s.fizzled, (s, v) -> s.fizzled = v);
 
     private static final List<Struggle> struggles = new ArrayList<>();
+    private static final List<Roar> roars = new ArrayList<>();
     private static final Map<UUID, Long> breakFreeReady = new HashMap<>();
 
     private static final class BreakMash {
@@ -1074,6 +1099,19 @@ public final class Casting {
         }
 
         @Override public void addAura(int durationTicks) { auras.put(p, new Aura(m, time + durationTicks)); }
+
+        @Override public void queueRoar() {
+            var incoming = new Roar(this, p.serverLevel(), effectiveDamage(m.damage()));
+            for (var it = roars.iterator(); it.hasNext();) {
+                Roar other = it.next();
+                if (!other.valid() || !canClashRoars(incoming, other)) continue;
+                it.remove();
+                Vec3 midpoint = a.lerp(other.cast.a, 0.5);
+                startStruggle(incoming.contender(), other.contender(), midpoint, time, incoming, other);
+                return;
+            }
+            roars.add(incoming);
+        }
         @Override public String activeFormId() { var f = forms.get(p); return f == null ? null : f.move.id(); }
         @Override public boolean isFormSpent() { var f = forms.get(p); return f != null && f.spent; }
         @Override public void markFormSpent() { var f = forms.get(p); if (f != null) f.spent = true; }
@@ -1305,6 +1343,10 @@ public final class Casting {
             }
         }
         if (accepted) {
+            int burn = m.behavior().integer("burn_ticks", 0);
+            if (burn > 0 && e.isAlive()) e.igniteForTicks(burn);
+            int stun = m.behavior().integer("stun_ticks", 0);
+            if (stun > 0 && e.isAlive()) pin(e, now(p) + stun, false, m);
             float dealt = !e.isDeadOrDying() && hpBefore - e.getHealth() > 0.05f ? hpBefore - e.getHealth() : finalDamage;
             hitFx(p, m, body(e), dealt, bonus, false);
             // Step 2.8: Control magics slow whatever their spells hit for half a second.
@@ -1417,11 +1459,35 @@ public final class Casting {
         }
     }
 
+    private static boolean canClashRoars(Roar incoming, Roar other) {
+        Context a = incoming.cast, b = other.cast;
+        if (incoming.level != other.level || !enemy(a.p, b.p) || !enemy(b.p, a.p)
+                || a.time - b.time > 10 || !a.m.element().equals(b.m.element())) return false;
+        Vec3 between = b.a.subtract(a.a);
+        if (between.lengthSqr() > 16 * 16 || between.lengthSqr() < 1e-6 || a.dir.dot(b.dir) >= -0.7) return false;
+        Vec3 heading = between.normalize();
+        return a.dir.dot(heading) > 0.7 && b.dir.dot(heading) < -0.7
+                && clip(a.p, a.a, b.a).distanceToSqr(b.a) < 0.01;
+    }
+
+    private static void startStruggle(SpellShot a, SpellShot b, Vec3 point, long time, Roar roarA, Roar roarB) {
+        a.struggling = true;
+        b.struggling = true;
+        a.pos = point;
+        b.pos = point;
+        struggles.add(new Struggle(a, b, point, time + STRUGGLE_TICKS, roarA, roarB));
+        for (SpellShot shot : List.of(a, b)) {
+            fx(shot.owner, shot.move, "clash", point, point.add(shot.direction), 3, 1);
+            fx(shot.owner, shot.move, "struggle", point, point.add(shot.direction), STRUGGLE_TICKS, shot.damage);
+        }
+    }
+
     private static void resolveStruggles(long time) {
         var it = struggles.iterator();
         while (it.hasNext()) {
             Struggle st = it.next();
-            if (!st.a.owner.isAlive() || !st.b.owner.isAlive()) {
+            if (!st.a.owner.isAlive() || !st.b.owner.isAlive()
+                    || (st.roarA != null && (!st.roarA.valid() || !st.roarB.valid()))) {
                 st.a.damage = 0;
                 st.b.damage = 0;
                 st.a.struggling = false;
@@ -1447,6 +1513,10 @@ public final class Casting {
             } else if (outcome.remainingB() > 0f && outcome.remainingA() <= 0f) {
                 recordClashWin(st.b.owner, st.b.move, st.point, st.b.direction);
                 com.arcaneguilds.magic.progress.PersonalBests.onStruggleWin(st.b.owner, st.powerB);
+            }
+            if (st.roarA != null) {
+                st.roarA.land(st.a.damage);
+                st.roarB.land(st.b.damage);
             }
             if (st.a.damage <= 0) removeShot(st.a);
             if (st.b.damage <= 0) removeShot(st.b);
@@ -1516,17 +1586,9 @@ public final class Casting {
                 if (BehaviorMath.isHeadOn(
                         a.shot.direction.x, a.shot.direction.y, a.shot.direction.z,
                         b.shot.direction.x, b.shot.direction.y, b.shot.direction.z)) {
-                    a.shot.struggling = true;
-                    b.shot.struggling = true;
-                    a.shot.pos = mid;
-                    b.shot.pos = mid;
                     a.killedInClash = true;
                     b.killedInClash = true;
-                    struggles.add(new Struggle(a.shot, b.shot, mid, time + STRUGGLE_TICKS));
-                    fx(a.shot.owner, a.shot.move, "clash", mid, mid.add(a.shot.direction), 3, 1);
-                    fx(b.shot.owner, b.shot.move, "clash", mid, mid.add(b.shot.direction), 3, 1);
-                    fx(a.shot.owner, a.shot.move, "struggle", mid, mid.add(a.shot.direction), STRUGGLE_TICKS, a.shot.damage);
-                    fx(b.shot.owner, b.shot.move, "struggle", mid, mid.add(b.shot.direction), STRUGGLE_TICKS, b.shot.damage);
+                    startStruggle(a.shot, b.shot, mid, time, null, null);
                     break;
                 }
 
@@ -1626,6 +1688,15 @@ public final class Casting {
 
     public static void tick(MinecraftServer server) {
         for (var p : server.getPlayerList().getPlayers()) advance(p);
+        long time = server.overworld().getGameTime();
+        for (var it = roars.iterator(); it.hasNext();) {
+            Roar roar = it.next();
+            if (roar.level.getServer() != server) continue;
+            if (!roar.valid() || time >= roar.cast.time + 10) {
+                it.remove();
+                roar.land(roar.power);
+            }
+        }
         advanceShots(server);
     }
 
@@ -2013,6 +2084,7 @@ public final class Casting {
 
     public static void clear(ServerPlayer p) {
         pending.remove(p);
+        roars.removeIf(roar -> roar.cast.p == p);
         drawnItems.remove(p.getUUID());
         itemSwapReady.remove(p.getUUID());
         shots.remove(p);
@@ -2048,6 +2120,7 @@ public final class Casting {
         casters.clear();
         pins.clear();
         struggles.clear();
+        roars.clear();
         breakFreeReady.clear();
         drawnItems.clear();
         itemSwapReady.clear();

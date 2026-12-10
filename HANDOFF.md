@@ -3,9 +3,9 @@
 [Plan and acceptance](docs/magic/phase-3-plan.md#33-dragon-slayers-wave-1-fire-iron-sky-lightning) · [R1 move list](docs/magic/research/phase3-canon.md#r1-lost-magic-move-lists)
 
 - **Last agent:** Codex, 2026-12-10.
-- **Done:** Branched from `main` at `e6e35bf` and read the plan, R1, and visual guidance. This is the initial scope checkpoint.
-- **In progress:** Map the sixteen existing IDs to their R1 effects and the calibrated starter or pool bands.
-- **Next:** Build and checkpoint Fire, Iron, Sky, and Lightning individually. Add Roar clashes and the two original FX looks as the kits land. Add NeoForge GameTests, verify both loaders and the visual bench, then open a draft PR with the power table.
+- **Done:** Branched from `main` at `e6e35bf` and read the plan, R1, and visual guidance. Initial scope checkpoint 4d58a4f. Fire’s four moves, Roar struggle, original cone and per-move tests are in this checkpoint.
+- **In progress:** Implement Iron’s long reach, damage-reduction aura, scale look and tests.
+- **Next:** Checkpoint Iron, Sky, and Lightning individually. Verify the power table, NeoForge GameTests and both client benches, then open the draft PR.
 - **Tests:** Build, JUnit, NeoForge GameTests, Fabric client and NeoForge client pending (2026-12-10).
 - **Decisions:** Use the existing calibrated bands. Implement Troia, Vernier, and defensive scales through aura behavior. Use the existing struggle system for Roars. No existing spell data is in scope.
 
