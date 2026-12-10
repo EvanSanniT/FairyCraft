@@ -1,0 +1,34 @@
+{
+  "title": "Troia",
+  "slot": 3,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 7,
+  "cooldown_ticks": 20,
+  "damage": 0,
+  "range": 6,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 12,
+    "heal_hp": 4,
+    "heal_ally": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:storm_mail",
+    "seal": "wind",
+    "tint": "#AFF7E4"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:sky_dragon_slayer",
+  "element": "wind",
+  "source": {
+    "character": "Wendy Marvell",
+    "canon": true
+  }
+}

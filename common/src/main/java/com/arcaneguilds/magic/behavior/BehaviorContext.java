@@ -111,6 +111,10 @@ public interface BehaviorContext {
 
     void addAura(int durationTicks);
 
+    void heal(LivingEntity target, double amount);
+
+    void buffAllies(double radius, String effects);
+
     void queueRoar();
 
     String activeFormId();

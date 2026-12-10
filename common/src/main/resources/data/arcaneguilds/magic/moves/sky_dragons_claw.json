@@ -1,0 +1,35 @@
+{
+  "title": "Sky Dragon's Claw",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 6,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "lane_cut",
+    "width": 0.72,
+    "knockback": 0.75,
+    "vertical_push": 0.15
+  },
+  "fx": {
+    "preset": "arcaneguilds:high_speed_rush",
+    "seal": "wind",
+    "tint": "#AEF9DF"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:sky_dragon_slayer",
+  "element": "wind",
+  "source": {
+    "character": "Wendy Marvell",
+    "canon": true
+  }
+}

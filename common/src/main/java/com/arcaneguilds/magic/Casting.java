@@ -918,7 +918,7 @@ public final class Casting {
         // Step 2.7: buffs on the caster ("self_effects"); a self move with no damage counts a mastery use per cast.
         String self = m.behavior().text("self_effects", "");
         if (!self.isEmpty()) applyEffects(p, self, m.id());
-        if (m.damage() <= 0 && (!self.isEmpty() || m.behavior().num("damage_reduction", 0) > 0))
+        if (m.damage() <= 0 && (!self.isEmpty() || m.behavior().num("damage_reduction", 0) > 0 || m.behavior().num("heal_hp", 0) > 0))
             com.arcaneguilds.magic.progress.Mastery.onHit(p, m, time);
         ModNetwork.sync(p);
     }
@@ -1100,6 +1100,21 @@ public final class Casting {
         }
 
         @Override public void addAura(int durationTicks) { auras.put(p, new Aura(m, time + durationTicks)); }
+
+        @Override public void heal(LivingEntity target, double amount) {
+            target.heal((float) amount);
+            if (target instanceof ServerPlayer patient) MotionSickness.healingSpell(patient, m.id());
+        }
+
+        @Override public void buffAllies(double radius, String effects) {
+            if (effects.isBlank()) return;
+            double range = radius * radius;
+            for (var ally : p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(radius),
+                    other -> other != p && other.isAlive() && !other.isSpectator()
+                            && p.distanceToSqr(other) <= range && sameSide(p, other))) {
+                applyEffects(ally, effects, m.id());
+            }
+        }
 
         @Override public void queueRoar() {
             var incoming = new Roar(this, p.serverLevel(), effectiveDamage(m.damage()));

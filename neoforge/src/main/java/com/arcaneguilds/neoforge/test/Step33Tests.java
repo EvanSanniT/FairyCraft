@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.phys.Vec3;
@@ -49,7 +50,7 @@ public class Step33Tests {
         var p = mage(h, school);
         var m = move(h, id);
         var first = foe(h, 1, 4);
-        var second = foe(h, area ? 2 : 3, area ? 5 : 4);
+        var second = foe(h, area ? 2 : 3, area ? (m.range() == 0 ? 3 : 5) : 4);
         var outside = foe(h, 6, 2);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, first.getBoundingBox().getCenter());
         float hp = p.getHealth();
@@ -126,5 +127,74 @@ public class Step33Tests {
     @GameTest(template = "empty", batch = "step33")
     public static void ironSword(GameTestHelper h) {
         attack(h, School.IRON_DRAGON_SLAYER, "iron_dragons_sword", false, 3, target -> {});
+    }
+
+    @GameTest(template = "empty", batch = "step33")
+    public static void skyClaw(GameTestHelper h) {
+        attack(h, School.SKY_DRAGON_SLAYER, "sky_dragons_claw", false, 3,
+                target -> h.assertTrue(target.getDeltaMovement().z > 0, "Claw knocks the target away"));
+    }
+
+    @GameTest(template = "empty", batch = "step33")
+    public static void skyWingAttack(GameTestHelper h) {
+        attack(h, School.SKY_DRAGON_SLAYER, "sky_dragons_wing_attack", true, 3,
+                target -> h.assertTrue(target.getDeltaMovement().z > 0, "Wing Attack pushes outward"));
+    }
+
+    @GameTest(template = "empty", batch = "step33", timeoutTicks = 200)
+    public static void troia(GameTestHelper h) {
+        var p = mage(h, School.SKY_DRAGON_SLAYER);
+        var m = move(h, "troia");
+        var target = foe(h, 1, 4);
+        var boat = h.spawn(EntityType.BOAT, new BlockPos(1, 2, 1));
+        boat.setNoGravity(true);
+        p.startRiding(boat, true);
+        h.onEachTick(p::doTick);
+        float targetHp = target.getHealth();
+        h.runAfterDelay(77, () -> {
+            h.assertTrue(p.hasEffect(MobEffects.CONFUSION), "Riding triggers motion sickness before Troia");
+            p.setHealth(p.getMaxHealth() - 6);
+            Casting.castPoolForTest(p, m);
+        });
+        h.runAfterDelay(77 + m.windupTicks() + 3, () -> {
+            h.assertFalse(p.hasEffect(MobEffects.CONFUSION), "Troia clears motion sickness");
+            h.assertTrue(Math.abs(p.getHealth() - (p.getMaxHealth() - 2)) < .001, "Troia heals 4 HP");
+            h.assertTrue(target.getHealth() == targetHp, "Troia leaves enemies unhurt");
+            h.assertTrue(PlayerStore.INSTANCE.magic(p).readyAt(m) > p.server.overworld().getGameTime(),
+                    "Troia applies cooldown");
+            p.stopRiding();
+            boat.discard();
+            Casting.clear(p);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step33")
+    public static void vernier(GameTestHelper h) {
+        var p = mage(h, School.SKY_DRAGON_SLAYER);
+        var ally = mage(h, School.IRON_DRAGON_SLAYER);
+        ally.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 2, 4))));
+        var enemy = foe(h, 1, 4);
+        var score = p.getScoreboard();
+        var group = score.addPlayerTeam("vernier_test");
+        score.addPlayerToTeam(p.getScoreboardName(), group);
+        score.addPlayerToTeam(ally.getScoreboardName(), group);
+        var m = move(h, "vernier");
+        float hp = p.getHealth(), enemyHp = enemy.getHealth();
+        Casting.castPoolForTest(p, m);
+        h.runAfterDelay(m.windupTicks() + 3, () -> {
+            for (var who : java.util.List.of(p, ally)) {
+                var speed = who.getEffect(MobEffects.MOVEMENT_SPEED);
+                h.assertTrue(speed != null && speed.getAmplifier() == 0 && speed.getDuration() >= 115,
+                        "Vernier gives nearby allies and its caster Speed I for 6 s");
+            }
+            h.assertTrue(p.getHealth() == hp && enemy.getHealth() == enemyHp
+                    && !enemy.hasEffect(MobEffects.MOVEMENT_SPEED), "Vernier does not affect enemies or hurt its caster");
+            h.assertTrue(PlayerStore.INSTANCE.magic(p).readyAt(m) > p.server.overworld().getGameTime(),
+                    "Vernier applies cooldown");
+            score.removePlayerTeam(group);
+            Casting.clear(p);
+            h.succeed();
+        });
     }
 }

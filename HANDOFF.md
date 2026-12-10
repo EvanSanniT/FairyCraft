@@ -3,9 +3,9 @@
 [Plan and acceptance](docs/magic/phase-3-plan.md#33-dragon-slayers-wave-1-fire-iron-sky-lightning) · [R1 move list](docs/magic/research/phase3-canon.md#r1-lost-magic-move-lists)
 
 - **Last agent:** Codex, 2026-12-10.
-- **Done:** Branched from `main` at `e6e35bf` and read the plan, R1, and visual guidance. Initial scope checkpoint 4d58a4f. Fire’s four moves, Roar struggle, original cone and per-move tests landed in 9166bc1. Added Iron’s four moves, original Scales aura, 25% damage reduction and GameTests in this checkpoint.
-- **In progress:** Implement Sky’s knockback, Troia, Vernier, and motion-sickness integration.
-- **Next:** Checkpoint Sky and Lightning individually. Verify the power table, NeoForge GameTests and both client benches, then open the draft PR.
+- **Done:** Branched from `main` at `e6e35bf` and read the plan, R1, and visual guidance. Initial scope checkpoint 4d58a4f. Fire’s four moves, Roar struggle, original cone and per-move tests landed in 9166bc1. Added Iron’s four moves, original Scales aura, 25% damage reduction and GameTests in 4acf4e0. Sky’s four moves, spell healing, ally buffs, cure routing and tests are in this checkpoint.
+- **In progress:** Implement Lightning’s overhead strike, brief stun, armor piercing and tests.
+- **Next:** Checkpoint Lightning. Verify the power table, NeoForge GameTests and both client benches, then open the draft PR.
 - **Tests:** Build, JUnit, NeoForge GameTests, Fabric client and NeoForge client pending (2026-12-10).
 - **Decisions:** Use the existing calibrated bands. Implement Troia, Vernier, and defensive scales through aura behavior. Use the existing struggle system for Roars. No existing spell data is in scope.
 
