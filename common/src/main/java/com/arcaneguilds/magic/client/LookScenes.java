@@ -531,7 +531,7 @@ final class LookScenes {
         // Each beat catches the taps a little later (the bolt is gone after 8 ticks).
         long ageOffset = new long[] {0, 1, 2, 4, 5}[beat];
         TravelFx.tap("blink", origin.add(4.5, 0, 6.5), origin.add(1.0, 0, 6.5), ageOffset);
-        TravelFx.tap("bolt", origin.add(-.5, 0, 6.5), origin.add(-6.0, 0, 6.5), ageOffset);
+        TravelFx.tap("bolt", origin.add(-.5, 0, 5.5), origin.add(-6.0, 0, 7.5), ageOffset);
         LookBench.redraw();
     }
 

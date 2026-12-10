@@ -238,16 +238,18 @@ final class TravelFx {
         }
         if (moving < .05) return;
         // Speed lines streaming back off the body.
-        int lines = low ? 4 : 8;
+        int lines = low ? 5 : 10;
         for (int i = 0; i < lines; i++) {
             double t = frac(age * .11 + MoveShapes.hash(i, 3));
             double h = .2 + 1.45 * MoveShapes.hash(i, 1), x = (MoveShapes.hash(i, 2) - .5) * .9;
-            double len = (.5 + .9 * MoveShapes.hash(i, 4)) * moving;
+            double len = (.7 + 1.0 * MoveShapes.hash(i, 4)) * moving;
             double z0 = -.25 - t * 1.6;
             FR.at(x, h, z0, A);
             FR.at(x, h, z0 - len, B);
             float alpha = (float) ((1 - t) * .8 * moving);
-            glowSlab(A, B, .035, .035, Materials.argb(alpha, i % 2 == 0 ? m.lit() : m.glow()), c);
+            // A green sheath round a white core, so the lines read against a bright sky too.
+            glowSlab(A, B, .08, .05, Materials.argb(alpha * .7f, m.lit()), c);
+            glowSlab(A, B, .028, .028, Materials.argb(alpha, m.glow()), c);
         }
         // Kicks at the heels.
         double kick = frac(age / 6.0);
@@ -453,8 +455,8 @@ final class TravelFx {
             Vec3 next = jitter(a, d, side, n, k, amp, seed);
             set(A, prev);
             set(B, next);
-            glowSlab(A, B, .14, .14, Materials.argb(fade * .55f, m.lit()), c);
-            glowSlab(A, B, .05, .05, Materials.argb(fade, 0xFFFFFF), c);
+            glowSlab(A, B, .24, .24, Materials.argb(fade * .6f, m.lit()), c);
+            glowSlab(A, B, .08, .08, Materials.argb(fade, 0xFFFFFF), c);
             prev = next;
         }
     }
