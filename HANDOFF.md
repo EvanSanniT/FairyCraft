@@ -2,7 +2,7 @@
 
 - **Model:** GPT-6.2 Astra (Evan, Dec 10). Run order: 3.1 → 3.2 (Astra), then 3.0 and 3.3-3.11 (Sol).
 - **Plan:** [docs/magic/phase-3-plan.md](docs/magic/phase-3-plan.md) sections 0-3 and step 3.1. Names: [docs/magic/research/phase3-canon.md](docs/magic/research/phase3-canon.md).
-- **Last agent:** Claude, 2026-12-10. Spec only, **no code yet**.
+- **Last agent:** Codex, 2026-12-10. Implementation checkpoint at `bff3b60`. Step 3.1 is in progress. Resume from the status below.
 - **Branch:** `magic/step-3.1-lost-engine`, from `magic/phase-3-plan` (PR 77). If PR 77 has merged, merge `main` in first. Step 3.0 is a separate branch (`magic/step-3.0-power-budget`); 3.1 does not need it.
 
 ## Read first (only these)
@@ -27,9 +27,13 @@
 
 The plan's 3.1 acceptance list passes on CI; protocol bumped once (offer card payload) and noted in the PR. Report with AGENTS.md section 7; wait for Evan's or Brad's yes. Delete this file before merge.
 
-## Tests
+## Resume here — immediate handoff to Claude
 
-None yet.
+- All implementation and rules-test changes through `bff3b60` are pushed. The owner requested an immediate handoff. Keep working on this branch only. No merge, tag or release.
+- First run `./gradlew :common:test --tests '*Step31RulesTest'`. Latest full JUnit run: 203/204 passed. In `switchPreservesProgressButDropsTheEntireOldKit`, the XP assertion (line 46 at this commit) expected 120 but the codec round trip returned 72882. Check the fixture’s actual XP *before* switching and compare it after both switch and reload. Determine whether the fixture uses level-relative XP or lifetime XP before changing production code.
+- Both loaders compiled at checkpoint 091a95b. Baseline build and 165 GameTests passed before implementation. The latest implementation still needs full build, JUnit and in-world verification. Add the four `Step31Tests` GameTests from sub-task 7: lava immunity and Mana gain, Fire God spell piercing Fire Dragon immunity, boat sickness after 30 seconds, schema 8 load. Verify the offer’s two-step confirmation on a live server.
+- Smoke-test the K-menu offer card on both Fabric and NeoForge, including review/decline/accept and ordinary Character access while an offer is pending. Capture visual evidence and check reduced motion/frame cost. Verify CI and open the review PR against the plan branch if PR 77 remains open. No step 3.1 PR has been opened by this agent.
+- The original move IDs and unimplemented future-step hooks are recorded below. Do not begin step 3.2. Report with AGENTS.md section 7 and wait for approval.
 
 ## Decisions and open questions
 
