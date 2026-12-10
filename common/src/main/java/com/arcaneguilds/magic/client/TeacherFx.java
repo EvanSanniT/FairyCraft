@@ -200,8 +200,12 @@ public final class TeacherFx {
             dorsal(c, l, horn, body, neck[k], neck[k + 1], .45 - k * .05, age);
         }
         double[] h = neck[neck.length - 1];
-        head(c, l, body, belly, horn, h, sleep ? new double[] {0, -.15, 1} : new double[] {0, -.3, 1}, duel ? .35 : sleep ? .02 : .12,
-                !sleep, age);
+        boolean igneel = t.element().equals("fire");
+        // Igneel talks: the jaw works and his throat glows with fire.
+        double talk = igneel && !sleep && !duel ? .06 * Math.max(0, Math.sin(age * .3)) : 0;
+        head(c, l, body, belly, horn, h, sleep ? new double[] {0, -.15, 1} : new double[] {0, -.3, 1},
+                duel ? .35 : sleep ? .02 : .12 + talk, !sleep, age);
+        if (igneel) igneel(c, l, pal, neck, low, breathe, sleep, age);
         // Forelegs planted in front, hind legs folded under the haunches, claws.
         for (int side = -1; side <= 1; side += 2) {
             cap(c, body, side * .7, 2.85 + low, .55, side * .95, 2.0 + low, .95, .32);
@@ -231,6 +235,34 @@ public final class TeacherFx {
             double a = k * 1.3 + t.getId(), r = 5 + (k % 2) * 3;
             FR.at(Math.cos(a) * r, .03, Math.sin(a) * r, A);
             Impacts.ring(A[0], A[1], A[2], (.6 + .25 * k) * S, .45 * S, Materials.darken(l.body(), .4f), .5f, c.glow());
+        }
+    }
+
+    /** Igneel's own details: dark-tipped scales, the old scar across his chest, and fire glowing in his throat. */
+    private static void igneel(FxCanvas c, Look l, Material[] pal, double[][] neck, double low, double breathe, boolean sleep,
+                               double age) {
+        Material tips = PALETTES.computeIfAbsent("fire_tips", k -> new Material[] {new Material("igneel_tips",
+                Materials.Tile.SCALES, 0x5A0E08, 0x2A0604, 0xFFF4D0, 1f, .03f)})[0];
+        Material scar = PALETTES.computeIfAbsent("fire_scar", k -> new Material[] {new Material("igneel_scar",
+                Materials.Tile.WHITE, 0xF6E2C4, 0xC9A98A, 0xFFF4D0, 1f, .015f)})[0];
+        // Dark scale tips on the shoulders, elbows, haunches and down the jaw line.
+        for (int side = -1; side <= 1; side += 2) {
+            for (int k = 0; k < 3; k++) {
+                spike(c, tips, side * (.85 + k * .08), 3.1 + low - k * .2, .25 - k * .15, side * .6, 1, -.6, .4 - k * .06, .09);
+                spike(c, tips, side * 1.05, 2.05 + low - k * .12, .95 - k * .12, side * .8, .3, -.9, .32, .07);
+                spike(c, tips, side * (1.35 + k * .05), 1.5 + low - k * .18, -.5 - k * .2, side, .5, -.5, .36, .08);
+            }
+        }
+        // The scar: a pale slash across the chest, from his right shoulder down to the belly.
+        cap(c, scar, -.55, 3.35 + low + breathe, 1.08, .45, 2.65 + low + breathe, 1.12, .055);
+        cap(c, scar, -.2, 3.15 + low + breathe, 1.12, .15, 3.25 + low + breathe, 1.15, .04);
+        if (sleep) return;
+        // Fire in the throat, breathing with him.
+        float pulse = (float) (.45 + .35 * Math.max(0, Math.sin(age * .3)));
+        for (int k = 1; k < neck.length - 1; k++) {
+            FR.at(neck[k][0], neck[k][1] - .05, neck[k][2] + .32, A);
+            POSE.origin(A[0], A[1], A[2]).scale((.22 - k * .02) * S);
+            MeshFx.glow(BALL, POSE, Materials.argb(pulse * (.5f + k * .12f), 0xFF8A2A), c.glow());
         }
     }
 
