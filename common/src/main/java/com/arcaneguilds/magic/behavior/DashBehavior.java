@@ -25,6 +25,18 @@ public final class DashBehavior implements SpellBehavior {
         Vec3 a = ctx.eye(), dir = ctx.look(), flat = ctx.flatDir();
         Vec3 end = ctx.lane(a, a.add(dir.scale(range)));
 
+        double rushSpeed = b.num("rush_speed", 0.0);
+        if (rushSpeed > 0) {
+            // Step 2.18 (playtest: High Speed felt like Teleport): run the path over a few ticks, building momentum.
+            Vec3 start = ctx.caster().getEyePosition().add(0, -0.45, 0);
+            LivingEntity first = pierce ? null : ctx.firstIn(a, end, width);
+            Vec3 to = first != null ? first.getBoundingBox().getCenter() : start.add(flat.scale(Math.min(range, a.distanceTo(end))));
+            ctx.fx("strike", start, to, fxTicks, pierce ? width : 1);
+            ctx.rushCaster(flat, Math.min(range, a.distanceTo(end)), rushSpeed, width, pierce,
+                    b.num("stop_offset", 1.3), kb, launchY, b.integer("momentum_ticks", 0));
+            return true;
+        }
+
         if (pierce) {
             var hits = ctx.nearest(ctx.targets(a, end, width));
             Vec3 start = ctx.caster().getEyePosition().add(0, -0.45, 0);

@@ -30,6 +30,14 @@ public final class ClientEvents {
                 "key.categories.arcaneguilds");
     }
 
+    /** Step 2.18: the short V hint for a movement form ("run", "blink", "stop"). */
+    static String travelVerb(String title, boolean held) {
+        if (held) return "stop";
+        String t = title.toLowerCase(java.util.Locale.ROOT);
+        return t.contains("blink") ? "blink" : t.contains("lightning") ? "bolt" : t.contains("wind") ? "ride"
+                : t.contains("bird") ? "wings" : t.contains("giant") ? "giant" : "run";
+    }
+
     static String glyph(KeyMapping key) {
         return key.getTranslatedKeyMessage().getString();
     }
@@ -261,6 +269,11 @@ public final class ClientEvents {
             // Step 2.14 (Evan's pick 4): with items on the shelf, say which key draws them.
             if (line.length() > 0 && hasItems(s))
                 actionHints.append(actionHints.length() > 0 ? "  ·  " : "").append(glyph(ITEM)).append(": items");
+            // Step 2.18: the movement form on V, named by what it does.
+            String travelTitle = s.getString("travel_title");
+            if (line.length() > 0 && !travelTitle.isEmpty() && s.getString("in_form").isEmpty())
+                actionHints.append(actionHints.length() > 0 ? "  ·  " : "").append(glyph(EXIT)).append(": ")
+                        .append(travelVerb(travelTitle, !s.getString("travel").isEmpty()));
             if (line.length() > 0) action = line.toString();
         }
         int cd = Math.max(cds[0], cds[1]);
@@ -277,6 +290,9 @@ public final class ClientEvents {
                 // Step 2.14: a drawn Arsenal item names itself.
                 : school != null && !s.getString("item_title").isEmpty()
                         ? net.minecraft.network.chat.Component.literal(s.getString("item_title"))
+                // Step 2.18: a held movement form names itself while it is up.
+                : school != null && !s.getString("travel").isEmpty()
+                        ? net.minecraft.network.chat.Component.literal(s.getString("travel_title"))
                 : inSatanSoul ? net.minecraft.network.chat.Component.literal("Satan Soul")
                 : school == null ? net.minecraft.network.chat.Component.literal("Unbound mage")
                         : school.title())

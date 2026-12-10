@@ -504,6 +504,13 @@ public final class ModNetwork {
         t.putBoolean("either", first != null && first.equals(Casting.slotDef(p, d, 2)));
         var heldForm = Casting.heldForm(p);
         t.putString("in_form", heldForm == null ? "" : heldForm.id());
+        // Step 2.18: the movement form (V) this magic has, and the one held now, for the HUD and wings.
+        var travel = com.arcaneguilds.magic.TravelModes.activeMode(p);
+        var travelOwn = com.arcaneguilds.magic.TravelModes.modeFor(d.schoolId());
+        t.putString("travel", travel == null ? "" : travel.kind().name().toLowerCase(java.util.Locale.ROOT));
+        t.putString("travel_title", travelOwn == null ? "" : travelOwn.title());
+        t.putFloat("travel_drain", travel == null ? 0f : travel.drainPerSec());
+        t.putInt("travel_cd", com.arcaneguilds.magic.TravelModes.cooldown(p));
         // Step 2.11: the full form's Mana drain per second, for the HUD's time-left bar.
         t.putFloat("form_drain", heldForm == null ? 0f
                 : (float) heldForm.behavior().num("drain_per_sec", Casting.FORM_DRAIN));

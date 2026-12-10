@@ -1,26 +1,24 @@
-# HANDOFF: step 2.17 stats overhaul
+# HANDOFF: step 2.18 High Speed vs Teleport split, movement forms
 
-Branch: `magic/step-2.17-stats`, from `magic/step-2.16-rookie-balance` (which holds 2.15 and 2.14; PRs 71 and 72 are not merged yet). Agent: Claude.
+Branch: `magic/step-2.18-speed-split`, from `magic/step-2.17-stats` (PR 74), which sits on 2.16 (PR 73), 2.15 (PR 72) and 2.14 (PR 71). None merged yet. Agent: Claude.
 
-Phase 2 ends after step 2.18 (Evan, Dec 10 05:15 UTC). 2.16 rookie balance, 2.17 stats overhaul, 2.18 High Speed vs Teleport split and movement forms. Then one release.
+Phase 2 ends with this step (Evan, Dec 10 05:15 UTC); then one release (bump mod_version, README line, BuildCheck.PROTOCOL to 12). Ask Evan first.
 
-## Ask (Evan, Dec 10 03:43-04:57 UTC)
-- Stats must be felt in the character's experience, not tiny.
-- Level and stat growth curves must be steeper.
-- A school's stats reflect its role: speed magics are naturally fast.
+## Ask (Evan + Brad playtest, Dec 10 04:59-05:01 UTC, approved as listed)
+- Teleport and High Speed felt the same. High Speed = sustained speed, rushes, combos. Teleport = instant reposition, swap, drop.
+- Movement forms: High Speed run x2, Teleport blink ~8 blocks a tap, Titan Giant, Lightning travel, Wind ride, Animal Soul bird flight.
 
 ## Built
-- XP: total XP to a level is `L^3.5 / 63 x (1 + 0.2 x prestige)` (`XpCurve.EXPONENT`, `progression.json` `xp_divisor` 63). Lv10 stays ~50 XP, Lv50 ~14k, Lv100 ~159k (about 3x slower at S).
-- Points: every mage starts with 80 school-weighted points at Level 1 (`Stats.BASE_POINTS`). Each level then gives 4 at rank D, 6 at C, 8 at B, 10 at A, 12 at S (`Stats.pointsAtLevel`, `RANK_POINT_STEP`). 754 points at Lv100.
-- Bigger effects per point (`stats.json` / `StatsConfig.DEFAULT`): Strength 0.8%, Health +2 HP (cap 600), Defense 0.4% (soft cap 100 points, max 65%), Ethernano +2 Mana (cap 600), Magic Power 0.6%, Focus regen 1.5% / windup 0.4% (max 30%), Speed 0.3% (max +40%).
-- Result at Level 1: High Speed runs ~8% faster, Earth starts with ~10% less damage taken.
-- `CommonEvents.login` recomputes auto stats, so mages saved before 2.17 get the new numbers. Manual (Prestige III) allocations are kept.
-- `Progression.applyProgress` grants manual points with the rank-based rate.
+- High Speed runs its path: dash moves with `rush_speed` (2.5 blocks a tick) travel over several ticks (`Casting.Rush`, `rushStep`) and hit what the body passes, instead of teleporting. `momentum_ticks` (60): every hit steps Speed up (I, II, III max, `MOMENTUM_MAX_AMP`). Falcon Heavenward, Rush and Kick Barrage use both.
+- Teleport stays instant. Direct Line: Recall no longer gives Speed (speed is High Speed's thing).
+- `TravelModes`: V takes the movement form when the magic has no full transformation (`Casting.transform`).
+  - Held, drain Mana each second, V again lets go: High Speed: Run (x2 speed), Wind Ride (+40% speed, Jump Boost II, Slow Falling), Animal Soul: Bird (Satan Soul's wings via `Wings.active`), Giant (Titan, 2.5x size, +25% speed, +1 step height).
+  - Taps with a short cooldown: Teleport: Blink (8 blocks where you look, 4 Mana), Lightning Travel (14 blocks level, 7 Mana).
+  - State sync `travel`, `travel_title`, `travel_drain`, `travel_cd`. Side HUD title shows the held form; the hint line shows "V: run/blink/...".
+- Open question on a card to Evan: unlock at Level 1 (built) or Prestige I.
 
 ## Tests
-- JUnit `StatsTest`, `ProgressionTest` updated to the new numbers.
-- GameTests run with no base points (`Stats.overrideBasePointsForTests(0)` in `MagicTrainingTests.survivalPlayer`), because they measure exact damage, Mana and HP from a bare mage. `Step24Tests` updated to the new per-point numbers.
-- New GameTest `Step217Tests.schoolBaseStatsAreFeltFromLevelOne` turns base points on around its binds and checks High Speed speed, Earth HP and Defense, and max Mana at Level 1.
+- GameTest `Step218Tests`: the rush takes several ticks, momentum after a hit, Run doubles speed and drains Mana, blink/lightning distances and cooldown, Wind/Giant/Bird forms.
 
 ## Next
-- CI on this branch. Then step 2.18 (High Speed vs Teleport split, movement forms; plan in project memory phase2-progress).
+- CI. Evan's picks from the step recommendations. Then merges 71 -> 74 + this, and the Phase 2 release, each with Evan's yes.

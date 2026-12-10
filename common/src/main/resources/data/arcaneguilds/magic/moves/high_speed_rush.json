@@ -20,7 +20,9 @@
     "width": 1.0,
     "knockback": 0.25,
     "launch_y": 0.12,
-    "duration_ticks": 14
+    "duration_ticks": 14,
+    "rush_speed": 2.5,
+    "momentum_ticks": 60
   },
   "fx": {
     "preset": "arcaneguilds:high_speed_rush",

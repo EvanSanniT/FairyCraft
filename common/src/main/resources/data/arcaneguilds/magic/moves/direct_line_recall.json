@@ -16,8 +16,7 @@
   "max_targets": 0,
   "behavior": {
     "type": "arcaneguilds:blink",
-    "kind": "back",
-    "self_effects": "speed:20:0"
+    "kind": "back"
   },
   "fx": {
     "preset": "arcaneguilds:direct_line_rescue",

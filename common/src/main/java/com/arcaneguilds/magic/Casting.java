@@ -510,6 +510,29 @@ public final class Casting {
         p.displayClientMessage(Component.literal(msg), true);
     }
 
+    /** Step 2.18: the action-bar hint, for {@link TravelModes}. */
+    static void hintPublic(ServerPlayer p, String msg) {
+        hint(p, msg);
+    }
+
+    /** Step 2.18: whether a solid magic wall (not the mage's own) stands between two points. */
+    static boolean wallBetween(ServerPlayer p, Vec3 a, Vec3 b) {
+        return wallHit(p, a, b) != null;
+    }
+
+    /**
+     * Step 2.18: movement-form effects shown to everyone near, drawn with the school's first starter: a streak for
+     * a tap (blink, lightning travel), a burst at the feet when a held form starts.
+     */
+    static void travelFx(ServerPlayer p, TravelModes.Mode mode, Vec3 from, Vec3 to) {
+        var school = MagicKits.active().schools().get(state(p).schoolId());
+        if (school == null || school.starterMoves().isEmpty()) return;
+        MoveDef look = MagicKits.def(school.starterMoves().get(0));
+        if (look == null) return;
+        if (mode.kind().held()) fx(p, look, "hit", from.add(0, .1, 0), from.add(0, 1.1, 0), 12, 1.6);
+        else fx(p, look, "strike", from.add(0, 1, 0), to.add(0, 1, 0), 10, 1);
+    }
+
     private static void fizzle(ServerPlayer p, MoveDef m) {
         long time = now(p);
         Long last = fizzled.get(p);
@@ -679,6 +702,8 @@ public final class Casting {
         var catalog = MagicKits.active();
         MoveDef form = FormSlots.equipped(catalog, d);
         if (form == null) {
+            // Step 2.18: a magic with no full transformation takes its movement form with V instead.
+            if (TravelModes.use(p, d)) return;
             var school = catalog.schools().get(d.schoolId());
             if (school != null && !school.fullForms().isEmpty())
                 hint(p, "Full transformations open at Prestige I.");
@@ -1028,6 +1053,15 @@ public final class Casting {
         @Override public void dashCaster(Vec3 flat, double reach) { Casting.dash(p, flat, reach); }
 
         @Override
+        public void rushCaster(Vec3 flat, double reach, double perTick, double width, boolean pierce,
+                               double stopOffset, double knockback, double launchY, int momentumTicks) {
+            var r = new Rush(m, flat, reach, Math.max(.5, perTick), width, pierce, stopOffset, knockback, launchY,
+                    momentumTicks, com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p));
+            rushes.put(p.getUUID(), r);
+            if (rushStep(p, r)) rushes.remove(p.getUUID());
+        }
+
+        @Override
         public boolean teleportEntitySafe(LivingEntity entity, Vec3 dest) {
             BlockPos pos = BlockPos.containing(dest);
             if (!p.level().getWorldBorder().isWithinBounds(pos)) return false;
@@ -1150,6 +1184,85 @@ public final class Casting {
                 .min(Comparator.comparingDouble(e -> e.distanceToSqr(a)))
                 .orElse(null);
     }
+
+    /** Step 2.18: a High Speed run in progress (see {@link BehaviorContext#rushCaster}). */
+    private static final class Rush {
+        final MoveDef move;
+        final Vec3 flat;
+        final double perTick, width, stopOffset, knockback, launchY;
+        final boolean pierce;
+        final int momentumTicks;
+        final float spellMult;
+        final Set<LivingEntity> struck = new HashSet<>();
+        double left;
+
+        Rush(MoveDef move, Vec3 flat, double reach, double perTick, double width, boolean pierce, double stopOffset,
+             double knockback, double launchY, int momentumTicks, float spellMult) {
+            this.move = move;
+            this.flat = flat;
+            this.left = reach;
+            this.perTick = perTick;
+            this.width = width;
+            this.pierce = pierce;
+            this.stopOffset = stopOffset;
+            this.knockback = knockback;
+            this.launchY = launchY;
+            this.momentumTicks = momentumTicks;
+            this.spellMult = spellMult;
+        }
+    }
+
+    private static final Map<UUID, Rush> rushes = new HashMap<>();
+
+    /** Step 2.18: whether this mage is mid-run (High Speed), for tests and the pose. */
+    public static boolean rushing(ServerPlayer p) {
+        return rushes.containsKey(p.getUUID());
+    }
+
+    /** One tick of a run. Returns true when it is over. */
+    private static boolean rushStep(ServerPlayer p, Rush r) {
+        if (!p.isAlive() || isPinned(p) || r.left <= 1e-3) return true;
+        double step = Math.min(r.perTick, r.left);
+        Vec3 eye = p.getEyePosition();
+        if (!r.pierce) {
+            LivingEntity first = firstIn(p, eye, eye.add(r.flat.scale(step + r.stopOffset)), r.width);
+            if (first != null && enemy(p, first)) {
+                double gap = Math.sqrt(p.distanceToSqr(first));
+                dash(p, r.flat, Math.max(0, Math.min(step, gap - r.stopOffset)));
+                if (hit(p, r.move, first, (float) r.move.damage(), r.spellMult)) rushHit(p, r, first);
+                return true;
+            }
+        }
+        Vec3 before = p.position();
+        dash(p, r.flat, step);
+        double moved = p.position().distanceTo(before);
+        r.left -= step;
+        if (r.pierce) {
+            Vec3 a = before.add(0, p.getEyeHeight() - .45, 0), b = p.position().add(0, p.getEyeHeight() - .45, 0);
+            for (var e : targets(p, a, b.add(r.flat.scale(.6)), r.width)) {
+                if (!r.struck.add(e)) continue;
+                if (hit(p, r.move, e, (float) r.move.damage(), r.spellMult)) rushHit(p, r, e);
+            }
+        }
+        p.resetFallDistance();
+        return moved < step - .05 || r.left <= 1e-3;
+    }
+
+    private static void rushHit(ServerPlayer p, Rush r, LivingEntity e) {
+        if (r.knockback > 0 || r.launchY > 0) {
+            e.push(r.flat.x * r.knockback, r.launchY, r.flat.z * r.knockback);
+            e.hurtMarked = true;
+        }
+        if (r.momentumTicks > 0) {
+            // Momentum: every hit steps the mage's Speed up (I, II, then III) and keeps it going.
+            var now = p.getEffect(MobEffects.MOVEMENT_SPEED);
+            int amp = now == null ? 0 : Math.min(MOMENTUM_MAX_AMP, now.getAmplifier() + 1);
+            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, r.momentumTicks, amp, false, false, true));
+        }
+    }
+
+    /** Step 2.18: High Speed momentum tops out at Speed III. */
+    public static final int MOMENTUM_MAX_AMP = 2;
 
     private static void dash(ServerPlayer p, Vec3 flat, double reach) {
         Vec3 from = p.position(), to = from;
@@ -1527,6 +1640,9 @@ public final class Casting {
             clear(p);
             return;
         }
+        TravelModes.tick(p);
+        var rush = rushes.get(p.getUUID());
+        if (rush != null && rushStep(p, rush)) rushes.remove(p.getUUID());
         var f = forms.get(p);
         if (f != null && time >= f.until) endForm(p);
         else if (f != null && f.until == Long.MAX_VALUE) {
@@ -1926,6 +2042,8 @@ public final class Casting {
         var oldAura = auras.remove(p);
         if (oldAura != null) fx(p, oldAura.move, "end", p.position(), p.position(), 2, 1);
         endForm(p);
+        TravelModes.clear(p);
+        rushes.remove(p.getUUID());
         var g = guards.get(p);
         if (g != null) endGuard(p, g);
         casters.remove(p.getUUID());

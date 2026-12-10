@@ -95,6 +95,16 @@ public interface BehaviorContext {
 
     void dashCaster(Vec3 flatDir, double reach);
 
+    /**
+     * Step 2.18: High Speed runs the path instead of blinking it. The caster travels {@code perTick} blocks a tick
+     * until {@code reach}, a wall or (without {@code pierce}) the first enemy, hitting what the body passes. Each
+     * hit adds a step of Speed (momentum) for {@code momentumTicks}, up to Speed III.
+     */
+    default void rushCaster(Vec3 flatDir, double reach, double perTick, double width, boolean pierce,
+                            double stopOffset, double knockback, double launchY, int momentumTicks) {
+        dashCaster(flatDir, reach);
+    }
+
     boolean teleportEntitySafe(LivingEntity entity, Vec3 dest);
 
     void clearPins(LivingEntity entity);
