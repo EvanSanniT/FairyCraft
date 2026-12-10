@@ -188,6 +188,20 @@ final class AutoBench {
 
     private static void plan() {
         Path root = root();
+        // Step 3.2: the Lost Magic teachers, and all seven dragons.
+        jobs.add(new Job("teachers", "teachers", () -> LookBench.show(LookScenes.Scene.TEACHERS, root.resolve("teachers"))));
+        for (String el : java.util.List.of("fire", "iron", "sky", "white", "shadow", "lightning", "poison")) {
+            jobs.add(new Job("dragon-" + el, "dragon", () -> {
+                LookScenes.dragonElement = el;
+                LookScenes.dragonState = 1;
+                LookBench.show(LookScenes.Scene.DRAGONS, root.resolve("dragon-" + el));
+            }));
+        }
+        jobs.add(new Job("dragon-asleep", "dragon", () -> {
+            LookScenes.dragonElement = "iron";
+            LookScenes.dragonState = 0;
+            LookBench.show(LookScenes.Scene.DRAGONS, root.resolve("dragon-asleep"));
+        }));
         jobs.add(new Job("lance-hero", "hero", () -> LookBench.show(LookScenes.Scene.LANCE, root.resolve("lance-hero"))));
         jobs.add(new Job("lance-side", "side", () -> LookBench.show(LookScenes.Scene.LANCE, root.resolve("lance-side"))));
         jobs.add(new Job("lance-caster", "caster", () -> LookBench.show(LookScenes.Scene.LANCE, root.resolve("lance-caster"))));
@@ -726,6 +740,8 @@ final class AutoBench {
                     case "forms" -> tp(o.add(.25, .1, -3.0), o.add(0, -.5, 1.5));
                     case "forms-crowd" -> tp(o.add(.25, .3, -4.2), o.add(0, -.2, 1.5));
                     case "travel" -> tp(o.add(0, 1.9, -1.6), o.add(0, .7, 4.5));
+                    case "teachers" -> tp(o.add(0, 1.8, 1), o.add(0, 1.6, 6));
+                    case "dragon" -> tp(o.add(-5, 5, -5), o.add(0, 4.5, 16));
                     case "forms-side" -> tp(o.add(7, .5, 8.5), o.add(0, -.1, 1.5));
                     case "poses" -> tp(o.add(0, 1.6, -2.5), o.add(0, 1.3, 6));
                     case "front" -> tp(o.add(0, 1.4, -1.5), o.add(0, 1.2, 4));

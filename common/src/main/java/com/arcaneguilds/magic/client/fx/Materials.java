@@ -15,7 +15,9 @@ public final class Materials {
 
     /** Tiles of the material sheet, in sheet order (8 per row). */
     public enum Tile {
-        WHITE, FLARE, ICE, WATER, FLAME, WIND, LIGHTNING, EARTH, STEEL, CARD, GUN, FUR, IRON, DEMON, RUNE;
+        WHITE, FLARE, ICE, WATER, FLAME, WIND, LIGHTNING, EARTH, STEEL, CARD, GUN, FUR, IRON, DEMON, RUNE,
+        /** Step 3.2 dragon skins. */
+        SCALES, MEMBRANE, FEATHERS, PLATES, BELLY;
 
         public static final int COLUMNS = 8, ROWS = 4, SIZE = 16;
         // Half a texel inside the tile so nearest sampling never bleeds into the neighbour.

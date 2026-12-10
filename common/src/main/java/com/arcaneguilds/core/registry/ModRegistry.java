@@ -158,8 +158,8 @@ public final class ModRegistry {
                             new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
     // ---- Step 3.2: Lost Magic teachers and their items ----
     public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.magic.LostTeacher>>
-            DRAGON_TEACHER = teacher("dragon_teacher", 2.2f, 2.4f),
-            SHRINE_KEEPER = teacher("shrine_keeper", 0.8f, 2.2f),
+            DRAGON_TEACHER = teacher("dragon_teacher", 4.0f, 7.0f),
+            SHRINE_KEEPER = teacher("shrine_keeper", 1.0f, 3.4f),
             MIRROR_DEMON = teacher("mirror_demon", 0.6f, 1.8f);
 
     private static Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.magic.LostTeacher>> teacher(

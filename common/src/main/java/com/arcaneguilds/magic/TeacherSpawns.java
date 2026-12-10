@@ -51,7 +51,7 @@ public final class TeacherSpawns {
             ServerPlayer p = players.get(rng.nextInt(players.size()));
             if (!LostSources.hasFlag(p, s.locked()) || p.isSpectator()) continue;
             if (rng.nextDouble() >= s.spawn().chunkChance() * AREA_CHUNKS) continue;
-            var pos = place(level, p.blockPosition(), s.spawn());
+            var pos = place(level, p.blockPosition(), s.spawn(), s.kind().equals("dragon"));
             if (pos == null) continue;
             spawn(level, pos, s);
             return; // at most one a cycle
@@ -74,7 +74,7 @@ public final class TeacherSpawns {
     }
 
     /** An existing air pocket 32-96 blocks from {@code near}, or null. Never changes a block. */
-    public static BlockPos place(ServerLevel level, BlockPos near, LostSources.Spawn spawn) {
+    public static BlockPos place(ServerLevel level, BlockPos near, LostSources.Spawn spawn, boolean big) {
         var rng = level.getRandom();
         for (int attempt = 0; attempt < 24; attempt++) {
             double a = rng.nextDouble() * Math.PI * 2, r = 32 + rng.nextDouble() * 64;
@@ -84,12 +84,12 @@ public final class TeacherSpawns {
             if (spawn.where().equals("peak")) {
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 var pos = new BlockPos(x, y, z);
-                if (y >= spawn.minY() && roomy(level, pos, false)) found = pos;
+                if (y >= spawn.minY() && roomy(level, pos, false, big)) found = pos;
             } else {
                 int top = Math.min(spawn.maxY(), level.getMaxBuildHeight() - 4);
                 for (int y = top; y > level.getMinBuildHeight() + 6 && found == null; y--) {
                     var pos = new BlockPos(x, y, z);
-                    if (roomy(level, pos, true)) found = pos;
+                    if (roomy(level, pos, true, big)) found = pos;
                 }
             }
             if (found != null && !nearHome(level, found)) return found;
@@ -97,13 +97,14 @@ public final class TeacherSpawns {
         return null;
     }
 
-    /** Solid floor and a 3x3x3 pocket of air (the dragon is big); caves must be out of the sky. */
-    static boolean roomy(ServerLevel level, BlockPos feet, boolean underground) {
+    /** Solid floor and a pocket of air (5x7x5 for a dragon, 3x4x3 otherwise); caves must be out of the sky. */
+    static boolean roomy(ServerLevel level, BlockPos feet, boolean underground, boolean big) {
+        int r = big ? 2 : 1, h = big ? 7 : 4;
         if (!level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), net.minecraft.core.Direction.UP)) return false;
         if (underground && level.canSeeSky(feet)) return false;
-        for (int dx = -1; dx <= 1; dx++)
-            for (int dz = -1; dz <= 1; dz++)
-                for (int dy = 0; dy < 3; dy++) {
+        for (int dx = -r; dx <= r; dx++)
+            for (int dz = -r; dz <= r; dz++)
+                for (int dy = 0; dy < h; dy++) {
                     var p = feet.offset(dx, dy, dz);
                     if (!level.getBlockState(p).isAir() || !level.getFluidState(p).isEmpty()) return false;
                 }
