@@ -111,8 +111,9 @@ public class LedgerTests {
                     h.assertTrue(
                             h.getLevel().getBlockState(feet.below()).is(Blocks.STONE),
                             "Floor preserved");
-                    // Evan (Dec 10): no spell ever hurts its own caster (Aquarius used to splash Lucy).
-                    h.assertTrue(p.getHealth() >= casterHp,
+                    // Evan (Dec 10): no spell hurts its own caster, except Aquarius's splash (self_damage)
+                    // until the move reaches Level 5.
+                    h.assertTrue(m.behavior().num("self_damage", 0) > 0 || p.getHealth() >= casterHp,
                             id + " hurt its own caster: " + casterHp + " -> " + p.getHealth());
                     h.succeed();
                 });

@@ -553,7 +553,7 @@ final class AutoBench {
         st.put("uses", uses);
         for (int i = 1; i <= 4; i++) {
             String id = i <= active.size() ? active.get(i - 1) : "";
-            st.putInt("stars" + i, com.arcaneguilds.magic.progress.Mastery.stars(uses.getInt(id)));
+            st.putInt("lvl" + i, com.arcaneguilds.magic.progress.Mastery.level(uses.getInt(id)));
         }
         var ars = new net.minecraft.nbt.CompoundTag();
         ars.putInt("capacity", com.arcaneguilds.magic.ArsenalRules.capacity(st.getInt("level"), st.getInt("prestige")));

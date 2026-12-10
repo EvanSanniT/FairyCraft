@@ -16,6 +16,11 @@ public final class SummonBehavior implements SpellBehavior {
         return KnownBehaviors.SUMMON;
     }
 
+    /** Pure rule: a wave with {@code self_damage} splashes its caster until the move is mastered (Level 5). */
+    public static boolean splashesCaster(double selfDamage, int moveLevel) {
+        return selfDamage > 0 && moveLevel < com.arcaneguilds.magic.progress.Mastery.MAX_LEVEL;
+    }
+
     @Override
     public boolean execute(BehaviorContext ctx) {
         BehaviorDef b = ctx.params();
@@ -26,13 +31,19 @@ public final class SummonBehavior implements SpellBehavior {
             int duration = b.integer("duration_ticks", 22);
             double kb = b.num("knockback", 0.65);
             double vp = b.num("vertical_push", 0.25);
+            double selfDmg = b.num("self_damage", 0.0);
             ctx.fx("strike", spot, spot.add(flat), duration, radius);
             for (var e : ctx.blast(spot.add(0, 0.9, 0), radius, ctx.move().damage(), List.of())) {
                 Vec3 away = e.position().subtract(ctx.caster().position());
                 Vec3 push = away.lengthSqr() < 1e-4 ? flat : away.normalize();
                 e.push(push.x * kb, vp, push.z * kb);
             }
-            // Evan (Dec 10): the wave never splashes its own caster (no canon self-hit).
+            // Aquarius's temper (Evan, Dec 10: "that's funny, leave it in"): the wave splashes its caster
+            // too, until the move reaches Level 5.
+            int level = com.arcaneguilds.magic.progress.Mastery.level(
+                    com.arcaneguilds.core.platform.PlayerStore.INSTANCE.magic(ctx.caster()), ctx.move());
+            if (splashesCaster(selfDmg, level))
+                ctx.caster().hurt(ctx.caster().damageSources().magic(), (float) selfDmg);
             return true;
         }
 

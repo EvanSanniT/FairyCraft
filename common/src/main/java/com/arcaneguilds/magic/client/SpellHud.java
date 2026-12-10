@@ -20,8 +20,8 @@ final class SpellHud {
 
     static final int SLOT = 22, GAP = 2, SEAL_TILE = 128, SEAL_SHEET_W = 1024, SEAL_SHEET_H = 2048;
     private static long failUntil, flashUntil;
-    /** Step 2.7: mastery stars of the slot being drawn (0-5), shown as gold pips along its bottom-left. */
-    private static int slotStars;
+    /** Step 2.11: the move level (1-5) of the slot being drawn, shown bottom-left from Level 2. */
+    private static int slotLevel = 1;
 
     static void fail() {
         var mc = Minecraft.getInstance();
@@ -85,7 +85,7 @@ final class SpellHud {
                     g.fill(sx + SLOT, y, sx + SLOT + 2, y + SLOT, gold);
                 }
                 flashUntil = flashes[i];
-                slotStars = ClientPayloads.state.getInt("stars" + (i + 1));
+                slotLevel = Math.max(1, ClientPayloads.state.getInt("lvl" + (i + 1)));
                 slot(g, sx, y, slots[i], usable[i] && cooldowns[i] <= 0, cooldowns[i], totals[i], costs[i], fx,
                         keys[i], now);
             }
@@ -197,12 +197,16 @@ final class SpellHud {
         g.drawString(font, cost, SLOT * 2 - 3 - font.width(cost), SLOT * 2 - 10, 0xFFA6E5EC, true);
         g.drawString(font, key, 3, 3, active ? 0xFFF3E8CC : 0xFF8A8296, true);
         pose.popPose();
-        // Step 2.8: up to five pips, 3 px apart, on one dark strip.
-        int pips = Math.min(com.arcaneguilds.magic.progress.Mastery.MAX_STARS, slotStars);
-        if (pips > 0) {
-            int py = y + SLOT - 5;
-            g.fill(x + 2, py - 1, x + 3 + pips * 3, py + 3, 0xFF3A2410);
-            for (int s = 0; s < pips; s++) g.fill(x + 3 + s * 3, py, x + 5 + s * 3, py + 2, 0xFFFFD24A);
+        // Step 2.11: the move's level (Lv 2-5) bottom left, gold at Level 5; nothing at Level 1.
+        if (slotLevel > 1) {
+            pose.pushPose();
+            pose.translate(x, y, 0);
+            pose.scale(.5f, .5f, 1);
+            String lv = "Lv" + slotLevel;
+            boolean max = slotLevel >= com.arcaneguilds.magic.progress.Mastery.MAX_LEVEL;
+            g.fill(2, SLOT * 2 - 11, 5 + font.width(lv), SLOT * 2 - 1, 0xC03A2410);
+            g.drawString(font, lv, 4, SLOT * 2 - 10, max ? 0xFFFFD24A : 0xFFF3E8CC, true);
+            pose.popPose();
         }
     }
 

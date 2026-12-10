@@ -526,16 +526,14 @@ public final class PlayerMenuScreen extends Screen {
                     : m.signature() ? "Signature" : MagicChoiceScreen.role(m);
             g.drawString(font, MenuLayout.fit(name, cw - 16 - font.width(badge) - 6, font::width), kx + 8, ky + 3, INK, false);
             g.drawString(font, badge, kx + cw - 5 - font.width(badge), ky + 3, inSlot >= 0 ? accent : MUTED, false);
-            // Step 2.7 mastery: stars, the cost they lower, and uses to the next star in the tooltip.
+            // Step 2.11 mastery: the move's level (1-5), the cost it lowers, and uses to the next level in the tooltip.
             int uses = state().getCompound("uses").getInt(m.id());
-            int stars = com.arcaneguilds.magic.progress.Mastery.stars(uses);
-            String line = meta(m, com.arcaneguilds.magic.progress.Mastery.cost(m.cost(), stars));
-            int starW = 0;
-            if (stars > 0) {
-                String marks = com.arcaneguilds.magic.progress.Mastery.marks(stars);
-                g.drawString(font, marks, kx + 8, ky + 13, 0xffb8860b, false);
-                starW = font.width(marks) + 4;
-            }
+            int level = com.arcaneguilds.magic.progress.Mastery.level(uses);
+            String line = meta(m, com.arcaneguilds.magic.progress.Mastery.cost(m.cost(), level));
+            String marks = com.arcaneguilds.magic.progress.Mastery.label(level);
+            g.drawString(font, marks, kx + 8, ky + 13,
+                    level >= com.arcaneguilds.magic.progress.Mastery.MAX_LEVEL ? 0xffb8860b : level > 1 ? accent : MUTED, false);
+            int starW = font.width(marks) + 4;
             // Step 2.8 (Evan's pick 5): the move this one grows into, with a bar to the growing star.
             String child = growChild(m, known);
             int arrowW = 0;
@@ -544,8 +542,8 @@ public final class PlayerMenuScreen extends Screen {
                 arrow = MenuLayout.fit(arrow, Math.max(30, (cw - 14 - starW) / 2), font::width);
                 arrowW = font.width(arrow) + 6;
                 g.drawString(font, arrow, kx + cw - 5 - font.width(arrow), ky + 13, accent, false);
-                int need = com.arcaneguilds.magic.progress.Mastery.STAR_USES[
-                        com.arcaneguilds.magic.MoveGrowth.growsAt(MagicKits.active(), m.id()) - 1];
+                int need = com.arcaneguilds.magic.progress.Mastery.usesFor(
+                        com.arcaneguilds.magic.MoveGrowth.growsAt(MagicKits.active(), m.id()));
                 int bx0 = kx + 8, bx1 = kx + cw - 5;
                 g.fill(bx0, ky + ch - 3, bx1, ky + ch - 2, 0xffc9ad7c);
                 g.fill(bx0, ky + ch - 3, bx0 + (int) ((bx1 - bx0) * Math.min(1.0, uses / (double) need)), ky + ch - 2, accent);
@@ -554,7 +552,7 @@ public final class PlayerMenuScreen extends Screen {
             int next = com.arcaneguilds.magic.progress.Mastery.toNext(uses);
             String grow = growHint(m, uses, child);
             if (hover) tip = Component.literal(name + ": " + line + " · " + uses + (uses == 1 ? " use" : " uses")
-                    + (next > 0 ? ", " + next + " to the next star" : ", fully mastered") + (grow.isEmpty() ? "" : " · " + grow)
+                    + (next > 0 ? ", " + next + " to Lv " + (level + 1) : ", fully mastered") + (grow.isEmpty() ? "" : " · " + grow)
                     + (onlyIn == null ? "" : " · Only works in " + onlyIn));
             final String id = m.id();
             if (editing == null && onlyIn != null) continue; // set it in its form's loadout
@@ -610,12 +608,12 @@ public final class PlayerMenuScreen extends Screen {
         return null;
     }
 
-    /** "Grows into Lance at ★★ (150 uses to go)" for the tooltip, or "" when nothing is left to grow. */
+    /** "Grows into Lance at Lv 2 (50 uses to go)" for the tooltip, or "" when nothing is left to grow. */
     private static String growHint(MoveDef m, int uses, String child) {
         if (child == null) return "";
         int at = com.arcaneguilds.magic.MoveGrowth.growsAt(MagicKits.active(), m.id());
-        int left = Math.max(0, com.arcaneguilds.magic.progress.Mastery.STAR_USES[at - 1] - uses);
-        return "Grows into " + child + " at " + com.arcaneguilds.magic.progress.Mastery.marks(at)
+        int left = Math.max(0, com.arcaneguilds.magic.progress.Mastery.usesFor(at) - uses);
+        return "Grows into " + child + " at " + com.arcaneguilds.magic.progress.Mastery.label(at)
                 + (left > 0 ? " (" + left + (left == 1 ? " use" : " uses") + " to go)" : "");
     }
 

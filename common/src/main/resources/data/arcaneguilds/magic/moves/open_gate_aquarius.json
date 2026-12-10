@@ -15,7 +15,7 @@
   "radius": 4.5,
   "max_targets": 6,
   "requires_item": "arcaneguilds:celestial_key_aquarius",
-  "behavior": { "type": "arcaneguilds:summon", "kind": "wave", "knockback": 0.65, "vertical_push": 0.25, "duration_ticks": 22 },
+  "behavior": { "type": "arcaneguilds:summon", "kind": "wave", "knockback": 0.65, "vertical_push": 0.25, "self_damage": 1.0, "duration_ticks": 22 },
   "fx": {
     "preset": "arcaneguilds:open_gate_aquarius",
     "seal": "celestial_spirit"

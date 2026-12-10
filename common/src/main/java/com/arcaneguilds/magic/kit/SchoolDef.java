@@ -14,7 +14,7 @@ import java.util.List;
  *                     and clears this). Kit-rule problems are then logged instead of disabling it.
  * @param statWeights  relative growth weights across the seven stats for automatic leveling
  * @param grows        step 2.7 moves that grow: pool move id -> the move it grows from (learned when the
- *                     parent reaches {@code com.arcaneguilds.magic.MoveGrowth#GROW_AT} mastery stars)
+ *                     parent reaches move level {@code com.arcaneguilds.magic.MoveGrowth#GROW_AT})
  * @param arsenal      step 2.7 Arsenal shelf entries this magic can collect
  * @param role         step 2.8 fighting role (attacker, tank, speed, control, support)
  * @param fullForms    step 2.10 full transformations (Prestige I and up): equipped in the Forms tab, taken with

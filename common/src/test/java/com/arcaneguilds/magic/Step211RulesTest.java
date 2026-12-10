@@ -81,4 +81,22 @@ class Step211RulesTest {
         assertTrue(found.stream().anyMatch(p -> p.contains("full-form spell")), found.toString());
         assertTrue(KitRules.validate(live.schools().get(School.DEMON.id), live.moves()).isEmpty());
     }
+
+    @Test
+    void aquariusSplashesItsCasterUntilLevelFive() {
+        // Evan (Dec 10): "that's funny, leave it in", and a Level 5 Aquarius no longer hurts you.
+        var aquarius = MagicKits.def("arcaneguilds:open_gate_aquarius");
+        double self = aquarius.behavior().num("self_damage", 0);
+        assertTrue(self > 0, "Aquarius keeps her temper");
+        for (int lv = 1; lv < 5; lv++)
+            assertTrue(com.arcaneguilds.magic.behavior.SummonBehavior.splashesCaster(self, lv), "Splashes at Lv " + lv);
+        assertFalse(com.arcaneguilds.magic.behavior.SummonBehavior.splashesCaster(self, 5), "Not once mastered");
+        var taurus = MagicKits.def("arcaneguilds:open_gate_taurus");
+        assertFalse(com.arcaneguilds.magic.behavior.SummonBehavior.splashesCaster(
+                taurus.behavior().num("self_damage", 0), 1), "Taurus never hurts his caster");
+        // No other move hurts its caster.
+        for (var m : MagicKits.active().moves().values())
+            if (!m.id().equals(aquarius.id()))
+                assertEquals(0.0, m.behavior().num("self_damage", 0), 1e-9, m.id() + " must not hurt its caster");
+    }
 }

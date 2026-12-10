@@ -1112,7 +1112,7 @@ public final class Casting {
     }
 
     private static boolean hitRaw(ServerPlayer p, MoveDef m, LivingEntity e, float damage, long castStamp, float spellMult) {
-        // Step 2.7: mastery stars add 4% damage each.
+        // Step 2.11: each move level above 1 adds 5% damage.
         var role = MagicKits.role(state(p));
         float roleMult = role == com.arcaneguilds.magic.kit.MagicRole.ATTACKER
                 ? com.arcaneguilds.magic.kit.MagicRole.ATTACK_BONUS : 1.0f;

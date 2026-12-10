@@ -119,7 +119,7 @@ public final class ModCommands {
       ModNetwork.sync(target);
       int total = d.collection().uses(id);
       c.getSource().sendSuccess(() -> Component.literal(m.title() + ": " + total + " uses ("
-            + com.arcaneguilds.magic.progress.Mastery.stars(total) + " stars)"), true);
+            + com.arcaneguilds.magic.progress.Mastery.label(com.arcaneguilds.magic.progress.Mastery.level(total)) + ")"), true);
       return 1;
    }
 

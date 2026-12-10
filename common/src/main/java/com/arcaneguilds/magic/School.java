@@ -92,7 +92,7 @@ public enum School {
             "Lucy Heartfilia",
             "Celestial Spirit Magic",
             "E27 · Leo stands before the King.",
-            "Keep Leo & Aquarius keys in inventory. Move 1: Leo's light punch. Move 2: Aquarius's wave."),
+            "Keep Leo & Aquarius keys in inventory. Move 1: Leo's light punch. Move 2: Aquarius's wave (splashes you too until it reaches Lv 5)."),
     SOLID_SCRIPT(
             Path.MISC,
             "Solid Script",

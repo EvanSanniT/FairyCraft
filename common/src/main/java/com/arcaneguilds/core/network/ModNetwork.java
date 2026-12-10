@@ -480,7 +480,7 @@ public final class ModNetwork {
             if (m == null || slot == 2 && m.equals(first)) continue;
             t.putString("slot" + slot, m.id());
             t.putInt("cost" + slot, com.arcaneguilds.magic.progress.Mastery.cost(d, m));
-            t.putInt("stars" + slot, com.arcaneguilds.magic.progress.Mastery.stars(persistent, m));
+            t.putInt("lvl" + slot, com.arcaneguilds.magic.progress.Mastery.level(persistent, m));
             t.putInt("cd" + slot, (int) Math.clamp(d.readyAt(m) - time, 0L, 6000L));
             int cd = (int) Math.round(m.cooldownTicks() * ServerSettings.cooldownMultiplier());
             t.putInt("cdt" + slot, cd);

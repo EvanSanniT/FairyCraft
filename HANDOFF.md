@@ -14,7 +14,8 @@ Branch: `magic/step-2.11-full-form-polish` (from main b02f428). Agent: Claude. E
 - GameTests `Step211Tests` (batch step211): entrance pushes the near zombie only; Beast Soul scale 1.2, Rampage in slot 1, out of Mana -> Slowness and normal size.
 - Bench: `loadout-hud-fs` shows Evil Spark and the form timer; `forms-crowd` shows Beast Soul (scaled) and full Satan Soul.
 
-6. **No self-hits** (Evan, Dec 10): Aquarius no longer hurts its caster (SummonBehavior self_damage removed); `KitRules` refuses any `self_damage` key; every `LedgerTests.attack` move test asserts the caster is unhurt.
+6. **Aquarius splash** (Evan, Dec 10: "that's funny, leave it in"): Aquarius still splashes its caster for 1 until the move reaches Level 5 (`SummonBehavior.splashesCaster`, `self_damage` default now 0). No other move hurts its caster: `LedgerTests.attack` asserts it for every move test, `Step211RulesTest` checks no other move has `self_damage`.
+7. **Move levels instead of stars** (Evan, Dec 10): `Mastery` now has Levels 1-5 on the character XP curve (level^3 / xp_divisor x `USE_SCALE`): Lv 2 128 uses, Lv 3 432, Lv 4 1024, Lv 5 2000. Each level above 1: -1 Mana (never below half), +5% damage. Moves grow at Level 2 (`MoveGrowth.GROW_AT`). HUD shows "Lv3" bottom-left of a slot (state key `lvl<n>`), Techniques cards show "Lv n". Saves unchanged (uses still stored).
 
 ## Next
 - CI green, check bench screenshots, open PR, merge card (needs Evan's yes), numbered recommendations with a pick.
