@@ -220,7 +220,7 @@ public final class Progression {
     }
 
     /**
-     * Step 2.17 (Evan's pick 1): a level-up names what it gave. A title popup ("Level 12", "+4 stat points") and one
+     * Step 2.17 (Evan's pick 1): a level-up names what it gave. A small banner ("Level 12 · +4 stat points") and one
      * chat line with each stat that grew and what it does now, e.g. "Speed +2 (run speed +8.4 %)".
      */
     static void levelUpPopup(ServerPlayer player, MagicData d, int level, int gained,
@@ -238,12 +238,9 @@ public final class Progression {
                 if (colon >= 0) line.append(" (").append(now.substring(colon + 2)).append(")");
             }
         }
-        if (player.connection == null) return;
-        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(5, 40, 15));
-        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
-                Component.literal("+" + gained + " stat points").withStyle(net.minecraft.ChatFormatting.GOLD)));
-        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
-                Component.literal("Level " + level).withStyle(net.minecraft.ChatFormatting.BOLD)));
+        // A small gold banner at the top (the new-best look), not a full-screen title (Evan: the HUD must not
+        // take up the screen); the details go to chat.
+        Mastery.banner(player, "Level " + level + " · +" + gained + " stat points");
         player.sendSystemMessage(Component.literal(line.toString()).withStyle(net.minecraft.ChatFormatting.GOLD));
     }
 

@@ -265,14 +265,14 @@ public final class ClientEvents {
                             slots[i].translationKey(), slots[i].title()).getString())
                             .append(" [").append(glyph(CAST)).append("]");
             }
-            if (line.length() > 0 && slotCount() > 1) actionHints.append("Shift+Scroll");
+            if (line.length() > 0 && slotCount() > 1) actionHints.append("⇧Scroll");
             // Step 2.14 (Evan's pick 4): with items on the shelf, say which key draws them.
             if (line.length() > 0 && hasItems(s))
-                actionHints.append(actionHints.length() > 0 ? "  ·  " : "").append(glyph(ITEM)).append(": items");
+                actionHints.append(actionHints.length() > 0 ? " · " : "").append(glyph(ITEM)).append(" items");
             // Step 2.18: the movement form on V, named by what it does.
             String travelTitle = s.getString("travel_title");
             if (line.length() > 0 && !travelTitle.isEmpty() && s.getString("in_form").isEmpty())
-                actionHints.append(actionHints.length() > 0 ? "  ·  " : "").append(glyph(EXIT)).append(": ")
+                actionHints.append(actionHints.length() > 0 ? " · " : "").append(glyph(EXIT)).append(" ")
                         .append(travelVerb(travelTitle, !s.getString("travel").isEmpty()));
             if (line.length() > 0) action = line.toString();
         }
@@ -317,7 +317,7 @@ public final class ClientEvents {
                 : schoolTrial() ? "Bind or end: Ledger [" + glyph(LEDGER) + "]"
                 : "End practice: Menu [" + glyph(LEDGER) + "]";
         String hpText = "HP " + com.arcaneguilds.magic.Power.shown(Math.ceil(mc.player.getHealth()))
-                + " / " + com.arcaneguilds.magic.Power.shown(mc.player.getMaxHealth());
+                + "/" + com.arcaneguilds.magic.Power.shown(mc.player.getMaxHealth());
         // Evan (Dec 9): stats live in the K menu, and Mana already shows above the spell slots, so the side
         // box keeps rank, HP and Jewel only.
         // Step 2.15 (Evan: "the side panel goes past the HUD"): the box measures every line it draws, never
@@ -330,22 +330,26 @@ public final class ClientEvents {
         boolean roleChip = role != null && role != com.arcaneguilds.magic.kit.MagicRole.NONE;
         int tryRowW = !tryRow ? 0 : (roleChip ? f.width(role.label) + 13 : 0) + f.width("Starter moves only");
         String hints = actionHints.toString();
-        String oneLine = hints.isEmpty() ? action : action + "  ·  " + hints;
+        String oneLine = hints.isEmpty() ? action : action + " · " + hints;
         int lvlW = 12 + f.width(rankBadge);
-        int maxW = Math.max(120, Math.min(220, g.guiWidth() / 3));
+        // Step 2.18 (Evan, Dec 10: "we don't want it to take up the whole screen"): a fifth of the screen at most,
+        // short lines, and Jewel sits on the rank row instead of its own line outside practice.
+        int maxW = Math.max(96, Math.min(150, g.guiWidth() / 5));
+        boolean jewelRow = !trial;
+        String jewelShort = jewelRow ? s.getInt("jewel") + " J" : "";
         int want = Math.max(f.width(titleComp), Math.max(lvlW, tryRowW));
-        want = Math.max(want, Math.max(f.width(hpText), Math.max(f.width(jewelText), f.width(bottomLine))));
+        want = Math.max(want, Math.max(f.width(hpText), Math.max(jewelRow ? 0 : f.width(jewelText), f.width(bottomLine))));
         want = Math.max(want, f.width(oneLine) <= maxW - 12 ? f.width(oneLine) : Math.max(f.width(action), f.width(hints)));
-        int w = Math.clamp(want + 12, 120, maxW);
+        int w = Math.clamp(want + 12, 96, maxW);
         int inner = w - 12;
         boolean splitHints = !hints.isEmpty() && f.width(oneLine) > inner;
         int x = 6, y = g.guiHeight() / 4;
         int syOff = y + 2;
-        int actionY = syOff + 58;
+        int actionY = syOff + (jewelRow ? 48 : 58);
         int hintY = splitHints ? actionY + 9 : -1;
         int bottomY = bottomLine.isEmpty() ? -1 : (splitHints ? hintY : actionY) + 9;
         int lastY = bottomY >= 0 ? bottomY : splitHints ? hintY : actionY;
-        int boxH = Math.max(79, lastY + 10 - y);
+        int boxH = Math.max(jewelRow ? 69 : 79, lastY + 10 - y);
         // The spell slots, cooldowns and Mana bar sit right of the hotbar (SpellHud).
         SpellHud.draw(g, school, slots, cds, totals, costs, usable, s.getFloat("mana"), s.getFloat("max"), keys,
                 allowed > 0 ? Math.max(allowed, slotCount()) : n);
@@ -381,7 +385,11 @@ public final class ClientEvents {
             g.fill(x + 6, y + 17, x + 15, y + 27, ink);
             g.fill(x + 7, y + 18, x + 14, y + 26, 0xff000000 | rank.color);
             g.drawString(f, rank.letter, x + 8, y + 18, ink, false);
-            g.drawString(f, fit(f, rankBadge, inner - 12), x + 18, y + 18, ink, false);
+            // Jewel on the right of the rank row when both fit, else just the rank.
+            int jw = f.width(jewelShort);
+            boolean jewelFits = jewelRow && f.width(rankBadge) + 12 + 6 + jw <= inner;
+            g.drawString(f, fit(f, rankBadge, inner - 12 - (jewelFits ? jw + 6 : 0)), x + 18, y + 18, ink, false);
+            if (jewelFits) g.drawString(f, jewelShort, x + w - 6 - jw, y + 18, 0xff7a5410, false);
             g.fill(x + 6, y + 29, x + w - 6, y + 31, 0x50000000);
             g.fill(x + 6, y + 29, x + 6 + (int) ((w - 12) * xpFrac), y + 31, 0xff000000 | rank.color);
         }
@@ -396,7 +404,8 @@ public final class ClientEvents {
         g.drawString(f, fit(f, hpText, inner), x + 6, syOff + 32, hpTextColor, false);
         g.fill(x + 6, syOff + 42, x + w - 6, syOff + 44, 0x50000000);
         g.fill(x + 6, syOff + 42, x + 6 + (int) ((w - 12) * hpRatio), syOff + 44, hpBarColor);
-        g.drawString(f, fit(f, jewelText, inner), x + 6, syOff + 48, trial && dps == null ? muted : 0xff7a5410, false);
+        if (!jewelRow)
+            g.drawString(f, fit(f, jewelText, inner), x + 6, syOff + 48, trial && dps == null ? muted : 0xff7a5410, false);
         g.drawString(f, fit(f, splitHints ? action : oneLine, inner), x + 6, actionY, ink, false);
         if (splitHints) g.drawString(f, fit(f, hints, inner), x + 6, hintY, muted, false);
         if (bottomY >= 0) g.drawString(f, fit(f, bottomLine, inner), x + 6, bottomY, muted, false);
