@@ -573,6 +573,15 @@ public final class KitShapes {
                 cel(out, tuft, fur, (row + col) % 2 == 0 ? fur.lit() : 0xB97C45, light, false);
             }
         }
+        // Step 2.12: a collar of fur across the chest, so the look reads from the front too.
+        for (int col = -2; col <= 2; col++) {
+            double x = col * .1;
+            fr.at(x, 1.42 + breathe - Math.abs(col) * .03, .15, A);
+            fr.dir(x * 1.5, -1, .7, Z);
+            norm(Z);
+            POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).scale(.15, .13, .2);
+            cel(out, tuft, fur, col % 2 == 0 ? fur.lit() : 0xB97C45, light, false);
+        }
         // Shoulder ruffs that make the frame read wider.
         for (int side = -1; side <= 1; side += 2) {
             fr.at(side * .4, 1.5 + breathe, 0, A);
