@@ -76,9 +76,12 @@ public final class LoadoutRules {
         }
         // Step 2.11: each full transformation the mage can equip brings its full-form spells (Evil Spark in
         // Satan Soul). They only go in that form's loadout; formChoices and active() keep them out of the rest.
+        // Step 2.12: in a steady order (slot, then id), since a form can carry several.
         for (MoveDef full : FormSlots.equippable(catalog, d))
-            for (MoveDef m : catalog.moves().values())
-                if (d.school.id.equals(m.school()) && belongsTo(m, full) && !out.contains(m)) out.add(m);
+            catalog.moves().values().stream()
+                    .filter(m -> d.school.id.equals(m.school()) && belongsTo(m, full))
+                    .sorted(java.util.Comparator.comparingInt(MoveDef::slot).thenComparing(MoveDef::id))
+                    .forEach(m -> { if (!out.contains(m)) out.add(m); });
         return out;
     }
 

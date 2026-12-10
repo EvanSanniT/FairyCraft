@@ -552,7 +552,7 @@ public final class PlayerMenuScreen extends Screen {
             int next = com.arcaneguilds.magic.progress.Mastery.toNext(uses);
             String grow = growHint(m, uses, child);
             if (hover) tip = Component.literal(name + ": " + line + " · " + uses + (uses == 1 ? " use" : " uses")
-                    + (next > 0 ? ", " + next + " to Lv " + (level + 1) : ", fully mastered") + (grow.isEmpty() ? "" : " · " + grow)
+                    + (next > 0 ? ", " + next + " to Lv " + (level + 1) + com.arcaneguilds.magic.progress.Mastery.nextLevelGain(m, level) : ", fully mastered") + (grow.isEmpty() ? "" : " · " + grow)
                     + (onlyIn == null ? "" : " · Only works in " + onlyIn));
             final String id = m.id();
             if (editing == null && onlyIn != null) continue; // set it in its form's loadout

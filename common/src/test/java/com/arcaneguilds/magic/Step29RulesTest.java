@@ -36,7 +36,7 @@ class Step29RulesTest {
             STREAM = "arcaneguilds:darkness_stream", IRON_BULL = "arcaneguilds:beast_arm_iron_bull",
             LIZARD = "arcaneguilds:beast_soul_lizardman", BEAST_FULL = "arcaneguilds:beast_soul_full",
             BLACK_BULL = "arcaneguilds:beast_arm_black_bull", FULL_SPELL = "arcaneguilds:test_full_spell",
-            SPARK = "arcaneguilds:evil_spark";
+            SPARK = "arcaneguilds:evil_spark", BLAST = "arcaneguilds:demon_blast";
 
     private static MagicData mage(School s, int level, int prestige) {
         var d = new MagicData();
@@ -84,9 +84,9 @@ class Step29RulesTest {
         LoadoutRules.learn(c, d, EVIL);
         LoadoutRules.learn(c, d, STREAM);
         var full = MagicKits.def(SATAN_FULL);
-        assertEquals(List.of(SPARK, EXTINCTOR, SATAN), ids(LoadoutRules.activeInForm(c, d, full)),
-                "Unsaved: its own spell (step 2.11), then the normal loadout, and no slot for the form itself");
-        assertEquals(List.of(SPARK, EXTINCTOR, SATAN, EVIL, STREAM), ids(LoadoutRules.formChoices(c, d, full)));
+        assertEquals(List.of(SPARK, BLAST, EXTINCTOR, SATAN), ids(LoadoutRules.activeInForm(c, d, full)),
+                "Unsaved: its own spells (steps 2.11/2.12), then the normal loadout, and no slot for the form itself");
+        assertEquals(List.of(SPARK, BLAST, EXTINCTOR, SATAN, EVIL, STREAM), ids(LoadoutRules.formChoices(c, d, full)));
         assertTrue(LoadoutRules.setForm(c, d, full, List.of(EVIL, STREAM, EXTINCTOR, SATAN)), "All four slots");
         assertEquals(List.of(EVIL, STREAM, EXTINCTOR, SATAN), ids(LoadoutRules.activeInForm(c, d, full)));
         assertEquals(List.of(EXTINCTOR, SATAN), ids(LoadoutRules.active(c, d)), "Normal loadout untouched");
@@ -142,7 +142,7 @@ class Step29RulesTest {
         assertEquals(List.of(EXTINCTOR), ids(LoadoutRules.active(c, d)), "Never casts outside its form");
         var full = c.move(SATAN_FULL);
         assertTrue(LoadoutRules.belongsTo(spell, full));
-        assertEquals(List.of(FULL_SPELL, SPARK, EXTINCTOR), ids(LoadoutRules.activeInForm(c, d, full)),
+        assertEquals(List.of(FULL_SPELL, SPARK, BLAST, EXTINCTOR), ids(LoadoutRules.activeInForm(c, d, full)),
                 "In the full form its own spells come first");
     }
 

@@ -1,0 +1,30 @@
+{
+  "title": "Demon Blast",
+  "school": "arcaneguilds:demon",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 12,
+  "cooldown_ticks": 20,
+  "damage": 15,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 8,
+  "form": "arcaneguilds:satan_soul",
+  "behavior": { "type": "arcaneguilds:burst", "form_only": true, "area_radius": 3.5, "knockback": 0.8, "vertical_push": 0.3, "duration_ticks": 16 },
+  "fx": {
+    "preset": "arcaneguilds:thunderbolts_fate",
+    "seal": "demon",
+    "tint": "#4A1A6A"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Mirajane Strauss",
+    "canon": true
+  }
+}

@@ -558,7 +558,7 @@ public final class KitShapes {
      * (the player is also scaled up by the form's {@code "scale"}). Original geometry on the cel toolkit.
      */
     public static void beastSoulBody(FxTarget out, Frame fr, double age, int light) {
-        Materials.Material fur = Materials.BEAST;
+        Materials.Material fur = Materials.BEAST_SOUL;
         FxMesh tuft = Primitives.petal(1, .9, .38);
         double breathe = .02 * Math.sin(age * .12);
         // Mantle: three overlapping rows of big tufts across shoulders and upper back.
@@ -570,7 +570,7 @@ public final class KitShapes {
                 fr.dir(x * .8, -1, -.5, Z);
                 norm(Z);
                 POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).scale(.2, .18, .26);
-                cel(out, tuft, fur, (row + col) % 2 == 0 ? fur.lit() : 0x7A5E52, light, false);
+                cel(out, tuft, fur, (row + col) % 2 == 0 ? fur.lit() : 0xB97C45, light, false);
             }
         }
         // Shoulder ruffs that make the frame read wider.
@@ -587,14 +587,14 @@ public final class KitShapes {
             fr.dir(0, .3, -1, Z);
             norm(Z);
             POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).scale(.12, .12, .2 - i * .02);
-            cel(out, tuft, fur, 0x5C4238, light, false);
+            cel(out, tuft, fur, 0x8E5A2E, light, false);
         }
         // Short heavy tail.
         double[] prev = fr.at(0, .82, -.18, T0);
         for (int i = 1; i <= 4; i++) {
             double t = i / 4.0, sway = Math.sin(age * .18 + t * 2) * .12 * t;
             double[] p = fr.at(sway, .82 - .35 * t, -.18 - .45 * t, i % 2 == 0 ? T0 : T1);
-            MoveShapes.rod(out, prev, p, .13 - .02 * i, .11 - .02 * i, fur, i % 2 == 0 ? fur.lit() : 0x7A5E52,
+            MoveShapes.rod(out, prev, p, .13 - .02 * i, .11 - .02 * i, fur, i % 2 == 0 ? fur.lit() : 0xB97C45,
                     light, false);
             prev = p;
         }
@@ -609,14 +609,14 @@ public final class KitShapes {
         cross(up, Z, X);
         norm(X);
         cross(Z, X, Y);
-        Materials.Material fur = Materials.BEAST;
+        Materials.Material fur = Materials.BEAST_SOUL;
         FxMesh tuft = Primitives.petal(1, .9, .38);
         for (int i = 0; i < 4; i++) {
             for (int s = -1; s <= 1; s++) {
                 for (int k = 0; k < 3; k++)
                     A[k] = elbow[k] + Z[k] * len * (.1 + i * .22) + X[k] * s * .11 + Y[k] * .14;
                 POSE.origin(A[0], A[1], A[2]).aim(Z[0] + Y[0] * .5, Z[1] + Y[1] * .5, Z[2] + Y[2] * .5).scale(.13, .12, .18);
-                cel(out, tuft, fur, (i + s) % 2 == 0 ? fur.lit() : 0x7A5E52, light, false);
+                cel(out, tuft, fur, (i + s) % 2 == 0 ? fur.lit() : 0xB97C45, light, false);
             }
         }
         FxMesh claw = Primitives.crystal(1, .5, 4);

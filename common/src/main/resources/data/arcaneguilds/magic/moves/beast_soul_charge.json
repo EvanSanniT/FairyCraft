@@ -1,0 +1,30 @@
+{
+  "title": "Beast Soul: Charge",
+  "school": "arcaneguilds:beast",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 12,
+  "cooldown_ticks": 20,
+  "damage": 15,
+  "range": 10,
+  "radius": 1.2,
+  "max_targets": 6,
+  "form": "arcaneguilds:beast_soul",
+  "behavior": { "type": "arcaneguilds:dash", "form_only": true, "pierce": true, "width": 1.2, "knockback": 0.9, "launch_y": 0.3, "duration_ticks": 14 },
+  "fx": {
+    "preset": "arcaneguilds:high_speed_rush",
+    "seal": "beast",
+    "tint": "#8A5A32"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "character": "Elfman Strauss",
+    "canon": false
+  }
+}

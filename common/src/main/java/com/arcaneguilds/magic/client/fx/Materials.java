@@ -92,11 +92,13 @@ public final class Materials {
     public static final Material TITAN = new Material("titan", Tile.IRON, 0xE67E22, 0x7E3A10, 0xFEF9E7, 1f, .035f);
     public static final Material SENSORY_TEAL = new Material("sensory_teal", Tile.DEMON, 0x16A085, 0x0B5345, 0xE8FFFF, .95f, .022f);
     public static final Material SENSORY_RAY = new Material("sensory_ray", Tile.FLARE, 0xFFF176, 0xD4AC0D, 0xFFFFE0, .95f, .022f);
+    /** Step 2.12 (Evan's pick 1): Beast Soul's warm tawny fur, lighter than the grey-brown Beast Arm fur. */
+    public static final Material BEAST_SOUL = new Material("beast_soul", Tile.FUR, 0xD9A066, 0x9A6234, 0xFFE8C4, 1f, .03f);
 
     public static final Material[] ALL = {
         ICE, ICE_GLASS, WATER, PURPLE_FLAME, WIND, LIGHTNING, EARTH, STEEL, CARD, GUN, BEAST, IRON, DEMON, RUNE,
         LIZARD, CELESTIAL, SCRIPT_BLUE, ANIMAL, PENGUIN, SEITH, EDOLAS, LYON_ICE, GRAVITY, STAR,
-        HIGH_SPEED, TELEPORT, TITAN, SENSORY_TEAL, SENSORY_RAY
+        HIGH_SPEED, TELEPORT, TITAN, SENSORY_TEAL, SENSORY_RAY, BEAST_SOUL
     };
 
     public static Material byId(String id) {

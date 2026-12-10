@@ -88,4 +88,18 @@ public final class FormSlots {
         next.add(moveId);
         d.setForms(new MagicData.Forms(d.forms().equipped(), next));
     }
+
+    /**
+     * Step 2.12 (Evan's pick 2): the short name a full form shows in the side HUD: behavior {@code "hud_name"},
+     * else its title without a "(full body)" tag or a "Full-Body Take Over:" style prefix.
+     */
+    public static String shortName(MoveDef m) {
+        if (m == null) return "";
+        String name = m.behavior().text("hud_name", "");
+        if (!name.isBlank()) return name;
+        name = m.title() == null ? m.id() : m.title();
+        name = name.replaceAll("\\s*\\((?i:full body|full)\\)\\s*$", "");
+        int colon = name.lastIndexOf(": ");
+        return colon >= 0 ? name.substring(colon + 2) : name;
+    }
 }
