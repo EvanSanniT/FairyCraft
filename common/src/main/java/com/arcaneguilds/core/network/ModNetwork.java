@@ -388,6 +388,8 @@ public final class ModNetwork {
         var t = new CompoundTag();
         t.putString("school", d.schoolId());
         t.putBoolean("practice", PracticeArena.active(p));
+        // Step 2.13: a school try-out (unbound mage) and a bound mage's loadout practice look different on the HUD.
+        if (PracticeArena.active(p)) t.putString("practice_kind", PracticeArena.kind(p));
         t.putInt("revision", persistent.revision);
         t.putInt("pending", persistent.pending);
         t.putFloat("mana", d.mana());

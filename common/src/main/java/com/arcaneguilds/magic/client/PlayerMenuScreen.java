@@ -107,12 +107,15 @@ public final class PlayerMenuScreen extends Screen {
         if (tab == Tab.TECHNIQUES && school() != null) {
             // Step 2.6: save needs the guild hall (a Loadout Lacrima); practice works anywhere.
             int bx = x + 10;
-            String[] labels = {"Save loadout", "Practice", "Clear slot"};
-            Runnable[] actions = {this::saveLoadout, this::practiceLoadout, this::clearPickedSlot};
+            // Step 2.13: while practising, the middle button ends the practice instead.
+            boolean practising = state().getBoolean("practice");
+            String[] labels = {"Save loadout", practising ? "End practice" : "Practice", "Clear slot"};
+            Runnable[] actions = {this::saveLoadout, practising ? this::endPractice : this::practiceLoadout,
+                    this::clearPickedSlot};
             for (int i = 0; i < labels.length; i++) {
                 int bw = Math.min(font.width(labels[i]) + 16, (w - 100) / 3);
                 var b = new ParchmentButton(bx, y + h - 23, bw, 18, labels[i], false, accent, actions[i]);
-                b.active = i == 0 ? canSwap() : i != 1 || editForm.isEmpty();
+                b.active = i == 0 ? canSwap() : i != 1 || editForm.isEmpty() || practising;
                 addRenderableWidget(b);
                 bx += bw + 4;
             }
@@ -373,6 +376,11 @@ public final class PlayerMenuScreen extends Screen {
     private void practiceLoadout() {
         if (!editForm.isEmpty() || draftProblem() != null) return;
         ClientPayloads.intent("practice_loadout", String.join(",", draftIds()));
+        onClose();
+    }
+
+    private void endPractice() {
+        ClientPayloads.intent("leave_try", "");
         onClose();
     }
 
@@ -662,6 +670,24 @@ public final class PlayerMenuScreen extends Screen {
                 formCard(g, m, left, cy, room, on ? "Equipped" : "Equip", on, mx, my,
                         on ? null : () -> ClientPayloads.intent("equip_form", m.id()));
                 cy += 27;
+                // Step 2.13 (Evan's pick 5): the form's own spells, four chips; the ones still to come are marked.
+                if (cy + 12 <= bottom - 4) {
+                    var own = com.arcaneguilds.magic.LoadoutRules.formSpells(catalog, m);
+                    int n = com.arcaneguilds.magic.LoadoutRules.FULL_FORM_SPELLS, gap = 3;
+                    int chipW = (room - 8 - gap * (n - 1)) / n;
+                    for (int k = 0; k < n; k++) {
+                        int cx0 = left + 8 + k * (chipW + gap);
+                        boolean has = k < own.size();
+                        g.fill(cx0, cy - 1, cx0 + chipW, cy + 10, has ? accent : 0x30000000);
+                        g.fill(cx0 + 1, cy, cx0 + chipW - 1, cy + 9, has ? 0xfffbe7bd : 0x20ffffff);
+                        String label = has ? name(own.get(k)) : "Coming";
+                        g.drawString(font, MenuLayout.fit(label, chipW - 6, font::width), cx0 + 3, cy + 1,
+                                has ? INK : MUTED, false);
+                        if (has && mx >= cx0 && mx < cx0 + chipW && my >= cy - 1 && my < cy + 10)
+                            tip = Component.literal(name(own.get(k)) + ": only casts in " + FormSlots.shortName(m));
+                    }
+                    cy += 13;
+                }
                 if (on && cy + 10 <= bottom - 4) {
                     // Its own loadout, which the spell bar swaps to while you are in it (set in Techniques).
                     var spells = new ArrayList<String>();

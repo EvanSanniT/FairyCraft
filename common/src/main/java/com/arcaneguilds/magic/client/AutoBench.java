@@ -79,6 +79,9 @@ final class AutoBench {
         {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.DEMON, "fs"},
         {null, com.arcaneguilds.magic.School.DEMON, "fs"},
         {PlayerMenuScreen.Tab.FORMS, com.arcaneguilds.magic.School.DEMON, "ff"},
+        // Step 2.13: the HUD while trying a school (unbound, with a dummy readout) and while practising a loadout.
+        {null, com.arcaneguilds.magic.School.FIRE, "ts"},
+        {null, com.arcaneguilds.magic.School.ICE_MAKE, "tl"},
     };
     private static String benchLoadout = "";
 
@@ -498,8 +501,31 @@ final class AutoBench {
                 st.putInt("level", 63);
                 st.putInt("prestige", 0);
             }
+            case "ts" -> {
+                slots = 2;
+                st.putInt("level", 1);
+                st.putInt("prestige", 0);
+                st.putBoolean("practice", true);
+                st.putString("practice_kind", "school");
+            }
+            case "tl" -> {
+                slots = 3;
+                known.add(dragon);
+                active.addFirst(dragon);
+                st.putInt("level", 55);
+                st.putInt("prestige", 0);
+                st.putBoolean("practice", true);
+                st.putString("practice_kind", "loadout");
+            }
             default -> { }
         }
+        if (!variant.startsWith("t")) {
+            st.remove("practice");
+            st.remove("practice_kind");
+        }
+        var benchMc = Minecraft.getInstance();
+        long benchNow = benchMc.level == null ? 0 : benchMc.level.getGameTime();
+        ClientPayloads.setBenchDummyDps(164, 23f, variant.equals("ts") ? benchNow + 60 : 0);
         // Step 2.10: a rank-B, Prestige I Demon who learned Evil Explosion and Darkness Stream; full Satan Soul
         // (V, no slot) has its own loadout. Partial Satan Soul stays a spell in slot 2.
         var formLoadouts = new net.minecraft.nbt.CompoundTag();
@@ -513,12 +539,15 @@ final class AutoBench {
             known.add(stream);
             known.add(spark);
             known.add(blast);
+            String wave = "arcaneguilds:darkness_wave", grip = "arcaneguilds:demon_grip"; // step 2.13
+            known.add(wave);
+            known.add(grip);
             st.putInt("level", 63);
             st.putInt("prestige", 1);
             swap = true;
             var ft = new net.minecraft.nbt.CompoundTag();
-            ft.put("active", strings(java.util.List.of(spark, blast, evil, extinctor)));
-            ft.put("choices", strings(java.util.List.of(spark, blast, extinctor, satan, evil, stream)));
+            ft.put("active", strings(java.util.List.of(spark, blast, wave, grip)));
+            ft.put("choices", strings(java.util.List.of(spark, blast, wave, grip, extinctor, satan, evil, stream)));
             formLoadouts.put(full, ft);
             var formsTag = new net.minecraft.nbt.CompoundTag();
             formsTag.putString("equipped", full);
@@ -527,7 +556,7 @@ final class AutoBench {
             st.put("forms", formsTag);
             if (variant.equals("fs")) {
                 active.clear();
-                active.addAll(java.util.List.of(spark, blast, evil, extinctor));
+                active.addAll(java.util.List.of(spark, blast, wave, grip));
                 st.putString("in_form", full);
                 st.putFloat("form_drain", 6f); // step 2.11: the HUD's time-left bar
                 st.putFloat("mana", 100f);

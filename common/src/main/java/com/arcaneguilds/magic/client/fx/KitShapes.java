@@ -569,7 +569,8 @@ public final class KitShapes {
                 fr.at(x, y, -.12 - row * .02, A);
                 fr.dir(x * .8, -1, -.5, Z);
                 norm(Z);
-                POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).scale(.2, .18, .26);
+                // Step 2.13 (Evan's pick 2): a bigger mantle that shows past the shoulders.
+                POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).scale(.28, .25, .36);
                 cel(out, tuft, fur, (row + col) % 2 == 0 ? fur.lit() : 0xB97C45, light, false);
             }
         }
@@ -579,15 +580,15 @@ public final class KitShapes {
             fr.at(x, 1.42 + breathe - Math.abs(col) * .03, .15, A);
             fr.dir(x * 1.5, -1, .7, Z);
             norm(Z);
-            POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).scale(.15, .13, .2);
+            POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).scale(.2, .17, .27);
             cel(out, tuft, fur, col % 2 == 0 ? fur.lit() : 0xB97C45, light, false);
         }
         // Shoulder ruffs that make the frame read wider.
         for (int side = -1; side <= 1; side += 2) {
-            fr.at(side * .4, 1.5 + breathe, 0, A);
+            fr.at(side * .44, 1.52 + breathe, 0, A);
             fr.dir(side, .35, 0, Z);
             norm(Z);
-            POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).scale(.26, .24, .22);
+            POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).scale(.36, .32, .3);
             cel(out, tuft, fur, fur.lit(), light, false);
         }
         // Mane down the spine.

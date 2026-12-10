@@ -76,12 +76,9 @@ public final class LoadoutRules {
         }
         // Step 2.11: each full transformation the mage can equip brings its full-form spells (Evil Spark in
         // Satan Soul). They only go in that form's loadout; formChoices and active() keep them out of the rest.
-        // Step 2.12: in a steady order (slot, then id), since a form can carry several.
         for (MoveDef full : FormSlots.equippable(catalog, d))
-            catalog.moves().values().stream()
-                    .filter(m -> d.school.id.equals(m.school()) && belongsTo(m, full))
-                    .sorted(java.util.Comparator.comparingInt(MoveDef::slot).thenComparing(MoveDef::id))
-                    .forEach(m -> { if (!out.contains(m)) out.add(m); });
+            for (MoveDef m : formSpells(catalog, full))
+                if (d.school.id.equals(m.school()) && !out.contains(m)) out.add(m);
         return out;
     }
 
@@ -99,6 +96,17 @@ public final class LoadoutRules {
     public static String formKey(MoveDef heldForm) {
         if (heldForm == null) return "";
         return heldForm.form() != null && !heldForm.form().isEmpty() ? heldForm.form() : heldForm.id();
+    }
+
+    /** Evan (Dec 10): each full form should eventually carry this many spells of its own. */
+    public static final int FULL_FORM_SPELLS = 4;
+
+    /** A full form's own spells, in a steady order (slot, then id); step 2.12. */
+    public static List<MoveDef> formSpells(KitCatalog catalog, MoveDef full) {
+        return catalog.moves().values().stream()
+                .filter(m -> belongsTo(m, full) && full.school().equals(m.school()))
+                .sorted(java.util.Comparator.comparingInt(MoveDef::slot).thenComparing(MoveDef::id))
+                .toList();
     }
 
     /** True when form-only move {@code m} belongs to held form {@code heldForm}. */

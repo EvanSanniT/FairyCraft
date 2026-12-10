@@ -1,0 +1,30 @@
+{
+  "title": "Iron Hide",
+  "school": "arcaneguilds:beast",
+  "slot": 4,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 12,
+  "cooldown_ticks": 20,
+  "damage": 0,
+  "range": 0,
+  "radius": 2.5,
+  "max_targets": 6,
+  "form": "arcaneguilds:beast_soul",
+  "behavior": { "type": "arcaneguilds:burst", "form_only": true, "area_radius": 2.5, "knockback": 0.4, "vertical_push": 0.1, "duration_ticks": 14, "self_effects": "resistance:120:1" },
+  "fx": {
+    "preset": "arcaneguilds:giant_stomp",
+    "seal": "beast",
+    "tint": "#9AA0A8"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "character": "Elfman Strauss",
+    "canon": false
+  }
+}

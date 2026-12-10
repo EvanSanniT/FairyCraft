@@ -961,6 +961,7 @@ public class LedgerTests {
         PracticeArena.enter(p, School.CELESTIAL_SPIRIT);
         h.assertTrue(PracticeArena.active(p), "Unbound player entered practice arena");
         h.assertTrue(!PlayerStore.INSTANCE.magic(p).hasChosen(), "Persistent school stays unbound during trial");
+        h.assertTrue(PracticeArena.kind(p).equals("school"), "An unbound mage's practice shows as a school try-out");
         boolean hasTrialKey = false;
         for (int s = 0; s < p.getInventory().getContainerSize(); s++) {
             if (PracticeArena.isPracticeItem(p.getInventory().getItem(s))) hasTrialKey = true;
