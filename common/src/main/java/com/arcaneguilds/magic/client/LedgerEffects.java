@@ -628,6 +628,7 @@ public final class LedgerEffects {
             draw(mesh, t, progress, dir.length());
         }
         TravelFx.render(canvas, camera, partial);
+        TeacherFx.render(canvas, camera, partial);
         ImpactFx.render(canvas, camera, partial);
         CastFx.render(canvas, camera, partial);
         MagicFx.render(canvas, camera, partial);

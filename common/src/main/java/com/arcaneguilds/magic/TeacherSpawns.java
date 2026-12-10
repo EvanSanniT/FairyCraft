@@ -1,0 +1,265 @@
+package com.arcaneguilds.magic;
+
+import com.arcaneguilds.core.registry.ModRegistry;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.saveddata.SavedData;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Step 3.2: the rare natural spawn of Lost Magic teachers (loader-neutral: a server tick task, not biome
+ * spawns), one awake per source per world, and the "away" time after teaching, kept in a {@link SavedData}.
+ * Teachers only appear in air pockets that already exist (deep caves, or on peaks for the sky), never within
+ * 48 blocks of a bed or a player's respawn point. Also plays the rumour sound.
+ */
+public final class TeacherSpawns {
+    private TeacherSpawns() {}
+
+    public static final int EVERY = 6000;
+    public static final int RUMOUR_EVERY = 2400;
+    /** Chunks a roll stands for: the plan's per-chunk chance times an 8x8 chunk search area. */
+    public static final int AREA_CHUNKS = 64;
+    public static final int SAFE_RADIUS = 48;
+    public static boolean enabled = true;
+
+    public static void tick(MinecraftServer server) {
+        int t = server.getTickCount();
+        if (t % RUMOUR_EVERY == 0) rumours();
+        if (!enabled || t % EVERY != 0) return;
+        var level = server.overworld();
+        var players = level.players();
+        if (players.isEmpty()) return;
+        var world = World.get(server);
+        long now = level.getGameTime();
+        var rng = level.getRandom();
+        for (var s : LostSources.all().values()) {
+            if (!s.teacher() || s.spawn() == null || !world.free(s.id(), now)) continue;
+            ServerPlayer p = players.get(rng.nextInt(players.size()));
+            if (!LostSources.hasFlag(p, s.locked()) || p.isSpectator()) continue;
+            if (rng.nextDouble() >= s.spawn().chunkChance() * AREA_CHUNKS) continue;
+            var pos = place(level, p.blockPosition(), s.spawn());
+            if (pos == null) continue;
+            spawn(level, pos, s);
+            return; // at most one a cycle
+        }
+    }
+
+    public static LostTeacher spawn(ServerLevel level, BlockPos pos, LostSources.Source s) {
+        var type = switch (s.kind()) {
+            case "shrine" -> ModRegistry.SHRINE_KEEPER.get();
+            case "mirror" -> ModRegistry.MIRROR_DEMON.get();
+            default -> ModRegistry.DRAGON_TEACHER.get();
+        };
+        var t = type.create(level);
+        if (t == null) return null;
+        t.setSource(s.id());
+        t.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, level.getRandom().nextFloat() * 360, 0);
+        level.addFreshEntity(t);
+        World.get(level.getServer()).awake(s.id(), pos, t.getUUID());
+        return t;
+    }
+
+    /** An existing air pocket 32-96 blocks from {@code near}, or null. Never changes a block. */
+    public static BlockPos place(ServerLevel level, BlockPos near, LostSources.Spawn spawn) {
+        var rng = level.getRandom();
+        for (int attempt = 0; attempt < 24; attempt++) {
+            double a = rng.nextDouble() * Math.PI * 2, r = 32 + rng.nextDouble() * 64;
+            int x = near.getX() + (int) (Math.cos(a) * r), z = near.getZ() + (int) (Math.sin(a) * r);
+            if (!level.hasChunkAt(new BlockPos(x, 0, z))) continue;
+            BlockPos found = null;
+            if (spawn.where().equals("peak")) {
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                var pos = new BlockPos(x, y, z);
+                if (y >= spawn.minY() && roomy(level, pos, false)) found = pos;
+            } else {
+                int top = Math.min(spawn.maxY(), level.getMaxBuildHeight() - 4);
+                for (int y = top; y > level.getMinBuildHeight() + 6 && found == null; y--) {
+                    var pos = new BlockPos(x, y, z);
+                    if (roomy(level, pos, true)) found = pos;
+                }
+            }
+            if (found != null && !nearHome(level, found)) return found;
+        }
+        return null;
+    }
+
+    /** Solid floor and a 3x3x3 pocket of air (the dragon is big); caves must be out of the sky. */
+    static boolean roomy(ServerLevel level, BlockPos feet, boolean underground) {
+        if (!level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), net.minecraft.core.Direction.UP)) return false;
+        if (underground && level.canSeeSky(feet)) return false;
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++)
+                for (int dy = 0; dy < 3; dy++) {
+                    var p = feet.offset(dx, dy, dz);
+                    if (!level.getBlockState(p).isAir() || !level.getFluidState(p).isEmpty()) return false;
+                }
+        return true;
+    }
+
+    static boolean nearHome(ServerLevel level, BlockPos pos) {
+        if (level.getPoiManager().getInRange(h -> h.is(PoiTypes.HOME), pos, SAFE_RADIUS, PoiManager.Occupancy.ANY)
+                .findAny().isPresent()) return true;
+        for (var p : level.players()) {
+            var home = p.getRespawnPosition();
+            if (home != null && p.getRespawnDimension() == level.dimension() && home.closerThan(pos, SAFE_RADIUS)) return true;
+        }
+        return false;
+    }
+
+    /** Teaching done: fly off if loaded, and stay away for the source's {@code leaves_for_ticks}. */
+    public static void leave(MinecraftServer server, LostSources.Source s) {
+        var world = World.get(server);
+        var e = world.entries.get(s.id());
+        if (e != null && e.uuid != null) {
+            for (var level : server.getAllLevels())
+                if (level.getEntity(e.uuid) instanceof LostTeacher t) t.flyOff();
+        }
+        world.away(s.id(), server.overworld().getGameTime() + s.leavesFor());
+    }
+
+    /** The teacher was killed by an op or removed: free the slot so nature can place it again. */
+    static void forget(MinecraftServer server, String source, UUID uuid) {
+        var world = World.get(server);
+        var e = world.entries.get(source);
+        if (e != null && e.awayUntil == 0 && uuid.equals(e.uuid)) {
+            world.entries.remove(source);
+            world.setDirty();
+        }
+    }
+
+    public static boolean canSpawn(MinecraftServer server, String source) {
+        return World.get(server).free(source, server.overworld().getGameTime());
+    }
+
+    /** {@code /fc teacher where}: the nearest awake teacher's source and position. */
+    public static String where(ServerPlayer p) {
+        String best = null;
+        double bestD = Double.MAX_VALUE;
+        for (var e : World.get(p.server).entries.entrySet()) {
+            var v = e.getValue();
+            if (v.awayUntil != 0 || v.pos == null) continue;
+            double d = v.pos.distSqr(p.blockPosition());
+            if (d < bestD) {
+                bestD = d;
+                best = e.getKey() + " @ " + v.pos.toShortString();
+            }
+        }
+        return best;
+    }
+
+    /** Rumour (a): a faint, direction-less call on the screen of players 24-200 blocks from a teacher. */
+    private static void rumours() {
+        for (var t : java.util.List.copyOf(LostTeacher.LIVE)) {
+            if (t.isRemoved() || t.kind().equals("mirror")) continue;
+            for (var p : ((ServerLevel) t.level()).players()) {
+                double d = p.distanceToSqr(t);
+                if (d < 24 * 24 || d > 200 * 200) continue;
+                p.playNotifySound(t.kind().equals("dragon") ? SoundEvents.ENDER_DRAGON_GROWL : SoundEvents.BEACON_AMBIENT,
+                        SoundSource.AMBIENT, 0.25f, 0.5f);
+            }
+        }
+    }
+
+    /** Rumour (c): the nearest awake teacher as a vague line ("…from the deep caves to the east"). */
+    static Component rumour(ServerPlayer p) {
+        String best = null;
+        BlockPos at = null;
+        double bestD = Double.MAX_VALUE;
+        for (var e : World.get(p.server).entries.entrySet()) {
+            var v = e.getValue();
+            if (v.awayUntil != 0 || v.pos == null) continue;
+            double d = v.pos.distSqr(p.blockPosition());
+            if (d < bestD) {
+                bestD = d;
+                best = e.getKey();
+                at = v.pos;
+            }
+        }
+        var s = LostSources.get(best);
+        if (s == null || s.kind().equals("mirror")) return null;
+        double dx = at.getX() - p.getX(), dz = at.getZ() - p.getZ();
+        String dir = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? "east" : "west") : (dz > 0 ? "south" : "north");
+        return Component.translatable("lost.arcaneguilds.rumour." + s.key(),
+                Component.translatable("lost.arcaneguilds.dir." + dir));
+    }
+
+    /** One entry per source: awake at a place, or away until a game time. */
+    public static final class World extends SavedData {
+        private static final String FILE = "arcaneguilds_lost_teachers";
+        private static final Factory<World> FACTORY = new Factory<>(World::new, World::load, null);
+
+        static final class Entry {
+            BlockPos pos;
+            UUID uuid;
+            long awayUntil;
+        }
+
+        final Map<String, Entry> entries = new LinkedHashMap<>();
+
+        public static World get(MinecraftServer server) {
+            return server.overworld().getDataStorage().computeIfAbsent(FACTORY, FILE);
+        }
+
+        boolean free(String source, long now) {
+            var e = entries.get(source);
+            return e == null || (e.awayUntil != 0 && now >= e.awayUntil);
+        }
+
+        void awake(String source, BlockPos pos, UUID uuid) {
+            var e = new Entry();
+            e.pos = pos;
+            e.uuid = uuid;
+            entries.put(source, e);
+            setDirty();
+        }
+
+        void away(String source, long until) {
+            var e = new Entry();
+            e.awayUntil = until;
+            entries.put(source, e);
+            setDirty();
+        }
+
+        @Override
+        public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+            var list = new CompoundTag();
+            entries.forEach((id, e) -> {
+                var c = new CompoundTag();
+                if (e.pos != null) c.putLong("pos", e.pos.asLong());
+                if (e.uuid != null) c.putUUID("uuid", e.uuid);
+                c.putLong("away_until", e.awayUntil);
+                list.put(id, c);
+            });
+            tag.put("teachers", list);
+            return tag;
+        }
+
+        static World load(CompoundTag tag, HolderLookup.Provider registries) {
+            var w = new World();
+            var list = tag.getCompound("teachers");
+            for (String id : list.getAllKeys()) {
+                var c = list.getCompound(id);
+                var e = new Entry();
+                if (c.contains("pos")) e.pos = BlockPos.of(c.getLong("pos"));
+                if (c.hasUUID("uuid")) e.uuid = c.getUUID("uuid");
+                e.awayUntil = c.getLong("away_until");
+                w.entries.put(id, e);
+            }
+            return w;
+        }
+    }
+}

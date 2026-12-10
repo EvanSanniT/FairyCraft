@@ -1,0 +1,55 @@
+{
+  "magic": "arcaneguilds:shadow_dragon_slayer",
+  "kind": "dragon",
+  "element": "shadow",
+  "spawn": {
+    "where": "deep_cave",
+    "max_y": 0,
+    "chunk_chance": 0.00025
+  },
+  "affinity": [
+    "arcaneguilds:script_magic"
+  ],
+  "paths": {
+    "first_gen": {
+      "generation": 1,
+      "steps": [
+        {
+          "type": "train",
+          "sessions": 20,
+          "affinity_sessions": 15,
+          "cooldown_ticks": 24000
+        }
+      ]
+    },
+    "third_gen": {
+      "generation": 3,
+      "steps": [
+        {
+          "type": "kill_tag",
+          "tag": "minecraft:illager",
+          "count": 10
+        },
+        {
+          "type": "bring_item",
+          "item": "minecraft:ink_sac",
+          "count": 32
+        },
+        {
+          "type": "survive_element",
+          "element": "dark",
+          "seconds": 60
+        },
+        {
+          "type": "receive_lacrima"
+        },
+        {
+          "type": "duel",
+          "power": 0.5
+        }
+      ]
+    }
+  },
+  "memento": "arcaneguilds:teacher_memento_shadow_dragon",
+  "leaves_for_ticks": 720000
+}

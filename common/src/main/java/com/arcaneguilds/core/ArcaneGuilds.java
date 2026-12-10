@@ -36,6 +36,7 @@ public final class ArcaneGuilds {
         ModNetwork.register();
         com.arcaneguilds.magic.MagicKits.init();
         com.arcaneguilds.magic.MoveGrowth.init();
+        com.arcaneguilds.magic.LostHooks.init();
         CommandRegistrationEvent.EVENT.register(
                 (dispatcher, context, selection) -> {
                     ModCommands.register(dispatcher);

@@ -1,0 +1,55 @@
+{
+  "magic": "arcaneguilds:sky_dragon_slayer",
+  "kind": "dragon",
+  "element": "sky",
+  "spawn": {
+    "where": "peak",
+    "min_y": 180,
+    "chunk_chance": 0.00025
+  },
+  "affinity": [
+    "arcaneguilds:wind"
+  ],
+  "paths": {
+    "first_gen": {
+      "generation": 1,
+      "steps": [
+        {
+          "type": "train",
+          "sessions": 20,
+          "affinity_sessions": 15,
+          "cooldown_ticks": 24000
+        }
+      ]
+    },
+    "third_gen": {
+      "generation": 3,
+      "steps": [
+        {
+          "type": "kill_tag",
+          "tag": "minecraft:arthropod",
+          "count": 30
+        },
+        {
+          "type": "bring_item",
+          "item": "minecraft:feather",
+          "count": 32
+        },
+        {
+          "type": "survive_element",
+          "element": "sky",
+          "seconds": 60
+        },
+        {
+          "type": "receive_lacrima"
+        },
+        {
+          "type": "duel",
+          "power": 0.5
+        }
+      ]
+    }
+  },
+  "memento": "arcaneguilds:teacher_memento_sky_dragon",
+  "leaves_for_ticks": 720000
+}

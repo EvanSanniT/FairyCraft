@@ -156,6 +156,45 @@ public final class ModRegistry {
                     "spell_scroll",
                     () -> new com.arcaneguilds.magic.item.SpellScrollItem(
                             new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+    // ---- Step 3.2: Lost Magic teachers and their items ----
+    public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.magic.LostTeacher>>
+            DRAGON_TEACHER = teacher("dragon_teacher", 2.2f, 2.4f),
+            SHRINE_KEEPER = teacher("shrine_keeper", 0.8f, 2.2f),
+            MIRROR_DEMON = teacher("mirror_demon", 0.6f, 1.8f);
+
+    private static Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.magic.LostTeacher>> teacher(
+            String id, float width, float height) {
+        return ENTITIES.register(id, () -> net.minecraft.world.entity.EntityType.Builder
+                .<com.arcaneguilds.magic.LostTeacher>of(com.arcaneguilds.magic.LostTeacher::new,
+                        net.minecraft.world.entity.MobCategory.MISC)
+                .sized(width, height).fireImmune().clientTrackingRange(10).build(id));
+    }
+
+    public static final java.util.List<String> LACRIMA_ELEMENTS =
+            java.util.List.of("fire", "iron", "sky", "lightning", "white", "shadow", "poison");
+    public static final java.util.List<String> TOME_MAGICS =
+            java.util.List.of("crash", "memory_make", "arc_of_time", "arc_of_embodiment");
+    public static final java.util.List<String> MEMENTOS = java.util.List.of(
+            "fire_dragon", "iron_dragon", "sky_dragon", "lightning_dragon", "white_dragon", "shadow_dragon",
+            "poison_dragon", "sky_god", "lightning_god", "fire_god", "ice_devil");
+    public static final java.util.Map<String, Supplier<Item>> LOST_ITEMS = new java.util.LinkedHashMap<>();
+
+    static {
+        for (String el : LACRIMA_ELEMENTS)
+            LOST_ITEMS.put("dragon_lacrima_" + el, ITEMS.register("dragon_lacrima_" + el, () ->
+                    new com.arcaneguilds.magic.LostItem(com.arcaneguilds.magic.LostItem.Kind.LACRIMA, el,
+                            new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC))));
+        for (String m : TOME_MAGICS)
+            LOST_ITEMS.put("lost_tome_" + m, ITEMS.register("lost_tome_" + m, () ->
+                    new com.arcaneguilds.magic.LostItem(com.arcaneguilds.magic.LostItem.Kind.TOME,
+                            "arcaneguilds:" + m + "_tome",
+                            new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC))));
+        for (String t : MEMENTOS)
+            LOST_ITEMS.put("teacher_memento_" + t, ITEMS.register("teacher_memento_" + t, () ->
+                    new com.arcaneguilds.magic.LostItem.Memento(t,
+                            new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE))));
+    }
+
     public static final Supplier<CreativeModeTab> TAB =
             TABS.register(
                     "main",
@@ -176,6 +215,7 @@ public final class ModRegistry {
                                                                         REQUEST_BOARD_ITEM.get());
                                                                 out.accept(
                                                                         LOADOUT_LACRIMA_ITEM.get());
+                                                                LOST_ITEMS.values().forEach(i -> out.accept(i.get()));
                                                             })));
 
     private ModRegistry() {}

@@ -341,7 +341,42 @@ public final class ModCommands {
                     boolean cleared = com.arcaneguilds.magic.LostMagic.clearOffer(EntityArgument.getPlayer(c, "player"));
                     c.getSource().sendSuccess(() -> Component.translatable(cleared ? "lost.arcaneguilds.cleared" : "lost.arcaneguilds.no_offer"), false);
                     return cleared ? 1 : 0;
+                })))
+                // Step 3.2: testing hook for the Phase 4 story flag that opens the Ice Devil Slayer's mirror duel.
+                .then(Commands.literal("tartaros").then(Commands.argument("player", EntityArgument.player()).executes(c -> {
+                    var target = EntityArgument.getPlayer(c, "player");
+                    com.arcaneguilds.magic.LostSources.setFlag(target, "tartaros_reached");
+                    c.getSource().sendSuccess(() -> Component.translatable("lost.arcaneguilds.tartaros", target.getDisplayName()), true);
+                    return 1;
                 }))))
+            .then(Commands.literal("teacher")
+                .then(Commands.literal("spawn").then(Commands.argument("source", StringArgumentType.word())
+                    .suggests((c, b) -> SharedSuggestionProvider.suggest(com.arcaneguilds.magic.LostSources.all().values().stream()
+                            .filter(com.arcaneguilds.magic.LostSources.Source::teacher).map(com.arcaneguilds.magic.LostSources.Source::key), b))
+                    .executes(c -> {
+                        var self = c.getSource().getPlayerOrException();
+                        var src = com.arcaneguilds.magic.LostSources.get(StringArgumentType.getString(c, "source"));
+                        if (src == null || !src.teacher()) {
+                            c.getSource().sendFailure(Component.translatable("lost.arcaneguilds.teacher.unknown"));
+                            return 0;
+                        }
+                        var pos = net.minecraft.core.BlockPos.containing(self.position().add(self.getLookAngle().multiply(4, 0, 4)));
+                        var t = com.arcaneguilds.magic.TeacherSpawns.spawn(self.serverLevel(), pos, src);
+                        if (t == null) return 0;
+                        c.getSource().sendSuccess(() -> Component.translatable("lost.arcaneguilds.teacher.spawned", t.getDisplayName()), true);
+                        return 1;
+                    })))
+                .then(Commands.literal("where").executes(c -> {
+                    var at = com.arcaneguilds.magic.TeacherSpawns.where(c.getSource().getPlayerOrException());
+                    c.getSource().sendSuccess(() -> at == null ? Component.translatable("lost.arcaneguilds.teacher.none")
+                            : Component.literal(at), false);
+                    return at == null ? 0 : 1;
+                }))
+                .then(Commands.literal("rumour").executes(c -> {
+                    var line = com.arcaneguilds.magic.LostSources.rumourFor(c.getSource().getPlayerOrException());
+                    c.getSource().sendSuccess(() -> line == null ? Component.translatable("lost.arcaneguilds.teacher.none") : line, false);
+                    return line == null ? 0 : 1;
+                })))
             .then(Commands.literal("magic")
                 .then(Commands.literal("set")
                     .then(Commands.argument("player", EntityArgument.player())

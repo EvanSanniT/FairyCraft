@@ -71,6 +71,10 @@ public final class ClientPayloads {
                         PlayerMenuScreen.elementColour(t.getString("element")), "✦");
             return;
         }
+        if (phase.equals("teacher_leave")) {
+            TeacherFx.leave(t.getDouble("x"), t.getDouble("y"), t.getDouble("z"), t.getString("element"), t.getString("kind"));
+            return;
+        }
         if (phase.equals("slayer_full")) {
             fullUntil = t.getLong("until");
             fullElement = t.getString("element");

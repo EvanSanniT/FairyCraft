@@ -214,6 +214,9 @@ public final class MagicData {
             if (permanently && !source.isEmpty()) sources.add(source);
             return new Lost("", 0, "", 0, generation, trialProgress, sources, powerups, equippedPowerup, powerupReady);
         }
+        public Lost withTrial(Map<String, Integer> progress) {
+            return new Lost(offer, offerExpires, source, offerGeneration, generation, progress, declined, powerups, equippedPowerup, powerupReady);
+        }
         public Lost awakened() {
             return new Lost("", 0, "", 0, offerGeneration, Map.of(), declined, java.util.List.of(), "", 0);
         }

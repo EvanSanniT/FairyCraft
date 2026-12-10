@@ -204,9 +204,9 @@ public final class PlayerMenuScreen extends Screen {
 
     static int elementColour(String element) {
         return switch (element) {
-            case "fire" -> 0xE8542C; case "iron" -> 0x8A8F98; case "wind" -> 0x7FD9C8; case "lightning" -> 0xF2D23C;
-            case "light" -> 0xF4F1D0; case "dark" -> 0x4B3A6B; case "poison" -> 0x7BC043; case "ice" -> 0x8FD3F5;
-            case "time" -> 0xC9A2E8; default -> 0xB9A27A;
+            case "fire" -> 0xE8542C; case "iron" -> 0x8A8F98; case "wind", "sky" -> 0x7FD9C8; case "lightning" -> 0xF2D23C;
+            case "light", "white" -> 0xF4F1D0; case "dark", "shadow" -> 0x4B3A6B; case "poison" -> 0x7BC043; case "ice" -> 0x8FD3F5;
+            case "time" -> 0xC9A2E8; case "arcane" -> 0x8E5BB5; default -> 0xB9A27A;
         };
     }
 
