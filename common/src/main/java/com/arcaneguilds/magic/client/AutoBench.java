@@ -568,6 +568,10 @@ final class AutoBench {
         }
         st.remove("item");
         st.remove("item_title");
+        if (!variant.equals("fs")) { // the full-form shot's state must not leak into later HUD shots
+            st.remove("in_form");
+            st.remove("form_drain");
+        }
         if (variant.equals("it")) {
             // Step 2.14: Heaven's Wheel Armor drawn; its two spells lead its own bar.
             String hw = "arcaneguilds:armor_heavens_wheel";
