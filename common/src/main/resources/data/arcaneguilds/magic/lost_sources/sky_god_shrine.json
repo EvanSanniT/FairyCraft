@@ -1,0 +1,33 @@
+{
+  "magic": "arcaneguilds:sky_god_slayer",
+  "kind": "shrine",
+  "element": "sky",
+  "spawn": {
+    "where": "peak",
+    "min_y": 180,
+    "chunk_chance": 0.00025
+  },
+  "paths": {
+    "shrine": {
+      "generation": 0,
+      "steps": [
+        {
+          "type": "bring_item",
+          "item": "minecraft:feather",
+          "count": 32
+        },
+        {
+          "type": "survive_element",
+          "element": "sky",
+          "seconds": 90
+        },
+        {
+          "type": "duel",
+          "power": 0.6
+        }
+      ]
+    }
+  },
+  "memento": "arcaneguilds:teacher_memento_sky_god",
+  "leaves_for_ticks": 720000
+}

@@ -1,0 +1,24 @@
+{
+  "magic": "arcaneguilds:ice_devil_slayer",
+  "kind": "mirror",
+  "element": "ice",
+  "locked": "tartaros_reached",
+  "spawn": {
+    "where": "deep_cave",
+    "max_y": -20,
+    "chunk_chance": 0.002
+  },
+  "paths": {
+    "mirror": {
+      "generation": 0,
+      "steps": [
+        {
+          "type": "mirror_duel",
+          "power": 1.15
+        }
+      ]
+    }
+  },
+  "memento": "arcaneguilds:teacher_memento_ice_devil",
+  "leaves_for_ticks": 720000
+}

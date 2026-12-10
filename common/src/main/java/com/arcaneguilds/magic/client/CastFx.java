@@ -351,7 +351,7 @@ public final class CastFx {
                         -nameHalf - sealW - 5,
                         0,
                         0xFF000000 | (tr.rank().color & 0xFFFFFF),
-                        0xFF000000 | (Materials.INK & 0xFFFFFF),
+                        tr.lost() ? 0xFFD49A1A : 0xFF000000 | (Materials.INK & 0xFFFFFF),
                         pose.last().pose(),
                         buffers,
                         LightTexture.FULL_BRIGHT);
