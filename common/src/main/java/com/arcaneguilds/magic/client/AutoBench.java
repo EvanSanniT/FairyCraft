@@ -741,7 +741,7 @@ final class AutoBench {
                     case "forms-crowd" -> tp(o.add(.25, .3, -4.2), o.add(0, -.2, 1.5));
                     case "travel" -> tp(o.add(0, 1.9, -1.6), o.add(0, .7, 4.5));
                     case "teachers" -> tp(o.add(0, 1.8, 1), o.add(0, 1.6, 6));
-                    case "dragon" -> tp(o.add(-8, 3.5, 2), o.add(0, 4.5, 16));
+                    case "dragon" -> tp(o.add(-5, 5, -5), o.add(0, 4.5, 16));
                     case "forms-side" -> tp(o.add(7, .5, 8.5), o.add(0, -.1, 1.5));
                     case "poses" -> tp(o.add(0, 1.6, -2.5), o.add(0, 1.3, 6));
                     case "front" -> tp(o.add(0, 1.4, -1.5), o.add(0, 1.2, 4));

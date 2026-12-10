@@ -395,7 +395,7 @@ public final class TeacherFx {
         S = 1;
         frame(FEET, YAW, 1);
         for (int side = -1; side <= 1; side += 2) {
-            spike(c, mat("shadow"), side * .18, 1.95, -.02, side * .45, 1, -.3, .42, .07);
+            spike(c, mat("shadow"), side * .2, 1.9, .05, side * .7, .55, -.6, .32, .06);
             FR.at(side * .1, 1.66, .27, A);
             POSE.origin(A[0], A[1], A[2]).scale(.035);
             MeshFx.glow(BALL, POSE, Materials.argb(1f, 0xFF2A3A), c.glow());

@@ -720,7 +720,7 @@ final class LookScenes {
             teacher(level, "sky_god_shrine", origin.add(-1.8, 0, 6), 160, 1);
             teacher(level, "ice_devil_mirror", origin.add(1.6, 0, 5.5), 200, 2);
         } else {
-            teacher(level, dragonElement + "_dragon", origin.add(0, 0, 16), 205, dragonState);
+            teacher(level, dragonElement + "_dragon", origin.add(0, 0, 16), 160, dragonState);
         }
         LookBench.redraw();
     }
