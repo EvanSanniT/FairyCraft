@@ -30,6 +30,7 @@ Columns: **S** = starter, **P** = Phase 3 pool move (2 per magic, like every oth
 | --- | --- | --- | --- | --- | --- | --- |
 | Ice Devil Slayer (`ice_devil_slayer`) | attacker | ice | ✓ Ice Devil's Zeroth Long Sword (strike) | ✓ Ice Devil's Rage (cone, slow) | ✓ Ice Devil's Zeroth Destruction Fist (strike), ✓ Glittering Ice *(check effect)* (burst) | ✓ Ice Devil's Zeroth Destruction Bow (projectile, very long), ✓ I Will Stop You (bind) |
 | Sky God Slayer (`sky_god_slayer`) | support | wind | ✓ Heavenly God's Boreas (lane, black wind) | ✓ Sky God's Bellow (cone) | ✓ Heavenly God's Dance (burst), God Slayer Heal **original name** (aura, heal allies 6) | Sky God Slayer Secret Art *(check exact name)* (finisher) |
+| Fire God Slayer (`fire_god_slayer`) | attacker | fire | ✓ Fire God's Supper (strike: black-flame jaws trap one foe 1 s) | ✓ Fire God's Bellow (cone) | ✓ Fire God's Kagutsuchi (burst around you), Fire God's Scythe *(check: wiki calls it unnamed)* (strike) | Fire God's Explosive Flame *(check)* (projectile) |
 | Lightning God Slayer (`lightning_god_slayer`) | tank | lightning | ✓ 120 mm Black Lightning Cannon (lane) | ✓ Lightning God's Bellow (cone) | Black Lightning Ball **original** (projectile), Lightning God's Armour **original** (aura, -20% taken) | *(check Orga's later spells)* |
 
 Claude's open note: Evan asked to look at Lightning God as Tank. Orga's canon kit is all cannons, so Attacker fits canon better; Tank keeps the Lost roster balanced (Iron is the only other tank). Plan keeps Tank unless Evan says otherwise.
@@ -66,7 +67,7 @@ Recommendation: use generic in-world titles ("Fire Dragon", "Iron Dragon") on th
 | Dragon Force (`dragon_force`) | any Dragon Slayer | ✓ | 15 s: +30% damage, +20% speed, Roar range +50%, scale overlay | Rank S (level 85); 3rd gen also at rank A |
 | White Drive / Shadow Drive (`white_drive`, `shadow_drive`) | White / Shadow Slayer | ✓ | 12 s: +15% damage, light or shadow trail | Rank B |
 | Devil Slayer markings (`demonization`) | Ice Devil Slayer | ✓ wiki calls it Demonization | 15 s: +30% damage vs demons tag, ice slows twice as long | Rank S |
-| God Slayer black flame/wind state | God Slayers | *(no single canon name found; use original "God's Wrath", needs OK)* | 15 s: +25% damage, attacks ignore 20% defence | Rank S |
+| God Slayer black flame/wind state | God Slayers (Sky, Lightning, Fire) | *(no single canon name found; use original "God's Wrath", needs OK)* | 15 s: +25% damage, attacks ignore 20% defence | Rank S |
 | Lightning Flame Dragon Mode (`lightning_flame_mode`) | Fire Slayer | ✓ | 15 s: fire moves chain lightning to 1 more target | Eat a Lightning Slayer's attack (hit by a Lightning Dragon/God Slayer move from another player or mob) |
 | Iron Shadow Dragon Mode (`iron_shadow_mode`) | Iron Slayer | ✓ | 15 s: blink up to 6 blocks on recast, iron moves pierce | Eat a Shadow Slayer's attack |
 | White Shadow Dragon Mode (`white_shadow_mode`) | Shadow Slayer | ✓ | 15 s: shadow moves deal light damage, +10% damage | Eat a White Slayer's attack |
@@ -113,7 +114,9 @@ Element reactions (two allies' hits on one target within 20 ticks): fire+wind = 
 | White, Shadow Dragon | Dragon taught them, plus lacrima implant (3rd gen) | Same dragon teacher paths |
 | Lightning, Poison Dragon | Lacrima implant (2nd gen) | Rare lacrima find (2nd gen); dragons exist too so all 7 can be found by exploring |
 | Ice Devil | Inherited from Silver after a fight (Tartaros arc) | Tartaros 1v1 vs a demon that looks like you, 1 rank higher; Phase 4 story switches it on |
-| Sky God, Lightning God | Learned from books / ancient teaching | Sky shrine above the clouds with a trial |
+| Sky God, Lightning God, Fire God | Learned from books / ancient teaching (Zancrow: Hades's teaching) | Sky shrine above the clouds with a trial |
 | Crash, Memory-Make, Arc of Time, Arc of Embodiment | Rare personal magic | Lost tome in a rare dungeon with a short quest |
+
+Canon note for immunity: Natsu could not eat Zancrow's black flames at first because they were stronger than his own, but Zancrow could eat Natsu's ([Zancrow](https://fairytail.fandom.com/wiki/Zancrow)). FairyCraft uses this: God over Dragon of the same element.
 
 Sources: [Gray Fullbuster](https://fairytail.fandom.com/wiki/Gray_Fullbuster), [Ultear Milkovich](https://fairytail.fandom.com/wiki/Ultear_Milkovich), [Silver Fullbuster](https://fairytail.fandom.com/wiki/Silver_Fullbuster), [CBR: Erza's armours](https://www.cbr.com/erza-scarlet-strongest-armors-fairy-tail/), [Celestial keys list](https://www.ennxo.com/lifestyle/celestial-keys-in-fairy-tail), [actugaming: Unison Raids](https://www.actugaming.net/fairy-tail-tous-les-unison-raids-349058), plus fairy-tail-reference.md.

@@ -24,12 +24,13 @@ These rules exist so a step costs few tokens:
 | Getting Lost Magic | Found in the world only, extremely rare. Never a menu pick, rank unlock or shop item. |
 | One magic at a time | When a source is completed, the player gets an offer: **switch** their school to the Lost Magic, or **turn it down**. Never two schools. |
 | Switching | Restarts magic from the beginning: school, moves, move levels (Mastery uses), loadouts and presets, forms, Arsenal. **Kept:** character level, XP, prestige, rank, Jewel, records, and the **Ethernano (Mana) stat points**. Other auto stats re-allocate by the new school's `stat_weights`. |
-| Roster | 14: Fire, Iron, Sky, Lightning, White, Shadow, Poison Dragon Slayer; Ice Devil Slayer; Sky God, Lightning God Slayer; Crash, Memory-Make, Arc of Time, Arc of Embodiment. |
+| Roster | 15: Fire, Iron, Sky, Lightning, White, Shadow, Poison Dragon Slayer; Ice Devil Slayer; Sky God, Lightning God, Fire God Slayer (Evan added Fire God, Dec 10); Crash, Memory-Make, Arc of Time, Arc of Embodiment. |
+| Element immunity | Slayers take **no damage from the element they eat** (Evan, Dec 10): vanilla sources and other mages' spells of that element. Being hit by it feeds them instead (a Slayer meal). Canon exception: a God Slayer's flames/lightning/wind are stronger than a Dragon Slayer's, so a Dragon Slayer is **not** immune to the God Slayer of its element and can't eat it; a God Slayer can eat the Dragon Slayer's. Nobody eats their own spells. |
 | Dragon Slayer generations | **1st gen:** long training with a dragon (hardest), strongest moves (+10% Slayer move damage). **2nd gen:** find an extremely rare Dragon Lacrima, no dragon (shortest path). **3rd gen:** the dragon's quests, it gives you its lacrima, then you beat it in an easy duel; enters Dragon Force at rank A instead of S. Each dragon teaches only its own element. |
-| God Slayers | Rare shrines high in the sky. |
+| God Slayers | Rare shrines high in the sky (Sky God, Lightning God, Fire God). |
 | Devil Slayer | 1v1 against a Tartaros demon that looks like you, one rank above you. Only opens when the player reaches Tartaros in the story (Phase 4). Phase 3 builds the duel and a hook. |
 | Second Origin | A spell (Arc of Time pool move "Second Origin Release"), not a universal power-up. Arc of Time, Sky Dragon and Sky God are Support. |
-| Motion sickness | Slayers riding a boat, minecart or horse get Nausea after 3 s, then take 1 damage every 3 s after 30 s. Troia cures it for 60 s. |
+| Motion sickness | Slayers riding a boat, minecart or horse get Nausea after 3 s, then take 1 damage every 3 s after 30 s. Cures (Evan, Dec 10): Troia for 5 minutes; any other healing spell, or drinking a Potion of Healing or Regeneration, for 60 s (temporary). |
 | Items | Requip 24, Guns 20, Cards 20, Celestial 12 gold + 30 silver (Common/Uncommon/Rare), souls 16 per Take Over magic. Commons and Uncommons share spells per kind; Rare 2, Epic 3, Legendary 4 own spells. |
 | Combos | Same-school chains and two-player Unison Raids are Phase 3. |
 | Releases | None until Evan says Phase 3 is ready. |
@@ -66,13 +67,15 @@ Claude's choices (tell Evan, change if he objects):
 
 ## 3. Data shapes (new)
 
-**School JSON** (Lost Magic): normal school fields plus
+**School JSON** (Lost Magic): normal school fields plus (`immune` lists vanilla damage-type tags and magic elements the Slayer ignores and eats)
 
 ```json
 "lost_magic": true,
 "lost": { "family": "dragon", "element": "fire", "generations": [1, 2, 3],
           "meal": { "type": "fire_contact", "mana": 15, "cooldown_ticks": 600 },
-          "slays": "arcaneguilds:dragons", "slay_bonus": 0.25 }
+          "slays": "arcaneguilds:dragons", "slay_bonus": 0.25,
+          "immune": { "damage_tags": ["minecraft:is_fire"], "elements": ["fire"], "effects": [],
+                      "not_from": ["arcaneguilds:fire_god_slayer"] } }
 ```
 `family`: dragon | god | devil | other. `meal.type`: fire_contact | eat_item:<item> | lightning_hit | high_open_air | darkness | none.
 
@@ -114,9 +117,9 @@ Every step: branch `magic/step-3.N-<topic>`, acceptance list below, GameTests, K
 - **Copy from:** `kit/KitRules.java` (validation shape), `ModCommands` `/fc stats` (command shape).
 
 ### 3.1 Lost Magic engine
-- **Build:** 14 `School` enum entries with `Path.CASTER` and the lost flag; `SchoolMenu` and the first-join Ledger never list them. Elements `iron`, `poison`, `time`. `MagicData.Lost` + schema 9. `LostMagic.java`: `offer(player, magic, source, gen)`, `accept()` (build on the existing `MagicData.rebind(School)` at ~491, used by `/fc magic set`; additionally clear `collection` (Mastery uses + Arsenal) and `forms.unlocked`, then do the reset in section 1: keep level/xp/prestige/jewel/records + Ethernano points, re-allocate the rest with `Stats.allocateFor`, then set ETHERNANO back), `decline()` (final, adds to `declined`). K menu Character tab: an offer card with Switch / Turn down and a plain line "Switching restarts your magic, moves and Arsenal. You keep your level, prestige and Mana." Slayer meals (`meal` types) with 30 s cooldown and a small HUD tick. Slay bonus vs tags `dragons`, `demons`, `gods` (empty tags now). Motion sickness (section 1). Generation bonus: 1st gen +10% damage on Lost moves.
+- **Build:** 15 `School` enum entries with `Path.CASTER` and the lost flag; `SchoolMenu` and the first-join Ledger never list them. Elements `iron`, `poison`, `time`. `MagicData.Lost` + schema 9. `LostMagic.java`: `offer(player, magic, source, gen)`, `accept()` (build on the existing `MagicData.rebind(School)` at ~491, used by `/fc magic set`; additionally clear `collection` (Mastery uses + Arsenal) and `forms.unlocked`, then do the reset in section 1: keep level/xp/prestige/jewel/records + Ethernano points, re-allocate the rest with `Stats.allocateFor`, then set ETHERNANO back), `decline()` (final, adds to `declined`). K menu Character tab: an offer card with Switch / Turn down and a plain line "Switching restarts your magic, moves and Arsenal. You keep your level, prestige and Mana." Slayer meals (`meal` types) with 30 s cooldown and a small HUD tick. **Element immunity** (`immune`): cancel the damage in the one place all magic damage goes through (find it with `grep -n "hurt(" magic/Casting.java magic/Power.java`) and in a vanilla damage hook for `damage_tags`; block `effects` (Poison Slayer ignores Poison). A blocked magic hit counts as a meal (Mana, same 30 s cooldown). `not_from` lists the schools whose hits still land (God over Dragon of the same element). Tags per Slayer: fire `minecraft:is_fire` (covers lava and burning), lightning `minecraft:is_lightning`, ice devil `minecraft:is_freezing`, poison effect `minecraft:poison`; iron, sky, white, shadow have no vanilla source, magic elements only. Slay bonus vs tags `dragons`, `demons`, `gods` (empty tags now). Motion sickness (section 1). Generation bonus: 1st gen +10% damage on Lost moves.
 - **Commands (op):** `/fc lost offer <player> <magic> <gen>`, `/fc lost clear <player>`.
-- **Acceptance:** accepting Fire Dragon Slayer at level 70 leaves level 70, same prestige, same Ethernano points, empty Arsenal, the 2 Fire Dragon Slayer starters; a schema 8 save loads; motion sickness hurts after 30 s in a boat and Troia (stub) clears it.
+- **Acceptance:** a Fire Dragon Slayer standing in lava takes no damage and gains Mana; a Fire God Slayer's spell still hurts them, and a Fire mage's spell doesn't. Accepting Fire Dragon Slayer at level 70 leaves level 70, same prestige, same Ethernano points, empty Arsenal, the 2 Fire Dragon Slayer starters; a schema 8 save loads; motion sickness hurts after 30 s in a boat and Troia (stub) clears it.
 - **Data placeholder:** each new school JSON lists its 2 starters as ids; the move files arrive in 3.3 to 3.6 (KitRules skips schools flagged `"wip": true` until then).
 
 ### 3.2 Teachers and sources (no structures)
@@ -129,7 +132,7 @@ Every step: branch `magic/step-3.N-<topic>`, acceptance list below, GameTests, K
 - **Brad:** tell him the spawn rules (deep caves, peaks above y 180) and the entity ids, so his lairs can place them later.
 
 ### 3.3 Dragon Slayers wave 1: Fire, Iron, Sky, Lightning
-- 16 moves (4 per magic) from R1. Copy `moves/beast_soul_roar.json` for cones, the matching Phase 2 move for others. Sky's Troia also clears motion sickness. Motion sickness never triggers on the player's own movement forms or Satan Soul wings. Lightning Roar stun 0.5 s.
+- 16 moves (4 per magic) from R1. Copy `moves/beast_soul_roar.json` for cones, the matching Phase 2 move for others. Sky's Troia also clears motion sickness (5 min); every heal move (any behavior param that heals) and Healing/Regeneration potions clear it for 60 s, so the cure check lives in one helper `MotionSickness.cure(player, ticks)`. Motion sickness never triggers on the player's own movement forms or Satan Soul wings. Lightning Roar stun 0.5 s.
 - **Looks:** bespoke Roar cone shape (one preset, tinted per element) + Iron Scales aura; others reuse presets.
 - **Acceptance:** KitRules green, one GameTest per move (damage, targets, cooldown, caster unhurt), scores inside band (3.0).
 
@@ -137,7 +140,7 @@ Every step: branch `magic/step-3.N-<topic>`, acceptance list below, GameTests, K
 - 12 moves. White Claw Stigma mark (new small status: +15% damage from the marker for 4 s), Poison status via vanilla Poison effect, Shadow blink reuses `blink`.
 
 ### 3.5 Devil and God Slayers
-- 12 moves (Ice Devil, Sky God, Lightning God). Hook Ice Devil to the `MirrorDemon` source. Sky God Bellow heal is slow (support).
+- 16 moves (Ice Devil, Sky God, Lightning God, Fire God). Fire God's flames are black with a crimson edge (tint) so they read differently from Fire Dragon's. Hook Ice Devil to the `MirrorDemon` source. Sky God Bellow heal is slow (support).
 
 ### 3.6 Other Lost Magic
 - 16 moves: Crash (breaks `IceWallPart`/magic shields on hit, never blocks), Memory-Make (Memory Copy stores the last enemy move id that hit you for 10 s; next cast of Memory Copy casts it at 70% using that move's def), Arc of Time (Flash Forward, Restore: keep a 3 s ring buffer of damage taken per player in `CasterState`, Luminous Minutes, **Second Origin Release**), Arc of Embodiment (summon reuses `summon`).
@@ -188,7 +191,7 @@ Rare+ counts (R3 splits) and their own spells (2/3/4 each). Existing entries cou
 
 ## 6. Names waiting for Evan
 
-Collected from R1 to R4 (all marked **original** or *(check)* there): Poison Mist, Shadow Step (if no canon dive name), God Slayer Heal, Black Lightning Ball, Lightning God's Armour, Crash Wave, Crash Fist, Shatter Line, Memory Copy, Memory-Make: Absolute Memory, Embodied Beast, Iron Maiden, God's Wrath, the two original dragons (Lightning, Poison), ~22 original silver keys, raid names (Fire and Ice, Water and Ice, Tidal Star, Twin Sky, Iron Flame), and original Requip/Guns/Card item names. Ask once per step, in a batch.
+Collected from R1 to R4 (all marked **original** or *(check)* there): Fire God's Scythe and Fire God's Explosive Flame (the wiki says these are fan names), Poison Mist, Shadow Step (if no canon dive name), God Slayer Heal, Black Lightning Ball, Lightning God's Armour, Crash Wave, Crash Fist, Shatter Line, Memory Copy, Memory-Make: Absolute Memory, Embodied Beast, Iron Maiden, God's Wrath, the two original dragons (Lightning, Poison), ~22 original silver keys, raid names (Fire and Ice, Water and Ice, Tidal Star, Twin Sky, Iron Flame), and original Requip/Guns/Card item names. Ask once per step, in a batch.
 
 ## 7. Prompt Evan can paste
 
