@@ -1,0 +1,52 @@
+# HANDOFF: Phase 3, step 3.0 Power budget tool
+
+- **Plan:** [docs/magic/phase-3-plan.md](docs/magic/phase-3-plan.md) section 4, step 3.0. Canon research: [docs/magic/research/phase3-canon.md](docs/magic/research/phase3-canon.md).
+- **Last agent:** Claude, 2026-12-10. Wrote the plan and research only; **no code yet**. Next agent: ChatGPT/Codex (Evan's choice).
+- **Branch:** `magic/step-3.0-power-budget`, made from `magic/phase-3-plan` (PR 77, docs). If PR 77 has merged, merge `main` into this branch first.
+
+## Read first (and nothing else unless a sub-task names it)
+
+1. AGENTS.md sections 2, 3, 3a and 7.
+2. docs/magic/phase-3-plan.md sections 0 to 3 and step 3.0.
+3. `common/src/main/java/com/arcaneguilds/magic/kit/MoveDef.java` (record fields), `kit/BehaviorDef.java` (`num(key, fallback)`), `kit/KitCatalog.java` (how to list all moves and schools), `kit/KitRules.java` (validation shape to copy).
+4. `core/command/ModCommands.java`: only the `/fc stats` block (~line 342) as the command pattern.
+5. `common/src/test/java/com/arcaneguilds/magic/Step216RulesTest.java` as the JUnit pattern.
+
+## Goal
+
+A number for every move that says how strong it is for what it costs, so every Phase 3 move is built inside a fair band and the 3.13 balance pass has data. **No gameplay changes in this step.**
+
+## Sub-tasks (checkpoint after each)
+
+1. `magic/balance/PowerScore.java` (pure Java, no Minecraft imports beyond the kit records):
+   `score(MoveDef m)` = `damage × targets × range × (1 + utility) / (max(cost, 1) × max(cooldown_s, 0.5))`
+   - `targets = min(2.5, 1 + 0.15 × (max(maxTargets, 1) − 1))`
+   - `range = 1 + max(range, radius) / 40`
+   - `utility` sums, read from `behavior` params when present: stun s × 0.25, slow s × 0.1, bind s × 0.3, shield HP × 0.02, homing 0.2, dash/blink 0.2, heal HP × 0.04, `form_only` −0.1. Look at 5 real move JSONs first (`grep -l '"type"' data/arcaneguilds/magic/moves/*.json | head`) to see which param keys exist; map only keys that exist, and list unmapped keys in a comment.
+   - `tier(MoveDef m, SchoolDef s, ArsenalEntry item)`: `starter` (in `starter_moves`), `pool`, `form` (form_only, not item), `item_<rarity>`; later `lost_starter`/`lost_pool` when `s.lostMagic()`.
+2. `magic/balance/BalanceBands.java`: loads `data/arcaneguilds/magic/balance.json` `{ "tolerance": 0.15, "bands": { "starter": {"mid": x}, ... }, "ignore": ["arcaneguilds:homing_shot", "arcaneguilds:direct_line"] }`; `percentOff(score, tier)`.
+3. Commands (op level 2) under `/fc balance`: `report` writes `balance-report.csv` in the server run folder (move, school, tier, score, band mid, % off) and prints the 10 furthest off; `calibrate` computes each tier's median (skipping `ignore`) and writes `balance.json` next to the report for a dev to copy into resources.
+4. Run `calibrate` in a dev server (or compute it in the JUnit test below from the resource JSON), commit the real `balance.json`.
+5. `Step30RulesTest`: (a) the formula on 3 hand-made MoveDefs with known answers; (b) every current move gets a score > 0; (c) prints the table; **warns, not fails** for Phase 1/2 moves outside the band; (d) fails for any move whose school JSON has `"phase": 3` outside its band (no such moves yet, so it passes; it guards 3.3 onward).
+6. Docs: add one paragraph to docs/magic/phase-3-plan.md step 3.0 with the calibrated band numbers.
+
+## Done when
+
+`./gradlew build` and JUnit green on CI, `/fc balance report` works in game, `balance.json` committed, report pasted into the PR. Then report to Evan (AGENTS.md section 7) and wait for a yes. Delete this HANDOFF.md before merge.
+
+## After 3.0 (how the phase continues)
+
+Each step gets its own branch `magic/step-3.N-<topic>` from `main` after the previous one merges, with a new HANDOFF.md written by whoever starts it, from the plan's step section. Names marked **original** or *(check)* in the research go to Evan in one batch before that step builds them (plan section 6). No releases until Evan says Phase 3 is ready.
+
+## Tests
+
+None run yet (docs-only checkpoint).
+
+## Decisions and open questions
+
+- All Phase 3 decisions are in the plan section 1. Claude's own choices are listed under it; Evan can overrule them.
+- Open for Evan: the original names in plan section 6.
+
+## How to run
+
+`./gradlew build`, `./gradlew :common:test --tests '*Step30*'`, `./gradlew :neoforge:runServer` then `/fc balance report`.
