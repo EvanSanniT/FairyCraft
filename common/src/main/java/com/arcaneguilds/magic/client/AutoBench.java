@@ -671,7 +671,8 @@ final class AutoBench {
             benchLoadout = row != null && row.length > 2 ? (String) row[2] : "";
             if (benchLoadout.equals("dev")) {
                 if (row[0] != null) {
-                    server(mc, "fc magic set @a ice_make");
+                    // The magic set command takes one player; @a was refused, so the dev shots had no mage to score.
+                    server(mc, "execute as @a run fc magic set @s ice_make");
                     server(mc, "execute as @a run fc devmode");
                 }
                 ClientEvents.selected = 0;
