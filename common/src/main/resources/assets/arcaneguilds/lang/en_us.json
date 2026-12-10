@@ -1,4 +1,8 @@
 {
+  "lost.arcaneguilds.unavailable": "Offer unavailable. Dragons take generations 1–3 and other schools take 0. Check the current offer and source.",
+  "lost.arcaneguilds.sent": "Sent a Lost Magic offer to %s.",
+  "lost.arcaneguilds.cleared": "Cleared the pending Lost Magic offer.",
+  "lost.arcaneguilds.no_offer": "This mage has no pending offer.",
   "lost.arcaneguilds.offered": "%s has been offered to you. Open the Character tab to decide.",
   "lost.arcaneguilds.awakened": "%s awakened %s!",
   "lost.arcaneguilds.card": "Lost Magic offer · %s",

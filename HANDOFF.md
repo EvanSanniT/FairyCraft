@@ -52,3 +52,5 @@ Correction: 4779a58 recorded the plan only; the enum and selection changes are i
 8680baf contains schema 9. Added timed, source-specific offers and a server-confirmed switch card, plus awakening broadcast and protocol 13 → 14. Declines survive school changes; manual stat allocations, progression, wallet and records survive acceptance. An operator can clear a pending offer without blacklisting its source. Next: passives, commands and acceptance tests.
 
 e5453bf compiles. Added server meal/Full logic, vanilla and spell immunity, target tags and generation damage, riding sickness and potion cure, local crouch senses, and the inactive 3.7 power-up hook. The existing baseline suite has fixed-roster/schema assertions to update for Phase 3. Next: compile both loader hooks, wire operator commands and cover the acceptance table.
+
+091a95b compiles on Fabric and NeoForge. Added the permission-level-2 offer/clear commands; dragon generations are 1–3, other magics take 0. Next: run the targeted rules and in-world fixtures, check both clients and CI, then report.

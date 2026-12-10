@@ -310,6 +310,29 @@ public final class ModCommands {
                             : "Loadout changes need a Loadout Lacrima again."), false);
                     return 1;
                 })))
+            .then(Commands.literal("lost")
+                .then(Commands.literal("offer").then(Commands.argument("player", EntityArgument.player())
+                    .then(Commands.argument("magic", net.minecraft.commands.arguments.ResourceLocationArgument.id())
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(
+                                com.arcaneguilds.magic.School.values()).filter(sc -> sc.lostMagic).map(sc -> sc.id), b))
+                        .then(Commands.argument("gen", IntegerArgumentType.integer(0, 3)).executes(c -> {
+                            var target = EntityArgument.getPlayer(c, "player");
+                            var id = net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "magic");
+                            var school = com.arcaneguilds.magic.School.find(id.getNamespace().equals("minecraft")
+                                    ? "arcaneguilds:" + id.getPath() : id.toString());
+                            int gen = IntegerArgumentType.getInteger(c, "gen");
+                            if (school == null || !com.arcaneguilds.magic.LostMagic.offer(target, school, "operator:" + school.id, gen)) {
+                                c.getSource().sendFailure(Component.translatable("lost.arcaneguilds.unavailable"));
+                                return 0;
+                            }
+                            c.getSource().sendSuccess(() -> Component.translatable("lost.arcaneguilds.sent", target.getDisplayName()), false);
+                            return 1;
+                        })))))
+                .then(Commands.literal("clear").then(Commands.argument("player", EntityArgument.player()).executes(c -> {
+                    boolean cleared = com.arcaneguilds.magic.LostMagic.clearOffer(EntityArgument.getPlayer(c, "player"));
+                    c.getSource().sendSuccess(() -> Component.translatable(cleared ? "lost.arcaneguilds.cleared" : "lost.arcaneguilds.no_offer"), false);
+                    return cleared ? 1 : 0;
+                }))))
             .then(Commands.literal("magic")
                 .then(Commands.literal("set")
                     .then(Commands.argument("player", EntityArgument.player())
