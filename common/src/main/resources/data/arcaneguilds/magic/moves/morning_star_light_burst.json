@@ -26,7 +26,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:giant_stomp",
+    "preset": "arcaneguilds:morning_star_light_burst",
     "seal": "sword_magic",
     "tint": "#FFE680"
   },

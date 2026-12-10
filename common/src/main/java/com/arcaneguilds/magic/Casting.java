@@ -295,8 +295,8 @@ public final class Casting {
 
     private static final Slot<Aura> auras = new Slot<>(s -> s.aura, (s, v) -> s.aura = v);
 
-    public static final int WATER_LOCK_TICKS = 60, NET_TICKS = 40, MAIL_TICKS = 100, PALACE_DELAY = 15,
-            ROCK_WALL_TICKS = 120, PAIN_TICKS = 40, REFLECT_TICKS = 40, SCRIPT_GUARD_TICKS = 100,
+    public static final int WATER_LOCK_TICKS = 60, NET_TICKS = 40, MAIL_TICKS = 60, PALACE_DELAY = 15,
+            ROCK_WALL_TICKS = 80, PAIN_TICKS = 40, REFLECT_TICKS = 40, SCRIPT_GUARD_TICKS = 80,
             X_FORMATION_TICKS = 80, CAT_FORM_TICKS = 40, PENGUIN_FORM_TICKS = 16, PENGUIN_DELAY = 6,
             GRAVITY_TICKS = 40, CHARIOT_DELAY = 10;
 
@@ -1069,9 +1069,11 @@ public final class Casting {
             var front = surface.normal();
             double radius = surface.radius();
             int maxHits = m.behavior().integer("hits", SHIELD_HIT_LIMIT);
-            guards.put(p, new Guard(p, m, center, front, radius, IceGuard.HEIGHT, Long.MAX_VALUE, maxHits,
+            // Lasts 2 s tapped / 4 s held (Evan, 2026-12-10), or until a 2nd hit or another cast.
+            int life = IceGuard.lifeTicks(chargeWide && radius >= IceGuard.WIDE - .01);
+            guards.put(p, new Guard(p, m, center, front, radius, IceGuard.HEIGHT, time + life, maxHits,
                     IceWallPart.raise(p.serverLevel(), surface)));
-            fx("guard", center, center.add(front), FORM_TICKS, radius);
+            fx("guard", center, center.add(front), life, radius);
             return true;
         }
 

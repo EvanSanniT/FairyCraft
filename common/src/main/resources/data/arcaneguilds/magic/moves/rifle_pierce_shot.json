@@ -23,7 +23,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:snow_dragon",
+    "preset": "arcaneguilds:rifle_pierce_shot",
     "seal": "guns_magic",
     "tint": "#9FC7E8"
   },

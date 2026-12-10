@@ -15,10 +15,10 @@ public final class ShieldBehavior implements SpellBehavior {
     public boolean execute(BehaviorContext ctx) {
         BehaviorDef b = ctx.params();
         int hits = Math.max(1, b.integer("hits", 1));
-        int life = Math.max(1, b.integer("life_ticks", 50));
         boolean reflect = b.flag("reflect", false);
         boolean wide = IceGuard.wide(ctx.tellElapsedTicks());
-        if (!ctx.placeShieldWall(wide, hits, ctx.now() + life, reflect)) {
+        // Defensives last 2-4 s by size (Evan, 2026-12-10): see IceGuard.lifeTicks.
+        if (!ctx.placeShieldWall(wide, hits, ctx.now() + IceGuard.lifeTicks(wide), reflect)) {
             ctx.hint("Make room in front of you for the shield.");
             return false;
         }

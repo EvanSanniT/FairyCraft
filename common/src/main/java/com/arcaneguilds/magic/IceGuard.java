@@ -19,6 +19,17 @@ public record IceGuard(Vec3 center, Vec3 normal, double radius) {
     public static final double WIDE = 1.6, NARROW = 1.0;
     /** Hold the cast at least this many ticks for the wide wall (shared by every wall move). */
     public static final int CHARGE_TICKS = 9;
+    /**
+     * How long every wall and shield stands (Evan, 2026-12-10: defensives last 2-4 s): a tapped,
+     * narrow wall 2 s, a held, wide one 4 s. Sizeless defensives (Storm Mail, Iron Hide) last
+     * {@link #SIZELESS_LIFE_TICKS}.
+     */
+    public static final int TAP_LIFE_TICKS = 40, HELD_LIFE_TICKS = 80, SIZELESS_LIFE_TICKS = 60;
+
+    /** The life of a tapped ({@code false}) or held ({@code true}) wall. */
+    public static int lifeTicks(boolean wide) {
+        return wide ? HELD_LIFE_TICKS : TAP_LIFE_TICKS;
+    }
 
     /** The half width for a tapped ({@code false}) or held ({@code true}) wall cast. */
     public static double halfWidth(boolean wide) {

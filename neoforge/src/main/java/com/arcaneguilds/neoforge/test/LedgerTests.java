@@ -740,7 +740,7 @@ public class LedgerTests {
                 });
     }
 
-    // Iron Rock Wall: solid stone columns rise in front of the mage (never blocks) and go after 6 s.
+    // Iron Rock Wall: solid stone columns rise in front of the mage (never blocks) and go after 4 s (held; 2 s tapped).
     @GameTest(template = "empty", batch = "rock_wall", skyAccess = true, timeoutTicks = 220)
     public static void rockWallStandsThenCrumbles(GameTestHelper h) {
         var p = mage(h, School.EARTH);

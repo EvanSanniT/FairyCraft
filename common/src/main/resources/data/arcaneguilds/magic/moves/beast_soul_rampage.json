@@ -17,7 +17,7 @@
   "form": "arcaneguilds:beast_soul",
   "behavior": { "type": "arcaneguilds:strike", "form_only": true, "kind": "giant_fist", "width": 1.1, "knockback": 1.0, "vertical_push": 0.35, "duration_ticks": 12 },
   "fx": {
-    "preset": "arcaneguilds:giant_fist",
+    "preset": "arcaneguilds:beast_soul_rampage",
     "seal": "beast",
     "tint": "#6B4A2A"
   },

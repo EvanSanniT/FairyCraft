@@ -18,13 +18,12 @@
   "behavior": {
     "type": "arcaneguilds:wall",
     "kind": "rock_wall",
-    "life_ticks": 120,
     "hits": 0,
     "form_only": true,
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:iron_rock_wall",
+    "preset": "arcaneguilds:wool_wall",
     "seal": "celestial_spirit",
     "tint": "#F8EEF2"
   },

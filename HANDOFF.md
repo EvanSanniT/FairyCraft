@@ -1,31 +1,26 @@
-# HANDOFF: step 2.14 item loadouts
+# HANDOFF: step 2.15 spell looks, defensive durations, side panel fit
 
-Branch: `magic/step-2.14-item-loadouts`, from main after step 2.13 (PR 70, merged 01ffbce). Agent: Claude.
+Branch: `magic/step-2.15-spell-looks`, from `magic/step-2.14-item-loadouts` (PR 71, not merged yet; rebase or merge main once it is). Agent: Claude.
 
-## Ask (Evan, Dec 10 02:43-02:53 UTC)
-Every item a Holder magic collects (Requip armours and weapons, Guns guns, Card Magic cards, Celestial keys) has its own spells and its own loadout. Not Edolas Staves. Evan approved the first-wave names below.
+## Ask (Evan, Dec 10 2026)
+- Pick 1 after step 2.13: the 8 full-form spells and 15 item spells get their own looks (they borrowed other moves' shapes, e.g. Darkness Wave drew Lyon's ice dragon).
+- 03:13 UTC: the side panel HUD text runs past its box.
+- 05:00 UTC (supersedes 03:14's 3-5 s): shields and defensive spells last only 2-4 s.
 
 ## Built
-- `ItemKits` (magic/): item spells are form-only moves (`"form_only": true`) with `"item": true` and `"form": "<Arsenal entry id>"`. Covers items, swap order, choices, active bar (unsaved: item spells first, then the normal bar), problem/set. Per-item loadouts are saved in `Loadout.form_slots` under the entry id (no schema change).
-- `LoadoutRules.known` adds the spells of items on the shelf. They never go in the normal bar, because they're form-only.
-- `Casting`: `drawnItems` per player. `input("item")` calls `swapItem` (cycles shelf items with spells, then empty hands; 10-tick gap). `slotDef(p, …)` uses the item bar when no full form is up. Item spells cast only with their item drawn. `clear` puts the item away.
-- Network: state `item` / `item_title`. `loadout.forms` also carries items (`title`, `item: true`). `form_loadout_set` saves item loadouts. The `item` action passes through to `Casting.input`.
-- Client: key G (`key.arcaneguilds.swap_item`). The side HUD title shows the drawn item. The K menu Techniques chips list items ("With <item>" header and an item hint line).
-- `KitRules`: an item spell must name an Arsenal entry of its magic.
-- Data: 8 Arsenal entries and 15 item spells.
-  - Requip: Heaven's Wheel Armor (Trinity Sword, Sword Storm) and Morning Star Armor (Photon Slicer, Light Burst).
-  - Guns: Bisca's Rifle (Target Lock, Pierce Shot) and Alzack's Revolvers (Quick Draw, Ricochet).
-  - Card: The Lovers Card (Lovers) and Lightning Card (Summon Lightning, Card Storm).
-  - Celestial: Leo's Key (Regulus Impact, Lion Brilliance) and Aries's Key (Wool Bomb, Wool Wall).
-
-- Evan's picks after 2.13 (Dec 10 03:02 UTC, "1 2 3 4"): 2 = dummy best DPS this practice session (`ClientPayloads.bestDummyDps`, HUD line "DPS · best · last"); 3 = item pictures on the Arsenal shelf (`ArsenalEntry.icon`, synced in the catalog NBT; a corner mark plus a tooltip listing the item's spells); 4 = "G: items" in the HUD action line when you hold items. Pick 1 (own looks for form and item spells) = step 2.15.
-- Release note: new intents ("item") and a new key mean the next release should bump BuildCheck.PROTOCOL (11 -> 12).
-
-## Tests
-- JUnit `Step214RulesTest`. Counts updated to 102 -> 117 moves and 8 -> 23 form-only spells (15 item spells).
-- GameTest `Step214Tests.drawingAnItemSwapsTheBarAndCasts`.
-- Bench: `loadout-hud-it`, `loadout-menu-it-scale2` and `arsenal-menu-it-scale2`.
+- Durations: `IceGuard.TAP_LIFE_TICKS` 40, `HELD_LIFE_TICKS` 80, `SIZELESS_LIFE_TICKS` 60, `lifeTicks(wide)`.
+  - Every wall and shield (Ice-Make: Shield, Iron Rock Wall, Solid Script: Guard, Reflection, X Formation, Wool Wall) lasts 2 s tapped, 4 s held. JSON `life_ticks` is gone from those moves (WallSizesTest forbids it).
+  - Ice-Make: Shield used to last forever (until a 2nd hit or another cast). Now it also times out.
+  - Storm Mail 8 s -> 3 s, Iron Hide resistance 6 s -> 3 s. `Casting.MAIL_TICKS` 60, `ROCK_WALL_TICKS` 80, `SCRIPT_GUARD_TICKS` 80 (look lengths).
+  - Left alone on purpose: Meteor (speed buff, 6 s), Dark Écriture: Wings (flight, 6 s), Afterimage (already 3 s), Mist Veil.
+- Side panel (`ClientEvents.draw`): the box measures every line it draws (try-out role row, "Recovering" line too). Width is capped at a third of the screen (120-220 px). Lines that still don't fit are trimmed with "...". The key hints ("Shift+Scroll · G: items") drop to their own line when the action line is too long, and the box grows down.
+- Looks: `client/fx/Step215Shapes` (23 shapes) and `FxPresets.registerStep215()`. Preset id = move id. Each one keeps the flags and frame of the preset it used to borrow, so it lines up with the server hit. Colours come from the JSON tint.
+  - `KnownFxPresets` lists the 23 new ids.
+  - `SoundStacks.alias` keeps the old sounds for now.
+  - `LedgerEffects.groundWall/groundWallTint` give Wool Wall the floor footprint while it winds up.
+- Tests: `Step215RulesTest` (every form-only spell has its own registered look), `WallSizesTest.defensivesLastTwoToFourSeconds`.
 
 ## Next
-- CI green, screenshots, PR (base main once 2.13 merges), merge card, numbered recommendations.
-- Open question: how many items per magic. Claude suggested that low-rarity items share spells and Rare and up get unique ones (unanswered).
+- CI on this branch. Check the bench `close-*-day-release` images of the 23 spells (log markers `=====FCIMG close-<move>-day-release=====`), and the HUD shots for the side panel.
+- PR (base main after PR 71 merges), merge card naming the PR, numbered recommendations.
+- Later steps already approved: stats overhaul (school base stats, steeper curves), rookie balance (Homing Shot, Direct Line nerfs that come back with move level), High Speed vs Teleport split and movement forms.

@@ -14,7 +14,7 @@
   "range": 0,
   "radius": 1.6,
   "max_targets": 1,
-  "behavior": { "type": "arcaneguilds:shield", "life_ticks": 50, "hits": 1, "reflect": true },
+  "behavior": { "type": "arcaneguilds:shield", "hits": 1, "reflect": true },
   "fx": {
     "preset": "arcaneguilds:dark_ecriture_reflection",
     "seal": "script_magic"

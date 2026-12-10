@@ -271,7 +271,8 @@ public final class LedgerEffects {
                 String gp = FxPresets.presetId(g.move);
                 if (g.owner == owner && "arcaneguilds:ice_shield".equals(gp) && g.phase.equals("guard"))
                     ImpactFx.shatter(g.a, g.b.subtract(g.a), g.size);
-                else if (g.owner == owner && "arcaneguilds:iron_rock_wall".equals(gp) && g.phase.equals("guard"))
+                else if (g.owner == owner && ("arcaneguilds:iron_rock_wall".equals(gp) || "arcaneguilds:wool_wall".equals(gp))
+                        && g.phase.equals("guard"))
                     ImpactFx.hit(g.move, g.a, true);
             }
             guardHits.remove(owner);
@@ -583,7 +584,7 @@ public final class LedgerEffects {
                             surface.radius(), true);
             }
             if (t.phase.equals("tell")
-                    && ("arcaneguilds:iron_rock_wall".equals(preset.id) || "arcaneguilds:solid_script_guard".equals(preset.id))
+                    && groundWall(preset.id)
                     && owner instanceof net.minecraft.world.entity.player.Player player) {
                 var surface = IceGuard.aim(player, IceGuard.wide(age), true);
                 if (surface == null) continue;
@@ -591,7 +592,7 @@ public final class LedgerEffects {
                 mesh = basis(canvas, base.subtract(camera), surface.normal(), t.move);
                 KitShapes.wallFootprint(canvas, frame(mesh, 0, 0, 0),
                         surface.radius(), Math.min(1, age / Math.max(1, t.duration)),
-                        "arcaneguilds:iron_rock_wall".equals(preset.id) ? 0xFFC861 : 0x5DADE2);
+                        groundWallTint(preset.id));
                 continue;
             }
             if (t.phase.equals("tell") && preset.aimTellAtB) {
@@ -685,11 +686,11 @@ public final class LedgerEffects {
             }
             return;
         }
-        if (tell && ("arcaneguilds:iron_rock_wall".equals(preset.id) || "arcaneguilds:solid_script_guard".equals(preset.id))) {
+        if (tell && groundWall(preset.id)) {
             var mesh = basis(canvas, feet.add(0, 0, com.arcaneguilds.magic.Casting.ROCK_REACH).subtract(camera), forward, move);
             KitShapes.wallFootprint(canvas, frame(mesh, 0, 0, 0), IceGuard.halfWidth(IceGuard.wide(age)),
                     Math.min(1, (elapsed + 1.0) / Math.max(1, duration)),
-                    "arcaneguilds:iron_rock_wall".equals(preset.id) ? 0xFFC861 : 0x5DADE2);
+                    groundWallTint(preset.id));
             return;
         }
         if (tell && "arcaneguilds:sacred_song".equals(preset.id)) {
@@ -785,6 +786,20 @@ public final class LedgerEffects {
 
     private static final MoveShapes.Frame FR = new MoveShapes.Frame();
     private static Vec3 drawCamera = Vec3.ZERO;
+
+    /** Walls that stand on the floor and show a footprint while they wind up (step 2.15: Wool Wall too). */
+    static boolean groundWall(String presetId) {
+        return "arcaneguilds:iron_rock_wall".equals(presetId) || "arcaneguilds:solid_script_guard".equals(presetId)
+                || "arcaneguilds:wool_wall".equals(presetId);
+    }
+
+    static int groundWallTint(String presetId) {
+        return switch (presetId) {
+            case "arcaneguilds:iron_rock_wall" -> 0xFFC861;
+            case "arcaneguilds:wool_wall" -> 0xF8B6CF;
+            default -> 0x5DADE2;
+        };
+    }
 
     static void vec(Vec3 v, double[] out) {
         out[0] = v.x;

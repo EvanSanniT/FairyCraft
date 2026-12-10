@@ -23,7 +23,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:thunder_palace",
+    "preset": "arcaneguilds:card_summon_lightning",
     "seal": "card_magic",
     "tint": "#F2E65A"
   },

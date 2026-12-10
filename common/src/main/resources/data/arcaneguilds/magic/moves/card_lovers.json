@@ -26,7 +26,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:water_lock",
+    "preset": "arcaneguilds:card_lovers",
     "seal": "card_magic",
     "tint": "#E86A9A"
   },
