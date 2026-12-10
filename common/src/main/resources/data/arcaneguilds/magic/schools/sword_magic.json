@@ -22,5 +22,19 @@
     "magic_power": 0.1,
     "focus": 0.05,
     "speed": 0.1
-  }
+  },
+  "arsenal": [
+    {
+      "id": "arcaneguilds:armor_heavens_wheel",
+      "title": "Heaven's Wheel Armor",
+      "rarity": "rare",
+      "source": "Erza's armour of a hundred blades"
+    },
+    {
+      "id": "arcaneguilds:armor_morning_star",
+      "title": "Morning Star Armor",
+      "rarity": "epic",
+      "source": "Erza's armour of light"
+    }
+  ]
 }

@@ -79,6 +79,10 @@ public final class LoadoutRules {
         for (MoveDef full : FormSlots.equippable(catalog, d))
             for (MoveDef m : formSpells(catalog, full))
                 if (d.school.id.equals(m.school()) && !out.contains(m)) out.add(m);
+        // Step 2.14: each item on the shelf brings its own spells; they only go in that item's loadout.
+        for (var item : ArsenalRules.shelf(catalog, d))
+            for (MoveDef m : ItemKits.spells(catalog, item))
+                if (d.school.id.equals(m.school()) && !out.contains(m)) out.add(m);
         return out;
     }
 

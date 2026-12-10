@@ -166,7 +166,7 @@ public final class ModNetwork {
                                         case "break_free" -> Casting.breakFreePress(p);
                                         case "start", "start1", "start2", "start3", "start4",
                                                 "release", "release1", "release2", "release3", "release4",
-                                                "cancel", "exit" -> {
+                                                "cancel", "exit", "item" -> {
                                             if (m.revision == d.revision)
                                                 Casting.input(p, m.action);
                                         }
@@ -189,9 +189,23 @@ public final class ModNetwork {
         } else if (action.equals("form_loadout_set")) {
             // Step 2.9: "<form move id>|<move ids, comma-separated>" saves that form's own loadout.
             int bar = payload.indexOf('|');
-            var form = catalog.move(bar < 0 ? payload : payload.substring(0, bar));
+            String key = bar < 0 ? payload : payload.substring(0, bar);
+            var form = catalog.move(key);
             var ids = bar < 0 ? java.util.List.<String>of() : java.util.Arrays.stream(payload.substring(bar + 1).split(","))
                     .map(String::trim).filter(x -> !x.isEmpty()).toList();
+            // Step 2.14: the same intent saves an Arsenal item's own loadout ("<entry id>|<move ids>").
+            var item = form == null ? com.arcaneguilds.magic.ItemKits.item(catalog, d, key) : null;
+            if (item != null) {
+                String why = com.arcaneguilds.magic.ItemKits.problem(catalog, d, item, ids);
+                ok = why == null;
+                if (!ok) p.displayClientMessage(Component.literal(why), true);
+                else {
+                    com.arcaneguilds.magic.ItemKits.set(catalog, d, item, ids);
+                    p.displayClientMessage(Component.literal(item.title() + " loadout saved."), true);
+                }
+                send(p, false, true);
+                return ok;
+            }
             String why = com.arcaneguilds.magic.LoadoutRules.formProblem(catalog, d, form, ids);
             ok = why == null;
             if (!ok) p.displayClientMessage(Component.literal(why), true);
@@ -388,6 +402,11 @@ public final class ModNetwork {
         var t = new CompoundTag();
         t.putString("school", d.schoolId());
         t.putBoolean("practice", PracticeArena.active(p));
+        // Step 2.14: the Arsenal item in hand ("" for none) and its name, for the HUD.
+        var drawn = com.arcaneguilds.magic.ItemKits.item(com.arcaneguilds.magic.MagicKits.active(), d,
+                Casting.drawnItem(p));
+        t.putString("item", drawn == null ? "" : drawn.id());
+        t.putString("item_title", drawn == null ? "" : drawn.title());
         // Step 2.13: a school try-out (unbound mage) and a bound mage's loadout practice look different on the HUD.
         if (PracticeArena.active(p)) t.putString("practice_kind", PracticeArena.kind(p));
         t.putInt("revision", persistent.revision);
@@ -448,6 +467,17 @@ public final class ModNetwork {
             ft.put("choices", ids(com.arcaneguilds.magic.LoadoutRules.formChoices(catalog, persistent, form).stream()
                     .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
             formLoadouts.put(form.id(), ft);
+        }
+        // Step 2.14: each Arsenal item with spells has its own loadout too, in the same map (keyed by entry id).
+        for (var item : com.arcaneguilds.magic.ItemKits.items(catalog, persistent)) {
+            var it = new CompoundTag();
+            it.put("active", ids(com.arcaneguilds.magic.ItemKits.active(catalog, persistent, item).stream()
+                    .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
+            it.put("choices", ids(com.arcaneguilds.magic.ItemKits.choices(catalog, persistent, item).stream()
+                    .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
+            it.putString("title", item.title());
+            it.putBoolean("item", true);
+            formLoadouts.put(item.id(), it);
         }
         loadoutTag.put("forms", formLoadouts);
         t.put("loadout", loadoutTag);

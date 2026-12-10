@@ -124,7 +124,11 @@ public final class KitRules {
         }
         for (MoveDef m : moves.values()) {
             if (!school.id().equals(m.school()) || !m.behavior().flag("form_only", false)) continue;
-            if (m.form() == null || !fullKeys.contains(m.form()))
+            if (m.behavior().flag("item", false)) {
+                // Step 2.14: an item spell names the Arsenal entry (key, armour, gun, card) it belongs to.
+                if (m.form() == null || school.arsenalEntry(m.form()) == null)
+                    problems.add(m.id() + " is an item spell but " + m.form() + " is not an Arsenal item of " + school.id());
+            } else if (m.form() == null || !fullKeys.contains(m.form()))
                 problems.add(m.id() + " is a full-form spell but " + m.form() + " is not a full transformation of " + school.id());
             if (school.starterMoves().contains(m.id()))
                 problems.add(m.id() + " is a full-form spell; it can't be a starter");

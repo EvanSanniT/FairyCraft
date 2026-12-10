@@ -1,0 +1,36 @@
+{
+  "title": "Card Magic: Summon Lightning",
+  "school": "arcaneguilds:card_magic",
+  "slot": 1,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 20,
+  "damage": 13,
+  "range": 24,
+  "radius": 3.5,
+  "max_targets": 6,
+  "form": "arcaneguilds:card_lightning",
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 24,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:thunder_palace",
+    "seal": "card_magic",
+    "tint": "#F2E65A"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "character": "Cana Alberona",
+    "canon": true
+  }
+}

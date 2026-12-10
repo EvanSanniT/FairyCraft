@@ -1,0 +1,39 @@
+{
+  "title": "Morning Star: Light Burst",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 20,
+  "damage": 10,
+  "range": 0,
+  "radius": 4.0,
+  "max_targets": 6,
+  "form": "arcaneguilds:armor_morning_star",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 4.0,
+    "knockback": 0.4,
+    "vertical_push": 0.1,
+    "duration_ticks": 14,
+    "effects": "blindness:40:0",
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:giant_stomp",
+    "seal": "sword_magic",
+    "tint": "#FFE680"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": false
+  }
+}

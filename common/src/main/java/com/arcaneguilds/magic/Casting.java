@@ -373,6 +373,11 @@ public final class Casting {
     }
 
     private static final Map<UUID, BreakMash> breakFreeMashes = new HashMap<>();
+
+    /** Step 2.14: the Arsenal item each player has drawn (its loadout is up), and when they may swap again. */
+    private static final Map<UUID, String> drawnItems = new HashMap<>();
+    private static final Map<UUID, Long> itemSwapReady = new HashMap<>();
+    public static final int ITEM_SWAP_TICKS = 10;
     public static final int BREAK_FREE_PRESSES = 3, BREAK_FREE_WINDOW = 20;
 
     private record Pin(Vec3 anchor, long until, boolean heavyGravity, MoveDef source) {}
@@ -621,6 +626,10 @@ public final class Casting {
             if (f == null && g == null && hold == null && d.hasChosen()) transform(p, d);
             return;
         }
+        if (action.equals("item")) {
+            swapItem(p, d);
+            return;
+        }
         if (action.startsWith("release")) {
             if (hold != null && hold.move.charge()) commit(p, hold);
             return;
@@ -634,7 +643,13 @@ public final class Casting {
         }
         MoveDef m = slotDef(p, d, slot);
         // Step 2.9: a form-only move (Evil Explosion) casts only inside its transformation.
-        if (m != null && LoadoutRules.isFormOnly(m) && !inFormKey(p, m.form())) {
+        if (m != null && ItemKits.isItemSpell(m) && !m.form().equals(drawnItem(p))) {
+            var owner = ItemKits.owner(MagicKits.active(), m);
+            hint(p, Component.translatableWithFallback(m.translationKey(), m.title()).getString()
+                    + " only works with " + (owner == null ? "its item" : owner.title()) + " in hand.");
+            return;
+        }
+        if (m != null && LoadoutRules.isFormOnly(m) && !ItemKits.isItemSpell(m) && !inFormKey(p, m.form())) {
             hint(p, Component.translatableWithFallback(m.translationKey(), m.title()).getString()
                     + " only works in its transformation.");
             return;
@@ -756,9 +771,51 @@ public final class Casting {
      */
     public static MoveDef slotDef(ServerPlayer p, MagicData d, int slot) {
         MoveDef held = heldForm(p);
-        if (held == null || d.school == null) return slotDef(d, slot);
-        var list = LoadoutRules.activeInForm(MagicKits.active(), d, held);
+        if (d.school == null) return slotDef(d, slot);
+        var catalog = MagicKits.active();
+        List<MoveDef> list;
+        if (held != null) list = LoadoutRules.activeInForm(catalog, d, held);
+        else {
+            // Step 2.14: a drawn Arsenal item puts its own loadout on the bar.
+            var item = ItemKits.item(catalog, d, drawnItem(p));
+            if (item == null) return slotDef(d, slot);
+            list = ItemKits.active(catalog, d, item);
+        }
         return slot >= 1 && slot <= list.size() ? list.get(slot - 1) : null;
+    }
+
+    /** Step 2.14: the id of the Arsenal item this player has drawn, or "" for empty hands. */
+    public static String drawnItem(ServerPlayer p) {
+        return p == null ? "" : drawnItems.getOrDefault(p.getUUID(), "");
+    }
+
+    /**
+     * Step 2.14 (the swap key, G): draws the next item on the shelf that carries spells, or puts the last one
+     * away. Instant, like a Requip, with a short gap between swaps; a cast being charged is cancelled.
+     */
+    public static void swapItem(ServerPlayer p, MagicData d) {
+        if (!d.hasChosen()) return;
+        var catalog = MagicKits.active();
+        if (ItemKits.items(catalog, d).isEmpty()) {
+            hint(p, "No items with spells on your Arsenal shelf yet.");
+            return;
+        }
+        long t = now(p);
+        if (t < itemSwapReady.getOrDefault(p.getUUID(), 0L)) return;
+        itemSwapReady.put(p.getUUID(), t + ITEM_SWAP_TICKS);
+        pending.remove(p);
+        String next = ItemKits.next(catalog, d, drawnItem(p));
+        setDrawnItem(p, next);
+        var item = ItemKits.item(catalog, d, next);
+        p.displayClientMessage(Component.literal(item == null ? "Hands empty: your own loadout"
+                : "Drew " + item.title()), true);
+        ModNetwork.sync(p);
+    }
+
+    /** Draws {@code entryId} ("" puts the item away); for the swap key and tests. */
+    public static void setDrawnItem(ServerPlayer p, String entryId) {
+        if (entryId == null || entryId.isEmpty()) drawnItems.remove(p.getUUID());
+        else drawnItems.put(p.getUUID(), entryId);
     }
 
     /** The full transformation the player is in (its loadout is up), or null; partial forms are spells. */
@@ -1831,6 +1888,8 @@ public final class Casting {
 
     public static void clear(ServerPlayer p) {
         pending.remove(p);
+        drawnItems.remove(p.getUUID());
+        itemSwapReady.remove(p.getUUID());
         shots.remove(p);
         queued.remove(p);
         sweeps.remove(p);
@@ -1863,6 +1922,8 @@ public final class Casting {
         pins.clear();
         struggles.clear();
         breakFreeReady.clear();
+        drawnItems.clear();
+        itemSwapReady.clear();
         breakFreeMashes.clear();
     }
 

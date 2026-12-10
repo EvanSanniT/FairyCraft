@@ -18,7 +18,9 @@ public final class ClientEvents {
     // V leaves a form, K opens the Ledger. No key per slot, so it keeps working with four slots.
     public static final KeyMapping CAST = key("cast", 82),
             EXIT = key("exit_form", 86),
-            LEDGER = key("ledger", 75);
+            LEDGER = key("ledger", 75),
+            // Step 2.14: G draws the next Arsenal item (its own spell bar), or puts the last one away.
+            ITEM = key("swap_item", 71);
 
     private static KeyMapping key(String name, int code) {
         return new KeyMapping(
@@ -99,6 +101,7 @@ public final class ClientEvents {
         }
         held = heldSlot != 0;
         while (EXIT.consumeClick()) if (mc.screen == null) ClientPayloads.intent("exit", "");
+        while (ITEM.consumeClick()) if (mc.screen == null) ClientPayloads.intent("item", "");
     }
 
     public static void logout() {
@@ -137,6 +140,7 @@ public final class ClientEvents {
                         : dev.architectury.event.EventResult.pass());
         KeyMappingRegistry.register(EXIT);
         KeyMappingRegistry.register(LEDGER);
+        KeyMappingRegistry.register(ITEM);
         ClientTickEvent.CLIENT_POST.register(ClientEvents::tick);
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> logout());
         ClientPlayerEvent.CLIENT_PLAYER_JOIN.register(p -> com.arcaneguilds.core.network.Handshake.hello());
@@ -255,6 +259,8 @@ public final class ClientEvents {
                         com.arcaneguilds.magic.FormSlots.shortName(fullForm))
                 : inSatanSoul ? net.minecraft.network.chat.Component.literal("Satan Soul")
                 : school == null ? net.minecraft.network.chat.Component.literal("Unbound mage")
+                : !s.getString("item_title").isEmpty() && school != null
+                        ? net.minecraft.network.chat.Component.literal(s.getString("item_title"))
                 : schoolTrial()
                         ? net.minecraft.network.chat.Component.literal("Trying " + school.title().getString())
                 : loadoutTrial()

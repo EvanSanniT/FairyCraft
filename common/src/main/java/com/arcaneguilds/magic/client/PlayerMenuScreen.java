@@ -269,6 +269,19 @@ public final class PlayerMenuScreen extends Screen {
         return out;
     }
 
+    /** Step 2.14: true when the tab edits an Arsenal item's loadout rather than a form's. */
+    private boolean editingItem() {
+        return !editForm.isEmpty() && formLoadout().getBoolean("item");
+    }
+
+    /** The name of the form or item whose loadout the tab edits, or null for the normal one. */
+    private String editName() {
+        if (editForm.isEmpty()) return null;
+        if (editingItem()) return formLoadout().getString("title");
+        MoveDef f = MagicKits.def(editForm);
+        return f == null ? editForm : name(f);
+    }
+
     private CompoundTag formLoadout() {
         return loadoutTag().getCompound("forms").getCompound(editForm);
     }
@@ -294,6 +307,11 @@ public final class PlayerMenuScreen extends Screen {
     /** Step 2.9: the held form a form-only move belongs to (its display name), or null. */
     private String formOf(MoveDef m) {
         if (!com.arcaneguilds.magic.LoadoutRules.isFormOnly(m)) return null;
+        if (com.arcaneguilds.magic.ItemKits.isItemSpell(m)) {
+            // Step 2.14: an item's own spell only works with that item in hand.
+            String title = loadoutTag().getCompound("forms").getCompound(m.form()).getString("title");
+            return title.isEmpty() ? "its item" : title;
+        }
         for (String id : loadoutForms()) {
             MoveDef f = MagicKits.def(id);
             if (f != null && com.arcaneguilds.magic.LoadoutRules.belongsTo(m, f)) return name(f);
@@ -404,9 +422,9 @@ public final class PlayerMenuScreen extends Screen {
         }
         int chipsW = 0;
         for (String c : chips) chipsW += chipLabelWidth(c) + 2;
-        MoveDef editing = editForm.isEmpty() ? null : MagicKits.def(editForm);
+        String editing = editName();
         String header = editing == null ? school.title().getString() + " loadout · " + allowed + (allowed == 1 ? " slot" : " slots")
-                : "In " + name(editing) + " · " + allowed + (allowed == 1 ? " slot" : " slots");
+                : (editingItem() ? "With " : "In ") + editing + " · " + allowed + (allowed == 1 ? " slot" : " slots");
         int top2 = panel(g, x + 8, top, x + w - 8, bottom, MenuLayout.fit(header, w - 28 - chipsW, font::width));
         if (!chips.isEmpty()) {
             int cx = x + w - 10 - chipsW;
@@ -467,8 +485,11 @@ public final class PlayerMenuScreen extends Screen {
         var presets = loadoutTag().getList("presets", net.minecraft.nbt.Tag.TAG_LIST);
         int px = left;
         if (editing != null) {
-            g.drawString(font, MenuLayout.fit("Casts while you are in " + name(editing)
-                    + " (V transforms, V again lets go). Its own moves only work here.", room, font::width), px, cy + 2, MUTED, false);
+            g.drawString(font, MenuLayout.fit(editingItem()
+                    ? "Casts while you hold " + editing + " (" + ClientEvents.glyph(ClientEvents.ITEM)
+                            + " swaps items). Its own spells only work with it."
+                    : "Casts while you are in " + editing
+                            + " (V transforms, V again lets go). Its own moves only work here.", room, font::width), px, cy + 2, MUTED, false);
         } else {
             g.drawString(font, "Presets", px, cy + 2, MUTED, false);
             px += font.width("Presets") + 6;
@@ -596,6 +617,8 @@ public final class PlayerMenuScreen extends Screen {
     /** Step 2.9: a loadout chip's label: "Normal" or the form's name. */
     private String chipLabel(String formId) {
         if (formId.isEmpty()) return "Normal";
+        var per = loadoutTag().getCompound("forms").getCompound(formId);
+        if (per.getBoolean("item")) return MenuLayout.fit(per.getString("title"), 70, font::width);
         MoveDef f = MagicKits.def(formId);
         return f == null ? formId : MenuLayout.fit(name(f), 70, font::width);
     }

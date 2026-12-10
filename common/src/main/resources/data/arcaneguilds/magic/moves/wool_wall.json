@@ -1,0 +1,37 @@
+{
+  "title": "Wool Wall",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "wall",
+  "cast": {
+    "type": "charge",
+    "windup_ticks": 12
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 0,
+  "range": 0,
+  "radius": 1.6,
+  "max_targets": 1,
+  "form": "arcaneguilds:key_aries",
+  "behavior": {
+    "type": "arcaneguilds:wall",
+    "kind": "rock_wall",
+    "life_ticks": 120,
+    "hits": 0,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:iron_rock_wall",
+    "seal": "celestial_spirit",
+    "tint": "#F8EEF2"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Aries",
+    "canon": true
+  }
+}

@@ -22,5 +22,19 @@
     "magic_power": 0.25,
     "focus": 0.2,
     "speed": 0.15
-  }
+  },
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gun_bisca_rifle",
+      "title": "Bisca's Rifle",
+      "rarity": "rare",
+      "source": "Bisca's long-range rifle"
+    },
+    {
+      "id": "arcaneguilds:gun_alzack_revolvers",
+      "title": "Alzack's Revolvers",
+      "rarity": "uncommon",
+      "source": "Alzack's twin revolvers"
+    }
+  ]
 }

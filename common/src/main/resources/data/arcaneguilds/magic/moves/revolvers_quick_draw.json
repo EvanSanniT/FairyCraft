@@ -1,0 +1,39 @@
+{
+  "title": "Revolvers: Quick Draw",
+  "school": "arcaneguilds:guns_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 3
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 6,
+  "range": 28,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:gun_alzack_revolvers",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "count": 2,
+    "spread_rad": 0.05,
+    "speed": 2.6,
+    "width": 0.3,
+    "duration_ticks": 12,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:homing_shot",
+    "seal": "guns_magic",
+    "tint": "#F2C57A"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "character": "Alzack Connell",
+    "canon": false
+  }
+}

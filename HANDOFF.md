@@ -1,20 +1,28 @@
-# HANDOFF: step 2.13 full-form kits
+# HANDOFF: step 2.14 item loadouts
 
-Branch: `magic/step-2.13-full-form-kits` (from main 269af1b, after the 0.8.7 release). Agent: Claude. Evan picked 1, 2, 3, 5 of the 2.12 ideas (4 = the 0.8.7 release, done).
+Branch: `magic/step-2.14-item-loadouts`, stacked on `magic/step-2.13-full-form-kits` (PR 70, not merged yet). After 2.13 merges, merge main into this branch (no rebase). Agent: Claude.
+
+## Ask (Evan, Dec 10 02:43-02:53 UTC)
+Every item a Holder magic collects (Requip armours and weapons, Guns guns, Card Magic cards, Celestial keys) has its own spells and its own loadout. Not Edolas Staves. Evan approved the first-wave names below.
 
 ## Built
-1. **Full-form spells 3 and 4** (names approved by Evan on a card): Satan Soul gets Darkness Wave (wide piercing dark lane, slows) and Demon Grip (bind that holds one foe); Beast Soul gets Beast Soul: Roar (burst around you, Slowness + Weakness) and Iron Hide (Resistance II for 6 s, small push). Each full form now has 4 spells of its own (`LoadoutRules.formSpells`, `FULL_FORM_SPELLS = 4`), which fill its unsaved bar.
-2. **Beast Soul look pass 2**: bigger mantle tufts and shoulder ruffs, bigger chest collar, pale `Materials.BONE` horns.
-3. **Level-up chime**: `SpellHud.levelChime` (amethyst + note-block chime, pitch rising with level, a level-up sound at Level 5), own screen only.
-4. **Forms tab**: under each full form, four chips show its own spells, empty ones marked "Coming"; hover says it only casts in that form.
-
-5. **Practice arena HUD** (Evan, Dec 10 02:32 UTC: "the HUD for trying out the magic school needs to be updated"). Since step 2.5, K during a school try-out opened the player menu for a level-1 copy instead of the Ledger. Now K opens the Ledger again (bind or End Try). The side box says "Trying <school>" with the role chip and "Starter moves only" instead of an empty rank, the Jewel line shows the dummy's DPS and last hit, and the last line says how to finish. A bound mage practising a loadout sees "Practice · <school>" with their rank, and the K menu's Practice button becomes "End practice". New server state field `practice_kind` ("school" / "loadout", `PracticeArena.kind`); own chat line for loadout practice.
+- `ItemKits` (magic/): item spells are form-only moves (`"form_only": true`) with `"item": true` and `"form": "<Arsenal entry id>"`. Covers items, swap order, choices, active bar (unsaved: item spells first, then the normal bar), problem/set. Per-item loadouts are saved in `Loadout.form_slots` under the entry id (no schema change).
+- `LoadoutRules.known` adds the spells of items on the shelf. They never go in the normal bar, because they're form-only.
+- `Casting`: `drawnItems` per player. `input("item")` calls `swapItem` (cycles shelf items with spells, then empty hands; 10-tick gap). `slotDef(p, …)` uses the item bar when no full form is up. Item spells cast only with their item drawn. `clear` puts the item away.
+- Network: state `item` / `item_title`. `loadout.forms` also carries items (`title`, `item: true`). `form_loadout_set` saves item loadouts. The `item` action passes through to `Casting.input`.
+- Client: key G (`key.arcaneguilds.swap_item`). The side HUD title shows the drawn item. The K menu Techniques chips list items ("With <item>" header and an item hint line).
+- `KitRules`: an item spell must name an Arsenal entry of its magic.
+- Data: 8 Arsenal entries and 15 item spells.
+  - Requip: Heaven's Wheel Armor (Trinity Sword, Sword Storm) and Morning Star Armor (Photon Slicer, Light Burst).
+  - Guns: Bisca's Rifle (Target Lock, Pierce Shot) and Alzack's Revolvers (Quick Draw, Ricochet).
+  - Card: The Lovers Card (Lovers) and Lightning Card (Summon Lightning, Card Storm).
+  - Celestial: Leo's Key (Regulus Impact, Lion Brilliance) and Aries's Key (Wool Bomb, Wool Wall).
 
 ## Tests
-- JUnit `Step211RulesTest.eachFullFormHoldsFourSpellsOfItsOwn`; `Step29RulesTest` expectations; counts 98 -> 102, form-only 4 -> 8.
-- GameTest `Step211Tests.ironHideHardensBeastSoul` (batch step213).
-- GameTests: `LedgerTests.tryBeforeYouPickCastsAndCleansUp` and `Step26Tests.practisingALoadoutLeavesTheSavedOneAlone` check `PracticeArena.kind`.
-- Bench: `loadout-hud-ts` (school try-out) and `loadout-hud-tl` (loadout practice); `loadout-hud-fs` shows the four Satan Soul spells; `forms-crowd` shows the Beast Soul look.
+- JUnit `Step214RulesTest`. Counts updated to 102 -> 117 moves and 8 -> 23 form-only spells (15 item spells).
+- GameTest `Step214Tests.drawingAnItemSwapsTheBarAndCasts`.
+- Bench: `loadout-hud-it` and `loadout-menu-it-scale2`.
 
 ## Next
-- CI green, check screenshots, PR, merge card (needs Evan's yes), numbered recommendations with a pick.
+- CI green, screenshots, PR (base main once 2.13 merges), merge card, numbered recommendations.
+- Open question: how many items per magic. Claude suggested that low-rarity items share spells and Rare and up get unique ones (unanswered).

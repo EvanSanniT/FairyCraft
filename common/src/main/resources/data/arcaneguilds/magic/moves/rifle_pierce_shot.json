@@ -1,0 +1,36 @@
+{
+  "title": "Rifle: Pierce Shot",
+  "school": "arcaneguilds:guns_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 12
+  },
+  "cost": 11,
+  "cooldown_ticks": 20,
+  "damage": 13,
+  "range": 36,
+  "radius": 0.5,
+  "max_targets": 4,
+  "form": "arcaneguilds:gun_bisca_rifle",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.5,
+    "pierce": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:snow_dragon",
+    "seal": "guns_magic",
+    "tint": "#9FC7E8"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "character": "Bisca Connell",
+    "canon": false
+  }
+}

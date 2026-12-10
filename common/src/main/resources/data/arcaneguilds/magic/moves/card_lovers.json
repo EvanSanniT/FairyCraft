@@ -1,0 +1,39 @@
+{
+  "title": "Card Magic: Lovers",
+  "school": "arcaneguilds:card_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 20,
+  "damage": 4,
+  "range": 18,
+  "radius": 0,
+  "max_targets": 2,
+  "form": "arcaneguilds:card_the_lovers",
+  "behavior": {
+    "type": "arcaneguilds:bind",
+    "duration_ticks": 40,
+    "interval_ticks": 20,
+    "width": 0.7,
+    "pin": true,
+    "reset_immunity": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:water_lock",
+    "seal": "card_magic",
+    "tint": "#E86A9A"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "character": "Cana Alberona",
+    "canon": true
+  }
+}

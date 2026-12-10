@@ -1,0 +1,36 @@
+{
+  "title": "Regulus Impact",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 20,
+  "damage": 15,
+  "range": 16,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:key_leo",
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.3,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:open_gate_leo",
+    "seal": "celestial_spirit",
+    "tint": "#FFD36A"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "character": "Loke (Leo)",
+    "canon": true
+  }
+}
