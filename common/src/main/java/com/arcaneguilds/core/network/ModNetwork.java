@@ -425,6 +425,8 @@ public final class ModNetwork {
         t.putInt("rank", d.rank().ordinal());
         t.putInt("prestige", d.prestige());
         t.putBoolean("pop", pop);
+        // Step 3.2 (3.1 rec 2): Lost Magic mages wear a gold-trimmed seal.
+        t.putBoolean("lost", d.school != null && d.school.lostMagic);
         return t;
     }
 

@@ -94,7 +94,15 @@ public final class SlayerPassives {
         var counter = meals(p, school);
         if (!counter.hit(now)) return false;
         feed(p, def, counter, now);
-        if (counter.full(now)) p.displayClientMessage(Component.translatable("lost.arcaneguilds.full"), true);
+        if (counter.full(now)) {
+            p.displayClientMessage(Component.translatable("lost.arcaneguilds.full"), true);
+            var t = new net.minecraft.nbt.CompoundTag();
+            t.putString("phase", "slayer_full");
+            t.putInt("owner", p.getId());
+            t.putString("element", def.element());
+            t.putLong("until", counter.fullUntil);
+            ModNetwork.sendEffect(p, t);
+        }
         return true;
     }
 
@@ -104,9 +112,22 @@ public final class SlayerPassives {
         float before = d.mana();
         d.regen(def.mana());
         counter.mealReady = now + def.mealCooldown();
+        chomp(p, def);
         p.displayClientMessage(Component.translatable("lost.arcaneguilds.meal", Math.round(d.mana() - before)), true);
         ModNetwork.sync(p);
         return true;
+    }
+
+    /** Step 3.2 (3.1 rec 3): everyone nearby sees and hears a Slayer eat. Visual only. */
+    private static void chomp(ServerPlayer p, LostDef def) {
+        p.level().playSound(null, p.getX(), p.getY(), p.getZ(), net.minecraft.sounds.SoundEvents.GENERIC_EAT,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.9f, 1.35f);
+        var t = new net.minecraft.nbt.CompoundTag();
+        t.putString("phase", "slayer_meal");
+        t.putInt("owner", p.getId());
+        t.putString("element", def.element());
+        for (var viewer : p.serverLevel().players())
+            if (viewer.distanceToSqr(p) <= 64 * 64) ModNetwork.sendEffect(viewer, t);
     }
 
     public static CompoundEventResult<ItemStack> useItem(Player player, InteractionHand hand) {

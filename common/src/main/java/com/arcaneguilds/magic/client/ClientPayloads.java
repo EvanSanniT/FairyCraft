@@ -12,7 +12,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 public final class ClientPayloads {
-    record TrackedRank(boolean chosen, int level, MageRank rank, int prestige, long popUntil) {}
+    record TrackedRank(boolean chosen, int level, MageRank rank, int prestige, long popUntil, boolean lost) {
+        TrackedRank(boolean chosen, int level, MageRank rank, int prestige, long popUntil) {
+            this(chosen, level, rank, prestige, popUntil, false);
+        }
+    }
     record DummyDps(int entityId, double dps, float lastHit, long expiresAt) {}
 
     static CompoundTag state = new CompoundTag();
@@ -38,6 +42,10 @@ public final class ClientPayloads {
             screen.ack(t.getBoolean("enrollment_reply"));
     }
 
+    /** Step 3.2 (3.1 rec 4): while the local Slayer is Full, the HUD shows a countdown icon. */
+    static long fullUntil;
+    static String fullElement = "";
+
     public static void effect(CompoundTag t) {
         String phase = t.getString("phase");
         if (phase.equals("rank_sync")) {
@@ -53,6 +61,19 @@ public final class ClientPayloads {
             TravelFx.tap(t.getString("kind"),
                     new net.minecraft.world.phys.Vec3(t.getDouble("fx"), t.getDouble("fy"), t.getDouble("fz")),
                     new net.minecraft.world.phys.Vec3(t.getDouble("tx"), t.getDouble("ty"), t.getDouble("tz")), 0);
+            return;
+        }
+        if (phase.equals("slayer_meal")) {
+            var mc = Minecraft.getInstance();
+            var who = mc.level == null ? null : mc.level.getEntity(t.getInt("owner"));
+            if (who != null)
+                CastFx.rankFlash(who.getId(), who.position().add(0, who.getBbHeight() * 0.8, 0),
+                        PlayerMenuScreen.elementColour(t.getString("element")), "✦");
+            return;
+        }
+        if (phase.equals("slayer_full")) {
+            fullUntil = t.getLong("until");
+            fullElement = t.getString("element");
             return;
         }
         if (phase.equals("dummy_dps")) {
@@ -93,7 +114,7 @@ public final class ClientPayloads {
         long popUntil = pop ? now + 100L : 0L;
         TrackedRank prev = RANKS.get(id);
         if (!pop && prev != null && prev.popUntil > now) popUntil = prev.popUntil;
-        RANKS.put(id, new TrackedRank(true, lv, rank, prestige, popUntil));
+        RANKS.put(id, new TrackedRank(true, lv, rank, prestige, popUntil, t.getBoolean("lost")));
         if (pop && mc.player != null && mc.player.getId() == id) markOwnRankPop(now + 100L, rank);
     }
 

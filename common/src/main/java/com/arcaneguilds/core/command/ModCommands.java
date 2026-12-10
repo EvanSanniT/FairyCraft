@@ -328,6 +328,15 @@ public final class ModCommands {
                             c.getSource().sendSuccess(() -> Component.translatable("lost.arcaneguilds.sent", target.getDisplayName()), false);
                             return 1;
                         })))))
+                .then(Commands.literal("undo").then(Commands.argument("player", EntityArgument.player()).executes(c -> {
+                    var target = EntityArgument.getPlayer(c, "player");
+                    if (!com.arcaneguilds.magic.LostMagic.undo(target)) {
+                        c.getSource().sendFailure(Component.translatable("lost.arcaneguilds.no_undo"));
+                        return 0;
+                    }
+                    c.getSource().sendSuccess(() -> Component.translatable("lost.arcaneguilds.undone", target.getDisplayName()), true);
+                    return 1;
+                })))
                 .then(Commands.literal("clear").then(Commands.argument("player", EntityArgument.player()).executes(c -> {
                     boolean cleared = com.arcaneguilds.magic.LostMagic.clearOffer(EntityArgument.getPlayer(c, "player"));
                     c.getSource().sendSuccess(() -> Component.translatable(cleared ? "lost.arcaneguilds.cleared" : "lost.arcaneguilds.no_offer"), false);

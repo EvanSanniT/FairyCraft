@@ -179,10 +179,35 @@ public final class PlayerMenuScreen extends Screen {
         var warning = Component.translatable("lost.arcaneguilds.warning");
         g.drawWordWrap(font, warning, left, top + 23, w - 36, INK);
         boolean confirm = state().getBoolean("lost_confirm");
-        int by = Math.min(bottom - 19, top + 30 + font.wordWrapHeight(warning, w - 36));
+        // Preview (3.1 rec 1): element colour, role and the two spells you would start with.
+        int py = top + 30 + font.wordWrapHeight(warning, w - 36);
+        String element = state().getString("lost_element");
+        int tint = elementColour(element);
+        g.fill(left, py + 1, left + 8, py + 9, 0xff000000 | tint);
+        g.drawString(font, Component.translatable("lost.arcaneguilds.preview",
+                Component.translatable("lost.arcaneguilds.element." + element),
+                Component.translatable("lost.arcaneguilds.role." + state().getString("lost_role"))), left + 12, py + 1, INK, false);
+        py += 13;
+        var moves = state().getList("lost_moves", net.minecraft.nbt.Tag.TAG_STRING);
+        for (int i = 0; i < moves.size() && py + 20 < bottom - 19; i++) {
+            String key = "lost.arcaneguilds.move." + moves.getString(i).substring(moves.getString(i).indexOf(':') + 1);
+            g.drawString(font, Component.translatable(key), left + 4, py, INK, false);
+            g.drawString(font, MenuLayout.fit(Component.translatable(key + ".desc").getString(), w - 44, font::width),
+                    left + 12, py + 10, 0xff6b5a45, false);
+            py += 22;
+        }
+        int by = Math.min(bottom - 19, py + 4);
         int bw = offerButton(g, left, by, confirm ? "confirm" : "switch",
                 () -> ClientPayloads.intent(confirm ? "lost_accept" : "lost_review", offer.id));
         offerButton(g, left + bw + 6, by, "decline", () -> ClientPayloads.intent("lost_decline", offer.id));
+    }
+
+    static int elementColour(String element) {
+        return switch (element) {
+            case "fire" -> 0xE8542C; case "iron" -> 0x8A8F98; case "wind" -> 0x7FD9C8; case "lightning" -> 0xF2D23C;
+            case "light" -> 0xF4F1D0; case "dark" -> 0x4B3A6B; case "poison" -> 0x7BC043; case "ice" -> 0x8FD3F5;
+            case "time" -> 0xC9A2E8; default -> 0xB9A27A;
+        };
     }
 
     private int offerButton(GuiGraphics g, int left, int y, String key, Runnable action) {

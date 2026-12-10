@@ -16,6 +16,10 @@ public final class LostMagic {
     private LostMagic() {}
     public static final long OFFER_TICKS = 7L * 24000;
     private static final Map<ServerPlayer, MagicData.Lost> confirming = new WeakHashMap<>();
+    /** Step 3.2 (3.1 rec 6): an op can undo a switch for 60 s. Memory only, never saved. */
+    private record Snapshot(net.minecraft.nbt.Tag data, long until) {}
+    private static final Map<java.util.UUID, Snapshot> undo = new java.util.HashMap<>();
+    public static final long UNDO_TICKS = 1200;
 
     public static LostDef rules(School school) {
         if (school == null || !school.lostMagic) return null;
@@ -69,14 +73,32 @@ public final class LostMagic {
                 if (confirming.remove(p) != offer) return;
                 PracticeArena.leave(p);
                 Casting.clear(p);
+                MagicData.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, d).result().ifPresent(tag ->
+                        undo.put(p.getUUID(), new Snapshot(tag, p.server.overworld().getGameTime() + UNDO_TICKS)));
                 switchSchool(d, school);
                 Power.syncAttributes(p);
+                ModNetwork.broadcastRank(p, true);
                 p.server.getPlayerList().broadcastSystemMessage(
                         Component.translatable("lost.arcaneguilds.awakened", p.getDisplayName(), school.title()), false);
             }
             default -> { return; }
         }
         ModNetwork.sync(p);
+    }
+
+    public static boolean undo(ServerPlayer p) {
+        var snap = undo.remove(p.getUUID());
+        if (snap == null || p.server.overworld().getGameTime() > snap.until()) return false;
+        var restored = MagicData.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, snap.data()).result().orElse(null);
+        if (restored == null) return false;
+        Casting.clear(p);
+        PlayerStore.INSTANCE.setMagic(p, restored);
+        restored.revision++;
+        Power.syncAttributes(p);
+        ModNetwork.claim(p);
+        ModNetwork.sync(p);
+        ModNetwork.broadcastRank(p, false);
+        return true;
     }
 
     public static boolean clearOffer(ServerPlayer p) {
@@ -95,5 +117,16 @@ public final class LostMagic {
         t.putString("lost_offer", l.offer());
         t.putLong("lost_expires", l.offerExpires());
         t.putBoolean("lost_confirm", confirming.get(p) == l);
+        // Step 3.2 (Evan picked 3.1 rec 1): the card previews what the player would switch to.
+        var school = School.find(l.offer());
+        var kit = school == null ? null : MagicKits.active().schools().get(school.id);
+        var rules = rules(school);
+        if (kit != null) {
+            t.putString("lost_role", kit.role().id());
+            var moves = new net.minecraft.nbt.ListTag();
+            for (String m : kit.starterMoves()) moves.add(net.minecraft.nbt.StringTag.valueOf(m));
+            t.put("lost_moves", moves);
+        }
+        if (rules != null) t.putString("lost_element", rules.element());
     }
 }
