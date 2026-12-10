@@ -42,8 +42,10 @@ public class Step217Tests {
 
             double fastBonus = Stats.speedBonus(fast);
             var mod = fast.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(Power.MAGE_SPEED_ID);
-            h.assertTrue(fastBonus >= 0.08 && mod != null && Math.abs(mod.amount() - fastBonus) < 1e-6,
-                    "A Level 1 High Speed mage runs at least 8% faster, got " + fastBonus + " (modifier " + mod + ")");
+            // The modifier also carries the speed role's own +10% (step 2.8).
+            h.assertTrue(fastBonus >= 0.08 && mod != null
+                            && Math.abs(mod.amount() - fastBonus - com.arcaneguilds.magic.kit.MagicRole.SPEED_BONUS) < 1e-6,
+                    "A Level 1 High Speed mage runs at least 8% faster from stats, got " + fastBonus + " (modifier " + mod + ")");
             h.assertTrue(fastBonus > 2 * Stats.speedBonus(tank),
                     "High Speed is more than twice as fast as Earth at Level 1");
 
