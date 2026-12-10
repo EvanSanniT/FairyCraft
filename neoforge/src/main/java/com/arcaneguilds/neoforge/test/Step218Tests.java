@@ -107,8 +107,9 @@ public class Step218Tests {
         h.runAfterDelay(40, () -> {
             walking[0] = false;
             h.assertTrue(d.mana() < 100 - 4 - 4, "Run drains Mana each second while moving: " + d.mana());
-            standing[0] = d.mana();
         });
+        // One tick later the last step has been paid for; from then on standing is free.
+        h.runAfterDelay(42, () -> standing[0] = d.mana());
         h.runAfterDelay(60, () -> {
             h.assertTrue(d.mana() >= standing[0], "Standing still in Run costs nothing: " + standing[0] + " -> " + d.mana());
             Casting.input(p, "exit");
