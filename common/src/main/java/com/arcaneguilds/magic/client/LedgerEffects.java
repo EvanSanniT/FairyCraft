@@ -571,7 +571,7 @@ public final class LedgerEffects {
                 int rgb = MagicFx.tint(t.move, (long) (t.start + age));
                 MeshFx.glow(STRUGGLE_SPHERE, STRUGGLE_POSE, Materials.argb(0.75f, rgb), canvas.glow());
                 Impacts.ring(mid.x, mid.y, mid.z, 0.55 + 0.1 * Math.sin(age), 0.18, rgb, 0.8f, canvas.glow());
-                if (owner != null) {
+                if (owner != null && !ownFirstPerson(owner)) {
                     Vec3 aim = owner.getLookAngle();
                     Vec3 hPos = owner.getPosition(partial).add(0, owner.getEyeHeight() - 0.18, 0)
                             .add(aim.scale(0.65)).subtract(camera);
@@ -587,6 +587,19 @@ public final class LedgerEffects {
                 if (t.phase.equals("fizzle")) continue;
             }
             var preset = FxPresets.get(t.move);
+            boolean ownFp = ownFirstPerson(owner);
+            if (ownFp && t.phase.equals("strike") && a.distanceToSqr(camera) < 1.0) {
+                // Your own spell leaves from your hand, not from inside your eye, so its first frames don't
+                // fill the screen (Evan, Dec 10). Other players see it leave the eye as before.
+                Vec3 look = owner.getLookAngle();
+                Vec3 right = look.cross(new Vec3(0, 1, 0));
+                right = right.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : right.normalize();
+                if (owner instanceof net.minecraft.world.entity.player.Player pl
+                        && pl.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT) right = right.scale(-1);
+                Vec3 end = a.add(dir);
+                a = a.add(look.scale(0.55)).add(right.scale(0.22)).add(0, -0.22, 0);
+                dir = end.subtract(a);
+            }
             var mesh = basis(
                     canvas,
                     a.subtract(camera),
@@ -624,6 +637,10 @@ public final class LedgerEffects {
             }
             if (t.phase.equals("tell") && preset.aimTellAtB) {
                 mesh = basis(canvas, t.b.subtract(camera), new Vec3(0, 0, 1), t.move);
+            } else if (ownFp && t.phase.equals("tell")) {
+                // The hand tell shape sits a block in front of the eye; in your own first person the small hand
+                // seal stands in for it. Aim previews (walls, shields, target tells) above still draw.
+                continue;
             }
             draw(mesh, t, progress, dir.length());
         }
@@ -656,14 +673,26 @@ public final class LedgerEffects {
         out[2] = v.z;
     }
 
+    /**
+     * Evan (Dec 10): "the casting circles cover too much of the screen". The world hand seal sits 0.85 blocks in
+     * front of the eye, so in your own first person it filled most of the view. There the small seal by your hand
+     * ({@link #hands}) is all you see; everyone else still sees the full circle in front of you.
+     */
+    static boolean ownFirstPerson(Entity owner) {
+        var mc = Minecraft.getInstance();
+        return owner != null && owner == mc.player && mc.options.getCameraType().isFirstPerson();
+    }
+
     private static void drawSeals(FxCanvas canvas, Track t, Entity owner, Vec3 hand, Vec3 dir, Vec3 camera, double age) {
         SchoolFx school = MagicFx.school(t.move);
         Seals.Mode mode = t.phase.equals("fizzle") ? Seals.Mode.FIZZLE : Seals.Mode.CAST;
         Vec3 aim = dir.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : dir.normalize();
-        Vec3 c = hand.add(aim.scale(0.15)).subtract(camera);
-        set(N, aim);
-        set(UPV, new Vec3(0, 1, 0));
-        Seals.draw(school, c.x, c.y, c.z, N, UPV, HAND_SEAL, age, mode, canvas.seal(), canvas.sealGlow());
+        if (!ownFirstPerson(owner)) {
+            Vec3 c = hand.add(aim.scale(0.15)).subtract(camera);
+            set(N, aim);
+            set(UPV, new Vec3(0, 1, 0));
+            Seals.draw(school, c.x, c.y, c.z, N, UPV, HAND_SEAL, age, mode, canvas.seal(), canvas.sealGlow());
+        }
         var preset = FxPresets.get(t.move);
         if (mode == Seals.Mode.FIZZLE || (!preset.groundSeal && !preset.targetGroundSeal)) return;
         Vec3 ground = preset.targetGroundSeal ? t.b : owner.position();
@@ -795,16 +824,19 @@ public final class LedgerEffects {
             if (t.owner == mc.player.getId() && (t.phase.equals("tell") || t.phase.equals("fizzle"))) {
                 if (canvas == null)
                     canvas = FxCanvas.begin(pose.last()).light(light(mc.player.level(), mc.player.getEyePosition()));
-                double side = mc.player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? .26 : -.26;
+                // Small and low by the casting hand, so the spell itself stays in view (Evan, Dec 10).
+                double side = mc.player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? FP_SEAL_SIDE : -FP_SEAL_SIDE;
                 FP_N[0] = 0;
                 FP_N[1] = 0;
                 FP_N[2] = 1;
-                Seals.draw(MagicFx.school(t.move), side, -.2, -.62, FP_N, FP_UP, .16, now - t.start,
+                Seals.draw(MagicFx.school(t.move), side, FP_SEAL_Y, -.62, FP_N, FP_UP, FP_SEAL, now - t.start,
                         t.phase.equals("fizzle") ? Seals.Mode.FIZZLE : Seals.Mode.CAST, canvas.seal(), canvas.sealGlow());
             }
         if (canvas != null) canvas.end();
     }
 
+    /** First-person hand seal: radius and screen position (was .16 at .26/-.2, which crowded the crosshair). */
+    static final double FP_SEAL = .09, FP_SEAL_SIDE = .3, FP_SEAL_Y = -.25;
     private static final double[] FP_N = new double[3], FP_UP = {0, 1, 0};
     private static final double[] HR = new double[3], HU = new double[3], HF = new double[3];
     private static final Map<Integer, Integer> guardHits = new HashMap<>();
