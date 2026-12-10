@@ -24,6 +24,7 @@ final class WingsClient {
     static void init() {
         // Step 2.18: Animal Soul: Bird (a movement form) flies on the same wings, for the local player.
         Wings.client(p -> LedgerEffects.hasForm(p.getId(), "arcaneguilds:satan_soul")
+                || LedgerEffects.hasBird(p.getId())
                 || p == Minecraft.getInstance().player && "glide".equals(ClientPayloads.state.getString("travel")));
     }
 

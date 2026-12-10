@@ -79,6 +79,12 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         long frameSeen = -1;
         boolean left, flying;
 
+        /** Step 2.18: an attachment drawn by its own look id (Animal Soul: Bird's wings). */
+        Attachment(MoveDef move, String preset) {
+            this.move = move;
+            this.preset = preset;
+        }
+
         Attachment(MoveDef move) {
             this.move = move;
             // Step 2.10 pick 3: a full form can name its own look ("look": "beast_soul") over its fx preset.
@@ -88,6 +94,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
 
         boolean hasTorso() {
             return "arcaneguilds:satan_soul".equals(preset)
+                    || LedgerEffects.BIRD.equals(preset)
                     || "arcaneguilds:lizardman".equals(preset)
                     || "arcaneguilds:beast_soul".equals(preset)
                     || "arcaneguilds:animal_soul_cat".equals(preset)
@@ -120,6 +127,8 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                     drawArm(canvas, age);
                     com.arcaneguilds.magic.client.fx.Step14Shapes.catBody(canvas.pose(torso), LOCAL, age, canvas.light());
                 }
+                case LedgerEffects.BIRD -> com.arcaneguilds.magic.client.fx.Step218Shapes.birdWings(
+                        canvas.pose(torso), LOCAL, age, flying, canvas.light());
                 case "arcaneguilds:animal_soul_penguin" ->
                         com.arcaneguilds.magic.client.fx.Step14Shapes.penguinBody(canvas.pose(torso), LOCAL, age, canvas.light());
                 default -> {

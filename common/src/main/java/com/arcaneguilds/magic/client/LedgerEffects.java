@@ -52,6 +52,27 @@ public final class LedgerEffects {
         }
     }
 
+    /** Step 2.18: Animal Soul: Bird's look id, drawn by {@link com.arcaneguilds.magic.client.fx.Step218Shapes}. */
+    static final String BIRD = "arcaneguilds:animal_soul_bird";
+
+    /** Step 2.18: shows or drops a player's feathered bird wings as their movement form starts or ends. */
+    static void travel(int owner, String kind) {
+        tracks.removeIf(t -> t.owner == owner && t.attachment != null && BIRD.equals(t.attachment.preset));
+        var level = Minecraft.getInstance().level;
+        // The carrier only fills the track: the attachment draws by its own look id. It is a move that is never a
+        // form, so form checks (hasForm) and a form's "end" never touch the wings.
+        MoveDef carrier = MagicKits.def("arcaneguilds:falcon_heavenward");
+        if (!"glide".equals(kind) || level == null || carrier == null) return;
+        if (tracks.size() >= 256) tracks.remove(0);
+        tracks.add(new Track(carrier, "form", owner, 0, Vec3.ZERO, Vec3.ZERO, 24000, 1, level.getGameTime(),
+                new PlayerFormLayer.Attachment(carrier, BIRD)));
+    }
+
+    static boolean hasBird(int owner) {
+        for (Track t : tracks) if (t.owner == owner && t.attachment != null && BIRD.equals(t.attachment.preset)) return true;
+        return false;
+    }
+
     static PlayerFormLayer.Attachment attachment(int owner) {
         for (int i = tracks.size() - 1; i >= 0; i--) {
             Track track = tracks.get(i);

@@ -98,8 +98,19 @@ public class Step218Tests {
         double run = p.getAttributeValue(Attributes.MOVEMENT_SPEED);
         // Movement forms start low and grow with level (Evan, Dec 10): +30% at Level 1, twice as fast at 100.
         h.assertTrue(Math.abs(run - walk * (1 + TravelModes.RUN_START)) < 1e-4, "Level 1 Run is +30%: " + walk + " -> " + run);
+        // Mana drains only while moving (Evan, Dec 10): walk the mage 0.05 blocks a tick for 40 ticks, then stand.
+        boolean[] walking = {true};
+        h.onEachTick(() -> {
+            if (walking[0]) p.teleportTo(p.getX(), p.getY(), p.getZ() + 0.05);
+        });
+        float[] standing = {0};
         h.runAfterDelay(40, () -> {
-            h.assertTrue(d.mana() < 100 - 4 - 4, "Run drains Mana each second: " + d.mana());
+            walking[0] = false;
+            h.assertTrue(d.mana() < 100 - 4 - 4, "Run drains Mana each second while moving: " + d.mana());
+            standing[0] = d.mana();
+        });
+        h.runAfterDelay(60, () -> {
+            h.assertTrue(d.mana() >= standing[0], "Standing still in Run costs nothing: " + standing[0] + " -> " + d.mana());
             Casting.input(p, "exit");
             h.assertTrue(!TravelModes.isActive(p, TravelModes.Kind.RUN), "V again stops running");
             h.assertTrue(Math.abs(p.getAttributeValue(Attributes.MOVEMENT_SPEED) - walk) < 1e-6, "Speed back to normal");
@@ -150,6 +161,27 @@ public class Step218Tests {
         Casting.clear(tp);
         Casting.clear(tp100);
         Casting.clear(bolt);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step218")
+    public static void waterAndIceAreFasterThanRunningButBelowHighSpeed(GameTestHelper h) {
+        // Evan (Dec 10): other magics' movement forms beat running but stay well below High Speed and Teleport.
+        var ice = mage(h, School.ICE_MAKE, 1, 0);
+        var water = mage(h, School.WATER, 3, 0);
+        double iceWalk = ice.getAttributeValue(Attributes.MOVEMENT_SPEED), waterWalk = water.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        Casting.input(ice, "exit");
+        Casting.input(water, "exit");
+        double iceGain = ice.getAttributeValue(Attributes.MOVEMENT_SPEED) / iceWalk - 1,
+                waterGain = water.getAttributeValue(Attributes.MOVEMENT_SPEED) / waterWalk - 1;
+        h.assertTrue(iceGain > 0.1 && iceGain < TravelModes.RUN_START, "Ice-Make: Floor at Level 1: " + iceGain);
+        h.assertTrue(waterGain > 0.1 && waterGain < TravelModes.RUN_START && water.hasEffect(MobEffects.DOLPHINS_GRACE),
+                "Water Ride at Level 1: " + waterGain);
+        for (var m : TravelModes.MODES.values())
+            if (m.kind() == TravelModes.Kind.RUN || m.kind() == TravelModes.Kind.SURF)
+                h.assertTrue(m.fullDistance() <= TravelModes.RUN_FULL, m.title() + " never beats High Speed: Run");
+        Casting.clear(ice);
+        Casting.clear(water);
         h.succeed();
     }
 

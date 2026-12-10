@@ -365,6 +365,22 @@ public final class ModNetwork {
         NetworkManager.sendToPlayer(p, new Effect(t));
     }
 
+    /**
+     * Step 2.18: tells everyone near which movement form a mage holds ("" when none), so other players see
+     * Animal Soul: Bird's feathered wings.
+     */
+    public static void broadcastTravel(ServerPlayer p, String kind) {
+        var t = new CompoundTag();
+        t.putString("phase", "travel");
+        t.putInt("owner", p.getId());
+        t.putString("kind", kind == null ? "" : kind);
+        for (var viewer : p.serverLevel().players()) {
+            if (viewer.connection == null || viewer.distanceToSqr(p) > 64 * 64
+                    || !NetworkManager.canPlayerReceive(viewer, Effect.TYPE)) continue;
+            NetworkManager.sendToPlayer(viewer, new Effect(t.copy()));
+        }
+    }
+
     public static void sendDummyDps(ServerPlayer owner, int dummyEntityId, double dps5s, float lastHit) {
         if (owner == null || owner.connection == null
                 || !NetworkManager.canPlayerReceive(owner, Effect.TYPE)) return;

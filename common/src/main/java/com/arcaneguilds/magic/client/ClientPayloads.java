@@ -44,6 +44,10 @@ public final class ClientPayloads {
             receiveRankSync(t);
             return;
         }
+        if (phase.equals("travel")) {
+            LedgerEffects.travel(t.getInt("owner"), t.getString("kind"));
+            return;
+        }
         if (phase.equals("dummy_dps")) {
             receiveDummyDps(t);
             return;

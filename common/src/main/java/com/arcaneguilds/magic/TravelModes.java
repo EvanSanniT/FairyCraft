@@ -20,7 +20,7 @@ import java.util.UUID;
  * transformation takes its movement form with V:
  * <ul>
  *   <li>held forms (High Speed run, Wind ride, Animal Soul bird wings, Titan Giant) stay up while Mana lasts and
- *       drain it each second; V again lets go;</li>
+ *       drain it each second while the mage moves (standing still is free); V again lets go;</li>
  *   <li>taps (Teleport blink, Lightning travel) move the mage at once for a Mana cost and a short cooldown.</li>
  * </ul>
  * Movement forms never take a spell slot, never change the loadout, never hurt anyone and never touch terrain.
@@ -101,6 +101,10 @@ public final class TravelModes {
 
     private static final Map<UUID, Mode> active = new HashMap<>();
     private static final Map<UUID, Long> ready = new HashMap<>();
+    /** Where each mage in a held form stood last tick: Mana drains only while they move (Evan, Dec 10 05:44 UTC). */
+    private static final Map<UUID, Vec3> lastPos = new HashMap<>();
+    /** Moving means more than this many blocks a tick (about a slow walk is 0.1). */
+    public static final double MOVE_EPSILON = 0.02;
 
     /** This school's movement form (by namespaced school id, e.g. {@code arcaneguilds:teleport}), or null. */
     public static Mode modeFor(String schoolId) {
@@ -167,7 +171,9 @@ public final class TravelModes {
         }
         d.drain(m.cost(), time);
         active.put(p.getUUID(), m);
+        lastPos.put(p.getUUID(), p.position());
         apply(p, m);
+        ModNetwork.broadcastTravel(p, m.kind().name().toLowerCase(java.util.Locale.ROOT));
         Casting.travelFx(p, m, p.position(), p.position());
         ModNetwork.sync(p);
         return true;
@@ -179,7 +185,10 @@ public final class TravelModes {
         if (m == null) return;
         long time = now(p);
         MagicData d = Casting.state(p);
-        if (!d.hasChosen() || !m.equals(modeFor(d.schoolId())) || !d.drain(m.drain(growth(p)) / 20f, time)) {
+        Vec3 last = lastPos.put(p.getUUID(), p.position());
+        boolean moving = last != null && p.position().distanceToSqr(last) > MOVE_EPSILON * MOVE_EPSILON;
+        if (!d.hasChosen() || !m.equals(modeFor(d.schoolId()))
+                || moving && !d.drain(m.drain(growth(p)) / 20f, time)) {
             end(p, true);
             if (d.hasChosen()) Casting.hintPublic(p, "Out of Mana: " + m.title() + " ends.");
             return;
@@ -191,12 +200,16 @@ public final class TravelModes {
             p.addEffect(new MobEffectInstance(MobEffects.JUMP, 30, rideJump(p), false, false, true));
         }
         if (time % 10 == 0) ModNetwork.sync(p);
+        // Players who come near later still see the bird's wings.
+        if (m.kind() == Kind.GLIDE && time % 100 == 0) ModNetwork.broadcastTravel(p, "glide");
     }
 
     /** Lets go of a held form (V again, out of Mana, death, or leaving the magic). */
     public static void end(ServerPlayer p, boolean cooldown) {
         Mode m = active.remove(p.getUUID());
+        lastPos.remove(p.getUUID());
         if (m == null) return;
+        ModNetwork.broadcastTravel(p, "");
         clearModifiers(p);
         if (m.kind() == Kind.RIDE) {
             p.removeEffect(MobEffects.SLOW_FALLING);
