@@ -48,6 +48,13 @@ public final class ClientPayloads {
             LedgerEffects.travel(t.getInt("owner"), t.getString("kind"));
             return;
         }
+        if (phase.equals("travel_tap")) {
+            // Step 2.19: Teleport: Blink and Lightning Travel draw their own look from where to where.
+            TravelFx.tap(t.getString("kind"),
+                    new net.minecraft.world.phys.Vec3(t.getDouble("fx"), t.getDouble("fy"), t.getDouble("fz")),
+                    new net.minecraft.world.phys.Vec3(t.getDouble("tx"), t.getDouble("ty"), t.getDouble("tz")), 0);
+            return;
+        }
         if (phase.equals("dummy_dps")) {
             receiveDummyDps(t);
             return;

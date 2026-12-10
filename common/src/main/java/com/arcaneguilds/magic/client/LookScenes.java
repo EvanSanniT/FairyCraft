@@ -54,7 +54,13 @@ final class LookScenes {
          * Step 2.3 overhead rank seals & prestige numerals: two mages at different ranks/prestige
          * captured in daylight and at night.
          */
-        RANKS
+        RANKS,
+        /**
+         * Step 2.19 movement forms: six stand-ins in a row, drawn as if running (High Speed: Run, Ice-Make: Floor,
+         * Wind Ride, Water Ride, Giant, Animal Soul: Bird), with a Teleport blink and a Lightning Travel bolt
+         * fired behind them each beat.
+         */
+        TRAVEL
     }
 
     private static final int LANCE_TICKS = 24, SHAPES_TICKS = 80, IMPACT_TICKS = 40, RANKS_TICKS = 24;
@@ -62,7 +68,8 @@ final class LookScenes {
 
     static int duration(Scene scene) {
         return scene == Scene.LANCE || scene == Scene.RANKS ? LANCE_TICKS
-                : scene == Scene.IMPACT || scene == Scene.POSES || scene == Scene.HERO || scene == Scene.FORMS ? IMPACT_TICKS : SHAPES_TICKS;
+                : scene == Scene.IMPACT || scene == Scene.POSES || scene == Scene.HERO || scene == Scene.FORMS
+                || scene == Scene.TRAVEL ? IMPACT_TICKS : SHAPES_TICKS;
     }
 
     // Peaks seen while CROWD runs: live particles, most from one player, most from one cast.
@@ -78,6 +85,7 @@ final class LookScenes {
         removeHeroes();
         removeFormers();
         removeRankers();
+        removeTravelers();
         crowdClock = 0;
     }
 
@@ -94,6 +102,7 @@ final class LookScenes {
         if (scene == Scene.HERO) hero(origin);
         if (scene == Scene.FORMS) forms(origin);
         if (scene == Scene.RANKS) ranks(origin);
+        if (scene == Scene.TRAVEL) travel(origin);
         if (scene != Scene.CROWD) return;
         int clock = crowdClock++;
         Vec3 target = origin.add(0, 1.2, 10.5);
@@ -465,12 +474,66 @@ final class LookScenes {
             case SHAPES -> shapes(canvas, origin, age);
             case SEALS -> seals(canvas, origin, age);
             case CROWD -> crowd(canvas, origin, age);
-            case IMPACT, POSES, HERO, FORMS, RANKS -> {}
+            case IMPACT, POSES, HERO, FORMS, RANKS, TRAVEL -> {}
         }
     }
 
     private static final net.minecraft.client.player.RemotePlayer[] RANKERS = new net.minecraft.client.player.RemotePlayer[2];
     private static int rankBeat = -2;
+
+    // ---- TRAVEL (step 2.19) ----
+
+    private static final String[] TRAVEL_KINDS = {"run", "ice", "ride", "surf", "giant", "glide"};
+    private static final double[] TRAVEL_X = {4.0, 2.4, .8, -.8, -2.6, -4.4};
+    private static final net.minecraft.client.player.RemotePlayer[] TRAVELERS =
+            new net.minecraft.client.player.RemotePlayer[TRAVEL_KINDS.length];
+    private static int travelBeat = -2;
+
+    static void removeTravelers() {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        for (int k = 0; k < TRAVELERS.length; k++) {
+            if (TRAVELERS[k] != null && level != null) {
+                LedgerEffects.travel(TRAVELERS[k].getId(), "");
+                level.removeEntity(TRAVELERS[k].getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            }
+            TRAVELERS[k] = null;
+        }
+        travelBeat = -2;
+        TravelFx.benchMoving = false;
+    }
+
+    private static void travel(Vec3 origin) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level == null) return;
+        TravelFx.benchMoving = true;
+        for (int k = 0; k < TRAVELERS.length; k++) {
+            if (TRAVELERS[k] != null && TRAVELERS[k].level() == level && !TRAVELERS[k].isRemoved()) continue;
+            var profile = new com.mojang.authlib.GameProfile(
+                    java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-travel-" + k).getBytes()), "Travel" + (k + 1));
+            var p = new net.minecraft.client.player.RemotePlayer(level, profile);
+            Vec3 at = origin.add(TRAVEL_X[k], 0, 3);
+            // Three-quarter turn so trails behind the body show from the camera.
+            float yaw = 180 + (TRAVEL_X[k] > 0 ? -35 : 35);
+            p.moveTo(at.x, at.y, at.z, yaw, 0);
+            p.setYHeadRot(yaw);
+            p.yBodyRot = p.yBodyRotO = yaw;
+            level.addEntity(p);
+            if (TRAVEL_KINDS[k].equals("giant")) {
+                var scale = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
+                if (scale != null) scale.setBaseValue(com.arcaneguilds.magic.TravelModes.GIANT_START);
+            }
+            TRAVELERS[k] = p;
+            LedgerEffects.travel(p.getId(), TRAVEL_KINDS[k]);
+        }
+        int beat = LookBench.beat();
+        if (beat < 0 || beat == travelBeat) return;
+        travelBeat = beat;
+        // Each beat catches the taps a little later (the bolt is gone after 8 ticks).
+        long ageOffset = new long[] {0, 1, 2, 4, 5}[beat];
+        TravelFx.tap("blink", origin.add(4.5, 0, 6.5), origin.add(1.0, 0, 6.5), ageOffset);
+        TravelFx.tap("bolt", origin.add(-.5, 0, 5.5), origin.add(-6.0, 0, 7.5), ageOffset);
+        LookBench.redraw();
+    }
 
     static void removeRankers() {
         var level = net.minecraft.client.Minecraft.getInstance().level;
