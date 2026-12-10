@@ -2,7 +2,7 @@
   "max_level": 100,
   "prestige_max": 5,
   "prestige_step": 0.2,
-  "xp_divisor": 20.0,
+  "xp_divisor": 63.0,
   "mob_hit_xp": 4,
   "mob_hit_max_targets": 3,
   "mob_kill_per_20hp": 10,

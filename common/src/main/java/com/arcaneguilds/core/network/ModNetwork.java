@@ -166,7 +166,7 @@ public final class ModNetwork {
                                         case "break_free" -> Casting.breakFreePress(p);
                                         case "start", "start1", "start2", "start3", "start4",
                                                 "release", "release1", "release2", "release3", "release4",
-                                                "cancel", "exit" -> {
+                                                "cancel", "exit", "item" -> {
                                             if (m.revision == d.revision)
                                                 Casting.input(p, m.action);
                                         }
@@ -189,9 +189,23 @@ public final class ModNetwork {
         } else if (action.equals("form_loadout_set")) {
             // Step 2.9: "<form move id>|<move ids, comma-separated>" saves that form's own loadout.
             int bar = payload.indexOf('|');
-            var form = catalog.move(bar < 0 ? payload : payload.substring(0, bar));
+            String key = bar < 0 ? payload : payload.substring(0, bar);
+            var form = catalog.move(key);
             var ids = bar < 0 ? java.util.List.<String>of() : java.util.Arrays.stream(payload.substring(bar + 1).split(","))
                     .map(String::trim).filter(x -> !x.isEmpty()).toList();
+            // Step 2.14: the same intent saves an Arsenal item's own loadout ("<entry id>|<move ids>").
+            var item = form == null ? com.arcaneguilds.magic.ItemKits.item(catalog, d, key) : null;
+            if (item != null) {
+                String why = com.arcaneguilds.magic.ItemKits.problem(catalog, d, item, ids);
+                ok = why == null;
+                if (!ok) p.displayClientMessage(Component.literal(why), true);
+                else {
+                    com.arcaneguilds.magic.ItemKits.set(catalog, d, item, ids);
+                    p.displayClientMessage(Component.literal(item.title() + " loadout saved."), true);
+                }
+                send(p, false, true);
+                return ok;
+            }
             String why = com.arcaneguilds.magic.LoadoutRules.formProblem(catalog, d, form, ids);
             ok = why == null;
             if (!ok) p.displayClientMessage(Component.literal(why), true);
@@ -351,6 +365,22 @@ public final class ModNetwork {
         NetworkManager.sendToPlayer(p, new Effect(t));
     }
 
+    /**
+     * Step 2.18: tells everyone near which movement form a mage holds ("" when none), so other players see
+     * Animal Soul: Bird's feathered wings.
+     */
+    public static void broadcastTravel(ServerPlayer p, String kind) {
+        var t = new CompoundTag();
+        t.putString("phase", "travel");
+        t.putInt("owner", p.getId());
+        t.putString("kind", kind == null ? "" : kind);
+        for (var viewer : p.serverLevel().players()) {
+            if (viewer.connection == null || viewer.distanceToSqr(p) > 64 * 64
+                    || !NetworkManager.canPlayerReceive(viewer, Effect.TYPE)) continue;
+            NetworkManager.sendToPlayer(viewer, new Effect(t.copy()));
+        }
+    }
+
     public static void sendDummyDps(ServerPlayer owner, int dummyEntityId, double dps5s, float lastHit) {
         if (owner == null || owner.connection == null
                 || !NetworkManager.canPlayerReceive(owner, Effect.TYPE)) return;
@@ -388,6 +418,11 @@ public final class ModNetwork {
         var t = new CompoundTag();
         t.putString("school", d.schoolId());
         t.putBoolean("practice", PracticeArena.active(p));
+        // Step 2.14: the Arsenal item in hand ("" for none) and its name, for the HUD.
+        var drawn = com.arcaneguilds.magic.ItemKits.item(com.arcaneguilds.magic.MagicKits.active(), d,
+                Casting.drawnItem(p));
+        t.putString("item", drawn == null ? "" : drawn.id());
+        t.putString("item_title", drawn == null ? "" : drawn.title());
         // Step 2.13: a school try-out (unbound mage) and a bound mage's loadout practice look different on the HUD.
         if (PracticeArena.active(p)) t.putString("practice_kind", PracticeArena.kind(p));
         t.putInt("revision", persistent.revision);
@@ -401,6 +436,22 @@ public final class ModNetwork {
         t.putString("rank", persistent.rank().letter);
         t.putFloat("xp_frac", com.arcaneguilds.magic.progress.XpCurve.progressFraction(
                 persistent.xp(), persistent.level(), persistent.prestige(), prog));
+        // Step 2.17 (Evan's pick 3): XP still needed for the next level and for the next rank, for the K menu.
+        int maxLv = prog.maxLevel();
+        int curLv = persistent.level();
+        long curXp = persistent.xp();
+        t.putLong("xp_to_next", curLv >= maxLv ? 0L
+                : Math.max(0L, com.arcaneguilds.magic.progress.XpCurve.xpForLevel(curLv + 1, persistent.prestige(), prog) - curXp));
+        int rankLv = 0;
+        for (int lv = curLv + 1; lv <= maxLv; lv++)
+            if (com.arcaneguilds.magic.progress.MageRank.forLevel(lv) != persistent.rank()) {
+                rankLv = lv;
+                break;
+            }
+        t.putInt("next_rank_level", rankLv);
+        t.putString("next_rank", rankLv == 0 ? "" : com.arcaneguilds.magic.progress.MageRank.forLevel(rankLv).letter);
+        t.putLong("xp_to_rank", rankLv == 0 ? 0L
+                : Math.max(0L, com.arcaneguilds.magic.progress.XpCurve.xpForLevel(rankLv, persistent.prestige(), prog) - curXp));
         var statsTag = new CompoundTag();
         for (var st : com.arcaneguilds.magic.progress.Stat.values()) {
             statsTag.putInt(st.id, d.stat(st));
@@ -449,6 +500,17 @@ public final class ModNetwork {
                     .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
             formLoadouts.put(form.id(), ft);
         }
+        // Step 2.14: each Arsenal item with spells has its own loadout too, in the same map (keyed by entry id).
+        for (var item : com.arcaneguilds.magic.ItemKits.items(catalog, persistent)) {
+            var it = new CompoundTag();
+            it.put("active", ids(com.arcaneguilds.magic.ItemKits.active(catalog, persistent, item).stream()
+                    .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
+            it.put("choices", ids(com.arcaneguilds.magic.ItemKits.choices(catalog, persistent, item).stream()
+                    .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
+            it.putString("title", item.title());
+            it.putBoolean("item", true);
+            formLoadouts.put(item.id(), it);
+        }
         loadoutTag.put("forms", formLoadouts);
         t.put("loadout", loadoutTag);
         // Step 2.7: uses per known move (mastery stars on the Techniques cards).
@@ -474,6 +536,14 @@ public final class ModNetwork {
         t.putBoolean("either", first != null && first.equals(Casting.slotDef(p, d, 2)));
         var heldForm = Casting.heldForm(p);
         t.putString("in_form", heldForm == null ? "" : heldForm.id());
+        // Step 2.18: the movement form (V) this magic has, and the one held now, for the HUD and wings.
+        var travel = com.arcaneguilds.magic.TravelModes.activeMode(p);
+        var travelOwn = com.arcaneguilds.magic.TravelModes.unlocked(p)
+                ? com.arcaneguilds.magic.TravelModes.modeFor(d.schoolId()) : null;
+        t.putString("travel", travel == null ? "" : travel.kind().name().toLowerCase(java.util.Locale.ROOT));
+        t.putString("travel_title", travelOwn == null ? "" : travelOwn.title());
+        t.putFloat("travel_drain", travel == null ? 0f : travel.drain(com.arcaneguilds.magic.TravelModes.growth(p)));
+        t.putInt("travel_cd", com.arcaneguilds.magic.TravelModes.cooldown(p));
         // Step 2.11: the full form's Mana drain per second, for the HUD's time-left bar.
         t.putFloat("form_drain", heldForm == null ? 0f
                 : (float) heldForm.behavior().num("drain_per_sec", Casting.FORM_DRAIN));
@@ -484,7 +554,8 @@ public final class ModNetwork {
             t.putInt("cost" + slot, com.arcaneguilds.magic.progress.Mastery.cost(d, m));
             t.putInt("lvl" + slot, com.arcaneguilds.magic.progress.Mastery.level(persistent, m));
             t.putInt("cd" + slot, (int) Math.clamp(d.readyAt(m) - time, 0L, 6000L));
-            int cd = (int) Math.round(m.cooldownTicks() * ServerSettings.cooldownMultiplier());
+            int cd = (int) Math.round(com.arcaneguilds.magic.progress.Mastery.cooldownTicks(persistent, m)
+                    * ServerSettings.cooldownMultiplier());
             t.putInt("cdt" + slot, cd);
         }
         t.putBoolean("open", open);

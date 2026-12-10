@@ -1,0 +1,39 @@
+{
+  "title": "Revolvers: Ricochet",
+  "school": "arcaneguilds:guns_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 8,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 4,
+  "form": "arcaneguilds:gun_alzack_revolvers",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "count": 4,
+    "spread_rad": 0.3,
+    "speed": 2.2,
+    "width": 0.3,
+    "duration_ticks": 12,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:revolvers_ricochet",
+    "seal": "guns_magic",
+    "tint": "#E0A85A"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "character": "Alzack Connell",
+    "canon": false
+  }
+}

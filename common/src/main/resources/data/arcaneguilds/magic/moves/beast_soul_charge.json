@@ -17,7 +17,7 @@
   "form": "arcaneguilds:beast_soul",
   "behavior": { "type": "arcaneguilds:dash", "form_only": true, "pierce": true, "width": 1.2, "knockback": 0.9, "launch_y": 0.3, "duration_ticks": 14 },
   "fx": {
-    "preset": "arcaneguilds:high_speed_rush",
+    "preset": "arcaneguilds:beast_soul_charge",
     "seal": "beast",
     "tint": "#8A5A32"
   },

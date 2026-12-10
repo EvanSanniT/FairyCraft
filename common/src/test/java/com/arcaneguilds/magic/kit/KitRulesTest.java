@@ -146,7 +146,9 @@ class KitRulesTest {
         int full = schools.values().stream().mapToInt(s -> s.fullForms().size()).sum();
         assertEquals(2, full, "step 2.10: the first full transformations (Satan Soul, Beast Soul)");
         long formOnly = moves.values().stream().filter(m -> m.behavior().flag("form_only", false)).count();
-        assertEquals(8, formOnly, "step 2.13: four full-form spells each (Evan: a full form holds 4 of its own)");
+        long itemSpells = moves.values().stream().filter(m -> m.behavior().flag("item", false)).count();
+        assertEquals(15, itemSpells, "step 2.14: the first wave of item spells (8 items on 4 Holder magics)");
+        assertEquals(8 + itemSpells, formOnly, "step 2.13: four full-form spells each (Evan: a full form holds 4 of its own)");
         assertEquals(2 * schools.size() + pool + full + formOnly, moves.size(),
                 "two starters per school plus pool moves, full forms and full-form spells, no strays");
         assertEquals(7, schools.values().stream().filter(s -> s.path() == SchoolDef.Path.MISC).count(), "seven Misc schools");

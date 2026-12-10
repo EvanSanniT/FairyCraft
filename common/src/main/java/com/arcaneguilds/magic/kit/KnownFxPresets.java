@@ -60,7 +60,31 @@ public final class KnownFxPresets {
             "arcaneguilds:giant_fist",
             "arcaneguilds:giant_stomp",
             "arcaneguilds:maguilty_sodom",
-            "arcaneguilds:maguilty_rays");
+            "arcaneguilds:maguilty_rays",
+            // Step 2.15: own looks for the full-form and item spells (preset id = move id)
+            "arcaneguilds:trinity_sword",
+            "arcaneguilds:heavens_wheel_sword_storm",
+            "arcaneguilds:photon_slicer",
+            "arcaneguilds:morning_star_light_burst",
+            "arcaneguilds:target_lock",
+            "arcaneguilds:rifle_pierce_shot",
+            "arcaneguilds:revolvers_quick_draw",
+            "arcaneguilds:revolvers_ricochet",
+            "arcaneguilds:card_lovers",
+            "arcaneguilds:card_summon_lightning",
+            "arcaneguilds:card_storm",
+            "arcaneguilds:regulus_impact",
+            "arcaneguilds:lion_brilliance",
+            "arcaneguilds:wool_bomb",
+            "arcaneguilds:wool_wall",
+            "arcaneguilds:evil_spark",
+            "arcaneguilds:darkness_wave",
+            "arcaneguilds:demon_grip",
+            "arcaneguilds:demon_blast",
+            "arcaneguilds:beast_soul_rampage",
+            "arcaneguilds:beast_soul_roar",
+            "arcaneguilds:beast_soul_iron_hide",
+            "arcaneguilds:beast_soul_charge");
 
     public static boolean isKnown(String id) {
         return id != null && ALL.contains(id);

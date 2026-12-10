@@ -22,5 +22,21 @@
     "magic_power": 0.1,
     "focus": 0.25,
     "speed": 0.05
-  }
+  },
+  "arsenal": [
+    {
+      "id": "arcaneguilds:key_leo",
+      "title": "Leo's Key",
+      "rarity": "legendary",
+      "source": "Gold Zodiac key of the Lion",
+      "icon": "arcaneguilds:celestial_key_leo"
+    },
+    {
+      "id": "arcaneguilds:key_aries",
+      "title": "Aries's Key",
+      "rarity": "epic",
+      "source": "Gold Zodiac key of the Ram",
+      "icon": "minecraft:white_wool"
+    }
+  ]
 }

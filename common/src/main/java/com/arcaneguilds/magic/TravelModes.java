@@ -1,0 +1,306 @@
+package com.arcaneguilds.magic;
+
+import com.arcaneguilds.core.network.ModNetwork;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Step 2.18 movement forms (Evan + Brad playtest, Dec 10: speed magics need a felt way to travel). They work from
+ * Level 1 (Evan, Dec 10 05:37 UTC: "do what's recommended"), unlike full transformations. A school with no full
+ * transformation takes its movement form with V:
+ * <ul>
+ *   <li>held forms (High Speed run, Wind ride, Animal Soul bird wings, Titan Giant) stay up while Mana lasts and
+ *       drain it each second while the mage moves (standing still is free); V again lets go;</li>
+ *   <li>taps (Teleport blink, Lightning travel) move the mage at once for a Mana cost and a short cooldown.</li>
+ * </ul>
+ * Movement forms never take a spell slot, never change the loadout, never hurt anyone and never touch terrain.
+ * Casting stays allowed in a held form, so High Speed can chain its rushes while running.
+ */
+public final class TravelModes {
+    private TravelModes() {}
+
+    public enum Kind {
+        RUN, BLINK, BOLT, RIDE, GLIDE, GIANT, SURF;
+
+        public boolean held() {
+            return this != BLINK && this != BOLT;
+        }
+    }
+
+    /**
+     * @param cost          Mana to enter a held form, or per tap
+     * @param drainPerSec   Mana a second while a held form is up, at Level 100 (more at lower levels)
+     * @param cooldownTicks wait after a tap, or after letting go of a held form
+     * @param startDistance Level 1 power: blocks for a tap, the speed bonus for a run (RUN, SURF)
+     * @param fullDistance  Level 100 power, the same way
+     */
+    public record Mode(Kind kind, String title, float cost, float drainPerSec, int cooldownTicks,
+                       double startDistance, double fullDistance) {
+        /** Blocks a tap moves a mage at this growth (0 at Level 1, 1 at Level 100). */
+        public double distance(double growth) {
+            return lerp(startDistance, fullDistance, growth);
+        }
+
+        /** Mana a second at this growth: half as much again at Level 1, falling to {@link #drainPerSec} at 100. */
+        public float drain(double growth) {
+            return (float) (drainPerSec * lerp(DRAIN_START, 1.0, growth));
+        }
+    }
+
+    /*
+     * Step 2.18 (Evan, Dec 10 05:37 UTC): movement forms start somewhat low and grow as the mage levels. Each
+     * number below goes from its Level 1 value to its Level 100 value in a straight line.
+     */
+    /** Held forms cost this much more Mana a second at Level 1. */
+    public static final double DRAIN_START = 1.5;
+    /** High Speed: Run, +30% at Level 1 up to twice as fast at Level 100 (its mode's power). */
+    public static final double RUN_START = 0.3, RUN_FULL = 1.0;
+    /** Wind Ride: faster on foot (+15% to +40%), Jump Boost I then II from halfway, and a slow fall. */
+    public static final double RIDE_START = 0.15, RIDE_FULL = 0.4;
+    /** Titan Giant: 1.5x size at Level 1 up to 2.5x, a longer stride, and steps over what a giant would. */
+    public static final double GIANT_START = 1.5, GIANT_FULL = 2.5, GIANT_SPEED = 0.25, GIANT_STEP_START = 0.5,
+            GIANT_STEP_FULL = 1.0;
+
+    public static final Map<String, Mode> MODES = Map.of(
+            "arcaneguilds:high_speed", new Mode(Kind.RUN, "High Speed: Run", 4, 3, 20, RUN_START, RUN_FULL),
+            "arcaneguilds:teleport", new Mode(Kind.BLINK, "Teleport: Blink", 4, 0, 10, 4, 8),
+            "arcaneguilds:lightning", new Mode(Kind.BOLT, "Lightning Travel", 7, 0, 30, 6, 14),
+            "arcaneguilds:wind", new Mode(Kind.RIDE, "Wind Ride", 4, 2.5f, 20, 0, 0),
+            "arcaneguilds:animal_soul", new Mode(Kind.GLIDE, "Animal Soul: Bird", 4, 3, 20, 0, 0),
+            "arcaneguilds:titan", new Mode(Kind.GIANT, "Giant", 6, 4, 20, 0, 0),
+            // Evan (Dec 10 05:41 UTC): other magics' movement forms beat running but stay well below High Speed and
+            // Teleport. Ice-Make: Floor skates on a sheet of ice drawn under the feet (visual only, never terrain).
+            "arcaneguilds:ice_make", new Mode(Kind.RUN, "Ice-Make: Floor", 4, 2.5f, 20, 0.15, 0.45),
+            // Water Ride: faster on foot, and swims like a dolphin.
+            "arcaneguilds:water", new Mode(Kind.SURF, "Water Ride", 4, 2.5f, 20, 0.15, 0.4));
+
+    static double lerp(double start, double full, double growth) {
+        return start + (full - start) * Math.clamp(growth, 0.0, 1.0);
+    }
+
+    /** How far a mage's movement form has grown: 0 at Level 1, 1 at the top level (by the saved level). */
+    public static double growth(ServerPlayer p) {
+        int max = Math.max(2, MagicKits.progression().maxLevel());
+        int level = com.arcaneguilds.core.platform.PlayerStore.INSTANCE.magic(p).level();
+        return (Math.clamp(level, 1, max) - 1) / (double) (max - 1);
+    }
+
+    private static final ResourceLocation SPEED_ID = com.arcaneguilds.core.ArcaneGuilds.id("travel_speed");
+    private static final ResourceLocation SCALE_ID = com.arcaneguilds.core.ArcaneGuilds.id("travel_scale");
+    private static final ResourceLocation STEP_ID = com.arcaneguilds.core.ArcaneGuilds.id("travel_step");
+
+    private static final Map<UUID, Mode> active = new HashMap<>();
+    private static final Map<UUID, Long> ready = new HashMap<>();
+    /** Where each mage in a held form stood last tick: Mana drains only while they move (Evan, Dec 10 05:44 UTC). */
+    private static final Map<UUID, Vec3> lastPos = new HashMap<>();
+    /** Moving means more than this many blocks a tick (about a slow walk is 0.1). */
+    public static final double MOVE_EPSILON = 0.02;
+
+    /** This school's movement form (by namespaced school id, e.g. {@code arcaneguilds:teleport}), or null. */
+    public static Mode modeFor(String schoolId) {
+        return schoolId == null ? null : MODES.get(schoolId);
+    }
+
+    /** Movement forms open at this prestige: 0, so every mage has theirs from Level 1 (Evan, Dec 10). */
+    public static final int UNLOCK_PRESTIGE = 0;
+
+    /** Whether this mage may use their movement form yet (by the saved prestige, also during a try-out). */
+    public static boolean unlocked(ServerPlayer p) {
+        return com.arcaneguilds.core.platform.PlayerStore.INSTANCE.magic(p).prestige() >= UNLOCK_PRESTIGE;
+    }
+
+    /** The held movement form this player is in now, or null. */
+    public static Mode activeMode(ServerPlayer p) {
+        return p == null ? null : active.get(p.getUUID());
+    }
+
+    public static boolean isActive(ServerPlayer p, Kind kind) {
+        Mode m = activeMode(p);
+        return m != null && m.kind() == kind;
+    }
+
+    /** Ticks until this player may use their movement form again. */
+    public static int cooldown(ServerPlayer p) {
+        return (int) Math.clamp(ready.getOrDefault(p.getUUID(), 0L) - now(p), 0L, 200L);
+    }
+
+    /** V with no full form: a held form toggles, a tap moves the mage. Returns true when something happened. */
+    public static boolean use(ServerPlayer p, MagicData d) {
+        Mode m = modeFor(d.schoolId());
+        if (m == null) return false;
+        if (!unlocked(p)) {
+            Casting.hintPublic(p, m.title() + " opens at Prestige I.");
+            return true;
+        }
+        if (m.kind().held() && active.containsKey(p.getUUID())) {
+            end(p, true);
+            return true;
+        }
+        long time = now(p);
+        if (time < ready.getOrDefault(p.getUUID(), 0L)) return true;
+        if (Casting.isPinned(p)) {
+            Casting.hintPublic(p, "You can't move while held.");
+            return true;
+        }
+        if (d.mana() < m.cost()) {
+            Casting.hintPublic(p, "Not enough Mana for " + m.title() + ".");
+            return true;
+        }
+        if (!m.kind().held()) {
+            Vec3 from = p.position();
+            double moved = tap(p, m);
+            if (moved < 0.5) {
+                Casting.hintPublic(p, "No room to move there.");
+                return true;
+            }
+            d.drain(m.cost(), time);
+            ready.put(p.getUUID(), time + m.cooldownTicks());
+            Casting.travelFx(p, m, from, p.position());
+            ModNetwork.sync(p);
+            return true;
+        }
+        d.drain(m.cost(), time);
+        active.put(p.getUUID(), m);
+        lastPos.put(p.getUUID(), p.position());
+        apply(p, m);
+        ModNetwork.broadcastTravel(p, m.kind().name().toLowerCase(java.util.Locale.ROOT));
+        Casting.travelFx(p, m, p.position(), p.position());
+        ModNetwork.sync(p);
+        return true;
+    }
+
+    /** Each server tick: drain held forms and keep their effects up. */
+    public static void tick(ServerPlayer p) {
+        Mode m = active.get(p.getUUID());
+        if (m == null) return;
+        long time = now(p);
+        MagicData d = Casting.state(p);
+        Vec3 last = lastPos.put(p.getUUID(), p.position());
+        boolean moving = last != null && p.position().distanceToSqr(last) > MOVE_EPSILON * MOVE_EPSILON;
+        if (!d.hasChosen() || !m.equals(modeFor(d.schoolId()))
+                || moving && !d.drain(m.drain(growth(p)) / 20f, time)) {
+            end(p, true);
+            if (d.hasChosen()) Casting.hintPublic(p, "Out of Mana: " + m.title() + " ends.");
+            return;
+        }
+        if (m.kind() == Kind.SURF && time % 20 == 0)
+            p.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 30, 0, false, false, true));
+        if (m.kind() == Kind.RIDE && time % 20 == 0) {
+            p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0, false, false, true));
+            p.addEffect(new MobEffectInstance(MobEffects.JUMP, 30, rideJump(p), false, false, true));
+        }
+        if (time % 10 == 0) ModNetwork.sync(p);
+        // Players who come near later still see the bird's wings.
+        if (m.kind() == Kind.GLIDE && time % 100 == 0) ModNetwork.broadcastTravel(p, "glide");
+    }
+
+    /** Lets go of a held form (V again, out of Mana, death, or leaving the magic). */
+    public static void end(ServerPlayer p, boolean cooldown) {
+        Mode m = active.remove(p.getUUID());
+        lastPos.remove(p.getUUID());
+        if (m == null) return;
+        ModNetwork.broadcastTravel(p, "");
+        clearModifiers(p);
+        if (m.kind() == Kind.RIDE) {
+            p.removeEffect(MobEffects.SLOW_FALLING);
+            p.removeEffect(MobEffects.JUMP);
+        }
+        if (m.kind() == Kind.GLIDE && p.isFallFlying()) p.stopFallFlying();
+        if (m.kind() == Kind.SURF) p.removeEffect(MobEffects.DOLPHINS_GRACE);
+        if (cooldown) ready.put(p.getUUID(), now(p) + m.cooldownTicks());
+        ModNetwork.sync(p);
+    }
+
+    public static void clear(ServerPlayer p) {
+        end(p, false);
+        ready.remove(p.getUUID());
+    }
+
+    /** Wind Ride's Jump Boost: I until halfway to Level 100, then II. */
+    static int rideJump(ServerPlayer p) {
+        return growth(p) >= 0.5 ? 1 : 0;
+    }
+
+    private static void apply(ServerPlayer p, Mode m) {
+        clearModifiers(p);
+        double g = growth(p);
+        switch (m.kind()) {
+            case RUN -> addSpeed(p, m.distance(g));
+            case SURF -> {
+                addSpeed(p, m.distance(g));
+                p.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 30, 0, false, false, true));
+            }
+            case RIDE -> {
+                addSpeed(p, lerp(RIDE_START, RIDE_FULL, g));
+                p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0, false, false, true));
+                p.addEffect(new MobEffectInstance(MobEffects.JUMP, 30, rideJump(p), false, false, true));
+            }
+            case GIANT -> {
+                double speed = lerp(0, GIANT_SPEED, g);
+                if (speed > 1e-6) addSpeed(p, speed);
+                var scale = p.getAttribute(Attributes.SCALE);
+                if (scale != null) scale.addTransientModifier(new AttributeModifier(SCALE_ID,
+                        lerp(GIANT_START, GIANT_FULL, g) - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                var step = p.getAttribute(Attributes.STEP_HEIGHT);
+                if (step != null) step.addTransientModifier(new AttributeModifier(STEP_ID,
+                        lerp(GIANT_STEP_START, GIANT_STEP_FULL, g), AttributeModifier.Operation.ADD_VALUE));
+            }
+            default -> {}
+        }
+    }
+
+    private static void addSpeed(ServerPlayer p, double bonus) {
+        var speed = p.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) speed.addTransientModifier(new AttributeModifier(SPEED_ID, bonus,
+                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    }
+
+    private static void clearModifiers(ServerPlayer p) {
+        var speed = p.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) speed.removeModifier(SPEED_ID);
+        var scale = p.getAttribute(Attributes.SCALE);
+        if (scale != null) scale.removeModifier(SCALE_ID);
+        var step = p.getAttribute(Attributes.STEP_HEIGHT);
+        if (step != null) step.removeModifier(STEP_ID);
+    }
+
+    /**
+     * Teleport blink goes where you look (up and down too); Lightning travel goes level along the ground but
+     * farther. Both stop short of blocks, walls and the world border, and land on a free spot.
+     */
+    private static double tap(ServerPlayer p, Mode m) {
+        Vec3 look = p.getLookAngle();
+        Vec3 dir = m.kind() == Kind.BOLT ? new Vec3(look.x, 0, look.z) : look;
+        if (dir.lengthSqr() < 1e-6) dir = Vec3.directionFromRotation(0, p.getYRot());
+        dir = dir.normalize();
+        Vec3 from = p.position();
+        Vec3 to = from;
+        int steps = (int) Math.round(m.distance(growth(p)) / 0.25);
+        for (int i = 1; i <= steps; i++) {
+            Vec3 step = dir.scale(i * 0.25);
+            if (!p.level().noCollision(p, p.getBoundingBox().move(step))
+                    || !p.level().getWorldBorder().isWithinBounds(net.minecraft.core.BlockPos.containing(from.add(step)))
+                    || Casting.wallBetween(p, p.getEyePosition(), p.getEyePosition().add(step))) break;
+            to = from.add(step);
+        }
+        double moved = to.distanceTo(from);
+        if (moved < 0.5) return moved;
+        p.teleportTo(to.x, to.y, to.z);
+        p.resetFallDistance();
+        return moved;
+    }
+
+    private static long now(ServerPlayer p) {
+        return p.server.overworld().getGameTime();
+    }
+}

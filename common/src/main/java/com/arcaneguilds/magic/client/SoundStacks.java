@@ -38,6 +38,11 @@ final class SoundStacks {
     static final List<Layer> BREAKFREE_CRACK = parse("block.amethyst_cluster.hit@1.5*.6+block.glass.step@1.7*.45");
     static final List<Layer> RANK_UP = parse("ui.toast.challenge_complete@1.2*.75+block.amethyst_cluster.chime@1.4*.8+block.anvil.place@1.8*.3");
 
+    private static void alias(String key, String source) {
+        var beats = STACKS.get(source);
+        if (beats != null) STACKS.putIfAbsent(key, beats);
+    }
+
     private static void stack(String key, String windup, String release, String impact, String end, String far) {
         var beats = new EnumMap<Beat, List<Layer>>(Beat.class);
         beats.put(Beat.WINDUP, parse(windup));
@@ -195,6 +200,31 @@ final class SoundStacks {
         stack("arcaneguilds:maguilty_rays", "block.amethyst_cluster.resonate@1.5*.55",
                 "item.trident.throw@1.6*.6+item.trident.throw@1.8*.5~4+item.trident.throw@1.5*.5~8",
                 "entity.arrow.hit@1.5*.6+block.amethyst_block.hit@1.6*.4", "", "item.trident.throw@0.6");
+        // Step 2.15: the full-form and item spells got their own looks (own preset ids); until they get
+        // their own sounds they keep the sound of the look they used to borrow.
+        alias("arcaneguilds:trinity_sword", "arcaneguilds:moon_flash");
+        alias("arcaneguilds:heavens_wheel_sword_storm", "arcaneguilds:ice_lance");
+        alias("arcaneguilds:photon_slicer", "arcaneguilds:snow_dragon");
+        alias("arcaneguilds:morning_star_light_burst", "arcaneguilds:giant_stomp");
+        alias("arcaneguilds:target_lock", "arcaneguilds:homing_shot");
+        alias("arcaneguilds:rifle_pierce_shot", "arcaneguilds:homing_shot");
+        alias("arcaneguilds:revolvers_quick_draw", "arcaneguilds:homing_shot");
+        alias("arcaneguilds:revolvers_ricochet", "arcaneguilds:homing_shot");
+        alias("arcaneguilds:card_lovers", "arcaneguilds:water_lock");
+        alias("arcaneguilds:card_summon_lightning", "arcaneguilds:thunder_palace");
+        alias("arcaneguilds:card_storm", "arcaneguilds:explosion_cards");
+        alias("arcaneguilds:regulus_impact", "arcaneguilds:open_gate_leo");
+        alias("arcaneguilds:lion_brilliance", "arcaneguilds:giant_stomp");
+        alias("arcaneguilds:wool_bomb", "arcaneguilds:thunder_palace");
+        alias("arcaneguilds:wool_wall", "arcaneguilds:iron_rock_wall");
+        alias("arcaneguilds:evil_spark", "arcaneguilds:thunder_palace");
+        alias("arcaneguilds:darkness_wave", "arcaneguilds:snow_dragon");
+        alias("arcaneguilds:demon_grip", "arcaneguilds:water_lock");
+        alias("arcaneguilds:demon_blast", "arcaneguilds:thunderbolts_fate");
+        alias("arcaneguilds:beast_soul_rampage", "arcaneguilds:giant_fist");
+        alias("arcaneguilds:beast_soul_roar", "arcaneguilds:giant_stomp");
+        alias("arcaneguilds:beast_soul_iron_hide", "arcaneguilds:giant_stomp");
+        alias("arcaneguilds:beast_soul_charge", "arcaneguilds:high_speed_rush");
     }
 
     static List<Layer> parse(String spec) {

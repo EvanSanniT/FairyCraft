@@ -1,0 +1,36 @@
+{
+  "title": "Heaven's Wheel: Trinity Sword",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 20,
+  "damage": 15,
+  "range": 16,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:armor_heavens_wheel",
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.3,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:trinity_sword",
+    "seal": "sword_magic",
+    "tint": "#E6E9F0"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": true
+  }
+}

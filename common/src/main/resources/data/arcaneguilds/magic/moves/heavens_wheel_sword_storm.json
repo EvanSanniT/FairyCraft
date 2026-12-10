@@ -1,0 +1,39 @@
+{
+  "title": "Heaven's Wheel: Sword Storm",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 12,
+  "cooldown_ticks": 20,
+  "damage": 9,
+  "range": 22,
+  "radius": 0,
+  "max_targets": 8,
+  "form": "arcaneguilds:armor_heavens_wheel",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "count": 8,
+    "spread_rad": 0.35,
+    "speed": 2.0,
+    "width": 0.35,
+    "duration_ticks": 12,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:heavens_wheel_sword_storm",
+    "seal": "sword_magic",
+    "tint": "#C9CFD9"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": false
+  }
+}

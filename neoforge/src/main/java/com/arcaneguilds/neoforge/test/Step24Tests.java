@@ -52,12 +52,12 @@ public class Step24Tests {
         zombie.setNoGravity(true);
 
         h.runAfterDelay(SPAWN_SAFE, () -> {
-            // 1. Magic Power +100 pts (+75%) raises Ice-Make: Eagle (12 raw) to 21 dmg on a player.
+            // 1. Magic Power +100 pts (+60%, step 2.17) raises Ice-Make: Eagle (12 raw) to 19.2 dmg on a player.
             Stats.setStat(caster, Stat.MAGIC_POWER, 100);
             h.assertTrue(Math.abs(Power.playerDamageFor(caster, 12f) - 12f) < 0.05f,
                     "Clash base damage stays raw 12 without Magic Power");
-            h.assertTrue(Math.abs(Power.damageFor(caster, victim, 12f) - 21f) < 0.05f,
-                    "Spell damage scales with Magic Power to 21");
+            h.assertTrue(Math.abs(Power.damageFor(caster, victim, 12f) - 19.2f) < 0.05f,
+                    "Spell damage scales with Magic Power to 19.2");
 
             float hpBefore = victim.getHealth();
             caster.lookAt(EntityAnchorArgument.Anchor.EYES, victim.getBoundingBox().getCenter());
@@ -66,29 +66,29 @@ public class Step24Tests {
                 float lost = hpBefore - victim.getHealth();
                 // Step 2.8: Ice-Make is an attacker (+10%) and Earth a tank (-10%).
                 float roles = com.arcaneguilds.magic.kit.MagicRole.ATTACK_BONUS * com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN;
-                h.assertTrue(Math.abs(lost - 21f * roles) < 0.1f,
-                        "Expected 21 spell damage from +100 Magic Power (x roles), got " + lost);
+                h.assertTrue(Math.abs(lost - 19.2f * roles) < 0.1f,
+                        "Expected 19.2 spell damage from +100 Magic Power (x roles), got " + lost);
 
-                // 2. Defense +100 pts (-30%) lowers mob damage AFTER 0.5x halving and lowers non-fist player damage.
+                // 2. Defense +100 pts (-40%, step 2.17) lowers mob damage AFTER 0.5x halving and lowers non-fist player damage.
                 Stats.setStat(victim, Stat.DEFENSE, 100);
                 float mobHit = Casting.punch(victim, victim.damageSources().mobAttack(zombie), 10f);
-                h.assertTrue(Math.abs(mobHit - 3.5f * com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN) < 0.05f,
-                        "Expected 3.5 mob dmg (10 * 0.5 * 0.7, x tank), got " + mobHit);
+                h.assertTrue(Math.abs(mobHit - 3.0f * com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN) < 0.05f,
+                        "Expected 3.0 mob dmg (10 * 0.5 * 0.6, x tank), got " + mobHit);
                 caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
                         new ItemStack(net.minecraft.world.item.Items.STICK));
                 float playerMelee = Casting.punch(victim, victim.damageSources().playerAttack(caster), 10f);
                 caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                h.assertTrue(Math.abs(playerMelee - 7.0f * com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN) < 0.05f,
-                        "Expected 7.0 player dmg (10 * 0.7, x tank), got " + playerMelee);
+                h.assertTrue(Math.abs(playerMelee - 6.0f * com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN) < 0.05f,
+                        "Expected 6.0 player dmg (10 * 0.6, x tank), got " + playerMelee);
 
-                // Spell cast against Defense 100 target deals 21 * 0.7 = 14.7.
+                // Spell cast against Defense 100 target deals 19.2 * 0.6 = 11.52.
                 float hpBeforeDef = victim.getHealth();
                 caster.lookAt(EntityAnchorArgument.Anchor.EYES, victim.getBoundingBox().getCenter());
                 Casting.input(caster, "start1");
                 h.runAfterDelay(24, () -> {
                     float lostDef = hpBeforeDef - victim.getHealth();
-                    h.assertTrue(Math.abs(lostDef - 14.7f * roles) < 0.15f,
-                            "Expected 14.7 spell dmg against Defense 100, got " + lostDef);
+                    h.assertTrue(Math.abs(lostDef - 11.52f * roles) < 0.15f,
+                            "Expected 11.52 spell dmg against Defense 100, got " + lostDef);
                     clear(caster, victim);
                     h.succeed();
                 });
@@ -105,20 +105,20 @@ public class Step24Tests {
 
         h.runAfterDelay(SPAWN_SAFE, () -> {
             brawler.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            Stats.setStat(brawler, Stat.STRENGTH, 50); // +50% melee
+            Stats.setStat(brawler, Stat.STRENGTH, 50); // +40% melee (0.8% a point, step 2.17)
             Stats.setStat(brawler, Stat.MAGIC_POWER, 100); // Should NOT double-dip into form melee!
 
             float fistVsPlayer = Casting.punch(enemy, enemy.damageSources().playerAttack(brawler), 1f);
             float fistVsMob = Casting.punch(zombie, zombie.damageSources().playerAttack(brawler), 1f);
-            h.assertTrue(Math.abs(fistVsPlayer - 7.5f) < 0.05f, "Expected 7.5 fist dmg vs player, got " + fistVsPlayer);
-            h.assertTrue(Math.abs(fistVsMob - 30.0f) < 0.1f, "Expected 30.0 fist dmg vs mob, got " + fistVsMob);
+            h.assertTrue(Math.abs(fistVsPlayer - 7.0f) < 0.05f, "Expected 7.0 fist dmg vs player, got " + fistVsPlayer);
+            h.assertTrue(Math.abs(fistVsMob - 28.0f) < 0.1f, "Expected 28.0 fist dmg vs mob, got " + fistVsMob);
 
-            // Enter Beast Arm: Iron Bull (melee_damage=12 -> 12 * 1.5 = 18.0 vs player).
+            // Enter Beast Arm: Iron Bull (melee_damage=12 -> 12 * 1.4 = 16.8 vs player).
             Casting.input(brawler, "start1");
             h.runAfterDelay(MagicKits.def("arcaneguilds:beast_arm_iron_bull").windupTicks() + 2, () -> {
                 float formVsPlayer = Casting.punch(enemy, enemy.damageSources().playerAttack(brawler), 1f);
-                h.assertTrue(Math.abs(formVsPlayer - 18.0f) < 0.05f,
-                        "Expected 18.0 form melee dmg (Strength only), got " + formVsPlayer);
+                h.assertTrue(Math.abs(formVsPlayer - 16.8f) < 0.05f,
+                        "Expected 16.8 form melee dmg (Strength only), got " + formVsPlayer);
                 clear(brawler, enemy);
                 h.succeed();
             });
@@ -139,38 +139,38 @@ public class Step24Tests {
                 "Chosen mage hearts are hidden (flag true)");
 
         Stats.setStat(m, Stat.HEALTH, 60);
-        h.assertTrue(Math.abs(m.getMaxHealth() - 160f) < 0.05f, "Health 60 raises max HP to 160: " + m.getMaxHealth());
+        h.assertTrue(Math.abs(m.getMaxHealth() - 220f) < 0.05f, "Health 60 raises max HP to 220: " + m.getMaxHealth());
         Stats.setStat(m, Stat.HEALTH, 500);
-        h.assertTrue(Math.abs(m.getMaxHealth() - 400f) < 0.05f, "Health capped at 400 max HP: " + m.getMaxHealth());
+        h.assertTrue(Math.abs(m.getMaxHealth() - 600f) < 0.05f, "Health capped at 600 max HP: " + m.getMaxHealth());
 
         Stats.setStat(m, Stat.SPEED, 50);
         var speedMod = m.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(Power.MAGE_SPEED_ID);
-        h.assertTrue(speedMod != null && Math.abs(speedMod.amount() - 0.10) < 1e-4,
-                "Speed 50 applies +10% attribute modifier");
-        h.assertTrue(Math.abs(Stats.speed(m) - 1.10) < 1e-4, "Stats.speed hook returns 1.10");
+        h.assertTrue(speedMod != null && Math.abs(speedMod.amount() - 0.15) < 1e-4,
+                "Speed 50 applies +15% attribute modifier");
+        h.assertTrue(Math.abs(Stats.speed(m) - 1.15) < 1e-4, "Stats.speed hook returns 1.15");
         Stats.setStat(m, Stat.SPEED, 500);
-        h.assertTrue(Math.abs(Stats.speed(m) - 1.25) < 1e-4, "Speed capped at +25% (1.25)");
+        h.assertTrue(Math.abs(Stats.speed(m) - 1.40) < 1e-4, "Speed capped at +40% (1.40)");
 
         Stats.setStat(m, Stat.ETHERNANO, 80);
-        h.assertTrue(Math.abs(data.maxMana() - 180f) < 0.05f, "Ethernano 80 raises maxMana to 180");
+        h.assertTrue(Math.abs(data.maxMana() - 260f) < 0.05f, "Ethernano 80 raises maxMana to 260");
         Stats.setStat(m, Stat.ETHERNANO, 600);
-        h.assertTrue(Math.abs(data.maxMana() - 400f) < 0.05f, "Ethernano capped at 400");
+        h.assertTrue(Math.abs(data.maxMana() - 600f) < 0.05f, "Ethernano capped at 600");
 
         Stats.setStat(m, Stat.FOCUS, 100);
         var bull = MagicKits.def("arcaneguilds:beast_arm_iron_bull");
-        h.assertTrue(Math.abs(Stats.regenMultiplier(data) - 2.0f) < 0.01f, "Focus 100 doubles regen");
+        h.assertTrue(Math.abs(Stats.regenMultiplier(data) - 2.5f) < 0.01f, "Focus 100 gives 2.5x regen");
         h.assertTrue(bull.windupTicks() == 10 && Stats.windupTicks(data, bull) == 7,
-                "Focus 100 reduces 10-tick windup by 30% to 7: got " + Stats.windupTicks(data, bull));
+                "Focus 100 reduces 10-tick windup by the 30% cap to 7: got " + Stats.windupTicks(data, bull));
 
         // Simulate relog save/load persistence + attribute sync on rejoin.
         CompoundTag saved = (CompoundTag) MagicData.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
         MagicData reloaded = MagicData.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
         h.assertTrue(reloaded.stat(Stat.HEALTH) == 500
                         && reloaded.stat(Stat.SPEED) == 500
-                        && reloaded.maxMana() == 400f,
+                        && reloaded.maxMana() == 600f,
                 "Stats survive NBT round-trip");
         Power.syncAttributes(m);
-        h.assertTrue(Math.abs(m.getMaxHealth() - 400f) < 0.05f
+        h.assertTrue(Math.abs(m.getMaxHealth() - 600f) < 0.05f
                         && m.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(Power.MAGE_SPEED_ID) != null,
                 "Health and Speed modifiers survive attribute resync");
         clear(m, unbound);
@@ -188,8 +188,8 @@ public class Step24Tests {
         server.getCommands().performPrefixedCommand(src, "fc rank set " + name + " 50");
         int sum = 0;
         for (Stat s : Stat.values()) sum += data.stat(s);
-        h.assertTrue(sum == 147 && data.stat(Stat.MAGIC_POWER) > data.stat(Stat.STRENGTH),
-                "Lv 50 Fire mage auto-allocates 147 weighted stats (got sum=" + sum + ")");
+        h.assertTrue(sum == 198 && data.stat(Stat.MAGIC_POWER) > data.stat(Stat.STRENGTH),
+                "Lv 50 Fire mage auto-allocates 198 weighted stats (48 x 4 at rank D + 6 at rank C, no base in tests) (got sum=" + sum + ")");
         h.assertTrue(m.getMaxHealth() > 100f && data.maxMana() > 100f,
                 "Auto Health and Ethernano raise max HP and maxMana cleanly");
 

@@ -28,6 +28,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class MagicTrainingTests {
     public static ServerPlayer survivalPlayer(GameTestHelper helper) {
+        // Step 2.17: gametests measure exact numbers from a bare mage, so no Level 1 base points here
+        // (Step217Tests turns them on around its own binds).
+        com.arcaneguilds.magic.progress.Stats.overrideBasePointsForTests(0);
         var level = helper.getLevel();
         var server = level.getServer();
         UUID id = UUID.randomUUID();

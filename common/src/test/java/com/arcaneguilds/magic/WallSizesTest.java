@@ -17,7 +17,8 @@ import java.util.TreeSet;
 class WallSizesTest {
     private static final Set<String> WALLS = Set.of(
             "arcaneguilds:ice_make_shield", "arcaneguilds:iron_rock_wall", "arcaneguilds:solid_script_guard",
-            "arcaneguilds:dark_ecriture_reflection", "arcaneguilds:x_formation");
+            "arcaneguilds:dark_ecriture_reflection", "arcaneguilds:x_formation",
+            "arcaneguilds:wool_wall"); // step 2.14: Aries's key
 
     private static boolean isWall(MoveDef m) {
         String type = m.behavior().type();
@@ -46,8 +47,25 @@ class WallSizesTest {
             assertEquals(IceGuard.WIDE, m.radius(), 1e-9, m.id() + " lists the wide half width as its radius");
             assertFalse(m.behavior().params().containsKey("reach") || m.behavior().params().containsKey("half_height"),
                     m.id() + " must not set its own wall size");
+            assertFalse(m.behavior().params().containsKey("life_ticks"),
+                    m.id() + " must not set its own life: walls last 2 s tapped / 4 s held (IceGuard.lifeTicks)");
         }
         assertEquals(new TreeSet<>(WALLS), found, "defensive walls");
+    }
+
+    @Test
+    void defensivesLastTwoToFourSeconds() {
+        // Evan, 2026-12-10: shields and defensive spells last 2-4 s (tap 2 s, held 4 s, sizeless 3 s).
+        assertEquals(40, IceGuard.lifeTicks(false), "tapped wall: 2 s");
+        assertEquals(80, IceGuard.lifeTicks(true), "held wall: 4 s");
+        assertEquals(60, IceGuard.SIZELESS_LIFE_TICKS, "sizeless defensives: 3 s");
+        assertEquals(IceGuard.SIZELESS_LIFE_TICKS,
+                MagicKits.def("arcaneguilds:storm_mail").behavior().integer("duration_ticks", 0), "Storm Mail: 3 s");
+        assertEquals(IceGuard.SIZELESS_LIFE_TICKS, Casting.MAIL_TICKS, "Storm Mail's look lasts as long as it does");
+        assertTrue(MagicKits.def("arcaneguilds:beast_soul_iron_hide").behavior().text("self_effects", "")
+                .contains("resistance:" + IceGuard.SIZELESS_LIFE_TICKS + ":"), "Iron Hide: 3 s");
+        assertTrue(Casting.ROCK_WALL_TICKS <= IceGuard.HELD_LIFE_TICKS
+                && Casting.SCRIPT_GUARD_TICKS <= IceGuard.HELD_LIFE_TICKS, "wall looks fit the 4 s life");
     }
 
     @Test

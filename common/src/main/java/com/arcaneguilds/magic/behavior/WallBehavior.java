@@ -15,16 +15,17 @@ public final class WallBehavior implements SpellBehavior {
     public boolean execute(BehaviorContext ctx) {
         BehaviorDef b = ctx.params();
         String kind = b.text("kind", "rock_wall");
+        boolean wide = IceGuard.wide(ctx.tellElapsedTicks());
         if ("ice_shield".equals(kind)) {
-            if (!ctx.placeAimedShield(IceGuard.wide(ctx.tellElapsedTicks()))) {
+            if (!ctx.placeAimedShield(wide)) {
                 ctx.hint("Make room in front of the shield.");
                 return false;
             }
             return true;
         }
         // Every wall uses Ice-Make: Shield's size (Evan, 2026-12-09): see IceGuard.
-        int life = Math.max(1, b.integer("life_ticks", 120));
-        if (!ctx.placeGroundWall(IceGuard.wide(ctx.tellElapsedTicks()), life)) {
+        // Defensives last 2-4 s by size (Evan, 2026-12-10): see IceGuard.lifeTicks.
+        if (!ctx.placeGroundWall(wide, IceGuard.lifeTicks(wide))) {
             ctx.hint("Make room in front of you for the wall.");
             return false;
         }

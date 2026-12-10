@@ -1,0 +1,40 @@
+{
+  "title": "Target Lock",
+  "school": "arcaneguilds:guns_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 16
+  },
+  "cost": 11,
+  "cooldown_ticks": 20,
+  "damage": 16,
+  "range": 40,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:gun_bisca_rifle",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 3.0,
+    "width": 0.3,
+    "homing": true,
+    "require_target": true,
+    "max_homing_ticks": 16,
+    "per_tick_fx": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:target_lock",
+    "seal": "guns_magic",
+    "tint": "#B8E0FF"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Bisca Connell",
+    "canon": true
+  }
+}

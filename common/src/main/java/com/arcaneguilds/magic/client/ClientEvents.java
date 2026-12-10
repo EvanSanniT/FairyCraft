@@ -18,7 +18,9 @@ public final class ClientEvents {
     // V leaves a form, K opens the Ledger. No key per slot, so it keeps working with four slots.
     public static final KeyMapping CAST = key("cast", 82),
             EXIT = key("exit_form", 86),
-            LEDGER = key("ledger", 75);
+            LEDGER = key("ledger", 75),
+            // Step 2.14: G draws the next Arsenal item (its own spell bar), or puts the last one away.
+            ITEM = key("swap_item", 71);
 
     private static KeyMapping key(String name, int code) {
         return new KeyMapping(
@@ -26,6 +28,14 @@ public final class ClientEvents {
                 InputConstants.Type.KEYSYM,
                 code,
                 "key.categories.arcaneguilds");
+    }
+
+    /** Step 2.18: the short V hint for a movement form ("run", "blink", "stop"). */
+    static String travelVerb(String title, boolean held) {
+        if (held) return "stop";
+        String t = title.toLowerCase(java.util.Locale.ROOT);
+        return t.contains("blink") ? "blink" : t.contains("lightning") ? "bolt" : t.contains("wind") ? "ride"
+                : t.contains("bird") ? "wings" : t.contains("giant") ? "giant" : "run";
     }
 
     static String glyph(KeyMapping key) {
@@ -99,6 +109,7 @@ public final class ClientEvents {
         }
         held = heldSlot != 0;
         while (EXIT.consumeClick()) if (mc.screen == null) ClientPayloads.intent("exit", "");
+        while (ITEM.consumeClick()) if (mc.screen == null) ClientPayloads.intent("item", "");
     }
 
     public static void logout() {
@@ -137,6 +148,7 @@ public final class ClientEvents {
                         : dev.architectury.event.EventResult.pass());
         KeyMappingRegistry.register(EXIT);
         KeyMappingRegistry.register(LEDGER);
+        KeyMappingRegistry.register(ITEM);
         ClientTickEvent.CLIENT_POST.register(ClientEvents::tick);
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> logout());
         ClientPlayerEvent.CLIENT_PLAYER_JOIN.register(p -> com.arcaneguilds.core.network.Handshake.hello());
@@ -181,6 +193,13 @@ public final class ClientEvents {
         com.mojang.blaze3d.systems.RenderSystem.disableBlend();
     }
 
+    /** Step 2.14: true when the mage holds Arsenal items with spells (their loadouts come with the state). */
+    static boolean hasItems(net.minecraft.nbt.CompoundTag s) {
+        var per = s.getCompound("loadout").getCompound("forms");
+        for (String k : per.getAllKeys()) if (per.getCompound(k).getBoolean("item")) return true;
+        return false;
+    }
+
     /** Step 2.13: an unbound mage trying a school in the practice arena. */
     static boolean schoolTrial() {
         var s = ClientPayloads.state;
@@ -211,6 +230,8 @@ public final class ClientEvents {
         var rank = com.arcaneguilds.magic.progress.MageRank.forLevel(lv);
         float xpFrac = Math.clamp(s.getFloat("xp_frac"), 0f, 1f);
         String action = (school == null ? "Open Ledger [" : "Open Menu [") + glyph(LEDGER) + "]";
+        // Step 2.15: the key hints after the picked spell; they drop to their own line when they don't fit.
+        StringBuilder actionHints = new StringBuilder();
         long since = mc.level.getGameTime() - ClientPayloads.syncedAt;
         // Step 2.6: 2-4 slots, as many as the rank carries (or the moves sent, whichever is more).
         int allowed = Math.clamp(s.getCompound("loadout").getInt("slots"), 0, 4);
@@ -244,7 +265,15 @@ public final class ClientEvents {
                             slots[i].translationKey(), slots[i].title()).getString())
                             .append(" [").append(glyph(CAST)).append("]");
             }
-            if (line.length() > 0 && slotCount() > 1) line.append("  ·  Shift+Scroll");
+            if (line.length() > 0 && slotCount() > 1) actionHints.append("⇧Scroll");
+            // Step 2.14 (Evan's pick 4): with items on the shelf, say which key draws them.
+            if (line.length() > 0 && hasItems(s))
+                actionHints.append(actionHints.length() > 0 ? " · " : "").append(glyph(ITEM)).append(" items");
+            // Step 2.18: the movement form on V, named by what it does.
+            String travelTitle = s.getString("travel_title");
+            if (line.length() > 0 && !travelTitle.isEmpty() && s.getString("in_form").isEmpty())
+                actionHints.append(actionHints.length() > 0 ? " · " : "").append(glyph(EXIT)).append(" ")
+                        .append(travelVerb(travelTitle, !s.getString("travel").isEmpty()));
             if (line.length() > 0) action = line.toString();
         }
         int cd = Math.max(cds[0], cds[1]);
@@ -258,6 +287,12 @@ public final class ClientEvents {
                         ? net.minecraft.network.chat.Component.literal("Trying " + school.title().getString())
                 : school != null && loadoutTrial()
                         ? net.minecraft.network.chat.Component.literal("Practice · " + school.title().getString())
+                // Step 2.14: a drawn Arsenal item names itself.
+                : school != null && !s.getString("item_title").isEmpty()
+                        ? net.minecraft.network.chat.Component.literal(s.getString("item_title"))
+                // Step 2.18: a held movement form names itself while it is up.
+                : school != null && !s.getString("travel").isEmpty()
+                        ? net.minecraft.network.chat.Component.literal(s.getString("travel_title"))
                 : inSatanSoul ? net.minecraft.network.chat.Component.literal("Satan Soul")
                 : school == null ? net.minecraft.network.chat.Component.literal("Unbound mage")
                         : school.title())
@@ -267,24 +302,54 @@ public final class ClientEvents {
         // Step 2.13: in the practice arena the Jewel line shows the dummy's damage readout instead, and the
         // last line says how to finish (an unbound mage has no rank, Jewel or XP worth showing yet).
         boolean trial = school != null && s.getBoolean("practice");
+        if (!s.getBoolean("practice") && !AutoBench.running()) ClientPayloads.resetBestDummyDps();
         var dps = trial ? ClientPayloads.dummyDps(mc.level.getGameTime()) : null;
+        double best = ClientPayloads.bestDummyDps();
+        // Step 2.14 (Evan's pick 2): the dummy line also keeps this session's best DPS.
         if (trial)
-            jewelText = dps == null ? "Hit the dummy to test damage"
-                    : "Dummy: " + com.arcaneguilds.magic.Power.shown(dps.dps()) + " DPS · last "
+            jewelText = dps == null
+                    ? (best > 0 ? "Best " + com.arcaneguilds.magic.Power.shown(best) + " DPS · hit the dummy"
+                            : "Hit the dummy to test damage")
+                    : "DPS " + com.arcaneguilds.magic.Power.shown(dps.dps()) + " · best "
+                            + com.arcaneguilds.magic.Power.shown(best) + " · last "
                             + com.arcaneguilds.magic.Power.shown(dps.lastHit());
         String trialHint = !trial ? ""
                 : schoolTrial() ? "Bind or end: Ledger [" + glyph(LEDGER) + "]"
                 : "End practice: Menu [" + glyph(LEDGER) + "]";
         String hpText = "HP " + com.arcaneguilds.magic.Power.shown(Math.ceil(mc.player.getHealth()))
-                + " / " + com.arcaneguilds.magic.Power.shown(mc.player.getMaxHealth());
+                + "/" + com.arcaneguilds.magic.Power.shown(mc.player.getMaxHealth());
         // Evan (Dec 9): stats live in the K menu, and Mana already shows above the spell slots, so the side
         // box keeps rank, HP and Jewel only.
+        // Step 2.15 (Evan: "the side panel goes past the HUD"): the box measures every line it draws, never
+        // grows past a third of the screen, trims what still doesn't fit, and grows down for a wrapped line.
+        String bottomLine = trial ? trialHint
+                : cd > 0 && !(school == School.DEMON && inSatanSoul) && fullForm == null
+                        ? "Recovering " + ((cd + 19) / 20) + "s" : "";
+        boolean tryRow = trial && schoolTrial();
+        var role = tryRow ? com.arcaneguilds.magic.MagicKits.role(school.id) : null;
+        boolean roleChip = role != null && role != com.arcaneguilds.magic.kit.MagicRole.NONE;
+        int tryRowW = !tryRow ? 0 : (roleChip ? f.width(role.label) + 13 : 0) + f.width("Starter moves only");
+        String hints = actionHints.toString();
+        String oneLine = hints.isEmpty() ? action : action + " · " + hints;
         int lvlW = 12 + f.width(rankBadge);
-        int w = Math.max(120, Math.max(Math.max(f.width(titleComp), lvlW),
-                Math.max(f.width(action), Math.max(f.width(hpText),
-                        Math.max(f.width(jewelText), f.width(trialHint))))) + 12);
+        // Step 2.18 (Evan, Dec 10: "we don't want it to take up the whole screen"): a fifth of the screen at most,
+        // short lines, and Jewel sits on the rank row instead of its own line outside practice.
+        int maxW = Math.max(96, Math.min(150, g.guiWidth() / 5));
+        boolean jewelRow = !trial;
+        String jewelShort = jewelRow ? s.getInt("jewel") + " J" : "";
+        int want = Math.max(f.width(titleComp), Math.max(lvlW, tryRowW));
+        want = Math.max(want, Math.max(f.width(hpText), Math.max(jewelRow ? 0 : f.width(jewelText), f.width(bottomLine))));
+        want = Math.max(want, f.width(oneLine) <= maxW - 12 ? f.width(oneLine) : Math.max(f.width(action), f.width(hints)));
+        int w = Math.clamp(want + 12, 96, maxW);
+        int inner = w - 12;
+        boolean splitHints = !hints.isEmpty() && f.width(oneLine) > inner;
         int x = 6, y = g.guiHeight() / 4;
-        int boxH = 79;
+        int syOff = y + 2;
+        int actionY = syOff + (jewelRow ? 48 : 58);
+        int hintY = splitHints ? actionY + 9 : -1;
+        int bottomY = bottomLine.isEmpty() ? -1 : (splitHints ? hintY : actionY) + 9;
+        int lastY = bottomY >= 0 ? bottomY : splitHints ? hintY : actionY;
+        int boxH = Math.max(jewelRow ? 69 : 79, lastY + 10 - y);
         // The spell slots, cooldowns and Mana bar sit right of the hotbar (SpellHud).
         SpellHud.draw(g, school, slots, cds, totals, costs, usable, s.getFloat("mana"), s.getFloat("max"), keys,
                 allowed > 0 ? Math.max(allowed, slotCount()) : n);
@@ -302,31 +367,33 @@ public final class ClientEvents {
         g.fill(x + 1, y + 1, x + w - 1, y + 14, 0xc8dcbd84);
         g.fill(x + 1, y + 14, x + w - 1, y + 15, 0xb08a6a44);
         g.fill(x + 1, y + 1, x + 3, y + boxH - 1, PlayerMenuScreen.accentFor(school));
-        g.drawString(f, titleComp, x + 6, y + 4, ink, false);
-        if (trial && schoolTrial()) {
+        g.drawString(f, fit(f, titleComp, inner), x + 6, y + 4, ink, false);
+        if (tryRow) {
             // Step 2.13: a try-out shows the magic's role and that nothing is kept, not an empty rank.
-            var role = com.arcaneguilds.magic.MagicKits.role(school.id);
             int rx = x + 6;
-            if (role != com.arcaneguilds.magic.kit.MagicRole.NONE) {
+            if (roleChip) {
                 int right = rx + f.width(role.label) + 8;
                 g.fill(rx, y + 17, right, y + 28, 0xff000000 | role.colour);
                 g.fill(rx + 1, y + 18, right - 1, y + 27, 0xff2b1d12);
                 g.drawString(f, role.label, rx + 4, y + 19, 0xff000000 | role.colour, false);
                 rx = right + 5;
             }
-            g.drawString(f, "Starter moves only", rx, y + 19, muted, false);
+            g.drawString(f, fit(f, "Starter moves only", x + w - 6 - rx), rx, y + 19, muted, false);
             g.fill(x + 6, y + 29, x + w - 6, y + 31, 0x50000000);
         } else {
             // Rank chip in the rank colour, then "Lv 63 · B II" in ink.
             g.fill(x + 6, y + 17, x + 15, y + 27, ink);
             g.fill(x + 7, y + 18, x + 14, y + 26, 0xff000000 | rank.color);
             g.drawString(f, rank.letter, x + 8, y + 18, ink, false);
-            g.drawString(f, rankBadge, x + 18, y + 18, ink, false);
+            // Jewel on the right of the rank row when both fit, else just the rank.
+            int jw = f.width(jewelShort);
+            boolean jewelFits = jewelRow && f.width(rankBadge) + 12 + 6 + jw <= inner;
+            g.drawString(f, fit(f, rankBadge, inner - 12 - (jewelFits ? jw + 6 : 0)), x + 18, y + 18, ink, false);
+            if (jewelFits) g.drawString(f, jewelShort, x + w - 6 - jw, y + 18, 0xff7a5410, false);
             g.fill(x + 6, y + 29, x + w - 6, y + 31, 0x50000000);
             g.fill(x + 6, y + 29, x + 6 + (int) ((w - 12) * xpFrac), y + 31, 0xff000000 | rank.color);
         }
 
-        int syOff = y + 2;
         float hpRatio = Math.clamp(mc.player.getHealth() / Math.max(1f, mc.player.getMaxHealth()), 0f, 1f);
         boolean lowHp = hpRatio > 0f && hpRatio < 0.25f;
         float pulse = lowHp && !LedgerEffects.low()
@@ -334,16 +401,14 @@ public final class ClientEvents {
                 : (lowHp ? 1.0f : 0.0f);
         int hpTextColor = lowHp ? (pulse > 0.5f ? 0xffc0141c : 0xff7a1d22) : 0xff8e2630;
         int hpBarColor = lowHp ? (pulse > 0.5f ? 0xffff2e2e : 0xffcc3535) : 0xffd24a55;
-        g.drawString(f, hpText, x + 6, syOff + 32, hpTextColor, false);
+        g.drawString(f, fit(f, hpText, inner), x + 6, syOff + 32, hpTextColor, false);
         g.fill(x + 6, syOff + 42, x + w - 6, syOff + 44, 0x50000000);
         g.fill(x + 6, syOff + 42, x + 6 + (int) ((w - 12) * hpRatio), syOff + 44, hpBarColor);
-        g.drawString(f, jewelText, x + 6, syOff + 48, trial && dps == null ? muted : 0xff7a5410, false);
-        g.drawString(f, action, x + 6, syOff + 58, ink, false);
-        if (trial)
-            g.drawString(f, trialHint, x + 6, syOff + 67, muted, false);
-        else if (cd > 0
-                && !(school == School.DEMON && inSatanSoul) && fullForm == null)
-            g.drawString(f, "Recovering " + ((cd + 19) / 20) + "s", x + 6, syOff + 67, muted, false);
+        if (!jewelRow)
+            g.drawString(f, fit(f, jewelText, inner), x + 6, syOff + 48, trial && dps == null ? muted : 0xff7a5410, false);
+        g.drawString(f, fit(f, splitHints ? action : oneLine, inner), x + 6, actionY, ink, false);
+        if (splitHints) g.drawString(f, fit(f, hints, inner), x + 6, hintY, muted, false);
+        if (bottomY >= 0) g.drawString(f, fit(f, bottomLine, inner), x + 6, bottomY, muted, false);
         long popUntil = ClientPayloads.ownRankPopUntil();
         if (popUntil > mc.level.getGameTime()) {
             var popRank = ClientPayloads.ownRankPopRank();
@@ -369,6 +434,19 @@ public final class ClientEvents {
             g.fill(bx + bw - 2, by, bx + bw, by + 16, gold);
             g.drawString(f, banner, bx + 9, by + 4, gold);
         }
+    }
+
+    /** Step 2.15: {@code text} cut to {@code width} pixels with an ellipsis, so no line runs past the box. */
+    static String fit(net.minecraft.client.gui.Font f, String text, int width) {
+        if (f.width(text) <= width) return text;
+        return f.plainSubstrByWidth(text, Math.max(0, width - f.width("..."))) + "...";
+    }
+
+    static net.minecraft.network.chat.Component fit(net.minecraft.client.gui.Font f,
+            net.minecraft.network.chat.Component text, int width) {
+        if (f.width(text) <= width) return text;
+        return net.minecraft.network.chat.Component.literal(fit(f, text.getString(), width))
+                .withStyle(text.getStyle());
     }
 
     /** The side HUD box in GUI pixels, as last drawn; world callouts step around it (step 2.5). */

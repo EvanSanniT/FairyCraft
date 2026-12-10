@@ -398,11 +398,11 @@ public class LedgerTests {
         var cast = new float[1];
         holder[0] = wallUp(h, () -> {
             cast[0] = PlayerStore.INSTANCE.magic(holder[0]).mana();
-            h.runAfterDelay(230, () -> {
+            h.runAfterDelay(30, () -> {
                 var p = holder[0];
                 var area = p.getBoundingBox().inflate(6);
                 h.assertFalse(h.getLevel().getEntitiesOfClass(IceWallPart.class, area).isEmpty(),
-                        "Made ice has no timer: the solid wall is still there after 11 seconds");
+                        "The solid wall still stands after 1.5 seconds");
                 h.assertTrue(PlayerStore.INSTANCE.magic(p).mana() >= cast[0],
                         "Made ice costs Ethernano only when cast");
                 var at = p.position().add(.5, 1.05, 3.2);
@@ -419,6 +419,18 @@ public class LedgerTests {
                 });
             });
         });
+    }
+
+    // Step 2.15 (Evan, Dec 10): defensives last 2-4 s, so made ice now melts on its own too.
+    @GameTest(template = "empty", batch = "guard_timeout", skyAccess = true, timeoutTicks = 200)
+    public static void shieldMeltsAfterItsTime(GameTestHelper h) {
+        var holder = new ServerPlayer[1];
+        holder[0] = wallUp(h, () -> h.runAfterDelay(com.arcaneguilds.magic.IceGuard.HELD_LIFE_TICKS + 4, () -> {
+            var p = holder[0];
+            h.assertTrue(h.getLevel().getEntitiesOfClass(IceWallPart.class, p.getBoundingBox().inflate(6)).isEmpty(),
+                    "Ice-Make: Shield is gone after at most 4 s");
+            h.succeed();
+        }));
     }
 
     @GameTest(template = "empty", batch = "guard_exit", skyAccess = true)
@@ -740,7 +752,7 @@ public class LedgerTests {
                 });
     }
 
-    // Iron Rock Wall: solid stone columns rise in front of the mage (never blocks) and go after 6 s.
+    // Iron Rock Wall: solid stone columns rise in front of the mage (never blocks) and go after 4 s (held; 2 s tapped).
     @GameTest(template = "empty", batch = "rock_wall", skyAccess = true, timeoutTicks = 220)
     public static void rockWallStandsThenCrumbles(GameTestHelper h) {
         var p = mage(h, School.EARTH);

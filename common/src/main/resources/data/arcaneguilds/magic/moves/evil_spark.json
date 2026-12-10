@@ -17,7 +17,7 @@
   "form": "arcaneguilds:satan_soul",
   "behavior": { "type": "arcaneguilds:lane", "form_only": true, "width": 0.8, "pierce": true, "slow_ticks": 40 },
   "fx": {
-    "preset": "arcaneguilds:snow_dragon",
+    "preset": "arcaneguilds:evil_spark",
     "seal": "demon",
     "tint": "#7A2FD0"
   },

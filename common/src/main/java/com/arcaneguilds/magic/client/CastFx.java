@@ -526,7 +526,8 @@ public final class CastFx {
         return com.arcaneguilds.magic.Power.shown(amount);
     }
 
-    private static final double CALLOUT_BASE = .03;
+    // Step 2.18 (Evan: the HUD must not take up the screen): move-name callouts a quarter smaller.
+    private static final double CALLOUT_BASE = .022;
     private static final LabelEntry[] SHOWN = new LabelEntry[64];
     private static final Vec3[] AT = new Vec3[64];
     private static final double[] DEPTH = new double[64], LX = new double[64], LY = new double[64],

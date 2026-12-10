@@ -17,7 +17,7 @@
   "form": "arcaneguilds:satan_soul",
   "behavior": { "type": "arcaneguilds:burst", "form_only": true, "area_radius": 3.5, "knockback": 0.8, "vertical_push": 0.3, "duration_ticks": 16 },
   "fx": {
-    "preset": "arcaneguilds:thunderbolts_fate",
+    "preset": "arcaneguilds:demon_blast",
     "seal": "demon",
     "tint": "#4A1A6A"
   },

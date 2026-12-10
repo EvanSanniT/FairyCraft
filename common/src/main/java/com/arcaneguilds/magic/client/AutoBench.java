@@ -81,6 +81,10 @@ final class AutoBench {
         {PlayerMenuScreen.Tab.FORMS, com.arcaneguilds.magic.School.DEMON, "ff"},
         // Step 2.13: the HUD while trying a school (unbound, with a dummy readout) and while practising a loadout.
         {null, com.arcaneguilds.magic.School.FIRE, "ts"},
+        // Step 2.14: Requip with Heaven's Wheel Armor drawn (HUD) and its own loadout in the Techniques tab.
+        {null, com.arcaneguilds.magic.School.SWORD_MAGIC, "it"},
+        {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.SWORD_MAGIC, "it"},
+        {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.SWORD_MAGIC, "it"},
         {null, com.arcaneguilds.magic.School.ICE_MAKE, "tl"},
     };
     private static String benchLoadout = "";
@@ -239,8 +243,8 @@ final class AutoBench {
             // Hide the bench's own chat lines so the frame shows only the HUD a player sees.
             mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
             server(mc, "gamemode survival @a");
-            var demonStats = com.arcaneguilds.magic.progress.Stats.allocateAuto(
-                    63, com.arcaneguilds.magic.progress.Stats.weightsFor(com.arcaneguilds.magic.School.DEMON),
+            var demonStats = com.arcaneguilds.magic.progress.Stats.allocateFor(
+                    63, com.arcaneguilds.magic.School.DEMON,
                     com.arcaneguilds.magic.MagicKits.stats());
             double demonHp = com.arcaneguilds.magic.progress.Stats.maxHealth(
                     true, demonStats.get(com.arcaneguilds.magic.progress.Stat.HEALTH),
@@ -447,8 +451,8 @@ final class AutoBench {
         st.putInt("level", 63);
         st.putInt("prestige", 2);
         st.putFloat("xp_frac", 0.65f);
-        var auto = com.arcaneguilds.magic.progress.Stats.allocateAuto(
-                63, com.arcaneguilds.magic.progress.Stats.weightsFor(demon), com.arcaneguilds.magic.MagicKits.stats());
+        var auto = com.arcaneguilds.magic.progress.Stats.allocateFor(
+                63, demon, com.arcaneguilds.magic.MagicKits.stats());
         var statsTag = new net.minecraft.nbt.CompoundTag();
         for (var e : auto.entrySet()) statsTag.putInt(e.getKey().id, e.getValue());
         st.put("stats", statsTag);
@@ -562,6 +566,34 @@ final class AutoBench {
                 st.putFloat("mana", 100f);
             }
         }
+        st.remove("item");
+        st.remove("item_title");
+        if (!variant.equals("fs")) { // the full-form shot's state must not leak into later HUD shots
+            st.remove("in_form");
+            st.remove("form_drain");
+        }
+        if (variant.equals("it")) {
+            // Step 2.14: Heaven's Wheel Armor drawn; its two spells lead its own bar.
+            String hw = "arcaneguilds:armor_heavens_wheel";
+            String trinity = "arcaneguilds:trinity_sword", storm = "arcaneguilds:heavens_wheel_sword_storm";
+            st.putInt("level", 63);
+            st.putInt("prestige", 0);
+            swap = true;
+            known.add(trinity);
+            known.add(storm);
+            var it = new net.minecraft.nbt.CompoundTag();
+            var itemBar = new java.util.ArrayList<String>(java.util.List.of(trinity, storm));
+            itemBar.addAll(starters);
+            it.put("active", strings(itemBar));
+            it.put("choices", strings(itemBar));
+            it.putString("title", "Heaven's Wheel Armor");
+            it.putBoolean("item", true);
+            formLoadouts.put(hw, it);
+            st.putString("item", hw);
+            st.putString("item_title", "Heaven's Wheel Armor");
+            active.clear();
+            active.addAll(itemBar);
+        }
         var tag = new net.minecraft.nbt.CompoundTag();
         tag.put("forms", formLoadouts);
         tag.put("active", strings(active));
@@ -575,7 +607,7 @@ final class AutoBench {
         tag.putBoolean("can_swap", swap);
         st.put("loadout", tag);
         for (int i = 1; i <= 4; i++) st.putString("slot" + i, i <= active.size() ? active.get(i - 1) : "");
-        if (variant.equals("fs")) tag.put("active", strings(starters)); // the normal loadout stays as saved
+        if (variant.equals("fs") || variant.equals("it")) tag.put("active", strings(starters)); // the normal loadout stays as saved
         // Step 2.7/2.8 mastery and Arsenal: Eagle at four stars, Shield at two; a Snow Tiger (and an Ape from B).
         var uses = new net.minecraft.nbt.CompoundTag();
         uses.putInt("arcaneguilds:ice_make_eagle", 1200);
@@ -595,6 +627,10 @@ final class AutoBench {
         if (school == com.arcaneguilds.magic.School.ICE_MAKE) {
             entries.add("arcaneguilds:creature_snow_tiger");
             if (variant.startsWith("b")) entries.add("arcaneguilds:creature_ape");
+        }
+        if (variant.equals("it")) { // step 2.14: two Requip armours with their own spells, shown with pictures
+            entries.add("arcaneguilds:armor_heavens_wheel");
+            entries.add("arcaneguilds:armor_morning_star");
         }
         ars.put("entries", strings(entries));
         st.put("arsenal", ars);
@@ -628,7 +664,8 @@ final class AutoBench {
                 mc.options.guiScale().set(scale);
                 mc.resizeDisplay();
                 mc.setScreen(PlayerMenuScreen.benchPreview((PlayerMenuScreen.Tab) row[0],
-                        benchLoadout.equals("fs") ? "arcaneguilds:satan_soul_full" : ""));
+                        benchLoadout.equals("fs") ? "arcaneguilds:satan_soul_full"
+                                : benchLoadout.equals("it") ? "arcaneguilds:armor_heavens_wheel" : ""));
                 log("capturing " + menuFile(menuStep) + " (guiScale=" + scale + ")");
             } else if (menuStep < shots) {
                 int scale = MENU_SCALES[menuStep / MENU_TABS.length];

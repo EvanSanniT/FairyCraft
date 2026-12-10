@@ -1,0 +1,36 @@
+{
+  "title": "Morning Star: Photon Slicer",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 12,
+  "cooldown_ticks": 20,
+  "damage": 16,
+  "range": 24,
+  "radius": 0.8,
+  "max_targets": 3,
+  "form": "arcaneguilds:armor_morning_star",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.8,
+    "pierce": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:photon_slicer",
+    "seal": "sword_magic",
+    "tint": "#FFF2B0"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": true
+  }
+}

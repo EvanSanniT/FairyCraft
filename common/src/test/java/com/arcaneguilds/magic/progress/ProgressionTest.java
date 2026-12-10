@@ -10,19 +10,19 @@ import java.util.UUID;
 
 class ProgressionTest {
     @Test
-    void xpCurveFollowsCubeFormulaAndPrestigeScaling() {
+    void xpCurveFollowsTheStep217CurveAndPrestigeScaling() {
         var cfg = MagicKits.progression();
         assertEquals(0L, XpCurve.xpForLevel(1, 0, cfg));
         assertEquals(50L, XpCurve.xpForLevel(10, 0, cfg));
-        assertEquals(6250L, XpCurve.xpForLevel(50, 0, cfg));
-        assertEquals(10800L, XpCurve.xpForLevel(60, 0, cfg));
-        assertEquals(17150L, XpCurve.xpForLevel(70, 0, cfg));
-        assertEquals(50000L, XpCurve.xpForLevel(100, 0, cfg));
+        assertEquals(14030L, XpCurve.xpForLevel(50, 0, cfg)); // Step 2.17: L^3.5 / 63
+        assertEquals(26558L, XpCurve.xpForLevel(60, 0, cfg));
+        assertEquals(45551L, XpCurve.xpForLevel(70, 0, cfg));
+        assertEquals(158730L, XpCurve.xpForLevel(100, 0, cfg));
 
         // Each prestige adds +20% total XP required per level.
-        assertEquals(7500L, XpCurve.xpForLevel(50, 1, cfg));
-        assertEquals(60000L, XpCurve.xpForLevel(100, 1, cfg));
-        assertEquals(100000L, XpCurve.xpForLevel(100, 5, cfg));
+        assertEquals(16836L, XpCurve.xpForLevel(50, 1, cfg));
+        assertEquals(190476L, XpCurve.xpForLevel(100, 1, cfg));
+        assertEquals(317460L, XpCurve.xpForLevel(100, 5, cfg));
 
         long prev = -1;
         for (int lv = 1; lv <= cfg.maxLevel(); lv++) {

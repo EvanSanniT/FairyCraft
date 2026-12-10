@@ -195,6 +195,9 @@ public final class PlayerMenuScreen extends Screen {
         float xpFrac = Math.clamp(s.getFloat("xp_frac"), 0f, 1f);
         g.fill(left, top + 21, left + room, top + 24, 0xffc9ad7c);
         g.fill(left, top + 21, left + (int) (room * xpFrac), top + 24, rank.color);
+        // Step 2.17 (Evan's pick 3): how far to the next level and the next rank, on the bar's hover and as a line.
+        String xpLine = xpToGo(s, lv);
+        boolean overBar = !xpLine.isEmpty() && mx >= left && mx < left + room && my >= top + 19 && my < top + 27;
         int chartR = compact || room < 230 ? 0 : 30;
         int statRoom = chartR > 0 ? room - (chartR * 2 + 26) : room;
         int colW = MenuLayout.statColumn(statRoom, 10, 40);
@@ -239,12 +242,26 @@ public final class PlayerMenuScreen extends Screen {
             g.drawString(font, MenuLayout.fit(role.edge, statRoom - 9, font::width), left + 9, y2, MUTED, false);
             y2 += 11;
         }
-        for (String line : new String[] {hp, mana, clashes}) {
+        for (String line : new String[] {hp, mana, xpLine, clashes}) {
             if (line.isEmpty() || y2 + 9 > bottom - 4) continue;
             g.drawString(font, MenuLayout.fit(line, room, font::width), left, y2, MUTED, false);
             y2 += 11;
         }
-        return tip;
+        return overBar && tip == null ? Component.literal(xpLine) : tip;
+    }
+
+    /** "766 XP to Lv 13 · Rank C at Lv 50 (12,034 XP)", or "" at the top level. */
+    static String xpToGo(net.minecraft.nbt.CompoundTag s, int lv) {
+        long next = s.getLong("xp_to_next");
+        if (next <= 0 && s.getInt("next_rank_level") <= 0) return "";
+        var fmt = java.text.NumberFormat.getIntegerInstance(java.util.Locale.ROOT);
+        String line = fmt.format(next) + " XP to Lv " + (lv + 1);
+        int rankLv = s.getInt("next_rank_level");
+        if (rankLv > lv + 1)
+            line += " · Rank " + s.getString("next_rank") + " at Lv " + rankLv + " (" + fmt.format(s.getLong("xp_to_rank")) + " XP)";
+        else if (rankLv == lv + 1)
+            line += " (Rank " + s.getString("next_rank") + ")";
+        return line;
     }
 
     // ---------------------------------------------------------------- Techniques: the loadout (step 2.6)
@@ -267,6 +284,19 @@ public final class PlayerMenuScreen extends Screen {
         for (String id : list(state().getCompound("forms"), "options")) if (per.contains(id)) out.add(id);
         for (String id : per.getAllKeys()) if (!out.contains(id)) out.add(id);
         return out;
+    }
+
+    /** Step 2.14: true when the tab edits an Arsenal item's loadout rather than a form's. */
+    private boolean editingItem() {
+        return !editForm.isEmpty() && formLoadout().getBoolean("item");
+    }
+
+    /** The name of the form or item whose loadout the tab edits, or null for the normal one. */
+    private String editName() {
+        if (editForm.isEmpty()) return null;
+        if (editingItem()) return formLoadout().getString("title");
+        MoveDef f = MagicKits.def(editForm);
+        return f == null ? editForm : name(f);
     }
 
     private CompoundTag formLoadout() {
@@ -294,6 +324,11 @@ public final class PlayerMenuScreen extends Screen {
     /** Step 2.9: the held form a form-only move belongs to (its display name), or null. */
     private String formOf(MoveDef m) {
         if (!com.arcaneguilds.magic.LoadoutRules.isFormOnly(m)) return null;
+        if (com.arcaneguilds.magic.ItemKits.isItemSpell(m)) {
+            // Step 2.14: an item's own spell only works with that item in hand.
+            String title = loadoutTag().getCompound("forms").getCompound(m.form()).getString("title");
+            return title.isEmpty() ? "its item" : title;
+        }
         for (String id : loadoutForms()) {
             MoveDef f = MagicKits.def(id);
             if (f != null && com.arcaneguilds.magic.LoadoutRules.belongsTo(m, f)) return name(f);
@@ -404,9 +439,9 @@ public final class PlayerMenuScreen extends Screen {
         }
         int chipsW = 0;
         for (String c : chips) chipsW += chipLabelWidth(c) + 2;
-        MoveDef editing = editForm.isEmpty() ? null : MagicKits.def(editForm);
+        String editing = editName();
         String header = editing == null ? school.title().getString() + " loadout · " + allowed + (allowed == 1 ? " slot" : " slots")
-                : "In " + name(editing) + " · " + allowed + (allowed == 1 ? " slot" : " slots");
+                : (editingItem() ? "With " : "In ") + editing + " · " + allowed + (allowed == 1 ? " slot" : " slots");
         int top2 = panel(g, x + 8, top, x + w - 8, bottom, MenuLayout.fit(header, w - 28 - chipsW, font::width));
         if (!chips.isEmpty()) {
             int cx = x + w - 10 - chipsW;
@@ -467,8 +502,11 @@ public final class PlayerMenuScreen extends Screen {
         var presets = loadoutTag().getList("presets", net.minecraft.nbt.Tag.TAG_LIST);
         int px = left;
         if (editing != null) {
-            g.drawString(font, MenuLayout.fit("Casts while you are in " + name(editing)
-                    + " (V transforms, V again lets go). Its own moves only work here.", room, font::width), px, cy + 2, MUTED, false);
+            g.drawString(font, MenuLayout.fit(editingItem()
+                    ? "Casts while you hold " + editing + " (" + ClientEvents.glyph(ClientEvents.ITEM)
+                            + " swaps items). Its own spells only work with it."
+                    : "Casts while you are in " + editing
+                            + " (V transforms, V again lets go). Its own moves only work here.", room, font::width), px, cy + 2, MUTED, false);
         } else {
             g.drawString(font, "Presets", px, cy + 2, MUTED, false);
             px += font.width("Presets") + 6;
@@ -537,7 +575,7 @@ public final class PlayerMenuScreen extends Screen {
             // Step 2.11 mastery: the move's level (1-5), the cost it lowers, and uses to the next level in the tooltip.
             int uses = state().getCompound("uses").getInt(m.id());
             int level = com.arcaneguilds.magic.progress.Mastery.level(uses);
-            String line = meta(m, com.arcaneguilds.magic.progress.Mastery.cost(m.cost(), level));
+            String line = meta(m, com.arcaneguilds.magic.progress.Mastery.cost(m.cost(), level), level);
             String marks = com.arcaneguilds.magic.progress.Mastery.label(level);
             g.drawString(font, marks, kx + 8, ky + 13,
                     level >= com.arcaneguilds.magic.progress.Mastery.MAX_LEVEL ? 0xffb8860b : level > 1 ? accent : MUTED, false);
@@ -596,6 +634,8 @@ public final class PlayerMenuScreen extends Screen {
     /** Step 2.9: a loadout chip's label: "Normal" or the form's name. */
     private String chipLabel(String formId) {
         if (formId.isEmpty()) return "Normal";
+        var per = loadoutTag().getCompound("forms").getCompound(formId);
+        if (per.getBoolean("item")) return MenuLayout.fit(per.getString("title"), 70, font::width);
         MoveDef f = MagicKits.def(formId);
         return f == null ? formId : MenuLayout.fit(name(f), 70, font::width);
     }
@@ -832,10 +872,20 @@ public final class PlayerMenuScreen extends Screen {
             if (e != null) {
                 g.fill(sx, sy, sx + size, sy + size, e.rarity().color);
                 g.fill(sx + 2, sy + 2, sx + size - 2, sy + size - 2, hover ? 0xffffebbc : 0xfff4e4c2);
-                String initials = initials(e.title());
-                g.drawString(font, initials, sx + (size - font.width(initials)) / 2, sy + (size - 8) / 2, INK, false);
+                var icon = shelfIcon(e);
+                if (!icon.isEmpty()) g.renderItem(icon, sx + (size - 16) / 2, sy + (size - 16) / 2);
+                else {
+                    String initials = initials(e.title());
+                    g.drawString(font, initials, sx + (size - font.width(initials)) / 2, sy + (size - 8) / 2, INK, false);
+                }
+                // Step 2.14: an item with spells says which, and how to draw it.
+                var spells = com.arcaneguilds.magic.ItemKits.spells(MagicKits.active(), e);
+                if (!spells.isEmpty()) g.fill(sx + size - 5, sy + 1, sx + size - 1, sy + 5, accent);
                 if (hover) tip = Component.literal(e.title() + " · " + e.rarity().label
-                        + (e.source().isEmpty() ? "" : " · " + e.source()));
+                        + (e.source().isEmpty() ? "" : " · " + e.source())
+                        + (spells.isEmpty() ? "" : " · Spells: " + String.join(", ",
+                                spells.stream().map(PlayerMenuScreen::name).toList())
+                                + " · Draw it with " + ClientEvents.glyph(ClientEvents.ITEM)));
             } else if (i < capacity) {
                 g.fill(sx, sy, sx + size, sy + size, FRAME);
                 g.fill(sx + 1, sy + 1, sx + size - 1, sy + size - 1, 0xffe9d3a6);
@@ -861,7 +911,14 @@ public final class PlayerMenuScreen extends Screen {
             lx += 9 + lw + 8;
         }
         cy += 12;
+        boolean anyItem = false;
+        if (def != null) for (String id : ids) {
+            var e = def.arsenalEntry(id);
+            if (e != null && !com.arcaneguilds.magic.ItemKits.spells(MagicKits.active(), e).isEmpty()) anyItem = true;
+        }
         String when = ids.isEmpty() ? "Nothing collected yet. Where entries come from arrives with the content phase."
+                : anyItem ? "Marked items carry their own spells: press " + ClientEvents.glyph(ClientEvents.ITEM)
+                        + " to draw one, and set its loadout in Techniques."
                 : "Entries are collected for now; what each one does in a fight comes in a later step.";
         for (String line : MenuLayout.wrap(when, room, font::width)) {
             if (cy + 9 > bottom - 4) break;
@@ -869,6 +926,15 @@ public final class PlayerMenuScreen extends Screen {
             cy += 10;
         }
         return tip;
+    }
+
+    /** Step 2.14 (Evan's pick 3): the item an Arsenal entry shows on the shelf, or empty for initials. */
+    private static net.minecraft.world.item.ItemStack shelfIcon(com.arcaneguilds.magic.kit.ArsenalEntry e) {
+        if (e.icon().isEmpty()) return net.minecraft.world.item.ItemStack.EMPTY;
+        var id = net.minecraft.resources.ResourceLocation.tryParse(e.icon());
+        if (id == null || !net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(id))
+            return net.minecraft.world.item.ItemStack.EMPTY;
+        return new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id));
     }
 
     /** "Snow Tiger" -> "ST", "Ape" -> "Ap". */
@@ -911,13 +977,18 @@ public final class PlayerMenuScreen extends Screen {
 
     /** "14 dmg · 8 Mana · 1 s cooldown"; forms say "Form" instead of a damage number. */
     static String meta(MoveDef m) {
-        return meta(m, m.cost());
+        return meta(m, m.cost(), 1);
     }
 
     static String meta(MoveDef m, int cost) {
+        return meta(m, cost, 1);
+    }
+
+    static String meta(MoveDef m, int cost, int level) {
         boolean form = KnownBehaviors.FORM.equals(m.behavior().type()) && m.damage() <= 0;
         String head = form ? "Form" : MagicChoiceScreen.moveDamageLabel(m);
-        int cd = m.cooldownTicks();
+        // Step 2.16: a rookie cooldown shows until the move reaches Level 3.
+        int cd = com.arcaneguilds.magic.progress.Mastery.cooldownTicks(m, level);
         String tail = cd <= 0 ? "no cooldown" : PersonalBests.format(cd / 20.0) + " s cooldown";
         return head + " · " + com.arcaneguilds.magic.Power.shown(cost) + " Mana · " + tail;
     }

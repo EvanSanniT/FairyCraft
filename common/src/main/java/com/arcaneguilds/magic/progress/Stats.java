@@ -53,7 +53,83 @@ public final class Stats {
     }
 
     /**
-     * Distributes {@code (level - 1) * pointsPerLevel} points deterministically across the seven
+     * Step 2.17: points every mage starts with at Level 1, spread by the school's weights, so a magic's
+     * strengths show from the first minute (Evan, Dec 10: "speed magic characters should have naturally
+     * high speed stats").
+     */
+    public static final int BASE_POINTS = 80;
+    private static volatile int basePointsOverride = -1;
+
+    /**
+     * GameTest hook: older gametests measure exact damage, mana and HP from a bare mage, so they run with
+     * no Level 1 base points. Pass -1 to go back to {@link #BASE_POINTS}. Never called by game code.
+     */
+    public static void overrideBasePointsForTests(int points) {
+        basePointsOverride = points;
+    }
+
+    /** The Level 1 base points in effect ({@link #BASE_POINTS} unless a gametest overrides it). */
+    public static int basePoints() {
+        int o = basePointsOverride;
+        return o >= 0 ? o : BASE_POINTS;
+    }
+    /** Step 2.17: each rank above D gives this many more points per level (D 4, C 6, B 8, A 10, S 12). */
+    public static final int RANK_POINT_STEP = 2;
+
+    /** Points gained on reaching {@code level}: the rank-D rate plus {@link #RANK_POINT_STEP} per rank above D. */
+    public static int pointsAtLevel(int level, StatsConfig cfg) {
+        StatsConfig c = cfg == null ? StatsConfig.DEFAULT : cfg;
+        return c.pointsPerLevel() + RANK_POINT_STEP * MageRank.forLevel(level).ordinal();
+    }
+
+    /** Points earned going from {@code fromLevel} up to {@code toLevel} (0 when not higher). */
+    public static int pointsBetween(int fromLevel, int toLevel, StatsConfig cfg) {
+        int sum = 0;
+        for (int lv = Math.max(1, fromLevel) + 1; lv <= toLevel; lv++) sum += pointsAtLevel(lv, cfg);
+        return sum;
+    }
+
+    /** All points a mage holds at {@code level}: the Level 1 base plus every level's gain. */
+    public static int totalPoints(int level, StatsConfig cfg) {
+        return basePoints() + pointsBetween(1, level, cfg);
+    }
+
+    /**
+     * Step 2.17 (Evan's pick 2): each role starts with its own 40 extra points at Level 1 on top of the school's
+     * 80, so roles feel distinct from the first minute (tanks clearly tougher, speed mages clearly faster).
+     */
+    public static final int ROLE_BASE_POINTS = 40;
+
+    /** The role's Level 1 extra points (empty for no role); scaled down with {@link #basePoints()} in gametests. */
+    public static EnumMap<Stat, Integer> roleBase(com.arcaneguilds.magic.kit.MagicRole role) {
+        EnumMap<Stat, Integer> out = new EnumMap<>(Stat.class);
+        if (role == null) return out;
+        switch (role) {
+            case ATTACKER -> { out.put(Stat.MAGIC_POWER, 30); out.put(Stat.STRENGTH, 10); }
+            case TANK -> { out.put(Stat.HEALTH, 30); out.put(Stat.DEFENSE, 10); }
+            case SPEED -> { out.put(Stat.SPEED, 30); out.put(Stat.FOCUS, 10); }
+            case CONTROL -> { out.put(Stat.FOCUS, 30); out.put(Stat.ETHERNANO, 10); }
+            case SUPPORT -> { out.put(Stat.ETHERNANO, 30); out.put(Stat.FOCUS, 10); }
+            default -> {}
+        }
+        int base = basePoints();
+        if (base != BASE_POINTS) out.replaceAll((k, v) -> (int) Math.round(v * (double) base / BASE_POINTS));
+        return out;
+    }
+
+    /** Automatic stats for a mage of this school: the school-weighted points plus its role's Level 1 extra. */
+    public static EnumMap<Stat, Integer> allocateFor(int level, String schoolId, StatsConfig cfg) {
+        EnumMap<Stat, Integer> result = allocateAuto(level, weightsFor(schoolId), cfg);
+        roleBase(com.arcaneguilds.magic.MagicKits.role(schoolId)).forEach((k, v) -> result.merge(k, v, Integer::sum));
+        return result;
+    }
+
+    public static EnumMap<Stat, Integer> allocateFor(int level, School school, StatsConfig cfg) {
+        return school == null ? allocateAuto(level, StatWeights.BALANCED, cfg) : allocateFor(level, school.id, cfg);
+    }
+
+    /**
+     * Distributes {@link #totalPoints} deterministically across the seven
      * stats according to {@code weights}, carrying fractional remainders step by step so rounding
      * is fair and monotonically non-decreasing with level.
      */
@@ -61,7 +137,7 @@ public final class Stats {
         EnumMap<Stat, Integer> result = new EnumMap<>(Stat.class);
         Stat[] all = Stat.values();
         for (Stat s : all) result.put(s, 0);
-        int totalPoints = Math.max(0, level - 1) * (cfg == null ? StatsConfig.DEFAULT.pointsPerLevel() : cfg.pointsPerLevel());
+        int totalPoints = totalPoints(Math.max(1, level), cfg);
         if (totalPoints <= 0) return result;
         double[] norm = (weights == null ? StatWeights.BALANCED : weights).normalized();
         int[] counts = new int[all.length];
@@ -145,7 +221,7 @@ public final class Stats {
         return d != null ? maxMana(d.hasChosen(), d.stat(Stat.ETHERNANO), power, cfg) : (power == null ? 100 : power.maxMana());
     }
 
-    /** Spell damage multiplier from Magic Power ({@code 1 + pts * 0.0075}). */
+    /** Spell damage multiplier from Magic Power ({@code 1 + pts * magic_power_per_point}, 0.6% in 2.17). */
     public static float magicPowerMultiplier(int magicPowerPts, StatsConfig cfg) {
         StatsConfig c = cfg == null ? StatsConfig.DEFAULT : cfg;
         return 1.0f + Math.max(0, magicPowerPts) * (float) c.magicPowerPerPoint();
@@ -201,7 +277,7 @@ public final class Stats {
     }
 
     /**
-     * Hook for Brad's dodge work: movement/dodge speed multiplier ({@code 1.0 .. 1.25}). Works both
+     * Hook for Brad's dodge work: movement/dodge speed multiplier ({@code 1.0 .. 1 + speed_max_bonus}, up to 1.40 in 2.17). Works both
      * server-side (via {@link PlayerStore}) and client-side (via registered client state provider).
      */
     public static double speed(Player player) {
@@ -221,7 +297,7 @@ public final class Stats {
         MagicData d = PlayerStore.INSTANCE.magic(player);
         StatsConfig cfg = config();
         if (d.hasChosen() && !d.isManualStats()) {
-            d.setStats(allocateAuto(d.level(), weightsFor(d.school), cfg), false, 0);
+            d.setStats(allocateFor(d.level(), d.school, cfg), false, 0);
         } else if (!d.hasChosen() && !d.isManualStats()) {
             d.clearStats();
         }
@@ -274,7 +350,7 @@ public final class Stats {
             case MAGIC_POWER -> "Magic Power " + pts + ": spells +" + pct(pts * c.magicPowerPerPoint() * 100.0) + " %";
             case FOCUS -> "Focus " + pts + ": regen +" + pct(pts * c.focusRegenPerPoint() * 100.0)
                     + " %, wind-up -" + pct(windupReduction(pts, c) * 100.0) + " %";
-            case SPEED -> "Speed " + pts + ": speed +" + pct(speedBonus(pts, c) * 100.0) + " %";
+            case SPEED -> "Speed " + pts + ": run speed +" + pct(speedBonus(pts, c) * 100.0) + " %";
         };
     }
 

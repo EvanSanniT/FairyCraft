@@ -44,6 +44,10 @@ public final class ClientPayloads {
             receiveRankSync(t);
             return;
         }
+        if (phase.equals("travel")) {
+            LedgerEffects.travel(t.getInt("owner"), t.getString("kind"));
+            return;
+        }
         if (phase.equals("dummy_dps")) {
             receiveDummyDps(t);
             return;
@@ -133,6 +137,7 @@ public final class ClientPayloads {
         var mc = Minecraft.getInstance();
         long now = mc.level == null ? 0 : mc.level.getGameTime();
         dummyDps = new DummyDps(t.getInt("owner"), t.getDouble("dps"), t.getFloat("last_hit"), now + 120L);
+        bestDummyDps = Math.max(bestDummyDps, dummyDps.dps());
     }
 
     static void markOwnRankPop(long until, MageRank rank) {
@@ -152,6 +157,17 @@ public final class ClientPayloads {
         return RANKS.get(entityId);
     }
 
+    /** Step 2.14 (Evan's pick 2): the best 5-second DPS on the practice dummy this practice session. */
+    private static double bestDummyDps;
+
+    static double bestDummyDps() {
+        return bestDummyDps;
+    }
+
+    static void resetBestDummyDps() {
+        bestDummyDps = 0;
+    }
+
     static DummyDps dummyDps(long now) {
         return dummyDps != null && now <= dummyDps.expiresAt ? dummyDps : null;
     }
@@ -159,6 +175,7 @@ public final class ClientPayloads {
     /** Step 2.13 bench: a dummy readout for the try-out HUD shot (entity id -1: no world callout). */
     static void setBenchDummyDps(double dps, float lastHit, long until) {
         dummyDps = until <= 0 ? null : new DummyDps(-1, dps, lastHit, until);
+        bestDummyDps = until <= 0 ? 0 : dps * 1.4;
     }
 
     static void setBenchRank(int entityId, int level, MageRank rank, int prestige, long popUntil) {

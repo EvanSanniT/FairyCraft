@@ -28,7 +28,8 @@ public final class Wings {
     public static boolean active(LivingEntity e) {
         if (!(e instanceof Player p)) return false;
         if (p.level().isClientSide) return client.test(p);
-        return p instanceof ServerPlayer mage && Casting.hasFormFlag(mage, "wings");
+        return p instanceof ServerPlayer mage
+                && (Casting.hasFormFlag(mage, "wings") || TravelModes.isActive(mage, TravelModes.Kind.GLIDE));
     }
 
     /** Whether a winged player may spread the wings now (in the air, not swimming or levitating). */

@@ -219,19 +219,48 @@ public final class Progression {
         ModNetwork.broadcastRank(player, false);
     }
 
+    /**
+     * Step 2.17 (Evan's pick 1): a level-up names what it gave. A small banner ("Level 12 · +4 stat points") and one
+     * chat line with each stat that grew and what it does now, e.g. "Speed +2 (run speed +8.4 %)".
+     */
+    static void levelUpPopup(ServerPlayer player, MagicData d, int level, int gained,
+                             java.util.Map<Stat, Integer> before) {
+        StringBuilder line = new StringBuilder("Level ").append(level).append(": +").append(gained).append(" stat points");
+        if (d.isManualStats()) {
+            line.append(" to spend in the K menu");
+        } else {
+            for (Stat st : Stat.values()) {
+                int up = d.stat(st) - before.getOrDefault(st, 0);
+                if (up <= 0) continue;
+                String now = Stats.describe(st, d.stat(st));
+                int colon = now.indexOf(": ");
+                line.append(" · ").append(st.title).append(" +").append(up);
+                if (colon >= 0) line.append(" (").append(now.substring(colon + 2)).append(")");
+            }
+        }
+        // A small gold banner at the top (the new-best look), not a full-screen title (Evan: the HUD must not
+        // take up the screen); the details go to chat.
+        Mastery.banner(player, "Level " + level + " · +" + gained + " stat points");
+        player.sendSystemMessage(Component.literal(line.toString()).withStyle(net.minecraft.ChatFormatting.GOLD));
+    }
+
     private static void applyProgress(ServerPlayer player, MagicData d, int nextLevel, long nextXp, int prestige) {
         int oldLevel = d.level();
         MageRank oldRank = MageRank.forLevel(oldLevel);
         MageRank newRank = MageRank.forLevel(nextLevel);
         boolean rankedUp = newRank.ordinal() > oldRank.ordinal();
+        var before = new java.util.EnumMap<Stat, Integer>(Stat.class);
+        for (Stat st : Stat.values()) before.put(st, d.stat(st));
         d.setProgress(nextLevel, nextXp, prestige);
         PersonalBests.onLevel(player, nextLevel);
+        int gained = Stats.pointsBetween(oldLevel, nextLevel, Stats.config());
         if (d.isManualStats()) {
-            int gained = Math.max(0, nextLevel - oldLevel) * Stats.config().pointsPerLevel();
+            // Step 2.17: more points per level at higher ranks (D 4 ... S 12).
             if (gained > 0) d.setManualStats(true, d.unspentPoints() + gained);
         } else {
             Stats.recompute(player);
         }
+        if (nextLevel > oldLevel) levelUpPopup(player, d, nextLevel, gained, before);
         Power.syncAttributes(player);
         ModNetwork.sync(player);
         ModNetwork.broadcastRank(player, rankedUp);

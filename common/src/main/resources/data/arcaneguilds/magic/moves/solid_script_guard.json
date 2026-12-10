@@ -14,7 +14,7 @@
   "range": 0,
   "radius": 1.6,
   "max_targets": 1,
-  "behavior": { "type": "arcaneguilds:wall", "kind": "rock_wall", "life_ticks": 100, "hits": 0 },
+  "behavior": { "type": "arcaneguilds:wall", "kind": "rock_wall", "hits": 0 },
   "fx": {
     "preset": "arcaneguilds:solid_script_guard",
     "seal": "solid_script"

@@ -14,7 +14,7 @@
   "range": 0,
   "radius": 0,
   "max_targets": 1,
-  "behavior": { "type": "arcaneguilds:aura", "duration_ticks": 160, "projectile_cut": 0.6, "spell_cut": 0.6, "melee_bonus": 1.15, "knockback": 0.9 },
+  "behavior": { "type": "arcaneguilds:aura", "duration_ticks": 60, "projectile_cut": 0.6, "spell_cut": 0.6, "melee_bonus": 1.15, "knockback": 0.9 },
   "fx": {
     "preset": "arcaneguilds:storm_mail",
     "seal": "wind"

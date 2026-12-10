@@ -22,5 +22,21 @@
     "magic_power": 0.2,
     "focus": 0.25,
     "speed": 0.05
-  }
+  },
+  "arsenal": [
+    {
+      "id": "arcaneguilds:card_the_lovers",
+      "title": "The Lovers Card",
+      "rarity": "rare",
+      "source": "Cana's binding card",
+      "icon": "arcaneguilds:cana_magic_deck"
+    },
+    {
+      "id": "arcaneguilds:card_lightning",
+      "title": "Lightning Card",
+      "rarity": "uncommon",
+      "source": "Cana's thunder card",
+      "icon": "arcaneguilds:cana_magic_deck"
+    }
+  ]
 }

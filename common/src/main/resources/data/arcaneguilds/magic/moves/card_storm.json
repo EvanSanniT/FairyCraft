@@ -1,0 +1,39 @@
+{
+  "title": "Card Magic: Card Storm",
+  "school": "arcaneguilds:card_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 8,
+  "range": 22,
+  "radius": 0,
+  "max_targets": 6,
+  "form": "arcaneguilds:card_lightning",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "count": 6,
+    "spread_rad": 0.3,
+    "speed": 2.0,
+    "width": 0.4,
+    "duration_ticks": 12,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:card_storm",
+    "seal": "card_magic",
+    "tint": "#F5D76E"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "character": "Cana Alberona",
+    "canon": false
+  }
+}

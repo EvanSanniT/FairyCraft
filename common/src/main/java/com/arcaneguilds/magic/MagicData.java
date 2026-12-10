@@ -320,11 +320,11 @@ public final class MagicData {
                 if (this.manualStats || !statProfile.points().isEmpty()) {
                     Stats.copyFromMap(statProfile.points(), this.stats);
                 } else if (school != null) {
-                    this.stats.putAll(Stats.allocateAuto(this.level, Stats.weightsFor(school), statsCfg));
+                    this.stats.putAll(Stats.allocateFor(this.level, school, statsCfg));
                 }
             } else if (school != null) {
                 // Schema <= 4 migration: compute allocated stats from saved level and school weights.
-                this.stats.putAll(Stats.allocateAuto(this.level, Stats.weightsFor(school), statsCfg));
+                this.stats.putAll(Stats.allocateFor(this.level, school, statsCfg));
             }
             if (school != null) {
                 this.pending = pending & focusMask();
@@ -358,9 +358,10 @@ public final class MagicData {
         loadout = Loadout.EMPTY;
         pending = focusMask();
         if (!manualStats) {
-            setStats(Stats.allocateAuto(this.level, Stats.weightsFor(choice), MagicKits.stats()), false, 0);
+            setStats(Stats.allocateFor(this.level, choice, MagicKits.stats()), false, 0);
         }
-        clampMana();
+        // Step 2.17: base Ethernano raises max Mana at Level 1, so a new mage starts with a full pool.
+        mana = maxMana();
         return true;
     }
 
@@ -496,7 +497,7 @@ public final class MagicData {
         pending = focusMask();
         moveReady.clear();
         ready = 0;
-        if (!manualStats) setStats(Stats.allocateAuto(level, Stats.weightsFor(choice), MagicKits.stats()), false, 0);
+        if (!manualStats) setStats(Stats.allocateFor(level, choice, MagicKits.stats()), false, 0);
         clampMana();
         return true;
     }
@@ -518,7 +519,9 @@ public final class MagicData {
     }
 
     public void commit(com.arcaneguilds.magic.kit.MoveDef m, long now) {
-        int cd = (int) Math.round(m.cooldownTicks() * com.arcaneguilds.core.config.ServerSettings.cooldownMultiplier());
+        // Step 2.16: a rookie cooldown until the move reaches Level 3 (Mastery.cooldownTicks).
+        int cd = (int) Math.round(com.arcaneguilds.magic.progress.Mastery.cooldownTicks(this, m)
+                * com.arcaneguilds.core.config.ServerSettings.cooldownMultiplier());
         commit(m.id(), com.arcaneguilds.magic.progress.Mastery.cost(this, m), cd, now);
     }
 

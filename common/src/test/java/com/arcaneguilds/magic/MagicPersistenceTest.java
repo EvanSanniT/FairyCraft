@@ -64,7 +64,9 @@ class MagicPersistenceTest {
                 MagicData.CODEC
                         .parse(NbtOps.INSTANCE, MagicData.CODEC.encodeStart(NbtOps.INSTANCE, d).getOrThrow())
                         .getOrThrow();
-        assertTrue(copy.readyAt(homing) == 100 + homing.scaledCooldown(), "Cooldowns survive a restart");
+        // Step 2.16: a rookie Homing Shot (Level 1) has its 2 s rookie cooldown.
+        assertTrue(copy.readyAt(homing) == 100 + com.arcaneguilds.magic.progress.Mastery.cooldownTicks(homing, 1),
+                "Cooldowns survive a restart");
         assertTrue(copy.readyAt(tornado) == 0, "Untouched move stays ready");
     }
 
@@ -141,13 +143,13 @@ class MagicPersistenceTest {
         s4.putInt("prestige", 0);
 
         var migrated = MagicData.CODEC.parse(NbtOps.INSTANCE, s4).getOrThrow();
-        var expected = com.arcaneguilds.magic.progress.Stats.allocateAuto(
-                50, com.arcaneguilds.magic.progress.Stats.weightsFor(School.FIRE), statsCfg);
+        var expected = com.arcaneguilds.magic.progress.Stats.allocateFor(
+                50, School.FIRE, statsCfg);
         for (var st : com.arcaneguilds.magic.progress.Stat.values()) {
             assertTrue(migrated.stat(st) == expected.get(st),
                     "Schema 4 Lv 50 migration mismatch for " + st);
         }
-        assertTrue(migrated.maxMana() == 100f + expected.get(com.arcaneguilds.magic.progress.Stat.ETHERNANO),
+        assertTrue(migrated.maxMana() == 100f + statsCfg.ethernanoPerPoint() * expected.get(com.arcaneguilds.magic.progress.Stat.ETHERNANO),
                 "Migrated Ethernano raises maxMana");
 
         // Schema 5 persists saved Ethernano > 100 and manual flag without overwriting or clamping.
@@ -155,14 +157,14 @@ class MagicPersistenceTest {
         migrated.setStat(com.arcaneguilds.magic.progress.Stat.ETHERNANO, 45);
         migrated.regen(200f);
         float fullMana = migrated.mana();
-        assertTrue(fullMana == 145f, "Full mana reaches 145 with 45 ETH");
+        assertTrue(fullMana == 190f, "Full mana reaches 190 with 45 ETH (2 Mana a point, step 2.17)");
         var encoded = (net.minecraft.nbt.CompoundTag) MagicData.CODEC.encodeStart(NbtOps.INSTANCE, migrated).getOrThrow();
         assertTrue(encoded.getInt("ledger_schema") == MagicData.SCHEMA, "Re-encodes as Schema 5");
         var reloaded = MagicData.CODEC.parse(NbtOps.INSTANCE, encoded).getOrThrow();
         assertTrue(reloaded.isManualStats()
                         && reloaded.unspentPoints() == 12
                         && reloaded.stat(com.arcaneguilds.magic.progress.Stat.ETHERNANO) == 45
-                        && reloaded.mana() == 145f,
+                        && reloaded.mana() == 190f,
                 "Schema 5 stats, manual flag, unspent points, and high mana survive round-trip");
         reloaded.unbind();
         assertTrue(!reloaded.hasChosen()
@@ -222,7 +224,7 @@ class MagicPersistenceTest {
         assertTrue(
                 School.values().length == 23
                         && ids.size() == 46
-                        && catalog.moves().size() == 102
+                        && catalog.moves().size() == 117
                         && !ids.contains("arcaneguilds:ice_make_lance")
                         && !ids.contains("arcaneguilds:ice_make_snow_dragon"),
                 "Closed roster");

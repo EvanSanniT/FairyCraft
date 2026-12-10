@@ -148,6 +148,9 @@ public final class Casting {
         final double speed, width, maxDistance, domeRadius;
         final LivingEntity target;
         final int homingDuration;
+        /** Step 2.16: where the target stood at the cast, and how hard the shot turns after it (1 = fully). */
+        final Vec3 lockAt;
+        final double turn;
         final boolean pierce, domeOnEnd, perTickFx, resetImmunity;
         final int maxTargets;
         final float spellMult;
@@ -174,6 +177,10 @@ public final class Casting {
             this.maxDistance = maxDistance;
             this.target = target;
             this.homingDuration = homingDuration;
+            this.lockAt = target == null ? null : body(target);
+            this.turn = target == null ? 1.0
+                    : com.arcaneguilds.magic.progress.Mastery.homingTurn(move,
+                            com.arcaneguilds.magic.progress.Mastery.level(state(owner), move));
             this.pierce = pierce;
             this.domeOnEnd = domeOnEnd;
             this.domeRadius = domeRadius;
@@ -295,8 +302,8 @@ public final class Casting {
 
     private static final Slot<Aura> auras = new Slot<>(s -> s.aura, (s, v) -> s.aura = v);
 
-    public static final int WATER_LOCK_TICKS = 60, NET_TICKS = 40, MAIL_TICKS = 100, PALACE_DELAY = 15,
-            ROCK_WALL_TICKS = 120, PAIN_TICKS = 40, REFLECT_TICKS = 40, SCRIPT_GUARD_TICKS = 100,
+    public static final int WATER_LOCK_TICKS = 60, NET_TICKS = 40, MAIL_TICKS = 60, PALACE_DELAY = 15,
+            ROCK_WALL_TICKS = 80, PAIN_TICKS = 40, REFLECT_TICKS = 40, SCRIPT_GUARD_TICKS = 80,
             X_FORMATION_TICKS = 80, CAT_FORM_TICKS = 40, PENGUIN_FORM_TICKS = 16, PENGUIN_DELAY = 6,
             GRAVITY_TICKS = 40, CHARIOT_DELAY = 10;
 
@@ -373,6 +380,11 @@ public final class Casting {
     }
 
     private static final Map<UUID, BreakMash> breakFreeMashes = new HashMap<>();
+
+    /** Step 2.14: the Arsenal item each player has drawn (its loadout is up), and when they may swap again. */
+    private static final Map<UUID, String> drawnItems = new HashMap<>();
+    private static final Map<UUID, Long> itemSwapReady = new HashMap<>();
+    public static final int ITEM_SWAP_TICKS = 10;
     public static final int BREAK_FREE_PRESSES = 3, BREAK_FREE_WINDOW = 20;
 
     private record Pin(Vec3 anchor, long until, boolean heavyGravity, MoveDef source) {}
@@ -498,6 +510,29 @@ public final class Casting {
         p.displayClientMessage(Component.literal(msg), true);
     }
 
+    /** Step 2.18: the action-bar hint, for {@link TravelModes}. */
+    static void hintPublic(ServerPlayer p, String msg) {
+        hint(p, msg);
+    }
+
+    /** Step 2.18: whether a solid magic wall (not the mage's own) stands between two points. */
+    static boolean wallBetween(ServerPlayer p, Vec3 a, Vec3 b) {
+        return wallHit(p, a, b) != null;
+    }
+
+    /**
+     * Step 2.18: movement-form effects shown to everyone near, drawn with the school's first starter: a streak for
+     * a tap (blink, lightning travel), a burst at the feet when a held form starts.
+     */
+    static void travelFx(ServerPlayer p, TravelModes.Mode mode, Vec3 from, Vec3 to) {
+        var school = MagicKits.active().schools().get(state(p).schoolId());
+        if (school == null || school.starterMoves().isEmpty()) return;
+        MoveDef look = MagicKits.def(school.starterMoves().get(0));
+        if (look == null) return;
+        if (mode.kind().held()) fx(p, look, "hit", from.add(0, .1, 0), from.add(0, 1.1, 0), 12, 1.6);
+        else fx(p, look, "strike", from.add(0, 1, 0), to.add(0, 1, 0), 10, 1);
+    }
+
     private static void fizzle(ServerPlayer p, MoveDef m) {
         long time = now(p);
         Long last = fizzled.get(p);
@@ -621,6 +656,10 @@ public final class Casting {
             if (f == null && g == null && hold == null && d.hasChosen()) transform(p, d);
             return;
         }
+        if (action.equals("item")) {
+            swapItem(p, d);
+            return;
+        }
         if (action.startsWith("release")) {
             if (hold != null && hold.move.charge()) commit(p, hold);
             return;
@@ -634,7 +673,13 @@ public final class Casting {
         }
         MoveDef m = slotDef(p, d, slot);
         // Step 2.9: a form-only move (Evil Explosion) casts only inside its transformation.
-        if (m != null && LoadoutRules.isFormOnly(m) && !inFormKey(p, m.form())) {
+        if (m != null && ItemKits.isItemSpell(m) && !m.form().equals(drawnItem(p))) {
+            var owner = ItemKits.owner(MagicKits.active(), m);
+            hint(p, Component.translatableWithFallback(m.translationKey(), m.title()).getString()
+                    + " only works with " + (owner == null ? "its item" : owner.title()) + " in hand.");
+            return;
+        }
+        if (m != null && LoadoutRules.isFormOnly(m) && !ItemKits.isItemSpell(m) && !inFormKey(p, m.form())) {
             hint(p, Component.translatableWithFallback(m.translationKey(), m.title()).getString()
                     + " only works in its transformation.");
             return;
@@ -657,6 +702,8 @@ public final class Casting {
         var catalog = MagicKits.active();
         MoveDef form = FormSlots.equipped(catalog, d);
         if (form == null) {
+            // Step 2.18: a magic with no full transformation takes its movement form with V instead.
+            if (TravelModes.use(p, d)) return;
             var school = catalog.schools().get(d.schoolId());
             if (school != null && !school.fullForms().isEmpty())
                 hint(p, "Full transformations open at Prestige I.");
@@ -756,9 +803,51 @@ public final class Casting {
      */
     public static MoveDef slotDef(ServerPlayer p, MagicData d, int slot) {
         MoveDef held = heldForm(p);
-        if (held == null || d.school == null) return slotDef(d, slot);
-        var list = LoadoutRules.activeInForm(MagicKits.active(), d, held);
+        if (d.school == null) return slotDef(d, slot);
+        var catalog = MagicKits.active();
+        List<MoveDef> list;
+        if (held != null) list = LoadoutRules.activeInForm(catalog, d, held);
+        else {
+            // Step 2.14: a drawn Arsenal item puts its own loadout on the bar.
+            var item = ItemKits.item(catalog, d, drawnItem(p));
+            if (item == null) return slotDef(d, slot);
+            list = ItemKits.active(catalog, d, item);
+        }
         return slot >= 1 && slot <= list.size() ? list.get(slot - 1) : null;
+    }
+
+    /** Step 2.14: the id of the Arsenal item this player has drawn, or "" for empty hands. */
+    public static String drawnItem(ServerPlayer p) {
+        return p == null ? "" : drawnItems.getOrDefault(p.getUUID(), "");
+    }
+
+    /**
+     * Step 2.14 (the swap key, G): draws the next item on the shelf that carries spells, or puts the last one
+     * away. Instant, like a Requip, with a short gap between swaps; a cast being charged is cancelled.
+     */
+    public static void swapItem(ServerPlayer p, MagicData d) {
+        if (!d.hasChosen()) return;
+        var catalog = MagicKits.active();
+        if (ItemKits.items(catalog, d).isEmpty()) {
+            hint(p, "No items with spells on your Arsenal shelf yet.");
+            return;
+        }
+        long t = now(p);
+        if (t < itemSwapReady.getOrDefault(p.getUUID(), 0L)) return;
+        itemSwapReady.put(p.getUUID(), t + ITEM_SWAP_TICKS);
+        pending.remove(p);
+        String next = ItemKits.next(catalog, d, drawnItem(p));
+        setDrawnItem(p, next);
+        var item = ItemKits.item(catalog, d, next);
+        p.displayClientMessage(Component.literal(item == null ? "Hands empty: your own loadout"
+                : "Drew " + item.title()), true);
+        ModNetwork.sync(p);
+    }
+
+    /** Draws {@code entryId} ("" puts the item away); for the swap key and tests. */
+    public static void setDrawnItem(ServerPlayer p, String entryId) {
+        if (entryId == null || entryId.isEmpty()) drawnItems.remove(p.getUUID());
+        else drawnItems.put(p.getUUID(), entryId);
     }
 
     /** The full transformation the player is in (its loadout is up), or null; partial forms are spells. */
@@ -964,6 +1053,15 @@ public final class Casting {
         @Override public void dashCaster(Vec3 flat, double reach) { Casting.dash(p, flat, reach); }
 
         @Override
+        public void rushCaster(Vec3 flat, double reach, double perTick, double width, boolean pierce,
+                               double stopOffset, double knockback, double launchY, int momentumTicks) {
+            var r = new Rush(m, flat, reach, Math.max(.5, perTick), width, pierce, stopOffset, knockback, launchY,
+                    momentumTicks, com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p));
+            rushes.put(p.getUUID(), r);
+            if (rushStep(p, r)) rushes.remove(p.getUUID());
+        }
+
+        @Override
         public boolean teleportEntitySafe(LivingEntity entity, Vec3 dest) {
             BlockPos pos = BlockPos.containing(dest);
             if (!p.level().getWorldBorder().isWithinBounds(pos)) return false;
@@ -1012,9 +1110,11 @@ public final class Casting {
             var front = surface.normal();
             double radius = surface.radius();
             int maxHits = m.behavior().integer("hits", SHIELD_HIT_LIMIT);
-            guards.put(p, new Guard(p, m, center, front, radius, IceGuard.HEIGHT, Long.MAX_VALUE, maxHits,
+            // Lasts 2 s tapped / 4 s held (Evan, 2026-12-10), or until a 2nd hit or another cast.
+            int life = IceGuard.lifeTicks(chargeWide && radius >= IceGuard.WIDE - .01);
+            guards.put(p, new Guard(p, m, center, front, radius, IceGuard.HEIGHT, time + life, maxHits,
                     IceWallPart.raise(p.serverLevel(), surface)));
-            fx("guard", center, center.add(front), FORM_TICKS, radius);
+            fx("guard", center, center.add(front), life, radius);
             return true;
         }
 
@@ -1084,6 +1184,85 @@ public final class Casting {
                 .min(Comparator.comparingDouble(e -> e.distanceToSqr(a)))
                 .orElse(null);
     }
+
+    /** Step 2.18: a High Speed run in progress (see {@link BehaviorContext#rushCaster}). */
+    private static final class Rush {
+        final MoveDef move;
+        final Vec3 flat;
+        final double perTick, width, stopOffset, knockback, launchY;
+        final boolean pierce;
+        final int momentumTicks;
+        final float spellMult;
+        final Set<LivingEntity> struck = new HashSet<>();
+        double left;
+
+        Rush(MoveDef move, Vec3 flat, double reach, double perTick, double width, boolean pierce, double stopOffset,
+             double knockback, double launchY, int momentumTicks, float spellMult) {
+            this.move = move;
+            this.flat = flat;
+            this.left = reach;
+            this.perTick = perTick;
+            this.width = width;
+            this.pierce = pierce;
+            this.stopOffset = stopOffset;
+            this.knockback = knockback;
+            this.launchY = launchY;
+            this.momentumTicks = momentumTicks;
+            this.spellMult = spellMult;
+        }
+    }
+
+    private static final Map<UUID, Rush> rushes = new HashMap<>();
+
+    /** Step 2.18: whether this mage is mid-run (High Speed), for tests and the pose. */
+    public static boolean rushing(ServerPlayer p) {
+        return rushes.containsKey(p.getUUID());
+    }
+
+    /** One tick of a run. Returns true when it is over. */
+    private static boolean rushStep(ServerPlayer p, Rush r) {
+        if (!p.isAlive() || isPinned(p) || r.left <= 1e-3) return true;
+        double step = Math.min(r.perTick, r.left);
+        Vec3 eye = p.getEyePosition();
+        if (!r.pierce) {
+            LivingEntity first = firstIn(p, eye, eye.add(r.flat.scale(step + r.stopOffset)), r.width);
+            if (first != null && enemy(p, first)) {
+                double gap = Math.sqrt(p.distanceToSqr(first));
+                dash(p, r.flat, Math.max(0, Math.min(step, gap - r.stopOffset)));
+                if (hit(p, r.move, first, (float) r.move.damage(), r.spellMult)) rushHit(p, r, first);
+                return true;
+            }
+        }
+        Vec3 before = p.position();
+        dash(p, r.flat, step);
+        double moved = p.position().distanceTo(before);
+        r.left -= step;
+        if (r.pierce) {
+            Vec3 a = before.add(0, p.getEyeHeight() - .45, 0), b = p.position().add(0, p.getEyeHeight() - .45, 0);
+            for (var e : targets(p, a, b.add(r.flat.scale(.6)), r.width)) {
+                if (!r.struck.add(e)) continue;
+                if (hit(p, r.move, e, (float) r.move.damage(), r.spellMult)) rushHit(p, r, e);
+            }
+        }
+        p.resetFallDistance();
+        return moved < step - .05 || r.left <= 1e-3;
+    }
+
+    private static void rushHit(ServerPlayer p, Rush r, LivingEntity e) {
+        if (r.knockback > 0 || r.launchY > 0) {
+            e.push(r.flat.x * r.knockback, r.launchY, r.flat.z * r.knockback);
+            e.hurtMarked = true;
+        }
+        if (r.momentumTicks > 0) {
+            // Momentum: every hit steps the mage's Speed up (I, II, then III) and keeps it going.
+            var now = p.getEffect(MobEffects.MOVEMENT_SPEED);
+            int amp = now == null ? 0 : Math.min(MOMENTUM_MAX_AMP, now.getAmplifier() + 1);
+            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, r.momentumTicks, amp, false, false, true));
+        }
+    }
+
+    /** Step 2.18: High Speed momentum tops out at Speed III. */
+    public static final int MOMENTUM_MAX_AMP = 2;
 
     private static void dash(ServerPlayer p, Vec3 flat, double reach) {
         Vec3 from = p.position(), to = from;
@@ -1212,10 +1391,14 @@ public final class Casting {
                 Math.clamp(v.z, box.minZ, box.maxZ));
     }
 
-    private static Vec3 homingPoint(Vec3 origin, Vec3 dir, LivingEntity target, int step, int duration) {
+    /**
+     * The homing path toward {@code aim}. Step 2.16: a rookie Homing Shot aims between where the target
+     * stood at the cast and where it is now ({@code SpellShot.turn}), so sidestepping can dodge it.
+     */
+    private static Vec3 homingPoint(Vec3 origin, Vec3 dir, Vec3 aim, int step, int duration) {
         double u = step / (double) Math.max(1, duration);
         Vec3 side = new Vec3(-dir.z, 0, dir.x).scale(Math.sin(u * Math.PI) * 0.9);
-        return origin.lerp(body(target), u).add(side);
+        return origin.lerp(aim, u).add(side);
     }
 
     private static final class ShotStep {
@@ -1291,7 +1474,8 @@ public final class Casting {
                 Vec3 nextPos;
                 if (s.target != null) {
                     s.age++;
-                    nextPos = homingPoint(s.origin, s.direction, s.target, s.age, s.homingDuration);
+                    nextPos = homingPoint(s.origin, s.direction, s.lockAt.lerp(body(s.target), s.turn), s.age,
+                            s.homingDuration);
                 } else {
                     double step = Math.min(s.speed, Math.max(0, s.maxDistance - s.traveled));
                     nextPos = oldPos.add(s.direction.scale(step));
@@ -1456,6 +1640,9 @@ public final class Casting {
             clear(p);
             return;
         }
+        TravelModes.tick(p);
+        var rush = rushes.get(p.getUUID());
+        if (rush != null && rushStep(p, rush)) rushes.remove(p.getUUID());
         var f = forms.get(p);
         if (f != null && time >= f.until) endForm(p);
         else if (f != null && f.until == Long.MAX_VALUE) {
@@ -1831,6 +2018,8 @@ public final class Casting {
 
     public static void clear(ServerPlayer p) {
         pending.remove(p);
+        drawnItems.remove(p.getUUID());
+        itemSwapReady.remove(p.getUUID());
         shots.remove(p);
         queued.remove(p);
         sweeps.remove(p);
@@ -1853,6 +2042,8 @@ public final class Casting {
         var oldAura = auras.remove(p);
         if (oldAura != null) fx(p, oldAura.move, "end", p.position(), p.position(), 2, 1);
         endForm(p);
+        TravelModes.clear(p);
+        rushes.remove(p.getUUID());
         var g = guards.get(p);
         if (g != null) endGuard(p, g);
         casters.remove(p.getUUID());
@@ -1863,6 +2054,8 @@ public final class Casting {
         pins.clear();
         struggles.clear();
         breakFreeReady.clear();
+        drawnItems.clear();
+        itemSwapReady.clear();
         breakFreeMashes.clear();
     }
 
