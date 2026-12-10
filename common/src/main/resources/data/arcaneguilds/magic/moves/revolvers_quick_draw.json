@@ -18,6 +18,8 @@
   "behavior": {
     "type": "arcaneguilds:projectile",
     "count": 2,
+    "max_hits_per_target": 2,
+    "reset_immunity": true,
     "spread_rad": 0.05,
     "speed": 2.6,
     "width": 0.3,

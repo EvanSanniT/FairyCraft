@@ -75,10 +75,19 @@ public record BalanceBands(double tolerance, Map<String, Double> medians, Set<St
         return mid == null ? null : new Band(mid, mid * (1 - tolerance), mid * (1 + tolerance));
     }
 
-    /** The tier's own band for this kind, or the kind-wide {@code any.<kind>} band when the tier has too few moves. */
+    /**
+     * The tier's own band for this kind; a Lost Magic tier ({@code lost_starter}) without its own band uses the
+     * normal tier's band ({@code starter}), so Lost moves are as strong as everyone else's; otherwise the
+     * kind-wide {@code any.<kind>} band.
+     */
     public Band band(String tier, String kind) {
         Band own = band(key(tier, kind));
-        return own != null ? own : band(key("any", kind));
+        if (own != null) return own;
+        if (tier.startsWith("lost_")) {
+            Band normal = band(key(tier.substring("lost_".length()), kind));
+            if (normal != null) return normal;
+        }
+        return band(key("any", kind));
     }
 
     /** Signed percent from the midpoint (e.g. +5 means 5% above), or NaN for an uncalibrated tier. */
