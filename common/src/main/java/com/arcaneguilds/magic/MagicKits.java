@@ -247,11 +247,11 @@ public final class MagicKits {
         return bundledCache;
     }
 
-    private interface Entry {
+    interface Entry {
         void accept(String id, com.google.gson.JsonObject json);
     }
 
-    private static void read(ResourceManager manager, String folder, List<String> errors, Entry entry) {
+    static void read(ResourceManager manager, String folder, List<String> errors, Entry entry) {
         var found = new TreeMap<ResourceLocation, net.minecraft.server.packs.resources.Resource>(
                 manager.listResources(folder, rl -> rl.getPath().endsWith(".json")));
         for (var e : found.entrySet()) {
@@ -266,7 +266,7 @@ public final class MagicKits {
         }
     }
 
-    private static void readClasspath(String folder, List<String> errors, Entry entry) {
+    static void readClasspath(String folder, List<String> errors, Entry entry) {
         try {
             ClassLoader cl = MagicKits.class.getClassLoader();
             Enumeration<URL> urls = cl.getResources(folder);

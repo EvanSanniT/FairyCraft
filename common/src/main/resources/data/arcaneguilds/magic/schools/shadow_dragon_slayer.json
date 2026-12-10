@@ -1,0 +1,47 @@
+{
+  "path": "caster",
+  "lost_magic": true,
+  "wip": true,
+  "role": "speed",
+  "starter_moves": [
+    "arcaneguilds:shadow_dragons_slash",
+    "arcaneguilds:shadow_dragons_roar"
+  ],
+  "pool_moves": [
+    "arcaneguilds:waxwing_flash",
+    "arcaneguilds:shadow_step"
+  ],
+  "stat_weights": {
+    "strength": 0.15,
+    "health": 0.1,
+    "defense": 0.05,
+    "ethernano": 0.1,
+    "magic_power": 0.1,
+    "focus": 0.15,
+    "speed": 0.35
+  },
+  "lost": {
+    "family": "dragon",
+    "element": "dark",
+    "generations": [
+      1,
+      2,
+      3
+    ],
+    "meal": {
+      "type": "darkness",
+      "mana": 15,
+      "cooldown_ticks": 600
+    },
+    "slays": "arcaneguilds:dragons",
+    "slay_bonus": 0.25,
+    "immune": {
+      "damage_tags": [],
+      "elements": [
+        "dark"
+      ],
+      "effects": [],
+      "not_from": []
+    }
+  }
+}

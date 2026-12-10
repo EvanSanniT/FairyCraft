@@ -1,0 +1,51 @@
+{
+  "path": "caster",
+  "lost_magic": true,
+  "wip": true,
+  "role": "attacker",
+  "starter_moves": [
+    "arcaneguilds:fire_dragons_iron_fist",
+    "arcaneguilds:fire_dragons_roar"
+  ],
+  "pool_moves": [
+    "arcaneguilds:fire_dragons_wing_attack",
+    "arcaneguilds:fire_dragons_claw"
+  ],
+  "stat_weights": {
+    "strength": 0.05,
+    "health": 0.1,
+    "defense": 0.1,
+    "ethernano": 0.15,
+    "magic_power": 0.35,
+    "focus": 0.15,
+    "speed": 0.1
+  },
+  "lost": {
+    "family": "dragon",
+    "element": "fire",
+    "generations": [
+      1,
+      2,
+      3
+    ],
+    "meal": {
+      "type": "fire_contact",
+      "mana": 15,
+      "cooldown_ticks": 600
+    },
+    "slays": "arcaneguilds:dragons",
+    "slay_bonus": 0.25,
+    "immune": {
+      "damage_tags": [
+        "minecraft:is_fire"
+      ],
+      "elements": [
+        "fire"
+      ],
+      "effects": [],
+      "not_from": [
+        "arcaneguilds:fire_god_slayer"
+      ]
+    }
+  }
+}

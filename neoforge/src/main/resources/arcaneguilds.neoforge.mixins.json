@@ -3,10 +3,12 @@
   "package": "com.arcaneguilds.neoforge.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "SlayerEffectMixin",
     "WingGlideMixin",
     "WingTakeOffMixin"
   ],
   "client": [
+    "SlayerSensesMixin",
     "FormArmMixin",
     "FormGripMixin",
     "CastPoseMixin"

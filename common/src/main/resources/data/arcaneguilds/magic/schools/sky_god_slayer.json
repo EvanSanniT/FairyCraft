@@ -1,0 +1,43 @@
+{
+  "path": "caster",
+  "lost_magic": true,
+  "wip": true,
+  "role": "support",
+  "starter_moves": [
+    "arcaneguilds:heavenly_gods_boreas",
+    "arcaneguilds:sky_gods_bellow"
+  ],
+  "pool_moves": [
+    "arcaneguilds:heavenly_gods_dance",
+    "arcaneguilds:god_slayer_heal"
+  ],
+  "stat_weights": {
+    "strength": 0.05,
+    "health": 0.1,
+    "defense": 0.1,
+    "ethernano": 0.35,
+    "magic_power": 0.1,
+    "focus": 0.25,
+    "speed": 0.05
+  },
+  "lost": {
+    "family": "god",
+    "element": "wind",
+    "generations": [],
+    "meal": {
+      "type": "high_open_air",
+      "mana": 15,
+      "cooldown_ticks": 600
+    },
+    "slays": "arcaneguilds:gods",
+    "slay_bonus": 0.25,
+    "immune": {
+      "damage_tags": [],
+      "elements": [
+        "wind"
+      ],
+      "effects": [],
+      "not_from": []
+    }
+  }
+}

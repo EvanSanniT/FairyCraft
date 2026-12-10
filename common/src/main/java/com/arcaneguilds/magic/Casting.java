@@ -892,7 +892,7 @@ public final class Casting {
         d.commit(m, time);
         // Step 2.7: buffs on the caster ("self_effects"); a self move with no damage counts a mastery use per cast.
         String self = m.behavior().text("self_effects", "");
-        if (!self.isEmpty()) applyEffects(p, self);
+        if (!self.isEmpty()) applyEffects(p, self, m.id());
         if (m.damage() <= 0 && !self.isEmpty()) com.arcaneguilds.magic.progress.Mastery.onHit(p, m, time);
         ModNetwork.sync(p);
     }
@@ -902,6 +902,10 @@ public final class Casting {
      * (vanilla effect id : ticks : amplifier). Unknown ids are skipped.
      */
     public static void applyEffects(LivingEntity e, String spec) {
+        applyEffects(e, spec, "");
+    }
+
+    private static void applyEffects(LivingEntity e, String spec, String moveId) {
         if (e == null || spec == null || spec.isBlank()) return;
         for (String part : spec.split(",")) {
             String[] f = part.trim().split(":");
@@ -912,7 +916,9 @@ public final class Casting {
                 if (holder.isEmpty()) continue;
                 int ticks = Integer.parseInt(f[1]);
                 int amp = f.length > 2 ? Integer.parseInt(f[2]) : 0;
-                e.addEffect(new net.minecraft.world.effect.MobEffectInstance(holder.get(), ticks, amp));
+                boolean applied = e.addEffect(new net.minecraft.world.effect.MobEffectInstance(holder.get(), ticks, amp));
+                if (applied && e instanceof ServerPlayer player && (holder.get().equals(MobEffects.HEAL)
+                        || holder.get().equals(MobEffects.REGENERATION))) MotionSickness.healingSpell(player, moveId);
             } catch (RuntimeException ignored) {
                 // A typo in data must never break a cast.
             }
@@ -1278,6 +1284,8 @@ public final class Casting {
     }
 
     private static boolean hitRaw(ServerPlayer p, MoveDef m, LivingEntity e, float damage, long castStamp, float spellMult) {
+        if (SlayerPassives.spell(p, e, m)) return false;
+        damage = SlayerPassives.damage(p, m, e, damage);
         // Step 2.11: each move level above 1 adds 5% damage.
         var role = MagicKits.role(state(p));
         float roleMult = role == com.arcaneguilds.magic.kit.MagicRole.ATTACKER
@@ -1290,7 +1298,7 @@ public final class Casting {
         // Step 2.7: on-hit status effects ("effects"), also for no-damage moves (Stink Flame, Skyscraper).
         String onHit = m.behavior().text("effects", "");
         if (!onHit.isEmpty() && (accepted || finalDamage <= 0) && e.isAlive()) {
-            applyEffects(e, onHit);
+            applyEffects(e, onHit, m.id());
             if (finalDamage <= 0) {
                 hitFx(p, m, body(e), 0f, false, false);
                 com.arcaneguilds.magic.progress.Mastery.onHit(p, m, now(p));

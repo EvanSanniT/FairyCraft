@@ -141,6 +141,11 @@ public final class ClientEvents {
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.ROCK_WALL,
                 net.minecraft.client.renderer.entity.NoopRenderer::new);
+        // Step 3.2: Lost Magic teachers are drawn by the fx pass (TeacherFx), like the walls.
+        for (var teacher : java.util.List.of(com.arcaneguilds.core.registry.ModRegistry.DRAGON_TEACHER,
+                com.arcaneguilds.core.registry.ModRegistry.SHRINE_KEEPER, com.arcaneguilds.core.registry.ModRegistry.MIRROR_DEMON))
+            dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(teacher,
+                    net.minecraft.client.renderer.entity.NoopRenderer::new);
         KeyMappingRegistry.register(CAST);
         dev.architectury.event.events.client.ClientRawInputEvent.MOUSE_SCROLLED.register(
                 (client, amountX, amountY) -> scroll(client, amountY)
@@ -150,6 +155,7 @@ public final class ClientEvents {
         KeyMappingRegistry.register(LEDGER);
         KeyMappingRegistry.register(ITEM);
         ClientTickEvent.CLIENT_POST.register(ClientEvents::tick);
+        ClientTickEvent.CLIENT_POST.register(SlayerSenses::tick);
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> logout());
         ClientPlayerEvent.CLIENT_PLAYER_JOIN.register(p -> com.arcaneguilds.core.network.Handshake.hello());
         ClientGuiEvent.RENDER_HUD.register((g, dt) -> draw(g));
@@ -353,6 +359,7 @@ public final class ClientEvents {
         // The spell slots, cooldowns and Mana bar sit right of the hotbar (SpellHud).
         SpellHud.draw(g, school, slots, cds, totals, costs, usable, s.getFloat("mana"), s.getFloat("max"), keys,
                 allowed > 0 ? Math.max(allowed, slotCount()) : n);
+        SlayerHud.draw(g);
         hudShown = true;
         hudX0 = x;
         hudY0 = y;

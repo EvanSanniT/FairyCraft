@@ -22,7 +22,13 @@ import java.util.List;
  */
 public record SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
                         List<String> poolMoves, StatWeights statWeights, java.util.Map<String, String> grows,
-                        List<ArsenalEntry> arsenal, MagicRole role, List<String> fullForms) {
+                        List<ArsenalEntry> arsenal, MagicRole role, List<String> fullForms, boolean wip, LostDef lost) {
+    public SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
+                     List<String> poolMoves, StatWeights statWeights, java.util.Map<String, String> grows,
+                     List<ArsenalEntry> arsenal, MagicRole role, List<String> fullForms) {
+        this(id, path, lostMagic, starterMoves, legacyKit, poolMoves, statWeights, grows, arsenal, role, fullForms, false, null);
+    }
+
     public SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
                      List<String> poolMoves, StatWeights statWeights, java.util.Map<String, String> grows,
                      List<ArsenalEntry> arsenal, MagicRole role) {

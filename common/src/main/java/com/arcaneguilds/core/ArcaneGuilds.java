@@ -30,10 +30,13 @@ public final class ArcaneGuilds {
     }
 
     public static void init() {
+        dev.architectury.event.events.common.InteractionEvent.RIGHT_CLICK_ITEM.register(
+                com.arcaneguilds.magic.SlayerPassives::useItem);
         ModRegistry.register();
         ModNetwork.register();
         com.arcaneguilds.magic.MagicKits.init();
         com.arcaneguilds.magic.MoveGrowth.init();
+        com.arcaneguilds.magic.LostHooks.init();
         CommandRegistrationEvent.EVENT.register(
                 (dispatcher, context, selection) -> {
                     ModCommands.register(dispatcher);
@@ -77,7 +80,10 @@ public final class ArcaneGuilds {
                 });
         TickEvent.PLAYER_POST.register(
                 p -> {
-                    if (p instanceof ServerPlayer mage) CommonEvents.tick(mage);
+                    if (p instanceof ServerPlayer mage) {
+                        CommonEvents.tick(mage);
+                        com.arcaneguilds.magic.SlayerPassives.tick(mage);
+                    }
                 });
         TickEvent.SERVER_POST.register(Casting::tick);
         TickEvent.SERVER_POST.register(PracticeArena::tick);
@@ -135,6 +141,7 @@ public final class ArcaneGuilds {
     public static boolean blocksDamage(LivingEntity target, DamageSource source) {
         return CommonEvents.friendlyFire(target, source.getEntity())
                 || DefenseRequests.blocksDamage(source.getEntity(), target)
-                || WardenWard.blocksDamage(target, source);
+                || WardenWard.blocksDamage(target, source)
+                || com.arcaneguilds.magic.SlayerPassives.vanilla(target, source);
     }
 }

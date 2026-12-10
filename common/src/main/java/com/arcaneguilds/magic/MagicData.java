@@ -18,17 +18,21 @@ public final class MagicData {
      * 6 = step 2.5 (personal bests in a nested "records" block, equipped transformation in a nested "forms" block).
      * 7 = step 2.6 (move loadout, presets and learned moves in a nested "loadout" block).
      */
-    public static final int SCHEMA = 8;
+    public static final int SCHEMA = 9;
     /** Ticks between any two casts, so the two slots cannot be fired on the same tick. */
     public static final int CAST_GAP = 6;
 
     /** Serialized stat allocation block (keeps {@link #CODEC} within DFU's 16-field group cap). */
-    public record StatProfile(Map<String, Integer> points, boolean manual, int unspent) {
+    public record StatProfile(Map<String, Integer> points, boolean manual, int unspent, int lostManaOffset) {
+        public StatProfile(Map<String, Integer> points, boolean manual, int unspent) {
+            this(points, manual, unspent, 0);
+        }
         public static final StatProfile EMPTY = new StatProfile(Map.of(), false, 0);
         public static final Codec<StatProfile> CODEC = RecordCodecBuilder.create(b -> b.group(
                 Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("points", Map.of()).forGetter(StatProfile::points),
                 Codec.BOOL.optionalFieldOf("manual", false).forGetter(StatProfile::manual),
-                Codec.INT.optionalFieldOf("unspent", 0).forGetter(StatProfile::unspent))
+                Codec.INT.optionalFieldOf("unspent", 0).forGetter(StatProfile::unspent),
+                Codec.INT.optionalFieldOf("lost_mana_offset", 0).forGetter(StatProfile::lostManaOffset))
                 .apply(b, StatProfile::new));
     }
 
@@ -37,17 +41,22 @@ public final class MagicData {
      * DFU's maximum of 16 fields.
      */
     public record Records(float biggestHit, float strongestStruggle, int mostClashesMinute, int bossesDefeated,
-                          int highestLevel) {
+                          int highestLevel, java.util.List<String> raids) {
+        public Records(float hit, float struggle, int minute, int bosses, int level) {
+            this(hit, struggle, minute, bosses, level, java.util.List.of());
+        }
         public static final Records EMPTY = new Records(0f, 0f, 0, 0, 1);
         public static final Codec<Records> CODEC = RecordCodecBuilder.create(b -> b.group(
                 Codec.FLOAT.optionalFieldOf("biggest_hit", 0f).forGetter(Records::biggestHit),
                 Codec.FLOAT.optionalFieldOf("strongest_struggle", 0f).forGetter(Records::strongestStruggle),
                 Codec.INT.optionalFieldOf("most_clashes_minute", 0).forGetter(Records::mostClashesMinute),
                 Codec.INT.optionalFieldOf("bosses_defeated", 0).forGetter(Records::bossesDefeated),
-                Codec.INT.optionalFieldOf("highest_level", 1).forGetter(Records::highestLevel))
+                Codec.INT.optionalFieldOf("highest_level", 1).forGetter(Records::highestLevel),
+                Codec.STRING.listOf().optionalFieldOf("raids", java.util.List.of()).forGetter(Records::raids))
                 .apply(b, Records::new));
 
         public Records {
+            raids = java.util.List.copyOf(new java.util.LinkedHashSet<>(raids));
             biggestHit = Float.isFinite(biggestHit) ? Math.max(0f, biggestHit) : 0f;
             strongestStruggle = Float.isFinite(strongestStruggle) ? Math.max(0f, strongestStruggle) : 0f;
             mostClashesMinute = Math.max(0, mostClashesMinute);
@@ -173,6 +182,46 @@ public final class MagicData {
         }
     }
 
+    /** The pending generation is independent of an already-awakened Slayer's active generation. */
+    public record Lost(String offer, long offerExpires, String source, int offerGeneration, int generation,
+                       Map<String, Integer> trialProgress, java.util.List<String> declined, java.util.List<String> powerups,
+                       String equippedPowerup, long powerupReady) {
+        public static final Lost EMPTY = new Lost("", 0, "", 0, 0, Map.of(), java.util.List.of(),
+                java.util.List.of(), "", 0);
+        public static final Codec<Lost> CODEC = RecordCodecBuilder.create(b -> b.group(
+                Codec.STRING.optionalFieldOf("offer", "").forGetter(Lost::offer),
+                Codec.LONG.optionalFieldOf("offer_expires", 0L).forGetter(Lost::offerExpires),
+                Codec.STRING.optionalFieldOf("source", "").forGetter(Lost::source),
+                Codec.INT.optionalFieldOf("offer_generation", 0).forGetter(Lost::offerGeneration),
+                Codec.INT.optionalFieldOf("generation", 0).forGetter(Lost::generation),
+                Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("trial_progress", Map.of()).forGetter(Lost::trialProgress),
+                Codec.STRING.listOf().optionalFieldOf("declined", java.util.List.of()).forGetter(Lost::declined),
+                Codec.STRING.listOf().optionalFieldOf("powerups", java.util.List.of()).forGetter(Lost::powerups),
+                Codec.STRING.optionalFieldOf("equipped_powerup", "").forGetter(Lost::equippedPowerup),
+                Codec.LONG.optionalFieldOf("powerup_ready", 0L).forGetter(Lost::powerupReady))
+                .apply(b, Lost::new));
+        public Lost {
+            trialProgress = Map.copyOf(trialProgress);
+            declined = java.util.List.copyOf(new java.util.LinkedHashSet<>(declined));
+            powerups = java.util.List.copyOf(new java.util.LinkedHashSet<>(powerups));
+        }
+        public boolean pending(long now) { return !offer.isEmpty() && now < offerExpires; }
+        public Lost withOffer(String id, long expires, String from, int gen) {
+            return new Lost(id, expires, from, gen, generation, trialProgress, declined, powerups, equippedPowerup, powerupReady);
+        }
+        public Lost dismiss(boolean permanently) {
+            var sources = new java.util.ArrayList<>(declined);
+            if (permanently && !source.isEmpty()) sources.add(source);
+            return new Lost("", 0, "", 0, generation, trialProgress, sources, powerups, equippedPowerup, powerupReady);
+        }
+        public Lost withTrial(Map<String, Integer> progress) {
+            return new Lost(offer, offerExpires, source, offerGeneration, generation, progress, declined, powerups, equippedPowerup, powerupReady);
+        }
+        public Lost awakened() {
+            return new Lost("", 0, "", 0, offerGeneration, Map.of(), declined, java.util.List.of(), "", 0);
+        }
+    }
+
     // Legacy fields are deliberately unread except for the wallet, defense flag, and schema < 4 training migration.
     private static final com.mojang.serialization.MapCodec<MagicData> MAIN_CODEC =
             RecordCodecBuilder.mapCodec(
@@ -228,7 +277,7 @@ public final class MagicData {
                                                     .forGetter(MagicData::statProfile))
                                     .apply(b, MagicData::new));
 
-    public static final Codec<MagicData> CODEC =
+    private static final com.mojang.serialization.MapCodec<MagicData> PRE_LOST_CODEC =
             Codec.mapPair(Codec.mapPair(
                             Codec.mapPair(
                                     Codec.mapPair(MAIN_CODEC, Records.CODEC.optionalFieldOf("records", Records.EMPTY)),
@@ -247,13 +296,21 @@ public final class MagicData {
                                 Records r = pair.getSecond();
                                 // Saves from before schema 6 start their records at the level they already reached.
                                 d.records = new Records(r.biggestHit(), r.strongestStruggle(), r.mostClashesMinute(),
-                                        r.bossesDefeated(), Math.max(r.highestLevel(), d.level));
+                                        r.bossesDefeated(), Math.max(r.highestLevel(), d.level), r.raids());
                                 return d;
                             },
                             d -> com.mojang.datafixers.util.Pair.of(com.mojang.datafixers.util.Pair.of(
                                     com.mojang.datafixers.util.Pair.of(com.mojang.datafixers.util.Pair.of(d, d.records), d.forms),
-                                    d.loadout), d.collection))
-                    .codec();
+                                    d.loadout), d.collection));
+    public static final Codec<MagicData> CODEC = Codec.mapPair(PRE_LOST_CODEC, Lost.CODEC.optionalFieldOf("lost", Lost.EMPTY))
+            .xmap(pair -> {
+                var d = pair.getFirst();
+                d.lost = pair.getSecond();
+                return d;
+            }, d -> com.mojang.datafixers.util.Pair.of(d, d.lost)).codec();
+    private Lost lost = Lost.EMPTY;
+    public Lost lost() { return lost; }
+    public void setLost(Lost next) { lost = java.util.Objects.requireNonNull(next); }
     private Records records = Records.EMPTY;
     private Forms forms = Forms.EMPTY;
     private Loadout loadout = Loadout.EMPTY;
@@ -268,6 +325,7 @@ public final class MagicData {
     public long ready, regenAfter;
     private float mana = 100;
     private int jewel, clashesWon;
+    private int lostManaOffset;
     private int level = 1, prestige = 0, unspentPoints = 0;
     private long xp = 0L;
     private boolean defense, manualStats = false;
@@ -315,6 +373,7 @@ public final class MagicData {
                 this.xp = XpCurve.xpForLevel(this.level, 0, prog);
             }
             if (schema >= 5 && statProfile != null) {
+                this.lostManaOffset = statProfile.lostManaOffset();
                 this.manualStats = statProfile.manual();
                 this.unspentPoints = Math.max(0, statProfile.unspent());
                 if (this.manualStats || !statProfile.points().isEmpty()) {
@@ -351,7 +410,8 @@ public final class MagicData {
     }
 
     public boolean bind(School choice, int expected) {
-        if (school != null || choice == null || revision != expected) return false;
+        if (school != null || choice == null || choice.lostMagic || revision != expected) return false;
+        lostManaOffset = 0;
         school = choice;
         revision++;
         forms = new Forms("", forms.unlocked());
@@ -383,6 +443,17 @@ public final class MagicData {
         this.unspentPoints = Math.max(0, unspent);
     }
 
+    void retainManaPoints(int previous) {
+        if (!manualStats) lostManaOffset = previous - stat(Stat.ETHERNANO);
+        setStat(Stat.ETHERNANO, previous);
+    }
+
+    public void recomputeAutoStats(com.arcaneguilds.magic.progress.StatsConfig config) {
+        var allocation = Stats.allocateFor(level, school, config);
+        if (school != null && school.lostMagic) allocation.merge(Stat.ETHERNANO, lostManaOffset, Integer::sum);
+        setStats(allocation, false, 0);
+    }
+
     public void clearStats() {
         for (Stat s : Stat.values()) stats.put(s, 0);
         this.unspentPoints = 0;
@@ -404,7 +475,7 @@ public final class MagicData {
     private StatProfile statProfile() {
         Map<String, Integer> map = new LinkedHashMap<>();
         for (Stat s : Stat.values()) map.put(s.id, stat(s));
-        return new StatProfile(map, manualStats, unspentPoints);
+        return new StatProfile(map, manualStats, unspentPoints, lostManaOffset);
     }
 
     public void clampMana() {
@@ -490,6 +561,7 @@ public final class MagicData {
      */
     public boolean rebind(School choice) {
         if (choice == null) return false;
+        lostManaOffset = 0;
         school = choice;
         revision++;
         forms = new Forms("", forms.unlocked());
@@ -504,6 +576,7 @@ public final class MagicData {
 
     public boolean unbind() {
         if (school == null) return false;
+        lostManaOffset = 0;
         school = null;
         revision++;
         forms = new Forms("", forms.unlocked());

@@ -1,0 +1,50 @@
+{
+  "magic": "arcaneguilds:white_dragon_slayer",
+  "kind": "dragon",
+  "element": "white",
+  "spawn": {
+    "where": "deep_cave",
+    "max_y": 0,
+    "chunk_chance": 0.00025
+  },
+  "affinity": [
+    "arcaneguilds:heavenly_body"
+  ],
+  "paths": {
+    "first_gen": {
+      "generation": 1,
+      "steps": [
+        {
+          "type": "train",
+          "sessions": 20,
+          "affinity_sessions": 15,
+          "cooldown_ticks": 24000
+        }
+      ]
+    },
+    "third_gen": {
+      "generation": 3,
+      "steps": [
+        {
+          "type": "kill_tag",
+          "tag": "minecraft:undead",
+          "count": 40
+        },
+        {
+          "type": "bring_item",
+          "item": "minecraft:glowstone",
+          "count": 16
+        },
+        {
+          "type": "receive_lacrima"
+        },
+        {
+          "type": "duel",
+          "power": 0.5
+        }
+      ]
+    }
+  },
+  "memento": "arcaneguilds:teacher_memento_white_dragon",
+  "leaves_for_ticks": 720000
+}

@@ -169,7 +169,22 @@ public enum School {
             "Meredy",
             "Maguilty Sense",
             "E108 · Meredy summons teal and gold blades.",
-            "Move 1: Maguilty Sodom hurls curved teal pain blades. Move 2: Maguilty Rays rains golden blade volleys across an area.");
+            "Move 1: Maguilty Sodom hurls curved teal pain blades. Move 2: Maguilty Rays rains golden blade volleys across an area."),
+    ARC_OF_EMBODIMENT("Arc of Embodiment"),
+    ARC_OF_TIME("Arc of Time"),
+    CRASH("Crash"),
+    FIRE_DRAGON_SLAYER("Fire Dragon Slayer"),
+    FIRE_GOD_SLAYER("Fire God Slayer"),
+    ICE_DEVIL_SLAYER("Ice Devil Slayer"),
+    IRON_DRAGON_SLAYER("Iron Dragon Slayer"),
+    LIGHTNING_DRAGON_SLAYER("Lightning Dragon Slayer"),
+    LIGHTNING_GOD_SLAYER("Lightning God Slayer"),
+    MEMORY_MAKE("Memory-Make"),
+    POISON_DRAGON_SLAYER("Poison Dragon Slayer"),
+    SHADOW_DRAGON_SLAYER("Shadow Dragon Slayer"),
+    SKY_DRAGON_SLAYER("Sky Dragon Slayer"),
+    SKY_GOD_SLAYER("Sky God Slayer"),
+    WHITE_DRAGON_SLAYER("White Dragon Slayer");
 
     public enum Path {
         CASTER,
@@ -178,10 +193,20 @@ public enum School {
         MISC
     }
 
+    public final boolean lostMagic;
     public final Path path;
+
+    School(String label) {
+        this(Path.CASTER, label, "", "Lost Magic", "", "", true);
+    }
     public final String label, character, family, scene, help, id;
 
     School(Path path, String label, String character, String family, String scene, String help) {
+        this(path, label, character, family, scene, help, false);
+    }
+
+    School(Path path, String label, String character, String family, String scene, String help, boolean lostMagic) {
+        this.lostMagic = lostMagic;
         this.path = path;
         this.label = label;
         this.character = character;

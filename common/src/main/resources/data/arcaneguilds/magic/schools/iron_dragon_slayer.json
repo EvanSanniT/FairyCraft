@@ -1,0 +1,47 @@
+{
+  "path": "caster",
+  "lost_magic": true,
+  "wip": true,
+  "role": "tank",
+  "starter_moves": [
+    "arcaneguilds:iron_dragons_club",
+    "arcaneguilds:iron_dragons_scales"
+  ],
+  "pool_moves": [
+    "arcaneguilds:iron_dragons_roar",
+    "arcaneguilds:iron_dragons_sword"
+  ],
+  "stat_weights": {
+    "strength": 0.25,
+    "health": 0.3,
+    "defense": 0.2,
+    "ethernano": 0.1,
+    "magic_power": 0.05,
+    "focus": 0.05,
+    "speed": 0.05
+  },
+  "lost": {
+    "family": "dragon",
+    "element": "iron",
+    "generations": [
+      1,
+      2,
+      3
+    ],
+    "meal": {
+      "type": "eat_item:minecraft:iron_ingot",
+      "mana": 15,
+      "cooldown_ticks": 600
+    },
+    "slays": "arcaneguilds:dragons",
+    "slay_bonus": 0.25,
+    "immune": {
+      "damage_tags": [],
+      "elements": [
+        "iron"
+      ],
+      "effects": [],
+      "not_from": []
+    }
+  }
+}

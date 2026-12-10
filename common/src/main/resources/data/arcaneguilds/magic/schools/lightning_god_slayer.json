@@ -1,0 +1,45 @@
+{
+  "path": "caster",
+  "lost_magic": true,
+  "wip": true,
+  "role": "tank",
+  "starter_moves": [
+    "arcaneguilds:black_lightning_cannon_120mm",
+    "arcaneguilds:lightning_gods_bellow"
+  ],
+  "pool_moves": [
+    "arcaneguilds:black_lightning_ball",
+    "arcaneguilds:lightning_gods_armour"
+  ],
+  "stat_weights": {
+    "strength": 0.25,
+    "health": 0.3,
+    "defense": 0.2,
+    "ethernano": 0.1,
+    "magic_power": 0.05,
+    "focus": 0.05,
+    "speed": 0.05
+  },
+  "lost": {
+    "family": "god",
+    "element": "lightning",
+    "generations": [],
+    "meal": {
+      "type": "lightning_hit",
+      "mana": 15,
+      "cooldown_ticks": 600
+    },
+    "slays": "arcaneguilds:gods",
+    "slay_bonus": 0.25,
+    "immune": {
+      "damage_tags": [
+        "minecraft:is_lightning"
+      ],
+      "elements": [
+        "lightning"
+      ],
+      "effects": [],
+      "not_from": []
+    }
+  }
+}

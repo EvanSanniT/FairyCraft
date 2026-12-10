@@ -11,6 +11,7 @@ class SchoolMenuTest {
     @Test
     void everyMagicHasItsOwnArsenalText() {
         for (School s : School.values()) {
+            if (s.lostMagic) continue; // First-join menu only.
             var a = SchoolMenu.arsenal(s);
             assertFalse(a.name().isBlank() || a.collects().isBlank() || a.gives().isBlank(), s.name());
             assertTrue(a.step().equals("2.7") || a.step().equals("2.8"), s + " step " + a.step());
