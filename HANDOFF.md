@@ -18,6 +18,11 @@ Phase 2 ends with this step (Evan, Dec 10 05:15 UTC); then one release (bump mod
   - State sync `travel`, `travel_title`, `travel_drain`, `travel_cd`. Side HUD title shows the held form; the hint line shows "V: run/blink/...".
 - Movement forms work from Level 1 (Evan, Dec 10 05:37 UTC: "do what's recommended"). `TravelModes.UNLOCK_PRESTIGE` = 0 if that ever changes.
 
+## Added after Evan's picks (Dec 10 05:40-05:42 UTC)
+- 2.17 recs 1-3: level-up popup (title + chat line of stat gains, `Progression.levelUpPopup`); each role adds 40 Level 1 points (`Stats.roleBase`, `allocateFor`, `ROLE_BASE_POINTS`); K menu line and XP-bar hover show XP to the next level and next rank (state `xp_to_next`, `next_rank_level`, `xp_to_rank`).
+- Water Ride (+15% -> +40%, Dolphin's Grace) and Ice-Make: Floor (+15% -> +45%) movement forms. Evan: other magics' forms beat running but stay well below High Speed/Teleport, and not every magic gets one (now 8 do).
+- Merge: Evan said "Yes, merge PRs 71-75, release later" (card, 05:40 UTC). PR 75 holds 2.14-2.18; main is an ancestor. Remove HANDOFF.md before merging.
+
 ## Tests
 - GameTest `Step218Tests`: the rush takes several ticks, momentum after a hit, Run doubles speed and drains Mana, blink/lightning distances and cooldown, Wind/Giant/Bird forms.
 
