@@ -10,6 +10,17 @@ import java.util.HashSet;
 
 class MagicPersistenceTest {
     @Test
+    void schemaEightHasNoPendingOfferOrRaidCollection() {
+        var tag = new CompoundTag();
+        tag.putInt("ledger_schema", 8);
+        tag.putString("school", School.FIRE.id);
+        tag.putInt("jewel", 89);
+        var mage = MagicData.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow();
+        org.junit.jupiter.api.Assertions.assertEquals(MagicData.Lost.EMPTY, mage.lost());
+        assertTrue(mage.records().raids().isEmpty() && mage.school == School.FIRE && mage.jewel() == 89);
+    }
+
+    @Test
     void legacyWalletAndEnrollmentSurviveReload() {
         var legacy = new CompoundTag();
         legacy.putString("element", "FIRE");

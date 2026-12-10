@@ -46,3 +46,5 @@ Data checkpoint: all 15 Lost definitions, role weights, meals, immunity and targ
 
 b5bc7b1 contains the school data. Added all 15 enum identities, elemental vocabulary, server-side starter binding/practice guards and first-join filtering. The client receives the WIP flag when the kit catalog syncs. Next: schema 9 and the offer lifecycle.
 Correction: 4779a58 recorded the plan only; the enum and selection changes are included in this checkpoint.
+
+07a4e83 includes the enum, element and first-join changes. Added schema 9 Lost state, distinct active/pending generations, raid collection retention and a schema 8 migration fixture. Next: transactional offer handling and Character-tab actions. Base build/GameTests were started on c675860.
