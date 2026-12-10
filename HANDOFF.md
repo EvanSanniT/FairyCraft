@@ -1,0 +1,20 @@
+# Phase 3 step 3.3 — Dragon Slayers wave 1
+
+[Plan and acceptance](docs/magic/phase-3-plan.md#33-dragon-slayers-wave-1-fire-iron-sky-lightning) · [R1 move list](docs/magic/research/phase3-canon.md#r1-lost-magic-move-lists)
+
+- **Last agent:** Codex, 2026-12-10.
+- **Done:** Branched from `main` at `e6e35bf` and read the plan, R1, and visual guidance. This is the initial scope checkpoint.
+- **In progress:** Map the sixteen existing IDs to their R1 effects and the calibrated starter or pool bands.
+- **Next:** Build and checkpoint Fire, Iron, Sky, and Lightning individually. Add Roar clashes and the two original FX looks as the kits land. Add NeoForge GameTests, verify both loaders and the visual bench, then open a draft PR with the power table.
+- **Tests:** Build, JUnit, NeoForge GameTests, Fabric client and NeoForge client pending (2026-12-10).
+- **Decisions:** Use the existing calibrated bands. Implement Troia, Vernier, and defensive scales through aura behavior. Use the existing struggle system for Roars. No existing spell data is in scope.
+
+## Files and visual targets
+
+Author four move files and enable each school's roster under `data/arcaneguilds/magic/`. Add translated move names, shared behavior and combat hooks, Roar and Scales presets, and wave-one rule and GameTests. Reuse existing poses, sounds, and other spell shapes. Fire, Iron and Lightning ship the Roar cone here. Sky's Roar is a later move in R1.
+
+The visual spec calls for “two-tone cel shading, an ink outline and glow parts” and states “Heavy impacts add a hit pause, debris and a ground mark. Every cast plays a `CastPoses` pose.” Use a tight wind-up seal that opens into an outlined flaring cone with element tints and a short contact burst. For Iron Scales, adapt the Lizardman reference “scales ripple over the body” into an iron scale aura over the caster.
+
+## Verification
+
+`./gradlew build`, `./gradlew :common:test --tests '*Step30*' --tests '*Step33*'`, `./gradlew :neoforge:runGameTestServer`, and `./gradlew :fabric:runBenchClient :neoforge:runBenchClient`. CI workflow `.github/workflows/ci.yml` is authoritative. In game use `/fc balance report` and compare each new move to its inherited band.
