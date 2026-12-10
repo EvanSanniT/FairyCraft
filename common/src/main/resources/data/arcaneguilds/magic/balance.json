@@ -1,0 +1,42 @@
+{
+  "tolerance": 0.15,
+  "bands": {
+    "any.attack": {
+      "mid": 2.106382978723404
+    },
+    "any.defense": {
+      "mid": 1.9854320987654321
+    },
+    "any.transform": {
+      "mid": 2.0866666666666664
+    },
+    "form.attack": {
+      "mid": 2.1565217391304348
+    },
+    "item_epic.attack": {
+      "mid": 1.7208333333333334
+    },
+    "item_rare.attack": {
+      "mid": 1.8260869565217395
+    },
+    "item_uncommon.attack": {
+      "mid": 1.5400108695652175
+    },
+    "pool.attack": {
+      "mid": 2.171489361702128
+    },
+    "pool.defense": {
+      "mid": 1.5522222222222224
+    },
+    "starter.attack": {
+      "mid": 2.086956521739131
+    },
+    "starter.defense": {
+      "mid": 2.828571428571429
+    }
+  },
+  "ignore": [
+    "arcaneguilds:direct_line",
+    "arcaneguilds:homing_shot"
+  ]
+}

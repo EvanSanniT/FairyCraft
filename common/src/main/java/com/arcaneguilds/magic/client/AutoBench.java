@@ -86,6 +86,8 @@ final class AutoBench {
         {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.SWORD_MAGIC, "it"},
         {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.SWORD_MAGIC, "it"},
         {null, com.arcaneguilds.magic.School.ICE_MAKE, "tl"},
+        {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.ICE_MAKE, "dev"},
+        {null, com.arcaneguilds.magic.School.ICE_MAKE, "dev"},
     };
     private static String benchLoadout = "";
 
@@ -667,7 +669,15 @@ final class AutoBench {
                     : com.arcaneguilds.magic.School.DEMON;
             var row = menuStep >= base && menuStep < base + MENU_SCHOOLS.length ? MENU_SCHOOLS[menuStep - base] : null;
             benchLoadout = row != null && row.length > 2 ? (String) row[2] : "";
-            menuState(mc, benchSchool);
+            if (benchLoadout.equals("dev")) {
+                if (row[0] != null) {
+                    server(mc, "fc magic set @a ice_make");
+                    server(mc, "execute as @a run fc devmode");
+                }
+                ClientEvents.selected = 0;
+            } else {
+                menuState(mc, benchSchool);
+            }
             if (row != null && row[0] == null) {
                 // Spell HUD only, over the world, with 3 or 4 slots.
                 int scale = benchLoadout.equals("b4") ? 4 : 2;
@@ -698,10 +708,14 @@ final class AutoBench {
                 log("capturing " + menuFile(menuStep));
             }
             ledgerSetup = true;
-            ledgerWait = 6;
+            ledgerWait = benchLoadout.equals("dev") ? 30 : 6;
             return;
         }
         if (--ledgerWait > 0) return;
+        if (benchLoadout.equals("dev") && (ClientPayloads.state.getString("slot_power1").isEmpty()
+                || ClientPayloads.state.getCompound("move_power").isEmpty())) {
+            throw new IllegalStateException("Dev mode power data did not arrive from the integrated server");
+        }
         Path dir = root().resolve("menu");
         try (var image = net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
             Files.createDirectories(dir);
@@ -709,6 +723,7 @@ final class AutoBench {
         } catch (java.io.IOException e) {
             log("could not save " + menuFile(menuStep) + ": " + e);
         }
+        if (benchLoadout.equals("dev") && mc.screen == null) server(mc, "execute as @a run fc devmode");
         menuStep++;
         ledgerSetup = false;
         if (menuStep >= menuShots()) {

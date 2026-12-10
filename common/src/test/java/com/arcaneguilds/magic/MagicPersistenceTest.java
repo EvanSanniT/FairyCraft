@@ -10,6 +10,18 @@ import java.util.HashSet;
 
 class MagicPersistenceTest {
     @Test
+    void devModeDefaultsOffAndPersistsPerPlayer() {
+        var saved = new CompoundTag();
+        saved.putInt("ledger_schema", 9);
+        var mage = MagicData.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
+        org.junit.jupiter.api.Assertions.assertFalse(mage.devMode());
+        mage.setDevMode(true);
+        var encoded = MagicData.CODEC.encodeStart(NbtOps.INSTANCE, mage).getOrThrow();
+        assertTrue(MagicData.CODEC.parse(NbtOps.INSTANCE, encoded).getOrThrow().devMode());
+        org.junit.jupiter.api.Assertions.assertFalse(new MagicData().devMode());
+    }
+
+    @Test
     void schemaEightHasNoPendingOfferOrRaidCollection() {
         var tag = new CompoundTag();
         tag.putInt("ledger_schema", 8);
