@@ -528,7 +528,7 @@ final class AutoBench {
         }
         var benchMc = Minecraft.getInstance();
         long benchNow = benchMc.level == null ? 0 : benchMc.level.getGameTime();
-        ClientPayloads.setBenchDummyDps(1640, 230f, variant.equals("ts") ? benchNow + 60 : 0);
+        ClientPayloads.setBenchDummyDps(164, 23f, variant.equals("ts") ? benchNow + 60 : 0);
         // Step 2.10: a rank-B, Prestige I Demon who learned Evil Explosion and Darkness Stream; full Satan Soul
         // (V, no slot) has its own loadout. Partial Satan Soul stays a spell in slot 2.
         var formLoadouts = new net.minecraft.nbt.CompoundTag();

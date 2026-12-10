@@ -257,14 +257,16 @@ public final class ClientEvents {
         MoveDef fullForm = MagicKits.def(s.getString("in_form"));
         var titleComp = (fullForm != null ? net.minecraft.network.chat.Component.literal(
                         com.arcaneguilds.magic.FormSlots.shortName(fullForm))
+                // Practice labels come before partial Satan Soul, so a Demon try-out still says what it is.
+                : school != null && schoolTrial()
+                        ? net.minecraft.network.chat.Component.literal("Trying " + school.title().getString())
+                : school != null && loadoutTrial()
+                        ? net.minecraft.network.chat.Component.literal("Practice · " + school.title().getString())
+                // Step 2.14: a drawn Arsenal item names itself.
+                : school != null && !s.getString("item_title").isEmpty()
+                        ? net.minecraft.network.chat.Component.literal(s.getString("item_title"))
                 : inSatanSoul ? net.minecraft.network.chat.Component.literal("Satan Soul")
                 : school == null ? net.minecraft.network.chat.Component.literal("Unbound mage")
-                : !s.getString("item_title").isEmpty() && school != null
-                        ? net.minecraft.network.chat.Component.literal(s.getString("item_title"))
-                : schoolTrial()
-                        ? net.minecraft.network.chat.Component.literal("Trying " + school.title().getString())
-                : loadoutTrial()
-                        ? net.minecraft.network.chat.Component.literal("Practice · " + school.title().getString())
                         : school.title())
                 .copy().withStyle(net.minecraft.ChatFormatting.BOLD);
         String rankBadge = com.arcaneguilds.magic.progress.MageRank.formatLabel(lv, prestige);
