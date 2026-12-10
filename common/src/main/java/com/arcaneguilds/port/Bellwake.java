@@ -294,7 +294,10 @@ public final class Bellwake {
             if (team.isEmpty()) continue;
             boolean escort = job.equals("escort");
             BlockPos site = origin(g).offset(escort ? 1 : -43,1,escort ? 21 : 5);
-            if (phase.equals("outbound") && team.stream().anyMatch(p -> site.closerToCenterThan(p.position(),8))) {
+            // Spawn only once the site's entities are loaded: an actor added to a chunk that is still loading
+            // isn't visible yet (level.getEntity can't find it), which lost the warden on busy servers and in CI.
+            if (phase.equals("outbound") && sea.isPositionEntityTicking(site)
+                    && team.stream().anyMatch(p -> site.closerToCenterThan(p.position(),8))) {
                 if (!escort && sea.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) {
                     if (server.getTickCount() % 100 == 0) announce(sea,g,"The Warden needs Easy, Normal, or Hard difficulty.");
                     continue;
