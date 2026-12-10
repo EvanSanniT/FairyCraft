@@ -38,3 +38,6 @@ All in plan section 1 (Evan's decisions and Claude's choices). Original names go
 ## How to run
 
 `./gradlew build`, `./gradlew :common:test --tests '*Step31*'`, `./gradlew :neoforge:runGameTestServer`.
+
+## Current checkpoint
+Codex, Dec 10: resumed c675860. PR 77 is open; the planned base is current. Implement the school data, schema migration, offer lifecycle, Slayer passives, op commands and tests in the listed order. All runtime hooks use the existing shared mage state. Placeholder move IDs stay unplayable until their later steps.
