@@ -15,7 +15,7 @@ Phase 2 ends with this step (Evan, Dec 10 05:15 UTC); then one release (bump mod
   - Held, drain Mana each second, V again lets go: High Speed: Run (x2 speed), Wind Ride (+40% speed, Jump Boost II, Slow Falling), Animal Soul: Bird (Satan Soul's wings via `Wings.active`), Giant (Titan, 2.5x size, +25% speed, +1 step height).
   - Taps with a short cooldown: Teleport: Blink (8 blocks where you look, 4 Mana), Lightning Travel (14 blocks level, 7 Mana).
   - State sync `travel`, `travel_title`, `travel_drain`, `travel_cd`. Side HUD title shows the held form; the hint line shows "V: run/blink/...".
-- Open question on a card to Evan: unlock at Level 1 (built) or Prestige I.
+- Movement forms work from Level 1 (Evan, Dec 10 05:37 UTC: "do what's recommended"). `TravelModes.UNLOCK_PRESTIGE` = 0 if that ever changes.
 
 ## Tests
 - GameTest `Step218Tests`: the rush takes several ticks, momentum after a hit, Run doubles speed and drains Mana, blink/lightning distances and cooldown, Wind/Giant/Bird forms.

@@ -506,7 +506,8 @@ public final class ModNetwork {
         t.putString("in_form", heldForm == null ? "" : heldForm.id());
         // Step 2.18: the movement form (V) this magic has, and the one held now, for the HUD and wings.
         var travel = com.arcaneguilds.magic.TravelModes.activeMode(p);
-        var travelOwn = com.arcaneguilds.magic.TravelModes.modeFor(d.schoolId());
+        var travelOwn = com.arcaneguilds.magic.TravelModes.unlocked(p)
+                ? com.arcaneguilds.magic.TravelModes.modeFor(d.schoolId()) : null;
         t.putString("travel", travel == null ? "" : travel.kind().name().toLowerCase(java.util.Locale.ROOT));
         t.putString("travel_title", travelOwn == null ? "" : travelOwn.title());
         t.putFloat("travel_drain", travel == null ? 0f : travel.drainPerSec());

@@ -43,19 +43,26 @@ public class Step218Tests {
         p.lookAt(EntityAnchorArgument.Anchor.EYES, p.getEyePosition().add(0, 0, 10));
     }
 
+    // The "empty" test box is 5 x 4 x 8 blocks inside barriers, so runs and taps along z stop at about 7 blocks.
     @GameTest(template = "empty", batch = "step218", timeoutTicks = 80)
     public static void highSpeedRunsItsPathOverSeveralTicks(GameTestHelper h) {
         var p = mage(h, School.HIGH_SPEED, 2, 0);
         MoveDef rush = MagicKits.def("arcaneguilds:high_speed_rush");
         Vec3 start = p.position();
+        Vec3[] last = {start};
+        double[] biggestStep = {0};
+        boolean[] seenRushing = {false};
         Casting.input(p, "start2");
-        h.runAfterDelay(rush.windupTicks() + 1, () -> {
-            double early = p.position().distanceTo(start);
-            h.assertTrue(early < 8, "High Speed: Rush must not cover its whole path at once, moved " + early);
+        h.onEachTick(() -> {
+            biggestStep[0] = Math.max(biggestStep[0], p.position().distanceTo(last[0]));
+            last[0] = p.position();
+            seenRushing[0] |= Casting.rushing(p);
         });
         h.runAfterDelay(rush.windupTicks() + 14, () -> {
             double moved = p.position().distanceTo(start);
-            h.assertTrue(moved > 10, "High Speed: Rush ran the lane, moved " + moved);
+            h.assertTrue(moved > 5, "High Speed: Rush ran the lane, moved " + moved);
+            h.assertTrue(seenRushing[0] && biggestStep[0] < 2.6,
+                    "The run takes several ticks (at most 2.5 blocks a tick), biggest step " + biggestStep[0]);
             h.assertTrue(!Casting.rushing(p), "The run is over");
             h.assertTrue(p.getHealth() >= p.getMaxHealth() - .01f, "The run never hurts its caster");
             Casting.clear(p);
@@ -104,14 +111,19 @@ public class Step218Tests {
 
     @GameTest(template = "empty", batch = "step218")
     public static void teleportBlinksAndLightningTravelsAtOnce(GameTestHelper h) {
+        // Teleport blinks where you look: straight up from above the test box, so its full 8 blocks fit.
         var tp = mage(h, School.TELEPORT, 1, 0);
+        tp.teleportTo(tp.getX(), h.absolutePos(new BlockPos(1, 6, 0)).getY(), tp.getZ());
+        tp.lookAt(EntityAnchorArgument.Anchor.EYES, tp.getEyePosition().add(0, 10, 0));
+        // Lightning travels level along the ground: inside the box it reaches the far barrier at once.
         var bolt = mage(h, School.LIGHTNING, 3, 0);
         Vec3 tpStart = tp.position(), boltStart = bolt.position();
         Casting.input(tp, "exit");
         Casting.input(bolt, "exit");
         double blink = tp.position().distanceTo(tpStart), travel = bolt.position().distanceTo(boltStart);
         h.assertTrue(Math.abs(blink - 8) < 0.3, "Teleport blinks 8 blocks in one go, moved " + blink);
-        h.assertTrue(Math.abs(travel - 14) < 0.3, "Lightning travels 14 blocks in one go, moved " + travel);
+        h.assertTrue(travel > 5.5 && Math.abs(bolt.getY() - boltStart.y) < 1e-6,
+                "Lightning travels level and all at once, moved " + travel);
         h.assertTrue(PlayerStore.INSTANCE.magic(tp).mana() == 96f, "A blink costs 4 Mana");
         h.assertTrue(TravelModes.activeMode(tp) == null, "A blink is a tap, not a held form");
         Vec3 again = tp.position();

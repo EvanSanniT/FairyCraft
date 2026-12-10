@@ -15,8 +15,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Step 2.18 movement forms (Evan + Brad playtest, Dec 10: speed magics need a felt way to travel). A school with
- * no full transformation takes its movement form with V:
+ * Step 2.18 movement forms (Evan + Brad playtest, Dec 10: speed magics need a felt way to travel). They work from
+ * Level 1 (Evan, Dec 10 05:37 UTC: "do what's recommended"), unlike full transformations. A school with no full
+ * transformation takes its movement form with V:
  * <ul>
  *   <li>held forms (High Speed run, Wind ride, Animal Soul bird wings, Titan Giant) stay up while Mana lasts and
  *       drain it each second; V again lets go;</li>
@@ -52,12 +53,12 @@ public final class TravelModes {
     public static final double GIANT_SCALE = 2.5, GIANT_SPEED = 0.25, GIANT_STEP = 1.0;
 
     public static final Map<String, Mode> MODES = Map.of(
-            "high_speed", new Mode(Kind.RUN, "High Speed: Run", 4, 3, 20, 0),
-            "teleport", new Mode(Kind.BLINK, "Teleport: Blink", 4, 0, 10, 8),
-            "lightning", new Mode(Kind.BOLT, "Lightning Travel", 7, 0, 30, 14),
-            "wind", new Mode(Kind.RIDE, "Wind Ride", 4, 2.5f, 20, 0),
-            "animal_soul", new Mode(Kind.GLIDE, "Animal Soul: Bird", 4, 3, 20, 0),
-            "titan", new Mode(Kind.GIANT, "Giant", 6, 4, 20, 0));
+            "arcaneguilds:high_speed", new Mode(Kind.RUN, "High Speed: Run", 4, 3, 20, 0),
+            "arcaneguilds:teleport", new Mode(Kind.BLINK, "Teleport: Blink", 4, 0, 10, 8),
+            "arcaneguilds:lightning", new Mode(Kind.BOLT, "Lightning Travel", 7, 0, 30, 14),
+            "arcaneguilds:wind", new Mode(Kind.RIDE, "Wind Ride", 4, 2.5f, 20, 0),
+            "arcaneguilds:animal_soul", new Mode(Kind.GLIDE, "Animal Soul: Bird", 4, 3, 20, 0),
+            "arcaneguilds:titan", new Mode(Kind.GIANT, "Giant", 6, 4, 20, 0));
 
     private static final ResourceLocation SPEED_ID = com.arcaneguilds.core.ArcaneGuilds.id("travel_speed");
     private static final ResourceLocation SCALE_ID = com.arcaneguilds.core.ArcaneGuilds.id("travel_scale");
@@ -66,9 +67,17 @@ public final class TravelModes {
     private static final Map<UUID, Mode> active = new HashMap<>();
     private static final Map<UUID, Long> ready = new HashMap<>();
 
-    /** This school's movement form, or null. */
+    /** This school's movement form (by namespaced school id, e.g. {@code arcaneguilds:teleport}), or null. */
     public static Mode modeFor(String schoolId) {
         return schoolId == null ? null : MODES.get(schoolId);
+    }
+
+    /** Movement forms open at this prestige: 0, so every mage has theirs from Level 1 (Evan, Dec 10). */
+    public static final int UNLOCK_PRESTIGE = 0;
+
+    /** Whether this mage may use their movement form yet (by the saved prestige, also during a try-out). */
+    public static boolean unlocked(ServerPlayer p) {
+        return com.arcaneguilds.core.platform.PlayerStore.INSTANCE.magic(p).prestige() >= UNLOCK_PRESTIGE;
     }
 
     /** The held movement form this player is in now, or null. */
@@ -90,6 +99,10 @@ public final class TravelModes {
     public static boolean use(ServerPlayer p, MagicData d) {
         Mode m = modeFor(d.schoolId());
         if (m == null) return false;
+        if (!unlocked(p)) {
+            Casting.hintPublic(p, m.title() + " opens at Prestige I.");
+            return true;
+        }
         if (m.kind().held() && active.containsKey(p.getUUID())) {
             end(p, true);
             return true;
