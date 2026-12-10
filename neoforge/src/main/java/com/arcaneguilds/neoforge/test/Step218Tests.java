@@ -96,7 +96,8 @@ public class Step218Tests {
         Casting.input(p, "exit");
         h.assertTrue(TravelModes.isActive(p, TravelModes.Kind.RUN), "V takes High Speed: Run");
         double run = p.getAttributeValue(Attributes.MOVEMENT_SPEED);
-        h.assertTrue(run >= walk * 1.95, "Run doubles speed: " + walk + " -> " + run);
+        // Movement forms start low and grow with level (Evan, Dec 10): +30% at Level 1, twice as fast at 100.
+        h.assertTrue(Math.abs(run - walk * (1 + TravelModes.RUN_START)) < 1e-4, "Level 1 Run is +30%: " + walk + " -> " + run);
         h.runAfterDelay(40, () -> {
             h.assertTrue(d.mana() < 100 - 4 - 4, "Run drains Mana each second: " + d.mana());
             Casting.input(p, "exit");
@@ -104,8 +105,16 @@ public class Step218Tests {
             h.assertTrue(Math.abs(p.getAttributeValue(Attributes.MOVEMENT_SPEED) - walk) < 1e-6, "Speed back to normal");
             Casting.input(p, "exit");
             h.assertTrue(!TravelModes.isActive(p, TravelModes.Kind.RUN), "A short wait before running again");
-            Casting.clear(p);
-            h.succeed();
+            com.arcaneguilds.magic.progress.Progression.setLevel(p, 100);
+            double walk100 = p.getAttributeValue(Attributes.MOVEMENT_SPEED);
+            h.runAfterDelay(TravelModes.MODES.get("arcaneguilds:high_speed").cooldownTicks() + 1, () -> {
+                Casting.input(p, "exit");
+                double run100 = p.getAttributeValue(Attributes.MOVEMENT_SPEED);
+                h.assertTrue(Math.abs(run100 - walk100 * (1 + TravelModes.RUN_FULL)) < 1e-4,
+                        "Level 100 Run doubles speed: " + walk100 + " -> " + run100);
+                Casting.clear(p);
+                h.succeed();
+            });
         });
     }
 
@@ -115,21 +124,31 @@ public class Step218Tests {
         var tp = mage(h, School.TELEPORT, 1, 0);
         tp.teleportTo(tp.getX(), h.absolutePos(new BlockPos(1, 6, 0)).getY(), tp.getZ());
         tp.lookAt(EntityAnchorArgument.Anchor.EYES, tp.getEyePosition().add(0, 10, 0));
-        // Lightning travels level along the ground: inside the box it reaches the far barrier at once.
-        var bolt = mage(h, School.LIGHTNING, 3, 0);
-        Vec3 tpStart = tp.position(), boltStart = bolt.position();
+        var tp100 = mage(h, School.TELEPORT, 3, 0);
+        com.arcaneguilds.magic.progress.Progression.setLevel(tp100, 100);
+        tp100.teleportTo(tp100.getX(), h.absolutePos(new BlockPos(3, 6, 0)).getY(), tp100.getZ());
+        tp100.lookAt(EntityAnchorArgument.Anchor.EYES, tp100.getEyePosition().add(0, 10, 0));
+        // Lightning travels level along the ground (6 blocks at Level 1 fit inside the 8-long box).
+        var bolt = mage(h, School.LIGHTNING, 1, 0);
+        bolt.teleportTo(bolt.getX(), bolt.getY(), h.absolutePos(new BlockPos(1, 2, 0)).getZ() + 0.5);
+        Vec3 tpStart = tp.position(), tp100Start = tp100.position(), boltStart = bolt.position();
         Casting.input(tp, "exit");
+        Casting.input(tp100, "exit");
         Casting.input(bolt, "exit");
-        double blink = tp.position().distanceTo(tpStart), travel = bolt.position().distanceTo(boltStart);
-        h.assertTrue(Math.abs(blink - 8) < 0.3, "Teleport blinks 8 blocks in one go, moved " + blink);
-        h.assertTrue(travel > 5.5 && Math.abs(bolt.getY() - boltStart.y) < 1e-6,
-                "Lightning travels level and all at once, moved " + travel);
+        double blink = tp.position().distanceTo(tpStart), blink100 = tp100.position().distanceTo(tp100Start),
+                travel = bolt.position().distanceTo(boltStart);
+        // Movement forms start low and grow with level (Evan, Dec 10).
+        h.assertTrue(Math.abs(blink - 4) < 0.3, "A Level 1 blink goes 4 blocks in one go, moved " + blink);
+        h.assertTrue(Math.abs(blink100 - 8) < 0.3, "A Level 100 blink goes 8 blocks, moved " + blink100);
+        h.assertTrue(Math.abs(travel - 6) < 0.3 && Math.abs(bolt.getY() - boltStart.y) < 1e-6,
+                "Level 1 Lightning travels 6 blocks level and all at once, moved " + travel);
         h.assertTrue(PlayerStore.INSTANCE.magic(tp).mana() == 96f, "A blink costs 4 Mana");
         h.assertTrue(TravelModes.activeMode(tp) == null, "A blink is a tap, not a held form");
         Vec3 again = tp.position();
         Casting.input(tp, "exit");
         h.assertTrue(tp.position().distanceTo(again) < 1e-6, "Blink has a short cooldown");
         Casting.clear(tp);
+        Casting.clear(tp100);
         Casting.clear(bolt);
         h.succeed();
     }
@@ -143,8 +162,8 @@ public class Step218Tests {
         Casting.input(titan, "exit");
         Casting.input(bird, "exit");
         h.assertTrue(wind.hasEffect(MobEffects.SLOW_FALLING) && wind.hasEffect(MobEffects.JUMP), "Wind Ride lifts and floats");
-        h.assertTrue(Math.abs(titan.getAttributeValue(Attributes.SCALE) - TravelModes.GIANT_SCALE) < 1e-6,
-                "Giant grows the Titan mage: " + titan.getAttributeValue(Attributes.SCALE));
+        h.assertTrue(Math.abs(titan.getAttributeValue(Attributes.SCALE) - TravelModes.GIANT_START) < 1e-6,
+                "Level 1 Giant grows the Titan mage to 1.5x: " + titan.getAttributeValue(Attributes.SCALE));
         h.assertTrue(Wings.active(bird), "Animal Soul: Bird gives working wings");
         Casting.input(titan, "exit");
         h.assertTrue(Math.abs(titan.getAttributeValue(Attributes.SCALE) - 1.0) < 1e-6, "V again shrinks back");

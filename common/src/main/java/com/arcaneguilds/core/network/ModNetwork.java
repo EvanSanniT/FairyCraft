@@ -510,7 +510,7 @@ public final class ModNetwork {
                 ? com.arcaneguilds.magic.TravelModes.modeFor(d.schoolId()) : null;
         t.putString("travel", travel == null ? "" : travel.kind().name().toLowerCase(java.util.Locale.ROOT));
         t.putString("travel_title", travelOwn == null ? "" : travelOwn.title());
-        t.putFloat("travel_drain", travel == null ? 0f : travel.drainPerSec());
+        t.putFloat("travel_drain", travel == null ? 0f : travel.drain(com.arcaneguilds.magic.TravelModes.growth(p)));
         t.putInt("travel_cd", com.arcaneguilds.magic.TravelModes.cooldown(p));
         // Step 2.11: the full form's Mana drain per second, for the HUD's time-left bar.
         t.putFloat("form_drain", heldForm == null ? 0f
