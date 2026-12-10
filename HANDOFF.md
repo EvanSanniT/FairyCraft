@@ -35,8 +35,35 @@ A number for every move that says how strong it is for what it costs, so every P
 
 - **Done:** Merged main into the feature branch (0aed0e1). Implemented the score and tier rules (7928e8e). Added the balance data loader and band arithmetic (0877eeb). Added report, median calibration, and both operator commands (75e91ef). Calibrated 117 moves against the merged resource JSON using Java and the shared calibration method (827e67c). Added Step30RulesTest (355eb64). Added the saved operator toggle and server-synced Techniques and HUD text (8ac6e2c, protocol 15). Documented the ranges and added in-game command checks and two tooltip captures to the existing CI bench (8734dd8). Opened [draft PR #82](https://github.com/EvanSanniT/FairyCraft/pull/82), assigned EvanSanniT and included the report’s ten highest absolute deviations.
 - **In progress:** The client bench check on each loader. See the [PR checks](https://github.com/EvanSanniT/FairyCraft/pull/82/checks) for the current results.
-- **Next:** Review `menu/loadout-menu-dev-scale2.png` and `menu/loadout-hud-dev.png` in the two client artifacts. Evan reviews the draft PR. Delete this handoff only before an approved merge.
+- **Next:** the fix-up pass below (Evan picked all four). Then review `menu/loadout-menu-dev-scale2.png` and `menu/loadout-hud-dev.png` in the two client artifacts. Evan reviews the draft PR. Delete this handoff only before an approved merge.
 - **Decision:** A zero-damage utility move uses one point of effective damage for the diagnostic score so every current move has a positive score. This is a scoring input only.
+
+## Fix-up pass (Evan picked all four, Dec 10 21:15 UTC; Claude's review of PR 82)
+
+Claude's review: the code is clean, but the scores can't be trusted yet. Defensives and forms score about 0.1 against attacks, many behavior keys are ignored, item rarities come out in the wrong order, and Full Satan Soul is mislabelled. Do these on this branch, checkpoint after each, then recalibrate and update the PR body (new top 10 + band table).
+
+1. **Separate bands by kind.** `PowerScore.kind(move)`: `form` when behavior type is `arcaneguilds:form`; `defense` when the type is `wall`, `shield` or `aura`, or the move's `role` is `defensive`; otherwise `attack`. A band key is `<tier>.<kind>`, e.g. `starter.attack`, `starter.defense`, `item_rare.attack`. Calibrate a band only when it has 3 or more moves. With fewer, fall back to `any.<kind>` (the median of every move of that kind). Report, tooltip and the Step30 test all use the same lookup.
+2. **Count what the formula misses.** Look at the real JSON values first; these are starting weights, so tune them only if a result is clearly silly, and write down any change in the PR.
+   - **Attack:**
+     - Multi-hit: hits per cast = max(count,1) × max(waves,1). Use `combo_hits` if present.
+     - Damage over time: if `interval_ticks` > 0 and `duration_ticks` > 0, multiply by duration / interval, capped by `max_hits_per_target` when present.
+     - Effects in `effects`: poison or wither add 0.05 per second per level; nausea, blindness or weakness add 0.1 per second.
+     - Knockback: +0.04 per block, capped at 0.2.
+     - Pierce: +0.1.
+     - Wind-up: divide by (1 + windup_ticks / 40).
+     - `self_damage`: subtract self_damage / damage from utility.
+     - `follow_up_damage`: add it to damage.
+   - **Once per form:** a move with `required_form` and cooldown 0, like Soul Extinctor, uses the form's time at 100 Mana as its cooldown: 100 / drain_per_sec of that form. If the form has no drain, use 10 s.
+   - **Defense:** score = protect × (1 + utility) / (max(cost,1) × max(cooldown_s, 0.5)).
+     - protect = (hits × 12 if `hits` exists, else 30) × max(width, 1) / 2 × (duration_s / 2) for walls and shields.
+     - For auras and guards with cut fields: (melee_cut + projectile_cut + spell_cut + other_cut) × 100 × duration_s / 10.
+     - Add `reflect` +0.3, `thorns` +0.2 and blink or swap +0.2 to utility.
+   - **Form:** score = (1 + utility + melee_bonus + 0.3 if `wings` + 0.2 per form_only move that requires this form) × 10 / max(drain_per_sec, cost, 1).
+   - List every behavior key still unmapped in one comment in PowerScore.
+3. **Readable numbers.** Display score = raw × 20, rounded to a whole number, e.g. `Power 44 · band 37-51 (+5%)`. Store and calibrate raw scores. The CSV gets both `score` and `display` columns.
+4. **Labels.** `tier()` returns `form` for `form_only` OR behavior `full: true` (Full Satan Soul, Beast Soul full). Step30RulesTest also **warns** (doesn't fail) when the item attack bands don't rise common < uncommon < rare < epic < legendary, and prints them.
+
+Keep all 4 changes diagnostic only: no move values change in this step. Then re-run calibrate, commit balance.json, re-capture the two dev tooltip shots, and replace the PR's report table.
 
 ## Done when
 
