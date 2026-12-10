@@ -103,9 +103,9 @@ final class SpellHud {
     static final int LEVEL_FLASH_TICKS = 40;
     /** Bench only: the slot that shows the level-up flash mid-way (-1 none). */
     static int benchLevelUp = -1;
-    private static final String[] lastIds = new String[MAX];
-    private static final int[] lastLevels = new int[MAX];
-    private static final long[] levelUntil = new long[MAX];
+    private static final String[] lastIds = new String[SpellHud.MAX];
+    private static final int[] lastLevels = new int[SpellHud.MAX];
+    private static final long[] levelUntil = new long[SpellHud.MAX];
 
     /** True when the same move in slot {@code i} now shows a higher level than last frame (not on a swap). */
     static boolean levelledUp(int i, String id, int level) {
