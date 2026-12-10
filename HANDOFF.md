@@ -1,7 +1,7 @@
 # HANDOFF: Phase 3, step 3.0 Power budget tool
 
 - **Plan:** [docs/magic/phase-3-plan.md](docs/magic/phase-3-plan.md) section 4, step 3.0. Canon research: [docs/magic/research/phase3-canon.md](docs/magic/research/phase3-canon.md).
-- **Last agent:** Claude, 2026-12-10. Wrote the plan and research only; **no code yet**. Next agent: ChatGPT/Codex (Evan's choice).
+- **Last agent:** Codex, 2026-12-10.
 - **Branch:** `magic/step-3.0-power-budget`, made from `magic/phase-3-plan` (PR 77, docs). If PR 77 has merged, merge `main` into this branch first.
 
 ## Read first (and nothing else unless a sub-task names it)
@@ -31,6 +31,13 @@ A number for every move that says how strong it is for what it costs, so every P
 6. Dev tooltip (Evan picked, Dec 10): `/fc devmode` (op, per player, off by default); when on, Techniques cards and spell-bar tooltips show `Power <score> · band <lo>-<hi> (<+/-%>)`. Compute on the server, send with the existing move sync (find it with `grep -n "sync" core/network/ModNetwork.java`); bump the protocol and say so in the PR.
 7. Docs: add one paragraph to docs/magic/phase-3-plan.md step 3.0 with the calibrated band numbers.
 
+## Progress
+
+- **Done:** Merged main into the feature branch (0aed0e1). Implemented the score and tier rules in the PowerScore checkpoint.
+- **In progress:** BalanceBands and shared report rows.
+- **Next:** Bands, operator commands, calibrate real resource, JUnit rules, dev tooltips, plan and draft PR.
+- **Decision:** A zero-damage utility move uses one point of effective damage for the diagnostic score so every current move has a positive score. This is a scoring input only.
+
 ## Done when
 
 `./gradlew build` and JUnit green on CI, `/fc balance report` works in game, the dev tooltip shows scores with dev mode on, `balance.json` committed, report pasted into the PR. Then report to Evan (AGENTS.md section 7) and wait for a yes. Delete this HANDOFF.md before merge.
@@ -41,7 +48,7 @@ Each step gets its own branch `magic/step-3.N-<topic>` from `main` after the pre
 
 ## Tests
 
-None run yet (docs-only checkpoint).
+Build, JUnit, GameTests, and both client checks pending (2026-12-10).
 
 ## Decisions and open questions
 
