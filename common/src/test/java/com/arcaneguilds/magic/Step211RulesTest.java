@@ -122,7 +122,8 @@ class Step211RulesTest {
         assertEquals(ids(LoadoutRules.formSpells(c, c.move(BEAST_FULL))),
                 ids(LoadoutRules.activeInForm(c, mage(School.BEAST, 20, 1), c.move(BEAST_FULL))),
                 "Unsaved, the bar in Beast Soul is its own four spells");
-        assertEquals("resistance:120:1", c.move("arcaneguilds:beast_soul_iron_hide").behavior().text("self_effects", ""),
+        // Step 2.15 (Evan, Dec 10): defensives last 2-4 s, so Iron Hide is 3 s.
+        assertEquals("resistance:60:1", c.move("arcaneguilds:beast_soul_iron_hide").behavior().text("self_effects", ""),
                 "Iron Hide cuts damage taken");
     }
 }
