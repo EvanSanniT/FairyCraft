@@ -32,6 +32,8 @@ class Step31RulesTest {
             d.setManualStats(manual, manual ? 4 : 0);
             d.setStat(Stat.ETHERNANO, 52);
             d.earnJewel(110);
+            // setProgress stores lifetime XP clamped to the level's minimum, so compare against what the mage really has.
+            long xpBefore = d.xp();
             var stats = d.statsView();
             var records = new MagicData.Records(22, 9, 3, 1, 70, List.of("raid_one"));
             d.setRecords(records);
@@ -43,7 +45,7 @@ class Step31RulesTest {
             var back = MagicData.CODEC.parse(NbtOps.INSTANCE, MagicData.CODEC.encodeStart(NbtOps.INSTANCE, d).getOrThrow()).getOrThrow();
             assertEquals(52, back.stat(Stat.ETHERNANO));
             if (manual) assertEquals(stats, back.statsView());
-            assertEquals(70, back.level()); assertEquals(120, back.xp());
+            assertEquals(70, back.level()); assertEquals(xpBefore, back.xp());
             assertEquals(3, back.prestige()); assertEquals(110, back.jewel());
             assertEquals(records, back.records());
             assertEquals(MagicData.Collection.EMPTY, back.collection());

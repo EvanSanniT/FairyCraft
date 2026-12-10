@@ -71,7 +71,13 @@ public final class SlayerPassives {
         var def = LostMagic.rules(school);
         if (def == null) return false;
         for (String id : def.damageTags())
-            if (source.is(TagKey.create(Registries.DAMAGE_TYPE, ResourceLocation.parse(id)))) return absorb(p, def, school);
+            if (source.is(TagKey.create(Registries.DAMAGE_TYPE, ResourceLocation.parse(id)))) {
+                // The world's own element (lava, burning, lightning, frost) never hurts a Slayer and never
+                // counts toward Full: Full is counterplay against other mages' spells only (Evan, Dec 10).
+                var counter = meals(p, school);
+                feed(p, def, counter, p.server.overworld().getGameTime());
+                return true;
+            }
         return false;
     }
 

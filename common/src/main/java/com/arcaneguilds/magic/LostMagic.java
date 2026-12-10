@@ -36,7 +36,7 @@ public final class LostMagic {
         return true;
     }
 
-    static void switchSchool(MagicData d, School school) {
+    public static void switchSchool(MagicData d, School school) {
         var lost = d.lost().awakened();
         int manaPoints = d.stat(Stat.ETHERNANO);
         d.rebind(school);
