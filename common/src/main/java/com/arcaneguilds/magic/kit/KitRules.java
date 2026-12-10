@@ -43,7 +43,7 @@ public final class KitRules {
         for (int i = 0; i < ids.size(); i++) {
             MoveDef m = moves.get(ids.get(i));
             if (m == null) {
-                problems.add("starter " + ids.get(i) + " is not a known move");
+                if (!(school.wip() && school.lostMagic())) problems.add("starter " + ids.get(i) + " is not a known move");
                 continue;
             }
             int slot = i + 1;
@@ -84,7 +84,7 @@ public final class KitRules {
         for (String id : school.poolMoves()) {
             MoveDef m = moves.get(id);
             if (m == null) {
-                problems.add("pool move " + id + " is not a known move");
+                if (!(school.wip() && school.lostMagic())) problems.add("pool move " + id + " is not a known move");
                 continue;
             }
             if (!school.id().equals(m.school())) problems.add("pool move " + id + " belongs to " + m.school());

@@ -86,7 +86,19 @@ public final class KitJson {
                 growsMap(o.get("grows")),
                 arsenal(o.get("arsenal")),
                 MagicRole.of(text(o, "role", null)),
-                strings(o.get("full_forms")));
+                strings(o.get("full_forms")), o.has("wip") && o.get("wip").getAsBoolean(),
+                o.has("lost") ? lost(o.getAsJsonObject("lost")) : null);
+    }
+
+    private static LostDef lost(JsonObject o) {
+        var meal = o.getAsJsonObject("meal");
+        var immune = o.getAsJsonObject("immune");
+        var generations = new java.util.HashSet<Integer>();
+        o.getAsJsonArray("generations").forEach(g -> generations.add(g.getAsInt()));
+        return new LostDef(o.get("family").getAsString(), o.get("element").getAsString(), java.util.Set.copyOf(generations),
+                meal.get("type").getAsString(), meal.get("mana").getAsInt(), meal.get("cooldown_ticks").getAsInt(),
+                o.get("slays").getAsString(), o.get("slay_bonus").getAsDouble(), strings(immune.get("damage_tags")),
+                strings(immune.get("elements")), strings(immune.get("effects")), strings(immune.get("not_from")));
     }
 
     /**

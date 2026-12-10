@@ -1,0 +1,41 @@
+{
+  "path": "caster",
+  "lost_magic": true,
+  "wip": true,
+  "role": "attacker",
+  "starter_moves": [
+    "arcaneguilds:crash",
+    "arcaneguilds:crash_wave"
+  ],
+  "pool_moves": [
+    "arcaneguilds:crash_fist",
+    "arcaneguilds:shatter_line"
+  ],
+  "stat_weights": {
+    "strength": 0.05,
+    "health": 0.1,
+    "defense": 0.1,
+    "ethernano": 0.15,
+    "magic_power": 0.35,
+    "focus": 0.15,
+    "speed": 0.1
+  },
+  "lost": {
+    "family": "other",
+    "element": "arcane",
+    "generations": [],
+    "meal": {
+      "type": "none",
+      "mana": 0,
+      "cooldown_ticks": 600
+    },
+    "slays": "",
+    "slay_bonus": 0,
+    "immune": {
+      "damage_tags": [],
+      "elements": [],
+      "effects": [],
+      "not_from": []
+    }
+  }
+}

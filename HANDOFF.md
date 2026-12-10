@@ -41,3 +41,5 @@ All in plan section 1 (Evan's decisions and Claude's choices). Original names go
 
 ## Current checkpoint
 Codex, Dec 10: resumed c675860. PR 77 is open; the planned base is current. Implement the school data, schema migration, offer lifecycle, Slayer passives, op commands and tests in the listed order. All runtime hooks use the existing shared mage state. Placeholder move IDs stay unplayable until their later steps.
+
+Data checkpoint: all 15 Lost definitions, role weights, meals, immunity and target tags are in school JSON. Missing WIP Lost move references are deferred; slot counts and present move definitions still validate. Names for Evan before their move waves ship: the R1 originals and check-marked-as-uncertain entries (including Shadow Step, Poison Mist, God Slayer Heal, Crash Wave and Memory Copy) remain IDs only.
