@@ -79,7 +79,8 @@ public final class TravelModes {
             "arcaneguilds:animal_soul", new Mode(Kind.GLIDE, "Animal Soul: Bird", 4, 3, 20, 0, 0),
             "arcaneguilds:titan", new Mode(Kind.GIANT, "Giant", 6, 4, 20, 0, 0),
             // Evan (Dec 10 05:41 UTC): other magics' movement forms beat running but stay well below High Speed and
-            // Teleport. Ice-Make: Floor skates on a sheet of ice drawn under the feet (visual only, never terrain).
+            // Teleport. Ice-Make: Floor skates on a sheet of ice drawn under the feet (step 2.19 TravelFx; visual
+            // only, never terrain).
             "arcaneguilds:ice_make", new Mode(Kind.RUN, "Ice-Make: Floor", 4, 2.5f, 20, 0.15, 0.45),
             // Water Ride: faster on foot, and swims like a dolphin.
             "arcaneguilds:water", new Mode(Kind.SURF, "Water Ride", 4, 2.5f, 20, 0.15, 0.4));
@@ -165,7 +166,7 @@ public final class TravelModes {
             }
             d.drain(m.cost(), time);
             ready.put(p.getUUID(), time + m.cooldownTicks());
-            Casting.travelFx(p, m, from, p.position());
+            ModNetwork.broadcastTravelTap(p, look(d.schoolId(), m), from, p.position());
             ModNetwork.sync(p);
             return true;
         }
@@ -173,8 +174,7 @@ public final class TravelModes {
         active.put(p.getUUID(), m);
         lastPos.put(p.getUUID(), p.position());
         apply(p, m);
-        ModNetwork.broadcastTravel(p, m.kind().name().toLowerCase(java.util.Locale.ROOT));
-        Casting.travelFx(p, m, p.position(), p.position());
+        ModNetwork.broadcastTravel(p, look(d.schoolId(), m));
         ModNetwork.sync(p);
         return true;
     }
@@ -200,8 +200,17 @@ public final class TravelModes {
             p.addEffect(new MobEffectInstance(MobEffects.JUMP, 30, rideJump(p), false, false, true));
         }
         if (time % 10 == 0) ModNetwork.sync(p);
-        // Players who come near later still see the bird's wings.
-        if (m.kind() == Kind.GLIDE && time % 100 == 0) ModNetwork.broadcastTravel(p, "glide");
+        // Players who come near later still see the form's look (the bird's wings, the ice floor, ...).
+        if (time % 100 == 0) ModNetwork.broadcastTravel(p, look(d.schoolId(), m));
+    }
+
+    /**
+     * Step 2.19: the look a movement form draws on everyone's screen: its kind (run, blink, bolt, ride, glide,
+     * giant, surf), except Ice-Make: Floor, which runs like High Speed but draws a sheet of ice ("ice").
+     */
+    public static String look(String schoolId, Mode m) {
+        if ("arcaneguilds:ice_make".equals(schoolId)) return "ice";
+        return m.kind().name().toLowerCase(java.util.Locale.ROOT);
     }
 
     /** Lets go of a held form (V again, out of Mana, death, or leaving the magic). */

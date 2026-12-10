@@ -520,19 +520,6 @@ public final class Casting {
         return wallHit(p, a, b) != null;
     }
 
-    /**
-     * Step 2.18: movement-form effects shown to everyone near, drawn with the school's first starter: a streak for
-     * a tap (blink, lightning travel), a burst at the feet when a held form starts.
-     */
-    static void travelFx(ServerPlayer p, TravelModes.Mode mode, Vec3 from, Vec3 to) {
-        var school = MagicKits.active().schools().get(state(p).schoolId());
-        if (school == null || school.starterMoves().isEmpty()) return;
-        MoveDef look = MagicKits.def(school.starterMoves().get(0));
-        if (look == null) return;
-        if (mode.kind().held()) fx(p, look, "hit", from.add(0, .1, 0), from.add(0, 1.1, 0), 12, 1.6);
-        else fx(p, look, "strike", from.add(0, 1, 0), to.add(0, 1, 0), 10, 1);
-    }
-
     private static void fizzle(ServerPlayer p, MoveDef m) {
         long time = now(p);
         Long last = fizzled.get(p);

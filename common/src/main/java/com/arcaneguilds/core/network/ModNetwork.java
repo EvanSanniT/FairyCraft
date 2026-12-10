@@ -381,6 +381,26 @@ public final class ModNetwork {
         }
     }
 
+    /** Step 2.19: a tap movement form ({@code kind} = blink or bolt) went from {@code from} to {@code to}. */
+    public static void broadcastTravelTap(ServerPlayer p, String kind, net.minecraft.world.phys.Vec3 from,
+                                          net.minecraft.world.phys.Vec3 to) {
+        var t = new CompoundTag();
+        t.putString("phase", "travel_tap");
+        t.putInt("owner", p.getId());
+        t.putString("kind", kind);
+        t.putDouble("fx", from.x);
+        t.putDouble("fy", from.y);
+        t.putDouble("fz", from.z);
+        t.putDouble("tx", to.x);
+        t.putDouble("ty", to.y);
+        t.putDouble("tz", to.z);
+        for (var viewer : p.serverLevel().players()) {
+            if (viewer.connection == null || viewer.distanceToSqr(p) > 64 * 64
+                    || !NetworkManager.canPlayerReceive(viewer, Effect.TYPE)) continue;
+            NetworkManager.sendToPlayer(viewer, new Effect(t.copy()));
+        }
+    }
+
     public static void sendDummyDps(ServerPlayer owner, int dummyEntityId, double dps5s, float lastHit) {
         if (owner == null || owner.connection == null
                 || !NetworkManager.canPlayerReceive(owner, Effect.TYPE)) return;

@@ -57,6 +57,8 @@ public final class LedgerEffects {
 
     /** Step 2.18: shows or drops a player's feathered bird wings as their movement form starts or ends. */
     static void travel(int owner, String kind) {
+        // Step 2.19: every other held movement form draws its own look around the mage.
+        TravelFx.set(owner, kind);
         tracks.removeIf(t -> t.owner == owner && t.attachment != null && BIRD.equals(t.attachment.preset));
         var level = Minecraft.getInstance().level;
         // The carrier only fills the track: the attachment draws by its own look id. It is a move that is never a
@@ -113,6 +115,7 @@ public final class LedgerEffects {
         MagicFx.clear();
         CastFx.clear();
         guardHits.clear();
+        TravelFx.clear();
     }
 
     static void tick() {
@@ -121,9 +124,11 @@ public final class LedgerEffects {
             tracks.clear();
             MagicFx.clear();
             CastFx.clear();
+            TravelFx.clear();
             world = level;
         }
         if (level == null) return;
+        TravelFx.tick();
         long now = level.getGameTime();
         tracks.removeIf(t -> {
             boolean done = now - t.start >= t.duration;
@@ -515,7 +520,8 @@ public final class LedgerEffects {
 
     private static void drawWorld(PoseStack pose, Vec3 camera, float partial) {
         CastFx.renderOverhead(pose, camera, partial);
-        if (tracks.isEmpty() && !LookBench.active() && MagicFx.PARTICLES.live() == 0 && ImpactFx.idle() && CastFx.idle()) return;
+        if (tracks.isEmpty() && !LookBench.active() && MagicFx.PARTICLES.live() == 0 && ImpactFx.idle() && CastFx.idle()
+                && TravelFx.idle()) return;
         var mc = Minecraft.getInstance();
         var level = mc.level;
         if (level == null) return;
@@ -621,6 +627,7 @@ public final class LedgerEffects {
             }
             draw(mesh, t, progress, dir.length());
         }
+        TravelFx.render(canvas, camera, partial);
         ImpactFx.render(canvas, camera, partial);
         CastFx.render(canvas, camera, partial);
         MagicFx.render(canvas, camera, partial);
