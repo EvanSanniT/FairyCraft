@@ -30,7 +30,7 @@ public final class TravelModes {
     private TravelModes() {}
 
     public enum Kind {
-        RUN, BLINK, BOLT, RIDE, GLIDE, GIANT;
+        RUN, BLINK, BOLT, RIDE, GLIDE, GIANT, SURF;
 
         public boolean held() {
             return this != BLINK && this != BOLT;
@@ -41,8 +41,8 @@ public final class TravelModes {
      * @param cost          Mana to enter a held form, or per tap
      * @param drainPerSec   Mana a second while a held form is up, at Level 100 (more at lower levels)
      * @param cooldownTicks wait after a tap, or after letting go of a held form
-     * @param startDistance blocks a tap moves the mage at Level 1
-     * @param fullDistance  blocks a tap moves the mage at Level 100
+     * @param startDistance Level 1 power: blocks for a tap, the speed bonus for a run (RUN, SURF)
+     * @param fullDistance  Level 100 power, the same way
      */
     public record Mode(Kind kind, String title, float cost, float drainPerSec, int cooldownTicks,
                        double startDistance, double fullDistance) {
@@ -63,7 +63,7 @@ public final class TravelModes {
      */
     /** Held forms cost this much more Mana a second at Level 1. */
     public static final double DRAIN_START = 1.5;
-    /** High Speed: Run, +30% at Level 1 up to twice as fast at Level 100. */
+    /** High Speed: Run, +30% at Level 1 up to twice as fast at Level 100 (its mode's power). */
     public static final double RUN_START = 0.3, RUN_FULL = 1.0;
     /** Wind Ride: faster on foot (+15% to +40%), Jump Boost I then II from halfway, and a slow fall. */
     public static final double RIDE_START = 0.15, RIDE_FULL = 0.4;
@@ -72,12 +72,17 @@ public final class TravelModes {
             GIANT_STEP_FULL = 1.0;
 
     public static final Map<String, Mode> MODES = Map.of(
-            "arcaneguilds:high_speed", new Mode(Kind.RUN, "High Speed: Run", 4, 3, 20, 0, 0),
+            "arcaneguilds:high_speed", new Mode(Kind.RUN, "High Speed: Run", 4, 3, 20, RUN_START, RUN_FULL),
             "arcaneguilds:teleport", new Mode(Kind.BLINK, "Teleport: Blink", 4, 0, 10, 4, 8),
             "arcaneguilds:lightning", new Mode(Kind.BOLT, "Lightning Travel", 7, 0, 30, 6, 14),
             "arcaneguilds:wind", new Mode(Kind.RIDE, "Wind Ride", 4, 2.5f, 20, 0, 0),
             "arcaneguilds:animal_soul", new Mode(Kind.GLIDE, "Animal Soul: Bird", 4, 3, 20, 0, 0),
-            "arcaneguilds:titan", new Mode(Kind.GIANT, "Giant", 6, 4, 20, 0, 0));
+            "arcaneguilds:titan", new Mode(Kind.GIANT, "Giant", 6, 4, 20, 0, 0),
+            // Evan (Dec 10 05:41 UTC): other magics' movement forms beat running but stay well below High Speed and
+            // Teleport. Ice-Make: Floor skates on a sheet of ice drawn under the feet (visual only, never terrain).
+            "arcaneguilds:ice_make", new Mode(Kind.RUN, "Ice-Make: Floor", 4, 2.5f, 20, 0.15, 0.45),
+            // Water Ride: faster on foot, and swims like a dolphin.
+            "arcaneguilds:water", new Mode(Kind.SURF, "Water Ride", 4, 2.5f, 20, 0.15, 0.4));
 
     static double lerp(double start, double full, double growth) {
         return start + (full - start) * Math.clamp(growth, 0.0, 1.0);
@@ -179,6 +184,8 @@ public final class TravelModes {
             if (d.hasChosen()) Casting.hintPublic(p, "Out of Mana: " + m.title() + " ends.");
             return;
         }
+        if (m.kind() == Kind.SURF && time % 20 == 0)
+            p.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 30, 0, false, false, true));
         if (m.kind() == Kind.RIDE && time % 20 == 0) {
             p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0, false, false, true));
             p.addEffect(new MobEffectInstance(MobEffects.JUMP, 30, rideJump(p), false, false, true));
@@ -196,6 +203,7 @@ public final class TravelModes {
             p.removeEffect(MobEffects.JUMP);
         }
         if (m.kind() == Kind.GLIDE && p.isFallFlying()) p.stopFallFlying();
+        if (m.kind() == Kind.SURF) p.removeEffect(MobEffects.DOLPHINS_GRACE);
         if (cooldown) ready.put(p.getUUID(), now(p) + m.cooldownTicks());
         ModNetwork.sync(p);
     }
@@ -214,7 +222,11 @@ public final class TravelModes {
         clearModifiers(p);
         double g = growth(p);
         switch (m.kind()) {
-            case RUN -> addSpeed(p, lerp(RUN_START, RUN_FULL, g));
+            case RUN -> addSpeed(p, m.distance(g));
+            case SURF -> {
+                addSpeed(p, m.distance(g));
+                p.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 30, 0, false, false, true));
+            }
             case RIDE -> {
                 addSpeed(p, lerp(RIDE_START, RIDE_FULL, g));
                 p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0, false, false, true));

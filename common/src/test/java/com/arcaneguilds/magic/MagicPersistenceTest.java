@@ -143,8 +143,8 @@ class MagicPersistenceTest {
         s4.putInt("prestige", 0);
 
         var migrated = MagicData.CODEC.parse(NbtOps.INSTANCE, s4).getOrThrow();
-        var expected = com.arcaneguilds.magic.progress.Stats.allocateAuto(
-                50, com.arcaneguilds.magic.progress.Stats.weightsFor(School.FIRE), statsCfg);
+        var expected = com.arcaneguilds.magic.progress.Stats.allocateFor(
+                50, School.FIRE, statsCfg);
         for (var st : com.arcaneguilds.magic.progress.Stat.values()) {
             assertTrue(migrated.stat(st) == expected.get(st),
                     "Schema 4 Lv 50 migration mismatch for " + st);

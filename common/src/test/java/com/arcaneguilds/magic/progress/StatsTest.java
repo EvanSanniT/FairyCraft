@@ -65,6 +65,24 @@ class StatsTest {
     }
 
     @Test
+    void rolesStartDistinctFromLevelOne() {
+        // Step 2.17 (Evan's pick 2): each role adds its own 40 points at Level 1.
+        var cfg = StatsConfig.DEFAULT;
+        var earth = Stats.allocateFor(1, School.EARTH, cfg);
+        var highSpeed = Stats.allocateFor(1, School.HIGH_SPEED, cfg);
+        int sum = 0;
+        for (int v : earth.values()) sum += v;
+        assertEquals(Stats.BASE_POINTS + Stats.ROLE_BASE_POINTS, sum);
+        assertTrue(earth.get(Stat.HEALTH) >= highSpeed.get(Stat.HEALTH) + 25, "a tank starts with clearly more HP");
+        assertTrue(highSpeed.get(Stat.SPEED) >= earth.get(Stat.SPEED) + 25, "a speed mage starts clearly faster");
+        for (var role : com.arcaneguilds.magic.kit.MagicRole.values()) {
+            int r = 0;
+            for (int v : Stats.roleBase(role).values()) r += v;
+            assertEquals(role == com.arcaneguilds.magic.kit.MagicRole.NONE ? 0 : Stats.ROLE_BASE_POINTS, r, role.name());
+        }
+    }
+
+    @Test
     void everySchoolHasWeightsSummingToOneAndRespectingCap() {
         var catalog = MagicKits.bundled();
         for (School s : School.values()) {

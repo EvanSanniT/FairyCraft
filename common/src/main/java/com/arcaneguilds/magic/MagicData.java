@@ -320,11 +320,11 @@ public final class MagicData {
                 if (this.manualStats || !statProfile.points().isEmpty()) {
                     Stats.copyFromMap(statProfile.points(), this.stats);
                 } else if (school != null) {
-                    this.stats.putAll(Stats.allocateAuto(this.level, Stats.weightsFor(school), statsCfg));
+                    this.stats.putAll(Stats.allocateFor(this.level, school, statsCfg));
                 }
             } else if (school != null) {
                 // Schema <= 4 migration: compute allocated stats from saved level and school weights.
-                this.stats.putAll(Stats.allocateAuto(this.level, Stats.weightsFor(school), statsCfg));
+                this.stats.putAll(Stats.allocateFor(this.level, school, statsCfg));
             }
             if (school != null) {
                 this.pending = pending & focusMask();
@@ -358,7 +358,7 @@ public final class MagicData {
         loadout = Loadout.EMPTY;
         pending = focusMask();
         if (!manualStats) {
-            setStats(Stats.allocateAuto(this.level, Stats.weightsFor(choice), MagicKits.stats()), false, 0);
+            setStats(Stats.allocateFor(this.level, choice, MagicKits.stats()), false, 0);
         }
         // Step 2.17: base Ethernano raises max Mana at Level 1, so a new mage starts with a full pool.
         mana = maxMana();
@@ -497,7 +497,7 @@ public final class MagicData {
         pending = focusMask();
         moveReady.clear();
         ready = 0;
-        if (!manualStats) setStats(Stats.allocateAuto(level, Stats.weightsFor(choice), MagicKits.stats()), false, 0);
+        if (!manualStats) setStats(Stats.allocateFor(level, choice, MagicKits.stats()), false, 0);
         clampMana();
         return true;
     }

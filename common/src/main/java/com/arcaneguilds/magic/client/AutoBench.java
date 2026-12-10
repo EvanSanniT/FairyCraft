@@ -243,8 +243,8 @@ final class AutoBench {
             // Hide the bench's own chat lines so the frame shows only the HUD a player sees.
             mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
             server(mc, "gamemode survival @a");
-            var demonStats = com.arcaneguilds.magic.progress.Stats.allocateAuto(
-                    63, com.arcaneguilds.magic.progress.Stats.weightsFor(com.arcaneguilds.magic.School.DEMON),
+            var demonStats = com.arcaneguilds.magic.progress.Stats.allocateFor(
+                    63, com.arcaneguilds.magic.School.DEMON,
                     com.arcaneguilds.magic.MagicKits.stats());
             double demonHp = com.arcaneguilds.magic.progress.Stats.maxHealth(
                     true, demonStats.get(com.arcaneguilds.magic.progress.Stat.HEALTH),
@@ -451,8 +451,8 @@ final class AutoBench {
         st.putInt("level", 63);
         st.putInt("prestige", 2);
         st.putFloat("xp_frac", 0.65f);
-        var auto = com.arcaneguilds.magic.progress.Stats.allocateAuto(
-                63, com.arcaneguilds.magic.progress.Stats.weightsFor(demon), com.arcaneguilds.magic.MagicKits.stats());
+        var auto = com.arcaneguilds.magic.progress.Stats.allocateFor(
+                63, demon, com.arcaneguilds.magic.MagicKits.stats());
         var statsTag = new net.minecraft.nbt.CompoundTag();
         for (var e : auto.entrySet()) statsTag.putInt(e.getKey().id, e.getValue());
         st.put("stats", statsTag);

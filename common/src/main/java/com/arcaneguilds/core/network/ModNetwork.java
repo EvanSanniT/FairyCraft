@@ -420,6 +420,22 @@ public final class ModNetwork {
         t.putString("rank", persistent.rank().letter);
         t.putFloat("xp_frac", com.arcaneguilds.magic.progress.XpCurve.progressFraction(
                 persistent.xp(), persistent.level(), persistent.prestige(), prog));
+        // Step 2.17 (Evan's pick 3): XP still needed for the next level and for the next rank, for the K menu.
+        int maxLv = prog.maxLevel();
+        int curLv = persistent.level();
+        long curXp = persistent.xp();
+        t.putLong("xp_to_next", curLv >= maxLv ? 0L
+                : Math.max(0L, com.arcaneguilds.magic.progress.XpCurve.xpForLevel(curLv + 1, persistent.prestige(), prog) - curXp));
+        int rankLv = 0;
+        for (int lv = curLv + 1; lv <= maxLv; lv++)
+            if (com.arcaneguilds.magic.progress.MageRank.forLevel(lv) != persistent.rank()) {
+                rankLv = lv;
+                break;
+            }
+        t.putInt("next_rank_level", rankLv);
+        t.putString("next_rank", rankLv == 0 ? "" : com.arcaneguilds.magic.progress.MageRank.forLevel(rankLv).letter);
+        t.putLong("xp_to_rank", rankLv == 0 ? 0L
+                : Math.max(0L, com.arcaneguilds.magic.progress.XpCurve.xpForLevel(rankLv, persistent.prestige(), prog) - curXp));
         var statsTag = new CompoundTag();
         for (var st : com.arcaneguilds.magic.progress.Stat.values()) {
             statsTag.putInt(st.id, d.stat(st));

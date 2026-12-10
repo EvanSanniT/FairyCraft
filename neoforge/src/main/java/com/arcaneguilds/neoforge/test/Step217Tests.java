@@ -37,8 +37,9 @@ public class Step217Tests {
 
             int fastSum = 0;
             for (Stat s : Stat.values()) fastSum += fastData.stat(s);
-            h.assertTrue(fastData.level() == 1 && fastSum == Stats.BASE_POINTS,
-                    "A new mage starts with " + Stats.BASE_POINTS + " base points, got " + fastSum);
+            int expected = Stats.BASE_POINTS + Stats.ROLE_BASE_POINTS;
+            h.assertTrue(fastData.level() == 1 && fastSum == expected,
+                    "A new mage starts with " + expected + " base points (school + role), got " + fastSum);
 
             double fastBonus = Stats.speedBonus(fast);
             var mod = fast.getAttribute(Attributes.MOVEMENT_SPEED).getModifier(Power.MAGE_SPEED_ID);

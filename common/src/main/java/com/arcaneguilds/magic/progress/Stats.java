@@ -95,6 +95,40 @@ public final class Stats {
     }
 
     /**
+     * Step 2.17 (Evan's pick 2): each role starts with its own 40 extra points at Level 1 on top of the school's
+     * 80, so roles feel distinct from the first minute (tanks clearly tougher, speed mages clearly faster).
+     */
+    public static final int ROLE_BASE_POINTS = 40;
+
+    /** The role's Level 1 extra points (empty for no role); scaled down with {@link #basePoints()} in gametests. */
+    public static EnumMap<Stat, Integer> roleBase(com.arcaneguilds.magic.kit.MagicRole role) {
+        EnumMap<Stat, Integer> out = new EnumMap<>(Stat.class);
+        if (role == null) return out;
+        switch (role) {
+            case ATTACKER -> { out.put(Stat.MAGIC_POWER, 30); out.put(Stat.STRENGTH, 10); }
+            case TANK -> { out.put(Stat.HEALTH, 30); out.put(Stat.DEFENSE, 10); }
+            case SPEED -> { out.put(Stat.SPEED, 30); out.put(Stat.FOCUS, 10); }
+            case CONTROL -> { out.put(Stat.FOCUS, 30); out.put(Stat.ETHERNANO, 10); }
+            case SUPPORT -> { out.put(Stat.ETHERNANO, 30); out.put(Stat.FOCUS, 10); }
+            default -> {}
+        }
+        int base = basePoints();
+        if (base != BASE_POINTS) out.replaceAll((k, v) -> (int) Math.round(v * (double) base / BASE_POINTS));
+        return out;
+    }
+
+    /** Automatic stats for a mage of this school: the school-weighted points plus its role's Level 1 extra. */
+    public static EnumMap<Stat, Integer> allocateFor(int level, String schoolId, StatsConfig cfg) {
+        EnumMap<Stat, Integer> result = allocateAuto(level, weightsFor(schoolId), cfg);
+        roleBase(com.arcaneguilds.magic.MagicKits.role(schoolId)).forEach((k, v) -> result.merge(k, v, Integer::sum));
+        return result;
+    }
+
+    public static EnumMap<Stat, Integer> allocateFor(int level, School school, StatsConfig cfg) {
+        return school == null ? allocateAuto(level, StatWeights.BALANCED, cfg) : allocateFor(level, school.id, cfg);
+    }
+
+    /**
      * Distributes {@link #totalPoints} deterministically across the seven
      * stats according to {@code weights}, carrying fractional remainders step by step so rounding
      * is fair and monotonically non-decreasing with level.
@@ -263,7 +297,7 @@ public final class Stats {
         MagicData d = PlayerStore.INSTANCE.magic(player);
         StatsConfig cfg = config();
         if (d.hasChosen() && !d.isManualStats()) {
-            d.setStats(allocateAuto(d.level(), weightsFor(d.school), cfg), false, 0);
+            d.setStats(allocateFor(d.level(), d.school, cfg), false, 0);
         } else if (!d.hasChosen() && !d.isManualStats()) {
             d.clearStats();
         }

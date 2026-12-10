@@ -195,6 +195,9 @@ public final class PlayerMenuScreen extends Screen {
         float xpFrac = Math.clamp(s.getFloat("xp_frac"), 0f, 1f);
         g.fill(left, top + 21, left + room, top + 24, 0xffc9ad7c);
         g.fill(left, top + 21, left + (int) (room * xpFrac), top + 24, rank.color);
+        // Step 2.17 (Evan's pick 3): how far to the next level and the next rank, on the bar's hover and as a line.
+        String xpLine = xpToGo(s, lv);
+        boolean overBar = !xpLine.isEmpty() && mx >= left && mx < left + room && my >= top + 19 && my < top + 27;
         int chartR = compact || room < 230 ? 0 : 30;
         int statRoom = chartR > 0 ? room - (chartR * 2 + 26) : room;
         int colW = MenuLayout.statColumn(statRoom, 10, 40);
@@ -239,12 +242,26 @@ public final class PlayerMenuScreen extends Screen {
             g.drawString(font, MenuLayout.fit(role.edge, statRoom - 9, font::width), left + 9, y2, MUTED, false);
             y2 += 11;
         }
-        for (String line : new String[] {hp, mana, clashes}) {
+        for (String line : new String[] {hp, mana, xpLine, clashes}) {
             if (line.isEmpty() || y2 + 9 > bottom - 4) continue;
             g.drawString(font, MenuLayout.fit(line, room, font::width), left, y2, MUTED, false);
             y2 += 11;
         }
-        return tip;
+        return overBar && tip == null ? Component.literal(xpLine) : tip;
+    }
+
+    /** "766 XP to Lv 13 · Rank C at Lv 50 (12,034 XP)", or "" at the top level. */
+    static String xpToGo(net.minecraft.nbt.CompoundTag s, int lv) {
+        long next = s.getLong("xp_to_next");
+        if (next <= 0 && s.getInt("next_rank_level") <= 0) return "";
+        var fmt = java.text.NumberFormat.getIntegerInstance(java.util.Locale.ROOT);
+        String line = fmt.format(next) + " XP to Lv " + (lv + 1);
+        int rankLv = s.getInt("next_rank_level");
+        if (rankLv > lv + 1)
+            line += " · Rank " + s.getString("next_rank") + " at Lv " + rankLv + " (" + fmt.format(s.getLong("xp_to_rank")) + " XP)";
+        else if (rankLv == lv + 1)
+            line += " (Rank " + s.getString("next_rank") + ")";
+        return line;
     }
 
     // ---------------------------------------------------------------- Techniques: the loadout (step 2.6)
