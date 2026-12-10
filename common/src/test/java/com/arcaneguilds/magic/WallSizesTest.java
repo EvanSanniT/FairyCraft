@@ -17,7 +17,8 @@ import java.util.TreeSet;
 class WallSizesTest {
     private static final Set<String> WALLS = Set.of(
             "arcaneguilds:ice_make_shield", "arcaneguilds:iron_rock_wall", "arcaneguilds:solid_script_guard",
-            "arcaneguilds:dark_ecriture_reflection", "arcaneguilds:x_formation");
+            "arcaneguilds:dark_ecriture_reflection", "arcaneguilds:x_formation",
+            "arcaneguilds:wool_wall"); // step 2.14: Aries's key
 
     private static boolean isWall(MoveDef m) {
         String type = m.behavior().type();
