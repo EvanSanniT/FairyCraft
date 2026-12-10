@@ -1,0 +1,195 @@
+# Phase 3 plan: finish the magic system
+
+Status: **approved scope, ready to build** (Evan's picks, 2026-12-10). Plan page for Evan: https://claude.ai/artifact/KAxuH3tevEe2SKo98HsAue. Canon research: [research/phase3-canon.md](research/phase3-canon.md) (R1 to R5). This file is the build spec for implementing agents (ChatGPT/Codex, Gemini, Claude). Claude wrote the research and this plan; implementers build it.
+
+Phase 3 = Lost Magic, power-ups, item counts, combos and Unison Raids, balance. **Not in Phase 3:** quests and story arcs (Phase 4: Tartaros switches on the Devil Slayer), guild-job spell events (MOVE_CAST/HIT/KILL), anti-farming limits, `/fc stats`-style top/leaderboard commands, the real-server test (#22), and terraformed structures (Brad).
+
+## 0. How to work cheaply (read first, implementers)
+
+These rules exist so a step costs few tokens:
+
+1. **Read only what the step lists.** Each step names its files and one existing file to copy the pattern from. Do not read the whole repo. `Casting.java` is 2,100+ lines: `grep -n` for the method you need, then read only that range.
+2. **Data first.** Most of Phase 3 is JSON in `common/src/main/resources/data/arcaneguilds/magic/`. A new move is one JSON file copied from the named example, plus lang keys, plus one GameTest line. Do not write Java for a move unless the step says a new behavior is needed.
+3. **Tests:** add one JUnit class `Step3xRulesTest` in `common/src/test/java/com/arcaneguilds/magic/` for rules and one `Step3xTests` in `neoforge/src/main/java/com/arcaneguilds/neoforge/test/` for in-world checks. Copy the shape of `Step216RulesTest` / `Step216Tests`. Re-run only failing tests while fixing.
+4. **CI is the build truth.** Cloud sandboxes usually can't reach Maven. Push a checkpoint and read the CI result instead of fighting a local Gradle setup.
+5. **Names:** canon names marked ✓ in phase3-canon.md are cleared. Anything marked **original** or *(check)* needs Evan's OK before it ships. Collect a step's unapproved names in HANDOFF.md under "Names for Evan" and use the placeholder id until he answers. Never invent a name silently (AGENTS.md rule 5).
+6. **Looks:** new moves reuse existing fx presets with `fx.tint` (as in step 2.7). Bespoke looks are listed per step. Keep `debugQuads` banned and vanilla particles out (AGENTS.md rule 6).
+7. Follow AGENTS.md section 3a: branch `magic/step-3.N-<topic>` from `main`, `HANDOFF.md`, checkpoints, report with the section 7 template, no merge without Evan's or Brad's yes. Delete `HANDOFF.md` before merge.
+8. **No releases** until Evan says Phase 3 is ready (Evan, Dec 10). Do not bump `mod_version`. Bump the network protocol only in the PR that needs it, and say so.
+
+## 1. Decisions (Evan, 2026-12-10)
+
+| Topic | Decision |
+| --- | --- |
+| Getting Lost Magic | Found in the world only, extremely rare. Never a menu pick, rank unlock or shop item. |
+| One magic at a time | When a source is completed, the player gets an offer: **switch** their school to the Lost Magic, or **turn it down**. Never two schools. |
+| Switching | Restarts magic from the beginning: school, moves, move levels (Mastery uses), loadouts and presets, forms, Arsenal. **Kept:** character level, XP, prestige, rank, Jewel, records, and the **Ethernano (Mana) stat points**. Other auto stats re-allocate by the new school's `stat_weights`. |
+| Roster | 14: Fire, Iron, Sky, Lightning, White, Shadow, Poison Dragon Slayer; Ice Devil Slayer; Sky God, Lightning God Slayer; Crash, Memory-Make, Arc of Time, Arc of Embodiment. |
+| Dragon Slayer generations | **1st gen:** long training with a dragon (hardest), strongest moves (+10% Slayer move damage). **2nd gen:** find an extremely rare Dragon Lacrima, no dragon (shortest path). **3rd gen:** the dragon's quests, it gives you its lacrima, then you beat it in an easy duel; enters Dragon Force at rank A instead of S. Each dragon teaches only its own element. |
+| God Slayers | Rare shrines high in the sky. |
+| Devil Slayer | 1v1 against a Tartaros demon that looks like you, one rank above you. Only opens when the player reaches Tartaros in the story (Phase 4). Phase 3 builds the duel and a hook. |
+| Second Origin | A spell (Arc of Time pool move "Second Origin Release"), not a universal power-up. Arc of Time, Sky Dragon and Sky God are Support. |
+| Motion sickness | Slayers riding a boat, minecart or horse get Nausea after 3 s, then take 1 damage every 3 s after 30 s. Troia cures it for 60 s. |
+| Items | Requip 24, Guns 20, Cards 20, Celestial 12 gold + 30 silver (Common/Uncommon/Rare), souls 16 per Take Over magic. Commons and Uncommons share spells per kind; Rare 2, Epic 3, Legendary 4 own spells. |
+| Combos | Same-school chains and two-player Unison Raids are Phase 3. |
+| Releases | None until Evan says Phase 3 is ready. |
+
+Claude's choices (tell Evan, change if he objects):
+- Turning down an offer is final for that source (that dragon, shrine or tome). The offer waits in the K menu for 7 in-game days.
+- A mage who already has a Lost Magic can still switch to another one through the same offer (same restart).
+- Players with manual stats (Prestige III+) keep all their points as they are when switching; only auto stats re-allocate.
+- Switching first drops any active full form, movement form, item bar or power-up.
+- Dragon Lacrima and lost tomes are normal items: they can be traded or sold. Rarity stays because the drops are tiny.
+- Mob names say "Fire Dragon", not "Igneel" (lore text may name Igneel). Lightning God Slayer stays Tank.
+- Dragon Force: 1st and 2nd gen at rank S, 3rd gen at rank A.
+- Lost schools borrow `stat_weights` from a Phase 1 school of the same role (attacker: fire, tank: beast, speed: high_speed, control: water, support: celestial_spirit) until Evan tunes them.
+
+## 2. Code map (where things live today)
+
+| Need | File | Notes |
+| --- | --- | --- |
+| School list | `common/.../magic/School.java` (enum) + `data/arcaneguilds/magic/schools/<id>.json` | JSON already has `"lost_magic"`, parsed in `kit/KitJson.java:81` into `SchoolDef.lostMagic`. |
+| Move data | `data/arcaneguilds/magic/moves/<id>.json`, parsed by `kit/KitJson.java` into `kit/MoveDef.java` | Example to copy: `moves/beast_soul_roar.json`. |
+| Behaviors | `magic/behavior/*Behavior.java`, ids in `kit/KnownBehaviors.java` | 17 behaviors; reuse them. |
+| Validation | `kit/KitRules.java` | Starter cooldown ≤ 20, rookie damage, damage types. |
+| Elements | `kit/Elements.java` | Add `iron`, `poison`, `time` to `VALID_ELEMENTS`. |
+| Player save | `magic/MagicData.java` (`SCHEMA = 8`, `bind()` at ~353) | Records: Forms, Loadout, Collection, StatProfile. |
+| Arsenal | `kit/ArsenalEntry.java`, `magic/ArsenalRules.java`, `magic/ItemKits.java` | Item loadouts from step 2.14. |
+| Forms / movement forms | `magic/FormSlots.java`, `magic/TravelModes.java` | V key. |
+| Stats | `magic/progress/Stats.java` (`allocateFor`) | |
+| Keys | `magic/client/ClientEvents.java` | R cast, V form, K menu, G item. Phase 3 adds **H** (power-up) and **U** (Unison Raid). |
+| Menu | `magic/client/PlayerMenuScreen.java` | Tabs: Character, Techniques, Forms, Arsenal, Records. |
+| Commands | `core/command/ModCommands.java` (`/fc` at ~216; `arsenal` ~287) | Add `/fc lost ...`, `/fc powerup ...`. |
+| Registry | `core/registry/ModRegistry.java` | `dragon_lacrima` item exists (line ~84, inert). Entities: copy the `IceWallPart` pattern. |
+| Mob tags | `data/arcaneguilds/tags/entity_type/bosses.json` | Add `dragons`, `demons`, `gods`. |
+| Tests | `common/src/test/.../magic/Step216RulesTest.java`, `neoforge/.../test/Step216Tests.java` | Patterns to copy. |
+
+## 3. Data shapes (new)
+
+**School JSON** (Lost Magic): normal school fields plus
+
+```json
+"lost_magic": true,
+"lost": { "family": "dragon", "element": "fire", "generations": [1, 2, 3],
+          "meal": { "type": "fire_contact", "mana": 15, "cooldown_ticks": 600 },
+          "slays": "arcaneguilds:dragons", "slay_bonus": 0.25 }
+```
+`family`: dragon | god | devil | other. `meal.type`: fire_contact | eat_item:<item> | lightning_hit | high_open_air | darkness | none.
+
+**Lost source** `data/arcaneguilds/magic/lost_sources/<id>.json`:
+
+```json
+{ "magic": "arcaneguilds:fire_dragon_slayer", "kind": "dragon",
+  "spawn": { "where": "deep_cave", "max_y": 0, "chunk_chance": 0.00025, "one_awake_per_world": true },
+  "paths": {
+    "first_gen": { "steps": [ {"type":"train","sessions":20,"cooldown_ticks":24000} ] },
+    "third_gen": { "steps": [ {"type":"kill_tag","tag":"minecraft:skeletons","count":30},
+                              {"type":"bring_item","item":"minecraft:blaze_rod","count":16},
+                              {"type":"receive_lacrima"}, {"type":"duel","power":0.5} ] } },
+  "leaves_for_ticks": 720000 }
+```
+Step types (keep this list small, Phase 4 reuses it): `train`, `kill_tag`, `bring_item`, `survive_element` (stand in the element N seconds), `receive_lacrima`, `duel` (`power` = teacher strength vs the player), `mirror_duel` (Devil Slayer), `read_tome`.
+
+**Power-up** `data/arcaneguilds/magic/powerups/<id>.json`:
+
+```json
+{ "title": "Dragon Force", "family": "dragon", "magics": ["*dragon_slayer"],
+  "unlock": { "rank": "S", "rank_gen3": "A" }, "duration_ticks": 300,
+  "mods": { "damage": 0.30, "speed": 0.20, "cone_range": 0.50 }, "fx": { "preset": "arcaneguilds:dragon_force", "tint": "#FF7A45" } }
+```
+Dual modes use `"unlock": { "eat_magic": ["arcaneguilds:lightning_dragon_slayer", "arcaneguilds:lightning_god_slayer"] }` and `"mods": { "chain_lightning": 1 }`.
+
+**Unison Raid** `data/arcaneguilds/magic/raids/<id>.json`: `{ "title", "schools": [a, b], "behavior": {...}, "damage", "cost_each", "cooldown_ticks", "fx" }`; `raid_generic` has `"schools": ["*", "*"]`.
+
+**MagicData** → `SCHEMA = 9` (all Phase 3 fields land in step 3.1 so later steps don't bump it again), new record `Lost(String offer, long offerExpires, String source, int generation, Map<String,Integer> trialProgress, List<String> declined, List<String> powerups, String equippedPowerup, long powerupReady)`. Old saves load with `Lost.EMPTY` (add a `MagicPersistenceTest` case).
+
+## 4. Steps
+
+Every step: branch `magic/step-3.N-<topic>`, acceptance list below, GameTests, KitRules green, report, wait for a yes. Moves in each wave: 2 starters + 2 pool per magic (phase3-canon.md R1 S/P columns); L moves are Phase 4.
+
+### 3.0 Power budget tool (no gameplay change)
+- **Build:** `magic/balance/PowerScore.java`: `score = damage × targetsFactor × rangeFactor × (1 + utility) / (cost × max(cooldown_s, 0.5))`. targetsFactor = 1 + 0.15 × (max_targets − 1), capped 2.5. rangeFactor = 1 + range/40. Utility adds: stun 0.25/s, slow 0.1/s, bind 0.3/s, shield 0.02 per absorbed HP, homing 0.2, mobility 0.2, heal 0.04/HP, form_only −0.1. Bands per tier (starter, pool, late, form, item rarity) in `data/arcaneguilds/magic/balance.json`.
+- `/fc balance report` writes `run/balance-report.csv` (move, school, tier, score, band, % off).
+- **Test:** `Step30RulesTest` prints the table and **warns** (does not fail) on moves > 15% outside their band, so Phase 2 moves don't block. New Phase 3 moves must be inside their band (that check fails).
+- **Copy from:** `kit/KitRules.java` (validation shape), `ModCommands` `/fc stats` (command shape).
+
+### 3.1 Lost Magic engine
+- **Build:** 14 `School` enum entries with `Path.CASTER` and the lost flag; `SchoolMenu` and the first-join Ledger never list them. Elements `iron`, `poison`, `time`. `MagicData.Lost` + schema 9. `LostMagic.java`: `offer(player, magic, source, gen)`, `accept()` (the reset in section 1: keep level/xp/prestige/jewel/records + Ethernano points, re-allocate the rest with `Stats.allocateFor`, then set ETHERNANO back), `decline()` (final, adds to `declined`). K menu Character tab: an offer card with Switch / Turn down and a plain line "Switching restarts your magic, moves and Arsenal. You keep your level, prestige and Mana." Slayer meals (`meal` types) with 30 s cooldown and a small HUD tick. Slay bonus vs tags `dragons`, `demons`, `gods` (empty tags now). Motion sickness (section 1). Generation bonus: 1st gen +10% damage on Lost moves.
+- **Commands (op):** `/fc lost offer <player> <magic> <gen>`, `/fc lost clear <player>`.
+- **Acceptance:** accepting Fire Dragon Slayer at level 70 leaves level 70, same prestige, same Ethernano points, empty Arsenal, the 2 Fire Dragon Slayer starters; a schema 8 save loads; motion sickness hurts after 30 s in a boat and Troia (stub) clears it.
+- **Data placeholder:** each new school JSON lists its 2 starters as ids; the move files arrive in 3.3 to 3.6 (KitRules skips schools flagged `"wip": true` until then).
+
+### 3.2 Teachers and sources (no structures)
+- **Spawning (multiloader-safe, no biome modifiers):** a server task in `LostSources` runs every 6000 ticks. For each element whose teacher is not awake and not "away", it picks one random online player, a random chunk 64 to 160 blocks from them, and rolls `chunk_chance × chunks checked`. On success it searches that chunk for an existing air pocket big enough for the body (dragon 5×5×7 below y 0; sky shrine keeper: open sky above y 180 in a mountain biome) and spawns there. Teachers are persistent (never despawn) and saved in a `SavedData` (`element → awake/away, pos, awayUntil`). No blocks are placed or removed.
+- **Training (1st gen):** a session is a 2-minute trial at the dragon, once per in-game day per player: survive its breath for 60 s, then land 10 hits on its shield. 20 sessions is about 20 in-game days of play. Several players can train with the same dragon. When anyone finishes and is taught, the dragon leaves; other students keep their progress (stored per element, not per dragon) and continue with the next dragon of that element.
+- **Build:** entities `DragonTeacher` (one class, element from data; big, passive, sleeps until approached; simple cel-shaded MeshFx body from existing shapes, tinted by element), `ShrineKeeper` (sky), `MirrorDemon` (copies the player's school, loadout and stats one rank higher, capped at S with +10% stats for S players; 1v1 arena: other players and mobs inside 24 blocks can't hit either side). `LostSources.java` loads `lost_sources/*.json`, runs trial steps, tracks progress in `MagicData.Lost.trialProgress`, and calls `LostMagic.offer` at the end. Natural spawns only (spawn placement + `chunk_chance`, `one_awake_per_world` kept in a `SavedData`); **no new blocks or structures** (Brad builds lairs later). Rare loot: `dragon_lacrima_<element>` (7 variants or one item with an element component) as a 0.2% entry in ancient city and deep dark chests via loot-table injection; `lost_tome_<magic>` (4) at 0.5% in stronghold library and ancient city chests. Using a lacrima = 2nd gen offer; using a tome = `read_tome` trial.
+- **Devil Slayer:** `MirrorDemon` + `mirror_duel` step work, but the source is locked behind flag `tartaros_reached` (Phase 4 sets it). Op: `/fc lost tartaros <player>` sets it for testing.
+- **Commands (op):** `/fc teacher spawn <source>`, `/fc teacher where` (nearest awake teacher, for testing only).
+- **Acceptance:** a spawned Fire Dragon runs both paths to an offer; the 3rd gen duel is won by a level-matched player in ≤ 60 s in a GameTest bot fight; the teacher leaves after teaching and can't respawn for `leaves_for_ticks`; lacrima and tome loot entries exist and point to valid items.
+- **Brad:** tell him the spawn rules (deep caves, peaks above y 180) and the entity ids, so his lairs can place them later.
+
+### 3.3 Dragon Slayers wave 1: Fire, Iron, Sky, Lightning
+- 16 moves (4 per magic) from R1. Copy `moves/beast_soul_roar.json` for cones, the matching Phase 2 move for others. Sky's Troia also clears motion sickness. Motion sickness never triggers on the player's own movement forms or Satan Soul wings. Lightning Roar stun 0.5 s.
+- **Looks:** bespoke Roar cone shape (one preset, tinted per element) + Iron Scales aura; others reuse presets.
+- **Acceptance:** KitRules green, one GameTest per move (damage, targets, cooldown, caster unhurt), scores inside band (3.0).
+
+### 3.4 Dragon Slayers wave 2: White, Shadow, Poison
+- 12 moves. White Claw Stigma mark (new small status: +15% damage from the marker for 4 s), Poison status via vanilla Poison effect, Shadow blink reuses `blink`.
+
+### 3.5 Devil and God Slayers
+- 12 moves (Ice Devil, Sky God, Lightning God). Hook Ice Devil to the `MirrorDemon` source. Sky God Bellow heal is slow (support).
+
+### 3.6 Other Lost Magic
+- 16 moves: Crash (breaks `IceWallPart`/magic shields on hit, never blocks), Memory-Make (Memory Copy stores the last enemy move id that hit you for 10 s; next cast of Memory Copy casts it at 70% using that move's def), Arc of Time (Flash Forward, Restore: keep a 3 s ring buffer of damage taken per player in `CasterState`, Luminous Minutes, **Second Origin Release**), Arc of Embodiment (summon reuses `summon`).
+
+### 3.7 Power-up engine
+- **Build:** `PowerUps.java` loads `powerups/*.json`; H key (`ClientEvents`, `key("powerup", 72)`); one equipped in Forms tab; shared 90 s cooldown; mods applied through the same damage/speed hooks roles use (step 2.8). Data: Dragon Force, White Drive, Shadow Drive, Demonization, God's Wrath *(original name: needs OK)*. Fire Dragon King Mode = data only, `"locked": "phase4"`.
+- **Looks:** scale overlay + aura (reuse full-form layer `PlayerFormLayer`), HUD timer reuses the form timer.
+- **Acceptance:** works on top of a movement form, not stackable, cooldown shared, 3rd gen gets Dragon Force at rank A.
+
+### 3.8 Dual-element modes
+- Lightning Flame, Iron Shadow, White Shadow. Unlock when the player **is hit** by a matching Slayer move (`eat_magic` list) from another player or `MirrorDemon`/teacher; saved in `Lost.powerups`. Effects per R2.
+
+### 3.9 Items: Rare, Epic, Legendary (three sub-steps, about 200 spells)
+Rare+ counts (R3 splits) and their own spells (2/3/4 each). Existing entries count toward totals. Item spells follow step 2.14 (`form_only`, `item: true`, `form=<entry>`). Items are granted only by `/fc arsenal give` until Phase 4 adds drops.
+- **3.9a Requip, Guns, Cards:** Requip 12 entries (32 spells), Guns 10 (26), Cards 10 (26).
+- **3.9b Celestial:** 12 gold keys (9 Epic, 3 Legendary: Leo, Aquarius, Capricorn) and 8 Rare silver keys (55 spells). Keys follow the Phase 2 spirit stages (appear-strike-vanish; stays and fights at Prestige I; Star Dress at Prestige III is Phase 4 quest content).
+- **3.9c Souls:** Demon, Beast, Animal Soul Rare+ 8 each (about 63 spells, partial and full-form per the Dec 9 soul design).
+- Names: canon first (R3); collect originals for Evan in one batch per sub-step before building them. Spell numbers come from the 3.0 bands, so they don't need hand-tuning.
+
+### 3.10 Items: Common and Uncommon
+- Remaining counts. Shared spell sets: one set of 2 spells per **kind** (`"kind"` field on `ArsenalEntry`, new) reused by every C/U entry of that kind.
+- **Acceptance:** every item magic has exactly its decided count; KitRules checks counts per school (`"arsenal_target"` in school JSON).
+
+### 3.11 Chains and element reactions
+- Chain: 3 different moves of the caster's school hit within 80 ticks → the 3rd gets +25% damage and a "Chain!" callout; small counter by the spell bar.
+- Reactions: R4 table, two different allies' hits on one target within 20 ticks. Extend `Elements`.
+
+### 3.12 Unison Raids
+- U key (`key("unison", 85)`). Both players must be in the same guild (`guild/GuildData`) or the same scoreboard team (no new party system), aim within 6 blocks of each other's target point and press U within 30 ticks. Costs `cost_each` from both, cooldown 1200 ticks. Data: R4 raids. Callout with both names.
+
+### 3.13 Balance pass
+- Run `/fc balance report`, bring every move inside its band (the 3.0 warning becomes a failure), keep "nerfed moves regain power with move level" (step 2.16). Playtest checklist for Evan and Brad.
+
+### 3.14 Load test
+- GameTest with 20 fake players casting random loadout moves for 60 s: server tick p95 < 25 ms, client particle caps hold (look-update.md budget). Report numbers. Then Phase 3 is done; Evan decides on the release.
+
+## 5. Risks and how the plan handles them
+
+| Risk | Handling |
+| --- | --- |
+| Teachers so rare nobody can test them | `/fc teacher spawn`, `/fc lost offer`, `/fc lost tartaros`; spawn rolls live in data, tunable without code. |
+| A big teacher spawns inside a base | Only in an existing air pocket, never within 48 blocks of a bed, respawn anchor or guild hall. |
+| Switching wipes progress by accident | Two-step confirm on the offer card ("Switch", then "Yes, restart my magic"). |
+| Lost Magic out-classes Phase 1 schools | Every Lost move must sit inside its 3.0 band; the 1st gen +10% counts in the score. |
+| Protocol drift | Bump the protocol only in steps that add payloads (3.1 offer card, 3.7 power-up, 3.12 raid) and say so in the PR. |
+| Old saves | Schema 9 migration test in 3.1; every later step re-runs `MagicPersistenceTest`. |
+| Brad's area | No blocks or structures in Phase 3; Brad gets the entity ids and spawn rules for his lairs. |
+
+## 6. Names waiting for Evan
+
+Collected from R1 to R4 (all marked **original** or *(check)* there): Poison Mist, Shadow Step (if no canon dive name), God Slayer Heal, Black Lightning Ball, Lightning God's Armour, Crash Wave, Crash Fist, Shatter Line, Memory Copy, Memory-Make: Absolute Memory, Embodied Beast, Iron Maiden, God's Wrath, the two original dragons (Lightning, Poison), ~22 original silver keys, raid names (Fire and Ice, Water and Ice, Tidal Star, Twin Sky, Iron Flame), and original Requip/Guns/Card item names. Ask once per step, in a batch.
+
+## 7. Prompt Evan can paste
+
+> You are implementing FairyCraft Phase 3, step 3.N: <title>. Read AGENTS.md sections 2, 3 and 3a, then docs/magic/phase-3-plan.md sections 0 to 3 and the step 3.N section, then only the files that section names. Use docs/magic/research/phase3-canon.md for names. Work on branch magic/step-3.N-<topic> with HANDOFF.md and frequent pushed checkpoints. Don't merge, tag or release. Report with the AGENTS.md section 7 template.
