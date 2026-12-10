@@ -110,6 +110,12 @@ class Step30RulesTest {
         assertEquals(5, calibrated.percentOff(4.2, "any.attack"), 1e-9);
         assertTrue(band.contains(4.2));
         assertFalse(band.contains(4.7));
+        var mixed = BalanceReport.calibrate(List.of(sample("a", 1), sample("b", 2), sample("c", 3),
+                pool("p1", 50), pool("p2", 60), pool("p3", 70), pool("p4", 80)), settings);
+        assertEquals(2, mixed.band("starter.attack").mid(), 1e-9);
+        assertEquals(50, mixed.band("any.attack").mid(), 1e-9);
+        // A Lost Magic starter with no band of its own is measured against the normal starter band.
+        assertEquals(mixed.band("starter.attack").mid(), mixed.band("lost_starter", "attack").mid(), 1e-9);
         var three = BalanceReport.calibrate(List.of(sample("a", 1), sample("b", 2), sample("c", 9)), settings);
         assertEquals(2, three.band("starter.attack").mid(), 1e-9);
         assertEquals("Power 42 · band 34-46 (+5%)",
@@ -151,6 +157,10 @@ class Step30RulesTest {
                 return school.has("phase") ? school.get("phase").getAsInt() : 0;
             }
         }
+    }
+
+    private static BalanceReport.Row pool(String name, double score) {
+        return new BalanceReport.Row("arcaneguilds:" + name, "arcaneguilds:test", "pool", "attack", score, null);
     }
 
     private static BalanceReport.Row sample(String name, double score) {
