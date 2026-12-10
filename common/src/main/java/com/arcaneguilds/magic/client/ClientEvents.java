@@ -185,6 +185,13 @@ public final class ClientEvents {
         com.mojang.blaze3d.systems.RenderSystem.disableBlend();
     }
 
+    /** Step 2.14: true when the mage holds Arsenal items with spells (their loadouts come with the state). */
+    static boolean hasItems(net.minecraft.nbt.CompoundTag s) {
+        var per = s.getCompound("loadout").getCompound("forms");
+        for (String k : per.getAllKeys()) if (per.getCompound(k).getBoolean("item")) return true;
+        return false;
+    }
+
     /** Step 2.13: an unbound mage trying a school in the practice arena. */
     static boolean schoolTrial() {
         var s = ClientPayloads.state;
@@ -249,6 +256,8 @@ public final class ClientEvents {
                             .append(" [").append(glyph(CAST)).append("]");
             }
             if (line.length() > 0 && slotCount() > 1) line.append("  ·  Shift+Scroll");
+            // Step 2.14 (Evan's pick 4): with items on the shelf, say which key draws them.
+            if (line.length() > 0 && hasItems(s)) line.append("  ·  ").append(glyph(ITEM)).append(": items");
             if (line.length() > 0) action = line.toString();
         }
         int cd = Math.max(cds[0], cds[1]);
@@ -274,10 +283,16 @@ public final class ClientEvents {
         // Step 2.13: in the practice arena the Jewel line shows the dummy's damage readout instead, and the
         // last line says how to finish (an unbound mage has no rank, Jewel or XP worth showing yet).
         boolean trial = school != null && s.getBoolean("practice");
+        if (!s.getBoolean("practice") && !AutoBench.running()) ClientPayloads.resetBestDummyDps();
         var dps = trial ? ClientPayloads.dummyDps(mc.level.getGameTime()) : null;
+        double best = ClientPayloads.bestDummyDps();
+        // Step 2.14 (Evan's pick 2): the dummy line also keeps this session's best DPS.
         if (trial)
-            jewelText = dps == null ? "Hit the dummy to test damage"
-                    : "Dummy: " + com.arcaneguilds.magic.Power.shown(dps.dps()) + " DPS · last "
+            jewelText = dps == null
+                    ? (best > 0 ? "Best " + com.arcaneguilds.magic.Power.shown(best) + " DPS · hit the dummy"
+                            : "Hit the dummy to test damage")
+                    : "DPS " + com.arcaneguilds.magic.Power.shown(dps.dps()) + " · best "
+                            + com.arcaneguilds.magic.Power.shown(best) + " · last "
                             + com.arcaneguilds.magic.Power.shown(dps.lastHit());
         String trialHint = !trial ? ""
                 : schoolTrial() ? "Bind or end: Ledger [" + glyph(LEDGER) + "]"

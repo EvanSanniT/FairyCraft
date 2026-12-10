@@ -9,10 +9,16 @@ import java.util.Locale;
  * magic's own step (2.8 keys and armours); 2.7 builds the shelf, rarity and capacity.
  */
 public record ArsenalEntry(String id, String title, Rarity rarity, String source, String form, List<String> moves,
-                           String fullForm, List<String> fullMoves, String sourceMob) {
+                           String fullForm, List<String> fullMoves, String sourceMob, String icon) {
     /** Step 2.7 shape: a shelf entry with no moves. */
     public ArsenalEntry(String id, String title, Rarity rarity, String source) {
-        this(id, title, rarity, source, "", List.of(), "", List.of(), "");
+        this(id, title, rarity, source, "", List.of(), "", List.of(), "", "");
+    }
+
+    /** Step 2.9 shape: no shelf picture. */
+    public ArsenalEntry(String id, String title, Rarity rarity, String source, String form, List<String> moves,
+                        String fullForm, List<String> fullMoves, String sourceMob) {
+        this(id, title, rarity, source, form, moves, fullForm, fullMoves, sourceMob, "");
     }
 
     /** Step 2.9: true when owning this entry teaches moves or a form (a Take Over soul, a card, a weapon). */
@@ -53,5 +59,7 @@ public record ArsenalEntry(String id, String title, Rarity rarity, String source
         fullForm = fullForm == null ? "" : fullForm;
         fullMoves = fullMoves == null ? List.of() : List.copyOf(fullMoves);
         sourceMob = sourceMob == null ? "" : sourceMob;
+        // Step 2.14 (Evan's pick 3): "icon" is an item id drawn on the Arsenal shelf in place of initials.
+        icon = icon == null ? "" : icon;
     }
 }

@@ -855,10 +855,20 @@ public final class PlayerMenuScreen extends Screen {
             if (e != null) {
                 g.fill(sx, sy, sx + size, sy + size, e.rarity().color);
                 g.fill(sx + 2, sy + 2, sx + size - 2, sy + size - 2, hover ? 0xffffebbc : 0xfff4e4c2);
-                String initials = initials(e.title());
-                g.drawString(font, initials, sx + (size - font.width(initials)) / 2, sy + (size - 8) / 2, INK, false);
+                var icon = shelfIcon(e);
+                if (!icon.isEmpty()) g.renderItem(icon, sx + (size - 16) / 2, sy + (size - 16) / 2);
+                else {
+                    String initials = initials(e.title());
+                    g.drawString(font, initials, sx + (size - font.width(initials)) / 2, sy + (size - 8) / 2, INK, false);
+                }
+                // Step 2.14: an item with spells says which, and how to draw it.
+                var spells = com.arcaneguilds.magic.ItemKits.spells(MagicKits.active(), e);
+                if (!spells.isEmpty()) g.fill(sx + size - 5, sy + 1, sx + size - 1, sy + 5, accent);
                 if (hover) tip = Component.literal(e.title() + " · " + e.rarity().label
-                        + (e.source().isEmpty() ? "" : " · " + e.source()));
+                        + (e.source().isEmpty() ? "" : " · " + e.source())
+                        + (spells.isEmpty() ? "" : " · Spells: " + String.join(", ",
+                                spells.stream().map(PlayerMenuScreen::name).toList())
+                                + " · Draw it with " + ClientEvents.glyph(ClientEvents.ITEM)));
             } else if (i < capacity) {
                 g.fill(sx, sy, sx + size, sy + size, FRAME);
                 g.fill(sx + 1, sy + 1, sx + size - 1, sy + size - 1, 0xffe9d3a6);
@@ -884,7 +894,14 @@ public final class PlayerMenuScreen extends Screen {
             lx += 9 + lw + 8;
         }
         cy += 12;
+        boolean anyItem = false;
+        if (def != null) for (String id : ids) {
+            var e = def.arsenalEntry(id);
+            if (e != null && !com.arcaneguilds.magic.ItemKits.spells(MagicKits.active(), e).isEmpty()) anyItem = true;
+        }
         String when = ids.isEmpty() ? "Nothing collected yet. Where entries come from arrives with the content phase."
+                : anyItem ? "Marked items carry their own spells: press " + ClientEvents.glyph(ClientEvents.ITEM)
+                        + " to draw one, and set its loadout in Techniques."
                 : "Entries are collected for now; what each one does in a fight comes in a later step.";
         for (String line : MenuLayout.wrap(when, room, font::width)) {
             if (cy + 9 > bottom - 4) break;
@@ -892,6 +909,15 @@ public final class PlayerMenuScreen extends Screen {
             cy += 10;
         }
         return tip;
+    }
+
+    /** Step 2.14 (Evan's pick 3): the item an Arsenal entry shows on the shelf, or empty for initials. */
+    private static net.minecraft.world.item.ItemStack shelfIcon(com.arcaneguilds.magic.kit.ArsenalEntry e) {
+        if (e.icon().isEmpty()) return net.minecraft.world.item.ItemStack.EMPTY;
+        var id = net.minecraft.resources.ResourceLocation.tryParse(e.icon());
+        if (id == null || !net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(id))
+            return net.minecraft.world.item.ItemStack.EMPTY;
+        return new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id));
     }
 
     /** "Snow Tiger" -> "ST", "Ape" -> "Ap". */

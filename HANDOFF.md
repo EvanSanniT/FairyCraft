@@ -18,10 +18,13 @@ Every item a Holder magic collects (Requip armours and weapons, Guns guns, Card 
   - Card: The Lovers Card (Lovers) and Lightning Card (Summon Lightning, Card Storm).
   - Celestial: Leo's Key (Regulus Impact, Lion Brilliance) and Aries's Key (Wool Bomb, Wool Wall).
 
+- Evan's picks after 2.13 (Dec 10 03:02 UTC, "1 2 3 4"): 2 = dummy best DPS this practice session (`ClientPayloads.bestDummyDps`, HUD line "DPS · best · last"); 3 = item pictures on the Arsenal shelf (`ArsenalEntry.icon`, synced in the catalog NBT; a corner mark plus a tooltip listing the item's spells); 4 = "G: items" in the HUD action line when you hold items. Pick 1 (own looks for form and item spells) = step 2.15.
+- Release note: new intents ("item") and a new key mean the next release should bump BuildCheck.PROTOCOL (11 -> 12).
+
 ## Tests
 - JUnit `Step214RulesTest`. Counts updated to 102 -> 117 moves and 8 -> 23 form-only spells (15 item spells).
 - GameTest `Step214Tests.drawingAnItemSwapsTheBarAndCasts`.
-- Bench: `loadout-hud-it` and `loadout-menu-it-scale2`.
+- Bench: `loadout-hud-it`, `loadout-menu-it-scale2` and `arsenal-menu-it-scale2`.
 
 ## Next
 - CI green, screenshots, PR (base main once 2.13 merges), merge card, numbered recommendations.

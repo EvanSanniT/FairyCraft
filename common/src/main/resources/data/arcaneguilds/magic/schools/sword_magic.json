@@ -28,13 +28,15 @@
       "id": "arcaneguilds:armor_heavens_wheel",
       "title": "Heaven's Wheel Armor",
       "rarity": "rare",
-      "source": "Erza's armour of a hundred blades"
+      "source": "Erza's armour of a hundred blades",
+      "icon": "arcaneguilds:heavens_wheel_blade"
     },
     {
       "id": "arcaneguilds:armor_morning_star",
       "title": "Morning Star Armor",
       "rarity": "epic",
-      "source": "Erza's armour of light"
+      "source": "Erza's armour of light",
+      "icon": "minecraft:golden_chestplate"
     }
   ]
 }

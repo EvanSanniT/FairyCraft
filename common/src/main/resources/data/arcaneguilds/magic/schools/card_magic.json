@@ -28,13 +28,15 @@
       "id": "arcaneguilds:card_the_lovers",
       "title": "The Lovers Card",
       "rarity": "rare",
-      "source": "Cana's binding card"
+      "source": "Cana's binding card",
+      "icon": "arcaneguilds:cana_magic_deck"
     },
     {
       "id": "arcaneguilds:card_lightning",
       "title": "Lightning Card",
       "rarity": "uncommon",
-      "source": "Cana's thunder card"
+      "source": "Cana's thunder card",
+      "icon": "arcaneguilds:cana_magic_deck"
     }
   ]
 }

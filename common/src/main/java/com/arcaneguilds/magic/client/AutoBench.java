@@ -84,6 +84,7 @@ final class AutoBench {
         // Step 2.14: Requip with Heaven's Wheel Armor drawn (HUD) and its own loadout in the Techniques tab.
         {null, com.arcaneguilds.magic.School.SWORD_MAGIC, "it"},
         {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.SWORD_MAGIC, "it"},
+        {PlayerMenuScreen.Tab.ARSENAL, com.arcaneguilds.magic.School.SWORD_MAGIC, "it"},
         {null, com.arcaneguilds.magic.School.ICE_MAKE, "tl"},
     };
     private static String benchLoadout = "";
@@ -622,6 +623,10 @@ final class AutoBench {
         if (school == com.arcaneguilds.magic.School.ICE_MAKE) {
             entries.add("arcaneguilds:creature_snow_tiger");
             if (variant.startsWith("b")) entries.add("arcaneguilds:creature_ape");
+        }
+        if (variant.equals("it")) { // step 2.14: two Requip armours with their own spells, shown with pictures
+            entries.add("arcaneguilds:armor_heavens_wheel");
+            entries.add("arcaneguilds:armor_morning_star");
         }
         ars.put("entries", strings(entries));
         st.put("arsenal", ars);

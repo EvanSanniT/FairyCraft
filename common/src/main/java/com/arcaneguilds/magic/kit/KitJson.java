@@ -102,7 +102,7 @@ public final class KitJson {
             out.add(new ArsenalEntry(text(o, "id", null), text(o, "title", null),
                     ArsenalEntry.Rarity.parse(text(o, "rarity", "common")), text(o, "source", ""),
                     text(o, "form", ""), strings(o.get("moves")), text(o, "full_form", ""),
-                    strings(o.get("full_moves")), text(o, "source_mob", "")));
+                    strings(o.get("full_moves")), text(o, "source_mob", ""), text(o, "icon", "")));
         }
         return out;
     }
