@@ -1,6 +1,6 @@
 # FairyCraft releases
 
-**Latest: [0.8.6](0.8.6/)** · Minecraft 1.21.1 · NeoForge or Fabric
+**Latest: [0.8.7](0.8.7/)** · Minecraft 1.21.1 · NeoForge or Fabric
 
 ## Which file do I want?
 
@@ -19,6 +19,7 @@ The CurseForge and server ZIPs already include the libraries the mod needs: Arch
 
 | Version | Loaders | Folder |
 | --- | --- | --- |
+| 0.8.7 | NeoForge, Fabric | [0.8.7/](0.8.7/) |
 | 0.8.6 | NeoForge, Fabric | [0.8.6/](0.8.6/) |
 | 0.8.5 | NeoForge, Fabric | [0.8.5/](0.8.5/) |
 | 0.8.4 | NeoForge, Fabric | [0.8.4/](0.8.4/) |
