@@ -42,8 +42,9 @@ public class Step33Tests {
 
     private static Creeper foe(GameTestHelper h, int x, int z) {
         var foe = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(x, COMBAT_Y, z));
-        foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
-        foe.setHealth(100);
+        // Non-boss monsters take ten times base spell damage. Keep the witness alive for effects.
+        foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500);
+        foe.setHealth(foe.getMaxHealth());
         foe.setNoGravity(true);
         return foe;
     }
