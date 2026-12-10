@@ -251,7 +251,7 @@ Rare+ counts (R3 splits) and their own spells (2/3/4 each). Existing entries cou
 
 ## 6. Names waiting for Evan
 
-Collected from R1 to R4 (all marked **original** or *(check)* there): the 7 memento item names, the rumour lines, Fire God's Scythe and Fire God's Explosive Flame (the wiki says these are fan names), Poison Mist, Shadow Step (if no canon dive name), God Slayer Heal, Black Lightning Ball, Lightning God's Armour, Crash Wave, Crash Fist, Shatter Line, Memory Copy, Memory-Make: Absolute Memory, Embodied Beast, Iron Maiden, God's Wrath, the two original dragons (Lightning, Poison), ~22 original silver keys, raid names (Fire and Ice, Water and Ice, Tidal Star, Twin Sky, Iron Flame), and original Requip/Guns/Card item names; for 3.8b "Weapon Arts", "Requip Strike" and the six default arts (Dash-Slash, Lunge, Cleave, Slam, Fan Shot, Charged Shot). Ask once per step, in a batch.
+Collected from R1 to R4 (all marked **original** or *(check)* there): the 7 memento item names, the rumour lines, Fire God's Scythe and Fire God's Explosive Flame (the wiki says these are fan names), Poison Mist, Shadow Step (if no canon dive name), God Slayer Heal, Black Lightning Ball, Lightning God's Armour, Crash Wave, Crash Fist, Shatter Line, Memory Copy, Memory-Make: Absolute Memory, Embodied Beast, Iron Maiden, God's Wrath, the two original dragons (Lightning, Poison), ~22 original silver keys, raid names (Fire and Ice, Water and Ice, Tidal Star, Twin Sky, Iron Flame), and original Requip/Guns/Card item names. Approved (Evan, Dec 10): 3.8b names "Weapon Arts", "Requip Strike" and the six default arts (Dash-Slash, Lunge, Cleave, Slam, Fan Shot, Charged Shot). Ask once per step, in a batch.
 
 ## 7. Prompt Evan can paste
 
