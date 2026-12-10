@@ -3,7 +3,7 @@
 - **Model:** GPT-6.2 Astra (Evan, Dec 10).
 - **Plan:** [docs/magic/phase-3-plan.md](docs/magic/phase-3-plan.md) sections 0-3 and step 3.2. Names: [docs/magic/research/phase3-canon.md](docs/magic/research/phase3-canon.md) R5 and the dragon table.
 - **Last agent:** Claude, 2026-12-10 (building 3.2 itself; Codex ran out of tokens).
-- **Progress:** Part A done (checkpoint 1). Part B code written in checkpoint 2 (Claude): `LostSources` (data + trial engine), `LostTeacher` (one entity class, 3 types), `TeacherSpawns` (spawn task + SavedData + rumours), `LostItem` (7 lacrima, 4 tomes, 11 memento scarves), `LostHooks` (wiring + loot), `TeacherFx` (bodies, lair marks, fly-off streak), `/fc teacher spawn|where|rumour`, `/fc lost tartaros`, 15 `lost_sources/*.json`, `Step32RulesTest`, `Step32Tests`. Needs CI; then PR + report. Original names (scarves, rumour lines, teacher names) need Evan's OK.
+- **Progress:** DONE (Claude). Part A + Part B built; CI build, JUnit and all 171 GameTests green on f03a93e (incl. 3 Step32 tests and the fixed 3.1 tests). PR open against the 3.1 branch; waiting for Evan's review and his OK on the original names (scarves, rumour lines, teacher names). Next step in the run order: 3.0 power budget (GPT-6.2 Sol, Medium).
 - **Branch:** `magic/step-3.2-teachers`, from `magic/step-3.1-lost-engine` (PR 78, not merged yet). When PR 78 merges, merge its base into this branch.
 
 ## Read first (only these)
