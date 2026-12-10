@@ -11,6 +11,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 
 /**
  * The spell HUD right of the hotbar (2-4 slots, step 2.6), reading slot MoveDefs from {@link com.arcaneguilds.magic.MagicKits}.
@@ -104,6 +105,11 @@ final class SpellHud {
         int tagY = y0 - (framed ? 28 : 19);
         for (int i = 0; i < n; i++)
             if (slots[i] != null && now < levelUntil[i]) levelFlash(g, flashX[i], flashY[i], tagY, levelUntil[i] - now);
+        int selected = ClientEvents.selected;
+        if (mc.screen == null && selected >= 0 && selected < n && slots[selected] != null) {
+            String tip = ClientPayloads.state.getString("slot_power" + (selected + 1));
+            if (!tip.isEmpty()) g.renderTooltip(mc.font, Component.literal(tip), flashX[selected], tagY - 18);
+        }
     }
 
     // ---------------------------------------------------------------- step 2.12: level-up flash

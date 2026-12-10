@@ -437,6 +437,15 @@ public final class ModCommands {
                                                 + " (level and records kept)"), true);
                                 return 1;
                             })))))
+            .then(Commands.literal("devmode").executes(c -> {
+                var player = c.getSource().getPlayerOrException();
+                var data = PlayerStore.INSTANCE.magic(player);
+                boolean enabled = !data.devMode();
+                data.setDevMode(enabled);
+                ModNetwork.sync(player);
+                c.getSource().sendSuccess(() -> Component.literal("Dev mode " + (enabled ? "on" : "off")), false);
+                return 1;
+            }))
             .then(Commands.literal("balance")
                 .then(Commands.literal("report").executes(c -> balanceCommand(c.getSource(), false)))
                 .then(Commands.literal("calibrate").executes(c -> balanceCommand(c.getSource(), true))))

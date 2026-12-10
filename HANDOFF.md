@@ -33,9 +33,9 @@ A number for every move that says how strong it is for what it costs, so every P
 
 ## Progress
 
-- **Done:** Merged main into the feature branch (0aed0e1). Implemented the score and tier rules (7928e8e). Added the balance data loader and band arithmetic (0877eeb). Added report, median calibration, and both operator commands (75e91ef). Calibrated 117 moves against the merged resource JSON using Java and the shared calibration method (827e67c). Added Step30RulesTest in this checkpoint.
-- **In progress:** Add persistent dev mode, move-sync data, and tooltip rendering.
-- **Next:** Dev tooltips, plan and draft PR.
+- **Done:** Merged main into the feature branch (0aed0e1). Implemented the score and tier rules (7928e8e). Added the balance data loader and band arithmetic (0877eeb). Added report, median calibration, and both operator commands (75e91ef). Calibrated 117 moves against the merged resource JSON using Java and the shared calibration method (827e67c). Added Step30RulesTest (355eb64). Added the saved operator toggle and server-synced Techniques and HUD text. Protocol is now 15.
+- **In progress:** Validate the complete change on both loaders.
+- **Next:** Document calibrated ranges, open and assign the draft PR, and verify the CI jobs.
 - **Decision:** A zero-damage utility move uses one point of effective damage for the diagnostic score so every current move has a positive score. This is a scoring input only.
 
 ## Done when

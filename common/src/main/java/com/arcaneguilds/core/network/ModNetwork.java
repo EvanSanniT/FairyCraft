@@ -5,7 +5,11 @@ import com.arcaneguilds.core.config.ServerSettings;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.core.registry.ModRegistry;
 import com.arcaneguilds.magic.*;
+import com.arcaneguilds.magic.balance.BalanceReport;
+import com.arcaneguilds.magic.balance.PowerScore;
 import com.arcaneguilds.magic.client.ClientPayloads;
+import com.arcaneguilds.magic.kit.KitCatalog;
+import com.arcaneguilds.magic.kit.MoveDef;
 
 import dev.architectury.networking.NetworkManager;
 import dev.architectury.platform.Platform;
@@ -436,9 +440,23 @@ public final class ModNetwork {
         return tag;
     }
 
+    private static String powerTooltip(KitCatalog catalog, MoveDef move, String contextId) {
+        var school = catalog.schools().get(move.school());
+        var item = school == null ? null : school.arsenal().stream()
+                .filter(entry -> BalanceReport.itemMove(move, entry))
+                .filter(entry -> entry.id().equals(contextId) || entry.form().equals(contextId)
+                        || entry.fullForm().equals(contextId))
+                .findFirst().orElse(null);
+        if (item == null && school != null) {
+            item = school.arsenal().stream().filter(entry -> BalanceReport.itemMove(move, entry)).findFirst().orElse(null);
+        }
+        return BalanceReport.row(move, PowerScore.tier(move, school, item), MagicKits.balanceBands()).tooltip();
+    }
+
     private static void send(ServerPlayer p, boolean open, boolean reply) {
         if (p.connection == null || !NetworkManager.canPlayerReceive(p, State.TYPE)) return;
         var persistent = PlayerStore.INSTANCE.magic(p);
+        boolean devMode = persistent.devMode() && p.hasPermissions(2);
         var d = Casting.state(p);
         var t = new CompoundTag();
         t.putString("school", d.schoolId());
@@ -509,8 +527,13 @@ public final class ModNetwork {
         var loadoutTag = new CompoundTag();
         loadoutTag.put("active", ids(com.arcaneguilds.magic.LoadoutRules.active(catalog, persistent).stream()
                 .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
-        loadoutTag.put("known", ids(com.arcaneguilds.magic.LoadoutRules.known(catalog, persistent).stream()
-                .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
+        var known = com.arcaneguilds.magic.LoadoutRules.known(catalog, persistent);
+        loadoutTag.put("known", ids(known.stream().map(MoveDef::id).toList()));
+        if (devMode) {
+            var power = new CompoundTag();
+            for (var move : known) power.putString(move.id(), powerTooltip(catalog, move, ""));
+            t.put("move_power", power);
+        }
         var presetsTag = new net.minecraft.nbt.ListTag();
         for (var preset : persistent.loadout().presets()) presetsTag.add(ids(preset));
         loadoutTag.put("presets", presetsTag);
@@ -522,8 +545,13 @@ public final class ModNetwork {
             var ft = new CompoundTag();
             ft.put("active", ids(com.arcaneguilds.magic.LoadoutRules.activeInForm(catalog, persistent, form).stream()
                     .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
-            ft.put("choices", ids(com.arcaneguilds.magic.LoadoutRules.formChoices(catalog, persistent, form).stream()
-                    .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
+            var choices = com.arcaneguilds.magic.LoadoutRules.formChoices(catalog, persistent, form);
+            ft.put("choices", ids(choices.stream().map(MoveDef::id).toList()));
+            if (devMode) {
+                var power = new CompoundTag();
+                for (var move : choices) power.putString(move.id(), powerTooltip(catalog, move, form.id()));
+                ft.put("move_power", power);
+            }
             formLoadouts.put(form.id(), ft);
         }
         // Step 2.14: each Arsenal item with spells has its own loadout too, in the same map (keyed by entry id).
@@ -531,8 +559,13 @@ public final class ModNetwork {
             var it = new CompoundTag();
             it.put("active", ids(com.arcaneguilds.magic.ItemKits.active(catalog, persistent, item).stream()
                     .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
-            it.put("choices", ids(com.arcaneguilds.magic.ItemKits.choices(catalog, persistent, item).stream()
-                    .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
+            var choices = com.arcaneguilds.magic.ItemKits.choices(catalog, persistent, item);
+            it.put("choices", ids(choices.stream().map(MoveDef::id).toList()));
+            if (devMode) {
+                var power = new CompoundTag();
+                for (var move : choices) power.putString(move.id(), powerTooltip(catalog, move, item.id()));
+                it.put("move_power", power);
+            }
             it.putString("title", item.title());
             it.putBoolean("item", true);
             formLoadouts.put(item.id(), it);
@@ -577,6 +610,10 @@ public final class ModNetwork {
             var m = Casting.slotDef(p, d, slot);
             if (m == null || slot == 2 && m.equals(first)) continue;
             t.putString("slot" + slot, m.id());
+            if (devMode) {
+                String context = heldForm != null ? heldForm.id() : drawn != null ? drawn.id() : "";
+                t.putString("slot_power" + slot, powerTooltip(catalog, m, context));
+            }
             t.putInt("cost" + slot, com.arcaneguilds.magic.progress.Mastery.cost(d, m));
             t.putInt("lvl" + slot, com.arcaneguilds.magic.progress.Mastery.level(persistent, m));
             t.putInt("cd" + slot, (int) Math.clamp(d.readyAt(m) - time, 0L, 6000L));

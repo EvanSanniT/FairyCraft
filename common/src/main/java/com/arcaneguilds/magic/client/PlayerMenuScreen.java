@@ -598,7 +598,8 @@ public final class PlayerMenuScreen extends Screen {
             MoveDef km = MagicKits.def(id);
             if (km != null && !FormSlots.isFullForm(km)) cardIds.add(id);
         }
-        int cols = compact ? 1 : 2, cgap = 6, ch = 24;
+        var powerLines = (editing == null ? state() : formLoadout()).getCompound("move_power");
+        int cols = compact ? 1 : 2, cgap = 6, ch = powerLines.isEmpty() ? 24 : 34;
         int cw = (room - cgap * (cols - 1)) / cols;
         int hintH = 11;
         int rowsRoom = Math.max(1, (bottom - 4 - hintH - cy + 3) / (ch + 3));
@@ -647,11 +648,16 @@ public final class PlayerMenuScreen extends Screen {
                 g.fill(bx0, ky + ch - 3, bx0 + (int) ((bx1 - bx0) * Math.min(1.0, uses / (double) need)), ky + ch - 2, accent);
             }
             g.drawString(font, MenuLayout.fit(line, cw - 14 - starW - arrowW, font::width), kx + 8 + starW, ky + 13, MUTED, false);
+            String power = powerLines.getString(m.id());
+            if (!power.isEmpty()) {
+                g.drawString(font, MenuLayout.fit(power, cw - 16, font::width), kx + 8, ky + 23, MUTED, false);
+            }
             int next = com.arcaneguilds.magic.progress.Mastery.toNext(uses);
             String grow = growHint(m, uses, child);
             if (hover) tip = Component.literal(name + ": " + line + " · " + uses + (uses == 1 ? " use" : " uses")
                     + (next > 0 ? ", " + next + " to Lv " + (level + 1) + com.arcaneguilds.magic.progress.Mastery.nextLevelGain(m, level) : ", fully mastered") + (grow.isEmpty() ? "" : " · " + grow)
-                    + (onlyIn == null ? "" : " · Only works in " + onlyIn));
+                    + (onlyIn == null ? "" : " · Only works in " + onlyIn)
+                    + (power.isEmpty() ? "" : " · " + power));
             final String id = m.id();
             if (editing == null && onlyIn != null) continue; // set it in its form's loadout
             clicks.add(new Click(kx, ky, cw, ch, () -> {

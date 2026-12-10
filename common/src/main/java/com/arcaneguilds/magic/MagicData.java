@@ -302,12 +302,30 @@ public final class MagicData {
                             d -> com.mojang.datafixers.util.Pair.of(com.mojang.datafixers.util.Pair.of(
                                     com.mojang.datafixers.util.Pair.of(com.mojang.datafixers.util.Pair.of(d, d.records), d.forms),
                                     d.loadout), d.collection));
-    public static final Codec<MagicData> CODEC = Codec.mapPair(PRE_LOST_CODEC, Lost.CODEC.optionalFieldOf("lost", Lost.EMPTY))
+    private static final com.mojang.serialization.MapCodec<MagicData> LOST_CODEC =
+            Codec.mapPair(PRE_LOST_CODEC, Lost.CODEC.optionalFieldOf("lost", Lost.EMPTY))
             .xmap(pair -> {
                 var d = pair.getFirst();
                 d.lost = pair.getSecond();
                 return d;
-            }, d -> com.mojang.datafixers.util.Pair.of(d, d.lost)).codec();
+            }, d -> com.mojang.datafixers.util.Pair.of(d, d.lost));
+    public static final Codec<MagicData> CODEC = Codec.mapPair(LOST_CODEC, Codec.BOOL.optionalFieldOf("dev_mode", false))
+            .xmap(pair -> {
+                var d = pair.getFirst();
+                d.devMode = pair.getSecond();
+                return d;
+            }, d -> com.mojang.datafixers.util.Pair.of(d, d.devMode)).codec();
+
+    private boolean devMode;
+
+    public boolean devMode() {
+        return devMode;
+    }
+
+    public void setDevMode(boolean enabled) {
+        devMode = enabled;
+    }
+
     private Lost lost = Lost.EMPTY;
     public Lost lost() { return lost; }
     public void setLost(Lost next) { lost = java.util.Objects.requireNonNull(next); }
