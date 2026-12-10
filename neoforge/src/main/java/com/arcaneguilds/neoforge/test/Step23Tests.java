@@ -61,7 +61,9 @@ public class Step23Tests {
             h.assertTrue(zombie.isDeadOrDying(), "Zombie killed by Ice-Make: Eagle");
             long gained = data.xp() - startXp;
             h.assertTrue(gained == 14L, "Expected 14 XP (4 hit + 10 kill), got " + gained);
-            h.assertTrue(data.level() > 1, "Leveled up cleanly from 14 XP; level=" + data.level());
+            // Evan (Dec 10): Lv 1 -> 5 took 3 minutes, so one zombie no longer levels a mage up.
+            h.assertTrue(data.level() == 1 && data.xp() < XpCurve.xpForLevel(2, 0, MagicKits.progression()),
+                    "One kill stays below Lv 2 on the steeper curve; level=" + data.level());
             clear(caster);
             h.succeed();
         });
