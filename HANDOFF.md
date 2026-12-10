@@ -1,6 +1,6 @@
 # HANDOFF: step 2.14 item loadouts
 
-Branch: `magic/step-2.14-item-loadouts`, stacked on `magic/step-2.13-full-form-kits` (PR 70, not merged yet). After 2.13 merges, merge main into this branch (no rebase). Agent: Claude.
+Branch: `magic/step-2.14-item-loadouts`, from main after step 2.13 (PR 70, merged 01ffbce). Agent: Claude.
 
 ## Ask (Evan, Dec 10 02:43-02:53 UTC)
 Every item a Holder magic collects (Requip armours and weapons, Guns guns, Card Magic cards, Celestial keys) has its own spells and its own loadout. Not Edolas Staves. Evan approved the first-wave names below.
