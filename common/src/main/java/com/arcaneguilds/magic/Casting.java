@@ -1278,6 +1278,8 @@ public final class Casting {
     }
 
     private static boolean hitRaw(ServerPlayer p, MoveDef m, LivingEntity e, float damage, long castStamp, float spellMult) {
+        if (SlayerPassives.spell(p, e, m)) return false;
+        damage = SlayerPassives.damage(p, m, e, damage);
         // Step 2.11: each move level above 1 adds 5% damage.
         var role = MagicKits.role(state(p));
         float roleMult = role == com.arcaneguilds.magic.kit.MagicRole.ATTACKER

@@ -3,6 +3,7 @@
   "package": "com.arcaneguilds.fabric.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "SlayerEffectMixin",
     "EntitySaveMixin",
     "ServerTickMixin",
     "DamageMixin",
@@ -13,6 +14,7 @@
     "WingTakeOffMixin"
   ],
   "client": [
+    "SlayerSensesMixin",
     "FormArmMixin",
     "FormGripMixin",
     "HandMixin",
