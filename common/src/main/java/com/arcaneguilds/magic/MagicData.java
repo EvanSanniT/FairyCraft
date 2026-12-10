@@ -351,7 +351,7 @@ public final class MagicData {
     }
 
     public boolean bind(School choice, int expected) {
-        if (school != null || choice == null || revision != expected) return false;
+        if (school != null || choice == null || choice.lostMagic || revision != expected) return false;
         school = choice;
         revision++;
         forms = new Forms("", forms.unlocked());

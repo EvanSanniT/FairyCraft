@@ -140,7 +140,8 @@ public final class ModNetwork {
                                             } else send(p, false, true);
                                         }
                                         case "try" -> {
-                                            if (ServerSettings.schoolEnabled(School.find(m.school)))
+                                            if (School.find(m.school) != null && !School.find(m.school).lostMagic
+                                                    && ServerSettings.schoolEnabled(School.find(m.school)))
                                                 PracticeArena.enter(p, School.find(m.school));
                                             else p.displayClientMessage(Component.literal(
                                                     "That magic is turned off on this server."), true);

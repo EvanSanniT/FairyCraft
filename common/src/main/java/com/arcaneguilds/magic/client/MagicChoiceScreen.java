@@ -347,7 +347,7 @@ public final class MagicChoiceScreen extends Screen {
     }
 
     private java.util.List<School> tabSchools() {
-        return java.util.Arrays.stream(School.values()).filter(s -> s.path == tab).toList();
+        return java.util.Arrays.stream(School.values()).filter(s -> !s.lostMagic && s.path == tab).toList();
     }
 
     private int visibleRows() {

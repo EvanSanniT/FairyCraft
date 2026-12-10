@@ -45,3 +45,4 @@ Codex, Dec 10: resumed c675860. PR 77 is open; the planned base is current. Impl
 Data checkpoint: all 15 Lost definitions, role weights, meals, immunity and target tags are in school JSON. Missing WIP Lost move references are deferred; slot counts and present move definitions still validate. Names for Evan before their move waves ship: the R1 originals and check-marked-as-uncertain entries (including Shadow Step, Poison Mist, God Slayer Heal, Crash Wave and Memory Copy) remain IDs only.
 
 b5bc7b1 contains the school data. Added all 15 enum identities, elemental vocabulary, server-side starter binding/practice guards and first-join filtering. The client receives the WIP flag when the kit catalog syncs. Next: schema 9 and the offer lifecycle.
+Correction: 4779a58 recorded the plan only; the enum and selection changes are included in this checkpoint.
