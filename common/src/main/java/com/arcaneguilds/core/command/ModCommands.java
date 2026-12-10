@@ -9,6 +9,9 @@ import com.arcaneguilds.guild.DefenseRequests;
 
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.magic.Casting;
+import com.arcaneguilds.magic.MagicKits;
+import com.arcaneguilds.magic.balance.BalanceReport;
+import com.google.gson.GsonBuilder;
 import com.arcaneguilds.magic.Power;
 import com.arcaneguilds.magic.PracticeArena;
 import com.mojang.authlib.GameProfile;
@@ -17,6 +20,8 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -36,6 +41,32 @@ import net.minecraft.server.level.ServerPlayer;
 
 public final class ModCommands {
    private ModCommands() {
+   }
+
+   private static int balanceCommand(CommandSourceStack source, boolean calibrate) {
+      var settings = MagicKits.balanceBands();
+      var rows = BalanceReport.rows(MagicKits.active(), settings);
+      var output = source.getServer().getServerDirectory().resolve(calibrate ? "balance.json" : "balance-report.csv");
+      try {
+         if (calibrate) {
+            var calibrated = BalanceReport.calibrate(rows, settings);
+            var gson = new GsonBuilder().setPrettyPrinting().create();
+            Files.writeString(output, gson.toJson(calibrated.json()) + "\n");
+            source.sendSuccess(() -> Component.literal("Wrote " + calibrated.medians().size()
+                    + " balance bands to " + output.toAbsolutePath()), false);
+         } else {
+            Files.writeString(output, BalanceReport.csv(rows));
+            source.sendSuccess(() -> Component.literal("Wrote " + rows.size() + " rows to "
+                    + output.toAbsolutePath() + " · furthest from band midpoint"), false);
+            for (var row : BalanceReport.furthest(rows)) {
+               source.sendSuccess(() -> Component.literal(row.move() + " [" + row.tier() + "] · " + row.tooltip()), false);
+            }
+         }
+         return 1;
+      } catch (IOException | IllegalArgumentException e) {
+         source.sendFailure(Component.literal("Could not write " + output + " · " + e.getMessage()));
+         return 0;
+      }
    }
 
    /** Move ids (without the namespace) of the target's own magic, for /fc move suggestions. */
@@ -406,6 +437,9 @@ public final class ModCommands {
                                                 + " (level and records kept)"), true);
                                 return 1;
                             })))))
+            .then(Commands.literal("balance")
+                .then(Commands.literal("report").executes(c -> balanceCommand(c.getSource(), false)))
+                .then(Commands.literal("calibrate").executes(c -> balanceCommand(c.getSource(), true))))
             .then(Commands.literal("stats")
                 .then(Commands.literal("get")
                     .then(Commands.argument("player", EntityArgument.player()).executes(c -> {
