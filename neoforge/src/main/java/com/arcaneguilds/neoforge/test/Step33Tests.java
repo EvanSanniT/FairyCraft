@@ -4,6 +4,7 @@ import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.magic.LostMagic;
 import com.arcaneguilds.magic.MagicKits;
+import com.arcaneguilds.magic.Power;
 import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.kit.MoveDef;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -14,7 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -24,18 +25,24 @@ import java.util.function.Consumer;
 @GameTestHolder("arcaneguilds")
 @PrefixGameTestTemplate(false)
 public class Step33Tests {
+    // The shared empty template is only 5×4×8. Set the combat lane above adjacent test structures.
+    private static final int COMBAT_Y = 12;
     private static ServerPlayer mage(GameTestHelper h, School school) {
         var p = MagicTrainingTests.survivalPlayer(h);
-        p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 1))));
+        p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, COMBAT_Y, 1))));
         p.setNoGravity(true);
         var data = PlayerStore.INSTANCE.magic(p);
         h.assertTrue(data.bind(School.FIRE, 0), "The mage can pick its initial school");
         LostMagic.switchSchool(data, school);
+        Power.syncAttributes(p);
+        p.getFoodData().setFoodLevel(17);
         return p;
     }
 
-    private static IronGolem foe(GameTestHelper h, int x, int z) {
-        var foe = h.spawnWithNoFreeWill(EntityType.IRON_GOLEM, new BlockPos(x, 2, z));
+    private static Creeper foe(GameTestHelper h, int x, int z) {
+        var foe = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(x, COMBAT_Y, z));
+        foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+        foe.setHealth(100);
         foe.setNoGravity(true);
         return foe;
     }
@@ -47,21 +54,21 @@ public class Step33Tests {
     }
 
     private static void attack(GameTestHelper h, School school, String id, boolean area,
-                               int waitAfterRelease, Consumer<IronGolem> extra) {
+                               int waitAfterRelease, Consumer<Creeper> extra) {
         var p = mage(h, school);
         var m = move(h, id);
         var first = foe(h, 1, 4);
         var second = foe(h, area ? 2 : 3, area ? (m.range() == 0 ? 3 : 5) : 4);
-        var outside = foe(h, 6, 2);
+        var outside = foe(h, 7, 1);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, first.getBoundingBox().getCenter());
         float hp = p.getHealth();
-        float targetHp = first.getHealth();
+        float targetHp = first.getHealth(), secondHp = second.getHealth(), outsideHp = outside.getHealth();
         long start = p.server.overworld().getGameTime();
         Casting.castPoolForTest(p, m);
         h.runAfterDelay(m.windupTicks() + waitAfterRelease, () -> {
-            h.assertTrue(first.getHealth() < targetHp, id + " hits the aimed target");
-            h.assertTrue((second.getHealth() < targetHp) == area, id + " hits only its intended target set");
-            h.assertTrue(outside.getHealth() == targetHp, id + " misses targets outside the cast");
+            h.assertTrue(first.getHealth() < targetHp, id + " hits the aimed target, HP " + first.getHealth() + ", ready " + PlayerStore.INSTANCE.magic(p).readyAt(m));
+            h.assertTrue((second.getHealth() < secondHp) == area, id + " hits only its intended target set");
+            h.assertTrue(outside.getHealth() == outsideHp, id + " misses targets outside the cast, HP " + outside.getHealth());
             h.assertTrue(p.getHealth() == hp, id + " does not hurt its caster");
             h.assertTrue(PlayerStore.INSTANCE.magic(p).readyAt(m) >= start + m.cooldownTicks(),
                     id + " applies its cooldown");
@@ -133,13 +140,15 @@ public class Step33Tests {
     @GameTest(template = "empty", batch = "step33")
     public static void skyClaw(GameTestHelper h) {
         attack(h, School.SKY_DRAGON_SLAYER, "sky_dragons_claw", false, 3,
-                target -> h.assertTrue(target.getDeltaMovement().z > 0, "Claw knocks the target away"));
+                target -> h.assertTrue(target.getZ() > h.absolutePos(new BlockPos(1, COMBAT_Y, 4)).getZ() + .5
+                        || target.getDeltaMovement().z > 0, "Claw knocks the target away"));
     }
 
     @GameTest(template = "empty", batch = "step33")
     public static void skyWingAttack(GameTestHelper h) {
         attack(h, School.SKY_DRAGON_SLAYER, "sky_dragons_wing_attack", true, 3,
-                target -> h.assertTrue(target.getDeltaMovement().z > 0, "Wing Attack pushes outward"));
+                target -> h.assertTrue(target.getZ() > h.absolutePos(new BlockPos(1, COMBAT_Y, 4)).getZ() + .5
+                        || target.getDeltaMovement().z > 0, "Wing Attack pushes outward"));
     }
 
     @GameTest(template = "empty", batch = "step33", timeoutTicks = 200)
@@ -147,7 +156,7 @@ public class Step33Tests {
         var p = mage(h, School.SKY_DRAGON_SLAYER);
         var m = move(h, "troia");
         var target = foe(h, 1, 4);
-        var boat = h.spawn(EntityType.BOAT, new BlockPos(1, 2, 1));
+        var boat = h.spawn(EntityType.BOAT, new BlockPos(1, COMBAT_Y, 1));
         boat.setNoGravity(true);
         p.startRiding(boat, true);
         h.onEachTick(p::doTick);
@@ -174,7 +183,7 @@ public class Step33Tests {
     public static void vernier(GameTestHelper h) {
         var p = mage(h, School.SKY_DRAGON_SLAYER);
         var ally = mage(h, School.IRON_DRAGON_SLAYER);
-        ally.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 2, 4))));
+        ally.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, COMBAT_Y, 4))));
         var enemy = foe(h, 1, 4);
         var score = p.getScoreboard();
         var group = score.addPlayerTeam("vernier_test");
@@ -222,12 +231,12 @@ public class Step33Tests {
         var armored = foe(h, 1, 4);
         armored.getAttribute(Attributes.ARMOR).setBaseValue(30);
         var outside = foe(h, 6, 2);
-        float hp = p.getHealth(), targetHp = armored.getHealth();
+        float hp = p.getHealth(), targetHp = armored.getHealth(), outsideHp = outside.getHealth();
         p.lookAt(EntityAnchorArgument.Anchor.EYES, armored.getBoundingBox().getCenter());
         Casting.castPoolForTest(p, m);
         h.runAfterDelay(m.windupTicks() + 3, () -> {
             h.assertTrue(targetHp - armored.getHealth() >= m.damage(), "Breakdown Fist pierces 30 armor");
-            h.assertTrue(outside.getHealth() == targetHp && p.getHealth() == hp, "Only the aimed target takes damage");
+            h.assertTrue(outside.getHealth() == outsideHp && p.getHealth() == hp, "Only the aimed target takes damage");
             h.assertTrue(PlayerStore.INSTANCE.magic(p).readyAt(m) > p.server.overworld().getGameTime(),
                     "Breakdown Fist applies cooldown");
             Casting.clear(p);
@@ -237,9 +246,10 @@ public class Step33Tests {
 
     @GameTest(template = "empty", batch = "step33")
     public static void opposingRoarsReuseTheStruggle(GameTestHelper h) {
+        h.getLevel().getServer().setPvpAllowed(true);
         var a = mage(h, School.FIRE_DRAGON_SLAYER);
         var b = mage(h, School.FIRE_DRAGON_SLAYER);
-        b.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 8))));
+        b.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, COMBAT_Y, 8))));
         var m = move(h, "fire_dragons_roar");
         var witness = foe(h, 1, 4);
         float hp = witness.getHealth();

@@ -22,8 +22,8 @@ public final class HitscanBehavior implements SpellBehavior {
             Vec3 impact = target.getBoundingBox().getCenter();
             Vec3 sky = impact.add(0, 5, 0);
             Vec3 underside = ctx.clip(impact, sky);
-            if (underside.distanceToSqr(sky) < 0.01) {
-                ctx.fx("strike", sky, impact, ctx.params().integer("duration_ticks", 8), width);
+            if (underside.distanceToSqr(impact) > 0.25) {
+                ctx.fx("strike", underside, impact, ctx.params().integer("duration_ticks", 8), width);
                 ctx.hit(target, ctx.move().damage());
             }
             return true;
