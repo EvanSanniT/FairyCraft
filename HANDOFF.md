@@ -33,9 +33,9 @@ A number for every move that says how strong it is for what it costs, so every P
 
 ## Progress
 
-- **Done:** Merged main into the feature branch (0aed0e1). Implemented the score and tier rules (7928e8e). Added the balance data loader and band arithmetic (0877eeb). Added report, median calibration, and both operator commands (75e91ef). Calibrated 117 moves against the merged resource JSON using Java and the shared calibration method (827e67c). Added Step30RulesTest (355eb64). Added the saved operator toggle and server-synced Techniques and HUD text (8ac6e2c, protocol 15). Documented the ranges and added in-game command checks and two tooltip screenshots to the existing CI bench in this checkpoint.
-- **In progress:** Validate the complete change on both loaders.
-- **Next:** Open and assign the draft PR, verify all CI jobs, and review the Techniques and HUD screenshots under the menu bench artifacts.
+- **Done:** Merged main into the feature branch (0aed0e1). Implemented the score and tier rules (7928e8e). Added the balance data loader and band arithmetic (0877eeb). Added report, median calibration, and both operator commands (75e91ef). Calibrated 117 moves against the merged resource JSON using Java and the shared calibration method (827e67c). Added Step30RulesTest (355eb64). Added the saved operator toggle and server-synced Techniques and HUD text (8ac6e2c, protocol 15). Documented the ranges and added in-game command checks and two tooltip captures to the existing CI bench (8734dd8). Opened [draft PR #82](https://github.com/EvanSanniT/FairyCraft/pull/82), assigned EvanSanniT and included the report’s ten highest absolute deviations.
+- **In progress:** The client bench check on each loader. See the [PR checks](https://github.com/EvanSanniT/FairyCraft/pull/82/checks) for the current results.
+- **Next:** Review `menu/loadout-menu-dev-scale2.png` and `menu/loadout-hud-dev.png` in the two client artifacts. Evan reviews the draft PR. Delete this handoff only before an approved merge.
 - **Decision:** A zero-damage utility move uses one point of effective damage for the diagnostic score so every current move has a positive score. This is a scoring input only.
 
 ## Done when
@@ -48,7 +48,7 @@ Each step gets its own branch `magic/step-3.N-<topic>` from `main` after the pre
 
 ## Tests
 
-Java 21 calibration succeeded (2026-12-10). Local Gradle start was blocked by the host socket sandbox. GitHub CI build, JUnit, GameTests, and client benches are pending.
+December 10, 2026. Java 21 calibration and all 213 common JUnit tests passed locally. The [code checkpoint CI run](https://github.com/EvanSanniT/FairyCraft/actions/runs/48644341535) passed the full Gradle build for both loaders and all 173 required NeoForge GameTests. The new GameTests exercised the operator commands against the live server catalog. Both client benches were still running when this note was written.
 
 ## Decisions and open questions
 
