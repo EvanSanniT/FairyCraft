@@ -199,6 +199,8 @@ public final class PowerScore {
         utility += slowTicks / 20 * 0.1 + bindTicks / 20 * 0.3;
         utility += Math.max(b.num("burn_ticks", 0), 0) / 20 * 0.04;
         utility += Math.max(b.num("heal_hp", 0), 0) * 0.04;
+        utility += Math.max(b.num("stun_ticks", 0), 0) / 20 * 0.25;
+        if (b.flag("armor_piercing", false)) utility += 0.1;
         if (b.flag("homing", false)) utility += 0.2;
         if (b.type().equals(KnownBehaviors.DASH) || b.type().equals(KnownBehaviors.BLINK)) utility += 0.2;
         if (b.flag("pierce", false)) utility += 0.1;

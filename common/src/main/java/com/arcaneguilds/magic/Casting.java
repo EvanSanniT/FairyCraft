@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic;
 
+import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.core.config.ServerSettings;
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
@@ -17,11 +18,15 @@ import dev.architectury.networking.NetworkManager;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -434,6 +439,12 @@ public final class Casting {
         return true;
     }
 
+    private static boolean stunned(LivingEntity living) {
+        if (!isPinned(living)) return false;
+        var source = pins.get(living).source;
+        return source != null && source.behavior().integer("stun_ticks", 0) > 0;
+    }
+
     public static int breakFreeCooldown(ServerPlayer p) {
         long ready = breakFreeReady.getOrDefault(p.getUUID(), 0L);
         return (int) Math.clamp(ready - now(p), 0L, BREAK_FREE_COOLDOWN);
@@ -767,6 +778,7 @@ public final class Casting {
     }
 
     private static void startCast(ServerPlayer p, MagicData d, MoveDef m) {
+        if (stunned(p)) return;
         Struggle st = activeStruggle(p);
         if (st != null && boostStruggle(p, d, m, st)) return;
 
@@ -898,7 +910,7 @@ public final class Casting {
                 || d.mana() < com.arcaneguilds.magic.progress.Mastery.cost(d, m)
                 || !ModNetwork.owns(p, m)
                 || !p.isAlive()
-                || p.isSpectator()) return;
+                || p.isSpectator() || stunned(p)) return;
         Struggle st = activeStruggle(p);
         if (st != null && boostStruggle(p, d, m, st)) return;
 
@@ -1337,6 +1349,9 @@ public final class Casting {
         return hitRaw(p, m, e, damage, now(p), com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p));
     }
 
+    private static final ResourceKey<DamageType> SLAYER_CONTACT =
+            ResourceKey.create(Registries.DAMAGE_TYPE, ArcaneGuilds.id("slayer_contact"));
+
     private static boolean hitRaw(ServerPlayer p, MoveDef m, LivingEntity e, float damage, long castStamp, float spellMult) {
         if (SlayerPassives.spell(p, e, m)) return false;
         damage = SlayerPassives.damage(p, m, e, damage);
@@ -1348,7 +1363,11 @@ public final class Casting {
                 damage * roleMult * com.arcaneguilds.magic.progress.Mastery.damageMultiplier(state(p), m));
         boolean bonus = Power.isNonBossMonster(e) && Power.config().monsterBonus() > 1.0;
         float hpBefore = e.getHealth();
-        boolean accepted = finalDamage > 0 && e.hurt(p.damageSources().indirectMagic(p, p), finalDamage);
+        boolean respectArmor = m.behavior().flag("armored_contact", false)
+                && !m.behavior().flag("armor_piercing", false);
+        boolean accepted = finalDamage > 0 && e.hurt(respectArmor
+                ? new DamageSource(p.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(SLAYER_CONTACT), p, p)
+                : p.damageSources().indirectMagic(p, p), finalDamage);
         // Step 2.7: on-hit status effects ("effects"), also for no-damage moves (Stink Flame, Skyscraper).
         String onHit = m.behavior().text("effects", "");
         if (!onHit.isEmpty() && (accepted || finalDamage <= 0) && e.isAlive()) {
@@ -1909,6 +1928,7 @@ public final class Casting {
     }
 
     public static float punch(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        if (melee(source) && source.getDirectEntity() instanceof LivingEntity attacker && stunned(attacker)) return 0;
         boolean formOverride = false;
         boolean formBonus = false;
         MoveDef formMove = null;
@@ -2003,7 +2023,7 @@ public final class Casting {
 
     private static boolean spell(net.minecraft.world.damagesource.DamageSource source) {
         return source.is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC)
-                || source.is(net.minecraft.world.damagesource.DamageTypes.MAGIC);
+                || source.is(net.minecraft.world.damagesource.DamageTypes.MAGIC) || source.is(SLAYER_CONTACT);
     }
 
     private static float guarded(ServerPlayer p, net.minecraft.world.damagesource.DamageSource source, float amount) {

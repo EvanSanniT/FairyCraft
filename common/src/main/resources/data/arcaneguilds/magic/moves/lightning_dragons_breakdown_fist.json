@@ -1,0 +1,36 @@
+{
+  "title": "Lightning Dragon's Breakdown Fist",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 7,
+  "cooldown_ticks": 24,
+  "damage": 17,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.72,
+    "armored_contact": true,
+    "armor_piercing": true,
+    "duration_ticks": 12
+  },
+  "fx": {
+    "preset": "arcaneguilds:giant_fist",
+    "seal": "lightning",
+    "tint": "#FFD25D"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:lightning_dragon_slayer",
+  "element": "lightning",
+  "source": {
+    "character": "Laxus Dreyar",
+    "canon": true
+  }
+}

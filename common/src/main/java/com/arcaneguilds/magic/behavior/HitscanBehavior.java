@@ -16,6 +16,18 @@ public final class HitscanBehavior implements SpellBehavior {
         double width = ctx.params().num("width", 0.45);
         Vec3 a = ctx.eye();
         Vec3 end = ctx.lane(a, a.add(ctx.look().scale(ctx.move().range())));
+        if (ctx.params().flag("from_above", false)) {
+            var target = ctx.firstIn(a, end, width);
+            if (target == null) return true;
+            Vec3 impact = target.getBoundingBox().getCenter();
+            Vec3 sky = impact.add(0, 5, 0);
+            Vec3 underside = ctx.clip(impact, sky);
+            if (underside.distanceToSqr(sky) < 0.01) {
+                ctx.fx("strike", sky, impact, ctx.params().integer("duration_ticks", 8), width);
+                ctx.hit(target, ctx.move().damage());
+            }
+            return true;
+        }
         ctx.fx("strike", a, end, ctx.params().integer("duration_ticks", 8), width);
         for (var target : ctx.nearest(ctx.targets(a, end, width)))
             ctx.hit(target, ctx.move().damage());

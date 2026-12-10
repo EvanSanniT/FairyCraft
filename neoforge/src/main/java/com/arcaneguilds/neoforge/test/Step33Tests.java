@@ -13,6 +13,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -194,6 +195,67 @@ public class Step33Tests {
                     "Vernier applies cooldown");
             score.removePlayerTeam(group);
             Casting.clear(p);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step33")
+    public static void ragingBolt(GameTestHelper h) {
+        attack(h, School.LIGHTNING_DRAGON_SLAYER, "raging_bolt", false, 3, target -> {});
+    }
+
+    @GameTest(template = "empty", batch = "step33")
+    public static void lightningRoar(GameTestHelper h) {
+        attack(h, School.LIGHTNING_DRAGON_SLAYER, "lightning_dragons_roar", true, 13,
+                target -> h.assertTrue(Casting.isPinned(target), "Lightning Roar stuns a target for 10 ticks"));
+    }
+
+    @GameTest(template = "empty", batch = "step33")
+    public static void lightningJaw(GameTestHelper h) {
+        attack(h, School.LIGHTNING_DRAGON_SLAYER, "lightning_dragons_jaw", false, 3, target -> {});
+    }
+
+    @GameTest(template = "empty", batch = "step33")
+    public static void breakdownFist(GameTestHelper h) {
+        var p = mage(h, School.LIGHTNING_DRAGON_SLAYER);
+        var m = move(h, "lightning_dragons_breakdown_fist");
+        var armored = foe(h, 1, 4);
+        armored.getAttribute(Attributes.ARMOR).setBaseValue(30);
+        var outside = foe(h, 6, 2);
+        float hp = p.getHealth(), targetHp = armored.getHealth();
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, armored.getBoundingBox().getCenter());
+        Casting.castPoolForTest(p, m);
+        h.runAfterDelay(m.windupTicks() + 3, () -> {
+            h.assertTrue(targetHp - armored.getHealth() >= m.damage(), "Breakdown Fist pierces 30 armor");
+            h.assertTrue(outside.getHealth() == targetHp && p.getHealth() == hp, "Only the aimed target takes damage");
+            h.assertTrue(PlayerStore.INSTANCE.magic(p).readyAt(m) > p.server.overworld().getGameTime(),
+                    "Breakdown Fist applies cooldown");
+            Casting.clear(p);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step33")
+    public static void opposingRoarsReuseTheStruggle(GameTestHelper h) {
+        var a = mage(h, School.FIRE_DRAGON_SLAYER);
+        var b = mage(h, School.FIRE_DRAGON_SLAYER);
+        b.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 8))));
+        var m = move(h, "fire_dragons_roar");
+        var witness = foe(h, 1, 4);
+        float hp = witness.getHealth();
+        a.lookAt(EntityAnchorArgument.Anchor.EYES, b.getEyePosition());
+        b.lookAt(EntityAnchorArgument.Anchor.EYES, a.getEyePosition());
+        Casting.castPoolForTest(a, m);
+        h.runAfterDelay(5, () -> Casting.castPoolForTest(b, m));
+        h.runAfterDelay(m.windupTicks() + 7, () -> {
+            h.assertTrue(Casting.inStruggle(a) && Casting.inStruggle(b), "Opposed same-element Roars enter the existing struggle");
+            h.assertTrue(witness.getHealth() == hp, "Neither Roar lands before the struggle");
+        });
+        h.runAfterDelay(m.windupTicks() + 18, () -> {
+            h.assertFalse(Casting.inStruggle(a) || Casting.inStruggle(b), "The clash resolves");
+            h.assertTrue(witness.getHealth() == hp, "Equal Roars cancel one another");
+            Casting.clear(a);
+            Casting.clear(b);
             h.succeed();
         });
     }
