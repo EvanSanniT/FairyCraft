@@ -62,7 +62,7 @@ class StarterBalanceSheetTest {
                 defs.put(id, KitJson.move(id, JsonParser.parseString(Files.readString(f)).getAsJsonObject()));
             }
         }
-        assertEquals(23, School.values().length, "expected 23 Phase 1 + Step 2.1 starter schools");
+        assertEquals(23, java.util.Arrays.stream(School.values()).filter(s -> !s.lostMagic).count(), "expected 23 Phase 1 + Step 2.1 starter schools");
         assertEquals(117, defs.size(), "expected 117 move JSON files (46 starters + 46 pool moves + 2 full forms + 8 full-form spells + 15 item spells)");
         // Step 2.7: this sheet covers starters only; pool moves have their own wave targets.
         java.util.Set<String> starterIds = new java.util.HashSet<>();
@@ -78,6 +78,7 @@ class StarterBalanceSheetTest {
         assertEquals(48, defs.size(), "46 starter moves plus Lance and Snow Dragon");
 
         for (School school : School.values()) {
+            if (school.lostMagic) continue;
             String slug = school.id.substring(school.id.indexOf(':') + 1);
             Path schoolPath = root.resolve("schools").resolve(slug + ".json");
             assertTrue(Files.isRegularFile(schoolPath), "missing school JSON " + schoolPath);

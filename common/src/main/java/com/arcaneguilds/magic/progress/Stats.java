@@ -297,7 +297,7 @@ public final class Stats {
         MagicData d = PlayerStore.INSTANCE.magic(player);
         StatsConfig cfg = config();
         if (d.hasChosen() && !d.isManualStats()) {
-            d.setStats(allocateFor(d.level(), d.school, cfg), false, 0);
+            d.recomputeAutoStats(cfg);
         } else if (!d.hasChosen() && !d.isManualStats()) {
             d.clearStats();
         }

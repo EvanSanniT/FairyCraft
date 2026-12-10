@@ -23,12 +23,16 @@ public final class MagicData {
     public static final int CAST_GAP = 6;
 
     /** Serialized stat allocation block (keeps {@link #CODEC} within DFU's 16-field group cap). */
-    public record StatProfile(Map<String, Integer> points, boolean manual, int unspent) {
+    public record StatProfile(Map<String, Integer> points, boolean manual, int unspent, int lostManaOffset) {
+        public StatProfile(Map<String, Integer> points, boolean manual, int unspent) {
+            this(points, manual, unspent, 0);
+        }
         public static final StatProfile EMPTY = new StatProfile(Map.of(), false, 0);
         public static final Codec<StatProfile> CODEC = RecordCodecBuilder.create(b -> b.group(
                 Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("points", Map.of()).forGetter(StatProfile::points),
                 Codec.BOOL.optionalFieldOf("manual", false).forGetter(StatProfile::manual),
-                Codec.INT.optionalFieldOf("unspent", 0).forGetter(StatProfile::unspent))
+                Codec.INT.optionalFieldOf("unspent", 0).forGetter(StatProfile::unspent),
+                Codec.INT.optionalFieldOf("lost_mana_offset", 0).forGetter(StatProfile::lostManaOffset))
                 .apply(b, StatProfile::new));
     }
 
@@ -318,6 +322,7 @@ public final class MagicData {
     public long ready, regenAfter;
     private float mana = 100;
     private int jewel, clashesWon;
+    private int lostManaOffset;
     private int level = 1, prestige = 0, unspentPoints = 0;
     private long xp = 0L;
     private boolean defense, manualStats = false;
@@ -365,6 +370,7 @@ public final class MagicData {
                 this.xp = XpCurve.xpForLevel(this.level, 0, prog);
             }
             if (schema >= 5 && statProfile != null) {
+                this.lostManaOffset = statProfile.lostManaOffset();
                 this.manualStats = statProfile.manual();
                 this.unspentPoints = Math.max(0, statProfile.unspent());
                 if (this.manualStats || !statProfile.points().isEmpty()) {
@@ -402,6 +408,7 @@ public final class MagicData {
 
     public boolean bind(School choice, int expected) {
         if (school != null || choice == null || choice.lostMagic || revision != expected) return false;
+        lostManaOffset = 0;
         school = choice;
         revision++;
         forms = new Forms("", forms.unlocked());
@@ -433,6 +440,17 @@ public final class MagicData {
         this.unspentPoints = Math.max(0, unspent);
     }
 
+    void retainManaPoints(int previous) {
+        if (!manualStats) lostManaOffset = previous - stat(Stat.ETHERNANO);
+        setStat(Stat.ETHERNANO, previous);
+    }
+
+    public void recomputeAutoStats(com.arcaneguilds.magic.progress.StatsConfig config) {
+        var allocation = Stats.allocateFor(level, school, config);
+        if (school != null && school.lostMagic) allocation.merge(Stat.ETHERNANO, lostManaOffset, Integer::sum);
+        setStats(allocation, false, 0);
+    }
+
     public void clearStats() {
         for (Stat s : Stat.values()) stats.put(s, 0);
         this.unspentPoints = 0;
@@ -454,7 +472,7 @@ public final class MagicData {
     private StatProfile statProfile() {
         Map<String, Integer> map = new LinkedHashMap<>();
         for (Stat s : Stat.values()) map.put(s.id, stat(s));
-        return new StatProfile(map, manualStats, unspentPoints);
+        return new StatProfile(map, manualStats, unspentPoints, lostManaOffset);
     }
 
     public void clampMana() {
@@ -540,6 +558,7 @@ public final class MagicData {
      */
     public boolean rebind(School choice) {
         if (choice == null) return false;
+        lostManaOffset = 0;
         school = choice;
         revision++;
         forms = new Forms("", forms.unlocked());
@@ -554,6 +573,7 @@ public final class MagicData {
 
     public boolean unbind() {
         if (school == null) return false;
+        lostManaOffset = 0;
         school = null;
         revision++;
         forms = new Forms("", forms.unlocked());

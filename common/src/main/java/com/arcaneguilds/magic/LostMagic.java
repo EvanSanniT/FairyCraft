@@ -40,7 +40,9 @@ public final class LostMagic {
         var lost = d.lost().awakened();
         int manaPoints = d.stat(Stat.ETHERNANO);
         d.rebind(school);
-        d.setStat(Stat.ETHERNANO, manaPoints);
+        d.retainManaPoints(manaPoints);
+        var kit = MagicKits.active().schools().get(school.id);
+        d.setLoadout(new MagicData.Loadout(kit.starterMoves(), java.util.List.of(), java.util.List.of()));
         d.setCollection(MagicData.Collection.EMPTY);
         d.setForms(MagicData.Forms.EMPTY);
         d.setLost(lost);

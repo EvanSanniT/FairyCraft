@@ -54,3 +54,5 @@ Correction: 4779a58 recorded the plan only; the enum and selection changes are i
 e5453bf compiles. Added server meal/Full logic, vanilla and spell immunity, target tags and generation damage, riding sickness and potion cure, local crouch senses, and the inactive 3.7 power-up hook. The existing baseline suite has fixed-roster/schema assertions to update for Phase 3. Next: compile both loader hooks, wire operator commands and cover the acceptance table.
 
 091a95b compiles on Fabric and NeoForge. Added the permission-level-2 offer/clear commands; dragon generations are 1–3, other magics take 0. Next: run the targeted rules and in-world fixtures, check both clients and CI, then report.
+
+c19a0f7 added op commands. Added rules tests for all schools, reset and codec round trips, God/transformed exceptions, Full and expiry. Retained Mana stat points now survive later automatic stat recomputation; starter IDs are saved for the later move waves. Existing roster tests still enforce the original 23 schools and the 117 shipped moves. Next: in-world acceptance, client smoke and CI.
