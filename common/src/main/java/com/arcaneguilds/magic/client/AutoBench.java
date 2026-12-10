@@ -508,15 +508,17 @@ final class AutoBench {
             String full = "arcaneguilds:satan_soul_full";
             String evil = "arcaneguilds:evil_explosion", stream = "arcaneguilds:darkness_stream";
             String spark = "arcaneguilds:evil_spark"; // step 2.11: comes with full Satan Soul
+            String blast = "arcaneguilds:demon_blast"; // step 2.12: the second full Satan Soul spell
             known.add(evil);
             known.add(stream);
             known.add(spark);
+            known.add(blast);
             st.putInt("level", 63);
             st.putInt("prestige", 1);
             swap = true;
             var ft = new net.minecraft.nbt.CompoundTag();
-            ft.put("active", strings(java.util.List.of(spark, evil, stream, extinctor)));
-            ft.put("choices", strings(java.util.List.of(spark, extinctor, satan, evil, stream)));
+            ft.put("active", strings(java.util.List.of(spark, blast, evil, extinctor)));
+            ft.put("choices", strings(java.util.List.of(spark, blast, extinctor, satan, evil, stream)));
             formLoadouts.put(full, ft);
             var formsTag = new net.minecraft.nbt.CompoundTag();
             formsTag.putString("equipped", full);
@@ -525,7 +527,7 @@ final class AutoBench {
             st.put("forms", formsTag);
             if (variant.equals("fs")) {
                 active.clear();
-                active.addAll(java.util.List.of(spark, evil, stream, extinctor));
+                active.addAll(java.util.List.of(spark, blast, evil, extinctor));
                 st.putString("in_form", full);
                 st.putFloat("form_drain", 6f); // step 2.11: the HUD's time-left bar
                 st.putFloat("mana", 100f);
@@ -550,6 +552,9 @@ final class AutoBench {
         uses.putInt("arcaneguilds:ice_make_eagle", 1200);
         uses.putInt("arcaneguilds:ice_make_shield", 260);
         uses.putInt(dragon, 5);
+        // Step 2.12: Evil Spark at Level 3 in the full-form HUD shot, with the level-up flash on its slot.
+        uses.putInt("arcaneguilds:evil_spark", 500);
+        SpellHud.benchLevelUp = variant.equals("fs") ? 0 : -1;
         st.put("uses", uses);
         for (int i = 1; i <= 4; i++) {
             String id = i <= active.size() ? active.get(i - 1) : "";

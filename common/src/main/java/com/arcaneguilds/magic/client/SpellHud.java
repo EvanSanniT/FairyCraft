@@ -86,13 +86,62 @@ final class SpellHud {
                 }
                 flashUntil = flashes[i];
                 slotLevel = Math.max(1, ClientPayloads.state.getInt("lvl" + (i + 1)));
+                if (levelledUp(i, slots[i].id(), slotLevel)) levelUntil[i] = now + LEVEL_FLASH_TICKS;
+                if (benchLevelUp == i) levelUntil[i] = now + LEVEL_FLASH_TICKS / 2;
                 slot(g, sx, y, slots[i], usable[i] && cooldowns[i] <= 0, cooldowns[i], totals[i], costs[i], fx,
                         keys[i], now);
+                flashX[i] = sx;
+                flashY[i] = y;
             }
         }
         int blockW = SLOT * cols + GAP * (cols - 1);
         bar(g, x, y0 - 8, blockW, mana, max, fx, now);
-        formFrame(g, x, y0, blockW, rows, mana, now);
+        boolean framed = formFrame(g, x, y0, blockW, rows, mana, now);
+        // Drawn last so the Mana bar and the form frame never cover them.
+        int tagY = y0 - (framed ? 28 : 19);
+        for (int i = 0; i < n; i++)
+            if (slots[i] != null && now < levelUntil[i]) levelFlash(g, flashX[i], flashY[i], tagY, levelUntil[i] - now);
+    }
+
+    // ---------------------------------------------------------------- step 2.12: level-up flash
+
+    static final int LEVEL_FLASH_TICKS = 40;
+    /** Bench only: the slot that shows the level-up flash mid-way (-1 none). */
+    static int benchLevelUp = -1;
+    private static final String[] lastIds = new String[SpellHud.MAX];
+    private static final int[] lastLevels = new int[SpellHud.MAX];
+    private static final long[] levelUntil = new long[SpellHud.MAX];
+    private static final int[] flashX = new int[SpellHud.MAX], flashY = new int[SpellHud.MAX];
+
+    /** True when the same move in slot {@code i} now shows a higher level than last frame (not on a swap). */
+    static boolean levelledUp(int i, String id, int level) {
+        boolean up = id.equals(lastIds[i]) && level > lastLevels[i];
+        lastIds[i] = id;
+        lastLevels[i] = level;
+        return up;
+    }
+
+    /**
+     * Step 2.12 (Evan's pick 3): a gold ring that pulses around the slot and a "LEVEL UP" tag rising above it
+     * for two seconds when the move gains a level.
+     */
+    private static void levelFlash(GuiGraphics g, int x, int y, int tagY, long left) {
+        float t = 1f - left / (float) LEVEL_FLASH_TICKS;
+        boolean bright = ((left / 4) & 1) == 0;
+        int gold = bright ? 0xFFFFE27A : 0xFFE8A93A;
+        int pad = 3 + (int) (2 * Math.sin(t * Math.PI));
+        g.fill(x - pad, y - pad, x + SLOT + pad, y - pad + 1, gold);
+        g.fill(x - pad, y + SLOT + pad - 1, x + SLOT + pad, y + SLOT + pad, gold);
+        g.fill(x - pad, y - pad, x - pad + 1, y + SLOT + pad, gold);
+        g.fill(x + SLOT + pad - 1, y - pad, x + SLOT + pad, y + SLOT + pad, gold);
+        var font = Minecraft.getInstance().font;
+        var pose = g.pose();
+        pose.pushPose();
+        pose.translate(x + SLOT / 2f, tagY - 6 * t, 0);
+        pose.scale(.75f, .75f, 1);
+        String tag = "LEVEL UP";
+        g.drawString(font, tag, -font.width(tag) / 2, 0, gold, true);
+        pose.popPose();
     }
 
     /** Light enough to read on any background: the tint mixed 40% toward white. */
@@ -113,11 +162,11 @@ final class SpellHud {
      * Step 2.11 (Evan's pick 2): in a full transformation the spell bar gets a border in the form's colour,
      * plus a thin bar and a seconds count for how long the Mana keeps the form up.
      */
-    private static void formFrame(GuiGraphics g, int x, int y0, int w, int rows, float mana, long now) {
+    private static boolean formFrame(GuiGraphics g, int x, int y0, int w, int rows, float mana, long now) {
         var st = ClientPayloads.state;
         MoveDef form = MagicKits.def(st.getString("in_form"));
         float drain = st.getFloat("form_drain");
-        if (form == null || drain <= 0) return;
+        if (form == null || drain <= 0) return false;
         int tint = lighten(form.fx().resolvedTint(now, MagicFx.school(form).primary));
         int top = y0 - 16, bottom = y0 + rows * SLOT + (rows - 1) * (GAP + 3) + 2;
         int l = x - 4, r = x + w + 4;
@@ -134,6 +183,7 @@ final class SpellHud {
         var f = Minecraft.getInstance().font;
         String label = secs + "s";
         g.drawString(f, label, r - f.width(label) - 1, top - 9, low ? 0xFFE04A4A : tint, true);
+        return true;
     }
 
     static final int MAX = 4;

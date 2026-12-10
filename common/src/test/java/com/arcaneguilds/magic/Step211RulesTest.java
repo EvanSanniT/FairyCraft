@@ -99,4 +99,14 @@ class Step211RulesTest {
             if (!m.id().equals(aquarius.id()))
                 assertEquals(0.0, m.behavior().num("self_damage", 0), 1e-9, m.id() + " must not hurt its caster");
     }
+
+    @Test
+    void eachFullFormNowHasTwoSpellsInOrder() {
+        // Step 2.12 (Evan picked the names): Demon Blast and Beast Soul: Charge; the goal is four per form.
+        var c = MagicKits.active();
+        assertEquals(List.of(SPARK, "arcaneguilds:demon_blast"),
+                ids(LoadoutRules.activeInForm(c, mage(School.DEMON, 20, 1), c.move(SATAN_FULL))).subList(0, 2));
+        assertEquals(List.of(RAMPAGE, "arcaneguilds:beast_soul_charge"),
+                ids(LoadoutRules.activeInForm(c, mage(School.BEAST, 20, 1), c.move(BEAST_FULL))).subList(0, 2));
+    }
 }

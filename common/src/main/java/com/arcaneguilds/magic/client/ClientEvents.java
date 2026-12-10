@@ -236,7 +236,11 @@ public final class ClientEvents {
         }
         int cd = Math.max(cds[0], cds[1]);
         var f = mc.font;
-        var titleComp = (inSatanSoul ? net.minecraft.network.chat.Component.literal("Satan Soul")
+        // Step 2.12 (Evan's pick 2): any full form names itself in the title (it used to say "Demon").
+        MoveDef fullForm = MagicKits.def(s.getString("in_form"));
+        var titleComp = (fullForm != null ? net.minecraft.network.chat.Component.literal(
+                        com.arcaneguilds.magic.FormSlots.shortName(fullForm))
+                : inSatanSoul ? net.minecraft.network.chat.Component.literal("Satan Soul")
                 : school == null ? net.minecraft.network.chat.Component.literal("Unbound mage")
                 : s.getBoolean("practice")
                         ? net.minecraft.network.chat.Component.literal("Trial · " + school.title().getString())
@@ -293,7 +297,7 @@ public final class ClientEvents {
         g.drawString(f, jewelText, x + 6, syOff + 48, 0xff7a5410, false);
         g.drawString(f, action, x + 6, syOff + 58, ink, false);
         if (cd > 0
-                && !(school == School.DEMON && inSatanSoul))
+                && !(school == School.DEMON && inSatanSoul) && fullForm == null)
             g.drawString(f, "Recovering " + ((cd + 19) / 20) + "s", x + 6, syOff + 67, muted, false);
         long popUntil = ClientPayloads.ownRankPopUntil();
         if (popUntil > mc.level.getGameTime()) {

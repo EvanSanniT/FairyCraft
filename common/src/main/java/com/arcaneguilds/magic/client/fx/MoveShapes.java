@@ -626,7 +626,11 @@ public final class MoveShapes {
     }
 
     public static void demonHorns(FxTarget out, Frame fr, float[] limbs, int light) {
-        Materials.Material demon = Materials.DEMON;
+        demonHorns(out, fr, limbs, light, Materials.DEMON);
+    }
+
+    /** Step 2.12: the same horns with another material's shading (Beast Soul's are bone over brown, not purple). */
+    public static void demonHorns(FxTarget out, Frame fr, float[] limbs, int light, Materials.Material demon) {
         for (int side = -1; side <= 1; side += 2) {
             // Horn: three segments curving up and back.
             double[] h0, h1, h2;

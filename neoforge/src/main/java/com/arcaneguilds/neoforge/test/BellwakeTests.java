@@ -139,7 +139,15 @@ public class BellwakeTests {
         h.succeed();
     }
 
-    @GameTest(template="empty", batch="bellwake", timeoutTicks=425)
+    /** Runs {@code then} as soon as {@code ready} holds, checking each tick, or after {@code maxTicks} anyway. */
+    private static void waitFor(GameTestHelper h, int maxTicks, java.util.function.BooleanSupplier ready, Runnable then) {
+        h.runAfterDelay(1, () -> {
+            if (ready.getAsBoolean() || maxTicks <= 1) then.run();
+            else waitFor(h, maxTicks - 1, ready, then);
+        });
+    }
+
+    @GameTest(template="empty", batch="bellwake", timeoutTicks=1100)
     public static void soloPilotAndWard(GameTestHelper h) {
         var p = MagicTrainingTests.survivalPlayer(h);
         PlayerStore.INSTANCE.magic(p).bind(com.arcaneguilds.magic.School.ICE_MAKE,0);
@@ -147,7 +155,9 @@ public class BellwakeTests {
         var sea = p.serverLevel();
         var base = Bellwake.origin(g);
         port(p,"escort"); at(p,base.offset(1,1,21));
-        h.runAfterDelay(20, () -> {
+        // Wait for the wharf chunk to load and the pilot to appear, not a fixed 20 ticks: the test server runs
+        // ticks faster than chunks load from disk, so the wait is long in ticks.
+        waitFor(h, 400, () -> Bellwake.actor(sea,g) instanceof Villager, () -> {
             h.assertTrue(Bellwake.actor(sea,g) instanceof Villager,"Meet the pilot at the wharf");
             var pilot = (Villager)Bellwake.actor(sea,g);
             at(p,base.offset(3,1,15));
@@ -161,7 +171,8 @@ public class BellwakeTests {
                 h.assertTrue(PlayerStore.INSTANCE.magic(p).jewel()==12,"Solo escort reward");
                 port(p,"warden"); at(p,base.offset(-43,1,8));
                 sea.setChunkForced((base.getX()-43)>>4,(base.getZ()+5)>>4,true);
-                h.runAfterDelay(50, () -> {
+                // The warden is only visible once the island's chunk has loaded.
+                waitFor(h, 400, () -> Bellwake.actor(sea,g) instanceof Husk, () -> {
                     h.assertTrue(Bellwake.actor(sea,g) instanceof Husk,"Solo warden should spawn: "+g.port+" at "+p.position()+" health "+p.getHealth());
                     var boss = (Husk)Bellwake.actor(sea,g);
                     boss.setNoAi(true);

@@ -85,6 +85,20 @@ public final class Mastery {
         return damageMultiplier(level(d, m));
     }
 
+    /**
+     * Step 2.12 (Evan's pick 4): what the next level gives, e.g. " (80 → 70 Mana, +5% damage)" in shown (x10)
+     * numbers, or "" at Level 5.
+     */
+    public static String nextLevelGain(MoveDef m, int level) {
+        if (m == null || level >= MAX_LEVEL) return "";
+        int now = cost(m.cost(), level), next = cost(m.cost(), level + 1);
+        var parts = new java.util.ArrayList<String>();
+        if (next < now)
+            parts.add(com.arcaneguilds.magic.Power.shown(now) + " → " + com.arcaneguilds.magic.Power.shown(next) + " Mana");
+        if (m.damage() > 0) parts.add("+" + Math.round(DAMAGE_PER_LEVEL * 100) + "% damage");
+        return parts.isEmpty() ? "" : " (" + String.join(", ", parts) + ")";
+    }
+
     /** "Lv 3". */
     public static String label(int level) {
         return "Lv " + Math.clamp(level, 1, MAX_LEVEL);
