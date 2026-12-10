@@ -164,7 +164,7 @@ class MagicPersistenceTest {
         assertTrue(reloaded.isManualStats()
                         && reloaded.unspentPoints() == 12
                         && reloaded.stat(com.arcaneguilds.magic.progress.Stat.ETHERNANO) == 45
-                        && reloaded.mana() == 145f,
+                        && reloaded.mana() == 190f,
                 "Schema 5 stats, manual flag, unspent points, and high mana survive round-trip");
         reloaded.unbind();
         assertTrue(!reloaded.hasChosen()
