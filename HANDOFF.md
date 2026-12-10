@@ -28,11 +28,12 @@ A number for every move that says how strong it is for what it costs, so every P
 3. Commands (op level 2) under `/fc balance`: `report` writes `balance-report.csv` in the server run folder (move, school, tier, score, band mid, % off) and prints the 10 furthest off; `calibrate` computes each tier's median (skipping `ignore`) and writes `balance.json` next to the report for a dev to copy into resources.
 4. Run `calibrate` in a dev server (or compute it in the JUnit test below from the resource JSON), commit the real `balance.json`.
 5. `Step30RulesTest`: (a) the formula on 3 hand-made MoveDefs with known answers; (b) every current move gets a score > 0; (c) prints the table; **warns, not fails** for Phase 1/2 moves outside the band; (d) fails for any move whose school JSON has `"phase": 3` outside its band (no such moves yet, so it passes; it guards 3.3 onward).
-6. Docs: add one paragraph to docs/magic/phase-3-plan.md step 3.0 with the calibrated band numbers.
+6. Dev tooltip (Evan picked, Dec 10): `/fc devmode` (op, per player, off by default); when on, Techniques cards and spell-bar tooltips show `Power <score> · band <lo>-<hi> (<+/-%>)`. Compute on the server, send with the existing move sync (find it with `grep -n "sync" core/network/ModNetwork.java`); bump the protocol and say so in the PR.
+7. Docs: add one paragraph to docs/magic/phase-3-plan.md step 3.0 with the calibrated band numbers.
 
 ## Done when
 
-`./gradlew build` and JUnit green on CI, `/fc balance report` works in game, `balance.json` committed, report pasted into the PR. Then report to Evan (AGENTS.md section 7) and wait for a yes. Delete this HANDOFF.md before merge.
+`./gradlew build` and JUnit green on CI, `/fc balance report` works in game, the dev tooltip shows scores with dev mode on, `balance.json` committed, report pasted into the PR. Then report to Evan (AGENTS.md section 7) and wait for a yes. Delete this HANDOFF.md before merge.
 
 ## After 3.0 (how the phase continues)
 
