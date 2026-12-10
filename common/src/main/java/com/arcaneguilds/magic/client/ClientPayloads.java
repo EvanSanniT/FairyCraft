@@ -156,6 +156,11 @@ public final class ClientPayloads {
         return dummyDps != null && now <= dummyDps.expiresAt ? dummyDps : null;
     }
 
+    /** Step 2.13 bench: a dummy readout for the try-out HUD shot (entity id -1: no world callout). */
+    static void setBenchDummyDps(double dps, float lastHit, long until) {
+        dummyDps = until <= 0 ? null : new DummyDps(-1, dps, lastHit, until);
+    }
+
     static void setBenchRank(int entityId, int level, MageRank rank, int prestige, long popUntil) {
         if (rank == null) RANKS.remove(entityId);
         else RANKS.put(entityId, new TrackedRank(true, level, rank, prestige, popUntil));

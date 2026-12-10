@@ -81,9 +81,10 @@ public final class ClientEvents {
             mc.setScreen(new MagicChoiceScreen());
         }
         // Step 2.5: magic is fixed after the pick, so K opens the player menu from then on.
+        // Step 2.13: trying a school still opens the Ledger (to bind it or end the try), not the player menu.
         while (LEDGER.consumeClick())
             if (mc.screen == null)
-                mc.setScreen(School.find(ClientPayloads.state.getString("school")) != null
+                mc.setScreen(School.find(ClientPayloads.state.getString("school")) != null && !schoolTrial()
                         ? new PlayerMenuScreen() : new MagicChoiceScreen());
         int slots = slotCount();
         if (slots > 0 && selected >= slots) selected = 0;
@@ -180,6 +181,18 @@ public final class ClientEvents {
         com.mojang.blaze3d.systems.RenderSystem.disableBlend();
     }
 
+    /** Step 2.13: an unbound mage trying a school in the practice arena. */
+    static boolean schoolTrial() {
+        var s = ClientPayloads.state;
+        return s.getBoolean("practice") && "school".equals(s.getString("practice_kind"));
+    }
+
+    /** Step 2.13: a bound mage practising a drafted loadout in the practice arena. */
+    static boolean loadoutTrial() {
+        var s = ClientPayloads.state;
+        return s.getBoolean("practice") && !"school".equals(s.getString("practice_kind"));
+    }
+
     static void draw(GuiGraphics g) {
         var mc = Minecraft.getInstance();
         var s = ClientPayloads.state;
@@ -242,19 +255,33 @@ public final class ClientEvents {
                         com.arcaneguilds.magic.FormSlots.shortName(fullForm))
                 : inSatanSoul ? net.minecraft.network.chat.Component.literal("Satan Soul")
                 : school == null ? net.minecraft.network.chat.Component.literal("Unbound mage")
-                : s.getBoolean("practice")
-                        ? net.minecraft.network.chat.Component.literal("Trial · " + school.title().getString())
+                : schoolTrial()
+                        ? net.minecraft.network.chat.Component.literal("Trying " + school.title().getString())
+                : loadoutTrial()
+                        ? net.minecraft.network.chat.Component.literal("Practice · " + school.title().getString())
                         : school.title())
                 .copy().withStyle(net.minecraft.ChatFormatting.BOLD);
         String rankBadge = com.arcaneguilds.magic.progress.MageRank.formatLabel(lv, prestige);
         String jewelText = s.getInt("jewel") + " Jewel";
+        // Step 2.13: in the practice arena the Jewel line shows the dummy's damage readout instead, and the
+        // last line says how to finish (an unbound mage has no rank, Jewel or XP worth showing yet).
+        boolean trial = school != null && s.getBoolean("practice");
+        var dps = trial ? ClientPayloads.dummyDps(mc.level.getGameTime()) : null;
+        if (trial)
+            jewelText = dps == null ? "Hit the dummy to test damage"
+                    : "Dummy: " + com.arcaneguilds.magic.Power.shown(dps.dps()) + " DPS · last "
+                            + com.arcaneguilds.magic.Power.shown(dps.lastHit());
+        String trialHint = !trial ? ""
+                : schoolTrial() ? "Bind or end: Ledger [" + glyph(LEDGER) + "]"
+                : "End practice: Menu [" + glyph(LEDGER) + "]";
         String hpText = "HP " + com.arcaneguilds.magic.Power.shown(Math.ceil(mc.player.getHealth()))
                 + " / " + com.arcaneguilds.magic.Power.shown(mc.player.getMaxHealth());
         // Evan (Dec 9): stats live in the K menu, and Mana already shows above the spell slots, so the side
         // box keeps rank, HP and Jewel only.
         int lvlW = 12 + f.width(rankBadge);
         int w = Math.max(120, Math.max(Math.max(f.width(titleComp), lvlW),
-                Math.max(f.width(action), Math.max(f.width(hpText), f.width(jewelText)))) + 12);
+                Math.max(f.width(action), Math.max(f.width(hpText),
+                        Math.max(f.width(jewelText), f.width(trialHint))))) + 12);
         int x = 6, y = g.guiHeight() / 4;
         int boxH = 79;
         // The spell slots, cooldowns and Mana bar sit right of the hotbar (SpellHud).
@@ -275,13 +302,28 @@ public final class ClientEvents {
         g.fill(x + 1, y + 14, x + w - 1, y + 15, 0xb08a6a44);
         g.fill(x + 1, y + 1, x + 3, y + boxH - 1, PlayerMenuScreen.accentFor(school));
         g.drawString(f, titleComp, x + 6, y + 4, ink, false);
-        // Rank chip in the rank colour, then "Lv 63 · B II" in ink.
-        g.fill(x + 6, y + 17, x + 15, y + 27, ink);
-        g.fill(x + 7, y + 18, x + 14, y + 26, 0xff000000 | rank.color);
-        g.drawString(f, rank.letter, x + 8, y + 18, ink, false);
-        g.drawString(f, rankBadge, x + 18, y + 18, ink, false);
-        g.fill(x + 6, y + 29, x + w - 6, y + 31, 0x50000000);
-        g.fill(x + 6, y + 29, x + 6 + (int) ((w - 12) * xpFrac), y + 31, 0xff000000 | rank.color);
+        if (trial && schoolTrial()) {
+            // Step 2.13: a try-out shows the magic's role and that nothing is kept, not an empty rank.
+            var role = com.arcaneguilds.magic.MagicKits.role(school.id);
+            int rx = x + 6;
+            if (role != com.arcaneguilds.magic.kit.MagicRole.NONE) {
+                int right = rx + f.width(role.label) + 8;
+                g.fill(rx, y + 17, right, y + 28, 0xff000000 | role.colour);
+                g.fill(rx + 1, y + 18, right - 1, y + 27, 0xff2b1d12);
+                g.drawString(f, role.label, rx + 4, y + 19, 0xff000000 | role.colour, false);
+                rx = right + 5;
+            }
+            g.drawString(f, "Starter moves only", rx, y + 19, muted, false);
+            g.fill(x + 6, y + 29, x + w - 6, y + 31, 0x50000000);
+        } else {
+            // Rank chip in the rank colour, then "Lv 63 · B II" in ink.
+            g.fill(x + 6, y + 17, x + 15, y + 27, ink);
+            g.fill(x + 7, y + 18, x + 14, y + 26, 0xff000000 | rank.color);
+            g.drawString(f, rank.letter, x + 8, y + 18, ink, false);
+            g.drawString(f, rankBadge, x + 18, y + 18, ink, false);
+            g.fill(x + 6, y + 29, x + w - 6, y + 31, 0x50000000);
+            g.fill(x + 6, y + 29, x + 6 + (int) ((w - 12) * xpFrac), y + 31, 0xff000000 | rank.color);
+        }
 
         int syOff = y + 2;
         float hpRatio = Math.clamp(mc.player.getHealth() / Math.max(1f, mc.player.getMaxHealth()), 0f, 1f);
@@ -294,9 +336,11 @@ public final class ClientEvents {
         g.drawString(f, hpText, x + 6, syOff + 32, hpTextColor, false);
         g.fill(x + 6, syOff + 42, x + w - 6, syOff + 44, 0x50000000);
         g.fill(x + 6, syOff + 42, x + 6 + (int) ((w - 12) * hpRatio), syOff + 44, hpBarColor);
-        g.drawString(f, jewelText, x + 6, syOff + 48, 0xff7a5410, false);
+        g.drawString(f, jewelText, x + 6, syOff + 48, trial && dps == null ? muted : 0xff7a5410, false);
         g.drawString(f, action, x + 6, syOff + 58, ink, false);
-        if (cd > 0
+        if (trial)
+            g.drawString(f, trialHint, x + 6, syOff + 67, muted, false);
+        else if (cd > 0
                 && !(school == School.DEMON && inSatanSoul) && fullForm == null)
             g.drawString(f, "Recovering " + ((cd + 19) / 20) + "s", x + 6, syOff + 67, muted, false);
         long popUntil = ClientPayloads.ownRankPopUntil();

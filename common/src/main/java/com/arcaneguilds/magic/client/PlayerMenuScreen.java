@@ -107,12 +107,15 @@ public final class PlayerMenuScreen extends Screen {
         if (tab == Tab.TECHNIQUES && school() != null) {
             // Step 2.6: save needs the guild hall (a Loadout Lacrima); practice works anywhere.
             int bx = x + 10;
-            String[] labels = {"Save loadout", "Practice", "Clear slot"};
-            Runnable[] actions = {this::saveLoadout, this::practiceLoadout, this::clearPickedSlot};
+            // Step 2.13: while practising, the middle button ends the practice instead.
+            boolean practising = state().getBoolean("practice");
+            String[] labels = {"Save loadout", practising ? "End practice" : "Practice", "Clear slot"};
+            Runnable[] actions = {this::saveLoadout, practising ? this::endPractice : this::practiceLoadout,
+                    this::clearPickedSlot};
             for (int i = 0; i < labels.length; i++) {
                 int bw = Math.min(font.width(labels[i]) + 16, (w - 100) / 3);
                 var b = new ParchmentButton(bx, y + h - 23, bw, 18, labels[i], false, accent, actions[i]);
-                b.active = i == 0 ? canSwap() : i != 1 || editForm.isEmpty();
+                b.active = i == 0 ? canSwap() : i != 1 || editForm.isEmpty() || practising;
                 addRenderableWidget(b);
                 bx += bw + 4;
             }
@@ -373,6 +376,11 @@ public final class PlayerMenuScreen extends Screen {
     private void practiceLoadout() {
         if (!editForm.isEmpty() || draftProblem() != null) return;
         ClientPayloads.intent("practice_loadout", String.join(",", draftIds()));
+        onClose();
+    }
+
+    private void endPractice() {
+        ClientPayloads.intent("leave_try", "");
         onClose();
     }
 

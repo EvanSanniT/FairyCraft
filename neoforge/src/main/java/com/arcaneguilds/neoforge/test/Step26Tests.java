@@ -117,6 +117,7 @@ public class Step26Tests {
         h.assertFalse(PracticeArena.active(p), "A foreign move can't be practised");
         PracticeArena.enterLoadout(p, List.of(DRAGON, EAGLE, SHIELD));
         h.assertTrue(PracticeArena.active(p), "Practice opened anywhere (no Lacrima needed)");
+        h.assertTrue(PracticeArena.kind(p).equals("loadout"), "A bound mage's practice shows as loadout practice");
         var trial = PracticeArena.magic(p);
         h.assertTrue(trial != null && Casting.slotDef(trial, 1).id().equals(DRAGON)
                 && Casting.slotDef(trial, 3).id().equals(SHIELD), "Practice casts the drafted loadout");
@@ -124,6 +125,7 @@ public class Step26Tests {
         h.assertTrue(d.loadout().slots().equals(List.of(EAGLE, SHIELD)), "Saved loadout untouched while practising");
         PracticeArena.leave(p);
         h.assertFalse(PracticeArena.active(p), "Left practice");
+        h.assertTrue(PracticeArena.kind(p).isEmpty(), "No practice kind after leaving");
         h.assertTrue(d.loadout().slots().equals(List.of(EAGLE, SHIELD))
                 && Casting.slotDef(d, 1).id().equals(EAGLE), "Saved loadout unchanged after practice");
         Casting.clear(p);

@@ -124,6 +124,15 @@ public final class PracticeArena {
         return SESSIONS.containsKey(p.getUUID());
     }
 
+    /**
+     * Step 2.13: what kind of practice this is, for the HUD: "school" (an unbound mage trying a school),
+     * "loadout" (a bound mage trying a drafted loadout), or "" when not practising.
+     */
+    public static String kind(ServerPlayer p) {
+        if (!active(p)) return "";
+        return PlayerStore.INSTANCE.magic(p).hasChosen() ? "loadout" : "school";
+    }
+
     public static MagicData magic(ServerPlayer p) {
         Session s = SESSIONS.get(p.getUUID());
         return s == null ? null : s.data;
@@ -242,6 +251,11 @@ public final class PracticeArena {
         spawnDummy(arena, session);
         ModNetwork.sync(p);
 
+        if (PlayerStore.INSTANCE.magic(p).hasChosen()) {
+            // Step 2.13: a bound mage is practising a drafted loadout, not trying a school to bind.
+            p.sendSystemMessage(Component.translatable("message.arcaneguilds.practice.enter_loadout", school.title()));
+            return;
+        }
         var m1 = Casting.slotDef(trial, 1);
         var m2 = Casting.slotDef(trial, 2);
         p.sendSystemMessage(Component.translatable("message.arcaneguilds.practice.enter",

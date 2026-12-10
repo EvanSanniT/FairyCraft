@@ -162,6 +162,7 @@
   "message.arcaneguilds.rank_up": "%s is now a %s",
   "message.arcaneguilds.practice.already_bound": "Your magic school is already bound.",
   "message.arcaneguilds.practice.enter": "Practice arena (%s): trying %s and %s. Press K to bind or leave.",
+  "message.arcaneguilds.practice.enter_loadout": "Practice arena (%s): trying your draft loadout on the dummy. Nothing is saved. Press K, then End practice, to leave.",
   "message.arcaneguilds.practice.leave": "Left the practice arena.",
   "message.arcaneguilds.practice.full_inventory": "Clear an inventory slot for temporary %s trial gear.",
   "block.arcaneguilds.loadout_lacrima": "Loadout Lacrima",
