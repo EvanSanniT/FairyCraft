@@ -123,7 +123,7 @@ Every step: branch `magic/step-3.N-<topic>`, acceptance list below, GameTests, K
 - **Test:** `Step30RulesTest` prints the table and **warns** (does not fail) on moves > 15% outside their band, so Phase 2 moves don't block. New Phase 3 moves must be inside their band (that check fails).
 - **Copy from:** `kit/KitRules.java` (validation shape), `ModCommands` `/fc stats` (command shape).
 
-Calibrated against the 117 authored moves after steps 3.1 and 3.2 merged (review fix-up, Dec 10), with Homing Shot and Direct Line excluded from the medians. Bands are per tier and kind (attack, defense, transform); a group under 3 moves uses its kind-wide band. Displayed power is raw x20. Midpoints shown as display power (±15%): starter attack 42, starter defense 57, pool attack 43, pool defense 31, form-only attack 43, uncommon item attack 31, rare item attack 37, epic item attack 34; fallbacks any attack 42, any defense 40, any transform 42. Epic item spells sit below rare ones (a warning for the 3.13 balance pass). Common items and both Lost Magic tiers are awaiting their first move data. A zero-damage control spell counts as a 10-damage hit times its effects only; volley shots stack only when the move resets hit immunity; rain waves split damage; a once-per-form finisher pays for re-entering its form.
+Calibrated against the 117 authored moves after steps 3.1 and 3.2 merged (review fix-up, Dec 10), with Homing Shot and Direct Line excluded from the medians. Bands are per tier and kind (attack, defense, transform); a group under 3 moves uses its kind-wide band. Displayed power is raw x20. Midpoints shown as display power (±15%): starter attack 42, starter defense 57, pool attack 43, pool defense 31, form-only attack 43, uncommon item attack 35, rare item attack 37, epic item attack 34; fallbacks any attack 42, any defense 40, any transform 42. Epic item spells sit below rare ones (a warning for the 3.13 balance pass). Common items and both Lost Magic tiers are awaiting their first move data. A zero-damage control spell counts as a 10-damage hit times its effects only; volley shots stack only when the move resets hit immunity; rain waves split damage; a once-per-form finisher pays for re-entering its form.
 
 ### 3.1 Lost Magic engine
 - **Model (Evan's Codex):** GPT-6.2 Astra.
@@ -201,6 +201,7 @@ Rare+ counts (R3 splits) and their own spells (2/3/4 each). Existing entries cou
 ### 3.13 Balance pass
 - **Model (Evan's Codex):** GPT-6.2 Sol (Medium).
 - Run `/fc balance report`, bring every move inside its band (the 3.0 warning becomes a failure), keep "nerfed moves regain power with move level" (step 2.16). Playtest checklist for Evan and Brad.
+- **Flagged by the 3.0 report (Evan agreed, Dec 10: fix here, not before):** too strong (band about 37-50 power): Rock Avalanche 81, Storm Bringer 79, Water Lock 77, Ice-Make: Snow Dragon 73, Water Slicer 67, High Speed: Rush 66. Too weak: Sensory Link 14, Darkness Stream 16. Epic item spells score below Rare ones; rarer items should carry stronger spells. Area volleys (Ricochet, Card Storm, Circle Sword, Sword Storm) land only one shot per target because of Minecraft's hit immunity; decide whether that is intended.
 
 ### 3.14 Load test
 - **Model (Evan's Codex):** GPT-6.2 Astra.
