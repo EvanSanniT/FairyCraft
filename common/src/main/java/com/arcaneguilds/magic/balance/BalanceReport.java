@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic.balance;
 
+import com.arcaneguilds.magic.kit.ArsenalEntry;
 import com.arcaneguilds.magic.kit.KitCatalog;
 import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.magic.kit.SchoolDef;
@@ -58,15 +59,21 @@ public final class BalanceReport {
         Set<String> tiers = new TreeSet<>();
         if (school != null) {
             for (var item : school.arsenal()) {
-                if (item.moves().contains(move.id()) || item.fullMoves().contains(move.id())) {
+                if (itemMove(move, item)) {
                     tiers.add(PowerScore.tier(move, school, item));
                 }
             }
         }
-        if (tiers.isEmpty() || school.starterMoves().contains(move.id()) || school.poolMoves().contains(move.id())) {
+        if (tiers.isEmpty()) {
             tiers.add(PowerScore.tier(move, school, null));
         }
         return tiers;
+    }
+
+    public static boolean itemMove(MoveDef move, ArsenalEntry item) {
+        boolean itemSpell = move.behavior().flag("item", false) && move.behavior().flag("form_only", false)
+                && item.id().equals(move.form());
+        return itemSpell || item.moves().contains(move.id()) || item.fullMoves().contains(move.id());
     }
 
     public static BalanceBands calibrate(List<Row> rows, BalanceBands settings) {

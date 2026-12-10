@@ -1,0 +1,30 @@
+{
+  "tolerance": 0.15,
+  "bands": {
+    "form": {
+      "mid": 1.999166666666667
+    },
+    "item_epic": {
+      "mid": 1.640625
+    },
+    "item_legendary": {
+      "mid": 1.8896846590909093
+    },
+    "item_rare": {
+      "mid": 2.1448125
+    },
+    "item_uncommon": {
+      "mid": 1.8117
+    },
+    "pool": {
+      "mid": 2.16
+    },
+    "starter": {
+      "mid": 2.1866666666666665
+    }
+  },
+  "ignore": [
+    "arcaneguilds:direct_line",
+    "arcaneguilds:homing_shot"
+  ]
+}
