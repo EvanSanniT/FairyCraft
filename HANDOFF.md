@@ -1,7 +1,7 @@
 # HANDOFF: Phase 3, step 3.0 Power budget tool
 
 - **Plan:** [docs/magic/phase-3-plan.md](docs/magic/phase-3-plan.md) section 4, step 3.0. Canon research: [docs/magic/research/phase3-canon.md](docs/magic/research/phase3-canon.md).
-- **Last agent:** Codex, 2026-12-10.
+- **Last agent:** Claude, 2026-12-10 (fix-up pass done; Codex built the first version).
 - **Branch:** `magic/step-3.0-power-budget`, made from `magic/phase-3-plan` (PR 77, docs). If PR 77 has merged, merge `main` into this branch first.
 
 ## Read first (and nothing else unless a sub-task names it)
@@ -35,7 +35,8 @@ A number for every move that says how strong it is for what it costs, so every P
 
 - **Done:** Merged main into the feature branch (0aed0e1). Implemented the score and tier rules (7928e8e). Added the balance data loader and band arithmetic (0877eeb). Added report, median calibration, and both operator commands (75e91ef). Calibrated 117 moves against the merged resource JSON using Java and the shared calibration method (827e67c). Added Step30RulesTest (355eb64). Added the saved operator toggle and server-synced Techniques and HUD text (8ac6e2c, protocol 15). Documented the ranges and added in-game command checks and two tooltip captures to the existing CI bench (8734dd8). Opened [draft PR #82](https://github.com/EvanSanniT/FairyCraft/pull/82), assigned EvanSanniT and included the report’s ten highest absolute deviations.
 - **In progress:** The client bench check on each loader. See the [PR checks](https://github.com/EvanSanniT/FairyCraft/pull/82/checks) for the current results.
-- **Next:** the fix-up pass below (Evan picked all four). Then review `menu/loadout-menu-dev-scale2.png` and `menu/loadout-hud-dev.png` in the two client artifacts. Evan reviews the draft PR. Delete this handoff only before an approved merge.
+- **Fix-up pass:** DONE by Claude (Evan asked Claude to do it, 21:16 UTC). Kinds + `<tier>.<kind>` bands with `any.<kind>` fallback, missing behavior keys, display x20, full-form tier, rarity-order warning, recalibrated balance.json, new Step30RulesTest cases. Rules that differ from the list below (checked against the behavior code): rain `waves` split damage so they do not multiply; volley `count` stacks only with `reset_immunity` (otherwise Minecraft hit immunity eats the extra shots); a once-per-form finisher adds its form entry cost and cooldown; zero-damage control spells = 10 damage x effects only; defensive protect x0.55 and transform value x15 so all kinds read near 40 power.
+- **Next:** CI green, re-capture the two dev tooltip shots, Evan reviews. Then review `menu/loadout-menu-dev-scale2.png` and `menu/loadout-hud-dev.png` in the two client artifacts. Evan reviews the draft PR. Delete this handoff only before an approved merge.
 - **Decision:** A zero-damage utility move uses one point of effective damage for the diagnostic score so every current move has a positive score. This is a scoring input only.
 
 ## Fix-up pass (Evan picked all four, Dec 10 21:15 UTC; Claude's review of PR 82)

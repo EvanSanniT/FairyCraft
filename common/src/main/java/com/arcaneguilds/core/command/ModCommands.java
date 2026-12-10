@@ -59,7 +59,7 @@ public final class ModCommands {
             source.sendSuccess(() -> Component.literal("Wrote " + rows.size() + " rows to "
                     + output.toAbsolutePath() + " · furthest from band midpoint"), false);
             for (var row : BalanceReport.furthest(rows)) {
-               source.sendSuccess(() -> Component.literal(row.move() + " [" + row.tier() + "] · " + row.tooltip()), false);
+               source.sendSuccess(() -> Component.literal(row.move() + " [" + row.key() + "] · " + row.tooltip()), false);
             }
          }
          return 1;

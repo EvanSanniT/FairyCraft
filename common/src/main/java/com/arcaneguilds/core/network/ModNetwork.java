@@ -450,7 +450,7 @@ public final class ModNetwork {
         if (item == null && school != null) {
             item = school.arsenal().stream().filter(entry -> BalanceReport.itemMove(move, entry)).findFirst().orElse(null);
         }
-        return BalanceReport.row(move, PowerScore.tier(move, school, item), MagicKits.balanceBands()).tooltip();
+        return BalanceReport.row(move, PowerScore.tier(move, school, item), MagicKits.balanceBands(), catalog.moves()).tooltip();
     }
 
     private static void send(ServerPlayer p, boolean open, boolean reply) {

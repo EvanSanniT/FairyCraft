@@ -65,14 +65,25 @@ public record BalanceBands(double tolerance, Map<String, Double> medians, Set<St
         return root;
     }
 
-    public Band band(String tier) {
-        Double mid = medians.get(tier);
+    /** Band keys are {@code <tier>.<kind>}, e.g. {@code starter.attack}; {@code any.<kind>} is the fallback. */
+    public static String key(String tier, String kind) {
+        return tier + "." + kind;
+    }
+
+    public Band band(String key) {
+        Double mid = medians.get(key);
         return mid == null ? null : new Band(mid, mid * (1 - tolerance), mid * (1 + tolerance));
     }
 
+    /** The tier's own band for this kind, or the kind-wide {@code any.<kind>} band when the tier has too few moves. */
+    public Band band(String tier, String kind) {
+        Band own = band(key(tier, kind));
+        return own != null ? own : band(key("any", kind));
+    }
+
     /** Signed percent from the midpoint (e.g. +5 means 5% above), or NaN for an uncalibrated tier. */
-    public double percentOff(double score, String tier) {
-        Band band = band(tier);
+    public double percentOff(double score, String key) {
+        Band band = band(key);
         return band == null ? Double.NaN : band.percentOff(score);
     }
 
