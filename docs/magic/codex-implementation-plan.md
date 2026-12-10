@@ -266,7 +266,7 @@ Every school below is pickable at the start (`unlock_rank` D, `lost_magic` false
 
 | School id | Character | Path | Slot 1: single-target | Slot 2: AoE / defensive |
 | --- | --- | --- | --- | --- |
-| `celestial_spirit` | Lucy Heartfilia | Holder (keys) | Open Gate of the Lion: Leo (Regulus Impact): SUMMON → one light-fist punch at one foe | Open Gate of the Water Bearer: Aquarius: SUMMON → AOE / BURST wave that sweeps many foes and also splashes the caster for 1 dmg (Aquarius's canon temper) |
+| `celestial_spirit` | Lucy Heartfilia | Holder (keys) | Open Gate of the Lion: Leo (Regulus Impact): SUMMON → one light-fist punch at one foe | Open Gate of the Water Bearer: Aquarius: SUMMON → AOE / BURST wave that sweeps many foes and also splashes the caster for 1 dmg until the move reaches Level 5 (Aquarius's canon temper; Evan Dec 10: keep it) |
 | `solid_script` | Levy McGarden | Caster | Solid Script: Fire: BOLT, the word FIRE flies at one target | Solid Script: Guard: DEFENSIVE / WALL, a barrier of letters |
 | `script_magic` | Freed Justine | Caster | Dark Écriture: Pain: STRIKE, writes a rune on one foe, 9 dmg over 2 s | Dark Écriture: Reflection: DEFENSIVE / SHIELD, a rune in front of Freed returns the next projectile or spell to its caster (window 2 s) |
 | `animal_soul` | Lisanna Strauss | Transformation | Animal Soul: Cat: STRIKE, fast claw combo (3 hits) on one target | Animal Soul: Penguin: AOE / BURST, leaps and body-slams, 6 dmg radius 3 |

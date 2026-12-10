@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-/** Step 2.7: mastery stars, moves that grow, Spell Scroll rules, the Arsenal shelf and schema 8. */
+/** Step 2.7: mastery (move levels since 2.11), moves that grow, Spell Scroll rules, the Arsenal shelf and schema 8. */
 class Step27RulesTest {
     static final String EAGLE = "arcaneguilds:ice_make_eagle", SHIELD = "arcaneguilds:ice_make_shield",
             LANCE = "arcaneguilds:ice_make_lance", DRAGON = "arcaneguilds:ice_make_snow_dragon",
@@ -30,33 +30,38 @@ class Step27RulesTest {
     }
 
     @Test
-    void fiveStarsCome_at50_200_500_1000_2000Uses() {
-        assertEquals(0, Mastery.stars(49));
-        assertEquals(1, Mastery.stars(50));
-        assertEquals(2, Mastery.stars(200));
-        assertEquals(3, Mastery.stars(500));
-        assertEquals(4, Mastery.stars(1000));
-        assertEquals(5, Mastery.stars(2000));
-        assertEquals(5, Mastery.stars(50000));
-        assertEquals(1, Mastery.toNext(49));
-        assertEquals(150, Mastery.toNext(50));
+    void moveLevelsFollowTheCharacterCurve() {
+        // Step 2.11 (Evan, Dec 10): Levels 1-5 on the character XP curve (level^3 / 20), scaled to 2000 at Level 5.
+        assertEquals(1, Mastery.level(0));
+        assertEquals(1, Mastery.level(127));
+        assertEquals(2, Mastery.level(128));
+        assertEquals(3, Mastery.level(432));
+        assertEquals(4, Mastery.level(1024));
+        assertEquals(5, Mastery.level(2000));
+        assertEquals(5, Mastery.level(50000));
+        for (int lv = 2; lv <= 5; lv++) {
+            double characterXp = Math.pow(lv, 3) / MagicKits.progression().xpDivisor();
+            assertEquals(Math.round(characterXp * Mastery.USE_SCALE), Mastery.usesFor(lv), "same curve at Lv " + lv);
+        }
+        assertEquals(1, Mastery.toNext(127));
+        assertEquals(304, Mastery.toNext(128));
         assertEquals(0, Mastery.toNext(2000));
-        assertEquals("", Mastery.marks(0));
-        assertEquals("★★", Mastery.marks(2));
+        assertEquals(0.5f, Mastery.progress(280), 1e-6);
+        assertEquals("Lv 2", Mastery.label(2));
     }
 
     @Test
-    void eachStarTakesOneManaOffButNeverBelowHalf() {
-        assertEquals(8, Mastery.cost(8, 0));
-        assertEquals(7, Mastery.cost(8, 1));
-        assertEquals(5, Mastery.cost(8, 3));
-        assertEquals(2, Mastery.cost(3, 3), "Half of 3, rounded up");
-        assertEquals(0, Mastery.cost(0, 3));
-        assertEquals(1.0f, Mastery.damageMultiplier(0));
-        assertEquals(1.12f, Mastery.damageMultiplier(3), 1e-6);
+    void eachLevelTakesOneManaOffButNeverBelowHalf() {
+        assertEquals(8, Mastery.cost(8, 1));
+        assertEquals(7, Mastery.cost(8, 2));
+        assertEquals(5, Mastery.cost(8, 4));
+        assertEquals(2, Mastery.cost(3, 4), "Half of 3, rounded up");
+        assertEquals(0, Mastery.cost(0, 4));
+        assertEquals(1.0f, Mastery.damageMultiplier(1));
+        assertEquals(1.10f, Mastery.damageMultiplier(3), 1e-6);
         assertEquals(1.20f, Mastery.damageMultiplier(5), 1e-6);
-        assertEquals(1.20f, Mastery.damageMultiplier(9), 1e-6, "Capped at five stars");
-        assertEquals(4, Mastery.cost(8, 5), "Five stars: half of 8");
+        assertEquals(1.20f, Mastery.damageMultiplier(9), 1e-6, "Capped at Level 5");
+        assertEquals(4, Mastery.cost(8, 5), "Level 5: half of 8");
     }
 
     @Test
@@ -72,8 +77,8 @@ class Step27RulesTest {
         var d = mage(School.ICE_MAKE, 20, 0);
         var eagle = MagicKits.def(EAGLE);
         int base = eagle.cost();
-        Mastery.addUses(null, d, eagle, 200);
-        assertEquals(2, Mastery.stars(d, eagle));
+        Mastery.addUses(null, d, eagle, 432);
+        assertEquals(3, Mastery.level(d, eagle));
         assertEquals(Math.max((base + 1) / 2, base - 2), Mastery.cost(d, eagle));
         float before = d.mana();
         d.commit(eagle, 1000);
@@ -88,7 +93,7 @@ class Step27RulesTest {
         assertEquals(2, MoveGrowth.growsAt(c, EAGLE));
         assertEquals(0, MoveGrowth.growsAt(c, LANCE), "Nothing grows from Lance yet");
         var d = mage(School.ICE_MAKE, 20, 0);
-        assertTrue(MoveGrowth.due(c, d, EAGLE, 1).isEmpty(), "Not at one star");
+        assertTrue(MoveGrowth.due(c, d, EAGLE, 1).isEmpty(), "Not at Level 1");
         assertEquals(List.of(LANCE), MoveGrowth.due(c, d, EAGLE, 2));
         LoadoutRules.learn(c, d, LANCE);
         assertTrue(MoveGrowth.due(c, d, EAGLE, 3).isEmpty(), "Already learned");

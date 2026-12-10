@@ -1,0 +1,30 @@
+{
+  "title": "Evil Spark",
+  "school": "arcaneguilds:demon",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 12,
+  "cooldown_ticks": 20,
+  "damage": 16,
+  "range": 22,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:satan_soul",
+  "behavior": { "type": "arcaneguilds:lane", "form_only": true, "width": 0.8, "pierce": true, "slow_ticks": 40 },
+  "fx": {
+    "preset": "arcaneguilds:snow_dragon",
+    "seal": "demon",
+    "tint": "#7A2FD0"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "character": "Mirajane Strauss",
+    "canon": true
+  }
+}

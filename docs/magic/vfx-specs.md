@@ -177,9 +177,9 @@ The visual, timing and sound spec for all 40 starting moves (20 schools × 2). R
 
 **Open Gate of the Water Bearer: Aquarius** (slot 2, AoE)
 - Inspired by: Aquarius appears from water and sweeps foes away with a huge wave (and often hits Lucy too).
-- Beats: C 4 (golden circle) / W 10 (the gate opens on water, and a cel-shaded water spirit holding an urn rises from it) / R 2 (a large curling wave rolls out from the urn across the AoE) / T 10 (the wave travels, knocking foes back, and splashes Lucy a little) / I 10 (spray, and Aquarius fades with a splash).
+- Beats: C 4 (golden circle) / W 10 (the gate opens on water, and a cel-shaded water spirit holding an urn rises from it) / R 2 (a large curling wave rolls out from the urn across the AoE) / T 10 (the wave travels, knocking foes back, and splashes Lucy a little until the move reaches Level 5) / I 10 (spray, and Aquarius fades with a splash).
 - Sound: gate `block.bell.use`; wave `ambient.underwater.exit` + `entity.player.splash.high_speed` loud; end `entity.generic.splash`.
-- Looks right when: the wave reads as huge and sweeping, and Lucy visibly gets splashed.
+- Looks right when: the wave reads as huge and sweeping, and Lucy visibly gets splashed (until Level 5).
 
 ## solid_script: Levy McGarden
 

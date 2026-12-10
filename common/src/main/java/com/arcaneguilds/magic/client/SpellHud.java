@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic.client;
 
+import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.client.fx.FxRenderTypes;
 import com.arcaneguilds.magic.client.fx.Materials;
@@ -19,8 +20,8 @@ final class SpellHud {
 
     static final int SLOT = 22, GAP = 2, SEAL_TILE = 128, SEAL_SHEET_W = 1024, SEAL_SHEET_H = 2048;
     private static long failUntil, flashUntil;
-    /** Step 2.7: mastery stars of the slot being drawn (0-5), shown as gold pips along its bottom-left. */
-    private static int slotStars;
+    /** Step 2.11: the move level (1-5) of the slot being drawn, shown bottom-left from Level 2. */
+    private static int slotLevel = 1;
 
     static void fail() {
         var mc = Minecraft.getInstance();
@@ -84,12 +85,55 @@ final class SpellHud {
                     g.fill(sx + SLOT, y, sx + SLOT + 2, y + SLOT, gold);
                 }
                 flashUntil = flashes[i];
-                slotStars = ClientPayloads.state.getInt("stars" + (i + 1));
+                slotLevel = Math.max(1, ClientPayloads.state.getInt("lvl" + (i + 1)));
                 slot(g, sx, y, slots[i], usable[i] && cooldowns[i] <= 0, cooldowns[i], totals[i], costs[i], fx,
                         keys[i], now);
             }
         }
-        bar(g, x, y0 - 8, SLOT * cols + GAP * (cols - 1), mana, max, fx, now);
+        int blockW = SLOT * cols + GAP * (cols - 1);
+        bar(g, x, y0 - 8, blockW, mana, max, fx, now);
+        formFrame(g, x, y0, blockW, rows, mana, now);
+    }
+
+    /** Light enough to read on any background: the tint mixed 40% toward white. */
+    static int lighten(int rgb) {
+        int r = (rgb >> 16) & 0xFF, gr = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
+        r += (255 - r) * 2 / 5;
+        gr += (255 - gr) * 2 / 5;
+        b += (255 - b) * 2 / 5;
+        return 0xFF000000 | r << 16 | gr << 8 | b;
+    }
+
+    /** Seconds of the full form left at {@code drainPerSec}; 0 when not draining. */
+    static int secondsLeft(float mana, float drainPerSec) {
+        return drainPerSec <= 0 ? 0 : (int) Math.ceil(Math.max(0, mana) / drainPerSec);
+    }
+
+    /**
+     * Step 2.11 (Evan's pick 2): in a full transformation the spell bar gets a border in the form's colour,
+     * plus a thin bar and a seconds count for how long the Mana keeps the form up.
+     */
+    private static void formFrame(GuiGraphics g, int x, int y0, int w, int rows, float mana, long now) {
+        var st = ClientPayloads.state;
+        MoveDef form = MagicKits.def(st.getString("in_form"));
+        float drain = st.getFloat("form_drain");
+        if (form == null || drain <= 0) return;
+        int tint = lighten(form.fx().resolvedTint(now, MagicFx.school(form).primary));
+        int top = y0 - 16, bottom = y0 + rows * SLOT + (rows - 1) * (GAP + 3) + 2;
+        int l = x - 4, r = x + w + 4;
+        g.fill(l, top, r, top + 1, tint);
+        g.fill(l, bottom, r, bottom + 1, tint);
+        g.fill(l, top, l + 1, bottom + 1, tint);
+        g.fill(r - 1, top, r, bottom + 1, tint);
+        int secs = secondsLeft(mana, drain);
+        // The bar empties over the first minute shown; at 10 s or less it pulses red.
+        float frac = Math.clamp(secs / 60f, 0f, 1f);
+        boolean low = secs <= 10 && (now & 8) == 0;
+        g.fill(x, y0 - 13, x + w, y0 - 11, 0xC0161220);
+        g.fill(x, y0 - 13, x + (int) (w * frac), y0 - 11, low ? 0xFFE04A4A : tint);
+        var f = Minecraft.getInstance().font;
+        String label = secs + "s";
+        g.drawString(f, label, r - f.width(label) - 1, top - 9, low ? 0xFFE04A4A : tint, true);
     }
 
     static final int MAX = 4;
@@ -153,12 +197,16 @@ final class SpellHud {
         g.drawString(font, cost, SLOT * 2 - 3 - font.width(cost), SLOT * 2 - 10, 0xFFA6E5EC, true);
         g.drawString(font, key, 3, 3, active ? 0xFFF3E8CC : 0xFF8A8296, true);
         pose.popPose();
-        // Step 2.8: up to five pips, 3 px apart, on one dark strip.
-        int pips = Math.min(com.arcaneguilds.magic.progress.Mastery.MAX_STARS, slotStars);
-        if (pips > 0) {
-            int py = y + SLOT - 5;
-            g.fill(x + 2, py - 1, x + 3 + pips * 3, py + 3, 0xFF3A2410);
-            for (int s = 0; s < pips; s++) g.fill(x + 3 + s * 3, py, x + 5 + s * 3, py + 2, 0xFFFFD24A);
+        // Step 2.11: the move's level (Lv 2-5) bottom left, gold at Level 5; nothing at Level 1.
+        if (slotLevel > 1) {
+            pose.pushPose();
+            pose.translate(x, y, 0);
+            pose.scale(.5f, .5f, 1);
+            String lv = "Lv" + slotLevel;
+            boolean max = slotLevel >= com.arcaneguilds.magic.progress.Mastery.MAX_LEVEL;
+            g.fill(2, SLOT * 2 - 11, 5 + font.width(lv), SLOT * 2 - 1, 0xC03A2410);
+            g.drawString(font, lv, 4, SLOT * 2 - 10, max ? 0xFFFFD24A : 0xFFF3E8CC, true);
+            pose.popPose();
         }
     }
 

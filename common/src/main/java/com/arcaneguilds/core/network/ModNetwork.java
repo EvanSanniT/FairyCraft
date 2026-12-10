@@ -472,12 +472,15 @@ public final class ModNetwork {
         t.putBoolean("either", first != null && first.equals(Casting.slotDef(p, d, 2)));
         var heldForm = Casting.heldForm(p);
         t.putString("in_form", heldForm == null ? "" : heldForm.id());
+        // Step 2.11: the full form's Mana drain per second, for the HUD's time-left bar.
+        t.putFloat("form_drain", heldForm == null ? 0f
+                : (float) heldForm.behavior().num("drain_per_sec", Casting.FORM_DRAIN));
         for (int slot = 1; slot <= com.arcaneguilds.magic.MagicData.Loadout.MAX_SLOTS; slot++) {
             var m = Casting.slotDef(p, d, slot);
             if (m == null || slot == 2 && m.equals(first)) continue;
             t.putString("slot" + slot, m.id());
             t.putInt("cost" + slot, com.arcaneguilds.magic.progress.Mastery.cost(d, m));
-            t.putInt("stars" + slot, com.arcaneguilds.magic.progress.Mastery.stars(persistent, m));
+            t.putInt("lvl" + slot, com.arcaneguilds.magic.progress.Mastery.level(persistent, m));
             t.putInt("cd" + slot, (int) Math.clamp(d.readyAt(m) - time, 0L, 6000L));
             int cd = (int) Math.round(m.cooldownTicks() * ServerSettings.cooldownMultiplier());
             t.putInt("cdt" + slot, cd);

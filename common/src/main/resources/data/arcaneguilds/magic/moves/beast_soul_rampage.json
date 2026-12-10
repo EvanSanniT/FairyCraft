@@ -1,0 +1,30 @@
+{
+  "title": "Beast Soul: Rampage",
+  "school": "arcaneguilds:beast",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 12,
+  "cooldown_ticks": 20,
+  "damage": 20,
+  "range": 6,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:beast_soul",
+  "behavior": { "type": "arcaneguilds:strike", "form_only": true, "kind": "giant_fist", "width": 1.1, "knockback": 1.0, "vertical_push": 0.35, "duration_ticks": 12 },
+  "fx": {
+    "preset": "arcaneguilds:giant_fist",
+    "seal": "beast",
+    "tint": "#6B4A2A"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "character": "Elfman Strauss",
+    "canon": false
+  }
+}

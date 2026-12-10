@@ -81,12 +81,15 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
 
         Attachment(MoveDef move) {
             this.move = move;
-            this.preset = FxPresets.presetId(move);
+            // Step 2.10 pick 3: a full form can name its own look ("look": "beast_soul") over its fx preset.
+            String look = move.behavior().text("look", "");
+            this.preset = look.isEmpty() ? FxPresets.presetId(move) : "arcaneguilds:" + look;
         }
 
         boolean hasTorso() {
             return "arcaneguilds:satan_soul".equals(preset)
                     || "arcaneguilds:lizardman".equals(preset)
+                    || "arcaneguilds:beast_soul".equals(preset)
                     || "arcaneguilds:animal_soul_cat".equals(preset)
                     || "arcaneguilds:animal_soul_penguin".equals(preset);
         }
@@ -103,6 +106,11 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
             canvas.pose(root);
             switch (preset) {
                 case "arcaneguilds:beast_arm" -> drawArm(canvas, age);
+                case "arcaneguilds:beast_soul" -> {
+                    drawArm(canvas, age);
+                    MoveShapes.demonHorns(canvas, LOCAL, limbs, canvas.light());
+                    com.arcaneguilds.magic.client.fx.KitShapes.beastSoulBody(canvas.pose(torso), LOCAL, age, canvas.light());
+                }
                 case "arcaneguilds:lizardman" -> {
                     drawArm(canvas, age);
                     com.arcaneguilds.magic.client.fx.KitShapes.lizardBody(canvas.pose(torso), LOCAL, age, canvas.light());
@@ -126,6 +134,8 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
             switch (preset) {
                 case "arcaneguilds:beast_arm" ->
                         MoveShapes.ironGauntlet(canvas, ELBOW, FIST, FRONT, age, canvas.light());
+                case "arcaneguilds:beast_soul" ->
+                        com.arcaneguilds.magic.client.fx.KitShapes.beastSoulArm(canvas, ELBOW, FIST, FRONT, age, canvas.light());
                 case "arcaneguilds:lizardman" ->
                         com.arcaneguilds.magic.client.fx.KitShapes.lizardArm(canvas, ELBOW, FIST, FRONT, age, canvas.light());
                 case "arcaneguilds:animal_soul_cat" ->
@@ -151,6 +161,9 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         switch (attachment.preset) {
             case "arcaneguilds:beast_arm" ->
                     MoveShapes.ironGauntlet(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP, player.tickCount, canvas.light());
+            case "arcaneguilds:beast_soul" ->
+                    com.arcaneguilds.magic.client.fx.KitShapes.beastSoulArm(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP,
+                            player.tickCount, canvas.light());
             case "arcaneguilds:lizardman" ->
                     com.arcaneguilds.magic.client.fx.KitShapes.lizardArm(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP,
                             player.tickCount, canvas.light());

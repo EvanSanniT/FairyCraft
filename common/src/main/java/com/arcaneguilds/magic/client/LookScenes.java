@@ -344,6 +344,11 @@ final class LookScenes {
     private static final String[] FORM_MOVES = {
         "arcaneguilds:beast_arm_iron_bull", "arcaneguilds:satan_soul"
     };
+    /** Step 2.11: the crowd's last two wear the full forms (Beast Soul's own look and size, full Satan Soul). */
+    private static final String[] CROWD_MOVES = {
+        "arcaneguilds:beast_arm_iron_bull", "arcaneguilds:satan_soul",
+        "arcaneguilds:beast_soul_full", "arcaneguilds:satan_soul_full"
+    };
     private static final String[] FORM_POSES = {
         "arcaneguilds:beast_arm_iron_bull", "arcaneguilds:soul_extinctor"
     };
@@ -416,7 +421,10 @@ final class LookScenes {
             if (c == null) continue;
             int id = c.getId();
             Vec3 eye = c.getEyePosition();
-            LedgerEffects.benchReceive(fx(def(FORM_MOVES[k % 2]), "form", id, eye, eye.add(0, 0, -1), 140, 1, poseStamp), 20);
+            var formDef = def(formCrowd ? CROWD_MOVES[k] : FORM_MOVES[k % 2]);
+            var scale = c.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
+            if (scale != null) scale.setBaseValue(formDef == null ? 1.0 : formDef.behavior().num("scale", 1.0));
+            LedgerEffects.benchReceive(fx(formDef, "form", id, eye, eye.add(0, 0, -1), 140, 1, poseStamp), 20);
             if (st[0] >= 0) CastFx.tell(id, def(FORM_POSES[k % 2]), st[0]);
             if (st[1] >= 0) CastFx.release(id, def(FORM_POSES[k % 2]), st[1]);
         }

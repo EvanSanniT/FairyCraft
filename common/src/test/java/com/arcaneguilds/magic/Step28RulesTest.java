@@ -75,10 +75,10 @@ class Step28RulesTest {
     }
 
     @Test
-    void masteryHasFiveStarsAndGrowthWaitsForTheSecond() {
-        assertEquals(5, Mastery.MAX_STARS);
-        assertEquals(200, Mastery.STAR_USES[MoveGrowth.GROW_AT - 1], "Moves grow at 200 uses");
-        assertEquals("★★★★★", Mastery.marks(5));
+    void masteryHasFiveLevelsAndGrowthWaitsForTheSecond() {
+        assertEquals(5, Mastery.MAX_LEVEL);
+        assertEquals(128, Mastery.usesFor(MoveGrowth.GROW_AT), "Step 2.11: moves grow at Level 2 (128 uses)");
+        assertEquals("Lv 5", Mastery.label(5));
     }
 
     @Test

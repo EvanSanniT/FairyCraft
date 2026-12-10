@@ -143,7 +143,7 @@ public final class MagicData {
     }
 
     /**
-     * Step 2.7: uses per move (a cast that hit a living target) for mastery stars, and the Arsenal
+     * Step 2.7: uses per move (a cast that hit a living target) for move levels (mastery), and the Arsenal
      * shelf (entry ids; rarity and owner magic come from data). Kept across an op rebind.
      */
     public record Collection(java.util.Map<String, Integer> uses, java.util.List<String> arsenal) {

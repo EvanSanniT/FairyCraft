@@ -550,4 +550,81 @@ public final class KitShapes {
             cel(out, claw, skin, 0xE8DCCB, light, false);
         }
     }
+
+    // ---- Step 2.10 pick 3: Full-Body Take Over: Beast Soul ----
+
+    /**
+     * A shaggy fur mantle over the shoulders and back, a mane of tufts down the spine and a short heavy tail
+     * (the player is also scaled up by the form's {@code "scale"}). Original geometry on the cel toolkit.
+     */
+    public static void beastSoulBody(FxTarget out, Frame fr, double age, int light) {
+        Materials.Material fur = Materials.BEAST;
+        FxMesh tuft = Primitives.petal(1, .9, .38);
+        double breathe = .02 * Math.sin(age * .12);
+        // Mantle: three overlapping rows of big tufts across shoulders and upper back.
+        for (int row = 0; row < 3; row++) {
+            double y = 1.52 - row * .18 + breathe;
+            for (int col = -2; col <= 2; col++) {
+                double x = col * .17 + (row % 2) * .08;
+                fr.at(x, y, -.12 - row * .02, A);
+                fr.dir(x * .8, -1, -.5, Z);
+                norm(Z);
+                POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).scale(.2, .18, .26);
+                cel(out, tuft, fur, (row + col) % 2 == 0 ? fur.lit() : 0x7A5E52, light, false);
+            }
+        }
+        // Shoulder ruffs that make the frame read wider.
+        for (int side = -1; side <= 1; side += 2) {
+            fr.at(side * .4, 1.5 + breathe, 0, A);
+            fr.dir(side, .35, 0, Z);
+            norm(Z);
+            POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).scale(.26, .24, .22);
+            cel(out, tuft, fur, fur.lit(), light, false);
+        }
+        // Mane down the spine.
+        for (int i = 0; i < 4; i++) {
+            fr.at(0, 1.3 - i * .14, -.2, A);
+            fr.dir(0, .3, -1, Z);
+            norm(Z);
+            POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).scale(.12, .12, .2 - i * .02);
+            cel(out, tuft, fur, 0x5C4238, light, false);
+        }
+        // Short heavy tail.
+        double[] prev = fr.at(0, .82, -.18, T0);
+        for (int i = 1; i <= 4; i++) {
+            double t = i / 4.0, sway = Math.sin(age * .18 + t * 2) * .12 * t;
+            double[] p = fr.at(sway, .82 - .35 * t, -.18 - .45 * t, i % 2 == 0 ? T0 : T1);
+            MoveShapes.rod(out, prev, p, .13 - .02 * i, .11 - .02 * i, fur, i % 2 == 0 ? fur.lit() : 0x7A5E52,
+                    light, false);
+            prev = p;
+        }
+    }
+
+    /** The furred forearm with three big claws: elbow to fist. */
+    public static void beastSoulArm(FxTarget out, double[] elbow, double[] fist, double[] up, double age, int light) {
+        for (int k = 0; k < 3; k++) Z[k] = fist[k] - elbow[k];
+        double len = Math.sqrt(Z[0] * Z[0] + Z[1] * Z[1] + Z[2] * Z[2]);
+        if (len < 1e-3) return;
+        norm(Z);
+        cross(up, Z, X);
+        norm(X);
+        cross(Z, X, Y);
+        Materials.Material fur = Materials.BEAST;
+        FxMesh tuft = Primitives.petal(1, .9, .38);
+        for (int i = 0; i < 4; i++) {
+            for (int s = -1; s <= 1; s++) {
+                for (int k = 0; k < 3; k++)
+                    A[k] = elbow[k] + Z[k] * len * (.1 + i * .22) + X[k] * s * .11 + Y[k] * .14;
+                POSE.origin(A[0], A[1], A[2]).aim(Z[0] + Y[0] * .5, Z[1] + Y[1] * .5, Z[2] + Y[2] * .5).scale(.13, .12, .18);
+                cel(out, tuft, fur, (i + s) % 2 == 0 ? fur.lit() : 0x7A5E52, light, false);
+            }
+        }
+        FxMesh claw = Primitives.crystal(1, .5, 4);
+        for (int i = -1; i <= 1; i++) {
+            for (int k = 0; k < 3; k++) A[k] = fist[k] + X[k] * i * .1 + Z[k] * .1;
+            POSE.origin(A[0], A[1], A[2]).aim(Z[0] - Y[0] * .3, Z[1] - Y[1] * .3, Z[2] - Y[2] * .3)
+                    .scale(.065, .065, .24);
+            cel(out, claw, fur, 0xEDE3CF, light, false);
+        }
+    }
 }

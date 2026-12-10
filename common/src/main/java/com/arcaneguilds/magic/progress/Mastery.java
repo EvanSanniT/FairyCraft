@@ -14,71 +14,93 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Step 2.7 move mastery (Evan's pick 1, Dec 9): a move earns stars as it is used. A use is a cast that
- * hit a living target, counted once per cast however many it hit. Step 2.8: five stars at 50 / 200 / 500 /
- * 1000 / 2000 uses (Evan, Dec 9: "inflate the hits to master moves"); each
- * star takes 1 Mana off the cost (never below half) and adds 4% damage.
+ * Step 2.7 move mastery (Evan's pick 1, Dec 9): a move grows as it is used. A use is a cast that hit a
+ * living target, counted once per cast however many it hit. Step 2.11 (Evan, Dec 10): moves have LEVELS 1-5
+ * instead of stars, on the same cubic curve as character levels (level^3 / xp divisor), scaled so Level 5
+ * lands where five stars did: Lv 2 at 128 uses, Lv 3 at 432, Lv 4 at 1024, Lv 5 at 2000. Each level above 1
+ * takes 1 Mana off the cost (never below half) and adds 5% damage (+20% at Level 5, as before).
  */
 public final class Mastery {
     private Mastery() {}
 
-    public static final int[] STAR_USES = {50, 200, 500, 1000, 2000};
-    public static final int MAX_STARS = STAR_USES.length;
-    public static final double DAMAGE_PER_STAR = 0.04;
+    public static final int MAX_LEVEL = 5;
+    /** Character XP is level^3 / divisor; a move's uses are that times this scale (2000 at Level 5). */
+    public static final double USE_SCALE = 2000.0 * ProgressionConfig.DEFAULT.xpDivisor() / Math.pow(MAX_LEVEL, 3);
+    /** Uses to reach each level, index 0 = Level 1. */
+    public static final int[] LEVEL_USES = new int[MAX_LEVEL];
 
-    /** Stars for a use count: 0-5. */
-    public static int stars(int uses) {
-        int s = 0;
-        for (int need : STAR_USES) if (uses >= need) s++;
-        return s;
+    static {
+        for (int lv = 2; lv <= MAX_LEVEL; lv++)
+            LEVEL_USES[lv - 1] = (int) Math.round(Math.pow(lv, 3) / ProgressionConfig.DEFAULT.xpDivisor() * USE_SCALE);
     }
 
-    public static int stars(MagicData d, MoveDef m) {
-        return d == null || m == null ? 0 : stars(d.collection().uses(m.id()));
+    public static final double DAMAGE_PER_LEVEL = 0.05;
+
+    /** Uses needed to reach {@code level} (0 for Level 1). */
+    public static int usesFor(int level) {
+        return LEVEL_USES[Math.clamp(level, 1, MAX_LEVEL) - 1];
     }
 
-    /** Uses still needed for the next star, or 0 at full stars. */
+    /** The level for a use count: 1-5. */
+    public static int level(int uses) {
+        int lv = 1;
+        for (int i = 1; i < MAX_LEVEL; i++) if (uses >= LEVEL_USES[i]) lv = i + 1;
+        return lv;
+    }
+
+    public static int level(MagicData d, MoveDef m) {
+        return d == null || m == null ? 1 : level(d.collection().uses(m.id()));
+    }
+
+    /** Uses still needed for the next level, or 0 at Level 5. */
     public static int toNext(int uses) {
-        for (int need : STAR_USES) if (uses < need) return need - uses;
+        for (int i = 1; i < MAX_LEVEL; i++) if (uses < LEVEL_USES[i]) return LEVEL_USES[i] - uses;
         return 0;
     }
 
-    /** Pure rule: the Mana a move costs at {@code stars}: 1 less per star, never below half (rounded up). */
-    public static int cost(int base, int stars) {
+    /** Fraction toward the next level (1 at Level 5), for progress bars. */
+    public static float progress(int uses) {
+        int lv = level(uses);
+        if (lv >= MAX_LEVEL) return 1f;
+        int from = usesFor(lv), to = usesFor(lv + 1);
+        return Math.clamp((uses - from) / (float) (to - from), 0f, 1f);
+    }
+
+    /** Pure rule: the Mana a move costs at {@code level}: 1 less per level above 1, never below half (rounded up). */
+    public static int cost(int base, int level) {
         if (base <= 0) return base;
         int floor = (base + 1) / 2;
-        return Math.max(floor, base - Math.max(0, stars));
+        return Math.max(floor, base - Math.max(0, Math.clamp(level, 1, MAX_LEVEL) - 1));
     }
 
     public static int cost(MagicData d, MoveDef m) {
-        return m == null ? 0 : cost(m.cost(), stars(d, m));
+        return m == null ? 0 : cost(m.cost(), level(d, m));
     }
 
-    public static float damageMultiplier(int stars) {
-        return (float) (1.0 + DAMAGE_PER_STAR * Math.clamp(stars, 0, MAX_STARS));
+    public static float damageMultiplier(int level) {
+        return (float) (1.0 + DAMAGE_PER_LEVEL * (Math.clamp(level, 1, MAX_LEVEL) - 1));
     }
 
     public static float damageMultiplier(MagicData d, MoveDef m) {
-        return damageMultiplier(stars(d, m));
+        return damageMultiplier(level(d, m));
     }
 
-    /** "★★☆" style marks, or "" before the first star. */
-    public static String marks(int stars) {
-        if (stars <= 0) return "";
-        return "★".repeat(Math.min(stars, MAX_STARS));
+    /** "Lv 3". */
+    public static String label(int level) {
+        return "Lv " + Math.clamp(level, 1, MAX_LEVEL);
     }
 
     // ---------------------------------------------------------------- counting uses on the server
 
     private static final Map<UUID, Map<String, Long>> COUNTED = new HashMap<>();
-    /** Listeners told when a move reaches a new star (step 2.7 moves that grow). */
-    private static final java.util.List<StarListener> LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+    /** Listeners told when a move reaches a new level (step 2.7 moves that grow). */
+    private static final java.util.List<LevelListener> LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
-    public interface StarListener {
-        void onStar(ServerPlayer p, MagicData d, MoveDef m, int stars);
+    public interface LevelListener {
+        void onLevel(ServerPlayer p, MagicData d, MoveDef m, int level);
     }
 
-    public static void addListener(StarListener l) {
+    public static void addListener(LevelListener l) {
         if (l != null && !LISTENERS.contains(l)) LISTENERS.add(l);
     }
 
@@ -108,16 +130,16 @@ public final class Mastery {
         return last == null || now - last >= Math.max(10, cooldownTicks);
     }
 
-    /** Adds uses (also {@code /fc mastery add}); announces a new star and tells the listeners. */
+    /** Adds uses (also {@code /fc mastery add}); announces a new level and tells the listeners. */
     public static void addUses(ServerPlayer p, MagicData d, MoveDef m, int count) {
         int before = d.collection().uses(m.id());
         int after = (int) Math.min(Integer.MAX_VALUE, (long) before + Math.max(0, count));
         d.setCollection(d.collection().withUse(m.id(), after));
-        int was = stars(before), now = stars(after);
+        int was = level(before), now = level(after);
         if (now <= was || p == null) return;
         String name = Component.translatableWithFallback(m.translationKey(), m.title()).getString();
-        banner(p, name + " reached " + marks(now));
-        for (var l : LISTENERS) l.onStar(p, d, m, now);
+        banner(p, name + " reached " + label(now) + (now >= MAX_LEVEL ? " (mastered)" : ""));
+        for (var l : LISTENERS) l.onLevel(p, d, m, now);
         ModNetwork.sync(p);
     }
 
