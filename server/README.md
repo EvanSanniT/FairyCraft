@@ -55,3 +55,18 @@ Nightly at 04:00 (`crontab -e`):
 4. To roll back, stop the server, put back the old JAR and restore the backup.
 
 Worlds from 0.8.0 and later load: guilds, Jewel, Bellwake and each player's school carry over.
+
+
+## Apex client pack for FairyCraft 0.8.7
+
+Use this build with the Apex server running FairyCraft 0.8.7, Minecraft 1.21.1, NeoForge 21.1.268, and FTB Library 2101.1.30. The Apex server’s FTB Library registers items that joining clients need.
+
+From the repository root, run this in PowerShell with the official NeoForge CurseForge export:
+
+```powershell
+.\server\build-apex-client-pack.ps1 -SourceZip .\FairyCraft-0.8.7-NeoForge-CurseForge.zip
+```
+
+The script creates `FairyCraft-0.8.7-Apex-CurseForge.zip` beside the source ZIP. In CurseForge, import that ZIP as a separate profile and launch it to join. CurseForge downloads the pinned [FTB Library file](https://www.curseforge.com/minecraft/mc-mods/ftb-library-forge/files/7420412) during import.
+
+Keep a single FairyCraft release on the live server. To test an older release, use a separate server profile with its matching loader, mod files, and client profile. Stop and back up the live server before copying its save. Give the test profile its own save directory. To roll back after an update, restore the complete backup made before the update so the save, mod files, and configuration match.
