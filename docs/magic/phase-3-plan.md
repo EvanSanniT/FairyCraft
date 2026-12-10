@@ -15,7 +15,8 @@ These rules exist so a step costs few tokens:
 5. **Names:** canon names marked ✓ in phase3-canon.md are cleared. Anything marked **original** or *(check)* needs Evan's OK before it ships. Collect a step's unapproved names in HANDOFF.md under "Names for Evan" and use the placeholder id until he answers. Never invent a name silently (AGENTS.md rule 5).
 6. **Looks:** new moves reuse existing fx presets with `fx.tint` (as in step 2.7). Bespoke looks are listed per step. Keep `debugQuads` banned and vanilla particles out (AGENTS.md rule 6).
 7. Follow AGENTS.md section 3a: branch `magic/step-3.N-<topic>` from `main`, `HANDOFF.md`, checkpoints, report with the section 7 template, no merge without Evan's or Brad's yes. Delete `HANDOFF.md` before merge.
-8. **No releases** until Evan says Phase 3 is ready (Evan, Dec 10). Do not bump `mod_version`. Bump the network protocol only in the PR that needs it, and say so.
+8. **Recommendations after every step (Evan, standing rule):** end every step report with 3 to 6 numbered creative recommendations for that step's follow-up, each one line, and say which ones you'd pick and why. Evan picks by number; picked ones go into the next step's HANDOFF.
+9. **No releases** until Evan says Phase 3 is ready (Evan, Dec 10). Do not bump `mod_version`. Bump the network protocol only in the PR that needs it, and say so.
 
 ## 1. Decisions (Evan, 2026-12-10)
 
