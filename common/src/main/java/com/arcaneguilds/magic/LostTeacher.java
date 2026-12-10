@@ -88,6 +88,9 @@ public class LostTeacher extends PathfinderMob {
     public boolean asleep() { return state() == 0; }
     public boolean duelling() { return state() == 2; }
 
+    /** Look bench only: a client-side stand-in shown asleep (0), awake (1) or duelling (2). */
+    public void benchState(int state) { entityData.set(STATE, (byte) state); }
+
     public String element() {
         var s = LostSources.get(sourceId());
         return s == null ? "fire" : s.element();
