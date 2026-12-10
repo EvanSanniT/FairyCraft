@@ -227,7 +227,8 @@ public final class Progression {
         d.setProgress(nextLevel, nextXp, prestige);
         PersonalBests.onLevel(player, nextLevel);
         if (d.isManualStats()) {
-            int gained = Math.max(0, nextLevel - oldLevel) * Stats.config().pointsPerLevel();
+            // Step 2.17: more points per level at higher ranks (D 4 ... S 12).
+            int gained = Stats.pointsBetween(oldLevel, nextLevel, Stats.config());
             if (gained > 0) d.setManualStats(true, d.unspentPoints() + gained);
         } else {
             Stats.recompute(player);

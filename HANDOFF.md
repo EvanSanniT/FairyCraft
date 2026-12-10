@@ -1,31 +1,26 @@
-# HANDOFF: step 2.16 rookie balance
+# HANDOFF: step 2.17 stats overhaul
 
-Branch: `magic/step-2.16-rookie-balance`, from `magic/step-2.15-spell-looks` (PR 72), which is based on step 2.14 (PR 71). Neither is merged yet. Agent: Claude.
+Branch: `magic/step-2.17-stats`, from `magic/step-2.16-rookie-balance` (which holds 2.15 and 2.14; PRs 71 and 72 are not merged yet). Agent: Claude.
 
-Phase 2 ends after step 2.18 (Evan, Dec 10 05:15 UTC):
-- 2.16: rookie balance
-- 2.17: stats overhaul
-- 2.18: High Speed vs Teleport split and movement forms
+Phase 2 ends after step 2.18 (Evan, Dec 10 05:15 UTC). 2.16 rookie balance, 2.17 stats overhaul, 2.18 High Speed vs Teleport split and movement forms. Then one release.
 
-Then everything ships as one release.
-
-## Ask (Evan + Brad playtest, Dec 10 04:59-05:01 UTC)
-- Direct Line (Teleport) and Homing Shot (Guns) felt overpowered. Fix them with a longer cooldown or a drawback, so all rookies start about equal.
-- "As they get stronger the moves can go back to being semi-overpowered."
+## Ask (Evan, Dec 10 03:43-04:57 UTC)
+- Stats must be felt in the character's experience, not tiny.
+- Level and stat growth curves must be steeper.
+- A school's stats reflect its role: speed magics are naturally fast.
 
 ## Built
-- Rookie limits are data in the behavior JSON, read by `Mastery`:
-  - `rookie_cooldown_ticks` and `rookie_damage_mult` apply until move Level 3 (`ROOKIE_COOLDOWN_UNTIL`).
-  - `rookie_turn` and `rookie_self_slow_ticks` apply until Level 5 (`ROOKIE_DRAWBACK_UNTIL`).
-- Homing Shot: 2 s cooldown, and it turns only halfway toward where the target moved (`SpellShot.lockAt`/`turn`, `Casting.homingPoint`), so a sidestep dodges it.
-- Direct Line: 2.5 s cooldown, 85% damage, and Slowness II for 0.5 s on landing (`BlinkBehavior`).
-- The cooldown is applied in `MagicData.commit` and the HUD's `cdt`. The K menu meta shows the level's cooldown. The next-level tooltip says "shorter cooldown", "full damage" or "drawback gone".
-- `KitRules`: a rookie cooldown must be longer than the move's cooldown and at most 3 s (`MAX_ROOKIE_COOLDOWN`). `rookie_damage_mult` must be between 0.5 and 1. `rookie_turn` must be between 0 and 1.
+- XP: total XP to a level is `L^3.5 / 63 x (1 + 0.2 x prestige)` (`XpCurve.EXPONENT`, `progression.json` `xp_divisor` 63). Lv10 stays ~50 XP, Lv50 ~14k, Lv100 ~159k (about 3x slower at S).
+- Points: every mage starts with 80 school-weighted points at Level 1 (`Stats.BASE_POINTS`). Each level then gives 4 at rank D, 6 at C, 8 at B, 10 at A, 12 at S (`Stats.pointsAtLevel`, `RANK_POINT_STEP`). 754 points at Lv100.
+- Bigger effects per point (`stats.json` / `StatsConfig.DEFAULT`): Strength 0.8%, Health +2 HP (cap 600), Defense 0.4% (soft cap 100 points, max 65%), Ethernano +2 Mana (cap 600), Magic Power 0.6%, Focus regen 1.5% / windup 0.4% (max 30%), Speed 0.3% (max +40%).
+- Result at Level 1: High Speed runs ~8% faster, Earth starts with ~10% less damage taken.
+- `CommonEvents.login` recomputes auto stats, so mages saved before 2.17 get the new numbers. Manual (Prestige III) allocations are kept.
+- `Progression.applyProgress` grants manual points with the rank-based rate.
 
 ## Tests
-- JUnit `Step216RulesTest`. It includes the rookie DPS of both moves against the median of the other slot-1 starters.
-- `MagicPersistenceTest` now expects the rookie cooldown.
-- GameTest `Step216Tests`: a sidestep dodges Homing Shot, and Direct Line slows its caster and waits out its rookie cooldown.
+- JUnit `StatsTest`, `ProgressionTest` updated to the new numbers.
+- GameTests run with no base points (`Stats.overrideBasePointsForTests(0)` in `MagicTrainingTests.survivalPlayer`), because they measure exact damage, Mana and HP from a bare mage. `Step24Tests` updated to the new per-point numbers.
+- New GameTest `Step217Tests.schoolBaseStatsAreFeltFromLevelOne` turns base points on around its binds and checks High Speed speed, Earth HP and Defense, and max Mana at Level 1.
 
 ## Next
-- CI. Then step 2.17 (stats overhaul, plan in project memory phase2-progress) and step 2.18.
+- CI on this branch. Then step 2.18 (High Speed vs Teleport split, movement forms; plan in project memory phase2-progress).

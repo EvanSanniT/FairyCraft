@@ -28,7 +28,7 @@ public record ProgressionConfig(
         int dummyDailyCap) {
 
     public static final ProgressionConfig DEFAULT = new ProgressionConfig(
-            100, 5, 0.2, 20.0,
+            100, 5, 0.2, 63.0,
             4, 3,
             10, 5, 60,
             200,

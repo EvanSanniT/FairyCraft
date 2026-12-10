@@ -1,11 +1,16 @@
 package com.arcaneguilds.magic.progress;
 
 /**
- * Pure XP curve math for Step 2.3: total XP to reach level {@code L} is {@code L^3 / 20 * (1 + 0.2
- * * prestige)}, capped at level 100 per prestige run.
+ * Pure XP curve math: total XP to reach level {@code L} is {@code L^3.5 / 63 * (1 + 0.2 * prestige)},
+ * capped at level 100 per prestige run. Step 2.17 (Evan, Dec 10: "the curves for growth in the
+ * stats and the levels are not steep enough") raised the exponent from 3 to 3.5: early levels cost
+ * the same as before (Lv 10 = 50 XP), S rank about three times as much (Lv 100 = 158,730 XP).
  */
 public final class XpCurve {
     private XpCurve() {}
+
+    /** Step 2.17: the curve's power (was 3). */
+    public static final double EXPONENT = 3.5;
 
     /** Total cumulative XP required to stand at {@code level} for the given {@code prestige}. */
     public static long xpForLevel(int level, int prestige, ProgressionConfig cfg) {
@@ -13,7 +18,7 @@ public final class XpCurve {
         int lv = Math.clamp(level, 1, c.maxLevel());
         if (lv <= 1) return 0L;
         int p = Math.clamp(prestige, 0, c.prestigeMax());
-        double raw = (Math.pow(lv, 3) / c.xpDivisor()) * (1.0 + c.prestigeStep() * p);
+        double raw = (Math.pow(lv, EXPONENT) / c.xpDivisor()) * (1.0 + c.prestigeStep() * p);
         return Math.max(lv - 1L, Math.round(raw));
     }
 

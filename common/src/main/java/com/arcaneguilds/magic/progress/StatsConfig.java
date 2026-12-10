@@ -24,15 +24,20 @@ public record StatsConfig(
         double speedPerPoint,
         double speedMaxBonus) {
 
+    /**
+     * Step 2.17 (Evan, Dec 10: stats must be felt, and grow steeper): 4 points a level at rank D, 2 more
+     * per rank (S = 12), 80 school-weighted points at Level 1 ({@link Stats#BASE_POINTS}), and bigger
+     * effects per point with the caps raised to match.
+     */
     public static final StatsConfig DEFAULT = new StatsConfig(
-            3, 3,
-            0.01,
-            1.0, 400.0,
-            0.003, 100, 0.60,
-            1, 400,
-            0.0075,
-            0.01, 0.003, 0.30,
-            0.002, 0.25);
+            4, 3,
+            0.008,
+            2.0, 600.0,
+            0.004, 100, 0.65,
+            2, 600,
+            0.006,
+            0.015, 0.004, 0.30,
+            0.003, 0.40);
 
     public StatsConfig {
         pointsPerLevel = Math.clamp(pointsPerLevel, 0, 100);
