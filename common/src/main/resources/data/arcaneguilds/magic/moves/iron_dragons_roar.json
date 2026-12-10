@@ -1,0 +1,36 @@
+{
+  "title": "Iron Dragon's Roar",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "cone",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 6,
+  "cooldown_ticks": 26,
+  "damage": 10,
+  "range": 12,
+  "radius": 3,
+  "max_targets": 4,
+  "behavior": {
+    "type": "arcaneguilds:cone",
+    "half_angle_deg": 24,
+    "duration_ticks": 16,
+    "knockback": 0.25,
+    "vertical_push": 0.1,
+    "clash_roar": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:dragon_roar",
+    "seal": "earth",
+    "tint": "#BEC4DA"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:iron_dragon_slayer",
+  "element": "iron",
+  "source": {
+    "character": "Gajeel Redfox",
+    "canon": true
+  }
+}

@@ -89,4 +89,42 @@ public class Step33Tests {
     public static void fireClaw(GameTestHelper h) {
         attack(h, School.FIRE_DRAGON_SLAYER, "fire_dragons_claw", false, 4, target -> {});
     }
+
+    @GameTest(template = "empty", batch = "step33")
+    public static void ironClub(GameTestHelper h) {
+        attack(h, School.IRON_DRAGON_SLAYER, "iron_dragons_club", false, 8, target -> {});
+    }
+
+    @GameTest(template = "empty", batch = "step33")
+    public static void ironScales(GameTestHelper h) {
+        var p = mage(h, School.IRON_DRAGON_SLAYER);
+        var m = move(h, "iron_dragons_scales");
+        var target = foe(h, 1, 4);
+        var source = p.damageSources().mobAttack(target);
+        float hp = p.getHealth(), targetHp = target.getHealth();
+        float baseline = Casting.punch(p, source, 8);
+        long start = p.server.overworld().getGameTime();
+        Casting.castPoolForTest(p, m);
+        h.runAfterDelay(m.windupTicks() + 4, () -> {
+            float guarded = Casting.punch(p, source, 8);
+            h.assertTrue(Math.abs(guarded - baseline * .75) < .001, "Scales reduce damage taken by 25%");
+            h.assertTrue(p.getHealth() == hp && target.getHealth() == targetHp, "Scales deal no damage");
+            h.assertTrue(PlayerStore.INSTANCE.magic(p).readyAt(m) >= start + m.cooldownTicks(), "Scales apply cooldown");
+        });
+        h.runAfterDelay(m.windupTicks() + 62, () -> {
+            h.assertTrue(Math.abs(Casting.punch(p, source, 8) - baseline) < .001, "Scales expire after 3 s");
+            Casting.clear(p);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step33")
+    public static void ironRoar(GameTestHelper h) {
+        attack(h, School.IRON_DRAGON_SLAYER, "iron_dragons_roar", true, 13, target -> {});
+    }
+
+    @GameTest(template = "empty", batch = "step33")
+    public static void ironSword(GameTestHelper h) {
+        attack(h, School.IRON_DRAGON_SLAYER, "iron_dragons_sword", false, 3, target -> {});
+    }
 }

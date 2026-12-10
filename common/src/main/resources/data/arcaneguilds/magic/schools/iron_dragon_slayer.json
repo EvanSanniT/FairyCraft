@@ -1,7 +1,7 @@
 {
   "path": "caster",
   "lost_magic": true,
-  "wip": true,
+  "phase": 3,
   "role": "tank",
   "starter_moves": [
     "arcaneguilds:iron_dragons_club",

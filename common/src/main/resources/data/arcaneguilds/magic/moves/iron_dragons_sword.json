@@ -1,0 +1,34 @@
+{
+  "title": "Iron Dragon's Sword",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 24,
+  "damage": 16,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "lane_cut",
+    "width": 0.8,
+    "duration_ticks": 12
+  },
+  "fx": {
+    "preset": "arcaneguilds:photon_slicer",
+    "seal": "earth",
+    "tint": "#A9B1C4"
+  },
+  "damage_type": "physical",
+  "school": "arcaneguilds:iron_dragon_slayer",
+  "element": "iron",
+  "source": {
+    "character": "Gajeel Redfox",
+    "canon": true
+  }
+}

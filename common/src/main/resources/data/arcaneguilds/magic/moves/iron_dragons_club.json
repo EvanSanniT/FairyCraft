@@ -1,0 +1,32 @@
+{
+  "title": "Iron Dragon's Club",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.52
+  },
+  "fx": {
+    "preset": "arcaneguilds:giant_fist",
+    "seal": "earth",
+    "tint": "#A9B1C4"
+  },
+  "damage_type": "physical",
+  "school": "arcaneguilds:iron_dragon_slayer",
+  "element": "iron",
+  "source": {
+    "character": "Gajeel Redfox",
+    "canon": true
+  }
+}

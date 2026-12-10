@@ -313,6 +313,20 @@ final class FxPresets {
                     return true;
                 });
 
+        reg("arcaneguilds:iron_dragon_scales", Materials.IRON, Mark.CRACK, Pose.TWO_HAND_CHARGE)
+                .groundSeal().duration(60).impactOffset(8)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
+                            Materials.IRON, Materials.IRON.glow(), u * t.duration(), m.canvas().light());
+                    else MoveShapes.ironDragonScales(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
+                            u * t.duration(), t.duration(), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    var fr = LedgerEffects.frame(LedgerEffects.basis(canvas, feet.subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0);
+                    MoveShapes.ironDragonScales(canvas, fr, elapsed, duration, canvas.light());
+                    return true;
+                });
+
         reg("arcaneguilds:storm_mail", Materials.WIND, Mark.SLASH, Pose.TWO_HAND_CHARGE)
                 .groundSeal().duration(Casting.MAIL_TICKS).impactOffset(20)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {

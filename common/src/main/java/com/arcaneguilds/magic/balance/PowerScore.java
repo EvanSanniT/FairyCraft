@@ -143,6 +143,8 @@ public final class PowerScore {
             protect += blocked * Math.max(size, 1) * (GUARD_SECONDS / 2);
         }
         double cuts = b.num("melee_cut", 0) + b.num("projectile_cut", 0) + b.num("spell_cut", 0) + b.num("other_cut", 0);
+        // A uniform aura protects against all four damage channels, using a reduction fraction.
+        cuts += 4 * Math.clamp(b.num("damage_reduction", 0), 0, 1);
         protect += cuts * 100 * seconds / 10;
         // Escapes and self-buffs (blinks, Iron Hide, Mist Veil) start from a small base; utility does the rest.
         return Math.max(protect, 20);

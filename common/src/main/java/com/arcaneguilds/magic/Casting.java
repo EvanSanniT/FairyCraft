@@ -918,7 +918,8 @@ public final class Casting {
         // Step 2.7: buffs on the caster ("self_effects"); a self move with no damage counts a mastery use per cast.
         String self = m.behavior().text("self_effects", "");
         if (!self.isEmpty()) applyEffects(p, self, m.id());
-        if (m.damage() <= 0 && !self.isEmpty()) com.arcaneguilds.magic.progress.Mastery.onHit(p, m, time);
+        if (m.damage() <= 0 && (!self.isEmpty() || m.behavior().num("damage_reduction", 0) > 0))
+            com.arcaneguilds.magic.progress.Mastery.onHit(p, m, time);
         ModNetwork.sync(p);
     }
 
@@ -1997,6 +1998,11 @@ public final class Casting {
         var aura = auras.get(p);
         if (aura != null && time < aura.until) {
             BehaviorDef ab = aura.move.behavior();
+            float reduction = Math.clamp(ab.flt("damage_reduction", 0), 0, 1);
+            if (reduction > 0) {
+                amount *= 1 - reduction;
+                if (fresh) fx(p, aura.move, "clash", body(p), body(p).add(p.getLookAngle()), 1, 1);
+            }
             if (source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE) || spell(source)) {
                 float cut = ab.flt(spell(source) ? "spell_cut" : "projectile_cut", 1.0f);
                 if (cut < 1.0f) {

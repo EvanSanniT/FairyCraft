@@ -112,6 +112,26 @@ public final class MoveShapes {
         MeshFx.glow(Primitives.prism(5, 1.8), POSE, Materials.argb(.4f, tint), out.glow());
     }
 
+    /** Three staggered bands of iron plates roll from the shins to the shoulders. */
+    public static void ironDragonScales(FxTarget out, Frame fr, double age, double duration, int light) {
+        var mat = Materials.IRON;
+        var plate = Primitives.prism(6, .48);
+        for (int row = 0; row < 3; row++) {
+            double pop = Math.clamp(Math.min((age - row * 2) / 4, (duration - age + row) / 5), 0, 1);
+            if (pop <= 0) continue;
+            double radius = .39 + row * .095;
+            for (int i = 0; i < 6; i++) {
+                double angle = (i + .5 * row) * Math.TAU / 6;
+                double x = Math.cos(angle), z = Math.sin(angle);
+                fr.at(x * radius, .48 + row * .49, z * radius, A);
+                fr.dir(x, -.55, z, B);
+                POSE.origin(A[0], A[1], A[2]).aim(B[0], B[1], B[2]).scale(.18 * pop, .24 * pop, .12 * pop);
+                int lit = (i + row) % 3 == 0 ? 0xDEE5F5 : mat.lit();
+                cel(out, plate, mat, lit, light, false);
+            }
+        }
+    }
+
     // ---- Water Slicer ----
 
     /**

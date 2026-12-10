@@ -1,0 +1,33 @@
+{
+  "title": "Iron Dragon's Scales",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 5,
+  "cooldown_ticks": 20,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "damage_reduction": 0.25
+  },
+  "fx": {
+    "preset": "arcaneguilds:iron_dragon_scales",
+    "seal": "earth",
+    "tint": "#A9B1C4"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:iron_dragon_slayer",
+  "element": "iron",
+  "source": {
+    "character": "Gajeel Redfox",
+    "canon": true
+  }
+}
