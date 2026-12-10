@@ -19,7 +19,6 @@
     "kind": "wave",
     "knockback": 0.7,
     "vertical_push": 0.3,
-    "self_damage": 0.0,
     "duration_ticks": 22
   },
   "fx": {

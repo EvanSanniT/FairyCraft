@@ -148,6 +148,9 @@ public final class KitRules {
             problems.add(m.id() + " has unknown element \"" + m.element() + "\"");
         if (!Elements.isValidDamageType(m.damageType()))
             problems.add(m.id() + " has unknown damage_type \"" + m.damageType() + "\"");
+        // Evan (Dec 10): spells never hurt their own caster.
+        if (m.behavior().params().containsKey("self_damage"))
+            problems.add(m.id() + " must not hurt its caster (self_damage)");
         if (m.fx().rainbow() && !m.signature())
             problems.add(m.id() + " uses rainbow tint without being marked signature");
     }

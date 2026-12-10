@@ -14,5 +14,7 @@ Branch: `magic/step-2.11-full-form-polish` (from main b02f428). Agent: Claude. E
 - GameTests `Step211Tests` (batch step211): entrance pushes the near zombie only; Beast Soul scale 1.2, Rampage in slot 1, out of Mana -> Slowness and normal size.
 - Bench: `loadout-hud-fs` shows Evil Spark and the form timer; `forms-crowd` shows Beast Soul (scaled) and full Satan Soul.
 
+6. **No self-hits** (Evan, Dec 10): Aquarius no longer hurts its caster (SummonBehavior self_damage removed); `KitRules` refuses any `self_damage` key; every `LedgerTests.attack` move test asserts the caster is unhurt.
+
 ## Next
 - CI green, check bench screenshots, open PR, merge card (needs Evan's yes), numbered recommendations with a pick.

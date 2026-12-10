@@ -77,7 +77,7 @@ public class LedgerTests {
         var feet = target.blockPosition();
         h.getLevel().setBlockAndUpdate(feet.below(), Blocks.STONE.defaultBlockState());
         p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
-        float hp = target.getHealth();
+        float hp = target.getHealth(), casterHp = p.getHealth();
         // Step 1.2: each move has its own key (slot 1 = Z, slot 2 = X).
         var d0 = PlayerStore.INSTANCE.magic(p);
         String start = m.equals(Casting.slotDef(d0, 2))
@@ -111,6 +111,9 @@ public class LedgerTests {
                     h.assertTrue(
                             h.getLevel().getBlockState(feet.below()).is(Blocks.STONE),
                             "Floor preserved");
+                    // Evan (Dec 10): no spell ever hurts its own caster (Aquarius used to splash Lucy).
+                    h.assertTrue(p.getHealth() >= casterHp,
+                            id + " hurt its own caster: " + casterHp + " -> " + p.getHealth());
                     h.succeed();
                 });
     }

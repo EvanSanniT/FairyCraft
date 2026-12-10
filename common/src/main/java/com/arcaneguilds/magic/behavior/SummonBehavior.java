@@ -26,14 +26,13 @@ public final class SummonBehavior implements SpellBehavior {
             int duration = b.integer("duration_ticks", 22);
             double kb = b.num("knockback", 0.65);
             double vp = b.num("vertical_push", 0.25);
-            double selfDmg = b.num("self_damage", 1.0);
             ctx.fx("strike", spot, spot.add(flat), duration, radius);
             for (var e : ctx.blast(spot.add(0, 0.9, 0), radius, ctx.move().damage(), List.of())) {
                 Vec3 away = e.position().subtract(ctx.caster().position());
                 Vec3 push = away.lengthSqr() < 1e-4 ? flat : away.normalize();
                 e.push(push.x * kb, vp, push.z * kb);
             }
-            if (selfDmg > 0) ctx.caster().hurt(ctx.caster().damageSources().magic(), (float) selfDmg);
+            // Evan (Dec 10): the wave never splashes its own caster (no canon self-hit).
             return true;
         }
 
