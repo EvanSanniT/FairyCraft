@@ -558,7 +558,7 @@ public final class PlayerMenuScreen extends Screen {
             // Step 2.11 mastery: the move's level (1-5), the cost it lowers, and uses to the next level in the tooltip.
             int uses = state().getCompound("uses").getInt(m.id());
             int level = com.arcaneguilds.magic.progress.Mastery.level(uses);
-            String line = meta(m, com.arcaneguilds.magic.progress.Mastery.cost(m.cost(), level));
+            String line = meta(m, com.arcaneguilds.magic.progress.Mastery.cost(m.cost(), level), level);
             String marks = com.arcaneguilds.magic.progress.Mastery.label(level);
             g.drawString(font, marks, kx + 8, ky + 13,
                     level >= com.arcaneguilds.magic.progress.Mastery.MAX_LEVEL ? 0xffb8860b : level > 1 ? accent : MUTED, false);
@@ -960,13 +960,18 @@ public final class PlayerMenuScreen extends Screen {
 
     /** "14 dmg · 8 Mana · 1 s cooldown"; forms say "Form" instead of a damage number. */
     static String meta(MoveDef m) {
-        return meta(m, m.cost());
+        return meta(m, m.cost(), 1);
     }
 
     static String meta(MoveDef m, int cost) {
+        return meta(m, cost, 1);
+    }
+
+    static String meta(MoveDef m, int cost, int level) {
         boolean form = KnownBehaviors.FORM.equals(m.behavior().type()) && m.damage() <= 0;
         String head = form ? "Form" : MagicChoiceScreen.moveDamageLabel(m);
-        int cd = m.cooldownTicks();
+        // Step 2.16: a rookie cooldown shows until the move reaches Level 3.
+        int cd = com.arcaneguilds.magic.progress.Mastery.cooldownTicks(m, level);
         String tail = cd <= 0 ? "no cooldown" : PersonalBests.format(cd / 20.0) + " s cooldown";
         return head + " · " + com.arcaneguilds.magic.Power.shown(cost) + " Mana · " + tail;
     }

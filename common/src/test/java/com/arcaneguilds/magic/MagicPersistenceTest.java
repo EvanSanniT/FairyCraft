@@ -64,7 +64,9 @@ class MagicPersistenceTest {
                 MagicData.CODEC
                         .parse(NbtOps.INSTANCE, MagicData.CODEC.encodeStart(NbtOps.INSTANCE, d).getOrThrow())
                         .getOrThrow();
-        assertTrue(copy.readyAt(homing) == 100 + homing.scaledCooldown(), "Cooldowns survive a restart");
+        // Step 2.16: a rookie Homing Shot (Level 1) has its 2 s rookie cooldown.
+        assertTrue(copy.readyAt(homing) == 100 + com.arcaneguilds.magic.progress.Mastery.cooldownTicks(homing, 1),
+                "Cooldowns survive a restart");
         assertTrue(copy.readyAt(tornado) == 0, "Untouched move stays ready");
     }
 

@@ -15,6 +15,8 @@ public final class KitRules {
 
     /** Starter moves recharge in 1 second at most (Evan, 2026-12-07); Ethernano cost limits spam. */
     public static final int MAX_STARTER_COOLDOWN = 20;
+    /** Step 2.16: the longest rookie cooldown a starter may carry until it reaches Level 3. */
+    public static final int MAX_ROOKIE_COOLDOWN = 60;
 
     /** A stat at the top weight that is not one of the role's lead stats, or null when the top fits. */
     static String offRoleTopStat(MagicRole role, StatWeights w) {
@@ -58,6 +60,17 @@ public final class KitRules {
             }
             if (m.cooldownTicks() > MAX_STARTER_COOLDOWN)
                 problems.add(m.id() + " cooldown must be at most " + MAX_STARTER_COOLDOWN + " ticks (1 s) for a starter move");
+            // Step 2.16 (playtest, Dec 10): a starter that felt too strong may carry a longer rookie cooldown
+            // until move Level 3, but never more than 3 s, and its grown cooldown stays the 1 s maximum.
+            int rookieCd = m.behavior().integer("rookie_cooldown_ticks", 0);
+            if (rookieCd != 0 && (rookieCd <= m.cooldownTicks() || rookieCd > MAX_ROOKIE_COOLDOWN))
+                problems.add(m.id() + " rookie_cooldown_ticks must be longer than its cooldown and at most "
+                        + MAX_ROOKIE_COOLDOWN + " ticks (3 s)");
+            double rookieDmg = m.behavior().num("rookie_damage_mult", 1.0);
+            if (rookieDmg < 0.5 || rookieDmg > 1.0)
+                problems.add(m.id() + " rookie_damage_mult must be between 0.5 and 1");
+            double turn = m.behavior().num("rookie_turn", 1.0);
+            if (turn < 0 || turn > 1) problems.add(m.id() + " rookie_turn must be between 0 and 1");
             if (school.path() == SchoolDef.Path.HOLDER && !m.needsItem())
                 problems.add(m.id() + " is a Holder move and must name requires_item");
             if (school.path() == SchoolDef.Path.CASTER && m.needsItem())

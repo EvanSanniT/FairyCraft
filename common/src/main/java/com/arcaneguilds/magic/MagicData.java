@@ -518,7 +518,9 @@ public final class MagicData {
     }
 
     public void commit(com.arcaneguilds.magic.kit.MoveDef m, long now) {
-        int cd = (int) Math.round(m.cooldownTicks() * com.arcaneguilds.core.config.ServerSettings.cooldownMultiplier());
+        // Step 2.16: a rookie cooldown until the move reaches Level 3 (Mastery.cooldownTicks).
+        int cd = (int) Math.round(com.arcaneguilds.magic.progress.Mastery.cooldownTicks(this, m)
+                * com.arcaneguilds.core.config.ServerSettings.cooldownMultiplier());
         commit(m.id(), com.arcaneguilds.magic.progress.Mastery.cost(this, m), cd, now);
     }
 

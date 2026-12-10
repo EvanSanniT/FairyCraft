@@ -87,6 +87,13 @@ public final class BlinkBehavior implements SpellBehavior {
             Vec3 impact = target.getBoundingBox().getCenter();
             ctx.fx("strike", from, impact, 12, 1);
             ctx.hit(target, ctx.move().damage());
+            // Step 2.16 (playtest, Dec 10): a rookie Direct Line staggers its caster for a moment on landing;
+            // the drawback goes at move Level 5.
+            int slow = com.arcaneguilds.magic.progress.Mastery.selfSlowTicks(ctx.move(),
+                    com.arcaneguilds.magic.progress.Mastery.level(ctx.data(), ctx.move()));
+            if (slow > 0)
+                ctx.caster().addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, slow, 1, false, false, true));
             return true;
         }
 

@@ -148,6 +148,9 @@ public final class Casting {
         final double speed, width, maxDistance, domeRadius;
         final LivingEntity target;
         final int homingDuration;
+        /** Step 2.16: where the target stood at the cast, and how hard the shot turns after it (1 = fully). */
+        final Vec3 lockAt;
+        final double turn;
         final boolean pierce, domeOnEnd, perTickFx, resetImmunity;
         final int maxTargets;
         final float spellMult;
@@ -174,6 +177,10 @@ public final class Casting {
             this.maxDistance = maxDistance;
             this.target = target;
             this.homingDuration = homingDuration;
+            this.lockAt = target == null ? null : body(target);
+            this.turn = target == null ? 1.0
+                    : com.arcaneguilds.magic.progress.Mastery.homingTurn(move,
+                            com.arcaneguilds.magic.progress.Mastery.level(state(owner), move));
             this.pierce = pierce;
             this.domeOnEnd = domeOnEnd;
             this.domeRadius = domeRadius;
@@ -1271,10 +1278,14 @@ public final class Casting {
                 Math.clamp(v.z, box.minZ, box.maxZ));
     }
 
-    private static Vec3 homingPoint(Vec3 origin, Vec3 dir, LivingEntity target, int step, int duration) {
+    /**
+     * The homing path toward {@code aim}. Step 2.16: a rookie Homing Shot aims between where the target
+     * stood at the cast and where it is now ({@code SpellShot.turn}), so sidestepping can dodge it.
+     */
+    private static Vec3 homingPoint(Vec3 origin, Vec3 dir, Vec3 aim, int step, int duration) {
         double u = step / (double) Math.max(1, duration);
         Vec3 side = new Vec3(-dir.z, 0, dir.x).scale(Math.sin(u * Math.PI) * 0.9);
-        return origin.lerp(body(target), u).add(side);
+        return origin.lerp(aim, u).add(side);
     }
 
     private static final class ShotStep {
@@ -1350,7 +1361,8 @@ public final class Casting {
                 Vec3 nextPos;
                 if (s.target != null) {
                     s.age++;
-                    nextPos = homingPoint(s.origin, s.direction, s.target, s.age, s.homingDuration);
+                    nextPos = homingPoint(s.origin, s.direction, s.lockAt.lerp(body(s.target), s.turn), s.age,
+                            s.homingDuration);
                 } else {
                     double step = Math.min(s.speed, Math.max(0, s.maxDistance - s.traveled));
                     nextPos = oldPos.add(s.direction.scale(step));

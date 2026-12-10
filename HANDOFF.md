@@ -1,26 +1,31 @@
-# HANDOFF: step 2.15 spell looks, defensive durations, side panel fit
+# HANDOFF: step 2.16 rookie balance
 
-Branch: `magic/step-2.15-spell-looks`, from `magic/step-2.14-item-loadouts` (PR 71, not merged yet; rebase or merge main once it is). Agent: Claude.
+Branch: `magic/step-2.16-rookie-balance`, from `magic/step-2.15-spell-looks` (PR 72), which is based on step 2.14 (PR 71). Neither is merged yet. Agent: Claude.
 
-## Ask (Evan, Dec 10 2026)
-- Pick 1 after step 2.13: the 8 full-form spells and 15 item spells get their own looks (they borrowed other moves' shapes, e.g. Darkness Wave drew Lyon's ice dragon).
-- 03:13 UTC: the side panel HUD text runs past its box.
-- 05:00 UTC (supersedes 03:14's 3-5 s): shields and defensive spells last only 2-4 s.
+Phase 2 ends after step 2.18 (Evan, Dec 10 05:15 UTC):
+- 2.16: rookie balance
+- 2.17: stats overhaul
+- 2.18: High Speed vs Teleport split and movement forms
+
+Then everything ships as one release.
+
+## Ask (Evan + Brad playtest, Dec 10 04:59-05:01 UTC)
+- Direct Line (Teleport) and Homing Shot (Guns) felt overpowered. Fix them with a longer cooldown or a drawback, so all rookies start about equal.
+- "As they get stronger the moves can go back to being semi-overpowered."
 
 ## Built
-- Durations: `IceGuard.TAP_LIFE_TICKS` 40, `HELD_LIFE_TICKS` 80, `SIZELESS_LIFE_TICKS` 60, `lifeTicks(wide)`.
-  - Every wall and shield (Ice-Make: Shield, Iron Rock Wall, Solid Script: Guard, Reflection, X Formation, Wool Wall) lasts 2 s tapped, 4 s held. JSON `life_ticks` is gone from those moves (WallSizesTest forbids it).
-  - Ice-Make: Shield used to last forever (until a 2nd hit or another cast). Now it also times out.
-  - Storm Mail 8 s -> 3 s, Iron Hide resistance 6 s -> 3 s. `Casting.MAIL_TICKS` 60, `ROCK_WALL_TICKS` 80, `SCRIPT_GUARD_TICKS` 80 (look lengths).
-  - Left alone on purpose: Meteor (speed buff, 6 s), Dark Écriture: Wings (flight, 6 s), Afterimage (already 3 s), Mist Veil.
-- Side panel (`ClientEvents.draw`): the box measures every line it draws (try-out role row, "Recovering" line too). Width is capped at a third of the screen (120-220 px). Lines that still don't fit are trimmed with "...". The key hints ("Shift+Scroll · G: items") drop to their own line when the action line is too long, and the box grows down.
-- Looks: `client/fx/Step215Shapes` (23 shapes) and `FxPresets.registerStep215()`. Preset id = move id. Each one keeps the flags and frame of the preset it used to borrow, so it lines up with the server hit. Colours come from the JSON tint.
-  - `KnownFxPresets` lists the 23 new ids.
-  - `SoundStacks.alias` keeps the old sounds for now.
-  - `LedgerEffects.groundWall/groundWallTint` give Wool Wall the floor footprint while it winds up.
-- Tests: `Step215RulesTest` (every form-only spell has its own registered look), `WallSizesTest.defensivesLastTwoToFourSeconds`.
+- Rookie limits are data in the behavior JSON, read by `Mastery`:
+  - `rookie_cooldown_ticks` and `rookie_damage_mult` apply until move Level 3 (`ROOKIE_COOLDOWN_UNTIL`).
+  - `rookie_turn` and `rookie_self_slow_ticks` apply until Level 5 (`ROOKIE_DRAWBACK_UNTIL`).
+- Homing Shot: 2 s cooldown, and it turns only halfway toward where the target moved (`SpellShot.lockAt`/`turn`, `Casting.homingPoint`), so a sidestep dodges it.
+- Direct Line: 2.5 s cooldown, 85% damage, and Slowness II for 0.5 s on landing (`BlinkBehavior`).
+- The cooldown is applied in `MagicData.commit` and the HUD's `cdt`. The K menu meta shows the level's cooldown. The next-level tooltip says "shorter cooldown", "full damage" or "drawback gone".
+- `KitRules`: a rookie cooldown must be longer than the move's cooldown and at most 3 s (`MAX_ROOKIE_COOLDOWN`). `rookie_damage_mult` must be between 0.5 and 1. `rookie_turn` must be between 0 and 1.
+
+## Tests
+- JUnit `Step216RulesTest`. It includes the rookie DPS of both moves against the median of the other slot-1 starters.
+- `MagicPersistenceTest` now expects the rookie cooldown.
+- GameTest `Step216Tests`: a sidestep dodges Homing Shot, and Direct Line slows its caster and waits out its rookie cooldown.
 
 ## Next
-- CI on this branch. Check the bench `close-*-day-release` images of the 23 spells (log markers `=====FCIMG close-<move>-day-release=====`), and the HUD shots for the side panel.
-- PR (base main after PR 71 merges), merge card naming the PR, numbered recommendations.
-- Later steps already approved: stats overhaul (school base stats, steeper curves), rookie balance (Homing Shot, Direct Line nerfs that come back with move level), High Speed vs Teleport split and movement forms.
+- CI. Then step 2.17 (stats overhaul, plan in project memory phase2-progress) and step 2.18.

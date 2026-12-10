@@ -82,7 +82,49 @@ public final class Mastery {
     }
 
     public static float damageMultiplier(MagicData d, MoveDef m) {
-        return damageMultiplier(level(d, m));
+        int lv = level(d, m);
+        return damageMultiplier(lv) * (float) rookieDamage(m, lv);
+    }
+
+    // ---------------------------------------------------------------- step 2.16: rookie limits
+
+    /**
+     * Step 2.16 (Evan + Brad's playtest, Dec 10): a starter that felt too strong (Homing Shot, Direct
+     * Line) carries rookie limits in its behavior JSON, and earns its power back as it levels (Evan:
+     * "as they get stronger the moves can go back to being semi-overpowered"). Until {@link
+     * #ROOKIE_COOLDOWN_UNTIL} it uses {@code rookie_cooldown_ticks} and {@code rookie_damage_mult};
+     * until {@link #ROOKIE_DRAWBACK_UNTIL} it keeps its drawback ({@code rookie_turn}, {@code
+     * rookie_self_slow_ticks}).
+     */
+    public static final int ROOKIE_COOLDOWN_UNTIL = 3, ROOKIE_DRAWBACK_UNTIL = 5;
+
+    /** The cooldown at {@code level}: the rookie cooldown below Level 3, then the move's own. */
+    public static int cooldownTicks(MoveDef m, int level) {
+        if (m == null) return 0;
+        int rookie = m.behavior().integer("rookie_cooldown_ticks", 0);
+        return rookie > 0 && level < ROOKIE_COOLDOWN_UNTIL ? rookie : m.cooldownTicks();
+    }
+
+    public static int cooldownTicks(MagicData d, MoveDef m) {
+        return cooldownTicks(m, level(d, m));
+    }
+
+    /** The rookie damage cut below Level 3 (1 otherwise). */
+    public static double rookieDamage(MoveDef m, int level) {
+        if (m == null || level >= ROOKIE_COOLDOWN_UNTIL) return 1.0;
+        return Math.clamp(m.behavior().num("rookie_damage_mult", 1.0), 0.1, 1.0);
+    }
+
+    /** How hard a homing shot turns after its target: {@code rookie_turn} below Level 5, then fully (1). */
+    public static double homingTurn(MoveDef m, int level) {
+        if (m == null || level >= ROOKIE_DRAWBACK_UNTIL) return 1.0;
+        return Math.clamp(m.behavior().num("rookie_turn", 1.0), 0.0, 1.0);
+    }
+
+    /** Ticks the caster is slowed after the move lands: {@code rookie_self_slow_ticks} below Level 5. */
+    public static int selfSlowTicks(MoveDef m, int level) {
+        if (m == null || level >= ROOKIE_DRAWBACK_UNTIL) return 0;
+        return Math.max(0, m.behavior().integer("rookie_self_slow_ticks", 0));
     }
 
     /**
@@ -96,6 +138,11 @@ public final class Mastery {
         if (next < now)
             parts.add(com.arcaneguilds.magic.Power.shown(now) + " → " + com.arcaneguilds.magic.Power.shown(next) + " Mana");
         if (m.damage() > 0) parts.add("+" + Math.round(DAMAGE_PER_LEVEL * 100) + "% damage");
+        // Step 2.16: say when a rookie limit comes off.
+        if (cooldownTicks(m, level + 1) < cooldownTicks(m, level)) parts.add("shorter cooldown");
+        if (rookieDamage(m, level + 1) > rookieDamage(m, level)) parts.add("full damage");
+        if (level + 1 >= ROOKIE_DRAWBACK_UNTIL
+                && (homingTurn(m, level) < 1.0 || selfSlowTicks(m, level) > 0)) parts.add("drawback gone");
         return parts.isEmpty() ? "" : " (" + String.join(", ", parts) + ")";
     }
 
