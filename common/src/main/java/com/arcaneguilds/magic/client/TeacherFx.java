@@ -166,9 +166,10 @@ public final class TeacherFx {
 
     private static Material[] palette(String element, Look l) {
         return PALETTES.computeIfAbsent(element, k -> new Material[] {
-                new Material("dragon_body_" + k, l.tile(), l.body(), l.shade(), 0xFFF4D0, 1f, .03f),
-                new Material("dragon_belly_" + k, Materials.Tile.EARTH, l.belly(), Materials.darken(l.belly(), .7f), 0xFFF4D0, 1f, .03f),
-                new Material("dragon_wing_" + k, l.style() == 2 ? Materials.Tile.FUR : l.style() == 1 ? Materials.Tile.IRON : Materials.Tile.WHITE,
+                new Material("dragon_body_" + k, l.style() == 1 ? Materials.Tile.PLATES : l.style() == 2 ? Materials.Tile.FEATHERS
+                        : Materials.Tile.SCALES, l.body(), l.shade(), 0xFFF4D0, 1f, .03f),
+                new Material("dragon_belly_" + k, Materials.Tile.BELLY, l.belly(), Materials.darken(l.belly(), .7f), 0xFFF4D0, 1f, .03f),
+                new Material("dragon_wing_" + k, l.style() == 2 ? Materials.Tile.FEATHERS : l.style() == 1 ? Materials.Tile.PLATES : Materials.Tile.MEMBRANE,
                         l.membrane(), Materials.darken(l.membrane(), .62f), 0xFFF4D0, 1f, .02f),
                 new Material("dragon_horn_" + k, l.style() == 1 ? Materials.Tile.STEEL : Materials.Tile.WHITE, l.horn(),
                         Materials.darken(l.horn(), .6f), 0xFFFFFF, 1f, .025f)});
