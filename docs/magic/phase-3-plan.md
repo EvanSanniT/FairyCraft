@@ -110,9 +110,12 @@ Dual modes use `"unlock": { "eat_magic": ["arcaneguilds:lightning_dragon_slayer"
 
 ## 4. Steps
 
+**Run order and models (Evan, Dec 10):** 3.1 → 3.2 on GPT-6.2 Astra; then 3.0 → 3.3 … 3.11 on GPT-6.2 Sol (Medium); 3.12 on Astra; 3.13 on Sol; 3.14 on Astra. 3.0 must merge before 3.3 (its band test guards new moves). 3.1 and 3.2 don't depend on 3.0.
+
 Every step: branch `magic/step-3.N-<topic>`, acceptance list below, GameTests, KitRules green, report, wait for a yes. Moves in each wave: 2 starters + 2 pool per magic (phase3-canon.md R1 S/P columns); L moves are Phase 4.
 
 ### 3.0 Power budget tool (no gameplay change)
+- **Model (Evan's Codex):** GPT-6.2 Sol (Medium).
 - **Build:** `magic/balance/PowerScore.java`: `score = damage × targetsFactor × rangeFactor × (1 + utility) / (cost × max(cooldown_s, 0.5))`. targetsFactor = 1 + 0.15 × (max_targets − 1), capped 2.5. rangeFactor = 1 + range/40. Utility adds: stun 0.25/s, slow 0.1/s, bind 0.3/s, shield 0.02 per absorbed HP, homing 0.2, mobility 0.2, heal 0.04/HP, form_only −0.1. Bands per tier (starter, pool, form, item_<rarity>, lost_starter, lost_pool) in `data/arcaneguilds/magic/balance.json`. **Don't guess band numbers:** `/fc balance calibrate` sets each band to the median score of that tier's current moves ±15%, ignoring the known outliers (Homing Shot, Direct Line before their 2.16 nerf values) so they don't drag the median. Commit the generated file.
 - `/fc balance report` writes `run/balance-report.csv` (move, school, tier, score, band, % off).
 - **Dev tooltip (Evan picked):** when the client has dev mode on (`/fc devmode` for ops, saved per player, off by default), Techniques cards and spell-bar tooltips show `Power 42 · band 38-46 (+5%)`. The score is computed server-side and sent with the existing move sync; normal players never see it.
@@ -120,12 +123,14 @@ Every step: branch `magic/step-3.N-<topic>`, acceptance list below, GameTests, K
 - **Copy from:** `kit/KitRules.java` (validation shape), `ModCommands` `/fc stats` (command shape).
 
 ### 3.1 Lost Magic engine
+- **Model (Evan's Codex):** GPT-6.2 Astra.
 - **Build:** 15 `School` enum entries with `Path.CASTER` and the lost flag; `SchoolMenu` and the first-join Ledger never list them. Elements `iron`, `poison`, `time`. `MagicData.Lost` + schema 9. `LostMagic.java`: `offer(player, magic, source, gen)`, `accept()` (build on the existing `MagicData.rebind(School)` at ~491, used by `/fc magic set`; additionally clear `collection` (Mastery uses + Arsenal) and `forms.unlocked`, then do the reset in section 1: keep level/xp/prestige/jewel/records + Ethernano points, re-allocate the rest with `Stats.allocateFor`, then set ETHERNANO back), `decline()` (final, adds to `declined`). K menu Character tab: an offer card with Switch / Turn down and a plain line "Switching restarts your magic, moves and Arsenal. You keep your level, prestige and Mana." Slayer meals (`meal` types) with 30 s cooldown and a small HUD tick. **Element immunity** (`immune`): cancel the damage in the one place all magic damage goes through (find it with `grep -n "hurt(" magic/Casting.java magic/Power.java`) and in a vanilla damage hook for `damage_tags`; block `effects` (Poison Slayer ignores Poison). A blocked magic hit counts as a meal (Mana, same 30 s cooldown). **Full:** count eaten hits (magic and vanilla) per Slayer; the 3rd within 200 ticks makes them `full` for 200 ticks, during which immunity is off and a small "Full!" callout shows. **Slayer senses** (Dragon Slayers only): crouch 1 s to outline mobs within 16 blocks for 40 ticks (client-side glow, own screen only), 400-tick cooldown; never outlines players. `not_from` lists the schools whose hits still land (God over Dragon of the same element): fire_dragon_slayer → fire_god_slayer, sky_dragon_slayer → sky_god_slayer, lightning_dragon_slayer → lightning_god_slayer. Skip immunity entirely for a Slayer-vs-Slayer magic hit when either side has an active power-up (`MagicData.Lost.equippedPowerup` running); 3.1 adds the check with a stub `PowerUps.active(player)` that returns false until 3.7. Tags per Slayer: fire `minecraft:is_fire` (covers lava and burning), lightning `minecraft:is_lightning`, ice devil `minecraft:is_freezing`, poison effect `minecraft:poison`; iron, sky, white, shadow have no vanilla source, magic elements only. Slay bonus vs tags `dragons`, `demons`, `gods` (empty tags now). Motion sickness (section 1). Generation bonus: 1st gen +10% damage on Lost moves.
 - **Commands (op):** `/fc lost offer <player> <magic> <gen>`, `/fc lost clear <player>`.
 - **Acceptance:** a Fire Dragon Slayer standing in lava takes no damage and gains Mana; a Fire God Slayer's spell still hurts them, and a Fire mage's spell doesn't. Accepting Fire Dragon Slayer at level 70 leaves level 70, same prestige, same Ethernano points, empty Arsenal, the 2 Fire Dragon Slayer starters; a schema 8 save loads; motion sickness hurts after 30 s in a boat and Troia (stub) clears it.
 - **Data placeholder:** each new school JSON lists its 2 starters as ids; the move files arrive in 3.3 to 3.6 (KitRules skips schools flagged `"wip": true` until then).
 
 ### 3.2 Teachers and sources (no structures)
+- **Model (Evan's Codex):** GPT-6.2 Astra.
 - **Spawning (multiloader-safe, no biome modifiers):** a server task in `LostSources` runs every 6000 ticks. For each element whose teacher is not awake and not "away", it picks one random online player, a random chunk 64 to 160 blocks from them, and rolls `chunk_chance × chunks checked`. On success it searches that chunk for an existing air pocket big enough for the body (dragon 5×5×7 below y 0; sky shrine keeper: open sky above y 180 in a mountain biome) and spawns there. Teachers are persistent (never despawn) and saved in a `SavedData` (`element → awake/away, pos, awayUntil`). No blocks are placed or removed.
 - **Affinity (Evan picked):** if the player's current school shares the teacher's element (`School` element from its moves, e.g. Fire → fire dragon, Ice-Make → Ice Devil, Lightning → Lightning Dragon/God, Wind → Sky Dragon/God), 1st gen training needs 15 sessions instead of 20 and 3rd gen quests drop one `kill_tag` step.
 - **Training (1st gen):** a session is a 2-minute trial at the dragon, once per in-game day per player: survive its breath for 60 s, then land 10 hits on its shield. 20 sessions is about 20 in-game days of play. Several players can train with the same dragon. When anyone finishes and is taught, the dragon leaves; other students keep their progress (stored per element, not per dragon) and continue with the next dragon of that element.
@@ -139,30 +144,37 @@ Every step: branch `magic/step-3.N-<topic>`, acceptance list below, GameTests, K
 - **Brad:** tell him the spawn rules (deep caves, peaks above y 180) and the entity ids, so his lairs can place them later.
 
 ### 3.3 Dragon Slayers wave 1: Fire, Iron, Sky, Lightning
+- **Model (Evan's Codex):** GPT-6.2 Sol (Medium).
 - 16 moves (4 per magic) from R1. Copy `moves/beast_soul_roar.json` for cones, the matching Phase 2 move for others. Sky's Troia also clears motion sickness (30 s); every heal move (any behavior param that heals) and Healing/Regeneration potions clear it for 15 s, so the cure check lives in one helper `MotionSickness.cure(player, ticks)`. Motion sickness never triggers on the player's own movement forms or Satan Soul wings. Lightning Roar stun 0.5 s.
 - **Looks:** bespoke Roar cone shape (one preset, tinted per element) + Iron Scales aura; others reuse presets.
 - **Roar clashes:** all Roars get behavior param `"clash_roar": true`. When two `clash_roar` cones of the same element (or a Dragon/God pair) are cast within 10 ticks by casters within 16 blocks who face each other (dot < −0.7), start the existing clash struggle (step 2.1 part C) between them instead of resolving both cones. Cones don't clash today, so this is the only cone that does.
 - **Acceptance:** KitRules green, one GameTest per move (damage, targets, cooldown, caster unhurt), scores inside band (3.0).
 
 ### 3.4 Dragon Slayers wave 2: White, Shadow, Poison
+- **Model (Evan's Codex):** GPT-6.2 Sol (Medium).
 - 12 moves. White Claw Stigma mark (new small status: +15% damage from the marker for 4 s), Poison status via vanilla Poison effect, Shadow blink reuses `blink`.
 
 ### 3.5 Devil and God Slayers
+- **Model (Evan's Codex):** GPT-6.2 Sol (Medium).
 - 16 moves (Ice Devil, Sky God, Lightning God, Fire God). Fire God's flames are black with a crimson edge (tint) so they read differently from Fire Dragon's. Hook Ice Devil to the `MirrorDemon` source. Sky God Bellow heal is slow (support).
 
 ### 3.6 Other Lost Magic
+- **Model (Evan's Codex):** GPT-6.2 Sol (Medium).
 - 16 moves: Crash (breaks `IceWallPart`/magic shields on hit, never blocks), Memory-Make (Memory Copy stores the last enemy move id that hit you for 10 s; next cast of Memory Copy casts it at 70% using that move's def), Arc of Time (Flash Forward, Restore: keep a 3 s ring buffer of damage taken per player in `CasterState`, Luminous Minutes, **Second Origin Release**), Arc of Embodiment (summon reuses `summon`).
 
 ### 3.7 Power-up engine
+- **Model (Evan's Codex):** GPT-6.2 Sol (Medium).
 - **Build:** `PowerUps.java` loads `powerups/*.json`; H key (`ClientEvents`, `key("powerup", 72)`); one equipped in Forms tab; shared 90 s cooldown; mods applied through the same damage/speed hooks roles use (step 2.8). Data: Dragon Force, White Drive, Shadow Drive, Demonization, God's Wrath *(original name: needs OK)*. Fire Dragon King Mode = data only, `"locked": "phase4"`.
 - **Looks:** scale overlay + aura (reuse full-form layer `PlayerFormLayer`), HUD timer reuses the form timer.
 - **Drained (Evan picked):** when a power-up ends (timeout or cancel), Slowness I and Weakness I for 100 ticks, plus a grey flicker on the HUD timer.
 - **Acceptance:** works on top of a movement form, not stackable, cooldown shared, 3rd gen gets Dragon Force at rank A, drained effects apply on end.
 
 ### 3.8 Dual-element modes
+- **Model (Evan's Codex):** GPT-6.2 Sol (Medium).
 - Lightning Flame, Iron Shadow, White Shadow. Unlock when the player **is hit** by a matching Slayer move (`eat_magic` list) from another player or `MirrorDemon`/teacher; saved in `Lost.powerups`. Effects per R2.
 
 ### 3.9 Items: Rare, Epic, Legendary (three sub-steps, about 200 spells)
+- **Model (Evan's Codex):** GPT-6.2 Sol (Medium).
 Rare+ counts (R3 splits) and their own spells (2/3/4 each). Existing entries count toward totals. Item spells follow step 2.14 (`form_only`, `item: true`, `form=<entry>`). Items are granted only by `/fc arsenal give` until Phase 4 adds drops.
 - **3.9a Requip, Guns, Cards:** Requip 12 entries (32 spells), Guns 10 (26), Cards 10 (26).
 - **3.9b Celestial:** 12 gold keys (9 Epic, 3 Legendary: Leo, Aquarius, Capricorn) and 8 Rare silver keys (55 spells). Keys follow the Phase 2 spirit stages (appear-strike-vanish; stays and fights at Prestige I; Star Dress at Prestige III is Phase 4 quest content).
@@ -170,20 +182,25 @@ Rare+ counts (R3 splits) and their own spells (2/3/4 each). Existing entries cou
 - Names: canon first (R3); collect originals for Evan in one batch per sub-step before building them. Spell numbers come from the 3.0 bands, so they don't need hand-tuning.
 
 ### 3.10 Items: Common and Uncommon
+- **Model (Evan's Codex):** GPT-6.2 Sol (Medium).
 - Remaining counts. Shared spell sets: one set of 2 spells per **kind** (`"kind"` field on `ArsenalEntry`, new) reused by every C/U entry of that kind.
 - **Acceptance:** every item magic has exactly its decided count; KitRules checks counts per school (`"arsenal_target"` in school JSON).
 
 ### 3.11 Chains and element reactions
+- **Model (Evan's Codex):** GPT-6.2 Sol (Medium).
 - Chain: 3 different moves of the caster's school hit within 80 ticks → the 3rd gets +25% damage and a "Chain!" callout; small counter by the spell bar. The callout is named per magic (Evan picked): school JSON field `"chain_name"` (e.g. "Ice-Make Combo!", "Dragon Combo!" for every Dragon Slayer), falling back to "Chain!"; names are originals, batch to Evan.
 - Reactions: R4 table, two different allies' hits on one target within 20 ticks. Extend `Elements`.
 
 ### 3.12 Unison Raids
+- **Model (Evan's Codex):** GPT-6.2 Astra.
 - U key (`key("unison", 85)`). Both players must be in the same guild (`guild/GuildData`) or the same scoreboard team (no new party system), aim within 6 blocks of each other's target point and press U within 30 ticks. Costs `cost_each` from both, cooldown 1200 ticks. Data: R4 raids. Callout with both names. **Raid collection (Evan picked):** Records tab section listing every raid in `raids/`; found ones show name, partner school and first-found date, unfound ones show a silhouette and "???" (the generic raid is not listed). Saved in `MagicData.Records` as a list of raid ids (add the field in 3.1 with the other schema 9 fields).
 
 ### 3.13 Balance pass
+- **Model (Evan's Codex):** GPT-6.2 Sol (Medium).
 - Run `/fc balance report`, bring every move inside its band (the 3.0 warning becomes a failure), keep "nerfed moves regain power with move level" (step 2.16). Playtest checklist for Evan and Brad.
 
 ### 3.14 Load test
+- **Model (Evan's Codex):** GPT-6.2 Astra.
 - GameTest with 20 fake players casting random loadout moves for 60 s: server tick p95 < 25 ms, client particle caps hold (look-update.md budget). Report numbers. Then Phase 3 is done; Evan decides on the release.
 
 ## 5. Risks and how the plan handles them
