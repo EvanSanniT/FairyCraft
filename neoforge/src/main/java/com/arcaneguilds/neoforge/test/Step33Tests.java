@@ -16,6 +16,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -60,6 +61,13 @@ public class Step33Tests {
         var first = foe(h, 1, 4);
         var second = foe(h, area ? 2 : 3, area ? (m.range() == 0 ? 3 : 5) : 4);
         var outside = foe(h, 7, 1);
+        int[] burnAtImpact = {0};
+        if (m.behavior().integer("burn_ticks", 0) > 0) {
+            // Keep the timer independent of weather and aim assist's adjusted windup.
+            var roof = first.blockPosition().above(4);
+            h.getLevel().setBlockAndUpdate(roof, Blocks.STONE.defaultBlockState());
+            h.onEachTick(() -> burnAtImpact[0] = Math.max(burnAtImpact[0], first.getRemainingFireTicks()));
+        }
         p.lookAt(EntityAnchorArgument.Anchor.EYES, first.getBoundingBox().getCenter());
         float hp = p.getHealth();
         float targetHp = first.getHealth(), secondHp = second.getHealth(), outsideHp = outside.getHealth();
@@ -72,6 +80,9 @@ public class Step33Tests {
             h.assertTrue(p.getHealth() == hp, id + " does not hurt its caster");
             h.assertTrue(PlayerStore.INSTANCE.magic(p).readyAt(m) >= start + m.cooldownTicks(),
                     id + " applies its cooldown");
+            int burn = m.behavior().integer("burn_ticks", 0);
+            if (burn > 0) h.assertTrue(burnAtImpact[0] >= burn - 1,
+                    id + " ignites for " + burn + " ticks (observed " + burnAtImpact[0] + ")");
             extra.accept(first);
             Casting.clear(p);
             h.succeed();
@@ -80,8 +91,7 @@ public class Step33Tests {
 
     @GameTest(template = "empty", batch = "step33")
     public static void fireIronFist(GameTestHelper h) {
-        attack(h, School.FIRE_DRAGON_SLAYER, "fire_dragons_iron_fist", false, 3,
-                target -> h.assertTrue(target.getRemainingFireTicks() >= 35, "Iron Fist sets its target on fire for 2 s"));
+        attack(h, School.FIRE_DRAGON_SLAYER, "fire_dragons_iron_fist", false, 3, target -> {});
     }
 
     @GameTest(template = "empty", batch = "step33")

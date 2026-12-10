@@ -102,7 +102,7 @@ public final class ArcaneGuilds {
                     }
                     if (source != null
                             && source.getEntity() instanceof ServerPlayer killer
-                            && (source.is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC)
+                            && (Casting.isSpellHit(source)
                                     // Form melee (Lizardman, Iron Bull, Satan Soul...) is a Transformation mage's magic.
                                     || (source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
                                             && Casting.hasForm(killer)))) {

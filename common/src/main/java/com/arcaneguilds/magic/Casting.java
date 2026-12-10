@@ -1518,6 +1518,8 @@ public final class Casting {
     }
 
     private static void resolveStruggles(long time) {
+        if (struggles.isEmpty()) return;
+        var resolvedRoars = new ArrayList<Struggle>();
         var it = struggles.iterator();
         while (it.hasNext()) {
             Struggle st = it.next();
@@ -1549,13 +1551,15 @@ public final class Casting {
                 recordClashWin(st.b.owner, st.b.move, st.point, st.b.direction);
                 com.arcaneguilds.magic.progress.PersonalBests.onStruggleWin(st.b.owner, st.powerB);
             }
-            if (st.roarA != null) {
-                st.roarA.land(st.a.damage);
-                st.roarB.land(st.b.damage);
-            }
+            if (st.roarA != null) resolvedRoars.add(st);
             if (st.a.damage <= 0) removeShot(st.a);
             if (st.b.damage <= 0) removeShot(st.b);
             it.remove();
+        }
+        // Death callbacks may clear a caster's active struggle. Apply damage after draining the iterator.
+        for (Struggle st : resolvedRoars) {
+            st.roarA.land(st.a.damage);
+            st.roarB.land(st.b.damage);
         }
     }
 
@@ -1723,16 +1727,23 @@ public final class Casting {
 
     public static void tick(MinecraftServer server) {
         for (var p : server.getPlayerList().getPlayers()) advance(p);
+        advanceRoars(server);
+        advanceShots(server);
+    }
+
+    private static void advanceRoars(MinecraftServer server) {
+        if (roars.isEmpty()) return;
         long time = server.overworld().getGameTime();
+        var ready = new ArrayList<Roar>();
         for (var it = roars.iterator(); it.hasNext();) {
             Roar roar = it.next();
             if (roar.level.getServer() != server) continue;
             if (!roar.valid() || time >= roar.cast.time + 10) {
                 it.remove();
-                roar.land(roar.power);
+                ready.add(roar);
             }
         }
-        advanceShots(server);
+        for (Roar roar : ready) roar.land(roar.power);
     }
 
     private static void advance(ServerPlayer p) {
@@ -2021,9 +2032,12 @@ public final class Casting {
                         || source.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK_NO_AGGRO));
     }
 
-    private static boolean spell(net.minecraft.world.damagesource.DamageSource source) {
-        return source.is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC)
-                || source.is(net.minecraft.world.damagesource.DamageTypes.MAGIC) || source.is(SLAYER_CONTACT);
+    public static boolean isSpellHit(DamageSource source) {
+        return source.is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC) || source.is(SLAYER_CONTACT);
+    }
+
+    private static boolean spell(DamageSource source) {
+        return isSpellHit(source) || source.is(net.minecraft.world.damagesource.DamageTypes.MAGIC);
     }
 
     private static float guarded(ServerPlayer p, net.minecraft.world.damagesource.DamageSource source, float amount) {
