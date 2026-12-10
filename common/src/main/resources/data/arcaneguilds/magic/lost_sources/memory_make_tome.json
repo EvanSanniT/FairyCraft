@@ -1,0 +1,20 @@
+{
+  "magic": "arcaneguilds:memory_make",
+  "kind": "tome",
+  "element": "arcane",
+  "paths": {
+    "tome": {
+      "generation": 0,
+      "steps": [
+        {
+          "type": "read_tome"
+        },
+        {
+          "type": "kill_tag",
+          "tag": "minecraft:undead",
+          "count": 25
+        }
+      ]
+    }
+  }
+}

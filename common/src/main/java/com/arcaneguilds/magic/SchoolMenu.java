@@ -47,6 +47,7 @@ public final class SchoolMenu {
                     "New Titan strikes and bigger giant forms.", "2.7");
             case SENSORY_LINK -> new Arsenal("Bonds", "Mages you have fought beside and linked.",
                     "New links: share sight, pain and strength.", "2.7");
+            default -> new Arsenal("Lost Magic", "Awakened through a Lost source.", "", "3.1");
         };
     }
 

@@ -89,6 +89,7 @@ public final class KitCatalogNbt {
             st.putString("id", s.id());
             if (s.path() != null) st.putString("path", s.path().name());
             st.putBoolean("lost", s.lostMagic());
+            st.putBoolean("wip", s.wip());
             st.putBoolean("legacy", s.legacyKit());
             st.put("starters", writeStrings(s.starterMoves()));
             st.put("pool", writeStrings(s.poolMoves()));
@@ -236,7 +237,7 @@ public final class KitCatalogNbt {
                     readGrows(st.getCompound("grows")),
                     readArsenal(st.getList("arsenal", Tag.TAG_COMPOUND)),
                     st.contains("role") ? MagicRole.of(st.getString("role")) : MagicRole.NONE,
-                    readStrings(st.getList("full_forms", Tag.TAG_STRING))));
+                    readStrings(st.getList("full_forms", Tag.TAG_STRING)), st.getBoolean("wip"), null));
         }
         return new KitCatalog(moves, schools, List.of());
     }

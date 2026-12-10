@@ -15,7 +15,7 @@ public final class Elements {
     public static final Set<String> VALID_ELEMENTS = Set.of(
             "none", "ice", "water", "fire", "wind", "lightning", "earth",
             "physical", "light", "dark", "arcane", "celestial", "script",
-            "gravity", "speed", "spatial", "sound");
+            "gravity", "speed", "spatial", "sound", "iron", "poison", "time");
 
     /** Canonical damage_type identifiers accepted in move JSONs. */
     public static final Set<String> VALID_DAMAGE_TYPES = Set.of("magic", "physical", "true");

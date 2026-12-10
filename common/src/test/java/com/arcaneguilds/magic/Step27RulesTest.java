@@ -154,7 +154,7 @@ class Step27RulesTest {
         Mastery.addUses(null, d, MagicKits.def(EAGLE), 30);
         ArsenalRules.grant(MagicKits.active(), d, TIGER);
         var tag = (CompoundTag) MagicData.CODEC.encodeStart(NbtOps.INSTANCE, d).getOrThrow();
-        assertEquals(8, MagicData.SCHEMA);
+        assertEquals(9, MagicData.SCHEMA);
         assertEquals(MagicData.SCHEMA, tag.getInt("ledger_schema"));
         assertTrue(tag.contains("collection"), "Own nested block");
         var back = MagicData.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow();

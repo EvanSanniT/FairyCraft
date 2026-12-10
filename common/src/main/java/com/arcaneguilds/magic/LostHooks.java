@@ -1,0 +1,67 @@
+package com.arcaneguilds.magic;
+
+import com.arcaneguilds.core.registry.ModRegistry;
+
+import dev.architectury.event.EventResult;
+import dev.architectury.event.events.common.EntityEvent;
+import dev.architectury.event.events.common.LootEvent;
+import dev.architectury.event.events.common.TickEvent;
+import dev.architectury.registry.level.entity.EntityAttributeRegistry;
+
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+
+import java.util.List;
+import java.util.Map;
+
+/** Step 3.2 wiring: sources, teacher attributes, spawn task, trial hooks, the 1v1 rule and the rare loot. */
+public final class LostHooks {
+    private LostHooks() {}
+
+    /** Loot tables (vanilla ids) and the chance of one Lost item per chest. Plan: lacrima 0.2%, tomes 0.5%. */
+    public static final float LACRIMA_CHANCE = 0.002f, TOME_CHANCE = 0.005f;
+    public static final List<String> LACRIMA_TABLES =
+            List.of("minecraft:chests/ancient_city", "minecraft:chests/ancient_city_ice_box");
+    public static final List<String> TOME_TABLES =
+            List.of("minecraft:chests/stronghold_library", "minecraft:chests/ancient_city");
+
+    public static void init() {
+        LostSources.init();
+        EntityAttributeRegistry.register(ModRegistry.DRAGON_TEACHER, LostTeacher::attributes);
+        EntityAttributeRegistry.register(ModRegistry.SHRINE_KEEPER, LostTeacher::attributes);
+        EntityAttributeRegistry.register(ModRegistry.MIRROR_DEMON, LostTeacher::attributes);
+        TickEvent.SERVER_POST.register(TeacherSpawns::tick);
+        TickEvent.PLAYER_POST.register(p -> {
+            if (p instanceof ServerPlayer sp && sp.tickCount % 20 == 0) LostSources.tickPlayer(sp);
+        });
+        EntityEvent.LIVING_DEATH.register((entity, source) -> {
+            if (source != null && source.getEntity() instanceof ServerPlayer p && entity != p) LostSources.onKill(p, entity);
+            return EventResult.pass();
+        });
+        EntityEvent.LIVING_HURT.register((entity, source, amount) ->
+                LostTeacher.arenaBlocks(entity, source) ? EventResult.interruptFalse() : EventResult.pass());
+        LootEvent.MODIFY_LOOT_TABLE.register((key, context, builtin) -> {
+            if (!builtin) return;
+            String id = String.valueOf(key);
+            if (matches(id, LACRIMA_TABLES)) context.addPool(pool(LACRIMA_CHANCE, "dragon_lacrima_"));
+            if (matches(id, TOME_TABLES)) context.addPool(pool(TOME_CHANCE, "lost_tome_"));
+        });
+    }
+
+    /** Works whether the event hands over a ResourceKey ("ResourceKey[... / id]") or a ResourceLocation. */
+    static boolean matches(String key, List<String> tables) {
+        for (String t : tables) if (key.equals(t) || key.endsWith(" / " + t + "]")) return true;
+        return false;
+    }
+
+    private static LootPool.Builder pool(float chance, String prefix) {
+        var b = LootPool.lootPool().setRolls(ConstantValue.exactly(1))
+                .when(LootItemRandomChanceCondition.randomChance(chance));
+        for (Map.Entry<String, java.util.function.Supplier<net.minecraft.world.item.Item>> e : ModRegistry.LOST_ITEMS.entrySet())
+            if (e.getKey().startsWith(prefix)) b.add(LootItem.lootTableItem(e.getValue().get()));
+        return b;
+    }
+}

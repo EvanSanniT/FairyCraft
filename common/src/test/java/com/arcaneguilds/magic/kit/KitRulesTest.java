@@ -149,7 +149,8 @@ class KitRulesTest {
         long itemSpells = moves.values().stream().filter(m -> m.behavior().flag("item", false)).count();
         assertEquals(15, itemSpells, "step 2.14: the first wave of item spells (8 items on 4 Holder magics)");
         assertEquals(8 + itemSpells, formOnly, "step 2.13: four full-form spells each (Evan: a full form holds 4 of its own)");
-        assertEquals(2 * schools.size() + pool + full + formOnly, moves.size(),
+        long published = schools.values().stream().filter(s -> !s.wip()).count();
+        assertEquals(4 * published + full + formOnly, moves.size(),
                 "two starters per school plus pool moves, full forms and full-form spells, no strays");
         assertEquals(7, schools.values().stream().filter(s -> s.path() == SchoolDef.Path.MISC).count(), "seven Misc schools");
         assertFalse(schools.containsKey("arcaneguilds:dynamic_ice_make"), "Dynamic Ice-Make merged into Ice-Make");
@@ -160,6 +161,7 @@ class KitRulesTest {
         for (var s : schools.values()) {
             assertFalse(s.legacyKit(), s.id() + " is still a legacy kit");
             assertEquals(List.of(), KitRules.validate(s, moves), s.id());
+            if (s.wip() && s.lostMagic()) continue;
             for (int slot = 1; slot <= 2; slot++) {
                 var m = moves.get(s.starterMoves().get(slot - 1));
                 assertNotNull(m, s.id() + " slot " + slot);

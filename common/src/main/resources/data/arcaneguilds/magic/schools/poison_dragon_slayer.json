@@ -1,0 +1,49 @@
+{
+  "path": "caster",
+  "lost_magic": true,
+  "wip": true,
+  "role": "control",
+  "starter_moves": [
+    "arcaneguilds:poison_dragons_twin_fang",
+    "arcaneguilds:poison_dragons_roar"
+  ],
+  "pool_moves": [
+    "arcaneguilds:poison_dragons_scale",
+    "arcaneguilds:poison_mist"
+  ],
+  "stat_weights": {
+    "strength": 0.05,
+    "health": 0.1,
+    "defense": 0.1,
+    "ethernano": 0.25,
+    "magic_power": 0.2,
+    "focus": 0.2,
+    "speed": 0.1
+  },
+  "lost": {
+    "family": "dragon",
+    "element": "poison",
+    "generations": [
+      1,
+      2,
+      3
+    ],
+    "meal": {
+      "type": "eat_item:minecraft:spider_eye",
+      "mana": 15,
+      "cooldown_ticks": 600
+    },
+    "slays": "arcaneguilds:dragons",
+    "slay_bonus": 0.25,
+    "immune": {
+      "damage_tags": [],
+      "elements": [
+        "poison"
+      ],
+      "effects": [
+        "minecraft:poison"
+      ],
+      "not_from": []
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "magic": "arcaneguilds:poison_dragon_slayer",
+  "kind": "dragon",
+  "element": "poison",
+  "spawn": {
+    "where": "deep_cave",
+    "max_y": 0,
+    "chunk_chance": 0.00025
+  },
+  "affinity": [
+    "arcaneguilds:demon"
+  ],
+  "paths": {
+    "first_gen": {
+      "generation": 1,
+      "steps": [
+        {
+          "type": "train",
+          "sessions": 20,
+          "affinity_sessions": 15,
+          "cooldown_ticks": 24000
+        }
+      ]
+    },
+    "third_gen": {
+      "generation": 3,
+      "steps": [
+        {
+          "type": "kill_tag",
+          "tag": "minecraft:arthropod",
+          "count": 30
+        },
+        {
+          "type": "bring_item",
+          "item": "minecraft:spider_eye",
+          "count": 16
+        },
+        {
+          "type": "survive_element",
+          "element": "poison",
+          "seconds": 30
+        },
+        {
+          "type": "receive_lacrima"
+        },
+        {
+          "type": "duel",
+          "power": 0.5
+        }
+      ]
+    }
+  },
+  "memento": "arcaneguilds:teacher_memento_poison_dragon",
+  "leaves_for_ticks": 720000
+}

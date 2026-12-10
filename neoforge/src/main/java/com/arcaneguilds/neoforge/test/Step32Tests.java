@@ -1,0 +1,119 @@
+package com.arcaneguilds.neoforge.test;
+
+import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.magic.LostMagic;
+import com.arcaneguilds.magic.LostSources;
+import com.arcaneguilds.magic.LostTeacher;
+import com.arcaneguilds.magic.School;
+import com.arcaneguilds.magic.TeacherSpawns;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * Step 3.2: a Fire Dragon teaches both ways (1st gen training, 3rd gen quests + lacrima + easy duel), leaves
+ * after teaching, lacrima gives the 2nd generation, tomes start their trial, and the mirror demon waits for
+ * Tartaros. Cooldowns are skipped so 20 training days fit in one test.
+ */
+@GameTestHolder("arcaneguilds")
+@PrefixGameTestTemplate(false)
+public class Step32Tests {
+    private static ServerPlayer mage(GameTestHelper h, School school) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 1))));
+        PlayerStore.INSTANCE.magic(p).bind(school, 0);
+        return p;
+    }
+
+    private static LostTeacher teacher(GameTestHelper h, String source) {
+        LostSources.skipCooldowns = true;
+        return TeacherSpawns.spawn(h.getLevel(), h.absolutePos(new BlockPos(2, 2, 5)), LostSources.get(source));
+    }
+
+    @GameTest(template = "empty", batch = "step32", timeoutTicks = 40)
+    public static void firstGenTrainingEndsInAnOfferAndTheDragonFliesOff(GameTestHelper h) {
+        var p = mage(h, School.FIRE);
+        var t = teacher(h, "fire_dragon");
+        var src = LostSources.get("fire_dragon");
+        h.assertTrue(LostSources.needed(p, src, src.routes().get("first_gen").steps().get(0)) == 15,
+                "A Fire mage trains with the Fire Dragon in 15 sessions (affinity)");
+        for (int i = 0; i < 15; i++) LostSources.talk(p, t);
+        var d = PlayerStore.INSTANCE.magic(p);
+        h.assertTrue(d.lost().offer().equals(School.FIRE_DRAGON_SLAYER.id) && d.lost().offerGeneration() == 1,
+                "15 sessions must end in a 1st generation offer, got " + d.lost());
+        LostMagic.respond(p, "lost_review", d.lost().offer(), d.revision);
+        LostMagic.respond(p, "lost_accept", School.FIRE_DRAGON_SLAYER.id, d.revision);
+        var now = PlayerStore.INSTANCE.magic(p);
+        h.assertTrue(now.school == School.FIRE_DRAGON_SLAYER && now.lost().generation() == 1, "Accepting makes a 1st gen Slayer");
+        h.assertTrue(t.isRemoved(), "The dragon flies off after teaching");
+        h.assertFalse(TeacherSpawns.canSpawn(h.getLevel().getServer(), "arcaneguilds:fire_dragon"),
+                "The dragon stays away for leaves_for_ticks");
+        h.assertTrue(p.getInventory().contains(new ItemStack(com.arcaneguilds.core.registry.ModRegistry.LOST_ITEMS.get("teacher_memento_fire_dragon").get())), "The memento scarf is given");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step32", timeoutTicks = 60)
+    public static void thirdGenQuestsLacrimaAndAnEasyDuel(GameTestHelper h) {
+        var p = mage(h, School.WATER);
+        var t = teacher(h, "fire_dragon");
+        p.setShiftKeyDown(true);
+        LostSources.talk(p, t); // picks the quests
+        p.setShiftKeyDown(false);
+        h.assertTrue(LostSources.progress(p, "fire_dragon", "path") == 2, "Sneak + right-click picks the 3rd gen quests");
+        for (int i = 0; i < 30; i++) LostSources.onKill(p, EntityType.SKELETON.create(h.getLevel()));
+        p.getInventory().add(new ItemStack(Items.BLAZE_ROD, 16));
+        LostSources.talk(p, t);
+        LostSources.addSurvive(p, "fire_dragon", 30);
+        LostSources.talk(p, t); // the lacrima
+        LostSources.talk(p, t); // the duel
+        h.assertTrue(t.duelling(), "The duel starts after the lacrima, got step " + LostSources.progress(p, "fire_dragon", "step"));
+        var zombie = h.spawn(EntityType.ZOMBIE, new BlockPos(3, 2, 2));
+        h.assertFalse(t.hurt(p.damageSources().mobAttack(zombie), 50), "Nobody else can hit a duelling teacher");
+        h.assertTrue(LostTeacher.arenaBlocks(p, p.damageSources().mobAttack(zombie)), "Nobody else can hit the student");
+        int hits = 0;
+        while (t.duelling() && hits < 200) {
+            t.invulnerableTime = 0;
+            t.hurt(p.damageSources().playerAttack(p), 12);
+            hits++;
+        }
+        // One 12-damage spell a second (starter cooldown 20 ticks): the easy duel must fit in 60 s.
+        h.assertTrue(hits * 20 <= 1200, "A level-matched mage beats the dragon in 60 s, took " + hits + " hits");
+        var d = PlayerStore.INSTANCE.magic(p);
+        h.assertTrue(d.lost().offerGeneration() == 3 && d.lost().offer().equals(School.FIRE_DRAGON_SLAYER.id),
+                "Winning the duel ends in a 3rd gen offer, got " + d.lost());
+        h.assertTrue(t.isAlive(), "The dragon never dies in the duel");
+        zombie.discard();
+        t.discard();
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step32", timeoutTicks = 20)
+    public static void lacrimaAndTomesAndTheTartarosLock(GameTestHelper h) {
+        var lacrima = mage(h, School.WIND);
+        h.assertTrue(LostSources.useLacrima(lacrima, "sky"), "A Sky Dragon Lacrima offers Sky Dragon Slayer");
+        h.assertTrue(PlayerStore.INSTANCE.magic(lacrima).lost().offerGeneration() == 2, "Lacrima = 2nd generation");
+
+        var reader = mage(h, School.EARTH);
+        h.assertTrue(LostSources.useTome(reader, "crash_tome"), "Reading a lost tome starts its trial");
+        for (int i = 0; i < 25; i++) LostSources.onKill(reader, EntityType.ZOMBIE.create(h.getLevel()));
+        h.assertTrue(PlayerStore.INSTANCE.magic(reader).lost().offer().equals(School.CRASH.id), "The tome trial ends in a Crash offer");
+
+        var gray = mage(h, School.ICE_MAKE);
+        var demon = teacher(h, "ice_devil_mirror");
+        LostSources.talk(gray, demon);
+        h.assertFalse(demon.duelling(), "Before Tartaros the mirror demon ignores you");
+        LostSources.setFlag(gray, "tartaros_reached");
+        LostSources.talk(gray, demon);
+        h.assertTrue(demon.duelling(), "After Tartaros the mirror duel starts");
+        demon.discard();
+        h.succeed();
+    }
+}

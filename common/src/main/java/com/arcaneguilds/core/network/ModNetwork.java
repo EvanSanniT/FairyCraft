@@ -125,6 +125,8 @@ public final class ModNetwork {
                                     receipts.put(p, m.sequence);
                                     var d = PlayerStore.INSTANCE.magic(p);
                                     switch (m.action) {
+                                        case "lost_review", "lost_accept", "lost_decline" ->
+                                                com.arcaneguilds.magic.LostMagic.respond(p, m.action, m.school, m.revision);
                                         case "bind" -> {
                                             if (!ServerSettings.schoolEnabled(School.find(m.school))) {
                                                 p.displayClientMessage(Component.literal(
@@ -140,7 +142,8 @@ public final class ModNetwork {
                                             } else send(p, false, true);
                                         }
                                         case "try" -> {
-                                            if (ServerSettings.schoolEnabled(School.find(m.school)))
+                                            if (School.find(m.school) != null && !School.find(m.school).lostMagic
+                                                    && ServerSettings.schoolEnabled(School.find(m.school)))
                                                 PracticeArena.enter(p, School.find(m.school));
                                             else p.displayClientMessage(Component.literal(
                                                     "That magic is turned off on this server."), true);
@@ -422,6 +425,8 @@ public final class ModNetwork {
         t.putInt("rank", d.rank().ordinal());
         t.putInt("prestige", d.prestige());
         t.putBoolean("pop", pop);
+        // Step 3.2 (3.1 rec 2): Lost Magic mages wear a gold-trimmed seal.
+        t.putBoolean("lost", d.school != null && d.school.lostMagic);
         return t;
     }
 
@@ -437,6 +442,7 @@ public final class ModNetwork {
         var d = Casting.state(p);
         var t = new CompoundTag();
         t.putString("school", d.schoolId());
+        com.arcaneguilds.magic.LostMagic.writeCard(p, d, t);
         t.putBoolean("practice", PracticeArena.active(p));
         // Step 2.14: the Arsenal item in hand ("" for none) and its name, for the HUD.
         var drawn = com.arcaneguilds.magic.ItemKits.item(com.arcaneguilds.magic.MagicKits.active(), d,

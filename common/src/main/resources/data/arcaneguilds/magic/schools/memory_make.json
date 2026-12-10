@@ -1,0 +1,41 @@
+{
+  "path": "caster",
+  "lost_magic": true,
+  "wip": true,
+  "role": "control",
+  "starter_moves": [
+    "arcaneguilds:memory_copy",
+    "arcaneguilds:night_of_falling_stars"
+  ],
+  "pool_moves": [
+    "arcaneguilds:burning_earth_dance",
+    "arcaneguilds:frozen_earth_rendition"
+  ],
+  "stat_weights": {
+    "strength": 0.05,
+    "health": 0.1,
+    "defense": 0.1,
+    "ethernano": 0.25,
+    "magic_power": 0.2,
+    "focus": 0.2,
+    "speed": 0.1
+  },
+  "lost": {
+    "family": "other",
+    "element": "arcane",
+    "generations": [],
+    "meal": {
+      "type": "none",
+      "mana": 0,
+      "cooldown_ticks": 600
+    },
+    "slays": "",
+    "slay_bonus": 0,
+    "immune": {
+      "damage_tags": [],
+      "elements": [],
+      "effects": [],
+      "not_from": []
+    }
+  }
+}

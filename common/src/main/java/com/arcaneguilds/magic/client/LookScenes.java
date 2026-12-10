@@ -60,7 +60,11 @@ final class LookScenes {
          * Wind Ride, Water Ride, Giant, Animal Soul: Bird), with a Teleport blink and a Lightning Travel bolt
          * fired behind them each beat.
          */
-        TRAVEL
+        TRAVEL,
+        /** Step 3.2: the Lost Magic teachers (a dragon awake, one asleep, one duelling, a shrine keeper, the mirror demon). */
+        TEACHERS,
+        /** Step 3.2: all seven dragons side by side. */
+        DRAGONS
     }
 
     private static final int LANCE_TICKS = 24, SHAPES_TICKS = 80, IMPACT_TICKS = 40, RANKS_TICKS = 24;
@@ -69,7 +73,7 @@ final class LookScenes {
     static int duration(Scene scene) {
         return scene == Scene.LANCE || scene == Scene.RANKS ? LANCE_TICKS
                 : scene == Scene.IMPACT || scene == Scene.POSES || scene == Scene.HERO || scene == Scene.FORMS
-                || scene == Scene.TRAVEL ? IMPACT_TICKS : SHAPES_TICKS;
+                || scene == Scene.TRAVEL || scene == Scene.TEACHERS || scene == Scene.DRAGONS ? IMPACT_TICKS : SHAPES_TICKS;
     }
 
     // Peaks seen while CROWD runs: live particles, most from one player, most from one cast.
@@ -86,6 +90,7 @@ final class LookScenes {
         removeFormers();
         removeRankers();
         removeTravelers();
+        removeTeachers();
         crowdClock = 0;
     }
 
@@ -103,6 +108,7 @@ final class LookScenes {
         if (scene == Scene.FORMS) forms(origin);
         if (scene == Scene.RANKS) ranks(origin);
         if (scene == Scene.TRAVEL) travel(origin);
+        if (scene == Scene.TEACHERS || scene == Scene.DRAGONS) teachers(scene, origin);
         if (scene != Scene.CROWD) return;
         int clock = crowdClock++;
         Vec3 target = origin.add(0, 1.2, 10.5);
@@ -474,7 +480,7 @@ final class LookScenes {
             case SHAPES -> shapes(canvas, origin, age);
             case SEALS -> seals(canvas, origin, age);
             case CROWD -> crowd(canvas, origin, age);
-            case IMPACT, POSES, HERO, FORMS, RANKS, TRAVEL -> {}
+            case IMPACT, POSES, HERO, FORMS, RANKS, TRAVEL, TEACHERS, DRAGONS -> {}
         }
     }
 
@@ -667,5 +673,55 @@ final class LookScenes {
             POSE.origin(c.x, c.y, c.z).aim(0, 0, -1).roll(k * Math.PI / 3 + Math.PI / 6).scale(0.7);
             petal.draw(POSE, canvas);
         }
+    }
+
+    // ---- TEACHERS (step 3.2) ----
+
+    private static final java.util.List<com.arcaneguilds.magic.LostTeacher> TEACHERS = new java.util.ArrayList<>();
+    private static Scene teacherScene;
+    private static String teacherKey = "";
+    /** Which dragon the DRAGONS scene shows, and asleep (0), awake (1) or duelling (2). */
+    static String dragonElement = "fire";
+    static int dragonState = 1;
+
+    static void removeTeachers() {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        for (var t : TEACHERS)
+            if (level != null) level.removeEntity(t.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+        TEACHERS.clear();
+        teacherScene = null;
+    }
+
+    private static void teacher(net.minecraft.client.multiplayer.ClientLevel level, String source, Vec3 at, float yaw, int state) {
+        var type = switch (com.arcaneguilds.magic.LostSources.get(source).kind()) {
+            case "shrine" -> com.arcaneguilds.core.registry.ModRegistry.SHRINE_KEEPER.get();
+            case "mirror" -> com.arcaneguilds.core.registry.ModRegistry.MIRROR_DEMON.get();
+            default -> com.arcaneguilds.core.registry.ModRegistry.DRAGON_TEACHER.get();
+        };
+        var t = new com.arcaneguilds.magic.LostTeacher(type, level);
+        t.setSource("arcaneguilds:" + source);
+        t.benchState(state);
+        t.moveTo(at.x, at.y, at.z, yaw, 0);
+        t.yBodyRot = t.yBodyRotO = yaw;
+        t.setYHeadRot(yaw);
+        level.addEntity(t);
+        TEACHERS.add(t);
+    }
+
+    private static void teachers(Scene scene, Vec3 origin) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level == null) return;
+        String key = scene + dragonElement + dragonState;
+        if (teacherScene == scene && key.equals(teacherKey) && !TEACHERS.isEmpty() && TEACHERS.get(0).level() == level) return;
+        removeTeachers();
+        teacherScene = scene;
+        teacherKey = key;
+        if (scene == Scene.TEACHERS) {
+            teacher(level, "sky_god_shrine", origin.add(-1.8, 0, 6), 160, 1);
+            teacher(level, "ice_devil_mirror", origin.add(1.6, 0, 5.5), 200, 2);
+        } else {
+            teacher(level, dragonElement + "_dragon", origin.add(0, 0, 16), 160, dragonState);
+        }
+        LookBench.redraw();
     }
 }

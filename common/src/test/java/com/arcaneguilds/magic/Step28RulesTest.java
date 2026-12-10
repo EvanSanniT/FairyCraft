@@ -39,8 +39,9 @@ class Step28RulesTest {
     @Test
     void everyMagicHasEvansRoleAndGrowsItsRoleStatFastest() {
         var schools = MagicKits.bundled().schools();
-        assertEquals(23, schools.size());
+        assertEquals(23, schools.values().stream().filter(s -> !s.lostMagic()).count());
         for (var s : schools.values()) {
+            if (s.lostMagic()) continue; // Lost role assignments are checked in Step31RulesTest.
             String slug = s.id().substring(s.id().indexOf(':') + 1);
             assertEquals(ROLES.get(slug), s.role(), slug + " role");
             assertEquals(List.of(), KitRules.validate(s, MagicKits.bundled().moves()), slug + " passes the kit rule");

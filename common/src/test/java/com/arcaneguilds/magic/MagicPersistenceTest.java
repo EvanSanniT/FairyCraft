@@ -10,6 +10,17 @@ import java.util.HashSet;
 
 class MagicPersistenceTest {
     @Test
+    void schemaEightHasNoPendingOfferOrRaidCollection() {
+        var tag = new CompoundTag();
+        tag.putInt("ledger_schema", 8);
+        tag.putString("school", School.FIRE.id);
+        tag.putInt("jewel", 89);
+        var mage = MagicData.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow();
+        org.junit.jupiter.api.Assertions.assertEquals(MagicData.Lost.EMPTY, mage.lost());
+        assertTrue(mage.records().raids().isEmpty() && mage.school == School.FIRE && mage.jewel() == 89);
+    }
+
+    @Test
     void legacyWalletAndEnrollmentSurviveReload() {
         var legacy = new CompoundTag();
         legacy.putString("element", "FIRE");
@@ -212,6 +223,7 @@ class MagicPersistenceTest {
         var catalog = MagicKits.bundled();
         var ids = new HashSet<String>();
         for (var s : School.values()) {
+            if (s.lostMagic) continue;
             var defs = s.starterDefs();
             assertTrue(defs.size() == 2, s + " has a two-move kit");
             for (var m : defs)
@@ -222,7 +234,7 @@ class MagicPersistenceTest {
                         "Catalog metadata");
         }
         assertTrue(
-                School.values().length == 23
+                java.util.Arrays.stream(School.values()).filter(s -> !s.lostMagic).count() == 23
                         && ids.size() == 46
                         && catalog.moves().size() == 117
                         && !ids.contains("arcaneguilds:ice_make_lance")
