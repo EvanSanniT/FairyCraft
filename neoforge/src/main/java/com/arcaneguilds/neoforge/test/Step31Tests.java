@@ -48,21 +48,31 @@ public class Step31Tests {
         return p;
     }
 
-    @GameTest(template = "empty", batch = "step31", timeoutTicks = 120)
+    /** Mock players have no network tick, so tick them by hand: this also runs out the 60-tick spawn shield. */
+    private static void live(GameTestHelper h, ServerPlayer p) {
+        h.onEachTick(p::doTick);
+    }
+
+    @GameTest(template = "empty", batch = "step31", timeoutTicks = 200)
     public static void lavaNeverHurtsAFireDragonSlayerAndFeedsMana(GameTestHelper h) {
         var p = slayer(h, School.FIRE_DRAGON_SLAYER);
+        live(h, p);
         var d = PlayerStore.INSTANCE.magic(p);
-        d.spend(d.maxMana() / 2, h.getLevel().getGameTime());
-        float mana = d.mana(), hp = p.getHealth();
-        // Five lava hits, more than the three that make a Slayer Full: the world's own fire never does.
-        for (int i = 0; i < 5; i++) {
-            int at = i * 12;
-            h.runAfterDelay(at + 1, () -> p.hurt(p.damageSources().lava(), 4));
-        }
+        float[] mana = {0};
+        float hp = p.getHealth();
+        float[] lowest = {hp};
+        h.onEachTick(() -> lowest[0] = Math.min(lowest[0], p.getHealth()));
+        // After the spawn shield (60 ticks): spend half the Mana, then five lava hits, more than the three
+        // that make a Slayer Full: the world's own fire never does.
+        h.runAfterDelay(64, () -> {
+            d.spend(d.maxMana() / 2, h.getLevel().getGameTime());
+            mana[0] = d.mana();
+        });
+        for (int i = 0; i < 5; i++) h.runAfterDelay(65 + i * 12, () -> p.hurt(p.damageSources().lava(), 4));
         // Checked before natural regen resumes (spending pauses it for 20 ticks), so only the meal can explain it.
-        h.runAfterDelay(3, () -> h.assertTrue(d.mana() >= mana + 10, "Eating fire must give Mana back (" + d.mana() + " vs " + mana + ")"));
-        h.runAfterDelay(70, () -> {
-            h.assertTrue(p.getHealth() == hp, "Lava must not hurt a Fire Dragon Slayer (hp " + p.getHealth() + " of " + hp + ")");
+        h.runAfterDelay(67, () -> h.assertTrue(d.mana() >= mana[0] + 10, "Eating fire must give Mana back (" + d.mana() + " vs " + mana[0] + ")"));
+        h.runAfterDelay(140, () -> {
+            h.assertTrue(lowest[0] == hp, "Lava must not hurt a Fire Dragon Slayer (lowest hp " + lowest[0] + " of " + hp + ")");
             h.succeed();
         });
     }
@@ -87,10 +97,14 @@ public class Step31Tests {
         var boat = h.spawn(EntityType.BOAT, new BlockPos(1, 2, 1));
         boat.setNoGravity(true);
         p.startRiding(boat, true);
+        live(h, p);
         float hp = p.getHealth();
+        float[] lowest = {hp};
+        // Food regen heals between hits, so watch for any dip rather than the final number.
+        h.onEachTick(() -> lowest[0] = Math.min(lowest[0], p.getHealth()));
         h.runAfterDelay(100, () -> h.assertTrue(p.hasEffect(MobEffects.CONFUSION), "A riding Slayer gets Nausea within a few seconds"));
         h.runAfterDelay(680, () -> {
-            h.assertTrue(p.getHealth() < hp, "After 30 s of riding a Slayer takes damage (hp " + p.getHealth() + " of " + hp + ")");
+            h.assertTrue(lowest[0] < hp, "After 30 s of riding a Slayer takes damage (lowest hp " + lowest[0] + " of " + hp + ")");
             p.stopRiding();
             h.succeed();
         });
