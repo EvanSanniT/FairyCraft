@@ -39,6 +39,8 @@ import java.util.Map;
  * Animal Soul: Bird keeps its feathered wings ({@link com.arcaneguilds.magic.client.fx.Step218Shapes}).
  * Everything is drawn in the world around the mage, so other players see it and the mage sees their own floor and
  * rings in first person. Visual only: no packets beyond the start, refresh and end the server already sends.
+ * <p>Sounds (Evan, Dec 10 15:08 UTC): each form has its own start, its own sound while the mage moves (never
+ * standing still), and an end; taps sound where the mage leaves and where they land.
  */
 final class TravelFx {
     private TravelFx() {}
@@ -49,7 +51,7 @@ final class TravelFx {
         final long since;
         double lastX = Double.NaN, lastZ, speed;
         double patchX = Double.NaN, patchZ;
-        long lastStride;
+        long lastStride, lastStep;
         final List<double[]> marks = new ArrayList<>(); // ice patches and giant strides: x, y, z, time, yaw
 
         Look(String kind, long since) {
@@ -68,17 +70,57 @@ final class TravelFx {
 
     static final int BLINK_TICKS = 10, BOLT_TICKS = 8, PATCH_TICKS = 40, STRIDE_TICKS = 12, MARKS = 12;
 
+    // ---- Sounds: start, while moving (every STEP_EVERY ticks; Giant on each stride), end ----
+
+    private record Voice(List<SoundStacks.Layer> start, List<SoundStacks.Layer> step, int every,
+                         List<SoundStacks.Layer> end) {
+        Voice(String start, String step, int every, String end) {
+            this(SoundStacks.parse(start), SoundStacks.parse(step), every, SoundStacks.parse(end));
+        }
+    }
+
+    private static final Map<String, Voice> VOICES = Map.of(
+            "run", new Voice("entity.breeze.wind_burst@1.7*.45+entity.player.attack.sweep@1.8*.4",
+                    "entity.player.attack.sweep@2.0*.12", 7, "entity.breeze.inhale@1.8*.3"),
+            "ice", new Voice("block.glass.place@1.4*.6+block.amethyst_cluster.place@1.3*.6",
+                    "block.glass.step@1.5*.35+block.powder_snow.step@1.4*.2", 9, "block.glass.break@1.4*.35"),
+            "ride", new Voice("entity.breeze.wind_burst@1.2*.55+entity.breeze.inhale@1.3*.3",
+                    "entity.phantom.flap@1.8*.15", 10, "entity.breeze.inhale@1.0*.3"),
+            "surf", new Voice("entity.player.splash@1.2*.6+ambient.underwater.exit@1.4*.4",
+                    "entity.generic.swim@1.3*.3", 8, "entity.generic.splash@1.5*.3"),
+            "giant", new Voice("block.respawn_anchor.charge@0.7*.5+entity.ravager.roar@1.3*.35+block.anvil.land@0.6*.3",
+                    "entity.ravager.step@0.8*.6+block.stone.break@0.6*.3", STRIDE_TICKS,
+                    "block.respawn_anchor.deplete@0.9*.5"),
+            "glide", new Voice("entity.phantom.flap@1.2*.7+entity.breeze.wind_burst@1.6*.3",
+                    "entity.phantom.flap@1.5*.3", 12, "entity.phantom.flap@0.9*.4"));
+    private static final List<SoundStacks.Layer> BLINK_OUT = SoundStacks.parse("entity.enderman.teleport@1.6*.45"),
+            BLINK_IN = SoundStacks.parse("entity.shulker.teleport@1.4*.5+block.amethyst_block.chime@1.5*.7"),
+            BOLT_OUT = SoundStacks.parse("entity.creeper.primed@2.0*.25"),
+            BOLT_IN = SoundStacks.parse("entity.lightning_bolt.impact@1.5*.55+block.respawn_anchor.deplete@2.0*.35");
+
+    private static void voice(List<SoundStacks.Layer> layers, Entity owner) {
+        if (owner != null && !layers.isEmpty()) SoundStacks.play(layers, owner.position());
+    }
+
     /** A held movement form started ({@code kind} = run, ice, ride, surf, giant, glide) or ended (empty). */
     static void set(int owner, String kind) {
         var level = Minecraft.getInstance().level;
-        if (kind == null || kind.isEmpty() || "glide".equals(kind) || level == null) {
+        if (level == null) {
             looks.remove(owner);
+            return;
+        }
+        if (kind == null || kind.isEmpty()) {
+            Look old = looks.remove(owner);
+            Voice v = old == null ? null : VOICES.get(old.kind);
+            if (v != null) voice(v.end, level.getEntity(owner));
             return;
         }
         Look old = looks.get(owner);
         // The server refreshes every 5 s for players who come near: keep the trail of someone already shown.
         if (old != null && old.kind.equals(kind)) return;
         looks.put(owner, new Look(kind, level.getGameTime()));
+        Voice v = VOICES.get(kind);
+        if (v != null) voice(v.start, level.getEntity(owner));
     }
 
     static String kind(int owner) {
@@ -93,6 +135,11 @@ final class TravelFx {
         if (taps.size() >= 32) taps.remove(0);
         long now = level.getGameTime();
         taps.add(new Tap(kind, from, to, now - ageOffset, now * 31 + (long) (from.x * 7 + from.z * 13)));
+        if (ageOffset == 0) {
+            boolean bolt = kind.equals("bolt");
+            SoundStacks.play(bolt ? BOLT_OUT : BLINK_OUT, from);
+            SoundStacks.play(bolt ? BOLT_IN : BLINK_IN, to);
+        }
     }
 
     static boolean idle() {
@@ -138,6 +185,12 @@ final class TravelFx {
                 l.lastStride = now;
                 mark(l, owner, now);
             }
+            // Footfalls of the form, only while really moving (the bench's stand-ins stay quiet).
+            Voice v = VOICES.get(l.kind);
+            if (v != null && l.speed > .05 && now - l.lastStep >= v.every) {
+                l.lastStep = now;
+                voice(v.step, owner);
+            }
         }
     }
 
@@ -167,6 +220,7 @@ final class TravelFx {
             Entity owner = level.getEntity(e.getKey());
             if (owner == null || owner.isInvisible()) continue;
             Look l = e.getValue();
+            if (l.kind.equals("glide")) continue; // the bird's wings draw on the body (PlayerFormLayer)
             Vec3 feet = owner.getPosition(partial);
             if (!FxBudget.inRange(feet.distanceTo(camera))) continue;
             canvas.light(light(level, feet.add(0, .5, 0)));
