@@ -149,7 +149,7 @@ class MagicPersistenceTest {
             assertTrue(migrated.stat(st) == expected.get(st),
                     "Schema 4 Lv 50 migration mismatch for " + st);
         }
-        assertTrue(migrated.maxMana() == 100f + expected.get(com.arcaneguilds.magic.progress.Stat.ETHERNANO),
+        assertTrue(migrated.maxMana() == 100f + statsCfg.ethernanoPerPoint() * expected.get(com.arcaneguilds.magic.progress.Stat.ETHERNANO),
                 "Migrated Ethernano raises maxMana");
 
         // Schema 5 persists saved Ethernano > 100 and manual flag without overwriting or clamping.
@@ -157,7 +157,7 @@ class MagicPersistenceTest {
         migrated.setStat(com.arcaneguilds.magic.progress.Stat.ETHERNANO, 45);
         migrated.regen(200f);
         float fullMana = migrated.mana();
-        assertTrue(fullMana == 145f, "Full mana reaches 145 with 45 ETH");
+        assertTrue(fullMana == 190f, "Full mana reaches 190 with 45 ETH (2 Mana a point, step 2.17)");
         var encoded = (net.minecraft.nbt.CompoundTag) MagicData.CODEC.encodeStart(NbtOps.INSTANCE, migrated).getOrThrow();
         assertTrue(encoded.getInt("ledger_schema") == MagicData.SCHEMA, "Re-encodes as Schema 5");
         var reloaded = MagicData.CODEC.parse(NbtOps.INSTANCE, encoded).getOrThrow();

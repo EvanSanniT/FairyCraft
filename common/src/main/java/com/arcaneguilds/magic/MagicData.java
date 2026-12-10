@@ -360,7 +360,8 @@ public final class MagicData {
         if (!manualStats) {
             setStats(Stats.allocateAuto(this.level, Stats.weightsFor(choice), MagicKits.stats()), false, 0);
         }
-        clampMana();
+        // Step 2.17: base Ethernano raises max Mana at Level 1, so a new mage starts with a full pool.
+        mana = maxMana();
         return true;
     }
 
