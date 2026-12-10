@@ -149,7 +149,11 @@ public final class PlayerMenuScreen extends Screen {
         int top = y + 48, bottom = y + h - 29;
         g.fill(x + 8, bottom + 1, x + w - 8, bottom + 2, FRAME);
         Component tooltip = null;
-        if (school == null) {
+        var offered = School.find(state().getString("lost_offer"));
+        if (tab == Tab.CHARACTER && offered != null && minecraft.level != null
+                && minecraft.level.getGameTime() < state().getLong("lost_expires")) {
+            drawOffer(g, offered, top, bottom);
+        } else if (school == null) {
             panel(g, x + 8, top, x + w - 8, bottom - 3, null);
             centred(g, "Pick your magic first: sign the Magnolia Guild Ledger.", (top + bottom) / 2 - 4, INK);
         } else {
@@ -167,6 +171,29 @@ public final class PlayerMenuScreen extends Screen {
     }
 
     // ---------------------------------------------------------------- tabs
+
+    private void drawOffer(GuiGraphics g, School offer, int top, int bottom) {
+        int left = x + 15;
+        panel(g, left - 7, top, x + w - 8, bottom, null);
+        g.drawString(font, Component.translatable("lost.arcaneguilds.card", offer.title()), left, top + 7, INK, false);
+        var warning = Component.translatable("lost.arcaneguilds.warning");
+        g.drawWordWrap(font, warning, left, top + 23, w - 36, INK);
+        boolean confirm = state().getBoolean("lost_confirm");
+        int by = Math.min(bottom - 19, top + 30 + font.wordWrapHeight(warning, w - 36));
+        int bw = offerButton(g, left, by, confirm ? "confirm" : "switch",
+                () -> ClientPayloads.intent(confirm ? "lost_accept" : "lost_review", offer.id));
+        offerButton(g, left + bw + 6, by, "decline", () -> ClientPayloads.intent("lost_decline", offer.id));
+    }
+
+    private int offerButton(GuiGraphics g, int left, int y, String key, Runnable action) {
+        var label = Component.translatable("lost.arcaneguilds." + key);
+        int width = font.width(label) + 12;
+        g.fill(left, y, left + width, y + 16, FRAME);
+        g.fill(left + 1, y + 1, left + width - 1, y + 15, ROW);
+        g.drawString(font, label, left + 6, y + 4, INK, false);
+        clicks.add(new Click(left, y, width, 16, action));
+        return width;
+    }
 
     private Component character(GuiGraphics g, School school, int top, int bottom, int mx, int my) {
         var s = state();

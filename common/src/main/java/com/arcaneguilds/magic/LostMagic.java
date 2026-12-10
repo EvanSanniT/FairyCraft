@@ -1,0 +1,97 @@
+package com.arcaneguilds.magic;
+
+import com.arcaneguilds.core.network.ModNetwork;
+import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.magic.kit.LostDef;
+import com.arcaneguilds.magic.progress.Stat;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.Map;
+import java.util.WeakHashMap;
+
+/** A source offers a permanent switch. The server owns both confirmation and expiry. */
+public final class LostMagic {
+    private LostMagic() {}
+    public static final long OFFER_TICKS = 7L * 24000;
+    private static final Map<ServerPlayer, MagicData.Lost> confirming = new WeakHashMap<>();
+
+    public static LostDef rules(School school) {
+        if (school == null || !school.lostMagic) return null;
+        var def = MagicKits.active().enabled().get(school.id);
+        return def == null ? null : def.lost();
+    }
+
+    public static boolean offer(ServerPlayer p, School school, String source, int gen) {
+        var d = PlayerStore.INSTANCE.magic(p);
+        var rules = rules(school);
+        long now = p.server.overworld().getGameTime();
+        if (rules == null || !rules.acceptsGeneration(gen) || source == null || source.isBlank()
+                || d.school == school || d.lost().pending(now) || d.lost().declined().contains(source)) return false;
+        d.setLost(d.lost().withOffer(school.id, now + OFFER_TICKS, source, gen));
+        d.revision++;
+        ModNetwork.sync(p);
+        p.displayClientMessage(Component.translatable("lost.arcaneguilds.offered", school.title()), false);
+        return true;
+    }
+
+    static void switchSchool(MagicData d, School school) {
+        var lost = d.lost().awakened();
+        int manaPoints = d.stat(Stat.ETHERNANO);
+        d.rebind(school);
+        d.setStat(Stat.ETHERNANO, manaPoints);
+        d.setCollection(MagicData.Collection.EMPTY);
+        d.setForms(MagicData.Forms.EMPTY);
+        d.setLost(lost);
+        d.clampMana();
+    }
+
+    public static void respond(ServerPlayer p, String action, String id, int revision) {
+        var d = PlayerStore.INSTANCE.magic(p);
+        var offer = d.lost();
+        if (revision != d.revision || !offer.offer().equals(id) || !offer.pending(p.server.overworld().getGameTime())) {
+            ModNetwork.sync(p);
+            return;
+        }
+        var school = School.find(id);
+        if (rules(school) == null) return;
+        switch (action) {
+            case "lost_review" -> confirming.put(p, offer);
+            case "lost_decline" -> {
+                confirming.remove(p);
+                d.setLost(offer.dismiss(true));
+                d.revision++;
+            }
+            case "lost_accept" -> {
+                if (confirming.remove(p) != offer) return;
+                PracticeArena.leave(p);
+                Casting.clear(p);
+                switchSchool(d, school);
+                Power.syncAttributes(p);
+                p.server.getPlayerList().broadcastSystemMessage(
+                        Component.translatable("lost.arcaneguilds.awakened", p.getDisplayName(), school.title()), false);
+            }
+            default -> { return; }
+        }
+        ModNetwork.sync(p);
+    }
+
+    public static boolean clearOffer(ServerPlayer p) {
+        var d = PlayerStore.INSTANCE.magic(p);
+        if (d.lost().offer().isEmpty()) return false;
+        confirming.remove(p);
+        d.setLost(d.lost().dismiss(false));
+        d.revision++;
+        ModNetwork.sync(p);
+        return true;
+    }
+
+    public static void writeCard(ServerPlayer p, MagicData d, CompoundTag t) {
+        var l = d.lost();
+        if (!l.pending(p.server.overworld().getGameTime())) return;
+        t.putString("lost_offer", l.offer());
+        t.putLong("lost_expires", l.offerExpires());
+        t.putBoolean("lost_confirm", confirming.get(p) == l);
+    }
+}

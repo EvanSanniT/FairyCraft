@@ -125,6 +125,8 @@ public final class ModNetwork {
                                     receipts.put(p, m.sequence);
                                     var d = PlayerStore.INSTANCE.magic(p);
                                     switch (m.action) {
+                                        case "lost_review", "lost_accept", "lost_decline" ->
+                                                com.arcaneguilds.magic.LostMagic.respond(p, m.action, m.school, m.revision);
                                         case "bind" -> {
                                             if (!ServerSettings.schoolEnabled(School.find(m.school))) {
                                                 p.displayClientMessage(Component.literal(
@@ -438,6 +440,7 @@ public final class ModNetwork {
         var d = Casting.state(p);
         var t = new CompoundTag();
         t.putString("school", d.schoolId());
+        com.arcaneguilds.magic.LostMagic.writeCard(p, d, t);
         t.putBoolean("practice", PracticeArena.active(p));
         // Step 2.14: the Arsenal item in hand ("" for none) and its name, for the HUD.
         var drawn = com.arcaneguilds.magic.ItemKits.item(com.arcaneguilds.magic.MagicKits.active(), d,
