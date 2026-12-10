@@ -27,7 +27,13 @@
 
 The plan's 3.1 acceptance list passes on CI; protocol bumped once (offer card payload) and noted in the PR. Report with AGENTS.md section 7; wait for Evan's or Brad's yes. Delete this file before merge.
 
-## Resume here — immediate handoff to Claude
+## Claude checkpoint (Dec 10, after Codex)
+
+- **Last agent:** Claude, 2026-12-10 ~17:45 UTC. PR 78 opened (base `magic/phase-3-plan`).
+- Fixed: Step31RulesTest XP fixture (setProgress clamps lifetime XP to the level minimum; production was right). World element damage (lava etc.) never counts toward Full and never hurts. Added `neoforge/.../test/Step31Tests.java` (lava + meal, Fire God vs Fire Dragon vs Fire mage, boat sickness). Schema 8 load is covered by `MagicPersistenceTest` (JUnit).
+- **Next:** CI green on PR 78; Evan smoke-tests the K-menu offer card on both loaders (`/fc lost offer @s arcaneguilds:fire_dragon_slayer 1`) and sends screenshots; then merge with his or Brad's yes. Then step 3.2 on **GPT-6.2 Astra**.
+
+## Earlier: handoff from Codex to Claude
 
 - All implementation and rules-test changes through `bff3b60` are pushed. The owner requested an immediate handoff. Keep working on this branch only. No merge, tag or release.
 - First run `./gradlew :common:test --tests '*Step31RulesTest'`. Latest full JUnit run: 203/204 passed. In `switchPreservesProgressButDropsTheEntireOldKit`, the XP assertion (line 46 at this commit) expected 120 but the codec round trip returned 72882. Check the fixture’s actual XP *before* switching and compare it after both switch and reload. Determine whether the fixture uses level-relative XP or lifetime XP before changing production code.
