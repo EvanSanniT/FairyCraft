@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic;
 
+import com.arcaneguilds.magic.balance.BalanceBands;
 import com.arcaneguilds.magic.kit.KitCatalog;
 import com.arcaneguilds.magic.kit.KitJson;
 import com.arcaneguilds.magic.kit.MoveDef;
@@ -50,6 +51,7 @@ public final class MagicKits {
     private static volatile StatsConfig serverStats = null;
     private static volatile StatsConfig clientStats = null;
     private static volatile StatsConfig bundledStats = null;
+    private static volatile BalanceBands balanceBands = BalanceBands.DEFAULT;
     private static volatile Runnable onReload;
 
     public static void setOnReload(Runnable hook) {
@@ -58,6 +60,10 @@ public final class MagicKits {
 
     public static KitCatalog catalog() {
         return catalog;
+    }
+
+    public static BalanceBands balanceBands() {
+        return balanceBands;
     }
 
     /** Active power scale: server datapack -> client synced -> bundled classpath -> default. */
@@ -124,6 +130,7 @@ public final class MagicKits {
         serverPower = loadPower(manager);
         serverProgression = loadProgression(manager);
         serverStats = loadStats(manager);
+        balanceBands = loadBalanceBands(manager);
         var log = LogUtils.getLogger();
         log.info("FairyCraft magic: {} moves, {} of {} schools enabled (mageMaxHp={}, monsterBonus={}x, maxLv={}, ptsPerLv={})",
                 catalog.moves().size(), catalog.enabled().size(), catalog.schools().size(),
@@ -132,6 +139,25 @@ public final class MagicKits {
         catalog.warnings().forEach(w -> log.warn("FairyCraft magic: {}", w));
         catalog.problems().forEach(p -> log.error("FairyCraft magic: {}", p));
         if (onReload != null) onReload.run();
+    }
+
+    private static BalanceBands loadBalanceBands(ResourceManager manager) {
+        try {
+            var res = manager.getResource(com.arcaneguilds.core.ArcaneGuilds.id("magic/balance.json"));
+            if (res.isPresent()) {
+                try (var reader = res.get().openAsReader()) {
+                    return BalanceBands.parse(JsonParser.parseReader(reader).getAsJsonObject());
+                }
+            }
+        } catch (Exception ex) {
+            LogUtils.getLogger().warn("FairyCraft magic/balance.json skipped: {}", ex.getMessage());
+        }
+        try {
+            return BalanceBands.bundled();
+        } catch (Exception ex) {
+            LogUtils.getLogger().warn("FairyCraft bundled balance.json skipped: {}", ex.getMessage());
+            return BalanceBands.DEFAULT;
+        }
     }
 
     static StatsConfig loadStats(ResourceManager manager) {
