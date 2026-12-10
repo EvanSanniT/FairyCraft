@@ -679,6 +679,10 @@ final class LookScenes {
 
     private static final java.util.List<com.arcaneguilds.magic.LostTeacher> TEACHERS = new java.util.ArrayList<>();
     private static Scene teacherScene;
+    private static String teacherKey = "";
+    /** Which dragon the DRAGONS scene shows, and asleep (0), awake (1) or duelling (2). */
+    static String dragonElement = "fire";
+    static int dragonState = 1;
 
     static void removeTeachers() {
         var level = net.minecraft.client.Minecraft.getInstance().level;
@@ -707,19 +711,16 @@ final class LookScenes {
     private static void teachers(Scene scene, Vec3 origin) {
         var level = net.minecraft.client.Minecraft.getInstance().level;
         if (level == null) return;
-        if (teacherScene == scene && !TEACHERS.isEmpty() && TEACHERS.get(0).level() == level) return;
+        String key = scene + dragonElement + dragonState;
+        if (teacherScene == scene && key.equals(teacherKey) && !TEACHERS.isEmpty() && TEACHERS.get(0).level() == level) return;
         removeTeachers();
         teacherScene = scene;
+        teacherKey = key;
         if (scene == Scene.TEACHERS) {
-            teacher(level, "fire_dragon", origin.add(-5.5, 0, 10), 150, 1);
-            teacher(level, "lightning_dragon", origin.add(0, 0, 13), 180, 2);
-            teacher(level, "iron_dragon", origin.add(6, 0, 10), 215, 0);
-            teacher(level, "sky_god_shrine", origin.add(-2.8, 0, 5), 165, 1);
-            teacher(level, "ice_devil_mirror", origin.add(2.6, 0, 5), 195, 1);
+            teacher(level, "sky_god_shrine", origin.add(-1.8, 0, 6), 160, 1);
+            teacher(level, "ice_devil_mirror", origin.add(1.6, 0, 5.5), 200, 2);
         } else {
-            String[] els = {"fire", "iron", "sky", "lightning", "white", "shadow", "poison"};
-            for (int k = 0; k < els.length; k++)
-                teacher(level, els[k] + "_dragon", origin.add(-15 + k * 5, 0, 14), 140, 1);
+            teacher(level, dragonElement + "_dragon", origin.add(0, 0, 16), 205, dragonState);
         }
         LookBench.redraw();
     }
