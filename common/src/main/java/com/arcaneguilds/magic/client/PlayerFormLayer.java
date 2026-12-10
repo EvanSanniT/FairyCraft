@@ -109,7 +109,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                 case "arcaneguilds:beast_soul" -> {
                     drawArm(canvas, age);
                     MoveShapes.demonHorns(canvas, LOCAL, limbs, canvas.light(),
-                            com.arcaneguilds.magic.client.fx.Materials.BEAST_SOUL);
+                            com.arcaneguilds.magic.client.fx.Materials.BONE);
                     com.arcaneguilds.magic.client.fx.KitShapes.beastSoulBody(canvas.pose(torso), LOCAL, age, canvas.light());
                 }
                 case "arcaneguilds:lizardman" -> {

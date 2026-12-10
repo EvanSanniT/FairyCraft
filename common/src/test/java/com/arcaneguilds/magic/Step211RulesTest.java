@@ -109,4 +109,20 @@ class Step211RulesTest {
         assertEquals(List.of(RAMPAGE, "arcaneguilds:beast_soul_charge"),
                 ids(LoadoutRules.activeInForm(c, mage(School.BEAST, 20, 1), c.move(BEAST_FULL))).subList(0, 2));
     }
+
+    @Test
+    void eachFullFormHoldsFourSpellsOfItsOwn() {
+        // Step 2.13 (Evan, Dec 10): a full form holds 4 spells of its own, filling every slot.
+        var c = MagicKits.active();
+        assertEquals(List.of(SPARK, "arcaneguilds:demon_blast", "arcaneguilds:darkness_wave", "arcaneguilds:demon_grip"),
+                ids(LoadoutRules.formSpells(c, c.move(SATAN_FULL))));
+        assertEquals(List.of(RAMPAGE, "arcaneguilds:beast_soul_charge", "arcaneguilds:beast_soul_roar",
+                "arcaneguilds:beast_soul_iron_hide"), ids(LoadoutRules.formSpells(c, c.move(BEAST_FULL))));
+        assertEquals(LoadoutRules.FULL_FORM_SPELLS, LoadoutRules.formSpells(c, c.move(SATAN_FULL)).size());
+        assertEquals(ids(LoadoutRules.formSpells(c, c.move(BEAST_FULL))),
+                ids(LoadoutRules.activeInForm(c, mage(School.BEAST, 20, 1), c.move(BEAST_FULL))),
+                "Unsaved, the bar in Beast Soul is its own four spells");
+        assertEquals("resistance:120:1", c.move("arcaneguilds:beast_soul_iron_hide").behavior().text("self_effects", ""),
+                "Iron Hide cuts damage taken");
+    }
 }

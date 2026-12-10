@@ -72,4 +72,23 @@ public class Step211Tests {
             });
         });
     }
+
+    @GameTest(template = "empty", batch = "step213", timeoutTicks = 120)
+    public static void ironHideHardensBeastSoul(GameTestHelper h) {
+        // Step 2.13: slot 4 in Beast Soul is Iron Hide, which gives Resistance II for 6 s.
+        var p = mage(h, School.BEAST, 63, 1);
+        var d = PlayerStore.INSTANCE.magic(p);
+        Casting.input(p, "exit"); // V
+        h.runAfterDelay(MagicKits.def(BEAST_FULL).windupTicks() + 2, () -> {
+            h.assertTrue(Casting.slotDef(p, d, 4).id().equals("arcaneguilds:beast_soul_iron_hide"), "Iron Hide in slot 4");
+            h.runAfterDelay(com.arcaneguilds.magic.MagicData.CAST_GAP, () -> Casting.input(p, "start4"));
+            h.runAfterDelay(com.arcaneguilds.magic.MagicData.CAST_GAP
+                    + MagicKits.def("arcaneguilds:beast_soul_iron_hide").windupTicks() + 4, () -> {
+                h.assertTrue(p.hasEffect(MobEffects.DAMAGE_RESISTANCE), "Iron Hide gives Resistance");
+                h.assertTrue(p.getEffect(MobEffects.DAMAGE_RESISTANCE).getAmplifier() == 1, "Resistance II");
+                Casting.clear(p);
+                h.succeed();
+            });
+        });
+    }
 }

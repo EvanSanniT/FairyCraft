@@ -513,12 +513,15 @@ final class AutoBench {
             known.add(stream);
             known.add(spark);
             known.add(blast);
+            String wave = "arcaneguilds:darkness_wave", grip = "arcaneguilds:demon_grip"; // step 2.13
+            known.add(wave);
+            known.add(grip);
             st.putInt("level", 63);
             st.putInt("prestige", 1);
             swap = true;
             var ft = new net.minecraft.nbt.CompoundTag();
-            ft.put("active", strings(java.util.List.of(spark, blast, evil, extinctor)));
-            ft.put("choices", strings(java.util.List.of(spark, blast, extinctor, satan, evil, stream)));
+            ft.put("active", strings(java.util.List.of(spark, blast, wave, grip)));
+            ft.put("choices", strings(java.util.List.of(spark, blast, wave, grip, extinctor, satan, evil, stream)));
             formLoadouts.put(full, ft);
             var formsTag = new net.minecraft.nbt.CompoundTag();
             formsTag.putString("equipped", full);
@@ -527,7 +530,7 @@ final class AutoBench {
             st.put("forms", formsTag);
             if (variant.equals("fs")) {
                 active.clear();
-                active.addAll(java.util.List.of(spark, blast, evil, extinctor));
+                active.addAll(java.util.List.of(spark, blast, wave, grip));
                 st.putString("in_form", full);
                 st.putFloat("form_drain", 6f); // step 2.11: the HUD's time-left bar
                 st.putFloat("mana", 100f);

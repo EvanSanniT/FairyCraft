@@ -1,0 +1,30 @@
+{
+  "title": "Demon Grip",
+  "school": "arcaneguilds:demon",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 12,
+  "cooldown_ticks": 20,
+  "damage": 4,
+  "range": 16,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:satan_soul",
+  "behavior": { "type": "arcaneguilds:bind", "form_only": true, "duration_ticks": 40, "interval_ticks": 20, "width": 0.7, "pin": true, "reset_immunity": true },
+  "fx": {
+    "preset": "arcaneguilds:water_lock",
+    "seal": "demon",
+    "tint": "#6A2A8A"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Mirajane Strauss",
+    "canon": false
+  }
+}

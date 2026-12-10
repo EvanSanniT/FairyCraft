@@ -86,7 +86,10 @@ final class SpellHud {
                 }
                 flashUntil = flashes[i];
                 slotLevel = Math.max(1, ClientPayloads.state.getInt("lvl" + (i + 1)));
-                if (levelledUp(i, slots[i].id(), slotLevel)) levelUntil[i] = now + LEVEL_FLASH_TICKS;
+                if (levelledUp(i, slots[i].id(), slotLevel)) {
+                    levelUntil[i] = now + LEVEL_FLASH_TICKS;
+                    levelChime(slotLevel);
+                }
                 if (benchLevelUp == i) levelUntil[i] = now + LEVEL_FLASH_TICKS / 2;
                 slot(g, sx, y, slots[i], usable[i] && cooldowns[i] <= 0, cooldowns[i], totals[i], costs[i], fx,
                         keys[i], now);
@@ -142,6 +145,22 @@ final class SpellHud {
         String tag = "LEVEL UP";
         g.drawString(font, tag, -font.width(tag) / 2, 0, gold, true);
         pose.popPose();
+    }
+
+    /**
+     * Step 2.13 (Evan's pick 3): a short bright chime on your own screen when a move levels up, rising a little
+     * with each level and fuller at Level 5. Vanilla sounds layered, like the other magic sound stacks.
+     */
+    static void levelChime(int level) {
+        var sm = Minecraft.getInstance().getSoundManager();
+        float pitch = 1.2f + 0.1f * Math.clamp(level, 2, 5);
+        sm.play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, pitch, 1.0f));
+        sm.play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                net.minecraft.sounds.SoundEvents.NOTE_BLOCK_CHIME.value(), pitch, 0.5f));
+        if (level >= com.arcaneguilds.magic.progress.Mastery.MAX_LEVEL)
+            sm.play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                    net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, 1.4f, 0.4f));
     }
 
     /** Light enough to read on any background: the tint mixed 40% toward white. */
