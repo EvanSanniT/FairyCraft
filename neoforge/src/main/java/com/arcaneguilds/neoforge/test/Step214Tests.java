@@ -15,6 +15,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -43,17 +44,19 @@ public class Step214Tests {
         Casting.input(p, "item");
         h.assertTrue(Casting.drawnItem(p).equals(HW), "G drew Heaven's Wheel Armor");
         h.assertTrue(Casting.slotDef(p, d, 1).id().equals(TRINITY), "Its own spell leads the bar");
-        var zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(2, 2, 6));
-        float hp = p.getHealth();
-        h.runAfterDelay(2, () -> {
-            p.lookAt(EntityAnchorArgument.Anchor.EYES, zombie.getBoundingBox().getCenter());
-            Casting.input(p, "start1");
-        });
-        h.runAfterDelay(MagicKits.def(TRINITY).windupTicks() + 8, () -> {
-            h.assertTrue(zombie.getHealth() < zombie.getMaxHealth() || !zombie.isAlive(), "Trinity Sword hit");
+        // Like LedgerTests.attack: a floating creeper 5 blocks ahead on a stone block, cast right away.
+        var target = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(2, 2, 6));
+        target.setNoGravity(true);
+        h.getLevel().setBlockAndUpdate(target.blockPosition().below(), Blocks.STONE.defaultBlockState());
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+        float hp = p.getHealth(), targetHp = target.getHealth();
+        Casting.input(p, "start1");
+        h.runAfterDelay(MagicKits.def(TRINITY).windupTicks() + 13, () -> {
+            h.assertTrue(target.getHealth() < targetHp, "Trinity Sword hit; mana " + d.mana()
+                    + ", source " + p.position() + ", target " + target.position());
             h.assertTrue(p.getHealth() >= hp, "The caster is unhurt");
         });
-        h.runAfterDelay(MagicKits.def(TRINITY).windupTicks() + 8 + Casting.ITEM_SWAP_TICKS, () -> {
+        h.runAfterDelay(MagicKits.def(TRINITY).windupTicks() + 13 + Casting.ITEM_SWAP_TICKS, () -> {
             Casting.input(p, "item");
             h.assertTrue(Casting.drawnItem(p).isEmpty(), "G again puts the last item away");
             h.assertTrue(Casting.slotDef(p, d, 1).id().equals(MOON), "Back to the normal bar");
