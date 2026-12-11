@@ -27,6 +27,12 @@ public final class NeoFairyCraft {
         ArcaneGuilds.init();
     }
 
+    /** Our command permission nodes, for LuckPerms or any other permission handler. */
+    @SubscribeEvent
+    public static void permissionNodes(net.neoforged.neoforge.server.permission.events.PermissionGatherEvent.Nodes e) {
+        NeoPermissions.gather(e);
+    }
+
     @SubscribeEvent
     public static void pre(EntityTickEvent.Pre e) {
         Casting.entityTick(e.getEntity());
