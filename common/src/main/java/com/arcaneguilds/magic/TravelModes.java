@@ -215,6 +215,7 @@ public final class TravelModes {
             }
             d.drain(m.cost(), time);
             ready.put(p.getUUID(), time + m.cooldownTicks());
+            tapEffect(p, m, from, to);
             ModNetwork.broadcastTravelTap(p, look(d.schoolId(), m), from, to);
             ModNetwork.sync(p);
             return true;
@@ -249,6 +250,7 @@ public final class TravelModes {
             p.addEffect(new MobEffectInstance(MobEffects.JUMP, 30, rideJump(p), false, false, true));
         }
         if (m.kind() == Kind.GIANT && moving && p.onGround() && time % GIANT_STRIDE_TICKS == 0) stomp(p);
+        if (m.look() != null) heldEffect(p, m, time, moving);
         if (time % 10 == 0) ModNetwork.sync(p);
         // Players who come near later still see the form's look (the bird's wings, the ice floor, ...).
         if (time % 100 == 0) ModNetwork.broadcastTravel(p, look(d.schoolId(), m));
@@ -276,12 +278,15 @@ public final class TravelModes {
         }
         if (m.kind() == Kind.GLIDE && p.isFallFlying()) p.stopFallFlying();
         if (m.kind() == Kind.SURF) p.removeEffect(MobEffects.DOLPHINS_GRACE);
+        if ("earth_slide".equals(m.look())) p.removeEffect(MobEffects.DAMAGE_RESISTANCE);
+        if ("flight_armor".equals(m.look())) p.removeEffect(MobEffects.JUMP);
         if (cooldown) ready.put(p.getUUID(), now(p) + m.cooldownTicks());
         ModNetwork.sync(p);
     }
 
     public static void clear(ServerPlayer p) {
         end(p, false);
+        rammed.remove(p.getUUID());
         ready.remove(p.getUUID());
     }
 
@@ -356,6 +361,126 @@ public final class TravelModes {
             if (dx * dx + dz * dz < 1e-4) dx = 0.01;
             e.knockback(push, dx, dz);
             e.hurtMarked = true;
+        }
+    }
+
+    // ---- Evan (Dec 11): every movement form has its own special effect, like Wind's slow fall and Titan's quake.
+    // Not all of them hurt. Only enemies a spell may hit are touched ({@link Casting#enemy}); never terrain.
+
+    private static java.util.List<net.minecraft.world.entity.LivingEntity> enemiesNear(ServerPlayer p, Vec3 at,
+                                                                                    double radius) {
+        var box = new net.minecraft.world.phys.AABB(at, at).inflate(radius, 1.5, radius);
+        return p.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, box,
+                e -> e != p && e.isAlive() && Casting.enemy(p, e) && e.position().distanceToSqr(at) <= radius * radius + 2);
+    }
+
+    private static void hurt(ServerPlayer p, net.minecraft.world.entity.LivingEntity e, float amount) {
+        e.hurt(p.damageSources().playerAttack(p), amount);
+    }
+
+    private static void effect(net.minecraft.world.entity.LivingEntity e, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> type,
+                               int ticks, int amp, ServerPlayer source) {
+        e.addEffect(new MobEffectInstance(type, ticks, amp, false, true, true), source);
+    }
+
+    /** Meteor rams each enemy at most once a second. */
+    private static final Map<UUID, Map<Integer, Long>> rammed = new HashMap<>();
+    /** Meteor's ram: 3 damage and a shove. Doll Ride's dolls: a 2-damage shot every 2 s. */
+    public static final float METEOR_RAM = 3f, DOLL_SHOT = 2f;
+    public static final int DOLL_EVERY = 40;
+
+    /**
+     * Held forms, each tick:
+     * Earth Slide - stone skin (Resistance I); Flight Armor - light armour (Jump Boost II, no fall damage);
+     * Card Glide - a card barrier (Absorption I, renewed every 10 s); Low Gravity - you float, foes within 4 blocks
+     * feel heavier (Slowness I); Meteor - ram foes you run into (3 damage and a shove, once a second each);
+     * Dark Écriture: Wings - a written curse weakens foes within 3 blocks (Weakness I); Doll Ride - the dolls
+     * shoot the nearest foe within 8 blocks for 2 damage every 2 s.
+     */
+    private static void heldEffect(ServerPlayer p, Mode m, long time, boolean moving) {
+        switch (m.look()) {
+            case "earth_slide" -> {
+                if (time % 20 == 0) p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 30, 0, false, false, true));
+            }
+            case "flight_armor" -> {
+                p.resetFallDistance();
+                if (time % 20 == 0) p.addEffect(new MobEffectInstance(MobEffects.JUMP, 30, 1, false, false, true));
+            }
+            case "card" -> {
+                if (time % 200 == 0 || !p.hasEffect(MobEffects.ABSORPTION) && time % 20 == 0)
+                    p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 200, 0, false, false, true));
+            }
+            case "low_gravity" -> {
+                if (time % 20 == 0) for (var e : enemiesNear(p, p.position(), 4)) effect(e, MobEffects.MOVEMENT_SLOWDOWN, 30, 0, p);
+            }
+            case "meteor" -> {
+                if (!moving) return;
+                var hits = rammed.computeIfAbsent(p.getUUID(), k -> new HashMap<>());
+                for (var e : enemiesNear(p, p.position(), 1.4)) {
+                    Long last = hits.get(e.getId());
+                    if (last != null && time - last < 20) continue;
+                    hits.put(e.getId(), time);
+                    hurt(p, e, METEOR_RAM);
+                    e.knockback(0.6, p.getX() - e.getX(), p.getZ() - e.getZ());
+                }
+            }
+            case "ecriture_wings" -> {
+                if (time % 20 == 0) for (var e : enemiesNear(p, p.position(), 3)) effect(e, MobEffects.WEAKNESS, 30, 0, p);
+            }
+            case "dolls" -> {
+                if (time % DOLL_EVERY != 0) return;
+                net.minecraft.world.entity.LivingEntity best = null;
+                for (var e : enemiesNear(p, p.position(), 8))
+                    if (p.hasLineOfSight(e) && (best == null || e.distanceToSqr(p) < best.distanceToSqr(p))) best = e;
+                if (best != null) hurt(p, best, DOLL_SHOT);
+            }
+            default -> {}
+        }
+    }
+
+    /**
+     * Taps, once:
+     * Fire Thrust - the flame jet sets foes where you pushed off alight (2 s); Recoil Jump - the shot blasts foes
+     * in front back; Star Step - foes near where you land glow for 3 s; Staff Vault - the staff knocks foes where
+     * you vaulted up into the air; Link Dash - foes along the path are linked and slowed (Slowness II, 2 s);
+     * Solid Script: Dash - the word keeps going: Speed I for 3 s; Beast Leap - the pounce hits foes where you land
+     * (3 damage and a shove).
+     */
+    private static void tapEffect(ServerPlayer p, Mode m, Vec3 from, Vec3 to) {
+        String look = m.look() == null ? (m.kind() == Kind.THRUST ? "thrust" : "") : m.look();
+        switch (look) {
+            case "thrust" -> {
+                for (var e : enemiesNear(p, from, 2.0)) e.igniteForSeconds(2);
+            }
+            case "recoil" -> {
+                Vec3 front = from.add(from.subtract(to).normalize().scale(2));
+                for (var e : enemiesNear(p, front, 2.0)) e.knockback(0.8, from.x - e.getX(), from.z - e.getZ());
+            }
+            case "star" -> {
+                for (var e : enemiesNear(p, to, 4.0)) effect(e, MobEffects.GLOWING, 60, 0, p);
+            }
+            case "vault" -> {
+                for (var e : enemiesNear(p, from, 1.8)) {
+                    e.push(0, 0.45, 0);
+                    e.hurtMarked = true;
+                }
+            }
+            case "link" -> {
+                Vec3 d = to.subtract(from);
+                for (var e : enemiesNear(p, from.add(d.scale(.5)), d.length() / 2 + 1.5)) {
+                    Vec3 rel = e.position().subtract(from);
+                    double t = Math.clamp(rel.dot(d) / Math.max(1e-6, d.lengthSqr()), 0, 1);
+                    if (e.position().distanceTo(from.add(d.scale(t))) <= 1.5) effect(e, MobEffects.MOVEMENT_SLOWDOWN, 40, 1, p);
+                }
+            }
+            case "script_dash" -> p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 0, false, false, true));
+            case "leap" -> {
+                for (var e : enemiesNear(p, to, 2.0)) {
+                    hurt(p, e, METEOR_RAM);
+                    e.knockback(0.5, to.x - e.getX(), to.z - e.getZ());
+                }
+            }
+            default -> {}
         }
     }
 

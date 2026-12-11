@@ -234,6 +234,19 @@ public class Step218Tests {
         h.succeed();
     }
 
+    @GameTest(template = "empty", batch = "step218", timeoutTicks = 60)
+    public static void movementFormsHaveTheirOwnEffects(GameTestHelper h) {
+        // Evan (Dec 11): each movement form has its own special effect. Earth Slide gives stone skin.
+        var earth = mage(h, School.EARTH, 1, 2);
+        Casting.input(earth, "travel");
+        h.runAfterDelay(22, () -> {
+            h.assertTrue(earth.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE), "Earth Slide gives Resistance");
+            Casting.clear(earth);
+            h.assertFalse(earth.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE), "and takes it away after");
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", batch = "step218")
     public static void movementFormsWaitForPrestigeTwo(GameTestHelper h) {
         var p = mage(h, School.FIRE, 2, 0);
