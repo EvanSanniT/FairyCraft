@@ -223,14 +223,14 @@ public final class ModCommands {
             .then(Commands.literal("leave").executes(c -> {
                 PracticeArena.leave(c.getSource().getPlayerOrException()); return 1;
             }))
-            .then(Commands.literal("recover").requires(source -> source.hasPermission(2))
+            .then(Commands.literal("recover").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.LEDGER_RECOVER))
                 .then(Commands.argument("player", EntityArgument.player()).executes(c -> {
                     var player = EntityArgument.getPlayer(c,"player");
                     ModNetwork.recover(player);
                     c.getSource().sendSuccess(() -> Component.literal("Reissued the bound focus set for "+player.getScoreboardName()),true);
                     return 1;
                 })))
-            .then(Commands.literal("reset").requires(source -> source.hasPermission(2))
+            .then(Commands.literal("reset").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.LEDGER_RESET))
                 .then(Commands.argument("player", EntityArgument.player()).executes(c -> {
                     var player = EntityArgument.getPlayer(c, "player");
                     PracticeArena.leave(player);
@@ -245,8 +245,9 @@ public final class ModCommands {
       );
       d.register(
          Commands.literal("fc")
-            .requires(source -> source.hasPermission(2))
-            .then(Commands.literal("rank")
+            .requires(com.arcaneguilds.core.platform.Permissions.requireAny(
+                    com.arcaneguilds.core.platform.Permissions.FC.stream().map(com.arcaneguilds.core.platform.Permissions::fc).toList()))
+            .then(Commands.literal("rank").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.fc("rank")))
                 .then(Commands.literal("get")
                     .then(Commands.argument("player", EntityArgument.player()).executes(c -> {
                         var target = EntityArgument.getPlayer(c, "player");
@@ -269,7 +270,7 @@ public final class ModCommands {
                                             + com.arcaneguilds.magic.progress.MageRank.formatLabel(data.level(), data.prestige())), true);
                             return 1;
                         })))))
-            .then(Commands.literal("xp")
+            .then(Commands.literal("xp").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.fc("xp")))
                 .then(Commands.literal("add")
                     .then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.argument("amount", IntegerArgumentType.integer(1, 1000000)).executes(c -> {
@@ -283,7 +284,7 @@ public final class ModCommands {
                                             + ", " + data.xp() + " XP)"), true);
                             return 1;
                         })))))
-            .then(Commands.literal("prestige")
+            .then(Commands.literal("prestige").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.fc("prestige")))
                 .then(Commands.literal("set")
                     .then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.argument("prestige", IntegerArgumentType.integer(0, 5)).executes(c -> {
@@ -297,7 +298,7 @@ public final class ModCommands {
                             return 1;
                         })))))
             // Step 2.6: grant or take back moves for loadout testing (learning arrives in 2.7).
-            .then(Commands.literal("move")
+            .then(Commands.literal("move").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.fc("move")))
                 .then(Commands.literal("grant")
                     .then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.argument("move", StringArgumentType.greedyString())
@@ -309,13 +310,13 @@ public final class ModCommands {
                             .suggests((c, b) -> SharedSuggestionProvider.suggest(moveSuggestions(c), b))
                             .executes(c -> moveCommand(c, false))))))
             // Step 2.7: Spell Scrolls (ops give them until drops exist) and mastery for testing.
-            .then(Commands.literal("scroll")
+            .then(Commands.literal("scroll").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.fc("scroll")))
                 .then(Commands.literal("give")
                     .then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.argument("move", StringArgumentType.greedyString())
                             .suggests((c, b) -> SharedSuggestionProvider.suggest(poolSuggestions(), b))
                             .executes(ModCommands::scrollGive)))))
-            .then(Commands.literal("arsenal")
+            .then(Commands.literal("arsenal").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.fc("arsenal")))
                 .then(Commands.literal("give")
                     .then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.argument("entry", StringArgumentType.greedyString())
@@ -325,13 +326,13 @@ public final class ModCommands {
                     .then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.argument("entry", StringArgumentType.greedyString())
                             .executes(c -> arsenalGive(c, false))))))
-            .then(Commands.literal("mastery")
+            .then(Commands.literal("mastery").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.fc("mastery")))
                 .then(Commands.literal("add")
                     .then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.argument("uses", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 1000))
                             .then(Commands.argument("move", StringArgumentType.greedyString())
                                 .executes(ModCommands::masteryAdd))))))
-            .then(Commands.literal("loadout")
+            .then(Commands.literal("loadout").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.fc("loadout")))
                 .then(Commands.literal("bypass").executes(c -> {
                     var self = c.getSource().getPlayerOrException();
                     boolean on = com.arcaneguilds.magic.LoadoutRules.toggleBypass(self);
@@ -341,7 +342,7 @@ public final class ModCommands {
                             : "Loadout changes need a Loadout Lacrima again."), false);
                     return 1;
                 })))
-            .then(Commands.literal("lost")
+            .then(Commands.literal("lost").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.fc("lost")))
                 .then(Commands.literal("offer").then(Commands.argument("player", EntityArgument.player())
                     .then(Commands.argument("magic", net.minecraft.commands.arguments.ResourceLocationArgument.id())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(
@@ -380,7 +381,7 @@ public final class ModCommands {
                     c.getSource().sendSuccess(() -> Component.translatable("lost.arcaneguilds.tartaros", target.getDisplayName()), true);
                     return 1;
                 }))))
-            .then(Commands.literal("teacher")
+            .then(Commands.literal("teacher").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.fc("teacher")))
                 .then(Commands.literal("spawn").then(Commands.argument("source", StringArgumentType.word())
                     .suggests((c, b) -> SharedSuggestionProvider.suggest(com.arcaneguilds.magic.LostSources.all().values().stream()
                             .filter(com.arcaneguilds.magic.LostSources.Source::teacher).map(com.arcaneguilds.magic.LostSources.Source::key), b))
@@ -408,7 +409,7 @@ public final class ModCommands {
                     c.getSource().sendSuccess(() -> line == null ? Component.translatable("lost.arcaneguilds.teacher.none") : line, false);
                     return line == null ? 0 : 1;
                 })))
-            .then(Commands.literal("magic")
+            .then(Commands.literal("magic").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.fc("magic")))
                 .then(Commands.literal("set")
                     .then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.argument("school", StringArgumentType.greedyString())
@@ -437,7 +438,7 @@ public final class ModCommands {
                                                 + " (level and records kept)"), true);
                                 return 1;
                             })))))
-            .then(Commands.literal("devmode").executes(c -> {
+            .then(Commands.literal("devmode").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.fc("devmode"))).executes(c -> {
                 var player = c.getSource().getPlayerOrException();
                 var data = PlayerStore.INSTANCE.magic(player);
                 boolean enabled = !data.devMode();
@@ -446,10 +447,10 @@ public final class ModCommands {
                 c.getSource().sendSuccess(() -> Component.literal("Dev mode " + (enabled ? "on" : "off")), false);
                 return 1;
             }))
-            .then(Commands.literal("balance")
+            .then(Commands.literal("balance").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.fc("balance")))
                 .then(Commands.literal("report").executes(c -> balanceCommand(c.getSource(), false)))
                 .then(Commands.literal("calibrate").executes(c -> balanceCommand(c.getSource(), true))))
-            .then(Commands.literal("stats")
+            .then(Commands.literal("stats").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.fc("stats")))
                 .then(Commands.literal("get")
                     .then(Commands.argument("player", EntityArgument.player()).executes(c -> {
                         var target = EntityArgument.getPlayer(c, "player");

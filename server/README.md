@@ -28,7 +28,31 @@ The example settings turn the whitelist on (`white-list`, `enforce-whitelist`) a
 
 - `whitelist add <name>` / `whitelist remove <name>`
 - `op <name>` / `deop <name>` for trusted admins
-- `/ledger recover <player>` gives back lost Holder equipment (operators only).
+- `/ledger recover <player>` gives back lost Holder equipment (operators, or a rank with its permission node: see below).
+
+## Ranks and permissions (LuckPerms)
+
+FairyCraft's mage ranks (D to S, shown on names and in the tab list) come from each player's level, so they need no setup. For server ranks such as Member, Mod and Admin, add [LuckPerms](https://luckperms.net/download). On a NeoForge or Fabric server it is a **mod**: download the build for your loader and Minecraft 1.21.1 and put it in `mods/`. On Fabric it also needs Fabric API, which FairyCraft already uses. Restart, then manage ranks from the console with `lp`, or run `lp editor` for a web editor.
+
+```
+lp creategroup mod
+lp group mod parent add default
+lp group mod meta setprefix 100 "&9[Mod] "
+lp group mod permission set arcaneguilds.command.ledger.recover true
+lp user <name> parent add mod
+```
+
+FairyCraft's staff commands each have a permission node, so a rank can use them without `/op`. Operators (level 2 and up), the console and command blocks keep every command, with or without LuckPerms. A node only adds access.
+
+| Node | Command |
+| --- | --- |
+| `arcaneguilds.command.ledger.recover` | `/ledger recover <player>` |
+| `arcaneguilds.command.ledger.reset` | `/ledger reset <player>` |
+| `arcaneguilds.command.fc.<sub>` | `/fc <sub> ...`, where `<sub>` is one of `rank`, `xp`, `prestige`, `move`, `scroll`, `arsenal`, `mastery`, `loadout`, `lost`, `teacher`, `magic`, `devmode`, `balance` or `stats` |
+
+`arcaneguilds.command.fc.*` grants all of `/fc`. A player with any `fc` node sees `/fc`, but only the subcommands they have. After changing someone's permissions, they may need to rejoin before the new commands appear in tab-completion.
+
+LuckPerms keeps the prefix; it doesn't change chat by itself. To show `[Mod]` in chat, add a chat-formatting mod for your loader that reads LuckPerms prefixes.
 
 ## Settings
 
