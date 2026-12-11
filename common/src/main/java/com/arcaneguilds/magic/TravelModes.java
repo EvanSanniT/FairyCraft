@@ -86,7 +86,8 @@ public final class TravelModes {
      */
     public static final Map<String, Mode> MODES = Map.of(
             "arcaneguilds:high_speed", new Mode(Kind.RUN, "High Speed: Run", 4, 6, 20, RUN_START, RUN_FULL),
-            "arcaneguilds:teleport", new Mode(Kind.BLINK, "Teleport: Blink", 4, 0, 10, 4, 8),
+            // Evan (Dec 11, power balance): Blink was too strong at 4 Mana every half second; now 12 Mana and 2 s.
+            "arcaneguilds:teleport", new Mode(Kind.BLINK, "Teleport: Blink", 12, 0, 40, 4, 8),
             "arcaneguilds:lightning", new Mode(Kind.BOLT, "Lightning Travel", 7, 0, 30, 6, 14),
             "arcaneguilds:wind", new Mode(Kind.RIDE, "Wind Ride", 4, 5, 20, 0, 0),
             "arcaneguilds:animal_soul", new Mode(Kind.GLIDE, "Animal Soul: Bird", 4, 6, 20, 0, 0),

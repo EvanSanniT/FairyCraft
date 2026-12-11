@@ -192,7 +192,7 @@ public class Step218Tests {
         h.assertTrue(Math.abs(blink100 - 8) < 0.3, "A Level 100 blink goes 8 blocks, moved " + blink100);
         h.assertTrue(Math.abs(travel - 6) < 0.3 && Math.abs(bolt.getY() - boltStart.y) < 1e-6,
                 "Level 1 Lightning travels 6 blocks level and all at once, moved " + travel);
-        h.assertTrue(PlayerStore.INSTANCE.magic(tp).mana() == 96f, "A blink costs 4 Mana");
+        h.assertTrue(PlayerStore.INSTANCE.magic(tp).mana() == 88f, "A blink costs 12 Mana");
         h.assertTrue(TravelModes.activeMode(tp) == null, "A blink is a tap, not a held form");
         Vec3 again = tp.position();
         Casting.input(tp, "exit");
