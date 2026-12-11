@@ -1,4 +1,63 @@
-# HANDOFF: Edolas E2.2 moving guild hall (plus ground, haze and the vehicle redesign)
+# HANDOFF: Edolas E2.5 Capital Parkour (branch `terra/edolas-e2.5-parkour`, on top of E2.2)
+
+- **Step:** E2.5 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e2.2-guild-hall` (described below). Merge order: E1 → E2.3 → E2.4 → E2.2 → this.
+- **Local only:** asked to keep this work local. These commits aren't pushed yet.
+- **Why a placeholder course:** the plan's course runs round and up the Royal City (E2.1), which needs builders. So, as with the hall, the systems are real and the course is a generated stand-in. A builder can rebuild it in the real city with the same three pads, with no code change.
+- **Done (code in `common/.../world/edolas/parkour/`):**
+  - **Pads** (thin plates you run over; creative tab):
+    - Start Pad: starts the clock as you step off it, and restarts your run if you come back.
+    - Checkpoint: each has a stage from 1 to 9. In creative, right-click with an empty hand to change it.
+    - Finish Pad: stops the clock.
+    - Checkpoints count in stage order, none skipped. The finish only counts once every stage is done.
+  - **Falls:** fall more than 6 blocks, or into water or lava, and you're put back on your last checkpoint. The fall is forgotten and the run keeps going.
+  - **On foot:** while a run is on, these don't work: movement forms, ender pearls, chorus fruit, wind charges. Elytra are grounded. Getting into a vehicle or flying ends the run, as do dying, leaving the dimension, logging out, and one hour without finishing. `/parkour quit` stops a run.
+  - **Clock and boards:**
+    - The clock counts in server ticks, shown as m:ss.cc on the action bar.
+    - There are weekly (ISO week, UTC) and all-time boards, keeping each player's best.
+    - The top 10 of each show on a floating text board at the start. `/parkour top` prints them for anyone.
+  - **Rewards:**
+    - First clear: 32 Lacrima Shards and the "Wall Runner" challenge advancement, announced in chat.
+    - A new advancement tab, "Edolas", unlocks on entering Edolas.
+    - Taking the weekly #1 is announced server-wide. This week's fastest leaves a faint lacrima trail as they move.
+  - **Staff** (`/edolas parkour ...`):
+    - `build`: places the placeholder with its start pad at your feet, plus its board.
+    - `board`: moves the board to your feet.
+    - `stages <n>`, `top`, `reset week`, `reset all` (first clears are kept).
+  - **E3 hook:** `Parkour.onCourse` is where Royal Army patrols will ask to stay off the course. It currently knows only the pads.
+- **The placeholder course:**
+  - `tools/art/edolas/make_parkour.py` writes `structure/edolas/capital_parkour.nbt` (57 × 46 × 72) and `edolas/parkour.json`.
+  - The five stages, in order:
+    1. Outer walls: a stair climb, then a crenellated wall walk with one-block gaps.
+    2. Rooftops: two-block gaps, some up one block.
+    3. E-Land rides: carnival pillars and a rail beam.
+    4. Tower spiral: about 25 single steps; the last loop has two-block gaps.
+    5. Final leap: three blocks across and one down onto a floating isle.
+  - 48 jumps in all. The script checks every jump against vanilla movement before writing: how far across, how far up, a run-up before 3-block gaps, and head room along the jump line. It refuses to write a course that fails. It was tested with planted mistakes.
+- **Not done / needs people:**
+  - **Playtesting.** The plan asks for 3 players of different skill, with times recorded here. That needs humans. The jump checker proves each jump is within vanilla limits, not that it's fun.
+  - The real course in the Royal City (E2.1).
+  - Patrols staying off the course (E3).
+- **Tests (2026-12-11, all run in this container):**
+  - `./gradlew build` ✓. JUnit `ParkourRulesTest` 7/7: checkpoint order, finish rule, time format, ISO weeks, the boards, and that the template matches `parkour.json`.
+  - `:neoforge:runGameTestServer`: 217/217 ✓. The 4 new `ParkourTests` cover:
+    - a full run through the real pad blocks: order, skipping, finish rule, boards, 32 Shards once, Wall Runner
+    - a fall putting you back on the checkpoint
+    - pearls, boats and flying all stopping a run
+    - the board showing times, with a refresh that doesn't stack boards
+  - Bench journey 19/19 ✓ on NeoForge and Fabric. New:
+    - 13: the course built on a flat Hollow Woods site
+    - 14: the start pad and its board
+    - 15: a real run onto each pad through the client: 0 missed, time recorded, first clear rewarded
+  - Fabric dedicated server: starts, `/parkour top` works from the console, stops cleanly ✓.
+  - Contact sheet: `docs/terraforming/edolas/media/e2.5-parkour-neoforge.jpg`.
+- **Decisions for Evan:**
+  - Rewards: 32 Shards and the advancement.
+  - Trail: is it only for the current weekly #1, or for last week's winner all week?
+  - Should creative players' times count? They can run, but can't fly.
+
+---
+
+# E2.2 moving guild hall (plus ground, haze and the vehicle redesign)
 
 - **Step:** E2.2 in `docs/terraforming/edolas/PLAN.md` (on `terra/edolas-plan`). This branch starts from `terra/edolas-e2.4-vehicles`. Merge order: E1 → E2.3 → E2.4 → this.
 - **Last agent:** Claude, 2026-12-11

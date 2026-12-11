@@ -797,23 +797,26 @@ final class AutoBench {
                 var sites = com.arcaneguilds.world.edolas.hall.GuildHallData.get(srv).sites();
                 var edolasLevel = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
                 var site = sites.size() > 3 ? sites.get(3) : new net.minecraft.core.BlockPos(600, 0, 600);
-                int y = edolasLevel.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, site.getX(), site.getZ());
-                parkourStart = new net.minecraft.core.BlockPos(site.getX(), y, site.getZ());
-                server(mc, "gamemode creative @a");
-                server(mc, String.format(Locale.ROOT, "execute in arcaneguilds:edolas run tp @a %d %d %d", parkourStart.getX(), y, parkourStart.getZ()));
+                parkourStart = new net.minecraft.core.BlockPos(site.getX(), 0, site.getZ());
+                server(mc, "gamemode spectator @a");  // go there first, so its chunk is loaded before the ground is read
+                server(mc, String.format(Locale.ROOT, "execute in arcaneguilds:edolas run tp @a %d 120 %d", site.getX(), site.getZ()));
                 journeyStep = 51;
                 journeyWait = 0;
             }
             case 51 -> {
                 if (++journeyWait < 40) return;
                 var srv = mc.getSingleplayerServer();
+                var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+                parkourStart = new net.minecraft.core.BlockPos(parkourStart.getX(), lvl.getHeight(
+                        net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, parkourStart.getX(), parkourStart.getZ()),
+                        parkourStart.getZ());
                 srv.execute(() -> com.arcaneguilds.world.edolas.parkour.Parkour.build(
                         srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL), parkourStart));
                 server(mc, "gamemode spectator @a");
-                // An aerial view from the start's south-west, looking over the course toward the tower.
+                // High over the course's near corner, looking down across it (the bench's render distance is short).
                 server(mc, String.format(Locale.ROOT, "execute in arcaneguilds:edolas run tp @a %d %d %d facing %d %d %d",
-                        parkourStart.getX() - 34, parkourStart.getY() + 46, parkourStart.getZ() - 22,
-                        parkourStart.getX() + 22, parkourStart.getY() + 16, parkourStart.getZ() + 36));
+                        parkourStart.getX() - 14, parkourStart.getY() + 62, parkourStart.getZ() + 4,
+                        parkourStart.getX() + 22, parkourStart.getY() + 10, parkourStart.getZ() + 40));
                 mc.options.hideGui = true;
                 journeyStep = 52;
                 journeyWait = 0;
@@ -821,7 +824,8 @@ final class AutoBench {
             case 52 -> {
                 if (++journeyWait < 120) return;
                 var lvl = mc.getSingleplayerServer().getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
-                boolean built = lvl.getBlockState(parkourStart).is(com.arcaneguilds.world.edolas.parkour.ParkourRegistry.START.get());
+                boolean built = parkourStart.getY() > lvl.getSeaLevel() - 8
+                        && lvl.getBlockState(parkourStart).is(com.arcaneguilds.world.edolas.parkour.ParkourRegistry.START.get());
                 journeyShot(mc, "13-parkour-course", built, "the Capital Parkour placeholder stands at " + parkourStart.toShortString());
                 server(mc, String.format(Locale.ROOT, "execute in arcaneguilds:edolas run tp @a %.1f %.1f %.1f facing %.1f %.1f %.1f",
                         parkourStart.getX() + 0.5, parkourStart.getY() + 1.0, parkourStart.getZ() + 3.5,
