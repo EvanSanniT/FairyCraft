@@ -1,5 +1,5 @@
 {
-  "_readme": "The one list of extra mods that BOTH the CurseForge pack and the server need, besides FairyCraft and Architectury API (those come from gradle.properties). The Release workflow builds the pack manifest and the server's mods/required-mods.txt from this file, then fails if the two ZIPs hold different mods. Add a mod here, never by hand in one ZIP. Find projectID, fileID and fileName on the mod's CurseForge file page. Mods whose license forbids bundling are downloaded: CurseForge does it for players, server/fetch-mods.sh for servers.",
+  "_readme": "The one list of extra mods that BOTH the CurseForge pack and the server need, besides FairyCraft and Architectury API (those come from gradle.properties). The Release workflow builds the pack manifest and the server's mods/required-mods.txt from this file, then fails if the two ZIPs hold different mods. Add a mod here, never by hand in one ZIP. Find projectID, fileID and fileName on the mod's CurseForge file page. Mods whose license forbids bundling are downloaded: CurseForge does it for players, server/fetch-mods.sh for servers. Mods we may ship ourselves (Evan's own) go under 'bundled': the jar sits in pack/bundled/ and goes into both ZIPs and onto the Apex server.",
   "curseforge": [
     {
       "name": "FTB Library",
@@ -7,6 +7,13 @@
       "fileID": 7420412,
       "fileName": "ftb-library-neoforge-2101.1.30.jar",
       "why": "The Apex server runs it. It registers items (ftblibrary:icon_item) that every joining client must also have."
+    }
+  ],
+  "bundled": [
+    {
+      "name": "Fiore Character Traders",
+      "fileName": "fiorecast-1.8.3.jar",
+      "why": "Evan's own mod (Dec 11), added to the whole pack: Fiore character traders. NeoForge only."
     }
   ]
 }

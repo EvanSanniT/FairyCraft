@@ -53,6 +53,8 @@ jobs:
           # ONE list, pack/mods.json: the pack's manifest asks CurseForge for them, and the
           # server ZIP's mods/required-mods.txt lets fetch-mods.sh download them.
           FILES=$(python3 -I tools/pack/modlist.py manifest-files)
+          # Mods we ship ourselves (Evan's own, pack/mods.json "bundled") go into both ZIPs as jars.
+          BUNDLED=$(python3 -I tools/pack/modlist.py bundled-paths)
 
           pack() { # loader-label loader-id mod-jar dep-jars...
             label=$1; id=$2; jar=$3; shift 3
@@ -70,7 +72,7 @@ jobs:
             chmod +x $s/*.sh
             (cd $s && zip -qr "$GITHUB_WORKSPACE/$out/FairyCraft-$V-$label-Server.zip" .)
           }
-          pack NeoForge "neoforge-$NEO" $NEO_JAR deps/architectury-neoforge-$ARCH.jar
+          pack NeoForge "neoforge-$NEO" $NEO_JAR deps/architectury-neoforge-$ARCH.jar $BUNDLED
           ls -la $out
       - name: Check the pack and the server ZIP hold the same mods
         run: |
@@ -103,8 +105,9 @@ jobs:
       - name: Put the new mod on the Apex server
         # Runs only once the APEX_FTP_HOST, APEX_FTP_USER and APEX_FTP_PASSWORD repo
         # secrets exist (Apex panel: FTP File Access). It swaps the FairyCraft and
-        # Architectury jars in the server's mods folder; the server loads them on its
-        # next restart. Other mods (pack/mods.json) are not touched.
+        # Architectury jars, and the mods we bundle ourselves (pack/mods.json "bundled"),
+        # in the server's mods folder; the server loads them on its next restart.
+        # CurseForge-only mods (FTB Library) are not touched.
         if: ${{ !inputs.prerelease }}
         env:
           APEX_FTP_HOST: ${{ secrets.APEX_FTP_HOST }}
@@ -120,6 +123,10 @@ jobs:
           NEO_JAR=neoforge/build/libs/arcaneguilds-neoforge-$V.jar
           ARCH_JAR=deps/architectury-neoforge-$ARCH.jar
           test -f "$NEO_JAR" && test -f "$ARCH_JAR"
+          BUNDLED=$(python3 -I tools/pack/modlist.py bundled-paths)
+          BUNDLED_OLD=$(python3 -I tools/pack/modlist.py bundled-globs)
+          PUT_BUNDLED=""; for j in $BUNDLED; do PUT_BUNDLED="$PUT_BUNDLED
+          put $j"; done
           # Apex's FTP uses its own certificate, so TLS is used when offered but not verified.
           lftp -p "${APEX_FTP_PORT:-21}" -u "$APEX_FTP_USER" --env-password "$APEX_FTP_HOST" <<LFTP
           set ftp:ssl-allow yes
@@ -127,10 +134,10 @@ jobs:
           set net:max-retries 3
           cd mods
           set cmd:fail-exit no
-          mrm arcaneguilds-neoforge-*.jar architectury-neoforge-*.jar
+          mrm arcaneguilds-neoforge-*.jar architectury-neoforge-*.jar $BUNDLED_OLD
           set cmd:fail-exit yes
           put $NEO_JAR
-          put $ARCH_JAR
+          put $ARCH_JAR$PUT_BUNDLED
           cls -1 *.jar
           bye
           LFTP
@@ -150,7 +157,7 @@ jobs:
           - **CurseForge (players):** download \`FairyCraft-$V-NeoForge-CurseForge.zip\`, then in CurseForge choose **Minecraft → Create Custom Profile → Import**. Use Chrome, or turn off Safari's "Open safe files after downloading", so the ZIP stays zipped.
           - **Server:** download \`FairyCraft-$V-NeoForge-Server.zip\` and put its \`mods\` folder in a server running NeoForge $(prop neoforge_version). Everyone must use the same version.
 
-          See the auto-generated changes below. The bundled Architectury API (LGPL-3.0) is unmodified.
+          See the auto-generated changes below. The bundled Architectury API (LGPL-3.0) is unmodified. Fiore Character Traders is Evan's own mod.
           NOTES
           flags="--latest"
           [ "${{ inputs.prerelease }}" = "true" ] && flags="--prerelease --latest=false"
