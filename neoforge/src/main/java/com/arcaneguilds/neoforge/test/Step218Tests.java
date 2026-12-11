@@ -132,6 +132,23 @@ public class Step218Tests {
         h.succeed();
     }
 
+    // Evan (Dec 11): in PvP the Giant's stride must shove the player you fight too, not only mobs (magic PvP is on
+    // by default; players in your own guild are spared).
+    @GameTest(template = "empty", batch = "step218")
+    public static void giantStrideShovesAPvpFoe(GameTestHelper h) {
+        var p = mage(h, School.TITAN, 2, 1);
+        var foe = mage(h, School.FIRE, 2, 2);
+        Casting.input(p, "exit");
+        h.assertTrue(com.arcaneguilds.magic.Casting.enemy(p, foe), "Another guild's mage is a foe in PvP");
+        foe.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        TravelModes.stomp(p);
+        h.assertTrue(foe.getDeltaMovement().horizontalDistance() > 0.1, "A stride shoves the foe: " + foe.getDeltaMovement());
+        Casting.input(p, "exit");
+        Casting.clear(p);
+        Casting.clear(foe);
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "step218")
     public static void giantStrideShovesNearbyEnemies(GameTestHelper h) {
         var p = mage(h, School.TITAN, 2, 1);

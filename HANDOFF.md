@@ -29,11 +29,12 @@ Rules: AGENTS.md, style guide + VFX specs, canon names only (original names need
 5. **Movement spells** (Evan picked: own dodge key, outside the 4 slots): every school gets 2, a rookie one
    (~5-block dash in the school's style, low Mana, ~1.5 s cooldown, brief shot pass-through) and one at rank C
    (school-specific: blink, air dash, double jump, slide...). Claude posts the 44 names for Evan's OK first.
-6. **Ledger crash**: clicking a save button in the K menu Techniques tab after picking a school crashes the client.
-   Waiting on Evan's crash report and which button (Save loadout / Practice / preset Save to). PlayerMenuScreen.
-7. **Form still shown after leaving it**: waiting on Evan's details (which form; body look, HUD or bar).
-8. **Titan Giant stomp vs players**: stomp uses CastTargets.enemy, so players are hit only with PvP + magic PvP on and
-   not in the same guild. Confirm with Evan what he saw.
+6. ~~Ledger crash~~ FIXED (Claude): intent codec allowed 12-char actions / 64-char payloads; "practice_loadout" and
+   "form_loadout_set" are 16 and loadouts run past 64. Now 32 / 1024 (ModNetwork.Intent, IntentLimitsTest).
+7. **Form still shown after leaving it**: Evan saw it with the FULL Beast Soul (beast_soul_full). Find what stays
+   (body look track, SCALE attribute, HUD form title/timer, spell bar) after V lets go or Mana runs out.
+8. Titan stomp vs players: gametest `giantStrideShovesAPvpFoe` added (Claude); if it passes, the stomp works in PvP.
+9. Shift + mouse wheel on Mac: fixed on main in PR 86 (sideways scroll fallback), not in 0.8.9.2 Evan plays.
 
 ## Checks
 CI runs build, gametests and benches (~30 min). Local: `javac` stub check only (see AGENTS.md).
