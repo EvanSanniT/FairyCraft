@@ -1,6 +1,6 @@
 # FairyCraft releases
 
-**Latest: [0.8.9.2](0.8.9.2/)** · Minecraft 1.21.1 · NeoForge
+**Latest: [0.8.9.3](0.8.9.3/)** · Minecraft 1.21.1 · NeoForge
 
 ## Which file do I want?
 
@@ -19,6 +19,7 @@ The CurseForge and server ZIPs already include the library the mod needs, Archit
 
 | Version | Loaders | Folder |
 | --- | --- | --- |
+| 0.8.9.3 | NeoForge | [0.8.9.3/](0.8.9.3/) |
 | 0.8.9.2 | NeoForge | [0.8.9.2/](0.8.9.2/) |
 | 0.8.9.1 | NeoForge, Fabric | [0.8.9.1/](0.8.9.1/) |
 | 0.8.9 | NeoForge, Fabric | [0.8.9/](0.8.9/) |
