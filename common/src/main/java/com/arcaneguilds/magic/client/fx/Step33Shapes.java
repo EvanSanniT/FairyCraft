@@ -182,7 +182,10 @@ public final class Step33Shapes {
      */
     private static void blockBreath(FxTarget out, Frame fr, int n, double range, double w, double age, double dur,
                                     double rise, int salt, int[] pal, Materials.Material mat, int light, boolean low,
-                                    boolean coreGlow) {
+                                    boolean hot) {
+        // Hot breath (fire, lightning) gives its own light, like the reference, and goes without ink so the
+        // blocks read as flame; iron keeps the ink outline of metal.
+        if (hot) light = FULL_BRIGHT;
         int cubes = low ? 5 : 9;
         for (int i = 0; i < n; i++) {
             if (!puff(fr, i, n, range, w * .45, age, dur, rise, .8, salt)) continue;
@@ -202,22 +205,23 @@ public final class Step33Shapes {
                 fr.dir(ox * radius, oy * radius, oz * radius, A);
                 for (int a = 0; a < 3; a++) A[a] += P[a];
                 // Colour: hot in the middle and early, cooler outside and later, burnt at the end.
-                double heat = t * .85 + (k == 0 ? 0 : edge * .3);
+                double heat = t * (hot ? .62 : .85) + (k == 0 ? 0 : edge * (hot ? .22 : .3));
                 int lit = burn > .5 ? pal[4] : heat < .15 ? pal[0] : heat < .4 ? pal[1] : heat < .7 ? pal[2] : pal[3];
                 POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(cube, cube, cube)
                         .roll(h(i * 31 + k, salt + 10) * .6);
-                cel(out, SLAB, mat, lit, light, alpha * (burn > .5 ? .75f : 1f), alpha > .5f);
+                cel(out, SLAB, mat, lit, light, alpha * (burn > .5 ? .75f : 1f), !hot && alpha > .5f);
             }
-            if (coreGlow && t < .55) {
-                POSE.origin(P[0], P[1], P[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(radius * 1.2);
-                glow(SLAB, alpha * (float) (.45 * (1 - t / .55)), pal[0], out);
+            if (hot && t < .6) {
+                POSE.origin(P[0], P[1], P[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(radius * 1.3);
+                glow(SLAB, alpha * (float) (.5 * (1 - t / .6)), pal[1], out);
             }
         }
     }
 
     private static final int[] IRON_RAMP = {0xF2F5FA, 0xC9CEDC, 0x8C93A5, 0x5E6373, 0x3A3D48};
     private static final int[] BOLT_RAMP = {0xFFFFFF, 0xFFFBE0, 0xFFE680, 0xF2C230, 0xB8861A};
-    private static final int[] FIRE_RAMP = {0xFFF6C8, 0xFFD45A, 0xFF9A2B, 0xE0461C, 0x5A2A22};
+    private static final int[] FIRE_RAMP = {0xFFF8D8, 0xFFE066, 0xFFB030, 0xF07020, 0x8A3A1E};
+    private static final int FULL_BRIGHT = MeshFx.FULL_BRIGHT;
 
     /**
      * Fire Dragon's Roar: a gush of flame breath, a chain of blocky flame puffs pouring from the mouth that grow as
