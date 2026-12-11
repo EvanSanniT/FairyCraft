@@ -141,6 +141,7 @@ public final class EdolasSpawn {
         var to = destination(p.server);
         p.teleportTo(p.server.overworld(), to.getX() + 0.5, to.getY(), to.getZ() + 0.5, p.getYRot(), 0);
         readyAt.put(p.getUUID(), now(p.server) + COOLDOWN_TICKS);
+        bar(p, ""); // clear the countdown
         p.sendSystemMessage(Component.literal("You're back in Earth Land."));
     }
 
