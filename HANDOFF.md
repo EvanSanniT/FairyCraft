@@ -49,8 +49,9 @@ sounds (VOICES), bench scene (LookScenes travel), gametests like Step218Tests. T
 10. Seith: "Doll Ride": held, stand on floating dolls (hover/slow fall + speed).
 11. Sensory Link: "Link Dash": tap, a dash where you look.
 12. Solid Script: "Solid Script: Dash": tap, ride the word "DASH".
-13. Beast: "Beast Leap": tap, a big pounce. Beast's V is its full form, so this goes on the planned dodge key
-    (movement spells step) or another key: ask Evan if unclear.
+13. Beast: "Beast Leap": tap, a big pounce (on B: movement forms have their own key since 119e801).
+Movement forms open at Prestige II (TravelModes.UNLOCK_PRESTIGE, Evan 19:08 UTC); B always uses the movement form,
+V still does when the magic has no full form.
 Demon needs none (full Satan Soul flies). Lost Magic schools get theirs in Phase 3.
 RULE (Evan, 19:06 UTC): partial transformations never fly, only glide (WingsClient already does this: only
 full forms with "fly" beat and climb). Movement forms glide, never fly.
