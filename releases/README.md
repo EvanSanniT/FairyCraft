@@ -1,6 +1,6 @@
 # FairyCraft releases
 
-**Latest: [0.8.9.1](0.8.9.1/)** · Minecraft 1.21.1 · NeoForge
+**Latest: [0.8.9.2](0.8.9.2/)** · Minecraft 1.21.1 · NeoForge
 
 ## Which file do I want?
 
@@ -13,12 +13,13 @@ From 0.8.9.1 on, releases ship for NeoForge only, because the server runs NeoFor
 
 To download a file on GitHub, click it, then click the **Download raw file** button (↓) at the top right. In CurseForge, choose **Minecraft → Create Custom Profile → Import** and pick the ZIP. On a Mac, use Chrome, or turn off Safari's "Open safe files after downloading", so the ZIP stays zipped.
 
-The CurseForge and server ZIPs already include the library the mod needs, Architectury API, redistributed unmodified under LGPL-3.0.
+The CurseForge and server ZIPs already include the library the mod needs, Architectury API, redistributed unmodified under LGPL-3.0. They also need FTB Library (the server runs it): CurseForge downloads it when you import the pack, and the server's start script downloads it on first start.
 
 ## All versions (newest first)
 
 | Version | Loaders | Folder |
 | --- | --- | --- |
+| 0.8.9.2 | NeoForge | [0.8.9.2/](0.8.9.2/) |
 | 0.8.9.1 | NeoForge, Fabric | [0.8.9.1/](0.8.9.1/) |
 | 0.8.9 | NeoForge, Fabric | [0.8.9/](0.8.9/) |
 | 0.8.8 | NeoForge, Fabric | [0.8.8/](0.8.8/) |

@@ -4,10 +4,12 @@ FairyCraft runs on Minecraft Java **1.21.1** with **Java 21**, on either loader.
 
 | Loader | Put these in the server's `mods/` folder (and in every player's) |
 | --- | --- |
-| NeoForge 21.1.268 | `arcaneguilds-neoforge-<version>.jar` and Architectury API 13.0.8 for NeoForge |
+| NeoForge 21.1.268 | `arcaneguilds-neoforge-<version>.jar`, Architectury API 13.0.8 for NeoForge, and FTB Library 2101.1.30 |
 | Fabric Loader 0.16.14 | `arcaneguilds-fabric-<version>.jar`, Architectury API 13.0.8 for Fabric, and Fabric API 0.116.19+1.21.1 |
 
-The release's `FairyCraft-<version>-<loader>-Server.zip` already holds the right `mods/` folder plus everything in this folder. Players import the matching `-CurseForge.zip`. Get releases from the [`releases/` folder](../releases/README.md).
+The release's `FairyCraft-<version>-<loader>-Server.zip` already holds the right `mods/` folder plus everything in this folder. FTB Library's licence doesn't let us bundle it, so the Server ZIP lists it in `mods/required-mods.txt` and the start scripts download it from CurseForge on first start (`fetch-mods.sh` / `fetch-mods.ps1`). The player pack gets it the same way, through CurseForge.
+
+**Every mod on the server must also be in the player pack**, or players get "The server sent registries with unknown keys" on join. Extra mods both sides need are listed once, in [`pack/mods.json`](../pack/mods.json). The Release workflow builds the pack and the server ZIP from that list and fails if the two ZIPs hold different mods. To add a mod to the server (for example one your host installs), add it to `pack/mods.json` first, never to just one side. Players import the matching `-CurseForge.zip`. Get releases from the [`releases/` folder](../releases/README.md).
 
 ## First start
 

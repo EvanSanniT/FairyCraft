@@ -10,5 +10,6 @@ if [ ! -f "$ARGS" ]; then
   echo "  java -jar neoforge-$NEOFORGE_VERSION-installer.jar --installServer"
   exit 1
 fi
+./fetch-mods.sh
 [ -f server.properties ] || cp server.properties.example server.properties
 exec java -Xms"${MIN_RAM:-4G}" -Xmx"${MAX_RAM:-6G}" $(cat jvm-flags.txt) @"$ARGS" nogui "$@"

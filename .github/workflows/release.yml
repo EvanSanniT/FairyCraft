@@ -49,6 +49,11 @@ jobs:
           # Required library (redistributed unmodified: Architectury API LGPL-3.0)
           curl -fsSLo deps/architectury-neoforge-$ARCH.jar https://maven.architectury.dev/dev/architectury/architectury-neoforge/$ARCH/architectury-neoforge-$ARCH.jar
 
+          # Extra mods both sides need (e.g. FTB Library, which the Apex server runs) come from
+          # ONE list, pack/mods.json: the pack's manifest asks CurseForge for them, and the
+          # server ZIP's mods/required-mods.txt lets fetch-mods.sh download them.
+          FILES=$(python3 -I tools/pack/modlist.py manifest-files)
+
           pack() { # loader-label loader-id mod-jar dep-jars...
             label=$1; id=$2; jar=$3; shift 3
             d=$(mktemp -d); mkdir -p $d/overrides/mods
@@ -56,16 +61,22 @@ jobs:
             cat > $d/manifest.json <<JSON
           {"minecraft":{"version":"$MC","modLoaders":[{"id":"$id","primary":true}]},
            "manifestType":"minecraftModpack","manifestVersion":1,
-           "name":"FairyCraft ($label)","version":"$V","author":"FairyCraft","files":[],"overrides":"overrides"}
+           "name":"FairyCraft ($label)","version":"$V","author":"FairyCraft","files":$FILES,"overrides":"overrides"}
           JSON
             (cd $d && zip -qr "$GITHUB_WORKSPACE/$out/FairyCraft-$V-$label-CurseForge.zip" manifest.json overrides)
             s=$(mktemp -d); mkdir -p $s/mods; cp $jar "$@" $s/mods/
+            python3 -I tools/pack/modlist.py server-list > $s/mods/required-mods.txt
             cp -r server/. $s/
             chmod +x $s/*.sh
             (cd $s && zip -qr "$GITHUB_WORKSPACE/$out/FairyCraft-$V-$label-Server.zip" .)
           }
           pack NeoForge "neoforge-$NEO" $NEO_JAR deps/architectury-neoforge-$ARCH.jar
           ls -la $out
+      - name: Check the pack and the server ZIP hold the same mods
+        run: |
+          set -euo pipefail
+          V=$(grep "^mod_version=" gradle.properties | cut -d= -f2-)
+          python3 -I tools/pack/modlist.py check dist/FairyCraft-$V-NeoForge-CurseForge.zip dist/FairyCraft-$V-NeoForge-Server.zip
       - name: Add files to the releases folder
         env:
           V: ${{ steps.pkg.outputs.version }}
