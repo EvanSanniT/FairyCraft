@@ -421,14 +421,14 @@ public class LedgerTests {
         });
     }
 
-    // Step 2.15 (Evan, Dec 10): defensives last 2-4 s, so made ice now melts on its own too.
+    // Step 2.15 (Evan, Dec 10; 1-3 s by size since Dec 11): defensives time out, so made ice now melts on its own too.
     @GameTest(template = "empty", batch = "guard_timeout", skyAccess = true, timeoutTicks = 200)
     public static void shieldMeltsAfterItsTime(GameTestHelper h) {
         var holder = new ServerPlayer[1];
         holder[0] = wallUp(h, () -> h.runAfterDelay(com.arcaneguilds.magic.IceGuard.HELD_LIFE_TICKS + 4, () -> {
             var p = holder[0];
             h.assertTrue(h.getLevel().getEntitiesOfClass(IceWallPart.class, p.getBoundingBox().inflate(6)).isEmpty(),
-                    "Ice-Make: Shield is gone after at most 4 s");
+                    "Ice-Make: Shield is gone after at most 3 s");
             h.succeed();
         }));
     }

@@ -332,7 +332,7 @@ public final class Casting {
     private static final Slot<Aura> auras = new Slot<>(s -> s.aura, (s, v) -> s.aura = v);
 
     public static final int WATER_LOCK_TICKS = 60, NET_TICKS = 40, MAIL_TICKS = 60, PALACE_DELAY = 15,
-            ROCK_WALL_TICKS = 80, PAIN_TICKS = 40, REFLECT_TICKS = 40, SCRIPT_GUARD_TICKS = 80,
+            ROCK_WALL_TICKS = 60, PAIN_TICKS = 40, REFLECT_TICKS = 40, SCRIPT_GUARD_TICKS = 60,
             X_FORMATION_TICKS = 80, CAT_FORM_TICKS = 40, PENGUIN_FORM_TICKS = 16, PENGUIN_DELAY = 6,
             GRAVITY_TICKS = 40, CHARIOT_DELAY = 10;
 
@@ -1172,15 +1172,15 @@ public final class Casting {
         }
 
         @Override
-        public boolean placeAimedShield(boolean chargeWide) {
-            var surface = IceGuard.aim(p, chargeWide);
+        public boolean placeAimedShield(int size) {
+            var surface = IceGuard.aim(p, size);
             if (surface == null) return false;
             var center = surface.center();
             var front = surface.normal();
             double radius = surface.radius();
             int maxHits = m.behavior().integer("hits", SHIELD_HIT_LIMIT);
-            // Lasts 2 s tapped / 4 s held (Evan, 2026-12-10), or until a 2nd hit or another cast.
-            int life = IceGuard.lifeTicks(chargeWide && radius >= IceGuard.WIDE - .01);
+            // Lasts 1/2/3 s by the size it got (Evan, 2026-12-11), or until a 2nd hit or another cast.
+            int life = IceGuard.lifeTicks(IceGuard.sizeOf(radius));
             guards.put(p, new Guard(p, m, center, front, radius, IceGuard.HEIGHT, time + life, maxHits,
                     IceWallPart.raise(p.serverLevel(), surface)));
             fx("guard", center, center.add(front), life, radius);
@@ -1188,18 +1188,20 @@ public final class Casting {
         }
 
         @Override
-        public boolean placeShieldWall(boolean chargeWide, int hits, long untilTick, boolean reflect) {
-            return placeWall(IceGuard.aim(p, chargeWide, false), ModRegistry.ICE_WALL.get(), hits, untilTick);
+        public boolean placeShieldWall(int size, int hits, long untilTick, boolean reflect) {
+            return placeWall(IceGuard.aim(p, size, false), ModRegistry.ICE_WALL.get(), hits, untilTick);
         }
 
         @Override
-        public boolean placeGroundWall(boolean chargeWide, int lifeTicks) {
-            return placeWall(IceGuard.aim(p, chargeWide, true), ModRegistry.ROCK_WALL.get(), 0, time + lifeTicks);
+        public boolean placeGroundWall(int size, int lifeTicks) {
+            return placeWall(IceGuard.aim(p, size, true), ModRegistry.ROCK_WALL.get(), 0, time + lifeTicks);
         }
 
         /** Every timed wall: the Ice-Make: Shield size and solid columns, lasting until a tick. */
         private boolean placeWall(IceGuard surface, EntityType<IceWallPart> type, int hits, long untilTick) {
             if (surface == null) return false;
+            // A cramped spot makes a smaller wall, and a smaller wall stands for less time.
+            untilTick = Math.min(untilTick, time + IceGuard.lifeTicks(IceGuard.sizeOf(surface.radius())));
             Vec3 center = surface.center(), front = surface.normal();
             var parts = IceWallPart.raise(p.serverLevel(), type, surface);
             guards.put(p, new Guard(p, m, center, front, surface.radius(), IceGuard.HEIGHT, untilTick, hits, parts));
