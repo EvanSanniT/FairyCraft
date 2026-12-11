@@ -88,6 +88,28 @@ public class Step218Tests {
         });
     }
 
+    @GameTest(template = "empty", batch = "step218")
+    public static void giantIsFasterStrongerAndSteadier(GameTestHelper h) {
+        // Evan (Dec 11): a Giant should be a bit faster from Level 1 and stronger, being that big.
+        var p = mage(h, School.TITAN, 2, 0);
+        double walk = p.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        h.assertTrue(TravelModes.giantPower(p) == 1f, "No bonus before the form");
+        Casting.input(p, "exit");
+        h.assertTrue(TravelModes.isActive(p, TravelModes.Kind.GIANT), "V takes Giant");
+        double giant = p.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        h.assertTrue(Math.abs(giant - walk * (1 + TravelModes.GIANT_SPEED_START)) < 1e-4,
+                "Level 1 Giant is +10% speed: " + walk + " -> " + giant);
+        h.assertTrue(Math.abs(TravelModes.giantPower(p) - (1 + TravelModes.GIANT_POWER_START)) < 1e-4,
+                "Level 1 Giant hits 10% harder: " + TravelModes.giantPower(p));
+        h.assertTrue(p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= TravelModes.GIANT_STEADY_START - 1e-6,
+                "Giant shrugs off knockback");
+        Casting.input(p, "exit");
+        h.assertTrue(TravelModes.giantPower(p) == 1f && p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) < 1e-6,
+                "Letting go ends the bonus");
+        Casting.clear(p);
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "step218", timeoutTicks = 120)
     public static void highSpeedRunFormDoublesSpeedAndDrainsMana(GameTestHelper h) {
         var p = mage(h, School.HIGH_SPEED, 2, 0);

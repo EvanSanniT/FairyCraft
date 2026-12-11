@@ -68,8 +68,13 @@ public final class TravelModes {
     /** Wind Ride: faster on foot (+15% to +40%), Jump Boost I then II from halfway, and a slow fall. */
     public static final double RIDE_START = 0.15, RIDE_FULL = 0.4;
     /** Titan Giant: 1.5x size at Level 1 up to 2.5x, a longer stride, and steps over what a giant would. */
-    public static final double GIANT_START = 1.5, GIANT_FULL = 2.5, GIANT_SPEED = 0.25, GIANT_STEP_START = 0.5,
-            GIANT_STEP_FULL = 1.0;
+    public static final double GIANT_START = 1.5, GIANT_FULL = 2.5, GIANT_STEP_START = 0.5, GIANT_STEP_FULL = 1.0;
+    /**
+     * Evan (Dec 11): a Giant should be a bit faster from the start and stronger, being that big. Run speed +10% at
+     * Level 1 up to +25%; spells and fists hit 10% harder at Level 1 up to 25%; knockback resistance 30% up to 60%.
+     */
+    public static final double GIANT_SPEED_START = 0.10, GIANT_SPEED = 0.25, GIANT_POWER_START = 0.10,
+            GIANT_POWER_FULL = 0.25, GIANT_STEADY_START = 0.3, GIANT_STEADY_FULL = 0.6;
 
     public static final Map<String, Mode> MODES = Map.of(
             "arcaneguilds:high_speed", new Mode(Kind.RUN, "High Speed: Run", 4, 3, 20, RUN_START, RUN_FULL),
@@ -99,6 +104,7 @@ public final class TravelModes {
     private static final ResourceLocation SPEED_ID = com.arcaneguilds.core.ArcaneGuilds.id("travel_speed");
     private static final ResourceLocation SCALE_ID = com.arcaneguilds.core.ArcaneGuilds.id("travel_scale");
     private static final ResourceLocation STEP_ID = com.arcaneguilds.core.ArcaneGuilds.id("travel_step");
+    private static final ResourceLocation STEADY_ID = com.arcaneguilds.core.ArcaneGuilds.id("travel_steady");
 
     private static final Map<UUID, Mode> active = new HashMap<>();
     private static final Map<UUID, Long> ready = new HashMap<>();
@@ -255,8 +261,10 @@ public final class TravelModes {
                 p.addEffect(new MobEffectInstance(MobEffects.JUMP, 30, rideJump(p), false, false, true));
             }
             case GIANT -> {
-                double speed = lerp(0, GIANT_SPEED, g);
-                if (speed > 1e-6) addSpeed(p, speed);
+                addSpeed(p, lerp(GIANT_SPEED_START, GIANT_SPEED, g));
+                var steady = p.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+                if (steady != null) steady.addTransientModifier(new AttributeModifier(STEADY_ID,
+                        lerp(GIANT_STEADY_START, GIANT_STEADY_FULL, g), AttributeModifier.Operation.ADD_VALUE));
                 var scale = p.getAttribute(Attributes.SCALE);
                 if (scale != null) scale.addTransientModifier(new AttributeModifier(SCALE_ID,
                         lerp(GIANT_START, GIANT_FULL, g) - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
@@ -281,6 +289,13 @@ public final class TravelModes {
         if (scale != null) scale.removeModifier(SCALE_ID);
         var step = p.getAttribute(Attributes.STEP_HEIGHT);
         if (step != null) step.removeModifier(STEP_ID);
+        var steady = p.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+        if (steady != null) steady.removeModifier(STEADY_ID);
+    }
+
+    /** Damage multiplier for this mage's spells and fists: above 1 only while they are a Giant. */
+    public static float giantPower(ServerPlayer p) {
+        return isActive(p, Kind.GIANT) ? (float) (1 + lerp(GIANT_POWER_START, GIANT_POWER_FULL, growth(p))) : 1f;
     }
 
     /**
