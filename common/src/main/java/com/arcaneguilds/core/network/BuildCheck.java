@@ -7,8 +7,8 @@ package com.arcaneguilds.core.network;
 public final class BuildCheck {
     private BuildCheck() {}
 
-    /** Bump whenever a payload changes shape or meaning. 9 = adds the hello payload (0.8.3); 10 = Phase 2 steps 2.0-2.3 payloads: shots, clashes, power/progression catalog, rank sync (0.8.6); 11 = steps 2.4-2.12: stats, player menu, loadouts, Arsenal, form loadouts, full forms, move levels (0.8.7); 12 = steps 2.13-2.18: item loadouts ("item" intent), travel/xp state, travel effect (0.8.8, Phase 2 complete); 13 = step 2.19: travel_tap effect and movement-form looks (0.8.9). */
-    public static final int PROTOCOL = 15;
+    /** Bump whenever a payload changes shape or meaning. 9 = adds the hello payload (0.8.3); 10 = Phase 2 steps 2.0-2.3 payloads: shots, clashes, power/progression catalog, rank sync (0.8.6); 11 = steps 2.4-2.12: stats, player menu, loadouts, Arsenal, form loadouts, full forms, move levels (0.8.7); 12 = steps 2.13-2.18: item loadouts ("item" intent), travel/xp state, travel effect (0.8.8, Phase 2 complete); 13 = step 2.19: travel_tap effect and movement-form looks (0.8.9); 16 = "travel" intent (B key), 13 new movement forms, Satan Soul rework, Dragon Slayers wave 2 (0.8.9.Beta). */
+    public static final int PROTOCOL = 16;
 
     public record Build(int protocol, String version, String loader) {
         String label() {
