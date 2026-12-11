@@ -41,6 +41,7 @@ public final class ArcaneGuilds {
                 (dispatcher, context, selection) -> {
                     ModCommands.register(dispatcher);
                     Bellwake.commands(dispatcher);
+                    com.arcaneguilds.world.edolas.EdolasSpawn.commands(dispatcher);
                 });
         PlayerEvent.PLAYER_JOIN.register(CommonEvents::login);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.network.Handshake::join);
@@ -50,6 +51,7 @@ public final class ArcaneGuilds {
         LifecycleEvent.SERVER_STOPPED.register(server -> {
             com.arcaneguilds.core.config.ServerSettings.reset();
             com.arcaneguilds.core.network.Handshake.clear();
+            com.arcaneguilds.world.edolas.EdolasSpawn.reset();
             Casting.reset();
             com.arcaneguilds.magic.progress.Progression.reset();
             com.arcaneguilds.magic.progress.PersonalBests.reset();
@@ -62,9 +64,11 @@ public final class ArcaneGuilds {
                     PracticeArena.leave(p);
                     Casting.clear(p);
                     Requests.forget(p.getUUID());
+                    com.arcaneguilds.world.edolas.EdolasSpawn.quit(p);
                 });
         PlayerEvent.PLAYER_RESPAWN.register(
                 (p, end, reason) -> {
+                    com.arcaneguilds.world.edolas.EdolasSpawn.respawned(p, end);
                     PracticeArena.leave(p);
                     Power.syncAttributes(p);
                     ModNetwork.sync(p);
@@ -89,6 +93,11 @@ public final class ArcaneGuilds {
         TickEvent.SERVER_POST.register(PracticeArena::tick);
         TickEvent.SERVER_POST.register(DefenseRequests::tick);
         TickEvent.SERVER_POST.register(Bellwake::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.EdolasSpawn::tick);
+        EntityEvent.LIVING_HURT.register((entity, source, amount) -> {
+            com.arcaneguilds.world.edolas.EdolasSpawn.hurt(entity, source);
+            return dev.architectury.event.EventResult.pass();
+        });
         LifecycleEvent.SERVER_STOPPING.register(
                 server -> {
                     DefenseRequests.stop(server);
@@ -96,6 +105,7 @@ public final class ArcaneGuilds {
                 });
         EntityEvent.LIVING_DEATH.register(
                 (entity, source) -> {
+                    com.arcaneguilds.world.edolas.EdolasSpawn.died(entity);
                     if (entity instanceof ServerPlayer p) {
                         PracticeArena.stripPracticeItems(p);
                         Casting.clear(p);

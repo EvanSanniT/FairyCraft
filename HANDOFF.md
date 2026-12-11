@@ -1,22 +1,38 @@
-# HANDOFF: Edolas E1.1, dimension and worldgen data
+# HANDOFF: Edolas E1.5, getting home with `/spawn`
 
-- **Step:** E1.1 in `docs/terraforming/edolas/PLAN.md` (proposal on branch `terra/edolas-plan`, waiting for Evan's yes). Goal: an `arcaneguilds:edolas` dimension with a lime sky, a mainland and a floating-island band, and beds that don't work.
+- **Step:** E1.5 in `docs/terraforming/edolas/PLAN.md` (branch `terra/edolas-plan`). Based on `terra/edolas-e1.1-dimension`; merge E1.1 first.
 - **Last agent:** Claude, 2026-12-11
 - **Done:**
-  - `tools/worldgen/edolas_worldgen.py` generates every Edolas JSON (edit the script, not the JSON)
-  - `dimension_type/edolas.json`, `dimension/edolas.json`, `worldgen/noise_settings/edolas.json`
-  - 6 biomes: sycca_coast, royal_plains, hollow_woods, lacrima_highlands, sky_isles (y 180-300 band), fallen_isles (registered, not generated)
-  - `Edolas.java` keys; `EdolasDataTest` (JUnit); `EdolasTests` (NeoForge GameTests)
-  - Test world preset (`tools/test/fixture/.../flat.json`) lists Edolas; the generator keeps it in sync
-- **In progress:** nothing. E1.1 is ready for Evan's review.
-- **Next:**
-  1. Look-dev in a client: fly over at y 200 and tune island density (`ISLAND_BIAS`) and mainland height
-  2. E1.2 sky and moons renderer on `terra/edolas-e1.2-sky`
+  - `world/edolas/EdolasSpawn`, `/spawn` (registered beside `/port`):
+    - Works from anywhere in Edolas
+    - 5-second warm-up, cancelled by moving more than 0.5 blocks or by taking damage; the action bar counts down
+    - Blocked within 15 seconds of hurting, or being hurt by, a player or hostile mob
+    - 60-second cooldown
+    - Destination: the Overworld world spawn, on the ground
+  - Death in Edolas respawns you at the Edolas arrival point, never the Overworld bed. The teleport happens one server tick after the respawn.
+  - `world/edolas/EdolasData` (SavedData `arcaneguilds_edolas`, new file, existing saves untouched):
+    - The arrival point is the Sycca Coast nearest 0,0, standing on the mainland and never on a sky island
+    - It is found once and then saved
+    - Staff (level 2) can use `/edolas arrival` to show it and `/edolas arrival set` to move it
+  - `Edolas.contains(entity)` helper
+  - Tests: `EdolasSpawnTests` (6 NeoForge GameTests)
+- **In progress:** nothing. E1.5 is ready for Evan's review.
+- **Next:** E1.4 Anima Gate, which reuses `EdolasData` for its arrival point. It needs Evan or the hub owner to pick the gate coordinates and the minimum rank.
 - **Tests (2026-12-11):**
-  - `:common:test --tests '*EdolasDataTest*'`: 6/6 passed
-  - `:neoforge:runGameTestServer`: all 176 required tests passed, including the 3 Edolas tests
-  - `:fabric:runServer` with a default world: Edolas loads and terrain generates at 0,0; `locate biome` finds sky_isles at y 220 and royal_plains at y 64
   - `./gradlew build`: passed
-  - Not done: no client look-dev or screenshots yet
-- **Decisions and open questions:** Edolas is not on the roadmap yet. Nothing goes to `main` without Evan's yes.
-- **How to run:** `./gradlew build`, then `/execute in arcaneguilds:edolas run tp @s 0 200 0`
+  - `:neoforge:runGameTestServer`: 182/182 passed. The new ones cover:
+    - the destination from Edolas
+    - cancel on moving
+    - cancel on being hurt
+    - the combat block
+    - the cooldown
+    - respawn at the arrival point after dying in Edolas
+  - Fabric dedicated server: `/spawn` and `/edolas arrival` are registered; the arrival point resolved to -192, 80, -128
+- **Notes for the next agent:**
+  - In GameTests, after a cross-dimension `teleportTo`, call `player.hasChangedDimension()`. A fake player never confirms the move and stays immune to damage until it does.
+  - After calling `PlayerList.respawn` directly, set `back.connection.player = back`. The real packet handler does this itself.
+- **Decisions and open questions:**
+  - D5 is still open: whether `/spawn` should also work outside Edolas. For now it only answers "Use /spawn from Edolas to return to Earth Land."
+  - Respawning at the last guild hall visited waits for E2.2 halls; until then it uses the arrival point
+  - Nothing goes to `main` without Evan's yes
+- **How to run:** `/execute in arcaneguilds:edolas run tp @s 0 200 0`, then `/spawn` and stand still for 5 seconds

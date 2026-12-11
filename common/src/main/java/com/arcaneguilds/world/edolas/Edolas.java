@@ -31,4 +31,9 @@ public final class Edolas {
     private static ResourceKey<Biome> biome(String name) {
         return ResourceKey.create(Registries.BIOME, ArcaneGuilds.id(name));
     }
+
+    /** Whether an entity is in Edolas. */
+    public static boolean contains(net.minecraft.world.entity.Entity e) {
+        return e.level().dimension() == LEVEL;
+    }
 }

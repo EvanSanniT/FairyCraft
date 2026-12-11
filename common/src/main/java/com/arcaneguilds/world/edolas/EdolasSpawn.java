@@ -1,0 +1,198 @@
+package com.arcaneguilds.world.edolas;
+
+import com.mojang.brigadier.CommandDispatcher;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * E1.5: getting home. {@code /spawn} in Edolas takes you to the Overworld spawn after a 5-second
+ * warm-up (cancelled by moving or being hurt). It's blocked within 15 seconds of a fight and has a
+ * 60-second cooldown. Dying in Edolas brings you back at the Edolas arrival point, not your bed.
+ */
+public final class EdolasSpawn {
+    public static final int WARMUP_TICKS = 5 * 20, COMBAT_TICKS = 15 * 20, COOLDOWN_TICKS = 60 * 20;
+    /** How far you may drift during the warm-up (looking around is fine, walking is not). */
+    public static final double MOVE_TOLERANCE = 0.5;
+
+    private record Warmup(Vec3 from, long until) {}
+
+    private static final Map<UUID, Warmup> warmups = new HashMap<>();
+    private static final Map<UUID, Long> lastCombat = new HashMap<>(), readyAt = new HashMap<>();
+    private static final Set<UUID> diedInEdolas = new HashSet<>(), respawning = new HashSet<>();
+
+    private EdolasSpawn() {}
+
+    private static long now(MinecraftServer server) {
+        return server.overworld().getGameTime();
+    }
+
+    private static void bar(ServerPlayer p, String text) {
+        p.displayClientMessage(Component.literal(text), true);
+    }
+
+    public static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("spawn").executes(c -> spawn(c.getSource().getPlayerOrException())));
+        dispatcher.register(Commands.literal("edolas").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("arrival")
+                        .then(Commands.literal("set").executes(c -> {
+                            var p = c.getSource().getPlayerOrException();
+                            if (!Edolas.contains(p)) {
+                                p.sendSystemMessage(Component.literal("Stand in Edolas to set its arrival point."));
+                                return 0;
+                            }
+                            EdolasData.get(p.server).setArrival(p.blockPosition());
+                            p.sendSystemMessage(Component.literal("Edolas arrival point set to " + p.blockPosition().toShortString() + "."));
+                            return 1;
+                        }))
+                        .executes(c -> {
+                            var server = c.getSource().getServer();
+                            var edolas = server.getLevel(Edolas.LEVEL);
+                            if (edolas == null) return 0;
+                            var pos = EdolasData.get(server).arrival(edolas);
+                            c.getSource().sendSuccess(() -> Component.literal("Edolas arrival point: " + pos.toShortString()), false);
+                            return 1;
+                        })));
+    }
+
+    /** Why /spawn can't start right now, or null if it can. */
+    public static String refusal(ServerPlayer p) {
+        if (!Edolas.contains(p)) return "Use /spawn from Edolas to return to Earth Land.";
+        long time = now(p.server);
+        if (warmups.containsKey(p.getUUID())) return "You're already on your way.";
+        Long fought = lastCombat.get(p.getUUID());
+        if (fought != null && time - fought < COMBAT_TICKS)
+            return "You can't leave during a fight (" + secs(COMBAT_TICKS - (time - fought)) + "s).";
+        Long ready = readyAt.get(p.getUUID());
+        if (ready != null && time < ready) return "/spawn is recharging (" + secs(ready - time) + "s).";
+        return null;
+    }
+
+    private static long secs(long ticks) {
+        return (ticks + 19) / 20;
+    }
+
+    public static int spawn(ServerPlayer p) {
+        String no = refusal(p);
+        if (no != null) {
+            bar(p, no);
+            return 0;
+        }
+        warmups.put(p.getUUID(), new Warmup(p.position(), now(p.server) + WARMUP_TICKS));
+        bar(p, "Returning to Earth Land in 5s. Don't move.");
+        return 1;
+    }
+
+    public static boolean warmingUp(ServerPlayer p) {
+        return warmups.containsKey(p.getUUID());
+    }
+
+    public static void tick(MinecraftServer server) {
+        if (!respawning.isEmpty()) {
+            for (UUID id : respawning) {
+                ServerPlayer p = server.getPlayerList().getPlayer(id);
+                if (p != null && p.isAlive()) toArrival(p);
+            }
+            respawning.clear();
+        }
+        if (warmups.isEmpty()) return;
+        long time = now(server);
+        var it = warmups.entrySet().iterator();
+        while (it.hasNext()) {
+            var e = it.next();
+            ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+            Warmup w = e.getValue();
+            if (p == null || !p.isAlive() || !Edolas.contains(p)) {
+                it.remove();
+            } else if (p.position().distanceToSqr(w.from) > MOVE_TOLERANCE * MOVE_TOLERANCE) {
+                it.remove();
+                bar(p, "Return cancelled: you moved.");
+            } else if (time >= w.until) {
+                it.remove();
+                home(p);
+            } else if ((w.until - time) % 20 == 0) {
+                bar(p, "Returning to Earth Land in " + secs(w.until - time) + "s. Don't move.");
+            }
+        }
+    }
+
+    /** The Overworld world spawn, standing on the ground. */
+    public static BlockPos destination(MinecraftServer server) {
+        var overworld = server.overworld();
+        return overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, overworld.getSharedSpawnPos());
+    }
+
+    private static void home(ServerPlayer p) {
+        var to = destination(p.server);
+        p.teleportTo(p.server.overworld(), to.getX() + 0.5, to.getY(), to.getZ() + 0.5, p.getYRot(), 0);
+        readyAt.put(p.getUUID(), now(p.server) + COOLDOWN_TICKS);
+        p.sendSystemMessage(Component.literal("You're back in Earth Land."));
+    }
+
+    /** Hooked to LIVING_HURT: being hurt cancels a warm-up, and fights with players or hostiles block /spawn. */
+    public static void hurt(LivingEntity victim, DamageSource source) {
+        if (victim.level().isClientSide) return;
+        var attacker = source.getEntity();
+        if (victim instanceof ServerPlayer p) {
+            if (warmups.remove(p.getUUID()) != null) bar(p, "Return cancelled: you were hurt.");
+            if (attacker instanceof Player || attacker instanceof Enemy) lastCombat.put(p.getUUID(), now(p.server));
+        }
+        if (attacker instanceof ServerPlayer p && (victim instanceof Player || victim instanceof Enemy))
+            lastCombat.put(p.getUUID(), now(p.server));
+    }
+
+    /** Hooked to LIVING_DEATH. */
+    public static void died(LivingEntity entity) {
+        if (entity instanceof ServerPlayer p) {
+            warmups.remove(p.getUUID());
+            if (Edolas.contains(p)) diedInEdolas.add(p.getUUID());
+        }
+    }
+
+    /** Hooked to PLAYER_RESPAWN: a death in Edolas comes back at the arrival point, never the Overworld bed. */
+    public static void respawned(ServerPlayer p, boolean fromEnd) {
+        // Move them on the next server tick, once the respawn has fully finished.
+        if (!fromEnd && diedInEdolas.remove(p.getUUID())) respawning.add(p.getUUID());
+    }
+
+    private static void toArrival(ServerPlayer p) {
+        var edolas = p.server.getLevel(Edolas.LEVEL);
+        if (edolas == null) return;
+        var at = EdolasData.get(p.server).arrival(edolas);
+        p.teleportTo(edolas, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, p.getYRot(), 0);
+    }
+
+    public static void quit(ServerPlayer p) {
+        warmups.remove(p.getUUID());
+    }
+
+    public static void reset() {
+        warmups.clear();
+        lastCombat.clear();
+        readyAt.clear();
+        diedInEdolas.clear();
+        respawning.clear();
+    }
+
+    /** For GameTests: forget this player's fight and cooldown timers. */
+    public static void clearTimers(ServerPlayer p) {
+        lastCombat.remove(p.getUUID());
+        readyAt.remove(p.getUUID());
+        warmups.remove(p.getUUID());
+    }
+}
