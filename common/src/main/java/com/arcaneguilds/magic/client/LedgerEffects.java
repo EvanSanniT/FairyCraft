@@ -625,7 +625,7 @@ public final class LedgerEffects {
                     t.move);
             if (t.phase.equals("tell") && "arcaneguilds:ice_shield".equals(preset.id)
                     && owner instanceof net.minecraft.world.entity.player.Player player) {
-                var surface = IceGuard.aim(player, IceGuard.wide(age));
+                var surface = IceGuard.aim(player, IceGuard.size(age));
                 if (surface == null) continue;
                 mesh = basis(canvas, surface.center().subtract(camera), surface.normal(), t.move);
                 drawGuard(mesh, surface.radius(), true);
@@ -636,7 +636,7 @@ public final class LedgerEffects {
             if (t.phase.equals("tell")
                     && ("arcaneguilds:dark_ecriture_reflection".equals(preset.id) || "arcaneguilds:x_formation".equals(preset.id))
                     && owner instanceof net.minecraft.world.entity.player.Player player) {
-                var surface = IceGuard.aim(player, IceGuard.wide(age));
+                var surface = IceGuard.aim(player, IceGuard.size(age));
                 if (surface != null)
                     drawGuard(basis(canvas, surface.center().subtract(camera), surface.normal(), t.move),
                             surface.radius(), true);
@@ -644,7 +644,7 @@ public final class LedgerEffects {
             if (t.phase.equals("tell")
                     && groundWall(preset.id)
                     && owner instanceof net.minecraft.world.entity.player.Player player) {
-                var surface = IceGuard.aim(player, IceGuard.wide(age), true);
+                var surface = IceGuard.aim(player, IceGuard.size(age), true);
                 if (surface == null) continue;
                 Vec3 base = surface.center().add(0, -IceGuard.HEIGHT, 0);
                 mesh = basis(canvas, base.subtract(camera), surface.normal(), t.move);
@@ -751,7 +751,7 @@ public final class LedgerEffects {
         double range = preset.benchRange > 0 ? preset.benchRange : move.range();
         if ("arcaneguilds:ice_shield".equals(preset.id)) {
             var mesh = basis(canvas, feet.add(0, IceGuard.LIFT, IceGuard.REACH).subtract(camera), forward, move);
-            if (tell) drawGuard(mesh, IceGuard.halfWidth(IceGuard.wide(age)), true);
+            if (tell) drawGuard(mesh, IceGuard.halfWidth(IceGuard.size(age)), true);
             else {
                 Vec3 o = mesh.origin();
                 set(HR, mesh.right());
@@ -764,7 +764,7 @@ public final class LedgerEffects {
         }
         if (tell && groundWall(preset.id)) {
             var mesh = basis(canvas, feet.add(0, 0, com.arcaneguilds.magic.Casting.ROCK_REACH).subtract(camera), forward, move);
-            KitShapes.wallFootprint(canvas, frame(mesh, 0, 0, 0), IceGuard.halfWidth(IceGuard.wide(age)),
+            KitShapes.wallFootprint(canvas, frame(mesh, 0, 0, 0), IceGuard.halfWidth(IceGuard.size(age)),
                     Math.min(1, (elapsed + 1.0) / Math.max(1, duration)),
                     groundWallTint(preset.id));
             return;

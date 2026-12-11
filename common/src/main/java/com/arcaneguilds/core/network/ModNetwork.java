@@ -33,12 +33,16 @@ public final class ModNetwork {
 
     public record Intent(String action, String school, int revision, long sequence)
             implements CustomPacketPayload {
+        /** Longest intent action name and payload (a whole loadout of move ids fits). */
+        public static final int MAX_ACTION = 32, MAX_PAYLOAD = 1024;
         static final Type<Intent> TYPE = new Type<>(ArcaneGuilds.id("ledger_intent"));
         static final StreamCodec<ByteBuf, Intent> CODEC =
                 StreamCodec.composite(
-                        ByteBufCodecs.stringUtf8(12),
+                        // Evan's crash (Dec 11): "practice_loadout" and "form_loadout_set" are 16 characters and a
+                        // loadout's move ids run past 64, so the old 12/64 limits crashed the client on send.
+                        ByteBufCodecs.stringUtf8(MAX_ACTION),
                         Intent::action,
-                        ByteBufCodecs.stringUtf8(64),
+                        ByteBufCodecs.stringUtf8(MAX_PAYLOAD),
                         Intent::school,
                         ByteBufCodecs.VAR_INT,
                         Intent::revision,

@@ -11,7 +11,7 @@
   "cost": 8,
   "cooldown_ticks": 0,
   "damage": 14,
-  "range": 28,
+  "range": 24,
   "radius": 0,
   "max_targets": 1,
   "form": "arcaneguilds:satan_soul",

@@ -165,7 +165,8 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                         com.arcaneguilds.magic.client.fx.KitShapes.lizardArm(canvas, ELBOW, FIST, FRONT, age, canvas.light());
                 case "arcaneguilds:animal_soul_cat" ->
                         com.arcaneguilds.magic.client.fx.Step14Shapes.catArm(canvas, ELBOW, FIST, FRONT, age, canvas.light());
-                case "arcaneguilds:animal_soul_penguin" -> {}
+                // Evan (Dec 11): Animal Soul: Bird is wings only, never the demon's claws.
+                case "arcaneguilds:animal_soul_penguin", LedgerEffects.BIRD -> {}
                 case HARPY -> com.arcaneguilds.magic.client.fx.FullFormShapes.harpyArm(canvas, ELBOW, FIST, FRONT, age,
                         canvas.light());
                 default -> MoveShapes.demonHand(canvas, ELBOW, FIST, FRONT, age, canvas.light());
@@ -197,7 +198,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
             case "arcaneguilds:animal_soul_cat" ->
                     com.arcaneguilds.magic.client.fx.Step14Shapes.catArm(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP,
                             player.tickCount, canvas.light());
-            case "arcaneguilds:animal_soul_penguin" -> {}
+            case "arcaneguilds:animal_soul_penguin", LedgerEffects.BIRD -> {}
             case HARPY -> com.arcaneguilds.magic.client.fx.FullFormShapes.harpyArm(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP,
                     player.tickCount, canvas.light());
             default -> MoveShapes.demonHand(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP, player.tickCount, canvas.light());

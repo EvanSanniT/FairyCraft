@@ -11,7 +11,7 @@
   "cost": 10,
   "cooldown_ticks": 20,
   "damage": 14,
-  "range": 24,
+  "range": 18,
   "radius": 1.1,
   "max_targets": 6,
   "requires_item": "arcaneguilds:cana_magic_deck",

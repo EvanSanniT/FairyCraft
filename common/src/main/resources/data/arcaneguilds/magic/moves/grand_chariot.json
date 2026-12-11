@@ -11,7 +11,7 @@
   "cost": 10,
   "cooldown_ticks": 20,
   "damage": 12,
-  "range": 24,
+  "range": 12,
   "radius": 4.5,
   "max_targets": 6,
   "behavior": { "type": "arcaneguilds:delayed_burst", "delay_ticks": 16, "duration_ticks": 30, "fx_height": 7.0 },

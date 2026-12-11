@@ -11,7 +11,7 @@
   "cost": 8,
   "cooldown_ticks": 20,
   "damage": 6,
-  "range": 28,
+  "range": 24,
   "radius": 0,
   "max_targets": 1,
   "behavior": { "type": "arcaneguilds:lane", "width": 0.45, "pierce": true, "follow_up_delay": 11, "follow_up_damage": 4.0 },

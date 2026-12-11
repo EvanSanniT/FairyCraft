@@ -12,7 +12,7 @@ import java.util.Locale;
 public enum SchoolFx {
     ICE_MAKE(0xE7FAFF, 0x65DAFF, 0x1B5E8C, Sprite.FLAKE, Sprite.GLINT, Sprite.SHARD),
     WATER(0xAAFCF0, 0x3FAAFF, 0x14407A, Sprite.DROP, Sprite.GLINT, Sprite.PUFF),
-    FIRE(0xFFDD92, 0xB04BFF, 0x3A0F5C, Sprite.FLAME, Sprite.EMBER),
+    FIRE(0xFFE08A, 0xFF6A1A, 0x7A1E06, Sprite.FLAME, Sprite.EMBER), // normal fire (Evan, Dec 11); Purple Rain keeps its own purple tint
     WIND(0xE0FFAF, 0x79D995, 0x2C6B45, Sprite.STREAK, Sprite.PUFF, Sprite.GLINT),
     LIGHTNING(0xFFF09B, 0xFFD43B, 0xBCA0FF, Sprite.SPARK, Sprite.GLINT),
     EARTH(0xFFE8A0, 0xDF9650, 0x5B3A1E, Sprite.CHIP, Sprite.PUFF, Sprite.SPARK),

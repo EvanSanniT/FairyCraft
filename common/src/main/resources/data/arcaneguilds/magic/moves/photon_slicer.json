@@ -9,9 +9,9 @@
     "windup_ticks": 10
   },
   "cost": 12,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 40,
   "damage": 16,
-  "range": 24,
+  "range": 18,
   "radius": 0.8,
   "max_targets": 3,
   "form": "arcaneguilds:armor_morning_star",

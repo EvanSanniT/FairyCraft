@@ -9,9 +9,9 @@
     "windup_ticks": 6
   },
   "cost": 11,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 40,
   "damage": 15,
-  "range": 16,
+  "range": 12,
   "radius": 0,
   "max_targets": 1,
   "form": "arcaneguilds:armor_heavens_wheel",

@@ -9,17 +9,17 @@
     "windup_ticks": 6
   },
   "cost": 9,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 40,
   "damage": 12,
   "range": 18,
   "radius": 0,
   "max_targets": 1,
-  "behavior": {
+  "behavior": { "long_cooldown": true,
     "type": "arcaneguilds:blink",
     "kind": "behind",
     "behind_offset": 1.5,
     "width": 0.75,
-    "rookie_cooldown_ticks": 50,
+    "rookie_cooldown_ticks": 60,
     "rookie_damage_mult": 0.85,
     "rookie_self_slow_ticks": 10
   },

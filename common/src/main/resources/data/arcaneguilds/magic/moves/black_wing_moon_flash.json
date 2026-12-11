@@ -9,13 +9,13 @@
     "windup_ticks": 4
   },
   "cost": 9,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 30,
   "damage": 14,
-  "range": 14,
+  "range": 10,
   "radius": 0,
   "max_targets": 1,
   "requires_item": "arcaneguilds:heavens_wheel_blade",
-  "behavior": { "type": "arcaneguilds:dash", "width": 0.6, "stop_offset": 1.3 },
+  "behavior": { "long_cooldown": true, "type": "arcaneguilds:dash", "width": 0.6, "stop_offset": 1.3 },
   "fx": {
     "preset": "arcaneguilds:moon_flash",
     "seal": "sword_magic"

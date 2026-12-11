@@ -132,6 +132,23 @@ public class Step218Tests {
         h.succeed();
     }
 
+    // Evan (Dec 11): in PvP the Giant's stride must shove the player you fight too, not only mobs (magic PvP is on
+    // by default; players in your own guild are spared).
+    @GameTest(template = "empty", batch = "step218")
+    public static void giantStrideShovesAPvpFoe(GameTestHelper h) {
+        var p = mage(h, School.TITAN, 2, 1);
+        var foe = mage(h, School.FIRE, 2, 2);
+        Casting.input(p, "exit");
+        h.assertTrue(com.arcaneguilds.magic.Casting.enemy(p, foe), "Another guild's mage is a foe in PvP");
+        foe.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        TravelModes.stomp(p);
+        h.assertTrue(foe.getDeltaMovement().horizontalDistance() > 0.1, "A stride shoves the foe: " + foe.getDeltaMovement());
+        Casting.input(p, "exit");
+        Casting.clear(p);
+        Casting.clear(foe);
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "step218")
     public static void giantStrideShovesNearbyEnemies(GameTestHelper h) {
         var p = mage(h, School.TITAN, 2, 1);
@@ -158,7 +175,7 @@ public class Step218Tests {
         double run = p.getAttributeValue(Attributes.MOVEMENT_SPEED);
         // Movement forms start low and grow with level (Evan, Dec 10): +30% at Level 1, twice as fast at 100.
         h.assertTrue(Math.abs(run - walk * (1 + TravelModes.RUN_START)) < 1e-4, "Level 1 Run is +30%: " + walk + " -> " + run);
-        // Mana drains only while moving (Evan, Dec 10): walk the mage 0.05 blocks a tick for 40 ticks, then stand.
+        // Mana drains the whole time the form is up (Evan, Dec 11): walk 0.05 blocks a tick for 40 ticks, then stand.
         boolean[] walking = {true};
         h.onEachTick(() -> {
             if (walking[0]) p.teleportTo(p.getX(), p.getY(), p.getZ() + 0.05);
@@ -168,10 +185,10 @@ public class Step218Tests {
             walking[0] = false;
             h.assertTrue(d.mana() < 100 - 4 - 4, "Run drains Mana each second while moving: " + d.mana());
         });
-        // One tick later the last step has been paid for; from then on standing is free.
+        // Standing still in the form keeps draining.
         h.runAfterDelay(42, () -> standing[0] = d.mana());
         h.runAfterDelay(60, () -> {
-            h.assertTrue(d.mana() >= standing[0], "Standing still in Run costs nothing: " + standing[0] + " -> " + d.mana());
+            h.assertTrue(d.mana() < standing[0] - 2, "Standing still in Run still drains: " + standing[0] + " -> " + d.mana());
             Casting.input(p, "exit");
             h.assertTrue(!TravelModes.isActive(p, TravelModes.Kind.RUN), "V again stops running");
             h.assertTrue(Math.abs(p.getAttributeValue(Attributes.MOVEMENT_SPEED) - walk) < 1e-6, "Speed back to normal");
@@ -255,6 +272,8 @@ public class Step218Tests {
         Casting.input(titan, "exit");
         Casting.input(bird, "exit");
         h.assertTrue(wind.hasEffect(MobEffects.SLOW_FALLING) && wind.hasEffect(MobEffects.JUMP), "Wind Ride lifts and floats");
+        h.assertTrue(wind.getEffect(MobEffects.JUMP).getAmplifier() >= 1,
+                "The wind carries you: Jump Boost II from Level 1 (Evan, Dec 11)");
         h.assertTrue(Math.abs(titan.getAttributeValue(Attributes.SCALE) - TravelModes.GIANT_START) < 1e-6,
                 "Level 1 Giant grows the Titan mage to 1.5x: " + titan.getAttributeValue(Attributes.SCALE));
         h.assertTrue(Wings.active(bird), "Animal Soul: Bird gives working wings");

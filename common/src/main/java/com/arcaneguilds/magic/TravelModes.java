@@ -20,7 +20,7 @@ import java.util.UUID;
  * transformation takes its movement form with V:
  * <ul>
  *   <li>held forms (High Speed run, Wind ride, Animal Soul bird wings, Titan Giant) stay up while Mana lasts and
- *       drain it each second while the mage moves (standing still is free); V again lets go;</li>
+ *       drain it every second they are up, moving or not (Evan, Dec 11); V again lets go;</li>
  *   <li>taps (Teleport blink, Lightning travel) move the mage at once for a Mana cost and a short cooldown.</li>
  * </ul>
  * Movement forms never take a spell slot, never change the loadout, never hurt anyone and never touch terrain.
@@ -117,7 +117,11 @@ public final class TravelModes {
 
     private static final Map<UUID, Mode> active = new HashMap<>();
     private static final Map<UUID, Long> ready = new HashMap<>();
-    /** Where each mage in a held form stood last tick: Mana drains only while they move (Evan, Dec 10 05:44 UTC). */
+    /**
+     * Where each mage in a held form stood last tick (Giant strides only stomp while moving). Evan (Dec 11):
+     * held forms drain Mana the whole time they are up, standing still too, so a mage must choose when to
+     * use one rather than keep it on all the time (this replaces "only while moving", Dec 10).
+     */
     private static final Map<UUID, Vec3> lastPos = new HashMap<>();
     /** Moving means more than this many blocks a tick (about a slow walk is 0.1). */
     public static final double MOVE_EPSILON = 0.02;
@@ -203,7 +207,7 @@ public final class TravelModes {
         Vec3 last = lastPos.put(p.getUUID(), p.position());
         boolean moving = last != null && p.position().distanceToSqr(last) > MOVE_EPSILON * MOVE_EPSILON;
         if (!d.hasChosen() || !m.equals(modeFor(d.schoolId()))
-                || moving && !d.drain(m.drain(growth(p)) / 20f, time)) {
+                || !d.drain(m.drain(growth(p)) / 20f, time)) {
             end(p, true);
             if (d.hasChosen()) Casting.hintPublic(p, "Out of Mana: " + m.title() + " ends.");
             return;
@@ -251,9 +255,12 @@ public final class TravelModes {
         ready.remove(p.getUUID());
     }
 
-    /** Wind Ride's Jump Boost: I until halfway to Level 100, then II. */
+    /**
+     * Wind Ride's Jump Boost: II until halfway to Level 100, then III. Evan (Dec 11): the wind carries you, so it
+     * jumps a bit higher than before (was I, then II): about 2.3 blocks, then 2.9.
+     */
     static int rideJump(ServerPlayer p) {
-        return growth(p) >= 0.5 ? 1 : 0;
+        return growth(p) >= 0.5 ? 2 : 1;
     }
 
     private static void apply(ServerPlayer p, Mode m) {
