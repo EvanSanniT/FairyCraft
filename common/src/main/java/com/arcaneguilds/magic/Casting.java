@@ -682,6 +682,7 @@ public final class Casting {
 
     /** Step 2.10: enters the equipped full transformation (the V key), with the usual cost and checks. */
     public static void transform(ServerPlayer p, MagicData d) {
+        if (com.arcaneguilds.world.edolas.EdolasMagic.blocks(p)) return;
         if (!ServerSettings.schoolEnabled(d.school)) {
             hint(p, "This magic is turned off on this server.");
             return;
@@ -742,6 +743,11 @@ public final class Casting {
     }
 
     private static void startCast(ServerPlayer p, MagicData d, MoveDef m) {
+        // Edolas E1.3: no magic in Edolas without an X-Ball. Checked first, so no Mana is spent.
+        if (com.arcaneguilds.world.edolas.EdolasMagic.blocks(p)) {
+            fizzle(p, m);
+            return;
+        }
         Struggle st = activeStruggle(p);
         if (st != null && boostStruggle(p, d, m, st)) return;
 

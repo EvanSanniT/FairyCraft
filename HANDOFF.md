@@ -1,22 +1,29 @@
-# HANDOFF: Edolas E1.1, dimension and worldgen data
+# HANDOFF: Edolas E1.3, magic suppression and the X-Ball
 
-- **Step:** E1.1 in `docs/terraforming/edolas/PLAN.md` (proposal on branch `terra/edolas-plan`, waiting for Evan's yes). Goal: an `arcaneguilds:edolas` dimension with a lime sky, a mainland and a floating-island band, and beds that don't work.
+- **Step:** E1.3 in `docs/terraforming/edolas/PLAN.md` (branch `terra/edolas-plan`). Based on `terra/edolas-e1.1-dimension` (needs `Edolas.LEVEL`); merge E1.1 first.
 - **Last agent:** Claude, 2026-12-11
 - **Done:**
-  - `tools/worldgen/edolas_worldgen.py` generates every Edolas JSON (edit the script, not the JSON)
-  - `dimension_type/edolas.json`, `dimension/edolas.json`, `worldgen/noise_settings/edolas.json`
-  - 6 biomes: sycca_coast, royal_plains, hollow_woods, lacrima_highlands, sky_isles (y 180-300 band), fallen_isles (registered, not generated)
-  - `Edolas.java` keys; `EdolasDataTest` (JUnit); `EdolasTests` (NeoForge GameTests)
-  - Test world preset (`tools/test/fixture/.../flat.json`) lists Edolas; the generator keeps it in sync
-- **In progress:** nothing. E1.1 is ready for Evan's review.
-- **Next:**
-  1. Look-dev in a client: fly over at y 200 and tune island density (`ISLAND_BIAS`) and mainland height
-  2. E1.2 sky and moons renderer on `terra/edolas-e1.2-sky`
+  - `world/edolas/EdolasMagic`: the pure rule table `rule(inEdolas, xBall, dragonSlayer) -> (canCast, slayerHits)`, plus `blocks(player)` (shows the action-bar message "Your magic won't answer here.") and `slayerHit(attacker)`, which E4 uses so only slayer damage hurts the Dorma Anim
+  - Gates, all checked before any cost, so no Mana is spent:
+    - `Casting.startCast` (also fizzles the circle, so the player sees why)
+    - `Casting.transform`
+    - `TravelModes.use` (a movement mode that's already held can still be ended)
+  - X-Ball:
+    - `arcaneguilds:x_ball` item (stacks to 16, rare) and mob effect
+    - Swallowing one gives 10 minutes of the effect, then a 30-minute item cooldown
+    - A second one is refused while the first works
+    - Original 16 px item and 18 px effect art from `tools/art/edolas/make_items.py`; lang entries added
+  - Tests: `EdolasMagicTest` (JUnit, rule table) and `EdolasMagicTests` (5 NeoForge GameTests)
+- **In progress:** nothing. E1.3 is ready for Evan's review.
+- **Next:** E1.4 Anima Gate (`terra/edolas-e1.4-gate`)
 - **Tests (2026-12-11):**
-  - `:common:test --tests '*EdolasDataTest*'`: 6/6 passed
-  - `:neoforge:runGameTestServer`: all 176 required tests passed, including the 3 Edolas tests
-  - `:fabric:runServer` with a default world: Edolas loads and terrain generates at 0,0; `locate biome` finds sky_isles at y 220 and royal_plains at y 64
+  - `:common:test --tests '*EdolasMagicTest*'`: 2/2 passed
   - `./gradlew build`: passed
-  - Not done: no client look-dev or screenshots yet
-- **Decisions and open questions:** Edolas is not on the roadmap yet. Nothing goes to `main` without Evan's yes.
-- **How to run:** `./gradlew build`, then `/execute in arcaneguilds:edolas run tp @s 0 200 0`
+  - `:neoforge:runGameTestServer`: 181/181 passed. The new ones: a cast works in the Overworld, fails in Edolas without an X-Ball (no Mana spent), and works with one; one X-Ball at a time; Dragon Slayer hits stay slayer damage.
+  - Fabric dedicated server: the X-Ball effect and item register and resolve by name
+- **Open issues:**
+  - The X-Ball cooldown uses vanilla item cooldowns, which reset when the player relogs. If that matters, store it in `MagicData` (a save-format change, so it needs Evan's call).
+  - A form or movement mode that is already active when the player arrives in Edolas isn't ended. The Gate (E1.4) can end them on the way in.
+  - There's no way to get X-Balls in survival yet (creative tab or `/give` only). The E2 economy adds them to traders.
+- **Decisions and open questions:** D4 in PLAN.md (all magic off, X-Balls restore it) is implemented as recommended; Evan hasn't confirmed it yet. Nothing goes to `main` without Evan's yes.
+- **How to run:** `/execute in arcaneguilds:edolas run tp @s 0 200 0`, try casting, then `/give @s arcaneguilds:x_ball` and use it
