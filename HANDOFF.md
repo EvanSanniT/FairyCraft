@@ -8,7 +8,7 @@
 - **Exit-gate results (2026-12-11):**
   - [x] **Both loaders build and run:**
     - `./gradlew build` ✓
-    - NeoForge GameTests 196/196 ✓
+    - NeoForge GameTests 196/196 ✓ (rerun after the fix)
     - Fabric and NeoForge clients enter Edolas headless with no errors from the mod; sky cost 0.042 / 0.037 ms
   - [x] **0.8.x save loads:**
     - The world came from running `main` (0.8.9) GameTests: 7 guilds, 251 players with mod data across 26 schools, Bellwake halls
@@ -21,7 +21,16 @@
     - 20.00 TPS while terrain generated for 60 s
     - 20.00 TPS steady at 1.2 mspt, with 3,681 Edolas chunks loaded
     - Caveat: the test players stand still and have no client, so this is a best case. Real players walking (constant generation) and future E3 mobs will cost more. Repeat it on the real server.
-  - [ ] **Hands-on playthrough in a client** (enter through the ring, explore, `/spawn` home, die and respawn): every piece has GameTests, but nobody has played it by hand yet
+  - [x] **Scripted playthrough in a real client, both loaders** (`-Dfairycraft.benchEdolasOnly=true` on `runBenchClient`, after the sky shots):
+    1. `/edolas gate set` builds the ring around the player, who walks through into Edolas (the EDOLAS title and first-visit warning show)
+    2. The player stands at the arrival point
+    3. `/spawn` takes them home
+    4. They die in Edolas and respawn in Edolas
+    - Fabric and NeoForge: 4/4 PASS (`journey.txt`)
+    - Contact sheets: `docs/terraforming/edolas/media/e1-exit-journey-fabric.jpg`, `e1-exit-journey-neoforge.jpg`
+    - The bench player is an operator, so it passes the gate as staff. Non-staff entry rules are covered by `AnimaGateTests`.
+  - [x] Fix found during the playthrough: the `/spawn` countdown lingered on the action bar after arriving home. Fixed here and cherry-picked to `terra/edolas-e1.5-spawn`.
+  - [ ] A person playing it by hand: nobody has yet
   - [ ] Report to Evan
 - **Not checked:** loading a 0.8.x save on Fabric. The test world was made on NeoForge, and Fabric stores player data differently.
 - **Decisions still open for Evan:** gate placement in the Fiore Hub, gate level (20 is a placeholder), D5 (`/spawn` outside Edolas)

@@ -41,6 +41,9 @@ final class AutoBench {
     private static final float[][] SKY_VIEWS = {{-90, -30}, {0, -30}, {90, -30}, {180, -30}, {0, -89}};
     private static final String[] SKY_VIEW_NAMES = {"east", "south", "west", "north", "up"};
     private static int skyStep, skyWait = -1;
+    // E1 exit gate: a scripted playthrough (gate in, /spawn home, die in Edolas and respawn there).
+    private static int journeyStep = -1, journeyWait;
+    private static final StringBuilder journeyLog = new StringBuilder();
 
     private enum Stage { TITLE, LOADING, SETTLE, RUN, DONE }
 
@@ -421,14 +424,18 @@ final class AutoBench {
                     com.arcaneguilds.world.edolas.client.EdolasSky.averageMillis(),
                     com.arcaneguilds.world.edolas.client.EdolasSky.frames() > 0
                             && com.arcaneguilds.world.edolas.client.EdolasSky.averageMillis() <= .5 ? "PASS" : "FAIL");
-            log("skycost " + report);
-            try {
-                Files.createDirectories(root());
-                Files.writeString(root().resolve("skycost.txt"), report + "\n");
-            } catch (java.io.IOException e) {
-                log("could not write skycost.txt: " + e);
+            if (journeyStep < 0) {
+                log("skycost " + report);
+                try {
+                    Files.createDirectories(root());
+                    Files.writeString(root().resolve("skycost.txt"), report + "\n");
+                } catch (java.io.IOException e) {
+                    log("could not write skycost.txt: " + e);
+                }
+                journeyStep = 0;
+                journeyWait = 0;
             }
-            finish(mc);
+            runJourney(mc);
             return;
         }
         var time = SKY_TIMES[skyStep / SKY_VIEWS.length];
@@ -462,6 +469,104 @@ final class AutoBench {
         }
         skyStep++;
         skyWait = -1;
+    }
+
+    private static boolean inEdolas(Minecraft mc) {
+        return mc.level != null && mc.level.dimension() == com.arcaneguilds.world.edolas.Edolas.LEVEL;
+    }
+
+    private static void journeyShot(Minecraft mc, String name, boolean ok, String what) {
+        journeyLog.append(name).append(' ').append(ok ? "PASS" : "FAIL").append(' ').append(what).append('\n');
+        log("journey " + name + " " + (ok ? "PASS" : "FAIL") + " " + what);
+        Path dir = root().resolve("edolas-journey");
+        try (var image = net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+            Files.createDirectories(dir);
+            image.writeToFile(dir.resolve(name + ".png").toFile());
+        } catch (java.io.IOException e) {
+            log("could not save " + name + ": " + e);
+        }
+    }
+
+    /** Waits up to {@code limit} ticks for a condition; returns true once it holds, or once time runs out. */
+    private static boolean waited(boolean condition, int limit) {
+        return condition || ++journeyWait > limit;
+    }
+
+    private static void runJourney(Minecraft mc) {
+        if (mc.player == null) return;
+        switch (journeyStep) {
+            case 0 -> { // Out of Edolas, survival, standing in the Overworld; build the gate around the player.
+                mc.options.hideGui = false;
+                locked = false;
+                server(mc, "gamemode survival @a");
+                server(mc, "gamerule doImmediateRespawn true");
+                server(mc, "time set 6000");
+                server(mc, "execute in minecraft:overworld run tp @a 8.5 -60 8.5 0 0");
+                journeyStep = 1;
+                journeyWait = 0;
+            }
+            case 1 -> {
+                if (++journeyWait < 40) return;
+                server(mc, "execute as @a at @s run edolas gate set");
+                journeyStep = 2;
+                journeyWait = 0;
+            }
+            case 2 -> { // The player stands in the ring's opening; the gate should take them.
+                if (!waited(inEdolas(mc), 400)) return;
+                journeyStep = 3;
+                journeyWait = 0;
+            }
+            case 3 -> {
+                if (++journeyWait < 30) return;
+                journeyShot(mc, "1-arrival", inEdolas(mc), "walked through the Anima Gate into Edolas");
+                journeyStep = 4;
+                journeyWait = 0;
+            }
+            case 4 -> {
+                if (++journeyWait < 80) return;
+                journeyShot(mc, "2-edolas", inEdolas(mc), "standing at the arrival point");
+                mc.player.connection.sendCommand("spawn");
+                journeyStep = 5;
+                journeyWait = 0;
+            }
+            case 5 -> {
+                if (!waited(mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD, 300)) return;
+                journeyStep = 6;
+                journeyWait = 0;
+            }
+            case 6 -> {
+                if (++journeyWait < 30) return;
+                journeyShot(mc, "3-home", mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD, "/spawn took the player home");
+                server(mc, "execute in arcaneguilds:edolas run tp @a 0.5 200 0.5");
+                journeyStep = 7;
+                journeyWait = 0;
+            }
+            case 7 -> {
+                if (!waited(inEdolas(mc), 300)) return;
+                if (++journeyWait < 40) return;
+                server(mc, "kill @a");
+                journeyStep = 8;
+                journeyWait = 0;
+            }
+            case 8 -> {
+                if (++journeyWait < 20) return;
+                if (mc.player.isDeadOrDying()) mc.player.respawn();
+                journeyStep = 9;
+                journeyWait = 0;
+            }
+            case 9 -> {
+                if (++journeyWait < 60) return;
+                journeyShot(mc, "4-respawn", inEdolas(mc) && mc.player.isAlive(), "died in Edolas and came back in Edolas");
+                try {
+                    Files.createDirectories(root());
+                    Files.writeString(root().resolve("journey.txt"), journeyLog.toString());
+                } catch (java.io.IOException e) {
+                    log("could not write journey.txt: " + e);
+                }
+                finish(mc);
+            }
+            default -> finish(mc);
+        }
     }
 
     private static void runLedger(Minecraft mc) {
