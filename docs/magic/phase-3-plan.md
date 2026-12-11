@@ -228,6 +228,15 @@ Rare+ counts (R3 splits) and their own spells (2/3/4 each). Existing entries cou
 - **Model (Evan's Codex):** GPT-6.2 Astra.
 - U key (`key("unison", 85)`). Both players must be in the same guild (`guild/GuildData`) or the same scoreboard team (no new party system), aim within 6 blocks of each other's target point and press U within 30 ticks. Costs `cost_each` from both, cooldown 1200 ticks. Data: R4 raids. Callout with both names. **Raid collection (Evan picked):** Records tab section listing every raid in `raids/`; found ones show name, partner school and first-found date, unfound ones show a silhouette and "???" (the generic raid is not listed). Saved in `MagicData.Records` as a list of raid ids (add the field in 3.1 with the other schema 9 fields).
 
+### 3.12b Playtest follow-ups (Evan, Dec 11)
+- **Model (Evan's Codex):** GPT-6.2 Sol (Medium). Evan placed this later in Phase 3 (after 3.12, before the 3.13 balance pass).
+- **Branch:** `magic/playtest-dec11-part2` already holds `HANDOFF.md` with the code map for each item. Merge main into it first. Part 1 of the playtest list shipped in PR 94.
+- **Iron Hide plates:** 5 iron plates circle the beast for 3 s; each hit taken removes one plate (and is blocked).
+- **Requip partial forms (canon armours):** one that grants its own spells like Animal Soul (Black Wing Armor) and one that works like a movement form with effects imbued (Flight Armor: speed while worn, drains Mana).
+- **Dark Écriture: Darkness** full form (Freed), and a **Heavenly Body** form (no canon form: Claude proposes an original name for Evan's OK first).
+- **Bug:** the full Beast Soul still shows after you leave it (find what lingers: body look, scale, HUD, bar).
+- **Movement spells (Evan picked: own dodge key, outside the 4 slots):** 2 per school, a rookie one (short dash in the school's style, low Mana, about 1.5 s cooldown, brief shot pass-through) and one at rank C (school-specific). Claude posts the 44 names for Evan's OK before this step starts.
+
 ### 3.13 Balance pass
 - **Model (Evan's Codex):** GPT-6.2 Sol (Medium).
 - Run `/fc balance report`, bring every move inside its band (the 3.0 warning becomes a failure), keep "nerfed moves regain power with move level" (step 2.16). Playtest checklist for Evan and Brad.
