@@ -330,3 +330,9 @@ if __name__ == "__main__":
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(make(), indent=2) + "\n")
         print("wrote", path.relative_to(ROOT.parents[5]))
+    # The GameTest world uses a flat preset that lists its dimensions, so Edolas must be in it too.
+    preset = ROOT.parents[5] / "tools/test/fixture/data/minecraft/worldgen/world_preset/flat.json"
+    data = json.loads(preset.read_text())
+    data["dimensions"][f"{NS}:edolas"] = dimension()
+    preset.write_text(json.dumps(data))
+    print("wrote", preset.relative_to(ROOT.parents[5]))
