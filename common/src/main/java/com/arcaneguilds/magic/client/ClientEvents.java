@@ -330,7 +330,12 @@ public final class ClientEvents {
         // box keeps rank, HP and Jewel only.
         // Step 2.15 (Evan: "the side panel goes past the HUD"): the box measures every line it draws, never
         // grows past a third of the screen, trims what still doesn't fit, and grows down for a wrapped line.
-        String bottomLine = trial ? trialHint
+        // Evan (Dec 10): "the side panel has too much info, only show what is necessary". A bound mage outside
+        // practice sees the title, rank + XP and HP only: the picked spell and its keys are on the spell bar, and
+        // Jewel and cooldowns live in the K menu and on the slots. An unbound mage still gets "Open Ledger", and
+        // practice keeps its DPS readout and the way out.
+        boolean lean = !trial && school != null;
+        String bottomLine = lean ? "" : trial ? trialHint
                 : cd > 0 && !(school == School.DEMON && inSatanSoul) && fullForm == null
                         ? "Recovering " + ((cd + 19) / 20) + "s" : "";
         boolean tryRow = trial && schoolTrial();
@@ -342,22 +347,24 @@ public final class ClientEvents {
         int lvlW = 12 + f.width(rankBadge);
         // Step 2.18 (Evan, Dec 10: "we don't want it to take up the whole screen"): a fifth of the screen at most,
         // short lines, and Jewel sits on the rank row instead of its own line outside practice.
-        int maxW = Math.max(96, Math.min(150, g.guiWidth() / 5));
+        // A little wider than step 2.18's fifth of the screen (Evan, Dec 10), now that it holds less.
+        int maxW = Math.max(110, Math.min(170, g.guiWidth() / 4));
         boolean jewelRow = !trial;
-        String jewelShort = jewelRow ? s.getInt("jewel") + " J" : "";
+        String jewelShort = "";
         int want = Math.max(f.width(titleComp), Math.max(lvlW, tryRowW));
         want = Math.max(want, Math.max(f.width(hpText), Math.max(jewelRow ? 0 : f.width(jewelText), f.width(bottomLine))));
-        want = Math.max(want, f.width(oneLine) <= maxW - 12 ? f.width(oneLine) : Math.max(f.width(action), f.width(hints)));
-        int w = Math.clamp(want + 12, 96, maxW);
+        if (!lean)
+            want = Math.max(want, f.width(oneLine) <= maxW - 12 ? f.width(oneLine) : Math.max(f.width(action), f.width(hints)));
+        int w = Math.clamp(want + 12, 110, maxW);
         int inner = w - 12;
-        boolean splitHints = !hints.isEmpty() && f.width(oneLine) > inner;
+        boolean splitHints = !lean && !hints.isEmpty() && f.width(oneLine) > inner;
         int x = 6, y = g.guiHeight() / 4;
         int syOff = y + 2;
         int actionY = syOff + (jewelRow ? 48 : 58);
         int hintY = splitHints ? actionY + 9 : -1;
         int bottomY = bottomLine.isEmpty() ? -1 : (splitHints ? hintY : actionY) + 9;
         int lastY = bottomY >= 0 ? bottomY : splitHints ? hintY : actionY;
-        int boxH = Math.max(jewelRow ? 69 : 79, lastY + 10 - y);
+        int boxH = lean ? syOff + 48 - y : Math.max(jewelRow ? 69 : 79, lastY + 10 - y);
         // The spell slots, cooldowns and Mana bar sit right of the hotbar (SpellHud).
         SpellHud.draw(g, school, slots, cds, totals, costs, usable, s.getFloat("mana"), s.getFloat("max"), keys,
                 allowed > 0 ? Math.max(allowed, slotCount()) : n);
@@ -415,7 +422,7 @@ public final class ClientEvents {
         g.fill(x + 6, syOff + 42, x + 6 + (int) ((w - 12) * hpRatio), syOff + 44, hpBarColor);
         if (!jewelRow)
             g.drawString(f, fit(f, jewelText, inner), x + 6, syOff + 48, trial && dps == null ? muted : 0xff7a5410, false);
-        g.drawString(f, fit(f, splitHints ? action : oneLine, inner), x + 6, actionY, ink, false);
+        if (!lean) g.drawString(f, fit(f, splitHints ? action : oneLine, inner), x + 6, actionY, ink, false);
         if (splitHints) g.drawString(f, fit(f, hints, inner), x + 6, hintY, muted, false);
         if (bottomY >= 0) g.drawString(f, fit(f, bottomLine, inner), x + 6, bottomY, muted, false);
         long popUntil = ClientPayloads.ownRankPopUntil();
