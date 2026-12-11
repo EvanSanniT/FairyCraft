@@ -240,7 +240,7 @@ public final class Step33Shapes {
             // breath also shines at night. Every other puff keeps it cheap; none on low settings.
             if (!low && i % 2 == 0) {
                 POSE.origin(PUFF_CENTER[0], PUFF_CENTER[1], PUFF_CENTER[2]).scale(size * (iron ? .5 : .62));
-                glow(BALL, alpha * (iron ? .12f : .2f), tinted ? tint : palette[iron ? 4 : 3], out);
+                glow(BALL, alpha * (iron ? .12f : .2f), palette == null ? tint : palette[iron ? 4 : 3], out);
             }
         }
 
@@ -249,7 +249,7 @@ public final class Step33Shapes {
         if (phase < 7.5) {
             float ringFade = (float) Math.clamp((7.5 - phase) / 1.5, 0, 1);
             double open = Math.min(1, phase / 2.5);
-            int ringRgb = tinted ? tint : palette[4];
+            int ringRgb = palette == null ? tint : palette[4];
             fr.at(0, -MOUTH_DROP, MOUTH_Z + .08, A);
             fr.dir(0, 0, 1, D);
             POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(age * .2).scale(.28 + .3 * open);

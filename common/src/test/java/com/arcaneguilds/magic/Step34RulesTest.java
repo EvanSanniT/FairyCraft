@@ -47,7 +47,7 @@ class Step34RulesTest {
         var catalog = MagicKits.bundled();
         var bands = BalanceBands.bundled();
         var rows = BalanceReport.rows(catalog, bands).stream()
-                .filter(row -> WAVE.containsValue(School.find(row.school()))).toList();
+                .filter(row -> WAVE.values().stream().anyMatch(school -> school.id.equals(row.school()))).toList();
         assertEquals(12, rows.size());
         for (var row : rows) {
             assertTrue(row.tier().equals("lost_starter") || row.tier().equals("lost_pool"));

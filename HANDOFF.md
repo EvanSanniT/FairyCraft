@@ -3,7 +3,7 @@
 
 **Last agent:** Codex, 2026-12-11.
 
-**Done:** Branch setup and plan at `965d9de`, from main `30028af`. This checkpoint enables all three Lost-only kits and adds their twelve moves, original FX built from wave 1 and other shared presets, language keys, rules tests, and twelve GameTests. White Claw's mark applies a 15% damage bonus for its caster for 80 ticks. Poison uses vanilla Poison I. Shadow Step reuses the safe forward blink with ally swapping disabled. Existing teacher paths and lacrima sources serve the three kits.
+**Done:** Branch setup and plan at `965d9de`, from main `30028af`. Checkpoint `6537998` enables all three Lost-only kits and adds their twelve moves, original FX built from wave 1 and other shared presets, language keys, rules tests, and twelve GameTests. White Claw's mark gives its caster +15% damage for 80 ticks. Poison uses vanilla Poison I. Shadow Step reuses the safe forward blink with ally swapping disabled. Existing teacher paths and lacrima sources serve the three kits. The current checkpoint fixes stale palette references caught by local compilation.
 
 **In progress:** First full CI validation of balance, gameplay and both screenshot benches. Workflow also publishes compact three-view day/night captures for this branch.
 
@@ -13,6 +13,6 @@
 
 **Decisions:** White Roar uses a piercing lane and a narrow mouth beam. Shadow and Poison reuse the cone Roar clash path and breath geometry. Poison Roar applies three seconds of Poison on contact. Movement forms are outside this branch.
 
-**Tests:** Build, JUnit, GameTests and both loader benches pending as of 2026-12-11.
+**Tests:** Initial local Java compile caught two stale palette references in `6537998`. Fixed here. JUnit, GameTests and both loader benches pending as of 2026-12-11.
 
 **How to run:** `./gradlew build`, `./gradlew :neoforge:runGameTestServer`, and GitHub Actions CI for the Fabric and NeoForge client benches.
