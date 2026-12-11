@@ -108,212 +108,224 @@ public final class Step33Shapes {
     }
 
     // ---- Roars ----
+    // Look pass 3 (Evan, Dec 11: "the roars still look like shit, they need to look more breathe like"). A Roar is a
+    // breath now, not a solid cone: the mouth keeps exhaling puffs for the first half of the move, each puff is born
+    // small and fast at the mouth, slows as it travels, swells, drifts and dissolves, so the stream grows out of the
+    // mouth, billows, and its tail breaks away from the mouth and blows out at the end. Each element colours and
+    // fills that stream its own way.
 
-    /** Picks the Roar by element (fire, iron, lightning; anything else draws as fire tinted). */
+    private static final double MOUTH_DROP = .22, MOUTH_Z = .55;
+    private static final double[] P = new double[3];
+    private static double puffT, puffZ, puffSize, puffA;
+
+    /**
+     * Puff {@code i} of {@code n}: false if it is not in the air at {@code age}. Otherwise sets {@link #P} (its
+     * centre), {@link #puffT} (0 at the mouth, 1 when it is gone), {@link #puffZ}, {@link #puffSize} and
+     * {@link #puffA} (its angle round the stream).
+     */
+    private static boolean puff(Frame fr, int i, int n, double range, double w, double age, double dur, double rise,
+                                double swirl, int salt) {
+        double emit = dur * .5, life = dur * .5;
+        double born = emit * (i + .8 * h(i, salt)) / n;
+        double t = (age - born) / life;
+        if (t < 0 || t >= 1) return false;
+        double ease = 1 - Math.pow(1 - t, 1.8);
+        double z = MOUTH_Z + (range - MOUTH_Z) * ease;
+        double a = h(i, salt + 1) * TAU + t * swirl;
+        double r = (.05 + (z - MOUTH_Z) * w) * Math.sqrt(h(i, salt + 2)) + .12 * t * Math.sin(age * .8 + i);
+        fr.at(Math.cos(a) * r, Math.sin(a) * r - MOUTH_DROP * (1 - ease) + rise * t * t, z, P);
+        puffT = t;
+        puffZ = z;
+        puffA = a;
+        puffSize = (.1 + (z - MOUTH_Z) * w * .62) * (.75 + .5 * h(i, salt + 3));
+        return true;
+    }
+
+    /** Opacity of a puff over its life: pops in at the mouth, thins away at the end. */
+    private static float puffAlpha(double t) {
+        return (float) (Math.min(1, t * 9) * Math.clamp((1 - t) / .3, 0, 1));
+    }
+
+    private static double durationOf(double u, double age) {
+        return u > 1e-3 ? Math.max(4, age / u) : 16;
+    }
+
+    /** Picks the Roar by element (fire, iron, lightning; anything else breathes the move's tint as fire). */
     public static void roar(FxTarget out, Frame fr, String element, double range, double halfDeg, double u, double age,
                             int tint, int light, boolean low) {
         switch (element) {
             case "iron" -> ironRoar(out, fr, range, halfDeg, u, age, light, low);
             case "lightning" -> lightningRoar(out, fr, range, halfDeg, u, age, light, low);
-            default -> fireRoar(out, fr, range, halfDeg, u, age, tint, light, low);
+            default -> fireRoar(out, fr, range, halfDeg, u, age, element.equals("fire") ? -1 : tint, light, low);
         }
     }
 
-    /** Fire Dragon's Roar: a torrent of rolling flame from the mouth. */
+    /**
+     * Fire Dragon's Roar: a gush of flame breath. Each puff cools as it goes, white-hot at the mouth, then gold,
+     * orange and red, and ends as dark smoke that rises; flame tongues stream along the outside and embers fly off.
+     * {@code tint} (or -1 for the fire palette) recolours the middle of the ramp for other elements.
+     */
     public static void fireRoar(FxTarget out, Frame fr, double range, double halfDeg, double u, double age, int tint,
                                 int light, boolean low) {
-        double front = front(range, u), tail = tail(front, u), w = Math.tan(Math.toRadians(halfDeg));
-        float fade = fade(u);
-        double flick = .9 + .1 * Math.sin(age * 1.7);
-        // The torrent's body: a white-hot core inside a gold and an orange sheath.
-        celCone(out, fr, tail, front, .15 + tail * w * .5, front * w * .62 * flick, DRAGON_FIRE, FIRE_MID, light, .6f * fade);
-        celCone(out, fr, tail, front, .2 + tail * w * .7, front * w * .9, DRAGON_FIRE, FIRE_EDGE, light, .28f * fade);
-        cone(out, fr, tail, front, .08 + tail * w * .15, front * w * .22 * flick, .55f * fade, FIRE_CORE);
-        cone(out, fr, tail, front, .12 + tail * w * .3, front * w * .42 * flick, .3f * fade, FIRE_HOT);
-        // Rolling billows that tumble forward and spiral out, hotter towards the middle.
-        int puffs = low ? 14 : 30;
-        for (int i = 0; i < puffs; i++) {
-            double k = frac(h(i, 1) + age * .085);
-            double z = tail + (front - tail) * k;
-            if (z < .3) continue;
-            double edge = .2 + .8 * h(i, 2);
-            double a = h(i, 3) * TAU + age * .22 + z * .35;
-            double r = z * w * .75 * edge;
-            fr.at(Math.cos(a) * r, Math.sin(a) * r, z, A);
-            double size = (.16 + .3 * h(i, 4)) * (.45 + z * w * .75) * (.85 + .15 * Math.sin(age * .9 + i));
-            float alpha = fade * (float) Math.min(1, (1 - k) * 3 + .2);
-            POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(size, size, size * 1.25).roll(age * .2 + i);
-            if (edge < .45) glow(BALL, alpha * .8f, FIRE_HOT, out);
-            else cel(out, BALL, DRAGON_FIRE, edge < .75 ? FIRE_MID : FIRE_EDGE, light, alpha, edge > .75);
-        }
-        // Flame licks curling off the edge: petals pointing out and forward.
-        int licks = low ? 6 : 14;
-        for (int i = 0; i < licks; i++) {
-            double k = frac(h(i, 11) + age * .07);
-            double z = tail + (front - tail) * (.25 + .75 * k);
-            double a = h(i, 12) * TAU + age * .3;
-            double r = z * w * .85;
-            fr.at(Math.cos(a) * r, Math.sin(a) * r, z, A);
-            fr.dir(Math.cos(a) * .8, Math.sin(a) * .8 + .2, 1, B);
-            double len = (.5 + .7 * h(i, 13)) * (.6 + z * w * .5) * (.8 + .2 * Math.sin(age * 1.3 + i));
-            POSE.origin(A[0], A[1], A[2]).aim(B[0], B[1], B[2]).scale(len * .7, len * .7, len * 1.4);
-            cel(out, FLAME, DRAGON_FIRE, i % 3 == 0 ? FIRE_HOT : FIRE_EDGE, light, fade * (float) (1 - k * .6), true);
-        }
-        // Embers thrown out past the flames, rising as they cool.
-        int embers = low ? 8 : 20;
-        for (int i = 0; i < embers; i++) {
-            double k = frac(h(i, 21) + age * .06);
-            double z = front * (.2 + .8 * h(i, 22)) * Math.min(1, u * 3);
-            double a = h(i, 23) * TAU;
-            double r = z * w * (1 + .7 * k);
-            fr.at(Math.cos(a) * r, Math.sin(a) * r + k * 1.2, z + k * .6, A);
-            POSE.origin(A[0], A[1], A[2]).scale(.05 + .05 * (1 - k)).roll(i);
-            glow(SLAB, fade * (float) (1 - k), k < .4 ? FIRE_HOT : FIRE_MID, out);
-        }
-        // Smoke left curling at the tail as the breath ends.
-        if (u > .45) {
-            float s = (float) Math.clamp((u - .45) / .2, 0, 1) * fade;
-            int smokes = low ? 3 : 7;
-            for (int i = 0; i < smokes; i++) {
-                double k = h(i, 31);
-                double z = tail + (front - tail) * k * .7;
-                fr.at((h(i, 32) - .5) * z * w, z * w * .3 + (u - .45) * 2.2, z, A);
-                double size = (.35 + .4 * h(i, 33)) * (.6 + z * w * .5);
-                POSE.origin(A[0], A[1], A[2]).scale(size);
-                cel(out, BALL, DRAGON_FIRE, SMOKE, light, s * .55f, false);
+        double dur = durationOf(u, age), w = Math.tan(Math.toRadians(halfDeg));
+        int mid = tint < 0 ? FIRE_MID : tint, edge = tint < 0 ? FIRE_EDGE : Materials.darken(tint, .7f);
+        int n = low ? 34 : 72;
+        for (int i = 0; i < n; i++) {
+            if (!puff(fr, i, n, range, w, age, dur, .9, 1.2, 1)) continue;
+            double t = puffT, size = puffSize;
+            float alpha = puffAlpha(t);
+            double stretch = 1 + (1 - t) * 1.4;
+            if (t > .78) {
+                // Smoke: swells, darkens and rises once the flame burns out.
+                double k = (t - .78) / .22;
+                size *= 1 + k * .9;
+                POSE.origin(P[0], P[1] + k * .4, P[2]).scale(size).roll(i);
+                cel(out, BALL, DRAGON_FIRE, Materials.darken(SMOKE, (float) (1 - k * .3)), light, alpha * .6f, false);
+                continue;
             }
+            POSE.origin(P[0], P[1], P[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(size, size, size * stretch).roll(age * .3 + i);
+            if (t < .14) glow(BALL, alpha, FIRE_CORE, out);
+            else if (t < .34) {
+                glow(BALL, alpha * .75f, FIRE_HOT, out);
+                POSE.scale(size * .8, size * .8, size * stretch * .8);
+                cel(out, BALL, DRAGON_FIRE, FIRE_HOT, light, alpha * .7f, false);
+            } else cel(out, BALL, DRAGON_FIRE, t < .58 ? mid : edge, light, alpha * .85f, t < .7 && i % 2 == 0);
         }
-        // Flash at the mouth and a heat ring at the front.
-        fr.at(0, 0, .25, A);
-        POSE.origin(A[0], A[1], A[2]).scale(.45 * (1 - u * .7));
-        glow(BALL, .7f * fade, FIRE_CORE, out);
-        fr.at(0, 0, front, A);
-        POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(front * w * .85);
-        glow(RING, .6f * fade, FIRE_HOT, out);
+        // Flame tongues licking along the outside of the stream, pointing the way it blows.
+        int tongues = low ? 10 : 24;
+        for (int i = 0; i < tongues; i++) {
+            if (!puff(fr, i, tongues, range, w * 1.1, age, dur, .7, 1.6, 21)) continue;
+            double t = puffT;
+            if (t < .12 || t > .8) continue;
+            fr.dir(Math.cos(puffA) * .35, Math.sin(puffA) * .35 + .15, 1, B);
+            double len = (.5 + .6 * h(i, 25)) * (.5 + (puffZ - MOUTH_Z) * w * .7) * (.8 + .2 * Math.sin(age * 1.6 + i));
+            POSE.origin(P[0], P[1], P[2]).aim(B[0], B[1], B[2]).scale(len * .45, len * .45, len * 1.6);
+            cel(out, FLAME, DRAGON_FIRE, t < .4 ? FIRE_HOT : i % 2 == 0 ? mid : edge, light, puffAlpha(t), true);
+        }
+        // Embers spat out of the breath, rising as they cool.
+        int embers = low ? 8 : 22;
+        for (int i = 0; i < embers; i++) {
+            if (!puff(fr, i, embers, range * 1.1, w * 1.5, age, dur, 1.6, 0, 41)) continue;
+            double t = puffT;
+            POSE.origin(P[0], P[1], P[2]).scale(.05 + .05 * (1 - t)).roll(age * .5 + i);
+            glow(SLAB, puffAlpha(t), t < .5 ? FIRE_HOT : mid, out);
+        }
+        mouthFlash(out, fr, u, FIRE_CORE, FIRE_HOT);
     }
 
-    /** Iron Dragon's Roar: a spinning gale full of iron shards. */
+    /**
+     * Iron Dragon's Roar: a grinding gale of breath, steel-grey and spinning, that carries iron shards and blades
+     * along with it and throws sparks where they scrape.
+     */
     public static void ironRoar(FxTarget out, Frame fr, double range, double halfDeg, double u, double age, int light,
                                 boolean low) {
-        double front = front(range, u), tail = tail(front, u), w = Math.tan(Math.toRadians(halfDeg));
-        float fade = fade(u);
-        // The gale itself: pale grey air spiralling round a dark core.
-        celCone(out, fr, tail, front, .1 + tail * w * .3, front * w * .5, Materials.IRON, 0x7F8698, light, .38f * fade);
-        celCone(out, fr, tail, front, .14 + tail * w * .7, front * w * .95, Materials.IRON, 0xB8BFCE, light, .16f * fade);
-        for (int k = 0; k < 4; k++) {
-            double z = tail + (front - tail) * frac(k / 4.0 + age * .1);
-            double r = Math.max(.15, z * w * .9);
-            fr.at(0, 0, z, A);
-            fr.dir(.25 * Math.sin(age * .4 + k), .25 * Math.cos(age * .4 + k), 1, B);
-            POSE.origin(A[0], A[1], A[2]).aim(B[0], B[1], B[2]).scale(r).roll(age * .6 + k);
-            cel(out, THIN_RING, Materials.IRON, 0xC9CEDC, light, .6f * fade, false);
+        double dur = durationOf(u, age), w = Math.tan(Math.toRadians(halfDeg));
+        int n = low ? 30 : 64;
+        for (int i = 0; i < n; i++) {
+            if (!puff(fr, i, n, range, w, age, dur, .15, 4.5, 51)) continue;
+            double t = puffT, size = puffSize * (1 + t * .35);
+            POSE.origin(P[0], P[1], P[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(size, size, size * (1 + (1 - t)))
+                    .roll(age * .5 + i);
+            int lit = t < .2 ? 0xE9EDF4 : i % 3 == 0 ? 0x5E6373 : i % 3 == 1 ? 0x8C93A5 : 0xB4BBCA;
+            cel(out, BALL, Materials.IRON, lit, light, puffAlpha(t) * (t < .2 ? .7f : .5f), t > .25 && t < .7 && i % 3 == 0);
         }
-        // Iron shards and blades whirled in the vortex, tumbling as they fly.
-        int shards = low ? 16 : 36;
+        // Iron shards and blades carried in the gale, tumbling as they spin round it.
+        int shards = low ? 14 : 34;
         for (int i = 0; i < shards; i++) {
-            double k = frac(h(i, 41) + age * .11);
-            double z = tail + (front - tail) * k;
-            if (z < .4) continue;
-            double a = h(i, 42) * TAU + age * .55 + z * .9;
-            double r = z * w * (.25 + .7 * h(i, 43));
-            fr.at(Math.cos(a) * r, Math.sin(a) * r, z, A);
-            fr.dir(-Math.sin(a), Math.cos(a), .9, B);
-            double len = (.3 + .45 * h(i, 44)) * (.6 + z * w * .45);
-            POSE.origin(A[0], A[1], A[2]).aim(B[0], B[1], B[2]).scale(len * .9, len * .9, len).roll(age * .7 + i * 1.3);
+            if (!puff(fr, i, shards, range, w * .9, age, dur, 0, 5.5, 61)) continue;
+            double t = puffT;
+            if (t < .08) continue;
+            fr.dir(-Math.sin(puffA), Math.cos(puffA), 1.2, B);
+            double len = (.28 + .4 * h(i, 65)) * (.6 + (puffZ - MOUTH_Z) * w * .4);
+            POSE.origin(P[0], P[1], P[2]).aim(B[0], B[1], B[2]).scale(len * .9, len * .9, len).roll(age * .8 + i * 1.3);
             int lit = i % 4 == 0 ? 0xE6ECF4 : i % 4 == 1 ? 0x6D7183 : Materials.IRON.lit();
-            cel(out, i % 3 == 0 ? BLADE : SHARD, Materials.IRON, lit, light, fade * (float) Math.min(1, (1 - k) * 4), true);
+            cel(out, i % 3 == 0 ? BLADE : SHARD, Materials.IRON, lit, light, puffAlpha(t), true);
         }
-        // Sparks where iron grinds on iron: short hot streaks.
-        int sparks = low ? 5 : 12;
+        // Sparks where iron grinds on iron, re-struck every other tick.
+        int sparks = low ? 6 : 14;
         long beat = (long) (age / 2);
         for (int i = 0; i < sparks; i++) {
-            double z = tail + (front - tail) * h(beat * 31 + i, 51);
+            if (!puff(fr, (int) ((beat * 7 + i) % 64), 64, range, w * .8, age, dur, 0, 4.5, 51)) continue;
             double a = h(beat * 31 + i, 52) * TAU;
-            double r = z * w * .7 * h(beat * 31 + i, 53);
-            fr.at(Math.cos(a) * r, Math.sin(a) * r, z, A);
-            fr.at(Math.cos(a + .5) * r * 1.15, Math.sin(a + .5) * r * 1.15, z + .35, B);
-            bar(out, A, B, .04, fade, i % 2 == 0 ? SPARK : 0xFFFFFF);
+            fr.dir(Math.cos(a), Math.sin(a), .6, B);
+            System.arraycopy(P, 0, A, 0, 3);
+            for (int k = 0; k < 3; k++) C[k] = P[k] + B[k] * .35;
+            bar(out, A, C, .04, puffAlpha(puffT), i % 2 == 0 ? SPARK : 0xFFFFFF);
         }
-        // Iron flakes bursting from the mouth and a dull shock ring at the front.
-        fr.at(0, 0, .3, A);
-        POSE.origin(A[0], A[1], A[2]).scale(.4 * (1 - u * .7));
-        glow(BALL, .35f * fade, 0xDDE3EE, out);
-        fr.at(0, 0, front, A);
-        POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(front * w * .9);
-        cel(out, RING, Materials.IRON, 0x9AA3B5, light, .7f * fade, true);
+        mouthFlash(out, fr, u, 0xEEF2F8, 0xB4BBCA);
     }
 
-    /** Lightning Dragon's Roar: a white-hot beam wrapped in spiralling, forking bolts. */
+    /**
+     * Lightning Dragon's Roar: a crackling breath of lightning. Yellow-white plasma billows out of the mouth, bolts
+     * jump from billow to billow through the stream and re-strike every other tick, and short forks spit off it.
+     */
     public static void lightningRoar(FxTarget out, Frame fr, double range, double halfDeg, double u, double age,
                                      int light, boolean low) {
-        double front = front(range, u), tail = tail(front, u), w = Math.tan(Math.toRadians(halfDeg));
-        float fade = fade(u);
+        double dur = durationOf(u, age), w = Math.tan(Math.toRadians(halfDeg));
         long beat = (long) (age / 2);
-        float flicker = (float) (.75 + .25 * h(beat, 60));
+        float flicker = (float) (.8 + .2 * h(beat, 60));
         int yellow = Materials.LIGHTNING.lit(), gold = Materials.LIGHTNING.shade();
-        // The beam: a white core inside a thick yellow glow.
-        celCone(out, fr, tail, front, .12 + tail * w * .3, front * w * .42, Materials.LIGHTNING, yellow, light, .55f * fade);
-        celCone(out, fr, tail, front, .16 + tail * w * .6, front * w * .8, Materials.LIGHTNING, gold, light, .18f * fade);
-        cone(out, fr, tail, front, .06 + tail * w * .08, front * w * .12, .6f * fade * flicker, BOLT_CORE);
-        cone(out, fr, tail, front, .1 + tail * w * .2, front * w * .28, .25f * fade * flicker, yellow);
-        // Bolts spiralling round the beam, re-striking every other tick.
-        int bolts = low ? 3 : 6, segs = 9;
-        for (int b = 0; b < bolts; b++) {
-            double base = b * TAU / bolts + age * .35;
-            prevBolt(fr, base, 0, segs, tail, front, w, beat, b, A);
-            for (int s = 1; s <= segs; s++) {
-                prevBolt(fr, base, s, segs, tail, front, w, beat, b, B);
-                stroke(out, A, B, .16, yellow, light, fade);
-                System.arraycopy(B, 0, A, 0, 3);
+        int n = low ? 30 : 64;
+        int linked = 0;
+        for (int i = 0; i < n; i++) {
+            if (!puff(fr, i, n, range, w, age, dur, .1, 2.2, 71)) continue;
+            double t = puffT, size = puffSize;
+            float alpha = puffAlpha(t) * flicker;
+            POSE.origin(P[0], P[1], P[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(size, size, size * (1 + (1 - t) * 1.6))
+                    .roll(age * .4 + i);
+            if (t < .25) glow(BALL, alpha, BOLT_CORE, out);
+            else {
+                glow(BALL, alpha * .35f, yellow, out);
+                POSE.scale(size * .85, size * .85, size * (1 + (1 - t) * 1.6) * .85);
+                cel(out, BALL, Materials.LIGHTNING, t < .6 ? yellow : gold, light, alpha * .55f, false);
             }
+            // A bolt from this billow to the previous live one, jagged and re-struck with the beat.
+            if (linked > 0 && (i + beat) % (low ? 3 : 2) == 0) {
+                double mx = (P[0] + D[0]) / 2 + (h(beat * 11 + i, 72) - .5) * .7,
+                        my = (P[1] + D[1]) / 2 + (h(beat * 11 + i, 73) - .5) * .7,
+                        mz = (P[2] + D[2]) / 2 + (h(beat * 11 + i, 74) - .5) * .7;
+                C[0] = mx; C[1] = my; C[2] = mz;
+                stroke(out, D, C, .1, yellow, light, alpha);
+                stroke(out, C, P, .1, yellow, light, alpha);
+            }
+            System.arraycopy(P, 0, D, 0, 3);
+            linked++;
         }
-        // Forks jumping off the beam.
+        // Forks spitting off the outside of the breath.
         int forks = low ? 3 : 8;
         for (int f = 0; f < forks; f++) {
+            if (!puff(fr, (int) ((beat * 5 + f * 7) % n), n, range, w, age, dur, .1, 2.2, 71)) continue;
             long seed = beat * 17 + f;
-            double z = tail + (front - tail) * (.15 + .8 * h(seed, 61));
-            double a = h(seed, 62) * TAU;
-            double r0 = z * w * .3, len = .6 + 1.1 * h(seed, 63);
-            fr.at(Math.cos(a) * r0, Math.sin(a) * r0, z, A);
+            double a = puffA + (h(seed, 62) - .5);
+            double len = .6 + 1.1 * h(seed, 63);
+            System.arraycopy(P, 0, A, 0, 3);
             for (int s = 1; s <= 3; s++) {
-                double r = r0 + len * s / 3, j = (h(seed + s, 64) - .5) * .5;
-                fr.at(Math.cos(a + j) * r, Math.sin(a + j) * r, z + .25 * s, B);
-                stroke(out, A, B, .1 * (1 - s * .2), yellow, light, fade);
-                System.arraycopy(B, 0, A, 0, 3);
+                double j = (h(seed + s, 64) - .5) * .6;
+                fr.dir(Math.cos(a + j), Math.sin(a + j), .5, B);
+                for (int k = 0; k < 3; k++) C[k] = A[k] + B[k] * len / 3;
+                stroke(out, A, C, .09 * (1 - s * .2), yellow, light, puffAlpha(puffT) * flicker);
+                System.arraycopy(C, 0, A, 0, 3);
             }
         }
-        // Rings of charge racing down the beam, and crackling sparks.
-        for (int k = 0; k < 3; k++) {
-            double z = tail + (front - tail) * frac(k / 3.0 + age * .16);
-            fr.at(0, 0, z, A);
-            POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(Math.max(.2, z * w * .6));
-            cel(out, THIN_RING, Materials.LIGHTNING, yellow, light, .8f * fade, false);
-        }
+        // Loose sparks crackling round it.
         int sparks = low ? 6 : 14;
         for (int i = 0; i < sparks; i++) {
-            long seed = beat * 13 + i;
-            double z = front * h(seed, 65) * Math.min(1, u * 3);
-            double a = h(seed, 66) * TAU, r = z * w * (.6 + .6 * h(seed, 67));
-            fr.at(Math.cos(a) * r, Math.sin(a) * r, z, A);
-            POSE.origin(A[0], A[1], A[2]).scale(.06).roll(i);
-            glow(SLAB, fade, BOLT_CORE, out);
+            if (!puff(fr, (int) ((beat * 13 + i * 5) % n), n, range, w * 1.4, age, dur, .1, 2.2, 71)) continue;
+            POSE.origin(P[0] + (h(beat + i, 65) - .5), P[1] + (h(beat + i, 66) - .5), P[2]).scale(.06).roll(i);
+            glow(SLAB, puffAlpha(puffT), BOLT_CORE, out);
         }
-        fr.at(0, 0, .25, A);
-        POSE.origin(A[0], A[1], A[2]).scale(.45 * (1 - u * .6) * flicker);
-        glow(BALL, .7f * fade, BOLT_CORE, out);
-        fr.at(0, 0, front, A);
-        POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(front * w * .7);
-        cel(out, RING, Materials.LIGHTNING, yellow, light, .8f * fade, true);
+        mouthFlash(out, fr, u, BOLT_CORE, yellow);
     }
 
-    /** Point {@code s} of {@code segs} along bolt {@code b}: spiralling round the beam, jagged per strike. */
-    private static void prevBolt(Frame fr, double base, int s, int segs, double tail, double front, double w,
-                                 long beat, int b, double[] out) {
-        double k = s / (double) segs;
-        double z = tail + (front - tail) * k;
-        double a = base + k * 2.6 + (s > 0 && s < segs ? (h(beat * 7 + b * 31 + s, 68) - .5) * .9 : 0);
-        double r = Math.max(.1, z * w * (.45 + .2 * h(beat * 7 + b * 31 + s, 69)));
-        fr.at(Math.cos(a) * r, Math.sin(a) * r, z, out);
+    /** The glow at the mouth while the breath is still pouring out. */
+    private static void mouthFlash(FxTarget out, Frame fr, double u, int core, int halo) {
+        if (u > .55) return;
+        float a = (float) Math.clamp((.55 - u) / .15, 0, 1);
+        fr.at(0, -MOUTH_DROP, MOUTH_Z, A);
+        POSE.origin(A[0], A[1], A[2]).scale(.22);
+        glow(BALL, .8f * a, core, out);
+        POSE.scale(.4);
+        glow(BALL, .35f * a, halo, out);
     }
 
     // ---- Fists and the club ----
