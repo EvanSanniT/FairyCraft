@@ -26,18 +26,28 @@ import java.util.function.Consumer;
 @GameTestHolder("arcaneguilds")
 @PrefixGameTestTemplate(false)
 public class Step34Tests {
-    private static final int COMBAT_Y = 12;
     private static final School WHITE = School.WHITE_DRAGON_SLAYER;
     private static final School SHADOW = School.SHADOW_DRAGON_SLAYER;
     private static final School POISON = School.POISON_DRAGON_SLAYER;
 
     private static BlockPos at(int x, int z) {
-        return new BlockPos(x, COMBAT_Y, z);
+        return new BlockPos(x, 0, z);
     }
 
-    private static ServerPlayer mage(GameTestHelper h, School school, int x, int z) {
+    // The shared structures are only 5 blocks wide; 24-block lanes can overlap other tests in the batch.
+    private static int arenaHeight(MoveDef move) {
+        int school = switch (move.school()) {
+            case "arcaneguilds:white_dragon_slayer" -> 0;
+            case "arcaneguilds:shadow_dragon_slayer" -> 1;
+            case "arcaneguilds:poison_dragon_slayer" -> 2;
+            default -> throw new IllegalArgumentException(move.school());
+        };
+        return 12 + (school * 4 + move.slot() - 1) * 8;
+    }
+
+    private static ServerPlayer mage(GameTestHelper h, School school, int height, int x, int z) {
         var player = MagicTrainingTests.survivalPlayer(h);
-        player.moveTo(Vec3.atBottomCenterOf(h.absolutePos(at(x, z))));
+        player.moveTo(Vec3.atBottomCenterOf(h.absolutePos(at(x, z).above(height))));
         player.setNoGravity(true);
         var data = PlayerStore.INSTANCE.magic(player);
         h.assertTrue(data.bind(School.FIRE, 0), "The mage can pick its initial school");
@@ -47,8 +57,8 @@ public class Step34Tests {
         return player;
     }
 
-    private static Creeper foe(GameTestHelper h, int x, int z) {
-        var foe = h.spawnWithNoFreeWill(EntityType.CREEPER, at(x, z));
+    private static Creeper foe(GameTestHelper h, int height, int x, int z) {
+        var foe = h.spawnWithNoFreeWill(EntityType.CREEPER, at(x, z).above(height));
         foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500);
         foe.setHealth(foe.getMaxHealth());
         foe.setNoGravity(true);
@@ -72,11 +82,12 @@ public class Step34Tests {
 
     private static void attack(GameTestHelper h, School school, String id, BlockPos secondAt, boolean area,
                                int settle, Consumer<Creeper> extra) {
-        var p = mage(h, school, 1, 1);
         var m = move(h, id);
-        var first = foe(h, 1, 4);
-        var second = foe(h, secondAt.getX(), secondAt.getZ());
-        var outside = foe(h, 7, 1);
+        int height = arenaHeight(m);
+        var p = mage(h, school, height, 1, 1);
+        var first = foe(h, height, 1, 4);
+        var second = foe(h, height, secondAt.getX(), secondAt.getZ());
+        var outside = foe(h, height, 7, 1);
         float hp = p.getHealth(), firstHp = first.getHealth(), secondHp = second.getHealth(), outsideHp = outside.getHealth();
         aim(p, first.getBoundingBox().getCenter());
         long start = h.getLevel().getGameTime();
@@ -84,8 +95,8 @@ public class Step34Tests {
         h.runAfterDelay(m.windupTicks() + settle, () -> {
             h.assertTrue(first.getHealth() < firstHp, id + " hits the aimed target");
             h.assertTrue((second.getHealth() < secondHp) == area, id + " hits only its intended target set");
-            h.assertTrue(outside.getHealth() == outsideHp && p.getHealth() == hp,
-                    id + " misses distant targets and its caster");
+            h.assertTrue(outside.getHealth() == outsideHp, id + " misses the distant target, HP " + outside.getHealth());
+            h.assertTrue(p.getHealth() == hp, id + " never hurts its caster, HP " + p.getHealth());
             h.assertFalse(p.hasEffect(MobEffects.POISON) || outside.hasEffect(MobEffects.POISON),
                     id + " never poisons its caster or targets outside the cast");
             cooldown(h, p, m, start);
@@ -104,11 +115,12 @@ public class Step34Tests {
 
     @GameTest(template = "empty", batch = "step34", timeoutTicks = 120)
     public static void whiteClaw(GameTestHelper h) {
-        var p = mage(h, WHITE, 1, 1);
-        var other = mage(h, WHITE, 6, 1);
         var m = move(h, "white_dragons_claw");
-        var target = foe(h, 1, 4);
-        var witness = foe(h, 3, 4);
+        int height = arenaHeight(m);
+        var p = mage(h, WHITE, height, 1, 1);
+        var other = mage(h, WHITE, height, 6, 1);
+        var target = foe(h, height, 1, 4);
+        var witness = foe(h, height, 3, 4);
         float hp = p.getHealth(), targetHp = target.getHealth(), witnessHp = witness.getHealth();
         var casterSource = target.damageSources().indirectMagic(p, p);
         var otherSource = target.damageSources().indirectMagic(other, other);
@@ -168,12 +180,13 @@ public class Step34Tests {
 
     @GameTest(template = "empty", batch = "step34")
     public static void shadowStep(GameTestHelper h) {
-        var p = mage(h, SHADOW, 1, 1);
         var move = move(h, "shadow_step");
-        var foe = foe(h, 2, 3);
+        int height = arenaHeight(move);
+        var p = mage(h, SHADOW, height, 1, 1);
+        var foe = foe(h, height, 2, 3);
         float hp = p.getHealth(), foeHp = foe.getHealth();
         Vec3 start = p.position();
-        BlockPos obstacle = h.absolutePos(at(1, 5));
+        BlockPos obstacle = h.absolutePos(at(1, 5).above(height));
         h.getLevel().setBlockAndUpdate(obstacle, Blocks.STONE.defaultBlockState());
         h.getLevel().setBlockAndUpdate(obstacle.above(), Blocks.STONE.defaultBlockState());
         aim(p, p.getEyePosition().add(0, 0, 1));

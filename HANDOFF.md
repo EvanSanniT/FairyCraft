@@ -13,6 +13,6 @@
 
 **Decisions:** White Roar uses a piercing lane and a narrow mouth beam. Shadow and Poison reuse the cone Roar clash path and breath geometry. Poison Roar applies three seconds of Poison on contact. Movement forms are outside this branch.
 
-**Tests:** Local Java 21 compile and 225 JUnit tests passed on this visual checkpoint, including the packaged power bands, StarterBalanceSheetTest, KitRules and save persistence. GitHub Gradle build passed at `123aa7f`. GameTests and both loader benches remain pending on the current SHA as of 2026-12-11.
+**Tests:** Local Java 21 compile and 225 JUnit tests passed, including the packaged power bands, StarterBalanceSheetTest, KitRules and save persistence. GitHub Gradle build passed at `536510b`. In that run, 11/12 Wave 2 GameTests passed and Twin Fang reported an unexpected distant target or caster hit. The current test-only fix isolates each arena vertically so nearby 24-block lane attacks cannot trespass. Both client benches and the isolated tests are pending on the current SHA.
 
 **How to run:** `./gradlew build`, `./gradlew :neoforge:runGameTestServer`, and GitHub Actions CI for the Fabric and NeoForge client benches.
