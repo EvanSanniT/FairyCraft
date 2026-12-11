@@ -33,7 +33,7 @@
   - `./gradlew build`: passed. JUnit `WantedRulesTest`: 5/5.
   - `./gradlew :neoforge:runGameTestServer`: **234/234**. New: 8 Wanted tests covering who soldiers chase and standing down, offences in the city with the once-a-minute rule, a soldier seeing an illegal item (and not through a wall), fading, patrol size and the Fairy Hunter at 4 stars, arrest confiscating only illegal items, buy-back and fines at the dealer, and a soldier kill (one star, standing changes).
   - The hall-move test now keeps both sites' chunks loaded and also checks the fallback that seats a fresh barkeep.
-  - BENCH_RESULTS
+  - Bench client, NeoForge and Fabric: **20/20** each, including the new `16-royal-patrol` shot (two soldiers and a Fairy Hunter drawn with their skins, the Wanted bar at 4 stars). On Fabric the live patrol also arrived during the shot (7 soldiers drawn), so patrol spawning works there too. Picture: `docs/terraforming/edolas/media/e3.2-royal-patrol-neoforge.jpg`.
 
 # HANDOFF: Edolas E3.1 Factions and reputation (branch `terra/edolas-e3.1-factions`, on top of E2.5)
 
