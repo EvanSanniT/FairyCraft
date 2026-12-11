@@ -33,6 +33,7 @@ These rules exist so a step costs few tokens:
 | Second Origin | A spell (Arc of Time pool move "Second Origin Release"), not a universal power-up. Arc of Time, Sky Dragon and Sky God are Support. |
 | Motion sickness | Slayers riding a boat, minecart or horse get Nausea after 3 s, then take 1 damage every 3 s after 30 s. Cures (Evan, Dec 10): Troia for 30 s; any other healing spell, or drinking a Potion of Healing or Regeneration, for 15 s (temporary; Claude kept these shorter than Troia). |
 | Items | Requip 24, Guns 20, Cards 20, Celestial 12 gold + 30 silver (Common/Uncommon/Rare), souls 16 per Take Over magic. Commons and Uncommons share spells per kind; Rare 2, Epic 3, Legendary 4 own spells. |
+| Weapon Arts (Evan, Dec 10) | Requip and Guns weapons are used in combat, not only as spell keys: a drawn weapon replaces the fist, rarity scales its damage and unlocks more (finisher, slash marks, a right-click Weapon Art, a Legendary signature), weapon swaps mid-combo give a Requip Strike, guns load element ammo, weapons level 1 to 5 with use. Step 3.8b. |
 | Slayer extras (Evan picked all six, Dec 10) | (1) **Rumours:** hints that a teacher is near (2) **Full:** after eating 3 hits of their element in 10 s, a Slayer is full for 10 s and takes that element normally (3) **Server moment:** a server-wide line when someone learns a Lost Magic, and the dragon flies off as a sky streak (4) **Memento:** a cosmetic keepsake from the teacher, kept even after switching (5) **Slayer senses:** crouch to outline nearby mobs (6) **Roar clashes:** same-element Roars that meet start a clash struggle. Details in steps 3.1 to 3.3. |
 | More extras (Evan picked, Dec 10) | Power-ups leave you drained 5 s after they end (3.7); teachers train a matching-element mage faster (3.2); a Unison Raid collection in Records (3.12); a dev-mode power score on spell cards (3.0); named chain callouts per magic (3.11). Not picked: duplicate items fusing. |
 | Combos | Same-school chains and two-player Unison Raids are Phase 3. |
@@ -111,7 +112,7 @@ Dual modes use `"unlock": { "eat_magic": ["arcaneguilds:lightning_dragon_slayer"
 
 ## 4. Steps
 
-**Run order and models (Evan, Dec 10):** 3.1 → 3.2 on GPT-6.2 Astra; then 3.0 → 3.3 … 3.11 on GPT-6.2 Sol (Medium); 3.12 on Astra; 3.13 on Sol; 3.14 on Astra. 3.0 must merge before 3.3 (its band test guards new moves). 3.1 and 3.2 don't depend on 3.0.
+**Run order and models (Evan, Dec 10):** 3.1 → 3.2 on GPT-6.2 Astra; then 3.0 → 3.3 … 3.11 on GPT-6.2 Sol (Medium), except 3.8b (Weapon Arts engine) on Astra; 3.12 on Astra; 3.13 on Sol; 3.14 on Astra. 3.0 must merge before 3.3 (its band test guards new moves). 3.1 and 3.2 don't depend on 3.0.
 
 Every step: branch `magic/step-3.N-<topic>`, acceptance list below, GameTests, KitRules green, report, wait for a yes. Moves in each wave: 2 starters + 2 pool per magic (phase3-canon.md R1 S/P columns); L moves are Phase 4.
 
@@ -176,10 +177,39 @@ Calibrated against the 117 authored moves after steps 3.1 and 3.2 merged (review
 - **Model (Evan's Codex):** GPT-6.2 Sol (Medium).
 - Lightning Flame, Iron Shadow, White Shadow. Unlock when the player **is hit** by a matching Slayer move (`eat_magic` list) from another player or `MirrorDemon`/teacher; saved in `Lost.powerups`. Effects per R2.
 
+### 3.8b Weapon Arts engine (Evan, Dec 10)
+- **Model (Evan's Codex):** GPT-6.2 Astra (new engine; 3.9 builds every Requip and Guns item on it).
+- **Idea:** the weapon *is* the spell. Today an Arsenal weapon is only a key to its item spells (step 2.14, G swaps the drawn item). From 3.8b a drawn Requip or Guns weapon also replaces the mage's fist: left click swings or fires it, R still casts its item spells. Inspiration (Evan's clip of another mod): hits that leave marks, a straight blink-slash, a ground slam, summoned blades. Build our own versions; no copied assets, names or code.
+- **Data:** `ArsenalEntry` gets `"weapon"`: `{ "kind": "sword|spear|axe|hammer|pistol|rifle", "art": "<move id or empty>", "signature": "<move id or empty>" }`. The 3.10 `kind` field reuses `weapon.kind`. Numbers live in `data/arcaneguilds/magic/weapons.json` (per kind, below) so 3.13 can tune them.
+- **Kinds (starting numbers, Common, before rarity):**
+
+| Kind | Hit | Rate | Reach | Combo | Notes |
+| --- | ---: | ---: | ---: | --- | --- |
+| sword | 7 | 1.6/s | 3 | 3 hits, 3rd x1.5 | balanced |
+| spear | 6 | 1.2/s | 4.5 | 3 hits, 3rd pierces 2 | reach |
+| axe | 9 | 1.0/s | 3 | 2 hits, 2nd x1.6 | heavy |
+| hammer | 11 | 0.8/s | 3 | 2 hits, 2nd slows 1 s | heaviest |
+| pistol | 5 | 2.0/s | 24 | none | 1 Mana a shot |
+| rifle | 12 | 0.8/s | 40 | none | 3 Mana a shot, no hip-fire spread |
+
+  Melee costs no Mana (the swing rate and short reach are its price). Gun shots are real travelling spell shots (`Casting.spawnShot`), so they clash with spells and stop at walls like every spell since step 2.0. A combo resets after 20 ticks without a hit. Swings use the existing mage-fist damage path (`Power` / `Casting` hurt hook), so PvP scaling, the monster bonus, self-hit protection and the `Casting.enemy` exclusions all apply.
+- **Rarity:** damage x1.0 Common, x1.15 Uncommon, x1.3 Rare, x1.5 Epic, x1.75 Legendary, and each rarity adds one thing:
+  - Uncommon: the combo's last hit is a finisher (knockback 0.6).
+  - Rare: hits leave a **slash mark** (one per target) that bursts 20 ticks later for 40% of the hit. Guns: the mark is a glowing round that pops.
+  - Epic: right click while drawn = the weapon's **Weapon Art** (`weapon.art`, a normal move JSON with `item: true`, 6 s cooldown, 15 Mana). Defaults per kind: sword *dash-slash* (straight 8-block dash through foes, 2x hit to each, stops at walls), spear *lunge* (pin 1 s), axe *cleave* (180° arc), hammer *slam* (radius 3, slow 2 s, ground effect visual only, never changes terrain), pistol *fan* (5 shots), rifle *charged shot* (1 s charge, pierce 3).
+  - Legendary: everything above plus a **signature** move (`weapon.signature`, e.g. Heaven's Wheel's sword rain). The signature counts as one of the item's 4 own spells.
+- **Requip Strike (Requip only):** swapping weapons with G within 20 ticks of a landed combo hit makes the next hit with the new weapon a Requip Strike (+30% damage, its own callout and flash). 3 s cooldown so swap spam doesn't pay.
+- **Ammo (Guns only):** the gun's chamber holds element rounds, cycled with Shift+G: plain (all), fire (Uncommon+, burn 2 s), ice (Rare+, slow 2 s), lightning (Epic+, jumps to one more foe within 4 blocks for 50%), and the Legendary's own round. Element rounds use the element clash rules (step 2.1 part C).
+- **Weapon levels:** each weapon levels 1 to 5 with landed hits on the move-level curve (Lv2 128, Lv3 432, Lv4 1024, Lv5 2000), +5% weapon damage per level, shown on the Arsenal card. Saved with the Arsenal entry (schema bump if needed).
+- **Looks:** per-kind swing arcs and trails (cel-shaded MeshFx, ink outline), gun muzzle seals, slash-mark decals, rarity-coloured trail tint (the Arsenal rarity colours). First-person and third-person, visible to everyone, inside the look-update lag budget.
+- **Power:** the 3.0 tool scores weapon basic attacks as kind `weapon` with a band per rarity; the Step30 test checks the bands rise Common to Legendary (fails here, not a warning). Weapon Arts and signatures are scored as normal item spells.
+- **Brad's combat system:** keep the swing logic behind one hook (`WeaponArts.swing(player, entry)`) so the later merge with Brad's fighting system (dodges, timing) can take over hit timing without rewriting weapons.
+- **Acceptance:** GameTests per kind (damage by rarity, combo finisher, mark burst, Weapon Art hits and never breaks blocks, Requip Strike, each ammo type, caster unhurt); existing item spells and loadouts unchanged; the 8 items from step 2.14 get a `weapon` block (armour entries with a blade use `sword`).
+
 ### 3.9 Items: Rare, Epic, Legendary (three sub-steps, about 200 spells)
 - **Model (Evan's Codex):** GPT-6.2 Sol (Medium).
 Rare+ counts (R3 splits) and their own spells (2/3/4 each). Existing entries count toward totals. Item spells follow step 2.14 (`form_only`, `item: true`, `form=<entry>`). Items are granted only by `/fc arsenal give` until Phase 4 adds drops.
-- **3.9a Requip, Guns, Cards:** Requip 12 entries (32 spells), Guns 10 (26), Cards 10 (26).
+- **3.9a Requip, Guns, Cards:** Requip 12 entries (32 spells), Guns 10 (26), Cards 10 (26). Every Requip and Guns entry gets a `weapon` block (3.8b); Epic+ entries name their Weapon Art and Legendary ones their signature.
 - **3.9b Celestial:** 12 gold keys (9 Epic, 3 Legendary: Leo, Aquarius, Capricorn) and 8 Rare silver keys (55 spells). Keys follow the Phase 2 spirit stages (appear-strike-vanish; stays and fights at Prestige I; Star Dress at Prestige III is Phase 4 quest content).
 - **3.9c Souls:** Demon, Beast, Animal Soul Rare+ 8 each (about 63 spells, partial and full-form per the Dec 9 soul design).
 - Names: canon first (R3); collect originals for Evan in one batch per sub-step before building them. Spell numbers come from the 3.0 bands, so they don't need hand-tuning.
@@ -222,7 +252,7 @@ Rare+ counts (R3 splits) and their own spells (2/3/4 each). Existing entries cou
 
 ## 6. Names waiting for Evan
 
-Collected from R1 to R4 (all marked **original** or *(check)* there): the 7 memento item names, the rumour lines, Fire God's Scythe and Fire God's Explosive Flame (the wiki says these are fan names), Poison Mist, Shadow Step (if no canon dive name), God Slayer Heal, Black Lightning Ball, Lightning God's Armour, Crash Wave, Crash Fist, Shatter Line, Memory Copy, Memory-Make: Absolute Memory, Embodied Beast, Iron Maiden, God's Wrath, the two original dragons (Lightning, Poison), ~22 original silver keys, raid names (Fire and Ice, Water and Ice, Tidal Star, Twin Sky, Iron Flame), and original Requip/Guns/Card item names. Ask once per step, in a batch.
+Collected from R1 to R4 (all marked **original** or *(check)* there): the 7 memento item names, the rumour lines, Fire God's Scythe and Fire God's Explosive Flame (the wiki says these are fan names), Poison Mist, Shadow Step (if no canon dive name), God Slayer Heal, Black Lightning Ball, Lightning God's Armour, Crash Wave, Crash Fist, Shatter Line, Memory Copy, Memory-Make: Absolute Memory, Embodied Beast, Iron Maiden, God's Wrath, the two original dragons (Lightning, Poison), ~22 original silver keys, raid names (Fire and Ice, Water and Ice, Tidal Star, Twin Sky, Iron Flame), and original Requip/Guns/Card item names. Approved (Evan, Dec 10): 3.8b names "Weapon Arts", "Requip Strike" and the six default arts (Dash-Slash, Lunge, Cleave, Slam, Fan Shot, Charged Shot). Ask once per step, in a batch.
 
 ## 7. Prompt Evan can paste
 
