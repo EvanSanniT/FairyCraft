@@ -11,7 +11,7 @@
   "cost": 10,
   "cooldown_ticks": 20,
   "damage": 10,
-  "range": 20,
+  "range": 12,
   "radius": 4.5,
   "max_targets": 6,
   "requires_item": "arcaneguilds:celestial_key_aquarius",
