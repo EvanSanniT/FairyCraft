@@ -108,6 +108,47 @@ public class VehicleTests {
         });
     }
 
+    /** Flat out, the Magic Four-Wheel's exhaust sets hostile mobs behind it alight, and only them. */
+    @GameTest(template = "empty", batch = "vehicle-exhaust", timeoutTicks = 160)
+    public static void fourWheelExhaustBurnsMobsBehindIt(GameTestHelper h) {
+        var route = openRoute(h, 60);
+        var car = spawn(h, VehicleFrame.FOUR_WHEEL, new Vec3(2.5, 1, 1.5));
+        car.setEngine(engine(EngineTier.FLAME));
+        car.setFuel(car.frame.tank);
+        var p = MagicTrainingTests.survivalPlayer(h);
+        p.startRiding(car, true);
+        var level = h.getLevel();
+        var husk = net.minecraft.world.entity.EntityType.HUSK.create(level);
+        var cow = net.minecraft.world.entity.EntityType.COW.create(level);
+        for (var m : new net.minecraft.world.entity.Mob[] {husk, cow}) {
+            m.setNoAi(true);
+            m.moveTo(car.local(0, 14, 42));
+            level.addFreshEntity(m);
+        }
+        float huskStart = husk.getHealth(), cowStart = cow.getHealth();
+        int[] ticks = {0};
+        boolean[] slowBurn = {false};
+        h.onEachTick(() -> {
+            if (car.isRemoved()) return;
+            car.simulate(1, 0, 0);
+            ticks[0]++;
+            if (ticks[0] == 8) slowBurn[0] = husk.isOnFire();  // not yet at speed
+            husk.moveTo(car.local(0, 14, 42));
+            cow.moveTo(car.local(0, 14, 42));
+        });
+        h.runAfterDelay(60, () -> {
+            h.assertFalse(slowBurn[0], "below speed the exhaust doesn't burn");
+            h.assertTrue(husk.isOnFire() || husk.getHealth() < huskStart, "flat out, the husk behind it burns");
+            h.assertTrue(!cow.isOnFire() && cow.getHealth() == cowStart, "the cow behind it doesn't (only hostile mobs burn)");
+            p.stopRiding();
+            car.discard();
+            husk.discard();
+            cow.discard();
+            route.run();
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", batch = "vehicle-reserves", timeoutTicks = 160)
     public static void burningFuelDrainsTheReserves(GameTestHelper h) {
         var server = h.getLevel().getServer();

@@ -1,0 +1,55 @@
+package com.arcaneguilds.world.edolas.client;
+
+import com.arcaneguilds.world.edolas.Edolas;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.FogType;
+
+/**
+ * Edolas ground haze: near the ground the terrain fog closes in (it ends at about 40% of the render distance, so the
+ * woods fade into pale green), and it thins out as you climb, back to vanilla about 40 blocks above the ground (so
+ * the skyline from the islands and from a sky skiff stays clear). Called by each loader's FogRenderer mixin after
+ * vanilla (and the loader's fog event) has set the fog.
+ */
+public final class EdolasFog {
+    private EdolasFog() {}
+
+    /** Full haze within this many blocks of the ground, none above FADE_TOP. */
+    static final float FULL_BELOW = 4, FADE_TOP = 40;
+    /** At full haze the fog ends at this share of the render distance (never nearer than MIN_END blocks). */
+    static final float END_SHARE = 0.4F, MIN_END = 40, START_SHARE = 0.02F;
+
+    private static float haze = -1;
+    private static long last;
+
+    /** How thick the haze is at a height above the ground (0..1). */
+    public static float target(double aboveGround) {
+        return Mth.clamp(1 - (float) (aboveGround - FULL_BELOW) / (FADE_TOP - FULL_BELOW), 0, 1);
+    }
+
+    public static void apply(Camera camera, FogRenderer.FogMode mode, float far) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || mc.level.dimension() != Edolas.LEVEL || mode != FogRenderer.FogMode.FOG_TERRAIN) return;
+        if (camera.getFluidInCamera() != FogType.NONE) return;
+        if (camera.getEntity() instanceof LivingEntity e && (e.hasEffect(MobEffects.BLINDNESS) || e.hasEffect(MobEffects.DARKNESS)))
+            return;
+        var pos = camera.getPosition();
+        int ground = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(pos.x), Mth.floor(pos.z));
+        float want = target(pos.y - ground);
+        long now = System.nanoTime();
+        float dt = haze < 0 ? 1 : Math.min(1, (now - last) / 1e9F);
+        last = now;
+        haze = haze < 0 ? want : haze + (want - haze) * (1 - (float) Math.exp(-dt * 1.5));  // ease over ~1 s
+        if (haze < 0.01F) return;
+        float end = Math.min(far, Math.max(MIN_END, far * END_SHARE));
+        float start = end * START_SHARE;
+        RenderSystem.setShaderFogStart(Mth.lerp(haze, RenderSystem.getShaderFogStart(), start));
+        RenderSystem.setShaderFogEnd(Mth.lerp(haze, RenderSystem.getShaderFogEnd(), end));
+    }
+}

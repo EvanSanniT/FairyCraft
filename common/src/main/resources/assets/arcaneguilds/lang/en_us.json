@@ -441,5 +441,7 @@
   "item.arcaneguilds.flame_engine_blueprint": "Flame Engine Blueprint",
   "item.arcaneguilds.sky_engine": "Sky Engine",
   "item.arcaneguilds.sky_engine_blueprint": "Sky Engine Blueprint",
-  "item.arcaneguilds.guild_sigil": "Guild Sigil"
+  "item.arcaneguilds.guild_sigil": "Guild Sigil",
+  "block.arcaneguilds.edolas_grass_block": "Edolas Grass Block",
+  "block.arcaneguilds.edolas_dirt": "Edolas Dirt"
 }

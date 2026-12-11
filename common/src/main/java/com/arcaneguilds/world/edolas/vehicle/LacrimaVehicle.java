@@ -2,6 +2,7 @@ package com.arcaneguilds.world.edolas.vehicle;
 
 import com.arcaneguilds.world.edolas.lacrima.EdolasRegistry;
 import com.arcaneguilds.world.edolas.lacrima.MagicReserves;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -18,10 +19,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -129,6 +133,7 @@ public class LacrimaVehicle extends Entity {
         spinO = spin;
         double moved = Math.sqrt(Mth.square(getX() - xo) + Mth.square(getZ() - zo));
         spin += (float) (moved * (speed < 0 ? -1 : 1) * 2.4);
+        if (level().isClientSide) clientEffects(moved);
         checkInsideBlocks();
         if (!level().isClientSide) serverTick();
     }
@@ -181,11 +186,91 @@ public class LacrimaVehicle extends Entity {
                     : Math.sqrt(Mth.square(pos.x - lastPos.x) + Mth.square(pos.z - lastPos.z));
             EngineTier tier = engineTier();
             if (tier != null && fuel > 0) burn(FuelMath.tickCost(tier, d));
+            if (frame == VehicleFrame.FOUR_WHEEL && powered() && d >= SCORCH_SHARE * topSpeed() && tickCount % 5 == 0)
+                scorch();
         }
         lastPos = pos;
         if (tickCount % 10 == 0 && getControllingPassenger() instanceof ServerPlayer driver)
             driver.displayClientMessage(Component.literal(dashboard()), true);
         // E3 hook: an overclocked engine driven in the Royal City or Royal Plains will raise Wanted here.
+    }
+
+    /** Share of top speed above which the Magic Four-Wheel's exhaust flames burn mobs behind it. */
+    public static final double SCORCH_SHARE = 0.6;
+
+    /**
+     * Flat out, the Magic Four-Wheel's exhausts throw flame: hostile mobs just behind it catch fire. Magic hits mobs,
+     * never terrain: nothing is set alight but them, and players, pets and passive animals are left alone.
+     */
+    private void scorch() {
+        Vec3 at = local(0, 14, 42);
+        var box = new AABB(at, at).inflate(1.3, 0.9, 1.3);
+        for (var mob : level().getEntitiesOfClass(Mob.class, box, m -> m instanceof Enemy && m.isAlive() && m.getVehicle() != this)) {
+            mob.igniteForSeconds(3);
+            mob.hurt(damageSources().onFire(), 2.0F);
+        }
+    }
+
+    /**
+     * A point on the model (model units: 1/16 block, y down from the ground at 24, the front toward -z) in the world,
+     * following the vehicle's yaw. Used for effects and the exhaust.
+     */
+    public Vec3 local(double mx, double my, double mz) {
+        return position().add(new Vec3(-mx / 16, (24 - my) / 16, -mz / 16).yRot(-getYRot() * Mth.DEG_TO_RAD));
+    }
+
+    /** Client-only: exhaust smoke, the Magic Four-Wheel's flames, lacrima glints, wake and prop wash. */
+    private void clientEffects(double moved) {
+        if (!powered() || !isVehicle()) return;
+        var r = random;
+        var lvl = level();
+        switch (frame) {
+            case FOUR_WHEEL -> {
+                for (int side = -1; side <= 1; side += 2) {
+                    Vec3 pipe = local(side * 7.5, 13.5, 36);
+                    if (r.nextInt(3) == 0) lvl.addParticle(ParticleTypes.SMOKE, pipe.x, pipe.y, pipe.z, 0, 0.02, 0);
+                    if (moved > 0.3) lvl.addParticle(ParticleTypes.FLAME, pipe.x, pipe.y, pipe.z, 0, 0.01, 0);
+                }
+                if (moved > 0.45)  // flat out, the wheels throw flames
+                    for (double[] w : new double[][] {{-15, -18}, {15, -18}, {-15, 16}, {15, 16}})
+                        if (r.nextInt(2) == 0) {
+                            Vec3 at = local(w[0], 23, w[1]);
+                            lvl.addParticle(ParticleTypes.FLAME, at.x, at.y, at.z, 0, 0.03, 0);
+                        }
+            }
+            case CART -> {
+                if (r.nextInt(8) == 0) {
+                    Vec3 at = local(0, 9, -13);
+                    lvl.addParticle(ParticleTypes.END_ROD, at.x, at.y, at.z, 0, 0.01, 0);
+                }
+            }
+            case RIVER_SKIFF -> {
+                if (moved > 0.08 && isInWater())
+                    for (int i = 0; i < 2; i++) {
+                        Vec3 at = local((r.nextDouble() - 0.5) * 10, 22, 30);
+                        lvl.addParticle(ParticleTypes.SPLASH, at.x, at.y, at.z, 0, 0.05, 0);
+                        lvl.addParticle(ParticleTypes.BUBBLE, at.x, at.y - 0.3, at.z, 0, 0.02, 0);
+                    }
+            }
+            case SKY_SKIFF -> {
+                if (moved > 0.12 && r.nextInt(2) == 0)
+                    for (int side = -1; side <= 1; side += 2) {
+                        Vec3 at = local(side * 26, 16, -2);
+                        lvl.addParticle(ParticleTypes.CLOUD, at.x, at.y, at.z, 0, 0, 0);
+                    }
+                if (r.nextInt(10) == 0) {
+                    Vec3 at = local(0, 7, 27);
+                    lvl.addParticle(ParticleTypes.END_ROD, at.x, at.y, at.z, 0, -0.02, 0);
+                }
+            }
+        }
+    }
+
+    /** The airship's gasbag rises well above its hitbox, so keep drawing it while any of it is on screen. */
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        AABB box = getBoundingBox();
+        return frame == VehicleFrame.SKY_SKIFF ? box.inflate(1.5, 0, 1.5).expandTowards(0, 3.4, 0) : box.inflate(0.75, 0.5, 0.75);
     }
 
     private void burn(double cost) {

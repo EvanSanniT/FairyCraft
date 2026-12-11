@@ -232,6 +232,8 @@ public final class ModRegistry {
                                                                 LOST_ITEMS.values().forEach(i -> out.accept(i.get()));
                                                                 out.accept(ANIMA_FRAGMENT.get());
                                                                 out.accept(X_BALL.get());
+                                                                com.arcaneguilds.world.edolas.terrain.EdolasTerrain.tabItems()
+                                                                        .forEach(i -> out.accept(i.get()));
                                                                 com.arcaneguilds.world.edolas.lacrima.EdolasRegistry.tabItems()
                                                                         .forEach(i -> out.accept(i.get()));
                                                                 com.arcaneguilds.world.edolas.vehicle.VehicleRegistry.tabItems()
@@ -245,6 +247,7 @@ public final class ModRegistry {
         com.arcaneguilds.world.edolas.lacrima.EdolasRegistry.init();
         com.arcaneguilds.world.edolas.vehicle.VehicleRegistry.init();
         com.arcaneguilds.world.edolas.hall.HallRegistry.init();
+        com.arcaneguilds.world.edolas.terrain.EdolasTerrain.init();
         BLOCKS.register();
         ITEMS.register();
         ENTITIES.register();

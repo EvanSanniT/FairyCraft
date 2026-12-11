@@ -311,14 +311,14 @@
                     "then_run": {
                       "type": "minecraft:block",
                       "result_state": {
-                        "Name": "minecraft:grass_block"
+                        "Name": "arcaneguilds:edolas_grass_block"
                       }
                     }
                   },
                   {
                     "type": "minecraft:block",
                     "result_state": {
-                      "Name": "minecraft:dirt"
+                      "Name": "arcaneguilds:edolas_dirt"
                     }
                   }
                 ]
@@ -354,7 +354,7 @@
                   {
                     "type": "minecraft:block",
                     "result_state": {
-                      "Name": "minecraft:dirt"
+                      "Name": "arcaneguilds:edolas_dirt"
                     }
                   }
                 ]

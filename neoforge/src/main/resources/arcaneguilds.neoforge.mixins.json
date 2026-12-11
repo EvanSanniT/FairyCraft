@@ -12,7 +12,8 @@
     "FormArmMixin",
     "FormGripMixin",
     "CastPoseMixin",
-    "EdolasSkyMixin"
+    "EdolasSkyMixin",
+    "EdolasFogMixin"
   ],
   "injectors": {
     "defaultRequire": 1

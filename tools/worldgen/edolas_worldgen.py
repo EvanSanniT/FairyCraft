@@ -16,7 +16,8 @@ NS = "arcaneguilds"
 
 # Edolas palette (LORE.md section 8): lime sky, pale-green fog, teal water.
 SKY, FOG, WATER, WATER_FOG = 0xB5E853, 0xD8F2A0, 0x4FD6C8, 0x2A8F86
-GRASS, FOLIAGE = 0x7FD14B, 0x5FB83A
+# Plant tint matches the jade Edolas grass block (tools/art/edolas/make_terrain.py).
+GRASS, FOLIAGE = 0x3FAE88, 0x4AA866
 
 # The island band. Below ISLAND_START and above ISLAND_TOP the band is always air.
 ISLAND_START, ISLAND_FULL = 180, 196      # fade in
@@ -308,12 +309,12 @@ def surface_rule():
         when({"type": "minecraft:above_preliminary_surface"}, {"type": "minecraft:sequence", "sequence": [
             when(floor, {"type": "minecraft:sequence", "sequence": [
                 when(coast, block("minecraft:sand")),
-                when(dry, block("minecraft:grass_block")),
-                block("minecraft:dirt"),
+                when(dry, block(f"{NS}:edolas_grass_block")),
+                block(f"{NS}:edolas_dirt"),
             ]}),
             when(under_floor, {"type": "minecraft:sequence", "sequence": [
                 when(coast, block("minecraft:sandstone")),
-                block("minecraft:dirt"),
+                block(f"{NS}:edolas_dirt"),
             ]}),
         ]}),
     ]}

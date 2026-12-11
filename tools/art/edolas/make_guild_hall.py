@@ -99,12 +99,12 @@ def build():
     for x in range(SX):
         for z in range(SZ):
             for y in range(GROUND - 1):
-                put(x, y, z, "minecraft:dirt")
+                put(x, y, z, "arcaneguilds:edolas_dirt")
             inside = X0 <= x <= X1 and Z0 <= z <= Z1
             path = (x in (X0 - 1, X1 + 1) and Z0 - 1 <= z <= Z1 + 1) or (z in (Z0 - 1, Z1 + 1) and X0 - 1 <= x <= X1 + 1) \
                 or (15 <= x <= 17 and z < Z0)
             put(x, GROUND - 1, z, "minecraft:dark_oak_planks" if inside else
-                "minecraft:dirt_path" if path else "minecraft:grass_block", **({} if inside or path else {"snowy": False}))
+                "minecraft:dirt_path" if path else "arcaneguilds:edolas_grass_block", **({} if inside or path else {"snowy": False}))
 
     # Walls: dark oak posts every 4 blocks, a stone-brick footing, spruce panels, a stripped-log top beam.
     def wall(x, z, along_x):
