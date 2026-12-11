@@ -32,7 +32,10 @@ public class Step218Tests {
         var p = MagicTrainingTests.survivalPlayer(h);
         p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(x, 2, z))));
         p.setNoGravity(true);
-        PlayerStore.INSTANCE.magic(p).bind(s, 0);
+        var d = PlayerStore.INSTANCE.magic(p);
+        d.bind(s, 0);
+        // Movement forms open at Prestige II (Evan, Dec 11).
+        d.setProgress(1, 0, TravelModes.UNLOCK_PRESTIGE);
         Power.syncAttributes(p);
         ModNetwork.claim(p);
         lookAlongZ(p);
@@ -205,6 +208,17 @@ public class Step218Tests {
                 h.succeed();
             });
         });
+    }
+
+    @GameTest(template = "empty", batch = "step218")
+    public static void movementFormsWaitForPrestigeTwo(GameTestHelper h) {
+        var p = mage(h, School.FIRE, 2, 0);
+        PlayerStore.INSTANCE.magic(p).setProgress(1, 0, TravelModes.UNLOCK_PRESTIGE - 1);
+        Casting.input(p, "exit");
+        h.assertTrue(p.getDeltaMovement().lengthSqr() < 1e-6 && PlayerStore.INSTANCE.magic(p).mana() == 100f,
+                "No movement form before Prestige II");
+        Casting.clear(p);
+        h.succeed();
     }
 
     @GameTest(template = "empty", batch = "step218")

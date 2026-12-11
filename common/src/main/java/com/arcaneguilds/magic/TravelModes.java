@@ -135,8 +135,11 @@ public final class TravelModes {
         return schoolId == null ? null : MODES.get(schoolId);
     }
 
-    /** Movement forms open at this prestige: 0, so every mage has theirs from Level 1 (Evan, Dec 10). */
-    public static final int UNLOCK_PRESTIGE = 0;
+    /**
+     * Movement forms open at this prestige. Evan (Dec 11, 19:08 UTC): "movement forms should be a prestige 2
+     * unlock" (was 0, every mage from Level 1, Dec 10).
+     */
+    public static final int UNLOCK_PRESTIGE = 2;
 
     /** Whether this mage may use their movement form yet (by the saved prestige, also during a try-out). */
     public static boolean unlocked(ServerPlayer p) {
@@ -163,7 +166,7 @@ public final class TravelModes {
         Mode m = modeFor(d.schoolId());
         if (m == null) return false;
         if (!unlocked(p)) {
-            Casting.hintPublic(p, m.title() + " opens at Prestige I.");
+            Casting.hintPublic(p, m.title() + " opens at Prestige II.");
             return true;
         }
         if (m.kind().held() && active.containsKey(p.getUUID())) {
