@@ -489,8 +489,11 @@ final class LookScenes {
 
     // ---- TRAVEL (step 2.19) ----
 
-    private static final String[] TRAVEL_KINDS = {"run", "ice", "ride", "surf", "giant", "glide"};
-    private static final double[] TRAVEL_X = {4.0, 2.4, .8, -.8, -2.6, -4.4};
+    // Dec 11: a second row behind for the held forms the other schools got.
+    private static final String[] TRAVEL_KINDS = {"run", "ice", "ride", "surf", "giant", "glide",
+            "earth_slide", "flight_armor", "card", "low_gravity", "meteor", "ecriture_wings", "dolls"};
+    private static final double[] TRAVEL_X = {4.0, 2.4, .8, -.8, -2.6, -4.4, 4.8, 3.2, 1.6, 0, -1.6, -3.2, -4.8};
+    private static final double[] TRAVEL_Z = {3, 3, 3, 3, 3, 3, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5};
     private static final net.minecraft.client.player.RemotePlayer[] TRAVELERS =
             new net.minecraft.client.player.RemotePlayer[TRAVEL_KINDS.length];
     private static int travelBeat = -2;
@@ -517,7 +520,7 @@ final class LookScenes {
             var profile = new com.mojang.authlib.GameProfile(
                     java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-travel-" + k).getBytes()), "Travel" + (k + 1));
             var p = new net.minecraft.client.player.RemotePlayer(level, profile);
-            Vec3 at = origin.add(TRAVEL_X[k], 0, 3);
+            Vec3 at = origin.add(TRAVEL_X[k], 0, TRAVEL_Z[k]);
             // Three-quarter turn so trails behind the body show from the camera.
             float yaw = 180 + (TRAVEL_X[k] > 0 ? -35 : 35);
             p.moveTo(at.x, at.y, at.z, yaw, 0);
@@ -539,6 +542,11 @@ final class LookScenes {
         TravelFx.tap("blink", origin.add(4.5, 0, 6.5), origin.add(1.0, 0, 6.5), ageOffset);
         TravelFx.tap("bolt", origin.add(-.5, 0, 5.5), origin.add(-6.0, 0, 7.5), ageOffset);
         TravelFx.tap("thrust", origin.add(1.5, 0, 9.0), origin.add(-2.5, 0, 9.5), ageOffset);
+        String[] taps = {"recoil", "star", "vault", "link", "script_dash", "leap"};
+        for (int i = 0; i < taps.length; i++) {
+            double x = 5 - 2 * i;
+            TravelFx.tap(taps[i], origin.add(x, 0, 11), origin.add(x - .5, 0, 13.5), ageOffset);
+        }
         LookBench.redraw();
     }
 
