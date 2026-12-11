@@ -494,6 +494,9 @@ final class AutoBench {
 
     private static net.minecraft.world.phys.Vec3 driveStart = net.minecraft.world.phys.Vec3.ZERO;
     private static double driveFuel;
+    private static net.minecraft.core.BlockPos hallSite = net.minecraft.core.BlockPos.ZERO;
+    private static net.minecraft.world.phys.Vec3 hallOffset = net.minecraft.world.phys.Vec3.ZERO;
+    private static double hallWorstTickMs;
 
     private static void runJourney(Minecraft mc) {
         if (mc.player == null) return;
@@ -640,6 +643,100 @@ final class AutoBench {
                 double rose = mc.player.getY() - driveStart.y;
                 journeyShot(mc, "7-flying", rose > 3, String.format(Locale.ROOT, "the Sky Skiff climbed %.1f blocks looking up", rose));
                 mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                server(mc, "execute as @a run ride @s dismount");
+                server(mc, "edolas hall start");
+                journeyStep = 30;
+                journeyWait = 0;
+            }
+            // E2.2: the moving guild hall, started for real in Edolas (finds Hollow Woods sites), seen, then moved.
+            case 30 -> {
+                var srv = mc.getSingleplayerServer();
+                if (!waited(srv != null && com.arcaneguilds.world.edolas.hall.GuildHall.currentSite(srv) != null, 1200)) return;
+                var site = srv == null ? null : com.arcaneguilds.world.edolas.hall.GuildHall.currentSite(srv);
+                if (site == null) {
+                    journeyShot(mc, "8-hall-outside", false, "the guild hall never rose");
+                    journeyStep = 99;
+                    return;
+                }
+                hallSite = site;
+                // An aerial view: the Hollow Woods are hilly, and a low camera ends up behind a slope.
+                server(mc, "gamemode spectator @a");  // a camera that doesn't fall
+                server(mc, String.format(Locale.ROOT, "execute in arcaneguilds:edolas run tp @a %d %d %d 0 45",
+                        site.getX(), site.getY() + 34, site.getZ() - 34));
+                mc.options.hideGui = true;
+                lockedYaw = 0;
+                lockedPitch = 45;
+                locked = true;
+                journeyStep = 31;
+                journeyWait = 0;
+            }
+            case 31 -> {
+                if (++journeyWait < 160) return;
+                var srv = mc.getSingleplayerServer();
+                var hearth = com.arcaneguilds.world.edolas.hall.GuildHall.hearth(srv);
+                boolean seen = inEdolas(mc) && hearth != null && mc.level.getBlockState(hearth).is(net.minecraft.world.level.block.Blocks.LODESTONE);
+                var d = com.arcaneguilds.world.edolas.hall.GuildHallData.get(srv);
+                var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+                var spreads = new StringBuilder();
+                for (var s : d.sites()) {
+                    int lo = 999, hi = -999;
+                    for (int dx = -16; dx <= 16; dx += 16)
+                        for (int dz = -16; dz <= 16; dz += 16) {
+                            int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, s.getX() + dx, s.getZ() + dz);
+                            lo = Math.min(lo, y);
+                            hi = Math.max(hi, y);
+                        }
+                    spreads.append(spreads.isEmpty() ? "" : ",").append(hi - lo);
+                }
+                journeyShot(mc, "8-hall-outside", seen, "the guild hall stands at " + hallSite.toShortString() + " ("
+                        + d.sites().size() + " Hollow Woods sites found; surface spread per site " + spreads + ")");
+                var spot = com.arcaneguilds.world.edolas.hall.GuildHall.spawnPoint(srv);
+                server(mc, "gamemode creative @a");
+                server(mc, String.format(Locale.ROOT, "execute in arcaneguilds:edolas run tp @a %d %d %d 0 8",
+                        spot.getX(), spot.getY(), spot.getZ() - 12));
+                lockedYaw = 0;
+                lockedPitch = 8;
+                journeyStep = 32;
+                journeyWait = 0;
+            }
+            case 32 -> {
+                if (++journeyWait < 40) return;
+                journeyShot(mc, "9-hall-inside", inEdolas(mc), "inside the hall, looking at the hearth");
+                hallOffset = mc.player.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(hallSite));
+                // The real schedule: due in 15 s, so the warning (rumble, next-site preload) runs first.
+                var srv = mc.getSingleplayerServer();
+                srv.execute(() -> com.arcaneguilds.world.edolas.hall.GuildHallData.get(srv)
+                        .schedule(true, com.arcaneguilds.world.edolas.hall.GuildHall.now() + 15_000));
+                journeyStep = 34;
+                journeyWait = 0;
+            }
+            case 34 -> {
+                var srv = mc.getSingleplayerServer();
+                var site = com.arcaneguilds.world.edolas.hall.GuildHall.currentSite(srv);
+                if (!waited(site != null && !site.equals(hallSite), 1200)) return;
+                long worst = 0;
+                for (long t : srv.getTickTimesNanos()) worst = Math.max(worst, t);
+                hallWorstTickMs = worst / 1e6;
+                journeyStep = 33;
+                journeyWait = 0;
+            }
+            case 33 -> {
+                if (++journeyWait < 240) return;
+                var srv = mc.getSingleplayerServer();
+                var now = com.arcaneguilds.world.edolas.hall.GuildHall.currentSite(srv);
+                var hearthNow = com.arcaneguilds.world.edolas.hall.GuildHall.hearth(srv);
+                var edolasLevel = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+                boolean moved = now != null && !now.equals(hallSite) && hearthNow != null && edolasLevel != null
+                        && edolasLevel.getBlockState(hearthNow).is(net.minecraft.world.level.block.Blocks.LODESTONE);
+                double off = moved ? mc.player.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(now)).distanceTo(hallOffset) : -1;
+                journeyShot(mc, "10-hall-moved", moved && off >= 0 && off < 2.5 && inEdolas(mc), String.format(Locale.ROOT,
+                        "on schedule, the hall moved %s -> %s (its hearth is there) and carried the player (offset error %.2f); slowest tick around the move %.0f ms",
+                        hallSite.toShortString(), now == null ? "?" : now.toShortString(), off, hallWorstTickMs));
+                locked = false;
+                mc.options.hideGui = false;
+                journeyStep = 99;
+            }
+            case 99 -> {
                 try {
                     Files.createDirectories(root());
                     Files.writeString(root().resolve("journey.txt"), journeyLog.toString());

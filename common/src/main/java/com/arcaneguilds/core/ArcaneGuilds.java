@@ -98,6 +98,10 @@ public final class ArcaneGuilds {
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.GateQuest::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.lacrima.MagicReserves::tick);
         LifecycleEvent.SERVER_STARTED.register(com.arcaneguilds.world.edolas.lacrima.MagicReserves::loadRates);
+        // E2.2: the moving guild hall.
+        LifecycleEvent.SERVER_STARTED.register(com.arcaneguilds.world.edolas.hall.GuildHall::loadLayout);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.hall.GuildHall::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.hall.GuildHall::playerTick);
         // E2.3: mining Lacrima Ore restores the Magic Reserves (not in creative).
         dev.architectury.event.events.common.BlockEvent.BREAK.register((level, pos, state, player, xp) -> {
             if (state.is(com.arcaneguilds.world.edolas.lacrima.EdolasRegistry.LACRIMA_ORE.get()) && !player.isCreative())
@@ -146,19 +150,23 @@ public final class ArcaneGuilds {
                 });
         InteractionEvent.RIGHT_CLICK_BLOCK.register(
                 (p, hand, pos, face) ->
-                        p instanceof ServerPlayer mage && Bellwake.interact(mage, hand, pos)
+                        p instanceof ServerPlayer mage && (Bellwake.interact(mage, hand, pos)
+                                || (hand == net.minecraft.world.InteractionHand.MAIN_HAND
+                                        && com.arcaneguilds.world.edolas.hall.GuildHall.useHearth(mage, pos)))
                                 ? EventResult.interruptTrue()
                                 : EventResult.pass());
         BlockEvent.BREAK.register(
                 (world, pos, state, p, xp) ->
-                        !p.isCreative() && (Bellwake.inTown(world, pos) || PracticeArena.inArena(world, pos))
+                        !p.isCreative() && (Bellwake.inTown(world, pos) || PracticeArena.inArena(world, pos)
+                                || com.arcaneguilds.world.edolas.hall.GuildHall.protects(world, pos))
                                 ? EventResult.interruptFalse()
                                 : EventResult.pass());
         BlockEvent.PLACE.register(
                 (world, pos, state, entity) ->
                         entity instanceof ServerPlayer p
                                         && !p.isCreative()
-                                        && (Bellwake.inTown(world, pos) || PracticeArena.inArena(world, pos))
+                                        && (Bellwake.inTown(world, pos) || PracticeArena.inArena(world, pos)
+                                                || com.arcaneguilds.world.edolas.hall.GuildHall.protects(world, pos))
                                 ? EventResult.interruptFalse()
                                 : EventResult.pass());
         ExplosionEvent.DETONATE.register(

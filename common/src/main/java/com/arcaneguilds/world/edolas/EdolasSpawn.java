@@ -53,6 +53,7 @@ public final class EdolasSpawn {
                 .then(GateQuest.wandererCommand())
                 .then(GateQuest.riftCommand())
                 .then(com.arcaneguilds.world.edolas.lacrima.BlackMarket.command())
+                .then(com.arcaneguilds.world.edolas.hall.GuildHall.command())
                 .then(Commands.literal("reserves")
                         .executes(c -> {
                             var r = com.arcaneguilds.world.edolas.lacrima.MagicReserves.get(c.getSource().getServer());
@@ -168,6 +169,12 @@ public final class EdolasSpawn {
         return overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, overworld.getSharedSpawnPos());
     }
 
+    /** Sends a player home now (the guild hall's return ring): same place as /spawn, no warm-up. */
+    public static void sendHome(ServerPlayer p) {
+        warmups.remove(p.getUUID());
+        home(p);
+    }
+
     private static void home(ServerPlayer p) {
         var to = destination(p.server);
         p.teleportTo(p.server.overworld(), to.getX() + 0.5, to.getY(), to.getZ() + 0.5, p.getYRot(), 0);
@@ -205,7 +212,8 @@ public final class EdolasSpawn {
     private static void toArrival(ServerPlayer p) {
         var edolas = p.server.getLevel(Edolas.LEVEL);
         if (edolas == null) return;
-        var at = EdolasData.get(p.server).arrival(edolas);
+        var hall = com.arcaneguilds.world.edolas.hall.GuildHall.respawn(p);  // E2.2: a hall respawn follows the hall
+        var at = hall != null ? hall : EdolasData.get(p.server).arrival(edolas);
         p.teleportTo(edolas, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, p.getYRot(), 0);
     }
 
@@ -222,6 +230,7 @@ public final class EdolasSpawn {
         respawning.clear();
         AnimaGate.reset();
         com.arcaneguilds.world.edolas.lacrima.MagicReserves.reset();
+        com.arcaneguilds.world.edolas.hall.GuildHall.reset();
     }
 
     /** For GameTests: forget this player's fight and cooldown timers. */

@@ -236,6 +236,7 @@ public final class ModRegistry {
                                                                         .forEach(i -> out.accept(i.get()));
                                                                 com.arcaneguilds.world.edolas.vehicle.VehicleRegistry.tabItems()
                                                                         .forEach(i -> out.accept(i.get()));
+                                                                out.accept(com.arcaneguilds.world.edolas.hall.HallRegistry.GUILD_SIGIL.get());
                                                             })));
 
     private ModRegistry() {}
@@ -243,6 +244,7 @@ public final class ModRegistry {
     public static void register() {
         com.arcaneguilds.world.edolas.lacrima.EdolasRegistry.init();
         com.arcaneguilds.world.edolas.vehicle.VehicleRegistry.init();
+        com.arcaneguilds.world.edolas.hall.HallRegistry.init();
         BLOCKS.register();
         ITEMS.register();
         ENTITIES.register();

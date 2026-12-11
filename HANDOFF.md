@@ -1,72 +1,29 @@
-# HANDOFF: Edolas E2.4 lacrima engines and vehicles
+# HANDOFF: Edolas E2.2 moving guild hall
 
-- **Step:** E2.4 in `docs/terraforming/edolas/PLAN.md` (on `terra/edolas-plan`). This branch starts from `terra/edolas-e2.3-lacrima`, so merge in this order: E1, then E2.3, then this.
+- **Step:** E2.2 in `docs/terraforming/edolas/PLAN.md` (on `terra/edolas-plan`). This branch starts from `terra/edolas-e2.4-vehicles`. Merge order: E1 → E2.3 → E2.4 → this.
 - **Last agent:** Claude, 2026-12-11
-- **Done (code in `common/.../world/edolas/vehicle/`):**
-  - **Frames** (`VehicleFrame`): each is its own entity type and frame item. Right-click to set it down (skiffs on water). The first seat drives.
-
-    | Frame | Moves | Needs engine | Seats | Tank |
-    |---|---|---|---|---|
-    | Lacrima Cart | land | Tier I | 1 | 8 Shards |
-    | Magic Four-Wheel | land | Tier II | 2 | 16 Shards |
-    | River Skiff | water | Tier II | 2 | 12 Shards |
-    | Sky Skiff | flies | Tier III | 2 | 24 Shards |
-  - **Engines** (`EngineTier`, `LacrimaEngineItem`):
-    - Spark (I), Flame (II), Sky (III). They burn 1, 2 and 4 Shards per 100 blocks, and top speeds are about a horse, 1.5× a horse, and flight. Per PLAN.md.
-    - Right-click a vehicle with an engine to fit it. Sneak and right-click with an empty hand to take it out.
-  - **Building engines:** hold a blueprint at a Lacrima Refinery. The blueprint is kept.
-    - Spark: 1 Refined Core + 2 iron blocks
-    - Flame: 2 cores + 4 iron blocks
-    - Sky: 4 cores + 6 iron blocks
-  - **Fuel:**
-    - Right-click a vehicle with Shards to refuel; it takes only what fits.
-    - Fuel burns on the server from the distance actually travelled. A jump of more than 16 blocks in one tick counts as a teleport and burns nothing.
-    - With an empty tank the vehicle coasts to a stop. A Sky Skiff glides down slowly instead.
-    - Every whole Shard burned drains the Magic Reserves (`drain_per_engine_shard`).
-  - **Driving:** works like vanilla boats: the driver's own client moves the vehicle and the server follows.
-    - W and S throttle; A and D steer.
-    - Land vehicles climb 1-block steps.
-    - The Sky Skiff climbs or dives with where you look.
-    - The driver's action bar shows engine and fuel.
-  - **Motion sickness:** Dragon Slayers riding any lacrima vehicle get sick, through the existing `MotionSickness` system. The existing cures still work.
-  - **Breaking:** a player's own hits (or an explosion) break a vehicle. It drops the frame, which keeps its fuel, and the engine. Spells and arrows don't break vehicles.
-  - **Saves:** fuel and engine are saved with the entity.
-  - **Black market:**
-    - Sells the three blueprints: 8, 24 and 48 Shards.
-    - Sells an **Overclocked Flame Engine** (40 Shards + 1 core): +25% speed, same fuel.
-  - **Recipes for the frames** (my placeholders; tune them):
-    - Cart: minecart + iron
-    - Four-Wheel: minecart + glass + iron blocks
-    - River Skiff: any boat + iron
-    - Sky Skiff: boat + phantom membranes + iron blocks
-- **Models:**
-  - `tools/art/edolas/make_vehicles.py` holds one parts table per vehicle. It writes `vehicle/client/VehicleModels.java` and matching textures, so the two can't drift apart.
-  - Engines and propellers appear only when an engine is fitted. Lacrima crystals glow while there's fuel. Wheels turn with distance.
-  - **These are placeholders.** Replace them with Blockbench models when a modeller is free. Swap `VehicleModels`, keep `VehicleRenderer`'s part-name roles, or replace the renderer.
-- **Results (2026-12-11):**
-  - `./gradlew build` ✓
-  - JUnit `FuelMathTest` 8/8 ✓
-  - NeoForge GameTests **210/210** ✓. `VehicleTests` (9 tests):
-    - stops at 0 fuel
-    - burning drains the reserves
-    - Dragon Slayer rider gets nausea
-    - engine tiers and refuel
-    - breaking keeps fuel and engine
-    - save and load
-    - refinery builds engines
-    - dealer stock
-    - frame item places the vehicle
-  - **Real client, NeoForge** (bench journey after the E1 steps, `-Dfairycraft.benchEdolasOnly=true`): 7/7 PASS. New steps:
-    - 5: the four vehicles render
-    - 6: the cart, driven with the forward key, went 21.7 blocks and the server burned 0.21 Shards
-    - 7: the Sky Skiff climbed 20 blocks looking up
-    - Contact sheet: `docs/terraforming/edolas/media/e2.4-vehicles-neoforge.jpg`
-  - **Real client, Fabric:** the same journey, 7/7 PASS, with the same numbers.
-  - Fabric dedicated server: vehicles summon, fuel and engine save and load, items exist.
+- **Why E2.2 before E2.1:** E2.1 (Royal City, Louen, Sycca, Extalia) is hand-built architecture. E2.2 is mostly logic, so it ships with a generated placeholder hall that a builder can replace without code changes.
+- **Done (code in `common/.../world/edolas/hall/`):**
+  - **The hall moves on its own:**
+    - Every 180 minutes (configurable) it moves to the next of 5 sites in the Hollow Woods.
+    - It's a staff-world swap, not magic. The live hall is copied, contents included, so barrels keep their items.
+    - Before the hall arrives, the ground at the new site is saved (`world/generated/arcaneguilds/structures/edolas/hall_ground_<n>.nbt`). The old site gets its own saved ground back, block for block.
+    - One minute before a move, players within 64 blocks get a rumble warning with smoke and sound, and the next site's chunks start loading on a self-expiring ticket.
+    - The schedule uses real time, so a move that came due while the server was down happens once on startup. Moves don't chain to catch up.
+  - **Players move with it:** anyone inside at the moment of the move is carried to the same spot at the new site.
+  - **Respawn follows it:** right-clicking the hearth (the lodestone with the lacrima crystal) sets your Edolas respawn to the hall. A death in Edolas then wakes you at the hall, wherever it is now (hooked into E1.5's respawn). Click again to go back to the arrival point.
+  - **Return ring:** the crying-obsidian ring inside. Walking through it sends you to Earth Land, the same place as `/spawn`, with no warm-up.
+  - **Guild Sigil:** held in either hand in Edolas, it shows "Guild hall ↗ 412 blocks" on the action bar, and warns when a move is close. Crafted from a compass + 2 Lacrima Shards. The icon is an original rune, not the canon guild mark.
+  - **Protection:** inside the standing hall, blocks can't be broken or placed except in creative, as in Bellwake.
+  - **Finding sites:** `/edolas hall start` finds 5 Hollow Woods sites around the arrival point, at least 250 blocks apart. Each site is settled on mainland ground below the island band, ignoring trees.
+  - **Staff commands** (`/edolas hall ...`): `start`, `stop`, `move`, `reset` (rebuild from template), `remove` (give the site its ground back and stop), `interval <minutes>`, `site <n> here`, `reload`, `sigil`. **Nothing happens until staff run `start`.**
+- **The hall build (placeholder):**
+  - `tools/art/edolas/make_guild_hall.py` writes `data/arcaneguilds/structure/edolas/guild_hall.nbt` (33 × 24 × 33) and `data/arcaneguilds/edolas/guild_hall.json`. The JSON says where the hearth, spawn spot and ring are, so a hand-built template can drop in.
+  - Contents: dark-oak frame, spruce walls, glass, gable roof, lantern beams, red runner, hearth with campfires, a barrel bar with bookshelves, tables, request board, return ring with a sign.
+  - **To replace it:** save a hall with a structure block as `arcaneguilds:edolas/guild_hall`, copy the .nbt over this one, update the JSON, then run `/edolas hall reload` and `/edolas hall reset`.
+  - The plan says 60 × 60. This placeholder is 33 × 33.
+- **Results:** see below.
 - **Not done / next:**
-  - **Wanted for overclocked engines:** needs E3's Wanted system. The hook point is marked in `LacrimaVehicle.serverTick`.
-  - **Royal transport airship:** E3, per plan.
-  - **Overworld SE-plug version:** optional; Evan decides.
-  - **Blueprints sold in Louen:** Louen isn't built yet, so only the black market sells them.
-  - **Not tested:** a person driving by hand on a real server with lag. The client-driven movement is vanilla's boat method, so it should hold up, but try it.
-- **Decisions for Evan:** frame and engine recipes, blueprint prices, tank sizes, whether overclocked engines should also burn more fuel, the Overworld SE-plug version.
+  - Players need to know where to get the first Sigil. The plan's Sycca tutorial NPCs (E2.1) should hand one out; for now it's the recipe.
+  - The request board in the hall is the existing block. Guild requests for Edolas come with E3.1 factions.
+- **Decisions for Evan:** hall size (60 × 60 per plan, or keep 33?), move interval, whether players should be warned server-wide before a move.
