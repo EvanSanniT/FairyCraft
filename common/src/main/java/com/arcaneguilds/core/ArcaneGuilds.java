@@ -95,6 +95,16 @@ public final class ArcaneGuilds {
         TickEvent.SERVER_POST.register(Bellwake::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.EdolasSpawn::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.AnimaGate::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.GateQuest::tick);
+        // E1.6: talking to the Masked Wanderer (a villager) never opens trading. Entity tags exist only on the
+        // server, so the client passes the click through and the server handles it.
+        dev.architectury.event.events.common.InteractionEvent.INTERACT_ENTITY.register((player, entity, hand) -> {
+            if (!entity.getTags().contains(com.arcaneguilds.world.edolas.GateQuest.WANDERER))
+                return dev.architectury.event.EventResult.pass();
+            if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && player instanceof ServerPlayer sp)
+                com.arcaneguilds.world.edolas.GateQuest.talk(sp, entity);
+            return dev.architectury.event.EventResult.interruptFalse();
+        });
         EntityEvent.LIVING_HURT.register((entity, source, amount) -> {
             com.arcaneguilds.world.edolas.EdolasSpawn.hurt(entity, source);
             return dev.architectury.event.EventResult.pass();
@@ -107,6 +117,7 @@ public final class ArcaneGuilds {
         EntityEvent.LIVING_DEATH.register(
                 (entity, source) -> {
                     com.arcaneguilds.world.edolas.EdolasSpawn.died(entity);
+                    com.arcaneguilds.world.edolas.GateQuest.died(entity, source);
                     if (entity instanceof ServerPlayer p) {
                         PracticeArena.stripPracticeItems(p);
                         Casting.clear(p);

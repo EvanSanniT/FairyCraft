@@ -414,5 +414,7 @@
   "lost.arcaneguilds.rumour.poison_dragon": "A sour green haze drifts from the caves to the %s.",
   "lost.arcaneguilds.rumour.sky_god_shrine": "Shepherds see a figure praying on the peaks to the %s.",
   "lost.arcaneguilds.rumour.lightning_god_shrine": "Lightning strikes the same peak to the %s, over and over.",
-  "lost.arcaneguilds.rumour.fire_god_shrine": "Black flames were seen on the peaks to the %s."
+  "lost.arcaneguilds.rumour.fire_god_shrine": "Black flames were seen on the peaks to the %s.",
+  "item.arcaneguilds.anima_fragment": "Anima Fragment",
+  "item.arcaneguilds.anima_fragment.desc": "Carry three different fragments through the Anima Gate."
 }

@@ -85,6 +85,11 @@ public final class ModRegistry {
             ITEMS.register(id, () -> new Item(new Item.Properties().stacksTo(1)));
     }
 
+    /** Edolas E1.6: dropped by a Rift Guardian; three different ones open the Anima Gate. */
+    public static final Supplier<Item> ANIMA_FRAGMENT =
+            ITEMS.register("anima_fragment", () -> new com.arcaneguilds.world.edolas.AnimaFragmentItem(
+                    new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+
     public static final java.util.Map<String, Supplier<Item>> FOCI =
             new java.util.LinkedHashMap<>();
 
@@ -216,6 +221,7 @@ public final class ModRegistry {
                                                                 out.accept(
                                                                         LOADOUT_LACRIMA_ITEM.get());
                                                                 LOST_ITEMS.values().forEach(i -> out.accept(i.get()));
+                                                                out.accept(ANIMA_FRAGMENT.get());
                                                             })));
 
     private ModRegistry() {}

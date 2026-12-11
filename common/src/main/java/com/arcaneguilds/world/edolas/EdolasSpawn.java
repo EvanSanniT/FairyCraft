@@ -50,6 +50,8 @@ public final class EdolasSpawn {
         dispatcher.register(Commands.literal("spawn").executes(c -> spawn(c.getSource().getPlayerOrException())));
         dispatcher.register(Commands.literal("edolas").requires(s -> s.hasPermission(2))
                 .then(AnimaGate.command())
+                .then(GateQuest.wandererCommand())
+                .then(GateQuest.riftCommand())
                 .then(Commands.literal("arrival")
                         .then(Commands.literal("set").executes(c -> {
                             var p = c.getSource().getPlayerOrException();

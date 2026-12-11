@@ -75,6 +75,7 @@ public final class AnimaGate {
             if (p.isSpectator() || !p.isAlive() || !inOpening(centre, p.position())) continue;
             if (now < nextTry.getOrDefault(p.getUUID(), 0L)) continue;
             nextTry.put(p.getUUID(), now + RETRY_TICKS);
+            GateQuest.turnIn(p);
             String no = refusal(p);
             if (no != null) p.displayClientMessage(Component.literal(no), true);
             else enter(p);

@@ -26,6 +26,8 @@ public final class EdolasData extends SavedData {
     private BlockPos arrival;
     private BlockPos gate;
     private int gateLevel = DEFAULT_GATE_LEVEL;
+    /** E1.6: the three stray rifts in the Overworld, placed by staff (index = fragment number). */
+    private final java.util.List<BlockPos> rifts = new java.util.ArrayList<>();
 
     public static EdolasData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, FILE);
@@ -47,6 +49,27 @@ public final class EdolasData extends SavedData {
 
     public void setGate(BlockPos pos) {
         gate = pos == null ? null : pos.immutable();
+        setDirty();
+    }
+
+    public java.util.List<BlockPos> rifts() {
+        return java.util.Collections.unmodifiableList(rifts);
+    }
+
+    /** Places rift {@code index} (0..2) at a position, growing the list if needed. */
+    public void setRift(int index, BlockPos pos) {
+        while (rifts.size() <= index) rifts.add(null);
+        rifts.set(index, pos.immutable());
+        setDirty();
+    }
+
+    private void setRiftQuietly(int index, BlockPos pos) {
+        while (rifts.size() <= index) rifts.add(null);
+        rifts.set(index, pos);
+    }
+
+    public void clearRifts() {
+        rifts.clear();
         setDirty();
     }
 
@@ -87,6 +110,10 @@ public final class EdolasData extends SavedData {
         if (arrival != null) tag.put("arrival", NbtUtils.writeBlockPos(arrival));
         if (gate != null) tag.put("gate", NbtUtils.writeBlockPos(gate));
         tag.putInt("gate_level", gateLevel);
+        var riftTag = new CompoundTag();
+        for (int i = 0; i < rifts.size(); i++)
+            if (rifts.get(i) != null) riftTag.put(Integer.toString(i), NbtUtils.writeBlockPos(rifts.get(i)));
+        tag.put("rifts", riftTag);
         return tag;
     }
 
@@ -95,6 +122,11 @@ public final class EdolasData extends SavedData {
         NbtUtils.readBlockPos(tag, "arrival").ifPresent(p -> data.arrival = p);
         NbtUtils.readBlockPos(tag, "gate").ifPresent(p -> data.gate = p);
         if (tag.contains("gate_level")) data.gateLevel = tag.getInt("gate_level");
+        var riftTag = tag.getCompound("rifts");
+        for (String key : riftTag.getAllKeys()) {
+            int i = Integer.parseInt(key);
+            NbtUtils.readBlockPos(riftTag, key).ifPresent(p -> data.setRiftQuietly(i, p));
+        }
         return data;
     }
 }
