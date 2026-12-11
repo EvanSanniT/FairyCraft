@@ -11,7 +11,7 @@
   "cost": 11,
   "cooldown_ticks": 20,
   "damage": 13,
-  "range": 24,
+  "range": 14,
   "radius": 3.5,
   "max_targets": 6,
   "form": "arcaneguilds:card_lightning",
