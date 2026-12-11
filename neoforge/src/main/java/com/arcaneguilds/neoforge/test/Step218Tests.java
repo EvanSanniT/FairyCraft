@@ -110,6 +110,22 @@ public class Step218Tests {
         h.succeed();
     }
 
+    @GameTest(template = "empty", batch = "step218")
+    public static void giantStrideShovesNearbyEnemies(GameTestHelper h) {
+        var p = mage(h, School.TITAN, 2, 1);
+        var zombie = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.ZOMBIE, new BlockPos(2, 2, 2));
+        float hp = zombie.getHealth();
+        Casting.input(p, "exit");
+        h.assertTrue(TravelModes.isActive(p, TravelModes.Kind.GIANT), "V takes Giant");
+        TravelModes.stomp(p);
+        h.assertTrue(zombie.getDeltaMovement().horizontalDistance() > 0.1, "A stride shoves the zombie away: "
+                + zombie.getDeltaMovement());
+        h.assertTrue(zombie.getHealth() == hp, "The shove does no damage");
+        Casting.input(p, "exit");
+        Casting.clear(p);
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "step218", timeoutTicks = 120)
     public static void highSpeedRunFormDoublesSpeedAndDrainsMana(GameTestHelper h) {
         var p = mage(h, School.HIGH_SPEED, 2, 0);

@@ -75,6 +75,9 @@ public final class TravelModes {
      */
     public static final double GIANT_SPEED_START = 0.10, GIANT_SPEED = 0.25, GIANT_POWER_START = 0.10,
             GIANT_POWER_FULL = 0.25, GIANT_STEADY_START = 0.3, GIANT_STEADY_FULL = 0.6;
+    /** Giant strides (same beat as the client's ground shock): enemies within 1.1 blocks per unit of size are shoved. */
+    public static final int GIANT_STRIDE_TICKS = 12;
+    public static final double GIANT_STOMP_RADIUS = 1.1, GIANT_STOMP_START = 0.35, GIANT_STOMP_FULL = 0.7;
 
     public static final Map<String, Mode> MODES = Map.of(
             "arcaneguilds:high_speed", new Mode(Kind.RUN, "High Speed: Run", 4, 3, 20, RUN_START, RUN_FULL),
@@ -205,6 +208,7 @@ public final class TravelModes {
             p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0, false, false, true));
             p.addEffect(new MobEffectInstance(MobEffects.JUMP, 30, rideJump(p), false, false, true));
         }
+        if (m.kind() == Kind.GIANT && moving && p.onGround() && time % GIANT_STRIDE_TICKS == 0) stomp(p);
         if (time % 10 == 0) ModNetwork.sync(p);
         // Players who come near later still see the form's look (the bird's wings, the ice floor, ...).
         if (time % 100 == 0) ModNetwork.broadcastTravel(p, look(d.schoolId(), m));
@@ -291,6 +295,25 @@ public final class TravelModes {
         if (step != null) step.removeModifier(STEP_ID);
         var steady = p.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
         if (steady != null) steady.removeModifier(STEADY_ID);
+    }
+
+    /**
+     * Each Giant stride shoves nearby enemies a little away (Evan, Dec 11: being huge pushes people around). No
+     * damage and never terrain: only the same enemies a spell may hit ({@link Casting#enemy}).
+     */
+    public static void stomp(ServerPlayer p) {
+        double g = growth(p);
+        double radius = GIANT_STOMP_RADIUS * lerp(GIANT_START, GIANT_FULL, g);
+        double push = lerp(GIANT_STOMP_START, GIANT_STOMP_FULL, g);
+        var box = p.getBoundingBox().inflate(radius, 1.0, radius);
+        for (var e : p.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, box,
+                e -> e != p && e.isAlive() && Casting.enemy(p, e))) {
+            double dx = p.getX() - e.getX(), dz = p.getZ() - e.getZ();
+            if (dx * dx + dz * dz > radius * radius) continue;
+            if (dx * dx + dz * dz < 1e-4) dx = 0.01;
+            e.knockback(push, dx, dz);
+            e.hurtMarked = true;
+        }
     }
 
     /** Damage multiplier for this mage's spells and fists: above 1 only while they are a Giant. */
