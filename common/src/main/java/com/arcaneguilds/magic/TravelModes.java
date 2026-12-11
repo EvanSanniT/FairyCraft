@@ -21,7 +21,8 @@ import java.util.UUID;
  * <ul>
  *   <li>held forms (High Speed run, Wind ride, Animal Soul bird wings, Titan Giant) stay up while Mana lasts and
  *       drain it every second they are up, moving or not (Evan, Dec 11); V again lets go;</li>
- *   <li>taps (Teleport blink, Lightning travel) move the mage at once for a Mana cost and a short cooldown.</li>
+ *   <li>taps (Teleport blink, Lightning travel, Fire thrust) move the mage at once for a Mana cost and a short
+ *       cooldown.</li>
  * </ul>
  * Movement forms never take a spell slot, never change the loadout, never hurt anyone and never touch terrain.
  * Casting stays allowed in a held form, so High Speed can chain its rushes while running.
@@ -30,10 +31,10 @@ public final class TravelModes {
     private TravelModes() {}
 
     public enum Kind {
-        RUN, BLINK, BOLT, RIDE, GLIDE, GIANT, SURF;
+        RUN, BLINK, BOLT, RIDE, GLIDE, GIANT, SURF, THRUST;
 
         public boolean held() {
-            return this != BLINK && this != BOLT;
+            return this != BLINK && this != BOLT && this != THRUST;
         }
     }
 
@@ -84,20 +85,23 @@ public final class TravelModes {
      * second was lost in the noise (and practice refills fast once you stop), so held forms now drain twice as
      * much: 5-8 a second at Level 100, half as much again at Level 1.
      */
-    public static final Map<String, Mode> MODES = Map.of(
-            "arcaneguilds:high_speed", new Mode(Kind.RUN, "High Speed: Run", 4, 6, 20, RUN_START, RUN_FULL),
+    public static final Map<String, Mode> MODES = Map.ofEntries(
+            // Evan (Dec 11): Fire's movement form is a small thrust, a burst of flame at the feet that pushes the
+            // mage forward and a little up (3 blocks at Level 1 up to 6), not a teleport.
+            Map.entry("arcaneguilds:fire", new Mode(Kind.THRUST, "Fire Thrust", 6, 0, 30, 3, 6)),
+            Map.entry("arcaneguilds:high_speed", new Mode(Kind.RUN, "High Speed: Run", 4, 6, 20, RUN_START, RUN_FULL)),
             // Evan (Dec 11, power balance): Blink was too strong at 4 Mana every half second; now 12 Mana and 2 s.
-            "arcaneguilds:teleport", new Mode(Kind.BLINK, "Teleport: Blink", 12, 0, 40, 4, 8),
-            "arcaneguilds:lightning", new Mode(Kind.BOLT, "Lightning Travel", 7, 0, 30, 6, 14),
-            "arcaneguilds:wind", new Mode(Kind.RIDE, "Wind Ride", 4, 5, 20, 0, 0),
-            "arcaneguilds:animal_soul", new Mode(Kind.GLIDE, "Animal Soul: Bird", 4, 6, 20, 0, 0),
-            "arcaneguilds:titan", new Mode(Kind.GIANT, "Giant", 6, 8, 20, 0, 0),
+            Map.entry("arcaneguilds:teleport", new Mode(Kind.BLINK, "Teleport: Blink", 12, 0, 40, 4, 8)),
+            Map.entry("arcaneguilds:lightning", new Mode(Kind.BOLT, "Lightning Travel", 7, 0, 30, 6, 14)),
+            Map.entry("arcaneguilds:wind", new Mode(Kind.RIDE, "Wind Ride", 4, 5, 20, 0, 0)),
+            Map.entry("arcaneguilds:animal_soul", new Mode(Kind.GLIDE, "Animal Soul: Bird", 4, 6, 20, 0, 0)),
+            Map.entry("arcaneguilds:titan", new Mode(Kind.GIANT, "Giant", 6, 8, 20, 0, 0)),
             // Evan (Dec 10 05:41 UTC): other magics' movement forms beat running but stay well below High Speed and
             // Teleport. Ice-Make: Floor skates on a sheet of ice drawn under the feet (step 2.19 TravelFx; visual
             // only, never terrain).
-            "arcaneguilds:ice_make", new Mode(Kind.RUN, "Ice-Make: Floor", 4, 5, 20, 0.15, 0.45),
+            Map.entry("arcaneguilds:ice_make", new Mode(Kind.RUN, "Ice-Make: Floor", 4, 5, 20, 0.15, 0.45)),
             // Water Ride: faster on foot, and swims like a dolphin.
-            "arcaneguilds:water", new Mode(Kind.SURF, "Water Ride", 4, 5, 20, 0.15, 0.4));
+            Map.entry("arcaneguilds:water", new Mode(Kind.SURF, "Water Ride", 4, 5, 20, 0.15, 0.4)));
 
     static double lerp(double start, double full, double growth) {
         return start + (full - start) * Math.clamp(growth, 0.0, 1.0);
@@ -178,14 +182,14 @@ public final class TravelModes {
         }
         if (!m.kind().held()) {
             Vec3 from = p.position();
-            double moved = tap(p, m);
-            if (moved < 0.5) {
+            Vec3 to = tap(p, m);
+            if (to.distanceTo(from) < 0.5) {
                 Casting.hintPublic(p, "No room to move there.");
                 return true;
             }
             d.drain(m.cost(), time);
             ready.put(p.getUUID(), time + m.cooldownTicks());
-            ModNetwork.broadcastTravelTap(p, look(d.schoolId(), m), from, p.position());
+            ModNetwork.broadcastTravelTap(p, look(d.schoolId(), m), from, to);
             ModNetwork.sync(p);
             return true;
         }
@@ -338,9 +342,9 @@ public final class TravelModes {
      * Teleport blink goes where you look (up and down too); Lightning travel goes level along the ground but
      * farther. Both stop short of blocks, walls and the world border, and land on a free spot.
      */
-    private static double tap(ServerPlayer p, Mode m) {
+    private static Vec3 tap(ServerPlayer p, Mode m) {
         Vec3 look = p.getLookAngle();
-        Vec3 dir = m.kind() == Kind.BOLT ? new Vec3(look.x, 0, look.z) : look;
+        Vec3 dir = m.kind() != Kind.BLINK ? new Vec3(look.x, 0, look.z) : look;
         if (dir.lengthSqr() < 1e-6) dir = Vec3.directionFromRotation(0, p.getYRot());
         dir = dir.normalize();
         Vec3 from = p.position();
@@ -354,10 +358,25 @@ public final class TravelModes {
             to = from.add(step);
         }
         double moved = to.distanceTo(from);
-        if (moved < 0.5) return moved;
+        if (moved < 0.5) return to;
+        if (m.kind() == Kind.THRUST) {
+            thrust(p, dir, moved);
+            return to;
+        }
         p.teleportTo(to.x, to.y, to.z);
         p.resetFallDistance();
-        return moved;
+        return to;
+    }
+
+    /** Fire Thrust's push: about {@code blocks} forward through the air, with a small hop. */
+    public static final double THRUST_PER_BLOCK = 0.16, THRUST_LIFT = 0.3;
+
+    /** Fire Thrust: the mage really flies (no teleport), so walls and enemies still stop them. */
+    private static void thrust(ServerPlayer p, Vec3 dir, double blocks) {
+        Vec3 v = dir.scale(blocks * THRUST_PER_BLOCK);
+        p.setDeltaMovement(v.x, Math.max(p.getDeltaMovement().y, 0) + THRUST_LIFT, v.z);
+        p.hurtMarked = true;
+        p.resetFallDistance();
     }
 
     private static long now(ServerPlayer p) {

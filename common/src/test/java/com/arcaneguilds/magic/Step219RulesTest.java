@@ -13,7 +13,7 @@ import java.util.Set;
  * to everyone near; the client draws each one (TravelFx, or the bird wings for glide).
  */
 class Step219RulesTest {
-    private static final Set<String> DRAWN = Set.of("run", "ice", "ride", "surf", "giant", "glide", "blink", "bolt");
+    private static final Set<String> DRAWN = Set.of("run", "ice", "ride", "surf", "giant", "glide", "blink", "bolt", "thrust");
 
     @Test
     void everyMovementFormHasALookTheClientDraws() {
@@ -23,7 +23,7 @@ class Step219RulesTest {
             assertTrue(DRAWN.contains(look), e.getKey() + " sends look " + look);
             looks.add(look);
         }
-        // Eight magics, eight different looks: no two forms share one.
+        // Every magic with a movement form draws a different look: no two forms share one.
         assertEquals(TravelModes.MODES.size(), looks.size());
     }
 

@@ -208,6 +208,26 @@ public class Step218Tests {
     }
 
     @GameTest(template = "empty", batch = "step218")
+    public static void fireThrustPushesTheMageForward(GameTestHelper h) {
+        // Evan (Dec 11): Fire's movement form is a small thrust: a push through the air, not a teleport.
+        var fire = mage(h, School.FIRE, 2, 0);
+        fire.teleportTo(fire.getX(), fire.getY(), h.absolutePos(new BlockPos(2, 2, 0)).getZ() + 0.5);
+        Vec3 start = fire.position();
+        Casting.input(fire, "exit");
+        Vec3 v = fire.getDeltaMovement();
+        h.assertTrue(fire.position().distanceTo(start) < 1e-6, "Fire Thrust pushes; it never teleports");
+        h.assertTrue(v.z > 0.4 && Math.abs(v.x) < 0.05 && v.y > 0.2,
+                "Fire Thrust throws the mage forward and a little up, got " + v);
+        h.assertTrue(PlayerStore.INSTANCE.magic(fire).mana() == 94f, "A thrust costs 6 Mana");
+        h.assertTrue(TravelModes.activeMode(fire) == null, "A thrust is a tap, not a held form");
+        fire.setDeltaMovement(Vec3.ZERO);
+        Casting.input(fire, "exit");
+        h.assertTrue(fire.getDeltaMovement().lengthSqr() < 1e-6, "Fire Thrust has a short cooldown");
+        Casting.clear(fire);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step218")
     public static void teleportBlinksAndLightningTravelsAtOnce(GameTestHelper h) {
         // Teleport blinks where you look: straight up from above the test box, so its full 8 blocks fit.
         var tp = mage(h, School.TELEPORT, 1, 0);

@@ -265,6 +265,10 @@ public class BehaviourTests {
         castMove(netCaster, def("arcaneguilds:purple_net"));
 
         h.runAfterDelay(def("arcaneguilds:water_lock").windupTicks() + 5, () -> {
+            // Evan (Dec 11): Water Lock stays on cooldown until its lock lets go (60 ticks from the hit).
+            long wait = PlayerStore.INSTANCE.magic(caster).readyAt("arcaneguilds:water_lock")
+                    - caster.server.overworld().getGameTime();
+            h.assertTrue(wait >= 50, "Water Lock waits for its lock to end, ready in " + wait + " ticks");
             victimPlayer.setDeltaMovement(0.8, 0.3, 0.8);
             victimPlayer.move(MoverType.SELF, new Vec3(1.5, 0, 1.5));
             victimMob.setDeltaMovement(0.8, 0.2, 0.8);

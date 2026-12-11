@@ -3,14 +3,16 @@
   "lost_magic": false,
   "role": "attacker",
   "starter_moves": [
-    "arcaneguilds:purple_rain",
+    "arcaneguilds:fire_blast",
     "arcaneguilds:purple_net"
   ],
   "pool_moves": [
+    "arcaneguilds:purple_rain",
     "arcaneguilds:blue_fire",
     "arcaneguilds:rainbow_fire_stink_flame"
   ],
   "grows": {
+    "arcaneguilds:purple_rain": "arcaneguilds:fire_blast",
     "arcaneguilds:blue_fire": "arcaneguilds:purple_rain",
     "arcaneguilds:rainbow_fire_stink_flame": "arcaneguilds:purple_net"
   },

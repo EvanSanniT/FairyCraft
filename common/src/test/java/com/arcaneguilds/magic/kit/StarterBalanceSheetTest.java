@@ -69,7 +69,7 @@ class StarterBalanceSheetTest {
             School school = School.find(move.school());
             return school != null && school.lostMagic;
         });
-        assertEquals(118, defs.size(), "expected 118 move JSON files (46 starters + 46 pool moves + 3 full forms + 8 full-form spells + 15 item spells)");
+        assertEquals(119, defs.size(), "expected 119 move JSON files (46 starters + 47 pool moves + 3 full forms + 8 full-form spells + 15 item spells; Fire keeps Purple Rain in its pool)");
         // Step 2.7: this sheet covers starters only; pool moves have their own wave targets.
         java.util.Set<String> starterIds = new java.util.HashSet<>();
         try (var files = Files.list(root.resolve("schools"))) {

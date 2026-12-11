@@ -248,7 +248,7 @@ class MagicPersistenceTest {
         assertTrue(
                 java.util.Arrays.stream(School.values()).filter(s -> !s.lostMagic).count() == 23
                         && ids.size() == 46
-                        && catalog.moves().values().stream().filter(m -> !catalog.schools().get(m.school()).lostMagic()).count() == 118
+                        && catalog.moves().values().stream().filter(m -> !catalog.schools().get(m.school()).lostMagic()).count() == 119
                         && !ids.contains("arcaneguilds:ice_make_lance")
                         && !ids.contains("arcaneguilds:ice_make_snow_dragon"),
                 "Closed roster");

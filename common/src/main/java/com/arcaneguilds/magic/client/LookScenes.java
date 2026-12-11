@@ -538,6 +538,7 @@ final class LookScenes {
         long ageOffset = new long[] {0, 1, 2, 4, 5}[beat];
         TravelFx.tap("blink", origin.add(4.5, 0, 6.5), origin.add(1.0, 0, 6.5), ageOffset);
         TravelFx.tap("bolt", origin.add(-.5, 0, 5.5), origin.add(-6.0, 0, 7.5), ageOffset);
+        TravelFx.tap("thrust", origin.add(1.5, 0, 9.0), origin.add(-2.5, 0, 9.5), ageOffset);
         LookBench.redraw();
     }
 

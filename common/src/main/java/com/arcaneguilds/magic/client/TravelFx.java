@@ -80,6 +80,7 @@ final class TravelFx {
 
     /** Lightning Travel keeps crackling over the body this long after the bolt. */
     static final int CRACKLE_TICKS = 10;
+    static final int THRUST_TICKS = 14;
     static final int BLINK_TICKS = 10, BOLT_TICKS = 8, PATCH_TICKS = 40, STRIDE_TICKS = 12, MARKS = 12, TRAIL = 10;
 
     // ---- Sounds: start, while moving (every STEP_EVERY ticks; Giant on each stride), end ----
@@ -108,7 +109,9 @@ final class TravelFx {
     private static final List<SoundStacks.Layer> BLINK_OUT = SoundStacks.parse("entity.enderman.teleport@1.6*.45"),
             BLINK_IN = SoundStacks.parse("entity.shulker.teleport@1.4*.5+block.amethyst_block.chime@1.5*.7"),
             BOLT_OUT = SoundStacks.parse("entity.creeper.primed@2.0*.25"),
-            BOLT_IN = SoundStacks.parse("entity.lightning_bolt.impact@1.5*.55+block.respawn_anchor.deplete@2.0*.35");
+            BOLT_IN = SoundStacks.parse("entity.lightning_bolt.impact@1.5*.55+block.respawn_anchor.deplete@2.0*.35"),
+            THRUST_OUT = SoundStacks.parse("entity.blaze.shoot@1.1*.55+item.firecharge.use@1.3*.45"),
+            THRUST_IN = SoundStacks.parse("block.fire.extinguish@1.8*.15");
 
     private static void voice(List<SoundStacks.Layer> layers, Entity owner) {
         if (owner != null && !layers.isEmpty()) SoundStacks.play(layers, owner.position());
@@ -140,7 +143,7 @@ final class TravelFx {
         return l == null ? "" : l.kind;
     }
 
-    /** A tap movement form: {@code kind} = blink or bolt. */
+    /** A tap movement form: {@code kind} = blink, bolt or thrust. */
     static void tap(String kind, Vec3 from, Vec3 to, long ageOffset) {
         var level = Minecraft.getInstance().level;
         if (level == null) return;
@@ -148,9 +151,9 @@ final class TravelFx {
         long now = level.getGameTime();
         taps.add(new Tap(kind, from, to, now - ageOffset, now * 31 + (long) (from.x * 7 + from.z * 13)));
         if (ageOffset == 0) {
-            boolean bolt = kind.equals("bolt");
-            SoundStacks.play(bolt ? BOLT_OUT : BLINK_OUT, from);
-            SoundStacks.play(bolt ? BOLT_IN : BLINK_IN, to);
+            boolean bolt = kind.equals("bolt"), thrust = kind.equals("thrust");
+            SoundStacks.play(thrust ? THRUST_OUT : bolt ? BOLT_OUT : BLINK_OUT, from);
+            SoundStacks.play(thrust ? THRUST_IN : bolt ? BOLT_IN : BLINK_IN, to);
         }
     }
 
@@ -170,7 +173,8 @@ final class TravelFx {
             return;
         }
         long now = level.getGameTime();
-        taps.removeIf(t -> now - t.start > (t.kind.equals("bolt") ? BOLT_TICKS + CRACKLE_TICKS : BLINK_TICKS));
+        taps.removeIf(t -> now - t.start > (t.kind.equals("bolt") ? BOLT_TICKS + CRACKLE_TICKS
+                : t.kind.equals("thrust") ? THRUST_TICKS : BLINK_TICKS));
         for (Iterator<Map.Entry<Integer, Look>> it = looks.entrySet().iterator(); it.hasNext(); ) {
             var e = it.next();
             Entity owner = level.getEntity(e.getKey());
@@ -272,6 +276,7 @@ final class TravelFx {
             if (!FxBudget.inRange(t.to.distanceTo(camera))) continue;
             double age = now - t.start;
             if (t.kind.equals("bolt")) bolt(canvas, t, camera, age);
+            else if (t.kind.equals("thrust")) thrust(canvas, t, camera, age);
             else blink(canvas, t, camera, age);
         }
     }
@@ -493,18 +498,23 @@ final class TravelFx {
      * Water Ride: the mage rides a wave. Behind and under them the water rises in a curl whose lip leans
      * forward over their back, capped with foam; spray flies off the lip and a foam wake fans out behind.
      */
+    /** Water Ride's wave: half its width and how tall it stands, in body units (was 1.15 wide, full height). */
+    static final double SURF_HALF = .78, SURF_TALL = .72;
+
     private static void surf(FxCanvas c, double age, double moving, boolean low) {
         Material m = Materials.WATER;
-        double swell = .35 + .65 * moving; // a small swell standing still, a full wave when riding
+        // Evan (Dec 11): the water should be more condensed, so the wave hugs the mage: about two thirds as wide
+        // and tall as before, with the following waves and the wake drawn in close behind.
+        double swell = (.35 + .65 * moving) * SURF_TALL; // a small swell standing still, a full wave when riding
         int cols = low ? 5 : WAVE_COLS;
         for (int i = 0; i < cols; i++) {
-            double x = -1.15 + 2.3 * i / (cols - 1);
-            double edge = Math.max(.15, 1 - Math.pow(Math.abs(x) / 1.25, 2));
+            double x = -SURF_HALF + 2 * SURF_HALF * i / (cols - 1);
+            double edge = Math.max(.15, 1 - Math.pow(Math.abs(x) / (SURF_HALF * 1.09), 2));
             double ripple = .07 * Math.sin(age * .35 + x * 2.6);
             double roll = .15 * Math.sin(age * .22 + x * 1.3);
             for (int j = 0; j < WAVE_ROWS; j++) {
                 double t = j / (double) (WAVE_ROWS - 1);
-                double z = bez(t, .6, -.35, -1.1, -.4) + roll * t * t;
+                double z = bez(t, .45, -.25, -.8, -.3) + roll * t * t;
                 double y = bez(t, 0, .05, 1.15, 1.35) * swell * edge + ripple * t;
                 FR.at(x, Math.max(.02, y), z, WAVE[i][j]);
             }
@@ -522,9 +532,9 @@ final class TravelFx {
             int minis = low ? 2 : 3;
             for (int w = 0; w < minis; w++) {
                 double t = frac(age / 40.0 + w / (double) minis);
-                double size = (.62 - .42 * t) * swell;
+                double size = (.5 - .34 * t) * swell;
                 float alpha = (float) (Math.sin(Math.PI * Math.min(1, t * 1.15)) * moving);
-                miniWave(c, -1.5 - 2.6 * t, size, age + w * 13, alpha, m);
+                miniWave(c, -1.05 - 1.6 * t, size, age + w * 13, alpha, m);
             }
         }
         // Foam along the lip, churning.
@@ -549,21 +559,21 @@ final class TravelFx {
         // Water swirling round the ankles, and ripples spreading from the feet.
         FR.at(0, .1 + .03 * Math.sin(age * .25), 0, A);
         FR.dir(.08 * Math.sin(age * .17), 1, .08 * Math.cos(age * .13), AXIS);
-        POSE.origin(A[0], A[1], A[2]).aim(AXIS[0], AXIS[1], AXIS[2]).scale(.5 * FR.u[1], .5 * FR.u[1], .8 * FR.u[1]);
+        POSE.origin(A[0], A[1], A[2]).aim(AXIS[0], AXIS[1], AXIS[2]).scale(.4 * FR.u[1], .4 * FR.u[1], .7 * FR.u[1]);
         cel(WATER_RING, m, .9f, c);
         FR.at(0, .02, 0, B);
         for (int k = 0; k < 2; k++) {
             double foam = frac(age / 16.0 + k * .5);
-            Impacts.ring(B[0], B[1], B[2], (.5 + .9 * foam) * FR.u[1], .1 * FR.u[1], m.glow(), (float) ((1 - foam) * .55), c.glow());
+            Impacts.ring(B[0], B[1], B[2], (.4 + .55 * foam) * FR.u[1], .08 * FR.u[1], m.glow(), (float) ((1 - foam) * .55), c.glow());
         }
         if (moving < .05) return;
         // A foam wake fanning out behind, rippling as it trails.
-        int segs = low ? 3 : 6;
+        int segs = low ? 3 : 4;
         for (int side = -1; side <= 1; side += 2) {
             for (int j = 0; j < segs; j++) {
                 double w0 = .05 * Math.sin(age * .45 - j), w1 = .05 * Math.sin(age * .45 - j - 1);
-                FR.at(side * (.45 + j * .2) + w0, .03, -.5 - j * .32, A);
-                FR.at(side * (.45 + (j + 1) * .2) + w1, .03, -.5 - (j + 1) * .32, B);
+                FR.at(side * (.35 + j * .12) + w0, .03, -.4 - j * .24, A);
+                FR.at(side * (.35 + (j + 1) * .12) + w1, .03, -.4 - (j + 1) * .24, B);
                 float fade = (float) ((1 - j / (double) segs) * moving);
                 glowSlab(A, B, .16 * (1 - j / (double) (segs + 2)), .02, Materials.argb(.75f * fade, 0xEAF8FF), c);
             }
@@ -576,7 +586,7 @@ final class TravelFx {
     /** A small following wave whose foot sits at {@code z}, scaled by {@code size}, with a foam cap. */
     private static void miniWave(FxCanvas c, double z, double size, double age, float alpha, Material m) {
         if (alpha < .03f || size < .05) return;
-        double half = .7 + .5 * size;
+        double half = .45 + .4 * size;
         for (int i = 0; i < MINI_COLS; i++) {
             double x = -half + 2 * half * i / (MINI_COLS - 1);
             double edge = Math.max(.1, 1 - Math.pow(Math.abs(x) / (half * 1.1), 2));
@@ -775,6 +785,62 @@ final class TravelFx {
                 POSE.origin(p.x, p.y, p.z).aim(b.x - a.x, 0, b.z - a.z).scale(.09).roll(Math.PI / 4);
                 MeshFx.glow(SLAB, POSE, Materials.argb((float) (1 - 2 * u), m.glow()), c.glow());
             }
+        }
+    }
+
+    /** Fire Thrust colours: the same normal fire as the Fire school's spells (SchoolFx.FIRE). */
+    private static final int FIRE_CORE = 0xFFE08A, FIRE_LIT = 0xFF6A1A, FIRE_DARK = 0x7A1E06;
+    private static final Material THRUST_FLAME = Materials.PURPLE_FLAME.tinted(0xFF000000 | FIRE_LIT);
+
+    /**
+     * Fire Thrust (Evan, Dec 11: "the fire one should be a small thrust"): a burst of flame at the feet jetting
+     * back the way the mage came, a ring of heat on the ground, and a short tail of fire along the path that the
+     * mage leaves behind as they fly.
+     */
+    private static void thrust(FxCanvas c, Tap t, Vec3 camera, double age) {
+        boolean low = LedgerEffects.low();
+        double u = Math.clamp(age / THRUST_TICKS, 0, 1);
+        float fade = (float) (1 - u);
+        Vec3 a = t.from.subtract(camera), b = t.to.subtract(camera);
+        Vec3 d = new Vec3(b.x - a.x, 0, b.z - a.z);
+        if (d.lengthSqr() < 1e-6) return;
+        Vec3 dir = d.normalize();
+        // Heat ring where they pushed off, and a second, wider one a beat later.
+        for (int k = 0; k < 2; k++) {
+            double ra = age - k * 2;
+            if (ra < 0) continue;
+            Impacts.ring(a.x, a.y + .03, a.z, Impacts.ringRadius(ra, 1.0 + .5 * k), .16 - .05 * k,
+                    k == 0 ? FIRE_CORE : FIRE_LIT, Impacts.ringAlpha(ra), c.glow());
+        }
+        // The jet: puffs thrown back and down from the feet, swelling and cooling as they go.
+        int puffs = low ? 4 : 9;
+        for (int k = 0; k < puffs; k++) {
+            double h = MoveShapes.hash(t.seed + k, 61), side = MoveShapes.hash(t.seed + k, 62) - .5;
+            double tt = Math.clamp(u * 1.4 - h * .3, 0, 1);
+            if (tt <= 0 || tt >= 1) continue;
+            double back = .2 + 1.6 * tt, x = a.x - dir.x * back - dir.z * side * .9 * tt,
+                    z = a.z - dir.z * back + dir.x * side * .9 * tt, y = a.y + .25 + .5 * tt * (h - .3);
+            double r = (.14 + .3 * tt) * (1 - .4 * tt);
+            POSE.origin(x, y, z).scale(r);
+            MeshFx.glow(BALL, POSE, Materials.argb((float) (1 - tt) * .9f, tt < .35 ? FIRE_CORE : FIRE_LIT), c.glow());
+            if (!low && k % 3 == 0) {
+                POSE.origin(x, y + .05, z).scale(r * .8);
+                cel(BALL, THRUST_FLAME, (float) (1 - tt) * .85f, c, false);
+            }
+        }
+        // The tail along the path, drawn behind the mage and burning out from the start.
+        double len = d.length();
+        int beads = low ? 5 : 10;
+        double head = Math.min(1, u * 2.2), tail = Math.max(0, u * 1.6 - .5);
+        for (int i = 0; i < beads; i++) {
+            double k = tail + (head - tail) * i / (beads - 1.0);
+            if (head - tail < .02) break;
+            double y = a.y + .6 + .5 * Math.sin(Math.PI * k) * Math.min(1, len / 4);
+            double w = (.08 + .12 * (1 - Math.abs(k - (head + tail) / 2) * 2)) * fade;
+            if (w < .01) continue;
+            POSE.origin(a.x + d.x * k, y, a.z + d.z * k).scale(w);
+            MeshFx.glow(BALL, POSE, Materials.argb(fade * .8f, i % 3 == 0 ? FIRE_DARK : i % 2 == 0 ? FIRE_CORE : FIRE_LIT),
+                    c.glow());
         }
     }
 

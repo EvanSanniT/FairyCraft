@@ -142,7 +142,7 @@ class KitRulesTest {
         // Step 1.3: every school has its two-move kit and passes the rule; no legacy kits are left.
         // Dec 8: pool moves (Ice-Make's Lance and Snow Dragon) are known moves but not starters.
         int pool = schools.values().stream().mapToInt(s -> s.poolMoves().size()).sum();
-        assertEquals(2 * schools.size(), pool, "step 2.7: every school has two pool moves");
+        assertEquals(2 * schools.size() + 1, pool, "step 2.7: every school has two pool moves (Fire has three: Evan, Dec 11, Purple Rain moved later)");
         int full = schools.values().stream().mapToInt(s -> s.fullForms().size()).sum();
         assertEquals(3, full, "the first full transformations (Satan Soul, Beast Soul, Animal Soul: Harpy)");
         long formOnly = moves.values().stream().filter(m -> m.behavior().flag("form_only", false)).count();
@@ -150,7 +150,7 @@ class KitRulesTest {
         assertEquals(15, itemSpells, "step 2.14: the first wave of item spells (8 items on 4 Holder magics)");
         assertEquals(8 + itemSpells, formOnly, "step 2.13: four full-form spells each (Evan: a full form holds 4 of its own)");
         long published = schools.values().stream().filter(s -> !s.wip()).count();
-        assertEquals(4 * published + full + formOnly, moves.size(),
+        assertEquals(4 * published + 1 + full + formOnly, moves.size(),
                 "two starters per school plus pool moves, full forms and full-form spells, no strays");
         assertEquals(7, schools.values().stream().filter(s -> s.path() == SchoolDef.Path.MISC).count(), "seven Misc schools");
         assertFalse(schools.containsKey("arcaneguilds:dynamic_ice_make"), "Dynamic Ice-Make merged into Ice-Make");

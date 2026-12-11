@@ -90,9 +90,9 @@ public class ServerTests {
         ServerSettings.use(new ServerConfig(true, 1, 1, Map.of("fire", false)));
         Casting.input(p, "start1");
         h.runAfterDelay(30, () -> {
-            long ready = d.readyAt("arcaneguilds:purple_rain");
+            long ready = d.readyAt("arcaneguilds:fire_blast");
             ServerSettings.use(oldConfig);
-            h.assertTrue(ready <= start, "A turned-off school casts nothing (Purple Rain never went on cooldown)");
+            h.assertTrue(ready <= start, "A turned-off school casts nothing (Fire Blast never went on cooldown)");
             h.succeed();
         });
     }
