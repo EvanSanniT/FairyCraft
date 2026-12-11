@@ -11,7 +11,8 @@
     "SlayerSensesMixin",
     "FormArmMixin",
     "FormGripMixin",
-    "CastPoseMixin"
+    "CastPoseMixin",
+    "EdolasSkyMixin"
   ],
   "injectors": {
     "defaultRequire": 1
