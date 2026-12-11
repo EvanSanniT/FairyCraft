@@ -191,8 +191,8 @@ public final class Step33Shapes {
             if (t > .76) {
                 // Smoke: swells, darkens and rises once the flame burns out.
                 double k = (t - .76) / .24;
-                POSE.origin(P[0], P[1] + k * .5, P[2]).scale(size * (1 + k)).roll(i);
-                cel(out, ROUND, DRAGON_FIRE, Materials.darken(SMOKE, (float) (1 - k * .3)), light, alpha * .55f, false);
+                POSE.origin(P[0], P[1] + k * .5, P[2]).scale(size * (1 + .5 * k)).roll(i);
+                cel(out, ROUND, DRAGON_FIRE, Materials.darken(SMOKE, (float) (1 - k * .3)), light, alpha * .4f, false);
                 continue;
             }
             int lit = t < .12 ? FIRE_CORE : t < .3 ? FIRE_HOT : t < .55 ? mid : edge;
@@ -308,43 +308,44 @@ public final class Step33Shapes {
         // Main bolts down the stream.
         int segs = low ? 7 : 12;
         if (headZ - tailZ > .3)
-            for (int b = 0; b < 2; b++) {
+            for (int b = 0; b < (low ? 2 : 3); b++) {
                 for (int s = 0; s <= segs; s++) {
                     double z = tailZ + (headZ - tailZ) * s / segs;
                     double r = s == 0 ? 0 : (h(beat * 19 + b * 53 + s, 75) - .5) * (.3 + (z - MOUTH_Z) * w * .5);
                     double a = h(beat * 19 + b * 53 + s, 76) * TAU;
                     fr.at(Math.cos(a) * r, Math.sin(a) * r - MOUTH_DROP * Math.max(0, 1 - z / 3), z, B);
-                    if (s > 0) stroke(out, A, B, b == 0 ? .14 : .09, yellow, light, flicker);
+                    if (s > 0) stroke(out, A, B, b == 0 ? .22 : .14, yellow, light, flicker);
                     System.arraycopy(B, 0, A, 0, 3);
                 }
             }
         // Plasma billows.
-        int n = low ? 30 : 80;
+        int n = low ? 30 : 70;
         int linked = 0;
         for (int i = 0; i < n; i++) {
             if (!puff(fr, i, n, range, w, age, dur, .1, 2.2, 71)) continue;
-            double t = puffT, size = puffSize;
+            double t = puffT, size = puffSize * .6;
             float alpha = puffAlpha(t) * flicker;
+            // Small crackling plasma sparks, so the bolts carry the look.
             POSE.origin(P[0], P[1], P[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(size, size, size * 1.5).roll(age * .4 + i);
             cel(out, ROUND, Materials.LIGHTNING, t < .2 ? 0xFFFBE0 : t < .6 ? yellow : gold, light,
-                    alpha * (t < .6 ? 1f : .7f), t < .6);
+                    alpha * (t < .6 ? .75f : .45f), false);
             if (t < .3) {
                 POSE.scale(size * .5);
                 glow(ROUND, alpha * .6f, BOLT_CORE, out);
             }
             // A bolt from this billow to the previous live one, jagged and re-struck with the beat.
-            if (linked > 0 && (i + beat) % (low ? 4 : 3) == 0) {
+            if (linked > 0 && (i + beat) % (low ? 3 : 2) == 0) {
                 C[0] = (P[0] + D[0]) / 2 + (h(beat * 11 + i, 72) - .5) * .6;
                 C[1] = (P[1] + D[1]) / 2 + (h(beat * 11 + i, 73) - .5) * .6;
                 C[2] = (P[2] + D[2]) / 2 + (h(beat * 11 + i, 74) - .5) * .6;
-                stroke(out, D, C, .06, yellow, light, alpha);
-                stroke(out, C, P, .06, yellow, light, alpha);
+                stroke(out, D, C, .09, yellow, light, alpha);
+                stroke(out, C, P, .09, yellow, light, alpha);
             }
             System.arraycopy(P, 0, D, 0, 3);
             linked++;
         }
         // Forks spitting off the outside of the breath.
-        int forks = low ? 3 : 8;
+        int forks = low ? 4 : 12;
         for (int f = 0; f < forks; f++) {
             if (!puff(fr, (int) ((beat * 5 + f * 7) % n), n, range, w, age, dur, .1, 2.2, 71)) continue;
             long seed = beat * 17 + f;
@@ -356,7 +357,7 @@ public final class Step33Shapes {
                 fr.dir(Math.cos(a + j), Math.sin(a + j), .4, B);
                 double bl = Math.sqrt(B[0] * B[0] + B[1] * B[1] + B[2] * B[2]);
                 for (int k = 0; k < 3; k++) C[k] = A[k] + B[k] / bl * len / 3;
-                stroke(out, A, C, .05, yellow, light, puffAlpha(puffT) * flicker);
+                stroke(out, A, C, .08, yellow, light, puffAlpha(puffT) * flicker);
                 System.arraycopy(C, 0, A, 0, 3);
             }
         }
