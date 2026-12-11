@@ -779,6 +779,13 @@ public final class Casting {
 
     private static void startCast(ServerPlayer p, MagicData d, MoveDef m) {
         if (stunned(p)) return;
+        // Evan (Dec 11): casting a spell takes you out of your movement form. Giant stays up: it is Titan's
+        // fighting size, and its spells hit harder while it lasts (Evan, Dec 11, PR 87).
+        var travel = TravelModes.activeMode(p);
+        if (travel != null && travel.kind() != TravelModes.Kind.GIANT) {
+            TravelModes.end(p, true);
+            ModNetwork.sync(p);
+        }
         Struggle st = activeStruggle(p);
         if (st != null && boostStruggle(p, d, m, st)) return;
 
@@ -1355,6 +1362,9 @@ public final class Casting {
     private static final ResourceKey<DamageType> SLAYER_CONTACT =
             ResourceKey.create(Registries.DAMAGE_TYPE, ArcaneGuilds.id("slayer_contact"));
 
+    /** Evan (Dec 11): spells cast while flying or gliding (wings, elytra) deal less damage. */
+    public static final float FLYING_DAMAGE = 0.7f;
+
     private static boolean hitRaw(ServerPlayer p, MoveDef m, LivingEntity e, float damage, long castStamp, float spellMult) {
         if (SlayerPassives.spell(p, e, m)) return false;
         damage = SlayerPassives.damage(p, m, e, damage);
@@ -1363,7 +1373,7 @@ public final class Casting {
         float roleMult = role == com.arcaneguilds.magic.kit.MagicRole.ATTACKER
                 ? com.arcaneguilds.magic.kit.MagicRole.ATTACK_BONUS : 1.0f;
         float finalDamage = Power.applySpellScale(spellMult, e,
-                damage * roleMult * TravelModes.giantPower(p)
+                damage * roleMult * TravelModes.giantPower(p) * (p.isFallFlying() ? FLYING_DAMAGE : 1f)
                         * com.arcaneguilds.magic.progress.Mastery.damageMultiplier(state(p), m));
         boolean bonus = Power.isNonBossMonster(e) && Power.config().monsterBonus() > 1.0;
         float hpBefore = e.getHealth();

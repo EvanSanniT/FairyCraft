@@ -89,6 +89,25 @@ public class Step218Tests {
     }
 
     @GameTest(template = "empty", batch = "step218")
+    public static void castingEndsTheMovementFormButNotGiant(GameTestHelper h) {
+        // Evan (Dec 11): casting a spell takes you out of your movement form; Giant is Titan's fighting size.
+        var runner = mage(h, School.HIGH_SPEED, 1, 0);
+        var titan = mage(h, School.TITAN, 3, 0);
+        Casting.input(runner, "exit");
+        Casting.input(titan, "exit");
+        h.assertTrue(TravelModes.isActive(runner, TravelModes.Kind.RUN) && TravelModes.isActive(titan, TravelModes.Kind.GIANT),
+                "Both forms are up");
+        Casting.input(runner, "start1");
+        Casting.input(titan, "start1");
+        h.assertTrue(TravelModes.activeMode(runner) == null, "Casting ends High Speed: Run");
+        h.assertTrue(TravelModes.isActive(titan, TravelModes.Kind.GIANT), "Casting keeps Giant up");
+        Casting.input(titan, "exit");
+        Casting.clear(runner);
+        Casting.clear(titan);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step218")
     public static void giantIsFasterStrongerAndSteadier(GameTestHelper h) {
         // Evan (Dec 11): a Giant should be a bit faster from Level 1 and stronger, being that big.
         var p = mage(h, School.TITAN, 2, 0);
