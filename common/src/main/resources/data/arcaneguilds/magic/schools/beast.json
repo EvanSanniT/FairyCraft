@@ -18,9 +18,9 @@
     "arcaneguilds:beast_arm_bear": "arcaneguilds:beast_soul_lizardman"
   },
   "stat_weights": {
-    "strength": 0.25,
+    "strength": 0.2,
     "health": 0.25,
-    "defense": 0.25,
+    "defense": 0.3,
     "ethernano": 0.1,
     "magic_power": 0.05,
     "focus": 0.05,
