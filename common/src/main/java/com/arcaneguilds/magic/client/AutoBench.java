@@ -878,6 +878,55 @@ final class AutoBench {
             case 55 -> {
                 if (++journeyWait < 60) return;
                 journeyShot(mc, "15-parkour-run", parkourOk, parkourResult);
+                journeyStep = 56;
+                journeyWait = 0;
+            }
+            // E3.2: a Royal Army patrol and a Fairy Hunter catch a Wanted player (4 stars, so the bar shows).
+            case 56 -> {
+                var srv = mc.getSingleplayerServer();
+                server(mc, "gamemode survival @a");
+                srv.execute(() -> {
+                    var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+                    int x = parkourStart.getX() - 24, z = parkourStart.getZ() - 6;
+                    int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                    var sp = srv.getPlayerList().getPlayers().get(0);
+                    sp.teleportTo(lvl, x + 0.5, y, z + 0.5, 0, 8);  // facing south (+z)
+                    String[] kinds = {"royal_soldier", "fairy_hunter", "royal_soldier"};
+                    double[][] at = {{-1.6, 4.5}, {0, 5.5}, {1.6, 4.5}};
+                    for (int i = 0; i < 3; i++) {
+                        var type = i == 1 ? com.arcaneguilds.world.edolas.wanted.WantedRegistry.FAIRY_HUNTER.get()
+                                : com.arcaneguilds.world.edolas.wanted.WantedRegistry.ROYAL_SOLDIER.get();
+                        var s = type.create(lvl);
+                        double sx = x + 0.5 + at[i][0], sz = z + 0.5 + at[i][1];
+                        int sy = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(sx), (int) Math.floor(sz));
+                        s.moveTo(sx, sy, sz, 180, 0);
+                        s.setYHeadRot(180);
+                        s.setYBodyRot(180);
+                        s.setNoAi(true);  // stand for the picture
+                        s.addTag("arcaneguilds.bench_patrol");
+                        lvl.addFreshEntity(s);
+                    }
+                    com.arcaneguilds.world.edolas.wanted.Wanted.setStars(sp, 4);
+                });
+                mc.options.hideGui = false;
+                journeyStep = 57;
+                journeyWait = 0;
+            }
+            case 57 -> {
+                if (++journeyWait < 80) return;
+                var srv = mc.getSingleplayerServer();
+                var sp = srv.getPlayerList().getPlayers().get(0);
+                long seen = java.util.stream.StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false)
+                        .filter(e -> e instanceof com.arcaneguilds.world.edolas.wanted.RoyalSoldier).count();
+                int stars = com.arcaneguilds.world.edolas.wanted.Wanted.stars(sp);
+                journeyShot(mc, "16-royal-patrol", seen >= 3 && stars == 4,
+                        "two Royal Soldiers and a Fairy Hunter in view (" + seen + " drawn), Wanted " + stars + " stars with its bar");
+                srv.execute(() -> {
+                    com.arcaneguilds.world.edolas.wanted.Wanted.setStars(sp, 0);
+                    var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+                    for (var e : lvl.getEntitiesOfClass(com.arcaneguilds.world.edolas.wanted.RoyalSoldier.class, sp.getBoundingBox().inflate(32),
+                            e -> e.getTags().contains("arcaneguilds.bench_patrol"))) e.discard();
+                });
                 server(mc, "gamemode creative @a");
                 journeyStep = 99;
             }

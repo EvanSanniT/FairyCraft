@@ -1,3 +1,40 @@
+# HANDOFF: Edolas E3.2 Wanted level (branch `terra/edolas-e3.2-wanted`, on top of E3.1)
+
+- **Step:** E3.2 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e3.1-factions` (described below). Merge order: E1 → E2.3 → E2.4 → E2.2 → E2.5 → E3.1 → this.
+- **Local only:** asked to keep this work local. These commits aren't pushed yet.
+- **Done (code in `common/.../world/edolas/wanted/`):**
+  - **Stars, 0–5,** per player (extra player data, so they survive death and logouts).
+    - +1 star for:
+      - an active X-Ball in the Royal City (the staff-set city box from E3.1);
+      - being seen with an illegal item in either hand (contraband tag, or an overclocked engine);
+      - driving an overclocked engine on Royal land (the city or the Royal Plains);
+      - hitting or killing a Royal soldier.
+    - Each kind of offence counts at most once a minute.
+    - "Seen" means anywhere in the city (the watch), or within 24 blocks of a soldier with line of sight.
+  - **Fading:** one star fades per 10 minutes out of sight, counted on the overworld clock, so time logged out counts too.
+  - **Fines:** sneak-use the black market dealer with Lacrima Shards in hand to pay off one star (8 shards at 1 star, rising by 4 per star).
+  - **Shown as a red boss bar in Edolas**, not the action bar: the vehicle dashboard and the parkour clock already use the action bar every second, so the plan's action-bar line would flicker. The bar shows the stars and either "they've seen you" or the time until one fades; its fill is that timer. `/wanted` shows the same in chat.
+  - **Royal Soldier and Fairy Hunter** (new entities, spawn eggs in the creative tab):
+    - They ignore players who aren't Wanted and attack those who are (sword or axe).
+    - Patrols top up every 10 s around Wanted players in Edolas, 20–30 blocks away on dry ground and never on the parkour course: 1/2/3/3/4 soldiers for 1–5 stars, plus 1 Fairy Hunter at 4 stars and 2 at 5.
+    - Once the player is no longer Wanted, leaves, or gets more than 96 blocks away, patrol soldiers stand down after 30 s.
+    - Fairy Hunters: 50 health, 10 armour, knockback resistance.
+    - Placeholder look: the plain humanoid shape with our own skins, made by `tools/art/edolas/make_soldiers.py`. E3.4 gives the army its own models, plus lancers and riflemen.
+  - **Arrest:** killed by a soldier while Wanted, the player loses their illegal items, and only those. They go on record per player (newest 27 lots), and every confiscation and buy-back is logged to the server log under `[Wanted]`. Stars are cleared.
+    - The plan says buy them back "in Louen". The black market dealer is Louen's dealer (E2.3), so it does this: sneak-use with 6 shards in hand when not Wanted buys back the newest lot.
+  - **Reputation:** killing a soldier costs 50 Royal Army standing and earns 10 Fairy Tail.
+  - **Staff:** `/edolas wanted set <player> <stars>`, `show <player>`, `patrol <player>` (send one now), `log` (confiscation totals).
+- **Not done / later steps:**
+  - Legion riders in the Fairy Hunter squad need Legions (E3.4).
+  - Ambient road and city patrols (soldiers that are just there) come with E3.4 mobs. E3.2 sends pursuit patrols only.
+  - "Turning in members" for Fairy Tail standing (deferred from E3.1) could now use Wanted players: a design call.
+- **Decisions for Evan:** star costs and fines; whether a death by anything else should also clear stars (now only soldier kills arrest); bar vs action bar.
+- **Tests (2026-12-11, all run in this container):**
+  - `./gradlew build`: passed. JUnit `WantedRulesTest`: 5/5.
+  - `./gradlew :neoforge:runGameTestServer`: **234/234**. New: 8 Wanted tests covering who soldiers chase and standing down, offences in the city with the once-a-minute rule, a soldier seeing an illegal item (and not through a wall), fading, patrol size and the Fairy Hunter at 4 stars, arrest confiscating only illegal items, buy-back and fines at the dealer, and a soldier kill (one star, standing changes).
+  - The hall-move test now keeps both sites' chunks loaded and also checks the fallback that seats a fresh barkeep.
+  - BENCH_RESULTS
+
 # HANDOFF: Edolas E3.1 Factions and reputation (branch `terra/edolas-e3.1-factions`, on top of E2.5)
 
 - **Step:** E3.1 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e2.5-parkour` (described below). Merge order: E1 → E2.3 → E2.4 → E2.2 → E2.5 → this.

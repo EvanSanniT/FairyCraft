@@ -446,5 +446,9 @@
   "block.arcaneguilds.edolas_dirt": "Edolas Dirt",
   "block.arcaneguilds.parkour_start": "Parkour Start Pad",
   "block.arcaneguilds.parkour_checkpoint": "Parkour Checkpoint",
-  "block.arcaneguilds.parkour_finish": "Parkour Finish Pad"
+  "block.arcaneguilds.parkour_finish": "Parkour Finish Pad",
+  "entity.arcaneguilds.royal_soldier": "Royal Soldier",
+  "entity.arcaneguilds.fairy_hunter": "Fairy Hunter",
+  "item.arcaneguilds.royal_soldier_spawn_egg": "Royal Soldier Spawn Egg",
+  "item.arcaneguilds.fairy_hunter_spawn_egg": "Fairy Hunter Spawn Egg"
 }

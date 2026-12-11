@@ -403,6 +403,9 @@ public final class Factions {
             return EventResult.interruptFalse();
         }
         if (dealer) {
+            // E3.2: sneak-use to pay a fine or buy back confiscated goods.
+            if (p.isShiftKeyDown() && com.arcaneguilds.world.edolas.wanted.Wanted.dealer(p, p.getMainHandItem()))
+                return EventResult.interruptFalse();
             if (!t.isTrading()) BlackMarket.stock(t, Reputation.blackMarketDiscount(s));
             return EventResult.pass();
         }

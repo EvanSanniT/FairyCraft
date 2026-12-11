@@ -154,6 +154,11 @@ public final class ClientEvents {
             dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                     com.arcaneguilds.world.edolas.vehicle.VehicleRegistry.type(frame),
                     ctx -> new com.arcaneguilds.world.edolas.vehicle.client.VehicleRenderer(ctx, frame));
+        // E3.2: the Royal Army.
+        for (var soldier : java.util.List.of(com.arcaneguilds.world.edolas.wanted.WantedRegistry.ROYAL_SOLDIER,
+                com.arcaneguilds.world.edolas.wanted.WantedRegistry.FAIRY_HUNTER))
+            dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(soldier,
+                    com.arcaneguilds.world.edolas.wanted.client.RoyalSoldierRenderer::new);
         KeyMappingRegistry.register(CAST);
         dev.architectury.event.events.client.ClientRawInputEvent.MOUSE_SCROLLED.register(
                 (client, amountX, amountY) -> scroll(client, amountY)

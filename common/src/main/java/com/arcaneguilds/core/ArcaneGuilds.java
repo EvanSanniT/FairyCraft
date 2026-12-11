@@ -39,6 +39,7 @@ public final class ArcaneGuilds {
         com.arcaneguilds.magic.MagicKits.init();
         com.arcaneguilds.magic.MoveGrowth.init();
         com.arcaneguilds.magic.LostHooks.init();
+        com.arcaneguilds.world.edolas.wanted.WantedRegistry.attributes();
         CommandRegistrationEvent.EVENT.register(
                 (dispatcher, context, selection) -> {
                     ModCommands.register(dispatcher);
@@ -46,6 +47,7 @@ public final class ArcaneGuilds {
                     com.arcaneguilds.world.edolas.EdolasSpawn.commands(dispatcher);
                     com.arcaneguilds.world.edolas.parkour.Parkour.playerCommands(dispatcher);
                     com.arcaneguilds.world.edolas.faction.Factions.playerCommands(dispatcher);
+                    com.arcaneguilds.world.edolas.wanted.Wanted.playerCommands(dispatcher);
                 });
         PlayerEvent.PLAYER_JOIN.register(CommonEvents::login);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.network.Handshake::join);
@@ -70,6 +72,7 @@ public final class ArcaneGuilds {
                     Casting.clear(p);
                     Requests.forget(p.getUUID());
                     com.arcaneguilds.world.edolas.EdolasSpawn.quit(p);
+                    com.arcaneguilds.world.edolas.wanted.Wanted.removeBar(p);
                 });
         // The extra per-player data (gate unlock, quest steps, hall respawn, faction reputation) lives on the entity,
         // and neither loader carries it over when a player respawns, so copy it to the new player ourselves.
@@ -116,6 +119,8 @@ public final class ArcaneGuilds {
         // E3.1: factions.
         LifecycleEvent.SERVER_STARTED.register(com.arcaneguilds.world.edolas.faction.Factions::loadRequests);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.faction.Factions::tick);
+        // E3.2: the Wanted level.
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.wanted.Wanted::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.hall.GuildHall::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.hall.GuildHall::playerTick);
         // E2.3: mining Lacrima Ore restores the Magic Reserves (not in creative).
@@ -144,16 +149,24 @@ public final class ArcaneGuilds {
         });
         EntityEvent.LIVING_HURT.register((entity, source, amount) -> {
             com.arcaneguilds.world.edolas.EdolasSpawn.hurt(entity, source);
+            if (entity instanceof com.arcaneguilds.world.edolas.wanted.RoyalSoldier soldier)
+                com.arcaneguilds.world.edolas.wanted.Wanted.soldierHurt(soldier, source);
             return dev.architectury.event.EventResult.pass();
         });
         LifecycleEvent.SERVER_STOPPING.register(
                 server -> {
                     DefenseRequests.stop(server);
                     PracticeArena.clearAll();
+                    com.arcaneguilds.world.edolas.wanted.Wanted.reset();
                 });
         EntityEvent.LIVING_DEATH.register(
                 (entity, source) -> {
                     com.arcaneguilds.world.edolas.EdolasSpawn.died(entity);
+                    // E3.2: arrests (before the death drops) and soldiers killed.
+                    if (entity instanceof ServerPlayer arrested)
+                        com.arcaneguilds.world.edolas.wanted.Wanted.died(arrested, source);
+                    if (entity instanceof com.arcaneguilds.world.edolas.wanted.RoyalSoldier soldier)
+                        com.arcaneguilds.world.edolas.wanted.Wanted.soldierKilled(soldier, source);
                     com.arcaneguilds.world.edolas.GateQuest.died(entity, source);
                     if (entity instanceof ServerPlayer p) {
                         PracticeArena.stripPracticeItems(p);

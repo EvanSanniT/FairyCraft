@@ -192,7 +192,7 @@ public class LacrimaVehicle extends Entity {
         lastPos = pos;
         if (tickCount % 10 == 0 && getControllingPassenger() instanceof ServerPlayer driver)
             driver.displayClientMessage(Component.literal(dashboard()), true);
-        // E3 hook: an overclocked engine driven in the Royal City or Royal Plains will raise Wanted here.
+        // E3.2: Wanted.check counts an overclocked engine driven in the Royal City or Royal Plains.
     }
 
     /** Share of top speed above which the Magic Four-Wheel's exhaust flames burn mobs behind it. */
