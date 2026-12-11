@@ -5,7 +5,7 @@
 
 **Done:** Branch setup and plan at `965d9de`, from main `30028af`. Checkpoint `6537998` enables all three Lost-only kits and adds their twelve moves, original FX built from wave 1 and other shared presets, language keys, rules tests, and twelve GameTests. White Claw's mark gives its caster +15% damage for 80 ticks. Poison uses vanilla Poison I. Shadow Step reuses the safe forward blink with ally swapping disabled. Existing teacher paths and lacrima sources serve the three kits. The current checkpoint fixes stale palette references caught by local compilation.
 
-**In progress:** Local Java 21 compilation and 225 JUnit tests passed at `123aa7f`. The current checkpoint also preserves the inner mouth ring for fallback elements and adds a dedicated reduced-effects catalog for the twelve moves. CI publishes compact three-view day/night captures and these reduced-effects shots.
+**In progress:** Local Java 21 compilation and 225 JUnit tests pass. Checkpoint `431c97b` preserved the inner mouth ring for fallback elements and added a dedicated reduced-effects catalog for the twelve moves. This visual checkpoint gives White Claw a light orb and Poison Twin Fang paired low-poly blades, using the original shared toolkit. CI publishes compact three-view day/night captures and reduced-effects shots.
 
 **Next:** Fix any CI failures and review all twelve looks on both loaders. Check reduced motion and capture or disclose remaining footage and frame-time checks. Open a draft PR. Remove this handoff only before marking ready.
 
@@ -13,6 +13,6 @@
 
 **Decisions:** White Roar uses a piercing lane and a narrow mouth beam. Shadow and Poison reuse the cone Roar clash path and breath geometry. Poison Roar applies three seconds of Poison on contact. Movement forms are outside this branch.
 
-**Tests:** Local Java 21 compile and 225 JUnit tests passed at `123aa7f`, including the packaged power bands, StarterBalanceSheetTest, KitRules and save persistence. The full Gradle build, GameTests and both loader benches remain pending on this checkpoint as of 2026-12-11.
+**Tests:** Local Java 21 compile and 225 JUnit tests passed on this visual checkpoint, including the packaged power bands, StarterBalanceSheetTest, KitRules and save persistence. GitHub Gradle build passed at `123aa7f`. GameTests and both loader benches remain pending on the current SHA as of 2026-12-11.
 
 **How to run:** `./gradlew build`, `./gradlew :neoforge:runGameTestServer`, and GitHub Actions CI for the Fabric and NeoForge client benches.

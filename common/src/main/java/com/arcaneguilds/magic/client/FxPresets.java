@@ -333,6 +333,13 @@ final class FxPresets {
                     return true;
                 });
 
+        reg("arcaneguilds:dragon_claw_strike", Materials.SENSORY_RAY, Mark.STAR, Pose.PALM_THRUST)
+                .duration(10).benchRange(4)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) ->
+                        Step33Shapes.waveTwoStrike(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
+                                d.element().equals("poison"), tell, len, u * t.duration(), u,
+                                tint(d, t, u, 0xFFF4C8), m.canvas().light()));
+
         reg("arcaneguilds:dragon_fist", Step33Shapes.DRAGON_FIRE, Mark.SCORCH, Pose.OVERHEAD)
                 .duration(12).benchRange(4.5)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step33Shapes.dragonFist(

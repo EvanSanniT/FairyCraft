@@ -17,6 +17,33 @@ public final class Step33Shapes {
 
     private static final FxMesh BALL = Primitives.sphere(1, 1), SLAB = Primitives.slab(1, 1, 1),
             FLAME = Primitives.lance(1, .3, 6, .2), RING = Primitives.ring(1, .09, 24, 4), SHAFT = Primitives.prism(8, 1), STUD = Primitives.prism(6, .4);
+    private static final FxMesh FANG = Primitives.crescent(.8, 1.12, .32, .18, 8);
+
+    /** White Claw sends the Stigma-bearing light forward; Twin Fang closes two poison blades around a foe. */
+    public static void waveTwoStrike(FxTarget out, Frame frame, boolean poison, boolean tell, double reach,
+                                     double age, double phase, int rgb, int light) {
+        float fade = (float) Math.clamp((1 - phase) * 3, 0, 1);
+        double travel = tell ? .48 : Math.max(.48, reach * HeroShapes.snap(age, 3));
+        if (poison) {
+            double open = tell ? .42 : .72 - .49 * HeroShapes.snap(age, 3);
+            for (int side = -1; side <= 1; side += 2) {
+                frame.at(side * open, -.13, travel, A);
+                POSE.origin(A[0], A[1], A[2]).axes(frame.r, frame.u, frame.f)
+                        .roll(side * (tell ? .8 : 1.14)).scale(.88, .88, 1.65);
+                cel(out, FANG, Materials.PURPLE_FLAME, rgb, light, fade, true);
+                glow(FANG, .21f * fade, 0xDBF5A7, out);
+            }
+        } else {
+            frame.at(tell ? .37 : 0, -.12, travel, A);
+            double size = tell ? .26 + .2 * phase : .52;
+            POSE.origin(A[0], A[1], A[2]).aim(frame.f[0], frame.f[1], frame.f[2]).scale(size);
+            cel(out, BALL, Materials.SENSORY_RAY, rgb, light, fade, true);
+            glow(BALL, .3f * fade, 0xFFFFEA, out);
+            POSE.origin(A[0], A[1], A[2]).aim(frame.f[0], frame.f[1], frame.f[2])
+                    .roll(age * .18).scale(size * 1.25);
+            glow(RING, .63f * fade, rgb, out);
+        }
+    }
 
     // ---- helpers ----
 
