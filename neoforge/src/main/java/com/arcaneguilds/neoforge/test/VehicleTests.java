@@ -112,7 +112,8 @@ public class VehicleTests {
     @GameTest(template = "empty", batch = "vehicle-exhaust", timeoutTicks = 160)
     public static void fourWheelExhaustBurnsMobsBehindIt(GameTestHelper h) {
         var route = openRoute(h, 60);
-        var car = spawn(h, VehicleFrame.FOUR_WHEEL, new Vec3(2.5, 1, 1.5));
+        // Far enough in that the spot behind the exhausts is inside the test area, not in its barrier wall.
+        var car = spawn(h, VehicleFrame.FOUR_WHEEL, new Vec3(2.5, 1, 4.5));
         car.setEngine(engine(EngineTier.FLAME));
         car.setFuel(car.frame.tank);
         var p = MagicTrainingTests.survivalPlayer(h);
@@ -122,24 +123,31 @@ public class VehicleTests {
         var cow = net.minecraft.world.entity.EntityType.COW.create(level);
         for (var m : new net.minecraft.world.entity.Mob[] {husk, cow}) {
             m.setNoAi(true);
-            m.moveTo(car.local(0, 14, 42));
+            m.moveTo(car.local(0, 24, 42));  // on the ground just behind the exhausts
             level.addFreshEntity(m);
         }
         float huskStart = husk.getHealth(), cowStart = cow.getHealth();
         int[] ticks = {0};
         boolean[] slowBurn = {false};
+        var cowHurt = new java.util.ArrayList<String>();
         h.onEachTick(() -> {
+            var src = cow.getLastDamageSource();
+            if (src != null && cow.hurtTime == cow.hurtDuration - 1) cowHurt.add(ticks[0] + ":" + src.getMsgId());
             if (car.isRemoved()) return;
             car.simulate(1, 0, 0);
             ticks[0]++;
             if (ticks[0] == 8) slowBurn[0] = husk.isOnFire();  // not yet at speed
-            husk.moveTo(car.local(0, 14, 42));
-            cow.moveTo(car.local(0, 14, 42));
+            for (var m : new net.minecraft.world.entity.Mob[] {husk, cow}) {
+                m.moveTo(car.local(0, 24, 42));
+                m.resetFallDistance();
+            }
         });
         h.runAfterDelay(60, () -> {
             h.assertFalse(slowBurn[0], "below speed the exhaust doesn't burn");
             h.assertTrue(husk.isOnFire() || husk.getHealth() < huskStart, "flat out, the husk behind it burns");
-            h.assertTrue(!cow.isOnFire() && cow.getHealth() == cowStart, "the cow behind it doesn't (only hostile mobs burn)");
+            h.assertTrue(!cow.isOnFire() && cow.getHealth() == cowStart, "the cow behind it doesn't (only hostile mobs burn): fire "
+                    + cow.getRemainingFireTicks() + ", health " + cow.getHealth() + "/" + cowStart + ", last hurt by "
+                    + cowHurt);
             p.stopRiding();
             car.discard();
             husk.discard();

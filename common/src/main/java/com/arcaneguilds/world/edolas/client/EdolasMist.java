@@ -32,10 +32,10 @@ public final class EdolasMist {
         var me = mc.player.position();
         for (int i = 0; i < tries && live < MAX; i++) {
             double x = me.x + (rnd.nextDouble() * 2 - 1) * RADIUS, z = me.z + (rnd.nextDouble() * 2 - 1) * RADIUS;
-            int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
+            int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));  // the client has this one
             if (Math.abs(top - me.y) > 24) continue;
             var below = level.getBlockState(new net.minecraft.core.BlockPos(Mth.floor(x), top - 1, Mth.floor(z)));
-            if (!below.getFluidState().isEmpty()) continue;
+            if (!below.getFluidState().isEmpty() || below.is(net.minecraft.tags.BlockTags.LEAVES)) continue;  // ground only
             mc.particleEngine.add(new Puff(level, x, top + 0.3 + rnd.nextDouble() * 1.1, z));
         }
     }

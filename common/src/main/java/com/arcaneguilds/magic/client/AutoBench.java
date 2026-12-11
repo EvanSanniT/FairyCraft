@@ -496,6 +496,7 @@ final class AutoBench {
     private static double driveFuel;
     private static net.minecraft.core.BlockPos hallSite = net.minecraft.core.BlockPos.ZERO;
     private static net.minecraft.world.phys.Vec3 hallOffset = net.minecraft.world.phys.Vec3.ZERO;
+    private static net.minecraft.core.BlockPos hazeSpot = net.minecraft.core.BlockPos.ZERO;
     private static double hallWorstTickMs;
 
     private static void runJourney(Minecraft mc) {
@@ -588,10 +589,28 @@ final class AutoBench {
                         .filter(e -> e instanceof com.arcaneguilds.world.edolas.vehicle.LacrimaVehicle).count();
                 journeyShot(mc, "5-vehicles", seen == 4, "the four vehicles are set out (" + seen + " seen)");
                 locked = false;
+                journeyStep = 40;
+                journeyWait = 0;
+            }
+            // A three-quarter close-up of each vehicle (the line-up is too far away to judge the models).
+            case 40, 41, 42, 43 -> {
+                int i = journeyStep - 40;
+                String[] names = {"lacrima_cart", "magic_four_wheel", "river_skiff", "sky_skiff"};
+                double[] xs = {41, 46, 51, 57};
+                double back = i == 3 ? 4.6 : i == 1 ? 2.6 : 2.1, up = i == 3 ? 2.4 : 1.1;
+                if (journeyWait == 0)
+                    server(mc, String.format(Locale.ROOT, "execute in minecraft:overworld run tp @a %.1f %.1f %.1f facing %.1f %.1f 40",
+                            xs[i] - back, -60 + up, 40 - back, xs[i], i == 3 ? -58.0 : -59.6));
+                if (++journeyWait < 40) return;
+                journeyShot(mc, "5" + (char) ('a' + i) + "-" + names[i], true, "close-up of the " + names[i]);
+                journeyWait = 0;
+                if (i < 3) {
+                    journeyStep++;
+                    return;
+                }
                 mc.options.hideGui = false;
                 server(mc, "execute in minecraft:overworld run tp @a 41 -60 37 0 0");
                 journeyStep = 12;
-                journeyWait = 0;
             }
             case 12 -> {
                 if (++journeyWait < 20) return;
@@ -732,6 +751,34 @@ final class AutoBench {
                 journeyShot(mc, "10-hall-moved", moved && off >= 0 && off < 2.5 && inEdolas(mc), String.format(Locale.ROOT,
                         "on schedule, the hall moved %s -> %s (its hearth is there) and carried the player (offset error %.2f); slowest tick around the move %.0f ms",
                         hallSite.toShortString(), now == null ? "?" : now.toShortString(), off, hallWorstTickMs));
+                // Ground haze: stand outside the hall's front looking out over the woods, then rise 45 blocks.
+                int gx = now == null ? 0 : now.getX() + 16, gz = now == null ? 0 : now.getZ() - 4;
+                int gy = edolasLevel == null ? 80 : edolasLevel.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, gx, gz);
+                hazeSpot = new net.minecraft.core.BlockPos(gx, gy, gz);
+                server(mc, "gamemode spectator @a");  // hovers for the shot from above
+                server(mc, String.format(Locale.ROOT, "execute in arcaneguilds:edolas run tp @a %d %d %d 180 0", gx, gy, gz));
+                lockedYaw = 180;
+                lockedPitch = 0;
+                locked = true;
+                mc.options.hideGui = true;
+                journeyStep = 35;
+                journeyWait = 0;
+            }
+            case 35, 36 -> {
+                boolean high = journeyStep == 36;
+                if (++journeyWait < 100) return;
+                float haze = com.arcaneguilds.world.edolas.client.EdolasFog.haze();
+                journeyShot(mc, high ? "12-haze-above" : "11-ground-haze", high ? haze < 0.1F : haze > 0.9F, String.format(Locale.ROOT,
+                        "%s: ground haze %.2f (%s)", high ? "45 blocks up" : "at ground level outside the hall", haze,
+                        high ? "the skyline stays clear" : "the woods fade into pale green"));
+                journeyWait = 0;
+                if (!high) {
+                    server(mc, String.format(Locale.ROOT, "execute in arcaneguilds:edolas run tp @a %d %d %d 180 20",
+                            hazeSpot.getX(), hazeSpot.getY() + 45, hazeSpot.getZ()));
+                    lockedPitch = 20;
+                    journeyStep = 36;
+                    return;
+                }
                 locked = false;
                 mc.options.hideGui = false;
                 journeyStep = 99;

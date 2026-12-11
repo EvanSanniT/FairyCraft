@@ -33,6 +33,11 @@ public final class EdolasFog {
         return Mth.clamp(1 - (float) (aboveGround - FULL_BELOW) / (FADE_TOP - FULL_BELOW), 0, 1);
     }
 
+    /** The haze last applied (0..1), for the bench. */
+    public static float haze() {
+        return Math.max(0, haze);
+    }
+
     public static void apply(Camera camera, FogRenderer.FogMode mode, float far) {
         var mc = Minecraft.getInstance();
         if (mc.level == null || mc.level.dimension() != Edolas.LEVEL || mode != FogRenderer.FogMode.FOG_TERRAIN) return;
@@ -40,7 +45,9 @@ public final class EdolasFog {
         if (camera.getEntity() instanceof LivingEntity e && (e.hasEffect(MobEffects.BLINDNESS) || e.hasEffect(MobEffects.DARKNESS)))
             return;
         var pos = camera.getPosition();
-        int ground = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(pos.x), Mth.floor(pos.z));
+        // The client only has the MOTION_BLOCKING and WORLD_SURFACE heightmaps. Under a canopy this reads the
+        // treetops, so the haze is full there too.
+        int ground = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(pos.x), Mth.floor(pos.z));
         float want = target(pos.y - ground);
         long now = System.nanoTime();
         float dt = haze < 0 ? 1 : Math.min(1, (now - last) / 1e9F);

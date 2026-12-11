@@ -16,7 +16,7 @@ NS = "arcaneguilds"
 
 # Jade grass: deeper and bluer than vanilla so it reads against the lime sky. Dirt: cooler, a little violet.
 GRASS = [(30, 116, 92), (40, 138, 106), (50, 156, 118), (66, 178, 134), (98, 206, 160)]
-DIRT = [(70, 50, 58), (88, 64, 70), (104, 78, 82), (122, 94, 94), (146, 118, 110)]
+DIRT = [(72, 52, 54), (90, 66, 64), (106, 80, 76), (124, 96, 88), (148, 120, 104)]
 WEIGHTS = [1, 3, 5, 3, 1]
 
 
