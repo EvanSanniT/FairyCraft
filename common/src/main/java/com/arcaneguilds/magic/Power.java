@@ -153,7 +153,8 @@ public final class Power {
                 && source.is(DamageTypes.PLAYER_ATTACK)
                 && attacker.getMainHandItem().isEmpty()
                 && PlayerStore.INSTANCE.magic(attacker).hasChosen()) {
-            amount = scaleFistAmount(amount, cfg, isNonBossMonster(victim)) * Stats.strengthMultiplier(attacker);
+            amount = scaleFistAmount(amount, cfg, isNonBossMonster(victim)) * Stats.strengthMultiplier(attacker)
+                    * TravelModes.giantPower(attacker);
             fistHit = amount > 0f;
             fistMonster = isNonBossMonster(victim) && cfg.fistMonsterBonus() > 1.0;
         }
