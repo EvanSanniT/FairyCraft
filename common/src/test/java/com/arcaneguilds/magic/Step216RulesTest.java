@@ -44,7 +44,7 @@ class Step216RulesTest {
     @Test
     void directLineHitsSofterWaitsLongerAndStaggersUntilItGrows() {
         MoveDef m = MagicKits.def(LINE);
-        assertEquals(50, Mastery.cooldownTicks(m, 1), "2.5 s cooldown at Level 1");
+        assertEquals(60, Mastery.cooldownTicks(m, 1), "3 s cooldown at Level 1 (2 s once grown, Evan Dec 11)");
         assertEquals(m.cooldownTicks(), Mastery.cooldownTicks(m, 3));
         assertEquals(0.85, Mastery.rookieDamage(m, 2), 1e-9, "less damage before Level 3");
         assertEquals(1.0, Mastery.rookieDamage(m, 3), 1e-9);
