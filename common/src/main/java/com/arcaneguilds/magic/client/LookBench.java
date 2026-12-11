@@ -19,6 +19,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Predicate;
 
 /** Local clock and framebuffer capture for the optional gallery datapack. */
 final class LookBench {
@@ -233,10 +234,15 @@ final class LookBench {
 
     /** Captures every move into {@code dir}. */
     static void catalog(Path dir) {
+        catalog(dir, move -> true);
+    }
+
+    static void catalog(Path dir, Predicate<MoveDef> include) {
         scene = null;
-        catalogMoves = allMoves();
+        catalogMoves = allMoves().stream().filter(include).toList();
+        if (catalogMoves.isEmpty()) return;
         catalogIndex = 0;
-        move = catalogMoves.isEmpty() ? null : catalogMoves.getFirst();
+        move = catalogMoves.getFirst();
         begin(true);
         output = dir;
     }

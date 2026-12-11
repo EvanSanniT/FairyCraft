@@ -1,7 +1,7 @@
 {
   "path": "caster",
   "lost_magic": true,
-  "wip": true,
+  "phase": 3,
   "role": "speed",
   "starter_moves": [
     "arcaneguilds:shadow_dragons_slash",

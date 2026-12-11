@@ -17,6 +17,33 @@ public final class Step33Shapes {
 
     private static final FxMesh BALL = Primitives.sphere(1, 1), SLAB = Primitives.slab(1, 1, 1),
             FLAME = Primitives.lance(1, .3, 6, .2), RING = Primitives.ring(1, .09, 24, 4), SHAFT = Primitives.prism(8, 1), STUD = Primitives.prism(6, .4);
+    private static final FxMesh FANG = Primitives.crescent(.8, 1.12, .32, .18, 8);
+
+    /** White Claw sends the Stigma-bearing light forward; Twin Fang closes two poison blades around a foe. */
+    public static void waveTwoStrike(FxTarget out, Frame frame, boolean poison, boolean tell, double reach,
+                                     double age, double phase, int rgb, int light) {
+        float fade = (float) Math.clamp((1 - phase) * 3, 0, 1);
+        double travel = tell ? .48 : Math.max(.48, reach * HeroShapes.snap(age, 3));
+        if (poison) {
+            double open = tell ? .42 : .72 - .49 * HeroShapes.snap(age, 3);
+            for (int side = -1; side <= 1; side += 2) {
+                frame.at(side * open, -.13, travel, A);
+                POSE.origin(A[0], A[1], A[2]).axes(frame.r, frame.u, frame.f)
+                        .roll(side * (tell ? .8 : 1.14)).scale(.88, .88, 1.65);
+                cel(out, FANG, Materials.PURPLE_FLAME, rgb, light, fade, true);
+                glow(FANG, .21f * fade, 0xDBF5A7, out);
+            }
+        } else {
+            frame.at(tell ? .37 : 0, -.12, travel, A);
+            double size = tell ? .26 + .2 * phase : .52;
+            POSE.origin(A[0], A[1], A[2]).aim(frame.f[0], frame.f[1], frame.f[2]).scale(size);
+            cel(out, BALL, Materials.SENSORY_RAY, rgb, light, fade, true);
+            glow(BALL, .3f * fade, 0xFFFFEA, out);
+            POSE.origin(A[0], A[1], A[2]).aim(frame.f[0], frame.f[1], frame.f[2])
+                    .roll(age * .18).scale(size * 1.25);
+            glow(RING, .63f * fade, rgb, out);
+        }
+    }
 
     // ---- helpers ----
 
@@ -72,6 +99,8 @@ public final class Step33Shapes {
     private static final int[] FIRE = {0xBD321C, 0xEB501C, 0xFF8525, 0xFFBF42, 0xFFE775, 0xFFF8CC};
     private static final int[] IRON = {0x293344, 0x48566B, 0x8395AD, 0xBBCADB, 0xE2EBF5, 0xFFFFFF};
     private static final int[] LIGHTNING = {0x553BA3, 0x7F65D8, 0xB9A9FF, 0xFFC952, 0xFFF08D, 0xFFFFEA};
+    private static final int[] SHADOW = {0x20152D, 0x332049, 0x503268, 0x694588, 0x9262B8, 0xBB8CDB};
+    private static final int[] POISON = {0x38441B, 0x576829, 0x79A73A, 0xA3CB50, 0xCDE779, 0xE9F5B5};
 
     private static final PixelRun[] FIRE_TONGUE = sprite(
             "................",
@@ -200,8 +229,14 @@ public final class Step33Shapes {
         double phase = u * 16;
         if (phase < 0 || phase >= 16) return;
         boolean iron = element.equals("iron"), lightning = element.equals("lightning");
-        boolean tinted = !iron && !lightning && !element.equals("fire");
-        int[] palette = iron ? IRON : lightning ? LIGHTNING : FIRE;
+        int[] palette = switch (element) {
+            case "fire" -> FIRE;
+            case "iron" -> IRON;
+            case "lightning" -> LIGHTNING;
+            case "dark" -> SHADOW;
+            case "poison" -> POISON;
+            default -> null;
+        };
         PixelRun[] plume = iron ? IRON_FLAKES : lightning ? ARC : FIRE_TONGUE;
         PixelRun[] head = iron ? IRON_HEAD : lightning ? ARC_HEAD : FIRE_BILLOW;
         double width = Math.clamp(Math.tan(Math.toRadians(halfDeg)) / .445, .55, 1.35);
@@ -224,7 +259,7 @@ public final class Step33Shapes {
             float alpha = (float) (.95 * Math.clamp((1 - t) / .16, 0, 1));
             boolean billow = t > .67 || i % 3 == 0;
             double tilt = low ? 0 : (h(i, 39) - .5) * .18 + .04 * Math.sin(age * .75 + i);
-            drawPuff(body, fr, billow ? head : plume, palette, tinted ? tint : -1,
+            drawPuff(body, fr, billow ? head : plume, palette, tint,
                     size * STREAM_STRETCH, (billow ? 1 : .79) / STREAM_STRETCH, tilt, alpha,
                     iron ? light : MeshFx.FULL_BRIGHT);
 
@@ -232,7 +267,7 @@ public final class Step33Shapes {
             // breath also shines at night. Every other puff keeps it cheap; none on low settings.
             if (!low && i % 2 == 0) {
                 POSE.origin(PUFF_CENTER[0], PUFF_CENTER[1], PUFF_CENTER[2]).scale(size * (iron ? .5 : .62));
-                glow(BALL, alpha * (iron ? .12f : .2f), tinted ? tint : palette[iron ? 4 : 3], out);
+                glow(BALL, alpha * (iron ? .12f : .2f), palette == null ? tint : palette[iron ? 4 : 3], out);
             }
         }
 
@@ -241,13 +276,13 @@ public final class Step33Shapes {
         if (phase < 7.5) {
             float ringFade = (float) Math.clamp((7.5 - phase) / 1.5, 0, 1);
             double open = Math.min(1, phase / 2.5);
-            int ringRgb = tinted ? tint : palette[4];
+            int ringRgb = palette == null ? tint : palette[4];
             fr.at(0, -MOUTH_DROP, MOUTH_Z + .08, A);
             fr.dir(0, 0, 1, D);
             POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(age * .2).scale(.28 + .3 * open);
             glow(RING, .75f * ringFade, ringRgb, out);
             POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(-age * .3).scale(.18 + .18 * open);
-            glow(RING, .6f * ringFade, palette[5], out);
+            glow(RING, .6f * ringFade, palette == null ? FIRE[5] : palette[5], out);
             for (int k = 0; k < 6; k++) {
                 double ang = k * TAU / 6 + age * .2, r0 = (.2 + .22 * open), r1 = r0 + .09;
                 fr.at(Math.cos(ang) * r0, -MOUTH_DROP + Math.sin(ang) * r0, MOUTH_Z + .08, B);
@@ -258,7 +293,7 @@ public final class Step33Shapes {
 
         if (phase < 6.8) {
             fr.at(0, -MOUTH_DROP, MOUTH_Z - .04, PUFF_CENTER);
-            drawPuff(body, fr, plume, palette, tinted ? tint : -1,
+            drawPuff(body, fr, plume, palette, tint,
                     .36, .65, 0, (float) (.83 * Math.clamp((6.8 - phase) / .7, 0, 1)), MeshFx.FULL_BRIGHT);
         }
     }
@@ -283,7 +318,7 @@ public final class Step33Shapes {
         double by = uy * cos * pixel * aspect;
         double bz = (uz * cos - rz * sin) * pixel * aspect;
         for (PixelRun run : sprite) {
-            int rgb = tint < 0 ? palette[run.tone] : tintedTone(tint, run.tone);
+            int rgb = palette != null ? palette[run.tone] : tintedTone(tint, run.tone);
             int color = Materials.argb(alpha, rgb);
             double x = px + ax * run.x0 + bx * run.y;
             double y = py + ay * run.x0 + by * run.y;
@@ -295,6 +330,19 @@ public final class Step33Shapes {
 
     private static int tintedTone(int tint, int tone) {
         return tone == 5 ? 0xFFF8EE : Materials.darken(tint, .43f + tone * .19f);
+    }
+
+    /** White uses a straight, mouth-height beam for its lane rather than the cone's expanding breath. */
+    public static void whiteRoar(FxTarget out, Frame frame, double front, double phase, int rgb, int light) {
+        double length = front - MOUTH_Z;
+        if (length <= 0) return;
+        float alpha = (float) Math.clamp((1 - phase) * 3, 0, 1);
+        frame.at(0, -MOUTH_DROP, MOUTH_Z, A);
+        frame.at(0, -MOUTH_DROP, front, B);
+        frame.at(0, -MOUTH_DROP, MOUTH_Z + length / 2, C);
+        POSE.origin(C[0], C[1], C[2]).aim(frame.f[0], frame.f[1], frame.f[2]).scale(.32, .32, length);
+        cel(out, SHAFT, Materials.SENSORY_RAY, rgb, light, alpha, true);
+        bar(out, A, B, .14, alpha, 0xFFFFF2);
     }
 
     private static void quad(MeshFx.Sink sink, double x, double y, double z, double dx, double dy, double dz,

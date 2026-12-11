@@ -1,0 +1,38 @@
+{
+  "title": "Shadow Dragon's Waxwing Flash",
+  "school": "arcaneguilds:shadow_dragon_slayer",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 26,
+  "damage": 5,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:bind",
+    "duration_ticks": 30,
+    "interval_ticks": 15,
+    "width": 0.65,
+    "pin": true,
+    "reset_immunity": true,
+    "anchor_target": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:dark_ecriture_pain",
+    "seal": "script_magic",
+    "tint": "#8054B3",
+    "ring_tint": "#66429B"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Rogue Cheney",
+    "canon": true
+  }
+}

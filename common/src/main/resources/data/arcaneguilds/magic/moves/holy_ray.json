@@ -1,0 +1,36 @@
+{
+  "title": "Holy Ray",
+  "school": "arcaneguilds:white_dragon_slayer",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "rain",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 16,
+  "radius": 3,
+  "max_targets": 5,
+  "behavior": {
+    "type": "arcaneguilds:rain",
+    "waves": 3,
+    "wave_interval_ticks": 4,
+    "reset_immunity": true,
+    "fx_height": 7
+  },
+  "fx": {
+    "preset": "arcaneguilds:maguilty_rays",
+    "seal": "heavenly_body",
+    "tint": "#FFF4C8",
+    "ring_tint": "#E6EFFF"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "character": "Sting Eucliffe",
+    "canon": true
+  }
+}

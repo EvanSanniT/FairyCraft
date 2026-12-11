@@ -1,0 +1,36 @@
+{
+  "title": "White Dragon's Claw",
+  "school": "arcaneguilds:white_dragon_slayer",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 4,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.65,
+    "duration_ticks": 10,
+    "stigma_ticks": 80
+  },
+  "fx": {
+    "preset": "arcaneguilds:dragon_claw_strike",
+    "seal": "heavenly_body",
+    "tint": "#FFF4C8",
+    "ring_tint": "#E6EFFF"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "character": "Sting Eucliffe",
+    "canon": true
+  }
+}

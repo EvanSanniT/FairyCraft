@@ -1,0 +1,35 @@
+{
+  "title": "Poison Dragon's Scale Fangs",
+  "school": "arcaneguilds:poison_dragon_slayer",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 8,
+  "cooldown_ticks": 32,
+  "damage": 12,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 3,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.65,
+    "pierce": true,
+    "effects": "poison:40:0"
+  },
+  "fx": {
+    "preset": "arcaneguilds:storm_shred",
+    "seal": "water",
+    "tint": "#99C84E",
+    "ring_tint": "#79B943"
+  },
+  "element": "poison",
+  "damage_type": "magic",
+  "source": {
+    "character": "Erik",
+    "canon": true
+  }
+}
