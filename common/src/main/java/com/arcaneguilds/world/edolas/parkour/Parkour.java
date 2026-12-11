@@ -190,6 +190,7 @@ public final class Parkour {
                 + "#" + data.weekly.rank(p.getUUID()) + " this week, #" + data.allTime.rank(p.getUUID()) + " all time.")
                 .withStyle(ChatFormatting.YELLOW));
         p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.7F, 1.0F);
+        com.arcaneguilds.world.edolas.faction.Factions.parkourCleared(p);  // E3.1
         if (data.cleared.add(p.getUUID())) {
             data.setDirty();
             var shards = new ItemStack(EdolasRegistry.LACRIMA_SHARD.get(), ParkourRules.FIRST_CLEAR_SHARDS);

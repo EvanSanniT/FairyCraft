@@ -205,6 +205,9 @@ public final class GuildHall {
         var box = box(server, d.sites.get(from));
         List<ServerPlayer> riders = new ArrayList<>();
         for (ServerPlayer p : level.players()) if (box.contains(p.position())) riders.add(p);
+        // E3.1: the guild barkeep (and any other hall NPC) comes too.
+        List<net.minecraft.world.entity.Entity> staff = level.getEntities((net.minecraft.world.entity.Entity) null, box,
+                e -> e.getTags().contains(com.arcaneguilds.world.edolas.faction.Factions.HALL_NPC));
         // 3. The next site: settle it, keep its ground, put the hall there.
         BlockPos toSite = settle(level, d.sites.get(to), size);
         d.setSite(to, toSite);
@@ -218,6 +221,11 @@ public final class GuildHall {
             p.teleportTo(level, at.x, at.y, at.z, p.getYRot(), p.getXRot());
             p.sendSystemMessage(Component.literal("The hall shudders, sinks, and rises somewhere else. You came with it."));
         }
+        for (var e : staff) {
+            var at = e.position().add(shift);
+            e.teleportTo(level, at.x, at.y, at.z, java.util.Set.of(), e.getYRot(), e.getXRot());
+        }
+        com.arcaneguilds.world.edolas.faction.Factions.hallMoved(server, level, toOrigin, staff);
         // 5. The old site gets its ground back.
         restoreGround(server, level, from, fromOrigin);
         d.current = to;

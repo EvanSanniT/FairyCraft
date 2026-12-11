@@ -42,18 +42,24 @@ public final class BlackMarket {
     }
 
     public static void stock(WanderingTrader t) {
+        stock(t, 0);
+    }
+
+    /** Fills the dealer's offers with prices cut by {@code discount} percent (E3.1: Edolas Fairy Tail standing). */
+    public static void stock(WanderingTrader t, int discount) {
+        java.util.function.IntUnaryOperator price = p -> com.arcaneguilds.world.edolas.faction.Reputation.discounted(p, discount);
         var offers = t.getOffers();
         offers.clear();
-        offers.add(new MerchantOffer(new ItemCost(EdolasRegistry.LACRIMA_SHARD.get(), X_BALL_PRICE),
+        offers.add(new MerchantOffer(new ItemCost(EdolasRegistry.LACRIMA_SHARD.get(), price.applyAsInt(X_BALL_PRICE)),
                 new ItemStack(ModRegistry.X_BALL.get()), 8, 4, 0.05f));
-        offers.add(new MerchantOffer(new ItemCost(EdolasRegistry.LACRIMA_SHARD.get(), CORE_PRICE),
+        offers.add(new MerchantOffer(new ItemCost(EdolasRegistry.LACRIMA_SHARD.get(), price.applyAsInt(CORE_PRICE)),
                 new ItemStack(EdolasRegistry.REFINED_CORE.get()), 4, 6, 0.05f));
         // E2.4: engine blueprints (Louen's workshops will sell them legally once Louen is built) and the illegal overclock.
         int[] blueprintPrice = {8, 24, 48};
         for (var tier : com.arcaneguilds.world.edolas.vehicle.EngineTier.values())
-            offers.add(new MerchantOffer(new ItemCost(EdolasRegistry.LACRIMA_SHARD.get(), blueprintPrice[tier.ordinal()]),
+            offers.add(new MerchantOffer(new ItemCost(EdolasRegistry.LACRIMA_SHARD.get(), price.applyAsInt(blueprintPrice[tier.ordinal()])),
                     new ItemStack(com.arcaneguilds.world.edolas.vehicle.VehicleRegistry.blueprint(tier).get()), 2, 10, 0.05f));
-        offers.add(new MerchantOffer(new ItemCost(EdolasRegistry.LACRIMA_SHARD.get(), OVERCLOCK_PRICE),
+        offers.add(new MerchantOffer(new ItemCost(EdolasRegistry.LACRIMA_SHARD.get(), price.applyAsInt(OVERCLOCK_PRICE)),
                 java.util.Optional.of(new ItemCost(EdolasRegistry.REFINED_CORE.get(), 1)),
                 com.arcaneguilds.world.edolas.vehicle.LacrimaEngineItem.overclock(new ItemStack(
                         com.arcaneguilds.world.edolas.vehicle.VehicleRegistry.engine(com.arcaneguilds.world.edolas.vehicle.EngineTier.FLAME).get())),

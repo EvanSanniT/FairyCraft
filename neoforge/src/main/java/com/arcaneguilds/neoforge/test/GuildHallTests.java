@@ -67,6 +67,12 @@ public class GuildHallTests {
         var spot = Vec3.atBottomCenterOf(GuildHall.spawnPoint(server));
         p.teleportTo(level, spot.x, spot.y, spot.z, 0, 0);
         Vec3 offset = p.position().subtract(Vec3.atLowerCornerOf(aOrigin));
+        // E3.1: the guild barkeep stands at the bar and moves with the hall.
+        var barkeep = com.arcaneguilds.world.edolas.faction.Factions.spawnHallBarkeep(server, level, spot.add(2, 0, 0), 0);
+        Vec3 barkeepOffset = barkeep.position().subtract(Vec3.atLowerCornerOf(aOrigin));
+        h.assertTrue(GuildHall.box(server, GuildHall.currentSite(server)).contains(barkeep.position()), "the barkeep is inside the hall " + GuildHall.box(server, GuildHall.currentSite(server)) + " at " + barkeep.position());
+        h.assertTrue(!level.getEntities((net.minecraft.world.entity.Entity) null, GuildHall.box(server, GuildHall.currentSite(server)),
+                e -> e.getTags().contains(com.arcaneguilds.world.edolas.faction.Factions.HALL_NPC)).isEmpty(), "and found by the hall");
 
         data.schedule(true, GuildHall.now() - 1);  // overdue: the next server tick that checks moves it
         h.runAfterDelay(45, () -> {
@@ -75,6 +81,19 @@ public class GuildHallTests {
             h.assertTrue(level.getBlockState(bOrigin.offset(layout.hearth())).is(Blocks.LODESTONE), "the hall stands at site 2");
             Vec3 expected = Vec3.atLowerCornerOf(bOrigin).add(offset);
             h.assertTrue(p.position().distanceTo(expected) < 0.01, "the player inside came along (" + p.position() + " vs " + expected + ")");
+            Vec3 barkeepAt = Vec3.atLowerCornerOf(bOrigin).add(barkeepOffset);
+            // Carried if its chunk was loaded; otherwise the hall seats a fresh barkeep there and turns the old one away.
+            var fw = com.arcaneguilds.world.edolas.faction.FactionWorld.get(server);
+            var current = fw.barkeep == null ? null : level.getEntity(fw.barkeep);
+            if (fw.barkeep != null && fw.barkeep.equals(barkeep.getUUID())) current = barkeep;
+            else h.assertTrue(com.arcaneguilds.world.edolas.faction.Factions.keepOut(barkeep), "the barkeep left behind is turned away");
+            h.assertTrue(current != null && current.position().distanceTo(barkeepAt) < 0.01,
+                    "the hall's barkeep stands at the new site (" + (current == null ? "none" : current.position()) + " vs " + barkeepAt + ")");
+            h.assertTrue(current.getRemovalReason() == null || current.getRemovalReason() == net.minecraft.world.entity.Entity.RemovalReason.UNLOADED_TO_CHUNK,
+                    "and wasn't killed: " + current.getRemovalReason());
+            if (!current.isRemoved()) current.discard();
+            if (!barkeep.isRemoved()) barkeep.discard();
+            fw.barkeep = null;
             var moved = level.getBlockEntity(bOrigin.offset(7, layout.groundLevel(), 22));
             h.assertTrue(moved instanceof Container c && c.getItem(0).is(Items.DIAMOND) && c.getItem(0).getCount() == 3,
                     "the barrel's diamonds came too");

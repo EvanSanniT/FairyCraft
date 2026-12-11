@@ -283,7 +283,11 @@ public class LacrimaVehicle extends Entity {
             shardsBurned -= 1;
             whole++;
         }
-        if (whole > 0 && server != null) MagicReserves.get(server).shardsBurned(server, whole);
+        if (whole > 0 && server != null) {
+            MagicReserves.get(server).shardsBurned(server, whole);
+            if (getControllingPassenger() instanceof net.minecraft.server.level.ServerPlayer driver)
+                com.arcaneguilds.world.edolas.faction.Factions.burned(driver, whole);  // E3.1
+        }
     }
 
     /** The driver's action-bar line. */

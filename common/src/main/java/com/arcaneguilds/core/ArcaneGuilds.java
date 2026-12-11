@@ -45,6 +45,7 @@ public final class ArcaneGuilds {
                     Bellwake.commands(dispatcher);
                     com.arcaneguilds.world.edolas.EdolasSpawn.commands(dispatcher);
                     com.arcaneguilds.world.edolas.parkour.Parkour.playerCommands(dispatcher);
+                    com.arcaneguilds.world.edolas.faction.Factions.playerCommands(dispatcher);
                 });
         PlayerEvent.PLAYER_JOIN.register(CommonEvents::login);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.network.Handshake::join);
@@ -70,6 +71,13 @@ public final class ArcaneGuilds {
                     Requests.forget(p.getUUID());
                     com.arcaneguilds.world.edolas.EdolasSpawn.quit(p);
                 });
+        // The extra per-player data (gate unlock, quest steps, hall respawn, faction reputation) lives on the entity,
+        // and neither loader carries it over when a player respawns, so copy it to the new player ourselves.
+        PlayerEvent.PLAYER_CLONE.register((oldPlayer, newPlayer, wonGame) -> {
+            var from = com.arcaneguilds.core.platform.PlayerStore.INSTANCE.extra(oldPlayer);
+            var to = com.arcaneguilds.core.platform.PlayerStore.INSTANCE.extra(newPlayer);
+            for (String key : from.getAllKeys()) if (!to.contains(key)) to.put(key, from.get(key).copy());
+        });
         PlayerEvent.PLAYER_RESPAWN.register(
                 (p, end, reason) -> {
                     com.arcaneguilds.world.edolas.EdolasSpawn.respawned(p, end);
@@ -105,16 +113,28 @@ public final class ArcaneGuilds {
         LifecycleEvent.SERVER_STARTED.register(com.arcaneguilds.world.edolas.lacrima.MagicReserves::loadRates);
         // E2.2: the moving guild hall.
         LifecycleEvent.SERVER_STARTED.register(com.arcaneguilds.world.edolas.hall.GuildHall::loadLayout);
+        // E3.1: factions.
+        LifecycleEvent.SERVER_STARTED.register(com.arcaneguilds.world.edolas.faction.Factions::loadRequests);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.faction.Factions::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.hall.GuildHall::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.hall.GuildHall::playerTick);
         // E2.3: mining Lacrima Ore restores the Magic Reserves (not in creative).
         dev.architectury.event.events.common.BlockEvent.BREAK.register((level, pos, state, player, xp) -> {
-            if (state.is(com.arcaneguilds.world.edolas.lacrima.EdolasRegistry.LACRIMA_ORE.get()) && !player.isCreative())
+            if (state.is(com.arcaneguilds.world.edolas.lacrima.EdolasRegistry.LACRIMA_ORE.get()) && !player.isCreative()) {
                 com.arcaneguilds.world.edolas.lacrima.MagicReserves.get(player.server).oreMined(player.server);
+                com.arcaneguilds.world.edolas.faction.Factions.oreMined(player, pos);  // E3.1
+            }
             return dev.architectury.event.EventResult.pass();
         });
         // E1.6: talking to the Masked Wanderer (a villager) never opens trading. Entity tags exist only on the
         // server, so the client passes the click through and the server handles it.
+        // E3.1: a barkeep left behind by the moving hall is turned away when its chunk loads.
+        EntityEvent.ADD.register((entity, level) -> com.arcaneguilds.world.edolas.faction.Factions.keepOut(entity)
+                ? dev.architectury.event.EventResult.interruptFalse() : dev.architectury.event.EventResult.pass());
+        // E3.1: faction traders and the black market dealer set each player's prices, or refuse them.
+        dev.architectury.event.events.common.InteractionEvent.INTERACT_ENTITY.register((player, entity, hand) ->
+                player instanceof ServerPlayer sp ? com.arcaneguilds.world.edolas.faction.Factions.interact(sp, entity, hand)
+                        : dev.architectury.event.EventResult.pass());
         dev.architectury.event.events.common.InteractionEvent.INTERACT_ENTITY.register((player, entity, hand) -> {
             if (!entity.getTags().contains(com.arcaneguilds.world.edolas.GateQuest.WANDERER))
                 return dev.architectury.event.EventResult.pass();
@@ -148,8 +168,10 @@ public final class ArcaneGuilds {
                         com.arcaneguilds.magic.progress.Progression.awardMobKill(killer, entity);
                     }
                     // Step 2.9: a soul (or other Arsenal entry) whose source mob this was.
-                    if (source != null && source.getEntity() instanceof ServerPlayer slayer)
+                    if (source != null && source.getEntity() instanceof ServerPlayer slayer) {
                         com.arcaneguilds.magic.ArsenalRules.onMobDefeated(slayer, entity);
+                        com.arcaneguilds.world.edolas.faction.Factions.mobDefeated(slayer, entity);  // E3.1 bounties
+                    }
                     Bellwake.death(entity);
                     return EventResult.pass();
                 });

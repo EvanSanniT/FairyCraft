@@ -53,6 +53,8 @@ public final class LacrimaMachineBlock extends Block {
                 if (!held.is(EdolasRegistry.RAW_LACRIMA.get())) return hint(player, "The Crusher takes Raw Lacrima.");
                 held.consume(1, player);
                 give(player, EdolasRegistry.LACRIMA_SHARD.get(), SHARDS_PER_RAW);
+                if (player instanceof net.minecraft.server.level.ServerPlayer sp)
+                    com.arcaneguilds.world.edolas.faction.Factions.crushed(sp, 1);  // E3.1
                 return true;
             }
             case REFINERY -> {

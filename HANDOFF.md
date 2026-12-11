@@ -1,3 +1,40 @@
+# HANDOFF: Edolas E3.1 Factions and reputation (branch `terra/edolas-e3.1-factions`, on top of E2.5)
+
+- **Step:** E3.1 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e2.5-parkour` (described below). Merge order: E1 → E2.3 → E2.4 → E2.2 → E2.5 → this.
+- **Local only:** asked to keep this work local. These commits aren't pushed yet.
+- **Done (code in `common/.../world/edolas/faction/`):**
+  - **Reputation** with three factions: Royal Army, Edolas Fairy Tail, Exceeds of Extalia.
+    - Tiers: Hostile (below −3000), Unfriendly (−3000), Neutral (−500), Friendly (1000), Honoured (4000), Exalted (10000). Range −6000 to 12000; everyone starts at 0 (Neutral).
+    - The Royal Army and Fairy Tail are mutually exclusive above Friendly. While one is Honoured or better, gains with the other stop at 3999. Losses still apply, and an existing value is never pulled down.
+    - Stored per player in the extra player data (`arcaneguilds.edolas_rep`).
+    - Changes show on the action bar; a new tier is announced in chat with a sound.
+    - `/rep` lists standings, the next threshold, any cap, and active requests.
+  - **Three traders** (`/edolas faction npc royal_army|fairy_tail|exceeds`), all with generic titles:
+    - Royal Quartermaster sells legal goods, more as standing rises: bread and the Spark engine blueprint; then a shield and the Flame blueprint at Friendly; then an iron chestplate and the Sky blueprint at Honoured. Sneak-use with contraband in hand (the `arcaneguilds:edolas/contraband` item tag, currently the X-Ball, plus overclocked engines) turns it in: Royal +40 and Fairy Tail −15 per item, 1 shard bounty each.
+    - Guild Barkeep only hands out work; the guild trades through the black market. Placed while standing inside the guild hall, it becomes the hall's barkeep and moves with the hall. If its chunk isn't loaded when the hall moves, the hall seats a fresh one at the new site and the one left behind is removed when its chunk loads (load event, plus a sweep every 5 s).
+    - Exceed Envoy sells cod and slow-falling potions; the River Skiff frame at Friendly; the Sky Skiff frame at Honoured. Sneak-use with Lacrima Shards in hand: Exceeds +5 per shard.
+    - Prices: 10% off at Honoured and 20% off at Exalted with the trader's own faction. Hostile standing means the trader refuses. Prices are set per player each time they open trading.
+  - **Requests:** each faction hands out jobs one at a time, in order (`data/arcaneguilds/edolas/faction_requests.json`, `/edolas faction reload`). Sneak-use a trader to take one or check it. A finished one is turned in on any click.
+    - Goals: mine Lacrima Ore in Edolas, crush Raw Lacrima, burn shards of vehicle fuel, finish the Capital Parkour, defeat hostile mobs in Edolas (patrol bounties), or deliver items.
+    - 11 to start: 5 for the guild (including smuggling X-Balls), 3 for the Army, 3 for the Exceeds.
+  - **Black market:** prices drop 10, 20 or 30% at Friendly, Honoured or Exalted with Fairy Tail. A Hostile standing means the dealer refuses.
+  - **Losses:**
+    - Swallowing an X-Ball on Royal land: Royal −150. Royal land is the Royal Plains biome plus a staff-set city box (`/edolas faction city <from> <to>`).
+    - Mining Lacrima Ore within Extalia's radius: Exceeds −20 (`/edolas faction extalia <radius>` at your feet).
+  - **Wing buff:** Exceeds Honoured or better glide (Slow Falling) while sneaking in mid-air in Edolas. Not during a parkour run.
+  - **Staff:** `/edolas faction set <player> <faction> <value>`, `show <player>`, `city ... | city clear`, `extalia ... | extalia clear`, `reload`.
+  - **Bug fix (affects E1 and E2.2):** neither loader copied the extra player data on respawn, so dying lost the Anima Gate unlock, gate quest steps, and the hall-respawn choice. A `PLAYER_CLONE` hook now copies it. Tested.
+- **Not done / later steps:**
+  - Patrols, smuggling runs with Wanted (E3.2), forbidden weapons in the dealer's stock (E3.3), the Legion licence (needs Legions, E3.4/E3.6), and real hubs (Royal City E2.1, Extalia E3.5).
+  - "Turning in members" (Fairy Tail loss) needs Wanted players (E3.2).
+  - Two players opening the same trader at once share whichever prices were set last. Vanilla already stops a second player trading while one is.
+- **Decisions for Evan:** the thresholds and amounts above; whether the X-Ball penalty should also hit casting on Royal land; Legion licence design.
+- **Tests (2026-12-11, all run in this container):**
+  - `./gradlew build`: passed. JUnit `ReputationTest`: 8/8 (tiers, clamping, exclusivity cap, save/load, discounts, request file = defaults, bad entries skipped).
+  - `./gradlew :neoforge:runGameTestServer`: **226/226** on two runs. New: 8 faction tests covering stock by standing, refusal, contraband, black-market discount, request flow, deliveries and shard offerings, X-Ball and Extalia penalties in Edolas, the glide, the stale barkeep, and rep plus gate unlock surviving respawn. The hall-move test now also checks the barkeep.
+  - Fabric server: started; `/edolas faction reload` and `city` worked from the console.
+  - Bench client: **not run** for E3.1. Nothing new is drawn: the traders are vanilla wandering traders with names.
+
 # HANDOFF: Edolas E2.5 Capital Parkour (branch `terra/edolas-e2.5-parkour`, on top of E2.2)
 
 - **Step:** E2.5 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e2.2-guild-hall` (described below). Merge order: E1 → E2.3 → E2.4 → E2.2 → this.
