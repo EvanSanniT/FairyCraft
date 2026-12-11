@@ -79,19 +79,24 @@ public final class TravelModes {
     public static final int GIANT_STRIDE_TICKS = 12;
     public static final double GIANT_STOMP_RADIUS = 1.1, GIANT_STOMP_START = 0.35, GIANT_STOMP_FULL = 0.7;
 
+    /*
+     * Evan (Dec 11): "the movement forms aren't taking mana away when they move". They did, but 2.5-4 Mana a
+     * second was lost in the noise (and practice refills fast once you stop), so held forms now drain twice as
+     * much: 5-8 a second at Level 100, half as much again at Level 1.
+     */
     public static final Map<String, Mode> MODES = Map.of(
-            "arcaneguilds:high_speed", new Mode(Kind.RUN, "High Speed: Run", 4, 3, 20, RUN_START, RUN_FULL),
+            "arcaneguilds:high_speed", new Mode(Kind.RUN, "High Speed: Run", 4, 6, 20, RUN_START, RUN_FULL),
             "arcaneguilds:teleport", new Mode(Kind.BLINK, "Teleport: Blink", 4, 0, 10, 4, 8),
             "arcaneguilds:lightning", new Mode(Kind.BOLT, "Lightning Travel", 7, 0, 30, 6, 14),
-            "arcaneguilds:wind", new Mode(Kind.RIDE, "Wind Ride", 4, 2.5f, 20, 0, 0),
-            "arcaneguilds:animal_soul", new Mode(Kind.GLIDE, "Animal Soul: Bird", 4, 3, 20, 0, 0),
-            "arcaneguilds:titan", new Mode(Kind.GIANT, "Giant", 6, 4, 20, 0, 0),
+            "arcaneguilds:wind", new Mode(Kind.RIDE, "Wind Ride", 4, 5, 20, 0, 0),
+            "arcaneguilds:animal_soul", new Mode(Kind.GLIDE, "Animal Soul: Bird", 4, 6, 20, 0, 0),
+            "arcaneguilds:titan", new Mode(Kind.GIANT, "Giant", 6, 8, 20, 0, 0),
             // Evan (Dec 10 05:41 UTC): other magics' movement forms beat running but stay well below High Speed and
             // Teleport. Ice-Make: Floor skates on a sheet of ice drawn under the feet (step 2.19 TravelFx; visual
             // only, never terrain).
-            "arcaneguilds:ice_make", new Mode(Kind.RUN, "Ice-Make: Floor", 4, 2.5f, 20, 0.15, 0.45),
+            "arcaneguilds:ice_make", new Mode(Kind.RUN, "Ice-Make: Floor", 4, 5, 20, 0.15, 0.45),
             // Water Ride: faster on foot, and swims like a dolphin.
-            "arcaneguilds:water", new Mode(Kind.SURF, "Water Ride", 4, 2.5f, 20, 0.15, 0.4));
+            "arcaneguilds:water", new Mode(Kind.SURF, "Water Ride", 4, 5, 20, 0.15, 0.4));
 
     static double lerp(double start, double full, double growth) {
         return start + (full - start) * Math.clamp(growth, 0.0, 1.0);
