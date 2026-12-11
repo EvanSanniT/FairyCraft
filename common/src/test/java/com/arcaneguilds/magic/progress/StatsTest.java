@@ -73,7 +73,9 @@ class StatsTest {
         int sum = 0;
         for (int v : earth.values()) sum += v;
         assertEquals(Stats.BASE_POINTS + Stats.ROLE_BASE_POINTS, sum);
-        assertTrue(earth.get(Stat.HEALTH) >= highSpeed.get(Stat.HEALTH) + 25, "a tank starts with clearly more HP");
+        // Evan (Dec 11): tanks need strong defense, so the tank's role points lead with Defense.
+        assertTrue(earth.get(Stat.DEFENSE) >= highSpeed.get(Stat.DEFENSE) + 25, "a tank starts with clearly more Defense");
+        assertTrue(earth.get(Stat.HEALTH) > highSpeed.get(Stat.HEALTH), "and more HP");
         assertTrue(highSpeed.get(Stat.SPEED) >= earth.get(Stat.SPEED) + 25, "a speed mage starts clearly faster");
         for (var role : com.arcaneguilds.magic.kit.MagicRole.values()) {
             int r = 0;
