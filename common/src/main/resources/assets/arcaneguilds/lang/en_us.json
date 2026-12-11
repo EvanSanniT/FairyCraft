@@ -426,5 +426,19 @@
   "block.arcaneguilds.charging_station": "Charging Station",
   "item.arcaneguilds.raw_lacrima": "Raw Lacrima",
   "item.arcaneguilds.lacrima_shard": "Lacrima Shard",
-  "item.arcaneguilds.refined_lacrima_core": "Refined Lacrima Core"
+  "item.arcaneguilds.refined_lacrima_core": "Refined Lacrima Core",
+  "item.arcaneguilds.lacrima_cart": "Lacrima Cart",
+  "entity.arcaneguilds.lacrima_cart": "Lacrima Cart",
+  "item.arcaneguilds.magic_four_wheel": "Magic Four-Wheel",
+  "entity.arcaneguilds.magic_four_wheel": "Magic Four-Wheel",
+  "item.arcaneguilds.river_skiff": "River Skiff",
+  "entity.arcaneguilds.river_skiff": "River Skiff",
+  "item.arcaneguilds.sky_skiff": "Sky Skiff",
+  "entity.arcaneguilds.sky_skiff": "Sky Skiff",
+  "item.arcaneguilds.spark_engine": "Spark Engine",
+  "item.arcaneguilds.spark_engine_blueprint": "Spark Engine Blueprint",
+  "item.arcaneguilds.flame_engine": "Flame Engine",
+  "item.arcaneguilds.flame_engine_blueprint": "Flame Engine Blueprint",
+  "item.arcaneguilds.sky_engine": "Sky Engine",
+  "item.arcaneguilds.sky_engine_blueprint": "Sky Engine Blueprint"
 }

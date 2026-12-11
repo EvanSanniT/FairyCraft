@@ -39,7 +39,8 @@ public final class MotionSickness {
         var vehicle = p.getVehicle();
         var ride = rides.get(p);
         long now = p.server.overworld().getGameTime();
-        if (!(vehicle instanceof Boat || vehicle instanceof AbstractMinecart || vehicle instanceof AbstractHorse)) {
+        if (!(vehicle instanceof Boat || vehicle instanceof AbstractMinecart || vehicle instanceof AbstractHorse
+                || vehicle instanceof com.arcaneguilds.world.edolas.vehicle.LacrimaVehicle)) {
             if (ride != null) {
                 ride.riding = false;
                 if (ride.curedUntil <= now) rides.remove(p);

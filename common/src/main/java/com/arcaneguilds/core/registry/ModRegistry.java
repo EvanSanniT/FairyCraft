@@ -234,12 +234,15 @@ public final class ModRegistry {
                                                                 out.accept(X_BALL.get());
                                                                 com.arcaneguilds.world.edolas.lacrima.EdolasRegistry.tabItems()
                                                                         .forEach(i -> out.accept(i.get()));
+                                                                com.arcaneguilds.world.edolas.vehicle.VehicleRegistry.tabItems()
+                                                                        .forEach(i -> out.accept(i.get()));
                                                             })));
 
     private ModRegistry() {}
 
     public static void register() {
         com.arcaneguilds.world.edolas.lacrima.EdolasRegistry.init();
+        com.arcaneguilds.world.edolas.vehicle.VehicleRegistry.init();
         BLOCKS.register();
         ITEMS.register();
         ENTITIES.register();

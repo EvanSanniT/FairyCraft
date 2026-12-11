@@ -1,0 +1,44 @@
+package com.arcaneguilds.world.edolas.vehicle;
+
+/** E2.4: the vehicle fuel rules, kept free of game classes so they can be unit-tested. Fuel is counted in Shards. */
+public final class FuelMath {
+    private FuelMath() {}
+
+    /** Overclocked engines (illegal) run 25% faster on the same fuel. The cost is Wanted, from E3. */
+    public static final double OVERCLOCK = 1.25;
+    /** Reverse is slow. */
+    public static final double REVERSE = 0.35;
+    /** A single tick's movement above this is a teleport, not driving, and burns nothing. */
+    public static final double MAX_TICK_DISTANCE = 16;
+
+    public static double topSpeed(EngineTier tier, boolean overclocked) {
+        return tier.topSpeed * (overclocked ? OVERCLOCK : 1);
+    }
+
+    /** Shards burned to travel {@code distance} blocks. */
+    public static double cost(EngineTier tier, double distance) {
+        return distance > 0 ? distance * tier.shardsPer100 / 100 : 0;
+    }
+
+    /** Shards burned for one tick's movement; a jump beyond {@link #MAX_TICK_DISTANCE} is a teleport and free. */
+    public static double tickCost(EngineTier tier, double distance) {
+        return distance > MAX_TICK_DISTANCE ? 0 : cost(tier, distance);
+    }
+
+    /** Fuel left after burning; never below zero. */
+    public static double burn(double fuel, double cost) {
+        return Math.max(0, fuel - Math.max(0, cost));
+    }
+
+    /** Shards a refuel takes from {@code available}: enough to fill the tank, rounding the last one up. */
+    public static int shardsToFill(double fuel, int capacity, int available) {
+        double space = capacity - fuel;
+        if (space <= 1e-9 || available <= 0) return 0;
+        return (int) Math.min(available, Math.ceil(space - 1e-9));
+    }
+
+    /** Blocks one full tank lasts. */
+    public static double range(EngineTier tier, int capacity) {
+        return capacity * 100 / tier.shardsPer100;
+    }
+}

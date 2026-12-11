@@ -21,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
 public final class BlackMarket {
     public static final String DEALER = "arcaneguilds.black_market";
     public static final int X_BALL_PRICE = 4, CORE_PRICE = 12;
+    public static final int OVERCLOCK_PRICE = 40;
 
     private BlackMarket() {}
 
@@ -47,6 +48,16 @@ public final class BlackMarket {
                 new ItemStack(ModRegistry.X_BALL.get()), 8, 4, 0.05f));
         offers.add(new MerchantOffer(new ItemCost(EdolasRegistry.LACRIMA_SHARD.get(), CORE_PRICE),
                 new ItemStack(EdolasRegistry.REFINED_CORE.get()), 4, 6, 0.05f));
+        // E2.4: engine blueprints (Louen's workshops will sell them legally once Louen is built) and the illegal overclock.
+        int[] blueprintPrice = {8, 24, 48};
+        for (var tier : com.arcaneguilds.world.edolas.vehicle.EngineTier.values())
+            offers.add(new MerchantOffer(new ItemCost(EdolasRegistry.LACRIMA_SHARD.get(), blueprintPrice[tier.ordinal()]),
+                    new ItemStack(com.arcaneguilds.world.edolas.vehicle.VehicleRegistry.blueprint(tier).get()), 2, 10, 0.05f));
+        offers.add(new MerchantOffer(new ItemCost(EdolasRegistry.LACRIMA_SHARD.get(), OVERCLOCK_PRICE),
+                java.util.Optional.of(new ItemCost(EdolasRegistry.REFINED_CORE.get(), 1)),
+                com.arcaneguilds.world.edolas.vehicle.LacrimaEngineItem.overclock(new ItemStack(
+                        com.arcaneguilds.world.edolas.vehicle.VehicleRegistry.engine(com.arcaneguilds.world.edolas.vehicle.EngineTier.FLAME).get())),
+                1, 20, 0.05f));
     }
 
     public static LiteralArgumentBuilder<CommandSourceStack> command() {

@@ -56,6 +56,8 @@ public final class LacrimaMachineBlock extends Block {
                 return true;
             }
             case REFINERY -> {
+                if (held.getItem() instanceof com.arcaneguilds.world.edolas.vehicle.EngineBlueprintItem blueprint)
+                    return assemble(player, blueprint.tier);
                 if (!held.is(EdolasRegistry.LACRIMA_SHARD.get()) || held.getCount() < SHARDS_PER_CORE)
                     return hint(player, "The Refinery needs " + SHARDS_PER_CORE + " Lacrima Shards in hand.");
                 held.consume(SHARDS_PER_CORE, player);
@@ -74,6 +76,20 @@ public final class LacrimaMachineBlock extends Block {
             }
         }
         return false;
+    }
+
+    /** E2.4: builds an engine from a held blueprint (kept) plus Refined Cores and Iron Blocks from the inventory. */
+    static boolean assemble(Player player, com.arcaneguilds.world.edolas.vehicle.EngineTier tier) {
+        var inv = player.getInventory();
+        int cores = inv.countItem(EdolasRegistry.REFINED_CORE.get()), iron = inv.countItem(net.minecraft.world.item.Items.IRON_BLOCK);
+        if (cores < tier.cores || iron < tier.ironBlocks)
+            return hint(player, "A " + tier.title + " Engine needs " + tier.cores + " Refined Lacrima Core"
+                    + (tier.cores == 1 ? "" : "s") + " and " + tier.ironBlocks + " Iron Blocks (you have " + cores + " and " + iron + ").");
+        take(player, EdolasRegistry.REFINED_CORE.get(), tier.cores);
+        take(player, net.minecraft.world.item.Items.IRON_BLOCK, tier.ironBlocks);
+        give(player, com.arcaneguilds.world.edolas.vehicle.VehicleRegistry.engine(tier).get(), 1);
+        player.displayClientMessage(Component.literal(tier.title + " Engine built."), true);
+        return true;
     }
 
     private static boolean hint(Player player, String text) {

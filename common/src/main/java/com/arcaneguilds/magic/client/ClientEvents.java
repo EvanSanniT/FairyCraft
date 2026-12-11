@@ -149,6 +149,11 @@ public final class ClientEvents {
                 com.arcaneguilds.core.registry.ModRegistry.SHRINE_KEEPER))
             dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(teacher,
                     net.minecraft.client.renderer.entity.NoopRenderer::new);
+        // E2.4: lacrima vehicles.
+        for (var frame : com.arcaneguilds.world.edolas.vehicle.VehicleFrame.values())
+            dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                    com.arcaneguilds.world.edolas.vehicle.VehicleRegistry.type(frame),
+                    ctx -> new com.arcaneguilds.world.edolas.vehicle.client.VehicleRenderer(ctx, frame));
         KeyMappingRegistry.register(CAST);
         dev.architectury.event.events.client.ClientRawInputEvent.MOUSE_SCROLLED.register(
                 (client, amountX, amountY) -> scroll(client, amountY)

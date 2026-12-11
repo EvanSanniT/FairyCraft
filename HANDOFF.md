@@ -1,34 +1,72 @@
-# HANDOFF: Edolas E2.3 lacrima economy
+# HANDOFF: Edolas E2.4 lacrima engines and vehicles
 
-- **Step:** E2.3 in `docs/terraforming/edolas/PLAN.md` (on `terra/edolas-plan`). This branch starts from `terra/edolas-e1-exit`, so merge E1 first.
+- **Step:** E2.4 in `docs/terraforming/edolas/PLAN.md` (on `terra/edolas-plan`). This branch starts from `terra/edolas-e2.3-lacrima`, so merge in this order: E1, then E2.3, then this.
 - **Last agent:** Claude, 2026-12-11
-- **Why E2.3 first:** E2.1 (Royal City), E2.2 (Sycca), E2.4 (vehicle models) and E2.5 (parkour) need hand-built architecture, models or a builder's eye. E2.3 is pure systems, and E2.4 depends on it.
-- **Done (code in `common/.../world/edolas/lacrima/`):**
-  - **Lacrima Ore:**
-    - Generates in Lacrima Highlands (y −32 to 160) and in the floating islands (y 180–232, sky_isles and fallen_isles). Written by `tools/worldgen/edolas_worldgen.py`.
-    - Needs an iron pickaxe. Drops Raw Lacrima (affected by Fortune; Silk Touch drops the ore itself) and 2–5 XP.
-  - **Crafting chain:**
-    - Lacrima Crusher: right-click with Raw Lacrima turns 1 into 4 Shards.
-    - Lacrima Refinery: right-click holding 9 Shards makes 1 Refined Lacrima Core.
-    - Recipes for the three machines (crusher: iron, raw lacrima, grindstone; refinery: iron, glass, shards, blast furnace; charging station: iron, shards, copper, core). **These recipes are my placeholders; tune them.**
-  - **Charges** (`Charges`):
-    - Stored in CUSTOM_DATA as `charges`/`max_charges`. The tooltip shows "Charge 12/20" (client hook `EdolasClient`).
-    - Charging Station: right-click holding a charged item to refill it from Shards anywhere in the inventory (1 Shard = 4 charges).
-    - `Charges.spend(stack, n, server)` drains the reserves. **No item spends charges yet.** E2.4 engines and E3 Edolas weapons will call it.
-  - **Magic Reserves** (`MagicReserves`, saved as `arcaneguilds_edolas_reserves`):
-    - Starts at 100%. Mining ore restores it; spending charges and X-Balls drain it. Engine shards drain it via `shardsBurned`, to be called from E2.4.
-    - Rates come from `data/arcaneguilds/edolas/reserves.json`: the plan's values, plus my own choice of −0.01% per X-Ball. `/edolas reserves reload` re-reads it; a server restart also does.
-    - Boss bar shown only to players in Edolas (green, yellow below 50%, red below 15%).
-    - Gate sign: staff stand at the spot and run `/edolas reserves sign`. A glowing, waxed sign updates every 10 s.
-    - At 0%, online staff get one chat message saying the finale can be run. Nothing fires.
-    - `/edolas reserves [set <pct>|reload|sign]`
-  - **Black Market Dealer** (`/edolas dealer`): a wandering trader who stays put and can't be hurt. Sells the X-Ball (4 Shards) and the Refined Core (12 Shards). **Forbidden weapons, engine blueprints and overclocked engines come with E2.4 and E3, when those items exist.**
-  - Art: `tools/art/edolas/make_lacrima.py` writes the 10 textures plus the block and item models, blockstates, loot tables and tags.
-- **Tests:**
-  - JUnit `ReserveRatesTest` (6): the shipped file matches the plan, custom values, bad values fall back, clamping, and 10,000 charges = −10%.
-  - GameTests `LacrimaTests` (5): mining ore raises reserves and drops raw lacrima; spending a charge lowers them and never below 0; crusher, refinery and charging station; dealer sells X-Balls for Shards; gate sign.
-- **Results (2026-12-11):** `./gradlew build` ✓; NeoForge GameTests 201/201 ✓; JUnit ReserveRatesTest 6/6 ✓; Fabric dedicated server: registries load, `/edolas reserves` set/reload work, the ore feature places 8 ore in Edolas stone at y −30, the charging station places, the core item exists.
+- **Done (code in `common/.../world/edolas/vehicle/`):**
+  - **Frames** (`VehicleFrame`): each is its own entity type and frame item. Right-click to set it down (skiffs on water). The first seat drives.
+
+    | Frame | Moves | Needs engine | Seats | Tank |
+    |---|---|---|---|---|
+    | Lacrima Cart | land | Tier I | 1 | 8 Shards |
+    | Magic Four-Wheel | land | Tier II | 2 | 16 Shards |
+    | River Skiff | water | Tier II | 2 | 12 Shards |
+    | Sky Skiff | flies | Tier III | 2 | 24 Shards |
+  - **Engines** (`EngineTier`, `LacrimaEngineItem`):
+    - Spark (I), Flame (II), Sky (III). They burn 1, 2 and 4 Shards per 100 blocks, and top speeds are about a horse, 1.5× a horse, and flight. Per PLAN.md.
+    - Right-click a vehicle with an engine to fit it. Sneak and right-click with an empty hand to take it out.
+  - **Building engines:** hold a blueprint at a Lacrima Refinery. The blueprint is kept.
+    - Spark: 1 Refined Core + 2 iron blocks
+    - Flame: 2 cores + 4 iron blocks
+    - Sky: 4 cores + 6 iron blocks
+  - **Fuel:**
+    - Right-click a vehicle with Shards to refuel; it takes only what fits.
+    - Fuel burns on the server from the distance actually travelled. A jump of more than 16 blocks in one tick counts as a teleport and burns nothing.
+    - With an empty tank the vehicle coasts to a stop. A Sky Skiff glides down slowly instead.
+    - Every whole Shard burned drains the Magic Reserves (`drain_per_engine_shard`).
+  - **Driving:** works like vanilla boats: the driver's own client moves the vehicle and the server follows.
+    - W and S throttle; A and D steer.
+    - Land vehicles climb 1-block steps.
+    - The Sky Skiff climbs or dives with where you look.
+    - The driver's action bar shows engine and fuel.
+  - **Motion sickness:** Dragon Slayers riding any lacrima vehicle get sick, through the existing `MotionSickness` system. The existing cures still work.
+  - **Breaking:** a player's own hits (or an explosion) break a vehicle. It drops the frame, which keeps its fuel, and the engine. Spells and arrows don't break vehicles.
+  - **Saves:** fuel and engine are saved with the entity.
+  - **Black market:**
+    - Sells the three blueprints: 8, 24 and 48 Shards.
+    - Sells an **Overclocked Flame Engine** (40 Shards + 1 core): +25% speed, same fuel.
+  - **Recipes for the frames** (my placeholders; tune them):
+    - Cart: minecart + iron
+    - Four-Wheel: minecart + glass + iron blocks
+    - River Skiff: any boat + iron
+    - Sky Skiff: boat + phantom membranes + iron blocks
+- **Models:**
+  - `tools/art/edolas/make_vehicles.py` holds one parts table per vehicle. It writes `vehicle/client/VehicleModels.java` and matching textures, so the two can't drift apart.
+  - Engines and propellers appear only when an engine is fitted. Lacrima crystals glow while there's fuel. Wheels turn with distance.
+  - **These are placeholders.** Replace them with Blockbench models when a modeller is free. Swap `VehicleModels`, keep `VehicleRenderer`'s part-name roles, or replace the renderer.
+- **Results (2026-12-11):**
+  - `./gradlew build` ✓
+  - JUnit `FuelMathTest` 8/8 ✓
+  - NeoForge GameTests **210/210** ✓. `VehicleTests` (9 tests):
+    - stops at 0 fuel
+    - burning drains the reserves
+    - Dragon Slayer rider gets nausea
+    - engine tiers and refuel
+    - breaking keeps fuel and engine
+    - save and load
+    - refinery builds engines
+    - dealer stock
+    - frame item places the vehicle
+  - **Real client, NeoForge** (bench journey after the E1 steps, `-Dfairycraft.benchEdolasOnly=true`): 7/7 PASS. New steps:
+    - 5: the four vehicles render
+    - 6: the cart, driven with the forward key, went 21.7 blocks and the server burned 0.21 Shards
+    - 7: the Sky Skiff climbed 20 blocks looking up
+    - Contact sheet: `docs/terraforming/edolas/media/e2.4-vehicles-neoforge.jpg`
+  - **Real client, Fabric:** the same journey, 7/7 PASS, with the same numbers.
+  - Fabric dedicated server: vehicles summon, fuel and engine save and load, items exist.
 - **Not done / next:**
-  - Not seen in a client yet: ore in the world, textures, tooltip, boss bar.
-  - Ore density (14 per chunk in highlands, 10 in islands) is a first guess. Check it in a real world.
-- **Decisions for Evan:** machine recipes, X-Ball price and drain, ore density.
+  - **Wanted for overclocked engines:** needs E3's Wanted system. The hook point is marked in `LacrimaVehicle.serverTick`.
+  - **Royal transport airship:** E3, per plan.
+  - **Overworld SE-plug version:** optional; Evan decides.
+  - **Blueprints sold in Louen:** Louen isn't built yet, so only the black market sells them.
+  - **Not tested:** a person driving by hand on a real server with lag. The client-driven movement is vanilla's boat method, so it should hold up, but try it.
+- **Decisions for Evan:** frame and engine recipes, blueprint prices, tank sizes, whether overclocked engines should also burn more fuel, the Overworld SE-plug version.

@@ -492,6 +492,9 @@ final class AutoBench {
         return condition || ++journeyWait > limit;
     }
 
+    private static net.minecraft.world.phys.Vec3 driveStart = net.minecraft.world.phys.Vec3.ZERO;
+    private static double driveFuel;
+
     private static void runJourney(Minecraft mc) {
         if (mc.player == null) return;
         switch (journeyStep) {
@@ -557,6 +560,86 @@ final class AutoBench {
             case 9 -> {
                 if (++journeyWait < 60) return;
                 journeyShot(mc, "4-respawn", inEdolas(mc) && mc.player.isAlive(), "died in Edolas and came back in Edolas");
+                journeyStep = 10;
+                journeyWait = 0;
+            }
+            // E2.4: the vehicles. A line-up, then really driving (the forward key, through the client) and flying.
+            case 10 -> {
+                server(mc, "gamemode creative @a");
+                server(mc, "execute in minecraft:overworld run tp @a 48.5 -57 30.5 0 15");
+                String[][] row = {{"lacrima_cart", "spark", "41"}, {"magic_four_wheel", "flame", "46"},
+                        {"river_skiff", "flame", "51"}, {"sky_skiff", "sky", "57"}};
+                for (var v : row)
+                    server(mc, "execute in minecraft:overworld run summon arcaneguilds:" + v[0] + " " + v[2] + " -60 40 "
+                            + "{Rotation:[150f,0f],fuel:8d,engine:{id:\"arcaneguilds:" + v[1] + "_engine\",count:1}}");
+                lockedYaw = 0;
+                lockedPitch = 15;
+                locked = true;
+                mc.options.hideGui = true;
+                journeyStep = 11;
+                journeyWait = 0;
+            }
+            case 11 -> {
+                if (++journeyWait < 80) return;
+                long seen = java.util.stream.StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false)
+                        .filter(e -> e instanceof com.arcaneguilds.world.edolas.vehicle.LacrimaVehicle).count();
+                journeyShot(mc, "5-vehicles", seen == 4, "the four vehicles are set out (" + seen + " seen)");
+                locked = false;
+                mc.options.hideGui = false;
+                server(mc, "execute in minecraft:overworld run tp @a 41 -60 37 0 0");
+                journeyStep = 12;
+                journeyWait = 0;
+            }
+            case 12 -> {
+                if (++journeyWait < 20) return;
+                server(mc, "execute as @a at @s run ride @s mount @e[type=arcaneguilds:lacrima_cart,limit=1,sort=nearest]");
+                journeyStep = 20;
+                journeyWait = 0;
+            }
+            case 20 -> {
+                if (!waited(mc.player.getVehicle() instanceof com.arcaneguilds.world.edolas.vehicle.LacrimaVehicle, 200)) return;
+                driveStart = mc.player.position();
+                driveFuel = mc.player.getVehicle() instanceof com.arcaneguilds.world.edolas.vehicle.LacrimaVehicle v ? v.fuel() : -1;
+                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                mc.player.setYRot(0);
+                mc.options.keyUp.setDown(true);
+                journeyStep = 13;
+                journeyWait = 0;
+            }
+            case 13 -> {
+                if (++journeyWait < 60) return;
+                mc.options.keyUp.setDown(false);
+                double moved = mc.player.position().distanceTo(driveStart);
+                double fuel = mc.player.getVehicle() instanceof com.arcaneguilds.world.edolas.vehicle.LacrimaVehicle v ? v.fuel() : -1;
+                journeyShot(mc, "6-driving", moved > 8 && fuel >= 0 && fuel < driveFuel,
+                        String.format(Locale.ROOT, "drove the Lacrima Cart %.1f blocks with the forward key; fuel %.3f -> %.3f", moved, driveFuel, fuel));
+                server(mc, "execute as @a run ride @s dismount");
+                server(mc, "execute in minecraft:overworld run tp @a 57 -59 37 0 0");
+                journeyStep = 14;
+                journeyWait = 0;
+            }
+            case 14 -> {
+                if (++journeyWait < 20) return;
+                server(mc, "execute as @a at @s run ride @s mount @e[type=arcaneguilds:sky_skiff,limit=1,sort=nearest]");
+                journeyStep = 21;
+                journeyWait = 0;
+            }
+            case 21 -> {
+                if (!waited(mc.player.getVehicle() instanceof com.arcaneguilds.world.edolas.vehicle.LacrimaVehicle, 200)) return;
+                driveStart = mc.player.position();
+                mc.player.setYRot(0);
+                mc.player.setXRot(-35);
+                mc.options.keyUp.setDown(true);
+                journeyStep = 15;
+                journeyWait = 0;
+            }
+            case 15 -> {
+                mc.player.setXRot(-35);
+                if (++journeyWait < 80) return;
+                mc.options.keyUp.setDown(false);
+                double rose = mc.player.getY() - driveStart.y;
+                journeyShot(mc, "7-flying", rose > 3, String.format(Locale.ROOT, "the Sky Skiff climbed %.1f blocks looking up", rose));
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
                 try {
                     Files.createDirectories(root());
                     Files.writeString(root().resolve("journey.txt"), journeyLog.toString());

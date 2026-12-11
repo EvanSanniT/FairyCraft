@@ -1,0 +1,436 @@
+package com.arcaneguilds.world.edolas.vehicle;
+
+import com.arcaneguilds.world.edolas.lacrima.EdolasRegistry;
+import com.arcaneguilds.world.edolas.lacrima.MagicReserves;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Locale;
+
+/**
+ * E2.4: a lacrima-powered vehicle (PLAN.md). No lacrima, no vehicle: it needs an engine of the frame's tier or
+ * better, and fuel (Shards) that burns by distance travelled. Burning fuel drains Edolas's Magic Reserves.
+ *
+ * <p>Like boats, the driver's own client moves the vehicle and the server follows; fuel is counted on the server
+ * from how far the vehicle actually went, and synced back so the client knows when the tank is dry.
+ */
+public class LacrimaVehicle extends Entity {
+    private static final EntityDataAccessor<Float> FUEL = SynchedEntityData.defineId(LacrimaVehicle.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<ItemStack> ENGINE = SynchedEntityData.defineId(LacrimaVehicle.class, EntityDataSerializers.ITEM_STACK);
+
+    public final VehicleFrame frame;
+
+    // Driving state (on whichever side simulates).
+    private double speed;
+    private float deltaYaw;
+    // Client smoothing for vehicles someone else drives.
+    private int lerpSteps;
+    private double lerpX, lerpY, lerpZ, lerpYRot;
+    // Server fuel accounting.
+    private double fuel, shardsBurned;
+    private Vec3 lastPos;
+    private float damage;
+    // Client wheel/propeller angle, for the renderer.
+    public float spin, spinO;
+
+    public LacrimaVehicle(EntityType<? extends LacrimaVehicle> type, Level level, VehicleFrame frame) {
+        super(type, level);
+        this.frame = frame;
+        this.blocksBuilding = true;
+        if (frame.medium == VehicleFrame.Medium.AIR) setNoGravity(true);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(FUEL, 0f);
+        builder.define(ENGINE, ItemStack.EMPTY);
+    }
+
+    // ---- state ----
+
+    public double fuel() {
+        return level().isClientSide ? entityData.get(FUEL) : fuel;
+    }
+
+    public void setFuel(double value) {
+        fuel = Mth.clamp(value, 0, frame.tank);
+        entityData.set(FUEL, (float) fuel);
+    }
+
+    public ItemStack engine() {
+        return entityData.get(ENGINE);
+    }
+
+    public void setEngine(ItemStack stack) {
+        entityData.set(ENGINE, stack.copy());
+    }
+
+    public @Nullable EngineTier engineTier() {
+        return LacrimaEngineItem.tierOf(engine());
+    }
+
+    public boolean overclocked() {
+        return LacrimaEngineItem.overclocked(engine());
+    }
+
+    /** True when it can move under its own power. */
+    public boolean powered() {
+        EngineTier tier = engineTier();
+        return tier != null && frame.accepts(tier) && fuel() > 0;
+    }
+
+    public double topSpeed() {
+        EngineTier tier = engineTier();
+        return tier == null ? 0 : FuelMath.topSpeed(tier, overclocked());
+    }
+
+    public double speed() {
+        return speed;
+    }
+
+    public double shardsBurned() {
+        return shardsBurned;
+    }
+
+    // ---- ticking ----
+
+    @Override
+    public void tick() {
+        if (damage > 0) damage = Math.max(0, damage - 1);
+        super.tick();
+        tickLerp();
+        if (isControlledByLocalInstance()) {
+            if (getControllingPassenger() instanceof Player driver && level().isClientSide)
+                simulate(driver.zza, driver.xxa, driver.getXRot());
+            else if (getControllingPassenger() == null) simulate(0, 0, 0);
+        } else {
+            setDeltaMovement(Vec3.ZERO);
+        }
+        spinO = spin;
+        double moved = Math.sqrt(Mth.square(getX() - xo) + Mth.square(getZ() - zo));
+        spin += (float) (moved * (speed < 0 ? -1 : 1) * 2.4);
+        checkInsideBlocks();
+        if (!level().isClientSide) serverTick();
+    }
+
+    /**
+     * One tick of driving. {@code forward} and {@code strafe} are the driver's movement keys (-1..1, strafe positive
+     * is left), {@code pitch} where they look (degrees, negative is up; used by flying frames to climb or dive).
+     * Public so GameTests can drive without a client.
+     */
+    public void simulate(float forward, float strafe, float pitch) {
+        boolean powered = powered();
+        double top = powered ? topSpeed() : 0;
+        var medium = frame.medium;
+        double wet = getFluidHeight(FluidTags.WATER);
+
+        // Speed: accelerate toward the throttle's target, coast down otherwise.
+        double target = !powered ? 0 : forward > 0 ? top : forward < 0 ? -top * FuelMath.REVERSE : 0;
+        if (medium == VehicleFrame.Medium.WATER && wet <= 0) target = Mth.clamp(target, -0.04, 0.06);
+        if (medium == VehicleFrame.Medium.LAND && wet > 0.4) target *= 0.3;
+        double accel = medium == VehicleFrame.Medium.AIR ? 0.015 : 0.02;
+        if (powered && forward != 0) speed += Mth.clamp(target - speed, -accel * 2, accel);
+        else speed *= medium == VehicleFrame.Medium.LAND ? (onGround() ? 0.9 : 0.99) : 0.95;
+        if (Math.abs(speed) < 0.01) speed = 0;
+
+        // Steering: land vehicles need to be rolling to turn; boats and skiffs can turn in place a little.
+        float grip = medium == VehicleFrame.Medium.LAND ? (float) Math.min(1, Math.abs(speed) / 0.12) : 0.35f + (float) Math.min(0.65, Math.abs(speed) / 0.2);
+        deltaYaw = -strafe * frame.turnRate * grip * (speed < 0 ? -1 : 1);
+        setYRot(getYRot() + deltaYaw);
+
+        // Vertical motion by medium.
+        double vy = getDeltaMovement().y;
+        switch (medium) {
+            case LAND -> vy = onGround() ? 0 : (vy - 0.08) * 0.98;
+            case WATER -> vy = wet > 0 ? vy * 0.6 + (wet - 0.3) * 0.12 : (vy - 0.08) * 0.98;
+            case AIR -> vy = powered
+                    ? -Math.sin(Math.toRadians(Mth.clamp(pitch, -45, 45))) * Math.abs(speed) * 0.9
+                    : (onGround() ? 0 : -0.06);  // dry tank: a slow glide down
+        }
+        float yaw = getYRot() * Mth.DEG_TO_RAD;
+        var motion = new Vec3(-Mth.sin(yaw) * speed, vy, Mth.cos(yaw) * speed);
+        setDeltaMovement(motion);
+        move(MoverType.SELF, motion);
+        if (horizontalCollision) speed *= 0.5;
+    }
+
+    private void serverTick() {
+        Vec3 pos = position();
+        if (lastPos != null && getControllingPassenger() != null) {
+            double d = frame.medium == VehicleFrame.Medium.AIR ? pos.distanceTo(lastPos)
+                    : Math.sqrt(Mth.square(pos.x - lastPos.x) + Mth.square(pos.z - lastPos.z));
+            EngineTier tier = engineTier();
+            if (tier != null && fuel > 0) burn(FuelMath.tickCost(tier, d));
+        }
+        lastPos = pos;
+        if (tickCount % 10 == 0 && getControllingPassenger() instanceof ServerPlayer driver)
+            driver.displayClientMessage(Component.literal(dashboard()), true);
+        // E3 hook: an overclocked engine driven in the Royal City or Royal Plains will raise Wanted here.
+    }
+
+    private void burn(double cost) {
+        double before = fuel;
+        setFuel(FuelMath.burn(fuel, cost));
+        shardsBurned += before - fuel;
+        var server = level().getServer();
+        int whole = 0;
+        while (shardsBurned >= 1) {
+            shardsBurned -= 1;
+            whole++;
+        }
+        if (whole > 0 && server != null) MagicReserves.get(server).shardsBurned(server, whole);
+    }
+
+    /** The driver's action-bar line. */
+    public String dashboard() {
+        EngineTier tier = engineTier();
+        if (tier == null) return frame.title + ": no engine. Fit a Tier " + frame.minTier.numeral() + " engine or better.";
+        if (!frame.accepts(tier)) return "This " + tier.title + " Engine is too weak for the " + frame.title + ".";
+        if (fuel() <= 0) return "Out of lacrima. Right-click with Lacrima Shards to refuel.";
+        return String.format(Locale.ROOT, "%s Engine%s · Fuel %.1f/%d", tier.title, overclocked() ? " (overclocked)" : "", fuel(), frame.tank);
+    }
+
+    // ---- interaction ----
+
+    @Override
+    public InteractionResult interact(Player player, InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (player.isSecondaryUseActive()) {
+            if (held.isEmpty() && !engine().isEmpty()) {
+                if (!level().isClientSide) {
+                    var out = engine().copy();
+                    setEngine(ItemStack.EMPTY);
+                    if (!player.getInventory().add(out)) spawnAtLocation(out);
+                    player.displayClientMessage(Component.literal("Engine removed."), true);
+                }
+                return InteractionResult.sidedSuccess(level().isClientSide);
+            }
+            return InteractionResult.PASS;
+        }
+        if (held.getItem() instanceof LacrimaEngineItem item) {
+            if (level().isClientSide) return InteractionResult.SUCCESS;
+            return fitEngine(player, held, item.tier) ? InteractionResult.CONSUME : InteractionResult.FAIL;
+        }
+        if (held.is(EdolasRegistry.LACRIMA_SHARD.get())) {
+            if (level().isClientSide) return InteractionResult.SUCCESS;
+            return refuel(player, held) ? InteractionResult.CONSUME : InteractionResult.FAIL;
+        }
+        if (isVehicle() && getPassengers().size() >= frame.seats.length) return InteractionResult.PASS;
+        if (level().isClientSide) return InteractionResult.SUCCESS;
+        return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
+    }
+
+    public boolean fitEngine(Player player, ItemStack held, EngineTier tier) {
+        if (!engine().isEmpty()) return say(player, "It already has an engine. Sneak and right-click with an empty hand to take it out.");
+        if (!frame.accepts(tier)) return say(player, "The " + frame.title + " needs a Tier " + frame.minTier.numeral() + " engine or better.");
+        setEngine(held.copyWithCount(1));
+        held.consume(1, player);
+        player.displayClientMessage(Component.literal(tier.title + " Engine fitted."), true);
+        return true;
+    }
+
+    public boolean refuel(Player player, ItemStack held) {
+        int used = FuelMath.shardsToFill(fuel, frame.tank, held.getCount());
+        if (used == 0) return say(player, "The tank is full.");
+        setFuel(fuel + used);
+        held.consume(used, player);
+        player.displayClientMessage(Component.literal(String.format(Locale.ROOT, "Fuel %.1f/%d", fuel, frame.tank)), true);
+        return true;
+    }
+
+    private static boolean say(Player player, String text) {
+        player.displayClientMessage(Component.literal(text), true);
+        return false;
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (isInvulnerableTo(source)) return false;
+        if (level().isClientSide || isRemoved()) return true;
+        // Only a player's own hands (or an explosion) take a vehicle apart; spells and arrows don't.
+        if (source.is(DamageTypeTags.IS_EXPLOSION)) {
+            breakApart();
+            return true;
+        }
+        if (!(source.getDirectEntity() instanceof Player player) || source.getEntity() != player) return false;
+        if (player.getAbilities().instabuild) {
+            if (!engine().isEmpty()) spawnAtLocation(engine().copy());
+            discard();
+            return true;
+        }
+        damage += amount * 10;
+        markHurt();
+        if (damage > 40) breakApart();
+        return true;
+    }
+
+    /** Drops the frame (keeping its fuel) and the engine. */
+    public void breakApart() {
+        ejectPassengers();
+        spawnAtLocation(VehicleFrameItem.withFuel(new ItemStack(VehicleRegistry.frameItem(frame).get()), fuel));
+        if (!engine().isEmpty()) spawnAtLocation(engine().copy());
+        setEngine(ItemStack.EMPTY);
+        discard();
+    }
+
+    @Override
+    public ItemStack getPickResult() {
+        return new ItemStack(VehicleRegistry.frameItem(frame).get());
+    }
+
+    // ---- riding ----
+
+    @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        return getPassengers().size() < frame.seats.length;
+    }
+
+    @Override
+    public @Nullable LivingEntity getControllingPassenger() {
+        return getFirstPassenger() instanceof Player p ? p : null;
+    }
+
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dims, float scale) {
+        int i = Math.max(0, getPassengers().indexOf(passenger));
+        Vec3 seat = frame.seats[Math.min(i, frame.seats.length - 1)];
+        return new Vec3(seat.x, seat.y, seat.z).yRot(-getYRot() * Mth.DEG_TO_RAD);
+    }
+
+    @Override
+    protected void positionRider(Entity passenger, MoveFunction move) {
+        super.positionRider(passenger, move);
+        passenger.setYRot(passenger.getYRot() + deltaYaw);
+        passenger.setYHeadRot(passenger.getYHeadRot() + deltaYaw);
+        clampRotation(passenger);
+    }
+
+    @Override
+    public void onPassengerTurned(Entity passenger) {
+        clampRotation(passenger);
+    }
+
+    private void clampRotation(Entity passenger) {
+        passenger.setYBodyRot(getYRot());
+        float rel = Mth.wrapDegrees(passenger.getYRot() - getYRot());
+        float clamped = Mth.clamp(rel, -105.0F, 105.0F);
+        passenger.yRotO += clamped - rel;
+        passenger.setYRot(passenger.getYRot() + clamped - rel);
+        passenger.setYHeadRot(passenger.getYRot());
+    }
+
+    @Override
+    public float maxUpStep() {
+        return switch (frame.medium) {
+            case LAND -> 1.0f;
+            case WATER -> 0f;
+            case AIR -> 0.6f;
+        };
+    }
+
+    @Override
+    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+        // Skiffs glide or float down; land vehicles pass a fall on to their riders, like a minecart.
+        return frame.medium == VehicleFrame.Medium.LAND && super.causeFallDamage(distance, multiplier, source);
+    }
+
+    // ---- collisions ----
+
+    @Override
+    public boolean isPickable() {
+        return !isRemoved();
+    }
+
+    @Override
+    public boolean canBeCollidedWith() {
+        return true;
+    }
+
+    @Override
+    public boolean isPushable() {
+        return true;
+    }
+
+    @Override
+    public boolean canCollideWith(Entity other) {
+        return (other.canBeCollidedWith() || other.isPushable()) && !isPassengerOfSameVehicle(other);
+    }
+
+    // ---- client smoothing (vanilla boat style) ----
+
+    @Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+        lerpX = x;
+        lerpY = y;
+        lerpZ = z;
+        lerpYRot = yRot;
+        lerpSteps = 10;
+    }
+
+    @Override
+    public double lerpTargetX() {
+        return lerpSteps > 0 ? lerpX : getX();
+    }
+
+    @Override
+    public double lerpTargetY() {
+        return lerpSteps > 0 ? lerpY : getY();
+    }
+
+    @Override
+    public double lerpTargetZ() {
+        return lerpSteps > 0 ? lerpZ : getZ();
+    }
+
+    @Override
+    public float lerpTargetYRot() {
+        return lerpSteps > 0 ? (float) lerpYRot : getYRot();
+    }
+
+    private void tickLerp() {
+        if (isControlledByLocalInstance()) {
+            lerpSteps = 0;
+            syncPacketPositionCodec(getX(), getY(), getZ());
+        }
+        if (lerpSteps > 0) {
+            lerpPositionAndRotationStep(lerpSteps, lerpX, lerpY, lerpZ, lerpYRot, getXRot());
+            lerpSteps--;
+        }
+    }
+
+    // ---- saving ----
+
+    @Override
+    protected void readAdditionalSaveData(CompoundTag tag) {
+        setFuel(tag.getDouble("fuel"));
+        shardsBurned = tag.getDouble("shards_burned");
+        setEngine(tag.contains("engine") ? ItemStack.parse(registryAccess(), tag.get("engine")).orElse(ItemStack.EMPTY) : ItemStack.EMPTY);
+    }
+
+    @Override
+    protected void addAdditionalSaveData(CompoundTag tag) {
+        tag.putDouble("fuel", fuel);
+        tag.putDouble("shards_burned", shardsBurned);
+        if (!engine().isEmpty()) tag.put("engine", engine().save(registryAccess()));
+    }
+}
