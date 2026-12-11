@@ -7,9 +7,10 @@ import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The local player's side of Satan Soul flight (see {@link Wings}). Jump again in the air to
- * spread the wings and glide lying flat; hold forward to beat them towards where you look; hold
- * jump to climb. The game's own glide handles steering, turning and landing.
+ * The local player's side of winged flight (see {@link Wings}). Jump again in the air to spread
+ * the wings and glide lying flat. With Satan Soul, hold forward to beat them towards where you look
+ * and hold jump to climb; Animal Soul: Bird (a movement form) only glides. The game's own glide
+ * handles steering, turning and landing.
  */
 final class WingsClient {
     private WingsClient() {}
@@ -36,6 +37,9 @@ final class WingsClient {
             p.connection.send(new ServerboundPlayerCommandPacket(p, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
         jumpWas = jump;
         if (!p.isFallFlying() || !Wings.active(p)) return;
+        // Evan (Dec 11): movement forms glide, they don't fly. The bird's wings only open a glide: no
+        // wing-beat thrust and no climbing (Satan Soul's wings still fly).
+        if (!LedgerEffects.hasForm(p.getId(), "arcaneguilds:satan_soul")) return;
         Vec3 v = p.getDeltaMovement();
         if (p.input.forwardImpulse > 0) {
             Vec3 look = p.getLookAngle();
