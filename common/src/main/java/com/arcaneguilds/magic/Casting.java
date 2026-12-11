@@ -1092,7 +1092,10 @@ public final class Casting {
             holds.computeIfAbsent(p, k -> new ArrayList<>())
                     .add(new Hold(m, target, interval, time, time + duration, resetImmunity, linkShare,
                             com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p)));
-            if (m.behavior().flag("cooldown_until_end", false)) cooldownUntil = Math.max(cooldownUntil, time + duration);
+            // Evan (Dec 11): Water Lock waits until its lock lets go, then 5 s more (cooldown_after_end_ticks).
+            if (m.behavior().flag("cooldown_until_end", false))
+                cooldownUntil = Math.max(cooldownUntil,
+                        time + duration + Math.max(0, m.behavior().integer("cooldown_after_end_ticks", 0)));
             if (pin) Casting.pin(target, time + duration, false, m);
             if (slowPlayer && target instanceof ServerPlayer)
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, slowAmp), p);
