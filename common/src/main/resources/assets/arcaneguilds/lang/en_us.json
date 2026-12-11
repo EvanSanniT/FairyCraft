@@ -416,5 +416,8 @@
   "lost.arcaneguilds.rumour.lightning_god_shrine": "Lightning strikes the same peak to the %s, over and over.",
   "lost.arcaneguilds.rumour.fire_god_shrine": "Black flames were seen on the peaks to the %s.",
   "item.arcaneguilds.anima_fragment": "Anima Fragment",
-  "item.arcaneguilds.anima_fragment.desc": "Carry three different fragments through the Anima Gate."
+  "item.arcaneguilds.anima_fragment.desc": "Carry three different fragments through the Anima Gate.",
+  "item.arcaneguilds.x_ball": "X-Ball",
+  "item.arcaneguilds.x_ball.desc": "Lets Earth Land magic work in Edolas for 10 minutes.",
+  "effect.arcaneguilds.x_ball": "X-Ball"
 }

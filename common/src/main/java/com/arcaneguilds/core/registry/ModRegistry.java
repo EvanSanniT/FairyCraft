@@ -28,6 +28,15 @@ public final class ModRegistry {
             DeferredRegister.create("arcaneguilds", Registries.CREATIVE_MODE_TAB);
     public static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> ENTITIES =
             DeferredRegister.create("arcaneguilds", Registries.ENTITY_TYPE);
+    public static final DeferredRegister<net.minecraft.world.effect.MobEffect> MOB_EFFECTS =
+            DeferredRegister.create("arcaneguilds", Registries.MOB_EFFECT);
+
+    /** Edolas E1.3: the X-Ball lets Earth Land magic work in Edolas. */
+    public static final Supplier<net.minecraft.world.effect.MobEffect> X_BALL_EFFECT =
+            MOB_EFFECTS.register("x_ball", com.arcaneguilds.world.edolas.XBallEffect::new);
+    public static final Supplier<Item> X_BALL =
+            ITEMS.register("x_ball", () -> new com.arcaneguilds.world.edolas.XBallItem(
+                    new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.RARE)));
 
     /** The solid, invisible columns of an Ice-Make: Shield wall (not blocks: magic never changes terrain). */
     public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.magic.IceWallPart>>
@@ -222,6 +231,7 @@ public final class ModRegistry {
                                                                         LOADOUT_LACRIMA_ITEM.get());
                                                                 LOST_ITEMS.values().forEach(i -> out.accept(i.get()));
                                                                 out.accept(ANIMA_FRAGMENT.get());
+                                                                out.accept(X_BALL.get());
                                                             })));
 
     private ModRegistry() {}
@@ -230,6 +240,7 @@ public final class ModRegistry {
         BLOCKS.register();
         ITEMS.register();
         ENTITIES.register();
+        MOB_EFFECTS.register();
         TABS.register();
     }
 }
