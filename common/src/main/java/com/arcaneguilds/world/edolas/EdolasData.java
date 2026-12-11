@@ -20,7 +20,12 @@ public final class EdolasData extends SavedData {
     /** How far from 0,0 to look for the Sycca Coast when no arrival point has been set. */
     static final int SEARCH_RADIUS = 1600;
 
+    /** Mage level needed to use the Anima Gate (any prestige also counts). Staff can change it. */
+    public static final int DEFAULT_GATE_LEVEL = 20;
+
     private BlockPos arrival;
+    private BlockPos gate;
+    private int gateLevel = DEFAULT_GATE_LEVEL;
 
     public static EdolasData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, FILE);
@@ -32,6 +37,25 @@ public final class EdolasData extends SavedData {
 
     public void setArrival(BlockPos pos) {
         arrival = pos.immutable();
+        setDirty();
+    }
+
+    /** Centre of the Anima Gate ring in the Overworld, or null until staff place it. */
+    public BlockPos gate() {
+        return gate;
+    }
+
+    public void setGate(BlockPos pos) {
+        gate = pos == null ? null : pos.immutable();
+        setDirty();
+    }
+
+    public int gateLevel() {
+        return gateLevel;
+    }
+
+    public void setGateLevel(int level) {
+        gateLevel = level;
         setDirty();
     }
 
@@ -61,12 +85,16 @@ public final class EdolasData extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, Provider registries) {
         if (arrival != null) tag.put("arrival", NbtUtils.writeBlockPos(arrival));
+        if (gate != null) tag.put("gate", NbtUtils.writeBlockPos(gate));
+        tag.putInt("gate_level", gateLevel);
         return tag;
     }
 
     public static EdolasData load(CompoundTag tag, Provider registries) {
         var data = new EdolasData();
         NbtUtils.readBlockPos(tag, "arrival").ifPresent(p -> data.arrival = p);
+        NbtUtils.readBlockPos(tag, "gate").ifPresent(p -> data.gate = p);
+        if (tag.contains("gate_level")) data.gateLevel = tag.getInt("gate_level");
         return data;
     }
 }

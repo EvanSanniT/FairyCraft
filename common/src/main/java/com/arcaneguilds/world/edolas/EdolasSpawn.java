@@ -49,6 +49,7 @@ public final class EdolasSpawn {
     public static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("spawn").executes(c -> spawn(c.getSource().getPlayerOrException())));
         dispatcher.register(Commands.literal("edolas").requires(s -> s.hasPermission(2))
+                .then(AnimaGate.command())
                 .then(Commands.literal("arrival")
                         .then(Commands.literal("set").executes(c -> {
                             var p = c.getSource().getPlayerOrException();
@@ -179,6 +180,7 @@ public final class EdolasSpawn {
 
     public static void quit(ServerPlayer p) {
         warmups.remove(p.getUUID());
+        AnimaGate.quit(p);
     }
 
     public static void reset() {
@@ -187,6 +189,7 @@ public final class EdolasSpawn {
         readyAt.clear();
         diedInEdolas.clear();
         respawning.clear();
+        AnimaGate.reset();
     }
 
     /** For GameTests: forget this player's fight and cooldown timers. */

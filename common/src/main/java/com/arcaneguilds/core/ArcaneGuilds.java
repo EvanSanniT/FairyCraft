@@ -94,6 +94,7 @@ public final class ArcaneGuilds {
         TickEvent.SERVER_POST.register(DefenseRequests::tick);
         TickEvent.SERVER_POST.register(Bellwake::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.EdolasSpawn::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.AnimaGate::tick);
         EntityEvent.LIVING_HURT.register((entity, source, amount) -> {
             com.arcaneguilds.world.edolas.EdolasSpawn.hurt(entity, source);
             return dev.architectury.event.EventResult.pass();

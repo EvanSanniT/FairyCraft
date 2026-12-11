@@ -1,38 +1,43 @@
-# HANDOFF: Edolas E1.5, getting home with `/spawn`
+# HANDOFF: Edolas E1.4, the Anima Gate
 
-- **Step:** E1.5 in `docs/terraforming/edolas/PLAN.md` (branch `terra/edolas-plan`). Based on `terra/edolas-e1.1-dimension`; merge E1.1 first.
+- **Step:** E1.4 in `docs/terraforming/edolas/PLAN.md` (branch `terra/edolas-plan`). Based on `terra/edolas-e1.5-spawn` (reuses `EdolasData`), which is based on E1.1. Merge order: E1.1, E1.5, then E1.4.
 - **Last agent:** Claude, 2026-12-11
 - **Done:**
-  - `world/edolas/EdolasSpawn`, `/spawn` (registered beside `/port`):
-    - Works from anywhere in Edolas
-    - 5-second warm-up, cancelled by moving more than 0.5 blocks or by taking damage; the action bar counts down
-    - Blocked within 15 seconds of hurting, or being hurt by, a player or hostile mob
-    - 60-second cooldown
-    - Destination: the Overworld world spawn, on the ground
-  - Death in Edolas respawns you at the Edolas arrival point, never the Overworld bed. The teleport happens one server tick after the respawn.
-  - `world/edolas/EdolasData` (SavedData `arcaneguilds_edolas`, new file, existing saves untouched):
-    - The arrival point is the Sycca Coast nearest 0,0, standing on the mainland and never on a sky island
-    - It is found once and then saved
-    - Staff (level 2) can use `/edolas arrival` to show it and `/edolas arrival set` to move it
-  - `Edolas.contains(entity)` helper
-  - Tests: `EdolasSpawnTests` (6 NeoForge GameTests)
-- **In progress:** nothing. E1.5 is ready for Evan's review.
-- **Next:** E1.4 Anima Gate, which reuses `EdolasData` for its arrival point. It needs Evan or the hub owner to pick the gate coordinates and the minimum rank.
+  - `world/edolas/AnimaGate`:
+    - An upright stone-brick ring, radius 4, with chiseled stones at the four points
+    - Walking through its opening takes you to the Edolas arrival point (`EdolasData`, the Sycca Coast)
+    - It saves your Overworld return point (`arcaneguilds.edolas_return`)
+  - Entry rules:
+    - Mage level 20 or higher, or any prestige; staff change it with `/edolas gate level <n>`
+    - The Gate questline unlock flag (`arcaneguilds.edolas_gate` in player data, so it survives relogs)
+    - Staff (permission level 2) bypass both
+    - A refused player gets an action-bar reason, checked at most every 3 seconds
+  - Arrival: 2 seconds of blindness while the title "EDOLAS" fades in. The first visit adds "Your magic will not work on the other side." as a subtitle and in chat.
+  - Staff commands:
+    - `/edolas gate`: show the gate
+    - `/edolas gate set`: put the ring around where you stand and build it
+    - `/edolas gate clear`: turn it off; the blocks stay
+    - `/edolas gate level <n>`
+    - `/edolas gate unlock <player>`: stands in for the E1.6 questline until it exists
+  - Forms and spells end on the way in, through the existing `Casting.clear` on dimension change
+  - Tests: `AnimaGateTests` (5 NeoForge GameTests)
+- **In progress:** nothing. E1.4 is ready for Evan's review.
+- **Next:** E1.6 Gate questline. It sets `AnimaGate.UNLOCKED` when the third Anima Fragment is turned in at the ring.
 - **Tests (2026-12-11):**
   - `./gradlew build`: passed
-  - `:neoforge:runGameTestServer`: 182/182 passed. The new ones cover:
-    - the destination from Edolas
-    - cancel on moving
-    - cancel on being hurt
-    - the combat block
-    - the cooldown
-    - respawn at the arrival point after dying in Edolas
-  - Fabric dedicated server: `/spawn` and `/edolas arrival` are registered; the arrival point resolved to -192, 80, -128
+  - `:neoforge:runGameTestServer`: 187/187 passed, twice. The new ones:
+    - the ring is built
+    - a low-rank player is refused
+    - the questline is needed
+    - an unlocked mage arrives at the arrival point, and the first visit and return point are saved
+    - staff bypass
+  - Fabric dedicated server: the `/edolas gate` commands work
+  - The GameTests caught a crash: the gate looped over the Overworld player list while teleporting players out of it. It now loops over a copy.
 - **Notes for the next agent:**
-  - In GameTests, after a cross-dimension `teleportTo`, call `player.hasChangedDimension()`. A fake player never confirms the move and stays immune to damage until it does.
-  - After calling `PlayerList.respawn` directly, set `back.connection.player = back`. The real packet handler does this itself.
+  - The GameTest server gives operators permission level 0, so the staff path is tested through `refusal(player, staff)`
+  - The empty test template (5×4×8) is smaller than the ring, so the tests remove their own rings
 - **Decisions and open questions:**
-  - D5 is still open: whether `/spawn` should also work outside Edolas. For now it only answers "Use /spawn from Edolas to return to Earth Land."
-  - Respawning at the last guild hall visited waits for E2.2 halls; until then it uses the arrival point
+  - Gate location: no hub coordinates are hard-coded. Staff stand where the gate should go and run `/edolas gate set`. The plan says "floating above Magnolia". `set` rests the ring on the block under you, so build a platform first if it should float. The Fiore Hub save owner still has to agree where it goes.
+  - The minimum level (default 20) is a placeholder until Evan picks the value for the D-log
   - Nothing goes to `main` without Evan's yes
-- **How to run:** `/execute in arcaneguilds:edolas run tp @s 0 200 0`, then `/spawn` and stand still for 5 seconds
+- **How to run:** in the Overworld, `/edolas gate set`, then `/edolas gate unlock @s` and walk through the ring. As staff you pass anyway.
