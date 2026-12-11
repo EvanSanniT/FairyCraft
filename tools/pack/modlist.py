@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Single source for the extra mods in the FairyCraft CurseForge pack and server ZIP.
+
+Reads pack/mods.json and
+  validate                         checks the file
+  manifest-files                   prints the CurseForge manifest "files" array
+  server-list                      prints mods/required-mods.txt for the server ZIP
+  check <curseforge.zip> <server.zip>
+                                   fails unless both ZIPs give players and server the same mods
+Standard library only. Run with python3 -I.
+"""
+import json
+import sys
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+REQUIRED_LIST = "mods/required-mods.txt"
+
+
+def load(path=ROOT / "pack" / "mods.json"):
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    mods = data.get("curseforge")
+    if not isinstance(mods, list):
+        raise SystemExit("pack/mods.json: 'curseforge' must be a list")
+    seen = set()
+    for i, m in enumerate(mods):
+        where = f"pack/mods.json curseforge[{i}]"
+        for key, kind in (("name", str), ("projectID", int), ("fileID", int), ("fileName", str)):
+            if not isinstance(m.get(key), kind) or isinstance(m.get(key), bool):
+                raise SystemExit(f"{where}: '{key}' must be a {kind.__name__}")
+        name = m["fileName"]
+        if not name.endswith(".jar") or "/" in name or "\\" in name or name.startswith("."):
+            raise SystemExit(f"{where}: fileName must be a plain .jar name")
+        if m["projectID"] in seen:
+            raise SystemExit(f"{where}: projectID {m['projectID']} is listed twice")
+        seen.add(m["projectID"])
+    return mods
+
+
+def cdn_url(m):
+    fid = str(m["fileID"])
+    return f"https://mediafilez.forgecdn.net/files/{int(fid[:-3])}/{int(fid[-3:])}/{m['fileName']}"
+
+
+def manifest_files(mods):
+    return [{"projectID": m["projectID"], "fileID": m["fileID"], "required": True} for m in mods]
+
+
+def server_list(mods):
+    lines = ["# Mods the server needs that FairyCraft may not bundle. fetch-mods.sh / fetch-mods.ps1",
+             "# downloads each missing one into mods/ (the start scripts run it). Format: file<TAB>url"]
+    lines += [f"{m['fileName']}\t{cdn_url(m)}" for m in mods]
+    return "\n".join(lines) + "\n"
+
+
+def jars(names, prefix):
+    return {n[len(prefix):] for n in names
+            if n.startswith(prefix) and n.endswith(".jar") and "/" not in n[len(prefix):]}
+
+
+def check(client_zip, server_zip, mods):
+    by_ids = {(m["projectID"], m["fileID"]): m["fileName"] for m in mods}
+    problems = []
+    with zipfile.ZipFile(client_zip) as z:
+        manifest = json.loads(z.read("manifest.json"))
+        client = jars(z.namelist(), manifest.get("overrides", "overrides") + "/mods/")
+        for f in manifest.get("files", []):
+            key = (f.get("projectID"), f.get("fileID"))
+            if key not in by_ids:
+                problems.append(f"pack manifest lists {key}, which pack/mods.json does not")
+            else:
+                client.add(by_ids[key])
+    with zipfile.ZipFile(server_zip) as z:
+        names = z.namelist()
+        server = jars(names, "mods/")
+        if REQUIRED_LIST in names:
+            for line in z.read(REQUIRED_LIST).decode("utf-8").splitlines():
+                if line.strip() and not line.startswith("#"):
+                    server.add(line.split("\t")[0])
+    expected = {m["fileName"] for m in mods}
+    for name in sorted(expected - client):
+        problems.append(f"pack is missing {name} from pack/mods.json")
+    for name in sorted(expected - server):
+        problems.append(f"server is missing {name} from pack/mods.json")
+    for name in sorted(client - server):
+        problems.append(f"only the pack has {name}")
+    for name in sorted(server - client):
+        problems.append(f"only the server has {name} (players would get a registry error on join)")
+    if problems:
+        print("Pack and server mods differ:\n  " + "\n  ".join(problems), file=sys.stderr)
+        return 1
+    print("Pack and server hold the same mods: " + ", ".join(sorted(client)))
+    return 0
+
+
+def main(argv):
+    if not argv:
+        raise SystemExit(__doc__)
+    mods = load()
+    cmd = argv[0]
+    if cmd == "validate":
+        print(f"pack/mods.json OK: {len(mods)} extra mod(s)")
+    elif cmd == "manifest-files":
+        print(json.dumps(manifest_files(mods)))
+    elif cmd == "server-list":
+        sys.stdout.write(server_list(mods))
+    elif cmd == "check" and len(argv) == 3:
+        return check(argv[1], argv[2], mods)
+    else:
+        raise SystemExit(__doc__)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

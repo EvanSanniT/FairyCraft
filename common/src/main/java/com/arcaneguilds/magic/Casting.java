@@ -1363,7 +1363,8 @@ public final class Casting {
         float roleMult = role == com.arcaneguilds.magic.kit.MagicRole.ATTACKER
                 ? com.arcaneguilds.magic.kit.MagicRole.ATTACK_BONUS : 1.0f;
         float finalDamage = Power.applySpellScale(spellMult, e,
-                damage * roleMult * com.arcaneguilds.magic.progress.Mastery.damageMultiplier(state(p), m));
+                damage * roleMult * TravelModes.giantPower(p)
+                        * com.arcaneguilds.magic.progress.Mastery.damageMultiplier(state(p), m));
         boolean bonus = Power.isNonBossMonster(e) && Power.config().monsterBonus() > 1.0;
         float hpBefore = e.getHealth();
         boolean respectArmor = m.behavior().flag("armored_contact", false)

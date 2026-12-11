@@ -68,8 +68,16 @@ public final class TravelModes {
     /** Wind Ride: faster on foot (+15% to +40%), Jump Boost I then II from halfway, and a slow fall. */
     public static final double RIDE_START = 0.15, RIDE_FULL = 0.4;
     /** Titan Giant: 1.5x size at Level 1 up to 2.5x, a longer stride, and steps over what a giant would. */
-    public static final double GIANT_START = 1.5, GIANT_FULL = 2.5, GIANT_SPEED = 0.25, GIANT_STEP_START = 0.5,
-            GIANT_STEP_FULL = 1.0;
+    public static final double GIANT_START = 1.5, GIANT_FULL = 2.5, GIANT_STEP_START = 0.5, GIANT_STEP_FULL = 1.0;
+    /**
+     * Evan (Dec 11): a Giant should be a bit faster from the start and stronger, being that big. Run speed +10% at
+     * Level 1 up to +25%; spells and fists hit 10% harder at Level 1 up to 25%; knockback resistance 30% up to 60%.
+     */
+    public static final double GIANT_SPEED_START = 0.10, GIANT_SPEED = 0.25, GIANT_POWER_START = 0.10,
+            GIANT_POWER_FULL = 0.25, GIANT_STEADY_START = 0.3, GIANT_STEADY_FULL = 0.6;
+    /** Giant strides (same beat as the client's ground shock): enemies within 1.1 blocks per unit of size are shoved. */
+    public static final int GIANT_STRIDE_TICKS = 12;
+    public static final double GIANT_STOMP_RADIUS = 1.1, GIANT_STOMP_START = 0.35, GIANT_STOMP_FULL = 0.7;
 
     public static final Map<String, Mode> MODES = Map.of(
             "arcaneguilds:high_speed", new Mode(Kind.RUN, "High Speed: Run", 4, 3, 20, RUN_START, RUN_FULL),
@@ -99,6 +107,7 @@ public final class TravelModes {
     private static final ResourceLocation SPEED_ID = com.arcaneguilds.core.ArcaneGuilds.id("travel_speed");
     private static final ResourceLocation SCALE_ID = com.arcaneguilds.core.ArcaneGuilds.id("travel_scale");
     private static final ResourceLocation STEP_ID = com.arcaneguilds.core.ArcaneGuilds.id("travel_step");
+    private static final ResourceLocation STEADY_ID = com.arcaneguilds.core.ArcaneGuilds.id("travel_steady");
 
     private static final Map<UUID, Mode> active = new HashMap<>();
     private static final Map<UUID, Long> ready = new HashMap<>();
@@ -199,6 +208,7 @@ public final class TravelModes {
             p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0, false, false, true));
             p.addEffect(new MobEffectInstance(MobEffects.JUMP, 30, rideJump(p), false, false, true));
         }
+        if (m.kind() == Kind.GIANT && moving && p.onGround() && time % GIANT_STRIDE_TICKS == 0) stomp(p);
         if (time % 10 == 0) ModNetwork.sync(p);
         // Players who come near later still see the form's look (the bird's wings, the ice floor, ...).
         if (time % 100 == 0) ModNetwork.broadcastTravel(p, look(d.schoolId(), m));
@@ -255,8 +265,10 @@ public final class TravelModes {
                 p.addEffect(new MobEffectInstance(MobEffects.JUMP, 30, rideJump(p), false, false, true));
             }
             case GIANT -> {
-                double speed = lerp(0, GIANT_SPEED, g);
-                if (speed > 1e-6) addSpeed(p, speed);
+                addSpeed(p, lerp(GIANT_SPEED_START, GIANT_SPEED, g));
+                var steady = p.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+                if (steady != null) steady.addTransientModifier(new AttributeModifier(STEADY_ID,
+                        lerp(GIANT_STEADY_START, GIANT_STEADY_FULL, g), AttributeModifier.Operation.ADD_VALUE));
                 var scale = p.getAttribute(Attributes.SCALE);
                 if (scale != null) scale.addTransientModifier(new AttributeModifier(SCALE_ID,
                         lerp(GIANT_START, GIANT_FULL, g) - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
@@ -281,6 +293,32 @@ public final class TravelModes {
         if (scale != null) scale.removeModifier(SCALE_ID);
         var step = p.getAttribute(Attributes.STEP_HEIGHT);
         if (step != null) step.removeModifier(STEP_ID);
+        var steady = p.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+        if (steady != null) steady.removeModifier(STEADY_ID);
+    }
+
+    /**
+     * Each Giant stride shoves nearby enemies a little away (Evan, Dec 11: being huge pushes people around). No
+     * damage and never terrain: only the same enemies a spell may hit ({@link Casting#enemy}).
+     */
+    public static void stomp(ServerPlayer p) {
+        double g = growth(p);
+        double radius = GIANT_STOMP_RADIUS * lerp(GIANT_START, GIANT_FULL, g);
+        double push = lerp(GIANT_STOMP_START, GIANT_STOMP_FULL, g);
+        var box = p.getBoundingBox().inflate(radius, 1.0, radius);
+        for (var e : p.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, box,
+                e -> e != p && e.isAlive() && Casting.enemy(p, e))) {
+            double dx = p.getX() - e.getX(), dz = p.getZ() - e.getZ();
+            if (dx * dx + dz * dz > radius * radius) continue;
+            if (dx * dx + dz * dz < 1e-4) dx = 0.01;
+            e.knockback(push, dx, dz);
+            e.hurtMarked = true;
+        }
+    }
+
+    /** Damage multiplier for this mage's spells and fists: above 1 only while they are a Giant. */
+    public static float giantPower(ServerPlayer p) {
+        return isActive(p, Kind.GIANT) ? (float) (1 + lerp(GIANT_POWER_START, GIANT_POWER_FULL, growth(p))) : 1f;
     }
 
     /**
