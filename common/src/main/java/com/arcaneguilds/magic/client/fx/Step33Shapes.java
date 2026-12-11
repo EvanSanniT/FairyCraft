@@ -64,7 +64,9 @@ public final class Step33Shapes {
     // ---- Roars ----
 
     private static final double MOUTH_DROP = .24, MOUTH_Z = .36;
-    private static final int PUFF_COUNT = 8;
+    private static final int PUFF_COUNT = 14;
+    private static final double PUFF_INTERVAL = .52;
+    private static final double STREAM_STRETCH = 1.36;
     private static final double[] PUFF_CENTER = new double[3];
     private static final float WHITE_U = Materials.Tile.WHITE.u(.5f), WHITE_V = Materials.Tile.WHITE.v(.5f);
     private static final int[] FIRE = {0xBD321C, 0xEB501C, 0xFF8525, 0xFFBF42, 0xFFE775, 0xFFF8CC};
@@ -206,9 +208,9 @@ public final class Step33Shapes {
         double tipWidth = (iron ? 1.58 : lightning ? 1.7 : 1.89) * width;
         var body = out.translucent();
 
-        // Older puffs are farther down the rail. Mouth afterglow is another small sprite, with no additive wash.
+        // Older puffs travel ahead. Close spacing overlaps their pixel edges into a stream.
         for (int i = 0; i < PUFF_COUNT; i++) {
-            double elapsed = phase - i * .97;
+            double elapsed = phase - i * PUFF_INTERVAL;
             double t = elapsed / 9.3;
             if (t < 0 || t >= 1) continue;
             double travel = t * (1.18 - .18 * t);
@@ -223,7 +225,8 @@ public final class Step33Shapes {
             boolean billow = t > .67 || i % 3 == 0;
             double tilt = low ? 0 : (h(i, 39) - .5) * .18 + .04 * Math.sin(age * .75 + i);
             drawPuff(body, fr, billow ? head : plume, palette, tinted ? tint : -1,
-                    size, billow ? 1 : .79, tilt, alpha, iron ? light : MeshFx.FULL_BRIGHT);
+                    size * STREAM_STRETCH, (billow ? 1 : .79) / STREAM_STRETCH, tilt, alpha,
+                    iron ? light : MeshFx.FULL_BRIGHT);
         }
 
         if (phase < 6.8) {
