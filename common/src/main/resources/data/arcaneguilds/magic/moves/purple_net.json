@@ -18,8 +18,8 @@
   "fx": {
     "preset": "arcaneguilds:purple_net",
     "seal": "fire",
-    "tint": "#B04BFF",
-    "ring_tint": "#FF5522"
+    "tint": "#FF7A1E",
+    "ring_tint": "#FFC24A"
   },
   "element": "fire",
   "damage_type": "magic",

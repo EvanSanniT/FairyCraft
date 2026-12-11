@@ -11,7 +11,7 @@
   "cost": 9,
   "cooldown_ticks": 20,
   "damage": 12,
-  "range": 20,
+  "range": 14,
   "radius": 0,
   "max_targets": 1,
   "requires_item": "arcaneguilds:edolas_staff_bundle",

@@ -280,7 +280,8 @@ final class FxPresets {
         reg("arcaneguilds:purple_net", Materials.PURPLE_FLAME, Mark.SCORCH, Pose.OVERHEAD)
                 .groundSeal().duration(Casting.NET_TICKS).impactOffset(16)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
-                    if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Materials.PURPLE_FLAME, 0xFFDD92,
+                    if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
+                            Materials.PURPLE_FLAME.tinted(0xFF000000 | LedgerEffects.netFlameTint(d, 0)), 0xFFDD92,
                             u * t.duration(), m.canvas().light());
                     else {
                         long tick = Math.round(t.stamp() + u * t.duration());

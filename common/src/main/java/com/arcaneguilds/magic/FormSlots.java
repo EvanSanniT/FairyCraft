@@ -102,4 +102,13 @@ public final class FormSlots {
         int colon = name.lastIndexOf(": ");
         return colon >= 0 ? name.substring(colon + 2) : name;
     }
+
+    /** Whether casting {@code cast} drops the partial form {@code form} (see startCast). */
+    public static boolean leavesForm(com.arcaneguilds.magic.kit.MoveDef form, com.arcaneguilds.magic.kit.MoveDef cast) {
+        if (form.behavior().flag("full", false)) return false;
+        if (cast.id().equals(form.id())) return false;
+        String key = cast.form();
+        if (key != null && !key.isEmpty() && (key.equals(form.id()) || key.equals(form.form()))) return false;
+        return !com.arcaneguilds.magic.kit.KnownBehaviors.FORM.equals(cast.behavior().type());
+    }
 }

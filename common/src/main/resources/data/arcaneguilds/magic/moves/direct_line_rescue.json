@@ -9,12 +9,12 @@
     "windup_ticks": 5
   },
   "cost": 9,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 40,
   "damage": 0,
   "range": 8,
   "radius": 1.5,
   "max_targets": 1,
-  "behavior": {
+  "behavior": { "long_cooldown": true,
     "type": "arcaneguilds:blink",
     "kind": "rescue",
     "swap_ally": true,

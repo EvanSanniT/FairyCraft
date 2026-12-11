@@ -17,6 +17,8 @@ public final class KitRules {
     public static final int MAX_STARTER_COOLDOWN = 20;
     /** Step 2.16: the longest rookie cooldown a starter may carry until it reaches Level 3. */
     public static final int MAX_ROOKIE_COOLDOWN = 60;
+    /** Evan (Dec 11): a starter flagged "long_cooldown" (hard to dodge or aim at) may cool down this long. */
+    public static final int MAX_LONG_STARTER_COOLDOWN = 60;
 
     /** A stat at the top weight that is not one of the role's lead stats, or null when the top fits. */
     static String offRoleTopStat(MagicRole role, StatWeights w) {
@@ -58,8 +60,11 @@ public final class KitRules {
                     problems.add(m.id() + " in slot 2 must be aoe (max_targets >= 3 and a radius or width) "
                             + "or defensive (shield, wall or armor)");
             }
-            if (m.cooldownTicks() > MAX_STARTER_COOLDOWN)
-                problems.add(m.id() + " cooldown must be at most " + MAX_STARTER_COOLDOWN + " ticks (1 s) for a starter move");
+            // Evan (Dec 11): moves that are hard to dodge or hard to aim at (Teleport) and the too-strong Requip
+            // starters carry a real cooldown: "long_cooldown": true allows up to 3 s.
+            int maxCd = m.behavior().flag("long_cooldown", false) ? MAX_LONG_STARTER_COOLDOWN : MAX_STARTER_COOLDOWN;
+            if (m.cooldownTicks() > maxCd)
+                problems.add(m.id() + " cooldown must be at most " + maxCd + " ticks for a starter move");
             // Step 2.16 (playtest, Dec 10): a starter that felt too strong may carry a longer rookie cooldown
             // until move Level 3, but never more than 3 s, and its grown cooldown stays the 1 s maximum.
             int rookieCd = m.behavior().integer("rookie_cooldown_ticks", 0);
