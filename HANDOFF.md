@@ -7,10 +7,20 @@
   - `world/edolas/client/EdolasSky`: draws after the vanilla sky through `EdolasSkyMixin` (TAIL of `LevelRenderer.renderSky`, same file in both loaders). Each body sits on its own tilted arc: day has lavender, amber and the planet; dusk has the great moon and amber; night has the great moon and blue.
   - Reduced motion (`LedgerEffects.low()`, now public) or Fast graphics drops the planet layer
   - `EdolasSkyTest` (JUnit)
-- **In progress:** headless screenshots (day, dusk, night) and frame cost through the bench client
-- **Next:**
-  1. Bench job: `-Dfairycraft.benchEdolasOnly=true` captures Edolas at day, dusk and night and writes `skycost.txt`
-  2. Run on both loaders under Xvfb, then attach the screenshots to the report
-- **Tests:** `:common:test --tests '*EdolasSkyTest*'` 5/5 passed; `:fabric:compileJava` and `:neoforge:compileJava` passed
+  - Bench mode: `-Dfairycraft.benchEdolasOnly=true` on `runBenchClient` (pass it via `JAVA_TOOL_OPTIONS`) captures `edolas-sky/<day|dusk|night>-<east|south|west|north|up>.png` from 0,230,0 and writes `skycost.txt`
+  - Contact sheets: `docs/terraforming/edolas/media/e1.2-sky-fabric.jpg`, `e1.2-sky-neoforge.jpg` (rows are day, dusk and night; columns are east, south, west, north and up)
+- **In progress:** nothing. E1.2 is ready for Evan's review.
+- **Next:** E1.3 magic suppression on `magic/edolas-e1.3-suppression`
+- **Tests (2026-12-11):**
+  - `:common:test --tests '*EdolasSkyTest*'`: 5/5 passed
+  - `./gradlew build`: passed
+  - `:neoforge:runGameTestServer`: 176/176 passed
+  - Bench clients under Xvfb with Mesa: Fabric ✓, NeoForge ✓ (15 shots each)
+  - Sky frame cost (CPU): Fabric 0.061 ms, NeoForge 0.044 ms, against a 0.5 ms budget
+- **Open issues:**
+  - The vanilla sun and the small vanilla moon still draw (the plan asks only for our bodies)
+  - The night sky is vanilla black, not tinted
+  - The CI bench job runs only on `magic/` branches and doesn't run the Edolas mode
+  - At y 230 the camera is inside the island band, so the "up" shots show islands overhead
 - **Decisions and open questions:** Nothing goes to `main` without Evan's yes.
 - **How to run:** `/execute in arcaneguilds:edolas run tp @s 0 220 0`, then `/time set 6000`, `12500` or `18000`
