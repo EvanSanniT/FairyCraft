@@ -33,5 +33,24 @@ Claude found no Mana gate: Blumenblatt (cost 10, lane sweep 14 blocks) goes thro
 spell (Casting.startCast/commit: `mana < Mastery.cost`). Ask Evan which spell and what he saw (no cast at all,
 or a cast with no hit) before changing code. Six blades: done.
 
-### 3. A movement form for every school (Evan, 18:53 UTC)
-Proposed list posted to Evan for OK (names for originals need his OK). Not built.
+### 3. A movement form for every school (Evan, 18:53 UTC; all 13 APPROVED 19:06 UTC)
+Build in TravelModes (MODES, kinds) + TravelFx (one distinct look each: Step219RulesTest wants no shared looks),
+sounds (VOICES), bench scene (LookScenes travel), gametests like Step218Tests. Taps use the Fire Thrust pattern
+(real push, no teleport) unless noted. Speeds stay below High Speed: Run (RUN_FULL); grow from Level 1 to 100.
+1. Earth: "Earth Slide": held, ride a rock slab (run bonus like Ice-Make: Floor).
+2. Requip (sword_magic): "Flight Armor" (canon armour): held, fast run.
+3. Guns: "Recoil Jump": tap, a shot at the ground kicks the mage back and up.
+4. Card Magic: "Card Glide": held, ride a big card (glide, slow fall, some speed).
+5. Celestial Spirit: "Star Step": tap, a short star blink (BLINK-style, shorter than Teleport).
+6. Edolas Staves: "Staff Vault": tap, pole-vault forward and up.
+7. Gravity Sword: "Low Gravity": held, high jumps and slow fall.
+8. Heavenly Body: "Meteor" (canon): held, very fast, just under High Speed: Run.
+9. Dark Écriture (script_magic): "Wings": held, written wings that GLIDE only.
+10. Seith: "Doll Ride": held, stand on floating dolls (hover/slow fall + speed).
+11. Sensory Link: "Link Dash": tap, a dash where you look.
+12. Solid Script: "Solid Script: Dash": tap, ride the word "DASH".
+13. Beast: "Beast Leap": tap, a big pounce. Beast's V is its full form, so this goes on the planned dodge key
+    (movement spells step) or another key: ask Evan if unclear.
+Demon needs none (full Satan Soul flies). Lost Magic schools get theirs in Phase 3.
+RULE (Evan, 19:06 UTC): partial transformations never fly, only glide (WingsClient already does this: only
+full forms with "fly" beat and climb). Movement forms glide, never fly.
