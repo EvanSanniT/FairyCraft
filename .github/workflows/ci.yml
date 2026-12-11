@@ -60,7 +60,7 @@ jobs:
     needs: build
     if: startsWith(github.ref, 'refs/heads/magic/') || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
@@ -96,15 +96,21 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
           MESA_GL_VERSION_OVERRIDE: '4.5'
         run: |
-          timeout 25m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :${{ matrix.loader }}:runBenchClient --no-daemon
-          test -f ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto/DONE
+          loader=${{ matrix.loader }}
+          timeout 35m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ":$loader:runBenchClient" --no-daemon || {
+            status=$?
+            echo "Client bench exit code: $status"
+            tail -80 "$loader/run-bench/logs/latest.log" || true
+            exit "$status"
+          }
+          test -f "$loader/run-bench/screenshots/fairycraft-bench/auto/DONE"
       - name: Particle budget (four casters)
         run: |
           f=${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto/budget.txt
           cat $f
           grep -q "result=PASS" $f
       - name: Contact sheets in the log (for agents that cannot download artifacts)
-        if: always()
+        if: ${{ always() && !(github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2') }}
         run: |
           cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto 2>/dev/null || exit 0
           sheet() { # name, files...
@@ -136,6 +142,49 @@ jobs:
           done
           echo "=====BUDGET====="; cat budget.txt 2>/dev/null || echo 'no budget.txt'
           echo "=====FORMCOST====="; cat formcost.txt 2>/dev/null || echo 'no formcost.txt'
+      - name: Package wave 2 screenshots
+        if: ${{ always() && (github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2') }}
+        run: |
+          moves='white_dragons_claw holy_ray white_dragons_roar holy_nova shadow_dragons_slash shadow_dragons_roar waxwing_flash shadow_step poison_dragons_twin_fang poison_dragons_roar poison_dragons_scale poison_mist'
+          output="$RUNNER_TEMP/wave-2"
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          for view in moves-close moves-side moves-wide moves-wave2-low; do
+            mkdir -p "$output/$view"
+            for move in $moves; do
+              for file in "$view/$move"-*.png; do
+                [ -f "$file" ] || continue
+                convert "$file" -resize 800x -quality 88 "$output/${file%.png}.jpg"
+              done
+            done
+          done
+          [ ! -f budget.txt ] || cp budget.txt "$output/"
+          for selection in moves-close/day-impact moves-wide/night-impact moves-wave2-low/day-impact; do
+            view=${selection%/*}
+            beat=${selection#*/}
+            files=()
+            for move in $moves; do
+              file="$output/$view/$move-$beat.jpg"
+              [ ! -f "$file" ] || files+=("$file")
+            done
+            [ "${#files[@]}" -gt 0 ] || continue
+            sheet="${view}-${beat}"
+            montage "${files[@]}" -tile 4x3 -geometry 280x158+2+2 -quality 74 "$output/$sheet.jpg"
+            echo "=====FCIMG $sheet====="
+            base64 -w0 "$output/$sheet.jpg"
+            echo
+            echo "=====END $sheet====="
+          done
+          if [ -f DONE ]; then
+            count=$(find "$output" -mindepth 2 -name '*.jpg' | wc -l)
+            test "$count" -eq 480
+          fi
+      - name: Upload wave 2 screenshots
+        if: ${{ always() && (github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: wave-2-${{ matrix.loader }}
+          path: ${{ runner.temp }}/wave-2/
+          if-no-files-found: error
       - name: Bench screenshots
         if: always()
         uses: actions/upload-artifact@v4

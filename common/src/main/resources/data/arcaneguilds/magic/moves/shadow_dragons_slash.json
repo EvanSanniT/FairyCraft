@@ -1,0 +1,35 @@
+{
+  "title": "Shadow Dragon's Slash",
+  "school": "arcaneguilds:shadow_dragon_slayer",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 7,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 6,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.75,
+    "stop_offset": 0.9,
+    "knockback": 0.35
+  },
+  "fx": {
+    "preset": "arcaneguilds:trinity_sword",
+    "seal": "script_magic",
+    "tint": "#8054B3",
+    "ring_tint": "#66429B"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Rogue Cheney",
+    "canon": true
+  }
+}

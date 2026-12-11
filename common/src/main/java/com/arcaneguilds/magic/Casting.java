@@ -1419,6 +1419,8 @@ public final class Casting {
             if (burn > 0 && e.isAlive()) e.igniteForTicks(burn);
             int stun = m.behavior().integer("stun_ticks", 0);
             if (stun > 0 && e.isAlive()) pin(e, now(p) + stun, false, m);
+            int stigma = m.behavior().integer("stigma_ticks", 0);
+            if (stigma > 0 && e.isAlive()) Stigma.mark(p, e, stigma);
             float dealt = !e.isDeadOrDying() && hpBefore - e.getHealth() > 0.05f ? hpBefore - e.getHealth() : finalDamage;
             hitFx(p, m, body(e), dealt, bonus, false);
             // Step 2.8: Control magics slow whatever their spells hit for half a second.
@@ -2007,6 +2009,8 @@ public final class Casting {
         }
         var scaled = Power.scaleIncoming(entity, source, amount, formOverride);
         amount = scaled.amount();
+        if (amount > 0 && source.getEntity() instanceof ServerPlayer attacker)
+            amount *= Stigma.multiplier(attacker, entity);
         if (source.getDirectEntity() instanceof ServerPlayer p
                 && source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)) {
             var aura = auras.get(p);

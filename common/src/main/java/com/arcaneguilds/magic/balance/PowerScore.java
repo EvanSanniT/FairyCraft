@@ -1,5 +1,7 @@
 package com.arcaneguilds.magic.balance;
 
+import com.arcaneguilds.magic.Stigma;
+
 import com.arcaneguilds.magic.kit.ArsenalEntry;
 import com.arcaneguilds.magic.kit.BehaviorDef;
 import com.arcaneguilds.magic.kit.KnownBehaviors;
@@ -200,6 +202,7 @@ public final class PowerScore {
         utility += Math.max(b.num("burn_ticks", 0), 0) / 20 * 0.04;
         utility += Math.max(b.num("heal_hp", 0), 0) * 0.04;
         utility += Math.max(b.num("stun_ticks", 0), 0) / 20 * 0.25;
+        if (b.integer("stigma_ticks", 0) > 0) utility += Stigma.BONUS;
         if (b.flag("armor_piercing", false)) utility += 0.1;
         if (b.flag("homing", false)) utility += 0.2;
         if (b.type().equals(KnownBehaviors.DASH) || b.type().equals(KnownBehaviors.BLINK)) utility += 0.2;

@@ -1,0 +1,34 @@
+{
+  "title": "Shadow Step",
+  "school": "arcaneguilds:shadow_dragon_slayer",
+  "slot": 4,
+  "role": "defensive",
+  "shape": "shield",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 6,
+  "cooldown_ticks": 26,
+  "damage": 0,
+  "range": 6,
+  "radius": 0,
+  "max_targets": 0,
+  "behavior": {
+    "type": "arcaneguilds:blink",
+    "kind": "rescue",
+    "swap_ally": false
+  },
+  "fx": {
+    "preset": "arcaneguilds:direct_line_rescue",
+    "seal": "script_magic",
+    "tint": "#8054B3",
+    "ring_tint": "#66429B"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Rogue Cheney",
+    "canon": false
+  }
+}
