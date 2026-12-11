@@ -3,9 +3,9 @@
 Last agent: Codex (2026-12-11).
 
 - **Done:** Took over PR 90 at `0f41a91`. Replaced the cube clusters, rays and surrounding rods with a shared pixel-puff renderer at 04d127f. After the software preview, this checkpoint spreads eight larger puffs along each stream for clearer silhouettes at range. Fire, Iron and Lightning share motion and use six original 16×16 silhouettes across three palettes.
-- **In progress:** Verify this checkpoint with the full CI screenshot bench on Fabric and NeoForge. Inspect the day and night close, side and wide captures.
-- **Next:** Make any screenshot-driven corrections, check both loader results, and report on PR 90 for Evan’s review.
-- **Tests:** The new renderer is pending CI verification. The prior image iteration’s build, GameTests and both client benches passed in run 48711205878. See [PR 90 checks](https://github.com/EvanSanniT/FairyCraft/pull/90/checks) for the current branch.
+- **Verified:** Visual commit `ec1844d` passed the Gradle build, all 218 JUnit tests, all 193 GameTests, and both screenshot benches in [CI run 48805345540](https://github.com/EvanSanniT/FairyCraft/actions/runs/48805345540).
+- **Visual review:** Inspected close daytime release, side daytime impact and wide nighttime impact for all three Roars on [Fabric](https://github.com/EvanSanniT/FairyCraft/actions/runs/48805345540/artifacts/16536251960) and [NeoForge](https://github.com/EvanSanniT/FairyCraft/actions/runs/48805345540/artifacts/16536141485). The puffs stay distinct across views, with Iron dimmest at night. Reduced effects were checked in a local software preview. The geometry probe measured 74–86% fewer peak quads than the previous cube pass. Per-Roar frame times remain unmeasured.
+- **Next:** Evan’s visual review on [PR 90](https://github.com/EvanSanniT/FairyCraft/pull/90). A moving-player playtest would check mouth alignment from both player views.
 - **Decisions:** The handoff's reference description was used because no image was visible in the current chat. The alpha-blended sprite spans keep their color against daytime sky. Reduced effects retain the puff chain and omit small drift and rotation. The workflow publishes a compact Roar screenshot subset alongside the existing comprehensive bench output.
 
 ## The ask (Evan's words)
