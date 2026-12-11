@@ -20,7 +20,9 @@ public final class ClientEvents {
             EXIT = key("exit_form", 86),
             LEDGER = key("ledger", 75),
             // Step 2.14: G draws the next Arsenal item (its own spell bar), or puts the last one away.
-            ITEM = key("swap_item", 71);
+            ITEM = key("swap_item", 71),
+            // Evan (Dec 11): B uses the movement form (V still does when the magic has no full form).
+            TRAVEL = key("travel", 66);
 
     private static KeyMapping key(String name, int code) {
         return new KeyMapping(
@@ -110,6 +112,7 @@ public final class ClientEvents {
         held = heldSlot != 0;
         while (EXIT.consumeClick()) if (mc.screen == null) ClientPayloads.intent("exit", "");
         while (ITEM.consumeClick()) if (mc.screen == null) ClientPayloads.intent("item", "");
+        while (TRAVEL.consumeClick()) if (mc.screen == null) ClientPayloads.intent("travel", "");
     }
 
     public static void logout() {
@@ -159,6 +162,7 @@ public final class ClientEvents {
         KeyMappingRegistry.register(EXIT);
         KeyMappingRegistry.register(LEDGER);
         KeyMappingRegistry.register(ITEM);
+        KeyMappingRegistry.register(TRAVEL);
         ClientTickEvent.CLIENT_POST.register(ClientEvents::tick);
         ClientTickEvent.CLIENT_POST.register(SlayerSenses::tick);
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> logout());

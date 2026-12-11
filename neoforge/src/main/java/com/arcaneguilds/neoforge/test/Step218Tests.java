@@ -304,7 +304,7 @@ public class Step218Tests {
         var bird = mage(h, School.ANIMAL_SOUL, 5, 0);
         Casting.input(wind, "exit");
         Casting.input(titan, "exit");
-        Casting.input(bird, "exit");
+        Casting.input(bird, "travel"); // B: V would take the Harpy full form at Prestige II
         h.assertTrue(wind.hasEffect(MobEffects.SLOW_FALLING) && wind.hasEffect(MobEffects.JUMP), "Wind Ride lifts and floats");
         h.assertTrue(wind.getEffect(MobEffects.JUMP).getAmplifier() >= 1,
                 "The wind carries you: Jump Boost II from Level 1 (Evan, Dec 11)");

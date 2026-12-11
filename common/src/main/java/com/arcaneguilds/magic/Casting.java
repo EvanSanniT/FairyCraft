@@ -683,6 +683,12 @@ public final class Casting {
             swapItem(p, d);
             return;
         }
+        // Evan (Dec 11): movement forms have their own key (B), so magics with a full transformation on V
+        // (Animal Soul's Harpy, Beast Soul, Satan Soul) can still use theirs.
+        if (action.equals("travel")) {
+            if (d.hasChosen() && !TravelModes.use(p, d)) hint(p, "Your magic has no movement form yet.");
+            return;
+        }
         if (action.startsWith("release")) {
             if (hold != null && hold.move.charge()) commit(p, hold);
             return;
