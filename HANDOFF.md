@@ -3,14 +3,16 @@
 
 **Last agent:** Codex, 2026-12-11.
 
-**Done:** Read project instructions, Phase 3 design and canon table. Branched from latest main at `30028af`.
+**Done:** Branch setup and plan at `965d9de`, from main `30028af`. This checkpoint enables all three Lost-only kits and adds their twelve moves, original FX built from wave 1 and other shared presets, language keys, rules tests, and twelve GameTests. White Claw's mark applies a 15% damage bonus for its caster for 80 ticks. Poison uses vanilla Poison I. Shadow Step reuses the safe forward blink with ally swapping disabled. Existing teacher paths and lacrima sources serve the three kits.
 
-**In progress:** Map the twelve moves to the existing Wave 1 kits, school/source registrations and shared status and VFX paths.
+**In progress:** First full CI validation of balance, gameplay and both screenshot benches. Workflow also publishes compact three-view day/night captures for this branch.
 
-**Next:** Implement and balance the three Lost kits, add owner-scoped White Claw Stigma, add vanilla Poison and reuse the Shadow blink. Add checks and one GameTest per move. Verify Fabric and NeoForge screenshots using the existing original assets, sound stacks and tinted presets. Open a draft PR. Leave movement-form code and tests alone.
+**Next:** Fix any CI failures and review all twelve looks on both loaders. Check reduced motion and capture or disclose remaining footage and frame-time checks. Open a draft PR. Remove this handoff only before marking ready.
 
-**Names for Evan:** Shadow Step (original label for Rogue's unnamed shadow dive), Poison Mist (original). Keep placeholders while awaiting approval. Poison Dragon's Scale Fangs is the verified name for the scale attack (Fairy Tail anime episode 61, 100 Years Quest chapter 175). Poison Dragon remains the generic teacher title.
+**Names for Evan:** Evan explicitly approved the original labels Shadow Step and Poison Mist on 2026-12-11. Poison Dragon's Scale Fangs is the verified name (anime episode 61 and 100 Years Quest chapter 175). Poison Dragon remains the existing generic teacher title.
 
-**Tests:** Build, JUnit, GameTests, and Fabric/NeoForge screenshots pending as of 2026-12-11.
+**Decisions:** White Roar uses a piercing lane and a narrow mouth beam. Shadow and Poison reuse the cone Roar clash path and breath geometry. Poison Roar applies three seconds of Poison on contact. Movement forms are outside this branch.
+
+**Tests:** Build, JUnit, GameTests and both loader benches pending as of 2026-12-11.
 
 **How to run:** `./gradlew build`, `./gradlew :neoforge:runGameTestServer`, and GitHub Actions CI for the Fabric and NeoForge client benches.

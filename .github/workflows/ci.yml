@@ -130,6 +130,28 @@ jobs:
           done
           echo "=====BUDGET====="; cat budget.txt 2>/dev/null || echo 'no budget.txt'
           echo "=====FORMCOST====="; cat formcost.txt 2>/dev/null || echo 'no formcost.txt'
+      - name: Package wave 2 screenshots
+        if: github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2'
+        run: |
+          moves='white_dragons_claw holy_ray white_dragons_roar holy_nova shadow_dragons_slash shadow_dragons_roar waxwing_flash shadow_step poison_dragons_twin_fang poison_dragons_roar poison_dragons_scale poison_mist'
+          output="$RUNNER_TEMP/wave-2"
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          for view in moves-close moves-side moves-wide; do
+            mkdir -p "$output/$view"
+            for move in $moves; do
+              for file in "$view/$move"-*.png; do
+                convert "$file" -resize 800x -quality 88 "$output/${file%.png}.jpg"
+              done
+            done
+          done
+          cp budget.txt "$output/"
+      - name: Upload wave 2 screenshots
+        if: github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wave-2-${{ matrix.loader }}
+          path: ${{ runner.temp }}/wave-2/
+          if-no-files-found: error
       - name: Bench screenshots
         if: always()
         uses: actions/upload-artifact@v4

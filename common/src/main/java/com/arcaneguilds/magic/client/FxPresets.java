@@ -316,6 +316,23 @@ final class FxPresets {
                     return true;
                 });
 
+        reg("arcaneguilds:white_dragon_roar", Materials.SENSORY_RAY, Mark.STAR, Pose.TWO_HAND_CHARGE)
+                .groundSeal().duration(12).impactOffset(7)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    var frame = LedgerEffects.frame(m, 0, 0, 0);
+                    int rgb = tint(d, t, u, 0xFFF4C8);
+                    if (tell) MoveShapes.handCrescent(m.canvas(), frame, Materials.SENSORY_RAY,
+                            rgb, u * t.duration(), m.canvas().light());
+                    else Step33Shapes.whiteRoar(m.canvas(), frame, z, u, rgb, m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    var frame = LedgerEffects.frame(LedgerEffects.basis(canvas, eye.subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0);
+                    double phase = Math.clamp((double) elapsed / duration, 0, 1);
+                    Step33Shapes.whiteRoar(canvas, frame, d.range() * Math.min(1, phase * 2), phase,
+                            d.fx().resolvedTint(elapsed, 0xFFF4C8), canvas.light());
+                    return true;
+                });
+
         reg("arcaneguilds:dragon_fist", Step33Shapes.DRAGON_FIRE, Mark.SCORCH, Pose.OVERHEAD)
                 .duration(12).benchRange(4.5)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step33Shapes.dragonFist(
@@ -688,7 +705,8 @@ final class FxPresets {
                     LedgerEffects.vec(feet.add(0, 1.0, 6).subtract(cam), p2);
                     Step21Shapes.directLineRescue(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
                             feet.add(0, 1.0, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
-                            p1, p2, false, elapsed, duration, 0x3498DB, canvas.light());
+                            p1, p2, false, elapsed, duration,
+                            d == null ? 0x3498DB : d.fx().resolvedTint(elapsed, 0x3498DB), canvas.light());
                     return true;
                 });
 
