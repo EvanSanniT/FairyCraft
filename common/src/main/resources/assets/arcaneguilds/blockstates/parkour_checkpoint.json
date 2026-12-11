@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "stage=1": {
+      "model": "arcaneguilds:block/parkour_checkpoint"
+    },
+    "stage=2": {
+      "model": "arcaneguilds:block/parkour_checkpoint"
+    },
+    "stage=3": {
+      "model": "arcaneguilds:block/parkour_checkpoint"
+    },
+    "stage=4": {
+      "model": "arcaneguilds:block/parkour_checkpoint"
+    },
+    "stage=5": {
+      "model": "arcaneguilds:block/parkour_checkpoint"
+    },
+    "stage=6": {
+      "model": "arcaneguilds:block/parkour_checkpoint"
+    },
+    "stage=7": {
+      "model": "arcaneguilds:block/parkour_checkpoint"
+    },
+    "stage=8": {
+      "model": "arcaneguilds:block/parkour_checkpoint"
+    },
+    "stage=9": {
+      "model": "arcaneguilds:block/parkour_checkpoint"
+    }
+  }
+}

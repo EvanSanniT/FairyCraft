@@ -497,6 +497,10 @@ final class AutoBench {
     private static net.minecraft.core.BlockPos hallSite = net.minecraft.core.BlockPos.ZERO;
     private static net.minecraft.world.phys.Vec3 hallOffset = net.minecraft.world.phys.Vec3.ZERO;
     private static net.minecraft.core.BlockPos hazeSpot = net.minecraft.core.BlockPos.ZERO;
+    private static net.minecraft.core.BlockPos parkourStart = net.minecraft.core.BlockPos.ZERO;
+    private static int parkourPad, parkourMissed;
+    private static boolean parkourOk;
+    private static String parkourResult = "";
     private static double hallWorstTickMs;
 
     private static void runJourney(Minecraft mc) {
@@ -783,6 +787,94 @@ final class AutoBench {
                 }
                 locked = false;
                 mc.options.hideGui = false;
+                journeyStep = 50;
+                journeyWait = 0;
+            }
+            // E2.5: the Capital Parkour placeholder, built on a flat Hollow Woods site, seen, then really run (the
+            // player is put on each pad in turn, so the pads fire from real movement, through the real client).
+            case 50 -> {
+                var srv = mc.getSingleplayerServer();
+                var sites = com.arcaneguilds.world.edolas.hall.GuildHallData.get(srv).sites();
+                var edolasLevel = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+                var site = sites.size() > 3 ? sites.get(3) : new net.minecraft.core.BlockPos(600, 0, 600);
+                int y = edolasLevel.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, site.getX(), site.getZ());
+                parkourStart = new net.minecraft.core.BlockPos(site.getX(), y, site.getZ());
+                server(mc, "gamemode creative @a");
+                server(mc, String.format(Locale.ROOT, "execute in arcaneguilds:edolas run tp @a %d %d %d", parkourStart.getX(), y, parkourStart.getZ()));
+                journeyStep = 51;
+                journeyWait = 0;
+            }
+            case 51 -> {
+                if (++journeyWait < 40) return;
+                var srv = mc.getSingleplayerServer();
+                srv.execute(() -> com.arcaneguilds.world.edolas.parkour.Parkour.build(
+                        srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL), parkourStart));
+                server(mc, "gamemode spectator @a");
+                // An aerial view from the start's south-west, looking over the course toward the tower.
+                server(mc, String.format(Locale.ROOT, "execute in arcaneguilds:edolas run tp @a %d %d %d facing %d %d %d",
+                        parkourStart.getX() - 34, parkourStart.getY() + 46, parkourStart.getZ() - 22,
+                        parkourStart.getX() + 22, parkourStart.getY() + 16, parkourStart.getZ() + 36));
+                mc.options.hideGui = true;
+                journeyStep = 52;
+                journeyWait = 0;
+            }
+            case 52 -> {
+                if (++journeyWait < 120) return;
+                var lvl = mc.getSingleplayerServer().getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+                boolean built = lvl.getBlockState(parkourStart).is(com.arcaneguilds.world.edolas.parkour.ParkourRegistry.START.get());
+                journeyShot(mc, "13-parkour-course", built, "the Capital Parkour placeholder stands at " + parkourStart.toShortString());
+                server(mc, String.format(Locale.ROOT, "execute in arcaneguilds:edolas run tp @a %.1f %.1f %.1f facing %.1f %.1f %.1f",
+                        parkourStart.getX() + 0.5, parkourStart.getY() + 1.0, parkourStart.getZ() + 3.5,
+                        parkourStart.getX() + 0.5, parkourStart.getY() + 1.6, parkourStart.getZ() - 2.5));
+                journeyStep = 53;
+                journeyWait = 0;
+            }
+            case 53 -> {
+                if (++journeyWait < 60) return;
+                long boards = java.util.stream.StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false)
+                        .filter(e -> e instanceof net.minecraft.world.entity.Display.TextDisplay).count();
+                journeyShot(mc, "14-parkour-board", boards >= 1, "the start pad and its leaderboard (" + boards + " board seen)");
+                mc.options.hideGui = false;
+                server(mc, "gamemode survival @a");
+                parkourPad = 0;
+                journeyStep = 54;
+                journeyWait = 0;
+            }
+            case 54 -> {  // pads in turn: start, checkpoints 1-5, finish
+                var srv = mc.getSingleplayerServer();
+                var meta = com.arcaneguilds.world.edolas.parkour.Parkour.metaForBench(srv);
+                if (journeyWait == 0) {
+                    var rel = meta.get(parkourPad);
+                    var at = parkourStart.offset(rel);
+                    server(mc, String.format(Locale.ROOT, "execute in arcaneguilds:edolas run tp @a %.1f %d %.1f",
+                            at.getX() + 0.5, at.getY(), at.getZ() + 0.5));
+                }
+                if (++journeyWait < 15) return;
+                var sp = srv.getPlayerList().getPlayers().get(0);
+                int expect = parkourPad == 0 ? 0 : parkourPad;
+                if (parkourPad < meta.size() - 1 && com.arcaneguilds.world.edolas.parkour.Parkour.stage(sp) != expect) parkourMissed++;
+                journeyWait = 0;
+                if (++parkourPad < meta.size()) return;
+                var data = com.arcaneguilds.world.edolas.parkour.ParkourData.get(srv);
+                var best = data.allTime.best(sp.getUUID());
+                boolean ok = parkourMissed == 0 && best != null && data.cleared.contains(sp.getUUID())
+                        && !com.arcaneguilds.world.edolas.parkour.Parkour.running(sp);
+                // Look back from the isle at the tower for the picture.
+                var isle = parkourStart.offset(meta.get(meta.size() - 1));
+                server(mc, "gamemode spectator @a");
+                server(mc, String.format(Locale.ROOT, "execute in arcaneguilds:edolas run tp @a %.1f %d %.1f facing %d %d %d",
+                        isle.getX() + 6.5, isle.getY() + 3, isle.getZ() + 0.5, isle.getX() - 12, isle.getY() - 4, isle.getZ()));
+                parkourResult = String.format(Locale.ROOT, "ran start -> checkpoints 1-5 -> finish on the real pads (%d missed); time %s, first clear %s",
+                        parkourMissed, best == null ? "none" : com.arcaneguilds.world.edolas.parkour.ParkourRules.time(best.ticks()),
+                        data.cleared.contains(sp.getUUID()) ? "rewarded" : "not rewarded");
+                parkourOk = ok;
+                journeyStep = 55;
+                journeyWait = 0;
+            }
+            case 55 -> {
+                if (++journeyWait < 60) return;
+                journeyShot(mc, "15-parkour-run", parkourOk, parkourResult);
+                server(mc, "gamemode creative @a");
                 journeyStep = 99;
             }
             case 99 -> {

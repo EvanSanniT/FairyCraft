@@ -239,6 +239,8 @@ public final class ModRegistry {
                                                                 com.arcaneguilds.world.edolas.vehicle.VehicleRegistry.tabItems()
                                                                         .forEach(i -> out.accept(i.get()));
                                                                 out.accept(com.arcaneguilds.world.edolas.hall.HallRegistry.GUILD_SIGIL.get());
+                                                                com.arcaneguilds.world.edolas.parkour.ParkourRegistry.tabItems()
+                                                                        .forEach(i -> out.accept(i.get()));
                                                             })));
 
     private ModRegistry() {}
@@ -248,6 +250,7 @@ public final class ModRegistry {
         com.arcaneguilds.world.edolas.vehicle.VehicleRegistry.init();
         com.arcaneguilds.world.edolas.hall.HallRegistry.init();
         com.arcaneguilds.world.edolas.terrain.EdolasTerrain.init();
+        com.arcaneguilds.world.edolas.parkour.ParkourRegistry.init();
         BLOCKS.register();
         ITEMS.register();
         ENTITIES.register();

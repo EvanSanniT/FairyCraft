@@ -139,6 +139,8 @@ public final class TravelModes {
     public static boolean use(ServerPlayer p, MagicData d) {
         Mode m = modeFor(d.schoolId());
         if (m == null) return false;
+        // Edolas E2.5: no movement forms on a parkour run.
+        if (com.arcaneguilds.world.edolas.parkour.Parkour.blocksTravel(p)) return true;
         // Edolas E1.3: movement forms are suppressed like casts (a held one can still be ended).
         if (!(m.kind().held() && active.containsKey(p.getUUID()))
                 && com.arcaneguilds.world.edolas.EdolasMagic.blocks(p)) return true;

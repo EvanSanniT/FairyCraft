@@ -1,0 +1,18 @@
+{
+  "parent": "arcaneguilds:edolas/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:feather"
+    },
+    "title": "Wall Runner",
+    "description": "Clear the Capital Parkour",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "cleared": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

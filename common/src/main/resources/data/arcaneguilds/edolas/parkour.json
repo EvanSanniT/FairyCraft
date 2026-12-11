@@ -1,0 +1,47 @@
+{
+  "_comment": "Positions are inside the template (x, y, z from its corner). Placed with the start pad at the staff member's feet. A hand-built course only needs the pads; this file is for the placeholder.",
+  "template": "arcaneguilds:edolas/capital_parkour",
+  "start": [
+    6,
+    1,
+    4
+  ],
+  "board": [
+    6,
+    1,
+    1
+  ],
+  "stages": 5,
+  "finish": [
+    51,
+    39,
+    58
+  ],
+  "checkpoints": {
+    "1": [
+      6,
+      7,
+      15
+    ],
+    "2": [
+      5,
+      8,
+      41
+    ],
+    "3": [
+      15,
+      10,
+      63
+    ],
+    "4": [
+      34,
+      14,
+      59
+    ],
+    "5": [
+      41,
+      40,
+      58
+    ]
+  }
+}

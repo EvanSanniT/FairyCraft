@@ -32,6 +32,8 @@ public final class ArcaneGuilds {
     public static void init() {
         dev.architectury.event.events.common.InteractionEvent.RIGHT_CLICK_ITEM.register(
                 com.arcaneguilds.magic.SlayerPassives::useItem);
+        dev.architectury.event.events.common.InteractionEvent.RIGHT_CLICK_ITEM.register(
+                com.arcaneguilds.world.edolas.parkour.Parkour::useItem);
         ModRegistry.register();
         ModNetwork.register();
         com.arcaneguilds.magic.MagicKits.init();
@@ -42,6 +44,7 @@ public final class ArcaneGuilds {
                     ModCommands.register(dispatcher);
                     Bellwake.commands(dispatcher);
                     com.arcaneguilds.world.edolas.EdolasSpawn.commands(dispatcher);
+                    com.arcaneguilds.world.edolas.parkour.Parkour.playerCommands(dispatcher);
                 });
         PlayerEvent.PLAYER_JOIN.register(CommonEvents::login);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.network.Handshake::join);
@@ -52,6 +55,7 @@ public final class ArcaneGuilds {
             com.arcaneguilds.core.config.ServerSettings.reset();
             com.arcaneguilds.core.network.Handshake.clear();
             com.arcaneguilds.world.edolas.EdolasSpawn.reset();
+            com.arcaneguilds.world.edolas.parkour.Parkour.reset();
             Casting.reset();
             com.arcaneguilds.magic.progress.Progression.reset();
             com.arcaneguilds.magic.progress.PersonalBests.reset();
@@ -94,6 +98,7 @@ public final class ArcaneGuilds {
         TickEvent.SERVER_POST.register(DefenseRequests::tick);
         TickEvent.SERVER_POST.register(Bellwake::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.EdolasSpawn::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.parkour.Parkour::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.AnimaGate::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.GateQuest::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.lacrima.MagicReserves::tick);

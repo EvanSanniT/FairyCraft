@@ -443,5 +443,8 @@
   "item.arcaneguilds.sky_engine_blueprint": "Sky Engine Blueprint",
   "item.arcaneguilds.guild_sigil": "Guild Sigil",
   "block.arcaneguilds.edolas_grass_block": "Edolas Grass Block",
-  "block.arcaneguilds.edolas_dirt": "Edolas Dirt"
+  "block.arcaneguilds.edolas_dirt": "Edolas Dirt",
+  "block.arcaneguilds.parkour_start": "Parkour Start Pad",
+  "block.arcaneguilds.parkour_checkpoint": "Parkour Checkpoint",
+  "block.arcaneguilds.parkour_finish": "Parkour Finish Pad"
 }
