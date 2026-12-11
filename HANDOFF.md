@@ -41,3 +41,9 @@ Lessons: additive glow goes white on a bright sky; huge puffs read as clouds; he
 - Step 3.4 (White, Shadow, Poison Roars) will reuse `Step33Shapes.roar`, so keep one renderer with per-element palettes.
 - Push checkpoints to this branch and keep this file current. Don't merge, tag or release; Evan says yes on PR 90.
 - Report with AGENTS.md section 7, and end with numbered recommendations, saying which one or two you recommend.
+
+## Claude touch-up (Dec 11, Evan asked Claude to do it, not Codex)
+Evan: the Roars are "basically perfect" but should look a bit more like the other magic. Kept the pixel flame
+stream; added in `Step33Shapes.roar`: a soft glow sphere on every other puff (not on low settings) so the breath
+shines at night, and glowing magic-circle rings + rune ticks at the mouth while the breath starts. No ink outlines
+on the puffs. Pull before editing Step33Shapes.

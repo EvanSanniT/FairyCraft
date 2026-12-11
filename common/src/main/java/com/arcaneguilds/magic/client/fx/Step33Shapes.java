@@ -227,6 +227,33 @@ public final class Step33Shapes {
             drawPuff(body, fr, billow ? head : plume, palette, tinted ? tint : -1,
                     size * STREAM_STRETCH, (billow ? 1 : .79) / STREAM_STRETCH, tilt, alpha,
                     iron ? light : MeshFx.FULL_BRIGHT);
+
+            // Evan (Dec 11) touch-up: a soft glow round the stream, like the other spells' glow parts, so the
+            // breath also shines at night. Every other puff keeps it cheap; none on low settings.
+            if (!low && i % 2 == 0) {
+                POSE.origin(PUFF_CENTER[0], PUFF_CENTER[1], PUFF_CENTER[2]).scale(size * (iron ? .5 : .62));
+                glow(BALL, alpha * (iron ? .12f : .2f), tinted ? tint : palette[iron ? 4 : 3], out);
+            }
+        }
+
+        // Evan (Dec 11) touch-up: the magic circle every cast shows, here as rings round the mouth while the
+        // breath starts, in the element's colour, turning as it opens.
+        if (phase < 7.5) {
+            float ringFade = (float) Math.clamp((7.5 - phase) / 1.5, 0, 1);
+            double open = Math.min(1, phase / 2.5);
+            int ringRgb = tinted ? tint : palette[4];
+            fr.at(0, -MOUTH_DROP, MOUTH_Z + .08, A);
+            fr.dir(0, 0, 1, D);
+            POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(age * .2).scale(.28 + .3 * open);
+            glow(RING, .75f * ringFade, ringRgb, out);
+            POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(-age * .3).scale(.18 + .18 * open);
+            glow(RING, .6f * ringFade, palette[5], out);
+            for (int k = 0; k < 6; k++) {
+                double ang = k * TAU / 6 + age * .2, r0 = (.2 + .22 * open), r1 = r0 + .09;
+                fr.at(Math.cos(ang) * r0, -MOUTH_DROP + Math.sin(ang) * r0, MOUTH_Z + .08, B);
+                fr.at(Math.cos(ang) * r1, -MOUTH_DROP + Math.sin(ang) * r1, MOUTH_Z + .08, C);
+                bar(out, B, C, .03, .7f * ringFade, ringRgb);
+            }
         }
 
         if (phase < 6.8) {
