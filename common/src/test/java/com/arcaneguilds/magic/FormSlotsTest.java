@@ -20,7 +20,7 @@ class FormSlotsTest {
     @Test
     void eachMagicHasAtMostOneTransformationSlot() {
         var c = MagicKits.active();
-        assertEquals(2, FormSlots.transformationSlot(c, School.DEMON), "Satan Soul");
+        assertEquals(0, FormSlots.transformationSlot(c, School.DEMON), "Evan (Dec 11): no partial Satan Soul spell");
         assertEquals(2, FormSlots.transformationSlot(c, School.BEAST), "Lizardman, not Iron Bull");
         assertEquals(0, FormSlots.transformationSlot(c, School.FIRE));
         assertEquals(0, FormSlots.transformationSlot(c, School.ANIMAL_SOUL), "Cat and Penguin are attack forms");

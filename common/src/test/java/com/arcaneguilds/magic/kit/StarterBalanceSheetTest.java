@@ -40,6 +40,7 @@ class StarterBalanceSheetTest {
             Map.entry("arcaneguilds:gravity_change", "10 dmg + Slowness II (-16.7% dmg)"),
             Map.entry("arcaneguilds:heavens_wheel_blumenblatt", "14 dmg ranged sword sweep, 2 s cooldown (+16.7% dmg)"),
             Map.entry("arcaneguilds:thunderbolts_fate", "14 dmg AoE (+16.7% dmg)"),
+            Map.entry("arcaneguilds:evil_explosion", "14 dmg AoE, a starter since the partial Satan Soul spell went (Evan, Dec 11; +16.7% dmg)"),
             Map.entry("arcaneguilds:thunder_palace", "4t tell + 15t warning detonation (+30.0% raw recast DPS)"),
             Map.entry("arcaneguilds:direct_line", "hard to aim at: 2 s cooldown (Evan, Dec 11)"),
             Map.entry("arcaneguilds:direct_line_rescue", "hard to aim at: 2 s cooldown (Evan, Dec 11)"),
