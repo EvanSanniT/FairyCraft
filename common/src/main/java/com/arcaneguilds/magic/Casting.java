@@ -1138,7 +1138,10 @@ public final class Casting {
                 startStruggle(incoming.contender(), other.contender(), midpoint, time, incoming, other);
                 return;
             }
-            roars.add(incoming);
+            // Evan (Dec 11): a Roar must hit when it shows. Only hold it for the clash window while an enemy player
+            // within 16 blocks stands in front of the caster facing them, who could answer with their own Roar.
+            if (roarMayBeAnswered(incoming)) roars.add(incoming);
+            else incoming.land(incoming.power);
         }
         @Override public String activeFormId() { var f = forms.get(p); return f == null ? null : f.move.id(); }
         @Override public boolean isFormSpent() { var f = forms.get(p); return f != null && f.spent; }
@@ -1492,6 +1495,18 @@ public final class Casting {
             this.earliestMob = earliestMob;
             this.earliestDistSq = earliestDistSq;
         }
+    }
+
+    private static boolean roarMayBeAnswered(Roar roar) {
+        Context c = roar.cast;
+        for (ServerPlayer other : roar.level.players()) {
+            if (other == c.p || !other.isAlive() || other.isSpectator() || !enemy(c.p, other)) continue;
+            Vec3 between = other.getEyePosition().subtract(c.a);
+            if (between.lengthSqr() > 16 * 16 || between.lengthSqr() < 1e-6) continue;
+            Vec3 heading = between.normalize();
+            if (c.dir.dot(heading) > 0.7 && other.getLookAngle().dot(heading) < -0.7) return true;
+        }
+        return false;
     }
 
     private static boolean canClashRoars(Roar incoming, Roar other) {

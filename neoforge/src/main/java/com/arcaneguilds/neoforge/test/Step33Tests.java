@@ -97,7 +97,7 @@ public class Step33Tests {
 
     @GameTest(template = "empty", batch = "step33")
     public static void fireRoar(GameTestHelper h) {
-        attack(h, School.FIRE_DRAGON_SLAYER, "fire_dragons_roar", true, 13, target -> {});
+        attack(h, School.FIRE_DRAGON_SLAYER, "fire_dragons_roar", true, 4, target -> {});
     }
 
     @GameTest(template = "empty", batch = "step33")
@@ -140,7 +140,7 @@ public class Step33Tests {
 
     @GameTest(template = "empty", batch = "step33")
     public static void ironRoar(GameTestHelper h) {
-        attack(h, School.IRON_DRAGON_SLAYER, "iron_dragons_roar", true, 13, target -> {});
+        attack(h, School.IRON_DRAGON_SLAYER, "iron_dragons_roar", true, 4, target -> {});
     }
 
     @GameTest(template = "empty", batch = "step33")
@@ -226,7 +226,7 @@ public class Step33Tests {
 
     @GameTest(template = "empty", batch = "step33")
     public static void lightningRoar(GameTestHelper h) {
-        attack(h, School.LIGHTNING_DRAGON_SLAYER, "lightning_dragons_roar", true, 13,
+        attack(h, School.LIGHTNING_DRAGON_SLAYER, "lightning_dragons_roar", true, 4,
                 target -> h.assertTrue(Casting.isPinned(target), "Lightning Roar stuns a target for 10 ticks"));
     }
 
