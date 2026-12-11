@@ -526,8 +526,9 @@ public class BehaviourTests {
             h.runAfterDelay(8, () -> {
                 clear(p, trapped);
                 h.assertTrue(trapped.position().distanceTo(start) < 0.2, "Purple Net prevented target from leaving ring");
-                h.assertTrue(Integer.valueOf(0xFF5522).equals(def("arcaneguilds:purple_net").fx().ringTint()),
-                        "Purple Net carries red-orange outer ring tint");
+                // Evan (Dec 11): the net burns in normal fire colours, a golden outer ring.
+                h.assertTrue(Integer.valueOf(0xFFC24A).equals(def("arcaneguilds:purple_net").fx().ringTint()),
+                        "Purple Net carries its golden outer ring tint");
                 h.succeed();
             });
         });
