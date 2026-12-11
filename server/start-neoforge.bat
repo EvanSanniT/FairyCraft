@@ -11,6 +11,12 @@ if not exist "%ARGS%" (
   pause
   exit /b 1
 )
+powershell -NoProfile -ExecutionPolicy Bypass -File fetch-mods.ps1
+if errorlevel 1 (
+  echo Could not download the mods in mods\required-mods.txt.
+  pause
+  exit /b 1
+)
 if not exist server.properties copy server.properties.example server.properties >nul
 set /p FLAGS=<jvm-flags.txt
 java -Xms%MIN_RAM% -Xmx%MAX_RAM% %FLAGS% @%ARGS% nogui %*

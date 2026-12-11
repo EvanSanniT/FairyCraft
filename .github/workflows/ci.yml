@@ -28,6 +28,8 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Check the pack mod list (pack/mods.json)
+        run: python3 -I tools/pack/modlist.py validate
       - name: Build, checks and JUnit
         run: ./gradlew build --no-daemon --stacktrace
       - name: Test reports and software previews
