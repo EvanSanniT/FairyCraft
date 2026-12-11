@@ -52,6 +52,7 @@ sounds (VOICES), bench scene (LookScenes travel), gametests like Step218Tests. T
 13. Beast: "Beast Leap": tap, a big pounce (on B: movement forms have their own key since 119e801).
 Movement forms open at Prestige II (TravelModes.UNLOCK_PRESTIGE, Evan 19:08 UTC); B always uses the movement form,
 V still does when the magic has no full form.
-Demon needs none (full Satan Soul flies). Lost Magic schools get theirs in Phase 3.
+Demon needs none (full Satan Soul flies). Dragon Slayers get NO movement form: they get an Exceed companion instead
+(Evan, 19:44 UTC; Phase 3 plan item, not built). Other Lost Magic: undecided.
 RULE (Evan, 19:06 UTC): partial transformations never fly, only glide (WingsClient already does this: only
 full forms with "fly" beat and climb). Movement forms glide, never fly.

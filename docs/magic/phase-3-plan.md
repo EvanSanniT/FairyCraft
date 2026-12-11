@@ -237,6 +237,9 @@ Rare+ counts (R3 splits) and their own spells (2/3/4 each). Existing entries cou
 - **Bug:** the full Beast Soul still shows after you leave it (find what lingers: body look, scale, HUD, bar).
 - **Movement spells (Evan picked: own dodge key, outside the 4 slots):** 2 per school, a rookie one (short dash in the school's style, low Mana, about 1.5 s cooldown, brief shot pass-through) and one at rank C (school-specific). Claude posts the 44 names for Evan's OK before this step starts.
 
+### 3.12c Exceed companions for Dragon Slayers (Evan, Dec 11)
+- Dragon Slayers get no movement form. Each gets an Exceed companion instead (canon: Happy, Carla, Pantherlily, Lector, Frosch) that carries its Slayer with Aera. Open question for Evan: real flight or glide only (partial transformations only glide). Design and names need Evan's OK before building.
+
 ### 3.13 Balance pass
 - **Model (Evan's Codex):** GPT-6.2 Sol (Medium).
 - Run `/fc balance report`, bring every move inside its band (the 3.0 warning becomes a failure), keep "nerfed moves regain power with move level" (step 2.16). Playtest checklist for Evan and Brad.
