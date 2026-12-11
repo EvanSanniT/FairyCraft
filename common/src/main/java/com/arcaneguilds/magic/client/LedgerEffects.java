@@ -92,7 +92,7 @@ public final class LedgerEffects {
 
     private static Boolean low;
 
-    static boolean low() {
+    public static boolean low() {
         if (low == null) low = Files.isRegularFile(settings());
         return low;
     }

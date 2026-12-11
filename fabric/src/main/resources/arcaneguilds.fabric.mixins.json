@@ -21,7 +21,8 @@
     "HudHeartInvoker",
     "HudHeartMixin",
     "CameraShakeMixin",
-    "CastPoseMixin"
+    "CastPoseMixin",
+    "EdolasSkyMixin"
   ],
   "injectors": {
     "defaultRequire": 1

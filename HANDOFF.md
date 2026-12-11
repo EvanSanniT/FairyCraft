@@ -1,22 +1,16 @@
-# HANDOFF: Edolas E1.1, dimension and worldgen data
+# HANDOFF: Edolas E1.2, sky and moons (client)
 
-- **Step:** E1.1 in `docs/terraforming/edolas/PLAN.md` (proposal on branch `terra/edolas-plan`, waiting for Evan's yes). Goal: an `arcaneguilds:edolas` dimension with a lime sky, a mainland and a floating-island band, and beds that don't work.
+- **Step:** E1.2 in `docs/terraforming/edolas/PLAN.md` (branch `terra/edolas-plan`). Based on `terra/edolas-e1.1-dimension` (needs `Edolas.LEVEL`); merge E1.1 first.
 - **Last agent:** Claude, 2026-12-11
 - **Done:**
-  - `tools/worldgen/edolas_worldgen.py` generates every Edolas JSON (edit the script, not the JSON)
-  - `dimension_type/edolas.json`, `dimension/edolas.json`, `worldgen/noise_settings/edolas.json`
-  - 6 biomes: sycca_coast, royal_plains, hollow_woods, lacrima_highlands, sky_isles (y 180-300 band), fallen_isles (registered, not generated)
-  - `Edolas.java` keys; `EdolasDataTest` (JUnit); `EdolasTests` (NeoForge GameTests)
-  - Test world preset (`tools/test/fixture/.../flat.json`) lists Edolas; the generator keeps it in sync
-- **In progress:** nothing. E1.1 is ready for Evan's review.
+  - Art: `tools/art/edolas/make_sky.py` → `textures/environment/edolas_sky.png` (5 tiles of 64 px: great pale moon, lavender `#C9A7F5`, amber `#F2B84B`, blue `#9FD3F0`, ringed planet). Two-tone cel shading with an ink outline, per the style guide. The plan said SVG; I used a PIL generator like `tools/art/fx/make_seals.py`.
+  - `world/edolas/client/EdolasSky`: draws after the vanilla sky through `EdolasSkyMixin` (TAIL of `LevelRenderer.renderSky`, same file in both loaders). Each body sits on its own tilted arc: day has lavender, amber and the planet; dusk has the great moon and amber; night has the great moon and blue.
+  - Reduced motion (`LedgerEffects.low()`, now public) or Fast graphics drops the planet layer
+  - `EdolasSkyTest` (JUnit)
+- **In progress:** headless screenshots (day, dusk, night) and frame cost through the bench client
 - **Next:**
-  1. Look-dev in a client: fly over at y 200 and tune island density (`ISLAND_BIAS`) and mainland height
-  2. E1.2 sky and moons renderer on `terra/edolas-e1.2-sky`
-- **Tests (2026-12-11):**
-  - `:common:test --tests '*EdolasDataTest*'`: 6/6 passed
-  - `:neoforge:runGameTestServer`: all 176 required tests passed, including the 3 Edolas tests
-  - `:fabric:runServer` with a default world: Edolas loads and terrain generates at 0,0; `locate biome` finds sky_isles at y 220 and royal_plains at y 64
-  - `./gradlew build`: passed
-  - Not done: no client look-dev or screenshots yet
-- **Decisions and open questions:** Edolas is not on the roadmap yet. Nothing goes to `main` without Evan's yes.
-- **How to run:** `./gradlew build`, then `/execute in arcaneguilds:edolas run tp @s 0 200 0`
+  1. Bench job: `-Dfairycraft.benchEdolasOnly=true` captures Edolas at day, dusk and night and writes `skycost.txt`
+  2. Run on both loaders under Xvfb, then attach the screenshots to the report
+- **Tests:** `:common:test --tests '*EdolasSkyTest*'` 5/5 passed; `:fabric:compileJava` and `:neoforge:compileJava` passed
+- **Decisions and open questions:** Nothing goes to `main` without Evan's yes.
+- **How to run:** `/execute in arcaneguilds:edolas run tp @s 0 220 0`, then `/time set 6000`, `12500` or `18000`
