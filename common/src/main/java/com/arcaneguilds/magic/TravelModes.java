@@ -251,9 +251,12 @@ public final class TravelModes {
         ready.remove(p.getUUID());
     }
 
-    /** Wind Ride's Jump Boost: I until halfway to Level 100, then II. */
+    /**
+     * Wind Ride's Jump Boost: II until halfway to Level 100, then III. Evan (Dec 11): the wind carries you, so it
+     * jumps a bit higher than before (was I, then II): about 2.3 blocks, then 2.9.
+     */
     static int rideJump(ServerPlayer p) {
-        return growth(p) >= 0.5 ? 1 : 0;
+        return growth(p) >= 0.5 ? 2 : 1;
     }
 
     private static void apply(ServerPlayer p, Mode m) {

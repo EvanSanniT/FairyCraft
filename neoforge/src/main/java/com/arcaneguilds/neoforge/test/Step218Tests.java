@@ -255,6 +255,8 @@ public class Step218Tests {
         Casting.input(titan, "exit");
         Casting.input(bird, "exit");
         h.assertTrue(wind.hasEffect(MobEffects.SLOW_FALLING) && wind.hasEffect(MobEffects.JUMP), "Wind Ride lifts and floats");
+        h.assertTrue(wind.getEffect(MobEffects.JUMP).getAmplifier() >= 1,
+                "The wind carries you: Jump Boost II from Level 1 (Evan, Dec 11)");
         h.assertTrue(Math.abs(titan.getAttributeValue(Attributes.SCALE) - TravelModes.GIANT_START) < 1e-6,
                 "Level 1 Giant grows the Titan mage to 1.5x: " + titan.getAttributeValue(Attributes.SCALE));
         h.assertTrue(Wings.active(bird), "Animal Soul: Bird gives working wings");
