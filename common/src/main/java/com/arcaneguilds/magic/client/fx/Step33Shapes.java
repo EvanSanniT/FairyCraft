@@ -28,7 +28,7 @@ public final class Step33Shapes {
             SMOKE = 0x3A3036, BOLT_CORE = 0xFFFFFF, SPARK = 0xFFC46B;
 
     private static final FxMesh BALL = Primitives.sphere(1, 1), SLAB = Primitives.slab(1, 1, 1),
-            PETAL = Primitives.petal(1, .42, .12), SHARD = Primitives.crystal(1, .28, 4),
+            FLAME = Primitives.lance(1, .3, 6, .2), SHARD = Primitives.crystal(1, .28, 4),
             BLADE = Primitives.blade(1, .34, .07), THIN_RING = Primitives.ring(1, .04, 24, 4),
             RING = Primitives.ring(1, .09, 24, 4), SHAFT = Primitives.prism(8, 1), STUD = Primitives.prism(6, .4);
 
@@ -66,6 +66,26 @@ public final class Step33Shapes {
         glow(Primitives.prism(10, taper), alpha, rgb, out);
     }
 
+    /** A coloured (alpha-blended, so it keeps its colour in daylight) cone along the cast. */
+    private static void celCone(FxTarget out, Frame fr, double z0, double z1, double r0, double r1,
+                                Materials.Material mat, int lit, int light, float alpha) {
+        if (z1 - z0 < .05 || r1 < .02) return;
+        fr.at(0, 0, z1, A);
+        double taper = Math.clamp(r0 / r1, .02, 1);
+        POSE.origin(A[0], A[1], A[2]).aim(-fr.f[0], -fr.f[1], -fr.f[2]).scale(r1, r1, z1 - z0);
+        cel(out, Primitives.prism(10, taper), mat, lit, light, alpha, false);
+    }
+
+    /** A solid inked bar from a to b (a lightning stroke) with a white-hot glow core. */
+    private static void stroke(FxTarget out, double[] a, double[] b, double width, int lit, int light, float alpha) {
+        double dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+        double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (len < 1e-4 || alpha <= .02f) return;
+        POSE.origin((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2).aim(dx, dy, dz).scale(width, width, len);
+        cel(out, SLAB, Materials.LIGHTNING, lit, light, alpha, true);
+        bar(out, a, b, width * .4, alpha, BOLT_CORE);
+    }
+
     private static double h(long i, int salt) {
         return MoveShapes.hash(i, salt);
     }
@@ -94,7 +114,7 @@ public final class Step33Shapes {
                             int tint, int light, boolean low) {
         switch (element) {
             case "iron" -> ironRoar(out, fr, range, halfDeg, u, age, light, low);
-            case "lightning" -> lightningRoar(out, fr, range, halfDeg, u, age, low);
+            case "lightning" -> lightningRoar(out, fr, range, halfDeg, u, age, light, low);
             default -> fireRoar(out, fr, range, halfDeg, u, age, tint, light, low);
         }
     }
@@ -106,9 +126,10 @@ public final class Step33Shapes {
         float fade = fade(u);
         double flick = .9 + .1 * Math.sin(age * 1.7);
         // The torrent's body: a white-hot core inside a gold and an orange sheath.
-        cone(out, fr, tail, front, .08 + tail * w * .18, front * w * .3 * flick, .9f * fade, FIRE_CORE);
-        cone(out, fr, tail, front, .12 + tail * w * .4, front * w * .62 * flick, .55f * fade, FIRE_HOT);
-        cone(out, fr, tail, front, .15 + tail * w * .6, front * w * .9, .25f * fade, tint);
+        celCone(out, fr, tail, front, .15 + tail * w * .5, front * w * .62 * flick, DRAGON_FIRE, FIRE_MID, light, .6f * fade);
+        celCone(out, fr, tail, front, .2 + tail * w * .7, front * w * .9, DRAGON_FIRE, FIRE_EDGE, light, .28f * fade);
+        cone(out, fr, tail, front, .08 + tail * w * .15, front * w * .22 * flick, .55f * fade, FIRE_CORE);
+        cone(out, fr, tail, front, .12 + tail * w * .3, front * w * .42 * flick, .3f * fade, FIRE_HOT);
         // Rolling billows that tumble forward and spiral out, hotter towards the middle.
         int puffs = low ? 14 : 30;
         for (int i = 0; i < puffs; i++) {
@@ -119,7 +140,7 @@ public final class Step33Shapes {
             double a = h(i, 3) * TAU + age * .22 + z * .35;
             double r = z * w * .75 * edge;
             fr.at(Math.cos(a) * r, Math.sin(a) * r, z, A);
-            double size = (.22 + .4 * h(i, 4)) * (.45 + z * w * .75) * (.85 + .15 * Math.sin(age * .9 + i));
+            double size = (.16 + .3 * h(i, 4)) * (.45 + z * w * .75) * (.85 + .15 * Math.sin(age * .9 + i));
             float alpha = fade * (float) Math.min(1, (1 - k) * 3 + .2);
             POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(size, size, size * 1.25).roll(age * .2 + i);
             if (edge < .45) glow(BALL, alpha * .8f, FIRE_HOT, out);
@@ -135,8 +156,8 @@ public final class Step33Shapes {
             fr.at(Math.cos(a) * r, Math.sin(a) * r, z, A);
             fr.dir(Math.cos(a) * .8, Math.sin(a) * .8 + .2, 1, B);
             double len = (.5 + .7 * h(i, 13)) * (.6 + z * w * .5) * (.8 + .2 * Math.sin(age * 1.3 + i));
-            POSE.origin(A[0], A[1], A[2]).aim(B[0], B[1], B[2]).scale(len * .6, len, len * .6).roll(Math.PI / 2);
-            cel(out, PETAL, DRAGON_FIRE, i % 3 == 0 ? FIRE_HOT : FIRE_EDGE, light, fade * (float) (1 - k * .6), true);
+            POSE.origin(A[0], A[1], A[2]).aim(B[0], B[1], B[2]).scale(len * .7, len * .7, len * 1.4);
+            cel(out, FLAME, DRAGON_FIRE, i % 3 == 0 ? FIRE_HOT : FIRE_EDGE, light, fade * (float) (1 - k * .6), true);
         }
         // Embers thrown out past the flames, rising as they cool.
         int embers = low ? 8 : 20;
@@ -165,7 +186,7 @@ public final class Step33Shapes {
         // Flash at the mouth and a heat ring at the front.
         fr.at(0, 0, .25, A);
         POSE.origin(A[0], A[1], A[2]).scale(.45 * (1 - u * .7));
-        glow(BALL, fade, FIRE_CORE, out);
+        glow(BALL, .7f * fade, FIRE_CORE, out);
         fr.at(0, 0, front, A);
         POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(front * w * .85);
         glow(RING, .6f * fade, FIRE_HOT, out);
@@ -177,15 +198,15 @@ public final class Step33Shapes {
         double front = front(range, u), tail = tail(front, u), w = Math.tan(Math.toRadians(halfDeg));
         float fade = fade(u);
         // The gale itself: pale grey air spiralling round a dark core.
-        cone(out, fr, tail, front, .1 + tail * w * .3, front * w * .45, .35f * fade, 0x9AA3B5);
-        cone(out, fr, tail, front, .14 + tail * w * .7, front * w * .95, .15f * fade, 0xDDE3EE);
+        celCone(out, fr, tail, front, .1 + tail * w * .3, front * w * .5, Materials.IRON, 0x7F8698, light, .38f * fade);
+        celCone(out, fr, tail, front, .14 + tail * w * .7, front * w * .95, Materials.IRON, 0xB8BFCE, light, .16f * fade);
         for (int k = 0; k < 4; k++) {
             double z = tail + (front - tail) * frac(k / 4.0 + age * .1);
             double r = Math.max(.15, z * w * .9);
             fr.at(0, 0, z, A);
             fr.dir(.25 * Math.sin(age * .4 + k), .25 * Math.cos(age * .4 + k), 1, B);
             POSE.origin(A[0], A[1], A[2]).aim(B[0], B[1], B[2]).scale(r).roll(age * .6 + k);
-            glow(THIN_RING, .55f * fade, 0xE6ECF4, out);
+            cel(out, THIN_RING, Materials.IRON, 0xC9CEDC, light, .6f * fade, false);
         }
         // Iron shards and blades whirled in the vortex, tumbling as they fly.
         int shards = low ? 16 : 36;
@@ -216,24 +237,25 @@ public final class Step33Shapes {
         // Iron flakes bursting from the mouth and a dull shock ring at the front.
         fr.at(0, 0, .3, A);
         POSE.origin(A[0], A[1], A[2]).scale(.4 * (1 - u * .7));
-        glow(BALL, .7f * fade, 0xDDE3EE, out);
+        glow(BALL, .35f * fade, 0xDDE3EE, out);
         fr.at(0, 0, front, A);
         POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(front * w * .9);
-        glow(RING, .5f * fade, 0xB8BFCE, out);
+        cel(out, RING, Materials.IRON, 0x9AA3B5, light, .7f * fade, true);
     }
 
     /** Lightning Dragon's Roar: a white-hot beam wrapped in spiralling, forking bolts. */
     public static void lightningRoar(FxTarget out, Frame fr, double range, double halfDeg, double u, double age,
-                                     boolean low) {
+                                     int light, boolean low) {
         double front = front(range, u), tail = tail(front, u), w = Math.tan(Math.toRadians(halfDeg));
         float fade = fade(u);
         long beat = (long) (age / 2);
         float flicker = (float) (.75 + .25 * h(beat, 60));
         int yellow = Materials.LIGHTNING.lit(), gold = Materials.LIGHTNING.shade();
         // The beam: a white core inside a thick yellow glow.
-        cone(out, fr, tail, front, .1 + tail * w * .15, front * w * .22, fade * flicker, BOLT_CORE);
-        cone(out, fr, tail, front, .14 + tail * w * .35, front * w * .5, .55f * fade * flicker, yellow);
-        cone(out, fr, tail, front, .18 + tail * w * .6, front * w * .85, .18f * fade, gold);
+        celCone(out, fr, tail, front, .12 + tail * w * .3, front * w * .42, Materials.LIGHTNING, yellow, light, .55f * fade);
+        celCone(out, fr, tail, front, .16 + tail * w * .6, front * w * .8, Materials.LIGHTNING, gold, light, .18f * fade);
+        cone(out, fr, tail, front, .06 + tail * w * .08, front * w * .12, .6f * fade * flicker, BOLT_CORE);
+        cone(out, fr, tail, front, .1 + tail * w * .2, front * w * .28, .25f * fade * flicker, yellow);
         // Bolts spiralling round the beam, re-striking every other tick.
         int bolts = low ? 3 : 6, segs = 9;
         for (int b = 0; b < bolts; b++) {
@@ -241,8 +263,7 @@ public final class Step33Shapes {
             prevBolt(fr, base, 0, segs, tail, front, w, beat, b, A);
             for (int s = 1; s <= segs; s++) {
                 prevBolt(fr, base, s, segs, tail, front, w, beat, b, B);
-                bar(out, A, B, .2, .55f * fade * flicker, yellow);
-                bar(out, A, B, .07, fade, BOLT_CORE);
+                stroke(out, A, B, .16, yellow, light, fade);
                 System.arraycopy(B, 0, A, 0, 3);
             }
         }
@@ -257,8 +278,7 @@ public final class Step33Shapes {
             for (int s = 1; s <= 3; s++) {
                 double r = r0 + len * s / 3, j = (h(seed + s, 64) - .5) * .5;
                 fr.at(Math.cos(a + j) * r, Math.sin(a + j) * r, z + .25 * s, B);
-                bar(out, A, B, .12 * (1 - s * .2), .6f * fade, yellow);
-                bar(out, A, B, .04, fade, BOLT_CORE);
+                stroke(out, A, B, .1 * (1 - s * .2), yellow, light, fade);
                 System.arraycopy(B, 0, A, 0, 3);
             }
         }
@@ -267,7 +287,7 @@ public final class Step33Shapes {
             double z = tail + (front - tail) * frac(k / 3.0 + age * .16);
             fr.at(0, 0, z, A);
             POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(Math.max(.2, z * w * .6));
-            glow(THIN_RING, .7f * fade, yellow, out);
+            cel(out, THIN_RING, Materials.LIGHTNING, yellow, light, .8f * fade, false);
         }
         int sparks = low ? 6 : 14;
         for (int i = 0; i < sparks; i++) {
@@ -279,11 +299,11 @@ public final class Step33Shapes {
             glow(SLAB, fade, BOLT_CORE, out);
         }
         fr.at(0, 0, .25, A);
-        POSE.origin(A[0], A[1], A[2]).scale(.5 * (1 - u * .6) * flicker);
-        glow(BALL, fade, BOLT_CORE, out);
+        POSE.origin(A[0], A[1], A[2]).scale(.45 * (1 - u * .6) * flicker);
+        glow(BALL, .7f * fade, BOLT_CORE, out);
         fr.at(0, 0, front, A);
         POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(front * w * .7);
-        glow(RING, .6f * fade, yellow, out);
+        cel(out, RING, Materials.LIGHTNING, yellow, light, .8f * fade, true);
     }
 
     /** Point {@code s} of {@code segs} along bolt {@code b}: spiralling round the beam, jagged per strike. */
@@ -322,7 +342,12 @@ public final class Step33Shapes {
         // Arm streak from the shoulder and the fist at the end.
         fr.at(.38, -.1, 0, A);
         fr.at(.3, -.06, punch, B);
-        bar(out, A, B, .3, .45f * fade, bolt ? Materials.LIGHTNING.lit() : FIRE_HOT);
+        if (bolt) stroke(out, A, B, .22, Materials.LIGHTNING.lit(), light, .6f * fade);
+        else {
+            POSE.origin((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2).aim(B[0] - A[0], B[1] - A[1], B[2] - A[2])
+                    .scale(.3, .3, Math.max(.05, punch));
+            cel(out, FLAME, DRAGON_FIRE, FIRE_MID, light, .55f * fade, false);
+        }
         fistAt(out, mat, tint, light, B, fr.f, .38);
         wrap(out, fr, bolt, B, .55, age, u, light, low, fade);
         // Impact burst at the knuckles.
@@ -349,25 +374,24 @@ public final class Step33Shapes {
                              int light, boolean low, float fade) {
         if (bolt) {
             long beat = (long) (age / 2);
-            int arcs = low ? 3 : 6;
+            int arcs = low ? 4 : 8;
             for (int i = 0; i < arcs; i++) {
                 long seed = beat * 11 + i;
                 double a = h(seed, 71) * TAU;
                 System.arraycopy(at, 0, A, 0, 3);
                 for (int s = 1; s <= 3; s++) {
-                    double r = size * (.4 + .35 * s), j = (h(seed + s, 72) - .5) * 1.2;
+                    double r = size * (.5 + .45 * s), j = (h(seed + s, 72) - .5) * 1.2;
                     double[] d = fr.dir(Math.cos(a + j) * r, Math.sin(a + j) * r, -.25 * s, D);
                     B[0] = at[0] + d[0];
                     B[1] = at[1] + d[1];
                     B[2] = at[2] + d[2];
-                    bar(out, A, B, .09, .7f * fade, Materials.LIGHTNING.lit());
-                    bar(out, A, B, .03, fade, BOLT_CORE);
+                    stroke(out, A, B, .09, Materials.LIGHTNING.lit(), light, fade);
                     System.arraycopy(B, 0, A, 0, 3);
                 }
             }
             return;
         }
-        int flames = low ? 5 : 11;
+        int flames = low ? 6 : 14;
         for (int i = 0; i < flames; i++) {
             double k = frac(h(i, 81) + age * .12);
             double a = h(i, 82) * TAU + age * .2;
@@ -377,9 +401,9 @@ public final class Step33Shapes {
             C[1] = at[1] + d[1];
             C[2] = at[2] + d[2];
             fr.dir(Math.cos(a) * .4, Math.sin(a) * .4 + .3, -1, B);
-            double len = size * (.7 + .6 * h(i, 84)) * (1 - k * .5);
-            POSE.origin(C[0], C[1], C[2]).aim(B[0], B[1], B[2]).scale(len * .55, len, len * .55).roll(Math.PI / 2 + i);
-            cel(out, PETAL, DRAGON_FIRE, k < .35 ? FIRE_HOT : i % 2 == 0 ? FIRE_MID : FIRE_EDGE, light,
+            double len = size * (1.2 + 1.2 * h(i, 84)) * (1 - k * .4);
+            POSE.origin(C[0], C[1], C[2]).aim(B[0], B[1], B[2]).scale(len * .5, len * .5, len * 1.3);
+            cel(out, FLAME, DRAGON_FIRE, k < .35 ? FIRE_HOT : i % 2 == 0 ? FIRE_MID : FIRE_EDGE, light,
                     fade * (float) (1 - k * .7), true);
         }
     }
