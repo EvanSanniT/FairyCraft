@@ -4,18 +4,16 @@
   "role": "attacker",
   "starter_moves": [
     "arcaneguilds:soul_extinctor",
-    "arcaneguilds:satan_soul"
+    "arcaneguilds:evil_explosion"
   ],
   "pool_moves": [
-    "arcaneguilds:evil_explosion",
     "arcaneguilds:darkness_stream"
   ],
   "full_forms": [
     "arcaneguilds:satan_soul_full"
   ],
   "grows": {
-    "arcaneguilds:evil_explosion": "arcaneguilds:soul_extinctor",
-    "arcaneguilds:darkness_stream": "arcaneguilds:satan_soul"
+    "arcaneguilds:darkness_stream": "arcaneguilds:soul_extinctor"
   },
   "stat_weights": {
     "strength": 0.25,

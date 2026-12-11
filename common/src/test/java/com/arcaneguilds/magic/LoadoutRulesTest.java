@@ -61,7 +61,7 @@ class LoadoutRulesTest {
         var c = MagicKits.active();
         var d = mage(School.ICE_MAKE, 55, 0);
         assertNotNull(LoadoutRules.problem(c, d, List.of(EAGLE, SHIELD, DRAGON)), "Snow Dragon not learned yet");
-        assertFalse(LoadoutRules.learn(c, d, "arcaneguilds:satan_soul"), "Another magic's move");
+        assertFalse(LoadoutRules.learn(c, d, "arcaneguilds:soul_extinctor"), "Another magic's move");
         assertFalse(LoadoutRules.learn(c, d, "arcaneguilds:no_such_move"));
         assertTrue(LoadoutRules.learn(c, d, DRAGON));
         assertTrue(LoadoutRules.learn(c, d, DRAGON), "Learning twice is harmless");
@@ -73,7 +73,7 @@ class LoadoutRulesTest {
         assertEquals(SHIELD, Casting.slotDef(d, 3).id(), "Slot 3 casts at rank C");
         assertNotNull(LoadoutRules.problem(c, d, List.of(EAGLE, EAGLE)), "Duplicates");
         assertNotNull(LoadoutRules.problem(c, d, List.of()), "Empty");
-        assertNotNull(LoadoutRules.problem(c, d, List.of(EAGLE, "arcaneguilds:satan_soul")), "Foreign move");
+        assertNotNull(LoadoutRules.problem(c, d, List.of(EAGLE, "arcaneguilds:soul_extinctor")), "Foreign move");
     }
 
     @Test

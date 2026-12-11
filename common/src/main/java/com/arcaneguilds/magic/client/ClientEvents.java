@@ -20,7 +20,9 @@ public final class ClientEvents {
             EXIT = key("exit_form", 86),
             LEDGER = key("ledger", 75),
             // Step 2.14: G draws the next Arsenal item (its own spell bar), or puts the last one away.
-            ITEM = key("swap_item", 71);
+            ITEM = key("swap_item", 71),
+            // Evan (Dec 11): B uses the movement form (V still does when the magic has no full form).
+            TRAVEL = key("travel", 66);
 
     private static KeyMapping key(String name, int code) {
         return new KeyMapping(
@@ -34,8 +36,11 @@ public final class ClientEvents {
     static String travelVerb(String title, boolean held) {
         if (held) return "stop";
         String t = title.toLowerCase(java.util.Locale.ROOT);
-        return t.contains("blink") ? "blink" : t.contains("lightning") ? "bolt" : t.contains("wind") ? "ride"
-                : t.contains("bird") ? "wings" : t.contains("giant") ? "giant" : "run";
+        return t.contains("blink") || t.contains("step") ? "blink" : t.contains("lightning") ? "bolt"
+                : t.contains("wind") || t.contains("glide") || t.contains("ride") || t.contains("gravity") ? "ride"
+                : t.contains("bird") || t.contains("wings") ? "wings" : t.contains("giant") ? "giant"
+                : t.contains("thrust") || t.contains("jump") || t.contains("vault") || t.contains("leap")
+                        || t.contains("dash") ? "dash" : "run";
     }
 
     static String glyph(KeyMapping key) {
@@ -110,6 +115,7 @@ public final class ClientEvents {
         held = heldSlot != 0;
         while (EXIT.consumeClick()) if (mc.screen == null) ClientPayloads.intent("exit", "");
         while (ITEM.consumeClick()) if (mc.screen == null) ClientPayloads.intent("item", "");
+        while (TRAVEL.consumeClick()) if (mc.screen == null) ClientPayloads.intent("travel", "");
     }
 
     public static void logout() {
@@ -159,6 +165,7 @@ public final class ClientEvents {
         KeyMappingRegistry.register(EXIT);
         KeyMappingRegistry.register(LEDGER);
         KeyMappingRegistry.register(ITEM);
+        KeyMappingRegistry.register(TRAVEL);
         ClientTickEvent.CLIENT_POST.register(ClientEvents::tick);
         ClientTickEvent.CLIENT_POST.register(SlayerSenses::tick);
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> logout());
@@ -253,7 +260,8 @@ public final class ClientEvents {
         // Only the picked slot casts on the cast key; the others show the Shift + wheel hint.
         String[] keys = new String[n];
         for (int i = 0; i < n; i++) keys[i] = selected == i ? glyph(CAST) : "⇧";
-        boolean inSatanSoul = LedgerEffects.hasForm(mc.player.getId(), "arcaneguilds:satan_soul");
+        // Evan (Dec 11): the partial Satan Soul spell is gone; Soul Extinctor's mini transformation is Satan Soul now.
+        boolean inSatanSoul = LedgerEffects.hasForm(mc.player.getId(), "arcaneguilds:soul_extinctor");
         if (school != null) {
             StringBuilder line = new StringBuilder();
             for (int i = 0; i < n; i++) {
@@ -264,7 +272,7 @@ public final class ClientEvents {
                 costs[i] = s.getInt("cost" + (i + 1));
                 boolean isFinisher = KnownBehaviors.FINISHER.equals(slots[i].behavior().type());
                 String reqForm = slots[i].behavior().text("required_form", "");
-                boolean formOk = !isFinisher
+                boolean formOk = !isFinisher || slots[i].behavior().integer("mini_form_ticks", 0) > 0
                         || (LedgerEffects.hasForm(mc.player.getId(), reqForm) && !s.getBoolean("spent"));
                 boolean persistentForm = KnownBehaviors.FORM.equals(slots[i].behavior().type())
                         && slots[i].behavior().flag("persist", true);
@@ -280,10 +288,10 @@ public final class ClientEvents {
             // Step 2.14 (Evan's pick 4): with items on the shelf, say which key draws them.
             if (line.length() > 0 && hasItems(s))
                 actionHints.append(actionHints.length() > 0 ? " · " : "").append(glyph(ITEM)).append(" items");
-            // Step 2.18: the movement form on V, named by what it does.
+            // Step 2.18: the movement form, named by what it does (on its own key since Dec 11).
             String travelTitle = s.getString("travel_title");
             if (line.length() > 0 && !travelTitle.isEmpty() && s.getString("in_form").isEmpty())
-                actionHints.append(actionHints.length() > 0 ? " · " : "").append(glyph(EXIT)).append(" ")
+                actionHints.append(actionHints.length() > 0 ? " · " : "").append(glyph(TRAVEL)).append(" ")
                         .append(travelVerb(travelTitle, !s.getString("travel").isEmpty()));
             if (line.length() > 0) action = line.toString();
         }

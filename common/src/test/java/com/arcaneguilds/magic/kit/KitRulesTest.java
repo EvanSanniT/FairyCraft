@@ -142,7 +142,7 @@ class KitRulesTest {
         // Step 1.3: every school has its two-move kit and passes the rule; no legacy kits are left.
         // Dec 8: pool moves (Ice-Make's Lance and Snow Dragon) are known moves but not starters.
         int pool = schools.values().stream().mapToInt(s -> s.poolMoves().size()).sum();
-        assertEquals(2 * schools.size(), pool, "step 2.7: every school has two pool moves");
+        assertEquals(2 * schools.size(), pool, "step 2.7: every school has two pool moves (Evan, Dec 11: Fire has three since Purple Rain moved later, Demon one since its partial Satan Soul spell went)");
         int full = schools.values().stream().mapToInt(s -> s.fullForms().size()).sum();
         assertEquals(3, full, "the first full transformations (Satan Soul, Beast Soul, Animal Soul: Harpy)");
         long formOnly = moves.values().stream().filter(m -> m.behavior().flag("form_only", false)).count();

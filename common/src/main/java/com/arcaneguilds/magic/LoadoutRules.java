@@ -268,6 +268,22 @@ public final class LoadoutRules {
         return set(catalog, d, cut);
     }
 
+    /**
+     * A starter that later became a pool move (Evan, Dec 11: Purple Rain moved later, Fire Blast is Fire's first
+     * spell) stays learned for mages who already carry it, so nobody loses a move they had. Returns true when
+     * something was learned.
+     */
+    public static boolean keepCarriedMoves(KitCatalog catalog, MagicData d) {
+        if (d == null || d.school == null) return false;
+        var def = catalog.schools().get(d.school.id);
+        if (def == null) return false;
+        boolean changed = false;
+        for (String id : d.loadout().slots())
+            if (id != null && def.poolMoves().contains(id) && !d.loadout().learned().contains(id))
+                changed |= learn(catalog, d, id);
+        return changed;
+    }
+
     /** Op support ({@code /fc move grant}); step 2.7's learning calls this too. */
     public static boolean learn(KitCatalog catalog, MagicData d, String moveId) {
         if (d.school == null || !ofSchool(catalog, d.school, moveId)) return false;

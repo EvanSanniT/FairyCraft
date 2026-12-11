@@ -518,15 +518,20 @@ public final class MoveShapes {
     }
 
     /** The strike: three swords fanning down the lane at local z, each with a white streak. */
+    /** Blumenblatt's flying blades: Evan (Dec 11) wanted more of them, six instead of three. */
+    public static final int SWORD_FAN_BLADES = 6;
+
     public static void swordFan(FxTarget out, Frame fr, double z, int light) {
-        for (int k = -1; k <= 1; k++) {
-            double zz = z - Math.abs(k) * .35, x = k * .35 * Math.min(1, zz), y = .1 * k;
+        for (int i = 0; i < SWORD_FAN_BLADES; i++) {
+            // Six blades in a V: offsets -2.5 .. 2.5, the outer ones trailing, alternately high and low.
+            double k = i - (SWORD_FAN_BLADES - 1) / 2.0;
+            double zz = z - Math.abs(k) * .28, x = k * .3 * Math.min(1, zz), y = (i % 2 == 0 ? .12 : -.08) + .04 * k;
             if (zz < .15) continue;
             fr.at(x, y, zz - .6, SH);
-            fr.dir(k * .12, 0, 1, SD);
+            fr.dir(k * .09, 0, 1, SD);
             fr.dir(0, 1, 0, SU);
-            sword(out, SH, SD, SU, .8, light);
-            ribbon(out, fr, x, y, zz - .6, Math.min(zz, 1.4), .16, 0xE6ECF4, .7f);
+            sword(out, SH, SD, SU, .75, light);
+            ribbon(out, fr, x, y, zz - .6, Math.min(zz, 1.4), .14, 0xE6ECF4, .65f);
         }
     }
 

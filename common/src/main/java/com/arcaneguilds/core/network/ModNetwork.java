@@ -177,7 +177,7 @@ public final class ModNetwork {
                                         case "break_free" -> Casting.breakFreePress(p);
                                         case "start", "start1", "start2", "start3", "start4",
                                                 "release", "release1", "release2", "release3", "release4",
-                                                "cancel", "exit", "item" -> {
+                                                "cancel", "exit", "item", "travel" -> {
                                             if (m.revision == d.revision)
                                                 Casting.input(p, m.action);
                                         }

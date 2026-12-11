@@ -113,7 +113,7 @@ public class Step26Tests {
         var d = PlayerStore.INSTANCE.magic(p);
         LoadoutRules.learn(MagicKits.active(), d, DRAGON);
         LoadoutRules.set(MagicKits.active(), d, List.of(EAGLE, SHIELD));
-        PracticeArena.enterLoadout(p, List.of(DRAGON, "arcaneguilds:satan_soul"));
+        PracticeArena.enterLoadout(p, List.of(DRAGON, "arcaneguilds:soul_extinctor"));
         h.assertFalse(PracticeArena.active(p), "A foreign move can't be practised");
         PracticeArena.enterLoadout(p, List.of(DRAGON, EAGLE, SHIELD));
         h.assertTrue(PracticeArena.active(p), "Practice opened anywhere (no Lacrima needed)");

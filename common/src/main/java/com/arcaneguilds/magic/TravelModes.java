@@ -21,7 +21,8 @@ import java.util.UUID;
  * <ul>
  *   <li>held forms (High Speed run, Wind ride, Animal Soul bird wings, Titan Giant) stay up while Mana lasts and
  *       drain it every second they are up, moving or not (Evan, Dec 11); V again lets go;</li>
- *   <li>taps (Teleport blink, Lightning travel) move the mage at once for a Mana cost and a short cooldown.</li>
+ *   <li>taps (Teleport blink, Lightning travel, Fire thrust) move the mage at once for a Mana cost and a short
+ *       cooldown.</li>
  * </ul>
  * Movement forms never take a spell slot, never change the loadout, never hurt anyone and never touch terrain.
  * Casting stays allowed in a held form, so High Speed can chain its rushes while running.
@@ -30,10 +31,10 @@ public final class TravelModes {
     private TravelModes() {}
 
     public enum Kind {
-        RUN, BLINK, BOLT, RIDE, GLIDE, GIANT, SURF;
+        RUN, BLINK, BOLT, RIDE, GLIDE, GIANT, SURF, THRUST;
 
         public boolean held() {
-            return this != BLINK && this != BOLT;
+            return this != BLINK && this != BOLT && this != THRUST;
         }
     }
 
@@ -45,7 +46,13 @@ public final class TravelModes {
      * @param fullDistance  Level 100 power, the same way
      */
     public record Mode(Kind kind, String title, float cost, float drainPerSec, int cooldownTicks,
-                       double startDistance, double fullDistance) {
+                       double startDistance, double fullDistance, String look) {
+        /** A mode drawn by its kind's own look (run, blink, bolt, ...). */
+        public Mode(Kind kind, String title, float cost, float drainPerSec, int cooldownTicks,
+                    double startDistance, double fullDistance) {
+            this(kind, title, cost, drainPerSec, cooldownTicks, startDistance, fullDistance, null);
+        }
+
         /** Blocks a tap moves a mage at this growth (0 at Level 1, 1 at Level 100). */
         public double distance(double growth) {
             return lerp(startDistance, fullDistance, growth);
@@ -84,20 +91,40 @@ public final class TravelModes {
      * second was lost in the noise (and practice refills fast once you stop), so held forms now drain twice as
      * much: 5-8 a second at Level 100, half as much again at Level 1.
      */
-    public static final Map<String, Mode> MODES = Map.of(
-            "arcaneguilds:high_speed", new Mode(Kind.RUN, "High Speed: Run", 4, 6, 20, RUN_START, RUN_FULL),
+    public static final Map<String, Mode> MODES = Map.ofEntries(
+            // Evan (Dec 11): Fire's movement form is a small thrust, a burst of flame at the feet that pushes the
+            // mage forward and a little up (3 blocks at Level 1 up to 6), not a teleport.
+            Map.entry("arcaneguilds:fire", new Mode(Kind.THRUST, "Fire Thrust", 6, 0, 30, 3, 6)),
+            Map.entry("arcaneguilds:high_speed", new Mode(Kind.RUN, "High Speed: Run", 4, 6, 20, RUN_START, RUN_FULL)),
             // Evan (Dec 11, power balance): Blink was too strong at 4 Mana every half second; now 12 Mana and 2 s.
-            "arcaneguilds:teleport", new Mode(Kind.BLINK, "Teleport: Blink", 12, 0, 40, 4, 8),
-            "arcaneguilds:lightning", new Mode(Kind.BOLT, "Lightning Travel", 7, 0, 30, 6, 14),
-            "arcaneguilds:wind", new Mode(Kind.RIDE, "Wind Ride", 4, 5, 20, 0, 0),
-            "arcaneguilds:animal_soul", new Mode(Kind.GLIDE, "Animal Soul: Bird", 4, 6, 20, 0, 0),
-            "arcaneguilds:titan", new Mode(Kind.GIANT, "Giant", 6, 8, 20, 0, 0),
+            Map.entry("arcaneguilds:teleport", new Mode(Kind.BLINK, "Teleport: Blink", 12, 0, 40, 4, 8)),
+            Map.entry("arcaneguilds:lightning", new Mode(Kind.BOLT, "Lightning Travel", 7, 0, 30, 6, 14)),
+            Map.entry("arcaneguilds:wind", new Mode(Kind.RIDE, "Wind Ride", 4, 5, 20, 0, 0)),
+            Map.entry("arcaneguilds:animal_soul", new Mode(Kind.GLIDE, "Animal Soul: Bird", 4, 6, 20, 0, 0)),
+            Map.entry("arcaneguilds:titan", new Mode(Kind.GIANT, "Giant", 6, 8, 20, 0, 0)),
             // Evan (Dec 10 05:41 UTC): other magics' movement forms beat running but stay well below High Speed and
             // Teleport. Ice-Make: Floor skates on a sheet of ice drawn under the feet (step 2.19 TravelFx; visual
             // only, never terrain).
-            "arcaneguilds:ice_make", new Mode(Kind.RUN, "Ice-Make: Floor", 4, 5, 20, 0.15, 0.45),
+            Map.entry("arcaneguilds:ice_make", new Mode(Kind.RUN, "Ice-Make: Floor", 4, 5, 20, 0.15, 0.45, "ice")),
             // Water Ride: faster on foot, and swims like a dolphin.
-            "arcaneguilds:water", new Mode(Kind.SURF, "Water Ride", 4, 5, 20, 0.15, 0.4));
+            Map.entry("arcaneguilds:water", new Mode(Kind.SURF, "Water Ride", 4, 5, 20, 0.15, 0.4)),
+            // Evan (Dec 11, 19:06 UTC): every school gets a movement form; he approved these 13. Held forms beat
+            // walking but stay below High Speed: Run; taps push the mage (no teleport) except Star Step.
+            Map.entry("arcaneguilds:earth", new Mode(Kind.RUN, "Earth Slide", 4, 5, 20, 0.15, 0.4, "earth_slide")),
+            Map.entry("arcaneguilds:sword_magic", new Mode(Kind.RUN, "Flight Armor", 4, 6, 20, 0.25, 0.6, "flight_armor")),
+            Map.entry("arcaneguilds:guns_magic", new Mode(Kind.THRUST, "Recoil Jump", 6, 0, 30, 3, 5, "recoil")),
+            Map.entry("arcaneguilds:card_magic", new Mode(Kind.RIDE, "Card Glide", 4, 5, 20, 0, 0, "card")),
+            Map.entry("arcaneguilds:celestial_spirit", new Mode(Kind.BLINK, "Star Step", 8, 0, 30, 3, 5, "star")),
+            Map.entry("arcaneguilds:edolas_staves", new Mode(Kind.THRUST, "Staff Vault", 6, 0, 30, 3, 6, "vault")),
+            Map.entry("arcaneguilds:gravity_sword", new Mode(Kind.RIDE, "Low Gravity", 4, 5, 20, 0, 0, "low_gravity")),
+            Map.entry("arcaneguilds:heavenly_body", new Mode(Kind.RUN, "Meteor", 5, 7, 20, 0.5, 0.9, "meteor")),
+            // Dark Écriture's written wings glide only (Evan, Dec 11: no flying outside full transformations).
+            Map.entry("arcaneguilds:script_magic", new Mode(Kind.GLIDE, "Dark Écriture: Wings", 4, 6, 20, 0, 0, "ecriture_wings")),
+            Map.entry("arcaneguilds:seith_magic", new Mode(Kind.RIDE, "Doll Ride", 4, 5, 20, 0, 0, "dolls")),
+            Map.entry("arcaneguilds:sensory_link", new Mode(Kind.THRUST, "Link Dash", 6, 0, 30, 3, 6, "link")),
+            Map.entry("arcaneguilds:solid_script", new Mode(Kind.THRUST, "Solid Script: Dash", 6, 0, 30, 3, 6, "script_dash")),
+            // Beast's V holds Beast Soul, so Beast Leap is on the movement-form key (B).
+            Map.entry("arcaneguilds:beast", new Mode(Kind.THRUST, "Beast Leap", 6, 0, 30, 3, 6, "leap")));
 
     static double lerp(double start, double full, double growth) {
         return start + (full - start) * Math.clamp(growth, 0.0, 1.0);
@@ -131,8 +158,11 @@ public final class TravelModes {
         return schoolId == null ? null : MODES.get(schoolId);
     }
 
-    /** Movement forms open at this prestige: 0, so every mage has theirs from Level 1 (Evan, Dec 10). */
-    public static final int UNLOCK_PRESTIGE = 0;
+    /**
+     * Movement forms open at this prestige. Evan (Dec 11, 19:08 UTC): "movement forms should be a prestige 2
+     * unlock" (was 0, every mage from Level 1, Dec 10).
+     */
+    public static final int UNLOCK_PRESTIGE = 2;
 
     /** Whether this mage may use their movement form yet (by the saved prestige, also during a try-out). */
     public static boolean unlocked(ServerPlayer p) {
@@ -159,7 +189,7 @@ public final class TravelModes {
         Mode m = modeFor(d.schoolId());
         if (m == null) return false;
         if (!unlocked(p)) {
-            Casting.hintPublic(p, m.title() + " opens at Prestige I.");
+            Casting.hintPublic(p, m.title() + " opens at Prestige II.");
             return true;
         }
         if (m.kind().held() && active.containsKey(p.getUUID())) {
@@ -178,14 +208,15 @@ public final class TravelModes {
         }
         if (!m.kind().held()) {
             Vec3 from = p.position();
-            double moved = tap(p, m);
-            if (moved < 0.5) {
+            Vec3 to = tap(p, m);
+            if (to.distanceTo(from) < 0.5) {
                 Casting.hintPublic(p, "No room to move there.");
                 return true;
             }
             d.drain(m.cost(), time);
             ready.put(p.getUUID(), time + m.cooldownTicks());
-            ModNetwork.broadcastTravelTap(p, look(d.schoolId(), m), from, p.position());
+            tapEffect(p, m, from, to);
+            ModNetwork.broadcastTravelTap(p, look(d.schoolId(), m), from, to);
             ModNetwork.sync(p);
             return true;
         }
@@ -219,6 +250,7 @@ public final class TravelModes {
             p.addEffect(new MobEffectInstance(MobEffects.JUMP, 30, rideJump(p), false, false, true));
         }
         if (m.kind() == Kind.GIANT && moving && p.onGround() && time % GIANT_STRIDE_TICKS == 0) stomp(p);
+        if (m.look() != null) heldEffect(p, m, time, moving);
         if (time % 10 == 0) ModNetwork.sync(p);
         // Players who come near later still see the form's look (the bird's wings, the ice floor, ...).
         if (time % 100 == 0) ModNetwork.broadcastTravel(p, look(d.schoolId(), m));
@@ -229,7 +261,7 @@ public final class TravelModes {
      * giant, surf), except Ice-Make: Floor, which runs like High Speed but draws a sheet of ice ("ice").
      */
     public static String look(String schoolId, Mode m) {
-        if ("arcaneguilds:ice_make".equals(schoolId)) return "ice";
+        if (m.look() != null) return m.look();
         return m.kind().name().toLowerCase(java.util.Locale.ROOT);
     }
 
@@ -246,12 +278,15 @@ public final class TravelModes {
         }
         if (m.kind() == Kind.GLIDE && p.isFallFlying()) p.stopFallFlying();
         if (m.kind() == Kind.SURF) p.removeEffect(MobEffects.DOLPHINS_GRACE);
+        if ("earth_slide".equals(m.look())) p.removeEffect(MobEffects.DAMAGE_RESISTANCE);
+        if ("flight_armor".equals(m.look())) p.removeEffect(MobEffects.JUMP);
         if (cooldown) ready.put(p.getUUID(), now(p) + m.cooldownTicks());
         ModNetwork.sync(p);
     }
 
     public static void clear(ServerPlayer p) {
         end(p, false);
+        rammed.remove(p.getUUID());
         ready.remove(p.getUUID());
     }
 
@@ -329,6 +364,126 @@ public final class TravelModes {
         }
     }
 
+    // ---- Evan (Dec 11): every movement form has its own special effect, like Wind's slow fall and Titan's quake.
+    // Not all of them hurt. Only enemies a spell may hit are touched ({@link Casting#enemy}); never terrain.
+
+    private static java.util.List<net.minecraft.world.entity.LivingEntity> enemiesNear(ServerPlayer p, Vec3 at,
+                                                                                    double radius) {
+        var box = new net.minecraft.world.phys.AABB(at, at).inflate(radius, 1.5, radius);
+        return p.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, box,
+                e -> e != p && e.isAlive() && Casting.enemy(p, e) && e.position().distanceToSqr(at) <= radius * radius + 2);
+    }
+
+    private static void hurt(ServerPlayer p, net.minecraft.world.entity.LivingEntity e, float amount) {
+        e.hurt(p.damageSources().playerAttack(p), amount);
+    }
+
+    private static void effect(net.minecraft.world.entity.LivingEntity e, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> type,
+                               int ticks, int amp, ServerPlayer source) {
+        e.addEffect(new MobEffectInstance(type, ticks, amp, false, true, true), source);
+    }
+
+    /** Meteor rams each enemy at most once a second. */
+    private static final Map<UUID, Map<Integer, Long>> rammed = new HashMap<>();
+    /** Meteor's ram: 3 damage and a shove. Doll Ride's dolls: a 2-damage shot every 2 s. */
+    public static final float METEOR_RAM = 3f, DOLL_SHOT = 2f;
+    public static final int DOLL_EVERY = 40;
+
+    /**
+     * Held forms, each tick:
+     * Earth Slide - stone skin (Resistance I); Flight Armor - light armour (Jump Boost II, no fall damage);
+     * Card Glide - a card barrier (Absorption I, renewed every 10 s); Low Gravity - you float, foes within 4 blocks
+     * feel heavier (Slowness I); Meteor - ram foes you run into (3 damage and a shove, once a second each);
+     * Dark Écriture: Wings - a written curse weakens foes within 3 blocks (Weakness I); Doll Ride - the dolls
+     * shoot the nearest foe within 8 blocks for 2 damage every 2 s.
+     */
+    private static void heldEffect(ServerPlayer p, Mode m, long time, boolean moving) {
+        switch (m.look()) {
+            case "earth_slide" -> {
+                if (time % 20 == 0) p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 30, 0, false, false, true));
+            }
+            case "flight_armor" -> {
+                p.resetFallDistance();
+                if (time % 20 == 0) p.addEffect(new MobEffectInstance(MobEffects.JUMP, 30, 1, false, false, true));
+            }
+            case "card" -> {
+                if (time % 200 == 0 || !p.hasEffect(MobEffects.ABSORPTION) && time % 20 == 0)
+                    p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 200, 0, false, false, true));
+            }
+            case "low_gravity" -> {
+                if (time % 20 == 0) for (var e : enemiesNear(p, p.position(), 4)) effect(e, MobEffects.MOVEMENT_SLOWDOWN, 30, 0, p);
+            }
+            case "meteor" -> {
+                if (!moving) return;
+                var hits = rammed.computeIfAbsent(p.getUUID(), k -> new HashMap<>());
+                for (var e : enemiesNear(p, p.position(), 1.4)) {
+                    Long last = hits.get(e.getId());
+                    if (last != null && time - last < 20) continue;
+                    hits.put(e.getId(), time);
+                    hurt(p, e, METEOR_RAM);
+                    e.knockback(0.6, p.getX() - e.getX(), p.getZ() - e.getZ());
+                }
+            }
+            case "ecriture_wings" -> {
+                if (time % 20 == 0) for (var e : enemiesNear(p, p.position(), 3)) effect(e, MobEffects.WEAKNESS, 30, 0, p);
+            }
+            case "dolls" -> {
+                if (time % DOLL_EVERY != 0) return;
+                net.minecraft.world.entity.LivingEntity best = null;
+                for (var e : enemiesNear(p, p.position(), 8))
+                    if (p.hasLineOfSight(e) && (best == null || e.distanceToSqr(p) < best.distanceToSqr(p))) best = e;
+                if (best != null) hurt(p, best, DOLL_SHOT);
+            }
+            default -> {}
+        }
+    }
+
+    /**
+     * Taps, once:
+     * Fire Thrust - the flame jet sets foes where you pushed off alight (2 s); Recoil Jump - the shot blasts foes
+     * in front back; Star Step - foes near where you land glow for 3 s; Staff Vault - the staff knocks foes where
+     * you vaulted up into the air; Link Dash - foes along the path are linked and slowed (Slowness II, 2 s);
+     * Solid Script: Dash - the word keeps going: Speed I for 3 s; Beast Leap - the pounce hits foes where you land
+     * (3 damage and a shove).
+     */
+    private static void tapEffect(ServerPlayer p, Mode m, Vec3 from, Vec3 to) {
+        String look = m.look() == null ? (m.kind() == Kind.THRUST ? "thrust" : "") : m.look();
+        switch (look) {
+            case "thrust" -> {
+                for (var e : enemiesNear(p, from, 2.0)) e.igniteForSeconds(2);
+            }
+            case "recoil" -> {
+                Vec3 front = from.add(from.subtract(to).normalize().scale(2));
+                for (var e : enemiesNear(p, front, 2.0)) e.knockback(0.8, from.x - e.getX(), from.z - e.getZ());
+            }
+            case "star" -> {
+                for (var e : enemiesNear(p, to, 4.0)) effect(e, MobEffects.GLOWING, 60, 0, p);
+            }
+            case "vault" -> {
+                for (var e : enemiesNear(p, from, 1.8)) {
+                    e.push(0, 0.45, 0);
+                    e.hurtMarked = true;
+                }
+            }
+            case "link" -> {
+                Vec3 d = to.subtract(from);
+                for (var e : enemiesNear(p, from.add(d.scale(.5)), d.length() / 2 + 1.5)) {
+                    Vec3 rel = e.position().subtract(from);
+                    double t = Math.clamp(rel.dot(d) / Math.max(1e-6, d.lengthSqr()), 0, 1);
+                    if (e.position().distanceTo(from.add(d.scale(t))) <= 1.5) effect(e, MobEffects.MOVEMENT_SLOWDOWN, 40, 1, p);
+                }
+            }
+            case "script_dash" -> p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 0, false, false, true));
+            case "leap" -> {
+                for (var e : enemiesNear(p, to, 2.0)) {
+                    hurt(p, e, METEOR_RAM);
+                    e.knockback(0.5, to.x - e.getX(), to.z - e.getZ());
+                }
+            }
+            default -> {}
+        }
+    }
+
     /** Damage multiplier for this mage's spells and fists: above 1 only while they are a Giant. */
     public static float giantPower(ServerPlayer p) {
         return isActive(p, Kind.GIANT) ? (float) (1 + lerp(GIANT_POWER_START, GIANT_POWER_FULL, growth(p))) : 1f;
@@ -338,10 +493,11 @@ public final class TravelModes {
      * Teleport blink goes where you look (up and down too); Lightning travel goes level along the ground but
      * farther. Both stop short of blocks, walls and the world border, and land on a free spot.
      */
-    private static double tap(ServerPlayer p, Mode m) {
+    private static Vec3 tap(ServerPlayer p, Mode m) {
         Vec3 look = p.getLookAngle();
-        Vec3 dir = m.kind() == Kind.BOLT ? new Vec3(look.x, 0, look.z) : look;
+        Vec3 dir = m.kind() != Kind.BLINK ? new Vec3(look.x, 0, look.z) : look;
         if (dir.lengthSqr() < 1e-6) dir = Vec3.directionFromRotation(0, p.getYRot());
+        if (backwards(m)) dir = dir.scale(-1);
         dir = dir.normalize();
         Vec3 from = p.position();
         Vec3 to = from;
@@ -354,10 +510,44 @@ public final class TravelModes {
             to = from.add(step);
         }
         double moved = to.distanceTo(from);
-        if (moved < 0.5) return moved;
+        if (moved < 0.5) return to;
+        if (m.kind() == Kind.THRUST) {
+            thrust(p, m, dir, moved);
+            return to;
+        }
         p.teleportTo(to.x, to.y, to.z);
         p.resetFallDistance();
-        return moved;
+        return to;
+    }
+
+    /** Fire Thrust's push: about {@code blocks} forward through the air, with a small hop. */
+    public static final double THRUST_PER_BLOCK = 0.16, THRUST_LIFT = 0.3;
+
+    /**
+     * The hop each push-style tap adds: Recoil Jump kicks back and up, Staff Vault goes high, Beast Leap pounces,
+     * Link Dash and Solid Script: Dash stay low and quick.
+     */
+    public static double lift(Mode m) {
+        return switch (m.look() == null ? "" : m.look()) {
+            case "recoil", "leap" -> 0.45;
+            case "vault" -> 0.55;
+            case "link" -> 0.12;
+            case "script_dash" -> 0.18;
+            default -> THRUST_LIFT;
+        };
+    }
+
+    /** Recoil Jump pushes away from where the mage looks (the shot goes the other way). */
+    public static boolean backwards(Mode m) {
+        return "recoil".equals(m.look());
+    }
+
+    /** Push-style taps: the mage really flies (no teleport), so walls and enemies still stop them. */
+    private static void thrust(ServerPlayer p, Mode m, Vec3 dir, double blocks) {
+        Vec3 v = dir.scale(blocks * THRUST_PER_BLOCK);
+        p.setDeltaMovement(v.x, Math.max(p.getDeltaMovement().y, 0) + lift(m), v.z);
+        p.hurtMarked = true;
+        p.resetFallDistance();
     }
 
     private static long now(ServerPlayer p) {

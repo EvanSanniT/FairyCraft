@@ -27,7 +27,7 @@ class StarterBalanceSheetTest {
     private static final double MAX_MEDIAN_DRIFT = 0.15;
 
     private static final Map<String, String> DOCUMENTED_OUTLIERS = Map.ofEntries(
-            Map.entry("arcaneguilds:soul_extinctor", "once-per-form finisher (14 dmg = +16.7%, high recast DPS)"),
+            Map.entry("arcaneguilds:soul_extinctor", "finisher with a mini Satan Soul (14 dmg = +16.7%), 2 s cooldown (Evan, Dec 11)"),
             Map.entry("arcaneguilds:iron_rock_spikes", "long immobilize CC trade-off (10 dmg = -16.7%, low DPS)"),
             Map.entry("arcaneguilds:black_wing_moon_flash", "melee dash risk bonus (14 dmg = +16.7%), 1.5 s cooldown (Evan, Dec 11: Requip too strong)"),
             Map.entry("arcaneguilds:homing_shot", "auto-lock range trade-off (long cooldown/windup DPS -16.7%)"),
@@ -40,6 +40,7 @@ class StarterBalanceSheetTest {
             Map.entry("arcaneguilds:gravity_change", "10 dmg + Slowness II (-16.7% dmg)"),
             Map.entry("arcaneguilds:heavens_wheel_blumenblatt", "14 dmg ranged sword sweep, 2 s cooldown (+16.7% dmg)"),
             Map.entry("arcaneguilds:thunderbolts_fate", "14 dmg AoE (+16.7% dmg)"),
+            Map.entry("arcaneguilds:evil_explosion", "14 dmg AoE, a starter since the partial Satan Soul spell went (Evan, Dec 11; +16.7% dmg)"),
             Map.entry("arcaneguilds:thunder_palace", "4t tell + 15t warning detonation (+30.0% raw recast DPS)"),
             Map.entry("arcaneguilds:direct_line", "hard to aim at: 2 s cooldown (Evan, Dec 11)"),
             Map.entry("arcaneguilds:direct_line_rescue", "hard to aim at: 2 s cooldown (Evan, Dec 11)"),
@@ -69,7 +70,7 @@ class StarterBalanceSheetTest {
             School school = School.find(move.school());
             return school != null && school.lostMagic;
         });
-        assertEquals(118, defs.size(), "expected 118 move JSON files (46 starters + 46 pool moves + 3 full forms + 8 full-form spells + 15 item spells)");
+        assertEquals(118, defs.size(), "expected 118 move JSON files (46 starters + 46 pool moves + 3 full forms + 8 full-form spells + 15 item spells; Fire has three pool moves, Demon one since its partial Satan Soul spell went)");
         // Step 2.7: this sheet covers starters only; pool moves have their own wave targets.
         java.util.Set<String> starterIds = new java.util.HashSet<>();
         try (var files = Files.list(root.resolve("schools"))) {

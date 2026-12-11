@@ -1,0 +1,29 @@
+{
+  "title": "Fire Blast",
+  "school": "arcaneguilds:fire",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": { "type": "arcaneguilds:projectile", "speed": 1.8, "width": 0.8, "knockback": 0.5 },
+  "fx": {
+    "preset": "arcaneguilds:purple_rain",
+    "seal": "fire",
+    "tint": "#FF7A1E"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "Macao Conbolt",
+    "canon": false
+  }
+}

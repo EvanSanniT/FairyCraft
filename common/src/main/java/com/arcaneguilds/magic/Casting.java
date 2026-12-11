@@ -683,6 +683,12 @@ public final class Casting {
             swapItem(p, d);
             return;
         }
+        // Evan (Dec 11): movement forms have their own key (B), so magics with a full transformation on V
+        // (Animal Soul's Harpy, Beast Soul, Satan Soul) can still use theirs.
+        if (action.equals("travel")) {
+            if (d.hasChosen() && !TravelModes.use(p, d)) hint(p, "Your magic has no movement form yet.");
+            return;
+        }
         if (action.startsWith("release")) {
             if (hold != null && hold.move.charge()) commit(p, hold);
             return;
@@ -938,8 +944,11 @@ public final class Casting {
             endGuard(p, standing);
         }
 
-        if (!behavior.execute(new Context(p, d, m, t, time))) return;
+        var ctx = new Context(p, d, m, t, time);
+        if (!behavior.execute(ctx)) return;
         d.commit(m, time);
+        // Evan (Dec 11): Water Lock can't be cast again while its lock still holds someone.
+        if (ctx.cooldownUntil > 0) d.holdReady(m.id(), ctx.cooldownUntil);
         // Step 2.7: buffs on the caster ("self_effects"); a self move with no damage counts a mastery use per cast.
         String self = m.behavior().text("self_effects", "");
         if (!self.isEmpty()) applyEffects(p, self, m.id());
@@ -983,6 +992,8 @@ public final class Casting {
         final Tell t;
         final long time;
         final Vec3 a, dir;
+        /** A {@code cooldown_until_end} move stays on cooldown until this tick (0: its normal cooldown). */
+        long cooldownUntil;
 
         Context(ServerPlayer p, MagicData d, MoveDef m, Tell t, long time) {
             this.p = p;
@@ -1081,6 +1092,10 @@ public final class Casting {
             holds.computeIfAbsent(p, k -> new ArrayList<>())
                     .add(new Hold(m, target, interval, time, time + duration, resetImmunity, linkShare,
                             com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p)));
+            // Evan (Dec 11): Water Lock waits until its lock lets go, then 5 s more (cooldown_after_end_ticks).
+            if (m.behavior().flag("cooldown_until_end", false))
+                cooldownUntil = Math.max(cooldownUntil,
+                        time + duration + Math.max(0, m.behavior().integer("cooldown_after_end_ticks", 0)));
             if (pin) Casting.pin(target, time + duration, false, m);
             if (slowPlayer && target instanceof ServerPlayer)
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, slowAmp), p);

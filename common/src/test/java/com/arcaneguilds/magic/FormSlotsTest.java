@@ -20,7 +20,7 @@ class FormSlotsTest {
     @Test
     void eachMagicHasAtMostOneTransformationSlot() {
         var c = MagicKits.active();
-        assertEquals(2, FormSlots.transformationSlot(c, School.DEMON), "Satan Soul");
+        assertEquals(0, FormSlots.transformationSlot(c, School.DEMON), "Evan (Dec 11): no partial Satan Soul spell");
         assertEquals(2, FormSlots.transformationSlot(c, School.BEAST), "Lizardman, not Iron Bull");
         assertEquals(0, FormSlots.transformationSlot(c, School.FIRE));
         assertEquals(0, FormSlots.transformationSlot(c, School.ANIMAL_SOUL), "Cat and Penguin are attack forms");
@@ -46,7 +46,8 @@ class FormSlotsTest {
     @Test
     void theTransformationSlotCastsTheEquippedForm() {
         var demon = mage(School.DEMON);
-        assertEquals("arcaneguilds:satan_soul", Casting.slotDef(demon, 2).id());
+        // Evan (Dec 11): the partial Satan Soul spell is gone; Evil Explosion is Demon's second starter.
+        assertEquals("arcaneguilds:evil_explosion", Casting.slotDef(demon, 2).id());
         assertEquals("arcaneguilds:soul_extinctor", Casting.slotDef(demon, 1).id(), "Other slot untouched");
         var fire = mage(School.FIRE);
         assertTrue(Casting.slotDef(fire, 1) != null && Casting.slotDef(fire, 2) != null, "No-form magics unchanged");

@@ -624,6 +624,14 @@ public final class MagicData {
         regenAfter = now + 20;
     }
 
+    /**
+     * Keeps this move cooling down at least until {@code untilTick}. Evan (Dec 11): Water Lock can't be cast
+     * again while its lock still holds someone.
+     */
+    public void holdReady(String id, long untilTick) {
+        if (untilTick > readyAt(id)) moveReady.put(id, untilTick);
+    }
+
     /** The game time this move is ready again (0 when it has never been cast). */
     public long readyAt(String id) {
         return moveReady.getOrDefault(id, 0L);

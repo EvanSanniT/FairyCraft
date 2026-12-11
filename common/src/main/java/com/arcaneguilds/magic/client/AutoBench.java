@@ -244,7 +244,21 @@ final class AutoBench {
             LookScenes.formCrowd = true;
         }));
         // Step 2.19: every movement form's own look, side by side.
-        jobs.add(new Job("travel", "travel", () -> LookBench.show(LookScenes.Scene.TRAVEL, root.resolve("travel"))));
+        jobs.add(new Job("travel", "travel", () -> {
+            LookScenes.travelPage = 0;
+            LookBench.show(LookScenes.Scene.TRAVEL, root.resolve("travel"));
+        }));
+        // Dec 11: the movement forms every other school got, held forms then taps, one page each.
+        jobs.add(new Job("travel-held", "travel", () -> {
+            LookScenes.removeTravelers();
+            LookScenes.travelPage = 1;
+            LookBench.show(LookScenes.Scene.TRAVEL, root.resolve("travel-held"));
+        }));
+        jobs.add(new Job("travel-taps", "travel", () -> {
+            LookScenes.removeTravelers();
+            LookScenes.travelPage = 2;
+            LookBench.show(LookScenes.Scene.TRAVEL, root.resolve("travel-taps"));
+        }));
         jobs.add(new Job("shapes", "front", () -> LookBench.show(LookScenes.Scene.SHAPES, root.resolve("shapes"))));
         jobs.add(new Job("moves-side", "side", () -> LookBench.catalog(root.resolve("moves-side"))));
         // Every move again from 4 blocks, square to the flight path, to judge the L7 re-skins up close.
@@ -314,7 +328,7 @@ final class AutoBench {
             LookBench.keepHud = true;
             LookBench.show(LookScenes.Scene.HERO, root.resolve("hud"));
         }));
-        for (String moveId : new String[]{"arcaneguilds:beast_arm_iron_bull", "arcaneguilds:satan_soul"}) {
+        for (String moveId : new String[]{"arcaneguilds:beast_arm_iron_bull", "arcaneguilds:soul_extinctor"}) {
             var move = com.arcaneguilds.magic.MagicKits.def(moveId);
             String slug = moveId.substring(moveId.indexOf(':') + 1);
             String name = "hand-" + slug;
@@ -565,10 +579,10 @@ final class AutoBench {
         long benchNow = benchMc.level == null ? 0 : benchMc.level.getGameTime();
         ClientPayloads.setBenchDummyDps(164, 23f, variant.equals("ts") ? benchNow + 60 : 0);
         // Step 2.10: a rank-B, Prestige I Demon who learned Evil Explosion and Darkness Stream; full Satan Soul
-        // (V, no slot) has its own loadout. Partial Satan Soul stays a spell in slot 2.
+        // (V, no slot) has its own loadout. Evan (Dec 11): no partial Satan Soul spell; Soul Extinctor brings a short one.
         var formLoadouts = new net.minecraft.nbt.CompoundTag();
         if (variant.startsWith("f")) {
-            String satan = "arcaneguilds:satan_soul", extinctor = "arcaneguilds:soul_extinctor";
+            String extinctor = "arcaneguilds:soul_extinctor";
             String full = "arcaneguilds:satan_soul_full";
             String evil = "arcaneguilds:evil_explosion", stream = "arcaneguilds:darkness_stream";
             String spark = "arcaneguilds:evil_spark"; // step 2.11: comes with full Satan Soul
@@ -585,7 +599,7 @@ final class AutoBench {
             swap = true;
             var ft = new net.minecraft.nbt.CompoundTag();
             ft.put("active", strings(java.util.List.of(spark, blast, wave, grip)));
-            ft.put("choices", strings(java.util.List.of(spark, blast, wave, grip, extinctor, satan, evil, stream)));
+            ft.put("choices", strings(java.util.List.of(spark, blast, wave, grip, extinctor, evil, stream)));
             formLoadouts.put(full, ft);
             var formsTag = new net.minecraft.nbt.CompoundTag();
             formsTag.putString("equipped", full);

@@ -32,7 +32,10 @@ public class Step218Tests {
         var p = MagicTrainingTests.survivalPlayer(h);
         p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(x, 2, z))));
         p.setNoGravity(true);
-        PlayerStore.INSTANCE.magic(p).bind(s, 0);
+        var d = PlayerStore.INSTANCE.magic(p);
+        d.bind(s, 0);
+        // Movement forms open at Prestige II (Evan, Dec 11).
+        d.setProgress(1, 0, TravelModes.UNLOCK_PRESTIGE);
         Power.syncAttributes(p);
         ModNetwork.claim(p);
         lookAlongZ(p);
@@ -208,6 +211,74 @@ public class Step218Tests {
     }
 
     @GameTest(template = "empty", batch = "step218")
+    public static void everyNewSchoolUsesItsMovementForm(GameTestHelper h) {
+        // Evan (Dec 11): every school gets a movement form; these 13 are new. Held forms come up, taps move the mage.
+        School[] schools = {School.EARTH, School.SWORD_MAGIC, School.GUNS_MAGIC, School.CARD_MAGIC,
+                School.CELESTIAL_SPIRIT, School.EDOLAS_STAVES, School.GRAVITY_SWORD, School.HEAVENLY_BODY,
+                School.SCRIPT_MAGIC, School.SEITH_MAGIC, School.SENSORY_LINK, School.SOLID_SCRIPT, School.BEAST};
+        var mages = new java.util.ArrayList<net.minecraft.server.level.ServerPlayer>();
+        for (int i = 0; i < schools.length; i++) {
+            var p = mage(h, schools[i], i % 5, 0);
+            p.teleportTo(p.getX(), p.getY(), h.absolutePos(new BlockPos(0, 2, 4)).getZ() + 0.5);
+            Vec3 start = p.position();
+            var m = TravelModes.modeFor(schools[i].id);
+            h.assertTrue(m != null, schools[i].id + " has a movement form");
+            Casting.input(p, "travel");
+            boolean moved = p.position().distanceTo(start) > 0.5 || p.getDeltaMovement().horizontalDistance() > 0.3;
+            h.assertTrue(m.kind().held() ? TravelModes.activeMode(p) == m : moved,
+                    m.title() + (m.kind().held() ? " comes up" : " moves the mage"));
+            h.assertTrue(PlayerStore.INSTANCE.magic(p).mana() < 100f, m.title() + " costs Mana");
+            mages.add(p);
+        }
+        mages.forEach(Casting::clear);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step218", timeoutTicks = 60)
+    public static void movementFormsHaveTheirOwnEffects(GameTestHelper h) {
+        // Evan (Dec 11): each movement form has its own special effect. Earth Slide gives stone skin.
+        var earth = mage(h, School.EARTH, 1, 2);
+        Casting.input(earth, "travel");
+        h.runAfterDelay(22, () -> {
+            h.assertTrue(earth.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE), "Earth Slide gives Resistance");
+            Casting.clear(earth);
+            h.assertFalse(earth.hasEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE), "and takes it away after");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step218")
+    public static void movementFormsWaitForPrestigeTwo(GameTestHelper h) {
+        var p = mage(h, School.FIRE, 2, 0);
+        PlayerStore.INSTANCE.magic(p).setProgress(1, 0, TravelModes.UNLOCK_PRESTIGE - 1);
+        Casting.input(p, "exit");
+        h.assertTrue(p.getDeltaMovement().lengthSqr() < 1e-6 && PlayerStore.INSTANCE.magic(p).mana() == 100f,
+                "No movement form before Prestige II");
+        Casting.clear(p);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step218")
+    public static void fireThrustPushesTheMageForward(GameTestHelper h) {
+        // Evan (Dec 11): Fire's movement form is a small thrust: a push through the air, not a teleport.
+        var fire = mage(h, School.FIRE, 2, 0);
+        fire.teleportTo(fire.getX(), fire.getY(), h.absolutePos(new BlockPos(2, 2, 0)).getZ() + 0.5);
+        Vec3 start = fire.position();
+        Casting.input(fire, "exit");
+        Vec3 v = fire.getDeltaMovement();
+        h.assertTrue(fire.position().distanceTo(start) < 1e-6, "Fire Thrust pushes; it never teleports");
+        h.assertTrue(v.z > 0.4 && Math.abs(v.x) < 0.05 && v.y > 0.2,
+                "Fire Thrust throws the mage forward and a little up, got " + v);
+        h.assertTrue(PlayerStore.INSTANCE.magic(fire).mana() == 94f, "A thrust costs 6 Mana");
+        h.assertTrue(TravelModes.activeMode(fire) == null, "A thrust is a tap, not a held form");
+        fire.setDeltaMovement(Vec3.ZERO);
+        Casting.input(fire, "exit");
+        h.assertTrue(fire.getDeltaMovement().lengthSqr() < 1e-6, "Fire Thrust has a short cooldown");
+        Casting.clear(fire);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step218")
     public static void teleportBlinksAndLightningTravelsAtOnce(GameTestHelper h) {
         // Teleport blinks where you look: straight up from above the test box, so its full 8 blocks fit.
         var tp = mage(h, School.TELEPORT, 1, 0);
@@ -270,7 +341,7 @@ public class Step218Tests {
         var bird = mage(h, School.ANIMAL_SOUL, 5, 0);
         Casting.input(wind, "exit");
         Casting.input(titan, "exit");
-        Casting.input(bird, "exit");
+        Casting.input(bird, "travel"); // B: V would take the Harpy full form at Prestige II
         h.assertTrue(wind.hasEffect(MobEffects.SLOW_FALLING) && wind.hasEffect(MobEffects.JUMP), "Wind Ride lifts and floats");
         h.assertTrue(wind.getEffect(MobEffects.JUMP).getAmplifier() >= 1,
                 "The wind carries you: Jump Boost II from Level 1 (Evan, Dec 11)");

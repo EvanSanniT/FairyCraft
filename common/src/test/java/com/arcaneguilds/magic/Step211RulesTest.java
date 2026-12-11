@@ -21,7 +21,7 @@ import java.util.List;
 class Step211RulesTest {
     static final String SATAN_FULL = "arcaneguilds:satan_soul_full", BEAST_FULL = "arcaneguilds:beast_soul_full",
             SPARK = "arcaneguilds:evil_spark", RAMPAGE = "arcaneguilds:beast_soul_rampage",
-            EXTINCTOR = "arcaneguilds:soul_extinctor", SATAN = "arcaneguilds:satan_soul";
+            EXTINCTOR = "arcaneguilds:soul_extinctor", EVIL = "arcaneguilds:evil_explosion";
 
     private static MagicData mage(School s, int level, int prestige) {
         var d = new MagicData();
@@ -49,7 +49,7 @@ class Step211RulesTest {
         var d = mage(School.DEMON, 20, 1);
         assertTrue(LoadoutRules.known(c, d).contains(c.move(SPARK)), "Known once Satan Soul can be equipped");
         assertFalse(LoadoutRules.known(c, d).contains(c.move(RAMPAGE)), "Not another magic's spell");
-        assertEquals(List.of(EXTINCTOR, SATAN), ids(LoadoutRules.active(c, d)), "Never in the normal bar");
+        assertEquals(List.of(EXTINCTOR, EVIL), ids(LoadoutRules.active(c, d)), "Never in the normal bar");
         assertNotNull(LoadoutRules.problem(c, d, List.of(SPARK, EXTINCTOR)), "Can't be slotted outside the form");
         assertEquals(SPARK, LoadoutRules.activeInForm(c, d, c.move(SATAN_FULL)).getFirst().id(),
                 "First on the bar in full Satan Soul");

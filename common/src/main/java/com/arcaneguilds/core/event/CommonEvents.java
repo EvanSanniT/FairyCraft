@@ -21,6 +21,8 @@ public final class CommonEvents {
         ModNetwork.sendCatalog(p);
         // Step 2.17: auto stats follow the current curve, so mages saved before 2.17 get their base points.
         com.arcaneguilds.magic.progress.Stats.recompute(p);
+        com.arcaneguilds.magic.LoadoutRules.keepCarriedMoves(com.arcaneguilds.magic.MagicKits.active(),
+                PlayerStore.INSTANCE.magic(p));
         Power.syncAttributes(p);
         ModNetwork.sync(p);
         ModNetwork.broadcastRank(p, false);
