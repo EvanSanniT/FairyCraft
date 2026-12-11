@@ -67,7 +67,8 @@ class Step28RulesTest {
     @Test
     void roleEdgesStaySmallSoEveryMageCanHoldTheirOwn() {
         assertTrue(MagicRole.ATTACK_BONUS <= 1.10f + 1e-6);
-        assertTrue(MagicRole.TANK_TAKEN >= 0.90f - 1e-6);
+        // Evan (Dec 11): tanks need strong defense; their edge is the one bigger than about 10%.
+        assertTrue(MagicRole.TANK_TAKEN >= 0.75f - 1e-6);
         assertTrue(MagicRole.SPEED_BONUS <= 0.10 + 1e-9);
         assertTrue(MagicRole.CONTROL_SLOW_TICKS <= 20);
         assertTrue(MagicRole.SUPPORT_REGEN <= 1.25f + 1e-6);

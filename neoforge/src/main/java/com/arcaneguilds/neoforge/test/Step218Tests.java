@@ -120,10 +120,13 @@ public class Step218Tests {
                 "Level 1 Giant is +10% speed: " + walk + " -> " + giant);
         h.assertTrue(Math.abs(TravelModes.giantPower(p) - (1 + TravelModes.GIANT_POWER_START)) < 1e-4,
                 "Level 1 Giant hits 10% harder: " + TravelModes.giantPower(p));
-        h.assertTrue(p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= TravelModes.GIANT_STEADY_START - 1e-6,
+        // Titan is a tank, so it keeps the tank's own steadiness (Evan, Dec 11) under the Giant's.
+        double tank = com.arcaneguilds.magic.kit.MagicRole.TANK_STEADY;
+        h.assertTrue(p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= tank + TravelModes.GIANT_STEADY_START - 1e-6,
                 "Giant shrugs off knockback");
         Casting.input(p, "exit");
-        h.assertTrue(TravelModes.giantPower(p) == 1f && p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) < 1e-6,
+        h.assertTrue(TravelModes.giantPower(p) == 1f
+                        && Math.abs(p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) - tank) < 1e-6,
                 "Letting go ends the bonus");
         Casting.clear(p);
         h.succeed();

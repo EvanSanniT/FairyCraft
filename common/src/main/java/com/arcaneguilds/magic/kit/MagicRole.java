@@ -7,14 +7,15 @@ import com.arcaneguilds.magic.progress.Stat;
 
 /**
  * Step 2.8: what each magic leans towards in a fight (Evan, Dec 9). Every mage can still win a duel: the
- * starter damage band is the same for all roles, and each role's edge is small (about 10%).
+ * starter damage band is the same for all roles, and each role's edge is small (about 10%), except the tank's:
+ * Evan (Dec 11) wants tanks to have strong defense, so they take 25% less damage and 30% less knockback.
  * School JSON: {@code "role": "attacker" | "tank" | "speed" | "control" | "support"}.
  */
 public enum MagicRole {
     NONE("None", 0xB0B0B0, "", Set.of()),
     ATTACKER("Attacker", 0xE0533A, "Hits harder: spells deal 10% more damage.",
             Set.of(Stat.MAGIC_POWER, Stat.STRENGTH)),
-    TANK("Tank", 0x8A6E4B, "Hard to bring down: takes 10% less damage.",
+    TANK("Tank", 0x8A6E4B, "Hard to bring down: takes 25% less damage and 30% less knockback.",
             Set.of(Stat.HEALTH, Stat.DEFENSE)),
     SPEED("Speed", 0xF2B233, "Fast on their feet: moves 10% faster.",
             Set.of(Stat.SPEED)),
@@ -25,8 +26,10 @@ public enum MagicRole {
 
     /** Attacker spell damage bonus. */
     public static final float ATTACK_BONUS = 1.10f;
-    /** Tank damage taken. */
-    public static final float TANK_TAKEN = 0.90f;
+    /** Tank damage taken (Evan, Dec 11: tanks need strong defense; was 0.90). */
+    public static final float TANK_TAKEN = 0.75f;
+    /** Tank knockback resistance (added to the attribute). */
+    public static final double TANK_STEADY = 0.30;
     /** Speed role movement bonus (added to the Speed stat bonus). */
     public static final double SPEED_BONUS = 0.10;
     /** Control: Slowness I on every spell hit, in ticks. */

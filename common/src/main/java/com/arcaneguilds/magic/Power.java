@@ -32,6 +32,7 @@ public final class Power {
 
     public static final ResourceLocation MAGE_HEALTH_ID = ArcaneGuilds.id("mage_max_health");
     public static final ResourceLocation MAGE_SPEED_ID = ArcaneGuilds.id("mage_speed");
+    public static final ResourceLocation MAGE_STEADY_ID = ArcaneGuilds.id("mage_tank_steady");
     public static final TagKey<EntityType<?>> BOSSES =
             TagKey.create(Registries.ENTITY_TYPE, ArcaneGuilds.id("bosses"));
 
@@ -129,6 +130,16 @@ public final class Power {
                 speedAttr.removeModifier(MAGE_SPEED_ID);
             }
         }
+        // Evan (Dec 11): tanks need strong defense, so they also shrug off part of every knockback.
+        AttributeInstance steadyAttr = player.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+        if (steadyAttr != null) {
+            boolean tank = chosen && MagicKits.role(data) == com.arcaneguilds.magic.kit.MagicRole.TANK;
+            boolean has = steadyAttr.getModifier(MAGE_STEADY_ID) != null;
+            if (tank && !has)
+                steadyAttr.addPermanentModifier(new AttributeModifier(MAGE_STEADY_ID,
+                        com.arcaneguilds.magic.kit.MagicRole.TANK_STEADY, AttributeModifier.Operation.ADD_VALUE));
+            else if (!tank && has) steadyAttr.removeModifier(MAGE_STEADY_ID);
+        }
     }
 
     public static void syncAll(MinecraftServer server) {
@@ -169,7 +180,7 @@ public final class Power {
                             || source.is(DamageTypes.INDIRECT_MAGIC))) {
                 double reduction = Stats.defenseReduction(mage);
                 if (reduction > 0.0) amount *= (float) Math.max(0.0, 1.0 - reduction);
-                // Step 2.8: Tank magics take 10% less damage.
+                // Step 2.8: Tank magics take less damage (25% since Evan, Dec 11: tanks need strong defense).
                 if (MagicKits.role(PlayerStore.INSTANCE.magic(mage)) == com.arcaneguilds.magic.kit.MagicRole.TANK)
                     amount *= com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN;
             }

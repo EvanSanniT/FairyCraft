@@ -19,8 +19,8 @@
   },
   "stat_weights": {
     "strength": 0.25,
-    "health": 0.3,
-    "defense": 0.2,
+    "health": 0.25,
+    "defense": 0.25,
     "ethernano": 0.1,
     "magic_power": 0.05,
     "focus": 0.05,

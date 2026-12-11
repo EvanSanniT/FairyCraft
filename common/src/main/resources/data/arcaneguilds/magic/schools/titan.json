@@ -15,9 +15,9 @@
     "arcaneguilds:giant_grip": "arcaneguilds:giant_stomp"
   },
   "stat_weights": {
-    "strength": 0.3,
-    "health": 0.35,
-    "defense": 0.15,
+    "strength": 0.25,
+    "health": 0.3,
+    "defense": 0.25,
     "ethernano": 0.05,
     "magic_power": 0.05,
     "focus": 0.05,
