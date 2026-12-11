@@ -92,26 +92,49 @@ final class TravelFx {
         }
     }
 
-    private static final Map<String, Voice> VOICES = Map.of(
-            "run", new Voice("entity.breeze.wind_burst@1.7*.45+entity.player.attack.sweep@1.8*.4",
-                    "entity.player.attack.sweep@2.0*.12", 7, "entity.breeze.inhale@1.8*.3"),
-            "ice", new Voice("block.glass.place@1.4*.6+block.amethyst_cluster.place@1.3*.6",
-                    "block.glass.step@1.5*.35+block.powder_snow.step@1.4*.2", 9, "block.glass.break@1.4*.35"),
-            "ride", new Voice("entity.breeze.wind_burst@1.2*.55+entity.breeze.inhale@1.3*.3",
-                    "entity.phantom.flap@1.8*.15", 10, "entity.breeze.inhale@1.0*.3"),
-            "surf", new Voice("entity.player.splash@1.2*.6+ambient.underwater.exit@1.4*.4",
-                    "entity.generic.swim@1.3*.3", 8, "entity.generic.splash@1.5*.3"),
-            "giant", new Voice("block.respawn_anchor.charge@0.7*.5+entity.ravager.roar@1.3*.35+block.anvil.land@0.6*.3",
+    private static final Map<String, Voice> VOICES = Map.ofEntries(
+            // Dec 11: the movement forms every other school got (Evan approved all 13).
+            Map.entry("earth_slide", new Voice("block.stone.break@0.8*.5+block.gravel.place@0.9*.4",
+                    "block.gravel.step@0.9*.35", 8, "block.stone.place@0.8*.4")),
+            Map.entry("flight_armor", new Voice("item.armor.equip_iron@1.3*.6+entity.breeze.wind_burst@1.6*.3",
+                    "entity.player.attack.sweep@1.9*.12", 7, "item.armor.equip_iron@1.0*.4")),
+            Map.entry("card", new Voice("item.book.page_turn@0.8*.8+entity.breeze.inhale@1.5*.25",
+                    "item.book.page_turn@1.4*.2", 12, "item.book.page_turn@0.6*.6")),
+            Map.entry("low_gravity", new Voice("block.respawn_anchor.charge@1.6*.4+block.beacon.activate@1.8*.3",
+                    "block.amethyst_block.chime@0.7*.25", 14, "block.respawn_anchor.deplete@1.6*.4")),
+            Map.entry("meteor", new Voice("entity.firework_rocket.launch@0.8*.6+block.beacon.power_select@1.6*.4",
+                    "entity.firework_rocket.blast_far@1.4*.12", 8, "block.beacon.deactivate@1.6*.4")),
+            Map.entry("ecriture_wings", new Voice("block.enchantment_table.use@0.8*.6+entity.phantom.flap@1.1*.5",
+                    "entity.phantom.flap@1.4*.25", 12, "block.enchantment_table.use@0.6*.4")),
+            Map.entry("dolls", new Voice("entity.allay.ambient_with_item@0.7*.5+entity.vex.ambient@0.9*.3",
+                    "entity.allay.item_thrown@0.8*.2", 14, "entity.vex.death@1.2*.3")),
+            Map.entry("run", new Voice("entity.breeze.wind_burst@1.7*.45+entity.player.attack.sweep@1.8*.4",
+                    "entity.player.attack.sweep@2.0*.12", 7, "entity.breeze.inhale@1.8*.3")),
+            Map.entry("ice", new Voice("block.glass.place@1.4*.6+block.amethyst_cluster.place@1.3*.6",
+                    "block.glass.step@1.5*.35+block.powder_snow.step@1.4*.2", 9, "block.glass.break@1.4*.35")),
+            Map.entry("ride", new Voice("entity.breeze.wind_burst@1.2*.55+entity.breeze.inhale@1.3*.3",
+                    "entity.phantom.flap@1.8*.15", 10, "entity.breeze.inhale@1.0*.3")),
+            Map.entry("surf", new Voice("entity.player.splash@1.2*.6+ambient.underwater.exit@1.4*.4",
+                    "entity.generic.swim@1.3*.3", 8, "entity.generic.splash@1.5*.3")),
+            Map.entry("giant", new Voice("block.respawn_anchor.charge@0.7*.5+entity.ravager.roar@1.3*.35+block.anvil.land@0.6*.3",
                     "entity.ravager.step@0.8*.6+block.stone.break@0.6*.3", STRIDE_TICKS,
-                    "block.respawn_anchor.deplete@0.9*.5"),
-            "glide", new Voice("entity.phantom.flap@1.2*.7+entity.breeze.wind_burst@1.6*.3",
-                    "entity.phantom.flap@1.5*.3", 12, "entity.phantom.flap@0.9*.4"));
+                    "block.respawn_anchor.deplete@0.9*.5")),
+            Map.entry("glide", new Voice("entity.phantom.flap@1.2*.7+entity.breeze.wind_burst@1.6*.3",
+                    "entity.phantom.flap@1.5*.3", 12, "entity.phantom.flap@0.9*.4")));
     private static final List<SoundStacks.Layer> BLINK_OUT = SoundStacks.parse("entity.enderman.teleport@1.6*.45"),
             BLINK_IN = SoundStacks.parse("entity.shulker.teleport@1.4*.5+block.amethyst_block.chime@1.5*.7"),
             BOLT_OUT = SoundStacks.parse("entity.creeper.primed@2.0*.25"),
             BOLT_IN = SoundStacks.parse("entity.lightning_bolt.impact@1.5*.55+block.respawn_anchor.deplete@2.0*.35"),
             THRUST_OUT = SoundStacks.parse("entity.blaze.shoot@1.1*.55+item.firecharge.use@1.3*.45"),
             THRUST_IN = SoundStacks.parse("block.fire.extinguish@1.8*.15");
+    /** Dec 11: the push-style taps and Star Step, one sound each where they set off. */
+    private static final Map<String, List<SoundStacks.Layer>> TAP_OUT = Map.of(
+            "recoil", SoundStacks.parse("entity.generic.explode@1.8*.35+block.piston.extend@1.4*.4"),
+            "star", SoundStacks.parse("block.amethyst_block.chime@1.6*.8+entity.illusioner.mirror_move@1.5*.4"),
+            "vault", SoundStacks.parse("entity.player.attack.knockback@0.8*.5+block.bamboo.break@1.2*.4"),
+            "link", SoundStacks.parse("block.chain.place@1.4*.6+entity.allay.item_thrown@1.3*.3"),
+            "script_dash", SoundStacks.parse("item.book.page_turn@1.6*.8+entity.player.attack.sweep@1.6*.3"),
+            "leap", SoundStacks.parse("entity.ravager.attack@1.4*.35+entity.goat.long_jump@1.0*.6"));
 
     private static void voice(List<SoundStacks.Layer> layers, Entity owner) {
         if (owner != null && !layers.isEmpty()) SoundStacks.play(layers, owner.position());
@@ -151,6 +174,11 @@ final class TravelFx {
         long now = level.getGameTime();
         taps.add(new Tap(kind, from, to, now - ageOffset, now * 31 + (long) (from.x * 7 + from.z * 13)));
         if (ageOffset == 0) {
+            var out = TAP_OUT.get(kind);
+            if (out != null) {
+                SoundStacks.play(out, from);
+                return;
+            }
             boolean bolt = kind.equals("bolt"), thrust = kind.equals("thrust");
             SoundStacks.play(thrust ? THRUST_OUT : bolt ? BOLT_OUT : BLINK_OUT, from);
             SoundStacks.play(thrust ? THRUST_IN : bolt ? BOLT_IN : BLINK_IN, to);
@@ -174,7 +202,7 @@ final class TravelFx {
         }
         long now = level.getGameTime();
         taps.removeIf(t -> now - t.start > (t.kind.equals("bolt") ? BOLT_TICKS + CRACKLE_TICKS
-                : t.kind.equals("thrust") ? THRUST_TICKS : BLINK_TICKS));
+                : t.kind.equals("thrust") || JETS.containsKey(t.kind) ? THRUST_TICKS : BLINK_TICKS));
         for (Iterator<Map.Entry<Integer, Look>> it = looks.entrySet().iterator(); it.hasNext(); ) {
             var e = it.next();
             Entity owner = level.getEntity(e.getKey());
@@ -268,6 +296,13 @@ final class TravelFx {
                 case "giant" -> giant(canvas, l, camera, now, age, s, low);
                 // The bird's wings draw on the body (PlayerFormLayer); here only the feathers it sheds.
                 case "glide" -> feathers(canvas, age, moving, low);
+                case "earth_slide" -> earthSlide(canvas, age, moving, low);
+                case "flight_armor" -> flightArmor(canvas, age, moving, low);
+                case "card" -> cardRide(canvas, age, moving, low);
+                case "low_gravity" -> lowGravity(canvas, age, low);
+                case "meteor" -> meteor(canvas, age, moving, low);
+                case "ecriture_wings" -> ecritureWings(canvas, age, moving, low);
+                case "dolls" -> dolls(canvas, age, low);
                 default -> {}
             }
         }
@@ -277,7 +312,9 @@ final class TravelFx {
             double age = now - t.start;
             if (t.kind.equals("bolt")) bolt(canvas, t, camera, age);
             else if (t.kind.equals("thrust")) thrust(canvas, t, camera, age);
-            else blink(canvas, t, camera, age);
+            else if (JETS.containsKey(t.kind)) jet(canvas, t, camera, age, JETS.get(t.kind));
+            else if (t.kind.equals("star")) blink(canvas, t, camera, age, Materials.CELESTIAL);
+            else blink(canvas, t, camera, age, Materials.TELEPORT);
         }
     }
 
@@ -287,6 +324,13 @@ final class TravelFx {
             case "ride" -> Materials.WIND.lit();
             case "surf" -> Materials.WATER.lit();
             case "giant" -> Materials.TITAN.lit();
+            case "earth_slide" -> Materials.EARTH.lit();
+            case "flight_armor" -> Materials.STEEL.lit();
+            case "card" -> Materials.CARD.lit();
+            case "low_gravity" -> Materials.GRAVITY.lit();
+            case "meteor" -> Materials.CELESTIAL.lit();
+            case "ecriture_wings" -> Materials.RUNE.lit();
+            case "dolls" -> Materials.SEITH.lit();
             default -> Materials.HIGH_SPEED.lit();
         };
     }
@@ -723,8 +767,7 @@ final class TravelFx {
     }
 
     /** Teleport: Blink: motes are pulled in where the mage stood; ripples and a burst of motes where they land. */
-    private static void blink(FxCanvas c, Tap t, Vec3 camera, double age) {
-        Material m = Materials.TELEPORT;
+    private static void blink(FxCanvas c, Tap t, Vec3 camera, double age, Material m) {
         boolean low = LedgerEffects.low();
         double u = Math.clamp(age / BLINK_TICKS, 0, 1);
         float fade = (float) (1 - u);
@@ -841,6 +884,214 @@ final class TravelFx {
             POSE.origin(a.x + d.x * k, y, a.z + d.z * k).scale(w);
             MeshFx.glow(BALL, POSE, Materials.argb(fade * .8f, i % 3 == 0 ? FIRE_DARK : i % 2 == 0 ? FIRE_CORE : FIRE_LIT),
                     c.glow());
+        }
+    }
+
+    // ---- Dec 11: the other schools' movement forms (Evan approved all 13) ----
+
+    /** A push-style tap's palette and the accent drawn where it sets off. */
+    private record Jet(int core, int lit, int dark, Material mat, String accent) {}
+
+    private static final Map<String, Jet> JETS = Map.of(
+            "recoil", new Jet(0xFFF7D6, 0xFFCF7A, 0x5A4A3A, Materials.GUN, "muzzle"),
+            "vault", new Jet(0xF2F3F4, 0x9B59B6, 0x3D4652, Materials.EDOLAS, "staff"),
+            "link", new Jet(0xE8FFFF, 0x16A085, 0x0B5345, Materials.SENSORY_TEAL, "chain"),
+            "script_dash", new Jet(0xFFFFFF, 0x5DADE2, 0x1B2631, Materials.SCRIPT_BLUE, "letters"),
+            "leap", new Jet(0xFFE8C4, 0xD9A066, 0x6B4A2A, Materials.BEAST_SOUL, "claws"));
+
+    /** Recoil Jump, Staff Vault, Link Dash, Solid Script: Dash and Beast Leap: a burst and a trail, each its own. */
+    private static void jet(FxCanvas c, Tap t, Vec3 camera, double age, Jet j) {
+        boolean low = LedgerEffects.low();
+        double u = Math.clamp(age / THRUST_TICKS, 0, 1);
+        float fade = (float) (1 - u);
+        Vec3 a = t.from.subtract(camera), b = t.to.subtract(camera);
+        Vec3 d = new Vec3(b.x - a.x, 0, b.z - a.z);
+        if (d.lengthSqr() < 1e-6) return;
+        Vec3 dir = d.normalize(), side = new Vec3(-dir.z, 0, dir.x);
+        Impacts.ring(a.x, a.y + .03, a.z, Impacts.ringRadius(age, 1.1), .14, j.lit, Impacts.ringAlpha(age), c.glow());
+        int puffs = low ? 3 : 7;
+        for (int k = 0; k < puffs; k++) {
+            double h = MoveShapes.hash(t.seed + k, 71), sd = MoveShapes.hash(t.seed + k, 72) - .5;
+            double tt = Math.clamp(u * 1.5 - h * .3, 0, 1);
+            if (tt <= 0 || tt >= 1) continue;
+            double back = .2 + 1.2 * tt;
+            POSE.origin(a.x - dir.x * back + side.x * sd * tt, a.y + .2 + .4 * tt * h, a.z - dir.z * back + side.z * sd * tt)
+                    .scale((.12 + .22 * tt) * (1 - .4 * tt));
+            MeshFx.glow(BALL, POSE, Materials.argb((float) (1 - tt) * .8f, tt < .3 ? j.core : j.lit), c.glow());
+        }
+        double head = Math.min(1, u * 2.2), tail = Math.max(0, u * 1.6 - .5), len = d.length();
+        int beads = low ? 5 : 10;
+        for (int i = 0; i < beads && head - tail > .02; i++) {
+            double k = tail + (head - tail) * i / (beads - 1.0);
+            double y = a.y + .7 + .6 * Math.sin(Math.PI * k) * Math.min(1, len / 4);
+            Vec3 at = new Vec3(a.x + d.x * k, y, a.z + d.z * k);
+            switch (j.accent) {
+                case "chain" -> {
+                    POSE.origin(at.x, at.y, at.z).aim(dir.x, 0, dir.z).scale(.12 * fade).roll(i % 2 == 0 ? 0 : Math.PI / 2);
+                    MeshFx.glow(THIN_RING, POSE, Materials.argb(fade, i % 2 == 0 ? j.lit : j.core), c.glow());
+                }
+                case "letters" -> {
+                    if (i % 2 == 1) continue;
+                    POSE.origin(at.x, at.y, at.z).aim(dir.x, 0, dir.z).scale(.22 * fade, .3 * fade, .04);
+                    cel(SLAB, j.mat, fade * .9f, c);
+                }
+                default -> {
+                    POSE.origin(at.x, at.y, at.z).scale(.1 * fade + .02);
+                    MeshFx.glow(BALL, POSE, Materials.argb(fade * .8f, i % 3 == 0 ? j.dark : j.lit), c.glow());
+                }
+            }
+        }
+        // Each one's own mark where it set off.
+        switch (j.accent) {
+            case "muzzle" -> {
+                POSE.origin(a.x + dir.x * -.6, a.y + .15, a.z + dir.z * -.6).scale(.45 * fade);
+                MeshFx.glow(BALL, POSE, Materials.argb(fade, j.core), c.glow());
+            }
+            case "staff" -> {
+                if (u < .6) {
+                    set(A, new Vec3(a.x + dir.x * .3, a.y, a.z + dir.z * .3));
+                    set(B, new Vec3(a.x + d.x * .4, a.y + 1.6, a.z + d.z * .4));
+                    glowSlab(A, B, .07, .07, Materials.argb(fade, j.lit), c);
+                }
+            }
+            case "claws" -> {
+                for (int k = -1; k <= 1; k++) {
+                    set(A, a.add(side.scale(k * .25 - .3)).add(0, .02, 0).add(dir.scale(-.2)));
+                    set(B, a.add(side.scale(k * .25 + .3)).add(0, .02, 0).add(dir.scale(.7)));
+                    glowSlab(A, B, .06, .02, Materials.argb(fade * .9f, k == 0 ? j.core : j.lit), c);
+                }
+            }
+            default -> {}
+        }
+    }
+
+    /** Earth Slide: riding a slab of rock, pebbles kicked up behind. */
+    private static void earthSlide(FxCanvas c, double age, double moving, boolean low) {
+        double bob = .03 * Math.sin(age * .3);
+        double[] p0 = new double[3], p1 = new double[3], p2 = new double[3], p3 = new double[3];
+        FR.at(-.55, .08 + bob, -.7, p0);
+        FR.at(.55, .08 + bob, -.7, p1);
+        FR.at(.6, .14 + bob, .75, p2);
+        FR.at(-.6, .14 + bob, .75, p3);
+        plate(p0, p1, p2, p3, Materials.EARTH, 1f, true, c);
+        FR.at(-.5, .0 + bob, -.65, p0);
+        FR.at(.5, .0 + bob, -.65, p1);
+        FR.at(.55, .04 + bob, .7, p2);
+        FR.at(-.55, .04 + bob, .7, p3);
+        plate(p0, p1, p2, p3, Materials.EARTH, .9f, false, c);
+        if (moving < .05) return;
+        int n = low ? 3 : 6;
+        for (int k = 0; k < n; k++) {
+            double t = frac(age / 12.0 + MoveShapes.hash(k, 81));
+            FR.at((MoveShapes.hash(k, 82) - .5) * 1.1, .1 + .7 * t - .9 * t * t, -.8 - 1.2 * t, A);
+            POSE.origin(A[0], A[1], A[2]).scale(.06 * FR.u[1]).roll(age * .3 + k);
+            cel(SLAB, Materials.EARTH, (float) ((1 - t) * moving), c);
+        }
+    }
+
+    /** Requip: Flight Armor: light steel fins at the ankles and long speed streaks. */
+    private static void flightArmor(FxCanvas c, double age, double moving, boolean low) {
+        for (int side = -1; side <= 1; side += 2) {
+            FR.at(side * .18, .2, -.1, A);
+            FR.at(side * .42, .45, -.55, B);
+            glowSlab(A, B, .12, .03, Materials.argb(.9f, Materials.STEEL.lit()), c);
+        }
+        if (moving < .05) return;
+        int n = low ? 3 : 6;
+        for (int k = 0; k < n; k++) {
+            double t = frac(age / 8.0 + k / (double) n);
+            double x = (MoveShapes.hash(k, 91) - .5) * 1.2, y = .3 + 1.4 * MoveShapes.hash(k, 92);
+            FR.at(x, y, -.3 - 2.2 * t, A);
+            FR.at(x, y, -.9 - 2.2 * t, B);
+            glowSlab(A, B, .04, .04, Materials.argb((float) ((1 - t) * .7 * moving), 0xF4F7FB), c);
+        }
+    }
+
+    /** Card Glide: standing on a big glowing card that sways. */
+    private static void cardRide(FxCanvas c, double age, double moving, boolean low) {
+        double tilt = .06 * Math.sin(age * .2), y = .12 + .05 * Math.sin(age * .15);
+        double[] p0 = new double[3], p1 = new double[3], p2 = new double[3], p3 = new double[3];
+        FR.at(-.45, y - tilt, -.7, p0);
+        FR.at(.45, y + tilt, -.7, p1);
+        FR.at(.45, y + tilt, .7, p2);
+        FR.at(-.45, y - tilt, .7, p3);
+        plate(p0, p1, p2, p3, Materials.CARD, 1f, true, c);
+        FR.at(0, y + .02, 0, A);
+        POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).scale(.28 * FR.u[1]);
+        MeshFx.glow(RING, POSE, Materials.argb(.8f, Materials.CARD.glow()), c.glow());
+        if (moving < .05 || low) return;
+        for (int k = 0; k < 4; k++) {
+            double t = frac(age / 16.0 + k * .25);
+            FR.at((k % 2 == 0 ? -.5 : .5), y, -.8 - 1.4 * t, A);
+            POSE.origin(A[0], A[1], A[2]).scale(.05 * FR.u[1]);
+            MeshFx.glow(BALL, POSE, Materials.argb((float) (1 - t), 0xFFE9A6), c.glow());
+        }
+    }
+
+    /** Low Gravity: purple rings drifting up around the mage, motes floating loose. */
+    private static void lowGravity(FxCanvas c, double age, boolean low) {
+        int rings = low ? 2 : 3;
+        for (int k = 0; k < rings; k++) {
+            double t = frac(age / 40.0 + k / (double) rings);
+            FR.at(0, .1 + 2.0 * t, 0, A);
+            POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).scale((.7 - .2 * t) * FR.u[1]);
+            MeshFx.glow(RING, POSE, Materials.argb((float) Math.sin(Math.PI * t) * .7f, Materials.GRAVITY.lit()), c.glow());
+        }
+        int motes = low ? 4 : 9;
+        for (int k = 0; k < motes; k++) {
+            double ang = k * 2.4 + age * .03, r = .6 + .3 * MoveShapes.hash(k, 101);
+            double h = frac(age / 60.0 + MoveShapes.hash(k, 102)) * 2.2;
+            FR.at(Math.cos(ang) * r, h, Math.sin(ang) * r, A);
+            POSE.origin(A[0], A[1], A[2]).scale(.05 * FR.u[1]);
+            MeshFx.glow(BALL, POSE, Materials.argb(.8f, Materials.GRAVITY.glow()), c.glow());
+        }
+    }
+
+    /** Heavenly Body: Meteor: a bright star-shell around the body and a long golden tail. */
+    private static void meteor(FxCanvas c, double age, double moving, boolean low) {
+        FR.at(0, 1.0, 0, A);
+        POSE.origin(A[0], A[1], A[2]).scale((.95 + .05 * Math.sin(age * .5)) * FR.u[1], 1.25 * FR.u[1], .95 * FR.u[1]);
+        MeshFx.glow(BALL, POSE, Materials.argb(.22f + .1f * (float) moving, Materials.CELESTIAL.lit()), c.glow());
+        int n = low ? 5 : 10;
+        for (int k = 0; k < n; k++) {
+            double t = k / (double) n;
+            FR.at(.08 * Math.sin(age * .7 + k), 1.0 - .2 * t, -.6 - 2.6 * t * (.4 + .6 * moving), A);
+            POSE.origin(A[0], A[1], A[2]).scale((.38 * (1 - t) + .04) * FR.u[1]);
+            MeshFx.glow(BALL, POSE, Materials.argb((float) ((1 - t) * .75), k % 3 == 0 ? 0xFFFFFF : 0xF4D03F), c.glow());
+        }
+    }
+
+    /** Dark Écriture: Wings: two wings written in glowing rune strokes behind the shoulders. They only glide. */
+    private static void ecritureWings(FxCanvas c, double age, double moving, boolean low) {
+        double flap = .12 * Math.sin(age * (.15 + .2 * moving));
+        for (int side = -1; side <= 1; side += 2) {
+            int strokes = low ? 3 : 5;
+            for (int k = 0; k < strokes; k++) {
+                double f = k / (double) (strokes - 1);
+                FR.at(side * .2, 1.35, -.2, A);
+                FR.at(side * (.6 + .7 * (1 - f * .4)), 1.5 + .5 * (1 - f) + flap, -.35 - .25 * f, B);
+                glowSlab(A, B, .07 - .03 * f, .02, Materials.argb(.85f, k % 2 == 0 ? Materials.RUNE.lit() : 0x2B0A3D), c);
+            }
+            // Letters drifting off the wing tips.
+            FR.at(side * 1.3, 1.9 + flap, -.5 - .6 * frac(age / 20.0), A);
+            POSE.origin(A[0], A[1], A[2]).scale(.07 * FR.u[1]).roll(age * .2);
+            cel(SLAB, Materials.RUNE, .8f, c, false);
+        }
+    }
+
+    /** Seith: Doll Ride: three small dolls hovering under the feet, carrying the mage. */
+    private static void dolls(FxCanvas c, double age, boolean low) {
+        for (int k = 0; k < 3; k++) {
+            double ang = k * Math.PI * 2 / 3 + age * .05;
+            FR.at(Math.cos(ang) * .42, .05 + .05 * Math.sin(age * .3 + k * 2), Math.sin(ang) * .42, A);
+            hexPlate(A, .16, .05, Materials.SEITH, 1f, true, c);
+            A[1] += .12 * FR.u[1];
+            POSE.origin(A[0], A[1], A[2]).scale(.11 * FR.u[1]);
+            cel(BALL, Materials.SEITH, 1f, c);
+            if (!low) {
+                POSE.origin(A[0], A[1] + .1 * FR.u[1], A[2]).scale(.035 * FR.u[1]);
+                MeshFx.glow(BALL, POSE, Materials.argb(.9f, Materials.SEITH.glow()), c.glow());
+            }
         }
     }
 

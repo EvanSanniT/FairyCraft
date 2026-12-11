@@ -46,7 +46,13 @@ public final class TravelModes {
      * @param fullDistance  Level 100 power, the same way
      */
     public record Mode(Kind kind, String title, float cost, float drainPerSec, int cooldownTicks,
-                       double startDistance, double fullDistance) {
+                       double startDistance, double fullDistance, String look) {
+        /** A mode drawn by its kind's own look (run, blink, bolt, ...). */
+        public Mode(Kind kind, String title, float cost, float drainPerSec, int cooldownTicks,
+                    double startDistance, double fullDistance) {
+            this(kind, title, cost, drainPerSec, cooldownTicks, startDistance, fullDistance, null);
+        }
+
         /** Blocks a tap moves a mage at this growth (0 at Level 1, 1 at Level 100). */
         public double distance(double growth) {
             return lerp(startDistance, fullDistance, growth);
@@ -99,9 +105,26 @@ public final class TravelModes {
             // Evan (Dec 10 05:41 UTC): other magics' movement forms beat running but stay well below High Speed and
             // Teleport. Ice-Make: Floor skates on a sheet of ice drawn under the feet (step 2.19 TravelFx; visual
             // only, never terrain).
-            Map.entry("arcaneguilds:ice_make", new Mode(Kind.RUN, "Ice-Make: Floor", 4, 5, 20, 0.15, 0.45)),
+            Map.entry("arcaneguilds:ice_make", new Mode(Kind.RUN, "Ice-Make: Floor", 4, 5, 20, 0.15, 0.45, "ice")),
             // Water Ride: faster on foot, and swims like a dolphin.
-            Map.entry("arcaneguilds:water", new Mode(Kind.SURF, "Water Ride", 4, 5, 20, 0.15, 0.4)));
+            Map.entry("arcaneguilds:water", new Mode(Kind.SURF, "Water Ride", 4, 5, 20, 0.15, 0.4)),
+            // Evan (Dec 11, 19:06 UTC): every school gets a movement form; he approved these 13. Held forms beat
+            // walking but stay below High Speed: Run; taps push the mage (no teleport) except Star Step.
+            Map.entry("arcaneguilds:earth", new Mode(Kind.RUN, "Earth Slide", 4, 5, 20, 0.15, 0.4, "earth_slide")),
+            Map.entry("arcaneguilds:sword_magic", new Mode(Kind.RUN, "Flight Armor", 4, 6, 20, 0.25, 0.6, "flight_armor")),
+            Map.entry("arcaneguilds:guns_magic", new Mode(Kind.THRUST, "Recoil Jump", 6, 0, 30, 3, 5, "recoil")),
+            Map.entry("arcaneguilds:card_magic", new Mode(Kind.RIDE, "Card Glide", 4, 5, 20, 0, 0, "card")),
+            Map.entry("arcaneguilds:celestial_spirit", new Mode(Kind.BLINK, "Star Step", 8, 0, 30, 3, 5, "star")),
+            Map.entry("arcaneguilds:edolas_staves", new Mode(Kind.THRUST, "Staff Vault", 6, 0, 30, 3, 6, "vault")),
+            Map.entry("arcaneguilds:gravity_sword", new Mode(Kind.RIDE, "Low Gravity", 4, 5, 20, 0, 0, "low_gravity")),
+            Map.entry("arcaneguilds:heavenly_body", new Mode(Kind.RUN, "Meteor", 5, 7, 20, 0.5, 0.9, "meteor")),
+            // Dark Écriture's written wings glide only (Evan, Dec 11: no flying outside full transformations).
+            Map.entry("arcaneguilds:script_magic", new Mode(Kind.GLIDE, "Dark Écriture: Wings", 4, 6, 20, 0, 0, "ecriture_wings")),
+            Map.entry("arcaneguilds:seith_magic", new Mode(Kind.RIDE, "Doll Ride", 4, 5, 20, 0, 0, "dolls")),
+            Map.entry("arcaneguilds:sensory_link", new Mode(Kind.THRUST, "Link Dash", 6, 0, 30, 3, 6, "link")),
+            Map.entry("arcaneguilds:solid_script", new Mode(Kind.THRUST, "Solid Script: Dash", 6, 0, 30, 3, 6, "script_dash")),
+            // Beast's V holds Beast Soul, so Beast Leap is on the movement-form key (B).
+            Map.entry("arcaneguilds:beast", new Mode(Kind.THRUST, "Beast Leap", 6, 0, 30, 3, 6, "leap")));
 
     static double lerp(double start, double full, double growth) {
         return start + (full - start) * Math.clamp(growth, 0.0, 1.0);
@@ -236,7 +259,7 @@ public final class TravelModes {
      * giant, surf), except Ice-Make: Floor, which runs like High Speed but draws a sheet of ice ("ice").
      */
     public static String look(String schoolId, Mode m) {
-        if ("arcaneguilds:ice_make".equals(schoolId)) return "ice";
+        if (m.look() != null) return m.look();
         return m.kind().name().toLowerCase(java.util.Locale.ROOT);
     }
 
@@ -349,6 +372,7 @@ public final class TravelModes {
         Vec3 look = p.getLookAngle();
         Vec3 dir = m.kind() != Kind.BLINK ? new Vec3(look.x, 0, look.z) : look;
         if (dir.lengthSqr() < 1e-6) dir = Vec3.directionFromRotation(0, p.getYRot());
+        if (backwards(m)) dir = dir.scale(-1);
         dir = dir.normalize();
         Vec3 from = p.position();
         Vec3 to = from;
@@ -363,7 +387,7 @@ public final class TravelModes {
         double moved = to.distanceTo(from);
         if (moved < 0.5) return to;
         if (m.kind() == Kind.THRUST) {
-            thrust(p, dir, moved);
+            thrust(p, m, dir, moved);
             return to;
         }
         p.teleportTo(to.x, to.y, to.z);
@@ -374,10 +398,29 @@ public final class TravelModes {
     /** Fire Thrust's push: about {@code blocks} forward through the air, with a small hop. */
     public static final double THRUST_PER_BLOCK = 0.16, THRUST_LIFT = 0.3;
 
-    /** Fire Thrust: the mage really flies (no teleport), so walls and enemies still stop them. */
-    private static void thrust(ServerPlayer p, Vec3 dir, double blocks) {
+    /**
+     * The hop each push-style tap adds: Recoil Jump kicks back and up, Staff Vault goes high, Beast Leap pounces,
+     * Link Dash and Solid Script: Dash stay low and quick.
+     */
+    public static double lift(Mode m) {
+        return switch (m.look() == null ? "" : m.look()) {
+            case "recoil", "leap" -> 0.45;
+            case "vault" -> 0.55;
+            case "link" -> 0.12;
+            case "script_dash" -> 0.18;
+            default -> THRUST_LIFT;
+        };
+    }
+
+    /** Recoil Jump pushes away from where the mage looks (the shot goes the other way). */
+    public static boolean backwards(Mode m) {
+        return "recoil".equals(m.look());
+    }
+
+    /** Push-style taps: the mage really flies (no teleport), so walls and enemies still stop them. */
+    private static void thrust(ServerPlayer p, Mode m, Vec3 dir, double blocks) {
         Vec3 v = dir.scale(blocks * THRUST_PER_BLOCK);
-        p.setDeltaMovement(v.x, Math.max(p.getDeltaMovement().y, 0) + THRUST_LIFT, v.z);
+        p.setDeltaMovement(v.x, Math.max(p.getDeltaMovement().y, 0) + lift(m), v.z);
         p.hurtMarked = true;
         p.resetFallDistance();
     }

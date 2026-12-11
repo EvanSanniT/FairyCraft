@@ -13,7 +13,9 @@ import java.util.Set;
  * to everyone near; the client draws each one (TravelFx, or the bird wings for glide).
  */
 class Step219RulesTest {
-    private static final Set<String> DRAWN = Set.of("run", "ice", "ride", "surf", "giant", "glide", "blink", "bolt", "thrust");
+    private static final Set<String> DRAWN = Set.of("run", "ice", "ride", "surf", "giant", "glide", "blink", "bolt", "thrust",
+            "earth_slide", "flight_armor", "recoil", "card", "star", "vault", "low_gravity", "meteor", "ecriture_wings",
+            "dolls", "link", "script_dash", "leap");
 
     @Test
     void everyMovementFormHasALookTheClientDraws() {

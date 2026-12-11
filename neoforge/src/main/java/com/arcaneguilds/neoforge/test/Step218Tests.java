@@ -211,6 +211,30 @@ public class Step218Tests {
     }
 
     @GameTest(template = "empty", batch = "step218")
+    public static void everyNewSchoolUsesItsMovementForm(GameTestHelper h) {
+        // Evan (Dec 11): every school gets a movement form; these 13 are new. Held forms come up, taps move the mage.
+        School[] schools = {School.EARTH, School.SWORD_MAGIC, School.GUNS_MAGIC, School.CARD_MAGIC,
+                School.CELESTIAL_SPIRIT, School.EDOLAS_STAVES, School.GRAVITY_SWORD, School.HEAVENLY_BODY,
+                School.SCRIPT_MAGIC, School.SEITH_MAGIC, School.SENSORY_LINK, School.SOLID_SCRIPT, School.BEAST};
+        var mages = new java.util.ArrayList<net.minecraft.server.level.ServerPlayer>();
+        for (int i = 0; i < schools.length; i++) {
+            var p = mage(h, schools[i], i % 5, 0);
+            p.teleportTo(p.getX(), p.getY(), h.absolutePos(new BlockPos(0, 2, 4)).getZ() + 0.5);
+            Vec3 start = p.position();
+            var m = TravelModes.modeFor(schools[i].id);
+            h.assertTrue(m != null, schools[i].id + " has a movement form");
+            Casting.input(p, "travel");
+            boolean moved = p.position().distanceTo(start) > 0.5 || p.getDeltaMovement().horizontalDistance() > 0.3;
+            h.assertTrue(m.kind().held() ? TravelModes.activeMode(p) == m : moved,
+                    m.title() + (m.kind().held() ? " comes up" : " moves the mage"));
+            h.assertTrue(PlayerStore.INSTANCE.magic(p).mana() < 100f, m.title() + " costs Mana");
+            mages.add(p);
+        }
+        mages.forEach(Casting::clear);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step218")
     public static void movementFormsWaitForPrestigeTwo(GameTestHelper h) {
         var p = mage(h, School.FIRE, 2, 0);
         PlayerStore.INSTANCE.magic(p).setProgress(1, 0, TravelModes.UNLOCK_PRESTIGE - 1);
