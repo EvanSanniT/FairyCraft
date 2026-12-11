@@ -2,19 +2,7 @@ package com.arcaneguilds.magic.client.fx;
 
 import com.arcaneguilds.magic.client.fx.MoveShapes.Frame;
 
-/**
- * Step 3.3 look pass (Evan, Dec 11: "the roars look awful, they do not look elemental at all; they need to be way
- * more detailed and look like their element"). Each Dragon Slayer Roar is drawn in its own element:
- * <ul>
- *   <li>Fire: a torrent of rolling flame, white-hot at the core, orange billows, red licks at the edge, embers
- *       thrown out and smoke left at the tail;</li>
- *   <li>Iron: a spinning gale packed with iron shards and blades that grind sparks off each other;</li>
- *   <li>Lightning: a white-hot beam wrapped in spiralling bolts that fork outward, with pulsing rings.</li>
- * </ul>
- * Plus element fists (flame-wrapped, lightning-wrapped) and Iron Dragon's Club, an iron pillar arm. Frames follow
- * the presets they replace: origin at the cast point, +Z along the cast. Cel bodies with ink outlines and glow
- * cores, no allocation per frame; {@code low} halves the particle-like parts for the reduced effects setting.
- */
+/** Client geometry for Dragon Slayer Roars, elemental fists and Iron Dragon’s Club. */
 public final class Step33Shapes {
     private Step33Shapes() {}
 
@@ -25,12 +13,10 @@ public final class Step33Shapes {
     public static final Materials.Material DRAGON_FIRE = new Materials.Material(
             "dragon_fire", Materials.Tile.FLAME, 0xFF8A2B, 0xB8321A, 0xFFE9A0, 1f, .03f);
     private static final int FIRE_CORE = 0xFFF6C8, FIRE_HOT = 0xFFD45A, FIRE_MID = 0xFF8A2B, FIRE_EDGE = 0xD8381A,
-            SMOKE = 0x3A3036, BOLT_CORE = 0xFFFFFF, SPARK = 0xFFC46B;
+            BOLT_CORE = 0xFFFFFF;
 
     private static final FxMesh BALL = Primitives.sphere(1, 1), SLAB = Primitives.slab(1, 1, 1),
-            FLAME = Primitives.lance(1, .3, 6, .2), SHARD = Primitives.crystal(1, .28, 4),
-            BLADE = Primitives.blade(1, .34, .07), THIN_RING = Primitives.ring(1, .04, 24, 4),
-            RING = Primitives.ring(1, .09, 24, 4), SHAFT = Primitives.prism(8, 1), STUD = Primitives.prism(6, .4);
+            FLAME = Primitives.lance(1, .3, 6, .2), RING = Primitives.ring(1, .09, 24, 4), SHAFT = Primitives.prism(8, 1), STUD = Primitives.prism(6, .4);
 
     // ---- helpers ----
 
@@ -57,25 +43,6 @@ public final class Step33Shapes {
         glow(SLAB, alpha, rgb, out);
     }
 
-    /** A glowing cone along the cast from z0 (radius r0) to z1 (radius r1). */
-    private static void cone(FxTarget out, Frame fr, double z0, double z1, double r0, double r1, float alpha, int rgb) {
-        if (z1 - z0 < .05 || r1 < .02) return;
-        fr.at(0, 0, z1, A);
-        double taper = Math.clamp(r0 / r1, .02, 1);
-        POSE.origin(A[0], A[1], A[2]).aim(-fr.f[0], -fr.f[1], -fr.f[2]).scale(r1, r1, z1 - z0);
-        glow(Primitives.prism(10, taper), alpha, rgb, out);
-    }
-
-    /** A coloured (alpha-blended, so it keeps its colour in daylight) cone along the cast. */
-    private static void celCone(FxTarget out, Frame fr, double z0, double z1, double r0, double r1,
-                                Materials.Material mat, int lit, int light, float alpha) {
-        if (z1 - z0 < .05 || r1 < .02) return;
-        fr.at(0, 0, z1, A);
-        double taper = Math.clamp(r0 / r1, .02, 1);
-        POSE.origin(A[0], A[1], A[2]).aim(-fr.f[0], -fr.f[1], -fr.f[2]).scale(r1, r1, z1 - z0);
-        cel(out, Primitives.prism(10, taper), mat, lit, light, alpha, false);
-    }
-
     /** A solid inked bar from a to b (a lightning stroke) with a white-hot glow core. */
     private static void stroke(FxTarget out, double[] a, double[] b, double width, int lit, int light, float alpha) {
         double dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
@@ -94,285 +61,248 @@ public final class Step33Shapes {
         return v - Math.floor(v);
     }
 
-    /** How far the breath reaches, where its tail is, and how strongly it still shows, at progress u. */
-    private static double front(double range, double u) {
-        return range * Math.min(1, .12 + u * 2.6);
-    }
-
-    private static double tail(double front, double u) {
-        return front * Math.clamp((u - .55) / .45, 0, .95);
-    }
-
-    private static float fade(double u) {
-        return (float) Math.clamp((1 - u) / .25, 0, 1);
-    }
-
     // ---- Roars ----
-    // Look pass 3 (Evan, Dec 11: "the roars still look like shit, they need to look more breathe like"). A Roar is a
-    // breath now, not a solid cone: the mouth keeps exhaling puffs for the first half of the move, each puff is born
-    // small and fast at the mouth, slows as it travels, swells, drifts and dissolves, so the stream grows out of the
-    // mouth, billows, and its tail breaks away from the mouth and blows out at the end. Each element colours and
-    // fills that stream its own way.
 
-    private static final double MOUTH_DROP = .22, MOUTH_Z = .55;
-    private static final double[] P = new double[3];
-    private static double puffT, puffZ, puffSize, puffA;
+    private static final double MOUTH_DROP = .24, MOUTH_Z = .36;
+    private static final int PUFF_COUNT = 14;
+    private static final double PUFF_INTERVAL = .52;
+    private static final double STREAM_STRETCH = 1.36;
+    private static final double[] PUFF_CENTER = new double[3];
+    private static final float WHITE_U = Materials.Tile.WHITE.u(.5f), WHITE_V = Materials.Tile.WHITE.v(.5f);
+    private static final int[] FIRE = {0xBD321C, 0xEB501C, 0xFF8525, 0xFFBF42, 0xFFE775, 0xFFF8CC};
+    private static final int[] IRON = {0x293344, 0x48566B, 0x8395AD, 0xBBCADB, 0xE2EBF5, 0xFFFFFF};
+    private static final int[] LIGHTNING = {0x553BA3, 0x7F65D8, 0xB9A9FF, 0xFFC952, 0xFFF08D, 0xFFFFEA};
 
-    /**
-     * Puff {@code i} of {@code n}: false if it is not in the air at {@code age}. Otherwise sets {@link #P} (its
-     * centre), {@link #puffT} (0 at the mouth, 1 when it is gone), {@link #puffZ}, {@link #puffSize} and
-     * {@link #puffA} (its angle round the stream). {@code w} is the stream's spread (tan of its half angle).
-     */
-    private static boolean puff(Frame fr, int i, int n, double range, double w, double age, double dur, double rise,
-                                double swirl, int salt) {
-        double emit = dur * .5, life = dur * .5;
-        double born = emit * (i + .8 * h(i, salt)) / n;
-        double t = (age - born) / life;
-        if (t < 0 || t >= 1) return false;
-        double ease = 1 - Math.pow(1 - t, 1.8);
-        double z = MOUTH_Z + (range - MOUTH_Z) * ease;
-        double a = h(i, salt + 1) * TAU + t * swirl;
-        double r = (.04 + (z - MOUTH_Z) * w) * Math.sqrt(h(i, salt + 2)) + .08 * t * Math.sin(age * .8 + i);
-        fr.at(Math.cos(a) * r, Math.sin(a) * r - MOUTH_DROP * (1 - ease) + rise * t * t, z, P);
-        puffT = t;
-        puffZ = z;
-        puffA = a;
-        // Small next to the stream, so the breath reads as a stream of many puffs and not a few balloons.
-        puffSize = (.06 + (z - MOUTH_Z) * w * .3) * (.7 + .6 * h(i, salt + 3)) * (.55 + .45 * Math.min(1, t * 4));
-        return true;
+    private static final PixelRun[] FIRE_TONGUE = sprite(
+            "................",
+            ".........11.....",
+            "........1231....",
+            "....1...13421...",
+            "....1212345421..",
+            "...123234455321.",
+            "..12334455654321",
+            "1233444556665432",
+            ".123445566665432",
+            "..12334455554321",
+            "....12334444321.",
+            "...1..12333321..",
+            ".......12221....",
+            ".........1......",
+            "......1.........",
+            "................");
+    private static final PixelRun[] FIRE_BILLOW = sprite(
+            "................",
+            "..........2.....",
+            ".........132....",
+            "....1..123432...",
+            ".....123445432..",
+            "...123344554432.",
+            "..12334455655431",
+            ".123344566665432",
+            "1233455666665432",
+            ".123445566655432",
+            "..12334455554321",
+            "....12334444321.",
+            "...1..12333321..",
+            ".......12221....",
+            "............1...",
+            "................");
+    private static final PixelRun[] IRON_FLAKES = sprite(
+            "................",
+            "..........2.....",
+            ".........145....",
+            "....2...135541..",
+            ".......1345532..",
+            "...23.134553221.",
+            "....123455421...",
+            ".12223455421123.",
+            "..1234554321234.",
+            "123455432212341.",
+            ".1235432111231..",
+            "..123211...12...",
+            "...121..........",
+            "......2..13.....",
+            "................",
+            "................");
+    private static final PixelRun[] IRON_HEAD = sprite(
+            "................",
+            ".........13.....",
+            "........1451....",
+            "......1345531...",
+            ".....135554321..",
+            "...123455432321.",
+            "..12345554323451",
+            ".123455543345521",
+            "1234555433454321",
+            ".12345433544321.",
+            "..123433544321..",
+            "....12344321....",
+            ".....12221..2...",
+            ".........2......",
+            "................",
+            "................");
+    private static final PixelRun[] ARC = sprite(
+            "................",
+            "...........2....",
+            ".....2....132...",
+            "....123...23....",
+            "......234343.2..",
+            "...2...3454323..",
+            "..1233345665432.",
+            ".123455666665432",
+            "1234566655554432",
+            ".12345554333432.",
+            ".....3422...231.",
+            "..2..23......2..",
+            "...23...2.......",
+            "................",
+            "................",
+            "................");
+    private static final PixelRun[] ARC_HEAD = sprite(
+            "................",
+            "..........2.....",
+            "......2..132....",
+            ".....132.234.2..",
+            "...2..23434532..",
+            "....12334555432.",
+            "..12334456665432",
+            ".123455666665432",
+            "1234566666554321",
+            ".12344556554323.",
+            "..123334554323..",
+            "....2323432231..",
+            "...2....232.....",
+            ".........2......",
+            "................",
+            "................");
+
+    private record PixelRun(int x0, int x1, int y, int tone) {}
+
+    /** Converts original pixel silhouettes to colored horizontal spans once, outside the render loop. */
+    private static PixelRun[] sprite(String... rows) {
+        var runs = new java.util.ArrayList<PixelRun>();
+        for (int row = 0; row < rows.length; row++) {
+            String pixels = rows[row];
+            for (int start = 0; start < pixels.length();) {
+                char value = pixels.charAt(start);
+                int end = start + 1;
+                while (end < pixels.length() && pixels.charAt(end) == value) end++;
+                if (value != '.') runs.add(new PixelRun(start - 8, end - 8, 7 - row, value - '1'));
+                start = end;
+            }
+        }
+        return runs.toArray(PixelRun[]::new);
     }
 
-    /** Where the breath's head and tail are along the cast at {@code age} (sets {@link #headZ}, {@link #tailZ}). */
-    private static void reach(double range, double age, double dur) {
-        double life = dur * .5, emit = dur * .5;
-        double head = Math.clamp(age / life, 0, 1), tail = Math.clamp((age - emit) / life, 0, 1);
-        headZ = MOUTH_Z + (range - MOUTH_Z) * (1 - Math.pow(1 - head, 1.8));
-        tailZ = MOUTH_Z + (range - MOUTH_Z) * (1 - Math.pow(1 - tail, 1.8));
-    }
-
-    private static double headZ, tailZ;
-    private static final FxMesh ROUND = Primitives.sphere(1, 2);
-    private static final double SPREAD = .6;
-
-    /** Opacity of a puff over its life: pops in at the mouth, thins away at the end. */
-    private static float puffAlpha(double t) {
-        return (float) (Math.min(1, t * 9) * Math.clamp((1 - t) / .3, 0, 1));
-    }
-
-    private static double durationOf(double u, double age) {
-        return u > 1e-3 ? Math.max(4, age / u) : 16;
-    }
-
-    /** Picks the Roar by element (fire, iron, lightning; anything else breathes the move's tint as fire). */
+    /** One breath stream for all elements. Age and range are visual inputs from the existing Roar preset. */
     public static void roar(FxTarget out, Frame fr, String element, double range, double halfDeg, double u, double age,
                             int tint, int light, boolean low) {
-        switch (element) {
-            case "iron" -> ironRoar(out, fr, range, halfDeg, u, age, light, low);
-            case "lightning" -> lightningRoar(out, fr, range, halfDeg, u, age, light, low);
-            default -> fireRoar(out, fr, range, halfDeg, u, age, element.equals("fire") ? -1 : tint, light, low);
+        double phase = u * 16;
+        if (phase < 0 || phase >= 16) return;
+        boolean iron = element.equals("iron"), lightning = element.equals("lightning");
+        boolean tinted = !iron && !lightning && !element.equals("fire");
+        int[] palette = iron ? IRON : lightning ? LIGHTNING : FIRE;
+        PixelRun[] plume = iron ? IRON_FLAKES : lightning ? ARC : FIRE_TONGUE;
+        PixelRun[] head = iron ? IRON_HEAD : lightning ? ARC_HEAD : FIRE_BILLOW;
+        double width = Math.clamp(Math.tan(Math.toRadians(halfDeg)) / .445, .55, 1.35);
+        double tipWidth = (iron ? 1.58 : lightning ? 1.7 : 1.89) * width;
+        var body = out.translucent();
+
+        // Older puffs travel ahead. Close spacing overlaps their pixel edges into a stream.
+        for (int i = 0; i < PUFF_COUNT; i++) {
+            double elapsed = phase - i * PUFF_INTERVAL;
+            double t = elapsed / 9.3;
+            if (t < 0 || t >= 1) continue;
+            double travel = t * (1.18 - .18 * t);
+            double z = MOUTH_Z + Math.max(0, range - MOUTH_Z) * travel;
+            double drift = low ? 0 : .17 * travel;
+            double x = (h(i, 96) - .5) * drift;
+            double y = -MOUTH_DROP + (iron ? .055 : lightning ? .09 : .33) * travel
+                    + (h(i, 83) - .5) * drift;
+            fr.at(x, y, z, PUFF_CENTER);
+            double size = .35 + (tipWidth - .35) * travel * (.76 + .24 * travel);
+            float alpha = (float) (.95 * Math.clamp((1 - t) / .16, 0, 1));
+            boolean billow = t > .67 || i % 3 == 0;
+            double tilt = low ? 0 : (h(i, 39) - .5) * .18 + .04 * Math.sin(age * .75 + i);
+            drawPuff(body, fr, billow ? head : plume, palette, tinted ? tint : -1,
+                    size * STREAM_STRETCH, (billow ? 1 : .79) / STREAM_STRETCH, tilt, alpha,
+                    iron ? light : MeshFx.FULL_BRIGHT);
+
+            // Evan (Dec 11) touch-up: a soft glow round the stream, like the other spells' glow parts, so the
+            // breath also shines at night. Every other puff keeps it cheap; none on low settings.
+            if (!low && i % 2 == 0) {
+                POSE.origin(PUFF_CENTER[0], PUFF_CENTER[1], PUFF_CENTER[2]).scale(size * (iron ? .5 : .62));
+                glow(BALL, alpha * (iron ? .12f : .2f), tinted ? tint : palette[iron ? 4 : 3], out);
+            }
+        }
+
+        // Evan (Dec 11) touch-up: the magic circle every cast shows, here as rings round the mouth while the
+        // breath starts, in the element's colour, turning as it opens.
+        if (phase < 7.5) {
+            float ringFade = (float) Math.clamp((7.5 - phase) / 1.5, 0, 1);
+            double open = Math.min(1, phase / 2.5);
+            int ringRgb = tinted ? tint : palette[4];
+            fr.at(0, -MOUTH_DROP, MOUTH_Z + .08, A);
+            fr.dir(0, 0, 1, D);
+            POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(age * .2).scale(.28 + .3 * open);
+            glow(RING, .75f * ringFade, ringRgb, out);
+            POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(-age * .3).scale(.18 + .18 * open);
+            glow(RING, .6f * ringFade, palette[5], out);
+            for (int k = 0; k < 6; k++) {
+                double ang = k * TAU / 6 + age * .2, r0 = (.2 + .22 * open), r1 = r0 + .09;
+                fr.at(Math.cos(ang) * r0, -MOUTH_DROP + Math.sin(ang) * r0, MOUTH_Z + .08, B);
+                fr.at(Math.cos(ang) * r1, -MOUTH_DROP + Math.sin(ang) * r1, MOUTH_Z + .08, C);
+                bar(out, B, C, .03, .7f * ringFade, ringRgb);
+            }
+        }
+
+        if (phase < 6.8) {
+            fr.at(0, -MOUTH_DROP, MOUTH_Z - .04, PUFF_CENTER);
+            drawPuff(body, fr, plume, palette, tinted ? tint : -1,
+                    .36, .65, 0, (float) (.83 * Math.clamp((6.8 - phase) / .7, 0, 1)), MeshFx.FULL_BRIGHT);
         }
     }
 
-    /**
-     * Fire Dragon's Roar: a gush of flame breath. Many small puffs pour out of the mouth: white-hot at first, then
-     * gold, orange and red as they cool, most of them flame tongues streaming the way the breath blows and some
-     * round billows, ending as dark smoke that rises; embers fly off. Solid inked cel shapes, so the colours hold in
-     * daylight. {@code tint} (or -1 for the fire palette) recolours the middle of the ramp for other elements.
-     */
-    public static void fireRoar(FxTarget out, Frame fr, double range, double halfDeg, double u, double age, int tint,
-                                int light, boolean low) {
-        double dur = durationOf(u, age), w = Math.tan(Math.toRadians(halfDeg)) * SPREAD;
-        int mid = tint < 0 ? FIRE_MID : tint, edge = tint < 0 ? FIRE_EDGE : Materials.darken(tint, .7f);
-        int n = low ? 50 : 120;
-        for (int i = 0; i < n; i++) {
-            if (!puff(fr, i, n, range, w, age, dur, .7, 1.2, 1)) continue;
-            double t = puffT, size = puffSize;
-            float alpha = puffAlpha(t);
-            if (t > .76) {
-                // Smoke: swells, darkens and rises once the flame burns out.
-                double k = (t - .76) / .24;
-                POSE.origin(P[0], P[1] + k * .5, P[2]).scale(size * (1 + .5 * k)).roll(i);
-                cel(out, ROUND, DRAGON_FIRE, Materials.darken(SMOKE, (float) (1 - k * .3)), light, alpha * .4f, false);
-                continue;
-            }
-            int lit = t < .12 ? FIRE_CORE : t < .3 ? FIRE_HOT : t < .55 ? mid : edge;
-            if (i % 3 == 0) {
-                // A round billow.
-                POSE.origin(P[0], P[1], P[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(size, size, size * 1.3).roll(i);
-                cel(out, ROUND, DRAGON_FIRE, lit, light, alpha, true);
-            } else {
-                // A flame tongue streaming forward and a little outward.
-                fr.dir(Math.cos(puffA) * .25, Math.sin(puffA) * .25 + .1, 1, B);
-                double len = size * (2.6 + 1.2 * h(i, 9)) * (.85 + .15 * Math.sin(age * 1.4 + i));
-                POSE.origin(P[0], P[1], P[2]).aim(B[0], B[1], B[2]).scale(size * .8, size * .8, len).roll(age * .3 + i);
-                cel(out, FLAME, DRAGON_FIRE, lit, light, alpha, true);
-            }
-            if (t < .2) {
-                POSE.scale(size * .45);
-                glow(ROUND, alpha * .5f, FIRE_CORE, out);
-            }
+    private static void drawPuff(MeshFx.Sink sink, Frame cast, PixelRun[] sprite, int[] palette, int tint,
+                                 double size, double aspect, double tilt, float alpha, int light) {
+        double px = PUFF_CENTER[0], py = PUFF_CENTER[1], pz = PUFF_CENTER[2];
+        double horizontal = Math.hypot(px, pz), distance = Math.hypot(horizontal, py);
+        if (distance < .06) return;
+        // Horizontal right, then projected up. Their cross product faces the camera, even for a vertical cast.
+        double rx = horizontal > 1e-5 ? -pz / horizontal : 1;
+        double rz = horizontal > 1e-5 ? px / horizontal : 0;
+        double ux = -py * rz / distance, uy = (px * rz - pz * rx) / distance, uz = py * rx / distance;
+        double along = cast.f[0] * rx + cast.f[2] * rz;
+        double above = cast.f[0] * ux + cast.f[1] * uy + cast.f[2] * uz;
+        double angle = Math.hypot(along, above) < .08 ? tilt : Math.atan2(above, along) + tilt;
+        double cos = Math.cos(angle), sin = Math.sin(angle), pixel = size / 16;
+        double ax = (rx * cos + ux * sin) * pixel;
+        double ay = uy * sin * pixel;
+        double az = (rz * cos + uz * sin) * pixel;
+        double bx = (ux * cos - rx * sin) * pixel * aspect;
+        double by = uy * cos * pixel * aspect;
+        double bz = (uz * cos - rz * sin) * pixel * aspect;
+        for (PixelRun run : sprite) {
+            int rgb = tint < 0 ? palette[run.tone] : tintedTone(tint, run.tone);
+            int color = Materials.argb(alpha, rgb);
+            double x = px + ax * run.x0 + bx * run.y;
+            double y = py + ay * run.x0 + by * run.y;
+            double z = pz + az * run.x0 + bz * run.y;
+            int span = run.x1 - run.x0;
+            quad(sink, x, y, z, ax * span, ay * span, az * span, bx, by, bz, color, light);
         }
-        // Embers spat out of the breath, rising as they cool.
-        int embers = low ? 8 : 24;
-        for (int i = 0; i < embers; i++) {
-            if (!puff(fr, i, embers, range * 1.05, w * 1.6, age, dur, 1.6, 0, 41)) continue;
-            double t = puffT;
-            POSE.origin(P[0], P[1], P[2]).scale(.05 + .05 * (1 - t)).roll(age * .5 + i);
-            glow(SLAB, puffAlpha(t), t < .5 ? FIRE_HOT : mid, out);
-        }
-        mouthFlash(out, fr, u, FIRE_CORE, FIRE_HOT);
     }
 
-    /**
-     * Iron Dragon's Roar: a grinding gale of breath. Dark steel wind streaks spiral out of the mouth round three
-     * twisting gale lines, carrying a storm of iron shards and blades that throw sparks where they scrape.
-     */
-    public static void ironRoar(FxTarget out, Frame fr, double range, double halfDeg, double u, double age, int light,
-                                boolean low) {
-        double dur = durationOf(u, age), w = Math.tan(Math.toRadians(halfDeg)) * SPREAD;
-        reach(range, age, dur);
-        // Gale lines: three solid spirals twisting round the stream between its tail and head.
-        int segs = low ? 8 : 14;
-        if (headZ - tailZ > .3)
-            for (int line = 0; line < 3; line++) {
-                for (int s = 0; s <= segs; s++) {
-                    double z = tailZ + (headZ - tailZ) * s / segs;
-                    double a = line * TAU / 3 + z * .9 - age * .5;
-                    double r = .12 + (z - MOUTH_Z) * w * .75;
-                    fr.at(Math.cos(a) * r, Math.sin(a) * r - MOUTH_DROP * Math.max(0, 1 - z / 3), z, B);
-                    if (s > 0) {
-                        float a2 = (float) Math.min(1, Math.min(s, segs - s + 1) / 2.0);
-                        rodBetween(out, A, B, .045 + .02 * (z / range), Materials.IRON, 0xC9CEDC, light, a2);
-                    }
-                    System.arraycopy(B, 0, A, 0, 3);
-                }
-            }
-        // Wind streaks: small dark steel wisps stretched along the spin.
-        int n = low ? 30 : 70;
-        for (int i = 0; i < n; i++) {
-            if (!puff(fr, i, n, range, w, age, dur, .1, 4.5, 51)) continue;
-            double t = puffT, size = puffSize;
-            fr.dir(-Math.sin(puffA) * .8, Math.cos(puffA) * .8, 1, B);
-            POSE.origin(P[0], P[1], P[2]).aim(B[0], B[1], B[2]).scale(size * .45, size * .45, size * 2.4);
-            int lit = i % 3 == 0 ? 0x4C505E : i % 3 == 1 ? 0x6E7486 : 0x9AA1B2;
-            cel(out, ROUND, Materials.IRON, lit, light, puffAlpha(t) * .5f, false);
-        }
-        // Iron shards and blades carried in the gale, tumbling as they spin round it.
-        int shards = low ? 18 : 46;
-        for (int i = 0; i < shards; i++) {
-            if (!puff(fr, i, shards, range, w * .9, age, dur, 0, 5.5, 61)) continue;
-            double t = puffT;
-            if (t < .06) continue;
-            fr.dir(-Math.sin(puffA), Math.cos(puffA), 1.2, B);
-            double len = (.22 + .3 * h(i, 65)) * (.7 + (puffZ - MOUTH_Z) * w * .35);
-            POSE.origin(P[0], P[1], P[2]).aim(B[0], B[1], B[2]).scale(len * .9, len * .9, len).roll(age * .8 + i * 1.3);
-            int lit = i % 4 == 0 ? 0xE6ECF4 : i % 4 == 1 ? 0x6D7183 : Materials.IRON.lit();
-            cel(out, i % 3 == 0 ? BLADE : SHARD, Materials.IRON, lit, light, puffAlpha(t), true);
-        }
-        // Sparks where iron grinds on iron, re-struck every other tick.
-        int sparks = low ? 6 : 16;
-        long beat = (long) (age / 2);
-        for (int i = 0; i < sparks; i++) {
-            if (!puff(fr, (int) ((beat * 7 + i) % shards), shards, range, w * .9, age, dur, 0, 5.5, 61)) continue;
-            double a = h(beat * 31 + i, 52) * TAU;
-            fr.dir(Math.cos(a), Math.sin(a), .6, B);
-            System.arraycopy(P, 0, A, 0, 3);
-            for (int k = 0; k < 3; k++) C[k] = P[k] + B[k] * .35;
-            bar(out, A, C, .04, puffAlpha(puffT), i % 2 == 0 ? SPARK : 0xFFFFFF);
-        }
-        mouthFlash(out, fr, u, 0xEEF2F8, 0xB4BBCA);
+    private static int tintedTone(int tint, int tone) {
+        return tone == 5 ? 0xFFF8EE : Materials.darken(tint, .43f + tone * .19f);
     }
 
-    /** A solid inked rod from a to b. */
-    private static void rodBetween(FxTarget out, double[] a, double[] b, double width, Materials.Material mat, int lit,
-                                   int light, float alpha) {
-        double dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
-        double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (len < 1e-4) return;
-        POSE.origin((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2).aim(dx, dy, dz).scale(width, width, len * 1.05);
-        cel(out, SLAB, mat, lit, light, alpha, alpha > .6f);
-    }
-
-    /**
-     * Lightning Dragon's Roar: a crackling breath of lightning. Two jagged main bolts run down the stream from tail
-     * to head and re-strike every other tick, small yellow plasma billows pour out of the mouth around them, bolts
-     * jump between billows and short forks spit off the outside.
-     */
-    public static void lightningRoar(FxTarget out, Frame fr, double range, double halfDeg, double u, double age,
-                                     int light, boolean low) {
-        double dur = durationOf(u, age), w = Math.tan(Math.toRadians(halfDeg)) * SPREAD;
-        long beat = (long) (age / 2);
-        float flicker = (float) (.8 + .2 * h(beat, 60));
-        int yellow = Materials.LIGHTNING.lit(), gold = Materials.LIGHTNING.shade();
-        reach(range, age, dur);
-        // Main bolts down the stream.
-        int segs = low ? 7 : 12;
-        if (headZ - tailZ > .3)
-            for (int b = 0; b < (low ? 2 : 3); b++) {
-                for (int s = 0; s <= segs; s++) {
-                    double z = tailZ + (headZ - tailZ) * s / segs;
-                    double r = s == 0 ? 0 : (h(beat * 19 + b * 53 + s, 75) - .5) * (.3 + (z - MOUTH_Z) * w * .5);
-                    double a = h(beat * 19 + b * 53 + s, 76) * TAU;
-                    fr.at(Math.cos(a) * r, Math.sin(a) * r - MOUTH_DROP * Math.max(0, 1 - z / 3), z, B);
-                    if (s > 0) stroke(out, A, B, b == 0 ? .22 : .14, yellow, light, flicker);
-                    System.arraycopy(B, 0, A, 0, 3);
-                }
-            }
-        // Plasma billows.
-        int n = low ? 30 : 70;
-        int linked = 0;
-        for (int i = 0; i < n; i++) {
-            if (!puff(fr, i, n, range, w, age, dur, .1, 2.2, 71)) continue;
-            double t = puffT, size = puffSize * .6;
-            float alpha = puffAlpha(t) * flicker;
-            // Small crackling plasma sparks, so the bolts carry the look.
-            POSE.origin(P[0], P[1], P[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(size, size, size * 1.5).roll(age * .4 + i);
-            cel(out, ROUND, Materials.LIGHTNING, t < .2 ? 0xFFFBE0 : t < .6 ? yellow : gold, light,
-                    alpha * (t < .6 ? .75f : .45f), false);
-            if (t < .3) {
-                POSE.scale(size * .5);
-                glow(ROUND, alpha * .6f, BOLT_CORE, out);
-            }
-            // A bolt from this billow to the previous live one, jagged and re-struck with the beat.
-            if (linked > 0 && (i + beat) % (low ? 3 : 2) == 0) {
-                C[0] = (P[0] + D[0]) / 2 + (h(beat * 11 + i, 72) - .5) * .6;
-                C[1] = (P[1] + D[1]) / 2 + (h(beat * 11 + i, 73) - .5) * .6;
-                C[2] = (P[2] + D[2]) / 2 + (h(beat * 11 + i, 74) - .5) * .6;
-                stroke(out, D, C, .09, yellow, light, alpha);
-                stroke(out, C, P, .09, yellow, light, alpha);
-            }
-            System.arraycopy(P, 0, D, 0, 3);
-            linked++;
-        }
-        // Forks spitting off the outside of the breath.
-        int forks = low ? 4 : 12;
-        for (int f = 0; f < forks; f++) {
-            if (!puff(fr, (int) ((beat * 5 + f * 7) % n), n, range, w, age, dur, .1, 2.2, 71)) continue;
-            long seed = beat * 17 + f;
-            double a = puffA + (h(seed, 62) - .5);
-            double len = .5 + .8 * h(seed, 63);
-            System.arraycopy(P, 0, A, 0, 3);
-            for (int s = 1; s <= 3; s++) {
-                double j = (h(seed + s, 64) - .5) * 1.2;
-                fr.dir(Math.cos(a + j), Math.sin(a + j), .4, B);
-                double bl = Math.sqrt(B[0] * B[0] + B[1] * B[1] + B[2] * B[2]);
-                for (int k = 0; k < 3; k++) C[k] = A[k] + B[k] / bl * len / 3;
-                stroke(out, A, C, .08, yellow, light, puffAlpha(puffT) * flicker);
-                System.arraycopy(C, 0, A, 0, 3);
-            }
-        }
-        mouthFlash(out, fr, u, BOLT_CORE, yellow);
-    }
-
-    /** The glow at the mouth while the breath is still pouring out. */
-    private static void mouthFlash(FxTarget out, Frame fr, double u, int core, int halo) {
-        if (u > .55) return;
-        float a = (float) Math.clamp((.55 - u) / .15, 0, 1);
-        fr.at(0, -MOUTH_DROP, MOUTH_Z, A);
-        POSE.origin(A[0], A[1], A[2]).scale(.22);
-        glow(BALL, .8f * a, core, out);
-        POSE.scale(.4);
-        glow(BALL, .35f * a, halo, out);
+    private static void quad(MeshFx.Sink sink, double x, double y, double z, double dx, double dy, double dz,
+                             double ux, double uy, double uz, int color, int light) {
+        sink.vertex((float) x, (float) y, (float) z, color, WHITE_U, WHITE_V, light);
+        sink.vertex((float) (x + dx), (float) (y + dy), (float) (z + dz), color, WHITE_U, WHITE_V, light);
+        sink.vertex((float) (x + dx + ux), (float) (y + dy + uy), (float) (z + dz + uz), color, WHITE_U, WHITE_V, light);
+        sink.vertex((float) (x + ux), (float) (y + uy), (float) (z + uz), color, WHITE_U, WHITE_V, light);
     }
 
     // ---- Fists and the club ----
