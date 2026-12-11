@@ -83,6 +83,14 @@ public final class FullFormShapes {
         // Wings, tail and aura half again as big, grown round the shoulder blades.
         MoveShapes.demonBody(out, scaled(fr, 1.55, 0, 1.38, -.2), age, flying, light);
         MoveShapes.demonHorns(out, fr, limbs, light);
+        // A second, greater pair of horns sweeping back from the crown, like a full demon's.
+        for (int side = -1; side <= 1; side += 2) {
+            double[] h0 = head(fr, limbs, -side * 3.4, -7.4, 1.4, side * .2, 1.84, -.06, A);
+            double[] h1 = head(fr, limbs, -side * 6.0, -9.6, 4.6, side * .36, 1.98, -.26, B);
+            double[] h2 = head(fr, limbs, -side * 6.4, -13.2, 8.4, side * .38, 2.2, -.48, C);
+            MoveShapes.rod(out, h0, h1, .07, .05, Materials.DEMON, DEMON_DARK, light, false);
+            MoveShapes.rod(out, h1, h2, .05, .006, Materials.DEMON, CLAW, light, false);
+        }
         // Spiked shoulder plates.
         for (int side = -1; side <= 1; side += 2) {
             plate(out, fr, side * .31, 1.42, 0, side * .5, 1, 0, .24, .26, .07, demon, DEMON_PLATE, light);
@@ -118,17 +126,17 @@ public final class FullFormShapes {
             glow(SLAB, .9f, EYE, out);
         }
         // Dark flames licking up round the body.
-        for (int i = 0; i < 10; i++) {
-            double k = (age * .04 + i / 10.0) % 1;
+        for (int i = 0; i < 14; i++) {
+            double k = (age * .04 + i / 14.0) % 1;
             double a = i * 2.4 + age * .03;
             double r = .38 + .06 * Math.sin(age * .3 + i);
             fr.at(Math.sin(a) * r, .1 + k * 1.6, Math.cos(a) * r * .7, A);
             fr.dir(-Math.sin(a) * .15, 1, -Math.cos(a) * .1, B);
-            double len = .35 + .25 * Math.sin(i * 1.7 + age * .2);
-            float alpha = (float) (Math.sin(k * Math.PI) * .7);
-            POSE.origin(A[0], A[1], A[2]).aim(B[0], B[1], B[2]).scale(len * .3, len * .3, len);
-            cel(out, FLAME, Materials.DEMON, i % 2 == 0 ? 0x6E2AB4 : 0x3E1158, light, alpha * .8f);
-            glow(FLAME, alpha * .35f, 0xC77BFF, out);
+            double len = .5 + .3 * Math.sin(i * 1.7 + age * .2);
+            float alpha = (float) Math.min(1, Math.sin(k * Math.PI) * 1.6);
+            POSE.origin(A[0], A[1], A[2]).aim(B[0], B[1], B[2]).scale(len * .32, len * .32, len);
+            cel(out, FLAME, Materials.DEMON, i % 2 == 0 ? 0x7A2FC4 : 0x3E1158, light, alpha);
+            glow(FLAME, alpha * .3f, 0xC77BFF, out);
         }
     }
 
