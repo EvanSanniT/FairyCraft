@@ -106,7 +106,7 @@ public final class Stats {
         if (role == null) return out;
         switch (role) {
             case ATTACKER -> { out.put(Stat.MAGIC_POWER, 30); out.put(Stat.STRENGTH, 10); }
-            case TANK -> { out.put(Stat.HEALTH, 30); out.put(Stat.DEFENSE, 10); }
+            case TANK -> { out.put(Stat.DEFENSE, 25); out.put(Stat.HEALTH, 15); } // Evan, Dec 11: strong defense
             case SPEED -> { out.put(Stat.SPEED, 30); out.put(Stat.FOCUS, 10); }
             case CONTROL -> { out.put(Stat.FOCUS, 30); out.put(Stat.ETHERNANO, 10); }
             case SUPPORT -> { out.put(Stat.ETHERNANO, 30); out.put(Stat.FOCUS, 10); }

@@ -232,6 +232,7 @@ Rare+ counts (R3 splits) and their own spells (2/3/4 each). Existing entries cou
 - **Model (Evan's Codex):** GPT-6.2 Sol (Medium).
 - Run `/fc balance report`, bring every move inside its band (the 3.0 warning becomes a failure), keep "nerfed moves regain power with move level" (step 2.16). Playtest checklist for Evan and Brad.
 - **Flagged by the 3.0 report (Evan agreed, Dec 10: fix here, not before):** too strong (band about 37-50 power): Rock Avalanche 81, Storm Bringer 79, Water Lock 77, Ice-Make: Snow Dragon 73, Water Slicer 67, High Speed: Rush 66. Too weak: Sensory Link 14, Darkness Stream 16. Epic item spells score below Rare ones; rarer items should carry stronger spells. Area volleys (Ricochet, Card Storm, Circle Sword, Sword Storm) land only one shot per target because of Minecraft's hit immunity; decide whether that is intended.
+- **Movement forms (Evan, Dec 11):** Lightning Travel is too strong, the same problem Teleport: Blink had (Blink now costs 12 Mana with a 2 s cooldown). Start from 14 Mana and a 2.5 s cooldown, and check every movement form's cost, drain and cooldown against each other.
 
 ### 3.14 Load test
 - **Model (Evan's Codex):** GPT-6.2 Astra.

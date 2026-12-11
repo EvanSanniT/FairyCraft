@@ -89,6 +89,25 @@ public class Step218Tests {
     }
 
     @GameTest(template = "empty", batch = "step218")
+    public static void castingEndsTheMovementFormButNotGiant(GameTestHelper h) {
+        // Evan (Dec 11): casting a spell takes you out of your movement form; Giant is Titan's fighting size.
+        var runner = mage(h, School.HIGH_SPEED, 1, 0);
+        var titan = mage(h, School.TITAN, 3, 0);
+        Casting.input(runner, "exit");
+        Casting.input(titan, "exit");
+        h.assertTrue(TravelModes.isActive(runner, TravelModes.Kind.RUN) && TravelModes.isActive(titan, TravelModes.Kind.GIANT),
+                "Both forms are up");
+        Casting.input(runner, "start1");
+        Casting.input(titan, "start1");
+        h.assertTrue(TravelModes.activeMode(runner) == null, "Casting ends High Speed: Run");
+        h.assertTrue(TravelModes.isActive(titan, TravelModes.Kind.GIANT), "Casting keeps Giant up");
+        Casting.input(titan, "exit");
+        Casting.clear(runner);
+        Casting.clear(titan);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step218")
     public static void giantIsFasterStrongerAndSteadier(GameTestHelper h) {
         // Evan (Dec 11): a Giant should be a bit faster from Level 1 and stronger, being that big.
         var p = mage(h, School.TITAN, 2, 0);
@@ -101,10 +120,13 @@ public class Step218Tests {
                 "Level 1 Giant is +10% speed: " + walk + " -> " + giant);
         h.assertTrue(Math.abs(TravelModes.giantPower(p) - (1 + TravelModes.GIANT_POWER_START)) < 1e-4,
                 "Level 1 Giant hits 10% harder: " + TravelModes.giantPower(p));
-        h.assertTrue(p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= TravelModes.GIANT_STEADY_START - 1e-6,
+        // Titan is a tank, so it keeps the tank's own steadiness (Evan, Dec 11) under the Giant's.
+        double tank = com.arcaneguilds.magic.kit.MagicRole.TANK_STEADY;
+        h.assertTrue(p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) >= tank + TravelModes.GIANT_STEADY_START - 1e-6,
                 "Giant shrugs off knockback");
         Casting.input(p, "exit");
-        h.assertTrue(TravelModes.giantPower(p) == 1f && p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) < 1e-6,
+        h.assertTrue(TravelModes.giantPower(p) == 1f
+                        && Math.abs(p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) - tank) < 1e-6,
                 "Letting go ends the bonus");
         Casting.clear(p);
         h.succeed();
@@ -192,7 +214,7 @@ public class Step218Tests {
         h.assertTrue(Math.abs(blink100 - 8) < 0.3, "A Level 100 blink goes 8 blocks, moved " + blink100);
         h.assertTrue(Math.abs(travel - 6) < 0.3 && Math.abs(bolt.getY() - boltStart.y) < 1e-6,
                 "Level 1 Lightning travels 6 blocks level and all at once, moved " + travel);
-        h.assertTrue(PlayerStore.INSTANCE.magic(tp).mana() == 96f, "A blink costs 4 Mana");
+        h.assertTrue(PlayerStore.INSTANCE.magic(tp).mana() == 88f, "A blink costs 12 Mana");
         h.assertTrue(TravelModes.activeMode(tp) == null, "A blink is a tap, not a held form");
         Vec3 again = tp.position();
         Casting.input(tp, "exit");

@@ -63,7 +63,8 @@ class Step211RulesTest {
         var b = MagicKits.def(BEAST_FULL).behavior();
         assertEquals("beast_soul", b.text("look", ""), "Fur, horns and claws (PlayerFormLayer)");
         assertEquals(1.2, b.num("scale", 1.0), 1e-9, "About a fifth bigger");
-        assertEquals(1.0, MagicKits.def(SATAN_FULL).behavior().num("scale", 1.0), 1e-9, "Satan Soul keeps its size");
+        assertEquals(1.15, MagicKits.def(SATAN_FULL).behavior().num("scale", 1.0), 1e-9,
+                "Full Satan Soul is a bit bigger than the partial form (Evan, Dec 11: full forms look clearly different)");
     }
 
     @Test

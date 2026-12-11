@@ -13,6 +13,16 @@ public final class AuraBehavior implements SpellBehavior {
     public boolean execute(BehaviorContext ctx) {
         int duration = Math.max(1, ctx.params().integer("duration_ticks", 160));
         ctx.addAura(duration);
+        double heal = ctx.params().num("heal_hp", 0);
+        if (heal > 0) {
+            var patient = ctx.params().flag("heal_ally", false)
+                    ? ctx.firstAllyIn(ctx.eye(), ctx.eye().add(ctx.look().scale(ctx.move().range())), 0.65) : null;
+            if (patient == null || ctx.clip(ctx.eye(), patient.getBoundingBox().getCenter())
+                    .distanceToSqr(patient.getBoundingBox().getCenter()) > 0.01) patient = ctx.caster();
+            ctx.heal(patient, heal);
+        }
+        double allies = ctx.params().num("ally_radius", 0);
+        if (allies > 0) ctx.buffAllies(allies, ctx.params().text("self_effects", ""));
         var feet = ctx.caster().position();
         ctx.fx("aura", feet, feet.add(ctx.look()), duration, 1);
         return true;

@@ -1,0 +1,34 @@
+{
+  "title": "Raging Bolt",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 7,
+  "cooldown_ticks": 20,
+  "damage": 14,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:hitscan",
+    "width": 0.65,
+    "duration_ticks": 10,
+    "from_above": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:lightning_bolt",
+    "seal": "lightning",
+    "tint": "#F8D846"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:lightning_dragon_slayer",
+  "element": "lightning",
+  "source": {
+    "character": "Laxus Dreyar",
+    "canon": true
+  }
+}

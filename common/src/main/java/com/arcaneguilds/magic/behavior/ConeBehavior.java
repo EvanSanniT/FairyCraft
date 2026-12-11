@@ -21,6 +21,16 @@ public final class ConeBehavior implements SpellBehavior {
         double halfDeg = ctx.params().num("half_angle_deg", 35.0);
         Vec3 eye = ctx.eye(), look = ctx.look();
         ctx.fx("strike", eye, eye.add(look.scale(range)), ctx.params().integer("duration_ticks", 12), halfDeg);
+        if (ctx.params().flag("clash_roar", false)) ctx.queueRoar();
+        else land(ctx, 1);
+        return true;
+    }
+
+    /** A Roar uses the release-time origin and aim even if its clash window lasts several ticks. */
+    public static void land(BehaviorContext ctx, double strength) {
+        double range = Math.max(1.0, ctx.move().range());
+        double halfDeg = ctx.params().num("half_angle_deg", 35.0);
+        Vec3 eye = ctx.eye(), look = ctx.look();
         var p = ctx.caster();
         var candidates = new ArrayList<LivingEntity>();
         for (var e : p.level().getEntitiesOfClass(LivingEntity.class, new AABB(eye, eye).inflate(range + 1),
@@ -32,7 +42,7 @@ public final class ConeBehavior implements SpellBehavior {
             candidates.add(e);
         }
         for (var e : ctx.nearest(candidates)) {
-            if (ctx.hit(e, ctx.move().damage())) {
+            if (ctx.hit(e, ctx.move().damage() * strength)) {
                 double kb = ctx.params().num("knockback", 0.0);
                 if (kb > 0) {
                     Vec3 flat = ctx.flatDir();
@@ -41,6 +51,5 @@ public final class ConeBehavior implements SpellBehavior {
                 }
             }
         }
-        return true;
     }
 }

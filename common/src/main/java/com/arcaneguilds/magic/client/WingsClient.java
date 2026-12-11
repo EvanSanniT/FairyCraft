@@ -7,9 +7,10 @@ import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The local player's side of Satan Soul flight (see {@link Wings}). Jump again in the air to
- * spread the wings and glide lying flat; hold forward to beat them towards where you look; hold
- * jump to climb. The game's own glide handles steering, turning and landing.
+ * The local player's side of winged flight (see {@link Wings}). Jump again in the air to spread
+ * the wings and glide lying flat. With Satan Soul, hold forward to beat them towards where you look
+ * and hold jump to climb; Animal Soul: Bird (a movement form) only glides. The game's own glide
+ * handles steering, turning and landing.
  */
 final class WingsClient {
     private WingsClient() {}
@@ -23,7 +24,7 @@ final class WingsClient {
 
     static void init() {
         // Step 2.18: Animal Soul: Bird (a movement form) flies on the same wings, for the local player.
-        Wings.client(p -> LedgerEffects.hasForm(p.getId(), "arcaneguilds:satan_soul")
+        Wings.client(p -> LedgerEffects.hasWings(p.getId())
                 || LedgerEffects.hasBird(p.getId())
                 || p == Minecraft.getInstance().player && "glide".equals(ClientPayloads.state.getString("travel")));
     }
@@ -36,6 +37,9 @@ final class WingsClient {
             p.connection.send(new ServerboundPlayerCommandPacket(p, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
         jumpWas = jump;
         if (!p.isFallFlying() || !Wings.active(p)) return;
+        // Evan (Dec 11): movement forms glide, they don't fly. The bird's wings only open a glide: no
+        // wing-beat thrust and no climbing. Partial forms glide too; only full transformations fly (Evan, Dec 11).
+        if (!LedgerEffects.hasFlight(p.getId())) return;
         Vec3 v = p.getDeltaMovement();
         if (p.input.forwardImpulse > 0) {
             Vec3 look = p.getLookAngle();

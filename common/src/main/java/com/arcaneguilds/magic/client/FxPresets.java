@@ -17,6 +17,7 @@ import com.arcaneguilds.magic.client.fx.SchoolFx;
 import com.arcaneguilds.magic.client.fx.Step14Shapes;
 import com.arcaneguilds.magic.client.fx.Step21Shapes;
 import com.arcaneguilds.magic.client.fx.Step215Shapes;
+import com.arcaneguilds.magic.client.fx.Step33Shapes;
 import com.arcaneguilds.magic.kit.MoveDef;
 
 import net.minecraft.world.phys.Vec3;
@@ -291,6 +292,54 @@ final class FxPresets {
                     KitShapes.purpleNet(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas, feet.subtract(cam),
                             new Vec3(0, 0, 1), d), 0, 0, 0), 4, elapsed, duration, canvas.light(),
                             LedgerEffects.netFlameTint(d, elapsed), d.fx().resolvedRingTint(0xFF5522));
+                    return true;
+                });
+
+        // Step 3.3 look pass (Evan, Dec 11): each Roar is drawn in its own element (Step33Shapes).
+        reg("arcaneguilds:dragon_roar", Step33Shapes.DRAGON_FIRE, Mark.SCORCH, Pose.TWO_HAND_CHARGE)
+                .groundSeal().duration(16).impactOffset(10)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    var material = roarMaterial(d);
+                    int tint = d.fx().resolvedTint(t.stamp(), material.lit());
+                    if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
+                            material, tint, u * t.duration(), m.canvas().light());
+                    else Step33Shapes.roar(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), d.element(),
+                            len, t.size(), u, u * t.duration(), tint, m.canvas().light(), lowFx);
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    var material = roarMaterial(d);
+                    var fr = LedgerEffects.frame(LedgerEffects.basis(canvas, eye.subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0);
+                    Step33Shapes.roar(canvas, fr, d.element(), d.range(), d.behavior().num("half_angle_deg", 24),
+                            Math.clamp((double) elapsed / duration, 0, 1), elapsed,
+                            d.fx().resolvedTint(elapsed, material.lit()), canvas.light(), false);
+                    return true;
+                });
+
+        reg("arcaneguilds:dragon_fist", Step33Shapes.DRAGON_FIRE, Mark.SCORCH, Pose.OVERHEAD)
+                .duration(12).benchRange(4.5)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step33Shapes.dragonFist(
+                        m.canvas(), LedgerEffects.frame(m, 0, 0, 0), d.element(), tell, Math.max(1.5, len),
+                        u * t.duration(), t.duration(),
+                        d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0xFF8A2B), m.canvas().light(), lowFx));
+
+        reg("arcaneguilds:iron_dragon_club", Materials.IRON, Mark.CRACK, Pose.OVERHEAD)
+                .duration(12).benchRange(7)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step33Shapes.ironClub(
+                        m.canvas(), LedgerEffects.frame(m, 0, 0, 0), tell, Math.max(2, len),
+                        u * t.duration(), t.duration(),
+                        d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0xA7A9B8), m.canvas().light()));
+
+        reg("arcaneguilds:iron_dragon_scales", Materials.IRON, Mark.CRACK, Pose.TWO_HAND_CHARGE)
+                .groundSeal().duration(60).impactOffset(8)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
+                            Materials.IRON, Materials.IRON.glow(), u * t.duration(), m.canvas().light());
+                    else MoveShapes.ironDragonScales(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
+                            u * t.duration(), t.duration(), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    var fr = LedgerEffects.frame(LedgerEffects.basis(canvas, feet.subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0);
+                    MoveShapes.ironDragonScales(canvas, fr, elapsed, duration, canvas.light());
                     return true;
                 });
 
@@ -696,6 +745,15 @@ final class FxPresets {
      * Step 2.15 (Evan's pick 1 after step 2.13): own looks for the full-form and item spells. Each
      * keeps the flags and frame of the preset it used to borrow, so it lines up with the server hit.
      */
+    private static Materials.Material roarMaterial(MoveDef move) {
+        return switch (move.element()) {
+            case "iron" -> Materials.IRON;
+            case "lightning" -> Materials.LIGHTNING;
+            case "wind" -> Materials.WIND;
+            default -> Materials.PURPLE_FLAME;
+        };
+    }
+
     private static void registerStep215() {
         // ---- dashes: start at the hand, end where the dash lands ----
         reg("arcaneguilds:trinity_sword", Materials.STEEL, Mark.SLASH, Pose.SWORD_SLASH)

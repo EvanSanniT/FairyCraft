@@ -1,0 +1,36 @@
+{
+  "title": "Sky Dragon's Wing Attack",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 20,
+  "damage": 9,
+  "range": 0,
+  "radius": 4,
+  "max_targets": 4,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 4,
+    "knockback": 1,
+    "vertical_push": 0.18,
+    "duration_ticks": 14
+  },
+  "fx": {
+    "preset": "arcaneguilds:giant_stomp",
+    "seal": "wind",
+    "tint": "#BFFFE9"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:sky_dragon_slayer",
+  "element": "wind",
+  "source": {
+    "character": "Wendy Marvell",
+    "canon": true
+  }
+}

@@ -1,7 +1,7 @@
 {
   "path": "caster",
   "lost_magic": true,
-  "wip": true,
+  "phase": 3,
   "role": "attacker",
   "starter_moves": [
     "arcaneguilds:fire_dragons_iron_fist",

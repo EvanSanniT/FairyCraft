@@ -15,7 +15,7 @@
   "radius": 0,
   "max_targets": 1,
   "form": "arcaneguilds:satan_soul",
-  "behavior": { "type": "arcaneguilds:form", "persist": true, "full": true, "prestige": 1, "role": "attacker", "drain_per_sec": 6.0, "melee_cut": 0.65, "other_cut": 0.65, "wings": true, "already_hint": "Already in Satan Soul. Press V to let it go." },
+  "behavior": { "type": "arcaneguilds:form", "persist": true, "full": true, "prestige": 1, "role": "attacker", "drain_per_sec": 6.0, "melee_cut": 0.65, "other_cut": 0.65, "wings": true, "fly": true, "look": "satan_soul_full", "scale": 1.15, "already_hint": "Already in Satan Soul. Press V to let it go." },
   "fx": {
     "preset": "arcaneguilds:satan_soul",
     "seal": "demon",

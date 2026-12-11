@@ -144,7 +144,7 @@ class KitRulesTest {
         int pool = schools.values().stream().mapToInt(s -> s.poolMoves().size()).sum();
         assertEquals(2 * schools.size(), pool, "step 2.7: every school has two pool moves");
         int full = schools.values().stream().mapToInt(s -> s.fullForms().size()).sum();
-        assertEquals(2, full, "step 2.10: the first full transformations (Satan Soul, Beast Soul)");
+        assertEquals(3, full, "the first full transformations (Satan Soul, Beast Soul, Animal Soul: Harpy)");
         long formOnly = moves.values().stream().filter(m -> m.behavior().flag("form_only", false)).count();
         long itemSpells = moves.values().stream().filter(m -> m.behavior().flag("item", false)).count();
         assertEquals(15, itemSpells, "step 2.14: the first wave of item spells (8 items on 4 Holder magics)");

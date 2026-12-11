@@ -150,7 +150,10 @@ public final class ClientEvents {
                     net.minecraft.client.renderer.entity.NoopRenderer::new);
         KeyMappingRegistry.register(CAST);
         dev.architectury.event.events.client.ClientRawInputEvent.MOUSE_SCROLLED.register(
-                (client, amountX, amountY) -> scroll(client, amountY)
+                // Evan (Dec 11): Shift + mouse wheel did nothing while the trackpad worked. On macOS (and some mice)
+                // holding Shift turns the wheel into a sideways scroll, so take the sideways amount when there is no
+                // up/down one.
+                (client, amountX, amountY) -> scroll(client, amountY != 0 ? amountY : amountX)
                         ? dev.architectury.event.EventResult.interruptFalse()
                         : dev.architectury.event.EventResult.pass());
         KeyMappingRegistry.register(EXIT);

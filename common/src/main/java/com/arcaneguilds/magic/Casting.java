@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic;
 
+import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.core.config.ServerSettings;
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
@@ -17,11 +18,15 @@ import dev.architectury.networking.NetworkManager;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -194,18 +199,42 @@ public final class Casting {
         }
     }
 
+    private record Roar(Context cast, ServerLevel level, double power) {
+        boolean valid() {
+            return cast.p.isAlive() && !cast.p.isSpectator() && cast.p.serverLevel() == level
+                    && cast.d.revision == cast.t.revision;
+        }
+
+        void land(double remaining) {
+            if (valid() && power > 0 && remaining > 0)
+                com.arcaneguilds.magic.behavior.ConeBehavior.land(cast, remaining / power);
+        }
+
+        SpellShot contender() {
+            return new SpellShot(cast.m, cast.p, cast.time, cast.a, cast.dir, 0, 0, 0, null, 0,
+                    false, false, 0, cast.m.maxTargets(), (float) power, 1, null);
+        }
+    }
+
     /** Head-on clash struggle frozen for 10 ticks while casters may recast moves to add power. */
     private static final class Struggle {
         final SpellShot a, b;
         final Vec3 point;
         final long endsAt;
+        final Roar roarA, roarB;
         float powerA, powerB;
 
         Struggle(SpellShot a, SpellShot b, Vec3 point, long endsAt) {
+            this(a, b, point, endsAt, null, null);
+        }
+
+        Struggle(SpellShot a, SpellShot b, Vec3 point, long endsAt, Roar roarA, Roar roarB) {
             this.a = a;
             this.b = b;
             this.point = point;
             this.endsAt = endsAt;
+            this.roarA = roarA;
+            this.roarB = roarB;
             this.powerA = a.damage;
             this.powerB = b.damage;
         }
@@ -372,6 +401,7 @@ public final class Casting {
     private static final Slot<Long> fizzled = new Slot<>(s -> s.fizzled, (s, v) -> s.fizzled = v);
 
     private static final List<Struggle> struggles = new ArrayList<>();
+    private static final List<Roar> roars = new ArrayList<>();
     private static final Map<UUID, Long> breakFreeReady = new HashMap<>();
 
     private static final class BreakMash {
@@ -407,6 +437,12 @@ public final class Casting {
             return false;
         }
         return true;
+    }
+
+    private static boolean stunned(LivingEntity living) {
+        if (!isPinned(living)) return false;
+        var source = pins.get(living).source;
+        return source != null && source.behavior().integer("stun_ticks", 0) > 0;
     }
 
     public static int breakFreeCooldown(ServerPlayer p) {
@@ -742,6 +778,14 @@ public final class Casting {
     }
 
     private static void startCast(ServerPlayer p, MagicData d, MoveDef m) {
+        if (stunned(p)) return;
+        // Evan (Dec 11): casting a spell takes you out of your movement form. Giant stays up: it is Titan's
+        // fighting size, and its spells hit harder while it lasts (Evan, Dec 11, PR 87).
+        var travel = TravelModes.activeMode(p);
+        if (travel != null && travel.kind() != TravelModes.Kind.GIANT) {
+            TravelModes.end(p, true);
+            ModNetwork.sync(p);
+        }
         Struggle st = activeStruggle(p);
         if (st != null && boostStruggle(p, d, m, st)) return;
 
@@ -873,7 +917,7 @@ public final class Casting {
                 || d.mana() < com.arcaneguilds.magic.progress.Mastery.cost(d, m)
                 || !ModNetwork.owns(p, m)
                 || !p.isAlive()
-                || p.isSpectator()) return;
+                || p.isSpectator() || stunned(p)) return;
         Struggle st = activeStruggle(p);
         if (st != null && boostStruggle(p, d, m, st)) return;
 
@@ -893,7 +937,8 @@ public final class Casting {
         // Step 2.7: buffs on the caster ("self_effects"); a self move with no damage counts a mastery use per cast.
         String self = m.behavior().text("self_effects", "");
         if (!self.isEmpty()) applyEffects(p, self, m.id());
-        if (m.damage() <= 0 && !self.isEmpty()) com.arcaneguilds.magic.progress.Mastery.onHit(p, m, time);
+        if (m.damage() <= 0 && (!self.isEmpty() || m.behavior().num("damage_reduction", 0) > 0 || m.behavior().num("heal_hp", 0) > 0))
+            com.arcaneguilds.magic.progress.Mastery.onHit(p, m, time);
         ModNetwork.sync(p);
     }
 
@@ -1074,6 +1119,37 @@ public final class Casting {
         }
 
         @Override public void addAura(int durationTicks) { auras.put(p, new Aura(m, time + durationTicks)); }
+
+        @Override public void heal(LivingEntity target, double amount) {
+            target.heal((float) amount);
+            if (target instanceof ServerPlayer patient) MotionSickness.healingSpell(patient, m.id());
+        }
+
+        @Override public void buffAllies(double radius, String effects) {
+            if (effects.isBlank()) return;
+            double range = radius * radius;
+            for (var ally : p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(radius),
+                    other -> other != p && other.isAlive() && !other.isSpectator()
+                            && p.distanceToSqr(other) <= range && sameSide(p, other))) {
+                applyEffects(ally, effects, m.id());
+            }
+        }
+
+        @Override public void queueRoar() {
+            var incoming = new Roar(this, p.serverLevel(), effectiveDamage(m.damage()));
+            for (var it = roars.iterator(); it.hasNext();) {
+                Roar other = it.next();
+                if (!other.valid() || !canClashRoars(incoming, other)) continue;
+                it.remove();
+                Vec3 midpoint = a.lerp(other.cast.a, 0.5);
+                startStruggle(incoming.contender(), other.contender(), midpoint, time, incoming, other);
+                return;
+            }
+            // Evan (Dec 11): a Roar must hit when it shows. Only hold it for the clash window while an enemy player
+            // within 16 blocks stands in front of the caster facing them, who could answer with their own Roar.
+            if (roarMayBeAnswered(incoming)) roars.add(incoming);
+            else incoming.land(incoming.power);
+        }
         @Override public String activeFormId() { var f = forms.get(p); return f == null ? null : f.move.id(); }
         @Override public boolean isFormSpent() { var f = forms.get(p); return f != null && f.spent; }
         @Override public void markFormSpent() { var f = forms.get(p); if (f != null) f.spent = true; }
@@ -1283,6 +1359,12 @@ public final class Casting {
         return hitRaw(p, m, e, damage, now(p), com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p));
     }
 
+    private static final ResourceKey<DamageType> SLAYER_CONTACT =
+            ResourceKey.create(Registries.DAMAGE_TYPE, ArcaneGuilds.id("slayer_contact"));
+
+    /** Evan (Dec 11): spells cast while flying or gliding (wings, elytra) deal less damage. */
+    public static final float FLYING_DAMAGE = 0.7f;
+
     private static boolean hitRaw(ServerPlayer p, MoveDef m, LivingEntity e, float damage, long castStamp, float spellMult) {
         if (SlayerPassives.spell(p, e, m)) return false;
         damage = SlayerPassives.damage(p, m, e, damage);
@@ -1291,11 +1373,15 @@ public final class Casting {
         float roleMult = role == com.arcaneguilds.magic.kit.MagicRole.ATTACKER
                 ? com.arcaneguilds.magic.kit.MagicRole.ATTACK_BONUS : 1.0f;
         float finalDamage = Power.applySpellScale(spellMult, e,
-                damage * roleMult * TravelModes.giantPower(p)
+                damage * roleMult * TravelModes.giantPower(p) * (p.isFallFlying() ? FLYING_DAMAGE : 1f)
                         * com.arcaneguilds.magic.progress.Mastery.damageMultiplier(state(p), m));
         boolean bonus = Power.isNonBossMonster(e) && Power.config().monsterBonus() > 1.0;
         float hpBefore = e.getHealth();
-        boolean accepted = finalDamage > 0 && e.hurt(p.damageSources().indirectMagic(p, p), finalDamage);
+        boolean respectArmor = m.behavior().flag("armored_contact", false)
+                && !m.behavior().flag("armor_piercing", false);
+        boolean accepted = finalDamage > 0 && e.hurt(respectArmor
+                ? new DamageSource(p.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(SLAYER_CONTACT), p, p)
+                : p.damageSources().indirectMagic(p, p), finalDamage);
         // Step 2.7: on-hit status effects ("effects"), also for no-damage moves (Stink Flame, Skyscraper).
         String onHit = m.behavior().text("effects", "");
         if (!onHit.isEmpty() && (accepted || finalDamage <= 0) && e.isAlive()) {
@@ -1306,6 +1392,10 @@ public final class Casting {
             }
         }
         if (accepted) {
+            int burn = m.behavior().integer("burn_ticks", 0);
+            if (burn > 0 && e.isAlive()) e.igniteForTicks(burn);
+            int stun = m.behavior().integer("stun_ticks", 0);
+            if (stun > 0 && e.isAlive()) pin(e, now(p) + stun, false, m);
             float dealt = !e.isDeadOrDying() && hpBefore - e.getHealth() > 0.05f ? hpBefore - e.getHealth() : finalDamage;
             hitFx(p, m, body(e), dealt, bonus, false);
             // Step 2.8: Control magics slow whatever their spells hit for half a second.
@@ -1418,11 +1508,49 @@ public final class Casting {
         }
     }
 
+    private static boolean roarMayBeAnswered(Roar roar) {
+        Context c = roar.cast;
+        for (ServerPlayer other : roar.level.players()) {
+            if (other == c.p || !other.isAlive() || other.isSpectator() || !enemy(c.p, other)) continue;
+            Vec3 between = other.getEyePosition().subtract(c.a);
+            if (between.lengthSqr() > 16 * 16 || between.lengthSqr() < 1e-6) continue;
+            Vec3 heading = between.normalize();
+            if (c.dir.dot(heading) > 0.7 && other.getLookAngle().dot(heading) < -0.7) return true;
+        }
+        return false;
+    }
+
+    private static boolean canClashRoars(Roar incoming, Roar other) {
+        Context a = incoming.cast, b = other.cast;
+        if (incoming.level != other.level || !enemy(a.p, b.p) || !enemy(b.p, a.p)
+                || a.time - b.time > 10 || !a.m.element().equals(b.m.element())) return false;
+        Vec3 between = b.a.subtract(a.a);
+        if (between.lengthSqr() > 16 * 16 || between.lengthSqr() < 1e-6 || a.dir.dot(b.dir) >= -0.7) return false;
+        Vec3 heading = between.normalize();
+        return a.dir.dot(heading) > 0.7 && b.dir.dot(heading) < -0.7
+                && clip(a.p, a.a, b.a).distanceToSqr(b.a) < 0.01;
+    }
+
+    private static void startStruggle(SpellShot a, SpellShot b, Vec3 point, long time, Roar roarA, Roar roarB) {
+        a.struggling = true;
+        b.struggling = true;
+        a.pos = point;
+        b.pos = point;
+        struggles.add(new Struggle(a, b, point, time + STRUGGLE_TICKS, roarA, roarB));
+        for (SpellShot shot : List.of(a, b)) {
+            fx(shot.owner, shot.move, "clash", point, point.add(shot.direction), 3, 1);
+            fx(shot.owner, shot.move, "struggle", point, point.add(shot.direction), STRUGGLE_TICKS, shot.damage);
+        }
+    }
+
     private static void resolveStruggles(long time) {
+        if (struggles.isEmpty()) return;
+        var resolvedRoars = new ArrayList<Struggle>();
         var it = struggles.iterator();
         while (it.hasNext()) {
             Struggle st = it.next();
-            if (!st.a.owner.isAlive() || !st.b.owner.isAlive()) {
+            if (!st.a.owner.isAlive() || !st.b.owner.isAlive()
+                    || (st.roarA != null && (!st.roarA.valid() || !st.roarB.valid()))) {
                 st.a.damage = 0;
                 st.b.damage = 0;
                 st.a.struggling = false;
@@ -1449,9 +1577,15 @@ public final class Casting {
                 recordClashWin(st.b.owner, st.b.move, st.point, st.b.direction);
                 com.arcaneguilds.magic.progress.PersonalBests.onStruggleWin(st.b.owner, st.powerB);
             }
+            if (st.roarA != null) resolvedRoars.add(st);
             if (st.a.damage <= 0) removeShot(st.a);
             if (st.b.damage <= 0) removeShot(st.b);
             it.remove();
+        }
+        // Death callbacks may clear a caster's active struggle. Apply damage after draining the iterator.
+        for (Struggle st : resolvedRoars) {
+            st.roarA.land(st.a.damage);
+            st.roarB.land(st.b.damage);
         }
     }
 
@@ -1517,17 +1651,9 @@ public final class Casting {
                 if (BehaviorMath.isHeadOn(
                         a.shot.direction.x, a.shot.direction.y, a.shot.direction.z,
                         b.shot.direction.x, b.shot.direction.y, b.shot.direction.z)) {
-                    a.shot.struggling = true;
-                    b.shot.struggling = true;
-                    a.shot.pos = mid;
-                    b.shot.pos = mid;
                     a.killedInClash = true;
                     b.killedInClash = true;
-                    struggles.add(new Struggle(a.shot, b.shot, mid, time + STRUGGLE_TICKS));
-                    fx(a.shot.owner, a.shot.move, "clash", mid, mid.add(a.shot.direction), 3, 1);
-                    fx(b.shot.owner, b.shot.move, "clash", mid, mid.add(b.shot.direction), 3, 1);
-                    fx(a.shot.owner, a.shot.move, "struggle", mid, mid.add(a.shot.direction), STRUGGLE_TICKS, a.shot.damage);
-                    fx(b.shot.owner, b.shot.move, "struggle", mid, mid.add(b.shot.direction), STRUGGLE_TICKS, b.shot.damage);
+                    startStruggle(a.shot, b.shot, mid, time, null, null);
                     break;
                 }
 
@@ -1627,7 +1753,23 @@ public final class Casting {
 
     public static void tick(MinecraftServer server) {
         for (var p : server.getPlayerList().getPlayers()) advance(p);
+        advanceRoars(server);
         advanceShots(server);
+    }
+
+    private static void advanceRoars(MinecraftServer server) {
+        if (roars.isEmpty()) return;
+        long time = server.overworld().getGameTime();
+        var ready = new ArrayList<Roar>();
+        for (var it = roars.iterator(); it.hasNext();) {
+            Roar roar = it.next();
+            if (roar.level.getServer() != server) continue;
+            if (!roar.valid() || time >= roar.cast.time + 10) {
+                it.remove();
+                ready.add(roar);
+            }
+        }
+        for (Roar roar : ready) roar.land(roar.power);
     }
 
     private static void advance(ServerPlayer p) {
@@ -1823,6 +1965,7 @@ public final class Casting {
     }
 
     public static float punch(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        if (melee(source) && source.getDirectEntity() instanceof LivingEntity attacker && stunned(attacker)) return 0;
         boolean formOverride = false;
         boolean formBonus = false;
         MoveDef formMove = null;
@@ -1915,9 +2058,12 @@ public final class Casting {
                         || source.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK_NO_AGGRO));
     }
 
-    private static boolean spell(net.minecraft.world.damagesource.DamageSource source) {
-        return source.is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC)
-                || source.is(net.minecraft.world.damagesource.DamageTypes.MAGIC);
+    public static boolean isSpellHit(DamageSource source) {
+        return source.is(net.minecraft.world.damagesource.DamageTypes.INDIRECT_MAGIC) || source.is(SLAYER_CONTACT);
+    }
+
+    private static boolean spell(DamageSource source) {
+        return isSpellHit(source) || source.is(net.minecraft.world.damagesource.DamageTypes.MAGIC);
     }
 
     private static float guarded(ServerPlayer p, net.minecraft.world.damagesource.DamageSource source, float amount) {
@@ -1927,6 +2073,11 @@ public final class Casting {
         var aura = auras.get(p);
         if (aura != null && time < aura.until) {
             BehaviorDef ab = aura.move.behavior();
+            float reduction = Math.clamp(ab.flt("damage_reduction", 0), 0, 1);
+            if (reduction > 0) {
+                amount *= 1 - reduction;
+                if (fresh) fx(p, aura.move, "clash", body(p), body(p).add(p.getLookAngle()), 1, 1);
+            }
             if (source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE) || spell(source)) {
                 float cut = ab.flt(spell(source) ? "spell_cut" : "projectile_cut", 1.0f);
                 if (cut < 1.0f) {
@@ -2014,6 +2165,7 @@ public final class Casting {
 
     public static void clear(ServerPlayer p) {
         pending.remove(p);
+        roars.removeIf(roar -> roar.cast.p == p);
         drawnItems.remove(p.getUUID());
         itemSwapReady.remove(p.getUUID());
         shots.remove(p);
@@ -2049,6 +2201,7 @@ public final class Casting {
         casters.clear();
         pins.clear();
         struggles.clear();
+        roars.clear();
         breakFreeReady.clear();
         drawnItems.clear();
         itemSwapReady.clear();

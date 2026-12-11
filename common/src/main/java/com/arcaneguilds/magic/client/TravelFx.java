@@ -516,6 +516,17 @@ final class TravelFx {
                 plate(WAVE[i][j], WAVE[i + 1][j], WAVE[i + 1][j + 1], WAVE[i][j + 1], m, a, j == WAVE_ROWS - 2, c);
             }
         }
+        // Smaller waves rolling out behind the big one (Evan, Dec 11), each further back, lower and narrower,
+        // drifting back and fading as new ones rise.
+        if (moving > .05) {
+            int minis = low ? 2 : 3;
+            for (int w = 0; w < minis; w++) {
+                double t = frac(age / 40.0 + w / (double) minis);
+                double size = (.62 - .42 * t) * swell;
+                float alpha = (float) (Math.sin(Math.PI * Math.min(1, t * 1.15)) * moving);
+                miniWave(c, -1.5 - 2.6 * t, size, age + w * 13, alpha, m);
+            }
+        }
         // Foam along the lip, churning.
         for (int i = 0; i < cols; i++) {
             double[] lip = WAVE[i][WAVE_ROWS - 1];
@@ -556,6 +567,35 @@ final class TravelFx {
                 float fade = (float) ((1 - j / (double) segs) * moving);
                 glowSlab(A, B, .16 * (1 - j / (double) (segs + 2)), .02, Materials.argb(.75f * fade, 0xEAF8FF), c);
             }
+        }
+    }
+
+    private static final int MINI_COLS = 5, MINI_ROWS = 4;
+    private static final double[][][] MINI = new double[MINI_COLS][MINI_ROWS][3];
+
+    /** A small following wave whose foot sits at {@code z}, scaled by {@code size}, with a foam cap. */
+    private static void miniWave(FxCanvas c, double z, double size, double age, float alpha, Material m) {
+        if (alpha < .03f || size < .05) return;
+        double half = .7 + .5 * size;
+        for (int i = 0; i < MINI_COLS; i++) {
+            double x = -half + 2 * half * i / (MINI_COLS - 1);
+            double edge = Math.max(.1, 1 - Math.pow(Math.abs(x) / (half * 1.1), 2));
+            double ripple = .05 * Math.sin(age * .4 + x * 3.1);
+            for (int j = 0; j < MINI_ROWS; j++) {
+                double t = j / (double) (MINI_ROWS - 1);
+                double zz = z + bez(t, .45, -.15, -.7, -.3) * size * 1.4;
+                double y = bez(t, 0, .05, 1.1, 1.25) * size * edge + ripple * t;
+                FR.at(x, Math.max(.02, y), zz, MINI[i][j]);
+            }
+        }
+        for (int i = 0; i < MINI_COLS - 1; i++)
+            for (int j = 0; j < MINI_ROWS - 1; j++)
+                plate(MINI[i][j], MINI[i + 1][j], MINI[i + 1][j + 1], MINI[i][j + 1], m,
+                        alpha * (.55f + .3f * j / (MINI_ROWS - 1)), j == MINI_ROWS - 2 && alpha > .5f, c);
+        for (int i = 1; i < MINI_COLS - 1; i++) {
+            double[] lip = MINI[i][MINI_ROWS - 1];
+            POSE.origin(lip[0], lip[1], lip[2]).scale((.05 + .04 * Math.sin(age * .6 + i * 2.1)) * FR.u[1] + .03);
+            MeshFx.glow(BALL, POSE, Materials.argb(.8f * alpha, 0xF4FCFF), c.glow());
         }
     }
 

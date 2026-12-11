@@ -117,7 +117,7 @@ jobs:
             convert $f -quality 88 /tmp/$n.jpg
             echo "=====FCIMG $n====="; base64 -w0 /tmp/$n.jpg; echo; echo "=====END $n====="
           done
-          for d in lance-hero lance-side lance-caster lance-ten seals crowd impact-side impact-close poses ranks hero hero-front rain forms forms-side forms-low forms-crowd travel teachers dragon-fire dragon-iron dragon-sky dragon-white dragon-shadow dragon-lightning dragon-poison dragon-asleep hand-beast_arm_iron_bull hand-satan_soul hud shapes ledger menu; do sheet $d $(ls $d/*.png 2>/dev/null); done
+          for d in lance-hero lance-side lance-caster lance-ten seals crowd impact-side impact-close poses ranks hero hero-front rain forms forms-side forms-low forms-crowd forms-crowd-back travel teachers dragon-fire dragon-iron dragon-sky dragon-white dragon-shadow dragon-lightning dragon-poison dragon-asleep hand-beast_arm_iron_bull hand-satan_soul hud shapes ledger menu; do sheet $d $(ls $d/*.png 2>/dev/null); done
           sheet moves-release $(ls moves-side/*-day-release.png 2>/dev/null)
           sheet moves-night $(ls moves-side/*-night-impact.png 2>/dev/null)
           sheet moves-close-windup $(ls moves-close/*-day-wind-up.png 2>/dev/null)

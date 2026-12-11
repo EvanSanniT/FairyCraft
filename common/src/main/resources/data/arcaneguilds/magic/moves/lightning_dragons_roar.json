@@ -1,0 +1,37 @@
+{
+  "title": "Lightning Dragon's Roar",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "cone",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 7,
+  "cooldown_ticks": 20,
+  "damage": 9,
+  "range": 12,
+  "radius": 3,
+  "max_targets": 4,
+  "behavior": {
+    "type": "arcaneguilds:cone",
+    "half_angle_deg": 24,
+    "duration_ticks": 16,
+    "knockback": 0.25,
+    "vertical_push": 0.1,
+    "clash_roar": true,
+    "stun_ticks": 10
+  },
+  "fx": {
+    "preset": "arcaneguilds:dragon_roar",
+    "seal": "lightning",
+    "tint": "#FFE56A"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:lightning_dragon_slayer",
+  "element": "lightning",
+  "source": {
+    "character": "Laxus Dreyar",
+    "canon": true
+  }
+}

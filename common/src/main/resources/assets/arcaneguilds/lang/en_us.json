@@ -414,5 +414,21 @@
   "lost.arcaneguilds.rumour.poison_dragon": "A sour green haze drifts from the caves to the %s.",
   "lost.arcaneguilds.rumour.sky_god_shrine": "Shepherds see a figure praying on the peaks to the %s.",
   "lost.arcaneguilds.rumour.lightning_god_shrine": "Lightning strikes the same peak to the %s, over and over.",
-  "lost.arcaneguilds.rumour.fire_god_shrine": "Black flames were seen on the peaks to the %s."
+  "lost.arcaneguilds.rumour.fire_god_shrine": "Black flames were seen on the peaks to the %s.",
+  "move.arcaneguilds.fire_dragons_iron_fist": "Fire Dragon's Iron Fist",
+  "move.arcaneguilds.fire_dragons_roar": "Fire Dragon's Roar",
+  "move.arcaneguilds.fire_dragons_wing_attack": "Fire Dragon's Wing Attack",
+  "move.arcaneguilds.fire_dragons_claw": "Fire Dragon's Claw",
+  "move.arcaneguilds.iron_dragons_club": "Iron Dragon's Club",
+  "move.arcaneguilds.iron_dragons_scales": "Iron Dragon's Scales",
+  "move.arcaneguilds.iron_dragons_roar": "Iron Dragon's Roar",
+  "move.arcaneguilds.iron_dragons_sword": "Iron Dragon's Sword",
+  "move.arcaneguilds.sky_dragons_claw": "Sky Dragon's Claw",
+  "move.arcaneguilds.sky_dragons_wing_attack": "Sky Dragon's Wing Attack",
+  "move.arcaneguilds.troia": "Troia",
+  "move.arcaneguilds.vernier": "Vernier",
+  "move.arcaneguilds.raging_bolt": "Raging Bolt",
+  "move.arcaneguilds.lightning_dragons_roar": "Lightning Dragon's Roar",
+  "move.arcaneguilds.lightning_dragons_jaw": "Lightning Dragon's Jaw",
+  "move.arcaneguilds.lightning_dragons_breakdown_fist": "Lightning Dragon's Breakdown Fist"
 }

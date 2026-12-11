@@ -90,6 +90,48 @@ public final class MoveShapes {
         cel(out, Primitives.prism(5, Math.max(tip, .002) / radius), mat, lit, light, clear);
     }
 
+    /** Faceted breath expanding along the cast cone, with coiling hot edges and a bright inner core. */
+    public static void dragonRoar(FxTarget out, Frame fr, double range, double halfAngle, double progress,
+                                  int tint, Materials.Material material, int light) {
+        double front = range * Math.min(1, .16 + progress * 2.4);
+        double tail = front * Math.max(0, (progress - .5) * 1.9);
+        double width = Math.tan(Math.toRadians(halfAngle));
+        fr.at(0, 0, tail, A);
+        fr.at(0, 0, front, B);
+        rod(out, A, B, .16 + tail * width * .26, .2 + front * width * .32, material, tint, light, true);
+        for (int i = 0; i < 5; i++) {
+            double angle = i * Math.TAU / 5 + progress * Math.TAU;
+            double r = front * width * .73;
+            fr.at(Math.cos(angle) * r, Math.sin(angle) * r, front * (.82 + i * .035), B);
+            fr.at(Math.cos(angle - .7) * tail * width * .42,
+                    Math.sin(angle - .7) * tail * width * .42, tail, A);
+            rod(out, A, B, .16, Math.max(.04, r * .17), material, tint, light, true);
+        }
+        fr.at(0, 0, front * .54, A);
+        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(front * width * .33, front * width * .33, front * .44);
+        MeshFx.glow(Primitives.prism(5, 1.8), POSE, Materials.argb(.4f, tint), out.glow());
+    }
+
+    /** Three staggered bands of iron plates roll from the shins to the shoulders. */
+    public static void ironDragonScales(FxTarget out, Frame fr, double age, double duration, int light) {
+        var mat = Materials.IRON;
+        var plate = Primitives.prism(6, .48);
+        for (int row = 0; row < 3; row++) {
+            double pop = Math.clamp(Math.min((age - row * 2) / 4, (duration - age + row) / 5), 0, 1);
+            if (pop <= 0) continue;
+            double radius = .39 + row * .095;
+            for (int i = 0; i < 6; i++) {
+                double angle = (i + .5 * row) * Math.TAU / 6;
+                double x = Math.cos(angle), z = Math.sin(angle);
+                fr.at(x * radius, .48 + row * .49, z * radius, A);
+                fr.dir(x, -.55, z, B);
+                POSE.origin(A[0], A[1], A[2]).aim(B[0], B[1], B[2]).scale(.18 * pop, .24 * pop, .12 * pop);
+                int lit = (i + row) % 3 == 0 ? 0xDEE5F5 : mat.lit();
+                cel(out, plate, mat, lit, light, false);
+            }
+        }
+    }
+
     // ---- Water Slicer ----
 
     /**
@@ -649,7 +691,7 @@ public final class MoveShapes {
         }
     }
 
-    private static double[] hornPoint(Frame fr, float[] limbs, double x, double y, double z, double[] out) {
+    static double[] hornPoint(Frame fr, float[] limbs, double x, double y, double z, double[] out) {
         limbPoint(limbs, HEAD, x, y, z, LP);
         return fr.at(LP[0], LP[1], LP[2], out);
     }

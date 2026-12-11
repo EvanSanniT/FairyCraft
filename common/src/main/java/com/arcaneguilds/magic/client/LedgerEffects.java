@@ -211,6 +211,24 @@ public final class LedgerEffects {
                 .anyMatch(t -> t.owner == owner && t.phase.equals("form") && moveId.equals(t.move.id()));
     }
 
+    /**
+     * Whether the player wears a form with wings (the move's "wings" flag): Satan Soul, partial or full body. Evan
+     * (Dec 11): the full Demon transformation flies too; the client used to check only the partial move's id.
+     */
+    static boolean hasWings(int owner) {
+        return tracks.stream().anyMatch(t -> t.owner == owner && t.phase.equals("form")
+                && (t.move.behavior().flag("wings", false) || t.move.behavior().flag("fly", false)));
+    }
+
+    /**
+     * Whether the player's form truly flies (the move's "fly" flag): wing beats and climbing. Evan (Dec 11): partial
+     * forms glide, full transformations (full Satan Soul, Animal Soul: Harpy) fly.
+     */
+    static boolean hasFlight(int owner) {
+        return tracks.stream().anyMatch(t -> t.owner == owner && t.phase.equals("form")
+                && t.move.behavior().flag("fly", false));
+    }
+
     private static int aged;
 
     static void benchReceive(CompoundTag n, int ticksAgo) {
@@ -892,6 +910,27 @@ public final class LedgerEffects {
         int light = out.light();
         double age = formAge();
         String preset = FxPresets.presetId(move);
+        // Full transformations with their own whole-body look (Evan, Dec 11), where no player model was captured.
+        String look = move.behavior().text("look", "");
+        if (look.equals("satan_soul_full") || look.equals("harpy")) {
+            var fr = frame(m, 0, 0, 0);
+            boolean harpy = look.equals("harpy");
+            if (first) {
+                fr.at(0, -.08, -.28, P1);
+                fr.at(0, 0, .1, P2);
+                set(P3, m.up());
+            } else {
+                if (harpy) com.arcaneguilds.magic.client.fx.FullFormShapes.harpy(out, fr, null, age, false, light);
+                else com.arcaneguilds.magic.client.fx.FullFormShapes.satanSoulFull(out, fr, null, age, false, light);
+                fr = frame(m, 0, 0, 0);
+                fr.at(.38, 1.22, .02, P1);
+                fr.at(.41, .8, .14, P2);
+                set(P3, m.forward());
+            }
+            if (harpy) com.arcaneguilds.magic.client.fx.FullFormShapes.harpyArm(out, P1, P2, P3, age, light);
+            else if (first) MoveShapes.demonClaw(out, fr, age, light);
+            return;
+        }
         if ("arcaneguilds:animal_soul_cat".equals(preset)) {
             var fr = frame(m, 0, 0, 0);
             if (first) {

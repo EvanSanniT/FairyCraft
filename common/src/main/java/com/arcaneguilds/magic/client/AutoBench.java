@@ -236,6 +236,13 @@ final class AutoBench {
             LookScenes.formCrowd = true;
             LedgerEffects.resetFormCost();
         }));
+        // The same crowd from behind, where the full forms' wings and tails show (Evan, Dec 11).
+        jobs.add(new Job("forms-crowd-back", "forms-crowd-back", () -> {
+            LedgerEffects.setLow(false);
+            LookScenes.removeFormers();
+            LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms-crowd-back"));
+            LookScenes.formCrowd = true;
+        }));
         // Step 2.19: every movement form's own look, side by side.
         jobs.add(new Job("travel", "travel", () -> LookBench.show(LookScenes.Scene.TRAVEL, root.resolve("travel"))));
         jobs.add(new Job("shapes", "front", () -> LookBench.show(LookScenes.Scene.SHAPES, root.resolve("shapes"))));
@@ -755,6 +762,7 @@ final class AutoBench {
                     case "hudcam" -> tp(o.add(-1.9, 0, -1.4), o.add(-0.6, 1.5, 8));
                     case "forms" -> tp(o.add(.25, .1, -3.0), o.add(0, -.5, 1.5));
                     case "forms-crowd" -> tp(o.add(.25, .3, -4.2), o.add(0, -.2, 1.5));
+                    case "forms-crowd-back" -> tp(o.add(.25, 1.2, 7.8), o.add(0, .3, 1.5));
                     case "travel" -> tp(o.add(0, 1.9, -1.6), o.add(0, .7, 4.5));
                     case "teachers" -> tp(o.add(0, 1.8, 1), o.add(0, 1.6, 6));
                     case "dragon" -> tp(o.add(-5, 5, -5), o.add(0, 4.5, 16));
