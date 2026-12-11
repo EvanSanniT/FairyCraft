@@ -50,7 +50,8 @@ FLAME_OUT, FLAME_IN = (255, 146, 36), (255, 222, 84)
 
 
 def box(x, y, z, w, h, d, color, *decals):
-    """A cuboid in model units. Decals paint over its faces: flames, sigil, planks, panels, grille, stripe:<colour>."""
+    """A cuboid in model units. Decals paint over its faces: flames, sigil, planks, panels, grille, stripe:<colour>,
+    smooth (no ink edge on top or front)."""
     return (x, y, z, w, h, d, color, decals)
 
 
@@ -118,10 +119,10 @@ MODELS = {
     "magic_four_wheel": [
         part("body_floor", [box(-12, 16, -26, 24, 3, 52, "dark")]),
         # The wedge: thin steps, one unit higher every few, so it reads as a slope from the nose up to the windshield.
-        part("body_nose", [box(-7, 17, -37, 14, 2, 3, "red"), box(-9, 16, -34, 18, 3, 4, "red", "flames"),
-                           box(-11, 15, -30, 22, 4, 4, "red", "flames"), box(-12, 14, -26, 24, 5, 4, "red", "flames"),
-                           box(-12, 13, -22, 24, 6, 4, "red", "flames")]),
-        part("body_hood", [box(-12, 12, -18, 24, 7, 5, "red", "flames"), box(-12, 11, -13, 24, 8, 4, "red", "flames")]),
+        part("body_nose", [box(-7, 17, -37, 14, 2, 3, "red", "smooth"), box(-9, 16, -34, 18, 3, 4, "red", "flames", "smooth"),
+                           box(-11, 15, -30, 22, 4, 4, "red", "flames", "smooth"), box(-12, 14, -26, 24, 5, 4, "red", "flames", "smooth"),
+                           box(-12, 13, -22, 24, 6, 4, "red", "flames", "smooth")]),
+        part("body_hood", [box(-12, 12, -18, 24, 7, 5, "red", "flames", "smooth"), box(-12, 11, -13, 24, 8, 4, "red", "flames", "smooth")]),
         part("body_sides", [SIDE_L, mirror(SIDE_L)]),
         part("body_fenders", [FENDER_F, mirror(FENDER_F), FENDER_B, mirror(FENDER_B)]),
         part("body_deck", [box(-12, 6, 20, 24, 11, 10, "red", "flames", "sigil")]),
@@ -301,8 +302,9 @@ def paint(img, u, v, b, name):
     faces = [((u + d, v, w, d), light, "top"), ((u + d + w, v, w, d), dark, "bottom"),
              ((u, v + d, d, h), base, "side"), ((u + d, v + d, w, h), base, "front"),
              ((u + d + w, v + d, d, h), base, "side"), ((u + 2 * d + w, v + d, w, h), base, "back")]
-    for rect_, colour, kind in faces:
-        face(img, *rect_, colour, hub=wheel and kind == "side")
+    for rect_, colour, kind in faces:  # "smooth": no ink on top or front, so stacked steps read as one slope
+        smooth = "smooth" in b[7] and kind in ("top", "front")
+        face(img, *rect_, light if smooth else colour, ink=not smooth, hub=wheel and kind == "side")
     for decal in b[7]:
         for rect_, _, kind in faces:
             decorate(img, decal, *rect_, kind, b[6])

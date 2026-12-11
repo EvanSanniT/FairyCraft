@@ -720,7 +720,9 @@ final class AutoBench {
             }
             case 32 -> {
                 if (++journeyWait < 40) return;
-                journeyShot(mc, "9-hall-inside", inEdolas(mc), "inside the hall, looking at the hearth");
+                journeyShot(mc, "9-hall-inside", inEdolas(mc) && com.arcaneguilds.world.edolas.client.EdolasFog.haze() < 0.1F,
+                        String.format(Locale.ROOT, "inside the hall, looking at the hearth (ground haze %.2f indoors)",
+                                com.arcaneguilds.world.edolas.client.EdolasFog.haze()));
                 hallOffset = mc.player.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(hallSite));
                 // The real schedule: due in 15 s, so the warning (rumble, next-site preload) runs first.
                 var srv = mc.getSingleplayerServer();

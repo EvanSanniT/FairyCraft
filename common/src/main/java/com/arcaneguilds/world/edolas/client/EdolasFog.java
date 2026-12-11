@@ -14,7 +14,7 @@ import net.minecraft.world.level.material.FogType;
 /**
  * Edolas ground haze: near the ground the terrain fog closes in (it ends at about 40% of the render distance, so the
  * woods fade into pale green), and it thins out as you climb, back to vanilla about 40 blocks above the ground (so
- * the skyline from the islands and from a sky skiff stays clear). Called by each loader's FogRenderer mixin after
+ * the skyline from the islands and from a sky skiff stays clear). Indoors there is none. Called by each loader's FogRenderer mixin after
  * vanilla (and the loader's fog event) has set the fog.
  */
 public final class EdolasFog {
@@ -48,7 +48,9 @@ public final class EdolasFog {
         // The client only has the MOTION_BLOCKING and WORLD_SURFACE heightmaps. Under a canopy this reads the
         // treetops, so the haze is full there too.
         int ground = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(pos.x), Mth.floor(pos.z));
-        float want = target(pos.y - ground);
+        // Indoors (no sky overhead: buildings, caves) the haze stays out, so halls and tunnels keep their depth.
+        boolean outdoors = mc.level.canSeeSky(net.minecraft.core.BlockPos.containing(pos));
+        float want = outdoors ? target(pos.y - ground) : 0;
         long now = System.nanoTime();
         float dt = haze < 0 ? 1 : Math.min(1, (now - last) / 1e9F);
         last = now;

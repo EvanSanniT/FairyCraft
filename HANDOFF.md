@@ -1,4 +1,4 @@
-# HANDOFF: Edolas E2.2 moving guild hall
+# HANDOFF: Edolas E2.2 moving guild hall (plus ground, haze and the vehicle redesign)
 
 - **Step:** E2.2 in `docs/terraforming/edolas/PLAN.md` (on `terra/edolas-plan`). This branch starts from `terra/edolas-e2.4-vehicles`. Merge order: E1 → E2.3 → E2.4 → this.
 - **Last agent:** Claude, 2026-12-11
@@ -22,8 +22,34 @@
   - Contents: dark-oak frame, spruce walls, glass, gable roof, lantern beams, red runner, hearth with campfires, a barrel bar with bookshelves, tables, request board, return ring with a sign.
   - **To replace it:** save a hall with a structure block as `arcaneguilds:edolas/guild_hall`, copy the .nbt over this one, update the JSON, then run `/edolas hall reload` and `/edolas hall reset`.
   - The plan says 60 × 60. This placeholder is 33 × 33.
+- **Also on this branch (requested 2026-12-11; local commits only, not pushed yet):**
+  - **Edolas ground blocks** (`world/edolas/terrain/`, art from `tools/art/edolas/make_terrain.py`):
+    - Edolas Grass Block: jade green, darker and bluer than vanilla so it stands out against the lime sky. Edolas Dirt: a cooler, dusky brown.
+    - The surface rule places them, and the plant tint was moved to match. Chunks generated before this change keep vanilla grass.
+    - The grass spreads only onto Edolas dirt and dies back to Edolas dirt, so it never turns vanilla dirt jade. Bone meal works.
+    - Both blocks are in `#minecraft:dirt`, so plants and trees grow on them, and animals spawn on the grass. Hoes till them to farmland, and shovels turn the grass into path.
+    - The hall template now uses these blocks.
+  - **Ground haze** (`EdolasFog`, plus `EdolasFogMixin` on each loader): in Edolas, near the ground the terrain fog ends at about 40% of the render distance. It thins as you climb and is gone 40 blocks above the ground, so island and skiff views stay clear. It eases in and out over about a second, and stays out indoors (no sky overhead).
+  - **Low mist** (`EdolasMist`): client-only, faint puffs drifting a block or so above the ground around the player. At most 140 at once, and it follows the particle setting.
+  - **Vehicle redesign** (research and designs in `docs/terraforming/edolas/VEHICLES.md`):
+    - New models, textures and icons for all four vehicles.
+    - The Magic Four-Wheel is now a red flame-painted wedge (the Edolas street racer). It shows wheel and exhaust flames at speed, and its exhaust burns hostile mobs behind it (never players, pets, animals or blocks).
+    - The Sky Skiff is now a small airship.
+    - Ids, items, recipes, seats, tanks and speeds are unchanged, so existing vehicles load.
 - **Results:** see below.
 - **Not done / next:**
   - Players need to know where to get the first Sigil. The plan's Sycca tutorial NPCs (E2.1) should hand one out; for now it's the recipe.
   - The request board in the hall is the existing block. Guild requests for Edolas come with E3.1 factions.
 - **Decisions for Evan:** hall size (60 × 60 per plan, or keep 33?), move interval, whether players should be warned server-wide before a move.
+- **Tests (2026-12-11, all run in this container):**
+  - `./gradlew build` ✓, including JUnit (HallScheduleTest 8/8).
+  - `:neoforge:runGameTestServer`: 213/213 ✓. New: `fourWheelExhaustBurnsMobsBehindIt`, plus the 2 GuildHallTests.
+  - Bench journey 16/16 ✓ on both NeoForge and Fabric clients:
+    - vehicles: line-up, 4 close-ups, driving, flying
+    - hall: outside, inside, scheduled move (carried, offset 0.00, slowest tick ≈ 10 ms)
+    - ground haze 1.00 at ground level and 0.00 at 45 blocks up
+  - `/edolas hall start` now takes ≈ 1.2 s to find sites (was 56 s: site search reads noise heights instead of generating chunks). Placing the first hall costs one ≈ 2 s hitch, which staff see once.
+  - Fabric dedicated server: starts, goes to Edolas, stops cleanly ✓ (no client classes on the server).
+  - The "no haze indoors" tweak came last. Fabric's run includes it (hall interior haze 0.01). NeoForge's last run was just before it; the code is shared.
+  - Contact sheet: `docs/terraforming/edolas/media/e2.2-hall-ground-vehicles-neoforge.jpg` (taken before the indoor tweak, so the hall interior still looks hazy there).
+
