@@ -691,7 +691,7 @@ public final class MoveShapes {
         }
     }
 
-    private static double[] hornPoint(Frame fr, float[] limbs, double x, double y, double z, double[] out) {
+    static double[] hornPoint(Frame fr, float[] limbs, double x, double y, double z, double[] out) {
         limbPoint(limbs, HEAD, x, y, z, LP);
         return fr.at(LP[0], LP[1], LP[2], out);
     }

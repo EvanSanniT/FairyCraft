@@ -1,0 +1,30 @@
+{
+  "title": "Animal Soul: Harpy",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 14
+  },
+  "cost": 20,
+  "cooldown_ticks": 20,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:animal_soul_harpy",
+  "behavior": { "type": "arcaneguilds:form", "persist": true, "full": true, "prestige": 1, "role": "speed", "drain_per_sec": 6.0, "melee_cut": 0.75, "other_cut": 0.75, "wings": true, "fly": true, "look": "harpy", "already_hint": "Already in Animal Soul: Harpy. Press V to let it go." },
+  "fx": {
+    "preset": "arcaneguilds:beast_arm",
+    "seal": "animal_soul",
+    "tint": "#C9A27A"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": true
+  }
+}

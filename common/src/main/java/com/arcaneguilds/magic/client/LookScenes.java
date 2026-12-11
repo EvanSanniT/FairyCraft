@@ -359,16 +359,16 @@ final class LookScenes {
     private static final String[] FORM_MOVES = {
         "arcaneguilds:beast_arm_iron_bull", "arcaneguilds:satan_soul"
     };
-    /** Step 2.11: the crowd's last two wear the full forms (Beast Soul's own look and size, full Satan Soul). */
+    /** The crowd: three partial forms, then the same three magics' full transformations (Evan, Dec 11). */
     private static final String[] CROWD_MOVES = {
-        "arcaneguilds:beast_arm_iron_bull", "arcaneguilds:satan_soul",
-        "arcaneguilds:beast_soul_full", "arcaneguilds:satan_soul_full"
+        "arcaneguilds:beast_arm_iron_bull", "arcaneguilds:satan_soul", "arcaneguilds:animal_soul_cat",
+        "arcaneguilds:beast_soul_full", "arcaneguilds:satan_soul_full", "arcaneguilds:animal_soul_harpy"
     };
     private static final String[] FORM_POSES = {
         "arcaneguilds:beast_arm_iron_bull", "arcaneguilds:soul_extinctor"
     };
-    private static final double[] FORM_X = {1.1, -1.1}, CROWD_X = {2.4, .8, -.8, -2.4};
-    private static final net.minecraft.client.player.RemotePlayer[] FORMERS = new net.minecraft.client.player.RemotePlayer[4];
+    private static final double[] FORM_X = {1.1, -1.1}, CROWD_X = {3.25, 1.95, .65, -.65, -1.95, -3.25};
+    private static final net.minecraft.client.player.RemotePlayer[] FORMERS = new net.minecraft.client.player.RemotePlayer[6];
     /** Bench: four wearers (Iron Bull, Satan Soul, Iron Bull, Satan Soul) to check the frame cost and callouts. */
     static boolean formCrowd;
     static int formPeakLive;
@@ -396,7 +396,7 @@ final class LookScenes {
             handForm();
             return;
         }
-        int wearers = formCrowd ? 4 : 2;
+        int wearers = formCrowd ? CROWD_MOVES.length : 2;
         formPeakLive = Math.max(formPeakLive, MagicFx.PARTICLES.live());
         for (int k = 0; k < wearers; k++) {
             if (FORMERS[k] != null && FORMERS[k].level() == level && !FORMERS[k].isRemoved()) continue;

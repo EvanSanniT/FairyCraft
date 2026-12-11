@@ -10,6 +10,9 @@
     "arcaneguilds:animal_soul_bird",
     "arcaneguilds:animal_soul_rabbit"
   ],
+  "full_forms": [
+    "arcaneguilds:animal_soul_harpy"
+  ],
   "grows": {
     "arcaneguilds:animal_soul_bird": "arcaneguilds:animal_soul_cat",
     "arcaneguilds:animal_soul_rabbit": "arcaneguilds:animal_soul_penguin"

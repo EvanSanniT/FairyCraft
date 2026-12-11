@@ -63,7 +63,7 @@ public final class SchoolMenu {
                     new FullForm("Satan Soul: Mirajane Alegria", 5));
             case BEAST -> List.of(new FullForm("Full-Body Take Over: Beast Soul", 1), new FullForm("Weretiger", 2),
                     new FullForm("Lizardman (full body)", 3));
-            case ANIMAL_SOUL -> List.of(new FullForm("Animal Soul: Bird", 2), new FullForm("Animal Soul: Cat (full body)", 2),
+            case ANIMAL_SOUL -> List.of(new FullForm("Animal Soul: Harpy", 1), new FullForm("Animal Soul: Cat (full body)", 2),
                     new FullForm("Animal Soul: Tigress", 3));
             case CELESTIAL_SPIRIT -> List.of(new FullForm("Star Dress (one for each gold Zodiac key)", 3));
             case SCRIPT_MAGIC -> List.of(new FullForm("Dark Écriture: Darkness", 1));
