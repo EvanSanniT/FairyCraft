@@ -21,7 +21,7 @@
     "burn_ticks": 40
   },
   "fx": {
-    "preset": "arcaneguilds:giant_fist",
+    "preset": "arcaneguilds:dragon_fist",
     "seal": "fire",
     "tint": "#FF7544"
   },

@@ -22,6 +22,8 @@ public final class KnownFxPresets {
             "arcaneguilds:storm_shred",
             "arcaneguilds:dragon_roar",
             "arcaneguilds:iron_dragon_scales",
+            "arcaneguilds:dragon_fist",
+            "arcaneguilds:iron_dragon_club",
             "arcaneguilds:storm_mail",
             "arcaneguilds:lightning_bolt",
             "arcaneguilds:thunder_palace",
