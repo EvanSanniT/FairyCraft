@@ -10,6 +10,7 @@ import com.arcaneguilds.magic.client.fx.Materials.Material;
 import com.arcaneguilds.magic.client.fx.MeshFx;
 import com.arcaneguilds.magic.client.fx.MoveShapes;
 import com.arcaneguilds.magic.client.fx.Primitives;
+import com.arcaneguilds.magic.client.fx.Step218Shapes;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -37,6 +38,12 @@ import java.util.Map;
  *   <li>Lightning Travel: a jagged bolt from where the mage was to where they are, with scorch rings.</li>
  * </ul>
  * Animal Soul: Bird keeps its feathered wings ({@link com.arcaneguilds.magic.client.fx.Step218Shapes}).
+ * <p>Look pass 2 (Evan, Dec 10: "Water Ride needs to look more like waves... make them all more fluid and
+ * actually resemble their elements"): Water Ride rides a curling wave with a foam lip, spray and a foam wake;
+ * Run leaves green afterimages and wavy wind streaks; Wind Ride stands on a turning whirlwind funnel with
+ * motes caught in it; Ice-Make: Floor carves skate lines and breathes frost mist; Giant cracks the ground
+ * (drawn only) with dust and pebbles at every stride; Blink pulls motes in and throws ripples out; Lightning
+ * Travel crackles over the body where it lands; Bird sheds drifting feathers.
  * Everything is drawn in the world around the mage, so other players see it and the mage sees their own floor and
  * rings in first person. Visual only: no packets beyond the start, refresh and end the server already sends.
  * <p>Sounds (Evan, Dec 10 15:08 UTC): each form has its own start, its own sound while the mage moves (never
@@ -53,6 +60,9 @@ final class TravelFx {
         double patchX = Double.NaN, patchZ;
         long lastStride, lastStep;
         final List<double[]> marks = new ArrayList<>(); // ice patches and giant strides: x, y, z, time, yaw
+        /** Where the mage was over the last ticks (x, y, z, yaw), newest at {@code head - 1}: Run's afterimages. */
+        final double[][] trail = new double[TRAIL][4];
+        int trailHead, trailCount;
 
         Look(String kind, long since) {
             this.kind = kind;
@@ -68,7 +78,9 @@ final class TravelFx {
     /** Bench stand-ins never move: draw them as if running. */
     static boolean benchMoving;
 
-    static final int BLINK_TICKS = 10, BOLT_TICKS = 8, PATCH_TICKS = 40, STRIDE_TICKS = 12, MARKS = 12;
+    /** Lightning Travel keeps crackling over the body this long after the bolt. */
+    static final int CRACKLE_TICKS = 10;
+    static final int BLINK_TICKS = 10, BOLT_TICKS = 8, PATCH_TICKS = 40, STRIDE_TICKS = 12, MARKS = 12, TRAIL = 10;
 
     // ---- Sounds: start, while moving (every STEP_EVERY ticks; Giant on each stride), end ----
 
@@ -158,7 +170,7 @@ final class TravelFx {
             return;
         }
         long now = level.getGameTime();
-        taps.removeIf(t -> now - t.start > (t.kind.equals("bolt") ? BOLT_TICKS : BLINK_TICKS));
+        taps.removeIf(t -> now - t.start > (t.kind.equals("bolt") ? BOLT_TICKS + CRACKLE_TICKS : BLINK_TICKS));
         for (Iterator<Map.Entry<Integer, Look>> it = looks.entrySet().iterator(); it.hasNext(); ) {
             var e = it.next();
             Entity owner = level.getEntity(e.getKey());
@@ -174,6 +186,13 @@ final class TravelFx {
             l.lastZ = z;
             l.speed = l.speed * .6 + step * .4;
             l.marks.removeIf(m -> now - m[3] > PATCH_TICKS);
+            double[] tr = l.trail[l.trailHead];
+            tr[0] = x;
+            tr[1] = owner.getY();
+            tr[2] = z;
+            tr[3] = yaw(owner, 1);
+            l.trailHead = (l.trailHead + 1) % TRAIL;
+            l.trailCount = Math.min(TRAIL, l.trailCount + 1);
             boolean moving = benchMoving || l.speed > .05;
             if (l.kind.equals("ice") && moving
                     && (Double.isNaN(l.patchX) || Math.hypot(x - l.patchX, z - l.patchZ) > .8)) {
@@ -220,7 +239,6 @@ final class TravelFx {
             Entity owner = level.getEntity(e.getKey());
             if (owner == null || owner.isInvisible()) continue;
             Look l = e.getValue();
-            if (l.kind.equals("glide")) continue; // the bird's wings draw on the body (PlayerFormLayer)
             Vec3 feet = owner.getPosition(partial);
             if (!FxBudget.inRange(feet.distanceTo(camera))) continue;
             canvas.light(light(level, feet.add(0, .5, 0)));
@@ -229,17 +247,23 @@ final class TravelFx {
             double moving = benchMoving ? 1 : Mth.clamp(l.speed / .22, 0, 1);
             frame(feet.subtract(camera), yaw(owner, partial), s);
             // A ring opens at the feet as the form starts, in the form's own colour.
-            if (age < Impacts.RING_TICKS) {
+            if (age < Impacts.RING_TICKS && !l.kind.equals("glide")) {
                 FR.at(0, 0, 0, B);
                 Impacts.ring(B[0], B[1], B[2], Impacts.ringRadius(age, 1.4 * s), .25 * s, colour(l.kind),
                         Impacts.ringAlpha(age), canvas.glow());
             }
             switch (l.kind) {
-                case "run" -> run(canvas, age, moving, low);
-                case "ice" -> ice(canvas, l, camera, now, age);
+                case "run" -> {
+                    afterimages(canvas, l, camera, moving);
+                    frame(feet.subtract(camera), yaw(owner, partial), s);
+                    run(canvas, age, moving, low);
+                }
+                case "ice" -> ice(canvas, l, camera, now, age, moving, low);
                 case "ride" -> ride(canvas, age, moving, low);
                 case "surf" -> surf(canvas, age, moving, low);
-                case "giant" -> giant(canvas, l, camera, now, age, s);
+                case "giant" -> giant(canvas, l, camera, now, age, s, low);
+                // The bird's wings draw on the body (PlayerFormLayer); here only the feathers it sheds.
+                case "glide" -> feathers(canvas, age, moving, low);
                 default -> {}
             }
         }
@@ -280,6 +304,30 @@ final class TravelFx {
         return e.getYRot();
     }
 
+    /** High Speed: Run, afterimages: fading green copies of the mage where they were a moment ago. */
+    private static void afterimages(FxCanvas c, Look l, Vec3 camera, double moving) {
+        if (moving < .2 || l.trailCount < 4) return;
+        Material m = Materials.HIGH_SPEED;
+        double s = FR.u[1];
+        for (int k = 1; k <= 3; k++) {
+            int back = k * 3;
+            if (back >= l.trailCount) break;
+            double[] p = l.trail[Math.floorMod(l.trailHead - 1 - back, TRAIL)];
+            frame(new Vec3(p[0] - camera.x, p[1] - camera.y, p[2] - camera.z), p[3], s);
+            float alpha = (float) (.34 * (1 - k / 4.0) * moving);
+            // Legs, body and head as soft glow, leaning into the run.
+            FR.at(0, .1, 0, A);
+            FR.at(0, .75, -.05, B);
+            glowSlab(A, B, .34, .2, Materials.argb(alpha * .8f, m.lit()), c);
+            FR.at(0, .75, -.05, A);
+            FR.at(0, 1.4, .08, B);
+            glowSlab(A, B, .48, .26, Materials.argb(alpha, m.lit()), c);
+            FR.at(0, 1.62, .12, A);
+            POSE.origin(A[0], A[1], A[2]).scale(.22 * s);
+            MeshFx.glow(BALL, POSE, Materials.argb(alpha, m.glow()), c.glow());
+        }
+    }
+
     /** High Speed: Run. */
     private static void run(FxCanvas c, double age, double moving, boolean low) {
         Material m = Materials.HIGH_SPEED;
@@ -291,117 +339,238 @@ final class TravelFx {
             ringAt(A, AXIS, .42 + k * .05, Materials.argb(.55f, k == 0 ? m.lit() : m.glow()), c, THIN_RING);
         }
         if (moving < .05) return;
-        // Speed lines streaming back off the body.
+        // Wind streaks that bend and ripple as they stream back off the body (four short pieces each).
         int lines = low ? 5 : 10;
         for (int i = 0; i < lines; i++) {
             double t = frac(age * .11 + MoveShapes.hash(i, 3));
-            double h = .2 + 1.45 * MoveShapes.hash(i, 1), x = (MoveShapes.hash(i, 2) - .5) * .9;
+            double h = .2 + 1.45 * MoveShapes.hash(i, 1), x0 = (MoveShapes.hash(i, 2) - .5) * .9;
             double len = (.7 + 1.0 * MoveShapes.hash(i, 4)) * moving;
             double z0 = -.25 - t * 1.6;
-            FR.at(x, h, z0, A);
-            FR.at(x, h, z0 - len, B);
             float alpha = (float) ((1 - t) * .8 * moving);
-            // A green sheath round a white core, so the lines read against a bright sky too.
-            glowSlab(A, B, .08, .05, Materials.argb(alpha * .7f, m.lit()), c);
-            glowSlab(A, B, .028, .028, Materials.argb(alpha, m.glow()), c);
+            for (int seg = 0; seg < 4; seg++) {
+                double k0 = seg / 4.0, k1 = (seg + 1) / 4.0;
+                double w0 = .12 * Math.sin(age * .5 + i + k0 * 5), w1 = .12 * Math.sin(age * .5 + i + k1 * 5);
+                FR.at(x0 + w0, h + w0 * .4, z0 - len * k0, A);
+                FR.at(x0 + w1, h + w1 * .4, z0 - len * k1, B);
+                float fade = (float) (1 - k0 * .6);
+                glowSlab(A, B, .08 * fade, .05, Materials.argb(alpha * .7f * fade, m.lit()), c);
+                glowSlab(A, B, .028, .028, Materials.argb(alpha * fade, m.glow()), c);
+            }
         }
-        // Kicks at the heels.
+        // Kicks at the heels, and puffs of dust thrown back.
         double kick = frac(age / 6.0);
         FR.at(0, 0, -.35, A);
         Impacts.ring(A[0], A[1], A[2], (.2 + .55 * kick) * FR.u[1], .14 * FR.u[1], m.lit(),
                 (float) ((1 - kick) * .6 * moving), c.glow());
+        for (int k = 0; k < (low ? 2 : 4); k++) {
+            double t = frac(age / 9.0 + k * .25);
+            FR.at((k % 2 == 0 ? .18 : -.18), .08 + .35 * t, -.4 - 1.1 * t, A);
+            POSE.origin(A[0], A[1], A[2]).scale((.08 + .2 * t) * FR.u[1]);
+            MeshFx.glow(BALL, POSE, Materials.argb((float) ((1 - t) * .35 * moving), 0xE8F5E9), c.glow());
+        }
     }
 
-    /** Ice-Make: Floor. */
-    private static void ice(FxCanvas c, Look l, Vec3 camera, double now, double age) {
+    /** Ice-Make: Floor: a hex sheet of ice under the feet, skate grooves carved behind, frost breathing off it. */
+    private static void ice(FxCanvas c, Look l, Vec3 camera, double now, double age, double moving, boolean low) {
         Material m = Materials.ICE_GLASS;
-        double grow = Math.min(1, age / 5);
+        double grow = Math.min(1, age / 5), s = FR.u[1];
         // The sheet under the feet: a hex plate, turned with the body.
         FR.at(0, -.05, 0, A);
         hexPlate(A, 1.05 * grow, .07, m, 1f, true, c);
-        Impacts.ring(A[0], A[1] + .02, A[2], 1.12 * grow * FR.u[1], .12 * FR.u[1], m.glow(), .7f, c.glow());
+        Impacts.ring(A[0], A[1] + .02, A[2], 1.12 * grow * s, .12 * s, m.glow(), .7f, c.glow());
+        // Glints running over the ice.
+        int glints = low ? 2 : 4;
+        for (int k = 0; k < glints; k++) {
+            double t = frac(age / 24 + k * .25 + MoveShapes.hash(k, 20) * .1);
+            double a = MoveShapes.hash(k + (long) ((age / 24 + k * .25) + 1) * 7, 21) * Math.PI * 2;
+            double r = .2 + .7 * MoveShapes.hash(k, 22);
+            FR.at(Math.cos(a) * r * grow, .04, Math.sin(a) * r * grow, B);
+            double size = Math.sin(Math.PI * t) * .1 * s;
+            if (size < .005) continue;
+            POSE.origin(B[0], B[1], B[2]).aim(0, 1, 0).scale(size, size, size * .3).roll(Math.PI / 4);
+            MeshFx.glow(SLAB, POSE, Materials.argb((float) (Math.sin(Math.PI * t) * .95), 0xFFFFFF), c.glow());
+        }
         // Four frost spikes at the rim.
         for (int k = 0; k < 4; k++) {
             double a = k * Math.PI / 2 + Math.PI / 4 + Math.sin(age * .05) * .05;
             FR.at(Math.cos(a) * .95 * grow, 0, Math.sin(a) * .95 * grow, B);
             FR.dir(Math.cos(a) * .6, 1, Math.sin(a) * .6, AXIS);
-            POSE.origin(B[0], B[1], B[2]).aim(AXIS[0], AXIS[1], AXIS[2]).scale(.25 * FR.u[1], .25 * FR.u[1], .32 * FR.u[1] * grow);
+            POSE.origin(B[0], B[1], B[2]).aim(AXIS[0], AXIS[1], AXIS[2]).scale(.25 * s, .25 * s, .32 * s * grow);
             cel(CRYSTAL, m, 1f, c);
         }
-        // Patches left behind melt away.
+        // Cold mist curling up off the rim and drifting back as the mage skates.
+        int mist = low ? 3 : 6;
+        for (int k = 0; k < mist; k++) {
+            double t = frac(age / 30 + MoveShapes.hash(k, 23));
+            double a = MoveShapes.hash(k, 24) * Math.PI * 2 + t * .8;
+            double r = (.75 + .35 * t) * grow;
+            FR.at(Math.cos(a) * r, .05 + .4 * t, Math.sin(a) * r - .7 * t * moving, B);
+            POSE.origin(B[0], B[1], B[2]).scale((.14 + .3 * t) * s);
+            MeshFx.glow(BALL, POSE, Materials.argb((float) (Math.sin(Math.PI * t) * .2), m.glow()), c.glow());
+        }
+        // Patches left behind melt away, joined by a pair of skate grooves.
+        double[] prev = null;
         for (double[] p : l.marks) {
             double t = (now - p[3]) / PATCH_TICKS;
             if (t >= 1) continue;
+            float fade = (float) (1 - t);
             A[0] = p[0] - camera.x;
             A[1] = p[1] - camera.y - .05;
             A[2] = p[2] - camera.z;
-            float fade = (float) (1 - t);
             hexPlate(A, .75 - .25 * t, .05, m, fade, t < .4, c);
+            if (prev != null) {
+                double dx = p[0] - prev[0], dz = p[2] - prev[2], len = Math.hypot(dx, dz);
+                if (len > .1 && len < 2.5) {
+                    double sx = -dz / len * .16 * s, sz = dx / len * .16 * s;
+                    for (int side = -1; side <= 1; side += 2) {
+                        A[0] = prev[0] + sx * side - camera.x;
+                        A[1] = prev[1] - camera.y + .005;
+                        A[2] = prev[2] + sz * side - camera.z;
+                        B[0] = p[0] + sx * side - camera.x;
+                        B[1] = p[1] - camera.y + .005;
+                        B[2] = p[2] + sz * side - camera.z;
+                        glowSlab(A, B, .045, .012, Materials.argb(fade * .85f, 0xFFFFFF), c);
+                    }
+                }
+            }
+            prev = p;
         }
     }
 
-    /** Wind Ride. */
+    /** Wind Ride: the mage stands on a turning whirlwind, a funnel of air that widens as it rises. */
     private static void ride(FxCanvas c, double age, double moving, boolean low) {
         Material m = Materials.WIND;
-        int strands = low ? 2 : 3, points = 11;
         double spin = age * (.18 + .22 * moving);
+        // The funnel: stacked rings, narrow at the feet and wide at the shoulders, each wobbling on its own.
+        int rings = low ? 4 : 7;
+        for (int k = 0; k < rings; k++) {
+            double h = .04 + k * .27;
+            double r = .3 + .085 * k + .04 * Math.sin(age * .3 + k * 1.7);
+            FR.at(.06 * Math.sin(age * .21 + k), h, .06 * Math.cos(age * .19 + k), A);
+            FR.dir(.14 * Math.sin(spin + k * .8), 1, .14 * Math.cos(spin + k * .8), AXIS);
+            float a = (float) (.25 + .3 * (1 - k / (double) rings));
+            ringAt(A, AXIS, r, Materials.argb(a, k % 2 == 0 ? m.lit() : m.glow()), c, THIN_RING);
+        }
+        // Strands spiralling up the funnel's wall.
+        int strands = low ? 2 : 3, points = 11;
         for (int s = 0; s < strands; s++) {
             double base = s * Math.PI * 2 / strands + spin;
             for (int k = 0; k < points - 1; k++) {
                 pointOnStrand(base, k, age, A);
                 pointOnStrand(base, k + 1, age, B);
                 double edge = Math.sin(Math.PI * (k + .5) / (points - 1));
-                glowSlab(A, B, .05, .03, Materials.argb((float) (.75 * edge), k % 3 == 0 ? m.glow() : m.lit()), c);
+                glowSlab(A, B, .05, .03, Materials.argb((float) (.7 * edge), k % 3 == 0 ? m.glow() : m.lit()), c);
             }
         }
-        // A turning ring at the feet and a gust pulse under them.
-        FR.at(0, .08, 0, A);
-        FR.dir(.12 * Math.sin(age * .2), 1, .12 * Math.cos(age * .2), AXIS);
-        ringAt(A, AXIS, .72, Materials.argb(.6f, m.lit()), c, RING);
+        // Leaves and dust caught in the wind, whirled up and out.
+        int motes = low ? 4 : 9;
+        for (int k = 0; k < motes; k++) {
+            double t = frac(age * (.018 + .01 * MoveShapes.hash(k, 5)) + MoveShapes.hash(k, 6));
+            double a = MoveShapes.hash(k, 7) * Math.PI * 2 + age * .28;
+            double r = .35 + .6 * t;
+            FR.at(Math.cos(a) * r, .05 + 1.75 * t, Math.sin(a) * r, A);
+            FR.dir(-Math.sin(a), .4, Math.cos(a), AXIS);
+            POSE.origin(A[0], A[1], A[2]).aim(AXIS[0], AXIS[1], AXIS[2])
+                    .scale(.07 * FR.u[1], .025 * FR.u[1], .1 * FR.u[1]).roll(age * .3 + k);
+            MeshFx.glow(SLAB, POSE, Materials.argb((float) (Math.sin(Math.PI * t) * .85), k % 3 == 0 ? 0xB5D99C : m.glow()),
+                    c.glow());
+        }
+        // A gust pulse under the feet.
+        FR.at(0, .04, 0, A);
         double pulse = frac(age / 10.0);
         Impacts.ring(A[0], A[1], A[2], (.3 + .8 * pulse) * FR.u[1], .16 * FR.u[1], m.glow(), (float) ((1 - pulse) * .5), c.glow());
     }
 
     private static void pointOnStrand(double base, int k, double age, double[] out) {
-        double a = base + k * .45, r = .55 + .08 * Math.sin(k * .9 + age * .1);
+        double a = base + k * .45, r = .32 + .055 * k + .05 * Math.sin(k * .9 + age * .1);
         FR.at(Math.cos(a) * r, .05 + k * .17, Math.sin(a) * r, out);
     }
 
-    /** Water Ride. */
+    private static final int WAVE_COLS = 7, WAVE_ROWS = 6;
+    private static final double[][][] WAVE = new double[WAVE_COLS][WAVE_ROWS][3];
+
+    /**
+     * Water Ride: the mage rides a wave. Behind and under them the water rises in a curl whose lip leans
+     * forward over their back, capped with foam; spray flies off the lip and a foam wake fans out behind.
+     */
     private static void surf(FxCanvas c, double age, double moving, boolean low) {
         Material m = Materials.WATER;
-        // A ring of water at the ankles, bobbing.
-        FR.at(0, .12 + .03 * Math.sin(age * .25), 0, A);
-        FR.dir(.08 * Math.sin(age * .17), 1, .08 * Math.cos(age * .13), AXIS);
-        POSE.origin(A[0], A[1], A[2]).aim(AXIS[0], AXIS[1], AXIS[2]).scale(.58 * FR.u[1], .58 * FR.u[1], .9 * FR.u[1]);
-        cel(WATER_RING, m, 1f, c);
-        FR.at(0, 0, 0, B);
-        double foam = frac(age / 14.0);
-        Impacts.ring(B[0], B[1], B[2], (.6 + .5 * foam) * FR.u[1], .12 * FR.u[1], m.glow(), (float) ((1 - foam) * .6), c.glow());
-        if (moving < .05) return;
-        // A V-shaped wake of droplets behind the feet.
-        int drops = low ? 3 : 6;
-        for (int side = -1; side <= 1; side += 2) {
-            for (int j = 0; j < drops; j++) {
-                double wave = .1 * Math.sin(age * .4 + j);
-                FR.at(side * (.35 + j * .17), .06 + Math.max(0, wave), -.3 - j * .28, A);
-                double r = .09 * (1 - j / (double) (drops + 1)) * moving * FR.u[1];
-                POSE.origin(A[0], A[1], A[2]).scale(r);
-                cel(BALL, m, 1f, c);
+        double swell = .35 + .65 * moving; // a small swell standing still, a full wave when riding
+        int cols = low ? 5 : WAVE_COLS;
+        for (int i = 0; i < cols; i++) {
+            double x = -1.15 + 2.3 * i / (cols - 1);
+            double edge = Math.max(.15, 1 - Math.pow(Math.abs(x) / 1.25, 2));
+            double ripple = .07 * Math.sin(age * .35 + x * 2.6);
+            double roll = .15 * Math.sin(age * .22 + x * 1.3);
+            for (int j = 0; j < WAVE_ROWS; j++) {
+                double t = j / (double) (WAVE_ROWS - 1);
+                double z = bez(t, .6, -.35, -1.1, -.4) + roll * t * t;
+                double y = bez(t, 0, .05, 1.15, 1.35) * swell * edge + ripple * t;
+                FR.at(x, Math.max(.02, y), z, WAVE[i][j]);
             }
         }
-        // Spray arcing off the heels.
-        for (int k = 0; k < (low ? 2 : 4); k++) {
-            double t = frac(age / 12.0 + k * .25);
-            double side = k % 2 == 0 ? .3 : -.3;
-            FR.at(side, .15 + 1.1 * t - 1.3 * t * t, -.3 - t * 1.0, A);
-            POSE.origin(A[0], A[1], A[2]).scale(.06 * FR.u[1]);
-            MeshFx.glow(BALL, POSE, Materials.argb((float) ((1 - t) * .8 * moving), m.glow()), c.glow());
+        for (int i = 0; i < cols - 1; i++) {
+            for (int j = 0; j < WAVE_ROWS - 1; j++) {
+                // Deeper blue at the foot of the wave, lighter towards the crest; ink only on the lip.
+                float a = .62f + .28f * j / (WAVE_ROWS - 1);
+                plate(WAVE[i][j], WAVE[i + 1][j], WAVE[i + 1][j + 1], WAVE[i][j + 1], m, a, j == WAVE_ROWS - 2, c);
+            }
+        }
+        // Foam along the lip, churning.
+        for (int i = 0; i < cols; i++) {
+            double[] lip = WAVE[i][WAVE_ROWS - 1];
+            double r = (.08 + .05 * (.5 + .5 * Math.sin(age * .6 + i * 1.9))) * FR.u[1] * swell;
+            POSE.origin(lip[0], lip[1], lip[2]).scale(r);
+            MeshFx.glow(BALL, POSE, Materials.argb(.85f, 0xF4FCFF), c.glow());
+        }
+        // Spray flung off the lip.
+        int spray = low ? 3 : 7;
+        for (int k = 0; k < spray; k++) {
+            double t = frac(age / 14.0 + MoveShapes.hash(k, 11));
+            double[] lip = WAVE[k % cols][WAVE_ROWS - 1];
+            // Thrown up and back off the lip, away from the mage's view.
+            FR.dir(0, .9 * t - 1.4 * t * t, -.6 * t, AXIS);
+            FR.dir((MoveShapes.hash(k, 12) - .5) * 1.2 * t, 0, 0, B);
+            POSE.origin(lip[0] + AXIS[0] + B[0], lip[1] + AXIS[1] + B[1], lip[2] + AXIS[2] + B[2])
+                    .scale((.07 * (1 - t) + .02) * FR.u[1]);
+            MeshFx.glow(BALL, POSE, Materials.argb((float) ((1 - t) * .9 * swell), m.glow()), c.glow());
+        }
+        // Water swirling round the ankles, and ripples spreading from the feet.
+        FR.at(0, .1 + .03 * Math.sin(age * .25), 0, A);
+        FR.dir(.08 * Math.sin(age * .17), 1, .08 * Math.cos(age * .13), AXIS);
+        POSE.origin(A[0], A[1], A[2]).aim(AXIS[0], AXIS[1], AXIS[2]).scale(.5 * FR.u[1], .5 * FR.u[1], .8 * FR.u[1]);
+        cel(WATER_RING, m, .9f, c);
+        FR.at(0, .02, 0, B);
+        for (int k = 0; k < 2; k++) {
+            double foam = frac(age / 16.0 + k * .5);
+            Impacts.ring(B[0], B[1], B[2], (.5 + .9 * foam) * FR.u[1], .1 * FR.u[1], m.glow(), (float) ((1 - foam) * .55), c.glow());
+        }
+        if (moving < .05) return;
+        // A foam wake fanning out behind, rippling as it trails.
+        int segs = low ? 3 : 6;
+        for (int side = -1; side <= 1; side += 2) {
+            for (int j = 0; j < segs; j++) {
+                double w0 = .05 * Math.sin(age * .45 - j), w1 = .05 * Math.sin(age * .45 - j - 1);
+                FR.at(side * (.45 + j * .2) + w0, .03, -.5 - j * .32, A);
+                FR.at(side * (.45 + (j + 1) * .2) + w1, .03, -.5 - (j + 1) * .32, B);
+                float fade = (float) ((1 - j / (double) segs) * moving);
+                glowSlab(A, B, .16 * (1 - j / (double) (segs + 2)), .02, Materials.argb(.75f * fade, 0xEAF8FF), c);
+            }
         }
     }
 
+    /** Cubic Bezier between p0 and p3 with handles p1, p2, at t. */
+    private static double bez(double t, double p0, double p1, double p2, double p3) {
+        double u = 1 - t;
+        return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
+    }
+
+    /** Rock cracks under the Giant's strides: dark, with a hot core. Drawn only; the ground is never touched. */
+    private static final Material CRACK = new Material("giant_crack", Materials.Tile.EARTH, 0x2E241B, 0x17110C,
+            0xFFB347, 1f, 0f);
+
     /** Titan: Giant. */
-    private static void giant(FxCanvas c, Look l, Vec3 camera, double now, double age, double s) {
+    private static void giant(FxCanvas c, Look l, Vec3 camera, double now, double age, double s, boolean low) {
         Material m = Materials.TITAN;
         double pulse = .5 + .5 * Math.sin(age * .15);
         // The rune band round the waist (in body units, so it grows with the Giant).
@@ -421,22 +590,96 @@ final class TravelFx {
         // A steady glow on the ground under the Giant.
         FR.at(0, 0, 0, B);
         Impacts.ring(B[0], B[1], B[2], .85 * s, .18 * s, m.lit(), .45f, c.glow());
-        // A ground shock with every stride.
+        // Every stride: a shock ring, the ground cracking open around the foot, dust and flying pebbles.
         for (double[] p : l.marks) {
             double t = now - p[3];
-            if (t > Impacts.RING_TICKS) continue;
-            Impacts.ring(p[0] - camera.x, p[1] - camera.y, p[2] - camera.z, Impacts.ringRadius(t, 1.6 * s), .25 * s,
-                    Materials.EARTH.lit(), Impacts.ringAlpha(t) * .8f, c.glow());
+            if (t > PATCH_TICKS) continue;
+            double x = p[0] - camera.x, y = p[1] - camera.y + .02, z = p[2] - camera.z;
+            if (t <= Impacts.RING_TICKS) {
+                Impacts.ring(x, y, z, Impacts.ringRadius(t, 1.6 * s), .25 * s, Materials.EARTH.lit(),
+                        Impacts.ringAlpha(t) * .8f, c.glow());
+            }
+            long seed = (long) p[3];
+            float fade = (float) (1 - t / PATCH_TICKS);
+            double open = Math.min(1, t / 3), heat = Math.max(0, 1 - t / 14);
+            int cracks = low ? 3 : 6;
+            for (int k = 0; k < cracks; k++) {
+                double a = (k + MoveShapes.hash(seed + k, 31) * .6) * Math.PI * 2 / cracks;
+                double len = (.6 + .7 * MoveShapes.hash(seed + k, 32)) * s * open;
+                double bend = (MoveShapes.hash(seed + k, 33) - .5) * .9;
+                A[0] = x;
+                A[1] = y;
+                A[2] = z;
+                B[0] = x + Math.cos(a) * len * .55;
+                B[1] = y;
+                B[2] = z + Math.sin(a) * len * .55;
+                crack(A, B, .09 * s, fade, heat, c);
+                A[0] = x + Math.cos(a + bend) * len;
+                A[2] = z + Math.sin(a + bend) * len;
+                crack(B, A, .055 * s, fade, heat * .7, c);
+            }
+            if (t < 16) {
+                double k1 = t / 16;
+                int puffs = low ? 3 : 5;
+                for (int k = 0; k < puffs; k++) {
+                    double a = (k + MoveShapes.hash(seed + k, 34)) * Math.PI * 2 / puffs;
+                    double r = (.35 + 1.0 * k1) * s;
+                    POSE.origin(x + Math.cos(a) * r, y + (.15 + .3 * k1) * s, z + Math.sin(a) * r)
+                            .scale((.18 + .35 * k1) * s);
+                    MeshFx.glow(BALL, POSE, Materials.argb((float) ((1 - k1) * .3), 0xD9C7A8), c.glow());
+                }
+                if (!low) {
+                    for (int k = 0; k < 4; k++) {
+                        double a = MoveShapes.hash(seed + k, 35) * Math.PI * 2;
+                        double d = (.3 + 1.1 * k1) * s, h = 1.6 * s * k1 * (1 - k1);
+                        POSE.origin(x + Math.cos(a) * d, y + h, z + Math.sin(a) * d).aim(Math.cos(a), .5, Math.sin(a))
+                                .scale(.08 * s).roll(t * .5 + k);
+                        cel(SLAB, Materials.EARTH, 1f, c);
+                    }
+                }
+            }
         }
     }
 
-    /** Teleport: Blink. */
+    private static void crack(double[] a, double[] b, double width, float fade, double heat, FxCanvas c) {
+        double dx = b[0] - a[0], dz = b[2] - a[2];
+        double len = Math.hypot(dx, dz);
+        if (len < .02) return;
+        double mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, mz = (a[2] + b[2]) / 2;
+        POSE.origin(mx, my, mz).aim(dx, 0, dz).scale(width, .015, len);
+        cel(SLAB, CRACK, fade, c, false);
+        if (heat > .02) {
+            POSE.origin(mx, my + .012, mz).aim(dx, 0, dz).scale(width * .4, .015, len * .9);
+            MeshFx.glow(SLAB, POSE, Materials.argb((float) (heat * fade), Materials.TITAN.lit()), c.glow());
+        }
+    }
+
+    private static final FxMesh FEATHER_MESH = Primitives.petal(.28, .1, .02);
+
+    /** Animal Soul: Bird: feathers shed from the wings, fluttering down and drifting back on the wind. */
+    private static void feathers(FxCanvas c, double age, double moving, boolean low) {
+        double s = FR.u[1];
+        int n = low ? 2 : 5;
+        for (int k = 0; k < n; k++) {
+            double t = frac(age / 45 + MoveShapes.hash(k, 61));
+            double side = MoveShapes.hash(k, 62) < .5 ? -1 : 1;
+            double x = side * (.3 + .7 * MoveShapes.hash(k, 63)) + .25 * Math.sin(age * .12 + k * 2);
+            FR.at(x, 1.35 - 1.2 * t, -.35 - (.3 + 1.6 * moving) * t, A);
+            double sway = Math.sin(age * .15 + k * 1.7);
+            FR.dir(sway * .7, .5, 1, AXIS);
+            POSE.origin(A[0], A[1], A[2]).aim(AXIS[0], AXIS[1], AXIS[2]).scale(s).roll(sway * .9 + k);
+            cel(FEATHER_MESH, Step218Shapes.FEATHER, (float) Math.min(1, (1 - t) * 2.5), c);
+        }
+    }
+
+    /** Teleport: Blink: motes are pulled in where the mage stood; ripples and a burst of motes where they land. */
     private static void blink(FxCanvas c, Tap t, Vec3 camera, double age) {
         Material m = Materials.TELEPORT;
+        boolean low = LedgerEffects.low();
         double u = Math.clamp(age / BLINK_TICKS, 0, 1);
         float fade = (float) (1 - u);
         Vec3 a = t.from.subtract(camera), b = t.to.subtract(camera);
-        // Where they stood: a column that folds away into a closing ring.
+        // Where they stood: a column that folds away into a closing ring, motes spiralling into it.
         double w = .55 * (1 - u);
         if (w > .01) {
             A[0] = a.x;
@@ -449,7 +692,15 @@ final class TravelFx {
             glowSlab(A, B, w * .4, w * .4, Materials.argb(fade, m.glow()), c);
         }
         Impacts.ring(a.x, a.y, a.z, .9 * (1 - u) + .05, .15, m.lit(), fade, c.glow());
-        // Where they land: a column that pops open and an opening ring.
+        int motes = low ? 4 : 9;
+        for (int k = 0; k < motes; k++) {
+            double ang = k * Math.PI * 2 / motes + age * .45;
+            double r = 1.1 * (1 - u) * (1 - u);
+            double h = .2 + 1.6 * MoveShapes.hash(t.seed + k, 50) + .4 * u;
+            POSE.origin(a.x + Math.cos(ang) * r, a.y + h, a.z + Math.sin(ang) * r).scale(.07 * (1 - .5 * u));
+            MeshFx.glow(BALL, POSE, Materials.argb(fade, k % 2 == 0 ? m.glow() : m.lit()), c.glow());
+        }
+        // Where they land: a column that pops open, then ripples spreading like a stone dropped in still water.
         double pop = Math.min(1, age / 2);
         double w2 = (.2 + .4 * pop) * (1 - u);
         if (w2 > .01) {
@@ -462,7 +713,19 @@ final class TravelFx {
             glowSlab(A, B, w2, w2, Materials.argb(fade * .7f, m.lit()), c);
             glowSlab(A, B, w2 * .4, w2 * .4, Materials.argb(fade, m.glow()), c);
         }
-        Impacts.ring(b.x, b.y, b.z, Impacts.ringRadius(age, 1.3), .2, m.glow(), Impacts.ringAlpha(age), c.glow());
+        for (int k = 0; k < 3; k++) {
+            double ra = age - k * 2.5;
+            if (ra < 0) continue;
+            Impacts.ring(b.x, b.y + .02, b.z, Impacts.ringRadius(ra, 1.2 + .5 * k), .14 - .03 * k,
+                    k == 0 ? m.glow() : m.lit(), Impacts.ringAlpha(ra) * (1 - .25f * k), c.glow());
+        }
+        // A burst of motes thrown out and up from the landing.
+        for (int k = 0; k < motes; k++) {
+            double ang = MoveShapes.hash(t.seed + k, 51) * Math.PI * 2;
+            double d = 1.3 * Math.sqrt(u), h = .3 + 1.5 * MoveShapes.hash(t.seed + k, 52) * u - .6 * u * u;
+            POSE.origin(b.x + Math.cos(ang) * d, b.y + h, b.z + Math.sin(ang) * d).scale(.06 * (1 - u) + .01);
+            MeshFx.glow(BALL, POSE, Materials.argb(fade, m.glow()), c.glow());
+        }
         // A dotted line between them for the first half.
         if (u < .5) {
             int dots = 7;
@@ -475,7 +738,7 @@ final class TravelFx {
         }
     }
 
-    /** Lightning Travel. */
+    /** Lightning Travel: the bolt, then sparks crackling over the body where the mage lands. */
     private static void bolt(FxCanvas c, Tap t, Vec3 camera, double age) {
         Material m = Materials.LIGHTNING;
         double u = Math.clamp(age / BOLT_TICKS, 0, 1);
@@ -483,34 +746,50 @@ final class TravelFx {
         Vec3 a = t.from.subtract(camera).add(0, 1, 0), b = t.to.subtract(camera).add(0, 1, 0);
         Vec3 d = b.subtract(a);
         double len = d.length();
-        if (len > .1) {
+        if (len > .1 && u < 1) {
             Vec3 side = new Vec3(-d.z, 0, d.x).normalize();
             long flicker = t.seed + (long) (age / 2);
             int n = Math.max(6, (int) (len * 1.2));
-            zigzag(c, a, d, side, n, .35, flicker, 0, 1, fade, m);
+            zigzag(c, a, d, side, n, .35, flicker, 0, 1, fade, m, 1);
             // Two branches off the main line.
             for (int br = 0; br < 2; br++) {
                 double at = .3 + .4 * MoveShapes.hash(flicker, 40 + br);
                 Vec3 start = jitter(a, d, side, n, at, .35, flicker);
                 Vec3 dir = d.normalize().scale(len * .18).add(side.scale((br == 0 ? 1 : -1) * len * .12)).add(0, -.4, 0);
-                zigzag(c, start, dir, side, 3, .15, flicker + 99 + br, 0, 1, fade * .7f, m);
+                zigzag(c, start, dir, side, 3, .15, flicker + 99 + br, 0, 1, fade * .7f, m, 1);
             }
         }
         Vec3 fa = t.from.subtract(camera), fb = t.to.subtract(camera);
         Impacts.ring(fa.x, fa.y, fa.z, Impacts.ringRadius(age, 1.0), .2, Materials.darken(m.lit(), .6f), Impacts.ringAlpha(age), c.glow());
         Impacts.ring(fb.x, fb.y, fb.z, Impacts.ringRadius(age, 1.6), .25, m.glow(), Impacts.ringAlpha(age), c.glow());
+        // Sparks still crackling over the body, flickering to new places every other tick.
+        double life = BOLT_TICKS + CRACKLE_TICKS;
+        if (age > 1 && age < life) {
+            float cf = (float) (1 - age / life);
+            long flicker = t.seed * 3 + (long) (age / 2);
+            int sparks = LedgerEffects.low() ? 2 : 4;
+            for (int k = 0; k < sparks; k++) {
+                double ang = MoveShapes.hash(flicker + k, 60) * Math.PI * 2;
+                double h = .2 + 1.5 * MoveShapes.hash(flicker + k, 61);
+                Vec3 start = fb.add(Math.cos(ang) * .38, h, Math.sin(ang) * .38);
+                Vec3 dir = new Vec3(Math.cos(ang + 1.6) * .45, (MoveShapes.hash(flicker + k, 62) - .5) * .7,
+                        Math.sin(ang + 1.6) * .45);
+                Vec3 side = new Vec3(-dir.z, 0, dir.x).normalize();
+                zigzag(c, start, dir, side, 3, .1, flicker + k * 17, 0, 1, cf, m, .35);
+            }
+        }
     }
 
     private static void zigzag(FxCanvas c, Vec3 a, Vec3 d, Vec3 side, int n, double amp, long seed, double t0,
-                               double t1, float fade, Material m) {
+                               double t1, float fade, Material m, double width) {
         Vec3 prev = jitter(a, d, side, n, t0, amp, seed);
         for (int i = 1; i <= n; i++) {
             double k = t0 + (t1 - t0) * i / n;
             Vec3 next = jitter(a, d, side, n, k, amp, seed);
             set(A, prev);
             set(B, next);
-            glowSlab(A, B, .24, .24, Materials.argb(fade * .6f, m.lit()), c);
-            glowSlab(A, B, .08, .08, Materials.argb(fade, 0xFFFFFF), c);
+            glowSlab(A, B, .24 * width, .24 * width, Materials.argb(fade * .6f, m.lit()), c);
+            glowSlab(A, B, .08 * width, .08 * width, Materials.argb(fade, 0xFFFFFF), c);
             prev = next;
         }
     }
@@ -524,6 +803,20 @@ final class TravelFx {
     }
 
     // ---- Helpers ----
+
+    private static final double[] UNIT_X = {1, 0, 0}, UNIT_Y = {0, 1, 0}, UNIT_Z = {0, 0, 1};
+    private static final FxMesh.Plate PLATE = new FxMesh.Plate();
+
+    /** A four-cornered plate through camera-relative corners a-d (the wave's surface). */
+    private static void plate(double[] a, double[] b, double[] d, double[] e, Material m, float alpha, boolean outline,
+                              FxCanvas c) {
+        POSE.origin(0, 0, 0).axes(UNIT_X, UNIT_Y, UNIT_Z).scale(1);
+        FxMesh mesh = PLATE.set(a, b, d, e, .05 * FR.u[1]);
+        float al = m.alpha() * alpha;
+        MeshFx.body(mesh, POSE, m.tile(), Materials.argb(al, m.lit()), Materials.argb(al, m.shade()), c.light(),
+                al < .999f ? c.translucent() : c.solid());
+        if (outline) MeshFx.outline(mesh, POSE, MeshFx.outlineWidth(m.outline(), POSE), Materials.INK, c.ink());
+    }
 
     private static void hexPlate(double[] at, double radius, double thick, Material m, float alpha, boolean outline,
                                  FxCanvas c) {
