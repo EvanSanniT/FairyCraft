@@ -100,6 +100,41 @@ jobs:
           git add releases README.md
           git commit -m "Add FairyCraft $V to releases/"
           git push origin "HEAD:${{ inputs.ref }}"
+      - name: Put the new mod on the Apex server
+        # Runs only once the APEX_FTP_HOST, APEX_FTP_USER and APEX_FTP_PASSWORD repo
+        # secrets exist (Apex panel: FTP File Access). It swaps the FairyCraft and
+        # Architectury jars in the server's mods folder; the server loads them on its
+        # next restart. Other mods (pack/mods.json) are not touched.
+        if: ${{ !inputs.prerelease }}
+        env:
+          APEX_FTP_HOST: ${{ secrets.APEX_FTP_HOST }}
+          APEX_FTP_USER: ${{ secrets.APEX_FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.APEX_FTP_PASSWORD }}
+          APEX_FTP_PORT: ${{ secrets.APEX_FTP_PORT }}
+          V: ${{ steps.pkg.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -z "$APEX_FTP_HOST" ]; then echo "No Apex FTP secrets set; skipping the server upload."; exit 0; fi
+          sudo apt-get install -y -qq lftp >/dev/null
+          ARCH=$(grep "^architectury_api_version=" gradle.properties | cut -d= -f2-)
+          NEO_JAR=neoforge/build/libs/arcaneguilds-neoforge-$V.jar
+          ARCH_JAR=deps/architectury-neoforge-$ARCH.jar
+          test -f "$NEO_JAR" && test -f "$ARCH_JAR"
+          # Apex's FTP uses its own certificate, so TLS is used when offered but not verified.
+          lftp -p "${APEX_FTP_PORT:-21}" -u "$APEX_FTP_USER" --env-password "$APEX_FTP_HOST" <<LFTP
+          set ftp:ssl-allow yes
+          set ssl:verify-certificate no
+          set net:max-retries 3
+          cd mods
+          set cmd:fail-exit no
+          mrm arcaneguilds-neoforge-*.jar architectury-neoforge-*.jar
+          set cmd:fail-exit yes
+          put $NEO_JAR
+          put $ARCH_JAR
+          cls -1 *.jar
+          bye
+          LFTP
+          echo "Uploaded FairyCraft $V to the Apex server's mods folder. Restart the server to load it."
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
