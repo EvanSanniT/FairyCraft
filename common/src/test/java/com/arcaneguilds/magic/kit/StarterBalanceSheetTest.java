@@ -29,7 +29,7 @@ class StarterBalanceSheetTest {
     private static final Map<String, String> DOCUMENTED_OUTLIERS = Map.ofEntries(
             Map.entry("arcaneguilds:soul_extinctor", "once-per-form finisher (14 dmg = +16.7%, high recast DPS)"),
             Map.entry("arcaneguilds:iron_rock_spikes", "long immobilize CC trade-off (10 dmg = -16.7%, low DPS)"),
-            Map.entry("arcaneguilds:black_wing_moon_flash", "melee dash risk bonus (14 dmg = +16.7%)"),
+            Map.entry("arcaneguilds:black_wing_moon_flash", "melee dash risk bonus (14 dmg = +16.7%), 1.5 s cooldown (Evan, Dec 11: Requip too strong)"),
             Map.entry("arcaneguilds:homing_shot", "auto-lock range trade-off (long cooldown/windup DPS -16.7%)"),
             Map.entry("arcaneguilds:yuri_lightning_magic", "10 dmg fast-cast / AoE chain trade-off (-16.7%)"),
             Map.entry("arcaneguilds:storm_shred", "10 total dmg (6 + 4 follow-up, -16.7%)"),
@@ -38,9 +38,11 @@ class StarterBalanceSheetTest {
             Map.entry("arcaneguilds:tornado_shot", "10 dmg line knockback wave (-16.7%)"),
             Map.entry("arcaneguilds:open_gate_aquarius", "10 dmg knockback wave, 10t tell (-16.7% dmg)"),
             Map.entry("arcaneguilds:gravity_change", "10 dmg + Slowness II (-16.7% dmg)"),
-            Map.entry("arcaneguilds:heavens_wheel_blumenblatt", "14 dmg blitz melee risk (+16.7% dmg)"),
+            Map.entry("arcaneguilds:heavens_wheel_blumenblatt", "14 dmg ranged sword sweep, 2 s cooldown (+16.7% dmg)"),
             Map.entry("arcaneguilds:thunderbolts_fate", "14 dmg AoE (+16.7% dmg)"),
             Map.entry("arcaneguilds:thunder_palace", "4t tell + 15t warning detonation (+30.0% raw recast DPS)"),
+            Map.entry("arcaneguilds:direct_line", "hard to aim at: 2 s cooldown (Evan, Dec 11)"),
+            Map.entry("arcaneguilds:direct_line_rescue", "hard to aim at: 2 s cooldown (Evan, Dec 11)"),
             Map.entry("arcaneguilds:animal_soul_penguin", "6t tell + 8t hop slam exposure (+20.0% raw recast DPS)"));
 
     private record Entry(
@@ -100,7 +102,8 @@ class StarterBalanceSheetTest {
         for (MoveRole r : MoveRole.values()) byRole.put(r, new ArrayList<>());
 
         for (MoveDef d : defs.values()) {
-            assertTrue(d.cooldownTicks() <= 20, "starter cooldown > 20t for " + d.id());
+            int maxCd = d.behavior().flag("long_cooldown", false) ? KitRules.MAX_LONG_STARTER_COOLDOWN : 20;
+            assertTrue(d.cooldownTicks() <= maxCd, "starter cooldown > " + maxCd + "t for " + d.id());
             assertTrue(d.cost() >= 8 && d.cost() <= 10,
                     "rescaled move cost outside 8..10 for " + d.id() + ": " + d.cost());
             double effDmg = effectiveDamage(d);

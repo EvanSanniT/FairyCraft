@@ -174,8 +174,9 @@ class KitRulesTest {
         assertEquals(0xB04BFF, rainFx.tint());
         assertFalse(rainFx.rainbow());
         var netFx = moves.get("arcaneguilds:purple_net").fx();
-        assertEquals(0xB04BFF, netFx.tint());
-        assertEquals(0xFF5522, netFx.ringTint());
+        // Evan, Dec 11: the net burns in normal fire colours; only Purple Rain stays purple.
+        assertEquals(0xFF7A1E, netFx.tint());
+        assertEquals(0xFFC24A, netFx.ringTint());
     }
 
     @Test

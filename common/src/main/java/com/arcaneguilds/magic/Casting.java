@@ -819,6 +819,12 @@ public final class Casting {
             hint(p, "Recover more Mana first.");
             return;
         }
+        // Evan (Dec 11): you can't hold two souls at once, so casting a spell that isn't your partial form's own
+        // (its form_only spells, or a move tied to it like Soul Extinctor) takes you out of that form. Every school,
+        // Take Over and demon alike. Casting another form swaps forms as before (FormBehavior). A full form's bar
+        // is its own loadout, so everything cast from it belongs to it.
+        var held = forms.get(p);
+        if (held != null && FormSlots.leavesForm(held.move, m)) endForm(p);
         int windup = com.arcaneguilds.magic.progress.Stats.windupTicks(d, m);
         pending.put(p, new Tell(m, now(p), windup, d.revision, pre.target(), pre.floor()));
         Vec3 eye = p.getEyePosition();

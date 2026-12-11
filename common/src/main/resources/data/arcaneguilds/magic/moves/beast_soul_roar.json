@@ -12,10 +12,10 @@
   "cooldown_ticks": 20,
   "damage": 6,
   "range": 0,
-  "radius": 5.0,
+  "radius": 8.0,
   "max_targets": 8,
   "form": "arcaneguilds:beast_soul",
-  "behavior": { "type": "arcaneguilds:burst", "form_only": true, "area_radius": 5.0, "knockback": 0.3, "vertical_push": 0.1, "duration_ticks": 16, "effects": "slowness:80:1,weakness:80:0" },
+  "behavior": { "type": "arcaneguilds:burst", "form_only": true, "area_radius": 8.0, "knockback": 0.3, "vertical_push": 0.1, "duration_ticks": 16, "effects": "slowness:80:1,weakness:80:0" },
   "fx": {
     "preset": "arcaneguilds:beast_soul_roar",
     "seal": "beast",
