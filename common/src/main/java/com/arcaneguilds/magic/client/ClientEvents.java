@@ -260,7 +260,8 @@ public final class ClientEvents {
         // Only the picked slot casts on the cast key; the others show the Shift + wheel hint.
         String[] keys = new String[n];
         for (int i = 0; i < n; i++) keys[i] = selected == i ? glyph(CAST) : "⇧";
-        boolean inSatanSoul = LedgerEffects.hasForm(mc.player.getId(), "arcaneguilds:satan_soul");
+        // Evan (Dec 11): the partial Satan Soul spell is gone; Soul Extinctor's mini transformation is Satan Soul now.
+        boolean inSatanSoul = LedgerEffects.hasForm(mc.player.getId(), "arcaneguilds:soul_extinctor");
         if (school != null) {
             StringBuilder line = new StringBuilder();
             for (int i = 0; i < n; i++) {
@@ -271,7 +272,7 @@ public final class ClientEvents {
                 costs[i] = s.getInt("cost" + (i + 1));
                 boolean isFinisher = KnownBehaviors.FINISHER.equals(slots[i].behavior().type());
                 String reqForm = slots[i].behavior().text("required_form", "");
-                boolean formOk = !isFinisher
+                boolean formOk = !isFinisher || slots[i].behavior().integer("mini_form_ticks", 0) > 0
                         || (LedgerEffects.hasForm(mc.player.getId(), reqForm) && !s.getBoolean("spent"));
                 boolean persistentForm = KnownBehaviors.FORM.equals(slots[i].behavior().type())
                         && slots[i].behavior().flag("persist", true);

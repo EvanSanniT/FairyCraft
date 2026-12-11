@@ -257,13 +257,16 @@ public class LedgerTests {
 
     @GameTest(template = "empty", batch = "wings", skyAccess = true)
     public static void satanSoulWingsGlide(GameTestHelper h) {
+        // Evan (Dec 11): the partial Satan Soul spell is gone, so the wings come with the full form (V, Prestige I).
         var p = mage(h, School.DEMON);
+        PlayerStore.INSTANCE.magic(p).setProgress(20, com.arcaneguilds.magic.progress.XpCurve.xpForLevel(20, 1,
+                com.arcaneguilds.magic.MagicKits.progression()), 1);
         p.moveTo(p.getX(), p.getY() + 2, p.getZ());
         p.setOnGround(false);
         h.assertFalse(p.tryToStartFallFlying(), "No wings, no flight without an elytra");
-        Casting.input(p, "start2");
+        Casting.input(p, "exit");
         h.runAfterDelay(
-                14,
+                def("arcaneguilds:satan_soul_full").windupTicks() + 2,
                 () -> {
                     p.setOnGround(false);
                     h.assertTrue(Wings.active(p), "Satan Soul has working wings");
@@ -274,44 +277,35 @@ public class LedgerTests {
                 });
     }
 
-    @GameTest(template = "empty", batch = "forms")
+    /** Evan (Dec 11): Soul Extinctor needs no form now; it brings a short Satan Soul with it, like Penguin. */
+    @GameTest(template = "empty", batch = "forms", timeoutTicks = 120)
     public static void oneSoulExtinctor(GameTestHelper h) {
         var p = mage(h, School.DEMON);
         var mob = tank(h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 5)), 500f);
         mob.setNoGravity(true);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, mob.getBoundingBox().getCenter());
         float hp = mob.getHealth();
-        // Evan: the transformation is the second spell. X enters Satan Soul, Z fires Soul Extinctor.
-        Casting.input(p, "start2");
-        h.runAfterDelay(
-                14,
-                () -> {
-                    var d = PlayerStore.INSTANCE.magic(p);
-                    // The form burns a little Ethernano every tick on top of each cast's cost.
-                    h.assertTrue(d.mana() <= 90 && d.mana() > 89 && mob.getHealth() == hp, "Entry has its own cost");
-                    float before = d.mana();
-                    Casting.input(p, "start1");
-                    Casting.input(p, "start1");
-                    h.runAfterDelay(
-                            14,
-                            () -> {
-                                float spent = before - d.mana();
-                                int cost = def("arcaneguilds:soul_extinctor").cost();
-                                h.assertTrue(
-                                        spent >= cost && spent < cost + 3.5f && Math.abs(mob.getHealth() - (hp - 140 * com.arcaneguilds.magic.kit.MagicRole.ATTACK_BONUS)) < 0.05f,
-                                        "Finisher released exactly once (spent " + spent + ")");
-                                Casting.input(p, "start1");
-                                Casting.input(p, "start1");
-                                h.runAfterDelay(
-                                        15,
-                                        () -> {
-                                            h.assertTrue(
-                                                    Math.abs(mob.getHealth() - (hp - 140 * com.arcaneguilds.magic.kit.MagicRole.ATTACK_BONUS)) < 0.05f,
-                                                    "No out-of-form finisher");
-                                            h.succeed();
-                                        });
-                            });
+        var d = PlayerStore.INSTANCE.magic(p);
+        var extinctor = def("arcaneguilds:soul_extinctor");
+        float before = d.mana();
+        float hit = 140 * com.arcaneguilds.magic.kit.MagicRole.ATTACK_BONUS;
+        Casting.input(p, "start1");
+        Casting.input(p, "start1");
+        h.runAfterDelay(extinctor.windupTicks() + 4, () -> {
+            h.assertTrue(Math.abs(mob.getHealth() - (hp - hit)) < 0.05f,
+                    "Soul Extinctor fires without a form: " + mob.getHealth());
+            h.assertTrue(Math.abs(before - d.mana() - extinctor.cost()) < 0.05f, "It pays its cost once");
+            h.assertTrue(Casting.inForm(p, extinctor.id()), "It brings a mini Satan Soul");
+            Casting.input(p, "start1");
+            Casting.input(p, "start1");
+            h.runAfterDelay(extinctor.windupTicks() + 4, () -> {
+                h.assertTrue(Math.abs(mob.getHealth() - (hp - hit)) < 0.05f, "Its cooldown stops a second shot");
+                h.runAfterDelay(30, () -> {
+                    h.assertFalse(Casting.hasForm(p), "The mini Satan Soul fades by itself");
+                    h.succeed();
                 });
+            });
+        });
     }
 
     @GameTest(template = "empty", batch = "ledger")
@@ -629,6 +623,28 @@ public class LedgerTests {
     @GameTest(template = "empty", batch = "heavens_wheel_blumenblatt")
     public static void heavens_wheel_blumenblatt(GameTestHelper h) {
         attack(h, School.SWORD_MAGIC, def("arcaneguilds:heavens_wheel_blumenblatt"));
+    }
+
+    /** Evan (Dec 11): Heaven's Wheel's ranged attack seemed to work only with full Mana. Cast it at 40 Mana. */
+    @GameTest(template = "empty", batch = "heavens_wheel_blumenblatt", timeoutTicks = 80)
+    public static void blumenblattWorksWithoutFullMana(GameTestHelper h) {
+        var m = def("arcaneguilds:heavens_wheel_blumenblatt");
+        var p = mage(h, School.SWORD_MAGIC);
+        equip(p, m);
+        var d = PlayerStore.INSTANCE.magic(p);
+        long now = p.server.overworld().getGameTime();
+        d.drain(60, now);
+        var target = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 6));
+        target.setNoGravity(true);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+        float hp = target.getHealth(), before = d.mana();
+        String start = m.equals(Casting.slotDef(d, 2)) && !m.equals(Casting.slotDef(d, 1)) ? "start2" : "start1";
+        Casting.input(p, start);
+        h.runAfterDelay(m.windupTicks() + 13, () -> {
+            h.assertTrue(target.getHealth() < hp, "Blumenblatt missed at " + before + " Mana");
+            h.assertTrue(PlayerStore.INSTANCE.magic(p).mana() < before, "Blumenblatt paid its cost");
+            h.succeed();
+        });
     }
 
     @GameTest(template = "empty", batch = "thunderbolts_fate")

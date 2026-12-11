@@ -9,13 +9,13 @@
     "windup_ticks": 12
   },
   "cost": 8,
-  "cooldown_ticks": 0,
+  "cooldown_ticks": 40,
   "damage": 14,
   "range": 24,
   "radius": 0,
   "max_targets": 1,
   "form": "arcaneguilds:satan_soul",
-  "behavior": { "type": "arcaneguilds:finisher", "required_form": "arcaneguilds:satan_soul", "speed": 2.8, "width": 0.45, "dome_radius": 2.6 },
+  "behavior": { "type": "arcaneguilds:finisher", "required_form": "arcaneguilds:satan_soul", "mini_form_ticks": 30, "look": "satan_soul", "long_cooldown": true, "speed": 2.8, "width": 0.45, "dome_radius": 2.6 },
   "fx": {
     "preset": "arcaneguilds:soul_extinctor",
     "seal": "demon"

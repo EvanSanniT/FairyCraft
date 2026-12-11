@@ -6,32 +6,17 @@ Evan's OK) with Purple Rain moved to the pool, Fire Thrust movement form, six Bl
 
 ## Still to build on this branch (Sol Medium)
 
-### 1. Demon / Satan Soul (Evan, 19:00 UTC)
-"name the full transformation satan soul and take out the satan soul spell, just make the soul extinctor spell
-have a mini transformation with it similar to the penguin spell in animal takeover magic"
-- `satan_soul_full.json`: title "Satan Soul" (was "Satan Soul (full body)").
-- Delete `moves/satan_soul.json` (the partial-form spell). Keep the `arcaneguilds:satan_soul` FX preset and form
-  key: the full form and Evil Explosion / Darkness Stream still use them.
-- `schools/demon.json`: starters `soul_extinctor`, `evil_explosion` (Claude's pick for the slot-2 AoE; tell Evan);
-  pool `darkness_stream` only; grows `darkness_stream <- soul_extinctor`. Demon then has 3 kit moves and Fire 5,
-  so revert this branch's +1s in KitRulesTest (pool and move totals), StarterBalanceSheetTest (118) and
-  MagicPersistenceTest (118). Add a documented outlier for evil_explosion if the sheet flags it.
-- `soul_extinctor.json`: no `required_form`; add `"mini_form_ticks": 30, "look": "satan_soul"`, cooldown 40 +
-  `long_cooldown`. Update its StarterBalanceSheetTest outlier text.
-- `FinisherBehavior`: with `mini_form_ticks > 0` no form is required and nothing is "spent"; if the caster is not
-  already in a Satan Soul family form, `ctx.enterForm(now + ticks)` and `ctx.fx("form", ...)` like
-  DelayedBurstBehavior (Penguin) does; never end a full Satan Soul. `bypassesCooldown()` must return false now
-  (Soul Extinctor has a real cooldown). PlayerFormLayer.Attachment reads `look` so the mini form draws the
-  Satan Soul horns/wings.
-- Tests built on the partial Satan Soul need a new example partial form (use `beast_arm_iron_bull` /
-  `lizardman`): Step29RulesTest, Step211RulesTest, FormSlotsTest, FormExitTest, LoadoutRulesTest (foreign move),
-  neoforge Step29Tests, BehaviourTests (lines ~294, ~757), Step26Tests (~116), LedgerTests (~299).
-  Client bench lists name it too: AutoBench (~309, ~562), LookScenes (~360, ~364).
+### 1. Demon / Satan Soul (Evan, 19:00 UTC): BUILT (Evan, 22:08 UTC: "build it in this thread")
+- `satan_soul_full.json` is titled "Satan Soul"; `moves/satan_soul.json` (the partial spell) is deleted.
+  `arcaneguilds:satan_soul` stays as the form key and FX preset (full form, Evil Explosion, Darkness Stream).
+- Demon starters: Soul Extinctor + Evil Explosion (Claude's pick for slot 2); pool: Darkness Stream.
+- Soul Extinctor: `mini_form_ticks` 30 + `look` satan_soul: FinisherBehavior puts the mage in a 1.5 s Satan Soul
+  for the cast (like Penguin) unless they already wear Satan Soul; 2 s cooldown (`long_cooldown`), no "spent".
+- Tests moved to Iron Bull / Evil Explosion / full Satan Soul; counts 118 moves, pool 2 per school.
 
-### 2. Heaven's Wheel ranged attack "only works with full Mana" (Evan, 18:55 UTC)
-Claude found no Mana gate: Blumenblatt (cost 10, lane sweep 14 blocks) goes through the same checks as every
-spell (Casting.startCast/commit: `mana < Mastery.cost`). Ask Evan which spell and what he saw (no cast at all,
-or a cast with no hit) before changing code. Six blades: done.
+### 2. Heaven's Wheel ranged attack "only works with full Mana" (Evan, 22:08 UTC: "the range attack" = Blumenblatt)
+Still no Mana gate in the code (same checks as every spell). Every older gametest cast at full Mana, so
+LedgerTests.blumenblattWorksWithoutFullMana now casts it at 40 Mana. If it passes, ask Evan for a clip.
 
 ### 3. A movement form for every school (Evan, 18:53 UTC; all 13 APPROVED 19:06 UTC)
 Build in TravelModes (MODES, kinds) + TravelFx (one distinct look each: Step219RulesTest wants no shared looks),
@@ -52,7 +37,7 @@ sounds (VOICES), bench scene (LookScenes travel), gametests like Step218Tests. T
 13. Beast: "Beast Leap": tap, a big pounce (on B: movement forms have their own key since 119e801).
 Movement forms open at Prestige II (TravelModes.UNLOCK_PRESTIGE, Evan 19:08 UTC); B always uses the movement form,
 V still does when the magic has no full form.
-Demon needs none (full Satan Soul flies). Dragon Slayers get NO movement form: they get an Exceed companion instead
+Demon needs none (full Satan Soul flies). Dragon Slayers get NO movement form: they get an Exceed companion instead (real flight, Evan 22:08 UTC)
 (Evan, 19:44 UTC; Phase 3 plan item, not built). Other Lost Magic: undecided.
 RULE (Evan, 19:06 UTC): partial transformations never fly, only glide (WingsClient already does this: only
 full forms with "fly" beat and climb). Movement forms glide, never fly.

@@ -320,7 +320,7 @@ final class AutoBench {
             LookBench.keepHud = true;
             LookBench.show(LookScenes.Scene.HERO, root.resolve("hud"));
         }));
-        for (String moveId : new String[]{"arcaneguilds:beast_arm_iron_bull", "arcaneguilds:satan_soul"}) {
+        for (String moveId : new String[]{"arcaneguilds:beast_arm_iron_bull", "arcaneguilds:soul_extinctor"}) {
             var move = com.arcaneguilds.magic.MagicKits.def(moveId);
             String slug = moveId.substring(moveId.indexOf(':') + 1);
             String name = "hand-" + slug;
@@ -570,10 +570,10 @@ final class AutoBench {
         long benchNow = benchMc.level == null ? 0 : benchMc.level.getGameTime();
         ClientPayloads.setBenchDummyDps(164, 23f, variant.equals("ts") ? benchNow + 60 : 0);
         // Step 2.10: a rank-B, Prestige I Demon who learned Evil Explosion and Darkness Stream; full Satan Soul
-        // (V, no slot) has its own loadout. Partial Satan Soul stays a spell in slot 2.
+        // (V, no slot) has its own loadout. Evan (Dec 11): no partial Satan Soul spell; Soul Extinctor brings a short one.
         var formLoadouts = new net.minecraft.nbt.CompoundTag();
         if (variant.startsWith("f")) {
-            String satan = "arcaneguilds:satan_soul", extinctor = "arcaneguilds:soul_extinctor";
+            String extinctor = "arcaneguilds:soul_extinctor";
             String full = "arcaneguilds:satan_soul_full";
             String evil = "arcaneguilds:evil_explosion", stream = "arcaneguilds:darkness_stream";
             String spark = "arcaneguilds:evil_spark"; // step 2.11: comes with full Satan Soul
@@ -590,7 +590,7 @@ final class AutoBench {
             swap = true;
             var ft = new net.minecraft.nbt.CompoundTag();
             ft.put("active", strings(java.util.List.of(spark, blast, wave, grip)));
-            ft.put("choices", strings(java.util.List.of(spark, blast, wave, grip, extinctor, satan, evil, stream)));
+            ft.put("choices", strings(java.util.List.of(spark, blast, wave, grip, extinctor, evil, stream)));
             formLoadouts.put(full, ft);
             var formsTag = new net.minecraft.nbt.CompoundTag();
             formsTag.putString("equipped", full);

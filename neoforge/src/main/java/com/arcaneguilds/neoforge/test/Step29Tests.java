@@ -53,7 +53,7 @@ public class Step29Tests {
         h.assertTrue(LoadoutRules.setForm(c, d, MagicKits.def(SATAN_FULL), java.util.List.of(EVIL, EXTINCTOR)),
                 "Full form loadout saved");
         h.assertTrue(Casting.slotDef(p, d, 1).id().equals(EXTINCTOR), "Normal slot 1 is Soul Extinctor");
-        h.assertTrue(Casting.slotDef(p, d, 2).id().equals(SATAN), "Partial Satan Soul is a spell in slot 2");
+        h.assertTrue(Casting.slotDef(p, d, 2).id().equals(EVIL), "Evil Explosion is Demon's second starter");
         Casting.input(p, "exit"); // V
         h.runAfterDelay(MagicKits.def(SATAN_FULL).windupTicks() + 2, () -> {
             h.assertTrue(Casting.inForm(p, SATAN_FULL), "V took the equipped full form");

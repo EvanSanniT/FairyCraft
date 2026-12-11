@@ -46,7 +46,8 @@ class FormSlotsTest {
     @Test
     void theTransformationSlotCastsTheEquippedForm() {
         var demon = mage(School.DEMON);
-        assertEquals("arcaneguilds:satan_soul", Casting.slotDef(demon, 2).id());
+        // Evan (Dec 11): the partial Satan Soul spell is gone; Evil Explosion is Demon's second starter.
+        assertEquals("arcaneguilds:evil_explosion", Casting.slotDef(demon, 2).id());
         assertEquals("arcaneguilds:soul_extinctor", Casting.slotDef(demon, 1).id(), "Other slot untouched");
         var fire = mage(School.FIRE);
         assertTrue(Casting.slotDef(fire, 1) != null && Casting.slotDef(fire, 2) != null, "No-form magics unchanged");

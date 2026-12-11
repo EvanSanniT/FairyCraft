@@ -52,15 +52,17 @@ class Step29RulesTest {
 
     @Test
     void partialFormSpellsCastAnywhere() {
-        for (String id : List.of(EVIL, STREAM, BLACK_BULL, EXTINCTOR, SATAN, IRON_BULL, LIZARD))
+        for (String id : List.of(EVIL, STREAM, BLACK_BULL, EXTINCTOR, IRON_BULL, LIZARD))
             assertFalse(LoadoutRules.isFormOnly(MagicKits.def(id)), id + " is not full-form only");
-        assertFalse(FormSlots.isFullForm(MagicKits.def(SATAN)), "Partial Satan Soul is a spell in a slot");
+        // Evan (Dec 11): the partial Satan Soul spell is gone; Soul Extinctor brings a short Satan Soul instead.
+        assertNull(MagicKits.def(SATAN), "No partial Satan Soul spell");
+        assertFalse(FormSlots.isFullForm(MagicKits.def(IRON_BULL)), "Iron Bull is a spell in a slot");
         assertFalse(LoadoutRules.slotless(MagicKits.def(IRON_BULL)), "Iron Bull is a spell in a slot");
         var c = MagicKits.active();
         var d = mage(School.DEMON, 1, 0);
-        assertEquals(List.of(EXTINCTOR, SATAN), ids(LoadoutRules.active(c, d)), "Starters as before");
-        LoadoutRules.learn(c, d, EVIL);
-        assertTrue(LoadoutRules.set(c, d, List.of(EVIL, SATAN)), "Partial-form spells go in normal slots");
+        assertEquals(List.of(EXTINCTOR, EVIL), ids(LoadoutRules.active(c, d)), "Demon's starters");
+        LoadoutRules.learn(c, d, STREAM);
+        assertTrue(LoadoutRules.set(c, d, List.of(STREAM, EXTINCTOR)), "Satan Soul's spells go in normal slots");
     }
 
     @Test
@@ -73,7 +75,7 @@ class Step29RulesTest {
         assertEquals(List.of(SATAN_FULL), ids(FormSlots.equippable(c, d)));
         assertEquals(SATAN_FULL, FormSlots.equipped(c, d).id());
         assertNotNull(LoadoutRules.problem(c, d, List.of(SATAN_FULL)), "A full form never goes in a slot");
-        assertFalse(FormSlots.equip(c, d, SATAN), "Partial Satan Soul isn't equipped, it's a spell");
+        assertFalse(FormSlots.equip(c, d, EXTINCTOR), "Soul Extinctor isn't equipped, it's a spell");
         assertFalse(FormSlots.equip(c, d, BEAST_FULL), "Another magic's full form");
         assertTrue(FormSlots.equip(c, d, SATAN_FULL));
     }
@@ -87,11 +89,11 @@ class Step29RulesTest {
         var full = MagicKits.def(SATAN_FULL);
         assertEquals(List.of(SPARK, BLAST, WAVE, GRIP), ids(LoadoutRules.activeInForm(c, d, full)),
                 "Unsaved: its own four spells (steps 2.11-2.13) fill the bar, and no slot for the form itself");
-        assertEquals(List.of(SPARK, BLAST, WAVE, GRIP, EXTINCTOR, SATAN, EVIL, STREAM),
+        assertEquals(List.of(SPARK, BLAST, WAVE, GRIP, EXTINCTOR, EVIL, STREAM),
                 ids(LoadoutRules.formChoices(c, d, full)));
-        assertTrue(LoadoutRules.setForm(c, d, full, List.of(EVIL, STREAM, EXTINCTOR, SATAN)), "All four slots");
-        assertEquals(List.of(EVIL, STREAM, EXTINCTOR, SATAN), ids(LoadoutRules.activeInForm(c, d, full)));
-        assertEquals(List.of(EXTINCTOR, SATAN), ids(LoadoutRules.active(c, d)), "Normal loadout untouched");
+        assertTrue(LoadoutRules.setForm(c, d, full, List.of(EVIL, STREAM, EXTINCTOR, SPARK)), "All four slots");
+        assertEquals(List.of(EVIL, STREAM, EXTINCTOR, SPARK), ids(LoadoutRules.activeInForm(c, d, full)));
+        assertEquals(List.of(EXTINCTOR, EVIL), ids(LoadoutRules.active(c, d)), "Normal loadout untouched");
         assertNotNull(LoadoutRules.formProblem(c, d, full, List.of(EVIL, SATAN_FULL)), "Not the full form itself");
         assertNotNull(LoadoutRules.formProblem(c, d, MagicKits.def(BEAST_FULL), List.of()), "Another magic's form");
         assertNotNull(LoadoutRules.formProblem(c, mage(School.DEMON, 63, 0), full, List.of(EVIL)),
@@ -139,7 +141,7 @@ class Step29RulesTest {
         assertTrue(LoadoutRules.isFormOnly(spell));
         var d = mage(School.DEMON, 63, 1);
         assertTrue(LoadoutRules.learn(c, d, FULL_SPELL));
-        assertNotNull(LoadoutRules.problem(c, d, List.of(FULL_SPELL, SATAN)));
+        assertNotNull(LoadoutRules.problem(c, d, List.of(FULL_SPELL, EVIL)));
         d.setLoadout(d.loadout().withSlots(List.of(FULL_SPELL, EXTINCTOR)));
         assertEquals(List.of(EXTINCTOR), ids(LoadoutRules.active(c, d)), "Never casts outside its form");
         var full = c.move(SATAN_FULL);
@@ -177,7 +179,7 @@ class Step29RulesTest {
     @Test
     void aDefeatedBossGivesItsSoulAndTheSoulTeachesItsSpells() {
         var soul = new ArsenalEntry("arcaneguilds:soul_test_demon", "Test Demon Soul", ArsenalEntry.Rarity.EPIC,
-                "A test boss", SATAN, List.of(EVIL), SATAN_FULL, List.of(STREAM), "#arcaneguilds:test_soul_bosses");
+                "A test boss", SATAN, List.of(STREAM), SATAN_FULL, List.of(WAVE), "#arcaneguilds:test_soul_bosses");
         var c = testCatalog(soul);
         var d = mage(School.DEMON, 20, 0);
         assertTrue(soul.teaches());
@@ -185,17 +187,17 @@ class Step29RulesTest {
         assertEquals(soul, ArsenalRules.forMob(c, d, "minecraft:warden", List.of("arcaneguilds:test_soul_bosses")));
         assertNull(ArsenalRules.forMob(c, mage(School.FIRE, 20, 0), "minecraft:warden",
                 List.of("arcaneguilds:test_soul_bosses")), "Only its own magic takes the soul");
-        assertFalse(LoadoutRules.known(c, d).contains(c.move(EVIL)));
+        assertFalse(LoadoutRules.known(c, d).contains(c.move(STREAM)));
         assertTrue(ArsenalRules.grant(c, d, soul.id()));
         assertNull(ArsenalRules.forMob(c, d, "minecraft:warden", List.of("arcaneguilds:test_soul_bosses")),
                 "Each soul once");
-        assertEquals(List.of(SATAN, EVIL), ArsenalRules.taughtMoves(c, d), "Partial form and its spells now");
-        assertTrue(LoadoutRules.known(c, d).contains(c.move(EVIL)));
-        assertFalse(LoadoutRules.known(c, d).contains(c.move(STREAM)), "Full-form spells wait");
+        assertEquals(List.of(SATAN, STREAM), ArsenalRules.taughtMoves(c, d), "Partial form and its spells now");
+        assertTrue(LoadoutRules.known(c, d).contains(c.move(STREAM)));
+        assertFalse(LoadoutRules.known(c, d).contains(c.move(WAVE)), "Full-form spells wait");
         assertTrue(ArsenalRules.taughtForms(c, d).isEmpty(), "The full form waits for Prestige I");
         var prestiged = mage(School.DEMON, 20, 1);
         ArsenalRules.grant(c, prestiged, soul.id());
-        assertEquals(List.of(SATAN, EVIL, STREAM), ArsenalRules.taughtMoves(c, prestiged), "Prestige I opens full-form spells");
+        assertEquals(List.of(SATAN, STREAM, WAVE), ArsenalRules.taughtMoves(c, prestiged), "Prestige I opens full-form spells");
         assertEquals(List.of(SATAN_FULL), ArsenalRules.taughtForms(c, prestiged));
     }
 }

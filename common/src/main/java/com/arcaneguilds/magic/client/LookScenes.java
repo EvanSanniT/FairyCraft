@@ -357,11 +357,11 @@ final class LookScenes {
     // ---- FORMS ----
 
     private static final String[] FORM_MOVES = {
-        "arcaneguilds:beast_arm_iron_bull", "arcaneguilds:satan_soul"
+        "arcaneguilds:beast_arm_iron_bull", "arcaneguilds:soul_extinctor"
     };
     /** The crowd: three partial forms, then the same three magics' full transformations (Evan, Dec 11). */
     private static final String[] CROWD_MOVES = {
-        "arcaneguilds:beast_arm_iron_bull", "arcaneguilds:satan_soul", "arcaneguilds:animal_soul_cat",
+        "arcaneguilds:beast_arm_iron_bull", "arcaneguilds:soul_extinctor", "arcaneguilds:animal_soul_cat",
         "arcaneguilds:beast_soul_full", "arcaneguilds:satan_soul_full", "arcaneguilds:animal_soul_harpy"
     };
     private static final String[] FORM_POSES = {

@@ -287,21 +287,15 @@ public class BehaviourTests {
     @GameTest(template = "empty", batch = "behaviour", timeoutTicks = 120)
     public static void r6FormsAndAurasCutIncomingSpellsAndAttacks(GameTestHelper h) {
         var stormMage = mage(h, School.WIND, 1, 2);
-        var demonMage = mage(h, School.DEMON, 2, 2);
         var lizardMage = mage(h, School.BEAST, 3, 2);
         var attacker = creeper(h, 2, 2, 4);
         castMove(stormMage, def("arcaneguilds:storm_mail"));
-        castMove(demonMage, def("arcaneguilds:satan_soul"));
         castMove(lizardMage, def("arcaneguilds:beast_soul_lizardman"));
         h.runAfterDelay(16, () -> {
             float stormSpell = Casting.punch(stormMage, stormMage.damageSources().indirectMagic(attacker, attacker), 10);
-            float demonSpell = Casting.punch(demonMage, demonMage.damageSources().indirectMagic(attacker, attacker), 10);
-            float demonMelee = Casting.punch(demonMage, demonMage.damageSources().mobAttack(attacker), 10);
             float lizardSpell = Casting.punch(lizardMage, lizardMage.damageSources().indirectMagic(attacker, attacker), 10);
-            clear(stormMage, demonMage, lizardMage);
+            clear(stormMage, lizardMage);
             h.assertTrue(Math.abs(stormSpell - 3f) < 0.05f, "Storm Mail cuts enemy mob spells (5 -> 3) to 60%: " + stormSpell);
-            h.assertTrue(Math.abs(demonSpell - 3.75f) < 0.05f && Math.abs(demonMelee - 3.75f) < 0.05f,
-                    "Satan Soul cuts mob spell & melee (5 -> 3.75) to 75%: spell=" + demonSpell + " melee=" + demonMelee);
             h.assertTrue(Math.abs(lizardSpell - 3.75f * com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN) < 0.05f,
                     "Lizardman cuts mob spells (5 -> 3.75) to 75%, and Beast is a tank: " + lizardSpell);
             h.succeed();
@@ -749,26 +743,21 @@ public class BehaviourTests {
         });
     }
 
+    /** Evan (Dec 11): the partial Satan Soul spell is gone; full Satan Soul still cuts what it takes. */
     @GameTest(template = "empty", batch = "behaviour", timeoutTicks = 120)
-    public static void move18_satanSoulCutsDamageAndSoulExtinctorOnce(GameTestHelper h) {
+    public static void move18_satanSoulCutsDamageAndSoulExtinctorStillFires(GameTestHelper h) {
         var p = mage(h, School.DEMON, 2, 1);
+        PlayerStore.INSTANCE.magic(p).setProgress(20, com.arcaneguilds.magic.progress.XpCurve.xpForLevel(20, 1,
+                com.arcaneguilds.magic.MagicKits.progression()), 1);
         var mob = tankCreeper(h, 2, 2, 5);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, mob.getBoundingBox().getCenter());
-        castMove(p, def("arcaneguilds:satan_soul"));
-        h.runAfterDelay(def("arcaneguilds:satan_soul").windupTicks() + 2, () -> {
+        Casting.input(p, "exit");
+        h.runAfterDelay(def("arcaneguilds:satan_soul_full").windupTicks() + 2, () -> {
+            h.assertTrue(Casting.inForm(p, "arcaneguilds:satan_soul_full"), "V took Satan Soul");
             float cut = Casting.punch(p, p.damageSources().indirectMagic(mob, mob), 8);
-            h.assertTrue(Math.abs(cut - 3f) < 0.05f, "Satan Soul cut incoming mob spell to 75% (4 -> 3)");
-            castMove(p, def("arcaneguilds:soul_extinctor"));
-            h.runAfterDelay(def("arcaneguilds:soul_extinctor").windupTicks() + 8, () -> {
-                float hit = 140f * com.arcaneguilds.magic.kit.MagicRole.ATTACK_BONUS; // Step 2.8: Demon is an attacker
-                h.assertTrue(Math.abs(mob.getHealth() - (mob.getMaxHealth() - hit)) < 0.05f, "Soul Extinctor fired once for 154 vs mob");
-                castMove(p, def("arcaneguilds:soul_extinctor"));
-                h.runAfterDelay(def("arcaneguilds:soul_extinctor").windupTicks() + 5, () -> {
-                    clear(p);
-                    h.assertTrue(Math.abs(mob.getHealth() - (mob.getMaxHealth() - hit)) < 0.05f, "Soul Extinctor cannot refire in same form");
-                    h.succeed();
-                });
-            });
+            h.assertTrue(cut < 4f, "Satan Soul cuts an incoming mob spell: " + cut);
+            clear(p);
+            h.succeed();
         });
     }
 

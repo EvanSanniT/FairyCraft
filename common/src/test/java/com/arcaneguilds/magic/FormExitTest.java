@@ -9,10 +9,8 @@ class FormExitTest {
     @Test
     void onlyTheFormsOwnSpellsKeepAPartialFormUp() {
         var moves = MagicKits.bundled().moves();
-        var satan = moves.get("arcaneguilds:satan_soul");
         var bull = moves.get("arcaneguilds:beast_arm_iron_bull");
-        assertFalse(FormSlots.leavesForm(satan, moves.get("arcaneguilds:soul_extinctor")), "Soul Extinctor needs Satan Soul");
-        assertFalse(FormSlots.leavesForm(satan, satan), "recasting the form lets go through FormBehavior");
+        assertFalse(FormSlots.leavesForm(bull, bull), "recasting the form lets go through FormBehavior");
         assertTrue(FormSlots.leavesForm(bull, moves.get("arcaneguilds:ice_make_eagle")), "another magic's spell");
         assertFalse(FormSlots.leavesForm(bull, moves.get("arcaneguilds:beast_arm_black_bull")), "Iron Bull's own spell");
         assertFalse(FormSlots.leavesForm(bull, moves.get("arcaneguilds:beast_soul_lizardman")), "a form swap, not an exit");
