@@ -130,6 +130,27 @@ jobs:
           done
           echo "=====BUDGET====="; cat budget.txt 2>/dev/null || echo 'no budget.txt'
           echo "=====FORMCOST====="; cat formcost.txt 2>/dev/null || echo 'no formcost.txt'
+      - name: Collect Roar review screenshots
+        if: success()
+        run: |
+          root="${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto"
+          out="$RUNNER_TEMP/roar-review"
+          for view in moves-side moves-close moves-wide; do
+            mkdir -p "$out/$view"
+            for element in fire iron lightning; do
+              for shot in "$root/$view/${element}_dragons_roar-"*.png; do
+                [ -f "$shot" ] || continue
+                convert "$shot" -resize 800x -quality 86 "$out/$view/$(basename "${shot%.png}").jpg"
+              done
+            done
+          done
+      - name: Upload Roar review screenshots
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roar-review-${{ matrix.loader }}
+          path: ${{ runner.temp }}/roar-review
+          if-no-files-found: warn
       - name: Bench screenshots
         if: always()
         uses: actions/upload-artifact@v4

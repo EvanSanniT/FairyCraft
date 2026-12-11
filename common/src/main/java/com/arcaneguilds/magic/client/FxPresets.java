@@ -311,7 +311,7 @@ final class FxPresets {
                     var fr = LedgerEffects.frame(LedgerEffects.basis(canvas, eye.subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0);
                     Step33Shapes.roar(canvas, fr, d.element(), d.range(), d.behavior().num("half_angle_deg", 24),
                             Math.clamp((double) elapsed / duration, 0, 1), elapsed,
-                            d.fx().resolvedTint(elapsed, material.lit()), canvas.light(), false);
+                            d.fx().resolvedTint(elapsed, material.lit()), canvas.light(), LedgerEffects.low());
                     return true;
                 });
 
