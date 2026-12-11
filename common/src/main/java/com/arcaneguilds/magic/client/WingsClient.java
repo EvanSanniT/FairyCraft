@@ -24,7 +24,7 @@ final class WingsClient {
 
     static void init() {
         // Step 2.18: Animal Soul: Bird (a movement form) flies on the same wings, for the local player.
-        Wings.client(p -> LedgerEffects.hasForm(p.getId(), "arcaneguilds:satan_soul")
+        Wings.client(p -> LedgerEffects.hasWings(p.getId())
                 || LedgerEffects.hasBird(p.getId())
                 || p == Minecraft.getInstance().player && "glide".equals(ClientPayloads.state.getString("travel")));
     }
@@ -38,8 +38,8 @@ final class WingsClient {
         jumpWas = jump;
         if (!p.isFallFlying() || !Wings.active(p)) return;
         // Evan (Dec 11): movement forms glide, they don't fly. The bird's wings only open a glide: no
-        // wing-beat thrust and no climbing (Satan Soul's wings still fly).
-        if (!LedgerEffects.hasForm(p.getId(), "arcaneguilds:satan_soul")) return;
+        // wing-beat thrust and no climbing. Satan Soul's wings still fly, partial and full body (Evan, Dec 11).
+        if (!LedgerEffects.hasWings(p.getId())) return;
         Vec3 v = p.getDeltaMovement();
         if (p.input.forwardImpulse > 0) {
             Vec3 look = p.getLookAngle();

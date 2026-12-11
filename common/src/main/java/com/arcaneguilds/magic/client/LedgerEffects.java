@@ -211,6 +211,15 @@ public final class LedgerEffects {
                 .anyMatch(t -> t.owner == owner && t.phase.equals("form") && moveId.equals(t.move.id()));
     }
 
+    /**
+     * Whether the player wears a form with wings (the move's "wings" flag): Satan Soul, partial or full body. Evan
+     * (Dec 11): the full Demon transformation flies too; the client used to check only the partial move's id.
+     */
+    static boolean hasWings(int owner) {
+        return tracks.stream().anyMatch(t -> t.owner == owner && t.phase.equals("form")
+                && t.move.behavior().flag("wings", false));
+    }
+
     private static int aged;
 
     static void benchReceive(CompoundTag n, int ticksAgo) {
