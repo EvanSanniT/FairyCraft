@@ -1,36 +1,28 @@
-# HANDOFF: Edolas E1.6, the Gate questline
+# HANDOFF: Edolas E1 exit gate
 
-- **Step:** E1.6 in `docs/terraforming/edolas/PLAN.md` (branch `terra/edolas-plan`). Based on `terra/edolas-e1.4-gate`. Merge order: E1.1, E1.5, E1.4, then E1.6.
+- **Step:** the E1 exit gate in `docs/terraforming/edolas/PLAN.md`. This branch merges every E1 step (E1.1 through E1.6) so they can be checked together. Merge the step branches to `main` in order: E1.1, E1.5, E1.4, E1.6, plus E1.2 and E1.3. This branch only adds the load test and these results.
 - **Last agent:** Claude, 2026-12-11
 - **Done:**
-  - `world/edolas/GateQuest`:
-    - **The Masked Wanderer:** an invulnerable villager with no AI, placed by staff with `/edolas wanderer`. Right-clicking it never opens trading; it gives its dialogue, starts the questline (`arcaneguilds.edolas_quest`) and lists the rift locations. On later talks it shows how many fragments you carry.
-    - **Rifts:** staff place up to three with `/edolas rift <1-3>` and remove them with `/edolas rift clear`. Each site shows reverse-portal particles.
-    - **Rift Guardians:** a guardian spawns when a player on the questline who still needs that rift's fragment comes within 16 blocks. Only one per rift at a time, and none on Peaceful. It is a Vindicator named "Rift Guardian · rift N" with 60 health, following the Bellwake Warden pattern.
-    - **Anima Fragments:** killed by a player, the guardian drops its rift's fragment (glowing, marked with the rift number)
-    - **Turn-in:** walking through the Anima Gate with three different fragments uses one of each and unlocks the Gate for good (`AnimaGate.UNLOCKED` in player data, so it survives relogs)
-  - `anima_fragment` item: original art from `tools/art/edolas/make_fragment.py`, lang entries, creative tab
-  - `EdolasData` now saves the rift sites. Older Edolas data without them still loads (JUnit covers this).
-  - Tests: `GateQuestTests` (3 NeoForge GameTests) and `EdolasSaveTest` (JUnit, 2)
-- **In progress:** nothing. Phase E1's steps are all built and waiting for Evan's review.
-- **Next:** the E1 exit gate:
-  1. Both loaders in a client: enter, explore, `/spawn` home, die and respawn
-  2. Load a 0.8.x save and check guilds, Jewel, Bellwake and schools
-  3. TPS with 10 players in Edolas
-  4. Report to Evan
-- **Tests (2026-12-11):**
-  - `./gradlew build`: passed, including `EdolasSaveTest` 2/2
-  - `:neoforge:runGameTestServer`: 190/190 passed. The new ones:
-    - the Wanderer starts the quest
-    - a guardian appears for a quest player and drops its fragment
-    - three different fragments unlock the Gate, while two kinds don't
-  - Fabric dedicated server: the fragment item with rift data resolves; `/edolas rift` is registered
-- **Open issues:**
-  - The guardians and the Wanderer are reused vanilla mobs (a Vindicator and a villager), as with the Bellwake Warden. Custom models and a mask for the Wanderer would be new art for E2 or later.
-  - Rift particles are vanilla `reverse_portal`. The style guide bans vanilla particles in magic. A rift isn't a spell, but look-dev may want our own sprite.
-  - The Wanderer's dialogue is original text with no canon names (the plan's descriptive-title rule)
-- **Decisions and open questions:** the rift and Wanderer locations are chosen by staff in-game, so nothing is hard-coded. Nothing goes to `main` without Evan's yes.
-- **How to run:** as staff in the Overworld:
-  1. Run `/edolas wanderer`, then go to three places and run `/edolas rift 1`, `/edolas rift 2` and `/edolas rift 3`
-  2. On Easy or harder, as a non-staff player: talk to the Wanderer, visit each rift, beat its guardian and collect its fragment
-  3. Walk through the Anima Gate (placed with `/edolas gate set`) carrying all three
+  - Merged E1.2 and E1.3 into E1.6. Only `ModRegistry` (creative tab lines) and `en_us.json` conflicted: both add lines at the same spot, so keep both sides.
+  - `EdolasLoadTests`: an opt-in TPS GameTest (`-Dfairycraft.edolasTps=true`)
+- **Exit-gate results (2026-12-11):**
+  - [x] **Both loaders build and run:**
+    - `./gradlew build` ✓
+    - NeoForge GameTests 196/196 ✓
+    - Fabric and NeoForge clients enter Edolas headless with no errors from the mod; sky cost 0.042 / 0.037 ms
+  - [x] **0.8.x save loads:**
+    - The world came from running `main` (0.8.9) GameTests: 7 guilds, 251 players with mod data across 26 schools, Bellwake halls
+    - Opened on a NeoForge dedicated server with this branch, then `save-all` and stop
+    - Guild data NBT (guilds, Jewel, ports) identical
+    - All 251 players' mod data identical
+    - Bellwake loads
+    - Edolas is added to the old world (`arcaneguilds_edolas.dat` and region files created) and its arrival point resolves
+  - [x] **TPS with 10 players spread across Edolas** (640 blocks apart around the arrival point, 4 CPUs in the build container):
+    - 20.00 TPS while terrain generated for 60 s
+    - 20.00 TPS steady at 1.2 mspt, with 3,681 Edolas chunks loaded
+    - Caveat: the test players stand still and have no client, so this is a best case. Real players walking (constant generation) and future E3 mobs will cost more. Repeat it on the real server.
+  - [ ] **Hands-on playthrough in a client** (enter through the ring, explore, `/spawn` home, die and respawn): every piece has GameTests, but nobody has played it by hand yet
+  - [ ] Report to Evan
+- **Not checked:** loading a 0.8.x save on Fabric. The test world was made on NeoForge, and Fabric stores player data differently.
+- **Decisions still open for Evan:** gate placement in the Fiore Hub, gate level (20 is a placeholder), D5 (`/spawn` outside Edolas)
+- **How to run the load test:** `JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -Dfairycraft.edolasTps=true" ./gradlew :neoforge:runGameTestServer`, then read `neoforge/build/gametest/edolas-tps.txt`
