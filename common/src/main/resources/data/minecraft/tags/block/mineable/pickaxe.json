@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "arcaneguilds:lacrima_ore",
+    "arcaneguilds:lacrima_crusher",
+    "arcaneguilds:lacrima_refinery",
+    "arcaneguilds:charging_station"
+  ]
+}

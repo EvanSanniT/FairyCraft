@@ -128,6 +128,7 @@ public final class ClientEvents {
                         : 0);
         LookBench.init();
         AutoBench.init();
+        com.arcaneguilds.world.edolas.client.EdolasClient.init();
         MagicFx.init();
         WingsClient.init();
         dev.architectury.registry.ReloadListenerRegistry.register(

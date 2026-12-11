@@ -1,0 +1,60 @@
+package com.arcaneguilds.world.edolas.lacrima;
+
+import com.arcaneguilds.core.registry.ModRegistry;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.npc.WanderingTrader;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * E2.3: the black market dealer, paid in Lacrima Shards. It belongs in the tunnels under Louen (E2.1); until
+ * that build exists staff place it with {@code /edolas dealer}. Stock grows as later steps add forbidden
+ * weapons, engine blueprints and overclocked engines (E2.4, E3).
+ */
+public final class BlackMarket {
+    public static final String DEALER = "arcaneguilds.black_market";
+    public static final int X_BALL_PRICE = 4, CORE_PRICE = 12;
+
+    private BlackMarket() {}
+
+    public static WanderingTrader spawnDealer(ServerLevel level, Vec3 at, float yaw) {
+        var t = EntityType.WANDERING_TRADER.create(level);
+        if (t == null) return null;
+        t.moveTo(at.x, at.y, at.z, yaw, 0);
+        t.setCustomName(Component.literal("Black Market Dealer"));
+        t.setCustomNameVisible(true);
+        t.setInvulnerable(true);
+        t.setNoAi(true);
+        t.setPersistenceRequired();
+        t.setDespawnDelay(0); // never leaves
+        t.addTag(DEALER);
+        stock(t);
+        level.addFreshEntity(t);
+        return t;
+    }
+
+    public static void stock(WanderingTrader t) {
+        var offers = t.getOffers();
+        offers.clear();
+        offers.add(new MerchantOffer(new ItemCost(EdolasRegistry.LACRIMA_SHARD.get(), X_BALL_PRICE),
+                new ItemStack(ModRegistry.X_BALL.get()), 8, 4, 0.05f));
+        offers.add(new MerchantOffer(new ItemCost(EdolasRegistry.LACRIMA_SHARD.get(), CORE_PRICE),
+                new ItemStack(EdolasRegistry.REFINED_CORE.get()), 4, 6, 0.05f));
+    }
+
+    public static LiteralArgumentBuilder<CommandSourceStack> command() {
+        return Commands.literal("dealer").executes(c -> {
+            var p = c.getSource().getPlayerOrException();
+            spawnDealer(p.serverLevel(), p.position(), p.getYRot() + 180);
+            c.getSource().sendSuccess(() -> Component.literal("A Black Market Dealer sets up here."), true);
+            return 1;
+        });
+    }
+}

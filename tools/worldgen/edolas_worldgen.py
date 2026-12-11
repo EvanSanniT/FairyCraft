@@ -193,6 +193,9 @@ def biome(name):
     b = BASE[like]
     features = [list(step) for step in b["features"]]
     features[1] = [f for f in features[1] if f != "minecraft:lake_lava_surface"]  # no lava pools on islands
+    while len(features) < 7:
+        features.append([])
+    features[6] += LACRIMA_ORE.get(name, [])  # E2.3: step 6 is underground_ores
     return {
         "has_precipitation": True, "temperature": temp, "downfall": down,
         "effects": {"sky_color": SKY, "fog_color": FOG, "water_color": WATER, "water_fog_color": WATER_FOG,
@@ -206,6 +209,28 @@ def biome(name):
         "carvers": {"air": ["minecraft:cave", "minecraft:cave_extra_underground", "minecraft:canyon"]},
         "features": features,
     }
+
+
+# E2.3 Lacrima Ore (PLAN.md): veins in the Lacrima Highlands, and seams under the floating islands.
+LACRIMA_ORE = {"lacrima_highlands": [f"{NS}:lacrima_ore"], "sky_isles": [f"{NS}:lacrima_ore_isles"],
+               "fallen_isles": [f"{NS}:lacrima_ore_isles"]}
+
+
+def ore_configured():
+    target = lambda tag, b: {"target": {"predicate_type": "minecraft:tag_match", "tag": tag},
+                             "state": {"Name": b}}
+    ore = f"{NS}:lacrima_ore"
+    return {"type": "minecraft:ore", "config": {"size": 7, "discard_chance_on_air_exposure": 0.0, "targets": [
+        target("minecraft:stone_ore_replaceables", ore), target("minecraft:deepslate_ore_replaceables", ore)]}}
+
+
+def ore_placed(count, lo, hi):
+    return lambda: {"feature": f"{NS}:lacrima_ore", "placement": [
+        {"type": "minecraft:count", "count": count}, {"type": "minecraft:in_square"},
+        {"type": "minecraft:height_range", "height": {"type": "minecraft:trapezoid",
+                                                      "min_inclusive": {"absolute": lo},
+                                                      "max_inclusive": {"absolute": hi}}},
+        {"type": "minecraft:biome"}]}
 
 
 def noise_settings():
@@ -321,6 +346,9 @@ OUT = {
     "dimension_type/edolas.json": dimension_type,
     "dimension/edolas.json": dimension,
     "worldgen/noise_settings/edolas.json": noise_settings,
+    "worldgen/configured_feature/lacrima_ore.json": ore_configured,
+    "worldgen/placed_feature/lacrima_ore.json": ore_placed(14, -32, 160),
+    "worldgen/placed_feature/lacrima_ore_isles.json": ore_placed(10, 180, 232),
     **{f"worldgen/biome/{name}.json": (lambda n=name: biome(n)) for name in BIOMES},
 }
 

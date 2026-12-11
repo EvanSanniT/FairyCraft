@@ -232,11 +232,14 @@ public final class ModRegistry {
                                                                 LOST_ITEMS.values().forEach(i -> out.accept(i.get()));
                                                                 out.accept(ANIMA_FRAGMENT.get());
                                                                 out.accept(X_BALL.get());
+                                                                com.arcaneguilds.world.edolas.lacrima.EdolasRegistry.tabItems()
+                                                                        .forEach(i -> out.accept(i.get()));
                                                             })));
 
     private ModRegistry() {}
 
     public static void register() {
+        com.arcaneguilds.world.edolas.lacrima.EdolasRegistry.init();
         BLOCKS.register();
         ITEMS.register();
         ENTITIES.register();

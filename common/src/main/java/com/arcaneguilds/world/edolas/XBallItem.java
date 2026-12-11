@@ -29,6 +29,8 @@ public final class XBallItem extends Item {
         }
         if (!level.isClientSide) {
             player.addEffect(new MobEffectInstance(EdolasMagic.xBallEffect(), EdolasMagic.X_BALL_TICKS));
+            if (level.getServer() != null)
+                com.arcaneguilds.world.edolas.lacrima.MagicReserves.get(level.getServer()).xBallUsed(level.getServer());
             level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_DRINK, SoundSource.PLAYERS, .6f, 1.4f);
         }
         player.getCooldowns().addCooldown(this, EdolasMagic.X_BALL_COOLDOWN_TICKS);

@@ -96,6 +96,14 @@ public final class ArcaneGuilds {
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.EdolasSpawn::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.AnimaGate::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.GateQuest::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.lacrima.MagicReserves::tick);
+        LifecycleEvent.SERVER_STARTED.register(com.arcaneguilds.world.edolas.lacrima.MagicReserves::loadRates);
+        // E2.3: mining Lacrima Ore restores the Magic Reserves (not in creative).
+        dev.architectury.event.events.common.BlockEvent.BREAK.register((level, pos, state, player, xp) -> {
+            if (state.is(com.arcaneguilds.world.edolas.lacrima.EdolasRegistry.LACRIMA_ORE.get()) && !player.isCreative())
+                com.arcaneguilds.world.edolas.lacrima.MagicReserves.get(player.server).oreMined(player.server);
+            return dev.architectury.event.EventResult.pass();
+        });
         // E1.6: talking to the Masked Wanderer (a villager) never opens trading. Entity tags exist only on the
         // server, so the client passes the click through and the server handles it.
         dev.architectury.event.events.common.InteractionEvent.INTERACT_ENTITY.register((player, entity, hand) -> {

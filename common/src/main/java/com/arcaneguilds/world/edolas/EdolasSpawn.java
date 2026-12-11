@@ -52,6 +52,34 @@ public final class EdolasSpawn {
                 .then(AnimaGate.command())
                 .then(GateQuest.wandererCommand())
                 .then(GateQuest.riftCommand())
+                .then(com.arcaneguilds.world.edolas.lacrima.BlackMarket.command())
+                .then(Commands.literal("reserves")
+                        .executes(c -> {
+                            var r = com.arcaneguilds.world.edolas.lacrima.MagicReserves.get(c.getSource().getServer());
+                            c.getSource().sendSuccess(() -> Component.literal(r.label()), false);
+                            return 1;
+                        })
+                        .then(Commands.literal("reload").executes(c -> {
+                            com.arcaneguilds.world.edolas.lacrima.MagicReserves.loadRates(c.getSource().getServer());
+                            var r = com.arcaneguilds.world.edolas.lacrima.MagicReserves.rates();
+                            c.getSource().sendSuccess(() -> Component.literal("Reserve rates: " + r), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("sign").executes(c -> {
+                            var p = c.getSource().getPlayerOrException();
+                            com.arcaneguilds.world.edolas.lacrima.MagicReserves.get(c.getSource().getServer())
+                                    .placeSign(c.getSource().getServer(), p.serverLevel(), p.blockPosition(), p.getYRot());
+                            c.getSource().sendSuccess(() -> Component.literal("Reserves sign placed; it updates every 10 seconds."), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("set").then(Commands.argument("percent",
+                                com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg(0, 100)).executes(c -> {
+                            var server = c.getSource().getServer();
+                            var r = com.arcaneguilds.world.edolas.lacrima.MagicReserves.get(server);
+                            r.set(server, com.mojang.brigadier.arguments.DoubleArgumentType.getDouble(c, "percent"));
+                            c.getSource().sendSuccess(() -> Component.literal(r.label()), true);
+                            return 1;
+                        }))))
                 .then(Commands.literal("arrival")
                         .then(Commands.literal("set").executes(c -> {
                             var p = c.getSource().getPlayerOrException();
@@ -193,6 +221,7 @@ public final class EdolasSpawn {
         diedInEdolas.clear();
         respawning.clear();
         AnimaGate.reset();
+        com.arcaneguilds.world.edolas.lacrima.MagicReserves.reset();
     }
 
     /** For GameTests: forget this player's fight and cooldown timers. */
