@@ -489,13 +489,27 @@ final class LookScenes {
 
     // ---- TRAVEL (step 2.19) ----
 
-    // Dec 11: a second row behind for the held forms the other schools got.
-    private static final String[] TRAVEL_KINDS = {"run", "ice", "ride", "surf", "giant", "glide",
-            "earth_slide", "flight_armor", "card", "low_gravity", "meteor", "ecriture_wings", "dolls"};
-    private static final double[] TRAVEL_X = {4.0, 2.4, .8, -.8, -2.6, -4.4, 4.8, 3.2, 1.6, 0, -1.6, -3.2, -4.8};
-    private static final double[] TRAVEL_Z = {3, 3, 3, 3, 3, 3, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5};
+    /**
+     * Dec 11: which page of movement forms the travel scene shows. 0 = the first six held forms with the
+     * Teleport blink and Lightning bolt, 1 = the seven held forms the other schools got, 2 = their seven taps.
+     * One page at a time, so nothing hides behind another stand-in.
+     */
+    static int travelPage;
+    private static final String[][] TRAVEL_KINDS = {
+            {"run", "ice", "ride", "surf", "giant", "glide"},
+            {"earth_slide", "flight_armor", "card", "low_gravity", "meteor", "ecriture_wings", "dolls"},
+            {}};
+    private static final double[][] TRAVEL_X = {
+            {4.0, 2.4, .8, -.8, -2.6, -4.4},
+            {4.5, 3.0, 1.5, 0, -1.5, -3.0, -4.5},
+            {}};
+    private static final double[] TRAVEL_Z = {3, 3.5, 0};
+    // Page 2: Fire Thrust and the six other taps, four in front and three behind.
+    private static final String[] TRAVEL_TAPS = {"thrust", "recoil", "star", "vault", "link", "script_dash", "leap"};
+    private static final double[] TAP_X = {4.2, 1.4, -1.4, -4.2, 3.0, 0, -3.0};
+    private static final double[] TAP_Z = {3, 3, 3, 3, 6.5, 6.5, 6.5};
     private static final net.minecraft.client.player.RemotePlayer[] TRAVELERS =
-            new net.minecraft.client.player.RemotePlayer[TRAVEL_KINDS.length];
+            new net.minecraft.client.player.RemotePlayer[7];
     private static int travelBeat = -2;
 
     static void removeTravelers() {
@@ -515,37 +529,42 @@ final class LookScenes {
         var level = net.minecraft.client.Minecraft.getInstance().level;
         if (level == null) return;
         TravelFx.benchMoving = true;
-        for (int k = 0; k < TRAVELERS.length; k++) {
+        int page = Math.clamp(travelPage, 0, 2);
+        String[] kinds = TRAVEL_KINDS[page];
+        double[] xs = TRAVEL_X[page];
+        for (int k = 0; k < kinds.length; k++) {
             if (TRAVELERS[k] != null && TRAVELERS[k].level() == level && !TRAVELERS[k].isRemoved()) continue;
             var profile = new com.mojang.authlib.GameProfile(
                     java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-travel-" + k).getBytes()), "Travel" + (k + 1));
             var p = new net.minecraft.client.player.RemotePlayer(level, profile);
-            Vec3 at = origin.add(TRAVEL_X[k], 0, TRAVEL_Z[k]);
+            Vec3 at = origin.add(xs[k], 0, TRAVEL_Z[page]);
             // Three-quarter turn so trails behind the body show from the camera.
-            float yaw = 180 + (TRAVEL_X[k] > 0 ? -35 : 35);
+            float yaw = 180 + (xs[k] > 0 ? -35 : 35);
             p.moveTo(at.x, at.y, at.z, yaw, 0);
             p.setYHeadRot(yaw);
             p.yBodyRot = p.yBodyRotO = yaw;
             level.addEntity(p);
-            if (TRAVEL_KINDS[k].equals("giant")) {
+            if (kinds[k].equals("giant")) {
                 var scale = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
                 if (scale != null) scale.setBaseValue(com.arcaneguilds.magic.TravelModes.GIANT_START);
             }
             TRAVELERS[k] = p;
-            LedgerEffects.travel(p.getId(), TRAVEL_KINDS[k]);
+            LedgerEffects.travel(p.getId(), kinds[k]);
         }
         int beat = LookBench.beat();
         if (beat < 0 || beat == travelBeat) return;
         travelBeat = beat;
         // Each beat catches the taps a little later (the bolt is gone after 8 ticks).
         long ageOffset = new long[] {0, 1, 2, 4, 5}[beat];
-        TravelFx.tap("blink", origin.add(4.5, 0, 6.5), origin.add(1.0, 0, 6.5), ageOffset);
-        TravelFx.tap("bolt", origin.add(-.5, 0, 5.5), origin.add(-6.0, 0, 7.5), ageOffset);
-        TravelFx.tap("thrust", origin.add(1.5, 0, 9.0), origin.add(-2.5, 0, 9.5), ageOffset);
-        String[] taps = {"recoil", "star", "vault", "link", "script_dash", "leap"};
-        for (int i = 0; i < taps.length; i++) {
-            double x = 5 - 2 * i;
-            TravelFx.tap(taps[i], origin.add(x, 0, 11), origin.add(x - .5, 0, 13.5), ageOffset);
+        if (page == 0) {
+            TravelFx.tap("blink", origin.add(4.5, 0, 6.5), origin.add(1.0, 0, 6.5), ageOffset);
+            TravelFx.tap("bolt", origin.add(-.5, 0, 5.5), origin.add(-6.0, 0, 7.5), ageOffset);
+        }
+        if (page == 2) {
+            for (int i = 0; i < TRAVEL_TAPS.length; i++) {
+                double x = TAP_X[i], z = TAP_Z[i];
+                TravelFx.tap(TRAVEL_TAPS[i], origin.add(x + .7, 0, z), origin.add(x - .7, 0, z + 1.4), ageOffset);
+            }
         }
         LookBench.redraw();
     }

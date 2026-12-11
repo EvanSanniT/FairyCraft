@@ -244,7 +244,21 @@ final class AutoBench {
             LookScenes.formCrowd = true;
         }));
         // Step 2.19: every movement form's own look, side by side.
-        jobs.add(new Job("travel", "travel", () -> LookBench.show(LookScenes.Scene.TRAVEL, root.resolve("travel"))));
+        jobs.add(new Job("travel", "travel", () -> {
+            LookScenes.travelPage = 0;
+            LookBench.show(LookScenes.Scene.TRAVEL, root.resolve("travel"));
+        }));
+        // Dec 11: the movement forms every other school got, held forms then taps, one page each.
+        jobs.add(new Job("travel-held", "travel", () -> {
+            LookScenes.removeTravelers();
+            LookScenes.travelPage = 1;
+            LookBench.show(LookScenes.Scene.TRAVEL, root.resolve("travel-held"));
+        }));
+        jobs.add(new Job("travel-taps", "travel", () -> {
+            LookScenes.removeTravelers();
+            LookScenes.travelPage = 2;
+            LookBench.show(LookScenes.Scene.TRAVEL, root.resolve("travel-taps"));
+        }));
         jobs.add(new Job("shapes", "front", () -> LookBench.show(LookScenes.Scene.SHAPES, root.resolve("shapes"))));
         jobs.add(new Job("moves-side", "side", () -> LookBench.catalog(root.resolve("moves-side"))));
         // Every move again from 4 blocks, square to the flight path, to judge the L7 re-skins up close.
