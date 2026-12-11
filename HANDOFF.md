@@ -2,7 +2,7 @@
 
 Last agent: Codex (2026-12-11).
 
-- **Done:** Took over PR 90 at `0f41a91`. Replaced the cube clusters, rays and surrounding rods with nine independently growing pixel puffs. Fire, Iron and Lightning share motion and use six original 16×16 silhouettes across three palettes.
+- **Done:** Took over PR 90 at `0f41a91`. Replaced the cube clusters, rays and surrounding rods with a shared pixel-puff renderer at 04d127f. After the software preview, this checkpoint spreads eight larger puffs along each stream for clearer silhouettes at range. Fire, Iron and Lightning share motion and use six original 16×16 silhouettes across three palettes.
 - **In progress:** Verify this checkpoint with the full CI screenshot bench on Fabric and NeoForge. Inspect the day and night close, side and wide captures.
 - **Next:** Make any screenshot-driven corrections, check both loader results, and report on PR 90 for Evan’s review.
 - **Tests:** The new renderer is pending CI verification. The prior image iteration’s build, GameTests and both client benches passed in run 48711205878. See [PR 90 checks](https://github.com/EvanSanniT/FairyCraft/pull/90/checks) for the current branch.
@@ -18,7 +18,7 @@ Last agent: Codex (2026-12-11).
 ## What exists (all visual only; damage, cone and clash logic are done and tested)
 - Moves: `fire_dragons_roar`, `iron_dragons_roar`, `lightning_dragons_roar` (JSON in `common/src/main/resources/data/arcaneguilds/magic/moves/`). Preset `arcaneguilds:dragon_roar`, duration 16 ticks, range 12, half angle 24.
 - Preset: `common/src/main/java/com/arcaneguilds/magic/client/FxPresets.java`, search `dragon_roar`. `.world(...)` draws in game, `.bench(...)` draws on the screenshot bench. Both call `Step33Shapes.roar(...)`.
-- Shapes: `common/src/main/java/com/arcaneguilds/magic/client/fx/Step33Shapes.java`, section `// ---- Roars ----`. Frame: origin at the caster's eye, +Z along the cast; `MOUTH_Z`/`MOUTH_DROP` place the mouth. `roar(...)` advances nine separate puffs from the mouth and draws camera-facing 16×16 silhouettes with `drawPuff(...)`.
+- Shapes: `common/src/main/java/com/arcaneguilds/magic/client/fx/Step33Shapes.java`, section `// ---- Roars ----`. Frame: origin at the caster's eye, +Z along the cast; `MOUTH_Z`/`MOUTH_DROP` place the mouth. `roar(...)` advances eight separate puffs from the mouth and draws camera-facing 16×16 silhouettes with `drawPuff(...)`.
 - Toolkit: `Primitives` (slab, sphere, lance, crystal, blade, prism, ring), `MeshFx` (body/outline/glow), `Materials` (Tile textures, colours, `FULL_BRIGHT`), `FxTarget` sinks (solid/translucent/ink/glow). Style guide and VFX specs: `docs/magic/vfx-specs.md`, `docs/magic/vfx-specs-phase-2.md` (cel shading, ink outlines, custom textures, no vanilla particles).
 - Custom particles exist too (`FxParticles`, `MagicFx`), if a sprite/billboard approach suits the pixel-flame look better than meshes. That may be the closest match to the reference: textured, camera-facing pixel-flame sprites that grow along the stream.
 

@@ -64,11 +64,11 @@ public final class Step33Shapes {
     // ---- Roars ----
 
     private static final double MOUTH_DROP = .24, MOUTH_Z = .36;
-    private static final int PUFF_COUNT = 9;
+    private static final int PUFF_COUNT = 8;
     private static final double[] PUFF_CENTER = new double[3];
     private static final float WHITE_U = Materials.Tile.WHITE.u(.5f), WHITE_V = Materials.Tile.WHITE.v(.5f);
     private static final int[] FIRE = {0xBD321C, 0xEB501C, 0xFF8525, 0xFFBF42, 0xFFE775, 0xFFF8CC};
-    private static final int[] IRON = {0x272B36, 0x464E60, 0x76879C, 0xAAB9CB, 0xDDE9F4, 0xFFF1CD};
+    private static final int[] IRON = {0x293344, 0x48566B, 0x8395AD, 0xBBCADB, 0xE2EBF5, 0xFFFFFF};
     private static final int[] LIGHTNING = {0x553BA3, 0x7F65D8, 0xB9A9FF, 0xFFC952, 0xFFF08D, 0xFFFFEA};
 
     private static final PixelRun[] FIRE_TONGUE = sprite(
@@ -203,12 +203,12 @@ public final class Step33Shapes {
         PixelRun[] plume = iron ? IRON_FLAKES : lightning ? ARC : FIRE_TONGUE;
         PixelRun[] head = iron ? IRON_HEAD : lightning ? ARC_HEAD : FIRE_BILLOW;
         double width = Math.clamp(Math.tan(Math.toRadians(halfDeg)) / .445, .55, 1.35);
-        double tipWidth = (iron ? 1.21 : lightning ? 1.29 : 1.47) * width;
+        double tipWidth = (iron ? 1.58 : lightning ? 1.7 : 1.89) * width;
         var body = out.translucent();
 
         // Older puffs are farther down the rail. Mouth afterglow is another small sprite, with no additive wash.
         for (int i = 0; i < PUFF_COUNT; i++) {
-            double elapsed = phase - i * .84;
+            double elapsed = phase - i * .97;
             double t = elapsed / 9.3;
             if (t < 0 || t >= 1) continue;
             double travel = t * (1.18 - .18 * t);
@@ -218,18 +218,18 @@ public final class Step33Shapes {
             double y = -MOUTH_DROP + (iron ? .055 : lightning ? .09 : .33) * travel
                     + (h(i, 83) - .5) * drift;
             fr.at(x, y, z, PUFF_CENTER);
-            double size = .23 + (tipWidth - .23) * travel * (.42 + .58 * travel);
+            double size = .35 + (tipWidth - .35) * travel * (.76 + .24 * travel);
             float alpha = (float) (.95 * Math.clamp((1 - t) / .16, 0, 1));
             boolean billow = t > .67 || i % 3 == 0;
             double tilt = low ? 0 : (h(i, 39) - .5) * .18 + .04 * Math.sin(age * .75 + i);
             drawPuff(body, fr, billow ? head : plume, palette, tinted ? tint : -1,
-                    size, billow ? .93 : .71, tilt, alpha, iron ? light : MeshFx.FULL_BRIGHT);
+                    size, billow ? 1 : .79, tilt, alpha, iron ? light : MeshFx.FULL_BRIGHT);
         }
 
         if (phase < 6.8) {
             fr.at(0, -MOUTH_DROP, MOUTH_Z - .04, PUFF_CENTER);
             drawPuff(body, fr, plume, palette, tinted ? tint : -1,
-                    .25, .62, 0, (float) (.83 * Math.clamp((6.8 - phase) / .7, 0, 1)), MeshFx.FULL_BRIGHT);
+                    .36, .65, 0, (float) (.83 * Math.clamp((6.8 - phase) / .7, 0, 1)), MeshFx.FULL_BRIGHT);
         }
     }
 
