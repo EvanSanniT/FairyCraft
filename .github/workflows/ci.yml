@@ -28,6 +28,8 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Check the pack mod list (pack/mods.json)
+        run: python3 -I tools/pack/modlist.py validate
       - name: Build, checks and JUnit
         run: ./gradlew build --no-daemon --stacktrace
       - name: Test reports and software previews
@@ -115,7 +117,7 @@ jobs:
             convert $f -quality 88 /tmp/$n.jpg
             echo "=====FCIMG $n====="; base64 -w0 /tmp/$n.jpg; echo; echo "=====END $n====="
           done
-          for d in lance-hero lance-side lance-caster lance-ten seals crowd impact-side impact-close poses ranks hero hero-front rain forms forms-side forms-low forms-crowd travel hand-beast_arm_iron_bull hand-satan_soul hud shapes ledger menu; do sheet $d $(ls $d/*.png 2>/dev/null); done
+          for d in lance-hero lance-side lance-caster lance-ten seals crowd impact-side impact-close poses ranks hero hero-front rain forms forms-side forms-low forms-crowd travel teachers dragon-fire dragon-iron dragon-sky dragon-white dragon-shadow dragon-lightning dragon-poison dragon-asleep hand-beast_arm_iron_bull hand-satan_soul hud shapes ledger menu; do sheet $d $(ls $d/*.png 2>/dev/null); done
           sheet moves-release $(ls moves-side/*-day-release.png 2>/dev/null)
           sheet moves-night $(ls moves-side/*-night-impact.png 2>/dev/null)
           sheet moves-close-windup $(ls moves-close/*-day-wind-up.png 2>/dev/null)
