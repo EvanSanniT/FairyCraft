@@ -35,6 +35,12 @@ import java.util.function.Function;
  */
 final class AutoBench {
     static final boolean ENABLED = Boolean.getBoolean("fairycraft.autobench");
+    /** Edolas E1.2: only the sky shots (day, dusk, night from five headings) and the sky's frame cost. */
+    static final boolean EDOLAS_ONLY = Boolean.getBoolean("fairycraft.benchEdolasOnly");
+    private static final String[][] SKY_TIMES = {{"day", "6000"}, {"dusk", "12600"}, {"night", "18000"}};
+    private static final float[][] SKY_VIEWS = {{-90, -30}, {0, -30}, {90, -30}, {180, -30}, {0, -89}};
+    private static final String[] SKY_VIEW_NAMES = {"east", "south", "west", "north", "up"};
+    private static int skyStep, skyWait = -1;
 
     private enum Stage { TITLE, LOADING, SETTLE, RUN, DONE }
 
@@ -183,7 +189,10 @@ final class AutoBench {
                 plan();
                 stage = Stage.RUN;
             }
-            case RUN -> run(mc);
+            case RUN -> {
+                if (EDOLAS_ONLY) runSky(mc);
+                else run(mc);
+            }
             case DONE -> {}
         }
     }
@@ -402,6 +411,57 @@ final class AutoBench {
         job.start.run();
         started = true;
         wait = 20 * 60 * 8; // watchdog: eight minutes per job
+    }
+
+    private static void runSky(Minecraft mc) {
+        int shots = SKY_TIMES.length * SKY_VIEWS.length;
+        if (skyStep >= shots) {
+            String report = String.format(Locale.ROOT, "frames=%d avgMs=%.4f budgetMs=0.5 result=%s",
+                    com.arcaneguilds.world.edolas.client.EdolasSky.frames(),
+                    com.arcaneguilds.world.edolas.client.EdolasSky.averageMillis(),
+                    com.arcaneguilds.world.edolas.client.EdolasSky.frames() > 0
+                            && com.arcaneguilds.world.edolas.client.EdolasSky.averageMillis() <= .5 ? "PASS" : "FAIL");
+            log("skycost " + report);
+            try {
+                Files.createDirectories(root());
+                Files.writeString(root().resolve("skycost.txt"), report + "\n");
+            } catch (java.io.IOException e) {
+                log("could not write skycost.txt: " + e);
+            }
+            finish(mc);
+            return;
+        }
+        var time = SKY_TIMES[skyStep / SKY_VIEWS.length];
+        var view = SKY_VIEWS[skyStep % SKY_VIEWS.length];
+        String file = time[0] + "-" + SKY_VIEW_NAMES[skyStep % SKY_VIEWS.length] + ".png";
+        if (skyWait < 0) {
+            mc.options.hideGui = true;
+            server(mc, "time set " + time[1]);
+            server(mc, String.format(Locale.ROOT, "execute in arcaneguilds:edolas run tp @a 0.5 230 0.5 %.0f %.0f", view[0], view[1]));
+            lockedYaw = view[0];
+            lockedPitch = view[1];
+            locked = true;
+            // The first shot waits for the dimension change and the chunks around the camera.
+            skyWait = skyStep == 0 ? 400 : 30;
+            if (skyStep == 0) com.arcaneguilds.world.edolas.client.EdolasSky.resetCost();
+            return;
+        }
+        if (--skyWait > 0) return;
+        if (mc.level == null || mc.level.dimension() != com.arcaneguilds.world.edolas.Edolas.LEVEL) {
+            log("not in Edolas yet for " + file);
+            skyWait = 20;
+            return;
+        }
+        Path dir = root().resolve("edolas-sky");
+        try (var image = net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+            Files.createDirectories(dir);
+            image.writeToFile(dir.resolve(file).toFile());
+            log("captured edolas-sky/" + file);
+        } catch (java.io.IOException e) {
+            log("could not save " + file + ": " + e);
+        }
+        skyStep++;
+        skyWait = -1;
     }
 
     private static void runLedger(Minecraft mc) {
