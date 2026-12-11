@@ -584,9 +584,10 @@ public class LedgerTests {
         attack(h, School.WATER, def("arcaneguilds:water_slicer"));
     }
 
-    @GameTest(template = "empty", batch = "purple_rain")
-    public static void purple_rain(GameTestHelper h) {
-        attack(h, School.FIRE, def("arcaneguilds:purple_rain"));
+    // Evan (Dec 11): Fire Blast is Fire's first spell; Purple Rain is a pool move now (BehaviourTests casts it).
+    @GameTest(template = "empty", batch = "fire_blast")
+    public static void fire_blast(GameTestHelper h) {
+        attack(h, School.FIRE, def("arcaneguilds:fire_blast"));
     }
 
     @GameTest(template = "empty", batch = "storm_shred")
