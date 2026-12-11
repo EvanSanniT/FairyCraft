@@ -255,7 +255,7 @@ public final class Step33Shapes {
             POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(age * .2).scale(.28 + .3 * open);
             glow(RING, .75f * ringFade, ringRgb, out);
             POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(-age * .3).scale(.18 + .18 * open);
-            glow(RING, .6f * ringFade, palette[5], out);
+            glow(RING, .6f * ringFade, palette == null ? FIRE[5] : palette[5], out);
             for (int k = 0; k < 6; k++) {
                 double ang = k * TAU / 6 + age * .2, r0 = (.2 + .22 * open), r1 = r0 + .09;
                 fr.at(Math.cos(ang) * r0, -MOUTH_DROP + Math.sin(ang) * r0, MOUTH_Z + .08, B);

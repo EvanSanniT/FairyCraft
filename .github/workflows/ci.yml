@@ -131,12 +131,12 @@ jobs:
           echo "=====BUDGET====="; cat budget.txt 2>/dev/null || echo 'no budget.txt'
           echo "=====FORMCOST====="; cat formcost.txt 2>/dev/null || echo 'no formcost.txt'
       - name: Package wave 2 screenshots
-        if: github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2'
+        if: github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2'
         run: |
           moves='white_dragons_claw holy_ray white_dragons_roar holy_nova shadow_dragons_slash shadow_dragons_roar waxwing_flash shadow_step poison_dragons_twin_fang poison_dragons_roar poison_dragons_scale poison_mist'
           output="$RUNNER_TEMP/wave-2"
           cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
-          for view in moves-close moves-side moves-wide; do
+          for view in moves-close moves-side moves-wide moves-wave2-low; do
             mkdir -p "$output/$view"
             for move in $moves; do
               for file in "$view/$move"-*.png; do
@@ -146,7 +146,7 @@ jobs:
           done
           cp budget.txt "$output/"
       - name: Upload wave 2 screenshots
-        if: github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2'
+        if: github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2'
         uses: actions/upload-artifact@v4
         with:
           name: wave-2-${{ matrix.loader }}

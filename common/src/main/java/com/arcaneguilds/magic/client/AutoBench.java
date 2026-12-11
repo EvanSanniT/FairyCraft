@@ -251,6 +251,14 @@ final class AutoBench {
         // Keep the full caster-to-target lane in frame alongside the close-up catalog.
         jobs.add(new Job("moves-wide", "lane", () -> LookBench.catalog(root.resolve("moves-wide"))));
         jobs.add(new Job("moves-close", "hero", () -> LookBench.catalog(root.resolve("moves-close"))));
+        jobs.add(new Job("moves-wave2-low", "lane", () -> {
+            LedgerEffects.setLow(true);
+            LookBench.catalog(root.resolve("moves-wave2-low"), move -> switch (move.school()) {
+                case "arcaneguilds:white_dragon_slayer", "arcaneguilds:shadow_dragon_slayer",
+                        "arcaneguilds:poison_dragon_slayer" -> true;
+                default -> false;
+            });
+        }));
         // Last, because it clears the dummies so all five casters stand in one clear row.
         jobs.add(new Job("poses", "poses", () -> {
             server(Minecraft.getInstance(), "kill @e[type=minecraft:armor_stand]");
@@ -338,6 +346,7 @@ final class AutoBench {
                 log("gave up on " + job.name + " (no progress)");
                 LookBench.reset();
             } else log("finished " + job.name);
+            if (job.name.equals("moves-wave2-low")) LedgerEffects.setLow(false);
             if (job.name.equals("forms-crowd")) {
                 String report = LedgerEffects.formCostReport() + " peakLive=" + LookScenes.formPeakLive
                         + " cap=" + com.arcaneguilds.magic.client.fx.FxBudget.TOTAL;
