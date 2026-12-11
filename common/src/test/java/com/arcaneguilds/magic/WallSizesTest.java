@@ -30,8 +30,14 @@ class WallSizesTest {
         assertEquals(2.0, 2 * IceGuard.halfWidth(false), 1e-9, "tap: 2 wide");
         assertEquals(3.2, 2 * IceGuard.halfWidth(true), 1e-9, "hold: 3.2 wide");
         assertEquals(2.0, 2 * IceGuard.HEIGHT, 1e-9, "2 tall");
+        assertEquals(2.6, 2 * IceGuard.halfWidth(IceGuard.MEDIUM_SIZE), 1e-9, "short hold: 2.6 wide");
         assertFalse(IceGuard.wide(IceGuard.CHARGE_TICKS - 1));
         assertTrue(IceGuard.wide(IceGuard.CHARGE_TICKS));
+        assertEquals(IceGuard.SMALL, IceGuard.size(IceGuard.MEDIUM_CHARGE_TICKS - 1));
+        assertEquals(IceGuard.MEDIUM_SIZE, IceGuard.size(IceGuard.MEDIUM_CHARGE_TICKS));
+        assertEquals(IceGuard.LARGE, IceGuard.size(IceGuard.CHARGE_TICKS));
+        for (int size = IceGuard.SMALL; size <= IceGuard.LARGE; size++)
+            assertEquals(size, IceGuard.sizeOf(IceGuard.halfWidth(size)));
         assertEquals(IceGuard.REACH, Casting.ROCK_REACH, 1e-9, "grounded walls stand as far out as the ice");
         assertEquals(IceGuard.HEIGHT, Casting.ROCK_HALF_HEIGHT, 1e-9, "grounded walls are as tall as the ice");
     }
@@ -48,16 +54,19 @@ class WallSizesTest {
             assertFalse(m.behavior().params().containsKey("reach") || m.behavior().params().containsKey("half_height"),
                     m.id() + " must not set its own wall size");
             assertFalse(m.behavior().params().containsKey("life_ticks"),
-                    m.id() + " must not set its own life: walls last 2 s tapped / 4 s held (IceGuard.lifeTicks)");
+                    m.id() + " must not set its own life: walls last 1/2/3 s by size (IceGuard.lifeTicks)");
         }
         assertEquals(new TreeSet<>(WALLS), found, "defensive walls");
     }
 
     @Test
-    void defensivesLastTwoToFourSeconds() {
-        // Evan, 2026-12-10: shields and defensive spells last 2-4 s (tap 2 s, held 4 s, sizeless 3 s).
-        assertEquals(40, IceGuard.lifeTicks(false), "tapped wall: 2 s");
-        assertEquals(80, IceGuard.lifeTicks(true), "held wall: 4 s");
+    void defensivesLastOneToThreeSecondsBySize() {
+        // Evan, 2026-12-11: defensive shields last 3 s at most, by size: small 1 s, medium 2 s, large 3 s.
+        assertEquals(20, IceGuard.lifeTicks(IceGuard.SMALL), "small wall: 1 s");
+        assertEquals(40, IceGuard.lifeTicks(IceGuard.MEDIUM_SIZE), "medium wall: 2 s");
+        assertEquals(60, IceGuard.lifeTicks(IceGuard.LARGE), "large wall: 3 s");
+        assertEquals(20, IceGuard.lifeTicks(false), "tapped wall: 1 s");
+        assertEquals(60, IceGuard.lifeTicks(true), "fully held wall: 3 s");
         assertEquals(60, IceGuard.SIZELESS_LIFE_TICKS, "sizeless defensives: 3 s");
         assertEquals(IceGuard.SIZELESS_LIFE_TICKS,
                 MagicKits.def("arcaneguilds:storm_mail").behavior().integer("duration_ticks", 0), "Storm Mail: 3 s");
@@ -65,7 +74,7 @@ class WallSizesTest {
         assertTrue(MagicKits.def("arcaneguilds:beast_soul_iron_hide").behavior().text("self_effects", "")
                 .contains("resistance:" + IceGuard.SIZELESS_LIFE_TICKS + ":"), "Iron Hide: 3 s");
         assertTrue(Casting.ROCK_WALL_TICKS <= IceGuard.HELD_LIFE_TICKS
-                && Casting.SCRIPT_GUARD_TICKS <= IceGuard.HELD_LIFE_TICKS, "wall looks fit the 4 s life");
+                && Casting.SCRIPT_GUARD_TICKS <= IceGuard.HELD_LIFE_TICKS, "wall looks fit the 3 s life");
     }
 
     @Test

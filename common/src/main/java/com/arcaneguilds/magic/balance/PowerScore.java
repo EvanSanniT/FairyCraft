@@ -32,7 +32,7 @@ public final class PowerScore {
 
     /** Displayed power is the raw score times this, rounded, so "Power 44" reads better than 2.2. */
     public static final double DISPLAY_SCALE = 20;
-    /** Seconds a wall or shield is assumed to stand (tap 2 s, held 4 s, sizeless 3 s since step 2.15). */
+    /** Seconds a wall or shield is assumed to stand (the large size: small 1 s, medium 2 s, large 3 s since Dec 11). */
     private static final double GUARD_SECONDS = 3;
     /** HP one blocked hit is worth (a starter hit is 10 to 14). */
     private static final double HP_PER_BLOCKED_HIT = 12;
