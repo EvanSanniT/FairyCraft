@@ -1149,14 +1149,16 @@ final class TravelFx {
         MeshFx.glow(STAR5, POSE, Materials.argb(.95f, 0xFFFFFF), c.glow());
         POSE.origin(A[0], A[1] + .02 * s, A[2]).aim(0, 1, 0).scale(.55 * s);
         MeshFx.glow(RING, POSE, Materials.argb(.75f, 0xD6EAF8), c.glow());
-        // Three outlined stars orbiting the waist, each with a white-hot core.
+        // Three ink-outlined glowing stars orbiting the waist, each with a white-hot core.
         int stars = low ? 2 : 3;
         for (int k = 0; k < stars; k++) {
             double ang = age * .12 + k * Math.PI * 2 / stars;
             FR.at(Math.cos(ang) * .75, .95 + .12 * Math.sin(age * .2 + k * 2), Math.sin(ang) * .75, B);
             POSE.origin(B[0], B[1], B[2]).aim(B[0] - FR.ox, 0, B[2] - FR.oz).roll(age * .3 + k)
                     .scale(.13 * s, .13 * s, .06 * s);
-            cel(STAR4, Materials.STAR, 1f, c);
+            // Bright, not shaded: a pale-blue glowing star with an ink outline (a cel body read too dark here).
+            MeshFx.glow(STAR4, POSE, Materials.argb(1f, 0xD6EAF8), c.glow());
+            MeshFx.outline(STAR4, POSE, MeshFx.outlineWidth(Materials.STAR.outline(), POSE), Materials.INK, c.ink());
             POSE.origin(B[0], B[1], B[2]).scale(.07 * s);
             MeshFx.glow(BALL, POSE, Materials.argb(.95f, 0xFFFFFF), c.glow());
         }
