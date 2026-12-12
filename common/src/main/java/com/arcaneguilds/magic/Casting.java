@@ -942,8 +942,9 @@ public final class Casting {
 
         SpellBehavior behavior = BehaviorRegistry.get(m.behavior().type());
         if (behavior == null) return;
-        if (t.target != null && (!enemy(p, t.target) || !p.hasLineOfSight(t.target)
-                || p.distanceTo(t.target) > m.range() + 1)) return;
+        // A tethered heal's target is an ally; the behaviour checks it is still close (AuraBehavior).
+        if (t.target != null && !m.behavior().flag("tether", false) && (!enemy(p, t.target)
+                || !p.hasLineOfSight(t.target) || p.distanceTo(t.target) > m.range() + 1)) return;
 
         var standing = guards.get(p);
         if (standing != null && (standing.move.behavior().flag("replace_on_other_cast", false)
