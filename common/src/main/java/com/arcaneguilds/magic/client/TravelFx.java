@@ -10,6 +10,7 @@ import com.arcaneguilds.magic.client.fx.Materials.Material;
 import com.arcaneguilds.magic.client.fx.MeshFx;
 import com.arcaneguilds.magic.client.fx.MoveShapes;
 import com.arcaneguilds.magic.client.fx.Primitives;
+import com.arcaneguilds.magic.client.fx.Seals;
 import com.arcaneguilds.magic.client.fx.Step218Shapes;
 
 import net.minecraft.client.Minecraft;
