@@ -284,13 +284,13 @@ public class Step36Tests {
         long start = h.getLevel().getGameTime();
         Casting.castPoolForTest(p, m);
         var area = new AABB(p.position(), p.position()).inflate(3);
-        h.runAfterDelay(15, () -> {
+        h.runAfterDelay(18, () -> {
             h.assertTrue(h.getLevel().getEntitiesOfClass(IceWallPart.class, area).size() == 8,
                     "The tower makes eight solid magic columns");
             h.assertTrue(p.getHealth() == hp, "The wall leaves its caster unharmed");
             cooldown(h, p, m, start);
         });
-        h.runAfterDelay(73, () -> {
+        h.runAfterDelay(78, () -> {
             h.assertTrue(h.getLevel().getEntitiesOfClass(IceWallPart.class, area).isEmpty(), "The pillars expire");
             Casting.clear(p);
             h.succeed();
@@ -308,12 +308,12 @@ public class Step36Tests {
         h.getLevel().setBlockAndUpdate(stone, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
         var area = new AABB(defender.position(), defender.position()).inflate(3);
         Casting.castPoolForTest(defender, wall);
-        h.runAfterDelay(15, () -> {
+        h.runAfterDelay(18, () -> {
             h.assertTrue(!h.getLevel().getEntitiesOfClass(IceWallPart.class, area).isEmpty(), "The enemy wall stands");
             aim(p, defender.getBoundingBox().getCenter());
             Casting.castPoolForTest(p, move(h, "crash"));
         });
-        h.runAfterDelay(30, () -> {
+        h.runAfterDelay(33, () -> {
             h.assertTrue(h.getLevel().getEntitiesOfClass(IceWallPart.class, area).isEmpty(), "Crash shatters the whole wall");
             h.assertTrue(h.getLevel().getBlockState(stone).is(net.minecraft.world.level.block.Blocks.STONE),
                     "Crash preserves terrain");

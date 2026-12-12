@@ -104,6 +104,7 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
           MESA_GL_VERSION_OVERRIDE: '4.5'
           FC_BENCH_SLAYER_REVIEW: ${{ (github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers') && '1' || '0' }}
+          FC_BENCH_OTHER_LOST_REVIEW: ${{ (github.ref_name == 'magic/step-3.6-other-lost-magic' || github.head_ref == 'magic/step-3.6-other-lost-magic') && '1' || '0' }}
         run: |
           loader=${{ matrix.loader }}
           timeout 35m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ":$loader:runBenchClient" --no-daemon || {
@@ -169,8 +170,53 @@ jobs:
             convert "$f" -quality 88 "$RUNNER_TEMP/$n.jpg"
             echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
           done
+      - name: Verify Other Lost Magic screenshots
+        if: ${{ github.ref_name == 'magic/step-3.6-other-lost-magic' || github.head_ref == 'magic/step-3.6-other-lost-magic' }}
+        env:
+          BENCH_LOADER: ${{ matrix.loader }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          data = Path("common/src/main/resources/data/arcaneguilds/magic/schools")
+          bench = Path(os.environ["BENCH_LOADER"]) / "run-bench/screenshots/fairycraft-bench/auto"
+          schools = ("crash", "memory_make", "arc_of_time", "arc_of_embodiment")
+          views = ("moves-close", "moves-side", "moves-wide", "moves-other-lost-low")
+          moves = [
+              move.split(":")[-1]
+              for school in schools
+              for kit in [json.loads((data / f"{school}.json").read_text())]
+              for move in kit["starter_moves"] + kit["pool_moves"]
+          ]
+          for view in views:
+              for move in moves:
+                  for light in ("day", "night"):
+                      shots = list((bench / view).glob(f"{move}-{light}-*.png"))
+                      if len(shots) != 5:
+                          raise SystemExit(f"{view}: expected five {light} shots for {move}, found {len(shots)}")
+          PY
+      - name: Other Lost Magic contact sheets
+        if: ${{ github.ref_name == 'magic/step-3.6-other-lost-magic' || github.head_ref == 'magic/step-3.6-other-lost-magic' }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          for selection in moves-close/day-release moves-wide/night-impact moves-other-lost-low/day-impact; do
+            view=${selection%/*}
+            beat=${selection#*/}
+            files=()
+            for move in moves-other-lost-low/*-day-circle.png; do
+              name=${move##*/}
+              files+=("$view/${name%-day-circle.png}-$beat.png")
+            done
+            montage "${files[@]}" -tile 4x4 -geometry 280x158+2+2 -quality 78 "$RUNNER_TEMP/other-lost.jpg"
+            echo "=====FCIMG $view-$beat====="
+            base64 -w0 "$RUNNER_TEMP/other-lost.jpg"
+            echo
+            echo "=====END $view-$beat====="
+          done
       - name: Contact sheets in the log (for agents that cannot download artifacts)
-        if: ${{ always() && !(github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2' || github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers') }}
+        if: ${{ always() && !(github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2' || github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers' || github.ref_name == 'magic/step-3.6-other-lost-magic' || github.head_ref == 'magic/step-3.6-other-lost-magic') }}
         run: |
           cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto 2>/dev/null || exit 0
           sheet() { # name, files...

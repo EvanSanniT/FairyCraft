@@ -1431,10 +1431,11 @@ public final class Casting {
             return true;
         }
 
-        @Override public boolean placePillarRing(int count, int ticks) {
+        @Override public boolean placePillarRing(int count, int size) {
+            int ticks = IceGuard.lifeTicks(size);
             Vec3 center = p.position().add(0, IceGuard.HEIGHT, 0);
             List<IceWallPart> parts = new ArrayList<>();
-            double radius = m.radius();
+            double radius = IceGuard.halfWidth(size);
             for (int i = 0; i < count; i++) {
                 double angle = i * Math.PI * 2 / count;
                 Vec3 outward = new Vec3(Math.cos(angle), 0, Math.sin(angle));
