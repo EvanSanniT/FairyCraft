@@ -6,6 +6,7 @@ import com.arcaneguilds.magic.LostMagic;
 import com.arcaneguilds.magic.LostSources;
 import com.arcaneguilds.magic.TeacherSpawns;
 import com.arcaneguilds.magic.progress.MageRank;
+import com.arcaneguilds.magic.MagicData;
 import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.Power;
 import com.arcaneguilds.magic.School;
@@ -23,6 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 @GameTestHolder("arcaneguilds")
@@ -231,8 +233,12 @@ public class Step35Tests {
     @GameTest(template = "empty", batch = "step35", timeoutTicks = 100)
     public static void mirrorDuelCastsAndOffersIceDevil(GameTestHelper h) {
         int height = 160;
-        var p = mage(h, FIRE, height, 1, 1);
+        var p = mage(h, LIGHTNING, height, 1, 1);
         var data = PlayerStore.INSTANCE.magic(p);
+        // Use a learned Ice-Make projectile to distinguish the snapshot from both starter slots.
+        LostMagic.switchSchool(data, School.ICE_MAKE);
+        var lance = "arcaneguilds:ice_make_lance";
+        data.setLoadout(new MagicData.Loadout(List.of(lance), List.of(), List.of(lance)));
         var source = LostSources.get("ice_devil_mirror");
         var mirror = TeacherSpawns.spawn(h.getLevel(), h.absolutePos(at(1, 4).above(height)), source);
         mirror.setNoGravity(true);
@@ -244,7 +250,7 @@ public class Step35Tests {
         h.assertTrue(mirror.duelling() && mirror.mirrorRank() == MageRank.C, "The mirror copies a D mage at rank C");
         float hp = p.getHealth();
         h.runAfterDelay(24, () -> {
-            h.assertTrue(p.getHealth() < hp, "The stationary Mirror Demon hits with a spell from the copied bar");
+            h.assertTrue(p.getHealth() < hp, "The stationary Mirror Demon lands the equipped projectile");
             var outsider = foe(h, height, 2, 3);
             h.assertTrue(com.arcaneguilds.magic.LostTeacher.arenaBlocks(p, p.damageSources().mobAttack(outsider)),
                     "The arena keeps outsiders from hitting the student");

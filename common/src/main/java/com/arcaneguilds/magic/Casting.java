@@ -582,7 +582,7 @@ public final class Casting {
 
     private record WallHit(Guard guard, Vec3 at) {}
 
-    private static WallHit wallHit(ServerPlayer p, Vec3 a, Vec3 b) {
+    private static WallHit wallHit(LivingEntity p, Vec3 a, Vec3 b) {
         WallHit best = null;
         double bestT = 2;
         for (Guard g : guards.values()) {
@@ -2276,6 +2276,13 @@ public final class Casting {
         t.putDouble("v", b.y);
         t.putDouble("w", b.z);
         return t;
+    }
+
+    static Vec3 mirrorClip(LostTeacher demon, Vec3 from, Vec3 to) {
+        Vec3 end = demon.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, demon)).getLocation();
+        var wall = wallHit(demon, from, end);
+        return wall == null ? end : wall.at;
     }
 
     static void mirrorFx(LostTeacher demon, MoveDef move, String phase, Vec3 a, Vec3 b, int ticks, double size) {

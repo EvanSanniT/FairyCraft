@@ -54,7 +54,14 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - name: NeoForge GameTests
-        run: ./gradlew :neoforge:runGameTestServer --no-daemon
+        run: |
+          log="$RUNNER_TEMP/gametest.log"
+          if ! ./gradlew :neoforge:runGameTestServer --no-daemon 2>&1 | tee "$log"; then
+            while IFS= read -r line; do
+              echo "::error title=GameTest failure::${line//%/%25}"
+            done < <(grep -Ei 'failed at|failed:|exception|error:|assertion|^.*tests? failed' "$log" | tail -25)
+            exit 1
+          fi
 
   bench:
     needs: build
@@ -109,6 +116,33 @@ jobs:
           f=${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto/budget.txt
           cat $f
           grep -q "result=PASS" $f
+      - name: Verify Devil and God Slayer screenshots
+        if: ${{ github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers' }}
+        env:
+          BENCH_LOADER: ${{ matrix.loader }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          data = Path("common/src/main/resources/data/arcaneguilds/magic/schools")
+          bench = Path(os.environ["BENCH_LOADER"]) / "run-bench/screenshots/fairycraft-bench/auto"
+          schools = ("ice_devil_slayer", "sky_god_slayer", "lightning_god_slayer", "fire_god_slayer")
+          views = ("moves-close", "moves-side", "moves-wide", "moves-devil-god-low")
+          moves = [
+              move.split(":")[-1]
+              for school in schools
+              for kit in [json.loads((data / f"{school}.json").read_text())]
+              for move in kit["starter_moves"] + kit["pool_moves"]
+          ]
+          for view in views:
+              for move in moves:
+                  for light in ("day", "night"):
+                      shots = list((bench / view).glob(f"{move}-{light}-*.png"))
+                      if len(shots) != 5:
+                          raise SystemExit(f"{view}: expected five {light} shots for {move}, found {len(shots)}")
+          PY
       - name: Contact sheets in the log (for agents that cannot download artifacts)
         if: ${{ always() && !(github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2') }}
         run: |

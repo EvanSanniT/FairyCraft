@@ -316,6 +316,7 @@ final class FxPresets {
                     return true;
                 });
 
+        registerSlayerShape("ice_devil_sword", Pose.SWORD_SLASH, 12);
         registerSlayerShape("fire_god_jaws", Pose.PALM_THRUST, 20);
         registerSlayerShape("fire_god_scythe", Pose.SWORD_SLASH, 12);
         registerSlayerShape("god_slayer_lane", Pose.TWO_HAND_CHARGE, 12).projectileTrail();
@@ -784,10 +785,11 @@ final class FxPresets {
 
     private static Preset registerSlayerShape(String id, Pose pose, int duration) {
         String key = "arcaneguilds:" + id;
-        return reg(key, Materials.PURPLE_FLAME, Mark.RUNE, pose).duration(duration).impactOffset(6)
+        var mark = id.startsWith("ice_") ? Mark.FROST : Mark.RUNE;
+        return reg(key, Materials.PURPLE_FLAME, mark, pose).duration(duration).impactOffset(6)
                 .world((m, t, d, u, len, tell, low, z, cam, p1, p2, hr, hu, hf) ->
                         Step33Shapes.slayerShape(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), key, tell, low,
-                                id.equals("god_slayer_ball") ? z : len, d.radius(), u * t.duration(), u,
+                                id.endsWith("_ball") || id.endsWith("_lane") ? z : len, d.radius(), u * t.duration(), u,
                                 tint(d, t, u, 0x211016), d.fx().resolvedRingTint(0xD92A51), m.canvas().light()))
                 .bench((canvas, cam, d, feet, eye, elapsed, ticks, p1, p2) -> {
                     boolean centered = id.endsWith("_burst") || id.endsWith("_armour");
@@ -795,7 +797,7 @@ final class FxPresets {
                             (centered ? feet : eye).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0);
                     double u = Math.clamp((double) elapsed / ticks, 0, 1);
                     Step33Shapes.slayerShape(canvas, frame, key, false, LedgerEffects.low(),
-                            id.equals("god_slayer_ball") ? d.range() * u : d.range(), d.radius(), elapsed, u,
+                            id.endsWith("_ball") || id.endsWith("_lane") ? d.range() * u : d.range(), d.radius(), elapsed, u,
                             d.fx().resolvedTint(elapsed, 0x211016), d.fx().resolvedRingTint(0xD92A51), canvas.light());
                     return true;
                 });

@@ -224,12 +224,13 @@ final class SoundStacks {
         alias("arcaneguilds:beast_soul_rampage", "arcaneguilds:giant_fist");
         stack("arcaneguilds:dragon_roar", "block.beacon.ambient@1.3*.45",
                 "entity.ravager.roar@1.35*.7+entity.blaze.shoot@0.9*.45", "entity.generic.explode@1.25*.45", "", "");
-        alias("arcaneguilds:fire_god_jaws", "arcaneguilds:dragon_claw_strike");
-        alias("arcaneguilds:fire_god_scythe", "arcaneguilds:dragon_claw_strike");
-        alias("arcaneguilds:god_slayer_lane", "arcaneguilds:dragon_roar");
-        alias("arcaneguilds:god_slayer_ball", "arcaneguilds:lightning_bolt");
-        alias("arcaneguilds:god_slayer_burst", "arcaneguilds:dragon_roar");
-        alias("arcaneguilds:god_slayer_armour", "arcaneguilds:storm_mail");
+        slayerStack("ice_devil_sword", "ice_devil");
+        slayerStack("fire_god_jaws", "fire_god");
+        slayerStack("fire_god_scythe", "fire_god");
+        slayerStack("god_slayer_lane", "god_slayer");
+        slayerStack("god_slayer_ball", "god_slayer");
+        slayerStack("god_slayer_burst", "god_slayer");
+        slayerStack("god_slayer_armour", "god_slayer");
         alias("arcaneguilds:white_dragon_roar", "arcaneguilds:photon_slicer");
         alias("arcaneguilds:dragon_claw_strike", "arcaneguilds:giant_fist");
         stack("arcaneguilds:iron_dragon_scales", "item.armor.equip_chain@1.4*.65",
@@ -238,6 +239,13 @@ final class SoundStacks {
         alias("arcaneguilds:beast_soul_roar", "arcaneguilds:giant_stomp");
         alias("arcaneguilds:beast_soul_iron_hide", "arcaneguilds:giant_stomp");
         alias("arcaneguilds:beast_soul_charge", "arcaneguilds:high_speed_rush");
+    }
+
+    private static void slayerStack(String preset, String palette) {
+        String sound = "arcaneguilds:" + palette + ".";
+        stack("arcaneguilds:" + preset, sound + "windup*.55+" + sound + "windup_accent*.25",
+                sound + "release+" + sound + "release_accent*.4",
+                sound + "impact+" + sound + "impact_accent*.35", "", "");
     }
 
     static List<Layer> parse(String spec) {
@@ -260,7 +268,7 @@ final class SoundStacks {
                     default -> throw new IllegalArgumentException(part);
                 }
             }
-            out.add(new Layer(ResourceLocation.withDefaultNamespace(id.trim().toLowerCase(Locale.ROOT)), pitch, volume, delay));
+            out.add(new Layer(ResourceLocation.parse(id.trim().toLowerCase(Locale.ROOT)), pitch, volume, delay));
         }
         return List.copyOf(out);
     }

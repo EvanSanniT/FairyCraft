@@ -357,8 +357,14 @@ public final class Step33Shapes {
                                    int body, int edge, int light) {
         float fade = (float) Math.clamp((1 - phase) * 3, 0, 1);
         double travel = tell ? .55 : front * HeroShapes.snap(age, 3);
-        var material = Materials.PURPLE_FLAME;
+        var material = body == 0x85C5FF ? Materials.ICE : Materials.PURPLE_FLAME;
         switch (preset) {
+            case "arcaneguilds:ice_devil_sword" -> {
+                frame.at(.25, -.12, travel, A);
+                POSE.origin(A[0], A[1], A[2]).axes(frame.r, frame.u, frame.f)
+                        .roll(.4 - phase).scale(.21, 1.45, .25);
+                edged(out, FLAME, material, body, edge, light, fade);
+            }
             case "arcaneguilds:fire_god_jaws" -> {
                 double open = tell ? .55 : .72 - .43 * HeroShapes.snap(age, 3);
                 for (int side = -1; side <= 1; side += 2) {
@@ -382,7 +388,7 @@ public final class Step33Shapes {
                 edged(out, SHAFT, material, body, edge, light, fade);
             }
             case "arcaneguilds:god_slayer_ball" -> {
-                frame.at(0, 0, front, A);
+                frame.at(0, 0, tell ? .55 : front, A);
                 POSE.origin(A[0], A[1], A[2]).scale(.55);
                 edged(out, BALL, material, body, edge, light, fade);
             }
@@ -404,6 +410,7 @@ public final class Step33Shapes {
 
     private static void edged(FxTarget out, FxMesh mesh, Materials.Material material,
                               int body, int edge, int light, float fade) {
+        if (fade <= .02f) return;
         cel(out, mesh, material, body, light, fade, true);
         MeshFx.outline(mesh, POSE, MeshFx.outlineWidth(.025f, POSE), Materials.argb(fade, edge), out.ink());
     }
