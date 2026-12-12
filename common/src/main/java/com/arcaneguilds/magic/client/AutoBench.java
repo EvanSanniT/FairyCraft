@@ -931,7 +931,7 @@ final class AutoBench {
                 journeyStep = 58;
                 journeyWait = 0;
             }
-            // E3.3: the Sealed Flame Blade's sweep and the Ten-Form Spear's ultimate thrust into a line of husks.
+            // E3.3: the Sealed Flame Blade's sweep and the Ten-Form Spear's ultimate thrust into a line of pigs (peaceful world).
             case 58 -> {
                 var srv = mc.getSingleplayerServer();
                 server(mc, "gamemode survival @a");
@@ -945,7 +945,7 @@ final class AutoBench {
                             com.arcaneguilds.world.edolas.arms.ArmRules.Kind.TEN_FORM_SPEAR).get());
                     sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, spear);
                     for (int i = 0; i < 4; i++) {
-                        var husk = net.minecraft.world.entity.EntityType.HUSK.create(lvl);
+                        var husk = net.minecraft.world.entity.EntityType.PIG.create(lvl);  // the bench world is peaceful
                         double hx = x + 0.5 + (i - 1.5) * 1.2, hz = z + 0.5 + 3 + (i % 2) * 2.5;
                         int hy = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(hx), (int) Math.floor(hz));
                         husk.moveTo(hx, hy, hz, 180, 0);
@@ -983,13 +983,13 @@ final class AutoBench {
                 var sp = srv.getPlayerList().getPlayers().get(0);
                 int live = MagicFx.PARTICLES.live();
                 var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
-                var husks = lvl.getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, sp.getBoundingBox().inflate(16),
+                var husks = lvl.getEntitiesOfClass(net.minecraft.world.entity.animal.Pig.class, sp.getBoundingBox().inflate(16),
                         e -> e.getTags().contains("arcaneguilds.bench_arms"));
                 long hurt = husks.stream().filter(e -> e.getHealth() < e.getMaxHealth() || e.isDeadOrDying()).count();
                 int charge = com.arcaneguilds.world.edolas.lacrima.Charges.get(sp.getMainHandItem());
                 journeyShot(mc, "17-edolas-arms", live > 20 && hurt >= 1 && charge == 48 - 12,
                         "flame sweep and ultimate spear thrust: " + live + " particles live, " + hurt + "/" + husks.size()
-                                + " husks hit, spear charge " + charge + "/48 (3x cost, ultimate doubles)");
+                                + " pigs hit, spear charge " + charge + "/48 (3x cost, ultimate doubles)");
                 srv.execute(() -> {
                     husks.forEach(net.minecraft.world.entity.Entity::discard);
                     sp.getInventory().clearContent();

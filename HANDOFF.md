@@ -37,7 +37,7 @@
     - baton pull and push
     - soulbinding: binding, a second copy fading, another player unable to use it, kept through death, re-grant and stale copies
     - dealer stock and the contraband tag
-  - Bench client: see the results below.
+  - Bench client, NeoForge and Fabric: **21/21** each, including the new `17-edolas-arms` shot: the flame sweep and the spear's ultimate thrust (60 particles live, 4/4 targets hit, spear charge 36/48 = 3× cost, doubled for the ultimate). The targets are pigs because the bench world is peaceful. Picture: `docs/terraforming/edolas/media/e3.3-arms-neoforge.jpg`.
 
 # HANDOFF: Edolas E3.2 Wanted level (branch `terra/edolas-e3.2-wanted`, on top of E3.1)
 
