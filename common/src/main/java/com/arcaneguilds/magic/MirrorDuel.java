@@ -10,6 +10,8 @@ import com.arcaneguilds.magic.progress.MageRank;
 import com.arcaneguilds.magic.progress.Stat;
 import com.arcaneguilds.magic.progress.Stats;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
@@ -212,6 +214,11 @@ final class MirrorDuel {
         if (damage > 0 && !student.hurt(demon.damageSources().indirectMagic(demon, demon), damage)) return;
         if (!student.isAlive()) return;
         Casting.applyEffects(student, b.text("effects", ""), move.id());
+        int slow = b.integer("slow_ticks", 0);
+        if (slow > 0) {
+            student.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, slow,
+                    b.integer("slow_amp", 0)), demon);
+        }
         int burn = b.integer("burn_ticks", 0);
         if (burn > 0) student.igniteForTicks(burn);
         int pin = Math.max(b.integer("stun_ticks", 0), b.integer("pin_ticks", 0));

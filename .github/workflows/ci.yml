@@ -143,8 +143,26 @@ jobs:
                       if len(shots) != 5:
                           raise SystemExit(f"{view}: expected five {light} shots for {move}, found {len(shots)}")
           PY
+      - name: Devil and God Slayer contact sheets
+        if: ${{ github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers' }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          for selection in moves-close/day-release moves-wide/night-impact moves-devil-god-low/day-impact; do
+            view=${selection%/*}
+            beat=${selection#*/}
+            files=()
+            for move in moves-devil-god-low/*-day-circle.png; do
+              name=${move##*/}
+              files+=("$view/${name%-day-circle.png}-$beat.png")
+            done
+            montage "${files[@]}" -tile 4x4 -geometry 280x158+2+2 -quality 78 "$RUNNER_TEMP/slayers.jpg"
+            echo "=====FCIMG $view-$beat====="
+            base64 -w0 "$RUNNER_TEMP/slayers.jpg"
+            echo
+            echo "=====END $view-$beat====="
+          done
       - name: Contact sheets in the log (for agents that cannot download artifacts)
-        if: ${{ always() && !(github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2') }}
+        if: ${{ always() && !(github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2' || github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers') }}
         run: |
           cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto 2>/dev/null || exit 0
           sheet() { # name, files...

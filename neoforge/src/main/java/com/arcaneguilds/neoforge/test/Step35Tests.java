@@ -233,10 +233,9 @@ public class Step35Tests {
     @GameTest(template = "empty", batch = "step35", timeoutTicks = 100)
     public static void mirrorDuelCastsAndOffersIceDevil(GameTestHelper h) {
         int height = 160;
-        var p = mage(h, LIGHTNING, height, 1, 1);
+        var p = mage(h, School.ICE_MAKE, height, 1, 1);
         var data = PlayerStore.INSTANCE.magic(p);
-        // Use a learned Ice-Make projectile to distinguish the snapshot from both starter slots.
-        LostMagic.switchSchool(data, School.ICE_MAKE);
+        // The learned projectile distinguishes the snapshot from the two starter slots.
         var lance = "arcaneguilds:ice_make_lance";
         data.setLoadout(new MagicData.Loadout(List.of(lance), List.of(), List.of(lance)));
         var source = LostSources.get("ice_devil_mirror");
@@ -266,13 +265,14 @@ public class Step35Tests {
 
     @GameTest(template = "empty", batch = "step35")
     public static void fireGodBellowHurtsFireDragon(GameTestHelper h) {
+        h.getLevel().getServer().setPvpAllowed(true);
         var m = move(h, "fire_gods_bellow");
         var p = mage(h, FIRE, 172, 1, 1);
         var dragon = mage(h, School.FIRE_DRAGON_SLAYER, 172, 1, 4);
         float casterHp = p.getHealth(), targetHp = dragon.getHealth();
         aim(p, dragon.getBoundingBox().getCenter());
         Casting.castPoolForTest(p, m);
-        h.runAfterDelay(m.windupTicks() + 4, () -> {
+        h.runAfterDelay(m.windupTicks() + 12, () -> {
             h.assertTrue(dragon.getHealth() < targetHp, "Black fire hits Fire Dragon Slayer");
             h.assertTrue(p.getHealth() == casterHp, "The Bellow leaves its caster unharmed");
             Casting.clear(p);

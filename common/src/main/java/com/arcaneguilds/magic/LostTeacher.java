@@ -1,6 +1,7 @@
 package com.arcaneguilds.magic;
 
 import com.arcaneguilds.core.network.ModNetwork;
+import com.arcaneguilds.magic.progress.MageRank;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -83,7 +84,8 @@ public class LostTeacher extends PathfinderMob {
         goalSelector.addGoal(3, new RandomLookAroundGoal(this));
     }
 
-    public com.arcaneguilds.magic.progress.MageRank mirrorRank() {
+    /** Rank of the snapshot during an active Mirror Demon duel. */
+    public MageRank mirrorRank() {
         return mirror == null ? null : mirror.rank();
     }
 
@@ -199,7 +201,9 @@ public class LostTeacher extends PathfinderMob {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
         if (!duelling() || duelist == null || source.getEntity() == null || !duelist.equals(source.getEntity().getUUID()))
             return false;
-        if (mirror != null) amount = mirror.reduceDamage(amount, ((ServerPlayer) source.getEntity()).server.overworld().getGameTime());
+        if (mirror != null && source.getEntity() instanceof ServerPlayer student) {
+            amount = mirror.reduceDamage(amount, student.server.overworld().getGameTime());
+        }
         if (amount >= getHealth()) {
             setHealth(1);
             endDuel((ServerPlayer) source.getEntity(), true);

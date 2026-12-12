@@ -231,6 +231,12 @@ final class SoundStacks {
         slayerStack("god_slayer_ball", "god_slayer");
         slayerStack("god_slayer_burst", "god_slayer");
         slayerStack("god_slayer_armour", "god_slayer");
+        slayerStack("ice_devils_rage", "ice_devil");
+        slayerStack("glittering_ice", "ice_devil");
+        slayerStack("sky_gods_bellow", "god_slayer");
+        slayerStack("lightning_gods_bellow", "god_slayer");
+        slayerStack("fire_gods_bellow", "fire_god");
+        slayerStack("fire_gods_kagutsuchi", "fire_god");
         alias("arcaneguilds:white_dragon_roar", "arcaneguilds:photon_slicer");
         alias("arcaneguilds:dragon_claw_strike", "arcaneguilds:giant_fist");
         stack("arcaneguilds:iron_dragon_scales", "item.armor.equip_chain@1.4*.65",
