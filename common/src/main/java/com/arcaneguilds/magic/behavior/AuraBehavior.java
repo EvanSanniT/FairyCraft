@@ -15,7 +15,12 @@ public final class AuraBehavior implements SpellBehavior {
         ctx.addAura(duration);
         double heal = ctx.params().num("heal_hp", 0);
         if (heal > 0) {
-            var patient = ctx.params().flag("heal_ally", false)
+            // A tethered heal stays on the ally it picked at the start of its wind-up while they stay close.
+            var tethered = ctx.params().flag("tether", false) ? ctx.tellTarget() : null;
+            double reach = ctx.move().range() + 2;
+            var patient = tethered != null && tethered.isAlive()
+                    && tethered.getBoundingBox().getCenter().distanceToSqr(ctx.eye()) <= reach * reach ? tethered
+                    : ctx.params().flag("heal_ally", false)
                     ? ctx.firstAllyIn(ctx.eye(), ctx.eye().add(ctx.look().scale(ctx.move().range())), 0.65) : null;
             boolean visible = patient != null && ctx.clip(ctx.eye(), patient.getBoundingBox().getCenter())
                     .distanceToSqr(patient.getBoundingBox().getCenter()) <= 0.01;

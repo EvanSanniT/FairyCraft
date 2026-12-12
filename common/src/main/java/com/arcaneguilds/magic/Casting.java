@@ -832,12 +832,19 @@ public final class Casting {
         var held = forms.get(p);
         if (held != null && FormSlots.leavesForm(held.move, m)) endForm(p);
         int windup = com.arcaneguilds.magic.progress.Stats.windupTicks(d, m);
-        pending.put(p, new Tell(m, now(p), windup, d.revision, pre.target(), pre.floor()));
         Vec3 eye = p.getEyePosition();
+        LivingEntity target = pre.target();
+        // Evan (Dec 12): a tethered heal (God Slayer Heal) picks its ally at the start of the wind-up and shows
+        // a thin black-wind tether to them, so everyone sees who is being healed; the heal lands on that ally.
+        LivingEntity tethered = target == null && m.behavior().flag("tether", false)
+                ? firstAllyIn(p, eye, eye.add(p.getLookAngle().scale(m.range())), 0.65) : null;
+        if (tethered != null) target = tethered;
+        pending.put(p, new Tell(m, now(p), windup, d.revision, target, pre.floor()));
         fx(p, m, "tell", eye,
-                pre.target() != null ? body(pre.target())
+                target != null ? body(target)
                         : pre.floor() != null ? pre.floor() : eye.add(p.getLookAngle()),
                 windup, 1);
+        if (tethered != null) fx(p, m, "tether", eye, body(tethered), windup, tethered.getId());
     }
 
     /**
@@ -1023,12 +1030,7 @@ public final class Casting {
 
         @Override
         public LivingEntity firstAllyIn(Vec3 from, Vec3 to, double width) {
-            return p.level().getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(width + 1),
-                    e -> e != p && e.isAlive() && !PracticeArena.isDummy(e)
-                            && (e.isAlliedTo(p) || (e instanceof ServerPlayer other && sameSide(p, other)))
-                            && (e.getBoundingBox().inflate(width).clip(from, to).isPresent()
-                                    || e.getBoundingBox().inflate(width).contains(from)))
-                    .stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(from))).orElse(null);
+            return Casting.firstAllyIn(p, from, to, width);
         }
 
         @Override public Vec3 aimedSpot(double width) { return Casting.aimedSpot(p, m, a, dir, width); }
@@ -2093,6 +2095,25 @@ public final class Casting {
         return isSpellHit(source) || source.is(net.minecraft.world.damagesource.DamageTypes.MAGIC);
     }
 
+    /**
+     * Evan (Dec 12): Lightning God's Armour zaps whoever hits its wearer in melee. A small flat hit (no Magic
+     * Power, no monster bonus) so the armour stays a defence, not a weapon; once per hit the wearer takes.
+     */
+    private static void shockBack(ServerPlayer p, MoveDef aura, LivingEntity attacker, float shock) {
+        if (shock <= 0 || attacker == p || !attacker.isAlive() || !enemy(p, attacker)) return;
+        if (attacker.hurt(p.damageSources().indirectMagic(p, p), shock))
+            fx(p, aura, "hit", body(attacker), body(attacker), 1, 1);
+    }
+
+    static LivingEntity firstAllyIn(ServerPlayer p, Vec3 from, Vec3 to, double width) {
+        return p.level().getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(width + 1),
+                e -> e != p && e.isAlive() && !PracticeArena.isDummy(e)
+                        && (e.isAlliedTo(p) || (e instanceof ServerPlayer other && sameSide(p, other)))
+                        && (e.getBoundingBox().inflate(width).clip(from, to).isPresent()
+                                || e.getBoundingBox().inflate(width).contains(from)))
+                .stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(from))).orElse(null);
+    }
+
     private static float guarded(ServerPlayer p, net.minecraft.world.damagesource.DamageSource source, float amount) {
         if (amount <= 0 || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return amount;
         long time = now(p);
@@ -2118,6 +2139,7 @@ public final class Casting {
                     attacker.hurtMarked = true;
                     fx(p, aura.move, "clash", body(attacker), body(p), 1, 1);
                 }
+                shockBack(p, aura.move, attacker, ab.flt("shock_melee", 0));
             }
         }
         var f = forms.get(p);

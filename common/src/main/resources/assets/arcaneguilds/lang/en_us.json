@@ -446,6 +446,8 @@
   "lost.arcaneguilds.trial.mirror_duel": "%s steps out of your shadow. 1v1: nobody else can interfere.",
   "lost.arcaneguilds.trial.duel_rest": "Catch your breath first: you can duel again in a few minutes.",
   "lost.arcaneguilds.trial.duel_won": "You beat %s!",
+  "lost.arcaneguilds.trial.mirror_crack": "%s's mask cracks. A tired voice you know: \"It's still me in here, kid. Don't you dare hold back.\"",
+  "lost.arcaneguilds.trial.mirror_devil": "%s won't stay down. Black marks crawl across its skin: \"This magic was made to kill demons. Take it from me, if you can!\"",
   "lost.arcaneguilds.trial.duel_lost": "%s wins this time. Try again in a few minutes.",
   "lost.arcaneguilds.trial.need_tome": "This trial needs its lost tome.",
   "lost.arcaneguilds.trial.tome": "The tome opens: the secrets of %s. Finish its trial.",

@@ -76,4 +76,33 @@ class Step35RulesTest {
             assertEquals("arcaneguilds:dragon_roar", breath.fx().preset());
         }
     }
+
+    /** Evan (Dec 12): the father's second round uses the real Ice Devil Slayer kit, all four moves. */
+    @Test
+    void devilRoundUsesTheIceDevilKit() {
+        var kit = MagicKits.bundled().enabled().get(School.ICE_DEVIL_SLAYER.id);
+        var expected = new java.util.HashSet<>(kit.starterMoves());
+        expected.addAll(kit.poolMoves());
+        assertEquals(expected, Set.copyOf(MirrorDuel.DEVIL_MOVES));
+        assertTrue(MirrorDuel.DEVIL_HEALTH > 0 && MirrorDuel.DEVIL_HEALTH <= 1);
+        assertTrue(MirrorDuel.CRACKED_GAP < 1 && MirrorDuel.CRACKED_WINDUP < 1);
+    }
+
+    /** Evan (Dec 12, "as long as it's not too overpowered"): the armour's shock stays well under a starter hit. */
+    @Test
+    void armourShockStaysSmallAndHealIsTethered() {
+        var catalog = MagicKits.bundled();
+        var armour = catalog.move("arcaneguilds:lightning_gods_armour");
+        double shock = armour.behavior().num("shock_melee", 0);
+        assertTrue(shock > 0 && shock <= 4, "shock " + shock);
+        assertEquals(0, armour.damage());
+        assertTrue(catalog.move("arcaneguilds:god_slayer_heal").behavior().flag("tether", false));
+    }
+
+    @Test
+    void copiedMovementFormsRunLikeTheStudents() {
+        var run = TravelModes.MODES.get("arcaneguilds:high_speed");
+        assertEquals(run.distance(.5), MirrorDuel.travelSpeed(run, .5), 1e-9);
+        assertEquals(0, MirrorDuel.travelSpeed(TravelModes.MODES.get("arcaneguilds:fire"), .5), 1e-9);
+    }
 }

@@ -193,7 +193,15 @@ final class AutoBench {
     private static void plan() {
         Path root = root();
         // Step 3.2: the Lost Magic teachers, and all seven dragons.
-        jobs.add(new Job("teachers", "teachers", () -> LookBench.show(LookScenes.Scene.TEACHERS, root.resolve("teachers"))));
+        jobs.add(new Job("teachers", "teachers", () -> {
+            LookScenes.mirrorPhases = false;
+            LookBench.show(LookScenes.Scene.TEACHERS, root.resolve("teachers"));
+        }));
+        // Evan (Dec 12): the Mirror Demon copying a full form, with its mask cracked, and as an Ice Devil Slayer.
+        jobs.add(new Job("mirror-phases", "teachers", () -> {
+            LookScenes.mirrorPhases = true;
+            LookBench.show(LookScenes.Scene.TEACHERS, root.resolve("mirror-phases"));
+        }));
         for (String el : java.util.List.of("fire", "iron", "sky", "white", "shadow", "lightning", "poison")) {
             jobs.add(new Job("dragon-" + el, "dragon", () -> {
                 LookScenes.dragonElement = el;

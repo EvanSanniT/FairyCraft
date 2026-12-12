@@ -19,7 +19,8 @@
     "duration_ticks": 20,
     "heal_hp": 6,
     "heal_ally": true,
-    "ally_only": true
+    "ally_only": true,
+    "tether": true
   },
   "fx": {
     "preset": "arcaneguilds:storm_mail",

@@ -17,7 +17,8 @@
   "behavior": {
     "type": "arcaneguilds:aura",
     "duration_ticks": 60,
-    "damage_reduction": 0.2
+    "damage_reduction": 0.2,
+    "shock_melee": 3
   },
   "fx": {
     "preset": "arcaneguilds:god_slayer_armour",

@@ -178,8 +178,26 @@ public final class SlayerPassives {
         var def = LostMagic.rules(d.school);
         if (def == null || !def.slayer() || !d.schoolId().equals(move.school())) return base;
         double multiplier = d.lost().generation() == 1 && def.family().equals("dragon") ? 1.1 : 1;
-        if (target.getType().is(TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.parse(def.slays()))))
-            multiplier *= 1 + def.slayBonus();
+        if (slays(target, def.slays())) multiplier *= 1 + def.slayBonus();
         return (float) (base * multiplier);
+    }
+
+    /** Demons the Devil Slayers' bonus covers among players: a Demon mage while Satan Soul (any form) is up. */
+    public static final String DEMONS = "arcaneguilds:demons";
+
+    /**
+     * True when {@code target} is what a Slayer with {@code slays} hunts: its entity tag, or (Evan, Dec 12) a
+     * Demon mage in their Satan Soul, full or mini, for the Devil Slayers.
+     */
+    public static boolean slays(LivingEntity target, String slays) {
+        if (target.getType().is(TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.parse(slays)))) return true;
+        return DEMONS.equals(slays) && target instanceof ServerPlayer p
+                && PlayerStore.INSTANCE.magic(p).school == School.DEMON && Casting.hasForm(p);
+    }
+
+    /** The Mirror Demon's own spells, with the same Slayer bonus a player of {@code from} would get. */
+    static float mirrorDamage(School from, ServerPlayer target, float base) {
+        var def = LostMagic.rules(from);
+        return def != null && def.slayer() && slays(target, def.slays()) ? (float) (base * (1 + def.slayBonus())) : base;
     }
 }

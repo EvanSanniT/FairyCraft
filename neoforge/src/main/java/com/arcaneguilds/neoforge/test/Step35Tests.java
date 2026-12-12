@@ -224,7 +224,10 @@ public class Step35Tests {
         h.runAfterDelay(m.windupTicks() + 4, () -> {
             h.assertTrue(Math.abs(Casting.punch(p, source, 8) - baseline * .8) < .001,
                     "Armour reduces damage taken by 20%");
-            h.assertTrue(p.getHealth() == hp && target.getHealth() == targetHp, "The armour hurts nobody");
+            // Evan (Dec 12): the armour zaps a melee attacker for a small flat 3.
+            h.assertTrue(p.getHealth() == hp, "The armour never hurts its wearer");
+            h.assertTrue(target.getHealth() < targetHp && target.getHealth() >= targetHp - 3.01f,
+                    "The armour shocks the melee attacker for 3, HP " + target.getHealth());
             cooldown(h, p, m, start);
         });
         h.runAfterDelay(m.windupTicks() + 62, () -> {
@@ -260,7 +263,16 @@ public class Step35Tests {
                     "The arena keeps outsiders from hitting the student");
             h.assertFalse(mirror.hurt(p.damageSources().mobAttack(outsider), 500), "Outsiders cannot hit the mirror");
             mirror.hurt(p.damageSources().playerAttack(p), 500);
+            // Evan (Dec 12): beaten once, your father turns Ice Devil Slayer and you must beat that too.
+            h.assertTrue(mirror.duelling() && mirror.mirrorPhase() == 2 && mirror.mirrorSchool() == ICE,
+                    "The first win turns the Mirror Demon into an Ice Devil Slayer");
+            h.assertTrue(Math.abs(mirror.getHealth() - mirror.getMaxHealth() * .75f) < .01f,
+                    "The Devil Slayer round starts at three quarters health");
+            h.assertTrue(data.lost().offer().isEmpty() || !data.lost().offer().equals(ICE.id),
+                    "No offer until the Devil Slayer round is won too");
+            mirror.hurt(p.damageSources().playerAttack(p), 500);
             h.assertTrue(!mirror.duelling() && data.lost().offer().equals(ICE.id), "Winning makes the Ice Devil offer");
+            h.assertTrue(mirror.mirrorPhase() == 0, "The duel's looks reset afterwards");
             LostMagic.respond(p, "lost_review", ICE.id, data.revision);
             LostMagic.respond(p, "lost_accept", ICE.id, data.revision);
             h.assertTrue(data.school == ICE && mirror.isRemoved(), "Accepting teaches the kit and dismisses the teacher");
@@ -299,6 +311,102 @@ public class Step35Tests {
         h.runAfterDelay(65 + m.windupTicks() + 12, () -> {
             h.assertTrue(dragon.getHealth() < targetHp, "Black fire hits Fire Dragon Slayer");
             h.assertTrue(p.getHealth() == casterHp, "The Bellow leaves its caster unharmed");
+            Casting.clear(p);
+            h.succeed();
+        });
+    }
+
+    /** Evan (Dec 12): at half health the mask cracks, once. */
+    @GameTest(template = "empty", batch = "step35", timeoutTicks = 100)
+    public static void mirrorMaskCracksAtHalfHealth(GameTestHelper h) {
+        int height = 196;
+        var p = mage(h, School.ICE_MAKE, height, 1, 1);
+        var mirror = TeacherSpawns.spawn(h.getLevel(), h.absolutePos(at(1, 4).above(height)),
+                LostSources.get("ice_devil_mirror"));
+        mirror.setNoGravity(true);
+        mirror.setNoAi(true);
+        h.assertTrue(mirror.startDuel(p, 1), "The duel starts");
+        h.runAfterDelay(3, () -> {
+            h.assertTrue(mirror.mirrorPhase() == 0, "The mask holds above half health");
+            mirror.setHealth(mirror.getMaxHealth() * .45f);
+        });
+        h.runAfterDelay(6, () -> {
+            h.assertTrue(mirror.mirrorPhase() == 1 && mirror.duelling(), "The mask cracks below half health");
+            mirror.discard();
+            h.succeed();
+        });
+    }
+
+    /** Evan (Dec 12): the Mirror Demon copies your held movement form while you hold it. */
+    @GameTest(template = "empty", batch = "step35", timeoutTicks = 100)
+    public static void mirrorCopiesHeldMovementForm(GameTestHelper h) {
+        int height = 204;
+        var p = mage(h, School.HIGH_SPEED, height, 1, 1);
+        var data = PlayerStore.INSTANCE.magic(p);
+        data.setProgress(20, 0, 2);
+        var mirror = TeacherSpawns.spawn(h.getLevel(), h.absolutePos(at(1, 4).above(height)),
+                LostSources.get("ice_devil_mirror"));
+        mirror.setNoGravity(true);
+        mirror.setNoAi(true);
+        h.assertTrue(mirror.startDuel(p, 1), "The duel starts");
+        double[] base = new double[1];
+        h.runAfterDelay(2, () -> {
+            base[0] = mirror.getAttributeValue(Attributes.MOVEMENT_SPEED);
+            h.assertTrue(com.arcaneguilds.magic.TravelModes.use(p, data)
+                    && com.arcaneguilds.magic.TravelModes.activeMode(p) != null, "High Speed: Run starts");
+        });
+        h.runAfterDelay(5, () -> {
+            h.assertTrue(mirror.getAttributeValue(Attributes.MOVEMENT_SPEED) > base[0] * 1.2,
+                    "The demon runs with your High Speed");
+            com.arcaneguilds.magic.TravelModes.end(p, false);
+        });
+        h.runAfterDelay(8, () -> {
+            h.assertTrue(Math.abs(mirror.getAttributeValue(Attributes.MOVEMENT_SPEED) - base[0]) < 1e-6,
+                    "Letting go of the form lets go of the copy");
+            com.arcaneguilds.magic.TravelModes.clear(p);
+            mirror.discard();
+            h.succeed();
+        });
+    }
+
+    /** Evan (Dec 12): Devil Slayers hunt demons, and a Demon mage in Satan Soul counts as one. */
+    @GameTest(template = "empty", batch = "step35", timeoutTicks = 100)
+    public static void satanSoulCountsAsDemon(GameTestHelper h) {
+        int height = 212;
+        var p = mage(h, School.DEMON, height, 1, 1);
+        var target = foe(h, height, 1, 4);
+        h.assertFalse(com.arcaneguilds.magic.SlayerPassives.slays(p, com.arcaneguilds.magic.SlayerPassives.DEMONS),
+                "A Demon mage out of form is no demon");
+        aim(p, target.getBoundingBox().getCenter());
+        var extinctor = move(h, "soul_extinctor");
+        Casting.castPoolForTest(p, extinctor);
+        h.runAfterDelay(extinctor.windupTicks() + 3, () -> {
+            h.assertTrue(com.arcaneguilds.magic.SlayerPassives.slays(p, com.arcaneguilds.magic.SlayerPassives.DEMONS),
+                    "In the mini Satan Soul they count as a demon");
+            Casting.clear(p);
+            h.succeed();
+        });
+    }
+
+    /** Evan (Dec 12): God Slayer Heal stays on the ally its wind-up tethered, even if the healer looks away. */
+    @GameTest(template = "empty", batch = "step35")
+    public static void godSlayerHealFollowsTether(GameTestHelper h) {
+        var m = move(h, "god_slayer_heal");
+        int height = 220;
+        var p = mage(h, SKY, height, 1, 1);
+        var ally = mage(h, SKY, height, 1, 4);
+        var board = h.getLevel().getScoreboard();
+        var team = board.addPlayerTeam("step35_tether");
+        board.addPlayerToTeam(p.getScoreboardName(), team);
+        board.addPlayerToTeam(ally.getScoreboardName(), team);
+        float allyHp = ally.getMaxHealth() - 10;
+        ally.setHealth(allyHp);
+        aim(p, ally.getBoundingBox().getCenter());
+        Casting.castPoolForTest(p, m);
+        h.runAfterDelay(5, () -> aim(p, p.position().add(6, 1.6, 0)));
+        h.runAfterDelay(m.windupTicks() + 3, () -> {
+            h.assertTrue(ally.getHealth() == allyHp + 6, "The tethered ally is healed, HP " + ally.getHealth());
+            board.removePlayerTeam(team);
             Casting.clear(p);
             h.succeed();
         });

@@ -56,6 +56,28 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         LedgerEffects.layerNanos += System.nanoTime() - t0;
     }
 
+    /**
+     * Evan (Dec 12): the Mirror Demon wears your full form too. Its renderer captures the same body frames a player
+     * layer does, so the form track keyed to the demon draws on it.
+     */
+    static void captureMob(PoseStack stack, net.minecraft.world.entity.LivingEntity mob, PlayerModel<?> model) {
+        if (!inWorld || mob.isInvisible()) return;
+        Attachment attachment = LedgerEffects.attachment(mob.getId());
+        if (attachment == null) return;
+        attachment.left = mob.getMainArm() == HumanoidArm.LEFT;
+        attachment.flying = false;
+        attachment.captureArm(model);
+        capturePart(attachment.limbs, MoveShapes.HEAD, model.head);
+        copyFrame(stack, attachment.root);
+        if (attachment.hasTorso()) {
+            stack.pushPose();
+            model.body.translateAndRotate(stack);
+            copyFrame(stack, attachment.torso);
+            stack.popPose();
+        }
+        attachment.frameSeen = frame;
+    }
+
     static void copyFrame(PoseStack source, PoseStack.Pose dest) {
         float scale = (float) (1 / MoveShapes.PLAYER_SCALE);
         dest.pose().set(source.last().pose()).translate(0, (float) MoveShapes.MODEL_Y, 0)

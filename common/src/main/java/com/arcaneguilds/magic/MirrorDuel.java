@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic;
 
+import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.behavior.BehaviorMath;
 import com.arcaneguilds.magic.kit.KnownBehaviors;
@@ -12,6 +13,7 @@ import com.arcaneguilds.magic.progress.Stats;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
@@ -23,9 +25,29 @@ import java.util.Map;
 
 /** A duel-local snapshot. Reflected casts only resolve against the student or the demon itself. */
 final class MirrorDuel {
-    private final School school;
+    /**
+     * Evan (Dec 12): the Mirror Demon is your father. At half health its mask cracks (one short line) and it casts
+     * faster; beaten once, it turns Ice Devil Slayer and fights again with that kit at this share of its health.
+     */
+    static final double CRACK_AT = 0.5, DEVIL_HEALTH = 0.75, CRACKED_GAP = 0.6, CRACKED_WINDUP = 0.7;
+    /** Ticks after the student's movement tap before the demon answers with the same tap. */
+    static final int TAP_ECHO_TICKS = 8;
+    static final List<String> DEVIL_MOVES = List.of("arcaneguilds:ice_devils_zeroth_long_sword",
+            "arcaneguilds:ice_devils_rage", "arcaneguilds:ice_devils_zeroth_destruction_fist",
+            "arcaneguilds:glittering_ice");
+    private static final net.minecraft.resources.ResourceLocation TRAVEL_SPEED =
+            com.arcaneguilds.core.ArcaneGuilds.id("mirror_travel_speed"),
+            SCALE = com.arcaneguilds.core.ArcaneGuilds.id("mirror_scale");
+
+    private School school;
     private final MageRank rank;
-    private final List<MoveDef> moves;
+    private List<MoveDef> moves;
+    private boolean cracked, devil;
+    /** The student's full form and held movement form the demon is copying (null: none). */
+    private MoveDef form;
+    private TravelModes.Mode travel;
+    private TravelModes.Mode tap;
+    private long tapAt;
     private final EnumMap<Stat, Integer> points = new EnumMap<>(Stat.class);
     private final Map<String, Long> readyAt = new HashMap<>();
     private double mana;
@@ -52,12 +74,7 @@ final class MirrorDuel {
             points.put(stat, current == MageRank.S ? (int) Math.round(old * 1.1)
                     : old + Math.max(0, promotedAuto.get(stat) - studentAuto.get(stat)));
         }
-        var bar = new ArrayList<MoveDef>();
-        for (int slot = 1; slot <= LoadoutRules.slots(data); slot++) {
-            var move = Casting.slotDef(student, data, slot);
-            if (move != null) bar.add(move);
-        }
-        moves = List.copyOf(bar);
+        moves = bar(student);
         mana = maxMana();
         demon.getAttribute(Attributes.MAX_HEALTH).setBaseValue(
                 Stats.maxHealth(data.hasChosen(), points.get(Stat.HEALTH), Power.config(), config));
@@ -76,6 +93,180 @@ final class MirrorDuel {
         return rank;
     }
 
+    boolean cracked() {
+        return cracked;
+    }
+
+    boolean devil() {
+        return devil;
+    }
+
+    School school() {
+        return school;
+    }
+
+    private static List<MoveDef> bar(ServerPlayer student) {
+        var data = PlayerStore.INSTANCE.magic(student);
+        var bar = new ArrayList<MoveDef>();
+        for (int slot = 1; slot <= LoadoutRules.slots(data); slot++) {
+            var move = Casting.slotDef(student, data, slot);
+            if (move != null) bar.add(move);
+        }
+        return List.copyOf(bar);
+    }
+
+    /**
+     * Copies the student's full form (its look, its size and its own loadout) and held movement form (its look and
+     * speed) as they change. Taps are answered by {@link #echoTap}. The Devil Slayer phase copies nothing.
+     */
+    private void mirrorForms(LostTeacher demon, ServerPlayer student) {
+        if (devil) return;
+        MoveDef held = Casting.heldForm(student);
+        if (held != form) {
+            Vec3 at = demon.position(), ahead = at.add(demon.getLookAngle());
+            if (form != null) Casting.mirrorFx(demon, form, "end", at, ahead, 1, 1);
+            form = held;
+            setScale(demon, held == null ? 1 : held.behavior().num("scale", 1));
+            if (held != null) Casting.mirrorFx(demon, held, "form", at, ahead, 24000, 1);
+            moves = bar(student);
+            nextSlot = 0;
+        }
+        TravelModes.Mode mode = TravelModes.activeMode(student);
+        if (mode != travel) {
+            travel = mode;
+            var data = PlayerStore.INSTANCE.magic(student);
+            ModNetwork.broadcastTravel(demon, mode == null ? "" : TravelModes.look(data.schoolId(), mode));
+            setTravelSpeed(demon, mode == null ? 0 : travelSpeed(mode, TravelModes.growth(student)));
+            if (form == null) setScale(demon, mode != null && mode.kind() == TravelModes.Kind.GIANT
+                    ? TravelModes.lerp(TravelModes.GIANT_START, TravelModes.GIANT_FULL, TravelModes.growth(student)) : 1);
+        }
+    }
+
+    /** The run speed bonus a held movement form gives (the same numbers {@code TravelModes} gives the student). */
+    static double travelSpeed(TravelModes.Mode mode, double growth) {
+        return switch (mode.kind()) {
+            case RUN, SURF -> mode.distance(growth);
+            case RIDE -> TravelModes.lerp(TravelModes.RIDE_START, TravelModes.RIDE_FULL, growth);
+            case GIANT -> TravelModes.lerp(TravelModes.GIANT_SPEED_START, TravelModes.GIANT_SPEED, growth);
+            default -> 0;
+        };
+    }
+
+    private static void setTravelSpeed(LostTeacher demon, double bonus) {
+        var speed = demon.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) return;
+        speed.removeModifier(TRAVEL_SPEED);
+        if (bonus > 0) speed.addTransientModifier(new AttributeModifier(TRAVEL_SPEED, bonus,
+                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    }
+
+    private static void setScale(LostTeacher demon, double scale) {
+        var attr = demon.getAttribute(Attributes.SCALE);
+        if (attr == null) return;
+        attr.removeModifier(SCALE);
+        if (Math.abs(scale - 1) > 1e-3) attr.addTransientModifier(new AttributeModifier(SCALE, scale - 1,
+                AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+    }
+
+    /** The student tapped a movement form: the demon answers with the same tap a moment later. */
+    void echoTap(TravelModes.Mode mode, long now) {
+        if (devil || mode == null || mode.kind().held()) return;
+        tap = mode;
+        tapAt = now + TAP_ECHO_TICKS;
+    }
+
+    /**
+     * The answering tap: toward the student from afar, sideways when close (dodging like you would). Stops short of
+     * blocks and magic walls; never changes terrain.
+     */
+    private void tapNow(LostTeacher demon, ServerPlayer student) {
+        var mode = tap;
+        tap = null;
+        Vec3 from = demon.position();
+        Vec3 toStudent = student.position().subtract(from);
+        Vec3 flat = new Vec3(toStudent.x, 0, toStudent.z);
+        if (flat.lengthSqr() < 1e-4) flat = new Vec3(0, 0, 1);
+        flat = flat.normalize();
+        Vec3 dir = flat.lengthSqr() > 0 && toStudent.horizontalDistanceSqr() > 36 ? flat
+                : new Vec3(-flat.z, 0, flat.x).scale(demon.getRandom().nextBoolean() ? 1 : -1);
+        Vec3 to = from;
+        int steps = (int) Math.round(mode.distance(TravelModes.growth(student)) / 0.25);
+        for (int i = 1; i <= steps; i++) {
+            Vec3 step = dir.scale(i * 0.25);
+            if (!demon.level().noCollision(demon, demon.getBoundingBox().move(step))
+                    || Casting.mirrorClip(demon, demon.getEyePosition(), demon.getEyePosition().add(step))
+                            .distanceToSqr(demon.getEyePosition().add(step)) > .01) break;
+            to = from.add(step);
+        }
+        if (to.distanceTo(from) < .5) return;
+        if (mode.kind() == TravelModes.Kind.THRUST) {
+            Vec3 v = dir.scale(to.distanceTo(from) * TravelModes.THRUST_PER_BLOCK);
+            demon.setDeltaMovement(v.x, Math.max(demon.getDeltaMovement().y, 0) + TravelModes.lift(mode), v.z);
+            demon.hurtMarked = true;
+        } else {
+            demon.teleportTo(to.x, to.y, to.z);
+        }
+        demon.resetFallDistance();
+        ModNetwork.broadcastTravelTap(demon, TravelModes.look(PlayerStore.INSTANCE.magic(student).schoolId(), mode), from, to);
+    }
+
+    /** Evan (Dec 12): at half health the mask cracks: one line from your father, then faster casts. */
+    private void crack(LostTeacher demon, ServerPlayer student) {
+        cracked = true;
+        demon.setMirrorPhase(1);
+        demon.level().playSound(null, demon.getX(), demon.getY(), demon.getZ(),
+                net.minecraft.sounds.SoundEvents.GLASS_BREAK, net.minecraft.sounds.SoundSource.HOSTILE, 1.2f, .6f);
+        student.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                "lost.arcaneguilds.trial.mirror_crack", demon.getDisplayName()), false);
+    }
+
+    /**
+     * Evan (Dec 12): beat him once and he turns Ice Devil Slayer on the spot (black marks, a burst of ice) and
+     * fights with that kit; he copies none of your forms any more. The caller refills his health.
+     */
+    void becomeDevil(LostTeacher demon, ServerPlayer student) {
+        devil = true;
+        cracked = true;
+        Vec3 at = demon.position(), ahead = at.add(demon.getLookAngle());
+        if (form != null) Casting.mirrorFx(demon, form, "end", at, ahead, 1, 1);
+        if (travel != null) ModNetwork.broadcastTravel(demon, "");
+        form = null;
+        travel = null;
+        tap = null;
+        setTravelSpeed(demon, 0);
+        setScale(demon, 1);
+        cast = null;
+        shots.clear();
+        aura = null;
+        school = School.ICE_DEVIL_SLAYER;
+        var kit = new ArrayList<MoveDef>();
+        for (String id : DEVIL_MOVES) {
+            var move = MagicKits.def(id);
+            if (move != null) kit.add(move);
+        }
+        moves = List.copyOf(kit);
+        nextSlot = 0;
+        mana = maxMana();
+        demon.setMirrorPhase(2);
+        var burst = MagicKits.def("arcaneguilds:glittering_ice");
+        if (burst != null) Casting.mirrorFx(demon, burst, "strike", at, ahead, 16, 4);
+        demon.level().playSound(null, demon.getX(), demon.getY(), demon.getZ(),
+                net.minecraft.sounds.SoundEvents.WARDEN_ROAR, net.minecraft.sounds.SoundSource.HOSTILE, 1.4f, 1.3f);
+        student.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                "lost.arcaneguilds.trial.mirror_devil", demon.getDisplayName()), false);
+    }
+
+    /** The duel ended: drop every copied look and modifier. */
+    void end(LostTeacher demon) {
+        Vec3 at = demon.position(), ahead = at.add(demon.getLookAngle());
+        if (form != null) Casting.mirrorFx(demon, form, "end", at, ahead, 1, 1);
+        if (travel != null) ModNetwork.broadcastTravel(demon, "");
+        form = null;
+        travel = null;
+        setTravelSpeed(demon, 0);
+        setScale(demon, 1);
+    }
+
     float reduceDamage(float amount, long now) {
         double reduction = Stats.defenseReduction(points.get(Stat.DEFENSE), Stats.config());
         if (aura != null && now < auraUntil) {
@@ -91,6 +282,9 @@ final class MirrorDuel {
         mana = Math.min(maxMana(), mana + .12 * Stats.regenMultiplier(points.get(Stat.FOCUS), Stats.config()));
         shots.removeIf(shot -> advanceShot(demon, student, shot, now));
         if (!student.isAlive()) return;
+        if (!cracked && demon.getHealth() <= demon.getMaxHealth() * CRACK_AT) crack(demon, student);
+        mirrorForms(demon, student);
+        if (tap != null && now >= tapAt && !Casting.isPinned(demon)) tapNow(demon, student);
         if (Casting.isPinned(demon)) {
             cast = null;
             return;
@@ -109,6 +303,7 @@ final class MirrorDuel {
             if (move.cost() > mana || now < readyAt.getOrDefault(move.id(), 0L)
                     || !canCast(demon, student, move)) continue;
             int windup = Stats.windupTicks(move.windupTicks(), points.get(Stat.FOCUS), Stats.config());
+            if (cracked) windup = (int) Math.round(windup * CRACKED_WINDUP);
             nextSlot = (slot + 1) % moves.size();
             Vec3 eye = demon.getEyePosition();
             Vec3 aim = student.getBoundingBox().getCenter();
@@ -134,7 +329,8 @@ final class MirrorDuel {
         var b = move.behavior();
         mana -= move.cost();
         readyAt.put(move.id(), now + move.cooldownTicks());
-        nextCast = now + Math.max(16, move.cooldownTicks());
+        int gap = Math.max(16, move.cooldownTicks());
+        nextCast = now + (cracked ? Math.round(gap * CRACKED_GAP) : gap);
         Vec3 eye = demon.getEyePosition();
         Vec3 look = aim.subtract(eye).normalize();
         demon.lookAt(student, 180, 180);
@@ -209,8 +405,8 @@ final class MirrorDuel {
         if (SlayerPassives.mirrorSpell(school, student, move)) return;
         var b = move.behavior();
         float role = school != null && MagicKits.role(school.id) == MagicRole.ATTACKER ? MagicRole.ATTACK_BONUS : 1f;
-        float damage = (float) move.damage()
-                * Stats.magicPowerMultiplier(points.get(Stat.MAGIC_POWER), Stats.config()) * role;
+        float damage = SlayerPassives.mirrorDamage(school, student, (float) move.damage()
+                * Stats.magicPowerMultiplier(points.get(Stat.MAGIC_POWER), Stats.config()) * role);
         if (damage > 0 && !student.hurt(demon.damageSources().indirectMagic(demon, demon), damage)) return;
         if (!student.isAlive()) return;
         Casting.applyEffects(student, b.text("effects", ""), move.id());
