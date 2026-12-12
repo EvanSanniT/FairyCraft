@@ -22,7 +22,7 @@
     "effects": "slowness:60:0,poison:40:0"
   },
   "fx": {
-    "preset": "arcaneguilds:demon_blast",
+    "preset": "arcaneguilds:poison_mist",
     "seal": "water",
     "tint": "#99C84E",
     "ring_tint": "#79B943"

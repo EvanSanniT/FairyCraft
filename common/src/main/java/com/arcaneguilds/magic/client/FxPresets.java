@@ -152,6 +152,17 @@ final class FxPresets {
                     else MoveShapes.stormShred(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), z, u * t.duration(), 1, m.canvas().light());
                 });
 
+        // Poison Dragon's Scale Fangs (Dec 12): Storm Shred's flying scales in poison green, with a bench range the
+        // close camera can follow to the hit.
+        reg("arcaneguilds:poison_scale_fangs", Materials.WIND, Mark.SLASH, Pose.TWO_HAND_CHARGE)
+                .groundSeal().projectileTrail().duration(21).benchRange(5)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Materials.WIND, 0xC8F07A,
+                            u * t.duration(), m.canvas().light());
+                    else MoveShapes.stormShred(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), z, u * t.duration(), 1,
+                            com.arcaneguilds.magic.client.fx.MeshFx.FULL_BRIGHT);
+                });
+
         reg("arcaneguilds:tornado_shot", Materials.WIND, Mark.SCORCH, Pose.PALM_THRUST)
                 .projectileTrail().duration(SpellGeometry.TORNADO_TICKS + 3)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
@@ -936,6 +947,9 @@ final class FxPresets {
                         Math.max(2, t.size()), tell, u * t.duration(), t.duration(), rgb, m.canvas().light()));
         burst("arcaneguilds:demon_blast", Materials.DEMON, Mark.SCORCH, Pose.TWO_HAND_CHARGE, 0x4A1A6A,
                 (m, t, d, u, tell, rgb) -> Step215Shapes.demonBlast(m.canvas(), LedgerEffects.frame(m, 0, -.25, 0),
+                        Math.max(2, t.size()), tell, u * t.duration(), t.duration(), rgb, m.canvas().light()));
+        burst("arcaneguilds:poison_mist", Materials.WIND, Mark.SCORCH, Pose.TWO_HAND_CHARGE, 0x99C84E,
+                (m, t, d, u, tell, rgb) -> Step215Shapes.poisonMist(m.canvas(), LedgerEffects.frame(m, 0, -.25, 0),
                         Math.max(2, t.size()), tell, u * t.duration(), t.duration(), rgb, m.canvas().light()));
         burst("arcaneguilds:beast_soul_roar", Materials.BEAST_SOUL, Mark.CRACK, Pose.TWO_HAND_CHARGE, 0xC88A4A,
                 (m, t, d, u, tell, rgb) -> Step215Shapes.roar(m.canvas(), LedgerEffects.frame(m, 0, -.25, 0),
