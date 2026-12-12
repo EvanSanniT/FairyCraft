@@ -450,5 +450,18 @@
   "entity.arcaneguilds.royal_soldier": "Royal Soldier",
   "entity.arcaneguilds.fairy_hunter": "Fairy Hunter",
   "item.arcaneguilds.royal_soldier_spawn_egg": "Royal Soldier Spawn Egg",
-  "item.arcaneguilds.fairy_hunter_spawn_egg": "Fairy Hunter Spawn Egg"
+  "item.arcaneguilds.fairy_hunter_spawn_egg": "Fairy Hunter Spawn Egg",
+  "item.arcaneguilds.sealed_flame_blade": "Sealed Flame Blade",
+  "item.arcaneguilds.sealed_flame_blade.desc": "Hold use, then release: a sweep of sealed flame burns the mobs in front of you.",
+  "item.arcaneguilds.air_shatter_cannon": "Air Shatter Cannon",
+  "item.arcaneguilds.air_shatter_cannon.desc": "Hold use, then release: a blast of air throws back the mobs in front of you.",
+  "item.arcaneguilds.ten_form_spear": "Ten-Form Spear",
+  "item.arcaneguilds.ten_form_spear.desc": "Hold use, then release: a thrust in the spear's form. Sneak-use to change form.",
+  "item.arcaneguilds.shifting_greatsword": "Shifting Greatsword",
+  "item.arcaneguilds.shifting_greatsword.desc": "Each hit in a combo makes the blade reach further.",
+  "item.arcaneguilds.conductors_baton": "Conductor's Baton",
+  "item.arcaneguilds.conductors_baton.desc": "Use to draw mobs in; sneak-use to push them away.",
+  "item.arcaneguilds.rose_sword": "Rose Sword",
+  "item.arcaneguilds.rose_sword.desc": "Each hit softens the target's armour, up to three times.",
+  "effect.arcaneguilds.softened": "Softened"
 }

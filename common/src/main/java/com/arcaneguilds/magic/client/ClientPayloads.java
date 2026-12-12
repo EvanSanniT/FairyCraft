@@ -71,6 +71,10 @@ public final class ClientPayloads {
                         PlayerMenuScreen.elementColour(t.getString("element")), "✦");
             return;
         }
+        if (phase.equals(com.arcaneguilds.world.edolas.arms.Arms.FX_PHASE)) {
+            ArmsFx.receive(t);  // E3.3
+            return;
+        }
         if (phase.equals("teacher_leave")) {
             TeacherFx.leave(t.getDouble("x"), t.getDouble("y"), t.getDouble("z"), t.getString("element"), t.getString("kind"));
             return;

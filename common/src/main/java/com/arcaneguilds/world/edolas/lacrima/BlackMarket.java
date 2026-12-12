@@ -22,6 +22,8 @@ public final class BlackMarket {
     public static final String DEALER = "arcaneguilds.black_market";
     public static final int X_BALL_PRICE = 4, CORE_PRICE = 12;
     public static final int OVERCLOCK_PRICE = 40;
+    /** E3.3: the forbidden weapons. */
+    public static final int FLAME_BLADE_PRICE = 32, AIR_CANNON_PRICE = 36;
 
     private BlackMarket() {}
 
@@ -64,6 +66,15 @@ public final class BlackMarket {
                 com.arcaneguilds.world.edolas.vehicle.LacrimaEngineItem.overclock(new ItemStack(
                         com.arcaneguilds.world.edolas.vehicle.VehicleRegistry.engine(com.arcaneguilds.world.edolas.vehicle.EngineTier.FLAME).get())),
                 1, 20, 0.05f));
+        // E3.3: forbidden weapons, sold fully charged. Illegal: a soldier who sees one makes you Wanted.
+        for (var k : new com.arcaneguilds.world.edolas.arms.ArmRules.Kind[] {
+                com.arcaneguilds.world.edolas.arms.ArmRules.Kind.SEALED_FLAME_BLADE, com.arcaneguilds.world.edolas.arms.ArmRules.Kind.AIR_SHATTER_CANNON}) {
+            var arm = new ItemStack(com.arcaneguilds.world.edolas.arms.ArmsRegistry.item(k).get());
+            Charges.set(arm, k.maxCharges, k.maxCharges);
+            int cost = k == com.arcaneguilds.world.edolas.arms.ArmRules.Kind.SEALED_FLAME_BLADE ? FLAME_BLADE_PRICE : AIR_CANNON_PRICE;
+            offers.add(new MerchantOffer(new ItemCost(EdolasRegistry.LACRIMA_SHARD.get(), price.applyAsInt(cost)),
+                    java.util.Optional.of(new ItemCost(EdolasRegistry.REFINED_CORE.get(), 1)), arm, 1, 20, 0.05f));
+        }
     }
 
     public static LiteralArgumentBuilder<CommandSourceStack> command() {

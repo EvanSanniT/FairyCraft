@@ -84,6 +84,7 @@ public final class ArcaneGuilds {
         PlayerEvent.PLAYER_RESPAWN.register(
                 (p, end, reason) -> {
                     com.arcaneguilds.world.edolas.EdolasSpawn.respawned(p, end);
+                    com.arcaneguilds.world.edolas.arms.Legendaries.respawned(p);  // E3.3: soulbound items come back
                     PracticeArena.leave(p);
                     Power.syncAttributes(p);
                     ModNetwork.sync(p);
@@ -121,6 +122,7 @@ public final class ArcaneGuilds {
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.faction.Factions::tick);
         // E3.2: the Wanted level.
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.wanted.Wanted::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.arms.Arms::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.hall.GuildHall::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.hall.GuildHall::playerTick);
         // E2.3: mining Lacrima Ore restores the Magic Reserves (not in creative).
@@ -158,6 +160,7 @@ public final class ArcaneGuilds {
                     DefenseRequests.stop(server);
                     PracticeArena.clearAll();
                     com.arcaneguilds.world.edolas.wanted.Wanted.reset();
+                    com.arcaneguilds.world.edolas.arms.Arms.reset();
                 });
         EntityEvent.LIVING_DEATH.register(
                 (entity, source) -> {
@@ -165,6 +168,8 @@ public final class ArcaneGuilds {
                     // E3.2: arrests (before the death drops) and soldiers killed.
                     if (entity instanceof ServerPlayer arrested)
                         com.arcaneguilds.world.edolas.wanted.Wanted.died(arrested, source);
+                    if (entity instanceof ServerPlayer bound)
+                        com.arcaneguilds.world.edolas.arms.Legendaries.died(bound);  // E3.3: soulbound, never dropped
                     if (entity instanceof com.arcaneguilds.world.edolas.wanted.RoyalSoldier soldier)
                         com.arcaneguilds.world.edolas.wanted.Wanted.soldierKilled(soldier, source);
                     com.arcaneguilds.world.edolas.GateQuest.died(entity, source);

@@ -243,6 +243,8 @@ public final class ModRegistry {
                                                                         .forEach(i -> out.accept(i.get()));
                                                                 com.arcaneguilds.world.edolas.wanted.WantedRegistry.tabItems()
                                                                         .forEach(i -> out.accept(i.get()));
+                                                                com.arcaneguilds.world.edolas.arms.ArmsRegistry.tabItems()
+                                                                        .forEach(i -> out.accept(i.get()));
                                                             })));
 
     private ModRegistry() {}
@@ -254,6 +256,7 @@ public final class ModRegistry {
         com.arcaneguilds.world.edolas.terrain.EdolasTerrain.init();
         com.arcaneguilds.world.edolas.parkour.ParkourRegistry.init();
         com.arcaneguilds.world.edolas.wanted.WantedRegistry.init();
+        com.arcaneguilds.world.edolas.arms.ArmsRegistry.init();
         BLOCKS.register();
         ITEMS.register();
         ENTITIES.register();

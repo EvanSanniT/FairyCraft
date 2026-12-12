@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "arcaneguilds:x_ball"
+    "arcaneguilds:x_ball",
+    "arcaneguilds:sealed_flame_blade",
+    "arcaneguilds:air_shatter_cannon"
   ]
 }
