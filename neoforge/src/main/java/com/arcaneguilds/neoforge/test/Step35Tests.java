@@ -244,11 +244,13 @@ public class Step35Tests {
         mirror.setNoAi(true);
         LostSources.talk(p, mirror);
         h.assertFalse(mirror.duelling(), "The route requires Tartaros");
+        // A newly joined player has 60 ticks of vanilla spawn invulnerability.
+        h.runAfterDelay(65, () -> LostSources.talk(p, mirror));
         LostSources.setFlag(p, "tartaros_reached");
-        LostSources.talk(p, mirror);
-        h.assertTrue(mirror.duelling() && mirror.mirrorRank() == MageRank.C, "The mirror copies a D mage at rank C");
         float hp = p.getHealth();
-        h.runAfterDelay(24, () -> {
+        h.runAfterDelay(66, () -> h.assertTrue(mirror.duelling() && mirror.mirrorRank() == MageRank.C,
+                "The mirror copies a D mage at rank C"));
+        h.runAfterDelay(89, () -> {
             h.assertTrue(p.getHealth() < hp, "The stationary Mirror Demon lands the equipped projectile");
             var outsider = foe(h, height, 2, 3);
             h.assertTrue(com.arcaneguilds.magic.LostTeacher.arenaBlocks(p, p.damageSources().mobAttack(outsider)),
@@ -263,16 +265,18 @@ public class Step35Tests {
         });
     }
 
-    @GameTest(template = "empty", batch = "step35")
+    @GameTest(template = "empty", batch = "step35", timeoutTicks = 100)
     public static void fireGodBellowHurtsFireDragon(GameTestHelper h) {
         h.getLevel().getServer().setPvpAllowed(true);
         var m = move(h, "fire_gods_bellow");
         var p = mage(h, FIRE, 172, 1, 1);
         var dragon = mage(h, School.FIRE_DRAGON_SLAYER, 172, 1, 4);
         float casterHp = p.getHealth(), targetHp = dragon.getHealth();
-        aim(p, dragon.getBoundingBox().getCenter());
-        Casting.castPoolForTest(p, m);
-        h.runAfterDelay(m.windupTicks() + 12, () -> {
+        h.runAfterDelay(65, () -> {
+            aim(p, dragon.getBoundingBox().getCenter());
+            Casting.castPoolForTest(p, m);
+        });
+        h.runAfterDelay(65 + m.windupTicks() + 12, () -> {
             h.assertTrue(dragon.getHealth() < targetHp, "Black fire hits Fire Dragon Slayer");
             h.assertTrue(p.getHealth() == casterHp, "The Bellow leaves its caster unharmed");
             Casting.clear(p);
