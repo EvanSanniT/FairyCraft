@@ -3,8 +3,8 @@
 [Plan](docs/magic/phase-3-plan.md#35-devil-and-god-slayers)
 
 - Last agent: Codex, 2026-12-12.
-- Done: read AGENTS.md, CLAUDE.md, the Phase 3 plan and canon rows. Based on main at dcabb483.
-- In progress: implemented 16 move definitions, enabled all four kits, added palettes, VFX and sound-stack reuse, and authored move tests. Mirror Demon and bench setup still pending.
+- Done: based on main at dcabb483. The 16 move definitions, enabled schools, VFX, and rule/move tests landed in 7d2bd95.
+- In progress: added the Mirror Demon duel snapshot and targeted spell projection, Tartaros offer test, immunity matchup test, and reduced-effects bench page. Validation is pending.
 - Next: add move and school data, targeted rules and GameTests, Mirror Demon spell casting and offer coverage, tinted breath visuals, sounds and bench entries. Verify on both loaders and open a draft PR.
 - Tests: build, JUnit, GameTests and both client runs pending.
 - Names for Evan: God Slayer Heal, Black Lightning Ball, Lightning God's Armour, Fire God's Scythe.

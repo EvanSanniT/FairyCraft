@@ -273,6 +273,11 @@ final class AutoBench {
                 default -> false;
             });
         }));
+        jobs.add(new Job("moves-devil-god-low", "lane", () -> {
+            LedgerEffects.setLow(true);
+            LookBench.catalog(root.resolve("moves-devil-god-low"), move ->
+                    move.school().endsWith("_god_slayer") || move.school().equals("arcaneguilds:ice_devil_slayer"));
+        }));
         // Last, because it clears the dummies so all five casters stand in one clear row.
         jobs.add(new Job("poses", "poses", () -> {
             server(Minecraft.getInstance(), "kill @e[type=minecraft:armor_stand]");
@@ -360,7 +365,7 @@ final class AutoBench {
                 log("gave up on " + job.name + " (no progress)");
                 LookBench.reset();
             } else log("finished " + job.name);
-            if (job.name.equals("moves-wave2-low")) LedgerEffects.setLow(false);
+            if (job.name.equals("moves-wave2-low") || job.name.equals("moves-devil-god-low")) LedgerEffects.setLow(false);
             if (job.name.equals("forms-crowd")) {
                 String report = LedgerEffects.formCostReport() + " peakLive=" + LookScenes.formPeakLive
                         + " cap=" + com.arcaneguilds.magic.client.fx.FxBudget.TOTAL;

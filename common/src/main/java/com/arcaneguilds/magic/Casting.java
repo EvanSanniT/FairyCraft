@@ -422,7 +422,7 @@ public final class Casting {
     private static final Map<LivingEntity, Pin> pins = new WeakHashMap<>();
     private static boolean forwardingLink;
 
-    private static void pin(LivingEntity target, long until, boolean heavyGravity, MoveDef source) {
+    static void pin(LivingEntity target, long until, boolean heavyGravity, MoveDef source) {
         if (!target.isAlive()) return;
         pins.put(target, new Pin(target.position(), until, heavyGravity, source));
         if (target instanceof ServerPlayer sp && sp.connection != null) ModNetwork.sync(sp);
@@ -965,7 +965,7 @@ public final class Casting {
         applyEffects(e, spec, "");
     }
 
-    private static void applyEffects(LivingEntity e, String spec, String moveId) {
+    static void applyEffects(LivingEntity e, String spec, String moveId) {
         if (e == null || spec == null || spec.isBlank()) return;
         for (String part : spec.split(",")) {
             String[] f = part.trim().split(":");
@@ -2261,12 +2261,12 @@ public final class Casting {
     }
 
     private static CompoundTag packetTag(
-            ServerPlayer p, MoveDef m, String phase, Vec3 a, Vec3 b, int ticks, double size) {
+            LivingEntity p, MoveDef m, String phase, Vec3 a, Vec3 b, int ticks, double size) {
         var t = new CompoundTag();
         t.putString("move", m.id());
         t.putString("phase", phase);
         t.putInt("owner", p.getId());
-        t.putLong("stamp", now(p));
+        t.putLong("stamp", p instanceof ServerPlayer player ? now(player) : p.level().getGameTime());
         t.putInt("ticks", ticks);
         t.putDouble("size", size);
         t.putDouble("x", a.x);
@@ -2276,6 +2276,12 @@ public final class Casting {
         t.putDouble("v", b.y);
         t.putDouble("w", b.z);
         return t;
+    }
+
+    static void mirrorFx(LostTeacher demon, MoveDef move, String phase, Vec3 a, Vec3 b, int ticks, double size) {
+        var fx = new ModNetwork.Effect(packetTag(demon, move, phase, a, b, ticks, size));
+        for (var viewer : ((ServerLevel) demon.level()).players())
+            if (viewer.distanceToSqr(demon) <= 64 * 64) send(viewer, fx);
     }
 
     private static ModNetwork.Effect packet(

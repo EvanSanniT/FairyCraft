@@ -54,6 +54,7 @@ public class LostTeacher extends PathfinderMob {
 
     private UUID duelist;
     private int duelTicks;
+    private MirrorDuel mirror;
     boolean leaving;
 
     public LostTeacher(EntityType<? extends LostTeacher> type, Level level) {
@@ -80,6 +81,10 @@ public class LostTeacher extends PathfinderMob {
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.1, true));
         goalSelector.addGoal(2, new LookAtPlayerGoal(this, Player.class, 12));
         goalSelector.addGoal(3, new RandomLookAroundGoal(this));
+    }
+
+    public com.arcaneguilds.magic.progress.MageRank mirrorRank() {
+        return mirror == null ? null : mirror.rank();
     }
 
     public String sourceId() { return entityData.get(SOURCE); }
@@ -142,6 +147,7 @@ public class LostTeacher extends PathfinderMob {
             return;
         }
         if (getTarget() != p) setTarget(p);
+        if (mirror != null) mirror.tick(this, p);
     }
 
     private net.minecraft.sounds.SoundEvent wakeSound() {
@@ -154,7 +160,7 @@ public class LostTeacher extends PathfinderMob {
 
     /**
      * Starts the 1v1. {@code power} scales the teacher against the student: 0.5 = an easy fight (the dragon
-     * wants to lose), 1.15 = the mirror demon one rank above. Health is the student's own scaled; teachers are
+     * wants to lose), the mirror uses a rank-adjusted snapshot. Teachers are
      * in {@code arcaneguilds:bosses}, so spells deal player-level damage, not the x10 monster bonus.
      */
     public boolean startDuel(ServerPlayer p, double power) {
@@ -165,6 +171,7 @@ public class LostTeacher extends PathfinderMob {
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(hp);
         setHealth((float) hp);
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(Math.max(2, p.getMaxHealth() * 0.06 * power));
+        if (kind().equals("mirror")) mirror = new MirrorDuel(this, p);
         setInvulnerable(false);
         entityData.set(STATE, (byte) 2);
         DUELS.put(p.getUUID(), this);
@@ -176,6 +183,7 @@ public class LostTeacher extends PathfinderMob {
     void endDuel(ServerPlayer p, boolean won) {
         if (duelist != null) DUELS.remove(duelist);
         duelist = null;
+        mirror = null;
         setTarget(null);
         setInvulnerable(true);
         setHealth(getMaxHealth());
@@ -191,6 +199,7 @@ public class LostTeacher extends PathfinderMob {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
         if (!duelling() || duelist == null || source.getEntity() == null || !duelist.equals(source.getEntity().getUUID()))
             return false;
+        if (mirror != null) amount = mirror.reduceDamage(amount, ((ServerPlayer) source.getEntity()).server.overworld().getGameTime());
         if (amount >= getHealth()) {
             setHealth(1);
             endDuel((ServerPlayer) source.getEntity(), true);

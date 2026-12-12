@@ -65,6 +65,14 @@ public final class SlayerPassives {
                 PowerUps.active(caster), PowerUps.active(p)) && absorb(p, target, to);
     }
 
+    static boolean mirrorSpell(School from, ServerPlayer target, MoveDef move) {
+        School to = PlayerStore.INSTANCE.magic(target).school;
+        var attacker = LostMagic.rules(from);
+        var defender = LostMagic.rules(to);
+        return immune(defender, move.element(), from == null ? "" : from.id, attacker != null && attacker.slayer(),
+                false, PowerUps.active(target)) && absorb(target, defender, to);
+    }
+
     public static boolean vanilla(LivingEntity entity, DamageSource source) {
         if (!(entity instanceof ServerPlayer p) || source.getEntity() == p) return false;
         var school = PlayerStore.INSTANCE.magic(p).school;

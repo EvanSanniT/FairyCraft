@@ -3,6 +3,9 @@ package com.arcaneguilds.neoforge.test;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.magic.LostMagic;
+import com.arcaneguilds.magic.LostSources;
+import com.arcaneguilds.magic.TeacherSpawns;
+import com.arcaneguilds.magic.progress.MageRank;
 import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.Power;
 import com.arcaneguilds.magic.School;
@@ -221,6 +224,51 @@ public class Step35Tests {
         });
         h.runAfterDelay(m.windupTicks() + 62, () -> {
             h.assertTrue(Math.abs(Casting.punch(p, source, 8) - baseline) < .001, "Armour expires after 3 s");
+            Casting.clear(p);
+            h.succeed();
+        });
+    }
+    @GameTest(template = "empty", batch = "step35", timeoutTicks = 100)
+    public static void mirrorDuelCastsAndOffersIceDevil(GameTestHelper h) {
+        int height = 160;
+        var p = mage(h, FIRE, height, 1, 1);
+        var data = PlayerStore.INSTANCE.magic(p);
+        var source = LostSources.get("ice_devil_mirror");
+        var mirror = TeacherSpawns.spawn(h.getLevel(), h.absolutePos(at(1, 4).above(height)), source);
+        mirror.setNoGravity(true);
+        mirror.setNoAi(true);
+        LostSources.talk(p, mirror);
+        h.assertFalse(mirror.duelling(), "The route requires Tartaros");
+        LostSources.setFlag(p, "tartaros_reached");
+        LostSources.talk(p, mirror);
+        h.assertTrue(mirror.duelling() && mirror.mirrorRank() == MageRank.C, "The mirror copies a D mage at rank C");
+        float hp = p.getHealth();
+        h.runAfterDelay(24, () -> {
+            h.assertTrue(p.getHealth() < hp, "The stationary Mirror Demon hits with a spell from the copied bar");
+            var outsider = foe(h, height, 2, 3);
+            h.assertTrue(com.arcaneguilds.magic.LostTeacher.arenaBlocks(p, p.damageSources().mobAttack(outsider)),
+                    "The arena keeps outsiders from hitting the student");
+            h.assertFalse(mirror.hurt(p.damageSources().mobAttack(outsider), 500), "Outsiders cannot hit the mirror");
+            mirror.hurt(p.damageSources().playerAttack(p), 500);
+            h.assertTrue(!mirror.duelling() && data.lost().offer().equals(ICE.id), "Winning makes the Ice Devil offer");
+            LostMagic.respond(p, "lost_review", ICE.id, data.revision);
+            LostMagic.respond(p, "lost_accept", ICE.id, data.revision);
+            h.assertTrue(data.school == ICE && mirror.isRemoved(), "Accepting teaches the kit and dismisses the teacher");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step35")
+    public static void fireGodBellowHurtsFireDragon(GameTestHelper h) {
+        var m = move(h, "fire_gods_bellow");
+        var p = mage(h, FIRE, 172, 1, 1);
+        var dragon = mage(h, School.FIRE_DRAGON_SLAYER, 172, 1, 4);
+        float casterHp = p.getHealth(), targetHp = dragon.getHealth();
+        aim(p, dragon.getBoundingBox().getCenter());
+        Casting.castPoolForTest(p, m);
+        h.runAfterDelay(m.windupTicks() + 4, () -> {
+            h.assertTrue(dragon.getHealth() < targetHp, "Black fire hits Fire Dragon Slayer");
+            h.assertTrue(p.getHealth() == casterHp, "The Bellow leaves its caster unharmed");
             Casting.clear(p);
             h.succeed();
         });
