@@ -10,6 +10,7 @@ import com.arcaneguilds.magic.client.fx.Materials.Material;
 import com.arcaneguilds.magic.client.fx.MeshFx;
 import com.arcaneguilds.magic.client.fx.MoveShapes;
 import com.arcaneguilds.magic.client.fx.Primitives;
+import com.arcaneguilds.magic.client.fx.Seals;
 import com.arcaneguilds.magic.client.fx.Step218Shapes;
 
 import net.minecraft.client.Minecraft;
@@ -59,6 +60,9 @@ final class TravelFx {
         double lastX = Double.NaN, lastZ, speed;
         double patchX = Double.NaN, patchZ;
         long lastStride, lastStep;
+        /** Step 2.20: rise per tick (Wind Ride's lift), facing (High Speed's turns), and when each last fired. */
+        double lastY = Double.NaN, lastDy, lastYaw = Double.NaN;
+        long burstAt = -100, turnAt = -100;
         final List<double[]> marks = new ArrayList<>(); // ice patches and giant strides: x, y, z, time, yaw
         /** Where the mage was over the last ticks (x, y, z, yaw), newest at {@code head - 1}: Run's afterimages. */
         final double[][] trail = new double[TRAIL][4];
@@ -71,7 +75,7 @@ final class TravelFx {
     }
 
     /** One tap: a blink or a lightning bolt. */
-    private record Tap(String kind, Vec3 from, Vec3 to, long start, long seed) {}
+    private record Tap(String kind, Vec3 from, Vec3 to, long start, long seed, int owner) {}
 
     private static final Map<Integer, Look> looks = new HashMap<>();
     private static final List<Tap> taps = new ArrayList<>();
@@ -168,11 +172,23 @@ final class TravelFx {
 
     /** A tap movement form: {@code kind} = blink, bolt or thrust. */
     static void tap(String kind, Vec3 from, Vec3 to, long ageOffset) {
+        tap(kind, from, to, ageOffset, -1);
+    }
+
+    /** As above, by the mage who moved ({@code owner} entity id, or -1 on the bench). */
+    static void tap(String kind, Vec3 from, Vec3 to, long ageOffset, int owner) {
         var level = Minecraft.getInstance().level;
         if (level == null) return;
         if (taps.size() >= 32) taps.remove(0);
         long now = level.getGameTime();
-        taps.add(new Tap(kind, from, to, now - ageOffset, now * 31 + (long) (from.x * 7 + from.z * 13)));
+        Tap tap = new Tap(kind, from, to, now - ageOffset, now * 31 + (long) (from.x * 7 + from.z * 13), owner);
+        taps.add(tap);
+        if (kind.equals("thrust")) thrustStart(tap, ageOffset == 0);
+        if (kind.equals("bolt") && (ageOffset == 0 || owner < 0))
+            for (int k = 1; k <= 3; k++)
+                MagicFx.benchBurst(com.arcaneguilds.magic.client.fx.SchoolFx.LIGHTNING, 0, 3,
+                        from.lerp(to, k / 4.0).add(0, 1, 0), new Vec3(0, .4, 0), Math.max(0, owner), tap.seed + k,
+                        mine(owner));
         if (ageOffset == 0) {
             var out = TAP_OUT.get(kind);
             if (out != null) {
@@ -202,7 +218,9 @@ final class TravelFx {
         }
         long now = level.getGameTime();
         taps.removeIf(t -> now - t.start > (t.kind.equals("bolt") ? BOLT_TICKS + CRACKLE_TICKS
-                : t.kind.equals("thrust") || JETS.containsKey(t.kind) ? THRUST_TICKS : BLINK_TICKS));
+                : t.kind.equals("thrust") ? THRUST_LIFE : JETS.containsKey(t.kind) ? THRUST_TICKS : BLINK_TICKS));
+        landings.keySet().retainAll(taps);
+        for (Tap t : taps) if (t.kind.equals("thrust")) thrustTick(t, now - t.start);
         for (Iterator<Map.Entry<Integer, Look>> it = looks.entrySet().iterator(); it.hasNext(); ) {
             var e = it.next();
             Entity owner = level.getEntity(e.getKey());
@@ -225,6 +243,7 @@ final class TravelFx {
             tr[3] = yaw(owner, 1);
             l.trailHead = (l.trailHead + 1) % TRAIL;
             l.trailCount = Math.min(TRAIL, l.trailCount + 1);
+            feel(l, owner, now, step);
             boolean moving = benchMoving || l.speed > .05;
             if (l.kind.equals("ice") && moving
                     && (Double.isNaN(l.patchX) || Math.hypot(x - l.patchX, z - l.patchZ) > .8)) {
@@ -236,6 +255,7 @@ final class TravelFx {
                 l.lastStride = now;
                 mark(l, owner, now);
             }
+            if (moving) trailParticles(l, owner, now);
             // Footfalls of the form, only while really moving (the bench's stand-ins stay quiet).
             Voice v = VOICES.get(l.kind);
             if (v != null && l.speed > .05 && now - l.lastStep >= v.every) {
@@ -244,6 +264,54 @@ final class TravelFx {
             }
         }
     }
+
+    /** Fire Thrust taps stay this long, so the landing can still show after the jet is out. */
+    static final int THRUST_LIFE = 30, LAND_TICKS = 10, BURST_TICKS = 10, TURN_TICKS = 6;
+    /** Where and when each Fire Thrust landed: x, y, z, tick. */
+    private static final Map<Tap, double[]> landings = new HashMap<>();
+
+    /**
+     * Step 2.20 (Evan picked all five ideas, Dec 12), the moments each form reacts to, seen on every screen:
+     * Wind Ride's sudden lift (a jump or the air jump) throws a burst of wind under the feet; High Speed: Run
+     * crackles on sharp turns; Earth Slide grinds cracks into the ground (drawn only) with chips kicked up.
+     */
+    private static void feel(Look l, Entity owner, long now, double step) {
+        double y = owner.getY(), dy = Double.isNaN(l.lastY) ? 0 : y - l.lastY;
+        double yaw = yaw(owner, 1), turn = Double.isNaN(l.lastYaw) ? 0 : Math.abs(Mth.wrapDegrees(yaw - l.lastYaw));
+        l.lastY = y;
+        l.lastYaw = yaw;
+        Vec3 feet = owner.position();
+        switch (l.kind) {
+            case "ride" -> {
+                if (dy > .25 && l.lastDy < .12 && now - l.burstAt > 6) {
+                    l.burstAt = now;
+                    MagicFx.benchBurst(com.arcaneguilds.magic.client.fx.SchoolFx.WIND, 2, 8, feet, new Vec3(0, -1, 0), owner.getId(), now, mine(owner.getId()));
+                    SoundStacks.play(AIR_BURST, feet);
+                }
+            }
+            case "run" -> {
+                if (turn > 12 && l.speed > .15 && now - l.turnAt > 2) {
+                    l.turnAt = now;
+                    MagicFx.benchBurst(com.arcaneguilds.magic.client.fx.SchoolFx.LIGHTNING, 0, 3, feet.add(0, .3, 0), new Vec3(0, .3, 0), owner.getId(),
+                            now, mine(owner.getId()));
+                }
+            }
+            case "earth_slide" -> {
+                if (l.speed > .05 && (Double.isNaN(l.patchX) || Math.hypot(feet.x - l.patchX, feet.z - l.patchZ) > 1.2)) {
+                    l.patchX = feet.x;
+                    l.patchZ = feet.z;
+                    ImpactFx.groundMark(com.arcaneguilds.magic.client.fx.Decals.Mark.CRACK, feet, .6, 0x3B2A1A);
+                    MagicFx.benchBurst(com.arcaneguilds.magic.client.fx.SchoolFx.EARTH, 2, 3, feet.add(0, .1, 0), new Vec3(0, 1, 0), owner.getId(), now,
+                            mine(owner.getId()));
+                }
+            }
+            default -> {}
+        }
+        l.lastDy = dy;
+    }
+
+    private static final List<SoundStacks.Layer> AIR_BURST = SoundStacks.parse("entity.breeze.wind_burst@1.3*.45"),
+            THRUST_LAND = SoundStacks.parse("block.fire.extinguish@1.2*.3+entity.blaze.hurt@1.8*.15");
 
     private static void mark(Look l, Entity owner, long now) {
         if (l.marks.size() >= MARKS) l.marks.remove(0);
@@ -259,7 +327,8 @@ final class TravelFx {
     private static final FxMesh SLAB = Primitives.slab(1, 1, 1), BALL = Primitives.sphere(1, 1),
             HEX = Primitives.prism(6, 1), CRYSTAL = Primitives.crystal(1, .35, 5),
             RING = Primitives.ring(1, .06, 28, 5), THIN_RING = Primitives.ring(1, .03, 28, 4),
-            WATER_RING = Primitives.ring(1, .14, 28, 6);
+            WATER_RING = Primitives.ring(1, .14, 28, 6), DISC = Primitives.prism(20, 1),
+            STAR4 = Primitives.star(4, .42), STAR5 = Primitives.star(5, .45);
 
     static void render(FxCanvas canvas, Vec3 camera, float partial) {
         var mc = Minecraft.getInstance();
@@ -289,9 +358,13 @@ final class TravelFx {
                     afterimages(canvas, l, camera, moving);
                     frame(feet.subtract(camera), yaw(owner, partial), s);
                     run(canvas, age, moving, low);
+                    turnCrackle(canvas, l, camera, now);
                 }
                 case "ice" -> ice(canvas, l, camera, now, age, moving, low);
-                case "ride" -> ride(canvas, age, moving, low);
+                case "ride" -> {
+                    ride(canvas, age, moving, low);
+                    windBurst(canvas, now - l.burstAt);
+                }
                 case "surf" -> surf(canvas, age, moving, low);
                 case "giant" -> giant(canvas, l, camera, now, age, s, low);
                 // The bird's wings draw on the body (PlayerFormLayer); here only the feathers it sheds.
@@ -310,7 +383,10 @@ final class TravelFx {
         for (Tap t : taps) {
             if (!FxBudget.inRange(t.to.distanceTo(camera))) continue;
             double age = now - t.start;
-            if (t.kind.equals("bolt")) bolt(canvas, t, camera, age);
+            if (t.kind.equals("bolt")) {
+                boltGhosts(canvas, t, camera, age);
+                bolt(canvas, t, camera, age);
+            }
             else if (t.kind.equals("thrust")) thrust(canvas, t, camera, age);
             else if (JETS.containsKey(t.kind)) jet(canvas, t, camera, age, JETS.get(t.kind));
             else if (t.kind.equals("star")) blink(canvas, t, camera, age, Materials.CELESTIAL);
@@ -375,6 +451,58 @@ final class TravelFx {
             POSE.origin(A[0], A[1], A[2]).scale(.22 * s);
             MeshFx.glow(BALL, POSE, Materials.argb(alpha, m.glow()), c.glow());
         }
+    }
+
+    /** Wind Ride's lift: a ring of wind bursting out under the feet, with three short gust arcs. */
+    private static void windBurst(FxCanvas c, double age) {
+        if (age < 0 || age >= BURST_TICKS) return;
+        FR.at(0, 0, 0, A);
+        Impacts.ring(A[0], A[1], A[2], Impacts.ringRadius(age, 1.3 * FR.u[1]), .14 * FR.u[1], Materials.WIND.glow(),
+                Impacts.ringAlpha(age), c.glow());
+        float fade = (float) (1 - age / BURST_TICKS);
+        for (int k = 0; k < 3; k++) {
+            double ang = k * Math.PI * 2 / 3 + age * .2, r = .3 + .07 * age;
+            FR.at(Math.cos(ang) * r, -.05 - .03 * age, Math.sin(ang) * r, A);
+            FR.at(Math.cos(ang + .9) * r, -.05 - .03 * age, Math.sin(ang + .9) * r, B);
+            glowSlab(A, B, .06, .03, Materials.argb(fade * .85f, Materials.WIND.lit()), c);
+        }
+    }
+
+    /** High Speed: Run's sharp turns: a green crackle from where the mage was a moment ago to their heels. */
+    private static void turnCrackle(FxCanvas c, Look l, Vec3 camera, double now) {
+        double age = now - l.turnAt;
+        if (age < 0 || age >= TURN_TICKS || l.trailCount < 4) return;
+        double[] p = l.trail[Math.floorMod(l.trailHead - 4, TRAIL)], q = l.trail[Math.floorMod(l.trailHead - 1, TRAIL)];
+        Vec3 a = new Vec3(p[0] - camera.x, p[1] - camera.y + .3, p[2] - camera.z);
+        Vec3 d = new Vec3(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
+        if (d.lengthSqr() < .01) return;
+        Vec3 side = new Vec3(-d.z, 0, d.x).normalize();
+        zigzag(c, a, d, side, 5, .18, l.turnAt * 7, 0, 1, (float) (1 - age / TURN_TICKS), Materials.HIGH_SPEED, .5);
+    }
+
+    /** Lightning Travel's afterimages (step 2.20): yellow glow copies of the mage left along the bolt. */
+    private static void boltGhosts(FxCanvas c, Tap t, Vec3 camera, double age) {
+        double life = BOLT_TICKS + CRACKLE_TICKS;
+        if (age >= life) return;
+        Vec3 d = new Vec3(t.to.x - t.from.x, 0, t.to.z - t.from.z);
+        if (d.lengthSqr() < .25) return;
+        double yaw = Math.toDegrees(Math.atan2(-d.x, d.z));
+        for (int k = 1; k <= 3; k++) {
+            double at = k / 4.0;
+            float alpha = (float) (.4 * (1 - age / life) * (.5 + .5 * at));
+            Vec3 p = t.from.lerp(t.to, at).subtract(camera);
+            frame(p, yaw, 1);
+            FR.at(0, .1, 0, A);
+            FR.at(0, .75, -.05, B);
+            glowSlab(A, B, .34, .2, Materials.argb(alpha * .8f, Materials.LIGHTNING.lit()), c);
+            FR.at(0, .75, -.05, A);
+            FR.at(0, 1.4, .08, B);
+            glowSlab(A, B, .48, .26, Materials.argb(alpha, Materials.LIGHTNING.lit()), c);
+            FR.at(0, 1.62, .12, A);
+            POSE.origin(A[0], A[1], A[2]).scale(.22);
+            MeshFx.glow(BALL, POSE, Materials.argb(alpha, Materials.LIGHTNING.glow()), c.glow());
+        }
+        frame(Vec3.ZERO, 0, 1);
     }
 
     /** High Speed: Run. */
@@ -831,60 +959,149 @@ final class TravelFx {
         }
     }
 
-    /** Fire Thrust colours: the same normal fire as the Fire school's spells (SchoolFx.FIRE). */
-    private static final int FIRE_CORE = 0xFFE08A, FIRE_LIT = 0xFF6A1A, FIRE_DARK = 0x7A1E06;
+    /**
+     * Fire Thrust colours and flame: the same fire as the Fire school's spells (SchoolFx.FIRE, and Fire Blast's
+     * outlined flame tint #FF7A1E).
+     */
+    private static final int FIRE_CORE = 0xFFE08A, FIRE_HOT = 0xFFD087, FIRE_WHITE = 0xFFFBEA, FIRE_LIT = 0xFF7A1E;
     private static final Material THRUST_FLAME = Materials.PURPLE_FLAME.tinted(0xFF000000 | FIRE_LIT);
+    private static final FxMesh TONGUE = Primitives.lance(1, .5, 5, .25);
+    /** The jet burns at the mage's feet this long, while they fly. */
+    static final int JET_TICKS = 10;
+    private static final double[] SEAL_UP = {0, 1, 0}, SEAL_FACING = new double[3];
+
+    /** Where Fire Thrust's jet is now: the mage's feet while they fly, else along the path with a small arc. */
+    private static Vec3 jetAt(Tap t, double age, float partial) {
+        var level = Minecraft.getInstance().level;
+        Entity owner = t.owner < 0 || level == null ? null : level.getEntity(t.owner);
+        if (owner != null && !owner.isRemoved()) return owner.getPosition(partial);
+        double k = Math.clamp(age / JET_TICKS, 0, 1);
+        return t.from.lerp(t.to, k).add(0, .6 * Math.sin(Math.PI * k), 0);
+    }
+
+    /** The way the jet blows: back the way the mage came and down, unit length. */
+    private static Vec3 jetDir(Tap t) {
+        Vec3 d = new Vec3(t.to.x - t.from.x, 0, t.to.z - t.from.z);
+        if (d.lengthSqr() < 1e-6) return new Vec3(0, -1, 0);
+        return d.normalize().scale(-.8).add(0, -.6, 0).normalize();
+    }
+
+    /** Fire Thrust sets off: a burst of our flame and ember sprites, and a scorch mark where they pushed off. */
+    private static void thrustStart(Tap t, boolean fresh) {
+        // Live taps once; the bench (no owner) re-sends its taps each beat, so show them every time.
+        if (!fresh && t.owner >= 0) return;
+        Vec3 up = new Vec3(0, 1, 0);
+        MagicFx.benchBurst(com.arcaneguilds.magic.client.fx.SchoolFx.FIRE, 2, 12, t.from.add(0, .15, 0), up,
+                Math.max(0, t.owner), t.seed, mine(t.owner));
+        ImpactFx.groundMark(com.arcaneguilds.magic.client.fx.Decals.Mark.SCORCH, t.from, .85, 0x2A1206);
+    }
+
+    /** Each tick the jet burns: flame and ember sprites blown back from the feet. */
+    private static void thrustTick(Tap t, long age) {
+        // Step 2.20: the landing. Embers burst up, a small scorch and a ring where the mage comes down.
+        if (age >= 4 && t.owner >= 0 && !landings.containsKey(t)) {
+            var level = Minecraft.getInstance().level;
+            Entity owner = level == null ? null : level.getEntity(t.owner);
+            if (owner != null && owner.onGround()) {
+                Vec3 at = owner.position();
+                landings.put(t, new double[] {at.x, at.y, at.z, t.start + age});
+                MagicFx.benchBurst(com.arcaneguilds.magic.client.fx.SchoolFx.FIRE, 2, 10, at.add(0, .1, 0), new Vec3(0, 1, 0), t.owner, t.seed + 1,
+                        mine(t.owner));
+                ImpactFx.groundMark(com.arcaneguilds.magic.client.fx.Decals.Mark.SCORCH, at, .6, 0x2A1206);
+                SoundStacks.play(THRUST_LAND, at);
+            }
+        }
+        if (age < 0 || age >= JET_TICKS) return;
+        Vec3 at = jetAt(t, age, 1), dir = jetDir(t);
+        MagicFx.benchBurst(com.arcaneguilds.magic.client.fx.SchoolFx.FIRE, 0, LedgerEffects.low() ? 1 : 3,
+                at.add(0, .1, 0), dir, Math.max(0, t.owner), t.seed, mine(t.owner));
+    }
+
+    private static boolean mine(int owner) {
+        var p = Minecraft.getInstance().player;
+        return p != null && p.getId() == owner;
+    }
 
     /**
-     * Fire Thrust (Evan, Dec 11: "the fire one should be a small thrust"): a burst of flame at the feet jetting
-     * back the way the mage came, a ring of heat on the ground, and a short tail of fire along the path that the
-     * mage leaves behind as they fly.
+     * Fire Thrust. Step 2.20 (Evan, Dec 12: "the fire movement needs to look like the other magic in the game"):
+     * drawn with the same toolkit as the Fire spells instead of plain glow balls. The Fire seal flashes open on
+     * the ground where the mage pushes off, over a scorch mark and a heat ring; a jet of outlined cel flame
+     * tongues with a white-hot core burns at their feet as they fly, blowing back and down; our flame and ember
+     * sprites stream off it (thrustTick).
      */
     private static void thrust(FxCanvas c, Tap t, Vec3 camera, double age) {
         boolean low = LedgerEffects.low();
-        double u = Math.clamp(age / THRUST_TICKS, 0, 1);
-        float fade = (float) (1 - u);
-        Vec3 a = t.from.subtract(camera), b = t.to.subtract(camera);
-        Vec3 d = new Vec3(b.x - a.x, 0, b.z - a.z);
-        if (d.lengthSqr() < 1e-6) return;
-        Vec3 dir = d.normalize();
-        // Heat ring where they pushed off, and a second, wider one a beat later.
-        for (int k = 0; k < 2; k++) {
-            double ra = age - k * 2;
-            if (ra < 0) continue;
-            Impacts.ring(a.x, a.y + .03, a.z, Impacts.ringRadius(ra, 1.0 + .5 * k), .16 - .05 * k,
-                    k == 0 ? FIRE_CORE : FIRE_LIT, Impacts.ringAlpha(ra), c.glow());
+        Vec3 a = t.from.subtract(camera);
+        Vec3 flat = new Vec3(t.to.x - t.from.x, 0, t.to.z - t.from.z);
+        if (flat.lengthSqr() < 1e-6) return;
+        Vec3 fwd = flat.normalize();
+        // The Fire seal, flat on the ground where they pushed off: snaps open, then fizzles out.
+        SEAL_FACING[0] = fwd.x;
+        SEAL_FACING[1] = 0;
+        SEAL_FACING[2] = fwd.z;
+        double sealAge = age < 6 ? age : age - 6;
+        Seals.draw(com.arcaneguilds.magic.client.fx.SchoolFx.FIRE, a.x, a.y + .04, a.z, SEAL_UP, SEAL_FACING, .85,
+                sealAge, age < 6 ? Seals.Mode.CAST : Seals.Mode.FIZZLE, c.seal(), c.sealGlow());
+        Impacts.ring(a.x, a.y + .03, a.z, Impacts.ringRadius(age, 1.3), .12, FIRE_LIT, Impacts.ringAlpha(age), c.glow());
+        double[] land = landings.get(t);
+        if (land != null) {
+            double la = t.start + age - land[3];
+            if (la >= 0 && la < LAND_TICKS)
+                Impacts.ring(land[0] - camera.x, land[1] - camera.y + .03, land[2] - camera.z, Impacts.ringRadius(la, 1.0),
+                        .1, FIRE_CORE, Impacts.ringAlpha(la), c.glow());
         }
-        // The jet: puffs thrown back and down from the feet, swelling and cooling as they go.
-        int puffs = low ? 4 : 9;
-        for (int k = 0; k < puffs; k++) {
-            double h = MoveShapes.hash(t.seed + k, 61), side = MoveShapes.hash(t.seed + k, 62) - .5;
-            double tt = Math.clamp(u * 1.4 - h * .3, 0, 1);
-            if (tt <= 0 || tt >= 1) continue;
-            double back = .2 + 1.6 * tt, x = a.x - dir.x * back - dir.z * side * .9 * tt,
-                    z = a.z - dir.z * back + dir.x * side * .9 * tt, y = a.y + .25 + .5 * tt * (h - .3);
-            double r = (.14 + .3 * tt) * (1 - .4 * tt);
-            POSE.origin(x, y, z).scale(r);
-            MeshFx.glow(BALL, POSE, Materials.argb((float) (1 - tt) * .9f, tt < .35 ? FIRE_CORE : FIRE_LIT), c.glow());
-            if (!low && k % 3 == 0) {
-                POSE.origin(x, y + .05, z).scale(r * .8);
-                cel(BALL, THRUST_FLAME, (float) (1 - tt) * .85f, c, false);
-            }
+        // The jet at the feet, burning out over JET_TICKS.
+        if (age >= JET_TICKS) return;
+        float partial = (float) (age - Math.floor(age));
+        Vec3 feet = jetAt(t, age, partial).subtract(camera), dir = jetDir(t);
+        double life = 1 - age / JET_TICKS, swell = Math.min(1, age / 2.0);
+        double size = Math.pow(life, .6) * (.6 + .4 * swell);
+        // White-hot core where the flame leaves the feet.
+        POSE.origin(feet.x, feet.y + .05, feet.z).scale(.22 * size);
+        MeshFx.glow(BALL, POSE, Materials.argb((float) life, FIRE_HOT), c.glow());
+        POSE.scale(.11 * size);
+        MeshFx.glow(BALL, POSE, Materials.argb((float) life, FIRE_WHITE), c.glow());
+        POSE.origin(feet.x, feet.y + .05, feet.z).scale(.5 * size);
+        MeshFx.glow(BALL, POSE, Materials.argb((float) (.18 * life), FIRE_LIT), c.glow());
+        // Outlined flame tongues fanned round the jet, flickering in length.
+        Vec3 p1 = dir.cross(new Vec3(0, 1, 0));
+        p1 = p1.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : p1.normalize();
+        Vec3 p2 = dir.cross(p1).normalize();
+        int tongues = low ? 3 : 6;
+        for (int i = 0; i < tongues; i++) {
+            double spin = t.seed * .7 + i * Math.PI * 2 / tongues + age * .5;
+            double len = ((i % 2 == 0 ? 1.0 : .7) + .2 * Math.sin(age * 2.7 + i * 1.9 + t.seed)) * size;
+            if (len < .05) continue;
+            double fan = i % 2 == 0 ? .2 : .32;
+            Vec3 off = p1.scale(Math.cos(spin) * fan).add(p2.scale(Math.sin(spin) * fan));
+            double ox = off.x, oy = off.y, oz = off.z;
+            double ax = dir.x + ox, ay = dir.y + oy, az = dir.z + oz;
+            double w = (i % 2 == 0 ? .24 : .17) * Math.max(.4, size);
+            POSE.origin(feet.x + ox * .3, feet.y + .05 + oy * .3, feet.z + oz * .3).aim(ax, ay, az).roll(spin)
+                    .scale(w, w, len);
+            int lit = i == 0 ? FIRE_HOT : i % 2 == 0 ? FIRE_CORE : THRUST_FLAME.lit();
+            MeshFx.body(TONGUE, POSE, THRUST_FLAME.tile(), Materials.argb(1, lit),
+                    Materials.argb(1, THRUST_FLAME.shade()), c.light(), c.solid());
+            MeshFx.outline(TONGUE, POSE, MeshFx.outlineWidth(THRUST_FLAME.outline() * .8f, POSE), Materials.INK, c.ink());
         }
-        // The tail along the path, drawn behind the mage and burning out from the start.
-        double len = d.length();
-        int beads = low ? 5 : 10;
-        double head = Math.min(1, u * 2.2), tail = Math.max(0, u * 1.6 - .5);
-        for (int i = 0; i < beads; i++) {
-            double k = tail + (head - tail) * i / (beads - 1.0);
-            if (head - tail < .02) break;
-            double y = a.y + .6 + .5 * Math.sin(Math.PI * k) * Math.min(1, len / 4);
-            double w = (.08 + .12 * (1 - Math.abs(k - (head + tail) / 2) * 2)) * fade;
-            if (w < .01) continue;
-            POSE.origin(a.x + d.x * k, y, a.z + d.z * k).scale(w);
-            MeshFx.glow(BALL, POSE, Materials.argb(fade * .8f, i % 3 == 0 ? FIRE_DARK : i % 2 == 0 ? FIRE_CORE : FIRE_LIT),
-                    c.glow());
+    }
+
+    /** Held forms leave a few of their school's own sprites behind them while they move. */
+    private static void trailParticles(Look l, Entity owner, long now) {
+        int every;
+        com.arcaneguilds.magic.client.fx.SchoolFx school;
+        switch (l.kind) {
+            case "meteor" -> { every = 2; school = com.arcaneguilds.magic.client.fx.SchoolFx.HEAVENLY_BODY; }
+            case "card" -> { every = 5; school = com.arcaneguilds.magic.client.fx.SchoolFx.CARD_MAGIC; }
+            case "dolls" -> { every = 5; school = com.arcaneguilds.magic.client.fx.SchoolFx.SEITH_MAGIC; }
+            default -> { return; }
         }
+        if (now % every != 0) return;
+        double yaw = Math.toRadians(yaw(owner, 1));
+        Vec3 back = new Vec3(Math.sin(yaw), 0, -Math.cos(yaw));
+        Vec3 at = owner.position().add(back.scale(.4)).add(0, l.kind.equals("meteor") ? .5 : 0, 0);
+        MagicFx.benchBurst(school, 1, 1, at, back.add(0, .2, 0), owner.getId(), owner.getId() * 31L + 7,
+                mine(owner.getId()));
     }
 
     // ---- Dec 11: the other schools' movement forms (Evan approved all 13) ----
@@ -969,6 +1186,7 @@ final class TravelFx {
     private static void earthSlide(FxCanvas c, double age, double moving, boolean low) {
         double bob = .03 * Math.sin(age * .3);
         double[] p0 = new double[3], p1 = new double[3], p2 = new double[3], p3 = new double[3];
+        // Step 2.20: Earth stays heavy and grounded; the slab grinds cracks into the ground behind it (feel()).
         FR.at(-.55, .08 + bob, -.7, p0);
         FR.at(.55, .08 + bob, -.7, p1);
         FR.at(.6, .14 + bob, .75, p2);
@@ -1007,9 +1225,14 @@ final class TravelFx {
         }
     }
 
-    /** Card Glide: standing on a big glowing card that sways. */
+    /**
+     * Card Glide: riding a big glowing card that sways, just under the soles. Step 2.20 (Evan, Dec 12): the mage
+     * hovers ({@link com.arcaneguilds.magic.TravelModes#hover}), so the card floats clear of the ground with its
+     * light pooled on the ground below.
+     */
     private static void cardRide(FxCanvas c, double age, double moving, boolean low) {
-        double tilt = .06 * Math.sin(age * .2), y = .12 + .05 * Math.sin(age * .15);
+        double tilt = .06 * Math.sin(age * .2), y = -.07 + .03 * Math.sin(age * .15);
+        groundGlow(c, "card", .7, Materials.CARD.glow(), .35f);
         double[] p0 = new double[3], p1 = new double[3], p2 = new double[3], p3 = new double[3];
         FR.at(-.45, y - tilt, -.7, p0);
         FR.at(.45, y + tilt, -.7, p1);
@@ -1047,18 +1270,62 @@ final class TravelFx {
         }
     }
 
-    /** Heavenly Body: Meteor: a bright star-shell around the body and a long golden tail. */
+    /**
+     * Heavenly Body: Meteor. Step 2.20 (Evan, Dec 12: float, don't walk): the mage hovers on a turning star disc
+     * (outlined, the school's pale star blue), three small stars orbit the waist, a faint star-shell glows round
+     * the body, and a white-blue tail streams back while moving. Starlight pools on the ground below.
+     */
     private static void meteor(FxCanvas c, double age, double moving, boolean low) {
-        FR.at(0, 1.0, 0, A);
-        POSE.origin(A[0], A[1], A[2]).scale((.95 + .05 * Math.sin(age * .5)) * FR.u[1], 1.25 * FR.u[1], .95 * FR.u[1]);
-        MeshFx.glow(BALL, POSE, Materials.argb(.22f + .1f * (float) moving, Materials.CELESTIAL.lit()), c.glow());
-        int n = low ? 5 : 10;
-        for (int k = 0; k < n; k++) {
-            double t = k / (double) n;
-            FR.at(.08 * Math.sin(age * .7 + k), 1.0 - .2 * t, -.6 - 2.6 * t * (.4 + .6 * moving), A);
-            POSE.origin(A[0], A[1], A[2]).scale((.38 * (1 - t) + .04) * FR.u[1]);
-            MeshFx.glow(BALL, POSE, Materials.argb((float) ((1 - t) * .75), k % 3 == 0 ? 0xFFFFFF : 0xF4D03F), c.glow());
+        double s = FR.u[1];
+        groundGlow(c, "meteor", .8, 0xD6EAF8, .4f);
+        // The star disc under the soles: an outlined six-point plate with a bright rim, slowly turning.
+        FR.at(0, -.06 + .02 * Math.sin(age * .25), 0, A);
+        POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).roll(age * .06).scale(.5 * s, .5 * s, .05 * s);
+        cel(HEX, Materials.STAR, 1f, c);
+        POSE.origin(A[0], A[1] + .03 * s, A[2]).aim(0, 1, 0).roll(-age * .1).scale(.36 * s);
+        MeshFx.glow(STAR5, POSE, Materials.argb(.95f, 0xFFFFFF), c.glow());
+        POSE.origin(A[0], A[1] + .02 * s, A[2]).aim(0, 1, 0).scale(.55 * s);
+        MeshFx.glow(RING, POSE, Materials.argb(.75f, 0xD6EAF8), c.glow());
+        // Three ink-outlined glowing stars orbiting the waist, each with a white-hot core.
+        int stars = low ? 2 : 3;
+        for (int k = 0; k < stars; k++) {
+            double ang = age * .12 + k * Math.PI * 2 / stars;
+            FR.at(Math.cos(ang) * .75, .95 + .12 * Math.sin(age * .2 + k * 2), Math.sin(ang) * .75, B);
+            POSE.origin(B[0], B[1], B[2]).aim(B[0] - FR.ox, 0, B[2] - FR.oz).roll(age * .3 + k)
+                    .scale(.13 * s, .13 * s, .06 * s);
+            // Bright, not shaded: a pale-blue glowing star with an ink outline (a cel body read too dark here).
+            MeshFx.glow(STAR4, POSE, Materials.argb(1f, 0xD6EAF8), c.glow());
+            MeshFx.outline(STAR4, POSE, MeshFx.outlineWidth(Materials.STAR.outline(), POSE), Materials.INK, c.ink());
+            POSE.origin(B[0], B[1], B[2]).scale(.07 * s);
+            MeshFx.glow(BALL, POSE, Materials.argb(.95f, 0xFFFFFF), c.glow());
         }
+        // A faint star-shell round the body.
+        FR.at(0, 1.0, 0, A);
+        POSE.origin(A[0], A[1], A[2]).scale((.95 + .05 * Math.sin(age * .5)) * s, 1.2 * s, .95 * s);
+        MeshFx.glow(BALL, POSE, Materials.argb(.1f + .08f * (float) moving, 0xD6EAF8), c.glow());
+        if (moving < .05) return;
+        // The tail: star glints shrinking back from the heels, white near the body, blue farther out.
+        int n = low ? 4 : 8;
+        for (int k = 0; k < n; k++) {
+            double t = (k + frac(age * .25)) / n;
+            FR.at(.1 * Math.sin(age * .7 + k), .55 - .25 * t, -.5 - 2.4 * t * (.4 + .6 * moving), A);
+            double r = (.2 * (1 - t) + .03) * s;
+            POSE.origin(A[0], A[1], A[2]).scale(r);
+            MeshFx.glow(BALL, POSE, Materials.argb((float) ((1 - t) * .7 * moving), t < .35 ? 0xFFFFFF : 0xAED6F1),
+                    c.glow());
+        }
+    }
+
+    /** Light pooled on the ground under a hovering form: a soft disc and a thin ring. */
+    private static void groundGlow(FxCanvas c, String look, double radius, int rgb, float alpha) {
+        double h = com.arcaneguilds.magic.TravelModes.hover(look);
+        if (h <= 0) return;
+        FR.at(0, -h + .03, 0, A);
+        double s = FR.u[1];
+        POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).scale(radius * s, radius * s, .01 * s);
+        MeshFx.glow(DISC, POSE, Materials.argb(alpha * .45f, rgb), c.glow());
+        POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).scale(radius * 1.05 * s);
+        MeshFx.glow(THIN_RING, POSE, Materials.argb(alpha, rgb), c.glow());
     }
 
     /** Dark Écriture: Wings: two wings written in glowing rune strokes behind the shoulders. They only glide. */
@@ -1079,11 +1346,15 @@ final class TravelFx {
         }
     }
 
-    /** Seith: Doll Ride: three small dolls hovering under the feet, carrying the mage. */
+    /**
+     * Seith: Doll Ride: three small dolls under the soles, carrying the mage. Step 2.20 (Evan, Dec 12): the mage
+     * rides above the ground on them, so the dolls float in the gap with a soft green glow below.
+     */
     private static void dolls(FxCanvas c, double age, boolean low) {
+        groundGlow(c, "dolls", .65, Materials.SEITH.glow(), .35f);
         for (int k = 0; k < 3; k++) {
             double ang = k * Math.PI * 2 / 3 + age * .05;
-            FR.at(Math.cos(ang) * .42, .05 + .05 * Math.sin(age * .3 + k * 2), Math.sin(ang) * .42, A);
+            FR.at(Math.cos(ang) * .36, -.4 + .04 * Math.sin(age * .3 + k * 2), Math.sin(ang) * .36, A);
             hexPlate(A, .16, .05, Materials.SEITH, 1f, true, c);
             A[1] += .12 * FR.u[1];
             POSE.origin(A[0], A[1], A[2]).scale(.11 * FR.u[1]);

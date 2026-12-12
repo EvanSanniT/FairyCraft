@@ -60,7 +60,8 @@ public final class ClientPayloads {
             // Step 2.19: Teleport: Blink and Lightning Travel draw their own look from where to where.
             TravelFx.tap(t.getString("kind"),
                     new net.minecraft.world.phys.Vec3(t.getDouble("fx"), t.getDouble("fy"), t.getDouble("fz")),
-                    new net.minecraft.world.phys.Vec3(t.getDouble("tx"), t.getDouble("ty"), t.getDouble("tz")), 0);
+                    new net.minecraft.world.phys.Vec3(t.getDouble("tx"), t.getDouble("ty"), t.getDouble("tz")), 0,
+                    t.getInt("owner"));
             return;
         }
         if (phase.equals("slayer_meal")) {

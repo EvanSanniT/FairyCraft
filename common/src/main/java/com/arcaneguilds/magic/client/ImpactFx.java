@@ -172,6 +172,15 @@ public final class ImpactFx {
         };
     }
 
+    /** A mark on the ground under {@code at} (step 2.20: Fire Thrust's scorch, Earth Slide's cracks). Visual only. */
+    static void groundMark(Decals.Mark mark, Vec3 at, double radius, int rgb) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || budget().level() == FxBudget.Level.MINIMAL) return;
+        double g = ground(mc.level, at.add(0, .5, 0));
+        if (Double.isNaN(g) || at.y - g > 3) return;
+        DECALS.add(mark, at.x, g, at.z, radius, rgb, clock, budget().decalTicks());
+    }
+
     private static void decal(MoveDef m, Vec3 at, double radius, double born) {
         var mc = Minecraft.getInstance();
         if (mc.level == null || budget().level() == FxBudget.Level.MINIMAL) return;
