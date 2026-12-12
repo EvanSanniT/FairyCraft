@@ -422,7 +422,7 @@ public final class Casting {
     private static final Map<LivingEntity, Pin> pins = new WeakHashMap<>();
     private static boolean forwardingLink;
 
-    private static void pin(LivingEntity target, long until, boolean heavyGravity, MoveDef source) {
+    static void pin(LivingEntity target, long until, boolean heavyGravity, MoveDef source) {
         if (!target.isAlive()) return;
         pins.put(target, new Pin(target.position(), until, heavyGravity, source));
         if (target instanceof ServerPlayer sp && sp.connection != null) ModNetwork.sync(sp);
@@ -582,7 +582,7 @@ public final class Casting {
 
     private record WallHit(Guard guard, Vec3 at) {}
 
-    private static WallHit wallHit(ServerPlayer p, Vec3 a, Vec3 b) {
+    private static WallHit wallHit(LivingEntity p, Vec3 a, Vec3 b) {
         WallHit best = null;
         double bestT = 2;
         for (Guard g : guards.values()) {
@@ -832,12 +832,19 @@ public final class Casting {
         var held = forms.get(p);
         if (held != null && FormSlots.leavesForm(held.move, m)) endForm(p);
         int windup = com.arcaneguilds.magic.progress.Stats.windupTicks(d, m);
-        pending.put(p, new Tell(m, now(p), windup, d.revision, pre.target(), pre.floor()));
         Vec3 eye = p.getEyePosition();
+        LivingEntity target = pre.target();
+        // Evan (Dec 12): a tethered heal (God Slayer Heal) picks its ally at the start of the wind-up and shows
+        // a thin black-wind tether to them, so everyone sees who is being healed; the heal lands on that ally.
+        LivingEntity tethered = target == null && m.behavior().flag("tether", false)
+                ? firstAllyIn(p, eye, eye.add(p.getLookAngle().scale(m.range())), 0.65) : null;
+        if (tethered != null) target = tethered;
+        pending.put(p, new Tell(m, now(p), windup, d.revision, target, pre.floor()));
         fx(p, m, "tell", eye,
-                pre.target() != null ? body(pre.target())
+                target != null ? body(target)
                         : pre.floor() != null ? pre.floor() : eye.add(p.getLookAngle()),
                 windup, 1);
+        if (tethered != null) fx(p, m, "tether", eye, body(tethered), windup, tethered.getId());
     }
 
     /**
@@ -935,8 +942,9 @@ public final class Casting {
 
         SpellBehavior behavior = BehaviorRegistry.get(m.behavior().type());
         if (behavior == null) return;
-        if (t.target != null && (!enemy(p, t.target) || !p.hasLineOfSight(t.target)
-                || p.distanceTo(t.target) > m.range() + 1)) return;
+        // A tethered heal's target is an ally; the behaviour checks it is still close (AuraBehavior).
+        if (t.target != null && !m.behavior().flag("tether", false) && (!enemy(p, t.target)
+                || !p.hasLineOfSight(t.target) || p.distanceTo(t.target) > m.range() + 1)) return;
 
         var standing = guards.get(p);
         if (standing != null && (standing.move.behavior().flag("replace_on_other_cast", false)
@@ -965,7 +973,7 @@ public final class Casting {
         applyEffects(e, spec, "");
     }
 
-    private static void applyEffects(LivingEntity e, String spec, String moveId) {
+    static void applyEffects(LivingEntity e, String spec, String moveId) {
         if (e == null || spec == null || spec.isBlank()) return;
         for (String part : spec.split(",")) {
             String[] f = part.trim().split(":");
@@ -1023,12 +1031,7 @@ public final class Casting {
 
         @Override
         public LivingEntity firstAllyIn(Vec3 from, Vec3 to, double width) {
-            return p.level().getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(width + 1),
-                    e -> e != p && e.isAlive() && !PracticeArena.isDummy(e)
-                            && (e.isAlliedTo(p) || (e instanceof ServerPlayer other && sameSide(p, other)))
-                            && (e.getBoundingBox().inflate(width).clip(from, to).isPresent()
-                                    || e.getBoundingBox().inflate(width).contains(from)))
-                    .stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(from))).orElse(null);
+            return Casting.firstAllyIn(p, from, to, width);
         }
 
         @Override public Vec3 aimedSpot(double width) { return Casting.aimedSpot(p, m, a, dir, width); }
@@ -2093,6 +2096,25 @@ public final class Casting {
         return isSpellHit(source) || source.is(net.minecraft.world.damagesource.DamageTypes.MAGIC);
     }
 
+    /**
+     * Evan (Dec 12): Lightning God's Armour zaps whoever hits its wearer in melee. A small flat hit (no Magic
+     * Power, no monster bonus) so the armour stays a defence, not a weapon; once per hit the wearer takes.
+     */
+    private static void shockBack(ServerPlayer p, MoveDef aura, LivingEntity attacker, float shock) {
+        if (shock <= 0 || attacker == p || !attacker.isAlive() || !enemy(p, attacker)) return;
+        if (attacker.hurt(p.damageSources().indirectMagic(p, p), shock))
+            fx(p, aura, "hit", body(attacker), body(attacker), 1, 1);
+    }
+
+    static LivingEntity firstAllyIn(ServerPlayer p, Vec3 from, Vec3 to, double width) {
+        return p.level().getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(width + 1),
+                e -> e != p && e.isAlive() && !PracticeArena.isDummy(e)
+                        && (e.isAlliedTo(p) || (e instanceof ServerPlayer other && sameSide(p, other)))
+                        && (e.getBoundingBox().inflate(width).clip(from, to).isPresent()
+                                || e.getBoundingBox().inflate(width).contains(from)))
+                .stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(from))).orElse(null);
+    }
+
     private static float guarded(ServerPlayer p, net.minecraft.world.damagesource.DamageSource source, float amount) {
         if (amount <= 0 || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return amount;
         long time = now(p);
@@ -2118,6 +2140,7 @@ public final class Casting {
                     attacker.hurtMarked = true;
                     fx(p, aura.move, "clash", body(attacker), body(p), 1, 1);
                 }
+                shockBack(p, aura.move, attacker, ab.flt("shock_melee", 0));
             }
         }
         var f = forms.get(p);
@@ -2261,12 +2284,12 @@ public final class Casting {
     }
 
     private static CompoundTag packetTag(
-            ServerPlayer p, MoveDef m, String phase, Vec3 a, Vec3 b, int ticks, double size) {
+            LivingEntity p, MoveDef m, String phase, Vec3 a, Vec3 b, int ticks, double size) {
         var t = new CompoundTag();
         t.putString("move", m.id());
         t.putString("phase", phase);
         t.putInt("owner", p.getId());
-        t.putLong("stamp", now(p));
+        t.putLong("stamp", p instanceof ServerPlayer player ? now(player) : p.level().getGameTime());
         t.putInt("ticks", ticks);
         t.putDouble("size", size);
         t.putDouble("x", a.x);
@@ -2276,6 +2299,19 @@ public final class Casting {
         t.putDouble("v", b.y);
         t.putDouble("w", b.z);
         return t;
+    }
+
+    static Vec3 mirrorClip(LostTeacher demon, Vec3 from, Vec3 to) {
+        Vec3 end = demon.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, demon)).getLocation();
+        var wall = wallHit(demon, from, end);
+        return wall == null ? end : wall.at;
+    }
+
+    static void mirrorFx(LostTeacher demon, MoveDef move, String phase, Vec3 a, Vec3 b, int ticks, double size) {
+        var fx = new ModNetwork.Effect(packetTag(demon, move, phase, a, b, ticks, size));
+        for (var viewer : ((ServerLevel) demon.level()).players())
+            if (viewer.distanceToSqr(demon) <= 64 * 64) send(viewer, fx);
     }
 
     private static ModNetwork.Effect packet(

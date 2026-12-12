@@ -217,6 +217,7 @@ public final class TravelModes {
             ready.put(p.getUUID(), time + m.cooldownTicks());
             tapEffect(p, m, from, to);
             ModNetwork.broadcastTravelTap(p, look(d.schoolId(), m), from, to);
+            LostTeacher.echoTap(p, m);
             ModNetwork.sync(p);
             return true;
         }

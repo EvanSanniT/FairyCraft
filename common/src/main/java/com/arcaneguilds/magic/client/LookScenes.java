@@ -711,6 +711,8 @@ final class LookScenes {
     /** Which dragon the DRAGONS scene shows, and asleep (0), awake (1) or duelling (2). */
     static String dragonElement = "fire";
     static int dragonState = 1;
+    /** Evan (Dec 12): the TEACHERS scene shows the Mirror Demon's three looks instead (masked in your copied form, cracked, Devil Slayer). */
+    static boolean mirrorPhases;
 
     static void removeTeachers() {
         var level = net.minecraft.client.Minecraft.getInstance().level;
@@ -720,7 +722,7 @@ final class LookScenes {
         teacherScene = null;
     }
 
-    private static void teacher(net.minecraft.client.multiplayer.ClientLevel level, String source, Vec3 at, float yaw, int state) {
+    private static com.arcaneguilds.magic.LostTeacher teacher(net.minecraft.client.multiplayer.ClientLevel level, String source, Vec3 at, float yaw, int state) {
         var type = switch (com.arcaneguilds.magic.LostSources.get(source).kind()) {
             case "shrine" -> com.arcaneguilds.core.registry.ModRegistry.SHRINE_KEEPER.get();
             case "mirror" -> com.arcaneguilds.core.registry.ModRegistry.MIRROR_DEMON.get();
@@ -734,17 +736,40 @@ final class LookScenes {
         t.setYHeadRot(yaw);
         level.addEntity(t);
         TEACHERS.add(t);
+        return t;
     }
 
     private static void teachers(Scene scene, Vec3 origin) {
         var level = net.minecraft.client.Minecraft.getInstance().level;
         if (level == null) return;
-        String key = scene + dragonElement + dragonState;
+        String key = scene + dragonElement + dragonState + mirrorPhases;
         if (teacherScene == scene && key.equals(teacherKey) && !TEACHERS.isEmpty() && TEACHERS.get(0).level() == level) return;
         removeTeachers();
         teacherScene = scene;
         teacherKey = key;
-        if (scene == Scene.TEACHERS) {
+        if (scene == Scene.TEACHERS && mirrorPhases) {
+            for (int phase = 0; phase < 3; phase++) {
+                var t = teacher(level, "ice_devil_mirror", origin.add(1.5 - phase * 1.5, 0, 4.2), 180, 2);
+                t.setMirrorPhase(phase);
+                if (phase == 0) {
+                    // The masked demon copying a student's full Satan Soul.
+                    var tag = new net.minecraft.nbt.CompoundTag();
+                    tag.putString("move", "arcaneguilds:satan_soul_full");
+                    tag.putString("phase", "form");
+                    tag.putInt("owner", t.getId());
+                    tag.putLong("stamp", level.getGameTime());
+                    tag.putInt("ticks", 24000);
+                    tag.putDouble("size", 1);
+                    tag.putDouble("x", t.getX());
+                    tag.putDouble("y", t.getY());
+                    tag.putDouble("z", t.getZ());
+                    tag.putDouble("u", t.getX());
+                    tag.putDouble("v", t.getY());
+                    tag.putDouble("w", t.getZ() - 1);
+                    LedgerEffects.benchReceive(tag, 30);
+                }
+            }
+        } else if (scene == Scene.TEACHERS) {
             teacher(level, "sky_god_shrine", origin.add(-1.8, 0, 6), 160, 1);
             teacher(level, "ice_devil_mirror", origin.add(1.6, 0, 5.5), 200, 2);
         } else {

@@ -161,6 +161,8 @@ Calibrated against the 117 authored moves after steps 3.1 and 3.2 merged (review
 ### 3.5 Devil and God Slayers
 - **Model (Evan's Codex):** GPT-6.2 Sol (Medium).
 - 16 moves (Ice Devil, Sky God, Lightning God, Fire God). Fire God's flames are black with a crimson edge (tint) so they read differently from Fire Dragon's. Hook Ice Devil to the `MirrorDemon` source. Sky God Bellow heal is slow (support).
+- **Mirror Demon = your father (Evan, Dec 12).** Copies your bar, rank +1 (S: +10% stats), your full form (look, size, its loadout) and your movement form (held: look and speed; taps: answers with the same tap). At half health the mask cracks (one line, faster casts). Beat him once and he turns Ice Devil Slayer (black marks, ice burst) with the four Ice Devil moves at 75% health; beat that too to get the offer.
+- **Also (Evan, Dec 12):** Devil Slayers' +25% vs demons covers a Demon mage in Satan Soul (full or mini). Lightning God's Armour shocks melee attackers for a flat 3. God Slayer Heal shows a tether to the ally during its wind-up and heals that ally.
 
 ### 3.6 Other Lost Magic
 - **Model (Evan's Codex):** GPT-6.2 Sol (Medium).

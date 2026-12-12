@@ -74,6 +74,8 @@ public final class StrikeBehavior implements SpellBehavior {
             Vec3 impact = first == null ? end : first.getBoundingBox().getCenter();
             ctx.fx("strike", a, impact, duration, "giant_fist".equals(kind) ? width : 1);
             if (first != null && ctx.hit(first, m.damage())) {
+                int pinTicks = b.integer("pin_ticks", 0);
+                if (pinTicks > 0 && first.isAlive()) ctx.pin(first, ctx.now() + pinTicks, false);
                 double kb = b.num("knockback", 0.0);
                 double vp = b.num("vertical_push", 0.0);
                 if (kb != 0.0) {

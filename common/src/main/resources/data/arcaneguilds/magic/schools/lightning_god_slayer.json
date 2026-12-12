@@ -1,7 +1,6 @@
 {
   "path": "caster",
   "lost_magic": true,
-  "wip": true,
   "role": "tank",
   "starter_moves": [
     "arcaneguilds:black_lightning_cannon_120mm",

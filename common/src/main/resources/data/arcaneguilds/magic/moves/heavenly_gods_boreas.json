@@ -1,0 +1,34 @@
+{
+  "title": "Heavenly God's Boreas",
+  "school": "arcaneguilds:sky_god_slayer",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.66,
+    "pierce": false
+  },
+  "fx": {
+    "preset": "arcaneguilds:god_slayer_lane",
+    "seal": "wind",
+    "tint": "#181E24",
+    "ring_tint": "#80B9AA"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "character": "Sherria Blendy",
+    "canon": true
+  }
+}
