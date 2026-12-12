@@ -928,6 +928,73 @@ final class AutoBench {
                             e -> e.getTags().contains("arcaneguilds.bench_patrol"))) e.discard();
                 });
                 server(mc, "gamemode creative @a");
+                journeyStep = 58;
+                journeyWait = 0;
+            }
+            // E3.3: the Sealed Flame Blade's sweep and the Ten-Form Spear's ultimate thrust into a line of husks.
+            case 58 -> {
+                var srv = mc.getSingleplayerServer();
+                server(mc, "gamemode survival @a");
+                srv.execute(() -> {
+                    var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+                    int x = parkourStart.getX() - 24, z = parkourStart.getZ() + 14;
+                    int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                    var sp = srv.getPlayerList().getPlayers().get(0);
+                    sp.teleportTo(lvl, x + 0.5, y, z + 0.5, 0, 6);
+                    var spear = new net.minecraft.world.item.ItemStack(com.arcaneguilds.world.edolas.arms.ArmsRegistry.item(
+                            com.arcaneguilds.world.edolas.arms.ArmRules.Kind.TEN_FORM_SPEAR).get());
+                    sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, spear);
+                    for (int i = 0; i < 4; i++) {
+                        var husk = net.minecraft.world.entity.EntityType.HUSK.create(lvl);
+                        double hx = x + 0.5 + (i - 1.5) * 1.2, hz = z + 0.5 + 3 + (i % 2) * 2.5;
+                        int hy = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(hx), (int) Math.floor(hz));
+                        husk.moveTo(hx, hy, hz, 180, 0);
+                        husk.setNoAi(true);
+                        husk.addTag("arcaneguilds.bench_arms");
+                        lvl.addFreshEntity(husk);
+                    }
+                });
+                journeyStep = 59;
+                journeyWait = 0;
+            }
+            case 59 -> {
+                if (++journeyWait < 50) return;
+                var srv = mc.getSingleplayerServer();
+                srv.execute(() -> {
+                    var sp = srv.getPlayerList().getPlayers().get(0);
+                    var spear = sp.getMainHandItem();
+                    spear.inventoryTick(sp.level(), sp, sp.getInventory().selected, true);  // binds and charges it
+                    net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, spear,
+                            t -> t.putString(com.arcaneguilds.world.edolas.arms.Arms.FORM, "ULTIMATE"));
+                    var blade = new net.minecraft.world.item.ItemStack(com.arcaneguilds.world.edolas.arms.ArmsRegistry.item(
+                            com.arcaneguilds.world.edolas.arms.ArmRules.Kind.SEALED_FLAME_BLADE).get());
+                    com.arcaneguilds.world.edolas.lacrima.Charges.set(blade, 24, 24);
+                    var bi = (com.arcaneguilds.world.edolas.arms.EdolasArmItem) blade.getItem();
+                    bi.releaseUsing(blade, sp.level(), sp, bi.getUseDuration(blade, sp) - 25);
+                    var si = (com.arcaneguilds.world.edolas.arms.EdolasArmItem) spear.getItem();
+                    si.releaseUsing(spear, sp.level(), sp, si.getUseDuration(spear, sp) - 25);
+                });
+                journeyStep = 60;
+                journeyWait = 0;
+            }
+            case 60 -> {
+                if (++journeyWait < 4) return;
+                var srv = mc.getSingleplayerServer();
+                var sp = srv.getPlayerList().getPlayers().get(0);
+                int live = MagicFx.PARTICLES.live();
+                var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+                var husks = lvl.getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class, sp.getBoundingBox().inflate(16),
+                        e -> e.getTags().contains("arcaneguilds.bench_arms"));
+                long hurt = husks.stream().filter(e -> e.getHealth() < e.getMaxHealth() || e.isDeadOrDying()).count();
+                int charge = com.arcaneguilds.world.edolas.lacrima.Charges.get(sp.getMainHandItem());
+                journeyShot(mc, "17-edolas-arms", live > 20 && hurt >= 1 && charge == 48 - 12,
+                        "flame sweep and ultimate spear thrust: " + live + " particles live, " + hurt + "/" + husks.size()
+                                + " husks hit, spear charge " + charge + "/48 (3x cost, ultimate doubles)");
+                srv.execute(() -> {
+                    husks.forEach(net.minecraft.world.entity.Entity::discard);
+                    sp.getInventory().clearContent();
+                });
+                server(mc, "gamemode creative @a");
                 journeyStep = 99;
             }
             case 99 -> {

@@ -1,3 +1,44 @@
+# HANDOFF: Edolas E3.3 Legendary and illegal items (branch `terra/edolas-e3.3-items`, on top of E3.2)
+
+- **Step:** E3.3 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e3.2-wanted` (described below). Merge order: E1 → E2.3 → E2.4 → E2.2 → E2.5 → E3.1 → E3.2 → this.
+- **Local only:** not pushed yet.
+- **Done (code in `common/.../world/edolas/arms/`):**
+  - **Six arms, one item class** (`EdolasArmItem`). Each runs on lacrima charges (the E2.3 `Charges`, refilled at a Charging Station, and spending them drains the Magic Reserves). Each is unbreakable and stacks to 1.
+  - **Illegal arms** (black market, 32 and 36 Lacrima Shards plus a Refined Core, sold fully charged; both are in the `edolas/contraband` tag, so E3.2 already makes you Wanted when a soldier sees one and confiscates them on arrest):
+    - Sealed Flame Blade: a sword. Hold use for a second and release: a sweep of real flame, 4.5 blocks and about 110°, burns mobs (7 damage, 4 s on fire). 2 charges.
+    - Air Shatter Cannon: hold and release: a 9-block cone throws mobs back (3 damage, strong knockback), with a little recoil. 3 charges.
+    - X-Ball and Overclocked Engine were already done (E1.3, E2.4).
+  - **Legendaries** (soulbound, one of each per player; 2× or 3× charge cost):
+    - Ten-Form Spear (3×): sneak-use cycles Fire → Ice → Anti-magic → Ultimate. Hold and release: a 10-block thrust that hits every mob on the line. Fire burns, Ice slows (Slowness III, 5 s), Anti-magic strips the mob's beneficial effects, Ultimate hits for 14 and costs double (12 charges).
+    - Shifting Greatsword (2×): each hit within 2 s of the last grows the player's reach by 0.5 blocks, up to +3. Growing costs 2 charges a hit; when the combo runs out (or the sword leaves the hand) reach goes back to normal.
+    - Conductor's Baton (2×): use pulls mobs within 10 blocks in; sneak-use pushes them away. 2 charges.
+    - Rose Sword (2×): each hit adds a stack of **Softened** (a new effect: −4 armour per stack, up to 3 stacks, 8 s). 2 charges a hit. A debuff, not terrain.
+  - **Rule 10:** every power hits living mobs only. Never players, the user's own pets, armour stands, invulnerable NPCs, or blocks (the flame sets mobs alight but places no fire).
+  - **Soulbound** (`Legendaries`):
+    - Binds to the first player who carries it, with a serial recorded on the player (`arcaneguilds.edolas_legendaries`). Only the owner can use it.
+    - A second unbound copy fades when it reaches the inventory. So does a copy whose serial isn't the one on record (a dupe, or one replaced by a fresh grant). Logged under `[Legendary]`.
+    - Death never drops it: it's kept aside and handed back on respawn (skipped when keepInventory is on).
+    - The bosses (Fairy Hunter E4, Panther Captain, Conductor, Rose Captain in E3.7) don't exist yet, so `Legendaries.grant(player, kind)` is their hook. Staff: `/edolas legendary give <player> <item>`, `show <player>`, `reset <player>`. A grant is refused while the player still carries theirs. If they lost it, a fresh one replaces it and the old one fades if it turns up.
+  - **Looks** (`magic/client/ArmsFx.java`, through the shared toolkit: budgeted particles, hit flash, ground ring, shake). Each arm has its own palette (flame orange, pale cyan air, the spear's four form colours, brass, teal, rose). A charge tick at 1 s, plus sounds.
+  - **Art:** `tools/art/edolas/make_arms.py` draws the six item icons (original pixel art), the Softened effect icon, handheld models and lang.
+- **Not done / later steps:**
+  - The bosses that drop the legendaries (E3.7, E4). Until then they come from staff or the creative tab.
+  - Own 3D held models or animations for the arms. They use flat handheld icons like vanilla swords.
+  - A dropped legendary on the ground can still despawn or burn like any item (it's fire-resistant). Staff can re-grant it.
+- **Decisions for Evan:** damage numbers and charge costs; whether illegal arms should also be blocked from PvP (they're mobs-only now, as with magic); whether a legendary should be droppable at all.
+- **Tests (2026-12-12, all run in this container):**
+  - `./gradlew build`: passed. JUnit `ArmRulesTest` 5/5 (costs and multipliers, spear forms, the 1 s charge, combo reach, Softened stacks).
+  - `./gradlew :neoforge:runGameTestServer`: **242/242**. 8 new `ArmsTests`:
+    - the flame sweep hurts and burns a mob but not a player standing in it, and places no fire
+    - the cannon's knockback, and nothing happening when out of charge
+    - spear form change and 3× cost
+    - Rose Sword stacks and armour loss
+    - greatsword reach growing and resetting
+    - baton pull and push
+    - soulbinding: binding, a second copy fading, another player unable to use it, kept through death, re-grant and stale copies
+    - dealer stock and the contraband tag
+  - Bench client: see the results below.
+
 # HANDOFF: Edolas E3.2 Wanted level (branch `terra/edolas-e3.2-wanted`, on top of E3.1)
 
 - **Step:** E3.2 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e3.1-factions` (described below). Merge order: E1 → E2.3 → E2.4 → E2.2 → E2.5 → E3.1 → this.
