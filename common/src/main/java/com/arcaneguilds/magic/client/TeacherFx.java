@@ -468,21 +468,29 @@ public final class TeacherFx {
      * left arm, with a slow pulse of cold light between them.
      */
     private static void devilMarks(FxCanvas c, double age) {
-        Material ink = mat("god_black");
+        float pulse = (float) (.45 + .2 * Math.sin(age * .2));
         double zf = .262, zb = .135;
-        // Face: three hooked strokes on the left cheek and brow.
-        cap(c, ink, -.24, 1.9, zf - .02, -.12, 1.8, zf, .016);
-        cap(c, ink, -.12, 1.8, zf, -.16, 1.66, zf, .016);
-        cap(c, ink, -.24, 1.72, zf - .02, -.1, 1.6, zf, .014);
-        // Neck to chest: a long stroke that splits.
-        cap(c, ink, -.14, 1.5, zb, -.06, 1.28, zb, .02);
-        cap(c, ink, -.06, 1.28, zb, .1, 1.12, zb, .018);
-        cap(c, ink, -.06, 1.28, zb, -.18, 1.04, zb, .018);
-        cap(c, ink, .1, 1.12, zb, .06, .9, zb, .015);
-        // Left shoulder and upper arm (the arm swings, so only its top, where it barely moves).
-        cap(c, ink, -.26, 1.46, zb - .02, -.42, 1.4, .06, .018);
-        cap(c, ink, -.42, 1.4, .06, -.46, 1.22, .1, .016);
-        float pulse = (float) (.35 + .25 * Math.sin(age * .2));
+        double[][] strokes = {
+                // Face: three hooked strokes on the left cheek and brow.
+                {-.24, 1.9, zf - .02, -.12, 1.8, zf, .018}, {-.12, 1.8, zf, -.16, 1.66, zf, .018},
+                {-.24, 1.72, zf - .02, -.1, 1.6, zf, .016},
+                // Neck to chest: a long stroke that splits.
+                {-.14, 1.5, zb, -.06, 1.28, zb, .024}, {-.06, 1.28, zb, .1, 1.12, zb, .022},
+                {-.06, 1.28, zb, -.18, 1.04, zb, .022}, {.1, 1.12, zb, .06, .9, zb, .018},
+                // Left shoulder and upper arm (the arm swings, so only its top, where it barely moves).
+                {-.26, 1.46, zb - .02, -.42, 1.4, .06, .02}, {-.42, 1.4, .06, -.46, 1.22, .1, .018}};
+        Material ink = mat("god_black");
+        int edge = Materials.argb(pulse, 0x9FE8FF);
+        for (double[] k : strokes) {
+            // An ice-blue glow under each black stroke, so the marks read on the demon's dark body.
+            for (int n = 0; n <= 4; n++) {
+                double t = n / 4.0;
+                FR.at(k[0] + (k[3] - k[0]) * t, k[1] + (k[4] - k[1]) * t, k[2] + (k[5] - k[2]) * t - .005, A);
+                POSE.origin(A[0], A[1], A[2]).scale(k[6] * 2.4 * S);
+                MeshFx.glow(BALL, POSE, edge, c.glow());
+            }
+            cap(c, ink, k[0], k[1], k[2], k[3], k[4], k[5], k[6]);
+        }
         FR.at(-.06, 1.28, zb + .03, A);
         POSE.origin(A[0], A[1], A[2]).scale(.05 * S);
         MeshFx.glow(BALL, POSE, Materials.argb(pulse, 0x9FE8FF), c.glow());
