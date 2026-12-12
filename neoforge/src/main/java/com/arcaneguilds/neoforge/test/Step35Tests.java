@@ -411,4 +411,39 @@ public class Step35Tests {
             h.succeed();
         });
     }
+    @GameTest(template = "empty", batch = "step35")
+    public static void mirrorDuelBarIsPrivateAndFollowsBothRounds(GameTestHelper h) {
+        var student = mage(h, School.ICE_MAKE, 192, 1, 1);
+        var spectator = mage(h, School.WIND, 192, 3, 1);
+        var demon = ModRegistry.MIRROR_DEMON.get().create(h.getLevel());
+        demon.setSource("arcaneguilds:ice_devil_mirror");
+        demon.moveTo(Vec3.atBottomCenterOf(h.absolutePos(at(1, 4).above(192))));
+        demon.setNoAi(true);
+        demon.setNoGravity(true);
+        h.getLevel().addFreshEntity(demon);
+        h.assertTrue(demon.startDuel(student, 1), "Start the duel");
+        var bar = demon.duelBar();
+        h.assertTrue(bar.getPlayers().contains(student) && !bar.getPlayers().contains(spectator),
+                "Only the student sees the boss bar");
+        h.assertTrue(bar.getColor() == net.minecraft.world.BossEvent.BossBarColor.PURPLE
+                && bar.getOverlay() == net.minecraft.world.BossEvent.BossBarOverlay.NOTCHED_10,
+                "The masked demon starts with a purple notched bar");
+        demon.hurt(student.damageSources().playerAttack(student), 10);
+        h.runAfterDelay(3, () -> {
+            h.assertTrue(bar.getProgress() < 1, "The bar loses progress after a hit");
+            demon.hurt(student.damageSources().playerAttack(student), 10000);
+            h.assertTrue(bar.getColor() == net.minecraft.world.BossEvent.BossBarColor.BLUE
+                    && Math.abs(bar.getProgress() - .75f) < .001
+                    && bar.getName().equals(net.minecraft.network.chat.Component.translatable(
+                            "entity.arcaneguilds.teacher.ice_devil_mirror.round_two")),
+                    "Round two renames the bar, turns it blue and refills to 75 percent");
+            demon.hurt(student.damageSources().playerAttack(student), 10000);
+            h.assertTrue(bar.getPlayers().isEmpty() && demon.duelBar() == null, "Winning clears the bar");
+            h.assertTrue(demon.startDuel(student, 1), "The teacher can duel again");
+            var second = demon.duelBar();
+            demon.discard();
+            h.assertTrue(second.getPlayers().isEmpty(), "Discard clears the bar immediately");
+            h.succeed();
+        });
+    }
 }
