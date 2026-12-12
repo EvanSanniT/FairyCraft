@@ -1,0 +1,173 @@
+{
+  "ice_devil.windup": {
+    "subtitle": "subtitles.arcaneguilds.ice_devil.windup",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.resonate",
+        "type": "event",
+        "pitch": 1.25
+      }
+    ]
+  },
+  "ice_devil.windup_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.step",
+        "type": "event",
+        "pitch": 1.25
+      }
+    ]
+  },
+  "ice_devil.release": {
+    "subtitle": "subtitles.arcaneguilds.ice_devil.release",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.break",
+        "type": "event",
+        "pitch": 1.3
+      }
+    ]
+  },
+  "ice_devil.release_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.sweep",
+        "type": "event",
+        "pitch": 1.3
+      }
+    ]
+  },
+  "ice_devil.impact": {
+    "subtitle": "subtitles.arcaneguilds.ice_devil.impact",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 1.1
+      }
+    ]
+  },
+  "ice_devil.impact_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.powder_snow.break",
+        "type": "event",
+        "pitch": 1.1
+      }
+    ]
+  },
+  "fire_god.windup": {
+    "subtitle": "subtitles.arcaneguilds.fire_god.windup",
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.ambient",
+        "type": "event",
+        "pitch": 0.75
+      }
+    ]
+  },
+  "fire_god.windup_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.ambient",
+        "type": "event",
+        "pitch": 0.75
+      }
+    ]
+  },
+  "fire_god.release": {
+    "subtitle": "subtitles.arcaneguilds.fire_god.release",
+    "sounds": [
+      {
+        "name": "minecraft:entity.blaze.shoot",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "fire_god.release_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "fire_god.impact": {
+    "subtitle": "subtitles.arcaneguilds.fire_god.impact",
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.explode",
+        "type": "event",
+        "pitch": 0.86
+      }
+    ]
+  },
+  "fire_god.impact_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.crit",
+        "type": "event",
+        "pitch": 0.86
+      }
+    ]
+  },
+  "god_slayer.windup": {
+    "subtitle": "subtitles.arcaneguilds.god_slayer.windup",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.ambient",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "god_slayer.windup_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "god_slayer.release": {
+    "subtitle": "subtitles.arcaneguilds.god_slayer.release",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.wind_burst",
+        "type": "event",
+        "pitch": 0.85
+      }
+    ]
+  },
+  "god_slayer.release_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.lightning_bolt.impact",
+        "type": "event",
+        "pitch": 0.85
+      }
+    ]
+  },
+  "god_slayer.impact": {
+    "subtitle": "subtitles.arcaneguilds.god_slayer.impact",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.crit",
+        "type": "event",
+        "pitch": 1.15
+      }
+    ]
+  },
+  "god_slayer.impact_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.respawn_anchor.deplete",
+        "type": "event",
+        "pitch": 1.15
+      }
+    ]
+  }
+}

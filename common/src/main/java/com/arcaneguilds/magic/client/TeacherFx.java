@@ -425,23 +425,75 @@ public final class TeacherFx {
     // ---- Tartaros mirror demon: drawn as your own shadowed body (MirrorDemonRenderer); this adds the demon ----
 
     private static void mirror(FxCanvas c, Material m, double age, LostTeacher t) {
-        S = 1;
-        frame(FEET, YAW, 1);
+        // The demon grows with a copied Giant or form (its scale attribute), so its extras grow too.
+        S = t.getScale();
+        frame(FEET, YAW, S);
+        int phase = t.mirrorPhase();
+        boolean devil = phase == 2;
         for (int side = -1; side <= 1; side += 2) {
             spike(c, mat("shadow"), side * .2, 1.9, .05, side * .7, .55, -.6, .32, .06);
             FR.at(side * .1, 1.66, .27, A);
-            POSE.origin(A[0], A[1], A[2]).scale(.035);
-            MeshFx.glow(BALL, POSE, Materials.argb(1f, 0xFF2A3A), c.glow());
+            POSE.origin(A[0], A[1], A[2]).scale(.035 * S);
+            // Evan (Dec 12): the cracked mask shows one of your father's own eyes; the Devil Slayer's are ice.
+            int eye = devil ? 0x9FE8FF : phase == 1 && side > 0 ? 0xE8F2FF : 0xFF2A3A;
+            MeshFx.glow(BALL, POSE, Materials.argb(1f, eye), c.glow());
         }
-        // Cold dark curse marks swirling up the body.
-        for (int k = 0; k < 5; k++) {
-            double a = age * .09 + k * 1.25, y = (age * .04 + k * .37) % 2.0;
+        if (phase >= 1) maskCrack(c);
+        if (devil) devilMarks(c, age);
+        // Cold dark curse marks swirling up the body; ice motes once he is a Devil Slayer.
+        for (int k = 0; k < (devil ? 8 : 5); k++) {
+            double a = age * (devil ? .14 : .09) + k * (devil ? .79 : 1.25), y = (age * .04 + k * .37) % 2.0;
             FR.at(Math.cos(a) * .5, y, Math.sin(a) * .5, A);
-            POSE.origin(A[0], A[1], A[2]).scale(.07);
-            MeshFx.glow(BALL, POSE, Materials.argb((float) (.7 * (1 - y / 2)), 0x6A2A9A), c.glow());
+            POSE.origin(A[0], A[1], A[2]).scale((devil ? .055 : .07) * S);
+            MeshFx.glow(BALL, POSE, Materials.argb((float) (.7 * (1 - y / 2)), devil ? 0xBFE6FF : 0x6A2A9A), c.glow());
         }
         FR.at(0, .05, 0, A);
-        Impacts.ring(A[0], A[1], A[2], 1.1 + .1 * Math.sin(age * .1), .4, colour("ice"), .35f, c.glow());
+        Impacts.ring(A[0], A[1], A[2], (devil ? 1.5 : 1.1) * S + .1 * Math.sin(age * .1), .4, colour("ice"),
+                devil ? .6f : .35f, c.glow());
+    }
+
+    /** Pale cracks across the mask's face (rig units: the head is 1.5 to 2.0 up, its front at z .25). */
+    private static void maskCrack(FxCanvas c) {
+        Material crack = mat("crack");
+        double z = .262;
+        cap(c, crack, .02, 1.93, z, -.05, 1.82, z, .012);
+        cap(c, crack, -.05, 1.82, z, .03, 1.73, z, .012);
+        cap(c, crack, .03, 1.73, z, -.02, 1.6, z, .011);
+        cap(c, crack, -.05, 1.82, z, -.17, 1.78, z, .01);
+        cap(c, crack, .03, 1.73, z, .16, 1.7, z, .01);
+    }
+
+    /**
+     * Evan (Dec 12): the Ice Devil Slayer's black marks, flowing from the left side of the face down the chest and
+     * left arm, with a slow pulse of cold light between them.
+     */
+    private static void devilMarks(FxCanvas c, double age) {
+        float pulse = (float) (.45 + .2 * Math.sin(age * .2));
+        double zf = .262, zb = .135;
+        double[][] strokes = {
+                // Face: three hooked strokes on the left cheek and brow.
+                {-.24, 1.9, zf - .02, -.12, 1.8, zf, .018}, {-.12, 1.8, zf, -.16, 1.66, zf, .018},
+                {-.24, 1.72, zf - .02, -.1, 1.6, zf, .016},
+                // Neck to chest: a long stroke that splits.
+                {-.14, 1.5, zb, -.06, 1.28, zb, .024}, {-.06, 1.28, zb, .1, 1.12, zb, .022},
+                {-.06, 1.28, zb, -.18, 1.04, zb, .022}, {.1, 1.12, zb, .06, .9, zb, .018},
+                // Left shoulder and upper arm (the arm swings, so only its top, where it barely moves).
+                {-.26, 1.46, zb - .02, -.42, 1.4, .06, .02}, {-.42, 1.4, .06, -.46, 1.22, .1, .018}};
+        Material ink = mat("god_black");
+        int edge = Materials.argb(pulse, 0x9FE8FF);
+        for (double[] k : strokes) {
+            // An ice-blue glow under each black stroke, so the marks read on the demon's dark body.
+            for (int n = 0; n <= 4; n++) {
+                double t = n / 4.0;
+                FR.at(k[0] + (k[3] - k[0]) * t, k[1] + (k[4] - k[1]) * t, k[2] + (k[5] - k[2]) * t - .005, A);
+                POSE.origin(A[0], A[1], A[2]).scale(k[6] * 2.4 * S);
+                MeshFx.glow(BALL, POSE, edge, c.glow());
+            }
+            cap(c, ink, k[0], k[1], k[2], k[3], k[4], k[5], k[6]);
+        }
+        FR.at(-.06, 1.28, zb + .03, A);
+        POSE.origin(A[0], A[1], A[2]).scale(.05 * S);
+        MeshFx.glow(BALL, POSE, Materials.argb(pulse, 0x9FE8FF), c.glow());
     }
 
     // ---- small helpers (rig units, scaled by S) ----
@@ -452,6 +504,7 @@ public final class TeacherFx {
         return SOLIDS.computeIfAbsent(key, k -> switch (k) {
             case "god_black" -> new Material("god_black", Materials.Tile.DEMON, 0x15111C, 0x050308, 0xFFFFFF, 1f, .02f);
             case "shadow" -> new Material("teacher_shadow", Materials.Tile.DEMON, 0x2A2233, 0x0E0A12, 0xFFFFFF, 1f, .03f);
+            case "crack" -> new Material("mirror_crack", Materials.Tile.WHITE, 0xE8F2FF, 0xA9B8CC, 0xFFFFFF, 1f, .015f);
             default -> new Material("teacher_" + k, Materials.Tile.WIND, colour(k), Materials.darken(colour(k), .6f), 0xFFFFFF, 1f, .02f);
         });
     }

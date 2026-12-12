@@ -11,6 +11,13 @@ public final class KnownFxPresets {
 
     public static final Set<String> ALL = Set.of(
             // Phase 1 Ice-Make, Water, Fire, Wind, Lightning, Earth
+            "arcaneguilds:ice_devil_sword",
+            "arcaneguilds:fire_god_jaws",
+            "arcaneguilds:fire_god_scythe",
+            "arcaneguilds:god_slayer_lane",
+            "arcaneguilds:god_slayer_ball",
+            "arcaneguilds:god_slayer_burst",
+            "arcaneguilds:god_slayer_armour",
             "arcaneguilds:ice_lance",
             "arcaneguilds:ice_shield",
             "arcaneguilds:ice_eagle",

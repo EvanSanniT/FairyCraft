@@ -1,7 +1,6 @@
 {
   "path": "caster",
   "lost_magic": true,
-  "wip": true,
   "role": "attacker",
   "starter_moves": [
     "arcaneguilds:ice_devils_zeroth_long_sword",

@@ -1,6 +1,7 @@
 package com.arcaneguilds.magic;
 
 import com.arcaneguilds.core.network.ModNetwork;
+import com.arcaneguilds.magic.progress.MageRank;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -46,6 +47,9 @@ public class LostTeacher extends PathfinderMob {
     /** 0 asleep, 1 awake, 2 duelling. */
     private static final EntityDataAccessor<Byte> STATE =
             SynchedEntityData.defineId(LostTeacher.class, EntityDataSerializers.BYTE);
+    /** Mirror Demon only: 0 masked, 1 mask cracked, 2 Ice Devil Slayer (Evan, Dec 12). Drawn by {@code TeacherFx}. */
+    private static final EntityDataAccessor<Byte> MIRROR_PHASE =
+            SynchedEntityData.defineId(LostTeacher.class, EntityDataSerializers.BYTE);
     public static final int DUEL_TICKS = 20 * 120;
     /** Duellists by player, so other attackers can't join a 1v1 (see {@link #arenaBlocks}). */
     private static final Map<UUID, LostTeacher> DUELS = new ConcurrentHashMap<>();
@@ -54,6 +58,7 @@ public class LostTeacher extends PathfinderMob {
 
     private UUID duelist;
     private int duelTicks;
+    private MirrorDuel mirror;
     boolean leaving;
 
     public LostTeacher(EntityType<? extends LostTeacher> type, Level level) {
@@ -72,6 +77,7 @@ public class LostTeacher extends PathfinderMob {
         super.defineSynchedData(b);
         b.define(SOURCE, "");
         b.define(STATE, (byte) 0);
+        b.define(MIRROR_PHASE, (byte) 0);
     }
 
     @Override
@@ -80,6 +86,27 @@ public class LostTeacher extends PathfinderMob {
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.1, true));
         goalSelector.addGoal(2, new LookAtPlayerGoal(this, Player.class, 12));
         goalSelector.addGoal(3, new RandomLookAroundGoal(this));
+    }
+
+    /** Rank of the snapshot during an active Mirror Demon duel. */
+    public MageRank mirrorRank() {
+        return mirror == null ? null : mirror.rank();
+    }
+
+    /** 0 masked, 1 mask cracked, 2 Ice Devil Slayer. */
+    public int mirrorPhase() { return entityData.get(MIRROR_PHASE); }
+    /** Server, and the look bench. */
+    public void setMirrorPhase(int phase) { entityData.set(MIRROR_PHASE, (byte) phase); }
+
+    /** The school the Mirror Demon fights with right now (the student's, then Ice Devil Slayer), or null. */
+    public School mirrorSchool() {
+        return mirror == null ? null : mirror.school();
+    }
+
+    /** A duelling student tapped a movement form: their Mirror Demon answers with the same tap. */
+    static void echoTap(ServerPlayer p, TravelModes.Mode mode) {
+        var t = DUELS.get(p.getUUID());
+        if (t != null && t.mirror != null && !t.isRemoved()) t.mirror.echoTap(mode, p.server.overworld().getGameTime());
     }
 
     public String sourceId() { return entityData.get(SOURCE); }
@@ -142,6 +169,7 @@ public class LostTeacher extends PathfinderMob {
             return;
         }
         if (getTarget() != p) setTarget(p);
+        if (mirror != null) mirror.tick(this, p);
     }
 
     private net.minecraft.sounds.SoundEvent wakeSound() {
@@ -154,7 +182,7 @@ public class LostTeacher extends PathfinderMob {
 
     /**
      * Starts the 1v1. {@code power} scales the teacher against the student: 0.5 = an easy fight (the dragon
-     * wants to lose), 1.15 = the mirror demon one rank above. Health is the student's own scaled; teachers are
+     * wants to lose), the mirror uses a rank-adjusted snapshot. Teachers are
      * in {@code arcaneguilds:bosses}, so spells deal player-level damage, not the x10 monster bonus.
      */
     public boolean startDuel(ServerPlayer p, double power) {
@@ -165,6 +193,7 @@ public class LostTeacher extends PathfinderMob {
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(hp);
         setHealth((float) hp);
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(Math.max(2, p.getMaxHealth() * 0.06 * power));
+        if (kind().equals("mirror")) mirror = new MirrorDuel(this, p);
         setInvulnerable(false);
         entityData.set(STATE, (byte) 2);
         DUELS.put(p.getUUID(), this);
@@ -176,6 +205,9 @@ public class LostTeacher extends PathfinderMob {
     void endDuel(ServerPlayer p, boolean won) {
         if (duelist != null) DUELS.remove(duelist);
         duelist = null;
+        if (mirror != null) mirror.end(this);
+        mirror = null;
+        setMirrorPhase(0);
         setTarget(null);
         setInvulnerable(true);
         setHealth(getMaxHealth());
@@ -191,7 +223,17 @@ public class LostTeacher extends PathfinderMob {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
         if (!duelling() || duelist == null || source.getEntity() == null || !duelist.equals(source.getEntity().getUUID()))
             return false;
+        if (mirror != null && source.getEntity() instanceof ServerPlayer student) {
+            amount = mirror.reduceDamage(amount, student.server.overworld().getGameTime());
+        }
         if (amount >= getHealth()) {
+            // Evan (Dec 12): beat your father once and he turns Ice Devil Slayer; you have to beat that too.
+            if (mirror != null && !mirror.devil() && source.getEntity() instanceof ServerPlayer student) {
+                mirror.becomeDevil(this, student);
+                setHealth((float) (getMaxHealth() * MirrorDuel.DEVIL_HEALTH));
+                duelTicks = 0;
+                return true;
+            }
             setHealth(1);
             endDuel((ServerPlayer) source.getEntity(), true);
             return true;

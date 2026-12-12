@@ -582,6 +582,19 @@ public final class LedgerEffects {
                 canvas.pose(pose.last());
                 continue;
             }
+            if (t.phase.equals("tether")) {
+                // Evan (Dec 12): God Slayer Heal's wind-up links the healer to the ally it will heal.
+                Entity patient = level.getEntity((int) t.size);
+                if (owner == null || patient == null) continue;
+                Vec3 from = owner.getPosition(partial).add(0, owner.getBbHeight() * .62, 0).subtract(camera);
+                Vec3 to = patient.getPosition(partial).add(0, patient.getBbHeight() * .55, 0).subtract(camera);
+                Integer ring = t.move.fx().ringTint();
+                int glow = ring == null ? MagicFx.tint(t.move, (long) age) : ring;
+                double grow = Math.min(1, age / 6), w = (.05 + .015 * Math.sin(age * .6)) * grow;
+                Trails.layeredBeam(from.x, from.y, from.z, to.x, to.y, to.z, w, Materials.lighten(glow, .55f), glow,
+                        true, (long) (age / 4), 8, canvas.glow());
+                continue;
+            }
             if (t.phase.equals("struggle")) {
                 Vec3 mid = a.subtract(camera);
                 double r = 0.25 + 0.04 * Math.sin(age * 1.4);

@@ -380,12 +380,12 @@ public final class ModNetwork {
      * Step 2.18: tells everyone near which movement form a mage holds ("" when none), so other players see
      * Animal Soul: Bird's feathered wings.
      */
-    public static void broadcastTravel(ServerPlayer p, String kind) {
+    public static void broadcastTravel(net.minecraft.world.entity.Entity p, String kind) {
         var t = new CompoundTag();
         t.putString("phase", "travel");
         t.putInt("owner", p.getId());
         t.putString("kind", kind == null ? "" : kind);
-        for (var viewer : p.serverLevel().players()) {
+        for (var viewer : ((net.minecraft.server.level.ServerLevel) p.level()).players()) {
             if (viewer.connection == null || viewer.distanceToSqr(p) > 64 * 64
                     || !NetworkManager.canPlayerReceive(viewer, Effect.TYPE)) continue;
             NetworkManager.sendToPlayer(viewer, new Effect(t.copy()));
@@ -393,7 +393,7 @@ public final class ModNetwork {
     }
 
     /** Step 2.19: a tap movement form ({@code kind} = blink or bolt) went from {@code from} to {@code to}. */
-    public static void broadcastTravelTap(ServerPlayer p, String kind, net.minecraft.world.phys.Vec3 from,
+    public static void broadcastTravelTap(net.minecraft.world.entity.Entity p, String kind, net.minecraft.world.phys.Vec3 from,
                                           net.minecraft.world.phys.Vec3 to) {
         var t = new CompoundTag();
         t.putString("phase", "travel_tap");
@@ -405,7 +405,7 @@ public final class ModNetwork {
         t.putDouble("tx", to.x);
         t.putDouble("ty", to.y);
         t.putDouble("tz", to.z);
-        for (var viewer : p.serverLevel().players()) {
+        for (var viewer : ((net.minecraft.server.level.ServerLevel) p.level()).players()) {
             if (viewer.connection == null || viewer.distanceToSqr(p) > 64 * 64
                     || !NetworkManager.canPlayerReceive(viewer, Effect.TYPE)) continue;
             NetworkManager.sendToPlayer(viewer, new Effect(t.copy()));

@@ -119,4 +119,10 @@ public final class Materials {
         int r = (int) (((rgb >> 16) & 0xFF) * k), g = (int) (((rgb >> 8) & 0xFF) * k), b = (int) ((rgb & 0xFF) * k);
         return (r << 16) | (g << 8) | b;
     }
+
+    /** Moves {@code rgb} a fraction {@code t} of the way to white. */
+    public static int lighten(int rgb, float t) {
+        int r = (rgb >> 16) & 0xFF, g = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
+        return ((r + (int) ((255 - r) * t)) << 16) | ((g + (int) ((255 - g) * t)) << 8) | (b + (int) ((255 - b) * t));
+    }
 }

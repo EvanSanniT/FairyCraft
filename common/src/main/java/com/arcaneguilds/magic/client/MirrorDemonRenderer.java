@@ -19,6 +19,21 @@ import net.minecraft.resources.ResourceLocation;
 public class MirrorDemonRenderer extends MobRenderer<LostTeacher, PlayerModel<LostTeacher>> {
     public MirrorDemonRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new PlayerModel<>(ctx.bakeLayer(ModelLayers.PLAYER), false), 0.5f);
+        addLayer(new FormLayer(this));
+    }
+
+    /** Evan (Dec 12): the demon copies your full form; this hands its body frames to the form look. */
+    private static final class FormLayer
+            extends net.minecraft.client.renderer.entity.layers.RenderLayer<LostTeacher, PlayerModel<LostTeacher>> {
+        FormLayer(MirrorDemonRenderer renderer) {
+            super(renderer);
+        }
+
+        @Override
+        public void render(PoseStack stack, MultiBufferSource buffers, int light, LostTeacher demon, float stride,
+                           float speed, float partial, float age, float yaw, float pitch) {
+            PlayerFormLayer.captureMob(stack, demon, getParentModel());
+        }
     }
 
     @Override

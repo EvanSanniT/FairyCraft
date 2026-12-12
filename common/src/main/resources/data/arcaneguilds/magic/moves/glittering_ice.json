@@ -1,0 +1,36 @@
+{
+  "title": "Glittering Ice",
+  "school": "arcaneguilds:ice_devil_slayer",
+  "slot": 4,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 6,
+  "cooldown_ticks": 27,
+  "damage": 12,
+  "range": 0,
+  "radius": 4,
+  "max_targets": 5,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 4,
+    "duration_ticks": 16,
+    "knockback": 0.35
+  },
+  "fx": {
+    "preset": "arcaneguilds:god_slayer_burst",
+    "seal": "ice",
+    "tint": "#85C5FF",
+    "ring_tint": "#C1E2FF"
+  },
+  "element": "ice",
+  "damage_type": "magic",
+  "source": {
+    "character": "Silver Fullbuster",
+    "canon": true
+  }
+}
