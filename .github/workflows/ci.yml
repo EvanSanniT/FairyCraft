@@ -163,6 +163,12 @@ jobs:
             echo
             echo "=====END $view-$beat====="
           done
+          # Evan (Dec 12): the Mirror Demon's three looks (copied form, cracked mask, Ice Devil Slayer).
+          for f in mirror-phases/*-day-*.png; do
+            [ -f "$f" ] || continue; n=full-mirror-$(basename $f .png)
+            convert "$f" -quality 88 "$RUNNER_TEMP/$n.jpg"
+            echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
+          done
       - name: Contact sheets in the log (for agents that cannot download artifacts)
         if: ${{ always() && !(github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2' || github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers') }}
         run: |
