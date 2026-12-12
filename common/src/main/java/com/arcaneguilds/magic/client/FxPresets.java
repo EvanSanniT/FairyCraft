@@ -304,17 +304,24 @@ final class FxPresets {
                     int tint = d.fx().resolvedTint(t.stamp(), material.lit());
                     if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
                             material, tint, u * t.duration(), m.canvas().light());
-                    else Step33Shapes.roar(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), d.element(),
+                    else Step33Shapes.roar(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), d.element(), godSlayer(d),
                             len, t.size(), u, u * t.duration(), tint, m.canvas().light(), lowFx);
                 })
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
                     var material = roarMaterial(d);
                     var fr = LedgerEffects.frame(LedgerEffects.basis(canvas, eye.subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0);
-                    Step33Shapes.roar(canvas, fr, d.element(), d.range(), d.behavior().num("half_angle_deg", 24),
+                    Step33Shapes.roar(canvas, fr, d.element(), godSlayer(d), d.range(), d.behavior().num("half_angle_deg", 24),
                             Math.clamp((double) elapsed / duration, 0, 1), elapsed,
                             d.fx().resolvedTint(elapsed, material.lit()), canvas.light(), LedgerEffects.low());
                     return true;
                 });
+
+        registerSlayerShape("fire_god_jaws", Pose.PALM_THRUST, 20);
+        registerSlayerShape("fire_god_scythe", Pose.SWORD_SLASH, 12);
+        registerSlayerShape("god_slayer_lane", Pose.TWO_HAND_CHARGE, 12).projectileTrail();
+        registerSlayerShape("god_slayer_ball", Pose.PALM_THRUST, 18).projectileTrail();
+        registerSlayerShape("god_slayer_burst", Pose.TWO_HAND_CHARGE, 16).groundSeal();
+        registerSlayerShape("god_slayer_armour", Pose.TWO_HAND_CHARGE, 60).groundSeal();
 
         reg("arcaneguilds:white_dragon_roar", Materials.SENSORY_RAY, Mark.STAR, Pose.TWO_HAND_CHARGE)
                 .groundSeal().duration(12).impactOffset(7)
@@ -771,9 +778,33 @@ final class FxPresets {
      * Step 2.15 (Evan's pick 1 after step 2.13): own looks for the full-form and item spells. Each
      * keeps the flags and frame of the preset it used to borrow, so it lines up with the server hit.
      */
+    private static boolean godSlayer(MoveDef move) {
+        return move.school().endsWith("_god_slayer");
+    }
+
+    private static Preset registerSlayerShape(String id, Pose pose, int duration) {
+        String key = "arcaneguilds:" + id;
+        return reg(key, Materials.PURPLE_FLAME, Mark.RUNE, pose).duration(duration).impactOffset(6)
+                .world((m, t, d, u, len, tell, low, z, cam, p1, p2, hr, hu, hf) ->
+                        Step33Shapes.slayerShape(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), key, tell, low,
+                                id.equals("god_slayer_ball") ? z : len, d.radius(), u * t.duration(), u,
+                                tint(d, t, u, 0x211016), d.fx().resolvedRingTint(0xD92A51), m.canvas().light()))
+                .bench((canvas, cam, d, feet, eye, elapsed, ticks, p1, p2) -> {
+                    boolean centered = id.endsWith("_burst") || id.endsWith("_armour");
+                    var frame = LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            (centered ? feet : eye).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0);
+                    double u = Math.clamp((double) elapsed / ticks, 0, 1);
+                    Step33Shapes.slayerShape(canvas, frame, key, false, LedgerEffects.low(),
+                            id.equals("god_slayer_ball") ? d.range() * u : d.range(), d.radius(), elapsed, u,
+                            d.fx().resolvedTint(elapsed, 0x211016), d.fx().resolvedRingTint(0xD92A51), canvas.light());
+                    return true;
+                });
+    }
+
     private static Materials.Material roarMaterial(MoveDef move) {
         return switch (move.element()) {
             case "iron" -> Materials.IRON;
+            case "ice" -> Materials.ICE;
             case "lightning" -> Materials.LIGHTNING;
             case "wind" -> Materials.WIND;
             default -> Materials.PURPLE_FLAME;

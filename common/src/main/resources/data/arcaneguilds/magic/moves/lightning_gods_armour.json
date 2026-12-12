@@ -1,0 +1,34 @@
+{
+  "title": "Lightning God's Armour",
+  "school": "arcaneguilds:lightning_god_slayer",
+  "slot": 4,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 4,
+  "cooldown_ticks": 36,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "damage_reduction": 0.2
+  },
+  "fx": {
+    "preset": "arcaneguilds:god_slayer_armour",
+    "seal": "lightning",
+    "tint": "#1B1528",
+    "ring_tint": "#9A6FD1"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "character": "Orga Nanagear",
+    "canon": false
+  }
+}

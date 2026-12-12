@@ -1,0 +1,35 @@
+{
+  "title": "Ice Devil's Zeroth Long Sword",
+  "school": "arcaneguilds:ice_devil_slayer",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 5,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 4,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "lane_cut",
+    "width": 0.65,
+    "duration_ticks": 12
+  },
+  "fx": {
+    "preset": "arcaneguilds:blumenblatt",
+    "seal": "ice",
+    "tint": "#85C5FF",
+    "ring_tint": "#C1E2FF"
+  },
+  "element": "ice",
+  "damage_type": "magic",
+  "source": {
+    "character": "Silver Fullbuster",
+    "canon": true
+  }
+}

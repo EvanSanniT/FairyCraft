@@ -1,7 +1,6 @@
 {
   "path": "caster",
   "lost_magic": true,
-  "wip": true,
   "role": "support",
   "starter_moves": [
     "arcaneguilds:heavenly_gods_boreas",

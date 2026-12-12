@@ -17,9 +17,10 @@ public final class AuraBehavior implements SpellBehavior {
         if (heal > 0) {
             var patient = ctx.params().flag("heal_ally", false)
                     ? ctx.firstAllyIn(ctx.eye(), ctx.eye().add(ctx.look().scale(ctx.move().range())), 0.65) : null;
-            if (patient == null || ctx.clip(ctx.eye(), patient.getBoundingBox().getCenter())
-                    .distanceToSqr(patient.getBoundingBox().getCenter()) > 0.01) patient = ctx.caster();
-            ctx.heal(patient, heal);
+            boolean visible = patient != null && ctx.clip(ctx.eye(), patient.getBoundingBox().getCenter())
+                    .distanceToSqr(patient.getBoundingBox().getCenter()) <= 0.01;
+            if (visible) ctx.heal(patient, heal);
+            else if (!ctx.params().flag("ally_only", false)) ctx.heal(ctx.caster(), heal);
         }
         double allies = ctx.params().num("ally_radius", 0);
         if (allies > 0) ctx.buffAllies(allies, ctx.params().text("self_effects", ""));

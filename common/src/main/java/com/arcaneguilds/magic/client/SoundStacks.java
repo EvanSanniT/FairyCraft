@@ -224,6 +224,12 @@ final class SoundStacks {
         alias("arcaneguilds:beast_soul_rampage", "arcaneguilds:giant_fist");
         stack("arcaneguilds:dragon_roar", "block.beacon.ambient@1.3*.45",
                 "entity.ravager.roar@1.35*.7+entity.blaze.shoot@0.9*.45", "entity.generic.explode@1.25*.45", "", "");
+        alias("arcaneguilds:fire_god_jaws", "arcaneguilds:dragon_claw_strike");
+        alias("arcaneguilds:fire_god_scythe", "arcaneguilds:dragon_claw_strike");
+        alias("arcaneguilds:god_slayer_lane", "arcaneguilds:dragon_roar");
+        alias("arcaneguilds:god_slayer_ball", "arcaneguilds:lightning_bolt");
+        alias("arcaneguilds:god_slayer_burst", "arcaneguilds:dragon_roar");
+        alias("arcaneguilds:god_slayer_armour", "arcaneguilds:storm_mail");
         alias("arcaneguilds:white_dragon_roar", "arcaneguilds:photon_slicer");
         alias("arcaneguilds:dragon_claw_strike", "arcaneguilds:giant_fist");
         stack("arcaneguilds:iron_dragon_scales", "item.armor.equip_chain@1.4*.65",

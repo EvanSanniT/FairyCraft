@@ -96,6 +96,10 @@ public final class Step33Shapes {
     private static final double STREAM_STRETCH = 1.36;
     private static final double[] PUFF_CENTER = new double[3];
     private static final float WHITE_U = Materials.Tile.WHITE.u(.5f), WHITE_V = Materials.Tile.WHITE.v(.5f);
+    private static final int[] GOD_FIRE = {0x88112E, 0x2D101B, 0x170910, 0x0C080C, 0xC51F45, 0xED4267};
+    private static final int[] GOD_WIND = {0x42685F, 0x192421, 0x0C1715, 0x0C1012, 0x527F72, 0x80B9AA};
+    private static final int[] GOD_LIGHTNING = {0x603988, 0x241531, 0x150C1F, 0x0D0712, 0x8654BC, 0xB489E3};
+    private static final int[] ICE = {0x295B9A, 0x488AC1, 0x70A9E6, 0x8FC0FF, 0xB9DEFF, 0xE9F8FF};
     private static final int[] FIRE = {0xBD321C, 0xEB501C, 0xFF8525, 0xFFBF42, 0xFFE775, 0xFFF8CC};
     private static final int[] IRON = {0x293344, 0x48566B, 0x8395AD, 0xBBCADB, 0xE2EBF5, 0xFFFFFF};
     private static final int[] LIGHTNING = {0x553BA3, 0x7F65D8, 0xB9A9FF, 0xFFC952, 0xFFF08D, 0xFFFFEA};
@@ -224,15 +228,17 @@ public final class Step33Shapes {
     }
 
     /** One breath stream for all elements. Age and range are visual inputs from the existing Roar preset. */
-    public static void roar(FxTarget out, Frame fr, String element, double range, double halfDeg, double u, double age,
+    public static void roar(FxTarget out, Frame fr, String element, boolean god, double range, double halfDeg, double u, double age,
                             int tint, int light, boolean low) {
         double phase = u * 16;
         if (phase < 0 || phase >= 16) return;
         boolean iron = element.equals("iron"), lightning = element.equals("lightning");
         int[] palette = switch (element) {
-            case "fire" -> FIRE;
+            case "fire" -> god ? GOD_FIRE : FIRE;
+            case "wind" -> god ? GOD_WIND : null;
+            case "ice" -> ICE;
             case "iron" -> IRON;
-            case "lightning" -> LIGHTNING;
+            case "lightning" -> god ? GOD_LIGHTNING : LIGHTNING;
             case "dark" -> SHADOW;
             case "poison" -> POISON;
             default -> null;
@@ -267,7 +273,7 @@ public final class Step33Shapes {
             // breath also shines at night. Every other puff keeps it cheap; none on low settings.
             if (!low && i % 2 == 0) {
                 POSE.origin(PUFF_CENTER[0], PUFF_CENTER[1], PUFF_CENTER[2]).scale(size * (iron ? .5 : .62));
-                glow(BALL, alpha * (iron ? .12f : .2f), palette == null ? tint : palette[iron ? 4 : 3], out);
+                glow(BALL, alpha * (iron || god ? .12f : .2f), palette == null ? tint : palette[iron || god ? 4 : 3], out);
             }
         }
 
@@ -343,6 +349,63 @@ public final class Step33Shapes {
         POSE.origin(C[0], C[1], C[2]).aim(frame.f[0], frame.f[1], frame.f[2]).scale(.32, .32, length);
         cel(out, SHAFT, Materials.SENSORY_RAY, rgb, light, alpha, true);
         bar(out, A, B, .14, alpha, 0xFFFFF2);
+    }
+
+    /** Dark solid geometry with a narrow element-colored edge. Also used for the ice burst. */
+    public static void slayerShape(FxTarget out, Frame frame, String preset, boolean tell, boolean low,
+                                   double front, double radius, double age, double phase,
+                                   int body, int edge, int light) {
+        float fade = (float) Math.clamp((1 - phase) * 3, 0, 1);
+        double travel = tell ? .55 : front * HeroShapes.snap(age, 3);
+        var material = Materials.PURPLE_FLAME;
+        switch (preset) {
+            case "arcaneguilds:fire_god_jaws" -> {
+                double open = tell ? .55 : .72 - .43 * HeroShapes.snap(age, 3);
+                for (int side = -1; side <= 1; side += 2) {
+                    frame.at(side * open, -.15, travel, A);
+                    POSE.origin(A[0], A[1], A[2]).axes(frame.r, frame.u, frame.f)
+                            .roll(side * 1.15).scale(.9, .9, 1.55);
+                    edged(out, FANG, material, body, edge, light, fade);
+                }
+            }
+            case "arcaneguilds:fire_god_scythe" -> {
+                frame.at(.15, -.1, travel, A);
+                POSE.origin(A[0], A[1], A[2]).axes(frame.r, frame.u, frame.f)
+                        .roll(.6 - phase * 2).scale(1.35, 1.35, .75);
+                edged(out, FANG, material, body, edge, light, fade);
+            }
+            case "arcaneguilds:god_slayer_lane" -> {
+                double length = tell ? .65 : Math.min(3.2, Math.max(.3, travel));
+                frame.at(0, 0, travel - length / 2, A);
+                POSE.origin(A[0], A[1], A[2]).aim(frame.f[0], frame.f[1], frame.f[2])
+                        .roll(age * .24).scale(.38, .38, length);
+                edged(out, SHAFT, material, body, edge, light, fade);
+            }
+            case "arcaneguilds:god_slayer_ball" -> {
+                frame.at(0, 0, front, A);
+                POSE.origin(A[0], A[1], A[2]).scale(.55);
+                edged(out, BALL, material, body, edge, light, fade);
+            }
+            default -> {
+                boolean armor = preset.endsWith("_armour");
+                int count = low ? 6 : 12;
+                double ring = armor ? .65 : tell ? .55 : radius * HeroShapes.snap(age, 5);
+                for (int i = 0; i < count; i++) {
+                    double angle = i * TAU / count + age * .15;
+                    frame.at(Math.cos(angle) * ring, armor ? .95 + .45 * Math.sin(2 * angle) : .15,
+                            Math.sin(angle) * ring, A);
+                    frame.dir(Math.cos(angle) * .45, 1, Math.sin(angle) * .45, B);
+                    POSE.origin(A[0], A[1], A[2]).aim(B[0], B[1], B[2]).scale(.46, .45, armor ? .65 : 1.35);
+                    edged(out, FLAME, material, body, edge, light, fade);
+                }
+            }
+        }
+    }
+
+    private static void edged(FxTarget out, FxMesh mesh, Materials.Material material,
+                              int body, int edge, int light, float fade) {
+        cel(out, mesh, material, body, light, fade, true);
+        MeshFx.outline(mesh, POSE, MeshFx.outlineWidth(.025f, POSE), Materials.argb(fade, edge), out.ink());
     }
 
     private static void quad(MeshFx.Sink sink, double x, double y, double z, double dx, double dy, double dz,

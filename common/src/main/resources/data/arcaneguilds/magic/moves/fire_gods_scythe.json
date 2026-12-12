@@ -1,0 +1,35 @@
+{
+  "title": "Fire God's Scythe",
+  "school": "arcaneguilds:fire_god_slayer",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 5,
+  "cooldown_ticks": 24,
+  "damage": 14,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "lane_cut",
+    "width": 0.65,
+    "duration_ticks": 12
+  },
+  "fx": {
+    "preset": "arcaneguilds:fire_god_scythe",
+    "seal": "fire",
+    "tint": "#211016",
+    "ring_tint": "#D92A51"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "Zancrow",
+    "canon": false
+  }
+}
