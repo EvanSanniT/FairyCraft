@@ -148,6 +148,11 @@ public final class PowerScore {
         // A uniform aura protects against all four damage channels, using a reduction fraction.
         cuts += 4 * Math.clamp(b.num("damage_reduction", 0), 0, 1);
         protect += cuts * 100 * seconds / 10;
+        // A Mana support aura is valued over its live duration and authored recipient cap.
+        if (b.num("mana_regen_bonus", 0) > 0) {
+            protect += 5 * seconds * move.maxTargets()
+                    * (b.num("mana_regen_bonus", 0) + .5 * b.num("mana_discount", 0));
+        }
         // Escapes and self-buffs (blinks, Iron Hide, Mist Veil) start from a small base; utility does the rest.
         return Math.max(protect, 20);
     }
@@ -172,6 +177,9 @@ public final class PowerScore {
         BehaviorDef b = move.behavior();
         double slowTicks = Math.max(b.num("slow_ticks", 0), b.num("slow_players_ticks", 0));
         double utility = 0;
+        // Estimate recent-health healing as a starter-sized hit over the 3-second history.
+        if (b.integer("restore_ticks", 0) > 0) utility += 12 * .04;
+        if (b.num("slow_fraction", 0) > 0) slowTicks = Math.max(slowTicks, b.integer("duration_ticks", 0));
         // Target effects use effect:ticks:amplifier. Count the longest slow once.
         for (String[] e : effects(b.text("effects", ""))) {
             double seconds = Double.parseDouble(e[1]) / 20;

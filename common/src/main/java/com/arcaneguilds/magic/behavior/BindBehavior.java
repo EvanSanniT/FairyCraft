@@ -36,7 +36,12 @@ public final class BindBehavior implements SpellBehavior {
         double size = anchorTarget ? 1.0 : first.getBbWidth() * 0.5 + first.getBbHeight() * 0.35;
         ctx.fx("strike", anchorTarget ? targetCenter : a,
                 anchorTarget ? targetCenter.add(0, 1, 0) : targetCenter, duration, size);
-        ctx.addHold(first, interval, duration, pin, resetImmunity, slowPlayerTicks > 0, slowAmp, linkShare);
+        double slowFraction = b.num("slow_fraction", 0);
+        if (slowFraction > 0) {
+            if (ctx.hit(first, ctx.move().damage())) ctx.slowFor(first, slowFraction, duration);
+        } else {
+            ctx.addHold(first, interval, duration, pin, resetImmunity, slowPlayerTicks > 0, slowAmp, linkShare);
+        }
         return true;
     }
 }

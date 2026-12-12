@@ -314,7 +314,11 @@ final class MirrorDuel {
     }
 
     private boolean canCast(LostTeacher demon, ServerPlayer student, MoveDef move) {
-        if (move.behavior().type().equals(KnownBehaviors.AURA)) {
+        var behavior = move.behavior();
+        if (behavior.integer("memory_ticks", 0) > 0 || behavior.flag("break_guard", false)
+                || behavior.num("slow_fraction", 0) > 0
+                || behavior.text("kind", "").equals("sentinel")) return false;
+        if (behavior.type().equals(KnownBehaviors.AURA)) {
             return move.behavior().num("damage_reduction", 0) > 0
                     || move.behavior().num("heal_hp", 0) > 0 && !move.behavior().flag("ally_only", false)
                     && demon.getHealth() < demon.getMaxHealth();

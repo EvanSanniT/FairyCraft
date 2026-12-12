@@ -1,0 +1,36 @@
+{
+  "title": "Embodied Beast",
+  "school": "arcaneguilds:arc_of_embodiment",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "summon",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 7,
+  "cooldown_ticks": 32,
+  "damage": 14,
+  "range": 14,
+  "radius": 3,
+  "max_targets": 4,
+  "behavior": {
+    "type": "arcaneguilds:summon",
+    "kind": "sentinel",
+    "duration_ticks": 160,
+    "pulse_ticks": 40,
+    "area_radius": 3
+  },
+  "fx": {
+    "preset": "arcaneguilds:embodied_beast",
+    "seal": "script_magic",
+    "tint": "#C99545",
+    "ring_tint": "#FFE09C"
+  },
+  "element": "arcane",
+  "damage_type": "magic",
+  "source": {
+    "character": "Rustyrose",
+    "canon": false
+  }
+}

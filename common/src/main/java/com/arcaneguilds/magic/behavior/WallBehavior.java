@@ -15,6 +15,9 @@ public final class WallBehavior implements SpellBehavior {
     public boolean execute(BehaviorContext ctx) {
         BehaviorDef b = ctx.params();
         String kind = b.text("kind", "rock_wall");
+        if ("pillar_ring".equals(kind)) {
+            return ctx.placePillarRing(b.integer("pillar_count", 8), b.integer("duration_ticks", 60));
+        }
         int size = IceGuard.size(ctx.tellElapsedTicks());
         if ("ice_shield".equals(kind)) {
             if (!ctx.placeAimedShield(size)) {

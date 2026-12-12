@@ -133,6 +133,16 @@ public interface BehaviorContext {
     /** A wall the Ice-Make: Shield size standing on the floor (Iron Rock Wall, Solid Script: Guard). */
     boolean placeGroundWall(int size, int lifeTicks);
 
+    boolean placePillarRing(int count, int ticks);
+
+    void shatterNearbyGuards(Vec3 center, double radius);
+
+    void restoreRecentHealth();
+
+    void slowFor(LivingEntity target, double fraction, int ticks);
+
+    void grantSecondOrigin(int ticks, double radius, int limit);
+
     void fx(String phase, Vec3 a, Vec3 b, int ticks, double size);
 
     void hint(String message);

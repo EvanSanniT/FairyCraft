@@ -55,6 +55,7 @@ public final class BurstBehavior implements SpellBehavior {
 
         Vec3 feet = ctx.caster().position().add(0, 0.3, 0);
         double radius = ctx.netRadius();
+        if (b.flag("break_guard", false)) ctx.shatterNearbyGuards(feet.add(0, .7, 0), radius);
         int duration = b.integer("duration_ticks", 40);
         ctx.fx("strike", feet, feet.add(ctx.flatDir()), duration, radius);
         boolean pin = b.flag("pin", false);

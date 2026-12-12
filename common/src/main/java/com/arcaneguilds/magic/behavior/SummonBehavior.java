@@ -47,6 +47,16 @@ public final class SummonBehavior implements SpellBehavior {
             return true;
         }
 
+        if ("sentinel".equals(b.text("kind", ""))) {
+            Vec3 spot = ctx.aimedSpot(1.0);
+            int duration = b.integer("duration_ticks", 160);
+            int interval = Math.max(1, b.integer("pulse_ticks", 40));
+            int pulses = Math.max(1, duration / interval);
+            ctx.fx("strike", spot, spot.add(ctx.flatDir()), duration, ctx.netRadius());
+            ctx.addRain(spot.add(0, .9, 0), ctx.netRadius(), ctx.move().damage() / pulses,
+                    pulses, interval, ctx.now());
+            return true;
+        }
         double speed = b.num("speed", MIN_SPEED);
         double width = b.num("width", 0.45);
         double range = ctx.move().range();

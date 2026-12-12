@@ -43,7 +43,7 @@ public final class CommonEvents {
                 && d.mana() < d.maxMana()
                 && p.server.overworld().getGameTime() >= d.regenAfter) {
             float baseRegen = PracticeArena.active(p) ? 16f : 6f;
-            d.regen(baseRegen * com.arcaneguilds.magic.progress.Stats.regenMultiplier(d));
+            d.regen(baseRegen * com.arcaneguilds.magic.progress.Stats.regenMultiplier(d) * Casting.manaRegenMultiplier(p));
             ModNetwork.sync(p);
         }
     }

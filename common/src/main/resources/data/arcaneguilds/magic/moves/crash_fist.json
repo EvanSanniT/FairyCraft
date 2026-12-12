@@ -1,0 +1,36 @@
+{
+  "title": "Crash Fist",
+  "school": "arcaneguilds:crash",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 26,
+  "damage": 13,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.4,
+    "knockback": 0.3,
+    "break_guard": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:crash_fist",
+    "seal": "script_magic",
+    "tint": "#B465E8",
+    "ring_tint": "#EDD7FF"
+  },
+  "element": "arcane",
+  "damage_type": "magic",
+  "source": {
+    "character": "Gildarts Clive",
+    "canon": false
+  }
+}
