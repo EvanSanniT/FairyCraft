@@ -533,6 +533,38 @@ public final class Step215Shapes {
         glow(Primitives.ring(1, .06, 32, 4), .6f * fade, lighten(rgb, .4), out);
     }
 
+    /**
+     * Poison Mist (Dec 12, Evan: "fix that", it was too faint at night): a ring of glowing green puffs that
+     * roll outward round the caster, a bright core and a ground ring. Glow parts ignore world light, so the
+     * mist reads in the dark.
+     */
+    public static void poisonMist(FxTarget out, Frame fr, double radius, boolean tell, double age, double duration,
+                                  int rgb, int light) {
+        double u = Math.min(1, age / Math.max(1, duration));
+        if (tell) {
+            fr.at(0, 1.0, 0, A);
+            POSE.origin(A[0], A[1], A[2]).aim(0, 0, 1).scale(.35 + .45 * u);
+            glow(Primitives.sphere(1, 1), .7f, rgb, out);
+            return;
+        }
+        float fade = fadeAfter(u, .55);
+        if (fade <= .02f) return;
+        double r = Math.max(1.5, radius) * grow(age, 4);
+        FxMesh puff = Primitives.sphere(1, 1);
+        for (int i = 0; i < 10; i++) {
+            double a = i * TAU / 10 + age * .05, d = r * (.35 + .3 * (i % 3));
+            fr.at(Math.cos(a) * d, .45 + .35 * (i % 2) + .1 * Math.sin(age * .3 + i), Math.sin(a) * d, A);
+            POSE.origin(A[0], A[1], A[2]).aim(0, 0, 1).scale(.55 + .25 * (i % 3) + .15 * u);
+            glow(puff, .42f * fade, lighten(rgb, .1 * (i % 3)), out);
+        }
+        fr.at(0, .9, 0, A);
+        POSE.origin(A[0], A[1], A[2]).aim(0, 0, 1).scale(r * .45);
+        glow(Primitives.sphere(1, 2), .3f * fade, lighten(rgb, .3), out);
+        fr.at(0, .08, 0, B);
+        POSE.origin(B[0], B[1], B[2]).aim(0, 1, 0).scale(r);
+        glow(Primitives.ring(1, .08, 32, 4), .8f * fade, lighten(rgb, .45), out);
+    }
+
     // ==== Beast Soul (full form) ====
 
     /** Beast Soul: Rampage: three claw rakes torn diagonally across the space in front. */

@@ -21,7 +21,7 @@
     "effects": "poison:40:0"
   },
   "fx": {
-    "preset": "arcaneguilds:storm_shred",
+    "preset": "arcaneguilds:poison_scale_fangs",
     "seal": "water",
     "tint": "#99C84E",
     "ring_tint": "#79B943"
