@@ -1080,15 +1080,15 @@ public final class Casting {
         var ctx = new Context(p, d, m, t, time);
         int memoryTicks = m.behavior().integer("memory_ticks", 0);
         if (memoryTicks > 0) {
-            var st = casters.computeIfAbsent(p.getUUID(), ignored -> new CasterState());
-            var copy = copiedAttack(st, time);
+            var memory = casters.computeIfAbsent(p.getUUID(), ignored -> new CasterState());
+            var copy = copiedAttack(memory, time);
             if (copy != null) {
                 if (!replay(p, d, copy, time)) return;
-                st.memoryUntil = 0;
-                st.enemyMove = null;
+                memory.memoryUntil = 0;
+                memory.enemyMove = null;
             } else {
                 if (!behavior.execute(ctx)) return;
-                st.memoryUntil = time + memoryTicks;
+                memory.memoryUntil = time + memoryTicks;
             }
         } else if (!behavior.execute(ctx)) return;
         commitCost(p, d, m, time, cost);
