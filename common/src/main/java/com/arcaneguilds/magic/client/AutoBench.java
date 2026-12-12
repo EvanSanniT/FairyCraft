@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic.client;
 
+import com.arcaneguilds.magic.kit.MoveDef;
 import dev.architectury.event.events.client.ClientTickEvent;
 
 import net.minecraft.client.Minecraft;
@@ -26,6 +27,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Locale;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Unattended look-dev bench for CI: with {@code -Dfairycraft.autobench=true} (the {@code
@@ -40,7 +42,7 @@ final class AutoBench {
 
     private record Job(String name, String camera, Runnable start) {}
 
-    static com.arcaneguilds.magic.kit.MoveDef handForm;
+    static MoveDef handForm;
 
     private static Stage stage = Stage.TITLE;
     private static int wait, ticks;
@@ -260,23 +262,28 @@ final class AutoBench {
             LookBench.show(LookScenes.Scene.TRAVEL, root.resolve("travel-taps"));
         }));
         jobs.add(new Job("shapes", "front", () -> LookBench.show(LookScenes.Scene.SHAPES, root.resolve("shapes"))));
-        jobs.add(new Job("moves-side", "side", () -> LookBench.catalog(root.resolve("moves-side"))));
-        // Every move again from 4 blocks, square to the flight path, to judge the L7 re-skins up close.
-        // Keep the full caster-to-target lane in frame alongside the close-up catalog.
-        jobs.add(new Job("moves-wide", "lane", () -> LookBench.catalog(root.resolve("moves-wide"))));
-        jobs.add(new Job("moves-close", "hero", () -> LookBench.catalog(root.resolve("moves-close"))));
-        jobs.add(new Job("moves-wave2-low", "lane", () -> {
-            LedgerEffects.setLow(true);
-            LookBench.catalog(root.resolve("moves-wave2-low"), move -> switch (move.school()) {
-                case "arcaneguilds:white_dragon_slayer", "arcaneguilds:shadow_dragon_slayer",
-                        "arcaneguilds:poison_dragon_slayer" -> true;
-                default -> false;
-            });
-        }));
+        // A step review can limit the catalog pages while keeping the other scenes and budget checks.
+        boolean slayerReview = "1".equals(System.getenv("FC_BENCH_SLAYER_REVIEW"));
+        Predicate<MoveDef> slayers = move ->
+                move.school().endsWith("_god_slayer") || move.school().equals("arcaneguilds:ice_devil_slayer");
+        Predicate<MoveDef> catalog = move ->
+                !slayerReview || slayers.test(move);
+        jobs.add(new Job("moves-side", "side", () -> LookBench.catalog(root.resolve("moves-side"), catalog)));
+        jobs.add(new Job("moves-wide", "lane", () -> LookBench.catalog(root.resolve("moves-wide"), catalog)));
+        jobs.add(new Job("moves-close", "hero", () -> LookBench.catalog(root.resolve("moves-close"), catalog)));
+        if (!slayerReview) {
+            jobs.add(new Job("moves-wave2-low", "lane", () -> {
+                LedgerEffects.setLow(true);
+                LookBench.catalog(root.resolve("moves-wave2-low"), move -> switch (move.school()) {
+                    case "arcaneguilds:white_dragon_slayer", "arcaneguilds:shadow_dragon_slayer",
+                            "arcaneguilds:poison_dragon_slayer" -> true;
+                    default -> false;
+                });
+            }));
+        }
         jobs.add(new Job("moves-devil-god-low", "lane", () -> {
             LedgerEffects.setLow(true);
-            LookBench.catalog(root.resolve("moves-devil-god-low"), move ->
-                    move.school().endsWith("_god_slayer") || move.school().equals("arcaneguilds:ice_devil_slayer"));
+            LookBench.catalog(root.resolve("moves-devil-god-low"), slayers);
         }));
         // Last, because it clears the dummies so all five casters stand in one clear row.
         jobs.add(new Job("poses", "poses", () -> {

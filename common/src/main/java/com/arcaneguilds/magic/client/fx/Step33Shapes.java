@@ -352,25 +352,33 @@ public final class Step33Shapes {
     }
 
     /** Dark solid geometry with a narrow element-colored edge. Also used for the ice burst. */
-    public static void slayerShape(FxTarget out, Frame frame, String preset, boolean tell, boolean low,
+    public static void slayerShape(FxTarget out, Frame frame, String preset, String element, boolean tell, boolean low,
                                    double front, double radius, double age, double phase,
                                    int body, int edge, int light) {
         float fade = (float) Math.clamp((1 - phase) * 3, 0, 1);
         double travel = tell ? .55 : front * HeroShapes.snap(age, 3);
-        var material = body == 0x85C5FF ? Materials.ICE : Materials.PURPLE_FLAME;
+        var material = element.equals("ice") ? Materials.ICE : Materials.PURPLE_FLAME;
         switch (preset) {
             case "arcaneguilds:ice_devil_sword" -> {
-                frame.at(.25, -.12, travel, A);
-                POSE.origin(A[0], A[1], A[2]).axes(frame.r, frame.u, frame.f)
-                        .roll(.4 - phase).scale(.21, 1.45, .25);
+                double diagonal = tell ? .22 : .68 - phase * 1.1;
+                frame.at(.28, -.32, travel, A);
+                frame.dir(diagonal, .85, .18, D);
+                POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).scale(.13, .14, .46);
+                edged(out, SHAFT, material, 0x396B9C, edge, light, fade);
+                frame.at(.28 + diagonal * .3, -.07, travel + .05, B);
+                frame.dir(.85, -diagonal, 0, C);
+                POSE.origin(B[0], B[1], B[2]).aim(C[0], C[1], C[2]).scale(.12, .12, .65);
+                edged(out, SLAB, material, body, edge, light, fade);
+                frame.at(.28 + diagonal, .7, travel + .19, B);
+                POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).scale(.48, .48, 1.65);
                 edged(out, FLAME, material, body, edge, light, fade);
             }
             case "arcaneguilds:fire_god_jaws" -> {
-                double open = tell ? .55 : .72 - .43 * HeroShapes.snap(age, 3);
+                double open = tell ? .62 : .88 - .46 * HeroShapes.snap(age, 3);
                 for (int side = -1; side <= 1; side += 2) {
-                    frame.at(side * open, -.15, travel, A);
+                    frame.at(0, side * open - .12, travel, A);
                     POSE.origin(A[0], A[1], A[2]).axes(frame.r, frame.u, frame.f)
-                            .roll(side * 1.15).scale(.9, .9, 1.55);
+                            .roll(side * Math.PI / 2).scale(1.3, .96, 1.5);
                     edged(out, FANG, material, body, edge, light, fade);
                 }
             }
@@ -381,11 +389,30 @@ public final class Step33Shapes {
                 edged(out, FANG, material, body, edge, light, fade);
             }
             case "arcaneguilds:god_slayer_lane" -> {
-                double length = tell ? .65 : Math.min(3.2, Math.max(.3, travel));
-                frame.at(0, 0, travel - length / 2, A);
-                POSE.origin(A[0], A[1], A[2]).aim(frame.f[0], frame.f[1], frame.f[2])
-                        .roll(age * .24).scale(.38, .38, length);
-                edged(out, SHAFT, material, body, edge, light, fade);
+                if (element.equals("wind")) {
+                    int bands = low ? 2 : 3;
+                    for (int n = 0; n < bands; n++) {
+                        double angle = age * .22 + n * TAU / bands;
+                        double z = Math.max(.2, travel - n * .54);
+                        frame.at(.32 * Math.cos(angle), .32 * Math.sin(angle), z, A);
+                        POSE.origin(A[0], A[1], A[2]).axes(frame.r, frame.u, frame.f)
+                                .roll(angle + .4).scale(.82, .82, 1.75);
+                        edged(out, FANG, material, body, edge, light, fade);
+                    }
+                } else {
+                    double length = tell ? .65 : Math.min(3.4, Math.max(.3, travel));
+                    int segments = low ? 3 : 5;
+                    frame.at(0, 0, travel - length, A);
+                    for (int n = 1; n <= segments; n++) {
+                        double side = n == segments ? 0 : (n % 2 == 0 ? -.22 : .22);
+                        frame.at(side, side * .65, travel - length * (1 - n / (double) segments), B);
+                        POSE.origin((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2)
+                                .aim(B[0] - A[0], B[1] - A[1], B[2] - A[2])
+                                .scale(.35, .35, Math.max(.18, length / segments * 1.7));
+                        edged(out, SHAFT, material, body, edge, light, fade);
+                        System.arraycopy(B, 0, A, 0, 3);
+                    }
+                }
             }
             case "arcaneguilds:god_slayer_ball" -> {
                 frame.at(0, 0, tell ? .55 : front, A);

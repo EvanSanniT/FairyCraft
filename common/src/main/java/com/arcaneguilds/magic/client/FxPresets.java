@@ -788,7 +788,7 @@ final class FxPresets {
         var mark = id.startsWith("ice_") ? Mark.FROST : Mark.RUNE;
         return reg(key, Materials.PURPLE_FLAME, mark, pose).duration(duration).impactOffset(6)
                 .world((m, t, d, u, len, tell, low, z, cam, p1, p2, hr, hu, hf) ->
-                        Step33Shapes.slayerShape(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), key, tell, low,
+                        Step33Shapes.slayerShape(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), key, d.element(), tell, low,
                                 id.endsWith("_ball") || id.endsWith("_lane") ? z : len, d.radius(), u * t.duration(), u,
                                 tint(d, t, u, 0x211016), d.fx().resolvedRingTint(0xD92A51), m.canvas().light()))
                 .bench((canvas, cam, d, feet, eye, elapsed, ticks, p1, p2) -> {
@@ -796,7 +796,7 @@ final class FxPresets {
                     var frame = LedgerEffects.frame(LedgerEffects.basis(canvas,
                             (centered ? feet : eye).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0);
                     double u = Math.clamp((double) elapsed / ticks, 0, 1);
-                    Step33Shapes.slayerShape(canvas, frame, key, false, LedgerEffects.low(),
+                    Step33Shapes.slayerShape(canvas, frame, key, d.element(), false, LedgerEffects.low(),
                             id.endsWith("_ball") || id.endsWith("_lane") ? d.range() * u : d.range(), d.radius(), elapsed, u,
                             d.fx().resolvedTint(elapsed, 0x211016), d.fx().resolvedRingTint(0xD92A51), canvas.light());
                     return true;

@@ -1,11 +1,14 @@
 package com.arcaneguilds.neoforge.test;
 
 import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.core.registry.ModRegistry;
 import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.magic.LostMagic;
 import com.arcaneguilds.magic.LostSources;
 import com.arcaneguilds.magic.TeacherSpawns;
 import com.arcaneguilds.magic.progress.MageRank;
+import com.arcaneguilds.magic.progress.Stat;
+import com.arcaneguilds.magic.progress.Stats;
 import com.arcaneguilds.magic.MagicData;
 import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.Power;
@@ -263,6 +266,23 @@ public class Step35Tests {
             h.assertTrue(data.school == ICE && mirror.isRemoved(), "Accepting teaches the kit and dismisses the teacher");
             h.succeed();
         });
+    }
+
+    @GameTest(template = "empty", batch = "step35")
+    public static void mirrorCapsAtSAndAddsTenPercentToStats(GameTestHelper h) {
+        var p = mage(h, School.ICE_MAKE, 184, 1, 1);
+        var data = PlayerStore.INSTANCE.magic(p);
+        data.setProgress(MageRank.S.minLevel, 0, 0);
+        data.setStat(Stat.HEALTH, 50);
+        var mirror = ModRegistry.MIRROR_DEMON.get().create(h.getLevel());
+        mirror.setSource("arcaneguilds:ice_devil_mirror");
+        h.assertTrue(mirror.startDuel(p, 1), "The S-rank mirror starts a duel");
+        h.assertTrue(mirror.mirrorRank() == MageRank.S, "The reflected rank stays at S");
+        double expected = Stats.maxHealth(true, 55, Power.config(), Stats.config());
+        h.assertTrue(Math.abs(mirror.getMaxHealth() - expected) < .001,
+                "The mirror uses 55 Health points for a student's 50");
+        mirror.discard();
+        h.succeed();
     }
 
     @GameTest(template = "empty", batch = "step35", timeoutTicks = 100)

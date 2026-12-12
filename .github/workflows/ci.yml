@@ -103,6 +103,7 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           MESA_GL_VERSION_OVERRIDE: '4.5'
+          FC_BENCH_SLAYER_REVIEW: ${{ (github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers') && '1' || '0' }}
         run: |
           loader=${{ matrix.loader }}
           timeout 35m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ":$loader:runBenchClient" --no-daemon || {
