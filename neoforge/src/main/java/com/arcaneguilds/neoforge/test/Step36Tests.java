@@ -146,7 +146,24 @@ public class Step36Tests {
 
     @GameTest(template = "empty", batch = "step36")
     public static void flashForward(GameTestHelper h) {
-        attack(h, TIME, "flash_forward", at(2, 4), false, 25, target -> {});
+        var m = move(h, "flash_forward");
+        int height = arenaHeight(m);
+        var p = mage(h, TIME, height, 1, 1);
+        var foe = foe(h, height, 1, 4);
+        var witness = foe(h, height, 2, 4);
+        float hp = p.getHealth(), foeHp = foe.getHealth(), witnessHp = witness.getHealth();
+        aim(p, foe.getBoundingBox().getCenter());
+        long start = h.getLevel().getGameTime();
+        Casting.castPoolForTest(p, m);
+        h.runAfterDelay(m.windupTicks() + 18, () ->
+                h.assertTrue(foe.getHealth() == foeHp, "The orbs wait a full second before impact"));
+        h.runAfterDelay(m.windupTicks() + 23, () -> {
+            h.assertTrue(foe.getHealth() < foeHp && witness.getHealth() == witnessHp && p.getHealth() == hp,
+                    "Flash Forward hits a single target at the aimed spot and spares its caster");
+            cooldown(h, p, m, start);
+            Casting.clear(p);
+            h.succeed();
+        });
     }
 
     @GameTest(template = "empty", batch = "step36")
@@ -319,6 +336,35 @@ public class Step36Tests {
                     "Crash preserves terrain");
             Casting.clear(p);
             Casting.clear(defender);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step36")
+    public static void crashWaveOnlyShattersNearbyGuards(GameTestHelper h) {
+        h.getLevel().getServer().setPvpAllowed(true);
+        int height = 180;
+        var p = mage(h, CRASH, height, 1, 1);
+        var near = mage(h, EMBODIMENT, height, 1, 4);
+        var far = mage(h, EMBODIMENT, height, 1, 11);
+        var wall = move(h, "tower_of_dingir");
+        Casting.castPoolForTest(near, wall);
+        Casting.castPoolForTest(far, wall);
+        var nearArea = new AABB(near.position(), near.position()).inflate(2);
+        var farArea = new AABB(far.position(), far.position()).inflate(2);
+        h.runAfterDelay(18, () -> {
+            h.assertTrue(!h.getLevel().getEntitiesOfClass(IceWallPart.class, nearArea).isEmpty()
+                    && !h.getLevel().getEntitiesOfClass(IceWallPart.class, farArea).isEmpty(), "Both walls stand");
+            Casting.castPoolForTest(p, move(h, "crash_wave"));
+        });
+        h.runAfterDelay(34, () -> {
+            h.assertTrue(h.getLevel().getEntitiesOfClass(IceWallPart.class, nearArea).isEmpty(),
+                    "Crash Wave shatters magic shape parts inside four blocks");
+            h.assertFalse(h.getLevel().getEntitiesOfClass(IceWallPart.class, farArea).isEmpty(),
+                    "Crash Wave leaves distant walls alone");
+            Casting.clear(p);
+            Casting.clear(near);
+            Casting.clear(far);
             h.succeed();
         });
     }

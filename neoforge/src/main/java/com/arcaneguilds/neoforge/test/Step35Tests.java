@@ -431,6 +431,12 @@ public class Step35Tests {
         demon.hurt(student.damageSources().playerAttack(student), 10);
         h.runAfterDelay(3, () -> {
             h.assertTrue(bar.getProgress() < 1, "The bar loses progress after a hit");
+            demon.invulnerableTime = 0;
+            demon.hurt(student.damageSources().playerAttack(student), demon.getHealth() * .8f);
+        });
+        h.runAfterDelay(6, () -> {
+            h.assertTrue(demon.mirrorPhase() == 1 && bar.getColor() == net.minecraft.world.BossEvent.BossBarColor.RED,
+                    "The bar turns red when the mask cracks");
             demon.hurt(student.damageSources().playerAttack(student), 10000);
             h.assertTrue(bar.getColor() == net.minecraft.world.BossEvent.BossBarColor.BLUE
                     && Math.abs(bar.getProgress() - .75f) < .001

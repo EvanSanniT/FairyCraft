@@ -317,6 +317,7 @@ final class MirrorDuel {
         var behavior = move.behavior();
         if (behavior.integer("memory_ticks", 0) > 0 || behavior.flag("break_guard", false)
                 || behavior.num("slow_fraction", 0) > 0
+                || (move.school().equals(School.ARC_OF_TIME.id) && behavior.type().equals(KnownBehaviors.DELAYED_BURST))
                 || behavior.text("kind", "").equals("sentinel")) return false;
         if (behavior.type().equals(KnownBehaviors.AURA)) {
             return move.behavior().num("damage_reduction", 0) > 0
@@ -411,7 +412,10 @@ final class MirrorDuel {
         float role = school != null && MagicKits.role(school.id) == MagicRole.ATTACKER ? MagicRole.ATTACK_BONUS : 1f;
         float damage = SlayerPassives.mirrorDamage(school, student, (float) move.damage()
                 * Stats.magicPowerMultiplier(points.get(Stat.MAGIC_POWER), Stats.config()) * role);
-        if (damage > 0 && !student.hurt(demon.damageSources().indirectMagic(demon, demon), damage)) return;
+        if (damage > 0) {
+            if (!student.hurt(demon.damageSources().indirectMagic(demon, demon), damage)) return;
+            Casting.rememberEnemyMove(student, move, now);
+        }
         if (!student.isAlive()) return;
         Casting.applyEffects(student, b.text("effects", ""), move.id());
         int slow = b.integer("slow_ticks", 0);

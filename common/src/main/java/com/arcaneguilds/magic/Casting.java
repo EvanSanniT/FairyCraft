@@ -331,10 +331,17 @@ public final class Casting {
         return st != null && now(p) < st.originUntil ? 1 + st.originRegen : 1;
     }
 
-    private static void commitCost(ServerPlayer p, MagicData d, MoveDef m, long now, int cost) {
+    private static void commitCost(MagicData d, MoveDef m, long now, int cost) {
         int cooldown = (int) Math.round(com.arcaneguilds.magic.progress.Mastery.cooldownTicks(d, m)
                 * ServerSettings.cooldownMultiplier());
         d.commit(m.id(), cost, cooldown, now);
+    }
+
+    static void rememberEnemyMove(ServerPlayer victim, MoveDef move, long time) {
+        if (state(victim).school != School.MEMORY_MAKE) return;
+        var st = casters.computeIfAbsent(victim.getUUID(), ignored -> new CasterState());
+        st.enemyMove = move.id();
+        st.enemyMoveUntil = time + 200;
     }
 
     private static MoveDef copiedAttack(CasterState st, long time) {
@@ -896,7 +903,7 @@ public final class Casting {
             return true;
         }
         long time = now(p);
-        commitCost(p, d, m, time, manaCost(p, d, m));
+        commitCost(d, m, time, manaCost(p, d, m));
         float add = effectiveDamage(p, (float) m.damage());
         if (st.a.owner == p) st.powerA += add;
         else st.powerB += add;
@@ -1091,7 +1098,7 @@ public final class Casting {
                 memory.memoryUntil = time + memoryTicks;
             }
         } else if (!behavior.execute(ctx)) return;
-        commitCost(p, d, m, time, cost);
+        commitCost(d, m, time, cost);
         // Evan (Dec 11): Water Lock can't be cast again while its lock still holds someone.
         if (ctx.cooldownUntil > 0) d.holdReady(m.id(), ctx.cooldownUntil);
         // Step 2.7: buffs on the caster ("self_effects"); a self move with no damage counts a mastery use per cast.
@@ -1440,7 +1447,10 @@ public final class Casting {
                 double angle = i * Math.PI * 2 / count;
                 Vec3 outward = new Vec3(Math.cos(angle), 0, Math.sin(angle));
                 Vec3 at = center.add(outward.scale(radius));
-                if (!p.level().noCollision(new AABB(at, at).inflate(.25, .99, .25))) continue;
+                if (!p.level().noCollision(new AABB(at, at).inflate(.25, .99, .25))) {
+                    parts.forEach(IceWallPart::discard);
+                    return false;
+                }
                 parts.addAll(IceWallPart.raise(p.serverLevel(), ModRegistry.ROCK_WALL.get(),
                         new IceGuard(at, outward, .25)));
             }
@@ -1635,10 +1645,11 @@ public final class Casting {
             }
         }
         if (accepted) {
-            if (e instanceof ServerPlayer victim && e != p && state(victim).school == School.MEMORY_MAKE) {
-                var st = casters.computeIfAbsent(victim.getUUID(), ignored -> new CasterState());
-                st.enemyMove = m.id();
-                st.enemyMoveUntil = now(p) + 200;
+            if (e instanceof ServerPlayer victim && e != p) {
+                rememberEnemyMove(victim, m, now(p));
+                var guard = guards.get(victim);
+                if (guard != null && m.behavior().flag("break_guard", false)
+                        && !m.behavior().flag("centered_on_caster", false)) breakGuard(p, guard);
             }
             int burn = m.behavior().integer("burn_ticks", 0);
             if (burn > 0 && e.isAlive()) e.igniteForTicks(burn);

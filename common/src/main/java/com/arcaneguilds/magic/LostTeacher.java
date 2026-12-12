@@ -167,7 +167,9 @@ public class LostTeacher extends PathfinderMob {
             return;
         }
         var p = duelist == null ? null : ((ServerLevel) level()).getServer().getPlayerList().getPlayer(duelist);
-        if (!isAlive() || p == null || !p.isAlive() || p.level() != level() || p.distanceToSqr(this) > 40 * 40 || ++duelTicks > DUEL_TICKS) {
+        if (!isAlive() || p == null || !p.isAlive() || p.level() != level()
+                || (duelBar != null && !duelBar.getPlayers().contains(p))
+                || p.distanceToSqr(this) > 40 * 40 || ++duelTicks > DUEL_TICKS) {
             endDuel(p, false);
             return;
         }
