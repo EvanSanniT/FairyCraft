@@ -9,8 +9,9 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Step 2.20 (Evan, Dec 12): Heavenly Body's Meteor, Card Glide, Doll Ride and Earth Slide hover a little above the
- * ground and float up ledges up to one block high, the way a horse steps up, instead of walking.
+ * Step 2.20 (Evan, Dec 12): Heavenly Body's Meteor, Card Glide and Doll Ride hover a little above the ground and
+ * float up ledges up to one block high, the way a horse steps up, instead of walking. Also Wind Ride's air jump and
+ * Water Ride skating on water.
  *
  * <p>Players move themselves in Minecraft, so this runs on the mage's own game, before their move each tick: it
  * looks for the ground under the body and a little ahead (where they are heading), then eases them toward
@@ -27,12 +28,28 @@ final class HoverMotion {
     /** How quickly the hover catches up with its height (a share of the gap a tick), and its speed limits. */
     static final double RISE = .45, SINK = .4, MAX_RISE = .42, MAX_SINK = .45;
 
+    /** Wind Ride's air jump: how hard it lifts, and whether it is spent until the mage lands. */
+    static final double AIR_JUMP = .55, AIR_JUMP_PUSH = 1.15;
+    private static boolean jumpWasDown, airJumpSpent;
+
     static void tick(Minecraft mc) {
         LocalPlayer p = mc.player;
         if (p == null || mc.level == null || mc.isPaused()) return;
-        double hover = TravelModes.hover(TravelFx.kind(p.getId()));
-        if (hover <= 0 || p.isSpectator() || p.getAbilities().flying || p.isFallFlying() || p.isPassenger()
-                || p.isInWater() || p.isInLava() || p.onClimbable()) return;
+        String look = TravelFx.kind(p.getId());
+        boolean jump = p.input != null && p.input.jumping, fresh = jump && !jumpWasDown;
+        jumpWasDown = jump;
+        if (p.onGround()) airJumpSpent = false;
+        if (p.isSpectator() || p.getAbilities().flying || p.isFallFlying() || p.isPassenger()) return;
+        if ("ride".equals(look)) {
+            airJump(p, fresh);
+            return;
+        }
+        if ("surf".equals(look)) {
+            skate(p);
+            return;
+        }
+        double hover = TravelModes.hover(look);
+        if (hover <= 0 || p.isInWater() || p.isInLava() || p.onClimbable()) return;
         double top = groundTop(p, hover);
         if (Double.isNaN(top)) return;
         double err = top + hover - p.getY();
@@ -52,6 +69,51 @@ final class HoverMotion {
         if (err > -.25) p.setOnGround(true);
         p.resetFallDistance();
     }
+
+    /**
+     * Step 2.20 (Evan picked it, Dec 12): Wind Ride gets one air jump. Press jump again in the air and the wind
+     * lifts the mage once more, pushing them a little along the way they drift; it comes back on landing.
+     * Everyone sees the lift and its wind burst (TravelFx spots the sudden rise).
+     */
+    private static void airJump(LocalPlayer p, boolean fresh) {
+        if (!fresh || airJumpSpent || p.onGround() || p.isInWater() || p.onClimbable()) return;
+        Vec3 v = p.getDeltaMovement();
+        p.setDeltaMovement(v.x * AIR_JUMP_PUSH, Math.max(v.y, AIR_JUMP), v.z * AIR_JUMP_PUSH);
+        p.resetFallDistance();
+        airJumpSpent = true;
+    }
+
+    /**
+     * Step 2.20 (Evan picked it, Dec 12): Water Ride skates on top of water like it's ice. The mage is held just
+     * above the surface and counts as standing, so the form's speed bonus applies; sneak to sink in and swim (the
+     * dolphin's grace is still there). Never touches terrain: no block is placed.
+     */
+    private static void skate(LocalPlayer p) {
+        if (p.isShiftKeyDown() || p.isInLava()) return;
+        var level = p.level();
+        var pos = net.minecraft.core.BlockPos.containing(p.getX(), p.getY() + .6, p.getZ()).mutable();
+        double surface = Double.NaN;
+        for (int i = 0; i < 3; i++, pos.move(net.minecraft.core.Direction.DOWN)) {
+            var fluid = level.getFluidState(pos);
+            if (fluid.is(net.minecraft.tags.FluidTags.WATER)
+                    && !level.getFluidState(pos.above()).is(net.minecraft.tags.FluidTags.WATER)) {
+                surface = pos.getY() + fluid.getHeight(level, pos);
+                break;
+            }
+            if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) return; // solid ground first
+        }
+        if (Double.isNaN(surface)) return;
+        double err = surface + SKATE_LIFT - p.getY();
+        if (err < -.9 || err > 1.2) return;
+        Vec3 v = p.getDeltaMovement();
+        if (err < 0 && v.y > .05) return; // mid-jump
+        p.setDeltaMovement(v.x, Math.clamp(err * .5, -.3, .35), v.z);
+        if (err > -.25) p.setOnGround(true);
+        p.resetFallDistance();
+    }
+
+    /** How far above the water Water Ride holds the feet (clear of the water, so it isn't swimming). */
+    static final double SKATE_LIFT = .05;
 
     /**
      * The highest ground under the body's corners and centre and one stride ahead, at most a step above the ground

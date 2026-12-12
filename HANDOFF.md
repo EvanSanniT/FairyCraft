@@ -5,7 +5,8 @@
    flame, our own particle sprites, scorch decal) instead of plain glow balls.
 2. Heavenly Body (Meteor) hovers slightly above the ground and floats up 1-block ledges like riding a horse.
 3. Forms that ride something (Card Glide, Doll Ride; Earth Slide's slab too) hover above the ground.
-4. More ideas for the other forms are proposals only (Evan to pick), see Decisions.
+4. Evan picked "All five ideas" (Dec 12, 17:19 UTC): Wind air jump + wind burst, Lightning afterimages and
+   crackle on fast turns, Fire landing embers, Water skating on water, Earth heavy grounded steps with cracks.
 
 **Last agent:** Claude, 2026-12-12
 
@@ -22,6 +23,12 @@
 - `Primitives.star(points, inner)`; `ImpactFx.scorch(...)`; bench raises hovering stand-ins.
 - Tests: `Step220RulesTest`, `client/fx/StarMeshTest`.
 
+- Five ideas (commit after 5f7969b): HoverMotion adds Wind Ride's one air jump (resets on landing) and Water
+  Ride skating (held 0.05 above the surface, sneak to dive). TravelFx `feel()`: wind burst on any sudden lift,
+  green crackle + spark sprites on High Speed sharp turns, Earth Slide crack decals + chips every 1.2 blocks;
+  Lightning Travel yellow afterimages along the bolt + spark sprites; Fire Thrust landing embers, scorch and ring.
+  Earth Slide no longer hovers (Evan picked heavy, grounded steps) and gets +0.4 knockback resistance.
+
 ## In progress / Next
 - Check CI (build, JUnit, GameTests, bench screenshots `travel-held`, `travel-taps`) and fix anything.
 - Show Evan screenshots; then the other forms' ideas he picks.
@@ -32,9 +39,8 @@
 
 ## Decisions and open questions
 - Hover is real movement (camera rises too), done client-side because players move themselves in Minecraft.
-- Earth Slide hovers too (Claude's reading of "if you're riding something"); easy to drop.
-- Proposed, not built: Wind ring underfoot + double-jump lift, Lightning afterimages, Fire embers on landing,
-  Water skating on water, Earth/Iron heavy cracked steps.
+- Earth Slide: grounded and heavy (it hovered in the first commit; reverted once Evan picked heavy steps).
+- "Iron" in the Earth/Iron idea: no Iron school has a movement form yet, so only Earth Slide got it.
 
 ## How to run
 - `./gradlew build`, `./gradlew :neoforge:runGameTestServer`, `./gradlew :neoforge:runClient`

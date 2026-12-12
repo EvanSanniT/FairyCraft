@@ -60,6 +60,9 @@ final class TravelFx {
         double lastX = Double.NaN, lastZ, speed;
         double patchX = Double.NaN, patchZ;
         long lastStride, lastStep;
+        /** Step 2.20: rise per tick (Wind Ride's lift), facing (High Speed's turns), and when each last fired. */
+        double lastY = Double.NaN, lastDy, lastYaw = Double.NaN;
+        long burstAt = -100, turnAt = -100;
         final List<double[]> marks = new ArrayList<>(); // ice patches and giant strides: x, y, z, time, yaw
         /** Where the mage was over the last ticks (x, y, z, yaw), newest at {@code head - 1}: Run's afterimages. */
         final double[][] trail = new double[TRAIL][4];
@@ -181,6 +184,11 @@ final class TravelFx {
         Tap tap = new Tap(kind, from, to, now - ageOffset, now * 31 + (long) (from.x * 7 + from.z * 13), owner);
         taps.add(tap);
         if (kind.equals("thrust")) thrustStart(tap, ageOffset == 0);
+        if (kind.equals("bolt") && (ageOffset == 0 || owner < 0))
+            for (int k = 1; k <= 3; k++)
+                MagicFx.benchBurst(com.arcaneguilds.magic.client.fx.SchoolFx.LIGHTNING, 0, 3,
+                        from.lerp(to, k / 4.0).add(0, 1, 0), new Vec3(0, .4, 0), Math.max(0, owner), tap.seed + k,
+                        mine(owner));
         if (ageOffset == 0) {
             var out = TAP_OUT.get(kind);
             if (out != null) {
@@ -210,7 +218,8 @@ final class TravelFx {
         }
         long now = level.getGameTime();
         taps.removeIf(t -> now - t.start > (t.kind.equals("bolt") ? BOLT_TICKS + CRACKLE_TICKS
-                : t.kind.equals("thrust") || JETS.containsKey(t.kind) ? THRUST_TICKS : BLINK_TICKS));
+                : t.kind.equals("thrust") ? THRUST_LIFE : JETS.containsKey(t.kind) ? THRUST_TICKS : BLINK_TICKS));
+        landings.keySet().retainAll(taps);
         for (Tap t : taps) if (t.kind.equals("thrust")) thrustTick(t, now - t.start);
         for (Iterator<Map.Entry<Integer, Look>> it = looks.entrySet().iterator(); it.hasNext(); ) {
             var e = it.next();
@@ -234,6 +243,7 @@ final class TravelFx {
             tr[3] = yaw(owner, 1);
             l.trailHead = (l.trailHead + 1) % TRAIL;
             l.trailCount = Math.min(TRAIL, l.trailCount + 1);
+            feel(l, owner, now, step);
             boolean moving = benchMoving || l.speed > .05;
             if (l.kind.equals("ice") && moving
                     && (Double.isNaN(l.patchX) || Math.hypot(x - l.patchX, z - l.patchZ) > .8)) {
@@ -254,6 +264,54 @@ final class TravelFx {
             }
         }
     }
+
+    /** Fire Thrust taps stay this long, so the landing can still show after the jet is out. */
+    static final int THRUST_LIFE = 30, LAND_TICKS = 10, BURST_TICKS = 10, TURN_TICKS = 6;
+    /** Where and when each Fire Thrust landed: x, y, z, tick. */
+    private static final Map<Tap, double[]> landings = new HashMap<>();
+
+    /**
+     * Step 2.20 (Evan picked all five ideas, Dec 12), the moments each form reacts to, seen on every screen:
+     * Wind Ride's sudden lift (a jump or the air jump) throws a burst of wind under the feet; High Speed: Run
+     * crackles on sharp turns; Earth Slide grinds cracks into the ground (drawn only) with chips kicked up.
+     */
+    private static void feel(Look l, Entity owner, long now, double step) {
+        double y = owner.getY(), dy = Double.isNaN(l.lastY) ? 0 : y - l.lastY;
+        double yaw = yaw(owner, 1), turn = Double.isNaN(l.lastYaw) ? 0 : Math.abs(Mth.wrapDegrees(yaw - l.lastYaw));
+        l.lastY = y;
+        l.lastYaw = yaw;
+        Vec3 feet = owner.position();
+        switch (l.kind) {
+            case "ride" -> {
+                if (dy > .25 && l.lastDy < .12 && now - l.burstAt > 6) {
+                    l.burstAt = now;
+                    MagicFx.benchBurst(com.arcaneguilds.magic.client.fx.SchoolFx.WIND, 2, 8, feet, new Vec3(0, -1, 0), owner.getId(), now, mine(owner.getId()));
+                    SoundStacks.play(AIR_BURST, feet);
+                }
+            }
+            case "run" -> {
+                if (turn > 12 && l.speed > .15 && now - l.turnAt > 2) {
+                    l.turnAt = now;
+                    MagicFx.benchBurst(com.arcaneguilds.magic.client.fx.SchoolFx.LIGHTNING, 0, 3, feet.add(0, .3, 0), new Vec3(0, .3, 0), owner.getId(),
+                            now, mine(owner.getId()));
+                }
+            }
+            case "earth_slide" -> {
+                if (l.speed > .05 && (Double.isNaN(l.patchX) || Math.hypot(feet.x - l.patchX, feet.z - l.patchZ) > 1.2)) {
+                    l.patchX = feet.x;
+                    l.patchZ = feet.z;
+                    ImpactFx.groundMark(com.arcaneguilds.magic.client.fx.Decals.Mark.CRACK, feet, .6, 0x3B2A1A);
+                    MagicFx.benchBurst(com.arcaneguilds.magic.client.fx.SchoolFx.EARTH, 2, 3, feet.add(0, .1, 0), new Vec3(0, 1, 0), owner.getId(), now,
+                            mine(owner.getId()));
+                }
+            }
+            default -> {}
+        }
+        l.lastDy = dy;
+    }
+
+    private static final List<SoundStacks.Layer> AIR_BURST = SoundStacks.parse("entity.breeze.wind_burst@1.3*.45"),
+            THRUST_LAND = SoundStacks.parse("block.fire.extinguish@1.2*.3+entity.blaze.hurt@1.8*.15");
 
     private static void mark(Look l, Entity owner, long now) {
         if (l.marks.size() >= MARKS) l.marks.remove(0);
@@ -300,9 +358,13 @@ final class TravelFx {
                     afterimages(canvas, l, camera, moving);
                     frame(feet.subtract(camera), yaw(owner, partial), s);
                     run(canvas, age, moving, low);
+                    turnCrackle(canvas, l, camera, now);
                 }
                 case "ice" -> ice(canvas, l, camera, now, age, moving, low);
-                case "ride" -> ride(canvas, age, moving, low);
+                case "ride" -> {
+                    ride(canvas, age, moving, low);
+                    windBurst(canvas, now - l.burstAt);
+                }
                 case "surf" -> surf(canvas, age, moving, low);
                 case "giant" -> giant(canvas, l, camera, now, age, s, low);
                 // The bird's wings draw on the body (PlayerFormLayer); here only the feathers it sheds.
@@ -321,7 +383,10 @@ final class TravelFx {
         for (Tap t : taps) {
             if (!FxBudget.inRange(t.to.distanceTo(camera))) continue;
             double age = now - t.start;
-            if (t.kind.equals("bolt")) bolt(canvas, t, camera, age);
+            if (t.kind.equals("bolt")) {
+                boltGhosts(canvas, t, camera, age);
+                bolt(canvas, t, camera, age);
+            }
             else if (t.kind.equals("thrust")) thrust(canvas, t, camera, age);
             else if (JETS.containsKey(t.kind)) jet(canvas, t, camera, age, JETS.get(t.kind));
             else if (t.kind.equals("star")) blink(canvas, t, camera, age, Materials.CELESTIAL);
@@ -386,6 +451,58 @@ final class TravelFx {
             POSE.origin(A[0], A[1], A[2]).scale(.22 * s);
             MeshFx.glow(BALL, POSE, Materials.argb(alpha, m.glow()), c.glow());
         }
+    }
+
+    /** Wind Ride's lift: a ring of wind bursting out under the feet, with three short gust arcs. */
+    private static void windBurst(FxCanvas c, double age) {
+        if (age < 0 || age >= BURST_TICKS) return;
+        FR.at(0, 0, 0, A);
+        Impacts.ring(A[0], A[1], A[2], Impacts.ringRadius(age, 1.3 * FR.u[1]), .14 * FR.u[1], Materials.WIND.glow(),
+                Impacts.ringAlpha(age), c.glow());
+        float fade = (float) (1 - age / BURST_TICKS);
+        for (int k = 0; k < 3; k++) {
+            double ang = k * Math.PI * 2 / 3 + age * .2, r = .3 + .07 * age;
+            FR.at(Math.cos(ang) * r, -.05 - .03 * age, Math.sin(ang) * r, A);
+            FR.at(Math.cos(ang + .9) * r, -.05 - .03 * age, Math.sin(ang + .9) * r, B);
+            glowSlab(A, B, .06, .03, Materials.argb(fade * .85f, Materials.WIND.lit()), c);
+        }
+    }
+
+    /** High Speed: Run's sharp turns: a green crackle from where the mage was a moment ago to their heels. */
+    private static void turnCrackle(FxCanvas c, Look l, Vec3 camera, double now) {
+        double age = now - l.turnAt;
+        if (age < 0 || age >= TURN_TICKS || l.trailCount < 4) return;
+        double[] p = l.trail[Math.floorMod(l.trailHead - 4, TRAIL)], q = l.trail[Math.floorMod(l.trailHead - 1, TRAIL)];
+        Vec3 a = new Vec3(p[0] - camera.x, p[1] - camera.y + .3, p[2] - camera.z);
+        Vec3 d = new Vec3(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
+        if (d.lengthSqr() < .01) return;
+        Vec3 side = new Vec3(-d.z, 0, d.x).normalize();
+        zigzag(c, a, d, side, 5, .18, l.turnAt * 7, 0, 1, (float) (1 - age / TURN_TICKS), Materials.HIGH_SPEED, .5);
+    }
+
+    /** Lightning Travel's afterimages (step 2.20): yellow glow copies of the mage left along the bolt. */
+    private static void boltGhosts(FxCanvas c, Tap t, Vec3 camera, double age) {
+        double life = BOLT_TICKS + CRACKLE_TICKS;
+        if (age >= life) return;
+        Vec3 d = new Vec3(t.to.x - t.from.x, 0, t.to.z - t.from.z);
+        if (d.lengthSqr() < .25) return;
+        double yaw = Math.toDegrees(Math.atan2(-d.x, d.z));
+        for (int k = 1; k <= 3; k++) {
+            double at = k / 4.0;
+            float alpha = (float) (.4 * (1 - age / life) * (.5 + .5 * at));
+            Vec3 p = t.from.lerp(t.to, at).subtract(camera);
+            frame(p, yaw, 1);
+            FR.at(0, .1, 0, A);
+            FR.at(0, .75, -.05, B);
+            glowSlab(A, B, .34, .2, Materials.argb(alpha * .8f, Materials.LIGHTNING.lit()), c);
+            FR.at(0, .75, -.05, A);
+            FR.at(0, 1.4, .08, B);
+            glowSlab(A, B, .48, .26, Materials.argb(alpha, Materials.LIGHTNING.lit()), c);
+            FR.at(0, 1.62, .12, A);
+            POSE.origin(A[0], A[1], A[2]).scale(.22);
+            MeshFx.glow(BALL, POSE, Materials.argb(alpha, Materials.LIGHTNING.glow()), c.glow());
+        }
+        frame(Vec3.ZERO, 0, 1);
     }
 
     /** High Speed: Run. */
@@ -876,11 +993,24 @@ final class TravelFx {
         Vec3 up = new Vec3(0, 1, 0);
         MagicFx.benchBurst(com.arcaneguilds.magic.client.fx.SchoolFx.FIRE, 2, 12, t.from.add(0, .15, 0), up,
                 Math.max(0, t.owner), t.seed, mine(t.owner));
-        ImpactFx.scorch(t.from, .85, 0x2A1206);
+        ImpactFx.groundMark(com.arcaneguilds.magic.client.fx.Decals.Mark.SCORCH, t.from, .85, 0x2A1206);
     }
 
     /** Each tick the jet burns: flame and ember sprites blown back from the feet. */
     private static void thrustTick(Tap t, long age) {
+        // Step 2.20: the landing. Embers burst up, a small scorch and a ring where the mage comes down.
+        if (age >= 4 && t.owner >= 0 && !landings.containsKey(t)) {
+            var level = Minecraft.getInstance().level;
+            Entity owner = level == null ? null : level.getEntity(t.owner);
+            if (owner != null && owner.onGround()) {
+                Vec3 at = owner.position();
+                landings.put(t, new double[] {at.x, at.y, at.z, t.start + age});
+                MagicFx.benchBurst(com.arcaneguilds.magic.client.fx.SchoolFx.FIRE, 2, 10, at.add(0, .1, 0), new Vec3(0, 1, 0), t.owner, t.seed + 1,
+                        mine(t.owner));
+                ImpactFx.groundMark(com.arcaneguilds.magic.client.fx.Decals.Mark.SCORCH, at, .6, 0x2A1206);
+                SoundStacks.play(THRUST_LAND, at);
+            }
+        }
         if (age < 0 || age >= JET_TICKS) return;
         Vec3 at = jetAt(t, age, 1), dir = jetDir(t);
         MagicFx.benchBurst(com.arcaneguilds.magic.client.fx.SchoolFx.FIRE, 0, LedgerEffects.low() ? 1 : 3,
@@ -913,6 +1043,13 @@ final class TravelFx {
         Seals.draw(com.arcaneguilds.magic.client.fx.SchoolFx.FIRE, a.x, a.y + .04, a.z, SEAL_UP, SEAL_FACING, .85,
                 sealAge, age < 6 ? Seals.Mode.CAST : Seals.Mode.FIZZLE, c.seal(), c.sealGlow());
         Impacts.ring(a.x, a.y + .03, a.z, Impacts.ringRadius(age, 1.3), .12, FIRE_LIT, Impacts.ringAlpha(age), c.glow());
+        double[] land = landings.get(t);
+        if (land != null) {
+            double la = t.start + age - land[3];
+            if (la >= 0 && la < LAND_TICKS)
+                Impacts.ring(land[0] - camera.x, land[1] - camera.y + .03, land[2] - camera.z, Impacts.ringRadius(la, 1.0),
+                        .1, FIRE_CORE, Impacts.ringAlpha(la), c.glow());
+        }
         // The jet at the feet, burning out over JET_TICKS.
         if (age >= JET_TICKS) return;
         float partial = (float) (age - Math.floor(age));
@@ -1049,16 +1186,16 @@ final class TravelFx {
     private static void earthSlide(FxCanvas c, double age, double moving, boolean low) {
         double bob = .03 * Math.sin(age * .3);
         double[] p0 = new double[3], p1 = new double[3], p2 = new double[3], p3 = new double[3];
-        // Step 2.20: the slab rides a little above the ground with the mage on it (they hover 0.3 blocks).
-        FR.at(-.55, -.06 + bob, -.7, p0);
-        FR.at(.55, -.06 + bob, -.7, p1);
-        FR.at(.6, -.02 + bob, .75, p2);
-        FR.at(-.6, -.02 + bob, .75, p3);
+        // Step 2.20: Earth stays heavy and grounded; the slab grinds cracks into the ground behind it (feel()).
+        FR.at(-.55, .08 + bob, -.7, p0);
+        FR.at(.55, .08 + bob, -.7, p1);
+        FR.at(.6, .14 + bob, .75, p2);
+        FR.at(-.6, .14 + bob, .75, p3);
         plate(p0, p1, p2, p3, Materials.EARTH, 1f, true, c);
-        FR.at(-.5, -.15 + bob, -.65, p0);
-        FR.at(.5, -.15 + bob, -.65, p1);
-        FR.at(.55, -.11 + bob, .7, p2);
-        FR.at(-.55, -.11 + bob, .7, p3);
+        FR.at(-.5, .0 + bob, -.65, p0);
+        FR.at(.5, .0 + bob, -.65, p1);
+        FR.at(.55, .04 + bob, .7, p2);
+        FR.at(-.55, .04 + bob, .7, p3);
         plate(p0, p1, p2, p3, Materials.EARTH, .9f, false, c);
         if (moving < .05) return;
         int n = low ? 3 : 6;

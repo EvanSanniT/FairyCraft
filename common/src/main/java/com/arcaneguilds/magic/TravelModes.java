@@ -131,14 +131,17 @@ public final class TravelModes {
      * the ground and move over 1 block height easily like riding a horse, and card and doll magic if you're riding
      * something you should also not be on the ground but levitating above it"). These forms hover: the mage's own
      * game holds them this far above the ground and lifts them over ledges up to {@link #HOVER_STEP} high
-     * (client.HoverMotion). Earth Slide rides its rock slab the same way, a little lower.
+     * (client.HoverMotion). Earth Slide does NOT hover (Evan picked "heavy, grounded steps that leave small
+     * cracks" for Earth, Dec 12): it grinds along the ground instead, hard to knock back.
      *
      * Every height stays at or under {@link #HOVER_MAX}: vanilla servers kick a player who floats more than about
      * 0.6 blocks off the ground for 4 s without flight allowed, so a hover must never reach that.
      */
     public static final double HOVER_MAX = 0.5, HOVER_STEP = 1.0;
     private static final Map<String, Double> HOVER = Map.of(
-            "meteor", 0.45, "card", 0.5, "dolls", 0.5, "earth_slide", 0.3);
+            "meteor", 0.45, "card", 0.5, "dolls", 0.5);
+    /** Earth Slide's weight (step 2.20): knockback resistance while it grinds along. */
+    public static final double EARTH_STEADY = 0.4;
 
     /** How high this look hovers above the ground in blocks, or 0 when it walks. */
     public static double hover(String look) {
@@ -271,7 +274,8 @@ public final class TravelModes {
         if (m.kind() == Kind.GIANT && moving && p.onGround() && time % GIANT_STRIDE_TICKS == 0) stomp(p);
         if (m.look() != null) heldEffect(p, m, time, moving);
         // Hovering is not falling: no fall damage, and no free critical hits from floating.
-        if (hover(m.look()) > 0) p.resetFallDistance();
+        // Water Ride skates on the water and Wind Ride's air jump lifts: neither is a fall either.
+        if (hover(m.look()) > 0 || m.kind() == Kind.SURF || m.kind() == Kind.RIDE) p.resetFallDistance();
         if (time % 10 == 0) ModNetwork.sync(p);
         // Players who come near later still see the form's look (the bird's wings, the ice floor, ...).
         if (time % 100 == 0) ModNetwork.broadcastTravel(p, look(d.schoolId(), m));
@@ -323,7 +327,14 @@ public final class TravelModes {
         clearModifiers(p);
         double g = growth(p);
         switch (m.kind()) {
-            case RUN -> addSpeed(p, m.distance(g));
+            case RUN -> {
+                addSpeed(p, m.distance(g));
+                if ("earth_slide".equals(m.look())) {
+                    var steady = p.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+                    if (steady != null) steady.addTransientModifier(new AttributeModifier(STEADY_ID, EARTH_STEADY,
+                            AttributeModifier.Operation.ADD_VALUE));
+                }
+            }
             case SURF -> {
                 addSpeed(p, m.distance(g));
                 p.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 30, 0, false, false, true));

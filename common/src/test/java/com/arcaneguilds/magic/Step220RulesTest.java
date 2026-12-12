@@ -35,6 +35,12 @@ class Step220RulesTest {
     }
 
     @Test
+    void earthSlideStaysHeavyAndGrounded() {
+        assertEquals(0, TravelModes.hover("earth_slide"));
+        assertTrue(TravelModes.EARTH_STEADY > 0);
+    }
+
+    @Test
     void walkingFormsDoNotHover() {
         assertEquals(0, TravelModes.hover("run"));
         assertEquals(0, TravelModes.hover("giant"));
