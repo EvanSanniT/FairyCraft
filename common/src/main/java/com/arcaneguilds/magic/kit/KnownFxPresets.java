@@ -20,6 +20,8 @@ public final class KnownFxPresets {
             "arcaneguilds:purple_rain",
             "arcaneguilds:purple_net",
             "arcaneguilds:storm_shred",
+            "arcaneguilds:poison_scale_fangs",
+            "arcaneguilds:poison_mist",
             "arcaneguilds:dragon_roar",
             "arcaneguilds:white_dragon_roar",
             "arcaneguilds:dragon_claw_strike",
