@@ -333,6 +333,33 @@ public final class Primitives {
                 });
     }
 
+    /**
+     * A flat star in the XY plane, {@code points} tips at radius 1 and notches at {@code inner}, one unit thick
+     * along Z (from -0.5 to 0.5): Heavenly Body's star disc and orbiting stars (step 2.20).
+     */
+    public static FxMesh star(int points, double inner) {
+        return cached(
+                "star" + points + "/" + inner,
+                () -> {
+                    var b = new FxMesh.Builder();
+                    int n = points * 2;
+                    int[] top = new int[n], bottom = new int[n];
+                    for (int i = 0; i < n; i++) {
+                        double a = Math.PI / 2 + i * Math.PI / points, r = i % 2 == 0 ? 1 : inner;
+                        top[i] = b.vertex(Math.cos(a) * r, Math.sin(a) * r, .5);
+                        bottom[i] = b.vertex(Math.cos(a) * r, Math.sin(a) * r, -.5);
+                    }
+                    int ct = b.vertex(0, 0, .5), cb = b.vertex(0, 0, -.5);
+                    for (int i = 0; i < n; i++) {
+                        int j = (i + 1) % n;
+                        b.face(ct, top[i], top[j]);
+                        b.face(cb, bottom[j], bottom[i]);
+                        b.face(top[i], bottom[i], bottom[j], top[j]);
+                    }
+                    return b.build();
+                });
+    }
+
     /** A tapered prism along +Z from radius 1 at z=0 to {@code taper} at z=1 (legacy rods, beams). */
     public static FxMesh prism(int sides, double taper) {
         double t = Math.max(0.001, Math.round(taper * 64) / 64.0);

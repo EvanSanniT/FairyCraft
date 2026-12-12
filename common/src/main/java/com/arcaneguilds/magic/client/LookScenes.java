@@ -537,7 +537,8 @@ final class LookScenes {
             var profile = new com.mojang.authlib.GameProfile(
                     java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-travel-" + k).getBytes()), "Travel" + (k + 1));
             var p = new net.minecraft.client.player.RemotePlayer(level, profile);
-            Vec3 at = origin.add(xs[k], 0, TRAVEL_Z[page]);
+            // Step 2.20: hovering forms float above the ground like they do in game.
+            Vec3 at = origin.add(xs[k], com.arcaneguilds.magic.TravelModes.hover(kinds[k]), TRAVEL_Z[page]);
             // Three-quarter turn so trails behind the body show from the camera.
             float yaw = 180 + (xs[k] > 0 ? -35 : 35);
             p.moveTo(at.x, at.y, at.z, yaw, 0);

@@ -167,6 +167,8 @@ public final class ClientEvents {
         KeyMappingRegistry.register(ITEM);
         KeyMappingRegistry.register(TRAVEL);
         ClientTickEvent.CLIENT_POST.register(ClientEvents::tick);
+        // Step 2.20: hovering movement forms steer the mage's own body before it moves each tick.
+        ClientTickEvent.CLIENT_PRE.register(HoverMotion::tick);
         ClientTickEvent.CLIENT_POST.register(SlayerSenses::tick);
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> logout());
         ClientPlayerEvent.CLIENT_PLAYER_JOIN.register(p -> com.arcaneguilds.core.network.Handshake.hello());
