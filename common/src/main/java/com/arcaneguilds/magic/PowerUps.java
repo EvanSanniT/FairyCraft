@@ -119,7 +119,7 @@ public final class PowerUps {
         return move.element().equals("iron") && mods(p).pierce();
     }
 
-    static String extraElement(ServerPlayer p, MoveDef move) {
+    public static String extraElement(ServerPlayer p, MoveDef move) {
         return move.element().equals("dark") ? mods(p).extraElement() : "";
     }
 

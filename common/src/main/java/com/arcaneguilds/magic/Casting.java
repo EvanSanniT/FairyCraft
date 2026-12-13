@@ -1298,9 +1298,15 @@ public final class Casting {
                               int homingDuration, boolean pierce, boolean domeOnEnd, double domeRadius,
                               double damage, Map<LivingEntity, Integer> sharedHits) {
             boolean powerPierce = PowerUps.pierces(p, m);
+            if (powerPierce && target != null) {
+                ray = body(target).subtract(origin).normalize();
+                target = null;
+                homingDuration = 0;
+            }
+            int targetCap = powerPierce ? Math.max(2, m.maxTargets()) : m.maxTargets();
             shots.computeIfAbsent(p, k -> new ArrayList<>())
                     .add(new SpellShot(m, p, time, origin, ray, speed, width, maxDist, target, homingDuration,
-                            pierce || powerPierce, domeOnEnd, domeRadius, powerPierce ? Math.max(2, m.maxTargets()) : m.maxTargets(), (float) damage,
+                            pierce || powerPierce, domeOnEnd, domeRadius, targetCap, (float) damage,
                             com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p), sharedHits));
         }
 
@@ -2001,7 +2007,7 @@ public final class Casting {
             if (!done) {
                 if (s.perTickFx) fx(s.owner, s.move, "strike", step.oldPos, step.end, 4, 1);
                 var contacts = targets(s.owner, step.oldPos, step.end, s.width);
-                if (s.target != null && !s.pierce) contacts.removeIf(e -> e != s.target);
+                if (s.target != null) contacts.removeIf(e -> e != s.target);
                 contacts.sort(Comparator.comparingDouble(e -> step.oldPos.distanceToSqr(body(e))));
                 if (!s.pierce) {
                     if (!contacts.isEmpty()) {

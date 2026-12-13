@@ -39,7 +39,7 @@ public class Step37Tests {
         return new BlockPos(x, y, z);
     }
 
-    private static ServerPlayer mage(GameTestHelper h, School school, int y, int x, int z, int level, int prestige) {
+    static ServerPlayer mage(GameTestHelper h, School school, int y, int x, int z, int level, int prestige) {
         var p = MagicTrainingTests.survivalPlayer(h);
         p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(at(x, y, z))));
         p.setNoGravity(true);
@@ -54,15 +54,15 @@ public class Step37Tests {
         return p;
     }
 
-    private static MagicData data(ServerPlayer p) { return PlayerStore.INSTANCE.magic(p); }
-    private static long now(ServerPlayer p) { return p.server.overworld().getGameTime(); }
+    static MagicData data(ServerPlayer p) { return PlayerStore.INSTANCE.magic(p); }
+    static long now(ServerPlayer p) { return p.server.overworld().getGameTime(); }
 
-    private static void cast(ServerPlayer p, String id, LivingEntity target) {
+    static void cast(ServerPlayer p, String id, LivingEntity target) {
         p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
         Casting.castPoolForTest(p, id);
     }
 
-    private static LivingEntity foe(GameTestHelper h, int x, int y, int z) {
+    static LivingEntity foe(GameTestHelper h, int x, int y, int z) {
         var e = h.spawnWithNoFreeWill(EntityType.CREEPER, at(x, y, z));
         e.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
         e.setHealth(e.getMaxHealth());

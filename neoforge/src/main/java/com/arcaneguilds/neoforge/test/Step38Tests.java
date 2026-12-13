@@ -1,0 +1,202 @@
+package com.arcaneguilds.neoforge.test;
+
+import com.arcaneguilds.core.registry.ModRegistry;
+import com.arcaneguilds.magic.Casting;
+import com.arcaneguilds.magic.LostMagic;
+import com.arcaneguilds.magic.MagicKits;
+import com.arcaneguilds.magic.PowerUps;
+import com.arcaneguilds.magic.School;
+import com.arcaneguilds.magic.SlayerPassives;
+import com.arcaneguilds.magic.progress.Stats;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import static com.arcaneguilds.neoforge.test.Step37Tests.*;
+
+@GameTestHolder("arcaneguilds")
+@PrefixGameTestTemplate(false)
+public class Step38Tests {
+    private static final String FLAME = "arcaneguilds:lightning_flame_mode";
+    private static final String IRON = "arcaneguilds:iron_shadow_mode";
+    private static final String WHITE = "arcaneguilds:white_shadow_mode";
+
+    private static void meal(GameTestHelper h, School recipient, School donor, String move, String id, int y) {
+        var a = mage(h, donor, y, 1, 1, 12, 0);
+        var b = mage(h, recipient, y, 1, 5, 40, 0);
+        var third = mage(h, School.WIND, y, 5, 5, 50, 0);
+        float casterHealth = a.getHealth();
+        h.assertFalse(PowerUps.equip(b, id), "The recipe is initially locked");
+        b.hurt(b.damageSources().lightningBolt(), 1);
+        h.assertTrue(data(b).lost().powerups().isEmpty(), "Vanilla lightning cannot teach a mode");
+        cast(b, recipient.starterDefs().getFirst().id(), third);
+        h.runAfterDelay(30, () -> {
+            h.assertTrue(data(b).lost().powerups().isEmpty(), "Casting your own spell cannot teach a mode");
+            b.invulnerableTime = 0;
+            cast(a, "arcaneguilds:" + move, b);
+        });
+        float initial = b.getHealth();
+        h.runAfterDelay(62, () -> {
+            h.assertTrue(data(b).lost().powerups().contains(id) && b.getHealth() < initial,
+                    "A matching foreign spell hurts and teaches " + id);
+            h.assertTrue(a.getHealth() == casterHealth, "The spell leaves its caster unhurt");
+            h.assertFalse(PowerUps.equip(b, id), "Learning the mode early does not bypass level 41");
+            data(b).setProgress(41, 0, 0);
+            Stats.recompute(b);
+            h.assertTrue(PowerUps.equip(b, id), "Level 41 can equip a learned mode");
+            Casting.clear(a);
+            Casting.clear(b);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step38")
+    public static void fireEatsLightningGodSpell(GameTestHelper h) {
+        meal(h, School.FIRE_DRAGON_SLAYER, School.LIGHTNING_GOD_SLAYER, "lightning_gods_bellow", FLAME, 14);
+    }
+
+    @GameTest(template = "empty", batch = "step38")
+    public static void ironEatsShadowDragonSpell(GameTestHelper h) {
+        meal(h, School.IRON_DRAGON_SLAYER, School.SHADOW_DRAGON_SLAYER, "shadow_dragons_roar", IRON, 34);
+    }
+
+    @GameTest(template = "empty", batch = "step38")
+    public static void shadowEatsWhiteDragonSpell(GameTestHelper h) {
+        meal(h, School.SHADOW_DRAGON_SLAYER, School.WHITE_DRAGON_SLAYER, "white_dragons_roar", WHITE, 54);
+    }
+
+    private static void mirrorMeal(GameTestHelper h, School snapshot, School recipient, String id, int y) {
+        var student = mage(h, snapshot, y, 1, 2, 40, 0);
+        var mirror = ModRegistry.MIRROR_DEMON.get().create(h.getLevel());
+        mirror.setSource("arcaneguilds:ice_devil_mirror");
+        mirror.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, y, 5))));
+        mirror.setNoGravity(true);
+        mirror.setNoAi(true);
+        h.getLevel().addFreshEntity(mirror);
+        h.assertTrue(mirror.startDuel(student, 1), "A Mirror Demon takes the source school snapshot");
+        LostMagic.switchSchool(data(student), recipient);
+        Stats.recompute(student);
+        float health = student.getHealth();
+        float mirrorHealth = mirror.getHealth();
+        h.runAfterDelay(65, () -> {
+            h.assertTrue(student.getHealth() < health && data(student).lost().powerups().contains(id),
+                    "A matching reflected spell hurts and teaches " + id);
+            h.assertTrue(mirror.getHealth() == mirrorHealth, "The reflected spell leaves its caster unhurt");
+            mirror.discard();
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step38")
+    public static void lightningMirrorTeachesFlame(GameTestHelper h) {
+        mirrorMeal(h, School.LIGHTNING_DRAGON_SLAYER, School.FIRE_DRAGON_SLAYER, FLAME, 74);
+    }
+
+    @GameTest(template = "empty", batch = "step38")
+    public static void shadowMirrorTeachesIron(GameTestHelper h) {
+        mirrorMeal(h, School.SHADOW_DRAGON_SLAYER, School.IRON_DRAGON_SLAYER, IRON, 94);
+    }
+
+    @GameTest(template = "empty", batch = "step38")
+    public static void whiteMirrorTeachesShadow(GameTestHelper h) {
+        mirrorMeal(h, School.WHITE_DRAGON_SLAYER, School.SHADOW_DRAGON_SLAYER, WHITE, 114);
+    }
+
+    @GameTest(template = "empty", batch = "step38")
+    public static void lightningFlameChainsToOneEnemyAndUsesTheSharedSlot(GameTestHelper h) {
+        int y = 134;
+        var p = mage(h, School.FIRE_DRAGON_SLAYER, y, 1, 1, 85, 0);
+        h.assertTrue(PowerUps.unlock(p, FLAME) && PowerUps.equip(p, FLAME), "Fire unlocks and equips the mode");
+        var d = data(p);
+        float startingMana = d.mana(), health = p.getHealth();
+        h.assertTrue(PowerUps.toggle(p) && d.mana() == startingMana - 10, "H pays ten Mana");
+        h.assertFalse(PowerUps.equip(p, "arcaneguilds:dragon_force"), "Another power-up cannot stack");
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(Math.abs(startingMana - 10 - d.mana() - 8) < .45, "One second drains eight Mana");
+            var primary = foe(h, 1, y, 4);
+            var second = foe(h, 4, y, 4);
+            var untouched = foe(h, 5, y, 4);
+            float initial = primary.getHealth();
+            cast(p, "arcaneguilds:fire_dragons_iron_fist", primary);
+            h.runAfterDelay(20, () -> {
+                float hit = initial - primary.getHealth();
+                h.assertTrue(hit > 0 && Math.abs(initial - second.getHealth() - .4 * hit) < .1,
+                        "Only the nearest second foe takes 40 percent arc damage");
+                h.assertTrue(untouched.getHealth() == initial && p.getHealth() == health,
+                        "The arc leaves other foes and the caster unhurt");
+                d.spend(d.mana(), now(p));
+            });
+        });
+        h.runAfterDelay(43, () -> {
+            h.assertFalse(PowerUps.active(p), "Mana exhaustion ends the mode");
+            h.assertTrue(p.hasEffect(MobEffects.WEAKNESS) && p.hasEffect(MobEffects.MOVEMENT_SLOWDOWN),
+                    "Mana exhaustion applies Drained");
+            h.assertTrue(d.lost().powerupReady() > now(p) + 1795, "The 90-second shared timer starts on exit");
+            h.assertTrue(PowerUps.equip(p, "arcaneguilds:dragon_force"), "Another equipped mode shares that timer");
+            d.regen(d.maxMana());
+            h.assertFalse(PowerUps.toggle(p), "Dragon Force cannot bypass the shared timer");
+            LostMagic.switchSchool(d, School.IRON_DRAGON_SLAYER);
+            h.assertTrue(d.lost().powerups().isEmpty(), "Switching Lost Magic clears the learned mode");
+            Casting.clear(p);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step38")
+    public static void ironShadowPiercesAndDives(GameTestHelper h) {
+        int y = 154;
+        var p = mage(h, School.IRON_DRAGON_SLAYER, y, 1, 1, 60, 0);
+        var front = foe(h, 1, y, 4);
+        var back = foe(h, 1, y, 7);
+        var d = data(p);
+        float targetHealth = front.getHealth(), casterHealth = p.getHealth();
+        h.assertTrue(PowerUps.unlock(p, IRON) && PowerUps.equip(p, IRON) && PowerUps.toggle(p), "Iron Shadow starts");
+        cast(p, "arcaneguilds:iron_dragons_club", front);
+        h.runAfterDelay(24, () -> {
+            h.assertTrue(front.getHealth() < targetHealth && back.getHealth() < targetHealth,
+                    "The iron lane hits the front target and continues to the second");
+            Vec3 from = p.position();
+            p.setXRot(0);
+            p.setYRot(-90);
+            float mana = d.mana();
+            Casting.input(p, "travel");
+            h.assertTrue(Math.abs(p.position().distanceTo(from) - 6) < .001 && d.mana() == mana - 8,
+                    "B dives six blocks along the aim for eight Mana");
+            Vec3 after = p.position();
+            Casting.input(p, "travel");
+            h.assertTrue(p.position().equals(after), "B cannot dive again inside one second");
+            h.assertTrue(p.getHealth() == casterHealth, "The caster is unhurt");
+            PowerUps.stop(p, false);
+            Casting.clear(p);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step38")
+    public static void whiteShadowAddsLightAndRetainsDark(GameTestHelper h) {
+        int y = 174;
+        var p = mage(h, School.SHADOW_DRAGON_SLAYER, y, 1, 1, 60, 0);
+        var white = mage(h, School.WHITE_DRAGON_SLAYER, y, 1, 6, 60, 0);
+        var dark = mage(h, School.SHADOW_DRAGON_SLAYER, y, 1, 9, 60, 0);
+        var move = MagicKits.active().move("arcaneguilds:shadow_dragons_roar");
+        h.assertTrue(SlayerPassives.spell(p, dark, move), "Dark Slayers normally eat shadow spells");
+        h.assertTrue(PowerUps.unlock(p, WHITE) && PowerUps.equip(p, WHITE) && PowerUps.toggle(p), "White Shadow starts");
+        h.assertTrue(move.element().equals("dark") && PowerUps.extraElement(p, move).equals("light"),
+                "White Shadow keeps dark and adds light for hit and meal checks");
+        h.assertTrue(!SlayerPassives.spell(p, dark, move) && !SlayerPassives.spell(p, white, move),
+                "Transforming suspends immunity to both elements in a Slayer duel");
+        float casterHealth = p.getHealth(), whiteHealth = white.getHealth(), darkHealth = dark.getHealth();
+        cast(p, move.id(), white);
+        h.runAfterDelay(23, () -> {
+            h.assertTrue(white.getHealth() < whiteHealth && dark.getHealth() < darkHealth, "The modified hit reaches both Slayers");
+            h.assertTrue(p.getHealth() == casterHealth, "The caster is unhurt");
+            PowerUps.stop(p, false);
+            Casting.clear(p);
+            h.succeed();
+        });
+    }
+}
