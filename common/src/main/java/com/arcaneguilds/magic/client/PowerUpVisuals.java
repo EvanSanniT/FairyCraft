@@ -72,6 +72,11 @@ final class PowerUpVisuals {
         add(list, "defense_pierce", mods.defensePierce());
         if (mods.damageTaken() != 0) list.add(Component.translatable("powerup.arcaneguilds.mod.damage_taken",
                 Math.round(mods.damageTaken() * 100)));
+        if (mods.chainLightning()) list.add(Component.translatable("powerup.arcaneguilds.mod.chain_lightning"));
+        if (mods.pierce()) list.add(Component.translatable("powerup.arcaneguilds.mod.pierce"));
+        if (mods.shadowDive()) list.add(Component.translatable("powerup.arcaneguilds.mod.shadow_dive",
+                ClientEvents.glyph(ClientEvents.TRAVEL)));
+        if (mods.extraElement().equals("light")) list.add(Component.translatable("powerup.arcaneguilds.mod.extra_light"));
         return list;
     }
 

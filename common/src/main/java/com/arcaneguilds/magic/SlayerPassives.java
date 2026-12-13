@@ -57,12 +57,20 @@ public final class SlayerPassives {
     }
 
     public static boolean spell(ServerPlayer caster, LivingEntity victim, MoveDef move) {
+        return spell(caster, victim, move.element(), PowerUps.extraElement(caster, move));
+    }
+
+    static boolean spell(ServerPlayer caster, LivingEntity victim, String element, String extra) {
         if (!(victim instanceof ServerPlayer p) || caster == p) return false;
         School from = PlayerStore.INSTANCE.magic(caster).school, to = PlayerStore.INSTANCE.magic(p).school;
         var attacker = LostMagic.rules(from);
         var target = LostMagic.rules(to);
-        return immune(target, move.element(), from == null ? "" : from.id, attacker != null && attacker.slayer(),
-                PowerUps.active(caster), PowerUps.active(p)) && absorb(p, target, to);
+        var fromId = from == null ? "" : from.id;
+        boolean slayer = attacker != null && attacker.slayer();
+        boolean powered = PowerUps.active(caster) || PowerUps.active(p);
+        return (immune(target, element, fromId, slayer, powered, false)
+                || (!extra.isEmpty() && immune(target, extra, fromId, slayer, powered, false)))
+                && absorb(p, target, to);
     }
 
     static boolean mirrorSpell(School from, ServerPlayer target, MoveDef move) {
@@ -120,20 +128,20 @@ public final class SlayerPassives {
         float before = d.mana();
         d.regen(def.mana());
         counter.mealReady = now + def.mealCooldown();
-        chomp(p, def);
+        chomp(p, def.element());
         p.displayClientMessage(Component.translatable("lost.arcaneguilds.meal", Math.round(d.mana() - before)), true);
         ModNetwork.sync(p);
         return true;
     }
 
     /** Step 3.2 (3.1 rec 3): everyone nearby sees and hears a Slayer eat. Visual only. */
-    private static void chomp(ServerPlayer p, LostDef def) {
+    static void chomp(ServerPlayer p, String element) {
         p.level().playSound(null, p.getX(), p.getY(), p.getZ(), net.minecraft.sounds.SoundEvents.GENERIC_EAT,
                 net.minecraft.sounds.SoundSource.PLAYERS, 0.9f, 1.35f);
         var t = new net.minecraft.nbt.CompoundTag();
         t.putString("phase", "slayer_meal");
         t.putInt("owner", p.getId());
-        t.putString("element", def.element());
+        t.putString("element", element);
         for (var viewer : p.serverLevel().players())
             if (viewer.distanceToSqr(p) <= 64 * 64) ModNetwork.sendEffect(viewer, t);
     }

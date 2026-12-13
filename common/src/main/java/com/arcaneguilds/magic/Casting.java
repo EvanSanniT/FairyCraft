@@ -847,7 +847,7 @@ public final class Casting {
         // Evan (Dec 11): movement forms have their own key (B), so magics with a full transformation on V
         // (Animal Soul's Harpy, Beast Soul, Satan Soul) can still use theirs.
         if (action.equals("travel")) {
-            if (d.hasChosen() && !TravelModes.use(p, d)) hint(p, "Your magic has no movement form yet.");
+            if (d.hasChosen() && !PowerUps.dive(p) && !TravelModes.use(p, d)) hint(p, "Your magic has no movement form yet.");
             return;
         }
         if (action.startsWith("release")) {
@@ -1297,9 +1297,10 @@ public final class Casting {
         public void spawnShot(Vec3 origin, Vec3 ray, double speed, double width, double maxDist, LivingEntity target,
                               int homingDuration, boolean pierce, boolean domeOnEnd, double domeRadius,
                               double damage, Map<LivingEntity, Integer> sharedHits) {
+            boolean powerPierce = PowerUps.pierces(p, m);
             shots.computeIfAbsent(p, k -> new ArrayList<>())
                     .add(new SpellShot(m, p, time, origin, ray, speed, width, maxDist, target, homingDuration,
-                            pierce, domeOnEnd, domeRadius, m.maxTargets(), (float) damage,
+                            pierce || powerPierce, domeOnEnd, domeRadius, powerPierce ? Math.max(2, m.maxTargets()) : m.maxTargets(), (float) damage,
                             com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p), sharedHits));
         }
 
@@ -1624,16 +1625,21 @@ public final class Casting {
     public static final int MOMENTUM_MAX_AMP = 2;
 
     private static void dash(ServerPlayer p, Vec3 flat, double reach) {
+        Vec3 to = dashDestination(p, flat, reach);
+        if (!p.position().equals(to)) p.teleportTo(to.x, to.y, to.z);
+    }
+
+    static Vec3 dashDestination(ServerPlayer p, Vec3 direction, double reach) {
         Vec3 from = p.position(), to = from;
         int steps = (int) Math.round(reach / 0.25);
         for (int i = 1; i <= steps; i++) {
-            Vec3 step = flat.scale(i * 0.25);
+            Vec3 step = direction.scale(i * 0.25);
             if (!p.level().noCollision(p, p.getBoundingBox().move(step))
                     || !p.level().getWorldBorder().isWithinBounds(BlockPos.containing(from.add(step)))
                     || wallHit(p, p.getEyePosition(), p.getEyePosition().add(step)) != null) break;
             to = from.add(step);
         }
-        if (to != from) p.teleportTo(to.x, to.y, to.z);
+        return to;
     }
 
     private static boolean hit(ServerPlayer p, MoveDef m, LivingEntity e, float damage) {
@@ -1683,6 +1689,7 @@ public final class Casting {
         }
         if (accepted) {
             if (e instanceof ServerPlayer victim && e != p) {
+                PowerUps.ateSpell(p, PlayerStore.INSTANCE.magic(p).school, victim, m);
                 rememberEnemyMove(victim, m, now(p));
                 var guard = guards.get(victim);
                 if (guard != null && m.behavior().flag("break_guard", false)
@@ -1696,6 +1703,7 @@ public final class Casting {
             if (stigma > 0 && e.isAlive()) Stigma.mark(p, e, stigma);
             float dealt = !e.isDeadOrDying() && hpBefore - e.getHealth() > 0.05f ? hpBefore - e.getHealth() : finalDamage;
             hitFx(p, m, body(e), dealt, bonus, false);
+            if (PowerUps.chainLightning(p, m)) chainLightning(p, e, dealt);
             // Step 2.8: Control magics slow whatever their spells hit for half a second.
             if (role == com.arcaneguilds.magic.kit.MagicRole.CONTROL && e.isAlive() && m.behavior().num("slow_fraction", 0) <= 0)
                 e.addEffect(new net.minecraft.world.effect.MobEffectInstance(
@@ -1707,6 +1715,20 @@ public final class Casting {
             com.arcaneguilds.magic.progress.Mastery.onHit(p, m, now(p));
         }
         return accepted;
+    }
+
+    private static void chainLightning(ServerPlayer p, LivingEntity primary, float damage) {
+        Vec3 from = body(primary);
+        double rangeSq = 6 * 6;
+        var nearby = p.level().getEntitiesOfClass(LivingEntity.class, new AABB(from, from).inflate(6),
+                e -> e != primary && enemy(p, e) && body(e).distanceToSqr(from) <= rangeSq);
+        var next = nearby.stream().filter(e -> clip(p, from, body(e)).distanceToSqr(body(e)) <= .01)
+                .min(Comparator.comparingDouble(e -> body(e).distanceToSqr(from))).orElse(null);
+        if (next == null) return;
+        Vec3 to = body(next);
+        if (!SlayerPassives.spell(p, next, "lightning", ""))
+            next.hurt(p.damageSources().indirectMagic(p, p), damage * .4f);
+        PowerUps.actionFx(p, "powerup_chain", from, to);
     }
 
     private static void sweep(ServerPlayer p, MoveDef m, Vec3 a, Vec3 b, double width, float damage, long time, int ticks) {
@@ -1723,8 +1745,9 @@ public final class Casting {
         double u = SpellGeometry.sweepFront(time - s.start, s.ticks);
         if (u <= 0) return false;
         Vec3 front = s.from.lerp(s.to, u);
-        for (var e : nearest(p, s.move.maxTargets(), targets(p, s.from, front, s.width))) {
-            if (s.struck.size() >= s.move.maxTargets()) break;
+        int cap = PowerUps.pierces(p, s.move) ? Math.max(2, s.move.maxTargets()) : s.move.maxTargets();
+        for (var e : nearest(p, cap, targets(p, s.from, front, s.width))) {
+            if (s.struck.size() >= cap) break;
             if (s.struck.add(e) && hit(p, s.move, e, s.damage, s.spellMult)) landed(p, s.move, e);
         }
         return u >= 1;
@@ -1978,7 +2001,7 @@ public final class Casting {
             if (!done) {
                 if (s.perTickFx) fx(s.owner, s.move, "strike", step.oldPos, step.end, 4, 1);
                 var contacts = targets(s.owner, step.oldPos, step.end, s.width);
-                if (s.target != null) contacts.removeIf(e -> e != s.target);
+                if (s.target != null && !s.pierce) contacts.removeIf(e -> e != s.target);
                 contacts.sort(Comparator.comparingDouble(e -> step.oldPos.distanceToSqr(body(e))));
                 if (!s.pierce) {
                     if (!contacts.isEmpty()) {

@@ -12,10 +12,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -27,6 +30,9 @@ public final class PowerUps {
     private static final net.minecraft.resources.ResourceLocation SPEED = ArcaneGuilds.id("powerup_speed");
 
     private record Held(String id, School school, PowerUpDef def) {}
+    private static final int DIVE_COST = 8, DIVE_COOLDOWN = 20;
+    private static final double DIVE_RANGE = 6;
+    private static final Map<ServerPlayer, Long> DIVE_READY = new WeakHashMap<>();
     private static final Map<ServerPlayer, Held> HELD = new WeakHashMap<>();
     private static final Map<ServerPlayer, Long> DRAINED_UNTIL = new WeakHashMap<>();
 
@@ -46,20 +52,117 @@ public final class PowerUps {
 
     /** An unlocked entry is still subject to the shared timer and the available Mana on activation. */
     public static Component lockReason(PowerUpDef def, String school, int generation, int level) {
+        return lockReason(def, "", school, generation, level, List.of());
+    }
+
+    public static Component lockReason(PowerUpDef def, String id, String school, int generation, int level,
+                                       List<String> learned) {
         if (def == null || !def.matches(school)) return Component.translatable("powerup.arcaneguilds.wrong_school");
         if (!def.locked().isEmpty()) {
             return def.locked().equals("phase4") ? Component.translatable("powerup.arcaneguilds.phase4")
                     : Component.translatable("powerup.arcaneguilds.locked");
         }
-        var rank = def.minimumRank(generation);
-        return level < rank.minLevel ? Component.translatable("powerup.arcaneguilds.rank", rank.letter) : null;
+        if (!def.unlock().eatMagic().isEmpty() && !learned.contains(id))
+            return Component.translatable("powerup.arcaneguilds.eat." + mealElement(def));
+        int minimum = def.minimumLevel(generation);
+        if (level >= minimum) return null;
+        return def.unlock().level() > 0 ? Component.translatable("powerup.arcaneguilds.level", minimum)
+                : Component.translatable("powerup.arcaneguilds.rank", def.minimumRank(generation).letter);
+    }
+
+    private static String mealElement(PowerUpDef def) {
+        var donor = MagicKits.active().schools().get(def.unlock().eatMagic().getFirst());
+        return donor == null || donor.lost() == null ? "magic" : donor.lost().element();
+    }
+
+    private static Component lockReason(PowerUpDef def, String id, MagicData d) {
+        return lockReason(def, id, d.schoolId(), d.lost().generation(), d.level(), d.lost().powerups());
+    }
+
+    /** Only a landed spell from its Slayer school can teach a mode. */
+    static void ateSpell(Entity source, School school, ServerPlayer victim, MoveDef move) {
+        if (source == victim || school == null || !school.id.equals(move.school())) return;
+        var donor = LostMagic.rules(school);
+        if (donor == null || !donor.slayer() || !donor.element().equals(move.element())) return;
+        var data = PlayerStore.INSTANCE.magic(victim);
+        for (var entry : MagicKits.active().powerUps().entrySet()) {
+            var def = entry.getValue();
+            if (def.unlock().eatMagic().contains(school.id) && unlock(victim, data, entry.getKey(), def)) {
+                SlayerPassives.chomp(victim, move.element());
+                victim.displayClientMessage(Component.translatable("powerup.arcaneguilds.ate." + mealElement(def),
+                        def.title()), true);
+            }
+        }
+    }
+
+    static boolean canLearnFrom(ServerPlayer p, School source) {
+        if (source == null) return false;
+        var d = PlayerStore.INSTANCE.magic(p);
+        return MagicKits.active().powerUps().entrySet().stream().anyMatch(entry ->
+                entry.getValue().matches(d.schoolId()) && entry.getValue().unlock().eatMagic().contains(source.id)
+                        && !d.lost().powerups().contains(entry.getKey()));
+    }
+
+    public static boolean unlock(ServerPlayer p, String id) {
+        return unlock(p, PlayerStore.INSTANCE.magic(p), id, MagicKits.active().powerUps().get(id));
+    }
+
+    private static boolean unlock(ServerPlayer p, MagicData d, String id, PowerUpDef def) {
+        if (def == null || def.unlock().eatMagic().isEmpty() || !def.matches(d.schoolId())
+                || d.lost().powerups().contains(id) || PracticeArena.active(p)) return false;
+        d.setLost(d.lost().learnPowerUp(id));
+        ModNetwork.sync(p);
+        return true;
+    }
+
+    static boolean pierces(ServerPlayer p, MoveDef move) {
+        return move.element().equals("iron") && mods(p).pierce();
+    }
+
+    static String extraElement(ServerPlayer p, MoveDef move) {
+        return move.element().equals("dark") ? mods(p).extraElement() : "";
+    }
+
+    static boolean chainLightning(ServerPlayer p, MoveDef move) {
+        return move.element().equals("fire") && mods(p).chainLightning();
+    }
+
+    /** Returns whether the active power-up owns this B press. */
+    static boolean dive(ServerPlayer p) {
+        if (!mods(p).shadowDive()) return false;
+        long time = now(p);
+        var d = PlayerStore.INSTANCE.magic(p);
+        var from = p.position();
+        if (time < DIVE_READY.getOrDefault(p, 0L) || d.mana() < DIVE_COST || Casting.isPinned(p)) return true;
+        var dest = Casting.dashDestination(p, p.getLookAngle(), DIVE_RANGE);
+        if (dest.equals(from) || !d.spend(DIVE_COST, time)) return true;
+        DIVE_READY.put(p, time + DIVE_COOLDOWN);
+        p.fallDistance = 0;
+        p.teleportTo(dest.x, dest.y, dest.z);
+        actionFx(p, "powerup_dive", from, dest);
+        ModNetwork.sync(p);
+        return true;
+    }
+
+    static void actionFx(ServerPlayer p, String phase, Vec3 from, Vec3 to) {
+        var held = HELD.get(p);
+        if (held == null) return;
+        var tag = effect(p, held, phase);
+        tag.putDouble("ax", from.x);
+        tag.putDouble("ay", from.y);
+        tag.putDouble("az", from.z);
+        tag.putDouble("bx", to.x);
+        tag.putDouble("by", to.y);
+        tag.putDouble("bz", to.z);
+        for (var viewer : p.serverLevel().players())
+            if (viewer.distanceToSqr(p) <= 64 * 64) ModNetwork.sendEffect(viewer, tag);
     }
 
     public static boolean equip(ServerPlayer p, String id) {
         var d = PlayerStore.INSTANCE.magic(p);
         if (!readyPlayer(p, d)) return false;
         if (active(p)) return fail(p, Component.translatable("powerup.arcaneguilds.equip_active"));
-        var reason = lockReason(MagicKits.active().powerUps().get(id), d.schoolId(), d.lost().generation(), d.level());
+        var reason = lockReason(MagicKits.active().powerUps().get(id), id, d);
         if (reason != null) return fail(p, reason);
         d.setLost(d.lost().withPowerUp(id, d.lost().powerupReady()));
         ModNetwork.sync(p);
@@ -77,7 +180,7 @@ public final class PowerUps {
         var id = d.lost().equippedPowerup();
         if (id.isEmpty()) return fail(p, Component.translatable("powerup.arcaneguilds.choose"));
         var def = MagicKits.active().powerUps().get(id);
-        var reason = lockReason(def, d.schoolId(), d.lost().generation(), d.level());
+        var reason = lockReason(def, id, d);
         if (reason != null) return fail(p, reason);
         long time = now(p);
         if (time < d.lost().powerupReady())
@@ -116,7 +219,7 @@ public final class PowerUps {
         var d = PlayerStore.INSTANCE.magic(p);
         if (!readyPlayer(p, d) || held.school() != d.school
                 || !held.def().equals(MagicKits.active().powerUps().get(held.id()))
-                || lockReason(held.def(), d.schoolId(), d.lost().generation(), d.level()) != null) {
+                || lockReason(held.def(), held.id(), d) != null) {
             stop(p, false);
             return;
         }
@@ -170,6 +273,9 @@ public final class PowerUps {
     public static void writeState(ServerPlayer p, MagicData data, CompoundTag tag) {
         var held = HELD.get(p);
         tag.putString("powerup_equipped", data.lost().equippedPowerup());
+        var learned = new net.minecraft.nbt.ListTag();
+        for (var id : data.lost().powerups()) learned.add(net.minecraft.nbt.StringTag.valueOf(id));
+        tag.put("powerup_learned", learned);
         tag.putLong("powerup_ready", data.lost().powerupReady());
         tag.putInt("slayer_generation", data.lost().generation());
         tag.putLong("powerup_drained", DRAINED_UNTIL.getOrDefault(p, 0L));

@@ -40,6 +40,7 @@ final class MirrorDuel {
             SCALE = com.arcaneguilds.core.ArcaneGuilds.id("mirror_scale");
 
     private School school;
+    private final boolean reflecting;
     private final MageRank rank;
     private List<MoveDef> moves;
     private boolean cracked, devil;
@@ -62,20 +63,27 @@ final class MirrorDuel {
     private record Shot(MoveDef move, Vec3 start, Vec3 end, double speed, long release) {}
 
     MirrorDuel(LostTeacher demon, ServerPlayer student) {
+        this(demon, student, null);
+    }
+
+    /** A teacher can use its own elemental starters through the same duel casting path. */
+    MirrorDuel(LostTeacher demon, ServerPlayer student, School taught) {
         var data = PlayerStore.INSTANCE.magic(student);
-        school = data.school;
+        reflecting = taught == null;
+        school = reflecting ? data.school : taught;
         MageRank current = data.rank();
-        rank = current == MageRank.S ? current : MageRank.values()[current.ordinal() + 1];
+        rank = !reflecting || current == MageRank.S ? current : MageRank.values()[current.ordinal() + 1];
         var config = Stats.config();
         var studentAuto = Stats.allocateFor(data.level(), school, config);
         var promotedAuto = Stats.allocateFor(Math.max(rank.minLevel, data.level()), school, config);
         for (Stat stat : Stat.values()) {
             int old = data.stat(stat);
-            points.put(stat, current == MageRank.S ? (int) Math.round(old * 1.1)
+            points.put(stat, !reflecting ? studentAuto.get(stat) : current == MageRank.S ? (int) Math.round(old * 1.1)
                     : old + Math.max(0, promotedAuto.get(stat) - studentAuto.get(stat)));
         }
-        moves = bar(student);
+        moves = reflecting ? bar(student) : taught.starterDefs();
         mana = maxMana();
+        if (!reflecting) return;
         demon.getAttribute(Attributes.MAX_HEALTH).setBaseValue(
                 Stats.maxHealth(data.hasChosen(), points.get(Stat.HEALTH), Power.config(), config));
         demon.setHealth(demon.getMaxHealth());
@@ -282,8 +290,10 @@ final class MirrorDuel {
         mana = Math.min(maxMana(), mana + .12 * Stats.regenMultiplier(points.get(Stat.FOCUS), Stats.config()));
         shots.removeIf(shot -> advanceShot(demon, student, shot, now));
         if (!student.isAlive()) return;
-        if (!cracked && demon.getHealth() <= demon.getMaxHealth() * CRACK_AT) crack(demon, student);
-        mirrorForms(demon, student);
+        if (reflecting) {
+            if (!cracked && demon.getHealth() <= demon.getMaxHealth() * CRACK_AT) crack(demon, student);
+            mirrorForms(demon, student);
+        }
         if (tap != null && now >= tapAt && !Casting.isPinned(demon)) tapNow(demon, student);
         if (Casting.isPinned(demon)) {
             cast = null;
@@ -414,6 +424,7 @@ final class MirrorDuel {
                 * Stats.magicPowerMultiplier(points.get(Stat.MAGIC_POWER), Stats.config()) * role);
         if (damage > 0) {
             if (!student.hurt(demon.damageSources().indirectMagic(demon, demon), damage)) return;
+            PowerUps.ateSpell(demon, school, student, move);
             Casting.rememberEnemyMove(student, move, now);
         }
         if (!student.isAlive()) return;

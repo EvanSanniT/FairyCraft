@@ -222,6 +222,12 @@ public final class MagicData {
             return new Lost(offer, offerExpires, source, offerGeneration, generation,
                     trialProgress, declined, powerups, id, ready);
         }
+        public Lost learnPowerUp(String id) {
+            var learned = new java.util.ArrayList<>(powerups);
+            learned.add(id);
+            return new Lost(offer, offerExpires, source, offerGeneration, generation,
+                    trialProgress, declined, learned, equippedPowerup, powerupReady);
+        }
         public Lost awakened() {
             return new Lost("", 0, "", 0, offerGeneration, Map.of(), declined, java.util.List.of(), "", powerupReady);
         }
