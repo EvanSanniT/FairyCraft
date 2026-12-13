@@ -18,6 +18,7 @@ import com.arcaneguilds.magic.client.fx.Step14Shapes;
 import com.arcaneguilds.magic.client.fx.Step21Shapes;
 import com.arcaneguilds.magic.client.fx.Step215Shapes;
 import com.arcaneguilds.magic.client.fx.Step33Shapes;
+import com.arcaneguilds.magic.client.fx.Step36Shapes;
 import com.arcaneguilds.magic.kit.MoveDef;
 
 import net.minecraft.world.phys.Vec3;
@@ -326,6 +327,23 @@ final class FxPresets {
                             d.fx().resolvedTint(elapsed, material.lit()), canvas.light(), LedgerEffects.low());
                     return true;
                 });
+
+        registerLostShape("crash", Mark.CRACK, Pose.PALM_THRUST, 12, 5, false);
+        registerLostShape("crash_wave", Mark.CRACK, Pose.TWO_HAND_CHARGE, 16, 0, false);
+        registerLostShape("crash_fist", Mark.CRACK, Pose.PALM_THRUST, 14, 6, false);
+        registerLostShape("shatter_line", Mark.CRACK, Pose.TWO_HAND_CHARGE, 18, 7, false).projectileTrail();
+        registerLostShape("memory_copy", Mark.RUNE, Pose.SWORD_SLASH, 12, 5, false).impactOffset(7);
+        registerLostShape("night_of_falling_stars", Mark.STAR, Pose.OVERHEAD, 21, 7, true);
+        registerLostShape("burning_earth_dance", Mark.SCORCH, Pose.OVERHEAD, 16, 0, false);
+        registerLostShape("frozen_earth_rendition", Mark.FROST, Pose.PALM_THRUST, 18, 7, false).projectileTrail();
+        registerLostShape("flash_forward", Mark.RUNE, Pose.TWO_HAND_CHARGE, 32, 7, true).impactOffset(22);
+        registerLostShape("restore", Mark.RUNE, Pose.PALM_THRUST, 14, 5, false);
+        registerLostShape("luminous_minutes", Mark.RUNE, Pose.PALM_THRUST, 60, 6, true);
+        registerLostShape("second_origin_release", Mark.RUNE, Pose.TWO_HAND_CHARGE, 400, 0, false);
+        registerLostShape("belcusas_the_golden_arm", Mark.CRACK, Pose.OVERHEAD, 14, 8, false);
+        registerLostShape("tower_of_dingir", Mark.STAR, Pose.TWO_HAND_CHARGE, 60, 0, false);
+        registerLostShape("embodied_beast", Mark.CRACK, Pose.OVERHEAD, 160, 6, true);
+        registerLostShape("iron_maiden", Mark.RUNE, Pose.TWO_HAND_CHARGE, 40, 5, true);
 
         registerSlayerShape("ice_devil_sword", Pose.SWORD_SLASH, 12);
         registerSlayerShape("fire_god_jaws", Pose.PALM_THRUST, 20);
@@ -812,6 +830,33 @@ final class FxPresets {
                             d.fx().resolvedTint(elapsed, 0x211016), d.fx().resolvedRingTint(0xD92A51), canvas.light());
                     return true;
                 });
+    }
+
+    private static Preset registerLostShape(String id, Mark mark, Pose pose, int duration, double reach,
+                                            boolean targetOrigin) {
+        boolean centered = reach == 0;
+        boolean lane = id.equals("shatter_line") || id.equals("frozen_earth_rendition");
+        Preset preset = reg("arcaneguilds:" + id, Materials.RUNE, mark, pose)
+                .benchRange(reach).duration(duration).impactOffset(Math.min(duration - 1, 12))
+                .world((m, t, d, u, len, tell, low, z, cam, p1, p2, hr, hu, hf) -> {
+                    var basis = (targetOrigin || id.equals("tower_of_dingir")) && !tell
+                            ? LedgerEffects.basis(m.canvas(), m.origin(), new Vec3(0, 0, 1), d) : m;
+                    Step36Shapes.draw(m.canvas(), LedgerEffects.frame(basis, 0, 0, 0), id, tell, low,
+                            lane ? z : len, id.equals("tower_of_dingir") && !tell ? t.size() : d.radius(), u * t.duration(), u,
+                            tint(d, t, u, 0xB465E8), d.fx().resolvedRingTint(0xEDD7FF), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, ticks, p1, p2) -> {
+                    Vec3 origin = centered ? feet : targetOrigin ? feet.add(0, 0, reach) : eye;
+                    if (id.equals("tower_of_dingir")) origin = origin.add(0, 1, 0);
+                    var frame = LedgerEffects.frame(LedgerEffects.basis(canvas, origin.subtract(cam),
+                            new Vec3(0, 0, 1), d), 0, 0, 0);
+                    double u = Math.clamp((double) elapsed / ticks, 0, 1);
+                    Step36Shapes.draw(canvas, frame, id, false, LedgerEffects.low(), lane ? reach * u : reach,
+                            d.radius(), elapsed, u, d.fx().resolvedTint(elapsed, 0xB465E8),
+                            d.fx().resolvedRingTint(0xEDD7FF), canvas.light());
+                    return true;
+                });
+        return centered || targetOrigin ? preset.groundSeal() : preset;
     }
 
     private static Materials.Material roarMaterial(MoveDef move) {

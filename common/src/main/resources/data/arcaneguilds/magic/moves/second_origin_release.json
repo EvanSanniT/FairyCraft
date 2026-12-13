@@ -1,0 +1,37 @@
+{
+  "title": "Second Origin Release",
+  "school": "arcaneguilds:arc_of_time",
+  "slot": 4,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 2,
+  "cooldown_ticks": 1800,
+  "damage": 0,
+  "range": 0,
+  "radius": 8,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 400,
+    "ally_radius": 8,
+    "mana_regen_bonus": 0.5,
+    "mana_discount": 1,
+    "long_cooldown": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:second_origin_release",
+    "seal": "script_magic",
+    "tint": "#E8B253",
+    "ring_tint": "#FFF2AD"
+  },
+  "element": "time",
+  "damage_type": "magic",
+  "source": {
+    "character": "Ultear Milkovich",
+    "canon": true
+  }
+}

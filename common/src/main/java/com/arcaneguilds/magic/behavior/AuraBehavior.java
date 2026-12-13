@@ -12,6 +12,14 @@ public final class AuraBehavior implements SpellBehavior {
     @Override
     public boolean execute(BehaviorContext ctx) {
         int duration = Math.max(1, ctx.params().integer("duration_ticks", 160));
+        if (ctx.params().integer("restore_ticks", 0) > 0) {
+            ctx.restoreRecentHealth();
+            return true;
+        }
+        if (ctx.params().num("mana_regen_bonus", 0) > 0) {
+            ctx.grantSecondOrigin(duration, ctx.params().num("ally_radius", 8));
+            return true;
+        }
         ctx.addAura(duration);
         double heal = ctx.params().num("heal_hp", 0);
         if (heal > 0) {

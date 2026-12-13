@@ -12,6 +12,7 @@ import com.arcaneguilds.magic.behavior.BehaviorRegistry;
 import com.arcaneguilds.magic.behavior.SpellBehavior;
 import com.arcaneguilds.magic.kit.BehaviorDef;
 import com.arcaneguilds.magic.kit.Elements;
+import com.arcaneguilds.magic.kit.KnownBehaviors;
 import com.arcaneguilds.magic.kit.MoveDef;
 
 import dev.architectury.networking.NetworkManager;
@@ -257,12 +258,124 @@ public final class Casting {
         List<Landing> landings;
         List<SpellShot> shots;
         List<QueuedShot> queued;
+        ArrayDeque<HealthLoss> healthLoss;
+        float healthBeforeHit = -1;
+        long sampledAt;
+        long memoryUntil, enemyMoveUntil;
+        String enemyMove;
+        long originUntil;
+        float originRegen;
+        int originDiscount;
 
         boolean empty() {
             return pending == null && form == null && guard == null && aura == null
                     && fizzled == null && holds == null && delayed == null && rains == null
-                    && sweeps == null && landings == null && shots == null && queued == null;
+                    && sweeps == null && landings == null && shots == null && queued == null
+                    && healthLoss == null && healthBeforeHit < 0 && memoryUntil == 0
+                    && enemyMove == null && originUntil == 0;
         }
+    }
+
+    private static final net.minecraft.resources.ResourceLocation TIME_SLOW = ArcaneGuilds.id("time_slow");
+    private static final Map<LivingEntity, Long> timeSlows = new WeakHashMap<>();
+
+    private static void expireTimeSlows(MinecraftServer server) {
+        long time = server.overworld().getGameTime();
+        timeSlows.entrySet().removeIf(entry -> {
+            var target = entry.getKey();
+            if (!(target.level() instanceof ServerLevel level) || level.getServer() != server) return false;
+            if (target.isAlive() && time < entry.getValue()) return false;
+            var speed = target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+            if (speed != null) speed.removeModifier(TIME_SLOW);
+            return true;
+        });
+    }
+
+    private record HealthLoss(long tick, float amount) {}
+    private static final int HEALTH_HISTORY_TICKS = 60;
+
+    /** Observe health before the engine applies damage, then record the actual HP difference. */
+    static void observeDamage(ServerPlayer player) {
+        var st = casters.computeIfAbsent(player.getUUID(), ignored -> new CasterState());
+        long now = now(player);
+        reconcileDamage(player, st, now);
+        st.healthBeforeHit = player.getHealth();
+        st.sampledAt = now;
+    }
+
+    private static void reconcileDamage(ServerPlayer player, CasterState st, long time) {
+        if (st.healthBeforeHit >= 0) {
+            float lost = st.healthBeforeHit - player.getHealth();
+            st.healthBeforeHit = -1;
+            if (lost > 0) {
+                if (st.healthLoss == null) st.healthLoss = new ArrayDeque<>();
+                if (!st.healthLoss.isEmpty() && st.healthLoss.peekLast().tick() == st.sampledAt)
+                    lost += st.healthLoss.removeLast().amount();
+                st.healthLoss.addLast(new HealthLoss(st.sampledAt, lost));
+            }
+        }
+        if (st.healthLoss == null) return;
+        while (!st.healthLoss.isEmpty() && time - st.healthLoss.peekFirst().tick() >= HEALTH_HISTORY_TICKS)
+            st.healthLoss.removeFirst();
+        if (st.healthLoss.isEmpty()) st.healthLoss = null;
+    }
+
+    private static int manaCost(ServerPlayer p, MagicData d, MoveDef m) {
+        var st = casters.get(p.getUUID());
+        int discount = st != null && now(p) < st.originUntil ? st.originDiscount : 0;
+        return Math.max(0, com.arcaneguilds.magic.progress.Mastery.cost(d, m) - discount);
+    }
+
+    public static float manaRegenMultiplier(ServerPlayer p) {
+        var st = casters.get(p.getUUID());
+        return st != null && now(p) < st.originUntil ? 1 + st.originRegen : 1;
+    }
+
+    private static void commitCost(MagicData d, MoveDef m, long now, int cost) {
+        int cooldown = (int) Math.round(com.arcaneguilds.magic.progress.Mastery.cooldownTicks(d, m)
+                * ServerSettings.cooldownMultiplier());
+        d.commit(m.id(), cost, cooldown, now);
+    }
+
+    static void rememberEnemyMove(ServerPlayer victim, MoveDef move, long time) {
+        if (state(victim).school != School.MEMORY_MAKE) return;
+        var st = casters.computeIfAbsent(victim.getUUID(), ignored -> new CasterState());
+        st.enemyMove = move.id();
+        st.enemyMoveUntil = time + 200;
+    }
+
+    private static MoveDef copiedAttack(CasterState st, long time) {
+        if (time >= st.memoryUntil || time >= st.enemyMoveUntil || st.enemyMove == null) return null;
+        MoveDef original = MagicKits.active().move(st.enemyMove);
+        if (original == null || original.damage() <= 0 || original.behavior().flag("form_only", false)) return null;
+        BehaviorDef b = original.behavior();
+        if (b.num("self_damage", 0) > 0 || b.integer("form_ticks", 0) > 0
+                || !b.text("required_form", "").isBlank()) return null;
+        switch (b.type()) {
+            case KnownBehaviors.STRIKE, KnownBehaviors.CONE, KnownBehaviors.BURST, KnownBehaviors.BIND,
+                    KnownBehaviors.RAIN, KnownBehaviors.LANE, KnownBehaviors.PROJECTILE, KnownBehaviors.HITSCAN,
+                    KnownBehaviors.DELAYED_BURST, KnownBehaviors.SUMMON, KnownBehaviors.DASH -> { }
+            default -> { return null; }
+        }
+        var tuning = new HashMap<>(b.params());
+        for (String key : List.of("follow_up_damage", "melee_damage")) {
+            if (tuning.get(key) instanceof Number damage) tuning.put(key, damage.doubleValue() * .7);
+        }
+        return new MoveDef(original.id(), original.school(), original.slot(), original.role(), original.shape(),
+                original.charge(), original.windupTicks(), original.cost(), original.cooldownTicks(), original.damage() * .7,
+                original.range(), original.radius(), original.maxTargets(), original.requiresItems(), original.inventoryFocus(),
+                original.form(), original.title(), BehaviorDef.of(b.type(), tuning), original.fx(), original.element(),
+                original.damageType(), original.signature());
+    }
+
+    private static boolean replay(ServerPlayer p, MagicData d, MoveDef copy, long time) {
+        var behavior = BehaviorRegistry.get(copy.behavior().type());
+        if (behavior == null) return false;
+        LivingEntity target = copy.behavior().flag("require_target", false) ? lock(p, copy.range()) : null;
+        Vec3 floor = copy.behavior().flag("require_ground", false) ? ground(p, copy.range()) : null;
+        var pre = behavior.preCast(p, copy, copy.behavior(), target, floor, null, false);
+        if (!pre.allowed()) return false;
+        return behavior.execute(new Context(p, d, copy, new Tell(copy, time, 0, d.revision, pre.target(), pre.floor()), time));
     }
 
     private static final Map<UUID, CasterState> casters = new HashMap<>();
@@ -587,6 +700,18 @@ public final class Casting {
         double bestT = 2;
         for (Guard g : guards.values()) {
             if (g.owner == p || g.owner.level() != p.level()) continue;
+            if (g.move.behavior().text("kind", "").equals("pillar_ring")) {
+                for (var part : g.parts) {
+                    var clip = part.getBoundingBox().clip(a, b);
+                    if (clip.isEmpty()) continue;
+                    double t = a.distanceTo(clip.get()) / Math.max(1e-6, a.distanceTo(b));
+                    if (t < bestT) {
+                        bestT = t;
+                        best = new WallHit(g, clip.get());
+                    }
+                }
+                continue;
+            }
             double t = SpellGeometry.crossing(
                     a.subtract(g.center).dot(g.normal), b.subtract(g.center).dot(g.normal));
             if (t < 0 || t >= bestT) continue;
@@ -605,6 +730,12 @@ public final class Casting {
         if (wall == null) return end;
         clash(wall.guard, wall.at, p);
         return wall.at;
+    }
+
+    private static boolean breakGuard(ServerPlayer caster, Guard guard) {
+        if (guards.get(guard.owner) != guard || !enemy(caster, guard.owner)) return false;
+        endGuard(guard.owner, guard);
+        return true;
     }
 
     private static void clash(Guard g, Vec3 at, ServerPlayer spellAttacker) {
@@ -766,13 +897,13 @@ public final class Casting {
                     : "Hold your bound focus.") + " Use /ledger claim for pending equipment.");
             return true;
         }
-        if (d.mana() < com.arcaneguilds.magic.progress.Mastery.cost(d, m)) {
+        if (d.mana() < manaCost(p, d, m)) {
             fizzle(p, m);
             hint(p, "Recover more Mana first.");
             return true;
         }
         long time = now(p);
-        d.commit(m, time);
+        commitCost(d, m, time, manaCost(p, d, m));
         float add = effectiveDamage(p, (float) m.damage());
         if (st.a.owner == p) st.powerA += add;
         else st.powerB += add;
@@ -820,7 +951,7 @@ public final class Casting {
             fizzle(p, m);
             return;
         }
-        if (d.mana() < com.arcaneguilds.magic.progress.Mastery.cost(d, m)) {
+        if (d.mana() < manaCost(p, d, m)) {
             fizzle(p, m);
             hint(p, "Recover more Mana first.");
             return;
@@ -933,7 +1064,7 @@ public final class Casting {
         long time = now(p);
         if (!d.hasChosen()
                 || d.revision != t.revision
-                || d.mana() < com.arcaneguilds.magic.progress.Mastery.cost(d, m)
+                || d.mana() < manaCost(p, d, m)
                 || !ModNetwork.owns(p, m)
                 || !p.isAlive()
                 || p.isSpectator() || stunned(p)) return;
@@ -952,9 +1083,22 @@ public final class Casting {
             endGuard(p, standing);
         }
 
+        int cost = manaCost(p, d, m);
         var ctx = new Context(p, d, m, t, time);
-        if (!behavior.execute(ctx)) return;
-        d.commit(m, time);
+        int memoryTicks = m.behavior().integer("memory_ticks", 0);
+        if (memoryTicks > 0) {
+            var memory = casters.computeIfAbsent(p.getUUID(), ignored -> new CasterState());
+            var copy = copiedAttack(memory, time);
+            if (copy != null) {
+                if (!replay(p, d, copy, time)) return;
+                memory.memoryUntil = 0;
+                memory.enemyMove = null;
+            } else {
+                if (!behavior.execute(ctx)) return;
+                memory.memoryUntil = time + memoryTicks;
+            }
+        } else if (!behavior.execute(ctx)) return;
+        commitCost(d, m, time, cost);
         // Evan (Dec 11): Water Lock can't be cast again while its lock still holds someone.
         if (ctx.cooldownUntil > 0) d.holdReady(m.id(), ctx.cooldownUntil);
         // Step 2.7: buffs on the caster ("self_effects"); a self move with no damage counts a mastery use per cast.
@@ -1025,7 +1169,14 @@ public final class Casting {
         @Override public Vec3 tellFloor() { return t.floor; }
         @Override public long tellElapsedTicks() { return time - t.start; }
         @Override public Vec3 clip(Vec3 from, Vec3 to) { return Casting.clip(p, from, to); }
-        @Override public Vec3 lane(Vec3 from, Vec3 to) { return Casting.lane(p, from, to); }
+        @Override public Vec3 lane(Vec3 from, Vec3 to) {
+            if (!m.behavior().flag("break_guard", false)) return Casting.lane(p, from, to);
+            Vec3 end = p.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER,
+                    ClipContext.Fluid.NONE, p)).getLocation();
+            var hit = wallHit(p, from, end);
+            if (hit == null) return end;
+            return breakGuard(p, hit.guard) ? hit.at : Casting.lane(p, from, to);
+        }
         @Override public LivingEntity lock(double range) { return Casting.lock(p, range); }
         @Override public LivingEntity firstIn(Vec3 from, Vec3 to, double w) { return Casting.firstIn(p, from, to, w); }
 
@@ -1043,6 +1194,59 @@ public final class Casting {
         @Override public List<LivingEntity> nearest(Collection<? extends LivingEntity> found) {
             return CastTargets.nearest(p, m.maxTargets(), found);
         }
+        @Override public void shatterNearbyGuards(Vec3 center, double radius) {
+            for (var guard : new ArrayList<>(guards.values())) {
+                if (guard.owner.level() == p.level() && guard.parts.stream().anyMatch(part ->
+                        part.getBoundingBox().getCenter().distanceToSqr(center) <= radius * radius)) breakGuard(p, guard);
+            }
+        }
+
+        @Override public void restoreRecentHealth() {
+            var target = firstAllyIn(a, a.add(dir.scale(m.range())), .65);
+            if (!(target instanceof ServerPlayer ally) || ally == p || p.distanceToSqr(ally) > m.range() * m.range()
+                    || clip(a, body(ally)).distanceToSqr(body(ally)) > .01) return;
+            var st = casters.get(ally.getUUID());
+            if (st == null) return;
+            reconcileDamage(ally, st, time);
+            if (st.healthLoss == null) return;
+            float available = 0;
+            for (var loss : st.healthLoss) available += loss.amount();
+            float remaining = Math.min(available, ally.getMaxHealth() - ally.getHealth());
+            if (remaining <= 0) return;
+            heal(ally, remaining);
+            while (remaining > 0 && !st.healthLoss.isEmpty()) {
+                var loss = st.healthLoss.removeFirst();
+                if (loss.amount() > remaining) {
+                    st.healthLoss.addFirst(new HealthLoss(loss.tick(), loss.amount() - remaining));
+                    break;
+                }
+                remaining -= loss.amount();
+            }
+            fx("strike", a, body(ally), m.behavior().integer("duration_ticks", 14), 1);
+        }
+
+        @Override public void slowFor(LivingEntity target, double fraction, int ticks) {
+            var speed = target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+            if (speed == null || !target.isAlive()) return;
+            speed.removeModifier(TIME_SLOW);
+            speed.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(TIME_SLOW,
+                    -Math.clamp(fraction, 0, 1), net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            timeSlows.put(target, time + ticks);
+        }
+
+        @Override public void grantSecondOrigin(int ticks, double radius) {
+            var allies = p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(radius),
+                    ally -> ally != p && ally.isAlive() && !ally.isSpectator() && sameSide(p, ally)
+                            && p.distanceToSqr(ally) <= radius * radius);
+            for (var ally : allies) {
+                var st = casters.computeIfAbsent(ally.getUUID(), ignored -> new CasterState());
+                st.originUntil = time + ticks;
+                st.originRegen = m.behavior().flt("mana_regen_bonus", .5f);
+                st.originDiscount = m.behavior().integer("mana_discount", 1);
+                Casting.fx(ally, m, "aura", ally.position(), ally.position().add(ally.getLookAngle()), ticks, 1);
+            }
+        }
+
         @Override public double netRadius() { return Casting.netRadius(m); }
         @Override public float effectiveDamage(double raw) { return Casting.effectiveDamage(p, (float) raw); }
         @Override public boolean hit(LivingEntity target, double damage) { return Casting.hit(p, m, target, (float) damage); }
@@ -1233,6 +1437,28 @@ public final class Casting {
             return true;
         }
 
+        @Override public boolean placePillarRing(int count, int size) {
+            int ticks = IceGuard.lifeTicks(size);
+            Vec3 center = p.position().add(0, IceGuard.HEIGHT, 0);
+            List<IceWallPart> parts = new ArrayList<>();
+            double radius = IceGuard.halfWidth(size);
+            for (int i = 0; i < count; i++) {
+                double angle = i * Math.PI * 2 / count;
+                Vec3 outward = new Vec3(Math.cos(angle), 0, Math.sin(angle));
+                Vec3 at = center.add(outward.scale(radius));
+                if (!p.level().noCollision(new AABB(at, at).inflate(.25, .99, .25))) {
+                    parts.forEach(IceWallPart::discard);
+                    return false;
+                }
+                parts.addAll(IceWallPart.raise(p.serverLevel(), ModRegistry.ROCK_WALL.get(),
+                        new IceGuard(at, outward, .25)));
+            }
+            if (parts.isEmpty()) return false;
+            guards.put(p, new Guard(p, m, center, flatDir(), radius, IceGuard.HEIGHT, time + ticks, 0, parts));
+            fx("guard", center, center.add(flatDir()), ticks, radius);
+            return true;
+        }
+
         @Override public void fx(String phase, Vec3 from, Vec3 to, int ticks, double size) { Casting.fx(p, m, phase, from, to, ticks, size); }
         @Override public void hint(String msg) { Casting.hint(p, msg); }
     }
@@ -1418,6 +1644,12 @@ public final class Casting {
             }
         }
         if (accepted) {
+            if (e instanceof ServerPlayer victim && e != p) {
+                rememberEnemyMove(victim, m, now(p));
+                var guard = guards.get(victim);
+                if (guard != null && m.behavior().flag("break_guard", false)
+                        && !m.behavior().flag("centered_on_caster", false)) breakGuard(p, guard);
+            }
             int burn = m.behavior().integer("burn_ticks", 0);
             if (burn > 0 && e.isAlive()) e.igniteForTicks(burn);
             int stun = m.behavior().integer("stun_ticks", 0);
@@ -1427,7 +1659,7 @@ public final class Casting {
             float dealt = !e.isDeadOrDying() && hpBefore - e.getHealth() > 0.05f ? hpBefore - e.getHealth() : finalDamage;
             hitFx(p, m, body(e), dealt, bonus, false);
             // Step 2.8: Control magics slow whatever their spells hit for half a second.
-            if (role == com.arcaneguilds.magic.kit.MagicRole.CONTROL && e.isAlive())
+            if (role == com.arcaneguilds.magic.kit.MagicRole.CONTROL && e.isAlive() && m.behavior().num("slow_fraction", 0) <= 0)
                 e.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                         net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN,
                         com.arcaneguilds.magic.kit.MagicRole.CONTROL_SLOW_TICKS, 0), p);
@@ -1749,7 +1981,8 @@ public final class Casting {
             }
             if (!done) {
                 if (step.wall != null) {
-                    clash(step.wall.guard, step.wall.at, s.owner);
+                    if (!s.move.behavior().flag("break_guard", false) || !breakGuard(s.owner, step.wall.guard))
+                        clash(step.wall.guard, step.wall.at, s.owner);
                     done = true;
                 } else if (step.blockedByBlock) {
                     if (s.domeOnEnd)
@@ -1781,6 +2014,7 @@ public final class Casting {
 
     public static void tick(MinecraftServer server) {
         for (var p : server.getPlayerList().getPlayers()) advance(p);
+        expireTimeSlows(server);
         advanceRoars(server);
         advanceShots(server);
     }
@@ -1805,6 +2039,14 @@ public final class Casting {
         if (!p.isAlive() || p.isSpectator()) {
             clear(p);
             return;
+        }
+        var caster = casters.get(p.getUUID());
+        if (caster != null) {
+            reconcileDamage(p, caster, time);
+            if (time >= caster.memoryUntil) caster.memoryUntil = 0;
+            if (time >= caster.enemyMoveUntil) caster.enemyMove = null;
+            if (time >= caster.originUntil) caster.originUntil = 0;
+            if (caster.empty()) casters.remove(p.getUUID());
         }
         TravelModes.tick(p);
         var rush = rushes.get(p.getUUID());
@@ -1962,6 +2204,18 @@ public final class Casting {
         for (Guard g : guards.values()) {
             var p = g.owner;
             if (p.level() != level || bolt.getOwner() == p) continue;
+            if (g.move.behavior().text("kind", "").equals("pillar_ring")) {
+                Vec3 from = bolt.position();
+                Vec3 to = from.add(bolt.getDeltaMovement());
+                if (g.parts.stream().anyMatch(part -> part.getBoundingBox().clip(from, to).isPresent())) {
+                    if (bolt instanceof ThrownTrident) {
+                        bolt.setDeltaMovement(bolt.getDeltaMovement().scale(-.15));
+                        bolt.hasImpulse = true;
+                    } else bolt.discard();
+                    break;
+                }
+                continue;
+            }
             Vec3 a = bolt.position().subtract(g.center), v = bolt.getDeltaMovement();
             double z = a.dot(g.normal), dz = v.dot(g.normal);
             if (z < 0 || dz >= 0 || z + dz > 0) continue;

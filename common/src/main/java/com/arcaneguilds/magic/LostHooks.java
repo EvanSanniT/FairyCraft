@@ -41,8 +41,11 @@ public final class LostHooks {
             if (source != null && source.getEntity() instanceof ServerPlayer p && entity != p) LostSources.onKill(p, entity);
             return EventResult.pass();
         });
-        EntityEvent.LIVING_HURT.register((entity, source, amount) ->
-                LostTeacher.arenaBlocks(entity, source) ? EventResult.interruptFalse() : EventResult.pass());
+        EntityEvent.LIVING_HURT.register((entity, source, amount) -> {
+            if (LostTeacher.arenaBlocks(entity, source)) return EventResult.interruptFalse();
+            if (entity instanceof ServerPlayer p && amount > 0) Casting.observeDamage(p);
+            return EventResult.pass();
+        });
         LootEvent.MODIFY_LOOT_TABLE.register((key, context, builtin) -> {
             if (!builtin) return;
             String id = String.valueOf(key);

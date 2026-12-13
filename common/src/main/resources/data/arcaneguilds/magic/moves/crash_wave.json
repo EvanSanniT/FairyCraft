@@ -1,0 +1,36 @@
+{
+  "title": "Crash Wave",
+  "school": "arcaneguilds:crash",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 0,
+  "radius": 4,
+  "max_targets": 5,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 4,
+    "centered_on_caster": true,
+    "knockback": 0.35,
+    "break_guard": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:crash_wave",
+    "seal": "script_magic",
+    "tint": "#B465E8",
+    "ring_tint": "#EDD7FF"
+  },
+  "element": "arcane",
+  "damage_type": "magic",
+  "source": {
+    "character": "Gildarts Clive",
+    "canon": false
+  }
+}

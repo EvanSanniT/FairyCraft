@@ -1,7 +1,6 @@
 {
   "path": "caster",
   "lost_magic": true,
-  "wip": true,
   "role": "control",
   "starter_moves": [
     "arcaneguilds:memory_copy",

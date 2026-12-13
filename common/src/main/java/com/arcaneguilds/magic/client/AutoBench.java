@@ -274,12 +274,17 @@ final class AutoBench {
         boolean slayerReview = "1".equals(System.getenv("FC_BENCH_SLAYER_REVIEW"));
         Predicate<MoveDef> slayers = move ->
                 move.school().endsWith("_god_slayer") || move.school().equals("arcaneguilds:ice_devil_slayer");
-        Predicate<MoveDef> catalog = move ->
-                !slayerReview || slayers.test(move);
+        boolean lostReview = "1".equals(System.getenv("FC_BENCH_OTHER_LOST_REVIEW"));
+        Predicate<MoveDef> otherLost = move -> switch (move.school()) {
+            case "arcaneguilds:crash", "arcaneguilds:memory_make", "arcaneguilds:arc_of_time",
+                    "arcaneguilds:arc_of_embodiment" -> true;
+            default -> false;
+        };
+        Predicate<MoveDef> catalog = lostReview ? otherLost : slayerReview ? slayers : move -> true;
         jobs.add(new Job("moves-side", "side", () -> LookBench.catalog(root.resolve("moves-side"), catalog)));
         jobs.add(new Job("moves-wide", "lane", () -> LookBench.catalog(root.resolve("moves-wide"), catalog)));
         jobs.add(new Job("moves-close", "hero", () -> LookBench.catalog(root.resolve("moves-close"), catalog)));
-        if (!slayerReview) {
+        if (!slayerReview && !lostReview) {
             jobs.add(new Job("moves-wave2-low", "lane", () -> {
                 LedgerEffects.setLow(true);
                 LookBench.catalog(root.resolve("moves-wave2-low"), move -> switch (move.school()) {
@@ -289,9 +294,13 @@ final class AutoBench {
                 });
             }));
         }
-        jobs.add(new Job("moves-devil-god-low", "lane", () -> {
+        if (!lostReview) jobs.add(new Job("moves-devil-god-low", "lane", () -> {
             LedgerEffects.setLow(true);
             LookBench.catalog(root.resolve("moves-devil-god-low"), slayers);
+        }));
+        if (!slayerReview) jobs.add(new Job("moves-other-lost-low", "lane", () -> {
+            LedgerEffects.setLow(true);
+            LookBench.catalog(root.resolve("moves-other-lost-low"), otherLost);
         }));
         // Last, because it clears the dummies so all five casters stand in one clear row.
         jobs.add(new Job("poses", "poses", () -> {
@@ -380,7 +389,8 @@ final class AutoBench {
                 log("gave up on " + job.name + " (no progress)");
                 LookBench.reset();
             } else log("finished " + job.name);
-            if (job.name.equals("moves-wave2-low") || job.name.equals("moves-devil-god-low")) LedgerEffects.setLow(false);
+            if (job.name.equals("moves-wave2-low") || job.name.equals("moves-devil-god-low")
+                    || job.name.equals("moves-other-lost-low")) LedgerEffects.setLow(false);
             if (job.name.equals("forms-crowd")) {
                 String report = LedgerEffects.formCostReport() + " peakLive=" + LookScenes.formPeakLive
                         + " cap=" + com.arcaneguilds.magic.client.fx.FxBudget.TOTAL;

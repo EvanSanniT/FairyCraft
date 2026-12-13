@@ -336,7 +336,8 @@ public final class LedgerEffects {
                 n.getLong("stamp"),
                 a,
                 b,
-                Math.clamp(n.getInt("ticks"), 1, phase.equals("form") || phase.equals("guard") ? 24000 : 150),
+                Math.clamp(n.getInt("ticks"), 1, phase.equals("form") || phase.equals("guard") || m.id().equals("arcaneguilds:second_origin_release")
+                        || m.id().equals("arcaneguilds:embodied_beast") ? 24000 : 150),
                 n.getDouble("size"),
                 level.getGameTime() - aged);
         if (!phase.equals("struggle") && tracks.stream().anyMatch(

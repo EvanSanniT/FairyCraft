@@ -1,0 +1,35 @@
+{
+  "title": "Flash Forward",
+  "school": "arcaneguilds:arc_of_time",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 7,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 20,
+  "radius": 2,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 20,
+    "duration_ticks": 32,
+    "fx_height": 4
+  },
+  "fx": {
+    "preset": "arcaneguilds:flash_forward",
+    "seal": "script_magic",
+    "tint": "#E8B253",
+    "ring_tint": "#FFF2AD"
+  },
+  "element": "time",
+  "damage_type": "magic",
+  "source": {
+    "character": "Ultear Milkovich",
+    "canon": true
+  }
+}

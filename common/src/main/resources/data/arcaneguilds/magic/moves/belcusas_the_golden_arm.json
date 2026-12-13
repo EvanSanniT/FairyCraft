@@ -1,0 +1,35 @@
+{
+  "title": "Belcusas the Golden Arm",
+  "school": "arcaneguilds:arc_of_embodiment",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 10,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.85,
+    "duration_ticks": 14
+  },
+  "fx": {
+    "preset": "arcaneguilds:belcusas_the_golden_arm",
+    "seal": "script_magic",
+    "tint": "#C99545",
+    "ring_tint": "#FFE09C"
+  },
+  "element": "arcane",
+  "damage_type": "magic",
+  "source": {
+    "character": "Rustyrose",
+    "canon": true
+  }
+}

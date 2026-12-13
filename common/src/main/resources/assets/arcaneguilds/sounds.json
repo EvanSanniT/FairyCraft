@@ -169,5 +169,233 @@
         "pitch": 1.15
       }
     ]
+  },
+  "crash.windup": {
+    "subtitle": "subtitles.arcaneguilds.crash.windup",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.resonate",
+        "type": "event",
+        "pitch": 0.83
+      }
+    ]
+  },
+  "crash.windup_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.stone.hit",
+        "type": "event",
+        "pitch": 0.83
+      }
+    ]
+  },
+  "crash.release": {
+    "subtitle": "subtitles.arcaneguilds.crash.release",
+    "sounds": [
+      {
+        "name": "minecraft:block.deepslate.break",
+        "type": "event",
+        "pitch": 1.22
+      }
+    ]
+  },
+  "crash.release_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.sweep",
+        "type": "event",
+        "pitch": 1.22
+      }
+    ]
+  },
+  "crash.impact": {
+    "subtitle": "subtitles.arcaneguilds.crash.impact",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 1.15
+      }
+    ]
+  },
+  "crash.impact_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.hit",
+        "type": "event",
+        "pitch": 1.15
+      }
+    ]
+  },
+  "memory_make.windup": {
+    "subtitle": "subtitles.arcaneguilds.memory_make.windup",
+    "sounds": [
+      {
+        "name": "minecraft:block.enchantment_table.use",
+        "type": "event",
+        "pitch": 1.14
+      }
+    ]
+  },
+  "memory_make.windup_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 1.14
+      }
+    ]
+  },
+  "memory_make.release": {
+    "subtitle": "subtitles.arcaneguilds.memory_make.release",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.throw",
+        "type": "event",
+        "pitch": 1.25
+      }
+    ]
+  },
+  "memory_make.release_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.allay.item_given",
+        "type": "event",
+        "pitch": 1.25
+      }
+    ]
+  },
+  "memory_make.impact": {
+    "subtitle": "subtitles.arcaneguilds.memory_make.impact",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_cluster.break",
+        "type": "event",
+        "pitch": 1.16
+      }
+    ]
+  },
+  "memory_make.impact_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.crit",
+        "type": "event",
+        "pitch": 1.16
+      }
+    ]
+  },
+  "arc_of_time.windup": {
+    "subtitle": "subtitles.arcaneguilds.arc_of_time.windup",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.chime",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "arc_of_time.windup_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.hat",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "arc_of_time.release": {
+    "subtitle": "subtitles.arcaneguilds.arc_of_time.release",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.activate",
+        "type": "event",
+        "pitch": 1.25
+      }
+    ]
+  },
+  "arc_of_time.release_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.chime",
+        "type": "event",
+        "pitch": 1.25
+      }
+    ]
+  },
+  "arc_of_time.impact": {
+    "subtitle": "subtitles.arcaneguilds.arc_of_time.impact",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_cluster.resonate",
+        "type": "event",
+        "pitch": 1.14
+      }
+    ]
+  },
+  "arc_of_time.impact_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.enchantment_table.use",
+        "type": "event",
+        "pitch": 1.14
+      }
+    ]
+  },
+  "arc_of_embodiment.windup": {
+    "subtitle": "subtitles.arcaneguilds.arc_of_embodiment.windup",
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.hit",
+        "type": "event",
+        "pitch": 0.82
+      }
+    ]
+  },
+  "arc_of_embodiment.windup_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.place",
+        "type": "event",
+        "pitch": 0.82
+      }
+    ]
+  },
+  "arc_of_embodiment.release": {
+    "subtitle": "subtitles.arcaneguilds.arc_of_embodiment.release",
+    "sounds": [
+      {
+        "name": "minecraft:block.copper.place",
+        "type": "event",
+        "pitch": 0.88
+      }
+    ]
+  },
+  "arc_of_embodiment.release_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.iron_golem.attack",
+        "type": "event",
+        "pitch": 0.88
+      }
+    ]
+  },
+  "arc_of_embodiment.impact": {
+    "subtitle": "subtitles.arcaneguilds.arc_of_embodiment.impact",
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.place",
+        "type": "event",
+        "pitch": 1.2
+      }
+    ]
+  },
+  "arc_of_embodiment.impact_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.iron_golem.hurt",
+        "type": "event",
+        "pitch": 1.2
+      }
+    ]
   }
 }

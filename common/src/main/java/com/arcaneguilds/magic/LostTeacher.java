@@ -8,11 +8,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -59,6 +61,7 @@ public class LostTeacher extends PathfinderMob {
     private UUID duelist;
     private int duelTicks;
     private MirrorDuel mirror;
+    private ServerBossEvent duelBar;
     boolean leaving;
 
     public LostTeacher(EntityType<? extends LostTeacher> type, Level level) {
@@ -164,12 +167,15 @@ public class LostTeacher extends PathfinderMob {
             return;
         }
         var p = duelist == null ? null : ((ServerLevel) level()).getServer().getPlayerList().getPlayer(duelist);
-        if (p == null || !p.isAlive() || p.level() != level() || p.distanceToSqr(this) > 40 * 40 || ++duelTicks > DUEL_TICKS) {
+        if (!isAlive() || p == null || !p.isAlive() || p.level() != level()
+                || (duelBar != null && !duelBar.getPlayers().contains(p))
+                || p.distanceToSqr(this) > 40 * 40 || ++duelTicks > DUEL_TICKS) {
             endDuel(p, false);
             return;
         }
         if (getTarget() != p) setTarget(p);
         if (mirror != null) mirror.tick(this, p);
+        updateDuelBar();
     }
 
     private net.minecraft.sounds.SoundEvent wakeSound() {
@@ -197,12 +203,49 @@ public class LostTeacher extends PathfinderMob {
         setInvulnerable(false);
         entityData.set(STATE, (byte) 2);
         DUELS.put(p.getUUID(), this);
+        duelBar = new ServerBossEvent(getDisplayName(), duelColor(), BossEvent.BossBarOverlay.NOTCHED_10);
+        updateDuelBar();
+        duelBar.addPlayer(p);
         setTarget(p);
         level().playSound(null, getX(), getY(), getZ(), wakeSound(), SoundSource.HOSTILE, 1.5f, 1f);
         return true;
     }
 
+    public ServerBossEvent duelBar() { return duelBar; }
+
+    private BossEvent.BossBarColor duelColor() {
+        if (mirror != null) {
+            return switch (mirrorPhase()) {
+                case 2 -> BossEvent.BossBarColor.BLUE;
+                case 1 -> BossEvent.BossBarColor.RED;
+                default -> BossEvent.BossBarColor.PURPLE;
+            };
+        }
+        return switch (element()) {
+            case "fire" -> BossEvent.BossBarColor.RED;
+            case "sky", "poison", "wind" -> BossEvent.BossBarColor.GREEN;
+            case "white", "light", "iron" -> BossEvent.BossBarColor.WHITE;
+            case "lightning" -> BossEvent.BossBarColor.YELLOW;
+            case "ice" -> BossEvent.BossBarColor.BLUE;
+            default -> BossEvent.BossBarColor.PURPLE;
+        };
+    }
+
+    private void updateDuelBar() {
+        if (duelBar == null) return;
+        duelBar.setName(mirrorPhase() == 2
+                ? Component.translatable("entity.arcaneguilds.teacher.ice_devil_mirror.round_two") : getDisplayName());
+        duelBar.setColor(duelColor());
+        duelBar.setProgress(getHealth() / getMaxHealth());
+    }
+
+    private void clearDuelBar() {
+        if (duelBar != null) duelBar.removeAllPlayers();
+        duelBar = null;
+    }
+
     void endDuel(ServerPlayer p, boolean won) {
+        clearDuelBar();
         if (duelist != null) DUELS.remove(duelist);
         duelist = null;
         if (mirror != null) mirror.end(this);
@@ -232,6 +275,7 @@ public class LostTeacher extends PathfinderMob {
                 mirror.becomeDevil(this, student);
                 setHealth((float) (getMaxHealth() * MirrorDuel.DEVIL_HEALTH));
                 duelTicks = 0;
+                updateDuelBar();
                 return true;
             }
             setHealth(1);
@@ -273,13 +317,14 @@ public class LostTeacher extends PathfinderMob {
         level().playSound(null, getX(), getY(), getZ(),
                 kind().equals("dragon") ? SoundEvents.ENDER_DRAGON_FLAP : SoundEvents.BEACON_DEACTIVATE,
                 SoundSource.HOSTILE, 3f, 0.8f);
-        if (duelist != null) DUELS.remove(duelist);
+        clearDuelBar();
         discard();
     }
 
     @Override
     public void remove(RemovalReason reason) {
         if (!level().isClientSide) {
+            clearDuelBar();
             LIVE.remove(this);
             if (duelist != null) DUELS.remove(duelist);
             if (!leaving && (reason == RemovalReason.KILLED || reason == RemovalReason.DISCARDED))

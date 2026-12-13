@@ -1,0 +1,36 @@
+{
+  "title": "Memory-Make: Night of Falling Stars",
+  "school": "arcaneguilds:memory_make",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "rain",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 16,
+  "radius": 3,
+  "max_targets": 5,
+  "behavior": {
+    "type": "arcaneguilds:rain",
+    "waves": 3,
+    "wave_interval_ticks": 4,
+    "reset_immunity": true,
+    "fx_height": 7
+  },
+  "fx": {
+    "preset": "arcaneguilds:night_of_falling_stars",
+    "seal": "script_magic",
+    "tint": "#B465E8",
+    "ring_tint": "#EDD7FF"
+  },
+  "element": "arcane",
+  "damage_type": "magic",
+  "source": {
+    "character": "Rufus Lore",
+    "canon": true
+  }
+}
