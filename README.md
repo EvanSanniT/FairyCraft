@@ -14,6 +14,8 @@ FairyCraft is a Fairy Tail inspired Minecraft modpack and server. Current releas
 
 The Ledger opens on first join. Browse a tab, select a school, preview its technique, or click **Try** (while unbound) to enter an isolated practice arena with a target dummy and temporary trial gear before choosing (**End Try** or `/ledger leave` returns you home). Then choose **Sign the Ledger → Confirm Binding**. Escape defers enrollment. Open it again with **K** or `/ledger`. Hold **Shift** and **scroll** to pick a move (move 1 is single target, move 2 is area or defensive; every school has one of each), then press **R** to cast it. Hold and release R for Gray’s wider shield. **V** ends a transformation or lets the ice wall go. Rebind R, V and K in Minecraft’s controls. **Motion: low** reduces embellishments and keeps the three illustrated practice beats still.
 
+Eligible Slayers equip a power-up in **K → Forms**. Press **H** to activate or release it. The power-up stays active while Mana lasts and shares a 90-second cooldown with every other H power-up.
+
 | Path | School and anime reference | Move 1: single target | Move 2: area or defensive |
 | --- | --- | --- | --- |
 | Caster | Ice-Make · Gray & Lyon | Ice-Make: Eagle launches homing ice eagles that track round slight obstacles and chill the first foe (slowed 2 s). | Ice-Make: Shield. Hold for nine ticks for the wider wall. The wall is solid: players and mobs cannot walk through it, and it stops projectiles and enemy spells (tridents bounce off). It costs Ethernano only when cast, stands until the second hit it blocks shatters it, and goes when you cast anything else or press **V**. |

@@ -101,7 +101,7 @@ Step types (keep this list small, Phase 4 reuses it): `train`, `kill_tag`, `brin
 
 ```json
 { "title": "Dragon Force", "family": "dragon", "magics": ["*dragon_slayer"],
-  "unlock": { "rank": "S", "rank_gen3": "A" }, "duration_ticks": 300,
+  "unlock": { "rank": "S", "rank_gen3": "A" }, "drain_per_sec": 9, "start_cost": 12,
   "mods": { "damage": 0.30, "speed": 0.20, "cone_range": 0.50 }, "fx": { "preset": "arcaneguilds:dragon_force", "tint": "#FF7A45" } }
 ```
 Dual modes use `"unlock": { "eat_magic": ["arcaneguilds:lightning_dragon_slayer", "arcaneguilds:lightning_god_slayer"] }` and `"mods": { "chain_lightning": 1 }`.
@@ -170,10 +170,10 @@ Calibrated against the 117 authored moves after steps 3.1 and 3.2 merged (review
 
 ### 3.7 Power-up engine
 - **Model (Evan's Codex):** GPT-6.2 Sol (Medium).
-- **Build:** `PowerUps.java` loads `powerups/*.json`; H key (`ClientEvents`, `key("powerup", 72)`); one equipped in Forms tab; shared 90 s cooldown; mods applied through the same damage/speed hooks roles use (step 2.8). Data: Dragon Force, White Drive, Shadow Drive, Demonization, God's Wrath *(original name: needs OK)*. Fire Dragon King Mode = data only, `"locked": "phase4"`.
-- **Looks:** scale overlay + aura (reuse full-form layer `PlayerFormLayer`), HUD timer reuses the form timer.
-- **Drained (Evan picked):** when a power-up ends (timeout or cancel), Slowness I and Weakness I for 100 ticks, plus a grey flicker on the HUD timer.
-- **Acceptance:** works on top of a movement form, not stackable, cooldown shared, 3rd gen gets Dragon Force at rank A, drained effects apply on end.
+- **Controls:** equip one power-up in K → Forms. H toggles it. Full transformations on V and movement forms on B can run alongside it.
+- **Sustained forms (Evan, Dec 13):** pay the JSON `start_cost` up front, then `drain_per_sec` until Mana runs out or H turns it off. Every power-up shares a 90-second cooldown that begins when it ends. H and Mana depletion apply Slowness I and Weakness I for 5 seconds.
+- **Data:** Dragon Force, White Drive, Shadow Drive, Demonization, God's Wrath (Evan approved Dec 13). Fire Dragon King Mode shows its Phase 4 lock. The kit catalog loads and syncs power-up definitions. Save schema 10 preserves the equipped slot and shared cooldown from schema 9.
+- **Looks:** a separate form track captures the player pose for scales and markings. The held-form HUD estimates remaining Mana time using combined drain, flashes grey when Drained, and shows H cooldown in the side panel.
 
 ### 3.8 Dual-element modes
 - **Model (Evan's Codex):** GPT-6.2 Sol (Medium).

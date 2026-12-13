@@ -1,0 +1,10 @@
+{
+  "title": "Dragon Force",
+  "family": "dragon",
+  "magics": ["arcaneguilds:wind", "arcaneguilds:demon"],
+  "unlock": {"rank": "D"},
+  "drain_per_sec": 9,
+  "start_cost": 8,
+  "mods": {"speed": 0.2},
+  "fx": {"preset": "arcaneguilds:dragon_force"}
+}
