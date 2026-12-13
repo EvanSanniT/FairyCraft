@@ -143,6 +143,15 @@ public final class TravelModes {
     /** Earth Slide's weight (step 2.20): knockback resistance while it grinds along. */
     public static final double EARTH_STEADY = 0.4;
 
+    /**
+     * Looks that skate on top of water instead of sinking into it (client.HoverMotion): Water Ride (step 2.20) and,
+     * Evan (Dec 13: "highspeed should run on water"), High Speed: Run, which is fast enough to run across it.
+     * Sneak to drop in and swim.
+     */
+    public static boolean skatesOnWater(String look) {
+        return "surf".equals(look) || "run".equals(look);
+    }
+
     /** How high this look hovers above the ground in blocks, or 0 when it walks. */
     public static double hover(String look) {
         return look == null ? 0 : HOVER.getOrDefault(look, 0.0);
@@ -275,8 +284,8 @@ public final class TravelModes {
         if (m.kind() == Kind.GIANT && moving && p.onGround() && time % GIANT_STRIDE_TICKS == 0) stomp(p);
         if (m.look() != null) heldEffect(p, m, time, moving);
         // Hovering is not falling: no fall damage, and no free critical hits from floating.
-        // Water Ride skates on the water and Wind Ride's air jump lifts: neither is a fall either.
-        if (hover(m.look()) > 0 || m.kind() == Kind.SURF || m.kind() == Kind.RIDE) p.resetFallDistance();
+        // Water Ride and High Speed: Run skate on the water and Wind Ride's air jump lifts: none is a fall either.
+        if (hover(m.look()) > 0 || skatesOnWater(look(d.schoolId(), m)) || m.kind() == Kind.RIDE) p.resetFallDistance();
         if (time % 10 == 0) ModNetwork.sync(p);
         // Players who come near later still see the form's look (the bird's wings, the ice floor, ...).
         if (time % 100 == 0) ModNetwork.broadcastTravel(p, look(d.schoolId(), m));
