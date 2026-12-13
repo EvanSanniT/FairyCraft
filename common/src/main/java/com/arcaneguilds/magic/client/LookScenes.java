@@ -396,6 +396,9 @@ final class LookScenes {
     private static final String[] POWER_SCHOOLS = {"fire_dragon_slayer", "white_dragon_slayer", "shadow_dragon_slayer",
             "ice_devil_slayer", "fire_god_slayer"};
 
+    /** Blocks between the bench's power-up mages: wide enough that the new auras don't overlap (Dec 13). */
+    static final double POWER_SPACING = 2.4;
+
     private static void powerUps(Vec3 origin) {
         var level = net.minecraft.client.Minecraft.getInstance().level;
         if (level == null) return;
@@ -413,7 +416,7 @@ final class LookScenes {
                             default -> "GodsWrath";
                         });
                 var player = new net.minecraft.client.player.RemotePlayer(level, profile);
-                Vec3 pos = origin.add(3.2 - i * 1.6, 0, 1.5);
+                Vec3 pos = origin.add(POWER_SPACING * (2 - i), 0, 1.5);
                 player.moveTo(pos.x, pos.y, pos.z, 180, 0);
                 player.setYHeadRot(180);
                 player.yBodyRot = player.yBodyRotO = 180;

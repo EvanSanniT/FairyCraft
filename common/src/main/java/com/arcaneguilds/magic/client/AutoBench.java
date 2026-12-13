@@ -243,6 +243,13 @@ final class AutoBench {
             LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("powerups-low"));
             LedgerEffects.resetFormCost();
         }));
+        // Dec 13 (Evan: the power-ups need a lot of work): one close look at each power-up, three-quarter view.
+        if ("1".equals(System.getenv("FC_BENCH_POWERUPS_REVIEW"))) {
+            for (int i = 0; i < 5; i++) {
+                String name = "powerups-close-" + i;
+                jobs.add(new Job(name, "powerup-close-" + i, () -> LookBench.show(LookScenes.Scene.POWERUPS, root.resolve(name))));
+            }
+        }
         // L7 forms on two stand-ins facing the camera, then from the side.
         jobs.add(new Job("forms", "forms", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms"))));
         jobs.add(new Job("forms-side", "forms-side", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms-side"))));
@@ -852,6 +859,10 @@ final class AutoBench {
                     // Over the Soul Extinctor caster's shoulder, so the HUD frame shows the scene too.
                     case "hudcam" -> tp(o.add(-1.9, 0, -1.4), o.add(-0.6, 1.5, 8));
                     case "powerups" -> tp(o.add(0, 1.35, -6.2), o.add(0, 1.02, 1.5));
+                    case "powerup-close-0", "powerup-close-1", "powerup-close-2", "powerup-close-3", "powerup-close-4" -> {
+                        double x = LookScenes.POWER_SPACING * (2 - (preset.charAt(preset.length() - 1) - '0'));
+                        yield tp(o.add(x + 1.1, .55, -1.25), o.add(x, .95, 1.5));
+                    }
                     case "forms" -> tp(o.add(.25, .1, -3.0), o.add(0, -.5, 1.5));
                     case "forms-crowd" -> tp(o.add(.25, .3, -4.2), o.add(0, -.2, 1.5));
                     case "forms-crowd-back" -> tp(o.add(.25, 1.2, 7.8), o.add(0, .3, 1.5));
