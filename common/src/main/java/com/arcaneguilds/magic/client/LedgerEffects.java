@@ -285,6 +285,7 @@ public final class LedgerEffects {
             }
             MagicFx.travel(t.move, t.owner, t.stamp, t.a.add(dir.scale(u)), dir);
         }
+        PrestigeMotes.tick(mc, now);
         MagicFx.tick(mc);
         CastFx.tick();
     }

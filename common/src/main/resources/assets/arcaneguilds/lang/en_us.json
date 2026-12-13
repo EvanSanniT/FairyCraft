@@ -6,6 +6,7 @@
   "lost.arcaneguilds.offered": "%s has been offered to you. Open the Character tab to decide.",
   "lost.arcaneguilds.awakened": "%s awakened %s!",
   "lost.arcaneguilds.card": "Lost Magic offer · %s",
+  "menu.arcaneguilds.prestige_damage": "Prestige %s: your spells deal +%s%% damage.",
   "lost.arcaneguilds.warning": "Switching restarts your magic, moves and Arsenal. You keep your level, prestige and Mana.",
   "lost.arcaneguilds.confirm": "Confirm switch",
   "lost.arcaneguilds.switch": "Switch",

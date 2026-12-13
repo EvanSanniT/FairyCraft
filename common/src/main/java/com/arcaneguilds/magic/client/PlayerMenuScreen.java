@@ -251,6 +251,8 @@ public final class PlayerMenuScreen extends Screen {
         g.drawString(font, rank.letter, left + 6 - font.width(rank.letter) / 2, top + 8, INK, false);
         String label = MageRank.formatLabel(lv, prestige) + "   " + rank.title;
         g.drawString(font, MenuLayout.fit(label, room - 16, font::width), left + 16, top + 8, INK, false);
+        // Evan (Dec 13): prestige makes spells hit harder; hovering the rank line says by how much.
+        boolean overLabel = prestige > 0 && mx >= left && mx < left + room && my >= top + 5 && my < top + 19;
         float xpFrac = Math.clamp(s.getFloat("xp_frac"), 0f, 1f);
         g.fill(left, top + 21, left + room, top + 24, 0xffc9ad7c);
         g.fill(left, top + 21, left + (int) (room * xpFrac), top + 24, rank.color);
@@ -261,6 +263,8 @@ public final class PlayerMenuScreen extends Screen {
         int statRoom = chartR > 0 ? room - (chartR * 2 + 26) : room;
         int colW = MenuLayout.statColumn(statRoom, 10, 40);
         Component tip = null;
+        if (overLabel) tip = Component.translatable("menu.arcaneguilds.prestige_damage", MageRank.prestigeRoman(prestige),
+                Math.round((MageRank.prestigeDamage(prestige) - 1) * 100));
         Stat[] all = Stat.values();
         int sy0 = top + 30;
         for (int i = 0; i < all.length; i++) {
