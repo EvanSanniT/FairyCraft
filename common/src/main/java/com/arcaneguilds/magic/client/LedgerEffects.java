@@ -134,6 +134,8 @@ public final class LedgerEffects {
             tracks.remove(i);
             break;
         }
+        if (phase.equals("powerup_start")) attachment.eruptAt = now;
+        if (entity != null) PowerUpSound.ensure(entity, def, tag.getString("school"));
         if (entity != null && phase.equals("powerup_start")) {
             SoundStacks.play(move, SoundStacks.Beat.RELEASE, entity.position());
             MagicFx.release(move, owner, now, entity.position().add(0, .6, 0), new Vec3(0, 1, 0));
@@ -252,6 +254,7 @@ public final class LedgerEffects {
                 String preset = t.attachment.preset;
                 Entity owner = mc.level.getEntity(t.owner);
                 if (owner == null) continue;
+                PowerUpSound.accent(owner, preset, t.move.school(), now);
                 if ((preset.equals("arcaneguilds:white_drive") || preset.equals("arcaneguilds:shadow_drive"))
                         && now % (low() ? 8 : 4) == 0 && owner.getDeltaMovement().horizontalDistanceSqr() > .002)
                     MagicFx.travel(t.move, t.owner, t.stamp, owner.position().add(0, .8, 0),

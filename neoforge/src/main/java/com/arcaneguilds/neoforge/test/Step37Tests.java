@@ -58,6 +58,7 @@ public class Step37Tests {
     private static long now(ServerPlayer p) { return p.server.overworld().getGameTime(); }
 
     private static void cast(ServerPlayer p, String id, LivingEntity target) {
+        PowerUps.skipEruptionForTest(p);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
         Casting.castPoolForTest(p, id);
     }
@@ -357,4 +358,33 @@ public class Step37Tests {
     }
 
     private static MagicData d(ServerPlayer p) { return data(p); }
+
+    /** Evan's pick 1 (Dec 13, round 2): the first second of a power-up is its eruption; no spells until it ends. */
+    @GameTest(template = "empty", batch = "step37_polish", timeoutTicks = 60)
+    public static void powerUpEruptsBeforeYouCanCast(GameTestHelper h) {
+        int y = 232;
+        var p = mage(h, School.FIRE_DRAGON_SLAYER, y, 1, 1, 85, 0);
+        var target = foe(h, 1, y, 4);
+        float hp = target.getHealth();
+        var fist = "arcaneguilds:fire_dragons_iron_fist";
+        h.assertTrue(PowerUps.equip(p, FORCE) && PowerUps.toggle(p), "Dragon Force starts");
+        h.assertTrue(PowerUps.transforming(p), "The power-up erupts first");
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+        Casting.castPoolForTest(p, fist);
+        h.runAfterDelay(14, () -> {
+            h.assertTrue(target.getHealth() == hp, "No spell during the eruption");
+            h.assertTrue(PowerUps.transforming(p), "Still erupting at 14 ticks");
+        });
+        h.runAfterDelay(PowerUps.ERUPT_TICKS, () -> {
+            h.assertFalse(PowerUps.transforming(p), "The eruption ends after a second");
+            p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+            Casting.castPoolForTest(p, fist);
+        });
+        h.runAfterDelay(PowerUps.ERUPT_TICKS + 14, () -> {
+            h.assertTrue(target.getHealth() < hp, "Spells work once the eruption is over");
+            PowerUps.toggle(p);
+            Casting.clear(p);
+            h.succeed();
+        });
+    }
 }

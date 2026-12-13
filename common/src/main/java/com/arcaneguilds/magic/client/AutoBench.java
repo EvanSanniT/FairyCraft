@@ -245,9 +245,17 @@ final class AutoBench {
         }));
         // Dec 13 (Evan: the power-ups need a lot of work): one close look at each power-up, three-quarter view.
         if ("1".equals(System.getenv("FC_BENCH_POWERUPS_REVIEW"))) {
+            // Round 2: the eruption at five moments of its first second, all five power-ups side by side.
+            jobs.add(new Job("powerups-erupt", "powerups", () -> {
+                LookScenes.powerErupt = true;
+                LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("powerups-erupt"));
+            }));
             for (int i = 0; i < 5; i++) {
                 String name = "powerups-close-" + i;
-                jobs.add(new Job(name, "powerup-close-" + i, () -> LookBench.show(LookScenes.Scene.POWERUPS, root.resolve(name))));
+                jobs.add(new Job(name, "powerup-close-" + i, () -> {
+                    LookScenes.powerErupt = false;
+                    LookBench.show(LookScenes.Scene.POWERUPS, root.resolve(name));
+                }));
             }
         }
         // L7 forms on two stand-ins facing the camera, then from the side.

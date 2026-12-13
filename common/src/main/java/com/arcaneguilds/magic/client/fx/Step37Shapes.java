@@ -36,6 +36,8 @@ public final class Step37Shapes {
         switch (preset) {
             case "arcaneguilds:dragon_force" -> {
                 int core = Materials.lighten(tint, .72f);
+                eruption(c, frame, erupt, tint, core, Look.CEL, low);
+                silhouette(c, frame, limbs, age, tint, .12f, false);
                 shell(c, frame, age, tint, .17f);
                 circle(c, frame, age, tint, core, 1.05, 8, low);
                 flames(c, frame, age, tint, core, low ? 8 : 16, .82, .3, Look.CEL);
@@ -46,6 +48,8 @@ public final class Step37Shapes {
                 motes(c, frame, age, core, low ? 5 : 12, false);
             }
             case "arcaneguilds:white_drive" -> {
+                eruption(c, frame, erupt, tint, WHITE, Look.LIGHT, low);
+                silhouette(c, frame, limbs, age, GOLD, .16f, false);
                 shell(c, frame, age, WHITE, .26f);
                 circle(c, frame, age, GOLD, WHITE, 1.0, 12, low);
                 rays(c, frame, age, low ? 6 : 12);
@@ -56,6 +60,8 @@ public final class Step37Shapes {
                 motes(c, frame, age, GOLD, low ? 6 : 14, true);
             }
             case "arcaneguilds:shadow_drive" -> {
+                eruption(c, frame, erupt, tint, tint, Look.SMOKE, low);
+                silhouette(c, frame, limbs, age, tint, .1f, true);
                 pool(c, frame, age, tint);
                 shell(c, frame, age, tint, .1f);
                 circle(c, frame, age, tint, Materials.lighten(tint, .4f), .95, 6, low);
@@ -65,6 +71,8 @@ public final class Step37Shapes {
                 if (limbs != null) eyes(c, frame, limbs, SHADOW_EYE, 0xFFD6F4, age);
             }
             case "arcaneguilds:demonization" -> {
+                eruption(c, frame, erupt, tint, ICE_WHITE, Look.GOD, low);
+                silhouette(c, frame, limbs, age, tint, .1f, false);
                 shell(c, frame, age, tint, .13f);
                 frost(c, frame, age, low ? 3 : 7);
                 circle(c, frame, age, tint, ICE_WHITE, 1.0, 6, low);
@@ -79,6 +87,8 @@ public final class Step37Shapes {
             }
             case "arcaneguilds:god_slayer_state" -> {
                 boolean sky = school.endsWith("sky_god_slayer"), lightning = school.endsWith("lightning_god_slayer");
+                eruption(c, frame, erupt, tint, Materials.lighten(tint, .5f), Look.GOD, low);
+                silhouette(c, frame, limbs, age, tint, .08f, true);
                 shell(c, frame, age, tint, .12f);
                 circle(c, frame, age, tint, Materials.lighten(tint, .5f), 1.1, 7, low);
                 flames(c, frame, age, tint, tint, low ? (sky || lightning ? 4 : 8) : (sky || lightning ? 8 : 16),
@@ -118,55 +128,161 @@ public final class Step37Shapes {
         glow(c, ORB, tint, alpha * .45f * breath);
     }
 
+    private static double windX, windZ, erupt = 1e9;
+
+    /**
+     * Set by the player layer before {@link #draw}: the body-frame wind (blocks a tick, +x right, +z forward, already
+     * reversed so flames trail behind) and ticks since the power-up's eruption began.
+     */
+    public static void motion(double wx, double wz, double eruptAge) {
+        double l = Math.sqrt(wx * wx + wz * wz), cap = .35;
+        windX = l > cap ? wx * cap / l : wx;
+        windZ = l > cap ? wz * cap / l : wz;
+        erupt = eruptAge;
+    }
+
     /**
      * The aura's flames: each tongue is born on the body, swells as it climbs and leans back off it, then thins
-     * out; they are staggered so the aura never pulses as one. CEL and LIGHT are bright outlined flames with a
-     * hot core (LIGHT without ink, so it reads as light); SMOKE and GOD are black, with the tint on the edge and
-     * a thin glowing core (Shadow Drive's smoke, God Slayer black fire).
+     * out; they are staggered so the aura never pulses as one. Round 2 (Evan, Dec 13): each flame is two bending
+     * pieces that flicker in length and sway, and they stream back against the way the mage moves (pick 2).
+     * CEL and LIGHT are bright flames with a hot core (LIGHT without ink, so it reads as light); SMOKE and GOD are
+     * black, with the tint on the edge and a thin glowing core (Shadow Drive's smoke, God Slayer black fire).
      */
     private static void flames(FxCanvas c, Frame f, double age, int tint, int core, int n, double size,
                                double width, Look look) {
+        double bend = 6;
         for (int i = 0; i < n; i++) {
             double[] e = EMIT[i % EMIT.length];
             double seed = MoveShapes.hash(i, 11), period = 13 + 9 * MoveShapes.hash(i, 12);
             double t = frac(age / period + seed);
             double ox = e[0], oz = e[2], ol = Math.max(.05, Math.sqrt(ox * ox + oz * oz));
-            double sway = .09 * Math.sin(age * .23 + i * 1.7);
-            double x = e[0] + ox / ol * .1 * t + sway * t + (MoveShapes.hash(i, 13) - .5) * .08;
+            double sway = .1 * Math.sin(age * .23 + i * 1.7) + .05 * Math.sin(age * .71 + i * 2.9);
+            double x = e[0] + ox / ol * .1 * t + sway * t + (MoveShapes.hash(i, 13) - .5) * .08 + windX * 1.5 * t;
             double y = e[1] + .55 * t;
-            double z = e[2] + oz / ol * .1 * t - .12 * t;
-            f.at(x, y, z, A);
-            f.dir(ox / ol * .32 + sway, 1, oz / ol * .32 - .22, DIR);
+            double z = e[2] + oz / ol * .1 * t - .12 * t + windZ * 1.5 * t;
             double life = Math.sin(Math.PI * t);
-            double len = size * (.45 + .75 * MoveShapes.hash(i, 14)) * (.3 + .7 * life);
+            double flicker = .8 + .2 * Math.sin(age * 1.9 + i * 2.7) + .1 * Math.sin(age * 3.1 + i);
+            double len = size * (.45 + .75 * MoveShapes.hash(i, 14)) * (.3 + .7 * life) * flicker;
             double w = width * (1.1 - .7 * t);
             float alpha = (float) Math.min(1, life * 1.6);
-            POSE.origin(A[0], A[1], A[2]).aim(DIR[0], DIR[1], DIR[2]).roll(i * 1.3 + age * .05).scale(w, w, len);
-            switch (look) {
-                case CEL -> {
-                    MeshFx.body(TONGUE, POSE, FLAME.tile(), Materials.argb(alpha, i % 3 == 0 ? core : tint),
-                            Materials.argb(alpha, Materials.darken(tint, .55f)), c.light(),
-                            alpha > .97f ? c.solid() : c.translucent());
-                    MeshFx.outline(TONGUE, POSE, MeshFx.outlineWidth(.022f, POSE), Materials.argb(alpha, INK & 0xFFFFFF), c.ink());
-                    POSE.scale(w * .45, w * .45, len * .7);
-                    glow(c, TONGUE, core, alpha * .8f);
-                }
-                case LIGHT -> {
-                    glow(c, TONGUE, tint, alpha * .7f);
-                    POSE.scale(w * .45, w * .45, len * .8);
-                    glow(c, TONGUE, core, alpha * .9f);
-                }
-                case SMOKE, GOD -> {
-                    MeshFx.body(TONGUE, POSE, Materials.DEMON.tile(), Materials.argb(alpha, INK),
-                            Materials.argb(alpha, 0x09070C), c.light(), alpha > .97f ? c.solid() : c.translucent());
-                    MeshFx.outline(TONGUE, POSE, MeshFx.outlineWidth(look == Look.GOD ? .03f : .02f, POSE),
-                            Materials.argb(alpha * .9f, tint), c.ink());
-                    if (look == Look.GOD) {
-                        POSE.scale(w * .3, w * .3, len * .75);
-                        glow(c, TONGUE, core, alpha * .75f);
-                    }
+            // The base piece, leaning out and back from the body.
+            f.at(x, y, z, A);
+            double bx = ox / ol * .32 + sway + windX * bend, bz = oz / ol * .32 - .22 + windZ * bend;
+            f.dir(bx, 1, bz, DIR);
+            tongue(c, look, A, DIR, w, len * .62, i * 1.3 + age * .05, tint, core, alpha, i % 3 == 0);
+            // The tip, starting part way up the base and bending further with the wind and the sway.
+            double dl = Math.sqrt(bx * bx + 1 + bz * bz), up = len * .45 / dl;
+            f.at(x + bx * up, y + up, z + bz * up, B);
+            double tx = bx + sway * 2.2 + windX * bend * .8, tz = bz + .1 * Math.cos(age * .37 + i) + windZ * bend * .8;
+            f.dir(tx, 1, tz, DIR);
+            tongue(c, look, B, DIR, w * .62, len * .55, i * 2.1 - age * .07, tint, core, alpha * .95f, i % 3 == 1);
+        }
+    }
+
+    /** One flame piece in the given look, at {@code at} pointing along {@code dir}. */
+    private static void tongue(FxCanvas c, Look look, double[] at, double[] dir, double w, double len, double roll,
+                               int tint, int core, float alpha, boolean hot) {
+        if (len < .02 || alpha <= .01f) return;
+        POSE.origin(at[0], at[1], at[2]).aim(dir[0], dir[1], dir[2]).roll(roll).scale(w, w, len);
+        switch (look) {
+            case CEL -> {
+                MeshFx.body(TONGUE, POSE, FLAME.tile(), Materials.argb(alpha, hot ? core : tint),
+                        Materials.argb(alpha, Materials.darken(tint, .55f)), c.light(),
+                        alpha > .97f ? c.solid() : c.translucent());
+                MeshFx.outline(TONGUE, POSE, MeshFx.outlineWidth(.022f, POSE), Materials.argb(alpha, INK), c.ink());
+                POSE.scale(w * .45, w * .45, len * .7);
+                glow(c, TONGUE, core, alpha * .8f);
+            }
+            case LIGHT -> {
+                glow(c, TONGUE, tint, alpha * .7f);
+                POSE.scale(w * .45, w * .45, len * .8);
+                glow(c, TONGUE, core, alpha * .9f);
+            }
+            case SMOKE, GOD -> {
+                MeshFx.body(TONGUE, POSE, Materials.DEMON.tile(), Materials.argb(alpha, INK),
+                        Materials.argb(alpha, 0x09070C), c.light(), alpha > .97f ? c.solid() : c.translucent());
+                MeshFx.outline(TONGUE, POSE, MeshFx.outlineWidth(look == Look.GOD ? .03f : .02f, POSE),
+                        Materials.argb(alpha * .9f, tint), c.ink());
+                if (look == Look.GOD) {
+                    POSE.scale(w * .3, w * .3, len * .75);
+                    glow(c, TONGUE, core, alpha * .75f);
                 }
             }
+        }
+    }
+
+    /**
+     * Round 2 (Evan, Dec 13: "they can still look better"): an aura that hugs the body. Every body part (head,
+     * torso, arms, legs) gets a slightly bigger glowing box round it with a crisp coloured rim, flickering, so the
+     * mage's whole silhouette burns in the power-up's colour.
+     */
+    private static void silhouette(FxCanvas c, Frame f, float[] limbs, double age, int tint, float glowAlpha,
+                                   boolean dark) {
+        if (limbs == null) return;
+        float flick = (float) (.85 + .15 * Math.sin(age * .9) * Math.sin(age * .37));
+        double k = 1.18 + .03 * Math.sin(age * .3);
+        // Head.
+        limb(f, limbs, MoveShapes.HEAD, 0, -4, 0, A);
+        limb(f, limbs, MoveShapes.HEAD, 0, -4, -4, B);
+        partBox(c, A, B[0] - A[0], B[1] - A[1], B[2] - A[2], .47 * k, .47 * k, .47 * k, tint, glowAlpha * flick, dark);
+        // Arms, along their length.
+        for (int arm = 0; arm < 2; arm++) {
+            int part = arm == 0 ? MoveShapes.RIGHT_ARM : MoveShapes.LEFT_ARM;
+            double cx = arm == 0 ? -1 : 1;
+            limb(f, limbs, part, cx, -2, 0, A);
+            limb(f, limbs, part, cx, 10, 0, B);
+            double mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, mz = (A[2] + B[2]) / 2;
+            double[] mid = {mx, my, mz};
+            partBox(c, mid, B[0] - A[0], B[1] - A[1], B[2] - A[2], .23 * k, .23 * k, .7 * k, tint, glowAlpha * flick, dark);
+        }
+        // Torso and legs follow the body frame.
+        f.at(0, 1.13, 0, A);
+        f.dir(0, 0, 1, DIR);
+        partBox(c, A, DIR[0], DIR[1], DIR[2], .47 * k, .7 * k, .24 * k, tint, glowAlpha * flick, dark);
+        for (int side = -1; side <= 1; side += 2) {
+            f.at(side * .117, .37, 0, A);
+            partBox(c, A, DIR[0], DIR[1], DIR[2], .23 * k, .72 * k, .23 * k, tint, glowAlpha * flick, dark);
+        }
+    }
+
+    /** A box at {@code at} facing {@code dir} (its z axis), sized x by y by z: faint glow inside, coloured rim. */
+    private static void partBox(FxCanvas c, double[] at, double dx, double dy, double dz, double sx, double sy,
+                                double sz, int tint, float alpha, boolean dark) {
+        POSE.origin(at[0], at[1], at[2]).aim(dx, dy, dz).scale(sx, sy, sz);
+        if (!dark) glow(c, BAR, tint, alpha);
+        MeshFx.outline(BAR, POSE, MeshFx.outlineWidth(.035f, POSE), Materials.argb(Math.min(1f, alpha * 4.5f), tint),
+                c.ink());
+    }
+
+    /**
+     * Pick 1 (Evan, Dec 13): the eruption, the first second of a power-up. A column of the power-up's flames shoots
+     * up round the mage, a flash fills the body, and two shockwaves race out along the ground, then it all settles
+     * into the held aura. The server holds spells back until it ends (PowerUps.ERUPT_TICKS).
+     */
+    private static void eruption(FxCanvas c, Frame f, double e, int tint, int core, Look look, boolean low) {
+        if (e < 0 || e > 32) return;
+        double rise = 1 - Math.pow(1 - Math.min(1, e / 6), 3);
+        float fade = (float) (e < 18 ? 1 : 1 - (e - 18) / 14);
+        int n = low ? 8 : 16;
+        for (int i = 0; i < n; i++) {
+            double a = TAU * i / n + e * .08, r = .35 + .25 * MoveShapes.hash(i, 91) + .12 * Math.sin(e * .5 + i);
+            f.at(Math.cos(a) * r, 0, Math.sin(a) * r, A);
+            f.dir(Math.cos(a) * .12, 1, Math.sin(a) * .12, DIR);
+            double len = (2.2 + 1.4 * MoveShapes.hash(i, 92)) * rise * (.85 + .15 * Math.sin(e * 2.3 + i));
+            tongue(c, look, A, DIR, .34, len, a + e * .2, tint, core, fade, i % 2 == 0);
+        }
+        // The flash through the body.
+        f.at(0, 1.1, 0, A);
+        POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.7 + e * .06, 1.2 + e * .05, .6 + e * .06);
+        glow(c, ORB, core, (float) Math.max(0, .7 * (1 - e / 10)));
+        // Two shockwaves along the ground.
+        f.dir(0, 1, 0, DIR);
+        for (int k = 0; k < 2; k++) {
+            double w = e - k * 4;
+            if (w < 0 || w > 16) continue;
+            f.at(0, .05, 0, A);
+            POSE.origin(A[0], A[1], A[2]).aim(DIR[0], DIR[1], DIR[2]).scale(.6 + 3.6 * w / 16);
+            glow(c, RING, k == 0 ? tint : core, (float) (1 - w / 16));
         }
     }
 
@@ -357,25 +473,35 @@ public final class Step37Shapes {
         return v - Math.floor(v);
     }
 
+    /**
+     * Dragon Force's scales, round 2 (Evan, Dec 13): small overlapping scales in two rows down the outside of each
+     * forearm and a short trail up each cheek, dark metal with a glowing rim in the element's colour (the first
+     * pass's big plates read as armour).
+     */
     private static void scales(FxCanvas c, Frame frame, float[] limbs, int tint) {
+        int metal = Materials.darken(tint, .45f);
         for (int side = -1; side <= 1; side += 2) {
             int arm = side < 0 ? MoveShapes.LEFT_ARM : MoveShapes.RIGHT_ARM;
-            MoveShapes.limbPoint(limbs, arm, 0, 1, -2.8, A);
-            MoveShapes.limbPoint(limbs, arm, 0, 9, -2.8, B);
-            for (int n = 0; n < 5; n++) {
-                double t = n / 5.0;
-                frame.at(A[0] + (B[0] - A[0]) * t + side * (.02 + .02 * (n % 2)),
-                        A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t, DIR);
-                POSE.origin(DIR[0], DIR[1], DIR[2]).axes(frame.r, frame.u, frame.f)
-                        .roll(side * .23).scale(.112, .12, .046);
-                solid(c, PLATE, Materials.IRON, tint, .95f);
-                glow(c, PLATE, tint, .23f);
+            double outside = side < 0 ? 3.05 : -3.05;
+            for (int row = 0; row < 5; row++) {
+                for (int col = 0; col < 2; col++) {
+                    double y = 3.2 + row * 1.35 + col * .6, zz = col == 0 ? -.9 : .9;
+                    limb(frame, limbs, arm, outside, y, zz, A);
+                    limb(frame, limbs, arm, outside * 1.6, y + 1, zz, B);
+                    POSE.origin(A[0], A[1], A[2]).aim(B[0] - A[0], B[1] - A[1], B[2] - A[2]).roll(side * .4)
+                            .scale(.06, .065, .022);
+                    solid(c, PLATE, Materials.IRON, metal, 1f);
+                    POSE.scale(.075, .08, .01);
+                    glow(c, PLATE, tint, .5f);
+                }
             }
-            for (int n = 0; n < 3; n++) {
-                limb(frame, limbs, MoveShapes.HEAD, side * (2.9 + .27 * n), -5.3 + n * 1.35, -4.7, A);
-                POSE.origin(A[0], A[1], A[2]).axes(frame.r, frame.u, frame.f).roll(side * .3).scale(.068, .077, .031);
-                solid(c, PLATE, Materials.IRON, tint, 1f);
-                glow(c, PLATE, tint, .34f);
+            for (int n = 0; n < 4; n++) {
+                limb(frame, limbs, MoveShapes.HEAD, side * (3.1 - .12 * n), -1.4 - n * .95, -4.2, A);
+                POSE.origin(A[0], A[1], A[2]).axes(frame.r, frame.u, frame.f).roll(side * .35)
+                        .scale(.04 - .004 * n, .045 - .004 * n, .016);
+                solid(c, PLATE, Materials.IRON, metal, 1f);
+                POSE.scale(.05 - .004 * n, .055 - .004 * n, .008);
+                glow(c, PLATE, tint, .55f);
             }
         }
     }

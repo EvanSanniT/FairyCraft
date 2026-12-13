@@ -54,6 +54,14 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         if (attachment.powerUp) {
             capturePart(attachment.limbs, MoveShapes.LEFT_ARM, model.leftArm);
             capturePart(attachment.limbs, MoveShapes.RIGHT_ARM, model.rightArm);
+            // Evan's pick 2 (Dec 13): the aura's flames bend back against the way the mage moves. Body frame:
+            // +x is the mage's right, +z forward.
+            // Position change, not delta movement: other players' velocity isn't synced to this client.
+            double vx = player.getX() - player.xo, vz = player.getZ() - player.zo;
+            double yaw = Math.toRadians(player.yBodyRot);
+            double forward = -vx * Math.sin(yaw) + vz * Math.cos(yaw), right = -vx * Math.cos(yaw) - vz * Math.sin(yaw);
+            attachment.windX += (-right - attachment.windX) * .25;
+            attachment.windZ += (-forward - attachment.windZ) * .25;
         }
         capturePart(attachment.limbs, MoveShapes.HEAD, model.head);
         copyFrame(stack, attachment.root);
@@ -113,6 +121,9 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         final PoseStack.Pose root = new PoseStack().last(), torso = new PoseStack().last();
         final float[] limbs = new float[MoveShapes.LIMB_FLOATS];
         long frameSeen = -1;
+        /** Power-ups: the smoothed body-frame wind the flames bend with, and when the last eruption began. */
+        double windX, windZ;
+        long eruptAt = Long.MIN_VALUE / 4;
         boolean left, flying;
 
         /** Step 2.18: an attachment drawn by its own look id (Animal Soul: Bird's wings). */
@@ -156,6 +167,9 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         void draw(FxCanvas canvas, double age) {
             canvas.pose(root);
             if (powerUp) {
+                var level = net.minecraft.client.Minecraft.getInstance().level;
+                double erupt = level == null ? 1e9 : level.getGameTime() - eruptAt;
+                com.arcaneguilds.magic.client.fx.Step37Shapes.motion(windX, windZ, erupt);
                 com.arcaneguilds.magic.client.fx.Step37Shapes.draw(canvas, LOCAL, limbs, preset, move.school(), age,
                         move.fx().resolvedTint((long) age, MagicFx.school(move).primary), LedgerEffects.low());
                 return;

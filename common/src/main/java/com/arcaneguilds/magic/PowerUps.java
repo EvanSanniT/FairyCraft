@@ -26,7 +26,12 @@ public final class PowerUps {
     private static final int WATCH_TICKS = 20;
     private static final net.minecraft.resources.ResourceLocation SPEED = ArcaneGuilds.id("powerup_speed");
 
-    private record Held(String id, School school, PowerUpDef def) {}
+    private record Held(String id, School school, PowerUpDef def, long since) {}
+    /**
+     * Evan's pick 1 (Dec 13, round 2): powering up is a moment. For this long after a power-up starts the aura
+     * erupts round the mage (everyone sees it) and they can't cast yet.
+     */
+    public static final int ERUPT_TICKS = 20;
     private static final Map<ServerPlayer, Held> HELD = new WeakHashMap<>();
     private static final Map<ServerPlayer, Long> DRAINED_UNTIL = new WeakHashMap<>();
     /** Players whose power-up's first landing spell has not burst yet (Evan's pick 5, Dec 13). */
@@ -51,6 +56,18 @@ public final class PowerUps {
         var held = HELD.get(p);
         return held != null && p.isAlive() && !p.isSpectator()
                 && PlayerStore.INSTANCE.magic(p).school == held.school();
+    }
+
+    /** True while the power-up that just started is still erupting: no casting yet (pick 1). */
+    public static boolean transforming(ServerPlayer p) {
+        var held = HELD.get(p);
+        return held != null && active(p) && now(p) < held.since() + ERUPT_TICKS;
+    }
+
+    /** GameTests: skip the eruption so a spell can be cast at once. */
+    public static void skipEruptionForTest(ServerPlayer p) {
+        var held = HELD.get(p);
+        if (held != null) HELD.put(p, new Held(held.id(), held.school(), held.def(), held.since() - ERUPT_TICKS));
     }
 
     static PowerUpDef.Mods mods(ServerPlayer p) {
@@ -125,7 +142,7 @@ public final class PowerUps {
     }
 
     private static void begin(ServerPlayer p, String id, MagicData d, PowerUpDef def) {
-        var held = new Held(id, d.school, def);
+        var held = new Held(id, d.school, def, now(p));
         HELD.put(p, held);
         var speed = p.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null && def.mods().speed() > 0) {
@@ -243,6 +260,8 @@ public final class PowerUps {
         tag.putLong("powerup_ready", data.lost().powerupReady());
         tag.putInt("slayer_generation", data.lost().generation());
         tag.putLong("powerup_drained", DRAINED_UNTIL.getOrDefault(p, 0L));
+        // Pick 4 (Dec 13, round 2): the Forms tab shows when the daily feast is back.
+        tag.putLong("powerup_feast", data.lost().feastReady());
         if (held != null && active(p)) {
             tag.putString("powerup_active", held.id());
             tag.putFloat("powerup_drain", held.def().drainPerSec());
