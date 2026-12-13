@@ -1,0 +1,67 @@
+package com.arcaneguilds.magic.client;
+
+import com.arcaneguilds.magic.kit.MoveDef;
+import com.arcaneguilds.magic.kit.MoveRole;
+import com.arcaneguilds.magic.kit.MoveShape;
+import com.arcaneguilds.magic.kit.PowerUpDef;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Shared visual metadata for the Forms cards, HUD and form tracks. */
+final class PowerUpVisuals {
+    private PowerUpVisuals() {}
+
+    static int tint(PowerUpDef def, String school) {
+        int edge = switch (school) {
+            case "arcaneguilds:fire_god_slayer" -> 0xF3486B;
+            case "arcaneguilds:lightning_god_slayer" -> 0xBB86F3;
+            case "arcaneguilds:sky_god_slayer" -> 0x7CE6D0;
+            default -> MagicFx.school(school).primary;
+        };
+        return def.fx().tintOr(edge);
+    }
+
+    static ItemStack icon(PowerUpDef def) {
+        return new ItemStack(switch (def.fx().preset()) {
+            case "arcaneguilds:dragon_force" -> Items.PRISMARINE_SHARD;
+            case "arcaneguilds:white_drive" -> Items.NETHER_QUARTZ_ORE;
+            case "arcaneguilds:shadow_drive" -> Items.ECHO_SHARD;
+            case "arcaneguilds:demonization" -> Items.PACKED_ICE;
+            case "arcaneguilds:god_slayer_state" -> Items.BLAZE_POWDER;
+            case "arcaneguilds:fire_dragon_king_mode" -> Items.MAGMA_CREAM;
+            default -> Items.AMETHYST_SHARD;
+        });
+    }
+
+    static Component title(String id, PowerUpDef def) {
+        return Component.translatableWithFallback("powerup." + id.replace(':', '.'), def.title());
+    }
+
+    static MoveDef carrier(String id, String school, PowerUpDef def) {
+        return new MoveDef(id, school, 0, MoveRole.DEFENSIVE, MoveShape.ARMOR, false,
+                0, 0, 0, 0, 0, 0, 1, List.of(), null, def.title(),
+                new MoveDef.Fx(def.fx().preset(), null, tint(def, school), null, false, null));
+    }
+
+    static List<Component> effects(PowerUpDef def) {
+        var mods = def.mods();
+        var list = new ArrayList<Component>();
+        add(list, "damage", mods.damage());
+        add(list, "speed", mods.speed());
+        add(list, "roar_range", mods.roarRange());
+        add(list, "demon_damage", mods.demonDamage());
+        add(list, "ice_slow", mods.iceSlow());
+        add(list, "defense_pierce", mods.defensePierce());
+        if (mods.damageTaken() != 0) list.add(Component.translatable("powerup.arcaneguilds.mod.damage_taken",
+                Math.round(mods.damageTaken() * 100)));
+        return list;
+    }
+
+    private static void add(List<Component> list, String key, float value) {
+        if (value > 0) list.add(Component.translatable("powerup.arcaneguilds.mod." + key, Math.round(value * 100)));
+    }
+}

@@ -231,6 +231,12 @@ final class AutoBench {
             LookBench.show(LookScenes.Scene.HERO, root.resolve("rain"));
         }));
         // L7 forms on two stand-ins facing the camera, then from the side.
+        jobs.add(new Job("powerups", "powerups", () ->
+                LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("powerups"))));
+        jobs.add(new Job("powerups-low", "powerups", () -> {
+            LedgerEffects.setLow(true);
+            LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("powerups-low"));
+        }));
         jobs.add(new Job("forms", "forms", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms"))));
         jobs.add(new Job("forms-side", "forms-side", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms-side"))));
         // The same forms with reduced motion on: every shape stays, particles drop to about a third.
@@ -281,27 +287,30 @@ final class AutoBench {
             default -> false;
         };
         Predicate<MoveDef> catalog = lostReview ? otherLost : slayerReview ? slayers : move -> true;
-        jobs.add(new Job("moves-side", "side", () -> LookBench.catalog(root.resolve("moves-side"), catalog)));
-        jobs.add(new Job("moves-wide", "lane", () -> LookBench.catalog(root.resolve("moves-wide"), catalog)));
-        jobs.add(new Job("moves-close", "hero", () -> LookBench.catalog(root.resolve("moves-close"), catalog)));
-        if (!slayerReview && !lostReview) {
-            jobs.add(new Job("moves-wave2-low", "lane", () -> {
+        boolean powerReview = "1".equals(System.getenv("FC_BENCH_POWERUPS_REVIEW"));
+        if (!powerReview) {
+            jobs.add(new Job("moves-side", "side", () -> LookBench.catalog(root.resolve("moves-side"), catalog)));
+            jobs.add(new Job("moves-wide", "lane", () -> LookBench.catalog(root.resolve("moves-wide"), catalog)));
+            jobs.add(new Job("moves-close", "hero", () -> LookBench.catalog(root.resolve("moves-close"), catalog)));
+            if (!slayerReview && !lostReview) {
+                jobs.add(new Job("moves-wave2-low", "lane", () -> {
+                    LedgerEffects.setLow(true);
+                    LookBench.catalog(root.resolve("moves-wave2-low"), move -> switch (move.school()) {
+                        case "arcaneguilds:white_dragon_slayer", "arcaneguilds:shadow_dragon_slayer",
+                                "arcaneguilds:poison_dragon_slayer" -> true;
+                        default -> false;
+                    });
+                }));
+            }
+            if (!lostReview) jobs.add(new Job("moves-devil-god-low", "lane", () -> {
                 LedgerEffects.setLow(true);
-                LookBench.catalog(root.resolve("moves-wave2-low"), move -> switch (move.school()) {
-                    case "arcaneguilds:white_dragon_slayer", "arcaneguilds:shadow_dragon_slayer",
-                            "arcaneguilds:poison_dragon_slayer" -> true;
-                    default -> false;
-                });
+                LookBench.catalog(root.resolve("moves-devil-god-low"), slayers);
+            }));
+            if (!slayerReview) jobs.add(new Job("moves-other-lost-low", "lane", () -> {
+                LedgerEffects.setLow(true);
+                LookBench.catalog(root.resolve("moves-other-lost-low"), otherLost);
             }));
         }
-        if (!lostReview) jobs.add(new Job("moves-devil-god-low", "lane", () -> {
-            LedgerEffects.setLow(true);
-            LookBench.catalog(root.resolve("moves-devil-god-low"), slayers);
-        }));
-        if (!slayerReview) jobs.add(new Job("moves-other-lost-low", "lane", () -> {
-            LedgerEffects.setLow(true);
-            LookBench.catalog(root.resolve("moves-other-lost-low"), otherLost);
-        }));
         // Last, because it clears the dummies so all five casters stand in one clear row.
         jobs.add(new Job("poses", "poses", () -> {
             server(Minecraft.getInstance(), "kill @e[type=minecraft:armor_stand]");
@@ -390,7 +399,7 @@ final class AutoBench {
                 LookBench.reset();
             } else log("finished " + job.name);
             if (job.name.equals("moves-wave2-low") || job.name.equals("moves-devil-god-low")
-                    || job.name.equals("moves-other-lost-low")) LedgerEffects.setLow(false);
+                    || job.name.equals("moves-other-lost-low") || job.name.equals("powerups-low")) LedgerEffects.setLow(false);
             if (job.name.equals("forms-crowd")) {
                 String report = LedgerEffects.formCostReport() + " peakLive=" + LookScenes.formPeakLive
                         + " cap=" + com.arcaneguilds.magic.client.fx.FxBudget.TOTAL;
@@ -813,6 +822,7 @@ final class AutoBench {
                     case "herocam" -> tp(o.add(8.5, 3.2, -1.5), o.add(0, 1.2, 5.5));
                     // Over the Soul Extinctor caster's shoulder, so the HUD frame shows the scene too.
                     case "hudcam" -> tp(o.add(-1.9, 0, -1.4), o.add(-0.6, 1.5, 8));
+                    case "powerups" -> tp(o.add(0, 1.35, -6.2), o.add(0, 1.02, 1.5));
                     case "forms" -> tp(o.add(.25, .1, -3.0), o.add(0, -.5, 1.5));
                     case "forms-crowd" -> tp(o.add(.25, .3, -4.2), o.add(0, -.2, 1.5));
                     case "forms-crowd-back" -> tp(o.add(.25, 1.2, 7.8), o.add(0, .3, 1.5));

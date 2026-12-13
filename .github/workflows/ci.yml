@@ -105,6 +105,7 @@ jobs:
           MESA_GL_VERSION_OVERRIDE: '4.5'
           FC_BENCH_SLAYER_REVIEW: ${{ (github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers') && '1' || '0' }}
           FC_BENCH_OTHER_LOST_REVIEW: ${{ (github.ref_name == 'magic/step-3.6-other-lost-magic' || github.head_ref == 'magic/step-3.6-other-lost-magic') && '1' || '0' }}
+          FC_BENCH_POWERUPS_REVIEW: ${{ (github.ref_name == 'magic/step-3.7-power-ups' || github.head_ref == 'magic/step-3.7-power-ups') && '1' || '0' }}
         run: |
           loader=${{ matrix.loader }}
           timeout 35m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ":$loader:runBenchClient" --no-daemon || {
@@ -215,8 +216,23 @@ jobs:
             echo
             echo "=====END $view-$beat====="
           done
+      - name: Power-up day, night and reduced-effects screenshots
+        if: ${{ github.ref_name == 'magic/step-3.7-power-ups' || github.head_ref == 'magic/step-3.7-power-ups' }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          for dir in powerups powerups-low; do
+            test "$(find "$dir" -name '*.png' | wc -l)" -eq 10
+            for beat in day-release night-impact; do
+              name="$dir-$beat"
+              convert "$dir/powerups-$beat.png" -resize 1100x -quality 85 "$RUNNER_TEMP/$name.jpg"
+              echo "=====FCIMG $name====="
+              base64 -w0 "$RUNNER_TEMP/$name.jpg"
+              echo
+              echo "=====END $name====="
+            done
+          done
       - name: Contact sheets in the log (for agents that cannot download artifacts)
-        if: ${{ always() && !(github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2' || github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers' || github.ref_name == 'magic/step-3.6-other-lost-magic' || github.head_ref == 'magic/step-3.6-other-lost-magic') }}
+        if: ${{ always() && !(github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2' || github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers' || github.ref_name == 'magic/step-3.6-other-lost-magic' || github.head_ref == 'magic/step-3.6-other-lost-magic' || github.ref_name == 'magic/step-3.7-power-ups' || github.head_ref == 'magic/step-3.7-power-ups') }}
         run: |
           cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto 2>/dev/null || exit 0
           sheet() { # name, files...

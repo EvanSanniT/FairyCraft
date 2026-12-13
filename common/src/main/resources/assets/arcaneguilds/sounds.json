@@ -397,5 +397,195 @@
         "pitch": 1.2
       }
     ]
+  },
+  "dragon_force.start": {
+    "subtitle": "subtitles.arcaneguilds.dragon_force.start",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ender_dragon.growl",
+        "type": "event",
+        "pitch": 0.86
+      }
+    ]
+  },
+  "dragon_force.start_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.activate",
+        "type": "event",
+        "pitch": 0.86
+      }
+    ]
+  },
+  "dragon_force.end": {
+    "subtitle": "subtitles.arcaneguilds.dragon_force.end",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.deactivate",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "dragon_force.end_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "white_drive.start": {
+    "subtitle": "subtitles.arcaneguilds.white_drive.start",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_cluster.chime",
+        "type": "event",
+        "pitch": 1.3
+      }
+    ]
+  },
+  "white_drive.start_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.activate",
+        "type": "event",
+        "pitch": 1.3
+      }
+    ]
+  },
+  "white_drive.end": {
+    "subtitle": "subtitles.arcaneguilds.white_drive.end",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 1.25
+      }
+    ]
+  },
+  "white_drive.end_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.deactivate",
+        "type": "event",
+        "pitch": 1.25
+      }
+    ]
+  },
+  "shadow_drive.start": {
+    "subtitle": "subtitles.arcaneguilds.shadow_drive.start",
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.sonic_charge",
+        "type": "event",
+        "pitch": 1.12
+      }
+    ]
+  },
+  "shadow_drive.start_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.sculk.charge",
+        "type": "event",
+        "pitch": 1.12
+      }
+    ]
+  },
+  "shadow_drive.end": {
+    "subtitle": "subtitles.arcaneguilds.shadow_drive.end",
+    "sounds": [
+      {
+        "name": "minecraft:block.sculk_sensor.stop_clicking",
+        "type": "event",
+        "pitch": 0.87
+      }
+    ]
+  },
+  "shadow_drive.end_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.deactivate",
+        "type": "event",
+        "pitch": 0.87
+      }
+    ]
+  },
+  "demonization.start": {
+    "subtitle": "subtitles.arcaneguilds.demonization.start",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.94
+      }
+    ]
+  },
+  "demonization.start_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.resonate",
+        "type": "event",
+        "pitch": 0.94
+      }
+    ]
+  },
+  "demonization.end": {
+    "subtitle": "subtitles.arcaneguilds.demonization.end",
+    "sounds": [
+      {
+        "name": "minecraft:block.powder_snow.break",
+        "type": "event",
+        "pitch": 0.83
+      }
+    ]
+  },
+  "demonization.end_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.hit",
+        "type": "event",
+        "pitch": 0.83
+      }
+    ]
+  },
+  "god_slayer_state.start": {
+    "subtitle": "subtitles.arcaneguilds.god_slayer_state.start",
+    "sounds": [
+      {
+        "name": "minecraft:entity.blaze.shoot",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "god_slayer_state.start_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.wind_burst",
+        "type": "event",
+        "pitch": 0.7
+      }
+    ]
+  },
+  "god_slayer_state.end": {
+    "subtitle": "subtitles.arcaneguilds.god_slayer_state.end",
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event",
+        "pitch": 0.75
+      }
+    ]
+  },
+  "god_slayer_state.end_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.deactivate",
+        "type": "event",
+        "pitch": 0.75
+      }
+    ]
   }
 }

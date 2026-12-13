@@ -50,6 +50,7 @@ final class LookScenes {
          * Beats: resting, wind-up starting, wind-up held, release, after.
          */
         FORMS,
+        POWERUPS,
         /**
          * Step 2.3 overhead rank seals & prestige numerals: two mages at different ranks/prestige
          * captured in daylight and at night.
@@ -106,6 +107,7 @@ final class LookScenes {
         if (scene == Scene.POSES) poses(origin);
         if (scene == Scene.HERO) hero(origin);
         if (scene == Scene.FORMS) forms(origin);
+        if (scene == Scene.POWERUPS) powerUps(origin);
         if (scene == Scene.RANKS) ranks(origin);
         if (scene == Scene.TRAVEL) travel(origin);
         if (scene == Scene.TEACHERS || scene == Scene.DRAGONS) teachers(scene, origin);
@@ -389,6 +391,49 @@ final class LookScenes {
         formPeakLive = 0;
     }
 
+    private static final String[] POWER_IDS = {"dragon_force", "white_drive", "shadow_drive",
+            "demonization", "god_slayer_state"};
+    private static final String[] POWER_SCHOOLS = {"fire_dragon_slayer", "white_dragon_slayer", "shadow_dragon_slayer",
+            "ice_devil_slayer", "fire_god_slayer"};
+
+    private static void powerUps(Vec3 origin) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level == null) return;
+        int age = LookBench.age(), beat = LookBench.beat();
+        for (int i = 0; i < POWER_IDS.length; i++) {
+            if (FORMERS[i] == null || FORMERS[i].isRemoved() || FORMERS[i].level() != level) {
+                String id = POWER_IDS[i];
+                var profile = new com.mojang.authlib.GameProfile(
+                        java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-powerup-" + id).getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+                        switch (i) {
+                            case 0 -> "DragonForce";
+                            case 1 -> "WhiteDrive";
+                            case 2 -> "ShadowDrive";
+                            case 3 -> "Demonization";
+                            default -> "GodsWrath";
+                        });
+                var player = new net.minecraft.client.player.RemotePlayer(level, profile);
+                Vec3 pos = origin.add(3.2 - i * 1.6, 0, 1.5);
+                player.moveTo(pos.x, pos.y, pos.z, 180, 0);
+                player.setYHeadRot(180);
+                player.yBodyRot = player.yBodyRotO = 180;
+                level.addEntity(player);
+                FORMERS[i] = player;
+            }
+            var tag = new net.minecraft.nbt.CompoundTag();
+            tag.putInt("owner", FORMERS[i].getId());
+            tag.putString("phase", "powerup_track");
+            tag.putString("powerup", "arcaneguilds:" + POWER_IDS[i]);
+            tag.putString("school", "arcaneguilds:" + POWER_SCHOOLS[i]);
+            LedgerEffects.benchReceive(tag, Math.max(0, beat) * 5 + 4);
+        }
+        if (age != formAge || beat != formBeat) {
+            formAge = age;
+            formBeat = beat;
+            LookBench.redraw();
+        }
+    }
+
     private static void forms(Vec3 origin) {
         var level = net.minecraft.client.Minecraft.getInstance().level;
         if (level == null) return;
@@ -480,7 +525,7 @@ final class LookScenes {
             case SHAPES -> shapes(canvas, origin, age);
             case SEALS -> seals(canvas, origin, age);
             case CROWD -> crowd(canvas, origin, age);
-            case IMPACT, POSES, HERO, FORMS, RANKS, TRAVEL, TEACHERS, DRAGONS -> {}
+            case IMPACT, POSES, HERO, FORMS, POWERUPS, RANKS, TRAVEL, TEACHERS, DRAGONS -> {}
         }
     }
 

@@ -51,6 +51,9 @@ public final class PlayerMenuScreen extends Screen {
     /** The magic's own colour, for stripes and chips (never for text). */
     private int accent = ACCENT;
     private record Click(int x, int y, int w, int h, Runnable action) {}
+    private boolean powerUpPage = true;
+    private int powerUpScroll, powerUpRows, powerUpVisible;
+
     private final List<Click> clicks = new ArrayList<>();
     private int x, y, w, h;
     private boolean compact;
@@ -733,6 +736,10 @@ public final class PlayerMenuScreen extends Screen {
             cardScroll = Math.clamp(cardScroll - (int) Math.signum(sy), 0, cardRowsTotal - cardRowsShown);
             return true;
         }
+        if (tab == Tab.FORMS && powerUpPage && powerUpRows > powerUpVisible) {
+            powerUpScroll = Math.clamp(powerUpScroll - (int) Math.signum(sy), 0, powerUpRows - powerUpVisible);
+            return true;
+        }
         return super.mouseScrolled(mx, my, sx, sy);
     }
 
@@ -740,6 +747,17 @@ public final class PlayerMenuScreen extends Screen {
         int top2 = panel(g, x + 8, top, x + w - 8, bottom, school.title().getString() + " forms");
         int left = x + 16, room = w - 32, cy = top2;
         var catalog = MagicKits.active();
+        var powers = catalog.powerUps().entrySet().stream().filter(e -> e.getValue().matches(school.id)).toList();
+        powerUpRows = 0;
+        if (!powers.isEmpty()) {
+            var page = Component.translatable(powerUpPage ? "powerup.arcaneguilds.forms_page" : "powerup.arcaneguilds.menu");
+            int width = font.width(page) + 10;
+            int bx = left + room - width;
+            g.fill(bx, top + 2, bx + width, top + 13, ROW);
+            g.drawString(font, page, bx + 5, top + 4, INK, false);
+            clicks.add(new Click(bx, top + 2, width, 11, () -> powerUpPage = !powerUpPage));
+            if (powerUpPage) return powerUpCards(g, school, powers, left, cy, room, bottom, mx, my);
+        }
         // Equipped transformation, as the server last sent it (falls back to the starter form).
         String equippedId = state().getCompound("forms").getString("equipped");
         List<MoveDef> held = new ArrayList<>(), attacks = new ArrayList<>();
@@ -850,6 +868,60 @@ public final class PlayerMenuScreen extends Screen {
         } else if (full.isEmpty() && cy + 9 <= bottom - 4) {
             g.drawString(font, MenuLayout.fit("No full transformation for this magic. Prestige I unlocks your aura.",
                     room, font::width), left, cy + 2, MUTED, false);
+        }
+        return tip;
+    }
+
+    private Component powerUpCards(GuiGraphics g, School school,
+                                    List<java.util.Map.Entry<String, com.arcaneguilds.magic.kit.PowerUpDef>> powers,
+                                    int x0, int y0, int room, int bottom, int mx, int my) {
+        var st = state();
+        var hint = Component.translatable("powerup.arcaneguilds.menu_hint", ClientEvents.glyph(ClientEvents.POWER_UP));
+        g.drawString(font, MenuLayout.fit(hint.getString(), room, font::width), x0, y0, MUTED, false);
+        y0 += 13;
+        int rowHeight = 43;
+        powerUpRows = powers.size();
+        powerUpVisible = Math.max(1, (bottom - y0 - 3) / rowHeight);
+        powerUpScroll = Math.clamp(powerUpScroll, 0, Math.max(0, powerUpRows - powerUpVisible));
+        Component tip = null;
+        for (int i = powerUpScroll; i < Math.min(powerUpRows, powerUpScroll + powerUpVisible); i++) {
+            var entry = powers.get(i);
+            var id = entry.getKey();
+            var def = entry.getValue();
+            int y = y0 + (i - powerUpScroll) * rowHeight;
+            int generation = st.getInt("slayer_generation");
+            var lock = com.arcaneguilds.magic.PowerUps.lockReason(def, school.id, generation, st.getInt("level"));
+            boolean equipped = id.equals(st.getString("powerup_equipped"));
+            boolean selectable = lock == null && !equipped && st.getString("powerup_active").isEmpty();
+            int tint = lock == null ? 0xff000000 | PowerUpVisuals.tint(def, school.id) : 0xff817a72;
+            g.fill(x0, y, x0 + room, y + 40, lock == null ? ROW : 0x44a09080);
+            g.fill(x0, y, x0 + 2, y + 40, tint);
+            g.renderItem(PowerUpVisuals.icon(def), x0 + 5, y + 3);
+            if (lock != null) g.fill(x0 + 5, y + 3, x0 + 21, y + 19, 0x80676565);
+            int textX = x0 + 25;
+            var name = PowerUpVisuals.title(id, def);
+            var chip = lock != null ? Component.translatable("powerup.arcaneguilds.locked")
+                    : Component.translatable(equipped ? "powerup.arcaneguilds.equipped" : "powerup.arcaneguilds.equip");
+            int chipWidth = font.width(chip) + 12;
+            int chipX = x0 + room - chipWidth - 4;
+            g.fill(chipX, y + 3, chipX + chipWidth, y + 16, selectable ? 0xffe7bf74 : 0xffb8aa94);
+            g.drawString(font, chip, chipX + 6, y + 6, selectable ? INK : MUTED, false);
+            g.drawString(font, MenuLayout.fit(name.getString(), chipX - textX - 4, font::width),
+                    textX, y + 4, lock == null ? INK : MUTED, false);
+            var rank = def.minimumRank(generation);
+            var resource = Component.translatable("powerup.arcaneguilds.cost", rank.letter, def.startCost(),
+                    new java.text.DecimalFormat("0.#").format(def.drainPerSec()));
+            g.drawString(font, MenuLayout.fit(resource.getString(), room - 29, font::width), textX, y + 15, MUTED, false);
+            var effects = PowerUpVisuals.effects(def);
+            var line = lock != null ? lock.getString() : effects.stream().map(Component::getString)
+                    .collect(java.util.stream.Collectors.joining(" · "));
+            g.drawString(font, MenuLayout.fit(line, room - 29, font::width), textX, y + 26, lock == null ? INK : MUTED, false);
+            if (selectable) clicks.add(new Click(chipX, y + 3, chipWidth, 13,
+                    () -> ClientPayloads.intent("powerup_equip", id)));
+            if (mx >= x0 && mx < x0 + room && my >= y && my < y + 40) {
+                tip = Component.literal(name.getString() + " · " + resource.getString()
+                        + (line.isEmpty() ? "" : "\n" + line));
+            }
         }
         return tip;
     }

@@ -38,12 +38,23 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                        float stride, float speed, float partial, float age, float yaw, float pitch) {
         if (!inWorld || player.isInvisible() || player.isSpectator()) return;
         Attachment attachment = LedgerEffects.attachment(player.getId());
-        if (attachment == null) return;
+        Attachment power = LedgerEffects.powerUpAttachment(player.getId());
+        if (attachment == null && power == null) return;
         long t0 = System.nanoTime();
         var model = getParentModel();
+        if (attachment != null) capture(stack, model, player, attachment);
+        if (power != null) capture(stack, model, player, power);
+        LedgerEffects.layerNanos += System.nanoTime() - t0;
+    }
+
+    private static void capture(PoseStack stack, PlayerModel<?> model, AbstractClientPlayer player, Attachment attachment) {
         attachment.left = player.getMainArm() == HumanoidArm.LEFT;
         attachment.flying = WingsClient.flying(player);
         attachment.captureArm(model);
+        if (attachment.powerUp) {
+            capturePart(attachment.limbs, MoveShapes.LEFT_ARM, model.leftArm);
+            capturePart(attachment.limbs, MoveShapes.RIGHT_ARM, model.rightArm);
+        }
         capturePart(attachment.limbs, MoveShapes.HEAD, model.head);
         copyFrame(stack, attachment.root);
         if (attachment.hasTorso()) {
@@ -53,7 +64,6 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
             stack.popPose();
         }
         attachment.frameSeen = frame;
-        LedgerEffects.layerNanos += System.nanoTime() - t0;
     }
 
     /**
@@ -99,6 +109,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
     static final class Attachment {
         final MoveDef move;
         final String preset;
+        final boolean powerUp;
         final PoseStack.Pose root = new PoseStack().last(), torso = new PoseStack().last();
         final float[] limbs = new float[MoveShapes.LIMB_FLOATS];
         long frameSeen = -1;
@@ -106,12 +117,18 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
 
         /** Step 2.18: an attachment drawn by its own look id (Animal Soul: Bird's wings). */
         Attachment(MoveDef move, String preset) {
+            this(move, preset, false);
+        }
+
+        Attachment(MoveDef move, String preset, boolean powerUp) {
             this.move = move;
             this.preset = preset;
+            this.powerUp = powerUp;
         }
 
         Attachment(MoveDef move) {
             this.move = move;
+            this.powerUp = false;
             // Step 2.10 pick 3: a full form can name its own look ("look": "beast_soul") over its fx preset.
             String look = move.behavior().text("look", "");
             this.preset = look.isEmpty() ? FxPresets.presetId(move) : "arcaneguilds:" + look;
@@ -138,6 +155,11 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
 
         void draw(FxCanvas canvas, double age) {
             canvas.pose(root);
+            if (powerUp) {
+                com.arcaneguilds.magic.client.fx.Step37Shapes.draw(canvas, LOCAL, limbs, preset, move.school(), age,
+                        move.fx().resolvedTint((long) age, MagicFx.school(move).primary), LedgerEffects.low());
+                return;
+            }
             switch (preset) {
                 case "arcaneguilds:beast_arm" -> drawArm(canvas, age);
                 case "arcaneguilds:beast_soul" -> {
