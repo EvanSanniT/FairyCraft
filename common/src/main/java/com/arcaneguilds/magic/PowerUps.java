@@ -162,15 +162,23 @@ public final class PowerUps {
      */
     static void finisher(ServerPlayer p, LivingEntity target, float hit) {
         if (!active(p) || FINISHER.remove(p) == null) return;
+        // The burst goes off on the next tick, after the spell has finished its own hits: run inside the spell's
+        // hit loop it could change which foes an area spell reached (and so its slows; Ice Devil's Rage on CI).
+        BURSTS.put(p, new Burst(target, hit));
+    }
+
+    private record Burst(LivingEntity target, float hit) {}
+    private static final Map<ServerPlayer, Burst> BURSTS = new WeakHashMap<>();
+
+    private static void burst(ServerPlayer p, LivingEntity target, float hit) {
         var held = HELD.get(p);
+        if (held == null || target.level() != p.level()) return;
         var at = target.position().add(0, target.getBbHeight() * .5, 0);
         var box = target.getBoundingBox().inflate(FINISHER_RADIUS);
         for (var e : p.serverLevel().getEntitiesOfClass(LivingEntity.class, box,
                 e -> e != target && e != p && e.isAlive() && Casting.enemy(p, e)
                         && e.position().distanceTo(target.position()) <= FINISHER_RADIUS)) {
-            // The burst must not use up the foe's hurt cooldown: when an area spell's own hit on the same foe came
-            // after it in the same tick, the spell's hit (and its slow) was refused (Ice Devil's Rage on CI, Dec 13).
-            // No knockback either, so foes aren't thrown out of the spell's own area.
+            // The burst never uses up the foe's hurt cooldown, so a spell's later hits still land.
             int invulnerable = e.invulnerableTime;
             e.hurt(p.damageSources().indirectMagic(p, p), hit * FINISHER_SHARE);
             e.invulnerableTime = invulnerable;
@@ -198,6 +206,8 @@ public final class PowerUps {
     }
 
     static void tick(ServerPlayer p) {
+        var burst = BURSTS.remove(p);
+        if (burst != null) burst(p, burst.target(), burst.hit());
         var held = HELD.get(p);
         if (held == null) return;
         var d = PlayerStore.INSTANCE.magic(p);
