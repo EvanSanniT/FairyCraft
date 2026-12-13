@@ -25,11 +25,15 @@ import java.util.UUID;
 /**
  * E3.2: a Royal Army soldier. It ignores players who aren't Wanted and goes after those who are. Patrol soldiers
  * are sent after one player and stand down (and leave) once that player is no longer Wanted or gets away.
- * The Fairy Hunter is the squad's elite, sent at 4 stars and up. E3.4 gives the army its lancers and riflemen.
+ * The Fairy Hunter is the squad's elite, sent at 4 stars and up. E3.4 adds lancers (longer, harder-hitting
+ * thrusts that knock you back) and riflemen (who shoot from range), and garrison patrols that walk Royal land
+ * whether or not anyone is Wanted, and leave once no player is near.
  */
 public class RoyalSoldier extends PathfinderMob {
     public enum Rank {
         SOLDIER("Royal Soldier"),
+        LANCER("Royal Lancer"),
+        RIFLEMAN("Royal Rifleman"),
         HUNTER("Fairy Hunter");
 
         public final String title;
@@ -44,11 +48,18 @@ public class RoyalSoldier extends PathfinderMob {
 
     private @Nullable UUID hunting;
     private int idleSeconds;
+    /** E3.4: an ambient patrol on Royal land rather than one sent after someone. */
+    private boolean garrison;
 
     public RoyalSoldier(EntityType<? extends RoyalSoldier> type, Level level) {
         super(type, level);
         setPersistenceRequired();
-        setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(rank() == Rank.HUNTER ? Items.IRON_AXE : Items.IRON_SWORD));
+        setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(switch (rank()) {
+            case HUNTER -> Items.IRON_AXE;
+            case LANCER -> WantedRegistry.ROYAL_LANCE.get();
+            case RIFLEMAN -> WantedRegistry.ROYAL_RIFLE.get();
+            default -> Items.IRON_SWORD;
+        }));
         setDropChance(EquipmentSlot.MAINHAND, 0);
     }
 
@@ -72,8 +83,29 @@ public class RoyalSoldier extends PathfinderMob {
                 .add(Attributes.FOLLOW_RANGE, 48);
     }
 
+    public static AttributeSupplier.Builder lancerAttributes() {
+        return attributes()
+                .add(Attributes.MAX_HEALTH, 28)
+                .add(Attributes.ATTACK_DAMAGE, 6)
+                .add(Attributes.ATTACK_KNOCKBACK, 1.5)
+                .add(Attributes.ENTITY_INTERACTION_RANGE, 4);
+    }
+
     public Rank rank() {
-        return getType() == WantedRegistry.FAIRY_HUNTER.get() ? Rank.HUNTER : Rank.SOLDIER;
+        var t = getType();
+        if (t == WantedRegistry.FAIRY_HUNTER.get()) return Rank.HUNTER;
+        if (t == WantedRegistry.ROYAL_LANCER.get()) return Rank.LANCER;
+        if (t == WantedRegistry.ROYAL_RIFLEMAN.get()) return Rank.RIFLEMAN;
+        return Rank.SOLDIER;
+    }
+
+    public boolean garrison() {
+        return garrison;
+    }
+
+    /** Marks this soldier as part of an ambient patrol on Royal land. */
+    public void garrison(boolean on) {
+        garrison = on;
     }
 
     public @Nullable UUID hunting() {
@@ -101,9 +133,17 @@ public class RoyalSoldier extends PathfinderMob {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        setAggressive(getTarget() != null);  // synced: the model raises its weapon
         if (tickCount % 20 != 0) return;
         // Nobody Wanted to chase: drop the target.
         if (getTarget() instanceof ServerPlayer t && Wanted.stars(t) == 0 && getLastHurtByMob() != t) setTarget(null);
+        if (garrison && hunting == null) {
+            // Walks its beat while anyone is near; back to barracks once nobody has been within 96 blocks for a while.
+            boolean watched = level().getNearestPlayer(this, 96) != null;
+            if (watched) idleSeconds = 0;
+            else if (++idleSeconds >= STAND_DOWN_SECONDS) discard();
+            return;
+        }
         if (hunting == null) return;
         var server = getServer();
         ServerPlayer quarry = server == null ? null : server.getPlayerList().getPlayer(hunting);
@@ -126,11 +166,13 @@ public class RoyalSoldier extends PathfinderMob {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         if (hunting != null) tag.putUUID("hunting", hunting);
+        if (garrison) tag.putBoolean("garrison", true);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         hunting = tag.hasUUID("hunting") ? tag.getUUID("hunting") : null;
+        garrison = tag.getBoolean("garrison");
     }
 }

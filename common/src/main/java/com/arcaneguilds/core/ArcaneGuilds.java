@@ -40,6 +40,7 @@ public final class ArcaneGuilds {
         com.arcaneguilds.magic.MoveGrowth.init();
         com.arcaneguilds.magic.LostHooks.init();
         com.arcaneguilds.world.edolas.wanted.WantedRegistry.attributes();
+        com.arcaneguilds.world.edolas.mobs.MobsRegistry.attributes();
         CommandRegistrationEvent.EVENT.register(
                 (dispatcher, context, selection) -> {
                     ModCommands.register(dispatcher);
@@ -123,6 +124,7 @@ public final class ArcaneGuilds {
         // E3.2: the Wanted level.
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.wanted.Wanted::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.arms.Arms::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.mobs.EdolasMobs::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.hall.GuildHall::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.hall.GuildHall::playerTick);
         // E2.3: mining Lacrima Ore restores the Magic Reserves (not in creative).

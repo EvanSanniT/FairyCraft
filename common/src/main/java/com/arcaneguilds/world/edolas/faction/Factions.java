@@ -139,6 +139,7 @@ public final class Factions {
 
     public static void oreMined(ServerPlayer p, BlockPos pos) {
         if (p.level().dimension() != Edolas.LEVEL) return;
+        com.arcaneguilds.world.edolas.mobs.EdolasMobs.oreMined(p.serverLevel(), pos);  // E3.4: mined-out land
         progress(p, FactionRequest.Goal.MINE_ORE, 1);
         if (nearExtalia(p.serverLevel(), pos)) change(p, Faction.EXCEEDS, EXTALIA_ORE, "mining near Extalia");
     }

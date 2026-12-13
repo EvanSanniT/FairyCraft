@@ -233,33 +233,45 @@ public final class Wanted {
             else soldiers--;
         }
         int came = 0;
-        for (int i = 0; i < soldiers; i++) if (send(p, WantedRegistry.ROYAL_SOLDIER.get())) came++;
+        // E3.4: the rank and file is a mix: soldiers first, then lancers and riflemen.
+        int have = patrolOf(p).size();
+        for (int i = 0; i < soldiers; i++) if (send(p, WantedRegistry.patrolType(have + i))) came++;
         for (int i = 0; i < hunters; i++) if (send(p, WantedRegistry.FAIRY_HUNTER.get())) came++;
         return came;
     }
 
-    private static boolean send(ServerPlayer p, EntityType<RoyalSoldier> type) {
-        ServerLevel level = p.serverLevel();
-        var random = p.getRandom();
+    private static boolean send(ServerPlayer p, EntityType<? extends RoyalSoldier> type) {
+        var s = place(p.serverLevel(), type, p, patrolMin, patrolMax, 12);
+        if (s == null) return false;
+        s.hunt(p);
+        p.serverLevel().addFreshEntity(s);
+        return true;
+    }
+
+    /**
+     * Finds a dry spot {@code min}–{@code max} blocks from {@code near}, within {@code dy} blocks of its height and
+     * off the parkour course, and makes a soldier there (not yet added to the level). Null if there is none.
+     */
+    public static RoyalSoldier place(ServerLevel level, EntityType<? extends RoyalSoldier> type, net.minecraft.world.entity.Entity near,
+                                     double min, double max, int dy) {
+        var random = near.getRandom();
         for (int attempt = 0; attempt < 12; attempt++) {
             double angle = random.nextDouble() * Math.PI * 2;
-            double dist = patrolMin + random.nextDouble() * (patrolMax - patrolMin);
-            int x = (int) Math.floor(p.getX() + Math.cos(angle) * dist), z = (int) Math.floor(p.getZ() + Math.sin(angle) * dist);
+            double dist = min + random.nextDouble() * (max - min);
+            int x = (int) Math.floor(near.getX() + Math.cos(angle) * dist), z = (int) Math.floor(near.getZ() + Math.sin(angle) * dist);
             if (!level.hasChunkAt(new BlockPos(x, 0, z))) continue;
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             var pos = new BlockPos(x, y, z);
             if (y <= level.getMinBuildHeight() || !level.getFluidState(pos.below()).isEmpty() || !level.getFluidState(pos).isEmpty()) continue;
-            if (Math.abs(y - p.getY()) > 12 || Parkour.onCourse(level, pos) || Parkour.onCourse(level, pos.below())) continue;
+            if (Math.abs(y - near.getY()) > dy || Parkour.onCourse(level, pos) || Parkour.onCourse(level, pos.below())) continue;
             if (!level.noCollision(type.getSpawnAABB(x + 0.5, y, z + 0.5))) continue;
             var s = type.create(level);
-            if (s == null) return false;
+            if (s == null) return null;
             s.moveTo(x + 0.5, y, z + 0.5, random.nextFloat() * 360, 0);
             s.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
-            s.hunt(p);
-            level.addFreshEntity(s);
-            return true;
+            return s;
         }
-        return false;
+        return null;
     }
 
     // ---- soldiers hurt and killed, players arrested ----
