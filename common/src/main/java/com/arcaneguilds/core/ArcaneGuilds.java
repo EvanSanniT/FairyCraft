@@ -60,6 +60,7 @@ public final class ArcaneGuilds {
         PlayerEvent.PLAYER_QUIT.register(
                 p -> {
                     PracticeArena.leave(p);
+                    com.arcaneguilds.magic.PowerUps.stop(p, false);
                     Casting.clear(p);
                     Requests.forget(p.getUUID());
                 });
@@ -91,6 +92,7 @@ public final class ArcaneGuilds {
         TickEvent.SERVER_POST.register(Bellwake::tick);
         LifecycleEvent.SERVER_STOPPING.register(
                 server -> {
+                    server.getPlayerList().getPlayers().forEach(p -> com.arcaneguilds.magic.PowerUps.stop(p, false));
                     DefenseRequests.stop(server);
                     PracticeArena.clearAll();
                 });
@@ -98,6 +100,7 @@ public final class ArcaneGuilds {
                 (entity, source) -> {
                     if (entity instanceof ServerPlayer p) {
                         PracticeArena.stripPracticeItems(p);
+                        com.arcaneguilds.magic.PowerUps.stop(p, false);
                         Casting.clear(p);
                     }
                     if (source != null

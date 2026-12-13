@@ -178,7 +178,7 @@ public final class Power {
                     && (source.getEntity() != null
                             || source.is(DamageTypes.MAGIC)
                             || source.is(DamageTypes.INDIRECT_MAGIC))) {
-                double reduction = Stats.defenseReduction(mage);
+                double reduction = PowerUps.defense(source, Stats.defenseReduction(mage));
                 if (reduction > 0.0) amount *= (float) Math.max(0.0, 1.0 - reduction);
                 // Step 2.8: Tank magics take less damage (25% since Evan, Dec 11: tanks need strong defense).
                 if (MagicKits.role(PlayerStore.INSTANCE.magic(mage)) == com.arcaneguilds.magic.kit.MagicRole.TANK)

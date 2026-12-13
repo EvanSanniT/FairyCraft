@@ -22,6 +22,8 @@ public interface BehaviorContext {
 
     MoveDef move();
 
+    default double range() { return move().range(); }
+
     BehaviorDef params();
 
     long now();

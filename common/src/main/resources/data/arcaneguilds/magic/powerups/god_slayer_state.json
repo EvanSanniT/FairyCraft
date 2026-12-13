@@ -1,0 +1,21 @@
+{
+  "title": "God's Wrath",
+  "family": "god",
+  "magics": [
+    "arcaneguilds:sky_god_slayer",
+    "arcaneguilds:lightning_god_slayer",
+    "arcaneguilds:fire_god_slayer"
+  ],
+  "unlock": {
+    "rank": "S"
+  },
+  "drain_per_sec": 9,
+  "start_cost": 12,
+  "mods": {
+    "damage": 0.25,
+    "defense_pierce": 0.2
+  },
+  "fx": {
+    "preset": "arcaneguilds:god_slayer_state"
+  }
+}

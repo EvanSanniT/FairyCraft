@@ -1,0 +1,19 @@
+{
+  "title": "Shadow Drive",
+  "family": "dragon",
+  "magics": [
+    "arcaneguilds:shadow_dragon_slayer"
+  ],
+  "unlock": {
+    "rank": "B"
+  },
+  "drain_per_sec": 7.5,
+  "start_cost": 8,
+  "mods": {
+    "damage": 0.15
+  },
+  "fx": {
+    "preset": "arcaneguilds:shadow_drive",
+    "tint": "#8C61C1"
+  }
+}
