@@ -861,7 +861,7 @@ final class AutoBench {
                     case "powerups" -> tp(o.add(0, 1.35, -6.2), o.add(0, 1.02, 1.5));
                     case "powerup-close-0", "powerup-close-1", "powerup-close-2", "powerup-close-3", "powerup-close-4" -> {
                         double x = LookScenes.POWER_SPACING * (2 - (preset.charAt(preset.length() - 1) - '0'));
-                        yield tp(o.add(x + 1.1, .55, -1.25), o.add(x, .95, 1.5));
+                        yield tp(o.add(x + 1.2, .1, -2.3), o.add(x, 1.0, 1.5));
                     }
                     case "forms" -> tp(o.add(.25, .1, -3.0), o.add(0, -.5, 1.5));
                     case "forms-crowd" -> tp(o.add(.25, .3, -4.2), o.add(0, -.2, 1.5));

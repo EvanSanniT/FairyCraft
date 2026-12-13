@@ -60,7 +60,7 @@ public final class Step37Shapes {
                 shell(c, frame, age, tint, .1f);
                 circle(c, frame, age, tint, Materials.lighten(tint, .4f), .95, 6, low);
                 flames(c, frame, age, tint, tint, low ? 7 : 14, .8, .32, Look.SMOKE);
-                smoke(c, frame, age, tint, low ? 4 : 9);
+                smoke(c, frame, age, tint, low ? 6 : 14);
                 drive(c, frame, age, tint, low ? 4 : 8, true);
                 if (limbs != null) eyes(c, frame, limbs, SHADOW_EYE, 0xFFD6F4, age);
             }
@@ -213,11 +213,12 @@ public final class Step37Shapes {
     private static void eyes(FxCanvas c, Frame f, float[] limbs, int rgb, int bloom, double age) {
         float flicker = (float) (.85 + .15 * Math.sin(age * .9));
         for (int side = -1; side <= 1; side += 2) {
-            limb(f, limbs, MoveShapes.HEAD, side * 2.0, -3.5, -4.2, A);
-            POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.06, .035, .02);
+            // A narrow glowing slit over each eye (a round bloom read as cartoon "googly" eyes on the bench).
+            limb(f, limbs, MoveShapes.HEAD, side * 2.0, -3.5, -4.12, A);
+            POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.085, .028, .012);
             glow(c, BAR, rgb, flicker);
-            POSE.origin(A[0], A[1], A[2]).scale(.085);
-            glow(c, ORB, bloom, .35f * flicker);
+            POSE.scale(.05, .014, .014);
+            glow(c, BAR, bloom, flicker);
         }
     }
 
@@ -262,12 +263,12 @@ public final class Step37Shapes {
             double t = frac(age / (22 + 10 * MoveShapes.hash(i, 31)) + MoveShapes.hash(i, 32));
             double a = TAU * MoveShapes.hash(i, 33), r = .25 + .3 * t;
             f.at(Math.cos(a) * r, .3 + 1.9 * t, Math.sin(a) * r - .2 * t, A);
-            double size = .12 + .2 * t;
-            float alpha = (float) (Math.sin(Math.PI * t) * .9);
-            POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(i).scale(size);
-            MeshFx.body(ORB, POSE, Materials.DEMON.tile(), Materials.argb(alpha, INK), Materials.argb(alpha, 0x09070C),
-                    c.light(), c.translucent());
-            MeshFx.outline(ORB, POSE, MeshFx.outlineWidth(.012f, POSE), Materials.argb(alpha * .7f, tint), c.ink());
+            // Small, soft and stretched upward so they read as smoke, not bubbles (bench check, Dec 13).
+            double size = .06 + .1 * t;
+            float alpha = (float) (Math.sin(Math.PI * t) * .55);
+            POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(i).scale(size, size * 1.6, size);
+            MeshFx.body(ORB, POSE, Materials.DEMON.tile(), Materials.argb(alpha, Materials.darken(tint, .3f)),
+                    Materials.argb(alpha, INK), c.light(), c.translucent());
         }
     }
 
