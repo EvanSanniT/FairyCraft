@@ -205,6 +205,9 @@ public class Step37Tests {
         h.runAfterDelay(104, () -> {
             demon.moveTo(Vec3.atBottomCenterOf(h.absolutePos(at(1, y, 5))));
             witness.moveTo(Vec3.atBottomCenterOf(h.absolutePos(at(2, y, 5))));
+            // The Satan Soul entrance shockwave and the first rage push the witness; in the air it keeps drifting.
+            witness.setDeltaMovement(Vec3.ZERO);
+            demon.setDeltaMovement(Vec3.ZERO);
             before[0] = demon.getHealth();
             h.assertTrue(PowerUps.equip(p, DEVIL) && PowerUps.toggle(p), "Ice Devil can Demonize at S");
             cast(p, rage, demon);
@@ -215,7 +218,11 @@ public class Step37Tests {
             var slow = witness.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
             h.assertTrue(slow != null && slow.getDuration() > 50 && slow.getDuration() <= 80,
                     "The ice slow was doubled to four seconds (slow " + (slow == null ? "none" : slow.getDuration())
-                            + ", witness at " + witness.blockPosition() + ", hp " + witness.getHealth() + ")");
+                            + ", witness at " + witness.blockPosition() + " (placed at " + h.absolutePos(at(2, y, 5))
+                            + "), alive " + witness.isAlive() + " " + witness.getRemovalReason()
+                            + ", moving " + witness.getDeltaMovement() + ", hp " + witness.getHealth()
+                            + ", demon at " + demon.blockPosition() + ", caster at " + p.blockPosition()
+                            + ", enemy " + Casting.enemy(p, witness) + ")");
             PowerUps.stop(p, false);
             Casting.clear(p);
             Casting.clear(demon);
