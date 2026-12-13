@@ -332,7 +332,7 @@ final class FxPresets {
         registerLostShape("crash_wave", Mark.CRACK, Pose.TWO_HAND_CHARGE, 16, 0, false);
         registerLostShape("crash_fist", Mark.CRACK, Pose.PALM_THRUST, 14, 6, false);
         registerLostShape("shatter_line", Mark.CRACK, Pose.TWO_HAND_CHARGE, 18, 7, false).projectileTrail();
-        registerLostShape("memory_copy", Mark.RUNE, Pose.SWORD_SLASH, 12, 5, false);
+        registerLostShape("memory_copy", Mark.RUNE, Pose.SWORD_SLASH, 12, 5, false).impactOffset(7);
         registerLostShape("night_of_falling_stars", Mark.STAR, Pose.OVERHEAD, 21, 7, true);
         registerLostShape("burning_earth_dance", Mark.SCORCH, Pose.OVERHEAD, 16, 0, false);
         registerLostShape("frozen_earth_rendition", Mark.FROST, Pose.PALM_THRUST, 18, 7, false).projectileTrail();

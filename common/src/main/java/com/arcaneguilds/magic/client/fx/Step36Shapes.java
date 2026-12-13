@@ -83,6 +83,9 @@ public final class Step36Shapes {
                     solid(out, ARC, Materials.RUNE, tint, edge, light, fade * (1 - n * .18f));
                     glow(out, ARC, edge, fade * (.72f - n * .13f));
                 }
+                place(frame, 0, -.12, z * (tell ? 1 : snap));
+                POSE.scale(.27 + .13 * snap);
+                glow(out, ORB, edge, fade * .83f);
             }
             case "night_of_falling_stars", "flash_forward" -> {
                 boolean time = id.equals("flash_forward");
