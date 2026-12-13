@@ -3,36 +3,52 @@ package com.arcaneguilds.world.edolas.mobs.client;
 import com.arcaneguilds.world.edolas.wanted.RoyalSoldier;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeDeformation;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.util.Mth;
 
+import java.util.Map;
+import java.util.Set;
+
 /**
- * E3.4: the Royal Army's own shape: the humanoid frame plus a helm crest, pauldrons, a tabard and a short cape.
- * Riflemen raise their rifle to the shoulder and lancers couch the lance while they have a target. 64×64.
+ * E3.4: the Royal Army's own shape, built in {@code tools/art/edolas/make_mobs.py} (see {@link EdolasMobMeshes#army}):
+ * the humanoid frame plus a crested helm with cheek guards and a nose guard, a gorget, breast and back plates, a
+ * belt with a pouch, a tabard, a cape, two-tier pauldrons, vambraces and greaves. Each rank shows its own pieces:
+ * soldiers a blue crest, lancers a tall white plume, riflemen a field cap with goggles, Fairy Hunters a closed
+ * visor and horns. Riflemen raise the rifle to the shoulder and lancers couch the lance while they have a target.
  */
 public class ArmyModel extends HumanoidModel<RoyalSoldier> {
+    /** Parts each rank hides; make_mobs.py's HIDDEN table hides the same ones in its previews. */
+    static final Map<RoyalSoldier.Rank, Set<String>> HIDDEN = Map.of(
+            RoyalSoldier.Rank.SOLDIER, Set.of("visor", "brim", "goggles", "crest_lancer", "horn_l", "horn_r"),
+            RoyalSoldier.Rank.LANCER, Set.of("visor", "brim", "goggles", "crest_soldier", "horn_l", "horn_r", "pouch"),
+            RoyalSoldier.Rank.RIFLEMAN, Set.of("visor", "nose", "cheek_l", "cheek_r", "crest_soldier", "crest_lancer", "horn_l", "horn_r"),
+            RoyalSoldier.Rank.HUNTER, Set.of("brim", "goggles", "nose", "crest_lancer", "pouch"));
+
+    private final ModelPart cape;
+    private final Map<String, ModelPart> optional;
+
     public ArmyModel(ModelPart root) {
         super(root);
+        cape = body.getChild("cape");
+        optional = Map.ofEntries(
+                Map.entry("visor", head.getChild("visor")), Map.entry("brim", head.getChild("brim")),
+                Map.entry("goggles", head.getChild("goggles")), Map.entry("nose", head.getChild("nose")),
+                Map.entry("cheek_l", head.getChild("cheek_l")), Map.entry("cheek_r", head.getChild("cheek_r")),
+                Map.entry("crest_soldier", head.getChild("crest_soldier")), Map.entry("crest_lancer", head.getChild("crest_lancer")),
+                Map.entry("horn_l", head.getChild("horn_l")), Map.entry("horn_r", head.getChild("horn_r")),
+                Map.entry("pouch", body.getChild("pouch")));
     }
 
     public static LayerDefinition layer() {
-        var mesh = HumanoidModel.createMesh(CubeDeformation.NONE, 0);
-        var r = mesh.getRoot();
-        r.getChild("head").addOrReplaceChild("crest", CubeListBuilder.create().texOffs(0, 32).addBox(-0.5f, -12, -3, 1, 4, 7), PartPose.ZERO);
-        var body = r.getChild("body");
-        body.addOrReplaceChild("tabard", CubeListBuilder.create().texOffs(16, 32).addBox(-3.5f, 1, -2.6f, 7, 14, 1), PartPose.ZERO);
-        body.addOrReplaceChild("cape", CubeListBuilder.create().texOffs(34, 32).addBox(-4, 0, 2.1f, 8, 16, 1), PartPose.ZERO);
-        r.getChild("right_arm").addOrReplaceChild("pauldron", CubeListBuilder.create().texOffs(0, 48).addBox(-3.5f, -2.6f, -2.5f, 5, 3, 5), PartPose.ZERO);
-        r.getChild("left_arm").addOrReplaceChild("pauldron", CubeListBuilder.create().texOffs(20, 48).addBox(-1.5f, -2.6f, -2.5f, 5, 3, 5), PartPose.ZERO);
-        return LayerDefinition.create(mesh, 64, 64);
+        return EdolasMobMeshes.army();
     }
 
     @Override
     public void setupAnim(RoyalSoldier e, float limbSwing, float limbAmount, float age, float headYaw, float headPitch) {
         super.setupAnim(e, limbSwing, limbAmount, age, headYaw, headPitch);
+        Set<String> hidden = HIDDEN.get(e.rank());
+        optional.forEach((name, part) -> part.visible = !hidden.contains(name));
+        cape.xRot = 0.06f + Math.min(1, limbAmount) * 0.55f + Mth.sin(age * 0.09f) * 0.03f;
         if (!e.isAggressive()) return;
         switch (e.rank()) {
             case RIFLEMAN -> {
