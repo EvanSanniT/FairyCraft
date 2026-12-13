@@ -111,6 +111,17 @@ public final class LedgerEffects {
         var def = MagicKits.active().powerUps().get(id);
         if (def == null) return;
         var move = PowerUpVisuals.carrier(id, tag.getString("school"), def);
+        if (phase.equals("powerup_finisher")) {
+            // Evan's pick 5 (Dec 13): the first spell that lands in a power-up bursts: a heavy hit with its pause,
+            // debris and shake, the dome blast and a wide ring in the power-up's colour, and a shower of sprites.
+            Vec3 at = new Vec3(tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"));
+            ImpactFx.hit(move, at, true);
+            ImpactFx.dome(move, at, 0);
+            ImpactFx.rankRing(at, PowerUpVisuals.tint(def, tag.getString("school")));
+            MagicFx.impact(move, owner, now, at, true, false);
+            MagicFx.release(move, owner, now + 1, at, new Vec3(0, 1, 0));
+            return;
+        }
         long start = now;
         var attachment = new PlayerFormLayer.Attachment(move, def.fx().preset(), true);
         for (int i = 0; i < tracks.size(); i++) {
