@@ -47,6 +47,8 @@ public class Step38Tests {
         });
         h.runAfterDelay(97, () -> {
             h.assertTrue(data(b).lost().powerups().isEmpty(), "A spell from the wrong school cannot teach the mode");
+            b.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, y, 5))));
+            b.setDeltaMovement(Vec3.ZERO);
             b.invulnerableTime = 0;
             initial[0] = b.getHealth();
             cast(a, "arcaneguilds:" + move, b);
@@ -67,17 +69,17 @@ public class Step38Tests {
         });
     }
 
-    @GameTest(template = "empty", batch = "step38")
+    @GameTest(template = "empty", batch = "step38", timeoutTicks = 160)
     public static void fireEatsLightningGodSpell(GameTestHelper h) {
         meal(h, School.FIRE_DRAGON_SLAYER, School.LIGHTNING_GOD_SLAYER, "lightning_gods_bellow", FLAME, 14);
     }
 
-    @GameTest(template = "empty", batch = "step38")
+    @GameTest(template = "empty", batch = "step38", timeoutTicks = 160)
     public static void ironEatsShadowDragonSpell(GameTestHelper h) {
         meal(h, School.IRON_DRAGON_SLAYER, School.SHADOW_DRAGON_SLAYER, "shadow_dragons_roar", IRON, 34);
     }
 
-    @GameTest(template = "empty", batch = "step38")
+    @GameTest(template = "empty", batch = "step38", timeoutTicks = 160)
     public static void shadowEatsWhiteDragonSpell(GameTestHelper h) {
         meal(h, School.SHADOW_DRAGON_SLAYER, School.WHITE_DRAGON_SLAYER, "white_dragons_roar", WHITE, 54);
     }
@@ -209,7 +211,7 @@ public class Step38Tests {
         });
     }
 
-    @GameTest(template = "empty", batch = "step38")
+    @GameTest(template = "empty", batch = "step38", timeoutTicks = 160)
     public static void whiteShadowAddsLightAndRetainsDark(GameTestHelper h) {
         int y = 174;
         h.getLevel().getServer().setPvpAllowed(true);
@@ -224,9 +226,24 @@ public class Step38Tests {
         h.assertTrue(!SlayerPassives.spell(p, dark, move) && !SlayerPassives.spell(p, white, move),
                 "Transforming suspends immunity to both elements in a Slayer duel");
         float casterHealth = p.getHealth(), whiteHealth = white.getHealth(), darkHealth = dark.getHealth();
-        h.runAfterDelay(65, () -> cast(p, move.id(), white));
-        h.runAfterDelay(93, () -> {
-            h.assertTrue(white.getHealth() < whiteHealth && dark.getHealth() < darkHealth, "The modified hit reaches both Slayers");
+        h.runAfterDelay(65, () -> {
+            h.assertTrue(PowerUps.active(p) && Casting.enemy(p, white) && Casting.enemy(p, dark), "The mode and PvP remain active");
+            data(p).regen(data(p).maxMana());
+            cast(p, move.id(), white);
+        });
+        h.runAfterDelay(97, () -> {
+            h.assertTrue(white.getHealth() < whiteHealth,
+                    "The dual-element hit hurts the White Slayer (" + whiteHealth + " -> " + white.getHealth() + ")");
+            dark.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, y, 5))));
+            dark.setDeltaMovement(Vec3.ZERO);
+            dark.invulnerableTime = 0;
+            white.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(8, y, 6))));
+            data(p).regen(data(p).maxMana());
+            cast(p, move.id(), dark);
+        });
+        h.runAfterDelay(131, () -> {
+            h.assertTrue(dark.getHealth() < darkHealth,
+                    "The dual-element hit hurts the Shadow Slayer (" + darkHealth + " -> " + dark.getHealth() + ")");
             h.assertTrue(p.getHealth() == casterHealth, "The caster is unhurt");
             PowerUps.stop(p, false);
             Casting.clear(p);

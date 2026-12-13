@@ -21,6 +21,9 @@ class Step38RulesTest {
                 Set.copyOf(defs.get(FLAME).unlock().eatMagic()));
         assertEquals(List.of(School.SHADOW_DRAGON_SLAYER.id), defs.get(IRON).unlock().eatMagic());
         assertEquals(List.of(School.WHITE_DRAGON_SLAYER.id), defs.get(WHITE).unlock().eatMagic());
+        assertEquals(.15f, defs.get(FLAME).mods().damage());
+        assertEquals(.15f, defs.get(IRON).mods().damage());
+        assertEquals(.10f, defs.get(WHITE).mods().damage());
         assertTrue(defs.get(FLAME).mods().chainLightning());
         assertTrue(defs.get(IRON).mods().pierce() && defs.get(IRON).mods().shadowDive());
         assertEquals("light", defs.get(WHITE).mods().extraElement());
