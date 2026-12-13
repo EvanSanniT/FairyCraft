@@ -214,7 +214,8 @@ public class Step37Tests {
                     "Demonization damage " + (before[0] - demon.getHealth()) + " vs baseline " + firstHit[0]);
             var slow = witness.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
             h.assertTrue(slow != null && slow.getDuration() > 50 && slow.getDuration() <= 80,
-                    "The ice slow was doubled to four seconds");
+                    "The ice slow was doubled to four seconds (slow " + (slow == null ? "none" : slow.getDuration())
+                            + ", witness at " + witness.blockPosition() + ", hp " + witness.getHealth() + ")");
             PowerUps.stop(p, false);
             Casting.clear(p);
             Casting.clear(demon);
