@@ -946,6 +946,8 @@ public final class Casting {
 
     private static void startCast(ServerPlayer p, MagicData d, MoveDef m) {
         if (stunned(p)) return;
+        // Evan's pick 1 (Dec 13): a power-up's first second is its eruption; spells wait for it.
+        if (PowerUps.transforming(p)) return;
         // Evan (Dec 11): casting a spell takes you out of your movement form. Giant stays up: it is Titan's
         // fighting size, and its spells hit harder while it lasts (Evan, Dec 11, PR 87).
         var travel = TravelModes.activeMode(p);

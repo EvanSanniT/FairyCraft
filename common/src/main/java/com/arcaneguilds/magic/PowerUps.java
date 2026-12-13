@@ -26,7 +26,12 @@ public final class PowerUps {
     private static final int WATCH_TICKS = 20;
     private static final net.minecraft.resources.ResourceLocation SPEED = ArcaneGuilds.id("powerup_speed");
 
-    private record Held(String id, School school, PowerUpDef def) {}
+    private record Held(String id, School school, PowerUpDef def, long since) {}
+    /**
+     * Evan's pick 1 (Dec 13, round 2): powering up is a moment. For this long after a power-up starts the aura
+     * erupts round the mage (everyone sees it) and they can't cast yet.
+     */
+    public static final int ERUPT_TICKS = 20;
     private static final Map<ServerPlayer, Held> HELD = new WeakHashMap<>();
     private static final Map<ServerPlayer, Long> DRAINED_UNTIL = new WeakHashMap<>();
     /** Players whose power-up's first landing spell has not burst yet (Evan's pick 5, Dec 13). */
@@ -51,6 +56,18 @@ public final class PowerUps {
         var held = HELD.get(p);
         return held != null && p.isAlive() && !p.isSpectator()
                 && PlayerStore.INSTANCE.magic(p).school == held.school();
+    }
+
+    /** True while the power-up that just started is still erupting: no casting yet (pick 1). */
+    public static boolean transforming(ServerPlayer p) {
+        var held = HELD.get(p);
+        return held != null && active(p) && now(p) < held.since() + ERUPT_TICKS;
+    }
+
+    /** GameTests: skip the eruption so a spell can be cast at once. */
+    public static void skipEruptionForTest(ServerPlayer p) {
+        var held = HELD.get(p);
+        if (held != null) HELD.put(p, new Held(held.id(), held.school(), held.def(), held.since() - ERUPT_TICKS));
     }
 
     static PowerUpDef.Mods mods(ServerPlayer p) {
@@ -125,7 +142,7 @@ public final class PowerUps {
     }
 
     private static void begin(ServerPlayer p, String id, MagicData d, PowerUpDef def) {
-        var held = new Held(id, d.school, def);
+        var held = new Held(id, d.school, def, now(p));
         HELD.put(p, held);
         var speed = p.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null && def.mods().speed() > 0) {
@@ -140,22 +157,31 @@ public final class PowerUps {
 
     /**
      * Evan's pick 5 (Dec 13): the first spell that lands in a power-up bursts. A shockwave in the power-up's colour
-     * hits every other enemy within {@link #FINISHER_RADIUS} blocks for {@link #FINISHER_SHARE} of that hit and
-     * throws them back, and the ground shakes for players nearby. The spell's own target takes its normal hit.
+     * hits every other enemy within {@link #FINISHER_RADIUS} blocks for {@link #FINISHER_SHARE} of that hit, and
+     * the ground shakes for players nearby. The spell's own target takes its normal hit.
      */
     static void finisher(ServerPlayer p, LivingEntity target, float hit) {
         if (!active(p) || FINISHER.remove(p) == null) return;
+        // The burst goes off on the next tick, after the spell has finished its own hits: run inside the spell's
+        // hit loop it could change which foes an area spell reached (and so its slows; Ice Devil's Rage on CI).
+        BURSTS.put(p, new Burst(target, hit));
+    }
+
+    private record Burst(LivingEntity target, float hit) {}
+    private static final Map<ServerPlayer, Burst> BURSTS = new WeakHashMap<>();
+
+    private static void burst(ServerPlayer p, LivingEntity target, float hit) {
         var held = HELD.get(p);
+        if (held == null || target.level() != p.level()) return;
         var at = target.position().add(0, target.getBbHeight() * .5, 0);
         var box = target.getBoundingBox().inflate(FINISHER_RADIUS);
         for (var e : p.serverLevel().getEntitiesOfClass(LivingEntity.class, box,
                 e -> e != target && e != p && e.isAlive() && Casting.enemy(p, e)
                         && e.position().distanceTo(target.position()) <= FINISHER_RADIUS)) {
+            // The burst never uses up the foe's hurt cooldown, so a spell's later hits still land.
+            int invulnerable = e.invulnerableTime;
             e.hurt(p.damageSources().indirectMagic(p, p), hit * FINISHER_SHARE);
-            var away = e.position().subtract(target.position()).multiply(1, 0, 1);
-            if (away.lengthSqr() < 1e-4) away = new net.minecraft.world.phys.Vec3(1, 0, 0);
-            away = away.normalize();
-            e.knockback(.6, -away.x, -away.z);
+            e.invulnerableTime = invulnerable;
         }
         p.level().playSound(null, at.x, at.y, at.z, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(),
                 net.minecraft.sounds.SoundSource.PLAYERS, .7f, 1.25f);
@@ -180,6 +206,8 @@ public final class PowerUps {
     }
 
     static void tick(ServerPlayer p) {
+        var burst = BURSTS.remove(p);
+        if (burst != null) burst(p, burst.target(), burst.hit());
         var held = HELD.get(p);
         if (held == null) return;
         var d = PlayerStore.INSTANCE.magic(p);
@@ -243,6 +271,8 @@ public final class PowerUps {
         tag.putLong("powerup_ready", data.lost().powerupReady());
         tag.putInt("slayer_generation", data.lost().generation());
         tag.putLong("powerup_drained", DRAINED_UNTIL.getOrDefault(p, 0L));
+        // Pick 4 (Dec 13, round 2): the Forms tab shows when the daily feast is back.
+        tag.putLong("powerup_feast", data.lost().feastReady());
         if (held != null && active(p)) {
             tag.putString("powerup_active", held.id());
             tag.putFloat("powerup_drain", held.def().drainPerSec());
