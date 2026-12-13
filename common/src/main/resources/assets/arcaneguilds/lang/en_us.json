@@ -463,5 +463,21 @@
   "item.arcaneguilds.conductors_baton.desc": "Use to draw mobs in; sneak-use to push them away.",
   "item.arcaneguilds.rose_sword": "Rose Sword",
   "item.arcaneguilds.rose_sword.desc": "Each hit softens the target's armour, up to three times.",
-  "effect.arcaneguilds.softened": "Softened"
+  "effect.arcaneguilds.softened": "Softened",
+  "entity.arcaneguilds.royal_lancer": "Royal Lancer",
+  "entity.arcaneguilds.royal_rifleman": "Royal Rifleman",
+  "entity.arcaneguilds.legion": "Legion",
+  "entity.arcaneguilds.exceed_citizen": "Exceed Citizen",
+  "entity.arcaneguilds.lacrima_mite": "Lacrima Mite",
+  "entity.arcaneguilds.skyfin_ray": "Skyfin Ray",
+  "entity.arcaneguilds.drained_husk": "Drained Husk",
+  "item.arcaneguilds.royal_lance": "Royal Lance",
+  "item.arcaneguilds.royal_rifle": "Royal Rifle",
+  "item.arcaneguilds.royal_lancer_spawn_egg": "Royal Lancer Spawn Egg",
+  "item.arcaneguilds.royal_rifleman_spawn_egg": "Royal Rifleman Spawn Egg",
+  "item.arcaneguilds.legion_spawn_egg": "Legion Spawn Egg",
+  "item.arcaneguilds.exceed_citizen_spawn_egg": "Exceed Citizen Spawn Egg",
+  "item.arcaneguilds.lacrima_mite_spawn_egg": "Lacrima Mite Spawn Egg",
+  "item.arcaneguilds.skyfin_ray_spawn_egg": "Skyfin Ray Spawn Egg",
+  "item.arcaneguilds.drained_husk_spawn_egg": "Drained Husk Spawn Egg"
 }
