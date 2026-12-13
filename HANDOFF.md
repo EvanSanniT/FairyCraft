@@ -1,3 +1,54 @@
+# HANDOFF: Edolas E3.4 Mobs (branch `terra/edolas-e3.4-mobs`, on top of E3.3)
+
+- **Step:** E3.4 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e3.3-items` (described below). Merge order: E1 → E2.3 → E2.4 → E2.2 → E2.5 → E3.1 → E3.2 → E3.3 → this.
+- **Local only:** not pushed yet.
+- **Done (code in `common/.../world/edolas/mobs/`, army in `.../wanted/`):**
+  - **Legion** (tameable flying mount, Sky Isles):
+    - Feed it Refined Lacrima Cores: each has a 1 in 3 chance to tame it; once tamed, a core heals it.
+    - Only its owner can ride it (right-click with an empty hand). It needs no fuel.
+    - Ridden, it flies where the rider looks while they hold forward, slows on back, and glides down gently with no input.
+    - It never takes fall damage, and glides rather than drops when unridden.
+    - Tamed ones get a harness and saddle pad, and don't despawn. Owner and taming survive a save.
+  - **Royal Lancer and Royal Rifleman** (join the Soldier and Fairy Hunter):
+    - Lancer: 28 health, hits for 6 with extra knockback and reach, and couches its lance while fighting.
+    - Rifleman: keeps its distance and fires shots (arrows, so armour and shields work) from up to 18 blocks, rifle at the shoulder.
+    - Both are Wanted-aware like the rest. A rifleman's kill arrests too (the shooter is the soldier).
+    - Pursuit patrols now mix the ranks: soldier, lancer, rifleman, and round again.
+    - **Garrison patrols:** on Royal land (the city box and the Royal Plains), a group of three (soldier, lancer, rifleman) walks the area near players, up to 3 soldiers near you. They ignore the innocent and leave 30 s after no player is within 96 blocks.
+  - **Exceed Citizen** (neutral, Extalia): a small winged cat in three coats. It runs if hurt. Click it and it says a line that depends on your Exceeds standing (wary, neutral, or friendly with hints about Legions and the Queen). Lines are original.
+  - **Lacrima Mite** (hostile pest, caves and mines): each bite drains 1 charge from a charged item, the one in hand first. The charge just leaks away, so the reserves don't move.
+  - **Skyfin Ray** (passive, under the islands): circles slowly under an island. Players in the column above it (3 blocks across, 10 up) get lifted (Levitation), then a soft fall (Slow Falling).
+  - **Drained Husk** (hostile, mined-out land): slow and tough, doesn't burn in daylight. Every Lacrima Ore mined in Edolas is counted per chunk (`MinedLand`). Where 12 or more have come out of the 3×3 chunks around you, husks rise: up to 1 at full reserves and up to 5 when they're empty, more often as they fall.
+  - **Spawner** (`EdolasMobs`, every 10 s around each player in Edolas):
+    - mites underground in the dark (up to 3)
+    - husks on mined-out land
+    - rays under islands in the Sky and Fallen Isles (up to 2)
+    - Legions on the Sky Isles (up to 2)
+    - Exceeds within the staff-set Extalia radius (up to 6)
+    - garrison patrols on Royal land
+    - Hostile ones stay away on Peaceful. Real roosts, mines and Extalia are later builds; this places the creatures where those will be.
+  - **Own models and textures for all of them** (`mobs/client/`: `LegionModel` 128×64, `ExceedModel`, `MiteModel`, `RayModel`, `HuskModel`, and `ArmyModel`, the humanoid plus a helm crest, pauldrons, tabard and cape).
+    - `tools/art/edolas/make_mobs.py` paints each texture on the same boxes the Java models declare, plus the lance and rifle icons, spawn eggs and lang.
+    - It replaces `make_soldiers.py`; the army's E3.2 skins used the player layout and are redrawn.
+    - The old `RoyalSoldierRenderer` is gone; `EdolasMobRenderers` draws everyone.
+  - **Staff:** `/edolas mobs spawn` (one spawner pass now), `mined` (mined-out count here and the husk cap), `clearmined`.
+- **Not done / later steps:**
+  - Legion riders in the Fairy Hunter squad and the Royal "Legion licence" (design call, E3.1 note).
+  - Legion flight has only been tested in code. Riding, ownership and fall damage are covered by GameTests, but it hasn't been flown by a person yet.
+  - Hand-built roosts, mines and Extalia (E2.1, E3.5).
+  - Folded Legion wings stand up in a V on the ground; a nicer resting pose would be good.
+- **Decisions for Evan:** taming odds; flight speed; spawn caps; husk threshold (12 ores per 3×3 chunks); whether garrison patrols should also appear when no one is near the city.
+- **Tests (2026-12-13, all run in this container):**
+  - `./gradlew build`: passed. JUnit `MobRulesTest` 2/2 (husk cap and chance against the reserves, the mined-out threshold).
+  - `./gradlew :neoforge:runGameTestServer`: **248/248**. 6 new `EdolasMobTests`:
+    - taming with cores, owner-only riding, no fall damage, and saving
+    - the mite draining the held item first, then the pack
+    - the ray lifting only players above it
+    - Exceed lines by standing and coats
+    - mined-land counting
+    - lancer and rifleman gear, the rank mix, garrison duty surviving a save, and a rifleman shooting a Wanted player
+  - Bench client, NeoForge and Fabric: **22/22** each. The new `18-edolas-mobs` shot draws all nine kinds on their own models (9/9). Picture: `docs/terraforming/edolas/media/e3.4-mobs-neoforge.jpg`.
+
 # HANDOFF: Edolas E3.3 Legendary and illegal items (branch `terra/edolas-e3.3-items`, on top of E3.2)
 
 - **Step:** E3.3 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e3.2-wanted` (described below). Merge order: E1 → E2.3 → E2.4 → E2.2 → E2.5 → E3.1 → E3.2 → this.

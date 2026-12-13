@@ -995,6 +995,70 @@ final class AutoBench {
                     sp.getInventory().clearContent();
                 });
                 server(mc, "gamemode creative @a");
+                journeyStep = 61;
+                journeyWait = 0;
+            }
+            // E3.4: everyone on their own model: the army's four ranks, a Legion, an Exceed, a mite, a husk and a ray.
+            case 61 -> {
+                var srv = mc.getSingleplayerServer();
+                srv.execute(() -> {
+                    benchDifficulty = srv.getWorldData().getDifficulty();
+                    srv.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);  // so the hostile ones stay
+                    var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+                    int x = parkourStart.getX() - 24, z = parkourStart.getZ() + 30;
+                    int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                    // A flat, open stage so everyone is in view.
+                    var floor = com.arcaneguilds.world.edolas.terrain.EdolasTerrain.GRASS_BLOCK.get().defaultBlockState();
+                    for (int dx = -14; dx <= 10; dx++)
+                        for (int dz = -2; dz <= 16; dz++) {
+                            lvl.setBlock(new net.minecraft.core.BlockPos(x + dx, y - 1, z + dz), floor, 2);
+                            for (int dy = 0; dy < 12; dy++)
+                                lvl.setBlock(new net.minecraft.core.BlockPos(x + dx, y + dy, z + dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                        }
+                    var sp = srv.getPlayerList().getPlayers().get(0);
+                    sp.teleportTo(lvl, x + 0.5, y, z + 0.5, 0, 8);
+                    Object[][] cast = {
+                            {com.arcaneguilds.world.edolas.mobs.MobsRegistry.LEGION.get(), -7.0, 9.5, 0.0},
+                            {com.arcaneguilds.world.edolas.wanted.WantedRegistry.ROYAL_SOLDIER.get(), -3.0, 6.0, 0.0},
+                            {com.arcaneguilds.world.edolas.wanted.WantedRegistry.ROYAL_LANCER.get(), -1.6, 7.0, 0.0},
+                            {com.arcaneguilds.world.edolas.wanted.WantedRegistry.ROYAL_RIFLEMAN.get(), -0.2, 7.0, 0.0},
+                            {com.arcaneguilds.world.edolas.wanted.WantedRegistry.FAIRY_HUNTER.get(), 1.2, 6.5, 0.0},
+                            {com.arcaneguilds.world.edolas.mobs.MobsRegistry.EXCEED_CITIZEN.get(), 1.8, 3.5, 0.0},
+                            {com.arcaneguilds.world.edolas.mobs.MobsRegistry.LACRIMA_MITE.get(), -0.8, 3.0, 0.0},
+                            {com.arcaneguilds.world.edolas.mobs.MobsRegistry.DRAINED_HUSK.get(), 3.6, 6.0, 0.0},
+                            {com.arcaneguilds.world.edolas.mobs.MobsRegistry.SKYFIN_RAY.get(), 4.5, 11.0, 5.0}};
+                    for (Object[] c : cast) {
+                        var type = (net.minecraft.world.entity.EntityType<?>) c[0];
+                        var e = (net.minecraft.world.entity.Mob) type.create(lvl);
+                        double ex = x + 0.5 + (double) c[1], ez = z + 0.5 + (double) c[2];
+                        e.moveTo(ex, y + (double) c[3], ez, 180, 0);
+                        e.setYHeadRot(180);
+                        e.setYBodyRot(180);
+                        e.setNoAi(true);
+                        e.addTag("arcaneguilds.bench_mobs");
+                        lvl.addFreshEntity(e);
+                    }
+                });
+                journeyStep = 62;
+                journeyWait = 0;
+            }
+            case 62 -> {
+                if (++journeyWait < 80) return;
+                var srv = mc.getSingleplayerServer();
+                java.util.Set<net.minecraft.world.entity.EntityType<?>> kinds = new java.util.HashSet<>();
+                for (var e : mc.level.entitiesForRendering())
+                    if (e.getTags().contains("arcaneguilds.bench_mobs") || e instanceof com.arcaneguilds.world.edolas.wanted.RoyalSoldier
+                            || e.getType().getDescriptionId().startsWith("entity.arcaneguilds.")) kinds.add(e.getType());
+                kinds.removeIf(t -> !t.getDescriptionId().startsWith("entity.arcaneguilds."));
+                journeyShot(mc, "18-edolas-mobs", kinds.size() >= 9,
+                        kinds.size() + "/9 kinds drawn: Legion, the army's four ranks, Exceed, Lacrima Mite, Drained Husk, Skyfin Ray");
+                srv.execute(() -> {
+                    var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+                    var sp = srv.getPlayerList().getPlayers().get(0);
+                    for (var e : lvl.getEntities((net.minecraft.world.entity.Entity) null, sp.getBoundingBox().inflate(32),
+                            e -> e.getTags().contains("arcaneguilds.bench_mobs"))) e.discard();
+                    if (benchDifficulty != null) srv.setDifficulty(benchDifficulty, true);
+                });
                 journeyStep = 99;
             }
             case 99 -> {
@@ -1009,6 +1073,8 @@ final class AutoBench {
             default -> finish(mc);
         }
     }
+
+    private static net.minecraft.world.Difficulty benchDifficulty;
 
     private static void runLedger(Minecraft mc) {
         if (!ledgerSetup) {
