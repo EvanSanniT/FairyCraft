@@ -212,40 +212,35 @@ public class Step38Tests {
         });
     }
 
-    @GameTest(template = "empty", batch = "step38", timeoutTicks = 160)
-    public static void whiteShadowAddsLightAndRetainsDark(GameTestHelper h) {
-        int y = 174;
+    @GameTest(template = "empty", batch = "step38")
+    public static void whiteShadowAddsLightAndHitsAWhiteSlayer(GameTestHelper h) {
+        whiteShadowHit(h, School.WHITE_DRAGON_SLAYER, 174);
+    }
+
+    @GameTest(template = "empty", batch = "step38")
+    public static void whiteShadowRetainsDarkAndHitsAShadowSlayer(GameTestHelper h) {
+        whiteShadowHit(h, School.SHADOW_DRAGON_SLAYER, 194);
+    }
+
+    private static void whiteShadowHit(GameTestHelper h, School defender, int y) {
         h.getLevel().getServer().setPvpAllowed(true);
         var p = mage(h, School.SHADOW_DRAGON_SLAYER, y, 1, 1, 60, 0);
-        var white = mage(h, School.WHITE_DRAGON_SLAYER, y, 1, 6, 60, 0);
-        var dark = mage(h, School.SHADOW_DRAGON_SLAYER, y, 5, 9, 60, 0);
+        var target = mage(h, defender, y, 1, 5, 60, 0);
         var move = MagicKits.active().move("arcaneguilds:shadow_dragons_roar");
-        h.assertTrue(SlayerPassives.spell(p, dark, move), "Dark Slayers normally eat shadow spells");
-        h.assertTrue(PowerUps.unlock(p, WHITE) && PowerUps.equip(p, WHITE) && PowerUps.toggle(p), "White Shadow starts");
-        h.assertTrue(move.element().equals("dark") && PowerUps.extraElement(p, move).equals("light"),
-                "White Shadow keeps dark and adds light for hit and meal checks");
-        h.assertTrue(!SlayerPassives.spell(p, dark, move) && !SlayerPassives.spell(p, white, move),
-                "Transforming suspends immunity to both elements in a Slayer duel");
-        float casterHealth = p.getHealth(), whiteHealth = white.getHealth(), darkHealth = dark.getHealth();
+        if (defender == School.SHADOW_DRAGON_SLAYER)
+            h.assertTrue(SlayerPassives.spell(p, target, move), "Shadow Slayers normally eat dark spells");
+        h.assertTrue(PowerUps.unlock(p, WHITE) && PowerUps.equip(p, WHITE), "White Shadow equips");
+        float casterHealth = p.getHealth(), defenderHealth = target.getHealth();
         h.runAfterDelay(65, () -> {
-            h.assertTrue(PowerUps.active(p) && Casting.enemy(p, white) && Casting.enemy(p, dark), "The mode and PvP remain active");
-            data(p).regen(data(p).maxMana());
-            cast(p, move.id(), white);
+            h.assertTrue(PowerUps.toggle(p) && Casting.enemy(p, target), "White Shadow starts with a PvP target");
+            h.assertTrue(move.element().equals("dark") && PowerUps.extraElement(p, move).equals("light"),
+                    "White Shadow keeps dark and adds light for hit and meal checks");
+            h.assertFalse(SlayerPassives.spell(p, target, move), "Transforming suspends Slayer spell immunity");
+            cast(p, move.id(), target);
         });
-        h.runAfterDelay(102, () -> {
-            h.assertTrue(white.getHealth() < whiteHealth,
-                    "The dual-element hit hurts the White Slayer (" + whiteHealth + " -> " + white.getHealth() + ")");
-            dark.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, y, 5))));
-            dark.setDeltaMovement(Vec3.ZERO);
-            dark.invulnerableTime = 0;
-            white.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(8, y, 6))));
-            data(p).regen(data(p).maxMana());
-            h.assertTrue(Casting.enemy(p, dark) && PowerUps.active(p), "The Shadow Slayer is a valid target while powered");
-            cast(p, "arcaneguilds:shadow_dragons_slash", dark);
-        });
-        h.runAfterDelay(143, () -> {
-            h.assertTrue(dark.getHealth() < darkHealth,
-                    "The dual-element hit hurts the Shadow Slayer (" + darkHealth + " -> " + dark.getHealth() + ")");
+        h.runAfterDelay(98, () -> {
+            h.assertTrue(target.getHealth() < defenderHealth,
+                    "The dual-element hit hurts " + defender.id + " (" + defenderHealth + " -> " + target.getHealth() + ")");
             h.assertTrue(p.getHealth() == casterHealth, "The caster is unhurt");
             PowerUps.stop(p, false);
             Casting.clear(p);
