@@ -2,6 +2,8 @@ package com.arcaneguilds.magic;
 
 import com.arcaneguilds.magic.balance.BalanceBands;
 import com.arcaneguilds.magic.kit.KitCatalog;
+import com.arcaneguilds.magic.kit.PowerUpDef;
+import com.mojang.serialization.JsonOps;
 import com.arcaneguilds.magic.kit.KitJson;
 import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.magic.kit.PowerConfig;
@@ -256,7 +258,10 @@ public final class MagicKits {
         Map<String, SchoolDef> schools = new LinkedHashMap<>();
         read(manager, "magic/moves", errors, (id, json) -> moves.put(id, KitJson.move(id, json)));
         read(manager, "magic/schools", errors, (id, json) -> schools.put(id, KitJson.school(id, json)));
-        return new KitCatalog(moves, schools, errors);
+        Map<String, PowerUpDef> powerUps = new LinkedHashMap<>();
+        read(manager, "magic/powerups", errors,
+                (id, json) -> powerUps.put(id, PowerUpDef.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow()));
+        return new KitCatalog(moves, schools, powerUps, errors);
     }
 
     /** Loads the shipped classpath {@code data/arcaneguilds/magic} JSONs without needing a MinecraftServer. */
@@ -269,7 +274,10 @@ public final class MagicKits {
                 (id, json) -> moves.put(id, KitJson.move(id, json)));
         readClasspath("data/arcaneguilds/magic/schools", errors,
                 (id, json) -> schools.put(id, KitJson.school(id, json)));
-        bundledCache = new KitCatalog(moves, schools, errors);
+        Map<String, PowerUpDef> powerUps = new TreeMap<>();
+        readClasspath("data/arcaneguilds/magic/powerups", errors,
+                (id, json) -> powerUps.put(id, PowerUpDef.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow()));
+        bundledCache = new KitCatalog(moves, schools, powerUps, errors);
         return bundledCache;
     }
 

@@ -17,8 +17,9 @@ public final class MagicData {
      * 4 = step 2.3 (level/xp/prestige). 5 = step 2.4 (seven stats + manual mode flag).
      * 6 = step 2.5 (personal bests in a nested "records" block, equipped transformation in a nested "forms" block).
      * 7 = step 2.6 (move loadout, presets and learned moves in a nested "loadout" block).
+     * 10 = step 3.7 (held power-ups use the equipped slot and shared cooldown in the existing "lost" block).
      */
-    public static final int SCHEMA = 9;
+    public static final int SCHEMA = 10;
     /** Ticks between any two casts, so the two slots cannot be fired on the same tick. */
     public static final int CAST_GAP = 6;
 
@@ -217,8 +218,12 @@ public final class MagicData {
         public Lost withTrial(Map<String, Integer> progress) {
             return new Lost(offer, offerExpires, source, offerGeneration, generation, progress, declined, powerups, equippedPowerup, powerupReady);
         }
+        public Lost withPowerUp(String id, long ready) {
+            return new Lost(offer, offerExpires, source, offerGeneration, generation,
+                    trialProgress, declined, powerups, id, ready);
+        }
         public Lost awakened() {
-            return new Lost("", 0, "", 0, offerGeneration, Map.of(), declined, java.util.List.of(), "", 0);
+            return new Lost("", 0, "", 0, offerGeneration, Map.of(), declined, java.util.List.of(), "", powerupReady);
         }
     }
 

@@ -78,9 +78,52 @@ public final class LedgerEffects {
     static PlayerFormLayer.Attachment attachment(int owner) {
         for (int i = tracks.size() - 1; i >= 0; i--) {
             Track track = tracks.get(i);
-            if (track.owner == owner && track.attachment != null) return track.attachment;
+            if (track.owner == owner && track.attachment != null && !track.attachment.powerUp) return track.attachment;
         }
         return null;
+    }
+
+    static PlayerFormLayer.Attachment powerUpAttachment(int owner) {
+        for (var track : tracks) {
+            if (track.owner == owner && track.phase.equals("powerup_form")) return track.attachment;
+        }
+        return null;
+    }
+
+    private static void powerUpEffect(CompoundTag tag, long now) {
+        int owner = tag.getInt("owner");
+        String phase = tag.getString("phase"), id = tag.getString("powerup");
+        var level = Minecraft.getInstance().level;
+        Entity entity = level == null ? null : level.getEntity(owner);
+        var previous = powerUpAttachment(owner);
+        if (phase.equals("powerup_end")) {
+            tracks.removeIf(t -> t.owner == owner && t.phase.equals("powerup_form"));
+            if (entity != null && previous != null)
+                SoundStacks.play(previous.move, SoundStacks.Beat.END, entity.position());
+            return;
+        }
+        var def = MagicKits.active().powerUps().get(id);
+        if (def == null) return;
+        var move = PowerUpVisuals.carrier(id, tag.getString("school"), def);
+        long start = now;
+        var attachment = new PlayerFormLayer.Attachment(move, def.fx().preset(), true);
+        for (int i = 0; i < tracks.size(); i++) {
+            var old = tracks.get(i);
+            if (old.owner != owner || !old.phase.equals("powerup_form")) continue;
+            if (old.move.equals(move)) {
+                start = old.start;
+                attachment = old.attachment;
+            }
+            tracks.remove(i);
+            break;
+        }
+        if (entity != null && phase.equals("powerup_start")) {
+            SoundStacks.play(move, SoundStacks.Beat.RELEASE, entity.position());
+            MagicFx.release(move, owner, now, entity.position().add(0, .6, 0), new Vec3(0, 1, 0));
+        }
+        if (tracks.size() >= 256) tracks.remove(0);
+        tracks.add(new Track(move, "powerup_form", owner, start, Vec3.ZERO, Vec3.ZERO,
+                (int) (now - start + 45), 1, start, attachment));
     }
 
     private static final List<Track> tracks = new ArrayList<>();
@@ -186,6 +229,17 @@ public final class LedgerEffects {
                             .add(owner.getLookAngle().scale(.7)), t.owner, t.stamp);
                 continue;
             }
+            if (t.phase.equals("powerup_form")) {
+                String preset = t.attachment.preset;
+                if ((preset.equals("arcaneguilds:white_drive") || preset.equals("arcaneguilds:shadow_drive"))
+                        && now % (low() ? 8 : 4) == 0) {
+                    Entity owner = mc.level.getEntity(t.owner);
+                    if (owner != null && owner.getDeltaMovement().horizontalDistanceSqr() > .002)
+                        MagicFx.travel(t.move, t.owner, t.stamp, owner.position().add(0, .8, 0),
+                                owner.getDeltaMovement());
+                }
+                continue;
+            }
             if (!t.phase.equals("strike") || !projectile(t.move)) continue;
             double u = Math.min(1, (now - t.start + 1) / (double) t.duration);
             Vec3 dir = t.b.subtract(t.a);
@@ -244,6 +298,10 @@ public final class LedgerEffects {
         tick();
         var level = Minecraft.getInstance().level;
         if (level == null) return;
+        if (n.getString("phase").startsWith("powerup_")) {
+            powerUpEffect(n, level.getGameTime() - aged);
+            return;
+        }
         MoveDef m = MagicKits.def(n.getString("move"));
         if (m == null) return;
         String preset = FxPresets.presetId(m);
@@ -557,10 +615,11 @@ public final class LedgerEffects {
                 Vec3 look = owner.getLookAngle();
                 dir = new Vec3(look.x, 0, look.z).lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : new Vec3(look.x, 0, look.z);
             }
-            if (t.phase.equals("form") || seal) {
+            boolean attachedForm = t.phase.equals("form") || t.phase.equals("powerup_form");
+            if (attachedForm || seal) {
                 if (owner == null) continue;
                 Vec3 feet = owner.getPosition(partial);
-                if (t.phase.equals("form")) {
+                if (attachedForm) {
                     if (owner == mc.player && mc.options.getCameraType().isFirstPerson()) continue;
                     a = feet;
                     if (!t.attachment.visibleThisFrame()) continue;

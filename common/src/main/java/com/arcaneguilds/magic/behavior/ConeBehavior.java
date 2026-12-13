@@ -17,7 +17,7 @@ public final class ConeBehavior implements SpellBehavior {
 
     @Override
     public boolean execute(BehaviorContext ctx) {
-        double range = Math.max(1.0, ctx.move().range());
+        double range = Math.max(1.0, ctx.range());
         double halfDeg = ctx.params().num("half_angle_deg", 35.0);
         Vec3 eye = ctx.eye(), look = ctx.look();
         ctx.fx("strike", eye, eye.add(look.scale(range)), ctx.params().integer("duration_ticks", 12), halfDeg);
@@ -28,7 +28,7 @@ public final class ConeBehavior implements SpellBehavior {
 
     /** A Roar uses the release-time origin and aim even if its clash window lasts several ticks. */
     public static void land(BehaviorContext ctx, double strength) {
-        double range = Math.max(1.0, ctx.move().range());
+        double range = Math.max(1.0, ctx.range());
         double halfDeg = ctx.params().num("half_angle_deg", 35.0);
         Vec3 eye = ctx.eye(), look = ctx.look();
         var p = ctx.caster();

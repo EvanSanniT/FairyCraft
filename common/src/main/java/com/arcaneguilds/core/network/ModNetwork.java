@@ -133,6 +133,11 @@ public final class ModNetwork {
                                     receipts.put(p, m.sequence);
                                     var d = PlayerStore.INSTANCE.magic(p);
                                     switch (m.action) {
+                                        case "powerup_toggle", "powerup_equip" -> {
+                                            if (m.revision != d.revision) send(p, false, true);
+                                            else if (m.action.equals("powerup_toggle")) com.arcaneguilds.magic.PowerUps.toggle(p);
+                                            else com.arcaneguilds.magic.PowerUps.equip(p, m.school);
+                                        }
                                         case "lost_review", "lost_accept", "lost_decline" ->
                                                 com.arcaneguilds.magic.LostMagic.respond(p, m.action, m.school, m.revision);
                                         case "bind" -> {
@@ -465,6 +470,7 @@ public final class ModNetwork {
         var t = new CompoundTag();
         t.putString("school", d.schoolId());
         com.arcaneguilds.magic.LostMagic.writeCard(p, d, t);
+        com.arcaneguilds.magic.PowerUps.writeState(p, persistent, t);
         t.putBoolean("practice", PracticeArena.active(p));
         // Step 2.14: the Arsenal item in hand ("" for none) and its name, for the HUD.
         var drawn = com.arcaneguilds.magic.ItemKits.item(com.arcaneguilds.magic.MagicKits.active(), d,

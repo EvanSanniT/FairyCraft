@@ -190,9 +190,13 @@ final class SpellHud {
     private static boolean formFrame(GuiGraphics g, int x, int y0, int w, int rows, float mana, long now) {
         var st = ClientPayloads.state;
         MoveDef form = MagicKits.def(st.getString("in_form"));
-        float drain = st.getFloat("form_drain");
-        if (form == null || drain <= 0) return false;
-        int tint = lighten(form.fx().resolvedTint(now, MagicFx.school(form).primary));
+        var power = MagicKits.active().powerUps().get(st.getString("powerup_active"));
+        float drain = st.getFloat("form_drain") + st.getFloat("powerup_drain");
+        long drained = Math.max(0, st.getLong("powerup_drained") - now);
+        if (drain <= 0 && drained == 0) return false;
+        int tint = drained > 0 ? 0xffa6a3ad : power != null
+                ? lighten(PowerUpVisuals.tint(power, st.getString("school")))
+                : form != null ? lighten(form.fx().resolvedTint(now, MagicFx.school(form).primary)) : 0xffa6a3ad;
         int top = y0 - 16, bottom = y0 + rows * SLOT + (rows - 1) * (GAP + 3) + 2;
         int l = x - 4, r = x + w + 4;
         g.fill(l, top, r, top + 1, tint);
@@ -201,12 +205,15 @@ final class SpellHud {
         g.fill(r - 1, top, r, bottom + 1, tint);
         int secs = secondsLeft(mana, drain);
         // The bar empties over the first minute shown; at 10 s or less it pulses red.
-        float frac = Math.clamp(secs / 60f, 0f, 1f);
-        boolean low = secs <= 10 && (now & 8) == 0;
+        float frac = drained > 0 ? Math.clamp(drained / 100f, 0f, 1f) : Math.clamp(secs / 60f, 0f, 1f);
+        boolean low = drained == 0 && secs <= 10 && !LedgerEffects.low() && (now & 8) == 0;
+        if (drained > 0 && !LedgerEffects.low() && (now & 4) != 0) tint = 0xff66636e;
         g.fill(x, y0 - 13, x + w, y0 - 11, 0xC0161220);
         g.fill(x, y0 - 13, x + (int) (w * frac), y0 - 11, low ? 0xFFE04A4A : tint);
         var f = Minecraft.getInstance().font;
-        String label = secs + "s";
+        String label = drained > 0 ? Component.translatable("powerup.arcaneguilds.drained").getString()
+                : power != null ? Component.translatable("powerup.arcaneguilds.drain_hud",
+                        new java.text.DecimalFormat("0.#").format(drain), secs).getString() : secs + "s";
         g.drawString(f, label, r - f.width(label) - 1, top - 9, low ? 0xFFE04A4A : tint, true);
         return true;
     }

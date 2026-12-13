@@ -22,7 +22,8 @@ public final class ClientEvents {
             // Step 2.14: G draws the next Arsenal item (its own spell bar), or puts the last one away.
             ITEM = key("swap_item", 71),
             // Evan (Dec 11): B uses the movement form (V still does when the magic has no full form).
-            TRAVEL = key("travel", 66);
+            TRAVEL = key("travel", 66),
+            POWER_UP = key("powerup", 72);
 
     private static KeyMapping key(String name, int code) {
         return new KeyMapping(
@@ -115,6 +116,7 @@ public final class ClientEvents {
         held = heldSlot != 0;
         while (EXIT.consumeClick()) if (mc.screen == null) ClientPayloads.intent("exit", "");
         while (ITEM.consumeClick()) if (mc.screen == null) ClientPayloads.intent("item", "");
+        while (POWER_UP.consumeClick()) if (mc.screen == null) ClientPayloads.intent("powerup_toggle", "");
         while (TRAVEL.consumeClick()) if (mc.screen == null) ClientPayloads.intent("travel", "");
     }
 
@@ -166,6 +168,7 @@ public final class ClientEvents {
         KeyMappingRegistry.register(LEDGER);
         KeyMappingRegistry.register(ITEM);
         KeyMappingRegistry.register(TRAVEL);
+        KeyMappingRegistry.register(POWER_UP);
         ClientTickEvent.CLIENT_POST.register(ClientEvents::tick);
         // Step 2.20: hovering movement forms steer the mage's own body before it moves each tick.
         ClientTickEvent.CLIENT_PRE.register(HoverMotion::tick);
@@ -364,7 +367,14 @@ public final class ClientEvents {
         int maxW = Math.max(110, Math.min(170, g.guiWidth() / 4));
         boolean jewelRow = !trial;
         String jewelShort = "";
+        long powerReady = s.getLong("powerup_ready") - mc.level.getGameTime();
+        var power = com.arcaneguilds.magic.MagicKits.active().powerUps().get(s.getString("powerup_equipped"));
+        String powerLine = lean && power != null ? net.minecraft.network.chat.Component.translatable(
+                !s.getString("powerup_active").isEmpty() ? "powerup.arcaneguilds.hud_active"
+                        : powerReady > 0 ? "powerup.arcaneguilds.hud_cooling" : "powerup.arcaneguilds.hud_ready",
+                glyph(POWER_UP), powerReady > 0 ? (powerReady + 19) / 20 : power.title()).getString() : "";
         int want = Math.max(f.width(titleComp), Math.max(lvlW, tryRowW));
+        want = Math.max(want, f.width(powerLine));
         want = Math.max(want, Math.max(f.width(hpText), Math.max(jewelRow ? 0 : f.width(jewelText), f.width(bottomLine))));
         if (!lean)
             want = Math.max(want, f.width(oneLine) <= maxW - 12 ? f.width(oneLine) : Math.max(f.width(action), f.width(hints)));
@@ -377,7 +387,7 @@ public final class ClientEvents {
         int hintY = splitHints ? actionY + 9 : -1;
         int bottomY = bottomLine.isEmpty() ? -1 : (splitHints ? hintY : actionY) + 9;
         int lastY = bottomY >= 0 ? bottomY : splitHints ? hintY : actionY;
-        int boxH = lean ? syOff + 48 - y : Math.max(jewelRow ? 69 : 79, lastY + 10 - y);
+        int boxH = lean ? syOff + 48 - y + (powerLine.isEmpty() ? 0 : 11) : Math.max(jewelRow ? 69 : 79, lastY + 10 - y);
         // The spell slots, cooldowns and Mana bar sit right of the hotbar (SpellHud).
         SpellHud.draw(g, school, slots, cds, totals, costs, usable, s.getFloat("mana"), s.getFloat("max"), keys,
                 allowed > 0 ? Math.max(allowed, slotCount()) : n);
@@ -433,6 +443,7 @@ public final class ClientEvents {
         g.drawString(f, fit(f, hpText, inner), x + 6, syOff + 32, hpTextColor, false);
         g.fill(x + 6, syOff + 42, x + w - 6, syOff + 44, 0x50000000);
         g.fill(x + 6, syOff + 42, x + 6 + (int) ((w - 12) * hpRatio), syOff + 44, hpBarColor);
+        if (!powerLine.isEmpty()) g.drawString(f, fit(f, powerLine, inner), x + 6, syOff + 47, muted, false);
         if (!jewelRow)
             g.drawString(f, fit(f, jewelText, inner), x + 6, syOff + 48, trial && dps == null ? muted : 0xff7a5410, false);
         if (!lean) g.drawString(f, fit(f, splitHints ? action : oneLine, inner), x + 6, actionY, ink, false);

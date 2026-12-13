@@ -1118,6 +1118,10 @@ public final class Casting {
     }
 
     static void applyEffects(LivingEntity e, String spec, String moveId) {
+        applyEffects(e, spec, moveId, 1);
+    }
+
+    private static void applyEffects(LivingEntity e, String spec, String moveId, float slowScale) {
         if (e == null || spec == null || spec.isBlank()) return;
         for (String part : spec.split(",")) {
             String[] f = part.trim().split(":");
@@ -1127,6 +1131,7 @@ public final class Casting {
                 var holder = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getHolder(id);
                 if (holder.isEmpty()) continue;
                 int ticks = Integer.parseInt(f[1]);
+                if (holder.get().equals(MobEffects.MOVEMENT_SLOWDOWN)) ticks = Math.round(ticks * slowScale);
                 int amp = f.length > 2 ? Integer.parseInt(f[2]) : 0;
                 boolean applied = e.addEffect(new net.minecraft.world.effect.MobEffectInstance(holder.get(), ticks, amp));
                 if (applied && e instanceof ServerPlayer player && (holder.get().equals(MobEffects.HEAL)
@@ -1144,6 +1149,7 @@ public final class Casting {
         final Tell t;
         final long time;
         final Vec3 a, dir;
+        final double range;
         /** A {@code cooldown_until_end} move stays on cooldown until this tick (0: its normal cooldown). */
         long cooldownUntil;
 
@@ -1155,11 +1161,13 @@ public final class Casting {
             this.time = time;
             this.a = p.getEyePosition();
             this.dir = p.getLookAngle();
+            this.range = PowerUps.range(p, m);
         }
 
         @Override public ServerPlayer caster() { return p; }
         @Override public MagicData data() { return d; }
         @Override public MoveDef move() { return m; }
+        @Override public double range() { return range; }
         @Override public BehaviorDef params() { return m.behavior(); }
         @Override public long now() { return time; }
         @Override public Vec3 eye() { return a; }
@@ -1479,7 +1487,7 @@ public final class Casting {
 
     private static void landed(ServerPlayer p, MoveDef m, LivingEntity e) {
         BehaviorDef b = m.behavior();
-        int slow = b.integer("slow_ticks", 0);
+        int slow = Math.round(b.integer("slow_ticks", 0) * PowerUps.iceSlow(p, m));
         if (slow > 0) e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, slow, b.integer("slow_amp", 0)), p);
         int ignite = b.integer("ignite_ticks", 0);
         if (ignite > 0) e.igniteForTicks(ignite);
@@ -1625,7 +1633,7 @@ public final class Casting {
         float roleMult = role == com.arcaneguilds.magic.kit.MagicRole.ATTACKER
                 ? com.arcaneguilds.magic.kit.MagicRole.ATTACK_BONUS : 1.0f;
         float finalDamage = Power.applySpellScale(spellMult, e,
-                damage * roleMult * TravelModes.giantPower(p) * (p.isFallFlying() ? FLYING_DAMAGE : 1f)
+                damage * roleMult * PowerUps.damage(p, e) * TravelModes.giantPower(p) * (p.isFallFlying() ? FLYING_DAMAGE : 1f)
                         * com.arcaneguilds.magic.progress.Mastery.damageMultiplier(state(p), m));
         boolean bonus = Power.isNonBossMonster(e) && Power.config().monsterBonus() > 1.0;
         float hpBefore = e.getHealth();
@@ -1637,7 +1645,7 @@ public final class Casting {
         // Step 2.7: on-hit status effects ("effects"), also for no-damage moves (Stink Flame, Skyscraper).
         String onHit = m.behavior().text("effects", "");
         if (!onHit.isEmpty() && (accepted || finalDamage <= 0) && e.isAlive()) {
-            applyEffects(e, onHit, m.id());
+            applyEffects(e, onHit, m.id(), PowerUps.iceSlow(p, m));
             if (finalDamage <= 0) {
                 hitFx(p, m, body(e), 0f, false, false);
                 com.arcaneguilds.magic.progress.Mastery.onHit(p, m, now(p));
@@ -2013,7 +2021,10 @@ public final class Casting {
     }
 
     public static void tick(MinecraftServer server) {
-        for (var p : server.getPlayerList().getPlayers()) advance(p);
+        for (var p : server.getPlayerList().getPlayers()) {
+            advance(p);
+            PowerUps.tick(p);
+        }
         expireTimeSlows(server);
         advanceRoars(server);
         advanceShots(server);
@@ -2417,7 +2428,7 @@ public final class Casting {
                     fx(p, f.move, "clash", body(p), body(attacker), 1, 1);
             }
         }
-        return amount;
+        return amount * (1 + PowerUps.mods(p).damageTaken());
     }
 
     static boolean standing(IceWallPart part) {
@@ -2518,6 +2529,7 @@ public final class Casting {
 
     public static void track(ServerPlayer viewer, ServerPlayer p) {
         ModNetwork.sendRankTo(viewer, p);
+        PowerUps.track(viewer, p);
         var f = forms.get(p);
         var g = guards.get(p);
         if (f != null)

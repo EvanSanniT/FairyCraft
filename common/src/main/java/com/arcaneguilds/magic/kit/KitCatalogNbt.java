@@ -6,6 +6,7 @@ import com.arcaneguilds.magic.progress.StatWeights;
 import com.arcaneguilds.magic.progress.StatsConfig;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 
@@ -83,6 +84,11 @@ public final class KitCatalogNbt {
         stc.putDouble("speed_per_point", sc.speedPerPoint());
         stc.putDouble("speed_max_bonus", sc.speedMaxBonus());
         out.put("stats", stc);
+        CompoundTag powerUps = new CompoundTag();
+        catalog.powerUps().forEach((id, def) ->
+                PowerUpDef.CODEC.encodeStart(NbtOps.INSTANCE, def).result()
+                        .ifPresent(tag -> powerUps.put(id, tag)));
+        out.put("powerups", powerUps);
         ListTag schools = new ListTag();
         for (SchoolDef s : catalog.schools().values()) {
             CompoundTag st = new CompoundTag();
@@ -239,7 +245,13 @@ public final class KitCatalogNbt {
                     st.contains("role") ? MagicRole.of(st.getString("role")) : MagicRole.NONE,
                     readStrings(st.getList("full_forms", Tag.TAG_STRING)), st.getBoolean("wip"), null));
         }
-        return new KitCatalog(moves, schools, List.of());
+        Map<String, PowerUpDef> powerUps = new LinkedHashMap<>();
+        var definitions = in.getCompound("powerups");
+        for (var id : definitions.getAllKeys()) {
+            PowerUpDef.CODEC.parse(NbtOps.INSTANCE, definitions.get(id)).result()
+                    .ifPresent(def -> powerUps.put(id, def));
+        }
+        return new KitCatalog(moves, schools, powerUps, List.of());
     }
 
     private static List<ArsenalEntry> readArsenal(ListTag list) {

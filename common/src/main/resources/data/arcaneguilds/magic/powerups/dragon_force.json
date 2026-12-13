@@ -1,0 +1,21 @@
+{
+  "title": "Dragon Force",
+  "family": "dragon",
+  "magics": [
+    "*dragon_slayer"
+  ],
+  "unlock": {
+    "rank": "S",
+    "rank_gen3": "A"
+  },
+  "drain_per_sec": 9,
+  "start_cost": 12,
+  "mods": {
+    "damage": 0.3,
+    "speed": 0.2,
+    "cone_range": 0.5
+  },
+  "fx": {
+    "preset": "arcaneguilds:dragon_force"
+  }
+}

@@ -236,7 +236,7 @@ public class Step35Tests {
             h.succeed();
         });
     }
-    @GameTest(template = "empty", batch = "step35", timeoutTicks = 100)
+    @GameTest(template = "empty", batch = "step35_mirror_offer", timeoutTicks = 100)
     public static void mirrorDuelCastsAndOffersIceDevil(GameTestHelper h) {
         int height = 160;
         var p = mage(h, School.ICE_MAKE, height, 1, 1);

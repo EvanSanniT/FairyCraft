@@ -1,0 +1,19 @@
+{
+  "title": "White Drive",
+  "family": "dragon",
+  "magics": [
+    "arcaneguilds:white_dragon_slayer"
+  ],
+  "unlock": {
+    "rank": "B"
+  },
+  "drain_per_sec": 7.5,
+  "start_cost": 8,
+  "mods": {
+    "damage": 0.15
+  },
+  "fx": {
+    "preset": "arcaneguilds:white_drive",
+    "tint": "#FAF1CD"
+  }
+}

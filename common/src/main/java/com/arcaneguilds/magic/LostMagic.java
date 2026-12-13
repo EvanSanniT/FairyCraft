@@ -72,6 +72,7 @@ public final class LostMagic {
             case "lost_accept" -> {
                 if (confirming.remove(p) != offer) return;
                 PracticeArena.leave(p);
+                PowerUps.stop(p, false);
                 Casting.clear(p);
                 MagicData.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, d).result().ifPresent(tag ->
                         undo.put(p.getUUID(), new Snapshot(tag, p.server.overworld().getGameTime() + UNDO_TICKS)));
@@ -92,6 +93,10 @@ public final class LostMagic {
         if (snap == null || p.server.overworld().getGameTime() > snap.until()) return false;
         var restored = MagicData.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, snap.data()).result().orElse(null);
         if (restored == null) return false;
+        PowerUps.stop(p, false);
+        var previous = PlayerStore.INSTANCE.magic(p).lost();
+        restored.setLost(restored.lost().withPowerUp(restored.lost().equippedPowerup(),
+                Math.max(previous.powerupReady(), restored.lost().powerupReady())));
         Casting.clear(p);
         PlayerStore.INSTANCE.setMagic(p, restored);
         restored.revision++;

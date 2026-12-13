@@ -15,10 +15,17 @@ import java.util.Map;
 public final class KitCatalog {
     private final Map<String, MoveDef> moves;
     private final Map<String, SchoolDef> schools;
+    private final Map<String, PowerUpDef> powerUps;
     private final Map<String, SchoolDef> enabled = new LinkedHashMap<>();
     private final List<String> problems = new ArrayList<>(), warnings = new ArrayList<>();
 
     public KitCatalog(Map<String, MoveDef> moves, Map<String, SchoolDef> schools, List<String> loadErrors) {
+        this(moves, schools, Map.of(), loadErrors);
+    }
+
+    public KitCatalog(Map<String, MoveDef> moves, Map<String, SchoolDef> schools,
+                      Map<String, PowerUpDef> powerUps, List<String> loadErrors) {
+        this.powerUps = Collections.unmodifiableMap(new LinkedHashMap<>(powerUps));
         this.moves = Collections.unmodifiableMap(new LinkedHashMap<>(moves));
         this.schools = Collections.unmodifiableMap(new LinkedHashMap<>(schools));
         problems.addAll(loadErrors);
@@ -43,6 +50,8 @@ public final class KitCatalog {
     public Map<String, SchoolDef> schools() {
         return schools;
     }
+
+    public Map<String, PowerUpDef> powerUps() { return powerUps; }
 
     public Map<String, SchoolDef> enabled() {
         return Collections.unmodifiableMap(enabled);

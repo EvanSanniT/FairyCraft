@@ -60,20 +60,20 @@ Second Origin Release is an Arc of Time pool move (Evan, Dec 10): **not** a powe
 
 Recommendation: use generic in-world titles ("Fire Dragon", "Iron Dragon") on the mob and keep canon names only in Ledger lore text, so many fire dragons can exist on a server without five "Igneel"s.
 
-## R2. Power-ups (timed bursts on the H key)
+## R2. Power-ups on the H key
 
 | Power-up (id) | Who | Canon | Effect (first pass) | Unlock |
 | --- | --- | --- | --- | --- |
-| Dragon Force (`dragon_force`) | any Dragon Slayer | ✓ | 15 s: +30% damage, +20% speed, Roar range +50%, scale overlay | Rank S (level 85); 3rd gen also at rank A |
-| White Drive / Shadow Drive (`white_drive`, `shadow_drive`) | White / Shadow Slayer | ✓ | 12 s: +15% damage, light or shadow trail | Rank B |
-| Devil Slayer markings (`demonization`) | Ice Devil Slayer | ✓ wiki calls it Demonization | 15 s: +30% damage vs demons tag, ice slows twice as long | Rank S |
-| God Slayer black flame/wind state | God Slayers (Sky, Lightning, Fire) | *(no single canon name found; use original "God's Wrath", needs OK)* | 15 s: +25% damage, attacks ignore 20% defence | Rank S |
-| Lightning Flame Dragon Mode (`lightning_flame_mode`) | Fire Slayer | ✓ | 15 s: fire moves chain lightning to 1 more target | Eat a Lightning Slayer's attack (hit by a Lightning Dragon/God Slayer move from another player or mob) |
-| Iron Shadow Dragon Mode (`iron_shadow_mode`) | Iron Slayer | ✓ | 15 s: blink up to 6 blocks on recast, iron moves pierce | Eat a Shadow Slayer's attack |
-| White Shadow Dragon Mode (`white_shadow_mode`) | Shadow Slayer | ✓ | 15 s: shadow moves deal light damage, +10% damage | Eat a White Slayer's attack |
-| Fire Dragon King Mode (`fire_king_mode`) | Fire Slayer | ✓ | Phase 4: needs Igneel story; data only, locked | Phase 4 quest |
+| Dragon Force (`dragon_force`) | any Dragon Slayer | ✓ | +30% damage, +20% speed, Roar range +50%, scale overlay | Rank S (level 85); 3rd gen also at rank A |
+| White Drive / Shadow Drive (`white_drive`, `shadow_drive`) | White / Shadow Slayer | ✓ | +15% damage, light or shadow trail | Rank B |
+| Devil Slayer markings (`demonization`) | Ice Devil Slayer | ✓ wiki calls it Demonization | +30% damage vs demons tag, ice slows twice as long | Rank S |
+| God Slayer black flame/wind state | God Slayers (Sky, Lightning, Fire) | *(original "God's Wrath", Evan approved Dec 13)* | +25% damage, attacks ignore 20% defence | Rank S |
+| Lightning Flame Dragon Mode (`lightning_flame_mode`) | Fire Slayer | ✓ | fire moves chain lightning to 1 more target | Eat a Lightning Slayer's attack (hit by a Lightning Dragon/God Slayer move from another player or mob) |
+| Iron Shadow Dragon Mode (`iron_shadow_mode`) | Iron Slayer | ✓ | blink up to 6 blocks on recast, iron moves pierce | Eat a Shadow Slayer's attack |
+| White Shadow Dragon Mode (`white_shadow_mode`) | Shadow Slayer | ✓ | shadow moves deal light damage, +10% damage | Eat a White Slayer's attack |
+| Fire Dragon King Mode (`fire_dragon_king_mode`) | Fire Slayer | ✓ | Phase 4: needs Igneel story; data only, locked | Phase 4 quest |
 
-All power-ups share one 90 s cooldown; one equipped at a time (Forms tab). Dual modes: once unlocked, kept.
+Power-ups stay active while Mana lasts. H can end them early. Equip one in the Forms tab. The shared 90 s cooldown begins when the power-up ends. Dual modes keep their unlock once earned.
 
 ## R3. Items per magic (counts decided by Evan, Dec 10)
 
