@@ -157,8 +157,8 @@ public final class PowerUps {
 
     /**
      * Evan's pick 5 (Dec 13): the first spell that lands in a power-up bursts. A shockwave in the power-up's colour
-     * hits every other enemy within {@link #FINISHER_RADIUS} blocks for {@link #FINISHER_SHARE} of that hit and
-     * throws them back, and the ground shakes for players nearby. The spell's own target takes its normal hit.
+     * hits every other enemy within {@link #FINISHER_RADIUS} blocks for {@link #FINISHER_SHARE} of that hit, and
+     * the ground shakes for players nearby. The spell's own target takes its normal hit.
      */
     static void finisher(ServerPlayer p, LivingEntity target, float hit) {
         if (!active(p) || FINISHER.remove(p) == null) return;
@@ -168,11 +168,12 @@ public final class PowerUps {
         for (var e : p.serverLevel().getEntitiesOfClass(LivingEntity.class, box,
                 e -> e != target && e != p && e.isAlive() && Casting.enemy(p, e)
                         && e.position().distanceTo(target.position()) <= FINISHER_RADIUS)) {
+            // The burst must not use up the foe's hurt cooldown: when an area spell's own hit on the same foe came
+            // after it in the same tick, the spell's hit (and its slow) was refused (Ice Devil's Rage on CI, Dec 13).
+            // No knockback either, so foes aren't thrown out of the spell's own area.
+            int invulnerable = e.invulnerableTime;
             e.hurt(p.damageSources().indirectMagic(p, p), hit * FINISHER_SHARE);
-            var away = e.position().subtract(target.position()).multiply(1, 0, 1);
-            if (away.lengthSqr() < 1e-4) away = new net.minecraft.world.phys.Vec3(1, 0, 0);
-            away = away.normalize();
-            e.knockback(.6, -away.x, -away.z);
+            e.invulnerableTime = invulnerable;
         }
         p.level().playSound(null, at.x, at.y, at.z, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(),
                 net.minecraft.sounds.SoundSource.PLAYERS, .7f, 1.25f);
