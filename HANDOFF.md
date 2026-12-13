@@ -7,4 +7,4 @@
 - In progress: engine, client and visuals implemented. Added gameplay and persistence coverage, including a test datapack for coexistence with V/B. Updated docs for Evan's sustained rule.
 - Next: build definitions and server runtime, wire H and Forms/HUD, add phase-specific meshes and sound layers, test and review both benches.
 - Decisions: H power-ups are sustained by Mana per Evan's Dec 13 update. God's Wrath is approved. Dual-element modes are outside step 3.7.
-- Tests: first UI checkpoint built successfully. Existing mirror offer test raced two other tests registering the same source; moved the offer test to its own batch. Current build, JUnit, GameTests and loader benches pending. Run `./gradlew build :neoforge:runGameTestServer` and each loader's `runBenchClient`.
+- Tests: build and JUnit passed on cb72e3e. First Step37 GameTests used stale Level 1 stat allocation before the baseline hit, then progression recomputed the high-rank stats. The fixtures now initialize stats before either hit. Bench verification pending.

@@ -47,6 +47,7 @@ public class Step37Tests {
         h.assertTrue(data.bind(school.lostMagic ? School.FIRE : school, 0), "Bind a school");
         if (school.lostMagic) LostMagic.switchSchool(data, school);
         data.setProgress(level, 0, prestige);
+        Stats.recompute(p);
         data.regen(data.maxMana());
         Power.syncAttributes(p);
         p.getFoodData().setFoodLevel(17);
@@ -90,8 +91,12 @@ public class Step37Tests {
             near.discard();
             d.regen(d.maxMana());
             double speed = p.getAttributeValue(Attributes.MOVEMENT_SPEED);
+            h.assertTrue(PowerUps.equip(p, FORCE), "Generation three can equip Dragon Force at rank A");
+            d.spend(d.mana() - 12, now(p));
+            h.assertFalse(PowerUps.toggle(p), "The mage needs enough Mana to start and sustain the first tick");
+            d.regen(d.maxMana());
             float mana = d.mana();
-            h.assertTrue(PowerUps.equip(p, FORCE) && PowerUps.toggle(p), "Generation three can transform at rank A");
+            h.assertTrue(PowerUps.toggle(p), "Generation three can transform at rank A");
             afterStart[0] = d.mana();
             h.assertTrue(afterStart[0] == mana - 12, "Dragon Force pays the start cost");
             h.assertTrue(Math.abs(p.getAttributeValue(Attributes.MOVEMENT_SPEED) / speed - 1.2) < .001,
@@ -103,7 +108,7 @@ public class Step37Tests {
         });
         h.runAfterDelay(72, () -> {
             h.assertTrue(Math.abs(farHp - far.getHealth() - 1.3 * baseHit[0]) < .1,
-                    "Dragon Force's Roar reaches the far foe at 130 percent damage");
+                    "Dragon Force Roar damage " + (farHp - far.getHealth()) + " vs baseline " + baseHit[0]);
             d.regen(d.maxMana());
         });
         h.runAfterDelay(350, () -> {
@@ -124,6 +129,7 @@ public class Step37Tests {
         var d = data(p);
         h.assertFalse(PowerUps.equip(p, id), "Drive is locked before B");
         d.setProgress(60, 0, 0);
+        Stats.recompute(p);
         h.assertFalse(PowerUps.equip(p, wrong), "Drive checks the school");
         var first = foe(h, 1, y, 4);
         float firstHp = first.getHealth();
@@ -145,7 +151,7 @@ public class Step37Tests {
         });
         h.runAfterDelay(57, () -> {
             h.assertTrue(Math.abs(poweredHp[0] - powered[0].getHealth() - normal[0] * 1.15) < .1,
-                    "Drive increases the spell's damage by 15 percent");
+                    "Drive damage " + (poweredHp[0] - powered[0].getHealth()) + " vs baseline " + normal[0]);
             d.spend(d.mana(), now(p));
         });
         h.runAfterDelay(60, () -> {
@@ -179,6 +185,7 @@ public class Step37Tests {
         h.assertFalse(PowerUps.equip(p, DEVIL), "Demonization opens at S");
         h.assertFalse(PowerUps.equip(demon, DEVIL), "A Demon mage cannot equip Demonization");
         data(p).setProgress(85, 0, 0);
+        Stats.recompute(p);
         Casting.castPoolForTest(demon, "arcaneguilds:satan_soul_full");
         float[] before = {0}, firstHit = {0};
         String rage = "arcaneguilds:ice_devils_rage";
@@ -201,7 +208,7 @@ public class Step37Tests {
         });
         h.runAfterDelay(128, () -> {
             h.assertTrue(Math.abs(before[0] - demon.getHealth() - firstHit[0] * 1.3) < .1,
-                    "Demonization adds 30 percent damage against Satan Soul");
+                    "Demonization damage " + (before[0] - demon.getHealth()) + " vs baseline " + firstHit[0]);
             var slow = witness.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
             h.assertTrue(slow != null && slow.getDuration() > 50 && slow.getDuration() <= 80,
                     "The ice slow was doubled to four seconds");
@@ -220,6 +227,7 @@ public class Step37Tests {
         var schoolData = data(p);
         h.assertFalse(PowerUps.equip(p, GOD), "God's Wrath opens at S");
         schoolData.setProgress(85, 0, 0);
+        Stats.recompute(p);
         data(defender).setStat(Stat.DEFENSE, 70);
         double reduction = Stats.defenseReduction(defender);
         var damageSource = defender.damageSources().indirectMagic(p, p);
@@ -240,7 +248,7 @@ public class Step37Tests {
         });
         h.runAfterDelay(61, () -> {
             h.assertTrue(Math.abs(secondHp - second.getHealth() - 1.25 * (firstHp - first.getHealth())) < .1,
-                    "God's Wrath adds 25 percent spell damage");
+                    "God's Wrath damage " + (secondHp - second.getHealth()) + " vs baseline " + (firstHp - first.getHealth()));
             PowerUps.stop(p, false);
             Casting.clear(p);
             h.succeed();
