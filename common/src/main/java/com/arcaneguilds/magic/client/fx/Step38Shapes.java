@@ -71,12 +71,13 @@ public final class Step38Shapes {
         int n = low ? 7 : 14;
         for (int i = 0; i < n; i++) {
             double period = 22 + 9 * hash(i, 5), t = frac(age / period + hash(i, 6));
-            double angle = i * 2.39996 + age * .025, radius = .3 + .22 * t + .08 * hash(i, 7);
+            double angle = i * 2.39996 + age * .025, radius = .4 + .16 * t + .06 * hash(i, 7);
             double px = x + Math.cos(angle) * radius, pz = z + Math.sin(angle) * radius;
-            double py = y + .15 + 1.9 * t + .2 * hash(i, 8);
-            double size = (.5 + .35 * hash(i, 9)) * (.6 + .6 * Math.sin(Math.PI * Math.min(1, t * 1.2)));
+            double py = y + .1 + 2.3 * t + .15 * hash(i, 8);
+            double size = (.3 + .22 * hash(i, 9)) * (.7 + .5 * Math.sin(Math.PI * Math.min(1, t * 1.2)));
             float alpha = (float) Math.clamp(Math.min(t / .12, (1 - t) / .3), 0, 1) * .95f;
-            double tilt = (hash(i, 10) - .5) * .5 + .12 * Math.sin(age * .2 + i);
+            // The Roar sprites lead with their round end; turned over, the round end is the base and the tongue climbs.
+            double tilt = Math.PI + (hash(i, 10) - .5) * .4 + .12 * Math.sin(age * .2 + i);
             Step33Shapes.risingPuff(out, i % 2 == 0 ? first : second, t > .6 && i % 3 == 0, px, py, pz, size, tilt,
                     alpha);
         }
