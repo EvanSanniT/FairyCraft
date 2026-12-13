@@ -12,7 +12,7 @@ public final class Step37Shapes {
     private static final FxMesh PLATE = Primitives.prism(5, 1), FLARE = Primitives.lance(1, .36, 6, .15),
             ORB = Primitives.sphere(1, 1), RING = Primitives.ring(1, .07, 26, 4),
             ARC = Primitives.crescent(.8, 1.12, .32, .18, 8);
-    private static final int INK = 0x130D1A, ICE = 0x9FE8FF;
+    private static final int INK = 0x130D1A, ICE = 0x9FE8FF, FULL_BRIGHT = 0xF000F0;
     // The same hooked marks used by the Mirror Demon. Segments run over face, chest and shoulder.
     private static final double[][] MARKS = {
             {-.24, 1.90, .242, -.12, 1.80, .262, .018}, {-.12, 1.80, .262, -.16, 1.66, .262, .018},
@@ -37,9 +37,9 @@ public final class Step37Shapes {
         switch (preset) {
             case "arcaneguilds:dragon_force" -> {
                 int core = Materials.lighten(tint, .72f);
-                eruption(c, frame, erupt, tint, core, Look.CEL, low);
+                eruption(c, frame, erupt, tint, core, Look.LIGHT, low);
                 eruptCircle(c, frame, age, tint, core, 1.05, 8, low);
-                flames(c, frame, age, tint, core, low ? 9 : 18, 1.2, .36, Look.CEL);
+                flames(c, frame, age, tint, core, low ? 9 : 18, .95, .34, Look.LIGHT);
                 if (limbs != null) eyes(c, frame, limbs, core, core, age);
                 motes(c, frame, age, core, low ? 5 : 12, false);
             }
@@ -57,7 +57,7 @@ public final class Step37Shapes {
                 eruption(c, frame, erupt, tint, tint, Look.SMOKE, low);
                 pool(c, frame, age, tint);
                 eruptCircle(c, frame, age, tint, Materials.lighten(tint, .4f), .95, 6, low);
-                flames(c, frame, age, tint, tint, low ? 7 : 14, 1.1, .4, Look.SMOKE);
+                flames(c, frame, age, tint, tint, low ? 7 : 14, .9, .36, Look.SMOKE);
                 smoke(c, frame, age, tint, low ? 6 : 14);
                 drive(c, frame, age, tint, low ? 4 : 8, true);
                 if (limbs != null) eyes(c, frame, limbs, SHADOW_EYE, 0xFFD6F4, age);
@@ -79,7 +79,7 @@ public final class Step37Shapes {
                 eruption(c, frame, erupt, tint, Materials.lighten(tint, .5f), Look.GOD, low);
                 eruptCircle(c, frame, age, tint, Materials.lighten(tint, .5f), 1.1, 7, low);
                 flames(c, frame, age, tint, tint, low ? (sky || lightning ? 4 : 8) : (sky || lightning ? 8 : 16),
-                         1.2, .4, Look.GOD);
+                         1.0, .36, Look.GOD);
                 if (sky) wind(c, frame, age, tint, low ? 5 : 10);
                 if (lightning) bolts(c, frame, age, tint, low ? 3 : 6);
                 if (limbs != null) eyes(c, frame, limbs, tint, Materials.lighten(tint, .6f), age);
@@ -134,7 +134,7 @@ public final class Step37Shapes {
             double ox = e[0], oz = e[2], ol = Math.max(.05, Math.sqrt(ox * ox + oz * oz));
             double sway = .1 * Math.sin(age * .23 + i * 1.7) + .05 * Math.sin(age * .71 + i * 2.9);
             double x = e[0] + ox / ol * .1 * t + sway * t + (MoveShapes.hash(i, 13) - .5) * .08 + windX * 1.5 * t;
-            double y = e[1] + .8 * t;
+            double y = e[1] + .6 * t;
             double z = e[2] + oz / ol * .1 * t - .12 * t + windZ * 1.5 * t;
             double life = Math.sin(Math.PI * t);
             double flicker = .8 + .2 * Math.sin(age * 1.9 + i * 2.7) + .1 * Math.sin(age * 3.1 + i);
@@ -175,16 +175,16 @@ public final class Step37Shapes {
                 glow(c, TONGUE, core, alpha * .9f);
             }
             case SMOKE, GOD -> {
-                // Round 3: black fire with a coloured glow round it, never inked (the outlines read as thorns).
-                POSE.scale(w * 1.6, w * 1.6, len * 1.15);
-                glow(c, TONGUE, tint, alpha * (look == Look.GOD ? .65f : .45f));
-                POSE.scale(w, w, len);
-                MeshFx.body(TONGUE, POSE, Materials.DEMON.tile(), Materials.argb(alpha * .82f, look == Look.GOD ? INK
-                                : Materials.darken(tint, .25f)),
-                        Materials.argb(alpha * .82f, 0x09070C), c.light(), c.translucent());
+                // Round 3: dark fire is a soft coloured flame with a smoky dark heart, never a hard faceted body (the
+                // outlined black lances read as thorns, then the shaded ones as crystals).
+                POSE.scale(w * 1.3, w * 1.3, len);
+                glow(c, TONGUE, tint, alpha * (look == Look.GOD ? .7f : .5f));
+                POSE.scale(w * .55, w * .55, len * .8);
+                MeshFx.body(TONGUE, POSE, Materials.DEMON.tile(), Materials.argb(alpha * .55f, INK),
+                        Materials.argb(alpha * .55f, INK), FULL_BRIGHT, c.translucent());
                 if (look == Look.GOD) {
-                    POSE.scale(w * .3, w * .3, len * .75);
-                    glow(c, TONGUE, core, alpha * .75f);
+                    POSE.scale(w * .22, w * .22, len * .6);
+                    glow(c, TONGUE, core, alpha * .6f);
                 }
             }
         }

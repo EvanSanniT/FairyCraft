@@ -18,7 +18,7 @@ import net.minecraft.resources.ResourceLocation;
  * Round 3 of the power-up looks (Evan, Dec 13: "better but I'm not content with it"). The body itself changes
  * instead of a glowing box round each limb: marks painted onto the skin (Dragon Force scales, Demonization's devil
  * marks, White Drive's light veins, Shadow Drive's shadow streaks, God Slayer black bands) and an energy aura that
- * wraps the whole body and flows over it, in two shells, in the power-up's colour. Both are drawn on copies of the
+ * wraps the whole body and flows up over it in the power-up's colour. Both are drawn on copies of the
  * player model posed like the mage, so they follow every limb. All textures are original
  * (tools/art/fx/make_powerup_skins.py).
  */
@@ -28,9 +28,12 @@ final class PowerUpSkin {
     private static final ResourceLocation SWIRL = tex("swirl"), SCALES = tex("dragon_scales"),
             DEVIL = tex("devil_marks"), LIGHT = tex("light_veins"), SHADOW = tex("shadow_veins"), GOD = tex("god_marks");
 
-    /** Marks sit just over the skin's outer jacket layer (0.25); the aura shells float clear of the hat (0.5). */
-    private static final float MARKS = .27f, INNER = .6f, OUTER = 1.15f;
-    private static PlayerModel<AbstractClientPlayer> marksWide, marksSlim, innerWide, innerSlim, outerWide, outerSlim;
+    /**
+     * Marks sit just over the skin's outer jacket layer (0.25); the aura hugs the body just outside it. A second,
+     * wider shell read as a glass box round the mage on the bench, so there is one.
+     */
+    private static final float MARKS = .27f, AURA = .4f;
+    private static PlayerModel<AbstractClientPlayer> marksWide, marksSlim, auraWide, auraSlim;
 
     private static ResourceLocation tex(String name) {
         return ArcaneGuilds.id("textures/entity/powerup/" + name + ".png");
@@ -55,16 +58,10 @@ final class PowerUpSkin {
         if (marksWide == null) {
             marksWide = model(MARKS, false);
             marksSlim = model(MARKS, true);
-            innerWide = model(INNER, false);
-            innerSlim = model(INNER, true);
-            outerWide = model(OUTER, false);
-            outerSlim = model(OUTER, true);
+            auraWide = model(AURA, false);
+            auraSlim = model(AURA, true);
         }
-        var model = switch (which) {
-            case 0 -> slim ? marksSlim : marksWide;
-            case 1 -> slim ? innerSlim : innerWide;
-            default -> slim ? outerSlim : outerWide;
-        };
+        var model = which == 0 ? (slim ? marksSlim : marksWide) : slim ? auraSlim : auraWide;
         parent.copyPropertiesTo(model);
         return model;
     }
@@ -80,46 +77,40 @@ final class PowerUpSkin {
         float flare = erupt >= 0 && erupt < 30 ? (float) (1 - erupt / 30.0) : 0;
         int core = Materials.lighten(tint, .55f);
         ResourceLocation marks;
-        int markColour, auraColour, outerColour;
+        int markColour, auraColour;
         boolean glowingMarks = false;
         switch (preset) {
             case "arcaneguilds:dragon_force" -> {
                 marks = SCALES;
                 markColour = Materials.lighten(tint, .15f);
                 auraColour = core;
-                outerColour = tint;
             }
             case "arcaneguilds:white_drive" -> {
                 marks = LIGHT;
                 markColour = 0xFFE9A6;
                 glowingMarks = true;
                 auraColour = 0xFFF6D8;
-                outerColour = 0xFFD86B;
             }
             case "arcaneguilds:shadow_drive" -> {
                 marks = SHADOW;
                 markColour = 0xFFFFFF;
                 auraColour = Materials.lighten(tint, .2f);
-                outerColour = Materials.darken(tint, .35f);
             }
             case "arcaneguilds:demonization" -> {
                 marks = DEVIL;
                 markColour = 0xFFFFFF;
                 auraColour = 0xCFF4FF;
-                outerColour = tint;
             }
             case "arcaneguilds:god_slayer_state" -> {
                 marks = GOD;
                 markColour = 0xFFFFFF;
                 // God Slayers burn black: a dim aura in the element's colour, so the dark marks and flames lead.
                 auraColour = Materials.darken(tint, .25f);
-                outerColour = Materials.darken(tint, .5f);
             }
             default -> {
                 marks = null;
                 markColour = 0xFFFFFF;
                 auraColour = core;
-                outerColour = tint;
             }
         }
         if (marks != null && grow > 0) {
@@ -129,16 +120,12 @@ final class PowerUpSkin {
             model.renderToBuffer(stack, buffer, glowingMarks ? LightTexture.FULL_BRIGHT : light,
                     OverlayTexture.NO_OVERLAY, colour);
         }
-        // The aura: an inner shell flowing up one way and a fainter, wider one flowing the other way.
-        float pulse = (float) (.8 + .2 * Math.sin(time * .21));
-        float inner = Math.min(1, (.7f + .9f * flare) * pulse * Math.max(grow, .35f));
+        // The aura: energy streaks flowing up over the body, flaring in the eruption.
+        float pulse = (float) (.85 + .15 * Math.sin(time * .21));
+        float strength = Math.min(1, (.85f + .6f * flare) * pulse * Math.max(grow, .4f));
         var model = posed(parent, player, 1);
-        model.renderToBuffer(stack, buffers.getBuffer(RenderType.energySwirl(SWIRL, time * .011f % 1, -time * .023f % 1)),
-                LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, argb(1, scale(auraColour, inner)));
-        float outer = Math.min(1, (.32f + .6f * flare) * pulse * Math.max(grow, .35f));
-        model = posed(parent, player, 2);
-        model.renderToBuffer(stack, buffers.getBuffer(RenderType.energySwirl(SWIRL, -time * .007f % 1, -time * .015f % 1)),
-                LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, argb(1, scale(outerColour, outer)));
+        model.renderToBuffer(stack, buffers.getBuffer(RenderType.energySwirl(SWIRL, time * .006f % 1, -time * .03f % 1)),
+                LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, argb(1, scale(auraColour, strength)));
     }
 
     /** Additive layers fade by darkening the colour. */

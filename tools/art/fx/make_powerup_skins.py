@@ -43,7 +43,8 @@ def swirl():
             u = math.tau * (x + y) / n
             w = math.tau * (x - y) / n
             warp = .9 * math.sin(w * 2) + .5 * math.sin(w * 3 + u)
-            v = math.sin(u * 3 + warp)
+            # Fine streaks: a body face is only 4-8 pixels wide, so wide bands read as a flat veil.
+            v = math.sin(u * 8 + warp * 2)
             v = max(0.0, v - .35) / .65
             # Break the streaks up a little along their length.
             v *= .7 + .3 * math.sin(w * 5 + 1.3)

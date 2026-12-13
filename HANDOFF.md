@@ -9,4 +9,4 @@ Evan (Dec 13): "Better but I'm not content with it" after PR 109. Round 3 change
   Demonization uses ice light flames. Eruption flames are see-through (alpha .7).
 - CI: bench power-up review runs on this branch too (ci.yml).
 
-Status: first push, waiting on CI bench pictures. Remove this file before merge.
+Status: second pass after the first bench: one aura shell (.4, fine streaks), glow flames (no cel cones), more body sprites. Waiting on CI bench. Remove this file before merge.
