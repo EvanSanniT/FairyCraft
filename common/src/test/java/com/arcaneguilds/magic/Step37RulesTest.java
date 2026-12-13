@@ -72,4 +72,21 @@ class Step37RulesTest {
         newTag.putInt("ledger_schema", 9);
         assertEquals(d.lost(), MagicData.CODEC.parse(NbtOps.INSTANCE, newTag).getOrThrow().lost());
     }
+
+    @Test
+    void feastAndFinisherNumbersAndTheFeastTimerSaves() {
+        // Evan's picks 4 and 5 (Dec 13).
+        assertEquals(0.3f, PowerUps.FEAST_HEALTH);
+        assertEquals(24000, PowerUps.FEAST_COOLDOWN);
+        assertEquals(0.5f, PowerUps.FINISHER_SHARE);
+        assertTrue(PowerUps.FINISHER_RADIUS > 2 && PowerUps.FINISHER_RADIUS < 5);
+        var lost = MagicData.Lost.EMPTY.withPowerUp("arcaneguilds:dragon_force", 90).withFeast(1234);
+        var tag = MagicData.Lost.CODEC.encodeStart(NbtOps.INSTANCE, lost).getOrThrow();
+        var back = MagicData.Lost.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow();
+        assertEquals(1234, back.feastReady());
+        assertEquals(90, back.powerupReady());
+        assertEquals(0, MagicData.Lost.CODEC.parse(NbtOps.INSTANCE, new CompoundTag()).getOrThrow().feastReady(),
+                "Old saves have no feast timer");
+        assertEquals(1234, lost.awakened().feastReady(), "Switching Lost Magic keeps the daily timer");
+    }
 }

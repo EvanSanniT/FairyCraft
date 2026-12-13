@@ -14,7 +14,7 @@ FairyCraft is a Fairy Tail inspired Minecraft modpack and server. Current releas
 
 The Ledger opens on first join. Browse a tab, select a school, preview its technique, or click **Try** (while unbound) to enter an isolated practice arena with a target dummy and temporary trial gear before choosing (**End Try** or `/ledger leave` returns you home). Then choose **Sign the Ledger → Confirm Binding**. Escape defers enrollment. Open it again with **K** or `/ledger`. Hold **Shift** and **scroll** to pick a move (move 1 is single target, move 2 is area or defensive; every school has one of each), then press **R** to cast it. Hold and release R for Gray’s wider shield. **V** ends a transformation or lets the ice wall go. Rebind R, V and K in Minecraft’s controls. **Motion: low** reduces embellishments and keeps the three illustrated practice beats still.
 
-Eligible Slayers equip a power-up in **K → Forms**. Press **H** to activate or release it. The power-up stays active while Mana lasts and shares a 90-second cooldown with every other H power-up.
+Eligible Slayers equip a power-up in **K → Forms**. Press **H** to activate or release it. The power-up stays active while Mana lasts and shares a 90-second cooldown with every other H power-up. Releasing it early with H is clean; running out of Mana leaves you Drained for 5 seconds. The first spell that lands in a power-up bursts onto the foes around its target. Once a day, a Slayer at low health who eats their element bursts into their power-up for free.
 
 | Path | School and anime reference | Move 1: single target | Move 2: area or defensive |
 | --- | --- | --- | --- |

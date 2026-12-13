@@ -1710,6 +1710,7 @@ public final class Casting {
             float dealt = !e.isDeadOrDying() && hpBefore - e.getHealth() > 0.05f ? hpBefore - e.getHealth() : finalDamage;
             hitFx(p, m, body(e), dealt, bonus, false);
             if (PowerUps.chainLightning(p, m)) chainLightning(p, e, dealt);
+            PowerUps.finisher(p, e, finalDamage);
             // Step 2.8: Control magics slow whatever their spells hit for half a second.
             if (role == com.arcaneguilds.magic.kit.MagicRole.CONTROL && e.isAlive() && m.behavior().num("slow_fraction", 0) <= 0)
                 e.addEffect(new net.minecraft.world.effect.MobEffectInstance(

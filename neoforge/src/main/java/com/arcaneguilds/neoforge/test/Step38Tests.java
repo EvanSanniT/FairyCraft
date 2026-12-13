@@ -218,7 +218,7 @@ public class Step38Tests {
         h.getLevel().getServer().setPvpAllowed(true);
         var p = mage(h, School.SHADOW_DRAGON_SLAYER, y, 1, 1, 60, 0);
         var white = mage(h, School.WHITE_DRAGON_SLAYER, y, 1, 6, 60, 0);
-        var dark = mage(h, School.SHADOW_DRAGON_SLAYER, y, 1, 9, 60, 0);
+        var dark = mage(h, School.SHADOW_DRAGON_SLAYER, y, 5, 9, 60, 0);
         var move = MagicKits.active().move("arcaneguilds:shadow_dragons_roar");
         h.assertTrue(SlayerPassives.spell(p, dark, move), "Dark Slayers normally eat shadow spells");
         h.assertTrue(PowerUps.unlock(p, WHITE) && PowerUps.equip(p, WHITE) && PowerUps.toggle(p), "White Shadow starts");

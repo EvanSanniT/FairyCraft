@@ -44,7 +44,7 @@ class Step38RulesTest {
         var data = new MagicData();
         assertTrue(data.bind(School.FIRE, 0));
         LostMagic.switchSchool(data, School.FIRE_DRAGON_SLAYER);
-        data.setLost(data.lost().learnPowerUp(FLAME).withPowerUp(FLAME, 1800));
+        data.setLost(data.lost().withFeast(24000).learnPowerUp(FLAME).withPowerUp(FLAME, 1800));
         var saved = (CompoundTag) MagicData.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
         var reloaded = MagicData.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
         assertEquals(List.of(FLAME), reloaded.lost().powerups());
@@ -52,5 +52,6 @@ class Step38RulesTest {
         assertTrue(reloaded.lost().powerups().isEmpty());
         assertTrue(reloaded.lost().equippedPowerup().isEmpty());
         assertEquals(1800, reloaded.lost().powerupReady());
+        assertEquals(24000, reloaded.lost().feastReady());
     }
 }

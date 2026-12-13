@@ -35,6 +35,19 @@ public final class PowerUps {
     private static final Map<ServerPlayer, Long> DIVE_READY = new WeakHashMap<>();
     private static final Map<ServerPlayer, Held> HELD = new WeakHashMap<>();
     private static final Map<ServerPlayer, Long> DRAINED_UNTIL = new WeakHashMap<>();
+    /** Players whose power-up's first landing spell has not burst yet (Evan's pick 5, Dec 13). */
+    private static final Map<ServerPlayer, Boolean> FINISHER = new WeakHashMap<>();
+
+    /**
+     * Evan's pick 4 (Dec 13), like Natsu eating Etherion: a Slayer at or under this share of their health who eats
+     * their element (a spell, the world's element or an item, not the open air or darkness they breathe) bursts
+     * into their equipped power-up for free, ignoring the shared cooldown, once every {@link #FEAST_COOLDOWN}.
+     */
+    public static final float FEAST_HEALTH = 0.3f;
+    public static final int FEAST_COOLDOWN = 24000;
+    /** The finisher's shockwave: how far round the first hit it reaches and what share of that hit it deals. */
+    public static final double FINISHER_RADIUS = 3.5;
+    public static final float FINISHER_SHARE = 0.5f;
 
     private PowerUps() {}
 
@@ -189,7 +202,32 @@ public final class PowerUps {
                     (d.lost().powerupReady() - time + 19) / 20));
         if (d.mana() < def.startCost() + def.drainPerSec() / 20 || !d.spend(def.startCost(), time))
             return fail(p, Component.translatable("powerup.arcaneguilds.mana"));
+        begin(p, id, d, def);
+        return true;
+    }
 
+    /**
+     * Evan's pick 4 (Dec 13): eating your element at low health starts your equipped power-up for free, past the
+     * shared cooldown, once a day. Called after a Slayer meal. True when it started.
+     */
+    public static boolean feast(ServerPlayer p) {
+        if (active(p) || p.getHealth() > p.getMaxHealth() * FEAST_HEALTH) return false;
+        var d = PlayerStore.INSTANCE.magic(p);
+        if (!readyPlayer(p, d)) return false;
+        var id = d.lost().equippedPowerup();
+        if (id.isEmpty()) return false;
+        var def = MagicKits.active().powerUps().get(id);
+        if (lockReason(def, id, d) != null) return false;
+        long time = now(p);
+        if (time < d.lost().feastReady()) return false;
+        if (HELD.containsKey(p)) stop(p, false);
+        d.setLost(d.lost().withFeast(time + FEAST_COOLDOWN));
+        begin(p, id, d, def);
+        p.displayClientMessage(Component.translatable("powerup.arcaneguilds.feast", Component.translatableWithFallback("powerup." + id.replace(':', '.'), def.title())), true);
+        return true;
+    }
+
+    private static void begin(ServerPlayer p, String id, MagicData d, PowerUpDef def) {
         var held = new Held(id, d.school, def);
         HELD.put(p, held);
         var speed = p.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -198,9 +236,39 @@ public final class PowerUps {
             speed.addTransientModifier(new AttributeModifier(SPEED, def.mods().speed(),
                     AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
+        FINISHER.put(p, true);
         broadcast(p, held, "powerup_start");
         ModNetwork.sync(p);
-        return true;
+    }
+
+    /**
+     * Evan's pick 5 (Dec 13): the first spell that lands in a power-up bursts. A shockwave in the power-up's colour
+     * hits every other enemy within {@link #FINISHER_RADIUS} blocks for {@link #FINISHER_SHARE} of that hit and
+     * throws them back, and the ground shakes for players nearby. The spell's own target takes its normal hit.
+     */
+    static void finisher(ServerPlayer p, LivingEntity target, float hit) {
+        if (!active(p) || FINISHER.remove(p) == null) return;
+        var held = HELD.get(p);
+        var at = target.position().add(0, target.getBbHeight() * .5, 0);
+        var box = target.getBoundingBox().inflate(FINISHER_RADIUS);
+        for (var e : p.serverLevel().getEntitiesOfClass(LivingEntity.class, box,
+                e -> e != target && e != p && e.isAlive() && Casting.enemy(p, e)
+                        && e.position().distanceTo(target.position()) <= FINISHER_RADIUS)) {
+            e.hurt(p.damageSources().indirectMagic(p, p), hit * FINISHER_SHARE);
+            var away = e.position().subtract(target.position()).multiply(1, 0, 1);
+            if (away.lengthSqr() < 1e-4) away = new net.minecraft.world.phys.Vec3(1, 0, 0);
+            away = away.normalize();
+            e.knockback(.6, -away.x, -away.z);
+        }
+        p.level().playSound(null, at.x, at.y, at.z, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(),
+                net.minecraft.sounds.SoundSource.PLAYERS, .7f, 1.25f);
+        var tag = effect(p, held, "powerup_finisher");
+        tag.putDouble("x", at.x);
+        tag.putDouble("y", at.y);
+        tag.putDouble("z", at.z);
+        tag.putFloat("size", (float) FINISHER_RADIUS);
+        for (var viewer : p.serverLevel().players())
+            if (viewer.distanceToSqr(at.x, at.y, at.z) <= 64 * 64) ModNetwork.sendEffect(viewer, tag);
     }
 
     private static boolean readyPlayer(ServerPlayer p, MagicData d) {
@@ -235,6 +303,7 @@ public final class PowerUps {
 
     public static void stop(ServerPlayer p, boolean drained) {
         var held = HELD.remove(p);
+        FINISHER.remove(p);
         if (held == null) return;
         var speed = p.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) speed.removeModifier(SPEED);

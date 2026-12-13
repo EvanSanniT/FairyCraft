@@ -92,6 +92,7 @@ public final class SlayerPassives {
                 // counts toward Full: Full is counterplay against other mages' spells only (Evan, Dec 10).
                 var counter = meals(p, school);
                 feed(p, def, counter, p.server.overworld().getGameTime());
+                PowerUps.feast(p);
                 return true;
             }
         return false;
@@ -110,6 +111,7 @@ public final class SlayerPassives {
         var counter = meals(p, school);
         if (!counter.hit(now)) return false;
         feed(p, def, counter, now);
+        PowerUps.feast(p);
         if (counter.full(now)) {
             p.displayClientMessage(Component.translatable("lost.arcaneguilds.full"), true);
             var t = new net.minecraft.nbt.CompoundTag();
@@ -156,6 +158,7 @@ public final class SlayerPassives {
                 long now = p.server.overworld().getGameTime();
                 if (!counter.full(now) && feed(p, def, counter, now)) {
                     item.consume(1, p);
+                    PowerUps.feast(p);
                     return CompoundEventResult.interruptTrue(item);
                 }
             }

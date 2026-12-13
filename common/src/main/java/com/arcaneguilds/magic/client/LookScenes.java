@@ -397,6 +397,9 @@ final class LookScenes {
             "ice_devil_slayer", "fire_god_slayer", "fire_dragon_slayer", "iron_dragon_slayer", "shadow_dragon_slayer"};
     static boolean dualModesClose;
 
+    /** Blocks between the bench's power-up mages: wide enough that the new auras don't overlap (Dec 13). */
+    static final double POWER_SPACING = 2.4;
+
     private static void powerUps(Vec3 origin) {
         var level = net.minecraft.client.Minecraft.getInstance().level;
         if (level == null) return;
@@ -418,7 +421,7 @@ final class LookScenes {
                             default -> "WhiteShadow";
                         });
                 var player = new net.minecraft.client.player.RemotePlayer(level, profile);
-                double x = dualModesClose ? (6 - i) * 2.05 : (3.5 - i) * 1.7;
+                double x = dualModesClose ? (6 - i) * 2.05 : POWER_SPACING * (3.5 - i);
                 Vec3 pos = origin.add(x, 0, 1.5);
                 player.moveTo(pos.x, pos.y, pos.z, 180, 0);
                 player.setYHeadRot(180);
