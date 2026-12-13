@@ -118,8 +118,8 @@ public final class Step36Shapes {
             case "belcusas_the_golden_arm" -> {
                 // Evan (Dec 13): a glowing golden arm with rune bands, not planks. It reaches out of a gold
                 // circle: upper arm, banded bracer, then a big fist with knuckles at the target.
-                double reach = Math.max(.6, z * snap);
-                double armLen = Math.max(.4, reach - .55);
+                double fist = Math.max(.6, z * snap);
+                double armLen = Math.max(.4, fist - .55);
                 place(frame, .3, -.23, .35);
                 POSE.roll(age * .1).scale(.62);
                 glow(out, RING, edge, fade * .9f);
@@ -132,15 +132,15 @@ public final class Step36Shapes {
                     POSE.roll(age * .2 * (n % 2 == 0 ? 1 : -1)).scale(.4);
                     glow(out, RING, edge, fade * (.55f + .15f * (float) Math.sin(age * .3 + n)));
                 }
-                place(frame, .3, -.23, reach);
+                place(frame, .3, -.23, fist);
                 POSE.scale(.58, .5, .5);
                 solid(out, CUBE, GOLD, tint, edge, light, fade);
                 for (int k = 0; k < 4; k++) {
-                    place(frame, .3 + (k - 1.5) * .14, -.06, reach + .27);
+                    place(frame, .3 + (k - 1.5) * .14, -.06, fist + .27);
                     POSE.scale(.12, .14, .12);
                     solid(out, CUBE, GOLD, tint, edge, light, fade);
                 }
-                place(frame, .3, -.23, reach + .3);
+                place(frame, .3, -.23, fist + .3);
                 POSE.roll(-age * .25).scale(.45 + .5 * snap);
                 glow(out, RING, edge, fade * .7f * (float) (1 - snap * .5));
             }
