@@ -45,6 +45,7 @@ PAL = {
     "lamp":    ((255, 250, 210), (255, 236, 160), (220, 190, 110)),
     "taillight": ((255, 120, 110), (230, 60, 56), (170, 30, 34)),
     "ember":   ((255, 214, 90), (255, 150, 50), (210, 80, 30)),
+    "navgreen": ((150, 255, 176), (70, 214, 110), (40, 150, 70)),
 }
 FLAME_OUT, FLAME_IN = (255, 146, 36), (255, 222, 84)
 
@@ -56,7 +57,9 @@ def box(x, y, z, w, h, d, color, *decals):
 
 
 def wheel(name, x, y, z, w, r):
-    return (name, (x, y, z), [box(-w / 2, -r, -r, w, 2 * r, 2 * r, "tire")])
+    """A tyre plus a hubcap that stands proud of it; both spin with the wheel."""
+    return (name, (x, y, z), [box(-w / 2, -r, -r, w, 2 * r, 2 * r, "tire"),
+                              box(-w / 2 - .5, -r * .45, -r * .45, w + 1, r * .9, r * .9, "iron")])
 
 
 def wheels(xs, zs_r, w):
@@ -109,6 +112,14 @@ MODELS = {
                               box(-7, -4, 10, 14, 1, 1, "brass")]),
         part("body_steering", [box(-1, 9, -7, 2, 7, 1, "iron"), box(-3, 6, -7, 6, 3, 1, "dark")]),
         part("body_tail", [box(-7, 13, 14, 14, 4, 2, "cream")]),
+        part("body_bumper", [box(-7, 17, -25.5, 14, 2, 1.5, "brass", "rivets"), box(-7, 17, 16, 14, 1.5, 1.5, "brass")]),
+        part("body_dash", [box(-5, 9, -9, 10, 3, 2, "dark", "gauge")]),
+        part("body_rack", [box(-6, 11, 16, 12, 1, 5, "wood_lt", "planks"), box(-6, 8, 20, 1, 3, 1, "brass"),
+                           box(5, 8, 20, 1, 3, 1, "brass"), box(-6, 8, 20, 12, 1, 1, "brass")]),
+        part("body_lanterns", [box(-8.5, -2, 9.5, 2, 3, 2, "brass"), box(6.5, -2, 9.5, 2, 3, 2, "brass")]),
+        part("glow_lanterns", [box(-8.25, -1.5, 9.25, 1.5, 2, 2.5, "crystal"), box(6.75, -1.5, 9.25, 1.5, 2, 2.5, "crystal")]),
+        part("glow_headlamp", [box(-2, 13, -25, 4, 3, 1, "lamp", "lens")]),
+        part("body_mudflaps", [box(-12, 17, 13, 4, 4, 0.5, "dark"), box(8, 17, 13, 4, 4, 0.5, "dark")]),
         part("glow_tail", [box(-6, 14, 16, 3, 1, 1, "taillight"), box(3, 14, 16, 3, 1, 1, "taillight")]),
         part("engine_cage", [box(-5, 12, -17, 10, 1, 8, "brass"), box(-5, 7, -17, 1, 5, 1, "brass"),
                              box(4, 7, -17, 1, 5, 1, "brass"), box(-5, 7, -10, 1, 5, 1, "brass"),
@@ -122,7 +133,22 @@ MODELS = {
         part("body_nose", [box(-7, 17, -37, 14, 2, 3, "red", "smooth"), box(-9, 16, -34, 18, 3, 4, "red", "flames", "smooth"),
                            box(-11, 15, -30, 22, 4, 4, "red", "flames", "smooth"), box(-12, 14, -26, 24, 5, 4, "red", "flames", "smooth"),
                            box(-12, 13, -22, 24, 6, 4, "red", "flames", "smooth")]),
-        part("body_hood", [box(-12, 12, -18, 24, 7, 5, "red", "flames", "smooth"), box(-12, 11, -13, 24, 8, 4, "red", "flames", "smooth")]),
+        part("body_hood", [box(-12, 12, -18, 24, 7, 5, "red", "flames", "flametop", "smooth"),
+                           box(-12, 11, -13, 24, 8, 4, "red", "flames", "flametop", "smooth")]),
+        part("body_scoop", [box(-4, 9.5, -17, 8, 2.5, 7, "red", "smooth"), box(-4.5, 9, -11, 9, 3, 1, "dark", "grille")]),
+        part("glow_scoop", [box(-3, 10, -17.5, 6, 1.5, 1, "crystal")]),
+        part("body_splitter", [box(-12, 18.5, -38.5, 24, 1, 4, "dark"), box(-13, 18, -36, 2, 2, 3, "dark"),
+                               box(11, 18, -36, 2, 2, 3, "dark")]),
+        part("body_sidepipes", [box(-14, 15.5, -8, 1.5, 1.5, 20, "iron", "rivets"), box(12.5, 15.5, -8, 1.5, 1.5, 20, "iron", "rivets")]),
+        part("body_intakes", [box(-13.5, 10, 13, 1, 5, 6, "dark", "stripe:iron"), box(12.5, 10, 13, 1, 5, 6, "dark", "stripe:iron")]),
+        part("body_mirrors", [box(-15, 6, -8, 3, 2, 1, "red"), box(12, 6, -8, 3, 2, 1, "red"),
+                              box(-15, 6, -8.25, 3, 2, 0.25, "glass"), box(12, 6, -8.25, 3, 2, 0.25, "glass")]),
+        part("body_dash", [box(-11, 9, -8, 22, 3, 2, "dark", "gauge"), box(-3, 7.5, -6, 6, 4, 0.75, "dark"),
+                           box(-0.5, 9, -6, 1, 2, 3, "iron")]),
+        part("body_rollhoop", [box(-8, -1, 18.5, 1, 13, 1, "iron"), box(7, -1, 18.5, 1, 13, 1, "iron"),
+                               box(-8, -2, 18.5, 16, 1, 1, "iron")]),
+        part("body_diffuser", [box(-11, 16, 30, 22, 2, 2, "dark"), box(-6, 16, 31, 1, 3, 1, "dark"),
+                               box(5, 16, 31, 1, 3, 1, "dark")]),
         part("body_sides", [SIDE_L, mirror(SIDE_L)]),
         part("body_fenders", [FENDER_F, mirror(FENDER_F), FENDER_B, mirror(FENDER_B)]),
         part("body_deck", [box(-12, 6, 20, 24, 11, 10, "red", "flames", "sigil")]),
@@ -132,7 +158,8 @@ MODELS = {
         part("body_pillars", [box(-12, 5, -9, 1, 6, 1, "dark"), box(11, 5, -9, 1, 6, 1, "dark")]),
         part("body_seat_front", [box(-6, 12, -6, 12, 2, 8, "seat"), box(-6, 4, 2, 12, 8, 2, "seat")]),
         part("body_seat_back", [box(-6, 12, 9, 12, 2, 8, "seat"), box(-6, 5, 17, 12, 7, 2, "seat")]),
-        part("glow_lamp", [box(-12, 14, -27, 3, 2, 1, "lamp"), box(9, 14, -27, 3, 2, 1, "lamp")]),
+        part("glow_lamp", [box(-12, 14, -27, 3, 2, 1, "lamp", "lens"), box(9, 14, -27, 3, 2, 1, "lamp", "lens"),
+                           box(-8, 17.5, -37.5, 2, 1, 0.5, "lamp"), box(6, 17.5, -37.5, 2, 1, 0.5, "lamp")]),
         part("glow_tail", [box(-11, 9, 30, 4, 2, 1, "taillight"), box(7, 9, 30, 4, 2, 1, "taillight")]),
         part("engine_block", [box(-6, 3, 21, 12, 3, 7, "brass"), box(-9, 12, 30, 3, 3, 5, "iron"),
                               box(6, 12, 30, 3, 3, 5, "iron")]),
@@ -154,6 +181,17 @@ MODELS = {
         part("body_bench_front", [box(-8, 17, -4, 16, 2, 6, "wood_lt", "planks")]),
         part("body_bench_back", [box(-8, 17, 10, 16, 2, 6, "wood_lt", "planks")]),
         part("body_pennant", [box(0, 1, 18, 1, 13, 1, "brass"), box(1, 1, 18, 6, 4, 1, "red")]),
+        part("body_keel", [box(-1, 23.5, -26, 2, 1.5, 44, "teal")]),
+        part("body_trim", [box(-10.75, 16, -20, 0.75, 1, 40, "iron"), box(10, 16, -20, 0.75, 1, 40, "iron")]),
+        part("body_dash", [box(-7, 12.5, -8.5, 14, 3.5, 2, "wood_lt", "gauge"), box(-4, 9.5, -7, 4, 4, 0.75, "wood"),
+                           box(-2.5, 11, -7.5, 1, 1, 1.5, "brass")]),
+        part("body_cushions", [box(-7.5, 16, -3.5, 15, 1, 5, "leather"), box(-7.5, 16, 10.5, 15, 1, 5, "leather"),
+                               box(-7.5, 12, 15, 15, 4, 1, "leather")]),
+        part("body_cleats", [box(-6, 13.5, -24, 2, 1, 1, "brass"), box(4, 13.5, -24, 2, 1, 1, "brass"),
+                             box(-6, 14, 19, 2, 1, 1, "brass"), box(4, 14, 19, 2, 1, 1, "brass")]),
+        part("body_lifering", [box(-7, 15.5, 21.5, 5, 5, 1, "red", "stripe:ivory")]),
+        part("body_rudder", [box(-0.5, 20, 22, 1, 5, 3, "iron")]),
+        part("glow_navlights", [box(-10.5, 12.5, -15, 1, 1.5, 1.5, "taillight"), box(9.5, 12.5, -15, 1, 1.5, 1.5, "navgreen")]),
         part("engine_pod", [box(-4, 13, 22, 8, 7, 6, "brass")]),
         part("engine_glow", [box(-2, 11, 23, 4, 2, 4, "crystal")]),
         part("prop_main", [box(-5, 18, 28, 10, 2, 1, "iron")], pivot=(0, 19, 28)),
@@ -169,7 +207,7 @@ MODELS = {
         part("body_struts", [STRUT, mirror(STRUT), box(-12, -21, 15, 1, 33, 1, "brass"),
                              box(11, -21, 15, 1, 33, 1, "brass")]),
         # The gasbag: layered so its silhouette is rounded, tapering to a nose and a tail.
-        part("body_envelope", [box(-12, -36, -30, 24, 12, 60, "envelope", "panels", "sigil"),
+        part("body_envelope", [box(-12, -36, -30, 24, 12, 60, "envelope", "panels", "bigsigil"),
                                box(-10, -40, -28, 20, 4, 56, "envelope", "panels"),
                                box(-7, -42, -24, 14, 2, 48, "envelope"),
                                box(-10, -24, -28, 20, 2, 56, "envelope"),
@@ -177,8 +215,20 @@ MODELS = {
                                box(-10, -35, -34, 20, 10, 4, "envelope"), box(-6, -33, -37, 12, 6, 3, "envelope"),
                                box(-10, -35, 30, 20, 10, 3, "envelope"), box(-6, -33, 33, 12, 6, 3, "envelope"),
                                box(-12.5, -37, -16, 25, 14, 1, "brass"), box(-12.5, -37, 15, 25, 14, 1, "brass")]),
-        part("body_fins", [box(-1, -50, 26, 2, 10, 10, "royal"), box(-20, -31, 28, 8, 2, 8, "royal"),
-                           box(12, -31, 28, 8, 2, 8, "royal")]),
+        part("body_fins", [box(-1, -50, 26, 2, 10, 10, "royal", "stripe:brass"), box(-20, -31, 28, 8, 2, 8, "royal"),
+                           box(12, -31, 28, 8, 2, 8, "royal"), box(-1.5, -50.5, 25.5, 3, 1, 11, "brass")]),
+        part("body_bands", [box(-12.5, -37, -2, 25, 14, 1, "brass", "rivets"), box(-10.5, -41, -29, 21, 3, 1, "brass")]),
+        part("body_windows", [box(-12.4, 14, -14, 0.5, 4, 26, "glass"), box(11.9, 14, -14, 0.5, 4, 26, "glass")]),
+        part("body_crossbars", [box(-12, -21, 0, 1, 33, 1, "brass"), box(11, -21, 0, 1, 33, 1, "brass"),
+                                box(-12, -10, -16, 1, 1, 32, "brass"), box(11, -10, -16, 1, 1, 32, "brass")]),
+        part("body_ballast", [box(-13.5, 17, -18, 1.5, 3, 3, "canvas"), box(12, 17, -18, 1.5, 3, 3, "canvas"),
+                              box(-13.5, 17, 12, 1.5, 3, 3, "canvas"), box(12, 17, 12, 1.5, 3, 3, "canvas")]),
+        part("body_helm", [box(-3, 7, -17.5, 6, 6, 1, "wood_lt"), box(-0.5, 12, -17, 1, 7, 1, "wood")]),
+        part("body_nameplate", [box(-5, 13.5, -29.5, 10, 3, 0.5, "brass", "rivets")]),
+        part("body_anchor", [box(-1, 24, -12, 2, 3, 2, "iron"), box(-2.5, 26.5, -12, 5, 1, 2, "iron")]),
+        part("glow_searchlight", [box(-1.5, 21, -24, 3, 2, 3, "lamp", "lens")]),
+        part("body_prophubs", [box(-27, 14.5, -9, 2, 3, 1, "brass"), box(25, 14.5, -9, 2, 3, 1, "brass"),
+                               box(-1, 10.5, 29, 2, 3, 1, "brass")]),
         part("body_outriggers", [OUTRIGGER, mirror(OUTRIGGER), POD, mirror(POD)]),
         part("glow_pods", [box(-28, 11, -4, 4, 2, 4, "crystal"), box(24, 11, -4, 4, 2, 4, "crystal")]),
         part("glow_bow", [box(-2, 11, -31, 4, 4, 2, "lamp")]),
@@ -192,7 +242,8 @@ MODELS = {
 
 
 def uv_size(b):
-    w, h, d = (max(1, round(v)) for v in b[3:6])
+    import math
+    w, h, d = (max(1, math.ceil(v - 1e-6)) for v in b[3:6])
     return 2 * d + 2 * w, d + h
 
 
@@ -221,95 +272,281 @@ def pack(model):
     raise SystemExit("model too big to pack")
 
 
-def face(img, x0, y0, w, h, colour, ink=True, hub=False):
-    for y in range(y0, y0 + h):
-        for x in range(x0, x0 + w):
-            edge = ink and w >= 3 and h >= 3 and (x in (x0, x0 + w - 1) or y in (y0, y0 + h - 1))
-            img.putpixel((x, y), INK if edge else colour)
-    if hub and w >= 6 and h >= 6:
-        cx, cy = x0 + w / 2 - .5, y0 + h / 2 - .5
-        for y in range(y0, y0 + h):
-            for x in range(x0, x0 + w):
-                if (x - cx) ** 2 + (y - cy) ** 2 <= (min(w, h) / 5) ** 2 + .3:
-                    img.putpixel((x, y), PAL["brass"][1])
+S = 4  # pixels per model unit: textures are painted at 4x the UV size, so decals have real detail
 
 
-def inside(x0, y0, w, h):
-    """The pixels of a face inside its ink edge."""
-    return [(x, y) for y in range(y0 + 1, y0 + h - 1) for x in range(x0 + 1, x0 + w - 1)]
+def clampc(c):
+    return tuple(max(0, min(255, int(round(v)))) for v in c[:3])
 
 
-def flames(img, x0, y0, w, h):
-    """Tongues of flame rising from the bottom edge: orange outside, yellow at the heart."""
+def sh(c, k):
+    return clampc([v * k for v in c])
+
+
+def blend(a, b, t):
+    return clampc([a[i] * (1 - t) + b[i] * t for i in range(3)])
+
+
+class Face:
+    """One face of a box on the texture, in pixels."""
+
+    def __init__(self, img, x0, y0, w, h, kind):
+        self.img, self.x0, self.y0, self.w, self.h, self.kind = img, x0, y0, w, h, kind
+
+    def put(self, x, y, c):
+        x, y = int(x), int(y)
+        if 0 <= x < self.w and 0 <= y < self.h:
+            self.img.putpixel((self.x0 + x, self.y0 + y), clampc(c) + (255,))
+
+    def get(self, x, y):
+        return self.img.getpixel((self.x0 + int(x), self.y0 + int(y)))[:3]
+
+    def rect(self, x, y, w, h, c):
+        for yy in range(max(0, int(y)), min(self.h, int(y + h))):
+            for xx in range(max(0, int(x)), min(self.w, int(x + w))):
+                self.put(xx, yy, c)
+
+    def disc(self, cx, cy, r, c, ry=None):
+        ry = ry or r
+        for yy in range(int(cy - ry - 1), int(cy + ry + 2)):
+            for xx in range(int(cx - r - 1), int(cx + r + 2)):
+                if ((xx + .5 - cx) / r) ** 2 + ((yy + .5 - cy) / ry) ** 2 <= 1:
+                    self.put(xx, yy, c)
+
+    def ring(self, cx, cy, r, t, c):
+        for yy in range(int(cy - r - 1), int(cy + r + 2)):
+            for xx in range(int(cx - r - 1), int(cx + r + 2)):
+                d = ((xx + .5 - cx) ** 2 + (yy + .5 - cy) ** 2) ** .5
+                if r - t <= d <= r:
+                    self.put(xx, yy, c)
+
+    def line(self, x0, y0, x1, y1, c, t=1):
+        n = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
+        for i in range(n):
+            k = i / max(1, n - 1)
+            self.rect(round(x0 + (x1 - x0) * k), round(y0 + (y1 - y0) * k), t, t, c)
+
+
+def base(f, colour, light, dark, ink, noise):
+    """Cel shading: one lit tone, a shadow band low on the sides, a rim light on top edges and an ink edge."""
+    import random
+    rng = random.Random(f.x0 * 7919 + f.y0)
+    tone = {"top": light, "bottom": dark}.get(f.kind, colour)
+    for y in range(f.h):
+        for x in range(f.w):
+            j = rng.randint(-noise, noise) if noise else 0
+            f.put(x, y, [v + j for v in tone])
+    if f.kind in ("side", "front", "back") and f.h >= 8:
+        f.rect(0, f.h - max(2, f.h // 5), f.w, max(2, f.h // 5), sh(tone, .84))
+        f.rect(0, 1, f.w, 1, sh(tone, 1.12))
+    if f.kind == "top" and f.h >= 8:
+        f.rect(0, f.h - 2, f.w, 1, sh(tone, 1.1))
+    if ink:
+        e = blend(sh(tone, .45), INK, .6)
+        f.rect(0, 0, f.w, 1, e)
+        f.rect(0, f.h - 1, f.w, 1, e)
+        f.rect(0, 0, 1, f.h, e)
+        f.rect(f.w - 1, 0, 1, f.h, e)
+
+
+def flames(f):
+    """Tongues of flame licking up from the bottom edge: a dark red rim, orange, and a yellow heart."""
     import math
-    for x in range(x0 + 1, x0 + w - 1):
-        i = x - x0
-        tongue = (h - 2) * (0.35 + 0.45 * abs(math.sin(i * 0.75 + 0.6)) * (0.7 + 0.3 * math.sin(i * 0.31)))
+    rim = (176, 30, 24)
+    for x in range(1, f.w - 1):
+        i = x / S
+        tongue = (f.h - 3) * (0.3 + 0.55 * abs(math.sin(i * 0.62 + 0.6)) * (0.65 + 0.35 * math.sin(i * 0.23 + 1)))
         for k in range(int(round(tongue))):
-            y = y0 + h - 2 - k
-            img.putpixel((x, y), FLAME_IN if k < tongue * 0.45 else FLAME_OUT)
+            y = f.h - 2 - k
+            c = FLAME_IN if k < tongue * 0.42 else FLAME_OUT if k < tongue - 2 else rim
+            if k < tongue * 0.18:
+                c = (255, 246, 190)
+            f.put(x, y, c)
 
 
-def sigil(img, x0, y0, w, h):
-    """Our guild crest (original): a lacrima diamond with brass wings, centred on the face."""
-    if w < 11 or h < 6:
+def sigil(f, big=False):
+    """Our guild crest (original): a faceted lacrima diamond with brass wings, centred on the face."""
+    r = min(f.w / 9, f.h / 3.6) if not big else min(f.w / 7, f.h / 3)
+    if r < 3:
         return
-    cx, cy = x0 + w // 2, y0 + h // 2
-    for dy in range(-2, 3):
-        for dx in range(-2, 3):
-            if abs(dx) + abs(dy) <= 2:
-                img.putpixel((cx + dx, cy + dy), INK if abs(dx) + abs(dy) == 2 else PAL["crystal"][1])
-    img.putpixel((cx, cy - 1), PAL["crystal"][0])
-    for side in (-1, 1):
-        for k, dy in ((3, 0), (4, -1), (5, -1), (4, 0)):
-            img.putpixel((cx + side * k, cy + dy), PAL["brass"][0])
+    cx, cy = f.w / 2, f.h / 2
+    brass, crystal = PAL["brass"], PAL["crystal"]
+    for side in (-1, 1):  # three-feather wings
+        for k in range(3):
+            y = cy - r * .5 + k * r * .38
+            x0, x1 = cx + side * r * .9, cx + side * (r * (2.3 - k * .35))
+            f.line(x0, y, x1, y - r * (.55 - k * .2), brass[0], max(1, int(r / 4)))
+            f.line(x0, y + 1, x1, y - r * (.55 - k * .2) + 1, brass[2], 1)
+    for yy in range(int(cy - r - 2), int(cy + r + 3)):
+        for xx in range(int(cx - r - 2), int(cx + r + 3)):
+            d = abs(xx + .5 - cx) / r + abs(yy + .5 - cy) / (r * 1.2)
+            if d <= 1.15:
+                f.put(xx, yy, INK)
+            if d <= 1:
+                left, upper = xx < cx, yy < cy
+                c = crystal[0] if (left and upper) else crystal[1] if (left or upper) else crystal[2]
+                f.put(xx, yy, c)
+    f.disc(cx - r * .35, cy - r * .45, max(1, r * .18), (235, 255, 250))
 
 
-def decorate(img, decal, x0, y0, w, h, kind, colour):
-    if w < 3 or h < 3:
+def planks(f, colour):
+    import random
+    rng = random.Random(f.x0 + f.y0 * 31)
+    step = 3 * S
+    for y in range(0, f.h, step):
+        f.rect(1, y, f.w - 2, 1, sh(PAL[colour][2], .85))
+        off = rng.randrange(0, 9 * S)
+        for x in range(off % (9 * S), f.w, 9 * S):  # butt joints with two nails
+            f.rect(x, y + 1, 1, step - 1, PAL[colour][2])
+            f.put(x + 2, y + 2, (70, 60, 56))
+            f.put(x + 2, y + step - 3, (70, 60, 56))
+        for _ in range(f.w // 6):  # grain
+            gx, gy = rng.randrange(1, max(2, f.w - 6)), y + rng.randrange(2, step - 1)
+            f.rect(gx, gy, rng.randrange(3, 8), 1, sh(PAL[colour][1], .9))
+
+
+def panels(f, colour):
+    for x in range(0, f.w, 6 * S):
+        f.rect(x, 1, 1, f.h - 2, PAL[colour][2])
+        f.rect(x + 1, 1, 1, f.h - 2, PAL[colour][0])
+        for y in range(4, f.h - 2, 8):
+            f.put(x + 3, y, sh(PAL[colour][0], 1.1))
+
+
+def grille(f):
+    for y in range(3, f.h - 3, 3):
+        f.rect(3, y, f.w - 6, 2, INK)
+        f.rect(3, y - 1, f.w - 6, 1, (190, 190, 204))
+
+
+def tread(f):
+    for y in range(0, f.h, 6):
+        for x in range(2, f.w - 2, 6):
+            f.rect(x + (3 if (y // 6) % 2 else 0), y + 1, 3, 3, (26, 22, 30))
+
+
+def hub(f, colour="brass"):
+    """A wheel's sidewall: tyre, chromed rim, five spokes and a hubcap."""
+    cx, cy, r = f.w / 2, f.h / 2, min(f.w, f.h) / 2
+    f.ring(cx, cy, r * .72, max(2, r * .12), (200, 204, 214))
+    f.disc(cx, cy, r * .6, (60, 56, 66))
+    import math
+    for k in range(5):
+        a = k * 2 * math.pi / 5
+        f.line(cx, cy, cx + math.cos(a) * r * .6, cy + math.sin(a) * r * .6, PAL[colour][1], max(1, int(r / 7)))
+    f.disc(cx, cy, r * .22, PAL[colour][0])
+    f.disc(cx - r * .06, cy - r * .06, r * .08, (255, 248, 220))
+    f.ring(cx, cy, r * .98, 2, (30, 26, 34))
+
+
+def glass(f):
+    for k in range(0, f.w + f.h, 14):  # diagonal reflections
+        f.line(k, 1, k - f.h, f.h - 1, sh(PAL["glass"][0], 1.08), 2)
+        f.line(k + 5, 1, k + 5 - f.h, f.h - 1, sh(PAL["glass"][0], 1.04), 1)
+
+
+def lens(f):
+    f.disc(f.w / 2, f.h / 2, min(f.w, f.h) / 2 - 1, (255, 255, 236))
+    f.disc(f.w / 2 - 1, f.h / 2 - 1, max(1, min(f.w, f.h) / 5), WHITE_HOT)
+
+
+def rivets(f, colour):
+    for x in range(3, f.w - 2, 2 * S):
+        for y in (2, f.h - 4):
+            if 0 < y < f.h - 1:
+                f.put(x, y, sh(PAL[colour][0], 1.2))
+                f.put(x + 1, y + 1, PAL[colour][2])
+
+
+def stripe(f, colour):
+    band = PAL[colour][1]
+    mid = f.h // 3
+    f.rect(1, mid, f.w - 2, max(2, S), band)
+    f.rect(1, mid + max(2, S) + 1, f.w - 2, 1, band)
+    f.rect(1, mid - 1, f.w - 2, 1, sh(band, 1.2))
+
+
+def gauge(f):
+    for cx in (f.w * .3, f.w * .7):
+        f.disc(cx, f.h / 2, min(f.w / 5, f.h / 2) - 1, (30, 28, 36))
+        f.disc(cx, f.h / 2, min(f.w / 5, f.h / 2) - 2, (236, 230, 206))
+        f.line(cx, f.h / 2, cx + 2, f.h / 2 - 3, (200, 40, 40))
+
+
+WHITE_HOT = (255, 255, 255)
+
+
+def decorate(f, decal, colour):
+    if f.w < 3 or f.h < 3:
         return
-    if decal == "flames" and kind == "side":
-        flames(img, x0, y0, w, h)
-    elif decal == "sigil" and kind in ("side", "top"):
-        sigil(img, x0, y0, w, h)
-    elif decal == "planks" and kind != "bottom":
-        for x, y in inside(x0, y0, w, h):
-            if (y - y0) % 3 == 0 or (x - x0 + 5 * ((y - y0) // 3)) % 9 == 0:
-                img.putpixel((x, y), PAL[colour][2])
+    k = f.kind
+    if decal == "flames" and k == "side":
+        flames(f)
+    elif decal == "flametop" and k == "top":
+        flames(f)
+    elif decal == "sigil" and k in ("side", "top"):
+        sigil(f)
+    elif decal == "bigsigil" and k in ("side", "top"):
+        sigil(f, True)
+    elif decal == "planks" and k != "bottom":
+        planks(f, colour)
     elif decal == "panels":
-        for x, y in inside(x0, y0, w, h):
-            if (x - x0) % 6 == 0:
-                img.putpixel((x, y), PAL[colour][2])
-            elif (x - x0) % 6 == 1:
-                img.putpixel((x, y), PAL[colour][0])
-    elif decal == "grille" and kind == "front":
-        for x, y in inside(x0, y0, w, h):
-            if (x - x0) % 2 == 0 and y0 + 1 < y < y0 + h - 2:
-                img.putpixel((x, y), INK)
-    elif decal.startswith("stripe:") and kind in ("side", "front", "back"):
-        band = PAL[decal.split(":")[1]][1]
-        mid = y0 + h // 3
-        for x in range(x0 + 1, x0 + w - 1):
-            for y in (mid, mid + 1):
-                if y < y0 + h - 1:
-                    img.putpixel((x, y), band)
+        panels(f, colour)
+    elif decal == "grille" and k == "front":
+        grille(f)
+    elif decal == "tread" and k in ("front", "back", "top", "bottom"):
+        tread(f)
+    elif decal == "glass":
+        glass(f)
+    elif decal == "lens" and k == "front":
+        lens(f)
+    elif decal == "rivets" and k in ("side", "front", "back"):
+        rivets(f, colour)
+    elif decal == "gauge" and k == "back":
+        gauge(f)
+    elif decal.startswith("stripe:") and k in ("side", "front", "back"):
+        stripe(f, decal.split(":")[1])
 
 
 def paint(img, u, v, b, name):
-    w, h, d = (max(1, round(t)) for t in b[3:6])
-    light, base, dark = PAL[b[6]]
+    light, mid, dark = PAL[b[6]]
     wheel = name.startswith("wheel")
-    faces = [((u + d, v, w, d), light, "top"), ((u + d + w, v, w, d), dark, "bottom"),
-             ((u, v + d, d, h), base, "side"), ((u + d, v + d, w, h), base, "front"),
-             ((u + d + w, v + d, d, h), base, "side"), ((u + 2 * d + w, v + d, w, h), base, "back")]
-    for rect_, colour, kind in faces:  # "smooth": no ink on top or front, so stacked steps read as one slope
-        smooth = "smooth" in b[7] and kind in ("top", "front")
-        face(img, *rect_, light if smooth else colour, ink=not smooth, hub=wheel and kind == "side")
+    U, V = u * S, v * S
+    W, H, D = (max(1, int(round(t * S))) for t in b[3:6])  # exact sizes: the game maps UVs from the float box
+    faces = [Face(img, U + D, V, W, D, "top"), Face(img, U + D + W, V, W, D, "bottom"),
+             Face(img, U, V + D, D, H, "side"), Face(img, U + D, V + D, W, H, "front"),
+             Face(img, U + D + W, V + D, D, H, "side"), Face(img, U + 2 * D + W, V + D, W, H, "back")]
+    noise = 3 if b[6] in ("wood", "wood_lt", "canvas", "envelope", "leather", "seat") else 1
+    for f in faces:  # "smooth": no ink on top or front, so stacked steps read as one slope
+        smooth = "smooth" in b[7] and f.kind in ("top", "front")
+        base(f, mid if f.kind != "top" or not smooth else light, light, dark, not smooth, noise)
+        if smooth:
+            f.rect(0, 0, f.w, f.h, light)
     for decal in b[7]:
-        for rect_, _, kind in faces:
-            decorate(img, decal, *rect_, kind, b[6])
-    if "crystal" == b[6] and w >= 3:
-        img.putpixel((u + d + 1, v + 1 if d > 2 else v), (230, 255, 248))
+        for f in faces:
+            decorate(f, decal, b[6])
+    if wheel:
+        for f in faces:
+            if f.kind == "side":
+                hub(f)
+                r = min(f.w, f.h) / 2
+                for yy in range(f.h):  # round the sidewall: the corners are cut away
+                    for xx in range(f.w):
+                        if (xx + .5 - f.w / 2) ** 2 + (yy + .5 - f.h / 2) ** 2 > r * r:
+                            f.img.putpixel((f.x0 + xx, f.y0 + yy), (0, 0, 0, 0))
+            else:
+                tread(f)
+    if b[6] == "crystal":
+        for f in faces:
+            f.rect(1, 1, max(1, f.w // 4), f.h - 2, PAL["crystal"][0])
+            f.put(2, 2, (240, 255, 252))
+    if b[6] in ("lamp", "taillight") and "lens" not in b[7]:
+        for f in faces:
+            f.rect(1, 1, f.w - 2, max(1, f.h // 3), sh(PAL[b[6]][0], 1.08))
+    if b[6] == "glass" and "glass" not in b[7]:
+        for f in faces:
+            if f.kind in ("front", "back"):
+                glass(f)
 
 
 def fmt(v):
@@ -456,14 +693,14 @@ if __name__ == "__main__":
     for frame, name in FRAMES.items():
         model = MODELS[name]
         spots, tw, th = pack(model)
-        img = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+        img = Image.new("RGBA", (tw * S, th * S), (0, 0, 0, 0))
         for pname, _, bs in model:
             for i, b in enumerate(bs):
                 paint(img, *spots[(pname, i)], b, pname)
         out = RES / f"textures/entity/vehicle/{name}.png"
         out.parent.mkdir(parents=True, exist_ok=True)
         img.save(out)
-        print("wrote", out, f"{tw}x{th}")
+        print("wrote", out, f"{tw}x{th} units, {tw * S}x{th * S} px")
         methods[frame] = ("".join(p.title() if i else p for i, p in enumerate(name.split("_"))), model)
     JAVA.parent.mkdir(parents=True, exist_ok=True)
     JAVA.write_text(java(methods))

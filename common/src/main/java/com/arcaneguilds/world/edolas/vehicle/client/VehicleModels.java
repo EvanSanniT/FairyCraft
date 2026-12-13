@@ -22,10 +22,10 @@ public final class VehicleModels {
 
     public static String[] parts(VehicleFrame frame) {
         return switch (frame) {
-            case CART -> new String[] {"body_floor", "body_nose", "body_sides", "body_fenders", "body_seat", "body_rollbar", "body_steering", "body_tail", "glow_tail", "engine_cage", "engine_glow", "wheel_front_l", "wheel_front_r", "wheel_back_l", "wheel_back_r"};
-            case FOUR_WHEEL -> new String[] {"body_floor", "body_nose", "body_hood", "body_sides", "body_fenders", "body_deck", "body_spoiler", "body_windshield", "body_pillars", "body_seat_front", "body_seat_back", "glow_lamp", "glow_tail", "engine_block", "engine_glow", "wheel_front_l", "wheel_front_r", "wheel_back_l", "wheel_back_r", "body_hubcaps"};
-            case RIVER_SKIFF -> new String[] {"body_hull", "body_sides", "body_bow", "body_stern", "body_rail", "body_windscreen", "body_bench_front", "body_bench_back", "body_pennant", "engine_pod", "engine_glow", "prop_main"};
-            case SKY_SKIFF -> new String[] {"body_hull", "body_sides", "body_rail", "body_bow", "body_stern", "body_bench_front", "body_bench_back", "body_struts", "body_envelope", "body_fins", "body_outriggers", "glow_pods", "glow_bow", "engine_block", "engine_glow", "prop_l", "prop_r", "prop_main"};
+            case CART -> new String[] {"body_floor", "body_nose", "body_sides", "body_fenders", "body_seat", "body_rollbar", "body_steering", "body_tail", "body_bumper", "body_dash", "body_rack", "body_lanterns", "glow_lanterns", "glow_headlamp", "body_mudflaps", "glow_tail", "engine_cage", "engine_glow", "wheel_front_l", "wheel_front_r", "wheel_back_l", "wheel_back_r"};
+            case FOUR_WHEEL -> new String[] {"body_floor", "body_nose", "body_hood", "body_scoop", "glow_scoop", "body_splitter", "body_sidepipes", "body_intakes", "body_mirrors", "body_dash", "body_rollhoop", "body_diffuser", "body_sides", "body_fenders", "body_deck", "body_spoiler", "body_windshield", "body_pillars", "body_seat_front", "body_seat_back", "glow_lamp", "glow_tail", "engine_block", "engine_glow", "wheel_front_l", "wheel_front_r", "wheel_back_l", "wheel_back_r", "body_hubcaps"};
+            case RIVER_SKIFF -> new String[] {"body_hull", "body_sides", "body_bow", "body_stern", "body_rail", "body_windscreen", "body_bench_front", "body_bench_back", "body_pennant", "body_keel", "body_trim", "body_dash", "body_cushions", "body_cleats", "body_lifering", "body_rudder", "glow_navlights", "engine_pod", "engine_glow", "prop_main"};
+            case SKY_SKIFF -> new String[] {"body_hull", "body_sides", "body_rail", "body_bow", "body_stern", "body_bench_front", "body_bench_back", "body_struts", "body_envelope", "body_fins", "body_bands", "body_windows", "body_crossbars", "body_ballast", "body_helm", "body_nameplate", "body_anchor", "glow_searchlight", "body_prophubs", "body_outriggers", "glow_pods", "glow_bow", "engine_block", "engine_glow", "prop_l", "prop_r", "prop_main"};
         };
     }
 
@@ -33,20 +33,27 @@ public final class VehicleModels {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
         root.addOrReplaceChild("body_floor", CubeListBuilder.create().texOffs(0, 0).addBox(-8F, 16F, -16F, 16F, 3F, 30F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_nose", CubeListBuilder.create().texOffs(78, 60).addBox(-6F, 13F, -21F, 12F, 5F, 6F).texOffs(102, 90).addBox(-4F, 15F, -24F, 8F, 3F, 3F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_nose", CubeListBuilder.create().texOffs(78, 60).addBox(-6F, 13F, -21F, 12F, 5F, 6F).texOffs(32, 99).addBox(-4F, 15F, -24F, 8F, 3F, 3F), PartPose.offset(0F, 0F, 0F));
         root.addOrReplaceChild("body_sides", CubeListBuilder.create().texOffs(0, 33).addBox(-9F, 12F, -10F, 2F, 5F, 22F).texOffs(48, 33).addBox(7F, 12F, -10F, 2F, 5F, 22F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_fenders", CubeListBuilder.create().texOffs(84, 80).addBox(-12F, 13F, -15F, 4F, 1F, 8F).texOffs(0, 90).addBox(8F, 13F, -15F, 4F, 1F, 8F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_fenders", CubeListBuilder.create().texOffs(0, 90).addBox(-12F, 13F, -15F, 4F, 1F, 8F).texOffs(24, 90).addBox(8F, 13F, -15F, 4F, 1F, 8F), PartPose.offset(0F, 0F, 0F));
         root.addOrReplaceChild("body_seat", CubeListBuilder.create().texOffs(0, 80).addBox(-5F, 12F, 0F, 10F, 2F, 8F).texOffs(36, 80).addBox(-5F, 4F, 8F, 10F, 8F, 2F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_rollbar", CubeListBuilder.create().texOffs(26, 60).addBox(-7F, -3F, 10F, 1F, 15F, 1F).texOffs(30, 60).addBox(6F, -3F, 10F, 1F, 15F, 1F).texOffs(62, 99).addBox(-7F, -4F, 10F, 14F, 1F, 1F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_steering", CubeListBuilder.create().texOffs(96, 90).addBox(-1F, 9F, -7F, 2F, 7F, 1F).texOffs(48, 99).addBox(-3F, 6F, -7F, 6F, 3F, 1F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_tail", CubeListBuilder.create().texOffs(0, 99).addBox(-7F, 13F, 14F, 14F, 4F, 2F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("glow_tail", CubeListBuilder.create().texOffs(92, 99).addBox(-6F, 14F, 16F, 3F, 1F, 1F).texOffs(100, 99).addBox(3F, 14F, 16F, 3F, 1F, 1F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("engine_cage", CubeListBuilder.create().texOffs(24, 90).addBox(-5F, 12F, -17F, 10F, 1F, 8F).texOffs(32, 99).addBox(-5F, 7F, -17F, 1F, 5F, 1F).texOffs(36, 99).addBox(4F, 7F, -17F, 1F, 5F, 1F).texOffs(40, 99).addBox(-5F, 7F, -10F, 1F, 5F, 1F).texOffs(44, 99).addBox(4F, 7F, -10F, 1F, 5F, 1F).texOffs(60, 90).addBox(-5F, 6F, -17F, 10F, 1F, 8F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_rollbar", CubeListBuilder.create().texOffs(26, 60).addBox(-7F, -3F, 10F, 1F, 15F, 1F).texOffs(30, 60).addBox(6F, -3F, 10F, 1F, 15F, 1F).texOffs(82, 113).addBox(-7F, -4F, 10F, 14F, 1F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_steering", CubeListBuilder.create().texOffs(120, 90).addBox(-1F, 9F, -7F, 2F, 7F, 1F).texOffs(88, 107).addBox(-3F, 6F, -7F, 6F, 3F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_tail", CubeListBuilder.create().texOffs(54, 99).addBox(-7F, 13F, 14F, 14F, 4F, 2F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_bumper", CubeListBuilder.create().texOffs(0, 113).addBox(-7F, 17F, -25.5F, 14F, 2F, 1.5F).texOffs(32, 113).addBox(-7F, 17F, 16F, 14F, 1.5F, 1.5F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_dash", CubeListBuilder.create().texOffs(8, 107).addBox(-5F, 9F, -9F, 10F, 3F, 2F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_rack", CubeListBuilder.create().texOffs(86, 99).addBox(-6F, 11F, 16F, 12F, 1F, 5F).texOffs(64, 113).addBox(-6F, 8F, 20F, 1F, 3F, 1F).texOffs(68, 113).addBox(5F, 8F, 20F, 1F, 3F, 1F).texOffs(0, 117).addBox(-6F, 8F, 20F, 12F, 1F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_lanterns", CubeListBuilder.create().texOffs(32, 107).addBox(-8.5F, -2F, 9.5F, 2F, 3F, 2F).texOffs(40, 107).addBox(6.5F, -2F, 9.5F, 2F, 3F, 2F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("glow_lanterns", CubeListBuilder.create().texOffs(48, 107).addBox(-8.25F, -1.5F, 9.25F, 1.5F, 2F, 2.5F).texOffs(58, 107).addBox(6.75F, -1.5F, 9.25F, 1.5F, 2F, 2.5F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("glow_headlamp", CubeListBuilder.create().texOffs(72, 113).addBox(-2F, 13F, -25F, 4F, 3F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_mudflaps", CubeListBuilder.create().texOffs(68, 107).addBox(-12F, 17F, 13F, 4F, 4F, 0.5F).texOffs(78, 107).addBox(8F, 17F, 13F, 4F, 4F, 0.5F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("glow_tail", CubeListBuilder.create().texOffs(26, 117).addBox(-6F, 14F, 16F, 3F, 1F, 1F).texOffs(34, 117).addBox(3F, 14F, 16F, 3F, 1F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("engine_cage", CubeListBuilder.create().texOffs(48, 90).addBox(-5F, 12F, -17F, 10F, 1F, 8F).texOffs(120, 99).addBox(-5F, 7F, -17F, 1F, 5F, 1F).texOffs(124, 99).addBox(4F, 7F, -17F, 1F, 5F, 1F).texOffs(0, 107).addBox(-5F, 7F, -10F, 1F, 5F, 1F).texOffs(4, 107).addBox(4F, 7F, -10F, 1F, 5F, 1F).texOffs(84, 90).addBox(-5F, 6F, -17F, 10F, 1F, 8F), PartPose.offset(0F, 0F, 0F));
         root.addOrReplaceChild("engine_glow", CubeListBuilder.create().texOffs(60, 80).addBox(-3F, 8F, -16F, 6F, 4F, 6F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("wheel_front_l", CubeListBuilder.create().texOffs(34, 60).addBox(-1.5F, -4F, -4F, 3F, 8F, 8F), PartPose.offset(-10F, 20F, -12F));
-        root.addOrReplaceChild("wheel_front_r", CubeListBuilder.create().texOffs(56, 60).addBox(-1.5F, -4F, -4F, 3F, 8F, 8F), PartPose.offset(10F, 20F, -12F));
-        root.addOrReplaceChild("wheel_back_l", CubeListBuilder.create().texOffs(96, 33).addBox(-1.5F, -5F, -5F, 3F, 10F, 10F), PartPose.offset(-10F, 19F, 9F));
-        root.addOrReplaceChild("wheel_back_r", CubeListBuilder.create().texOffs(0, 60).addBox(-1.5F, -5F, -5F, 3F, 10F, 10F), PartPose.offset(10F, 19F, 9F));
+        root.addOrReplaceChild("wheel_front_l", CubeListBuilder.create().texOffs(34, 60).addBox(-1.5F, -4F, -4F, 3F, 8F, 8F).texOffs(0, 99).addBox(-2F, -1.8F, -1.8F, 4F, 3.6F, 3.6F), PartPose.offset(-10F, 20F, -12F));
+        root.addOrReplaceChild("wheel_front_r", CubeListBuilder.create().texOffs(56, 60).addBox(-1.5F, -4F, -4F, 3F, 8F, 8F).texOffs(16, 99).addBox(-2F, -1.8F, -1.8F, 4F, 3.6F, 3.6F), PartPose.offset(10F, 20F, -12F));
+        root.addOrReplaceChild("wheel_back_l", CubeListBuilder.create().texOffs(96, 33).addBox(-1.5F, -5F, -5F, 3F, 10F, 10F).texOffs(84, 80).addBox(-2F, -2.25F, -2.25F, 4F, 4.5F, 4.5F), PartPose.offset(-10F, 19F, 9F));
+        root.addOrReplaceChild("wheel_back_r", CubeListBuilder.create().texOffs(0, 60).addBox(-1.5F, -5F, -5F, 3F, 10F, 10F).texOffs(102, 80).addBox(-2F, -2.25F, -2.25F, 4F, 4.5F, 4.5F), PartPose.offset(10F, 19F, 9F));
         return LayerDefinition.create(mesh, 128, 128);
     }
 
@@ -54,43 +61,60 @@ public final class VehicleModels {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
         root.addOrReplaceChild("body_floor", CubeListBuilder.create().texOffs(0, 0).addBox(-12F, 16F, -26F, 24F, 3F, 52F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_nose", CubeListBuilder.create().texOffs(164, 128).addBox(-7F, 17F, -37F, 14F, 2F, 3F).texOffs(0, 128).addBox(-9F, 16F, -34F, 18F, 3F, 4F).texOffs(122, 118).addBox(-11F, 15F, -30F, 22F, 4F, 4F).texOffs(38, 118).addBox(-12F, 14F, -26F, 24F, 5F, 4F).texOffs(56, 106).addBox(-12F, 13F, -22F, 24F, 6F, 4F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_hood", CubeListBuilder.create().texOffs(144, 91).addBox(-12F, 12F, -18F, 24F, 7F, 5F).texOffs(0, 106).addBox(-12F, 11F, -13F, 24F, 8F, 4F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_nose", CubeListBuilder.create().texOffs(120, 144).addBox(-7F, 17F, -37F, 14F, 2F, 3F).texOffs(190, 135).addBox(-9F, 16F, -34F, 18F, 3F, 4F).texOffs(84, 135).addBox(-11F, 15F, -30F, 22F, 4F, 4F).texOffs(0, 135).addBox(-12F, 14F, -26F, 24F, 5F, 4F).texOffs(176, 112).addBox(-12F, 13F, -22F, 24F, 6F, 4F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_hood", CubeListBuilder.create().texOffs(34, 112).addBox(-12F, 12F, -18F, 24F, 7F, 5F).texOffs(92, 112).addBox(-12F, 11F, -13F, 24F, 8F, 4F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_scoop", CubeListBuilder.create().texOffs(0, 125).addBox(-4F, 9.5F, -17F, 8F, 2.5F, 7F).texOffs(78, 151).addBox(-4.5F, 9F, -11F, 9F, 3F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("glow_scoop", CubeListBuilder.create().texOffs(194, 151).addBox(-3F, 10F, -17.5F, 6F, 1.5F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_splitter", CubeListBuilder.create().texOffs(154, 144).addBox(-12F, 18.5F, -38.5F, 24F, 1F, 4F).texOffs(210, 144).addBox(-13F, 18F, -36F, 2F, 2F, 3F).texOffs(220, 144).addBox(11F, 18F, -36F, 2F, 2F, 3F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_sidepipes", CubeListBuilder.create().texOffs(60, 55).addBox(-14F, 15.5F, -8F, 1.5F, 1.5F, 20F).texOffs(104, 55).addBox(12.5F, 15.5F, -8F, 1.5F, 1.5F, 20F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_intakes", CubeListBuilder.create().texOffs(148, 112).addBox(-13.5F, 10F, 13F, 1F, 5F, 6F).texOffs(162, 112).addBox(12.5F, 10F, 13F, 1F, 5F, 6F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_mirrors", CubeListBuilder.create().texOffs(208, 151).addBox(-15F, 6F, -8F, 3F, 2F, 1F).texOffs(216, 151).addBox(12F, 6F, -8F, 3F, 2F, 1F).texOffs(224, 151).addBox(-15F, 6F, -8.25F, 3F, 2F, 0.25F).texOffs(232, 151).addBox(12F, 6F, -8.25F, 3F, 2F, 0.25F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_dash", CubeListBuilder.create().texOffs(0, 151).addBox(-11F, 9F, -8F, 22F, 3F, 2F).texOffs(48, 151).addBox(-3F, 7.5F, -6F, 6F, 4F, 0.75F).texOffs(62, 151).addBox(-0.5F, 9F, -6F, 1F, 2F, 3F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_rollhoop", CubeListBuilder.create().texOffs(192, 91).addBox(-8F, -1F, 18.5F, 1F, 13F, 1F).texOffs(196, 91).addBox(7F, -1F, 18.5F, 1F, 13F, 1F).texOffs(20, 156).addBox(-8F, -2F, 18.5F, 16F, 1F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_diffuser", CubeListBuilder.create().texOffs(98, 151).addBox(-11F, 16F, 30F, 22F, 2F, 2F).texOffs(146, 151).addBox(-6F, 16F, 31F, 1F, 3F, 1F).texOffs(150, 151).addBox(5F, 16F, 31F, 1F, 3F, 1F), PartPose.offset(0F, 0F, 0F));
         root.addOrReplaceChild("body_sides", CubeListBuilder.create().texOffs(152, 0).addBox(-13F, 9F, -8F, 2F, 8F, 28F).texOffs(0, 55).addBox(11F, 9F, -8F, 2F, 8F, 28F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_fenders", CubeListBuilder.create().texOffs(76, 91).addBox(-18F, 12F, -24F, 5F, 1F, 12F).texOffs(110, 91).addBox(13F, 12F, -24F, 5F, 1F, 12F).texOffs(0, 91).addBox(-18F, 11F, 9F, 5F, 1F, 14F).texOffs(38, 91).addBox(13F, 11F, 9F, 5F, 1F, 14F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_deck", CubeListBuilder.create().texOffs(116, 55).addBox(-12F, 6F, 20F, 24F, 11F, 10F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_spoiler", CubeListBuilder.create().texOffs(98, 128).addBox(-14F, 1F, 26F, 28F, 1F, 5F).texOffs(198, 128).addBox(-10F, 2F, 28F, 1F, 4F, 1F).texOffs(202, 128).addBox(9F, 2F, 28F, 1F, 4F, 1F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_windshield", CubeListBuilder.create().texOffs(44, 128).addBox(-11F, 5F, -9F, 22F, 6F, 1F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_pillars", CubeListBuilder.create().texOffs(90, 128).addBox(-12F, 5F, -9F, 1F, 6F, 1F).texOffs(94, 128).addBox(11F, 5F, -9F, 1F, 6F, 1F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_seat_front", CubeListBuilder.create().texOffs(112, 106).addBox(-6F, 12F, -6F, 12F, 2F, 8F).texOffs(152, 106).addBox(-6F, 4F, 2F, 12F, 8F, 2F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_seat_back", CubeListBuilder.create().texOffs(180, 106).addBox(-6F, 12F, 9F, 12F, 2F, 8F).texOffs(94, 118).addBox(-6F, 5F, 17F, 12F, 7F, 2F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("glow_lamp", CubeListBuilder.create().texOffs(246, 128).addBox(-12F, 14F, -27F, 3F, 2F, 1F).texOffs(0, 135).addBox(9F, 14F, -27F, 3F, 2F, 1F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("glow_tail", CubeListBuilder.create().texOffs(8, 135).addBox(-11F, 9F, 30F, 4F, 2F, 1F).texOffs(18, 135).addBox(7F, 9F, 30F, 4F, 2F, 1F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("engine_block", CubeListBuilder.create().texOffs(0, 118).addBox(-6F, 3F, 21F, 12F, 3F, 7F).texOffs(174, 118).addBox(-9F, 12F, 30F, 3F, 3F, 5F).texOffs(190, 118).addBox(6F, 12F, 30F, 3F, 3F, 5F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("engine_glow", CubeListBuilder.create().texOffs(206, 118).addBox(-3F, 0F, 22F, 6F, 3F, 5F).texOffs(206, 128).addBox(-9F, 12F, 35F, 3F, 3F, 1F).texOffs(214, 128).addBox(6F, 12F, 35F, 3F, 3F, 1F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("wheel_front_l", CubeListBuilder.create().texOffs(184, 55).addBox(-1.5F, -4.5F, -4.5F, 3F, 9F, 9F), PartPose.offset(-15F, 19.5F, -18F));
-        root.addOrReplaceChild("wheel_front_r", CubeListBuilder.create().texOffs(208, 55).addBox(-1.5F, -4.5F, -4.5F, 3F, 9F, 9F), PartPose.offset(15F, 19.5F, -18F));
-        root.addOrReplaceChild("wheel_back_l", CubeListBuilder.create().texOffs(60, 55).addBox(-1.5F, -5.5F, -5.5F, 3F, 11F, 11F), PartPose.offset(-15F, 18.5F, 16F));
-        root.addOrReplaceChild("wheel_back_r", CubeListBuilder.create().texOffs(88, 55).addBox(-1.5F, -5.5F, -5.5F, 3F, 11F, 11F), PartPose.offset(15F, 18.5F, 16F));
-        root.addOrReplaceChild("body_hubcaps", CubeListBuilder.create().texOffs(222, 128).addBox(-17F, 18F, -19F, 1F, 2F, 2F).texOffs(228, 128).addBox(16F, 18F, -19F, 1F, 2F, 2F).texOffs(234, 128).addBox(-17F, 17F, 15F, 1F, 2F, 2F).texOffs(240, 128).addBox(16F, 17F, 15F, 1F, 2F, 2F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_fenders", CubeListBuilder.create().texOffs(200, 91).addBox(-18F, 12F, -24F, 5F, 1F, 12F).texOffs(0, 112).addBox(13F, 12F, -24F, 5F, 1F, 12F).texOffs(116, 91).addBox(-18F, 11F, 9F, 5F, 1F, 14F).texOffs(154, 91).addBox(13F, 11F, 9F, 5F, 1F, 14F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_deck", CubeListBuilder.create().texOffs(0, 91).addBox(-12F, 6F, 20F, 24F, 11F, 10F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_spoiler", CubeListBuilder.create().texOffs(54, 144).addBox(-14F, 1F, 26F, 28F, 1F, 5F).texOffs(70, 151).addBox(-10F, 2F, 28F, 1F, 4F, 1F).texOffs(74, 151).addBox(9F, 2F, 28F, 1F, 4F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_windshield", CubeListBuilder.create().texOffs(0, 144).addBox(-11F, 5F, -9F, 22F, 6F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_pillars", CubeListBuilder.create().texOffs(46, 144).addBox(-12F, 5F, -9F, 1F, 6F, 1F).texOffs(50, 144).addBox(11F, 5F, -9F, 1F, 6F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_seat_front", CubeListBuilder.create().texOffs(30, 125).addBox(-6F, 12F, -6F, 12F, 2F, 8F).texOffs(70, 125).addBox(-6F, 4F, 2F, 12F, 8F, 2F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_seat_back", CubeListBuilder.create().texOffs(98, 125).addBox(-6F, 12F, 9F, 12F, 2F, 8F).texOffs(56, 135).addBox(-6F, 5F, 17F, 12F, 7F, 2F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("glow_lamp", CubeListBuilder.create().texOffs(240, 151).addBox(-12F, 14F, -27F, 3F, 2F, 1F).texOffs(248, 151).addBox(9F, 14F, -27F, 3F, 2F, 1F).texOffs(54, 156).addBox(-8F, 17.5F, -37.5F, 2F, 1F, 0.5F).texOffs(60, 156).addBox(6F, 17.5F, -37.5F, 2F, 1F, 0.5F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("glow_tail", CubeListBuilder.create().texOffs(0, 156).addBox(-11F, 9F, 30F, 4F, 2F, 1F).texOffs(10, 156).addBox(7F, 9F, 30F, 4F, 2F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("engine_block", CubeListBuilder.create().texOffs(138, 125).addBox(-6F, 3F, 21F, 12F, 3F, 7F).texOffs(136, 135).addBox(-9F, 12F, 30F, 3F, 3F, 5F).texOffs(152, 135).addBox(6F, 12F, 30F, 3F, 3F, 5F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("engine_glow", CubeListBuilder.create().texOffs(168, 135).addBox(-3F, 0F, 22F, 6F, 3F, 5F).texOffs(154, 151).addBox(-9F, 12F, 35F, 3F, 3F, 1F).texOffs(162, 151).addBox(6F, 12F, 35F, 3F, 3F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("wheel_front_l", CubeListBuilder.create().texOffs(68, 91).addBox(-1.5F, -4.5F, -4.5F, 3F, 9F, 9F).texOffs(176, 125).addBox(-2F, -2.025F, -2.025F, 4F, 4.05F, 4.05F), PartPose.offset(-15F, 19.5F, -18F));
+        root.addOrReplaceChild("wheel_front_r", CubeListBuilder.create().texOffs(92, 91).addBox(-1.5F, -4.5F, -4.5F, 3F, 9F, 9F).texOffs(194, 125).addBox(-2F, -2.025F, -2.025F, 4F, 4.05F, 4.05F), PartPose.offset(15F, 19.5F, -18F));
+        root.addOrReplaceChild("wheel_back_l", CubeListBuilder.create().texOffs(148, 55).addBox(-1.5F, -5.5F, -5.5F, 3F, 11F, 11F).texOffs(212, 125).addBox(-2F, -2.475F, -2.475F, 4F, 4.95F, 4.95F), PartPose.offset(-15F, 18.5F, 16F));
+        root.addOrReplaceChild("wheel_back_r", CubeListBuilder.create().texOffs(176, 55).addBox(-1.5F, -5.5F, -5.5F, 3F, 11F, 11F).texOffs(230, 125).addBox(-2F, -2.475F, -2.475F, 4F, 4.95F, 4.95F), PartPose.offset(15F, 18.5F, 16F));
+        root.addOrReplaceChild("body_hubcaps", CubeListBuilder.create().texOffs(170, 151).addBox(-17F, 18F, -19F, 1F, 2F, 2F).texOffs(176, 151).addBox(16F, 18F, -19F, 1F, 2F, 2F).texOffs(182, 151).addBox(-17F, 17F, 15F, 1F, 2F, 2F).texOffs(188, 151).addBox(16F, 17F, 15F, 1F, 2F, 2F), PartPose.offset(0F, 0F, 0F));
         return LayerDefinition.create(mesh, 256, 256);
     }
 
     static LayerDefinition riverSkiff() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
-        root.addOrReplaceChild("body_hull", CubeListBuilder.create().texOffs(0, 49).addBox(-8F, 21F, -20F, 16F, 3F, 40F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_hull", CubeListBuilder.create().texOffs(92, 49).addBox(-8F, 21F, -20F, 16F, 3F, 40F), PartPose.offset(0F, 0F, 0F));
         root.addOrReplaceChild("body_sides", CubeListBuilder.create().texOffs(0, 0).addBox(-10F, 15F, -20F, 2F, 9F, 40F).texOffs(84, 0).addBox(8F, 15F, -20F, 2F, 9F, 40F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_bow", CubeListBuilder.create().texOffs(116, 92).addBox(-8F, 15F, -24F, 16F, 8F, 4F).texOffs(156, 92).addBox(-6F, 16F, -28F, 12F, 6F, 4F).texOffs(88, 133).addBox(-3F, 17F, -31F, 6F, 4F, 3F).texOffs(106, 133).addBox(-8F, 14F, -24F, 16F, 1F, 6F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_stern", CubeListBuilder.create().texOffs(188, 92).addBox(-8F, 15F, 20F, 16F, 8F, 2F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_rail", CubeListBuilder.create().texOffs(112, 49).addBox(-10F, 14F, -20F, 2F, 1F, 40F).texOffs(0, 92).addBox(8F, 14F, -20F, 2F, 1F, 40F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_windscreen", CubeListBuilder.create().texOffs(158, 133).addBox(-7F, 9F, -9F, 14F, 5F, 1F).texOffs(150, 133).addBox(-8F, 9F, -9F, 1F, 6F, 1F).texOffs(154, 133).addBox(7F, 9F, -9F, 1F, 6F, 1F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_bench_front", CubeListBuilder.create().texOffs(0, 133).addBox(-8F, 17F, -4F, 16F, 2F, 6F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_bench_back", CubeListBuilder.create().texOffs(44, 133).addBox(-8F, 17F, 10F, 16F, 2F, 6F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_pennant", CubeListBuilder.create().texOffs(84, 92).addBox(0F, 1F, 18F, 1F, 13F, 1F).texOffs(204, 133).addBox(1F, 1F, 18F, 6F, 4F, 1F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("engine_pod", CubeListBuilder.create().texOffs(88, 92).addBox(-4F, 13F, 22F, 8F, 7F, 6F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("engine_glow", CubeListBuilder.create().texOffs(188, 133).addBox(-2F, 11F, 23F, 4F, 2F, 4F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("prop_main", CubeListBuilder.create().texOffs(218, 133).addBox(-5F, -1F, 0F, 10F, 2F, 1F), PartPose.offset(0F, 19F, 28F));
+        root.addOrReplaceChild("body_bow", CubeListBuilder.create().texOffs(114, 136).addBox(-8F, 15F, -24F, 16F, 8F, 4F).texOffs(154, 136).addBox(-6F, 16F, -28F, 12F, 6F, 4F).texOffs(96, 177).addBox(-3F, 17F, -31F, 6F, 4F, 3F).texOffs(114, 177).addBox(-8F, 14F, -24F, 16F, 1F, 6F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_stern", CubeListBuilder.create().texOffs(186, 136).addBox(-8F, 15F, 20F, 16F, 8F, 2F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_rail", CubeListBuilder.create().texOffs(0, 95).addBox(-10F, 14F, -20F, 2F, 1F, 40F).texOffs(84, 95).addBox(8F, 14F, -20F, 2F, 1F, 40F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_windscreen", CubeListBuilder.create().texOffs(166, 177).addBox(-7F, 9F, -9F, 14F, 5F, 1F).texOffs(158, 177).addBox(-8F, 9F, -9F, 1F, 6F, 1F).texOffs(162, 177).addBox(7F, 9F, -9F, 1F, 6F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_bench_front", CubeListBuilder.create().texOffs(0, 177).addBox(-8F, 17F, -4F, 16F, 2F, 6F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_bench_back", CubeListBuilder.create().texOffs(44, 177).addBox(-8F, 17F, 10F, 16F, 2F, 6F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_pennant", CubeListBuilder.create().texOffs(82, 136).addBox(0F, 1F, 18F, 1F, 13F, 1F).texOffs(108, 185).addBox(1F, 1F, 18F, 6F, 4F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_keel", CubeListBuilder.create().texOffs(0, 49).addBox(-1F, 23.5F, -26F, 2F, 1.5F, 44F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_trim", CubeListBuilder.create().texOffs(168, 95).addBox(-10.75F, 16F, -20F, 0.75F, 1F, 40F).texOffs(0, 136).addBox(10F, 16F, -20F, 0.75F, 1F, 40F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_dash", CubeListBuilder.create().texOffs(196, 177).addBox(-7F, 12.5F, -8.5F, 14F, 3.5F, 2F).texOffs(122, 185).addBox(-4F, 9.5F, -7F, 4F, 4F, 0.75F).texOffs(176, 185).addBox(-2.5F, 11F, -7.5F, 1F, 1F, 1.5F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_cushions", CubeListBuilder.create().texOffs(0, 185).addBox(-7.5F, 16F, -3.5F, 15F, 1F, 5F).texOffs(40, 185).addBox(-7.5F, 16F, 10.5F, 15F, 1F, 5F).texOffs(132, 185).addBox(-7.5F, 12F, 15F, 15F, 4F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_cleats", CubeListBuilder.create().texOffs(204, 185).addBox(-6F, 13.5F, -24F, 2F, 1F, 1F).texOffs(210, 185).addBox(4F, 13.5F, -24F, 2F, 1F, 1F).texOffs(216, 185).addBox(-6F, 14F, 19F, 2F, 1F, 1F).texOffs(222, 185).addBox(4F, 14F, 19F, 2F, 1F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_lifering", CubeListBuilder.create().texOffs(80, 185).addBox(-7F, 15.5F, 21.5F, 5F, 5F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_rudder", CubeListBuilder.create().texOffs(88, 177).addBox(-0.5F, 20F, 22F, 1F, 5F, 3F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("glow_navlights", CubeListBuilder.create().texOffs(164, 185).addBox(-10.5F, 12.5F, -15F, 1F, 1.5F, 1.5F).texOffs(170, 185).addBox(9.5F, 12.5F, -15F, 1F, 1.5F, 1.5F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("engine_pod", CubeListBuilder.create().texOffs(86, 136).addBox(-4F, 13F, 22F, 8F, 7F, 6F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("engine_glow", CubeListBuilder.create().texOffs(92, 185).addBox(-2F, 11F, 23F, 4F, 2F, 4F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("prop_main", CubeListBuilder.create().texOffs(182, 185).addBox(-5F, -1F, 0F, 10F, 2F, 1F), PartPose.offset(0F, 19F, 28F));
         return LayerDefinition.create(mesh, 256, 256);
     }
 
@@ -100,21 +124,30 @@ public final class VehicleModels {
         root.addOrReplaceChild("body_hull", CubeListBuilder.create().texOffs(308, 72).addBox(-10F, 19F, -22F, 20F, 5F, 44F).texOffs(288, 128).addBox(-3F, 23F, -18F, 6F, 1F, 36F), PartPose.offset(0F, 0F, 0F));
         root.addOrReplaceChild("body_sides", CubeListBuilder.create().texOffs(0, 72).addBox(-12F, 12F, -22F, 2F, 12F, 44F).texOffs(92, 72).addBox(10F, 12F, -22F, 2F, 12F, 44F), PartPose.offset(0F, 0F, 0F));
         root.addOrReplaceChild("body_rail", CubeListBuilder.create().texOffs(0, 128).addBox(-12F, 11F, -22F, 2F, 1F, 44F).texOffs(92, 128).addBox(10F, 11F, -22F, 2F, 1F, 44F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_bow", CubeListBuilder.create().texOffs(152, 173).addBox(-10F, 12F, -26F, 20F, 9F, 4F).texOffs(382, 173).addBox(-7F, 13F, -29F, 14F, 6F, 3F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_stern", CubeListBuilder.create().texOffs(246, 173).addBox(-10F, 12F, 22F, 20F, 8F, 3F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_bench_front", CubeListBuilder.create().texOffs(0, 188).addBox(-10F, 15F, -4F, 20F, 2F, 6F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_bench_back", CubeListBuilder.create().texOffs(52, 188).addBox(-10F, 15F, 10F, 20F, 2F, 6F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_bow", CubeListBuilder.create().texOffs(0, 206).addBox(-10F, 12F, -26F, 20F, 9F, 4F).texOffs(258, 206).addBox(-7F, 13F, -29F, 14F, 6F, 3F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_stern", CubeListBuilder.create().texOffs(122, 206).addBox(-10F, 12F, 22F, 20F, 8F, 3F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_bench_front", CubeListBuilder.create().texOffs(352, 206).addBox(-10F, 15F, -4F, 20F, 2F, 6F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_bench_back", CubeListBuilder.create().texOffs(404, 206).addBox(-10F, 15F, 10F, 20F, 2F, 6F), PartPose.offset(0F, 0F, 0F));
         root.addOrReplaceChild("body_struts", CubeListBuilder.create().texOffs(372, 128).addBox(-12F, -21F, -16F, 1F, 33F, 1F).texOffs(376, 128).addBox(11F, -21F, -16F, 1F, 33F, 1F).texOffs(380, 128).addBox(-12F, -21F, 15F, 1F, 33F, 1F).texOffs(384, 128).addBox(11F, -21F, 15F, 1F, 33F, 1F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_envelope", CubeListBuilder.create().texOffs(0, 0).addBox(-12F, -36F, -30F, 24F, 12F, 60F).texOffs(168, 0).addBox(-10F, -40F, -28F, 20F, 4F, 56F).texOffs(184, 72).addBox(-7F, -42F, -24F, 14F, 2F, 48F).texOffs(320, 0).addBox(-10F, -24F, -28F, 20F, 2F, 56F).texOffs(184, 128).addBox(-6F, -22F, -20F, 12F, 1F, 40F).texOffs(104, 173).addBox(-10F, -35F, -34F, 20F, 10F, 4F).texOffs(416, 173).addBox(-6F, -33F, -37F, 12F, 6F, 3F).texOffs(200, 173).addBox(-10F, -35F, 30F, 20F, 10F, 3F).texOffs(446, 173).addBox(-6F, -33F, 33F, 12F, 6F, 3F).texOffs(0, 173).addBox(-12.5F, -37F, -16F, 25F, 14F, 1F).texOffs(52, 173).addBox(-12.5F, -37F, 15F, 25F, 14F, 1F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_fins", CubeListBuilder.create().texOffs(388, 128).addBox(-1F, -50F, 26F, 2F, 10F, 10F).texOffs(318, 173).addBox(-20F, -31F, 28F, 8F, 2F, 8F).texOffs(350, 173).addBox(12F, -31F, 28F, 8F, 2F, 8F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("body_outriggers", CubeListBuilder.create().texOffs(162, 188).addBox(-24F, 16F, -2F, 12F, 2F, 2F).texOffs(190, 188).addBox(12F, 16F, -2F, 12F, 2F, 2F).texOffs(412, 128).addBox(-29F, 13F, -7F, 6F, 6F, 10F).texOffs(444, 128).addBox(23F, 13F, -7F, 6F, 6F, 10F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("glow_pods", CubeListBuilder.create().texOffs(104, 188).addBox(-28F, 11F, -4F, 4F, 2F, 4F).texOffs(120, 188).addBox(24F, 11F, -4F, 4F, 2F, 4F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("glow_bow", CubeListBuilder.create().texOffs(136, 188).addBox(-2F, 11F, -31F, 4F, 4F, 2F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("engine_block", CubeListBuilder.create().texOffs(292, 173).addBox(-4F, 9F, 25F, 8F, 6F, 5F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("engine_glow", CubeListBuilder.create().texOffs(148, 188).addBox(-2F, 7F, 26F, 4F, 2F, 3F), PartPose.offset(0F, 0F, 0F));
-        root.addOrReplaceChild("prop_l", CubeListBuilder.create().texOffs(218, 188).addBox(-5F, -1F, 0F, 10F, 2F, 1F), PartPose.offset(-26F, 16F, -8F));
-        root.addOrReplaceChild("prop_r", CubeListBuilder.create().texOffs(240, 188).addBox(-5F, -1F, 0F, 10F, 2F, 1F), PartPose.offset(26F, 16F, -8F));
-        root.addOrReplaceChild("prop_main", CubeListBuilder.create().texOffs(262, 188).addBox(-5F, -1F, 0F, 10F, 2F, 1F), PartPose.offset(0F, 12F, 30F));
+        root.addOrReplaceChild("body_envelope", CubeListBuilder.create().texOffs(0, 0).addBox(-12F, -36F, -30F, 24F, 12F, 60F).texOffs(168, 0).addBox(-10F, -40F, -28F, 20F, 4F, 56F).texOffs(184, 72).addBox(-7F, -42F, -24F, 14F, 2F, 48F).texOffs(320, 0).addBox(-10F, -24F, -28F, 20F, 2F, 56F).texOffs(184, 128).addBox(-6F, -22F, -20F, 12F, 1F, 40F).texOffs(418, 173).addBox(-10F, -35F, -34F, 20F, 10F, 4F).texOffs(292, 206).addBox(-6F, -33F, -37F, 12F, 6F, 3F).texOffs(48, 206).addBox(-10F, -35F, 30F, 20F, 10F, 3F).texOffs(322, 206).addBox(-6F, -33F, 33F, 12F, 6F, 3F).texOffs(262, 173).addBox(-12.5F, -37F, -16F, 25F, 14F, 1F).texOffs(314, 173).addBox(-12.5F, -37F, 15F, 25F, 14F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_fins", CubeListBuilder.create().texOffs(174, 173).addBox(-1F, -50F, 26F, 2F, 10F, 10F).texOffs(194, 206).addBox(-20F, -31F, 28F, 8F, 2F, 8F).texOffs(226, 206).addBox(12F, -31F, 28F, 8F, 2F, 8F).texOffs(94, 206).addBox(-1.5F, -50.5F, 25.5F, 3F, 1F, 11F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_bands", CubeListBuilder.create().texOffs(366, 173).addBox(-12.5F, -37F, -2F, 25F, 14F, 1F).texOffs(88, 219).addBox(-10.5F, -41F, -29F, 21F, 3F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_windows", CubeListBuilder.create().texOffs(66, 173).addBox(-12.4F, 14F, -14F, 0.5F, 4F, 26F).texOffs(120, 173).addBox(11.9F, 14F, -14F, 0.5F, 4F, 26F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_crossbars", CubeListBuilder.create().texOffs(388, 128).addBox(-12F, -21F, 0F, 1F, 33F, 1F).texOffs(392, 128).addBox(11F, -21F, 0F, 1F, 33F, 1F).texOffs(396, 128).addBox(-12F, -10F, -16F, 1F, 1F, 32F).texOffs(0, 173).addBox(11F, -10F, -16F, 1F, 1F, 32F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_ballast", CubeListBuilder.create().texOffs(474, 206).addBox(-13.5F, 17F, -18F, 1.5F, 3F, 3F).texOffs(484, 206).addBox(12F, 17F, -18F, 1.5F, 3F, 3F).texOffs(494, 206).addBox(-13.5F, 17F, 12F, 1.5F, 3F, 3F).texOffs(0, 219).addBox(12F, 17F, 12F, 1.5F, 3F, 3F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_helm", CubeListBuilder.create().texOffs(460, 206).addBox(-3F, 7F, -17.5F, 6F, 6F, 1F).texOffs(456, 206).addBox(-0.5F, 12F, -17F, 1F, 7F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_nameplate", CubeListBuilder.create().texOffs(132, 219).addBox(-5F, 13.5F, -29.5F, 10F, 3F, 0.5F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_anchor", CubeListBuilder.create().texOffs(54, 219).addBox(-1F, 24F, -12F, 2F, 3F, 2F).texOffs(228, 219).addBox(-2.5F, 26.5F, -12F, 5F, 1F, 2F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("glow_searchlight", CubeListBuilder.create().texOffs(62, 219).addBox(-1.5F, 21F, -24F, 3F, 2F, 3F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_prophubs", CubeListBuilder.create().texOffs(154, 219).addBox(-27F, 14.5F, -9F, 2F, 3F, 1F).texOffs(160, 219).addBox(25F, 14.5F, -9F, 2F, 3F, 1F).texOffs(166, 219).addBox(-1F, 10.5F, 29F, 2F, 3F, 1F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("body_outriggers", CubeListBuilder.create().texOffs(172, 219).addBox(-24F, 16F, -2F, 12F, 2F, 2F).texOffs(200, 219).addBox(12F, 16F, -2F, 12F, 2F, 2F).texOffs(198, 173).addBox(-29F, 13F, -7F, 6F, 6F, 10F).texOffs(230, 173).addBox(23F, 13F, -7F, 6F, 6F, 10F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("glow_pods", CubeListBuilder.create().texOffs(10, 219).addBox(-28F, 11F, -4F, 4F, 2F, 4F).texOffs(26, 219).addBox(24F, 11F, -4F, 4F, 2F, 4F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("glow_bow", CubeListBuilder.create().texOffs(42, 219).addBox(-2F, 11F, -31F, 4F, 4F, 2F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("engine_block", CubeListBuilder.create().texOffs(168, 206).addBox(-4F, 9F, 25F, 8F, 6F, 5F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("engine_glow", CubeListBuilder.create().texOffs(74, 219).addBox(-2F, 7F, 26F, 4F, 2F, 3F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("prop_l", CubeListBuilder.create().texOffs(242, 219).addBox(-5F, -1F, 0F, 10F, 2F, 1F), PartPose.offset(-26F, 16F, -8F));
+        root.addOrReplaceChild("prop_r", CubeListBuilder.create().texOffs(264, 219).addBox(-5F, -1F, 0F, 10F, 2F, 1F), PartPose.offset(26F, 16F, -8F));
+        root.addOrReplaceChild("prop_main", CubeListBuilder.create().texOffs(286, 219).addBox(-5F, -1F, 0F, 10F, 2F, 1F), PartPose.offset(0F, 12F, 30F));
         return LayerDefinition.create(mesh, 512, 256);
     }
 }

@@ -155,6 +155,33 @@ SHEETS = {
     "ray": ["skyfin_ray"],
 }
 
+def vehicle_sheet(name):
+    """Previews a vehicle from make_vehicles.py's MODELS table."""
+    import make_vehicles as mv
+    from meshkit import B as MB, P as MP
+    model = mv.MODELS[name]
+    spots, tw, th = mv.pack(model)
+    parts = []
+    for pname, pivot, bs in model:
+        boxes = []
+        for i, (x, y, z, w, h, d, c, dec) in enumerate(bs):
+            boxes.append(MB(x, y, z, w, h, d, None, uv=spots[(pname, i)]))
+        parts.append(MP(pname, pivot=pivot, boxes=boxes))
+    qs = quads(parts, tw, th, {})
+    tex = Image.open(mv.RES / f"textures/entity/vehicle/{name}.png")
+    views = ((0.6, 0.35), (2.4, 0.3), (-0.9, 0.6), (math.pi / 2, 0.05))
+    W = 600
+    out = Image.new("RGB", (W * 2, W * 2))
+    for i, (yaw, pitch) in enumerate(views):
+        out.paste(render(qs, tex, yaw, pitch, size=W), ((i % 2) * W, (i // 2) * W))
+    OUT.mkdir(parents=True, exist_ok=True)
+    out.save(OUT / f"{name}.png")
+    print("wrote", OUT / f"{name}.png")
+
+
 if __name__ == "__main__":
     for name in sys.argv[1:] or SHEETS:
+        if name in ("lacrima_cart", "magic_four_wheel", "river_skiff", "sky_skiff"):
+            vehicle_sheet(name)
+            continue
         sheet(name, SHEETS[name], views=VIEWS.get(name, ((0.0, -0.25), (0.7, -0.3), (2.5, -0.3), (math.pi, -0.2))))

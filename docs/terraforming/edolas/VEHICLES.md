@@ -32,6 +32,27 @@ as such.
 
 Entity ids, items, recipes, seats, tanks and speeds are unchanged, so placed vehicles in existing worlds keep working.
 
+## Detail pass (E3.4 follow-up)
+
+A second search (December 2026) found nothing new about the vehicles' look beyond the table above: no published
+design for the Royal Army's airships, and no close description of the Edolas car beyond the red wedge, flames,
+door and roof emblems, flaming wheels and lacrima fuel. So the extra detail is our own, kept within those facts:
+
+- Textures are painted at 4× the UV size, so decals have real detail: flames with a dark rim, an orange body and a
+  yellow heart (now on the hood as well as the flanks); a larger faceted crest; spoked hubcaps that spin with the
+  wheels and round tyre walls; glass glints; lamp lenses; planks with grain and nails; panel rivets.
+- Magic Four-Wheel: hood scoop with a glowing lacrima window, front splitter, side pipes, side intakes, mirrors,
+  dashboard with gauges and a steering wheel, roll hoop, rear diffuser, extra running lamps.
+- Lacrima Cart: brass bumpers, a headlamp, dash gauges, rollbar lanterns with lacrima, a luggage rack, mudflaps.
+- River Skiff: keel, chrome rub rails, a wooden dash with gauges and a wheel, seat cushions, cleats, a life ring,
+  a rudder, red and green running lights.
+- Sky Skiff: a large crest on the gasbag, brass bands, gondola windows, cross-bracing, ballast bags, a ship's helm,
+  a nameplate, an anchor, a searchlight and propeller hubs.
+
+Sources searched: [Fairy Tail Wiki, Edolas](https://fairytail.fandom.com/wiki/Fairy_Tail_(Edolas)),
+[TV Tropes, Edolas arc recap](https://tvtropes.org/pmwiki/pmwiki.php/Recap/FairyTailEdolasArc),
+[One Piece x Fairy Tail wiki, Magical Vehicles](https://onepiecefairytail.fandom.com/wiki/Magical_Vehicles).
+
 ## Open questions for Evan
 
 - Should the exhaust also hit other players in PvP zones? It's off for now.

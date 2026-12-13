@@ -27,16 +27,20 @@
     - Exceeds within the staff-set Extalia radius (up to 6)
     - garrison patrols on Royal land
     - Hostile ones stay away on Peaceful. Real roosts, mines and Extalia are later builds; this places the creatures where those will be.
-  - **Own models and textures for all of them** (`mobs/client/`: `LegionModel` 128×64, `ExceedModel`, `MiteModel`, `RayModel`, `HuskModel`, and `ArmyModel`, the humanoid plus a helm crest, pauldrons, tabard and cape).
-    - `tools/art/edolas/make_mobs.py` paints each texture on the same boxes the Java models declare, plus the lance and rifle icons, spawn eggs and lang.
-    - It replaces `make_soldiers.py`; the army's E3.2 skins used the player layout and are redrawn.
-    - The old `RoyalSoldierRenderer` is gone; `EdolasMobRenderers` draws everyone.
+  - **Own models and textures for all of them, detailed** (detail pass after Evan asked for "much much more detail"):
+    - `tools/art/edolas/make_mobs.py` holds each model as a table of parts and boxes and writes both `mobs/client/EdolasMobMeshes.java` (generated, don't hand-edit) and the textures, so they can't drift. The hand-written models (`ArmyModel`, `LegionModel`, `ExceedModel`, `MiteModel`, `RayModel`, `HuskModel`) only animate and toggle parts.
+    - Textures are painted at 4× the UV size (8× for Exceeds and mites): faces have eyes, brows and highlights, and armour has rivets, trim, chain mail and an original kingdom crest. Cel shading and ink edges, as the style guide asks.
+    - Army: crested helm with cheek and nose guards, gorget, breast and back plates, belt and pouch, fringed tabard, a cape that swings when walking, two-tier pauldrons, vambraces and greaves. Per rank (`ArmyModel.HIDDEN`, which matches `HIDDEN` in the script): soldier blue crest; lancer white plume; rifleman field cap, goggles and bandolier; Fairy Hunter closed visor with a red slit, horns and a tattered cape with an original broken-wing mark.
+    - Legion: the canon look (smooth dark coat, flat angular head, round beady eyes, two big black horns, whip tail) in our own design. Jointed wings now fold back along the flanks on the ground (the old V pose is fixed). Tamed: army saddle, saddle cloth with the crest, and bridle.
+    - Exceeds: big round eyes, muzzle and whiskers, shaped feathered wings, three outfits by coat (tunic and satchel / guard uniform with cap and apron / dress and scarf).
+    - `tools/art/edolas/meshkit.py` is the shared kit (packing, Java writer, painter). `tools/art/edolas/preview.py` renders preview sheets to `build/edolas-preview/` in a second, with no game needed (mobs and vehicles).
+    - It replaces `make_soldiers.py`. The old `RoyalSoldierRenderer` is gone; `EdolasMobRenderers` draws everyone.
+  - **Vehicle detail pass** (`make_vehicles.py`, see VEHICLES.md "Detail pass"): textures are painted at 4×. Flames are drawn on the hood too, with a bigger crest, spoked hubcaps that spin with the wheels, round tyre walls, glass glints and lamp lenses. New parts include dashboards with gauges, a hood scoop with a glowing lacrima, side pipes, a splitter, mirrors and a roll hoop; the cart's bumper, headlamp, lanterns and rack; the skiff's keel, rub rails, cushions, cleats, life ring, rudder and nav lights; and the airship's windows, cross-bracing, ballast, helm, nameplate, anchor and searchlight. Part roles (wheel_, prop_, engine_, glow) are unchanged.
   - **Staff:** `/edolas mobs spawn` (one spawner pass now), `mined` (mined-out count here and the husk cap), `clearmined`.
 - **Not done / later steps:**
   - Legion riders in the Fairy Hunter squad and the Royal "Legion licence" (design call, E3.1 note).
   - Legion flight has only been tested in code. Riding, ownership and fall damage are covered by GameTests, but it hasn't been flown by a person yet.
   - Hand-built roosts, mines and Extalia (E2.1, E3.5).
-  - Folded Legion wings stand up in a V on the ground; a nicer resting pose would be good.
 - **Decisions for Evan:** taming odds; flight speed; spawn caps; husk threshold (12 ores per 3×3 chunks); whether garrison patrols should also appear when no one is near the city.
 - **Tests (2026-12-13, all run in this container):**
   - `./gradlew build`: passed. JUnit `MobRulesTest` 2/2 (husk cap and chance against the reserves, the mined-out threshold).
