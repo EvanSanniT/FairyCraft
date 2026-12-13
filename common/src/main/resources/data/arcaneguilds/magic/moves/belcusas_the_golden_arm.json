@@ -23,8 +23,8 @@
   "fx": {
     "preset": "arcaneguilds:belcusas_the_golden_arm",
     "seal": "script_magic",
-    "tint": "#C99545",
-    "ring_tint": "#FFE09C"
+    "tint": "#F2C14E",
+    "ring_tint": "#FFF1B8"
   },
   "element": "arcane",
   "damage_type": "magic",

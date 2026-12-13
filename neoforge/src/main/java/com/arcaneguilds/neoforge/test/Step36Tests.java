@@ -211,12 +211,15 @@ public class Step36Tests {
         });
         h.runAfterDelay(85, () -> {
             h.assertTrue(mimic.getHealth() < hp, "The enemy Ice-Make spell damages the mimic");
+            h.assertTrue("arcaneguilds:ice_make_lance".equals(Casting.memoryIcon(mimic)),
+                    "The stored lance shows over the mimic's hand: " + Casting.memoryIcon(mimic));
             aim(mimic, far.getBoundingBox().getCenter());
             Casting.castPoolForTest(mimic, m);
         });
         h.runAfterDelay(110, () -> {
             h.assertTrue(far.getHealth() < farHp && far.hasEffect(MobEffects.MOVEMENT_SLOWDOWN),
                     "Memory Copy replays the lance at its own range with slow");
+            h.assertTrue(Casting.memoryIcon(mimic) == null, "Firing the copy clears the icon");
             Casting.clear(mimic);
             Casting.clear(attacker);
             h.succeed();

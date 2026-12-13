@@ -105,6 +105,13 @@ final class SpellHud {
         int tagY = y0 - (framed ? 28 : 19);
         for (int i = 0; i < n; i++)
             if (slots[i] != null && now < levelUntil[i]) levelFlash(g, flashX[i], flashY[i], tagY, levelUntil[i] - now);
+        // Evan (Dec 13): Memory Copy's stored spell, named in its own colour over the bar.
+        MoveDef held = mc.player == null ? null : LedgerEffects.memory(mc.player.getId());
+        if (held != null) {
+            String label = "Memory: " + held.title();
+            int tint = 0xFF000000 | MagicFx.tint(held, now);
+            g.drawString(mc.font, label, x + blockW - mc.font.width(label), tagY - 9, tint, true);
+        }
         int selected = ClientEvents.selected;
         if (mc.screen == null && selected >= 0 && selected < n && slots[selected] != null) {
             String tip = ClientPayloads.state.getString("slot_power" + (selected + 1));

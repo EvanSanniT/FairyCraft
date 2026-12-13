@@ -312,6 +312,31 @@ public final class ImpactFx {
         decal(com.arcaneguilds.magic.MagicKits.def("arcaneguilds:ice_make_shield"), center, radius, clock);
     }
 
+    /**
+     * Evan (Dec 13): a magic wall or shield broken by Crash (or any wall-breaking spell) bursts into glass
+     * shards in its own colour along its width, with a ring and a clear-glass spray.
+     */
+    static void magicShatter(MoveDef m, Vec3 center, Vec3 normal, double radius) {
+        SoundStacks.play(SoundStacks.BREAKFREE, center);
+        var mc = Minecraft.getInstance();
+        double g = mc.level == null ? Double.NaN : ground(mc.level, center);
+        double floor = Double.isNaN(g) ? center.y - 1 : g;
+        if (budget().level() != FxBudget.Level.MINIMAL) {
+            int each = budget().level() == FxBudget.Level.FULL ? 10 : 5;
+            double sx = -normal.z, sz = normal.x, sl = Math.sqrt(sx * sx + sz * sz);
+            if (sl < 1e-4) { sx = 1; sz = 0; sl = 1; }
+            var tinted = LedgerEffects.material(m);
+            for (int k = -2; k <= 2; k++) {
+                double off = k * Math.max(.5, radius) * .45 / sl;
+                for (int h = 0; h < 2; h++) {
+                    DEBRIS.burst(h == 0 ? tinted : Materials.ICE_GLASS, each / 2 + 1, center.x + sx * off,
+                            center.y + (h - .5) * .8, center.z + sz * off, floor, 1.15);
+                }
+            }
+        }
+        ring(m, center, Math.max(1.2, radius + .8), clock);
+    }
+
     /** Trap broken early by jump: ring burst and crystal-wind break sound. */
     static void breakFree(MoveDef m, Vec3 at) {
         SoundStacks.play(SoundStacks.BREAKFREE, at);
