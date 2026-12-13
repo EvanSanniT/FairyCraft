@@ -1696,6 +1696,7 @@ public final class Casting {
             if (stigma > 0 && e.isAlive()) Stigma.mark(p, e, stigma);
             float dealt = !e.isDeadOrDying() && hpBefore - e.getHealth() > 0.05f ? hpBefore - e.getHealth() : finalDamage;
             hitFx(p, m, body(e), dealt, bonus, false);
+            PowerUps.finisher(p, e, finalDamage);
             // Step 2.8: Control magics slow whatever their spells hit for half a second.
             if (role == com.arcaneguilds.magic.kit.MagicRole.CONTROL && e.isAlive() && m.behavior().num("slow_fraction", 0) <= 0)
                 e.addEffect(new net.minecraft.world.effect.MobEffectInstance(

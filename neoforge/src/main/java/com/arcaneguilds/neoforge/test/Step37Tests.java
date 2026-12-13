@@ -116,9 +116,11 @@ public class Step37Tests {
             h.assertTrue(PowerUps.toggle(p) && !PowerUps.active(p), "The second H press ends the power-up");
             h.assertTrue(d.lost().powerupReady() == now(p) + PowerUps.COOLDOWN,
                     "The shared 90-second cooldown starts on exit");
-            h.assertTrue(p.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && p.hasEffect(MobEffects.WEAKNESS)
-                    && p.getEffect(MobEffects.WEAKNESS).getDuration() == PowerUps.DRAINED
-                    && p.getEffect(MobEffects.WEAKNESS).getAmplifier() == 0, "Drained is Slowness I and Weakness I for five seconds");
+            // Evan's pick 2 (Dec 13): letting go early is clean; only running dry drains you.
+            h.assertTrue(!p.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && !p.hasEffect(MobEffects.WEAKNESS),
+                    "Releasing early with H does not leave the mage Drained");
+            PowerUps.stop(p, true);
+            h.assertTrue(!p.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Stopping an ended power-up does nothing");
             Casting.clear(p);
             h.succeed();
         });
@@ -299,4 +301,60 @@ public class Step37Tests {
             h.succeed();
         });
     }
+
+    /** Evan's pick 4 (Dec 13): eat your element at low health and burst into your power-up, once a day. */
+    @GameTest(template = "empty", batch = "step37_polish")
+    public static void eatingYourElementAtLowHealthStartsThePowerUp(GameTestHelper h) {
+        var p = mage(h, School.FIRE_DRAGON_SLAYER, 200, 1, 1, 85, 0);
+        var d = data(p);
+        h.assertTrue(PowerUps.equip(p, FORCE), "Dragon Force equips at S");
+        d.setLost(d.lost().withPowerUp(FORCE, now(p) + PowerUps.COOLDOWN));
+        h.assertTrue(SlayerPassives.vanilla(p, p.damageSources().lava()), "Lava feeds the Fire Slayer");
+        h.assertFalse(PowerUps.active(p), "Eating at full health is only a meal");
+        p.setHealth(p.getMaxHealth() * .25f);
+        d.regen(d.maxMana());
+        float mana = d.mana();
+        h.assertTrue(SlayerPassives.vanilla(p, p.damageSources().lava()), "Lava still feeds the Fire Slayer");
+        h.assertTrue(PowerUps.active(p), "Eating fire at low health bursts into Dragon Force past the shared cooldown");
+        h.assertTrue(d.mana() >= mana - .01f, "The feast pays no start cost");
+        h.assertTrue(d.lost().feastReady() == now(p) + PowerUps.FEAST_COOLDOWN, "The feast comes back in a day");
+        PowerUps.toggle(p);
+        d.setLost(d.lost().withPowerUp(FORCE, 0));
+        h.assertTrue(SlayerPassives.vanilla(p, p.damageSources().lava()) && !PowerUps.active(p),
+                "Only once a day");
+        Casting.clear(p);
+        h.succeed();
+    }
+
+    /** Evan's pick 5 (Dec 13): the first spell that lands in a power-up bursts onto the foes round its target. */
+    @GameTest(template = "empty", batch = "step37_polish", timeoutTicks = 80)
+    public static void firstSpellInAPowerUpBursts(GameTestHelper h) {
+        int y = 216;
+        var p = mage(h, School.FIRE_DRAGON_SLAYER, y, 1, 1, 85, 0);
+        var target = foe(h, 1, y, 4);
+        var beside = foe(h, 3, y, 4);
+        float targetHp = target.getHealth(), besideHp = beside.getHealth(), casterHp = p.getHealth();
+        h.assertTrue(PowerUps.equip(p, FORCE) && PowerUps.toggle(p), "Dragon Force starts");
+        var fist = "arcaneguilds:fire_dragons_iron_fist";
+        cast(p, fist, target);
+        float[] after = {0};
+        h.runAfterDelay(14, () -> {
+            float hit = targetHp - target.getHealth();
+            h.assertTrue(hit > 0, "The fist lands");
+            h.assertTrue(Math.abs(besideHp - beside.getHealth() - hit * PowerUps.FINISHER_SHARE) < .1f,
+                    "The burst hits the foe beside the target for half the hit");
+            h.assertTrue(p.getHealth() == casterHp, "The burst leaves its caster unharmed");
+            after[0] = beside.getHealth();
+            d(p).regen(d(p).maxMana());
+        });
+        h.runAfterDelay(28, () -> cast(p, fist, target));
+        h.runAfterDelay(44, () -> {
+            h.assertTrue(beside.getHealth() == after[0], "Only the first spell bursts");
+            PowerUps.toggle(p);
+            Casting.clear(p);
+            h.succeed();
+        });
+    }
+
+    private static MagicData d(ServerPlayer p) { return data(p); }
 }

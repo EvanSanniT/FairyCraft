@@ -111,6 +111,17 @@ public final class LedgerEffects {
         var def = MagicKits.active().powerUps().get(id);
         if (def == null) return;
         var move = PowerUpVisuals.carrier(id, tag.getString("school"), def);
+        if (phase.equals("powerup_finisher")) {
+            // Evan's pick 5 (Dec 13): the first spell that lands in a power-up bursts: a heavy hit with its pause,
+            // debris and shake, the dome blast and a wide ring in the power-up's colour, and a shower of sprites.
+            Vec3 at = new Vec3(tag.getDouble("x"), tag.getDouble("y"), tag.getDouble("z"));
+            ImpactFx.hit(move, at, true);
+            ImpactFx.dome(move, at, 0);
+            ImpactFx.rankRing(at, PowerUpVisuals.tint(def, tag.getString("school")));
+            MagicFx.impact(move, owner, now, at, true, false);
+            MagicFx.release(move, owner, now + 1, at, new Vec3(0, 1, 0));
+            return;
+        }
         long start = now;
         var attachment = new PlayerFormLayer.Attachment(move, def.fx().preset(), true);
         for (int i = 0; i < tracks.size(); i++) {
@@ -126,6 +137,8 @@ public final class LedgerEffects {
         if (entity != null && phase.equals("powerup_start")) {
             SoundStacks.play(move, SoundStacks.Beat.RELEASE, entity.position());
             MagicFx.release(move, owner, now, entity.position().add(0, .6, 0), new Vec3(0, 1, 0));
+            // A heavy burst at the feet as the power floods out (Evan, Dec 13: power-ups need far more weight).
+            MagicFx.impact(move, owner, now, entity.position().add(0, .2, 0), true, false);
         }
         if (tracks.size() >= 256) tracks.remove(0);
         tracks.add(new Track(move, "powerup_form", owner, start, Vec3.ZERO, Vec3.ZERO,
@@ -237,12 +250,19 @@ public final class LedgerEffects {
             }
             if (t.phase.equals("powerup_form")) {
                 String preset = t.attachment.preset;
+                Entity owner = mc.level.getEntity(t.owner);
+                if (owner == null) continue;
                 if ((preset.equals("arcaneguilds:white_drive") || preset.equals("arcaneguilds:shadow_drive"))
-                        && now % (low() ? 8 : 4) == 0) {
-                    Entity owner = mc.level.getEntity(t.owner);
-                    if (owner != null && owner.getDeltaMovement().horizontalDistanceSqr() > .002)
-                        MagicFx.travel(t.move, t.owner, t.stamp, owner.position().add(0, .8, 0),
-                                owner.getDeltaMovement());
+                        && now % (low() ? 8 : 4) == 0 && owner.getDeltaMovement().horizontalDistanceSqr() > .002)
+                    MagicFx.travel(t.move, t.owner, t.stamp, owner.position().add(0, .8, 0),
+                            owner.getDeltaMovement());
+                // Evan (Dec 13): power-ups must look like a real transformation. Every power-up also sheds its
+                // element's sprites up off the body while it's held, standing still or not.
+                if (now % (low() ? 10 : 4) == 0) {
+                    double a = (now * 2.39996) % (Math.PI * 2);
+                    MagicFx.travel(t.move, t.owner, t.stamp + now,
+                            owner.position().add(Math.cos(a) * .35, .4 + (now % 3) * .45, Math.sin(a) * .35),
+                            new Vec3(0, -.18, 0));
                 }
                 continue;
             }
