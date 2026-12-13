@@ -46,4 +46,17 @@ class Step220RulesTest {
         assertEquals(0, TravelModes.hover("giant"));
         assertEquals(0, TravelModes.hover(null));
     }
+
+    @Test
+    void highSpeedRunsOnWaterLikeWaterRide() {
+        // Evan (Dec 13): "highspeed should run on water". Only High Speed: Run and Water Ride skate on water.
+        int skaters = 0;
+        for (var e : TravelModes.MODES.entrySet()) {
+            boolean skates = TravelModes.skatesOnWater(TravelModes.look(e.getKey(), e.getValue()));
+            boolean expected = e.getKey().equals("arcaneguilds:high_speed") || e.getKey().equals("arcaneguilds:water");
+            assertEquals(expected, skates, e.getKey());
+            if (skates) skaters++;
+        }
+        assertEquals(2, skaters);
+    }
 }

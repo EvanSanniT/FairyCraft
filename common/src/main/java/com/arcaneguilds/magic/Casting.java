@@ -263,6 +263,8 @@ public final class Casting {
         long sampledAt;
         long memoryUntil, enemyMoveUntil;
         String enemyMove;
+        /** The copied move whose icon everyone currently sees over this Memory-Make mage's hand. */
+        String memoryShown;
         long originUntil;
         float originRegen;
         int originDiscount;
@@ -272,7 +274,7 @@ public final class Casting {
                     && fizzled == null && holds == null && delayed == null && rains == null
                     && sweeps == null && landings == null && shots == null && queued == null
                     && healthLoss == null && healthBeforeHit < 0 && memoryUntil == 0
-                    && enemyMove == null && originUntil == 0;
+                    && enemyMove == null && originUntil == 0 && memoryShown == null;
         }
     }
 
@@ -342,6 +344,30 @@ public final class Casting {
         var st = casters.computeIfAbsent(victim.getUUID(), ignored -> new CasterState());
         st.enemyMove = move.id();
         st.enemyMoveUntil = time + 200;
+    }
+
+    /**
+     * Evan (Dec 13): while Memory Copy holds a spell, its icon floats over the mage's hand for everyone (your own
+     * HUD names it), so you know what you'll fire and the enemy sees it coming.
+     */
+    /** The move id whose icon shows over {@code p}'s hand (Memory Copy holds it), or null. For tests and HUD checks. */
+    public static String memoryIcon(ServerPlayer p) {
+        var st = casters.get(p.getUUID());
+        return st == null ? null : st.memoryShown;
+    }
+
+    private static void showMemory(ServerPlayer p, CasterState st, long time) {
+        MoveDef copy = copiedAttack(st, time);
+        String id = copy == null ? null : copy.id();
+        if (java.util.Objects.equals(id, st.memoryShown)) return;
+        Vec3 at = p.getEyePosition();
+        if (st.memoryShown != null) {
+            MoveDef old = MagicKits.active().move(st.memoryShown);
+            if (old != null) fx(p, old, "memory_end", at, at, 1, 1);
+        }
+        st.memoryShown = id;
+        if (copy != null) fx(p, copy, "memory", at, at,
+                (int) Math.max(1, Math.min(st.memoryUntil, st.enemyMoveUntil) - time), 1);
     }
 
     private static MoveDef copiedAttack(CasterState st, long time) {
@@ -735,6 +761,10 @@ public final class Casting {
     private static boolean breakGuard(ServerPlayer caster, Guard guard) {
         if (guards.get(guard.owner) != guard || !enemy(caster, guard.owner)) return false;
         endGuard(guard.owner, guard);
+        // Evan (Dec 13): breaking a magic wall or shield bursts it into glass shards in its own colour.
+        fx(caster, guard.move, "shatter", guard.center, guard.center.add(guard.normal), 1, guard.radius);
+        caster.level().playSound(null, guard.center.x, guard.center.y, guard.center.z,
+                net.minecraft.sounds.SoundEvents.GLASS_BREAK, net.minecraft.sounds.SoundSource.PLAYERS, 1.4f, .7f);
         return true;
     }
 
@@ -2056,6 +2086,7 @@ public final class Casting {
             reconcileDamage(p, caster, time);
             if (time >= caster.memoryUntil) caster.memoryUntil = 0;
             if (time >= caster.enemyMoveUntil) caster.enemyMove = null;
+            showMemory(p, caster, time);
             if (time >= caster.originUntil) caster.originUntil = 0;
             if (caster.empty()) casters.remove(p.getUUID());
         }

@@ -358,6 +358,7 @@ final class TravelFx {
                     afterimages(canvas, l, camera, moving);
                     frame(feet.subtract(camera), yaw(owner, partial), s);
                     run(canvas, age, moving, low);
+                    if (overWater(level, feet)) runSplash(canvas, age, moving, low);
                     turnCrackle(canvas, l, camera, now);
                 }
                 case "ice" -> ice(canvas, l, camera, now, age, moving, low);
@@ -544,6 +545,49 @@ final class TravelFx {
             FR.at((k % 2 == 0 ? .18 : -.18), .08 + .35 * t, -.4 - 1.1 * t, A);
             POSE.origin(A[0], A[1], A[2]).scale((.08 + .2 * t) * FR.u[1]);
             MeshFx.glow(BALL, POSE, Materials.argb((float) ((1 - t) * .35 * moving), 0xE8F5E9), c.glow());
+        }
+    }
+
+    /** True when the feet are on (or just over) open water: High Speed: Run is skating it. */
+    static boolean overWater(net.minecraft.world.level.Level level, Vec3 feet) {
+        var pos = net.minecraft.core.BlockPos.containing(feet.x, feet.y - .25, feet.z);
+        return level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER);
+    }
+
+    /**
+     * High Speed: Run across water (Evan, Dec 13): each stride slaps the surface, so splash rings open at the
+     * heels, a rooster tail of spray kicks up behind and a foam V spreads out in the wake.
+     */
+    private static void runSplash(FxCanvas c, double age, double moving, boolean low) {
+        Material m = Materials.WATER;
+        double s = FR.u[1];
+        // A splash ring under each footfall, left and right in turn.
+        for (int k = 0; k < 2; k++) {
+            double t = frac(age / 5.0 + k * .5);
+            FR.at(k == 0 ? .16 : -.16, .02, -.15 - .5 * t, A);
+            Impacts.ring(A[0], A[1], A[2], (.15 + .45 * t) * s, .1 * s, m.lit(),
+                    (float) ((1 - t) * (.35 + .45 * moving)), c.glow());
+        }
+        if (moving < .05) return;
+        // The rooster tail: drops thrown up and back, falling as they go.
+        int drops = low ? 5 : 11;
+        for (int i = 0; i < drops; i++) {
+            double t = frac(age / 12.0 + MoveShapes.hash(i, 7));
+            double x = (MoveShapes.hash(i, 8) - .5) * .5;
+            double y = .1 + 1.1 * t * (1.4 - t) * (.6 + .5 * MoveShapes.hash(i, 9)) * moving;
+            FR.at(x * (1 + t), y, -.4 - 1.8 * t * moving, A);
+            POSE.origin(A[0], A[1], A[2]).scale((.05 + .07 * (1 - t)) * s);
+            MeshFx.glow(BALL, POSE, Materials.argb((float) ((1 - t) * .8), i % 3 == 0 ? 0xF4FCFF : m.lit()), c.glow());
+        }
+        // The foam V: two lines of foam spreading out from the heels.
+        int foam = low ? 4 : 8;
+        for (int side = -1; side <= 1; side += 2) {
+            for (int i = 0; i < foam; i++) {
+                double t = (i + frac(age / 6.0)) / foam;
+                FR.at(side * (.15 + .9 * t), .03, -.3 - 2.2 * t, A);
+                POSE.origin(A[0], A[1], A[2]).scale((.09 + .06 * Math.sin(age * .4 + i)) * s);
+                MeshFx.glow(BALL, POSE, Materials.argb((float) ((1 - t) * .6 * moving), 0xF4FCFF), c.glow());
+            }
         }
     }
 

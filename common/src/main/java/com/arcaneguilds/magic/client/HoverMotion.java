@@ -44,7 +44,7 @@ final class HoverMotion {
             airJump(p, fresh);
             return;
         }
-        if ("surf".equals(look)) {
+        if (TravelModes.skatesOnWater(look)) {
             skate(p);
             return;
         }
@@ -84,7 +84,8 @@ final class HoverMotion {
     }
 
     /**
-     * Step 2.20 (Evan picked it, Dec 12): Water Ride skates on top of water like it's ice. The mage is held just
+     * Step 2.20 (Evan picked it, Dec 12): Water Ride skates on top of water like it's ice; since Dec 13 High Speed:
+     * Run does too (Evan: "highspeed should run on water"). The mage is held just
      * above the surface and counts as standing, so the form's speed bonus applies; sneak to sink in and swim (the
      * dolphin's grace is still there). Never touches terrain: no block is placed.
      */

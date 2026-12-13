@@ -70,6 +70,12 @@ public final class LedgerEffects {
                 new PlayerFormLayer.Attachment(carrier, BIRD)));
     }
 
+    /** The spell Memory Copy holds for {@code owner} right now (for the HUD), or null. */
+    static MoveDef memory(int owner) {
+        for (Track t : tracks) if (t.owner == owner && t.phase.equals("memory")) return t.move;
+        return null;
+    }
+
     static boolean hasBird(int owner) {
         for (Track t : tracks) if (t.owner == owner && t.attachment != null && BIRD.equals(t.attachment.preset)) return true;
         return false;
@@ -328,6 +334,22 @@ public final class LedgerEffects {
             if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.getId() == owner) {
                 CastFx.clashWon(m, at);
             }
+            return;
+        }
+        if (phase.equals("shatter")) {
+            Vec3 b = new Vec3(n.getDouble("u"), n.getDouble("v"), n.getDouble("w"));
+            ImpactFx.magicShatter(m, at, b.subtract(at), n.getDouble("size"));
+            return;
+        }
+        if (phase.equals("memory_end")) {
+            tracks.removeIf(t -> t.owner == owner && t.phase.equals("memory"));
+            return;
+        }
+        if (phase.equals("memory")) {
+            tracks.removeIf(t -> t.owner == owner && t.phase.equals("memory"));
+            if (tracks.size() >= 256) tracks.remove(0);
+            tracks.add(new Track(m, "memory", owner, stamp, at, at, Math.clamp(n.getInt("ticks"), 1, 400), 1,
+                    level.getGameTime() - aged));
             return;
         }
         if (phase.equals("breakfree_crack")) {
@@ -640,6 +662,25 @@ public final class LedgerEffects {
                 frameForm += System.nanoTime() - f0;
                 formDraws++;
                 canvas.pose(pose.last());
+                continue;
+            }
+            if (t.phase.equals("memory")) {
+                // Evan (Dec 13): the spell Memory Copy holds floats over the hand, its school's seal on a glowing
+                // orb. In your own first person the HUD names it instead (SpellHud).
+                if (owner == null || ownFirstPerson(owner)) continue;
+                Vec3 look = owner.getLookAngle();
+                Vec3 flat = new Vec3(look.x, 0, look.z).lengthSqr() < 1e-4 ? new Vec3(0, 0, 1)
+                        : new Vec3(look.x, 0, look.z).normalize();
+                Vec3 right = flat.cross(new Vec3(0, 1, 0));
+                Vec3 hand = owner.getPosition(partial).add(0, owner.getBbHeight() * .62 + .45 + .05 * Math.sin(age * .2), 0)
+                        .add(flat.scale(.35)).add(right.scale(.4)).subtract(camera);
+                int rgb = MagicFx.tint(t.move, (long) age);
+                STRUGGLE_POSE.origin(hand.x, hand.y, hand.z).scale(.11 + .015 * Math.sin(age * .3));
+                MeshFx.glow(STRUGGLE_SPHERE, STRUGGLE_POSE, Materials.argb(.8f, rgb), canvas.glow());
+                set(N, flat);
+                set(UPV, new Vec3(0, 1, 0));
+                Seals.draw(MagicFx.school(t.move), hand.x, hand.y, hand.z, N, UPV, HAND_SEAL * .45, age,
+                        Seals.Mode.CAST, canvas.seal(), canvas.sealGlow());
                 continue;
             }
             if (t.phase.equals("tether")) {
