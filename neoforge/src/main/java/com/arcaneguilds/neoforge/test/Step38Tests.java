@@ -26,6 +26,7 @@ public class Step38Tests {
     private static final String WHITE = "arcaneguilds:white_shadow_mode";
 
     private static void meal(GameTestHelper h, School recipient, School donor, String move, String id, int y) {
+        h.getLevel().getServer().setPvpAllowed(true);
         var a = mage(h, donor, y, 1, 1, 12, 0);
         var b = mage(h, recipient, y, 1, 5, 40, 0);
         var third = mage(h, School.WIND, y, 5, 5, 50, 0);
@@ -34,15 +35,16 @@ public class Step38Tests {
         b.hurt(b.damageSources().lightningBolt(), 1);
         h.assertTrue(data(b).lost().powerups().isEmpty(), "Vanilla lightning cannot teach a mode");
         cast(b, recipient.starterDefs().getFirst().id(), third);
-        h.runAfterDelay(30, () -> {
+        h.runAfterDelay(65, () -> {
             h.assertTrue(data(b).lost().powerups().isEmpty(), "Casting your own spell cannot teach a mode");
             b.invulnerableTime = 0;
             cast(a, "arcaneguilds:" + move, b);
         });
         float initial = b.getHealth();
-        h.runAfterDelay(62, () -> {
+        h.runAfterDelay(98, () -> {
             h.assertTrue(data(b).lost().powerups().contains(id) && b.getHealth() < initial,
-                    "A matching foreign spell hurts and teaches " + id);
+                    "A matching foreign spell hurts and teaches " + id + " (HP " + initial + " -> " + b.getHealth()
+                            + ", learned " + data(b).lost().powerups() + ", PvP target " + Casting.enemy(a, b) + ")");
             h.assertTrue(a.getHealth() == casterHealth, "The spell leaves its caster unhurt");
             h.assertFalse(PowerUps.equip(b, id), "Learning the mode early does not bypass level 41");
             data(b).setProgress(41, 0, 0);
@@ -179,6 +181,7 @@ public class Step38Tests {
     @GameTest(template = "empty", batch = "step38")
     public static void whiteShadowAddsLightAndRetainsDark(GameTestHelper h) {
         int y = 174;
+        h.getLevel().getServer().setPvpAllowed(true);
         var p = mage(h, School.SHADOW_DRAGON_SLAYER, y, 1, 1, 60, 0);
         var white = mage(h, School.WHITE_DRAGON_SLAYER, y, 1, 6, 60, 0);
         var dark = mage(h, School.SHADOW_DRAGON_SLAYER, y, 1, 9, 60, 0);
@@ -190,8 +193,8 @@ public class Step38Tests {
         h.assertTrue(!SlayerPassives.spell(p, dark, move) && !SlayerPassives.spell(p, white, move),
                 "Transforming suspends immunity to both elements in a Slayer duel");
         float casterHealth = p.getHealth(), whiteHealth = white.getHealth(), darkHealth = dark.getHealth();
-        cast(p, move.id(), white);
-        h.runAfterDelay(23, () -> {
+        h.runAfterDelay(65, () -> cast(p, move.id(), white));
+        h.runAfterDelay(93, () -> {
             h.assertTrue(white.getHealth() < whiteHealth && dark.getHealth() < darkHealth, "The modified hit reaches both Slayers");
             h.assertTrue(p.getHealth() == casterHealth, "The caster is unhurt");
             PowerUps.stop(p, false);

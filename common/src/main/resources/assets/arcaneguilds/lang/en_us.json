@@ -636,5 +636,13 @@
   "lost.arcaneguilds.move.poison_dragons_scale.desc": "Sends a lane of poisonous scales through foes.",
   "move.arcaneguilds.poison_mist": "Poison Mist",
   "lost.arcaneguilds.move.poison_mist": "Poison Mist",
-  "lost.arcaneguilds.move.poison_mist.desc": "An outward burst of poison slows foes for 3 seconds."
+  "lost.arcaneguilds.move.poison_mist.desc": "An outward burst of poison slows foes for 3 seconds.",
+  "subtitles.arcaneguilds.lightning_flame_mode.start": "Fire and lightning flare",
+  "subtitles.arcaneguilds.lightning_flame_mode.end": "Fire and lightning fade",
+  "subtitles.arcaneguilds.lightning_flame_mode.action": "Lightning arcs",
+  "subtitles.arcaneguilds.iron_shadow_mode.start": "Iron plates lock into place",
+  "subtitles.arcaneguilds.iron_shadow_mode.end": "Iron plates dissolve",
+  "subtitles.arcaneguilds.iron_shadow_mode.action": "Shadow rushes past",
+  "subtitles.arcaneguilds.white_shadow_mode.start": "Light and shadow coil",
+  "subtitles.arcaneguilds.white_shadow_mode.end": "Light and shadow fade"
 }

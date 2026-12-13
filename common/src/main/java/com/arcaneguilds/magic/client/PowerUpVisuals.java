@@ -47,6 +47,9 @@ final class PowerUpVisuals {
             case "arcaneguilds:demonization" -> Items.PACKED_ICE;
             case "arcaneguilds:god_slayer_state" -> Items.BLAZE_POWDER;
             case "arcaneguilds:fire_dragon_king_mode" -> Items.MAGMA_CREAM;
+            case "arcaneguilds:lightning_flame_mode" -> Items.FIRE_CHARGE;
+            case "arcaneguilds:iron_shadow_mode" -> Items.RAW_IRON;
+            case "arcaneguilds:white_shadow_mode" -> Items.AMETHYST_CLUSTER;
             default -> Items.AMETHYST_SHARD;
         });
     }

@@ -156,6 +156,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         void draw(FxCanvas canvas, double age) {
             canvas.pose(root);
             if (powerUp) {
+                if (com.arcaneguilds.magic.client.fx.Step38Shapes.draw(canvas, LOCAL, limbs, preset, age, LedgerEffects.low())) return;
                 com.arcaneguilds.magic.client.fx.Step37Shapes.draw(canvas, LOCAL, limbs, preset, move.school(), age,
                         move.fx().resolvedTint((long) age, MagicFx.school(move).primary), LedgerEffects.low());
                 return;

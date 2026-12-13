@@ -111,6 +111,15 @@ public final class LedgerEffects {
         var def = MagicKits.active().powerUps().get(id);
         if (def == null) return;
         var move = PowerUpVisuals.carrier(id, tag.getString("school"), def);
+        if (phase.equals("powerup_chain") || phase.equals("powerup_dive")) {
+            Vec3 a = new Vec3(tag.getDouble("ax"), tag.getDouble("ay"), tag.getDouble("az"));
+            Vec3 b = new Vec3(tag.getDouble("bx"), tag.getDouble("by"), tag.getDouble("bz"));
+            int duration = phase.equals("powerup_chain") ? 8 : 14;
+            if (tracks.size() >= 256) tracks.remove(0);
+            tracks.add(new Track(move, phase, owner, now, a, b, duration, 1, now));
+            SoundStacks.play(move, SoundStacks.Beat.IMPACT, a);
+            return;
+        }
         long start = now;
         var attachment = new PlayerFormLayer.Attachment(move, def.fx().preset(), true);
         for (int i = 0; i < tracks.size(); i++) {
@@ -662,6 +671,12 @@ public final class LedgerEffects {
                 frameForm += System.nanoTime() - f0;
                 formDraws++;
                 canvas.pose(pose.last());
+                continue;
+            }
+            if (t.phase.equals("powerup_chain") || t.phase.equals("powerup_dive")) {
+                if (t.phase.equals("powerup_chain"))
+                    com.arcaneguilds.magic.client.fx.Step38Shapes.arc(canvas, a, t.b, camera, age, low());
+                else com.arcaneguilds.magic.client.fx.Step38Shapes.dive(canvas, a, t.b, camera, age, low());
                 continue;
             }
             if (t.phase.equals("memory")) {

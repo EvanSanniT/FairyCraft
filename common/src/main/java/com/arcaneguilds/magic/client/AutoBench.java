@@ -233,14 +233,21 @@ final class AutoBench {
             LookScenes.heroOnly = 1;
             LookBench.show(LookScenes.Scene.HERO, root.resolve("rain"));
         }));
-        // Step 3.7: five concurrent power-ups, with both visual settings.
+        // The complete power-up gallery, plus a closer view of the dual modes and their action effects.
         jobs.add(new Job("powerups", "powerups", () -> {
+            LookScenes.dualModesClose = false;
             LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("powerups"));
             LedgerEffects.resetFormCost();
         }));
         jobs.add(new Job("powerups-low", "powerups", () -> {
             LedgerEffects.setLow(true);
             LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("powerups-low"));
+            LedgerEffects.resetFormCost();
+        }));
+        jobs.add(new Job("powerups-dual", "powerups-dual", () -> {
+            LookScenes.removeFormers();
+            LookScenes.dualModesClose = true;
+            LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("powerups-dual"));
             LedgerEffects.resetFormCost();
         }));
         // L7 forms on two stand-ins facing the camera, then from the side.
@@ -851,7 +858,8 @@ final class AutoBench {
                     case "herocam" -> tp(o.add(8.5, 3.2, -1.5), o.add(0, 1.2, 5.5));
                     // Over the Soul Extinctor caster's shoulder, so the HUD frame shows the scene too.
                     case "hudcam" -> tp(o.add(-1.9, 0, -1.4), o.add(-0.6, 1.5, 8));
-                    case "powerups" -> tp(o.add(0, 1.35, -6.2), o.add(0, 1.02, 1.5));
+                    case "powerups" -> tp(o.add(0, 1.1, -7.4), o.add(0, 1.1, 1.5));
+                    case "powerups-dual" -> tp(o.add(0, .95, -3.6), o.add(0, 1.1, 1.5));
                     case "forms" -> tp(o.add(.25, .1, -3.0), o.add(0, -.5, 1.5));
                     case "forms-crowd" -> tp(o.add(.25, .3, -4.2), o.add(0, -.2, 1.5));
                     case "forms-crowd-back" -> tp(o.add(.25, 1.2, 7.8), o.add(0, .3, 1.5));
