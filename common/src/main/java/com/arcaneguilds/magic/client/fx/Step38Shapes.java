@@ -11,6 +11,7 @@ public final class Step38Shapes {
     private static final FxPose POSE = new FxPose();
     private static final FxMesh FLAME = Primitives.lance(1, .49, 5, .25);
     private static final FxMesh PUFF = Primitives.sphere(1, 0), PLATE = Primitives.prism(5, 1);
+    private static final FxMesh SMOKE = Primitives.sphere(1, 1), EYE = Primitives.slab(1, 1, 1);
     private static final FxMesh RING = Primitives.ring(1, .035, 32, 3);
     private static final FxMesh RIBBON = Primitives.crescent(.69, 1.04, .7, .09, 10);
     private static final double[] A = new double[3], B = new double[3], D = new double[3];
@@ -34,7 +35,8 @@ public final class Step38Shapes {
                     double x = Math.cos(orbit), z = Math.sin(orbit);
                     f.at(.43 * x, .42 + i * .32, .37 * z, A);
                     f.at(.64 * Math.cos(orbit + .8), .82 + i * .32, .48 * Math.sin(orbit + .8), B);
-                    MoveShapes.bolt(c, A, B, .024, (long) (age / (low ? 7 : 3)) + i * 17L, HOT, GOLD, c.light());
+                    Trails.layeredBeam(A[0], A[1], A[2], B[0], B[1], B[2], .045, HOT, GOLD, true,
+                            (long) (age / (low ? 7 : 3)) + i * 17L, 4, c.glow());
                 }
                 eyes(c, f, limbs, GOLD);
             }
@@ -43,7 +45,7 @@ public final class Step38Shapes {
                 for (int i = 0; i < (low ? 5 : 9); i++) {
                     double t = frac(i * .183 + age / 30), theta = i * 2.4 + age * .035;
                     f.at(Math.cos(theta) * (.36 + t * .41), .34 + t * 1.51, Math.sin(theta) * (.24 + t * .35), A);
-                    smoke(c, A[0], A[1], A[2], .16 + t * .2, (float) (1 - t * .55));
+                    smoke(c, A[0], A[1], A[2], .13 + t * .15, (float) (.9 * Math.sin(t * Math.PI)));
                 }
                 for (int side = -1; side <= 1; side += 2) {
                     int arm = side < 0 ? MoveShapes.LEFT_ARM : MoveShapes.RIGHT_ARM;
@@ -71,7 +73,7 @@ public final class Step38Shapes {
                     cel(c, RIBBON, Materials.ICE, WHITE, 0xD6D5F1, 0xB6B4DC, .88f);
                     glow(c, RIBBON, WHITE, .55f);
                     f.at(-.55 * Math.cos(theta), y + .1, -.5 * Math.sin(theta), A);
-                    smoke(c, A[0], A[1], A[2], .19 + .04 * Math.sin(i + age * .17), .92f);
+                    smoke(c, A[0], A[1], A[2], .22 + .04 * Math.sin(i + age * .17), .98f);
                 }
                 eyes(c, f, limbs, WHITE);
             }
@@ -133,8 +135,8 @@ public final class Step38Shapes {
     private static void eyes(FxCanvas c, Frame f, float[] limbs, int color) {
         for (int side = -1; side <= 1; side += 2) {
             limb(f, limbs, MoveShapes.HEAD, side * 1.95, -4.15, -4.18, A);
-            POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.065, .029, .026);
-            glow(c, PUFF, color, .91f);
+            POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.075, .021, .016);
+            glow(c, EYE, color, .93f);
         }
     }
 
@@ -144,8 +146,10 @@ public final class Step38Shapes {
     }
 
     private static void smoke(FxCanvas c, double x, double y, double z, double radius, float alpha) {
-        POSE.origin(x, y, z).aim(0, 0, 1).scale(radius, radius * 1.36, radius);
-        cel(c, PUFF, Materials.DEMON, SHADOW, 0x0B0810, 0x675185, alpha);
+        POSE.origin(x, y, z).aim(0, 0, 1).scale(radius, radius * 1.44, radius * .84);
+        float density = .72f * alpha;
+        MeshFx.body(SMOKE, POSE, Materials.DEMON.tile(), Materials.argb(density, SHADOW),
+                Materials.argb(density, 0x0B0810), c.light(), c.translucent());
     }
 
     private static void cel(FxCanvas c, FxMesh mesh, Materials.Material material, int lit, int shade, int edge,

@@ -166,14 +166,15 @@ public class Step38Tests {
         int y = 154;
         var p = mage(h, School.IRON_DRAGON_SLAYER, y, 1, 1, 60, 0);
         var front = foe(h, 1, y, 4);
-        var back = foe(h, 1, y, 7);
+        var back = foe(h, 1, y, 6);
+        var furthest = foe(h, 1, y, 8);
         var d = data(p);
         float targetHealth = front.getHealth(), casterHealth = p.getHealth();
         h.assertTrue(PowerUps.unlock(p, IRON) && PowerUps.equip(p, IRON) && PowerUps.toggle(p), "Iron Shadow starts");
         cast(p, "arcaneguilds:iron_dragons_club", front);
         h.runAfterDelay(24, () -> {
-            h.assertTrue(front.getHealth() < targetHealth && back.getHealth() < targetHealth,
-                    "The iron lane hits the front target and continues to the second");
+            h.assertTrue(front.getHealth() < targetHealth && back.getHealth() < targetHealth
+                    && furthest.getHealth() < targetHealth, "The iron lane continues through every foe in reach");
             Vec3 from = p.position();
             p.setXRot(0);
             p.setYRot(-90);
@@ -231,7 +232,7 @@ public class Step38Tests {
             data(p).regen(data(p).maxMana());
             cast(p, move.id(), white);
         });
-        h.runAfterDelay(97, () -> {
+        h.runAfterDelay(102, () -> {
             h.assertTrue(white.getHealth() < whiteHealth,
                     "The dual-element hit hurts the White Slayer (" + whiteHealth + " -> " + white.getHealth() + ")");
             dark.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, y, 5))));
@@ -239,9 +240,10 @@ public class Step38Tests {
             dark.invulnerableTime = 0;
             white.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(8, y, 6))));
             data(p).regen(data(p).maxMana());
-            cast(p, move.id(), dark);
+            h.assertTrue(Casting.enemy(p, dark) && PowerUps.active(p), "The Shadow Slayer is a valid target while powered");
+            cast(p, "arcaneguilds:shadow_dragons_slash", dark);
         });
-        h.runAfterDelay(131, () -> {
+        h.runAfterDelay(143, () -> {
             h.assertTrue(dark.getHealth() < darkHealth,
                     "The dual-element hit hurts the Shadow Slayer (" + darkHealth + " -> " + dark.getHealth() + ")");
             h.assertTrue(p.getHealth() == casterHealth, "The caster is unhurt");

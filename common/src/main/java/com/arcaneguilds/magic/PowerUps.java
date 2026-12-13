@@ -90,7 +90,7 @@ public final class PowerUps {
             if (def.unlock().eatMagic().contains(school.id) && unlock(victim, data, entry.getKey(), def)) {
                 SlayerPassives.chomp(victim, move.element());
                 victim.displayClientMessage(Component.translatable("powerup.arcaneguilds.ate." + mealElement(def),
-                        def.title()), true);
+                        Component.translatableWithFallback("powerup." + entry.getKey().replace(':', '.'), def.title())), true);
             }
         }
     }

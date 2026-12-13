@@ -476,7 +476,7 @@ public final class Casting {
             GRAVITY_TICKS = 40, CHARIOT_DELAY = 10;
 
     private record Sweep(MoveDef move, Vec3 from, Vec3 to, double width, float damage, float spellMult, long start, int ticks,
-                         Set<LivingEntity> struck) {}
+                         int targetCap, Set<LivingEntity> struck) {}
 
     private static final Slot<List<Sweep>> sweeps = new Slot<>(s -> s.sweeps, (s, v) -> s.sweeps = v);
 
@@ -1303,7 +1303,7 @@ public final class Casting {
                 target = null;
                 homingDuration = 0;
             }
-            int targetCap = powerPierce ? Math.max(2, m.maxTargets()) : m.maxTargets();
+            int targetCap = powerPierce ? Integer.MAX_VALUE : m.maxTargets();
             shots.computeIfAbsent(p, k -> new ArrayList<>())
                     .add(new SpellShot(m, p, time, origin, ray, speed, width, maxDist, target, homingDuration,
                             pierce || powerPierce, domeOnEnd, domeRadius, targetCap, (float) damage,
@@ -1744,16 +1744,16 @@ public final class Casting {
         sweeps.computeIfAbsent(p, k -> new ArrayList<>())
                 .add(new Sweep(m, a, end, width, damage,
                         com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p),
-                        time, ticks, Collections.newSetFromMap(new IdentityHashMap<>())));
+                        time, ticks, PowerUps.pierces(p, m) ? Integer.MAX_VALUE : m.maxTargets(),
+                        Collections.newSetFromMap(new IdentityHashMap<>())));
     }
 
     private static boolean sweepStep(ServerPlayer p, Sweep s, long time) {
         double u = SpellGeometry.sweepFront(time - s.start, s.ticks);
         if (u <= 0) return false;
         Vec3 front = s.from.lerp(s.to, u);
-        int cap = PowerUps.pierces(p, s.move) ? Math.max(2, s.move.maxTargets()) : s.move.maxTargets();
-        for (var e : nearest(p, cap, targets(p, s.from, front, s.width))) {
-            if (s.struck.size() >= cap) break;
+        for (var e : nearest(p, s.targetCap, targets(p, s.from, front, s.width))) {
+            if (s.struck.size() >= s.targetCap) break;
             if (s.struck.add(e) && hit(p, s.move, e, s.damage, s.spellMult)) landed(p, s.move, e);
         }
         return u >= 1;
