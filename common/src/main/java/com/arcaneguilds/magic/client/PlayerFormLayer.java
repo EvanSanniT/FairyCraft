@@ -43,7 +43,15 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         long t0 = System.nanoTime();
         var model = getParentModel();
         if (attachment != null) capture(stack, model, player, attachment);
-        if (power != null) capture(stack, model, player, power);
+        if (power != null) {
+            capture(stack, model, player, power);
+            // Round 3 (Evan, Dec 13): the body itself changes: skin marks and an aura flowing over the model.
+            var level = net.minecraft.client.Minecraft.getInstance().level;
+            double erupt = level == null ? 1e9 : level.getGameTime() + partial - power.eruptAt;
+            PowerUpSkin.render(stack, buffers, light, player, model, power.preset, power.move.school(),
+                    power.move.fx().resolvedTint((long) (player.tickCount + partial), MagicFx.school(power.move).primary),
+                    player.tickCount + partial, erupt);
+        }
         LedgerEffects.layerNanos += System.nanoTime() - t0;
     }
 
