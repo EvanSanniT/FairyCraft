@@ -25,14 +25,39 @@ public final class Step36Shapes {
             glow(out, RING, edge, .8f);
         }
         switch (id) {
-            case "crash", "crash_fist", "shatter_line" -> {
+            case "crash" -> {
                 double at = tell ? .65 : Math.max(.4, z * snap);
                 for (int n = 0; n < count; n++) {
-                    double angle = n * TAU / count + age * .07;
-                    double r = .22 + snap * .52;
-                    place(frame, Math.cos(angle) * r, Math.sin(angle) * r - .1,
-                            at - (id.equals("shatter_line") ? n * .23 : (n % 3) * .12));
-                    POSE.roll(angle).scale(.25 + .12 * (n % 3), .25, .43);
+                    double angle = n * TAU / count + age * .18;
+                    double r = .17 + snap * .69;
+                    place(frame, Math.cos(angle) * r, Math.sin(angle) * r - .1, at - (n % 3) * .12);
+                    POSE.roll(angle).scale(.26 + .11 * (n % 3), .22, .38);
+                    solid(out, CUBE, Materials.RUNE, tint, edge, light, fade);
+                }
+                place(frame, 0, -.1, at);
+                POSE.roll(age * .17).scale(.37 + snap * .65);
+                glow(out, RING, edge, fade * .75f);
+            }
+            case "crash_fist" -> {
+                double at = tell ? .63 : Math.max(.45, z * snap);
+                place(frame, .14, -.19, at - .41);
+                POSE.roll(.22).scale(.54, .42, .88);
+                solid(out, PILLAR, Materials.RUNE, tint, edge, light, fade);
+                for (int n = 0; n < 4; n++) {
+                    place(frame, (n - 1.5) * .22 + .1, -.13 + .04 * (n % 2), at + .05);
+                    POSE.roll(.2).scale(.24, .34, .51);
+                    solid(out, CUBE, Materials.RUNE, tint, edge, light, fade);
+                }
+                place(frame, .14, -.16, at + .39);
+                POSE.roll(age * .16).scale(.5 + snap * .33);
+                glow(out, RING, edge, fade * .68f);
+            }
+            case "shatter_line" -> {
+                double at = tell ? .65 : Math.max(.4, z * snap);
+                for (int n = 0; n < count; n++) {
+                    double angle = n * TAU / count + age * .13;
+                    place(frame, Math.cos(angle) * .37, Math.sin(angle) * .37, at - n * .25);
+                    POSE.roll(angle).scale(.27 + .08 * (n % 3), .29, .49);
                     solid(out, CUBE, Materials.RUNE, tint, edge, light, fade);
                 }
             }
@@ -56,6 +81,7 @@ public final class Step36Shapes {
                     place(frame, (n - 1) * .36, -.12, z * (tell ? 1 : snap) - n * .16);
                     POSE.roll((n - 1) * .42 + .35).scale(.66, 1.02, .28);
                     solid(out, ARC, Materials.RUNE, tint, edge, light, fade * (1 - n * .18f));
+                    glow(out, ARC, edge, fade * (.72f - n * .13f));
                 }
             }
             case "night_of_falling_stars", "flash_forward" -> {
@@ -123,15 +149,23 @@ public final class Step36Shapes {
                 }
             }
             case "iron_maiden" -> {
+                double center = tell ? z : 0;
                 for (int side = -1; side <= 1; side += 2) {
-                    place(frame, side * (.67 - snap * .29), 0, tell ? z : 0);
+                    place(frame, side * (.81 - snap * .39), 0, center);
                     aim(frame, 0, 1, 0);
-                    POSE.roll(side * .35 * (1 - snap)).scale(.58, .54, 2.05);
+                    POSE.roll(side * .45 * (1 - snap)).scale(.71, .58, 1.95);
                     solid(out, PILLAR, Materials.IRON, tint, edge, light, fade);
+                    place(frame, side * (.76 - snap * .44), 1.01, center);
+                    aim(frame, 0, 1, 0);
+                    POSE.scale(.78, .65, .41);
+                    solid(out, CRYSTAL, Materials.IRON, tint, edge, light, fade);
                 }
-                place(frame, 0, .88, tell ? z : 0);
-                POSE.scale(.72);
-                glow(out, RING, edge, fade * .78f);
+                for (int stripe = -1; stripe <= 1; stripe++) {
+                    place(frame, 0, stripe * .53, center);
+                    aim(frame, 0, 1, .11);
+                    POSE.scale(.71 + .18 * (1 - snap));
+                    glow(out, RING, edge, fade * .7f);
+                }
             }
             default -> { }
         }

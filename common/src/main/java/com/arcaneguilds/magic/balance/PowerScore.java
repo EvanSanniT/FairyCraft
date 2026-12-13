@@ -148,7 +148,7 @@ public final class PowerScore {
         // A uniform aura protects against all four damage channels, using a reduction fraction.
         cuts += 4 * Math.clamp(b.num("damage_reduction", 0), 0, 1);
         protect += cuts * 100 * seconds / 10;
-        // A Mana support aura is valued over its live duration and authored recipient cap.
+        // Estimate a Mana aura over its live duration and expected party size.
         if (b.num("mana_regen_bonus", 0) > 0) {
             protect += 5 * seconds * move.maxTargets()
                     * (b.num("mana_regen_bonus", 0) + .5 * b.num("mana_discount", 0));

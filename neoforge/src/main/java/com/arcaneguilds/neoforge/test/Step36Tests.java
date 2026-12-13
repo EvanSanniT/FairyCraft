@@ -223,11 +223,11 @@ public class Step36Tests {
         });
     }
 
-    private static Runnable allyTeam(GameTestHelper h, String name, ServerPlayer p, ServerPlayer ally) {
+    private static Runnable allyTeam(GameTestHelper h, String name, ServerPlayer p, ServerPlayer... allies) {
         var board = h.getLevel().getScoreboard();
         var team = board.addPlayerTeam(name);
         board.addPlayerToTeam(p.getScoreboardName(), team);
-        board.addPlayerToTeam(ally.getScoreboardName(), team);
+        for (var ally : allies) board.addPlayerToTeam(ally.getScoreboardName(), team);
         return () -> board.removePlayerTeam(team);
     }
 
@@ -267,12 +267,14 @@ public class Step36Tests {
         var p = mage(h, TIME, height, 1, 1);
         var ally = mage(h, School.CRASH, height, 1, 6);
         var outsider = mage(h, School.CRASH, height, 3, 5);
-        var cleanup = allyTeam(h, "second_origin_test", p, ally);
+        var distantAlly = mage(h, School.CRASH, height, 1, 12);
+        var cleanup = allyTeam(h, "second_origin_test", p, ally, distantAlly);
         float hp = p.getHealth(), allyHp = ally.getHealth();
         long start = h.getLevel().getGameTime();
         Casting.castPoolForTest(p, m);
         h.runAfterDelay(16, () -> {
             h.assertTrue(Casting.manaRegenMultiplier(ally) == 1.5f && Casting.manaRegenMultiplier(outsider) == 1
+                    && Casting.manaRegenMultiplier(distantAlly) == 1
                     && Casting.manaRegenMultiplier(p) == 1, "Only the nearby ally gets 50 percent more Mana regen");
             cooldown(h, p, m, start);
             var strike = move(h, "crash");

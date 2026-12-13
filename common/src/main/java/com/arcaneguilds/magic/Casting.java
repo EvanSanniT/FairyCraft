@@ -1234,12 +1234,11 @@ public final class Casting {
             timeSlows.put(target, time + ticks);
         }
 
-        @Override public void grantSecondOrigin(int ticks, double radius, int limit) {
+        @Override public void grantSecondOrigin(int ticks, double radius) {
             var allies = p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(radius),
                     ally -> ally != p && ally.isAlive() && !ally.isSpectator() && sameSide(p, ally)
                             && p.distanceToSqr(ally) <= radius * radius);
-            allies.sort(Comparator.comparingDouble(p::distanceToSqr));
-            for (var ally : allies.subList(0, Math.min(limit, allies.size()))) {
+            for (var ally : allies) {
                 var st = casters.computeIfAbsent(ally.getUUID(), ignored -> new CasterState());
                 st.originUntil = time + ticks;
                 st.originRegen = m.behavior().flt("mana_regen_bonus", .5f);

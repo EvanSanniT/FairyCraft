@@ -17,7 +17,7 @@ public final class AuraBehavior implements SpellBehavior {
             return true;
         }
         if (ctx.params().num("mana_regen_bonus", 0) > 0) {
-            ctx.grantSecondOrigin(duration, ctx.params().num("ally_radius", 8), ctx.move().maxTargets());
+            ctx.grantSecondOrigin(duration, ctx.params().num("ally_radius", 8));
             return true;
         }
         ctx.addAura(duration);

@@ -141,7 +141,7 @@ public interface BehaviorContext {
 
     void slowFor(LivingEntity target, double fraction, int ticks);
 
-    void grantSecondOrigin(int ticks, double radius, int limit);
+    void grantSecondOrigin(int ticks, double radius);
 
     void fx(String phase, Vec3 a, Vec3 b, int ticks, double size);
 
