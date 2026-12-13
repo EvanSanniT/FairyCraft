@@ -9,4 +9,9 @@ Evan (Dec 13): "Better but I'm not content with it" after PR 109. Round 3 change
   Demonization uses ice light flames. Eruption flames are see-through (alpha .7).
 - CI: bench power-up review runs on this branch too (ci.yml).
 
-Status: second pass after the first bench: one aura shell (.4, fine streaks), glow flames (no cel cones), more body sprites. Waiting on CI bench. Remove this file before merge.
+- client/PowerUpAura.java (pass 3): the big anime aura Evan picked: a camera-facing 8-frame flame sheet
+  (textures/entity/powerup/aura.png) behind the mage, additive for light power-ups, dark + coloured rim for Shadow
+  Drive and God Slayers, flares in the eruption, top leans back with movement (pick 2). The mesh flames are gone
+  (they read as cones/shards); the model swirl is now a faint sheen.
+
+Status: second pass after the first bench: one aura shell (.4, fine streaks), glow flames (no cel cones), more body sprites. Third pass (billboard aura) pushed; waiting on CI bench. Remove this file before merge.

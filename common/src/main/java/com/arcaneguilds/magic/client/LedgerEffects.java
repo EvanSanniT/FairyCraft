@@ -89,6 +89,13 @@ public final class LedgerEffects {
         return null;
     }
 
+    /** Every power-up held in view: its attachment and its owner's entity id (PowerUpAura draws one round each). */
+    static void eachPowerUp(java.util.function.ObjIntConsumer<PlayerFormLayer.Attachment> each) {
+        for (var track : tracks) {
+            if (track.phase.equals("powerup_form") && track.attachment != null) each.accept(track.attachment, track.owner);
+        }
+    }
+
     static PlayerFormLayer.Attachment powerUpAttachment(int owner) {
         for (var track : tracks) {
             if (track.owner == owner && track.phase.equals("powerup_form")) return track.attachment;
@@ -812,6 +819,7 @@ public final class LedgerEffects {
             LookBench.rendered();
         }
         canvas.end();
+        PowerUpAura.render(pose, camera, partial);
         CastFx.renderCallouts(pose, camera, partial);
     }
 

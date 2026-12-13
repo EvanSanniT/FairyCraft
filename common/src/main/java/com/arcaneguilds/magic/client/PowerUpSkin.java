@@ -122,7 +122,7 @@ final class PowerUpSkin {
         }
         // The aura: energy streaks flowing up over the body, flaring in the eruption.
         float pulse = (float) (.85 + .15 * Math.sin(time * .21));
-        float strength = Math.min(1, (.85f + .6f * flare) * pulse * Math.max(grow, .4f));
+        float strength = Math.min(1, (.45f + .5f * flare) * pulse * Math.max(grow, .4f));
         var model = posed(parent, player, 1);
         model.renderToBuffer(stack, buffers.getBuffer(RenderType.energySwirl(SWIRL, time * .006f % 1, -time * .03f % 1)),
                 LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, argb(1, scale(auraColour, strength)));

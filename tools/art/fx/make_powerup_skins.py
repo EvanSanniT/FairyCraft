@@ -195,6 +195,48 @@ def god_marks():
     return img
 
 
+def aura():
+    """The big aura round the body: 8 looping frames of 32x64 stacked down (32x512). RGB and alpha both carry the
+    intensity, so it works drawn additively (light auras) and blended (dark auras). Brightest on its rim, with flame
+    tongues streaming up past the head; the shapes rise one full cycle over the 8 frames so the loop is seamless."""
+    fw, fh, frames = 32, 64, 8
+    img = Image.new("RGBA", (fw, fh * frames))
+    waves = [(3, 2, 1.0, 0.0), (5, 3, .6, 1.7), (9, 5, .35, 4.1), (2, 1, .5, 2.3)]
+
+    def half_width(y):
+        # y: 0 feet .. 1 top of the quad. The body (to ~.68) is wrapped; above it the aura narrows into tongues.
+        if y < .08:
+            return .55 + 1.5 * y
+        if y < .62:
+            return .67 + .12 * math.sin((y - .08) / .54 * math.pi)
+        return max(0.0, .67 - (y - .62) * 1.55)
+
+    for f in range(frames):
+        t = f / frames
+        for py in range(fh):
+            y = 1 - (py + .5) / fh
+            for px in range(fw):
+                x = (px + .5) / fw * 2 - 1
+                n = 0.0
+                for fx, fy, amp, ph in waves:
+                    n += amp * math.sin(fx * x * math.pi + math.tau * fy * (y - t) + ph)
+                n /= 2.45
+                # Flame tips: a fast ripple across the width that grows towards the top.
+                tips = .16 * max(0.0, y - .35) * 2 * math.sin(7 * math.pi * x + math.tau * 3 * (y - t))
+                edge = half_width(y) + .22 * n * (.4 + y) + tips - abs(x)
+                if edge <= 0:
+                    v = 0.0
+                else:
+                    rim = math.exp(-edge / .09)
+                    inner = .28 + .12 * n
+                    v = min(1.0, rim + inner)
+                    # Soft out at the feet and fade the very top.
+                    v *= min(1.0, y / .05) * min(1.0, (1 - y) / .12)
+                g = int(255 * max(0.0, v))
+                img.putpixel((px, f * fh + py), (g, g, g, g))
+    return img
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     swirl().save(OUT / "swirl.png")
@@ -203,6 +245,7 @@ def main():
     veins((255, 255, 255, 255), 11).save(OUT / "light_veins.png")
     veins((40, 12, 52, 230), 23, smoky=True).save(OUT / "shadow_veins.png")
     god_marks().save(OUT / "god_marks.png")
+    aura().save(OUT / "aura.png")
 
 
 if __name__ == "__main__":

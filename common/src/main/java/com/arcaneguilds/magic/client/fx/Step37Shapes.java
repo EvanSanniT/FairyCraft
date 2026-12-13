@@ -39,7 +39,6 @@ public final class Step37Shapes {
                 int core = Materials.lighten(tint, .72f);
                 eruption(c, frame, erupt, tint, core, Look.LIGHT, low);
                 eruptCircle(c, frame, age, tint, core, 1.05, 8, low);
-                flames(c, frame, age, tint, core, low ? 9 : 18, .95, .34, Look.LIGHT);
                 if (limbs != null) eyes(c, frame, limbs, core, core, age);
                 motes(c, frame, age, core, low ? 5 : 12, false);
             }
@@ -48,7 +47,6 @@ public final class Step37Shapes {
                 eruptCircle(c, frame, age, GOLD, WHITE, 1.0, 12, low);
                 rays(c, frame, age, low ? 6 : 12);
                 halo(c, frame, age);
-                flames(c, frame, age, tint, WHITE, low ? 7 : 14, 1.05, .3, Look.LIGHT);
                 drive(c, frame, age, tint, low ? 4 : 9, false);
                 if (limbs != null) eyes(c, frame, limbs, GOLD, WHITE, age);
                 motes(c, frame, age, GOLD, low ? 6 : 14, true);
@@ -57,7 +55,6 @@ public final class Step37Shapes {
                 eruption(c, frame, erupt, tint, tint, Look.SMOKE, low);
                 pool(c, frame, age, tint);
                 eruptCircle(c, frame, age, tint, Materials.lighten(tint, .4f), .95, 6, low);
-                flames(c, frame, age, tint, tint, low ? 7 : 14, .9, .36, Look.SMOKE);
                 smoke(c, frame, age, tint, low ? 6 : 14);
                 drive(c, frame, age, tint, low ? 4 : 8, true);
                 if (limbs != null) eyes(c, frame, limbs, SHADOW_EYE, 0xFFD6F4, age);
@@ -66,7 +63,6 @@ public final class Step37Shapes {
                 eruption(c, frame, erupt, tint, ICE_WHITE, Look.LIGHT, low);
                 frost(c, frame, age, low ? 3 : 7);
                 eruptCircle(c, frame, age, tint, ICE_WHITE, 1.0, 6, low);
-                flames(c, frame, age, tint, ICE_WHITE, low ? 6 : 12, 1.0, .32, Look.LIGHT);
                 if (limbs != null) {
                     gauntlet(c, frame, limbs, age, tint);
                     eyes(c, frame, limbs, ICE_WHITE, tint, age);
@@ -78,16 +74,12 @@ public final class Step37Shapes {
                 boolean sky = school.endsWith("sky_god_slayer"), lightning = school.endsWith("lightning_god_slayer");
                 eruption(c, frame, erupt, tint, Materials.lighten(tint, .5f), Look.GOD, low);
                 eruptCircle(c, frame, age, tint, Materials.lighten(tint, .5f), 1.1, 7, low);
-                flames(c, frame, age, tint, tint, low ? (sky || lightning ? 4 : 8) : (sky || lightning ? 8 : 16),
-                         1.0, .36, Look.GOD);
                 if (sky) wind(c, frame, age, tint, low ? 5 : 10);
                 if (lightning) bolts(c, frame, age, tint, low ? 3 : 6);
                 if (limbs != null) eyes(c, frame, limbs, tint, Materials.lighten(tint, .6f), age);
                 motes(c, frame, age, tint, low ? 4 : 10, false);
             }
-            default -> {
-                flames(c, frame, age, tint, Materials.lighten(tint, .7f), low ? 5 : 10, .7, .26, Look.CEL);
-            }
+            default -> {}
         }
     }
 
@@ -115,44 +107,6 @@ public final class Step37Shapes {
         windX = l > cap ? wx * cap / l : wx;
         windZ = l > cap ? wz * cap / l : wz;
         erupt = eruptAge;
-    }
-
-    /**
-     * The aura's flames: each tongue is born on the body, swells as it climbs and leans back off it, then thins
-     * out; they are staggered so the aura never pulses as one. Round 2 (Evan, Dec 13): each flame is two bending
-     * pieces that flicker in length and sway, and they stream back against the way the mage moves (pick 2).
-     * CEL and LIGHT are bright flames with a hot core (LIGHT without ink, so it reads as light); SMOKE and GOD are
-     * black, with the tint on the edge and a thin glowing core (Shadow Drive's smoke, God Slayer black fire).
-     */
-    private static void flames(FxCanvas c, Frame f, double age, int tint, int core, int n, double size,
-                               double width, Look look) {
-        double bend = 6;
-        for (int i = 0; i < n; i++) {
-            double[] e = EMIT[i % EMIT.length];
-            double seed = MoveShapes.hash(i, 11), period = 13 + 9 * MoveShapes.hash(i, 12);
-            double t = frac(age / period + seed);
-            double ox = e[0], oz = e[2], ol = Math.max(.05, Math.sqrt(ox * ox + oz * oz));
-            double sway = .1 * Math.sin(age * .23 + i * 1.7) + .05 * Math.sin(age * .71 + i * 2.9);
-            double x = e[0] + ox / ol * .1 * t + sway * t + (MoveShapes.hash(i, 13) - .5) * .08 + windX * 1.5 * t;
-            double y = e[1] + .6 * t;
-            double z = e[2] + oz / ol * .1 * t - .12 * t + windZ * 1.5 * t;
-            double life = Math.sin(Math.PI * t);
-            double flicker = .8 + .2 * Math.sin(age * 1.9 + i * 2.7) + .1 * Math.sin(age * 3.1 + i);
-            double len = size * (.45 + .75 * MoveShapes.hash(i, 14)) * (.3 + .7 * life) * flicker;
-            double w = width * (1.1 - .7 * t);
-            float alpha = (float) Math.min(1, life * 1.6);
-            // The base piece, leaning out and back from the body.
-            f.at(x, y, z, A);
-            double bx = ox / ol * .32 + sway + windX * bend, bz = oz / ol * .32 - .22 + windZ * bend;
-            f.dir(bx, 1, bz, DIR);
-            tongue(c, look, A, DIR, w, len * .62, i * 1.3 + age * .05, tint, core, alpha, i % 3 == 0);
-            // The tip, starting part way up the base and bending further with the wind and the sway.
-            double dl = Math.sqrt(bx * bx + 1 + bz * bz), up = len * .45 / dl;
-            f.at(x + bx * up, y + up, z + bz * up, B);
-            double tx = bx + sway * 2.2 + windX * bend * .8, tz = bz + .1 * Math.cos(age * .37 + i) + windZ * bend * .8;
-            f.dir(tx, 1, tz, DIR);
-            tongue(c, look, B, DIR, w * .62, len * .55, i * 2.1 - age * .07, tint, core, alpha * .95f, i % 3 == 1);
-        }
     }
 
     /** One flame piece in the given look, at {@code at} pointing along {@code dir}. */
