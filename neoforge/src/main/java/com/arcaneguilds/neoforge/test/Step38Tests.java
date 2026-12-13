@@ -3,6 +3,8 @@ package com.arcaneguilds.neoforge.test;
 import com.arcaneguilds.core.registry.ModRegistry;
 import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.magic.LostMagic;
+import com.arcaneguilds.magic.LostSources;
+import com.arcaneguilds.magic.TeacherSpawns;
 import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.PowerUps;
 import com.arcaneguilds.magic.School;
@@ -35,15 +37,23 @@ public class Step38Tests {
         b.hurt(b.damageSources().lightningBolt(), 1);
         h.assertTrue(data(b).lost().powerups().isEmpty(), "Vanilla lightning cannot teach a mode");
         cast(b, recipient.starterDefs().getFirst().id(), third);
+        float[] initial = {0};
         h.runAfterDelay(65, () -> {
-            h.assertTrue(data(b).lost().powerups().isEmpty(), "Casting your own spell cannot teach a mode");
             b.invulnerableTime = 0;
+            b.hurt(b.damageSources().lightningBolt(), 1);
+            h.assertTrue(data(b).lost().powerups().isEmpty(), "Vanilla lightning and the caster's spells cannot teach the mode");
+            b.invulnerableTime = 0;
+            cast(third, School.WIND.starterDefs().getFirst().id(), b);
+        });
+        h.runAfterDelay(97, () -> {
+            h.assertTrue(data(b).lost().powerups().isEmpty(), "A spell from the wrong school cannot teach the mode");
+            b.invulnerableTime = 0;
+            initial[0] = b.getHealth();
             cast(a, "arcaneguilds:" + move, b);
         });
-        float initial = b.getHealth();
-        h.runAfterDelay(98, () -> {
-            h.assertTrue(data(b).lost().powerups().contains(id) && b.getHealth() < initial,
-                    "A matching foreign spell hurts and teaches " + id + " (HP " + initial + " -> " + b.getHealth()
+        h.runAfterDelay(129, () -> {
+            h.assertTrue(data(b).lost().powerups().contains(id) && b.getHealth() < initial[0],
+                    "A matching foreign spell hurts and teaches " + id + " (HP " + initial[0] + " -> " + b.getHealth()
                             + ", learned " + data(b).lost().powerups() + ", PvP target " + Casting.enemy(a, b) + ")");
             h.assertTrue(a.getHealth() == casterHealth, "The spell leaves its caster unhurt");
             h.assertFalse(PowerUps.equip(b, id), "Learning the mode early does not bypass level 41");
@@ -52,6 +62,7 @@ public class Step38Tests {
             h.assertTrue(PowerUps.equip(b, id), "Level 41 can equip a learned mode");
             Casting.clear(a);
             Casting.clear(b);
+            Casting.clear(third);
             h.succeed();
         });
     }
@@ -120,8 +131,8 @@ public class Step38Tests {
         h.runAfterDelay(20, () -> {
             h.assertTrue(Math.abs(startingMana - 10 - d.mana() - 8) < .45, "One second drains eight Mana");
             var primary = foe(h, 1, y, 4);
-            var second = foe(h, 4, y, 4);
-            var untouched = foe(h, 5, y, 4);
+            var second = foe(h, 5, y, 4);
+            var untouched = foe(h, 6, y, 4);
             float initial = primary.getHealth();
             cast(p, "arcaneguilds:fire_dragons_iron_fist", primary);
             h.runAfterDelay(20, () -> {
@@ -172,8 +183,28 @@ public class Step38Tests {
             Casting.input(p, "travel");
             h.assertTrue(p.position().equals(after), "B cannot dive again inside one second");
             h.assertTrue(p.getHealth() == casterHealth, "The caster is unhurt");
-            PowerUps.stop(p, false);
+            h.assertTrue(PowerUps.toggle(p) && !p.hasEffect(MobEffects.WEAKNESS)
+                    && !p.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Releasing H is clean");
             Casting.clear(p);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step38_teacher")
+    public static void teacherSpellTeachesTheMode(GameTestHelper h) {
+        int y = 34;
+        var student = mage(h, School.FIRE_DRAGON_SLAYER, y, 1, 2, 41, 0);
+        var teacher = TeacherSpawns.spawn(h.getLevel(), h.absolutePos(new BlockPos(1, y, 5)),
+                LostSources.get("lightning_dragon"));
+        teacher.setNoAi(true);
+        teacher.setNoGravity(true);
+        float health = student.getHealth();
+        h.assertTrue(teacher.startDuel(student, .5), "The lightning teacher starts a duel");
+        h.runAfterDelay(70, () -> {
+            h.assertTrue(student.getHealth() < health && data(student).lost().powerups().contains(FLAME),
+                    "A lightning teacher's own spell hurts and teaches Lightning Flame");
+            h.assertTrue(teacher.getHealth() == teacher.getMaxHealth(), "The teacher is unhurt");
+            teacher.discard();
             h.succeed();
         });
     }

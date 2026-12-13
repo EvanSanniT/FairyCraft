@@ -116,9 +116,11 @@ public class Step37Tests {
             h.assertTrue(PowerUps.toggle(p) && !PowerUps.active(p), "The second H press ends the power-up");
             h.assertTrue(d.lost().powerupReady() == now(p) + PowerUps.COOLDOWN,
                     "The shared 90-second cooldown starts on exit");
-            h.assertTrue(p.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && p.hasEffect(MobEffects.WEAKNESS)
-                    && p.getEffect(MobEffects.WEAKNESS).getDuration() == PowerUps.DRAINED
-                    && p.getEffect(MobEffects.WEAKNESS).getAmplifier() == 0, "Drained is Slowness I and Weakness I for five seconds");
+            // Evan's pick 2 (Dec 13): letting go early is clean; only running dry drains you.
+            h.assertTrue(!p.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && !p.hasEffect(MobEffects.WEAKNESS),
+                    "Releasing early with H does not leave the mage Drained");
+            PowerUps.stop(p, true);
+            h.assertTrue(!p.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Stopping an ended power-up does nothing");
             Casting.clear(p);
             h.succeed();
         });

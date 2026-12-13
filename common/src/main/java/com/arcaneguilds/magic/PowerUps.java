@@ -171,7 +171,8 @@ public final class PowerUps {
 
     public static boolean toggle(ServerPlayer p) {
         if (active(p)) {
-            stop(p, true);
+            // Evan's pick 2 (Dec 13): letting go early with H is clean; only running out of Mana leaves you Drained.
+            stop(p, false);
             return true;
         }
         if (HELD.containsKey(p)) stop(p, false);
