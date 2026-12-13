@@ -250,7 +250,8 @@ public final class Step37Shapes {
                                 double sz, int tint, float alpha, boolean dark) {
         POSE.origin(at[0], at[1], at[2]).aim(dx, dy, dz).scale(sx, sy, sz);
         if (!dark) glow(c, BAR, tint, alpha);
-        MeshFx.outline(BAR, POSE, MeshFx.outlineWidth(.035f, POSE), Materials.argb(Math.min(1f, alpha * 4.5f), tint),
+        // A thin rim (the bench showed a thick one as a neon cage round each limb).
+        MeshFx.outline(BAR, POSE, MeshFx.outlineWidth(.016f, POSE), Materials.argb(Math.min(.85f, alpha * 3.5f), tint),
                 c.ink());
     }
 
@@ -273,8 +274,9 @@ public final class Step37Shapes {
         }
         // The flash through the body.
         f.at(0, 1.1, 0, A);
-        POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.7 + e * .06, 1.2 + e * .05, .6 + e * .06);
-        glow(c, ORB, core, (float) Math.max(0, .7 * (1 - e / 10)));
+        // Brief and body-sized: a big lasting flash read as an egg shell round the mage on the bench.
+        POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.4 + e * .04, .85 + e * .03, .32 + e * .04);
+        glow(c, ORB, core, (float) Math.max(0, .45 * (1 - e / 6)));
         // Two shockwaves along the ground.
         f.dir(0, 1, 0, DIR);
         for (int k = 0; k < 2; k++) {
