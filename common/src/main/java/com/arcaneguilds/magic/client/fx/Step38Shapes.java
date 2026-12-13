@@ -15,21 +15,12 @@ public final class Step38Shapes {
     private static final FxMesh RING = Primitives.ring(1, .035, 32, 3);
     private static final FxMesh RIBBON = Primitives.crescent(.69, 1.04, .7, .09, 10);
     private static final double[] A = new double[3], B = new double[3], D = new double[3];
-    private static final double[][] FLAMES = {
-            {-.29, 1.36, -.08}, {.29, 1.36, -.08}, {-.22, .72, -.2}, {.22, .72, -.2},
-            {-.34, .99, .1}, {.34, .99, .1}, {-.2, .2, .04}, {.2, .2, .04},
-            {-.12, 1.64, -.18}, {.12, 1.64, -.18}, {-.47, 1.04, -.04}, {.47, 1.04, -.04}
-    };
-
     private Step38Shapes() {}
 
     /** Returns false for presets that belong to another step. */
     public static boolean draw(FxCanvas c, Frame f, float[] limbs, String preset, double age, boolean low) {
         switch (preset) {
             case "arcaneguilds:lightning_flame_mode" -> {
-                corona(c, f, 0xFF7922, .14f);
-                circle(c, f, age, 0xFF822C, GOLD);
-                for (int i = 0; i < (low ? 6 : 12); i++) flame(c, f, age, i);
                 for (int i = 0; i < (low ? 2 : 4); i++) {
                     double orbit = age * .14 + i * Math.PI / 2;
                     double x = Math.cos(orbit), z = Math.sin(orbit);
@@ -41,12 +32,6 @@ public final class Step38Shapes {
                 eyes(c, f, limbs, GOLD);
             }
             case "arcaneguilds:iron_shadow_mode" -> {
-                circle(c, f, age, 0x555877, VIOLET);
-                for (int i = 0; i < (low ? 5 : 9); i++) {
-                    double t = frac(i * .183 + age / 30), theta = i * 2.4 + age * .035;
-                    f.at(Math.cos(theta) * (.36 + t * .41), .34 + t * 1.51, Math.sin(theta) * (.24 + t * .35), A);
-                    smoke(c, A[0], A[1], A[2], .13 + t * .15, (float) (.9 * Math.sin(t * Math.PI)));
-                }
                 for (int side = -1; side <= 1; side += 2) {
                     int arm = side < 0 ? MoveShapes.LEFT_ARM : MoveShapes.RIGHT_ARM;
                     for (int row = 0; row < 4; row++) {
@@ -62,24 +47,48 @@ public final class Step38Shapes {
                 eyes(c, f, limbs, 0xBAACD5);
             }
             case "arcaneguilds:white_shadow_mode" -> {
-                corona(c, f, 0xDBD8FF, .1f);
-                circle(c, f, age, WHITE, VIOLET);
-                for (int i = 0; i < (low ? 5 : 8); i++) {
-                    double theta = i * .78 + age * .12;
-                    double y = .27 + i * (low ? .34 : .23);
-                    f.at(.51 * Math.cos(theta), y, .47 * Math.sin(theta), A);
-                    f.dir(Math.sin(theta), .24, -Math.cos(theta), D);
-                    POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(.52).scale(.36, .24, .32);
-                    cel(c, RIBBON, Materials.ICE, WHITE, 0xD6D5F1, 0xB6B4DC, .88f);
-                    glow(c, RIBBON, WHITE, .55f);
-                    f.at(-.55 * Math.cos(theta), y + .1, -.5 * Math.sin(theta), A);
-                    smoke(c, A[0], A[1], A[2], .22 + .04 * Math.sin(i + age * .17), .98f);
-                }
                 eyes(c, f, limbs, WHITE);
             }
             default -> { return false; }
         }
         return true;
+    }
+
+    /**
+     * Evan (Dec 13): the dual modes' flames are the Roars' pixel puffs, rising round the mage in both elements:
+     * fire and lightning for Lightning Flame, iron flakes and shadow for Iron Shadow, white light and shadow for White
+     * Shadow. Each puff is born near the body, climbs and swells, leans out and fades; they're staggered so the aura
+     * never pulses as one. {@code x, y, z} is the mage's feet relative to the camera.
+     */
+    public static boolean puffs(FxTarget out, String preset, double x, double y, double z, double age, boolean low) {
+        String first, second;
+        switch (preset) {
+            case "arcaneguilds:lightning_flame_mode" -> { first = "fire"; second = "lightning"; }
+            case "arcaneguilds:iron_shadow_mode" -> { first = "iron"; second = "dark"; }
+            case "arcaneguilds:white_shadow_mode" -> { first = "white"; second = "dark"; }
+            default -> { return false; }
+        }
+        int n = low ? 7 : 14;
+        for (int i = 0; i < n; i++) {
+            double period = 22 + 9 * hash(i, 5), t = frac(age / period + hash(i, 6));
+            double angle = i * 2.39996 + age * .025, radius = .3 + .22 * t + .08 * hash(i, 7);
+            double px = x + Math.cos(angle) * radius, pz = z + Math.sin(angle) * radius;
+            double py = y + .15 + 1.9 * t + .2 * hash(i, 8);
+            double size = (.5 + .35 * hash(i, 9)) * (.6 + .6 * Math.sin(Math.PI * Math.min(1, t * 1.2)));
+            float alpha = (float) Math.clamp(Math.min(t / .12, (1 - t) / .3), 0, 1) * .95f;
+            double tilt = (hash(i, 10) - .5) * .5 + .12 * Math.sin(age * .2 + i);
+            Step33Shapes.risingPuff(out, i % 2 == 0 ? first : second, t > .6 && i % 3 == 0, px, py, pz, size, tilt,
+                    alpha);
+        }
+        return true;
+    }
+
+    private static double hash(int i, int salt) {
+        long h = (i * 0x9E3779B97F4A7C15L) ^ (salt * 0xC2B2AE3D27D4EB4FL);
+        h ^= h >>> 31;
+        h *= 0xBF58476D1CE4E5B9L;
+        h ^= h >>> 29;
+        return (h >>> 11) * 0x1.0p-53;
     }
 
     public static void arc(FxCanvas c, Vec3 from, Vec3 to, Vec3 camera, double age, boolean low) {
@@ -97,39 +106,12 @@ public final class Step38Shapes {
             for (int i = 0; i < count; i++) {
                 double angle = TAU * i / count + age * .055;
                 double radius = .14 + age * .043;
-                smoke(c, at.x + Math.cos(angle) * radius, at.y + .24 + age * .047 + i % 2 * .4,
-                        at.z + Math.sin(angle) * radius, .18 + age * .021, (float) (1 - age / 14));
+                // The shadow the mage dives through: the Roars' dark pixel puffs, not smoke balls.
+                Step33Shapes.risingPuff(c, i % 2 == 0 ? "dark" : "iron", i % 3 == 0, at.x + Math.cos(angle) * radius,
+                        at.y + .24 + age * .047 + i % 2 * .4, at.z + Math.sin(angle) * radius, .45 + age * .03,
+                        (i - 2.5) * .2, (float) Math.clamp(1 - age / 14, 0, 1));
             }
         }
-    }
-
-    private static void flame(FxCanvas c, Frame f, double age, int i) {
-        double[] socket = FLAMES[i];
-        double t = frac(age / (14 + i % 5) + i * .37);
-        double sway = .11 * Math.sin(age * .3 + i * 1.9);
-        f.at(socket[0] + sway * t, socket[1] + t * .54, socket[2] - t * .13, A);
-        f.dir(socket[0] * .7 + sway, 1, -.25, D);
-        double width = .35 - .13 * t, length = .43 + Math.sin(Math.PI * t) * .53;
-        float alpha = (float) (.55 + .45 * Math.sin(Math.PI * t));
-        POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(i + age * .06).scale(width, width, length);
-        cel(c, FLAME, Materials.PURPLE_FLAME, i % 3 == 0 ? 0xFFA642 : 0xFF6924, 0xB62B14, 0x5F1B20, alpha);
-        POSE.scale(width * .48, width * .48, length * .74);
-        glow(c, FLAME, i % 2 == 0 ? HOT : 0xFF9D38, .72f * alpha);
-    }
-
-    private static void circle(FxCanvas c, Frame f, double age, int outer, int inner) {
-        f.at(0, .045, 0, A);
-        f.dir(0, 1, 0, D);
-        POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(age * .06).scale(.97);
-        glow(c, RING, outer, .62f);
-        POSE.scale(.76 + .04 * Math.sin(age * .13));
-        glow(c, RING, inner, .71f);
-    }
-
-    private static void corona(FxCanvas c, Frame f, int tint, float alpha) {
-        f.at(0, 1.06, 0, A);
-        POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.65, 1.12, .43);
-        glow(c, PUFF, tint, alpha);
     }
 
     private static void eyes(FxCanvas c, Frame f, float[] limbs, int color) {

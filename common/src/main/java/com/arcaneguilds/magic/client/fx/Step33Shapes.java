@@ -334,6 +334,34 @@ public final class Step33Shapes {
         }
     }
 
+    private static final int[] WHITE_LIGHT = {0x8E8AC4, 0xBAB6E6, 0xDAD8FA, 0xEFEEFF, 0xFAF9FF, 0xFFFFFF};
+    /** Upward frame for {@link #risingPuff}: the sprites' long axis points up, so the tongues climb. */
+    private static final Frame UP = new Frame().set(0, 0, 0, new double[] {1, 0, 0}, new double[] {0, 0, -1},
+            new double[] {0, 1, 0});
+
+    /**
+     * Evan (Dec 13): the dual modes shed the same pixel flames as the Slayers' Roars. One rising puff at a
+     * camera-relative point: {@code element} picks the sprite and palette like a Roar ("fire", "lightning",
+     * "iron", "dark", plus "white" for White Shadow); {@code billow} uses the Roar's rounder head sprite.
+     */
+    public static void risingPuff(FxTarget out, String element, boolean billow, double x, double y, double z,
+                                  double size, double tilt, float alpha) {
+        boolean iron = element.equals("iron"), lightning = element.equals("lightning");
+        int[] palette = switch (element) {
+            case "lightning" -> LIGHTNING;
+            case "iron" -> IRON;
+            case "dark" -> SHADOW;
+            case "white" -> WHITE_LIGHT;
+            default -> FIRE;
+        };
+        PixelRun[] sprite = iron ? (billow ? IRON_HEAD : IRON_FLAKES) : lightning ? (billow ? ARC_HEAD : ARC)
+                : billow ? FIRE_BILLOW : FIRE_TONGUE;
+        PUFF_CENTER[0] = x;
+        PUFF_CENTER[1] = y;
+        PUFF_CENTER[2] = z;
+        drawPuff(out.translucent(), UP, sprite, palette, 0, size, billow ? 1 : .8, tilt, alpha, MeshFx.FULL_BRIGHT);
+    }
+
     private static int tintedTone(int tint, int tone) {
         return tone == 5 ? 0xFFF8EE : Materials.darken(tint, .43f + tone * .19f);
     }

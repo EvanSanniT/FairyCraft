@@ -89,6 +89,13 @@ public final class LedgerEffects {
         return null;
     }
 
+    /** Every power-up held in view: its attachment and its owner's entity id. */
+    static void eachPowerUp(java.util.function.ObjIntConsumer<PlayerFormLayer.Attachment> each) {
+        for (var track : tracks) {
+            if (track.phase.equals("powerup_form") && track.attachment != null) each.accept(track.attachment, track.owner);
+        }
+    }
+
     static PlayerFormLayer.Attachment powerUpAttachment(int owner) {
         for (var track : tracks) {
             if (track.owner == owner && track.phase.equals("powerup_form")) return track.attachment;
@@ -814,6 +821,15 @@ public final class LedgerEffects {
             }
             draw(mesh, t, progress, dir.length());
         }
+        // Evan (Dec 13): the dual modes' flames are the Roars' pixel puffs, drawn in the world round the mage.
+        double puffAge = level.getGameTime() + partial;
+        eachPowerUp((attachment, owner) -> {
+            var entity = level.getEntity(owner);
+            if (entity == null || entity.isInvisible()) return;
+            Vec3 feet = entity.getPosition(partial).subtract(camera);
+            com.arcaneguilds.magic.client.fx.Step38Shapes.puffs(canvas, attachment.preset, feet.x, feet.y, feet.z,
+                    puffAge, low());
+        });
         TravelFx.render(canvas, camera, partial);
         TeacherFx.render(canvas, camera, partial);
         ImpactFx.render(canvas, camera, partial);
