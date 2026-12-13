@@ -170,7 +170,11 @@ public final class PlayerMenuScreen extends Screen {
         }
         // Screen.render would paint a background over the paper; draw only the widgets.
         for (var child : children()) if (child instanceof Renderable r) r.render(g, mx, my, partial);
-        if (tooltip != null) g.renderTooltip(font, tooltip, mx, my);
+        if (tooltip != null) {
+            if (tab == Tab.FORMS && powerUpPage)
+                g.renderTooltip(font, font.split(tooltip, Math.max(100, Math.min(220, width - 40))), mx, my);
+            else g.renderTooltip(font, tooltip, mx, my);
+        }
     }
 
     // ---------------------------------------------------------------- tabs
@@ -918,9 +922,8 @@ public final class PlayerMenuScreen extends Screen {
             g.drawString(font, MenuLayout.fit(line, room - 29, font::width), textX, y + 26, lock == null ? INK : MUTED, false);
             if (selectable) clicks.add(new Click(chipX, y + 3, chipWidth, 13,
                     () -> ClientPayloads.intent("powerup_equip", id)));
-            if (mx >= x0 && mx < x0 + room && my >= y && my < y + 40) {
-                tip = Component.literal(name.getString() + " · " + resource.getString()
-                        + (line.isEmpty() ? "" : "\n" + line));
+            if (mx >= x0 && mx < x0 + room && my >= y && my < y + 40 && font.width(line) > room - 29) {
+                tip = Component.literal(line);
             }
         }
         return tip;
