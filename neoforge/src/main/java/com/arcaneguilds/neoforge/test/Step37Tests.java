@@ -58,6 +58,7 @@ public class Step37Tests {
     static long now(ServerPlayer p) { return p.server.overworld().getGameTime(); }
 
     static void cast(ServerPlayer p, String id, LivingEntity target) {
+        PowerUps.skipEruptionForTest(p);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
         Casting.castPoolForTest(p, id);
     }
@@ -204,6 +205,9 @@ public class Step37Tests {
         h.runAfterDelay(104, () -> {
             demon.moveTo(Vec3.atBottomCenterOf(h.absolutePos(at(1, y, 5))));
             witness.moveTo(Vec3.atBottomCenterOf(h.absolutePos(at(2, y, 5))));
+            // The Satan Soul entrance shockwave and the first rage push the witness; in the air it keeps drifting.
+            witness.setDeltaMovement(Vec3.ZERO);
+            demon.setDeltaMovement(Vec3.ZERO);
             before[0] = demon.getHealth();
             h.assertTrue(PowerUps.equip(p, DEVIL) && PowerUps.toggle(p), "Ice Devil can Demonize at S");
             cast(p, rage, demon);
@@ -213,7 +217,12 @@ public class Step37Tests {
                     "Demonization damage " + (before[0] - demon.getHealth()) + " vs baseline " + firstHit[0]);
             var slow = witness.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
             h.assertTrue(slow != null && slow.getDuration() > 50 && slow.getDuration() <= 80,
-                    "The ice slow was doubled to four seconds");
+                    "The ice slow was doubled to four seconds (slow " + (slow == null ? "none" : slow.getDuration())
+                            + ", witness at " + witness.blockPosition() + " (placed at " + h.absolutePos(at(2, y, 5))
+                            + "), alive " + witness.isAlive() + " " + witness.getRemovalReason()
+                            + ", moving " + witness.getDeltaMovement() + ", hp " + witness.getHealth()
+                            + ", demon at " + demon.blockPosition() + ", caster at " + p.blockPosition()
+                            + ", enemy " + Casting.enemy(p, witness) + ")");
             PowerUps.stop(p, false);
             Casting.clear(p);
             Casting.clear(demon);
@@ -357,4 +366,33 @@ public class Step37Tests {
     }
 
     private static MagicData d(ServerPlayer p) { return data(p); }
+
+    /** Evan's pick 1 (Dec 13, round 2): the first second of a power-up is its eruption; no spells until it ends. */
+    @GameTest(template = "empty", batch = "step37_polish", timeoutTicks = 60)
+    public static void powerUpEruptsBeforeYouCanCast(GameTestHelper h) {
+        int y = 232;
+        var p = mage(h, School.FIRE_DRAGON_SLAYER, y, 1, 1, 85, 0);
+        var target = foe(h, 1, y, 4);
+        float hp = target.getHealth();
+        var fist = "arcaneguilds:fire_dragons_iron_fist";
+        h.assertTrue(PowerUps.equip(p, FORCE) && PowerUps.toggle(p), "Dragon Force starts");
+        h.assertTrue(PowerUps.transforming(p), "The power-up erupts first");
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+        Casting.castPoolForTest(p, fist);
+        h.runAfterDelay(14, () -> {
+            h.assertTrue(target.getHealth() == hp, "No spell during the eruption");
+            h.assertTrue(PowerUps.transforming(p), "Still erupting at 14 ticks");
+        });
+        h.runAfterDelay(PowerUps.ERUPT_TICKS, () -> {
+            h.assertFalse(PowerUps.transforming(p), "The eruption ends after a second");
+            p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+            Casting.castPoolForTest(p, fist);
+        });
+        h.runAfterDelay(PowerUps.ERUPT_TICKS + 14, () -> {
+            h.assertTrue(target.getHealth() < hp, "Spells work once the eruption is over");
+            PowerUps.toggle(p);
+            Casting.clear(p);
+            h.succeed();
+        });
+    }
 }

@@ -885,6 +885,15 @@ public final class PlayerMenuScreen extends Screen {
         for (int i = 0; i < learnedTag.size(); i++) learned.add(learnedTag.getString(i));
         var hint = Component.translatable("powerup.arcaneguilds.menu_hint", ClientEvents.glyph(ClientEvents.POWER_UP));
         g.drawString(font, MenuLayout.fit(hint.getString(), room, font::width), x0, y0, MUTED, false);
+        y0 += 11;
+        // Evan's pick 4 (Dec 13, round 2): when the once-a-day low-health feast is back.
+        long feastLeft = minecraft == null || minecraft.level == null ? 0
+                : st.getLong("powerup_feast") - minecraft.level.getGameTime();
+        var feast = feastLeft <= 0 ? Component.translatable("powerup.arcaneguilds.feast_ready")
+                : Component.translatable("powerup.arcaneguilds.feast_wait",
+                        String.format(java.util.Locale.ROOT, "%dm %02ds", feastLeft / 1200, feastLeft / 20 % 60));
+        g.drawString(font, MenuLayout.fit(feast.getString(), room, font::width), x0, y0,
+                feastLeft <= 0 ? 0xff6f8f3a : MUTED, false);
         y0 += 13;
         int rowHeight = 43;
         powerUpRows = powers.size();

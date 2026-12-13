@@ -126,6 +126,8 @@
   "powerup.arcaneguilds.hud_ready": "[%s] %s",
   "powerup.arcaneguilds.hud_cooling": "[%s] Power-up ready in %ss",
   "powerup.arcaneguilds.drained": "Drained",
+  "powerup.arcaneguilds.feast_ready": "Feast ready: eat your element at low health to power up free.",
+  "powerup.arcaneguilds.feast_wait": "Feast back in %s.",
   "powerup.arcaneguilds.feast": "You ate your element at death's door: %s bursts out!",
   "powerup.arcaneguilds.drain_hud": "%s Mana/s \u00b7 %ss",
   "powerup.arcaneguilds.dragon_force": "Dragon Force",

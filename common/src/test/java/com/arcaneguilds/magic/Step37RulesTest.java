@@ -79,6 +79,7 @@ class Step37RulesTest {
         assertEquals(0.3f, PowerUps.FEAST_HEALTH);
         assertEquals(24000, PowerUps.FEAST_COOLDOWN);
         assertEquals(0.5f, PowerUps.FINISHER_SHARE);
+        assertEquals(20, PowerUps.ERUPT_TICKS, "Round 2 pick 1: a one-second eruption");
         assertTrue(PowerUps.FINISHER_RADIUS > 2 && PowerUps.FINISHER_RADIUS < 5);
         var lost = MagicData.Lost.EMPTY.withPowerUp("arcaneguilds:dragon_force", 90).withFeast(1234);
         var tag = MagicData.Lost.CODEC.encodeStart(NbtOps.INSTANCE, lost).getOrThrow();

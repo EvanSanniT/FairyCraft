@@ -397,6 +397,14 @@ final class LookScenes {
             "ice_devil_slayer", "fire_god_slayer", "fire_dragon_slayer", "iron_dragon_slayer", "shadow_dragon_slayer"};
     static boolean dualModesClose;
 
+    /** The eruption bench job: each beat shows the power-ups this many ticks into their eruption. */
+    static boolean powerErupt;
+    private static final int[] ERUPT_AGES = {1, 3, 6, 11, 20};
+    private static final int[] eruptBeat = new int[POWER_IDS.length];
+    static {
+        java.util.Arrays.fill(eruptBeat, -9);
+    }
+
     /** Blocks between the bench's power-up mages: wide enough that the new auras don't overlap (Dec 13). */
     static final double POWER_SPACING = 2.4;
 
@@ -431,10 +439,13 @@ final class LookScenes {
             }
             var tag = new net.minecraft.nbt.CompoundTag();
             tag.putInt("owner", FORMERS[i].getId());
-            tag.putString("phase", "powerup_track");
+            // Round 2 (Dec 13): the eruption bench restarts each power-up on every beat, a few ticks further in.
+            boolean erupt = powerErupt && beat != eruptBeat[i];
+            if (erupt) eruptBeat[i] = beat;
+            tag.putString("phase", erupt ? "powerup_start" : "powerup_track");
             tag.putString("powerup", "arcaneguilds:" + POWER_IDS[i]);
             tag.putString("school", "arcaneguilds:" + POWER_SCHOOLS[i]);
-            LedgerEffects.benchReceive(tag, Math.max(0, beat) * 5 + 4);
+            LedgerEffects.benchReceive(tag, erupt ? ERUPT_AGES[Math.clamp(beat, 0, 4)] : Math.max(0, beat) * 5 + 4);
             if (dualModesClose && beat == 3 && (i == 5 || i == 6)) {
                 Vec3 from = FORMERS[i].position().add(0, i == 5 ? 1 : 0, 0);
                 Vec3 to = from.add(i == 5 ? -.7 : .85, 0, i == 5 ? -1.1 : .5);
