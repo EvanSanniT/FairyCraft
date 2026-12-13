@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic.client;
 
+import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.magic.kit.MoveRole;
 import com.arcaneguilds.magic.kit.MoveShape;
@@ -20,7 +21,20 @@ final class PowerUpVisuals {
             case "arcaneguilds:fire_god_slayer" -> 0xF3486B;
             case "arcaneguilds:lightning_god_slayer" -> 0xBB86F3;
             case "arcaneguilds:sky_god_slayer" -> 0x7CE6D0;
-            default -> MagicFx.school(school).primary;
+            default -> {
+                var kit = MagicKits.active().schools().get(school);
+                String element = kit == null || kit.lost() == null ? "" : kit.lost().element();
+                yield switch (element) {
+                    case "fire" -> 0xFF8525;
+                    case "iron" -> 0xBBCADB;
+                    case "wind" -> 0x9FE7C7;
+                    case "light" -> 0xFFF4CF;
+                    case "dark" -> 0x8551B7;
+                    case "lightning" -> 0xFFC952;
+                    case "poison" -> 0xA3CB50;
+                    default -> MagicFx.school(school).primary;
+                };
+            }
         };
         return def.fx().tintOr(edge);
     }

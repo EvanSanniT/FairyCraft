@@ -92,10 +92,8 @@ public final class Step37Shapes {
             double length = Math.sqrt(dx * dx + dy * dy + dz * dz);
             double thick = k[6] * scale;
             POSE.origin((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2)
-                    .aim(dx, dy, dz).scale(thick * 1.9, thick * 1.8, length * 1.2);
-            glow(c, PLATE, ICE, pulse);
-            POSE.scale(thick, thick, length * 1.08);
-            solid(c, PLATE, Materials.DEMON, INK, 1f);
+                    .aim(dx, dy, dz).scale(thick, thick, length * 1.08);
+            darkEdge(c, PLATE, ICE, pulse, (float) thick * .35f);
         }
     }
 
@@ -117,8 +115,11 @@ public final class Step37Shapes {
             f.dir(Math.cos(angle) * .23, 1, Math.sin(angle) * .23, DIR);
             POSE.origin(A[0], A[1], A[2]).aim(DIR[0], DIR[1], DIR[2]).roll(angle);
             POSE.scale(.33, .33, strength * (.72 + breath * .43));
-            solid(c, body, dark ? Materials.DEMON : Materials.RUNE, dark ? INK : tint, dark ? .93f : .67f);
-            glow(c, body, tint, dark ? .57f : .32f);
+            if (dark) darkEdge(c, body, tint, .86f, .025f);
+            else {
+                solid(c, body, Materials.RUNE, tint, .67f);
+                glow(c, body, tint, .32f);
+            }
         }
     }
 
@@ -139,9 +140,18 @@ public final class Step37Shapes {
             f.dir(side * .28, .15, -1, DIR);
             POSE.origin(A[0], A[1], A[2]).aim(DIR[0], DIR[1], DIR[2]).roll(age * .045 + i * .53)
                     .scale(.4 - .16 * phase, .3, shadow ? .5 : .83);
-            if (shadow) solid(c, ORB, Materials.DEMON, INK, (float) (.82 - .43 * phase));
-            glow(c, shadow ? ORB : FLARE, tint, (float) ((shadow ? .42 : .84) * (1 - phase * .62)));
+            if (shadow) {
+                solid(c, ORB, Materials.DEMON, INK, (float) (.88 - .43 * phase));
+                MeshFx.outline(ORB, POSE, MeshFx.outlineWidth(.009f, POSE),
+                        Materials.argb((float) (.54 * (1 - phase * .65)), tint), c.ink());
+            } else glow(c, FLARE, tint, (float) (.84 * (1 - phase * .62)));
         }
+    }
+
+    private static void darkEdge(FxCanvas c, FxMesh mesh, int edge, float alpha, float width) {
+        MeshFx.body(mesh, POSE, Materials.DEMON.tile(), Materials.argb(1, INK), Materials.argb(1, 0x09070C),
+                c.light(), c.solid());
+        MeshFx.outline(mesh, POSE, MeshFx.outlineWidth(width, POSE), Materials.argb(alpha, edge), c.ink());
     }
 
     private static void solid(FxCanvas c, FxMesh mesh, Materials.Material material, int rgb, float alpha) {

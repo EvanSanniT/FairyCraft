@@ -90,6 +90,9 @@ final class AutoBench {
         {null, com.arcaneguilds.magic.School.ICE_MAKE, "tl"},
         {PlayerMenuScreen.Tab.TECHNIQUES, com.arcaneguilds.magic.School.ICE_MAKE, "dev"},
         {null, com.arcaneguilds.magic.School.ICE_MAKE, "dev"},
+        {PlayerMenuScreen.Tab.FORMS, com.arcaneguilds.magic.School.FIRE_DRAGON_SLAYER, "powerup-cards"},
+        {null, com.arcaneguilds.magic.School.FIRE_DRAGON_SLAYER, "powerup-active"},
+        {null, com.arcaneguilds.magic.School.FIRE_DRAGON_SLAYER, "powerup-drained"},
     };
     private static String benchLoadout = "";
 
@@ -230,13 +233,17 @@ final class AutoBench {
             LookScenes.heroOnly = 1;
             LookBench.show(LookScenes.Scene.HERO, root.resolve("rain"));
         }));
-        // L7 forms on two stand-ins facing the camera, then from the side.
-        jobs.add(new Job("powerups", "powerups", () ->
-                LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("powerups"))));
+        // Step 3.7: five concurrent power-ups, with both visual settings.
+        jobs.add(new Job("powerups", "powerups", () -> {
+            LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("powerups"));
+            LedgerEffects.resetFormCost();
+        }));
         jobs.add(new Job("powerups-low", "powerups", () -> {
             LedgerEffects.setLow(true);
             LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("powerups-low"));
+            LedgerEffects.resetFormCost();
         }));
+        // L7 forms on two stand-ins facing the camera, then from the side.
         jobs.add(new Job("forms", "forms", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms"))));
         jobs.add(new Job("forms-side", "forms-side", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms-side"))));
         // The same forms with reduced motion on: every shape stays, particles drop to about a third.
@@ -400,6 +407,7 @@ final class AutoBench {
             } else log("finished " + job.name);
             if (job.name.equals("moves-wave2-low") || job.name.equals("moves-devil-god-low")
                     || job.name.equals("moves-other-lost-low") || job.name.equals("powerups-low")) LedgerEffects.setLow(false);
+            if (job.name.startsWith("powerups")) log(job.name + " formcost " + LedgerEffects.formCostReport());
             if (job.name.equals("forms-crowd")) {
                 String report = LedgerEffects.formCostReport() + " peakLive=" + LookScenes.formPeakLive
                         + " cap=" + com.arcaneguilds.magic.client.fx.FxBudget.TOTAL;
@@ -556,6 +564,27 @@ final class AutoBench {
         st.remove("forms");
         st.putInt("clashes_won", 41);
         loadoutState(st, demon, benchLoadout);
+        st.remove("powerup_equipped");
+        st.remove("powerup_active");
+        st.remove("powerup_drain");
+        st.remove("powerup_ready");
+        st.remove("powerup_drained");
+        if (benchLoadout.startsWith("powerup-")) {
+            String id = "arcaneguilds:dragon_force";
+            st.putInt("level", 85);
+            st.putInt("slayer_generation", 1);
+            st.putString("powerup_equipped", id);
+            if (benchLoadout.equals("powerup-active")) {
+                st.putString("powerup_active", id);
+                st.putFloat("powerup_drain", com.arcaneguilds.magic.MagicKits.active().powerUps().get(id).drainPerSec());
+                st.putFloat("mana", 117);
+            } else if (benchLoadout.equals("powerup-drained") && mc.level != null) {
+                long now = mc.level.getGameTime();
+                st.putLong("powerup_ready", now + com.arcaneguilds.magic.PowerUps.COOLDOWN);
+                st.putLong("powerup_drained", now + com.arcaneguilds.magic.PowerUps.DRAINED);
+                st.putFloat("mana", 0);
+            }
+        }
         ClientPayloads.state = st;
         if (mc.level != null) ClientPayloads.syncedAt = mc.level.getGameTime();
     }

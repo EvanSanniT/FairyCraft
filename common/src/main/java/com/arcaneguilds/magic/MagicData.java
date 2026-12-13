@@ -17,6 +17,7 @@ public final class MagicData {
      * 4 = step 2.3 (level/xp/prestige). 5 = step 2.4 (seven stats + manual mode flag).
      * 6 = step 2.5 (personal bests in a nested "records" block, equipped transformation in a nested "forms" block).
      * 7 = step 2.6 (move loadout, presets and learned moves in a nested "loadout" block).
+     * 10 = step 3.7 (held power-ups use the equipped slot and shared cooldown in the existing "lost" block).
      */
     public static final int SCHEMA = 10;
     /** Ticks between any two casts, so the two slots cannot be fired on the same tick. */

@@ -108,7 +108,7 @@ Dual modes use `"unlock": { "eat_magic": ["arcaneguilds:lightning_dragon_slayer"
 
 **Unison Raid** `data/arcaneguilds/magic/raids/<id>.json`: `{ "title", "schools": [a, b], "behavior": {...}, "damage", "cost_each", "cooldown_ticks", "fx" }`; `raid_generic` has `"schools": ["*", "*"]`.
 
-**MagicData** → `SCHEMA = 9` (all Phase 3 fields land in step 3.1 so later steps don't bump it again), new record `Lost(String offer, long offerExpires, String source, int generation, Map<String,Integer> trialProgress, List<String> declined, List<String> powerups, String equippedPowerup, long powerupReady)`. Old saves load with `Lost.EMPTY` (add a `MagicPersistenceTest` case).
+**MagicData** uses the `Lost` record introduced in schema 9. Saves without it load with `Lost.EMPTY`. Schema 10 activates the equipped power-up and shared cooldown fields while preserving their schema 9 values.
 
 ## 4. Steps
 
