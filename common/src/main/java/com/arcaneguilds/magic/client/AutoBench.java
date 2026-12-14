@@ -274,6 +274,10 @@ final class AutoBench {
             LookScenes.resetWeaponCost();
             LookBench.show(LookScenes.Scene.WEAPONS, root.resolve("weapons-low"));
         }));
+        jobs.add(new Job("weapons-observer", "weapons-observer", () -> {
+            LookScenes.resetWeaponCost();
+            LookBench.show(LookScenes.Scene.WEAPONS, root.resolve("weapons-observer"));
+        }));
         // L7 forms on two stand-ins facing the camera, then from the side.
         jobs.add(new Job("forms", "forms", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms"))));
         jobs.add(new Job("forms-side", "forms-side", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms-side"))));
@@ -886,6 +890,7 @@ final class AutoBench {
                     case "hudcam" -> tp(o.add(-1.9, 0, -1.4), o.add(-0.6, 1.5, 8));
                     case "powerups" -> tp(o.add(0, 1.1, -10.4), o.add(0, 1.1, 1.5));
                     case "weapons" -> tp(o.add(0, 1.05, -5.5), o.add(0, 1.10, 1.5));
+                    case "weapons-observer" -> tp(o.add(-4.3, 1.3, -7.5), o.add(0, 1.15, 1.5));
                     case "powerups-dual" -> tp(o.add(0, .95, -3.6), o.add(0, 1.1, 1.5));
                     case "powerup-close-0", "powerup-close-1", "powerup-close-2", "powerup-close-3", "powerup-close-4" -> {
                         double x = LookScenes.POWER_SPACING * (3.5 - (preset.charAt(preset.length() - 1) - '0'));

@@ -259,7 +259,7 @@ jobs:
         if: ${{ github.ref_name == 'magic/step-3.8b-weapon-arts' || github.head_ref == 'magic/step-3.8b-weapon-arts' }}
         run: |
           cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
-          for dir in weapons weapons-low; do
+          for dir in weapons weapons-low weapons-observer; do
             test "$(find "$dir" -name '*.png' | wc -l)" -eq 10
             for beat in day-release night-impact; do
               name="$dir-$beat"

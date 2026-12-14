@@ -104,7 +104,17 @@ public class Step38bTests {
         p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
     }
 
-    private static void basic(GameTestHelper h, Kind kind, int y, String rarity) {
+    private static final List<String> RARITIES = List.of("common", "uncommon", "rare", "epic", "legendary");
+    private static final List<Double> RARITY_MULTIPLIERS = List.of(1.0, 1.15, 1.3, 1.5, 1.75);
+
+    private static void basic(GameTestHelper h, Kind kind, int y, float commonDamage) {
+        for (int i = 0; i < RARITIES.size(); i++) {
+            basicAttack(h, kind, y + i * 3, RARITIES.get(i), (float) (commonDamage * RARITY_MULTIPLIERS.get(i)));
+        }
+        h.runAfterDelay(10, h::succeed);
+    }
+
+    private static void basicAttack(GameTestHelper h, Kind kind, int y, String rarity, float raw) {
         var p = player(h, kind.gun() ? School.GUNS_MAGIC : School.SWORD_MAGIC, 1, y, 1);
         var entry = grant(h, p, kind, rarity);
         h.assertTrue(entry != null, "Weapon-only item joins the draw order");
@@ -118,36 +128,35 @@ public class Step38bTests {
         h.assertTrue(WeaponArts.swing(p, entry), "Left click starts the weapon attack");
         h.assertTrue(d.mana() == mana - MagicKits.weapons().kinds().get(kind).mana(), "Basic attack exact Mana cost");
         h.assertFalse(WeaponArts.swing(p, entry), "The weapon observes its attack interval");
-        float raw = (float) WeaponArts.baseDamage(entry, 1);
         float expected = kind.gun() ? Power.damageFor(p, target, raw)
                 : Power.playerDamageFor(p, raw) * Stats.strengthMultiplier(p) * (float) Power.config().fistMonsterBonus();
         h.runAfterDelay(9, () -> {
-            h.assertTrue(Math.abs(target.getMaxHealth() - target.getHealth() - expected) < .1,
-                    kind + " uses the " + rarity + " damage multiplier, expected " + expected + ", actual " + (target.getMaxHealth() - target.getHealth()));
+            float dealt = target.getMaxHealth() - target.getHealth();
+            h.assertTrue(Math.abs(dealt - expected) < .1, kind + " uses the " + rarity
+                    + " damage multiplier, expected " + expected + ", actual " + dealt);
             h.assertTrue(WeaponArts.level(d, entry.id()) == 2, "The 128th landed hit raises the weapon to level 2");
             h.assertTrue(p.getHealth() == health, "The caster stays unhurt");
             Casting.clear(p);
-            h.succeed();
         });
     }
 
     @GameTest(template = "empty", batch = "weapon_arts")
-    public static void swordBasic(GameTestHelper h) { basic(h, Kind.SWORD, 14, "common"); }
+    public static void swordBasic(GameTestHelper h) { basic(h, Kind.SWORD, 14, 7); }
 
     @GameTest(template = "empty", batch = "weapon_arts")
-    public static void spearBasic(GameTestHelper h) { basic(h, Kind.SPEAR, 32, "uncommon"); }
+    public static void spearBasic(GameTestHelper h) { basic(h, Kind.SPEAR, 32, 6); }
 
     @GameTest(template = "empty", batch = "weapon_arts")
-    public static void axeBasic(GameTestHelper h) { basic(h, Kind.AXE, 50, "rare"); }
+    public static void axeBasic(GameTestHelper h) { basic(h, Kind.AXE, 50, 9); }
 
     @GameTest(template = "empty", batch = "weapon_arts")
-    public static void hammerBasic(GameTestHelper h) { basic(h, Kind.HAMMER, 68, "epic"); }
+    public static void hammerBasic(GameTestHelper h) { basic(h, Kind.HAMMER, 68, 11); }
 
     @GameTest(template = "empty", batch = "weapon_arts")
-    public static void pistolBasic(GameTestHelper h) { basic(h, Kind.PISTOL, 86, "legendary"); }
+    public static void pistolBasic(GameTestHelper h) { basic(h, Kind.PISTOL, 86, 5); }
 
     @GameTest(template = "empty", batch = "weapon_arts")
-    public static void rifleBasic(GameTestHelper h) { basic(h, Kind.RIFLE, 104, "epic"); }
+    public static void rifleBasic(GameTestHelper h) { basic(h, Kind.RIFLE, 104, 12); }
 
     @GameTest(template = "empty", batch = "weapon_arts")
     public static void hammerFinisherAndMark(GameTestHelper h) {
