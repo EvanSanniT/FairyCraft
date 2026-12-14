@@ -97,8 +97,7 @@ public class BossTests {
     @GameTest(template = "empty", batch = "boss-panther", timeoutTicks = 300)
     public static void pantherSlicesCutAfterTheWarning(GameTestHelper h) {
         var server = h.getLevel().getServer();
-        var difficulty = server.getWorldData().getDifficulty();
-        server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);  // on Peaceful, mobs can't hurt players at all
+        Difficulty.normal(server);  // on Peaceful, mobs can't hurt players at all
         var e = boss(h, Boss.PANTHER_CAPTAIN, 1);
         h.assertTrue(BossRules.reach(2) > BossRules.reach(0), "his reach grows with the phases");
         var inLine = standing(h, e, 0, 6);   // yaw 0 points along +z
@@ -119,7 +118,7 @@ public class BossTests {
             } finally {
                 e.discard();
                 cleanUp(h, Boss.PANTHER_CAPTAIN, inLine, aside);
-                server.setDifficulty(difficulty, true);
+                Difficulty.release(server);
             }
             h.succeed();
         });

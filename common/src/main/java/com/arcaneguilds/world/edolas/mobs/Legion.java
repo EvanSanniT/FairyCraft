@@ -71,6 +71,23 @@ public class Legion extends PathfinderMob {
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
 
+    /** E4.1: makes this the Fairy Hunter's mount: no will of its own (its rider steers it), no falling, no taming. */
+    public void harness() {
+        addTag(com.arcaneguilds.world.edolas.boss.HunterRules.MOUNT_TAG);
+        unharnessGoals();
+        setNoGravity(true);
+        setPersistenceRequired();
+    }
+
+    public boolean harnessed() {
+        return getTags().contains(com.arcaneguilds.world.edolas.boss.HunterRules.MOUNT_TAG);
+    }
+
+    private void unharnessGoals() {
+        goalSelector.removeAllGoals(g -> true);
+        targetSelector.removeAllGoals(g -> true);
+    }
+
     public boolean tamed() {
         return entityData.get(TAMED);
     }
@@ -89,6 +106,7 @@ public class Legion extends PathfinderMob {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         var held = player.getItemInHand(hand);
+        if (harnessed()) return InteractionResult.PASS;  // the Fairy Hunter's Legion won't take a core from you
         if (held.is(EdolasRegistry.REFINED_CORE.get())) {
             if (level().isClientSide) return InteractionResult.SUCCESS;
             if (tamed()) {
@@ -171,6 +189,11 @@ public class Legion extends PathfinderMob {
     public void tick() {
         super.tick();
         // Unridden in the air, it glides rather than drops.
+        // A Fairy Hunter's Legion with no hunter aboard leaves.
+        if (harnessed() && !isVehicle() && !level().isClientSide && tickCount % 100 == 0) {
+            discard();
+            return;
+        }
         if (!isVehicle() && !onGround() && getDeltaMovement().y < -0.12) setDeltaMovement(getDeltaMovement().multiply(1, 0.6, 1));
     }
 
@@ -190,5 +213,6 @@ public class Legion extends PathfinderMob {
         super.readAdditionalSaveData(tag);
         owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
         entityData.set(TAMED, owner != null);
+        if (harnessed()) unharnessGoals();
     }
 }

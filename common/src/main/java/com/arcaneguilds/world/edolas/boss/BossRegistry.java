@@ -10,7 +10,7 @@ import net.minecraft.world.entity.MobCategory;
 import java.util.EnumMap;
 import java.util.Map;
 
-/** E3.7: one entity type per captain (all {@link EdolasBoss}), and the wave/slice mark. */
+/** E3.7: one entity type per boss (all {@link EdolasBoss}; the Fairy Hunter a {@link FairyHunterBoss}), and the wave/slice mark. */
 public final class BossRegistry {
     private BossRegistry() {}
 
@@ -18,8 +18,9 @@ public final class BossRegistry {
 
     static {
         for (Boss b : Boss.values())
-            TYPES.put(b, ModRegistry.ENTITIES.register(b.id, () -> EntityType.Builder.<EdolasBoss>of(EdolasBoss::new, MobCategory.MISC)
-                    .sized(0.72f, 2.3f).eyeHeight(1.95f).clientTrackingRange(10).fireImmune().build(b.id)));
+            TYPES.put(b, ModRegistry.ENTITIES.register(b.id, () -> EntityType.Builder.<EdolasBoss>of(
+                    b == Boss.FAIRY_HUNTER ? FairyHunterBoss::new : EdolasBoss::new, MobCategory.MISC)
+                    .sized(0.72f, 2.3f).eyeHeight(1.95f).ridingOffset(-0.7f).clientTrackingRange(10).fireImmune().build(b.id)));
     }
 
     public static final RegistrySupplier<EntityType<BossMark>> MARK = ModRegistry.ENTITIES.register("boss_mark",

@@ -1,4 +1,40 @@
-# HANDOFF: Edolas E3.8 First-visit journey (branch `terra/edolas-e3.8-journey`, on top of E3.7)
+# HANDOFF: Edolas E4.1 The Fairy Hunter (branch `terra/edolas-e4.1-fairy-hunter`, on top of E3.8)
+
+- **Step:** E4.1 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e3.8-journey` (described below). Merge order: … → E3.7 → E3.8 → this.
+- **Local only:** not pushed yet.
+- **Done (code in `common/.../world/edolas/boss/`):**
+  - **A fifth boss, `FAIRY_HUNTER`** (entity `fairy_hunter_boss`, class `FairyHunterBoss` extends `EdolasBoss`). It reuses the boss bar, per-player damage shares, rewards, cooldown and `/edolas boss` commands. Numbers are in `HunterRules` (pure).
+  - **The Legion it rides:** a real Legion, harnessed (`Legion.harness()`):
+    - no goals of its own and no gravity; the hunter steers it;
+    - it won't take a Refined Core, so it can't be tamed away;
+    - it leaves if it ever has no rider.
+  - **How it flies:** with no quarry, it patrols around Extalia + 24 (up to 160 blocks out). In a fight it circles its quarry and swoops in for spear thrusts every 7 s.
+  - **Killing the Legion** drops the hunter, unhurt, and he fights on foot with the normal melee.
+  - **When it comes out:**
+    - It patrols once a player is in the sky band within 96 blocks of its home.
+    - It flies out to the most Wanted player with **4+ stars** anywhere in Edolas, arriving 40 blocks away and 20 above.
+    - It only fights the Wanted and whoever strikes it.
+  - **Spear forms by health third:**
+    - First third: fire and ice breath cones in turn (burning; Slowness II plus freezing).
+    - Second third: anti-magic. **X-Balls stop working within 20 blocks**: `EdolasMagic.blocks` checks `FairyHunterBoss.suppresses`. Its thrust ignores the field.
+    - Last third: ultimate, with 3 blade walls (`BossMark.slice`) and a 10-damage thrust.
+  - **Drop:** the Ten-Form Spear through `Legendaries.grant` (shards if already owned). Health 360, scaled by challengers like the captains.
+  - **Staff:** `/edolas boss summon fairy_hunter_boss`, and `/edolas boss hunt <player>` to send it after someone.
+  - **Look:** the Fairy Hunter armour on the army model, 1.2x (rank `LEGION_HUNTER`), lance-couch pose while fighting. Boss types now have a riding offset so riders sit in the saddle.
+- **Tests:**
+  - JUnit `HunterRulesTest` (5).
+  - GameTests `HunterTests` (4): rides a Legion that can't be tamed and leaves with him; fire then ice breath; the anti-magic field covers 20 blocks and goes with him; answers a 4-star bounty, not 3. All 271 pass.
+  - The bench holds the hunter back while it gives the player 4 stars, and adds shot **24-fairy-hunter** (NeoForge 24/24 PASS).
+  - GameTests run side by side, so tests that need Normal difficulty now share `test/Difficulty.java` (a counted hold) instead of each setting and restoring it.
+- **Not done / next:**
+  - Tuning in play: three players with E2 gear vs 360 HP in the air.
+  - No dedicated hunter texture (it shares the Fairy Hunter soldier's).
+  - Fabric bench not re-run for shot 24.
+  - E4.2 Dorma Anim raid is next.
+
+---
+
+# Earlier: Edolas E3.8 First-visit journey (branch `terra/edolas-e3.8-journey`, on top of E3.7)
 
 - **Step:** E3.8 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e3.7-bosses` (described below). Merge order: … → E3.6 → E3.7 → this.
 - **Local only:** not pushed yet.

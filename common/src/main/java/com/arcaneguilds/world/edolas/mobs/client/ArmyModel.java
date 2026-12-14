@@ -26,7 +26,8 @@ public class ArmyModel extends HumanoidModel<RoyalSoldier> {
             RoyalSoldier.Rank.ROSE_CAPTAIN, Set.of("visor", "brim", "goggles", "nose", "crest_soldier", "horn_l", "horn_r"),
             RoyalSoldier.Rank.CONDUCTOR, Set.of("visor", "goggles", "nose", "cheek_l", "cheek_r", "crest_soldier", "crest_lancer", "horn_l", "horn_r", "pouch"),
             RoyalSoldier.Rank.CHIEF_OF_STAFF, Set.of("visor", "brim", "nose", "crest_lancer", "horn_l", "horn_r"),
-            RoyalSoldier.Rank.PANTHER_CAPTAIN, Set.of("visor", "brim", "goggles", "nose", "crest_soldier", "crest_lancer", "pouch"));
+            RoyalSoldier.Rank.PANTHER_CAPTAIN, Set.of("visor", "brim", "goggles", "nose", "crest_soldier", "crest_lancer", "pouch"),
+            RoyalSoldier.Rank.LEGION_HUNTER, Set.of("brim", "goggles", "nose", "crest_lancer", "pouch"));
 
     private final ModelPart cape;
     private final Map<String, ModelPart> optional;
@@ -61,7 +62,7 @@ public class ArmyModel extends HumanoidModel<RoyalSoldier> {
                 leftArm.xRot = -Mth.HALF_PI + head.xRot;
                 leftArm.yRot = 0.55f + head.yRot;
             }
-            case LANCER -> {
+            case LANCER, LEGION_HUNTER -> {
                 rightArm.xRot = -1.1f + Mth.sin(attackTime * Mth.PI) * -0.6f;
                 rightArm.yRot = 0.2f;
             }

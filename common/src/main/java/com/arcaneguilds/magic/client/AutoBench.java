@@ -906,6 +906,9 @@ final class AutoBench {
                         s.addTag("arcaneguilds.bench_patrol");
                         lvl.addFreshEntity(s);
                     }
+                    // E4.1: four stars would call the Fairy Hunter; keep it back until its own shot.
+                    var bosses = com.arcaneguilds.world.edolas.boss.BossData.get(srv);
+                    bosses.slot(com.arcaneguilds.world.edolas.boss.BossRules.Boss.FAIRY_HUNTER).readyAt = Long.MAX_VALUE / 2;
                     com.arcaneguilds.world.edolas.wanted.Wanted.setStars(sp, 4);
                 });
                 mc.options.hideGui = false;
@@ -1172,7 +1175,8 @@ final class AutoBench {
                     var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
                     var c = data.extalia.offset(0, 0, 40);
                     int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX(), c.getZ());
-                    var bosses = com.arcaneguilds.world.edolas.boss.BossRules.Boss.values();
+                    var bosses = java.util.Arrays.stream(com.arcaneguilds.world.edolas.boss.BossRules.Boss.values())
+                            .filter(b -> b != com.arcaneguilds.world.edolas.boss.BossRules.Boss.FAIRY_HUNTER).toArray(com.arcaneguilds.world.edolas.boss.BossRules.Boss[]::new);
                     for (int i = 0; i < bosses.length; i++) {
                         var at = new net.minecraft.core.BlockPos(c.getX() - 9 + i * 6, y, c.getZ());
                         var e = com.arcaneguilds.world.edolas.boss.Bosses.spawn(lvl, bosses[i], at, 1);
@@ -1203,7 +1207,8 @@ final class AutoBench {
                 if (journeyWait - fired < 26) return;
                 int seen = 0, marks = 0;
                 for (var e : mc.level.entitiesForRendering()) {
-                    if (e instanceof com.arcaneguilds.world.edolas.boss.EdolasBoss) seen++;
+                    if (e instanceof com.arcaneguilds.world.edolas.boss.EdolasBoss
+                            && !(e instanceof com.arcaneguilds.world.edolas.boss.FairyHunterBoss)) seen++;
                     if (e instanceof com.arcaneguilds.world.edolas.boss.BossMark) marks++;
                 }
                 journeyShot(mc, "22-captains", seen == 4 && marks >= 2, seen + "/4 captains drawn on the army model; "
@@ -1233,6 +1238,58 @@ final class AutoBench {
                 if (++journeyWait < 80 || !lit(mc) && journeyWait < 2400) return;
                 String panel = JourneyHud.showing();
                 journeyShot(mc, "23-journey", "Reach Extalia".equals(panel), "journey panel shows \"" + panel + "\" with a marker");
+                // E4.1: the Fairy Hunter on its Legion beside Extalia, facing the camera.
+                var srv = mc.getSingleplayerServer();
+                srv.execute(() -> {
+                    var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+                    var x = com.arcaneguilds.world.edolas.sky.SkyData.get(srv).extalia;
+                    var at = x.offset(0, 30, 60);
+                    var e = com.arcaneguilds.world.edolas.boss.Bosses.spawn(lvl, com.arcaneguilds.world.edolas.boss.BossRules.Boss.FAIRY_HUNTER, at, 1);
+                    if (e != null) {
+                        e.setNoAi(true);
+                        captains.add(e);
+                        if (e.getVehicle() != null) {
+                            e.getVehicle().setYRot(180);
+                            if (e.getVehicle() instanceof net.minecraft.world.entity.LivingEntity l) l.yBodyRot = l.yHeadRot = 180;
+                        }
+                        e.setYRot(180);
+                        e.setYHeadRot(180);
+                    }
+                    look(srv, at.getX() + 7.5, at.getY() + 3, at.getZ() - 9.5, at.getX() + 0.5, at.getY() + 2, at.getZ() + 0.5);
+                });
+                journeyStep = 69;
+                journeyWait = 0;
+                fired = -1;
+            }
+            case 69 -> {
+                var srv = mc.getSingleplayerServer();
+                if (++journeyWait < 60 || !lit(mc) && journeyWait < 2400) return;
+                if (fired < 0) {
+                    fired = journeyWait;
+                    srv.execute(() -> {
+                        var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+                        for (var e : captains) e.mechanic(lvl);  // the fire form's breath
+                    });
+                    return;
+                }
+                if (journeyWait - fired < 6) return;
+                boolean seen = false, riding = false;
+                for (var e : mc.level.entitiesForRendering())
+                    if (e instanceof com.arcaneguilds.world.edolas.boss.FairyHunterBoss h) {
+                        seen = true;
+                        riding = h.getVehicle() instanceof com.arcaneguilds.world.edolas.mobs.Legion;
+                    }
+                journeyShot(mc, "24-fairy-hunter", seen && riding, "the Fairy Hunter " + (seen ? "drawn" : "missing")
+                        + (riding ? " riding his Legion" : " on foot") + ", breathing fire");
+                srv.execute(() -> {
+                    captains.forEach(net.minecraft.world.entity.Entity::discard);
+                    captains.clear();
+                    var data = com.arcaneguilds.world.edolas.boss.BossData.get(srv);
+                    var slot = data.slot(com.arcaneguilds.world.edolas.boss.BossRules.Boss.FAIRY_HUNTER);
+                    slot.alive = null;
+                    slot.readyAt = 0;
+                    data.setDirty();
+                });
                 journeyStep = 99;
             }
             case 99 -> {

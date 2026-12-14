@@ -69,6 +69,10 @@ public final class Bosses {
                 yield crystal == null ? null : crystal.offset(0, 0, 14);
             }
             case E_LAND -> null;
+            case SKY_BAND -> {
+                var extalia = SkyData.get(server).extalia;
+                yield extalia == null ? null : extalia.above(HunterRules.PATROL_HEIGHT);
+            }
         };
     }
 
@@ -97,22 +101,79 @@ public final class Bosses {
         for (Boss b : Boss.values()) {
             var slot = data.slot(b);
             BlockPos a = anchor(server, b);
-            if (a == null) continue;
+            if (a == null && b != Boss.FAIRY_HUNTER) continue;
             if (slot.alive != null) {
                 var e = level.getEntity(slot.alive);
                 if (e != null && e.isAlive()) continue;
                 // Gone from a loaded arena (killed by /kill, or lost): free the slot. Unloaded: it is still saved there.
-                if (e == null && !level.areEntitiesLoaded(ChunkPos.asLong(a))) continue;
+                if (e == null && a != null && !level.areEntitiesLoaded(ChunkPos.asLong(a))) continue;
+                if (e == null && a == null) continue;  // a roaming hunter with no home: wait for it to load
                 slot.alive = null;
                 data.setDirty();
             }
             if (now < slot.readyAt) continue;
+            if (b == Boss.FAIRY_HUNTER) {
+                wakeHunter(level, a);
+                continue;
+            }
             var near = level.getPlayers(p -> !p.isSpectator() && !p.isCreative()
                     && p.distanceToSqr(a.getX() + 0.5, p.getY(), a.getZ() + 0.5) < BossRules.WAKE * BossRules.WAKE);
             if (near.isEmpty()) continue;
             // A staff anchor is where they stood; a default one is brought to the ground.
             spawn(level, b, slot.anchor != null ? a : ground(level, a), near.size());
         }
+    }
+
+    /**
+     * E4.1: the Fairy Hunter flies out to the most Wanted player (stars of {@link HunterRules#ANSWERS_STARS}+) anywhere
+     * in Edolas, arriving {@link HunterRules#ARRIVE_DISTANCE} away and above; otherwise it takes to its patrol once
+     * someone is in the sky band near its home.
+     */
+    static void wakeHunter(ServerLevel level, @Nullable BlockPos home) {
+        ServerPlayer quarry = quarry(level.players());
+        if (quarry != null) {
+            callHunter(level, quarry);
+            return;
+        }
+        if (home == null) return;
+        var near = level.getPlayers(p -> !p.isSpectator() && !p.isCreative() && p.getY() > home.getY() - HunterRules.BAND_BELOW
+                && p.distanceToSqr(home.getX() + 0.5, p.getY(), home.getZ() + 0.5) < HunterRules.PATROL_WAKE * HunterRules.PATROL_WAKE);
+        if (!near.isEmpty()) spawn(level, Boss.FAIRY_HUNTER, home, near.size());
+    }
+
+    /** The most Wanted of {@code players} with at least {@link HunterRules#ANSWERS_STARS} stars, or null. */
+    public static @Nullable ServerPlayer quarry(java.util.List<ServerPlayer> players) {
+        ServerPlayer quarry = null;
+        int most = HunterRules.ANSWERS_STARS - 1;
+        for (ServerPlayer p : players) {
+            if (p.isSpectator() || p.isCreative()) continue;
+            int stars = com.arcaneguilds.world.edolas.wanted.Wanted.stars(p);
+            if (stars > most) {
+                most = stars;
+                quarry = p;
+            }
+        }
+        return quarry;
+    }
+
+    /** Sends the Fairy Hunter after {@code quarry}: it arrives on its Legion, away and above. Public for tests and staff. */
+    public static @Nullable FairyHunterBoss callHunter(ServerLevel level, ServerPlayer quarry) {
+        double a = level.random.nextDouble() * Math.PI * 2;
+        int x = (int) (quarry.getX() + Math.cos(a) * HunterRules.ARRIVE_DISTANCE);
+        int z = (int) (quarry.getZ() + Math.sin(a) * HunterRules.ARRIVE_DISTANCE);
+        int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        int y = Math.min(level.getMaxBuildHeight() - 8, Math.max((int) quarry.getY(), ground) + HunterRules.ARRIVE_HEIGHT);
+        if (!(spawn(level, Boss.FAIRY_HUNTER, new BlockPos(x, y, z), challengers(level, quarry.blockPosition())) instanceof FairyHunterBoss e))
+            return null;
+        e.setTarget(quarry);
+        quarry.sendSystemMessage(Component.literal("Your bounty has grown too large. The Fairy Hunter is coming for you.")
+                .withStyle(ChatFormatting.DARK_RED));
+        return e;
+    }
+
+    private static int challengers(ServerLevel level, BlockPos at) {
+        return Math.max(1, level.getPlayers(p -> !p.isSpectator() && !p.isCreative()
+                && p.distanceToSqr(at.getX(), at.getY(), at.getZ()) < 48 * 48).size());
     }
 
     /** Wakes {@code b} at {@code at} for {@code players} challengers. Public for staff and tests. */
@@ -123,6 +184,7 @@ public final class Bosses {
         e.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null);
         e.wake(at, players);
         level.addFreshEntity(e);
+        if (e instanceof FairyHunterBoss h) h.mountUp(level);
         var slot = BossData.get(level.getServer()).slot(b);
         slot.alive = e.getUUID();
         BossData.get(level.getServer()).setDirty();
@@ -134,6 +196,7 @@ public final class Bosses {
                     case CONDUCTOR -> "The Conductor raises his baton. Every cart in E-Land turns your way.";
                     case CHIEF_OF_STAFF -> "The Chief of Staff blocks the palace hall. \"Your orders are cancelled.\"";
                     case PANTHER_CAPTAIN -> "The Panther Captain lands beside the crystal, greatsword on his shoulder.";
+                    case FAIRY_HUNTER -> "A Legion screams overhead. The Fairy Hunter rides it, spear lowered.";
                 }).withStyle(ChatFormatting.RED));
         LOG.info("[Boss] {} woke at {} for {} player(s)", b.id, at.toShortString(), players);
         return e;
@@ -251,6 +314,14 @@ public final class Bosses {
                             c.getSource().sendSuccess(() -> Component.literal(b.title + " is back at " + b.arena.where), true);
                             return 1;
                         }))))
+                .then(Commands.literal("hunt").then(Commands.argument("player", net.minecraft.commands.arguments.EntityArgument.player())
+                        .executes(c -> {
+                            ServerPlayer p = net.minecraft.commands.arguments.EntityArgument.getPlayer(c, "player");
+                            var e = callHunter(p.serverLevel(), p);
+                            if (e == null) return 0;
+                            c.getSource().sendSuccess(() -> Component.literal("The Fairy Hunter is after " + p.getGameProfile().getName()), true);
+                            return 1;
+                        })))
                 .then(Commands.literal("ready").then(Commands.argument("boss", StringArgumentType.word())
                         .suggests((c, sb) -> SharedSuggestionProvider.suggest(ids, sb))
                         .executes(c -> {

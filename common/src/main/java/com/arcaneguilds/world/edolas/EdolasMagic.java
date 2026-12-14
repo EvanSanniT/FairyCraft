@@ -18,6 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
  */
 public final class EdolasMagic {
     public static final String SUPPRESSED = "Your magic won't answer here.";
+    public static final String HUNTER_SUPPRESSED = "The Fairy Hunter's spear smothers your X-Ball.";
     public static final String ALREADY_ACTIVE = "An X-Ball is already working.";
     public static final int X_BALL_TICKS = 20 * 60 * 10;
     public static final int X_BALL_COOLDOWN_TICKS = 20 * 60 * 30;
@@ -57,7 +58,13 @@ public final class EdolasMagic {
 
     /** True (and tells the player) when a cast, form or movement mode must not start here. */
     public static boolean blocks(ServerPlayer p) {
-        if (!inEdolas(p) || hasXBall(p)) return false;
+        if (!inEdolas(p)) return false;
+        // E4.1: the Fairy Hunter's anti-magic form smothers X-Balls near it.
+        if (com.arcaneguilds.world.edolas.boss.FairyHunterBoss.suppresses(p)) {
+            p.displayClientMessage(Component.literal(HUNTER_SUPPRESSED), true);
+            return true;
+        }
+        if (hasXBall(p)) return false;
         p.displayClientMessage(Component.literal(SUPPRESSED), true);
         return true;
     }

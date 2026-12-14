@@ -85,6 +85,7 @@ public class EdolasBoss extends RoyalSoldier {
             case CONDUCTOR -> BossEvent.BossBarColor.GREEN;
             case CHIEF_OF_STAFF -> BossEvent.BossBarColor.YELLOW;
             case PANTHER_CAPTAIN -> BossEvent.BossBarColor.PURPLE;
+            case FAIRY_HUNTER -> BossEvent.BossBarColor.RED;
         }, BossEvent.BossBarOverlay.NOTCHED_6);
         setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(b.drop != null ? ArmsRegistry.item(b.drop).get() : Items.GOLDEN_SWORD));
         setDropChance(EquipmentSlot.MAINHAND, 0);
@@ -115,6 +116,7 @@ public class EdolasBoss extends RoyalSoldier {
             case CONDUCTOR -> Rank.CONDUCTOR;
             case CHIEF_OF_STAFF -> Rank.CHIEF_OF_STAFF;
             case PANTHER_CAPTAIN -> Rank.PANTHER_CAPTAIN;
+            case FAIRY_HUNTER -> Rank.LEGION_HUNTER;
         };
     }
 
@@ -126,7 +128,9 @@ public class EdolasBoss extends RoyalSoldier {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        // The captains fight anyone in their arena; the Fairy Hunter (E4.1) only the Wanted and whoever strikes it.
+        if (BossRegistry.bossOf(getType()) != Boss.FAIRY_HUNTER)
+            targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
     /** Sets where it guards and its health for {@code players} challengers, then heals it full. */
@@ -163,7 +167,7 @@ public class EdolasBoss extends RoyalSoldier {
             enterPhase(level, now);
         }
         leash();
-        boolean watched = level.getNearestPlayer(getX(), getY(), getZ(), BossRules.LEASH + 16,
+        boolean watched = level.getNearestPlayer(getX(), getY(), getZ(), watchRange(),
                 e -> e instanceof ServerPlayer p && !p.isSpectator()) != null;
         lonely = watched ? 0 : lonely + 1;
         if (lonely > BossRules.GIVE_UP_TICKS) {
@@ -182,7 +186,12 @@ public class EdolasBoss extends RoyalSoldier {
         }
     }
 
-    private void leash() {
+    /** How near a player must be for the boss to keep fighting rather than give up. */
+    protected double watchRange() {
+        return BossRules.LEASH + 16;
+    }
+
+    protected void leash() {
         if (anchor == null || tickCount % 10 != 0) return;
         double d2 = distanceToSqr(Vec3.atBottomCenterOf(anchor));
         if (d2 > 4.0 * BossRules.LEASH * BossRules.LEASH) {
@@ -205,10 +214,11 @@ public class EdolasBoss extends RoyalSoldier {
             case CONDUCTOR -> launchCarts(level);
             case CHIEF_OF_STAFF -> countermand(level);
             case PANTHER_CAPTAIN -> slice(level);
+            case FAIRY_HUNTER -> {}  // FairyHunterBoss runs its own
         }
     }
 
-    private void enterPhase(ServerLevel level, int now) {
+    protected void enterPhase(ServerLevel level, int now) {
         timer = BossRules.period(boss(), now);  // a new phase opens with its mechanic
         for (ServerPlayer p : level.players())
             if (p.distanceToSqr(this) < 48 * 48)
@@ -217,6 +227,8 @@ public class EdolasBoss extends RoyalSoldier {
                     case CONDUCTOR -> "The Conductor picks up the tempo.";
                     case CHIEF_OF_STAFF -> "The Chief of Staff calls for reinforcements!";
                     case PANTHER_CAPTAIN -> "The Panther Captain's blade grows longer.";
+                    case FAIRY_HUNTER -> now == 1 ? "The Fairy Hunter's spear turns grey. Your X-Balls go quiet near it."
+                            : "The Fairy Hunter's spear blazes gold: its ultimate form!";
                 }).withStyle(ChatFormatting.GOLD), true);
         switch (boss()) {
             case CHIEF_OF_STAFF -> {

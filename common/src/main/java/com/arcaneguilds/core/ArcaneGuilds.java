@@ -67,6 +67,7 @@ public final class ArcaneGuilds {
             com.arcaneguilds.world.edolas.sky.SkyIslands.reset();
             com.arcaneguilds.world.edolas.sky.RoyalAirship.reset();
             com.arcaneguilds.world.edolas.journey.Journey.reset();
+            com.arcaneguilds.world.edolas.boss.FairyHunterBoss.reset();
             Casting.reset();
             com.arcaneguilds.magic.progress.Progression.reset();
             com.arcaneguilds.magic.progress.PersonalBests.reset();

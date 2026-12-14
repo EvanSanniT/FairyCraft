@@ -21,7 +21,9 @@ public final class BossRules {
         CITY_STREETS("the Royal City's streets"),
         E_LAND("E-Land"),
         PALACE("the Royal palace"),
-        LACRIMA_ISLE("the Lacrima Isle");
+        LACRIMA_ISLE("the Lacrima Isle"),
+        /** E4.1: no arena; the Fairy Hunter patrols the sky around Extalia and answers the most Wanted. */
+        SKY_BAND("the sky band around Extalia");
 
         public final String where;
 
@@ -34,7 +36,9 @@ public final class BossRules {
         ROSE_CAPTAIN("rose_captain", "Rose Captain", Arena.CITY_STREETS, 260, 8, 8, Kind.ROSE_SWORD),
         CONDUCTOR("conductor", "The Conductor", Arena.E_LAND, 240, 7, 6, Kind.CONDUCTORS_BATON),
         CHIEF_OF_STAFF("chief_of_staff", "Chief of Staff", Arena.PALACE, 220, 6, 10, null),
-        PANTHER_CAPTAIN("panther_captain", "Panther Captain", Arena.LACRIMA_ISLE, 320, 10, 12, Kind.SHIFTING_GREATSWORD);
+        PANTHER_CAPTAIN("panther_captain", "Panther Captain", Arena.LACRIMA_ISLE, 320, 10, 12, Kind.SHIFTING_GREATSWORD),
+        /** E4.1: the roaming boss, on a Legion. */
+        FAIRY_HUNTER("fairy_hunter_boss", "The Fairy Hunter", Arena.SKY_BAND, 360, 9, 12, Kind.TEN_FORM_SPEAR);
 
         public final String id, title;
         public final Arena arena;
@@ -92,6 +96,7 @@ public final class BossRules {
             case CONDUCTOR -> new int[]{200, 170, 140}[p];
             case CHIEF_OF_STAFF -> new int[]{240, 200, 160}[p];
             case PANTHER_CAPTAIN -> new int[]{160, 130, 100}[p];
+            case FAIRY_HUNTER -> new int[]{120, 105, 90}[p];
         };
     }
 
