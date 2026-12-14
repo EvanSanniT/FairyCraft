@@ -1289,7 +1289,36 @@ final class AutoBench {
                     slot.alive = null;
                     slot.readyAt = 0;
                     data.setDirty();
+                    // E4.2: the Dorma Anim in a hangar on Extalia, shield up, with its turrets around it.
+                    var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+                    var x = com.arcaneguilds.world.edolas.sky.SkyData.get(srv).extalia.offset(0, 0, 40);
+                    int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x.getX(), x.getZ());
+                    var at = new net.minecraft.core.BlockPos(x.getX(), y, x.getZ());
+                    var d = com.arcaneguilds.world.edolas.raid.Raid.start(lvl, at, true, new java.util.ArrayList<>());
+                    if (d != null) {
+                        d.setNoAi(true);
+                        d.raiseShield();
+                    }
+                    look(srv, at.getX() + 10.5, at.getY() + 6, at.getZ() - 13.5, at.getX() + 0.5, at.getY() + 3.5, at.getZ() + 0.5);
                 });
+                journeyStep = 70;
+                journeyWait = 0;
+            }
+            case 70 -> {
+                if (++journeyWait < 80 || !lit(mc) && journeyWait < 2400) return;
+                boolean seen = false, shielded = false;
+                int turrets = 0;
+                for (var e : mc.level.entitiesForRendering()) {
+                    if (e instanceof com.arcaneguilds.world.edolas.raid.DormaAnim d) {
+                        seen = true;
+                        shielded = d.shielded();
+                    }
+                    if (e instanceof com.arcaneguilds.world.edolas.raid.RaidTurret) turrets++;
+                }
+                journeyShot(mc, "25-dorma-anim", seen && shielded && turrets > 0, "the Dorma Anim " + (seen ? "drawn" : "missing")
+                        + (shielded ? " behind its lacrima shield" : "") + ", " + turrets + " turret(s) in the hangar");
+                var srv = mc.getSingleplayerServer();
+                srv.execute(() -> com.arcaneguilds.world.edolas.raid.Raid.stop(srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL)));
                 journeyStep = 99;
             }
             case 99 -> {

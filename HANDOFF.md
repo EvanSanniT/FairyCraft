@@ -1,4 +1,45 @@
-# HANDOFF: Edolas E4.1 The Fairy Hunter (branch `terra/edolas-e4.1-fairy-hunter`, on top of E3.8)
+# HANDOFF: Edolas E4.2 Dorma Anim raid (branch `terra/edolas-e4.2-dorma-anim`, on top of E4.1)
+
+- **Step:** E4.2 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e4.1-fairy-hunter`. Merge order: … → E3.8 → E4.1 → this.
+- **Local only:** not pushed yet.
+- **Done (code in `common/.../world/edolas/raid/`, numbers in `RaidRules`):**
+  - **Starting:** staff stand in the palace hangar and run `/edolas raid anchor`. By default the hangar is 24 blocks south of the Chief of Staff's palace spot. Then:
+    - `/edolas raid start` needs 10 raiders within 72 blocks;
+    - `/edolas raid start force` skips that;
+    - `/edolas raid stop` ends it with no rewards;
+    - `/edolas raid status` reports on it.
+    The raid sets out the boss, 4 hangar turrets and 4 Sky Skiffs with Tier III engines and 8 fuel. The skiffs are raid property (`EVENT_TAG`): break one and its engine is lost.
+  - **The Dorma Anim** (`DormaAnim`): an original lacrima war-machine on four legs, 5x6 blocks. Health is 1500 for 10 raiders, +8% per raider up to 20. Only slayer damage hurts it (`EdolasMagic.slayerHit`); anything else glances off with a message.
+  - **The other raiders' jobs:**
+    - Clear the Royal adds: 3 soldiers every 4th attack in the hangar, 9 at most.
+    - Man the turrets (`RaidTurret`): sit in one and it fires by itself. While the shield is up it fires at the shield, which needs 6+ hits and comes up every 25 s; otherwise it fires at the adds.
+    - Refuel the skiffs with the shards the nodes drop.
+  - **The hangar phase:** a stomp (jump it), a lacrima cannon beam, and the adds.
+  - **Black Sky** (below half health):
+    - It climbs 30 blocks and circles. The sky darkens through the boss bar's darken and fog flags.
+    - Every 8 s it drains 2 charges from every lacrima item each raider carries.
+    - Six **lacrima nodes** (`LacrimaNode`, entities, never blocks) float around it. Three hits break one: it gives your held item (or your emptiest one) 8 charges and drops 2 shards. Broken nodes come back after 10 s.
+  - **Rewards:** everyone who entered the arena while the raid ran gets the cosmetic **Kingslayer armour**. It's 4 pieces with 0 armour and is just for show; the art is in `tools/art/edolas/make_raid.py`. They also get the title **Kingslayer**, saved in `arcaneguilds.titles` and shown as a gold prefix through a scoreboard team (only if the player isn't already in a team).
+  - **Weekly lockout:** one claim per player per week, with weeks starting Monday 00:00 UTC (`RaidData.claimed`).
+  - **Restarts:** the boss, turrets and nodes are never saved, so a restart ends a raid in progress with no claim used. With nobody in the arena for 2 minutes the raid disbands.
+  - **Art:** the Dorma Anim and turret are hand-built cube models on one zoned atlas, with a full-bright lacrima glow layer and a hex-lattice shield swirl. Nodes draw the Lacrima Shard item large and spinning.
+- **Tests:**
+  - JUnit `RaidRulesTest` (5).
+  - GameTests `RaidTests` (4): slayer-only damage and the shield/turrets; the drain and nodes; start needs 10 unless forced, and stopping clears everything; the weekly claim, armour and title. All 275 pass.
+  - Bench shot **25-dorma-anim** (NeoForge PASS).
+- **Not done / next:**
+  - Unplayed with 10–20 people; the tuning (HP, shield hits, drain) needs a real run (E4 exit gate).
+  - No hangar build: the arena is wherever staff anchor it.
+  - Turrets fire on their own rather than being aimed.
+  - Fabric bench not re-run for shot 25.
+  - Next is E4.3, the launch event.
+- **Decisions for Evan:**
+  - Whether players (not just staff) may start the raid.
+  - Whether the title should use LuckPerms prefixes instead of a scoreboard team.
+
+---
+
+# Earlier: Edolas E4.1 The Fairy Hunter (branch `terra/edolas-e4.1-fairy-hunter`, on top of E3.8)
 
 - **Step:** E4.1 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e3.8-journey` (described below). Merge order: … → E3.7 → E3.8 → this.
 - **Local only:** not pushed yet.

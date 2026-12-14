@@ -37,7 +37,7 @@ public final class RaidRenderers {
     static final RenderType GLOW = RenderType.eyes(tex("dorma_anim_glow"));
     static final ResourceLocation SHIELD = tex("dorma_anim_shield");
     /** Model units to blocks: the model is drawn this many times its size. */
-    static final float SCALE = 2.6F;
+    static final float SCALE = 3.4F;
 
     public static void register() {
         EntityRendererRegistry.register(RaidRegistry.DORMA_ANIM, Dorma::new);
