@@ -22,7 +22,7 @@ K = {
  'bind':    ('single_target', 'strike', {'type': 'arcaneguilds:bind', 'duration_ticks': 30, 'interval_ticks': 15, 'width': 0.7, 'pin': True, 'reset_immunity': True}, 'arcaneguilds:card_lovers', 6, 11, 40, 4, 18, 0, 1),
  'rain':    ('aoe', 'rain', {'type': 'arcaneguilds:rain', 'waves': 3, 'wave_interval_ticks': 4, 'reset_immunity': True, 'fx_height': 7}, 'arcaneguilds:maguilty_rays', 8, 12, 40, 11, 16, 3.0, 5),
  'wall':    ('defensive', 'wall', {'type': 'arcaneguilds:wall', 'kind': 'rock_wall', 'hits': 0}, 'arcaneguilds:wool_wall', 16, 9, 60, 0, 0, 1.6, 1),
- 'shield':  ('defensive', 'shield', {'type': 'arcaneguilds:shield', 'hits': 1}, 'arcaneguilds:dark_ecriture_reflection', 12, 9, 60, 0, 0, 1.6, 1),
+ 'shield':  ('defensive', 'shield', {'type': 'arcaneguilds:shield', 'hits': 1}, 'arcaneguilds:dark_ecriture_reflection', 16, 9, 60, 0, 0, 1.6, 1),
  'aura':    ('defensive', 'armor', {'type': 'arcaneguilds:aura', 'duration_ticks': 80}, 'arcaneguilds:storm_mail', 5, 8, 120, 0, 0, 0, 0),
 }
 
@@ -31,7 +31,7 @@ def spell(key, title, school, item, rarity, kind, tint, element, dtype='magic', 
     beh = dict(beh); beh.update(extra or {}); beh['form_only'] = True; beh['item'] = True
     t = tweak or {}
     d = collections.OrderedDict()
-    d['title'] = title; d['school'] = 'arcaneguilds:' + school; d['slot'] = 1; d['role'] = role; d['shape'] = shape
+    d['title'] = title; d['school'] = 'arcaneguilds:' + school; SLOTS['arcaneguilds:' + item] += 1; d['slot'] = SLOTS['arcaneguilds:' + item]; d['role'] = role; d['shape'] = shape
     d['cast'] = {'type': 'charge' if kind in ('wall', 'shield') else 'instant', 'windup_ticks': t.get('windup', windup)}
     d['cost'] = t.get('cost', cost); d['cooldown_ticks'] = t.get('cd', cd)
     d['damage'] = round(t.get('dmg', dmg) * RAR[rarity]) if dmg else 0
@@ -48,6 +48,8 @@ def spell(key, title, school, item, rarity, kind, tint, element, dtype='magic', 
     return 'arcaneguilds:' + key
 
 ITEMS = collections.defaultdict(list)
+# Slot = the spell's place in its item's kit (sort order in ItemKits.spells): spells already on main keep theirs.
+SLOTS = collections.Counter(json.load(open(os.path.join(MOVES, f))).get('form', '') for f in os.listdir(MOVES))
 LOOKS = collections.OrderedDict()
 def item(school, iid, title, rarity, source, icon, kind=None, spells=(), signature=None):
     e = collections.OrderedDict(); e['id'] = 'arcaneguilds:' + iid; e['title'] = title; e['rarity'] = rarity; e['source'] = source; e['icon'] = icon

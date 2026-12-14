@@ -1,7 +1,7 @@
 {
   "title": "Card Magic: Tidal Pull",
   "school": "arcaneguilds:card_magic",
-  "slot": 1,
+  "slot": 3,
   "role": "aoe",
   "shape": "burst",
   "cast": {

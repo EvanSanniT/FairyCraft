@@ -1,7 +1,7 @@
 {
   "title": "Armadura Fairy: Fairy Shield",
   "school": "arcaneguilds:sword_magic",
-  "slot": 1,
+  "slot": 4,
   "role": "defensive",
   "shape": "armor",
   "cast": {

@@ -1,12 +1,12 @@
 {
   "title": "Nakagami: Robe Guard",
   "school": "arcaneguilds:sword_magic",
-  "slot": 1,
+  "slot": 4,
   "role": "defensive",
   "shape": "shield",
   "cast": {
     "type": "charge",
-    "windup_ticks": 12
+    "windup_ticks": 16
   },
   "cost": 9,
   "cooldown_ticks": 60,

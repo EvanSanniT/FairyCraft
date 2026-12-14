@@ -1,7 +1,7 @@
 {
   "title": "Venom Spray",
   "school": "arcaneguilds:guns_magic",
-  "slot": 1,
+  "slot": 2,
   "role": "aoe",
   "shape": "bolt",
   "cast": {

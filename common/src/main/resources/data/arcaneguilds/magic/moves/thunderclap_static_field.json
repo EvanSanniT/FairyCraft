@@ -1,7 +1,7 @@
 {
   "title": "Static Field",
   "school": "arcaneguilds:guns_magic",
-  "slot": 1,
+  "slot": 3,
   "role": "aoe",
   "shape": "burst",
   "cast": {

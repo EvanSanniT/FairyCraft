@@ -1,7 +1,7 @@
 {
   "title": "Card Magic: Royal Flush",
   "school": "arcaneguilds:card_magic",
-  "slot": 1,
+  "slot": 4,
   "role": "single_target",
   "shape": "lane",
   "cast": {
