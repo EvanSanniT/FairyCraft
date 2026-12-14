@@ -68,6 +68,7 @@ public final class LacrimaMachineBlock extends Block {
             }
             case CHARGING -> {
                 if (!Charges.charged(held)) return hint(player, "Hold something that runs on lacrima.");
+                if (Charges.dead(held)) return hint(player, "The lacrima is gone from the world. Nothing will charge it now.");
                 int need = Charges.shardsToFill(held);
                 if (need == 0) return hint(player, "It's already full.");
                 int used = take(player, EdolasRegistry.LACRIMA_SHARD.get(), need);

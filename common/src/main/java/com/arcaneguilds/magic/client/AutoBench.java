@@ -1328,7 +1328,49 @@ final class AutoBench {
                     var bosses = com.arcaneguilds.world.edolas.boss.BossData.get(srv);
                     for (var b : com.arcaneguilds.world.edolas.boss.BossRules.Boss.values()) bosses.slot(b).readyAt = 0;
                     bosses.setDirty();
+                    // E4.4: the finale, run for real on the bench world (it's thrown away afterwards).
+                    var fin = com.arcaneguilds.world.edolas.finale.FinaleData.get(srv);
+                    var spawn = srv.overworld().getSharedSpawnPos().offset(160, 0, 160);
+                    fin.village = spawn;
+                    fin.setDirty();
+                    var why = new java.util.ArrayList<String>();
+                    if (!com.arcaneguilds.world.edolas.finale.Finale.start(srv, null, why)) log("finale would not start: " + why);
+                    var e = com.arcaneguilds.world.edolas.sky.SkyData.get(srv).extalia;
+                    look(srv, e.getX() + 150, e.getY() + 50, e.getZ() - 150, e.getX(), e.getY(), e.getZ());
                 });
+                journeyStep = 71;
+                journeyWait = 0;
+            }
+            case 71 -> {
+                ++journeyWait;
+                if (com.arcaneguilds.world.edolas.finale.Finale.running() && journeyWait < 20 * 600) return;
+                var srv = mc.getSingleplayerServer();
+                srv.execute(() -> {
+                    var e = com.arcaneguilds.world.edolas.sky.SkyData.get(srv).extalia;
+                    look(srv, e.getX() + 40, e.getY() + 22, e.getZ() - 52, e.getX() + 5, e.getY() + 4, e.getZ() - 5);
+                });
+                log("finale ran in " + journeyWait + " ticks");
+                journeyStep = 72;
+                journeyWait = 0;
+            }
+            case 72 -> {
+                if (++journeyWait < 100 || !lit(mc) && journeyWait < 2400) return;
+                var srv = mc.getSingleplayerServer();
+                boolean done = com.arcaneguilds.world.edolas.finale.FinaleData.get(srv).done && com.arcaneguilds.world.edolas.lacrima.Charges.over();
+                journeyShot(mc, "26-extalia-ruins", done, done ? "Reverse Anima done: Extalia in ruins" : "the finale never finished");
+                srv.execute(() -> {
+                    var v = com.arcaneguilds.world.edolas.finale.FinaleData.get(srv).village;
+                    look(srv.overworld(), v.getX() + 18.5, v.getY() + 12, v.getZ() - 20.5, v.getX() + 0.5, v.getY() + 1, v.getZ() + 0.5);
+                });
+                journeyStep = 73;
+                journeyWait = 0;
+            }
+            case 73 -> {
+                if (++journeyWait < 100 || !lit(mc) && journeyWait < 2400) return;
+                int settlers = 0;
+                for (var e : mc.level.entitiesForRendering())
+                    if (e instanceof com.arcaneguilds.world.edolas.mobs.ExceedCitizen) settlers++;
+                journeyShot(mc, "27-exceed-village", settlers > 0, "the Exceed Village with " + settlers + " Exceed");
                 journeyStep = 99;
             }
             case 99 -> {
@@ -1384,7 +1426,11 @@ final class AutoBench {
 
     /** Puts the bench player, flying, at (x, y, z) looking at (tx, ty, tz) in Edolas. */
     private static void look(net.minecraft.server.MinecraftServer srv, double x, double y, double z, double tx, double ty, double tz) {
-        var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+        look(srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL), x, y, z, tx, ty, tz);
+    }
+
+    private static void look(net.minecraft.server.level.ServerLevel lvl, double x, double y, double z, double tx, double ty, double tz) {
+        var srv = lvl.getServer();
         var sp = srv.getPlayerList().getPlayers().get(0);
         double dx = tx - x, dy = ty - y, dz = tz - z;
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));

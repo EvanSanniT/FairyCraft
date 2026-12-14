@@ -23,6 +23,13 @@ public final class XBallItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (com.arcaneguilds.world.edolas.lacrima.Charges.dead(stack)) {  // E4.4
+            if (!level.isClientSide) {
+                com.arcaneguilds.world.edolas.lacrima.Charges.drain(stack);
+                player.displayClientMessage(Component.literal("It's only a glass bead now. The magic in it is gone."), true);
+            }
+            return InteractionResultHolder.fail(stack);
+        }
         if (EdolasMagic.hasXBall(player)) {
             if (!level.isClientSide) player.displayClientMessage(Component.literal(EdolasMagic.ALREADY_ACTIVE), true);
             return InteractionResultHolder.fail(stack);

@@ -1,4 +1,34 @@
-# HANDOFF: Edolas E4.3 Launch event: the Anima Rift (branch `server/edolas-e4.3-anima-rift`, on top of E4.2)
+# HANDOFF: Edolas E4.4 Finale: Reverse Anima (branch `server/edolas-e4.4-finale`, on top of E4.3)
+
+- **Step:** E4.4 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `server/edolas-e4.3-anima-rift`. Merge order: … → E4.2 → E4.3 → this.
+- **Local only:** not pushed yet.
+- **Done (code in `common/.../world/edolas/finale/`, numbers in `FinaleRules`):**
+  - **Trigger:** the Magic Reserves at 5% tell everyone it's about a day away; at 0% staff are told it's ready. Or staff pick a date with `/edolas finale schedule <hours>` (everyone is told a day before; `unschedule` hands it back to the reserves). It never runs by itself.
+  - **Staff commands:**
+    - `/edolas finale status`.
+    - `village [clear]`: stand in the Overworld spot where the Exceed should settle.
+    - `dryrun`: lists what will change; changes nothing.
+    - `run`, then `run confirm` within 60 s from the same person, with a backup reminder.
+    - `settle`: build the village afterwards if no spot was set in time.
+  - **The world script** (staff-run, so it's allowed to change terrain; worked a few columns a tick: 24 while isles fall, 64 for the ruin; about two minutes in all):
+    - The Lacrima Isle and the farm isle are cleared from the sky. They leave craters on the land below, with rubble, and dark dead-crystal (tinted glass) under the Lacrima Isle.
+    - Extalia is ruined where it floats: all glass goes; bricks crack, moss over or fall out; timber, cloth and leaves are partly lost; grass turns coarse; some scorch. Anything with a block entity (chests, signs and so on) is never touched. The rolls are seeded by position, so a rerun from a backup gives the same ruin.
+    - The Exceed leave Edolas (loaded ones at once, the rest as they load). An Exceed Village of 6 round huts around a plaza and well is built at the staff spot in the Overworld, and 8–16 Exceed settle there (persistent, tagged `arcaneguilds_exceed_settler`).
+    - The running raid is stopped and the Royal airship is grounded.
+  - **Drained relics:** every charged item, X-Ball and lacrima engine keeps its name and gains a "Drained relic" line under it. Charges won't spend, Charging Stations refuse it, X-Balls can't be swallowed, vehicles lose their fuel and can't refuel. Online players' inventories and ender chests are drained every 5 s; anything else drains when it's used (`Charges.over()`, loaded from `FinaleData` on the first tick).
+  - **Undo / next season:** written up in `server/README.md` ("The Edolas finale"). The only full undo is the backup taken before the run.
+- **Tests:**
+  - JUnit `FinaleRulesTest` (5).
+  - GameTest `FinaleTests` (4): a drained relic won't spend, charge or be swallowed; ruin cracks bricks, takes glass and keeps chests; a hut builds and Exceed settle and stay; a dry run changes nothing. The full run is never started in GameTests, because it would drain every other test's items. All 280 pass.
+  - Bench shots 26-extalia-ruins and 27-exceed-village run the real finale at the end of the bench.
+- **Not done / next:**
+  - `/warp edolas`, as the owner asked.
+  - The Fabric bench hasn't been re-run since the E4.2 looks change.
+  - Weapon names (see E4.3 below).
+
+---
+
+# Earlier: Edolas E4.3 Launch event: the Anima Rift (branch `server/edolas-e4.3-anima-rift`, on top of E4.2)
 
 - **Step:** E4.3 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e4.2-dorma-anim`. Merge order: … → E4.1 → E4.2 → this.
 - **Local only:** not pushed yet.

@@ -64,6 +64,7 @@ public final class EdolasSpawn {
                 .then(com.arcaneguilds.world.edolas.boss.Bosses.command())
                 .then(com.arcaneguilds.world.edolas.raid.Raid.command())
                 .then(com.arcaneguilds.world.edolas.rift.AnimaRift.command())
+                .then(com.arcaneguilds.world.edolas.finale.Finale.command())
                 .then(com.arcaneguilds.world.edolas.journey.Journey.command())
                 .then(Commands.literal("reserves")
                         .executes(c -> {

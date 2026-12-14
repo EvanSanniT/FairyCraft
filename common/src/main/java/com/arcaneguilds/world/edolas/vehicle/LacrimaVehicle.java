@@ -148,7 +148,10 @@ public class LacrimaVehicle extends Entity {
         spin += (float) (moved * (speed < 0 ? -1 : 1) * 2.4);
         if (level().isClientSide) clientEffects(moved);
         checkInsideBlocks();
-        if (!level().isClientSide) serverTick();
+        if (!level().isClientSide) {
+            if (com.arcaneguilds.world.edolas.lacrima.Charges.over() && fuel > 0) setFuel(0);  // E4.4: the finale drained it
+            serverTick();
+        }
     }
 
     /**
@@ -367,6 +370,7 @@ public class LacrimaVehicle extends Entity {
     }
 
     public boolean refuel(Player player, ItemStack held) {
+        if (com.arcaneguilds.world.edolas.lacrima.Charges.over()) return say(player, "The shards are dead stone now. Nothing will burn.");
         int used = FuelMath.shardsToFill(fuel, frame.tank, held.getCount());
         if (used == 0) return say(player, "The tank is full.");
         setFuel(fuel + used);

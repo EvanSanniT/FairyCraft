@@ -181,6 +181,16 @@ public final class RoyalAirship {
         if (!data.built) return;
         ServerLevel level = server.getLevel(Edolas.LEVEL);
         if (level == null) return;
+        if (com.arcaneguilds.world.edolas.lacrima.Charges.over()) {  // E4.4: no lacrima, no fleet
+            var grounded = data.ship == null ? null : current(server);
+            if (grounded != null) land(server, grounded, null);
+            if (data.ship != null) {
+                data.ship = null;
+                data.leg = 0;
+                data.setDirty();
+            }
+            return;
+        }
         long now = level.getGameTime();
         if (server.getTickCount() % 200 == 0)
             for (var v : level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(LacrimaVehicle.class),

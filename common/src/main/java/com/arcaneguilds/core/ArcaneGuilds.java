@@ -71,6 +71,7 @@ public final class ArcaneGuilds {
             com.arcaneguilds.world.edolas.boss.FairyHunterBoss.reset();
             com.arcaneguilds.world.edolas.raid.Raid.reset();
             com.arcaneguilds.world.edolas.rift.AnimaRift.reset();
+            com.arcaneguilds.world.edolas.finale.Finale.reset();
             Casting.reset();
             com.arcaneguilds.magic.progress.Progression.reset();
             com.arcaneguilds.magic.progress.PersonalBests.reset();
@@ -147,6 +148,7 @@ public final class ArcaneGuilds {
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.boss.Bosses::tick);  // E3.7
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.raid.Raid::tick);  // E4.2
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.rift.AnimaRift::tick);  // E4.3
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.finale.Finale::tick);  // E4.4
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.journey.Journey::tick);  // E3.8
         LifecycleEvent.SERVER_STARTED.register(com.arcaneguilds.world.edolas.counterpart.CounterpartQuest::loadTraits);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.hall.GuildHall::playerTick);

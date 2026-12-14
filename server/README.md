@@ -47,6 +47,22 @@ Nightly at 04:00 (`crontab -e`):
 
 **Restore:** stop the server, move the broken `world` folder aside, unzip a backup in the server folder (`unzip backups/world-<time>.zip`), and start again. Guilds, Jewel, schools and the Bellwake port all live inside `world/`.
 
+## The Edolas finale
+
+The finale (Reverse Anima) changes the world for good, so it only runs when staff run it:
+
+1. When the Magic Reserves fall to 5%, everyone is told it's about a day away; at 0% staff are told it's ready. To pick a date instead, `/edolas finale schedule <hours>` (everyone hears a day before; `unschedule` hands it back to the reserves).
+2. Stand where the Exceed Village should go, in the Overworld and clear of the hub, with about 40×40 blocks of open ground, and run `/edolas finale village`.
+3. `/edolas finale dryrun` lists what will change and anything in the way. It changes nothing.
+4. Run `./backup.sh`.
+5. `/edolas finale run`, then `/edolas finale run confirm` within 60 seconds. It takes a minute or two: the Lacrima Isle and the farm isle fall and leave craters below; Extalia is ruined where it floats (chests and other containers are left alone); the Exceed move to the village; every lacrima item, X-Ball and engine becomes a drained relic that keeps its name and does nothing. Vehicles lose their fuel and the Royal airship is grounded. `/edolas finale status` shows how far it's got.
+
+If no village spot was set, set one afterwards and run `/edolas finale settle`.
+
+**Undoing it:** stop the server and restore the backup from step 4 (see Restore above). That's the only full undo. Restoring just `world/dimensions/arcaneguilds/edolas/` and deleting `world/data/arcaneguilds_edolas_finale.dat` brings Edolas's sky back, but items already drained stay drained and the village stays in the Overworld.
+
+**Next season:** to open a fresh Edolas, stop the server, back up, delete `world/dimensions/arcaneguilds/edolas/` and the `arcaneguilds_edolas_*.dat` files in `world/data/`, start the server, and run `/edolas sky build`. Drained relics stay as keepsakes.
+
 ## Updating to a new FairyCraft version
 
 1. Tell players, then stop the server and run `./backup.sh`.

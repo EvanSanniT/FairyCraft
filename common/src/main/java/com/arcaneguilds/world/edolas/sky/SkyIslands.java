@@ -56,9 +56,9 @@ public final class SkyIslands {
 
     private SkyIslands() {}
 
-    enum Kind { EXTALIA, LACRIMA, FARM }
+    public enum Kind { EXTALIA, LACRIMA, FARM }
 
-    record Isle(Kind kind, BlockPos centre, SkyShape shape) {}
+    public record Isle(Kind kind, BlockPos centre, SkyShape shape) {}
 
     /** A build in progress: carve each isle column by column, then place the buildings. */
     static final class Job {
@@ -109,7 +109,7 @@ public final class SkyIslands {
 
     // ---- meta ----
 
-    static @Nullable JsonObject meta(MinecraftServer server) {
+    public static @Nullable JsonObject meta(MinecraftServer server) {
         var id = ResourceLocation.fromNamespaceAndPath("arcaneguilds", "edolas/sky.json");
         try (var in = server.getResourceManager().open(id); var reader = new InputStreamReader(in)) {
             return JsonParser.parseReader(reader).getAsJsonObject();
@@ -129,7 +129,7 @@ public final class SkyIslands {
     }
 
     /** The isles in build order, for an Extalia centred (on its top surface) at {@code centre}. */
-    static List<Isle> isles(JsonObject meta, BlockPos centre) {
+    public static List<Isle> isles(JsonObject meta, BlockPos centre) {
         var e = meta.getAsJsonObject("extalia");
         long seed = e.get("seed").getAsLong();
         var out = new ArrayList<Isle>();
