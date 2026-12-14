@@ -93,6 +93,8 @@ public class SkyTests {
             data.crystal = crystal;
             data.archive = archive;
             data.setStage(p.getUUID(), ExileRules.NEW);
+            // The mock player was walked to the far spots: take it out so it can't stand in a later test's way.
+            level.getServer().getPlayerList().remove(p);
         }
         h.succeed();
     }
