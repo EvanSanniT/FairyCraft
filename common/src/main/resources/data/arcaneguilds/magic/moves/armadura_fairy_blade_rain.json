@@ -1,0 +1,38 @@
+{
+  "title": "Armadura Fairy: Fairy Blade Rain",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 1,
+  "role": "aoe",
+  "shape": "rain",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 16,
+  "cooldown_ticks": 100,
+  "damage": 16,
+  "range": 16,
+  "radius": 4.0,
+  "max_targets": 8,
+  "form": "arcaneguilds:armor_armadura_fairy",
+  "behavior": {
+    "type": "arcaneguilds:rain",
+    "waves": 5,
+    "wave_interval_ticks": 4,
+    "reset_immunity": true,
+    "fx_height": 7,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:armadura_fairy_blade_rain",
+    "seal": "sword_magic",
+    "tint": "#FFD0E8"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": false
+  }
+}

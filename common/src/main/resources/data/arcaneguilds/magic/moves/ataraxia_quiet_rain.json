@@ -1,0 +1,38 @@
+{
+  "title": "Ataraxia: Quiet Rain",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 1,
+  "role": "aoe",
+  "shape": "rain",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 12,
+  "cooldown_ticks": 40,
+  "damage": 12,
+  "range": 16,
+  "radius": 3.0,
+  "max_targets": 5,
+  "form": "arcaneguilds:armor_ataraxia",
+  "behavior": {
+    "type": "arcaneguilds:rain",
+    "waves": 3,
+    "wave_interval_ticks": 4,
+    "reset_immunity": true,
+    "fx_height": 7,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:maguilty_rays",
+    "seal": "sword_magic",
+    "tint": "#A0D8E8"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": false
+  }
+}

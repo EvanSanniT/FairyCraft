@@ -797,6 +797,34 @@ final class FxPresets {
                     return true;
                 });
         registerStep215();
+        registerStep39();
+    }
+
+    /** Step 3.9a: the Legendary items' signature looks (Step39Shapes). */
+    private static void registerStep39() {
+        lane("arcaneguilds:nakagami_starlight", Materials.SENSORY_RAY, Mark.SLASH, Pose.SWORD_SLASH, 0xE8E0FF, 2.4,
+                (m, t, d, u, z, rgb) -> com.arcaneguilds.magic.client.fx.Step39Shapes.nakagamiStarlight(m.canvas(),
+                        LedgerEffects.frame(m, 0, 0, 0), z, u * t.duration(), rgb, LedgerEffects.low()));
+        lane("arcaneguilds:royal_judgement", Materials.GUN, Mark.SCORCH, Pose.PALM_THRUST, 0xFFE070, .6,
+                (m, t, d, u, z, rgb) -> com.arcaneguilds.magic.client.fx.Step39Shapes.royalJudgement(m.canvas(),
+                        LedgerEffects.frame(m, 0, 0, 0), z, u * t.duration(), rgb, LedgerEffects.low()));
+        burst("arcaneguilds:world_deal", Materials.CARD, Mark.STAR, Pose.OVERHEAD, 0xFFF0C0,
+                (m, t, d, u, tell, rgb) -> com.arcaneguilds.magic.client.fx.Step39Shapes.worldDeal(m.canvas(),
+                        LedgerEffects.frame(m, 0, -.25, 0), Math.max(2, t.size()), tell, u * t.duration(), t.duration(),
+                        rgb, LedgerEffects.low()));
+        reg("arcaneguilds:armadura_fairy_blade_rain", Materials.STEEL, Mark.SLASH, Pose.OVERHEAD)
+                .targetGroundSeal().strikeOriginZ().aimTellAtB().duration(30).impactOffset(8)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) ->
+                        com.arcaneguilds.magic.client.fx.Step39Shapes.fairyBladeRain(m.canvas(),
+                                LedgerEffects.frame(m, 0, 0, 0), Math.max(2, t.size()), tell ? 0 : u * t.duration(),
+                                t.duration(), tint(d, t, u, 0xFFD0E8), lowFx))
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    com.arcaneguilds.magic.client.fx.Step39Shapes.fairyBladeRain(canvas, LedgerEffects.frame(
+                            LedgerEffects.basis(canvas, feet.add(0, 0, 5).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            4.0, elapsed, duration, d == null ? 0xFFD0E8 : d.fx().resolvedTint(elapsed, 0xFFD0E8),
+                            LedgerEffects.low());
+                    return true;
+                });
     }
 
     /** The move's JSON tint at this moment of the effect (rainbow tints cycle). */

@@ -1,0 +1,36 @@
+{
+  "title": "Last Bullet",
+  "school": "arcaneguilds:guns_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 14,
+  "cooldown_ticks": 80,
+  "damage": 22,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:gun_royal_fiore",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.6,
+    "width": 0.35,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:homing_shot",
+    "seal": "guns_magic",
+    "tint": "#FFF0C0"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "title": "Card Magic: Sunflare",
+  "school": "arcaneguilds:card_magic",
+  "slot": 1,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 9,
+  "range": 0,
+  "radius": 4.0,
+  "max_targets": 8,
+  "form": "arcaneguilds:card_the_sun",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 4.0,
+    "knockback": 0.3,
+    "vertical_push": 0.1,
+    "duration_ticks": 14,
+    "effects": "blindness:40:0",
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:lion_brilliance",
+    "seal": "card_magic",
+    "tint": "#FFE890"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "character": "Cana Alberona",
+    "canon": false
+  }
+}

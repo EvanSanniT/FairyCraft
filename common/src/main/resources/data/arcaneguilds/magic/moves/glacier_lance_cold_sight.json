@@ -1,0 +1,42 @@
+{
+  "title": "Cold Sight",
+  "school": "arcaneguilds:guns_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 15,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:gun_glacier_lance",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.2,
+    "width": 0.35,
+    "homing": true,
+    "require_target": true,
+    "max_homing_ticks": 14,
+    "per_tick_fx": true,
+    "slow_ticks": 40,
+    "slow_amp": 2,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:target_lock",
+    "seal": "guns_magic",
+    "tint": "#C8F0FF"
+  },
+  "element": "ice",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

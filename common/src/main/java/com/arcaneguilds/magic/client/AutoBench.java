@@ -353,6 +353,16 @@ final class AutoBench {
                 LookBench.catalog(root.resolve("moves-other-lost-low"), otherLost);
             }));
         }
+        // Step 3.9a: the Legendary items' signature looks.
+        if ("1".equals(System.getenv("FC_BENCH_ITEMS_REVIEW"))) {
+            Predicate<MoveDef> signatures = move -> switch (move.id()) {
+                case "arcaneguilds:nakagami_starlight", "arcaneguilds:armadura_fairy_blade_rain",
+                        "arcaneguilds:royal_judgement", "arcaneguilds:card_world_deal" -> true;
+                default -> false;
+            };
+            jobs.add(new Job("items-signatures", "lane", () -> LookBench.catalog(root.resolve("items-signatures"), signatures)));
+            jobs.add(new Job("items-signatures-side", "side", () -> LookBench.catalog(root.resolve("items-signatures-side"), signatures)));
+        }
         // Last, because it clears the dummies so all five casters stand in one clear row.
         jobs.add(new Job("poses", "poses", () -> {
             server(Minecraft.getInstance(), "kill @e[type=minecraft:armor_stand]");

@@ -1,0 +1,38 @@
+{
+  "title": "Card Magic: World Deal",
+  "school": "arcaneguilds:card_magic",
+  "slot": 1,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 12
+  },
+  "cost": 16,
+  "cooldown_ticks": 100,
+  "damage": 20,
+  "range": 0,
+  "radius": 6.0,
+  "max_targets": 10,
+  "form": "arcaneguilds:card_the_world",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 6.0,
+    "knockback": 0.3,
+    "vertical_push": 0.1,
+    "duration_ticks": 14,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:world_deal",
+    "seal": "card_magic",
+    "tint": "#FFF0C0"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "character": "Cana Alberona",
+    "canon": false
+  }
+}

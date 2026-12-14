@@ -1,0 +1,36 @@
+{
+  "title": "Lightning Empress: Spear Volley",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 1,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 13,
+  "range": 14,
+  "radius": 3.5,
+  "max_targets": 6,
+  "form": "arcaneguilds:armor_lightning_empress",
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 24,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:card_summon_lightning",
+    "seal": "sword_magic",
+    "tint": "#F5D76E"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": false
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "title": "Regal Pierce",
+  "school": "arcaneguilds:guns_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 16,
+  "range": 24,
+  "radius": 0.5,
+  "max_targets": 3,
+  "form": "arcaneguilds:gun_royal_fiore",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.5,
+    "pierce": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:rifle_pierce_shot",
+    "seal": "guns_magic",
+    "tint": "#FFE8A0"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

@@ -30,7 +30,11 @@
       "rarity": "rare",
       "source": "Bisca's long-range rifle",
       "icon": "arcaneguilds:bisca_focus",
-      "weapon": { "kind": "rifle", "art": "", "signature": "" }
+      "weapon": {
+        "kind": "rifle",
+        "art": "",
+        "signature": ""
+      }
     },
     {
       "id": "arcaneguilds:gun_alzack_revolvers",
@@ -38,7 +42,119 @@
       "rarity": "uncommon",
       "source": "Alzack's twin revolvers",
       "icon": "arcaneguilds:alzack_focus",
-      "weapon": { "kind": "pistol", "art": "", "signature": "" }
+      "weapon": {
+        "kind": "pistol",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:gun_twin_hunter",
+      "title": "Twin Hunter Pistols",
+      "rarity": "rare",
+      "source": "A gunslinger's matched pair",
+      "icon": "arcaneguilds:alzack_focus",
+      "weapon": {
+        "kind": "pistol",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:gun_ember_carbine",
+      "title": "Ember Carbine",
+      "rarity": "rare",
+      "source": "A rifle that fires hot rounds",
+      "icon": "arcaneguilds:bisca_focus",
+      "weapon": {
+        "kind": "rifle",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:gun_frost_repeater",
+      "title": "Frost Repeater",
+      "rarity": "rare",
+      "source": "A pistol loaded with ice",
+      "icon": "arcaneguilds:alzack_focus",
+      "weapon": {
+        "kind": "pistol",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:gun_storm_musket",
+      "title": "Storm Musket",
+      "rarity": "rare",
+      "source": "A heavy rifle full of thunder",
+      "icon": "arcaneguilds:bisca_focus",
+      "weapon": {
+        "kind": "rifle",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:gun_starfall_rifle",
+      "title": "Starfall Rifle",
+      "rarity": "epic",
+      "source": "A long rifle that calls down stars",
+      "icon": "arcaneguilds:bisca_focus",
+      "weapon": {
+        "kind": "rifle",
+        "art": "arcaneguilds:weapon_charged_shot",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:gun_twin_vipers",
+      "title": "Twin Vipers",
+      "rarity": "epic",
+      "source": "Two poisoned revolvers",
+      "icon": "arcaneguilds:alzack_focus",
+      "weapon": {
+        "kind": "pistol",
+        "art": "arcaneguilds:weapon_fan_shot",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:gun_thunderclap",
+      "title": "Thunderclap Revolver",
+      "rarity": "epic",
+      "source": "A revolver that roars like thunder",
+      "icon": "arcaneguilds:alzack_focus",
+      "weapon": {
+        "kind": "pistol",
+        "art": "arcaneguilds:weapon_fan_shot",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:gun_glacier_lance",
+      "title": "Glacier Lance Rifle",
+      "rarity": "epic",
+      "source": "A rifle that fires spears of ice",
+      "icon": "arcaneguilds:bisca_focus",
+      "weapon": {
+        "kind": "rifle",
+        "art": "arcaneguilds:weapon_charged_shot",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:gun_royal_fiore",
+      "title": "Royal Fiore Rifle",
+      "rarity": "legendary",
+      "source": "A royal rifle of Fiore",
+      "icon": "arcaneguilds:bisca_focus",
+      "weapon": {
+        "kind": "rifle",
+        "art": "arcaneguilds:weapon_charged_shot",
+        "signature": "arcaneguilds:royal_judgement"
+      }
     }
   ]
 }

@@ -1,0 +1,37 @@
+{
+  "title": "Card Magic: Tide Deal",
+  "school": "arcaneguilds:card_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 12,
+  "cooldown_ticks": 40,
+  "damage": 16,
+  "range": 18,
+  "radius": 0.8,
+  "max_targets": 3,
+  "form": "arcaneguilds:card_fountain",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.8,
+    "pierce": true,
+    "knockback": 0.5,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:card_storm",
+    "seal": "card_magic",
+    "tint": "#4AA0E0"
+  },
+  "element": "water",
+  "damage_type": "magic",
+  "source": {
+    "character": "Cana Alberona",
+    "canon": false
+  }
+}

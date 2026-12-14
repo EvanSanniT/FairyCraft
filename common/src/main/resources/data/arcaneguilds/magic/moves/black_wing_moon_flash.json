@@ -1,28 +1,36 @@
 {
-  "title": "Black Wing: Moon Flash",
+  "title": "Moon Flash",
   "school": "arcaneguilds:sword_magic",
   "slot": 1,
   "role": "single_target",
   "shape": "strike",
   "cast": {
     "type": "instant",
-    "windup_ticks": 4
+    "windup_ticks": 6
   },
-  "cost": 9,
-  "cooldown_ticks": 30,
+  "cost": 11,
+  "cooldown_ticks": 40,
   "damage": 14,
-  "range": 10,
+  "range": 12,
   "radius": 0,
   "max_targets": 1,
-  "requires_item": "arcaneguilds:heavens_wheel_blade",
-  "behavior": { "long_cooldown": true, "type": "arcaneguilds:dash", "width": 0.6, "stop_offset": 1.3 },
-  "fx": {
-    "preset": "arcaneguilds:moon_flash",
-    "seal": "sword_magic"
+  "form": "arcaneguilds:armor_black_wing",
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.3,
+    "form_only": true,
+    "item": true
   },
-  "element": "physical",
-  "damage_type": "magic",
+  "fx": {
+    "preset": "arcaneguilds:regulus_impact",
+    "seal": "sword_magic",
+    "tint": "#3B2E52"
+  },
+  "element": "dark",
+  "damage_type": "physical",
   "source": {
-    "character": "Erza Scarlet"
+    "character": "Erza Scarlet",
+    "canon": true
   }
 }

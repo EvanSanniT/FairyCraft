@@ -1,0 +1,41 @@
+{
+  "title": "Morning Star: Twin Glow",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 1,
+  "role": "aoe",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 12,
+  "cooldown_ticks": 40,
+  "damage": 10,
+  "range": 16,
+  "radius": 0,
+  "max_targets": 2,
+  "form": "arcaneguilds:armor_morning_star",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "count": 2,
+    "spread_rad": 0.12,
+    "speed": 2.8,
+    "width": 0.35,
+    "duration_ticks": 12,
+    "max_hits_per_target": 2,
+    "reset_immunity": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:heavens_wheel_sword_storm",
+    "seal": "sword_magic",
+    "tint": "#FFF2B0"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": false
+  }
+}

@@ -335,6 +335,7 @@ public final class Step33Shapes {
     }
 
     private static final int[] WHITE_LIGHT = {0x8E8AC4, 0xBAB6E6, 0xDAD8FA, 0xEFEEFF, 0xFAF9FF, 0xFFFFFF};
+    private static final int[] FAIRY_PINK = {0xB0508A, 0xD06AA8, 0xE88AC4, 0xF8B0DA, 0xFFD8EE, 0xFFFFFF};
     private static final int[] GOLD_LIGHT = {0xA8681E, 0xD08A26, 0xF0B53A, 0xFFD86B, 0xFFEFA8, 0xFFFDF2};
     /** Upward frame for {@link #risingPuff}: the sprites' long axis points up, so the tongues climb. */
     private static final Frame UP = new Frame().set(0, 0, 0, new double[] {1, 0, 0}, new double[] {0, 0, -1},
@@ -364,6 +365,7 @@ public final class Step33Shapes {
             case "dark" -> SHADOW;
             case "white" -> WHITE_LIGHT;
             case "gold" -> GOLD_LIGHT;
+            case "fairy" -> FAIRY_PINK;
             case "ice" -> ICE;
             case "poison" -> POISON;
             case "god_fire" -> GOD_FIRE;

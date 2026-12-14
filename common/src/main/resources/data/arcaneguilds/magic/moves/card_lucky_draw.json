@@ -1,0 +1,36 @@
+{
+  "title": "Card Magic: Lucky Draw",
+  "school": "arcaneguilds:card_magic",
+  "slot": 1,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 120,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 0,
+  "form": "arcaneguilds:card_fortune",
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 100,
+    "self_effects": "luck:100:0,speed:100:0,regeneration:60:0",
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:storm_mail",
+    "seal": "card_magic",
+    "tint": "#FFE070"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "character": "Cana Alberona",
+    "canon": false
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "title": "Card Magic: Icicle",
+  "school": "arcaneguilds:card_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:card_ice",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.6,
+    "width": 0.35,
+    "effects": "slowness:30:0",
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:card_storm",
+    "seal": "card_magic",
+    "tint": "#9AD8F8"
+  },
+  "element": "ice",
+  "damage_type": "magic",
+  "source": {
+    "character": "Cana Alberona",
+    "canon": true
+  }
+}

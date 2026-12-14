@@ -1,0 +1,38 @@
+{
+  "title": "Card Magic: Grand Arcana",
+  "school": "arcaneguilds:card_magic",
+  "slot": 1,
+  "role": "aoe",
+  "shape": "rain",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 12,
+  "cooldown_ticks": 40,
+  "damage": 14,
+  "range": 16,
+  "radius": 3.0,
+  "max_targets": 5,
+  "form": "arcaneguilds:card_the_world",
+  "behavior": {
+    "type": "arcaneguilds:rain",
+    "waves": 3,
+    "wave_interval_ticks": 4,
+    "reset_immunity": true,
+    "fx_height": 7,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:maguilty_rays",
+    "seal": "card_magic",
+    "tint": "#F8E0A0"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "character": "Cana Alberona",
+    "canon": false
+  }
+}

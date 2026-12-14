@@ -37,6 +37,69 @@
       "rarity": "uncommon",
       "source": "Cana's thunder card",
       "icon": "arcaneguilds:cana_magic_deck"
+    },
+    {
+      "id": "arcaneguilds:card_wind",
+      "title": "Wind Card",
+      "rarity": "rare",
+      "source": "Cana's wind card",
+      "icon": "arcaneguilds:cana_magic_deck"
+    },
+    {
+      "id": "arcaneguilds:card_ice",
+      "title": "Ice Card",
+      "rarity": "rare",
+      "source": "Cana's ice card",
+      "icon": "arcaneguilds:cana_magic_deck"
+    },
+    {
+      "id": "arcaneguilds:card_the_sun",
+      "title": "The Sun Card",
+      "rarity": "rare",
+      "source": "Cana's sun card",
+      "icon": "arcaneguilds:cana_magic_deck"
+    },
+    {
+      "id": "arcaneguilds:card_the_tower",
+      "title": "The Tower Card",
+      "rarity": "rare",
+      "source": "Cana's tower card",
+      "icon": "arcaneguilds:cana_magic_deck"
+    },
+    {
+      "id": "arcaneguilds:card_fortune",
+      "title": "Fortune Card",
+      "rarity": "epic",
+      "source": "Cana's wheel of fortune",
+      "icon": "arcaneguilds:cana_magic_deck"
+    },
+    {
+      "id": "arcaneguilds:card_fountain",
+      "title": "Fountain Card",
+      "rarity": "epic",
+      "source": "Cana's fountain card",
+      "icon": "arcaneguilds:cana_magic_deck"
+    },
+    {
+      "id": "arcaneguilds:card_the_star",
+      "title": "The Star Card",
+      "rarity": "epic",
+      "source": "Cana's star card",
+      "icon": "arcaneguilds:cana_magic_deck"
+    },
+    {
+      "id": "arcaneguilds:card_the_moon",
+      "title": "The Moon Card",
+      "rarity": "epic",
+      "source": "Cana's moon card",
+      "icon": "arcaneguilds:cana_magic_deck"
+    },
+    {
+      "id": "arcaneguilds:card_the_world",
+      "title": "The World Card",
+      "rarity": "legendary",
+      "source": "Cana's highest card",
+      "icon": "arcaneguilds:cana_magic_deck"
     }
   ]
 }

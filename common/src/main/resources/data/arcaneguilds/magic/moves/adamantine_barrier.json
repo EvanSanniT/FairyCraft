@@ -1,0 +1,36 @@
+{
+  "title": "Adamantine: Barrier",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 1,
+  "role": "defensive",
+  "shape": "wall",
+  "cast": {
+    "type": "charge",
+    "windup_ticks": 16
+  },
+  "cost": 9,
+  "cooldown_ticks": 60,
+  "damage": 0,
+  "range": 0,
+  "radius": 2.2,
+  "max_targets": 1,
+  "form": "arcaneguilds:armor_adamantine",
+  "behavior": {
+    "type": "arcaneguilds:wall",
+    "kind": "rock_wall",
+    "hits": 0,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:wool_wall",
+    "seal": "sword_magic",
+    "tint": "#B8C2D0"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": false
+  }
+}

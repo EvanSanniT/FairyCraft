@@ -1,0 +1,39 @@
+{
+  "title": "Frozen Rain",
+  "school": "arcaneguilds:guns_magic",
+  "slot": 1,
+  "role": "aoe",
+  "shape": "rain",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 12,
+  "cooldown_ticks": 40,
+  "damage": 12,
+  "range": 16,
+  "radius": 3.0,
+  "max_targets": 5,
+  "form": "arcaneguilds:gun_glacier_lance",
+  "behavior": {
+    "type": "arcaneguilds:rain",
+    "waves": 3,
+    "wave_interval_ticks": 4,
+    "reset_immunity": true,
+    "fx_height": 7,
+    "effects": "slowness:30:0",
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:maguilty_rays",
+    "seal": "guns_magic",
+    "tint": "#B8E8FF"
+  },
+  "element": "ice",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

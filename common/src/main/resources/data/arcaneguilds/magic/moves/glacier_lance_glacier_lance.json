@@ -1,0 +1,37 @@
+{
+  "title": "Glacier Lance",
+  "school": "arcaneguilds:guns_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 15,
+  "range": 24,
+  "radius": 0.5,
+  "max_targets": 3,
+  "form": "arcaneguilds:gun_glacier_lance",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.5,
+    "pierce": true,
+    "effects": "slowness:40:1",
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:rifle_pierce_shot",
+    "seal": "guns_magic",
+    "tint": "#9AD8F8"
+  },
+  "element": "ice",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}
