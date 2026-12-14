@@ -840,6 +840,7 @@ public final class LedgerEffects {
             com.arcaneguilds.magic.client.fx.Step38Shapes.puffs(canvas, attachment.preset, attachment.move.school(),
                     tint, feet.x, feet.y, feet.z, puffAge, low());
         });
+        EatFx.render(canvas, camera, partial, low());
         TravelFx.render(canvas, camera, partial);
         TeacherFx.render(canvas, camera, partial);
         ImpactFx.render(canvas, camera, partial);

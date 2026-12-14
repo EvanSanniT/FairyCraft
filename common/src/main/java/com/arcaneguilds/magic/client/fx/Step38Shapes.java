@@ -103,6 +103,19 @@ public final class Step38Shapes {
         return true;
     }
 
+    /**
+     * Evan's pick 1 after step 3.8 (Dec 14): the other element a dual mode mixes into a Roar of {@code element},
+     * or null when the preset isn't a dual mode.
+     */
+    public static String dualSecond(String preset, String element) {
+        return switch (preset) {
+            case "arcaneguilds:lightning_flame_mode" -> element.equals("lightning") ? "fire" : "lightning";
+            case "arcaneguilds:iron_shadow_mode" -> element.equals("dark") ? "iron" : "dark";
+            case "arcaneguilds:white_shadow_mode" -> element.equals("white") || element.equals("light") ? "dark" : "white";
+            default -> null;
+        };
+    }
+
     /** The Roar element a Slayer school breathes: its id's first word, with Shadow as "dark" and Sky as "wind". */
     static String element(String school) {
         String id = school.substring(school.indexOf(':') + 1);
