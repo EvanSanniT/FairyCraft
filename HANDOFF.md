@@ -1,4 +1,35 @@
-# HANDOFF: Edolas E3.5 Extalia and the sky (branch `terra/edolas-e3.5-extalia`, on top of E3.4)
+# HANDOFF: Edolas E3.6 Counterparts (branch `terra/edolas-e3.6-counterparts`, on top of E3.5)
+
+- **Step:** E3.6 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e3.5-extalia` (described below) and also carries two late E3.5 fixes: no Royal flights on Peaceful, and longer light waits for the bench's sky shots. Merge order: … → E3.5 → this.
+- **Local only:** not pushed yet.
+- **Done (code in `common/.../world/edolas/counterpart/`):**
+  - **Waking:** time in Edolas is counted per player (`CounterpartData`). After 1 hour the player's counterpart wakes and chat says so.
+    - **Trait:** the opposite of the player's most-used style, read from vanilla stats. The styles are duellist (player kills), hunter (mob kills), wanderer (distance), miner (blocks mined) and merchant (trades).
+    - Traits live in `data/arcaneguilds/edolas/counterpart_traits.json`: pacifist, beast-friend, homebody, gardener, giver. Lines are original.
+  - **Where:** one of 40 spots on a jittered spiral 250–1400 blocks from the Edolas arrival point. The spot is fixed per player (from the world seed and their UUID).
+  - **Presence:** a counterpart entity exists only while a player is within 64 blocks of its spot. It is never saved with the world, and it removes itself when nobody is near.
+  - **Look:** the player model in the owner's own skin with the hues turned half way round (each colour channel becomes max + min − c).
+    - Made on each client from the skin texture it already has (`MirrorSkins`, read back from the GPU into a `DynamicTexture`).
+    - Nothing is stored or uploaded. Offline owners get their default skin, mirrored.
+  - **Rumours:** Exceed citizens (half the time) and faction NPCs (half the time) mention your double. Each one heard is sharper:
+    1. Direction.
+    2. Plus distance.
+    3. Plus biome.
+    4. Rough coordinates.
+  - **Meeting:** only the owner can talk to it or hurt it. Talking shows its greeting and its wish, with clickable `[Help]` and `[Fight]` choices (`/counterpart help|fight`).
+    - **Help:** hand over the wish (for example 6 poppies for the Pacifist). The double thanks you and fades.
+    - **Fight:** use the command or just hit it. It has 40 health and hits for 5.
+    - Either way the owner gets **"<Name>'s Mirror Charm"**, with lore saying how it ended. In the offhand it turns 20% of melee hits back on the attacker as thorns.
+  - **Staff:** `/edolas counterpart wake|where|reset`.
+- **Tests:**
+  - JUnit `CounterpartRulesTest` (5): the data file matches the defaults, opposite traits, 40 spread spots, rumour precision, hue inversion.
+  - GameTests `CounterpartTests` (4): the help ending, the fight ending, the charm's reflection, and rumours sharpening then stopping.
+- **Not done / next:**
+  - No bench shot of a counterpart yet: the bench player's skin is the default one.
+  - Spots aren't checked for being "hidden" (in a cave or under trees). They sit on the surface at their x, z.
+  - Not yet run on Fabric, and the bench has no counterpart shot.
+
+# Earlier: Edolas E3.5 Extalia and the sky (branch `terra/edolas-e3.5-extalia`, on top of E3.4)
 
 - **Step:** E3.5 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e3.4-mobs` (described below). Merge order: … → E3.4 → this.
 - **Local only:** not pushed yet.
