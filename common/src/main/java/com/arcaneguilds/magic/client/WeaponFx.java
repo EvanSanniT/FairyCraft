@@ -84,7 +84,8 @@ final class WeaponFx {
                     .add(look.scale(LedgerEffects.ownFirstPerson(actor) ? .50 : .21));
             canvas.light(FxCanvas.magicLight(net.minecraft.client.renderer.LevelRenderer.getLightColor(level,
                     actor.blockPosition())));
-            Step38bShapes.weapon(canvas, e.getValue().kind, hand, look.add(0, -.27, 0), e.getValue().tint, .79);
+            Step38bShapes.weapon(canvas, e.getValue().kind, hand, look.add(0, -.15, 0), e.getValue().tint, 1,
+                    now + partial);
         }
         for (var t : EFFECTS) {
             if (!FxBudget.inRange(t.a.distanceTo(camera)) || ++count > FxBudget.SHAPES) continue;
@@ -96,10 +97,18 @@ final class WeaponFx {
                 case "weapon_swing" -> Step38bShapes.swing(canvas, t.kind, a, dir, u, t.tint);
                 case "weapon_shot" -> Step38bShapes.muzzle(canvas, t.kind, a, dir, u, t.tint);
                 case "weapon_art_fx" -> {
+                    // Evan's pick 6 (Dec 14): Arts swing bigger; Dash-Slash and Lunge leave afterimages along the
+                    // dash, and Slam sends a shockwave ring over the ground (visual only).
                     if (t.kind.gun()) Step38bShapes.muzzle(canvas, t.kind, a, dir, u, t.tint);
-                    else Step38bShapes.swing(canvas, t.kind, a, dir, u, t.tint);
+                    else Step38bShapes.swing(canvas, t.kind, a, dir, Math.min(1, u * 1.6), t.tint,
+                            t.kind == Kind.AXE ? 1.5 : 1.35);
+                    if (t.kind == Kind.SWORD || t.kind == Kind.SPEAR) {
+                        var owner = level.getEntity(t.owner);
+                        if (owner != null) Step38bShapes.afterimages(canvas, a,
+                                owner.getEyePosition(partial).subtract(camera), t.tint, u);
+                    }
                     if (t.kind == Kind.HAMMER)
-                        Step38bShapes.impact(canvas, a.add(0, -1.45, 0), "iron", t.tint, u, true, LedgerEffects.low());
+                        Step38bShapes.shockwave(canvas, a.add(0, -1.62, 0), t.tint, u, LedgerEffects.low());
                 }
                 case "weapon_trace", "weapon_arc" ->
                         Step38bShapes.trace(canvas, a, b, t.tint, t.element.equals("lightning"), t.start);

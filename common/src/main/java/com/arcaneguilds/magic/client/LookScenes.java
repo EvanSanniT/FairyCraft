@@ -583,7 +583,8 @@ final class LookScenes {
 
     private static void drawWeapons(FxCanvas canvas, Vec3 origin, int age) {
         long start = System.nanoTime();
-        var aim = new Vec3(-.09, .035, -1);
+        // Aimed across the camera, not at it, so each swing shows its whole arc.
+        var aim = new Vec3(-.72, .04, -.69).normalize();
         boolean low = LedgerEffects.low();
         double u = age / (double) (duration(Scene.WEAPONS) - 1);
         for (int i = 0; i < WEAPON_KINDS.length; i++) {
@@ -591,17 +592,23 @@ final class LookScenes {
             var kind = WEAPON_KINDS[i];
             int tint = WEAPON_RARITIES[Math.min(i, WEAPON_RARITIES.length - 1)].color & 0xFFFFFF;
             if (u < .24 || u > .8) {
-                Step38bShapes.weapon(canvas, kind, at.add(-.25, -.34, 0), aim.add(0, -.3, 0), tint, .85);
+                Step38bShapes.weapon(canvas, kind, at.add(-.25, -.34, 0), aim.add(0, -.15, 0), tint, 1, age);
             } else if (kind.gun()) {
                 Step38bShapes.muzzle(canvas, kind, at, aim, Math.min(.9, (u - .24) * 1.65), tint);
-                if (u >= .48) Step38bShapes.trace(canvas, at.add(0, -.24, -1), at.add(-.24, -.29, -2.4),
-                        tint, i == 5, age);
+                Vec3 muzzle = at.add(aim.z * .25, -.25, -aim.x * .25).add(aim.scale(1.1));
+                if (u >= .3) Step38bShapes.trace(canvas, muzzle, muzzle.add(aim.scale(1.6)), tint, i == 5, age);
             } else {
-                Step38bShapes.swing(canvas, kind, at, aim, (u - .24) / .58, tint);
+                // The Epic hammer shows its Art (Slam); the others their basic swing.
+                boolean art = kind == com.arcaneguilds.magic.kit.ArsenalEntry.Kind.HAMMER;
+                Step38bShapes.swing(canvas, kind, at, aim, (u - .24) / .58, tint, art ? 1.3 : 1);
+                if (art && u > .5) Step38bShapes.shockwave(canvas, at.add(0, -1.47, 0), tint, (u - .5) / .3, low);
+                if (kind == com.arcaneguilds.magic.kit.ArsenalEntry.Kind.SWORD && u > .4)
+                    Step38bShapes.afterimages(canvas, at.subtract(aim.scale(2.2)), at, tint, (u - .4) / .4);
             }
         }
         var mark = origin.add(0, .77, .16);
-        if (u >= .68) Step38bShapes.impact(canvas, mark, "gold", 0xD49A1A, Math.min(1, (u - .68) * 2.9), true, low);
+        if (u >= .68) Step38bShapes.impact(canvas, mark, "none", 0xD49A1A, Math.min(1, (u - .68) * 2.9), true, low);
+        else if (u >= .4) Step38bShapes.impact(canvas, mark.add(1.8, .3, 0), "none", 0x3A6FC4, (u - .4) / .28, false, low);
         else Step38bShapes.mark(canvas, WEAPON_KINDS[0], mark, aim, u, 0x3A6FC4);
         weaponNanos += System.nanoTime() - start;
         weaponFrames++;
