@@ -191,6 +191,21 @@ public final class SoulShapes {
         span(out, mesh, H0, H1, w, h, mat, lit, light);
     }
 
+    /** A centred slab from head point a to head point b (brows, bands). */
+    private static void hslab(FxTarget out, Frame fr, float[] limbs, double ax, double ay, double az, double bx,
+                              double by, double bz, double w, double h, Material mat, int lit, int light) {
+        hp(fr, limbs, ax, ay, az, H0);
+        hp(fr, limbs, bx, by, bz, H1);
+        for (int k = 0; k < 3; k++) {
+            SD[k] = H1[k] - H0[k];
+            H2[k] = (H0[k] + H1[k]) / 2;
+        }
+        double l = Math.sqrt(SD[0] * SD[0] + SD[1] * SD[1] + SD[2] * SD[2]);
+        if (l < 1e-5) return;
+        POSE.origin(H2[0], H2[1], H2[2]).aim(SD[0], SD[1], SD[2]).scale(w, h, l);
+        cel(out, SLAB, mat, lit, light);
+    }
+
     private static void hball(FxTarget out, Frame fr, float[] limbs, double x, double y, double z, double r,
                               Material mat, int lit, int light) {
         hp(fr, limbs, x, y, z, H0);
@@ -597,7 +612,7 @@ public final class SoulShapes {
                     hrod(out, fr, limbs, -side * 3, -7.6, 0, -side * 5.4, -10, 1.5, .08, .06, STONE, 0x6A6A70, light);
                     hrod(out, fr, limbs, -side * 5.4, -10, 1.5, -side * 5.6, -11.6, -1.2, .06, .01, STONE, 0x8A8A90, light);
                 }
-                hspan(out, fr, limbs, SLAB, -4.4, -5.6, -4.6, 4.4, -5.6, -4.6, .12, .06, STONE, 0x7A7A80, light);
+                hslab(out, fr, limbs, -4.4, -5.6, -4.6, 4.4, -5.6, -4.6, .12, .06, STONE, 0x7A7A80, light);
                 eyes(out, fr, limbs, 0xFF9A3A, .06, .026);
             }
             case "hellhound" -> {
@@ -617,7 +632,7 @@ public final class SoulShapes {
             case "shade" -> {
                 // A tattered hood of shadow round the head; only two white eyes show.
                 for (int i = 0; i < 9; i++) {
-                    double a = Math.PI * .35 + i / 8.0 * Math.PI * 1.3, sx = Math.sin(a), sz = Math.cos(a);
+                    double a = -Math.PI * .62 + i / 8.0 * Math.PI * 1.24, sx = Math.sin(a), sz = Math.cos(a);
                     double sw = .4 * Math.sin(age * .2 + i);
                     hrod(out, fr, limbs, sx * 4.8, -9, sz * 4.8, sx * 6 + sw, 1.5, sz * 5.6 + 1, .11, .03, HIDE, 0x1E1E2C,
                             light);
@@ -646,7 +661,7 @@ public final class SoulShapes {
                 for (int i = 0; i < 4; i++)
                     hspan(out, fr, limbs, SPIKE, 0, -8, -2.5 + i * 1.8, 0, -11.6 + i * .6, -1.5 + i * 2.6, .14, .07, FUR,
                             i % 2 == 0 ? 0xF4EEE0 : 0xD8D0C0, light);
-                hspan(out, fr, limbs, SLAB, -4.5, -5.4, -4.7, 4.5, -5.4, -4.7, .14, .08, FUR, 0xB8B0A0, light);
+                hslab(out, fr, limbs, -4.5, -5.4, -4.7, 4.5, -5.4, -4.7, .14, .08, FUR, 0xB8B0A0, light);
                 for (int side = -1; side <= 1; side += 2) {
                     hp(fr, limbs, -side * 4.4, -4.5, 0, H2);
                     ball(out, H2, .04, .065, .065, FUR, 0xC8B8A8, light, 1f);
@@ -665,7 +680,7 @@ public final class SoulShapes {
                 }
                 for (int side = -1; side <= 1; side += 2)
                     hrod(out, fr, limbs, -side * 2.5, -8, 1, -side * 4.5, -12.5, 2.5, .035, .01, STONE, 0x6A4A2A, light);
-                hspan(out, fr, limbs, SLAB, -4.5, -5.4, -4.7, 4.5, -5.4, -4.7, .12, .08, STONE, 0x6A4A2A, light);
+                hslab(out, fr, limbs, -4.5, -5.4, -4.7, 4.5, -5.4, -4.7, .12, .08, STONE, 0x6A4A2A, light);
                 eyes(out, fr, limbs, 0xC8FF80, .05, .022);
             }
             case "wyvern" -> {
@@ -705,7 +720,7 @@ public final class SoulShapes {
             }
             case "gorilla" -> {
                 // A heavy black brow and a low crest.
-                hspan(out, fr, limbs, SLAB, -4.6, -5.4, -4.8, 4.6, -5.4, -4.8, .16, .1, FUR, 0x2A2A2A, light);
+                hslab(out, fr, limbs, -4.6, -5.4, -4.8, 4.6, -5.4, -4.8, .16, .1, FUR, 0x2A2A2A, light);
                 hspan(out, fr, limbs, SPIKE, 0, -8, -1, 0, -10, 2.4, .2, .1, FUR, 0x3A3A3A, light);
                 for (int side = -1; side <= 1; side += 2) {
                     hp(fr, limbs, -side * 4.4, -4.5, 0, H2);
@@ -717,7 +732,7 @@ public final class SoulShapes {
                 // A great horn off the nose and a smaller one behind it, plated brow.
                 hspan(out, fr, limbs, CONE, 0, -2.6, -4.4, 0, -8.8, -9.4, .16, .16, BONE, 0xC8C0B0, light);
                 hspan(out, fr, limbs, CONE, 0, -6.4, -4.4, 0, -9.6, -6.4, .1, .1, BONE, 0xB0A898, light);
-                hspan(out, fr, limbs, SLAB, -4.5, -5.6, -4.6, 4.5, -5.6, -4.6, .12, .07, PLATE, 0x6A6A70, light);
+                hslab(out, fr, limbs, -4.5, -5.6, -4.6, 4.5, -5.6, -4.6, .12, .07, PLATE, 0x6A6A70, light);
                 for (int side = -1; side <= 1; side += 2)
                     ear(out, fr, limbs, -side * 3.4, -7.8, 1, -side * 5.6, -9.8, 2, .08, PLATE, 0x8A8A90, 0xC8A8A8,
                             0x8A8A90, light);
@@ -1376,8 +1391,13 @@ public final class SoulShapes {
     private static void fox(FxTarget out, Frame fr, double age, int light) {
         // Nine tails fanned out behind, a white chest ruff, and foxfire orbiting.
         for (int i = 0; i < 9; i++) {
-            double yaw = (i - 4) / 4.0 * 1.0;
-            bushy(out, fr, age, yaw, .85, .7 - Math.abs(i - 4) * .04, .75, .1, .085, 6, 0xE8804A, 0xF8F2E6, light);
+            double th = (i - 4) / 4.0 * 1.25, sx = Math.sin(th), cy = Math.cos(th);
+            for (int j = 0; j < 6; j++) {
+                double t = (j + .5) / 6, sw = .05 * Math.sin(age * .15 + t * 3 + i);
+                fr.at(sx * (.75 * t) + sw * cy, .85 + cy * .85 * t - .12 * t * (1 - t), -.2 - .4 * t + .15 * t * t, A);
+                double r = .085 * (.6 + .7 * Math.sin(Math.PI * Math.min(1, t * 1.1)));
+                ball(out, A, r, r, r, FUR, t > .78 ? 0xF8F2E6 : (i % 2 == 0 ? 0xE8804A : 0xD87038), light, 1f);
+            }
         }
         collar(out, fr, 1.42, 1, 0xF8F2E6, 0xEEE4D4, light);
         for (int side = -1; side <= 1; side += 2)
