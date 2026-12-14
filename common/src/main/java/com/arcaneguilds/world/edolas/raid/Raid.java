@@ -197,14 +197,7 @@ public final class Raid {
             ServerPlayer p = server.getPlayerList().getPlayer(id);
             if (p == null) continue;
             p.sendSystemMessage(Component.literal("The Dorma Anim falls! The King's war-machine is broken.").withStyle(ChatFormatting.GOLD));
-            if (RaidRules.lockedOut(data.claimedWeek(id), week)) {
-                p.sendSystemMessage(Component.literal("You've already claimed this week's spoils. Come back after Monday.")
-                        .withStyle(ChatFormatting.GRAY));
-                continue;
-            }
-            reward(p);
-            data.claimed.put(id, week);
-            rewarded++;
+            if (claim(p, data, week)) rewarded++;
         }
         data.clears++;
         data.setDirty();
@@ -216,6 +209,19 @@ public final class Raid {
         }
         props.clear();
         raiders.clear();
+    }
+
+    /** Rewards {@code p} for a kill in {@code week} unless they already claimed that week. Public for tests. */
+    public static boolean claim(ServerPlayer p, RaidData data, long week) {
+        if (RaidRules.lockedOut(data.claimedWeek(p.getUUID()), week)) {
+            p.sendSystemMessage(Component.literal("You've already claimed this week's spoils. Come back after Monday.")
+                    .withStyle(ChatFormatting.GRAY));
+            return false;
+        }
+        reward(p);
+        data.claimed.put(p.getUUID(), week);
+        data.setDirty();
+        return true;
     }
 
     static void reward(ServerPlayer p) {
