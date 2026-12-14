@@ -11,7 +11,7 @@
   "cost": 11,
   "cooldown_ticks": 30,
   "damage": 9,
-  "range": 20,
+  "range": 18,
   "radius": 2.5,
   "max_targets": 6,
   "form": "arcaneguilds:gun_ember_carbine",
@@ -24,7 +24,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:card_summon_lightning",
+    "preset": "arcaneguilds:ember_carbine_flare_shot",
     "seal": "guns_magic",
     "tint": "#FFB050"
   },

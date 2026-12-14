@@ -23,7 +23,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:storm_mail",
+    "preset": "arcaneguilds:card_lucky_draw",
     "seal": "card_magic",
     "tint": "#FFE070"
   },

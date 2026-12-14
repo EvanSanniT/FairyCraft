@@ -18,7 +18,10 @@ class WallSizesTest {
     private static final Set<String> WALLS = Set.of(
             "arcaneguilds:ice_make_shield", "arcaneguilds:iron_rock_wall", "arcaneguilds:solid_script_guard",
             "arcaneguilds:dark_ecriture_reflection", "arcaneguilds:x_formation",
-            "arcaneguilds:wool_wall", "arcaneguilds:tower_of_dingir");
+            "arcaneguilds:wool_wall", "arcaneguilds:tower_of_dingir",
+            // Step 3.9a item spells
+            "arcaneguilds:adamantine_barrier", "arcaneguilds:card_woman_wall", "arcaneguilds:ataraxia_stillness",
+            "arcaneguilds:nakagami_robe_guard", "arcaneguilds:sea_empress_undertow_guard");
 
     private static boolean isWall(MoveDef m) {
         String type = m.behavior().type();

@@ -27,7 +27,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:target_lock",
+    "preset": "arcaneguilds:starfall_rifle_starfall_shot",
     "seal": "guns_magic",
     "tint": "#C8B8FF"
   },

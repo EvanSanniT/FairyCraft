@@ -128,6 +128,6 @@ public final class KnownFxPresets {
             "arcaneguilds:beast_soul_charge");
 
     public static boolean isKnown(String id) {
-        return id != null && ALL.contains(id);
+        return id != null && (ALL.contains(id) || ItemLooks.BASE.containsKey(id));
     }
 }

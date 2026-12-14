@@ -23,7 +23,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:homing_shot",
+    "preset": "arcaneguilds:royal_fiore_last_bullet",
     "seal": "guns_magic",
     "tint": "#FFF0C0"
   },

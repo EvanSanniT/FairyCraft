@@ -24,7 +24,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:rifle_pierce_shot",
+    "preset": "arcaneguilds:storm_musket_thunder_slug",
     "seal": "guns_magic",
     "tint": "#F2E65A"
   },

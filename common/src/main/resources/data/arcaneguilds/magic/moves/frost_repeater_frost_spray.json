@@ -27,7 +27,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:revolvers_ricochet",
+    "preset": "arcaneguilds:frost_repeater_frost_spray",
     "seal": "guns_magic",
     "tint": "#9AD8F8"
   },

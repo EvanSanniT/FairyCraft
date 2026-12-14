@@ -29,7 +29,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:target_lock",
+    "preset": "arcaneguilds:glacier_lance_cold_sight",
     "seal": "guns_magic",
     "tint": "#C8F0FF"
   },

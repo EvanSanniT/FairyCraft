@@ -24,7 +24,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:rifle_pierce_shot",
+    "preset": "arcaneguilds:glacier_lance_glacier_lance",
     "seal": "guns_magic",
     "tint": "#9AD8F8"
   },

@@ -23,7 +23,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:storm_mail",
+    "preset": "arcaneguilds:twin_hunter_quick_reload",
     "seal": "guns_magic",
     "tint": "#F0D080"
   },

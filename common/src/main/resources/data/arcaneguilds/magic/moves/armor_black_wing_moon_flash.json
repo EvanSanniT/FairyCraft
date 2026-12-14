@@ -1,0 +1,36 @@
+{
+  "title": "Black Wing: Full Moon Flash",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 40,
+  "damage": 14,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:armor_black_wing",
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.3,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:armor_black_wing_moon_flash",
+    "seal": "sword_magic",
+    "tint": "#3B2E52"
+  },
+  "element": "dark",
+  "damage_type": "physical",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": true
+  }
+}

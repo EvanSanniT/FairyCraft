@@ -23,7 +23,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:card_summon_lightning",
+    "preset": "arcaneguilds:black_wing_dive",
     "seal": "sword_magic",
     "tint": "#4A3A6A"
   },

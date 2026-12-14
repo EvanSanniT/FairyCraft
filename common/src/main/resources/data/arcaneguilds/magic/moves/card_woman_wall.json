@@ -23,7 +23,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:wool_wall",
+    "preset": "arcaneguilds:card_woman_wall",
     "seal": "card_magic",
     "tint": "#E8A0C0"
   },

@@ -23,7 +23,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:card_summon_lightning",
+    "preset": "arcaneguilds:lightning_empress_spear_volley",
     "seal": "sword_magic",
     "tint": "#F5D76E"
   },

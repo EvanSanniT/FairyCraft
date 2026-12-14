@@ -24,7 +24,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:storm_mail",
+    "preset": "arcaneguilds:card_healing_spring",
     "seal": "card_magic",
     "tint": "#8AD0F8"
   },

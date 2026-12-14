@@ -24,7 +24,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:card_storm",
+    "preset": "arcaneguilds:card_tide_deal",
     "seal": "card_magic",
     "tint": "#4AA0E0"
   },

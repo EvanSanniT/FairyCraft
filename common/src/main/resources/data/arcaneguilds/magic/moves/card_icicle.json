@@ -24,7 +24,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:card_storm",
+    "preset": "arcaneguilds:card_icicle",
     "seal": "card_magic",
     "tint": "#9AD8F8"
   },

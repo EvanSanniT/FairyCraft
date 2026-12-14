@@ -11,7 +11,7 @@
   "cost": 16,
   "cooldown_ticks": 100,
   "damage": 16,
-  "range": 16,
+  "range": 14,
   "radius": 4.0,
   "max_targets": 8,
   "form": "arcaneguilds:armor_armadura_fairy",

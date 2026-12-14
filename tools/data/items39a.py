@@ -38,7 +38,9 @@ def spell(key, title, school, item, rarity, kind, tint, element, dtype='magic', 
     d['range'] = t.get('range', rng); d['radius'] = t.get('radius', rad); d['max_targets'] = t.get('targets', tg)
     d['form'] = 'arcaneguilds:' + item
     d['behavior'] = beh
-    d['fx'] = {'preset': t.get('preset', preset), 'seal': SEAL[school], 'tint': tint}
+    base = t.get('preset', preset)
+    if base != 'arcaneguilds:' + key: LOOKS['arcaneguilds:' + key] = base
+    d['fx'] = {'preset': 'arcaneguilds:' + key, 'seal': SEAL[school], 'tint': tint}
     d['element'] = element; d['damage_type'] = dtype
     d['source'] = {'character': character, 'canon': canon}
     path = os.path.join(MOVES, key + '.json')
@@ -46,6 +48,7 @@ def spell(key, title, school, item, rarity, kind, tint, element, dtype='magic', 
     return 'arcaneguilds:' + key
 
 ITEMS = collections.defaultdict(list)
+LOOKS = collections.OrderedDict()
 def item(school, iid, title, rarity, source, icon, kind=None, spells=(), signature=None):
     e = collections.OrderedDict(); e['id'] = 'arcaneguilds:' + iid; e['title'] = title; e['rarity'] = rarity; e['source'] = source; e['icon'] = icon
     if kind:
@@ -56,7 +59,7 @@ S, G, C = 'sword_magic', 'guns_magic', 'card_magic'
 E = 'Erza Scarlet'
 # ---------- Requip ----------
 item(S, 'armor_black_wing', 'Black Wing Armor', 'rare', "Erza's winged armour", 'minecraft:netherite_chestplate', 'sword')
-spell('black_wing_moon_flash', 'Moon Flash', S, 'armor_black_wing', 'rare', 'dash', '#3B2E52', 'dark', 'physical', canon=True, character=E)
+spell('armor_black_wing_moon_flash', 'Black Wing: Full Moon Flash', S, 'armor_black_wing', 'rare', 'dash', '#3B2E52', 'dark', 'physical', canon=True, character=E)
 spell('black_wing_dive', 'Black Wing: Dive', S, 'armor_black_wing', 'rare', 'delay', '#4A3A6A', 'dark', 'physical', character=E, tweak={'range': 10, 'radius': 2.5, 'targets': 4})
 item(S, 'armor_flame_empress', 'Flame Empress Armor', 'rare', "Erza's fire-proof armour", 'minecraft:golden_chestplate', 'sword')
 spell('flame_empress_blaze_cleave', 'Flame Empress: Blaze Cleave', S, 'armor_flame_empress', 'rare', 'volley', '#FF6A2A', 'fire', extra={'count': 5, 'burn_ticks': 40}, character=E)
@@ -68,7 +71,7 @@ item(S, 'armor_lightning_empress', 'Lightning Empress Armor', 'rare', "Erza's li
 spell('lightning_empress_thunder_spear', 'Lightning Empress: Thunder Spear', S, 'armor_lightning_empress', 'rare', 'lane', '#F2E65A', 'lightning', extra={'stun_ticks': 8}, character=E)
 spell('lightning_empress_spear_volley', 'Lightning Empress: Spear Volley', S, 'armor_lightning_empress', 'rare', 'delay', '#F5D76E', 'lightning', character=E)
 item(S, 'armor_adamantine', 'Adamantine Armor', 'rare', "Erza's shield armour", 'minecraft:iron_chestplate', 'hammer')
-spell('adamantine_barrier', 'Adamantine: Barrier', S, 'armor_adamantine', 'rare', 'wall', '#B8C2D0', 'physical', 'physical', character=E, tweak={'radius': 2.2})
+spell('adamantine_barrier', 'Adamantine: Barrier', S, 'armor_adamantine', 'rare', 'wall', '#B8C2D0', 'physical', 'physical', character=E)
 spell('adamantine_shield_bash', 'Adamantine: Shield Bash', S, 'armor_adamantine', 'rare', 'dash', '#C9CFD9', 'physical', 'physical', extra={'knockback': 0.8}, character=E, tweak={'range': 8, 'dmg': 10})
 # Epic
 spell('morning_star_twin_glow', 'Morning Star: Twin Glow', S, 'armor_morning_star', 'epic', 'volley', '#FFF2B0', 'light', extra={'count': 2, 'spread_rad': 0.12, 'speed': 2.8, 'max_hits_per_target': 2, 'reset_immunity': True}, character=E, tweak={'dmg': 9, 'targets': 2})
@@ -91,7 +94,7 @@ spell('nakagami_heavens_divide', "Nakagami: Heaven's Divide", S, 'armor_nakagami
 spell('nakagami_magic_sever', 'Nakagami: Magic Sever', S, 'armor_nakagami', 'legendary', 'dash', '#C8C0F0', 'light', extra={'effects': 'weakness:60:0'}, character=E)
 spell('nakagami_robe_guard', 'Nakagami: Robe Guard', S, 'armor_nakagami', 'legendary', 'shield', '#E0D8FF', 'light', character=E)
 item(S, 'armor_armadura_fairy', 'Armadura Fairy', 'legendary', "Erza's strongest fairy armour", 'minecraft:golden_chestplate', 'sword', signature='arcaneguilds:armadura_fairy_blade_rain')
-spell('armadura_fairy_blade_rain', 'Armadura Fairy: Fairy Blade Rain', S, 'armor_armadura_fairy', 'legendary', 'rain', '#FFD0E8', 'light', extra={'waves': 5}, character=E, tweak={'dmg': 13, 'radius': 4.0, 'cost': 16, 'cd': 100, 'targets': 8, 'preset': 'arcaneguilds:armadura_fairy_blade_rain'})
+spell('armadura_fairy_blade_rain', 'Armadura Fairy: Fairy Blade Rain', S, 'armor_armadura_fairy', 'legendary', 'rain', '#FFD0E8', 'light', extra={'waves': 5}, character=E, tweak={'dmg': 13, 'radius': 4.0, 'range': 14, 'cost': 16, 'cd': 100, 'targets': 8, 'preset': 'arcaneguilds:armadura_fairy_blade_rain'})
 spell('armadura_fairy_twin_swords', 'Armadura Fairy: Twin Fairy Swords', S, 'armor_armadura_fairy', 'legendary', 'volley', '#FFC0E0', 'light', extra={'count': 2, 'spread_rad': 0.1, 'speed': 2.8, 'max_hits_per_target': 2, 'reset_immunity': True}, character=E, tweak={'dmg': 10, 'targets': 2})
 spell('armadura_fairy_glow_charge', 'Armadura Fairy: Glow Charge', S, 'armor_armadura_fairy', 'legendary', 'dash', '#FFE0F0', 'light', character=E)
 spell('armadura_fairy_shield', 'Armadura Fairy: Fairy Shield', S, 'armor_armadura_fairy', 'legendary', 'aura', '#FFD8EC', 'light', extra={'duration_ticks': 80, 'ally_radius': 6, 'spell_cut': 0.7}, character=E)
@@ -103,7 +106,7 @@ spell('twin_hunter_crossfire', 'Crossfire', G, 'gun_twin_hunter', 'rare', 'spray
 spell('twin_hunter_quick_reload', 'Quick Reload', G, 'gun_twin_hunter', 'rare', 'aura', '#F0D080', 'physical', extra={'duration_ticks': 60, 'self_effects': 'speed:60:1'})
 item(G, 'gun_ember_carbine', 'Ember Carbine', 'rare', 'A rifle that fires hot rounds', 'arcaneguilds:bisca_focus', 'rifle')
 spell('ember_carbine_ember_round', 'Ember Round', G, 'gun_ember_carbine', 'rare', 'shot', '#FF7A3A', 'fire', extra={'burn_ticks': 60})
-spell('ember_carbine_flare_shot', 'Flare Shot', G, 'gun_ember_carbine', 'rare', 'delay', '#FFB050', 'fire', extra={'effects': 'blindness:40:0'}, tweak={'radius': 2.5, 'dmg': 9, 'range': 20})
+spell('ember_carbine_flare_shot', 'Flare Shot', G, 'gun_ember_carbine', 'rare', 'delay', '#FFB050', 'fire', extra={'effects': 'blindness:40:0'}, tweak={'radius': 2.5, 'dmg': 9, 'range': 18})
 item(G, 'gun_frost_repeater', 'Frost Repeater', 'rare', 'A pistol loaded with ice', 'arcaneguilds:alzack_focus', 'pistol')
 spell('frost_repeater_frost_spray', 'Frost Spray', G, 'gun_frost_repeater', 'rare', 'spray', '#9AD8F8', 'ice', extra={'effects': 'slowness:30:0'})
 spell('frost_repeater_ice_lock_round', 'Ice Lock Round', G, 'gun_frost_repeater', 'rare', 'shot', '#B8E8FF', 'ice', extra={'slow_ticks': 20, 'slow_amp': 6}, tweak={'dmg': 8})
@@ -113,7 +116,7 @@ spell('storm_musket_static_snare', 'Static Snare', G, 'gun_storm_musket', 'rare'
 # Epic
 item(G, 'gun_starfall_rifle', 'Starfall Rifle', 'epic', 'A long rifle that calls down stars', 'arcaneguilds:bisca_focus', 'rifle')
 spell('starfall_rifle_starfall_shot', 'Starfall Shot', G, 'gun_starfall_rifle', 'epic', 'seek', '#C8B8FF', 'light')
-spell('starfall_rifle_meteor_volley', 'Meteor Volley', G, 'gun_starfall_rifle', 'epic', 'rain', '#B8A8F8', 'light', tweak={'range': 24})
+spell('starfall_rifle_meteor_volley', 'Meteor Volley', G, 'gun_starfall_rifle', 'epic', 'rain', '#B8A8F8', 'light', tweak={'range': 16})
 spell('starfall_rifle_scope_focus', 'Scope Focus', G, 'gun_starfall_rifle', 'epic', 'aura', '#D8D0FF', 'light', extra={'duration_ticks': 80, 'self_effects': 'night_vision:200:0'})
 item(G, 'gun_twin_vipers', 'Twin Vipers', 'epic', 'Two poisoned revolvers', 'arcaneguilds:alzack_focus', 'pistol')
 spell('twin_vipers_viper_fang', 'Viper Fang', G, 'gun_twin_vipers', 'epic', 'shot', '#8AC84A', 'poison', extra={'effects': 'poison:60:0'})
@@ -129,7 +132,7 @@ spell('glacier_lance_frozen_rain', 'Frozen Rain', G, 'gun_glacier_lance', 'epic'
 spell('glacier_lance_cold_sight', 'Cold Sight', G, 'gun_glacier_lance', 'epic', 'seek', '#C8F0FF', 'ice', extra={'slow_ticks': 40, 'slow_amp': 2})
 # Legendary
 item(G, 'gun_royal_fiore', 'Royal Fiore Rifle', 'legendary', 'A royal rifle of Fiore', 'arcaneguilds:bisca_focus', 'rifle', signature='arcaneguilds:royal_judgement')
-spell('royal_judgement', 'Royal Judgement', G, 'gun_royal_fiore', 'legendary', 'gunlane', '#FFE070', 'light', extra={'width': 1.2}, tweak={'dmg': 22, 'range': 32, 'cost': 16, 'cd': 100, 'targets': 6, 'windup': 14, 'preset': 'arcaneguilds:royal_judgement'})
+spell('royal_judgement', 'Royal Judgement', G, 'gun_royal_fiore', 'legendary', 'gunlane', '#FFE070', 'light', extra={'width': 1.2}, tweak={'dmg': 22, 'range': 28, 'cost': 16, 'cd': 100, 'targets': 6, 'windup': 14, 'preset': 'arcaneguilds:royal_judgement'})
 spell('royal_fiore_crown_volley', 'Crown Volley', G, 'gun_royal_fiore', 'legendary', 'spray', '#FFD860', 'light')
 spell('royal_fiore_regal_pierce', 'Regal Pierce', G, 'gun_royal_fiore', 'legendary', 'gunlane', '#FFE8A0', 'light')
 spell('royal_fiore_last_bullet', 'Last Bullet', G, 'gun_royal_fiore', 'legendary', 'shot', '#FFF0C0', 'light', tweak={'dmg': 18, 'cost': 14, 'cd': 80})
@@ -183,4 +186,12 @@ for school, entries in ITEMS.items():
         if w and a['rarity'] in ('epic', 'legendary') and not w.get('art'): w['art'] = ART[w['kind']]
     d['arsenal'] += [e for e in entries if e['id'] not in have]
     open(p, 'w').write(json.dumps(d, indent=2, ensure_ascii=False) + '\n')
-print('ok', sum(len(v) for v in ITEMS.values()))
+LOOKS_JAVA = os.path.join(ROOT, 'common/src/main/java/com/arcaneguilds/magic/kit/ItemLooks.java')
+with open(LOOKS_JAVA, 'w') as f:
+    f.write('package com.arcaneguilds.magic.kit;\n\nimport java.util.Map;\n\n')
+    f.write('/**\n * Step 3.9a item spells: each has its own preset id (= move id, the Step 2.15 rule), drawn with the look\n')
+    f.write(' * it names here, recoloured by the move\'s fx tint. Generated by tools/data/items39a.py; do not edit by hand.\n */\n')
+    f.write('public final class ItemLooks {\n    private ItemLooks() {}\n\n    public static final Map<String, String> BASE = Map.ofEntries(\n')
+    f.write(',\n'.join('            Map.entry("%s", "%s")' % kv for kv in LOOKS.items()))
+    f.write(');\n}\n')
+print('ok', sum(len(v) for v in ITEMS.values()), 'looks', len(LOOKS))

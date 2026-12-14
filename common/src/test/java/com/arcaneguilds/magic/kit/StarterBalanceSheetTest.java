@@ -70,7 +70,7 @@ class StarterBalanceSheetTest {
             School school = School.find(move.school());
             return school != null && school.lostMagic;
         });
-        assertEquals(124, defs.size(), "118 existing non-Lost moves plus six default Weapon Arts");
+        assertEquals(124 + 77, defs.size(), "118 existing non-Lost moves, six default Weapon Arts and 77 step 3.9a item spells");
         // Step 2.7: this sheet covers starters only; pool moves have their own wave targets.
         java.util.Set<String> starterIds = new java.util.HashSet<>();
         try (var files = Files.list(root.resolve("schools"))) {

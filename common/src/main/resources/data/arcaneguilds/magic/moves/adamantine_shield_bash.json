@@ -24,7 +24,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:regulus_impact",
+    "preset": "arcaneguilds:adamantine_shield_bash",
     "seal": "sword_magic",
     "tint": "#C9CFD9"
   },

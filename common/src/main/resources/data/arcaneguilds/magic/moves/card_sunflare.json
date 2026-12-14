@@ -26,7 +26,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:lion_brilliance",
+    "preset": "arcaneguilds:card_sunflare",
     "seal": "card_magic",
     "tint": "#FFE890"
   },

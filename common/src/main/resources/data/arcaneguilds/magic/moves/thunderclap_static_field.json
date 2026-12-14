@@ -24,7 +24,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:card_summon_lightning",
+    "preset": "arcaneguilds:thunderclap_static_field",
     "seal": "guns_magic",
     "tint": "#FFF08A"
   },

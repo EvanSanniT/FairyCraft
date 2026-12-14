@@ -25,7 +25,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:homing_shot",
+    "preset": "arcaneguilds:frost_repeater_ice_lock_round",
     "seal": "guns_magic",
     "tint": "#B8E8FF"
   },

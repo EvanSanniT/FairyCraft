@@ -11,7 +11,7 @@
   "cost": 12,
   "cooldown_ticks": 40,
   "damage": 12,
-  "range": 24,
+  "range": 16,
   "radius": 3.0,
   "max_targets": 5,
   "form": "arcaneguilds:gun_starfall_rifle",
@@ -25,7 +25,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:maguilty_rays",
+    "preset": "arcaneguilds:starfall_rifle_meteor_volley",
     "seal": "guns_magic",
     "tint": "#B8A8F8"
   },

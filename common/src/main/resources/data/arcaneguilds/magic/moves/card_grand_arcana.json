@@ -25,7 +25,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:maguilty_rays",
+    "preset": "arcaneguilds:card_grand_arcana",
     "seal": "card_magic",
     "tint": "#F8E0A0"
   },

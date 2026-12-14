@@ -24,7 +24,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:homing_shot",
+    "preset": "arcaneguilds:thunderclap_thunderclap",
     "seal": "guns_magic",
     "tint": "#F2E65A"
   },

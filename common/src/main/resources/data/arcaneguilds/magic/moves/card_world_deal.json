@@ -25,7 +25,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:world_deal",
+    "preset": "arcaneguilds:card_world_deal",
     "seal": "card_magic",
     "tint": "#FFF0C0"
   },

@@ -28,7 +28,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:revolvers_ricochet",
+    "preset": "arcaneguilds:twin_hunter_crossfire",
     "seal": "guns_magic",
     "tint": "#E8C070"
   },

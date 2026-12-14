@@ -24,7 +24,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:card_summon_lightning",
+    "preset": "arcaneguilds:purgatory_mace_quake",
     "seal": "sword_magic",
     "tint": "#7A6A70"
   },

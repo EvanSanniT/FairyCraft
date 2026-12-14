@@ -1124,14 +1124,23 @@ final class FxPresets {
 
     static Preset get(MoveDef def) {
         if (def != null && def.fx().hasPreset()) {
-            Preset p = PRESETS.get(def.fx().preset());
+            Preset p = lookup(def.fx().preset());
             if (p != null) return p;
         }
         return FALLBACK;
     }
 
     static Preset byId(String presetId) {
-        return presetId == null ? FALLBACK : PRESETS.getOrDefault(presetId, FALLBACK);
+        Preset p = presetId == null ? null : lookup(presetId);
+        return p == null ? FALLBACK : p;
+    }
+
+    /** A registered preset, or for a Step 3.9a item spell the look it borrows (ItemLooks; recoloured by its fx tint). */
+    private static Preset lookup(String id) {
+        Preset p = PRESETS.get(id);
+        if (p != null) return p;
+        String base = com.arcaneguilds.magic.kit.ItemLooks.BASE.get(id);
+        return base == null ? null : PRESETS.get(base);
     }
 
     static Map<String, Preset> all() {

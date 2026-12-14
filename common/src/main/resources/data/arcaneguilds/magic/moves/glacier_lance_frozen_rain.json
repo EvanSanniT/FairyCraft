@@ -26,7 +26,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:maguilty_rays",
+    "preset": "arcaneguilds:glacier_lance_frozen_rain",
     "seal": "guns_magic",
     "tint": "#B8E8FF"
   },

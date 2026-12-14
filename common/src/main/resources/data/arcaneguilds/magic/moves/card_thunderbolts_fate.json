@@ -23,7 +23,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:thunderbolts_fate",
+    "preset": "arcaneguilds:card_thunderbolts_fate",
     "seal": "card_magic",
     "tint": "#F2E65A"
   },

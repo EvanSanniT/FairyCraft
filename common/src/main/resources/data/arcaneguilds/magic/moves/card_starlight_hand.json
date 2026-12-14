@@ -27,7 +27,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:card_storm",
+    "preset": "arcaneguilds:card_starlight_hand",
     "seal": "card_magic",
     "tint": "#D8D0FF"
   },
