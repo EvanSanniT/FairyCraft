@@ -1,0 +1,37 @@
+{
+  "title": "Weretiger: Claw Rush",
+  "school": "arcaneguilds:beast",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:weretiger_partial",
+  "behavior": {
+    "type": "arcaneguilds:form",
+    "persist": true,
+    "drain_per_sec": 4.0,
+    "melee_damage": 12.5,
+    "already_hint": "Already transformed. Let the form go with V.",
+    "look": "soul_weretiger_partial"
+  },
+  "fx": {
+    "preset": "arcaneguilds:beast_arm",
+    "seal": "beast",
+    "tint": "#E8A040"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Elfman Strauss",
+    "canon": true
+  }
+}

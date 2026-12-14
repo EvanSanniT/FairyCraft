@@ -1,0 +1,38 @@
+{
+  "title": "Wyvern: Wing Storm",
+  "school": "arcaneguilds:beast",
+  "slot": 5,
+  "role": "aoe",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 9,
+  "range": 16,
+  "radius": 0,
+  "max_targets": 5,
+  "form": "arcaneguilds:wyvern",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "count": 5,
+    "spread_rad": 0.3,
+    "speed": 2.0,
+    "width": 0.35,
+    "duration_ticks": 12,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:wyvern_full_wing_storm",
+    "seal": "beast",
+    "tint": "#4A8A6A"
+  },
+  "element": "poison",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "title": "Vulcan: Ape Leap",
+  "school": "arcaneguilds:beast",
+  "slot": 5,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 13,
+  "range": 14,
+  "radius": 3.0,
+  "max_targets": 6,
+  "form": "arcaneguilds:vulcan",
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 24,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:vulcan_full_ape_leap",
+    "seal": "beast",
+    "tint": "#E8E0D0"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

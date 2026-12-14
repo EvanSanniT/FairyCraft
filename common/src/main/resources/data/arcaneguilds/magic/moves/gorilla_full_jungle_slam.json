@@ -1,0 +1,38 @@
+{
+  "title": "Gorilla: Jungle Slam",
+  "school": "arcaneguilds:beast",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 9,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 8,
+  "form": "arcaneguilds:gorilla",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 3.5,
+    "knockback": 0.3,
+    "vertical_push": 0.1,
+    "duration_ticks": 14,
+    "stun_ticks": 8,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:gorilla_full_jungle_slam",
+    "seal": "beast",
+    "tint": "#3A3A3A"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

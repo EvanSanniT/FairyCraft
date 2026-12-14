@@ -1,0 +1,37 @@
+{
+  "title": "Boar: Root Up",
+  "school": "arcaneguilds:beast",
+  "slot": 6,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 9,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 8,
+  "form": "arcaneguilds:boar",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 3.5,
+    "knockback": 0.3,
+    "vertical_push": 0.5,
+    "duration_ticks": 14,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:boar_full_root_up",
+    "seal": "beast",
+    "tint": "#8A5A3A"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

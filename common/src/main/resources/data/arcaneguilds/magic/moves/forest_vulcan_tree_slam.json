@@ -1,0 +1,34 @@
+{
+  "title": "Forest Vulcan: Tree Slam",
+  "school": "arcaneguilds:beast",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 13,
+  "range": 14,
+  "radius": 3.0,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 24,
+    "stun_ticks": 8
+  },
+  "fx": {
+    "preset": "arcaneguilds:wool_bomb",
+    "seal": "beast",
+    "tint": "#6A9A4A"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

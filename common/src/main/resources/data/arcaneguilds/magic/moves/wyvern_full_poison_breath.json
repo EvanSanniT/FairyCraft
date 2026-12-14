@@ -1,0 +1,36 @@
+{
+  "title": "Wyvern: Poison Breath",
+  "school": "arcaneguilds:beast",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 12,
+  "cooldown_ticks": 40,
+  "damage": 13,
+  "range": 14,
+  "radius": 1.1,
+  "max_targets": 4,
+  "form": "arcaneguilds:wyvern",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 1.1,
+    "pierce": true,
+    "effects": "poison:60:0",
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:wyvern_full_poison_breath",
+    "seal": "beast",
+    "tint": "#4A8A6A"
+  },
+  "element": "poison",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

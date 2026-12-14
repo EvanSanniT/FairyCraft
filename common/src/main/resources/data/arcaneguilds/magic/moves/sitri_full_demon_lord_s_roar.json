@@ -1,0 +1,36 @@
+{
+  "title": "Sitri: Demon Lord's Roar",
+  "school": "arcaneguilds:demon",
+  "slot": 6,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 12,
+  "cooldown_ticks": 40,
+  "damage": 15,
+  "range": 14,
+  "radius": 1.1,
+  "max_targets": 4,
+  "form": "arcaneguilds:sitri",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 1.1,
+    "pierce": true,
+    "burn_ticks": 60,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:sitri_full_demon_lord_s_roar",
+    "seal": "demon",
+    "tint": "#E0502A"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "Mirajane Strauss",
+    "canon": false
+  }
+}

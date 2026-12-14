@@ -1,0 +1,33 @@
+{
+  "title": "Squirrel: Scurry",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 120,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 0,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "self_effects": "speed:60:2"
+  },
+  "fx": {
+    "preset": "arcaneguilds:storm_mail",
+    "seal": "animal_soul",
+    "tint": "#B07A4A"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}

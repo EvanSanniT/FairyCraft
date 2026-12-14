@@ -1,0 +1,35 @@
+{
+  "title": "Dolphin: Echo Blast",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 5,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 15,
+  "range": 18,
+  "radius": 0.8,
+  "max_targets": 3,
+  "form": "arcaneguilds:dolphin",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.8,
+    "pierce": true,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:dolphin_full_echo_blast",
+    "seal": "animal_soul",
+    "tint": "#6AB0E0"
+  },
+  "element": "water",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}

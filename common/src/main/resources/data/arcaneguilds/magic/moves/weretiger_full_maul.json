@@ -1,0 +1,37 @@
+{
+  "title": "Weretiger: Maul",
+  "school": "arcaneguilds:beast",
+  "slot": 5,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 18,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:weretiger",
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.3,
+    "max_hits_per_target": 2,
+    "reset_immunity": true,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:weretiger_full_maul",
+    "seal": "beast",
+    "tint": "#E8A040"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Elfman Strauss",
+    "canon": false
+  }
+}

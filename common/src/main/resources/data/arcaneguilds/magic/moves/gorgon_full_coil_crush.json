@@ -1,0 +1,38 @@
+{
+  "title": "Gorgon: Coil Crush",
+  "school": "arcaneguilds:demon",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 40,
+  "damage": 4,
+  "range": 16,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:gorgon",
+  "behavior": {
+    "type": "arcaneguilds:bind",
+    "duration_ticks": 30,
+    "interval_ticks": 15,
+    "width": 0.7,
+    "pin": true,
+    "reset_immunity": true,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:gorgon_full_coil_crush",
+    "seal": "demon",
+    "tint": "#6A8A4A"
+  },
+  "element": "poison",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

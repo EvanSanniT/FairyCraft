@@ -1,0 +1,33 @@
+{
+  "title": "Turtle: Shell Spin",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 14,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.3
+  },
+  "fx": {
+    "preset": "arcaneguilds:regulus_impact",
+    "seal": "animal_soul",
+    "tint": "#4A8A5A"
+  },
+  "element": "water",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}

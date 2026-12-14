@@ -1,0 +1,36 @@
+{
+  "title": "Hellhound: Ember Trail",
+  "school": "arcaneguilds:demon",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 13,
+  "range": 18,
+  "radius": 0.8,
+  "max_targets": 3,
+  "form": "arcaneguilds:hellhound",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.8,
+    "pierce": true,
+    "burn_ticks": 40,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:hellhound_full_ember_trail",
+    "seal": "demon",
+    "tint": "#E06A2A"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

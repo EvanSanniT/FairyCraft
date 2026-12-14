@@ -1,0 +1,36 @@
+{
+  "title": "Shade: Black Mist",
+  "school": "arcaneguilds:demon",
+  "slot": 6,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 12,
+  "range": 14,
+  "radius": 3.0,
+  "max_targets": 6,
+  "form": "arcaneguilds:shade",
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 24,
+    "effects": "blindness:40:0",
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:shade_full_black_mist",
+    "seal": "demon",
+    "tint": "#2A2A3A"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

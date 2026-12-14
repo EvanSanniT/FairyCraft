@@ -1,0 +1,32 @@
+{
+  "title": "Alegria: Mirth Shield",
+  "school": "arcaneguilds:demon",
+  "slot": 3,
+  "role": "defensive",
+  "shape": "shield",
+  "cast": {
+    "type": "charge",
+    "windup_ticks": 16
+  },
+  "cost": 9,
+  "cooldown_ticks": 60,
+  "damage": 0,
+  "range": 0,
+  "radius": 1.6,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:shield",
+    "hits": 1
+  },
+  "fx": {
+    "preset": "arcaneguilds:dark_ecriture_reflection",
+    "seal": "demon",
+    "tint": "#E870B0"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Mirajane Strauss",
+    "canon": false
+  }
+}

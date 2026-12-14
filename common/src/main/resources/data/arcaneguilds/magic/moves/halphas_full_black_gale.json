@@ -1,0 +1,37 @@
+{
+  "title": "Halphas: Black Gale",
+  "school": "arcaneguilds:demon",
+  "slot": 5,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 10,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 8,
+  "form": "arcaneguilds:halphas",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 3.5,
+    "knockback": 0.8,
+    "vertical_push": 0.1,
+    "duration_ticks": 14,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:halphas_full_black_gale",
+    "seal": "demon",
+    "tint": "#3A2A5A"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Mirajane Strauss",
+    "canon": false
+  }
+}

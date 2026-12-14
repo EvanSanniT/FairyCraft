@@ -7,7 +7,51 @@
     "arcaneguilds:evil_explosion"
   ],
   "pool_moves": [
-    "arcaneguilds:darkness_stream"
+    "arcaneguilds:darkness_stream",
+    "arcaneguilds:sitri_demon_flare",
+    "arcaneguilds:sitri_blaze_guard",
+    "arcaneguilds:sitri_full_inferno_pillar",
+    "arcaneguilds:sitri_full_hellfire_rush",
+    "arcaneguilds:sitri_full_crimson_wings",
+    "arcaneguilds:sitri_full_demon_lord_s_roar",
+    "arcaneguilds:halphas_shadow_dive",
+    "arcaneguilds:halphas_night_veil",
+    "arcaneguilds:halphas_full_raven_storm",
+    "arcaneguilds:halphas_full_eclipse_talon",
+    "arcaneguilds:halphas_full_black_gale",
+    "arcaneguilds:halphas_full_abyss_wing",
+    "arcaneguilds:alegria_laughing_chains",
+    "arcaneguilds:alegria_mirth_shield",
+    "arcaneguilds:alegria_full_carnival",
+    "arcaneguilds:alegria_full_jester_s_dance",
+    "arcaneguilds:alegria_full_glee_bomb",
+    "arcaneguilds:alegria_full_final_laugh",
+    "arcaneguilds:gorgon_serpent_hair",
+    "arcaneguilds:gorgon_scale_guard",
+    "arcaneguilds:gorgon_full_petrify_wave",
+    "arcaneguilds:gorgon_full_coil_crush",
+    "arcaneguilds:gorgon_full_snake_pit",
+    "arcaneguilds:gorgon_full_medusa_eye",
+    "arcaneguilds:imp_spark_hop",
+    "arcaneguilds:imp_full_mischief_swarm",
+    "arcaneguilds:imp_full_hex_bolt",
+    "arcaneguilds:imp_full_prank_blast",
+    "arcaneguilds:imp_full_pitchfork_rush",
+    "arcaneguilds:gargoyle_dive_crash",
+    "arcaneguilds:gargoyle_full_rubble_storm",
+    "arcaneguilds:gargoyle_full_granite_fist",
+    "arcaneguilds:gargoyle_full_statue_guard",
+    "arcaneguilds:gargoyle_full_spire_drop",
+    "arcaneguilds:hellhound_howl",
+    "arcaneguilds:hellhound_full_flame_pack",
+    "arcaneguilds:hellhound_full_ember_trail",
+    "arcaneguilds:hellhound_full_cinder_maw",
+    "arcaneguilds:hellhound_full_hunt",
+    "arcaneguilds:shade_fade",
+    "arcaneguilds:shade_full_umbral_wave",
+    "arcaneguilds:shade_full_night_hands",
+    "arcaneguilds:shade_full_dusk_step",
+    "arcaneguilds:shade_full_black_mist"
   ],
   "full_forms": [
     "arcaneguilds:satan_soul_full"
@@ -23,5 +67,163 @@
     "magic_power": 0.2,
     "focus": 0.05,
     "speed": 0.15
-  }
+  },
+  "arsenal": [
+    {
+      "id": "arcaneguilds:soul_sitri",
+      "title": "Satan Soul: Sitri",
+      "rarity": "legendary",
+      "source": "A soul from the series",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:sitri_partial",
+      "moves": [
+        "arcaneguilds:sitri_demon_flare",
+        "arcaneguilds:sitri_blaze_guard"
+      ],
+      "full_form": "arcaneguilds:sitri_full",
+      "full_moves": [
+        "arcaneguilds:sitri_full_inferno_pillar",
+        "arcaneguilds:sitri_full_hellfire_rush",
+        "arcaneguilds:sitri_full_crimson_wings",
+        "arcaneguilds:sitri_full_demon_lord_s_roar"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_halphas",
+      "title": "Satan Soul: Halphas",
+      "rarity": "epic",
+      "source": "A soul from the series",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:halphas_partial",
+      "moves": [
+        "arcaneguilds:halphas_shadow_dive",
+        "arcaneguilds:halphas_night_veil"
+      ],
+      "full_form": "arcaneguilds:halphas_full",
+      "full_moves": [
+        "arcaneguilds:halphas_full_raven_storm",
+        "arcaneguilds:halphas_full_eclipse_talon",
+        "arcaneguilds:halphas_full_black_gale",
+        "arcaneguilds:halphas_full_abyss_wing"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_alegria",
+      "title": "Satan Soul: Alegria",
+      "rarity": "epic",
+      "source": "A soul from the series",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:alegria_partial",
+      "moves": [
+        "arcaneguilds:alegria_laughing_chains",
+        "arcaneguilds:alegria_mirth_shield"
+      ],
+      "full_form": "arcaneguilds:alegria_full",
+      "full_moves": [
+        "arcaneguilds:alegria_full_carnival",
+        "arcaneguilds:alegria_full_jester_s_dance",
+        "arcaneguilds:alegria_full_glee_bomb",
+        "arcaneguilds:alegria_full_final_laugh"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_gorgon",
+      "title": "Gorgon Soul",
+      "rarity": "epic",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:gorgon_partial",
+      "moves": [
+        "arcaneguilds:gorgon_serpent_hair",
+        "arcaneguilds:gorgon_scale_guard"
+      ],
+      "full_form": "arcaneguilds:gorgon_full",
+      "full_moves": [
+        "arcaneguilds:gorgon_full_petrify_wave",
+        "arcaneguilds:gorgon_full_coil_crush",
+        "arcaneguilds:gorgon_full_snake_pit",
+        "arcaneguilds:gorgon_full_medusa_eye"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_imp",
+      "title": "Imp Soul",
+      "rarity": "rare",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:imp_partial",
+      "moves": [
+        "arcaneguilds:imp_spark_hop"
+      ],
+      "full_form": "arcaneguilds:imp_full",
+      "full_moves": [
+        "arcaneguilds:imp_full_mischief_swarm",
+        "arcaneguilds:imp_full_hex_bolt",
+        "arcaneguilds:imp_full_prank_blast",
+        "arcaneguilds:imp_full_pitchfork_rush"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_gargoyle",
+      "title": "Gargoyle Soul",
+      "rarity": "rare",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:gargoyle_partial",
+      "moves": [
+        "arcaneguilds:gargoyle_dive_crash"
+      ],
+      "full_form": "arcaneguilds:gargoyle_full",
+      "full_moves": [
+        "arcaneguilds:gargoyle_full_rubble_storm",
+        "arcaneguilds:gargoyle_full_granite_fist",
+        "arcaneguilds:gargoyle_full_statue_guard",
+        "arcaneguilds:gargoyle_full_spire_drop"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_hellhound",
+      "title": "Hellhound Soul",
+      "rarity": "rare",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:hellhound_partial",
+      "moves": [
+        "arcaneguilds:hellhound_howl"
+      ],
+      "full_form": "arcaneguilds:hellhound_full",
+      "full_moves": [
+        "arcaneguilds:hellhound_full_flame_pack",
+        "arcaneguilds:hellhound_full_ember_trail",
+        "arcaneguilds:hellhound_full_cinder_maw",
+        "arcaneguilds:hellhound_full_hunt"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_shade",
+      "title": "Shade Soul",
+      "rarity": "rare",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:shade_partial",
+      "moves": [
+        "arcaneguilds:shade_fade"
+      ],
+      "full_form": "arcaneguilds:shade_full",
+      "full_moves": [
+        "arcaneguilds:shade_full_umbral_wave",
+        "arcaneguilds:shade_full_night_hands",
+        "arcaneguilds:shade_full_dusk_step",
+        "arcaneguilds:shade_full_black_mist"
+      ],
+      "source_mob": ""
+    }
+  ]
 }

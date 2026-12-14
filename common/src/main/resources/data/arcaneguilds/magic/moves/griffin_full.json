@@ -1,0 +1,44 @@
+{
+  "title": "Animal Soul: Griffin",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 14
+  },
+  "cost": 20,
+  "cooldown_ticks": 20,
+  "damage": 18,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:griffin",
+  "behavior": {
+    "type": "arcaneguilds:form",
+    "persist": true,
+    "full": true,
+    "prestige": 1,
+    "role": "speed",
+    "drain_per_sec": 6.0,
+    "melee_damage": 17.5,
+    "melee_cut": 0.75,
+    "other_cut": 0.8,
+    "look": "soul_griffin",
+    "already_hint": "Already in Animal Soul: Griffin. Press V to let it go.",
+    "wings": true,
+    "fly": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:beast_arm",
+    "seal": "animal_soul",
+    "tint": "#E8C060"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "title": "Wolf: Moon Howl",
+  "school": "arcaneguilds:beast",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 9,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 8,
+  "form": "arcaneguilds:wolf",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 3.5,
+    "knockback": 0.3,
+    "vertical_push": 0.1,
+    "duration_ticks": 14,
+    "effects": "weakness:40:0",
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:wolf_full_moon_howl",
+    "seal": "beast",
+    "tint": "#9A9AA8"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

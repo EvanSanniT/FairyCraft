@@ -1,0 +1,36 @@
+{
+  "title": "Sitri: Hellfire Rush",
+  "school": "arcaneguilds:demon",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 18,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:sitri",
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.3,
+    "burn_ticks": 40,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:sitri_full_hellfire_rush",
+    "seal": "demon",
+    "tint": "#E0502A"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "Mirajane Strauss",
+    "canon": false
+  }
+}

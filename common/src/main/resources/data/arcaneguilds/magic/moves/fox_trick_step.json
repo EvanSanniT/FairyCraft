@@ -1,0 +1,34 @@
+{
+  "title": "Fox: Trick Step",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 120,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 0,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "self_effects": "speed:40:2",
+    "projectile_cut": 0.6
+  },
+  "fx": {
+    "preset": "arcaneguilds:storm_mail",
+    "seal": "animal_soul",
+    "tint": "#E8804A"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}

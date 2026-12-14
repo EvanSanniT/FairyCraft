@@ -1,0 +1,35 @@
+{
+  "title": "Owl: Moon Dive",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 13,
+  "range": 14,
+  "radius": 3.0,
+  "max_targets": 6,
+  "form": "arcaneguilds:owl",
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 24,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:owl_full_moon_dive",
+    "seal": "animal_soul",
+    "tint": "#A88A6A"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}

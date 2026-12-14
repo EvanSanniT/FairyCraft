@@ -1,0 +1,36 @@
+{
+  "title": "Weretiger: Tiger Roar",
+  "school": "arcaneguilds:beast",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 11,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 8,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 3.5,
+    "knockback": 0.3,
+    "vertical_push": 0.1,
+    "duration_ticks": 14,
+    "effects": "weakness:60:0"
+  },
+  "fx": {
+    "preset": "arcaneguilds:lion_brilliance",
+    "seal": "beast",
+    "tint": "#E8A040"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Elfman Strauss",
+    "canon": false
+  }
+}

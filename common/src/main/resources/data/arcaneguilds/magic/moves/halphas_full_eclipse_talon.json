@@ -1,0 +1,36 @@
+{
+  "title": "Halphas: Eclipse Talon",
+  "school": "arcaneguilds:demon",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 16,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:halphas",
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.3,
+    "knockback": 0.6,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:halphas_full_eclipse_talon",
+    "seal": "demon",
+    "tint": "#3A2A5A"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Mirajane Strauss",
+    "canon": false
+  }
+}

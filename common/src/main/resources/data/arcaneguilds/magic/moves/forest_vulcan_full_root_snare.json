@@ -1,0 +1,38 @@
+{
+  "title": "Forest Vulcan: Root Snare",
+  "school": "arcaneguilds:beast",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 40,
+  "damage": 4,
+  "range": 16,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:forest_vulcan",
+  "behavior": {
+    "type": "arcaneguilds:bind",
+    "duration_ticks": 30,
+    "interval_ticks": 15,
+    "width": 0.7,
+    "pin": true,
+    "reset_immunity": true,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:forest_vulcan_full_root_snare",
+    "seal": "beast",
+    "tint": "#6A9A4A"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "title": "Weretiger: King of Beasts",
+  "school": "arcaneguilds:beast",
+  "slot": 6,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 11,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 8,
+  "form": "arcaneguilds:weretiger",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 3.5,
+    "knockback": 0.9,
+    "vertical_push": 0.1,
+    "duration_ticks": 14,
+    "stun_ticks": 10,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:weretiger_full_king_of_beasts",
+    "seal": "beast",
+    "tint": "#E8A040"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Elfman Strauss",
+    "canon": false
+  }
+}
