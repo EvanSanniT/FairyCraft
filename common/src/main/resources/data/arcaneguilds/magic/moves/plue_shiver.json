@@ -1,0 +1,39 @@
+{
+  "title": "Plue: Shiver",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 5,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 8,
+  "form": "arcaneguilds:key_canis_minor",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 3.5,
+    "knockback": 0.3,
+    "vertical_push": 0.1,
+    "duration_ticks": 14,
+    "effects": "slowness:40:1",
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:plue_shiver",
+    "seal": "celestial_spirit",
+    "tint": "#E8F0FF"
+  },
+  "element": "ice",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lucy Heartfilia",
+    "canon": false
+  }
+}

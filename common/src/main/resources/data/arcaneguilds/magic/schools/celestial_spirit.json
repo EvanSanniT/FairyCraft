@@ -37,6 +37,132 @@
       "rarity": "epic",
       "source": "Gold Zodiac key of the Ram",
       "icon": "minecraft:white_wool"
+    },
+    {
+      "id": "arcaneguilds:key_aquarius",
+      "title": "Aquarius's Key",
+      "rarity": "legendary",
+      "source": "Gold Zodiac key of the Water Bearer",
+      "icon": "arcaneguilds:celestial_key_aquarius"
+    },
+    {
+      "id": "arcaneguilds:key_gemini",
+      "title": "Gemini's Key",
+      "rarity": "legendary",
+      "source": "Gold Zodiac key of the Twins",
+      "icon": "minecraft:gold_nugget"
+    },
+    {
+      "id": "arcaneguilds:key_capricorn",
+      "title": "Capricorn's Key",
+      "rarity": "legendary",
+      "source": "Gold Zodiac key of the Goat",
+      "icon": "minecraft:gold_nugget"
+    },
+    {
+      "id": "arcaneguilds:key_taurus",
+      "title": "Taurus's Key",
+      "rarity": "epic",
+      "source": "Gold Zodiac key of the Bull",
+      "icon": "minecraft:gold_nugget"
+    },
+    {
+      "id": "arcaneguilds:key_cancer",
+      "title": "Cancer's Key",
+      "rarity": "epic",
+      "source": "Gold Zodiac key of the Crab",
+      "icon": "minecraft:gold_nugget"
+    },
+    {
+      "id": "arcaneguilds:key_virgo",
+      "title": "Virgo's Key",
+      "rarity": "epic",
+      "source": "Gold Zodiac key of the Maiden",
+      "icon": "minecraft:gold_nugget"
+    },
+    {
+      "id": "arcaneguilds:key_libra",
+      "title": "Libra's Key",
+      "rarity": "epic",
+      "source": "Gold Zodiac key of the Scales",
+      "icon": "minecraft:gold_nugget"
+    },
+    {
+      "id": "arcaneguilds:key_scorpio",
+      "title": "Scorpio's Key",
+      "rarity": "epic",
+      "source": "Gold Zodiac key of the Scorpion",
+      "icon": "minecraft:gold_nugget"
+    },
+    {
+      "id": "arcaneguilds:key_sagittarius",
+      "title": "Sagittarius's Key",
+      "rarity": "epic",
+      "source": "Gold Zodiac key of the Archer",
+      "icon": "minecraft:gold_nugget"
+    },
+    {
+      "id": "arcaneguilds:key_pisces",
+      "title": "Pisces's Key",
+      "rarity": "epic",
+      "source": "Gold Zodiac key of the Fish",
+      "icon": "minecraft:gold_nugget"
+    },
+    {
+      "id": "arcaneguilds:key_canis_minor",
+      "title": "Canis Minor's Key",
+      "rarity": "rare",
+      "source": "Silver key of the Little Dog (Plue)",
+      "icon": "minecraft:iron_nugget"
+    },
+    {
+      "id": "arcaneguilds:key_lyra",
+      "title": "Lyra's Key",
+      "rarity": "rare",
+      "source": "Silver key of the Harp",
+      "icon": "minecraft:iron_nugget"
+    },
+    {
+      "id": "arcaneguilds:key_horologium",
+      "title": "Horologium's Key",
+      "rarity": "rare",
+      "source": "Silver key of the Clock",
+      "icon": "minecraft:iron_nugget"
+    },
+    {
+      "id": "arcaneguilds:key_crux",
+      "title": "Crux's Key",
+      "rarity": "rare",
+      "source": "Silver key of the Southern Cross",
+      "icon": "minecraft:iron_nugget"
+    },
+    {
+      "id": "arcaneguilds:key_pyxis",
+      "title": "Pyxis's Key",
+      "rarity": "rare",
+      "source": "Silver key of the Compass",
+      "icon": "minecraft:iron_nugget"
+    },
+    {
+      "id": "arcaneguilds:key_caelum",
+      "title": "Caelum's Key",
+      "rarity": "rare",
+      "source": "Silver key of the Chisel",
+      "icon": "minecraft:iron_nugget"
+    },
+    {
+      "id": "arcaneguilds:key_ophiuchus",
+      "title": "Ophiuchus's Key",
+      "rarity": "rare",
+      "source": "Yukino's 13th key, the Serpent Bearer",
+      "icon": "minecraft:iron_nugget"
+    },
+    {
+      "id": "arcaneguilds:key_corvus",
+      "title": "Corvus's Key",
+      "rarity": "rare",
+      "source": "Silver key of the Crow",
+      "icon": "minecraft:iron_nugget"
     }
   ]
 }

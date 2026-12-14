@@ -1,0 +1,39 @@
+{
+  "title": "Crux: Search",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 1,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 2,
+  "range": 0,
+  "radius": 8.0,
+  "max_targets": 12,
+  "form": "arcaneguilds:key_crux",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 8.0,
+    "knockback": 0.3,
+    "vertical_push": 0.1,
+    "duration_ticks": 14,
+    "effects": "glowing:200:0",
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:crux_search",
+    "seal": "celestial_spirit",
+    "tint": "#F0F0C8"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lucy Heartfilia",
+    "canon": false
+  }
+}

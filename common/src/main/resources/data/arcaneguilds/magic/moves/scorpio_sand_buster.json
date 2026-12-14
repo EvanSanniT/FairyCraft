@@ -1,0 +1,37 @@
+{
+  "title": "Sand Buster",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 15,
+  "range": 18,
+  "radius": 0.8,
+  "max_targets": 3,
+  "form": "arcaneguilds:key_scorpio",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.8,
+    "pierce": true,
+    "effects": "blindness:30:0",
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:scorpio_sand_buster",
+    "seal": "celestial_spirit",
+    "tint": "#E0C080"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "character": "Angel",
+    "canon": true
+  }
+}

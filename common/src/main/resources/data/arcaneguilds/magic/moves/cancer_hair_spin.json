@@ -1,0 +1,38 @@
+{
+  "title": "Cancer: Hair Spin",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 10,
+  "range": 0,
+  "radius": 3.0,
+  "max_targets": 8,
+  "form": "arcaneguilds:key_cancer",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 3.5,
+    "knockback": 0.3,
+    "vertical_push": 0.1,
+    "duration_ticks": 14,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:cancer_hair_spin",
+    "seal": "celestial_spirit",
+    "tint": "#F08A70"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lucy Heartfilia",
+    "canon": false
+  }
+}

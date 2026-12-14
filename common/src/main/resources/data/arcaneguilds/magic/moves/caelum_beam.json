@@ -1,0 +1,36 @@
+{
+  "title": "Caelum: Beam",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 13,
+  "range": 18,
+  "radius": 0.8,
+  "max_targets": 3,
+  "form": "arcaneguilds:key_caelum",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.8,
+    "pierce": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:caelum_beam",
+    "seal": "celestial_spirit",
+    "tint": "#C8D8F0"
+  },
+  "element": "celestial",
+  "damage_type": "magic",
+  "source": {
+    "character": "Angel",
+    "canon": false
+  }
+}

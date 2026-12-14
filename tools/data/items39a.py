@@ -1,3 +1,4 @@
+# Step 3.9a item data. Run on clean resources, then run items39b.py (it appends the key spells to kit/ItemLooks).
 import json, os, sys, collections
 ROOT = sys.argv[1]
 MOVES = os.path.join(ROOT, 'common/src/main/resources/data/arcaneguilds/magic/moves')

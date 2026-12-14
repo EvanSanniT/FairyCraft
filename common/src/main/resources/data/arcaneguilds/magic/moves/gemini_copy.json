@@ -1,0 +1,36 @@
+{
+  "title": "Gemini: Copy",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "shield",
+  "cast": {
+    "type": "charge",
+    "windup_ticks": 16
+  },
+  "cost": 9,
+  "cooldown_ticks": 60,
+  "damage": 0,
+  "range": 0,
+  "radius": 1.6,
+  "max_targets": 1,
+  "form": "arcaneguilds:key_gemini",
+  "behavior": {
+    "type": "arcaneguilds:shield",
+    "hits": 1,
+    "reflect": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:gemini_copy",
+    "seal": "celestial_spirit",
+    "tint": "#D8F0FF"
+  },
+  "element": "celestial",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lucy Heartfilia",
+    "canon": false
+  }
+}
