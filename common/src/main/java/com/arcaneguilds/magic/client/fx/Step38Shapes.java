@@ -61,11 +61,30 @@ public final class Step38Shapes {
      * never pulses as one. {@code x, y, z} is the mage's feet relative to the camera.
      */
     public static boolean puffs(FxTarget out, String preset, double x, double y, double z, double age, boolean low) {
+        return puffs(out, preset, "", 0, x, y, z, age, low);
+    }
+
+    /**
+     * Evan (Dec 14, "this is perfect... I want them to look like this"): every Slayer power-up sheds the Roar pixel
+     * flames over its aura, not just the dual modes. Dragon Force burns in the mage's own element, White Drive in
+     * gold and white light, Shadow Drive in shadow, the God Slayers' state in their black-flame palette and
+     * Demonization in ice. {@code school} picks the element; {@code tint} shades elements with no palette (Sky).
+     */
+    public static boolean puffs(FxTarget out, String preset, String school, int tint, double x, double y, double z,
+                                double age, boolean low) {
         String first, second;
         switch (preset) {
             case "arcaneguilds:lightning_flame_mode" -> { first = "fire"; second = "lightning"; }
             case "arcaneguilds:iron_shadow_mode" -> { first = "iron"; second = "dark"; }
             case "arcaneguilds:white_shadow_mode" -> { first = "white"; second = "dark"; }
+            case "arcaneguilds:white_drive" -> { first = "gold"; second = "white"; }
+            case "arcaneguilds:shadow_drive" -> { first = "dark"; second = "dark"; }
+            case "arcaneguilds:god_slayer_state" -> { first = "god_" + element(school); second = first; }
+            case "arcaneguilds:demonization" -> { first = "ice"; second = "white"; }
+            case "arcaneguilds:dragon_force", "arcaneguilds:fire_dragon_king_mode" -> {
+                first = element(school);
+                second = first;
+            }
             default -> { return false; }
         }
         int n = low ? 7 : 14;
@@ -78,10 +97,19 @@ public final class Step38Shapes {
             float alpha = (float) Math.clamp(Math.min(t / .12, (1 - t) / .3), 0, 1) * .95f;
             // The Roar sprites lead with their round end; turned over, the round end is the base and the tongue climbs.
             double tilt = Math.PI + (hash(i, 10) - .5) * .4 + .12 * Math.sin(age * .2 + i);
-            Step33Shapes.risingPuff(out, i % 2 == 0 ? first : second, t > .6 && i % 3 == 0, px, py, pz, size, tilt,
-                    alpha);
+            Step33Shapes.risingPuff(out, i % 2 == 0 ? first : second, tint, t > .6 && i % 3 == 0, px, py, pz, size,
+                    tilt, alpha);
         }
         return true;
+    }
+
+    /** The Roar element a Slayer school breathes: its id's first word, with Shadow as "dark" and Sky as "wind". */
+    static String element(String school) {
+        String id = school.substring(school.indexOf(':') + 1);
+        if (id.startsWith("shadow")) return "dark";
+        if (id.startsWith("sky")) return "wind";
+        int cut = id.indexOf('_');
+        return cut < 0 ? "fire" : id.substring(0, cut);
     }
 
     private static double hash(int i, int salt) {
