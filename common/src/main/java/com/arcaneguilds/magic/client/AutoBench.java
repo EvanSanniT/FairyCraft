@@ -507,6 +507,16 @@ final class AutoBench {
         if (mc.player == null) return;
         switch (journeyStep) {
             case 0 -> { // Out of Edolas, survival, standing in the Overworld; build the gate around the player.
+                // The bench world is kept between runs, and the last run ended with the finale: undo that first.
+                var fsrv = mc.getSingleplayerServer();
+                fsrv.execute(() -> {
+                    var fin = com.arcaneguilds.world.edolas.finale.FinaleData.get(fsrv);
+                    fin.done = fin.ready = fin.warned = false;
+                    fin.date = -1;
+                    fin.setDirty();
+                    com.arcaneguilds.world.edolas.lacrima.Charges.setOver(false);
+                    com.arcaneguilds.world.edolas.lacrima.MagicReserves.get(fsrv).set(fsrv, 100);
+                });
                 mc.options.hideGui = false;
                 locked = false;
                 server(mc, "gamemode survival @a");
@@ -1128,7 +1138,8 @@ final class AutoBench {
                 }
                 if (journeyWait - builtAt < 100 || !lit(mc) && journeyWait - builtAt < 3000) return;
                 var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
-                boolean palace = data.built && lvl.getBlockState(data.throne).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK);
+                boolean palace = data.built && (lvl.getBlockState(data.throne).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK)
+                        || lvl.getBlockState(data.throne).is(com.arcaneguilds.world.edolas.station.StationRegistry.STATION.get()));
                 journeyShot(mc, "19-extalia", palace, "Extalia raised at " + data.extalia.toShortString() + "; throne "
                         + (palace ? "in place" : "missing") + "; Lacrima Isle and farm isle beside it");
                 srv.execute(() -> {
