@@ -1,0 +1,35 @@
+{
+  "title": "Ataraxia: Stillness",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "shield",
+  "cast": {
+    "type": "charge",
+    "windup_ticks": 16
+  },
+  "cost": 9,
+  "cooldown_ticks": 60,
+  "damage": 0,
+  "range": 0,
+  "radius": 1.6,
+  "max_targets": 1,
+  "form": "arcaneguilds:armor_ataraxia",
+  "behavior": {
+    "type": "arcaneguilds:shield",
+    "hits": 1,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:ataraxia_stillness",
+    "seal": "sword_magic",
+    "tint": "#B0E0F0"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": false
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "title": "Quick Reload",
+  "school": "arcaneguilds:guns_magic",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 120,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 0,
+  "form": "arcaneguilds:gun_twin_hunter",
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "self_effects": "speed:60:1",
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:twin_hunter_quick_reload",
+    "seal": "guns_magic",
+    "tint": "#F0D080"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

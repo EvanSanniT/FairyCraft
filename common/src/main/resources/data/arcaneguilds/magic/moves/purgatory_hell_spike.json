@@ -1,0 +1,36 @@
+{
+  "title": "Purgatory: Hell Spike",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 12,
+  "cooldown_ticks": 40,
+  "damage": 16,
+  "range": 18,
+  "radius": 0.8,
+  "max_targets": 3,
+  "form": "arcaneguilds:armor_purgatory",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 1.2,
+    "pierce": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:purgatory_hell_spike",
+    "seal": "sword_magic",
+    "tint": "#5A4A5A"
+  },
+  "element": "dark",
+  "damage_type": "physical",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": false
+  }
+}

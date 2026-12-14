@@ -1,0 +1,39 @@
+{
+  "title": "Chain Bolt Round",
+  "school": "arcaneguilds:guns_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 8,
+  "range": 16,
+  "radius": 0,
+  "max_targets": 5,
+  "form": "arcaneguilds:gun_thunderclap",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "count": 3,
+    "spread_rad": 0.25,
+    "speed": 2.4,
+    "width": 0.3,
+    "duration_ticks": 10,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:thunderclap_chain_bolt_round",
+    "seal": "guns_magic",
+    "tint": "#F5D76E"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "title": "Card Magic: Starlight Hand",
+  "school": "arcaneguilds:card_magic",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 15,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:card_the_star",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.2,
+    "width": 0.35,
+    "homing": true,
+    "require_target": true,
+    "max_homing_ticks": 14,
+    "per_tick_fx": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:card_starlight_hand",
+    "seal": "card_magic",
+    "tint": "#D8D0FF"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "character": "Cana Alberona",
+    "canon": false
+  }
+}

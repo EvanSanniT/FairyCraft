@@ -1,0 +1,37 @@
+{
+  "title": "Lightning Empress: Thunder Spear",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 12,
+  "cooldown_ticks": 40,
+  "damage": 14,
+  "range": 18,
+  "radius": 0.8,
+  "max_targets": 3,
+  "form": "arcaneguilds:armor_lightning_empress",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.8,
+    "pierce": true,
+    "stun_ticks": 8,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:lightning_empress_thunder_spear",
+    "seal": "sword_magic",
+    "tint": "#F2E65A"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": false
+  }
+}

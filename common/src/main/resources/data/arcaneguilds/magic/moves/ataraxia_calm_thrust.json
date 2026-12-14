@@ -1,0 +1,36 @@
+{
+  "title": "Ataraxia: Calm Thrust",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 12,
+  "cooldown_ticks": 40,
+  "damage": 16,
+  "range": 20,
+  "radius": 0.8,
+  "max_targets": 3,
+  "form": "arcaneguilds:armor_ataraxia",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.6,
+    "pierce": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:ataraxia_calm_thrust",
+    "seal": "sword_magic",
+    "tint": "#9AD0E0"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": false
+  }
+}

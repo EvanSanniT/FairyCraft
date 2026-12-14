@@ -41,7 +41,13 @@ class Step214RulesTest {
         for (School s : List.of(School.SWORD_MAGIC, School.GUNS_MAGIC, School.CARD_MAGIC, School.CELESTIAL_SPIRIT)) {
             var school = c.schools().get(s.id);
             long items = school.arsenal().stream().filter(e -> !ItemKits.spells(c, e).isEmpty()).count();
-            assertEquals(2, items, s.id + " has two items with spells");
+            // Step 3.9a adds the Rare+ items: Requip 12, Guns and Cards 10 each plus their Uncommon one.
+            int expected = switch (s) {
+                case SWORD_MAGIC -> 12;
+                case GUNS_MAGIC, CARD_MAGIC -> 11;
+                default -> 2;
+            };
+            assertEquals(expected, items, s.id + " items with spells");
         }
         for (var m : c.moves().values())
             if (ItemKits.isItemSpell(m)) assertNotNull(ItemKits.owner(c, m), m.id() + " names a real Arsenal item");

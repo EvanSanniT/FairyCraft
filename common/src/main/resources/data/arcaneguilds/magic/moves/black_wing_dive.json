@@ -1,0 +1,36 @@
+{
+  "title": "Black Wing: Dive",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 13,
+  "range": 10,
+  "radius": 2.5,
+  "max_targets": 4,
+  "form": "arcaneguilds:armor_black_wing",
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 24,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:black_wing_dive",
+    "seal": "sword_magic",
+    "tint": "#4A3A6A"
+  },
+  "element": "dark",
+  "damage_type": "physical",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": false
+  }
+}

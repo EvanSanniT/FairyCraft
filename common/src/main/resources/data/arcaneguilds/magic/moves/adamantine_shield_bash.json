@@ -1,0 +1,37 @@
+{
+  "title": "Adamantine: Shield Bash",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 40,
+  "damage": 10,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:armor_adamantine",
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.3,
+    "knockback": 0.8,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:adamantine_shield_bash",
+    "seal": "sword_magic",
+    "tint": "#C9CFD9"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": false
+  }
+}

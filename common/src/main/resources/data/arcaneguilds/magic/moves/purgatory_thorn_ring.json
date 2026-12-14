@@ -1,0 +1,39 @@
+{
+  "title": "Purgatory: Thorn Ring",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 10,
+  "range": 0,
+  "radius": 4.0,
+  "max_targets": 8,
+  "form": "arcaneguilds:armor_purgatory",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 3.5,
+    "knockback": 0.3,
+    "vertical_push": 0.1,
+    "duration_ticks": 14,
+    "effects": "slowness:40:1",
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:purgatory_thorn_ring",
+    "seal": "sword_magic",
+    "tint": "#6A5A6A"
+  },
+  "element": "dark",
+  "damage_type": "physical",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": false
+  }
+}

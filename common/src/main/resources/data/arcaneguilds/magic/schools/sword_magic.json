@@ -30,7 +30,11 @@
       "rarity": "rare",
       "source": "Erza's armour of a hundred blades",
       "icon": "arcaneguilds:heavens_wheel_blade",
-      "weapon": { "kind": "sword", "art": "", "signature": "" }
+      "weapon": {
+        "kind": "sword",
+        "art": "",
+        "signature": ""
+      }
     },
     {
       "id": "arcaneguilds:armor_morning_star",
@@ -38,7 +42,131 @@
       "rarity": "epic",
       "source": "Erza's armour of light",
       "icon": "minecraft:golden_chestplate",
-      "weapon": { "kind": "sword", "art": "", "signature": "" }
+      "weapon": {
+        "kind": "sword",
+        "art": "arcaneguilds:weapon_dash_slash",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:armor_black_wing",
+      "title": "Black Wing Armor",
+      "rarity": "rare",
+      "source": "Erza's winged armour",
+      "icon": "minecraft:netherite_chestplate",
+      "weapon": {
+        "kind": "sword",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:armor_flame_empress",
+      "title": "Flame Empress Armor",
+      "rarity": "rare",
+      "source": "Erza's fire-proof armour",
+      "icon": "minecraft:golden_chestplate",
+      "weapon": {
+        "kind": "sword",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:armor_sea_empress",
+      "title": "Sea Empress Armor",
+      "rarity": "rare",
+      "source": "Erza's water armour",
+      "icon": "minecraft:diamond_chestplate",
+      "weapon": {
+        "kind": "sword",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:armor_lightning_empress",
+      "title": "Lightning Empress Armor",
+      "rarity": "rare",
+      "source": "Erza's lightning armour",
+      "icon": "minecraft:chainmail_chestplate",
+      "weapon": {
+        "kind": "spear",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:armor_adamantine",
+      "title": "Adamantine Armor",
+      "rarity": "rare",
+      "source": "Erza's shield armour",
+      "icon": "minecraft:iron_chestplate",
+      "weapon": {
+        "kind": "hammer",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:armor_purgatory",
+      "title": "Purgatory Armor",
+      "rarity": "epic",
+      "source": "Erza's spiked armour",
+      "icon": "minecraft:netherite_chestplate",
+      "weapon": {
+        "kind": "hammer",
+        "art": "arcaneguilds:weapon_slam",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:clothing_clear_heart",
+      "title": "Clear Heart Clothing",
+      "rarity": "epic",
+      "source": "Erza's two-sword clothing",
+      "icon": "minecraft:leather_chestplate",
+      "weapon": {
+        "kind": "sword",
+        "art": "arcaneguilds:weapon_dash_slash",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:armor_ataraxia",
+      "title": "Ataraxia Armor",
+      "rarity": "epic",
+      "source": "Erza's calm armour",
+      "icon": "minecraft:diamond_chestplate",
+      "weapon": {
+        "kind": "spear",
+        "art": "arcaneguilds:weapon_lunge",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:armor_nakagami",
+      "title": "Nakagami Armor",
+      "rarity": "legendary",
+      "source": "Erza's armour that cuts magic itself",
+      "icon": "minecraft:netherite_chestplate",
+      "weapon": {
+        "kind": "spear",
+        "art": "arcaneguilds:weapon_lunge",
+        "signature": "arcaneguilds:nakagami_starlight"
+      }
+    },
+    {
+      "id": "arcaneguilds:armor_armadura_fairy",
+      "title": "Armadura Fairy",
+      "rarity": "legendary",
+      "source": "Erza's strongest fairy armour",
+      "icon": "minecraft:golden_chestplate",
+      "weapon": {
+        "kind": "sword",
+        "art": "arcaneguilds:weapon_dash_slash",
+        "signature": "arcaneguilds:armadura_fairy_blade_rain"
+      }
     }
   ]
 }

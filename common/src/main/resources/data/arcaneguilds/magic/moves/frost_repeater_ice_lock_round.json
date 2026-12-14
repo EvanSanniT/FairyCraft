@@ -1,0 +1,38 @@
+{
+  "title": "Ice Lock Round",
+  "school": "arcaneguilds:guns_magic",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 8,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:gun_frost_repeater",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.6,
+    "width": 0.35,
+    "slow_ticks": 20,
+    "slow_amp": 6,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:frost_repeater_ice_lock_round",
+    "seal": "guns_magic",
+    "tint": "#B8E8FF"
+  },
+  "element": "ice",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

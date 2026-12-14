@@ -1,0 +1,37 @@
+{
+  "title": "Card Magic: Night Veil",
+  "school": "arcaneguilds:card_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 15,
+  "range": 14,
+  "radius": 3.5,
+  "max_targets": 6,
+  "form": "arcaneguilds:card_the_moon",
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 24,
+    "effects": "blindness:60:0",
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:card_night_veil",
+    "seal": "card_magic",
+    "tint": "#5A4A8A"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Cana Alberona",
+    "canon": false
+  }
+}

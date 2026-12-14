@@ -51,6 +51,10 @@ public final class KnownFxPresets {
             "arcaneguilds:weapon_slam",
             "arcaneguilds:weapon_fan_shot",
             "arcaneguilds:weapon_charged_shot",
+            "arcaneguilds:nakagami_starlight",
+            "arcaneguilds:royal_judgement",
+            "arcaneguilds:world_deal",
+            "arcaneguilds:armadura_fairy_blade_rain",
             "arcaneguilds:dragon_roar",
             "arcaneguilds:white_dragon_roar",
             "arcaneguilds:dragon_claw_strike",
@@ -124,6 +128,6 @@ public final class KnownFxPresets {
             "arcaneguilds:beast_soul_charge");
 
     public static boolean isKnown(String id) {
-        return id != null && ALL.contains(id);
+        return id != null && (ALL.contains(id) || ItemLooks.BASE.containsKey(id));
     }
 }

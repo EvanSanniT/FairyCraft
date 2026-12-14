@@ -1,0 +1,37 @@
+{
+  "title": "Purgatory: Mace Quake",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 15,
+  "range": 8,
+  "radius": 3.0,
+  "max_targets": 6,
+  "form": "arcaneguilds:armor_purgatory",
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 24,
+    "stun_ticks": 12,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:purgatory_mace_quake",
+    "seal": "sword_magic",
+    "tint": "#7A6A70"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": false
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "title": "Nakagami Starlight",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 16,
+  "cooldown_ticks": 100,
+  "damage": 25,
+  "range": 22,
+  "radius": 0.8,
+  "max_targets": 6,
+  "form": "arcaneguilds:armor_nakagami",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 1.6,
+    "pierce": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:nakagami_starlight",
+    "seal": "sword_magic",
+    "tint": "#E8E0FF"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": true
+  }
+}

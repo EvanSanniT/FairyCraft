@@ -1,0 +1,40 @@
+{
+  "title": "Frost Spray",
+  "school": "arcaneguilds:guns_magic",
+  "slot": 1,
+  "role": "aoe",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 7,
+  "range": 16,
+  "radius": 0,
+  "max_targets": 5,
+  "form": "arcaneguilds:gun_frost_repeater",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "count": 5,
+    "spread_rad": 0.35,
+    "speed": 2.4,
+    "width": 0.3,
+    "duration_ticks": 10,
+    "effects": "slowness:30:0",
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:frost_repeater_frost_spray",
+    "seal": "guns_magic",
+    "tint": "#9AD8F8"
+  },
+  "element": "ice",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "title": "Thunderclap",
+  "school": "arcaneguilds:guns_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 13,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:gun_thunderclap",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.6,
+    "width": 0.35,
+    "knockback": 0.5,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:thunderclap_thunderclap",
+    "seal": "guns_magic",
+    "tint": "#F2E65A"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}
