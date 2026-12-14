@@ -1088,9 +1088,17 @@ final class AutoBench {
                 journeyWait = 0;
             }
             case 64 -> {
-                if (++journeyWait < 240) return;
                 var srv = mc.getSingleplayerServer();
                 var data = com.arcaneguilds.world.edolas.sky.SkyData.get(srv);
+                // The build runs on the server thread and takes a while in software GL: wait for it, then for chunks.
+                if (!data.built || data.extalia == null) {
+                    if (++journeyWait < 6000) return;
+                    journeyShot(mc, "19-extalia", false, "Extalia never finished building");
+                    journeyStep = 99;
+                    return;
+                }
+                if (++journeyWait < 240 || builtAt < 0 && (builtAt = journeyWait) < 0) return;
+                if (journeyWait - builtAt < 200) return;
                 var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
                 boolean palace = data.built && lvl.getBlockState(data.throne).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK);
                 journeyShot(mc, "19-extalia", palace, "Extalia raised at " + data.extalia.toShortString() + "; throne "
@@ -1150,6 +1158,7 @@ final class AutoBench {
     }
 
     private static net.minecraft.world.Difficulty benchDifficulty;
+    private static int builtAt = -1;
 
     /** Puts the bench player, flying, at (x, y, z) looking at (tx, ty, tz) in Edolas. */
     private static void look(net.minecraft.server.MinecraftServer srv, double x, double y, double z, double tx, double ty, double tz) {
