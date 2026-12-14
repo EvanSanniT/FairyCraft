@@ -31,7 +31,7 @@ public final class WeaponArts {
 
     private static final class State {
         String lastWeapon = "", armed = "";
-        long ready, lastHit = Long.MIN_VALUE / 2, swapReady, armedUntil;
+        long ready, lastHit = Long.MIN_VALUE / 2, swapReady;
         int combo, chamber;
     }
 
@@ -98,7 +98,7 @@ public final class WeaponArts {
         }
         boolean landed = false;
         for (var target : targets) {
-            boolean swapStrike = state.armed.equals(entry.id()) && time <= state.armedUntil;
+            boolean swapStrike = state.armed.equals(entry.id());
             float before = target.getHealth() + target.getAbsorptionAmount();
             float raw = base * (float) (last ? attack.lastMultiplier() : 1);
             if (swapStrike) raw *= (float) tuning.requipDamage();
@@ -135,14 +135,12 @@ public final class WeaponArts {
         long time = now(p);
         state.chamber = 0;
         state.armed = "";
-        if (Casting.state(p).school == School.SWORD_MAGIC && previous != null && previous.weapon() != null
-                && next != null && next.weapon() != null && state.lastWeapon.equals(previous.id())
-                && !previous.id().equals(next.id()) && time >= state.swapReady && time - state.lastHit <= tuning.requipWindow()) {
+        if (Casting.state(p).school == School.SWORD_MAGIC && next != null && next.weapon() != null
+                && (previous == null || state.lastWeapon.equals(previous.id())) && !state.lastWeapon.isEmpty()
+                && !state.lastWeapon.equals(next.id()) && time >= state.swapReady && time - state.lastHit <= tuning.requipWindow())
             state.armed = next.id();
-            state.armedUntil = time + tuning.requipWindow();
-        }
         state.combo = 0;
-        state.lastWeapon = "";
+        if (next != null) state.lastWeapon = "";
     }
 
     public static MoveDef art(ArsenalEntry entry) {
@@ -233,7 +231,8 @@ public final class WeaponArts {
             var owner = mark.owner();
             if (owner.server != server) continue;
             if (target.isRemoved() || !target.isAlive() || !owner.isAlive() || owner.isRemoved()
-                    || owner.level() != mark.level() || target.level() != mark.level()) {
+                    || owner.level() != mark.level() || target.level() != mark.level()
+                    || !Casting.state(owner).collection().arsenal().contains(mark.entry().id())) {
                 it.remove();
                 continue;
             }
@@ -245,6 +244,10 @@ public final class WeaponArts {
                 effect(owner, mark.entry(), "weapon_pop", at, at, "none");
             }
         }
+    }
+
+    static void clear(ServerPlayer p) {
+        STATES.remove(p);
     }
 
     public static void sync(ServerPlayer p, MagicData data, CompoundTag tag) {

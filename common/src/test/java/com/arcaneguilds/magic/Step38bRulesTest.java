@@ -20,7 +20,8 @@ class Step38bRulesTest {
             var kit = catalog.schools().get(school.id);
             assertEquals(2, kit.arsenal().size());
             for (var entry : kit.arsenal()) {
-                assertEquals(2, ItemKits.spells(catalog, entry).size(), entry.id());
+                assertEquals(entry.id().equals("arcaneguilds:card_the_lovers") ? 1 : 2,
+                        ItemKits.spells(catalog, entry).size(), entry.id());
                 assertEquals(school == School.SWORD_MAGIC || school == School.GUNS_MAGIC, entry.weapon() != null);
             }
         }

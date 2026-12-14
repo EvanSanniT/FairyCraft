@@ -148,7 +148,7 @@ class Step30RulesTest {
     }
 
     @Test
-    void weaponBandsRiseFromCommonToLegendary() {
+    void weaponBandsRiseFromCommonToLegendary() throws IOException {
         var bands = BalanceBands.bundled();
         var rows = BalanceReport.rows(MagicKits.bundled(), bands);
         double previous = 0;

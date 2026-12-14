@@ -2586,6 +2586,7 @@ public final class Casting {
     }
 
     public static void clear(ServerPlayer p) {
+        WeaponArts.clear(p);
         pending.remove(p);
         roars.removeIf(roar -> roar.cast.p == p);
         drawnItems.remove(p.getUUID());

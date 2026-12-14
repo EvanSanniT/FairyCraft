@@ -16,6 +16,11 @@ public record WeaponTuning(Map<ArsenalEntry.Kind, Attack> kinds, Map<ArsenalEntr
                            int fireTicks, int iceTicks, double arcRange, double arcDamage, double shotSpeed) {
     public record Attack(double damage, double rate, double reach, int combo, double lastMultiplier,
                          int lastTargets, int slowTicks, int mana, String art) {
+        public Attack {
+            if (damage <= 0 || rate <= 0 || reach <= 0 || lastTargets <= 0)
+                throw new IllegalArgumentException("Weapon damage, attack rate, reach and target limit must be positive");
+        }
+
         public int cooldown() { return Math.max(1, (int) Math.round(20 / rate)); }
     }
 

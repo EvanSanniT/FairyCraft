@@ -4,8 +4,8 @@
 
 - Last agent: Codex, 2026-12-14.
 - Done: opened the branch from main at 5cedd19 (f968951). ae4c6ff adds the weapon/config/save data, shared server combat and input, default Arts, and basic attack scoring.
-- In progress: first test suite covers the six kinds and Arts, ammo, marks, Requip Strike, terrain, balance and saves. No bespoke art added yet.
+- In progress: ac3e9f9 adds the first test suite covering the six kinds and Arts, ammo, marks, Requip Strike, terrain, balance and saves. No bespoke art added yet.
 - Next: cover balance, save migration and in-world combat with rules and GameTests, fix compile/test findings, then add Step38bShapes and the client bench.
-- Tests: ae4c6ff compiled. Catalog tests failed while the shared Arts lacked their engine preset registrations and KitRules handling. Both are in this checkpoint. Runtime tests pending. CI runs ./gradlew build, :neoforge:runGameTestServer, and runBenchClient on both loaders.
+- Tests: ae4c6ff compiled. Catalog tests failed while the shared Arts lacked their engine preset registrations and KitRules handling. Both are in this checkpoint. ac3e9f9 found a checked-exception declaration missing in the new Step30 test. This checkpoint fixes it and adds wall and clash cases. Runtime tests pending. CI runs ./gradlew build, :neoforge:runGameTestServer, and runBenchClient on both loaders.
 - Decision: the four existing weapons receive weapon blocks. Cards and keys stay spell-only. Slow melee combos shorten their between-hit interval and recover the difference on the last swing so the 20-tick combo and listed average rates can coexist.
 - Names for Evan: none. Using the six approved Weapon Arts names.

@@ -268,4 +268,51 @@ public class Step38bTests {
             h.succeed();
         });
     }
+    @GameTest(template = "empty", batch = "weapon_ammo")
+    public static void travellingRoundsClashBeforeReachingTheirTargets(GameTestHelper h) {
+        int y = 90;
+        var a = player(h, School.GUNS_MAGIC, 1, y, 1);
+        var b = player(h, School.GUNS_MAGIC, 1, y, 10);
+        var aGun = grant(h, a, Kind.PISTOL, "common");
+        var bGun = grant(h, b, Kind.PISTOL, "common");
+        Casting.input(a, "item");
+        Casting.input(b, "item");
+        var pastA = foe(h, 1, y, -2);
+        var pastB = foe(h, 1, y, 13);
+        a.lookAt(EntityAnchorArgument.Anchor.EYES, b.getEyePosition());
+        b.lookAt(EntityAnchorArgument.Anchor.EYES, a.getEyePosition());
+        float aHealth = a.getHealth(), bHealth = b.getHealth();
+        h.assertTrue(WeaponArts.swing(a, aGun) && WeaponArts.swing(b, bGun), "Both shots launch");
+        h.runAfterDelay(14, () -> {
+            h.assertTrue(pastA.getHealth() == pastA.getMaxHealth() && pastB.getHealth() == pastB.getMaxHealth(),
+                    "Equal rounds clash and never reach either target");
+            h.assertTrue(a.getHealth() == aHealth && b.getHealth() == bHealth, "Both casters are unhurt");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "weapon_ammo")
+    public static void travellingRoundStopsAtMagicShield(GameTestHelper h) {
+        int y = 126;
+        var holder = player(h, School.ICE_MAKE, 1, y, 1);
+        var gunner = player(h, School.GUNS_MAGIC, 1, y, 8);
+        var gun = grant(h, gunner, Kind.RIFLE, "common");
+        Casting.input(gunner, "item");
+        var defender = foe(h, 1, y, 2);
+        float health = gunner.getHealth();
+        holder.lookAt(EntityAnchorArgument.Anchor.EYES, gunner.getEyePosition());
+        Casting.castPoolForTest(holder, "arcaneguilds:ice_make_shield");
+        h.runAfterDelay(14, () -> {
+            var wall = h.getLevel().getEntitiesOfClass(com.arcaneguilds.magic.IceWallPart.class,
+                    holder.getBoundingBox().inflate(6));
+            h.assertTrue(!wall.isEmpty(), "A magic shield stands between shot and target");
+            aim(gunner, defender);
+            h.assertTrue(WeaponArts.swing(gunner, gun), "A travelling rifle shot starts");
+        });
+        h.runAfterDelay(25, () -> {
+            h.assertTrue(defender.getHealth() == defender.getMaxHealth(), "The magic shield stops the round");
+            h.assertTrue(gunner.getHealth() == health, "The caster is unhurt");
+            h.succeed();
+        });
+    }
 }
