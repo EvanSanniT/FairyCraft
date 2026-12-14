@@ -102,8 +102,8 @@ public class FinaleTests {
         var level = h.getLevel();
         var at = h.absolutePos(new BlockPos(2, 30, 4));
         var door = Finale.hut(level, at, 0);
-        boolean roof = level.getBlockState(at.above(5)).is(Blocks.YELLOW_TERRACOTTA);
-        boolean wall = level.getBlockState(at.offset(0, 0, 3)).is(Blocks.WHITE_TERRACOTTA);
+        boolean roof = level.getBlockState(at.above(5)).is(Blocks.GOLD_BLOCK);
+        boolean wall = level.getBlockState(at.offset(0, 0, 3)).is(Blocks.WHITE_CONCRETE);
         boolean open = level.getBlockState(door).isAir() && level.getBlockState(door.above()).isAir();
         boolean floor = level.getBlockState(at.offset(1, -1, 1)).is(Blocks.BIRCH_PLANKS);
         for (int x = -4; x <= 4; x++)

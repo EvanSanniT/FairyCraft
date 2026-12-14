@@ -44,15 +44,35 @@ public final class FinaleRules {
 
     /** The ruin of a block of {@code kind}, for a roll in [0, 1) (seeded per position, so a rerun matches). */
     public static Ruin ruin(Kind kind, double roll) {
+        return ruin(kind, roll, false);
+    }
+
+    /**
+     * The same, where {@code scarred} marks a burnt patch of ground (patches are a few blocks across, so the
+     * scorch reads as fire damage rather than speckle).
+     */
+    public static Ruin ruin(Kind kind, double roll, boolean scarred) {
         return switch (kind) {
             case BRICK -> roll < 0.45 ? Ruin.CRACK : roll < 0.65 ? Ruin.MOSS : roll < 0.75 ? Ruin.REMOVE : Ruin.KEEP;
             case GLASS -> Ruin.REMOVE;
             case WOOD -> roll < 0.3 ? Ruin.REMOVE : roll < 0.45 ? Ruin.SCORCH : Ruin.KEEP;
             case CLOTH -> roll < 0.5 ? Ruin.REMOVE : Ruin.KEEP;
             case LEAVES -> roll < 0.6 ? Ruin.REMOVE : Ruin.KEEP;
-            case GRASS -> roll < 0.3 ? Ruin.COARSE : roll < 0.4 ? Ruin.SCORCH : Ruin.KEEP;
-            case OTHER -> roll < 0.05 ? Ruin.SCORCH : Ruin.KEEP;
+            case GRASS -> scarred ? (roll < 0.55 ? Ruin.COARSE : roll < 0.8 ? Ruin.SCORCH : Ruin.KEEP) : roll < 0.06 ? Ruin.COARSE : Ruin.KEEP;
+            case OTHER -> scarred && roll < 0.15 ? Ruin.SCORCH : Ruin.KEEP;
         };
+    }
+
+    /** Share of the ground in burnt patches. */
+    public static final double SCAR_SHARE = 0.22;
+
+    /**
+     * Whether a 4-block cell of building has caved in, for the cell's roll and how high it stands above the isle's
+     * surface: walls near the ground mostly stand, roofs and towers mostly fall.
+     */
+    public static boolean collapsed(double cellRoll, int above) {
+        double chance = 0.15 + 0.035 * Math.max(0, Math.min(above, 14));
+        return cellRoll < chance;
     }
 
     /** A crater's depth at distance share {@code t} (0 centre, 1 rim) for an isle of {@code radius}; 0 outside. */

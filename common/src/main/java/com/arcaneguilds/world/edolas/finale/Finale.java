@@ -212,6 +212,7 @@ public final class Finale {
                 d.done = true;
                 d.ready = true;
                 d.setDirty();
+                MagicReserves.get(server).set(server, 0);
                 Charges.setOver(true);
                 drainOnline(server);
                 everyone(server, Component.literal("[Edolas] Reverse Anima. Edolas's magic is gone. Extalia stands in ruins, "
@@ -308,22 +309,37 @@ public final class Finale {
         level.getChunk(x >> 4, z >> 4);
         var pos = new BlockPos.MutableBlockPos();
         int from = c.getY() - s.depth() - 4, to = Math.min(level.getMaxBuildHeight() - 1, c.getY() + FinaleRules.CLEAR_ABOVE);
-        for (int y = from; y <= to; y++) ruin(level, pos.set(x, y, z));
+        // Top down, so a caved-in roof is gone before the walls under it are looked at.
+        for (int y = to; y >= from; y--) ruin(level, pos.set(x, y, z), c.getY());
     }
 
     /** Ruins one block (public so GameTests can ruin a small build). Containers and other block entities are kept. */
     public static void ruin(ServerLevel level, BlockPos pos) {
+        ruin(level, pos, pos.getY());
+    }
+
+    /** Ruins one block of a build whose ground is at {@code groundY}. */
+    public static void ruin(ServerLevel level, BlockPos pos, int groundY) {
         BlockState st = level.getBlockState(pos);
         if (st.isAir() || st.hasBlockEntity()) return;
         Kind kind = kind(st);
-        var r = FinaleRules.ruin(kind, FinaleRules.roll(pos.getX(), pos.getY(), pos.getZ(), 7));
+        int x = pos.getX(), y = pos.getY(), z = pos.getZ();
+        boolean built = kind == Kind.BRICK || kind == Kind.WOOD || kind == Kind.CLOTH || kind == Kind.GLASS;
+        // Whole cells of building cave in, more of them higher up.
+        if (built && y > groundY && FinaleRules.collapsed(FinaleRules.roll(x >> 2, y >> 2, z >> 2, 13), y - groundY)) {
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), SET);
+            return;
+        }
+        boolean scarred = FinaleRules.roll(x >> 3, 0, z >> 3, 29) < FinaleRules.SCAR_SHARE;
+        var r = FinaleRules.ruin(kind, FinaleRules.roll(x, y, z, 7), scarred);
         BlockState to = switch (r) {
             case KEEP -> null;
             case REMOVE -> Blocks.AIR.defaultBlockState();
             case CRACK -> cracked(st);
             case MOSS -> mossy(st);
             case COARSE -> Blocks.COARSE_DIRT.defaultBlockState();
-            case SCORCH -> st.isCollisionShapeFullBlock(level, pos) ? Blocks.BLACKSTONE.defaultBlockState()
+            case SCORCH -> kind == Kind.GRASS ? Blocks.PODZOL.defaultBlockState()
+                    : st.isCollisionShapeFullBlock(level, pos) ? Blocks.BLACKSTONE.defaultBlockState()
                     : kind == Kind.WOOD ? Blocks.AIR.defaultBlockState() : null;
         };
         if (to != null && to != st) level.setBlock(pos, to, SET);
@@ -338,7 +354,8 @@ public final class Finale {
         String path = BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath();
         if (path.contains("glass")) return Kind.GLASS;
         if (path.contains("brick") || path.contains("quartz") || path.contains("smooth_sandstone") || path.contains("cut_sandstone")
-                || path.contains("polished")) return Kind.BRICK;
+                || path.contains("polished") || path.contains("terracotta") || path.contains("concrete") || path.contains("_wall")
+                || path.contains("gold_block") || path.contains("calcite")) return Kind.BRICK;
         return Kind.OTHER;
     }
 
@@ -396,7 +413,7 @@ public final class Finale {
                 double d = Math.sqrt(dx * dx + dz * dz);
                 if (d > 6.4) continue;
                 pos.set(at.getX() + dx, at.getY() - 1, at.getZ() + dz);
-                level.setBlock(pos, d > 5.4 || (dx + dz) % 3 == 0 ? Blocks.SMOOTH_SANDSTONE.defaultBlockState() : Blocks.DIRT_PATH.defaultBlockState(), SET);
+                level.setBlock(pos, d > 5.4 || (d > 2.4 && d < 3.4) ? Blocks.SMOOTH_SANDSTONE.defaultBlockState() : Blocks.DIRT_PATH.defaultBlockState(), SET);
                 for (int y = 0; y < 4; y++) level.setBlock(pos.set(at.getX() + dx, at.getY() + y, at.getZ() + dz), Blocks.AIR.defaultBlockState(), SET);
             }
         for (int dx = -1; dx <= 1; dx++)
@@ -427,20 +444,21 @@ public final class Finale {
                     if (!level.getBlockState(pos.set(x, y, z)).canBeReplaced()) break;
                     level.setBlock(pos, Blocks.DIRT.defaultBlockState(), SET);
                 }
-                level.setBlock(pos.set(x, at.getY() - 1, z), d > 2.6 ? Blocks.STRIPPED_BIRCH_WOOD.defaultBlockState() : Blocks.BIRCH_PLANKS.defaultBlockState(), SET);
+                level.setBlock(pos.set(x, at.getY() - 1, z), d > 2.6 ? Blocks.SMOOTH_SANDSTONE.defaultBlockState() : Blocks.BIRCH_PLANKS.defaultBlockState(), SET);
                 boolean wall = d > 2.5;
                 boolean door = dx == doorX && dz == doorZ;
                 for (int y = 0; y < 3; y++) {
                     pos.set(x, at.getY() + y, z);
                     BlockState st = !wall || (door && y < 2) ? Blocks.AIR.defaultBlockState()
                             : y == 1 && (dx == 0 || dz == 0) && !door ? Blocks.WHITE_STAINED_GLASS_PANE.defaultBlockState()
-                            : Blocks.WHITE_TERRACOTTA.defaultBlockState();
+                            : y == 2 ? Blocks.RED_CONCRETE.defaultBlockState()  // the red band Extalia's houses wear
+                            : Blocks.WHITE_CONCRETE.defaultBlockState();
                     level.setBlock(pos, st, SET);
                 }
                 // A low dome: stepped rings of blue with a gold-yellow finial.
                 int roof = at.getY() + 3 + (d <= 1.0 ? 2 : d <= 2.3 ? 1 : 0);
-                level.setBlock(pos.set(x, roof, z), d <= 1.0 && dx == 0 && dz == 0 ? Blocks.YELLOW_TERRACOTTA.defaultBlockState()
-                        : Blocks.LIGHT_BLUE_TERRACOTTA.defaultBlockState(), SET);
+                level.setBlock(pos.set(x, roof, z), d <= 1.0 && dx == 0 && dz == 0 ? Blocks.GOLD_BLOCK.defaultBlockState()
+                        : d > 2.3 ? Blocks.CYAN_CONCRETE.defaultBlockState() : Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState(), SET);
                 if (d <= 2.3) for (int y = at.getY() + 3; y < roof; y++) level.setBlock(pos.set(x, y, z), Blocks.AIR.defaultBlockState(), SET);
             }
         level.setBlock(at.offset(0, 2, 0), Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, false), SET);

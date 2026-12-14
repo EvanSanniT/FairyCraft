@@ -24,6 +24,15 @@ class FinaleRulesTest {
         assertEquals(Ruin.CRACK, FinaleRules.ruin(Kind.BRICK, 0.1));
         assertEquals(Ruin.KEEP, FinaleRules.ruin(Kind.BRICK, 0.9));
         assertEquals(Ruin.KEEP, FinaleRules.ruin(Kind.OTHER, 0.5));
+        assertEquals(Ruin.KEEP, FinaleRules.ruin(Kind.GRASS, 0.3), "grass outside a burnt patch mostly stays");
+        assertEquals(Ruin.COARSE, FinaleRules.ruin(Kind.GRASS, 0.3, true), "inside one it's scorched");
+    }
+
+    @Test
+    void roofsFallMoreThanWalls() {
+        assertFalse(FinaleRules.collapsed(0.3, 0), "ground-level walls mostly stand");
+        assertTrue(FinaleRules.collapsed(0.3, 10), "high up the same roll caves in");
+        assertFalse(FinaleRules.collapsed(0.9, 14), "but never all of it");
     }
 
     @Test
