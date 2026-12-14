@@ -34,7 +34,7 @@
   - GameTests `SkyTests` (4): templates load, the questline through a real exile NPC, the autopilot flies toward a waypoint, and clearing the crew hands a player the helm (cargo, standing, no frame drop).
   - Bench shots 19-extalia, 20-royal-airship and 21-exile-farm.
 - **Not done / next:**
-  - Exceeds-faction rewards from the PLAN (Wing buff, sky skiff blueprint) are not wired to the questline.
+  - The Exceeds' PLAN rewards were already in from E3.1: the Wing buff (sneak to glide in Edolas at Honoured) and the Sky Skiff from their trader at Honoured. The questline adds standing toward them.
   - The ruined Extalia variant is for E4.
   - The palace is a placeholder build; there are no guards in it yet.
   - Placement is a staff command, not automatic at world creation, because the Royal City's spot is staff-set too.
