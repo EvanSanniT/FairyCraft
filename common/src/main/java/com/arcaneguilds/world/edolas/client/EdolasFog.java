@@ -40,6 +40,7 @@ public final class EdolasFog {
 
     public static void apply(Camera camera, FogRenderer.FogMode mode, float far) {
         var mc = Minecraft.getInstance();
+        if (mc.level != null && mc.level.dimension() != Edolas.LEVEL && mode == FogRenderer.FogMode.FOG_TERRAIN) RiftSky.apply(far);  // E4.3
         if (mc.level == null || mc.level.dimension() != Edolas.LEVEL || mode != FogRenderer.FogMode.FOG_TERRAIN) return;
         if (camera.getFluidInCamera() != FogType.NONE) return;
         if (camera.getEntity() instanceof LivingEntity e && (e.hasEffect(MobEffects.BLINDNESS) || e.hasEffect(MobEffects.DARKNESS)))

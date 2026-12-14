@@ -177,6 +177,7 @@ public final class ClientEvents {
         ClientTickEvent.CLIENT_POST.register(SlayerSenses::tick);
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> logout());
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> com.arcaneguilds.world.edolas.counterpart.client.MirrorSkins.clear());
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> com.arcaneguilds.world.edolas.client.RiftSky.clear());  // E4.3
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> JourneyHud.clear());
         ClientPlayerEvent.CLIENT_PLAYER_JOIN.register(p -> com.arcaneguilds.core.network.Handshake.hello());
         ClientGuiEvent.RENDER_HUD.register((g, dt) -> draw(g));

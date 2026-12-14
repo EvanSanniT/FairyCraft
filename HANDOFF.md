@@ -1,4 +1,37 @@
-# HANDOFF: Edolas E4.2 Dorma Anim raid (branch `terra/edolas-e4.2-dorma-anim`, on top of E4.1)
+# HANDOFF: Edolas E4.3 Launch event: the Anima Rift (branch `server/edolas-e4.3-anima-rift`, on top of E4.2)
+
+- **Step:** E4.3 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e4.2-dorma-anim`. Merge order: … → E4.1 → E4.2 → this.
+- **Local only:** not pushed yet.
+- **What the server owner asked for:** this is an addition to the existing modpack. The event should take everyone inside the **Fairy Tail guild building** on the server to Edolas. A `/warp edolas` may come later; none is added yet.
+- **Done (code in `common/.../world/edolas/rift/`, timings in `RiftRules`):**
+  - **Region:** staff mark the guild building with `/edolas rift region <from> <to>`, in whichever dimension they run it from. The box includes both corner blocks.
+  - **Schedule:**
+    - `/edolas rift schedule [minutes]` (default 10); the time survives a restart.
+    - `/edolas rift rehearse [minutes]` runs everything but gives no rewards.
+    - `/edolas rift now` opens it at once; `/edolas rift cancel` calls it off.
+    - `/edolas rift status` shows the region, time left, players inside now, and anyone still waiting to go through.
+  - **T-10 min:** everyone is told the sky over the guild is turning green. Players within 160 blocks get a green fog tint that deepens toward T-0 (`client/RiftSky`, applied from the existing fog mixin hook outside Edolas). More broadcasts at 5 min, 1 min and 30 s, then a 10-second countdown above the hotbar.
+  - **Last minute:** a green swirl and portal particles widen above the roof, with portal sounds.
+  - **T-0:** everyone inside the box is lifted (3 s of Levitation, then Slow Falling). They then go through `AnimaGate.enter` to the Edolas arrival point (Hollow Woods), with the usual EDOLAS title.
+  - **TPS fallback:** 4 players a tick on a healthy server, 1 a tick over 35 ms a tick, and 1 every 10 ticks over 50 ms (`RiftRules.perTick`). Players who leave the box during the lift still go.
+  - **Rewards:** once per player (`arcaneguilds.anima_rift_passed`), the Gate questline is completed (`AnimaGate.UNLOCKED`) and they get one X-Ball.
+- **Also on this branch (look fixes asked for after E4.2):**
+  - The Dorma Anim now stands upright on two legs, with a glowing cockpit canopy in its chest (the pilot rides inside), a cannon arm, a dragon head, wings and a tail.
+  - The Panther Captain is drawn as an Exceed in battle form on his own `PantherModel`: cat head, ears, muzzle, tail and a scar, in Royal plate (`tools/art/edolas/make_panther.py`).
+  - Pronouns: the Rose Captain is "him" and the Fairy Hunter "her".
+  - The bench holds every boss back while it runs, so none wakes near the camera.
+- **Tests:**
+  - JUnit `RiftRulesTest` (4).
+  - GameTest `RiftTests`: only the player inside is lifted and moved to Edolas, gets the Gate unlocked and one X-Ball, only once; a rehearsal moves players but gives nothing. All 276 pass.
+- **Not done / next:**
+  - The plan's "rehearse twice on staging with 20+ test clients" is a server task. Use `/edolas rift rehearse 1` and watch `[Rift]` lines in the log; the close line reports the last tick time.
+  - No bench shot of the green sky (the bench runs in Edolas).
+  - A `/warp edolas` for later, as the owner asked.
+- **Weapon names:** they still use descriptive names (Ten-Form Spear, Rose Sword, Shifting Greatsword, Conductor's Baton). The show's names (Ten Commandments, Rose Espada, Bustermarm, Command Tact) wait on Evan, because of the canon-names rule.
+
+---
+
+# Earlier: Edolas E4.2 Dorma Anim raid (branch `terra/edolas-e4.2-dorma-anim`, on top of E4.1)
 
 - **Step:** E4.2 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e4.1-fairy-hunter`. Merge order: … → E3.8 → E4.1 → this.
 - **Local only:** not pushed yet.

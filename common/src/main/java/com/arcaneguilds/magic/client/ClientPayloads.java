@@ -75,6 +75,10 @@ public final class ClientPayloads {
             ArmsFx.receive(t);  // E3.3
             return;
         }
+        if (phase.equals(com.arcaneguilds.world.edolas.rift.AnimaRift.FX_PHASE)) {
+            com.arcaneguilds.world.edolas.client.RiftSky.receive(t);  // E4.3
+            return;
+        }
         if (phase.equals(com.arcaneguilds.world.edolas.journey.Journey.FX_PHASE)) {
             JourneyHud.receive(t);  // E3.8
             return;
