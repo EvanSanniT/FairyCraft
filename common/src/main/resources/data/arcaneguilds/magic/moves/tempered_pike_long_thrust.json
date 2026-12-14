@@ -1,0 +1,36 @@
+{
+  "title": "Tempered Pike: Long Thrust",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 10,
+  "range": 20,
+  "radius": 0.45,
+  "max_targets": 2,
+  "form": "arcaneguilds:weapon_tempered_pike",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.45,
+    "pierce": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:tempered_pike_long_thrust",
+    "seal": "sword_magic",
+    "tint": "#B0C0D0"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": false
+  }
+}

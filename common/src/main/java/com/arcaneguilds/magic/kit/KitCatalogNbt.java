@@ -115,6 +115,7 @@ public final class KitCatalogNbt {
                 at.put("full_moves", writeStrings(a.fullMoves()));
                 at.putString("source_mob", a.sourceMob());
                 at.putString("icon", a.icon());
+                at.putString("kind", a.kind());
                 if (a.weapon() != null) {
                     var weapon = new CompoundTag();
                     weapon.putString("kind", a.weapon().kind().id());
@@ -125,6 +126,11 @@ public final class KitCatalogNbt {
                 ars.add(at);
             }
             st.put("arsenal", ars);
+            if (!s.arsenalTarget().isEmpty()) {
+                CompoundTag target = new CompoundTag();
+                for (var en : s.arsenalTarget().entrySet()) target.putInt(en.getKey().name(), en.getValue());
+                st.put("arsenal_target", target);
+            }
             st.putString("role", s.role().id());
             st.put("full_forms", writeStrings(s.fullForms()));
             CompoundTag wt = new CompoundTag();
@@ -250,7 +256,8 @@ public final class KitCatalogNbt {
                     readGrows(st.getCompound("grows")),
                     readArsenal(st.getList("arsenal", Tag.TAG_COMPOUND)),
                     st.contains("role") ? MagicRole.of(st.getString("role")) : MagicRole.NONE,
-                    readStrings(st.getList("full_forms", Tag.TAG_STRING)), st.getBoolean("wip"), null));
+                    readStrings(st.getList("full_forms", Tag.TAG_STRING)), st.getBoolean("wip"), null,
+                    readArsenalTarget(st.getCompound("arsenal_target"))));
         }
         Map<String, PowerUpDef> powerUps = new LinkedHashMap<>();
         var definitions = in.getCompound("powerups");
@@ -284,7 +291,20 @@ public final class KitCatalogNbt {
             out.add(new ArsenalEntry(at.getString("id"), at.getString("title"), r, at.getString("source"),
                     at.getString("form"), readStrings(at.getList("moves", Tag.TAG_STRING)), at.getString("full_form"),
                     readStrings(at.getList("full_moves", Tag.TAG_STRING)), at.getString("source_mob"),
-                    at.getString("icon"), weapon));
+                    at.getString("icon"), weapon, at.getString("kind")));
+        }
+        return out;
+    }
+
+    private static java.util.Map<ArsenalEntry.Rarity, Integer> readArsenalTarget(CompoundTag t) {
+        if (t == null || t.isEmpty()) return java.util.Map.of();
+        var out = new java.util.EnumMap<ArsenalEntry.Rarity, Integer>(ArsenalEntry.Rarity.class);
+        for (String k : t.getAllKeys()) {
+            try {
+                out.put(ArsenalEntry.Rarity.valueOf(k), t.getInt(k));
+            } catch (IllegalArgumentException ignored) {
+                // Ignore unknown rarities from newer data.
+            }
         }
         return out;
     }

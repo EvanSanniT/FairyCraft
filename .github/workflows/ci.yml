@@ -281,7 +281,7 @@ jobs:
             echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
           done
       - name: Soul body screenshots
-        if: ${{ matrix.loader == 'neoforge' && (github.ref_name == 'magic/step-3.9c-souls' || github.head_ref == 'magic/step-3.9c-souls') }}
+        if: ${{ matrix.loader == 'neoforge' && (github.ref_name == 'magic/step-3.9c-souls' || github.head_ref == 'magic/step-3.9c-souls' || github.ref_name == 'magic/step-3.10-items-common' || github.head_ref == 'magic/step-3.10-items-common') }}
         run: |
           cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
           ls -d souls-* hand-* || true

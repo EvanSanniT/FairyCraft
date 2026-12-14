@@ -26,7 +26,13 @@ class WallSizesTest {
             "arcaneguilds:gemini_copy", "arcaneguilds:horologium_shelter",
             // Step 3.9c soul spells
             "arcaneguilds:alegria_mirth_shield", "arcaneguilds:gargoyle_full_statue_guard", "arcaneguilds:rhino_full_iron_hide_wall",
-            "arcaneguilds:owl_full_wise_ward", "arcaneguilds:frog_full_lily_pad", "arcaneguilds:turtle_full_fortress");
+            "arcaneguilds:owl_full_wise_ward", "arcaneguilds:frog_full_lily_pad", "arcaneguilds:turtle_full_fortress",
+            // Step 3.10 item and soul spells
+            "arcaneguilds:bison_full_iron_coat", "arcaneguilds:card_mist_veil", "arcaneguilds:columba_gentle_ward",
+            "arcaneguilds:crab_full_shell_ward", "arcaneguilds:croc_full_thick_scales", "arcaneguilds:cygnus_feather_shield",
+            "arcaneguilds:deer_full_calm_coat", "arcaneguilds:ghoul_full_grave_guard", "arcaneguilds:goat_full_wool_guard",
+            "arcaneguilds:mephit_full_brimstone_guard", "arcaneguilds:perseus_mirror_shield", "arcaneguilds:sculptor_stone_guard",
+            "arcaneguilds:sprite_full_shadow_ward", "arcaneguilds:thousand_arms_multi_guard", "arcaneguilds:wind_god_gale_ward");
 
     private static boolean isWall(MoveDef m) {
         String type = m.behavior().type();

@@ -20,10 +20,12 @@
     "interval_ticks": 15,
     "width": 0.7,
     "pin": true,
-    "reset_immunity": true
+    "reset_immunity": true,
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:card_lovers",
+    "preset": "arcaneguilds:alegria_laughing_chains",
     "seal": "demon",
     "tint": "#E870B0"
   },
@@ -32,5 +34,6 @@
   "source": {
     "character": "Mirajane Strauss",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_alegria"
 }

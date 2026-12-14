@@ -1,0 +1,36 @@
+{
+  "title": "Norma: True Line",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 9,
+  "cooldown_ticks": 30,
+  "damage": 11,
+  "range": 18,
+  "radius": 0.8,
+  "max_targets": 3,
+  "form": "arcaneguilds:key_norma",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.8,
+    "pierce": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:norma_true_line",
+    "seal": "celestial_spirit",
+    "tint": "#D0D8F0"
+  },
+  "element": "celestial",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

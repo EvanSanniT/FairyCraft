@@ -1,0 +1,35 @@
+{
+  "title": "Cygnus: Feather Shield",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 4,
+  "role": "defensive",
+  "shape": "shield",
+  "cast": {
+    "type": "charge",
+    "windup_ticks": 16
+  },
+  "cost": 9,
+  "cooldown_ticks": 60,
+  "damage": 0,
+  "range": 0,
+  "radius": 1.6,
+  "max_targets": 1,
+  "form": "arcaneguilds:key_cygnus",
+  "behavior": {
+    "type": "arcaneguilds:shield",
+    "hits": 1,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:cygnus_feather_shield",
+    "seal": "celestial_spirit",
+    "tint": "#F4F8FF"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

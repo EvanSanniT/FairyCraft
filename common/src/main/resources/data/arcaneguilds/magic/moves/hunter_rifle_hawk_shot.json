@@ -1,0 +1,40 @@
+{
+  "title": "Hawk Shot",
+  "school": "arcaneguilds:guns_magic",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 10,
+  "cooldown_ticks": 25,
+  "damage": 10,
+  "range": 22,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:gun_hunter_rifle",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.2,
+    "width": 0.35,
+    "homing": true,
+    "require_target": true,
+    "max_homing_ticks": 14,
+    "per_tick_fx": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:hunter_rifle_hawk_shot",
+    "seal": "guns_magic",
+    "tint": "#D8C090"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "title": "Andromeda: Star Chains",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 10,
+  "cooldown_ticks": 35,
+  "damage": 4,
+  "range": 16,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:key_andromeda",
+  "behavior": {
+    "type": "arcaneguilds:bind",
+    "duration_ticks": 30,
+    "interval_ticks": 15,
+    "width": 0.7,
+    "pin": true,
+    "reset_immunity": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:andromeda_star_chains",
+    "seal": "celestial_spirit",
+    "tint": "#D8B8F0"
+  },
+  "element": "celestial",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

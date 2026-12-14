@@ -1,0 +1,35 @@
+{
+  "title": "Jackal: Desert Step",
+  "school": "arcaneguilds:beast",
+  "slot": 6,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 120,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 0,
+  "form": "arcaneguilds:jackal",
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "self_effects": "speed:60:1",
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:jackal_full_desert_step",
+    "seal": "beast",
+    "tint": "#C89858"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "title": "Giant's Armor: Titan Brace",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 4,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 120,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 0,
+  "form": "arcaneguilds:armor_giants",
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "damage_reduction": 0.3,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:giants_titan_brace",
+    "seal": "sword_magic",
+    "tint": "#D8A840"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": false
+  }
+}

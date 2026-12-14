@@ -1,0 +1,35 @@
+{
+  "title": "Deer: Hoof Kick",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 11,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:deer",
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.3,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:deer_full_hoof_kick",
+    "seal": "animal_soul",
+    "tint": "#B08050"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}

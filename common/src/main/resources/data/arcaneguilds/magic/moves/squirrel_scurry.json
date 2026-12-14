@@ -17,10 +17,12 @@
   "behavior": {
     "type": "arcaneguilds:aura",
     "duration_ticks": 60,
-    "self_effects": "speed:60:2"
+    "self_effects": "speed:60:2",
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:storm_mail",
+    "preset": "arcaneguilds:squirrel_scurry",
     "seal": "animal_soul",
     "tint": "#B07A4A"
   },
@@ -29,5 +31,6 @@
   "source": {
     "character": "Lisanna Strauss",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_squirrel"
 }

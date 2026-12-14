@@ -18,10 +18,12 @@
     "type": "arcaneguilds:aura",
     "duration_ticks": 60,
     "ally_radius": 6,
-    "self_effects": "strength:60:0"
+    "self_effects": "strength:60:0",
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:storm_mail",
+    "preset": "arcaneguilds:wolf_pack_howl",
     "seal": "beast",
     "tint": "#9A9AA8"
   },
@@ -30,5 +32,6 @@
   "source": {
     "character": "",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_wolf"
 }

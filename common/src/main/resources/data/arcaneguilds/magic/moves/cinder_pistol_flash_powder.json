@@ -1,0 +1,37 @@
+{
+  "title": "Flash Powder",
+  "school": "arcaneguilds:guns_magic",
+  "slot": 4,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 10,
+  "range": 14,
+  "radius": 3.0,
+  "max_targets": 5,
+  "form": "arcaneguilds:gun_cinder_pistol",
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 24,
+    "effects": "blindness:30:0",
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:cinder_pistol_flash_powder",
+    "seal": "guns_magic",
+    "tint": "#FFA848"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

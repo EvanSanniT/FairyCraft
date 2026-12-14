@@ -1,0 +1,38 @@
+{
+  "title": "Thousand Arms: Scattering of Spirits",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 9,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 6,
+  "form": "arcaneguilds:armor_thousand_arms",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 3.5,
+    "knockback": 0.3,
+    "vertical_push": 0.1,
+    "duration_ticks": 14,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:thousand_arms_scattering_of_spirits",
+    "seal": "sword_magic",
+    "tint": "#D89860"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "title": "Goblin: Tough Hide",
+  "school": "arcaneguilds:demon",
+  "slot": 6,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 120,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 0,
+  "form": "arcaneguilds:goblin",
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "damage_reduction": 0.25,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:goblin_full_tough_hide",
+    "seal": "demon",
+    "tint": "#6A9A4A"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

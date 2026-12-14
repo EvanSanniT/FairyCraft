@@ -18,10 +18,12 @@
     "type": "arcaneguilds:dash",
     "width": 0.7,
     "stop_offset": 1.3,
-    "knockback": 0.5
+    "knockback": 0.5,
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:regulus_impact",
+    "preset": "arcaneguilds:weretiger_pounce",
     "seal": "beast",
     "tint": "#E8A040"
   },
@@ -30,5 +32,6 @@
   "source": {
     "character": "Elfman Strauss",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_weretiger"
 }

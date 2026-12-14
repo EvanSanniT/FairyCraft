@@ -20,10 +20,12 @@
     "knockback": 0.3,
     "vertical_push": 0.1,
     "duration_ticks": 14,
-    "effects": "slowness:40:1"
+    "effects": "slowness:40:1",
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:lion_brilliance",
+    "preset": "arcaneguilds:owl_hoot",
     "seal": "animal_soul",
     "tint": "#A88A6A"
   },
@@ -32,5 +34,6 @@
   "source": {
     "character": "Lisanna Strauss",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_owl"
 }

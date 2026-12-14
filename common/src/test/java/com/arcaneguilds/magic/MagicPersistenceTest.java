@@ -249,7 +249,7 @@ class MagicPersistenceTest {
                 java.util.Arrays.stream(School.values()).filter(s -> !s.lostMagic).count() == 23
                         && ids.size() == 46
                         && catalog.moves().values().stream().filter(m -> !catalog.schools().get(m.school()).lostMagic()
-                                && !m.behavior().flag("weapon_art", false)).count() == 118 + 77 + 36 + 180 // step 3.9a items, 3.9b keys, 3.9c souls
+                                && !m.behavior().flag("weapon_art", false)).count() == 118 + 77 + 36 + 180 + 256 // step 3.9 + step 3.10 items and souls
                         && !ids.contains("arcaneguilds:ice_make_lance")
                         && !ids.contains("arcaneguilds:ice_make_snow_dragon"),
                 "Closed roster");

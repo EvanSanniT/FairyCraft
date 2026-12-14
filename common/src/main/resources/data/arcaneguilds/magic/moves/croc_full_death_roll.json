@@ -1,0 +1,35 @@
+{
+  "title": "Croc: Death Roll",
+  "school": "arcaneguilds:beast",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 11,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:croc",
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.3,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:croc_full_death_roll",
+    "seal": "beast",
+    "tint": "#4A7A48"
+  },
+  "element": "water",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

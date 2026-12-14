@@ -17,10 +17,12 @@
   "behavior": {
     "type": "arcaneguilds:dash",
     "width": 0.7,
-    "stop_offset": 1.3
+    "stop_offset": 1.3,
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:regulus_impact",
+    "preset": "arcaneguilds:owl_silent_swoop",
     "seal": "animal_soul",
     "tint": "#A88A6A"
   },
@@ -29,5 +31,6 @@
   "source": {
     "character": "Lisanna Strauss",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_owl"
 }

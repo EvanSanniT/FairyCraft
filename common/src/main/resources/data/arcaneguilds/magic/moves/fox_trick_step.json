@@ -18,10 +18,12 @@
     "type": "arcaneguilds:aura",
     "duration_ticks": 60,
     "self_effects": "speed:40:2",
-    "projectile_cut": 0.6
+    "projectile_cut": 0.6,
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:storm_mail",
+    "preset": "arcaneguilds:fox_trick_step",
     "seal": "animal_soul",
     "tint": "#E8804A"
   },
@@ -30,5 +32,6 @@
   "source": {
     "character": "Lisanna Strauss",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_fox"
 }

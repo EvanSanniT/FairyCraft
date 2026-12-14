@@ -16,10 +16,12 @@
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:shield",
-    "hits": 1
+    "hits": 1,
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:dark_ecriture_reflection",
+    "preset": "arcaneguilds:alegria_mirth_shield",
     "seal": "demon",
     "tint": "#E870B0"
   },
@@ -28,5 +30,6 @@
   "source": {
     "character": "Mirajane Strauss",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_alegria"
 }

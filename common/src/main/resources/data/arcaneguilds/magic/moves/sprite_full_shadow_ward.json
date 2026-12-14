@@ -1,0 +1,34 @@
+{
+  "title": "Dark Sprite: Shadow Ward",
+  "school": "arcaneguilds:demon",
+  "slot": 6,
+  "role": "defensive",
+  "shape": "shield",
+  "cast": {
+    "type": "charge",
+    "windup_ticks": 16
+  },
+  "cost": 9,
+  "cooldown_ticks": 60,
+  "damage": 0,
+  "range": 0,
+  "radius": 1.6,
+  "max_targets": 1,
+  "form": "arcaneguilds:sprite",
+  "behavior": {
+    "type": "arcaneguilds:shield",
+    "hits": 1,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:sprite_full_shadow_ward",
+    "seal": "demon",
+    "tint": "#7A4898"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

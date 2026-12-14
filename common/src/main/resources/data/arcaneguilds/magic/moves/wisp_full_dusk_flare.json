@@ -1,0 +1,35 @@
+{
+  "title": "Wisp: Dusk Flare",
+  "school": "arcaneguilds:demon",
+  "slot": 5,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 10,
+  "range": 14,
+  "radius": 3.0,
+  "max_targets": 5,
+  "form": "arcaneguilds:wisp",
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 24,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:wisp_full_dusk_flare",
+    "seal": "demon",
+    "tint": "#88C8E8"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "title": "Andromeda: Nebula Ward",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 4,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 120,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 0,
+  "form": "arcaneguilds:key_andromeda",
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "projectile_cut": 0.5,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:andromeda_nebula_ward",
+    "seal": "celestial_spirit",
+    "tint": "#C8A8E8"
+  },
+  "element": "celestial",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

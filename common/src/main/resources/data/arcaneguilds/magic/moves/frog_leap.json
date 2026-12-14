@@ -17,10 +17,12 @@
   "behavior": {
     "type": "arcaneguilds:aura",
     "duration_ticks": 60,
-    "self_effects": "jump_boost:60:2"
+    "self_effects": "jump_boost:60:2",
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:storm_mail",
+    "preset": "arcaneguilds:frog_leap",
     "seal": "animal_soul",
     "tint": "#6AB04A"
   },
@@ -29,5 +31,6 @@
   "source": {
     "character": "Lisanna Strauss",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_frog"
 }

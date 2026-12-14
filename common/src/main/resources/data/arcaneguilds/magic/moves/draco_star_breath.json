@@ -1,0 +1,37 @@
+{
+  "title": "Draco: Star Breath",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 10,
+  "cooldown_ticks": 30,
+  "damage": 11,
+  "range": 14,
+  "radius": 1.1,
+  "max_targets": 4,
+  "form": "arcaneguilds:key_draco",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 1.1,
+    "pierce": true,
+    "burn_ticks": 30,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:draco_star_breath",
+    "seal": "celestial_spirit",
+    "tint": "#FF9858"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

@@ -18,10 +18,12 @@
     "type": "arcaneguilds:aura",
     "duration_ticks": 60,
     "damage_reduction": 0.3,
-    "self_effects": "strength:60:0"
+    "self_effects": "strength:60:0",
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:storm_mail",
+    "preset": "arcaneguilds:vulcan_chest_pound",
     "seal": "beast",
     "tint": "#E8E0D0"
   },
@@ -30,5 +32,6 @@
   "source": {
     "character": "",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_vulcan"
 }

@@ -18,10 +18,12 @@
     "type": "arcaneguilds:delayed_burst",
     "delay_ticks": 12,
     "duration_ticks": 24,
-    "stun_ticks": 8
+    "stun_ticks": 8,
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:wool_bomb",
+    "preset": "arcaneguilds:forest_vulcan_tree_slam",
     "seal": "beast",
     "tint": "#6A9A4A"
   },
@@ -30,5 +32,6 @@
   "source": {
     "character": "",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_forest_vulcan"
 }

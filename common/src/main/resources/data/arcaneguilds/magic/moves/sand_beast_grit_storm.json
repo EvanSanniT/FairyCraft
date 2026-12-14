@@ -1,0 +1,39 @@
+{
+  "title": "Sand Beast: Grit Storm",
+  "school": "arcaneguilds:beast",
+  "slot": 4,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 9,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 6,
+  "form": "arcaneguilds:soul_sand_beast",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 3.5,
+    "knockback": 0.3,
+    "vertical_push": 0.1,
+    "duration_ticks": 14,
+    "effects": "blindness:40:0",
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:sand_beast_grit_storm",
+    "seal": "beast",
+    "tint": "#D8B878"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "character": "Elfman Strauss",
+    "canon": false
+  }
+}

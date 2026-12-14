@@ -1,0 +1,35 @@
+{
+  "title": "Snake: Slither Dash",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 5,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 11,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:snake",
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.3,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:snake_full_slither_dash",
+    "seal": "animal_soul",
+    "tint": "#589858"
+  },
+  "element": "poison",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}

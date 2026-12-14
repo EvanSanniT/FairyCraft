@@ -1,0 +1,35 @@
+{
+  "title": "Duck: Down Coat",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 6,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 120,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 0,
+  "form": "arcaneguilds:duck",
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "self_effects": "slow_falling:80:0",
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:duck_full_down_coat",
+    "seal": "animal_soul",
+    "tint": "#E8D860"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}

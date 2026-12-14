@@ -18,10 +18,12 @@
     "type": "arcaneguilds:projectile",
     "speed": 2.4,
     "width": 0.35,
-    "knockback": 0.6
+    "knockback": 0.6,
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:homing_shot",
+    "preset": "arcaneguilds:vulcan_boulder_toss",
     "seal": "beast",
     "tint": "#E8E0D0"
   },
@@ -30,5 +32,6 @@
   "source": {
     "character": "",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_vulcan"
 }

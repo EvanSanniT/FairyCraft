@@ -18,10 +18,12 @@
     "type": "arcaneguilds:dash",
     "width": 0.7,
     "stop_offset": 1.3,
-    "effects": "poison:60:0"
+    "effects": "poison:60:0",
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:regulus_impact",
+    "preset": "arcaneguilds:wyvern_venom_bite",
     "seal": "beast",
     "tint": "#4A8A6A"
   },
@@ -30,5 +32,6 @@
   "source": {
     "character": "",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_wyvern"
 }

@@ -155,6 +155,130 @@
         "art": "arcaneguilds:weapon_charged_shot",
         "signature": "arcaneguilds:royal_judgement"
       }
+    },
+    {
+      "id": "arcaneguilds:gun_iron_pistol",
+      "title": "Iron Flintlock",
+      "rarity": "common",
+      "source": "A reliable single-barrel magic pistol",
+      "icon": "arcaneguilds:alzack_focus",
+      "kind": "pistol",
+      "weapon": {
+        "kind": "pistol",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:gun_brass_revolver",
+      "title": "Brass Revolver",
+      "rarity": "common",
+      "source": "A six-chamber revolver for steady fire",
+      "icon": "arcaneguilds:alzack_focus",
+      "kind": "pistol",
+      "weapon": {
+        "kind": "pistol",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:gun_scout_carbine",
+      "title": "Scout Carbine",
+      "rarity": "common",
+      "source": "A light carbine for mid-range shots",
+      "icon": "arcaneguilds:bisca_focus",
+      "kind": "rifle",
+      "weapon": {
+        "kind": "rifle",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:gun_oak_musket",
+      "title": "Oak Musket",
+      "rarity": "common",
+      "source": "A heavy long-barrel musket firing dense slugs",
+      "icon": "arcaneguilds:bisca_focus",
+      "kind": "rifle",
+      "weapon": {
+        "kind": "rifle",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:gun_buckshot_pistol",
+      "title": "Scatter Pistol",
+      "rarity": "common",
+      "source": "A wide-bore pistol firing spread pellets",
+      "icon": "arcaneguilds:alzack_focus",
+      "kind": "pistol",
+      "weapon": {
+        "kind": "pistol",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:gun_spark_revolver",
+      "title": "Spark Revolver",
+      "rarity": "uncommon",
+      "source": "A revolver loaded with crackling lightning rounds",
+      "icon": "arcaneguilds:alzack_focus",
+      "kind": "pistol",
+      "weapon": {
+        "kind": "pistol",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:gun_cinder_pistol",
+      "title": "Cinder Pistol",
+      "rarity": "uncommon",
+      "source": "A warm-barrel pistol firing burning embers",
+      "icon": "arcaneguilds:alzack_focus",
+      "kind": "pistol",
+      "weapon": {
+        "kind": "pistol",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:gun_gale_rifle",
+      "title": "Gale Rifle",
+      "rarity": "uncommon",
+      "source": "A streamlined rifle whose rounds ride the wind",
+      "icon": "arcaneguilds:bisca_focus",
+      "kind": "rifle",
+      "weapon": {
+        "kind": "rifle",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:gun_hunter_rifle",
+      "title": "Hunter's Long Rifle",
+      "rarity": "uncommon",
+      "source": "A scoped hunting rifle for tracking prey",
+      "icon": "arcaneguilds:bisca_focus",
+      "kind": "rifle",
+      "weapon": {
+        "kind": "rifle",
+        "art": "",
+        "signature": ""
+      }
     }
-  ]
+  ],
+  "arsenal_target": {
+    "common": 5,
+    "uncommon": 5,
+    "rare": 5,
+    "epic": 4,
+    "legendary": 1
+  }
 }

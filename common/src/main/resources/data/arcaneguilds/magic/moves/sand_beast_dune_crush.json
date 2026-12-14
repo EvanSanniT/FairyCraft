@@ -1,0 +1,36 @@
+{
+  "title": "Sand Beast: Dune Crush",
+  "school": "arcaneguilds:beast",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 10,
+  "range": 14,
+  "radius": 3.0,
+  "max_targets": 5,
+  "form": "arcaneguilds:soul_sand_beast",
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 24,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:sand_beast_dune_crush",
+    "seal": "beast",
+    "tint": "#D8B878"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "character": "Elfman Strauss",
+    "canon": false
+  }
+}

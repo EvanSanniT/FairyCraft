@@ -1,0 +1,39 @@
+{
+  "title": "Crab: Pinch",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 10,
+  "cooldown_ticks": 35,
+  "damage": 4,
+  "range": 16,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:soul_crab",
+  "behavior": {
+    "type": "arcaneguilds:bind",
+    "duration_ticks": 30,
+    "interval_ticks": 15,
+    "width": 0.7,
+    "pin": true,
+    "reset_immunity": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:crab_pinch",
+    "seal": "animal_soul",
+    "tint": "#D85840"
+  },
+  "element": "water",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}

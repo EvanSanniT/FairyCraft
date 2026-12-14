@@ -1,0 +1,38 @@
+{
+  "title": "Card Magic: Splash Deal",
+  "school": "arcaneguilds:card_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 8,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 6,
+  "form": "arcaneguilds:card_brook",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 3.5,
+    "knockback": 0.5,
+    "vertical_push": 0.1,
+    "duration_ticks": 14,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:card_splash_deal",
+    "seal": "card_magic",
+    "tint": "#5AB0F0"
+  },
+  "element": "water",
+  "damage_type": "magic",
+  "source": {
+    "character": "Cana Alberona",
+    "canon": false
+  }
+}

@@ -19,10 +19,12 @@
     "area_radius": 3.5,
     "knockback": 0.9,
     "vertical_push": 0.1,
-    "duration_ticks": 14
+    "duration_ticks": 14,
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:lion_brilliance",
+    "preset": "arcaneguilds:griffin_wing_gale",
     "seal": "animal_soul",
     "tint": "#E8C060"
   },
@@ -31,5 +33,6 @@
   "source": {
     "character": "Lisanna Strauss",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_griffin"
 }

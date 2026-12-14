@@ -1,0 +1,39 @@
+{
+  "title": "Lynx: Keen Lock",
+  "school": "arcaneguilds:beast",
+  "slot": 5,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 10,
+  "cooldown_ticks": 25,
+  "damage": 10,
+  "range": 22,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:lynx",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.2,
+    "width": 0.35,
+    "homing": true,
+    "require_target": true,
+    "max_homing_ticks": 14,
+    "per_tick_fx": true,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:lynx_full_keen_lock",
+    "seal": "beast",
+    "tint": "#C8B098"
+  },
+  "element": "ice",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

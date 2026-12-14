@@ -25,6 +25,11 @@ public final class ItemKits {
         return LoadoutRules.isFormOnly(m) && m.behavior().flag("item", false);
     }
 
+    /** Step 3.10: true when this Arsenal entry is a Take Over soul with partial and full forms. */
+    public static boolean isSoul(ArsenalEntry e) {
+        return e != null && e.isSoul();
+    }
+
     /** True when item spell {@code m} belongs to the Arsenal entry {@code entryId}. */
     public static boolean belongsTo(MoveDef m, String entryId) {
         return isItemSpell(m) && entryId != null && m.form().equals(entryId);

@@ -1,0 +1,38 @@
+{
+  "title": "Card Magic: Rain Scatter",
+  "school": "arcaneguilds:card_magic",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "rain",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 10,
+  "cooldown_ticks": 30,
+  "damage": 10,
+  "range": 16,
+  "radius": 3.0,
+  "max_targets": 5,
+  "form": "arcaneguilds:card_rain",
+  "behavior": {
+    "type": "arcaneguilds:rain",
+    "waves": 3,
+    "wave_interval_ticks": 4,
+    "reset_immunity": true,
+    "fx_height": 7,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:card_rain_scatter",
+    "seal": "card_magic",
+    "tint": "#4AA8E8"
+  },
+  "element": "water",
+  "damage_type": "magic",
+  "source": {
+    "character": "Cana Alberona",
+    "canon": false
+  }
+}

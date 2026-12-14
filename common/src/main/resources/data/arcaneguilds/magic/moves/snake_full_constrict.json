@@ -1,0 +1,38 @@
+{
+  "title": "Snake: Constrict",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 10,
+  "cooldown_ticks": 35,
+  "damage": 4,
+  "range": 16,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:snake",
+  "behavior": {
+    "type": "arcaneguilds:bind",
+    "duration_ticks": 30,
+    "interval_ticks": 15,
+    "width": 0.7,
+    "pin": true,
+    "reset_immunity": true,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:snake_full_constrict",
+    "seal": "animal_soul",
+    "tint": "#589858"
+  },
+  "element": "poison",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}

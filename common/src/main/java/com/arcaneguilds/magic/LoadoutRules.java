@@ -45,6 +45,13 @@ public final class LoadoutRules {
         return slot <= 2 ? "" : slot == 3 ? "C" : "B";
     }
 
+    /** True when {@code moveId} is a Take Over soul's partial form (drawn with G, never slotted). */
+    public static boolean isDrawnSoulForm(com.arcaneguilds.magic.kit.SchoolDef def, String moveId) {
+        if (def == null || moveId == null || moveId.isEmpty()) return false;
+        for (var e : def.arsenal()) if (e.isSoul() && moveId.equals(e.form())) return true;
+        return false;
+    }
+
     /** True when {@code moveId} belongs to {@code school}: one of its starters or its pool. */
     public static boolean ofSchool(KitCatalog catalog, School school, String moveId) {
         if (school == null || moveId == null) return false;
@@ -69,7 +76,9 @@ public final class LoadoutRules {
             if (!out.contains(m)) out.add(m);
         }
         // Step 2.9: moves taught by Arsenal entries (a soul's spells and partial form, a card, a weapon).
+        // Step 3.10: drawn souls enter their partial form via G (like Requip weapons), so skip their partial form here.
         for (String id : ArsenalRules.taughtMoves(catalog, d)) {
+            if (isDrawnSoulForm(def, id)) continue;
             MoveDef m = catalog.move(id);
             if (m == null || !d.school.id.equals(m.school()) || slotless(m)) continue;
             if (!out.contains(m)) out.add(m);

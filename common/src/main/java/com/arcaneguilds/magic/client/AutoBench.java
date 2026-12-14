@@ -434,7 +434,8 @@ final class AutoBench {
         // Step 3.9c: a few souls' own forearms in first person, too.
         for (String moveId : new String[]{"arcaneguilds:beast_arm_iron_bull", "arcaneguilds:soul_extinctor",
                 "arcaneguilds:sitri_full", "arcaneguilds:gargoyle_full", "arcaneguilds:frog_full",
-                "arcaneguilds:dolphin_full", "arcaneguilds:weretiger_partial"}) {
+                "arcaneguilds:dolphin_full", "arcaneguilds:weretiger_partial",
+                "arcaneguilds:goblin_partial", "arcaneguilds:crab_full"}) {
             var move = com.arcaneguilds.magic.MagicKits.def(moveId);
             String slug = moveId.substring(moveId.indexOf(':') + 1);
             String name = "hand-" + slug;

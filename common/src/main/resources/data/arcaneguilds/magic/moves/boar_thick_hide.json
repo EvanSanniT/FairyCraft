@@ -17,10 +17,12 @@
   "behavior": {
     "type": "arcaneguilds:aura",
     "duration_ticks": 60,
-    "damage_reduction": 0.3
+    "damage_reduction": 0.3,
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:storm_mail",
+    "preset": "arcaneguilds:boar_thick_hide",
     "seal": "beast",
     "tint": "#8A5A3A"
   },
@@ -29,5 +31,6 @@
   "source": {
     "character": "",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_boar"
 }

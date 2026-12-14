@@ -1,0 +1,36 @@
+{
+  "title": "Card Magic: Squall Cut",
+  "school": "arcaneguilds:card_magic",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 9,
+  "cooldown_ticks": 30,
+  "damage": 11,
+  "range": 18,
+  "radius": 0.8,
+  "max_targets": 3,
+  "form": "arcaneguilds:card_squall",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.8,
+    "pierce": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:card_squall_cut",
+    "seal": "card_magic",
+    "tint": "#98E8C8"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "character": "Cana Alberona",
+    "canon": false
+  }
+}

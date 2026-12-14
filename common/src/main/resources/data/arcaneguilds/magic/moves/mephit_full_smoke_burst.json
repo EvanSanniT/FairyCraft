@@ -1,0 +1,38 @@
+{
+  "title": "Mephit: Smoke Burst",
+  "school": "arcaneguilds:demon",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 9,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 6,
+  "form": "arcaneguilds:mephit",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 3.5,
+    "knockback": 0.3,
+    "vertical_push": 0.1,
+    "duration_ticks": 14,
+    "effects": "blindness:40:0",
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:mephit_full_smoke_burst",
+    "seal": "demon",
+    "tint": "#D85830"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

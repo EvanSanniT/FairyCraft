@@ -1,0 +1,35 @@
+{
+  "title": "Duck: Quack Wave",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 5,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 10,
+  "cooldown_ticks": 30,
+  "damage": 11,
+  "range": 14,
+  "radius": 1.1,
+  "max_targets": 4,
+  "form": "arcaneguilds:duck",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 1.1,
+    "pierce": true,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:duck_full_quack_wave",
+    "seal": "animal_soul",
+    "tint": "#E8D860"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}

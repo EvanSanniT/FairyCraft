@@ -19,19 +19,21 @@ class Step38bRulesTest {
         for (var school : List.of(School.SWORD_MAGIC, School.GUNS_MAGIC, School.CARD_MAGIC, School.CELESTIAL_SPIRIT)) {
             var kit = catalog.schools().get(school.id);
             assertEquals(switch (school) {
-                case SWORD_MAGIC -> 12;
-                case GUNS_MAGIC, CARD_MAGIC -> 11;
-                default -> 20; // Celestial: Leo, Aries and step 3.9b's 18 keys
+                case SWORD_MAGIC -> 24;
+                case GUNS_MAGIC, CARD_MAGIC -> 20;
+                default -> 42; // Celestial: 12 gold + 30 silver
             }, kit.arsenal().size());
             assertEquals(kit.arsenal(), synced.schools().get(school.id).arsenal());
             for (var entry : kit.arsenal()) {
-                // Step 3.9a rarity rule: Uncommon and Rare items 2 spells, Epic 3, Legendary 4.
+                // Rarity spell rule: Common 1, Uncommon 2, Rare 2, Epic 3, Legendary 4.
                 int spells = switch (entry.rarity()) {
+                    case COMMON -> 1;
                     case EPIC -> 3;
                     case LEGENDARY -> 4;
                     default -> 2;
                 };
-                if (school == School.CELESTIAL_SPIRIT) spells = 2;
+                if (school == School.CELESTIAL_SPIRIT)
+                    spells = entry.rarity() == ArsenalEntry.Rarity.COMMON ? 1 : 2;
                 assertEquals(spells, ItemKits.spells(catalog, entry).size(), entry.id());
                 assertEquals(school == School.SWORD_MAGIC || school == School.GUNS_MAGIC, entry.weapon() != null);
             }

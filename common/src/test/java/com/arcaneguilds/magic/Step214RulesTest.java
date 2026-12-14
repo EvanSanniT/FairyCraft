@@ -41,11 +41,11 @@ class Step214RulesTest {
         for (School s : List.of(School.SWORD_MAGIC, School.GUNS_MAGIC, School.CARD_MAGIC, School.CELESTIAL_SPIRIT)) {
             var school = c.schools().get(s.id);
             long items = school.arsenal().stream().filter(e -> !ItemKits.spells(c, e).isEmpty()).count();
-            // Step 3.9a adds the Rare+ items: Requip 12, Guns and Cards 10 each plus their Uncommon one.
+            // Step 3.10 finishes every Holder magic's item count: Requip 24, Guns 20, Cards 20, Celestial 42.
             int expected = switch (s) {
-                case SWORD_MAGIC -> 12;
-                case GUNS_MAGIC, CARD_MAGIC -> 11;
-                default -> 20; // Celestial: Leo, Aries and step 3.9b's 18 keys
+                case SWORD_MAGIC -> 24;
+                case GUNS_MAGIC, CARD_MAGIC -> 20;
+                default -> 42;
             };
             assertEquals(expected, items, s.id + " items with spells");
         }

@@ -1,0 +1,37 @@
+{
+  "title": "Wisp: Lantern Ring",
+  "school": "arcaneguilds:demon",
+  "slot": 6,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 8,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 6,
+  "form": "arcaneguilds:wisp",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 3.5,
+    "knockback": 0.3,
+    "vertical_push": 0.1,
+    "duration_ticks": 14,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:wisp_full_lantern_ring",
+    "seal": "demon",
+    "tint": "#88C8E8"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

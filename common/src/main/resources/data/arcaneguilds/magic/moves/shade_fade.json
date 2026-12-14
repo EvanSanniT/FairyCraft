@@ -18,10 +18,12 @@
     "type": "arcaneguilds:aura",
     "duration_ticks": 60,
     "self_effects": "invisibility:40:0",
-    "projectile_cut": 0.6
+    "projectile_cut": 0.6,
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:storm_mail",
+    "preset": "arcaneguilds:shade_fade",
     "seal": "demon",
     "tint": "#2A2A3A"
   },
@@ -30,5 +32,6 @@
   "source": {
     "character": "",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_shade"
 }
