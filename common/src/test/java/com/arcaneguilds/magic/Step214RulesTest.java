@@ -45,7 +45,7 @@ class Step214RulesTest {
             int expected = switch (s) {
                 case SWORD_MAGIC -> 12;
                 case GUNS_MAGIC, CARD_MAGIC -> 11;
-                default -> 2;
+                default -> 20; // Celestial: Leo, Aries and step 3.9b's 18 keys
             };
             assertEquals(expected, items, s.id + " items with spells");
         }
