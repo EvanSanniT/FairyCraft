@@ -54,7 +54,56 @@ class EdolasSkyTest {
         Path p = Path.of("src/main/resources/assets/arcaneguilds/textures/environment/edolas_sky.png");
         if (!Files.exists(p)) p = Path.of("common").resolve(p);
         var img = javax.imageio.ImageIO.read(p.toFile());
-        assertEquals(64 * Body.values().length, img.getWidth());
-        assertEquals(64, img.getHeight());
+        assertEquals(128 * Body.values().length, img.getWidth());
+        assertEquals(128, img.getHeight());
+    }
+
+    @Test
+    void daySkyIsGreenAndNightIsDark() {
+        float[] noon = EdolasSky.fogColour(NOON, 0, 1, 0);
+        assertTrue(noon[1] > noon[0] && noon[1] > noon[2], "the day horizon is green: " + java.util.Arrays.toString(noon));
+        float[] zenith = EdolasSky.key(EdolasSky.ZENITH, 1f);
+        assertTrue(zenith[1] > zenith[0] && zenith[1] > zenith[2], "and so is the sky overhead");
+        float[] night = EdolasSky.fogColour(MIDNIGHT, 0, 1, 0);
+        assertTrue(night[0] + night[1] + night[2] < .5f, "night is dark");
+        assertTrue(night[1] > night[0], "with a green afterglow");
+    }
+
+    @Test
+    void sunsetHorizonGlowsWarmTowardTheSun() {
+        float[] toSun = EdolasSky.fogColour(DUSK, 0, -1, 0);   // the sun sets in the west (-x)
+        float[] away = EdolasSky.fogColour(DUSK, 0, 1, 0);
+        assertTrue(toSun[0] > toSun[2], "orange toward the sunset");
+        assertTrue(toSun[0] + toSun[1] > away[0] + away[1], "brighter toward the sun");
+    }
+
+    @Test
+    void rainGreysTheSky() {
+        float[] dry = EdolasSky.fogColour(NOON, 0, 1, 0), wet = EdolasSky.fogColour(NOON, 1, 1, 0);
+        float spreadDry = Math.max(dry[0], Math.max(dry[1], dry[2])) - Math.min(dry[0], Math.min(dry[1], dry[2]));
+        float spreadWet = Math.max(wet[0], Math.max(wet[1], wet[2])) - Math.min(wet[0], Math.min(wet[1], wet[2]));
+        assertTrue(spreadWet < spreadDry, "less colour in the rain");
+    }
+
+    @Test
+    void sunRisesInTheEastAndSetsInTheWest() {
+        assertEquals(1, EdolasSky.sun(NOON)[1], 1e-5);
+        assertTrue(EdolasSky.sun(DAWN)[0] > .99f);
+        assertTrue(EdolasSky.sun(DUSK)[0] < -.99f);
+    }
+
+    @Test
+    void otherSkyTexturesHaveTheirLayout() throws Exception {
+        assertSize("edolas_sky_glow.png", 640, 128);
+        assertSize("edolas_sky_clouds.png", (int) EdolasSky.CLOUD_W, (int) EdolasSky.CLOUD_H);
+        assertSize("edolas_sky_stars.png", 512 * 6, 512);
+    }
+
+    private static void assertSize(String name, int w, int h) throws Exception {
+        Path p = Path.of("src/main/resources/assets/arcaneguilds/textures/environment").resolve(name);
+        if (!Files.exists(p)) p = Path.of("common").resolve(p);
+        var img = javax.imageio.ImageIO.read(p.toFile());
+        assertEquals(w, img.getWidth(), name);
+        assertEquals(h, img.getHeight(), name);
     }
 }

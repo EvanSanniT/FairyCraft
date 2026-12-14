@@ -1,4 +1,32 @@
-# HANDOFF: Edolas detail pass: buildings and a longer parkour (branch `terra/edolas-e4.5-detail`, on top of E4.4)
+# HANDOFF: Edolas sky, anime-film look (branch `terra/edolas-e4.6-sky`, on top of `terra/edolas-e4.5-detail`)
+
+- **Asked for by the server owner:** make the sky look like the painted skies in recent anime films. Keep the green and the moons and planets.
+- **Local only:** not pushed yet.
+- **Done (original art made by code in `tools/art/edolas/make_sky.py`; drawn by `world/edolas/client/EdolasSky`):**
+  - **Gradient dome:** a painted sky with colours keyed to the sun's height:
+    - Noon: jade overhead and a pale lime band at the horizon.
+    - Golden hour: teal, with gold at the horizon.
+    - Sunset: a teal sky over an orange horizon.
+    - Blue hour: indigo, pink and violet.
+    - Night: dark, with a green afterglow on the horizon.
+
+    A warm glow gathers round the sun, and rain greys it all.
+  - **Sun glare:** a soft halo, slowly turning rays, a bright disc and a long lens streak, stronger near the horizon.
+  - **Clouds:** eight towering cumulus banks round the horizon, with crisp sunlit caps over soft shadowed bodies and bright rims on the sun side. Cirrus streaks overhead. All of it drifts slowly and is tinted by time of day: white and mint at noon, orange caps on violet at sunset, dark silhouettes at night. Vanilla's block clouds are hidden in Edolas (both loaders' `EdolasSkyMixin`).
+  - **Night:** a star cube with a green and violet galactic band, dust lanes and sparkling bright stars, turning with the sky. Shooting stars are drawn too, unless the player has reduced motion on.
+  - **Moons:** redrawn at 128 px with soft shading, maria, craters and an atmosphere rim, each with its own glow. Same orbits as before. The ringed planet has a striped body and rings that pass behind it.
+  - **Fog:** terrain fog takes the horizon colour where the camera looks (`EdolasSky.fogColour`, set from `EdolasFog`), so distant land fades into the sky.
+  - **A rendering note:** vanilla's textured shader drops pixels under 10% alpha. So additive layers (glows, stars, rims, cirrus) are stored premultiplied with full alpha and blended ONE, ONE.
+- **Tests:**
+  - JUnit `EdolasSkyTest` (10): green day, dark night with a green afterglow, a warm sunset toward the sun, grey in rain, the sun's path, and texture layouts. All 340 JUnit tests pass.
+  - All 285 GameTests pass.
+  - The bench sky shots are now day, golden, sunset, dusk and night (`-Dfairycraft.benchSkyOnly=true` stops after them). Sky cost: 0.33 ms a frame on NeoForge and 0.35 ms on Fabric (budget 0.5).
+  - All 31 journey shots pass on both loaders.
+- **Not done / next:** lens-flare ghosts across the screen; and a staff or client toggle back to vanilla clouds, if players miss them.
+
+---
+
+# Earlier: Edolas detail pass: buildings and a longer parkour (branch `terra/edolas-e4.5-detail`, on top of E4.4)
 
 - **Asked for by the server owner:** redo all the buildings in much more detail; make the parkour longer and harder, but still doable.
 - **Local only:** not pushed yet.

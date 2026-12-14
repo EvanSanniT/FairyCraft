@@ -45,6 +45,10 @@ public final class EdolasFog {
         if (camera.getFluidInCamera() != FogType.NONE) return;
         if (camera.getEntity() instanceof LivingEntity e && (e.hasEffect(MobEffects.BLINDNESS) || e.hasEffect(MobEffects.DARKNESS)))
             return;
+        // The fog takes the painted sky's horizon colour where the camera looks, so far land melts into the sky.
+        var look = camera.getLookVector();
+        float[] sky = EdolasSky.fogColour(mc.level.getTimeOfDay(1F), mc.level.getRainLevel(1F), look.x(), look.z());
+        RenderSystem.setShaderFogColor(sky[0], sky[1], sky[2], RenderSystem.getShaderFogColor()[3]);
         var pos = camera.getPosition();
         // The client only has the MOTION_BLOCKING and WORLD_SURFACE heightmaps. Under a canopy this reads the
         // treetops, so the haze is full there too.
