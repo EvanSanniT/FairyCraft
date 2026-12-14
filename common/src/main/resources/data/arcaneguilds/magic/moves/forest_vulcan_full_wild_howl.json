@@ -1,0 +1,38 @@
+{
+  "title": "Forest Vulcan: Wild Howl",
+  "school": "arcaneguilds:beast",
+  "slot": 5,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 10,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 8,
+  "form": "arcaneguilds:forest_vulcan",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 3.5,
+    "knockback": 0.3,
+    "vertical_push": 0.1,
+    "duration_ticks": 14,
+    "effects": "weakness:40:0",
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:forest_vulcan_full_wild_howl",
+    "seal": "beast",
+    "tint": "#6A9A4A"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

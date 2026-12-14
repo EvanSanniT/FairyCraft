@@ -1,0 +1,35 @@
+{
+  "title": "Weretiger: Stalk",
+  "school": "arcaneguilds:beast",
+  "slot": 4,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 120,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 0,
+  "form": "arcaneguilds:weretiger",
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "self_effects": "speed:80:1,invisibility:30:0",
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:weretiger_full_stalk",
+    "seal": "beast",
+    "tint": "#E8A040"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Elfman Strauss",
+    "canon": false
+  }
+}

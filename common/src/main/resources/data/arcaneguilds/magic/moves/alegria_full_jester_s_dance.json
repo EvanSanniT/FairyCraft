@@ -1,0 +1,37 @@
+{
+  "title": "Alegria: Jester's Dance",
+  "school": "arcaneguilds:demon",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 16,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:alegria",
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.3,
+    "max_hits_per_target": 2,
+    "reset_immunity": true,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:alegria_full_jester_s_dance",
+    "seal": "demon",
+    "tint": "#E870B0"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Mirajane Strauss",
+    "canon": false
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "title": "Sitri: Crimson Wings",
+  "school": "arcaneguilds:demon",
+  "slot": 5,
+  "role": "aoe",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 10,
+  "range": 16,
+  "radius": 0,
+  "max_targets": 5,
+  "form": "arcaneguilds:sitri",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "count": 5,
+    "spread_rad": 0.3,
+    "speed": 2.0,
+    "width": 0.35,
+    "duration_ticks": 12,
+    "burn_ticks": 30,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:sitri_full_crimson_wings",
+    "seal": "demon",
+    "tint": "#E0502A"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "Mirajane Strauss",
+    "canon": false
+  }
+}

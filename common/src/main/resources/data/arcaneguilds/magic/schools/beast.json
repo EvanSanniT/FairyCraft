@@ -8,7 +8,51 @@
   ],
   "pool_moves": [
     "arcaneguilds:beast_arm_black_bull",
-    "arcaneguilds:beast_arm_bear"
+    "arcaneguilds:beast_arm_bear",
+    "arcaneguilds:weretiger_pounce",
+    "arcaneguilds:weretiger_tiger_roar",
+    "arcaneguilds:weretiger_full_fang_storm",
+    "arcaneguilds:weretiger_full_stalk",
+    "arcaneguilds:weretiger_full_maul",
+    "arcaneguilds:weretiger_full_king_of_beasts",
+    "arcaneguilds:vulcan_boulder_toss",
+    "arcaneguilds:vulcan_chest_pound",
+    "arcaneguilds:vulcan_full_rampage",
+    "arcaneguilds:vulcan_full_avalanche_slam",
+    "arcaneguilds:vulcan_full_ape_leap",
+    "arcaneguilds:vulcan_full_thunder_clap",
+    "arcaneguilds:forest_vulcan_rage",
+    "arcaneguilds:forest_vulcan_tree_slam",
+    "arcaneguilds:forest_vulcan_full_root_snare",
+    "arcaneguilds:forest_vulcan_full_timber_fall",
+    "arcaneguilds:forest_vulcan_full_wild_howl",
+    "arcaneguilds:forest_vulcan_full_thorn_hide",
+    "arcaneguilds:wyvern_gust_wings",
+    "arcaneguilds:wyvern_venom_bite",
+    "arcaneguilds:wyvern_full_sky_dive",
+    "arcaneguilds:wyvern_full_poison_breath",
+    "arcaneguilds:wyvern_full_wing_storm",
+    "arcaneguilds:wyvern_full_scale_armour",
+    "arcaneguilds:boar_thick_hide",
+    "arcaneguilds:boar_full_stampede",
+    "arcaneguilds:boar_full_mud_wallow",
+    "arcaneguilds:boar_full_gore",
+    "arcaneguilds:boar_full_root_up",
+    "arcaneguilds:wolf_pack_howl",
+    "arcaneguilds:wolf_full_moon_howl",
+    "arcaneguilds:wolf_full_hunt_dash",
+    "arcaneguilds:wolf_full_rend",
+    "arcaneguilds:wolf_full_lone_fang",
+    "arcaneguilds:gorilla_grapple",
+    "arcaneguilds:gorilla_full_jungle_slam",
+    "arcaneguilds:gorilla_full_rock_hurl",
+    "arcaneguilds:gorilla_full_silverback",
+    "arcaneguilds:gorilla_full_knuckle_rush",
+    "arcaneguilds:rhino_armour_plate",
+    "arcaneguilds:rhino_full_juggernaut",
+    "arcaneguilds:rhino_full_quake_stomp",
+    "arcaneguilds:rhino_full_horn_toss",
+    "arcaneguilds:rhino_full_iron_hide_wall"
   ],
   "full_forms": [
     "arcaneguilds:beast_soul_full"
@@ -25,5 +69,163 @@
     "magic_power": 0.05,
     "focus": 0.05,
     "speed": 0.05
-  }
+  },
+  "arsenal": [
+    {
+      "id": "arcaneguilds:soul_weretiger",
+      "title": "Beast Soul: Weretiger",
+      "rarity": "legendary",
+      "source": "A soul from the series",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:weretiger_partial",
+      "moves": [
+        "arcaneguilds:weretiger_pounce",
+        "arcaneguilds:weretiger_tiger_roar"
+      ],
+      "full_form": "arcaneguilds:weretiger_full",
+      "full_moves": [
+        "arcaneguilds:weretiger_full_fang_storm",
+        "arcaneguilds:weretiger_full_stalk",
+        "arcaneguilds:weretiger_full_maul",
+        "arcaneguilds:weretiger_full_king_of_beasts"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_vulcan",
+      "title": "Vulcan Soul",
+      "rarity": "epic",
+      "source": "A soul from the series",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:vulcan_partial",
+      "moves": [
+        "arcaneguilds:vulcan_boulder_toss",
+        "arcaneguilds:vulcan_chest_pound"
+      ],
+      "full_form": "arcaneguilds:vulcan_full",
+      "full_moves": [
+        "arcaneguilds:vulcan_full_rampage",
+        "arcaneguilds:vulcan_full_avalanche_slam",
+        "arcaneguilds:vulcan_full_ape_leap",
+        "arcaneguilds:vulcan_full_thunder_clap"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_forest_vulcan",
+      "title": "Forest Vulcan Soul",
+      "rarity": "epic",
+      "source": "A soul from the series",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:forest_vulcan_partial",
+      "moves": [
+        "arcaneguilds:forest_vulcan_rage",
+        "arcaneguilds:forest_vulcan_tree_slam"
+      ],
+      "full_form": "arcaneguilds:forest_vulcan_full",
+      "full_moves": [
+        "arcaneguilds:forest_vulcan_full_root_snare",
+        "arcaneguilds:forest_vulcan_full_timber_fall",
+        "arcaneguilds:forest_vulcan_full_wild_howl",
+        "arcaneguilds:forest_vulcan_full_thorn_hide"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_wyvern",
+      "title": "Wyvern Soul",
+      "rarity": "epic",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:wyvern_partial",
+      "moves": [
+        "arcaneguilds:wyvern_gust_wings",
+        "arcaneguilds:wyvern_venom_bite"
+      ],
+      "full_form": "arcaneguilds:wyvern_full",
+      "full_moves": [
+        "arcaneguilds:wyvern_full_sky_dive",
+        "arcaneguilds:wyvern_full_poison_breath",
+        "arcaneguilds:wyvern_full_wing_storm",
+        "arcaneguilds:wyvern_full_scale_armour"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_boar",
+      "title": "Boar Soul",
+      "rarity": "rare",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:boar_partial",
+      "moves": [
+        "arcaneguilds:boar_thick_hide"
+      ],
+      "full_form": "arcaneguilds:boar_full",
+      "full_moves": [
+        "arcaneguilds:boar_full_stampede",
+        "arcaneguilds:boar_full_mud_wallow",
+        "arcaneguilds:boar_full_gore",
+        "arcaneguilds:boar_full_root_up"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_wolf",
+      "title": "Wolf Soul",
+      "rarity": "rare",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:wolf_partial",
+      "moves": [
+        "arcaneguilds:wolf_pack_howl"
+      ],
+      "full_form": "arcaneguilds:wolf_full",
+      "full_moves": [
+        "arcaneguilds:wolf_full_moon_howl",
+        "arcaneguilds:wolf_full_hunt_dash",
+        "arcaneguilds:wolf_full_rend",
+        "arcaneguilds:wolf_full_lone_fang"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_gorilla",
+      "title": "Gorilla Soul",
+      "rarity": "rare",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:gorilla_partial",
+      "moves": [
+        "arcaneguilds:gorilla_grapple"
+      ],
+      "full_form": "arcaneguilds:gorilla_full",
+      "full_moves": [
+        "arcaneguilds:gorilla_full_jungle_slam",
+        "arcaneguilds:gorilla_full_rock_hurl",
+        "arcaneguilds:gorilla_full_silverback",
+        "arcaneguilds:gorilla_full_knuckle_rush"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_rhino",
+      "title": "Rhino Soul",
+      "rarity": "rare",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:rhino_partial",
+      "moves": [
+        "arcaneguilds:rhino_armour_plate"
+      ],
+      "full_form": "arcaneguilds:rhino_full",
+      "full_moves": [
+        "arcaneguilds:rhino_full_juggernaut",
+        "arcaneguilds:rhino_full_quake_stomp",
+        "arcaneguilds:rhino_full_horn_toss",
+        "arcaneguilds:rhino_full_iron_hide_wall"
+      ],
+      "source_mob": ""
+    }
+  ]
 }

@@ -1,0 +1,36 @@
+{
+  "title": "Sitri: Flame Wing Strike",
+  "school": "arcaneguilds:demon",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:sitri_partial",
+  "behavior": {
+    "type": "arcaneguilds:form",
+    "persist": true,
+    "drain_per_sec": 4.0,
+    "melee_damage": 12.5,
+    "already_hint": "Already transformed. Let the form go with V."
+  },
+  "fx": {
+    "preset": "arcaneguilds:beast_arm",
+    "seal": "demon",
+    "tint": "#E0502A"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "Mirajane Strauss",
+    "canon": true
+  }
+}

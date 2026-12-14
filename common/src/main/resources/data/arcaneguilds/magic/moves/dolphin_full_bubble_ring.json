@@ -1,0 +1,36 @@
+{
+  "title": "Dolphin: Bubble Ring",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 4,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 13,
+  "range": 14,
+  "radius": 3.0,
+  "max_targets": 6,
+  "form": "arcaneguilds:dolphin",
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 24,
+    "effects": "slowness:40:1",
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:dolphin_full_bubble_ring",
+    "seal": "animal_soul",
+    "tint": "#6AB0E0"
+  },
+  "element": "water",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}

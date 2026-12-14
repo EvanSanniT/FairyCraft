@@ -1,0 +1,36 @@
+{
+  "title": "Gorgon: Medusa Eye",
+  "school": "arcaneguilds:demon",
+  "slot": 6,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 15,
+  "range": 18,
+  "radius": 0.8,
+  "max_targets": 3,
+  "form": "arcaneguilds:gorgon",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.8,
+    "pierce": true,
+    "stun_ticks": 14,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:gorgon_full_medusa_eye",
+    "seal": "demon",
+    "tint": "#6A8A4A"
+  },
+  "element": "poison",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

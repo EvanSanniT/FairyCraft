@@ -1,0 +1,36 @@
+{
+  "title": "Sitri: Inferno Pillar",
+  "school": "arcaneguilds:demon",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 15,
+  "range": 14,
+  "radius": 3.0,
+  "max_targets": 6,
+  "form": "arcaneguilds:sitri",
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 24,
+    "burn_ticks": 60,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:sitri_full_inferno_pillar",
+    "seal": "demon",
+    "tint": "#E0502A"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "Mirajane Strauss",
+    "canon": false
+  }
+}

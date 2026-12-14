@@ -1,0 +1,35 @@
+{
+  "title": "Imp: Pitchfork Rush",
+  "school": "arcaneguilds:demon",
+  "slot": 6,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 14,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:imp",
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.3,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:imp_full_pitchfork_rush",
+    "seal": "demon",
+    "tint": "#C04A3A"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

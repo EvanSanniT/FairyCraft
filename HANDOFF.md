@@ -1,13 +1,14 @@
-# HANDOFF: step 3.9b Celestial keys (branch magic/step-3.9b-celestial-keys)
+# HANDOFF: step 3.9c souls (branch magic/step-3.9c-souls)
 
-Base: magic/step-3.9a-items-rare (PR 116). Merge main again after PR 116 merges.
+Base: magic/step-3.9b-celestial-keys (itself on 3.9a, PR 116). Merge main again once those merge.
 
-Done (cad3b98):
-- tools/data/items39b.py writes 36 move JSONs and 18 arsenal entries in celestial_spirit.json, and appends to kit/ItemLooks.
-  To regenerate: reset the moves, schools and ItemLooks to main + 3.9a, then run items39a.py and then items39b.py.
-- Tests updated (+36 item spells, 2 new shields, Celestial arsenal 20).
+Done:
+- tools/data/items39c.py (run after items39a.py and items39b.py on clean resources) writes 180 moves:
+  24 partial forms (<slug>_partial), 36 partial spells, 24 full forms (<slug>_full, Prestige I, V key) and
+  96 full-form spells (<slug>_full_*), plus 24 arsenal entries soul_<slug> in demon/beast/animal_soul.json.
+  Taught moves are appended to each school's pool_moves (KitRules requires it).
+- Full forms reuse one look per magic (satan_soul_full, beast_soul, harpy for flyers). Own looks per soul = follow-up.
+- Names approved by Evan (card, Dec 14 15:25 UTC): /mnt/project-files/magic/step-3.9c/names-for-evan.md.
+- Tests: KitRulesTest counts souls apart; Step215/StarterBalance/MagicPersistence +180; WallSizes +6 shields.
 
-Open:
-- Evan's OK on names: /mnt/project-files/magic/step-3.9b/names-for-evan.md (card in the Phase 3 thread).
-- CI green, then a PR. Remove this file before merging.
-- Next: 3.9c souls.
+Open: CI green, PR (remove this file before merge), bench review of soul spells.

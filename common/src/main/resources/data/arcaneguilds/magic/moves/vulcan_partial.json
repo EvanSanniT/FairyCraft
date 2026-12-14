@@ -1,0 +1,36 @@
+{
+  "title": "Vulcan: Ape Smash",
+  "school": "arcaneguilds:beast",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 11,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:vulcan_partial",
+  "behavior": {
+    "type": "arcaneguilds:form",
+    "persist": true,
+    "drain_per_sec": 4.0,
+    "melee_damage": 11.2,
+    "already_hint": "Already transformed. Let the form go with V."
+  },
+  "fx": {
+    "preset": "arcaneguilds:beast_arm",
+    "seal": "beast",
+    "tint": "#E8E0D0"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": true
+  }
+}

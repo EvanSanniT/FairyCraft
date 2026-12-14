@@ -8,7 +8,51 @@
   ],
   "pool_moves": [
     "arcaneguilds:animal_soul_bird",
-    "arcaneguilds:animal_soul_rabbit"
+    "arcaneguilds:animal_soul_rabbit",
+    "arcaneguilds:griffin_wing_gale",
+    "arcaneguilds:griffin_sky_guard",
+    "arcaneguilds:griffin_full_storm_talons",
+    "arcaneguilds:griffin_full_sun_screech",
+    "arcaneguilds:griffin_full_feather_rain",
+    "arcaneguilds:griffin_full_royal_wings",
+    "arcaneguilds:fox_trick_step",
+    "arcaneguilds:fox_illusion",
+    "arcaneguilds:fox_full_nine_flames",
+    "arcaneguilds:fox_full_phantom_fox",
+    "arcaneguilds:fox_full_spirit_pounce",
+    "arcaneguilds:fox_full_mirage",
+    "arcaneguilds:owl_silent_swoop",
+    "arcaneguilds:owl_hoot",
+    "arcaneguilds:owl_full_moon_dive",
+    "arcaneguilds:owl_full_feather_blades",
+    "arcaneguilds:owl_full_wise_ward",
+    "arcaneguilds:owl_full_night_flight",
+    "arcaneguilds:dolphin_sonar",
+    "arcaneguilds:dolphin_tail_splash",
+    "arcaneguilds:dolphin_full_tidal_leap",
+    "arcaneguilds:dolphin_full_bubble_ring",
+    "arcaneguilds:dolphin_full_echo_blast",
+    "arcaneguilds:dolphin_full_wave_ride",
+    "arcaneguilds:squirrel_scurry",
+    "arcaneguilds:squirrel_full_acorn_storm",
+    "arcaneguilds:squirrel_full_tree_hop",
+    "arcaneguilds:squirrel_full_cheek_stuff",
+    "arcaneguilds:squirrel_full_glide",
+    "arcaneguilds:frog_leap",
+    "arcaneguilds:frog_full_big_leap",
+    "arcaneguilds:frog_full_toxic_skin",
+    "arcaneguilds:frog_full_croak_wave",
+    "arcaneguilds:frog_full_lily_pad",
+    "arcaneguilds:bat_night_flap",
+    "arcaneguilds:bat_full_swarm",
+    "arcaneguilds:bat_full_blood_bite",
+    "arcaneguilds:bat_full_sonic_wave",
+    "arcaneguilds:bat_full_night_wings",
+    "arcaneguilds:turtle_shell_spin",
+    "arcaneguilds:turtle_full_fortress",
+    "arcaneguilds:turtle_full_shell_bash",
+    "arcaneguilds:turtle_full_slow_wave",
+    "arcaneguilds:turtle_full_ancient_ward"
   ],
   "full_forms": [
     "arcaneguilds:animal_soul_harpy"
@@ -25,5 +69,163 @@
     "magic_power": 0.05,
     "focus": 0.1,
     "speed": 0.3
-  }
+  },
+  "arsenal": [
+    {
+      "id": "arcaneguilds:soul_griffin",
+      "title": "Animal Soul: Griffin",
+      "rarity": "legendary",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:griffin_partial",
+      "moves": [
+        "arcaneguilds:griffin_wing_gale",
+        "arcaneguilds:griffin_sky_guard"
+      ],
+      "full_form": "arcaneguilds:griffin_full",
+      "full_moves": [
+        "arcaneguilds:griffin_full_storm_talons",
+        "arcaneguilds:griffin_full_sun_screech",
+        "arcaneguilds:griffin_full_feather_rain",
+        "arcaneguilds:griffin_full_royal_wings"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_fox",
+      "title": "Animal Soul: Fox",
+      "rarity": "epic",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:fox_partial",
+      "moves": [
+        "arcaneguilds:fox_trick_step",
+        "arcaneguilds:fox_illusion"
+      ],
+      "full_form": "arcaneguilds:fox_full",
+      "full_moves": [
+        "arcaneguilds:fox_full_nine_flames",
+        "arcaneguilds:fox_full_phantom_fox",
+        "arcaneguilds:fox_full_spirit_pounce",
+        "arcaneguilds:fox_full_mirage"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_owl",
+      "title": "Animal Soul: Owl",
+      "rarity": "epic",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:owl_partial",
+      "moves": [
+        "arcaneguilds:owl_silent_swoop",
+        "arcaneguilds:owl_hoot"
+      ],
+      "full_form": "arcaneguilds:owl_full",
+      "full_moves": [
+        "arcaneguilds:owl_full_moon_dive",
+        "arcaneguilds:owl_full_feather_blades",
+        "arcaneguilds:owl_full_wise_ward",
+        "arcaneguilds:owl_full_night_flight"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_dolphin",
+      "title": "Animal Soul: Dolphin",
+      "rarity": "epic",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:dolphin_partial",
+      "moves": [
+        "arcaneguilds:dolphin_sonar",
+        "arcaneguilds:dolphin_tail_splash"
+      ],
+      "full_form": "arcaneguilds:dolphin_full",
+      "full_moves": [
+        "arcaneguilds:dolphin_full_tidal_leap",
+        "arcaneguilds:dolphin_full_bubble_ring",
+        "arcaneguilds:dolphin_full_echo_blast",
+        "arcaneguilds:dolphin_full_wave_ride"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_squirrel",
+      "title": "Animal Soul: Squirrel",
+      "rarity": "rare",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:squirrel_partial",
+      "moves": [
+        "arcaneguilds:squirrel_scurry"
+      ],
+      "full_form": "arcaneguilds:squirrel_full",
+      "full_moves": [
+        "arcaneguilds:squirrel_full_acorn_storm",
+        "arcaneguilds:squirrel_full_tree_hop",
+        "arcaneguilds:squirrel_full_cheek_stuff",
+        "arcaneguilds:squirrel_full_glide"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_frog",
+      "title": "Animal Soul: Frog",
+      "rarity": "rare",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:frog_partial",
+      "moves": [
+        "arcaneguilds:frog_leap"
+      ],
+      "full_form": "arcaneguilds:frog_full",
+      "full_moves": [
+        "arcaneguilds:frog_full_big_leap",
+        "arcaneguilds:frog_full_toxic_skin",
+        "arcaneguilds:frog_full_croak_wave",
+        "arcaneguilds:frog_full_lily_pad"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_bat",
+      "title": "Animal Soul: Bat",
+      "rarity": "rare",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:bat_partial",
+      "moves": [
+        "arcaneguilds:bat_night_flap"
+      ],
+      "full_form": "arcaneguilds:bat_full",
+      "full_moves": [
+        "arcaneguilds:bat_full_swarm",
+        "arcaneguilds:bat_full_blood_bite",
+        "arcaneguilds:bat_full_sonic_wave",
+        "arcaneguilds:bat_full_night_wings"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_turtle",
+      "title": "Animal Soul: Turtle",
+      "rarity": "rare",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:turtle_partial",
+      "moves": [
+        "arcaneguilds:turtle_shell_spin"
+      ],
+      "full_form": "arcaneguilds:turtle_full",
+      "full_moves": [
+        "arcaneguilds:turtle_full_fortress",
+        "arcaneguilds:turtle_full_shell_bash",
+        "arcaneguilds:turtle_full_slow_wave",
+        "arcaneguilds:turtle_full_ancient_ward"
+      ],
+      "source_mob": ""
+    }
+  ]
 }

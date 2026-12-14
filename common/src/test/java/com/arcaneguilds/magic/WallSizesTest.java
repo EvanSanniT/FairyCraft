@@ -23,7 +23,10 @@ class WallSizesTest {
             "arcaneguilds:adamantine_barrier", "arcaneguilds:card_woman_wall", "arcaneguilds:ataraxia_stillness",
             "arcaneguilds:nakagami_robe_guard", "arcaneguilds:sea_empress_undertow_guard",
             // Step 3.9b key spells
-            "arcaneguilds:gemini_copy", "arcaneguilds:horologium_shelter");
+            "arcaneguilds:gemini_copy", "arcaneguilds:horologium_shelter",
+            // Step 3.9c soul spells
+            "arcaneguilds:alegria_mirth_shield", "arcaneguilds:gargoyle_full_statue_guard", "arcaneguilds:rhino_full_iron_hide_wall",
+            "arcaneguilds:owl_full_wise_ward", "arcaneguilds:frog_full_lily_pad", "arcaneguilds:turtle_full_fortress");
 
     private static boolean isWall(MoveDef m) {
         String type = m.behavior().type();

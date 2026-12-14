@@ -1,0 +1,36 @@
+{
+  "title": "Gorilla: Rock Hurl",
+  "school": "arcaneguilds:beast",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 22,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:gorilla",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.4,
+    "width": 0.35,
+    "knockback": 0.5,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:gorilla_full_rock_hurl",
+    "seal": "beast",
+    "tint": "#3A3A3A"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

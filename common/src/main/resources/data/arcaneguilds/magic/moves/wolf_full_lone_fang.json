@@ -1,0 +1,35 @@
+{
+  "title": "Wolf: Lone Fang",
+  "school": "arcaneguilds:beast",
+  "slot": 6,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 13,
+  "range": 18,
+  "radius": 0.8,
+  "max_targets": 3,
+  "form": "arcaneguilds:wolf",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.8,
+    "pierce": true,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:wolf_full_lone_fang",
+    "seal": "beast",
+    "tint": "#9A9AA8"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

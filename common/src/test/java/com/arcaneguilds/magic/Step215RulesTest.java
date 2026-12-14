@@ -27,6 +27,6 @@ class Step215RulesTest {
             assertTrue(KnownFxPresets.isKnown(preset), preset + " is a registered look");
             assertTrue(presets.add(preset), preset + " is used by one spell only");
         }
-        assertEquals(29 + 77 + 36, count, "8 full-form spells, 15 + 77 + 36 item spells (steps 3.9a and 3.9b) and the six right-click Weapon Arts");
+        assertEquals(29 + 77 + 36 + 96, count, "8 + 96 full-form spells (step 3.9c souls), 15 + 77 + 36 item spells (steps 3.9a and 3.9b) and the six right-click Weapon Arts");
     }
 }

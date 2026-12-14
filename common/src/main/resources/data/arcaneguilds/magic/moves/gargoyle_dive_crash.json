@@ -1,0 +1,34 @@
+{
+  "title": "Gargoyle: Dive Crash",
+  "school": "arcaneguilds:demon",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 12,
+  "range": 14,
+  "radius": 3.0,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 24,
+    "stun_ticks": 8
+  },
+  "fx": {
+    "preset": "arcaneguilds:wool_bomb",
+    "seal": "demon",
+    "tint": "#7A7A80"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

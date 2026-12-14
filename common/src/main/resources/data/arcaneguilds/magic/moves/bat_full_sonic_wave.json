@@ -1,0 +1,36 @@
+{
+  "title": "Bat: Sonic Wave",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 5,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 13,
+  "range": 18,
+  "radius": 0.8,
+  "max_targets": 3,
+  "form": "arcaneguilds:bat",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.8,
+    "pierce": true,
+    "effects": "nausea:60:0",
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:bat_full_sonic_wave",
+    "seal": "animal_soul",
+    "tint": "#4A3A5A"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}
