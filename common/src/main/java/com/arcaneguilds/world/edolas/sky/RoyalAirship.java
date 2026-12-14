@@ -207,7 +207,14 @@ public final class RoyalAirship {
         }
         missing = 0;
         if (ship.autopilot == null) ship.autopilot = new Pilot();  // after a reload
-        if (ship.getControllingPassenger() instanceof ServerPlayer p) hijack(server, ship, p);
+        checkHelm(server, ship);
+    }
+
+    /** If a player now holds the helm of the current Royal ship, it's theirs. True if it was seized. */
+    public static boolean checkHelm(MinecraftServer server, LacrimaVehicle ship) {
+        if (!ship.getTags().contains(SHIP_TAG) || !(ship.getControllingPassenger() instanceof ServerPlayer p)) return false;
+        hijack(server, ship, p);
+        return true;
     }
 
     /** A Royal ship that's no longer the current flight (left over from a reload): it goes, crew and all. */

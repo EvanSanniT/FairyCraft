@@ -366,19 +366,23 @@ public final class SkyIslands {
         if (!data.built || data.quest.isEmpty()) return;
         ServerLevel level = server.getLevel(Edolas.LEVEL);
         if (level == null) return;
-        for (ServerPlayer p : level.players()) {
-            int stage = data.stage(p.getUUID());
-            if (stage == ExileRules.SEEK_CRYSTAL && data.crystal != null && near(p, data.crystal, 22, 40)) {
-                data.setStage(p.getUUID(), ExileRules.crystalReached(stage));
-                p.sendSystemMessage(Component.literal(ExileRules.CRYSTAL_TEXT).withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC));
-                p.displayClientMessage(Component.literal(ExileRules.goal(ExileRules.CRYSTAL_SEEN)), true);
-                level.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1, 0.7f);
-            } else if (stage == ExileRules.SEEK_LEDGER && data.archive != null && near(p, data.archive, 3, 3)) {
-                data.setStage(p.getUUID(), ExileRules.ledgerRead(stage));
-                p.sendSystemMessage(Component.literal(ExileRules.LEDGER_TEXT).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
-                p.displayClientMessage(Component.literal(ExileRules.goal(ExileRules.LEDGER_READ)), true);
-                level.playSound(null, p.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1, 1);
-            }
+        for (ServerPlayer p : level.players()) check(p, data);
+    }
+
+    /** Moves {@code p}'s questline on if they stand at the crystal or the archive when they should. */
+    public static void check(ServerPlayer p, SkyData data) {
+        int stage = data.stage(p.getUUID());
+        var level = p.serverLevel();
+        if (stage == ExileRules.SEEK_CRYSTAL && data.crystal != null && near(p, data.crystal, 22, 40)) {
+            data.setStage(p.getUUID(), ExileRules.crystalReached(stage));
+            p.sendSystemMessage(Component.literal(ExileRules.CRYSTAL_TEXT).withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC));
+            p.displayClientMessage(Component.literal(ExileRules.goal(ExileRules.CRYSTAL_SEEN)), true);
+            level.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1, 0.7f);
+        } else if (stage == ExileRules.SEEK_LEDGER && data.archive != null && near(p, data.archive, 3, 3)) {
+            data.setStage(p.getUUID(), ExileRules.ledgerRead(stage));
+            p.sendSystemMessage(Component.literal(ExileRules.LEDGER_TEXT).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
+            p.displayClientMessage(Component.literal(ExileRules.goal(ExileRules.LEDGER_READ)), true);
+            level.playSound(null, p.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1, 1);
         }
     }
 

@@ -1069,6 +1069,71 @@ final class AutoBench {
                             e -> e.getTags().contains("arcaneguilds.bench_mobs"))) e.discard();
                     if (benchDifficulty != null) srv.setDifficulty(benchDifficulty, true);
                 });
+                journeyStep = 63;
+                journeyWait = 0;
+            }
+            // E3.5: raise Extalia over the bench's spot, send up the Royal transport, and look at both.
+            case 63 -> {
+                var srv = mc.getSingleplayerServer();
+                srv.execute(() -> {
+                    var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+                    var c = new net.minecraft.core.BlockPos(parkourStart.getX() + 300, 200, parkourStart.getZ());
+                    long t0 = System.nanoTime();
+                    com.arcaneguilds.world.edolas.sky.SkyIslands.buildNow(lvl, c);
+                    log("Extalia raised in " + (System.nanoTime() - t0) / 1_000_000 + " ms");
+                    com.arcaneguilds.world.edolas.sky.RoyalAirship.launch(srv);
+                    look(srv, c.getX() + 0.5, c.getY() + 46, c.getZ() - 175.5, c.getX() + 0.5, c.getY() + 4, c.getZ() + 0.5);
+                });
+                journeyStep = 64;
+                journeyWait = 0;
+            }
+            case 64 -> {
+                if (++journeyWait < 240) return;
+                var srv = mc.getSingleplayerServer();
+                var data = com.arcaneguilds.world.edolas.sky.SkyData.get(srv);
+                var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+                boolean palace = data.built && lvl.getBlockState(data.throne).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK);
+                journeyShot(mc, "19-extalia", palace, "Extalia raised at " + data.extalia.toShortString() + "; throne "
+                        + (palace ? "in place" : "missing") + "; Lacrima Isle and farm isle beside it");
+                srv.execute(() -> {
+                    var ship = com.arcaneguilds.world.edolas.sky.RoyalAirship.current(srv);
+                    if (ship == null) return;
+                    // Freeze it for the portrait: off the autopilot, side on.
+                    ship.autopilot = v -> v.simulate(0, 0, 0);
+                    var side = ship.position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0, ship.getYRot() + 90).scale(11));
+                    look(srv, side.x, ship.getY() + 4, side.z, ship.getX(), ship.getY() + 1.8, ship.getZ());
+                });
+                journeyStep = 65;
+                journeyWait = 0;
+            }
+            case 65 -> {
+                if (++journeyWait < 60) return;
+                var srv = mc.getSingleplayerServer();
+                int crew = 0;
+                boolean drawn = false;
+                for (var e : mc.level.entitiesForRendering())
+                    if (e instanceof com.arcaneguilds.world.edolas.vehicle.LacrimaVehicle v
+                            && v.frame == com.arcaneguilds.world.edolas.vehicle.VehicleFrame.ROYAL_AIRSHIP) {
+                        drawn = true;
+                        crew = v.getPassengers().size();
+                    }
+                journeyShot(mc, "20-royal-airship", drawn && crew == 3, "Royal transport airship " + (drawn ? "drawn" : "missing")
+                        + " with " + crew + "/3 crew aboard");
+                srv.execute(() -> {
+                    var data = com.arcaneguilds.world.edolas.sky.SkyData.get(srv);
+                    var f = data.farm;
+                    look(srv, f.getX() + 0.5, f.getY() + 16, f.getZ() - 24.5, f.getX() + 0.5, f.getY() + 1, f.getZ() + 0.5);
+                });
+                journeyStep = 66;
+                journeyWait = 0;
+            }
+            case 66 -> {
+                if (++journeyWait < 80) return;
+                var srv = mc.getSingleplayerServer();
+                long exiles = 0;
+                for (var e : mc.level.entitiesForRendering())
+                    if (e instanceof com.arcaneguilds.world.edolas.mobs.ExceedCitizen && e.hasCustomName()) exiles++;
+                journeyShot(mc, "21-exile-farm", exiles == 2, exiles + "/2 exiles at the farm isle");
                 journeyStep = 99;
             }
             case 99 -> {
@@ -1085,6 +1150,18 @@ final class AutoBench {
     }
 
     private static net.minecraft.world.Difficulty benchDifficulty;
+
+    /** Puts the bench player, flying, at (x, y, z) looking at (tx, ty, tz) in Edolas. */
+    private static void look(net.minecraft.server.MinecraftServer srv, double x, double y, double z, double tx, double ty, double tz) {
+        var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+        var sp = srv.getPlayerList().getPlayers().get(0);
+        double dx = tx - x, dy = ty - y, dz = tz - z;
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+        sp.getAbilities().flying = true;
+        sp.onUpdateAbilities();
+        sp.teleportTo(lvl, x, y, z, yaw, pitch);
+    }
 
     private static void runLedger(Minecraft mc) {
         if (!ledgerSetup) {

@@ -1,4 +1,45 @@
-# HANDOFF: Edolas E3.4 Mobs (branch `terra/edolas-e3.4-mobs`, on top of E3.3)
+# HANDOFF: Edolas E3.5 Extalia and the sky (branch `terra/edolas-e3.5-extalia`, on top of E3.4)
+
+- **Step:** E3.5 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e3.4-mobs` (described below). Merge order: … → E3.4 → this.
+- **Local only:** not pushed yet.
+- **Done (code in `common/.../world/edolas/sky/`):**
+  - **Extalia** (`SkyIslands`, `SkyShape`): staff run `/edolas sky build` (over the Royal City box if one is set, else over them; `build here` forces their spot). The build is spread over ticks (400 columns a tick) and reports when done. It raises:
+    - Extalia: a floating island about 236 blocks across at y 200, flat on top with a soft rim and a rocky underside that hangs about 70 blocks down. Grass, roads (four spokes and a ring), flowers, pale puff trees and a little Lacrima Ore in the rock.
+    - The palace on the peak (round keep with a sky-blue dome and two ear-like peaks, four towers, courtyard, throne, and a sealed archive room behind the throne).
+    - About 28 round cat-kingdom houses in two rings, doors turned toward the centre (two colourways).
+    - The **Lacrima Isle** east of it, with a giant glowing crystal and amethyst.
+    - The **exiles' farm isle** south of it: a cottage, fields and a scarecrow, with two NPCs: the Exiled Farmer and the Exiled Herbalist.
+    - Building sets the Extalia territory (centre, radius and a new **floor**, so the Royal City below doesn't count as Extalia for ore mining or Exceed spawns).
+  - **Look:** original builds by code (`tools/art/edolas/make_extalia.py`, templates in `data/arcaneguilds/structure/edolas/`, layout in `data/arcaneguilds/edolas/sky.json`). Pale stone, rose and butter terracotta, sky-blue domes, roofs ending in two little peaks. No canon emblems. Replace any template with a hand build of the same name and update `sky.json`'s spots.
+  - **The exiles' questline** (`ExileRules`, saved per player in `SkyData`):
+    1. Talk to either exile: they send you to the Lacrima Isle's crystal.
+    2. Reach the crystal (within 22 blocks).
+    3. Report back: they send you to the ledger behind the palace throne.
+    4. Stand at the archive's lectern.
+    5. Report back: they tell you the Queen's secret (her "prophecies" are written in advance and carried out by Exceeds sent below).
+    - Reward: +150 Exceeds standing and 6 Lacrima Shards, once. Lines are original, and the NPCs use titles only.
+    - Staff: `/edolas sky quest [stage]` shows or sets your stage. `/edolas sky status` lists where everything stands.
+  - **Royal transport airship** (`RoyalAirship`, `AirshipRules`, frame `ROYAL_AIRSHIP`):
+    - A Tier III vehicle with six seats (helm first) and an original model: royal-blue hull, cream banded gasbag, cabin aft, four outrigger propellers and a stern screw. Never crafted.
+    - **Hijack event:** 5 minutes after Extalia stands, then every 30 minutes, a crewed ship (soldier at the helm, lancer, rifleman) lifts off and circles Extalia three times on autopilot at a catchable cruise (0.3 blocks a tick), then sinks toward the city and is gone. Chat announces it with coordinates.
+    - Board it from a Legion or Sky Skiff. Players sit behind the crew. Clear the crew ahead of you and the first player aboard holds the helm. Then:
+      - The autopilot lets go and the ship is theirs to fly. It needs Shards like any vehicle.
+      - The hold gives 12 Lacrima Shards and 2 Refined Cores.
+      - Royal Army standing drops by 200.
+    - A seized ship can't be packed into a frame item: breaking it leaves nothing.
+    - Staff: `/edolas sky airship launch|land|status`.
+    - `LacrimaVehicle` gained an `Autopilot` hook (server only, used when no player holds the helm) and `EVENT_TAG`.
+- **Tests:**
+  - JUnit `SkyRulesTest` (8): island shape, quest order, airship route and steering.
+  - GameTests `SkyTests` (4): templates load, the questline through a real exile NPC, the autopilot flies toward a waypoint, and clearing the crew hands a player the helm (cargo, standing, no frame drop).
+  - Bench shots 19-extalia, 20-royal-airship and 21-exile-farm.
+- **Not done / next:**
+  - Exceeds-faction rewards from the PLAN (Wing buff, sky skiff blueprint) are not wired to the questline.
+  - The ruined Extalia variant is for E4.
+  - The palace is a placeholder build; there are no guards in it yet.
+  - Placement is a staff command, not automatic at world creation, because the Royal City's spot is staff-set too.
+
+# Earlier: Edolas E3.4 Mobs (branch `terra/edolas-e3.4-mobs`, on top of E3.3)
 
 - **Step:** E3.4 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e3.3-items` (described below). Merge order: E1 → E2.3 → E2.4 → E2.2 → E2.5 → E3.1 → E3.2 → E3.3 → this.
 - **Local only:** not pushed yet.
