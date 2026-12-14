@@ -1098,7 +1098,7 @@ final class AutoBench {
                     return;
                 }
                 if (++journeyWait < 240 || builtAt < 0 && (builtAt = journeyWait) < 0) return;
-                if (journeyWait - builtAt < 200) return;
+                if (journeyWait - builtAt < 200 || !lit(mc) && journeyWait - builtAt < 3000) return;
                 var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
                 boolean palace = data.built && lvl.getBlockState(data.throne).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK);
                 journeyShot(mc, "19-extalia", palace, "Extalia raised at " + data.extalia.toShortString() + "; throne "
@@ -1115,7 +1115,7 @@ final class AutoBench {
                 journeyWait = 0;
             }
             case 65 -> {
-                if (++journeyWait < 60) return;
+                if (++journeyWait < 60 || !lit(mc) && journeyWait < 2400) return;
                 var srv = mc.getSingleplayerServer();
                 int crew = 0;
                 boolean drawn = false;
@@ -1136,7 +1136,7 @@ final class AutoBench {
                 journeyWait = 0;
             }
             case 66 -> {
-                if (++journeyWait < 80) return;
+                if (++journeyWait < 80 || !lit(mc) && journeyWait < 2400) return;
                 var srv = mc.getSingleplayerServer();
                 long exiles = 0;
                 for (var e : mc.level.entitiesForRendering())
@@ -1159,6 +1159,13 @@ final class AutoBench {
 
     private static net.minecraft.world.Difficulty benchDifficulty;
     private static int builtAt = -1;
+
+    /** True once the sky light where the camera is has caught up (a huge build leaves the light engine behind). */
+    private static boolean lit(Minecraft mc) {
+        var at = net.minecraft.core.BlockPos.containing(mc.gameRenderer.getMainCamera().getPosition());
+        return mc.level.getChunkSource().hasChunk(at.getX() >> 4, at.getZ() >> 4)
+                && mc.level.getBrightness(net.minecraft.world.level.LightLayer.SKY, at) >= 14;
+    }
 
     /** Puts the bench player, flying, at (x, y, z) looking at (tx, ty, tz) in Edolas. */
     private static void look(net.minecraft.server.MinecraftServer srv, double x, double y, double z, double tx, double ty, double tz) {
