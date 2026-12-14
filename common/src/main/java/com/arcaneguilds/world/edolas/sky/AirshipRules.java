@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * E3.5: the Royal transport's flight plan and steering, as pure maths. The ship circles Extalia a few times above
  * its rooftops, then sinks back toward the Royal City below and is gone. While it flies, anyone who reaches it can
- * board; with its crew cleared out, the first player aboard holds the helm.
+ * board; once its crew are cleared off, a player aboard holds the helm.
  */
 public final class AirshipRules {
     /** Ticks between flights, and from Extalia being raised to the first one. */

@@ -22,7 +22,7 @@
   - **Royal transport airship** (`RoyalAirship`, `AirshipRules`, frame `ROYAL_AIRSHIP`):
     - A Tier III vehicle with six seats (helm first) and an original model: royal-blue hull, cream banded gasbag, cabin aft, four outrigger propellers and a stern screw. Never crafted.
     - **Hijack event:** 5 minutes after Extalia stands, then every 30 minutes, a crewed ship (soldier at the helm, lancer, rifleman) lifts off and circles Extalia three times on autopilot at a catchable cruise (0.3 blocks a tick), then sinks toward the city and is gone. Chat announces it with coordinates.
-    - Board it from a Legion or Sky Skiff. Players sit behind the crew. Clear the crew ahead of you and the first player aboard holds the helm. Then:
+    - Board it from a Legion or Sky Skiff. Players sit behind the crew, who keep the helm while any of them is aboard. Clear them all off and the first player aboard holds the helm. Then:
       - The autopilot lets go and the ship is theirs to fly. It needs Shards like any vehicle.
       - The hold gives 12 Lacrima Shards and 2 Refined Cores.
       - Royal Army standing drops by 200.

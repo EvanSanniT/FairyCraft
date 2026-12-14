@@ -32,7 +32,7 @@ import java.util.List;
 /**
  * E3.5: the Royal transport airship and its hijack event. Every {@link AirshipRules#INTERVAL} (once Extalia stands)
  * a crewed Royal airship circles Extalia and then sinks back toward the city. Players can catch it in the air and
- * board (six seats; the crew fill the first three). Clear the crew ahead of you and the helm is yours: the autopilot
+ * board (six seats; the crew fill the first three). Clear the crew off the ship and the helm is yours: the autopilot
  * lets go, the hold's cargo is yours, and the Royal Army won't forget it.
  */
 public final class RoyalAirship {

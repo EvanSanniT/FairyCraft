@@ -429,12 +429,31 @@ public class LacrimaVehicle extends Entity {
 
     @Override
     public @Nullable LivingEntity getControllingPassenger() {
+        // An event ship's crew keep the helm while any of them is aboard, wherever boarding players sit.
+        if (getTags().contains(EVENT_TAG) && crewAboard() > 0) return null;
         return getFirstPassenger() instanceof Player p ? p : null;
+    }
+
+    /** Non-player riders (an event ship's crew). */
+    public int crewAboard() {
+        int n = 0;
+        for (Entity e : getPassengers()) if (!(e instanceof Player)) n++;
+        return n;
+    }
+
+    /** Which seat a rider takes: in order of boarding, except that an event ship's crew sit ahead of players. */
+    int seatOf(Entity passenger) {
+        var all = getPassengers();
+        if (!getTags().contains(EVENT_TAG)) return Math.max(0, all.indexOf(passenger));
+        int i = 0;
+        for (Entity e : all) if (!(e instanceof Player)) { if (e == passenger) return i; i++; }
+        for (Entity e : all) if (e instanceof Player) { if (e == passenger) return i; i++; }
+        return 0;
     }
 
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dims, float scale) {
-        int i = Math.max(0, getPassengers().indexOf(passenger));
+        int i = seatOf(passenger);
         Vec3 seat = frame.seats[Math.min(i, frame.seats.length - 1)];
         return new Vec3(seat.x, seat.y, seat.z).yRot(-getYRot() * Mth.DEG_TO_RAD);
     }

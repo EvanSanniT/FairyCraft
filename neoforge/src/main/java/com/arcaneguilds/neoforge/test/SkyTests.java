@@ -142,7 +142,8 @@ public class SkyTests {
         level.addFreshEntity(helmsman);
         h.assertTrue(helmsman.startRiding(ship, true), "the helmsman boards");
         h.assertTrue(p.startRiding(ship, true), "the player boards behind the crew");
-        h.assertTrue(ship.getControllingPassenger() == null, "with the crew at the helm, nobody steers but the autopilot");
+        h.assertTrue(ship.getControllingPassenger() == null, "with the crew aboard, nobody steers but the autopilot");
+        h.assertTrue(ship.getPassengers().size() == 2, "both aboard");
         h.assertFalse(RoyalAirship.checkHelm(server, ship), "no hijack while the crew hold the helm");
 
         int royal = Factions.rep(p).get(Faction.ROYAL_ARMY);
