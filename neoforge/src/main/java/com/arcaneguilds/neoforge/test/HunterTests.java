@@ -38,9 +38,9 @@ public class HunterTests {
             p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(EdolasRegistry.REFINED_CORE.get(), 64));
             for (int i = 0; i < 12; i++)
                 h.assertTrue(l.mobInteract(p, InteractionHand.MAIN_HAND) == InteractionResult.PASS, "its Legion won't take a core");
-            h.assertFalse(l.tamed(), "so it can't be tamed out from under him");
+            h.assertFalse(l.tamed(), "so it can't be tamed out from under her");
             e.discard();
-            h.assertTrue(l.isRemoved(), "the Legion leaves with him");
+            h.assertTrue(l.isRemoved(), "the Legion leaves with her");
         } finally {
             BossTests.cleanUp(h, Boss.FAIRY_HUNTER, p);
         }

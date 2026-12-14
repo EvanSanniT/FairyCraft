@@ -192,7 +192,7 @@ public final class Bosses {
         for (ServerPlayer p : level.players())
             if (p.distanceToSqr(e) < 64 * 64)
                 p.sendSystemMessage(Component.literal(switch (b) {
-                    case ROSE_CAPTAIN -> "The Rose Captain steps into the street, sword drawn. Petals drift around her.";
+                    case ROSE_CAPTAIN -> "The Rose Captain steps into the street, sword drawn. Petals drift around him.";
                     case CONDUCTOR -> "The Conductor raises his baton. Every cart in E-Land turns your way.";
                     case CHIEF_OF_STAFF -> "The Chief of Staff blocks the palace hall. \"Your orders are cancelled.\"";
                     case PANTHER_CAPTAIN -> "The Panther Captain lands beside the crystal, greatsword on his shoulder.";

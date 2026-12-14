@@ -49,7 +49,7 @@
     - it won't take a Refined Core, so it can't be tamed away;
     - it leaves if it ever has no rider.
   - **How it flies:** with no quarry, it patrols around Extalia + 24 (up to 160 blocks out). In a fight it circles its quarry and swoops in for spear thrusts every 7 s.
-  - **Killing the Legion** drops the hunter, unhurt, and he fights on foot with the normal melee.
+  - **Killing the Legion** drops the hunter, unhurt, and she fights on foot with the normal melee.
   - **When it comes out:**
     - It patrols once a player is in the sky band within 96 blocks of its home.
     - It flies out to the most Wanted player with **4+ stars** anywhere in Edolas, arriving 40 blocks away and 20 above.
@@ -63,7 +63,7 @@
   - **Look:** the Fairy Hunter armour on the army model, 1.2x (rank `LEGION_HUNTER`), lance-couch pose while fighting. Boss types now have a riding offset so riders sit in the saddle.
 - **Tests:**
   - JUnit `HunterRulesTest` (5).
-  - GameTests `HunterTests` (4): rides a Legion that can't be tamed and leaves with him; fire then ice breath; the anti-magic field covers 20 blocks and goes with him; answers a 4-star bounty, not 3. All 271 pass.
+  - GameTests `HunterTests` (4): rides a Legion that can't be tamed and leaves with her; fire then ice breath; the anti-magic field covers 20 blocks and goes with her; answers a 4-star bounty, not 3. All 271 pass.
   - The bench holds the hunter back while it gives the player 4 stars, and adds shot **24-fairy-hunter** (24/24 PASS on NeoForge and Fabric).
   - GameTests run side by side, so tests that need Normal difficulty now share `test/Difficulty.java` (a counted hold) instead of each setting and restoring it.
 - **Not done / next:**

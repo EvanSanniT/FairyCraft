@@ -1281,7 +1281,7 @@ final class AutoBench {
                         riding = h.getVehicle() instanceof com.arcaneguilds.world.edolas.mobs.Legion;
                     }
                 journeyShot(mc, "24-fairy-hunter", seen && riding, "the Fairy Hunter " + (seen ? "drawn" : "missing")
-                        + (riding ? " riding his Legion" : " on foot") + ", breathing fire");
+                        + (riding ? " riding her Legion" : " on foot") + ", breathing fire");
                 srv.execute(() -> {
                     captains.forEach(net.minecraft.world.entity.Entity::discard);
                     captains.clear();

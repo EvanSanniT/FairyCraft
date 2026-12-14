@@ -111,7 +111,7 @@ public class FairyHunterBoss extends EdolasBoss {
                     mount = null;
                     for (ServerPlayer p : level.players())
                         if (p.distanceToSqr(this) < 64 * 64)
-                            p.displayClientMessage(Component.literal("The Fairy Hunter's Legion falls! He fights on foot.")
+                            p.displayClientMessage(Component.literal("The Fairy Hunter's Legion falls! She fights on foot.")
                                     .withStyle(ChatFormatting.GOLD), true);
                 } else if (mount == null && !unhorsed && tickCount > 1) {
                     mountUp(level);
