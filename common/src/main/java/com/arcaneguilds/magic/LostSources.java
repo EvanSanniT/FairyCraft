@@ -164,6 +164,13 @@ public final class LostSources {
             return;
         }
         var d = PlayerStore.INSTANCE.magic(p);
+        // Evan's pick 3 after step 3.8 (Dec 14): a Slayer who can earn a dual mode from this teacher's element can
+        // ask it for a lesson instead of its trial: the teacher's easy duel, where its own Slayer spells hit them
+        // (LostTeacher's elemental lesson), so they can eat the element without finding another player.
+        if (d.school != s.school() && PowerUps.canLearnFrom(p, s.school()) && !t.kind().equals("mirror")) {
+            if (t.startDuel(p, 0.5)) say(p, "lesson", t.getDisplayName());
+            return;
+        }
         if (d.school == s.school() || d.lost().declined().contains(s.id())) {
             say(p, "nothing_more", t.getDisplayName());
             return;
@@ -358,6 +365,13 @@ public final class LostSources {
         var s = get(sourceId);
         if (s == null || s.school() == null) return false;
         var d = PlayerStore.INSTANCE.magic(p);
+        // Evan's pick 3 after step 3.8 (Dec 14): a Slayer who can earn a dual mode from this teacher's element can
+        // ask it for a lesson instead of its trial: the teacher's easy duel, where its own Slayer spells hit them
+        // (LostTeacher's elemental lesson), so they can eat the element without finding another player.
+        if (d.school != s.school() && PowerUps.canLearnFrom(p, s.school()) && !t.kind().equals("mirror")) {
+            if (t.startDuel(p, 0.5)) say(p, "lesson", t.getDisplayName());
+            return;
+        }
         if (d.school == s.school() || d.lost().declined().contains(s.id())) {
             say(p, "tome_known");
             return false;

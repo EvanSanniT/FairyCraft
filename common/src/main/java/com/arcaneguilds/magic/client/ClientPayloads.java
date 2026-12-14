@@ -72,6 +72,11 @@ public final class ClientPayloads {
                         PlayerMenuScreen.elementColour(t.getString("element")), "✦");
             return;
         }
+        if (phase.equals("powerup_eaten")) {
+            EatFx.start(t.getInt("owner"), t.getString("element"),
+                    new net.minecraft.world.phys.Vec3(t.getDouble("ax"), t.getDouble("ay"), t.getDouble("az")));
+            return;
+        }
         if (phase.equals("teacher_leave")) {
             TeacherFx.leave(t.getDouble("x"), t.getDouble("y"), t.getDouble("z"), t.getString("element"), t.getString("kind"));
             return;
