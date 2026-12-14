@@ -265,8 +265,6 @@ public final class ItemLooks {
             Map.entry("arcaneguilds:wind_god_gale_ward", "arcaneguilds:dark_ecriture_reflection"),
             Map.entry("arcaneguilds:robe_of_yuen_silk_snare", "arcaneguilds:card_lovers"),
             Map.entry("arcaneguilds:robe_of_yuen_elastic_slash", "arcaneguilds:regulus_impact"),
-            Map.entry("arcaneguilds:flight_sonic_slash", "arcaneguilds:heavens_wheel_sword_storm"),
-            Map.entry("arcaneguilds:flight_cheetah_dash", "arcaneguilds:storm_mail"),
             Map.entry("arcaneguilds:thousand_arms_scattering_of_spirits", "arcaneguilds:lion_brilliance"),
             Map.entry("arcaneguilds:thousand_arms_multi_guard", "arcaneguilds:dark_ecriture_reflection"),
             Map.entry("arcaneguilds:benizakura_crimson_draw", "arcaneguilds:regulus_impact"),
@@ -460,5 +458,7 @@ public final class ItemLooks {
             Map.entry("arcaneguilds:deer_full_forest_leap", "arcaneguilds:wool_bomb"),
             Map.entry("arcaneguilds:deer_full_hoof_kick", "arcaneguilds:regulus_impact"),
             Map.entry("arcaneguilds:deer_full_wind_trail", "arcaneguilds:photon_slicer"),
-            Map.entry("arcaneguilds:deer_full_calm_coat", "arcaneguilds:dark_ecriture_reflection"));
+            Map.entry("arcaneguilds:deer_full_calm_coat", "arcaneguilds:dark_ecriture_reflection"),
+            Map.entry("arcaneguilds:seduction_sonic_slash", "arcaneguilds:heavens_wheel_sword_storm"),
+            Map.entry("arcaneguilds:seduction_swift_step", "arcaneguilds:storm_mail"));
 }

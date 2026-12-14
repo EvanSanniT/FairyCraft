@@ -286,19 +286,6 @@
       }
     },
     {
-      "id": "arcaneguilds:armor_flight",
-      "title": "Flight Armor",
-      "rarity": "uncommon",
-      "source": "Erza's cheetah-print high-speed armour",
-      "icon": "minecraft:leather_chestplate",
-      "kind": "sword",
-      "weapon": {
-        "kind": "sword",
-        "art": "",
-        "signature": ""
-      }
-    },
-    {
       "id": "arcaneguilds:armor_thousand_arms",
       "title": "Thousand Arms Armor",
       "rarity": "uncommon",
@@ -317,6 +304,19 @@
       "rarity": "uncommon",
       "source": "Erza's armorless crimson katana",
       "icon": "minecraft:netherite_sword",
+      "kind": "sword",
+      "weapon": {
+        "kind": "sword",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:armor_seduction",
+      "title": "Seduction Armor",
+      "rarity": "uncommon",
+      "source": "Erza's flashy, light armour built for speed and distraction",
+      "icon": "minecraft:leather_chestplate",
       "kind": "sword",
       "weapon": {
         "kind": "sword",

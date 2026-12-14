@@ -1955,70 +1955,180 @@ public final class SoulShapes {
     // ---- Step 3.10 Beast bodies ----
 
     private static void badger(FxTarget out, Frame fr, double age, int light) {
+        // A grey-and-black digging coat with the white stripe running down the back, and a short brush tail.
+        mantle(out, fr, age, 2, .95, .95, 0x6A625A, 0x4A443E, light);
         for (int side = -1; side <= 1; side += 2)
-            plate(out, fr, side * .3, 1.44, 0, side * .4, 1, 0, .24, .22, .05, FUR, 0x6A625A, light);
+            plate(out, fr, side * .32, 1.44, 0, side * .4, 1, 0, .26, .24, .07, FUR, 0x2A2624, light);
+        for (int i = 0; i < 5; i++)
+            plate(out, fr, 0, 1.5 - i * .16, -.2 - i * .01, 0, .3, -1, .1, .15, .03, FUR, 0xF0ECE4, light);
         collar(out, fr, 1.4, .9, 0xF0ECE4, 0x2A2624, light);
-        tail(out, fr, age, 2, .82, -.18, .22, .1, 0, .05, .02, .1, FUR, 0x6A625A, 0x2A2624, light);
+        bushy(out, fr, age, 0, .82, .3, .05, .1, .08, 4, 0x6A625A, 0x2A2624, light);
     }
 
     private static void hyena(FxTarget out, Frame fr, double age, int light) {
+        // A spotted sandy coat, a bristling dark mane down the spine and a dark-tipped bushy tail.
+        mantle(out, fr, age, 2, 1, .9, 0xA88A58, 0x98784A, light);
+        for (int i = 0; i < 9; i++) {
+            fr.at(Math.sin(i * 2.4) * .26, 1.0 + (i % 4) * .14, (i % 2 == 0 ? .16 : -.2), A);
+            ball(out, A, .045, .045, .025, FUR, 0x3A2E24, light, 1f);
+        }
         collar(out, fr, 1.42, .95, 0xA88A58, 0x3A2E24, light);
-        spines(out, fr, 4, 1.38, .92, -.16, .14, .06, FUR, 0x3A2E24, 0xA88A58, light);
-        tail(out, fr, age, 4, .82, -.16, .5, .15, .12, .04, .018, .15, FUR, 0xA88A58, 0x3A2E24, light);
+        spines(out, fr, 6, 1.62, .9, -.18, .2, .06, FUR, 0x3A2E24, 0x5A4A38, light);
+        bushy(out, fr, age, 0, .82, .55, .15, .45, .09, 5, 0xA88A58, 0x2A2018, light);
     }
 
     private static void goat(FxTarget out, Frame fr, double age, int light) {
+        // A thick white fleece in round woolly puffs over the shoulders and back, a little upturned tail.
+        for (int row = 0; row < 3; row++)
+            for (int i = 0; i < 6; i++) {
+                double a = (i + .5 * row) / 6 * Math.PI * 1.3 - Math.PI * .65 + Math.PI;
+                fr.at(Math.sin(a) * .28, 1.5 - row * .2 + .02 * Math.sin(age * .1 + i), Math.cos(a) * .2, A);
+                double r = .1 - row * .01;
+                ball(out, A, r, r * .9, r, FUR, (row + i) % 2 == 0 ? 0xF4EEE4 : 0xE0D8CC, light, 1f);
+            }
+        for (int side = -1; side <= 1; side += 2) {
+            fr.at(side * .34, 1.5, 0, A);
+            ball(out, A, .13, .12, .13, FUR, 0xF4EEE4, light, 1f);
+        }
         collar(out, fr, 1.42, .95, 0xEAE2D6, 0xC8C0B4, light);
-        tail(out, fr, age, 2, .84, -.16, .2, .1, 0, .05, .02, .1, FUR, 0xEAE2D6, 0xC8C0B4, light);
+        tail(out, fr, age, 2, .86, -.2, .1, -.1, .1, .05, .03, .1, FUR, 0xEAE2D6, 0xC8C0B4, light);
     }
 
     private static void jackal(FxTarget out, Frame fr, double age, int light) {
-        collar(out, fr, 1.42, .85, 0xE8C890, 0xC89858, light);
-        tail(out, fr, age, 5, .82, -.16, .55, .15, .1, .06, .025, .16, FUR, 0xC89858, 0x3A2818, light);
+        // A desert guardian: a broad collar of gold and lapis plates, a sandy mantle and a long black-tipped tail.
+        for (int i = 0; i < 11; i++) {
+            double a = Math.PI * .15 + i / 10.0 * Math.PI * .7 - Math.PI * .5;
+            for (int ring = 0; ring < 2; ring++) {
+                double r = .2 + ring * .07;
+                fr.at(Math.sin(a) * r * 1.3, 1.44 - ring * .06, .1 + Math.cos(a) * r * .5, A);
+                POSE.origin(A[0], A[1], A[2]).aim(fr.f[0] + fr.u[0] * .6, fr.f[1] + fr.u[1] * .6,
+                        fr.f[2] + fr.u[2] * .6).scale(.07, .06, .02);
+                cel(out, SLAB, PLATE, (i + ring) % 2 == 0 ? 0xF0C040 : 0x2A58A8, light);
+            }
+        }
+        mantle(out, fr, age, 2, .9, .85, 0xC89858, 0xB08048, light);
+        bushy(out, fr, age, 0, .82, .65, .1, .4, .08, 6, 0xC89858, 0x1A1410, light);
+        // A gold band on the tail.
+        fr.at(0, .7, -.45, A);
+        ball(out, A, .07, .04, .07, PLATE, 0xF0C040, light, 1f);
     }
 
     private static void sandBeast(FxTarget out, Frame fr, double age, int light) {
-        for (int side = -1; side <= 1; side += 2)
-            plate(out, fr, side * .32, 1.44, 0, side * .4, 1, 0, .28, .25, .07, STONE, 0xD8B878, light);
-        spines(out, fr, 5, 1.36, .84, -.18, .16, .08, STONE, 0xB09058, 0xD8B878, light);
+        // Sandstone plates and spines, with sand forever pouring off the shoulders and swirling round the legs.
+        for (int side = -1; side <= 1; side += 2) {
+            plate(out, fr, side * .32, 1.44, 0, side * .4, 1, 0, .3, .27, .08, STONE, 0xD8B878, light);
+            plate(out, fr, side * .36, 1.3, 0, side, .1, 0, .2, .2, .07, STONE, 0xB09058, light);
+        }
+        plate(out, fr, 0, 1.18, .15, 0, 0, 1, .36, .3, .05, STONE, 0xC8A868, light);
+        spines(out, fr, 6, 1.6, .84, -.2, .2, .09, STONE, 0xB09058, 0xD8B878, light);
         tail(out, fr, age, 4, .8, -.18, .55, .1, .08, .08, .03, .1, STONE, 0xD8B878, 0xB09058, light);
+        for (int i = 0; i < 14; i++) {
+            double t = (age * .03 + i / 14.0) % 1, a = i * 2.4 + age * .05;
+            double r = .35 + .15 * Math.sin(i);
+            fr.at(Math.sin(a) * r, i % 2 == 0 ? 1.45 - t * 1.4 : .1 + t * .5, Math.cos(a) * r * .7, A);
+            double sz = .025 + .015 * MoveShapes.hash(i, 4);
+            ball(out, A, sz, sz, sz, STONE, i % 3 == 0 ? 0xE8D098 : 0xD8B878, light, (float) Math.sin(Math.PI * t));
+        }
     }
 
     private static void lynx(FxTarget out, Frame fr, double age, int light) {
-        collar(out, fr, 1.42, 1.0, 0xF4EEE4, 0xC8B098, light);
-        tail(out, fr, age, 2, .84, -.16, .22, .12, 0, .06, .03, .1, FUR, 0xC8B098, 0x2A2018, light);
+        // A thick spotted winter coat, a big pale neck ruff and a stubby black-tipped tail.
+        mantle(out, fr, age, 3, 1, 1, 0xC8B098, 0xB89C80, light);
+        for (int i = 0; i < 8; i++) {
+            fr.at(Math.sin(i * 2.1) * .3, 1.18 + (i % 4) * .1, -.24, A);
+            ball(out, A, .035, .035, .02, FUR, 0x5A4030, light, 1f);
+        }
+        for (int i = 0; i < 10; i++) {
+            double a = (i + .5) / 10 * TAU, sx = Math.sin(a), sz = Math.cos(a);
+            tuft(out, fr, sx * .26, 1.48, sz * .18, sx, -.5, sz, .22, .2, .28, i % 2 == 0 ? 0xF4EEE4 : 0xE4DACC,
+                    light);
+        }
+        tail(out, fr, age, 2, .84, -.18, .2, .05, .05, .07, .05, .08, FUR, 0xC8B098, 0xC8B098, light);
+        ball(out, TIP, .06, .06, .06, FUR, 0x2A2018, light, 1f);
     }
 
     private static void bison(FxTarget out, Frame fr, double age, int light) {
-        collar(out, fr, 1.44, 1.25, 0x5A4230, 0x3A281A, light);
+        // A huge shaggy hump over the shoulders, a heavy fur beard on the chest, lean flanks and a tufted tail.
+        for (int i = 0; i < 7; i++) {
+            double a = (i - 3) / 3.0;
+            fr.at(a * .3, 1.62 - Math.abs(a) * .12, -.12, A);
+            ball(out, A, .2 - Math.abs(a) * .04, .18, .2, FUR, i % 2 == 0 ? 0x5A4230 : 0x4A3424, light, 1f);
+        }
+        fr.at(0, 1.75, -.18, A);
+        ball(out, A, .22, .16, .2, FUR, 0x4A3424, light, 1f);
+        for (int i = -2; i <= 2; i++)
+            tuft(out, fr, i * .08, 1.3, .17, i * .3, -1, .4, .14, .12, .4, i % 2 == 0 ? 0x3A281A : 0x5A4230, light);
         for (int side = -1; side <= 1; side += 2)
-            tuft(out, fr, side * .35, 1.5, 0, side, .3, 0, .28, .24, .26, 0x5A4230, light);
-        tail(out, fr, age, 4, .82, -.18, .5, .12, .08, .04, .015, .12, FUR, 0x5A4230, 0x2A2018, light);
+            tuft(out, fr, side * .4, 1.52, 0, side, .3, 0, .32, .28, .3, 0x5A4230, light);
+        tail(out, fr, age, 4, .82, -.18, .5, .2, .05, .035, .02, .12, FUR, 0x7A5A40, 0x5A4230, light);
+        ball(out, TIP, .05, .08, .05, FUR, 0x2A2018, light, 1f);
     }
 
     private static void croc(FxTarget out, Frame fr, double age, int light) {
-        spines(out, fr, 5, 1.35, .82, -.18, .16, .08, SCALE, 0x3A6238, 0x4A7A48, light);
-        tail(out, fr, age, 6, .78, -.2, .8, .2, .15, .1, .025, .18, SCALE, 0x4A7A48, 0x3A6238, light);
+        // Rows of armoured bony scutes down the back, a pale ridged belly, and a long heavy tail with a ridge.
+        for (int row = 0; row < 5; row++)
+            for (int col = -1; col <= 1; col++) {
+                double y = 1.48 - row * .15, x = col * .12;
+                plate(out, fr, x, y, -.19, x, .2, -1, .1, .12, .04, SCALE, (row + col) % 2 == 0 ? 0x3A6238 : 0x4A7A48,
+                        light);
+                part(out, fr, SPIKE, x, y, -.21, 0, .4, -1, .04, .03, .06, SCALE, 0x2A4A28, light);
+            }
+        for (int i = 0; i < 4; i++)
+            plate(out, fr, 0, 1.33 - i * .14, .15, 0, -.15, 1, .28, .1, .04, SCALE, i % 2 == 0 ? 0xD8D8A0 : 0xC8C890,
+                    light);
+        for (int side = -1; side <= 1; side += 2)
+            plate(out, fr, side * .31, 1.44, 0, side * .5, 1, 0, .22, .22, .06, SCALE, 0x4A7A48, light);
+        tail(out, fr, age, 7, .8, -.2, 1.05, .7, .45, .12, .03, .2, SCALE, 0x4A7A48, 0x3A6238, light);
     }
 
     // ---- Step 3.10 Animal Soul bodies ----
 
     private static void fish(FxTarget out, Frame fr, double age, int light) {
-        part(out, fr, SPIKE, 0, 1.28, -.18, 0, .7, -1, .28, .04, .38, SKIN, 0x58B0E0, light);
+        // Shimmering scale plates, a tall spined dorsal fin, side fins, a forked tail and bubbles.
+        for (int i = 0; i < 5; i++)
+            part(out, fr, SPIKE, 0, 1.5 - i * .1, -.18, 0, .9, -.6 - i * .1, .22, .035, .34 - i * .04, SKIN,
+                    i % 2 == 0 ? 0x58B0E0 : 0x88D0F8, light);
+        for (int row = 0; row < 3; row++)
+            for (int col = -1; col <= 1; col++)
+                plate(out, fr, col * .11 + (row % 2) * .05, 1.3 - row * .15, .15, 0, -.2, 1, .1, .1, .03, SKIN,
+                        (row + col) % 2 == 0 ? 0x88D0F8 : 0xC8F0FF, light);
+        for (int side = -1; side <= 1; side += 2)
+            part(out, fr, SPIKE, side * .3, 1.2, -.05, side, -.3, -.6, .14, .025, .28 + .03 * Math.sin(age * .3), SKIN,
+                    0x88D0F8, light);
         tail(out, fr, age, 4, .86, -.16, .55, .35, .18, .08, .03, .12, SKIN, 0x58B0E0, 0x88D0F8, light);
         for (int side = -1; side <= 1; side += 2) {
-            fr.dir(side, -.1, -.6, B);
-            POSE.origin(TIP[0], TIP[1], TIP[2]).aim(B[0], B[1], B[2]).scale(.12, .025, .24);
+            fr.dir(side * .7, .6, -.6, B);
+            POSE.origin(TIP[0], TIP[1], TIP[2]).aim(B[0], B[1], B[2]).scale(.12, .025, .26);
             cel(out, SPIKE, SKIN, 0x88D0F8, light);
+        }
+        for (int i = 0; i < 5; i++) {
+            double t = (age * .025 + i / 5.0) % 1, a = i * 2.6 + age * .02;
+            fr.at(Math.sin(a) * .45, .5 + t * 1.5, Math.cos(a) * .35, A);
+            double r = .025 + .025 * MoveShapes.hash(i, 3);
+            ball(out, A, r, r, r, WATER, 0xC8F0FF, light, (float) (.75 * Math.sin(Math.PI * t)));
         }
     }
 
     private static void pig(FxTarget out, Frame fr, double age, int light) {
-        plate(out, fr, 0, 1.12, .15, 0, -.1, 1, .3, .36, .04, SKIN, 0xF8C8C8, light);
+        // A round pink belly, pink shoulder pads, a little curly tail and a cheerful dusting of mud.
+        fr.at(0, 1.0, .12, A);
+        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.26, .28, .14);
+        cel(out, BALL, SKIN, 0xF8C8C8, light);
+        for (int side = -1; side <= 1; side += 2) {
+            fr.at(side * .32, 1.46, 0, A);
+            ball(out, A, .13, .1, .13, SKIN, 0xF0B0B0, light, 1f);
+        }
+        double[] prev = fr.at(0, .88, -.18, TAIL[0]);
+        for (int i = 1; i <= 8; i++) {
+            double a = i * .95 + Math.sin(age * .3) * .3;
+            double[] p = fr.at(Math.sin(a) * .06, .9 + Math.cos(a) * .06 + .008 * i, -.2 - .02 * i, TAIL[i % 2]);
+            rod(out, prev, p, .025, .02, SKIN, 0xE8A0A0, light, 1f);
+            prev = p;
+        }
         for (int i = 0; i < 4; i++) {
-            double a = i * 1.4;
-            fr.at(Math.sin(a) * .06, .84 + i * .03, -.2 - i * .05, A);
-            ball(out, A, .035, .035, .035, SKIN, 0xE8A8A8, light, 1f);
+            fr.at((i - 1.5) * .14, .75 + (i % 2) * .3, .16, A);
+            POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).roll(i).scale(.05, .035, .02);
+            cel(out, BALL, SKIN, 0x7A5030, light);
         }
     }
 
@@ -2039,8 +2149,27 @@ public final class SoulShapes {
     }
 
     private static void snake(FxTarget out, Frame fr, double age, int light) {
-        collar(out, fr, 1.4, .9, 0x589858, 0xD8D060, light);
-        tail(out, fr, age, 7, .82, -.18, .9, .2, .18, .07, .015, .22, SCALE, 0x589858, 0x3A703A, light);
+        // A cobra's hood flaring up behind the head, a banded belly and a long tail coiled on the ground.
+        for (int i = 0; i < 9; i++) {
+            double a = (i - 4) / 4.0 * 1.2;
+            fr.at(Math.sin(a) * .12, 1.5, -.18, A);
+            fr.at(Math.sin(a) * .42, 1.85 - Math.abs(a) * .2, -.22, B);
+            fr.at(Math.sin(a) * .16, 2.05 - Math.abs(a) * .3, -.24, C);
+            membrane(out, A, B, C, SCALE, i % 2 == 0 ? 0x589858 : 0x4A884A, 0x2A502A, 1f, light);
+        }
+        partGlow(out, fr, SLAB, 0, 1.75, -.26, 0, 0, -1, .1, .06, .01, 0xF0E060, .8f);
+        for (int i = 0; i < 5; i++)
+            plate(out, fr, 0, 1.33 - i * .12, .15, 0, -.15, 1, .26, .07, .03, SCALE, i % 2 == 0 ? 0xD8D060 : 0xB8B048,
+                    light);
+        double[] prev = fr.at(0, .82, -.15, TAIL[0]);
+        for (int i = 1; i <= 12; i++) {
+            double t = i / 12.0, a = t * 5 + age * .05;
+            double r = .45 - .2 * t;
+            double[] p = i < 4 ? fr.at(0, .82 - .25 * i, -.15 - .1 * i, TAIL[i % 2])
+                    : fr.at(Math.sin(a) * r, .06 + .03 * Math.sin(a * 2), -.45 + Math.cos(a) * r, TAIL[i % 2]);
+            rod(out, prev, p, .1 - .006 * i, .1 - .006 * (i + 1), SCALE, i % 2 == 0 ? 0x589858 : 0x3A703A, light, 1f);
+            prev = p;
+        }
     }
 
     private static void hawk(FxTarget out, Frame fr, double age, boolean flying, int light) {
@@ -2051,8 +2180,21 @@ public final class SoulShapes {
     }
 
     private static void otter(FxTarget out, Frame fr, double age, int light) {
-        collar(out, fr, 1.4, .85, 0xD8C0A0, 0x8A6848, light);
-        tail(out, fr, age, 5, .82, -.16, .65, .15, .12, .07, .02, .16, FUR, 0x8A6848, 0x6A4E34, light);
+        // A sleek wet brown coat, a pale chest, a thick flat paddle tail, a shell at the belt and dripping water.
+        mantle(out, fr, age, 2, .9, .8, 0x8A6848, 0x7A5A3C, light);
+        collar(out, fr, 1.4, .85, 0xD8C0A0, 0xE8D4B8, light);
+        plate(out, fr, 0, 1.15, .15, 0, -.1, 1, .3, .34, .04, FUR, 0xD8C0A0, light);
+        tail(out, fr, age, 3, .82, -.16, .35, .4, .2, .08, .07, .12, FUR, 0x8A6848, 0x6A4E34, light);
+        POSE.origin(TIP[0], TIP[1], TIP[2]).aim(TDIR[0], TDIR[1], TDIR[2]).scale(.16, .04, .3);
+        cel(out, BALL, FUR, 0x6A4E34, light);
+        fr.at(.14, .72, .16, A);
+        POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(.07, .06, .03);
+        cel(out, BALL, PLATE, 0xF0D8C8, light);
+        for (int i = 0; i < 5; i++) {
+            double t = (age * .04 + i / 5.0) % 1;
+            fr.at(Math.sin(i * 2.3) * .3, 1.4 - t * 1.3, Math.cos(i * 2.3) * .2, A);
+            ball(out, A, .02, .03, .02, WATER, 0x9AD8FF, light, (float) (.8 * Math.sin(Math.PI * t)));
+        }
     }
 
     private static void deer(FxTarget out, Frame fr, double age, int light) {

@@ -1,5 +1,5 @@
 {
-  "title": "Flight Armor: Sonic Slash",
+  "title": "Seduction Armor: Sonic Slash",
   "school": "arcaneguilds:sword_magic",
   "slot": 3,
   "role": "aoe",
@@ -14,7 +14,7 @@
   "range": 16,
   "radius": 0,
   "max_targets": 5,
-  "form": "arcaneguilds:armor_flight",
+  "form": "arcaneguilds:armor_seduction",
   "behavior": {
     "type": "arcaneguilds:projectile",
     "count": 5,
@@ -26,7 +26,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:flight_sonic_slash",
+    "preset": "arcaneguilds:seduction_sonic_slash",
     "seal": "sword_magic",
     "tint": "#E8B858"
   },

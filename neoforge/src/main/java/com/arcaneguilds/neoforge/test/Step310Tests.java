@@ -107,7 +107,7 @@ public class Step310Tests {
     public static void requipCommonAndUncommonItems(GameTestHelper h) {
         verifyCommonAndUncommonItem(h, School.SWORD_MAGIC,
                 "arcaneguilds:armor_heart_kreuz", "arcaneguilds:heart_kreuz_cross_cut",
-                "arcaneguilds:armor_flight", "arcaneguilds:flight_sonic_slash", "arcaneguilds:flight_cheetah_dash");
+                "arcaneguilds:armor_seduction", "arcaneguilds:seduction_sonic_slash", "arcaneguilds:seduction_swift_step");
     }
 
     @GameTest(template = "empty", batch = "step310", timeoutTicks = 180)

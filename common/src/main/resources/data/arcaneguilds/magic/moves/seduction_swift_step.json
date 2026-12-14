@@ -1,5 +1,5 @@
 {
-  "title": "Flight Armor: Cheetah Dash",
+  "title": "Seduction Armor: Swift Step",
   "school": "arcaneguilds:sword_magic",
   "slot": 4,
   "role": "defensive",
@@ -14,7 +14,7 @@
   "range": 0,
   "radius": 0,
   "max_targets": 0,
-  "form": "arcaneguilds:armor_flight",
+  "form": "arcaneguilds:armor_seduction",
   "behavior": {
     "type": "arcaneguilds:aura",
     "duration_ticks": 60,
@@ -23,7 +23,7 @@
     "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:flight_cheetah_dash",
+    "preset": "arcaneguilds:seduction_swift_step",
     "seal": "sword_magic",
     "tint": "#F0C868"
   },
