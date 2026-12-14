@@ -44,10 +44,18 @@ public class Step38bTests {
         try {
             for (String name : List.of("guns_magic", "sword_magic")) {
                 var resource = com.arcaneguilds.core.ArcaneGuilds.id("test_fixtures/weapon_arts/" + name + ".json");
-                try (var in = manager.getResourceOrThrow(resource).openAsReader()) {
+                try (var in = manager.getResourceOrThrow(resource).openAsReader();
+                     var real = manager.getResourceOrThrow(com.arcaneguilds.core.ArcaneGuilds.id("magic/schools/" + name + ".json")).openAsReader()) {
                     var id = "arcaneguilds:" + name;
-                    schools.put(id, com.arcaneguilds.magic.kit.KitJson.school(id,
-                            com.google.gson.JsonParser.parseReader(in).getAsJsonObject()));
+                    var json = com.google.gson.JsonParser.parseReader(in).getAsJsonObject();
+                    // Keep the shipped items too (step 3.9a): their item spells name them, so KitRules needs them on the shelf.
+                    var shelf = json.getAsJsonArray("arsenal");
+                    var have = new java.util.HashSet<String>();
+                    shelf.forEach(e -> have.add(e.getAsJsonObject().get("id").getAsString()));
+                    com.google.gson.JsonParser.parseReader(real).getAsJsonObject().getAsJsonArray("arsenal").forEach(e -> {
+                        if (have.add(e.getAsJsonObject().get("id").getAsString())) shelf.add(e);
+                    });
+                    schools.put(id, com.arcaneguilds.magic.kit.KitJson.school(id, json));
                 }
             }
             var resource = com.arcaneguilds.core.ArcaneGuilds.id("test_fixtures/weapon_arts/fixture_round.json");
