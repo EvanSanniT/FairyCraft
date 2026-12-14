@@ -181,7 +181,7 @@ def vehicle_sheet(name):
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or SHEETS:
-        if name in ("lacrima_cart", "magic_four_wheel", "river_skiff", "sky_skiff"):
+        if name in ("lacrima_cart", "magic_four_wheel", "river_skiff", "sky_skiff", "royal_airship"):
             vehicle_sheet(name)
             continue
         sheet(name, SHEETS[name], views=VIEWS.get(name, ((0.0, -0.25), (0.7, -0.3), (2.5, -0.3), (math.pi, -0.2))))

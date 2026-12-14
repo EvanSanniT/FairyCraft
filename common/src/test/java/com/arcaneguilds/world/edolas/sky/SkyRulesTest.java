@@ -75,4 +75,37 @@ class SkyRulesTest {
             assertFalse(ExileRules.goal(st).isBlank());
         }
     }
+
+    @Test
+    void airshipRouteCirclesThenDescends() {
+        var c = new net.minecraft.world.phys.Vec3(0, 200, 0);
+        var r = AirshipRules.route(c, 118);
+        assertEquals(AirshipRules.RING_POINTS * AirshipRules.LAPS + 2, r.size());
+        for (int i = 0; i < r.size() - 1; i++) {
+            var p = r.get(i);
+            assertTrue(p.y > 200 + 20, "the ring flies above the rooftops");
+            assertEquals(118 + AirshipRules.RING_OUT, Math.hypot(p.x, p.z), 0.5, "the ring stays outside the island");
+        }
+        assertTrue(r.get(r.size() - 1).y < 200 - 72, "the last leg drops below the island's underside");
+        assertTrue(AirshipRules.launch(r).distanceTo(r.get(0)) > 10);
+    }
+
+    @Test
+    void airshipSteersTowardItsTarget() {
+        var pos = net.minecraft.world.phys.Vec3.ZERO;
+        // Facing +z (yaw 0), target straight ahead: no turn, full throttle when slow.
+        var ahead = AirshipRules.steer(0, 0, pos, new net.minecraft.world.phys.Vec3(0, 0, 50));
+        assertEquals(0, ahead.strafe(), 1e-6);
+        assertEquals(1, ahead.forward());
+        // Target to the -x side: yaw must grow (forward is (-sin, cos)), so strafe is negative.
+        var left = AirshipRules.steer(0, 0, pos, new net.minecraft.world.phys.Vec3(-50, 0, 0));
+        assertTrue(left.strafe() < 0);
+        var right = AirshipRules.steer(0, 0, pos, new net.minecraft.world.phys.Vec3(50, 0, 0));
+        assertTrue(right.strafe() > 0);
+        // Above: climb (negative pitch); at cruise: coast.
+        assertTrue(AirshipRules.steer(0, 0, pos, new net.minecraft.world.phys.Vec3(0, 20, 30)).pitch() < 0);
+        assertEquals(0, AirshipRules.steer(0, AirshipRules.CRUISE + 0.01, pos, new net.minecraft.world.phys.Vec3(0, 0, 50)).forward());
+        assertTrue(AirshipRules.reached(pos, new net.minecraft.world.phys.Vec3(3, 1, 3)));
+        assertFalse(AirshipRules.reached(pos, new net.minecraft.world.phys.Vec3(30, 0, 0)));
+    }
 }

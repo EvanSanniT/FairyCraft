@@ -292,6 +292,8 @@ public final class SkyIslands {
         }
         data.extalia = ext.centre();
         data.built = true;
+        data.nextFlight = -1;  // the first Royal transport lifts off a few minutes after the island stands
+        RoyalAirship.reset();
         data.setDirty();
 
         var w = FactionWorld.get(level.getServer());
@@ -411,6 +413,7 @@ public final class SkyIslands {
     /** Staff: /edolas sky build [here] | status | quest <stage>. */
     public static LiteralArgumentBuilder<CommandSourceStack> command() {
         return Commands.literal("sky")
+                .then(RoyalAirship.command())
                 .then(Commands.literal("build")
                         .executes(c -> build(c.getSource(), false))
                         .then(Commands.literal("here").executes(c -> build(c.getSource(), true))))

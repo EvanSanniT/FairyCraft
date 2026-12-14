@@ -14,7 +14,11 @@ public enum VehicleFrame {
     RIVER_SKIFF("river_skiff", "River Skiff", Medium.WATER, EngineTier.FLAME, 12, 1.6f, 0.8f, 3.5f,
             new Vec3(0, 0.4375, 0.0625), new Vec3(0, 0.4375, -0.8125)),
     SKY_SKIFF("sky_skiff", "Sky Skiff", Medium.AIR, EngineTier.SKY, 24, 2.2f, 1.2f, 3f,
-            new Vec3(0, 0.5625, 0.0625), new Vec3(0, 0.5625, -0.8125));
+            new Vec3(0, 0.5625, 0.0625), new Vec3(0, 0.5625, -0.8125)),
+    /** E3.5: the Royal transport. Six seats (helm first); seized in the hijack event, never crafted. */
+    ROYAL_AIRSHIP("royal_airship", "Royal Transport Airship", Medium.AIR, EngineTier.SKY, 64, 3.5f, 1.6f, 1.6f,
+            new Vec3(0, 0.6, 1.6), new Vec3(-0.6, 0.6, 0.31), new Vec3(0.6, 0.6, 0.31),
+            new Vec3(-0.6, 0.6, -0.69), new Vec3(0.6, 0.6, -0.69), new Vec3(0, 0.6, -1.4));
 
     public enum Medium { LAND, WATER, AIR }
 

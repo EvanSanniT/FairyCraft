@@ -479,5 +479,7 @@
   "item.arcaneguilds.exceed_citizen_spawn_egg": "Exceed Citizen Spawn Egg",
   "item.arcaneguilds.lacrima_mite_spawn_egg": "Lacrima Mite Spawn Egg",
   "item.arcaneguilds.skyfin_ray_spawn_egg": "Skyfin Ray Spawn Egg",
-  "item.arcaneguilds.drained_husk_spawn_egg": "Drained Husk Spawn Egg"
+  "item.arcaneguilds.drained_husk_spawn_egg": "Drained Husk Spawn Egg",
+  "item.arcaneguilds.royal_airship": "Royal Transport Airship",
+  "entity.arcaneguilds.royal_airship": "Royal Transport Airship"
 }

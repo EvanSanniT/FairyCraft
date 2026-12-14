@@ -244,6 +244,75 @@ MODELS = {
         part("prop_r", [box(21, 15, -8, 10, 2, 1, "iron")], pivot=(26, 16, -8)),
         part("prop_main", [box(-5, 11, 30, 10, 2, 1, "iron")], pivot=(0, 12, 30)),
     ],
+    # The Royal transport: an original design. A long royal-blue hull with ivory trim, a cabin aft, benches for
+    # five behind the helm, and a great banded gasbag on brass rigging. Four propellers on outriggers and a stern
+    # screw; lanterns along the rails. Seized in the hijack event (E3.5), not built.
+    "royal_airship": [
+        part("body_hull", [box(-14, 15, -40, 28, 9, 80, "royal", "panels"), box(-12, 23, -34, 24, 3, 68, "royal"),
+                           box(-4, 25, -28, 8, 2, 56, "brass", "rivets")]),
+        part("body_deck", [box(-13, 14.5, -38, 26, 0.5, 66, "wood_lt", "planks")]),
+        part("body_sides", [box(-16, 6, -40, 2, 18, 80, "royal", "stripe:ivory"),
+                            box(14, 6, -40, 2, 18, 80, "royal", "stripe:ivory")]),
+        part("body_rail", [box(-16.5, 5, -40, 3, 1, 80, "brass"), box(13.5, 5, -40, 3, 1, 80, "brass")]),
+        part("body_bow", [box(-14, 8, -46, 28, 16, 6, "royal", "panels"), box(-10, 9, -51, 20, 13, 5, "royal"),
+                          box(-6, 11, -55, 12, 9, 4, "ivory"), box(-2, 12, -59, 4, 6, 4, "brass", "rivets")]),
+        part("body_stern", [box(-14, 4, 40, 28, 20, 6, "royal", "panels"), box(-12, 6, 46, 24, 14, 2, "ivory")]),
+        part("body_cabin", [box(-12, 2, 26, 24, 12.5, 14, "ivory", "panels"), box(-13.5, 1, 25, 27, 1, 16, "royal"),
+                            box(-8, -1, 27, 16, 2, 12, "royal")]),
+        part("body_cabin_windows", [box(-12.4, 5, 28, 0.5, 4, 10, "glass"), box(11.9, 5, 28, 0.5, 4, 10, "glass"),
+                                    box(-4, 4, 25.6, 8, 5, 0.5, "glass")]),
+        part("body_stern_windows", [box(-9, 8, 47.6, 18, 5, 0.5, "glass")]),
+        part("body_bench_front", [box(-13, 12, -8, 9, 2, 6, "wood_lt"), box(4, 12, -8, 9, 2, 6, "wood_lt")]),
+        part("body_bench_back", [box(-13, 12, 8, 9, 2, 6, "wood_lt"), box(4, 12, 8, 9, 2, 6, "wood_lt"),
+                                 box(-3, 12, 20, 6, 2, 5, "wood_lt")]),
+        part("body_cushions", [box(-12.5, 11.5, -7.5, 8, 0.5, 5, "leather"), box(4.5, 11.5, -7.5, 8, 0.5, 5, "leather"),
+                               box(-12.5, 11.5, 8.5, 8, 0.5, 5, "leather"), box(4.5, 11.5, 8.5, 8, 0.5, 5, "leather")]),
+        part("body_helm", [box(-4, 3, -27, 8, 8, 1, "wood_lt"), box(-0.5, 7, -26.5, 1, 8, 1, "wood"),
+                           box(-5, 10, -32, 10, 4.5, 4, "wood", "gauge")]),
+        part("body_crates", [box(-12, 8, 18, 6, 6, 6, "wood", "planks"), box(-12, 3, 19, 5, 5, 5, "wood", "planks")]),
+        part("body_struts", [box(-15, -25, -30, 1, 31, 1, "brass"), box(14, -25, -30, 1, 31, 1, "brass"),
+                             box(-15, -25, 0, 1, 31, 1, "brass"), box(14, -25, 0, 1, 31, 1, "brass"),
+                             box(-15, -25, 32, 1, 26, 1, "brass"), box(14, -25, 32, 1, 26, 1, "brass")]),
+        part("body_envelope", [box(-18, -46, -48, 36, 18, 96, "cream", "panels", "bigsigil"),
+                               box(-15, -51, -44, 30, 5, 88, "cream", "panels"),
+                               box(-10, -53, -38, 20, 2, 76, "cream"),
+                               box(-15, -28, -44, 30, 3, 88, "cream"),
+                               box(-9, -25, -34, 18, 1, 68, "cream"),
+                               box(-14, -44, -54, 28, 14, 6, "royal"), box(-9, -41, -58, 18, 8, 4, "royal"),
+                               box(-14, -44, 48, 28, 14, 5, "royal"), box(-9, -41, 53, 18, 8, 4, "royal"),
+                               box(-19, -42, -42, 1, 10, 84, "cream", "panels"),
+                               box(18, -42, -42, 1, 10, 84, "cream", "panels")]),
+        part("body_bands", [box(-18.5, -47, -24, 37, 20, 1, "brass", "rivets"), box(-18.5, -47, 0, 37, 20, 1, "brass", "rivets"),
+                            box(-18.5, -47, 24, 37, 20, 1, "brass", "rivets"), box(-1, -54, -38, 2, 1, 76, "brass")]),
+        part("body_fins", [box(-1, -66, 44, 2, 14, 16, "royal", "stripe:brass"), box(-1.5, -66.5, 43.5, 3, 1, 17, "brass"),
+                           box(-32, -40, 46, 14, 2, 12, "royal"), box(18, -40, 46, 14, 2, 12, "royal"),
+                           box(-1, -26, 46, 2, 8, 10, "royal")]),
+        part("body_pennant", [box(-0.5, -76, 52, 1, 10, 1, "brass"), box(0, -76, 53, 0.5, 4, 8, "red")]),
+        part("body_sails", [box(-36, 10, -14, 20, 1, 22, "canvas", "stripe:royal"), box(16, 10, -14, 20, 1, 22, "canvas", "stripe:royal"),
+                            box(-36, 9, -15, 20, 1, 1, "brass"), box(16, 9, -15, 20, 1, 1, "brass")]),
+        part("body_outriggers", [box(-30, 15, -32, 14, 2, 2, "brass"), box(16, 15, -32, 14, 2, 2, "brass"),
+                                 box(-30, 15, 30, 14, 2, 2, "brass"), box(16, 15, 30, 14, 2, 2, "brass"),
+                                 box(-36, 12, -37, 6, 6, 10, "brass", "rivets"), box(30, 12, -37, 6, 6, 10, "brass", "rivets"),
+                                 box(-36, 12, 25, 6, 6, 10, "brass", "rivets"), box(30, 12, 25, 6, 6, 10, "brass", "rivets")]),
+        part("body_prophubs", [box(-34, 13.5, -39, 2, 3, 2, "brass"), box(32, 13.5, -39, 2, 3, 2, "brass"),
+                               box(-34, 13.5, 23, 2, 3, 2, "brass"), box(32, 13.5, 23, 2, 3, 2, "brass"),
+                               box(-1, 10.5, 48, 2, 3, 2, "brass")]),
+        part("body_lanterns", [box(-17, 2, -36, 2, 3, 2, "brass"), box(15, 2, -36, 2, 3, 2, "brass"),
+                               box(-17, 2, 36, 2, 3, 2, "brass"), box(15, 2, 36, 2, 3, 2, "brass")]),
+        part("glow_lanterns", [box(-16.5, 2.5, -35.5, 1, 2, 1, "lamp"), box(15.5, 2.5, -35.5, 1, 2, 1, "lamp"),
+                               box(-16.5, 2.5, 36.5, 1, 2, 1, "lamp"), box(15.5, 2.5, 36.5, 1, 2, 1, "lamp")]),
+        part("glow_navlights", [box(-16.5, 13, -10, 0.5, 2, 2, "taillight"), box(16, 13, -10, 0.5, 2, 2, "navgreen")]),
+        part("glow_searchlight", [box(-2, 20, -50, 4, 3, 3, "lamp", "lens"), box(-1.5, 13, -60, 3, 3, 1, "lamp")]),
+        part("glow_pods", [box(-35, 10, -34, 4, 2, 4, "crystal"), box(31, 10, -34, 4, 2, 4, "crystal"),
+                           box(-35, 10, 28, 4, 2, 4, "crystal"), box(31, 10, 28, 4, 2, 4, "crystal")]),
+        part("engine_block", [box(-6, 6, 42, 12, 8, 6, "brass", "rivets")]),
+        part("engine_glow", [box(-3, 4, 43, 6, 2, 4, "crystal")]),
+        part("prop_fl", [box(-39, 14, -40, 12, 2, 1, "iron")], pivot=(-33, 15, -40)),
+        part("prop_fr", [box(27, 14, -40, 12, 2, 1, "iron")], pivot=(33, 15, -40)),
+        part("prop_bl", [box(-39, 14, 22, 12, 2, 1, "iron")], pivot=(-33, 15, 22)),
+        part("prop_br", [box(27, 14, 22, 12, 2, 1, "iron")], pivot=(33, 15, 22)),
+        part("prop_main", [box(-7, 11, 50, 14, 2, 1, "iron")], pivot=(0, 12, 50)),
+    ],
 }
 
 
@@ -257,7 +326,7 @@ def pack(model):
     """Shelf-pack every box's UV area; returns {(part, index): (u, v)} and the texture size."""
     boxes = [(name, i, b) for name, _, bs in model for i, b in enumerate(bs)]
     boxes.sort(key=lambda t: -uv_size(t[2])[1])
-    for width in (64, 128, 256, 512):
+    for width in (64, 128, 256, 512, 1024):
         x = y = row = 0
         spots, ok = {}, True
         for name, i, b in boxes:
@@ -279,6 +348,7 @@ def pack(model):
 
 
 S = 4  # pixels per model unit: textures are painted at 4x the UV size, so decals have real detail
+SCALE = {"royal_airship": 2}  # the big airship at 2x keeps its sheet at 2048 px
 
 
 def clampc(c):
@@ -665,6 +735,18 @@ def sky_icon():
     return outline(img)
 
 
+def airship_icon():
+    img = icon()
+    rect(img, 1, 1, 14, 5, PAL["envelope"][1]); rect(img, 2, 0, 13, 0, PAL["envelope"][0])
+    rect(img, 4, 1, 4, 5, PAL["brass"][1]); rect(img, 11, 1, 11, 5, PAL["brass"][1])
+    rect(img, 3, 6, 3, 8, PAL["brass"][1]); rect(img, 12, 6, 12, 8, PAL["brass"][1])
+    rect(img, 1, 9, 14, 12, PAL["royal"][1]); rect(img, 1, 9, 14, 9, PAL["brass"][1])
+    rect(img, 2, 11, 13, 11, PAL["ivory"][1]); rect(img, 11, 7, 14, 8, PAL["ivory"][1])
+    img.putpixel((0, 10), PAL["lamp"][1] + (255,)); img.putpixel((15, 3), PAL["royal"][1] + (255,))
+    img.putpixel((7, 3), PAL["crystal"][1] + (255,)); img.putpixel((8, 3), PAL["crystal"][1] + (255,))
+    return outline(img)
+
+
 def engine_icon(level):
     img = icon()
     rect(img, 3, 5, 12, 12, PAL["brass"][1]); rect(img, 3, 5, 12, 5, PAL["brass"][0])
@@ -687,17 +769,18 @@ def blueprint_icon(level):
 
 
 ICONS = {"lacrima_cart": cart_icon, "magic_four_wheel": four_wheel_icon, "river_skiff": river_icon,
-         "sky_skiff": sky_icon,
+         "sky_skiff": sky_icon, "royal_airship": airship_icon,
          **{f"{t}_engine": (lambda n=n: engine_icon(n)) for n, t in ((1, "spark"), (2, "flame"), (3, "sky"))},
          **{f"{t}_engine_blueprint": (lambda n=n: blueprint_icon(n)) for n, t in ((1, "spark"), (2, "flame"), (3, "sky"))}}
 
 FRAMES = {"CART": "lacrima_cart", "FOUR_WHEEL": "magic_four_wheel", "RIVER_SKIFF": "river_skiff",
-          "SKY_SKIFF": "sky_skiff"}
+          "SKY_SKIFF": "sky_skiff", "ROYAL_AIRSHIP": "royal_airship"}
 
 if __name__ == "__main__":
     methods = {}
     for frame, name in FRAMES.items():
         model = MODELS[name]
+        S = SCALE.get(name, 4)
         spots, tw, th = pack(model)
         img = Image.new("RGBA", (tw * S, th * S), (0, 0, 0, 0))
         for pname, _, bs in model:

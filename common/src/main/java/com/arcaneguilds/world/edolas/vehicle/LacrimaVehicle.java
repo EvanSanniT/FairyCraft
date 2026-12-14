@@ -57,6 +57,16 @@ public class LacrimaVehicle extends Entity {
     // Client wheel/propeller angle, for the renderer.
     public float spin, spinO;
 
+    /** E3.5: who flies this vehicle when no player holds the helm (server only, not saved). */
+    public interface Autopilot {
+        void drive(LacrimaVehicle vehicle);
+    }
+
+    /** Marks a vehicle that belongs to an event (the Royal transport): it never breaks down into a frame item. */
+    public static final String EVENT_TAG = "arcaneguilds_event_vehicle";
+
+    public @Nullable Autopilot autopilot;
+
     public LacrimaVehicle(EntityType<? extends LacrimaVehicle> type, Level level, VehicleFrame frame) {
         super(type, level);
         this.frame = frame;
@@ -126,7 +136,10 @@ public class LacrimaVehicle extends Entity {
         if (isControlledByLocalInstance()) {
             if (getControllingPassenger() instanceof Player driver && level().isClientSide)
                 simulate(driver.zza, driver.xxa, driver.getXRot());
-            else if (getControllingPassenger() == null) simulate(0, 0, 0);
+            else if (getControllingPassenger() == null) {
+                if (autopilot != null && !level().isClientSide) autopilot.drive(this);
+                else simulate(0, 0, 0);
+            }
         } else {
             setDeltaMovement(Vec3.ZERO);
         }
@@ -252,6 +265,17 @@ public class LacrimaVehicle extends Entity {
                         lvl.addParticle(ParticleTypes.BUBBLE, at.x, at.y - 0.3, at.z, 0, 0.02, 0);
                     }
             }
+            case ROYAL_AIRSHIP -> {
+                if (moved > 0.1 && r.nextInt(2) == 0)
+                    for (int side = -1; side <= 1; side += 2) {
+                        Vec3 at = local(side * 33, 15, (r.nextBoolean() ? -40 : 22));
+                        lvl.addParticle(ParticleTypes.CLOUD, at.x, at.y, at.z, 0, 0, 0);
+                    }
+                if (r.nextInt(6) == 0) {
+                    Vec3 at = local(0, 4, 45);
+                    lvl.addParticle(ParticleTypes.END_ROD, at.x, at.y, at.z, 0, -0.02, 0);
+                }
+            }
             case SKY_SKIFF -> {
                 if (moved > 0.12 && r.nextInt(2) == 0)
                     for (int side = -1; side <= 1; side += 2) {
@@ -270,7 +294,11 @@ public class LacrimaVehicle extends Entity {
     @Override
     public AABB getBoundingBoxForCulling() {
         AABB box = getBoundingBox();
-        return frame == VehicleFrame.SKY_SKIFF ? box.inflate(1.5, 0, 1.5).expandTowards(0, 3.4, 0) : box.inflate(0.75, 0.5, 0.75);
+        return switch (frame) {
+            case SKY_SKIFF -> box.inflate(1.5, 0, 1.5).expandTowards(0, 3.4, 0);
+            case ROYAL_AIRSHIP -> box.inflate(2.0, 0, 2.5).expandTowards(0, 5.2, 0);
+            default -> box.inflate(0.75, 0.5, 0.75);
+        };
     }
 
     private void burn(double cost) {
@@ -376,6 +404,11 @@ public class LacrimaVehicle extends Entity {
     /** Drops the frame (keeping its fuel) and the engine. */
     public void breakApart() {
         ejectPassengers();
+        if (getTags().contains(EVENT_TAG)) {
+            // An event ship comes apart in the air: its engine and fuel are lost with it.
+            discard();
+            return;
+        }
         spawnAtLocation(VehicleFrameItem.withFuel(new ItemStack(VehicleRegistry.frameItem(frame).get()), fuel));
         if (!engine().isEmpty()) spawnAtLocation(engine().copy());
         setEngine(ItemStack.EMPTY);

@@ -20,6 +20,10 @@ public class SkyData extends SavedData {
     public @Nullable BlockPos extalia, crystal, archive, farm, throne;
     public boolean built;
     public final Map<UUID, Integer> quest = new HashMap<>();
+    /** The Royal transport in the air (null between flights), its next waypoint, and when the next one lifts off. */
+    public @Nullable UUID ship;
+    public int leg;
+    public long nextFlight = -1;
 
     public static SkyData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(
@@ -52,6 +56,9 @@ public class SkyData extends SavedData {
         d.archive = pos(tag, "archive");
         d.farm = pos(tag, "farm");
         d.throne = pos(tag, "throne");
+        if (tag.hasUUID("ship")) d.ship = tag.getUUID("ship");
+        d.leg = tag.getInt("leg");
+        d.nextFlight = tag.contains("next_flight") ? tag.getLong("next_flight") : -1;
         var q = tag.getCompound("quest");
         for (String k : q.getAllKeys()) {
             try {
@@ -71,6 +78,9 @@ public class SkyData extends SavedData {
         pos(tag, "archive", archive);
         pos(tag, "farm", farm);
         pos(tag, "throne", throne);
+        if (ship != null) tag.putUUID("ship", ship);
+        tag.putInt("leg", leg);
+        tag.putLong("next_flight", nextFlight);
         var q = new CompoundTag();
         quest.forEach((k, v) -> q.putInt(k.toString(), v));
         tag.put("quest", q);
