@@ -47,6 +47,12 @@ Nightly at 04:00 (`crontab -e`):
 
 **Restore:** stop the server, move the broken `world` folder aside, unzip a backup in the server folder (`unzip backups/world-<time>.zip`), and start again. Guilds, Jewel, schools and the Bellwake port all live inside `world/`.
 
+## Warping to Edolas
+
+Players who have unlocked the Anima Gate (the gate questline done and the gate's mage level, 20 by default) can type `/warp edolas` from anywhere. They wait 5 seconds without moving, then arrive at the Edolas arrival point. `/spawn` (or `/warp earthland`) brings them back. `/warp` lists both warps and says why one isn't ready.
+
+Fights block a warp for 15 seconds, and `/warp edolas` shares the 60-second cooldown with `/spawn`. Operators can close it, for example during the Anima Rift event, with `/edolas warp close`; `/edolas warp open` reopens it. The Anima Gate in the guild hall keeps working either way. With LuckPerms, `/warp` needs no permission node, like `/spawn`.
+
 ## The Edolas finale
 
 The finale (Reverse Anima) changes the world for good, so it only runs when staff run it:

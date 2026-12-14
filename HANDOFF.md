@@ -27,6 +27,12 @@
 
     The hearth, spawn and return ring are where they were.
   - **Exceed Village (finale):** built from the Extalia house templates (`Finale.house`), turned to face the plaza, on a ring of 20 (about 56×56 blocks now).
+  - **`/warp edolas`** (asked for by the owner; `EdolasSpawn`, rules in `warp/WarpRules`):
+    - A shortcut for the Anima Gate with the same unlock (gate level and questline; staff skip it).
+    - A 5-second "don't move" warm-up; moving or being hurt cancels it. It is blocked for 15 s after a fight and shares the 60-second cooldown with `/spawn`.
+    - It then goes through `AnimaGate.enter`, so the EDOLAS title and the remembered way back work as usual.
+    - `/warp` lists the warps and whether each is ready; `/warp earthland` is `/spawn`.
+    - Staff can switch it with `/edolas warp open|close` (saved in `EdolasData`, open by default; the gate itself still works). Turn it off during the Anima Rift event if the guild-hall arrival should feel special.
   - `tools/art/edolas/build_preview.py`: an isometric preview of any structure template, using the textures from the Gradle client jar, so builds can be checked without starting the game.
 - **Every building has a purpose:** a service station (`world/edolas/station/`, block `arcaneguilds:edolas_station`). Its `kind` property draws it as the furniture it stands in for, with a faint golden glint and a glowing sign beside it. Each player claims each kind on its own clock, counted in real UTC days (`Stations.today`), so sleeping doesn't refill anything:
 
@@ -68,11 +74,12 @@
   - **Drained relics:** every charged item, X-Ball and lacrima engine keeps its name and gains a "Drained relic" line under it. Charges won't spend, Charging Stations refuse it, X-Balls can't be swallowed, vehicles lose their fuel and can't refuel. Online players' inventories and ender chests are drained every 5 s; anything else drains when it's used (`Charges.over()`, loaded from `FinaleData` on the first tick).
   - **Undo / next season:** written up in `server/README.md` ("The Edolas finale"). The only full undo is the backup taken before the run.
 - **Tests:**
-  - JUnit `FinaleRulesTest` (5).
+  - JUnit `FinaleRulesTest` (6), `StationRulesTest`, `WarpRulesTest` (7). All 335 pass.
+  - GameTest `WarpTests` (4): warp there and back, locked until the gate is unlocked, staff can close it, moving cancels it.
   - GameTest `FinaleTests` (4): a drained relic won't spend, charge or be swallowed; ruin cracks bricks, takes glass and keeps chests; a hut builds and Exceed settle and stay; a dry run changes nothing. The full run is never started in GameTests, because it would drain every other test's items. All 280 pass.
   - Bench shots 26-extalia-ruins and 27-exceed-village run the real finale at the end of the bench.
+  - All 285 GameTests pass. Fabric compiles.
 - **Not done / next:**
-  - `/warp edolas`, as the owner asked.
   - The Fabric bench hasn't been re-run since the E4.2 looks change.
   - Weapon names (see E4.3 below).
 
@@ -82,7 +89,7 @@
 
 - **Step:** E4.3 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e4.2-dorma-anim`. Merge order: … → E4.1 → E4.2 → this.
 - **Local only:** not pushed yet.
-- **What the server owner asked for:** this is an addition to the existing modpack. The event should take everyone inside the **Fairy Tail guild building** on the server to Edolas. A `/warp edolas` may come later; none is added yet.
+- **What the server owner asked for:** this is an addition to the existing modpack. The event should take everyone inside the **Fairy Tail guild building** on the server to Edolas. `/warp edolas` was added later, on the E4.5 branch.
 - **Done (code in `common/.../world/edolas/rift/`, timings in `RiftRules`):**
   - **Region:** staff mark the guild building with `/edolas rift region <from> <to>`, in whichever dimension they run it from. The box includes both corner blocks.
   - **Schedule:**
@@ -106,7 +113,7 @@
 - **Not done / next:**
   - The plan's "rehearse twice on staging with 20+ test clients" is a server task. Use `/edolas rift rehearse 1` and watch `[Rift]` lines in the log; the close line reports the last tick time.
   - No bench shot of the green sky (the bench runs in Edolas).
-  - A `/warp edolas` for later, as the owner asked.
+  - `/warp edolas` was added on the E4.5 branch.
 - **Weapon names:** they still use descriptive names (Ten-Form Spear, Rose Sword, Shifting Greatsword, Conductor's Baton). The show's names (Ten Commandments, Rose Espada, Bustermarm, Command Tact) wait on Evan, because of the canon-names rule.
 
 ---

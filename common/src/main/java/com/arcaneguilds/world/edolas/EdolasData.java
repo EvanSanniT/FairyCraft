@@ -26,6 +26,8 @@ public final class EdolasData extends SavedData {
     private BlockPos arrival;
     private BlockPos gate;
     private int gateLevel = DEFAULT_GATE_LEVEL;
+    /** E4.5: whether players may use /warp edolas (staff can close it for events). Open by default. */
+    private boolean warpOpen = true;
     /** E1.6: the three stray rifts in the Overworld, placed by staff (index = fragment number). */
     private final java.util.List<BlockPos> rifts = new java.util.ArrayList<>();
 
@@ -73,6 +75,15 @@ public final class EdolasData extends SavedData {
         setDirty();
     }
 
+    public boolean warpOpen() {
+        return warpOpen;
+    }
+
+    public void setWarpOpen(boolean open) {
+        warpOpen = open;
+        setDirty();
+    }
+
     public int gateLevel() {
         return gateLevel;
     }
@@ -110,6 +121,7 @@ public final class EdolasData extends SavedData {
         if (arrival != null) tag.put("arrival", NbtUtils.writeBlockPos(arrival));
         if (gate != null) tag.put("gate", NbtUtils.writeBlockPos(gate));
         tag.putInt("gate_level", gateLevel);
+        tag.putBoolean("warp_open", warpOpen);
         var riftTag = new CompoundTag();
         for (int i = 0; i < rifts.size(); i++)
             if (rifts.get(i) != null) riftTag.put(Integer.toString(i), NbtUtils.writeBlockPos(rifts.get(i)));
@@ -122,6 +134,7 @@ public final class EdolasData extends SavedData {
         NbtUtils.readBlockPos(tag, "arrival").ifPresent(p -> data.arrival = p);
         NbtUtils.readBlockPos(tag, "gate").ifPresent(p -> data.gate = p);
         if (tag.contains("gate_level")) data.gateLevel = tag.getInt("gate_level");
+        if (tag.contains("warp_open")) data.warpOpen = tag.getBoolean("warp_open");
         var riftTag = tag.getCompound("rifts");
         for (String key : riftTag.getAllKeys()) {
             int i = Integer.parseInt(key);

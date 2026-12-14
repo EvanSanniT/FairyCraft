@@ -30,7 +30,8 @@ public final class EdolasSpawn {
     /** How far you may drift during the warm-up (looking around is fine, walking is not). */
     public static final double MOVE_TOLERANCE = 0.5;
 
-    private record Warmup(Vec3 from, long until) {}
+    /** {@code toEdolas}: a /warp edolas warm-up (E4.5); otherwise a /spawn home. */
+    private record Warmup(Vec3 from, long until, boolean toEdolas) {}
 
     private static final Map<UUID, Warmup> warmups = new HashMap<>();
     private static final Map<UUID, Long> lastCombat = new HashMap<>(), readyAt = new HashMap<>();
@@ -48,8 +49,28 @@ public final class EdolasSpawn {
 
     public static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("spawn").executes(c -> spawn(c.getSource().getPlayerOrException())));
+        dispatcher.register(Commands.literal("warp")
+                .executes(c -> listWarps(c.getSource().getPlayerOrException()))
+                .then(Commands.literal(com.arcaneguilds.world.edolas.warp.WarpRules.EDOLAS)
+                        .executes(c -> warpEdolas(c.getSource().getPlayerOrException())))
+                .then(Commands.literal(com.arcaneguilds.world.edolas.warp.WarpRules.EARTHLAND).executes(c -> {
+                    var p = c.getSource().getPlayerOrException();
+                    if (!Edolas.contains(p)) {
+                        bar(p, com.arcaneguilds.world.edolas.warp.WarpRules.AWAY);
+                        return 0;
+                    }
+                    return spawn(p);
+                })));
         dispatcher.register(Commands.literal("edolas").requires(s -> s.hasPermission(2))
                 .then(AnimaGate.command())
+                .then(Commands.literal("warp")
+                        .executes(c -> {
+                            boolean open = EdolasData.get(c.getSource().getServer()).warpOpen();
+                            c.getSource().sendSuccess(() -> Component.literal("/warp edolas is " + (open ? "open." : "closed.")), false);
+                            return 1;
+                        })
+                        .then(Commands.literal("open").executes(c -> setWarp(c.getSource(), true)))
+                        .then(Commands.literal("close").executes(c -> setWarp(c.getSource(), false))))
                 .then(GateQuest.wandererCommand())
                 .then(GateQuest.riftCommand())
                 .then(com.arcaneguilds.world.edolas.lacrima.BlackMarket.command())
@@ -138,8 +159,46 @@ public final class EdolasSpawn {
             bar(p, no);
             return 0;
         }
-        warmups.put(p.getUUID(), new Warmup(p.position(), now(p.server) + WARMUP_TICKS));
+        warmups.put(p.getUUID(), new Warmup(p.position(), now(p.server) + WARMUP_TICKS, false));
         bar(p, "Returning to Earth Land in 5s. Don't move.");
+        return 1;
+    }
+
+    private static int setWarp(CommandSourceStack source, boolean open) {
+        EdolasData.get(source.getServer()).setWarpOpen(open);
+        source.sendSuccess(() -> Component.literal("/warp edolas is now " + (open ? "open." : "closed (the Anima Gate still works).")), true);
+        return 1;
+    }
+
+    private static int listWarps(ServerPlayer p) {
+        String edolas = edolasRefusal(p);
+        p.sendSystemMessage(Component.literal("Warps:"));
+        p.sendSystemMessage(Component.literal(" /warp edolas - " + (edolas == null ? "ready" : edolas)));
+        p.sendSystemMessage(Component.literal(" /warp earthland - " + (Edolas.contains(p) ? "same as /spawn" : "you're here")));
+        return 1;
+    }
+
+    /** E4.5: why /warp edolas can't start right now, or null if it can. */
+    public static String edolasRefusal(ServerPlayer p) {
+        long time = now(p.server);
+        Long fought = lastCombat.get(p.getUUID());
+        Long ready = readyAt.get(p.getUUID());
+        return com.arcaneguilds.world.edolas.warp.WarpRules.edolas(
+                Edolas.contains(p), EdolasData.get(p.server).warpOpen(), p.hasPermissions(2),
+                AnimaGate.refusal(p, false), warmups.containsKey(p.getUUID()),
+                fought == null ? 0 : COMBAT_TICKS - (time - fought),
+                ready == null ? 0 : ready - time);
+    }
+
+    /** /warp edolas: the Anima Gate from anywhere, after a 5-second warm-up. */
+    public static int warpEdolas(ServerPlayer p) {
+        String no = edolasRefusal(p);
+        if (no != null) {
+            bar(p, no);
+            return 0;
+        }
+        warmups.put(p.getUUID(), new Warmup(p.position(), now(p.server) + WARMUP_TICKS, true));
+        bar(p, "Warping to Edolas in 5s. Don't move.");
         return 1;
     }
 
@@ -162,16 +221,18 @@ public final class EdolasSpawn {
             var e = it.next();
             ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
             Warmup w = e.getValue();
-            if (p == null || !p.isAlive() || !Edolas.contains(p)) {
+            if (p == null || !p.isAlive() || Edolas.contains(p) == w.toEdolas) {
                 it.remove();
             } else if (p.position().distanceToSqr(w.from) > MOVE_TOLERANCE * MOVE_TOLERANCE) {
                 it.remove();
-                bar(p, "Return cancelled: you moved.");
+                bar(p, (w.toEdolas ? "Warp" : "Return") + " cancelled: you moved.");
             } else if (time >= w.until) {
                 it.remove();
-                home(p);
+                if (w.toEdolas) warpNow(p);
+                else home(p);
             } else if ((w.until - time) % 20 == 0) {
-                bar(p, "Returning to Earth Land in " + secs(w.until - time) + "s. Don't move.");
+                bar(p, (w.toEdolas ? "Warping to Edolas in " : "Returning to Earth Land in ")
+                        + secs(w.until - time) + "s. Don't move.");
             }
         }
     }
@@ -188,6 +249,17 @@ public final class EdolasSpawn {
         home(p);
     }
 
+    private static void warpNow(ServerPlayer p) {
+        // Staff may have closed the warp, or the gate may have been locked, during the warm-up.
+        String no = edolasRefusal(p);
+        if (no != null) {
+            bar(p, no);
+            return;
+        }
+        bar(p, "");
+        if (AnimaGate.enter(p)) readyAt.put(p.getUUID(), now(p.server) + COOLDOWN_TICKS);
+    }
+
     private static void home(ServerPlayer p) {
         var to = destination(p.server);
         p.teleportTo(p.server.overworld(), to.getX() + 0.5, to.getY(), to.getZ() + 0.5, p.getYRot(), 0);
@@ -201,7 +273,8 @@ public final class EdolasSpawn {
         if (victim.level().isClientSide) return;
         var attacker = source.getEntity();
         if (victim instanceof ServerPlayer p) {
-            if (warmups.remove(p.getUUID()) != null) bar(p, "Return cancelled: you were hurt.");
+            var w = warmups.remove(p.getUUID());
+            if (w != null) bar(p, (w.toEdolas ? "Warp" : "Return") + " cancelled: you were hurt.");
             if (attacker instanceof Player || attacker instanceof Enemy) lastCombat.put(p.getUUID(), now(p.server));
         }
         if (attacker instanceof ServerPlayer p && (victim instanceof Player || victim instanceof Enemy))
