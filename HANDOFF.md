@@ -1,6 +1,8 @@
 # HANDOFF: Edolas E3.6 Counterparts (branch `terra/edolas-e3.6-counterparts`, on top of E3.5)
 
-- **Step:** E3.6 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e3.5-extalia` (described below) and also carries two late E3.5 fixes: no Royal flights on Peaceful, and longer light waits for the bench's sky shots. Merge order: … → E3.5 → this.
+- **Step:** E3.6 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e3.5-extalia` (described below) and also carries late E3.5 fixes:
+  - No Royal flights on Peaceful.
+  - **Extalia clears the ground:** the build raises its centre until every isle's underside (and the airship's ring around Extalia) is 16 blocks above the ground. Ground height is read from the world generator, so no chunks are generated. The centre is capped at y 280 so the tallest spire fits; where the hills are higher than that, the log warns that the island can't fully clear them. This fixed the bench's black Extalia shot (the camera was inside a hill) and the missing airship (it flew into the same hill). Merge order: … → E3.5 → this.
 - **Local only:** not pushed yet.
 - **Done (code in `common/.../world/edolas/counterpart/`):**
   - **Waking:** time in Edolas is counted per player (`CounterpartData`). After 1 hour the player's counterpart wakes and chat says so.
@@ -22,6 +24,7 @@
     - Either way the owner gets **"<Name>'s Mirror Charm"**, with lore saying how it ended. In the offhand it turns 20% of melee hits back on the attacker as thorns.
   - **Staff:** `/edolas counterpart wake|where|reset`.
 - **Tests:**
+  - NeoForge bench (Edolas only): shots 19–21 (Extalia, the airship with 3/3 crew, the exile farm) pass and are lit. GameTests 256/256.
   - JUnit `CounterpartRulesTest` (5): the data file matches the defaults, opposite traits, 40 spread spots, rumour precision, hue inversion.
   - GameTests `CounterpartTests` (4): the help ending, the fight ending, the charm's reflection, and rumours sharpening then stopping.
 - **Not done / next:**

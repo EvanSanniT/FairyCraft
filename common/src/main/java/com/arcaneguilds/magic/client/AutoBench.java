@@ -1101,28 +1101,22 @@ final class AutoBench {
                 }
                 if (++journeyWait < 240 || builtAt < 0 && (builtAt = journeyWait) < 0) return;
                 if (journeyWait - builtAt < 200) return;
-                if (!bounced) {
-                    // Chunks sent while the island rose keep stale (dark) light on the client: leave and come back
-                    // so they are sent again with the finished light.
-                    bounced = true;
+                if (!framed) {
+                    // The build lifts Extalia clear of the ground, so frame it from where it ended up, above the hills.
+                    framed = true;
                     var c = data.extalia;
                     srv.execute(() -> {
                         var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
-                        var cam = new net.minecraft.core.BlockPos(c.getX(), c.getY() + 46, c.getZ() - 176);
-                        log("server sky light at camera " + lvl.getBrightness(net.minecraft.world.level.LightLayer.SKY, cam)
-                                + "; airship crew " + crewOf(srv));
-                        look(srv, c.getX() + 3000.5, 260, c.getZ() + 0.5, c.getX() + 3000.5, 250, c.getZ() + 10.5);
+                        int x = c.getX(), z = c.getZ() - 96;
+                        int ground = lvl.getChunkSource().getGenerator().getBaseHeight(x, z,
+                                net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, lvl, lvl.getChunkSource().randomState());
+                        log("Extalia centre " + c.toShortString() + "; ground under the camera " + ground + "; airship crew " + crewOf(srv));
+                        look(srv, x + 0.5, Math.max(c.getY() + 34, ground + 12), z + 0.5, c.getX() + 0.5, c.getY() + 10, c.getZ() + 0.5);
                     });
+                    builtAt = journeyWait;
                     return;
                 }
-                if (bounceBack < 0) {
-                    if (journeyWait - builtAt < 400) return;
-                    bounceBack = journeyWait;
-                    var c = data.extalia;
-                    srv.execute(() -> look(srv, c.getX() + 0.5, c.getY() + 46, c.getZ() - 175.5, c.getX() + 0.5, c.getY() + 4, c.getZ() + 0.5));
-                    return;
-                }
-                if (journeyWait - bounceBack < 100 || !lit(mc) && journeyWait - bounceBack < 3000) return;
+                if (journeyWait - builtAt < 100 || !lit(mc) && journeyWait - builtAt < 3000) return;
                 var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
                 boolean palace = data.built && lvl.getBlockState(data.throne).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK);
                 journeyShot(mc, "19-extalia", palace, "Extalia raised at " + data.extalia.toShortString() + "; throne "
@@ -1149,7 +1143,12 @@ final class AutoBench {
                         drawn = true;
                         crew = v.getPassengers().size();
                     }
-                log("airship crew server-side: " + crewOf(srv));
+                var seen = new StringBuilder();
+                for (var e : mc.level.entitiesForRendering())
+                    if (e instanceof com.arcaneguilds.world.edolas.wanted.RoyalSoldier r)
+                        seen.append(r.getType().toShortString()).append(" at ").append(r.blockPosition().toShortString())
+                                .append(" riding ").append(r.getVehicle() == null ? "nothing" : r.getVehicle().getType().toShortString()).append("; ");
+                log("airship crew server-side: " + crewOf(srv) + "; client sees soldiers: " + (seen.isEmpty() ? "none" : seen));
                 journeyShot(mc, "20-royal-airship", drawn && crew == 3, "Royal transport airship " + (drawn ? "drawn" : "missing")
                         + " with " + crew + "/3 crew aboard");
                 srv.execute(() -> {
@@ -1186,8 +1185,8 @@ final class AutoBench {
     }
 
     private static net.minecraft.world.Difficulty benchDifficulty;
-    private static int builtAt = -1, bounceBack = -1;
-    private static boolean bounced;
+    private static int builtAt = -1;
+    private static boolean framed;
 
     private static String crewOf(net.minecraft.server.MinecraftServer srv) {
         var ship = com.arcaneguilds.world.edolas.sky.RoyalAirship.current(srv);

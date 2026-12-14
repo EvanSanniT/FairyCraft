@@ -32,6 +32,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.InputStreamReader;
 import java.util.ArrayList;
@@ -48,6 +50,7 @@ import java.util.List;
 public final class SkyIslands {
     /** Columns carved per tick; each column is up to ~80 blocks. */
     static final int COLUMNS_PER_TICK = 400;
+    private static final Logger LOG = LoggerFactory.getLogger("ArcaneGuilds");
     static final int SET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     public static final String EXILE_TAG = "arcaneguilds_exile";
 
@@ -323,8 +326,37 @@ public final class SkyIslands {
         if (job != null) return false;
         var meta = meta(level.getServer());
         if (meta == null) return false;
+        centre = clearOfTerrain(level, meta, centre);
         job = new Job(level, meta, isles(meta, centre), houses(meta, centre), by);
         return true;
+    }
+
+    /** Head-room kept between the ground and the bottom of an isle, and the highest centre that still fits the tallest spire. */
+    static final int CLEARANCE = 16, TOP_SPACE = 40;
+
+    /**
+     * Raises {@code centre} until every isle's underside clears the ground below it by {@link #CLEARANCE}, so Extalia
+     * never ends up inside a mountain. Reads the ground from the world generator, so no chunks are generated.
+     */
+    static BlockPos clearOfTerrain(ServerLevel level, JsonObject meta, BlockPos centre) {
+        var gen = level.getChunkSource().getGenerator();
+        var random = level.getChunkSource().randomState();
+        int need = centre.getY();
+        for (var isle : isles(meta, centre)) {
+            // Extalia's footprint includes the airship's ring around it.
+            int r = isle.shape().radius() + (isle.kind() == Kind.EXTALIA ? AirshipRules.RING_OUT : 0) + 8, rise = isle.centre().getY() - centre.getY();
+            int ground = level.getMinBuildHeight();
+            for (int x = -r; x <= r; x += 12)
+                for (int z = -r; z <= r; z += 12) {
+                    if (x * x + z * z > r * r) continue;
+                    ground = Math.max(ground, gen.getBaseHeight(isle.centre().getX() + x, isle.centre().getZ() + z,
+                            net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, level, random));
+                }
+            need = Math.max(need, ground + CLEARANCE + isle.shape().depth() - rise);
+        }
+        int top = level.getMaxBuildHeight() - TOP_SPACE;
+        if (need > top) LOG.warn("Extalia at {} can't fully clear the ground below it (needs y {}, the most is {})", centre.toShortString(), need, top);
+        return new BlockPos(centre.getX(), Math.min(need, top), centre.getZ());
     }
 
     /** Builds everything at once (GameTests and the bench). */
