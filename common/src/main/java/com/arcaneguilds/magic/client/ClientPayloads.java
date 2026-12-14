@@ -12,9 +12,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 public final class ClientPayloads {
-    record TrackedRank(boolean chosen, int level, MageRank rank, int prestige, long popUntil, boolean lost) {
+    record TrackedRank(boolean chosen, int level, MageRank rank, int prestige, long popUntil, boolean lost,
+                       String school) {
         TrackedRank(boolean chosen, int level, MageRank rank, int prestige, long popUntil) {
-            this(chosen, level, rank, prestige, popUntil, false);
+            this(chosen, level, rank, prestige, popUntil, false, "");
         }
     }
     record DummyDps(int entityId, double dps, float lastHit, long expiresAt) {}
@@ -119,7 +120,7 @@ public final class ClientPayloads {
         long popUntil = pop ? now + 100L : 0L;
         TrackedRank prev = RANKS.get(id);
         if (!pop && prev != null && prev.popUntil > now) popUntil = prev.popUntil;
-        RANKS.put(id, new TrackedRank(true, lv, rank, prestige, popUntil, t.getBoolean("lost")));
+        RANKS.put(id, new TrackedRank(true, lv, rank, prestige, popUntil, t.getBoolean("lost"), t.getString("school")));
         if (pop && mc.player != null && mc.player.getId() == id) markOwnRankPop(now + 100L, rank);
     }
 
@@ -214,6 +215,15 @@ public final class ClientPayloads {
     static void setBenchRank(int entityId, int level, MageRank rank, int prestige, long popUntil) {
         if (rank == null) RANKS.remove(entityId);
         else RANKS.put(entityId, new TrackedRank(true, level, rank, prestige, popUntil));
+    }
+
+    /** Bench: a stand-in with a school, prestige and Lost flag, so the prestige motes draw on it. */
+    static void setBenchPrestige(int entityId, String school, int prestige, boolean lost) {
+        RANKS.put(entityId, new TrackedRank(true, 90, MageRank.S, prestige, 0, lost, school));
+    }
+
+    static java.util.Map<Integer, TrackedRank> ranks() {
+        return RANKS;
     }
 
     static void clearBenchRanks() {

@@ -165,10 +165,19 @@ public final class MagicFx {
 
     private static int burst(MoveDef m, int style, int count, Vec3 at, Vec3 dir, int owner, long cast, boolean heavy) {
         var s = STYLES.get(school(m))[style];
+        // Evan (Dec 13): spells look bigger the higher the caster's prestige: +12% particles a prestige.
+        var rank = ClientPayloads.ranks().get(owner);
+        if (rank != null && rank.prestige() > 0) count = Math.round(count * (1 + .12f * Math.min(5, rank.prestige())));
         var mc = Minecraft.getInstance();
         long tick = mc.level == null ? cast : mc.level.getGameTime();
         return PARTICLES.burst(s, count, at.x, at.y, at.z, dir.x, dir.y, dir.z, distance(at), owner, cast,
                 mine(owner), heavy, particleOverride(m, tick));
+    }
+
+    /** Evan (Dec 13): one of a prestiged mage's element motes, drifting along {@code dir}. */
+    static void prestigeMote(String schoolId, int owner, long stamp, Vec3 at, Vec3 dir) {
+        var s = STYLES.get(school(schoolId))[1];
+        PARTICLES.burst(s, 1, at.x, at.y, at.z, dir.x, dir.y, dir.z, distance(at), owner, stamp, mine(owner), false, -1);
     }
 
     static void release(MoveDef m, int owner, long cast, Vec3 at, Vec3 dir) {
