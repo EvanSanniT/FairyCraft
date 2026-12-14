@@ -1,0 +1,37 @@
+{
+  "title": "Scorpio: Tail Sting",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 13,
+  "range": 22,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:key_scorpio",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.4,
+    "width": 0.35,
+    "effects": "poison:60:0",
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:scorpio_tail_sting",
+    "seal": "celestial_spirit",
+    "tint": "#8AC84A"
+  },
+  "element": "poison",
+  "damage_type": "magic",
+  "source": {
+    "character": "Angel",
+    "canon": false
+  }
+}

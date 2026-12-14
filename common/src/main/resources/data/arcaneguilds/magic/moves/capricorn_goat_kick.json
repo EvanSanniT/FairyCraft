@@ -1,0 +1,37 @@
+{
+  "title": "Capricorn: Goat Kick",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 18,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:key_capricorn",
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.3,
+    "knockback": 0.9,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:capricorn_goat_kick",
+    "seal": "celestial_spirit",
+    "tint": "#E0D0A8"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lucy Heartfilia",
+    "canon": false
+  }
+}

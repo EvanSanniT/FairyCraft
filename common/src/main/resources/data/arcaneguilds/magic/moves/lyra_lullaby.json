@@ -1,0 +1,37 @@
+{
+  "title": "Lyra: Lullaby",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 4,
+  "range": 14,
+  "radius": 3.0,
+  "max_targets": 6,
+  "form": "arcaneguilds:key_lyra",
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 24,
+    "effects": "slowness:60:2,weakness:60:0",
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:lyra_lullaby",
+    "seal": "celestial_spirit",
+    "tint": "#E8B0D0"
+  },
+  "element": "sound",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lucy Heartfilia",
+    "canon": false
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "title": "Pyxis: Compass",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 13,
+  "range": 22,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:key_pyxis",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.2,
+    "width": 0.35,
+    "homing": true,
+    "require_target": true,
+    "max_homing_ticks": 14,
+    "per_tick_fx": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:pyxis_compass",
+    "seal": "celestial_spirit",
+    "tint": "#C8E0C8"
+  },
+  "element": "celestial",
+  "damage_type": "magic",
+  "source": {
+    "character": "Angel",
+    "canon": false
+  }
+}

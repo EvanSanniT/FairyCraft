@@ -21,7 +21,7 @@ class Step38bRulesTest {
             assertEquals(switch (school) {
                 case SWORD_MAGIC -> 12;
                 case GUNS_MAGIC, CARD_MAGIC -> 11;
-                default -> 2;
+                default -> 20; // Celestial: Leo, Aries and step 3.9b's 18 keys
             }, kit.arsenal().size());
             assertEquals(kit.arsenal(), synced.schools().get(school.id).arsenal());
             for (var entry : kit.arsenal()) {

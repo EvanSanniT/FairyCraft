@@ -1,0 +1,36 @@
+{
+  "title": "Pyxis: Needle",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 11,
+  "range": 22,
+  "radius": 0.45,
+  "max_targets": 2,
+  "form": "arcaneguilds:key_pyxis",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.45,
+    "pierce": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:pyxis_needle",
+    "seal": "celestial_spirit",
+    "tint": "#D8F0D8"
+  },
+  "element": "celestial",
+  "damage_type": "magic",
+  "source": {
+    "character": "Angel",
+    "canon": false
+  }
+}

@@ -149,7 +149,7 @@ class KitRulesTest {
         long itemSpells = moves.values().stream().filter(m -> m.behavior().flag("item", false)).count();
         long arts = moves.values().stream().filter(m -> m.behavior().flag("weapon_art", false)).count();
         assertEquals(6, arts, "step 3.8b adds a default Weapon Art per kind");
-        assertEquals(15 + 77, itemSpells - arts, "step 2.14's 15 item spells plus step 3.9a's 77 (Rare 2, Epic 3, Legendary 4 per item)");
+        assertEquals(15 + 77 + 36, itemSpells - arts, "step 2.14's 15 item spells, step 3.9a's 77 (Rare 2, Epic 3, Legendary 4 per item) and step 3.9b's 36 key spells");
         assertEquals(8 + itemSpells, formOnly, "step 2.13: four full-form spells each (Evan: a full form holds 4 of its own)");
         long published = schools.values().stream().filter(s -> !s.wip()).count();
         assertEquals(4 * published + full + formOnly, moves.size(),

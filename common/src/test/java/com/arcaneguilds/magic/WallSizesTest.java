@@ -21,7 +21,9 @@ class WallSizesTest {
             "arcaneguilds:wool_wall", "arcaneguilds:tower_of_dingir",
             // Step 3.9a item spells
             "arcaneguilds:adamantine_barrier", "arcaneguilds:card_woman_wall", "arcaneguilds:ataraxia_stillness",
-            "arcaneguilds:nakagami_robe_guard", "arcaneguilds:sea_empress_undertow_guard");
+            "arcaneguilds:nakagami_robe_guard", "arcaneguilds:sea_empress_undertow_guard",
+            // Step 3.9b key spells
+            "arcaneguilds:gemini_copy", "arcaneguilds:horologium_shelter");
 
     private static boolean isWall(MoveDef m) {
         String type = m.behavior().type();

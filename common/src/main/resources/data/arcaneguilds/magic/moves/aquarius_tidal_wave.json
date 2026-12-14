@@ -1,0 +1,38 @@
+{
+  "title": "Aquarius: Tidal Wave",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 1,
+  "role": "aoe",
+  "shape": "summon",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 12,
+  "cooldown_ticks": 40,
+  "damage": 16,
+  "range": 14,
+  "radius": 4.0,
+  "max_targets": 6,
+  "form": "arcaneguilds:key_aquarius",
+  "behavior": {
+    "type": "arcaneguilds:summon",
+    "kind": "wave",
+    "knockback": 1.0,
+    "vertical_push": 0.3,
+    "duration_ticks": 22,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:aquarius_tidal_wave",
+    "seal": "celestial_spirit",
+    "tint": "#4AA8F0"
+  },
+  "element": "water",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lucy Heartfilia",
+    "canon": false
+  }
+}
