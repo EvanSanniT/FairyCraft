@@ -54,4 +54,11 @@ class WantedRulesTest {
         assertEquals("10:00", clock(DECAY_TICKS));
         assertEquals("0:05", clock(100));
     }
+
+    @Test
+    void timeOfflineIsAddedBackToLastSeen() {
+        assertEquals(900, WantedRules.afterAbsence(100, 1000, 1800), "seen at 100, out from 1000 to 1800");
+        assertEquals(1800, WantedRules.afterAbsence(1500, 1000, 1800), "never later than now");
+        assertEquals(100, WantedRules.afterAbsence(100, 2000, 1800), "a logout stamp from the future changes nothing");
+    }
 }

@@ -268,6 +268,7 @@ public final class SkyIslands {
         var meta = job.meta;
         Isle ext = job.isles.get(0), lac = job.isles.get(1), farm = job.isles.get(2);
         var data = SkyData.get(level.getServer());
+        RoyalAirship.reset();  // the route circles Extalia: work it out again around the new centre
 
         var palace = meta.getAsJsonObject("palace");
         BlockPos po = place(level, palace, ext.centre(), Rotation.NONE);

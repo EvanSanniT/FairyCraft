@@ -81,7 +81,9 @@ public final class ArcaneGuilds {
                     Requests.forget(p.getUUID());
                     com.arcaneguilds.world.edolas.EdolasSpawn.quit(p);
                     com.arcaneguilds.world.edolas.wanted.Wanted.removeBar(p);
+                    com.arcaneguilds.world.edolas.wanted.Wanted.logout(p);
                 });
+        PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.world.edolas.wanted.Wanted::login);
         // The extra per-player data (gate unlock, quest steps, hall respawn, faction reputation) lives on the entity,
         // and neither loader carries it over when a player respawns, so copy it to the new player ourselves.
         PlayerEvent.PLAYER_CLONE.register((oldPlayer, newPlayer, wonGame) -> {

@@ -41,6 +41,14 @@ public final class WantedRules {
     }
 
     /** Stars left after time out of sight: one star per full DECAY_TICKS since last seen. */
+    /** Blocks around a player killed by the Army within which their own thrown contraband is taken too. */
+    public static final double THROWN_REACH = 24;
+
+    /** "Last seen" moved on by the time spent offline (logged out at {@code logout}, back at {@code now}). */
+    public static long afterAbsence(long lastSeen, long logout, long now) {
+        return Math.min(now, lastSeen + Math.max(0, now - logout));
+    }
+
     public static int decayed(int stars, long lastSeen, long now) {
         if (stars <= 0 || now <= lastSeen) return clamp(stars);
         return clamp(stars - (int) Math.min(MAX_STARS, (now - lastSeen) / DECAY_TICKS));

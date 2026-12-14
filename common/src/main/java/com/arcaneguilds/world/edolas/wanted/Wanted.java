@@ -48,7 +48,7 @@ import java.util.UUID;
  */
 public final class Wanted {
     private static final Logger LOG = LogUtils.getLogger();
-    static final String KEY = "arcaneguilds.edolas_wanted";
+    public static final String KEY = "arcaneguilds.edolas_wanted";
     /** Royal Army standing lost for killing a soldier, and the guild's thanks. */
     public static final int KILL_ROYAL = -50, KILL_GUILD = 10;
     /** How far from the player patrol soldiers turn up. */
@@ -295,23 +295,100 @@ public final class Wanted {
         if (stars(p) == 0 || !(source.getEntity() instanceof RoyalSoldier)) return;
         var data = ConfiscationData.get(p.server);
         var inv = p.getInventory();
-        StringBuilder taken = new StringBuilder();
-        int count = 0;
+        List<String> taken = new java.util.ArrayList<>();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack s = inv.getItem(i);
-            if (!Factions.contraband(s)) continue;
-            data.add(p.getUUID(), s);
-            LOG.info("[Wanted] Confiscated from {} ({}) at {} in {}: {} x{} (confiscation #{})", p.getGameProfile().getName(), p.getUUID(),
-                    p.blockPosition().toShortString(), p.level().dimension().location(), net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()),
-                    s.getCount(), data.total);
-            if (count++ > 0) taken.append(", ");
-            taken.append(s.getCount()).append("× ").append(s.getHoverName().getString());
-            inv.setItem(i, ItemStack.EMPTY);
+            if (Factions.contraband(s)) {
+                take(p, data, s, taken);
+                inv.setItem(i, ItemStack.EMPTY);
+            } else {
+                searchInside(p, data, s, taken);
+            }
+        }
+        // E3 exit gate: no slipping it past the Army on the cursor, or by throwing it down just before the end.
+        ItemStack carried = p.containerMenu.getCarried();
+        if (Factions.contraband(carried)) {
+            take(p, data, carried, taken);
+            p.containerMenu.setCarried(ItemStack.EMPTY);
+        } else {
+            searchInside(p, data, carried, taken);
+        }
+        for (var dropped : p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                p.getBoundingBox().inflate(WantedRules.THROWN_REACH), e -> e.getOwner() == p)) {
+            ItemStack s = dropped.getItem();
+            if (Factions.contraband(s)) {
+                take(p, data, s, taken);
+                dropped.discard();
+            } else if (searchInside(p, data, s, taken)) {
+                dropped.setItem(s.copy());  // the stack changed in place: resend it
+            }
         }
         setStars(p, 0);
-        if (count > 0)
-            p.sendSystemMessage(Component.literal("The Royal Army confiscated " + taken + ". The black market can get them back.")
-                    .withStyle(ChatFormatting.GOLD));
+        if (!taken.isEmpty())
+            p.sendSystemMessage(Component.literal("The Royal Army confiscated " + String.join(", ", taken)
+                    + ". The black market can get them back.").withStyle(ChatFormatting.GOLD));
+    }
+
+    private static void take(ServerPlayer p, ConfiscationData data, ItemStack s, List<String> taken) {
+        data.add(p.getUUID(), s);
+        LOG.info("[Wanted] Confiscated from {} ({}) at {} in {}: {} x{} (confiscation #{})", p.getGameProfile().getName(), p.getUUID(),
+                p.blockPosition().toShortString(), p.level().dimension().location(), net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()),
+                s.getCount(), data.total);
+        taken.add(s.getCount() + "× " + s.getHoverName().getString());
+    }
+
+    /**
+     * Takes contraband out of a carried container (a shulker box or a bundle), leaving the rest inside. True if
+     * anything was taken.
+     */
+    static boolean searchInside(ServerPlayer p, ConfiscationData data, ItemStack holder, List<String> taken) {
+        boolean any = false;
+        var box = holder.get(net.minecraft.core.component.DataComponents.CONTAINER);
+        if (box != null) {
+            var keep = net.minecraft.core.NonNullList.withSize(27, ItemStack.EMPTY);  // a shulker box's 27 slots
+            box.copyInto(keep);
+            for (int i = 0; i < keep.size(); i++) {
+                ItemStack s = keep.get(i);
+                if (!s.isEmpty() && Factions.contraband(s)) {
+                    take(p, data, s, taken);
+                    any = true;
+                    keep.set(i, ItemStack.EMPTY);  // the other items keep their slots
+                }
+            }
+            if (any) holder.set(net.minecraft.core.component.DataComponents.CONTAINER,
+                    net.minecraft.world.item.component.ItemContainerContents.fromItems(keep));
+        }
+        var bundle = holder.get(net.minecraft.core.component.DataComponents.BUNDLE_CONTENTS);
+        if (bundle != null) {
+            var keep = new net.minecraft.world.item.component.BundleContents.Mutable(net.minecraft.world.item.component.BundleContents.EMPTY);
+            boolean bundled = false;
+            for (ItemStack s : bundle.itemsCopy()) {
+                if (Factions.contraband(s)) {
+                    take(p, data, s, taken);
+                    bundled = true;
+                } else {
+                    keep.tryInsert(s);
+                }
+            }
+            if (bundled) holder.set(net.minecraft.core.component.DataComponents.BUNDLE_CONTENTS, keep.toImmutable());
+            any |= bundled;
+        }
+        return any;
+    }
+
+    // ---- logging out mid-chase ----
+
+    /** The trail doesn't go cold while you're offline: the time away is added back to "last seen" on return. */
+    public static void logout(ServerPlayer p) {
+        if (stars(p) > 0) data(p).putLong("logout", now(p.server));
+    }
+
+    public static void login(ServerPlayer p) {
+        var d = data(p);
+        if (!d.contains("logout")) return;
+        long away = d.getLong("logout");
+        d.remove("logout");
+        if (stars(p) > 0) setLastSeen(p, WantedRules.afterAbsence(lastSeen(p), away, now(p.server)));
     }
 
     // ---- the black market: fines and buy-backs ----

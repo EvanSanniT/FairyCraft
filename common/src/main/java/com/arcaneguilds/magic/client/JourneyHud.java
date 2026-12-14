@@ -96,7 +96,8 @@ final class JourneyHud {
         if (d > JourneyRules.MARKER_RANGE) return;
         Vec3 a = target.subtract(camera);
         double fade = Math.clamp((d - 6) / 30, 0.15, 1);
-        double width = 0.35 * fade + 0.02 * Math.sin((mc.level.getGameTime() + partial) * 0.15);
+        // Wider with distance so it still reads from far off; a slow shimmer.
+        double width = (0.35 + 0.006 * d) * fade + 0.02 * Math.sin((mc.level.getGameTime() + partial) * 0.15);
         canvas.light(com.arcaneguilds.magic.client.fx.MeshFx.FULL_BRIGHT);
         Trails.layeredBeam(a.x, a.y, a.z, a.x, a.y + 48, a.z, width, GOLD_LIGHT, GOLD, false, 0, 8, canvas.glow());
     }

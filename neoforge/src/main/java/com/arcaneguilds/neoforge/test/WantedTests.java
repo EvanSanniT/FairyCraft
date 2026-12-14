@@ -227,4 +227,76 @@ public class WantedTests {
         h.assertTrue(rep.get(Faction.FAIRY_TAIL) == Wanted.KILL_GUILD, "guild " + rep.get(Faction.FAIRY_TAIL));
         h.succeed();
     }
+
+    // ---- E3 exit gate: the exploit pass ----
+
+    @GameTest(template = "empty", batch = "wanted-exploits")
+    public static void loggingOutDoesNotLetTheTrailGoCold(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        try {
+            Wanted.setStars(p, 2);
+            long now = Wanted.now(p.server);
+            // Seen just before logging out, then away for 25 minutes (more than two stars' worth of decay).
+            Wanted.setLastSeen(p, now - 30_100);
+            com.arcaneguilds.core.platform.PlayerStore.INSTANCE.extra(p).getCompound(Wanted.KEY).putLong("logout", now - 30_000);
+            Wanted.login(p);
+            Wanted.decay(p);
+            h.assertTrue(Wanted.stars(p) == 2, "time offline doesn't count toward decay (" + Wanted.stars(p) + " stars)");
+            Wanted.logout(p);
+            h.assertTrue(com.arcaneguilds.core.platform.PlayerStore.INSTANCE.extra(p).getCompound(Wanted.KEY).contains("logout"),
+                    "a Wanted player's logout time is kept");
+        } finally {
+            Wanted.setStars(p, 0);
+            p.server.getPlayerList().remove(p);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "wanted-exploits")
+    public static void contrabandCantBeHiddenOrThrownAway(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var s = soldier(h, false, 2, 2);
+        var data = ConfiscationData.get(p.server);
+        try {
+            p.getInventory().clearContent();
+            // A shulker box with an X-Ball and diamonds in it.
+            var box = new ItemStack(Items.SHULKER_BOX);
+            box.set(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(
+                    java.util.List.of(new ItemStack(ModRegistry.X_BALL.get()), new ItemStack(Items.DIAMOND, 3))));
+            p.getInventory().add(box);
+            // A bundle holding an X-Ball.
+            var bundle = new ItemStack(Items.BUNDLE);
+            var b = new net.minecraft.world.item.component.BundleContents.Mutable(net.minecraft.world.item.component.BundleContents.EMPTY);
+            b.tryInsert(new ItemStack(ModRegistry.X_BALL.get()));
+            bundle.set(net.minecraft.core.component.DataComponents.BUNDLE_CONTENTS, b.toImmutable());
+            p.getInventory().add(bundle);
+            // One on the cursor, and one thrown down just before the end.
+            p.containerMenu.setCarried(new ItemStack(ModRegistry.X_BALL.get()));
+            var thrown = p.drop(new ItemStack(ModRegistry.X_BALL.get()), false, true);
+            h.assertTrue(thrown != null, "the player throws one down");
+            var stranger = h.spawnItem(ModRegistry.X_BALL.get(), 3, 2, 3);  // not theirs: left alone
+
+            Wanted.setStars(p, 2);
+            Wanted.died(p, p.damageSources().mobAttack(s));
+
+            var inBox = new java.util.ArrayList<ItemStack>();
+            p.getInventory().items.stream().filter(st -> st.is(Items.SHULKER_BOX)).findFirst().orElseThrow()
+                    .get(net.minecraft.core.component.DataComponents.CONTAINER).nonEmptyItemsCopy().forEach(inBox::add);
+            h.assertTrue(inBox.stream().noneMatch(st -> st.is(ModRegistry.X_BALL.get())), "taken out of the shulker box");
+            h.assertTrue(inBox.stream().anyMatch(st -> st.is(Items.DIAMOND) && st.getCount() == 3), "the diamonds stay in the box");
+            var inBundle = p.getInventory().items.stream().filter(st -> st.is(Items.BUNDLE)).findFirst().orElseThrow()
+                    .get(net.minecraft.core.component.DataComponents.BUNDLE_CONTENTS);
+            h.assertTrue(inBundle.isEmpty(), "taken out of the bundle");
+            h.assertTrue(p.containerMenu.getCarried().isEmpty(), "taken off the cursor");
+            h.assertTrue(thrown.isRemoved(), "the thrown one is taken too");
+            h.assertTrue(stranger.isAlive(), "someone else's dropped item is left alone");
+            h.assertTrue(data.of(p.getUUID()).size() == 4, "four lots on record (" + data.of(p.getUUID()).size() + ")");
+            stranger.discard();
+        } finally {
+            data.held.remove(p.getUUID());
+            s.discard();
+            p.server.getPlayerList().remove(p);
+        }
+        h.succeed();
+    }
 }
