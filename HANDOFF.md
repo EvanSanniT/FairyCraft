@@ -27,6 +27,7 @@
     - It is hidden while terrain or leaves block the sun (a block raycast each frame, eased over about 0.1 s), and under water.
     - It is drawn first in the HUD pass, under the HUD, and still shows with F1. It runs at half strength with reduced effects.
     - New bench shots: `afternoon-*`.
+- **Command list:** `docs/edolas/COMMANDS.md` lists every Edolas command, for players and staff. GameTest `CommandListTests` fails if a registered command path is missing from it (all 286 GameTests pass).
 - **Not done / next:** a staff or client toggle back to vanilla clouds, if players miss them.
 
 ---
@@ -188,7 +189,7 @@
   - Next is E4.3, the launch event.
 - **Decisions for Evan:**
   - Whether players (not just staff) may start the raid.
-  - Whether the title should use LuckPerms prefixes instead of a scoreboard team.
+  - Settled: the server is not using LuckPerms, so the title stays a scoreboard team.
 
 ---
 

@@ -47,6 +47,10 @@ Nightly at 04:00 (`crontab -e`):
 
 **Restore:** stop the server, move the broken `world` folder aside, unzip a backup in the server folder (`unzip backups/world-<time>.zip`), and start again. Guilds, Jewel, schools and the Bellwake port all live inside `world/`.
 
+## Edolas commands
+
+Every player and staff command Edolas adds is listed in [docs/edolas/COMMANDS.md](../docs/edolas/COMMANDS.md).
+
 ## Warping to Edolas
 
 Players who have unlocked the Anima Gate (the gate questline done and the gate's mage level, 20 by default) can type `/warp edolas` from anywhere. They wait 5 seconds without moving, then arrive at the Edolas arrival point. `/spawn` (or `/warp earthland`) brings them back. `/warp` lists both warps and says why one isn't ready.
