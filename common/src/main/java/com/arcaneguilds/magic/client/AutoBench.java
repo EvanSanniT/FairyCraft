@@ -1166,7 +1166,50 @@ final class AutoBench {
                 for (var e : mc.level.entitiesForRendering())
                     if (e instanceof com.arcaneguilds.world.edolas.mobs.ExceedCitizen && e.hasCustomName()) exiles++;
                 journeyShot(mc, "21-exile-farm", exiles == 2, exiles + "/2 exiles at the farm isle");
+                // E3.7: the four captains in a row on Extalia, the Rose Captain's wave and a Panther slice going out.
                 srv.execute(() -> {
+                    var data = com.arcaneguilds.world.edolas.sky.SkyData.get(srv);
+                    var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+                    var c = data.extalia.offset(0, 0, 40);
+                    int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX(), c.getZ());
+                    var bosses = com.arcaneguilds.world.edolas.boss.BossRules.Boss.values();
+                    for (int i = 0; i < bosses.length; i++) {
+                        var at = new net.minecraft.core.BlockPos(c.getX() - 9 + i * 6, y, c.getZ());
+                        var e = com.arcaneguilds.world.edolas.boss.Bosses.spawn(lvl, bosses[i], at, 1);
+                        if (e == null) continue;
+                        e.setNoAi(true);
+                        e.setYRot(180);
+                        e.setYHeadRot(180);
+                        e.yBodyRot = 180;
+                        captains.add(e);
+                    }
+                    look(srv, c.getX() + 0.5, y + 4, c.getZ() - 12.5, c.getX() + 0.5, y + 1.5, c.getZ() + 0.5);
+                });
+                journeyStep = 67;
+                journeyWait = 0;
+            }
+            case 67 -> {
+                var srv = mc.getSingleplayerServer();
+                if (++journeyWait == 50) srv.execute(() -> {
+                    var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+                    for (var e : captains)
+                        if (e.boss() == com.arcaneguilds.world.edolas.boss.BossRules.Boss.ROSE_CAPTAIN
+                                || e.boss() == com.arcaneguilds.world.edolas.boss.BossRules.Boss.PANTHER_CAPTAIN) {
+                            e.setYRot(180);
+                            e.mechanic(lvl);
+                        }
+                });
+                if (journeyWait < 50 + 30 || !lit(mc) && journeyWait < 2400) return;
+                int seen = 0;
+                for (var e : mc.level.entitiesForRendering())
+                    if (e instanceof com.arcaneguilds.world.edolas.boss.EdolasBoss) seen++;
+                journeyShot(mc, "22-captains", seen == 4, seen + "/4 captains drawn on the army model, with a rose wave and blade slices");
+                srv.execute(() -> {
+                    captains.forEach(net.minecraft.world.entity.Entity::discard);
+                    captains.clear();
+                    var data = com.arcaneguilds.world.edolas.boss.BossData.get(srv);
+                    for (var b : com.arcaneguilds.world.edolas.boss.BossRules.Boss.values()) data.slot(b).alive = null;
+                    data.setDirty();
                     if (benchDifficulty != null) srv.setDifficulty(benchDifficulty, true);
                 });
                 journeyStep = 99;
@@ -1185,6 +1228,7 @@ final class AutoBench {
     }
 
     private static net.minecraft.world.Difficulty benchDifficulty;
+    private static final java.util.List<com.arcaneguilds.world.edolas.boss.EdolasBoss> captains = new java.util.ArrayList<>();
     private static int builtAt = -1;
     private static boolean framed;
 

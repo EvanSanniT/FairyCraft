@@ -1,4 +1,36 @@
-# HANDOFF: Edolas E3.6 Counterparts (branch `terra/edolas-e3.6-counterparts`, on top of E3.5)
+# HANDOFF: Edolas E3.7 Bosses (branch `terra/edolas-e3.7-bosses`, on top of E3.6)
+
+- **Step:** E3.7 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e3.6-counterparts` (described below). Merge order: … → E3.5 → E3.6 → this.
+- **Local only:** not pushed yet.
+- **Done (code in `common/.../world/edolas/boss/`):** the four Royal Army captains. All are titles, never character names, in our own colourways on the army model, drawn 1.2× taller (`make_mobs.py` ARMY/HIDDEN, preview sheet `captains`).
+  - **Rose Captain** (city streets, drops the Rose Sword): every 8 s, faster in later phases, a rose ring (`BossMark` wave) spreads 16 blocks. Anyone on the ground at its edge gets Softened, Slowness II and Weakness for 5 s. Jumping over it dodges.
+  - **The Conductor** (E-Land, drops the Conductor's Baton): launches 2–4 runaway minecarts that home on the nearest player (6 damage and a knock on contact). Idle carts and boats nearby join in. The carts he makes can't be broken (no free minecarts) and vanish after 5 s or with him.
+  - **Chief of Staff** (palace, drops a Tier III engine blueprint): countermands every beneficial effect, X-Ball included, within 18 blocks. Harmful effects stay. He calls in 2 Royal soldiers each time he enters a new phase; they fight whoever is near and leave when he is gone (`RoyalSoldier.escort`).
+  - **Panther Captain** (Lacrima Isle, drops the Shifting Greatsword): sword reach 3 / 4.5 / 6 by phase. He cuts 1–3 blade walls (`BossMark` slices, 14 long, 35° apart): a faint brass line for 1 s, then 5 damage every half second and a sideways throw for 3 s.
+  - **Fights:**
+    - Health is the base × (1 + 0.6 per extra player near when it wakes), up to 8 players.
+    - Phases are health thirds, and each new phase opens with its mechanic. A boss bar shows its health.
+    - Leashed to its arena: it walks back past 32 blocks and is put back past 64. If nobody is within 48 blocks for 30 s, it leaves with no cooldown.
+    - Mechanics hit players only, never blocks.
+  - **Rewards:** every player who dealt 5% of its health. Legendaries come through `Legendaries.grant` (one per player); someone who already owns it gets 16 Lacrima Shards instead.
+  - **Arenas:**
+    - Defaults: Rose Captain at the city box centre, Chief of Staff at the city's north quarter, Panther Captain 14 blocks from the Lacrima crystal. The Conductor has no default until staff anchor E-Land.
+    - A challenger within 32 blocks wakes the boss: one at a time, 30 minutes after a defeat, never on Peaceful.
+  - **Staff:** `/edolas boss status|summon <id>|anchor <id> [clear]|ready <id>`.
+  - **Looks:** waves and slices are drawn by `magic/client/BossFx.java` (`Impacts.ring`, `Trails.layeredBeam`). The countermand and Conductor launch reuse the arms' effects (`Arms.fxAt`, kind `countermand`).
+- **Tests:**
+  - JUnit `BossRulesTest` (5): health scaling and cap, phases and periods, wave edge and jump dodge, slice geometry and reach, drops and share.
+  - GameTests `BossTests` (6): the rose wave, countermand, a slice that cuts only after its warning and only in line, unbreakable carts that go with the Conductor, rewards plus cooldown plus shards on a second win, and waking at an anchor once. All 262 pass.
+- **Not done / next:**
+  - E-Land, the palace interior and a city arena aren't built, so the defaults are spots in the city box. Staff should anchor them where the builds go.
+  - No custom attack animations beyond the army model's.
+  - Balance ("beatable by 3 players with E2 gear") is unplayed.
+  - Not yet run on Fabric.
+- **Decisions for Evan:** boss health and damage, the 30-minute respawn, the 5% share, and shards versus nothing for a repeat win.
+
+---
+
+# Earlier: E3.6 Counterparts
 
 - **Step:** E3.6 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e3.5-extalia` (described below) and also carries late E3.5 fixes:
   - No Royal flights on Peaceful.
