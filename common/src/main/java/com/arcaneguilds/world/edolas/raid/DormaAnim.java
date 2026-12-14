@@ -50,7 +50,7 @@ import java.util.UUID;
  * </ul>
  * It is never saved: a server restart ends a raid in progress, and nobody's weekly claim is used.
  */
-public class DormaAnim extends PathfinderMob {
+public class DormaAnim extends PathfinderMob implements net.minecraft.world.entity.PowerableMob {
     private static final EntityDataAccessor<Boolean> SHIELD = SynchedEntityData.defineId(DormaAnim.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SKY = SynchedEntityData.defineId(DormaAnim.class, EntityDataSerializers.BOOLEAN);
 
@@ -106,6 +106,12 @@ public class DormaAnim extends PathfinderMob {
 
     public boolean shielded() {
         return entityData.get(SHIELD);
+    }
+
+    /** The shield layer draws while this is true. */
+    @Override
+    public boolean isPowered() {
+        return shielded();
     }
 
     public Phase phase() {
