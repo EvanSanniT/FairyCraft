@@ -60,6 +60,7 @@ public final class ArcaneGuilds {
             com.arcaneguilds.core.network.Handshake.clear();
             com.arcaneguilds.world.edolas.EdolasSpawn.reset();
             com.arcaneguilds.world.edolas.parkour.Parkour.reset();
+            com.arcaneguilds.world.edolas.sky.SkyIslands.reset();
             Casting.reset();
             com.arcaneguilds.magic.progress.Progression.reset();
             com.arcaneguilds.magic.progress.PersonalBests.reset();
@@ -126,6 +127,8 @@ public final class ArcaneGuilds {
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.arms.Arms::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.mobs.EdolasMobs::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.hall.GuildHall::tick);
+        // E3.5: Extalia and the sky.
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.sky.SkyIslands::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.hall.GuildHall::playerTick);
         // E2.3: mining Lacrima Ore restores the Magic Reserves (not in creative).
         dev.architectury.event.events.common.BlockEvent.BREAK.register((level, pos, state, player, xp) -> {

@@ -1,0 +1,125 @@
+{
+  "_comment": "E3.5 sky builds. Template spots are inside each template (x, y, z from its corner). Island offsets are from Extalia's centre (top surface). Change these with the templates.",
+  "extalia": {
+    "radius": 118,
+    "depth": 72,
+    "height": 200,
+    "seed": 7177
+  },
+  "lacrima_isle": {
+    "offset": [
+      170,
+      6,
+      -40
+    ],
+    "radius": 26,
+    "depth": 30
+  },
+  "farm_isle": {
+    "offset": [
+      -60,
+      -18,
+      175
+    ],
+    "radius": 30,
+    "depth": 26
+  },
+  "palace": {
+    "template": "arcaneguilds:edolas/extalia_palace",
+    "size": [
+      48,
+      33,
+      48
+    ],
+    "ground_level": 2,
+    "centre": [
+      24,
+      2,
+      24
+    ],
+    "throne": [
+      24,
+      4,
+      30
+    ],
+    "archive": [
+      24,
+      3,
+      32
+    ],
+    "gate": [
+      24,
+      3,
+      1
+    ]
+  },
+  "houses": [
+    {
+      "template": "arcaneguilds:edolas/extalia_house_0",
+      "size": [
+        11,
+        15,
+        11
+      ],
+      "ground_level": 1,
+      "door": [
+        5,
+        1,
+        1
+      ]
+    },
+    {
+      "template": "arcaneguilds:edolas/extalia_house_1",
+      "size": [
+        11,
+        15,
+        11
+      ],
+      "ground_level": 1,
+      "door": [
+        5,
+        1,
+        1
+      ]
+    }
+  ],
+  "house_ring": {
+    "radius": 52,
+    "count": 14,
+    "inner_radius": 78,
+    "inner_count": 18
+  },
+  "crystal": {
+    "template": "arcaneguilds:edolas/lacrima_crystal",
+    "size": [
+      18,
+      36,
+      19
+    ],
+    "ground_level": 1,
+    "centre": [
+      10,
+      2,
+      10
+    ]
+  },
+  "farm": {
+    "template": "arcaneguilds:edolas/exile_farm",
+    "size": [
+      27,
+      13,
+      23
+    ],
+    "ground_level": 1,
+    "farmer": [
+      7.5,
+      2,
+      12.5
+    ],
+    "herbalist": [
+      12.5,
+      2,
+      10.5
+    ]
+  }
+}

@@ -18,6 +18,8 @@ public final class FactionWorld extends SavedData {
     public @Nullable BlockPos cityMin, cityMax;
     public @Nullable BlockPos extalia;
     public int extaliaRadius = 96;
+    /** E3.5: once the sky island is built, Extalia only counts at or above this y (the city lies beneath it). */
+    public int extaliaFloor = Integer.MIN_VALUE;
     /** The guild hall's barkeep: who it is and where it stands relative to the hall's origin. */
     public @Nullable java.util.UUID barkeep;
     public @Nullable net.minecraft.world.phys.Vec3 barkeepOffset;
@@ -36,7 +38,7 @@ public final class FactionWorld extends SavedData {
     }
 
     public boolean nearExtalia(BlockPos pos) {
-        if (extalia == null) return false;
+        if (extalia == null || pos.getY() < extaliaFloor) return false;
         long dx = pos.getX() - extalia.getX(), dz = pos.getZ() - extalia.getZ();
         return dx * dx + dz * dz <= (long) extaliaRadius * extaliaRadius;
     }
@@ -53,6 +55,7 @@ public final class FactionWorld extends SavedData {
         w.cityMax = NbtUtils.readBlockPos(tag, "city_max").orElse(null);
         w.extalia = NbtUtils.readBlockPos(tag, "extalia").orElse(null);
         if (tag.contains("extalia_radius")) w.extaliaRadius = tag.getInt("extalia_radius");
+        if (tag.contains("extalia_floor")) w.extaliaFloor = tag.getInt("extalia_floor");
         if (tag.hasUUID("barkeep")) {
             w.barkeep = tag.getUUID("barkeep");
             w.barkeepOffset = new net.minecraft.world.phys.Vec3(tag.getDouble("barkeep_x"), tag.getDouble("barkeep_y"), tag.getDouble("barkeep_z"));
@@ -69,6 +72,7 @@ public final class FactionWorld extends SavedData {
         }
         if (extalia != null) tag.put("extalia", NbtUtils.writeBlockPos(extalia));
         tag.putInt("extalia_radius", extaliaRadius);
+        if (extaliaFloor != Integer.MIN_VALUE) tag.putInt("extalia_floor", extaliaFloor);
         if (barkeep != null && barkeepOffset != null) {
             tag.putUUID("barkeep", barkeep);
             tag.putDouble("barkeep_x", barkeepOffset.x);

@@ -59,6 +59,7 @@ public final class EdolasSpawn {
                 .then(com.arcaneguilds.world.edolas.wanted.Wanted.command())
                 .then(com.arcaneguilds.world.edolas.arms.Legendaries.command())
                 .then(com.arcaneguilds.world.edolas.mobs.EdolasMobs.command())
+                .then(com.arcaneguilds.world.edolas.sky.SkyIslands.command())
                 .then(Commands.literal("reserves")
                         .executes(c -> {
                             var r = com.arcaneguilds.world.edolas.lacrima.MagicReserves.get(c.getSource().getServer());

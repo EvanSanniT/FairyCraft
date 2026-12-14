@@ -55,6 +55,10 @@ public class ExceedCitizen extends PathfinderMob {
             "Some of us think the Queen keeps secrets. Don't tell anyone I said so.",
             "Legions roost on the far isles. Bring Refined Cores, they love them.");
 
+    /** E3.5: an exile's descriptive title ("" for an ordinary citizen) and the spot they keep near. */
+    private String exile = "";
+    private @Nullable net.minecraft.core.BlockPos home;
+
     public ExceedCitizen(EntityType<? extends ExceedCitizen> type, Level level) {
         super(type, level);
     }
@@ -74,6 +78,25 @@ public class ExceedCitizen extends PathfinderMob {
 
     public int coat() {
         return Math.floorMod(entityData.get(COAT), COATS);
+    }
+
+    /** Makes this citizen one of the exiled couple: named, persistent, staying near {@code home}. */
+    public void makeExile(String title, int coat, net.minecraft.core.BlockPos home) {
+        exile = title;
+        this.home = home;
+        entityData.set(COAT, coat);
+        setCustomName(Component.literal(title));
+        setCustomNameVisible(true);
+        setPersistenceRequired();
+        restrictTo(home, 6);
+    }
+
+    public String exileTitle() {
+        return exile;
+    }
+
+    public boolean isExile() {
+        return !exile.isEmpty();
     }
 
     @Override
@@ -101,7 +124,11 @@ public class ExceedCitizen extends PathfinderMob {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        if (player instanceof ServerPlayer sp) {
+        if (player instanceof ServerPlayer sp && isExile()) {
+            getLookControl().setLookAt(player);
+            playSound(SoundEvents.CAT_AMBIENT, 0.8f, 1.1f);
+            com.arcaneguilds.world.edolas.sky.SkyIslands.talk(sp, this);
+        } else if (player instanceof ServerPlayer sp) {
             var said = lines(Factions.standing(sp, Faction.EXCEEDS));
             String line = said.get(random.nextInt(said.size()));
             sp.sendSystemMessage(Component.literal("Exceed: ").withStyle(ChatFormatting.AQUA)
@@ -116,11 +143,16 @@ public class ExceedCitizen extends PathfinderMob {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("coat", coat());
+        if (isExile()) tag.putString("exile", exile);
+        if (home != null) tag.put("home", net.minecraft.nbt.NbtUtils.writeBlockPos(home));
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         entityData.set(COAT, tag.getInt("coat"));
+        exile = tag.getString("exile");
+        home = net.minecraft.nbt.NbtUtils.readBlockPos(tag, "home").orElse(null);
+        if (home != null) restrictTo(home, 6);
     }
 }

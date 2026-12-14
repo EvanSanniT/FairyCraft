@@ -577,6 +577,7 @@ public final class Factions {
                             var p = c.getSource().getPlayerOrException();
                             var w = FactionWorld.get(c.getSource().getServer());
                             w.extalia = p.blockPosition();
+                            w.extaliaFloor = Integer.MIN_VALUE;
                             w.extaliaRadius = IntegerArgumentType.getInteger(c, "radius");
                             w.setDirty();
                             c.getSource().sendSuccess(() -> Component.literal("Extalia set at " + w.extalia.toShortString()
