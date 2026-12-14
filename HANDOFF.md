@@ -79,7 +79,7 @@
   - GameTest `FinaleTests` (4): a drained relic won't spend, charge or be swallowed; ruin cracks bricks, takes glass and keeps chests; a hut builds and Exceed settle and stay; a dry run changes nothing. The full run is never started in GameTests, because it would drain every other test's items. All 280 pass.
   - Bench shots 26-extalia-ruins and 27-exceed-village run the real finale at the end of the bench.
   - All 285 GameTests pass. Fabric compiles.
-  - **TPS re-check** (E1 exit gate, with every E2–E4 build, mob and station in place): `EdolasLoadTests` with `-Dfairycraft.edolasTps=true` gave 10 players 640 blocks apart: 20.00 TPS while terrain generated (3.0 ms a tick at the end of the warm-up), and 20.00 TPS steady at 1.9 ms a tick, with 9,274 chunks loaded, on a 4-CPU container. A real server with view distance on will load more chunks, so check `/forge tps` / `spark` on staging too.
+  - **TPS re-check** (E1 exit gate, with every E2–E4 build, mob and station in place): `EdolasLoadTests` with `-Dfairycraft.edolasTps=true` gave 10 players 640 blocks apart: 20.00 TPS while terrain generated (3.0 ms a tick at the end of the warm-up), and 20.00 TPS steady at 1.9 ms a tick, with 9,274 chunks loaded, on a 4-CPU container. A real server with view distance on will load more chunks, so check `/neoforge tps` (or spark, if installed) on staging too.
 - **Not done / next:**
   - The Fabric bench hasn't been re-run since the E4.2 looks change.
   - Weapon names (see E4.3 below).
