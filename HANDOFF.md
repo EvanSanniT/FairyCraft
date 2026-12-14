@@ -29,11 +29,15 @@
   - JUnit `JourneyRulesTest` (4).
   - GameTests `JourneyTests` (3): state steps pay once, even out of order; one starter blade from the barkeep (not other traders), and the dealer step; taming counts. All 265 pass.
   - Two fixes this needed: the dealer step counts only in Edolas (it was paying shards inside the Wanted tests), and the Panther slice test now pins Normal difficulty (on Peaceful, mob damage to players is zero).
+- **E3 exit-gate exploit pass (commit 76301fb):**
+  - **Logging out no longer lets a Wanted trail go cold:** the time offline is added back to "last seen" when the player returns (`WantedRules.afterAbsence`, `Wanted.logout/login`).
+  - **Contraband can't be hidden on death:** confiscation now also searches shulker boxes and other containers (other items keep their slots), bundles, the cursor, and items the player threw within 24 blocks.
+  - **Royal airship:** the cached route resets when Extalia is (re)built. Moving Extalia above the terrain had left Fabric with a stale route and no ship.
+  - **Tests:** GameTests `loggingOutDoesNotLetTheTrailGoCold` and `contrabandCantBeHiddenOrThrownAway`, plus a JUnit case. All 267 GameTests pass. Bench (Edolas only): 23/23 PASS on Fabric, including 20-royal-airship.
 - **Not done / next:**
   - The 2–4 hour target is unplayed.
   - No per-step quest NPC dialogue beyond the barkeep.
   - The X-Ball and mining steps have no marker until Louen exists.
-  - Not run on Fabric.
 - **Decisions for Evan:** whether the guild should hand out contraband as the starter (canon-true, and it sets up the chase) or a legal item; and the shard rewards.
 
 ---
