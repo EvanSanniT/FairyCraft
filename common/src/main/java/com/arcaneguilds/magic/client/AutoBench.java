@@ -1168,6 +1168,12 @@ final class AutoBench {
     /** True once the sky light where the camera is has caught up (a huge build leaves the light engine behind). */
     private static boolean lit(Minecraft mc) {
         var at = net.minecraft.core.BlockPos.containing(mc.gameRenderer.getMainCamera().getPosition());
+        if (mc.level.getGameTime() % 200 == 0)
+            log("waiting for light at " + at.toShortString() + " (player " + mc.player.blockPosition().toShortString()
+                    + "): chunk " + mc.level.getChunkSource().hasChunk(at.getX() >> 4, at.getZ() >> 4)
+                    + ", sky " + mc.level.getBrightness(net.minecraft.world.level.LightLayer.SKY, at)
+                    + ", sections drawn " + mc.levelRenderer.countRenderedSections()
+                    + ", chunks " + mc.level.getChunkSource().getLoadedChunksCount());
         return mc.level.getChunkSource().hasChunk(at.getX() >> 4, at.getZ() >> 4)
                 && mc.level.getBrightness(net.minecraft.world.level.LightLayer.SKY, at) >= 14;
     }
