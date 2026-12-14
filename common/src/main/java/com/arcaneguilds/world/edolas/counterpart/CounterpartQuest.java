@@ -139,7 +139,7 @@ public final class CounterpartQuest {
         }
     }
 
-    static @Nullable Counterpart spawn(ServerLevel level, UUID owner, CounterpartData.Record r, BlockPos spot) {
+    public static @Nullable Counterpart spawn(ServerLevel level, UUID owner, CounterpartData.Record r, BlockPos spot) {
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot.getX(), spot.getZ());
         var c = CounterpartRegistry.COUNTERPART.get().create(level);
         if (c == null) return null;
