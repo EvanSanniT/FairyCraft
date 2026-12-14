@@ -35,6 +35,9 @@ public final class ItemKits {
         if (item == null) return List.of();
         return catalog.moves().values().stream()
                 .filter(m -> belongsTo(m, item.id()))
+                .filter(m -> item.weapon() == null || !m.id().equals(item.weapon().art()))
+                .filter(m -> item.weapon() == null || !m.id().equals(item.weapon().signature())
+                        || item.rarity() == ArsenalEntry.Rarity.LEGENDARY)
                 .sorted(java.util.Comparator.comparingInt(MoveDef::slot).thenComparing(MoveDef::id))
                 .toList();
     }
@@ -42,7 +45,7 @@ public final class ItemKits {
     /** The items on this mage's shelf that carry spells, in shelf order: what the swap key cycles through. */
     public static List<ArsenalEntry> items(KitCatalog catalog, MagicData d) {
         var out = new ArrayList<ArsenalEntry>();
-        for (var e : ArsenalRules.shelf(catalog, d)) if (!spells(catalog, e).isEmpty()) out.add(e);
+        for (var e : ArsenalRules.shelf(catalog, d)) if (e.weapon() != null || !spells(catalog, e).isEmpty()) out.add(e);
         return out;
     }
 

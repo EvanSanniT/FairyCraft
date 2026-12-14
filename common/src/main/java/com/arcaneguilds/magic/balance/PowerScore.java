@@ -48,7 +48,7 @@ public final class PowerScore {
     private static final double TRANSFORM_SCALE = 15;
 
     public enum Kind {
-        ATTACK, DEFENSE, TRANSFORM;
+        ATTACK, DEFENSE, TRANSFORM, WEAPON;
 
         public String key() {
             return name().toLowerCase(Locale.ROOT);
@@ -66,6 +66,11 @@ public final class PowerScore {
             return Kind.DEFENSE;
         }
         return Kind.ATTACK;
+    }
+
+    public static double weaponScore(com.arcaneguilds.magic.kit.WeaponTuning.Attack attack, double rarity) {
+        double hitsPerSecond = 20.0 / attack.cooldown();
+        return attack.damage() * rarity * hitsPerSecond * (1 + attack.reach() / 40) / Math.max(1, attack.mana());
     }
 
     public static double score(MoveDef move) {
@@ -90,7 +95,7 @@ public final class PowerScore {
         double windup = 1 + Math.max(move.windupTicks(), 0) / 40.0;
         double utility = utility(move);
         double value = switch (kind(move)) {
-            case ATTACK -> attackValue(move);
+            case ATTACK, WEAPON -> attackValue(move);
             case DEFENSE -> protect(move) * PROTECT_SCALE;
             case TRANSFORM -> transformValue(move, moves) * TRANSFORM_SCALE;
         };

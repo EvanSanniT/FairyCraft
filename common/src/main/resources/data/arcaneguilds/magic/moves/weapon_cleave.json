@@ -1,0 +1,31 @@
+{
+  "title": "Cleave",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 0,
+  "role": "aoe",
+  "shape": "cone",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 15,
+  "cooldown_ticks": 120,
+  "damage": 13,
+  "range": 3,
+  "radius": 0,
+  "max_targets": 5,
+  "behavior": {
+    "type": "arcaneguilds:cone",
+    "item": true,
+    "form_only": true,
+    "weapon_art": true,
+    "half_angle_deg": 90,
+    "duration_ticks": 10
+  },
+  "fx": {
+    "preset": "arcaneguilds:weapon_cleave",
+    "seal": "sword_magic"
+  },
+  "element": "physical",
+  "damage_type": "physical"
+}

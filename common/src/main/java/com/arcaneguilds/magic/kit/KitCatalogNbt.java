@@ -115,6 +115,13 @@ public final class KitCatalogNbt {
                 at.put("full_moves", writeStrings(a.fullMoves()));
                 at.putString("source_mob", a.sourceMob());
                 at.putString("icon", a.icon());
+                if (a.weapon() != null) {
+                    var weapon = new CompoundTag();
+                    weapon.putString("kind", a.weapon().kind().id());
+                    weapon.putString("art", a.weapon().art());
+                    weapon.putString("signature", a.weapon().signature());
+                    at.put("weapon", weapon);
+                }
                 ars.add(at);
             }
             st.put("arsenal", ars);
@@ -264,10 +271,20 @@ public final class KitCatalogNbt {
             } catch (IllegalArgumentException e) {
                 r = ArsenalEntry.Rarity.COMMON;
             }
+            var w = at.getCompound("weapon");
+            ArsenalEntry.Weapon weapon = null;
+            if (w.contains("kind")) {
+                try {
+                    weapon = new ArsenalEntry.Weapon(ArsenalEntry.Kind.parse(w.getString("kind")),
+                            w.getString("art"), w.getString("signature"));
+                } catch (IllegalArgumentException ignored) {
+                    // An unknown kind cannot be drawn as a weapon by this client.
+                }
+            }
             out.add(new ArsenalEntry(at.getString("id"), at.getString("title"), r, at.getString("source"),
                     at.getString("form"), readStrings(at.getList("moves", Tag.TAG_STRING)), at.getString("full_form"),
                     readStrings(at.getList("full_moves", Tag.TAG_STRING)), at.getString("source_mob"),
-                    at.getString("icon")));
+                    at.getString("icon"), weapon));
         }
         return out;
     }

@@ -620,5 +620,18 @@
   "lost.arcaneguilds.move.poison_dragons_scale.desc": "Sends a lane of poisonous scales through foes.",
   "move.arcaneguilds.poison_mist": "Poison Mist",
   "lost.arcaneguilds.move.poison_mist": "Poison Mist",
-  "lost.arcaneguilds.move.poison_mist.desc": "An outward burst of poison slows foes for 3 seconds."
+  "lost.arcaneguilds.move.poison_mist.desc": "An outward burst of poison slows foes for 3 seconds.",
+  "weapon.arcaneguilds.level": "Weapon Lv %s",
+  "weapon.arcaneguilds.requip_strike": "Requip Strike",
+  "weapon.arcaneguilds.ammo": "Round: %s",
+  "weapon.arcaneguilds.ammo.none": "Plain",
+  "weapon.arcaneguilds.ammo.fire": "Fire",
+  "weapon.arcaneguilds.ammo.ice": "Ice",
+  "weapon.arcaneguilds.ammo.lightning": "Lightning",
+  "move.arcaneguilds.weapon_dash_slash": "Dash-Slash",
+  "move.arcaneguilds.weapon_lunge": "Lunge",
+  "move.arcaneguilds.weapon_cleave": "Cleave",
+  "move.arcaneguilds.weapon_slam": "Slam",
+  "move.arcaneguilds.weapon_fan_shot": "Fan Shot",
+  "move.arcaneguilds.weapon_charged_shot": "Charged Shot"
 }

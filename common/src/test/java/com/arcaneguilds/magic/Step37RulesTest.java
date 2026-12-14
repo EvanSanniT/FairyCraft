@@ -65,7 +65,7 @@ class Step37RulesTest {
 
         d.setLost(d.lost().withPowerUp("arcaneguilds:dragon_force", 12345L));
         var newTag = (CompoundTag) MagicData.CODEC.encodeStart(NbtOps.INSTANCE, d).getOrThrow();
-        assertEquals(10, newTag.getInt("ledger_schema"));
+        assertEquals(11, newTag.getInt("ledger_schema"));
         assertFalse(newTag.getCompound("lost").contains("active"));
         var roundTrip = MagicData.CODEC.parse(NbtOps.INSTANCE, newTag).getOrThrow();
         assertEquals(d.lost(), roundTrip.lost());

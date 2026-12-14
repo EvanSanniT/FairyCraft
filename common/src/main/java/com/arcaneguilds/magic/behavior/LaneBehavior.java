@@ -40,7 +40,8 @@ public final class LaneBehavior implements SpellBehavior {
                     break;
                 to = from.add(step);
             }
-            p.teleportTo(to.x, to.y, to.z);
+            if (b.flag("weapon_art", false)) ctx.dashCaster(flat, ctx.range());
+            else p.teleportTo(to.x, to.y, to.z);
             Vec3 hand = p.getEyePosition().add(0, -0.45, 0);
             double overshoot = b.num("overshoot", 2.2);
             int blitzTicks = b.integer("blitz_ticks", 4);
