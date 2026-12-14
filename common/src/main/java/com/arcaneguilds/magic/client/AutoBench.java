@@ -824,6 +824,8 @@ final class AutoBench {
             case 52 -> {
                 if (++journeyWait < 120) return;
                 var lvl = mc.getSingleplayerServer().getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+                // Placing the course is one big server task; give it time on a slow machine.
+                if (!lvl.getBlockState(parkourStart).is(com.arcaneguilds.world.edolas.parkour.ParkourRegistry.START.get()) && journeyWait < 1200) return;
                 boolean built = parkourStart.getY() > lvl.getSeaLevel() - 8
                         && lvl.getBlockState(parkourStart).is(com.arcaneguilds.world.edolas.parkour.ParkourRegistry.START.get());
                 journeyShot(mc, "13-parkour-course", built, "the Capital Parkour placeholder stands at " + parkourStart.toShortString());
@@ -928,8 +930,12 @@ final class AutoBench {
                 srv.execute(() -> {
                     com.arcaneguilds.world.edolas.wanted.Wanted.setStars(sp, 0);
                     var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
-                    for (var e : lvl.getEntitiesOfClass(com.arcaneguilds.world.edolas.wanted.RoyalSoldier.class, sp.getBoundingBox().inflate(32),
-                            e -> e.getTags().contains("arcaneguilds.bench_patrol"))) e.discard();
+                    // The posed patrol, and any real one the four stars called up, so nothing knocks the player about.
+                    for (var e : lvl.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, sp.getBoundingBox().inflate(96),
+                            e -> e.getTags().contains("arcaneguilds.bench_patrol") || e instanceof com.arcaneguilds.world.edolas.wanted.RoyalSoldier
+                                    || e.getType() == com.arcaneguilds.world.edolas.wanted.WantedRegistry.FAIRY_HUNTER.get())) e.discard();
+                    sp.setHealth(sp.getMaxHealth());
+                    sp.fallDistance = 0;
                 });
                 server(mc, "gamemode creative @a");
                 journeyStep = 58;

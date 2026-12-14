@@ -458,10 +458,22 @@ def main():
     if problems:
         print("\n".join(problems))
         raise SystemExit(f"{len(problems)} problem(s) with the course")
+    # Air is written only near the route (and over the plaza), so trees there are cleared out of every jump line
+    # without the template carrying half a million air blocks (placing that stalls a server for seconds).
+    near = set()
+    for (_, x0, z0, x1, z1, y) in route:
+        for x in range(x0 - 3, x1 + 4):
+            for z in range(z0 - 3, z1 + 4):
+                near.add((x, z))
+    for x in range(PLAZA[0] - 2, PLAZA[2] + 3):
+        for z in range(PLAZA[1] - 2, PLAZA[3] + 3):
+            near.add((x, z))
     palette, index, blocks = [], {}, []
     for y in range(SY):
         for z in range(SZ):
             for x in range(SX):
+                if (x, y, z) not in grid and ((x, z) not in near or y == 0):
+                    continue
                 state = grid.get((x, y, z), ("minecraft:air", ()))
                 if state not in index:
                     index[state] = len(palette)

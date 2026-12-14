@@ -320,6 +320,11 @@ def build():
         put(x, GROUND + 1, 25, "minecraft:barrel", facing="north", open=False) if x % 3 else put(x, GROUND + 1, 25, "minecraft:bookshelf")
         put(x, GROUND + 2, 25, "minecraft:spruce_slab", type="bottom", waterlogged=False)
     put(9, GROUND + 2, 22, "minecraft:brewing_stand", has_bottle_0=True, has_bottle_1=False, has_bottle_2=True)
+    # The Guild Tap: a station in the counter (see Stations.java), with a sign on the beam above.
+    put(11, GROUND, 22, "arcaneguilds:edolas_station", kind="guild_tap")
+    put(11, GROUND + 1, 22, "minecraft:air")
+    put(11, GROUND + 2, 22, "minecraft:spruce_planks")
+    sign(11, GROUND + 2, 21, "north", ["Guild Tap", "A free mug", "every day"])
     put(23, GROUND + 2, 22, "minecraft:white_candle", candles=2, lit=True, waterlogged=False)
     put(11, GROUND + 3, 25, "minecraft:flower_pot")
     # Tables (a fence and a pressure plate) with stair chairs and candles.

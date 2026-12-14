@@ -34,6 +34,20 @@ class Build:
 
     def __init__(self):
         self.grid = {}
+        self.nbt = {}
+
+    def station(self, x, y, z, kind):
+        """A building's service station (see Stations.java): looks like furniture, gives each player something."""
+        self.put(x, y, z, f"{NS}:edolas_station", kind=kind)
+
+    def sign(self, x, y, z, facing, lines, wood="spruce"):
+        """A glowing wall sign; ``facing`` is the way its text faces (it hangs on the block behind)."""
+        self.put(x, y, z, f"{wood}_wall_sign", facing=facing, waterlogged=False)
+        msgs = [json.dumps({"text": t}) for t in (lines + ["", "", "", ""])[:4]]
+        self.nbt[(x, y, z)] = {"id": "minecraft:sign",
+                               "front_text": {"messages": msgs, "color": "yellow", "has_glowing_text": nbtlib.Byte(1)},
+                               "back_text": {"messages": [json.dumps({"text": ""})] * 4, "color": "black", "has_glowing_text": nbtlib.Byte(0)},
+                               "is_waxed": nbtlib.Byte(1)}
 
     def put(self, x, y, z, name, **props):
         if name is None:
@@ -78,6 +92,7 @@ class Build:
         dx, dz = half - cx, half - cz
         if dx or dz:
             self.grid = {(x + dx, y, z + dz): v for (x, y, z), v in self.grid.items()}
+            self.nbt = {(x + dx, y, z + dz): v for (x, y, z), v in self.nbt.items()}
         self.forced = 2 * half + 1
         return dx, dz
 
@@ -95,7 +110,10 @@ class Build:
                 if state[1]:
                     entry["Properties"] = {k: v for k, v in state[1]}
                 palette.append(entry)
-            blocks.append({"pos": [nbtlib.Int(x), nbtlib.Int(y), nbtlib.Int(z)], "state": nbtlib.Int(index[state])})
+            blk = {"pos": [nbtlib.Int(x), nbtlib.Int(y), nbtlib.Int(z)], "state": nbtlib.Int(index[state])}
+            if (x, y, z) in self.nbt:
+                blk["nbt"] = self.nbt[(x, y, z)]
+            blocks.append(blk)
         root = {"DataVersion": nbtlib.Int(nbtlib.DATA_VERSION), "size": [nbtlib.Int(sx), nbtlib.Int(sy), nbtlib.Int(sz)],
                 "palette": palette, "blocks": blocks, "entities": []}
         out = DATA / f"structure/edolas/{name}.nbt"
@@ -309,6 +327,12 @@ def palace():
             hedge(b, C + 3, GROUND + 1, z, flowering=z % 4 == 2)
     for s in (-1, 1):
         fountain(b, C + s * 9, GROUND + 1, 9, r=3)
+        # The wishing station sits on the fountain's near rim, a sign on the hedge side.
+        b.station(C + s * 5, GROUND + 1, 9, "royal_fountain")
+        b.put(C + s * 5, GROUND, 9, "polished_diorite")
+        b.put(C + s * 5, GROUND + 2, 9, "quartz_pillar", axis="y")
+        b.sign(C + s * 5, GROUND + 2, 8, "north", ["Wishing Fountain", "Toss a shard,", "make a wish", "(once a day)"], wood="birch")
+        b.put(C + s * 5, GROUND + 1, 8, None) if False else None
 
     # ---- the keep: a round hall with pilasters, arched windows, a balcony, a drum, a ribbed dome and a cupola ----
     R = 9
@@ -441,7 +465,9 @@ def palace():
     # Throne: on a stepped dais at the back (south) of the keep, under a gold canopy.
     b.fill(C - 3, GROUND + 1, C + 4, C + 3, GROUND + 1, C + 7, "purpur_block")
     b.fill(C - 2, GROUND + 1, C + 4, C + 2, GROUND + 1, C + 4, "purpur_stairs", facing="south", half="bottom", shape="straight", waterlogged=False)
-    b.put(C, GROUND + 2, C + 6, "gold_block")
+    b.station(C, GROUND + 2, C + 6, "royal_throne")  # the throne seat itself
+    b.sign(C - 3, GROUND + 3, C + 5, "north", ["Queen's Audience", "A royal gift", "once a week"], wood="birch")
+    b.put(C - 3, GROUND + 3, C + 6, "quartz_bricks")
     b.put(C - 1, GROUND + 2, C + 6, "quartz_stairs", facing="east", half="bottom", shape="straight", waterlogged=False)
     b.put(C + 1, GROUND + 2, C + 6, "quartz_stairs", facing="west", half="bottom", shape="straight", waterlogged=False)
     b.put(C, GROUND + 3, C + 7, "gold_block")
@@ -466,19 +492,23 @@ def palace():
     for x in (C - 3, C + 3):
         for y in range(GROUND + 1, GROUND + 4):
             b.put(x, y, C + 8, "bookshelf")
-    b.put(C - 2, GROUND + 1, C + 8, "chiseled_bookshelf", facing="north", **{f"slot_{i}_occupied": i % 2 == 0 for i in range(6)})
+    b.station(C - 2, GROUND + 1, C + 8, "palace_archive")
+    b.sign(C - 2, GROUND + 2, C + 7, "north", ["Sealed Shelf", "A chronicle", "to keep"], wood="birch")
     b.put(C + 2, GROUND + 1, C + 8, "chiseled_bookshelf", facing="north", **{f"slot_{i}_occupied": i % 3 == 0 for i in range(6)})
     b.put(AR[0], AR[1], AR[2], "lectern", facing="north", has_book=False, powered=False)
     b.put(C - 2, GROUND + 3, C + 8, "lantern", hanging=False, waterlogged=False)
     b.put(C + 2, GROUND + 3, C + 8, "candle", candles=3, lit=True, waterlogged=False) if False else b.put(C + 2, GROUND + 2, C + 8, "white_candle", candles=3, lit=True, waterlogged=False)
 
     # ---- four towers round the keep, each with a walk, pilasters and an ear roof; doors face the keep ----
-    for (tx, tz, tile) in ((C - 15, C - 10, "pink_terracotta"), (C + 15, C - 10, "yellow_terracotta"),
-                           (C - 15, C + 11, "yellow_terracotta"), (C + 15, C + 11, "pink_terracotta")):
+    for ti, (tx, tz, tile) in enumerate(((C - 15, C - 10, "pink_terracotta"), (C + 15, C - 10, "yellow_terracotta"),
+                           (C - 15, C + 11, "yellow_terracotta"), (C + 15, C + 11, "pink_terracotta"))):
         b.disc(tx, GROUND, tz, 4.2, "polished_diorite")
         b.disc(tx, GROUND, tz, 3, "smooth_quartz")
         round_tower(b, tx, tz, GROUND + 1, GROUND + 14, 3.6, "quartz_bricks", "pink_terracotta", tile)
         b.put(tx, GROUND + 1, tz, "sea_lantern")
+        if ti == 0:
+            # The lookout's table, just inside the door.
+            b.station(tx + 1, GROUND + 1, tz - 1, "tower_lookout")
         # The door toward the keep, with a little porch roof.
         dx, dz = (1 if tx < C else -1), 0
         door_x = round(tx + dx * 3.6)
@@ -605,6 +635,7 @@ def house(n, wall, band, roof, trim, accent):
         b.put(x, G + 3, C - 5, "spruce_slab", type="top", waterlogged=False)
         b.put(x, G + 3, C - 6, "spruce_stairs", facing="south", half="bottom", shape="straight", waterlogged=False)
     b.put(C, G + 1, C - 5, f"{accent}_carpet")
+    b.sign(C - 1, G + 2, C - 5, "north", ["Exceed Kitchen", "Fish and pie,", "fresh daily", "(oven inside)"], wood="spruce") if False else None
     for x in (C - 2, C + 2):
         b.put(x, G + 1, C - 5, "spruce_fence")
         b.put(x, G + 2, C - 5, "spruce_fence")
@@ -618,7 +649,7 @@ def house(n, wall, band, roof, trim, accent):
     b.put(C - 2, G + 2, C + 1, "spruce_pressure_plate", powered=False)
     b.put(C - 3, G + 1, C + 1, "spruce_stairs", facing="east", half="bottom", shape="straight", waterlogged=False)
     b.put(C - 2, G + 1, C + 2, "spruce_stairs", facing="north", half="bottom", shape="straight", waterlogged=False)
-    b.put(C + 3, G + 1, C - 1, "smoker", facing="west", lit=False)
+    b.station(C + 3, G + 1, C - 1, "exceed_oven")
     b.put(C + 3, G + 1, C, "barrel", facing="up", open=False)
     b.put(C - 3, G + 1, C - 1, "bookshelf")
     b.put(C - 3, G + 2, C - 1, "potted_fern")
@@ -712,7 +743,10 @@ def crystal():
                 b.put(x, y, z, "chain", axis="y", waterlogged=False)
             b.put(x, 9, z, "lantern", hanging=True, waterlogged=False)
     # A winch and a lacrima cart at the foot of the rig.
-    b.put(C - 2, 1, C + 9, "grindstone", face="floor", facing="east")
+    b.station(C - 2, 1, C + 9, "mining_winch")
+    b.put(C - 3, 1, C + 9, "dark_oak_fence")
+    b.put(C - 3, 2, C + 9, "dark_oak_fence")
+    b.sign(C - 3, 2, C + 10, "south", ["Mining Winch", "Crank for", "lacrima shards", "(once a day)"], wood="dark_oak")
     b.put(C - 1, 1, C + 9, "barrel", facing="up", open=False)
     b.put(C, 1, C + 9, "barrel", facing="up", open=False)
     b.put(C + 1, 1, C + 9, "rail", shape="east_west", waterlogged=False)
@@ -879,6 +913,26 @@ def farm():
                 for dy in (3, 4):
                     if abs(dx) + abs(dz) <= (3 if dy == 3 else 1) and (dx, dz, dy) != (0, 0, 3) and 0 <= ox + dx < W and 0 <= oz + dz < D:
                         b.put(ox + dx, G + dy, oz + dz, "oak_leaves", persistent=True, distance=1, waterlogged=False)
+    # The farm stall by the path: a counter under an awning, a sign.
+    sx0, sz0 = 11, 14
+    b.station(sx0, G + 1, sz0, "farm_stall")
+    b.put(sx0 + 1, G + 1, sz0, "barrel", facing="up", open=False)
+    b.put(sx0 - 1, G + 1, sz0, "barrel", facing="up", open=False)
+    for x in (sx0 - 1, sx0 + 1):
+        for z in (sz0, sz0 + 1):
+            pass
+    for x in (sx0 - 2, sx0 + 2):
+        for y in (G + 1, G + 2, G + 3):
+            b.put(x, y, sz0, "oak_fence")
+    for x in range(sx0 - 2, sx0 + 3):
+        b.put(x, G + 4, sz0, "red_wool" if x % 2 else "white_wool")
+        b.put(x, G + 4, sz0 - 1, "oak_slab", type="top", waterlogged=False)
+    b.put(sx0, G + 1, sz0 + 1, "oak_planks")
+    b.put(sx0, G + 2, sz0 + 1, "oak_planks")
+    b.sign(sx0, G + 2, sz0 - 1 + 2, "south", [], wood="oak") if False else None
+    b.sign(sx0, G + 3, sz0 - 1, "north", ["Farm Stall", "Take what", "you need", "(once a day)"], wood="oak") if False else None
+    b.put(sx0, G + 3, sz0, "oak_planks")
+    b.sign(sx0, G + 3, sz0 - 1, "north", ["Farm Stall", "Take what", "you need", "(once a day)"], wood="oak")
     # Lamp posts along the path.
     for (lx, lz) in ((door_x + 1, 11), (FX0 - 3, 13)):
         lamp_post(b, lx, G + 1, lz, post="oak_fence", height=2)

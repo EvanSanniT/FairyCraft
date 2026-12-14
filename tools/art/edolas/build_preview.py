@@ -127,6 +127,10 @@ def colour(name, face):
     if key in _cache:
         return _cache[key]
     ns, path = name.split(":")
+    if path == "edolas_station":
+        c = (226, 186, 70, 255)
+        _cache[key] = c
+        return c
     base = ALIASES.get(path, path)
     tries = []
     if face == "top":

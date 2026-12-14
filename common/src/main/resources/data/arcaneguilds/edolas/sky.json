@@ -92,15 +92,15 @@
   "crystal": {
     "template": "arcaneguilds:edolas/lacrima_crystal",
     "size": [
-      19,
+      21,
       36,
-      19
+      21
     ],
     "ground_level": 1,
     "centre": [
-      9,
+      10,
       2,
-      9
+      10
     ]
   },
   "farm": {

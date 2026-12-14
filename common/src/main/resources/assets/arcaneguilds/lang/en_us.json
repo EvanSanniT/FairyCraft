@@ -496,5 +496,6 @@
   "item.arcaneguilds.kingslayer_greaves": "Kingslayer Greaves",
   "item.arcaneguilds.kingslayer_sabatons": "Kingslayer Sabatons",
   "entity.arcaneguilds.boss_mark": "Captain's Strike",
-  "item.arcaneguilds.mirror_charm": "Mirror Charm"
+  "item.arcaneguilds.mirror_charm": "Mirror Charm",
+  "block.arcaneguilds.edolas_station": "Edolas Service Station"
 }
