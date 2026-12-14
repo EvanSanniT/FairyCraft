@@ -1646,9 +1646,15 @@ DISPLAY = {
 }
 
 
+# A rifle is aimed along the arm, not held up like a blade: turn its third-person pose a quarter turn.
+RIFLE_DISPLAY = dict(DISPLAY, thirdperson_righthand={"rotation": [0, -90, -35], "translation": [0, 3, 1], "scale": [0.85, 0.85, 0.85]},
+                     thirdperson_lefthand={"rotation": [0, 90, 35], "translation": [0, 3, 1], "scale": [0.85, 0.85, 0.85]})
+
+
 def weapon_model(item, elements):
     return {"gui_light": "front", "textures": {"0": f"{NS}:item/edolas_weapon_parts", "particle": f"{NS}:item/{item}"},
-            "elements": [element(*e) for e in elements], "display": DISPLAY}
+            "elements": [element(*e) for e in elements],
+            "display": RIFLE_DISPLAY if item == "royal_rifle" else DISPLAY}
 
 
 EGGS = ["royal_lancer", "royal_rifleman", "legion", "exceed_citizen", "lacrima_mite", "skyfin_ray", "drained_husk"]
