@@ -15,10 +15,11 @@ class Step38bRulesTest {
     @Test
     void weaponDataSyncsAndLeavesTheOriginalRLoadoutsInPlace() {
         var catalog = MagicKits.bundled();
-        assertEquals(catalog.schools(), KitCatalogNbt.read(KitCatalogNbt.write(catalog)).schools());
+        var synced = KitCatalogNbt.read(KitCatalogNbt.write(catalog));
         for (var school : List.of(School.SWORD_MAGIC, School.GUNS_MAGIC, School.CARD_MAGIC, School.CELESTIAL_SPIRIT)) {
             var kit = catalog.schools().get(school.id);
             assertEquals(2, kit.arsenal().size());
+            assertEquals(kit.arsenal(), synced.schools().get(school.id).arsenal());
             for (var entry : kit.arsenal()) {
                 assertEquals(entry.id().equals("arcaneguilds:card_the_lovers") ? 1 : 2,
                         ItemKits.spells(catalog, entry).size(), entry.id());

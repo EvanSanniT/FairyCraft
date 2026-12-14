@@ -239,7 +239,13 @@ public final class WeaponArts {
             if (time < mark.due()) continue;
             it.remove();
             if (Casting.enemy(owner, target)) {
-                target.hurt(owner.damageSources().indirectMagic(owner, owner), mark.damage());
+                int recovery = target.invulnerableTime;
+                target.invulnerableTime = 0;
+                try {
+                    target.hurt(owner.damageSources().indirectMagic(owner, owner), mark.damage());
+                } finally {
+                    target.invulnerableTime = recovery;
+                }
                 var at = target.getBoundingBox().getCenter();
                 effect(owner, mark.entry(), "weapon_pop", at, at, "none");
             }
