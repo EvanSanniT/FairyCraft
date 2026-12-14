@@ -129,6 +129,7 @@ public final class WeaponArts {
     }
 
     static void swapped(ServerPlayer p, ArsenalEntry previous, ArsenalEntry next) {
+        drawEffect(p, drawn(p));
         var state = STATES.get(p);
         if (state == null) return;
         var tuning = MagicKits.weapons();
@@ -217,12 +218,19 @@ public final class WeaponArts {
         if (atLeast(entry, Rarity.RARE) && damage > 0 && target.isAlive() && !MARKS.containsKey(target)) {
             var tuning = MagicKits.weapons();
             MARKS.put(target, new Mark(p, entry, p.level(), now(p) + tuning.markTicks(), damage * (float) tuning.markDamage()));
-            effect(p, entry, "weapon_mark", at, at, element);
+            var tag = packet(p, entry, "weapon_mark", at, at, element);
+            tag.putInt("victim", target.getId());
+            tag.putInt("ticks", tuning.markTicks());
+            send(p, tag, at, at);
         }
     }
 
     static void tick(MinecraftServer server) {
         long time = server.overworld().getGameTime();
+        if (time % 40 == 0) for (var p : server.getPlayerList().getPlayers()) {
+            var entry = drawn(p);
+            if (entry != null) drawEffect(p, entry);
+        }
         var it = MARKS.entrySet().iterator();
         while (it.hasNext()) {
             var row = it.next();
@@ -253,6 +261,7 @@ public final class WeaponArts {
     }
 
     static void clear(ServerPlayer p) {
+        if (drawn(p) != null && !p.isRemoved()) drawEffect(p, null);
         STATES.remove(p);
     }
 
@@ -267,15 +276,37 @@ public final class WeaponArts {
 
     private static boolean atLeast(ArsenalEntry entry, Rarity rarity) { return entry.rarity().ordinal() >= rarity.ordinal(); }
 
+    static void artEffect(ServerPlayer p, MoveDef move) {
+        var entry = drawn(p);
+        if (entry == null || !move.equals(art(entry))) return;
+        Vec3 eye = p.getEyePosition();
+        effect(p, entry, "weapon_art_fx", eye, eye.add(p.getLookAngle()), move.element());
+    }
+
+    private static void drawEffect(ServerPlayer p, ArsenalEntry entry) {
+        var at = p.position();
+        effect(p, entry, entry == null ? "weapon_sheathe" : "weapon_draw", at, at, "none");
+    }
+
     static void effect(ServerPlayer p, ArsenalEntry entry, String phase, Vec3 a, Vec3 b, String element) {
+        send(p, packet(p, entry, phase, a, b, element), a, b);
+    }
+
+    private static CompoundTag packet(ServerPlayer p, ArsenalEntry entry, String phase, Vec3 a, Vec3 b, String element) {
         var tag = new CompoundTag();
         tag.putString("phase", phase);
         tag.putInt("owner", p.getId());
-        tag.putString("kind", entry.weapon().kind().id());
-        tag.putInt("tint", entry.rarity().color);
+        if (entry != null) {
+            tag.putString("kind", entry.weapon().kind().id());
+            tag.putInt("tint", entry.rarity().color);
+        }
         tag.putString("element", element);
         tag.putDouble("x", a.x); tag.putDouble("y", a.y); tag.putDouble("z", a.z);
         tag.putDouble("u", b.x); tag.putDouble("v", b.y); tag.putDouble("w", b.z);
+        return tag;
+    }
+
+    private static void send(ServerPlayer p, CompoundTag tag, Vec3 a, Vec3 b) {
         for (var viewer : p.serverLevel().players())
             if (viewer.distanceToSqr(a) <= 64 * 64 || viewer.distanceToSqr(b) <= 64 * 64)
                 ModNetwork.sendEffect(viewer, tag);

@@ -2031,6 +2031,8 @@ public final class Casting {
             if (s.struggling) continue;
             boolean done = step.killedInClash || s.damage <= 0;
             if (!done) {
+                if (s.weaponRound != null)
+                    WeaponArts.effect(s.owner, s.weaponRound.entry(), "weapon_trace", step.oldPos, step.end, s.move.element());
                 if (s.perTickFx) fx(s.owner, s.move, "strike", step.oldPos, step.end, 4, 1);
                 var contacts = targets(s.owner, step.oldPos, step.end, s.width);
                 if (s.target != null) contacts.removeIf(e -> e != s.target);

@@ -265,6 +265,15 @@ final class AutoBench {
             LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("powerups-dual"));
             LedgerEffects.resetFormCost();
         }));
+        jobs.add(new Job("weapons", "weapons", () -> {
+            LookScenes.resetWeaponCost();
+            LookBench.show(LookScenes.Scene.WEAPONS, root.resolve("weapons"));
+        }));
+        jobs.add(new Job("weapons-low", "weapons", () -> {
+            LedgerEffects.setLow(true);
+            LookScenes.resetWeaponCost();
+            LookBench.show(LookScenes.Scene.WEAPONS, root.resolve("weapons-low"));
+        }));
         // L7 forms on two stand-ins facing the camera, then from the side.
         jobs.add(new Job("forms", "forms", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms"))));
         jobs.add(new Job("forms-side", "forms-side", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms-side"))));
@@ -428,7 +437,9 @@ final class AutoBench {
                 LookBench.reset();
             } else log("finished " + job.name);
             if (job.name.equals("moves-wave2-low") || job.name.equals("moves-devil-god-low")
-                    || job.name.equals("moves-other-lost-low") || job.name.equals("powerups-low")) LedgerEffects.setLow(false);
+                    || job.name.equals("moves-other-lost-low") || job.name.equals("powerups-low")
+                    || job.name.equals("weapons-low")) LedgerEffects.setLow(false);
+            if (job.name.startsWith("weapons")) log(job.name + " meshcost " + LookScenes.weaponCost());
             if (job.name.startsWith("powerups")) log(job.name + " formcost " + LedgerEffects.formCostReport());
             if (job.name.equals("forms-crowd")) {
                 String report = LedgerEffects.formCostReport() + " peakLive=" + LookScenes.formPeakLive
@@ -874,6 +885,7 @@ final class AutoBench {
                     // Over the Soul Extinctor caster's shoulder, so the HUD frame shows the scene too.
                     case "hudcam" -> tp(o.add(-1.9, 0, -1.4), o.add(-0.6, 1.5, 8));
                     case "powerups" -> tp(o.add(0, 1.1, -10.4), o.add(0, 1.1, 1.5));
+                    case "weapons" -> tp(o.add(0, 1.05, -5.5), o.add(0, 1.10, 1.5));
                     case "powerups-dual" -> tp(o.add(0, .95, -3.6), o.add(0, 1.1, 1.5));
                     case "powerup-close-0", "powerup-close-1", "powerup-close-2", "powerup-close-3", "powerup-close-4" -> {
                         double x = LookScenes.POWER_SPACING * (3.5 - (preset.charAt(preset.length() - 1) - '0'));

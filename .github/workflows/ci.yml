@@ -255,8 +255,23 @@ jobs:
               echo "=====END $name====="
             done
           done
+      - name: Weapon Arts day, night and reduced-motion screenshots
+        if: ${{ github.ref_name == 'magic/step-3.8b-weapon-arts' || github.head_ref == 'magic/step-3.8b-weapon-arts' }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          for dir in weapons weapons-low; do
+            test "$(find "$dir" -name '*.png' | wc -l)" -eq 10
+            for beat in day-release night-impact; do
+              name="$dir-$beat"
+              convert "$dir/weapons-$beat.png" -resize 1100x -quality 85 "$RUNNER_TEMP/$name.jpg"
+              echo "=====FCIMG $name====="
+              base64 -w0 "$RUNNER_TEMP/$name.jpg"
+              echo
+              echo "=====END $name====="
+            done
+          done
       - name: Contact sheets in the log (for agents that cannot download artifacts)
-        if: ${{ always() && !(github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2' || github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers' || github.ref_name == 'magic/step-3.6-other-lost-magic' || github.head_ref == 'magic/step-3.6-other-lost-magic' || github.ref_name == 'magic/step-3.7-power-ups' || github.head_ref == 'magic/step-3.7-power-ups' || github.ref_name == 'magic/step-3.7-polish' || github.head_ref == 'magic/step-3.7-polish' || github.ref_name == 'magic/step-3.7-polish-2' || github.head_ref == 'magic/step-3.7-polish-2' || github.ref_name == 'magic/step-3.7-polish-3' || github.head_ref == 'magic/step-3.7-polish-3' || github.ref_name == 'magic/step-3.8-dual-modes' || github.head_ref == 'magic/step-3.8-dual-modes' || github.ref_name == 'magic/step-3.8-polish' || github.head_ref == 'magic/step-3.8-polish'  || github.ref_name == 'magic/powerup-roar-puffs' || github.head_ref == 'magic/powerup-roar-puffs') }}
+        if: ${{ always() && !(github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2' || github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers' || github.ref_name == 'magic/step-3.6-other-lost-magic' || github.head_ref == 'magic/step-3.6-other-lost-magic' || github.ref_name == 'magic/step-3.7-power-ups' || github.head_ref == 'magic/step-3.7-power-ups' || github.ref_name == 'magic/step-3.7-polish' || github.head_ref == 'magic/step-3.7-polish' || github.ref_name == 'magic/step-3.7-polish-2' || github.head_ref == 'magic/step-3.7-polish-2' || github.ref_name == 'magic/step-3.7-polish-3' || github.head_ref == 'magic/step-3.7-polish-3' || github.ref_name == 'magic/step-3.8-dual-modes' || github.head_ref == 'magic/step-3.8-dual-modes' || github.ref_name == 'magic/step-3.8-polish' || github.head_ref == 'magic/step-3.8-polish'  || github.ref_name == 'magic/powerup-roar-puffs' || github.head_ref == 'magic/powerup-roar-puffs' || github.ref_name == 'magic/step-3.8b-weapon-arts' || github.head_ref == 'magic/step-3.8b-weapon-arts') }}
         run: |
           cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto 2>/dev/null || exit 0
           sheet() { # name, files...

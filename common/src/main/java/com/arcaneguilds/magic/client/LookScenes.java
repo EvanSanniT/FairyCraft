@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic.client;
 
+import com.arcaneguilds.magic.client.fx.Step38bShapes;
 import com.arcaneguilds.magic.client.fx.FxCanvas;
 import com.arcaneguilds.magic.client.fx.FxMesh;
 import com.arcaneguilds.magic.client.fx.FxModels;
@@ -51,6 +52,7 @@ final class LookScenes {
          */
         FORMS,
         POWERUPS,
+        WEAPONS,
         /**
          * Step 2.3 overhead rank seals & prestige numerals: two mages at different ranks/prestige
          * captured in daylight and at night.
@@ -108,6 +110,7 @@ final class LookScenes {
         if (scene == Scene.HERO) hero(origin);
         if (scene == Scene.FORMS) forms(origin);
         if (scene == Scene.POWERUPS) powerUps(origin);
+        if (scene == Scene.WEAPONS) weaponStandIns(origin);
         if (scene == Scene.RANKS) ranks(origin);
         if (scene == Scene.TRAVEL) travel(origin);
         if (scene == Scene.TEACHERS || scene == Scene.DRAGONS) teachers(scene, origin);
@@ -545,6 +548,65 @@ final class LookScenes {
         LookBench.redrawAfter(8);
     }
 
+    private static final com.arcaneguilds.magic.kit.ArsenalEntry.Kind[] WEAPON_KINDS =
+            com.arcaneguilds.magic.kit.ArsenalEntry.Kind.values();
+    private static final com.arcaneguilds.magic.kit.ArsenalEntry.Rarity[] WEAPON_RARITIES =
+            com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.values();
+    private static long weaponNanos, weaponFrames;
+
+    static void resetWeaponCost() { weaponNanos = weaponFrames = 0; }
+
+    static String weaponCost() {
+        return String.format(java.util.Locale.ROOT, "frames=%d avgWeaponMs=%.3f", weaponFrames,
+                weaponNanos / 1e6 / Math.max(1, weaponFrames));
+    }
+
+    private static double weaponX(int index) { return (2.5 - index) * 1.8; }
+
+    private static void weaponStandIns(Vec3 origin) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level == null) return;
+        for (int i = 0; i < WEAPON_KINDS.length; i++) {
+            if (FORMERS[i] != null && !FORMERS[i].isRemoved()) continue;
+            String id = WEAPON_KINDS[i].id();
+            var profile = new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(
+                    ("fairycraft-bench-" + id).getBytes(java.nio.charset.StandardCharsets.UTF_8)), id);
+            var player = new net.minecraft.client.player.RemotePlayer(level, profile);
+            Vec3 at = origin.add(weaponX(i), 0, 1.6);
+            player.moveTo(at.x, at.y, at.z, 180, 0);
+            player.setYHeadRot(180);
+            player.yBodyRot = player.yBodyRotO = 180;
+            level.addEntity(player);
+            FORMERS[i] = player;
+        }
+    }
+
+    private static void drawWeapons(FxCanvas canvas, Vec3 origin, int age) {
+        long start = System.nanoTime();
+        var aim = new Vec3(-.09, .035, -1);
+        boolean low = LedgerEffects.low();
+        double u = age / (double) (duration(Scene.WEAPONS) - 1);
+        for (int i = 0; i < WEAPON_KINDS.length; i++) {
+            var at = origin.add(weaponX(i), 1.47, 1.32);
+            var kind = WEAPON_KINDS[i];
+            int tint = WEAPON_RARITIES[Math.min(i, WEAPON_RARITIES.length - 1)].color & 0xFFFFFF;
+            if (u < .24 || u > .8) {
+                Step38bShapes.weapon(canvas, kind, at.add(-.25, -.34, 0), aim.add(0, -.3, 0), tint, .85);
+            } else if (kind.gun()) {
+                Step38bShapes.muzzle(canvas, kind, at, aim, Math.min(.9, (u - .24) * 1.65), tint);
+                if (u >= .48) Step38bShapes.trace(canvas, at.add(0, -.24, -1), at.add(-.24, -.29, -2.4),
+                        tint, i == 5, age);
+            } else {
+                Step38bShapes.swing(canvas, kind, at, aim, (u - .24) / .58, tint);
+            }
+        }
+        var mark = origin.add(0, .77, .16);
+        if (u >= .68) Step38bShapes.impact(canvas, mark, "gold", 0xD49A1A, Math.min(1, (u - .68) * 2.9), true, low);
+        else Step38bShapes.mark(canvas, WEAPON_KINDS[0], mark, aim, u, 0x3A6FC4);
+        weaponNanos += System.nanoTime() - start;
+        weaponFrames++;
+    }
+
     /** Five evenly spaced beats across the scene. */
     static int sample(Scene scene, int beat) {
         return Math.round(beat * (duration(scene) - 1) / 4f);
@@ -557,6 +619,7 @@ final class LookScenes {
             case SHAPES -> shapes(canvas, origin, age);
             case SEALS -> seals(canvas, origin, age);
             case CROWD -> crowd(canvas, origin, age);
+            case WEAPONS -> drawWeapons(canvas, origin, age);
             case IMPACT, POSES, HERO, FORMS, POWERUPS, RANKS, TRAVEL, TEACHERS, DRAGONS -> {}
         }
     }

@@ -196,6 +196,7 @@ public final class LedgerEffects {
         CastFx.clear();
         guardHits.clear();
         TravelFx.clear();
+        WeaponFx.clear();
     }
 
     static void tick() {
@@ -205,6 +206,7 @@ public final class LedgerEffects {
             MagicFx.clear();
             CastFx.clear();
             TravelFx.clear();
+            WeaponFx.clear();
             world = level;
         }
         if (level == null) return;
@@ -344,6 +346,10 @@ public final class LedgerEffects {
         tick();
         var level = Minecraft.getInstance().level;
         if (level == null) return;
+        if (n.getString("phase").startsWith("weapon_")) {
+            WeaponFx.receive(n, level.getGameTime() - aged);
+            return;
+        }
         if (n.getString("phase").startsWith("powerup_")) {
             powerUpEffect(n, level.getGameTime() - aged);
             return;
@@ -660,11 +666,12 @@ public final class LedgerEffects {
     private static void drawWorld(PoseStack pose, Vec3 camera, float partial) {
         CastFx.renderOverhead(pose, camera, partial);
         if (tracks.isEmpty() && !LookBench.active() && MagicFx.PARTICLES.live() == 0 && ImpactFx.idle() && CastFx.idle()
-                && TravelFx.idle()) return;
+                && TravelFx.idle() && WeaponFx.idle()) return;
         var mc = Minecraft.getInstance();
         var level = mc.level;
         if (level == null) return;
         var canvas = FxCanvas.begin(pose.last());
+        WeaponFx.draw(canvas, camera, partial);
         drawCamera = camera;
         int shapes = 0;
         for (var t : tracks) {

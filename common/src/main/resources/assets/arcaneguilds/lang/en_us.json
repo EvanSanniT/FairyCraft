@@ -660,5 +660,8 @@
   "subtitles.arcaneguilds.iron_shadow_mode.end": "Iron plates dissolve",
   "subtitles.arcaneguilds.iron_shadow_mode.action": "Shadow rushes past",
   "subtitles.arcaneguilds.white_shadow_mode.start": "Light and shadow coil",
-  "subtitles.arcaneguilds.white_shadow_mode.end": "Light and shadow fade"
+  "subtitles.arcaneguilds.white_shadow_mode.end": "Light and shadow fade",
+  "subtitles.arcaneguilds.weapon_swing": "Weapon swings",
+  "subtitles.arcaneguilds.weapon_shot": "Weapon fires",
+  "subtitles.arcaneguilds.weapon_pop": "Weapon mark bursts"
 }
