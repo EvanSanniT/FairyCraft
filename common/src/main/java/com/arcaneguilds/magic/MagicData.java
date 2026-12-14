@@ -19,7 +19,7 @@ public final class MagicData {
      * 7 = step 2.6 (move loadout, presets and learned moves in a nested "loadout" block).
      * 10 = step 3.7 (held power-ups use the equipped slot and shared cooldown in the existing "lost" block).
      */
-    public static final int SCHEMA = 10;
+    public static final int SCHEMA = 11;
     /** Ticks between any two casts, so the two slots cannot be fired on the same tick. */
     public static final int CAST_GAP = 6;
 
@@ -156,15 +156,21 @@ public final class MagicData {
      * Step 2.7: uses per move (a cast that hit a living target) for move levels (mastery), and the Arsenal
      * shelf (entry ids; rarity and owner magic come from data). Kept across an op rebind.
      */
-    public record Collection(java.util.Map<String, Integer> uses, java.util.List<String> arsenal) {
+    public record Collection(java.util.Map<String, Integer> uses, java.util.List<String> arsenal,
+                             java.util.Map<String, Integer> weaponHits) {
+        public Collection(java.util.Map<String, Integer> uses, java.util.List<String> arsenal) {
+            this(uses, arsenal, Map.of());
+        }
         public static final Collection EMPTY = new Collection(java.util.Map.of(), java.util.List.of());
         public static final Codec<Collection> CODEC = RecordCodecBuilder.create(b -> b.group(
                 Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("uses", java.util.Map.of()).forGetter(Collection::uses),
-                Codec.STRING.listOf().optionalFieldOf("arsenal", java.util.List.of()).forGetter(Collection::arsenal))
+                Codec.STRING.listOf().optionalFieldOf("arsenal", java.util.List.of()).forGetter(Collection::arsenal),
+                Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("weapon_hits", Map.of()).forGetter(Collection::weaponHits))
                 .apply(b, Collection::new));
 
         public Collection {
             uses = uses == null ? java.util.Map.of() : java.util.Map.copyOf(uses);
+            weaponHits = Map.copyOf(weaponHits);
             arsenal = arsenal == null ? java.util.List.of() : java.util.List.copyOf(new java.util.LinkedHashSet<>(arsenal));
         }
 
@@ -175,11 +181,17 @@ public final class MagicData {
         public Collection withUse(String moveId, int count) {
             var next = new java.util.HashMap<>(uses);
             next.put(moveId, Math.max(0, count));
-            return new Collection(next, arsenal);
+            return new Collection(next, arsenal, weaponHits);
+        }
+
+        public Collection withWeaponHit(String id) {
+            var next = new java.util.HashMap<>(weaponHits);
+            next.put(id, Math.clamp((long) next.getOrDefault(id, 0) + 1, 0, 2000));
+            return new Collection(uses, arsenal, next);
         }
 
         public Collection withArsenal(java.util.List<String> next) {
-            return new Collection(uses, next);
+            return new Collection(uses, next, weaponHits);
         }
     }
 
@@ -230,6 +242,12 @@ public final class MagicData {
         public Lost withFeast(long ready) {
             return new Lost(offer, offerExpires, source, offerGeneration, generation,
                     trialProgress, declined, powerups, equippedPowerup, powerupReady, ready);
+        }
+        public Lost learnPowerUp(String id) {
+            var learned = new java.util.ArrayList<>(powerups);
+            learned.add(id);
+            return new Lost(offer, offerExpires, source, offerGeneration, generation,
+                    trialProgress, declined, learned, equippedPowerup, powerupReady, feastReady);
         }
         public Lost awakened() {
             return new Lost("", 0, "", 0, offerGeneration, Map.of(), declined, java.util.List.of(), "", powerupReady,

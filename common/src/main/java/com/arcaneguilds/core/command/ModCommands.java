@@ -342,6 +342,21 @@ public final class ModCommands {
                             : "Loadout changes need a Loadout Lacrima again."), false);
                     return 1;
                 })))
+            .then(Commands.literal("powerup").requires(source -> source.hasPermission(2))
+                .then(Commands.literal("unlock").then(Commands.argument("player", EntityArgument.player())
+                    .then(Commands.argument("id", net.minecraft.commands.arguments.ResourceLocationArgument.id())
+                        .executes(c -> {
+                            var target = EntityArgument.getPlayer(c, "player");
+                            var id = net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "id");
+                            String key = id.getNamespace().equals("minecraft") ? "arcaneguilds:" + id.getPath() : id.toString();
+                            if (!com.arcaneguilds.magic.PowerUps.unlock(target, key)) {
+                                c.getSource().sendFailure(Component.translatable("powerup.arcaneguilds.unlock_failed"));
+                                return 0;
+                            }
+                            c.getSource().sendSuccess(() -> Component.translatable("powerup.arcaneguilds.unlock_success",
+                                    target.getDisplayName()), true);
+                            return 1;
+                        })))))
             .then(Commands.literal("lost").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.fc("lost")))
                 .then(Commands.literal("offer").then(Commands.argument("player", EntityArgument.player())
                     .then(Commands.argument("magic", net.minecraft.commands.arguments.ResourceLocationArgument.id())

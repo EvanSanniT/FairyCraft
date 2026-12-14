@@ -87,6 +87,12 @@ public final class Power {
         return applyMonsterBonus(target, playerDamageFor(caster, raw) * Stats.strengthMultiplier(caster));
     }
 
+    static float weaponMeleeDamageFor(ServerPlayer caster, LivingEntity target, float raw) {
+        double monster = isNonBossMonster(target) ? config().fistMonsterBonus() : 1;
+        return playerDamageFor(caster, raw) * Stats.strengthMultiplier(caster)
+                * TravelModes.giantPower(caster) * (float) monster;
+    }
+
     /** Synchronizes {@code mage_max_health} and {@code mage_speed}; heals to full only when first applied. */
     public static void syncAttributes(ServerPlayer player) {
         if (player == null) return;

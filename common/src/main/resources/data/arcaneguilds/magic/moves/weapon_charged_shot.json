@@ -1,0 +1,31 @@
+{
+  "title": "Charged Shot",
+  "school": "arcaneguilds:guns_magic",
+  "slot": 0,
+  "role": "aoe",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 20
+  },
+  "cost": 15,
+  "cooldown_ticks": 120,
+  "damage": 23,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 3,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "item": true,
+    "form_only": true,
+    "weapon_art": true,
+    "pierce": true,
+    "speed": 4
+  },
+  "fx": {
+    "preset": "arcaneguilds:weapon_charged_shot",
+    "seal": "guns_magic"
+  },
+  "element": "physical",
+  "damage_type": "physical"
+}

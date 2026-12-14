@@ -47,6 +47,9 @@ final class PowerUpVisuals {
             case "arcaneguilds:demonization" -> Items.PACKED_ICE;
             case "arcaneguilds:god_slayer_state" -> Items.BLAZE_POWDER;
             case "arcaneguilds:fire_dragon_king_mode" -> Items.MAGMA_CREAM;
+            case "arcaneguilds:lightning_flame_mode" -> Items.FIRE_CHARGE;
+            case "arcaneguilds:iron_shadow_mode" -> Items.RAW_IRON;
+            case "arcaneguilds:white_shadow_mode" -> Items.AMETHYST_CLUSTER;
             default -> Items.AMETHYST_SHARD;
         });
     }
@@ -72,6 +75,11 @@ final class PowerUpVisuals {
         add(list, "defense_pierce", mods.defensePierce());
         if (mods.damageTaken() != 0) list.add(Component.translatable("powerup.arcaneguilds.mod.damage_taken",
                 Math.round(mods.damageTaken() * 100)));
+        if (mods.chainLightning()) list.add(Component.translatable("powerup.arcaneguilds.mod.chain_lightning"));
+        if (mods.pierce()) list.add(Component.translatable("powerup.arcaneguilds.mod.pierce"));
+        if (mods.shadowDive()) list.add(Component.translatable("powerup.arcaneguilds.mod.shadow_dive",
+                ClientEvents.glyph(ClientEvents.TRAVEL)));
+        if (mods.extraElement().equals("light")) list.add(Component.translatable("powerup.arcaneguilds.mod.extra_light"));
         return list;
     }
 

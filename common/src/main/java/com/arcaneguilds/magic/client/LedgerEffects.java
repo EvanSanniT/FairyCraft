@@ -89,6 +89,13 @@ public final class LedgerEffects {
         return null;
     }
 
+    /** Every power-up held in view: its attachment and its owner's entity id (PowerUpAura draws one round each). */
+    static void eachPowerUp(java.util.function.ObjIntConsumer<PlayerFormLayer.Attachment> each) {
+        for (var track : tracks) {
+            if (track.phase.equals("powerup_form") && track.attachment != null) each.accept(track.attachment, track.owner);
+        }
+    }
+
     static PlayerFormLayer.Attachment powerUpAttachment(int owner) {
         for (var track : tracks) {
             if (track.owner == owner && track.phase.equals("powerup_form")) return track.attachment;
@@ -111,6 +118,15 @@ public final class LedgerEffects {
         var def = MagicKits.active().powerUps().get(id);
         if (def == null) return;
         var move = PowerUpVisuals.carrier(id, tag.getString("school"), def);
+        if (phase.equals("powerup_chain") || phase.equals("powerup_dive")) {
+            Vec3 a = new Vec3(tag.getDouble("ax"), tag.getDouble("ay"), tag.getDouble("az"));
+            Vec3 b = new Vec3(tag.getDouble("bx"), tag.getDouble("by"), tag.getDouble("bz"));
+            int duration = phase.equals("powerup_chain") ? 8 : 14;
+            if (tracks.size() >= 256) tracks.remove(0);
+            tracks.add(new Track(move, phase, owner, now, a, b, duration, 1, now));
+            SoundStacks.play(move, SoundStacks.Beat.IMPACT, a);
+            return;
+        }
         if (phase.equals("powerup_finisher")) {
             // Evan's pick 5 (Dec 13): the first spell that lands in a power-up bursts: a heavy hit with its pause,
             // debris and shake, the dome blast and a wide ring in the power-up's colour, and a shower of sprites.
@@ -180,6 +196,7 @@ public final class LedgerEffects {
         CastFx.clear();
         guardHits.clear();
         TravelFx.clear();
+        WeaponFx.clear();
     }
 
     static void tick() {
@@ -189,6 +206,7 @@ public final class LedgerEffects {
             MagicFx.clear();
             CastFx.clear();
             TravelFx.clear();
+            WeaponFx.clear();
             world = level;
         }
         if (level == null) return;
@@ -261,10 +279,11 @@ public final class LedgerEffects {
                             owner.getDeltaMovement());
                 // Evan (Dec 13): power-ups must look like a real transformation. Every power-up also sheds its
                 // element's sprites up off the body while it's held, standing still or not.
-                if (now % (low() ? 10 : 4) == 0) {
+                // Round 3: twice as many, from the feet to the crown, so the body sheds its element all over.
+                if (now % (low() ? 6 : 2) == 0) {
                     double a = (now * 2.39996) % (Math.PI * 2);
                     MagicFx.travel(t.move, t.owner, t.stamp + now,
-                            owner.position().add(Math.cos(a) * .35, .4 + (now % 3) * .45, Math.sin(a) * .35),
+                            owner.position().add(Math.cos(a) * .38, .15 + (now * .618 % 1) * 1.75, Math.sin(a) * .38),
                             new Vec3(0, -.18, 0));
                 }
                 continue;
@@ -327,6 +346,10 @@ public final class LedgerEffects {
         tick();
         var level = Minecraft.getInstance().level;
         if (level == null) return;
+        if (n.getString("phase").startsWith("weapon_")) {
+            WeaponFx.receive(n, level.getGameTime() - aged);
+            return;
+        }
         if (n.getString("phase").startsWith("powerup_")) {
             powerUpEffect(n, level.getGameTime() - aged);
             return;
@@ -643,11 +666,12 @@ public final class LedgerEffects {
     private static void drawWorld(PoseStack pose, Vec3 camera, float partial) {
         CastFx.renderOverhead(pose, camera, partial);
         if (tracks.isEmpty() && !LookBench.active() && MagicFx.PARTICLES.live() == 0 && ImpactFx.idle() && CastFx.idle()
-                && TravelFx.idle()) return;
+                && TravelFx.idle() && WeaponFx.idle()) return;
         var mc = Minecraft.getInstance();
         var level = mc.level;
         if (level == null) return;
         var canvas = FxCanvas.begin(pose.last());
+        WeaponFx.draw(canvas, camera, partial);
         drawCamera = camera;
         int shapes = 0;
         for (var t : tracks) {
@@ -685,6 +709,12 @@ public final class LedgerEffects {
                 frameForm += System.nanoTime() - f0;
                 formDraws++;
                 canvas.pose(pose.last());
+                continue;
+            }
+            if (t.phase.equals("powerup_chain") || t.phase.equals("powerup_dive")) {
+                if (t.phase.equals("powerup_chain"))
+                    com.arcaneguilds.magic.client.fx.Step38Shapes.arc(canvas, a, t.b, camera, age, low());
+                else com.arcaneguilds.magic.client.fx.Step38Shapes.dive(canvas, a, t.b, camera, age, low());
                 continue;
             }
             if (t.phase.equals("memory")) {
@@ -799,6 +829,16 @@ public final class LedgerEffects {
             }
             draw(mesh, t, progress, dir.length());
         }
+        // Evan (Dec 13-14): every Slayer power-up's flames are the Roars' pixel puffs, drawn in the world round the mage.
+        double puffAge = level.getGameTime() + partial;
+        eachPowerUp((attachment, owner) -> {
+            var entity = level.getEntity(owner);
+            if (entity == null || entity.isInvisible()) return;
+            Vec3 feet = entity.getPosition(partial).subtract(camera);
+            int tint = attachment.move.fx().resolvedTint(level.getGameTime(), MagicFx.school(attachment.move).primary);
+            com.arcaneguilds.magic.client.fx.Step38Shapes.puffs(canvas, attachment.preset, attachment.move.school(),
+                    tint, feet.x, feet.y, feet.z, puffAge, low());
+        });
         TravelFx.render(canvas, camera, partial);
         TeacherFx.render(canvas, camera, partial);
         ImpactFx.render(canvas, camera, partial);
@@ -811,6 +851,7 @@ public final class LedgerEffects {
             LookBench.rendered();
         }
         canvas.end();
+        PowerUpAura.render(pose, camera, partial);
         CastFx.renderCallouts(pose, camera, partial);
     }
 

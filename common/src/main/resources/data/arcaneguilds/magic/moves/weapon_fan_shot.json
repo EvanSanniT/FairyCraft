@@ -1,0 +1,32 @@
+{
+  "title": "Fan Shot",
+  "school": "arcaneguilds:guns_magic",
+  "slot": 0,
+  "role": "aoe",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 4
+  },
+  "cost": 15,
+  "cooldown_ticks": 120,
+  "damage": 8,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 3,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "item": true,
+    "form_only": true,
+    "weapon_art": true,
+    "count": 5,
+    "speed": 3,
+    "spread_rad": 0.15
+  },
+  "fx": {
+    "preset": "arcaneguilds:weapon_fan_shot",
+    "seal": "guns_magic"
+  },
+  "element": "physical",
+  "damage_type": "physical"
+}

@@ -16,6 +16,8 @@ The Ledger opens on first join. Browse a tab, select a school, preview its techn
 
 Eligible Slayers equip a power-up in **K → Forms**. Press **H** to activate or release it. The power-up stays active while Mana lasts and shares a 90-second cooldown with every other H power-up. Releasing it early with H is clean; running out of Mana leaves you Drained for 5 seconds. The first spell that lands in a power-up bursts onto the foes around its target. Once a day, a Slayer at low health who eats their element bursts into their power-up for free.
 
+On the development branch, press **G** to switch a drawn Requip or Guns weapon. **Left-click** swings or fires it, and **R** casts the selected item spell. **Shift + G** cycles the rounds a gun's rarity allows. Epic and Legendary weapons use **right-click** for their Weapon Art. The Arsenal card shows each weapon's level.
+
 | Path | School and anime reference | Move 1: single target | Move 2: area or defensive |
 | --- | --- | --- | --- |
 | Caster | Ice-Make · Gray & Lyon | Ice-Make: Eagle launches homing ice eagles that track round slight obstacles and chill the first foe (slowed 2 s). | Ice-Make: Shield. Hold for nine ticks for the wider wall. The wall is solid: players and mobs cannot walk through it, and it stops projectiles and enemy spells (tridents bounce off). It costs Ethernano only when cast, stands until the second hit it blocks shatters it, and goes when you cast anything else or press **V**. |

@@ -232,6 +232,9 @@ final class SoundStacks {
         powerUpStack("shadow_drive");
         powerUpStack("demonization");
         powerUpStack("god_slayer_state");
+        dualModeStack("lightning_flame_mode");
+        dualModeStack("iron_shadow_mode");
+        dualModeStack("white_shadow_mode");
         layeredStack("crash", "crash");
         layeredStack("crash_wave", "crash");
         layeredStack("crash_fist", "crash");
@@ -269,6 +272,16 @@ final class SoundStacks {
         alias("arcaneguilds:beast_soul_roar", "arcaneguilds:giant_stomp");
         alias("arcaneguilds:beast_soul_iron_hide", "arcaneguilds:giant_stomp");
         alias("arcaneguilds:beast_soul_charge", "arcaneguilds:high_speed_rush");
+    }
+
+    private static void dualModeStack(String id) {
+        String sound = "arcaneguilds:" + id + ".";
+        String action = switch (id) {
+            case "lightning_flame_mode", "iron_shadow_mode" -> sound + "action*.6+" + sound + "action_accent*.42";
+            default -> "";
+        };
+        stack("arcaneguilds:" + id, "", sound + "start*.72+" + sound + "start_accent*.48", action,
+                sound + "end*.63+" + sound + "end_accent*.4", "");
     }
 
     private static void powerUpStack(String id) {

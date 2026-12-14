@@ -111,10 +111,13 @@ public final class KitJson {
         if (!e.isJsonArray()) throw new IllegalArgumentException("arsenal must be a list");
         for (var x : e.getAsJsonArray()) {
             var o = x.getAsJsonObject();
+            var w = o.getAsJsonObject("weapon");
+            var weapon = w == null ? null : new ArsenalEntry.Weapon(ArsenalEntry.Kind.parse(text(w, "kind", "")),
+                    text(w, "art", ""), text(w, "signature", ""));
             out.add(new ArsenalEntry(text(o, "id", null), text(o, "title", null),
                     ArsenalEntry.Rarity.parse(text(o, "rarity", "common")), text(o, "source", ""),
                     text(o, "form", ""), strings(o.get("moves")), text(o, "full_form", ""),
-                    strings(o.get("full_moves")), text(o, "source_mob", ""), text(o, "icon", "")));
+                    strings(o.get("full_moves")), text(o, "source_mob", ""), text(o, "icon", ""), weapon));
         }
         return out;
     }

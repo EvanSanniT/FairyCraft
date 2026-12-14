@@ -68,9 +68,9 @@ Recommendation: use generic in-world titles ("Fire Dragon", "Iron Dragon") on th
 | White Drive / Shadow Drive (`white_drive`, `shadow_drive`) | White / Shadow Slayer | ✓ | +15% damage, light or shadow trail | Rank B |
 | Devil Slayer markings (`demonization`) | Ice Devil Slayer | ✓ wiki calls it Demonization | +30% damage vs demons tag, ice slows twice as long | Rank S |
 | God Slayer black flame/wind state | God Slayers (Sky, Lightning, Fire) | *(original "God's Wrath", Evan approved Dec 13)* | +25% damage, attacks ignore 20% defence | Rank S |
-| Lightning Flame Dragon Mode (`lightning_flame_mode`) | Fire Slayer | ✓ | fire moves chain lightning to 1 more target | Eat a Lightning Slayer's attack (hit by a Lightning Dragon/God Slayer move from another player or mob) |
-| Iron Shadow Dragon Mode (`iron_shadow_mode`) | Iron Slayer | ✓ | blink up to 6 blocks on recast, iron moves pierce | Eat a Shadow Slayer's attack |
-| White Shadow Dragon Mode (`white_shadow_mode`) | Shadow Slayer | ✓ | shadow moves deal light damage, +10% damage | Eat a White Slayer's attack |
+| Lightning Flame Dragon Mode (`lightning_flame_mode`) | Fire Slayer | ✓ | +15% damage, fire hits arc to one other enemy within 6 blocks for 40% of the hit | Eat a Lightning Slayer's attack (hit by a Lightning Dragon/God Slayer move from another player or mob) |
+| Iron Shadow Dragon Mode (`iron_shadow_mode`) | Iron Slayer | ✓ | +15% damage, iron lanes and projectiles pierce, B dives up to 6 blocks for 8 Mana with a 1 s cooldown | Eat a Shadow Slayer's attack |
+| White Shadow Dragon Mode (`white_shadow_mode`) | Shadow Slayer | ✓ | +10% damage, shadow spells count as both dark and light | Eat a White Slayer's attack |
 | Fire Dragon King Mode (`fire_dragon_king_mode`) | Fire Slayer | ✓ | Phase 4: needs Igneel story; data only, locked | Phase 4 quest |
 
 Power-ups stay active while Mana lasts. H can end them early. Equip one in the Forms tab. The shared 90 s cooldown begins when the power-up ends. Dual modes keep their unlock once earned.

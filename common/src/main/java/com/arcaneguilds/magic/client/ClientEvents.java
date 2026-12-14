@@ -115,9 +115,20 @@ public final class ClientEvents {
         }
         held = heldSlot != 0;
         while (EXIT.consumeClick()) if (mc.screen == null) ClientPayloads.intent("exit", "");
-        while (ITEM.consumeClick()) if (mc.screen == null) ClientPayloads.intent("item", "");
+        while (ITEM.consumeClick()) if (mc.screen == null) ClientPayloads.intent(mc.player.isShiftKeyDown() && ClientPayloads.state.getString("school").equals("arcaneguilds:guns_magic")
+                ? "weapon_ammo" : "item", "");
         while (POWER_UP.consumeClick()) if (mc.screen == null) ClientPayloads.intent("powerup_toggle", "");
         while (TRAVEL.consumeClick()) if (mc.screen == null) ClientPayloads.intent("travel", "");
+    }
+
+    public static boolean drawnWeapon() { return ClientPayloads.state.getBoolean("weapon_drawn"); }
+
+    public static void weaponSwing() { ClientPayloads.intent("weapon_swing", ""); }
+
+    public static boolean weaponArtClick() {
+        if (!ClientPayloads.state.getBoolean("weapon_art")) return false;
+        ClientPayloads.intent("weapon_art", "");
+        return true;
     }
 
     public static void logout() {

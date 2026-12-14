@@ -167,6 +167,7 @@ public final class Casting {
         int age;
         float damage;
         boolean struggling;
+        WeaponArts.Round weaponRound;
 
         SpellShot(MoveDef move, ServerPlayer owner, long stamp, Vec3 origin, Vec3 direction, double speed,
                   double width, double maxDistance, LivingEntity target, int homingDuration, boolean pierce,
@@ -323,6 +324,7 @@ public final class Casting {
     }
 
     private static int manaCost(ServerPlayer p, MagicData d, MoveDef m) {
+        if (isWeaponArt(p, m)) return 15;
         var st = casters.get(p.getUUID());
         int discount = st != null && now(p) < st.originUntil ? st.originDiscount : 0;
         return Math.max(0, com.arcaneguilds.magic.progress.Mastery.cost(d, m) - discount);
@@ -333,8 +335,13 @@ public final class Casting {
         return st != null && now(p) < st.originUntil ? 1 + st.originRegen : 1;
     }
 
-    private static void commitCost(MagicData d, MoveDef m, long now, int cost) {
-        int cooldown = (int) Math.round(com.arcaneguilds.magic.progress.Mastery.cooldownTicks(d, m)
+    private static boolean isWeaponArt(ServerPlayer p, MoveDef m) {
+        return m.behavior().flag("item", false) && m.equals(WeaponArts.art(WeaponArts.drawn(p)));
+    }
+
+    private static void commitCost(ServerPlayer p, MagicData d, MoveDef m, long now, int cost) {
+        int base = isWeaponArt(p, m) ? 120 : com.arcaneguilds.magic.progress.Mastery.cooldownTicks(d, m);
+        int cooldown = (int) Math.round(base
                 * ServerSettings.cooldownMultiplier());
         d.commit(m.id(), cost, cooldown, now);
     }
@@ -476,7 +483,7 @@ public final class Casting {
             GRAVITY_TICKS = 40, CHARIOT_DELAY = 10;
 
     private record Sweep(MoveDef move, Vec3 from, Vec3 to, double width, float damage, float spellMult, long start, int ticks,
-                         Set<LivingEntity> struck) {}
+                         int targetCap, Set<LivingEntity> struck) {}
 
     private static final Slot<List<Sweep>> sweeps = new Slot<>(s -> s.sweeps, (s, v) -> s.sweeps = v);
 
@@ -840,6 +847,19 @@ public final class Casting {
             if (f == null && g == null && hold == null && d.hasChosen()) transform(p, d);
             return;
         }
+        if (action.equals("weapon_swing")) {
+            WeaponArts.swing(p, WeaponArts.drawn(p));
+            return;
+        }
+        if (action.equals("weapon_art")) {
+            MoveDef art = WeaponArts.art(WeaponArts.drawn(p));
+            if (art != null && hold == null) startCast(p, d, art);
+            return;
+        }
+        if (action.equals("weapon_ammo")) {
+            WeaponArts.cycleAmmo(p);
+            return;
+        }
         if (action.equals("item")) {
             swapItem(p, d);
             return;
@@ -847,7 +867,7 @@ public final class Casting {
         // Evan (Dec 11): movement forms have their own key (B), so magics with a full transformation on V
         // (Animal Soul's Harpy, Beast Soul, Satan Soul) can still use theirs.
         if (action.equals("travel")) {
-            if (d.hasChosen() && !TravelModes.use(p, d)) hint(p, "Your magic has no movement form yet.");
+            if (d.hasChosen() && !PowerUps.dive(p) && !TravelModes.use(p, d)) hint(p, "Your magic has no movement form yet.");
             return;
         }
         if (action.startsWith("release")) {
@@ -933,7 +953,7 @@ public final class Casting {
             return true;
         }
         long time = now(p);
-        commitCost(d, m, time, manaCost(p, d, m));
+        commitCost(p, d, m, time, manaCost(p, d, m));
         float add = effectiveDamage(p, (float) m.damage());
         if (st.a.owner == p) st.powerA += add;
         else st.powerB += add;
@@ -994,7 +1014,7 @@ public final class Casting {
         // is its own loadout, so everything cast from it belongs to it.
         var held = forms.get(p);
         if (held != null && FormSlots.leavesForm(held.move, m)) endForm(p);
-        int windup = com.arcaneguilds.magic.progress.Stats.windupTicks(d, m);
+        int windup = isWeaponArt(p, m) ? m.windupTicks() : com.arcaneguilds.magic.progress.Stats.windupTicks(d, m);
         Vec3 eye = p.getEyePosition();
         LivingEntity target = pre.target();
         // Evan (Dec 12): a tethered heal (God Slayer Heal) picks its ally at the start of the wind-up and shows
@@ -1049,9 +1069,11 @@ public final class Casting {
         if (t < itemSwapReady.getOrDefault(p.getUUID(), 0L)) return;
         itemSwapReady.put(p.getUUID(), t + ITEM_SWAP_TICKS);
         pending.remove(p);
+        var previous = ItemKits.item(catalog, d, drawnItem(p));
         String next = ItemKits.next(catalog, d, drawnItem(p));
         setDrawnItem(p, next);
         var item = ItemKits.item(catalog, d, next);
+        WeaponArts.swapped(p, previous, item);
         p.displayClientMessage(Component.literal(item == null ? "Hands empty: your own loadout"
                 : "Drew " + item.title()), true);
         ModNetwork.sync(p);
@@ -1130,7 +1152,7 @@ public final class Casting {
                 memory.memoryUntil = time + memoryTicks;
             }
         } else if (!behavior.execute(ctx)) return;
-        commitCost(d, m, time, cost);
+        commitCost(p, d, m, time, cost);
         // Evan (Dec 11): Water Lock can't be cast again while its lock still holds someone.
         if (ctx.cooldownUntil > 0) d.holdReady(m.id(), ctx.cooldownUntil);
         // Step 2.7: buffs on the caster ("self_effects"); a self move with no damage counts a mastery use per cast.
@@ -1299,9 +1321,16 @@ public final class Casting {
         public void spawnShot(Vec3 origin, Vec3 ray, double speed, double width, double maxDist, LivingEntity target,
                               int homingDuration, boolean pierce, boolean domeOnEnd, double domeRadius,
                               double damage, Map<LivingEntity, Integer> sharedHits) {
+            boolean powerPierce = PowerUps.pierces(p, m);
+            if (powerPierce && target != null) {
+                ray = body(target).subtract(origin).normalize();
+                target = null;
+                homingDuration = 0;
+            }
+            int targetCap = powerPierce ? Integer.MAX_VALUE : m.maxTargets();
             shots.computeIfAbsent(p, k -> new ArrayList<>())
                     .add(new SpellShot(m, p, time, origin, ray, speed, width, maxDist, target, homingDuration,
-                            pierce, domeOnEnd, domeRadius, m.maxTargets(), (float) damage,
+                            pierce || powerPierce, domeOnEnd, domeRadius, targetCap, (float) damage,
                             com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p), sharedHits));
         }
 
@@ -1626,16 +1655,21 @@ public final class Casting {
     public static final int MOMENTUM_MAX_AMP = 2;
 
     private static void dash(ServerPlayer p, Vec3 flat, double reach) {
+        Vec3 to = dashDestination(p, flat, reach);
+        if (!p.position().equals(to)) p.teleportTo(to.x, to.y, to.z);
+    }
+
+    static Vec3 dashDestination(ServerPlayer p, Vec3 direction, double reach) {
         Vec3 from = p.position(), to = from;
         int steps = (int) Math.round(reach / 0.25);
         for (int i = 1; i <= steps; i++) {
-            Vec3 step = flat.scale(i * 0.25);
+            Vec3 step = direction.scale(i * 0.25);
             if (!p.level().noCollision(p, p.getBoundingBox().move(step))
                     || !p.level().getWorldBorder().isWithinBounds(BlockPos.containing(from.add(step)))
                     || wallHit(p, p.getEyePosition(), p.getEyePosition().add(step)) != null) break;
             to = from.add(step);
         }
-        if (to != from) p.teleportTo(to.x, to.y, to.z);
+        return to;
     }
 
     private static boolean hit(ServerPlayer p, MoveDef m, LivingEntity e, float damage) {
@@ -1685,6 +1719,7 @@ public final class Casting {
         }
         if (accepted) {
             if (e instanceof ServerPlayer victim && e != p) {
+                PowerUps.ateSpell(p, PlayerStore.INSTANCE.magic(p).school, victim, m);
                 rememberEnemyMove(victim, m, now(p));
                 var guard = guards.get(victim);
                 if (guard != null && m.behavior().flag("break_guard", false)
@@ -1698,6 +1733,8 @@ public final class Casting {
             if (stigma > 0 && e.isAlive()) Stigma.mark(p, e, stigma);
             float dealt = !e.isDeadOrDying() && hpBefore - e.getHealth() > 0.05f ? hpBefore - e.getHealth() : finalDamage;
             hitFx(p, m, body(e), dealt, bonus, false);
+            if (m.behavior().flag("item", false)) WeaponArts.artHit(p, m, e, dealt);
+            if (PowerUps.chainLightning(p, m)) chainLightning(p, e, dealt);
             PowerUps.finisher(p, e, finalDamage);
             // Step 2.8: Control magics slow whatever their spells hit for half a second.
             if (role == com.arcaneguilds.magic.kit.MagicRole.CONTROL && e.isAlive() && m.behavior().num("slow_fraction", 0) <= 0)
@@ -1712,6 +1749,20 @@ public final class Casting {
         return accepted;
     }
 
+    private static void chainLightning(ServerPlayer p, LivingEntity primary, float damage) {
+        Vec3 from = body(primary);
+        double rangeSq = 6 * 6;
+        var nearby = p.level().getEntitiesOfClass(LivingEntity.class, new AABB(from, from).inflate(6),
+                e -> e != primary && enemy(p, e) && body(e).distanceToSqr(from) <= rangeSq);
+        var next = nearby.stream().filter(e -> clip(p, from, body(e)).distanceToSqr(body(e)) <= .01)
+                .min(Comparator.comparingDouble(e -> body(e).distanceToSqr(from))).orElse(null);
+        if (next == null) return;
+        Vec3 to = body(next);
+        if (!SlayerPassives.spell(p, next, "lightning", ""))
+            next.hurt(p.damageSources().indirectMagic(p, p), damage * .4f);
+        PowerUps.actionFx(p, "powerup_chain", from, to);
+    }
+
     private static void sweep(ServerPlayer p, MoveDef m, Vec3 a, Vec3 b, double width, float damage, long time, int ticks) {
         Vec3 end = lane(p, a, b);
         if (ticks < 0) ticks = SpellGeometry.sweepTicks(a.distanceTo(end));
@@ -1719,15 +1770,16 @@ public final class Casting {
         sweeps.computeIfAbsent(p, k -> new ArrayList<>())
                 .add(new Sweep(m, a, end, width, damage,
                         com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p),
-                        time, ticks, Collections.newSetFromMap(new IdentityHashMap<>())));
+                        time, ticks, PowerUps.pierces(p, m) ? Integer.MAX_VALUE : m.maxTargets(),
+                        Collections.newSetFromMap(new IdentityHashMap<>())));
     }
 
     private static boolean sweepStep(ServerPlayer p, Sweep s, long time) {
         double u = SpellGeometry.sweepFront(time - s.start, s.ticks);
         if (u <= 0) return false;
         Vec3 front = s.from.lerp(s.to, u);
-        for (var e : nearest(p, s.move.maxTargets(), targets(p, s.from, front, s.width))) {
-            if (s.struck.size() >= s.move.maxTargets()) break;
+        for (var e : nearest(p, s.targetCap, targets(p, s.from, front, s.width))) {
+            if (s.struck.size() >= s.targetCap) break;
             if (s.struck.add(e) && hit(p, s.move, e, s.damage, s.spellMult)) landed(p, s.move, e);
         }
         return u >= 1;
@@ -1979,6 +2031,8 @@ public final class Casting {
             if (s.struggling) continue;
             boolean done = step.killedInClash || s.damage <= 0;
             if (!done) {
+                if (s.weaponRound != null)
+                    WeaponArts.effect(s.owner, s.weaponRound.entry(), "weapon_trace", step.oldPos, step.end, s.move.element());
                 if (s.perTickFx) fx(s.owner, s.move, "strike", step.oldPos, step.end, 4, 1);
                 var contacts = targets(s.owner, step.oldPos, step.end, s.width);
                 if (s.target != null) contacts.removeIf(e -> e != s.target);
@@ -1996,7 +2050,7 @@ public final class Casting {
                                 if (s.resetImmunity) target.invulnerableTime = 0;
                             }
                         }
-                        if (shouldHit && hitRaw(s.owner, s.move, target, s.damage, s.stamp, s.spellMult)) {
+                        if (shouldHit && shotHit(s, target)) {
                             landed(s.owner, s.move, target);
                             s.struck.add(target);
                         }
@@ -2010,7 +2064,7 @@ public final class Casting {
                         if (s.castHits != null && !s.castHits.containsKey(e) && s.castHits.size() >= s.maxTargets) continue;
                         if (s.struck.add(e)) {
                             if (s.castHits != null) s.castHits.merge(e, 1, Integer::sum);
-                            if (hitRaw(s.owner, s.move, e, s.damage, s.stamp, s.spellMult)) {
+                            if (shotHit(s, e)) {
                                 double kb = s.move.behavior().num("knockback", 0.0);
                                 double vp = s.move.behavior().num("vertical_push", 0.14);
                                 if (kb > 0) e.push(s.direction.x * kb, vp, s.direction.z * kb);
@@ -2046,6 +2100,35 @@ public final class Casting {
         }
     }
 
+    static List<LivingEntity> weaponTargets(ServerPlayer p, Vec3 from, Vec3 to, int cap) {
+        var contacts = targets(p, from, clip(p, from, to), .38);
+        contacts.sort(Comparator.comparingDouble(target -> target.distanceToSqr(from)));
+        return contacts.subList(0, Math.min(cap, contacts.size()));
+    }
+
+    static LivingEntity weaponArcTarget(ServerPlayer p, LivingEntity primary, double range) {
+        Vec3 from = body(primary);
+        return p.level().getEntitiesOfClass(LivingEntity.class, new AABB(from, from).inflate(range),
+                e -> e != primary && enemy(p, e) && body(e).distanceToSqr(from) <= range * range
+                        && clip(p, from, body(e)).distanceToSqr(body(e)) <= .01).stream()
+                .min(Comparator.comparingDouble(e -> body(e).distanceToSqr(from))).orElse(null);
+    }
+
+    static void weaponShot(ServerPlayer p, WeaponArts.Round round, float raw, double speed) {
+        var move = round.move();
+        var shot = new SpellShot(move, p, now(p), p.getEyePosition(), p.getLookAngle(), speed, .27,
+                move.range(), null, 0, false, false, 0, 1, effectiveDamage(p, raw),
+                com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p), null);
+        shot.weaponRound = round;
+        shots.computeIfAbsent(p, ignored -> new ArrayList<>()).add(shot);
+    }
+
+    private static boolean shotHit(SpellShot shot, LivingEntity target) {
+        if (shot.weaponRound != null)
+            return WeaponArts.roundHit(shot.owner, shot.weaponRound, target, shot.damage, shot.spellMult);
+        return hitRaw(shot.owner, shot.move, target, shot.damage, shot.stamp, shot.spellMult);
+    }
+
     private static void removeShot(SpellShot s) {
         var list = shots.get(s.owner);
         if (list == null) return;
@@ -2058,6 +2141,7 @@ public final class Casting {
             advance(p);
             PowerUps.tick(p);
         }
+        WeaponArts.tick(server);
         expireTimeSlows(server);
         advanceRoars(server);
         advanceShots(server);
@@ -2291,15 +2375,35 @@ public final class Casting {
         if (entity instanceof LivingEntity living) holdPinPosition(living);
     }
 
+    private record WeaponContact(LivingEntity target, net.minecraft.world.damagesource.DamageSource source) {}
+    private static final ThreadLocal<WeaponContact> WEAPON_CONTACT = new ThreadLocal<>();
+
+    static boolean weaponMeleeHit(ServerPlayer p, LivingEntity target, float raw) {
+        if (!enemy(p, target) || stunned(p)) return false;
+        var source = p.damageSources().playerAttack(p);
+        var prior = WEAPON_CONTACT.get();
+        WEAPON_CONTACT.set(new WeaponContact(target, source));
+        try {
+            return target.hurt(source, raw);
+        } finally {
+            if (prior == null) WEAPON_CONTACT.remove();
+            else WEAPON_CONTACT.set(prior);
+        }
+    }
+
     public static float punch(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source, float amount) {
         if (melee(source) && source.getDirectEntity() instanceof LivingEntity attacker && stunned(attacker)) return 0;
-        boolean formOverride = false;
+        var weaponContact = WEAPON_CONTACT.get();
+        boolean weapon = weaponContact != null && weaponContact.target() == entity && weaponContact.source() == source;
+        boolean formOverride = weapon;
         boolean formBonus = false;
         MoveDef formMove = null;
         if (source.getDirectEntity() instanceof ServerPlayer p
                 && source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)) {
+            if (weapon) amount = Power.weaponMeleeDamageFor(p, entity, amount);
+            else if (WeaponArts.drawn(p) != null) return 0; // Real weapon hits are validated before reaching this hook.
             var f = forms.get(p);
-            if (f != null && now(p) < f.until && p.getMainHandItem().isEmpty() && enemy(p, entity)) {
+            if (!weapon && f != null && now(p) < f.until && p.getMainHandItem().isEmpty() && enemy(p, entity)) {
                 double meleeDmg = f.move.behavior().num("melee_damage", 0);
                 if (meleeDmg > 0) {
                     amount = Power.formMeleeDamageFor(p, entity, (float) meleeDmg) * Math.min(1.5f, amount);
@@ -2330,7 +2434,7 @@ public final class Casting {
                 && source.getDirectEntity() instanceof ServerPlayer attacker) {
             PracticeArena.recordDummyHit(attacker, entity, amount);
         }
-        if ((scaled.mageFistHit() || formOverride)
+        if ((scaled.mageFistHit() || formOverride) && !weapon
                 && amount > 0f
                 && entity.invulnerableTime <= 10
                 && !entity.isInvulnerableTo(source)
@@ -2513,6 +2617,7 @@ public final class Casting {
     }
 
     public static void clear(ServerPlayer p) {
+        WeaponArts.clear(p);
         pending.remove(p);
         roars.removeIf(roar -> roar.cast.p == p);
         drawnItems.remove(p.getUUID());

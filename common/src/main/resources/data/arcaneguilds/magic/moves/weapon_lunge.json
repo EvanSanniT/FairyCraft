@@ -1,0 +1,32 @@
+{
+  "title": "Lunge",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 0,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 15,
+  "cooldown_ticks": 120,
+  "damage": 12,
+  "range": 4.5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "item": true,
+    "form_only": true,
+    "weapon_art": true,
+    "kind": "lane_cut",
+    "pin_ticks": 20,
+    "width": 0.7
+  },
+  "fx": {
+    "preset": "arcaneguilds:weapon_lunge",
+    "seal": "sword_magic"
+  },
+  "element": "physical",
+  "damage_type": "physical"
+}

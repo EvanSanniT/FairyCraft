@@ -61,6 +61,7 @@ public class LostTeacher extends PathfinderMob {
     private UUID duelist;
     private int duelTicks;
     private MirrorDuel mirror;
+    private MirrorDuel elementalLesson;
     private ServerBossEvent duelBar;
     boolean leaving;
 
@@ -175,6 +176,10 @@ public class LostTeacher extends PathfinderMob {
         }
         if (getTarget() != p) setTarget(p);
         if (mirror != null) mirror.tick(this, p);
+        if (elementalLesson != null) {
+            if (PowerUps.canLearnFrom(p, elementalLesson.school())) elementalLesson.tick(this, p);
+            else elementalLesson = null;
+        }
         updateDuelBar();
     }
 
@@ -200,6 +205,11 @@ public class LostTeacher extends PathfinderMob {
         setHealth((float) hp);
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(Math.max(2, p.getMaxHealth() * 0.06 * power));
         if (kind().equals("mirror")) mirror = new MirrorDuel(this, p);
+        else {
+            var source = LostSources.get(sourceId());
+            if (source != null && PowerUps.canLearnFrom(p, source.school()))
+                elementalLesson = new MirrorDuel(this, p, source.school());
+        }
         setInvulnerable(false);
         entityData.set(STATE, (byte) 2);
         DUELS.put(p.getUUID(), this);
@@ -250,6 +260,7 @@ public class LostTeacher extends PathfinderMob {
         duelist = null;
         if (mirror != null) mirror.end(this);
         mirror = null;
+        elementalLesson = null;
         setMirrorPhase(0);
         setTarget(null);
         setInvulnerable(true);
