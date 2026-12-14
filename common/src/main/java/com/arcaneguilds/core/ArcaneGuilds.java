@@ -41,6 +41,7 @@ public final class ArcaneGuilds {
         com.arcaneguilds.magic.LostHooks.init();
         com.arcaneguilds.world.edolas.wanted.WantedRegistry.attributes();
         com.arcaneguilds.world.edolas.mobs.MobsRegistry.attributes();
+        com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.attributes();
         CommandRegistrationEvent.EVENT.register(
                 (dispatcher, context, selection) -> {
                     ModCommands.register(dispatcher);
@@ -48,6 +49,7 @@ public final class ArcaneGuilds {
                     com.arcaneguilds.world.edolas.EdolasSpawn.commands(dispatcher);
                     com.arcaneguilds.world.edolas.parkour.Parkour.playerCommands(dispatcher);
                     com.arcaneguilds.world.edolas.faction.Factions.playerCommands(dispatcher);
+                    com.arcaneguilds.world.edolas.counterpart.CounterpartQuest.playerCommands(dispatcher);
                     com.arcaneguilds.world.edolas.wanted.Wanted.playerCommands(dispatcher);
                 });
         PlayerEvent.PLAYER_JOIN.register(CommonEvents::login);
@@ -131,6 +133,9 @@ public final class ArcaneGuilds {
         // E3.5: Extalia and the sky.
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.sky.SkyIslands::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.sky.RoyalAirship::tick);
+        // E3.6: Edolas counterparts.
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.counterpart.CounterpartQuest::tick);
+        LifecycleEvent.SERVER_STARTED.register(com.arcaneguilds.world.edolas.counterpart.CounterpartQuest::loadTraits);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.hall.GuildHall::playerTick);
         // E2.3: mining Lacrima Ore restores the Magic Reserves (not in creative).
         dev.architectury.event.events.common.BlockEvent.BREAK.register((level, pos, state, player, xp) -> {
@@ -158,6 +163,7 @@ public final class ArcaneGuilds {
         });
         EntityEvent.LIVING_HURT.register((entity, source, amount) -> {
             com.arcaneguilds.world.edolas.EdolasSpawn.hurt(entity, source);
+            com.arcaneguilds.world.edolas.counterpart.CounterpartQuest.reflect(entity, source, amount);
             if (entity instanceof com.arcaneguilds.world.edolas.wanted.RoyalSoldier soldier)
                 com.arcaneguilds.world.edolas.wanted.Wanted.soldierHurt(soldier, source);
             return dev.architectury.event.EventResult.pass();

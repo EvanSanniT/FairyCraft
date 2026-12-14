@@ -251,6 +251,12 @@ public final class Factions {
 
     /** Talking business with a faction's trader: turn in, take on, or check a request. */
     public static void talk(ServerPlayer p, Faction f) {
+        // E3.6: now and then, a word about the player's double.
+        if (p.getRandom().nextInt(2) == 0) {
+            String rumour = com.arcaneguilds.world.edolas.counterpart.CounterpartQuest.rumour(p, p.blockPosition());
+            if (rumour != null) p.sendSystemMessage(Component.literal(npcTitle(f) + ": ").withColor(f.colour)
+                    .append(Component.literal("\"" + rumour + "\"").withStyle(ChatFormatting.WHITE)));
+        }
         var r = active(p, f);
         if (r == null) {
             r = FactionRequest.next(requests, f, PlayerStore.INSTANCE.extra(p).getCompound(LAST).getString(f.id()));

@@ -156,6 +156,10 @@ public final class ClientEvents {
                     ctx -> new com.arcaneguilds.world.edolas.vehicle.client.VehicleRenderer(ctx, frame));
         // E3.2/E3.4: the Royal Army and Edolas's creatures, each on its own model.
         com.arcaneguilds.world.edolas.mobs.client.EdolasMobRenderers.register();
+        // E3.6: counterparts, in their owners' mirrored skins.
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.COUNTERPART,
+                com.arcaneguilds.world.edolas.counterpart.client.CounterpartRenderer::new);
         KeyMappingRegistry.register(CAST);
         dev.architectury.event.events.client.ClientRawInputEvent.MOUSE_SCROLLED.register(
                 (client, amountX, amountY) -> scroll(client, amountY)
@@ -167,6 +171,7 @@ public final class ClientEvents {
         ClientTickEvent.CLIENT_POST.register(ClientEvents::tick);
         ClientTickEvent.CLIENT_POST.register(SlayerSenses::tick);
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> logout());
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> com.arcaneguilds.world.edolas.counterpart.client.MirrorSkins.clear());
         ClientPlayerEvent.CLIENT_PLAYER_JOIN.register(p -> com.arcaneguilds.core.network.Handshake.hello());
         ClientGuiEvent.RENDER_HUD.register((g, dt) -> draw(g));
     }

@@ -481,5 +481,7 @@
   "item.arcaneguilds.skyfin_ray_spawn_egg": "Skyfin Ray Spawn Egg",
   "item.arcaneguilds.drained_husk_spawn_egg": "Drained Husk Spawn Egg",
   "item.arcaneguilds.royal_airship": "Royal Transport Airship",
-  "entity.arcaneguilds.royal_airship": "Royal Transport Airship"
+  "entity.arcaneguilds.royal_airship": "Royal Transport Airship",
+  "entity.arcaneguilds.counterpart": "Edolas Counterpart",
+  "item.arcaneguilds.mirror_charm": "Mirror Charm"
 }

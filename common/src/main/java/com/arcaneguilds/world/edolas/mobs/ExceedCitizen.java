@@ -131,6 +131,11 @@ public class ExceedCitizen extends PathfinderMob {
         } else if (player instanceof ServerPlayer sp) {
             var said = lines(Factions.standing(sp, Faction.EXCEEDS));
             String line = said.get(random.nextInt(said.size()));
+            // E3.6: Exceeds see a lot from the air; half the time they mention the player's double.
+            if (random.nextInt(2) == 0) {
+                String rumour = com.arcaneguilds.world.edolas.counterpart.CounterpartQuest.rumour(sp, blockPosition());
+                if (rumour != null) line = rumour;
+            }
             sp.sendSystemMessage(Component.literal("Exceed: ").withStyle(ChatFormatting.AQUA)
                     .append(Component.literal(line).withStyle(ChatFormatting.WHITE)));
             getLookControl().setLookAt(player);
