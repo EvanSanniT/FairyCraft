@@ -177,7 +177,10 @@ Calibrated against the 117 authored moves after steps 3.1 and 3.2 merged (review
 
 ### 3.8 Dual-element modes
 - **Model (Evan's Codex):** GPT-6.2 Sol (Medium).
-- Lightning Flame, Iron Shadow, White Shadow. Unlock when the player **is hit** by a matching Slayer move (`eat_magic` list) from another player or `MirrorDemon`/teacher; saved in `Lost.powerups`. Effects per R2.
+- Lightning Flame, Iron Shadow and White Shadow unlock on a landed matching Slayer spell from another mage, a teacher or the Mirror Demon. The hit still hurts. The unlock is saved with the current Lost Magic and the mode can be equipped from level 41.
+- All three use the H slot and cost 10 Mana to start and 8 Mana per second. Releasing H starts the shared cooldown. Running out of Mana also applies Drained.
+- Lightning Flame arcs from each fire hit to one other enemy within 6 blocks for 40% of the hit. Iron Shadow pierces with iron lanes and projectiles, and B dives up to 6 blocks for 8 Mana with a 1-second cooldown. White Shadow adds light to its dark spells.
+- Operators can test a matching mode with `/fc powerup unlock <player> <id>`.
 
 ### 3.8b Weapon Arts engine (Evan, Dec 10)
 - **Model (Evan's Codex):** GPT-6.2 Astra (new engine; 3.9 builds every Requip and Guns item on it).

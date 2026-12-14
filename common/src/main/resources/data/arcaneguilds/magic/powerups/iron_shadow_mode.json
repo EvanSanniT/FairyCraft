@@ -1,0 +1,25 @@
+{
+  "title": "Iron Shadow Dragon Mode",
+  "family": "dragon",
+  "magics": [
+    "arcaneguilds:iron_dragon_slayer"
+  ],
+  "unlock": {
+    "rank": "B",
+    "level": 41,
+    "eat_magic": [
+      "arcaneguilds:shadow_dragon_slayer"
+    ]
+  },
+  "drain_per_sec": 8,
+  "start_cost": 10,
+  "mods": {
+    "damage": 0.15,
+    "pierce": true,
+    "shadow_dive": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:iron_shadow_mode",
+    "tint": "#897EA6"
+  }
+}
