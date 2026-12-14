@@ -26,12 +26,11 @@
 - **Tests:**
   - JUnit `RaidRulesTest` (5).
   - GameTests `RaidTests` (4): slayer-only damage and the shield/turrets; the drain and nodes; start needs 10 unless forced, and stopping clears everything; the weekly claim, armour and title. All 275 pass.
-  - Bench shot **25-dorma-anim** (NeoForge PASS).
+  - Bench shot **25-dorma-anim**: the bench passes on NeoForge and Fabric. The bench now loads the chunk before reading the ground for the captains and the raid. A Fabric run once read the bottom of the world there, and the captains suffocated.
 - **Not done / next:**
   - Unplayed with 10–20 people; the tuning (HP, shield hits, drain) needs a real run (E4 exit gate).
   - No hangar build: the arena is wherever staff anchor it.
   - Turrets fire on their own rather than being aimed.
-  - Fabric bench not re-run for shot 25.
   - Next is E4.3, the launch event.
 - **Decisions for Evan:**
   - Whether players (not just staff) may start the raid.

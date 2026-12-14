@@ -1174,6 +1174,7 @@ final class AutoBench {
                     var data = com.arcaneguilds.world.edolas.sky.SkyData.get(srv);
                     var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
                     var c = data.extalia.offset(0, 0, 40);
+                    lvl.getChunk(c.getX() >> 4, c.getZ() >> 4);  // load it first, or the ground reads as the world's bottom
                     int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, c.getX(), c.getZ());
                     var bosses = java.util.Arrays.stream(com.arcaneguilds.world.edolas.boss.BossRules.Boss.values())
                             .filter(b -> b != com.arcaneguilds.world.edolas.boss.BossRules.Boss.FAIRY_HUNTER).toArray(com.arcaneguilds.world.edolas.boss.BossRules.Boss[]::new);
@@ -1292,6 +1293,7 @@ final class AutoBench {
                     // E4.2: the Dorma Anim in a hangar on Extalia, shield up, with its turrets around it.
                     var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
                     var x = com.arcaneguilds.world.edolas.sky.SkyData.get(srv).extalia.offset(0, 0, 40);
+                    lvl.getChunk(x.getX() >> 4, x.getZ() >> 4);
                     int y = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x.getX(), x.getZ());
                     var at = new net.minecraft.core.BlockPos(x.getX(), y, x.getZ());
                     var d = com.arcaneguilds.world.edolas.raid.Raid.start(lvl, at, true, new java.util.ArrayList<>());
