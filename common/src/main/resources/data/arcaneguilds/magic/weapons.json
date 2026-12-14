@@ -1,0 +1,89 @@
+{
+  "kinds": {
+    "sword": {
+      "damage": 7,
+      "rate": 1.6,
+      "reach": 3,
+      "combo": 3,
+      "last_multiplier": 1.5,
+      "last_targets": 1,
+      "slow_ticks": 0,
+      "mana": 0,
+      "art": "arcaneguilds:weapon_dash_slash"
+    },
+    "spear": {
+      "damage": 6,
+      "rate": 1.2,
+      "reach": 4.5,
+      "combo": 3,
+      "last_multiplier": 1,
+      "last_targets": 2,
+      "slow_ticks": 0,
+      "mana": 0,
+      "art": "arcaneguilds:weapon_lunge"
+    },
+    "axe": {
+      "damage": 9,
+      "rate": 1,
+      "reach": 3,
+      "combo": 2,
+      "last_multiplier": 1.6,
+      "last_targets": 1,
+      "slow_ticks": 0,
+      "mana": 0,
+      "art": "arcaneguilds:weapon_cleave"
+    },
+    "hammer": {
+      "damage": 11,
+      "rate": 0.8,
+      "reach": 3,
+      "combo": 2,
+      "last_multiplier": 1,
+      "last_targets": 1,
+      "slow_ticks": 20,
+      "mana": 0,
+      "art": "arcaneguilds:weapon_slam"
+    },
+    "pistol": {
+      "damage": 5,
+      "rate": 2,
+      "reach": 24,
+      "combo": 0,
+      "last_multiplier": 1,
+      "last_targets": 1,
+      "slow_ticks": 0,
+      "mana": 1,
+      "art": "arcaneguilds:weapon_fan_shot"
+    },
+    "rifle": {
+      "damage": 12,
+      "rate": 0.8,
+      "reach": 40,
+      "combo": 0,
+      "last_multiplier": 1,
+      "last_targets": 1,
+      "slow_ticks": 0,
+      "mana": 3,
+      "art": "arcaneguilds:weapon_charged_shot"
+    }
+  },
+  "rarities": {
+    "common": 1,
+    "uncommon": 1.15,
+    "rare": 1.3,
+    "epic": 1.5,
+    "legendary": 1.75
+  },
+  "combo_timeout": 20,
+  "finisher_knockback": 0.6,
+  "mark_ticks": 20,
+  "mark_damage": 0.4,
+  "requip_window": 20,
+  "requip_damage": 1.3,
+  "requip_cooldown": 60,
+  "fire_ticks": 40,
+  "ice_ticks": 40,
+  "arc_range": 4,
+  "arc_damage": 0.5,
+  "shot_speed": 3
+}

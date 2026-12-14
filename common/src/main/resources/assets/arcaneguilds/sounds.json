@@ -755,5 +755,32 @@
         "volume": 0.32
       }
     ]
+  },
+  "weapon_swing": {
+    "subtitle": "subtitles.arcaneguilds.weapon_swing",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.sweep",
+        "type": "event"
+      }
+    ]
+  },
+  "weapon_shot": {
+    "subtitle": "subtitles.arcaneguilds.weapon_shot",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.shoot",
+        "type": "event"
+      }
+    ]
+  },
+  "weapon_pop": {
+    "subtitle": "subtitles.arcaneguilds.weapon_pop",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_cluster.break",
+        "type": "event"
+      }
+    ]
   }
 }

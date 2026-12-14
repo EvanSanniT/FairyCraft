@@ -1,0 +1,32 @@
+{
+  "title": "Slam",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 0,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 15,
+  "cooldown_ticks": 120,
+  "damage": 14,
+  "range": 0,
+  "radius": 3,
+  "max_targets": 5,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "item": true,
+    "form_only": true,
+    "weapon_art": true,
+    "slow_ticks": 40,
+    "centered_on_caster": true,
+    "duration_ticks": 12
+  },
+  "fx": {
+    "preset": "arcaneguilds:weapon_slam",
+    "seal": "sword_magic"
+  },
+  "element": "physical",
+  "damage_type": "physical"
+}

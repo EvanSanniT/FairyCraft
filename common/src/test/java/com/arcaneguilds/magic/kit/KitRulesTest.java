@@ -147,7 +147,9 @@ class KitRulesTest {
         assertEquals(3, full, "the first full transformations (Satan Soul, Beast Soul, Animal Soul: Harpy)");
         long formOnly = moves.values().stream().filter(m -> m.behavior().flag("form_only", false)).count();
         long itemSpells = moves.values().stream().filter(m -> m.behavior().flag("item", false)).count();
-        assertEquals(15, itemSpells, "step 2.14: the first wave of item spells (8 items on 4 Holder magics)");
+        long arts = moves.values().stream().filter(m -> m.behavior().flag("weapon_art", false)).count();
+        assertEquals(6, arts, "step 3.8b adds a default Weapon Art per kind");
+        assertEquals(15, itemSpells - arts, "step 2.14 keeps its original item spells");
         assertEquals(8 + itemSpells, formOnly, "step 2.13: four full-form spells each (Evan: a full form holds 4 of its own)");
         long published = schools.values().stream().filter(s -> !s.wip()).count();
         assertEquals(4 * published + full + formOnly, moves.size(),

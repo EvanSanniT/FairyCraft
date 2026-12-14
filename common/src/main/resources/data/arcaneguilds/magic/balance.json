@@ -33,6 +33,21 @@
     },
     "starter.defense": {
       "mid": 2.828571428571429
+    },
+    "item_common.weapon": {
+      "mid": 9.567499999999999
+    },
+    "item_uncommon.weapon": {
+      "mid": 11.002624999999998
+    },
+    "item_rare.weapon": {
+      "mid": 12.43775
+    },
+    "item_epic.weapon": {
+      "mid": 14.351249999999999
+    },
+    "item_legendary.weapon": {
+      "mid": 16.743125
     }
   },
   "ignore": [

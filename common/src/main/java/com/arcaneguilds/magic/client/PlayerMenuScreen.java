@@ -1028,7 +1028,14 @@ public final class PlayerMenuScreen extends Screen {
                 // Step 2.14: an item with spells says which, and how to draw it.
                 var spells = com.arcaneguilds.magic.ItemKits.spells(MagicKits.active(), e);
                 if (!spells.isEmpty()) g.fill(sx + size - 5, sy + 1, sx + size - 1, sy + 5, accent);
-                if (hover) tip = Component.literal(e.title() + " · " + e.rarity().label
+                String weaponLevel = "";
+                if (e.weapon() != null) {
+                    int lv = com.arcaneguilds.magic.progress.Mastery.level(state().getCompound("weapon_hits").getInt(e.id()));
+                    String badge = Integer.toString(lv);
+                    g.drawString(font, badge, sx + size - font.width(badge) - 2, sy + size - 9, INK, false);
+                    weaponLevel = " · " + Component.translatable("weapon.arcaneguilds.level", lv).getString();
+                }
+                if (hover) tip = Component.literal(e.title() + " · " + e.rarity().label + weaponLevel
                         + (e.source().isEmpty() ? "" : " · " + e.source())
                         + (spells.isEmpty() ? "" : " · Spells: " + String.join(", ",
                                 spells.stream().map(PlayerMenuScreen::name).toList())

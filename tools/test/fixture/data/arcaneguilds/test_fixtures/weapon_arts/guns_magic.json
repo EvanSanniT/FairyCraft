@@ -1,0 +1,152 @@
+{
+  "path": "holder",
+  "lost_magic": false,
+  "role": "attacker",
+  "starter_moves": [
+    "arcaneguilds:homing_shot",
+    "arcaneguilds:tornado_shot"
+  ],
+  "pool_moves": [
+    "arcaneguilds:paralyze_bullet",
+    "arcaneguilds:spark_shot"
+  ],
+  "grows": {
+    "arcaneguilds:paralyze_bullet": "arcaneguilds:homing_shot",
+    "arcaneguilds:spark_shot": "arcaneguilds:tornado_shot"
+  },
+  "stat_weights": {
+    "strength": 0.05,
+    "health": 0.1,
+    "defense": 0.1,
+    "ethernano": 0.15,
+    "magic_power": 0.25,
+    "focus": 0.2,
+    "speed": 0.15
+  },
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gun_bisca_rifle",
+      "title": "Bisca's Rifle",
+      "rarity": "rare",
+      "source": "Bisca's long-range rifle",
+      "icon": "arcaneguilds:bisca_focus",
+      "weapon": {
+        "kind": "rifle",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:gun_alzack_revolvers",
+      "title": "Alzack's Revolvers",
+      "rarity": "uncommon",
+      "source": "Alzack's twin revolvers",
+      "icon": "arcaneguilds:alzack_focus",
+      "weapon": {
+        "kind": "pistol",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_pistol_common",
+      "title": "fixture_pistol_common",
+      "rarity": "common",
+      "weapon": {
+        "kind": "pistol",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_pistol_uncommon",
+      "title": "fixture_pistol_uncommon",
+      "rarity": "uncommon",
+      "weapon": {
+        "kind": "pistol",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_pistol_rare",
+      "title": "fixture_pistol_rare",
+      "rarity": "rare",
+      "weapon": {
+        "kind": "pistol",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_pistol_epic",
+      "title": "fixture_pistol_epic",
+      "rarity": "epic",
+      "weapon": {
+        "kind": "pistol",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_pistol_legendary",
+      "title": "fixture_pistol_legendary",
+      "rarity": "legendary",
+      "weapon": {
+        "kind": "pistol",
+        "art": "",
+        "signature": "arcaneguilds:fixture_round"
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_rifle_common",
+      "title": "fixture_rifle_common",
+      "rarity": "common",
+      "weapon": {
+        "kind": "rifle",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_rifle_uncommon",
+      "title": "fixture_rifle_uncommon",
+      "rarity": "uncommon",
+      "weapon": {
+        "kind": "rifle",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_rifle_rare",
+      "title": "fixture_rifle_rare",
+      "rarity": "rare",
+      "weapon": {
+        "kind": "rifle",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_rifle_epic",
+      "title": "fixture_rifle_epic",
+      "rarity": "epic",
+      "weapon": {
+        "kind": "rifle",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_rifle_legendary",
+      "title": "fixture_rifle_legendary",
+      "rarity": "legendary",
+      "weapon": {
+        "kind": "rifle",
+        "art": "",
+        "signature": ""
+      }
+    }
+  ]
+}

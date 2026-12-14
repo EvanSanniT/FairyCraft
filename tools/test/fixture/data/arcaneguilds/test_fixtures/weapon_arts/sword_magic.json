@@ -1,0 +1,252 @@
+{
+  "path": "holder",
+  "lost_magic": false,
+  "role": "attacker",
+  "starter_moves": [
+    "arcaneguilds:black_wing_moon_flash",
+    "arcaneguilds:heavens_wheel_blumenblatt"
+  ],
+  "pool_moves": [
+    "arcaneguilds:heavens_wheel_circle_sword",
+    "arcaneguilds:heavens_wheel_pentagram_sword"
+  ],
+  "grows": {
+    "arcaneguilds:heavens_wheel_circle_sword": "arcaneguilds:black_wing_moon_flash",
+    "arcaneguilds:heavens_wheel_pentagram_sword": "arcaneguilds:heavens_wheel_blumenblatt"
+  },
+  "stat_weights": {
+    "strength": 0.3,
+    "health": 0.15,
+    "defense": 0.25,
+    "ethernano": 0.05,
+    "magic_power": 0.1,
+    "focus": 0.05,
+    "speed": 0.1
+  },
+  "arsenal": [
+    {
+      "id": "arcaneguilds:armor_heavens_wheel",
+      "title": "Heaven's Wheel Armor",
+      "rarity": "rare",
+      "source": "Erza's armour of a hundred blades",
+      "icon": "arcaneguilds:heavens_wheel_blade",
+      "weapon": {
+        "kind": "sword",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:armor_morning_star",
+      "title": "Morning Star Armor",
+      "rarity": "epic",
+      "source": "Erza's armour of light",
+      "icon": "minecraft:golden_chestplate",
+      "weapon": {
+        "kind": "sword",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_sword_common",
+      "title": "fixture_sword_common",
+      "rarity": "common",
+      "weapon": {
+        "kind": "sword",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_sword_uncommon",
+      "title": "fixture_sword_uncommon",
+      "rarity": "uncommon",
+      "weapon": {
+        "kind": "sword",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_sword_rare",
+      "title": "fixture_sword_rare",
+      "rarity": "rare",
+      "weapon": {
+        "kind": "sword",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_sword_epic",
+      "title": "fixture_sword_epic",
+      "rarity": "epic",
+      "weapon": {
+        "kind": "sword",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_sword_legendary",
+      "title": "fixture_sword_legendary",
+      "rarity": "legendary",
+      "weapon": {
+        "kind": "sword",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_spear_common",
+      "title": "fixture_spear_common",
+      "rarity": "common",
+      "weapon": {
+        "kind": "spear",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_spear_uncommon",
+      "title": "fixture_spear_uncommon",
+      "rarity": "uncommon",
+      "weapon": {
+        "kind": "spear",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_spear_rare",
+      "title": "fixture_spear_rare",
+      "rarity": "rare",
+      "weapon": {
+        "kind": "spear",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_spear_epic",
+      "title": "fixture_spear_epic",
+      "rarity": "epic",
+      "weapon": {
+        "kind": "spear",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_spear_legendary",
+      "title": "fixture_spear_legendary",
+      "rarity": "legendary",
+      "weapon": {
+        "kind": "spear",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_axe_common",
+      "title": "fixture_axe_common",
+      "rarity": "common",
+      "weapon": {
+        "kind": "axe",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_axe_uncommon",
+      "title": "fixture_axe_uncommon",
+      "rarity": "uncommon",
+      "weapon": {
+        "kind": "axe",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_axe_rare",
+      "title": "fixture_axe_rare",
+      "rarity": "rare",
+      "weapon": {
+        "kind": "axe",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_axe_epic",
+      "title": "fixture_axe_epic",
+      "rarity": "epic",
+      "weapon": {
+        "kind": "axe",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_axe_legendary",
+      "title": "fixture_axe_legendary",
+      "rarity": "legendary",
+      "weapon": {
+        "kind": "axe",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_hammer_common",
+      "title": "fixture_hammer_common",
+      "rarity": "common",
+      "weapon": {
+        "kind": "hammer",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_hammer_uncommon",
+      "title": "fixture_hammer_uncommon",
+      "rarity": "uncommon",
+      "weapon": {
+        "kind": "hammer",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_hammer_rare",
+      "title": "fixture_hammer_rare",
+      "rarity": "rare",
+      "weapon": {
+        "kind": "hammer",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_hammer_epic",
+      "title": "fixture_hammer_epic",
+      "rarity": "epic",
+      "weapon": {
+        "kind": "hammer",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:fixture_hammer_legendary",
+      "title": "fixture_hammer_legendary",
+      "rarity": "legendary",
+      "weapon": {
+        "kind": "hammer",
+        "art": "",
+        "signature": ""
+      }
+    }
+  ]
+}

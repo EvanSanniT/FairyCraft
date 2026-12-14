@@ -54,6 +54,16 @@ public final class BalanceReport {
             SchoolDef school = catalog.schools().get(move.school());
             for (String tier : tiers(move, school)) rows.add(row(move, tier, bands, catalog.moves()));
         }
+        var tuning = com.arcaneguilds.magic.MagicKits.weapons();
+        for (var kind : ArsenalEntry.Kind.values()) {
+            var attack = tuning.kinds().get(kind);
+            for (var rarity : ArsenalEntry.Rarity.values()) {
+                String tier = "item_" + rarity.name().toLowerCase(Locale.ROOT);
+                String type = PowerScore.Kind.WEAPON.key();
+                rows.add(new Row("arcaneguilds:weapon_" + kind.id(), kind.gun() ? "arcaneguilds:guns_magic" : "arcaneguilds:sword_magic",
+                        tier, type, PowerScore.weaponScore(attack, tuning.rarities().get(rarity)), bands.band(tier, type)));
+            }
+        }
         return rows;
     }
 
@@ -68,7 +78,7 @@ public final class BalanceReport {
             }
         }
         if (tiers.isEmpty()) {
-            tiers.add(PowerScore.tier(move, school, null));
+            tiers.add(move.behavior().flag("weapon_art", false) ? "item_epic" : PowerScore.tier(move, school, null));
         }
         return tiers;
     }

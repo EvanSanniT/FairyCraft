@@ -1,0 +1,33 @@
+{
+  "title": "Dash-Slash",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 0,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 15,
+  "cooldown_ticks": 120,
+  "damage": 14,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 4,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "item": true,
+    "form_only": true,
+    "weapon_art": true,
+    "kind": "blitz",
+    "overshoot": 0,
+    "width": 0.78,
+    "blitz_ticks": 4
+  },
+  "fx": {
+    "preset": "arcaneguilds:weapon_dash_slash",
+    "seal": "sword_magic"
+  },
+  "element": "physical",
+  "damage_type": "physical"
+}

@@ -70,7 +70,7 @@ class StarterBalanceSheetTest {
             School school = School.find(move.school());
             return school != null && school.lostMagic;
         });
-        assertEquals(118, defs.size(), "expected 118 move JSON files (46 starters + 46 pool moves + 3 full forms + 8 full-form spells + 15 item spells; Fire has three pool moves, Demon one since its partial Satan Soul spell went)");
+        assertEquals(124, defs.size(), "118 existing non-Lost moves plus six default Weapon Arts");
         // Step 2.7: this sheet covers starters only; pool moves have their own wave targets.
         java.util.Set<String> starterIds = new java.util.HashSet<>();
         try (var files = Files.list(root.resolve("schools"))) {

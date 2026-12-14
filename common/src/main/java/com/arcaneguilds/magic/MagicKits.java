@@ -45,6 +45,12 @@ public final class MagicKits {
     private static volatile KitCatalog clientCatalog = null;
     private static volatile KitCatalog bundledCache = null;
     private static volatile PowerConfig serverPower = null;
+    private static volatile com.arcaneguilds.magic.kit.WeaponTuning serverWeapons;
+
+    public static com.arcaneguilds.magic.kit.WeaponTuning weapons() {
+        var current = serverWeapons;
+        return current == null ? com.arcaneguilds.magic.kit.WeaponTuning.bundled() : current;
+    }
     private static volatile PowerConfig clientPower = null;
     private static volatile PowerConfig bundledPower = null;
     private static volatile ProgressionConfig serverProgression = null;
@@ -62,6 +68,13 @@ public final class MagicKits {
 
     public static KitCatalog catalog() {
         return catalog;
+    }
+
+    /** Temporarily stages a validated catalog for a GameTest batch. */
+    public static Runnable useCatalogForTests(KitCatalog fixture) {
+        var previous = catalog;
+        catalog = fixture;
+        return () -> catalog = previous;
     }
 
     public static BalanceBands balanceBands() {
@@ -130,6 +143,7 @@ public final class MagicKits {
     private static void reload(ResourceManager manager) {
         catalog = load(manager);
         serverPower = loadPower(manager);
+        serverWeapons = com.arcaneguilds.magic.kit.WeaponTuning.load(manager);
         serverProgression = loadProgression(manager);
         serverStats = loadStats(manager);
         balanceBands = loadBalanceBands(manager);
