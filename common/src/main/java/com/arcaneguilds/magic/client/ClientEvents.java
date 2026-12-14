@@ -180,6 +180,7 @@ public final class ClientEvents {
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> com.arcaneguilds.world.edolas.client.RiftSky.clear());  // E4.3
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> JourneyHud.clear());
         ClientPlayerEvent.CLIENT_PLAYER_JOIN.register(p -> com.arcaneguilds.core.network.Handshake.hello());
+        ClientGuiEvent.RENDER_HUD.register((g, dt) -> com.arcaneguilds.world.edolas.client.LensFlare.draw(g));  // first: under the HUD
         ClientGuiEvent.RENDER_HUD.register((g, dt) -> draw(g));
         ClientGuiEvent.RENDER_HUD.register((g, dt) -> JourneyHud.draw(g));  // E3.8
     }

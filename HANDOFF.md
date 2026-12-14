@@ -18,11 +18,16 @@
   - **Fog:** terrain fog takes the horizon colour where the camera looks (`EdolasSky.fogColour`, set from `EdolasFog`), so distant land fades into the sky.
   - **A rendering note:** vanilla's textured shader drops pixels under 10% alpha. So additive layers (glows, stars, rims, cirrus) are stored premultiplied with full alpha and blended ONE, ONE.
 - **Tests:**
-  - JUnit `EdolasSkyTest` (10): green day, dark night with a green afterglow, a warm sunset toward the sun, grey in rain, the sun's path, and texture layouts. All 340 JUnit tests pass.
+  - JUnit `EdolasSkyTest` (11, now with the flare's line and falloff): green day, dark night with a green afterglow, a warm sunset toward the sun, grey in rain, the sun's path, and texture layouts. All 341 JUnit tests pass.
   - All 285 GameTests pass.
   - The bench sky shots are now day, golden, sunset, dusk and night (`-Dfairycraft.benchSkyOnly=true` stops after them). Sky cost: 0.33 ms a frame on NeoForge and 0.35 ms on Fabric (budget 0.5).
   - All 31 journey shots pass on both loaders.
-- **Not done / next:** lens-flare ghosts across the screen; and a staff or client toggle back to vanilla clouds, if players miss them.
+  - **Lens flare** (`LensFlare`): when looking toward the sun, aperture ghosts, a rainbow ring, a soft veil and a level streak run along the line from the sun through the screen centre.
+    - It warms toward orange at sunset and fades as the sun leaves the middle of the view.
+    - It is hidden while terrain or leaves block the sun (a block raycast each frame, eased over about 0.1 s), and under water.
+    - It is drawn first in the HUD pass, under the HUD, and still shows with F1. It runs at half strength with reduced effects.
+    - New bench shots: `afternoon-*`.
+- **Not done / next:** a staff or client toggle back to vanilla clouds, if players miss them.
 
 ---
 

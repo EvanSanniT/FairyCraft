@@ -37,7 +37,7 @@ final class AutoBench {
     static final boolean ENABLED = Boolean.getBoolean("fairycraft.autobench");
     /** Edolas E1.2: only the sky shots (day, dusk, night from five headings) and the sky's frame cost. */
     static final boolean EDOLAS_ONLY = Boolean.getBoolean("fairycraft.benchEdolasOnly");
-    private static final String[][] SKY_TIMES = {{"day", "6000"}, {"golden", "12100"}, {"sunset", "12800"}, {"dusk", "13300"}, {"night", "18000"}};
+    private static final String[][] SKY_TIMES = {{"day", "6000"}, {"afternoon", "8000"}, {"golden", "12100"}, {"sunset", "12800"}, {"dusk", "13300"}, {"night", "18000"}};
     private static final float[][] SKY_VIEWS = {{-90, -30}, {0, -30}, {90, -30}, {180, -30}, {0, -89}};
     private static final String[] SKY_VIEW_NAMES = {"east", "south", "west", "north", "up"};
     private static int skyStep, skyWait = -1;

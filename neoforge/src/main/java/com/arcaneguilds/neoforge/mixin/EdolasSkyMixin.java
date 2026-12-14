@@ -18,7 +18,7 @@ abstract class EdolasSkyMixin {
     @Inject(method = "renderSky", at = @At("TAIL"))
     private void edolasMoons(Matrix4f frustum, Matrix4f projection, float partialTick, Camera camera,
                              boolean foggy, Runnable fogSetup, CallbackInfo ci) {
-        EdolasSky.render(frustum, partialTick);
+        EdolasSky.render(frustum, projection, partialTick);
     }
 
     @Inject(method = "renderClouds", at = @At("HEAD"), cancellable = true)

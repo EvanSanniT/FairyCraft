@@ -10,6 +10,8 @@ Writes to textures/environment/:
   edolas_sky_glow.png    5 tiles of 128: soft halo, sun rays, sun disc, lens streak, meteor (additive)
   edolas_sky_clouds.png  4 cumulus banks (256x192), each as 3 layers in a column (shadow body,
                          sunlit face, rim light), then a row of 2 cirrus tiles (512x128)
+  edolas_sky_flare.png   4 tiles of 128 for the screen lens flare: soft disc, six-sided ghost, rainbow ring,
+                         wide veil (additive)
   edolas_sky_stars.png   6 cube faces of 512 (+X, -X, +Y, -Y, +Z, -Z), drawn additively at night
 Additive layers (glow, stars, cloud rims, cirrus) store their light premultiplied in RGB with full alpha.
 The Java side tints every layer by time of day (EdolasSky), so one texture serves noon, dusk and night.
@@ -215,6 +217,27 @@ def glow_tiles():
     return sheet
 
 
+def flare_tiles():
+    """Lens-flare ghosts: what a camera aperture paints along the line through the sun (additive)."""
+    S = 2
+    xs, ys = grid(T, T, S)
+    x = xs / T * 2 - 1; y = ys / T * 2 - 1
+    r = np.sqrt(x * x + y * y)
+    disc = (smooth(.92, .80, r) * .55 + np.exp(-((r - .82) / .07) ** 2) * .35) * smooth(1, .95, r)
+    th = np.arctan2(y, x)
+    hexr = r * np.cos(np.angle(np.exp(1j * (th * 6))) / 6) / math.cos(math.pi / 6) * 1.04  # distance to a hexagon edge
+    hexa = (smooth(.86, .78, hexr) * .45 + np.exp(-((hexr - .82) / .05) ** 2) * .4) * smooth(1, .95, r)
+    # Rainbow ring: red outside to violet inside, stored in RGB.
+    t = np.clip((r - .62) / .30, 0, 1)
+    hue = np.dstack([smooth(.35, .9, t), np.exp(-((t - .5) / .25) ** 2), smooth(.65, .1, t)])
+    ring = hue * (np.exp(-((r - .77) / .11) ** 2) * .8)[..., None]
+    veil = np.exp(-(r / .55) ** 2) * .6 * smooth(1, .7, r)
+    sheet = Image.new("RGBA", (T * 4, T), (0, 0, 0, 255))
+    for i, a in enumerate((disc, hexa, ring, veil)):
+        sheet.paste(down(to_add(a), T, T), (i * T, 0))
+    return sheet
+
+
 # --- clouds ------------------------------------------------------------------------------------
 
 CW, CH = 256, 192
@@ -370,6 +393,7 @@ if __name__ == "__main__":
     glow_tiles().save(OUT / "edolas_sky_glow.png")
     clouds().save(OUT / "edolas_sky_clouds.png")
     stars().save(OUT / "edolas_sky_stars.png")
-    for name in ("edolas_sky", "edolas_sky_glow", "edolas_sky_clouds", "edolas_sky_stars"):
+    flare_tiles().save(OUT / "edolas_sky_flare.png")
+    for name in ("edolas_sky", "edolas_sky_glow", "edolas_sky_clouds", "edolas_sky_stars", "edolas_sky_flare"):
         (OUT / (name + ".png.mcmeta")).write_text('{"texture": {"blur": true, "clamp": true}}\n')
     print("wrote", OUT)

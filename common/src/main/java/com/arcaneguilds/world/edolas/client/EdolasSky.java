@@ -24,14 +24,15 @@ import org.joml.Matrix4f;
  * <ul>
  *   <li>a gradient dome: deep jade overhead fading to a pale lime horizon by day; a teal sky over an orange
  *       horizon at sunset; violet and pink in the blue hour; a dark sky with a green afterglow at night;</li>
- *   <li>sun glare: a soft halo, slow-turning rays and a long lens streak;</li>
+ *   <li>sun glare: a soft halo and slow-turning rays (the lens streak and ghosts are drawn on screen);</li>
  *   <li>towering cumulus banks round the horizon with crisp sunlit caps and bright rims on the sun side,
  *       and thin cirrus overhead, all slowly drifting;</li>
  *   <li>at night a star field with a green and violet galactic band, and shooting stars;</li>
  *   <li>the great pale moon, three small coloured moons and a ringed planet, each with a soft glow, on
  *       their own tilted arcs so some are up at any time of day.</li>
  * </ul>
- * The terrain fog takes the horizon colour (see {@link #fogColour}), so distant land melts into the sky.
+ * The terrain fog takes the horizon colour (see {@link #fogColour}), so distant land melts into the sky, and
+ * looking toward the sun draws a lens flare over the screen ({@link LensFlare}).
  * Client only; the server never loads this class.
  */
 public final class EdolasSky {
@@ -205,7 +206,7 @@ public final class EdolasSky {
 
     // --- drawing --------------------------------------------------------------------------------------
 
-    public static void render(Matrix4f frustum, float partialTick) {
+    public static void render(Matrix4f frustum, Matrix4f projection, float partialTick) {
         var mc = Minecraft.getInstance();
         var level = mc.level;
         if (level == null || level.dimension() != Edolas.LEVEL) return;
@@ -230,6 +231,7 @@ public final class EdolasSky {
         RenderSystem.setShaderColor(1, 1, 1, 1);
 
         drawDome(m, p, timeOfDay);
+        LensFlare.capture(m, projection, p.sun, Math.max(0, Math.min(1, (h + .05f) / .15f)) * clear, pack(key(SUN_COLOUR, h)));
 
         float stars = clear * Math.max(0, Math.min(1, (-h - .02f) / .25f));
         if (stars > 0) drawStars(pose, timeOfDay, stars);
@@ -385,7 +387,7 @@ public final class EdolasSky {
         sprite(buf, m, p.sun, 70 + 30 * low, 70 + 30 * low, 0, 0, 5, fade(col, (int) (255 * up * (.55f + .3f * low))), 255);
         sprite(buf, m, p.sun, 58, 58, ticks * .03f, 1, 5, fade(col, (int) (255 * up * .32f)), 255);
         sprite(buf, m, p.sun, 11, 11, 0, 2, 5, fade(0xFFFFFF, (int) (255 * up)), 255);
-        sprite(buf, m, p.sun, 150, 5 + 3 * low, 0, 3, 5, fade(col, (int) (255 * up * (.18f + .25f * low))), 255);
+        // The level lens streak is drawn on the screen by LensFlare.
         draw(buf);
     }
 

@@ -106,4 +106,14 @@ class EdolasSkyTest {
         assertEquals(w, img.getWidth(), name);
         assertEquals(h, img.getHeight(), name);
     }
+
+    @Test
+    void lensFlareFollowsTheLineThroughTheCentreAndFadesOffAxis() {
+        var at = com.arcaneguilds.world.edolas.client.LensFlare.ghostAt(100, 50, 200, 150, 2);
+        assertEquals(300, at[0], 1e-4);
+        assertEquals(250, at[1], 1e-4);
+        assertEquals(1, com.arcaneguilds.world.edolas.client.LensFlare.falloff(0), 1e-6);
+        assertTrue(com.arcaneguilds.world.edolas.client.LensFlare.falloff(.5f) > com.arcaneguilds.world.edolas.client.LensFlare.falloff(1f));
+        assertEquals(0, com.arcaneguilds.world.edolas.client.LensFlare.falloff(2f), 1e-6, "none once the sun is well off screen");
+    }
 }
