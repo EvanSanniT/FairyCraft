@@ -106,7 +106,7 @@ public final class AnimaGate {
         p.connection.send(new ClientboundSetTitleTextPacket(Component.literal("EDOLAS").withStyle(s -> s.withColor(0xB5E853))));
         if (first) {
             p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal("Your magic will not work on the other side.")));
-            p.sendSystemMessage(Component.literal("Your magic will not work on the other side. An X-Ball lets it answer for a while, and /spawn takes you home."));
+            p.sendSystemMessage(Component.literal("Your magic will not work on the other side. An X-Ball lets it answer for a while, and /spawn takes you home. Next time, /warp edolas brings you straight back."));
         } else {
             p.connection.send(new ClientboundSetSubtitleTextPacket(Component.empty()));
         }
