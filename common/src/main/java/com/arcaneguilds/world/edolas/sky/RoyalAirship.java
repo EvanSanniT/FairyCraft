@@ -191,7 +191,9 @@ public final class RoyalAirship {
             data.setDirty();
         }
         if (data.ship == null) {
-            if (now >= data.nextFlight && !level.players().isEmpty()) launch(server);
+            // On Peaceful the crew couldn't stay aboard, so the Royal Army keeps its ships home.
+            if (now >= data.nextFlight && !level.players().isEmpty() && level.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL)
+                launch(server);
             return;
         }
         var ship = current(server);

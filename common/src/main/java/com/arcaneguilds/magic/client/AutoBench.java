@@ -1076,6 +1076,8 @@ final class AutoBench {
             case 63 -> {
                 var srv = mc.getSingleplayerServer();
                 srv.execute(() -> {
+                    benchDifficulty = srv.getWorldData().getDifficulty();
+                    srv.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);  // the airship's Royal crew are hostiles
                     var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
                     var c = new net.minecraft.core.BlockPos(parkourStart.getX() + 300, 200, parkourStart.getZ());
                     long t0 = System.nanoTime();
@@ -1098,7 +1100,7 @@ final class AutoBench {
                     return;
                 }
                 if (++journeyWait < 240 || builtAt < 0 && (builtAt = journeyWait) < 0) return;
-                if (journeyWait - builtAt < 200 || !lit(mc) && journeyWait - builtAt < 3000) return;
+                if (journeyWait - builtAt < 200 || !lit(mc) && journeyWait - builtAt < 9000) return;
                 var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
                 boolean palace = data.built && lvl.getBlockState(data.throne).is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK);
                 journeyShot(mc, "19-extalia", palace, "Extalia raised at " + data.extalia.toShortString() + "; throne "
@@ -1142,6 +1144,9 @@ final class AutoBench {
                 for (var e : mc.level.entitiesForRendering())
                     if (e instanceof com.arcaneguilds.world.edolas.mobs.ExceedCitizen && e.hasCustomName()) exiles++;
                 journeyShot(mc, "21-exile-farm", exiles == 2, exiles + "/2 exiles at the farm isle");
+                srv.execute(() -> {
+                    if (benchDifficulty != null) srv.setDifficulty(benchDifficulty, true);
+                });
                 journeyStep = 99;
             }
             case 99 -> {
