@@ -1,0 +1,24 @@
+{
+  "title": "White Shadow Dragon Mode",
+  "family": "dragon",
+  "magics": [
+    "arcaneguilds:shadow_dragon_slayer"
+  ],
+  "unlock": {
+    "rank": "B",
+    "level": 41,
+    "eat_magic": [
+      "arcaneguilds:white_dragon_slayer"
+    ]
+  },
+  "drain_per_sec": 8,
+  "start_cost": 10,
+  "mods": {
+    "damage": 0.1,
+    "extra_element": "light"
+  },
+  "fx": {
+    "preset": "arcaneguilds:white_shadow_mode",
+    "tint": "#F5EDFF"
+  }
+}

@@ -118,6 +118,15 @@ public final class LedgerEffects {
         var def = MagicKits.active().powerUps().get(id);
         if (def == null) return;
         var move = PowerUpVisuals.carrier(id, tag.getString("school"), def);
+        if (phase.equals("powerup_chain") || phase.equals("powerup_dive")) {
+            Vec3 a = new Vec3(tag.getDouble("ax"), tag.getDouble("ay"), tag.getDouble("az"));
+            Vec3 b = new Vec3(tag.getDouble("bx"), tag.getDouble("by"), tag.getDouble("bz"));
+            int duration = phase.equals("powerup_chain") ? 8 : 14;
+            if (tracks.size() >= 256) tracks.remove(0);
+            tracks.add(new Track(move, phase, owner, now, a, b, duration, 1, now));
+            SoundStacks.play(move, SoundStacks.Beat.IMPACT, a);
+            return;
+        }
         if (phase.equals("powerup_finisher")) {
             // Evan's pick 5 (Dec 13): the first spell that lands in a power-up bursts: a heavy hit with its pause,
             // debris and shake, the dome blast and a wide ring in the power-up's colour, and a shower of sprites.
@@ -695,6 +704,12 @@ public final class LedgerEffects {
                 canvas.pose(pose.last());
                 continue;
             }
+            if (t.phase.equals("powerup_chain") || t.phase.equals("powerup_dive")) {
+                if (t.phase.equals("powerup_chain"))
+                    com.arcaneguilds.magic.client.fx.Step38Shapes.arc(canvas, a, t.b, camera, age, low());
+                else com.arcaneguilds.magic.client.fx.Step38Shapes.dive(canvas, a, t.b, camera, age, low());
+                continue;
+            }
             if (t.phase.equals("memory")) {
                 // Evan (Dec 13): the spell Memory Copy holds floats over the hand, its school's seal on a glowing
                 // orb. In your own first person the HUD names it instead (SpellHud).
@@ -807,6 +822,16 @@ public final class LedgerEffects {
             }
             draw(mesh, t, progress, dir.length());
         }
+        // Evan (Dec 13-14): every Slayer power-up's flames are the Roars' pixel puffs, drawn in the world round the mage.
+        double puffAge = level.getGameTime() + partial;
+        eachPowerUp((attachment, owner) -> {
+            var entity = level.getEntity(owner);
+            if (entity == null || entity.isInvisible()) return;
+            Vec3 feet = entity.getPosition(partial).subtract(camera);
+            int tint = attachment.move.fx().resolvedTint(level.getGameTime(), MagicFx.school(attachment.move).primary);
+            com.arcaneguilds.magic.client.fx.Step38Shapes.puffs(canvas, attachment.preset, attachment.move.school(),
+                    tint, feet.x, feet.y, feet.z, puffAge, low());
+        });
         TravelFx.render(canvas, camera, partial);
         TeacherFx.render(canvas, camera, partial);
         ImpactFx.render(canvas, camera, partial);

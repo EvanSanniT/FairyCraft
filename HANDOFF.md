@@ -9,3 +9,5 @@
 - Tests: ae4c6ff compiled. Catalog tests failed while the shared Arts lacked their engine preset registrations and KitRules handling. Both are in this checkpoint. ac3e9f9 found a checked-exception declaration missing in the new Step30 test. 508863a fixed it and added wall and clash cases. The next build found four assertions assuming only the original moves or comparing all decoded school fields. This checkpoint checks the closed legacy roster, the separate six Arts, and the actual Arsenal entries in kit sync. Runtime tests pending. CI runs ./gradlew build, :neoforge:runGameTestServer, and runBenchClient on both loaders.
 - Decision: the four existing weapons receive weapon blocks. Cards and keys stay spell-only. Slow melee combos shorten their between-hit interval and recover the difference on the last swing so the 20-tick combo and listed average rates can coexist.
 - Names for Evan: none. Using the six approved Weapon Arts names.
+
+- Integration: PR #108 landed at 766f554 directly after the step opened. The work branch now includes it. Both weapon and dual-mode hooks remain in Casting, and schema 11 preserves existing Lost data.

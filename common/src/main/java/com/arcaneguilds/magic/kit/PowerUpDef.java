@@ -9,21 +9,25 @@ import java.util.List;
 /** A sustained, separately equipped transformation. This codec is shared by data packs and kit sync. */
 public record PowerUpDef(String title, String family, List<String> magics, Unlock unlock, String locked,
                          float drainPerSec, int startCost, Mods mods, Look fx) {
-    public record Unlock(String rank, String rankGen3) {
+    public record Unlock(String rank, String rankGen3, int level, List<String> eatMagic) {
         static final Codec<Unlock> CODEC = RecordCodecBuilder.create(b -> b.group(
                 Codec.STRING.fieldOf("rank").forGetter(Unlock::rank),
-                Codec.STRING.optionalFieldOf("rank_gen3", "").forGetter(Unlock::rankGen3)
+                Codec.STRING.optionalFieldOf("rank_gen3", "").forGetter(Unlock::rankGen3),
+                Codec.intRange(0, 100).optionalFieldOf("level", 0).forGetter(Unlock::level),
+                Codec.STRING.listOf().optionalFieldOf("eat_magic", List.of()).forGetter(Unlock::eatMagic)
         ).apply(b, Unlock::new));
 
         public Unlock {
+            eatMagic = List.copyOf(eatMagic);
             MageRank.valueOf(rank);
             if (!rankGen3.isEmpty()) MageRank.valueOf(rankGen3);
         }
     }
 
     public record Mods(float damage, float speed, float roarRange, float demonDamage, float iceSlow,
-                       float defensePierce, float damageTaken) {
-        public static final Mods NONE = new Mods(0, 0, 0, 0, 0, 0, 0);
+                       float defensePierce, float damageTaken, boolean chainLightning, boolean pierce,
+                       boolean shadowDive, String extraElement) {
+        public static final Mods NONE = new Mods(0, 0, 0, 0, 0, 0, 0, false, false, false, "");
         static final Codec<Mods> CODEC = RecordCodecBuilder.create(b -> b.group(
                 Codec.floatRange(0, 4).optionalFieldOf("damage", 0f).forGetter(Mods::damage),
                 Codec.floatRange(0, 2).optionalFieldOf("speed", 0f).forGetter(Mods::speed),
@@ -31,7 +35,11 @@ public record PowerUpDef(String title, String family, List<String> magics, Unloc
                 Codec.floatRange(0, 4).optionalFieldOf("demon_damage", 0f).forGetter(Mods::demonDamage),
                 Codec.floatRange(0, 4).optionalFieldOf("ice_slow", 0f).forGetter(Mods::iceSlow),
                 Codec.floatRange(0, 1).optionalFieldOf("defense_pierce", 0f).forGetter(Mods::defensePierce),
-                Codec.floatRange(-.9f, 4).optionalFieldOf("damage_taken", 0f).forGetter(Mods::damageTaken)
+                Codec.floatRange(-.9f, 4).optionalFieldOf("damage_taken", 0f).forGetter(Mods::damageTaken),
+                Codec.BOOL.optionalFieldOf("chain_lightning", false).forGetter(Mods::chainLightning),
+                Codec.BOOL.optionalFieldOf("pierce", false).forGetter(Mods::pierce),
+                Codec.BOOL.optionalFieldOf("shadow_dive", false).forGetter(Mods::shadowDive),
+                Codec.STRING.optionalFieldOf("extra_element", "").forGetter(Mods::extraElement)
         ).apply(b, Mods::new));
     }
 
@@ -71,6 +79,10 @@ public record PowerUpDef(String title, String family, List<String> magics, Unloc
     public boolean matches(String schoolId) {
         return !schoolId.isEmpty() && magics.stream().anyMatch(pattern ->
                 pattern.startsWith("*") ? schoolId.endsWith(pattern.substring(1)) : schoolId.equals(pattern));
+    }
+
+    public int minimumLevel(int generation) {
+        return unlock.level() == 0 ? minimumRank(generation).minLevel : unlock.level();
     }
 
     public MageRank minimumRank(int generation) {
