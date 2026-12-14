@@ -42,6 +42,7 @@ public final class ArcaneGuilds {
         com.arcaneguilds.world.edolas.wanted.WantedRegistry.attributes();
         com.arcaneguilds.world.edolas.mobs.MobsRegistry.attributes();
         com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.attributes();
+        com.arcaneguilds.world.edolas.boss.BossRegistry.attributes();
         CommandRegistrationEvent.EVENT.register(
                 (dispatcher, context, selection) -> {
                     ModCommands.register(dispatcher);
@@ -135,6 +136,7 @@ public final class ArcaneGuilds {
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.sky.RoyalAirship::tick);
         // E3.6: Edolas counterparts.
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.counterpart.CounterpartQuest::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.boss.Bosses::tick);  // E3.7
         LifecycleEvent.SERVER_STARTED.register(com.arcaneguilds.world.edolas.counterpart.CounterpartQuest::loadTraits);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.hall.GuildHall::playerTick);
         // E2.3: mining Lacrima Ore restores the Magic Reserves (not in creative).

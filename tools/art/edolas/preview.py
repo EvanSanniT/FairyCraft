@@ -125,13 +125,17 @@ def render(qs, tex, yaw, pitch, size=420, scale=None):
     return Image.fromarray(img.astype(np.uint8))
 
 
+MODEL_OF = {"captains": "army"}  # sheets drawn on another sheet's model
+
+
 def sheet(name, textures, poses=None, views=((0.0, -0.25), (0.7, -0.3), (2.5, -0.3), (math.pi, -0.2))):
-    make, humanoid, scale, _ = make_mobs.MODELS[name]
+    model = MODEL_OF.get(name, name)
+    make, humanoid, scale, _ = make_mobs.MODELS[model]
     parts = make()
     tw, th = pack(parts, reserve=(64, 32) if humanoid else None)
     rows = []
     for t in textures:
-        qs = quads(parts, tw, th, poses or POSES.get(name, {}), make_mobs.HIDDEN.get(t, ()))
+        qs = quads(parts, tw, th, poses or POSES.get(model, {}), make_mobs.HIDDEN.get(t, ()))
         tex = Image.open(make_mobs.ENTITY / f"{t}.png")
         rows.append([render(qs, tex, yaw, pitch) for yaw, pitch in views])
     W = 420
@@ -148,6 +152,7 @@ VIEWS = {"ray": ((0.0, 0.5), (0.7, 0.6), (2.5, 0.6), (math.pi, -0.4))}
 
 SHEETS = {
     "army": ["royal_soldier", "royal_lancer", "royal_rifleman", "fairy_hunter"],
+    "captains": ["rose_captain", "conductor", "chief_of_staff", "panther_captain"],
     "husk": ["drained_husk"],
     "legion": ["legion", "legion_tamed", "legion_white"],
     "exceed": ["exceed_0", "exceed_1", "exceed_2"],

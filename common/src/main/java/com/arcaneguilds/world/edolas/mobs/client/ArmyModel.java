@@ -22,7 +22,11 @@ public class ArmyModel extends HumanoidModel<RoyalSoldier> {
             RoyalSoldier.Rank.SOLDIER, Set.of("visor", "brim", "goggles", "crest_lancer", "horn_l", "horn_r"),
             RoyalSoldier.Rank.LANCER, Set.of("visor", "brim", "goggles", "crest_soldier", "horn_l", "horn_r", "pouch"),
             RoyalSoldier.Rank.RIFLEMAN, Set.of("visor", "nose", "cheek_l", "cheek_r", "crest_soldier", "crest_lancer", "horn_l", "horn_r"),
-            RoyalSoldier.Rank.HUNTER, Set.of("brim", "goggles", "nose", "crest_lancer", "pouch"));
+            RoyalSoldier.Rank.HUNTER, Set.of("brim", "goggles", "nose", "crest_lancer", "pouch"),
+            RoyalSoldier.Rank.ROSE_CAPTAIN, Set.of("visor", "brim", "goggles", "nose", "crest_soldier", "horn_l", "horn_r"),
+            RoyalSoldier.Rank.CONDUCTOR, Set.of("visor", "goggles", "nose", "cheek_l", "cheek_r", "crest_soldier", "crest_lancer", "horn_l", "horn_r", "pouch"),
+            RoyalSoldier.Rank.CHIEF_OF_STAFF, Set.of("visor", "brim", "nose", "crest_lancer", "horn_l", "horn_r"),
+            RoyalSoldier.Rank.PANTHER_CAPTAIN, Set.of("visor", "brim", "goggles", "nose", "crest_soldier", "crest_lancer", "pouch"));
 
     private final ModelPart cape;
     private final Map<String, ModelPart> optional;

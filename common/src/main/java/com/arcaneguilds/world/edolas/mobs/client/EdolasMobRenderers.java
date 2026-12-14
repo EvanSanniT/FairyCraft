@@ -77,17 +77,23 @@ public final class EdolasMobRenderers {
         EntityRendererRegistry.register(WantedRegistry.ROYAL_RIFLEMAN, ctx -> army(ctx));
     }
 
+    /** E3.7: the four captains, on the army model in their own textures (scaled up a little). */
+    public static void registerCaptains() {
+        for (var b : com.arcaneguilds.world.edolas.boss.BossRules.Boss.values())
+            EntityRendererRegistry.register(com.arcaneguilds.world.edolas.boss.BossRegistry.type(b), EdolasMobRenderers::army);
+    }
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     static <T extends RoyalSoldier> net.minecraft.client.renderer.entity.EntityRenderer<T> army(EntityRendererProvider.Context ctx) {
         return (net.minecraft.client.renderer.entity.EntityRenderer) new HumanoidMobRenderer<RoyalSoldier, ArmyModel>(ctx, new ArmyModel(ArmyModel.layer().bakeRoot()), 0.5f) {
             @Override
             public ResourceLocation getTextureLocation(RoyalSoldier e) {
-                return tex(switch (e.rank()) {
-                    case HUNTER -> "fairy_hunter";
-                    case LANCER -> "royal_lancer";
-                    case RIFLEMAN -> "royal_rifleman";
-                    default -> "royal_soldier";
-                });
+                return tex(e.rank().texture);
+            }
+
+            @Override
+            protected void scale(RoyalSoldier e, com.mojang.blaze3d.vertex.PoseStack pose, float partial) {
+                if (e.rank().captain()) pose.scale(1.2f, 1.2f, 1.2f);  // E3.7: the captains stand a head taller
             }
         };
     }

@@ -160,6 +160,10 @@ public final class ClientEvents {
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.COUNTERPART,
                 com.arcaneguilds.world.edolas.counterpart.client.CounterpartRenderer::new);
+        // E3.7: the captains wear the army model; their waves and slices are drawn by BossFx.
+        com.arcaneguilds.world.edolas.mobs.client.EdolasMobRenderers.registerCaptains();
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.world.edolas.boss.BossRegistry.MARK, net.minecraft.client.renderer.entity.NoopRenderer::new);
         KeyMappingRegistry.register(CAST);
         dev.architectury.event.events.client.ClientRawInputEvent.MOUSE_SCROLLED.register(
                 (client, amountX, amountY) -> scroll(client, amountY)

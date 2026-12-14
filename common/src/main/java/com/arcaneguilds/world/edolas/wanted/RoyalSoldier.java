@@ -31,15 +31,25 @@ import java.util.UUID;
  */
 public class RoyalSoldier extends PathfinderMob {
     public enum Rank {
-        SOLDIER("Royal Soldier"),
-        LANCER("Royal Lancer"),
-        RIFLEMAN("Royal Rifleman"),
-        HUNTER("Fairy Hunter");
+        SOLDIER("Royal Soldier", "royal_soldier"),
+        LANCER("Royal Lancer", "royal_lancer"),
+        RIFLEMAN("Royal Rifleman", "royal_rifleman"),
+        HUNTER("Fairy Hunter", "fairy_hunter"),
+        // E3.7: the captains (bosses), on the same frame in their own colours.
+        ROSE_CAPTAIN("Rose Captain", "rose_captain"),
+        CONDUCTOR("The Conductor", "conductor"),
+        CHIEF_OF_STAFF("Chief of Staff", "chief_of_staff"),
+        PANTHER_CAPTAIN("Panther Captain", "panther_captain");
 
-        public final String title;
+        public final String title, texture;
 
-        Rank(String title) {
+        Rank(String title, String texture) {
             this.title = title;
+            this.texture = texture;
+        }
+
+        public boolean captain() {
+            return ordinal() >= ROSE_CAPTAIN.ordinal();
         }
     }
 
@@ -48,6 +58,8 @@ public class RoyalSoldier extends PathfinderMob {
 
     private @Nullable UUID hunting;
     private int idleSeconds;
+    /** E3.7: called in by a boss; fights whoever is near and leaves once the boss is gone. */
+    private @Nullable UUID escort;
     /** E3.4: an ambient patrol on Royal land rather than one sent after someone. */
     private boolean garrison;
 
@@ -99,6 +111,15 @@ public class RoyalSoldier extends PathfinderMob {
         return Rank.SOLDIER;
     }
 
+    /** False for the captains, who run their own fight instead of the Wanted patrol logic. */
+    protected boolean onDuty() {
+        return true;
+    }
+
+    public void escort(net.minecraft.world.entity.Entity boss) {
+        escort = boss.getUUID();
+    }
+
     public boolean garrison() {
         return garrison;
     }
@@ -134,7 +155,18 @@ public class RoyalSoldier extends PathfinderMob {
     protected void customServerAiStep() {
         super.customServerAiStep();
         setAggressive(getTarget() != null);  // synced: the model raises its weapon
-        if (tickCount % 20 != 0) return;
+        if (tickCount % 20 != 0 || !onDuty()) return;
+        if (escort != null) {
+            var boss = ((net.minecraft.server.level.ServerLevel) level()).getEntity(escort);
+            if (boss == null || !boss.isAlive()) {
+                discard();
+                return;
+            }
+            if (getTarget() == null || !getTarget().isAlive())
+                setTarget(level().getNearestPlayer(getX(), getY(), getZ(), 24,
+                        e -> e instanceof ServerPlayer p && !p.isCreative() && !p.isSpectator()));
+            return;
+        }
         // Nobody Wanted to chase: drop the target.
         if (getTarget() instanceof ServerPlayer t && Wanted.stars(t) == 0 && getLastHurtByMob() != t) setTarget(null);
         if (garrison && hunting == null) {
@@ -167,6 +199,7 @@ public class RoyalSoldier extends PathfinderMob {
         super.addAdditionalSaveData(tag);
         if (hunting != null) tag.putUUID("hunting", hunting);
         if (garrison) tag.putBoolean("garrison", true);
+        if (escort != null) tag.putUUID("escort", escort);
     }
 
     @Override
@@ -174,5 +207,6 @@ public class RoyalSoldier extends PathfinderMob {
         super.readAdditionalSaveData(tag);
         hunting = tag.hasUUID("hunting") ? tag.getUUID("hunting") : null;
         garrison = tag.getBoolean("garrison");
+        escort = tag.hasUUID("escort") ? tag.getUUID("escort") : null;
     }
 }

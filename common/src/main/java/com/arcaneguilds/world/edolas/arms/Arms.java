@@ -259,10 +259,16 @@ public final class Arms {
 
     /** Tells players within 64 blocks to draw an arm effect ({@code kind}) at {@code at} along {@code dir}. */
     static void fx(ServerPlayer p, String kind, Vec3 at, Vec3 dir, int hits) {
+        fxAt(p.serverLevel(), p, kind, at, dir, hits);
+    }
+
+    /** The same, from any entity (E3.7: the captains borrow the arms' looks). */
+    public static void fxAt(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.Entity by, String kind,
+                            Vec3 at, Vec3 dir, int hits) {
         var t = new CompoundTag();
         t.putString("phase", FX_PHASE);
         t.putString("kind", kind);
-        t.putInt("owner", p.getId());
+        t.putInt("owner", by.getId());
         t.putInt("hits", hits);
         t.putDouble("x", at.x);
         t.putDouble("y", at.y);
@@ -270,7 +276,7 @@ public final class Arms {
         t.putDouble("dx", dir.x);
         t.putDouble("dy", dir.y);
         t.putDouble("dz", dir.z);
-        for (ServerPlayer viewer : p.serverLevel().players())
+        for (ServerPlayer viewer : level.players())
             if (viewer.distanceToSqr(at) < 64 * 64) ModNetwork.sendEffect(viewer, t.copy());
     }
 

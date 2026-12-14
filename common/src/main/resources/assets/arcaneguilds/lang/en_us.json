@@ -483,5 +483,10 @@
   "item.arcaneguilds.royal_airship": "Royal Transport Airship",
   "entity.arcaneguilds.royal_airship": "Royal Transport Airship",
   "entity.arcaneguilds.counterpart": "Edolas Counterpart",
+  "entity.arcaneguilds.rose_captain": "Rose Captain",
+  "entity.arcaneguilds.conductor": "The Conductor",
+  "entity.arcaneguilds.chief_of_staff": "Chief of Staff",
+  "entity.arcaneguilds.panther_captain": "Panther Captain",
+  "entity.arcaneguilds.boss_mark": "Captain's Strike",
   "item.arcaneguilds.mirror_charm": "Mirror Charm"
 }

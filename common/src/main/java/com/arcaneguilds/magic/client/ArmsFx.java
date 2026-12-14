@@ -36,6 +36,7 @@ final class ArmsFx {
             BRASS_GLINT = style(.18, .8, .2, .002f, .16f, 10, Sprite.GLINT, BRASS),
             BATON_RING = style(.25, .6, .1, 0, .2f, 12, Sprite.RING, TEAL),
             PETAL = style(.1, .9, .3, .006f, .14f, 18, Sprite.CHIP, ROSE),
+            COUNTER_RING = style(.45, .3, .05, 0, .24f, 14, Sprite.RING, ANTI),
             PETAL_LIGHT = style(.08, .9, .4, .005f, .1f, 18, Sprite.GLINT, ROSE_LIGHT);
 
     private static int spearRgb(String form) {
@@ -86,6 +87,15 @@ final class ArmsFx {
                     burst(BATON_RING, 3, p, pull ? out.reverse() : out, owner, cast, mine, false);
                 }
                 ImpactFx.armHit(at, SchoolFx.WIND, TEAL, true);
+            }
+            case "countermand" -> {
+                // E3.7: the Chief of Staff's order: slate rings run out to the edge of its reach.
+                for (int i = 0; i < 16; i++) {
+                    double a = i * Math.PI / 8;
+                    Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
+                    burst(COUNTER_RING, 2, at.add(out.scale(Math.max(2, hits * .5))), out, owner, cast, mine, false);
+                }
+                ImpactFx.armHit(at, SchoolFx.CARD_MAGIC, ANTI, true);
             }
             case "rose_petals" -> {
                 burst(PETAL, 6 + hits * 4, at, new Vec3(0, 1, 0), owner, cast, mine, false);

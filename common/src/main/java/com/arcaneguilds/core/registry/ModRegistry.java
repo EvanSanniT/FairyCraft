@@ -262,6 +262,7 @@ public final class ModRegistry {
         com.arcaneguilds.world.edolas.arms.ArmsRegistry.init();
         com.arcaneguilds.world.edolas.mobs.MobsRegistry.init();
         com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.init();
+        com.arcaneguilds.world.edolas.boss.BossRegistry.init();
         BLOCKS.register();
         ITEMS.register();
         ENTITIES.register();

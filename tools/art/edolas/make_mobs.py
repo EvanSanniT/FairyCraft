@@ -109,6 +109,19 @@ ARMY = {
     "fairy_hunter": dict(plate=(46, 44, 54), trim=(196, 38, 44), cloth=(128, 22, 30), lining=(30, 28, 36),
                          leather=(44, 38, 40), skin=(60, 56, 64), hair=(28, 26, 30), iris=(220, 40, 40),
                          plume=(196, 38, 44), under=(36, 34, 42), trousers=(32, 30, 38)),
+    # E3.7: the four captains (bosses). Our own colourways on the army frame, titles only.
+    "rose_captain": dict(plate=(236, 230, 236), trim=GOLD, cloth=(196, 58, 104), lining=(250, 200, 214),
+                         leather=(120, 70, 60), skin=(232, 186, 150), hair=(238, 204, 120), iris=(200, 60, 110),
+                         plume=(232, 80, 122), under=(110, 84, 96), trousers=(70, 46, 60)),
+    "conductor": dict(plate=(40, 40, 46), trim=(240, 240, 236), cloth=(26, 26, 30), lining=(80, 200, 170),
+                      leather=(30, 30, 34), skin=(222, 176, 140), hair=(150, 40, 46), iris=(80, 200, 170),
+                      plume=(80, 200, 170), under=(60, 60, 68), trousers=(240, 240, 236)),
+    "chief_of_staff": dict(plate=(122, 116, 92), trim=(214, 176, 92), cloth=(70, 78, 52), lining=(140, 34, 40),
+                           leather=(92, 66, 44), skin=(206, 160, 128), hair=(200, 200, 196), iris=(120, 120, 60),
+                           plume=(214, 176, 92), under=(84, 80, 66), trousers=(56, 58, 44)),
+    "panther_captain": dict(plate=(36, 36, 44), trim=(236, 196, 60), cloth=(30, 30, 40), lining=(236, 196, 60),
+                            leather=(40, 36, 40), skin=(54, 52, 64), hair=(30, 30, 38), iris=(250, 210, 60),
+                            plume=(236, 196, 60), under=(44, 44, 54), trousers=(34, 34, 42), horn=(40, 40, 50)),
 }
 
 
@@ -118,6 +131,10 @@ HIDDEN = {
     "royal_lancer": {"visor", "brim", "goggles", "crest_soldier", "horn_l", "horn_r", "pouch"},
     "royal_rifleman": {"visor", "nose", "cheek_l", "cheek_r", "crest_soldier", "crest_lancer", "horn_l", "horn_r"},
     "fairy_hunter": {"brim", "goggles", "nose", "crest_lancer", "pouch"},
+    "rose_captain": {"visor", "brim", "goggles", "nose", "crest_soldier", "horn_l", "horn_r"},
+    "conductor": {"visor", "goggles", "nose", "cheek_l", "cheek_r", "crest_soldier", "crest_lancer", "horn_l", "horn_r", "pouch"},
+    "chief_of_staff": {"visor", "brim", "nose", "crest_lancer", "horn_l", "horn_r"},
+    "panther_captain": {"visor", "brim", "goggles", "nose", "crest_soldier", "crest_lancer", "pouch"},
     "legion": {"saddle"},
     "legion_white": {"saddle"},
     "exceed_0": {"hat", "apron", "scarf"},
@@ -327,7 +344,7 @@ def army_paint(name):
             t.ink(f, c, "b")
 
     def horn(t, b, tip=False):
-        c = (34, 30, 36)
+        c = q.get("horn", (34, 30, 36))
         fs = t.box(b, c, 0)
         for kind, f in fs.items():
             for y in range(0, f[3], 3):
