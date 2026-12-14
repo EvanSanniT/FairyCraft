@@ -1190,20 +1190,24 @@ final class AutoBench {
             }
             case 67 -> {
                 var srv = mc.getSingleplayerServer();
-                if (++journeyWait == 50) srv.execute(() -> {
-                    var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
-                    for (var e : captains)
-                        if (e.boss() == com.arcaneguilds.world.edolas.boss.BossRules.Boss.ROSE_CAPTAIN
-                                || e.boss() == com.arcaneguilds.world.edolas.boss.BossRules.Boss.PANTHER_CAPTAIN) {
-                            e.setYRot(180);
-                            e.mechanic(lvl);
-                        }
-                });
-                if (journeyWait < 50 + 30 || !lit(mc) && journeyWait < 2400) return;
-                int seen = 0;
-                for (var e : mc.level.entitiesForRendering())
+                // Wait for light first, then fire: the slice (warning 1 s) at once, the wave (1.6 s life) a little later,
+                // so both are on screen for the shot.
+                if (fired < 0) {
+                    if (++journeyWait < 50 || !lit(mc) && journeyWait < 2400) return;
+                    fired = journeyWait;
+                    fire(srv, com.arcaneguilds.world.edolas.boss.BossRules.Boss.PANTHER_CAPTAIN);
+                    return;
+                }
+                ++journeyWait;
+                if (journeyWait - fired == 12) fire(srv, com.arcaneguilds.world.edolas.boss.BossRules.Boss.ROSE_CAPTAIN);
+                if (journeyWait - fired < 26) return;
+                int seen = 0, marks = 0;
+                for (var e : mc.level.entitiesForRendering()) {
                     if (e instanceof com.arcaneguilds.world.edolas.boss.EdolasBoss) seen++;
-                journeyShot(mc, "22-captains", seen == 4, seen + "/4 captains drawn on the army model, with a rose wave and blade slices");
+                    if (e instanceof com.arcaneguilds.world.edolas.boss.BossMark) marks++;
+                }
+                journeyShot(mc, "22-captains", seen == 4 && marks >= 2, seen + "/4 captains drawn on the army model; "
+                        + marks + " wave/slice marks on screen");
                 srv.execute(() -> {
                     captains.forEach(net.minecraft.world.entity.Entity::discard);
                     captains.clear();
@@ -1229,6 +1233,18 @@ final class AutoBench {
 
     private static net.minecraft.world.Difficulty benchDifficulty;
     private static final java.util.List<com.arcaneguilds.world.edolas.boss.EdolasBoss> captains = new java.util.ArrayList<>();
+    private static int fired = -1;
+
+    private static void fire(net.minecraft.server.MinecraftServer srv, com.arcaneguilds.world.edolas.boss.BossRules.Boss which) {
+        srv.execute(() -> {
+            var lvl = srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL);
+            for (var e : captains)
+                if (e.boss() == which) {
+                    e.setYRot(180);
+                    e.mechanic(lvl);
+                }
+        });
+    }
     private static int builtAt = -1;
     private static boolean framed;
 
