@@ -43,6 +43,7 @@ public final class ArcaneGuilds {
         com.arcaneguilds.world.edolas.mobs.MobsRegistry.attributes();
         com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.attributes();
         com.arcaneguilds.world.edolas.boss.BossRegistry.attributes();
+        com.arcaneguilds.world.edolas.raid.RaidRegistry.attributes();
         CommandRegistrationEvent.EVENT.register(
                 (dispatcher, context, selection) -> {
                     ModCommands.register(dispatcher);
@@ -68,6 +69,7 @@ public final class ArcaneGuilds {
             com.arcaneguilds.world.edolas.sky.RoyalAirship.reset();
             com.arcaneguilds.world.edolas.journey.Journey.reset();
             com.arcaneguilds.world.edolas.boss.FairyHunterBoss.reset();
+            com.arcaneguilds.world.edolas.raid.Raid.reset();
             Casting.reset();
             com.arcaneguilds.magic.progress.Progression.reset();
             com.arcaneguilds.magic.progress.PersonalBests.reset();
@@ -142,6 +144,7 @@ public final class ArcaneGuilds {
         // E3.6: Edolas counterparts.
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.counterpart.CounterpartQuest::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.boss.Bosses::tick);  // E3.7
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.raid.Raid::tick);  // E4.2
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.journey.Journey::tick);  // E3.8
         LifecycleEvent.SERVER_STARTED.register(com.arcaneguilds.world.edolas.counterpart.CounterpartQuest::loadTraits);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.hall.GuildHall::playerTick);

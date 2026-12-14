@@ -247,6 +247,8 @@ public final class ModRegistry {
                                                                         .forEach(i -> out.accept(i.get()));
                                                                 com.arcaneguilds.world.edolas.mobs.MobsRegistry.tabItems()
                                                                         .forEach(i -> out.accept(i.get()));
+                                                                com.arcaneguilds.world.edolas.raid.RaidRegistry.set()
+                                                                        .forEach(i -> out.accept(i.get()));
                                                                 out.accept(com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.MIRROR_CHARM.get());
                                                             })));
 
@@ -263,6 +265,7 @@ public final class ModRegistry {
         com.arcaneguilds.world.edolas.mobs.MobsRegistry.init();
         com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.init();
         com.arcaneguilds.world.edolas.boss.BossRegistry.init();
+        com.arcaneguilds.world.edolas.raid.RaidRegistry.init();
         BLOCKS.register();
         ITEMS.register();
         ENTITIES.register();
