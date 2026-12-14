@@ -233,8 +233,9 @@ final class AutoBench {
             LookScenes.heroOnly = 1;
             LookBench.show(LookScenes.Scene.HERO, root.resolve("rain"));
         }));
-        // Step 3.7: five concurrent power-ups, with both visual settings.
+        // The complete power-up gallery, plus a closer view of the dual modes and their action effects.
         jobs.add(new Job("powerups", "powerups", () -> {
+            LookScenes.dualModesClose = false;
             LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("powerups"));
             LedgerEffects.resetFormCost();
         }));
@@ -258,6 +259,25 @@ final class AutoBench {
                 }));
             }
         }
+        jobs.add(new Job("powerups-dual", "powerups-dual", () -> {
+            LookScenes.removeFormers();
+            LookScenes.dualModesClose = true;
+            LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("powerups-dual"));
+            LedgerEffects.resetFormCost();
+        }));
+        jobs.add(new Job("weapons", "weapons", () -> {
+            LookScenes.resetWeaponCost();
+            LookBench.show(LookScenes.Scene.WEAPONS, root.resolve("weapons"));
+        }));
+        jobs.add(new Job("weapons-low", "weapons", () -> {
+            LedgerEffects.setLow(true);
+            LookScenes.resetWeaponCost();
+            LookBench.show(LookScenes.Scene.WEAPONS, root.resolve("weapons-low"));
+        }));
+        jobs.add(new Job("weapons-observer", "weapons-observer", () -> {
+            LookScenes.resetWeaponCost();
+            LookBench.show(LookScenes.Scene.WEAPONS, root.resolve("weapons-observer"));
+        }));
         // L7 forms on two stand-ins facing the camera, then from the side.
         jobs.add(new Job("forms", "forms", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms"))));
         jobs.add(new Job("forms-side", "forms-side", () -> LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms-side"))));
@@ -421,7 +441,9 @@ final class AutoBench {
                 LookBench.reset();
             } else log("finished " + job.name);
             if (job.name.equals("moves-wave2-low") || job.name.equals("moves-devil-god-low")
-                    || job.name.equals("moves-other-lost-low") || job.name.equals("powerups-low")) LedgerEffects.setLow(false);
+                    || job.name.equals("moves-other-lost-low") || job.name.equals("powerups-low")
+                    || job.name.equals("weapons-low")) LedgerEffects.setLow(false);
+            if (job.name.startsWith("weapons")) log(job.name + " meshcost " + LookScenes.weaponCost());
             if (job.name.startsWith("powerups")) log(job.name + " formcost " + LedgerEffects.formCostReport());
             if (job.name.equals("forms-crowd")) {
                 String report = LedgerEffects.formCostReport() + " peakLive=" + LookScenes.formPeakLive
@@ -866,9 +888,12 @@ final class AutoBench {
                     case "herocam" -> tp(o.add(8.5, 3.2, -1.5), o.add(0, 1.2, 5.5));
                     // Over the Soul Extinctor caster's shoulder, so the HUD frame shows the scene too.
                     case "hudcam" -> tp(o.add(-1.9, 0, -1.4), o.add(-0.6, 1.5, 8));
-                    case "powerups" -> tp(o.add(0, 1.35, -6.2), o.add(0, 1.02, 1.5));
+                    case "powerups" -> tp(o.add(0, 1.1, -10.4), o.add(0, 1.1, 1.5));
+                    case "weapons" -> tp(o.add(0, 1.05, -5.5), o.add(0, 1.10, 1.5));
+                    case "weapons-observer" -> tp(o.add(-4.3, 1.3, -7.5), o.add(0, 1.15, 1.5));
+                    case "powerups-dual" -> tp(o.add(0, .95, -3.6), o.add(0, 1.1, 1.5));
                     case "powerup-close-0", "powerup-close-1", "powerup-close-2", "powerup-close-3", "powerup-close-4" -> {
-                        double x = LookScenes.POWER_SPACING * (2 - (preset.charAt(preset.length() - 1) - '0'));
+                        double x = LookScenes.POWER_SPACING * (3.5 - (preset.charAt(preset.length() - 1) - '0'));
                         yield tp(o.add(x + 1.2, .1, -2.3), o.add(x, 1.0, 1.5));
                     }
                     case "forms" -> tp(o.add(.25, .1, -3.0), o.add(0, -.5, 1.5));

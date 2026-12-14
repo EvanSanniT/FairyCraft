@@ -587,5 +587,200 @@
         "pitch": 0.75
       }
     ]
+  },
+  "lightning_flame_mode.start": {
+    "subtitle": "subtitles.arcaneguilds.lightning_flame_mode.start",
+    "sounds": [
+      {
+        "name": "minecraft:item.firecharge.use",
+        "type": "event",
+        "pitch": 1.15,
+        "volume": 0.55
+      }
+    ]
+  },
+  "lightning_flame_mode.end": {
+    "subtitle": "subtitles.arcaneguilds.lightning_flame_mode.end",
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event",
+        "pitch": 1.15,
+        "volume": 0.55
+      }
+    ]
+  },
+  "lightning_flame_mode.action": {
+    "subtitle": "subtitles.arcaneguilds.lightning_flame_mode.action",
+    "sounds": [
+      {
+        "name": "minecraft:entity.lightning_bolt.impact",
+        "type": "event",
+        "pitch": 1.15,
+        "volume": 0.55
+      }
+    ]
+  },
+  "iron_shadow_mode.start": {
+    "subtitle": "subtitles.arcaneguilds.iron_shadow_mode.start",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_iron",
+        "type": "event",
+        "pitch": 1.15,
+        "volume": 0.55
+      }
+    ]
+  },
+  "iron_shadow_mode.end": {
+    "subtitle": "subtitles.arcaneguilds.iron_shadow_mode.end",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.break",
+        "type": "event",
+        "pitch": 1.15,
+        "volume": 0.55
+      }
+    ]
+  },
+  "iron_shadow_mode.action": {
+    "subtitle": "subtitles.arcaneguilds.iron_shadow_mode.action",
+    "sounds": [
+      {
+        "name": "minecraft:entity.enderman.teleport",
+        "type": "event",
+        "pitch": 1.15,
+        "volume": 0.55
+      }
+    ]
+  },
+  "white_shadow_mode.start": {
+    "subtitle": "subtitles.arcaneguilds.white_shadow_mode.start",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 1.15,
+        "volume": 0.55
+      }
+    ]
+  },
+  "white_shadow_mode.end": {
+    "subtitle": "subtitles.arcaneguilds.white_shadow_mode.end",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.deactivate",
+        "type": "event",
+        "pitch": 1.15,
+        "volume": 0.55
+      }
+    ]
+  },
+  "lightning_flame_mode.start_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.lightning_bolt.impact",
+        "type": "event",
+        "pitch": 0.88,
+        "volume": 0.32
+      }
+    ]
+  },
+  "lightning_flame_mode.end_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.copper_bulb.turn_off",
+        "type": "event",
+        "pitch": 0.88,
+        "volume": 0.32
+      }
+    ]
+  },
+  "lightning_flame_mode.action_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.hit",
+        "type": "event",
+        "pitch": 0.88,
+        "volume": 0.32
+      }
+    ]
+  },
+  "iron_shadow_mode.start_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.respawn_anchor.charge",
+        "type": "event",
+        "pitch": 0.88,
+        "volume": 0.32
+      }
+    ]
+  },
+  "iron_shadow_mode.end_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.soul_sand.break",
+        "type": "event",
+        "pitch": 0.88,
+        "volume": 0.32
+      }
+    ]
+  },
+  "iron_shadow_mode.action_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.soul_sand.hit",
+        "type": "event",
+        "pitch": 0.88,
+        "volume": 0.32
+      }
+    ]
+  },
+  "white_shadow_mode.start_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.sonic_charge",
+        "type": "event",
+        "pitch": 0.88,
+        "volume": 0.32
+      }
+    ]
+  },
+  "white_shadow_mode.end_accent": {
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_cluster.break",
+        "type": "event",
+        "pitch": 0.88,
+        "volume": 0.32
+      }
+    ]
+  },
+  "weapon_swing": {
+    "subtitle": "subtitles.arcaneguilds.weapon_swing",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.sweep",
+        "type": "event"
+      }
+    ]
+  },
+  "weapon_shot": {
+    "subtitle": "subtitles.arcaneguilds.weapon_shot",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.shoot",
+        "type": "event"
+      }
+    ]
+  },
+  "weapon_pop": {
+    "subtitle": "subtitles.arcaneguilds.weapon_pop",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_cluster.break",
+        "type": "event"
+      }
+    ]
   }
 }

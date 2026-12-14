@@ -182,7 +182,7 @@ public final class ModNetwork {
                                         case "break_free" -> Casting.breakFreePress(p);
                                         case "start", "start1", "start2", "start3", "start4",
                                                 "release", "release1", "release2", "release3", "release4",
-                                                "cancel", "exit", "item", "travel" -> {
+                                                "cancel", "exit", "item", "travel", "weapon_swing", "weapon_art", "weapon_ammo" -> {
                                             if (m.revision == d.revision)
                                                 Casting.input(p, m.action);
                                         }
@@ -479,6 +479,7 @@ public final class ModNetwork {
                 Casting.drawnItem(p));
         t.putString("item", drawn == null ? "" : drawn.id());
         t.putString("item_title", drawn == null ? "" : drawn.title());
+        com.arcaneguilds.magic.WeaponArts.sync(p, persistent, t);
         // Step 2.13: a school try-out (unbound mage) and a bound mage's loadout practice look different on the HUD.
         if (PracticeArena.active(p)) t.putString("practice_kind", PracticeArena.kind(p));
         t.putInt("revision", persistent.revision);

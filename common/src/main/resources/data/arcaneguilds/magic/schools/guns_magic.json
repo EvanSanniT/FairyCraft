@@ -29,14 +29,16 @@
       "title": "Bisca's Rifle",
       "rarity": "rare",
       "source": "Bisca's long-range rifle",
-      "icon": "arcaneguilds:bisca_focus"
+      "icon": "arcaneguilds:bisca_focus",
+      "weapon": { "kind": "rifle", "art": "", "signature": "" }
     },
     {
       "id": "arcaneguilds:gun_alzack_revolvers",
       "title": "Alzack's Revolvers",
       "rarity": "uncommon",
       "source": "Alzack's twin revolvers",
-      "icon": "arcaneguilds:alzack_focus"
+      "icon": "arcaneguilds:alzack_focus",
+      "weapon": { "kind": "pistol", "art": "", "signature": "" }
     }
   ]
 }

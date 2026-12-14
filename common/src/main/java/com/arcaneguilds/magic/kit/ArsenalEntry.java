@@ -9,7 +9,29 @@ import java.util.Locale;
  * magic's own step (2.8 keys and armours); 2.7 builds the shelf, rarity and capacity.
  */
 public record ArsenalEntry(String id, String title, Rarity rarity, String source, String form, List<String> moves,
-                           String fullForm, List<String> fullMoves, String sourceMob, String icon) {
+                           String fullForm, List<String> fullMoves, String sourceMob, String icon, Weapon weapon) {
+    public ArsenalEntry(String id, String title, Rarity rarity, String source, String form, List<String> moves,
+                        String fullForm, List<String> fullMoves, String sourceMob, String icon) {
+        this(id, title, rarity, source, form, moves, fullForm, fullMoves, sourceMob, icon, null);
+    }
+
+    public enum Kind {
+        SWORD, SPEAR, AXE, HAMMER, PISTOL, RIFLE;
+
+        public String id() { return name().toLowerCase(Locale.ROOT); }
+        public boolean gun() { return this == PISTOL || this == RIFLE; }
+
+        public static Kind parse(String id) { return valueOf(id.toUpperCase(Locale.ROOT)); }
+    }
+
+    public record Weapon(Kind kind, String art, String signature) {
+        public Weapon {
+            java.util.Objects.requireNonNull(kind);
+            art = art == null ? "" : art;
+            signature = signature == null ? "" : signature;
+        }
+    }
+
     /** Step 2.7 shape: a shelf entry with no moves. */
     public ArsenalEntry(String id, String title, Rarity rarity, String source) {
         this(id, title, rarity, source, "", List.of(), "", List.of(), "", "");

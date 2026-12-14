@@ -884,6 +884,9 @@ public final class PlayerMenuScreen extends Screen {
                                     List<java.util.Map.Entry<String, com.arcaneguilds.magic.kit.PowerUpDef>> powers,
                                     int x0, int y0, int room, int bottom, int mx, int my) {
         var st = state();
+        var learned = new java.util.ArrayList<String>();
+        var learnedTag = st.getList("powerup_learned", net.minecraft.nbt.Tag.TAG_STRING);
+        for (int i = 0; i < learnedTag.size(); i++) learned.add(learnedTag.getString(i));
         var hint = Component.translatable("powerup.arcaneguilds.menu_hint", ClientEvents.glyph(ClientEvents.POWER_UP));
         g.drawString(font, MenuLayout.fit(hint.getString(), room, font::width), x0, y0, MUTED, false);
         y0 += 11;
@@ -907,7 +910,7 @@ public final class PlayerMenuScreen extends Screen {
             var def = entry.getValue();
             int y = y0 + (i - powerUpScroll) * rowHeight;
             int generation = st.getInt("slayer_generation");
-            var lock = com.arcaneguilds.magic.PowerUps.lockReason(def, school.id, generation, st.getInt("level"));
+            var lock = com.arcaneguilds.magic.PowerUps.lockReason(def, id, school.id, generation, st.getInt("level"), learned);
             boolean equipped = id.equals(st.getString("powerup_equipped"));
             boolean selectable = lock == null && !equipped && st.getString("powerup_active").isEmpty();
             int tint = lock == null ? 0xff000000 | PowerUpVisuals.tint(def, school.id) : 0xff817a72;
@@ -926,8 +929,10 @@ public final class PlayerMenuScreen extends Screen {
             g.drawString(font, MenuLayout.fit(name.getString(), chipX - textX - 4, font::width),
                     textX, y + 4, lock == null ? INK : MUTED, false);
             var rank = def.minimumRank(generation);
-            var resource = Component.translatable("powerup.arcaneguilds.cost", rank.letter, def.startCost(),
-                    new java.text.DecimalFormat("0.#").format(def.drainPerSec()));
+            var drain = new java.text.DecimalFormat("0.#").format(def.drainPerSec());
+            var resource = def.unlock().level() > 0
+                    ? Component.translatable("powerup.arcaneguilds.cost_level", def.minimumLevel(generation), def.startCost(), drain)
+                    : Component.translatable("powerup.arcaneguilds.cost", rank.letter, def.startCost(), drain);
             g.drawString(font, MenuLayout.fit(resource.getString(), room - 29, font::width), textX, y + 15, MUTED, false);
             var effects = PowerUpVisuals.effects(def);
             var line = lock != null ? lock.getString() : effects.stream().map(Component::getString)
@@ -1027,7 +1032,14 @@ public final class PlayerMenuScreen extends Screen {
                 // Step 2.14: an item with spells says which, and how to draw it.
                 var spells = com.arcaneguilds.magic.ItemKits.spells(MagicKits.active(), e);
                 if (!spells.isEmpty()) g.fill(sx + size - 5, sy + 1, sx + size - 1, sy + 5, accent);
-                if (hover) tip = Component.literal(e.title() + " · " + e.rarity().label
+                String weaponLevel = "";
+                if (e.weapon() != null) {
+                    int lv = com.arcaneguilds.magic.progress.Mastery.level(state().getCompound("weapon_hits").getInt(e.id()));
+                    String badge = Integer.toString(lv);
+                    g.drawString(font, badge, sx + size - font.width(badge) - 2, sy + size - 9, INK, false);
+                    weaponLevel = " · " + Component.translatable("weapon.arcaneguilds.level", lv).getString();
+                }
+                if (hover) tip = Component.literal(e.title() + " · " + e.rarity().label + weaponLevel
                         + (e.source().isEmpty() ? "" : " · " + e.source())
                         + (spells.isEmpty() ? "" : " · Spells: " + String.join(", ",
                                 spells.stream().map(PlayerMenuScreen::name).toList())
