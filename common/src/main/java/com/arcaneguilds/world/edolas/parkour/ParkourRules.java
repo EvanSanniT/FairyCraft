@@ -15,7 +15,7 @@ public final class ParkourRules {
     private ParkourRules() {}
 
     /** The placeholder course (and the plan) has five stages. */
-    public static final int DEFAULT_STAGES = 5;
+    public static final int DEFAULT_STAGES = 8;
     /** Falling further than this (blocks) mid-run takes you back to your last checkpoint. */
     public static final float FALL_RESET = 6.0F;
     /** A run left going this long is dropped (ticks: one hour). */

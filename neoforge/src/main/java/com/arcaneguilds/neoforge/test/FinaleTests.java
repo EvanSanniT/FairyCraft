@@ -112,6 +112,21 @@ public class FinaleTests {
         h.assertTrue(roof && wall && open && floor, "a hut has its finial, walls, an open door and a floor ("
                 + roof + ", " + wall + ", " + open + ", " + floor + ")");
 
+        // The village proper uses Extalia's house templates.
+        var hat = h.absolutePos(new BlockPos(2, 50, 4));
+        var corner = Finale.house(level, hat, 0, 1);
+        int solid = 0;
+        boolean hasDoor = false;
+        if (corner != null)
+            for (var p : BlockPos.betweenClosed(corner, corner.offset(16, 20, 16))) {
+                var st = level.getBlockState(p);
+                if (!st.isAir()) solid++;
+                if (st.is(Blocks.SPRUCE_DOOR)) hasDoor = true;
+            }
+        if (corner != null)
+            for (var p : BlockPos.betweenClosed(corner.offset(-1, -7, -1), corner.offset(17, 22, 17))) level.setBlock(p.immutable(), Blocks.AIR.defaultBlockState(), 2);
+        h.assertTrue(corner != null && solid > 800 && hasDoor, "an Extalia house stands in the village (" + solid + " blocks, door " + hasDoor + ")");
+
         var centre = h.absolutePos(new BlockPos(2, 1, 4));
         int placed = Finale.settle(level, centre, 3);
         var settlers = level.getEntitiesOfClass(ExceedCitizen.class, new AABB(centre).inflate(8), e -> e.getTags().contains(Finale.SETTLER_TAG));

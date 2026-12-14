@@ -395,7 +395,9 @@ public final class Finale {
         for (int[] o : FinaleRules.huts()) {
             int x = centre.getX() + o[0], z = centre.getZ() + o[1];
             level.getChunk(x >> 4, z >> 4);
-            hut(level, new BlockPos(x, surface(level, x, z), z), (float) Math.atan2(-o[1], -o[0]));
+            var at = new BlockPos(x, surface(level, x, z), z);
+            float facing = (float) Math.atan2(-o[1], -o[0]);
+            if (house(level, at, facing, built % 2) == null) hut(level, at, facing);
             built++;
         }
         return built;
@@ -428,7 +430,41 @@ public final class Finale {
     }
 
     /**
-     * One round Exceed hut (public for GameTests): white walls, a blue dome, a doorway facing {@code facing} (radians,
+     * One Exceed house from Extalia's own templates ({@code extalia_house_0/1}), turned so its door faces
+     * {@code facing} (radians, 0 = +x), standing on the ground at {@code at} (the first air block). Public for
+     * GameTests. Returns the template's corner, or null if the template is missing.
+     */
+    public static @Nullable BlockPos house(ServerLevel level, BlockPos at, float facing, int variant) {
+        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("arcaneguilds", "edolas/extalia_house_" + variant);
+        var template = level.getServer().getStructureManager().get(id).orElse(null);
+        if (template == null) return null;
+        var size = template.getSize();
+        // The templates' doors face north; turn that toward the plaza.
+        double fx = Math.cos(facing), fz = Math.sin(facing);
+        var rot = Math.abs(fx) >= Math.abs(fz)
+                ? (fx > 0 ? net.minecraft.world.level.block.Rotation.CLOCKWISE_90 : net.minecraft.world.level.block.Rotation.COUNTERCLOCKWISE_90)
+                : (fz > 0 ? net.minecraft.world.level.block.Rotation.CLOCKWISE_180 : net.minecraft.world.level.block.Rotation.NONE);
+        var pivot = new BlockPos(size.getX() / 2, 0, size.getZ() / 2);
+        BlockPos origin = at.offset(-pivot.getX(), -1, -pivot.getZ());  // ground_level 1: the plinth sits in the ground
+        // Clear the ground's plants and fill under the footing so it never floats on a slope.
+        var pos = new BlockPos.MutableBlockPos();
+        for (int dx = 0; dx < size.getX(); dx++)
+            for (int dz = 0; dz < size.getZ(); dz++) {
+                int x = origin.getX() + dx, z = origin.getZ() + dz;
+                for (int y = at.getY(); y < at.getY() + size.getY(); y++)
+                    if (!level.getBlockState(pos.set(x, y, z)).isAir()) level.setBlock(pos, Blocks.AIR.defaultBlockState(), SET);
+                for (int y = at.getY() - 2; y >= at.getY() - 6; y--) {
+                    if (!level.getBlockState(pos.set(x, y, z)).canBeReplaced()) break;
+                    level.setBlock(pos, Blocks.DIRT.defaultBlockState(), SET);
+                }
+            }
+        var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings().setRotation(rot).setRotationPivot(pivot);
+        template.placeInWorld(level, origin, origin, settings, level.random, Block.UPDATE_CLIENTS);
+        return origin;
+    }
+
+    /**
+     * One round Exceed hut, the fallback when the house templates are missing (public for GameTests): white walls, a blue dome, a doorway facing {@code facing} (radians,
      * 0 = +x). {@code at} is the first air block above the ground at its centre. Returns the door's floor position.
      */
     public static BlockPos hut(ServerLevel level, BlockPos at, float facing) {
@@ -552,7 +588,7 @@ public final class Finale {
                     d.village = p.blockPosition();
                     d.setDirty();
                     c.getSource().sendSuccess(() -> Component.literal("The Exceed Village will be built at " + d.village.toShortString()
-                            + ". It needs about 40x40 blocks of open ground."), true);
+                            + ". It needs about 56x56 blocks of open ground."), true);
                     return 1;
                 }).then(Commands.literal("clear").executes(c -> {
                     var d = FinaleData.get(c.getSource().getServer());

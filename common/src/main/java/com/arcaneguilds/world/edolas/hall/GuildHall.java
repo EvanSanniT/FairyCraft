@@ -71,7 +71,7 @@ public final class GuildHall {
 
     public static Vec3i size(MinecraftServer server) {
         var t = template(server);
-        return t == null ? new Vec3i(33, 24, 33) : t.getSize();
+        return t == null ? new Vec3i(33, 32, 33) : t.getSize();
     }
 
     /** The template's corner for a site (the site is the hall's centre, at walking level). */

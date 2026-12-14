@@ -25,7 +25,7 @@ public final class FinaleRules {
     /** How far above an isle's top the script clears (its buildings, trees and crystal). */
     public static final int CLEAR_ABOVE = 48;
     /** Huts in the Exceed Village, their ring radius, and the most Exceed that settle there. */
-    public static final int HUTS = 6, HUT_RING = 13, MIN_SETTLERS = 8, MAX_SETTLERS = 16;
+    public static final int HUTS = 6, HUT_RING = 20, MIN_SETTLERS = 8, MAX_SETTLERS = 16;
 
     public enum Action { NONE, WARN, READY }
 

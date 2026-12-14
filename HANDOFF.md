@@ -1,4 +1,38 @@
-# HANDOFF: Edolas E4.4 Finale: Reverse Anima (branch `server/edolas-e4.4-finale`, on top of E4.3)
+# HANDOFF: Edolas detail pass: buildings and a longer parkour (branch `terra/edolas-e4.5-detail`, on top of E4.4)
+
+- **Asked for by the server owner:** redo all the buildings in much more detail; make the parkour longer and harder, but still doable.
+- **Local only:** not pushed yet.
+- **Done (all original builds, made by code in `tools/art/edolas/`):**
+  - **Capital Parkour** (`make_parkour.py`): 8 stages and 71 jumps (was 5 stages). The new stages:
+    - Stage 6, sky lanterns: single-block glass posts with diagonal and step-up jumps, then a three-block leap off a beam.
+    - Stage 7, the broken aqueduct: a drop, then two-by-two diagonals onto single blocks, then a climb.
+    - Stage 8, Royal banners: single blocks up and across to a last isle with the finish pad.
+
+    Every jump still passes the script's vanilla-movement check (widest gap 3 with a run-up). `ParkourRules.DEFAULT_STAGES` is now 8.
+  - **Extalia palace** (`make_extalia.py`):
+    - Radial paving; an outer wall with eight turrets; a gatehouse with two towers and a portcullis.
+    - The avenue has lamp posts, hedges and two fountains.
+    - The keep has pilasters, arched windows, a balcony, a window drum, a gold-ribbed dome with a cupola, and the ears.
+    - Inside the keep: a column ring, a chandelier, a gallery with a spiral stair, banners, a canopied throne dais, and the archive with chiseled bookshelves.
+    - Four towers with corbelled walks.
+    - Blossom-tree gardens.
+
+    Templates are recentred (`Build.recentre`) so the game's place-by-middle still lines up, and the spots in `sky.json` are shifted to match.
+  - **Exceed houses:** two storeys (15×19×15). They have timber posts, shutters and window boxes, a jettied upper floor, a dormer, a smoking chimney and a porch with lanterns. Inside: beds, a table, a stove, shelves, and a ladder to the upper room.
+  - **Lacrima crystal:** more shards, lacrima veins in the rock, and a Royal Army mining rig with chains, lanterns, a winch and a cart.
+  - **Exile farm:** a smoking chimney, shutters, a porch bench, a windmill, a chicken coop, a beehive, two apple trees and lamp posts.
+  - **Guild hall** (`make_guild_hall.py`, now 33×32×33):
+    - Outside: a timber frame with braces and plaster, window boxes and shutters, buttresses, a porch on posts with banners, dormers, barge boards, a bell cupola with a vane, and a smoking chimney.
+    - Inside: chandeliers, a west gallery with a stair, a stone fireplace round the hearth, a bar with stools and kegs, and tables with candles.
+
+    The hearth, spawn and return ring are where they were.
+  - **Exceed Village (finale):** built from the Extalia house templates (`Finale.house`), turned to face the plaza, on a ring of 20 (about 56×56 blocks now).
+  - `tools/art/edolas/build_preview.py`: an isometric preview of any structure template, using the textures from the Gradle client jar, so builds can be checked without starting the game.
+- **Tests:** JUnit all pass (323). GameTests all pass (280); `FinaleTests` also places a real Extalia house.
+
+---
+
+# Earlier: Edolas E4.4 Finale: Reverse Anima (branch `server/edolas-e4.4-finale`, on top of E4.3)
 
 - **Step:** E4.4 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `server/edolas-e4.3-anima-rift`. Merge order: … → E4.2 → E4.3 → this.
 - **Local only:** not pushed yet.

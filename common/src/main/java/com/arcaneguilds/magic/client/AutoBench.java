@@ -868,7 +868,7 @@ final class AutoBench {
                 server(mc, "gamemode spectator @a");
                 server(mc, String.format(Locale.ROOT, "execute in arcaneguilds:edolas run tp @a %.1f %d %.1f facing %d %d %d",
                         isle.getX() + 6.5, isle.getY() + 3, isle.getZ() + 0.5, isle.getX() - 12, isle.getY() - 4, isle.getZ()));
-                parkourResult = String.format(Locale.ROOT, "ran start -> checkpoints 1-5 -> finish on the real pads (%d missed); time %s, first clear %s",
+                parkourResult = String.format(Locale.ROOT, "ran start -> every checkpoint -> finish on the real pads (%d missed); time %s, first clear %s",
                         parkourMissed, best == null ? "none" : com.arcaneguilds.world.edolas.parkour.ParkourRules.time(best.ticks()),
                         data.cleared.contains(sp.getUUID()) ? "rewarded" : "not rewarded");
                 parkourOk = ok;
@@ -1360,7 +1360,7 @@ final class AutoBench {
                 journeyShot(mc, "26-extalia-ruins", done, done ? "Reverse Anima done: Extalia in ruins" : "the finale never finished");
                 srv.execute(() -> {
                     var v = com.arcaneguilds.world.edolas.finale.FinaleData.get(srv).village;
-                    look(srv.overworld(), v.getX() + 18.5, v.getY() + 12, v.getZ() - 20.5, v.getX() + 0.5, v.getY() + 1, v.getZ() + 0.5);
+                    look(srv.overworld(), v.getX() + 30.5, v.getY() + 20, v.getZ() - 34.5, v.getX() + 0.5, v.getY() + 1, v.getZ() + 0.5);
                 });
                 journeyStep = 73;
                 journeyWait = 0;

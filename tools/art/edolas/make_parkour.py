@@ -4,12 +4,15 @@
   data/arcaneguilds/structure/edolas/capital_parkour.nbt   the template
   data/arcaneguilds/edolas/parkour.json                     where its start, board and stages are
 
-The Royal City (E2.1) isn't built yet, so this stands in for it: five stages in its spirit.
+The Royal City (E2.1) isn't built yet, so this stands in for it: eight stages in its spirit.
   1 outer walls   a crenellated wall walk with one-block gaps (easy)
   2 rooftops      flat roofs of town houses, two-block gaps, some up a block (easy)
   3 E-Land rides  carnival pillars and a rail beam, small targets (medium)
   4 tower spiral  single steps spiralling up round a tower, the last loop with wider gaps (hard)
   5 final leap    off the tower top, three blocks across and one down onto a floating isle (hard)
+  6 sky lanterns  single-block posts, diagonals and step-ups, then a three-block leap off a beam (hard)
+  7 aqueduct      a drop, then diagonal two-by-two jumps onto single blocks and a climb (expert)
+  8 royal banners single blocks again, up and across, to the last isle and the finish (expert)
 
 Every jump is checked against vanilla movement before anything is written (see check()): how far across, how
 far up, a run-up before long jumps, and head room along the way. When a builder replaces this course in the real
@@ -28,7 +31,7 @@ import make_guild_hall as nbtlib  # noqa: E402  (its minimal NBT writer)
 
 DATA = Path("common/src/main/resources/data/arcaneguilds")
 NS = "arcaneguilds"
-STAGES = 5
+STAGES = 8
 
 grid = {}
 
@@ -120,13 +123,54 @@ CHECKPOINTS[5] = ((TOWER[0] + TOWER[2]) // 2, TOP_Y, (TOWER[1] + TOWER[3]) // 2)
 # Stage 5: the final leap east onto a floating isle, three across and one down.
 ISLE = (48, 55, 54, 61, TOP_Y - 1)
 step(5, *ISLE)
-FINISH = (51, TOP_Y - 1, 58)
+Y0 = TOP_Y - 1
+CHECKPOINTS[6] = (51, Y0, 58)
 
-SX, SZ = 57, 72
-SY = TOP_Y + 6
+# Stage 6: sky lanterns. Single-block posts (diagonals, step-ups), a beam for a run-up, a three-block leap.
+LANTERNS = [(57, 58, 0), (59, 56, 1), (62, 56, 1), (64, 58, 2), (67, 60, 2), (69, 62, 3)]
+for x, z, dy in LANTERNS:
+    step(6, x, z, x, z, Y0 + dy)
+LANTERN_BEAM = (71, 62, 73, 62, Y0 + 3)
+step(6, *LANTERN_BEAM)
+PLAT7 = (77, 60, 79, 64, Y0 + 3)
+step(6, *PLAT7)
+CHECKPOINTS[7] = (78, Y0 + 3, 62)
+
+# Stage 7: the broken aqueduct. Down one and three across, then two-by-two diagonals onto single blocks.
+AQUEDUCT = [(83, 62, 2), (86, 65, 2), (89, 68, 2), (91, 70, 3), (93, 72, 4), (95, 74, 5)]
+for x, z, dy in AQUEDUCT:
+    step(7, x, z, x, z, Y0 + dy)
+AQ_BEAM = (97, 74, 100, 74, Y0 + 5)
+step(7, *AQ_BEAM)
+PLAT8 = (104, 72, 106, 76, Y0 + 5)
+step(7, *PLAT8)
+CHECKPOINTS[8] = (105, Y0 + 5, 74)
+
+# Stage 8: royal banners. Single blocks up and across, one more two-by-two diagonal, then the last isle.
+BANNERS = [(108, 71, 6), (110, 69, 7), (113, 66, 7), (115, 64, 8), (118, 64, 8), (121, 62, 8)]
+for x, z, dy in BANNERS:
+    step(8, x, z, x, z, Y0 + dy)
+LAST_ISLE = (124, 58, 130, 64, Y0 + 6)
+step(8, *LAST_ISLE)
+FINISH = (127, Y0 + 6, 61)
+
+SX, SZ = 134, 80
+SY = TOP_Y + 14
 
 
 # ---- the build ----
+def isle(ix0, iz0, ix1, iz1, iy):
+    """A small floating isle: Edolas grass on top, a tapering underside."""
+    cx, cz = (ix0 + ix1) / 2, (iz0 + iz1) / 2
+    for depth in range(0, 7):
+        r = 3.6 - depth * 0.55
+        for x in range(ix0 - 1, ix1 + 2):
+            for z in range(iz0 - 1, iz1 + 2):
+                if (x - cx) ** 2 + (z - cz) ** 2 <= r * r or (depth == 0 and ix0 <= x <= ix1 and iz0 <= z <= iz1):
+                    name = f"{NS}:edolas_grass_block" if depth == 0 else f"{NS}:edolas_dirt" if depth < 3 else "minecraft:stone"
+                    put(x, iy - 1 - depth, z, name, **({"snowy": False} if depth == 0 else {}))
+
+
 def build():
     # Ground: the plaza, and a grass floor under the whole course so a fall lands somewhere.
     fill(0, 0, 0, SX - 1, 0, SZ - 1, f"{NS}:edolas_grass_block", snowy=False)
@@ -198,18 +242,65 @@ def build():
     for x, z in ((tx0, tz0), (tx1, tz0), (tx0, tz1), (tx1, tz1)):
         put(x, TOP_Y - 1, z, "minecraft:sea_lantern")  # set into the deck, flush
 
-    # Stage 5: the floating isle: Edolas grass on top, a tapering underside, a lacrima crystal and a lantern.
-    ix0, iz0, ix1, iz1, iy = ISLE
-    cx, cz = (ix0 + ix1) / 2, (iz0 + iz1) / 2
-    for depth in range(0, 7):
-        r = 3.6 - depth * 0.55
-        for x in range(ix0 - 1, ix1 + 2):
-            for z in range(iz0 - 1, iz1 + 2):
-                if (x - cx) ** 2 + (z - cz) ** 2 <= r * r or (depth == 0 and ix0 <= x <= ix1 and iz0 <= z <= iz1):
-                    name = f"{NS}:edolas_grass_block" if depth == 0 else f"{NS}:edolas_dirt" if depth < 3 else "minecraft:stone"
-                    put(x, iy - 1 - depth, z, name, **({"snowy": False} if depth == 0 else {}))
-    put(ix1, iy, iz0, f"{NS}:lacrima_ore")
-    put(ix1, iy, iz1, "minecraft:lantern", hanging=False, waterlogged=False)
+    # Stage 5: the floating isle (checkpoint 6), and the last isle at the end of stage 8.
+    isle(*ISLE)
+    put(ISLE[2], ISLE[4], ISLE[1], f"{NS}:lacrima_ore")
+    put(ISLE[2], ISLE[4], ISLE[3], "minecraft:lantern", hanging=False, waterlogged=False)
+    isle(*LAST_ISLE)
+    lx0, lz0, lx1, lz1, ly = LAST_ISLE
+    for x, z in ((lx0, lz0), (lx1, lz0), (lx0, lz1), (lx1, lz1)):
+        put(x, ly, z, "minecraft:gold_block")
+        put(x, ly + 1, z, "minecraft:end_rod", facing="up")
+    put(lx1, ly, (lz0 + lz1) // 2, f"{NS}:lacrima_ore")
+
+    # Stage 6: lantern posts: a lacrima-blue glass cap on a quartz post, with a lantern hung under the cap's
+    # neighbour so the posts glow at night. The beam is a quartz slab-like walk on two posts.
+    for x, z, dy in LANTERNS + [(LANTERN_BEAM[0], LANTERN_BEAM[1], 3), (LANTERN_BEAM[2], LANTERN_BEAM[1], 3)]:
+        y = Y0 + dy
+        put(x, y - 1, z, "minecraft:light_blue_stained_glass")
+        put(x, y - 2, z, "minecraft:sea_lantern")
+        for py in range(y - 8, y - 2):
+            put(x, py, z, "minecraft:chain", axis="y", waterlogged=False)
+    bx0, bz, bx1, _, by = LANTERN_BEAM
+    fill(bx0, by - 1, bz, bx1, by - 1, bz, "minecraft:smooth_quartz")
+    px0, pz0, px1, pz1, py = PLAT7
+    fill(px0, py - 1, pz0, px1, py - 1, pz1, "minecraft:quartz_bricks")
+    fill(px0, py - 2, pz0, px1, py - 2, pz1, "minecraft:chiseled_quartz_block")
+    for x, z in ((px0, pz0), (px1, pz0), (px0, pz1), (px1, pz1)):
+        put(x, py - 3, z, "minecraft:lantern", hanging=True, waterlogged=False)
+
+    # Stage 7: the broken aqueduct: stone-brick piers down to the ground, mossy and cracked, arches between the
+    # last few, the beam as the aqueduct's surviving channel.
+    import random
+    rnd = random.Random(7)
+    piers = AQUEDUCT + [(AQ_BEAM[0], AQ_BEAM[1], 5), (AQ_BEAM[2], AQ_BEAM[1], 5)]
+    for x, z, dy in piers:
+        top = Y0 + dy - 1
+        for py in range(1, top + 1):
+            r = rnd.random()
+            name = "minecraft:mossy_stone_bricks" if r < 0.25 else "minecraft:cracked_stone_bricks" if r < 0.45 else "minecraft:stone_bricks"
+            put(x, py, z, name)
+        put(x, top, z, "minecraft:chiseled_stone_bricks")
+    ax0, az, ax1, _, ay = AQ_BEAM
+    fill(ax0, ay - 1, az, ax1, ay - 1, az, "minecraft:stone_bricks")
+    for x in range(ax0 + 1, ax1):
+        put(x, ay - 2, az, "minecraft:stone_brick_stairs", facing="west" if x == ax0 + 1 else "east", half="top",
+            shape="straight", waterlogged=False)
+    px0, pz0, px1, pz1, py = PLAT8
+    fill(px0, 1, pz0, px1, py - 1, pz1, "minecraft:stone_bricks")
+    fill(px0, py - 1, pz0, px1, py - 1, pz1, "minecraft:polished_andesite")
+    for z in range(pz0, pz1 + 1):
+        if z % 2 == 0:
+            put(px0 - 1, 1, z, "minecraft:mossy_stone_bricks")
+
+    # Stage 8: royal banners: polished blackstone posts with gold caps, a red banner on each post's side.
+    for x, z, dy in BANNERS:
+        y = Y0 + dy
+        put(x, y - 1, z, "minecraft:gold_block")
+        for py in range(y - 7, y - 1):
+            put(x, py, z, "minecraft:polished_blackstone_wall", up=True, north="none", south="none", east="none",
+                west="none", waterlogged=False)
+        put(x, y - 3, z - 1, "minecraft:red_wall_banner", facing="north")
 
     # Pads.
     put(*START, f"{NS}:parkour_start")
@@ -219,7 +310,7 @@ def build():
 
 
 # ---- the jump check ----
-PASSABLE = ("minecraft:air", "minecraft:rail", f"{NS}:parkour_start", f"{NS}:parkour_checkpoint",
+PASSABLE = ("minecraft:air", "minecraft:rail", "minecraft:end_rod", "minecraft:red_wall_banner", f"{NS}:parkour_start", f"{NS}:parkour_checkpoint",
             f"{NS}:parkour_finish", "minecraft:lantern")
 
 
