@@ -176,8 +176,10 @@ public final class ClientEvents {
         ClientTickEvent.CLIENT_POST.register(SlayerSenses::tick);
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> logout());
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> com.arcaneguilds.world.edolas.counterpart.client.MirrorSkins.clear());
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> JourneyHud.clear());
         ClientPlayerEvent.CLIENT_PLAYER_JOIN.register(p -> com.arcaneguilds.core.network.Handshake.hello());
         ClientGuiEvent.RENDER_HUD.register((g, dt) -> draw(g));
+        ClientGuiEvent.RENDER_HUD.register((g, dt) -> JourneyHud.draw(g));  // E3.8
     }
 
     /** True for chosen/trial mages (vanilla health hearts are skipped while armor and absorption stay). */

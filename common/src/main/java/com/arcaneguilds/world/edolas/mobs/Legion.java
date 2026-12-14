@@ -83,6 +83,7 @@ public class Legion extends PathfinderMob {
         owner = p.getUUID();
         entityData.set(TAMED, true);
         setPersistenceRequired();
+        if (p instanceof net.minecraft.server.level.ServerPlayer sp) com.arcaneguilds.world.edolas.journey.Journey.tamed(sp);  // E3.8
     }
 
     @Override

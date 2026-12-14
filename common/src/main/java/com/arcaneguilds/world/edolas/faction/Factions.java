@@ -409,6 +409,7 @@ public final class Factions {
             p.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.7F, 1F);
             return EventResult.interruptFalse();
         }
+        if (com.arcaneguilds.world.edolas.Edolas.contains(p)) com.arcaneguilds.world.edolas.journey.Journey.talked(p, e, dealer);  // E3.8
         if (dealer) {
             // E3.2: sneak-use to pay a fine or buy back confiscated goods.
             if (p.isShiftKeyDown() && com.arcaneguilds.world.edolas.wanted.Wanted.dealer(p, p.getMainHandItem()))

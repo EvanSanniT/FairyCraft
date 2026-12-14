@@ -75,6 +75,10 @@ public final class ClientPayloads {
             ArmsFx.receive(t);  // E3.3
             return;
         }
+        if (phase.equals(com.arcaneguilds.world.edolas.journey.Journey.FX_PHASE)) {
+            JourneyHud.receive(t);  // E3.8
+            return;
+        }
         if (phase.equals("teacher_leave")) {
             TeacherFx.leave(t.getDouble("x"), t.getDouble("y"), t.getDouble("z"), t.getString("element"), t.getString("kind"));
             return;

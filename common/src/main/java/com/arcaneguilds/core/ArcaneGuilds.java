@@ -51,6 +51,7 @@ public final class ArcaneGuilds {
                     com.arcaneguilds.world.edolas.parkour.Parkour.playerCommands(dispatcher);
                     com.arcaneguilds.world.edolas.faction.Factions.playerCommands(dispatcher);
                     com.arcaneguilds.world.edolas.counterpart.CounterpartQuest.playerCommands(dispatcher);
+                    com.arcaneguilds.world.edolas.journey.Journey.playerCommands(dispatcher);
                     com.arcaneguilds.world.edolas.wanted.Wanted.playerCommands(dispatcher);
                 });
         PlayerEvent.PLAYER_JOIN.register(CommonEvents::login);
@@ -65,6 +66,7 @@ public final class ArcaneGuilds {
             com.arcaneguilds.world.edolas.parkour.Parkour.reset();
             com.arcaneguilds.world.edolas.sky.SkyIslands.reset();
             com.arcaneguilds.world.edolas.sky.RoyalAirship.reset();
+            com.arcaneguilds.world.edolas.journey.Journey.reset();
             Casting.reset();
             com.arcaneguilds.magic.progress.Progression.reset();
             com.arcaneguilds.magic.progress.PersonalBests.reset();
@@ -137,6 +139,7 @@ public final class ArcaneGuilds {
         // E3.6: Edolas counterparts.
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.counterpart.CounterpartQuest::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.boss.Bosses::tick);  // E3.7
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.journey.Journey::tick);  // E3.8
         LifecycleEvent.SERVER_STARTED.register(com.arcaneguilds.world.edolas.counterpart.CounterpartQuest::loadTraits);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.hall.GuildHall::playerTick);
         // E2.3: mining Lacrima Ore restores the Magic Reserves (not in creative).
