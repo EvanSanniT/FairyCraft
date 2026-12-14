@@ -38,6 +38,14 @@ final class JourneyHud {
         if (hasTarget) target = new Vec3(t.getInt("x") + 0.5, t.getInt("y"), t.getInt("z") + 0.5);
     }
 
+    static boolean idle() {
+        return !show || !hasTarget;
+    }
+
+    static String showing() {
+        return show ? title : null;
+    }
+
     static void clear() {
         show = false;
     }

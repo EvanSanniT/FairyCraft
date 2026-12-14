@@ -521,7 +521,7 @@ public final class LedgerEffects {
     private static void drawWorld(PoseStack pose, Vec3 camera, float partial) {
         CastFx.renderOverhead(pose, camera, partial);
         if (tracks.isEmpty() && !LookBench.active() && MagicFx.PARTICLES.live() == 0 && ImpactFx.idle() && CastFx.idle()
-                && TravelFx.idle()) return;
+                && TravelFx.idle() && BossFx.idle() && JourneyHud.idle()) return;
         var mc = Minecraft.getInstance();
         var level = mc.level;
         if (level == null) return;

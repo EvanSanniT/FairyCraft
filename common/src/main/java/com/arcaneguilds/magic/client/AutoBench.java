@@ -1215,7 +1215,24 @@ final class AutoBench {
                     for (var b : com.arcaneguilds.world.edolas.boss.BossRules.Boss.values()) data.slot(b).alive = null;
                     data.setDirty();
                     if (benchDifficulty != null) srv.setDifficulty(benchDifficulty, true);
+                    // E3.8: put the journey at "Reach Extalia" and look at the island from below and away, so the
+                    // panel, the arrow and the gold pillar on Extalia's centre are all in view.
+                    var sp = srv.getPlayerList().getPlayers().get(0);
+                    var tag = com.arcaneguilds.core.platform.PlayerStore.INSTANCE.extra(sp);
+                    var j = new net.minecraft.nbt.CompoundTag();
+                    j.putInt("done", com.arcaneguilds.world.edolas.journey.JourneyRules.through(
+                            com.arcaneguilds.world.edolas.journey.JourneyRules.Step.LEGION));
+                    tag.put(com.arcaneguilds.world.edolas.journey.Journey.KEY, j);
+                    var x = com.arcaneguilds.world.edolas.sky.SkyData.get(srv).extalia;
+                    look(srv, x.getX() + 0.5, x.getY() + 10, x.getZ() - 150.5, x.getX() + 0.5, x.getY() + 20, x.getZ() + 0.5);
                 });
+                journeyStep = 68;
+                journeyWait = 0;
+            }
+            case 68 -> {
+                if (++journeyWait < 80 || !lit(mc) && journeyWait < 2400) return;
+                String panel = JourneyHud.showing();
+                journeyShot(mc, "23-journey", "Reach Extalia".equals(panel), "journey panel shows \"" + panel + "\" with a marker");
                 journeyStep = 99;
             }
             case 99 -> {

@@ -25,6 +25,14 @@ final class BossFx {
 
     static final int ROSE = 0xE8507A, ROSE_LIGHT = 0xFFB3C7, BRASS = 0xD9B76A, BRASS_LIGHT = 0xFFF1C4;
 
+    /** True when no wave or slice is around to draw (so the world pass can skip its setup). */
+    static boolean idle() {
+        var level = Minecraft.getInstance().level;
+        if (level == null) return true;
+        for (var e : level.entitiesForRendering()) if (e instanceof BossMark) return false;
+        return true;
+    }
+
     static void render(FxCanvas canvas, Vec3 camera, float partial) {
         var level = Minecraft.getInstance().level;
         if (level == null) return;

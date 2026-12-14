@@ -1,4 +1,44 @@
-# HANDOFF: Edolas E3.7 Bosses (branch `terra/edolas-e3.7-bosses`, on top of E3.6)
+# HANDOFF: Edolas E3.8 First-visit journey (branch `terra/edolas-e3.8-journey`, on top of E3.7)
+
+- **Step:** E3.8 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e3.7-bosses` (described below). Merge order: … → E3.6 → E3.7 → this.
+- **Local only:** not pushed yet.
+- **Done (code in `common/.../world/edolas/journey/`):**
+  - **Twelve steps**, as the plan orders them:
+    1. Arrive.
+    2. Find the guild hall.
+    3. Get a starter weapon.
+    4. Mine lacrima.
+    5. Meet the black market.
+    6. Use an X-Ball.
+    7. See the lacrima plaza.
+    8. Get chased.
+    9. Capital Parkour (optional; `/journey skip`).
+    10. Tame a Legion.
+    11. Reach Extalia.
+    12. Meet your counterpart.
+  - **How each step counts:** most are checked every second while in Edolas: in the hall's box, the Lacrima Ore mined stat, the X-Ball effect, inside the city box, Wanted, cleared parkour, riding your own Legion, `nearExtalia`, and the counterpart story finished. The rest are reported by their own code: the barkeep and the dealer when talked to in Edolas (`Factions.interact`), and taming (`Legion.tameBy`).
+  - **Order:** a step done early still counts; the marker shows the first one not done.
+  - **Rewards:** 2 Lacrima Shards a step (none for a skip) and 24 more at the end.
+  - **Progress** lives on the player (`PlayerStore.extra`, key `arcaneguilds.edolas_journey`), so it survives death and relogging.
+  - **Starter weapon:** the first time a player talks to the Guild Barkeep, they get a Sealed Flame Blade with 8 of 24 charges, once per player. All the guild's arms are contraband, which leads into "get chased".
+  - **Quest marker:** a panel at the top right shows "Journey 4/12", the step, its hint, and, when the step has a place, an arrow relative to where you face plus the distance and a compass word. A gold pillar (`Trails.layeredBeam`) stands on the target within 256 blocks. `/journey` lists the steps; `/journey hide` hides the marker.
+    - Marker targets: the hall, the barkeep, the city centre (plaza), the parkour board and Extalia.
+    - Louen, the black market and a Legion roost aren't built, so staff set them with `/edolas journey landmark <louen|black_market|legion|...>`. Until then those steps show only their hint.
+  - **Staff:** `/edolas journey landmark <name> [clear] | set <player> <step> | reset <player>`.
+- **Tests:**
+  - JUnit `JourneyRulesTest` (4).
+  - GameTests `JourneyTests` (3): state steps pay once, even out of order; one starter blade from the barkeep (not other traders), and the dealer step; taming counts. All 265 pass.
+  - Two fixes this needed: the dealer step counts only in Edolas (it was paying shards inside the Wanted tests), and the Panther slice test now pins Normal difficulty (on Peaceful, mob damage to players is zero).
+- **Not done / next:**
+  - The 2–4 hour target is unplayed.
+  - No per-step quest NPC dialogue beyond the barkeep.
+  - The X-Ball and mining steps have no marker until Louen exists.
+  - Not run on Fabric.
+- **Decisions for Evan:** whether the guild should hand out contraband as the starter (canon-true, and it sets up the chase) or a legal item; and the shard rewards.
+
+---
+
+# Earlier: E3.7 Bosses
 
 - **Step:** E3.7 in `docs/terraforming/edolas/PLAN.md`. This branch starts from `terra/edolas-e3.6-counterparts` (described below). Merge order: … → E3.5 → E3.6 → this.
 - **Local only:** not pushed yet.
