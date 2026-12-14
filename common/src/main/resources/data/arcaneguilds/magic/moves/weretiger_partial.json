@@ -20,7 +20,8 @@
     "persist": true,
     "drain_per_sec": 4.0,
     "melee_damage": 12.5,
-    "already_hint": "Already transformed. Let the form go with V."
+    "already_hint": "Already transformed. Let the form go with V.",
+    "look": "soul_weretiger_partial"
   },
   "fx": {
     "preset": "arcaneguilds:beast_arm",

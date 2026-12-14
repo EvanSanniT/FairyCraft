@@ -301,6 +301,19 @@ final class AutoBench {
             LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms-crowd-back"));
             LookScenes.formCrowd = true;
         }));
+        // Step 3.9c (Evan, Dec 14): every soul's own full-form body, two at a time, from the front and from behind.
+        int soulPages = com.arcaneguilds.magic.client.fx.SoulShapes.SLUGS.length / LookScenes.SOULS_PER_PAGE;
+        for (String view : new String[] {"souls", "souls-back"})
+            for (int page = 0; page < soulPages; page++) {
+                int p = page;
+                String name = view + "-" + page;
+                jobs.add(new Job(name, view, () -> {
+                    LedgerEffects.setLow(false);
+                    LookScenes.removeFormers();
+                    LookBench.show(LookScenes.Scene.FORMS, root.resolve(name));
+                    LookScenes.soulPage = p;
+                }));
+            }
         // Step 2.19: every movement form's own look, side by side.
         jobs.add(new Job("travel", "travel", () -> {
             LookScenes.travelPage = 0;
@@ -418,7 +431,10 @@ final class AutoBench {
             LookBench.keepHud = true;
             LookBench.show(LookScenes.Scene.HERO, root.resolve("hud"));
         }));
-        for (String moveId : new String[]{"arcaneguilds:beast_arm_iron_bull", "arcaneguilds:soul_extinctor"}) {
+        // Step 3.9c: a few souls' own forearms in first person, too.
+        for (String moveId : new String[]{"arcaneguilds:beast_arm_iron_bull", "arcaneguilds:soul_extinctor",
+                "arcaneguilds:sitri_full", "arcaneguilds:gargoyle_full", "arcaneguilds:frog_full",
+                "arcaneguilds:dolphin_full", "arcaneguilds:weretiger_partial"}) {
             var move = com.arcaneguilds.magic.MagicKits.def(moveId);
             String slug = moveId.substring(moveId.indexOf(':') + 1);
             String name = "hand-" + slug;
@@ -909,6 +925,8 @@ final class AutoBench {
                     case "forms" -> tp(o.add(.25, .1, -3.0), o.add(0, -.5, 1.5));
                     case "forms-crowd" -> tp(o.add(.25, .3, -4.2), o.add(0, -.2, 1.5));
                     case "forms-crowd-back" -> tp(o.add(.25, 1.2, 7.8), o.add(0, .3, 1.5));
+                    case "souls" -> tp(o.add(.25, .15, -3.1), o.add(0, -.45, 1.5));
+                    case "souls-back" -> tp(o.add(-.25, .45, 6.1), o.add(0, -.3, 1.5));
                     case "travel" -> tp(o.add(0, 1.9, -1.6), o.add(0, .7, 4.5));
                     case "teachers" -> tp(o.add(0, 1.8, 1), o.add(0, 1.6, 6));
                     case "dragon" -> tp(o.add(-5, 5, -5), o.add(0, 4.5, 16));

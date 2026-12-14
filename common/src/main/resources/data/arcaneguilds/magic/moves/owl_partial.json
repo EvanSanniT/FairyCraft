@@ -21,6 +21,7 @@
     "drain_per_sec": 4.0,
     "melee_damage": 11.2,
     "already_hint": "Already transformed. Let the form go with V.",
+    "look": "soul_owl_partial",
     "self_effects": "night_vision:200:0"
   },
   "fx": {

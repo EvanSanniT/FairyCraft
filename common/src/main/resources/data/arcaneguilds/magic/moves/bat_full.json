@@ -25,7 +25,7 @@
     "melee_damage": 14.0,
     "melee_cut": 0.75,
     "other_cut": 0.8,
-    "look": "harpy",
+    "look": "soul_bat",
     "already_hint": "Already in Animal Soul: Bat. Press V to let it go.",
     "wings": true,
     "fly": true

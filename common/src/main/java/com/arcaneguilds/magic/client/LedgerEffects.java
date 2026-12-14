@@ -1092,6 +1092,26 @@ public final class LedgerEffects {
         String preset = FxPresets.presetId(move);
         // Full transformations with their own whole-body look (Evan, Dec 11), where no player model was captured.
         String look = move.behavior().text("look", "");
+        // Step 3.9c: every soul's own body (Evan, Dec 14); a partial form wears the head and arm only.
+        if (look.startsWith("soul_")) {
+            String soul = "arcaneguilds:" + look;
+            var fr = frame(m, 0, 0, 0);
+            if (first) {
+                fr.at(0, -.08, -.28, P1);
+                fr.at(0, 0, .1, P2);
+                set(P3, m.up());
+            } else {
+                com.arcaneguilds.magic.client.fx.SoulShapes.head(out, fr, null, soul, age, light);
+                if (!com.arcaneguilds.magic.client.fx.SoulShapes.partial(soul))
+                    com.arcaneguilds.magic.client.fx.SoulShapes.body(out, fr, soul, age, false, light);
+                fr = frame(m, 0, 0, 0);
+                fr.at(.38, 1.22, .02, P1);
+                fr.at(.41, .8, .14, P2);
+                set(P3, m.forward());
+            }
+            com.arcaneguilds.magic.client.fx.SoulShapes.arm(out, P1, P2, P3, soul, age, light);
+            return;
+        }
         if (look.equals("satan_soul_full") || look.equals("harpy")) {
             var fr = frame(m, 0, 0, 0);
             boolean harpy = look.equals("harpy");

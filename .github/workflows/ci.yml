@@ -280,6 +280,16 @@ jobs:
             convert "$f" -resize 960x -quality 85 "$RUNNER_TEMP/$n.jpg"
             echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
           done
+      - name: Soul body screenshots
+        if: ${{ matrix.loader == 'neoforge' && (github.ref_name == 'magic/step-3.9c-souls' || github.head_ref == 'magic/step-3.9c-souls') }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          ls -d souls-* hand-* || true
+          for f in souls-*/*-day-circle.png souls-back-*/*-day-circle.png hand-*_full/*-day-wind-up.png hand-*_partial/*-day-wind-up.png; do
+            [ -f "$f" ] || continue; n=$(basename $(dirname $f))
+            convert "$f" -resize 960x -quality 82 "$RUNNER_TEMP/$n.jpg"
+            echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
+          done
       - name: Contact sheets in the log (for agents that cannot download artifacts)
         if: ${{ always() && !(github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2' || github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers' || github.ref_name == 'magic/step-3.6-other-lost-magic' || github.head_ref == 'magic/step-3.6-other-lost-magic' || github.ref_name == 'magic/step-3.7-power-ups' || github.head_ref == 'magic/step-3.7-power-ups' || github.ref_name == 'magic/step-3.7-polish' || github.head_ref == 'magic/step-3.7-polish' || github.ref_name == 'magic/step-3.7-polish-2' || github.head_ref == 'magic/step-3.7-polish-2' || github.ref_name == 'magic/step-3.7-polish-3' || github.head_ref == 'magic/step-3.7-polish-3' || github.ref_name == 'magic/step-3.8-dual-modes' || github.head_ref == 'magic/step-3.8-dual-modes' || github.ref_name == 'magic/step-3.8-polish' || github.head_ref == 'magic/step-3.8-polish'  || github.ref_name == 'magic/powerup-roar-puffs' || github.head_ref == 'magic/powerup-roar-puffs' || github.ref_name == 'magic/step-3.8b-weapon-arts' || github.head_ref == 'magic/step-3.8b-weapon-arts') }}
         run: |

@@ -376,6 +376,10 @@ final class LookScenes {
     private static final net.minecraft.client.player.RemotePlayer[] FORMERS = new net.minecraft.client.player.RemotePlayer[8];
     /** Bench: four wearers (Iron Bull, Satan Soul, Iron Bull, Satan Soul) to check the frame cost and callouts. */
     static boolean formCrowd;
+    /** Step 3.9c bench: the page of soul full forms shown two at a time (-1 = off). */
+    static int soulPage = -1;
+    static final int SOULS_PER_PAGE = 2;
+    private static final double[] SOUL_X = {1.5, -1.5};
     static int formPeakLive;
     // Per beat: ticks since the tell (-1 none), since the release (-1 none).
     private static final int[][] FORM_STAGE = {{-1, -1}, {2, -1}, {9, -1}, {14, 1}, {-1, -1}};
@@ -391,6 +395,7 @@ final class LookScenes {
         formAge = -1;
         formBeat = -2;
         formCrowd = false;
+        soulPage = -1;
         formPeakLive = 0;
     }
 
@@ -476,14 +481,14 @@ final class LookScenes {
             handForm();
             return;
         }
-        int wearers = formCrowd ? CROWD_MOVES.length : 2;
+        int wearers = soulPage >= 0 ? SOULS_PER_PAGE : formCrowd ? CROWD_MOVES.length : 2;
         formPeakLive = Math.max(formPeakLive, MagicFx.PARTICLES.live());
         for (int k = 0; k < wearers; k++) {
             if (FORMERS[k] != null && FORMERS[k].level() == level && !FORMERS[k].isRemoved()) continue;
             var profile = new com.mojang.authlib.GameProfile(
                     java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-form-" + k).getBytes()), "Form" + (k + 1));
             var p = new net.minecraft.client.player.RemotePlayer(level, profile);
-            Vec3 at = origin.add(formCrowd ? CROWD_X[k] : FORM_X[k], 0, 1.5);
+            Vec3 at = origin.add(soulPage >= 0 ? SOUL_X[k] : formCrowd ? CROWD_X[k] : FORM_X[k], 0, 1.5);
             p.moveTo(at.x, at.y, at.z, 180, 0);
             p.setYHeadRot(180);
             p.yBodyRot = p.yBodyRotO = 180;
@@ -516,7 +521,7 @@ final class LookScenes {
             if (c == null) continue;
             int id = c.getId();
             Vec3 eye = c.getEyePosition();
-            var formDef = def(formCrowd ? CROWD_MOVES[k] : FORM_MOVES[k % 2]);
+            var formDef = def(soulPage >= 0 ? soulMove(k) : formCrowd ? CROWD_MOVES[k] : FORM_MOVES[k % 2]);
             var scale = c.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
             if (scale != null) scale.setBaseValue(formDef == null ? 1.0 : formDef.behavior().num("scale", 1.0));
             LedgerEffects.benchReceive(fx(formDef, "form", id, eye, eye.add(0, 0, -1), 140, 1, poseStamp), 20);
@@ -524,6 +529,11 @@ final class LookScenes {
             if (st[1] >= 0) CastFx.release(id, def(FORM_POSES[k % 2]), st[1]);
         }
         LookBench.redraw();
+    }
+
+    private static String soulMove(int k) {
+        var slugs = com.arcaneguilds.magic.client.fx.SoulShapes.SLUGS;
+        return "arcaneguilds:" + slugs[Math.min(slugs.length - 1, soulPage * SOULS_PER_PAGE + k)] + "_full";
     }
 
     // The last two jobs run on the actual local player in the disposable AutoBench world.

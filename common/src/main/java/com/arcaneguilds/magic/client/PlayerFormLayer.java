@@ -156,6 +156,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         boolean hasTorso() {
             return "arcaneguilds:satan_soul".equals(preset)
                     || SATAN_FULL.equals(preset)
+                    || com.arcaneguilds.magic.client.fx.SoulShapes.is(preset)
                     || HARPY.equals(preset)
                     || LedgerEffects.BIRD.equals(preset)
                     || "arcaneguilds:lizardman".equals(preset)
@@ -181,6 +182,15 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                 if (com.arcaneguilds.magic.client.fx.Step38Shapes.draw(canvas, LOCAL, limbs, preset, age, LedgerEffects.low())) return;
                 com.arcaneguilds.magic.client.fx.Step37Shapes.draw(canvas, LOCAL, limbs, preset, move.school(), age,
                         move.fx().resolvedTint((long) age, MagicFx.school(move).primary), LedgerEffects.low());
+                return;
+            }
+            // Step 3.9c (Evan, Dec 14): every soul has a body of its own; its partial form wears the arm and head.
+            if (com.arcaneguilds.magic.client.fx.SoulShapes.is(preset)) {
+                drawArm(canvas, age);
+                com.arcaneguilds.magic.client.fx.SoulShapes.head(canvas, LOCAL, limbs, preset, age, canvas.light());
+                if (!com.arcaneguilds.magic.client.fx.SoulShapes.partial(preset))
+                    com.arcaneguilds.magic.client.fx.SoulShapes.body(canvas.pose(torso), LOCAL, preset, age, flying,
+                            canvas.light());
                 return;
             }
             switch (preset) {
@@ -223,6 +233,10 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         void drawArm(FxCanvas canvas, double age) {
             MoveShapes.armPoints(LOCAL, limbs, left, ELBOW, FIST, FRONT);
             for (int axis = 0; axis < 3; axis++) FRONT[axis] -= ELBOW[axis];
+            if (com.arcaneguilds.magic.client.fx.SoulShapes.is(preset)) {
+                com.arcaneguilds.magic.client.fx.SoulShapes.arm(canvas, ELBOW, FIST, FRONT, preset, age, canvas.light());
+                return;
+            }
             switch (preset) {
                 case "arcaneguilds:beast_arm" ->
                         MoveShapes.ironGauntlet(canvas, ELBOW, FIST, FRONT, age, canvas.light());
@@ -253,6 +267,12 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         Attachment attachment = LedgerEffects.attachment(player.getId());
         if (attachment == null) return;
         FxCanvas canvas = FxCanvas.begin(stack.last()).light(FxCanvas.magicLight(light));
+        if (com.arcaneguilds.magic.client.fx.SoulShapes.is(attachment.preset)) {
+            com.arcaneguilds.magic.client.fx.SoulShapes.arm(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP, attachment.preset,
+                    player.tickCount, canvas.light());
+            canvas.end();
+            return;
+        }
         switch (attachment.preset) {
             case "arcaneguilds:beast_arm" ->
                     MoveShapes.ironGauntlet(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP, player.tickCount, canvas.light());

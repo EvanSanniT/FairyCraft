@@ -25,7 +25,7 @@
     "melee_damage": 14.0,
     "melee_cut": 0.75,
     "other_cut": 0.8,
-    "look": "beast_soul",
+    "look": "soul_frog",
     "already_hint": "Already in Animal Soul: Frog. Press V to let it go."
   },
   "fx": {

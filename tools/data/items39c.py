@@ -29,7 +29,7 @@ K['breath'] = ('single_target', 'lane', {'type': 'arcaneguilds:lane', 'width': 1
 SCHOOL_OF = {'demon': 'demon', 'beast': 'beast', 'animal': 'animal_soul'}
 SEAL = {'demon': 'demon', 'beast': 'beast', 'animal': 'animal_soul'}
 ROLE = {'demon': 'attacker', 'beast': 'tank', 'animal': 'speed'}
-LOOK = {'demon': 'satan_soul_full', 'beast': 'beast_soul', 'animal': 'harpy'}
+# Every soul draws its own body (client fx/SoulShapes, Evan Dec 14): look soul_<slug> / soul_<slug>_partial.
 LOOKS = collections.OrderedDict()
 ENTRIES = collections.defaultdict(list)
 
@@ -65,7 +65,7 @@ def soul(magic, slug, title, rarity, tint, element, partial, fulls, canon=False,
     # The partial transformation: a held form like Iron Bull (partial forms only glide, never fly).
     ptitle, pextra = partial[0]
     beh = {'type': 'arcaneguilds:form', 'persist': True, 'drain_per_sec': 4.0, 'melee_damage': round(10 * RAR[rarity], 1),
-           'already_hint': 'Already transformed. Let the form go with V.'}
+           'already_hint': 'Already transformed. Let the form go with V.', 'look': 'soul_%s_partial' % slug}
     beh.update(pextra or {})
     d = collections.OrderedDict()
     d['title'] = ptitle; d['school'] = 'arcaneguilds:' + SCHOOL_OF[magic]; d['slot'] = 1; d['role'] = 'single_target'; d['shape'] = 'strike'
@@ -81,7 +81,7 @@ def soul(magic, slug, title, rarity, tint, element, partial, fulls, canon=False,
                           tint, element, rarity, extra=extra, canon=False, character=character))
     # The full form (V key, Prestige I), its own loadout of 4.
     fbeh = {'type': 'arcaneguilds:form', 'persist': True, 'full': True, 'prestige': 1, 'role': ROLE[magic], 'drain_per_sec': 6.0,
-            'melee_damage': round(14 * RAR[rarity], 1), 'melee_cut': .75, 'other_cut': .8, 'look': LOOK[magic] if (fly or magic != 'animal') else 'beast_soul',
+            'melee_damage': round(14 * RAR[rarity], 1), 'melee_cut': .75, 'other_cut': .8, 'look': 'soul_' + slug,
             'already_hint': 'Already in %s. Press V to let it go.' % title}
     if fly: fbeh.update({'wings': True, 'fly': True})
     d = collections.OrderedDict()

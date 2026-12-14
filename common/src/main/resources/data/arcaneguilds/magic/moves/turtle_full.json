@@ -25,7 +25,7 @@
     "melee_damage": 14.0,
     "melee_cut": 0.75,
     "other_cut": 0.8,
-    "look": "beast_soul",
+    "look": "soul_turtle",
     "already_hint": "Already in Animal Soul: Turtle. Press V to let it go."
   },
   "fx": {

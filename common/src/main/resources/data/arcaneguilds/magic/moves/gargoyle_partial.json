@@ -21,6 +21,7 @@
     "drain_per_sec": 4.0,
     "melee_damage": 10.0,
     "already_hint": "Already transformed. Let the form go with V.",
+    "look": "soul_gargoyle_partial",
     "melee_cut": 0.7
   },
   "fx": {
