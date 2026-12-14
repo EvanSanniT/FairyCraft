@@ -15,12 +15,11 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-
-import java.util.List;
 
 /**
  * Step 3.10: Common & Uncommon items grant their own 1 or 2 spells only while drawn,
@@ -42,6 +41,20 @@ public class Step310Tests {
         return p;
     }
 
+    private static Creeper spawnTarget(GameTestHelper h, ServerPlayer p) {
+        p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 2, 1))));
+        var target = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(2, 2, 6));
+        target.setNoGravity(true);
+        h.getLevel().setBlockAndUpdate(target.blockPosition().below(), Blocks.STONE.defaultBlockState());
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+        return target;
+    }
+
+    private static int castWait(String moveId) {
+        var m = MagicKits.def(moveId);
+        return m.windupTicks() + m.behavior().integer("delay_ticks", 0) + 16;
+    }
+
     private static void verifyCommonAndUncommonItem(GameTestHelper h, School school, String commonId, String commonSpell,
                                                    String uncommonId, String uncommonSpell1, String uncommonSpell2) {
         var p = mage(h, school, 63, 0);
@@ -52,10 +65,8 @@ public class Step310Tests {
 
         // Before drawing: normal bar stays, item spells are not on the bar.
         h.assertTrue(Casting.slotDef(p, d, 1).id().equals(starter1), "Normal bar before G");
-        var target = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(2, 2, 6));
-        target.setNoGravity(true);
-        h.getLevel().setBlockAndUpdate(target.blockPosition().below(), Blocks.STONE.defaultBlockState());
-        p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+        h.assertFalse(Casting.slotDef(p, d, 2).id().equals(commonSpell), "Item spell stays off normal bar");
+        var t1 = spawnTarget(h, p);
         float casterHp = p.getHealth();
 
         // G draws Common item (1 own spell).
@@ -63,24 +74,24 @@ public class Step310Tests {
         h.assertTrue(Casting.drawnItem(p).equals(commonId), "Drew Common " + commonId);
         h.assertTrue(Casting.slotDef(p, d, 1).id().equals(commonSpell), "Common spell in slot 1");
         h.assertTrue(Casting.slotDef(p, d, 2).id().equals(starter1), "Common item has 1 own spell then normal");
-        float hpBefore = target.getHealth();
+        float hp1 = t1.getHealth();
         Casting.input(p, "start1");
 
-        int w1 = MagicKits.def(commonSpell).windupTicks() + 14;
-        h.runAfterDelay(w1, () -> {
-            h.assertTrue(target.getHealth() < hpBefore, commonSpell + " hit target");
+        h.runAfterDelay(castWait(commonSpell), () -> {
+            h.assertTrue(t1.getHealth() < hp1, commonSpell + " hit target");
             h.assertTrue(p.getHealth() >= casterHp, "Caster unhurt after " + commonSpell);
+            t1.discard();
             // G cycles to Uncommon item (2 own spells).
             Casting.input(p, "item");
             h.assertTrue(Casting.drawnItem(p).equals(uncommonId), "Cycled to Uncommon " + uncommonId);
             h.assertTrue(Casting.slotDef(p, d, 1).id().equals(uncommonSpell1), "Uncommon spell 1 in slot 1");
             h.assertTrue(Casting.slotDef(p, d, 2).id().equals(uncommonSpell2), "Uncommon spell 2 in slot 2");
-            float hpBefore2 = target.getHealth();
+            var t2 = spawnTarget(h, p);
+            float hp2 = t2.getHealth();
             Casting.input(p, "start1");
 
-            int w2 = MagicKits.def(uncommonSpell1).windupTicks() + 14;
-            h.runAfterDelay(w2, () -> {
-                h.assertTrue(target.getHealth() < hpBefore2, uncommonSpell1 + " hit target");
+            h.runAfterDelay(castWait(uncommonSpell1), () -> {
+                h.assertTrue(t2.getHealth() < hp2, uncommonSpell1 + " hit target");
                 h.assertTrue(p.getHealth() >= casterHp, "Caster unhurt after " + uncommonSpell1);
                 // G again puts items away and restores the normal bar.
                 Casting.input(p, "item");
@@ -120,7 +131,7 @@ public class Step310Tests {
                 "arcaneguilds:key_orion", "arcaneguilds:orion_belt_volley", "arcaneguilds:orion_hunters_spear");
     }
 
-    @GameTest(template = "empty", batch = "step310", timeoutTicks = 240)
+    @GameTest(template = "empty", batch = "step310", timeoutTicks = 260)
     public static void soulPickerCyclesPartialAndEntersFullFormOnV(GameTestHelper h) {
         var p = mage(h, School.DEMON, 63, 1);
         var d = PlayerStore.INSTANCE.magic(p);
@@ -130,10 +141,7 @@ public class Step310Tests {
         h.assertTrue(ArsenalRules.grant(MagicKits.active(), d, kobold), "Grant Kobold Soul");
 
         String normalSlot1 = Casting.slotDef(p, d, 1).id();
-        var target = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(2, 2, 6));
-        target.setNoGravity(true);
-        h.getLevel().setBlockAndUpdate(target.blockPosition().below(), Blocks.STONE.defaultBlockState());
-        p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+        var t1 = spawnTarget(h, p);
         float casterHp = p.getHealth();
 
         // 1. G draws Goblin Soul -> partial form + partial spell bar.
@@ -141,13 +149,13 @@ public class Step310Tests {
         h.assertTrue(Casting.drawnItem(p).equals(goblin), "G drew Goblin Soul");
         h.assertTrue(Casting.inForm(p, "arcaneguilds:goblin_partial"), "Entered Goblin partial form");
         h.assertTrue(Casting.slotDef(p, d, 1).id().equals("arcaneguilds:goblin_sneak_bite"), "Goblin partial spell on bar");
-        float hp0 = target.getHealth();
+        float hp1 = t1.getHealth();
         Casting.input(p, "start1");
 
-        int wPartial = MagicKits.def("arcaneguilds:goblin_sneak_bite").windupTicks() + 14;
-        h.runAfterDelay(wPartial, () -> {
-            h.assertTrue(target.getHealth() < hp0, "Goblin partial spell hit");
+        h.runAfterDelay(castWait("arcaneguilds:goblin_sneak_bite"), () -> {
+            h.assertTrue(t1.getHealth() < hp1, "Goblin partial spell hit");
             h.assertTrue(p.getHealth() >= casterHp, "Caster unhurt in partial");
+            t1.discard();
 
             // 2. G cycles to Kobold Soul -> Kobold partial form + 2 partial spells.
             Casting.input(p, "item");
@@ -169,35 +177,38 @@ public class Step310Tests {
                 h.assertTrue(Casting.slotDef(p, d, 3).id().equals("arcaneguilds:kobold_full_mine_blast"), "Full spell 3");
                 h.assertTrue(Casting.slotDef(p, d, 4).id().equals("arcaneguilds:kobold_full_stone_pelt"), "Full spell 4");
 
-                // Cast one of Kobold's full spells and wait 40 ticks -> full form stays up (doesn't time out) and drains Mana.
-                float hp1 = target.getHealth();
-                Casting.input(p, "start1");
-                h.runAfterDelay(40, () -> {
-                    h.assertTrue(target.getHealth() < hp1, "Kobold full spell hit target");
-                    h.assertTrue(p.getHealth() >= casterHp, "Caster unhurt in full form");
-                    h.assertTrue(Casting.inForm(p, "arcaneguilds:kobold_full"), "Full form does not time out early");
-                    h.assertTrue(d.mana() < manaBeforeFull - 20, "Full form drains Mana while held");
+                // Wait CAST_GAP after full form entry, then cast Kobold's full spell and verify Mana drain & persistence.
+                h.runAfterDelay(MagicData.CAST_GAP, () -> {
+                    var t2 = spawnTarget(h, p);
+                    float hp2 = t2.getHealth();
+                    Casting.input(p, "start1");
+                    h.runAfterDelay(40, () -> {
+                        h.assertTrue(t2.getHealth() < hp2, "Kobold full spell hit target");
+                        h.assertTrue(p.getHealth() >= casterHp, "Caster unhurt in full form");
+                        h.assertTrue(Casting.inForm(p, "arcaneguilds:kobold_full"), "Full form does not time out early");
+                        h.assertTrue(d.mana() < manaBeforeFull - 20, "Full form drains Mana while held");
 
-                    // 4. V again returns to the drawn soul's partial bar.
-                    Casting.input(p, "exit");
-                    h.assertTrue(Casting.inForm(p, "arcaneguilds:kobold_partial"), "V again returns to Kobold partial form");
-                    h.assertTrue(Casting.slotDef(p, d, 1).id().equals("arcaneguilds:kobold_torch_swipe"), "Back to partial bar");
+                        // 4. V again returns to the drawn soul's partial bar.
+                        Casting.input(p, "exit");
+                        h.assertTrue(Casting.inForm(p, "arcaneguilds:kobold_partial"), "V again returns to Kobold partial form");
+                        h.assertTrue(Casting.slotDef(p, d, 1).id().equals("arcaneguilds:kobold_torch_swipe"), "Back to partial bar");
 
-                    // 5. G again sheathes and returns to the normal bar.
-                    h.runAfterDelay(Casting.ITEM_SWAP_TICKS, () -> {
-                        Casting.input(p, "item");
-                        h.assertTrue(Casting.drawnItem(p).isEmpty(), "G sheathes soul");
-                        h.assertFalse(Casting.hasForm(p), "Sheathing exits partial form");
-                        h.assertTrue(Casting.slotDef(p, d, 1).id().equals(normalSlot1), "Back to normal bar");
-                        Casting.clear(p);
-                        h.succeed();
+                        // 5. G again sheathes and returns to the normal bar.
+                        h.runAfterDelay(Casting.ITEM_SWAP_TICKS, () -> {
+                            Casting.input(p, "item");
+                            h.assertTrue(Casting.drawnItem(p).isEmpty(), "G sheathes soul");
+                            h.assertFalse(Casting.hasForm(p), "Sheathing exits partial form");
+                            h.assertTrue(Casting.slotDef(p, d, 1).id().equals(normalSlot1), "Back to normal bar");
+                            Casting.clear(p);
+                            h.succeed();
+                        });
                     });
                 });
             });
         });
     }
 
-    @GameTest(template = "empty", batch = "step310", timeoutTicks = 160)
+    @GameTest(template = "empty", batch = "step310", timeoutTicks = 180)
     public static void beastAndAnimalSoulsWorkWithPicker(GameTestHelper h) {
         var p = mage(h, School.ANIMAL_SOUL, 63, 1);
         var d = PlayerStore.INSTANCE.magic(p);
@@ -211,6 +222,16 @@ public class Step310Tests {
             h.assertTrue(Casting.inForm(p, "arcaneguilds:crab_full"), "V enters Crab full form");
             h.assertTrue(Casting.slotDef(p, d, 4).id().equals("arcaneguilds:crab_full_side_step"), "Crab 4th full spell");
             Casting.clear(p);
+
+            // Also verify Beast Soul picker works end-to-end.
+            var bp = mage(h, School.BEAST, 63, 1);
+            var bd = PlayerStore.INSTANCE.magic(bp);
+            h.assertTrue(ArsenalRules.grant(MagicKits.active(), bd, "arcaneguilds:soul_sand_beast"), "Grant Sand Beast Soul");
+            Casting.input(bp, "item");
+            h.assertTrue(Casting.inForm(bp, "arcaneguilds:sand_beast_partial"), "Drew Sand Beast partial");
+            h.assertTrue(Casting.slotDef(bp, bd, 1).id().equals("arcaneguilds:sand_beast_dune_crush"), "Sand Beast partial 1");
+            h.assertTrue(Casting.slotDef(bp, bd, 2).id().equals("arcaneguilds:sand_beast_grit_storm"), "Sand Beast partial 2");
+            Casting.clear(bp);
             h.succeed();
         });
     }

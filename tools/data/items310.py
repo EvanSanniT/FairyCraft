@@ -328,7 +328,7 @@ weapon_item(S, 'armor_robe_of_yuen', 'Robe of Yūen', 'uncommon', "Erza's elasti
     ('robe_of_yuen_elastic_slash', 'Robe of Yūen: Elastic Slash', S, 'armor_robe_of_yuen', 'uncommon', 'dash', '#D890C8', 'physical', 'physical', None, False, E),
 ])
 weapon_item(S, 'armor_flight', 'Flight Armor', 'uncommon', "Erza's cheetah-print high-speed armour", 'minecraft:leather_chestplate', 'sword', [
-    ('flight_sonic_slash', 'Flight Armor: Sonic Slash', S, 'armor_flight', 'uncommon', 'volley', '#E8B858', 'wind', 'physical', {'count': 4}, False, E),
+    ('flight_sonic_slash', 'Flight Armor: Sonic Slash', S, 'armor_flight', 'uncommon', 'volley', '#E8B858', 'wind', 'physical', {'count': 5, 'spread_rad': 0.25}, False, E),
     ('flight_cheetah_dash', 'Flight Armor: Cheetah Dash', S, 'armor_flight', 'uncommon', 'aura', '#F0C868', 'wind', 'magic', {'self_effects': 'speed:80:1'}, False, E),
 ])
 weapon_item(S, 'armor_thousand_arms', 'Thousand Arms Armor', 'uncommon', "Erza's multi-armed combat armour", 'minecraft:golden_chestplate', 'hammer', [

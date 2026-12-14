@@ -5,28 +5,40 @@
 - **Last agent:** Antigravity, 2026-12-14
 
 ## Done
-- Created `NAMES-3.10.md` with canon `(C)` vs original `(O)` tables for all 76 new items/keys/souls and 208 new spells (plus 48 soul partial/full form definitions). Confirmed Polaris and Deneb are anime-only filler (not manga canon) and kept real-constellation original silver keys.
+- `NAMES-3.10.md` written and pushed at `5c5d537` with canon `(C)` vs original `(O)` tables for all 76 new items/keys/souls and 208 new spells (plus 48 soul partial/full form definitions).
+- Engine updates:
+  - Added `kind` on `ArsenalEntry` (reuses `weapon.kind` for Requip/Guns; suit for Cards; spirit family for Celestial; soul family for Take Over), plus `isSoul()`.
+  - Added `arsenal_target` on `SchoolDef`, `KitJson`, `KitCatalogNbt`, and `KitRules` per-rarity validation.
+  - Implemented Soul Picker (`Casting`, `LoadoutRules`, `ItemKits`, `ModNetwork`, `PlayerMenuScreen`): `G` draws/cycles/sheathes a soul into its partial form & partial spell bar; `V` while a soul is drawn enters its full form (and `V` again returns to its partial bar; with no soul drawn `V` uses the equipped form); `K` menu Loadout tab has scrollable soul/item chips and Forms tab shows each collected soul's partial and full spells with vertical scrolling; Arsenal tab sorts by `(rarity, kind, title)`.
+- Data generator `tools/data/items310.py` (idempotent, run after `items39a.py`, `items39b.py`, `items39c.py`):
+  - Converted all 24 3.9c souls' 36 partial spells to drawn-soul item spells (`form_only: true`, `item: true`, `form: soul entry id`) and removed them from `pool_moves`.
+  - Generated 76 Common/Uncommon entries and 256 new move JSONs (12 Requip, 9 Guns, 9 Cards, 22 Celestial keys, 24 souls), `arsenal_target` on all 7 item schools, and updated `ItemLooks.java` (450 looks).
+- Added 24 new soul bodies to `SoulShapes.java` (`SLUGS` = 48 total, plus `head`, `body`, `arm`) and enabled `Soul body screenshots` on `magic/step-3.10-items-common` in `.github/workflows/ci.yml`.
+- Updated `KitRulesTest`, `Step214RulesTest`, `Step215RulesTest`, `StarterBalanceSheetTest`, `MagicPersistenceTest`, `WallSizesTest`, `Step38bRulesTest`; added `Step310RulesTest` and `Step310Tests`.
 
 ## In progress
-- Checkpoint 1 pushed for Evan's review of `NAMES-3.10.md`; building Step 3.10 engine, data, SoulShapes, and tests with the listed titles meanwhile.
+- Pushed final implementation checkpoint; monitoring GitHub Actions CI (`build`, `gametest`, `bench (fabric)`, `bench (neoforge)`).
 
 ## Next
-1. Add `kind` on `ArsenalEntry` and `arsenal_target` on `SchoolDef` + `KitRules` + `KitCatalogNbt` + `KitJson`.
-2. Implement Soul Picker (`G` draws/cycles/sheathes a soul into its partial form + partial spell bar; `V` enters/exits the drawn soul's full form or keeps equipped full form when nothing is drawn; `K` menu Loadout + Forms tabs).
-3. Convert 3.9c soul partial spells to drawn-soul spells (`form_only: true`, `item: true`, `form = soul entry`) and generate all 3.10 Common & Uncommon items/keys/souls via `tools/data/items310.py`.
-4. Add 24 new soul bodies to `SoulShapes.java` (`SLUGS` + head/body/arm) and enable `Soul body screenshots` on `magic/step-3.10-items-common` in `.github/workflows/ci.yml`.
-5. Update unit tests (`KitRulesTest`, `Step214RulesTest`, `Step215RulesTest`, `StarterBalanceSheetTest`, `MagicPersistenceTest`, `WallSizesTest`, `Step38bRulesTest`) and add GameTests for items and the Soul Picker (`Step310Tests`).
-6. Verify CI (build, gametest, bench fabric & neoforge) green and open draft PR.
+1. Confirm GitHub Actions CI (`build`, `gametest`, `bench (fabric)`, `bench (neoforge)`) is green and check `Soul body screenshots` in `bench (neoforge)` log.
+2. Open a draft PR to `main` titled `"Phase 3 step 3.10: Common and Uncommon items, souls and the soul picker"`.
+3. After Evan reviews `NAMES-3.10.md` and approves original names, switch any renamed titles and remove `HANDOFF.md` and `NAMES-3.10.md` before marking PR ready.
 
 ## Decisions and open questions
-- **Branched from `e127247` (`origin/magic/step-3.9c-souls`):** PR #119 had `gametest` green and `bench` in progress when starting Step 3.10, and already merged `origin/main` (`45c3939`).
-- **Names for Evan:** see `NAMES-3.10.md` for all `(O)` names awaiting review.
+- **Canon soul forms kept as normal/school forms:** Kept `beast_arm_iron_bull`, `beast_arm_black_bull`, `beast_soul_lizardman`, `beast_arm_bear`, `soul_extinctor`, `evil_explosion`, `darkness_stream`, `satan_soul_full`, `beast_soul_full`, `animal_soul_cat`, `animal_soul_penguin`, `animal_soul_bird`, `animal_soul_rabbit`, and `animal_soul_harpy` as normal starter/pool/school-full-form spells (not converted to G-drawn Arsenal entries) so existing starter two-move kits, progression (`grows`), `FormSlotsTest`, `Step29Tests`, `StarterBalanceSheetTest`, and `LedgerTests` stay intact as requested.
+- **Drawn soul partial forms do not drain Mana passively:** While a soul is drawn with `G`, its partial form acts like a drawn Requip weapon (0 passive drain; spells & full form spend Mana). Full forms entered with `V` drain Mana at `6.0/s` and never time out early.
+- **Names for Evan:** See `NAMES-3.10.md` for all `(O)` names awaiting approval.
 
 ## Tests
-- Not run yet (initial checkpoint).
+- `./gradlew build --no-daemon`: PASS (2026-12-14) — `common`, `fabric`, `neoforge`, `checkCommonImports`, `checkMagicLook`.
+- `tools/pack/modlist.py validate`: PASS (2026-12-14).
+- `:common:test` (JUnit): PASS 255/255 (2026-12-14).
+- `:neoforge:runGameTestServer`: PASS 301/301 (2026-12-14).
+- GitHub Actions CI: running.
 
 ## How to run
 ```bash
-./gradlew build
-./gradlew :neoforge:runGameTestServer
+python3 tools/data/items310.py .
+./gradlew build --no-daemon
+./gradlew :neoforge:runGameTestServer --no-daemon
 ```
