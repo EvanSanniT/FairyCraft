@@ -80,7 +80,27 @@ public final class EdolasMobRenderers {
     /** E3.7: the four captains, on the army model in their own textures (scaled up a little). */
     public static void registerCaptains() {
         for (var b : com.arcaneguilds.world.edolas.boss.BossRules.Boss.values())
-            EntityRendererRegistry.register(com.arcaneguilds.world.edolas.boss.BossRegistry.type(b), EdolasMobRenderers::army);
+            if (b != com.arcaneguilds.world.edolas.boss.BossRules.Boss.PANTHER_CAPTAIN)
+                EntityRendererRegistry.register(com.arcaneguilds.world.edolas.boss.BossRegistry.type(b), EdolasMobRenderers::army);
+        // The Panther Captain is an Exceed, not a man: his own model, a head taller still.
+        EntityRendererRegistry.register(com.arcaneguilds.world.edolas.boss.BossRegistry.type(
+                com.arcaneguilds.world.edolas.boss.BossRules.Boss.PANTHER_CAPTAIN), EdolasMobRenderers::panther);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static <T extends RoyalSoldier> net.minecraft.client.renderer.entity.EntityRenderer<T> panther(EntityRendererProvider.Context ctx) {
+        return (net.minecraft.client.renderer.entity.EntityRenderer) new HumanoidMobRenderer<RoyalSoldier, PantherModel>(ctx,
+                new PantherModel(PantherModel.layer().bakeRoot()), 0.6f) {
+            @Override
+            public ResourceLocation getTextureLocation(RoyalSoldier e) {
+                return tex("panther_captain_exceed");
+            }
+
+            @Override
+            protected void scale(RoyalSoldier e, com.mojang.blaze3d.vertex.PoseStack pose, float partial) {
+                pose.scale(1.35f, 1.35f, 1.35f);
+            }
+        };
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

@@ -27,7 +27,7 @@ public final class RaidRegistry {
     public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS = DeferredRegister.create("arcaneguilds", Registries.ARMOR_MATERIAL);
 
     public static final RegistrySupplier<EntityType<DormaAnim>> DORMA_ANIM = ModRegistry.ENTITIES.register("dorma_anim",
-            () -> EntityType.Builder.<DormaAnim>of(DormaAnim::new, MobCategory.MISC).sized(5.0f, 6.0f).eyeHeight(4.8f)
+            () -> EntityType.Builder.<DormaAnim>of(DormaAnim::new, MobCategory.MISC).sized(4.0f, 7.0f).eyeHeight(6.0f)
                     .clientTrackingRange(16).fireImmune().build("dorma_anim"));
     public static final RegistrySupplier<EntityType<LacrimaNode>> NODE = ModRegistry.ENTITIES.register("lacrima_node",
             () -> EntityType.Builder.<LacrimaNode>of(LacrimaNode::new, MobCategory.MISC).sized(1.2f, 1.2f)

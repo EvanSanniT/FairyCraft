@@ -908,7 +908,8 @@ final class AutoBench {
                     }
                     // E4.1: four stars would call the Fairy Hunter; keep it back until its own shot.
                     var bosses = com.arcaneguilds.world.edolas.boss.BossData.get(srv);
-                    bosses.slot(com.arcaneguilds.world.edolas.boss.BossRules.Boss.FAIRY_HUNTER).readyAt = Long.MAX_VALUE / 2;
+                    // Hold every boss, so none wakes near the camera on its own; the bench calls them up itself.
+                    for (var b : com.arcaneguilds.world.edolas.boss.BossRules.Boss.values()) bosses.slot(b).readyAt = Long.MAX_VALUE / 2;
                     com.arcaneguilds.world.edolas.wanted.Wanted.setStars(sp, 4);
                 });
                 mc.options.hideGui = false;
@@ -1299,9 +1300,11 @@ final class AutoBench {
                     var d = com.arcaneguilds.world.edolas.raid.Raid.start(lvl, at, true, new java.util.ArrayList<>());
                     if (d != null) {
                         d.setNoAi(true);
+                        d.setYRot(200);
+                        d.yBodyRot = d.yHeadRot = 200;
                         d.raiseShield();
                     }
-                    look(srv, at.getX() + 10.5, at.getY() + 6, at.getZ() - 13.5, at.getX() + 0.5, at.getY() + 3.5, at.getZ() + 0.5);
+                    look(srv, at.getX() + 9.5, at.getY() + 6, at.getZ() - 17.5, at.getX() + 0.5, at.getY() + 4.5, at.getZ() + 0.5);
                 });
                 journeyStep = 70;
                 journeyWait = 0;
@@ -1320,7 +1323,12 @@ final class AutoBench {
                 journeyShot(mc, "25-dorma-anim", seen && shielded && turrets > 0, "the Dorma Anim " + (seen ? "drawn" : "missing")
                         + (shielded ? " behind its lacrima shield" : "") + ", " + turrets + " turret(s) in the hangar");
                 var srv = mc.getSingleplayerServer();
-                srv.execute(() -> com.arcaneguilds.world.edolas.raid.Raid.stop(srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL)));
+                srv.execute(() -> {
+                    com.arcaneguilds.world.edolas.raid.Raid.stop(srv.getLevel(com.arcaneguilds.world.edolas.Edolas.LEVEL));
+                    var bosses = com.arcaneguilds.world.edolas.boss.BossData.get(srv);
+                    for (var b : com.arcaneguilds.world.edolas.boss.BossRules.Boss.values()) bosses.slot(b).readyAt = 0;
+                    bosses.setDirty();
+                });
                 journeyStep = 99;
             }
             case 99 -> {
