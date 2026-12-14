@@ -24,12 +24,11 @@
 - **Tests:**
   - JUnit `HunterRulesTest` (5).
   - GameTests `HunterTests` (4): rides a Legion that can't be tamed and leaves with him; fire then ice breath; the anti-magic field covers 20 blocks and goes with him; answers a 4-star bounty, not 3. All 271 pass.
-  - The bench holds the hunter back while it gives the player 4 stars, and adds shot **24-fairy-hunter** (NeoForge 24/24 PASS).
+  - The bench holds the hunter back while it gives the player 4 stars, and adds shot **24-fairy-hunter** (24/24 PASS on NeoForge and Fabric).
   - GameTests run side by side, so tests that need Normal difficulty now share `test/Difficulty.java` (a counted hold) instead of each setting and restoring it.
 - **Not done / next:**
   - Tuning in play: three players with E2 gear vs 360 HP in the air.
   - No dedicated hunter texture (it shares the Fairy Hunter soldier's).
-  - Fabric bench not re-run for shot 24.
   - E4.2 Dorma Anim raid is next.
 
 ---
