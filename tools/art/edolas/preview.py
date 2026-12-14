@@ -149,7 +149,7 @@ VIEWS = {"ray": ((0.0, 0.5), (0.7, 0.6), (2.5, 0.6), (math.pi, -0.4))}
 SHEETS = {
     "army": ["royal_soldier", "royal_lancer", "royal_rifleman", "fairy_hunter"],
     "husk": ["drained_husk"],
-    "legion": ["legion", "legion_tamed"],
+    "legion": ["legion", "legion_tamed", "legion_white"],
     "exceed": ["exceed_0", "exceed_1", "exceed_2"],
     "mite": ["lacrima_mite"],
     "ray": ["skyfin_ray"],

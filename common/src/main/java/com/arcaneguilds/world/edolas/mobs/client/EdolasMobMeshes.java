@@ -245,25 +245,26 @@ public final class EdolasMobMeshes {
                 .texOffs(10, 37).mirror(true).addBox(0.2F, -1.9F, -2.75F, 2.4F, 3.6F, 0.35F), PartPose.offset(0F, 0F, 0F));
         var p4 = p1.addOrReplaceChild("scarf", CubeListBuilder.create()
                 .texOffs(0, 24).mirror(false).addBox(-2.9F, -6.9F, -2.5F, 5.8F, 1.1F, 5F)
-                .texOffs(36, 37).mirror(false).addBox(0.6F, -6F, -2.75F, 1.4F, 3F, 0.4F), PartPose.offset(0F, 0F, 0F));
+                .texOffs(48, 37).mirror(false).addBox(0.6F, -6F, -2.75F, 1.4F, 3F, 0.4F), PartPose.offset(0F, 0F, 0F));
         var p5 = p1.addOrReplaceChild("satchel", CubeListBuilder.create()
                 .texOffs(52, 31).mirror(false).addBox(3.1F, -3.2F, -1.2F, 1.2F, 2F, 2.4F)
-                .texOffs(0, 42).mirror(false).addBox(-3.5F, -6.3F, -2.45F, 7F, 0.4F, 0.3F)
-                .texOffs(16, 42).mirror(false).addBox(-3.5F, -6.3F, 2.15F, 7F, 0.4F, 0.3F), PartPose.offset(0F, 0F, 0F));
+                .texOffs(22, 42).mirror(false).addBox(-3.5F, -6.3F, -2.45F, 7F, 0.4F, 0.3F)
+                .texOffs(38, 42).mirror(false).addBox(-3.5F, -6.3F, 2.15F, 7F, 0.4F, 0.3F), PartPose.offset(0F, 0F, 0F));
         var p6 = root.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 0).mirror(false).addBox(-4F, -7F, -3.5F, 8F, 7F, 7F)
-                .texOffs(56, 37).mirror(false).addBox(-1.5F, -2.25F, -4.1F, 3F, 1.75F, 0.6F), PartPose.offset(0F, 14F, 0F));
+                .texOffs(14, 42).mirror(false).addBox(-1.5F, -2.25F, -4.1F, 3F, 1.75F, 0.6F)
+                .texOffs(18, 37).mirror(false).addBox(-1.25F, -8F, -1.5F, 2.5F, 1F, 3F), PartPose.offset(0F, 14F, 0F));
         var p7 = p6.addOrReplaceChild("ear_l", CubeListBuilder.create()
-                .texOffs(18, 37).mirror(false).addBox(-1.5F, -1.25F, -0.6F, 3F, 1.25F, 1.2F)
-                .texOffs(32, 42).mirror(false).addBox(-1F, -2.25F, -0.5F, 2F, 1F, 1F)
-                .texOffs(38, 42).mirror(false).addBox(-0.5F, -3F, -0.4F, 1F, 0.75F, 0.8F), PartPose.offsetAndRotation(2.6F, -7F, -0.5F, 0F, 0F, 0.22F));
+                .texOffs(30, 37).mirror(false).addBox(-1.5F, -1.25F, -0.6F, 3F, 1.25F, 1.2F)
+                .texOffs(54, 42).mirror(false).addBox(-1F, -2.25F, -0.5F, 2F, 1F, 1F)
+                .texOffs(60, 42).mirror(false).addBox(-0.5F, -3F, -0.4F, 1F, 0.75F, 0.8F), PartPose.offsetAndRotation(2.6F, -7F, -0.5F, 0F, 0F, 0.22F));
         var p8 = p6.addOrReplaceChild("ear_r", CubeListBuilder.create()
-                .texOffs(18, 37).mirror(true).addBox(-1.5F, -1.25F, -0.6F, 3F, 1.25F, 1.2F)
-                .texOffs(32, 42).mirror(true).addBox(-1F, -2.25F, -0.5F, 2F, 1F, 1F)
-                .texOffs(38, 42).mirror(true).addBox(-0.5F, -3F, -0.4F, 1F, 0.75F, 0.8F), PartPose.offsetAndRotation(-2.6F, -7F, -0.5F, 0F, 0F, -0.22F));
+                .texOffs(30, 37).mirror(true).addBox(-1.5F, -1.25F, -0.6F, 3F, 1.25F, 1.2F)
+                .texOffs(54, 42).mirror(true).addBox(-1F, -2.25F, -0.5F, 2F, 1F, 1F)
+                .texOffs(60, 42).mirror(true).addBox(-0.5F, -3F, -0.4F, 1F, 0.75F, 0.8F), PartPose.offsetAndRotation(-2.6F, -7F, -0.5F, 0F, 0F, -0.22F));
         var p9 = p6.addOrReplaceChild("hat", CubeListBuilder.create()
                 .texOffs(44, 14).mirror(false).addBox(-2.25F, -2.5F, -2.5F, 4.5F, 2.5F, 5F)
-                .texOffs(42, 37).mirror(false).addBox(-2.25F, -0.5F, -4.5F, 4.5F, 0.5F, 2F), PartPose.offsetAndRotation(0F, -7F, -0.5F, -0.12F, 0F, 0F));
+                .texOffs(0, 42).mirror(false).addBox(-2.25F, -0.5F, -4.5F, 4.5F, 0.5F, 2F), PartPose.offsetAndRotation(0F, -7F, -0.5F, -0.12F, 0F, 0F));
         var p10 = root.addOrReplaceChild("leg_l", CubeListBuilder.create()
                 .texOffs(12, 31).mirror(false).addBox(-1F, 0F, -1F, 2F, 4F, 2F)
                 .texOffs(28, 31).mirror(false).addBox(-1.25F, 2.75F, -1.75F, 2.5F, 1.25F, 2.9F), PartPose.offset(1.5F, 20F, 0F));
@@ -280,7 +281,7 @@ public final class EdolasMobMeshes {
                 .texOffs(0, 31).mirror(false).addBox(-0.6F, -0.6F, 0F, 1.2F, 1.2F, 4F), PartPose.offsetAndRotation(0F, 19F, 2F, 0.7F, 0F, 0F));
         var p15 = p14.addOrReplaceChild("tip", CubeListBuilder.create()
                 .texOffs(0, 37).mirror(false).addBox(-0.5F, -0.5F, 0F, 1F, 1F, 3.5F)
-                .texOffs(28, 37).mirror(false).addBox(-0.75F, -0.75F, 3F, 1.5F, 1.5F, 1.5F), PartPose.offsetAndRotation(0F, 0F, 4F, -0.5F, 0F, 0F));
+                .texOffs(40, 37).mirror(false).addBox(-0.75F, -0.75F, 3F, 1.5F, 1.5F, 1.5F), PartPose.offsetAndRotation(0F, 0F, 4F, -0.5F, 0F, 0F));
         var p16 = root.addOrReplaceChild("wing_l", CubeListBuilder.create()
                 .texOffs(22, 24).mirror(false).addBox(0F, -3.5F, 0F, 7F, 6F, 0.5F), PartPose.offsetAndRotation(1F, 15.5F, 2.2F, 0F, -0.6F, 0F));
         var p17 = root.addOrReplaceChild("wing_r", CubeListBuilder.create()

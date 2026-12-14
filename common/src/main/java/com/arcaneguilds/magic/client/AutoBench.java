@@ -1026,7 +1026,9 @@ final class AutoBench {
                             {com.arcaneguilds.world.edolas.mobs.MobsRegistry.EXCEED_CITIZEN.get(), 1.8, 3.5, 0.0},
                             {com.arcaneguilds.world.edolas.mobs.MobsRegistry.LACRIMA_MITE.get(), -0.8, 3.0, 0.0},
                             {com.arcaneguilds.world.edolas.mobs.MobsRegistry.DRAINED_HUSK.get(), 3.6, 6.0, 0.0},
-                            {com.arcaneguilds.world.edolas.mobs.MobsRegistry.SKYFIN_RAY.get(), 4.5, 11.0, 5.0}};
+                            {com.arcaneguilds.world.edolas.mobs.MobsRegistry.SKYFIN_RAY.get(), 4.5, 11.0, 5.0},
+                            {com.arcaneguilds.world.edolas.mobs.MobsRegistry.LEGION.get(), 7.5, 11.0, 0.0}};
+                    int legions = 0;
                     for (Object[] c : cast) {
                         var type = (net.minecraft.world.entity.EntityType<?>) c[0];
                         var e = (net.minecraft.world.entity.Mob) type.create(lvl);
@@ -1035,6 +1037,14 @@ final class AutoBench {
                         e.setYHeadRot(180);
                         e.setYBodyRot(180);
                         e.setNoAi(true);
+                        // The first Legion is a common one, the second a White Legion (its UUID picks the variant).
+                        if (e instanceof com.arcaneguilds.world.edolas.mobs.Legion)
+                            e.setUUID(new java.util.UUID(7, legions++ == 0 ? 21 : 20));
+                        // Lancer and rifleman in their fighting stance, to show the weapons.
+                        if (e instanceof com.arcaneguilds.world.edolas.wanted.RoyalSoldier rs
+                                && (type == com.arcaneguilds.world.edolas.wanted.WantedRegistry.ROYAL_LANCER.get()
+                                    || type == com.arcaneguilds.world.edolas.wanted.WantedRegistry.ROYAL_RIFLEMAN.get()))
+                            rs.setAggressive(true);
                         e.addTag("arcaneguilds.bench_mobs");
                         lvl.addFreshEntity(e);
                     }

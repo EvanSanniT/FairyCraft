@@ -90,7 +90,9 @@ def mirror(b):
 #  - river_skiff: an ivory runabout boat with a teal stripe, a raked windscreen and a stern lacrima jet.
 #  - sky_skiff: a small Royal-Army-style airship: a planked gondola under a blue gasbag, with propeller pods on
 #    outriggers and a stern propeller.
-SIDE_L = box(-13, 9, -8, 2, 8, 28, "red", "flames", "sigil")
+# The flanks rise in steps from the hood to the tail, so the car reads as one long wedge (canon: "triangular").
+SIDE_STEPS = [box(-13, 10.5, -8, 2, 6.5, 8, "red", "flames"), box(-13, 9.5, 0, 2, 7.5, 7, "red", "flames", "sigil"),
+              box(-13, 8.5, 7, 2, 8.5, 7, "red", "flames"), box(-13, 7, 14, 2, 10, 6, "red", "flames")]
 FENDER_F = box(-18, 12, -24, 5, 1, 12, "red")
 FENDER_B = box(-18, 11, 9, 5, 1, 14, "red")
 RUN_SIDE = box(-9, 12, -10, 2, 5, 22, "teal", "stripe:cream")
@@ -149,9 +151,9 @@ MODELS = {
                                box(-8, -2, 18.5, 16, 1, 1, "iron")]),
         part("body_diffuser", [box(-11, 16, 30, 22, 2, 2, "dark"), box(-6, 16, 31, 1, 3, 1, "dark"),
                                box(5, 16, 31, 1, 3, 1, "dark")]),
-        part("body_sides", [SIDE_L, mirror(SIDE_L)]),
+        part("body_sides", SIDE_STEPS + [mirror(b) for b in SIDE_STEPS]),
         part("body_fenders", [FENDER_F, mirror(FENDER_F), FENDER_B, mirror(FENDER_B)]),
-        part("body_deck", [box(-12, 6, 20, 24, 11, 10, "red", "flames", "sigil")]),
+        part("body_deck", [box(-12, 5, 20, 24, 12, 10, "red", "flames", "sigil"), box(-11, 4, 21, 22, 1, 8, "red", "smooth")]),
         part("body_spoiler", [box(-14, 1, 26, 28, 1, 5, "dark"), box(-10, 2, 28, 1, 4, 1, "dark"),
                               box(9, 2, 28, 1, 4, 1, "dark")]),
         part("body_windshield", [box(-11, 5, -9, 22, 6, 1, "glass")]),
@@ -214,7 +216,11 @@ MODELS = {
                                box(-6, -22, -20, 12, 1, 40, "envelope"),
                                box(-10, -35, -34, 20, 10, 4, "envelope"), box(-6, -33, -37, 12, 6, 3, "envelope"),
                                box(-10, -35, 30, 20, 10, 3, "envelope"), box(-6, -33, 33, 12, 6, 3, "envelope"),
-                               box(-12.5, -37, -16, 25, 14, 1, "brass"), box(-12.5, -37, 15, 25, 14, 1, "brass")]),
+                               box(-12.5, -37, -16, 25, 14, 1, "brass"), box(-12.5, -37, 15, 25, 14, 1, "brass"),
+                               # rounded flanks and a longer nose cone
+                               box(-13, -33.5, -26, 1, 7, 52, "envelope", "panels"),
+                               box(12, -33.5, -26, 1, 7, 52, "envelope", "panels"),
+                               box(-4, -31.5, -39.5, 8, 3, 2.5, "envelope"), box(-4, -31.5, 36, 8, 3, 2, "envelope")]),
         part("body_fins", [box(-1, -50, 26, 2, 10, 10, "royal", "stripe:brass"), box(-20, -31, 28, 8, 2, 8, "royal"),
                            box(12, -31, 28, 8, 2, 8, "royal"), box(-1.5, -50.5, 25.5, 3, 1, 11, "brass")]),
         part("body_bands", [box(-12.5, -37, -2, 25, 14, 1, "brass", "rivets"), box(-10.5, -41, -29, 21, 3, 1, "brass")]),

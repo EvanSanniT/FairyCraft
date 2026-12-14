@@ -9,7 +9,8 @@ eyes with irises and highlights, rivets, chain mail, trim and insignia, fur and 
 
   royal_soldier / royal_lancer / royal_rifleman / fairy_hunter   army(): humanoid + helm, plate, cape, rank pieces
   drained_husk                                                    husk(): humanoid + hood, tattered cloak, dead crystals
-  legion, legion_tamed                                            legion(): a horned, winged beast; the tamed one saddled
+  legion, legion_tamed, legion_white(_tamed)                      legion(): a horned, winged beast; the tamed one saddled;
+                                                                  the White Legion is a rare, smaller pale variant
   exceed_0..2                                                     exceed(): a cat folk citizen in three outfits
   lacrima_mite                                                    mite()
   skyfin_ray                                                      ray()
@@ -118,6 +119,7 @@ HIDDEN = {
     "royal_rifleman": {"visor", "nose", "cheek_l", "cheek_r", "crest_soldier", "crest_lancer", "horn_l", "horn_r"},
     "fairy_hunter": {"brim", "goggles", "nose", "crest_lancer", "pouch"},
     "legion": {"saddle"},
+    "legion_white": {"saddle"},
     "exceed_0": {"hat", "apron", "scarf"},
     "exceed_1": {"satchel", "scarf"},
     "exceed_2": {"hat", "apron", "satchel"},
@@ -783,9 +785,12 @@ def legion_parts():
     return [body] + legs
 
 
-def legion_paint(tamed):
+def legion_paint(tamed, white=False):
     coat, sheen, belly = (62, 68, 92), (104, 114, 146), (108, 108, 126)
     membrane, horn = (116, 96, 140), (24, 22, 28)
+    if white:  # the rarer, smaller White Legion: a pale coat, grey horns, a rose membrane
+        coat, sheen, belly = (218, 220, 230), (248, 250, 255), (196, 196, 210)
+        membrane, horn = (226, 188, 204), (70, 66, 80)
     red, blue = (176, 40, 44), (44, 74, 150)
 
     def hide(t, b, over_bottom=True, spots=True):
@@ -1015,6 +1020,7 @@ def exceed_parts():
     head = P("head", pivot=(0, 14, 0), boxes=[
         B(-4, -7, -3.5, 8, 7, 7, "e_head"),
         B(-1.5, -2.25, -4.1, 3, 1.75, 0.6, "e_muzzle"),
+        B(-1.25, -8, -1.5, 2.5, 1, 3, "e_tuft"),
     ], kids=[
         P("ear_l", pivot=(2.6, -7, -0.5), rot=(0, 0, 0.22), boxes=[B(-1.5, -1.25, -0.6, 3, 1.25, 1.2, "e_ear", id="ear"),
                                                                     B(-1, -2.25, -0.5, 2, 1, 1, "e_eartip", id="eartip"),
@@ -1100,8 +1106,17 @@ def exceed_paint(i):
             for k in range(3):
                 x = fx + (k - 1) * 6
                 t.at(f, int(x), int(f[3] * .8 + 6), 3, 3, light)
-        t.at(fs["back"], 0, 0, 64, 56, fur, 2)
-        t.fur(fs["back"], fur, 60)
+        bk = fs["back"]  # the back of the head: fur swirling into a crown, a pale nape
+        t.at(bk, 0, 0, 64, 56, fur, 2)
+        t.fur(bk, fur, 80)
+        for k in range(5):
+            t.line(bk, 32, 10, 8 + k * 12, 0, shade(fur, .84 if i != 1 else 1.3))
+        t.disc(bk, 32, 10, 3, shade(fur, .8 if i != 1 else 1.4))
+        if i == 2:
+            for y in (18, 28, 38):
+                t.at(bk, 10, y, 44, 4, mark)
+        t.disc(bk, 32, 58, 18, light if i != 1 else shade(fur, 1.25), ry=8)
+        t.ink(bk, fur)
 
     def muzzle(t, b):
         fs = t.box(b, light, 1)
@@ -1131,6 +1146,13 @@ def exceed_paint(i):
     def eartip(t, b):
         fs = t.box(b, fur, 1)
         t.at(fs["front"], 3, 0, fs["front"][2] - 6, fs["front"][3], pink)
+
+    def tuft(t, b):
+        fs = t.box(b, fur, 2)
+        for kind in ("front", "back", "right", "left"):
+            f = fs[kind]
+            for x in range(0, f[2], 4):  # spiky fur
+                t.hole(f, x, 0, 2, f[3] // 2)
 
     def eartop(t, b):
         fs = t.box(b, fur if i != 1 else mark, 1)
@@ -1281,7 +1303,7 @@ def exceed_paint(i):
         for kind in ("top", "bottom", "right", "left"):  # the shaped wing has no visible rim
             t.hole(fs[kind], 0, 0, fs[kind][2], fs[kind][3])
 
-    return {"e_head": head, "e_muzzle": muzzle, "e_cheek": cheek, "e_ear": ear, "e_eartip": eartip, "e_eartop": eartop, "e_hat": hat,
+    return {"e_head": head, "e_muzzle": muzzle, "e_cheek": cheek, "e_ear": ear, "e_eartip": eartip, "e_tuft": tuft, "e_eartop": eartop, "e_hat": hat,
             "e_hatbrim": hatbrim, "e_body": body, "e_coat": coat_, "e_skirt": skirt_, "e_belt": belt, "e_apron": apron,
             "e_scarf": scarf, "e_scarftail": scarftail, "e_satchel": satchel, "e_strap": strap, "e_leg": leg,
             "e_boot": boot, "e_arm": arm, "e_sleeve": sleeve, "e_tail": tail, "e_tailtip": tailtip, "e_wing": wing}
@@ -1573,6 +1595,62 @@ def rifle():
     return img
 
 
+# ---------------------------------------------------------------- 3D weapons for the army's hands
+# Item models with real geometry: each weapon is built upright through its grip at (3.5, 3.5), then every element is
+# turned -45 degrees about the grip, so it lies on the diagonal like a sword sprite and the vanilla handheld poses fit.
+
+SWATCH = {"wood": (128, 88, 52), "wood_dk": (92, 62, 38), "steel": (196, 202, 214), "steel_dk": (112, 116, 128),
+          "gold": (226, 182, 72), "leather": (86, 56, 36), "blue": (47, 79, 143), "crystal": (110, 230, 236),
+          "white": (238, 240, 246), "ink": (30, 26, 34)}
+
+
+def swatch_texture():
+    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    for i, c in enumerate(SWATCH.values()):
+        x0, y0 = (i % 8) * 4, (i // 8) * 4
+        for y in range(4):
+            for x in range(4):
+                k = 1.12 if y == 0 else .86 if y == 3 else 1.0
+                img.putpixel((x0 + x, y0 + y), tuple(max(0, min(255, int(v * k))) for v in c) + (255,))
+    return img
+
+
+def element(frm, to, colour):
+    i = list(SWATCH).index(colour)
+    u, v = (i % 8) * 2, (i // 8) * 2
+    face = {"uv": [u + .25, v + .25, u + 1.75, v + 1.75], "texture": "#0"}
+    return {"from": frm, "to": to, "rotation": {"angle": -45, "axis": "z", "origin": [3.5, 3.5, 8]},
+            "faces": {d: dict(face) for d in ("north", "east", "south", "west", "up", "down")}}
+
+
+LANCE = [([3, -8, 7.5], [4, 22, 8.5], "wood"), ([2.75, -0.5, 7.25], [4.25, 5, 8.75], "leather"),
+         ([2.75, -9, 7.25], [4.25, -8, 8.75], "gold"), ([1.5, 5, 6], [5.5, 7, 10], "steel"),
+         ([2, 7, 6.5], [5, 8, 9.5], "steel_dk"), ([2.6, 14, 7.4], [4.4, 15, 8.6], "gold"),
+         ([2.75, 21, 7.25], [4.25, 23, 8.75], "steel_dk"), ([2.5, 23, 7.75], [4.5, 29, 8.25], "steel"),
+         ([3.1, 29, 7.85], [3.9, 31.5, 8.15], "white"), ([4, 15, 7.95], [8.5, 19, 8.05], "blue"),
+         ([8.5, 16, 7.95], [10, 18, 8.05], "blue"), ([4, 18.5, 7.9], [8.5, 19, 8.1], "gold")]
+RIFLE = [([2.5, -6, 7], [4.5, 2, 9], "wood"), ([2.4, -6.5, 6.9], [4.6, -6, 9.1], "steel_dk"),
+         ([2.75, 2, 7.25], [4.25, 4, 8.75], "wood_dk"), ([2.6, 4, 7.1], [4.4, 10, 8.9], "steel_dk"),
+         ([4.4, 5.5, 7.4], [5.4, 8.5, 8.6], "crystal"), ([1.6, 5.5, 7.4], [2.6, 8.5, 8.6], "crystal"),
+         ([4.4, 3, 7.75], [5.4, 5, 8.25], "gold"), ([2.75, 10, 7.25], [4.25, 16, 8.75], "wood"),
+         ([2.7, 13, 7.2], [4.3, 13.5, 8.8], "gold"), ([3.1, 16, 7.6], [3.9, 24, 8.4], "steel"),
+         ([2.9, 23.5, 7.4], [4.1, 25, 8.6], "steel_dk"), ([3, 11, 8.9], [4, 13, 9.6], "crystal")]
+DISPLAY = {
+    "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 4, 0.5], "scale": [0.85, 0.85, 0.85]},
+    "thirdperson_lefthand": {"rotation": [0, 90, -55], "translation": [0, 4, 0.5], "scale": [0.85, 0.85, 0.85]},
+    "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+    "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+    "gui": {"rotation": [0, 0, 0], "translation": [-1.3, -1.3, 0], "scale": [0.5, 0.5, 0.5]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.4, 0.4, 0.4]},
+    "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [0.5, 0.5, 0.5]},
+}
+
+
+def weapon_model(item, elements):
+    return {"gui_light": "front", "textures": {"0": f"{NS}:item/edolas_weapon_parts", "particle": f"{NS}:item/{item}"},
+            "elements": [element(*e) for e in elements], "display": DISPLAY}
+
+
 EGGS = ["royal_lancer", "royal_rifleman", "legion", "exceed_citizen", "lacrima_mite", "skyfin_ray", "drained_husk"]
 NAMES = {
     "entity.arcaneguilds.royal_lancer": "Royal Lancer",
@@ -1604,8 +1682,11 @@ def main():
     parts, tw, th, s = built["husk"]
     paint_all(parts, tw, th, s, husk_paint(), 41, ENTITY / "drained_husk.png")
     parts, tw, th, s = built["legion"]
-    for tamed in (False, True):
-        paint_all(parts, tw, th, s, legion_paint(tamed), 7, ENTITY / ("legion_tamed.png" if tamed else "legion.png"))
+    for white in (False, True):
+        for tamed in (False, True):
+            name = "legion" + ("_white" if white else "") + ("_tamed" if tamed else "")
+            paint_all(parts, tw, th, s, legion_paint(tamed, white), 7, ENTITY / f"{name}.png")
+            written += 1
     parts, tw, th, s = built["exceed"]
     for i in range(len(COATS)):
         paint_all(parts, tw, th, s, exceed_paint(i), 20 + i, ENTITY / f"exceed_{i}.png")
@@ -1613,12 +1694,12 @@ def main():
     paint_all(parts, tw, th, s, mite_paint(), 31, ENTITY / "lacrima_mite.png")
     parts, tw, th, s = built["ray"]
     paint_all(parts, tw, th, s, ray_paint(), 51, ENTITY / "skyfin_ray.png")
-    written += 1 + 2 + len(COATS) + 2
+    written += 1 + len(COATS) + 2
     lance().save(ASSETS / "textures/item/royal_lance.png")
     rifle().save(ASSETS / "textures/item/royal_rifle.png")
-    for item in ("royal_lance", "royal_rifle"):
-        (ASSETS / f"models/item/{item}.json").write_text(json.dumps(
-            {"parent": "minecraft:item/handheld", "textures": {"layer0": f"{NS}:item/{item}"}}, indent=2) + "\n")
+    swatch_texture().save(ASSETS / "textures/item/edolas_weapon_parts.png")
+    for item, elements in (("royal_lance", LANCE), ("royal_rifle", RIFLE)):
+        (ASSETS / f"models/item/{item}.json").write_text(json.dumps(weapon_model(item, elements), indent=2) + "\n")
     for egg in EGGS:
         (ASSETS / f"models/item/{egg}_spawn_egg.json").write_text(json.dumps(
             {"parent": "minecraft:item/template_spawn_egg"}, indent=2) + "\n")

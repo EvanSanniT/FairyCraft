@@ -19,6 +19,14 @@ import net.minecraft.resources.ResourceLocation;
 public final class EdolasMobRenderers {
     private EdolasMobRenderers() {}
 
+    /** One Legion in {@value #WHITE_ODDS} is a White Legion: pale and smaller. Picked from its UUID, so every player sees the same. */
+    static final int WHITE_ODDS = 10;
+    static final float WHITE_SCALE = 0.8f;
+
+    static boolean white(Legion e) {
+        return Math.floorMod(e.getUUID().getLeastSignificantBits(), WHITE_ODDS) == 0;
+    }
+
     static ResourceLocation tex(String name) {
         return ResourceLocation.fromNamespaceAndPath("arcaneguilds", "textures/entity/" + name + ".png");
     }
@@ -27,7 +35,12 @@ public final class EdolasMobRenderers {
         EntityRendererRegistry.register(MobsRegistry.LEGION, ctx -> new MobRenderer<Legion, LegionModel>(ctx, new LegionModel(LegionModel.layer().bakeRoot()), 1.1f) {
             @Override
             public ResourceLocation getTextureLocation(Legion e) {
-                return tex(e.tamed() ? "legion_tamed" : "legion");
+                return tex("legion" + (white(e) ? "_white" : "") + (e.tamed() ? "_tamed" : ""));
+            }
+
+            @Override
+            protected void scale(Legion e, PoseStack pose, float partial) {
+                if (white(e)) pose.scale(WHITE_SCALE, WHITE_SCALE, WHITE_SCALE);
             }
         });
         EntityRendererRegistry.register(MobsRegistry.EXCEED_CITIZEN, ctx -> new MobRenderer<ExceedCitizen, ExceedModel>(ctx, new ExceedModel(ExceedModel.layer().bakeRoot()), 0.35f) {

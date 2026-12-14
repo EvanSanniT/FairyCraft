@@ -41,12 +41,12 @@ door and roof emblems, flaming wheels and lacrima fuel. So the extra detail is o
 - Textures are painted at 4× the UV size, so decals have real detail: flames with a dark rim, an orange body and a
   yellow heart (now on the hood as well as the flanks); a larger faceted crest; spoked hubcaps that spin with the
   wheels and round tyre walls; glass glints; lamp lenses; planks with grain and nails; panel rivets.
-- Magic Four-Wheel: hood scoop with a glowing lacrima window, front splitter, side pipes, side intakes, mirrors,
+- Magic Four-Wheel: the flanks rise in steps from the hood to the tail, so the whole car is one wedge; hood scoop with a glowing lacrima window, front splitter, side pipes, side intakes, mirrors,
   dashboard with gauges and a steering wheel, roll hoop, rear diffuser, extra running lamps.
 - Lacrima Cart: brass bumpers, a headlamp, dash gauges, rollbar lanterns with lacrima, a luggage rack, mudflaps.
 - River Skiff: keel, chrome rub rails, a wooden dash with gauges and a wheel, seat cushions, cleats, a life ring,
   a rudder, red and green running lights.
-- Sky Skiff: a large crest on the gasbag, brass bands, gondola windows, cross-bracing, ballast bags, a ship's helm,
+- Sky Skiff: a rounder gasbag (side bulges, longer nose and tail cones), a large crest on it, brass bands, gondola windows, cross-bracing, ballast bags, a ship's helm,
   a nameplate, an anchor, a searchlight and propeller hubs.
 
 Sources searched: [Fairy Tail Wiki, Edolas](https://fairytail.fandom.com/wiki/Fairy_Tail_(Edolas)),
