@@ -129,7 +129,7 @@ class Step30RulesTest {
         var bands = BalanceBands.bundled();
         var rows = BalanceReport.rows(catalog, bands);
         assertFalse(rows.isEmpty(), "No move data found");
-        assertEquals(catalog.moves().size(), rows.stream().map(BalanceReport.Row::move).distinct().count());
+        assertEquals(catalog.moves().size(), rows.stream().filter(row -> !row.kind().equals("weapon")).map(BalanceReport.Row::move).distinct().count());
         System.out.print(BalanceReport.csv(rows));
 
         Map<String, Integer> phases = new HashMap<>();
@@ -145,6 +145,21 @@ class Step30RulesTest {
         // Diagnostic only: rarer items should carry stronger spells.
         BalanceReport.rarityOrderProblems(bands).forEach(p -> System.out.println("WARNING: rarity order: " + p));
         assertTrue(failures.isEmpty(), () -> "Phase 3 moves outside their calibrated band:\n" + String.join("\n", failures));
+    }
+
+    @Test
+    void weaponBandsRiseFromCommonToLegendary() {
+        var bands = BalanceBands.bundled();
+        var rows = BalanceReport.rows(MagicKits.bundled(), bands);
+        double previous = 0;
+        for (var rarity : com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.values()) {
+            String tier = "item_" + rarity.name().toLowerCase(java.util.Locale.ROOT);
+            var band = bands.band(tier, "weapon");
+            assertNotNull(band, tier);
+            assertTrue(band.mid() > previous, tier + " must have a higher weapon score");
+            previous = band.mid();
+            assertEquals(6, rows.stream().filter(row -> row.tier().equals(tier) && row.kind().equals("weapon")).count());
+        }
     }
 
     private static int schoolPhase(String id) throws IOException {

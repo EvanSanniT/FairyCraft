@@ -106,6 +106,17 @@ public final class KitRules {
         }
         // Step 2.9: Arsenal entries that teach moves or forms name moves of this magic.
         for (var e : school.arsenal()) {
+            if (e.weapon() != null) {
+                boolean guns = school.id().equals("arcaneguilds:guns_magic");
+                if (guns != e.weapon().kind().gun() || (!guns && !school.id().equals("arcaneguilds:sword_magic")))
+                    problems.add(e.id() + " has a weapon kind that does not belong to " + school.id());
+                String art = e.weapon().art(), signature = e.weapon().signature();
+                if (!art.isEmpty() && !weaponSpell(moves.get(art), school, e, true))
+                    problems.add(e.id() + " has an invalid Weapon Art " + art);
+                if (!signature.isEmpty() && (e.rarity() != ArsenalEntry.Rarity.LEGENDARY
+                        || !weaponSpell(moves.get(signature), school, e, false) || signature.equals(art)))
+                    problems.add(e.id() + " has an invalid weapon signature " + signature);
+            }
             var taught = new ArrayList<String>(e.moves());
             taught.addAll(e.fullMoves());
             for (String id : taught)
@@ -144,7 +155,10 @@ public final class KitRules {
             if (!school.id().equals(m.school()) || !m.behavior().flag("form_only", false)) continue;
             if (m.behavior().flag("item", false)) {
                 // Step 2.14: an item spell names the Arsenal entry (key, armour, gun, card) it belongs to.
-                if (m.form() == null || school.arsenalEntry(m.form()) == null)
+                if (m.behavior().flag("weapon_art", false) && (m.form() == null || m.form().isEmpty())) {
+                    if (m.slot() != 0 || m.cost() != 15 || m.cooldownTicks() != 120)
+                        problems.add(m.id() + " shared Weapon Art requires a dedicated slot, 15 Mana and 120 ticks");
+                } else if (m.form() == null || school.arsenalEntry(m.form()) == null)
                     problems.add(m.id() + " is an item spell but " + m.form() + " is not an Arsenal item of " + school.id());
             } else if (m.form() == null || !fullKeys.contains(m.form()))
                 problems.add(m.id() + " is a full-form spell but " + m.form() + " is not a full transformation of " + school.id());
@@ -155,6 +169,12 @@ public final class KitRules {
         if (rainbowCount > 1)
             problems.add(school.id() + " has " + rainbowCount + " rainbow moves; at most one signature move may be rainbow");
         return problems;
+    }
+
+    private static boolean weaponSpell(MoveDef move, SchoolDef school, ArsenalEntry entry, boolean art) {
+        return move != null && move.school().equals(school.id()) && move.behavior().flag("item", false)
+                && move.behavior().flag("form_only", false) && (entry.id().equals(move.form())
+                || art && (move.form() == null || move.form().isEmpty()) && move.behavior().flag("weapon_art", false));
     }
 
     private static void validateEngineFields(MoveDef m, List<String> problems) {

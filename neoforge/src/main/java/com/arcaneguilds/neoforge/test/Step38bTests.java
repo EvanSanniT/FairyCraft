@@ -1,0 +1,271 @@
+package com.arcaneguilds.neoforge.test;
+
+import com.arcaneguilds.magic.ArsenalRules;
+import com.arcaneguilds.magic.Casting;
+import com.arcaneguilds.magic.ItemKits;
+import com.arcaneguilds.magic.MagicData;
+import com.arcaneguilds.magic.MagicKits;
+import com.arcaneguilds.magic.Power;
+import com.arcaneguilds.magic.School;
+import com.arcaneguilds.magic.WeaponArts;
+import com.arcaneguilds.magic.kit.ArsenalEntry;
+import com.arcaneguilds.magic.kit.ArsenalEntry.Kind;
+import com.arcaneguilds.magic.progress.Stats;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.List;
+import java.util.Map;
+
+@GameTestHolder("arcaneguilds")
+@PrefixGameTestTemplate(false)
+public class Step38bTests {
+    static ServerPlayer player(GameTestHelper h, School school, int x, int y, int z) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(x, y, z))));
+        p.setNoGravity(true);
+        var d = Casting.state(p);
+        h.assertTrue(d.bind(school, 0), "Bind the school");
+        d.setProgress(75, 0, 0);
+        Stats.recompute(p);
+        Power.syncAttributes(p);
+        d.regen(d.maxMana());
+        return p;
+    }
+
+    private static ArsenalEntry grant(GameTestHelper h, ServerPlayer p, Kind kind, String rarity) {
+        String id = "arcaneguilds:fixture_" + kind.id() + "_" + rarity;
+        var d = Casting.state(p);
+        var catalog = MagicKits.active();
+        h.assertTrue(ArsenalRules.grant(catalog, d, id), "Grant " + id);
+        return ItemKits.item(catalog, d, id);
+    }
+
+    private static LivingEntity foe(GameTestHelper h, int x, int y, int z) {
+        var e = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(x, y, z));
+        e.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024);
+        e.setHealth(e.getMaxHealth());
+        e.setNoGravity(true);
+        return e;
+    }
+
+    private static void aim(ServerPlayer p, LivingEntity target) {
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+    }
+
+    private static void basic(GameTestHelper h, Kind kind, int y, String rarity) {
+        var p = player(h, kind.gun() ? School.GUNS_MAGIC : School.SWORD_MAGIC, 1, y, 1);
+        var entry = grant(h, p, kind, rarity);
+        h.assertTrue(entry != null, "Weapon-only item joins the draw order");
+        Casting.input(p, "item");
+        h.assertTrue(entry.equals(WeaponArts.drawn(p)), "G draws the collected weapon");
+        var target = foe(h, 1, y, kind.gun() ? 7 : 3);
+        aim(p, target);
+        var d = Casting.state(p);
+        float health = p.getHealth(), mana = d.mana();
+        d.setCollection(new MagicData.Collection(d.collection().uses(), d.collection().arsenal(), Map.of(entry.id(), 127)));
+        h.assertTrue(WeaponArts.swing(p, entry), "Left click starts the weapon attack");
+        h.assertTrue(d.mana() == mana - MagicKits.weapons().kinds().get(kind).mana(), "Basic attack exact Mana cost");
+        h.assertFalse(WeaponArts.swing(p, entry), "The weapon observes its attack interval");
+        float raw = (float) WeaponArts.baseDamage(entry, 1);
+        float expected = kind.gun() ? Power.damageFor(p, target, raw)
+                : Power.playerDamageFor(p, raw) * Stats.strengthMultiplier(p) * (float) Power.config().fistMonsterBonus();
+        h.runAfterDelay(9, () -> {
+            h.assertTrue(Math.abs(target.getMaxHealth() - target.getHealth() - expected) < .1,
+                    kind + " uses the " + rarity + " damage multiplier, expected " + expected + ", actual " + (target.getMaxHealth() - target.getHealth()));
+            h.assertTrue(WeaponArts.level(d, entry.id()) == 2, "The 128th landed hit raises the weapon to level 2");
+            h.assertTrue(p.getHealth() == health, "The caster stays unhurt");
+            Casting.clear(p);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "weapon_basic")
+    public static void swordBasic(GameTestHelper h) { basic(h, Kind.SWORD, 14, "common"); }
+
+    @GameTest(template = "empty", batch = "weapon_basic")
+    public static void spearBasic(GameTestHelper h) { basic(h, Kind.SPEAR, 32, "uncommon"); }
+
+    @GameTest(template = "empty", batch = "weapon_basic")
+    public static void axeBasic(GameTestHelper h) { basic(h, Kind.AXE, 50, "rare"); }
+
+    @GameTest(template = "empty", batch = "weapon_basic")
+    public static void hammerBasic(GameTestHelper h) { basic(h, Kind.HAMMER, 68, "epic"); }
+
+    @GameTest(template = "empty", batch = "weapon_basic")
+    public static void pistolBasic(GameTestHelper h) { basic(h, Kind.PISTOL, 86, "legendary"); }
+
+    @GameTest(template = "empty", batch = "weapon_basic")
+    public static void rifleBasic(GameTestHelper h) { basic(h, Kind.RIFLE, 104, "epic"); }
+
+    @GameTest(template = "empty", batch = "weapon_basic")
+    public static void hammerFinisherAndMark(GameTestHelper h) {
+        int y = 124;
+        var p = player(h, School.SWORD_MAGIC, 1, y, 1);
+        var hammer = grant(h, p, Kind.HAMMER, "rare");
+        Casting.input(p, "item");
+        var primary = foe(h, 1, y, 3);
+        var second = foe(h, 3, y, 2);
+        float health = p.getHealth();
+        aim(p, primary);
+        h.assertTrue(WeaponArts.swing(p, hammer), "First hammer hit");
+        float damage = primary.getMaxHealth() - primary.getHealth();
+        h.assertTrue(damage > 0, "The first hit lands");
+        h.runAfterDelay(16, () -> {
+            aim(p, second);
+            h.assertTrue(WeaponArts.swing(p, hammer), "The second hit fits the combo window");
+            h.assertTrue(second.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Hammer finisher applies its one-second slow");
+            h.assertTrue(second.getDeltaMovement().horizontalDistanceSqr() > 0, "The uncommon finisher knocks its target back");
+        });
+        h.runAfterDelay(24, () -> {
+            h.assertTrue(Math.abs(primary.getMaxHealth() - primary.getHealth() - damage * 1.4f) < .1,
+                    "The first mark bursts for forty percent of its hit");
+            h.assertTrue(p.getHealth() == health, "Finisher and mark leave the caster unhurt");
+            Casting.clear(p);
+            h.succeed();
+        });
+    }
+
+    private static void art(GameTestHelper h, Kind kind, int y) {
+        var p = player(h, kind.gun() ? School.GUNS_MAGIC : School.SWORD_MAGIC, 1, y, 1);
+        var entry = grant(h, p, kind, "epic");
+        Casting.input(p, "item");
+        var target = foe(h, 1, y, 3);
+        var d = Casting.state(p);
+        var spell = WeaponArts.art(entry);
+        var block = h.absolutePos(new BlockPos(1, y, 6));
+        h.getLevel().setBlockAndUpdate(block, Blocks.STONE.defaultBlockState());
+        float health = p.getHealth(), mana = d.mana();
+        aim(p, target);
+        Casting.input(p, "weapon_art");
+        h.runAfterDelay(31, () -> {
+            h.assertTrue(target.getHealth() < target.getMaxHealth(), "The " + kind + " Art hits its target");
+            h.assertTrue(d.mana() <= mana - 12 && d.mana() >= mana - 15, "The Art starts at fifteen Mana");
+            h.assertTrue(d.readyAt(spell.id()) > p.server.overworld().getGameTime() + 80, "The six-second cooldown is active");
+            h.assertTrue(h.getLevel().getBlockState(block).is(Blocks.STONE), "The Art leaves terrain intact");
+            h.assertTrue(p.getHealth() == health, "The caster stays unhurt");
+            Casting.clear(p);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "weapon_art")
+    public static void dashSlash(GameTestHelper h) { art(h, Kind.SWORD, 16); }
+
+    @GameTest(template = "empty", batch = "weapon_art")
+    public static void lunge(GameTestHelper h) { art(h, Kind.SPEAR, 36); }
+
+    @GameTest(template = "empty", batch = "weapon_art")
+    public static void cleave(GameTestHelper h) { art(h, Kind.AXE, 56); }
+
+    @GameTest(template = "empty", batch = "weapon_art")
+    public static void slam(GameTestHelper h) { art(h, Kind.HAMMER, 76); }
+
+    @GameTest(template = "empty", batch = "weapon_art")
+    public static void fanShot(GameTestHelper h) { art(h, Kind.PISTOL, 96); }
+
+    @GameTest(template = "empty", batch = "weapon_art")
+    public static void chargedShot(GameTestHelper h) { art(h, Kind.RIFLE, 116); }
+    @GameTest(template = "empty", batch = "weapon_basic")
+    public static void requipStrikeStartsItsSharedCooldown(GameTestHelper h) {
+        int y = 148;
+        var p = player(h, School.SWORD_MAGIC, 1, y, 1);
+        var sword = grant(h, p, Kind.SWORD, "common");
+        var spear = grant(h, p, Kind.SPEAR, "common");
+        var axe = grant(h, p, Kind.AXE, "common");
+        float health = p.getHealth();
+        Casting.input(p, "item");
+        aim(p, foe(h, 1, y, 3));
+        h.assertTrue(WeaponArts.swing(p, sword), "Sword hits before G swap");
+        h.runAfterDelay(14, () -> {
+            Casting.input(p, "item");
+            var target = foe(h, 3, y, 1);
+            aim(p, target);
+            h.assertTrue(WeaponArts.swing(p, spear), "Spear swings from the swapped item");
+            float base = Power.playerDamageFor(p, (float) WeaponArts.baseDamage(spear, 1))
+                    * Stats.strengthMultiplier(p) * (float) Power.config().fistMonsterBonus();
+            h.assertTrue(Math.abs(target.getMaxHealth() - target.getHealth() - base * 1.3f) < .1,
+                    "The next landed hit gains thirty percent");
+        });
+        h.runAfterDelay(33, () -> {
+            Casting.input(p, "item");
+            var target = foe(h, 1, y, -1);
+            aim(p, target);
+            h.assertTrue(WeaponArts.swing(p, axe), "Axe swings inside the swap-strike cooldown");
+            float base = Power.playerDamageFor(p, (float) WeaponArts.baseDamage(axe, 1))
+                    * Stats.strengthMultiplier(p) * (float) Power.config().fistMonsterBonus();
+            h.assertTrue(Math.abs(target.getMaxHealth() - target.getHealth() - base) < .1,
+                    "The three-second cooldown stops a second consecutive Requip Strike");
+            h.assertTrue(p.getHealth() == health, "The caster is unhurt");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "weapon_ammo")
+    public static void roundsCycleAndKeepTheirEffects(GameTestHelper h) {
+        int y = 16;
+        var p = player(h, School.GUNS_MAGIC, 1, y, 1);
+        var gun = grant(h, p, Kind.PISTOL, "legendary");
+        h.assertTrue(WeaponArts.chambers(gun).equals(List.of("none", "fire", "ice", "lightning", "arcane")),
+                "The Legendary round comes from the weapon's signature element");
+        Casting.input(p, "item");
+        var plain = foe(h, 1, y, 5);
+        float health = p.getHealth();
+        aim(p, plain);
+        h.assertTrue(WeaponArts.swing(p, gun), "Plain gunshot starts");
+        var fire = foe(h, 5, y, 1);
+        var ice = foe(h, 1, y, -4);
+        var lightning = foe(h, -4, y, 1);
+        var branch = foe(h, -4, y, 4);
+        var signature = foe(h, 6, y, 6);
+        for (int i = 1; i <= 4; i++) {
+            LivingEntity target = List.of(fire, ice, lightning, signature).get(i - 1);
+            h.runAfterDelay(i * 12L, () -> {
+                Casting.input(p, "weapon_ammo");
+                aim(p, target);
+                h.assertTrue(WeaponArts.swing(p, gun), "A loaded element round launches");
+            });
+        }
+        h.runAfterDelay(19, () -> h.assertTrue(fire.isOnFire(), "The fire round burns"));
+        h.runAfterDelay(31, () -> h.assertTrue(ice.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "The ice round slows"));
+        h.runAfterDelay(45, () -> h.assertTrue(lightning.getHealth() < lightning.getMaxHealth()
+                && branch.getHealth() < branch.getMaxHealth(), "The lightning round hits and arcs once"));
+        h.runAfterDelay(57, () -> {
+            h.assertTrue(plain.getHealth() < plain.getMaxHealth() && signature.getHealth() < signature.getMaxHealth(),
+                    "Plain and signature rounds land");
+            h.assertTrue(p.getHealth() == health, "The gunner is unhurt");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "weapon_ammo")
+    public static void travellingRoundStopsAtTerrain(GameTestHelper h) {
+        int y = 54;
+        var p = player(h, School.GUNS_MAGIC, 1, y, 1);
+        var gun = grant(h, p, Kind.RIFLE, "common");
+        Casting.input(p, "item");
+        var wall = h.absolutePos(new BlockPos(1, y + 1, 4));
+        h.getLevel().setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
+        var target = foe(h, 1, y, 7);
+        float health = p.getHealth();
+        aim(p, target);
+        h.assertTrue(WeaponArts.swing(p, gun), "Rifle round starts");
+        h.runAfterDelay(12, () -> {
+            h.assertTrue(target.getHealth() == target.getMaxHealth(), "The round stops at the wall");
+            h.assertTrue(h.getLevel().getBlockState(wall).is(Blocks.STONE), "The wall is unhurt");
+            h.assertTrue(p.getHealth() == health, "The caster is unhurt");
+            h.succeed();
+        });
+    }
+}

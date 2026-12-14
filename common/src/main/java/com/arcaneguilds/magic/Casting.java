@@ -1014,7 +1014,7 @@ public final class Casting {
         // is its own loadout, so everything cast from it belongs to it.
         var held = forms.get(p);
         if (held != null && FormSlots.leavesForm(held.move, m)) endForm(p);
-        int windup = com.arcaneguilds.magic.progress.Stats.windupTicks(d, m);
+        int windup = isWeaponArt(p, m) ? m.windupTicks() : com.arcaneguilds.magic.progress.Stats.windupTicks(d, m);
         Vec3 eye = p.getEyePosition();
         LivingEntity target = pre.target();
         // Evan (Dec 12): a tethered heal (God Slayer Heal) picks its ally at the start of the wind-up and shows

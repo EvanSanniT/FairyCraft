@@ -1,0 +1,65 @@
+package com.arcaneguilds.magic;
+
+import com.arcaneguilds.magic.kit.ArsenalEntry;
+import com.arcaneguilds.magic.kit.KitCatalogNbt;
+import com.arcaneguilds.magic.kit.WeaponTuning;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class Step38bRulesTest {
+    @Test
+    void weaponDataSyncsAndLeavesTheOriginalRLoadoutsInPlace() {
+        var catalog = MagicKits.bundled();
+        assertEquals(catalog.schools(), KitCatalogNbt.read(KitCatalogNbt.write(catalog)).schools());
+        for (var school : List.of(School.SWORD_MAGIC, School.GUNS_MAGIC, School.CARD_MAGIC, School.CELESTIAL_SPIRIT)) {
+            var kit = catalog.schools().get(school.id);
+            assertEquals(2, kit.arsenal().size());
+            for (var entry : kit.arsenal()) {
+                assertEquals(2, ItemKits.spells(catalog, entry).size(), entry.id());
+                assertEquals(school == School.SWORD_MAGIC || school == School.GUNS_MAGIC, entry.weapon() != null);
+            }
+        }
+        for (var attack : WeaponTuning.bundled().kinds().values()) {
+            var move = catalog.move(attack.art());
+            assertEquals(15, move.cost());
+            assertEquals(120, move.cooldownTicks());
+            assertTrue(move.behavior().flag("item", false));
+        }
+    }
+
+    @Test
+    void allKindsUseTheRarityAndLevelCurve() {
+        var tuning = WeaponTuning.bundled();
+        for (var kind : ArsenalEntry.Kind.values()) {
+            double[] multipliers = {1, 1.15, 1.3, 1.5, 1.75};
+            for (var rarity : ArsenalEntry.Rarity.values()) {
+                var entry = new ArsenalEntry("arcaneguilds:fixture", "", rarity, "", "", List.of(),
+                        "", List.of(), "", "", new ArsenalEntry.Weapon(kind, "", ""));
+                double base = tuning.kinds().get(kind).damage() * multipliers[rarity.ordinal()];
+                assertEquals(base, WeaponArts.baseDamage(entry, 1), 1e-7);
+                assertEquals(base * 1.2, WeaponArts.baseDamage(entry, 5), 1e-7);
+            }
+        }
+    }
+
+    @Test
+    void versionTenSavesMigrateAndWeaponHitsSurviveACodecRoundTrip() {
+        String id = "arcaneguilds:armor_heavens_wheel";
+        var save = new CompoundTag();
+        save.putInt("ledger_schema", 10);
+        save.putString("school", School.SWORD_MAGIC.id);
+        var data = MagicData.CODEC.parse(NbtOps.INSTANCE, save).getOrThrow();
+        assertEquals(1, WeaponArts.level(data, id));
+        for (int i = 0; i < 128; i++) data.setCollection(data.collection().withWeaponHit(id));
+        var encoded = (CompoundTag) MagicData.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
+        assertEquals(11, encoded.getInt("ledger_schema"));
+        var roundTrip = MagicData.CODEC.parse(NbtOps.INSTANCE, encoded).getOrThrow();
+        assertEquals(128, roundTrip.collection().weaponHits().get(id));
+        assertEquals(2, WeaponArts.level(roundTrip, id));
+    }
+}
