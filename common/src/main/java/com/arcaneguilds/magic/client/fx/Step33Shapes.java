@@ -227,6 +227,12 @@ public final class Step33Shapes {
         return runs.toArray(PixelRun[]::new);
     }
 
+    /**
+     * The second element of the caster's dual mode for the next {@link #roar} call, or null. Set and cleared
+     * round the call by the Roar preset (client render thread only).
+     */
+    public static String dualSecond;
+
     /** One breath stream for all elements. Age and range are visual inputs from the existing Roar preset. */
     public static void roar(FxTarget out, Frame fr, String element, boolean god, double range, double halfDeg, double u, double age,
                             int tint, int light, boolean low) {
@@ -245,6 +251,19 @@ public final class Step33Shapes {
         };
         PixelRun[] plume = iron ? IRON_FLAKES : lightning ? ARC : FIRE_TONGUE;
         PixelRun[] head = iron ? IRON_HEAD : lightning ? ARC_HEAD : FIRE_BILLOW;
+        // Evan's pick 1 after step 3.8 (Dec 14): in a dual mode every other puff of the breath is the second
+        // element (Lightning Flame breathes fire and lightning together).
+        String second = dualSecond;
+        boolean iron2 = "iron".equals(second), lightning2 = "lightning".equals(second);
+        int[] palette2 = second == null ? null : switch (second) {
+            case "lightning" -> LIGHTNING;
+            case "iron" -> IRON;
+            case "dark" -> SHADOW;
+            case "white" -> WHITE_LIGHT;
+            default -> FIRE;
+        };
+        PixelRun[] plume2 = iron2 ? IRON_FLAKES : lightning2 ? ARC : FIRE_TONGUE;
+        PixelRun[] head2 = iron2 ? IRON_HEAD : lightning2 ? ARC_HEAD : FIRE_BILLOW;
         double width = Math.clamp(Math.tan(Math.toRadians(halfDeg)) / .445, .55, 1.35);
         double tipWidth = (iron ? 1.58 : lightning ? 1.7 : 1.89) * width;
         var body = out.translucent();
@@ -265,9 +284,10 @@ public final class Step33Shapes {
             float alpha = (float) (.95 * Math.clamp((1 - t) / .16, 0, 1));
             boolean billow = t > .67 || i % 3 == 0;
             double tilt = low ? 0 : (h(i, 39) - .5) * .18 + .04 * Math.sin(age * .75 + i);
-            drawPuff(body, fr, billow ? head : plume, palette, tint,
-                    size * STREAM_STRETCH, (billow ? 1 : .79) / STREAM_STRETCH, tilt, alpha,
-                    iron ? light : MeshFx.FULL_BRIGHT);
+            boolean other = palette2 != null && i % 2 == 1;
+            drawPuff(body, fr, other ? (billow ? head2 : plume2) : billow ? head : plume, other ? palette2 : palette,
+                    tint, size * STREAM_STRETCH, (billow ? 1 : .79) / STREAM_STRETCH, tilt, alpha,
+                    (other ? iron2 : iron) ? light : MeshFx.FULL_BRIGHT);
 
             // Evan (Dec 11) touch-up: a soft glow round the stream, like the other spells' glow parts, so the
             // breath also shines at night. Every other puff keeps it cheap; none on low settings.

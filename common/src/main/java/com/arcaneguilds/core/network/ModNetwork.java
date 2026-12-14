@@ -440,6 +440,8 @@ public final class ModNetwork {
         t.putBoolean("pop", pop);
         // Step 3.2 (3.1 rec 2): Lost Magic mages wear a gold-trimmed seal.
         t.putBoolean("lost", d.school != null && d.school.lostMagic);
+        // Evan (Dec 13): prestiged mages shed their element's motes; viewers need the school to draw them.
+        t.putString("school", d.hasChosen() ? d.schoolId() : "");
         return t;
     }
 

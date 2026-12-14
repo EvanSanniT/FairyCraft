@@ -403,6 +403,9 @@ public final class ClientEvents {
         SpellHud.draw(g, school, slots, cds, totals, costs, usable, s.getFloat("mana"), s.getFloat("max"), keys,
                 allowed > 0 ? Math.max(allowed, slotCount()) : n);
         SlayerHud.draw(g);
+        if (power != null && school != null)
+            SlayerHud.powerRing(g, power, school.id, powerReady, !s.getString("powerup_active").isEmpty(),
+                    glyph(POWER_UP));
         hudShown = true;
         hudX0 = x;
         hudY0 = y;

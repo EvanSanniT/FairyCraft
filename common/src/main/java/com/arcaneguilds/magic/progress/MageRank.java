@@ -12,6 +12,13 @@ public enum MageRank {
     S("S", "S-Class Mage", 85, 100, 0xFFFFC94A);
 
     public static final int PRESTIGE_COLOR = 0xFFFFD447;
+    /** Evan (Dec 13): each prestige makes your spells hit harder, +12% a prestige (+60% at Prestige V). */
+    public static final float PRESTIGE_DAMAGE = 0.12f;
+
+    /** The spell damage multiplier for a prestige: 1.0 at none, 1.6 at Prestige V. */
+    public static float prestigeDamage(int prestige) {
+        return 1f + PRESTIGE_DAMAGE * Math.max(0, prestige);
+    }
     private static final String[] ROMAN = {"", "I", "II", "III", "IV", "V"};
 
     public final String letter;

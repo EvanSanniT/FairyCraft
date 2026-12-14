@@ -316,8 +316,14 @@ final class FxPresets {
                     int tint = d.fx().resolvedTint(t.stamp(), material.lit());
                     if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
                             material, tint, u * t.duration(), m.canvas().light());
-                    else Step33Shapes.roar(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), d.element(), godSlayer(d),
-                            len, t.size(), u, u * t.duration(), tint, m.canvas().light(), lowFx);
+                    else {
+                        var mode = LedgerEffects.powerUpAttachment(t.owner());
+                        Step33Shapes.dualSecond = mode == null ? null
+                                : com.arcaneguilds.magic.client.fx.Step38Shapes.dualSecond(mode.preset, d.element());
+                        Step33Shapes.roar(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), d.element(), godSlayer(d),
+                                len, t.size(), u, u * t.duration(), tint, m.canvas().light(), lowFx);
+                        Step33Shapes.dualSecond = null;
+                    }
                 })
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
                     var material = roarMaterial(d);

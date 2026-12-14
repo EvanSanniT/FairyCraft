@@ -119,10 +119,36 @@ public final class PowerUps {
             var def = entry.getValue();
             if (def.unlock().eatMagic().contains(school.id) && unlock(victim, data, entry.getKey(), def)) {
                 SlayerPassives.chomp(victim, move.element());
+                eaten(victim, source, move.element(), entry.getKey(), def);
                 victim.displayClientMessage(Component.translatable("powerup.arcaneguilds.ate." + mealElement(def),
                         Component.translatableWithFallback("powerup." + entry.getKey().replace(':', '.'), def.title())), true);
             }
         }
+    }
+
+    /**
+     * Evan's pick 2 after step 3.8 (Dec 14): the moment a Slayer eats another Slayer's attack and earns a dual mode,
+     * that element's pixel flames swirl in from the attacker and into them (everyone nearby sees it), and the eater
+     * gets a title card with the mode's name.
+     */
+    private static void eaten(ServerPlayer victim, Entity source, String element, String id, PowerUpDef def) {
+        var tag = new CompoundTag();
+        tag.putString("phase", "powerup_eaten");
+        tag.putInt("owner", victim.getId());
+        tag.putString("element", element);
+        var from = source == null ? victim.getEyePosition().add(victim.getLookAngle().scale(3)) : source.getEyePosition();
+        tag.putDouble("ax", from.x);
+        tag.putDouble("ay", from.y);
+        tag.putDouble("az", from.z);
+        for (var viewer : victim.serverLevel().players())
+            if (viewer.distanceToSqr(victim) <= 64 * 64) ModNetwork.sendEffect(viewer, tag);
+        if (victim.connection == null) return;
+        victim.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(8, 50, 16));
+        victim.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
+                Component.translatable("powerup.arcaneguilds.eaten_subtitle")));
+        victim.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
+                Component.translatableWithFallback("powerup." + id.replace(':', '.'), def.title())
+                        .withStyle(net.minecraft.ChatFormatting.GOLD)));
     }
 
     static boolean canLearnFrom(ServerPlayer p, School source) {

@@ -212,6 +212,25 @@ public class Step38Tests {
         });
     }
 
+    /** Evan's pick 3 after step 3.8: talking to the donor element's teacher asks it for the lesson duel. */
+    @GameTest(template = "empty", batch = "step38_lesson")
+    public static void talkingToTheDonorTeacherStartsTheLesson(GameTestHelper h) {
+        int y = 34;
+        var student = mage(h, School.FIRE_DRAGON_SLAYER, y, 1, 2, 41, 0);
+        var teacher = TeacherSpawns.spawn(h.getLevel(), h.absolutePos(new BlockPos(1, y, 5)),
+                LostSources.get("lightning_dragon"));
+        teacher.setNoAi(true);
+        teacher.setNoGravity(true);
+        LostSources.talk(student, teacher);
+        h.assertTrue(teacher.duelling(), "A Fire Slayer who can still earn Lightning Flame gets the lesson duel");
+        h.assertTrue(data(student).school == School.FIRE_DRAGON_SLAYER, "The lesson doesn't change their magic");
+        h.runAfterDelay(70, () -> {
+            h.assertTrue(data(student).lost().powerups().contains(FLAME), "The lesson teaches Lightning Flame");
+            teacher.discard();
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "empty", batch = "step38")
     public static void whiteShadowAddsLightAndHitsAWhiteSlayer(GameTestHelper h) {
         whiteShadowHit(h, School.WHITE_DRAGON_SLAYER, 174);
