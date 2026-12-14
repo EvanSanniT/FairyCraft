@@ -28,7 +28,23 @@
     The hearth, spawn and return ring are where they were.
   - **Exceed Village (finale):** built from the Extalia house templates (`Finale.house`), turned to face the plaza, on a ring of 20 (about 56×56 blocks now).
   - `tools/art/edolas/build_preview.py`: an isometric preview of any structure template, using the textures from the Gradle client jar, so builds can be checked without starting the game.
-- **Tests:** JUnit all pass (323). GameTests all pass (280); `FinaleTests` also places a real Extalia house.
+- **Every building has a purpose:** a service station (`world/edolas/station/`, block `arcaneguilds:edolas_station`). Its `kind` property draws it as the furniture it stands in for, with a faint golden glint and a glowing sign beside it. Each player claims each kind on its own clock, counted in real UTC days (`Stations.today`), so sleeping doesn't refill anything:
+
+  | Station | Where | How often | Gives |
+  |---|---|---|---|
+  | Guild Tap | guild hall bar | daily | Regeneration II for 30 s, a full belly, a honey bottle |
+  | Wishing Fountain | palace avenue (both fountains) | daily | costs 1 Lacrima Shard: 5% X-Ball, 20% Refined Core, 35% 3 shards, 40% Luck for 20 min plus the shard back |
+  | Queen's Audience | the throne seat | weekly (Monday) | 8 shards, 2 gold, Luck |
+  | Sealed Shelf | palace archive | once | a written book, *A Chronicle of Edolas* (original text) |
+  | Lookout's Table | north-west palace tower | once | a spyglass |
+  | Exceed Oven | every Exceed house (and the finale village) | daily | 3 cooked cod and a pumpkin pie |
+  | Mining Winch | Lacrima crystal rig | daily | 3 Lacrima Shards |
+  | Farm Stall | exiles' farm | daily | bread, carrots, baked potatoes, sometimes a golden carrot |
+
+  After the finale, the winch gives dead crystal, the fountain gives gold nuggets, and the throne gives gold only. `/edolas stations` lists them for staff.
+- **Parkour template** is sparse now (air only near the route), 386 KB instead of 1.6 MB, so building it no longer stalls the server.
+- **Bench:** clears real Wanted patrols after the patrol shot (a leftover soldier knocked the player off a ledge), and waits for the course to finish placing.
+- **Tests:** JUnit all pass (328, with `StationRulesTest`). GameTests all pass (281). `FinaleTests` also places a real Extalia house; `StationTests` checks each station's schedule and gifts.
 
 ---
 
