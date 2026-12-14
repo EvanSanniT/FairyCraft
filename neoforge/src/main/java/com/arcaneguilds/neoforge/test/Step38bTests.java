@@ -13,6 +13,8 @@ import com.arcaneguilds.magic.kit.ArsenalEntry.Kind;
 import com.arcaneguilds.magic.progress.Stats;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.AfterBatch;
+import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,6 +33,44 @@ import java.util.Map;
 @GameTestHolder("arcaneguilds")
 @PrefixGameTestTemplate(false)
 public class Step38bTests {
+    private static Runnable restoreCatalog;
+
+    @BeforeBatch(batch = "weapon_arts")
+    public static void installFixture(net.minecraft.server.level.ServerLevel level) {
+        var catalog = MagicKits.active();
+        var schools = new java.util.HashMap<>(catalog.schools());
+        var moves = new java.util.HashMap<>(catalog.moves());
+        var manager = level.getServer().getResourceManager();
+        try {
+            for (String name : List.of("guns_magic", "sword_magic")) {
+                var resource = com.arcaneguilds.core.ArcaneGuilds.id("test_fixtures/weapon_arts/" + name + ".json");
+                try (var in = manager.getResourceOrThrow(resource).openAsReader()) {
+                    var id = "arcaneguilds:" + name;
+                    schools.put(id, com.arcaneguilds.magic.kit.KitJson.school(id,
+                            com.google.gson.JsonParser.parseReader(in).getAsJsonObject()));
+                }
+            }
+            var resource = com.arcaneguilds.core.ArcaneGuilds.id("test_fixtures/weapon_arts/fixture_round.json");
+            try (var in = manager.getResourceOrThrow(resource).openAsReader()) {
+                var id = "arcaneguilds:fixture_round";
+                moves.put(id, com.arcaneguilds.magic.kit.KitJson.move(id,
+                        com.google.gson.JsonParser.parseReader(in).getAsJsonObject()));
+            }
+        } catch (java.io.IOException ex) {
+            throw new IllegalStateException("Unable to read the Weapon Arts fixtures", ex);
+        }
+        var fixture = new com.arcaneguilds.magic.kit.KitCatalog(moves, schools, catalog.powerUps(), List.of());
+        if (!fixture.isEnabled(School.SWORD_MAGIC.id) || !fixture.isEnabled(School.GUNS_MAGIC.id))
+            throw new IllegalStateException("Weapon fixture failed KitRules: " + fixture.problems());
+        restoreCatalog = MagicKits.useCatalogForTests(fixture);
+    }
+
+    @AfterBatch(batch = "weapon_arts")
+    public static void removeFixture(net.minecraft.server.level.ServerLevel level) {
+        if (restoreCatalog != null) restoreCatalog.run();
+        restoreCatalog = null;
+    }
+
     static ServerPlayer player(GameTestHelper h, School school, int x, int y, int z) {
         var p = MagicTrainingTests.survivalPlayer(h);
         p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(x, y, z))));
@@ -91,25 +131,25 @@ public class Step38bTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "weapon_basic")
+    @GameTest(template = "empty", batch = "weapon_arts")
     public static void swordBasic(GameTestHelper h) { basic(h, Kind.SWORD, 14, "common"); }
 
-    @GameTest(template = "empty", batch = "weapon_basic")
+    @GameTest(template = "empty", batch = "weapon_arts")
     public static void spearBasic(GameTestHelper h) { basic(h, Kind.SPEAR, 32, "uncommon"); }
 
-    @GameTest(template = "empty", batch = "weapon_basic")
+    @GameTest(template = "empty", batch = "weapon_arts")
     public static void axeBasic(GameTestHelper h) { basic(h, Kind.AXE, 50, "rare"); }
 
-    @GameTest(template = "empty", batch = "weapon_basic")
+    @GameTest(template = "empty", batch = "weapon_arts")
     public static void hammerBasic(GameTestHelper h) { basic(h, Kind.HAMMER, 68, "epic"); }
 
-    @GameTest(template = "empty", batch = "weapon_basic")
+    @GameTest(template = "empty", batch = "weapon_arts")
     public static void pistolBasic(GameTestHelper h) { basic(h, Kind.PISTOL, 86, "legendary"); }
 
-    @GameTest(template = "empty", batch = "weapon_basic")
+    @GameTest(template = "empty", batch = "weapon_arts")
     public static void rifleBasic(GameTestHelper h) { basic(h, Kind.RIFLE, 104, "epic"); }
 
-    @GameTest(template = "empty", batch = "weapon_basic")
+    @GameTest(template = "empty", batch = "weapon_arts")
     public static void hammerFinisherAndMark(GameTestHelper h) {
         int y = 124;
         var p = player(h, School.SWORD_MAGIC, 1, y, 1);
@@ -160,24 +200,24 @@ public class Step38bTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "weapon_art")
-    public static void dashSlash(GameTestHelper h) { art(h, Kind.SWORD, 16); }
+    @GameTest(template = "empty", batch = "weapon_arts")
+    public static void dashSlash(GameTestHelper h) { art(h, Kind.SWORD, 162); }
 
-    @GameTest(template = "empty", batch = "weapon_art")
-    public static void lunge(GameTestHelper h) { art(h, Kind.SPEAR, 36); }
+    @GameTest(template = "empty", batch = "weapon_arts")
+    public static void lunge(GameTestHelper h) { art(h, Kind.SPEAR, 175); }
 
-    @GameTest(template = "empty", batch = "weapon_art")
-    public static void cleave(GameTestHelper h) { art(h, Kind.AXE, 56); }
+    @GameTest(template = "empty", batch = "weapon_arts")
+    public static void cleave(GameTestHelper h) { art(h, Kind.AXE, 188); }
 
-    @GameTest(template = "empty", batch = "weapon_art")
-    public static void slam(GameTestHelper h) { art(h, Kind.HAMMER, 76); }
+    @GameTest(template = "empty", batch = "weapon_arts")
+    public static void slam(GameTestHelper h) { art(h, Kind.HAMMER, 201); }
 
-    @GameTest(template = "empty", batch = "weapon_art")
-    public static void fanShot(GameTestHelper h) { art(h, Kind.PISTOL, 96); }
+    @GameTest(template = "empty", batch = "weapon_arts")
+    public static void fanShot(GameTestHelper h) { art(h, Kind.PISTOL, 214); }
 
-    @GameTest(template = "empty", batch = "weapon_art")
-    public static void chargedShot(GameTestHelper h) { art(h, Kind.RIFLE, 116); }
-    @GameTest(template = "empty", batch = "weapon_basic")
+    @GameTest(template = "empty", batch = "weapon_arts")
+    public static void chargedShot(GameTestHelper h) { art(h, Kind.RIFLE, 227); }
+    @GameTest(template = "empty", batch = "weapon_arts")
     public static void requipStrikeStartsItsSharedCooldown(GameTestHelper h) {
         int y = 148;
         var p = player(h, School.SWORD_MAGIC, 1, y, 1);
@@ -212,9 +252,9 @@ public class Step38bTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "weapon_ammo")
+    @GameTest(template = "empty", batch = "weapon_arts")
     public static void roundsCycleAndKeepTheirEffects(GameTestHelper h) {
-        int y = 16;
+        int y = 245;
         var p = player(h, School.GUNS_MAGIC, 1, y, 1);
         var gun = grant(h, p, Kind.PISTOL, "legendary");
         h.assertTrue(WeaponArts.chambers(gun).equals(List.of("none", "fire", "ice", "lightning", "arcane")),
@@ -249,9 +289,9 @@ public class Step38bTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "weapon_ammo")
+    @GameTest(template = "empty", batch = "weapon_arts")
     public static void travellingRoundStopsAtTerrain(GameTestHelper h) {
-        int y = 54;
+        int y = 262;
         var p = player(h, School.GUNS_MAGIC, 1, y, 1);
         var gun = grant(h, p, Kind.RIFLE, "common");
         Casting.input(p, "item");
@@ -268,9 +308,9 @@ public class Step38bTests {
             h.succeed();
         });
     }
-    @GameTest(template = "empty", batch = "weapon_ammo")
+    @GameTest(template = "empty", batch = "weapon_arts")
     public static void travellingRoundsClashBeforeReachingTheirTargets(GameTestHelper h) {
-        int y = 90;
+        int y = 280;
         var a = player(h, School.GUNS_MAGIC, 1, y, 1);
         var b = player(h, School.GUNS_MAGIC, 1, y, 10);
         var aGun = grant(h, a, Kind.PISTOL, "common");
@@ -291,9 +331,9 @@ public class Step38bTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "weapon_ammo")
+    @GameTest(template = "empty", batch = "weapon_arts")
     public static void travellingRoundStopsAtMagicShield(GameTestHelper h) {
-        int y = 126;
+        int y = 297;
         var holder = player(h, School.ICE_MAKE, 1, y, 1);
         var gunner = player(h, School.GUNS_MAGIC, 1, y, 8);
         var gun = grant(h, gunner, Kind.RIFLE, "common");

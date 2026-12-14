@@ -70,6 +70,13 @@ public final class MagicKits {
         return catalog;
     }
 
+    /** Temporarily stages a validated catalog for a GameTest batch. */
+    public static Runnable useCatalogForTests(KitCatalog fixture) {
+        var previous = catalog;
+        catalog = fixture;
+        return () -> catalog = previous;
+    }
+
     public static BalanceBands balanceBands() {
         return balanceBands;
     }
