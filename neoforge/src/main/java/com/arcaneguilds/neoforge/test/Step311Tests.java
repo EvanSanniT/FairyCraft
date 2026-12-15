@@ -34,18 +34,25 @@ public class Step311Tests {
     private static final String FIRE_BLAST = "arcaneguilds:fire_blast";
     private static final String PURPLE_NET = "arcaneguilds:purple_net";
     private static final String BLUE_FIRE = "arcaneguilds:blue_fire";
-    private static final String ICE_LANCE = "arcaneguilds:ice_make_lance";
 
     private static ServerPlayer mage(GameTestHelper h, School school, BlockPos pos) {
         var p = MagicTrainingTests.survivalPlayer(h);
         p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(pos)));
         p.setNoGravity(true);
         var d = PlayerStore.INSTANCE.magic(p);
-        d.bind(school, 0);
+        if (school.lostMagic) d.rebind(school);
+        else d.bind(school, 0);
         d.setProgress(63, XpCurve.xpForLevel(63, 0, MagicKits.progression()), 0);
+        d.recomputeAutoStats(MagicKits.stats());
+        d.regen(d.maxMana());
         Power.syncAttributes(p);
         ModNetwork.claim(p);
         return p;
+    }
+
+    private static void refill(ServerPlayer p) {
+        var d = PlayerStore.INSTANCE.magic(p);
+        d.regen(d.maxMana());
     }
 
     private static void equipFireChainBar(ServerPlayer p) {
@@ -58,8 +65,10 @@ public class Step311Tests {
         var mob = h.spawnWithNoFreeWill(EntityType.CREEPER, pos);
         mob.setNoGravity(true);
         var maxHp = mob.getAttribute(Attributes.MAX_HEALTH);
-        if (maxHp != null) maxHp.setBaseValue(200.0);
-        mob.setHealth(200.0f);
+        if (maxHp != null) maxHp.setBaseValue(2000.0);
+        var kb = mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+        if (kb != null) kb.setBaseValue(1.0);
+        mob.setHealth(2000.0f);
         h.getLevel().setBlockAndUpdate(mob.blockPosition().below(), Blocks.STONE.defaultBlockState());
         return mob;
     }
@@ -89,7 +98,7 @@ public class Step311Tests {
             baselineMob.discard();
             Casting.clear(p);
             ChainTracker.clear(p.getUUID());
-            PlayerStore.INSTANCE.magic(p).restore();
+            refill(p);
 
             // Cast 3 different moves within 80 ticks: Fire Blast (1), Purple Net (2), Blue Fire (3).
             aim(p, chainMob.getBoundingBox().getCenter());
@@ -159,7 +168,7 @@ public class Step311Tests {
             baseMob.discard();
             Casting.clear(p);
             ChainTracker.clear(p.getUUID());
-            PlayerStore.INSTANCE.magic(p).restore();
+            refill(p);
 
             var mob = targetMob(h, new BlockPos(2, 2, 3));
             aim(p, mob.getBoundingBox().getCenter());
@@ -187,7 +196,6 @@ public class Step311Tests {
 
     @GameTest(template = "empty", batch = "step311", timeoutTicks = 180)
     public static void fireThenWindFromTwoCastersTriggersFirestormWithoutHurtingCasters(GameTestHelper h) {
-        ReactionTracker.reset();
         var fireMage = mage(h, School.FIRE, new BlockPos(1, 2, 1));
         var windMage = mage(h, School.WIND, new BlockPos(3, 2, 1));
         var target = targetMob(h, new BlockPos(2, 2, 3));
@@ -215,7 +223,6 @@ public class Step311Tests {
 
     @GameTest(template = "empty", batch = "step311", timeoutTicks = 160)
     public static void waterThenLightningStunsTarget(GameTestHelper h) {
-        ReactionTracker.reset();
         var waterMage = mage(h, School.WATER, new BlockPos(1, 2, 1));
         var lightningMage = mage(h, School.LIGHTNING, new BlockPos(3, 2, 1));
         var target = targetMob(h, new BlockPos(2, 2, 3));
@@ -244,7 +251,6 @@ public class Step311Tests {
 
     @GameTest(template = "empty", batch = "step311", timeoutTicks = 220)
     public static void reactionFortyTickCooldownHolds(GameTestHelper h) {
-        ReactionTracker.reset();
         var fireMage = mage(h, School.FIRE, new BlockPos(1, 2, 1));
         var windMage = mage(h, School.WIND, new BlockPos(3, 2, 1));
         var target = targetMob(h, new BlockPos(2, 2, 3));
@@ -256,13 +262,13 @@ public class Step311Tests {
         h.runAfterDelay(12, () -> {
             aim(windMage, target.getBoundingBox().getCenter());
             Casting.input(windMage, "start1");
-            h.runAfterDelay(14, () -> {
+            h.runAfterDelay(16, () -> {
                 float afterFirstBurst = bystander.getHealth();
-                h.assertTrue(afterFirstBurst < 200f, "First Firestorm hit bystander");
+                h.assertTrue(afterFirstBurst < 1024f, "First Firestorm hit bystander (hp=" + afterFirstBurst + ")");
                 Casting.clear(fireMage);
                 Casting.clear(windMage);
-                PlayerStore.INSTANCE.magic(fireMage).restore();
-                PlayerStore.INSTANCE.magic(windMage).restore();
+                refill(fireMage);
+                refill(windMage);
 
                 // Second fire + wind inside the 40-tick reaction cooldown must NOT trigger Firestorm.
                 aim(fireMage, target.getBoundingBox().getCenter());
@@ -272,12 +278,13 @@ public class Step311Tests {
                     Casting.input(windMage, "start1");
                     h.runAfterDelay(16, () -> {
                         h.assertTrue(bystander.getHealth() == afterFirstBurst,
-                                "40-tick reaction cooldown prevents back-to-back Firestorm");
+                                "40-tick reaction cooldown prevents back-to-back Firestorm (before=" + afterFirstBurst
+                                        + ", after=" + bystander.getHealth() + ", targetHp=" + target.getHealth() + ")");
 
                         // After >= 40 ticks, a new fire + wind pair triggers again.
                         h.runAfterDelay(26, () -> {
-                            PlayerStore.INSTANCE.magic(fireMage).restore();
-                            PlayerStore.INSTANCE.magic(windMage).restore();
+                            refill(fireMage);
+                            refill(windMage);
                             aim(fireMage, target.getBoundingBox().getCenter());
                             Casting.input(fireMage, "start1");
                             h.runAfterDelay(12, () -> {
@@ -302,7 +309,6 @@ public class Step311Tests {
 
     @GameTest(template = "empty", batch = "step311", timeoutTicks = 220)
     public static void differentGuildsHittingPlayerMakeNoReaction(GameTestHelper h) {
-        ReactionTracker.reset();
         var server = h.getLevel().getServer();
         boolean oldPvp = server.isPvpAllowed();
         server.setPvpAllowed(true);
@@ -310,6 +316,11 @@ public class Step311Tests {
         var fireMage = mage(h, School.FIRE, new BlockPos(1, 2, 1));
         var windMage = mage(h, School.WIND, new BlockPos(3, 2, 1));
         var victim = mage(h, School.ICE_MAKE, new BlockPos(2, 2, 3));
+        var vmax = victim.getAttribute(Attributes.MAX_HEALTH);
+        if (vmax != null) vmax.setBaseValue(2000.0);
+        var vkb = victim.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+        if (vkb != null) vkb.setBaseValue(1.0);
+        victim.setHealth(2000.0f);
         var bystander = targetMob(h, new BlockPos(0, 2, 3));
 
         GuildData guilds = GuildData.get(server);
@@ -332,8 +343,8 @@ public class Step311Tests {
                 // Contrast: putting both casters in the same guild allows the reaction on victim after cooldown/window.
                 guilds.addMember(guildA, windMage.getUUID());
                 h.runAfterDelay(45, () -> {
-                    PlayerStore.INSTANCE.magic(fireMage).restore();
-                    PlayerStore.INSTANCE.magic(windMage).restore();
+                    refill(fireMage);
+                    refill(windMage);
                     aim(fireMage, victim.getBoundingBox().getCenter());
                     Casting.input(fireMage, "start1");
                     h.runAfterDelay(12, () -> {
@@ -354,67 +365,71 @@ public class Step311Tests {
         });
     }
 
-    @GameTest(template = "empty", batch = "step311", timeoutTicks = 200)
-    public static void freezeSteamAndEclipseReactionsApplyExpectedEffects(GameTestHelper h) {
-        ReactionTracker.reset();
+    @GameTest(template = "empty", batch = "step311", timeoutTicks = 140)
+    public static void freezeReactionBindsTarget(GameTestHelper h) {
         var iceMage = mage(h, School.ICE_MAKE, new BlockPos(1, 2, 1));
-        var dIce = PlayerStore.INSTANCE.magic(iceMage);
-        LoadoutRules.learn(MagicKits.active(), dIce, ICE_LANCE);
-        dIce.setLoadout(dIce.loadout().withSlots(List.of(ICE_LANCE, "arcaneguilds:ice_make_shield")));
-
         var waterMage = mage(h, School.WATER, new BlockPos(3, 2, 1));
         var freezeMob = targetMob(h, new BlockPos(2, 2, 3));
         float hpI = iceMage.getHealth(), hpW = waterMage.getHealth();
 
-        // Freeze: ice + water binds 1 s (20 ticks).
         aim(iceMage, freezeMob.getBoundingBox().getCenter());
-        Casting.input(iceMage, "start1");
-        h.runAfterDelay(12, () -> {
+        Casting.input(iceMage, "start1"); // ice_make_eagle (ice starter)
+        h.runAfterDelay(15, () -> {
             aim(waterMage, freezeMob.getBoundingBox().getCenter());
             Casting.input(waterMage, "slot2");
-            Casting.input(waterMage, "start2");
-            h.runAfterDelay(12, () -> {
+            Casting.input(waterMage, "start2"); // water_slicer (water starter)
+            h.runAfterDelay(14, () -> {
                 h.assertTrue(Casting.isPinned(freezeMob), "Freeze binds target");
-                freezeMob.discard();
+                h.assertTrue(iceMage.getHealth() >= hpI && waterMage.getHealth() >= hpW, "Casters unhurt");
+                Casting.clear(iceMage);
+                Casting.clear(waterMage);
+                h.succeed();
+            });
+        });
+    }
 
-                // Steam: fire + ice applies Blindness 2 s.
-                var fireMage = mage(h, School.FIRE, new BlockPos(3, 2, 1));
-                var steamMob = targetMob(h, new BlockPos(2, 2, 3));
-                PlayerStore.INSTANCE.magic(iceMage).restore();
-                aim(fireMage, steamMob.getBoundingBox().getCenter());
-                Casting.input(fireMage, "start1");
-                h.runAfterDelay(12, () -> {
-                    aim(iceMage, steamMob.getBoundingBox().getCenter());
-                    Casting.input(iceMage, "start1");
-                    h.runAfterDelay(14, () -> {
-                        h.assertTrue(steamMob.hasEffect(MobEffects.BLINDNESS), "Steam blinds target");
-                        steamMob.discard();
+    @GameTest(template = "empty", batch = "step311", timeoutTicks = 140)
+    public static void steamReactionBlindsTarget(GameTestHelper h) {
+        var iceMage = mage(h, School.ICE_MAKE, new BlockPos(1, 2, 1));
+        var fireMage = mage(h, School.FIRE, new BlockPos(3, 2, 1));
+        var steamMob = targetMob(h, new BlockPos(2, 2, 3));
+        float hpI = iceMage.getHealth(), hpF = fireMage.getHealth();
 
-                        // Eclipse: light + dark grants +10% damage taken for 3 s.
-                        var whiteMage = mage(h, School.WHITE_DRAGON_SLAYER, new BlockPos(1, 2, 1));
-                        var shadowMage = mage(h, School.SHADOW_DRAGON_SLAYER, new BlockPos(3, 2, 1));
-                        var eclipseMob = targetMob(h, new BlockPos(2, 2, 3));
-                        aim(whiteMage, eclipseMob.getBoundingBox().getCenter());
-                        Casting.input(whiteMage, "start1");
-                        h.runAfterDelay(12, () -> {
-                            aim(shadowMage, eclipseMob.getBoundingBox().getCenter());
-                            Casting.input(shadowMage, "start2");
-                            h.runAfterDelay(16, () -> {
-                                long now = h.getLevel().getServer().overworld().getGameTime();
-                                h.assertTrue(Math.abs(ReactionTracker.damageMultiplier(eclipseMob, now) - 1.10f) < 0.01f,
-                                        "Eclipse applies +10% damage taken for 3 s");
-                                h.assertTrue(iceMage.getHealth() >= hpI && waterMage.getHealth() >= hpW
-                                        && fireMage.getHealth() >= hpI, "Casters unhurt");
-                                Casting.clear(iceMage);
-                                Casting.clear(waterMage);
-                                Casting.clear(fireMage);
-                                Casting.clear(whiteMage);
-                                Casting.clear(shadowMage);
-                                h.succeed();
-                            });
-                        });
-                    });
-                });
+        aim(iceMage, steamMob.getBoundingBox().getCenter());
+        Casting.input(iceMage, "start1"); // ice_make_eagle (ice starter)
+        h.runAfterDelay(14, () -> {
+            aim(fireMage, steamMob.getBoundingBox().getCenter());
+            Casting.input(fireMage, "start1"); // fire_blast (fire starter)
+            h.runAfterDelay(16, () -> {
+                h.assertTrue(steamMob.hasEffect(MobEffects.BLINDNESS), "Steam blinds target");
+                h.assertTrue(iceMage.getHealth() >= hpI && fireMage.getHealth() >= hpF, "Casters unhurt");
+                Casting.clear(iceMage);
+                Casting.clear(fireMage);
+                h.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step311", timeoutTicks = 140)
+    public static void eclipseReactionBoostsDamageTaken(GameTestHelper h) {
+        var whiteMage = mage(h, School.WHITE_DRAGON_SLAYER, new BlockPos(1, 2, 2));
+        var shadowMage = mage(h, School.SHADOW_DRAGON_SLAYER, new BlockPos(3, 2, 2));
+        var eclipseMob = targetMob(h, new BlockPos(2, 2, 3));
+        float hpW = whiteMage.getHealth(), hpS = shadowMage.getHealth();
+
+        aim(whiteMage, eclipseMob.getBoundingBox().getCenter());
+        Casting.input(whiteMage, "start1");
+        h.runAfterDelay(14, () -> {
+            aim(shadowMage, eclipseMob.getBoundingBox().getCenter());
+            Casting.input(shadowMage, "start2");
+            h.runAfterDelay(16, () -> {
+                long now = h.getLevel().getServer().overworld().getGameTime();
+                h.assertTrue(Math.abs(ReactionTracker.damageMultiplier(eclipseMob, now) - 1.10f) < 0.01f,
+                        "Eclipse applies +10% damage taken for 3 s");
+                h.assertTrue(whiteMage.getHealth() >= hpW && shadowMage.getHealth() >= hpS, "Casters unhurt");
+                Casting.clear(whiteMage);
+                Casting.clear(shadowMage);
+                h.succeed();
             });
         });
     }

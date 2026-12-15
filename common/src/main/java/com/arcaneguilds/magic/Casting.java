@@ -2471,7 +2471,7 @@ public final class Casting {
         var pin = pins.get(living);
         if (pin == null) return;
         if (pin.heavyGravity && living.getY() < pin.anchor.y) {
-            pin = new Pin(new Vec3(pin.anchor.x, living.getY(), pin.anchor.z), pin.until, true, pin.source);
+            pin = new Pin(new Vec3(pin.anchor.x, living.getY(), pin.anchor.z), pin.until, true, pin.source, pin.stun);
             pins.put(living, pin);
         }
         double dy = living.getY() - pin.anchor.y;

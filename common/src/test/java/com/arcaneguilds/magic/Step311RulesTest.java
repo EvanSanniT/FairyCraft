@@ -69,7 +69,7 @@ class Step311RulesTest {
                   "pool_moves": []
                 }
                 """;
-        SchoolDef parsed = KitJson.readSchool("arcaneguilds:ice_make", JsonParser.parseString(rawJson).getAsJsonObject());
+        SchoolDef parsed = KitJson.school("arcaneguilds:ice_make", JsonParser.parseString(rawJson).getAsJsonObject());
         assertEquals("Ice-Make Combo!", parsed.chainName());
 
         SchoolDef fallback = new SchoolDef("arcaneguilds:test", SchoolDef.Path.CASTER, false, java.util.List.of(), false);
@@ -134,7 +134,7 @@ class Step311RulesTest {
         var data = new MagicData();
         assertTrue(data.bind(School.SWORD_MAGIC, 0));
 
-        MoveDef starter = catalog.move("arcaneguilds:sword_slash");
+        MoveDef starter = catalog.move("arcaneguilds:black_wing_moon_flash");
         MoveDef itemSpell = catalog.move("arcaneguilds:trinity_sword");
         MoveDef weaponArt = catalog.move("arcaneguilds:weapon_dash_slash");
         MoveDef otherSchool = catalog.move("arcaneguilds:fire_blast");
@@ -145,7 +145,7 @@ class Step311RulesTest {
         assertFalse(ChainTracker.counts(data, otherSchool, catalog.schools()::get));
 
         var lost = new MagicData();
-        assertTrue(lost.bind(School.FIRE_DRAGON_SLAYER, 0));
+        lost.rebind(School.FIRE_DRAGON_SLAYER);
         assertTrue(ChainTracker.counts(lost, catalog.move("arcaneguilds:fire_dragons_roar"), catalog.schools()::get));
     }
 
