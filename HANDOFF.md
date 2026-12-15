@@ -15,26 +15,28 @@
   - **Iron Hide (`beast_soul_iron_hide.json`):** Still uses `"self_effects": "resistance:60:1"` and 8 plates in `Step215Shapes.ironHide` — needs 5-plate damage-blocking implementation + 5 plates in visuals + test updates.
   - **Dark Écriture: Darkness & Heavenly Body full forms:** Neither `script_magic.json` nor `heavenly_body.json` has `"full_forms"` yet.
   - **Beast Soul lingering bug:** Needs root-cause isolation across leave-form/respawn/dimension/client-track sync and a GameTest.
-- Authored `NAMES-3.12b.md` at repo root with all 76 movement spells (2 per school × 38 schools), `Dark Écriture: Darkness` + 4 spells, and proposed `Astral Body` (`heavenly_body`) + 4 canon Jellal spells, each tagged `(C)` / `(O)`.
+- Authored `NAMES-3.12b.md` at repo root with all 76 movement spells (2 per school × 38 schools), `Dark Écriture: Darkness` + 4 spells, and proposed `Astral Body` (`heavenly_body`) + 4 canon Jellal spells, each tagged `(C)` / `(O)` (`0d84cbd`).
+- Implemented Iron Hide 5-plate blocking (`beast_soul_iron_hide.json`, `Casting.Aura.plates` + `Casting.guarded`, `Step215Shapes.ironHide` drawing 5 plates & removing broken plates, `LedgerEffects.guardHits`, `PowerScore.protect`, `WallSizesTest`, `Step211RulesTest`, `Step211Tests`).
+- Fixed Beast Soul / full-form lingering bug across server & client (`Casting.syncScale` called from `Power.syncAttributes`, `Casting.endForm` cancelling pending form moves, `Casting.input("exit")` cancelling full-form windups, `LedgerEffects.reconcileLocalForm` called from `ClientPayloads.sync`).
 
 ## In progress
-- Pushed `NAMES-3.12b.md` checkpoint for Evan's review; proceeding with placeholder-safe IDs & implementation (easy to rename titles from approved table).
+- Starting Step 4: Movement Spells engine (`DODGE` key Left Alt, 6-tick pass-through, Rank C gate, K menu Loadout display, HUD dodge icon + cooldown).
 
 ## Next
-1. Fix full `beast_soul_full` lingering bug (body look, scale, HUD, bar) + Iron Hide 5-plate blocking (`Casting`, `Step215Shapes`, `LedgerEffects`, `WallSizesTest`, `Step211Tests`).
-2. Add `DODGE` keybind (`Left Alt`), movement-spell engine (short dash + ~6-tick projectile/spell pass-through + Rank C school-specific moves + non-slot gating), K-menu Loadout row under the 4 slots, and `SpellHud` dodge icon + cooldown.
-3. Generate all 76 movement spells + 2 new full forms (`dark_ecriture_darkness_full`, `astral_body_full`) + 8 full-form spells via `tools/data/playtest312b.py`, add cel-shaded full-form visuals (`FullFormShapes` / `PlayerFormLayer`), and pass `Step30RulesTest`, `SpellReachTest`, and count tests.
-4. Add `"dodges"` multi-page bench scene (`LookScenes` + `AutoBench`) + `.github/workflows/ci.yml` branch trigger, add `Step312bRulesTest` & `Step312bTests` GameTests, run full local tests & CI, and open Draft PR.
+1. Implement Movement Spells engine, `DODGE` key (`Left Alt`), K menu Loadout row, and HUD dodge icon/cooldown.
+2. Generate all 76 movement spells + `dark_ecriture_darkness_full` + `astral_body_full` + their 8 spells via `tools/data/playtest312b.py`, add cel-shaded full-form visuals (`FullFormShapes` / `PlayerFormLayer`) + look presets (`FxPresets`), and pass `Step30RulesTest`, `SpellReachTest`, and count tests.
+3. Add `"dodges"` multi-page bench scene (`LookScenes` + `AutoBench`) + `.github/workflows/ci.yml` branch trigger, add `Step312bRulesTest` & `Step312bTests` GameTests, run full local tests & CI, and open Draft PR.
 
 ## Tests
-- Not run yet (documentation checkpoint only).
+- `./gradlew :common:test --tests WallSizesTest --tests Step211RulesTest --tests Step30RulesTest`: PASS (2026-12-15).
 
 ## Decisions & open questions
 - `NAMES-3.12b.md` awaiting Evan's approval for `(O)` names and the proposed Heavenly Body form name **Astral Body**.
 - Replaced proposed `Card Conversion` with `Trump Card: Slip` because `arcaneguilds:card_conversion` already exists in the move catalog.
 
 ## Shared files touched (for parallel 3.14 coordination)
-- None yet (code edits start in next checkpoint).
+- `Casting.java` (Aura plates + guarded check, syncScale/endForm cleanup)
+- `LedgerEffects.java` (`reconcileLocalForm`, `guardHits` for `beast_soul_iron_hide`)
 
 ## How to run
 - `./gradlew :common:test`

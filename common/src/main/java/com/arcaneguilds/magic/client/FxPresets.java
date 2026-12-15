@@ -1066,9 +1066,13 @@ final class FxPresets {
         burst("arcaneguilds:beast_soul_roar", Materials.BEAST_SOUL, Mark.CRACK, Pose.TWO_HAND_CHARGE, 0xC88A4A,
                 (m, t, d, u, tell, rgb) -> Step215Shapes.roar(m.canvas(), LedgerEffects.frame(m, 0, -.25, 0),
                         Math.max(2, t.size()), tell, u * t.duration(), t.duration(), rgb, m.canvas().light()));
-        burst("arcaneguilds:beast_soul_iron_hide", Materials.IRON, Mark.CRACK, Pose.FIST_ON_PALM, 0x9AA0A8,
-                (m, t, d, u, tell, rgb) -> Step215Shapes.ironHide(m.canvas(), LedgerEffects.frame(m, 0, -.25, 0),
-                        Math.max(1.5, t.size()), tell, u * t.duration(), t.duration(), rgb, m.canvas().light()));
+        reg("arcaneguilds:beast_soul_iron_hide", Materials.IRON, Mark.CRACK, Pose.FIST_ON_PALM)
+                .groundSeal().duration(IceGuard.SIZELESS_LIFE_TICKS)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) ->
+                        Step215Shapes.ironHide(m.canvas(), LedgerEffects.frame(m, 0, -.25, 0),
+                                Math.max(1.5, t.size()), tell, u * t.duration(), t.duration(),
+                                LedgerEffects.guardHits().getOrDefault(t.owner(), 0),
+                                tint(d, t, u, 0x9AA0A8), m.canvas().light()));
 
         // ---- a strike and a wall ----
         reg("arcaneguilds:beast_soul_rampage", Materials.BEAST_SOUL, Mark.CLAW, Pose.SWORD_SLASH)

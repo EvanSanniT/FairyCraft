@@ -473,7 +473,17 @@ public final class Casting {
 
     private static final Slot<List<Delayed>> delayed = new Slot<>(s -> s.delayed, (s, v) -> s.delayed = v);
 
-    private record Aura(MoveDef move, long until) {}
+    private static final class Aura {
+        final MoveDef move;
+        final long until;
+        int plates;
+
+        Aura(MoveDef move, long until) {
+            this.move = move;
+            this.until = until;
+            this.plates = move.behavior().integer("plates", 0);
+        }
+    }
 
     private static final Slot<Aura> auras = new Slot<>(s -> s.aura, (s, v) -> s.aura = v);
 
@@ -499,7 +509,10 @@ public final class Casting {
     private static final net.minecraft.resources.ResourceLocation FORM_SCALE_ID =
             com.arcaneguilds.core.ArcaneGuilds.id("form_scale");
 
-    /** Step 2.11 pick 3: a form's {@code "scale"} (Beast Soul 1.2) grows the mage while it lasts; 1 resets. */
+    /** Ensures {@code FORM_SCALE_ID} never lingers on attributes once no form is active. */
+    public static void syncScale(ServerPlayer p) {
+        if (p != null && forms.get(p) == null) setFormScale(p, 1.0);
+    }
     static void setFormScale(ServerPlayer p, double scale) {
         var attr = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
         if (attr == null) return;
@@ -870,10 +883,18 @@ public final class Casting {
                 }
                 return;
             }
-            if (f != null) endForm(p);
+            if (f != null) {
+                endForm(p);
+                return;
+            }
+            if (hold != null && FormSlots.isFullForm(hold.move)) {
+                pending.remove(p);
+                fx(p, hold.move, "end", p.position(), p.position(), 2, 1);
+                return;
+            }
             // Step 2.10 (Evan, Dec 9): full transformations never take a spell slot. With no form or wall up,
             // V takes the full form equipped in the Forms tab.
-            if (f == null && g == null && hold == null && d.hasChosen()) transform(p, d);
+            if (g == null && hold == null && d.hasChosen()) transform(p, d);
             return;
         }
         if (action.equals("weapon_swing")) {
@@ -2447,7 +2468,10 @@ public final class Casting {
             if (rainList.isEmpty()) rains.remove(p);
         }
         var aura = auras.get(p);
-        if (aura != null && time >= aura.until) auras.remove(p);
+        if (aura != null && time >= aura.until) {
+            auras.remove(p);
+            if (aura.plates > 0) fx(p, aura.move, "end", p.position(), p.position(), 2, 1);
+        }
         enforcePinVelocity(p, time);
         holdPinPosition(p);
     }
@@ -2687,6 +2711,17 @@ public final class Casting {
         boolean fresh = p.invulnerableTime <= 10;
         var aura = auras.get(p);
         if (aura != null && time < aura.until) {
+            if (aura.plates > 0) {
+                if (fresh) {
+                    aura.plates--;
+                    fx(p, aura.move, "clash", body(p), body(p).add(p.getLookAngle()), 1, 1);
+                    if (aura.plates <= 0) {
+                        auras.remove(p);
+                        fx(p, aura.move, "end", p.position(), p.position(), 2, 1);
+                    }
+                }
+                return 0f;
+            }
             BehaviorDef ab = aura.move.behavior();
             float reduction = Math.clamp(ab.flt("damage_reduction", 0), 0, 1);
             if (reduction > 0) {
@@ -2768,9 +2803,20 @@ public final class Casting {
         fx(p, g.move, "end", g.center, g.center.add(g.normal), 2, 1);
     }
 
+    /** Remaining defensive plates from an active aura (such as Iron Hide), or 0. */
+    public static int auraPlates(ServerPlayer p) {
+        var aura = auras.get(p);
+        return aura == null || now(p) >= aura.until ? 0 : Math.max(0, aura.plates);
+    }
+
     private static void endForm(ServerPlayer p) {
         var f = forms.remove(p);
         if (f != null) {
+            var hold = pending.get(p);
+            if (hold != null && (hold.move.id().equals(f.move.id()) || !FormSlots.leavesForm(f.move, hold.move))) {
+                pending.remove(p);
+                fx(p, hold.move, "end", p.position(), p.position(), 2, 1);
+            }
             fx(p, f.move, "end", p.position(), p.position(), 2, 1);
             state(p).formRole = null;
             setFormScale(p, 1.0);
@@ -2808,6 +2854,7 @@ public final class Casting {
         var oldAura = auras.remove(p);
         if (oldAura != null) fx(p, oldAura.move, "end", p.position(), p.position(), 2, 1);
         endForm(p);
+        setFormScale(p, 1.0);
         TravelModes.clear(p);
         rushes.remove(p.getUUID());
         var g = guards.get(p);

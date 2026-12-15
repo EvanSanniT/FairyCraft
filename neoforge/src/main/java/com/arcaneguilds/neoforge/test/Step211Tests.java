@@ -75,7 +75,7 @@ public class Step211Tests {
 
     @GameTest(template = "empty", batch = "step213", timeoutTicks = 120)
     public static void ironHideHardensBeastSoul(GameTestHelper h) {
-        // Step 2.13: slot 4 in Beast Soul is Iron Hide, which gives Resistance II for 6 s.
+        // Step 3.12b: slot 4 in Beast Soul is Iron Hide: 5 iron plates circle for 3 s, each blocking one hit.
         var p = mage(h, School.BEAST, 63, 1);
         var d = PlayerStore.INSTANCE.magic(p);
         Casting.input(p, "exit"); // V
@@ -84,8 +84,14 @@ public class Step211Tests {
             h.runAfterDelay(com.arcaneguilds.magic.MagicData.CAST_GAP, () -> Casting.input(p, "start4"));
             h.runAfterDelay(com.arcaneguilds.magic.MagicData.CAST_GAP
                     + MagicKits.def("arcaneguilds:beast_soul_iron_hide").windupTicks() + 4, () -> {
-                h.assertTrue(p.hasEffect(MobEffects.DAMAGE_RESISTANCE), "Iron Hide gives Resistance");
-                h.assertTrue(p.getEffect(MobEffects.DAMAGE_RESISTANCE).getAmplifier() == 1, "Resistance II");
+                h.assertTrue(Casting.auraPlates(p) == 5, "5 plates raised, got " + Casting.auraPlates(p));
+                var src = p.damageSources().magic();
+                for (int i = 5; i >= 1; i--) {
+                    float blocked = Casting.punch(p, src, 8f);
+                    h.assertTrue(blocked == 0f, "Hit " + (6 - i) + " is blocked");
+                    h.assertTrue(Casting.auraPlates(p) == i - 1, "Plates drop to " + (i - 1));
+                }
+                h.assertTrue(Casting.punch(p, src, 8f) > 0f, "6th hit passes through once all 5 plates break");
                 Casting.clear(p);
                 h.succeed();
             });

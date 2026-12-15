@@ -158,6 +158,8 @@ public final class PowerScore {
             protect += 5 * seconds * move.maxTargets()
                     * (b.num("mana_regen_bonus", 0) + .5 * b.num("mana_discount", 0));
         }
+        int plates = b.integer("plates", 0);
+        if (plates > 0) protect += plates * HP_PER_BLOCKED_HIT * (GUARD_SECONDS / 2);
         // Escapes and self-buffs (blinks, Iron Hide, Mist Veil) start from a small base; utility does the rest.
         return Math.max(protect, 20);
     }

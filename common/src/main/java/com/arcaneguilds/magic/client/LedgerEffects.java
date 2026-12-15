@@ -311,6 +311,13 @@ public final class LedgerEffects {
         CastFx.tick();
     }
 
+    static void reconcileLocalForm(int owner, String activeFullFormId) {
+        String active = activeFullFormId == null ? "" : activeFullFormId;
+        tracks.removeIf(t -> t.owner == owner && t.phase.equals("form")
+                && com.arcaneguilds.magic.FormSlots.isFullForm(t.move)
+                && !t.move.id().equals(active));
+    }
+
     static boolean hasForm(int owner, String moveId) {
         return tracks.stream()
                 .anyMatch(t -> t.owner == owner && t.phase.equals("form") && moveId.equals(t.move.id()));
@@ -420,7 +427,8 @@ public final class LedgerEffects {
         }
         if (phase.equals("clash")) {
             ImpactFx.clash(m, at);
-            if ("arcaneguilds:ice_shield".equals(preset)) guardHits.merge(owner, 1, Integer::sum);
+            if ("arcaneguilds:ice_shield".equals(preset) || "arcaneguilds:beast_soul_iron_hide".equals(preset))
+                guardHits.merge(owner, 1, Integer::sum);
             return;
         }
         if (phase.equals("nomana")) {
@@ -438,7 +446,7 @@ public final class LedgerEffects {
             CastFx.cancel(owner);
         } else if (phase.equals("end")
                 && tracks.stream().anyMatch(t -> t.owner == owner && t.move.id().equals(m.id())
-                        && (t.phase.equals("guard") || t.phase.equals("form")))) {
+                        && (t.phase.equals("guard") || t.phase.equals("form") || t.phase.equals("aura")))) {
             SoundStacks.play(m, SoundStacks.Beat.END, at);
             for (var g : tracks) {
                 String gp = FxPresets.presetId(g.move);
@@ -489,7 +497,7 @@ public final class LedgerEffects {
         if (phase.equals("guard") || phase.equals("form") || phase.equals("aura")) {
             SoundStacks.play(m, SoundStacks.Beat.RELEASE, a);
             CastFx.release(owner, m, aged);
-            if (phase.equals("guard")) guardHits.remove(owner);
+            if (phase.equals("guard") || phase.equals("aura")) guardHits.remove(owner);
         }
         if (phase.equals("strike") && "arcaneguilds:soul_extinctor".equals(preset)) ImpactFx.dome(m, b, aged);
         if (tracks.size() >= 256) tracks.remove(0);

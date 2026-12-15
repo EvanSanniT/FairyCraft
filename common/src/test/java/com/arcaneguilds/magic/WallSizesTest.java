@@ -85,8 +85,11 @@ class WallSizesTest {
         assertEquals(IceGuard.SIZELESS_LIFE_TICKS,
                 MagicKits.def("arcaneguilds:storm_mail").behavior().integer("duration_ticks", 0), "Storm Mail: 3 s");
         assertEquals(IceGuard.SIZELESS_LIFE_TICKS, Casting.MAIL_TICKS, "Storm Mail's look lasts as long as it does");
-        assertTrue(MagicKits.def("arcaneguilds:beast_soul_iron_hide").behavior().text("self_effects", "")
-                .contains("resistance:" + IceGuard.SIZELESS_LIFE_TICKS + ":"), "Iron Hide: 3 s");
+        assertEquals(5, MagicKits.def("arcaneguilds:beast_soul_iron_hide").behavior().integer("plates", 0),
+                "Iron Hide: 5 circling plates");
+        assertEquals(IceGuard.SIZELESS_LIFE_TICKS,
+                MagicKits.def("arcaneguilds:beast_soul_iron_hide").behavior().integer("duration_ticks", 0),
+                "Iron Hide: 3 s");
         assertTrue(Casting.ROCK_WALL_TICKS <= IceGuard.HELD_LIFE_TICKS
                 && Casting.SCRIPT_GUARD_TICKS <= IceGuard.HELD_LIFE_TICKS, "wall looks fit the 3 s life");
     }

@@ -123,8 +123,11 @@ class Step211RulesTest {
         assertEquals(ids(LoadoutRules.formSpells(c, c.move(BEAST_FULL))),
                 ids(LoadoutRules.activeInForm(c, mage(School.BEAST, 20, 1), c.move(BEAST_FULL))),
                 "Unsaved, the bar in Beast Soul is its own four spells");
-        // Step 2.15 (Evan, Dec 10): defensives last 2-4 s, so Iron Hide is 3 s.
-        assertEquals("resistance:60:1", c.move("arcaneguilds:beast_soul_iron_hide").behavior().text("self_effects", ""),
-                "Iron Hide cuts damage taken");
+        // Step 3.12b (Evan, Dec 11): Iron Hide raises 5 iron plates for 3 s (each hit removes 1 plate and is blocked).
+        assertEquals(5, c.move("arcaneguilds:beast_soul_iron_hide").behavior().integer("plates", 0),
+                "Iron Hide carries 5 plates");
+        assertEquals(IceGuard.SIZELESS_LIFE_TICKS,
+                c.move("arcaneguilds:beast_soul_iron_hide").behavior().integer("duration_ticks", 0),
+                "Iron Hide lasts 3 s");
     }
 }
