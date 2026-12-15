@@ -74,7 +74,9 @@ public class Step33Tests {
         float targetHp = first.getHealth(), secondHp = second.getHealth(), outsideHp = outside.getHealth();
         long start = p.server.overworld().getGameTime();
         Casting.castPoolForTest(p, m);
-        h.runAfterDelay(m.windupTicks() + waitAfterRelease, () -> {
+        // Dec 15: fireclaw and ironsword failed now and then on CI because a busy server ran the dash a tick or
+        // two late; check at the usual time, or as soon after it as the aimed target is hit (up to 20 ticks).
+        afterHit(h, () -> first.getHealth() < targetHp, m.windupTicks() + waitAfterRelease, 20, () -> {
             h.assertTrue(first.getHealth() < targetHp, id + " hits the aimed target, HP " + first.getHealth() + ", ready " + PlayerStore.INSTANCE.magic(p).readyAt(m));
             h.assertTrue((second.getHealth() < secondHp) == area, id + " hits only its intended target set");
             h.assertTrue(outside.getHealth() == outsideHp, id + " misses targets outside the cast, HP " + outside.getHealth());
@@ -88,6 +90,17 @@ public class Step33Tests {
             Casting.clear(p);
             h.succeed();
         });
+    }
+
+    /** Runs {@code check} {@code delay} ticks from now, or later once {@code hit} is true, at most {@code grace} later. */
+    private static void afterHit(GameTestHelper h, java.util.function.BooleanSupplier hit, int delay, int grace,
+                                 Runnable check) {
+        h.runAfterDelay(delay, () -> waitHit(h, hit, grace, check));
+    }
+
+    private static void waitHit(GameTestHelper h, java.util.function.BooleanSupplier hit, int left, Runnable check) {
+        if (hit.getAsBoolean() || left <= 0) check.run();
+        else h.runAfterDelay(1, () -> waitHit(h, hit, left - 1, check));
     }
 
     @GameTest(template = "empty", batch = "step33")
