@@ -10,6 +10,8 @@
 
 **Client checkpoint:** U intent, shared cooldown sync, Records collection, localization, and protocol 17 are wired. Shared client files: ClientEvents.java, ClientPayloads.java, PlayerMenuScreen.java, ModNetwork.java, BuildCheck.java, en_us.json. The next checkpoint supplies the client FX referenced by the receiver.
 
+**Visual checkpoint:** Two seals merge into the shared cast; two-colour beam, burst, rain and cone geometry share the original rising puffs. The bench covers day/night and low effects for all seven raid definitions. Shared rendering files: LedgerEffects.java, LookScenes.java, AutoBench.java.
+
 **In progress:** Inspect scoped hooks for server-side pairing, scripted move geometry, data sync, Records and the client bench.
 
 **Next:** Implement catalog and balance data, atomic cast pairing/targeting and discovery, payloads and Ledger UI, then effects, tests and both client benches.

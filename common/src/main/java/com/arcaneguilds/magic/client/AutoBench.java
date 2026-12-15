@@ -234,6 +234,19 @@ final class AutoBench {
             LookBench.show(LookScenes.Scene.HERO, root.resolve("rain"));
         }));
         // The complete power-up gallery, plus a closer view of the dual modes and their action effects.
+        var raids = com.arcaneguilds.magic.UnisonRaids.bundled();
+        for (int i = 0; i < raids.size(); i++) {
+            final int page = i;
+            for (boolean low : new boolean[]{false, true}) {
+                String id = raids.get(i).id().substring("arcaneguilds:raid_".length());
+                String folder = "raids-" + id + (low ? "-low" : "");
+                jobs.add(new Job(folder, "raids", () -> {
+                    LedgerEffects.setLow(low);
+                    LookScenes.raidPage = page;
+                    LookBench.show(LookScenes.Scene.RAIDS, root.resolve(folder));
+                }));
+            }
+        }
         jobs.add(new Job("powerups", "powerups", () -> {
             LookScenes.dualModesClose = false;
             LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("powerups"));
@@ -470,6 +483,10 @@ final class AutoBench {
             if (job.name.equals("moves-wave2-low") || job.name.equals("moves-devil-god-low")
                     || job.name.equals("moves-other-lost-low") || job.name.equals("powerups-low")
                     || job.name.equals("weapons-low")) LedgerEffects.setLow(false);
+            if (job.name.startsWith("raids-")) {
+                UnisonFx.clearStandIns();
+                LedgerEffects.setLow(false);
+            }
             if (job.name.startsWith("weapons")) log(job.name + " meshcost " + LookScenes.weaponCost());
             if (job.name.startsWith("powerups")) log(job.name + " formcost " + LedgerEffects.formCostReport());
             if (job.name.equals("forms-crowd")) {
@@ -915,6 +932,7 @@ final class AutoBench {
                     case "herocam" -> tp(o.add(8.5, 3.2, -1.5), o.add(0, 1.2, 5.5));
                     // Over the Soul Extinctor caster's shoulder, so the HUD frame shows the scene too.
                     case "hudcam" -> tp(o.add(-1.9, 0, -1.4), o.add(-0.6, 1.5, 8));
+                    case "raids" -> tp(o.add(10, 2.3, -4.5), o.add(0, 1.1, 4.6));
                     case "powerups" -> tp(o.add(0, 1.1, -10.4), o.add(0, 1.1, 1.5));
                     case "weapons" -> tp(o.add(0, 1.05, -5.5), o.add(0, 1.10, 1.5));
                     case "weapons-observer" -> tp(o.add(-4.3, 1.3, -7.5), o.add(0, 1.15, 1.5));
