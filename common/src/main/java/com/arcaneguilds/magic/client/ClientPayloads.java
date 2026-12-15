@@ -49,6 +49,10 @@ public final class ClientPayloads {
 
     public static void effect(CompoundTag t) {
         String phase = t.getString("phase");
+        if (phase.equals("unison")) {
+            UnisonFx.receive(t);
+            return;
+        }
         if (phase.equals("rank_sync")) {
             receiveRankSync(t);
             return;
@@ -249,6 +253,7 @@ public final class ClientPayloads {
     }
 
     public static void catalog(CompoundTag t) {
+        UnisonRecords.sync(t);
         com.arcaneguilds.magic.MagicKits.setClientCatalog(com.arcaneguilds.magic.kit.KitCatalogNbt.read(t));
         com.arcaneguilds.magic.MagicKits.setClientPower(com.arcaneguilds.magic.kit.KitCatalogNbt.readPower(t));
         com.arcaneguilds.magic.MagicKits.setClientProgression(com.arcaneguilds.magic.kit.KitCatalogNbt.readProgression(t));
@@ -261,6 +266,8 @@ public final class ClientPayloads {
         sequence = 0;
         clearBenchRanks();
         LedgerEffects.clear();
+        UnisonFx.clear();
+        UnisonRecords.clear();
         com.arcaneguilds.magic.MagicKits.setClientCatalog(null);
         com.arcaneguilds.magic.MagicKits.setClientPower(null);
         com.arcaneguilds.magic.MagicKits.setClientProgression(null);

@@ -28,6 +28,9 @@
     "pool.defense": {
       "mid": 1.5522222222222224
     },
+    "raid.attack": {
+      "mid": 5.42872340425532
+    },
     "starter.attack": {
       "mid": 2.086956521739131
     },

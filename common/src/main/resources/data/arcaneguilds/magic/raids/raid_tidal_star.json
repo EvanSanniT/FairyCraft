@@ -1,0 +1,17 @@
+{
+  "id": "arcaneguilds:raid_tidal_star",
+  "title": "Tidal Star",
+  "schools": [
+    "arcaneguilds:water",
+    "arcaneguilds:celestial_spirit"
+  ],
+  "shape": "cone",
+  "damage": 82,
+  "range": 18,
+  "radius": 3.7,
+  "cost_each": 18,
+  "tints": [
+    "#37BFD5",
+    "#FFDA72"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "arcaneguilds:raid_generic",
+  "title": "Unison Raid",
+  "schools": [
+    "*",
+    "*"
+  ],
+  "shape": "burst",
+  "damage": 69,
+  "range": 16,
+  "radius": 4,
+  "cost_each": 15,
+  "tints": [
+    "#E9C983",
+    "#92BFED"
+  ]
+}

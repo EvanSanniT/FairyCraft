@@ -1837,9 +1837,14 @@ public final class Casting {
 
     private static List<LivingEntity> areaTargets(ServerPlayer p, MoveDef m, Vec3 at, double radius,
                                                   Collection<LivingEntity> already) {
+        return areaTargets(p, m, at, radius, already, e -> enemy(p, e));
+    }
+
+    private static List<LivingEntity> areaTargets(ServerPlayer p, MoveDef m, Vec3 at, double radius,
+                                                 Collection<LivingEntity> already, java.util.function.Predicate<LivingEntity> allowed) {
         var out = new ArrayList<LivingEntity>();
         var area = new AABB(at, at).inflate(radius);
-        var found = new ArrayList<>(p.level().getEntitiesOfClass(LivingEntity.class, area.inflate(1), e -> enemy(p, e)));
+        var found = new ArrayList<>(p.level().getEntitiesOfClass(LivingEntity.class, area.inflate(1), allowed));
         found.sort(Comparator.comparingDouble(e -> e.distanceToSqr(at)));
         int left = m.maxTargets() - already.size();
         for (var e : found) {
@@ -2821,5 +2826,33 @@ public final class Casting {
         var fx = packet(p, m, phase, a, b, ticks, size);
         for (var viewer : p.serverLevel().players())
             if (viewer.distanceToSqr(p) <= 64 * 64) send(viewer, fx);
+    }
+
+    // Unison uses the ordinary terrain and magic-wall clips, targeting, and damage pipeline.
+    static Vec3 raidAim(ServerPlayer mage, double range) {
+        Vec3 eye = mage.getEyePosition(), end = clip(mage, eye, eye.add(mage.getLookAngle().scale(range)));
+        var target = firstIn(mage, eye, end, .65);
+        return target == null ? end : body(target);
+    }
+
+    static Vec3 raidClip(ServerPlayer mage, Vec3 from, Vec3 to) {
+        return clip(mage, from, to);
+    }
+
+    static Vec3 raidFloor(ServerPlayer mage, Vec3 at) {
+        return floorBelow(mage, at);
+    }
+
+    static List<LivingEntity> raidLane(ServerPlayer mage, Vec3 from, Vec3 to, double width) {
+        return targets(mage, from, to, width);
+    }
+
+    static List<LivingEntity> raidArea(ServerPlayer mage, MoveDef move, Vec3 at, double radius,
+                                      java.util.function.Predicate<LivingEntity> allowed) {
+        return areaTargets(mage, move, at, radius, List.of(), allowed);
+    }
+
+    static boolean raidHit(ServerPlayer mage, MoveDef move, LivingEntity target, float damage) {
+        return hit(mage, move, target, damage);
     }
 }

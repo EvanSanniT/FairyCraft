@@ -1,0 +1,18 @@
+{
+  "id": "arcaneguilds:raid_twin_sky",
+  "title": "Twin Sky",
+  "schools": [
+    "arcaneguilds:sky_dragon_slayer",
+    "arcaneguilds:sky_god_slayer"
+  ],
+  "shape": "burst",
+  "damage": 69,
+  "range": 16,
+  "radius": 5,
+  "cost_each": 18,
+  "tints": [
+    "#A5F6C4",
+    "#544577"
+  ],
+  "heal": 6
+}

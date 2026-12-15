@@ -51,6 +51,7 @@ public final class ArcaneGuilds {
             com.arcaneguilds.core.config.ServerSettings.reset();
             com.arcaneguilds.core.network.Handshake.clear();
             Casting.reset();
+            com.arcaneguilds.magic.UnisonRaids.reset();
             com.arcaneguilds.magic.progress.Progression.reset();
             com.arcaneguilds.magic.progress.PersonalBests.reset();
             com.arcaneguilds.magic.LoadoutRules.reset();
@@ -87,6 +88,7 @@ public final class ArcaneGuilds {
                     }
                 });
         TickEvent.SERVER_POST.register(Casting::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.magic.UnisonRaids::tick);
         TickEvent.SERVER_POST.register(PracticeArena::tick);
         TickEvent.SERVER_POST.register(DefenseRequests::tick);
         TickEvent.SERVER_POST.register(Bellwake::tick);
