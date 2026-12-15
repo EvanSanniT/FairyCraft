@@ -391,7 +391,7 @@ public final class Step33Shapes {
             case "god_fire" -> GOD_FIRE;
             case "god_lightning" -> GOD_LIGHTNING;
             case "god_wind" -> GOD_WIND;
-            case "wind" -> null;
+            case "wind", "water" -> null;
             default -> FIRE;
         };
         PixelRun[] sprite = iron ? (billow ? IRON_HEAD : IRON_FLAKES) : lightning ? (billow ? ARC_HEAD : ARC)

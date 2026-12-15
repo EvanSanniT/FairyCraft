@@ -93,6 +93,8 @@ final class AutoBench {
         {PlayerMenuScreen.Tab.FORMS, com.arcaneguilds.magic.School.FIRE_DRAGON_SLAYER, "powerup-cards"},
         {null, com.arcaneguilds.magic.School.FIRE_DRAGON_SLAYER, "powerup-active"},
         {null, com.arcaneguilds.magic.School.FIRE_DRAGON_SLAYER, "powerup-drained"},
+        {null, com.arcaneguilds.magic.School.ICE_MAKE, "chain-counter"},
+        {null, com.arcaneguilds.magic.School.ICE_MAKE, "chain"},
     };
     private static String benchLoadout = "";
 
@@ -222,6 +224,7 @@ final class AutoBench {
         jobs.add(new Job("lance-caster", "caster", () -> LookBench.show(LookScenes.Scene.LANCE, root.resolve("lance-caster"))));
         jobs.add(new Job("lance-ten", "ten", () -> LookBench.show(LookScenes.Scene.LANCE, root.resolve("lance-ten"))));
         jobs.add(new Job("seals", "caster", () -> LookBench.show(LookScenes.Scene.SEALS, root.resolve("seals"))));
+        jobs.add(new Job("reactions", "reactions", () -> LookBench.show(LookScenes.Scene.REACTIONS, root.resolve("reactions"))));
         jobs.add(new Job("crowd", "side", () -> LookBench.show(LookScenes.Scene.CROWD, root.resolve("crowd"))));
         jobs.add(new Job("impact-side", "side", () -> LookBench.show(LookScenes.Scene.IMPACT, root.resolve("impact-side"))));
         jobs.add(new Job("impact-close", "impact", () -> LookBench.show(LookScenes.Scene.IMPACT, root.resolve("impact-close"))));
@@ -633,6 +636,19 @@ final class AutoBench {
         st.remove("powerup_drain");
         st.remove("powerup_ready");
         st.remove("powerup_drained");
+        st.remove("chain_count");
+        st.remove("chain_until");
+        ClientPayloads.markChainCallout(0, "");
+        ClientPayloads.markNewBest(0, "");
+        if (benchLoadout.equals("chain-counter") && mc.level != null) {
+            long now = mc.level.getGameTime();
+            st.putInt("chain_count", 2);
+            st.putLong("chain_until", now + 200);
+        } else if (benchLoadout.equals("chain") && mc.level != null) {
+            long now = mc.level.getGameTime();
+            ClientPayloads.markChainCallout(now + 200, "Chain!");
+            ClientPayloads.markNewBest(now + 200, "Chain!");
+        }
         if (benchLoadout.startsWith("powerup-")) {
             String id = "arcaneguilds:dragon_force";
             st.putInt("level", 85);
@@ -928,6 +944,7 @@ final class AutoBench {
                     case "forms-crowd-back" -> tp(o.add(.25, 1.2, 7.8), o.add(0, .3, 1.5));
                     case "souls" -> tp(o.add(.25, .15, -3.1), o.add(0, -.45, 1.5));
                     case "souls-back" -> tp(o.add(-.25, .45, 6.1), o.add(0, -.3, 1.5));
+                    case "reactions" -> tp(o.add(0, 1.3, -2.5), o.add(0, 1.1, 4.8));
                     case "travel" -> tp(o.add(0, 1.9, -1.6), o.add(0, .7, 4.5));
                     case "teachers" -> tp(o.add(0, 1.8, 1), o.add(0, 1.6, 6));
                     case "dragon" -> tp(o.add(-5, 5, -5), o.add(0, 4.5, 16));

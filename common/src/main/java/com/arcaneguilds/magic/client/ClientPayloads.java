@@ -96,12 +96,21 @@ public final class ClientPayloads {
             return;
         }
         if (phase.equals("banner")) {
-            // Step 2.7: a move reached a mastery star, grew into a new move, or a scroll was read.
+            // Step 2.7: a move reached a mastery star, grew into a new move, or a scroll was read; step 3.11: chain callout.
             var mc = Minecraft.getInstance();
             if (mc.level != null && mc.player != null && mc.player.getId() == t.getInt("owner")) {
-                markNewBest(mc.level.getGameTime() + NEW_BEST_TICKS, t.getString("text"));
+                long now = mc.level.getGameTime();
+                markNewBest(now + NEW_BEST_TICKS, t.getString("text"));
+                if (t.getBoolean("chain")) {
+                    markChainCallout(now + com.arcaneguilds.magic.ChainTracker.CALLOUT_TICKS, t.getString("text"));
+                }
                 CastFx.rankFlash(mc.player.getId(), mc.player.position(), NEW_BEST_GOLD, "★");
             }
+            return;
+        }
+        if (phase.equals("reaction")) {
+            ReactionFx.start(t.getString("reaction"), t.getString("first"), t.getString("second"),
+                    new net.minecraft.world.phys.Vec3(t.getDouble("x"), t.getDouble("y"), t.getDouble("z")));
             return;
         }
         LedgerEffects.receive(t);
@@ -158,6 +167,21 @@ public final class ClientPayloads {
     static final long NEW_BEST_TICKS = 70L;
     private static long newBestUntil;
     private static String newBestText = "";
+    private static long chainCalloutUntil;
+    private static String chainCalloutText = "";
+
+    static void markChainCallout(long until, String text) {
+        chainCalloutUntil = until;
+        chainCalloutText = text == null ? "" : text;
+    }
+
+    static long chainCalloutUntil() {
+        return chainCalloutUntil;
+    }
+
+    static String chainCalloutText() {
+        return chainCalloutText;
+    }
 
     static void markNewBest(long until, String text) {
         newBestUntil = until;
@@ -236,6 +260,8 @@ public final class ClientPayloads {
         dummyDps = null;
         ownRankPopUntil = 0;
         newBestUntil = 0;
+        chainCalloutUntil = 0;
+        chainCalloutText = "";
     }
 
     public static boolean isLocalPlayer(Player player) {

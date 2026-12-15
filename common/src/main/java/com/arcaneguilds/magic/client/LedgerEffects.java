@@ -195,8 +195,8 @@ public final class LedgerEffects {
         MagicFx.clear();
         CastFx.clear();
         guardHits.clear();
-        TravelFx.clear();
-        WeaponFx.clear();
+        EatFx.clear();
+        ReactionFx.clear();
     }
 
     static void tick() {
@@ -207,6 +207,8 @@ public final class LedgerEffects {
             CastFx.clear();
             TravelFx.clear();
             WeaponFx.clear();
+            EatFx.clear();
+            ReactionFx.clear();
             world = level;
         }
         if (level == null) return;
@@ -841,6 +843,7 @@ public final class LedgerEffects {
                     tint, feet.x, feet.y, feet.z, puffAge, low());
         });
         EatFx.render(canvas, camera, partial, low());
+        ReactionFx.render(canvas, camera, partial, low());
         TravelFx.render(canvas, camera, partial);
         TeacherFx.render(canvas, camera, partial);
         ImpactFx.render(canvas, camera, partial);

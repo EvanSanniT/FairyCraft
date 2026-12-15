@@ -112,6 +112,7 @@ final class SpellHud {
             int tint = 0xFF000000 | MagicFx.tint(held, now);
             g.drawString(mc.font, label, x + blockW - mc.font.width(label), tagY - 9, tint, true);
         }
+        drawChainHud(g, x, y0, blockW, tagY - (held != null ? 18 : 9), fx, now);
         int selected = ClientEvents.selected;
         if (mc.screen == null && selected >= 0 && selected < n && slots[selected] != null) {
             String tip = ClientPayloads.state.getString("slot_power" + (selected + 1));
@@ -226,6 +227,47 @@ final class SpellHud {
     }
 
     static final int MAX = 4;
+
+    private static void drawChainHud(GuiGraphics g, int x, int y0, int blockW, int labelY, SchoolFx fx, long now) {
+        var st = ClientPayloads.state;
+        int count = st.getInt("chain_count");
+        long until = st.getLong("chain_until");
+        long calloutUntil = ClientPayloads.chainCalloutUntil();
+        String calloutText = ClientPayloads.chainCalloutText();
+        int baseTint = lighten(fx.primary) & 0x00FFFFFF;
+        if (now < calloutUntil && !calloutText.isEmpty()) {
+            float fade = Math.clamp((calloutUntil - now) / 15f, 0f, 1f);
+            int alpha = Math.max(0x20, Math.round(fade * 255)) << 24;
+            int col = alpha | baseTint;
+            var font = Minecraft.getInstance().font;
+            var pose = g.pose();
+            pose.pushPose();
+            pose.translate(x + blockW, labelY, 0);
+            pose.scale(0.85f, 0.85f, 1f);
+            g.drawString(font, calloutText, -font.width(calloutText), 0, col, true);
+            pose.popPose();
+            drawChainCounter(g, x, y0, blockW, "3", col);
+            return;
+        }
+        if (count <= 0 || count >= 3 || now >= until) return;
+        float fade = Math.clamp((until - now) / 20f, 0.15f, 1f);
+        int alpha = Math.max(0x24, Math.round(fade * 255)) << 24;
+        drawChainCounter(g, x, y0, blockW, Integer.toString(count), alpha | baseTint);
+    }
+
+    private static void drawChainCounter(GuiGraphics g, int x, int y0, int blockW, String digit, int color) {
+        var font = Minecraft.getInstance().font;
+        int bw = 10, bh = 10;
+        int bx = Math.min(x + blockW + 4, g.guiWidth() - bw - 2);
+        int by = y0 + (SLOT - bh) / 2;
+        int aBg = ((color >>> 24) * 192 / 255) << 24;
+        g.fill(bx, by, bx + bw, by + bh, aBg | 0x161220);
+        g.fill(bx, by, bx + bw, by + 1, color);
+        g.fill(bx, by + bh - 1, bx + bw, by + bh, color);
+        g.fill(bx, by, bx + 1, by + bh, color);
+        g.fill(bx + bw - 1, by, bx + bw, by + bh, color);
+        g.drawString(font, digit, bx + (bw - font.width(digit)) / 2 + 1, by + 1, color, false);
+    }
 
     private static void empty(GuiGraphics g, int x, int y) {
         g.fill(x, y, x + SLOT, y + SLOT, 0x60161220);

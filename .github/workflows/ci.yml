@@ -290,6 +290,15 @@ jobs:
             convert "$f" -resize 960x -quality 82 "$RUNNER_TEMP/$n.jpg"
             echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
           done
+      - name: Chain and reaction screenshots
+        if: ${{ matrix.loader == 'neoforge' && (github.ref_name == 'magic/step-3.11-chains' || github.head_ref == 'magic/step-3.11-chains') }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          for f in reactions/*-day-*.png menu/loadout-hud-chain*.png; do
+            [ -f "$f" ] || continue; n=$(basename $(dirname $f))-$(basename $f .png)
+            convert "$f" -resize 1100x -quality 85 "$RUNNER_TEMP/$n.jpg"
+            echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
+          done
       - name: Contact sheets in the log (for agents that cannot download artifacts)
         if: ${{ always() && !(github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2' || github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers' || github.ref_name == 'magic/step-3.6-other-lost-magic' || github.head_ref == 'magic/step-3.6-other-lost-magic' || github.ref_name == 'magic/step-3.7-power-ups' || github.head_ref == 'magic/step-3.7-power-ups' || github.ref_name == 'magic/step-3.7-polish' || github.head_ref == 'magic/step-3.7-polish' || github.ref_name == 'magic/step-3.7-polish-2' || github.head_ref == 'magic/step-3.7-polish-2' || github.ref_name == 'magic/step-3.7-polish-3' || github.head_ref == 'magic/step-3.7-polish-3' || github.ref_name == 'magic/step-3.8-dual-modes' || github.head_ref == 'magic/step-3.8-dual-modes' || github.ref_name == 'magic/step-3.8-polish' || github.head_ref == 'magic/step-3.8-polish'  || github.ref_name == 'magic/powerup-roar-puffs' || github.head_ref == 'magic/powerup-roar-puffs' || github.ref_name == 'magic/step-3.8b-weapon-arts' || github.head_ref == 'magic/step-3.8b-weapon-arts') }}
         run: |
@@ -310,7 +319,7 @@ jobs:
             convert $f -quality 88 /tmp/$n.jpg
             echo "=====FCIMG $n====="; base64 -w0 /tmp/$n.jpg; echo; echo "=====END $n====="
           done
-          for d in lance-hero lance-side lance-caster lance-ten seals crowd impact-side impact-close poses ranks hero hero-front rain forms forms-side forms-low forms-crowd forms-crowd-back travel travel-held travel-taps teachers mirror-phases dragon-fire dragon-iron dragon-sky dragon-white dragon-shadow dragon-lightning dragon-poison dragon-asleep hand-beast_arm_iron_bull hand-soul_extinctor hud shapes ledger menu; do sheet $d $(ls $d/*.png 2>/dev/null); done
+          for d in lance-hero lance-side lance-caster lance-ten seals reactions crowd impact-side impact-close poses ranks hero hero-front rain forms forms-side forms-low forms-crowd forms-crowd-back travel travel-held travel-taps teachers mirror-phases dragon-fire dragon-iron dragon-sky dragon-white dragon-shadow dragon-lightning dragon-poison dragon-asleep hand-beast_arm_iron_bull hand-soul_extinctor hud shapes ledger menu; do sheet $d $(ls $d/*.png 2>/dev/null); done
           sheet moves-release $(ls moves-side/*-day-release.png 2>/dev/null)
           sheet moves-night $(ls moves-side/*-night-impact.png 2>/dev/null)
           sheet moves-close-windup $(ls moves-close/*-day-wind-up.png 2>/dev/null)

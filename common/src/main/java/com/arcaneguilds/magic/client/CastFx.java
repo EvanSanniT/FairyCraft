@@ -45,7 +45,7 @@ public final class CastFx {
     }
 
     private record Callout(MoveDef move, double born) {}
-    private record WorldCallout(MoveDef move, Component label, Vec3 at, double born) {}
+    private record WorldCallout(MoveDef move, Component label, Vec3 at, double born, int rgb) {}
     private record DamageNumber(MoveDef move, Vec3 at, float amount, boolean bonus, double born, double dx, double dz) {}
     private record RankFlash(int owner, Vec3 fallbackAt, int color, String letter, double born) {}
     private record LabelEntry(Component text, Vec3 at, int rgb, float alpha, float scale) {}
@@ -151,7 +151,15 @@ public final class CastFx {
         int i = winNext;
         winNext = (winNext + 1) % WIN_CALLOUTS.length;
         WIN_CALLOUTS[i] = new WorldCallout(m, Component.translatable("callout.arcaneguilds.clash_won"),
-                at.add(0, 0.55, 0), ImpactFx.now(0));
+                at.add(0, 0.55, 0), ImpactFx.now(0), 0);
+    }
+
+    static void reaction(String key, String fallback, Vec3 at, int rgb, int aged) {
+        if (!callouts) return;
+        int i = winNext;
+        winNext = (winNext + 1) % WIN_CALLOUTS.length;
+        WIN_CALLOUTS[i] = new WorldCallout(null, Component.translatableWithFallback(key, fallback),
+                at.add(0, 0.72, 0), ImpactFx.now(0) - aged, rgb);
     }
 
     /** A cast's tell began {@code aged} fx ticks ago. */
@@ -439,7 +447,8 @@ public final class CastFx {
             float a = calloutAlpha(t);
             if (a <= 0) continue;
             Vec3 p = wc.at.subtract(camera);
-            int rgb = wc.move != null ? MagicFx.tint(wc.move, Math.round(now)) : 0xFFE382;
+            int rgb = wc.move != null ? MagicFx.tint(wc.move, Math.round(now))
+                    : (wc.rgb != 0 ? wc.rgb : 0xFFE382);
             n = addLabel(n, p, look, wc.label, rgb, a, (float) (CALLOUT_BASE * 1.1 * calloutScale(t)));
         }
         int numCap = LedgerEffects.low() ? 12 : NUMBERS.length;
