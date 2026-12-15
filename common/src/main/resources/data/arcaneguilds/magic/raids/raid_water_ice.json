@@ -1,0 +1,17 @@
+{
+  "id": "arcaneguilds:raid_water_ice",
+  "title": "Water and Ice",
+  "schools": [
+    "arcaneguilds:water",
+    "arcaneguilds:ice_make"
+  ],
+  "shape": "rain",
+  "damage": 82,
+  "range": 16,
+  "radius": 4.5,
+  "cost_each": 17,
+  "tints": [
+    "#269FE6",
+    "#B6F0FF"
+  ]
+}

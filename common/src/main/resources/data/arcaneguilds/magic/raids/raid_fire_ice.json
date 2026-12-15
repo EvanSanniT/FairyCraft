@@ -1,0 +1,23 @@
+{
+  "id": "arcaneguilds:raid_fire_ice",
+  "title": "Fire and Ice",
+  "schools": [
+    [
+      "arcaneguilds:fire_dragon_slayer",
+      "arcaneguilds:fire"
+    ],
+    [
+      "arcaneguilds:ice_make",
+      "arcaneguilds:ice_devil_slayer"
+    ]
+  ],
+  "shape": "burst",
+  "damage": 81,
+  "range": 16,
+  "radius": 4.5,
+  "cost_each": 17,
+  "tints": [
+    "#FA632C",
+    "#81E4FF"
+  ]
+}
