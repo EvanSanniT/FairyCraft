@@ -95,6 +95,7 @@ public final class LoadTestMeter {
         peakEntities = Math.max(peakEntities, liveEntities);
     }
 
+    public int samples() { return sample; }
     public int casts() { return casts; }
     public int hits() { return hits; }
     public int deliveries() { return deliveries; }
@@ -105,9 +106,9 @@ public final class LoadTestMeter {
                 | Server metric | p50 ms | p95 ms | p99 ms | max ms |
                 | --- | ---: | ---: | ---: | ---: |
                 """);
-        row(out, "Minecraft tick", total);
+        row(out, "Server tick including post-tick handlers", total);
         row(out, "Casting.tick", casting);
-        row(out, "Hit resolution (included where called by Casting.tick)", hitsTime);
+        row(out, "Hit resolution (overlaps Casting.tick)", hitsTime);
         out.append(String.format(Locale.ROOT, """
 
                 | Workload | Count |

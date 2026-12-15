@@ -15,6 +15,7 @@ import com.arcaneguilds.magic.kit.KitCatalog;
 import com.arcaneguilds.magic.kit.MoveDef;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
+import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -70,7 +71,7 @@ public final class LoadTest {
             this.home = home;
             this.powerUp = powerUp;
             random = new Random(314_000L + index);
-            nextCast = WARMUP + random.nextInt(41);
+            nextCast = WARMUP + 1 + random.nextInt(41);
             nextForm = WARMUP + 160 + random.nextInt(220);
         }
     }
@@ -103,23 +104,22 @@ public final class LoadTest {
             targets.add(target);
         }
 
+        var clock = new ServerLoadClock(level.getServer(), meter, () -> countSpellEntities(level, arena, meter));
         helper.onEachTick(() -> {
             long tick = helper.getTick();
             if (tick < WARMUP) return;
             if (tick == WARMUP) {
-                meter.start();
+                clock.start();
                 ModNetwork.setEffectSinkForTest(LoadTestMeter::effect);
-            } else {
-                var server = level.getServer();
-                var tickTimes = server.getTickTimesNanos();
-                meter.sample(tickTimes[Math.floorMod(server.getTickCount() - 1, tickTimes.length)],
-                        countSpellEntities(level, arena, meter));
+                return;
             }
-            if (tick == WARMUP + TICKS) {
+            if (tick == WARMUP + TICKS + 1) {
+                clock.stop();
                 meter.stop();
                 ModNetwork.setEffectSinkForTest(null);
                 cleanup(level, mages, targets);
                 LogUtils.getLogger().info("\n===== LOAD TEST =====\n{}===== END LOAD TEST =====", meter.report());
+                helper.assertTrue(meter.samples() == TICKS, "Expected precisely 1,200 server tick samples");
                 helper.assertTrue(meter.casts() >= 300 && meter.hits() > 0 && meter.deliveries() > 0,
                         "Expected at least 300 committed casts with damage and effect traffic");
                 helper.assertTrue(meter.tickP95() < 25, "Server tick p95 must be under 25 ms");
@@ -141,12 +141,16 @@ public final class LoadTest {
         String name = "LoadMage" + index;
         var profile = new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name);
         var player = FakePlayerFactory.get(level, profile);
+        // NeoForge's shared fake connection has no channel until the fixture supplies one.
+        var connection = player.connection.getConnection();
+        if (connection.channel() == null) new EmbeddedChannel(connection);
         Vec3 home = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(x, 2, z)));
         player.moveTo(home);
         player.setNoGravity(true);
         var magic = Casting.state(player);
         magic.setProgress(100, Long.MAX_VALUE, 5);
         magic.rebind(school);
+        helper.assertTrue(magic.level() == 100 && magic.prestige() == 5, "Expected a level 100, Prestige V mage");
         magic.regen(magic.maxMana());
         ModNetwork.claim(player);
         var pool = Stream.concat(kit.starterMoves().stream(), kit.poolMoves().stream())
