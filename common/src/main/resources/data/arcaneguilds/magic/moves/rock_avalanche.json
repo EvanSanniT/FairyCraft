@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 10,
-  "cooldown_ticks": 20,
+  "cost": 11,
+  "cooldown_ticks": 30,
   "damage": 14,
   "range": 16,
   "radius": 3.0,
@@ -18,8 +18,8 @@
     "type": "arcaneguilds:burst",
     "aimed_ground": true,
     "area_radius": 3.0,
-    "pin": true,
-    "slow_ticks": 60,
+    "pin": false,
+    "slow_ticks": 40,
     "fx_height": 5.0,
     "duration_ticks": 18
   },

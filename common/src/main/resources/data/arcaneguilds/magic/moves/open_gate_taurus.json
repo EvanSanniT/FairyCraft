@@ -6,14 +6,14 @@
   "shape": "summon",
   "cast": {
     "type": "instant",
-    "windup_ticks": 7
+    "windup_ticks": 8
   },
-  "cost": 10,
+  "cost": 11,
   "cooldown_ticks": 20,
-  "damage": 12,
+  "damage": 11,
   "range": 16,
   "radius": 0,
-  "max_targets": 6,
+  "max_targets": 5,
   "behavior": {
     "type": "arcaneguilds:summon",
     "kind": "wave",

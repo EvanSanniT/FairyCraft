@@ -8,13 +8,18 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 9,
+  "cost": 8,
   "cooldown_ticks": 20,
   "damage": 10,
   "range": 24,
   "radius": 0,
   "max_targets": 1,
-  "behavior": { "type": "arcaneguilds:projectile", "speed": 2.0, "width": 0.45 },
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.45,
+    "slow_ticks": 10
+  },
   "fx": {
     "preset": "arcaneguilds:lightning_bolt",
     "seal": "lightning"

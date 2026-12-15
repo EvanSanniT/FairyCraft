@@ -8,13 +8,19 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 8,
+  "cost": 9,
   "cooldown_ticks": 20,
-  "damage": 12,
+  "damage": 11,
   "range": 24,
   "radius": 0,
   "max_targets": 1,
-  "behavior": { "type": "arcaneguilds:projectile", "speed": 2.0, "width": 0.45, "slow_ticks": 40, "slow_amp": 0 },
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.45,
+    "slow_ticks": 40,
+    "slow_amp": 0
+  },
   "fx": {
     "preset": "arcaneguilds:ice_lance",
     "seal": "ice_make"

@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 120,
+  "cost": 9,
+  "cooldown_ticks": 30,
   "damage": 0,
   "range": 0,
   "radius": 0,
@@ -21,7 +21,8 @@
     "melee_bonus": 1.25,
     "self_effects": "strength:60:0",
     "form_only": true,
-    "item": true
+    "item": true,
+    "damage_reduction": 0.35
   },
   "fx": {
     "preset": "arcaneguilds:benizakura_focus_edge",

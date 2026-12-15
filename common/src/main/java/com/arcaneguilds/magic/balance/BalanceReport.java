@@ -44,15 +44,19 @@ public final class BalanceReport {
     }
 
     public static Row row(MoveDef move, String tier, BalanceBands bands, Map<String, MoveDef> moves) {
+        return row(move, null, tier, bands, moves);
+    }
+
+    public static Row row(MoveDef move, SchoolDef school, String tier, BalanceBands bands, Map<String, MoveDef> moves) {
         String kind = PowerScore.kind(move).key();
-        return new Row(move.id(), move.school(), tier, kind, PowerScore.score(move, moves), bands.band(tier, kind));
+        return new Row(move.id(), move.school(), tier, kind, PowerScore.score(move, school, moves), bands.band(tier, kind));
     }
 
     public static List<Row> rows(KitCatalog catalog, BalanceBands bands) {
         List<Row> rows = new ArrayList<>();
         for (MoveDef move : new TreeMap<>(catalog.moves()).values()) {
             SchoolDef school = catalog.schools().get(move.school());
-            for (String tier : tiers(move, school)) rows.add(row(move, tier, bands, catalog.moves()));
+            for (String tier : tiers(move, school)) rows.add(row(move, school, tier, bands, catalog.moves()));
         }
         var tuning = com.arcaneguilds.magic.MagicKits.weapons();
         for (var kind : ArsenalEntry.Kind.values()) {
@@ -78,7 +82,7 @@ public final class BalanceReport {
             }
         }
         if (tiers.isEmpty()) {
-            tiers.add(move.behavior().flag("weapon_art", false) ? "item_epic" : PowerScore.tier(move, school, null));
+            tiers.add(move.behavior().flag("weapon_art", false) ? "weapon_art" : PowerScore.tier(move, school, null));
         }
         return tiers;
     }
@@ -86,7 +90,8 @@ public final class BalanceReport {
     public static boolean itemMove(MoveDef move, ArsenalEntry item) {
         boolean itemSpell = move.behavior().flag("item", false) && move.behavior().flag("form_only", false)
                 && item.id().equals(move.form());
-        return itemSpell || item.moves().contains(move.id()) || item.fullMoves().contains(move.id());
+        boolean partialSoul = item.isSoul() && item.form().equals(move.id());
+        return itemSpell || partialSoul || item.moves().contains(move.id()) || item.fullMoves().contains(move.id());
     }
 
     /**

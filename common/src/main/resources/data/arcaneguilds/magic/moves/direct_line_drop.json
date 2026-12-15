@@ -6,19 +6,21 @@
   "shape": "strike",
   "cast": {
     "type": "instant",
-    "windup_ticks": 5
+    "windup_ticks": 4
   },
-  "cost": 9,
+  "cost": 8,
   "cooldown_ticks": 40,
-  "damage": 6,
-  "range": 18,
+  "damage": 16,
+  "range": 24,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:blink",
     "kind": "drop",
     "lift": 4.0,
-    "width": 0.75
+    "width": 0.75,
+    "stun_ticks": 10,
+    "slow_ticks": 40
   },
   "fx": {
     "preset": "arcaneguilds:direct_line",

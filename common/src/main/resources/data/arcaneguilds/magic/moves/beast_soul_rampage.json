@@ -6,16 +6,24 @@
   "shape": "strike",
   "cast": {
     "type": "instant",
-    "windup_ticks": 8
+    "windup_ticks": 6
   },
-  "cost": 12,
+  "cost": 10,
   "cooldown_ticks": 20,
-  "damage": 20,
+  "damage": 22,
   "range": 6,
   "radius": 0,
   "max_targets": 1,
   "form": "arcaneguilds:beast_soul",
-  "behavior": { "type": "arcaneguilds:strike", "form_only": true, "kind": "giant_fist", "width": 1.1, "knockback": 1.0, "vertical_push": 0.35, "duration_ticks": 12 },
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "form_only": true,
+    "kind": "giant_fist",
+    "width": 1.1,
+    "knockback": 1.0,
+    "vertical_push": 0.35,
+    "duration_ticks": 12
+  },
   "fx": {
     "preset": "arcaneguilds:beast_soul_rampage",
     "seal": "beast",

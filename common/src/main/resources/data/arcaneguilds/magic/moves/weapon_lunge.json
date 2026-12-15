@@ -6,11 +6,11 @@
   "shape": "strike",
   "cast": {
     "type": "instant",
-    "windup_ticks": 5
+    "windup_ticks": 4
   },
   "cost": 15,
   "cooldown_ticks": 120,
-  "damage": 12,
+  "damage": 17,
   "range": 4.5,
   "radius": 0,
   "max_targets": 1,

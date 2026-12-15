@@ -1,5 +1,5 @@
 {
-  "title": "Dark Écriture: Death",
+  "title": "Dark \u00c9criture: Death",
   "school": "arcaneguilds:script_magic",
   "slot": 1,
   "role": "single_target",
@@ -8,9 +8,9 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 12,
-  "cooldown_ticks": 22,
-  "damage": 13,
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 18,
   "range": 14,
   "radius": 0,
   "max_targets": 1,

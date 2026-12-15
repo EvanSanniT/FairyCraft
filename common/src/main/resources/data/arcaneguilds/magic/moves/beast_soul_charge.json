@@ -6,16 +6,24 @@
   "shape": "lane",
   "cast": {
     "type": "instant",
-    "windup_ticks": 8
+    "windup_ticks": 10
   },
-  "cost": 12,
-  "cooldown_ticks": 20,
-  "damage": 15,
+  "cost": 13,
+  "cooldown_ticks": 24,
+  "damage": 13,
   "range": 10,
   "radius": 1.2,
-  "max_targets": 6,
+  "max_targets": 5,
   "form": "arcaneguilds:beast_soul",
-  "behavior": { "type": "arcaneguilds:dash", "form_only": true, "pierce": true, "width": 1.2, "knockback": 0.9, "launch_y": 0.3, "duration_ticks": 14 },
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "form_only": true,
+    "pierce": true,
+    "width": 1.2,
+    "knockback": 0.9,
+    "launch_y": 0.3,
+    "duration_ticks": 14
+  },
   "fx": {
     "preset": "arcaneguilds:beast_soul_charge",
     "seal": "beast",

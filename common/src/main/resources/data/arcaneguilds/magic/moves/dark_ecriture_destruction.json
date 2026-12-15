@@ -1,16 +1,16 @@
 {
-  "title": "Dark Écriture: Destruction",
+  "title": "Dark \u00c9criture: Destruction",
   "school": "arcaneguilds:script_magic",
   "slot": 2,
   "role": "aoe",
   "shape": "burst",
   "cast": {
     "type": "instant",
-    "windup_ticks": 8
+    "windup_ticks": 7
   },
-  "cost": 13,
-  "cooldown_ticks": 24,
-  "damage": 13,
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 15,
   "range": 0,
   "radius": 3.5,
   "max_targets": 6,

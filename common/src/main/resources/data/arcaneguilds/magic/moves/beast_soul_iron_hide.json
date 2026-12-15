@@ -8,14 +8,19 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 12,
-  "cooldown_ticks": 20,
+  "cost": 14,
+  "cooldown_ticks": 28,
   "damage": 0,
   "range": 0,
   "radius": 2.5,
   "max_targets": 6,
   "form": "arcaneguilds:beast_soul",
-  "behavior": { "type": "arcaneguilds:aura", "form_only": true, "plates": 5, "duration_ticks": 60 },
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "form_only": true,
+    "plates": 5,
+    "duration_ticks": 60
+  },
   "fx": {
     "preset": "arcaneguilds:beast_soul_iron_hide",
     "seal": "beast",

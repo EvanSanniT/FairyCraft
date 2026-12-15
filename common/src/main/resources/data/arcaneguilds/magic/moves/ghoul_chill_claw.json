@@ -8,9 +8,9 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 9,
+  "cost": 8,
   "cooldown_ticks": 25,
-  "damage": 11,
+  "damage": 10,
   "range": 12,
   "radius": 0,
   "max_targets": 1,

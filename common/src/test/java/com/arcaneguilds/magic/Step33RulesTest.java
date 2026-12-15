@@ -34,8 +34,8 @@ class Step33RulesTest {
         }
         for (var row : rows) {
             assertTrue(row.tier().equals("lost_starter") || row.tier().equals("lost_pool"));
-            assertEquals(bands.band(row.tier().substring(5), row.kind()), row.band());
-            assertNotNull(row.band());
+            assertNotNull(bands.band(row.key()), "Dedicated Lost Magic band missing for " + row.key());
+            assertEquals(bands.band(row.key()), row.band());
             assertTrue(row.band().contains(row.score()), () -> row.move() + " " + row.tooltip());
         }
         System.out.print(BalanceReport.csv(rows));

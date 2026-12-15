@@ -6,11 +6,11 @@
   "shape": "bolt",
   "cast": {
     "type": "instant",
-    "windup_ticks": 16
+    "windup_ticks": 8
   },
-  "cost": 11,
-  "cooldown_ticks": 20,
-  "damage": 16,
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 13,
   "range": 32,
   "radius": 0,
   "max_targets": 1,

@@ -14,7 +14,14 @@
   "range": 0,
   "radius": 4,
   "max_targets": 6,
-  "behavior": { "type": "arcaneguilds:burst", "centered_on_caster": true, "duration_ticks": 40, "pin": true, "slow_ticks": 40, "slow_amp": 1 },
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "duration_ticks": 40,
+    "pin": true,
+    "slow_ticks": 40,
+    "slow_amp": 1
+  },
   "fx": {
     "preset": "arcaneguilds:purple_net",
     "seal": "fire",

@@ -14,7 +14,12 @@
   "range": 24,
   "radius": 0,
   "max_targets": 1,
-  "behavior": { "type": "arcaneguilds:projectile", "speed": 1.8, "width": 0.8, "knockback": 0.5 },
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 1.8,
+    "width": 0.8,
+    "knockback": 0.5
+  },
   "fx": {
     "preset": "arcaneguilds:purple_rain",
     "seal": "fire",

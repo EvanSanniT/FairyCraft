@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 120,
+  "cost": 10,
+  "cooldown_ticks": 40,
   "damage": 0,
   "range": 0,
   "radius": 0,
@@ -19,7 +19,8 @@
     "type": "arcaneguilds:aura",
     "duration_ticks": 60,
     "self_effects": "speed:60:1",
-    "form_only": true
+    "form_only": true,
+    "damage_reduction": 0.41
   },
   "fx": {
     "preset": "arcaneguilds:jackal_full_desert_step",

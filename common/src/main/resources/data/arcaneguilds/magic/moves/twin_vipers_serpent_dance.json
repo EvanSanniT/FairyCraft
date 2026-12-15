@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 120,
+  "cost": 10,
+  "cooldown_ticks": 30,
   "damage": 0,
   "range": 0,
   "radius": 0,
@@ -17,11 +17,12 @@
   "form": "arcaneguilds:gun_twin_vipers",
   "behavior": {
     "type": "arcaneguilds:aura",
-    "duration_ticks": 40,
+    "duration_ticks": 60,
     "projectile_cut": 0.5,
     "self_effects": "speed:40:2",
     "form_only": true,
-    "item": true
+    "item": true,
+    "damage_reduction": 0.29
   },
   "fx": {
     "preset": "arcaneguilds:twin_vipers_serpent_dance",

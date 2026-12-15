@@ -6,14 +6,14 @@
   "shape": "lane",
   "cast": {
     "type": "instant",
-    "windup_ticks": 8
+    "windup_ticks": 10
   },
   "cost": 10,
   "cooldown_ticks": 20,
-  "damage": 12,
-  "range": 16,
+  "damage": 10,
+  "range": 14,
   "radius": 1.0,
-  "max_targets": 6,
+  "max_targets": 5,
   "behavior": {
     "type": "arcaneguilds:dash",
     "pierce": true,

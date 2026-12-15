@@ -6,7 +6,7 @@
   "shape": "armor",
   "cast": {
     "type": "instant",
-    "windup_ticks": 10
+    "windup_ticks": 8
   },
   "cost": 20,
   "cooldown_ticks": 100,

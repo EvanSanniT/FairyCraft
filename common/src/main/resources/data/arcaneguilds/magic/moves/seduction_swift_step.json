@@ -9,7 +9,7 @@
     "windup_ticks": 5
   },
   "cost": 8,
-  "cooldown_ticks": 120,
+  "cooldown_ticks": 30,
   "damage": 0,
   "range": 0,
   "radius": 0,
@@ -20,7 +20,8 @@
     "duration_ticks": 60,
     "self_effects": "speed:80:1",
     "form_only": true,
-    "item": true
+    "item": true,
+    "damage_reduction": 0.26
   },
   "fx": {
     "preset": "arcaneguilds:seduction_swift_step",

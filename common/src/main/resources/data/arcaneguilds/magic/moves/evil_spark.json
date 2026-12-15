@@ -15,7 +15,13 @@
   "radius": 0,
   "max_targets": 1,
   "form": "arcaneguilds:satan_soul",
-  "behavior": { "type": "arcaneguilds:lane", "form_only": true, "width": 0.8, "pierce": true, "slow_ticks": 40 },
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "form_only": true,
+    "width": 0.8,
+    "pierce": true,
+    "slow_ticks": 40
+  },
   "fx": {
     "preset": "arcaneguilds:evil_spark",
     "seal": "demon",

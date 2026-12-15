@@ -1,5 +1,5 @@
 {
-  "title": "Thunderbolt’s Fate",
+  "title": "Thunderbolt\u2019s Fate",
   "school": "arcaneguilds:card_magic",
   "slot": 2,
   "role": "aoe",
@@ -10,12 +10,17 @@
   },
   "cost": 10,
   "cooldown_ticks": 20,
-  "damage": 14,
+  "damage": 12,
   "range": 18,
   "radius": 1.1,
   "max_targets": 6,
   "requires_item": "arcaneguilds:cana_magic_deck",
-  "behavior": { "type": "arcaneguilds:burst", "aimed_lane_spot": true, "lock_width": 1.1, "area_radius": 2.6 },
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "aimed_lane_spot": true,
+    "lock_width": 1.1,
+    "area_radius": 2.6
+  },
   "fx": {
     "preset": "arcaneguilds:thunderbolts_fate",
     "seal": "card_magic"

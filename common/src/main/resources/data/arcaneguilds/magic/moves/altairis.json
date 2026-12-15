@@ -6,7 +6,7 @@
   "shape": "bolt",
   "cast": {
     "type": "instant",
-    "windup_ticks": 10
+    "windup_ticks": 6
   },
   "cost": 9,
   "cooldown_ticks": 20,
@@ -14,7 +14,12 @@
   "range": 24,
   "radius": 0,
   "max_targets": 1,
-  "behavior": { "type": "arcaneguilds:projectile", "speed": 2.0, "width": 0.45, "damped_motion": 0.2 },
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.45,
+    "damped_motion": 0.2
+  },
   "fx": {
     "preset": "arcaneguilds:altairis",
     "seal": "heavenly_body"
