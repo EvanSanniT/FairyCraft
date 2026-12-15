@@ -840,8 +840,28 @@ public final class Casting {
         }
         if (action.equals("exit")) {
             var g = guards.get(p);
-            if (f != null) endForm(p);
             if (g != null) endGuard(p, g);
+            var drawn = d.hasChosen() ? drawnSoul(p, d) : null;
+            if (drawn != null) {
+                if (f != null && FormSlots.isFullForm(f.move)) {
+                    // Step 3.10: V again lets go of the drawn soul's full form back to its partial bar.
+                    endForm(p);
+                    MoveDef partial = MagicKits.def(drawn.form());
+                    if (partial != null) enterDrawnSoulPartial(p, partial);
+                    ModNetwork.sync(p);
+                } else if (g == null && hold == null) {
+                    // Step 3.10: V while holding a soul enters THAT soul's full form.
+                    MoveDef full = MagicKits.def(drawn.fullForm());
+                    if (full == null) return;
+                    if (d.prestige() < FormSlots.prestigeFor(full)) {
+                        hint(p, "Full transformations open at Prestige I.");
+                        return;
+                    }
+                    startCast(p, d, full);
+                }
+                return;
+            }
+            if (f != null) endForm(p);
             // Step 2.10 (Evan, Dec 9): full transformations never take a spell slot. With no form or wall up,
             // V takes the full form equipped in the Forms tab.
             if (f == null && g == null && hold == null && d.hasChosen()) transform(p, d);
@@ -1013,7 +1033,7 @@ public final class Casting {
         // Take Over and demon alike. Casting another form swaps forms as before (FormBehavior). A full form's bar
         // is its own loadout, so everything cast from it belongs to it.
         var held = forms.get(p);
-        if (held != null && FormSlots.leavesForm(held.move, m)) endForm(p);
+        if (held != null && !isDrawnSoulPartial(p, d, held.move) && FormSlots.leavesForm(held.move, m)) endForm(p);
         int windup = isWeaponArt(p, m) ? m.windupTicks() : com.arcaneguilds.magic.progress.Stats.windupTicks(d, m);
         Vec3 eye = p.getEyePosition();
         LivingEntity target = pre.target();
@@ -1069,14 +1089,43 @@ public final class Casting {
         if (t < itemSwapReady.getOrDefault(p.getUUID(), 0L)) return;
         itemSwapReady.put(p.getUUID(), t + ITEM_SWAP_TICKS);
         pending.remove(p);
+        if (forms.get(p) != null) endForm(p);
         var previous = ItemKits.item(catalog, d, drawnItem(p));
         String next = ItemKits.next(catalog, d, drawnItem(p));
         setDrawnItem(p, next);
         var item = ItemKits.item(catalog, d, next);
         WeaponArts.swapped(p, previous, item);
+        if (item != null && !item.form().isEmpty()) {
+            MoveDef partial = catalog.move(item.form());
+            if (partial != null) enterDrawnSoulPartial(p, partial);
+        }
         p.displayClientMessage(Component.literal(item == null ? "Hands empty: your own loadout"
                 : "Drew " + item.title()), true);
         ModNetwork.sync(p);
+    }
+
+    /** Step 3.10: the drawn Take Over soul entry, or null when holding a weapon, key, card or empty hands. */
+    public static com.arcaneguilds.magic.kit.ArsenalEntry drawnSoul(ServerPlayer p, MagicData d) {
+        var item = ItemKits.item(MagicKits.active(), d, drawnItem(p));
+        return ItemKits.isSoul(item) ? item : null;
+    }
+
+    /** Step 3.10: true while {@code move} is the active partial form of the soul currently drawn with G. */
+    private static boolean isDrawnSoulPartial(ServerPlayer p, MagicData d, MoveDef move) {
+        if (move == null) return false;
+        var soul = drawnSoul(p, d);
+        return soul != null && move.id().equals(soul.form());
+    }
+
+    /** Step 3.10: puts the mage into the drawn soul's partial form immediately when swapped in with G. */
+    private static void enterDrawnSoulPartial(ServerPlayer p, MoveDef partial) {
+        var old = forms.get(p);
+        if (old != null && !old.move.id().equals(partial.id())) endForm(p);
+        forms.put(p, new Form(partial, Long.MAX_VALUE));
+        state(p).formRole = null;
+        setFormScale(p, partial.behavior().num("scale", 1.0));
+        Power.syncAttributes(p);
+        fx(p, partial, "form", p.getEyePosition(), p.getEyePosition().add(p.getLookAngle()), 24000, 1);
     }
 
     /** Draws {@code entryId} ("" puts the item away); for the swap key and tests. */
@@ -2185,17 +2234,22 @@ public final class Casting {
         if (f != null && time >= f.until) endForm(p);
         else if (f != null && f.until == Long.MAX_VALUE) {
             var d = state(p);
-            float drain = (float) f.move.behavior().num("drain_per_sec", FORM_DRAIN);
-            if (!d.drain(drain / 20f, time)) {
-                boolean full = FormSlots.isFullForm(f.move);
-                endForm(p);
-                if (full) {
-                    // Step 2.11 pick 5: riding a full form to empty leaves the mage exhausted for a moment.
-                    p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, EXHAUST_TICKS, 1));
-                    hint(p, "Out of Mana: the transformation fades and you are exhausted.");
-                } else hint(p, "Out of Mana: the transformation fades.");
-                ModNetwork.sync(p);
-            } else if (time % 10 == 0) ModNetwork.sync(p);
+            if (!isDrawnSoulPartial(p, d, f.move)) {
+                float drain = (float) f.move.behavior().num("drain_per_sec", FORM_DRAIN);
+                if (!d.drain(drain / 20f, time)) {
+                    boolean full = FormSlots.isFullForm(f.move);
+                    endForm(p);
+                    if (full) {
+                        // Step 2.11 pick 5: riding a full form to empty leaves the mage exhausted for a moment.
+                        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, EXHAUST_TICKS, 1));
+                        hint(p, "Out of Mana: the transformation fades and you are exhausted.");
+                        var soul = drawnSoul(p, d);
+                        MoveDef partial = soul == null ? null : MagicKits.def(soul.form());
+                        if (partial != null) enterDrawnSoulPartial(p, partial);
+                    } else hint(p, "Out of Mana: the transformation fades.");
+                    ModNetwork.sync(p);
+                } else if (time % 10 == 0) ModNetwork.sync(p);
+            }
         }
         var g = guards.get(p);
         if (g != null && time >= g.until) endGuard(p, g);

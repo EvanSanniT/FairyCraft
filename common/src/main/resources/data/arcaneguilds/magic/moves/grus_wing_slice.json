@@ -1,0 +1,36 @@
+{
+  "title": "Grus: Wing Slice",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 9,
+  "cooldown_ticks": 30,
+  "damage": 11,
+  "range": 18,
+  "radius": 0.8,
+  "max_targets": 3,
+  "form": "arcaneguilds:key_grus",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.8,
+    "pierce": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:grus_wing_slice",
+    "seal": "celestial_spirit",
+    "tint": "#C8E8E0"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

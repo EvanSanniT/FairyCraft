@@ -17,10 +17,12 @@
   "behavior": {
     "type": "arcaneguilds:dash",
     "width": 0.7,
-    "stop_offset": 1.3
+    "stop_offset": 1.3,
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:regulus_impact",
+    "preset": "arcaneguilds:halphas_shadow_dive",
     "seal": "demon",
     "tint": "#3A2A5A"
   },
@@ -29,5 +31,6 @@
   "source": {
     "character": "Mirajane Strauss",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_halphas"
 }

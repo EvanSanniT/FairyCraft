@@ -1,0 +1,39 @@
+{
+  "title": "Banshee: Wail",
+  "school": "arcaneguilds:demon",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 9,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 6,
+  "form": "arcaneguilds:soul_banshee",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 3.5,
+    "knockback": 0.3,
+    "vertical_push": 0.1,
+    "duration_ticks": 14,
+    "effects": "weakness:40:0",
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:banshee_wail",
+    "seal": "demon",
+    "tint": "#A8B8E0"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

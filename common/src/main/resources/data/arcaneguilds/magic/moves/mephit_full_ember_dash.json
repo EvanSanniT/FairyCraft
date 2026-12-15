@@ -1,0 +1,36 @@
+{
+  "title": "Mephit: Ember Dash",
+  "school": "arcaneguilds:demon",
+  "slot": 5,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 11,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:mephit",
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.3,
+    "burn_ticks": 30,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:mephit_full_ember_dash",
+    "seal": "demon",
+    "tint": "#D85830"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

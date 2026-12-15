@@ -581,6 +581,8 @@ public final class ModNetwork {
             }
             it.putString("title", item.title());
             it.putBoolean("item", true);
+            it.putBoolean("soul", item.isSoul());
+            if (!item.fullForm().isEmpty()) it.putString("full_form", item.fullForm());
             formLoadouts.put(item.id(), it);
         }
         loadoutTag.put("forms", formLoadouts);

@@ -20,10 +20,12 @@
     "knockback": 0.3,
     "vertical_push": 0.1,
     "duration_ticks": 14,
-    "effects": "weakness:60:0"
+    "effects": "weakness:60:0",
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:lion_brilliance",
+    "preset": "arcaneguilds:weretiger_tiger_roar",
     "seal": "beast",
     "tint": "#E8A040"
   },
@@ -32,5 +34,6 @@
   "source": {
     "character": "Elfman Strauss",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_weretiger"
 }

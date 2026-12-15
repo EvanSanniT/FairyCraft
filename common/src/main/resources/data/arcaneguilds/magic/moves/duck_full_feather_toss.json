@@ -1,0 +1,38 @@
+{
+  "title": "Duck: Feather Toss",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 4,
+  "role": "aoe",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 7,
+  "range": 16,
+  "radius": 0,
+  "max_targets": 5,
+  "form": "arcaneguilds:duck",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "count": 5,
+    "spread_rad": 0.3,
+    "speed": 2.0,
+    "width": 0.35,
+    "duration_ticks": 12,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:duck_full_feather_toss",
+    "seal": "animal_soul",
+    "tint": "#E8D860"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}

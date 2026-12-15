@@ -18,10 +18,12 @@
     "type": "arcaneguilds:dash",
     "width": 0.7,
     "stop_offset": 1.3,
-    "burn_ticks": 30
+    "burn_ticks": 30,
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:regulus_impact",
+    "preset": "arcaneguilds:imp_spark_hop",
     "seal": "demon",
     "tint": "#C04A3A"
   },
@@ -30,5 +32,6 @@
   "source": {
     "character": "",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_imp"
 }

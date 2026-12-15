@@ -17,10 +17,12 @@
   "behavior": {
     "type": "arcaneguilds:aura",
     "duration_ticks": 60,
-    "self_effects": "slow_falling:60:0"
+    "self_effects": "slow_falling:60:0",
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:storm_mail",
+    "preset": "arcaneguilds:bat_night_flap",
     "seal": "animal_soul",
     "tint": "#4A3A5A"
   },
@@ -29,5 +31,6 @@
   "source": {
     "character": "Lisanna Strauss",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_bat"
 }

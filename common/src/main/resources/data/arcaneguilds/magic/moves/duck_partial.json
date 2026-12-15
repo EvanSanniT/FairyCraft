@@ -1,0 +1,37 @@
+{
+  "title": "Animal Soul: Duck (Partial)",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 9,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:duck_partial",
+  "behavior": {
+    "type": "arcaneguilds:form",
+    "persist": true,
+    "drain_per_sec": 4.0,
+    "melee_damage": 9.0,
+    "already_hint": "Already transformed. Let the form go with V.",
+    "look": "soul_duck_partial"
+  },
+  "fx": {
+    "preset": "arcaneguilds:beast_arm",
+    "seal": "animal_soul",
+    "tint": "#E8D860"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}

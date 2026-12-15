@@ -1,0 +1,36 @@
+{
+  "title": "Wisp: Drift Veil",
+  "school": "arcaneguilds:demon",
+  "slot": 4,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 120,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 0,
+  "form": "arcaneguilds:wisp",
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "self_effects": "slow_falling:80:0",
+    "projectile_cut": 0.5,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:wisp_full_drift_veil",
+    "seal": "demon",
+    "tint": "#88C8E8"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

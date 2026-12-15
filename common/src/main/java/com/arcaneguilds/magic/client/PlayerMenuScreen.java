@@ -53,6 +53,8 @@ public final class PlayerMenuScreen extends Screen {
     private record Click(int x, int y, int w, int h, Runnable action) {}
     private boolean powerUpPage = true;
     private int powerUpScroll, powerUpRows, powerUpVisible;
+    private int formsScroll, formsMaxScroll;
+    private int chipOffset;
 
     private final List<Click> clicks = new ArrayList<>();
     private int x, y, w, h;
@@ -505,19 +507,55 @@ public final class PlayerMenuScreen extends Screen {
         String editing = editName();
         String header = editing == null ? school.title().getString() + " loadout · " + allowed + (allowed == 1 ? " slot" : " slots")
                 : (editingItem() ? "With " : "In ") + editing + " · " + allowed + (allowed == 1 ? " slot" : " slots");
-        int top2 = panel(g, x + 8, top, x + w - 8, bottom, MenuLayout.fit(header, w - 28 - chipsW, font::width));
+        int top2 = panel(g, x + 8, top, x + w - 8, bottom, MenuLayout.fit(header, w - 28 - Math.min(chipsW, w - 160), font::width));
         if (!chips.isEmpty()) {
-            int cx = x + w - 10 - chipsW;
-            for (String c : chips) {
-                int cw0 = chipLabelWidth(c);
-                boolean on = c.equals(editForm);
-                boolean hover = mx >= cx && mx < cx + cw0 && my >= top + 2 && my < top + 12;
-                g.fill(cx, top + 2, cx + cw0, top + 12, on ? accent : FRAME);
-                g.fill(cx + 1, top + 3, cx + cw0 - 1, top + 11, on ? 0xfffbe7bd : hover ? 0xffffebbc : ROW);
-                g.drawString(font, chipLabel(c), cx + 4, top + 3, INK, false);
-                final String id = c;
-                if (!on) clicks.add(new Click(cx, top + 2, cw0, 10, () -> switchLoadout(id)));
-                cx += cw0 + 2;
+            int maxChipsW = Math.max(80, w - 160);
+            if (chipsW <= maxChipsW) {
+                int cx = x + w - 10 - chipsW;
+                for (String c : chips) {
+                    int cw0 = chipLabelWidth(c);
+                    boolean on = c.equals(editForm);
+                    boolean hover = mx >= cx && mx < cx + cw0 && my >= top + 2 && my < top + 12;
+                    g.fill(cx, top + 2, cx + cw0, top + 12, on ? accent : FRAME);
+                    g.fill(cx + 1, top + 3, cx + cw0 - 1, top + 11, on ? 0xfffbe7bd : hover ? 0xffffebbc : ROW);
+                    g.drawString(font, chipLabel(c), cx + 4, top + 3, INK, false);
+                    final String id = c;
+                    if (!on) clicks.add(new Click(cx, top + 2, cw0, 10, () -> switchLoadout(id)));
+                    cx += cw0 + 2;
+                }
+            } else {
+                // Scrollable header strip when a mage collects many souls/weapons/keys.
+                chipOffset = Math.clamp(chipOffset, 0, Math.max(0, chips.size() - 1));
+                int arrowW = 12;
+                int rightEdge = x + w - 10;
+                int avail = maxChipsW - (arrowW + 2) * 2;
+                int end = chipOffset;
+                int used = 0;
+                while (end < chips.size()) {
+                    int cw0 = chipLabelWidth(chips.get(end)) + 2;
+                    if (end > chipOffset && used + cw0 > avail) break;
+                    used += cw0;
+                    end++;
+                }
+                int lx = rightEdge - (arrowW + 2) * 2 - used;
+                boolean canLeft = chipOffset > 0;
+                boolean canRight = end < chips.size();
+                drawChipArrow(g, lx, top + 2, arrowW, "<", canLeft, mx, my, () -> chipOffset = Math.max(0, chipOffset - 1));
+                int cx = lx + arrowW + 2;
+                for (int i = chipOffset; i < end; i++) {
+                    String c = chips.get(i);
+                    int cw0 = chipLabelWidth(c);
+                    boolean on = c.equals(editForm);
+                    boolean hover = mx >= cx && mx < cx + cw0 && my >= top + 2 && my < top + 12;
+                    g.fill(cx, top + 2, cx + cw0, top + 12, on ? accent : FRAME);
+                    g.fill(cx + 1, top + 3, cx + cw0 - 1, top + 11, on ? 0xfffbe7bd : hover ? 0xffffebbc : ROW);
+                    g.drawString(font, chipLabel(c), cx + 4, top + 3, INK, false);
+                    final String id = c;
+                    if (!on) clicks.add(new Click(cx, top + 2, cw0, 10, () -> switchLoadout(id)));
+                    cx += cw0 + 2;
+                }
+                drawChipArrow(g, rightEdge - arrowW, top + 2, arrowW, ">", canRight, mx, my,
+                        () -> chipOffset = Math.min(chips.size() - 1, chipOffset + 1));
             }
         }
         int left = x + 16, room = w - 32;
@@ -685,8 +723,14 @@ public final class PlayerMenuScreen extends Screen {
         // 4. One hint line: a problem, where to swap, or how many moves are left to learn.
         String problem = draftProblem();
         var def = MagicKits.active().schools().get(school.id);
-        int pool = def == null ? 0 : def.poolMoves().size();
-        int learnedPool = Math.max(0, known.size() - school.starterDefs().size());
+        int pool = def == null ? 0 : (int) def.poolMoves().stream().filter(id -> {
+            MoveDef km = MagicKits.def(id);
+            return km != null && !com.arcaneguilds.magic.LoadoutRules.isFormOnly(km);
+        }).count();
+        int learnedPool = Math.max(0, (int) known.stream().filter(id -> {
+            MoveDef km = MagicKits.def(id);
+            return km != null && !com.arcaneguilds.magic.LoadoutRules.isFormOnly(km);
+        }).count() - school.starterDefs().size());
         String hint = problem != null ? problem
                 : !swap ? "Visit a Loadout Lacrima at your guild hall to change moves. Practice works anywhere."
                 : pickedMove != null ? "Now click a slot for it."
@@ -698,6 +742,14 @@ public final class PlayerMenuScreen extends Screen {
         g.drawString(font, MenuLayout.fit(hint, room2, font::width), left, bottom - 3 - hintH + 2,
                 problem != null ? 0xffa02a2a : MUTED, false);
         return tip;
+    }
+
+    private void drawChipArrow(GuiGraphics g, int ax, int ay, int aw, String glyph, boolean enabled, int mx, int my, Runnable action) {
+        boolean hover = enabled && mx >= ax && mx < ax + aw && my >= ay && my < ay + 10;
+        g.fill(ax, ay, ax + aw, ay + 10, enabled ? FRAME : 0xffb8a07a);
+        g.fill(ax + 1, ay + 1, ax + aw - 1, ay + 9, enabled ? (hover ? 0xffffebbc : ROW) : 0xffe2cfa8);
+        g.drawString(font, glyph, ax + (aw - font.width(glyph)) / 2, ay + 1, enabled ? INK : 0xff9c8463, false);
+        if (enabled) clicks.add(new Click(ax, ay, aw, 10, action));
     }
 
     /** Step 2.9: a loadout chip's label: "Normal" or the form's name. */
@@ -748,6 +800,10 @@ public final class PlayerMenuScreen extends Screen {
             powerUpScroll = Math.clamp(powerUpScroll - (int) Math.signum(sy), 0, powerUpRows - powerUpVisible);
             return true;
         }
+        if (tab == Tab.FORMS && formsMaxScroll > 0) {
+            formsScroll = Math.clamp(formsScroll - (int) Math.signum(sy) * 18, 0, formsMaxScroll);
+            return true;
+        }
         return super.mouseScrolled(mx, my, sx, sy);
     }
 
@@ -783,19 +839,39 @@ public final class PlayerMenuScreen extends Screen {
         if (equippedId.isEmpty() && !options.isEmpty()) equippedId = options.getFirst().id();
         Component tip = null;
         var full = SchoolMenu.fullForms(school);
-        if (!options.isEmpty()) {
+        var schoolDef = catalog.schools().get(school.id);
+        var collectedSouls = new ArrayList<com.arcaneguilds.magic.kit.ArsenalEntry>();
+        var soulFullFormIds = new java.util.HashSet<String>();
+        if (schoolDef != null) {
+            for (String id : list(state().getCompound("arsenal"), "entries")) {
+                var e = schoolDef.arsenalEntry(id);
+                if (e != null && e.isSoul()) {
+                    collectedSouls.add(e);
+                    soulFullFormIds.add(e.fullForm());
+                }
+            }
+        }
+        var baseOptions = options.stream().filter(m -> !soulFullFormIds.contains(m.id())).toList();
+        int viewTop = top2;
+        int viewBottom = bottom - 4;
+        formsMaxScroll = 0;
+        cy = viewTop - formsScroll;
+        g.enableScissor(x + 10, viewTop, x + w - 10, viewBottom);
+        if (!baseOptions.isEmpty()) {
             // Step 2.10 (Evan, Dec 9): a full transformation never takes a spell slot. Equip one; V takes it.
-            g.drawString(font, MenuLayout.fit("Full transformation · equip one, V transforms, V again lets go",
-                    room, font::width), left, cy, MUTED, false);
+            if (cy + 10 > viewTop && cy < viewBottom)
+                g.drawString(font, MenuLayout.fit("Full transformation · equip one, V transforms, V again lets go",
+                        room, font::width), left, cy, MUTED, false);
             cy += 11;
-            for (var m : options) {
-                if (cy + 24 > bottom - 4) break;
+            for (var m : baseOptions) {
                 boolean on = m.id().equals(equippedId);
-                formCard(g, m, left, cy, room, on ? "Equipped" : "Equip", on, mx, my,
-                        on ? null : () -> ClientPayloads.intent("equip_form", m.id()));
+                if (cy + 24 > viewTop && cy < viewBottom) {
+                    formCard(g, m, left, cy, room, on ? "Equipped" : "Equip", on, mx, my,
+                            on ? null : () -> ClientPayloads.intent("equip_form", m.id()));
+                }
                 cy += 27;
                 // Step 2.13 (Evan's pick 5): the form's own spells, four chips; the ones still to come are marked.
-                if (cy + 12 <= bottom - 4) {
+                if (cy + 10 > viewTop && cy < viewBottom) {
                     var own = com.arcaneguilds.magic.LoadoutRules.formSpells(catalog, m);
                     int n = com.arcaneguilds.magic.LoadoutRules.FULL_FORM_SPELLS, gap = 3;
                     int chipW = (room - 8 - gap * (n - 1)) / n;
@@ -807,76 +883,160 @@ public final class PlayerMenuScreen extends Screen {
                         String label = has ? name(own.get(k)) : "Coming";
                         g.drawString(font, MenuLayout.fit(label, chipW - 6, font::width), cx0 + 3, cy + 1,
                                 has ? INK : MUTED, false);
-                        if (has && mx >= cx0 && mx < cx0 + chipW && my >= cy - 1 && my < cy + 10)
+                        if (has && my >= viewTop && my < viewBottom && mx >= cx0 && mx < cx0 + chipW && my >= cy - 1 && my < cy + 10)
                             tip = Component.literal(name(own.get(k)) + ": only casts in " + FormSlots.shortName(m));
                     }
-                    cy += 13;
                 }
-                if (on && cy + 10 <= bottom - 4) {
-                    // Its own loadout, which the spell bar swaps to while you are in it (set in Techniques).
-                    var spells = new ArrayList<String>();
-                    for (String id : list(loadoutTag().getCompound("forms").getCompound(m.id()), "active")) {
-                        MoveDef sm = MagicKits.def(id);
-                        if (sm != null) spells.add(name(sm));
+                cy += 13;
+                if (on) {
+                    if (cy + 10 > viewTop && cy < viewBottom) {
+                        var spells = new ArrayList<String>();
+                        for (String id : list(loadoutTag().getCompound("forms").getCompound(m.id()), "active")) {
+                            MoveDef sm = MagicKits.def(id);
+                            if (sm != null) spells.add(name(sm));
+                        }
+                        String line = "Its loadout: " + (spells.isEmpty() ? "your normal moves" : String.join(", ", spells))
+                                + " · change it in Techniques";
+                        g.drawString(font, MenuLayout.fit(line, room - 10, font::width), left + 8, cy - 1, INK, false);
                     }
-                    String line = "Its loadout: " + (spells.isEmpty() ? "your normal moves" : String.join(", ", spells))
-                            + " · change it in Techniques";
-                    g.drawString(font, MenuLayout.fit(line, room - 10, font::width), left + 8, cy - 1, INK, false);
                     cy += 11;
                 }
             }
-        } else if (!full.isEmpty() && cy + 10 <= bottom - 4) {
-            g.drawString(font, MenuLayout.fit("Full transformation · opens at Prestige I, then V transforms (no spell slot)",
-                    room, font::width), left, cy, MUTED, false);
+        } else if (!full.isEmpty() && collectedSouls.isEmpty()) {
+            if (cy + 10 > viewTop && cy < viewBottom)
+                g.drawString(font, MenuLayout.fit("Full transformation · opens at Prestige I, then V transforms (no spell slot)",
+                        room, font::width), left, cy, MUTED, false);
             cy += 12;
+        }
+        // Step 3.10: collected Take Over souls show both their partial (G) and full (V) spells.
+        if (!collectedSouls.isEmpty()) {
+            if (cy + 10 > viewTop && cy < viewBottom)
+                g.drawString(font, MenuLayout.fit("Collected souls · " + ClientEvents.glyph(ClientEvents.ITEM)
+                        + " draws partial, " + ClientEvents.glyph(ClientEvents.EXIT) + " enters full form",
+                        room, font::width), left, cy, MUTED, false);
+            cy += 11;
+            int prestige = Math.max(0, state().getInt("prestige"));
+            for (var soul : collectedSouls) {
+                MoveDef fullMove = catalog.move(soul.fullForm());
+                if (fullMove == null) continue;
+                boolean canEquip = options.contains(fullMove);
+                boolean on = canEquip && fullMove.id().equals(equippedId);
+                if (cy + 24 > viewTop && cy < viewBottom) {
+                    String btn = canEquip ? (on ? "Equipped" : "Equip")
+                            : "Prestige " + MageRank.prestigeRoman(FormSlots.prestigeFor(fullMove));
+                    formCard(g, fullMove, left, cy, room, btn, on, mx, my,
+                            canEquip && !on ? () -> ClientPayloads.intent("equip_form", fullMove.id()) : null);
+                }
+                cy += 27;
+                var partialSpells = com.arcaneguilds.magic.ItemKits.spells(catalog, soul);
+                if (!partialSpells.isEmpty()) {
+                    if (cy + 11 > viewTop && cy < viewBottom) {
+                        g.drawString(font, "Partial", left + 8, cy + 1, MUTED, false);
+                        int labelOff = font.width("Partial") + 14;
+                        int gap = 3, n = partialSpells.size();
+                        int chipW = Math.min(120, Math.max(40, (room - labelOff - gap * (n - 1)) / n));
+                        for (int k = 0; k < n; k++) {
+                            int cx0 = left + labelOff + k * (chipW + gap);
+                            var pm = partialSpells.get(k);
+                            g.fill(cx0, cy - 1, cx0 + chipW, cy + 10, FRAME);
+                            g.fill(cx0 + 1, cy, cx0 + chipW - 1, cy + 9, ROW);
+                            g.drawString(font, MenuLayout.fit(name(pm), chipW - 6, font::width), cx0 + 3, cy + 1, INK, false);
+                            if (my >= viewTop && my < viewBottom && mx >= cx0 && mx < cx0 + chipW && my >= cy - 1 && my < cy + 10)
+                                tip = Component.literal(name(pm) + ": casts with " + soul.title() + " drawn ("
+                                        + ClientEvents.glyph(ClientEvents.ITEM) + ")");
+                        }
+                    }
+                    cy += 12;
+                }
+                var own = com.arcaneguilds.magic.LoadoutRules.formSpells(catalog, fullMove);
+                if (cy + 11 > viewTop && cy < viewBottom) {
+                    g.drawString(font, "Full", left + 8, cy + 1, MUTED, false);
+                    int labelOff = font.width("Partial") + 14;
+                    int n = com.arcaneguilds.magic.LoadoutRules.FULL_FORM_SPELLS, gap = 3;
+                    int chipW = Math.max(30, (room - labelOff - gap * (n - 1)) / n);
+                    for (int k = 0; k < n; k++) {
+                        int cx0 = left + labelOff + k * (chipW + gap);
+                        boolean has = k < own.size();
+                        g.fill(cx0, cy - 1, cx0 + chipW, cy + 10, has ? accent : 0x30000000);
+                        g.fill(cx0 + 1, cy, cx0 + chipW - 1, cy + 9, has ? 0xfffbe7bd : 0x20ffffff);
+                        String label = has ? name(own.get(k)) : "Coming";
+                        g.drawString(font, MenuLayout.fit(label, chipW - 6, font::width), cx0 + 3, cy + 1,
+                                has ? INK : MUTED, false);
+                        if (has && my >= viewTop && my < viewBottom && mx >= cx0 && mx < cx0 + chipW && my >= cy - 1 && my < cy + 10)
+                            tip = Component.literal(name(own.get(k)) + ": casts in " + FormSlots.shortName(fullMove));
+                    }
+                }
+                cy += 13;
+                if (on) {
+                    if (cy + 10 > viewTop && cy < viewBottom) {
+                        var spells = new ArrayList<String>();
+                        for (String id : list(loadoutTag().getCompound("forms").getCompound(fullMove.id()), "active")) {
+                            MoveDef sm = MagicKits.def(id);
+                            if (sm != null) spells.add(name(sm));
+                        }
+                        String line = "Its loadout: " + (spells.isEmpty() ? "your normal moves" : String.join(", ", spells))
+                                + " · change it in Techniques";
+                        g.drawString(font, MenuLayout.fit(line, room - 10, font::width), left + 8, cy - 1, INK, false);
+                    }
+                    cy += 11;
+                }
+                if (prestige == 0) cy += 1;
+            }
         }
         // Partial forms (Iron Bull, Satan Soul) and attack forms (Cat, Penguin) are spells in your slots.
         List<MoveDef> moveForms = new ArrayList<>(held);
         moveForms.addAll(attacks);
-        if (!moveForms.isEmpty() && cy + 34 <= bottom - 4) {
-            g.drawString(font, MenuLayout.fit("Partial forms · spells, cast from your slots", room, font::width),
-                    left, cy, MUTED, false);
+        if (!moveForms.isEmpty()) {
+            if (cy + 10 > viewTop && cy < viewBottom)
+                g.drawString(font, MenuLayout.fit("Partial forms · spells, cast from your slots", room, font::width),
+                        left, cy, MUTED, false);
             cy += 11;
         }
         for (var m : moveForms) {
-            if (cy + 24 > bottom - 4) break;
-            formCard(g, m, left, cy, room, "Spell slot", false, mx, my, null);
+            if (cy + 24 > viewTop && cy < viewBottom) formCard(g, m, left, cy, room, "Spell slot", false, mx, my, null);
             cy += 27;
         }
         int prestige = Math.max(0, state().getInt("prestige"));
-        if (!full.isEmpty() && cy + 20 <= bottom - 4) {
+        if (!full.isEmpty()) {
             cy += 2;
-            g.drawString(font, MenuLayout.fit("Full transformations · unlocked by Prestige, each earned in its story quest later",
-                    room, font::width), left, cy, MUTED, false);
+            if (cy + 10 > viewTop && cy < viewBottom)
+                g.drawString(font, MenuLayout.fit("Full transformations · unlocked by Prestige, each earned in its story quest later",
+                        room, font::width), left, cy, MUTED, false);
             cy += 11;
             int cols = room >= 300 && full.size() > 3 ? 2 : 1, gap = 8;
             int colW = (room - gap * (cols - 1)) / cols;
             for (int i = 0; i < full.size(); i++) {
                 int col = i % cols, rowY = cy + (i / cols) * 12;
-                if (rowY + 10 > bottom - 3) break;
-                var f = full.get(i);
-                int fx0 = left + col * (colW + gap);
-                boolean reached = prestige >= f.prestige();
-                String req = "Prestige " + MageRank.prestigeRoman(f.prestige());
-                int chipW = font.width(req) + 6;
-                g.fill(fx0, rowY - 1, fx0 + colW, rowY + 10, reached ? 0x40dcbd84 : 0x26000000);
-                lockIcon(g, fx0 + 1, rowY, reached);
-                g.drawString(font, MenuLayout.fit(f.name(), colW - chipW - 14, font::width), fx0 + 10, rowY + 1,
-                        reached ? INK : MUTED, false);
-                g.fill(fx0 + colW - chipW, rowY - 1, fx0 + colW, rowY + 10, reached ? accent : 0xffb8a07a);
-                g.drawString(font, req, fx0 + colW - chipW + 3, rowY + 1, reached ? 0xfffff3d6 : INK, false);
+                if (rowY + 10 > viewTop && rowY < viewBottom) {
+                    var f = full.get(i);
+                    int fx0 = left + col * (colW + gap);
+                    boolean reached = prestige >= f.prestige();
+                    String req = "Prestige " + MageRank.prestigeRoman(f.prestige());
+                    int chipW = font.width(req) + 6;
+                    g.fill(fx0, rowY - 1, fx0 + colW, rowY + 10, reached ? 0x40dcbd84 : 0x26000000);
+                    lockIcon(g, fx0 + 1, rowY, reached);
+                    g.drawString(font, MenuLayout.fit(f.name(), colW - chipW - 14, font::width), fx0 + 10, rowY + 1,
+                            reached ? INK : MUTED, false);
+                    g.fill(fx0 + colW - chipW, rowY - 1, fx0 + colW, rowY + 10, reached ? accent : 0xffb8a07a);
+                    g.drawString(font, req, fx0 + colW - chipW + 3, rowY + 1, reached ? 0xfffff3d6 : INK, false);
+                }
             }
-        } else if (full.isEmpty() && options.isEmpty() && moveForms.isEmpty()) {
+            cy += ((full.size() + cols - 1) / cols) * 12;
+        } else if (full.isEmpty() && options.isEmpty() && collectedSouls.isEmpty() && moveForms.isEmpty()) {
             for (String line : MenuLayout.wrap(school.title().getString()
                     + " has no transformations. Prestige I still unlocks your aura.", room, font::width)) {
-                if (cy + 9 > bottom - 4) break;
-                g.drawString(font, line, left, cy + 2, MUTED, false);
+                if (cy + 9 > viewTop && cy < viewBottom)
+                    g.drawString(font, line, left, cy + 2, MUTED, false);
                 cy += 10;
             }
-        } else if (full.isEmpty() && cy + 9 <= bottom - 4) {
+        } else if (full.isEmpty() && collectedSouls.isEmpty() && cy + 9 > viewTop && cy < viewBottom) {
             g.drawString(font, MenuLayout.fit("No full transformation for this magic. Prestige I unlocks your aura.",
                     room, font::width), left, cy + 2, MUTED, false);
         }
+        g.disableScissor();
+        int totalH = (cy + formsScroll) - viewTop;
+        formsMaxScroll = Math.max(0, totalH - (viewBottom - viewTop));
+        formsScroll = Math.clamp(formsScroll, 0, formsMaxScroll);
         return tip;
     }
 
@@ -1008,6 +1168,15 @@ public final class PlayerMenuScreen extends Screen {
         // Step 2.7 shelf: collected entries framed in their rarity colour, empty slots up to the rank's
         // capacity, padlocks (with the rank that opens them) up to 16.
         var def = MagicKits.active().schools().get(school.id);
+        var entries = new ArrayList<com.arcaneguilds.magic.kit.ArsenalEntry>();
+        if (def != null) for (String id : ids) {
+            var e = def.arsenalEntry(id);
+            if (e != null) entries.add(e);
+        }
+        entries.sort(java.util.Comparator
+                .comparingInt((com.arcaneguilds.magic.kit.ArsenalEntry e) -> -e.rarity().ordinal())
+                .thenComparing(com.arcaneguilds.magic.kit.ArsenalEntry::kind)
+                .thenComparing(com.arcaneguilds.magic.kit.ArsenalEntry::title));
         Component tip = null;
         int max = com.arcaneguilds.magic.ArsenalRules.MAX;
         int size = compact ? 18 : 22, gap = 4;
@@ -1019,7 +1188,7 @@ public final class PlayerMenuScreen extends Screen {
             int sx = left + col * (size + gap), sy = cy + row * (size + gap);
             if (sy + size > bottom - 14) break;
             boolean hover = mx >= sx && mx < sx + size && my >= sy && my < sy + size;
-            var e = i < ids.size() && def != null ? def.arsenalEntry(ids.get(i)) : null;
+            var e = i < entries.size() ? entries.get(i) : null;
             if (e != null) {
                 g.fill(sx, sy, sx + size, sy + size, e.rarity().color);
                 g.fill(sx + 2, sy + 2, sx + size - 2, sy + size - 2, hover ? 0xffffebbc : 0xfff4e4c2);
@@ -1039,7 +1208,8 @@ public final class PlayerMenuScreen extends Screen {
                     g.drawString(font, badge, sx + size - font.width(badge) - 2, sy + size - 9, INK, false);
                     weaponLevel = " · " + Component.translatable("weapon.arcaneguilds.level", lv).getString();
                 }
-                if (hover) tip = Component.literal(e.title() + " · " + e.rarity().label + weaponLevel
+                if (hover) tip = Component.literal(e.title() + " · " + e.rarity().label
+                        + (e.kind().isEmpty() ? "" : " · " + e.kind()) + weaponLevel
                         + (e.source().isEmpty() ? "" : " · " + e.source())
                         + (spells.isEmpty() ? "" : " · Spells: " + String.join(", ",
                                 spells.stream().map(PlayerMenuScreen::name).toList())

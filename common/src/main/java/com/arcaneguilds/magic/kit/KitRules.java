@@ -168,6 +168,16 @@ public final class KitRules {
         }
         if (rainbowCount > 1)
             problems.add(school.id() + " has " + rainbowCount + " rainbow moves; at most one signature move may be rainbow");
+        if (!school.arsenalTarget().isEmpty()) {
+            var counts = new java.util.EnumMap<ArsenalEntry.Rarity, Integer>(ArsenalEntry.Rarity.class);
+            for (var e : school.arsenal()) counts.merge(e.rarity(), 1, Integer::sum);
+            for (var r : ArsenalEntry.Rarity.values()) {
+                int want = school.arsenalTarget().getOrDefault(r, 0);
+                int got = counts.getOrDefault(r, 0);
+                if (got != want)
+                    problems.add(school.id() + " arsenal needs " + want + " " + r.label + " entries, has " + got);
+            }
+        }
         return problems;
     }
 

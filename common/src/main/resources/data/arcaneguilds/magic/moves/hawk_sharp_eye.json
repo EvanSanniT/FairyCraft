@@ -1,0 +1,40 @@
+{
+  "title": "Hawk: Sharp Eye",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 10,
+  "cooldown_ticks": 25,
+  "damage": 10,
+  "range": 22,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:soul_hawk",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.2,
+    "width": 0.35,
+    "homing": true,
+    "require_target": true,
+    "max_homing_ticks": 14,
+    "per_tick_fx": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:hawk_sharp_eye",
+    "seal": "animal_soul",
+    "tint": "#8A6A4A"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}

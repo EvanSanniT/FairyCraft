@@ -1,0 +1,35 @@
+{
+  "title": "Otter: Shell Smash",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 5,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 10,
+  "range": 14,
+  "radius": 3.0,
+  "max_targets": 5,
+  "form": "arcaneguilds:otter",
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 24,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:otter_full_shell_smash",
+    "seal": "animal_soul",
+    "tint": "#8A6848"
+  },
+  "element": "water",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}

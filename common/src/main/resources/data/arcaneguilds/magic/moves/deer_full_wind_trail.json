@@ -1,0 +1,35 @@
+{
+  "title": "Deer: Wind Trail",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 5,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 9,
+  "cooldown_ticks": 30,
+  "damage": 11,
+  "range": 18,
+  "radius": 0.8,
+  "max_targets": 3,
+  "form": "arcaneguilds:deer",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.8,
+    "pierce": true,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:deer_full_wind_trail",
+    "seal": "animal_soul",
+    "tint": "#B08050"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}

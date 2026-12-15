@@ -1,0 +1,35 @@
+{
+  "title": "Hyena: Pack Lunge",
+  "school": "arcaneguilds:beast",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 11,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:hyena",
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.3,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:hyena_full_pack_lunge",
+    "seal": "beast",
+    "tint": "#A88A58"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

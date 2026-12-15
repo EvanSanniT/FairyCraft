@@ -163,6 +163,189 @@
       "rarity": "rare",
       "source": "Silver key of the Crow",
       "icon": "minecraft:iron_nugget"
+    },
+    {
+      "id": "arcaneguilds:key_lepus",
+      "title": "Lepus's Key",
+      "rarity": "common",
+      "source": "Silver key of the Hare",
+      "icon": "minecraft:iron_nugget",
+      "kind": "beast"
+    },
+    {
+      "id": "arcaneguilds:key_delphinus",
+      "title": "Delphinus's Key",
+      "rarity": "common",
+      "source": "Silver key of the Dolphin",
+      "icon": "minecraft:iron_nugget",
+      "kind": "beast"
+    },
+    {
+      "id": "arcaneguilds:key_columba",
+      "title": "Columba's Key",
+      "rarity": "common",
+      "source": "Silver key of the Dove",
+      "icon": "minecraft:iron_nugget",
+      "kind": "ward"
+    },
+    {
+      "id": "arcaneguilds:key_grus",
+      "title": "Grus's Key",
+      "rarity": "common",
+      "source": "Silver key of the Crane",
+      "icon": "minecraft:iron_nugget",
+      "kind": "beast"
+    },
+    {
+      "id": "arcaneguilds:key_lacerta",
+      "title": "Lacerta's Key",
+      "rarity": "common",
+      "source": "Silver key of the Lizard",
+      "icon": "minecraft:iron_nugget",
+      "kind": "beast"
+    },
+    {
+      "id": "arcaneguilds:key_tucana",
+      "title": "Tucana's Key",
+      "rarity": "common",
+      "source": "Silver key of the Toucan",
+      "icon": "minecraft:iron_nugget",
+      "kind": "beast"
+    },
+    {
+      "id": "arcaneguilds:key_sculptor",
+      "title": "Sculptor's Key",
+      "rarity": "common",
+      "source": "Silver key of the Sculptor",
+      "icon": "minecraft:iron_nugget",
+      "kind": "ward"
+    },
+    {
+      "id": "arcaneguilds:key_fornax",
+      "title": "Fornax's Key",
+      "rarity": "common",
+      "source": "Silver key of the Furnace",
+      "icon": "minecraft:iron_nugget",
+      "kind": "star"
+    },
+    {
+      "id": "arcaneguilds:key_sagitta",
+      "title": "Sagitta's Key",
+      "rarity": "common",
+      "source": "Silver key of the Arrow",
+      "icon": "minecraft:iron_nugget",
+      "kind": "blade"
+    },
+    {
+      "id": "arcaneguilds:key_triangulum",
+      "title": "Triangulum's Key",
+      "rarity": "common",
+      "source": "Silver key of the Triangle",
+      "icon": "minecraft:iron_nugget",
+      "kind": "star"
+    },
+    {
+      "id": "arcaneguilds:key_apus",
+      "title": "Apus's Key",
+      "rarity": "common",
+      "source": "Silver key of the Bird of Paradise",
+      "icon": "minecraft:iron_nugget",
+      "kind": "beast"
+    },
+    {
+      "id": "arcaneguilds:key_norma",
+      "title": "Norma's Key",
+      "rarity": "common",
+      "source": "Silver key of the Rule",
+      "icon": "minecraft:iron_nugget",
+      "kind": "blade"
+    },
+    {
+      "id": "arcaneguilds:key_cygnus",
+      "title": "Cygnus's Key",
+      "rarity": "uncommon",
+      "source": "Silver key of the Swan",
+      "icon": "minecraft:iron_nugget",
+      "kind": "beast"
+    },
+    {
+      "id": "arcaneguilds:key_draco",
+      "title": "Draco's Key",
+      "rarity": "uncommon",
+      "source": "Silver key of the Dragon",
+      "icon": "minecraft:iron_nugget",
+      "kind": "beast"
+    },
+    {
+      "id": "arcaneguilds:key_pegasus",
+      "title": "Pegasus's Key",
+      "rarity": "uncommon",
+      "source": "Silver key of the Winged Horse",
+      "icon": "minecraft:iron_nugget",
+      "kind": "beast"
+    },
+    {
+      "id": "arcaneguilds:key_orion",
+      "title": "Orion's Key",
+      "rarity": "uncommon",
+      "source": "Silver key of the Hunter",
+      "icon": "minecraft:iron_nugget",
+      "kind": "blade"
+    },
+    {
+      "id": "arcaneguilds:key_perseus",
+      "title": "Perseus's Key",
+      "rarity": "uncommon",
+      "source": "Silver key of the Hero",
+      "icon": "minecraft:iron_nugget",
+      "kind": "blade"
+    },
+    {
+      "id": "arcaneguilds:key_cassiopeia",
+      "title": "Cassiopeia's Key",
+      "rarity": "uncommon",
+      "source": "Silver key of the Queen",
+      "icon": "minecraft:iron_nugget",
+      "kind": "star"
+    },
+    {
+      "id": "arcaneguilds:key_andromeda",
+      "title": "Andromeda's Key",
+      "rarity": "uncommon",
+      "source": "Silver key of the Chained Maiden",
+      "icon": "minecraft:iron_nugget",
+      "kind": "ward"
+    },
+    {
+      "id": "arcaneguilds:key_phoenix",
+      "title": "Phoenix's Key",
+      "rarity": "uncommon",
+      "source": "Silver key of the Phoenix",
+      "icon": "minecraft:iron_nugget",
+      "kind": "star"
+    },
+    {
+      "id": "arcaneguilds:key_ursa_minor",
+      "title": "Ursa Minor's Key",
+      "rarity": "uncommon",
+      "source": "Silver key of the Little Bear",
+      "icon": "minecraft:iron_nugget",
+      "kind": "beast"
+    },
+    {
+      "id": "arcaneguilds:key_hydra",
+      "title": "Hydra's Key",
+      "rarity": "uncommon",
+      "source": "Silver key of the Water Snake",
+      "icon": "minecraft:iron_nugget",
+      "kind": "beast"
     }
-  ]
+  ],
+  "arsenal_target": {
+    "common": 12,
+    "uncommon": 10,
+    "rare": 8,
+    "epic": 8,
+    "legendary": 4
+  }
 }

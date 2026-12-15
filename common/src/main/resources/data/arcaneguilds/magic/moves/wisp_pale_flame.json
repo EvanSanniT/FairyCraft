@@ -1,0 +1,36 @@
+{
+  "title": "Wisp: Pale Flame",
+  "school": "arcaneguilds:demon",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 10,
+  "range": 22,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:soul_wisp",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.4,
+    "width": 0.35,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:wisp_pale_flame",
+    "seal": "demon",
+    "tint": "#88C8E8"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

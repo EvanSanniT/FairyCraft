@@ -22,11 +22,19 @@ import java.util.List;
  */
 public record SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
                         List<String> poolMoves, StatWeights statWeights, java.util.Map<String, String> grows,
-                        List<ArsenalEntry> arsenal, MagicRole role, List<String> fullForms, boolean wip, LostDef lost) {
+                        List<ArsenalEntry> arsenal, MagicRole role, List<String> fullForms, boolean wip, LostDef lost,
+                        java.util.Map<ArsenalEntry.Rarity, Integer> arsenalTarget) {
+    public SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
+                     List<String> poolMoves, StatWeights statWeights, java.util.Map<String, String> grows,
+                     List<ArsenalEntry> arsenal, MagicRole role, List<String> fullForms, boolean wip, LostDef lost) {
+        this(id, path, lostMagic, starterMoves, legacyKit, poolMoves, statWeights, grows, arsenal, role, fullForms,
+                wip, lost, java.util.Map.of());
+    }
+
     public SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
                      List<String> poolMoves, StatWeights statWeights, java.util.Map<String, String> grows,
                      List<ArsenalEntry> arsenal, MagicRole role, List<String> fullForms) {
-        this(id, path, lostMagic, starterMoves, legacyKit, poolMoves, statWeights, grows, arsenal, role, fullForms, false, null);
+        this(id, path, lostMagic, starterMoves, legacyKit, poolMoves, statWeights, grows, arsenal, role, fullForms, false, null, java.util.Map.of());
     }
 
     public SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
@@ -76,5 +84,6 @@ public record SchoolDef(String id, Path path, boolean lostMagic, List<String> st
         grows = grows == null ? java.util.Map.of() : java.util.Map.copyOf(grows);
         arsenal = arsenal == null ? List.of() : List.copyOf(arsenal);
         role = role == null ? MagicRole.NONE : role;
+        arsenalTarget = arsenalTarget == null ? java.util.Map.of() : java.util.Map.copyOf(arsenalTarget);
     }
 }

@@ -1,0 +1,36 @@
+{
+  "title": "Card Magic: Static Draw",
+  "school": "arcaneguilds:card_magic",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 10,
+  "range": 22,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:card_spark",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.4,
+    "width": 0.35,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:card_static_draw",
+    "seal": "card_magic",
+    "tint": "#F2E65A"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "character": "Cana Alberona",
+    "canon": false
+  }
+}

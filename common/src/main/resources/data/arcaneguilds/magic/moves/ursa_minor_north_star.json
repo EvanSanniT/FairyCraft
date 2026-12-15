@@ -1,0 +1,40 @@
+{
+  "title": "Ursa Minor: North Star",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 10,
+  "cooldown_ticks": 25,
+  "damage": 10,
+  "range": 22,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:key_ursa_minor",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.2,
+    "width": 0.35,
+    "homing": true,
+    "require_target": true,
+    "max_homing_ticks": 14,
+    "per_tick_fx": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:ursa_minor_north_star",
+    "seal": "celestial_spirit",
+    "tint": "#D8E8FF"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

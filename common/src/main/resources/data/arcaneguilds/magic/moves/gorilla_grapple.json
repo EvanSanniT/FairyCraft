@@ -20,10 +20,12 @@
     "interval_ticks": 15,
     "width": 0.7,
     "pin": true,
-    "reset_immunity": true
+    "reset_immunity": true,
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:card_lovers",
+    "preset": "arcaneguilds:gorilla_grapple",
     "seal": "beast",
     "tint": "#3A3A3A"
   },
@@ -32,5 +34,6 @@
   "source": {
     "character": "",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_gorilla"
 }

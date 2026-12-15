@@ -1,0 +1,35 @@
+{
+  "title": "Banshee: Shriek Wave",
+  "school": "arcaneguilds:demon",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 10,
+  "cooldown_ticks": 30,
+  "damage": 11,
+  "range": 14,
+  "radius": 1.1,
+  "max_targets": 4,
+  "form": "arcaneguilds:banshee",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 1.1,
+    "pierce": true,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:banshee_full_shriek_wave",
+    "seal": "demon",
+    "tint": "#A8B8E0"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

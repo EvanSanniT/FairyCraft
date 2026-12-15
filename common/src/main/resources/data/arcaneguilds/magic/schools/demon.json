@@ -8,50 +8,70 @@
   ],
   "pool_moves": [
     "arcaneguilds:darkness_stream",
-    "arcaneguilds:sitri_demon_flare",
-    "arcaneguilds:sitri_blaze_guard",
     "arcaneguilds:sitri_full_inferno_pillar",
     "arcaneguilds:sitri_full_hellfire_rush",
     "arcaneguilds:sitri_full_crimson_wings",
     "arcaneguilds:sitri_full_demon_lord_s_roar",
-    "arcaneguilds:halphas_shadow_dive",
-    "arcaneguilds:halphas_night_veil",
     "arcaneguilds:halphas_full_raven_storm",
     "arcaneguilds:halphas_full_eclipse_talon",
     "arcaneguilds:halphas_full_black_gale",
     "arcaneguilds:halphas_full_abyss_wing",
-    "arcaneguilds:alegria_laughing_chains",
-    "arcaneguilds:alegria_mirth_shield",
     "arcaneguilds:alegria_full_carnival",
     "arcaneguilds:alegria_full_jester_s_dance",
     "arcaneguilds:alegria_full_glee_bomb",
     "arcaneguilds:alegria_full_final_laugh",
-    "arcaneguilds:gorgon_serpent_hair",
-    "arcaneguilds:gorgon_scale_guard",
     "arcaneguilds:gorgon_full_petrify_wave",
     "arcaneguilds:gorgon_full_coil_crush",
     "arcaneguilds:gorgon_full_snake_pit",
     "arcaneguilds:gorgon_full_medusa_eye",
-    "arcaneguilds:imp_spark_hop",
     "arcaneguilds:imp_full_mischief_swarm",
     "arcaneguilds:imp_full_hex_bolt",
     "arcaneguilds:imp_full_prank_blast",
     "arcaneguilds:imp_full_pitchfork_rush",
-    "arcaneguilds:gargoyle_dive_crash",
     "arcaneguilds:gargoyle_full_rubble_storm",
     "arcaneguilds:gargoyle_full_granite_fist",
     "arcaneguilds:gargoyle_full_statue_guard",
     "arcaneguilds:gargoyle_full_spire_drop",
-    "arcaneguilds:hellhound_howl",
     "arcaneguilds:hellhound_full_flame_pack",
     "arcaneguilds:hellhound_full_ember_trail",
     "arcaneguilds:hellhound_full_cinder_maw",
     "arcaneguilds:hellhound_full_hunt",
-    "arcaneguilds:shade_fade",
     "arcaneguilds:shade_full_umbral_wave",
     "arcaneguilds:shade_full_night_hands",
     "arcaneguilds:shade_full_dusk_step",
-    "arcaneguilds:shade_full_black_mist"
+    "arcaneguilds:shade_full_black_mist",
+    "arcaneguilds:goblin_full_club_smash",
+    "arcaneguilds:goblin_full_pack_rush",
+    "arcaneguilds:goblin_full_scrap_toss",
+    "arcaneguilds:goblin_full_tough_hide",
+    "arcaneguilds:gremlin_full_wire_snap",
+    "arcaneguilds:gremlin_full_static_hop",
+    "arcaneguilds:gremlin_full_jinx_bolt",
+    "arcaneguilds:gremlin_full_scuttle",
+    "arcaneguilds:wisp_full_ghost_bolt",
+    "arcaneguilds:wisp_full_drift_veil",
+    "arcaneguilds:wisp_full_dusk_flare",
+    "arcaneguilds:wisp_full_lantern_ring",
+    "arcaneguilds:ghoul_full_crypt_swipe",
+    "arcaneguilds:ghoul_full_bone_toss",
+    "arcaneguilds:ghoul_full_dread_gaze",
+    "arcaneguilds:ghoul_full_grave_guard",
+    "arcaneguilds:kobold_full_pick_strike",
+    "arcaneguilds:kobold_full_ember_breath",
+    "arcaneguilds:kobold_full_mine_blast",
+    "arcaneguilds:kobold_full_stone_pelt",
+    "arcaneguilds:banshee_full_shriek_wave",
+    "arcaneguilds:banshee_full_pale_bind",
+    "arcaneguilds:banshee_full_mourning_rain",
+    "arcaneguilds:banshee_full_spirit_veil",
+    "arcaneguilds:mephit_full_smoke_burst",
+    "arcaneguilds:mephit_full_soot_volley",
+    "arcaneguilds:mephit_full_ember_dash",
+    "arcaneguilds:mephit_full_brimstone_guard",
+    "arcaneguilds:sprite_full_thorn_volley",
+    "arcaneguilds:sprite_full_gloom_lock",
+    "arcaneguilds:sprite_full_night_swirl",
+    "arcaneguilds:sprite_full_shadow_ward"
   ],
   "full_forms": [
     "arcaneguilds:satan_soul_full"
@@ -76,10 +96,7 @@
       "source": "A soul from the series",
       "icon": "minecraft:soul_lantern",
       "form": "arcaneguilds:sitri_partial",
-      "moves": [
-        "arcaneguilds:sitri_demon_flare",
-        "arcaneguilds:sitri_blaze_guard"
-      ],
+      "moves": [],
       "full_form": "arcaneguilds:sitri_full",
       "full_moves": [
         "arcaneguilds:sitri_full_inferno_pillar",
@@ -96,10 +113,7 @@
       "source": "A soul from the series",
       "icon": "minecraft:soul_lantern",
       "form": "arcaneguilds:halphas_partial",
-      "moves": [
-        "arcaneguilds:halphas_shadow_dive",
-        "arcaneguilds:halphas_night_veil"
-      ],
+      "moves": [],
       "full_form": "arcaneguilds:halphas_full",
       "full_moves": [
         "arcaneguilds:halphas_full_raven_storm",
@@ -116,10 +130,7 @@
       "source": "A soul from the series",
       "icon": "minecraft:soul_lantern",
       "form": "arcaneguilds:alegria_partial",
-      "moves": [
-        "arcaneguilds:alegria_laughing_chains",
-        "arcaneguilds:alegria_mirth_shield"
-      ],
+      "moves": [],
       "full_form": "arcaneguilds:alegria_full",
       "full_moves": [
         "arcaneguilds:alegria_full_carnival",
@@ -136,10 +147,7 @@
       "source": "A soul taken from a defeated monster",
       "icon": "minecraft:soul_lantern",
       "form": "arcaneguilds:gorgon_partial",
-      "moves": [
-        "arcaneguilds:gorgon_serpent_hair",
-        "arcaneguilds:gorgon_scale_guard"
-      ],
+      "moves": [],
       "full_form": "arcaneguilds:gorgon_full",
       "full_moves": [
         "arcaneguilds:gorgon_full_petrify_wave",
@@ -156,9 +164,7 @@
       "source": "A soul taken from a defeated monster",
       "icon": "minecraft:soul_lantern",
       "form": "arcaneguilds:imp_partial",
-      "moves": [
-        "arcaneguilds:imp_spark_hop"
-      ],
+      "moves": [],
       "full_form": "arcaneguilds:imp_full",
       "full_moves": [
         "arcaneguilds:imp_full_mischief_swarm",
@@ -175,9 +181,7 @@
       "source": "A soul taken from a defeated monster",
       "icon": "minecraft:soul_lantern",
       "form": "arcaneguilds:gargoyle_partial",
-      "moves": [
-        "arcaneguilds:gargoyle_dive_crash"
-      ],
+      "moves": [],
       "full_form": "arcaneguilds:gargoyle_full",
       "full_moves": [
         "arcaneguilds:gargoyle_full_rubble_storm",
@@ -194,9 +198,7 @@
       "source": "A soul taken from a defeated monster",
       "icon": "minecraft:soul_lantern",
       "form": "arcaneguilds:hellhound_partial",
-      "moves": [
-        "arcaneguilds:hellhound_howl"
-      ],
+      "moves": [],
       "full_form": "arcaneguilds:hellhound_full",
       "full_moves": [
         "arcaneguilds:hellhound_full_flame_pack",
@@ -213,9 +215,7 @@
       "source": "A soul taken from a defeated monster",
       "icon": "minecraft:soul_lantern",
       "form": "arcaneguilds:shade_partial",
-      "moves": [
-        "arcaneguilds:shade_fade"
-      ],
+      "moves": [],
       "full_form": "arcaneguilds:shade_full",
       "full_moves": [
         "arcaneguilds:shade_full_umbral_wave",
@@ -224,6 +224,157 @@
         "arcaneguilds:shade_full_black_mist"
       ],
       "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_goblin",
+      "title": "Goblin Soul",
+      "rarity": "common",
+      "kind": "fiend",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:goblin_partial",
+      "moves": [],
+      "full_form": "arcaneguilds:goblin_full",
+      "full_moves": [
+        "arcaneguilds:goblin_full_club_smash",
+        "arcaneguilds:goblin_full_pack_rush",
+        "arcaneguilds:goblin_full_scrap_toss",
+        "arcaneguilds:goblin_full_tough_hide"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_gremlin",
+      "title": "Gremlin Soul",
+      "rarity": "common",
+      "kind": "fiend",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:gremlin_partial",
+      "moves": [],
+      "full_form": "arcaneguilds:gremlin_full",
+      "full_moves": [
+        "arcaneguilds:gremlin_full_wire_snap",
+        "arcaneguilds:gremlin_full_static_hop",
+        "arcaneguilds:gremlin_full_jinx_bolt",
+        "arcaneguilds:gremlin_full_scuttle"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_wisp",
+      "title": "Wisp Soul",
+      "rarity": "common",
+      "kind": "shadow",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:wisp_partial",
+      "moves": [],
+      "full_form": "arcaneguilds:wisp_full",
+      "full_moves": [
+        "arcaneguilds:wisp_full_ghost_bolt",
+        "arcaneguilds:wisp_full_drift_veil",
+        "arcaneguilds:wisp_full_dusk_flare",
+        "arcaneguilds:wisp_full_lantern_ring"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_ghoul",
+      "title": "Ghoul Soul",
+      "rarity": "common",
+      "kind": "wraith",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:ghoul_partial",
+      "moves": [],
+      "full_form": "arcaneguilds:ghoul_full",
+      "full_moves": [
+        "arcaneguilds:ghoul_full_crypt_swipe",
+        "arcaneguilds:ghoul_full_bone_toss",
+        "arcaneguilds:ghoul_full_dread_gaze",
+        "arcaneguilds:ghoul_full_grave_guard"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_kobold",
+      "title": "Kobold Soul",
+      "rarity": "uncommon",
+      "kind": "fiend",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:kobold_partial",
+      "moves": [],
+      "full_form": "arcaneguilds:kobold_full",
+      "full_moves": [
+        "arcaneguilds:kobold_full_pick_strike",
+        "arcaneguilds:kobold_full_ember_breath",
+        "arcaneguilds:kobold_full_mine_blast",
+        "arcaneguilds:kobold_full_stone_pelt"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_banshee",
+      "title": "Banshee Soul",
+      "rarity": "uncommon",
+      "kind": "wraith",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:banshee_partial",
+      "moves": [],
+      "full_form": "arcaneguilds:banshee_full",
+      "full_moves": [
+        "arcaneguilds:banshee_full_shriek_wave",
+        "arcaneguilds:banshee_full_pale_bind",
+        "arcaneguilds:banshee_full_mourning_rain",
+        "arcaneguilds:banshee_full_spirit_veil"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_mephit",
+      "title": "Mephit Soul",
+      "rarity": "uncommon",
+      "kind": "ember",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:mephit_partial",
+      "moves": [],
+      "full_form": "arcaneguilds:mephit_full",
+      "full_moves": [
+        "arcaneguilds:mephit_full_smoke_burst",
+        "arcaneguilds:mephit_full_soot_volley",
+        "arcaneguilds:mephit_full_ember_dash",
+        "arcaneguilds:mephit_full_brimstone_guard"
+      ],
+      "source_mob": ""
+    },
+    {
+      "id": "arcaneguilds:soul_sprite",
+      "title": "Dark Sprite Soul",
+      "rarity": "uncommon",
+      "kind": "shadow",
+      "source": "A soul taken from a defeated monster",
+      "icon": "minecraft:soul_lantern",
+      "form": "arcaneguilds:sprite_partial",
+      "moves": [],
+      "full_form": "arcaneguilds:sprite_full",
+      "full_moves": [
+        "arcaneguilds:sprite_full_thorn_volley",
+        "arcaneguilds:sprite_full_gloom_lock",
+        "arcaneguilds:sprite_full_night_swirl",
+        "arcaneguilds:sprite_full_shadow_ward"
+      ],
+      "source_mob": ""
     }
-  ]
+  ],
+  "arsenal_target": {
+    "common": 4,
+    "uncommon": 4,
+    "rare": 4,
+    "epic": 3,
+    "legendary": 1
+  }
 }

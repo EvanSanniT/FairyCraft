@@ -1,0 +1,36 @@
+{
+  "title": "Ursa Minor: Cub Charge",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 11,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:key_ursa_minor",
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.3,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:ursa_minor_cub_charge",
+    "seal": "celestial_spirit",
+    "tint": "#C0D8F0"
+  },
+  "element": "celestial",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

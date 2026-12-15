@@ -18,10 +18,12 @@
     "type": "arcaneguilds:delayed_burst",
     "delay_ticks": 12,
     "duration_ticks": 24,
-    "effects": "blindness:40:0"
+    "effects": "blindness:40:0",
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:wool_bomb",
+    "preset": "arcaneguilds:halphas_night_veil",
     "seal": "demon",
     "tint": "#3A2A5A"
   },
@@ -30,5 +32,6 @@
   "source": {
     "character": "Mirajane Strauss",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_halphas"
 }

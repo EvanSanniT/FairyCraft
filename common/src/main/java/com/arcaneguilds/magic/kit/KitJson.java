@@ -87,7 +87,18 @@ public final class KitJson {
                 arsenal(o.get("arsenal")),
                 MagicRole.of(text(o, "role", null)),
                 strings(o.get("full_forms")), o.has("wip") && o.get("wip").getAsBoolean(),
-                o.has("lost") ? lost(o.getAsJsonObject("lost")) : null);
+                o.has("lost") ? lost(o.getAsJsonObject("lost")) : null,
+                arsenalTarget(o.get("arsenal_target")));
+    }
+
+    private static java.util.Map<ArsenalEntry.Rarity, Integer> arsenalTarget(JsonElement e) {
+        var out = new java.util.EnumMap<ArsenalEntry.Rarity, Integer>(ArsenalEntry.Rarity.class);
+        if (e == null || e.isJsonNull()) return java.util.Map.of();
+        if (!e.isJsonObject()) throw new IllegalArgumentException("arsenal_target must be an object");
+        for (var en : e.getAsJsonObject().entrySet()) {
+            out.put(ArsenalEntry.Rarity.parse(en.getKey()), en.getValue().getAsInt());
+        }
+        return out;
     }
 
     private static LostDef lost(JsonObject o) {
@@ -117,7 +128,8 @@ public final class KitJson {
             out.add(new ArsenalEntry(text(o, "id", null), text(o, "title", null),
                     ArsenalEntry.Rarity.parse(text(o, "rarity", "common")), text(o, "source", ""),
                     text(o, "form", ""), strings(o.get("moves")), text(o, "full_form", ""),
-                    strings(o.get("full_moves")), text(o, "source_mob", ""), text(o, "icon", ""), weapon));
+                    strings(o.get("full_moves")), text(o, "source_mob", ""), text(o, "icon", ""), weapon,
+                    text(o, "kind", "")));
         }
         return out;
     }

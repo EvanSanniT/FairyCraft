@@ -1,0 +1,36 @@
+{
+  "title": "Otter: Pebble Toss",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 10,
+  "range": 22,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:soul_otter",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.4,
+    "width": 0.35,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:otter_pebble_toss",
+    "seal": "animal_soul",
+    "tint": "#8A6848"
+  },
+  "element": "water",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}

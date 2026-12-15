@@ -1,0 +1,38 @@
+{
+  "title": "Static Burst",
+  "school": "arcaneguilds:guns_magic",
+  "slot": 4,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 9,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 6,
+  "form": "arcaneguilds:gun_spark_revolver",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 3.5,
+    "knockback": 0.3,
+    "vertical_push": 0.1,
+    "duration_ticks": 14,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:spark_revolver_static_burst",
+    "seal": "guns_magic",
+    "tint": "#FFF088"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

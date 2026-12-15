@@ -1,0 +1,34 @@
+{
+  "title": "Crab: Shell Ward",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 4,
+  "role": "defensive",
+  "shape": "shield",
+  "cast": {
+    "type": "charge",
+    "windup_ticks": 16
+  },
+  "cost": 9,
+  "cooldown_ticks": 60,
+  "damage": 0,
+  "range": 0,
+  "radius": 1.6,
+  "max_targets": 1,
+  "form": "arcaneguilds:crab",
+  "behavior": {
+    "type": "arcaneguilds:shield",
+    "hits": 1,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:crab_full_shell_ward",
+    "seal": "animal_soul",
+    "tint": "#D85840"
+  },
+  "element": "water",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}

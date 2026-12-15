@@ -1,0 +1,36 @@
+{
+  "title": "Dark Sprite: Needle",
+  "school": "arcaneguilds:demon",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 10,
+  "range": 20,
+  "radius": 0.45,
+  "max_targets": 2,
+  "form": "arcaneguilds:soul_sprite",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.45,
+    "pierce": true,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:sprite_needle",
+    "seal": "demon",
+    "tint": "#7A4898"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

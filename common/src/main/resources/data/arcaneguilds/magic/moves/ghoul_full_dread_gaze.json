@@ -1,0 +1,38 @@
+{
+  "title": "Ghoul: Dread Gaze",
+  "school": "arcaneguilds:demon",
+  "slot": 5,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 8,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 6,
+  "form": "arcaneguilds:ghoul",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 3.5,
+    "knockback": 0.3,
+    "vertical_push": 0.1,
+    "duration_ticks": 14,
+    "effects": "weakness:40:0",
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:ghoul_full_dread_gaze",
+    "seal": "demon",
+    "tint": "#788878"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

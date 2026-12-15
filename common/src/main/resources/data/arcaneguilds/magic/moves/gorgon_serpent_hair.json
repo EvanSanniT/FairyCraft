@@ -21,10 +21,12 @@
     "speed": 2.0,
     "width": 0.35,
     "duration_ticks": 12,
-    "effects": "poison:40:0"
+    "effects": "poison:40:0",
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:card_storm",
+    "preset": "arcaneguilds:gorgon_serpent_hair",
     "seal": "demon",
     "tint": "#6A8A4A"
   },
@@ -33,5 +35,6 @@
   "source": {
     "character": "",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_gorgon"
 }

@@ -1,0 +1,34 @@
+{
+  "title": "Deer: Calm Coat",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 6,
+  "role": "defensive",
+  "shape": "shield",
+  "cast": {
+    "type": "charge",
+    "windup_ticks": 16
+  },
+  "cost": 9,
+  "cooldown_ticks": 60,
+  "damage": 0,
+  "range": 0,
+  "radius": 1.6,
+  "max_targets": 1,
+  "form": "arcaneguilds:deer",
+  "behavior": {
+    "type": "arcaneguilds:shield",
+    "hits": 1,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:deer_full_calm_coat",
+    "seal": "animal_soul",
+    "tint": "#B08050"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lisanna Strauss",
+    "canon": false
+  }
+}

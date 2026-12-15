@@ -1,0 +1,35 @@
+{
+  "title": "Hyena: Bone Crunch",
+  "school": "arcaneguilds:beast",
+  "slot": 5,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 9,
+  "cooldown_ticks": 30,
+  "damage": 11,
+  "range": 18,
+  "radius": 0.8,
+  "max_targets": 3,
+  "form": "arcaneguilds:hyena",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.8,
+    "pierce": true,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:hyena_full_bone_crunch",
+    "seal": "beast",
+    "tint": "#A88A58"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

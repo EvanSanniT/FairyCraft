@@ -1,0 +1,35 @@
+{
+  "title": "Kobold: Stone Pelt",
+  "school": "arcaneguilds:demon",
+  "slot": 6,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 120,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 0,
+  "form": "arcaneguilds:kobold",
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "damage_reduction": 0.3,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:kobold_full_stone_pelt",
+    "seal": "demon",
+    "tint": "#B06A4A"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

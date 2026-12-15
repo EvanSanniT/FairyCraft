@@ -17,10 +17,12 @@
   "behavior": {
     "type": "arcaneguilds:aura",
     "duration_ticks": 60,
-    "projectile_cut": 0.5
+    "projectile_cut": 0.5,
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:storm_mail",
+    "preset": "arcaneguilds:griffin_sky_guard",
     "seal": "animal_soul",
     "tint": "#E8C060"
   },
@@ -29,5 +31,6 @@
   "source": {
     "character": "Lisanna Strauss",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_griffin"
 }

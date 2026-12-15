@@ -167,6 +167,169 @@
         "art": "arcaneguilds:weapon_dash_slash",
         "signature": "arcaneguilds:armadura_fairy_blade_rain"
       }
+    },
+    {
+      "id": "arcaneguilds:armor_heart_kreuz",
+      "title": "Heart Kreuz Armor",
+      "rarity": "common",
+      "source": "Erza's everyday steel-plate armour",
+      "icon": "minecraft:iron_chestplate",
+      "kind": "sword",
+      "weapon": {
+        "kind": "sword",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:armor_piercing",
+      "title": "Piercing Armor",
+      "rarity": "common",
+      "source": "Erza's jousting knight armour",
+      "icon": "minecraft:iron_chestplate",
+      "kind": "spear",
+      "weapon": {
+        "kind": "spear",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:armor_rabbit",
+      "title": "Rabbit Armor",
+      "rarity": "common",
+      "source": "Erza's agile rabbit-themed armour",
+      "icon": "minecraft:leather_chestplate",
+      "kind": "sword",
+      "weapon": {
+        "kind": "sword",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:weapon_knight_halberd",
+      "title": "Knight's Halberd",
+      "rarity": "common",
+      "source": "A sturdy poleaxe from Erza's Requip stock",
+      "icon": "minecraft:iron_axe",
+      "kind": "axe",
+      "weapon": {
+        "kind": "axe",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:weapon_iron_crusher",
+      "title": "Iron Crusher",
+      "rarity": "common",
+      "source": "A heavy Requip warhammer for breaking guards",
+      "icon": "minecraft:iron_pickaxe",
+      "kind": "hammer",
+      "weapon": {
+        "kind": "hammer",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:weapon_tempered_pike",
+      "title": "Tempered Pike",
+      "rarity": "common",
+      "source": "A balanced Requip pike for long-reach thrusts",
+      "icon": "minecraft:iron_sword",
+      "kind": "spear",
+      "weapon": {
+        "kind": "spear",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:armor_giants",
+      "title": "Giant's Armor",
+      "rarity": "uncommon",
+      "source": "Erza's golden throwing armour",
+      "icon": "minecraft:golden_chestplate",
+      "kind": "spear",
+      "weapon": {
+        "kind": "spear",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:armor_wind_god",
+      "title": "Wind God's Armor",
+      "rarity": "uncommon",
+      "source": "Erza's feathered wind armour",
+      "icon": "minecraft:chainmail_chestplate",
+      "kind": "axe",
+      "weapon": {
+        "kind": "axe",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:armor_robe_of_yuen",
+      "title": "Robe of Yūen",
+      "rarity": "uncommon",
+      "source": "Erza's elastic kimono and katanas",
+      "icon": "minecraft:leather_chestplate",
+      "kind": "sword",
+      "weapon": {
+        "kind": "sword",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:armor_thousand_arms",
+      "title": "Thousand Arms Armor",
+      "rarity": "uncommon",
+      "source": "Erza's multi-armed combat armour",
+      "icon": "minecraft:golden_chestplate",
+      "kind": "hammer",
+      "weapon": {
+        "kind": "hammer",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:blade_benizakura",
+      "title": "Demon Blade Benizakura",
+      "rarity": "uncommon",
+      "source": "Erza's armorless crimson katana",
+      "icon": "minecraft:netherite_sword",
+      "kind": "sword",
+      "weapon": {
+        "kind": "sword",
+        "art": "",
+        "signature": ""
+      }
+    },
+    {
+      "id": "arcaneguilds:armor_seduction",
+      "title": "Seduction Armor",
+      "rarity": "uncommon",
+      "source": "Erza's flashy, light armour built for speed and distraction",
+      "icon": "minecraft:leather_chestplate",
+      "kind": "sword",
+      "weapon": {
+        "kind": "sword",
+        "art": "",
+        "signature": ""
+      }
     }
-  ]
+  ],
+  "arsenal_target": {
+    "common": 6,
+    "uncommon": 6,
+    "rare": 6,
+    "epic": 4,
+    "legendary": 2
+  }
 }

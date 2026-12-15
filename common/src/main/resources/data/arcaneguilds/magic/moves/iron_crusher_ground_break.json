@@ -1,0 +1,36 @@
+{
+  "title": "Iron Crusher: Ground Break",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 10,
+  "range": 14,
+  "radius": 3.0,
+  "max_targets": 5,
+  "form": "arcaneguilds:weapon_iron_crusher",
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 24,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:iron_crusher_ground_break",
+    "seal": "sword_magic",
+    "tint": "#9AA2B0"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": false
+  }
+}

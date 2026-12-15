@@ -9,10 +9,16 @@ import java.util.Locale;
  * magic's own step (2.8 keys and armours); 2.7 builds the shelf, rarity and capacity.
  */
 public record ArsenalEntry(String id, String title, Rarity rarity, String source, String form, List<String> moves,
-                           String fullForm, List<String> fullMoves, String sourceMob, String icon, Weapon weapon) {
+                           String fullForm, List<String> fullMoves, String sourceMob, String icon, Weapon weapon,
+                           String kind) {
+    public ArsenalEntry(String id, String title, Rarity rarity, String source, String form, List<String> moves,
+                        String fullForm, List<String> fullMoves, String sourceMob, String icon, Weapon weapon) {
+        this(id, title, rarity, source, form, moves, fullForm, fullMoves, sourceMob, icon, weapon, "");
+    }
+
     public ArsenalEntry(String id, String title, Rarity rarity, String source, String form, List<String> moves,
                         String fullForm, List<String> fullMoves, String sourceMob, String icon) {
-        this(id, title, rarity, source, form, moves, fullForm, fullMoves, sourceMob, icon, null);
+        this(id, title, rarity, source, form, moves, fullForm, fullMoves, sourceMob, icon, null, "");
     }
 
     public enum Kind {
@@ -46,6 +52,11 @@ public record ArsenalEntry(String id, String title, Rarity rarity, String source
     /** Step 2.9: true when owning this entry teaches moves or a form (a Take Over soul, a card, a weapon). */
     public boolean teaches() {
         return !form.isEmpty() || !moves.isEmpty() || !fullForm.isEmpty() || !fullMoves.isEmpty();
+    }
+
+    /** Step 3.10: true when this Arsenal entry is a Take Over soul with partial and full forms. */
+    public boolean isSoul() {
+        return !fullForm.isEmpty();
     }
 
     public enum Rarity {
@@ -83,5 +94,8 @@ public record ArsenalEntry(String id, String title, Rarity rarity, String source
         sourceMob = sourceMob == null ? "" : sourceMob;
         // Step 2.14 (Evan's pick 3): "icon" is an item id drawn on the Arsenal shelf in place of initials.
         icon = icon == null ? "" : icon;
+        // Step 3.10: sorting/display kind (Requip/Guns reuse weapon.kind, Cards by suit, keys/souls by family).
+        kind = (kind == null || kind.isBlank()) ? (weapon != null ? weapon.kind().id() : "")
+                : kind.trim().toLowerCase(Locale.ROOT);
     }
 }

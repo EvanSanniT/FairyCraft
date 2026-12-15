@@ -17,10 +17,12 @@
   "behavior": {
     "type": "arcaneguilds:aura",
     "duration_ticks": 60,
-    "self_effects": "strength:80:0,speed:80:0"
+    "self_effects": "strength:80:0,speed:80:0",
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:storm_mail",
+    "preset": "arcaneguilds:forest_vulcan_rage",
     "seal": "beast",
     "tint": "#6A9A4A"
   },
@@ -29,5 +31,6 @@
   "source": {
     "character": "",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_forest_vulcan"
 }

@@ -1,0 +1,35 @@
+{
+  "title": "Sand Beast: Sand Pillar",
+  "school": "arcaneguilds:beast",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 9,
+  "cooldown_ticks": 30,
+  "damage": 11,
+  "range": 18,
+  "radius": 0.8,
+  "max_targets": 3,
+  "form": "arcaneguilds:sand_beast",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.8,
+    "pierce": true,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:sand_beast_full_sand_pillar",
+    "seal": "beast",
+    "tint": "#D8B878"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "character": "Elfman Strauss",
+    "canon": false
+  }
+}

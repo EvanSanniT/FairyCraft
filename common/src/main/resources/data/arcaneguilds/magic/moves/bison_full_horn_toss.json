@@ -1,0 +1,36 @@
+{
+  "title": "Bison: Horn Toss",
+  "school": "arcaneguilds:beast",
+  "slot": 5,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 25,
+  "damage": 11,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:bison",
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.3,
+    "vertical_push": 0.4,
+    "form_only": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:bison_full_horn_toss",
+    "seal": "beast",
+    "tint": "#5A4230"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "",
+    "canon": false
+  }
+}

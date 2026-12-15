@@ -20,10 +20,12 @@
     "knockback": 0.3,
     "vertical_push": 0.1,
     "duration_ticks": 14,
-    "burn_ticks": 60
+    "burn_ticks": 60,
+    "form_only": true,
+    "item": true
   },
   "fx": {
-    "preset": "arcaneguilds:lion_brilliance",
+    "preset": "arcaneguilds:sitri_demon_flare",
     "seal": "demon",
     "tint": "#E0502A"
   },
@@ -32,5 +34,6 @@
   "source": {
     "character": "Mirajane Strauss",
     "canon": false
-  }
+  },
+  "form": "arcaneguilds:soul_sitri"
 }

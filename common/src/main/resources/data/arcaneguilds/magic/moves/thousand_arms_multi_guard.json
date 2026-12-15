@@ -1,0 +1,35 @@
+{
+  "title": "Thousand Arms: Multi-Guard",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 4,
+  "role": "defensive",
+  "shape": "shield",
+  "cast": {
+    "type": "charge",
+    "windup_ticks": 16
+  },
+  "cost": 9,
+  "cooldown_ticks": 60,
+  "damage": 0,
+  "range": 0,
+  "radius": 1.6,
+  "max_targets": 1,
+  "form": "arcaneguilds:armor_thousand_arms",
+  "behavior": {
+    "type": "arcaneguilds:shield",
+    "hits": 1,
+    "form_only": true,
+    "item": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:thousand_arms_multi_guard",
+    "seal": "sword_magic",
+    "tint": "#E0B078"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": false
+  }
+}

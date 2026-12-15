@@ -23,8 +23,11 @@ public final class SoulShapes {
 
     /** Every soul this class draws, in bench order: Demon, Beast, then Animal Soul. */
     public static final String[] SLUGS = {"sitri", "halphas", "alegria", "gorgon", "imp", "gargoyle", "hellhound",
-            "shade", "weretiger", "vulcan", "forest_vulcan", "wyvern", "boar", "wolf", "gorilla", "rhino", "griffin",
-            "fox", "owl", "dolphin", "squirrel", "frog", "bat", "turtle"};
+            "shade", "goblin", "gremlin", "wisp", "ghoul", "kobold", "banshee", "mephit", "sprite",
+            "weretiger", "vulcan", "forest_vulcan", "wyvern", "boar", "wolf", "gorilla", "rhino",
+            "badger", "hyena", "goat", "jackal", "sand_beast", "lynx", "bison", "croc",
+            "griffin", "fox", "owl", "dolphin", "squirrel", "frog", "bat", "turtle",
+            "fish", "pig", "crab", "duck", "snake", "hawk", "otter", "deer"};
 
     public static boolean is(String preset) {
         return preset != null && preset.startsWith(PREFIX);
@@ -825,6 +828,225 @@ public final class SoulShapes {
                 }
                 eyes(out, fr, limbs, 0x80FFD0, .05, .026);
             }
+            // ---- Step 3.10 Demon heads ----
+            case "goblin" -> {
+                for (int side = -1; side <= 1; side += 2) {
+                    ear(out, fr, limbs, -side * 4, -4.6, 0, -side * 9.8, -5.8, 1.4, .09, SKIN, 0x6A9A4A, 0x9AC87A,
+                            0x4A7A3A, light);
+                    hspan(out, fr, limbs, SPIKE, -side * 1.8, -7.8, -2, -side * 2.2, -10.2, -2.5, .04, .04, BONE,
+                            0xD8D0B0, light);
+                }
+                eyes(out, fr, limbs, 0xE8D030, .05, .025);
+            }
+            case "gremlin" -> {
+                for (int side = -1; side <= 1; side += 2) {
+                    ear(out, fr, limbs, -side * 4, -5, 0, -side * 9.2, -8, 1, .11, SKIN, 0x5878A8, 0x88A8D8,
+                            0x385888, light);
+                    hrod(out, fr, limbs, -side * 1.6, -8, -1, -side * 2.6, -11.4, -2, .025, .008, IRON, 0x70E8FF,
+                            light);
+                    hglow(out, fr, limbs, -side * 2.6, -11.4, -2, .035, 0x70E8FF, .9f);
+                }
+                eyes(out, fr, limbs, 0x70E8FF, .055, .028);
+            }
+            case "wisp" -> {
+                for (int i = -1; i <= 1; i++) {
+                    hp(fr, limbs, i * 2, -8.2, 0, H2);
+                    flameAt(out, H2, 0, 1, 0, .2 + .04 * Math.sin(age * .35 + i), 0x88C8E8, 0xD0F4FF, .85f, light);
+                }
+                eyes(out, fr, limbs, 0xD0F8FF, .065, .03);
+            }
+            case "ghoul" -> {
+                hslab(out, fr, limbs, -4.4, -5.4, -4.6, 4.4, -5.4, -4.6, .12, .07, BONE, 0x889488, light);
+                for (int i = -1; i <= 1; i++)
+                    hspan(out, fr, limbs, SPIKE, i * 1.4, -1.2, -4.4, i * 1.4, .2, -4.6, .025, .025, BONE, 0xD8E0D0,
+                            light);
+                eyes(out, fr, limbs, 0x90FF90, .055, .024);
+            }
+            case "kobold" -> {
+                for (int side = -1; side <= 1; side += 2) {
+                    hrod(out, fr, limbs, -side * 2.6, -7.8, 0, -side * 4.6, -10.8, 3, .065, .04, PLATE, 0xB06A4A,
+                            light);
+                    hrod(out, fr, limbs, -side * 4.6, -10.8, 3, -side * 5.2, -12, 5.5, .04, .01, PLATE, 0xD88A60, light);
+                    ear(out, fr, limbs, -side * 3.8, -5.5, .5, -side * 7.2, -6.5, 2, .08, HIDE, 0x8A5038, 0xC88060,
+                            0x6A3A28, light);
+                }
+                eyes(out, fr, limbs, 0xFFB040, .055, .024);
+            }
+            case "banshee" -> {
+                for (int i = -2; i <= 2; i++) {
+                    double sw = .4 * Math.sin(age * .18 + i);
+                    hrod(out, fr, limbs, i * 1.6, -8.2, .5, i * 2.6 + sw, -2, 4.8, .08, .02, CLOTH, 0xA8B8E0, light);
+                }
+                hslab(out, fr, limbs, -4.2, -6.2, -4.5, 4.2, -6.2, -4.5, .1, .05, CLOTH, 0xD8E4FF, light);
+                eyes(out, fr, limbs, 0xB0E8FF, .06, .03);
+            }
+            case "mephit" -> {
+                for (int side = -1; side <= 1; side += 2) {
+                    hrod(out, fr, limbs, -side * 2.4, -7.8, -.5, -side * 4, -11.2, 2, .055, .012, HIDE, 0xD85830,
+                            light);
+                    ear(out, fr, limbs, -side * 3.8, -5, 0, -side * 7.4, -6.2, 1.5, .08, HIDE, 0x5A2A20, 0xE86838,
+                            0x5A2A20, light);
+                }
+                eyes(out, fr, limbs, 0xFF8830, .055, .026);
+            }
+            case "sprite" -> {
+                for (int side = -1; side <= 1; side += 2) {
+                    hrod(out, fr, limbs, -side * 2, -8, -1, -side * 3.6, -11.6, 1.8, .05, .008, HIDE, 0x7A4898, light);
+                    ear(out, fr, limbs, -side * 3.8, -5.2, 0, -side * 8.4, -7.8, 1.2, .08, HIDE, 0x7A4898, 0xC890E8,
+                            0x4A2A60, light);
+                }
+                eyes(out, fr, limbs, 0xF070FF, .055, .026);
+            }
+            // ---- Step 3.10 Beast heads ----
+            case "badger" -> {
+                hspan(out, fr, limbs, SPIKE, 0, -8, -4.2, 0, -8.8, 3, .14, .06, FUR, 0xF0ECE4, light);
+                for (int side = -1; side <= 1; side += 2) {
+                    hspan(out, fr, limbs, SPIKE, -side * 2, -7.8, -4, -side * 2.4, -8.4, 2.5, .09, .05, FUR, 0x2A2624,
+                            light);
+                    hp(fr, limbs, -side * 3.4, -8.2, .4, H2);
+                    ball(out, H2, .065, .07, .035, FUR, 0x6A625A, light, 1f);
+                }
+                eyes(out, fr, limbs, 0xE0A040, .05, .022);
+            }
+            case "hyena" -> {
+                for (int side = -1; side <= 1; side += 2) {
+                    hp(fr, limbs, -side * 3, -9.4, .5, H2);
+                    ball(out, H2, .085, .1, .04, FUR, 0xA88A58, light, 1f);
+                }
+                for (int i = 0; i < 3; i++)
+                    hspan(out, fr, limbs, SPIKE, 0, -8, -2 + i * 2, 0, -10.8, 0 + i * 2, .11, .05, FUR, 0x3A2E24,
+                            light);
+                eyes(out, fr, limbs, 0xFFE040, .055, .024);
+            }
+            case "goat" -> {
+                for (int side = -1; side <= 1; side += 2) {
+                    hrod(out, fr, limbs, -side * 2.6, -7.8, 0, -side * 5.2, -10.4, 2.5, .065, .045, BONE, 0x9A8E7E,
+                            light);
+                    hrod(out, fr, limbs, -side * 5.2, -10.4, 2.5, -side * 5.8, -8.2, 4.8, .045, .015, BONE, 0xB8AA98,
+                            light);
+                    ear(out, fr, limbs, -side * 4, -5.2, 0, -side * 7.2, -4, 1, .08, FUR, 0xC8C0B4, 0xE8C8C0, 0xC8C0B4,
+                            light);
+                }
+                eyes(out, fr, limbs, 0xF0D060, .065, .02);
+            }
+            case "jackal" -> {
+                for (int side = -1; side <= 1; side += 2)
+                    ear(out, fr, limbs, -side * 2.6, -7.8, 0, -side * 3.8, -13, .8, .11, FUR, 0xC89858, 0xF0D8B0,
+                            0x3A2818, light);
+                eyes(out, fr, limbs, 0xFFD040, .055, .024);
+            }
+            case "sand_beast" -> {
+                for (int side = -1; side <= 1; side += 2) {
+                    hrod(out, fr, limbs, -side * 3, -7.6, -.5, -side * 5.6, -10.2, 1.5, .08, .05, STONE, 0xD8B878,
+                            light);
+                    hrod(out, fr, limbs, -side * 5.6, -10.2, 1.5, -side * 6, -11.6, -.5, .05, .012, STONE, 0xB09058,
+                            light);
+                }
+                hslab(out, fr, limbs, -4.4, -5.6, -4.7, 4.4, -5.6, -4.7, .14, .08, STONE, 0xC8A868, light);
+                eyes(out, fr, limbs, 0xFFE070, .06, .026);
+            }
+            case "lynx" -> {
+                for (int side = -1; side <= 1; side += 2) {
+                    ear(out, fr, limbs, -side * 2.8, -7.8, .4, -side * 4.4, -12, 1, .12, FUR, 0xC8B098, 0xF4EEE4,
+                            0x2A2018, light);
+                    hspan(out, fr, limbs, SPIKE, -side * 4.4, -12, 1, -side * 5, -14.2, 1.4, .035, .02, FUR, 0x2A2018,
+                            light);
+                    hspan(out, fr, limbs, SPIKE, -side * 4, -2.6, -1.5, -side * 6.8, -1.8, 0, .1, .04, FUR, 0xF4EEE4,
+                            light);
+                }
+                eyes(out, fr, limbs, 0x90E8FF, .055, .026);
+            }
+            case "bison" -> {
+                for (int side = -1; side <= 1; side += 2) {
+                    hrod(out, fr, limbs, -side * 3.6, -7.2, -.5, -side * 7, -8, -1.5, .075, .05, BONE, 0x3A322A, light);
+                    hrod(out, fr, limbs, -side * 7, -8, -1.5, -side * 6.6, -11.4, -2.5, .05, .01, BONE, 0xC8C0B0,
+                            light);
+                }
+                hslab(out, fr, limbs, -4.8, -6.4, -4.8, 4.8, -6.4, -4.8, .18, .12, FUR, 0x5A4230, light);
+                eyes(out, fr, limbs, 0xFFB850, .05, .022);
+            }
+            case "croc" -> {
+                for (int i = -1; i <= 1; i++)
+                    hspan(out, fr, limbs, SPIKE, i * 1.8, -8, -3, i * 1.8, -9.2, 2.5, .08, .04, SCALE, 0x4A7A48,
+                            light);
+                hslab(out, fr, limbs, -4.4, -5.6, -4.7, 4.4, -5.6, -4.7, .12, .06, SCALE, 0x3A6238, light);
+                eyes(out, fr, limbs, 0xFFE040, .045, .03);
+            }
+            // ---- Step 3.10 Animal Soul heads ----
+            case "fish" -> {
+                for (int i = 0; i < 3; i++)
+                    hspan(out, fr, limbs, SPIKE, 0, -8, -2 + i * 1.8, 0, -11.2 + i * .5, -.5 + i * 2.2, .12, .03,
+                            SKIN, i % 2 == 0 ? 0x58B0E0 : 0x88D0F8, light);
+                for (int side = -1; side <= 1; side += 2)
+                    hspan(out, fr, limbs, SPIKE, -side * 4.2, -4.5, 0, -side * 7.2, -5.2, 3, .12, .025, SKIN, 0x88D0F8,
+                            light);
+                eyes(out, fr, limbs, 0x80F0FF, .055, .028);
+            }
+            case "pig" -> {
+                hp(fr, limbs, 0, -2.8, -4.6, H2);
+                hp(fr, limbs, 0, -2.8, -6.2, H1);
+                for (int k = 0; k < 3; k++) SD[k] = H1[k] - H2[k];
+                POSE.origin(H2[0], H2[1], H2[2]).aim(SD[0], SD[1], SD[2]).scale(.12, .09, .08);
+                cel(out, BALL, SKIN, 0xE8A8A8, light);
+                for (int side = -1; side <= 1; side += 2)
+                    ear(out, fr, limbs, -side * 3.2, -7.8, -.5, -side * 5.8, -6.6, -2.8, .1, SKIN, 0xE8A8A8, 0xF8C8C8,
+                            0xE8A8A8, light);
+                eyes(out, fr, limbs, 0x2A1A18, .045, .03);
+            }
+            case "crab" -> {
+                for (int side = -1; side <= 1; side += 2) {
+                    hrod(out, fr, limbs, -side * 2.2, -7.8, -2.2, -side * 3, -10.8, -2.6, .035, .03, PLATE, 0xD85840,
+                            light);
+                    hp(fr, limbs, -side * 3, -11, -2.6, H2);
+                    ball(out, H2, .055, .055, .055, PLATE, 0x201818, light, 1f);
+                }
+                hslab(out, fr, limbs, -4.4, -7.6, -3.8, 4.4, -7.6, -3.8, .12, .06, PLATE, 0xD85840, light);
+                eyes(out, fr, limbs, 0xFFE060, .04, .022);
+            }
+            case "duck" -> {
+                hspan(out, fr, limbs, SLAB, 0, -2.6, -4.2, 0, -2.6, -7.6, .16, .05, BONE, 0xF0A030, light);
+                for (int i = 0; i < 3; i++)
+                    hspan(out, fr, limbs, SPIKE, 0, -8, -1 + i * 1.2, 0, -10.4, 1 + i * 1.4, .09, .03, FEATHER,
+                            0xE8D860, light);
+                eyes(out, fr, limbs, 0x201810, .045, .035);
+            }
+            case "snake" -> {
+                hslab(out, fr, limbs, -4.3, -5.6, -4.6, 4.3, -5.6, -4.6, .1, .05, SCALE, 0x589858, light);
+                for (int side = -1; side <= 1; side += 2)
+                    hspan(out, fr, limbs, SPIKE, -side * 1.1, -1.4, -4.4, -side * 1.1, .2, -4.6, .022, .022, BONE,
+                            0xF8F4EC, light);
+                eyes(out, fr, limbs, 0xE8FF40, .04, .03);
+            }
+            case "hawk" -> {
+                hspan(out, fr, limbs, SPIKE, 0, -3.4, -4.2, 0, -1.8, -7.6, .12, .09, BONE, 0x4A3A2A, light);
+                for (int side = -1; side <= 1; side += 2)
+                    hspan(out, fr, limbs, SPIKE, -side * 3.4, -6.2, -2, -side * 5.8, -7.6, 4, .1, .035, FEATHER,
+                            0x8A6A4A, light);
+                eyes(out, fr, limbs, 0xFFC830, .055, .026);
+            }
+            case "otter" -> {
+                for (int side = -1; side <= 1; side += 2) {
+                    hp(fr, limbs, -side * 3.8, -7.8, .4, H2);
+                    ball(out, H2, .06, .065, .035, FUR, 0x8A6848, light, 1f);
+                    for (int i = -1; i <= 1; i++)
+                        hrod(out, fr, limbs, -side * 2.2, -2.4 + i * .5, -4.4, -side * 6.4, -2 + i * .9, -4.2,
+                                .012, .006, BONE, 0xF4ECE0, light);
+                }
+                eyes(out, fr, limbs, 0x201810, .045, .035);
+            }
+            case "deer" -> {
+                for (int side = -1; side <= 1; side += 2) {
+                    hrod(out, fr, limbs, -side * 2.2, -8, 0, -side * 4.8, -13.5, .5, .035, .022, BONE, 0xD8C8A8,
+                            light);
+                    hrod(out, fr, limbs, -side * 3.5, -10.8, .2, -side * 2.2, -13.2, -1.6, .022, .008, BONE, 0xE8DCC0,
+                            light);
+                    hrod(out, fr, limbs, -side * 4.2, -12, .4, -side * 6.4, -14.4, 1, .022, .008, BONE, 0xE8DCC0,
+                            light);
+                    ear(out, fr, limbs, -side * 3.8, -6.5, .5, -side * 7.6, -7.6, 1.5, .09, FUR, 0xB08050, 0xF0D8C0,
+                            0xB08050, light);
+                }
+                eyes(out, fr, limbs, 0x4A2E1A, .05, .032);
+            }
             default -> {}
         }
     }
@@ -856,6 +1078,30 @@ public final class SoulShapes {
             case "frog" -> frog(out, fr, age, light);
             case "bat" -> bat(out, fr, age, flying, light);
             case "turtle" -> turtle(out, fr, age, light);
+            case "goblin" -> goblin(out, fr, age, light);
+            case "gremlin" -> gremlin(out, fr, age, flying, light);
+            case "wisp" -> wisp(out, fr, age, light);
+            case "ghoul" -> ghoul(out, fr, age, light);
+            case "kobold" -> kobold(out, fr, age, light);
+            case "banshee" -> banshee(out, fr, age, light);
+            case "mephit" -> mephit(out, fr, age, flying, light);
+            case "sprite" -> sprite(out, fr, age, flying, light);
+            case "badger" -> badger(out, fr, age, light);
+            case "hyena" -> hyena(out, fr, age, light);
+            case "goat" -> goat(out, fr, age, light);
+            case "jackal" -> jackal(out, fr, age, light);
+            case "sand_beast" -> sandBeast(out, fr, age, light);
+            case "lynx" -> lynx(out, fr, age, light);
+            case "bison" -> bison(out, fr, age, light);
+            case "croc" -> croc(out, fr, age, light);
+            case "fish" -> fish(out, fr, age, light);
+            case "pig" -> pig(out, fr, age, light);
+            case "crab" -> crab(out, fr, age, light);
+            case "duck" -> duck(out, fr, age, flying, light);
+            case "snake" -> snake(out, fr, age, light);
+            case "hawk" -> hawk(out, fr, age, flying, light);
+            case "otter" -> otter(out, fr, age, light);
+            case "deer" -> deer(out, fr, age, light);
             default -> {}
         }
     }
@@ -1017,6 +1263,118 @@ public final class SoulShapes {
                     cel(out, HEX, PLATE, 0xC8C080, light);
                 }
                 claws(out, fist, 3, .1, .04, .07, .3, BONE, 0xD8D0B0, light);
+            }
+            // ---- Step 3.10 forearms ----
+            case "goblin" -> {
+                bracer(out, elbow, len, 2, .13, .04, SKIN, 0x6A9A4A, 0x4A7A3A, light);
+                claws(out, fist, 3, .14, .035, .06, .35, BONE, 0xD8D0B0, light);
+            }
+            case "gremlin" -> {
+                bracer(out, elbow, len, 2, .12, .04, IRON, 0x5878A8, 0x70E8FF, light);
+                claws(out, fist, 3, .13, .03, .06, .35, IRON, 0x70E8FF, light);
+            }
+            case "wisp" -> {
+                for (int i = 0; i < 3; i++) {
+                    ap(elbow, len, .2 + i * .3, 0, 0, AP);
+                    POSE.origin(AP[0], AP[1], AP[2]).axes(AX, AY, AZ).scale(.11, .11, .14);
+                    cel(out, BALL, WATER, 0x88C8E8, light, .7f);
+                }
+                claws(out, fist, 3, .16, .03, .06, .25, WATER, 0xD0F4FF, light);
+            }
+            case "ghoul" -> {
+                bracer(out, elbow, len, 3, .13, .04, BONE, 0x788878, 0x586858, light);
+                claws(out, fist, 3, .22, .035, .07, .4, BONE, 0xD8E0D0, light);
+            }
+            case "kobold" -> {
+                bracer(out, elbow, len, 3, .15, .05, PLATE, 0xB06A4A, 0x8A4A30, light);
+                fist(out, fist, .12, PLATE, 0x8A4A30, light);
+                claws(out, fist, 3, .14, .04, .07, .35, BONE, 0xE0C8A0, light);
+            }
+            case "banshee" -> {
+                bracer(out, elbow, len, 3, .12, .035, CLOTH, 0xA8B8E0, 0xD8E4FF, light);
+                claws(out, fist, 4, .24, .025, .05, .2, CLOTH, 0xD8E4FF, light);
+            }
+            case "mephit" -> {
+                bracer(out, elbow, len, 3, .13, .04, HIDE, 0x5A2A20, 0xD85830, light);
+                claws(out, fist, 3, .16, .035, .065, .35, BONE, 0xFF9040, light);
+            }
+            case "sprite" -> {
+                bracer(out, elbow, len, 2, .12, .035, HIDE, 0x7A4898, 0x4A2A60, light);
+                claws(out, fist, 3, .18, .028, .06, .35, HIDE, 0xC890E8, light);
+            }
+            case "badger" -> {
+                armFur(out, elbow, len, 3, .95, 0x6A625A, 0xF0ECE4, light);
+                claws(out, fist, 4, .22, .045, .07, .3, BONE, 0xE8E0D0, light);
+            }
+            case "hyena" -> {
+                armFur(out, elbow, len, 3, .95, 0xA88A58, 0x3A2E24, light);
+                claws(out, fist, 3, .16, .04, .07, .35, BONE, 0xE8E0D0, light);
+            }
+            case "goat" -> {
+                armFur(out, elbow, len, 3, .95, 0xC8C0B4, 0xEAE2D6, light);
+                fist(out, fist, .11, PLATE, 0x3A322A, light);
+            }
+            case "jackal" -> {
+                armFur(out, elbow, len, 3, .9, 0xC89858, 0xE8C890, light);
+                claws(out, fist, 3, .16, .04, .065, .35, BONE, 0xF0ECE0, light);
+            }
+            case "sand_beast" -> {
+                bracer(out, elbow, len, 3, .18, .06, STONE, 0xD8B878, 0xB09058, light);
+                fist(out, fist, .14, STONE, 0xC8A868, light);
+            }
+            case "lynx" -> {
+                armFur(out, elbow, len, 4, 1.0, 0xC8B098, 0xF4EEE4, light);
+                claws(out, fist, 3, .19, .045, .08, .35, BONE, 0xF8F4EC, light);
+            }
+            case "bison" -> {
+                armFur(out, elbow, len, 4, 1.2, 0x5A4230, 0x3A281A, light);
+                fist(out, fist, .15, PLATE, 0x2A2018, light);
+            }
+            case "croc" -> {
+                bracer(out, elbow, len, 4, .16, .05, SCALE, 0x4A7A48, 0x3A6238, light);
+                claws(out, fist, 3, .18, .045, .08, .35, BONE, 0xE0D8B8, light);
+            }
+            case "fish" -> {
+                bracer(out, elbow, len, 2, .13, .04, SKIN, 0x58B0E0, 0x88D0F8, light);
+                ap(elbow, len, .45, 0, .1, AP);
+                POSE.origin(AP[0], AP[1], AP[2]).aim(AY[0] - AZ[0] * .7, AY[1] - AZ[1] * .7, AY[2] - AZ[2] * .7)
+                        .scale(.1, .02, .2);
+                cel(out, SPIKE, SKIN, 0x88D0F8, light);
+            }
+            case "pig" -> {
+                bracer(out, elbow, len, 2, .14, .04, SKIN, 0xE8A8A8, 0xD88888, light);
+                fist(out, fist, .11, PLATE, 0x4A3A3A, light);
+            }
+            case "crab" -> {
+                bracer(out, elbow, len, 2, .18, .06, PLATE, 0xD85840, 0xB83828, light);
+                for (int side = -1; side <= 1; side += 2) {
+                    for (int k = 0; k < 3; k++) AQ[k] = fist[k] + AZ[k] * .12 + AX[k] * side * .06;
+                    POSE.origin(AQ[0], AQ[1], AQ[2]).aim(AZ[0] - AX[0] * side * .3, AZ[1], AZ[2] - AX[2] * side * .3)
+                            .scale(.08, .06, .22);
+                    cel(out, SPIKE, PLATE, 0xE86848, light);
+                }
+            }
+            case "duck" -> {
+                armFeathers(out, elbow, len, 0xE8D860, 0xF8F0A0, light);
+                for (int k = 0; k < 3; k++) AQ[k] = fist[k] + AZ[k] * .08;
+                POSE.origin(AQ[0], AQ[1], AQ[2]).axes(AX, AY, AZ).scale(.15, .025, .15);
+                cel(out, SLAB, BONE, 0xF0A030, light);
+            }
+            case "snake" -> {
+                bracer(out, elbow, len, 4, .13, .04, SCALE, 0x589858, 0x3A703A, light);
+                claws(out, fist, 2, .18, .035, .06, .4, BONE, 0xF8F4EC, light);
+            }
+            case "hawk" -> {
+                armFeathers(out, elbow, len, 0x8A6A4A, 0xE8D8B8, light);
+                claws(out, fist, 3, .19, .045, .07, .45, BONE, 0x3A2A20, light);
+            }
+            case "otter" -> {
+                armFur(out, elbow, len, 3, .85, 0x8A6848, 0xD8C0A0, light);
+                claws(out, fist, 3, .12, .03, .06, .3, BONE, 0x3A2A20, light);
+            }
+            case "deer" -> {
+                armFur(out, elbow, len, 3, .85, 0xB08050, 0xE8D0B0, light);
+                fist(out, fist, .1, PLATE, 0x3A281A, light);
             }
             default -> MoveShapes.demonHand(out, elbow, fist, up, age, light);
         }
@@ -1538,5 +1896,310 @@ public final class SoulShapes {
             for (int col = -1; col <= 1; col += 2)
                 plate(out, fr, col * .08, 1.32 - row * .2, .15, 0, -.1, 1, .14, .17, .04, PLATE, 0xD8D090, light);
         tail(out, fr, age, 2, .78, -.3, .2, .12, 0, .05, .02, .1, SKIN, 0x6AAA6A, 0x5A9A5A, light);
+    }
+
+    // ---- Step 3.10 Demon bodies ----
+
+    private static void goblin(FxTarget out, Frame fr, double age, int light) {
+        for (int side = -1; side <= 1; side += 2)
+            plate(out, fr, side * .3, 1.44, 0, side * .4, 1, 0, .24, .22, .05, PLATE, 0x5A402A, light);
+        tail(out, fr, age, 4, .82, -.16, .5, .15, .1, .04, .015, .15, SKIN, 0x6A9A4A, 0x4A7A3A, light);
+        tipSpike(out, .1, .04, SKIN, 0x4A7A3A, light);
+    }
+
+    private static void gremlin(FxTarget out, Frame fr, double age, boolean flying, int light) {
+        batWings(out, fr, age, flying, .85, 1.3, HIDE, 0x385888, MEMBRANE, 0x5878A8, 0x284068, .85f, light);
+        tail(out, fr, age, 4, .84, -.16, .5, .25, .15, .03, .012, .2, IRON, 0x5878A8, 0x70E8FF, light);
+        tipSpike(out, .12, .035, IRON, 0x70E8FF, light);
+    }
+
+    private static void wisp(FxTarget out, Frame fr, double age, int light) {
+        for (int i = 0; i < 4; i++) {
+            double a = age * .07 + i * TAU / 4;
+            fr.at(Math.sin(a) * .55, 1.15 + .2 * Math.sin(age * .12 + i), Math.cos(a) * .45, A);
+            flameAt(out, A, 0, 1, 0, .22 + .04 * Math.sin(age * .4 + i), 0x88C8E8, 0xD0F4FF, .85f, light);
+        }
+        wisps(out, fr, age, 4, .85, .36, .65, 0x88C8E8, .7f, light);
+    }
+
+    private static void ghoul(FxTarget out, Frame fr, double age, int light) {
+        for (int row = 0; row < 3; row++)
+            for (int side = -1; side <= 1; side += 2)
+                plate(out, fr, side * .12, 1.32 - row * .16, .16, side * .3, 0, 1, .18, .05, .04, BONE, 0xD8E0D0,
+                        light);
+        mantle(out, fr, age, 2, .9, .8, 0x586858, 0x384838, light);
+    }
+
+    private static void kobold(FxTarget out, Frame fr, double age, int light) {
+        spines(out, fr, 4, 1.35, .85, -.16, .14, .06, PLATE, 0xB06A4A, 0x8A4A30, light);
+        tail(out, fr, age, 4, .82, -.16, .55, .15, .1, .06, .02, .12, PLATE, 0xB06A4A, 0x8A4A30, light);
+    }
+
+    private static void banshee(FxTarget out, Frame fr, double age, int light) {
+        mantle(out, fr, age, 3, 1.05, .95, 0xA8B8E0, 0x7888B0, light);
+        wisps(out, fr, age, 5, .9, .4, .75, 0xB0E8FF, .72f, light);
+    }
+
+    private static void mephit(FxTarget out, Frame fr, double age, boolean flying, int light) {
+        batWings(out, fr, age, flying, 1.0, 1.1, HIDE, 0x5A2A20, MEMBRANE, 0xD85830, 0x5A2A20, .86f, light);
+        tail(out, fr, age, 4, .84, -.16, .55, .2, .12, .035, .012, .18, HIDE, 0x5A2A20, 0xD85830, light);
+        flameAt(out, TIP, TDIR[0], TDIR[1], TDIR[2], .22, 0xFF8830, 0xFFD070, .9f, light);
+    }
+
+    private static void sprite(FxTarget out, Frame fr, double age, boolean flying, int light) {
+        batWings(out, fr, age, flying, 1.1, 1.2, HIDE, 0x4A2A60, MEMBRANE, 0x9868C0, 0x4A2A60, .74f, light);
+        collar(out, fr, 1.42, .8, 0x7A4898, 0x4A2A60, light);
+        wisps(out, fr, age, 3, .9, .36, .65, 0xC890E8, .72f, light);
+    }
+
+    // ---- Step 3.10 Beast bodies ----
+
+    private static void badger(FxTarget out, Frame fr, double age, int light) {
+        // A grey-and-black digging coat with the white stripe running down the back, and a short brush tail.
+        mantle(out, fr, age, 2, .95, .95, 0x6A625A, 0x4A443E, light);
+        for (int side = -1; side <= 1; side += 2)
+            plate(out, fr, side * .32, 1.44, 0, side * .4, 1, 0, .26, .24, .07, FUR, 0x2A2624, light);
+        for (int i = 0; i < 5; i++)
+            plate(out, fr, 0, 1.5 - i * .16, -.2 - i * .01, 0, .3, -1, .1, .15, .03, FUR, 0xF0ECE4, light);
+        collar(out, fr, 1.4, .9, 0xF0ECE4, 0x2A2624, light);
+        bushy(out, fr, age, 0, .82, .3, .05, .1, .08, 4, 0x6A625A, 0x2A2624, light);
+    }
+
+    private static void hyena(FxTarget out, Frame fr, double age, int light) {
+        // A spotted sandy coat, a bristling dark mane down the spine and a dark-tipped bushy tail.
+        mantle(out, fr, age, 2, 1, .9, 0xA88A58, 0x98784A, light);
+        for (int i = 0; i < 9; i++) {
+            fr.at(Math.sin(i * 2.4) * .26, 1.0 + (i % 4) * .14, (i % 2 == 0 ? .16 : -.2), A);
+            ball(out, A, .045, .045, .025, FUR, 0x3A2E24, light, 1f);
+        }
+        collar(out, fr, 1.42, .95, 0xA88A58, 0x3A2E24, light);
+        spines(out, fr, 6, 1.62, .9, -.18, .2, .06, FUR, 0x3A2E24, 0x5A4A38, light);
+        bushy(out, fr, age, 0, .82, .55, .15, .45, .09, 5, 0xA88A58, 0x2A2018, light);
+    }
+
+    private static void goat(FxTarget out, Frame fr, double age, int light) {
+        // A thick white fleece in round woolly puffs over the shoulders and back, a little upturned tail.
+        for (int row = 0; row < 3; row++)
+            for (int i = 0; i < 6; i++) {
+                double a = (i + .5 * row) / 6 * Math.PI * 1.3 - Math.PI * .65 + Math.PI;
+                fr.at(Math.sin(a) * .28, 1.5 - row * .2 + .02 * Math.sin(age * .1 + i), Math.cos(a) * .2, A);
+                double r = .1 - row * .01;
+                ball(out, A, r, r * .9, r, FUR, (row + i) % 2 == 0 ? 0xF4EEE4 : 0xE0D8CC, light, 1f);
+            }
+        for (int side = -1; side <= 1; side += 2) {
+            fr.at(side * .34, 1.5, 0, A);
+            ball(out, A, .13, .12, .13, FUR, 0xF4EEE4, light, 1f);
+        }
+        collar(out, fr, 1.42, .95, 0xEAE2D6, 0xC8C0B4, light);
+        tail(out, fr, age, 2, .86, -.2, .1, -.1, .1, .05, .03, .1, FUR, 0xEAE2D6, 0xC8C0B4, light);
+    }
+
+    private static void jackal(FxTarget out, Frame fr, double age, int light) {
+        // A desert guardian: a broad collar of gold and lapis plates, a sandy mantle and a long black-tipped tail.
+        for (int i = 0; i < 11; i++) {
+            double a = Math.PI * .15 + i / 10.0 * Math.PI * .7 - Math.PI * .5;
+            for (int ring = 0; ring < 2; ring++) {
+                double r = .2 + ring * .07;
+                fr.at(Math.sin(a) * r * 1.3, 1.44 - ring * .06, .1 + Math.cos(a) * r * .5, A);
+                POSE.origin(A[0], A[1], A[2]).aim(fr.f[0] + fr.u[0] * .6, fr.f[1] + fr.u[1] * .6,
+                        fr.f[2] + fr.u[2] * .6).scale(.07, .06, .02);
+                cel(out, SLAB, PLATE, (i + ring) % 2 == 0 ? 0xF0C040 : 0x2A58A8, light);
+            }
+        }
+        mantle(out, fr, age, 2, .9, .85, 0xC89858, 0xB08048, light);
+        bushy(out, fr, age, 0, .82, .65, .1, .4, .08, 6, 0xC89858, 0x1A1410, light);
+        // A gold band on the tail.
+        fr.at(0, .7, -.45, A);
+        ball(out, A, .07, .04, .07, PLATE, 0xF0C040, light, 1f);
+    }
+
+    private static void sandBeast(FxTarget out, Frame fr, double age, int light) {
+        // Sandstone plates and spines, with sand forever pouring off the shoulders and swirling round the legs.
+        for (int side = -1; side <= 1; side += 2) {
+            plate(out, fr, side * .32, 1.44, 0, side * .4, 1, 0, .3, .27, .08, STONE, 0xD8B878, light);
+            plate(out, fr, side * .36, 1.3, 0, side, .1, 0, .2, .2, .07, STONE, 0xB09058, light);
+        }
+        plate(out, fr, 0, 1.18, .15, 0, 0, 1, .36, .3, .05, STONE, 0xC8A868, light);
+        spines(out, fr, 6, 1.6, .84, -.2, .2, .09, STONE, 0xB09058, 0xD8B878, light);
+        tail(out, fr, age, 4, .8, -.18, .55, .1, .08, .08, .03, .1, STONE, 0xD8B878, 0xB09058, light);
+        for (int i = 0; i < 14; i++) {
+            double t = (age * .03 + i / 14.0) % 1, a = i * 2.4 + age * .05;
+            double r = .35 + .15 * Math.sin(i);
+            fr.at(Math.sin(a) * r, i % 2 == 0 ? 1.45 - t * 1.4 : .1 + t * .5, Math.cos(a) * r * .7, A);
+            double sz = .025 + .015 * MoveShapes.hash(i, 4);
+            ball(out, A, sz, sz, sz, STONE, i % 3 == 0 ? 0xE8D098 : 0xD8B878, light, (float) Math.sin(Math.PI * t));
+        }
+    }
+
+    private static void lynx(FxTarget out, Frame fr, double age, int light) {
+        // A thick spotted winter coat, a big pale neck ruff and a stubby black-tipped tail.
+        mantle(out, fr, age, 3, 1, 1, 0xC8B098, 0xB89C80, light);
+        for (int i = 0; i < 8; i++) {
+            fr.at(Math.sin(i * 2.1) * .3, 1.18 + (i % 4) * .1, -.24, A);
+            ball(out, A, .035, .035, .02, FUR, 0x5A4030, light, 1f);
+        }
+        for (int i = 0; i < 10; i++) {
+            double a = (i + .5) / 10 * TAU, sx = Math.sin(a), sz = Math.cos(a);
+            tuft(out, fr, sx * .26, 1.48, sz * .18, sx, -.5, sz, .22, .2, .28, i % 2 == 0 ? 0xF4EEE4 : 0xE4DACC,
+                    light);
+        }
+        tail(out, fr, age, 2, .84, -.18, .2, .05, .05, .07, .05, .08, FUR, 0xC8B098, 0xC8B098, light);
+        ball(out, TIP, .06, .06, .06, FUR, 0x2A2018, light, 1f);
+    }
+
+    private static void bison(FxTarget out, Frame fr, double age, int light) {
+        // A huge shaggy hump over the shoulders, a heavy fur beard on the chest, lean flanks and a tufted tail.
+        for (int i = 0; i < 7; i++) {
+            double a = (i - 3) / 3.0;
+            fr.at(a * .3, 1.62 - Math.abs(a) * .12, -.12, A);
+            ball(out, A, .2 - Math.abs(a) * .04, .18, .2, FUR, i % 2 == 0 ? 0x5A4230 : 0x4A3424, light, 1f);
+        }
+        fr.at(0, 1.75, -.18, A);
+        ball(out, A, .22, .16, .2, FUR, 0x4A3424, light, 1f);
+        for (int i = -2; i <= 2; i++)
+            tuft(out, fr, i * .08, 1.3, .17, i * .3, -1, .4, .14, .12, .4, i % 2 == 0 ? 0x3A281A : 0x5A4230, light);
+        for (int side = -1; side <= 1; side += 2)
+            tuft(out, fr, side * .4, 1.52, 0, side, .3, 0, .32, .28, .3, 0x5A4230, light);
+        tail(out, fr, age, 4, .82, -.18, .5, .2, .05, .035, .02, .12, FUR, 0x7A5A40, 0x5A4230, light);
+        ball(out, TIP, .05, .08, .05, FUR, 0x2A2018, light, 1f);
+    }
+
+    private static void croc(FxTarget out, Frame fr, double age, int light) {
+        // Rows of armoured bony scutes down the back, a pale ridged belly, and a long heavy tail with a ridge.
+        for (int row = 0; row < 5; row++)
+            for (int col = -1; col <= 1; col++) {
+                double y = 1.48 - row * .15, x = col * .12;
+                plate(out, fr, x, y, -.19, x, .2, -1, .1, .12, .04, SCALE, (row + col) % 2 == 0 ? 0x3A6238 : 0x4A7A48,
+                        light);
+                part(out, fr, SPIKE, x, y, -.21, 0, .4, -1, .04, .03, .06, SCALE, 0x2A4A28, light);
+            }
+        for (int i = 0; i < 4; i++)
+            plate(out, fr, 0, 1.33 - i * .14, .15, 0, -.15, 1, .28, .1, .04, SCALE, i % 2 == 0 ? 0xD8D8A0 : 0xC8C890,
+                    light);
+        for (int side = -1; side <= 1; side += 2)
+            plate(out, fr, side * .31, 1.44, 0, side * .5, 1, 0, .22, .22, .06, SCALE, 0x4A7A48, light);
+        tail(out, fr, age, 7, .8, -.2, 1.05, .7, .45, .12, .03, .2, SCALE, 0x4A7A48, 0x3A6238, light);
+    }
+
+    // ---- Step 3.10 Animal Soul bodies ----
+
+    private static void fish(FxTarget out, Frame fr, double age, int light) {
+        // Shimmering scale plates, a tall spined dorsal fin, side fins, a forked tail and bubbles.
+        for (int i = 0; i < 5; i++)
+            part(out, fr, SPIKE, 0, 1.5 - i * .1, -.18, 0, .9, -.6 - i * .1, .22, .035, .34 - i * .04, SKIN,
+                    i % 2 == 0 ? 0x58B0E0 : 0x88D0F8, light);
+        for (int row = 0; row < 3; row++)
+            for (int col = -1; col <= 1; col++)
+                plate(out, fr, col * .11 + (row % 2) * .05, 1.3 - row * .15, .15, 0, -.2, 1, .1, .1, .03, SKIN,
+                        (row + col) % 2 == 0 ? 0x88D0F8 : 0xC8F0FF, light);
+        for (int side = -1; side <= 1; side += 2)
+            part(out, fr, SPIKE, side * .3, 1.2, -.05, side, -.3, -.6, .14, .025, .28 + .03 * Math.sin(age * .3), SKIN,
+                    0x88D0F8, light);
+        tail(out, fr, age, 4, .86, -.16, .55, .35, .18, .08, .03, .12, SKIN, 0x58B0E0, 0x88D0F8, light);
+        for (int side = -1; side <= 1; side += 2) {
+            fr.dir(side * .7, .6, -.6, B);
+            POSE.origin(TIP[0], TIP[1], TIP[2]).aim(B[0], B[1], B[2]).scale(.12, .025, .26);
+            cel(out, SPIKE, SKIN, 0x88D0F8, light);
+        }
+        for (int i = 0; i < 5; i++) {
+            double t = (age * .025 + i / 5.0) % 1, a = i * 2.6 + age * .02;
+            fr.at(Math.sin(a) * .45, .5 + t * 1.5, Math.cos(a) * .35, A);
+            double r = .025 + .025 * MoveShapes.hash(i, 3);
+            ball(out, A, r, r, r, WATER, 0xC8F0FF, light, (float) (.75 * Math.sin(Math.PI * t)));
+        }
+    }
+
+    private static void pig(FxTarget out, Frame fr, double age, int light) {
+        // A round pink belly, pink shoulder pads, a little curly tail and a cheerful dusting of mud.
+        fr.at(0, 1.0, .12, A);
+        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.26, .28, .14);
+        cel(out, BALL, SKIN, 0xF8C8C8, light);
+        for (int side = -1; side <= 1; side += 2) {
+            fr.at(side * .32, 1.46, 0, A);
+            ball(out, A, .13, .1, .13, SKIN, 0xF0B0B0, light, 1f);
+        }
+        double[] prev = fr.at(0, .88, -.18, TAIL[0]);
+        for (int i = 1; i <= 8; i++) {
+            double a = i * .95 + Math.sin(age * .3) * .3;
+            double[] p = fr.at(Math.sin(a) * .06, .9 + Math.cos(a) * .06 + .008 * i, -.2 - .02 * i, TAIL[i % 2]);
+            rod(out, prev, p, .025, .02, SKIN, 0xE8A0A0, light, 1f);
+            prev = p;
+        }
+        for (int i = 0; i < 4; i++) {
+            fr.at((i - 1.5) * .14, .75 + (i % 2) * .3, .16, A);
+            POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).roll(i).scale(.05, .035, .02);
+            cel(out, BALL, SKIN, 0x7A5030, light);
+        }
+    }
+
+    private static void crab(FxTarget out, Frame fr, double age, int light) {
+        fr.at(0, 1.1, -.28, A);
+        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.4, .44, .18);
+        cel(out, BALL, PLATE, 0xD85840, light);
+        for (int i = -1; i <= 1; i += 2)
+            for (int j = 0; j < 2; j++)
+                part(out, fr, SPIKE, i * .32, 1.05 - j * .2, -.24, i, -.3, -.3, .06, .05, .26, PLATE, 0xB83828,
+                        light);
+    }
+
+    private static void duck(FxTarget out, Frame fr, double age, boolean flying, int light) {
+        featherWings(out, fr, age, flying, .95, 0xE8D860, 0xF8F0A0, 0xC8B040, light);
+        for (int i = -1; i <= 1; i++)
+            part(out, fr, SLAB, i * .08, .86, -.14, i * .4, -.4, -1, .1, .024, .28, FEATHER, 0xE8D860, light);
+    }
+
+    private static void snake(FxTarget out, Frame fr, double age, int light) {
+        // A cobra's hood flaring up behind the head, a banded belly and a long tail coiled on the ground.
+        for (int i = 0; i < 9; i++) {
+            double a = (i - 4) / 4.0 * 1.2;
+            fr.at(Math.sin(a) * .12, 1.5, -.18, A);
+            fr.at(Math.sin(a) * .42, 1.85 - Math.abs(a) * .2, -.22, B);
+            fr.at(Math.sin(a) * .16, 2.05 - Math.abs(a) * .3, -.24, C);
+            membrane(out, A, B, C, SCALE, i % 2 == 0 ? 0x589858 : 0x4A884A, 0x2A502A, 1f, light);
+        }
+        partGlow(out, fr, SLAB, 0, 1.75, -.26, 0, 0, -1, .1, .06, .01, 0xF0E060, .8f);
+        for (int i = 0; i < 5; i++)
+            plate(out, fr, 0, 1.33 - i * .12, .15, 0, -.15, 1, .26, .07, .03, SCALE, i % 2 == 0 ? 0xD8D060 : 0xB8B048,
+                    light);
+        double[] prev = fr.at(0, .82, -.15, TAIL[0]);
+        for (int i = 1; i <= 12; i++) {
+            double t = i / 12.0, a = t * 5 + age * .05;
+            double r = .45 - .2 * t;
+            double[] p = i < 4 ? fr.at(0, .82 - .25 * i, -.15 - .1 * i, TAIL[i % 2])
+                    : fr.at(Math.sin(a) * r, .06 + .03 * Math.sin(a * 2), -.45 + Math.cos(a) * r, TAIL[i % 2]);
+            rod(out, prev, p, .1 - .006 * i, .1 - .006 * (i + 1), SCALE, i % 2 == 0 ? 0x589858 : 0x3A703A, light, 1f);
+            prev = p;
+        }
+    }
+
+    private static void hawk(FxTarget out, Frame fr, double age, boolean flying, int light) {
+        featherWings(out, fr, age, flying, 1.15, 0x8A6A4A, 0xE8D8B8, 0x5A4028, light);
+        for (int i = -2; i <= 2; i++)
+            part(out, fr, SLAB, i * .06, .86, -.14, i * .35, -.45, -1, .1, .024, .36, FEATHER,
+                    i % 2 == 0 ? 0x8A6A4A : 0xE8D8B8, light);
+    }
+
+    private static void otter(FxTarget out, Frame fr, double age, int light) {
+        // A sleek wet brown coat, a pale chest, a thick flat paddle tail, a shell at the belt and dripping water.
+        mantle(out, fr, age, 2, .9, .8, 0x8A6848, 0x7A5A3C, light);
+        collar(out, fr, 1.4, .85, 0xD8C0A0, 0xE8D4B8, light);
+        plate(out, fr, 0, 1.15, .15, 0, -.1, 1, .3, .34, .04, FUR, 0xD8C0A0, light);
+        tail(out, fr, age, 3, .82, -.16, .35, .4, .2, .08, .07, .12, FUR, 0x8A6848, 0x6A4E34, light);
+        POSE.origin(TIP[0], TIP[1], TIP[2]).aim(TDIR[0], TDIR[1], TDIR[2]).scale(.16, .04, .3);
+        cel(out, BALL, FUR, 0x6A4E34, light);
+        fr.at(.14, .72, .16, A);
+        POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(.07, .06, .03);
+        cel(out, BALL, PLATE, 0xF0D8C8, light);
+        for (int i = 0; i < 5; i++) {
+            double t = (age * .04 + i / 5.0) % 1;
+            fr.at(Math.sin(i * 2.3) * .3, 1.4 - t * 1.3, Math.cos(i * 2.3) * .2, A);
+            ball(out, A, .02, .03, .02, WATER, 0x9AD8FF, light, (float) (.8 * Math.sin(Math.PI * t)));
+        }
+    }
+
+    private static void deer(FxTarget out, Frame fr, double age, int light) {
+        collar(out, fr, 1.4, .9, 0xE8D0B0, 0xB08050, light);
+        fr.at(0, .86, -.18, A);
+        ball(out, A, .08, .09, .08, FUR, 0xF8F4EC, light, 1f);
     }
 }
