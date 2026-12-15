@@ -83,12 +83,23 @@ public final class Step312bShapes {
         double prog = Math.clamp(u, 0, 1);
         float fade = (float) Math.max(0, 1 - Math.max(0, prog - .25) / .75);
         if (fade <= .02f) return;
-        net.minecraft.world.phys.Vec3 a = new net.minecraft.world.phys.Vec3(from[0], from[1] + .75, from[2]);
-        net.minecraft.world.phys.Vec3 b = new net.minecraft.world.phys.Vec3(to[0], to[1] + .75, to[2]);
-        Step38bShapes.afterimages(canvas, a, b, rgb, Math.min(1, prog * 1.15));
+        // Three ghost silhouettes of the mage in the school's colour (no white-hot core, so schools stay apart).
+        double dx = to[0] - from[0], dz = to[2] - from[2];
+        int ghost = Materials.lighten(rgb, .15f);
+        for (int i = 0; i < 3; i++) {
+            double t = .2 + .25 * i;
+            double gx = from[0] + dx * t, gy = from[1] - .85, gz = from[2] + dz * t;
+            float alpha = fade * (.16f + .1f * i);
+            POSE.origin(gx, gy + .95, gz).aim(dx, 0, dz).scale(.5, .72, .25);
+            glow(SLAB, alpha, ghost, canvas);
+            POSE.origin(gx, gy + 1.6, gz).aim(dx, 0, dz).scale(.4, .4, .4);
+            glow(SLAB, alpha, ghost, canvas);
+            POSE.origin(gx, gy + .35, gz).aim(dx, 0, dz).scale(.42, .6, .22);
+            glow(SLAB, alpha * .8f, ghost, canvas);
+        }
         String palette = puffPalette(element);
-        int n = low ? 3 : lost ? 7 : 5;
-        double size = lost ? .3 : .2;
+        int n = low ? 3 : lost ? 8 : 6;
+        double size = lost ? .36 : .27;
         for (int i = 0; i < n; i++) {
             double t = n == 1 ? 0 : (double) i / (n - 1);
             double wob = Math.sin(i * 2.3 + prog * 6) * .12;
