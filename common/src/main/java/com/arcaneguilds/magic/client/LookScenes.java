@@ -74,7 +74,7 @@ final class LookScenes {
     private static final int LANCE_TICKS = 24, SHAPES_TICKS = 80, IMPACT_TICKS = 40, RANKS_TICKS = 24;
     private static final FxPose POSE = new FxPose();
 
-    static int raidPage;
+    static com.arcaneguilds.magic.kit.RaidDef raid;
 
     static int duration(Scene scene) {
         if (scene == Scene.RAIDS) return UnisonFx.END;
@@ -649,7 +649,7 @@ final class LookScenes {
             case SEALS -> seals(canvas, origin, age);
             case CROWD -> crowd(canvas, origin, age);
             case WEAPONS -> drawWeapons(canvas, origin, age);
-            case RAIDS -> UnisonFx.bench(canvas, com.arcaneguilds.magic.UnisonRaids.bundled().get(raidPage), origin, age);
+            case RAIDS -> { if (raid != null) UnisonFx.bench(canvas, raid, origin, age); }
             case IMPACT, POSES, HERO, FORMS, POWERUPS, RANKS, TRAVEL, TEACHERS, DRAGONS -> {}
         }
     }

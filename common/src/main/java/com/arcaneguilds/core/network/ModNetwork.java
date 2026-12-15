@@ -77,8 +77,11 @@ public final class ModNetwork {
 
     public record Catalog(CompoundTag tag) implements CustomPacketPayload {
         public static final Type<Catalog> TYPE = new Type<>(ArcaneGuilds.id("magic_catalog"));
+        // The full post-3.10 magic catalog exceeds the ordinary 2 MiB NBT accounting budget.
+        // Keep a separate bounded budget for this server-to-client packet.
         static final StreamCodec<ByteBuf, Catalog> CODEC =
-                ByteBufCodecs.COMPOUND_TAG.map(Catalog::new, Catalog::tag);
+                ByteBufCodecs.compoundTagCodec(() -> net.minecraft.nbt.NbtAccounter.create(4L * 1024 * 1024))
+                        .map(Catalog::new, Catalog::tag);
 
         public Type<Catalog> type() {
             return TYPE;

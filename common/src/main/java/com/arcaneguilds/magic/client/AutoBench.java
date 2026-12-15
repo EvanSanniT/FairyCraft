@@ -234,15 +234,13 @@ final class AutoBench {
             LookBench.show(LookScenes.Scene.HERO, root.resolve("rain"));
         }));
         // The complete power-up gallery, plus a closer view of the dual modes and their action effects.
-        var raids = com.arcaneguilds.magic.UnisonRaids.bundled();
-        for (int i = 0; i < raids.size(); i++) {
-            final int page = i;
+        for (var raid : com.arcaneguilds.magic.UnisonRaids.catalog()) {
             for (boolean low : new boolean[]{false, true}) {
-                String id = raids.get(i).id().substring("arcaneguilds:raid_".length());
+                String id = raid.id().substring("arcaneguilds:raid_".length());
                 String folder = "raids-" + id + (low ? "-low" : "");
                 jobs.add(new Job(folder, "raids", () -> {
                     LedgerEffects.setLow(low);
-                    LookScenes.raidPage = page;
+                    LookScenes.raid = raid;
                     LookBench.show(LookScenes.Scene.RAIDS, root.resolve(folder));
                 }));
             }

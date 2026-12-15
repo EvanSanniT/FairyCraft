@@ -16,6 +16,8 @@
 
 **Palette checkpoint:** The generic raid uses actual school colours for both standard and Lost schools. Lost schools use their starter’s authored tint and seal, since they have no dedicated SchoolFx enum entry. The first code-only build and all 306 GameTests passed on `495c3f7`; this visual correction needs a fresh client bench.
 
+**Bench checkpoint:** Run 49470972041 passed the build and all 306 GameTests. NeoForge finished rendering but found no raid gallery frames because its client classpath scanner couldn't see directory resources. The bench now reads the integrated server's loaded raid catalog. This checkpoint also gives only the oversized 733-move S2C catalog a bounded 4 MiB NBT budget and tests its full encode/decode round trip. New client runs pending.
+
 **In progress:** Inspect scoped hooks for server-side pairing, scripted move geometry, data sync, Records and the client bench.
 
 **Next:** Implement catalog and balance data, atomic cast pairing/targeting and discovery, payloads and Ledger UI, then effects, tests and both client benches.
