@@ -6,29 +6,30 @@ Timing (Evan, 2026-12-15): Phase 5 comes **after the 1.0 release** and ships as 
 
 Each section says what it is in canon, how it works in game, and what it depends on. Canon facts come from the [Fairy Tail Wiki: Magic](https://fairytail.fandom.com/wiki/Magic), [Dragonization](https://fairytail.fandom.com/wiki/Dragonization) and [Magic Sealing Stones](https://fairytail.fandom.com/wiki/Magic_Sealing_Stones) pages.
 
-## 5.1 Third Origin and Origin levels (Evan: the player decides when and if)
+## 5.1 Third Origin and Awakened levels (Evan: the player decides when and if)
 
 - **Canon:** Ultear's Arc of Time can pull a mage's future power into the present. When it fades, the mage can't use magic and their container drops to an infant's, to be rebuilt from scratch.
-- **Unlock:** a Prestige V mage (Second Origin already released at Prestige I, Phase 4) gets a **Third Origin** card in the K menu Character tab. It is optional and never expires. A player can ignore it forever.
-- **Awakening (one time per character):** two-step confirm, then a 60 s burst: Third Origin aura (a bigger version of the Second Origin aura), +50% magic damage, no Mana cost, a server-wide announcement. *(Claude's numbers)*
-- **The price (canon):** afterwards the mage is **Burnt Out**: no casting for 5 minutes, then max Mana starts at 10% and grows back only by spending Mana (about 3 to 4 hours of play to return to full). Level, prestige, moves and Arsenal are kept.
-- **The reward: Origin levels, a new leveling tier with no top.** Once the container is rebuilt, the mage starts **Origin Level 1** and keeps going (Origin 1, 2, 3, ... no cap). Origin XP comes from everything that gives XP today. Each Origin level costs a little more than the last but never becomes impossible.
-  - Each Origin level gives 1 **Origin point** to spend on small passives: damage, max Mana, regen, cooldown, defence, move speed, clash power, Arsenal drop luck.
-  - **Soft cap** (the Saint rule from Phase 2): each passive gives less per point the more you put in (+1% per point for the first 10, +0.5% for the next 20, then +0.25%), so the gap between a new Origin mage and a very old one stays fair in PvP.
-  - Milestones are cosmetic: aura colour at Origin 10, 25, 50, 100 and 250, an Origin number next to the prestige numeral over the head, a title at each milestone.
-  - Free respec of Origin points once per real week.
-- **Origin Release:** after awakening, a once-per-real-day 20 s mini burst (+20% damage) so Third Origin stays part of play.
+- **Only three Origins.** Second Origin (Prestige I, Phase 4) and Third Origin are the last ones. **Awakened levels** are a leveling tier, not more Origins.
+- **Unlock:** a Prestige V mage at S rank level 100 gets a **Third Origin** card in the K menu Character tab. It is optional and never expires. A player can ignore it forever.
+- **Awakening (one time per character):** two-step confirm, then a 60 s burst: Third Origin aura (a bigger Second Origin aura), +50% magic damage, no Mana cost, a server-wide announcement. *(Claude's numbers)*
+- **The price: a hard reset in the same school (Evan, Dec 15).** When the burst ends the mage goes back to level 1, rank D, base stats, and their school's 2 starter moves, like canon's infant container. Kept *(Claude's recommendation)*: the magic school, the Prestige V title and its Saint eligibility, Second Origin, collected Arsenal items, souls and keys (their moves relock by rank as on a new run), titles, cosmetics and records.
+- **Awakened levels:** climbing back to S rank level 100 completes the Third Origin and opens **Awakened level 1**, then 2, 3, ... with no cap. Awakened XP comes from everything that gives XP today. Each level costs a little more than the last but never becomes impossible.
+  - Each Awakened level gives 1 **Awakened point** for small passives: damage, max Mana, regen, cooldown, defence, move speed, clash power, Arsenal drop luck.
+  - **Soft cap** (the Saint rule from Phase 2): +1% per point for the first 10 points in a passive, +0.5% for the next 20, then +0.25%, so PvP stays fair.
+  - Milestones are cosmetic: aura colour at Awakened 10, 25, 50, 100 and 250, an Awakened number next to the prestige numeral, a title at each milestone.
+  - Free respec of Awakened points once per real week.
+- **Origin Release:** after the Third Origin is complete, a once-per-real-day 20 s mini burst (+20% damage).
 - **Depends on:** Phase 4 Second Origin, Prestige V, the stat system (2.4/2.17).
 
 ## 5.2 Endless progression (Evan: so players don't get bored)
 
-Origin levels (5.1) are the main answer. Four more tracks so there is always something to chase, without raw power running away:
+Awakened levels (5.1) are the main answer. Four more tracks so there is always something to chase, without raw power running away:
 
 1. **Mastery beyond 5 stars.** After 5 stars a move keeps earning mastery: star colour steps (bronze, silver, gold, rainbow), then a mastery number. Rewards are cosmetic (trail tint, cast flourish) plus a tiny cost reduction capped at -10%.
-2. **100 Years Quest tiers (canon: the job nobody finished in 100 years).** An endless ladder of S-Class jobs: tier 1, 2, 3 ... each one harder (mob health and damage +8% per tier), with a server leaderboard per season. Rewards: Origin XP, rare Arsenal items, souls and keys. Brad builds the job board and places; magic adds the scaling and rewards.
+2. **100 Years Quest tiers (canon: the job nobody finished in 100 years).** An endless ladder of S-Class jobs: tier 1, 2, 3 ... each one harder (mob health and damage +8% per tier), with a server leaderboard per season. Rewards: Awakened XP, rare Arsenal items, souls and keys. Brad builds the job board and places; magic adds the scaling and rewards.
 3. **Seasons.** A season every 2 to 3 months: the Grand Magic Games (5.10), a fresh 100 Years leaderboard, the Wizard Saint seat challenge window, and season-only cosmetics. Nothing powerful is season-only.
 4. **Collection.** About 1,800 spells, Arsenal items, souls, 12 Zodiac keys and silver keys, curses (5.6) and event magics (5.9). The K menu Records tab shows completion per school and per category.
-- **Rule:** endless tracks give small power with soft caps, or cosmetics. Big power stays tied to prestige, Origins and skill.
+- **Rule:** endless tracks give small power with soft caps, or cosmetics. Big power stays tied to prestige, the Origins and skill.
 
 ## 5.3 Magic Deficiency
 
@@ -110,7 +111,7 @@ Origin levels (5.1) are the main answer. Four more tracks so there is always som
 ## Suggested order
 
 1. 5.12 Magic Drain and 5.3 Magic Deficiency (small engine rules everything else uses).
-2. 5.1 Third Origin and Origin levels, 5.2 Mastery beyond 5 stars (the endless core).
+2. 5.1 Third Origin and Awakened levels, 5.2 Mastery beyond 5 stars (the endless core).
 3. 5.5 Dragonization.
 4. 5.10 MPF block and the Games, 5.9 Fairy Magics, 5.13 Resolve and Last Resort.
 5. With Brad: 5.4 zones, 5.6 Etherious bosses then curses, 5.7 Sealing Stones and Rune Knights, 5.8 Spirit King, 5.11 Etherion, 5.2 100 Years Quest tiers and seasons.
@@ -118,5 +119,5 @@ Origin levels (5.1) are the main answer. Four more tracks so there is always som
 ## Decided (Evan, 2026-12-15)
 
 - Phase 5 ships after 1.0 as 1.x updates.
-- Third Origin numbers in 5.1 are approved as written; tune them in playtests.
+- Third Origin numbers in 5.1 approved; tune them in playtests. Third Origin is a hard reset to level 1 in the same school, then Awakened levels (Evan, Dec 15; only three Origins exist).
 - The 6 curses in 5.6; curses start with 2 moves and grow to 30-move pools in Phase 5.
