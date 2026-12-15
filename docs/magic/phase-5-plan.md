@@ -2,7 +2,7 @@
 
 Status: **draft for Evan's review.** Evan picked every idea below on 2026-12-15 and put all of it in Phase 5. Numbers marked *(Claude's numbers)* are starting points that Evan can change. Nothing here is built yet. Where a section names Brad, it needs his world, guild or structure work first.
 
-Timing: Phase 5 comes after Phase 4 (content and the 1.0 polish pass). Whether it ships after 1.0 as 1.x updates or before 1.0 is still Evan's call.
+Timing (Evan, 2026-12-15): Phase 5 comes **after the 1.0 release** and ships as 1.x updates (1.1, 1.2, ...). Phase 4 still ends with the polish pass and 1.0.
 
 Each section says what it is in canon, how it works in game, and what it depends on. Canon facts come from the [Fairy Tail Wiki: Magic](https://fairytail.fandom.com/wiki/Magic), [Dragonization](https://fairytail.fandom.com/wiki/Dragonization) and [Magic Sealing Stones](https://fairytail.fandom.com/wiki/Magic_Sealing_Stones) pages.
 
@@ -116,6 +116,5 @@ Origin levels (5.1) are the main answer. Four more tracks so there is always som
 
 ## Open for Evan
 
-- Phase 5 before or after 1.0.
 - Third Origin numbers (60 s burst, rebuild time, Origin passives and soft cap).
 - Which curses (5.6), and whether curses get 30-move pools like Lost Magic.
