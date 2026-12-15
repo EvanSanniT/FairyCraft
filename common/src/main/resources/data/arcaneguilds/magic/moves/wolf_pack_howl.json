@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 9,
-  "cooldown_ticks": 120,
+  "cost": 11,
+  "cooldown_ticks": 30,
   "damage": 0,
   "range": 0,
   "radius": 0,
@@ -20,7 +20,8 @@
     "ally_radius": 6,
     "self_effects": "strength:60:0",
     "form_only": true,
-    "item": true
+    "item": true,
+    "damage_reduction": 0.47
   },
   "fx": {
     "preset": "arcaneguilds:wolf_pack_howl",

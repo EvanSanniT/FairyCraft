@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 9,
-  "cooldown_ticks": 120,
+  "cost": 8,
+  "cooldown_ticks": 40,
   "damage": 0,
   "range": 0,
   "radius": 0,
@@ -20,7 +20,8 @@
     "self_effects": "invisibility:40:0",
     "projectile_cut": 0.6,
     "form_only": true,
-    "item": true
+    "item": true,
+    "damage_reduction": 0.26
   },
   "fx": {
     "preset": "arcaneguilds:shade_fade",

@@ -8,13 +8,22 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 8,
+  "cost": 10,
   "cooldown_ticks": 20,
   "damage": 12,
   "range": 24,
   "radius": 0,
   "max_targets": 1,
-  "behavior": { "type": "arcaneguilds:projectile", "speed": 2.0, "width": 0.35, "homing": true, "lock_width": 0.7, "max_homing_ticks": 12, "slow_ticks": 40, "slow_amp": 0 },
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.35,
+    "homing": true,
+    "lock_width": 0.7,
+    "max_homing_ticks": 12,
+    "slow_ticks": 20,
+    "slow_amp": 0
+  },
   "fx": {
     "preset": "arcaneguilds:ice_eagle",
     "seal": "ice_make"

@@ -97,8 +97,9 @@ public final class TravelModes {
             Map.entry("arcaneguilds:fire", new Mode(Kind.THRUST, "Fire Thrust", 6, 0, 30, 3, 6)),
             Map.entry("arcaneguilds:high_speed", new Mode(Kind.RUN, "High Speed: Run", 4, 6, 20, RUN_START, RUN_FULL)),
             // Evan (Dec 11, power balance): Blink was too strong at 4 Mana every half second; now 12 Mana and 2 s.
+            // Evan (Dec 11): Blink stays at 12 Mana and 2 s; Lightning Travel raised from 7/1.5 s to 14/2.5 s (3.13).
             Map.entry("arcaneguilds:teleport", new Mode(Kind.BLINK, "Teleport: Blink", 12, 0, 40, 4, 8)),
-            Map.entry("arcaneguilds:lightning", new Mode(Kind.BOLT, "Lightning Travel", 7, 0, 30, 6, 14)),
+            Map.entry("arcaneguilds:lightning", new Mode(Kind.BOLT, "Lightning Travel", 14, 0, 50, 6, 12)),
             Map.entry("arcaneguilds:wind", new Mode(Kind.RIDE, "Wind Ride", 4, 5, 20, 0, 0)),
             Map.entry("arcaneguilds:animal_soul", new Mode(Kind.GLIDE, "Animal Soul: Bird", 4, 6, 20, 0, 0)),
             Map.entry("arcaneguilds:titan", new Mode(Kind.GIANT, "Giant", 6, 8, 20, 0, 0)),
@@ -111,13 +112,13 @@ public final class TravelModes {
             // Evan (Dec 11, 19:06 UTC): every school gets a movement form; he approved these 13. Held forms beat
             // walking but stay below High Speed: Run; taps push the mage (no teleport) except Star Step.
             Map.entry("arcaneguilds:earth", new Mode(Kind.RUN, "Earth Slide", 4, 5, 20, 0.15, 0.4, "earth_slide")),
-            Map.entry("arcaneguilds:sword_magic", new Mode(Kind.RUN, "Flight Armor", 4, 6, 20, 0.25, 0.6, "flight_armor")),
+            Map.entry("arcaneguilds:sword_magic", new Mode(Kind.RUN, "Flight Armor", 4, 6, 20, 0.2, 0.55, "flight_armor")),
             Map.entry("arcaneguilds:guns_magic", new Mode(Kind.THRUST, "Recoil Jump", 6, 0, 30, 3, 5, "recoil")),
             Map.entry("arcaneguilds:card_magic", new Mode(Kind.RIDE, "Card Glide", 4, 5, 20, 0, 0, "card")),
-            Map.entry("arcaneguilds:celestial_spirit", new Mode(Kind.BLINK, "Star Step", 8, 0, 30, 3, 5, "star")),
+            Map.entry("arcaneguilds:celestial_spirit", new Mode(Kind.BLINK, "Star Step", 10, 0, 40, 3, 5, "star")),
             Map.entry("arcaneguilds:edolas_staves", new Mode(Kind.THRUST, "Staff Vault", 6, 0, 30, 3, 6, "vault")),
             Map.entry("arcaneguilds:gravity_sword", new Mode(Kind.RIDE, "Low Gravity", 4, 5, 20, 0, 0, "low_gravity")),
-            Map.entry("arcaneguilds:heavenly_body", new Mode(Kind.RUN, "Meteor", 5, 7, 20, 0.5, 0.9, "meteor")),
+            Map.entry("arcaneguilds:heavenly_body", new Mode(Kind.RUN, "Meteor", 5, 7, 20, 0.25, 0.75, "meteor")),
             // Dark Écriture's written wings glide only (Evan, Dec 11: no flying outside full transformations).
             Map.entry("arcaneguilds:script_magic", new Mode(Kind.GLIDE, "Dark Écriture: Wings", 4, 6, 20, 0, 0, "ecriture_wings")),
             Map.entry("arcaneguilds:seith_magic", new Mode(Kind.RIDE, "Doll Ride", 4, 5, 20, 0, 0, "dolls")),

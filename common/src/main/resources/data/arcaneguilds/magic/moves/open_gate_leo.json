@@ -6,16 +6,21 @@
   "shape": "summon",
   "cast": {
     "type": "instant",
-    "windup_ticks": 8
+    "windup_ticks": 4
   },
-  "cost": 9,
+  "cost": 8,
   "cooldown_ticks": 20,
   "damage": 12,
   "range": 20,
   "radius": 0,
   "max_targets": 1,
   "requires_item": "arcaneguilds:celestial_key_leo",
-  "behavior": { "type": "arcaneguilds:summon", "kind": "single_shot", "speed": 2.0, "width": 0.45 },
+  "behavior": {
+    "type": "arcaneguilds:summon",
+    "kind": "single_shot",
+    "speed": 2.0,
+    "width": 0.45
+  },
   "fx": {
     "preset": "arcaneguilds:open_gate_leo",
     "seal": "celestial_spirit"

@@ -6,10 +6,10 @@
   "shape": "lane",
   "cast": {
     "type": "instant",
-    "windup_ticks": 9
+    "windup_ticks": 8
   },
-  "cost": 13,
-  "cooldown_ticks": 26,
+  "cost": 12,
+  "cooldown_ticks": 24,
   "damage": 14,
   "range": 18,
   "radius": 1.1,

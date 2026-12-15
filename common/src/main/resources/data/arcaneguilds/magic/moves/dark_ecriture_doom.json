@@ -1,5 +1,5 @@
 {
-  "title": "Dark Écriture: Doom",
+  "title": "Dark \u00c9criture: Doom",
   "school": "arcaneguilds:script_magic",
   "slot": 4,
   "role": "single_target",
@@ -8,9 +8,9 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 12,
+  "cost": 11,
   "cooldown_ticks": 24,
-  "damage": 12,
+  "damage": 13,
   "range": 16,
   "radius": 0.9,
   "max_targets": 4,

@@ -10,14 +10,10 @@ import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.magic.kit.MoveRole;
 import com.arcaneguilds.magic.kit.MoveShape;
 import com.arcaneguilds.magic.kit.SchoolDef;
-import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -132,19 +128,37 @@ class Step30RulesTest {
         assertEquals(catalog.moves().size(), rows.stream().filter(row -> !row.kind().equals("weapon")).map(BalanceReport.Row::move).distinct().count());
         System.out.print(BalanceReport.csv(rows));
 
-        Map<String, Integer> phases = new HashMap<>();
-        for (String school : catalog.schools().keySet()) phases.put(school, schoolPhase(school));
         List<String> failures = new ArrayList<>();
         for (var row : rows) {
             assertTrue(Double.isFinite(row.score()) && row.score() > 0, row.move() + " must score above zero");
             if (row.band() != null && row.band().contains(row.score())) continue;
-            String message = row.move() + " [" + row.key() + "] · " + row.tooltip();
-            if (phases.getOrDefault(row.school(), 0) == 3) failures.add(message);
-            else System.out.println("WARNING: " + message);
+            failures.add(row.move() + " [" + row.key() + "] · " + row.tooltip());
         }
-        // Diagnostic only: rarer items should carry stronger spells.
-        BalanceReport.rarityOrderProblems(bands).forEach(p -> System.out.println("WARNING: rarity order: " + p));
-        assertTrue(failures.isEmpty(), () -> "Phase 3 moves outside their calibrated band:\n" + String.join("\n", failures));
+        var rarityProblems = BalanceReport.rarityOrderProblems(bands);
+        assertTrue(rarityProblems.isEmpty(), () -> "Item rarity must climb: " + String.join("; ", rarityProblems));
+        assertTrue(failures.isEmpty(), () -> "Moves outside their committed band:\n" + String.join("\n", failures));
+    }
+
+    @Test
+    void itemRarityClimbsFromCommonToLegendary() throws IOException {
+        var bands = BalanceBands.bundled();
+        var rows = BalanceReport.rows(MagicKits.bundled(), bands);
+        assertEquals(List.of(), BalanceReport.rarityOrderProblems(bands));
+        double previousBand = 0;
+        double previousMean = 0;
+        for (var rarity : ArsenalEntry.Rarity.values()) {
+            String tier = "item_" + rarity.name().toLowerCase(java.util.Locale.ROOT);
+            var band = bands.band(BalanceBands.key(tier, "attack"));
+            assertNotNull(band, "Missing explicit band for " + tier + ".attack");
+            assertNotNull(bands.band(BalanceBands.key(tier, "defense")), "Missing explicit band for " + tier + ".defense");
+            assertTrue(band.mid() > previousBand, tier + " attack band must beat the tier below it");
+            previousBand = band.mid();
+            double mean = rows.stream()
+                    .filter(r -> r.tier().equals(tier) && r.kind().equals("attack"))
+                    .mapToDouble(BalanceReport.Row::score).average().orElse(0);
+            assertTrue(mean > previousMean, tier + " item attack mean " + mean + " must beat " + previousMean);
+            previousMean = mean;
+        }
     }
 
     @Test
@@ -159,18 +173,6 @@ class Step30RulesTest {
             assertTrue(band.mid() > previous, tier + " must have a higher weapon score");
             previous = band.mid();
             assertEquals(6, rows.stream().filter(row -> row.tier().equals(tier) && row.kind().equals("weapon")).count());
-        }
-    }
-
-    private static int schoolPhase(String id) throws IOException {
-        String[] parts = id.split(":", 2);
-        String path = "data/" + parts[0] + "/magic/schools/" + parts[1] + ".json";
-        try (var in = Step30RulesTest.class.getClassLoader().getResourceAsStream(path)) {
-            assertNotNull(in, path);
-            try (var reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
-                var school = JsonParser.parseReader(reader).getAsJsonObject();
-                return school.has("phase") ? school.get("phase").getAsInt() : 0;
-            }
         }
     }
 

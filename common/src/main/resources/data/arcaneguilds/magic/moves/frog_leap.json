@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 9,
-  "cooldown_ticks": 120,
+  "cost": 11,
+  "cooldown_ticks": 30,
   "damage": 0,
   "range": 0,
   "radius": 0,
@@ -19,7 +19,8 @@
     "duration_ticks": 60,
     "self_effects": "jump_boost:60:2",
     "form_only": true,
-    "item": true
+    "item": true,
+    "damage_reduction": 0.47
   },
   "fx": {
     "preset": "arcaneguilds:frog_leap",

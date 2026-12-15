@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 120,
+  "cost": 9,
+  "cooldown_ticks": 35,
   "damage": 0,
   "range": 0,
   "radius": 0,
@@ -19,7 +19,8 @@
     "type": "arcaneguilds:aura",
     "duration_ticks": 60,
     "self_effects": "dolphins_grace:120:0,speed:60:0",
-    "form_only": true
+    "form_only": true,
+    "damage_reduction": 0.35
   },
   "fx": {
     "preset": "arcaneguilds:otter_full_slick_fur",

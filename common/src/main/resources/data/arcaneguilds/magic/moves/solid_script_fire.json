@@ -11,10 +11,16 @@
   "cost": 8,
   "cooldown_ticks": 20,
   "damage": 12,
-  "range": 16,
+  "range": 24,
   "radius": 0,
   "max_targets": 1,
-  "behavior": { "type": "arcaneguilds:projectile", "speed": 2.0, "width": 0.45, "ignite_ticks": 40 },
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.45,
+    "ignite_ticks": 40,
+    "burn_ticks": 60
+  },
   "fx": {
     "preset": "arcaneguilds:solid_script_fire",
     "seal": "solid_script"

@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 120,
+  "cost": 7,
+  "cooldown_ticks": 30,
   "damage": 0,
   "range": 0,
   "radius": 0,
@@ -17,11 +17,12 @@
   "form": "arcaneguilds:card_fountain",
   "behavior": {
     "type": "arcaneguilds:aura",
-    "duration_ticks": 80,
+    "duration_ticks": 60,
     "ally_radius": 6,
     "self_effects": "regeneration:80:1",
     "form_only": true,
-    "item": true
+    "item": true,
+    "damage_reduction": 0.32
   },
   "fx": {
     "preset": "arcaneguilds:card_healing_spring",
