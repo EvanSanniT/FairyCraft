@@ -61,3 +61,22 @@ loom.runs {
         programArgs '--width', '1280', '--height', '720'
     }
 }
+
+loom.runs {
+    loadTestServer {
+        server()
+        runDir 'build/load-test'
+        vmArg '-Dneoforge.gameTestServer=true'
+        vmArg '-Dneoforge.enabledGameTestNamespaces=arcaneguilds_load'
+        vmArg '-Dfairycraft.loadTest=true'
+        programArgs '--world', 'world'
+    }
+}
+
+tasks.register('prepareLoadTestSettings', Copy) {
+    from rootProject.file('tools/test/server.properties')
+    into layout.buildDirectory.dir('load-test')
+}
+tasks.named('runLoadTestServer') {
+    dependsOn 'prepareLoadTestSettings'
+}
