@@ -14,6 +14,8 @@
 
 **Tests checkpoint:** Step312RulesTest checks the seven definitions, school aliases, normalized PowerScore and Records round trips. Step312Tests covers timely guild matches, late presses, separate teams/guilds, fallback on a scoreboard team, caster/ally safety and atomic payment. CI packages all 140 raid screenshots per loader and prints NeoForge contact sheets.
 
+**Palette checkpoint:** The generic raid uses actual school colours for both standard and Lost schools. Lost schools use their starter’s authored tint and seal, since they have no dedicated SchoolFx enum entry. The first code-only build and all 306 GameTests passed on `495c3f7`; this visual correction needs a fresh client bench.
+
 **In progress:** Inspect scoped hooks for server-side pairing, scripted move geometry, data sync, Records and the client bench.
 
 **Next:** Implement catalog and balance data, atomic cast pairing/targeting and discovery, payloads and Ledger UI, then effects, tests and both client benches.

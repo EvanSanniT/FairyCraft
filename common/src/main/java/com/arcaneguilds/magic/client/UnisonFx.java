@@ -7,8 +7,10 @@ import com.arcaneguilds.magic.client.fx.Materials;
 import com.arcaneguilds.magic.client.fx.MeshFx;
 import com.arcaneguilds.magic.client.fx.Primitives;
 import com.arcaneguilds.magic.client.fx.Seals;
+import com.arcaneguilds.magic.client.fx.SchoolFx;
 import com.arcaneguilds.magic.client.fx.Step33Shapes;
 import com.arcaneguilds.magic.client.fx.Trails;
+import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.UnisonRaids;
 import com.arcaneguilds.magic.kit.MoveShape;
 import com.arcaneguilds.magic.kit.RaidDef;
@@ -55,8 +57,8 @@ final class UnisonFx {
         String a = tag.getString("school_a"), b = tag.getString("school_b");
         boolean generic = tag.getBoolean("generic");
         var look = new Look(shape, a, b, vec(tag, "a"), vec(tag, "b"), vec(tag, "from"), vec(tag, "to"),
-                tag.getDouble("radius"), generic ? MagicFx.school(a).primary : tag.getInt("tint_a"),
-                generic ? MagicFx.school(b).primary : tag.getInt("tint_b"));
+                tag.getDouble("radius"), generic ? schoolTint(a) : tag.getInt("tint_a"),
+                generic ? schoolTint(b) : tag.getInt("tint_b"));
         if (active.size() == MAX_TRACKS) active.removeFirst();
         active.add(new Track(mc.level, mc.level.getGameTime(), look));
         var title = Component.translatableWithFallback("raid." + tag.getString("raid").replace(':', '.'), tag.getString("title"));
@@ -92,8 +94,8 @@ final class UnisonFx {
     static void bench(FxCanvas canvas, RaidDef raid, Vec3 origin, int age) {
         String schoolA = raid.generic() ? "arcaneguilds:earth" : raid.first().getFirst();
         String schoolB = raid.generic() ? "arcaneguilds:lightning" : raid.second().getFirst();
-        int a = raid.generic() ? MagicFx.school(schoolA).primary : raid.tintA();
-        int b = raid.generic() ? MagicFx.school(schoolB).primary : raid.tintB();
+        int a = raid.generic() ? schoolTint(schoolA) : raid.tintA();
+        int b = raid.generic() ? schoolTint(schoolB) : raid.tintB();
         draw(canvas, new Look(raid.shape(), schoolA, schoolB, origin.add(-1.6, 0, 0), origin.add(1.6, 0, 0),
                 origin.add(0, 1.45, 0), origin.add(0, 1.05, 10), raid.radius(), a, b),
                 Vec3.ZERO, age, LedgerEffects.low());
@@ -199,8 +201,25 @@ final class UnisonFx {
         }
     }
 
+    private static com.arcaneguilds.magic.kit.MoveDef firstMove(String school) {
+        var kit = MagicKits.active();
+        var definition = kit.schools().get(school);
+        return definition == null || definition.starterMoves().isEmpty()
+                ? null : kit.move(definition.starterMoves().getFirst());
+    }
+
+    /** Lost schools borrow a seal, but pair the actual authored starter colours in a generic raid. */
+    private static int schoolTint(String school) {
+        var dedicated = SchoolFx.of(school);
+        if (dedicated != null) return dedicated.primary;
+        var starter = firstMove(school);
+        return starter == null ? MagicFx.school(school).primary : starter.fx().resolvedTint(0, MagicFx.school(starter).primary);
+    }
+
     private static void seal(FxCanvas out, String school, Vec3 at, double age, double radius) {
-        Seals.draw(MagicFx.school(school), at.x, at.y, at.z, NORMAL, UP, radius, age,
+        var dedicated = SchoolFx.of(school);
+        var palette = dedicated == null ? MagicFx.school(firstMove(school)) : dedicated;
+        Seals.draw(palette, at.x, at.y, at.z, NORMAL, UP, radius, age,
                 Seals.Mode.CAST, out.seal(), out.sealGlow());
     }
 
