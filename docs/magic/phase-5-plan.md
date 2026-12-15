@@ -26,7 +26,14 @@ Each section says what it is in canon, how it works in game, and what it depends
 Awakened levels (5.1) are the main answer. Four more tracks so there is always something to chase, without raw power running away:
 
 1. **Mastery beyond 5 stars.** After 5 stars a move keeps earning mastery: star colour steps (bronze, silver, gold, rainbow), then a mastery number. Rewards are cosmetic (trail tint, cast flourish) plus a tiny cost reduction capped at -10%.
-2. **100 Years Quest tiers (canon: the job nobody finished in 100 years).** An endless ladder of S-Class jobs: tier 1, 2, 3 ... each one harder (mob health and damage +8% per tier), with a server leaderboard per season. Rewards: Awakened XP, rare Arsenal items, souls and keys. Brad builds the job board and places; magic adds the scaling and rewards.
+2. **100 Years Quest (canon: a job no guild has finished in 100 years).** Evan OK'd this as a first version, to be made more engaging later (Dec 15).
+   - **Board:** a 100 Years Quest board in the guild hall (Brad), open from rank S.
+   - **Run:** solo or a party of up to 4 enters a closed-off job site (a few rotating layouts by Brad): waves, then a boss, on a timer.
+   - **Tiers:** 1, 2, 3 ... with no end; enemies +8% health and damage per tier; every 5 tiers a twist (Barrier Particle clouds, no healing, curse attackers, enemies resisting your element); every 10 tiers a big boss.
+   - **Progress:** your best cleared tier is saved and you can start at any tier up to it.
+   - **Rewards:** big first-clear reward per tier (XP or Awakened XP, Jewel, a chance at rare items, souls and keys), smaller repeats so farming low tiers doesn't pay; titles at tiers 10, 25, 50, 100.
+   - **Seasons:** leaderboards for highest tier and fastest clear with season-only cosmetics; personal bests never reset.
+   - **Split:** Brad builds the board and sites; magic adds tier scaling, twists, bosses and rewards.
 3. **Seasons.** A season every 2 to 3 months: the Grand Magic Games (5.10), a fresh 100 Years leaderboard, the Wizard Saint seat challenge window, and season-only cosmetics. Nothing powerful is season-only.
 4. **Collection.** About 1,800 spells, Arsenal items, souls, 12 Zodiac keys and silver keys, curses (5.6) and event magics (5.9). The K menu Records tab shows completion per school and per category.
 - **Rule:** endless tracks give small power with soft caps, or cosmetics. Big power stays tied to prestige, the Origins and skill.
