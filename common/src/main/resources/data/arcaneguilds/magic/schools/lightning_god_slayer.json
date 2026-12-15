@@ -41,5 +41,9 @@
       "effects": [],
       "not_from": []
     }
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:black_spark_step",
+    "arcaneguilds:umbral_arc"
+  ]
 }

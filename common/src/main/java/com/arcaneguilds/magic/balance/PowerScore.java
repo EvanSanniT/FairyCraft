@@ -160,6 +160,8 @@ public final class PowerScore {
         }
         int plates = b.integer("plates", 0);
         if (plates > 0) protect += plates * HP_PER_BLOCKED_HIT * (GUARD_SECONDS / 2);
+        if (b.flag("dodge", false))
+            protect += HP_PER_BLOCKED_HIT * (b.integer("dodge_tier", 1) >= 2 ? 2.9 : 1.5);
         // Escapes and self-buffs (blinks, Iron Hide, Mist Veil) start from a small base; utility does the rest.
         return Math.max(protect, 20);
     }

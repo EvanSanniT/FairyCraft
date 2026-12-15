@@ -332,5 +332,9 @@
     "rare": 6,
     "epic": 4,
     "legendary": 2
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:parry_step",
+    "arcaneguilds:speed_armor_evade"
+  ]
 }

@@ -41,5 +41,9 @@
       "effects": [],
       "not_from": []
     }
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:black_ash_step",
+    "arcaneguilds:soot_tempest_vault"
+  ]
 }

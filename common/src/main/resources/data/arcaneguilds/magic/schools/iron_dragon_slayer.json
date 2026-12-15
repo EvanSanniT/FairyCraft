@@ -44,5 +44,9 @@
       "effects": [],
       "not_from": []
     }
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:iron_shunt",
+    "arcaneguilds:iron_footblade_vault"
+  ]
 }

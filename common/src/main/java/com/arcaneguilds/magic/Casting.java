@@ -573,6 +573,9 @@ public final class Casting {
     /** Step 2.14: the Arsenal item each player has drawn (its loadout is up), and when they may swap again. */
     private static final Map<UUID, String> drawnItems = new HashMap<>();
     private static final Map<UUID, Long> itemSwapReady = new HashMap<>();
+    private static final Map<UUID, Long> dodgePassUntil = new HashMap<>();
+    private static final Map<UUID, Integer> dodgePreferred = new HashMap<>();
+    private static final Map<UUID, String> dodgeDirs = new HashMap<>();
     public static final int ITEM_SWAP_TICKS = 10;
     public static final int BREAK_FREE_PRESSES = 3, BREAK_FREE_WINDOW = 20;
 
@@ -826,11 +829,17 @@ public final class Casting {
                 .orElse(null);
     }
 
+    /** Step 3.12b: true while {@code e} is within the dodge pass-through window so shots in flight miss them. */
+    public static boolean isPhasingShots(LivingEntity e) {
+        return e instanceof ServerPlayer sp && now(sp) < dodgePassUntil.getOrDefault(sp.getUUID(), 0L);
+    }
+
     private static List<LivingEntity> targets(ServerPlayer p, Vec3 a, Vec3 b, double width) {
         return p.level().getEntitiesOfClass(
                 LivingEntity.class,
                 new AABB(a, b).inflate(width + 1),
                 e -> enemy(p, e)
+                        && !isPhasingShots(e)
                         && (e.getBoundingBox().inflate(width).clip(a, b).isPresent()
                                 || e.getBoundingBox().inflate(width).contains(a))
                         && clip(p, a, body(e)).distanceToSqr(body(e)) < 0.01);
@@ -852,6 +861,10 @@ public final class Casting {
     }
 
     public static void input(ServerPlayer p, String action) {
+        input(p, action, "");
+    }
+
+    public static void input(ServerPlayer p, String action, String payload) {
         if (!p.isAlive() || p.isSpectator()) return;
         var d = state(p);
         var hold = pending.get(p);
@@ -918,6 +931,17 @@ public final class Casting {
         // (Animal Soul's Harpy, Beast Soul, Satan Soul) can still use theirs.
         if (action.equals("travel")) {
             if (d.hasChosen() && !PowerUps.dive(p) && !TravelModes.use(p, d)) hint(p, "Your magic has no movement form yet.");
+            return;
+        }
+        if (action.equals("dodge_pick")) {
+            int pick = "1".equals(payload) ? 1 : "2".equals(payload) ? 2 : 0;
+            if (pick == 0) dodgePreferred.remove(p.getUUID());
+            else dodgePreferred.put(p.getUUID(), pick);
+            ModNetwork.sync(p);
+            return;
+        }
+        if (action.equals("dodge") || action.equals("dodge1") || action.equals("dodge2")) {
+            castDodge(p, d, action, payload);
             return;
         }
         if (action.startsWith("release")) {
@@ -1012,6 +1036,52 @@ public final class Casting {
                 st.a.owner == p ? st.powerA : st.powerB);
         ModNetwork.sync(p);
         return true;
+    }
+
+    private static void castDodge(ServerPlayer p, MagicData d, String action, String payload) {
+        if (!d.hasChosen() || stunned(p) || PowerUps.transforming(p)) return;
+        if (!ServerSettings.schoolEnabled(d.school)) {
+            hint(p, "This magic is turned off on this server.");
+            return;
+        }
+        MoveDef m = MovementSpells.resolve(MagicKits.active(), d, action, dodgePreferred, p.getUUID());
+        if (m == null) {
+            hint(p, "Your magic has no movement spell.");
+            return;
+        }
+        if (!MovementSpells.unlocked(d, m)) {
+            hint(p, "Unlocks at Rank C.");
+            return;
+        }
+        long time = now(p);
+        if (!d.canCast(m, time)) {
+            fizzle(p, m);
+            return;
+        }
+        if (d.mana() < manaCost(p, d, m)) {
+            fizzle(p, m);
+            hint(p, "Recover more Mana first.");
+            return;
+        }
+        var travel = TravelModes.activeMode(p);
+        if (travel != null && travel.kind() != TravelModes.Kind.GIANT) {
+            TravelModes.end(p, true);
+        }
+        dodgeDirs.put(p.getUUID(), payload == null ? "" : payload);
+        try {
+            commit(p, new Tell(m, time, 0, d.revision, null, null));
+        } finally {
+            dodgeDirs.remove(p.getUUID());
+        }
+    }
+
+    public static MoveDef activeDodge(ServerPlayer p, MagicData d) {
+        return d == null || !d.hasChosen()
+                ? null : MovementSpells.active(MagicKits.active(), d, dodgePreferred, p == null ? null : p.getUUID());
+    }
+
+    public static int dodgePick(ServerPlayer p) {
+        return p == null ? 0 : dodgePreferred.getOrDefault(p.getUUID(), 0);
     }
 
     private static void startCast(ServerPlayer p, MagicData d, MoveDef m) {
@@ -1211,8 +1281,9 @@ public final class Casting {
                 || !p.hasLineOfSight(t.target) || p.distanceTo(t.target) > m.range() + 1)) return;
 
         var standing = guards.get(p);
-        if (standing != null && (standing.move.behavior().flag("replace_on_other_cast", false)
-                || standing.move.id().equals(m.id()))) {
+        if (standing != null && !MovementSpells.isMovementSpell(m)
+                && (standing.move.behavior().flag("replace_on_other_cast", false)
+                        || standing.move.id().equals(m.id()))) {
             endGuard(p, standing);
         }
 
@@ -1237,7 +1308,8 @@ public final class Casting {
         // Step 2.7: buffs on the caster ("self_effects"); a self move with no damage counts a mastery use per cast.
         String self = m.behavior().text("self_effects", "");
         if (!self.isEmpty()) applyEffects(p, self, m.id());
-        if (m.damage() <= 0 && (!self.isEmpty() || m.behavior().num("damage_reduction", 0) > 0 || m.behavior().num("heal_hp", 0) > 0))
+        if (m.damage() <= 0 && (!self.isEmpty() || m.behavior().num("damage_reduction", 0) > 0
+                || m.behavior().num("heal_hp", 0) > 0 || MovementSpells.isMovementSpell(m)))
             com.arcaneguilds.magic.progress.Mastery.onHit(p, m, time);
         ModNetwork.sync(p);
     }
@@ -1465,6 +1537,16 @@ public final class Casting {
 
         @Override public void pin(LivingEntity target, long untilTick, boolean heavy) { Casting.pin(target, untilTick, heavy, m); }
         @Override public void dashCaster(Vec3 flat, double reach) { Casting.dash(p, flat, reach); }
+        @Override public void grantDodgePass(int ticks) { dodgePassUntil.put(p.getUUID(), time + Math.max(1, ticks)); }
+        @Override public String dodgeDirection() { return dodgeDirs.getOrDefault(p.getUUID(), ""); }
+        @Override public void liftCaster(double vy) {
+            if (vy > 0) {
+                var vel = p.getDeltaMovement();
+                p.setDeltaMovement(vel.x, Math.max(vel.y, vy), vel.z);
+                p.hurtMarked = true;
+                p.fallDistance = 0;
+            }
+        }
 
         @Override
         public void rushCaster(Vec3 flat, double reach, double perTick, double width, boolean pierce,
@@ -2832,6 +2914,9 @@ public final class Casting {
         roars.removeIf(roar -> roar.cast.p == p);
         drawnItems.remove(p.getUUID());
         itemSwapReady.remove(p.getUUID());
+        dodgePassUntil.remove(p.getUUID());
+        dodgePreferred.remove(p.getUUID());
+        dodgeDirs.remove(p.getUUID());
         shots.remove(p);
         queued.remove(p);
         sweeps.remove(p);
@@ -2870,6 +2955,9 @@ public final class Casting {
         breakFreeReady.clear();
         drawnItems.clear();
         itemSwapReady.clear();
+        dodgePassUntil.clear();
+        dodgePreferred.clear();
+        dodgeDirs.clear();
         breakFreeMashes.clear();
         ChainTracker.reset();
         ReactionTracker.reset();

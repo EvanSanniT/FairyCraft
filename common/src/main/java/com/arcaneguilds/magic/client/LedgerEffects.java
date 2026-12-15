@@ -1124,7 +1124,8 @@ public final class LedgerEffects {
             com.arcaneguilds.magic.client.fx.SoulShapes.arm(out, P1, P2, P3, soul, age, light);
             return;
         }
-        if (look.equals("satan_soul_full") || look.equals("harpy")) {
+        if (look.equals("satan_soul_full") || look.equals("harpy")
+                || look.equals("dark_ecriture_darkness") || look.equals("astral_body")) {
             var fr = frame(m, 0, 0, 0);
             boolean harpy = look.equals("harpy");
             if (first) {
@@ -1133,6 +1134,10 @@ public final class LedgerEffects {
                 set(P3, m.up());
             } else {
                 if (harpy) com.arcaneguilds.magic.client.fx.FullFormShapes.harpy(out, fr, null, age, false, light);
+                else if (look.equals("dark_ecriture_darkness"))
+                    com.arcaneguilds.magic.client.fx.FullFormShapes.darkness(out, fr, null, age, false, light);
+                else if (look.equals("astral_body"))
+                    com.arcaneguilds.magic.client.fx.FullFormShapes.astralBody(out, fr, null, age, false, light);
                 else com.arcaneguilds.magic.client.fx.FullFormShapes.satanSoulFull(out, fr, null, age, false, light);
                 fr = frame(m, 0, 0, 0);
                 fr.at(.38, 1.22, .02, P1);
@@ -1140,6 +1145,10 @@ public final class LedgerEffects {
                 set(P3, m.forward());
             }
             if (harpy) com.arcaneguilds.magic.client.fx.FullFormShapes.harpyArm(out, P1, P2, P3, age, light);
+            else if (look.equals("dark_ecriture_darkness"))
+                com.arcaneguilds.magic.client.fx.FullFormShapes.darknessArm(out, P1, P2, P3, age, light);
+            else if (look.equals("astral_body"))
+                com.arcaneguilds.magic.client.fx.FullFormShapes.astralBodyArm(out, P1, P2, P3, age, light);
             else if (first) MoveShapes.demonClaw(out, fr, age, light);
             return;
         }

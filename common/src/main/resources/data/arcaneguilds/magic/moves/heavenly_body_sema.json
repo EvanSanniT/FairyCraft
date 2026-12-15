@@ -1,0 +1,35 @@
+{
+  "title": "True Heavenly Body Magic: Sema",
+  "school": "arcaneguilds:heavenly_body",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 14,
+  "cooldown_ticks": 30,
+  "damage": 15,
+  "range": 12,
+  "radius": 4.0,
+  "max_targets": 8,
+  "form": "arcaneguilds:astral_body",
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "form_only": true,
+    "delay_ticks": 18,
+    "duration_ticks": 34
+  },
+  "fx": {
+    "preset": "arcaneguilds:heavenly_body_sema",
+    "seal": "heavenly_body",
+    "tint": "#FFD452"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "character": "Jellal Fernandes",
+    "canon": true
+  }
+}

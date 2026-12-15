@@ -281,5 +281,9 @@
     "rare": 5,
     "epic": 4,
     "legendary": 1
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:tactical_roll",
+    "arcaneguilds:blast_backstep"
+  ]
 }

@@ -48,5 +48,9 @@
         "arcaneguilds:lightning_god_slayer"
       ]
     }
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:thunder_flicker",
+    "arcaneguilds:tempest_arc"
+  ]
 }

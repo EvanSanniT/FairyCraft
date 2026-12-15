@@ -220,4 +220,102 @@ public final class FullFormShapes {
             cel(out, SPIKE, Materials.BONE, TALON, light, 1f);
         }
     }
+
+    // ---- Dark Écriture: Darkness (Freed) ----
+
+    private static final int RUNE_INK = 0x1F0B2E, RUNE_VIOLET = 0x5B288A, RUNE_BRIGHT = 0xC85CFF,
+            ASTRAL_INDIGO = 0x26346E, ASTRAL_GOLD = 0xFFD452, ASTRAL_PALE = 0xFFF4B8;
+
+    public static void darkness(FxTarget out, Frame fr, float[] limbs, double age, boolean flying, int light) {
+        Materials.Material demon = Materials.DEMON;
+        double flap = Math.sin(age * (flying ? .38 : .18)) * (flying ? .42 : .15);
+        // Modest bat-script wings spanning from shoulder blades.
+        for (int side = -1; side <= 1; side += 2) {
+            plate(out, fr, side * .26, 1.38, 0, side * .6, 1, 0, .18, .2, .05, demon, RUNE_VIOLET, light);
+            for (int v = 0; v < 4; v++) {
+                double span = .38 + v * .18;
+                double dy = .55 - v * .22 + flap * (v + 1) * .12;
+                fr.at(side * .16, 1.32, -.16, A);
+                fr.dir(side * span, dy, -.42 - v * .06, B);
+                double l = Math.sqrt(B[0] * B[0] + B[1] * B[1] + B[2] * B[2]);
+                for (int k = 0; k < 3; k++) B[k] /= l;
+                POSE.origin(A[0] + B[0] * span * .55, A[1] + B[1] * span * .55, A[2] + B[2] * span * .55)
+                        .aim(B[0], B[1], B[2]).scale(.12, .025, span * 1.15);
+                cel(out, SLAB, demon, v % 2 == 0 ? RUNE_INK : RUNE_VIOLET, light, 1f);
+                if (v == 0 || v == 3) glow(SLAB, .45f, RUNE_BRIGHT, out);
+            }
+            // Curved ink horns on crown.
+            double[] h0 = head(fr, limbs, -side * 2.5, -7.2, 0.8, side * .15, 1.8, -.03, A);
+            double[] h1 = head(fr, limbs, -side * 4.5, -10.5, 3.2, side * .28, 2.02, -.18, B);
+            MoveShapes.rod(out, h0, h1, .048, .012, demon, RUNE_VIOLET, light, false);
+            head(fr, limbs, -side * 1.7, -4.4, -4.2, side * .1, 1.62, .14, C);
+            POSE.origin(C[0], C[1], C[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(.045, .022, .02);
+            glow(SLAB, .85f, RUNE_BRIGHT, out);
+        }
+        // Dark rune mantle at waist + chest seal.
+        for (int i = 0; i < 6; i++) {
+            double a = (i + .5) / 6 * TAU;
+            double sx = Math.sin(a), sz = Math.cos(a);
+            plate(out, fr, sx * .21, .72, sz * .14, sx, -.3, sz, .14, .22, .03, demon, RUNE_INK, light);
+        }
+        fr.at(0, 1.18, .17, A);
+        POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).roll(age * .08).scale(.07, .07, .02);
+        glow(SLAB, .8f, RUNE_BRIGHT, out);
+    }
+
+    public static void darknessArm(FxTarget out, double[] elbow, double[] fist, double[] up, double age, int light) {
+        double dx = fist[0] - elbow[0], dy = fist[1] - elbow[1], dz = fist[2] - elbow[2];
+        double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (len < 1e-3) return;
+        POSE.origin((elbow[0] + fist[0]) * .5, (elbow[1] + fist[1]) * .5, (elbow[2] + fist[2]) * .5)
+                .aim(dx, dy, dz).scale(.08, .08, len * .85);
+        cel(out, SLAB, Materials.DEMON, RUNE_INK, light, 1f);
+        POSE.origin(fist[0], fist[1], fist[2]).aim(dx, dy, dz).scale(.04, .04, .22);
+        cel(out, SPIKE, Materials.DEMON, RUNE_BRIGHT, light, 1f);
+    }
+
+    // ---- Astral Body (Heavenly Body full form) ----
+
+    public static void astralBody(FxTarget out, Frame fr, float[] limbs, double age, boolean flying, int light) {
+        Materials.Material star = Materials.CELESTIAL;
+        double flap = Math.sin(age * (flying ? .34 : .16)) * (flying ? .32 : .12);
+        // Modest celestial star-wings from shoulders + indigo-gold mantle.
+        for (int side = -1; side <= 1; side += 2) {
+            plate(out, fr, side * .25, 1.39, 0, side * .5, 1, 0, .18, .18, .045, star, ASTRAL_INDIGO, light);
+            for (int f = 0; f < 4; f++) {
+                double span = .36 + f * .16;
+                double dy = .5 - f * .2 + flap * (f + 1) * .1;
+                feather(out, fr, side * .15, 1.32, -.15, side * span, dy, -.45 - f * .05,
+                        span * 1.15, .11, f % 2 == 0 ? ASTRAL_GOLD : ASTRAL_PALE, light);
+            }
+            head(fr, limbs, -side * 1.7, -4.4, -4.2, side * .1, 1.62, .14, C);
+            POSE.origin(C[0], C[1], C[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(.045, .022, .02);
+            glow(SLAB, .9f, ASTRAL_GOLD, out);
+        }
+        // Flowing astral coat-tails at waist.
+        for (int i = 0; i < 6; i++) {
+            double a = (i + .5) / 6 * TAU;
+            double sx = Math.sin(a), sz = Math.cos(a);
+            plate(out, fr, sx * .21, .72, sz * .14, sx, -.32, sz, .14, .24, .03, star,
+                    i % 2 == 0 ? ASTRAL_INDIGO : ASTRAL_GOLD, light);
+        }
+        // Floating golden star-halo behind crown.
+        double[] halo = head(fr, limbs, 0, -6.2, 4.2, 0, 1.78, -.28, A);
+        POSE.origin(halo[0], halo[1], halo[2]).aim(fr.f[0], fr.f[1], fr.f[2]).roll(age * .06).scale(.36, .36, 1);
+        glow(Primitives.ring(1, .07, 16, 4), .85f, ASTRAL_GOLD, out);
+        fr.at(0, 1.18, .17, B);
+        POSE.origin(B[0], B[1], B[2]).aim(fr.f[0], fr.f[1], fr.f[2]).roll(age * .08).scale(.07, .07, .02);
+        glow(SLAB, .85f, ASTRAL_GOLD, out);
+    }
+
+    public static void astralBodyArm(FxTarget out, double[] elbow, double[] fist, double[] up, double age, int light) {
+        double dx = fist[0] - elbow[0], dy = fist[1] - elbow[1], dz = fist[2] - elbow[2];
+        double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (len < 1e-3) return;
+        POSE.origin((elbow[0] + fist[0]) * .5, (elbow[1] + fist[1]) * .5, (elbow[2] + fist[2]) * .5)
+                .aim(dx, dy, dz).scale(.075, .075, len * .82);
+        cel(out, SLAB, Materials.CELESTIAL, ASTRAL_INDIGO, light, 1f);
+        POSE.origin(fist[0], fist[1], fist[2]).aim(0, 1, 0).scale(.085);
+        glow(BALL, .8f, ASTRAL_GOLD, out);
+    }
 }

@@ -1,0 +1,36 @@
+{
+  "title": "Dark Écriture: Doom",
+  "school": "arcaneguilds:script_magic",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 12,
+  "cooldown_ticks": 24,
+  "damage": 12,
+  "range": 16,
+  "radius": 0.9,
+  "max_targets": 4,
+  "form": "arcaneguilds:dark_ecriture_darkness",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "form_only": true,
+    "width": 0.9,
+    "pierce": true,
+    "effects": "weakness:60:0"
+  },
+  "fx": {
+    "preset": "arcaneguilds:dark_ecriture_doom",
+    "seal": "script_magic",
+    "tint": "#C85CFF"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Freed Justine",
+    "canon": false
+  }
+}

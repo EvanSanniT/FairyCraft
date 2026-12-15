@@ -89,7 +89,8 @@ public final class KitJson {
                 strings(o.get("full_forms")), o.has("wip") && o.get("wip").getAsBoolean(),
                 o.has("lost") ? lost(o.getAsJsonObject("lost")) : null,
                 arsenalTarget(o.get("arsenal_target")),
-                text(o, "chain_name", "Chain!"));
+                text(o, "chain_name", "Chain!"),
+                strings(o.get("movement_moves")));
     }
 
     private static java.util.Map<ArsenalEntry.Rarity, Integer> arsenalTarget(JsonElement e) {

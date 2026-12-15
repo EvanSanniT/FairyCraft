@@ -151,16 +151,18 @@ class KitRulesTest {
         int pool = schools.values().stream().mapToInt(s -> s.poolMoves().size()).sum() - soulSpells - soulFullSpells;
         assertEquals(2 * schools.size(), pool, "step 2.7: every school has two pool moves (Evan, Dec 11: Fire has three since Purple Rain moved later, Demon one since its partial Satan Soul spell went)");
         int full = schools.values().stream().mapToInt(s -> s.fullForms().size()).sum();
-        assertEquals(3, full, "the first full transformations (Satan Soul, Beast Soul, Animal Soul: Harpy)");
+        assertEquals(5, full, "Satan Soul, Beast Soul, Harpy, Dark Écriture: Darkness, and Astral Body");
+        int movement = schools.values().stream().mapToInt(s -> s.movementMoves().size()).sum();
+        assertEquals(2 * schools.size(), movement, "step 3.12b: 2 movement spells per school across all 38 schools");
         long formOnly = moves.values().stream().filter(m -> m.behavior().flag("form_only", false)).count();
         long itemSpells = moves.values().stream().filter(m -> m.behavior().flag("item", false)).count();
         long arts = moves.values().stream().filter(m -> m.behavior().flag("weapon_art", false)).count();
         assertEquals(6, arts, "step 3.8b adds a default Weapon Art per kind");
         assertEquals(15 + 77 + 36 + 36 + 112, itemSpells - arts, "step 2.14 (15), 3.9a (77), 3.9b (36), converted 3.9c soul partials (36) and 3.10 Common/Uncommon item + soul partial spells (112)");
-        assertEquals(8 + itemSpells + soulFullSpells, formOnly, "step 2.13: four full-form spells each (Evan: a full form holds 4 of its own)");
+        assertEquals(16 + itemSpells + soulFullSpells, formOnly, "step 2.13 + 3.12b: 16 school full-form spells + 192 soul full-form spells + item/soul-partial spells + weapon arts");
         long published = schools.values().stream().filter(s -> !s.wip()).count();
-        assertEquals(4 * published + full + formOnly + 2 * souls.size() + soulSpells, moves.size(),
-                "two starters per school plus pool moves, full forms and full-form spells, no strays");
+        assertEquals(4 * published + full + formOnly + movement + 2 * souls.size() + soulSpells, moves.size(),
+                "two starters per school plus pool moves, full forms, full-form spells and movement spells, no strays");
         assertEquals(7, schools.values().stream().filter(s -> s.path() == SchoolDef.Path.MISC).count(), "seven Misc schools");
         assertFalse(schools.containsKey("arcaneguilds:dynamic_ice_make"), "Dynamic Ice-Make merged into Ice-Make");
         var c = new KitCatalog(moves, schools, errors);

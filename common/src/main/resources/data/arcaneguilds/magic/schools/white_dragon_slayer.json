@@ -44,5 +44,9 @@
       "effects": [],
       "not_from": []
     }
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:gleam_step",
+    "arcaneguilds:white_beam_shift"
+  ]
 }

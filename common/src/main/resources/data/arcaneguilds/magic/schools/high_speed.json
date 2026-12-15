@@ -23,5 +23,9 @@
     "magic_power": 0.1,
     "focus": 0.15,
     "speed": 0.35
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:quickstep",
+    "arcaneguilds:mirage_blitz"
+  ]
 }

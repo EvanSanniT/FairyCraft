@@ -46,5 +46,9 @@
         "arcaneguilds:sky_god_slayer"
       ]
     }
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:breeze_slip",
+    "arcaneguilds:momentary_wind"
+  ]
 }

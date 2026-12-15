@@ -20,11 +20,20 @@ import java.util.List;
  * @param fullForms    step 2.10 full transformations (Prestige I and up): equipped in the Forms tab, taken with
  *                     V, each with its own loadout; never in a spell slot
  * @param chainName    step 3.11 callout text shown when a 3-move chain lands (defaults to {@code "Chain!"})
+ * @param movementMoves step 3.12b per-school movement spells outside the 4 loadout slots (Level 1 + Rank C)
  */
 public record SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
                         List<String> poolMoves, StatWeights statWeights, java.util.Map<String, String> grows,
                         List<ArsenalEntry> arsenal, MagicRole role, List<String> fullForms, boolean wip, LostDef lost,
-                        java.util.Map<ArsenalEntry.Rarity, Integer> arsenalTarget, String chainName) {
+                        java.util.Map<ArsenalEntry.Rarity, Integer> arsenalTarget, String chainName,
+                        List<String> movementMoves) {
+    public SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
+                     List<String> poolMoves, StatWeights statWeights, java.util.Map<String, String> grows,
+                     List<ArsenalEntry> arsenal, MagicRole role, List<String> fullForms, boolean wip, LostDef lost,
+                     java.util.Map<ArsenalEntry.Rarity, Integer> arsenalTarget, String chainName) {
+        this(id, path, lostMagic, starterMoves, legacyKit, poolMoves, statWeights, grows, arsenal, role, fullForms,
+                wip, lost, arsenalTarget, chainName, List.of());
+    }
     public SchoolDef(String id, Path path, boolean lostMagic, List<String> starterMoves, boolean legacyKit,
                      List<String> poolMoves, StatWeights statWeights, java.util.Map<String, String> grows,
                      List<ArsenalEntry> arsenal, MagicRole role, List<String> fullForms, boolean wip, LostDef lost,
@@ -95,5 +104,6 @@ public record SchoolDef(String id, Path path, boolean lostMagic, List<String> st
         role = role == null ? MagicRole.NONE : role;
         arsenalTarget = arsenalTarget == null ? java.util.Map.of() : java.util.Map.copyOf(arsenalTarget);
         chainName = chainName == null || chainName.isBlank() ? "Chain!" : chainName;
+        movementMoves = movementMoves == null ? List.of() : List.copyOf(movementMoves);
     }
 }

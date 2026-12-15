@@ -192,6 +192,10 @@ public final class ModNetwork {
                                             if (m.revision == d.revision)
                                                 Casting.input(p, m.action);
                                         }
+                                        case "dodge", "dodge1", "dodge2", "dodge_pick" -> {
+                                            if (m.revision == d.revision)
+                                                Casting.input(p, m.action, m.school);
+                                        }
                                     }
                                 }));
     }
@@ -665,6 +669,13 @@ public final class ModNetwork {
                     * ServerSettings.cooldownMultiplier());
             t.putInt("cdt" + slot, cd);
         }
+        var dodge = Casting.activeDodge(p, d);
+        t.putString("dodge_id", dodge == null ? "" : dodge.id());
+        t.putInt("dodge_cd", dodge == null ? 0 : (int) Math.clamp(d.readyAt(dodge) - time, 0L, 6000L));
+        t.putInt("dodge_cdt", dodge == null ? 0 : (int) Math.round(
+                com.arcaneguilds.magic.progress.Mastery.cooldownTicks(persistent, dodge) * ServerSettings.cooldownMultiplier()));
+        t.putInt("dodge_cost", dodge == null ? 0 : com.arcaneguilds.magic.progress.Mastery.cost(d, dodge));
+        t.putInt("dodge_pick", Casting.dodgePick(p));
         t.putBoolean("open", open);
         t.putBoolean("enrollment_reply", reply);
         NetworkManager.sendToPlayer(p, new State(t));

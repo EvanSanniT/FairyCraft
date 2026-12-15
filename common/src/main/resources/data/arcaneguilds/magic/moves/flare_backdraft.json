@@ -1,0 +1,38 @@
+{
+  "title": "Flare Backdraft",
+  "school": "arcaneguilds:fire",
+  "slot": 0,
+  "role": "defensive",
+  "shape": "shield",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 2
+  },
+  "cost": 7,
+  "cooldown_ticks": 40,
+  "damage": 0,
+  "range": 6.0,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "dodge": true,
+    "dodge_tier": 2,
+    "rank": "C",
+    "pass_through_ticks": 6,
+    "duration_ticks": 12,
+    "direction": "back",
+    "lift": 0.28
+  },
+  "fx": {
+    "preset": "arcaneguilds:dodge_back",
+    "seal": "fire",
+    "tint": "#FF6A1A"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "Macao Conbolt",
+    "canon": false
+  }
+}

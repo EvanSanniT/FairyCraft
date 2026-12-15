@@ -17,26 +17,31 @@
   - **Beast Soul lingering bug:** Needs root-cause isolation across leave-form/respawn/dimension/client-track sync and a GameTest.
 - Authored `NAMES-3.12b.md` at repo root with all 76 movement spells (2 per school × 38 schools), `Dark Écriture: Darkness` + 4 spells, and proposed `Astral Body` (`heavenly_body`) + 4 canon Jellal spells, each tagged `(C)` / `(O)` (`0d84cbd`).
 - Implemented Iron Hide 5-plate blocking (`beast_soul_iron_hide.json`, `Casting.Aura.plates` + `Casting.guarded`, `Step215Shapes.ironHide` drawing 5 plates & removing broken plates, `LedgerEffects.guardHits`, `PowerScore.protect`, `WallSizesTest`, `Step211RulesTest`, `Step211Tests`).
-- Fixed Beast Soul / full-form lingering bug across server & client (`Casting.syncScale` called from `Power.syncAttributes`, `Casting.endForm` cancelling pending form moves, `Casting.input("exit")` cancelling full-form windups, `LedgerEffects.reconcileLocalForm` called from `ClientPayloads.sync`).
+- Fixed Beast Soul / full-form lingering bug across server & client (`Casting.syncScale` called from `Power.syncAttributes`, `Casting.endForm` cancelling pending form moves, `Casting.input("exit")` cancelling full-form windups, `LedgerEffects.reconcileLocalForm` called from `ClientPayloads.sync`) (`c149bc1`).
+- Implemented movement spells engine (`MovementSpells`, `DODGE` keybind on Left Alt, `Casting.castDodge` + 6-tick shot pass-through in `Casting.targets`, `DashBehavior` / `BlinkBehavior` 4-direction/vault/backstep support, Rank C gate at Lv 50, `FormSlots` no-leave on dodge, K menu Loadout dodge strip, and `SpellHud` dodge icon + cooldown).
+- Generated all 76 movement spells (`2` × `38` schools) + `Dark Écriture: Darkness` and `Astral Body` (`heavenly_body`) full forms + their 8 full-form spells via `tools/data/playtest312b.py`.
+- Added bespoke cel-shaded full-form visuals (`FullFormShapes.darkness`, `FullFormShapes.astralBody`, `PlayerFormLayer`, `LedgerEffects.form`), 8 full-form spell presets + 5 dodge trail presets (`Step312bShapes`, `FxPresets`, `KnownFxPresets`, `SoundStacks`).
+- Updated JUnit count/band tests (`KitRulesTest`, `StarterBalanceSheetTest`, `MagicPersistenceTest`, `Step215RulesTest`, `Step33-36RulesTest`), added `Step312bRulesTest` & `Step312bTests` GameTests, added `dodges` & `forms-312b` bench scenes (`LookScenes`, `AutoBench`, `.github/workflows/ci.yml`).
 
 ## In progress
-- Starting Step 4: Movement Spells engine (`DODGE` key Left Alt, 6-tick pass-through, Rank C gate, K menu Loadout display, HUD dodge icon + cooldown).
+- Running `./gradlew build` and `./gradlew :neoforge:runGameTestServer`, then verifying CI (`build`, `gametest`, `bench (fabric)`, `bench (neoforge)`).
 
 ## Next
-1. Implement Movement Spells engine, `DODGE` key (`Left Alt`), K menu Loadout row, and HUD dodge icon/cooldown.
-2. Generate all 76 movement spells + `dark_ecriture_darkness_full` + `astral_body_full` + their 8 spells via `tools/data/playtest312b.py`, add cel-shaded full-form visuals (`FullFormShapes` / `PlayerFormLayer`) + look presets (`FxPresets`), and pass `Step30RulesTest`, `SpellReachTest`, and count tests.
-3. Add `"dodges"` multi-page bench scene (`LookScenes` + `AutoBench`) + `.github/workflows/ci.yml` branch trigger, add `Step312bRulesTest` & `Step312bTests` GameTests, run full local tests & CI, and open Draft PR.
+1. Verify `./gradlew build` and `:neoforge:runGameTestServer` pass locally.
+2. Check GitHub Actions CI (`build`, `gametest`, `bench (fabric)`, `bench (neoforge)`) and visually inspect rendered screenshots from `bench (neoforge)` log if available, or confirm green CI.
+3. Open Draft PR (`"Phase 3 step 3.12b: movement spells and playtest follow-ups"`) and deliver final report with numbered next ideas.
 
 ## Tests
-- `./gradlew :common:test --tests WallSizesTest --tests Step211RulesTest --tests Step30RulesTest`: PASS (2026-12-15).
+- `./gradlew :common:test`: PASS (267/267, 0 failed, 0 skipped, 2026-12-15).
 
 ## Decisions & open questions
 - `NAMES-3.12b.md` awaiting Evan's approval for `(O)` names and the proposed Heavenly Body form name **Astral Body**.
 - Replaced proposed `Card Conversion` with `Trump Card: Slip` because `arcaneguilds:card_conversion` already exists in the move catalog.
 
 ## Shared files touched (for parallel 3.14 coordination)
-- `Casting.java` (Aura plates + guarded check, syncScale/endForm cleanup)
-- `LedgerEffects.java` (`reconcileLocalForm`, `guardHits` for `beast_soul_iron_hide`)
+- `Casting.java` (Aura plates + guarded check, syncScale/endForm cleanup, `castDodge` / `isPhasingShots`)
+- `LedgerEffects.java` (`reconcileLocalForm`, `guardHits` for `beast_soul_iron_hide`, `form` cases for `dark_ecriture_darkness` & `astral_body`)
+- `.github/workflows/ci.yml` (`Movement spells and new form screenshots` NeoForge bench step for `magic/step-3.12b-playtest`)
 
 ## How to run
 - `./gradlew :common:test`

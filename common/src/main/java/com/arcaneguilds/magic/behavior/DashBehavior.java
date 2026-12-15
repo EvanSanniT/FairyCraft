@@ -23,6 +23,19 @@ public final class DashBehavior implements SpellBehavior {
         double launchY = b.num("launch_y", 0.0);
         int fxTicks = b.integer("duration_ticks", 14);
         Vec3 a = ctx.eye(), dir = ctx.look(), flat = ctx.flatDir();
+        if (b.flag("dodge", false)) {
+            ctx.grantDodgePass(b.integer("pass_through_ticks", com.arcaneguilds.magic.MovementSpells.DEFAULT_PASS_THROUGH_TICKS));
+            Vec3 moveDir = dodgeVector(ctx);
+            Vec3 start = ctx.caster().getEyePosition().add(0, -0.45, 0);
+            Vec3 clipEnd = ctx.clip(start, start.add(moveDir.scale(range)));
+            double reach = Math.max(0.4, Math.min(range, start.distanceTo(clipEnd) - 0.35));
+            ctx.dashCaster(moveDir, reach);
+            ctx.liftCaster(b.num("lift", 0.0));
+            Vec3 after = ctx.caster().getEyePosition().add(0, -0.45, 0);
+            Vec3 to = after.distanceToSqr(start) > 0.04 ? after : start.add(moveDir.scale(Math.max(1.0, reach)));
+            ctx.fx("strike", start, to, fxTicks, Math.max(0.8, width));
+            return true;
+        }
         Vec3 end = ctx.lane(a, a.add(dir.scale(range)));
 
         double rushSpeed = b.num("rush_speed", 0.0);
@@ -72,5 +85,15 @@ public final class DashBehavior implements SpellBehavior {
             }
         }
         return true;
+    }
+
+    public static Vec3 dodgeVector(BehaviorContext ctx) {
+        Vec3 flat = ctx.flatDir();
+        String dir = ctx.dodgeDirection();
+        if ("back".equals(dir) || (dir.isEmpty() && "back".equals(ctx.params().text("direction", ""))))
+            return flat.scale(-1);
+        if ("left".equals(dir)) return new Vec3(flat.z, 0, -flat.x);
+        if ("right".equals(dir)) return new Vec3(-flat.z, 0, flat.x);
+        return flat;
     }
 }

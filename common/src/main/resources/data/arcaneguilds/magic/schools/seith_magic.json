@@ -23,5 +23,9 @@
     "magic_power": 0.2,
     "focus": 0.25,
     "speed": 0.1
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:puppet_sway",
+    "arcaneguilds:doll_switch"
+  ]
 }

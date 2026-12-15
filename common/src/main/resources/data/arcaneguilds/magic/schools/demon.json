@@ -377,5 +377,9 @@
     "rare": 4,
     "epic": 3,
     "legendary": 1
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:demon_skim",
+    "arcaneguilds:abyssal_wingburst"
+  ]
 }

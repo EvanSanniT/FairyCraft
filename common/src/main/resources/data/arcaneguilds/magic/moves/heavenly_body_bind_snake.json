@@ -1,0 +1,38 @@
+{
+  "title": "Bind Snake",
+  "school": "arcaneguilds:heavenly_body",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 35,
+  "damage": 6,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 1,
+  "form": "arcaneguilds:astral_body",
+  "behavior": {
+    "type": "arcaneguilds:bind",
+    "form_only": true,
+    "duration_ticks": 20,
+    "interval_ticks": 10,
+    "width": 0.7,
+    "pin": true,
+    "reset_immunity": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:heavenly_body_bind_snake",
+    "seal": "heavenly_body",
+    "tint": "#FFD452"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Jellal Fernandes",
+    "canon": true
+  }
+}

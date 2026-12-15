@@ -70,6 +70,8 @@ final class LookScenes {
         DRAGONS,
         /** Step 3.11: all five two-caster element reactions side by side with puffs and callouts. */
         REACTIONS,
+        /** Step 3.12b: paginated gallery of all 38 schools' 2 movement spells. */
+        DODGES,
         RAIDS
     }
 
@@ -83,7 +85,7 @@ final class LookScenes {
         return scene == Scene.LANCE || scene == Scene.RANKS ? LANCE_TICKS
                 : scene == Scene.IMPACT || scene == Scene.POSES || scene == Scene.HERO || scene == Scene.FORMS
                 || scene == Scene.TRAVEL || scene == Scene.TEACHERS || scene == Scene.DRAGONS
-                || scene == Scene.REACTIONS ? IMPACT_TICKS : SHAPES_TICKS;
+                || scene == Scene.REACTIONS || scene == Scene.DODGES ? IMPACT_TICKS : SHAPES_TICKS;
     }
 
     // Peaks seen while CROWD runs: live particles, most from one player, most from one cast.
@@ -103,6 +105,7 @@ final class LookScenes {
         removeTeachers();
         ReactionFx.clear();
         reactionBeat = -2;
+        dodgeBeat = -2;
         crowdClock = 0;
     }
 
@@ -125,6 +128,7 @@ final class LookScenes {
         if (scene == Scene.TRAVEL) travel(origin);
         if (scene == Scene.TEACHERS || scene == Scene.DRAGONS) teachers(scene, origin);
         if (scene == Scene.REACTIONS) reactions(origin);
+        if (scene == Scene.DODGES) dodges(origin);
         if (scene != Scene.CROWD) return;
         int clock = crowdClock++;
         Vec3 target = origin.add(0, 1.2, 10.5);
@@ -387,9 +391,17 @@ final class LookScenes {
     private static final net.minecraft.client.player.RemotePlayer[] FORMERS = new net.minecraft.client.player.RemotePlayer[8];
     /** Bench: four wearers (Iron Bull, Satan Soul, Iron Bull, Satan Soul) to check the frame cost and callouts. */
     static boolean formCrowd;
+    /** Step 3.12b: Dark Écriture: Darkness & Astral Body front and back. */
+    private static final String[] FORMS_312B = {
+        "arcaneguilds:dark_ecriture_darkness_full", "arcaneguilds:astral_body_full"
+    };
+    static boolean forms312b;
     /** Step 3.9c bench: the page of soul full forms shown two at a time (-1 = off). */
     static int soulPage = -1;
     static final int SOULS_PER_PAGE = 2;
+    static int dodgePage = 0;
+    static final int DODGES_PER_PAGE = 8;
+    private static int dodgeBeat = -2;
     private static final double[] SOUL_X = {1.5, -1.5};
     static int formPeakLive;
     // Per beat: ticks since the tell (-1 none), since the release (-1 none).
@@ -406,6 +418,7 @@ final class LookScenes {
         formAge = -1;
         formBeat = -2;
         formCrowd = false;
+        forms312b = false;
         soulPage = -1;
         formPeakLive = 0;
     }
@@ -492,14 +505,14 @@ final class LookScenes {
             handForm();
             return;
         }
-        int wearers = soulPage >= 0 ? SOULS_PER_PAGE : formCrowd ? CROWD_MOVES.length : 2;
+        int wearers = (soulPage >= 0 || forms312b) ? SOULS_PER_PAGE : formCrowd ? CROWD_MOVES.length : 2;
         formPeakLive = Math.max(formPeakLive, MagicFx.PARTICLES.live());
         for (int k = 0; k < wearers; k++) {
             if (FORMERS[k] != null && FORMERS[k].level() == level && !FORMERS[k].isRemoved()) continue;
             var profile = new com.mojang.authlib.GameProfile(
                     java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-form-" + k).getBytes()), "Form" + (k + 1));
             var p = new net.minecraft.client.player.RemotePlayer(level, profile);
-            Vec3 at = origin.add(soulPage >= 0 ? SOUL_X[k] : formCrowd ? CROWD_X[k] : FORM_X[k], 0, 1.5);
+            Vec3 at = origin.add((soulPage >= 0 || forms312b) ? SOUL_X[k] : formCrowd ? CROWD_X[k] : FORM_X[k], 0, 1.5);
             p.moveTo(at.x, at.y, at.z, 180, 0);
             p.setYHeadRot(180);
             p.yBodyRot = p.yBodyRotO = 180;
@@ -532,7 +545,7 @@ final class LookScenes {
             if (c == null) continue;
             int id = c.getId();
             Vec3 eye = c.getEyePosition();
-            var formDef = def(soulPage >= 0 ? soulMove(k) : formCrowd ? CROWD_MOVES[k] : FORM_MOVES[k % 2]);
+            var formDef = def(soulPage >= 0 ? soulMove(k) : forms312b ? FORMS_312B[k % 2] : formCrowd ? CROWD_MOVES[k] : FORM_MOVES[k % 2]);
             var scale = c.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
             if (scale != null) scale.setBaseValue(formDef == null ? 1.0 : formDef.behavior().num("scale", 1.0));
             LedgerEffects.benchReceive(fx(formDef, "form", id, eye, eye.add(0, 0, -1), 140, 1, poseStamp), 20);
@@ -978,6 +991,42 @@ final class LookScenes {
             String[] rx = REACTION_GALLERY[i];
             Vec3 at = origin.add((2 - i) * 2.1, 1.0, 4.8);
             ReactionFx.start(rx[0], rx[1], rx[2], at, aged);
+        }
+        LookBench.redraw();
+    }
+
+    static int dodgePages() {
+        int total = allDodgeIds().size();
+        return Math.max(1, (total + DODGES_PER_PAGE - 1) / DODGES_PER_PAGE);
+    }
+
+    private static java.util.List<String> allDodgeIds() {
+        var ids = new java.util.ArrayList<String>();
+        var schools = new java.util.TreeMap<>(com.arcaneguilds.magic.MagicKits.active().schools());
+        for (var s : schools.values()) ids.addAll(s.movementMoves());
+        return ids;
+    }
+
+    private static void dodges(Vec3 origin) {
+        int beat = LookBench.beat();
+        int step = beat >= 0 ? beat : Math.floorMod(LookBench.age() / 8, 5);
+        if (step == dodgeBeat) return;
+        dodgeBeat = step;
+        LedgerEffects.clear();
+        CastFx.clear();
+        var ids = allDodgeIds();
+        int start = Math.clamp(dodgePage, 0, Math.max(0, dodgePages() - 1)) * DODGES_PER_PAGE;
+        int end = Math.min(ids.size(), start + DODGES_PER_PAGE);
+        int aged = new int[] {1, 3, 5, 8, 11}[Math.clamp(step, 0, 4)];
+        for (int i = start; i < end; i++) {
+            int col = i - start;
+            var m = def(ids.get(i));
+            if (m == null) continue;
+            Vec3 from = origin.add((3.5 - col) * 1.1, 1.0, 2.0);
+            boolean back = "back".equals(m.behavior().text("direction", "")) || "back".equals(m.behavior().text("kind", ""));
+            double len = Math.min(4.5, Math.max(2.0, m.range()));
+            Vec3 to = from.add(0, 0, back ? -len * .5 : len);
+            LedgerEffects.benchReceive(fx(m, "strike", -2100 - col, from, to, 12, 1, ++poseStamp), aged);
         }
         LookBench.redraw();
     }

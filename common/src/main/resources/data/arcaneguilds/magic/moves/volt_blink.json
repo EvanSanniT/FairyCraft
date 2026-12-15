@@ -1,0 +1,38 @@
+{
+  "title": "Volt Blink",
+  "school": "arcaneguilds:lightning",
+  "slot": 0,
+  "role": "defensive",
+  "shape": "shield",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 2
+  },
+  "cost": 7,
+  "cooldown_ticks": 40,
+  "damage": 0,
+  "range": 7.0,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:blink",
+    "dodge": true,
+    "dodge_tier": 2,
+    "rank": "C",
+    "pass_through_ticks": 6,
+    "duration_ticks": 12,
+    "kind": "rescue",
+    "swap_ally": false
+  },
+  "fx": {
+    "preset": "arcaneguilds:dodge_blink",
+    "seal": "lightning",
+    "tint": "#FFD43B"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "character": "Laxus Dreyar",
+    "canon": false
+  }
+}

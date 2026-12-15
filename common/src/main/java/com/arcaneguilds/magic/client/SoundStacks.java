@@ -272,6 +272,21 @@ final class SoundStacks {
         alias("arcaneguilds:beast_soul_roar", "arcaneguilds:giant_stomp");
         alias("arcaneguilds:beast_soul_iron_hide", "arcaneguilds:giant_stomp");
         alias("arcaneguilds:beast_soul_charge", "arcaneguilds:high_speed_rush");
+        alias("arcaneguilds:dark_ecriture_darkness_full", "arcaneguilds:satan_soul");
+        alias("arcaneguilds:dark_ecriture_death", "arcaneguilds:demon_grip");
+        alias("arcaneguilds:dark_ecriture_destruction", "arcaneguilds:demon_blast");
+        alias("arcaneguilds:dark_ecriture_absolute_shadow", "arcaneguilds:iron_dragon_scales");
+        alias("arcaneguilds:dark_ecriture_doom", "arcaneguilds:dark_ecriture_pain");
+        alias("arcaneguilds:astral_body_full", "arcaneguilds:grand_chariot");
+        alias("arcaneguilds:heavenly_body_jiu_leixing", "arcaneguilds:lightning_bolt");
+        alias("arcaneguilds:heavenly_body_sema", "arcaneguilds:grand_chariot");
+        alias("arcaneguilds:heavenly_body_abyss_break", "arcaneguilds:darkness_wave");
+        alias("arcaneguilds:heavenly_body_bind_snake", "arcaneguilds:demon_grip");
+        alias("arcaneguilds:dodge_dash", "arcaneguilds:high_speed_rush");
+        alias("arcaneguilds:dodge_blink", "arcaneguilds:direct_line_rescue");
+        alias("arcaneguilds:dodge_slide", "arcaneguilds:ice_lance");
+        alias("arcaneguilds:dodge_glide", "arcaneguilds:storm_shred");
+        alias("arcaneguilds:dodge_back", "arcaneguilds:high_speed_rush");
     }
 
     private static void dualModeStack(String id) {

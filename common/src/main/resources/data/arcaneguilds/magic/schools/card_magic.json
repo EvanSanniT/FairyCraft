@@ -182,5 +182,9 @@
     "rare": 5,
     "epic": 4,
     "legendary": 1
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:shuffle_step",
+    "arcaneguilds:trump_card_slip"
+  ]
 }
