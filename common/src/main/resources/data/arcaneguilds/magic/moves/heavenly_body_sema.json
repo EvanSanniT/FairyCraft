@@ -6,11 +6,11 @@
   "shape": "burst",
   "cast": {
     "type": "instant",
-    "windup_ticks": 10
+    "windup_ticks": 8
   },
-  "cost": 14,
-  "cooldown_ticks": 30,
-  "damage": 15,
+  "cost": 11,
+  "cooldown_ticks": 24,
+  "damage": 16,
   "range": 12,
   "radius": 4.0,
   "max_targets": 8,

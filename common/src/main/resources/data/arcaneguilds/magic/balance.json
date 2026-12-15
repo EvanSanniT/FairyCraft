@@ -2,25 +2,82 @@
   "tolerance": 0.15,
   "bands": {
     "any.attack": {
-      "mid": 2.106382978723404
+      "mid": 1.906483735909823
     },
     "any.defense": {
-      "mid": 1.9854320987654321
+      "mid": 1.5869387755102045
     },
     "any.transform": {
-      "mid": 2.0866666666666664
+      "mid": 2.0468750000000004
+    },
+    "any.weapon": {
+      "mid": 14.078409090909092
     },
     "form.attack": {
       "mid": 2.1565217391304348
     },
+    "form.defense": {
+      "mid": 1.9854320987654321
+    },
+    "form.transform": {
+      "mid": 2.0866666666666664
+    },
+    "item_common.attack": {
+      "mid": 1.4
+    },
+    "item_common.defense": {
+      "mid": 1.3
+    },
+    "item_common.weapon": {
+      "mid": 10.829545454545453
+    },
     "item_epic.attack": {
-      "mid": 1.7208333333333334
+      "mid": 2.15
+    },
+    "item_epic.defense": {
+      "mid": 1.75
+    },
+    "item_epic.weapon": {
+      "mid": 16.24431818181818
+    },
+    "item_legendary.attack": {
+      "mid": 2.4
+    },
+    "item_legendary.defense": {
+      "mid": 1.9
+    },
+    "item_legendary.weapon": {
+      "mid": 18.951704545454547
     },
     "item_rare.attack": {
-      "mid": 1.8260869565217395
+      "mid": 1.9
+    },
+    "item_rare.defense": {
+      "mid": 1.6
+    },
+    "item_rare.weapon": {
+      "mid": 14.078409090909092
     },
     "item_uncommon.attack": {
-      "mid": 1.7625872093023256
+      "mid": 1.65
+    },
+    "item_uncommon.defense": {
+      "mid": 1.45
+    },
+    "item_uncommon.weapon": {
+      "mid": 12.453977272727272
+    },
+    "lost_pool.attack": {
+      "mid": 2.19
+    },
+    "lost_pool.defense": {
+      "mid": 1.562
+    },
+    "lost_starter.attack": {
+      "mid": 2.24
+    },
+    "lost_starter.defense": {
+      "mid": 2.75
     },
     "pool.attack": {
       "mid": 2.171489361702128
@@ -37,20 +94,8 @@
     "starter.defense": {
       "mid": 2.828571428571429
     },
-    "item_common.weapon": {
-      "mid": 9.567499999999999
-    },
-    "item_uncommon.weapon": {
-      "mid": 11.002624999999998
-    },
-    "item_rare.weapon": {
-      "mid": 12.43775
-    },
-    "item_epic.weapon": {
-      "mid": 14.351249999999999
-    },
-    "item_legendary.weapon": {
-      "mid": 16.743125
+    "weapon_art.attack": {
+      "mid": 0.258
     }
   },
   "ignore": [

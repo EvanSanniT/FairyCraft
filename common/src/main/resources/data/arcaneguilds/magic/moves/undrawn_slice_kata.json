@@ -6,16 +6,22 @@
   "shape": "strike",
   "cast": {
     "type": "instant",
-    "windup_ticks": 6
+    "windup_ticks": 4
   },
-  "cost": 9,
+  "cost": 8,
   "cooldown_ticks": 20,
   "damage": 12,
-  "range": 10,
+  "range": 18,
   "radius": 0,
   "max_targets": 1,
   "requires_item": "arcaneguilds:archenemy_sword",
-  "behavior": { "type": "arcaneguilds:strike", "kind": "lane_cut", "width": 0.6, "vertical_push": -0.35, "duration_ticks": 12 },
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "lane_cut",
+    "width": 0.6,
+    "vertical_push": -0.35,
+    "duration_ticks": 12
+  },
   "fx": {
     "preset": "arcaneguilds:slice_kata",
     "seal": "gravity_sword"

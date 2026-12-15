@@ -6,15 +6,21 @@
   "shape": "lane",
   "cast": {
     "type": "instant",
-    "windup_ticks": 8
+    "windup_ticks": 10
   },
   "cost": 10,
   "cooldown_ticks": 20,
-  "damage": 12,
-  "range": 24,
+  "damage": 10,
+  "range": 18,
   "radius": 1.6,
-  "max_targets": 6,
-  "behavior": { "type": "arcaneguilds:lane", "width": 1.6, "pierce": true, "slow_ticks": 40, "slow_amp": 0 },
+  "max_targets": 4,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 1.6,
+    "pierce": true,
+    "slow_ticks": 20,
+    "slow_amp": 0
+  },
   "fx": {
     "preset": "arcaneguilds:snow_dragon",
     "seal": "ice_make"

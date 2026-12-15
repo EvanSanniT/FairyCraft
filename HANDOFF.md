@@ -1,39 +1,45 @@
 # HANDOFF — Phase 3 step 3.13: Balance pass
 
 - **Plan:** [docs/magic/phase-3-plan.md](docs/magic/phase-3-plan.md) sections 0–3, step 3.0, and step 3.13
-- **Branch:** `magic/step-3.13-balance` (created from `origin/main` @ `e98fb12`, after step 3.12b PR #125 merged)
+- **Branch:** `magic/step-3.13-balance` (branched from `origin/main` @ `e98fb12`, after step 3.12b PR #125 merged)
 - **Last agent:** Antigravity (Gemini), 2026-12-15
-- **Parallel work boundary:** Step 3.14 (`magic/step-3.14-load-test`) may run in parallel. Keep edits to shared Java files minimal (`PowerScore.java`, `BalanceReport.java`, `BalanceBands.java`, `ModNetwork.java`, `TravelModes.java`).
+- **Parallel work boundary:** Step 3.14 (`magic/step-3.14-load-test`) may run in parallel. Keep edits to shared Java files minimal (listed below).
 
 ## Done
-- Generated baseline `docs/magic/balance-3.13-before.csv` from `Step30RulesTest` (`849` scored rows across moves, 76 movement spells, full forms, items, and weapon kinds).
-- Audited baseline findings against step 3.13 requirements:
-  - Phase 3 Lost Magic (wave 1-4) and step 3.12b movement spells (`76`) fit within current bands, EXCEPT `PowerScore` does not yet include 1st-gen Dragon Slayer `+10%`, and `balance.json` lacks dedicated `lost_starter.*` and `lost_pool.*` bands.
-  - Flagged over-band moves: `rock_avalanche` (`76`), `storm_bringer` (`79`), `water_lock` (`77`), `ice_make_snow_dragon` (`73`), `water_slicer` (`67`), `high_speed_rush` (`66`).
-  - Flagged under-band moves: `sensory_link` (`14`), `darkness_stream` (`16`), `direct_line` / `direct_line_rescue` / `direct_line_drop` / `direct_line_recall` (`10–20`), `beast_arm_iron_bull` / `*_partial` soul forms (`14–19`), `animal_soul_harpy` (`23`), `satan_soul_full` (`31`), `dark_ecriture_*` / `heavenly_body_*` (`16–37`).
-  - Area volleys (`revolvers_ricochet`, `card_storm`, `heavens_wheel_circle_sword`, `heavens_wheel_sword_storm`): AoE wide-fan spreads hit 1x per target (`reset_immunity` off); `PowerScore` already scores them as 1 hit per target, so per-shot stats need tuning (`Circle Sword`, `Sword Storm`, `Ricochet`) rather than turning them into single-target shotguns.
-  - Item rarity order: `item_epic.attack` (`34`) < `item_rare.attack` (`37`) and `item_uncommon.attack` (`35`) < `item_rare.attack`; `item_common.attack`, `item_legendary.attack`, and `item_*.defense` lack calibrated bands in `balance.json`, and 3.9/3.10 item/soul spells sit mostly around Display `22–28` (`item_*.defense` at `4–23`).
-  - Weapon Arts (`weapon_*`) have 6s/15-Mana spec in `Step38bRulesTest` (`score 3–7`), scored against `item_epic.attack` unless given a `"weapon_art.attack"` band; weapon kinds (`sword` `+21%`, `spear` `-18%`, `pistol` `+67%`, `rifle` `-33%`) need `weapons.json` rate/mana tuning.
-  - Movement forms (`TravelModes.MODES`): `Lightning Travel` is `7` Mana / `1.5 s` (`30t`) vs target `14` Mana / `2.5 s` (`50t`); `Star Step` and others need parity check against `Teleport: Blink` (`12` Mana, `2 s`).
+- Generated & committed baseline [docs/magic/balance-3.13-before.csv](docs/magic/balance-3.13-before.csv) (`849` rows, `560` pre-3.13 warnings) and tuned final [docs/magic/balance-3.13-after.csv](docs/magic/balance-3.13-after.csv) (`849` rows, `0` warnings, `0` failures).
+- **Engine & scoring (`PowerScore.java`, `BalanceReport.java`, `ModNetwork.java`):**
+  - Added `SchoolDef`-aware `PowerScore.score(move, school, moves)` so 1st-gen Dragon Slayer `+10%` counts in `PowerScore`, `/fc balance report`, and `/fc devmode` tooltips.
+  - Added explicit `lost_starter.*` & `lost_pool.*` bands in `balance.json` (updating `Step33RulesTest`, `Step34RulesTest`, `Step35RulesTest`, `Step36RulesTest` to check dedicated Lost bands rather than inherited `substring(5)`).
+  - Kept `Step216` rookie curves (`homing_shot`, `direct_line`) and `SpellReach` bounds intact (`SpellReachTest`), credited `cooldown_until_end` cycle cost for `Water Lock`, credited multi-strike persistence on `persist: true` melee forms (`Beast Arm: Iron Bull` & 48 `*_partial` souls), credited `swap_ally` protection on `Direct Line: Rescue` (plus brief Resistance II self-brace), grouped `weapon_art: true` moves into `weapon_art.attack` (preserving `Step38b`'s 15 Mana / 6 s spec), and matched `item.isSoul() && item.form()` partial soul forms to `item_<rarity>`.
+- **Flagged & non-item balance pass (`tools/data/balance313.py` -> `moves/*.json`, `balance.json`):**
+  - Tuned over-band moves (`rock_avalanche` 76->42, `storm_bringer` 79->43, `water_lock` 77->38 while keeping `60 + 100 = 8 s` lock+5 s cooldown, `ice_make_snow_dragon` 73->40, `water_slicer` 67->39, `high_speed_rush` 66->47) and under-band moves (`sensory_link` 14->42, `darkness_stream` 16->45, plus remaining Phase 1/2/3.12b starters, pools, walls within 1/2/3 s size limit, Teleport spells keeping 2 s cooldowns, and full forms).
+  - Kept area volleys (`revolvers_ricochet`, `card_storm`, `heavens_wheel_circle_sword`, `heavens_wheel_sword_storm`) as true 1-hit-per-target wide AoE spreads (`reset_immunity` off) and tuned per-shot stats into their bands.
+  - Tuned all Common/Uncommon/Rare/Epic/Legendary item & soul moves so item rarity climbs strictly (`Common 28 < Uncommon 33 < Rare 38 < Epic 43 < Legendary 48` for attacks; `26 < 29 < 32 < 35 < 38` for defenses) and tuned `weapons.json` so all 6 weapon kinds fit `item_*.weapon`.
+- **Movement forms (`TravelModes.java`):**
+  - Raised `Lightning Travel` from `7 Mana / 1.5 s` to `14 Mana / 2.5 s` (`50` ticks, dist `6..12`).
+  - Aligned `Star Step` (`10 Mana / 2.0 s`), kept `Teleport: Blink` (`12 Mana / 2.0 s`), lowered `Flight Armor` (`0.20..0.55`) and `Meteor` (`0.25..0.75`, drain `7`) below `High Speed: Run` (`0.30..1.00`), keeping Water & Ice cleanly faster than walking and well below High Speed and Teleport.
+- **Tests & Playtest checklist:**
+  - Hardened `Step30RulesTest` so ANY move > 15% outside its band fails (no more Phase 1/2/item warning exemptions) and item rarity order (`BalanceReport.rarityOrderProblems` + mean escalation) is a hard failure; added `Step313RulesTest` and `Step313Tests` (5 `@GameTest`s).
+  - Authored `PLAYTEST-3.13.md` at repo root (to be moved to `docs/magic/` before marking PR ready for merge).
 
 ## In progress
-- Designing & applying data + minimal Java updates for step 3.13.
+- Running final post-edit checks and waiting on GitHub Actions CI (`build`, `gametest`, `bench (fabric)`, `bench (neoforge)`).
 
 ## Next
-1. Update `PowerScore.java`, `BalanceReport.java`, and `ModNetwork.java` so 1st-gen Dragon Slayer `+10%` counts in `PowerScore`, Lost Magic uses its own `lost_starter` / `lost_pool` bands, and Weapon Arts use `weapon_art.attack`.
-2. Tune `TravelModes.MODES` (`Lightning Travel` 14 Mana / 2.5 s cd, line up all movement forms).
-3. Tune `weapons.json` + move JSONs (starters, pools, walls/shields within 1/2/3 s rule, Teleport 2 s cd rule, Water Lock lock+5 s rule, partial & full forms, item attacks climbing Common < Uncommon < Rare < Epic < Legendary, item defenses, volleys, Weapon Arts) and update `balance.json`.
-4. Harden `Step30RulesTest` so ALL moves outside ±15% fail (not just Phase 3) and item rarity order failure is a hard test assertion; update `Step33-36RulesTest`, `StarterBalanceSheetTest`, and add `Step313RulesTest` + `Step313Tests`.
-5. Generate & commit `docs/magic/balance-3.13-after.csv` and write `PLAYTEST-3.13.md`.
-6. Run `./gradlew :common:test`, `./gradlew build`, `:neoforge:runGameTestServer`, verify green CI, and open Draft PR.
+- Remove `HANDOFF.md` and move `PLAYTEST-3.13.md` -> `docs/magic/PLAYTEST-3.13.md` only when marking the PR ready to merge after Evan's review.
 
 ## Tests
-- Baseline `./gradlew :common:cleanTest :common:test --tests com.arcaneguilds.magic.Step30RulesTest`: PASS with 560 pre-step-3.13 warnings (Phase 1/2/items/weapons).
+- `./gradlew :common:clean :common:test`: PASS (271/271, 0 failed, 0 skipped, 2026-12-15)
+- `./gradlew build`: PASS (`checkCommonImports`, `checkMagicLook`, `:common:build`, `:fabric:build`, `:neoforge:build`, 2026-12-15)
+- `./gradlew :neoforge:runGameTestServer`: PASS (326/326 required GameTests, 0 failed, 2026-12-15)
 
-## Shared files touched
-- None committed yet (plan: `PowerScore.java`, `BalanceReport.java`, `ModNetwork.java`, `TravelModes.java`).
+## Shared files touched (for parallel 3.14 coordination)
+- `common/src/main/java/com/arcaneguilds/magic/balance/PowerScore.java`
+- `common/src/main/java/com/arcaneguilds/magic/balance/BalanceReport.java`
+- `common/src/main/java/com/arcaneguilds/core/network/ModNetwork.java`
+- `common/src/main/java/com/arcaneguilds/magic/TravelModes.java`
 
 ## How to run
-- `./gradlew :common:test`
+- `./gradlew :common:clean :common:test`
 - `./gradlew build`
 - `./gradlew :neoforge:runGameTestServer`

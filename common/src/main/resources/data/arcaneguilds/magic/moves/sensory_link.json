@@ -8,19 +8,21 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 9,
+  "cost": 8,
   "cooldown_ticks": 20,
-  "damage": 2,
+  "damage": 3,
   "range": 20,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:bind",
-    "duration_ticks": 100,
-    "interval_ticks": 50,
+    "duration_ticks": 60,
+    "interval_ticks": 20,
     "width": 0.6,
     "pin": false,
-    "link_share": true
+    "link_share": true,
+    "slow_ticks": 40,
+    "reset_immunity": true
   },
   "fx": {
     "preset": "arcaneguilds:dark_ecriture_pain",

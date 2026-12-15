@@ -8,9 +8,9 @@
     "type": "instant",
     "windup_ticks": 10
   },
-  "cost": 10,
+  "cost": 8,
   "cooldown_ticks": 20,
-  "damage": 9,
+  "damage": 7,
   "range": 0,
   "radius": 0,
   "max_targets": 1,
@@ -19,7 +19,7 @@
     "type": "arcaneguilds:form",
     "persist": true,
     "drain_per_sec": 4.0,
-    "melee_damage": 9.0,
+    "melee_damage": 7.0,
     "already_hint": "Already transformed. Let the form go with V.",
     "look": "soul_ghoul_partial"
   },

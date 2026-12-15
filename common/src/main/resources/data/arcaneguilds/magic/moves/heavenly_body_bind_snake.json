@@ -8,9 +8,9 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 11,
-  "cooldown_ticks": 35,
-  "damage": 6,
+  "cost": 10,
+  "cooldown_ticks": 24,
+  "damage": 8,
   "range": 14,
   "radius": 0,
   "max_targets": 1,
@@ -18,8 +18,8 @@
   "behavior": {
     "type": "arcaneguilds:bind",
     "form_only": true,
-    "duration_ticks": 20,
-    "interval_ticks": 10,
+    "duration_ticks": 40,
+    "interval_ticks": 20,
     "width": 0.7,
     "pin": true,
     "reset_immunity": true

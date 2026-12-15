@@ -6,9 +6,9 @@
   "shape": "burst",
   "cast": {
     "type": "instant",
-    "windup_ticks": 5
+    "windup_ticks": 6
   },
-  "cost": 8,
+  "cost": 10,
   "cooldown_ticks": 20,
   "damage": 0,
   "range": 16,

@@ -6,7 +6,7 @@
   "shape": "strike",
   "cast": {
     "type": "instant",
-    "windup_ticks": 8
+    "windup_ticks": 5
   },
   "cost": 6,
   "cooldown_ticks": 20,

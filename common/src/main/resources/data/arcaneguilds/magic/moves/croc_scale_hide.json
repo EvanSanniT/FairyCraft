@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 120,
+  "cost": 11,
+  "cooldown_ticks": 35,
   "damage": 0,
   "range": 0,
   "radius": 0,
@@ -18,7 +18,7 @@
   "behavior": {
     "type": "arcaneguilds:aura",
     "duration_ticks": 60,
-    "damage_reduction": 0.3,
+    "damage_reduction": 0.53,
     "form_only": true,
     "item": true
   },

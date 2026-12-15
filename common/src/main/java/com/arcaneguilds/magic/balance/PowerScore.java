@@ -77,11 +77,21 @@ public final class PowerScore {
         return score(move, Map.of());
     }
 
-    /** @param moves the whole catalog, for once-per-form finishers and the spells a full form unlocks */
     public static double score(MoveDef move, Map<String, MoveDef> moves) {
+        return score(move, null, moves);
+    }
+
+    /**
+     * @param school the move's school (adds 1st-gen Dragon Slayer's +10% move damage when eligible)
+     * @param moves  the whole catalog, for once-per-form finishers and the spells a full form unlocks
+     */
+    public static double score(MoveDef move, SchoolDef school, Map<String, MoveDef> moves) {
         BehaviorDef b = move.behavior();
         double cost = Math.max(move.cost(), 1);
         double cooldownTicks = move.cooldownTicks();
+        if (b.flag("cooldown_until_end", false)) {
+            cooldownTicks += b.integer("cooldown_after_end_ticks", 0) / 6.0;
+        }
         // Once per form entry (Soul Extinctor): the real price is re-entering the form.
         String required = b.text("required_form", "");
         if (!required.isEmpty() && cooldownTicks == 0) {
@@ -95,7 +105,7 @@ public final class PowerScore {
         double windup = 1 + Math.max(move.windupTicks(), 0) / 40.0;
         double utility = utility(move);
         double value = switch (kind(move)) {
-            case ATTACK, WEAPON -> attackValue(move);
+            case ATTACK, WEAPON -> attackValue(move, school);
             case DEFENSE -> protect(move) * PROTECT_SCALE;
             case TRANSFORM -> transformValue(move, moves) * TRANSFORM_SCALE;
         };
@@ -114,7 +124,7 @@ public final class PowerScore {
         return (int) Math.round(raw * DISPLAY_SCALE);
     }
 
-    private static double attackValue(MoveDef move) {
+    private static double attackValue(MoveDef move, SchoolDef school) {
         BehaviorDef b = move.behavior();
         double targets = Math.min(2.5, 1 + 0.15 * (Math.max(move.maxTargets(), 1) - 1));
         double range = 1 + Math.max(move.range(), move.radius()) / 40;
@@ -128,12 +138,18 @@ public final class PowerScore {
         }
         // Rain "waves" split the move's damage (BehaviorMath.splitWaveDamage), so they don't multiply it.
         hits *= Math.max(b.integer("combo_hits", 1), 1);
+        // Persistent melee forms (Iron Bull, partial Take Over souls) stay active across multiple strikes.
+        if (b.type().equals(KnownBehaviors.FORM) && b.flag("persist", false) && b.num("melee_damage", 0) > 0) {
+            hits = Math.max(hits, 2);
+        }
         int interval = b.integer("interval_ticks", 0);
         int duration = b.integer("duration_ticks", 0);
         if (interval > 0 && duration > 0) hits *= Math.max(1, (double) duration / interval);
         double base = Math.max(move.damage(), b.num("melee_damage", 0));
         // A zero-damage control move is scored as a starter-sized hit times its effects only (see score()).
-        double damage = base <= 0 ? CONTROL_HIT : base * hits + b.num("follow_up_damage", 0);
+        double genMult = base > 0 && school != null && school.lostMagic() && school.lost() != null
+                && "dragon".equals(school.lost().family()) && school.lost().generations().contains(1) ? 1.1 : 1.0;
+        double damage = base <= 0 ? CONTROL_HIT : (base * hits + b.num("follow_up_damage", 0)) * genMult;
         return damage * targets * range;
     }
 
@@ -160,6 +176,7 @@ public final class PowerScore {
         }
         int plates = b.integer("plates", 0);
         if (plates > 0) protect += plates * HP_PER_BLOCKED_HIT * (GUARD_SECONDS / 2);
+        if (b.flag("swap_ally", false)) protect = Math.max(protect, 20) + HP_PER_BLOCKED_HIT * 2;
         if (b.flag("dodge", false))
             protect += HP_PER_BLOCKED_HIT * (b.integer("dodge_tier", 1) >= 2 ? 2.9 : 1.5);
         // Escapes and self-buffs (blinks, Iron Hide, Mist Veil) start from a small base; utility does the rest.

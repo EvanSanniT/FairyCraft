@@ -15,7 +15,14 @@
   "radius": 3.5,
   "max_targets": 8,
   "form": "arcaneguilds:satan_soul",
-  "behavior": { "type": "arcaneguilds:burst", "form_only": true, "area_radius": 3.5, "knockback": 0.8, "vertical_push": 0.3, "duration_ticks": 16 },
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "form_only": true,
+    "area_radius": 3.5,
+    "knockback": 0.8,
+    "vertical_push": 0.3,
+    "duration_ticks": 16
+  },
   "fx": {
     "preset": "arcaneguilds:demon_blast",
     "seal": "demon",

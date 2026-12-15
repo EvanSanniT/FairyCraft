@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 120,
+  "cost": 9,
+  "cooldown_ticks": 40,
   "damage": 0,
   "range": 0,
   "radius": 0,
@@ -17,11 +17,12 @@
   "form": "arcaneguilds:card_the_sun",
   "behavior": {
     "type": "arcaneguilds:aura",
-    "duration_ticks": 80,
+    "duration_ticks": 60,
     "melee_bonus": 1.2,
     "self_effects": "strength:80:0",
     "form_only": true,
-    "item": true
+    "item": true,
+    "damage_reduction": 0.5
   },
   "fx": {
     "preset": "arcaneguilds:card_suns_strength",

@@ -6,14 +6,14 @@
   "shape": "burst",
   "cast": {
     "type": "instant",
-    "windup_ticks": 7
+    "windup_ticks": 8
   },
   "cost": 10,
   "cooldown_ticks": 20,
-  "damage": 14,
-  "range": 16,
+  "damage": 11,
+  "range": 14,
   "radius": 2.8,
-  "max_targets": 6,
+  "max_targets": 5,
   "behavior": {
     "type": "arcaneguilds:burst",
     "aimed_lane_spot": true,

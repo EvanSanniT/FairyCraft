@@ -15,7 +15,13 @@
   "radius": 2.0,
   "max_targets": 6,
   "form": "arcaneguilds:satan_soul",
-  "behavior": { "type": "arcaneguilds:lane", "form_only": true, "width": 2.0, "pierce": true, "slow_ticks": 30 },
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "form_only": true,
+    "width": 2.0,
+    "pierce": true,
+    "slow_ticks": 30
+  },
   "fx": {
     "preset": "arcaneguilds:darkness_wave",
     "seal": "demon",
