@@ -1,0 +1,17 @@
+{
+  "id": "arcaneguilds:raid_iron_fire",
+  "title": "Iron Flame",
+  "schools": [
+    "arcaneguilds:iron_dragon_slayer",
+    "arcaneguilds:fire_dragon_slayer"
+  ],
+  "shape": "lane",
+  "damage": 77,
+  "range": 22,
+  "radius": 1.1,
+  "cost_each": 18,
+  "tints": [
+    "#A5B9CF",
+    "#FF7847"
+  ]
+}

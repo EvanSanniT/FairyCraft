@@ -1,0 +1,17 @@
+{
+  "id": "arcaneguilds:raid_holy_shadow",
+  "title": "Holy Shadow Dragon's Flash Fang",
+  "schools": [
+    "arcaneguilds:white_dragon_slayer",
+    "arcaneguilds:shadow_dragon_slayer"
+  ],
+  "shape": "lane",
+  "damage": 79,
+  "range": 22,
+  "radius": 1.1,
+  "cost_each": 18,
+  "tints": [
+    "#FFF1BA",
+    "#8A57B9"
+  ]
+}

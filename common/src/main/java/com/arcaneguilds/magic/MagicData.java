@@ -41,8 +41,18 @@ public final class MagicData {
      * Step 2.5 personal bests for the Records tab. Its own block, because the main codec already has
      * DFU's maximum of 16 fields.
      */
+    public record RaidDiscovery(String partner, String date) {
+        public static final Codec<RaidDiscovery> CODEC = RecordCodecBuilder.create(b -> b.group(
+                Codec.STRING.fieldOf("partner").forGetter(RaidDiscovery::partner),
+                Codec.STRING.fieldOf("date").forGetter(RaidDiscovery::date)).apply(b, RaidDiscovery::new));
+    }
+
     public record Records(float biggestHit, float strongestStruggle, int mostClashesMinute, int bossesDefeated,
-                          int highestLevel, java.util.List<String> raids) {
+                          int highestLevel, java.util.List<String> raids, Map<String, RaidDiscovery> raidDetails) {
+        public Records(float hit, float struggle, int minute, int bosses, int level, java.util.List<String> raids) {
+            this(hit, struggle, minute, bosses, level, raids, Map.of());
+        }
+
         public Records(float hit, float struggle, int minute, int bosses, int level) {
             this(hit, struggle, minute, bosses, level, java.util.List.of());
         }
@@ -53,16 +63,29 @@ public final class MagicData {
                 Codec.INT.optionalFieldOf("most_clashes_minute", 0).forGetter(Records::mostClashesMinute),
                 Codec.INT.optionalFieldOf("bosses_defeated", 0).forGetter(Records::bossesDefeated),
                 Codec.INT.optionalFieldOf("highest_level", 1).forGetter(Records::highestLevel),
-                Codec.STRING.listOf().optionalFieldOf("raids", java.util.List.of()).forGetter(Records::raids))
+                Codec.STRING.listOf().optionalFieldOf("raids", java.util.List.of()).forGetter(Records::raids),
+                Codec.unboundedMap(Codec.STRING, RaidDiscovery.CODEC).optionalFieldOf("raid_details", Map.of())
+                        .forGetter(Records::raidDetails))
                 .apply(b, Records::new));
 
         public Records {
             raids = java.util.List.copyOf(new java.util.LinkedHashSet<>(raids));
+            raidDetails = Map.copyOf(raidDetails);
             biggestHit = Float.isFinite(biggestHit) ? Math.max(0f, biggestHit) : 0f;
             strongestStruggle = Float.isFinite(strongestStruggle) ? Math.max(0f, strongestStruggle) : 0f;
             mostClashesMinute = Math.max(0, mostClashesMinute);
             bossesDefeated = Math.max(0, bossesDefeated);
             highestLevel = Math.max(1, highestLevel);
+        }
+
+        public Records discoverRaid(String id, String partner, String date) {
+            if (raidDetails.containsKey(id)) return this;
+            var ids = new java.util.LinkedHashSet<>(raids);
+            ids.add(id);
+            var details = new java.util.HashMap<>(raidDetails);
+            details.put(id, new RaidDiscovery(partner, date));
+            return new Records(biggestHit, strongestStruggle, mostClashesMinute, bossesDefeated,
+                    highestLevel, java.util.List.copyOf(ids), details);
         }
     }
 
@@ -329,7 +352,7 @@ public final class MagicData {
                                 Records r = pair.getSecond();
                                 // Saves from before schema 6 start their records at the level they already reached.
                                 d.records = new Records(r.biggestHit(), r.strongestStruggle(), r.mostClashesMinute(),
-                                        r.bossesDefeated(), Math.max(r.highestLevel(), d.level), r.raids());
+                                        r.bossesDefeated(), Math.max(r.highestLevel(), d.level), r.raids(), r.raidDetails());
                                 return d;
                             },
                             d -> com.mojang.datafixers.util.Pair.of(com.mojang.datafixers.util.Pair.of(

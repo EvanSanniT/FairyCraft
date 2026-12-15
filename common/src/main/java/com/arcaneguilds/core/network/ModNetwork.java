@@ -77,8 +77,11 @@ public final class ModNetwork {
 
     public record Catalog(CompoundTag tag) implements CustomPacketPayload {
         public static final Type<Catalog> TYPE = new Type<>(ArcaneGuilds.id("magic_catalog"));
+        // The full post-3.10 magic catalog exceeds the ordinary 2 MiB NBT accounting budget.
+        // Keep a separate bounded budget for this server-to-client packet.
         static final StreamCodec<ByteBuf, Catalog> CODEC =
-                ByteBufCodecs.COMPOUND_TAG.map(Catalog::new, Catalog::tag);
+                ByteBufCodecs.compoundTagCodec(() -> net.minecraft.nbt.NbtAccounter.create(4L * 1024 * 1024))
+                        .map(Catalog::new, Catalog::tag);
 
         public Type<Catalog> type() {
             return TYPE;
@@ -179,6 +182,9 @@ public final class ModNetwork {
                                                     com.arcaneguilds.magic.MagicKits.active(), d, m.school);
                                             send(p, false, true);
                                         }
+                                        case "unison" -> {
+                                            if (m.revision == d.revision) UnisonRaids.press(p);
+                                        }
                                         case "break_free" -> Casting.breakFreePress(p);
                                         case "start", "start1", "start2", "start3", "start4",
                                                 "release", "release1", "release2", "release3", "release4",
@@ -277,14 +283,18 @@ public final class ModNetwork {
      */
     public static void sendCatalog(ServerPlayer p) {
         if (p.connection == null || !NetworkManager.canPlayerReceive(p, Catalog.TYPE)) return;
-        NetworkManager.sendToPlayer(
-                p, new Catalog(com.arcaneguilds.magic.kit.KitCatalogNbt.write(
-                        MagicKits.active(), MagicKits.power(), MagicKits.progression(), MagicKits.stats())));
+        NetworkManager.sendToPlayer(p, raidCatalogPacket());
+    }
+
+    private static Catalog raidCatalogPacket() {
+        var tag = com.arcaneguilds.magic.kit.KitCatalogNbt.write(
+                MagicKits.active(), MagicKits.power(), MagicKits.progression(), MagicKits.stats());
+        UnisonRaids.writeCatalog(tag);
+        return new Catalog(tag);
     }
 
     public static void broadcastCatalog(net.minecraft.server.MinecraftServer server) {
-        var packet = new Catalog(com.arcaneguilds.magic.kit.KitCatalogNbt.write(
-                MagicKits.active(), MagicKits.power(), MagicKits.progression(), MagicKits.stats()));
+        var packet = raidCatalogPacket();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (p.connection != null && NetworkManager.canPlayerReceive(p, Catalog.TYPE))
                 NetworkManager.sendToPlayer(p, packet);
@@ -542,7 +552,9 @@ public final class ModNetwork {
         recTag.putInt("most_clashes_minute", rec.mostClashesMinute());
         recTag.putInt("bosses_defeated", rec.bossesDefeated());
         recTag.putInt("highest_level", rec.highestLevel());
+        recTag.put("raids", UnisonRaids.discoveryTag(rec));
         t.put("records", recTag);
+        t.putLong("unison_ready", persistent.readyAt(UnisonRaids.COOLDOWN_ID));
         var catalog = com.arcaneguilds.magic.MagicKits.active();
         var formsTag = new CompoundTag();
         var equippedForm = com.arcaneguilds.magic.FormSlots.equipped(catalog, persistent);

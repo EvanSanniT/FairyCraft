@@ -54,6 +54,7 @@ public final class PlayerMenuScreen extends Screen {
     private boolean powerUpPage = true;
     private int powerUpScroll, powerUpRows, powerUpVisible;
     private int formsScroll, formsMaxScroll;
+    private int recordsScroll, recordsMaxScroll;
     private int chipOffset;
 
     private final List<Click> clicks = new ArrayList<>();
@@ -792,6 +793,10 @@ public final class PlayerMenuScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double sx, double sy) {
+        if (tab == Tab.RECORDS && recordsMaxScroll > 0) {
+            recordsScroll = Math.clamp(recordsScroll - (int) Math.signum(sy) * 20, 0, recordsMaxScroll);
+            return true;
+        }
         if (tab == Tab.TECHNIQUES && cardRowsTotal > cardRowsShown) {
             cardScroll = Math.clamp(cardScroll - (int) Math.signum(sy), 0, cardRowsTotal - cardRowsShown);
             return true;
@@ -1285,21 +1290,21 @@ public final class PlayerMenuScreen extends Screen {
             {PersonalBests.Kind.HIGHEST_LEVEL.label, Integer.toString(Math.max(Math.max(1, r.getInt("highest_level")), s.getInt("level")))},
             {"Clashes won", Integer.toString(s.getInt("clashes_won"))},
         };
-        int left = x + 16, room = w - 32, cy = top2;
+        int left = x + 16, room = w - 32;
+        int fullHeight = rows.length * 13 + UnisonRecords.height();
+        recordsMaxScroll = Math.max(0, fullHeight - (bottom - top2 - 5));
+        recordsScroll = Math.clamp(recordsScroll, 0, recordsMaxScroll);
+        int cy = top2 - recordsScroll;
+        g.enableScissor(left - 3, top2, left + room + 3, bottom - 5);
         for (int i = 0; i < rows.length; i++) {
-            if (cy + 12 > bottom - 24) break;
             if ((i & 1) == 0) g.fill(left - 2, cy - 2, left + room + 2, cy + 10, 0x30dcbd84);
             String val = rows[i][1];
             g.drawString(font, MenuLayout.fit(rows[i][0], room - font.width(val) - 10, font::width), left, cy, INK, false);
             g.drawString(font, val, left + room - font.width(val), cy, INK, false);
             cy += 13;
         }
-        String later = "Combinations found arrive in step 2.12, Unison Raids in 2.13.";
-        for (String line : MenuLayout.wrap(later, room, font::width)) {
-            if (cy + 9 > bottom - 4) break;
-            g.drawString(font, line, left, cy + 4, MUTED, false);
-            cy += 10;
-        }
+        UnisonRecords.draw(g, font, r.getCompound("raids"), s.getLong("unison_ready"), left, cy, room, INK, MUTED);
+        g.disableScissor();
         return null;
     }
 

@@ -300,7 +300,7 @@ jobs:
             echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
           done
       - name: Contact sheets in the log (for agents that cannot download artifacts)
-        if: ${{ always() && !(github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2' || github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers' || github.ref_name == 'magic/step-3.6-other-lost-magic' || github.head_ref == 'magic/step-3.6-other-lost-magic' || github.ref_name == 'magic/step-3.7-power-ups' || github.head_ref == 'magic/step-3.7-power-ups' || github.ref_name == 'magic/step-3.7-polish' || github.head_ref == 'magic/step-3.7-polish' || github.ref_name == 'magic/step-3.7-polish-2' || github.head_ref == 'magic/step-3.7-polish-2' || github.ref_name == 'magic/step-3.7-polish-3' || github.head_ref == 'magic/step-3.7-polish-3' || github.ref_name == 'magic/step-3.8-dual-modes' || github.head_ref == 'magic/step-3.8-dual-modes' || github.ref_name == 'magic/step-3.8-polish' || github.head_ref == 'magic/step-3.8-polish'  || github.ref_name == 'magic/powerup-roar-puffs' || github.head_ref == 'magic/powerup-roar-puffs' || github.ref_name == 'magic/step-3.8b-weapon-arts' || github.head_ref == 'magic/step-3.8b-weapon-arts') }}
+        if: ${{ always() && !(github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2' || github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers' || github.ref_name == 'magic/step-3.6-other-lost-magic' || github.head_ref == 'magic/step-3.6-other-lost-magic' || github.ref_name == 'magic/step-3.7-power-ups' || github.head_ref == 'magic/step-3.7-power-ups' || github.ref_name == 'magic/step-3.7-polish' || github.head_ref == 'magic/step-3.7-polish' || github.ref_name == 'magic/step-3.7-polish-2' || github.head_ref == 'magic/step-3.7-polish-2' || github.ref_name == 'magic/step-3.7-polish-3' || github.head_ref == 'magic/step-3.7-polish-3' || github.ref_name == 'magic/step-3.8-dual-modes' || github.head_ref == 'magic/step-3.8-dual-modes' || github.ref_name == 'magic/step-3.8-polish' || github.head_ref == 'magic/step-3.8-polish'  || github.ref_name == 'magic/powerup-roar-puffs' || github.head_ref == 'magic/powerup-roar-puffs' || github.ref_name == 'magic/step-3.8b-weapon-arts' || github.head_ref == 'magic/step-3.8b-weapon-arts' || github.ref_name == 'magic/step-3.12-unison-raids' || github.head_ref == 'magic/step-3.12-unison-raids') }}
         run: |
           cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto 2>/dev/null || exit 0
           sheet() { # name, files...
@@ -374,6 +374,36 @@ jobs:
         with:
           name: wave-2-${{ matrix.loader }}
           path: ${{ runner.temp }}/wave-2/
+          if-no-files-found: error
+      - name: Unison Raid screenshot sheets
+        if: ${{ github.ref_name == 'magic/step-3.12-unison-raids' || github.head_ref == 'magic/step-3.12-unison-raids' }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          test "$(find . -maxdepth 1 -type d -name 'raids-*' | wc -l)" -eq 14
+          test "$(find raids-* -name '*.png' | wc -l)" -eq 140
+          mkdir -p "$RUNNER_TEMP/unison-raids"
+          for folder in raids-*; do
+            mkdir -p "$RUNNER_TEMP/unison-raids/$folder"
+            for shot in "$folder"/*.png; do
+              convert "$shot" -resize 850x -quality 85 "$RUNNER_TEMP/unison-raids/${shot%.png}.jpg"
+            done
+          done
+          if [ "${{ matrix.loader }}" = neoforge ]; then
+            for sample in day-impact night-impact; do
+              name="raids-$sample"
+              montage raids-*/*-"$sample".png -tile 4x -geometry 256x144+2+2 -quality 75 "$RUNNER_TEMP/unison-raids/$name.jpg"
+              echo "=====FCIMG $name====="
+              base64 -w0 "$RUNNER_TEMP/unison-raids/$name.jpg"
+              echo
+              echo "=====END $name====="
+            done
+          fi
+      - name: Upload Unison Raid screenshots
+        if: ${{ github.ref_name == 'magic/step-3.12-unison-raids' || github.head_ref == 'magic/step-3.12-unison-raids' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: unison-raids-${{ matrix.loader }}
+          path: ${{ runner.temp }}/unison-raids
           if-no-files-found: error
       - name: Bench screenshots
         if: always()

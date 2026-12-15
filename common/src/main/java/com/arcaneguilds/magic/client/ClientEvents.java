@@ -23,7 +23,8 @@ public final class ClientEvents {
             ITEM = key("swap_item", 71),
             // Evan (Dec 11): B uses the movement form (V still does when the magic has no full form).
             TRAVEL = key("travel", 66),
-            POWER_UP = key("powerup", 72);
+            POWER_UP = key("powerup", 72),
+            UNISON = key("unison", 85);
 
     private static KeyMapping key(String name, int code) {
         return new KeyMapping(
@@ -117,6 +118,7 @@ public final class ClientEvents {
         while (EXIT.consumeClick()) if (mc.screen == null) ClientPayloads.intent("exit", "");
         while (ITEM.consumeClick()) if (mc.screen == null) ClientPayloads.intent(mc.player.isShiftKeyDown() && ClientPayloads.state.getString("school").equals("arcaneguilds:guns_magic")
                 ? "weapon_ammo" : "item", "");
+        while (UNISON.consumeClick()) if (mc.screen == null) ClientPayloads.intent("unison", "");
         while (POWER_UP.consumeClick()) if (mc.screen == null) ClientPayloads.intent("powerup_toggle", "");
         while (TRAVEL.consumeClick()) if (mc.screen == null) ClientPayloads.intent("travel", "");
     }
@@ -180,6 +182,7 @@ public final class ClientEvents {
         KeyMappingRegistry.register(ITEM);
         KeyMappingRegistry.register(TRAVEL);
         KeyMappingRegistry.register(POWER_UP);
+        KeyMappingRegistry.register(UNISON);
         ClientTickEvent.CLIENT_POST.register(ClientEvents::tick);
         // Step 2.20: hovering movement forms steer the mage's own body before it moves each tick.
         ClientTickEvent.CLIENT_PRE.register(HoverMotion::tick);

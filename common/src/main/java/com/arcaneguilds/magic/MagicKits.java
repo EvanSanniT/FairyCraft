@@ -147,6 +147,7 @@ public final class MagicKits {
         serverProgression = loadProgression(manager);
         serverStats = loadStats(manager);
         balanceBands = loadBalanceBands(manager);
+        UnisonRaids.reload(manager);
         var log = LogUtils.getLogger();
         log.info("FairyCraft magic: {} moves, {} of {} schools enabled (mageMaxHp={}, monsterBonus={}x, maxLv={}, ptsPerLv={})",
                 catalog.moves().size(), catalog.enabled().size(), catalog.schools().size(),

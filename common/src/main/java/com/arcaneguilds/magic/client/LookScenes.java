@@ -69,13 +69,17 @@ final class LookScenes {
         /** Step 3.2: all seven dragons side by side. */
         DRAGONS,
         /** Step 3.11: all five two-caster element reactions side by side with puffs and callouts. */
-        REACTIONS
+        REACTIONS,
+        RAIDS
     }
 
     private static final int LANCE_TICKS = 24, SHAPES_TICKS = 80, IMPACT_TICKS = 40, RANKS_TICKS = 24;
     private static final FxPose POSE = new FxPose();
 
+    static com.arcaneguilds.magic.kit.RaidDef raid;
+
     static int duration(Scene scene) {
+        if (scene == Scene.RAIDS) return UnisonFx.END;
         return scene == Scene.LANCE || scene == Scene.RANKS ? LANCE_TICKS
                 : scene == Scene.IMPACT || scene == Scene.POSES || scene == Scene.HERO || scene == Scene.FORMS
                 || scene == Scene.TRAVEL || scene == Scene.TEACHERS || scene == Scene.DRAGONS
@@ -115,6 +119,7 @@ final class LookScenes {
         if (scene == Scene.HERO) hero(origin);
         if (scene == Scene.FORMS) forms(origin);
         if (scene == Scene.POWERUPS) powerUps(origin);
+        if (scene == Scene.RAIDS) UnisonFx.standIns(origin);
         if (scene == Scene.WEAPONS) weaponStandIns(origin);
         if (scene == Scene.RANKS) ranks(origin);
         if (scene == Scene.TRAVEL) travel(origin);
@@ -632,6 +637,13 @@ final class LookScenes {
 
     /** Five evenly spaced beats across the scene. */
     static int sample(Scene scene, int beat) {
+        if (scene == Scene.RAIDS) return switch (beat) {
+            case 0 -> 1;
+            case 1 -> 7;
+            case 2 -> 12;
+            case 3 -> 20;
+            default -> 39;
+        };
         return Math.round(beat * (duration(scene) - 1) / 4f);
     }
 
@@ -643,6 +655,7 @@ final class LookScenes {
             case SEALS -> seals(canvas, origin, age);
             case CROWD -> crowd(canvas, origin, age);
             case WEAPONS -> drawWeapons(canvas, origin, age);
+            case RAIDS -> { if (raid != null) UnisonFx.bench(canvas, raid, origin, age); }
             case IMPACT, POSES, HERO, FORMS, POWERUPS, RANKS, TRAVEL, TEACHERS, DRAGONS, REACTIONS -> {}
         }
     }

@@ -59,19 +59,19 @@ public final class PersonalBests {
         return switch (kind) {
             case BIGGEST_HIT -> best(r, kind, r.biggestHit(), value,
                     new MagicData.Records((float) value, r.strongestStruggle(), r.mostClashesMinute(),
-                            r.bossesDefeated(), r.highestLevel(), r.raids()));
+                            r.bossesDefeated(), r.highestLevel(), r.raids(), r.raidDetails()));
             case STRONGEST_STRUGGLE -> best(r, kind, r.strongestStruggle(), value,
                     new MagicData.Records(r.biggestHit(), (float) value, r.mostClashesMinute(),
-                            r.bossesDefeated(), r.highestLevel(), r.raids()));
+                            r.bossesDefeated(), r.highestLevel(), r.raids(), r.raidDetails()));
             case CLASHES_MINUTE -> best(r, kind, r.mostClashesMinute(), Math.floor(value),
                     new MagicData.Records(r.biggestHit(), r.strongestStruggle(), (int) value,
-                            r.bossesDefeated(), r.highestLevel(), r.raids()));
+                            r.bossesDefeated(), r.highestLevel(), r.raids(), r.raidDetails()));
             case HIGHEST_LEVEL -> best(r, kind, r.highestLevel(), Math.floor(value),
                     new MagicData.Records(r.biggestHit(), r.strongestStruggle(), r.mostClashesMinute(),
-                            r.bossesDefeated(), (int) value, r.raids()));
+                            r.bossesDefeated(), (int) value, r.raids(), r.raidDetails()));
             case BOSSES -> new Update(new MagicData.Records(r.biggestHit(), r.strongestStruggle(),
                     r.mostClashesMinute(), (int) Math.min(Integer.MAX_VALUE, (long) r.bossesDefeated() + (long) value),
-                    r.highestLevel(), r.raids()), true, false);
+                    r.highestLevel(), r.raids(), r.raidDetails()), true, false);
         };
     }
 
