@@ -1261,6 +1261,7 @@ public final class Casting {
     }
 
     private static void commit(ServerPlayer p, Tell t) {
+        long loadStart = LoadTestMeter.enabled() ? System.nanoTime() : 0;
         pending.remove(p);
         var d = state(p);
         MoveDef m = t.move;
@@ -1312,6 +1313,7 @@ public final class Casting {
                 || m.behavior().num("heal_hp", 0) > 0 || MovementSpells.isMovementSpell(m)))
             com.arcaneguilds.magic.progress.Mastery.onHit(p, m, time);
         ModNetwork.sync(p);
+        if (loadStart != 0) LoadTestMeter.cast(p, m.id(), System.nanoTime() - loadStart);
     }
 
     /**
@@ -1853,6 +1855,18 @@ public final class Casting {
     public static final float FLYING_DAMAGE = 0.7f;
 
     private static boolean hitRaw(ServerPlayer p, MoveDef m, LivingEntity e, float damage, long castStamp, float spellMult) {
+        if (!LoadTestMeter.enabled()) return resolveHit(p, m, e, damage, castStamp, spellMult);
+        long start = LoadTestMeter.beginHit();
+        boolean landed = false;
+        try {
+            landed = resolveHit(p, m, e, damage, castStamp, spellMult);
+            return landed;
+        } finally {
+            LoadTestMeter.endHit(p, start, landed);
+        }
+    }
+
+    private static boolean resolveHit(ServerPlayer p, MoveDef m, LivingEntity e, float damage, long castStamp, float spellMult) {
         if (SlayerPassives.spell(p, e, m)) return false;
         damage = SlayerPassives.damage(p, m, e, damage);
         long time = now(p);
@@ -2398,14 +2412,31 @@ public final class Casting {
     }
 
     public static void tick(MinecraftServer server) {
+        long loadStart = LoadTestMeter.enabled() ? System.nanoTime() : 0;
         for (var p : server.getPlayerList().getPlayers()) {
             advance(p);
             PowerUps.tick(p);
+        }
+        if (loadStart != 0) {
+            // Fake players are world entities but never join the connected-player list.
+            for (var bot : LoadTestMeter.players()) {
+                advance(bot);
+                PowerUps.tick(bot);
+            }
         }
         WeaponArts.tick(server);
         expireTimeSlows(server);
         advanceRoars(server);
         advanceShots(server);
+        if (loadStart != 0) {
+            long nanos = System.nanoTime() - loadStart;
+            int liveShots = 0;
+            for (var mage : LoadTestMeter.players()) {
+                var state = casters.get(mage.getUUID());
+                if (state != null && state.shots != null) liveShots += state.shots.size();
+            }
+            LoadTestMeter.castingTick(nanos, liveShots);
+        }
     }
 
     private static void advanceRoars(MinecraftServer server) {
@@ -2985,6 +3016,7 @@ public final class Casting {
     }
 
     private static void send(ServerPlayer p, ModNetwork.Effect fx) {
+        if (LoadTestMeter.enabled()) LoadTestMeter.effect(p, fx.tag());
         if (p.connection != null && NetworkManager.canPlayerReceive(p, ModNetwork.Effect.TYPE))
             NetworkManager.sendToPlayer(p, fx);
     }

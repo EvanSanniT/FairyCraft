@@ -64,6 +64,29 @@ jobs:
             exit 1
           fi
 
+  load-test:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Isolated 20-mage GameTest
+        run: |
+          set -o pipefail
+          ./gradlew :neoforge:runLoadTestServer --no-daemon 2>&1 | tee "$RUNNER_TEMP/load-test.log"
+          grep -q '===== END LOAD TEST =====' "$RUNNER_TEMP/load-test.log"
+      - name: Publish server measurements
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/load-test.log" ]; then
+            awk '/===== END LOAD TEST =====/{exit} show{print} /===== LOAD TEST =====/{show=1}' "$RUNNER_TEMP/load-test.log" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   bench:
     needs: build
     if: startsWith(github.ref, 'refs/heads/magic/') || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
@@ -121,6 +144,23 @@ jobs:
           f=${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto/budget.txt
           cat $f
           grep -q "result=PASS" $f
+      - name: Crowd-20 budget and frame times
+        run: |
+          output=${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto/crowd-20
+          cat "$output/budget.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          test -s "$output/crowd-20.png"
+          grep -q '^result=PASS$' "$output/budget.txt"
+      - name: Print the Crowd-20 screenshot
+        if: ${{ always() && matrix.loader == 'neoforge' }}
+        run: |
+          file=neoforge/run-bench/screenshots/fairycraft-bench/auto/crowd-20/crowd-20.png
+          if [ -s "$file" ]; then
+            convert "$file" -resize 960x -quality 80 "$RUNNER_TEMP/crowd-20.jpg"
+            echo "=====FCIMG crowd-20====="
+            base64 -w0 "$RUNNER_TEMP/crowd-20.jpg"
+            echo
+            echo "=====END crowd-20====="
+          fi
       - name: Verify Devil and God Slayer screenshots
         if: ${{ github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers' }}
         env:
