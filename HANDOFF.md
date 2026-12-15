@@ -6,6 +6,8 @@
 
 **Done:** Branched from PR 120 main `2803978`. Evan approved all six names in checkpoint `cd8a2e0`. This checkpoint adds the seven raid definitions and the 2.5× pool attack band. PowerScore uses combined Mana and a one-second reference cadence for raid activation power. Actual cooldown is 1200 ticks.
 
+**Server checkpoint:** Pairing, atomic dual cost, persisted cooldown, shared damage/geometry, three rain waves, Twin Sky healing, and discovery metadata are in place. Gameplay wiring touched Casting.java only at the geometry wrappers, MagicData.java, MagicKits.java, PersonalBests.java and ArcaneGuilds.java. Changes to Casting.hitRaw and Elements are outside this branch.
+
 **In progress:** Inspect scoped hooks for server-side pairing, scripted move geometry, data sync, Records and the client bench.
 
 **Next:** Implement catalog and balance data, atomic cast pairing/targeting and discovery, payloads and Ledger UI, then effects, tests and both client benches.
