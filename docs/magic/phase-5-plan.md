@@ -1,6 +1,6 @@
 # Phase 5 plan: Fairy Tail lore mechanics and endless progression (draft)
 
-Status: **draft for Evan's review.** Evan picked every idea below on 2026-12-15 and put all of it in Phase 5. Numbers marked *(Claude's numbers)* are starting points that Evan can change. Nothing here is built yet. Where a section names Brad, it needs his world, guild or structure work first.
+Status: **approved by Evan, 2026-12-15.** Evan picked every idea below and put all of it in Phase 5. Numbers marked *(Claude's numbers)* are starting points for playtest tuning. Nothing here is built yet. Where a section names Brad, it needs his world, guild or structure work first.
 
 Timing (Evan, 2026-12-15): Phase 5 comes **after the 1.0 release** and ships as 1.x updates (1.1, 1.2, ...). Phase 4 still ends with the polish pass and 1.0.
 
@@ -56,7 +56,8 @@ Origin levels (5.1) are the main answer. Four more tracks so there is always som
 - **Canon:** Zeref's demons use Curses, powered by emotion, not Ethernano. Magic Sealing Stones don't stop them.
 - **Bosses first:** Etherious bosses whose curse attacks go through magic shields and can't be clashed, only dodged. Devil Slayers (+25% vs demons) are the counter.
 - **Curses as a path:** a curse is **found only at Tartaros** (Brad builds Tartaros). Getting one works like Lost Magic: switch your school to the curse (progress restarts, level, prestige and Mana kept) or turn it down. Curses run on a separate **Curse Power** bar that fills from damage taken and dealt (emotion), not from Mana, and they ignore Sealing Stones and Barrier Particles.
-- **Candidate curses (canon, names need Evan's OK):** Thorn Curse (Mard Geer), Bomb Curse (Jackal), Enhancement Curse (Kyôka), Calamity Curse (Tempester), Absorption Curse (Franmalth), and Ezel's blade curse. Mind-control curses (Seilah's Macro) are left out because they would take control of other players.
+- **Curses (Evan approved these 6, Dec 15; a 7th may come later):** Thorn Curse (Mard Geer), Bomb Curse (Jackal), Enhancement Curse (Kyôka), Calamity Curse (Tempester), Absorption Curse (Franmalth), and Ezel's blade curse. Mind-control curses (Seilah's Macro) are left out because they would take control of other players.
+- **Moves (Evan, Dec 15):** each curse starts with 2 moves like every school, and grows to a full 30-move pool during Phase 5.
 - **Depends on:** Brad's Tartaros, the Phase 3 Lost Magic switch (3.1).
 
 ## 5.7 Magic Sealing Stones and Rune Knights
@@ -114,7 +115,8 @@ Origin levels (5.1) are the main answer. Four more tracks so there is always som
 4. 5.10 MPF block and the Games, 5.9 Fairy Magics, 5.13 Resolve and Last Resort.
 5. With Brad: 5.4 zones, 5.6 Etherious bosses then curses, 5.7 Sealing Stones and Rune Knights, 5.8 Spirit King, 5.11 Etherion, 5.2 100 Years Quest tiers and seasons.
 
-## Open for Evan
+## Decided (Evan, 2026-12-15)
 
-- Third Origin numbers (60 s burst, rebuild time, Origin passives and soft cap).
-- Which curses (5.6), and whether curses get 30-move pools like Lost Magic.
+- Phase 5 ships after 1.0 as 1.x updates.
+- Third Origin numbers in 5.1 are approved as written; tune them in playtests.
+- The 6 curses in 5.6; curses start with 2 moves and grow to 30-move pools in Phase 5.
