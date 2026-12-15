@@ -65,12 +65,12 @@ Run as an operator (`@s` or player name):
 - [ ] **Beast Soul Iron Hide (`V` full Beast Soul -> slot 4)**
   - Keeps **5 circling iron plates for 3 s**, each absorbing 1 incoming hit and shattering visually.
 
-### C. Movement Forms (`B` key) & Dodges (`Left Alt`)
+### C. Movement Forms (`B` key) & Dodges (`C`, Shift+C for Rank C)
 - [ ] **Lightning Travel vs Teleport: Blink & Star Step & High Speed: Run** (`Prestige II+`)
   - `Lightning Travel` costs **14 Mana** with a **2.5 s** cooldown (vs Blink **12 Mana / 2.0 s**; Star Step **10 Mana / 2.0 s**). You cannot blink-spam across an arena faster than High Speed can run.
 - [ ] **Water Ride & Ice-Make: Floor vs High Speed: Run & Meteor & Flight Armor**
   - Water & Ice feel clearly faster than normal sprinting (plus dolphin swim / ice skate), while **High Speed: Run** stays the fastest ground runner; **Meteor** hovers steps while draining **7 Mana/s**; **Flight Armor** stays below High Speed.
-- [ ] **Rookie & Rank C Dodge Spells (`Left Alt`)**
+- [ ] **Rookie & Rank C Dodge Spells (`C` and `Shift+C`)**
   - Shots in flight pass cleanly through the brief dodge pass-through window (~6 ticks), without free damage.
 
 ### D. Items, Area Volleys, Weapons & Rarity Climb

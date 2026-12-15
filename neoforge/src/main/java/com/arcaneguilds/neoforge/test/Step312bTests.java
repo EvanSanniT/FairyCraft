@@ -57,7 +57,7 @@ public class Step312bTests {
         Casting.castPoolForTest(shooter, "arcaneguilds:spark_shot");
         // As soon as the shot enters flight, dodger presses Dodge: moves forward along +Z and gains 6-tick pass-through.
         h.runAfterDelay(5, () -> {
-            Casting.input(dodger, "dodge");
+            Casting.input(dodger, "dodge1");
             h.assertTrue(dodger.position().distanceTo(start) > 1.5,
                     "Dodge moved the mage (dist=" + dodger.position().distanceTo(start) + ")");
             h.assertTrue(Casting.isPhasingShots(dodger), "Pass-through window active right after dodge");
