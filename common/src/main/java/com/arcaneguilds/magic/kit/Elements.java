@@ -30,6 +30,43 @@ public final class Elements {
             "ice", Set.of("water"),
             "lightning", Set.of("water"));
 
+    /** Step 3.11 two-caster element reactions (order does not matter). */
+    public enum Reaction {
+        FIRESTORM("firestorm", "Firestorm!", "fire", "wind"),
+        SHOCK("shock", "Shock!", "water", "lightning"),
+        FREEZE("freeze", "Freeze!", "ice", "water"),
+        STEAM("steam", "Steam!", "fire", "ice"),
+        ECLIPSE("eclipse", "Eclipse!", "light", "dark");
+
+        public final String id;
+        public final String callout;
+        public final String first;
+        public final String second;
+
+        Reaction(String id, String callout, String first, String second) {
+            this.id = id;
+            this.callout = callout;
+            this.first = first;
+            this.second = second;
+        }
+    }
+
+    /** Both orders of all 5 element reaction pairs (5 pairs × 2 = 10 directed mappings). */
+    public static final Map<String, Map<String, Reaction>> REACTIONS = Map.of(
+            "fire", Map.of("wind", Reaction.FIRESTORM, "ice", Reaction.STEAM),
+            "wind", Map.of("fire", Reaction.FIRESTORM),
+            "water", Map.of("lightning", Reaction.SHOCK, "ice", Reaction.FREEZE),
+            "lightning", Map.of("water", Reaction.SHOCK),
+            "ice", Map.of("water", Reaction.FREEZE, "fire", Reaction.STEAM),
+            "light", Map.of("dark", Reaction.ECLIPSE),
+            "dark", Map.of("light", Reaction.ECLIPSE));
+
+    /** Returns the element reaction triggered by hitting with {@code first} then {@code second}, or null. */
+    public static Reaction reaction(String first, String second) {
+        if (first == null || second == null) return null;
+        return REACTIONS.getOrDefault(normalize(first), Map.of()).get(normalize(second));
+    }
+
     /** Outcome of two clashing shots: remaining damage on A and B (0 = burst). */
     public record ClashOutcome(float remainingA, float remainingB) {}
 

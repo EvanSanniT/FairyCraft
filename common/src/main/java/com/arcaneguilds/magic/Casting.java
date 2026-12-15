@@ -563,14 +563,19 @@ public final class Casting {
     public static final int ITEM_SWAP_TICKS = 10;
     public static final int BREAK_FREE_PRESSES = 3, BREAK_FREE_WINDOW = 20;
 
-    private record Pin(Vec3 anchor, long until, boolean heavyGravity, MoveDef source) {}
+    private record Pin(Vec3 anchor, long until, boolean heavyGravity, MoveDef source, boolean stun) {}
 
     private static final Map<LivingEntity, Pin> pins = new WeakHashMap<>();
     private static boolean forwardingLink;
 
     static void pin(LivingEntity target, long until, boolean heavyGravity, MoveDef source) {
+        boolean stun = source != null && source.behavior().integer("stun_ticks", 0) > 0;
+        pin(target, until, heavyGravity, source, stun);
+    }
+
+    static void pin(LivingEntity target, long until, boolean heavyGravity, MoveDef source, boolean stun) {
         if (!target.isAlive()) return;
-        pins.put(target, new Pin(target.position(), until, heavyGravity, source));
+        pins.put(target, new Pin(target.position(), until, heavyGravity, source, stun));
         if (target instanceof ServerPlayer sp && sp.connection != null) ModNetwork.sync(sp);
     }
 
@@ -585,10 +590,14 @@ public final class Casting {
         return true;
     }
 
+    public static boolean isStunned(LivingEntity living) {
+        return stunned(living);
+    }
+
     private static boolean stunned(LivingEntity living) {
         if (!isPinned(living)) return false;
-        var source = pins.get(living).source;
-        return source != null && source.behavior().integer("stun_ticks", 0) > 0;
+        var pin = pins.get(living);
+        return pin.stun || (pin.source != null && pin.source.behavior().integer("stun_ticks", 0) > 0);
     }
 
     public static int breakFreeCooldown(ServerPlayer p) {
@@ -1743,14 +1752,21 @@ public final class Casting {
     private static boolean hitRaw(ServerPlayer p, MoveDef m, LivingEntity e, float damage, long castStamp, float spellMult) {
         if (SlayerPassives.spell(p, e, m)) return false;
         damage = SlayerPassives.damage(p, m, e, damage);
-        // Step 2.11: each move level above 1 adds 5% damage.
-        var role = MagicKits.role(state(p));
+        long time = now(p);
+        var casterData = state(p);
+        boolean chainEligible = ChainTracker.counts(casterData, m);
+        float chainMult = chainEligible && ChainTracker.wouldComplete(p.getUUID(), m.id(), time, castStamp)
+                ? ChainTracker.BONUS : 1.0f;
+        float eclipseMult = ReactionTracker.damageMultiplier(e, time);
+        // Step 2.11: each move level above 1 adds 5% damage; step 3.11 multiplies 3rd-hit chains & Eclipse.
+        var role = MagicKits.role(casterData);
         float roleMult = role == com.arcaneguilds.magic.kit.MagicRole.ATTACKER
                 ? com.arcaneguilds.magic.kit.MagicRole.ATTACK_BONUS : 1.0f;
         float finalDamage = Power.applySpellScale(spellMult, e,
                 damage * roleMult * PowerUps.damage(p, e) * TravelModes.giantPower(p) * (p.isFallFlying() ? FLYING_DAMAGE : 1f)
-                        * com.arcaneguilds.magic.progress.Mastery.damageMultiplier(state(p), m)
-                        * com.arcaneguilds.magic.progress.MageRank.prestigeDamage(state(p).prestige()));
+                        * com.arcaneguilds.magic.progress.Mastery.damageMultiplier(casterData, m)
+                        * com.arcaneguilds.magic.progress.MageRank.prestigeDamage(casterData.prestige())
+                        * chainMult * eclipseMult);
         boolean bonus = Power.isNonBossMonster(e) && Power.config().monsterBonus() > 1.0;
         float hpBefore = e.getHealth();
         boolean respectArmor = m.behavior().flag("armored_contact", false)
@@ -1760,17 +1776,19 @@ public final class Casting {
                 : p.damageSources().indirectMagic(p, p), finalDamage);
         // Step 2.7: on-hit status effects ("effects"), also for no-damage moves (Stink Flame, Skyscraper).
         String onHit = m.behavior().text("effects", "");
-        if (!onHit.isEmpty() && (accepted || finalDamage <= 0) && e.isAlive()) {
+        boolean statusLanded = !onHit.isEmpty() && (accepted || finalDamage <= 0) && e.isAlive();
+        if (statusLanded) {
             applyEffects(e, onHit, m.id(), PowerUps.iceSlow(p, m));
             if (finalDamage <= 0) {
                 hitFx(p, m, body(e), 0f, false, false);
-                com.arcaneguilds.magic.progress.Mastery.onHit(p, m, now(p));
+                com.arcaneguilds.magic.progress.Mastery.onHit(p, m, time);
             }
         }
+        float reactionDamage = finalDamage;
         if (accepted) {
             if (e instanceof ServerPlayer victim && e != p) {
-                PowerUps.ateSpell(p, PlayerStore.INSTANCE.magic(p).school, victim, m);
-                rememberEnemyMove(victim, m, now(p));
+                PowerUps.ateSpell(p, casterData.school, victim, m);
+                rememberEnemyMove(victim, m, time);
                 var guard = guards.get(victim);
                 if (guard != null && m.behavior().flag("break_guard", false)
                         && !m.behavior().flag("centered_on_caster", false)) breakGuard(p, guard);
@@ -1778,10 +1796,11 @@ public final class Casting {
             int burn = m.behavior().integer("burn_ticks", 0);
             if (burn > 0 && e.isAlive()) e.igniteForTicks(burn);
             int stun = m.behavior().integer("stun_ticks", 0);
-            if (stun > 0 && e.isAlive()) pin(e, now(p) + stun, false, m);
+            if (stun > 0 && e.isAlive()) pin(e, time + stun, false, m);
             int stigma = m.behavior().integer("stigma_ticks", 0);
             if (stigma > 0 && e.isAlive()) Stigma.mark(p, e, stigma);
             float dealt = !e.isDeadOrDying() && hpBefore - e.getHealth() > 0.05f ? hpBefore - e.getHealth() : finalDamage;
+            reactionDamage = dealt;
             hitFx(p, m, body(e), dealt, bonus, false);
             if (m.behavior().flag("item", false)) WeaponArts.artHit(p, m, e, dealt);
             if (PowerUps.chainLightning(p, m)) chainLightning(p, e, dealt);
@@ -1794,9 +1813,93 @@ public final class Casting {
             if (PracticeArena.isDummy(e)) PracticeArena.recordDummyHit(p, e, dealt);
             com.arcaneguilds.magic.progress.Progression.awardSpellHit(p, castStamp, e);
             com.arcaneguilds.magic.progress.PersonalBests.onHit(p, dealt);
-            com.arcaneguilds.magic.progress.Mastery.onHit(p, m, now(p));
+            com.arcaneguilds.magic.progress.Mastery.onHit(p, m, time);
+        }
+        if (accepted || (finalDamage <= 0 && statusLanded)) {
+            afterChainAndReactionHit(p, casterData, m, e, reactionDamage, time, castStamp, chainEligible);
         }
         return accepted;
+    }
+
+    private static void afterChainAndReactionHit(ServerPlayer p, MagicData casterData, MoveDef m, LivingEntity e,
+                                                 float hitDamage, long time, long castStamp, boolean chainEligible) {
+        if (chainEligible) {
+            var res = ChainTracker.recordHit(p.getUUID(), m.id(), time, castStamp);
+            if (res.completed()) {
+                var schoolDef = MagicKits.active().schools().get(casterData.school.id);
+                String callout = schoolDef == null ? "Chain!" : schoolDef.chainName();
+                var tag = new net.minecraft.nbt.CompoundTag();
+                tag.putString("phase", "banner");
+                tag.putInt("owner", p.getId());
+                tag.putString("text", callout);
+                tag.putBoolean("chain", true);
+                tag.putString("school", casterData.school.id);
+                ModNetwork.sendEffect(p, tag);
+                ModNetwork.sync(p);
+            } else if (res.changed()) {
+                ModNetwork.sync(p);
+            }
+        }
+        ReactionTracker.AllyCheck allies = e instanceof ServerPlayer ? (c1, c2) -> {
+            if (p.server == null) return false;
+            ServerPlayer a = p.server.getPlayerList().getPlayer(c1);
+            ServerPlayer b = p.server.getPlayerList().getPlayer(c2);
+            return a != null && b != null && sameSide(a, b);
+        } : null;
+        var match = ReactionTracker.onHit(e, p.getUUID(), m.element(), time, allies);
+        if (match != null) applyReaction(p, e, match, m, hitDamage, time);
+    }
+
+    private static void applyReaction(ServerPlayer secondCaster, LivingEntity target, ReactionTracker.Match match,
+                                      MoveDef secondMove, float secondHitDamage, long time) {
+        Vec3 at = body(target);
+        ServerPlayer firstCaster = secondCaster.server == null ? null
+                : secondCaster.server.getPlayerList().getPlayer(match.firstCaster());
+        switch (match.reaction()) {
+            case FIRESTORM -> {
+                float burst = Math.max(0.5f, secondHitDamage * ReactionTracker.FIRESTORM_RATIO);
+                var area = new AABB(at, at).inflate(ReactionTracker.FIRESTORM_RADIUS + 1);
+                for (var other : secondCaster.level().getEntitiesOfClass(LivingEntity.class, area,
+                        cand -> cand != secondCaster && cand != firstCaster
+                                && enemy(secondCaster, cand)
+                                && (firstCaster == null || enemy(firstCaster, cand)))) {
+                    if (closest(other.getBoundingBox(), at).distanceToSqr(at)
+                            > ReactionTracker.FIRESTORM_RADIUS * ReactionTracker.FIRESTORM_RADIUS) continue;
+                    if (clip(secondCaster, at, body(other)).distanceToSqr(body(other)) > 0.01) continue;
+                    int prevInvuln = other.invulnerableTime;
+                    other.invulnerableTime = 0;
+                    boolean hurt = other.hurt(secondCaster.damageSources().indirectMagic(secondCaster, secondCaster), burst);
+                    if (!hurt) other.invulnerableTime = prevInvuln;
+                }
+            }
+            case SHOCK -> {
+                if (target.isAlive()) pin(target, time + ReactionTracker.SHOCK_STUN_TICKS, false, secondMove, true);
+            }
+            case FREEZE -> {
+                if (target.isAlive()) {
+                    pin(target, time + ReactionTracker.FREEZE_BIND_TICKS, false, secondMove, false);
+                    target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,
+                            ReactionTracker.FREEZE_BIND_TICKS, 3), secondCaster);
+                }
+            }
+            case STEAM -> {
+                if (target.isAlive())
+                    target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS,
+                            ReactionTracker.STEAM_BLIND_TICKS, 0), secondCaster);
+            }
+            case ECLIPSE -> {
+                // Damage multiplier is already active on target in ReactionTracker for 60 ticks.
+            }
+        }
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putString("phase", "reaction");
+        tag.putString("reaction", match.reaction().id);
+        tag.putString("first", match.firstElement());
+        tag.putString("second", match.secondElement());
+        tag.putDouble("x", at.x);
+        tag.putDouble("y", at.y);
+        tag.putDouble("z", at.z);
+        ModNetwork.broadcastEffect(secondCaster.serverLevel(), at, tag);
     }
 
     private static void chainLightning(ServerPlayer p, LivingEntity primary, float damage) {
@@ -2373,7 +2476,7 @@ public final class Casting {
         var pin = pins.get(living);
         if (pin == null) return;
         if (pin.heavyGravity && living.getY() < pin.anchor.y) {
-            pin = new Pin(new Vec3(pin.anchor.x, living.getY(), pin.anchor.z), pin.until, true, pin.source);
+            pin = new Pin(new Vec3(pin.anchor.x, living.getY(), pin.anchor.z), pin.until, true, pin.source, pin.stun);
             pins.put(living, pin);
         }
         double dy = living.getY() - pin.anchor.y;
@@ -2678,6 +2781,7 @@ public final class Casting {
 
     public static void clear(ServerPlayer p) {
         WeaponArts.clear(p);
+        ChainTracker.clear(p.getUUID());
         pending.remove(p);
         roars.removeIf(roar -> roar.cast.p == p);
         drawnItems.remove(p.getUUID());
@@ -2720,6 +2824,8 @@ public final class Casting {
         drawnItems.clear();
         itemSwapReady.clear();
         breakFreeMashes.clear();
+        ChainTracker.reset();
+        ReactionTracker.reset();
     }
 
     public static boolean idle(ServerPlayer p) {

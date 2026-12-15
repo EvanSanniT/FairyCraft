@@ -391,6 +391,19 @@ public final class ModNetwork {
         NetworkManager.sendToPlayer(p, new Effect(t));
     }
 
+    /** Broadcasts an effect tag to every player within 64 blocks of {@code at}. */
+    public static void broadcastEffect(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 at,
+                                       CompoundTag t) {
+        if (level == null || at == null || t == null) return;
+        var sink = effectSinkForTest;
+        for (var viewer : level.players()) {
+            if (viewer.distanceToSqr(at) > 64 * 64) continue;
+            if (sink != null) sink.accept(viewer, t);
+            if (viewer.connection == null || !NetworkManager.canPlayerReceive(viewer, Effect.TYPE)) continue;
+            NetworkManager.sendToPlayer(viewer, new Effect(t.copy()));
+        }
+    }
+
     /**
      * Step 2.18: tells everyone near which movement form a mage holds ("" when none), so other players see
      * Animal Soul: Bird's feathered wings.
@@ -490,6 +503,10 @@ public final class ModNetwork {
         t.putString("item", drawn == null ? "" : drawn.id());
         t.putString("item_title", drawn == null ? "" : drawn.title());
         com.arcaneguilds.magic.WeaponArts.sync(p, persistent, t);
+        long nowTick = p.server == null ? 0L : p.server.overworld().getGameTime();
+        var chain = com.arcaneguilds.magic.ChainTracker.snapshot(p.getUUID(), nowTick);
+        t.putInt("chain_count", chain.count());
+        t.putLong("chain_until", chain.until());
         // Step 2.13: a school try-out (unbound mage) and a bound mage's loadout practice look different on the HUD.
         if (PracticeArena.active(p)) t.putString("practice_kind", PracticeArena.kind(p));
         t.putInt("revision", persistent.revision);

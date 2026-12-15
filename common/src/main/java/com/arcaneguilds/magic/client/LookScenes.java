@@ -68,6 +68,8 @@ final class LookScenes {
         TEACHERS,
         /** Step 3.2: all seven dragons side by side. */
         DRAGONS,
+        /** Step 3.11: all five two-caster element reactions side by side with puffs and callouts. */
+        REACTIONS,
         RAIDS
     }
 
@@ -80,7 +82,8 @@ final class LookScenes {
         if (scene == Scene.RAIDS) return UnisonFx.END;
         return scene == Scene.LANCE || scene == Scene.RANKS ? LANCE_TICKS
                 : scene == Scene.IMPACT || scene == Scene.POSES || scene == Scene.HERO || scene == Scene.FORMS
-                || scene == Scene.TRAVEL || scene == Scene.TEACHERS || scene == Scene.DRAGONS ? IMPACT_TICKS : SHAPES_TICKS;
+                || scene == Scene.TRAVEL || scene == Scene.TEACHERS || scene == Scene.DRAGONS
+                || scene == Scene.REACTIONS ? IMPACT_TICKS : SHAPES_TICKS;
     }
 
     // Peaks seen while CROWD runs: live particles, most from one player, most from one cast.
@@ -98,6 +101,8 @@ final class LookScenes {
         removeRankers();
         removeTravelers();
         removeTeachers();
+        ReactionFx.clear();
+        reactionBeat = -2;
         crowdClock = 0;
     }
 
@@ -119,6 +124,7 @@ final class LookScenes {
         if (scene == Scene.RANKS) ranks(origin);
         if (scene == Scene.TRAVEL) travel(origin);
         if (scene == Scene.TEACHERS || scene == Scene.DRAGONS) teachers(scene, origin);
+        if (scene == Scene.REACTIONS) reactions(origin);
         if (scene != Scene.CROWD) return;
         int clock = crowdClock++;
         Vec3 target = origin.add(0, 1.2, 10.5);
@@ -650,7 +656,7 @@ final class LookScenes {
             case CROWD -> crowd(canvas, origin, age);
             case WEAPONS -> drawWeapons(canvas, origin, age);
             case RAIDS -> { if (raid != null) UnisonFx.bench(canvas, raid, origin, age); }
-            case IMPACT, POSES, HERO, FORMS, POWERUPS, RANKS, TRAVEL, TEACHERS, DRAGONS -> {}
+            case IMPACT, POSES, HERO, FORMS, POWERUPS, RANKS, TRAVEL, TEACHERS, DRAGONS, REACTIONS -> {}
         }
     }
 
@@ -945,6 +951,33 @@ final class LookScenes {
             teacher(level, "ice_devil_mirror", origin.add(1.6, 0, 5.5), 200, 2);
         } else {
             teacher(level, dragonElement + "_dragon", origin.add(0, 0, 16), 160, dragonState);
+        }
+        LookBench.redraw();
+    }
+
+    // ---- REACTIONS (step 3.11) ----
+
+    private static int reactionBeat = -2;
+    private static final String[][] REACTION_GALLERY = {
+            {"firestorm", "fire", "wind"},
+            {"shock", "water", "lightning"},
+            {"freeze", "ice", "water"},
+            {"steam", "fire", "ice"},
+            {"eclipse", "light", "dark"}
+    };
+
+    private static void reactions(Vec3 origin) {
+        int beat = LookBench.beat();
+        int step = beat >= 0 ? beat : Math.floorMod(LookBench.age() / 8, 5);
+        if (step == reactionBeat) return;
+        reactionBeat = step;
+        ReactionFx.clear();
+        CastFx.clear();
+        int aged = new int[] {2, 5, 8, 12, 16}[Math.clamp(step, 0, 4)];
+        for (int i = 0; i < REACTION_GALLERY.length; i++) {
+            String[] rx = REACTION_GALLERY[i];
+            Vec3 at = origin.add((2 - i) * 2.1, 1.0, 4.8);
+            ReactionFx.start(rx[0], rx[1], rx[2], at, aged);
         }
         LookBench.redraw();
     }
