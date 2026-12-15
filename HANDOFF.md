@@ -8,6 +8,8 @@
 
 **Server checkpoint:** Pairing, atomic dual cost, persisted cooldown, shared damage/geometry, three rain waves, Twin Sky healing, and discovery metadata are in place. Gameplay wiring touched Casting.java only at the geometry wrappers, MagicData.java, MagicKits.java, PersonalBests.java and ArcaneGuilds.java. Changes to Casting.hitRaw and Elements are outside this branch.
 
+**Client checkpoint:** U intent, shared cooldown sync, Records collection, localization, and protocol 17 are wired. Shared client files: ClientEvents.java, ClientPayloads.java, PlayerMenuScreen.java, ModNetwork.java, BuildCheck.java, en_us.json. The next checkpoint supplies the client FX referenced by the receiver.
+
 **In progress:** Inspect scoped hooks for server-side pairing, scripted move geometry, data sync, Records and the client bench.
 
 **Next:** Implement catalog and balance data, atomic cast pairing/targeting and discovery, payloads and Ledger UI, then effects, tests and both client benches.

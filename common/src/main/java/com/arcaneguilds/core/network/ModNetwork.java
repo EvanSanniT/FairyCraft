@@ -179,6 +179,9 @@ public final class ModNetwork {
                                                     com.arcaneguilds.magic.MagicKits.active(), d, m.school);
                                             send(p, false, true);
                                         }
+                                        case "unison" -> {
+                                            if (m.revision == d.revision) UnisonRaids.press(p);
+                                        }
                                         case "break_free" -> Casting.breakFreePress(p);
                                         case "start", "start1", "start2", "start3", "start4",
                                                 "release", "release1", "release2", "release3", "release4",
@@ -277,14 +280,18 @@ public final class ModNetwork {
      */
     public static void sendCatalog(ServerPlayer p) {
         if (p.connection == null || !NetworkManager.canPlayerReceive(p, Catalog.TYPE)) return;
-        NetworkManager.sendToPlayer(
-                p, new Catalog(com.arcaneguilds.magic.kit.KitCatalogNbt.write(
-                        MagicKits.active(), MagicKits.power(), MagicKits.progression(), MagicKits.stats())));
+        NetworkManager.sendToPlayer(p, raidCatalogPacket());
+    }
+
+    private static Catalog raidCatalogPacket() {
+        var tag = com.arcaneguilds.magic.kit.KitCatalogNbt.write(
+                MagicKits.active(), MagicKits.power(), MagicKits.progression(), MagicKits.stats());
+        UnisonRaids.writeCatalog(tag);
+        return new Catalog(tag);
     }
 
     public static void broadcastCatalog(net.minecraft.server.MinecraftServer server) {
-        var packet = new Catalog(com.arcaneguilds.magic.kit.KitCatalogNbt.write(
-                MagicKits.active(), MagicKits.power(), MagicKits.progression(), MagicKits.stats()));
+        var packet = raidCatalogPacket();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (p.connection != null && NetworkManager.canPlayerReceive(p, Catalog.TYPE))
                 NetworkManager.sendToPlayer(p, packet);
@@ -525,7 +532,9 @@ public final class ModNetwork {
         recTag.putInt("most_clashes_minute", rec.mostClashesMinute());
         recTag.putInt("bosses_defeated", rec.bossesDefeated());
         recTag.putInt("highest_level", rec.highestLevel());
+        recTag.put("raids", UnisonRaids.discoveryTag(rec));
         t.put("records", recTag);
+        t.putLong("unison_ready", persistent.readyAt(UnisonRaids.COOLDOWN_ID));
         var catalog = com.arcaneguilds.magic.MagicKits.active();
         var formsTag = new CompoundTag();
         var equippedForm = com.arcaneguilds.magic.FormSlots.equipped(catalog, persistent);
