@@ -232,9 +232,9 @@ public final class FullFormShapes {
         // Modest bat-script wings spanning from shoulder blades.
         for (int side = -1; side <= 1; side += 2) {
             plate(out, fr, side * .26, 1.38, 0, side * .6, 1, 0, .18, .2, .05, demon, RUNE_VIOLET, light);
-            for (int v = 0; v < 4; v++) {
-                double span = .38 + v * .18;
-                double dy = .55 - v * .22 + flap * (v + 1) * .12;
+            for (int v = 0; v < 6; v++) {
+                double span = .46 + v * .2;
+                double dy = .62 - v * .2 + flap * (v + 1) * .1;
                 fr.at(side * .16, 1.32, -.16, A);
                 fr.dir(side * span, dy, -.42 - v * .06, B);
                 double l = Math.sqrt(B[0] * B[0] + B[1] * B[1] + B[2] * B[2]);
@@ -242,7 +242,13 @@ public final class FullFormShapes {
                 POSE.origin(A[0] + B[0] * span * .55, A[1] + B[1] * span * .55, A[2] + B[2] * span * .55)
                         .aim(B[0], B[1], B[2]).scale(.12, .025, span * 1.15);
                 cel(out, SLAB, demon, v % 2 == 0 ? RUNE_INK : RUNE_VIOLET, light, 1f);
-                if (v == 0 || v == 3) glow(SLAB, .45f, RUNE_BRIGHT, out);
+                if (v == 0 || v == 5) glow(SLAB, .45f, RUNE_BRIGHT, out);
+                // Evan's review (Dec 15): a dark membrane between the ribs, so it reads as wings, not sticks.
+                if (v < 5) {
+                    POSE.origin(A[0] + B[0] * span * .5, A[1] + B[1] * span * .5 - .07, A[2] + B[2] * span * .5)
+                            .aim(B[0], B[1], B[2]).scale(.2, .012, span * .95);
+                    cel(out, SLAB, demon, RUNE_INK, light, .72f);
+                }
             }
             // Curved ink horns on crown.
             double[] h0 = head(fr, limbs, -side * 2.5, -7.2, 0.8, side * .15, 1.8, -.03, A);
@@ -261,6 +267,26 @@ public final class FullFormShapes {
         fr.at(0, 1.18, .17, A);
         POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).roll(age * .08).scale(.07, .07, .02);
         glow(SLAB, .8f, RUNE_BRIGHT, out);
+        // Floating script: six glowing rune letters circling the waist, and dark pixel wisps at the feet.
+        for (int i = 0; i < 6; i++) {
+            double a = age * .05 + i / 6.0 * TAU;
+            fr.at(Math.sin(a) * .62, .95 + Math.sin(age * .1 + i) * .08, Math.cos(a) * .62, A);
+            fr.dir(Math.cos(a), 0, -Math.sin(a), B);
+            POSE.origin(A[0], A[1], A[2]).aim(B[0], B[1], B[2]).roll(i * .7).scale(.07, .1, .015);
+            glow(SLAB, .75f, i % 2 == 0 ? RUNE_BRIGHT : 0xFF5FA8, out);
+        }
+        wisps(out, fr, age, "dark", RUNE_VIOLET);
+    }
+
+    /** A few small Roar-style pixel puffs rising round the feet: the form's aura, kept small (non-Lost magic). */
+    private static void wisps(FxTarget out, Frame fr, double age, String palette, int tint) {
+        for (int i = 0; i < 4; i++) {
+            double ph = (age * .035 + i * .25) % 1.0;
+            double a = i / 4.0 * TAU + .4;
+            fr.at(Math.sin(a) * .35, .1 + ph * .9, Math.cos(a) * .3, A);
+            Step33Shapes.risingPuff(out, palette, tint, i % 2 == 0, A[0], A[1], A[2], .18 * (1 - ph * .5), Math.PI,
+                    (float) (.8 * (1 - ph)));
+        }
     }
 
     public static void darknessArm(FxTarget out, double[] elbow, double[] fist, double[] up, double age, int light) {
@@ -282,9 +308,9 @@ public final class FullFormShapes {
         // Modest celestial star-wings from shoulders + indigo-gold mantle.
         for (int side = -1; side <= 1; side += 2) {
             plate(out, fr, side * .25, 1.39, 0, side * .5, 1, 0, .18, .18, .045, star, ASTRAL_INDIGO, light);
-            for (int f = 0; f < 4; f++) {
-                double span = .36 + f * .16;
-                double dy = .5 - f * .2 + flap * (f + 1) * .1;
+            for (int f = 0; f < 6; f++) {
+                double span = .44 + f * .18;
+                double dy = .58 - f * .19 + flap * (f + 1) * .09;
                 feather(out, fr, side * .15, 1.32, -.15, side * span, dy, -.45 - f * .05,
                         span * 1.15, .11, f % 2 == 0 ? ASTRAL_GOLD : ASTRAL_PALE, light);
             }
@@ -303,9 +329,29 @@ public final class FullFormShapes {
         double[] halo = head(fr, limbs, 0, -6.2, 4.2, 0, 1.78, -.28, A);
         POSE.origin(halo[0], halo[1], halo[2]).aim(fr.f[0], fr.f[1], fr.f[2]).roll(age * .06).scale(.36, .36, 1);
         glow(Primitives.ring(1, .07, 16, 4), .85f, ASTRAL_GOLD, out);
+        // Five star points on the halo, like a crown of stars.
+        for (int i = 0; i < 5; i++) {
+            double a = age * .06 + i / 5.0 * TAU;
+            double hx = Math.cos(a) * .36, hy = Math.sin(a) * .36;
+            head(fr, limbs, 0, -6.2, 4.2, 0, 1.78, -.28, C);
+            POSE.origin(C[0] + fr.r[0] * hx + fr.u[0] * hy, C[1] + fr.r[1] * hx + fr.u[1] * hy,
+                    C[2] + fr.r[2] * hx + fr.u[2] * hy).aim(fr.r[0] * hx + fr.u[0] * hy, fr.r[1] * hx + fr.u[1] * hy,
+                    fr.r[2] * hx + fr.u[2] * hy).scale(.035, .035, .09);
+            cel(out, SPIKE, star, ASTRAL_PALE, light, 1f);
+        }
         fr.at(0, 1.18, .17, B);
         POSE.origin(B[0], B[1], B[2]).aim(fr.f[0], fr.f[1], fr.f[2]).roll(age * .08).scale(.07, .07, .02);
         glow(SLAB, .85f, ASTRAL_GOLD, out);
+        // Small stars orbiting the body on a tilted ring (Heavenly Body = the stars move with you).
+        for (int i = 0; i < 5; i++) {
+            double a = age * .07 + i / 5.0 * TAU;
+            fr.at(Math.sin(a) * .7, 1.0 + Math.cos(a) * .22, Math.cos(a) * .7, A);
+            POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).scale(.06);
+            glow(BALL, .9f, i % 2 == 0 ? ASTRAL_GOLD : ASTRAL_PALE, out);
+            POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).scale(.025, .025, .14);
+            cel(out, SPIKE, star, ASTRAL_PALE, light, 1f);
+        }
+        wisps(out, fr, age, "gold", ASTRAL_GOLD);
     }
 
     public static void astralBodyArm(FxTarget out, double[] elbow, double[] fist, double[] up, double age, int light) {

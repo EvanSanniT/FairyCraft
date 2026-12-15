@@ -1181,8 +1181,12 @@ final class FxPresets {
                     if (!tell) {
                         LedgerEffects.vec(m.origin(), p1);
                         LedgerEffects.vec(m.at(0, 0, Math.max(1.5, len)), p2);
+                        int rgb = tint(d, t, u, 0x99D8FF);
                         Step312bShapes.dodgeTrail(m.canvas(), p1, p2, u * t.duration(), t.duration(),
-                                style, tint(d, t, u, 0x99D8FF), m.canvas().light());
+                                style, rgb, m.canvas().light());
+                        var school = d == null ? null : com.arcaneguilds.magic.School.find(d.school());
+                        Step312bShapes.dodgeFlair(m.canvas(), p1, p2, u, d == null ? null : d.element(),
+                                school != null && school.lostMagic, rgb, lowFx);
                     }
                 });
     }
