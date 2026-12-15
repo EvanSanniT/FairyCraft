@@ -14,4 +14,4 @@
 
 **Shared files:** Casting.java (opt-in hooks), neoforge/build.gradle (isolated launcher), LedgerEffects.java (bench-only render samples), LookScenes.java and AutoBench.java (crowd-20), .github/workflows/ci.yml (standalone server test and bench verification). The ModNetwork test sink is reused.
 
-**Tests:** CI pending. Run `./gradlew :neoforge:runLoadTestServer --no-daemon`. Normal verification is `./gradlew build`, `./gradlew :neoforge:runGameTestServer`, and `./gradlew :fabric:runBenchClient :neoforge:runBenchClient` (each bench separately under Xvfb on CI).
+**Tests:** First workflow was rejected before jobs started due to malformed YAML. Corrected the workflow and verified it parses. Local Gradle could not start its daemon because the sandbox denied opening a listening socket. CI pending. Run `./gradlew :neoforge:runLoadTestServer --no-daemon`. Normal verification is `./gradlew build`, `./gradlew :neoforge:runGameTestServer`, and `./gradlew :fabric:runBenchClient :neoforge:runBenchClient` (each bench separately under Xvfb on CI).
