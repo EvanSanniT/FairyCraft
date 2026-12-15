@@ -685,7 +685,8 @@ public final class LedgerEffects {
         WeaponFx.draw(canvas, camera, partial);
         UnisonFx.world(canvas, camera, partial);
         drawCamera = camera;
-        int shapes = 0;
+        int shapes = 0, crowdShapesDrawn = 0;
+        var crowd = LookScenes.crowd20;
         for (var t : tracks) {
             Entity owner = level.getEntity(t.owner);
             Vec3 a = t.a, dir = t.b.subtract(a);
@@ -712,6 +713,7 @@ public final class LedgerEffects {
             double distance = a.distanceTo(camera);
             boolean mine = mc.player != null && t.owner == mc.player.getId();
             if (!FxBudget.inRange(distance) || (++shapes > FxBudget.SHAPES && !mine)) continue;
+            if (crowd != null) crowdShapesDrawn++;
             canvas.light(light(level, a));
             double age = Math.max(0, level.getGameTime() - t.start + partial),
                     progress = Math.min(1, age / t.duration);
@@ -867,6 +869,7 @@ public final class LedgerEffects {
         canvas.end();
         PowerUpAura.render(pose, camera, partial);
         CastFx.renderCallouts(pose, camera, partial);
+        if (crowd != null) crowd.rendered(crowdShapesDrawn);
     }
 
     static final double HAND_SEAL = .6, GROUND_SEAL = 1.3;

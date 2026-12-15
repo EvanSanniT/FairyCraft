@@ -21,6 +21,8 @@ import net.minecraft.world.phys.Vec3;
 final class LookScenes {
     private LookScenes() {}
 
+    static CrowdLoadScene crowd20;
+
     enum Scene {
         LANCE,
         SHAPES,
@@ -226,7 +228,7 @@ final class LookScenes {
         }
     }
 
-    private static net.minecraft.nbt.CompoundTag fx(com.arcaneguilds.magic.kit.MoveDef m, String phase, int owner, Vec3 a, Vec3 b,
+    static net.minecraft.nbt.CompoundTag fx(com.arcaneguilds.magic.kit.MoveDef m, String phase, int owner, Vec3 a, Vec3 b,
                                                     int ticks, double size, long stamp) {
         var t = new net.minecraft.nbt.CompoundTag();
         t.putString("move", m.id());

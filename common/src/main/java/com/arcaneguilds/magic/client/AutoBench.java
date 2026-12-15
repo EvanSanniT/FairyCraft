@@ -196,6 +196,8 @@ final class AutoBench {
     }
 
     private static void plan() {
+        jobs.add(new Job("crowd-20", "crowd-20", () ->
+                LookScenes.crowd20 = new CrowdLoadScene(Minecraft.getInstance(), LookBench.origin(), root().resolve("crowd-20"))));
         Path root = root();
         // Step 3.2: the Lost Magic teachers, and all seven dragons.
         jobs.add(new Job("teachers", "teachers", () -> {
@@ -498,6 +500,19 @@ final class AutoBench {
     }
 
     private static void run(Minecraft mc) {
+        if (job != null && started && LookScenes.crowd20 != null) {
+            var crowd = LookScenes.crowd20;
+            if (!crowd.tick(mc)) return;
+            LookScenes.crowd20 = null;
+            String report = crowd.finish(mc);
+            log("crowd-20\n" + report);
+            try {
+                Files.writeString(root().resolve("crowd-20/budget.txt"), report);
+            } catch (java.io.IOException e) {
+                log("could not write crowd-20 budget: " + e);
+            }
+            job = null;
+        }
         if (job != null && started) {
             if (LookBench.capturing() && --wait > 0) return;
             if (LookBench.capturing()) {
@@ -957,6 +972,7 @@ final class AutoBench {
         Vec3 o = LookBench.origin();
         String cmd =
                 switch (preset) {
+                    case "crowd-20" -> tp(o.add(11, 10, -12), o.add(0, 1, 7));
                     case "caster" -> tp(o.add(0, 0, -0.8), null);
                     // Square to the flight path, about 4 blocks away, like the concept render.
                     case "lane" -> tp(o.add(11, 2.5, 5), o.add(0, 0.5, 5));

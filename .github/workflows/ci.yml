@@ -64,6 +64,29 @@ jobs:
             exit 1
           fi
 
+  load-test:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Isolated 20-mage GameTest
+        run: |
+          set -o pipefail
+          ./gradlew :neoforge:runLoadTestServer --no-daemon 2>&1 | tee "$RUNNER_TEMP/load-test.log"
+          grep -q '===== END LOAD TEST =====' "$RUNNER_TEMP/load-test.log"
+      - name: Publish server measurements
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/load-test.log" ]; then
+            awk '/===== END LOAD TEST =====/{exit} show{print} /===== LOAD TEST =====/{show=1}' "$RUNNER_TEMP/load-test.log" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   bench:
     needs: build
     if: startsWith(github.ref, 'refs/heads/magic/') || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
@@ -121,6 +144,325 @@ jobs:
           f=${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto/budget.txt
           cat $f
           grep -q "result=PASS" $f
+      - name: Crowd-20 budget and frame times
+        run: |
+          output=${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto/crowd-20
+          cat "$output/budget.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          test -s "$output/crowd-20.png"
+          grep -q '^result=PASS
+        if: ${{ github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers' }}
+        env:
+          BENCH_LOADER: ${{ matrix.loader }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          data = Path("common/src/main/resources/data/arcaneguilds/magic/schools")
+          bench = Path(os.environ["BENCH_LOADER"]) / "run-bench/screenshots/fairycraft-bench/auto"
+          schools = ("ice_devil_slayer", "sky_god_slayer", "lightning_god_slayer", "fire_god_slayer")
+          views = ("moves-close", "moves-side", "moves-wide", "moves-devil-god-low")
+          moves = [
+              move.split(":")[-1]
+              for school in schools
+              for kit in [json.loads((data / f"{school}.json").read_text())]
+              for move in kit["starter_moves"] + kit["pool_moves"]
+          ]
+          for view in views:
+              for move in moves:
+                  for light in ("day", "night"):
+                      shots = list((bench / view).glob(f"{move}-{light}-*.png"))
+                      if len(shots) != 5:
+                          raise SystemExit(f"{view}: expected five {light} shots for {move}, found {len(shots)}")
+          PY
+      - name: Devil and God Slayer contact sheets
+        if: ${{ github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers' }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          for selection in moves-close/day-release moves-wide/night-impact moves-devil-god-low/day-impact; do
+            view=${selection%/*}
+            beat=${selection#*/}
+            files=()
+            for move in moves-devil-god-low/*-day-circle.png; do
+              name=${move##*/}
+              files+=("$view/${name%-day-circle.png}-$beat.png")
+            done
+            montage "${files[@]}" -tile 4x4 -geometry 280x158+2+2 -quality 78 "$RUNNER_TEMP/slayers.jpg"
+            echo "=====FCIMG $view-$beat====="
+            base64 -w0 "$RUNNER_TEMP/slayers.jpg"
+            echo
+            echo "=====END $view-$beat====="
+          done
+          # Evan (Dec 12): the Mirror Demon's three looks (copied form, cracked mask, Ice Devil Slayer).
+          for f in mirror-phases/*-day-*.png; do
+            [ -f "$f" ] || continue; n=full-mirror-$(basename $f .png)
+            convert "$f" -quality 88 "$RUNNER_TEMP/$n.jpg"
+            echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
+          done
+      - name: Verify Other Lost Magic screenshots
+        if: ${{ github.ref_name == 'magic/step-3.6-other-lost-magic' || github.head_ref == 'magic/step-3.6-other-lost-magic' }}
+        env:
+          BENCH_LOADER: ${{ matrix.loader }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          data = Path("common/src/main/resources/data/arcaneguilds/magic/schools")
+          bench = Path(os.environ["BENCH_LOADER"]) / "run-bench/screenshots/fairycraft-bench/auto"
+          schools = ("crash", "memory_make", "arc_of_time", "arc_of_embodiment")
+          views = ("moves-close", "moves-side", "moves-wide", "moves-other-lost-low")
+          moves = [
+              move.split(":")[-1]
+              for school in schools
+              for kit in [json.loads((data / f"{school}.json").read_text())]
+              for move in kit["starter_moves"] + kit["pool_moves"]
+          ]
+          for view in views:
+              for move in moves:
+                  for light in ("day", "night"):
+                      shots = list((bench / view).glob(f"{move}-{light}-*.png"))
+                      if len(shots) != 5:
+                          raise SystemExit(f"{view}: expected five {light} shots for {move}, found {len(shots)}")
+          PY
+      - name: Other Lost Magic contact sheets
+        if: ${{ github.ref_name == 'magic/step-3.6-other-lost-magic' || github.head_ref == 'magic/step-3.6-other-lost-magic' }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          for selection in moves-close/day-release moves-wide/night-impact moves-other-lost-low/day-impact; do
+            view=${selection%/*}
+            beat=${selection#*/}
+            files=()
+            for move in moves-other-lost-low/*-day-circle.png; do
+              name=${move##*/}
+              files+=("$view/${name%-day-circle.png}-$beat.png")
+            done
+            montage "${files[@]}" -tile 4x4 -geometry 280x158+2+2 -quality 78 "$RUNNER_TEMP/other-lost.jpg"
+            echo "=====FCIMG $view-$beat====="
+            base64 -w0 "$RUNNER_TEMP/other-lost.jpg"
+            echo
+            echo "=====END $view-$beat====="
+          done
+      - name: Power-up day, night and reduced-effects screenshots
+        if: ${{ github.ref_name == 'magic/step-3.7-power-ups' || github.head_ref == 'magic/step-3.7-power-ups' || github.ref_name == 'magic/step-3.7-polish' || github.head_ref == 'magic/step-3.7-polish' || github.ref_name == 'magic/step-3.7-polish-2' || github.head_ref == 'magic/step-3.7-polish-2' || github.ref_name == 'magic/step-3.7-polish-3' || github.head_ref == 'magic/step-3.7-polish-3' || github.ref_name == 'magic/step-3.8-dual-modes' || github.head_ref == 'magic/step-3.8-dual-modes' || github.ref_name == 'magic/step-3.8-polish' || github.head_ref == 'magic/step-3.8-polish'  || github.ref_name == 'magic/powerup-roar-puffs' || github.head_ref == 'magic/powerup-roar-puffs' }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          test -s menu/loadout-menu-powerup-cards-scale2.png
+          test -s menu/loadout-hud-powerup-active.png
+          test -s menu/loadout-hud-powerup-drained.png
+          for dir in powerups powerups-low powerups-dual; do
+            test "$(find "$dir" -name '*.png' | wc -l)" -eq 10
+            for beat in day-release night-impact; do
+              name="$dir-$beat"
+              convert "$dir/powerups-$beat.png" -resize 1100x -quality 85 "$RUNNER_TEMP/$name.jpg"
+              echo "=====FCIMG $name====="
+              base64 -w0 "$RUNNER_TEMP/$name.jpg"
+              echo
+              echo "=====END $name====="
+            done
+          done
+          for beat in circle wind-up release impact linger; do
+            name="powerups-erupt-$beat"
+            test -s "powerups-erupt/powerups-day-$beat.png" || continue
+            convert "powerups-erupt/powerups-day-$beat.png" -resize 1100x -quality 85 "$RUNNER_TEMP/$name.jpg"
+            echo "=====FCIMG $name====="
+            base64 -w0 "$RUNNER_TEMP/$name.jpg"
+            echo
+            echo "=====END $name====="
+          done
+          for i in 0 1 2 3 4; do
+            dir=powerups-close-$i
+            for beat in day-release night-impact; do
+              name="$dir-$beat"
+              test -s "$dir/powerups-$beat.png" || continue
+              convert "$dir/powerups-$beat.png" -resize 1100x -quality 85 "$RUNNER_TEMP/$name.jpg"
+              echo "=====FCIMG $name====="
+              base64 -w0 "$RUNNER_TEMP/$name.jpg"
+              echo
+              echo "=====END $name====="
+            done
+          done
+      - name: Weapon Arts day, night and reduced-motion screenshots
+        if: ${{ github.ref_name == 'magic/step-3.8b-weapon-arts' || github.head_ref == 'magic/step-3.8b-weapon-arts' }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          for dir in weapons weapons-low weapons-observer; do
+            test "$(find "$dir" -name '*.png' | wc -l)" -eq 10
+            for beat in day-release night-impact; do
+              name="$dir-$beat"
+              convert "$dir/weapons-$beat.png" -resize 1100x -quality 85 "$RUNNER_TEMP/$name.jpg"
+              echo "=====FCIMG $name====="
+              base64 -w0 "$RUNNER_TEMP/$name.jpg"
+              echo
+              echo "=====END $name====="
+            done
+          done
+      - name: Item signature screenshots
+        if: ${{ github.ref_name == 'magic/step-3.9a-items-rare' || github.head_ref == 'magic/step-3.9a-items-rare' }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          for f in items-signatures/*-day-release.png items-signatures/*-day-impact.png items-signatures-side/*-day-release.png items-signatures/*-night-impact.png; do
+            [ -f "$f" ] || continue; n=sig-$(basename $(dirname $f))-$(basename $f .png)
+            convert "$f" -resize 960x -quality 85 "$RUNNER_TEMP/$n.jpg"
+            echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
+          done
+      - name: Soul body screenshots
+        if: ${{ matrix.loader == 'neoforge' && (github.ref_name == 'magic/step-3.9c-souls' || github.head_ref == 'magic/step-3.9c-souls' || github.ref_name == 'magic/step-3.10-items-common' || github.head_ref == 'magic/step-3.10-items-common') }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          ls -d souls-* hand-* || true
+          for f in souls-*/*-day-circle.png souls-back-*/*-day-circle.png hand-*_full/*-day-wind-up.png hand-*_partial/*-day-wind-up.png; do
+            [ -f "$f" ] || continue; n=$(basename $(dirname $f))
+            convert "$f" -resize 960x -quality 82 "$RUNNER_TEMP/$n.jpg"
+            echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
+          done
+      - name: Chain and reaction screenshots
+        if: ${{ matrix.loader == 'neoforge' && (github.ref_name == 'magic/step-3.11-chains' || github.head_ref == 'magic/step-3.11-chains') }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          for f in reactions/*-day-*.png menu/loadout-hud-chain*.png; do
+            [ -f "$f" ] || continue; n=$(basename $(dirname $f))-$(basename $f .png)
+            convert "$f" -resize 1100x -quality 85 "$RUNNER_TEMP/$n.jpg"
+            echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
+          done
+      - name: Movement spells and new form screenshots
+        if: ${{ matrix.loader == 'neoforge' && (github.ref_name == 'magic/step-3.12b-playtest' || github.head_ref == 'magic/step-3.12b-playtest') }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          for f in forms-312b/*-day-circle.png forms-312b-back/*-day-circle.png dodges-*/*-day-release.png; do
+            [ -f "$f" ] || continue; n=$(basename $(dirname $f))-$(basename $f .png)
+            convert "$f" -resize 1000x -quality 85 "$RUNNER_TEMP/$n.jpg"
+            echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
+          done
+      - name: Contact sheets in the log (for agents that cannot download artifacts)
+        if: ${{ always() && !(github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2' || github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers' || github.ref_name == 'magic/step-3.6-other-lost-magic' || github.head_ref == 'magic/step-3.6-other-lost-magic' || github.ref_name == 'magic/step-3.7-power-ups' || github.head_ref == 'magic/step-3.7-power-ups' || github.ref_name == 'magic/step-3.7-polish' || github.head_ref == 'magic/step-3.7-polish' || github.ref_name == 'magic/step-3.7-polish-2' || github.head_ref == 'magic/step-3.7-polish-2' || github.ref_name == 'magic/step-3.7-polish-3' || github.head_ref == 'magic/step-3.7-polish-3' || github.ref_name == 'magic/step-3.8-dual-modes' || github.head_ref == 'magic/step-3.8-dual-modes' || github.ref_name == 'magic/step-3.8-polish' || github.head_ref == 'magic/step-3.8-polish'  || github.ref_name == 'magic/powerup-roar-puffs' || github.head_ref == 'magic/powerup-roar-puffs' || github.ref_name == 'magic/step-3.8b-weapon-arts' || github.head_ref == 'magic/step-3.8b-weapon-arts' || github.ref_name == 'magic/step-3.12-unison-raids' || github.head_ref == 'magic/step-3.12-unison-raids') }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto 2>/dev/null || exit 0
+          sheet() { # name, files...
+            n=$1; shift; [ $# -gt 0 ] || return 0
+            montage "$@" -tile 5x -geometry 512x288+2+2 -quality 80 /tmp/$n.jpg
+            echo "=====FCIMG $n====="; base64 -w0 /tmp/$n.jpg; echo; echo "=====END $n====="
+          }
+          for f in lance-hero/lance-day-release.png lance-hero/lance-night-release.png seals/seals-day-release.png seals/seals-night-linger.png crowd/crowd-day-impact.png impact-close/impact-day-wind-up.png impact-close/impact-day-impact.png impact-close/impact-night-linger.png impact-side/impact-day-release.png poses/poses-day-wind-up.png poses/poses-day-release.png poses/poses-night-wind-up.png hero/hero-day-wind-up.png hero/hero-day-release.png hero/hero-day-impact.png hero/hero-day-linger.png hero/hero-night-impact.png hero-front/hero-day-release.png rain/hero-day-release.png rain/hero-day-impact.png forms/forms-day-release.png forms/forms-day-impact.png forms-side/forms-day-impact.png forms-low/forms-day-impact.png forms-crowd/forms-day-impact.png forms-crowd/forms-day-release.png hud/hero-day-impact.png; do
+            [ -f $f ] || continue; n=full-$(basename $(dirname $f))-$(basename $f .png)
+            convert $f -quality 88 /tmp/$n.jpg
+            echo "=====FCIMG $n====="; base64 -w0 /tmp/$n.jpg; echo; echo "=====END $n====="
+          done
+          # Movement form looks at full size (Evan wants to see each one).
+          for f in travel-held/*.png travel-taps/*.png mirror-phases/*-day-*.png; do
+            [ -f "$f" ] || continue; n=full-$(basename $(dirname $f))-$(basename $f .png)
+            convert $f -quality 88 /tmp/$n.jpg
+            echo "=====FCIMG $n====="; base64 -w0 /tmp/$n.jpg; echo; echo "=====END $n====="
+          done
+          for d in lance-hero lance-side lance-caster lance-ten seals reactions crowd impact-side impact-close poses ranks hero hero-front rain forms forms-side forms-low forms-crowd forms-crowd-back travel travel-held travel-taps teachers mirror-phases dragon-fire dragon-iron dragon-sky dragon-white dragon-shadow dragon-lightning dragon-poison dragon-asleep hand-beast_arm_iron_bull hand-soul_extinctor hud shapes ledger menu; do sheet $d $(ls $d/*.png 2>/dev/null); done
+          sheet moves-release $(ls moves-side/*-day-release.png 2>/dev/null)
+          sheet moves-night $(ls moves-side/*-night-impact.png 2>/dev/null)
+          sheet moves-close-windup $(ls moves-close/*-day-wind-up.png 2>/dev/null)
+          sheet moves-wide-release $(ls moves-wide/*-day-release.png 2>/dev/null)
+          sheet moves-wide-impact $(ls moves-wide/*-day-impact.png 2>/dev/null)
+          for f in moves-close/*-day-release.png; do
+            [ -f "$f" ] || continue; n=close-$(basename $f .png)
+            convert "$f" -resize 960x -quality 85 /tmp/$n.jpg
+            echo "=====FCIMG $n====="; base64 -w0 /tmp/$n.jpg; echo; echo "=====END $n====="
+          done
+          echo "=====BUDGET====="; cat budget.txt 2>/dev/null || echo 'no budget.txt'
+          echo "=====FORMCOST====="; cat formcost.txt 2>/dev/null || echo 'no formcost.txt'
+      - name: Package wave 2 screenshots
+        if: ${{ always() && (github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2') }}
+        run: |
+          moves='white_dragons_claw holy_ray white_dragons_roar holy_nova shadow_dragons_slash shadow_dragons_roar waxwing_flash shadow_step poison_dragons_twin_fang poison_dragons_roar poison_dragons_scale poison_mist'
+          output="$RUNNER_TEMP/wave-2"
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          for view in moves-close moves-side moves-wide moves-wave2-low; do
+            mkdir -p "$output/$view"
+            for move in $moves; do
+              for file in "$view/$move"-*.png; do
+                [ -f "$file" ] || continue
+                convert "$file" -resize 800x -quality 88 "$output/${file%.png}.jpg"
+              done
+            done
+          done
+          [ ! -f budget.txt ] || cp budget.txt "$output/"
+          for selection in moves-close/day-impact moves-wide/night-impact moves-wave2-low/day-impact; do
+            view=${selection%/*}
+            beat=${selection#*/}
+            files=()
+            for move in $moves; do
+              file="$output/$view/$move-$beat.jpg"
+              [ ! -f "$file" ] || files+=("$file")
+            done
+            [ "${#files[@]}" -gt 0 ] || continue
+            sheet="${view}-${beat}"
+            montage "${files[@]}" -tile 4x3 -geometry 280x158+2+2 -quality 74 "$output/$sheet.jpg"
+            echo "=====FCIMG $sheet====="
+            base64 -w0 "$output/$sheet.jpg"
+            echo
+            echo "=====END $sheet====="
+          done
+          if [ -f DONE ]; then
+            count=$(find "$output" -mindepth 2 -name '*.jpg' | wc -l)
+            test "$count" -eq 480
+          fi
+      - name: Upload wave 2 screenshots
+        if: ${{ always() && (github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: wave-2-${{ matrix.loader }}
+          path: ${{ runner.temp }}/wave-2/
+          if-no-files-found: error
+      - name: Unison Raid screenshot sheets
+        if: ${{ github.ref_name == 'magic/step-3.12-unison-raids' || github.head_ref == 'magic/step-3.12-unison-raids' }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          test "$(find . -maxdepth 1 -type d -name 'raids-*' | wc -l)" -eq 14
+          test "$(find raids-* -name '*.png' | wc -l)" -eq 140
+          mkdir -p "$RUNNER_TEMP/unison-raids"
+          for folder in raids-*; do
+            mkdir -p "$RUNNER_TEMP/unison-raids/$folder"
+            for shot in "$folder"/*.png; do
+              convert "$shot" -resize 850x -quality 85 "$RUNNER_TEMP/unison-raids/${shot%.png}.jpg"
+            done
+          done
+          if [ "${{ matrix.loader }}" = neoforge ]; then
+            for sample in day-impact night-impact; do
+              name="raids-$sample"
+              montage raids-*/*-"$sample".png -tile 4x -geometry 256x144+2+2 -quality 75 "$RUNNER_TEMP/unison-raids/$name.jpg"
+              echo "=====FCIMG $name====="
+              base64 -w0 "$RUNNER_TEMP/unison-raids/$name.jpg"
+              echo
+              echo "=====END $name====="
+            done
+          fi
+      - name: Upload Unison Raid screenshots
+        if: ${{ github.ref_name == 'magic/step-3.12-unison-raids' || github.head_ref == 'magic/step-3.12-unison-raids' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: unison-raids-${{ matrix.loader }}
+          path: ${{ runner.temp }}/unison-raids
+          if-no-files-found: error
+      - name: Bench screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-${{ matrix.loader }}
+          path: |
+            ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto/
+            ${{ matrix.loader }}/run-bench/logs/latest.log
+          if-no-files-found: warn
+ "$output/budget.txt"
+      - name: Print the Crowd-20 screenshot
+        if: ${{ always() && matrix.loader == 'neoforge' }}
+        run: |
+          file=neoforge/run-bench/screenshots/fairycraft-bench/auto/crowd-20/crowd-20.png
+          if [ -s "$file" ]; then
+            convert "$file" -resize 960x -quality 80 "$RUNNER_TEMP/crowd-20.jpg"
+            echo "=====FCIMG crowd-20====="
+            base64 -w0 "$RUNNER_TEMP/crowd-20.jpg"
+            echo
+            echo "=====END crowd-20====="
+          fi
       - name: Verify Devil and God Slayer screenshots
         if: ${{ github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers' }}
         env:

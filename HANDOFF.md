@@ -4,14 +4,14 @@
 
 **Last agent:** Codex, 2026-12-15.
 
-**Done:** Started from main, checkpoint `6874bfbd`. Added the isolated NeoForge workload and server metrics instrumentation in this checkpoint.
+**Done:** Branched from main and pushed the initial plan (`6874bfbd`). Added the server workload and metrics (`36af13c5`), then a 200-client-tick crowd scene and isolated CI job in this checkpoint.
 
-**In progress:** Client crowd-20 scene and CI wiring. Server test has not run.
+**In progress:** Compile and run both workloads. Measure the 1,200 server ticks and validate the live client caps on both loaders.
 
-**Next:** Capture the client bench, validate the load job and full CI, then add the result tables to the draft PR. All data and existing GameTests remain untouched.
+**Next:** Fix runtime and compile failures if needed. Open the draft PR and publish the measured table and screenshot. Keep this handoff while the PR is a draft.
 
-**Decisions:** 16 normal schools and four Lost Magics exercise different kits. NeoForge fake players use damageable cow dummies. Count attempted fan-out before fake connections discard packets. Loaders' regular GameTest namespace stays separate.
+**Decisions:** 16 normal schools and four Lost Magics provide a deterministic sample. Damageable cow dummies take the hits because FakePlayerFactory's bots cannot hurt each other. Packet counts reflect logical effect messages and attempted deliveries before fake connections drop them. Frame figures measure whole client frame intervals, excluding screenshot capture. No content or balance changes.
 
-**Shared files:** Casting.java (opt-in hooks for bot advancement, timings and effects), neoforge/build.gradle (isolated launcher). Other hooks use the existing ModNetwork test sink.
+**Shared files:** Casting.java (opt-in hooks), neoforge/build.gradle (isolated launcher), LedgerEffects.java (bench-only render samples), LookScenes.java and AutoBench.java (crowd-20), .github/workflows/ci.yml (standalone server test and bench verification). The ModNetwork test sink is reused.
 
-**Tests:** Pending. Run `./gradlew :neoforge:runLoadTestServer --no-daemon` for the server test. Normal checks use `./gradlew build` and `./gradlew :neoforge:runGameTestServer`.
+**Tests:** CI pending. Run `./gradlew :neoforge:runLoadTestServer --no-daemon`. Normal verification is `./gradlew build`, `./gradlew :neoforge:runGameTestServer`, and `./gradlew :fabric:runBenchClient :neoforge:runBenchClient` (each bench separately under Xvfb on CI).
