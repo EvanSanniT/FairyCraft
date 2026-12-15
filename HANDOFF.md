@@ -21,18 +21,20 @@
 - Implemented movement spells engine (`MovementSpells`, `DODGE` keybind on Left Alt, `Casting.castDodge` + 6-tick shot pass-through in `Casting.targets`, `DashBehavior` / `BlinkBehavior` 4-direction/vault/backstep support, Rank C gate at Lv 50, `FormSlots` no-leave on dodge, K menu Loadout dodge strip, and `SpellHud` dodge icon + cooldown).
 - Generated all 76 movement spells (`2` × `38` schools) + `Dark Écriture: Darkness` and `Astral Body` (`heavenly_body`) full forms + their 8 full-form spells via `tools/data/playtest312b.py`.
 - Added bespoke cel-shaded full-form visuals (`FullFormShapes.darkness`, `FullFormShapes.astralBody`, `PlayerFormLayer`, `LedgerEffects.form`), 8 full-form spell presets + 5 dodge trail presets (`Step312bShapes`, `FxPresets`, `KnownFxPresets`, `SoundStacks`).
-- Updated JUnit count/band tests (`KitRulesTest`, `StarterBalanceSheetTest`, `MagicPersistenceTest`, `Step215RulesTest`, `Step33-36RulesTest`), added `Step312bRulesTest` & `Step312bTests` GameTests, added `dodges` & `forms-312b` bench scenes (`LookScenes`, `AutoBench`, `.github/workflows/ci.yml`).
+- Updated JUnit count/band tests (`KitRulesTest`, `StarterBalanceSheetTest`, `MagicPersistenceTest`, `Step215RulesTest`, `Step33-36RulesTest`), added `Step312bRulesTest` & `Step312bTests` GameTests, added `dodges` & `forms-312b` bench scenes (`LookScenes`, `AutoBench`, `.github/workflows/ci.yml`) (`d7abbac`).
+- Fixed `Step312bTests` GameTest arena coordinates & dummy movement target setup so `:neoforge:runGameTestServer` passes cleanly.
 
 ## In progress
-- Running `./gradlew build` and `./gradlew :neoforge:runGameTestServer`, then verifying CI (`build`, `gametest`, `bench (fabric)`, `bench (neoforge)`).
+- Running final local checks (`:common:test`, `build`, `:neoforge:runGameTestServer`), verifying GitHub Actions CI (`build`, `gametest`, `bench (fabric)`, `bench (neoforge)`), and preparing the Draft PR / report.
 
 ## Next
-1. Verify `./gradlew build` and `:neoforge:runGameTestServer` pass locally.
-2. Check GitHub Actions CI (`build`, `gametest`, `bench (fabric)`, `bench (neoforge)`) and visually inspect rendered screenshots from `bench (neoforge)` log if available, or confirm green CI.
-3. Open Draft PR (`"Phase 3 step 3.12b: movement spells and playtest follow-ups"`) and deliver final report with numbered next ideas.
+1. Confirm GitHub Actions CI is green on `magic/step-3.12b-playtest` (`build`, `gametest`, `bench (fabric)`, `bench (neoforge)`).
+2. Open Draft PR (`"Phase 3 step 3.12b: movement spells and playtest follow-ups"`) when Evan reviews `NAMES-3.12b.md` and approves the `(O)` names + `Astral Body` (removing `HANDOFF.md` and `NAMES-3.12b.md` only before marking ready).
 
 ## Tests
 - `./gradlew :common:test`: PASS (267/267, 0 failed, 0 skipped, 2026-12-15).
+- `./gradlew build`: PASS (`checkCommonImports`, `checkMagicLook`, `:common:check`, `:fabric:build`, `:neoforge:build`, 2026-12-15).
+- `./gradlew :neoforge:runGameTestServer`: PASS (exit code 0, all GameTests green, 2026-12-15).
 
 ## Decisions & open questions
 - `NAMES-3.12b.md` awaiting Evan's approval for `(O)` names and the proposed Heavenly Body form name **Astral Body**.

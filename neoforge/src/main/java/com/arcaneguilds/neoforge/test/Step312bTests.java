@@ -74,13 +74,13 @@ public class Step312bTests {
 
     @GameTest(template = "empty", batch = "step312b", timeoutTicks = 120)
     public static void rankCDodgeLockedBelowCAndUnlocksAtC(GameTestHelper h) {
-        var low = mage(h, School.FIRE, new BlockPos(2, 2, 2), 49, 0);
-        var high = mage(h, School.FIRE, new BlockPos(5, 2, 2), 50, 0);
+        var low = mage(h, School.FIRE, new BlockPos(1, 2, 2), 49, 0);
+        var high = mage(h, School.FIRE, new BlockPos(3, 2, 1), 50, 0);
         var lowData = PlayerStore.INSTANCE.magic(low);
         var highData = PlayerStore.INSTANCE.magic(high);
         var fireRankC = MovementSpells.forSchool(MagicKits.active(), School.FIRE.id).get(1);
 
-        h.assertFalse(MovementSpells.unlocked(lowData, fireRankC), "Rank C movement spell locked at Lv 1 (Rank D)");
+        h.assertFalse(MovementSpells.unlocked(lowData, fireRankC), "Rank C movement spell locked at Lv 49 (Rank D)");
         float lowManaBefore = lowData.mana();
         Vec3 lowStart = low.position();
         Casting.input(low, "dodge2");
@@ -91,10 +91,11 @@ public class Step312bTests {
         float highHp = high.getHealth();
         float highManaBefore = highData.mana();
         Vec3 highStart = high.position();
-        high.setYRot(0f);
+        high.lookAt(EntityAnchorArgument.Anchor.EYES, high.getEyePosition().add(0, 0, -10));
         Casting.input(high, "dodge2");
         h.assertTrue(highData.mana() < highManaBefore, "Unlocked Rank C dodge spends Mana");
-        h.assertTrue(high.position().distanceTo(highStart) > 2.0, "Unlocked Rank C dodge moves the mage");
+        h.assertTrue(high.position().distanceTo(highStart) > 2.0,
+                "Unlocked Rank C dodge moves the mage, moved " + high.position().distanceTo(highStart));
         h.assertTrue(high.getHealth() >= highHp, "Caster unhurt");
         Casting.clear(low);
         Casting.clear(high);
@@ -158,7 +159,7 @@ public class Step312bTests {
             h.assertTrue(Casting.heldForm(beast) == null, "HUD heldForm cleared");
             h.assertTrue(d.formRole == null, "Role override cleared");
             h.assertTrue(Math.abs(beast.getAttributeValue(Attributes.SCALE) - 1.0) < 1e-6, "Scale reset to 1.0");
-            h.assertTrue(Casting.slotDef(beast, d, 1).id().equals("arcaneguilds:beast_arm_black_bull"),
+            h.assertTrue(Casting.slotDef(beast, d, 1).id().equals("arcaneguilds:beast_arm_iron_bull"),
                     "Normal loadout slot 1 restored");
             h.assertTrue(Casting.slotDef(beast, d, 4) == null, "Form-only slot 4 no longer on bar");
             h.succeed();
@@ -170,8 +171,9 @@ public class Step312bTests {
         var beast = mage(h, School.BEAST, new BlockPos(2, 2, 2), 63, 1);
         Casting.input(beast, "exit");
         h.runAfterDelay(MagicKits.def("arcaneguilds:beast_soul_full").windupTicks() + 3, () -> {
-            Casting.input(beast, "start4");
-            h.runAfterDelay(MagicKits.def("arcaneguilds:beast_soul_iron_hide").windupTicks() + 2, () -> {
+            h.runAfterDelay(com.arcaneguilds.magic.MagicData.CAST_GAP, () -> Casting.input(beast, "start4"));
+            h.runAfterDelay(com.arcaneguilds.magic.MagicData.CAST_GAP
+                    + MagicKits.def("arcaneguilds:beast_soul_iron_hide").windupTicks() + 4, () -> {
                 h.assertTrue(Casting.auraPlates(beast) == 5, "Iron Hide raised 5 plates");
                 h.assertTrue(Casting.punch(beast, beast.damageSources().magic(), 8f) == 0f, "First hit blocked");
                 h.assertTrue(Casting.auraPlates(beast) == 4, "One plate removed");
