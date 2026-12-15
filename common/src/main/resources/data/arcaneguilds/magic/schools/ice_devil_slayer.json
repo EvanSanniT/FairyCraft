@@ -41,5 +41,9 @@
       "effects": [],
       "not_from": []
     }
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:rime_step",
+    "arcaneguilds:zerochill_skate"
+  ]
 }

@@ -473,7 +473,17 @@ public final class Casting {
 
     private static final Slot<List<Delayed>> delayed = new Slot<>(s -> s.delayed, (s, v) -> s.delayed = v);
 
-    private record Aura(MoveDef move, long until) {}
+    private static final class Aura {
+        final MoveDef move;
+        final long until;
+        int plates;
+
+        Aura(MoveDef move, long until) {
+            this.move = move;
+            this.until = until;
+            this.plates = move.behavior().integer("plates", 0);
+        }
+    }
 
     private static final Slot<Aura> auras = new Slot<>(s -> s.aura, (s, v) -> s.aura = v);
 
@@ -499,7 +509,10 @@ public final class Casting {
     private static final net.minecraft.resources.ResourceLocation FORM_SCALE_ID =
             com.arcaneguilds.core.ArcaneGuilds.id("form_scale");
 
-    /** Step 2.11 pick 3: a form's {@code "scale"} (Beast Soul 1.2) grows the mage while it lasts; 1 resets. */
+    /** Ensures {@code FORM_SCALE_ID} never lingers on attributes once no form is active. */
+    public static void syncScale(ServerPlayer p) {
+        if (p != null && forms.get(p) == null) setFormScale(p, 1.0);
+    }
     static void setFormScale(ServerPlayer p, double scale) {
         var attr = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
         if (attr == null) return;
@@ -560,6 +573,9 @@ public final class Casting {
     /** Step 2.14: the Arsenal item each player has drawn (its loadout is up), and when they may swap again. */
     private static final Map<UUID, String> drawnItems = new HashMap<>();
     private static final Map<UUID, Long> itemSwapReady = new HashMap<>();
+    private static final Map<UUID, Long> dodgePassUntil = new HashMap<>();
+    private static final Map<UUID, Integer> dodgePreferred = new HashMap<>();
+    private static final Map<UUID, String> dodgeDirs = new HashMap<>();
     public static final int ITEM_SWAP_TICKS = 10;
     public static final int BREAK_FREE_PRESSES = 3, BREAK_FREE_WINDOW = 20;
 
@@ -813,11 +829,17 @@ public final class Casting {
                 .orElse(null);
     }
 
+    /** Step 3.12b: true while {@code e} is within the dodge pass-through window so shots in flight miss them. */
+    public static boolean isPhasingShots(LivingEntity e) {
+        return e instanceof ServerPlayer sp && now(sp) < dodgePassUntil.getOrDefault(sp.getUUID(), 0L);
+    }
+
     private static List<LivingEntity> targets(ServerPlayer p, Vec3 a, Vec3 b, double width) {
         return p.level().getEntitiesOfClass(
                 LivingEntity.class,
                 new AABB(a, b).inflate(width + 1),
                 e -> enemy(p, e)
+                        && !isPhasingShots(e)
                         && (e.getBoundingBox().inflate(width).clip(a, b).isPresent()
                                 || e.getBoundingBox().inflate(width).contains(a))
                         && clip(p, a, body(e)).distanceToSqr(body(e)) < 0.01);
@@ -839,6 +861,10 @@ public final class Casting {
     }
 
     public static void input(ServerPlayer p, String action) {
+        input(p, action, "");
+    }
+
+    public static void input(ServerPlayer p, String action, String payload) {
         if (!p.isAlive() || p.isSpectator()) return;
         var d = state(p);
         var hold = pending.get(p);
@@ -870,10 +896,18 @@ public final class Casting {
                 }
                 return;
             }
-            if (f != null) endForm(p);
+            if (f != null) {
+                endForm(p);
+                return;
+            }
+            if (hold != null && FormSlots.isFullForm(hold.move)) {
+                pending.remove(p);
+                fx(p, hold.move, "end", p.position(), p.position(), 2, 1);
+                return;
+            }
             // Step 2.10 (Evan, Dec 9): full transformations never take a spell slot. With no form or wall up,
             // V takes the full form equipped in the Forms tab.
-            if (f == null && g == null && hold == null && d.hasChosen()) transform(p, d);
+            if (g == null && hold == null && d.hasChosen()) transform(p, d);
             return;
         }
         if (action.equals("weapon_swing")) {
@@ -897,6 +931,17 @@ public final class Casting {
         // (Animal Soul's Harpy, Beast Soul, Satan Soul) can still use theirs.
         if (action.equals("travel")) {
             if (d.hasChosen() && !PowerUps.dive(p) && !TravelModes.use(p, d)) hint(p, "Your magic has no movement form yet.");
+            return;
+        }
+        if (action.equals("dodge_pick")) {
+            int pick = "1".equals(payload) ? 1 : "2".equals(payload) ? 2 : 0;
+            if (pick == 0) dodgePreferred.remove(p.getUUID());
+            else dodgePreferred.put(p.getUUID(), pick);
+            ModNetwork.sync(p);
+            return;
+        }
+        if (action.equals("dodge") || action.equals("dodge1") || action.equals("dodge2")) {
+            castDodge(p, d, action, payload);
             return;
         }
         if (action.startsWith("release")) {
@@ -991,6 +1036,52 @@ public final class Casting {
                 st.a.owner == p ? st.powerA : st.powerB);
         ModNetwork.sync(p);
         return true;
+    }
+
+    private static void castDodge(ServerPlayer p, MagicData d, String action, String payload) {
+        if (!d.hasChosen() || stunned(p) || PowerUps.transforming(p)) return;
+        if (!ServerSettings.schoolEnabled(d.school)) {
+            hint(p, "This magic is turned off on this server.");
+            return;
+        }
+        MoveDef m = MovementSpells.resolve(MagicKits.active(), d, action, dodgePreferred, p.getUUID());
+        if (m == null) {
+            hint(p, "Your magic has no movement spell.");
+            return;
+        }
+        if (!MovementSpells.unlocked(d, m)) {
+            hint(p, "Unlocks at Rank C.");
+            return;
+        }
+        long time = now(p);
+        if (!d.canCast(m, time)) {
+            fizzle(p, m);
+            return;
+        }
+        if (d.mana() < manaCost(p, d, m)) {
+            fizzle(p, m);
+            hint(p, "Recover more Mana first.");
+            return;
+        }
+        var travel = TravelModes.activeMode(p);
+        if (travel != null && travel.kind() != TravelModes.Kind.GIANT) {
+            TravelModes.end(p, true);
+        }
+        dodgeDirs.put(p.getUUID(), payload == null ? "" : payload);
+        try {
+            commit(p, new Tell(m, time, 0, d.revision, null, null));
+        } finally {
+            dodgeDirs.remove(p.getUUID());
+        }
+    }
+
+    public static MoveDef activeDodge(ServerPlayer p, MagicData d) {
+        return d == null || !d.hasChosen()
+                ? null : MovementSpells.active(MagicKits.active(), d, dodgePreferred, p == null ? null : p.getUUID());
+    }
+
+    public static int dodgePick(ServerPlayer p) {
+        return p == null ? 0 : dodgePreferred.getOrDefault(p.getUUID(), 0);
     }
 
     private static void startCast(ServerPlayer p, MagicData d, MoveDef m) {
@@ -1190,8 +1281,9 @@ public final class Casting {
                 || !p.hasLineOfSight(t.target) || p.distanceTo(t.target) > m.range() + 1)) return;
 
         var standing = guards.get(p);
-        if (standing != null && (standing.move.behavior().flag("replace_on_other_cast", false)
-                || standing.move.id().equals(m.id()))) {
+        if (standing != null && !MovementSpells.isMovementSpell(m)
+                && (standing.move.behavior().flag("replace_on_other_cast", false)
+                        || standing.move.id().equals(m.id()))) {
             endGuard(p, standing);
         }
 
@@ -1216,7 +1308,8 @@ public final class Casting {
         // Step 2.7: buffs on the caster ("self_effects"); a self move with no damage counts a mastery use per cast.
         String self = m.behavior().text("self_effects", "");
         if (!self.isEmpty()) applyEffects(p, self, m.id());
-        if (m.damage() <= 0 && (!self.isEmpty() || m.behavior().num("damage_reduction", 0) > 0 || m.behavior().num("heal_hp", 0) > 0))
+        if (m.damage() <= 0 && (!self.isEmpty() || m.behavior().num("damage_reduction", 0) > 0
+                || m.behavior().num("heal_hp", 0) > 0 || MovementSpells.isMovementSpell(m)))
             com.arcaneguilds.magic.progress.Mastery.onHit(p, m, time);
         ModNetwork.sync(p);
     }
@@ -1444,6 +1537,16 @@ public final class Casting {
 
         @Override public void pin(LivingEntity target, long untilTick, boolean heavy) { Casting.pin(target, untilTick, heavy, m); }
         @Override public void dashCaster(Vec3 flat, double reach) { Casting.dash(p, flat, reach); }
+        @Override public void grantDodgePass(int ticks) { dodgePassUntil.put(p.getUUID(), time + Math.max(1, ticks)); }
+        @Override public String dodgeDirection() { return dodgeDirs.getOrDefault(p.getUUID(), ""); }
+        @Override public void liftCaster(double vy) {
+            if (vy > 0) {
+                var vel = p.getDeltaMovement();
+                p.setDeltaMovement(vel.x, Math.max(vel.y, vy), vel.z);
+                p.hurtMarked = true;
+                p.fallDistance = 0;
+            }
+        }
 
         @Override
         public void rushCaster(Vec3 flat, double reach, double perTick, double width, boolean pierce,
@@ -2447,7 +2550,10 @@ public final class Casting {
             if (rainList.isEmpty()) rains.remove(p);
         }
         var aura = auras.get(p);
-        if (aura != null && time >= aura.until) auras.remove(p);
+        if (aura != null && time >= aura.until) {
+            auras.remove(p);
+            if (aura.plates > 0) fx(p, aura.move, "end", p.position(), p.position(), 2, 1);
+        }
         enforcePinVelocity(p, time);
         holdPinPosition(p);
     }
@@ -2687,6 +2793,17 @@ public final class Casting {
         boolean fresh = p.invulnerableTime <= 10;
         var aura = auras.get(p);
         if (aura != null && time < aura.until) {
+            if (aura.plates > 0) {
+                if (fresh) {
+                    aura.plates--;
+                    fx(p, aura.move, "clash", body(p), body(p).add(p.getLookAngle()), 1, 1);
+                    if (aura.plates <= 0) {
+                        auras.remove(p);
+                        fx(p, aura.move, "end", p.position(), p.position(), 2, 1);
+                    }
+                }
+                return 0f;
+            }
             BehaviorDef ab = aura.move.behavior();
             float reduction = Math.clamp(ab.flt("damage_reduction", 0), 0, 1);
             if (reduction > 0) {
@@ -2768,9 +2885,20 @@ public final class Casting {
         fx(p, g.move, "end", g.center, g.center.add(g.normal), 2, 1);
     }
 
+    /** Remaining defensive plates from an active aura (such as Iron Hide), or 0. */
+    public static int auraPlates(ServerPlayer p) {
+        var aura = auras.get(p);
+        return aura == null || now(p) >= aura.until ? 0 : Math.max(0, aura.plates);
+    }
+
     private static void endForm(ServerPlayer p) {
         var f = forms.remove(p);
         if (f != null) {
+            var hold = pending.get(p);
+            if (hold != null && (hold.move.id().equals(f.move.id()) || !FormSlots.leavesForm(f.move, hold.move))) {
+                pending.remove(p);
+                fx(p, hold.move, "end", p.position(), p.position(), 2, 1);
+            }
             fx(p, f.move, "end", p.position(), p.position(), 2, 1);
             state(p).formRole = null;
             setFormScale(p, 1.0);
@@ -2786,6 +2914,9 @@ public final class Casting {
         roars.removeIf(roar -> roar.cast.p == p);
         drawnItems.remove(p.getUUID());
         itemSwapReady.remove(p.getUUID());
+        dodgePassUntil.remove(p.getUUID());
+        dodgePreferred.remove(p.getUUID());
+        dodgeDirs.remove(p.getUUID());
         shots.remove(p);
         queued.remove(p);
         sweeps.remove(p);
@@ -2808,6 +2939,7 @@ public final class Casting {
         var oldAura = auras.remove(p);
         if (oldAura != null) fx(p, oldAura.move, "end", p.position(), p.position(), 2, 1);
         endForm(p);
+        setFormScale(p, 1.0);
         TravelModes.clear(p);
         rushes.remove(p.getUUID());
         var g = guards.get(p);
@@ -2823,6 +2955,9 @@ public final class Casting {
         breakFreeReady.clear();
         drawnItems.clear();
         itemSwapReady.clear();
+        dodgePassUntil.clear();
+        dodgePreferred.clear();
+        dodgeDirs.clear();
         breakFreeMashes.clear();
         ChainTracker.reset();
         ReactionTracker.reset();

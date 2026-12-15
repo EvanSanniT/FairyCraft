@@ -626,9 +626,14 @@ public final class Step215Shapes {
         }
     }
 
-    /** Iron Hide: iron plates snapping round the beast, then a steel ring at its feet. */
+    /** Iron Hide: 5 iron plates circle the beast for 3 s, vanishing one by one as hits land. */
     public static void ironHide(FxTarget out, Frame fr, double radius, boolean tell, double age, double duration,
                                 int rgb, int light) {
+        ironHide(out, fr, radius, tell, age, duration, 0, rgb, light);
+    }
+
+    public static void ironHide(FxTarget out, Frame fr, double radius, boolean tell, double age, double duration,
+                                int hits, int rgb, int light) {
         double u = Math.min(1, age / Math.max(1, duration));
         if (tell) {
             fr.at(0, .06, 0, A);
@@ -636,12 +641,14 @@ public final class Step215Shapes {
             glow(Primitives.ring(1, .05, 24, 4), .55f, rgb, out);
             return;
         }
-        float fade = fadeAfter(u, .6);
+        float fade = fadeAfter(u, .88);
         if (fade <= .02f) return;
-        double close = 1 - grow(age, 4), r = .75 + 1.4 * close;
-        FxMesh plate = Primitives.slab(.55, .45, .07);
-        for (int i = 0; i < 8; i++) {
-            double a = i * TAU / 8 + close * 1.2, y = .55 + (i % 2) * .65;
+        double close = 1 - grow(age, 4), r = .85 + 1.2 * close, spin = age * .14;
+        FxMesh plate = Primitives.slab(.55, .5, .08);
+        int left = Math.max(0, 5 - hits);
+        for (int i = 0; i < 5; i++) {
+            if (i >= left) continue;
+            double a = i * TAU / 5 + spin + close * 1.2, y = .65 + (i % 2) * .45;
             fr.at(Math.cos(a) * r, y, Math.sin(a) * r, A);
             fr.dir(Math.cos(a), 0, Math.sin(a), D);
             POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).scale(1);
@@ -649,7 +656,7 @@ public final class Step215Shapes {
         }
         fr.at(0, .08, 0, B);
         POSE.origin(B[0], B[1], B[2]).aim(0, 1, 0).scale(Math.max(1.2, radius) * (.6 + .4 * grow(age, 3)));
-        glow(Primitives.ring(1, .07, 28, 4), .6f * fade, lighten(rgb, .4), out);
+        glow(Primitives.ring(1, .07, 28, 4), .55f * fade, lighten(rgb, .4), out);
     }
 
     /** Beast Soul: Charge: two great horns leading a rush, dust tearing up behind on the floor. */

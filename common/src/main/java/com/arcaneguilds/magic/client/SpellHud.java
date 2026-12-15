@@ -99,6 +99,15 @@ final class SpellHud {
             }
         }
         int blockW = SLOT * cols + GAP * (cols - 1);
+        MoveDef dodge = MagicKits.def(ClientPayloads.state.getString("dodge_id"));
+        if (dodge != null) {
+            long since = Math.max(0, now - ClientPayloads.syncedAt);
+            int dcd = (int) Math.max(0, ClientPayloads.state.getInt("dodge_cd") - since);
+            int dcdt = ClientPayloads.state.getInt("dodge_cdt");
+            int dcost = ClientPayloads.state.getInt("dodge_cost");
+            dodgeSlot(g, x + blockW + 4, y0 + SLOT - 18, dodge, mana >= (dcost > 0 ? dcost : dodge.cost()) && dcd <= 0,
+                    dcd, dcdt, dcost, fx, ClientEvents.glyph(ClientEvents.DODGE));
+        }
         bar(g, x, y0 - 8, blockW, mana, max, fx, now);
         boolean framed = formFrame(g, x, y0, blockW, rows, mana, now);
         // Drawn last so the Mana bar and the form frame never cover them.
@@ -112,7 +121,7 @@ final class SpellHud {
             int tint = 0xFF000000 | MagicFx.tint(held, now);
             g.drawString(mc.font, label, x + blockW - mc.font.width(label), tagY - 9, tint, true);
         }
-        drawChainHud(g, x, y0, blockW, tagY - (held != null ? 18 : 9), fx, now);
+        drawChainHud(g, x, y0, blockW + (dodge != null ? 22 : 0), tagY - (held != null ? 18 : 9), fx, now);
         int selected = ClientEvents.selected;
         if (mc.screen == null && selected >= 0 && selected < n && slots[selected] != null) {
             String tip = ClientPayloads.state.getString("slot_power" + (selected + 1));
@@ -267,6 +276,42 @@ final class SpellHud {
         g.fill(bx, by, bx + 1, by + bh, color);
         g.fill(bx + bw - 1, by, bx + bw, by + bh, color);
         g.drawString(font, digit, bx + (bw - font.width(digit)) / 2 + 1, by + 1, color, false);
+    }
+
+    private static void dodgeSlot(GuiGraphics g, int x, int y, MoveDef m, boolean active, int cooldown, int total,
+                                  int costValue, SchoolFx fx, String key) {
+        int size = 18;
+        if (x + size >= g.guiWidth()) return;
+        g.fill(x, y, x + size, y + size, 0xC0161220);
+        int border = active ? 0xFF000000 | fx.primary : 0xFF3A3346;
+        g.fill(x, y, x + size, y + 1, border);
+        g.fill(x, y + size - 1, x + size, y + size, border);
+        g.fill(x, y, x + 1, y + size, border);
+        g.fill(x + size - 1, y, x + size, y + size, border);
+        RenderSystem.enableBlend();
+        if (!active) RenderSystem.setShaderColor(.55f, .55f, .6f, 1);
+        blitSeal(g, fx.sealLayer(0), x + 2, y + 2, size - 4);
+        blitSeal(g, fx.sealLayer(2), x + 3, y + 3, size - 6);
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+        RenderSystem.disableBlend();
+        double f = sweep(cooldown, total > 0 ? total : m.cooldownTicks());
+        if (f > 0) {
+            int c = 0xA0000000 | Materials.darken(fx.edge, .45f);
+            int inner = size - 2;
+            for (int py = 0; py < inner; py++)
+                for (int px = 0; px < inner; px++)
+                    if (covered(px, py, inner, f)) g.fill(x + 1 + px, y + 1 + py, x + 2 + px, y + 2 + py, c);
+        }
+        var font = Minecraft.getInstance().font;
+        var pose = g.pose();
+        pose.pushPose();
+        pose.translate(x, y, 0);
+        pose.scale(.5f, .5f, 1);
+        String tag = key.length() > 4 ? key.substring(0, 4) : key;
+        g.drawString(font, tag, 3, 3, active ? 0xFFF3E8CC : 0xFF8A8296, true);
+        String cost = com.arcaneguilds.magic.Power.shown(costValue > 0 ? costValue : m.cost());
+        g.drawString(font, cost, size * 2 - 3 - font.width(cost), size * 2 - 10, 0xFFA6E5EC, true);
+        pose.popPose();
     }
 
     private static void empty(GuiGraphics g, int x, int y) {

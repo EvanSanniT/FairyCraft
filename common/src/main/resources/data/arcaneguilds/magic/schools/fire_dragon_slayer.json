@@ -48,5 +48,9 @@
         "arcaneguilds:fire_god_slayer"
       ]
     }
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:cinder_dash",
+    "arcaneguilds:flame_jet_propulse"
+  ]
 }

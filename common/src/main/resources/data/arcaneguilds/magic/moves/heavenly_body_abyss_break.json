@@ -1,0 +1,35 @@
+{
+  "title": "Abyss Break",
+  "school": "arcaneguilds:heavenly_body",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 9
+  },
+  "cost": 13,
+  "cooldown_ticks": 26,
+  "damage": 14,
+  "range": 18,
+  "radius": 1.1,
+  "max_targets": 6,
+  "form": "arcaneguilds:astral_body",
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "form_only": true,
+    "width": 1.1,
+    "pierce": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:heavenly_body_abyss_break",
+    "seal": "heavenly_body",
+    "tint": "#FFD452"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Jellal Fernandes",
+    "canon": true
+  }
+}

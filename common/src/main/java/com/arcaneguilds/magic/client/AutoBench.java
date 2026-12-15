@@ -328,6 +328,29 @@ final class AutoBench {
                     LookScenes.soulPage = p;
                 }));
             }
+        // Step 3.12b: Dark Écriture: Darkness & Astral Body front and back, plus paginated movement spells.
+        jobs.add(new Job("forms-312b", "souls", () -> {
+            LedgerEffects.setLow(false);
+            LookScenes.removeFormers();
+            LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms-312b"));
+            LookScenes.forms312b = true;
+        }));
+        jobs.add(new Job("forms-312b-back", "souls-back", () -> {
+            LedgerEffects.setLow(false);
+            LookScenes.removeFormers();
+            LookBench.show(LookScenes.Scene.FORMS, root.resolve("forms-312b-back"));
+            LookScenes.forms312b = true;
+        }));
+        int dodgePages = LookScenes.dodgePages();
+        for (int page = 0; page < dodgePages; page++) {
+            int p = page;
+            String name = "dodges-" + page;
+            jobs.add(new Job(name, "dodges", () -> {
+                LedgerEffects.setLow(false);
+                LookScenes.dodgePage = p;
+                LookBench.show(LookScenes.Scene.DODGES, root.resolve(name));
+            }));
+        }
         // Step 2.19: every movement form's own look, side by side.
         jobs.add(new Job("travel", "travel", () -> {
             LookScenes.travelPage = 0;
@@ -960,6 +983,7 @@ final class AutoBench {
                     case "forms-crowd-back" -> tp(o.add(.25, 1.2, 7.8), o.add(0, .3, 1.5));
                     case "souls" -> tp(o.add(.25, .15, -3.1), o.add(0, -.45, 1.5));
                     case "souls-back" -> tp(o.add(-.25, .45, 6.1), o.add(0, -.3, 1.5));
+                    case "dodges" -> tp(o.add(0, 2.5, -2.5), o.add(0, .8, 4.2));
                     case "reactions" -> tp(o.add(0, 1.3, -2.5), o.add(0, 1.1, 4.8));
                     case "travel" -> tp(o.add(0, 1.9, -1.6), o.add(0, .7, 4.5));
                     case "teachers" -> tp(o.add(0, 1.8, 1), o.add(0, 1.6, 6));

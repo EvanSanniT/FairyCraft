@@ -379,5 +379,9 @@
     "rare": 4,
     "epic": 3,
     "legendary": 1
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:stag_hop",
+    "arcaneguilds:peregrine_swoop"
+  ]
 }

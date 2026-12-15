@@ -178,6 +178,18 @@ public final class KitRules {
                     problems.add(school.id() + " arsenal needs " + want + " " + r.label + " entries, has " + got);
             }
         }
+        for (String id : school.movementMoves()) {
+            MoveDef mm = moves.get(id);
+            if (mm == null || !school.id().equals(mm.school()) || mm.slot() != 0
+                    || mm.damage() != 0 || !mm.behavior().flag("dodge", false)) {
+                problems.add(id + " in movement_moves of " + school.id()
+                        + " must be a zero-damage dodge move of this school at slot 0");
+            } else if (ids.contains(id) || school.poolMoves().contains(id)) {
+                problems.add(id + " is a movement spell; it stays outside starter_moves and pool_moves");
+            } else {
+                validateEngineFields(mm, problems);
+            }
+        }
         return problems;
     }
 

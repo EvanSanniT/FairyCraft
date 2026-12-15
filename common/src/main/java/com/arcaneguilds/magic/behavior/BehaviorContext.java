@@ -97,6 +97,12 @@ public interface BehaviorContext {
 
     void dashCaster(Vec3 flatDir, double reach);
 
+    default void grantDodgePass(int ticks) {}
+
+    default String dodgeDirection() { return ""; }
+
+    default void liftCaster(double vy) {}
+
     /**
      * Step 2.18: High Speed runs the path instead of blinking it. The caster travels {@code perTick} blocks a tick
      * until {@code reach}, a wall or (without {@code pierce}) the first enemy, hitting what the body passes. Each

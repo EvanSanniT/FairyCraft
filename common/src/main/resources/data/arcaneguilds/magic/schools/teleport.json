@@ -23,5 +23,9 @@
     "magic_power": 0.1,
     "focus": 0.2,
     "speed": 0.25
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:phase_step",
+    "arcaneguilds:spatial_swap"
+  ]
 }

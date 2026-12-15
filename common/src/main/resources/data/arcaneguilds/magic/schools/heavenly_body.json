@@ -23,5 +23,12 @@
     "magic_power": 0.3,
     "focus": 0.15,
     "speed": 0.15
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:starlight_skim",
+    "arcaneguilds:comet_veil"
+  ],
+  "full_forms": [
+    "arcaneguilds:astral_body_full"
+  ]
 }

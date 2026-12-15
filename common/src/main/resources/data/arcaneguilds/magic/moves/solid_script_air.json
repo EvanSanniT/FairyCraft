@@ -1,0 +1,37 @@
+{
+  "title": "Solid Script: Air",
+  "school": "arcaneguilds:solid_script",
+  "slot": 0,
+  "role": "defensive",
+  "shape": "shield",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 2
+  },
+  "cost": 7,
+  "cooldown_ticks": 40,
+  "damage": 0,
+  "range": 6.0,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "dodge": true,
+    "dodge_tier": 2,
+    "rank": "C",
+    "pass_through_ticks": 6,
+    "duration_ticks": 12,
+    "lift": 0.34
+  },
+  "fx": {
+    "preset": "arcaneguilds:dodge_glide",
+    "seal": "solid_script",
+    "tint": "#5DADE2"
+  },
+  "element": "arcane",
+  "damage_type": "magic",
+  "source": {
+    "character": "Levy McGarden",
+    "canon": true
+  }
+}

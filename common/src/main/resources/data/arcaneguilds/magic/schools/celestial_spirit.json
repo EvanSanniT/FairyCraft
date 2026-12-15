@@ -348,5 +348,9 @@
     "rare": 8,
     "epic": 8,
     "legendary": 4
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:constellation_step",
+    "arcaneguilds:keyhole_gate"
+  ]
 }

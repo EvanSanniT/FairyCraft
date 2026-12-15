@@ -39,5 +39,9 @@
       "effects": [],
       "not_from": []
     }
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:dark_squall_step",
+    "arcaneguilds:black_gale_glide"
+  ]
 }

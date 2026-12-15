@@ -311,6 +311,13 @@ public final class LedgerEffects {
         CastFx.tick();
     }
 
+    static void reconcileLocalForm(int owner, String activeFullFormId) {
+        String active = activeFullFormId == null ? "" : activeFullFormId;
+        tracks.removeIf(t -> t.owner == owner && t.phase.equals("form")
+                && com.arcaneguilds.magic.FormSlots.isFullForm(t.move)
+                && !t.move.id().equals(active));
+    }
+
     static boolean hasForm(int owner, String moveId) {
         return tracks.stream()
                 .anyMatch(t -> t.owner == owner && t.phase.equals("form") && moveId.equals(t.move.id()));
@@ -420,7 +427,8 @@ public final class LedgerEffects {
         }
         if (phase.equals("clash")) {
             ImpactFx.clash(m, at);
-            if ("arcaneguilds:ice_shield".equals(preset)) guardHits.merge(owner, 1, Integer::sum);
+            if ("arcaneguilds:ice_shield".equals(preset) || "arcaneguilds:beast_soul_iron_hide".equals(preset))
+                guardHits.merge(owner, 1, Integer::sum);
             return;
         }
         if (phase.equals("nomana")) {
@@ -438,7 +446,7 @@ public final class LedgerEffects {
             CastFx.cancel(owner);
         } else if (phase.equals("end")
                 && tracks.stream().anyMatch(t -> t.owner == owner && t.move.id().equals(m.id())
-                        && (t.phase.equals("guard") || t.phase.equals("form")))) {
+                        && (t.phase.equals("guard") || t.phase.equals("form") || t.phase.equals("aura")))) {
             SoundStacks.play(m, SoundStacks.Beat.END, at);
             for (var g : tracks) {
                 String gp = FxPresets.presetId(g.move);
@@ -489,7 +497,7 @@ public final class LedgerEffects {
         if (phase.equals("guard") || phase.equals("form") || phase.equals("aura")) {
             SoundStacks.play(m, SoundStacks.Beat.RELEASE, a);
             CastFx.release(owner, m, aged);
-            if (phase.equals("guard")) guardHits.remove(owner);
+            if (phase.equals("guard") || phase.equals("aura")) guardHits.remove(owner);
         }
         if (phase.equals("strike") && "arcaneguilds:soul_extinctor".equals(preset)) ImpactFx.dome(m, b, aged);
         if (tracks.size() >= 256) tracks.remove(0);
@@ -1116,7 +1124,8 @@ public final class LedgerEffects {
             com.arcaneguilds.magic.client.fx.SoulShapes.arm(out, P1, P2, P3, soul, age, light);
             return;
         }
-        if (look.equals("satan_soul_full") || look.equals("harpy")) {
+        if (look.equals("satan_soul_full") || look.equals("harpy")
+                || look.equals("dark_ecriture_darkness") || look.equals("astral_body")) {
             var fr = frame(m, 0, 0, 0);
             boolean harpy = look.equals("harpy");
             if (first) {
@@ -1125,6 +1134,10 @@ public final class LedgerEffects {
                 set(P3, m.up());
             } else {
                 if (harpy) com.arcaneguilds.magic.client.fx.FullFormShapes.harpy(out, fr, null, age, false, light);
+                else if (look.equals("dark_ecriture_darkness"))
+                    com.arcaneguilds.magic.client.fx.FullFormShapes.darkness(out, fr, null, age, false, light);
+                else if (look.equals("astral_body"))
+                    com.arcaneguilds.magic.client.fx.FullFormShapes.astralBody(out, fr, null, age, false, light);
                 else com.arcaneguilds.magic.client.fx.FullFormShapes.satanSoulFull(out, fr, null, age, false, light);
                 fr = frame(m, 0, 0, 0);
                 fr.at(.38, 1.22, .02, P1);
@@ -1132,6 +1145,10 @@ public final class LedgerEffects {
                 set(P3, m.forward());
             }
             if (harpy) com.arcaneguilds.magic.client.fx.FullFormShapes.harpyArm(out, P1, P2, P3, age, light);
+            else if (look.equals("dark_ecriture_darkness"))
+                com.arcaneguilds.magic.client.fx.FullFormShapes.darknessArm(out, P1, P2, P3, age, light);
+            else if (look.equals("astral_body"))
+                com.arcaneguilds.magic.client.fx.FullFormShapes.astralBodyArm(out, P1, P2, P3, age, light);
             else if (first) MoveShapes.demonClaw(out, fr, age, light);
             return;
         }

@@ -120,7 +120,8 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
     }
 
     /** Full transformations with their own whole-body look (Evan, Dec 11). */
-    static final String SATAN_FULL = "arcaneguilds:satan_soul_full", HARPY = "arcaneguilds:harpy";
+    static final String SATAN_FULL = "arcaneguilds:satan_soul_full", HARPY = "arcaneguilds:harpy",
+            DARKNESS = "arcaneguilds:dark_ecriture_darkness", ASTRAL_BODY = "arcaneguilds:astral_body";
 
     static final class Attachment {
         final MoveDef move;
@@ -156,6 +157,8 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         boolean hasTorso() {
             return "arcaneguilds:satan_soul".equals(preset)
                     || SATAN_FULL.equals(preset)
+                    || DARKNESS.equals(preset)
+                    || ASTRAL_BODY.equals(preset)
                     || com.arcaneguilds.magic.client.fx.SoulShapes.is(preset)
                     || HARPY.equals(preset)
                     || LedgerEffects.BIRD.equals(preset)
@@ -223,6 +226,16 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                     com.arcaneguilds.magic.client.fx.FullFormShapes.harpy(canvas.pose(torso), LOCAL, limbs, age, flying,
                             canvas.light());
                 }
+                case DARKNESS -> {
+                    drawArm(canvas, age);
+                    com.arcaneguilds.magic.client.fx.FullFormShapes.darkness(canvas.pose(torso), LOCAL, limbs, age, flying,
+                            canvas.light());
+                }
+                case ASTRAL_BODY -> {
+                    drawArm(canvas, age);
+                    com.arcaneguilds.magic.client.fx.FullFormShapes.astralBody(canvas.pose(torso), LOCAL, limbs, age, flying,
+                            canvas.light());
+                }
                 default -> {
                     MoveShapes.demonHorns(canvas, LOCAL, limbs, canvas.light());
                     MoveShapes.demonBody(canvas.pose(torso), LOCAL, age, flying, canvas.light());
@@ -249,6 +262,10 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                 // Evan (Dec 11): Animal Soul: Bird is wings only, never the demon's claws.
                 case "arcaneguilds:animal_soul_penguin", LedgerEffects.BIRD -> {}
                 case HARPY -> com.arcaneguilds.magic.client.fx.FullFormShapes.harpyArm(canvas, ELBOW, FIST, FRONT, age,
+                        canvas.light());
+                case DARKNESS -> com.arcaneguilds.magic.client.fx.FullFormShapes.darknessArm(canvas, ELBOW, FIST, FRONT, age,
+                        canvas.light());
+                case ASTRAL_BODY -> com.arcaneguilds.magic.client.fx.FullFormShapes.astralBodyArm(canvas, ELBOW, FIST, FRONT, age,
                         canvas.light());
                 default -> MoveShapes.demonHand(canvas, ELBOW, FIST, FRONT, age, canvas.light());
             }
@@ -287,6 +304,10 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                             player.tickCount, canvas.light());
             case "arcaneguilds:animal_soul_penguin", LedgerEffects.BIRD -> {}
             case HARPY -> com.arcaneguilds.magic.client.fx.FullFormShapes.harpyArm(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP,
+                    player.tickCount, canvas.light());
+            case DARKNESS -> com.arcaneguilds.magic.client.fx.FullFormShapes.darknessArm(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP,
+                    player.tickCount, canvas.light());
+            case ASTRAL_BODY -> com.arcaneguilds.magic.client.fx.FullFormShapes.astralBodyArm(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP,
                     player.tickCount, canvas.light());
             default -> MoveShapes.demonHand(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP, player.tickCount, canvas.light());
         }

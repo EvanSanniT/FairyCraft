@@ -1,0 +1,35 @@
+{
+  "title": "Dark Écriture: Absolute Shadow",
+  "school": "arcaneguilds:script_magic",
+  "slot": 3,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 11,
+  "cooldown_ticks": 40,
+  "damage": 0,
+  "range": 0,
+  "radius": 2.5,
+  "max_targets": 1,
+  "form": "arcaneguilds:dark_ecriture_darkness",
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "form_only": true,
+    "damage_reduction": 0.35,
+    "duration_ticks": 60
+  },
+  "fx": {
+    "preset": "arcaneguilds:dark_ecriture_absolute_shadow",
+    "seal": "script_magic",
+    "tint": "#C85CFF"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Freed Justine",
+    "canon": true
+  }
+}

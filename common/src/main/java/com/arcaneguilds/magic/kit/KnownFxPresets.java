@@ -125,7 +125,23 @@ public final class KnownFxPresets {
             "arcaneguilds:beast_soul_rampage",
             "arcaneguilds:beast_soul_roar",
             "arcaneguilds:beast_soul_iron_hide",
-            "arcaneguilds:beast_soul_charge");
+            "arcaneguilds:beast_soul_charge",
+            // Step 3.12b: Dark Écriture: Darkness & Astral Body full forms + spells + movement trails
+            "arcaneguilds:dark_ecriture_darkness_full",
+            "arcaneguilds:dark_ecriture_death",
+            "arcaneguilds:dark_ecriture_destruction",
+            "arcaneguilds:dark_ecriture_absolute_shadow",
+            "arcaneguilds:dark_ecriture_doom",
+            "arcaneguilds:astral_body_full",
+            "arcaneguilds:heavenly_body_jiu_leixing",
+            "arcaneguilds:heavenly_body_sema",
+            "arcaneguilds:heavenly_body_abyss_break",
+            "arcaneguilds:heavenly_body_bind_snake",
+            "arcaneguilds:dodge_dash",
+            "arcaneguilds:dodge_blink",
+            "arcaneguilds:dodge_slide",
+            "arcaneguilds:dodge_glide",
+            "arcaneguilds:dodge_back");
 
     public static boolean isKnown(String id) {
         return id != null && (ALL.contains(id) || ItemLooks.BASE.containsKey(id));

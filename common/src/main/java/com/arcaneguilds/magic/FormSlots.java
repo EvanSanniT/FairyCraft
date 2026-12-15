@@ -105,6 +105,7 @@ public final class FormSlots {
 
     /** Whether casting {@code cast} drops the partial form {@code form} (see startCast). */
     public static boolean leavesForm(com.arcaneguilds.magic.kit.MoveDef form, com.arcaneguilds.magic.kit.MoveDef cast) {
+        if (MovementSpells.isMovementSpell(cast)) return false;
         if (form.behavior().flag("full", false)) return false;
         if (cast.id().equals(form.id())) return false;
         String key = cast.form();

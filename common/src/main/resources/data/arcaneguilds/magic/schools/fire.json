@@ -25,5 +25,9 @@
     "magic_power": 0.35,
     "focus": 0.15,
     "speed": 0.1
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:flame_sidestep",
+    "arcaneguilds:flare_backdraft"
+  ]
 }

@@ -146,6 +146,7 @@ public final class Power {
                         com.arcaneguilds.magic.kit.MagicRole.TANK_STEADY, AttributeModifier.Operation.ADD_VALUE));
             else if (!tank && has) steadyAttr.removeModifier(MAGE_STEADY_ID);
         }
+        Casting.syncScale(player);
     }
 
     public static void syncAll(MinecraftServer server) {

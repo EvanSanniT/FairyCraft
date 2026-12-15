@@ -23,5 +23,9 @@
     "magic_power": 0.2,
     "focus": 0.1,
     "speed": 0.05
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:pebble_skim",
+    "arcaneguilds:tectonic_vault"
+  ]
 }

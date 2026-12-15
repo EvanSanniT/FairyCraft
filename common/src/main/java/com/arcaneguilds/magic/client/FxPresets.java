@@ -17,6 +17,7 @@ import com.arcaneguilds.magic.client.fx.SchoolFx;
 import com.arcaneguilds.magic.client.fx.Step14Shapes;
 import com.arcaneguilds.magic.client.fx.Step21Shapes;
 import com.arcaneguilds.magic.client.fx.Step215Shapes;
+import com.arcaneguilds.magic.client.fx.Step312bShapes;
 import com.arcaneguilds.magic.client.fx.Step33Shapes;
 import com.arcaneguilds.magic.client.fx.Step36Shapes;
 import com.arcaneguilds.magic.kit.MoveDef;
@@ -1066,9 +1067,13 @@ final class FxPresets {
         burst("arcaneguilds:beast_soul_roar", Materials.BEAST_SOUL, Mark.CRACK, Pose.TWO_HAND_CHARGE, 0xC88A4A,
                 (m, t, d, u, tell, rgb) -> Step215Shapes.roar(m.canvas(), LedgerEffects.frame(m, 0, -.25, 0),
                         Math.max(2, t.size()), tell, u * t.duration(), t.duration(), rgb, m.canvas().light()));
-        burst("arcaneguilds:beast_soul_iron_hide", Materials.IRON, Mark.CRACK, Pose.FIST_ON_PALM, 0x9AA0A8,
-                (m, t, d, u, tell, rgb) -> Step215Shapes.ironHide(m.canvas(), LedgerEffects.frame(m, 0, -.25, 0),
-                        Math.max(1.5, t.size()), tell, u * t.duration(), t.duration(), rgb, m.canvas().light()));
+        reg("arcaneguilds:beast_soul_iron_hide", Materials.IRON, Mark.CRACK, Pose.FIST_ON_PALM)
+                .groundSeal().duration(IceGuard.SIZELESS_LIFE_TICKS)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) ->
+                        Step215Shapes.ironHide(m.canvas(), LedgerEffects.frame(m, 0, -.25, 0),
+                                Math.max(1.5, t.size()), tell, u * t.duration(), t.duration(),
+                                LedgerEffects.guardHits().getOrDefault(t.owner(), 0),
+                                tint(d, t, u, 0x9AA0A8), m.canvas().light()));
 
         // ---- a strike and a wall ----
         reg("arcaneguilds:beast_soul_rampage", Materials.BEAST_SOUL, Mark.CLAW, Pose.SWORD_SLASH)
@@ -1082,6 +1087,103 @@ final class FxPresets {
                     if (!tell) Step215Shapes.woolWall(m.canvas(), LedgerEffects.frame(m, 0, -Casting.ROCK_HALF_HEIGHT, 0),
                             t.size(), 2 * Casting.ROCK_HALF_HEIGHT, u * t.duration(), t.duration(),
                             tint(d, t, u, 0xF8EEF2), m.canvas().light());
+                });
+
+        // ---- Step 3.12b: Dark Écriture: Darkness & Astral Body full forms + 8 spells + 5 dodge looks ----
+        reg("arcaneguilds:dark_ecriture_darkness_full", Materials.DEMON, Mark.STAR, Pose.OVERHEAD)
+                .groundSeal().duration(24)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Materials.DEMON, 0xC85CFF,
+                            u * t.duration(), m.canvas().light());
+                    else LedgerEffects.form(m, d, true);
+                });
+        reg("arcaneguilds:dark_ecriture_death", Materials.DEMON, Mark.SLASH, Pose.SWORD_SLASH)
+                .groundSeal().duration(14)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    int rgb = tint(d, t, u, 0xC85CFF);
+                    if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Materials.DEMON, rgb,
+                            u * t.duration(), m.canvas().light());
+                    else {
+                        LedgerEffects.vec(m.origin(), p1);
+                        LedgerEffects.vec(m.at(0, 0, Math.max(3, len)), p2);
+                        Step215Shapes.demonGrip(m.canvas(), p1, p2, 1.0, u * t.duration(), t.duration(), rgb,
+                                m.canvas().light());
+                    }
+                });
+        burst("arcaneguilds:dark_ecriture_destruction", Materials.DEMON, Mark.SCORCH, Pose.OVERHEAD, 0x8E3CC8,
+                (m, t, d, u, tell, rgb) -> Step215Shapes.demonBlast(m.canvas(), LedgerEffects.frame(m, 0, -.25, 0),
+                        Math.max(2.5, t.size()), tell, u * t.duration(), t.duration(), rgb, m.canvas().light()));
+        reg("arcaneguilds:dark_ecriture_absolute_shadow", Materials.DEMON, Mark.CRACK, Pose.FIST_ON_PALM)
+                .groundSeal().duration(60)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step215Shapes.ironHide(
+                        m.canvas(), LedgerEffects.frame(m, 0, -.25, 0), Math.max(1.5, t.size()), tell,
+                        u * t.duration(), t.duration(), tint(d, t, u, 0x5B288A), m.canvas().light()));
+        lane("arcaneguilds:dark_ecriture_doom", Materials.DEMON, Mark.SLASH, Pose.TWO_HAND_CHARGE, 0xA84DE0, .95,
+                (m, t, d, u, z, rgb) -> {
+                    double[] lp1 = new double[3], lp2 = new double[3];
+                    LedgerEffects.vec(m.origin(), lp1);
+                    LedgerEffects.vec(m.at(0, 0, z), lp2);
+                    Step215Shapes.demonGrip(m.canvas(), lp1, lp2, .85, u * t.duration(), t.duration(), rgb, m.canvas().light());
+                });
+
+        reg("arcaneguilds:astral_body_full", Materials.CELESTIAL, Mark.STAR, Pose.OVERHEAD)
+                .groundSeal().duration(24)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) Step14Shapes.celestialGate(m.canvas(), LedgerEffects.frame(m, 0, -1.4, 0),
+                            u, u * t.duration(), 0xFFD452, m.canvas().light());
+                    else LedgerEffects.form(m, d, true);
+                });
+        reg("arcaneguilds:heavenly_body_jiu_leixing", Materials.CELESTIAL, Mark.STAR, Pose.PALM_THRUST)
+                .projectileTrail().benchRange(12).duration(18)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    int rgb = tint(d, t, u, 0xFFD452);
+                    if (tell) MoveShapes.handSparks(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u * t.duration(), t.stamp(), m.canvas().light());
+                    else {
+                        LedgerEffects.vec(m.origin(), p1);
+                        LedgerEffects.vec(m.at(0, 0, Math.max(2, len)), p2);
+                        MoveShapes.bolt(m.canvas(), p1, p2, .09, t.stamp() * 19 + (long) (u * t.duration()),
+                                rgb, 0x26346E, m.canvas().light());
+                    }
+                });
+        reg("arcaneguilds:heavenly_body_sema", Materials.CELESTIAL, Mark.CRACK, Pose.OVERHEAD)
+                .groundSeal().strikeOriginZ().duration(18 + 16).impactOffset(19)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    int rgb = tint(d, t, u, 0xFFD452);
+                    if (tell) Step14Shapes.celestialGate(m.canvas(), LedgerEffects.frame(m, 0, -1.4, 0),
+                            u, u * t.duration(), rgb, m.canvas().light());
+                    else Step312bShapes.sema(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Math.max(3, t.size()),
+                            u * t.duration(), delay(d, 18), rgb, m.canvas().light());
+                });
+        lane("arcaneguilds:heavenly_body_abyss_break", Materials.CELESTIAL, Mark.STAR, Pose.TWO_HAND_CHARGE, 0x6A3CE0, 1.1,
+                (m, t, d, u, z, rgb) -> Step215Shapes.photonSlicer(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
+                        Math.max(4, z), u * t.duration(), rgb, m.canvas().light()));
+        reg("arcaneguilds:heavenly_body_bind_snake", Materials.DEMON, Mark.STAR, Pose.PALM_THRUST)
+                .groundSeal().duration(26)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    int rgb = tint(d, t, u, 0xA870FF);
+                    if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Materials.CELESTIAL, rgb,
+                            u * t.duration(), m.canvas().light());
+                    else Step312bShapes.bindSnake(m.canvas(), LedgerEffects.frame(m, 0, 0, Math.max(2, len)),
+                            u * t.duration(), t.duration(), rgb, m.canvas().light());
+                });
+
+        dodge("arcaneguilds:dodge_dash", "dash");
+        dodge("arcaneguilds:dodge_blink", "blink");
+        dodge("arcaneguilds:dodge_slide", "slide");
+        dodge("arcaneguilds:dodge_glide", "glide");
+        dodge("arcaneguilds:dodge_back", "back");
+    }
+
+    private static void dodge(String id, String style) {
+        reg(id, Materials.WIND, Mark.SPLASH, Pose.PALM_THRUST)
+                .duration(12).benchRange(5)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (!tell) {
+                        LedgerEffects.vec(m.origin(), p1);
+                        LedgerEffects.vec(m.at(0, 0, Math.max(1.5, len)), p2);
+                        Step312bShapes.dodgeTrail(m.canvas(), p1, p2, u * t.duration(), t.duration(),
+                                style, tint(d, t, u, 0x99D8FF), m.canvas().light());
+                    }
                 });
     }
 

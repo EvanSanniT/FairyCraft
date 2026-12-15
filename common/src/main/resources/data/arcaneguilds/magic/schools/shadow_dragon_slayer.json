@@ -44,5 +44,9 @@
       "effects": [],
       "not_from": []
     }
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:shadow_slip",
+    "arcaneguilds:shadow_sink"
+  ]
 }

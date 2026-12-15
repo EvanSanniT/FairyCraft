@@ -15,7 +15,7 @@
   "radius": 2.5,
   "max_targets": 6,
   "form": "arcaneguilds:beast_soul",
-  "behavior": { "type": "arcaneguilds:burst", "form_only": true, "area_radius": 2.5, "knockback": 0.4, "vertical_push": 0.1, "duration_ticks": 14, "self_effects": "resistance:60:1" },
+  "behavior": { "type": "arcaneguilds:aura", "form_only": true, "plates": 5, "duration_ticks": 60 },
   "fx": {
     "preset": "arcaneguilds:beast_soul_iron_hide",
     "seal": "beast",

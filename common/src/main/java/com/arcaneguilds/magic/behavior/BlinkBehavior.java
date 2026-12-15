@@ -24,6 +24,21 @@ public final class BlinkBehavior implements SpellBehavior {
         String kind = b.text("kind", "behind");
         Vec3 eye = ctx.eye(), dir = ctx.look();
 
+        if (b.flag("dodge", false)) {
+            ctx.grantDodgePass(b.integer("pass_through_ticks", com.arcaneguilds.magic.MovementSpells.DEFAULT_PASS_THROUGH_TICKS));
+            Vec3 moveDir = "back".equals(kind) ? ctx.flatDir().scale(-1) : DashBehavior.dodgeVector(ctx);
+            Vec3 start = ctx.caster().position();
+            ctx.clearPins(ctx.caster());
+            Vec3 feet = start.add(0, 0.2, 0);
+            Vec3 stop = ctx.clip(feet, feet.add(moveDir.scale(range)));
+            ctx.dashCaster(moveDir, Math.max(0, feet.distanceTo(stop) - 0.6));
+            ctx.liftCaster(b.num("lift", 0.0));
+            Vec3 dest = ctx.caster().position();
+            Vec3 to = dest.distanceToSqr(start) > 0.04 ? dest.add(0, 1, 0) : start.add(moveDir.scale(range)).add(0, 1, 0);
+            ctx.fx("strike", start.add(0, 1, 0), to, b.integer("duration_ticks", 12), Math.max(0.8, ctx.netRadius()));
+            return true;
+        }
+
         if ("rescue".equals(kind)) {
             Vec3 end = ctx.clip(eye, eye.add(dir.scale(range)));
             LivingEntity ally = b.flag("swap_ally", true) ? ctx.firstAllyIn(eye, end, b.num("width", 1.2)) : null;

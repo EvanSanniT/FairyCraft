@@ -38,6 +38,7 @@ public final class ClientPayloads {
         var mc = Minecraft.getInstance();
         state = t;
         syncedAt = mc.level == null ? 0 : mc.level.getGameTime();
+        if (mc.player != null) LedgerEffects.reconcileLocalForm(mc.player.getId(), t.getString("in_form"));
         if (t.getBoolean("open")) open = true;
         if (mc.screen instanceof MagicChoiceScreen screen)
             screen.ack(t.getBoolean("enrollment_reply"));

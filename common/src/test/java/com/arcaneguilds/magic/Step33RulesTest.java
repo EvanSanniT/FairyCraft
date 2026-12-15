@@ -25,7 +25,7 @@ class Step33RulesTest {
         var bands = BalanceBands.bundled();
         var schools = WAVE.stream().map(school -> school.id).collect(Collectors.toSet());
         var rows = BalanceReport.rows(catalog, bands).stream().filter(row -> schools.contains(row.school())).toList();
-        assertEquals(16, rows.size());
+        assertEquals(24, rows.size());
         for (School school : WAVE) {
             var def = catalog.enabled().get(school.id);
             assertNotNull(def, school.id);

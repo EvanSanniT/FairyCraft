@@ -23,5 +23,9 @@
     "magic_power": 0.2,
     "focus": 0.15,
     "speed": 0.3
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:spark_sidestep",
+    "arcaneguilds:volt_blink"
+  ]
 }

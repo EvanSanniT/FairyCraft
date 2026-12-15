@@ -37,5 +37,9 @@
     "magic_power": 0.3,
     "focus": 0.15,
     "speed": 0.1
-  }
+  },
+  "movement_moves": [
+    "arcaneguilds:frost_slip",
+    "arcaneguilds:ice_make_floor_slide"
+  ]
 }

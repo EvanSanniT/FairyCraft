@@ -46,7 +46,7 @@ class Step36RulesTest {
         var bands = BalanceBands.bundled();
         var rows = BalanceReport.rows(catalog, bands).stream()
                 .filter(row -> WAVE.values().stream().anyMatch(school -> school.id.equals(row.school()))).toList();
-        assertEquals(16, rows.size());
+        assertEquals(24, rows.size());
         for (var row : rows) {
             assertTrue(row.tier().equals("lost_starter") || row.tier().equals("lost_pool"));
             assertEquals(bands.band(row.tier().substring(5), row.kind()), row.band());

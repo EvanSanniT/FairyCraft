@@ -24,7 +24,9 @@ public final class ClientEvents {
             // Evan (Dec 11): B uses the movement form (V still does when the magic has no full form).
             TRAVEL = key("travel", 66),
             POWER_UP = key("powerup", 72),
-            UNISON = key("unison", 85);
+            UNISON = key("unison", 85),
+            // Step 3.12b: Left Alt casts the equipped per-school movement spell (outside the 4 spell slots).
+            DODGE = key("dodge", 342);
 
     private static KeyMapping key(String name, int code) {
         return new KeyMapping(
@@ -121,6 +123,14 @@ public final class ClientEvents {
         while (UNISON.consumeClick()) if (mc.screen == null) ClientPayloads.intent("unison", "");
         while (POWER_UP.consumeClick()) if (mc.screen == null) ClientPayloads.intent("powerup_toggle", "");
         while (TRAVEL.consumeClick()) if (mc.screen == null) ClientPayloads.intent("travel", "");
+        while (DODGE.consumeClick()) {
+            if (mc.screen == null && mc.player != null) {
+                String dir = mc.player.input.forwardImpulse < -0.1f ? "back"
+                        : mc.player.input.leftImpulse > 0.1f ? "left"
+                        : mc.player.input.leftImpulse < -0.1f ? "right" : "forward";
+                ClientPayloads.intent(mc.player.isShiftKeyDown() ? "dodge1" : "dodge", dir);
+            }
+        }
     }
 
     public static boolean drawnWeapon() { return ClientPayloads.state.getBoolean("weapon_drawn"); }
@@ -183,6 +193,7 @@ public final class ClientEvents {
         KeyMappingRegistry.register(TRAVEL);
         KeyMappingRegistry.register(POWER_UP);
         KeyMappingRegistry.register(UNISON);
+        KeyMappingRegistry.register(DODGE);
         ClientTickEvent.CLIENT_POST.register(ClientEvents::tick);
         // Step 2.20: hovering movement forms steer the mage's own body before it moves each tick.
         ClientTickEvent.CLIENT_PRE.register(HoverMotion::tick);
