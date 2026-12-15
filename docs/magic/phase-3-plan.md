@@ -30,7 +30,7 @@ These rules exist so a step costs few tokens:
 | Dragon Slayer generations | **1st gen:** long training with a dragon (hardest), strongest moves (+10% Slayer move damage). **2nd gen:** find an extremely rare Dragon Lacrima, no dragon (shortest path). **3rd gen:** the dragon's quests, it gives you its lacrima, then you beat it in an easy duel; enters Dragon Force at rank A instead of S. Each dragon teaches only its own element. |
 | God Slayers | Rare shrines high in the sky (Sky God, Lightning God, Fire God). |
 | Devil Slayer | 1v1 against a Tartaros demon that looks like you, one rank above you. Only opens when the player reaches Tartaros in the story (Phase 4). Phase 3 builds the duel and a hook. |
-| Second Origin | A spell (Arc of Time pool move "Second Origin Release"), not a universal power-up. Arc of Time, Sky Dragon and Sky God are Support. |
+| Second Origin | **Changed by Evan, Dec 15:** reaching Prestige I releases every mage's Second Origin, and it comes with an aura. **Phase 4**, see "Queued for Phase 4" at the end. The Arc of Time pool move "Second Origin Release" becomes a 10 s boost on top of whatever the target already is. Arc of Time, Sky Dragon and Sky God are Support. |
 | Motion sickness | Slayers riding a boat, minecart or horse get Nausea after 3 s, then take 1 damage every 3 s after 30 s. Cures (Evan, Dec 10): Troia for 30 s; any other healing spell, or drinking a Potion of Healing or Regeneration, for 15 s (temporary; Claude kept these shorter than Troia). |
 | Items | Requip 24, Guns 20, Cards 20, Celestial 12 gold + 30 silver (Common/Uncommon/Rare), souls 16 per Take Over magic. Commons and Uncommons share spells per kind; Rare 2, Epic 3, Legendary 4 own spells. |
 | Weapon Arts (Evan, Dec 10) | Requip and Guns weapons are used in combat, not only as spell keys: a drawn weapon replaces the fist, rarity scales its damage and unlocks more (finisher, slash marks, a right-click Weapon Art, a Legendary signature), weapon swaps mid-combo give a Requip Strike, guns load element ammo, weapons level 1 to 5 with use. Step 3.8b. |
@@ -274,3 +274,13 @@ Collected from R1 to R4 (all marked **original** or *(check)* there): the 7 meme
 ## 7. Prompt Evan can paste
 
 > You are implementing FairyCraft Phase 3, step 3.N: <title>. Read AGENTS.md sections 2, 3 and 3a, then docs/magic/phase-3-plan.md sections 0 to 3 and the step 3.N section, then only the files that section names. Use docs/magic/research/phase3-canon.md for names. Work on branch magic/step-3.N-<topic> with HANDOFF.md and frequent pushed checkpoints. Don't merge, tag or release. Report with the AGENTS.md section 7 template.
+
+## Queued for Phase 4
+
+### Second Origin at Prestige I (Evan, Dec 15)
+- **When:** Phase 4 (Evan, Dec 15), not Phase 3. Nothing here is built in Phase 3.
+- **Release:** the moment a mage reaches Prestige I, their Second Origin is released: a short eruption (about 1.5 s, no casting, like the power-up eruption from 3.7), a "Second Origin" title and a sound. Mages already at Prestige I or higher get it on their next login.
+- **Effect (Claude's numbers, change if Evan objects):** +25% max Mana and +25% Mana regen, permanent. Stacks with prestige damage (+12% per prestige, 3.x).
+- **Aura:** a Second Origin aura in the school's colours, built on PrestigeMotes so it grows with each prestige after I (Evan, Dec 13: element animation around the player grows the higher they go). Shown while in combat (cast or hit in the last 5 s) and during the release; a K menu toggle hides it. Non-Lost mages keep it small; Lost Magic can be bigger.
+- **Arc of Time (Evan, Dec 15):** "Second Origin Release" stays a pool move and becomes a 10 s boost on top of whatever the target already is: allies in 8 blocks get the Second Origin aura and an extra +25% Mana regen and -1 Mana cost for 10 s, stacking with their own Second Origin if they have one (below Prestige I it is a taste of it). Cooldown stays 90 s.
+- **Tests:** prestiging to I triggers the release once and raises max Mana by 25%; a Prestige II save gets it on load; the aura toggle hides it; the Arc of Time boost stacks on a Prestige II ally and ends after 10 s.
