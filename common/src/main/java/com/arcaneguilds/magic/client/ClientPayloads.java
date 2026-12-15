@@ -50,6 +50,12 @@ public final class ClientPayloads {
 
     public static void effect(CompoundTag t) {
         String phase = t.getString("phase");
+        if (phase.equals("hits")) {
+            // Step 3.14 follow-up: several hits from one caster in one tick arrive as one packet.
+            var list = t.getList("hits", net.minecraft.nbt.Tag.TAG_COMPOUND);
+            for (int i = 0; i < list.size(); i++) effect(list.getCompound(i));
+            return;
+        }
         if (phase.equals("unison")) {
             UnisonFx.receive(t);
             return;
