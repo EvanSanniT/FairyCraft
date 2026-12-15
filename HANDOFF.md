@@ -12,6 +12,8 @@
 
 **Visual checkpoint:** Two seals merge into the shared cast; two-colour beam, burst, rain and cone geometry share the original rising puffs. The bench covers day/night and low effects for all seven raid definitions. Shared rendering files: LedgerEffects.java, LookScenes.java, AutoBench.java.
 
+**Tests checkpoint:** Step312RulesTest checks the seven definitions, school aliases, normalized PowerScore and Records round trips. Step312Tests covers timely guild matches, late presses, separate teams/guilds, fallback on a scoreboard team, caster/ally safety and atomic payment. CI packages all 140 raid screenshots per loader and prints NeoForge contact sheets.
+
 **In progress:** Inspect scoped hooks for server-side pairing, scripted move geometry, data sync, Records and the client bench.
 
 **Next:** Implement catalog and balance data, atomic cast pairing/targeting and discovery, payloads and Ledger UI, then effects, tests and both client benches.
