@@ -1,0 +1,260 @@
+package com.arcaneguilds.world.tartaros;
+
+import com.arcaneguilds.core.ArcaneGuilds;
+import com.arcaneguilds.core.platform.PlayerStore;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.context.CommandContext;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.saveddata.SavedData;
+
+/**
+ * Tartaros (docs/tartaros/PLAN.md, step T1.1): the Cube, a black fortress hanging in a dark void. The first time
+ * anyone arrives its builds are placed from {@link TartarosBuilds}. Combat is real here; the only mercy is the void
+ * (fall and the chains drag you back to the ledge, hurt).
+ *
+ * <p>Who may enter: staff, and mages of level {@link TartarosRules#MIN_LEVEL} or more.
+ * {@code /tartaros leave} takes you back where you came from.
+ */
+public final class Tartaros {
+    private Tartaros() {}
+
+    public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, ArcaneGuilds.id("tartaros"));
+    /** The arrival point: the broken ledge before the Cube's bridge. */
+    public static final BlockPos ARRIVAL = new BlockPos(0, 101, 0);
+    static final String RETURN = "arcaneguilds.tartaros_return", VISITED = "arcaneguilds.tartaros_visited";
+    private static final int EMBER = 0xD2452B;
+
+    public static boolean contains(Entity e) {
+        return e.level().dimension() == LEVEL;
+    }
+
+    public static boolean inside(Level level) {
+        return level.dimension() == LEVEL;
+    }
+
+    /** Build protection: only creative players change the Cube's blocks. */
+    public static boolean protects(Level level, Entity who) {
+        return inside(level) && !(who instanceof ServerPlayer p && p.isCreative());
+    }
+
+    /** Catches players who fall off the ledge or bridge. */
+    public static void tick(MinecraftServer server) {
+        if (server.getTickCount() % 10 != 5) return;
+        ServerLevel level = server.getLevel(LEVEL);
+        if (level == null) return;
+        for (ServerPlayer p : java.util.List.copyOf(level.players()))
+            if (!p.isSpectator() && !p.isCreative() && p.getY() < TartarosRules.RESCUE_Y) rescue(p);
+    }
+
+    static void rescue(ServerPlayer p) {
+        ServerLevel level = p.server.getLevel(LEVEL);
+        if (level == null) return;
+        p.fallDistance = 0;
+        p.teleportTo(level, ARRIVAL.getX() + .5, ARRIVAL.getY(), ARRIVAL.getZ() + .5, p.getYRot(), 0);
+        float hurt = TartarosRules.rescueDamage(p.getHealth());
+        if (hurt > 0) p.setHealth(p.getHealth() - hurt);
+        p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 0));
+        level.playSound(null, p.blockPosition(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1f, .6f);
+        p.displayClientMessage(Component.literal("Chains drag you out of the dark and throw you back on the ledge."), true);
+    }
+
+    // ---- travel ----
+
+    public static String refusal(ServerPlayer p) {
+        var magic = PlayerStore.INSTANCE.magic(p);
+        return TartarosRules.entryRefusal(p.hasPermissions(2), magic.hasChosen(), magic.level(), Data.get(p.server).open,
+                contains(p));
+    }
+
+    /** Takes a player in, remembering where they came from. Checks nothing: callers check {@link #refusal}. */
+    public static boolean enter(ServerPlayer p) {
+        ServerLevel level = p.server.getLevel(LEVEL);
+        if (level == null) {
+            p.displayClientMessage(Component.literal("Tartaros is unavailable on this server."), true);
+            return false;
+        }
+        ensureBuilds(level);
+        var extra = PlayerStore.INSTANCE.extra(p);
+        var back = new CompoundTag();
+        back.putString("dimension", p.level().dimension().location().toString());
+        back.putDouble("x", p.getX());
+        back.putDouble("y", p.getY());
+        back.putDouble("z", p.getZ());
+        extra.put(RETURN, back);
+        boolean first = !extra.getBoolean(VISITED);
+        extra.putBoolean(VISITED, true);
+
+        p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, false, false, false));
+        p.teleportTo(level, ARRIVAL.getX() + .5, ARRIVAL.getY(), ARRIVAL.getZ() + .5, 180f, 0);
+        level.playSound(null, ARRIVAL, SoundEvents.WARDEN_HEARTBEAT, SoundSource.AMBIENT, 2f, .5f);
+        title(p, "TARTAROS", first ? "The Cube is watching." : "");
+        if (first)
+            p.sendSystemMessage(Component.literal(
+                    "You stand before the Cube. Here, battles are real and so is death. /tartaros leave takes you back."));
+        return true;
+    }
+
+    /** Sends a player back where they came from (the Overworld spawn if that place is gone). */
+    public static boolean leave(ServerPlayer p) {
+        var extra = PlayerStore.INSTANCE.extra(p);
+        ServerLevel to = p.server.overworld();
+        double x, y, z;
+        var back = extra.getCompound(RETURN);
+        var id = ResourceLocation.tryParse(back.getString("dimension"));
+        ServerLevel saved = id == null ? null : p.server.getLevel(ResourceKey.create(Registries.DIMENSION, id));
+        if (saved != null && saved.dimension() != LEVEL) {
+            to = saved;
+            x = back.getDouble("x");
+            y = back.getDouble("y");
+            z = back.getDouble("z");
+        } else {
+            var spawn = to.getSharedSpawnPos();
+            x = spawn.getX() + .5;
+            y = spawn.getY();
+            z = spawn.getZ() + .5;
+        }
+        extra.remove(RETURN);
+        p.teleportTo(to, x, y, z, p.getYRot(), p.getXRot());
+        title(p, "ESCAPED", "The Cube lets you go. This time.");
+        return true;
+    }
+
+    private static void title(ServerPlayer p, String title, String sub) {
+        p.connection.send(new ClientboundSetTitlesAnimationPacket(20, 50, 20));
+        p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(title).withStyle(s -> s.withColor(EMBER))));
+        p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(sub)));
+    }
+
+    // ---- builds ----
+
+    /** Places the Cube if it isn't there or the layout's version is newer. Returns templates placed. */
+    public static int ensureBuilds(ServerLevel level) {
+        var data = Data.get(level.getServer());
+        int want = TartarosBuilds.BUILDS.layout(level.getServer()).version();
+        if (data.buildsVersion >= want && !level.getBlockState(ARRIVAL.below()).isAir()) return 0;
+        int n = TartarosBuilds.BUILDS.placeAll(level);
+        if (n == 0) // templates missing: at least a ledge to stand on
+            for (int dx = -3; dx <= 3; dx++)
+                for (int dz = -3; dz <= 3; dz++)
+                    level.setBlockAndUpdate(ARRIVAL.offset(dx, -1, dz), Blocks.BLACKSTONE.defaultBlockState());
+        data.buildsVersion = want;
+        data.setDirty();
+        return n;
+    }
+
+    /** A named spot from the layout (arrival, gate, hall, seal), or the arrival point. */
+    public static BlockPos spot(MinecraftServer server, String name) {
+        var at = TartarosBuilds.BUILDS.layout(server).spot(name);
+        return at == null ? ARRIVAL : at;
+    }
+
+    // ---- commands ----
+
+    public static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("tartaros")
+                .executes(Tartaros::status)
+                .then(Commands.literal("enter").executes(c -> tryEnter(c.getSource().getPlayerOrException())))
+                .then(Commands.literal("leave").executes(c -> {
+                    var p = c.getSource().getPlayerOrException();
+                    if (!contains(p)) {
+                        p.sendSystemMessage(Component.literal(TartarosRules.NOT_THERE));
+                        return 0;
+                    }
+                    return leave(p) ? 1 : 0;
+                }))
+                .then(Commands.literal("send").requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("player", EntityArgument.player()).executes(c -> {
+                            var t = EntityArgument.getPlayer(c, "player");
+                            if (contains(t)) return 0;
+                            return enter(t) ? 1 : 0;
+                        })))
+                .then(Commands.literal("open").requires(s -> s.hasPermission(2)).executes(c -> setOpen(c, true)))
+                .then(Commands.literal("close").requires(s -> s.hasPermission(2)).executes(c -> setOpen(c, false)))
+                .then(Commands.literal("rebuild").requires(s -> s.hasPermission(2)).executes(c -> {
+                    ServerLevel level = c.getSource().getServer().getLevel(LEVEL);
+                    if (level == null) return 0;
+                    int n = TartarosBuilds.BUILDS.placeAll(level);
+                    c.getSource().sendSuccess(() -> Component.literal("Tartaros builds re-placed (" + n + " pieces)."), true);
+                    return 1;
+                })));
+    }
+
+    static int tryEnter(ServerPlayer p) {
+        String no = refusal(p);
+        if (no != null) {
+            p.sendSystemMessage(Component.literal(no));
+            return 0;
+        }
+        return enter(p) ? 1 : 0;
+    }
+
+    private static int status(CommandContext<CommandSourceStack> c) {
+        var data = Data.get(c.getSource().getServer());
+        c.getSource().sendSuccess(() -> Component.literal("Tartaros is " + (data.open ? "open" : "sealed")
+                + ". Mages of level " + TartarosRules.MIN_LEVEL + "+ can go in with /tartaros enter; /tartaros leave brings you back."),
+                false);
+        return 1;
+    }
+
+    private static int setOpen(CommandContext<CommandSourceStack> c, boolean open) {
+        var data = Data.get(c.getSource().getServer());
+        data.open = open;
+        data.setDirty();
+        c.getSource().sendSuccess(() -> Component.literal("Tartaros is now " + (open ? "open." : "sealed.")), true);
+        return 1;
+    }
+
+    // ---- saved state ----
+
+    /** Server-wide Tartaros state, saved with the Overworld. */
+    public static final class Data extends SavedData {
+        boolean open = true;
+        int buildsVersion;
+
+        static final SavedData.Factory<Data> FACTORY = new SavedData.Factory<>(Data::new, Data::load, null);
+
+        public static Data get(MinecraftServer server) {
+            return server.overworld().getDataStorage().computeIfAbsent(FACTORY, "arcaneguilds_tartaros");
+        }
+
+        public boolean open() {
+            return open;
+        }
+
+        static Data load(CompoundTag tag, HolderLookup.Provider lookup) {
+            var d = new Data();
+            d.open = !tag.contains("open") || tag.getBoolean("open");
+            d.buildsVersion = tag.getInt("builds_version");
+            return d;
+        }
+
+        @Override
+        public CompoundTag save(CompoundTag tag, HolderLookup.Provider lookup) {
+            tag.putBoolean("open", open);
+            tag.putInt("builds_version", buildsVersion);
+            return tag;
+        }
+    }
+}

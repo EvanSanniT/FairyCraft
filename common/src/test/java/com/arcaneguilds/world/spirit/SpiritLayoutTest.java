@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 /** S1.2: the generated layout puts the plaza under the arrival point and the hall's bridge on the plaza rim. */
 class SpiritLayoutTest {
-    static SpiritBuilds.Layout real() throws Exception {
+    static com.arcaneguilds.world.BuildLayout.Layout real() throws Exception {
         return SpiritBuilds.parse(Files.readString(Path.of("src/main/resources/data/arcaneguilds/spirit/layout.json")));
     }
 

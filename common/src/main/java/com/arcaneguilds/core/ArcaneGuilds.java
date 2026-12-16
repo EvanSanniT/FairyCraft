@@ -42,6 +42,7 @@ public final class ArcaneGuilds {
                     ModCommands.register(dispatcher);
                     Bellwake.commands(dispatcher);
                     com.arcaneguilds.world.spirit.SpiritWorld.commands(dispatcher);
+                    com.arcaneguilds.world.tartaros.Tartaros.commands(dispatcher);
                 });
         PlayerEvent.PLAYER_JOIN.register(CommonEvents::login);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.network.Handshake::join);
@@ -51,6 +52,7 @@ public final class ArcaneGuilds {
         LifecycleEvent.SERVER_STOPPED.register(server -> {
             com.arcaneguilds.core.config.ServerSettings.reset();
             com.arcaneguilds.world.spirit.SpiritBuilds.reset();
+            com.arcaneguilds.world.tartaros.TartarosBuilds.BUILDS.reset();
             com.arcaneguilds.core.network.Handshake.clear();
             Casting.reset();
             com.arcaneguilds.magic.UnisonRaids.reset();
@@ -95,6 +97,7 @@ public final class ArcaneGuilds {
         TickEvent.SERVER_POST.register(DefenseRequests::tick);
         TickEvent.SERVER_POST.register(Bellwake::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.SpiritWorld::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.tartaros.Tartaros::tick);
         LifecycleEvent.SERVER_STOPPING.register(
                 server -> {
                     server.getPlayerList().getPlayers().forEach(p -> com.arcaneguilds.magic.PowerUps.stop(p, false));
@@ -131,6 +134,7 @@ public final class ArcaneGuilds {
                 (world, pos, state, p, xp) ->
                         (!p.isCreative() && (Bellwake.inTown(world, pos) || PracticeArena.inArena(world, pos)))
                                         || com.arcaneguilds.world.spirit.SpiritWorld.protects(world, p)
+                                        || com.arcaneguilds.world.tartaros.Tartaros.protects(world, p)
                                 ? EventResult.interruptFalse()
                                 : EventResult.pass());
         BlockEvent.PLACE.register(
@@ -138,7 +142,8 @@ public final class ArcaneGuilds {
                         (entity instanceof ServerPlayer p
                                                 && !p.isCreative()
                                                 && (Bellwake.inTown(world, pos) || PracticeArena.inArena(world, pos)))
-                                        || (entity != null && com.arcaneguilds.world.spirit.SpiritWorld.protects(world, entity))
+                                        || (entity != null && (com.arcaneguilds.world.spirit.SpiritWorld.protects(world, entity)
+                                                || com.arcaneguilds.world.tartaros.Tartaros.protects(world, entity)))
                                 ? EventResult.interruptFalse()
                                 : EventResult.pass());
         ExplosionEvent.DETONATE.register(

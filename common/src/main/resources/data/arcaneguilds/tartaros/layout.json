@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "builds": {
+    "cube": {
+      "template": "arcaneguilds:tartaros/cube",
+      "origin": [
+        -24,
+        76,
+        -72
+      ],
+      "spots": {
+        "arrival": [
+          0,
+          101,
+          0
+        ],
+        "gate": [
+          0,
+          101,
+          -28
+        ],
+        "hall": [
+          0,
+          101,
+          -48
+        ],
+        "seal": [
+          0,
+          100,
+          -48
+        ]
+      }
+    }
+  }
+}

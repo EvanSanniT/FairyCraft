@@ -1,4 +1,4 @@
-# HANDOFF: Celestial Spirit World, steps S1.1 the realm and S1.2 the builds (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
+# HANDOFF: Celestial Spirit World S1.1–S1.3 and Tartaros T1.1 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
 
 - **Goal:** the first step of the Spirit World dimension ([docs/spirit-world/PLAN.md](docs/spirit-world/PLAN.md)), Phase 5 step 5.8. Brad builds it. The Tartaros plan is in [docs/tartaros/PLAN.md](docs/tartaros/PLAN.md).
 - **Last agent:** Claude, 2026-12-16
@@ -32,6 +32,15 @@
   - Time inside adds up per player per real week. Once it reaches one Spirit Day, the mage gets 1.5 levels' worth of XP through `Progression.addXp`, once a week.
   - The progress line shows once a minute.
   - Saved in the player's extra data (`spirit_week`, `spirit_ticks`, `spirit_claimed`).
+- **T1.1 Tartaros (done, local):**
+  - Dimension `arcaneguilds:tartaros` (`dimension_type/tartaros.json`: End sky, ambient light 0.08, no skylight; `dimension/tartaros.json`: void; biome `worldgen/biome/underworld.json`: ash particles, basalt-delta sounds). Added to the GameTest preset.
+  - `world/BuildLayout` is the shared layout reader and placer; `SpiritBuilds` and `world/tartaros/TartarosBuilds` both use it.
+  - `tools/art/tartaros/make_tartaros.py` writes `structure/tartaros/cube.nbt` (22,630 blocks) and `tartaros/layout.json`: the Cube's black shell with red seams, a toothed gate, the Gate Hall (first floor) and a chained bridge from a broken arrival ledge. Previews in `docs/tartaros/img/`.
+  - `world/tartaros/TartarosRules` (pure: entry, never-lethal void rescue) and `Tartaros` (travel, builds, protection, saved state `arcaneguilds_tartaros`).
+  - Commands: `/tartaros` status, `enter` (mage level 40+), `leave`; staff `send`, `open`, `close`, `rebuild`.
+  - Combat is real. Falling below y 40 drags you back to the ledge for up to 3 hearts (never below 1 heart) plus Weakness.
+  - Not yet covered: explosions inside the Cube are not blocked (no mobs there yet; handle in T1.4).
+  - Tests: `TartarosRulesTest` (3), GameTests `TartarosTests` (4). All 343 GameTests pass; `./gradlew build` passes.
 - **Tests (2026-12-16):**
   - `./gradlew build`: passes on both loaders, with all JUnit tests (new `SpiritRulesTest`, 4 tests).
   - S1.3: `SpiritRulesTest` (now 6) passes; GameTest `aSpiritDayPaysTrainingOncePerWeek` passes; all 339 GameTests pass.
@@ -40,9 +49,9 @@
   - Not done yet: a client run to look at it.
 - **Next:**
   1. S1.2b: a starfield sky renderer.
-  3. T1.1: the Tartaros dimension.
+  2. T1.2: the Cube's floors.
 - **Decisions and open questions:** see the two PLAN files. In S1.1 only Celestial Spirit mages and staff can enter, pending the entry decision.
 - **How to run:**
   - JUnit: `./gradlew :common:test`
   - GameTests: `./gradlew :neoforge:runGameTestServer -q | grep -E "required tests|failed at"`
-  - In game: `/spiritworld send <you>` as staff, or `/spiritworld enter` as a Celestial Spirit mage.
+  - In game: `/spiritworld send <you>` as staff, or `/spiritworld enter` as a Celestial Spirit mage; `/tartaros send <you>`.

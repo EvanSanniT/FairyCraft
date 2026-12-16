@@ -20,8 +20,8 @@ An extra dimension for the FairyCraft server, built to match Phase 5 steps 5.4 a
 
 | Step | What | Status |
 |---|---|---|
-| T1.1 The underworld | Dimension `arcaneguilds:tartaros`: a dark sky and an abyss with Cube floating in it. Entry and exit, staff open/close/send. | next after S1.1 |
-| T1.2 Cube | Six floors built by code in `tools/art/tartaros/`: Outer Shell, Rebirth Hall, Nine Gate Chambers, the Shade's Room, Throne of the Book, Plutogrim arena. Party instancing so several groups can run it at once. | |
+| T1.1 The underworld | Dimension `arcaneguilds:tartaros`: a dark sky and an abyss with Cube floating in it. Entry and exit, staff open/close/send. | **done (local)**: `/tartaros` enter, leave, send, open, close, rebuild. Mage level 40+ or staff. Combat is real; falling into the void drags you back to the ledge for 3 hearts (never lethal). The Cube's shell, toothed gate and Gate Hall are placed from `tools/art/tartaros/make_tartaros.py` (previews in `img/`). |
+| T1.2 Cube | **next.** Six floors built by code in `tools/art/tartaros/`: Outer Shell, Rebirth Hall, Nine Gate Chambers, the Shade's Room, Throne of the Book, Plutogrim arena. Party instancing so several groups can run it at once. | |
 | T1.3 Barrier Particle clouds | Step 5.4: clouds drain Mana and poison; any Dragon Slayer can inhale one to clear it, at a cost. | |
 | T1.4 Gate bosses | Etherious bosses with descriptive titles: the Bomb Demon, the Storm Demon, the Winged Demon, the Soul-Eater, the Many-Armed Demon, the Underworld King. Curse attacks go through shields and can't be clashed, only dodged. Devil Slayers +25%. | needs magic side |
 | T1.5 Curse paths | Step 5.6 (magic side): Thorn, Bomb, Enhancement, Calamity, Absorption, blade curse; Curse Power bar. Macro is excluded. | magic side |

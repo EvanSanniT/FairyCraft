@@ -1,0 +1,13 @@
+{
+  "type": "arcaneguilds:tartaros",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "arcaneguilds:underworld",
+      "features": false,
+      "lakes": false,
+      "structure_overrides": [],
+      "layers": []
+    }
+  }
+}
