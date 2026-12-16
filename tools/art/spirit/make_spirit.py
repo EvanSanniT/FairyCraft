@@ -81,7 +81,25 @@ class Build:
     def clear(self, x, y, z):
         self.grid.pop((x, y, z), None)
 
+    def settle_lanterns(self):
+        """A lantern pops off as an item unless the face it rests on is full: a top slab can't hold a
+        hanging one, a bottom slab can't hold a standing one. Swap such a slab for its full block."""
+        full = {"smooth_quartz_slab": "smooth_quartz", "quartz_slab": "quartz_block",
+                "smooth_stone_slab": "smooth_stone", "prismarine_brick_slab": "prismarine_bricks"}
+        for (x, y, z), (name, props) in list(self.grid.items()):
+            if name not in ("minecraft:lantern", "minecraft:soul_lantern"):
+                continue
+            hanging = ("hanging", "true") in props
+            pos = (x, y + 1, z) if hanging else (x, y - 1, z)
+            under = self.grid.get(pos)
+            if under and under[0].endswith("_slab") and ("type", "top" if hanging else "bottom") in under[1]:
+                short = under[0][10:]
+                if short not in full:
+                    raise SystemExit(f"lantern at {(x, y, z)} rests on {short}: add its full block")
+                self.grid[pos] = ("minecraft:" + full[short], ())
+
     def save(self, path):
+        self.settle_lanterns()
         palette, index, blocks = [], {}, []
         for (x, y, z), state in sorted(self.grid.items(), key=lambda i: (i[0][1], i[0][2], i[0][0])):
             if state not in index:
@@ -710,6 +728,7 @@ def detail_hall(b, d):
                 b.put(wx, y, z, "quartz_pillar", axis="y")
             b.put(wx, F + H + 5, z, "gold_block")
             b.put(wx, F + H + 6, z, "end_rod", facing="up")
+            b.put(wx + out, F + H + 2, z, "chiseled_quartz_block")  # the lantern's bracket
             b.put(wx + out, F + H + 3, z, "lantern", hanging=False, waterlogged=False)
         # window sills and a gold star at the head of every window
         for z in range(Z0 + 1, Z1):
@@ -786,6 +805,7 @@ def detail_hall(b, d):
         for y in range(F + 1, F + 12):
             b.put(x, y, Z1 + 5, "chiseled_quartz_block" if y in (F + 1, F + 11) else "quartz_pillar",
                   **({"axis": "y"} if F + 1 < y < F + 11 else {}))
+        b.put(x, F + 15, Z1 + 5, "chiseled_quartz_block")  # a lantern needs a full top face, not a slab
         _lantern(b, x, F + 16, Z1 + 5)
     for x in (cx - 6, cx + 6):
         _lantern(b, x, F + 12, Z1 + 3, hanging=True)
@@ -892,6 +912,7 @@ def detail_hall(b, d):
                 b.put(rx, GY + 2, z, "smooth_quartz_slab", type="bottom", waterlogged=False)
             if (z - Z0) % 6 == 3:
                 b.put(rx, GY - 1, z, "blue_wall_banner", facing="east" if inner > 0 else "west")
+                b.put(rx, GY + 2, z, "gold_block")  # a full block, so the lantern stays put
                 _lantern(b, rx, GY + 3, z)
         # the stair: one step a block, climbing north from the door end
         sx = (xa, xa + 1) if inner > 0 else (xb - 1, xb)
@@ -954,7 +975,7 @@ def detail_hall(b, d):
 def main():
     n1, plaza, _ = gate_plaza()
     n2, hall, _ = kings_hall()
-    layout = {"version": 2, "builds": {"gate_plaza": plaza, "kings_hall": hall}}
+    layout = {"version": 3, "builds": {"gate_plaza": plaza, "kings_hall": hall}}
     out = DATA / "spirit/layout.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(layout, indent=2) + "\n")

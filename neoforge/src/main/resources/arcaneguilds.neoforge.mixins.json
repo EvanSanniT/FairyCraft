@@ -12,7 +12,9 @@
     "SlayerSensesMixin",
     "FormArmMixin",
     "FormGripMixin",
-    "CastPoseMixin"
+    "CastPoseMixin",
+    "SpiritSkyMixin",
+    "SpiritFogMixin"
   ],
   "injectors": {
     "defaultRequire": 1

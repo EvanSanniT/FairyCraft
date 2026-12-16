@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "builds": {
     "gate_plaza": {
       "template": "arcaneguilds:spirit/gate_plaza",

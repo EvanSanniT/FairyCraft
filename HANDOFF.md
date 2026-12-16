@@ -1,4 +1,4 @@
-# HANDOFF: Celestial Spirit World S1.1–S1.3 and Tartaros T1.1–T1.2 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
+# HANDOFF: Celestial Spirit World S1.1–S1.3, S1.2b and Tartaros T1.1–T1.2 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
 
 - **Goal:** the first step of the Spirit World dimension ([docs/spirit-world/PLAN.md](docs/spirit-world/PLAN.md)), Phase 5 step 5.8. Brad builds it. The Tartaros plan is in [docs/tartaros/PLAN.md](docs/tartaros/PLAN.md).
 - **Last agent:** Claude, 2026-12-16
@@ -52,6 +52,17 @@
   - Tests: `TartarosRulesTest` (5), GameTest `everyFloorIsBuiltAndNamed`. All 344 GameTests pass (`fireclaw` failed once and passed on two re-runs; it is unrelated and looks flaky). `./gradlew build` passes.
   - Note: if a build's footprint changes between layout versions, blocks of the old build that the new one doesn't cover stay put. Version 1 never left this machine, so nothing to clean up.
 - **Spirit World detail pass (done, local):** `make_spirit.py` gained `detail_plaza` and `detail_hall` (see the S1.2 row in docs/spirit-world/PLAN.md). Spots and footprints are unchanged; the plaza template is wider (59) for its orbiting rings and the hall template taller for its spires. Layout version 2: 16,089 + 47,169 blocks, placed in about 0.7 s. All 344 GameTests and `./gradlew build` pass.
+- **S1.2b the starfield sky (done, local):**
+  - `tools/art/spirit/make_sky.py` paints `textures/environment/spirit_sky_nebula.png` (1024 x 512 equirect: a tilted violet, blue and rose band with faint stars) and `spirit_star.png` (a glow sprite). Original art.
+  - `world/spirit/SkyChart` (pure): 12 original Zodiac stick figures on a ring at 42° elevation, 2,600 seeded stars (denser near the band), twinkle, and the chart's turn (once per Spirit Day).
+  - `world/spirit/client/SpiritSky`: draws a gradient dome, then (additive, in the tilted turning frame) the nebula, the stars, the gold figure lines with bright stars, a gold halo near the pole, and a rare falling star (off with reduced motion). Star and nebula corners are worked out once; per frame only colours change.
+  - The sky also sets the terrain fog to the horizon violet, so far builds fade into the sky, not to black.
+  - Mixins (both loaders): `SpiritSkyMixin` replaces `renderSky` and cancels clouds in the Spirit World; `SpiritFogMixin` hooks `FogRenderer.setupFog`.
+  - The bench has a realms mode (`FAIRYCRAFT_BENCH_REALMS=1`): 8 Spirit World and 8 Tartaros shots, plus `realms-skycost.txt` (sky ms per frame).
+  - Lantern fix: lanterns standing on bottom slabs or hanging under top slabs pop off as items. `Build.settle_lanterns` in `make_spirit.py` swaps those slabs for full blocks, and the portico and buttress lanterns got brackets. Hall layout `version` 3.
+  - Tests: `SkyChartTest` (3). All 344 GameTests pass (`ironsword` failed once and passed on two re-runs; unrelated, flaky like `fireclaw`). `./gradlew build` passes.
+  - In-game shots: `docs/spirit-world/img/ingame-*.png`, `docs/tartaros/img/ingame-*.png`.
+  - **Open:** the bench measures the sky at 1.64 ms a frame (budget 0.5 ms). This machine has no GPU (llvmpipe software rendering), so that time includes rasterising the dome and nebula across the whole screen on the CPU. Precomputing the geometry brought it from 1.93 ms. It needs a measurement on a real GPU before deciding whether to cut more (fewer stars, or merge the dome into the nebula pass).
 - **Tests (2026-12-16):**
   - `./gradlew build`: passes on both loaders, with all JUnit tests (new `SpiritRulesTest`, 4 tests).
   - S1.3: `SpiritRulesTest` (now 6) passes; GameTest `aSpiritDayPaysTrainingOncePerWeek` passes; all 339 GameTests pass.
@@ -59,8 +70,8 @@
   - S1.1: `:neoforge:runGameTestServer`: all 337 passed (new `SpiritWorldTests`, 5 tests: visit and return, non-Celestial refused but staff can send, closed gates, falling players caught, builds protected).
   - Not done yet: a client run to look at it.
 - **Next:**
-  1. S1.2b: a starfield sky renderer.
-  2. T1.3: Barrier Particle clouds, or a detail pass on the Spirit World builds to match the Cube.
+  1. T1.3: Barrier Particle clouds in Tartaros.
+  2. S1.4: the Zodiac Isles.
 - **Decisions and open questions:** see the two PLAN files. In S1.1 only Celestial Spirit mages and staff can enter, pending the entry decision.
 - **How to run:**
   - JUnit: `./gradlew :common:test`

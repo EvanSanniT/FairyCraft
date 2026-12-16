@@ -37,6 +37,33 @@ import java.util.function.Predicate;
  */
 final class AutoBench {
     static final boolean ENABLED = Boolean.getBoolean("fairycraft.autobench");
+    /**
+     * Spirit World S1.2b and Tartaros: only views of the two dimensions (sky, builds, each Cube floor) and the
+     * Spirit sky's frame cost. Set {@code -Dfairycraft.benchRealms=true} or the environment variable
+     * {@code FAIRYCRAFT_BENCH_REALMS=1}.
+     */
+    static final boolean REALMS_ONLY = Boolean.getBoolean("fairycraft.benchRealms")
+            || "1".equals(System.getenv("FAIRYCRAFT_BENCH_REALMS"));
+    /** name, dimension, x, y, z, yaw, pitch */
+    private static final String[][] REALM_SHOTS = {
+            {"spirit-arrival-north", "spirit_world", "0.5", "101", "6.5", "180", "-8"},
+            {"spirit-up", "spirit_world", "0.5", "101", "0.5", "0", "-89"},
+            {"spirit-sky-east", "spirit_world", "0.5", "101", "0.5", "-90", "-30"},
+            {"spirit-sky-south", "spirit_world", "0.5", "101", "0.5", "0", "-35"},
+            {"spirit-plaza-wide", "spirit_world", "34.5", "118", "30.5", "135", "18"},
+            {"spirit-hall-front", "spirit_world", "22.5", "112", "-48.5", "140", "10"},
+            {"spirit-hall-inside", "spirit_world", "0.5", "102", "-80.5", "180", "-4"},
+            {"spirit-throne", "spirit_world", "0.5", "106", "-96.5", "180", "-12"},
+            {"tartaros-ledge", "tartaros", "0.5", "103", "6.5", "180", "-12"},
+            {"tartaros-cube-wide", "tartaros", "52.5", "135", "18.5", "150", "8"},
+            {"tartaros-gate-hall", "tartaros", "0.5", "102", "-45.5", "180", "-5"},
+            {"tartaros-rebirth-hall", "tartaros", "10.5", "111", "-50.5", "150", "-6"},
+            {"tartaros-nine-gates", "tartaros", "0.5", "120", "-43.5", "180", "-6"},
+            {"tartaros-shades-room", "tartaros", "10.5", "132", "-60.5", "130", "-8"},
+            {"tartaros-throne", "tartaros", "0.5", "143", "-55.5", "180", "-8"},
+            {"tartaros-crown", "tartaros", "20.5", "160", "-45.5", "135", "-14"},
+    };
+    private static int realmStep, realmWait = -1;
 
     private enum Stage { TITLE, LOADING, SETTLE, RUN, DONE }
 
@@ -190,7 +217,10 @@ final class AutoBench {
                 plan();
                 stage = Stage.RUN;
             }
-            case RUN -> run(mc);
+            case RUN -> {
+                if (REALMS_ONLY) runRealms(mc);
+                else run(mc);
+            }
             case DONE -> {}
         }
     }
@@ -1041,6 +1071,54 @@ final class AutoBench {
         if (facing == null) return String.format(Locale.ROOT, "tp @a %.3f %.3f %.3f 0 0", at.x, at.y, at.z);
         return String.format(Locale.ROOT, "tp @a %.3f %.3f %.3f facing %.3f %.3f %.3f",
                 at.x, at.y, at.z, facing.x, facing.y, facing.z);
+    }
+
+    private static void runRealms(Minecraft mc) {
+        if (mc.player == null) return;
+        if (realmStep >= REALM_SHOTS.length) {
+            String report = String.format(Locale.ROOT, "spirit sky frames=%d avgMs=%.4f budgetMs=0.5 result=%s",
+                    com.arcaneguilds.world.spirit.client.SpiritSky.frames(),
+                    com.arcaneguilds.world.spirit.client.SpiritSky.averageMillis(),
+                    com.arcaneguilds.world.spirit.client.SpiritSky.frames() > 0
+                            && com.arcaneguilds.world.spirit.client.SpiritSky.averageMillis() <= .5 ? "PASS" : "FAIL");
+            log(report);
+            try {
+                Files.createDirectories(root());
+                Files.writeString(root().resolve("realms-skycost.txt"), report + "\n");
+            } catch (java.io.IOException e) {
+                log("could not write realms-skycost.txt: " + e);
+            }
+            finish(mc);
+            return;
+        }
+        String[] shot = REALM_SHOTS[realmStep];
+        if (realmWait < 0) {
+            mc.options.hideGui = true;
+            String name = mc.player.getGameProfile().getName();
+            // the first visit to each dimension places its builds
+            if (realmStep == 0 || !shot[1].equals(REALM_SHOTS[realmStep - 1][1]))
+                server(mc, (shot[1].equals("tartaros") ? "tartaros send " : "spiritworld send ") + name);
+            server(mc, String.format(Locale.ROOT, "execute in arcaneguilds:%s run tp @a %s %s %s %s %s",
+                    shot[1], shot[2], shot[3], shot[4], shot[5], shot[6]));
+            lockedYaw = Float.parseFloat(shot[5]);
+            lockedPitch = Float.parseFloat(shot[6]);
+            locked = true;
+            boolean newDimension = realmStep == 0 || !shot[1].equals(REALM_SHOTS[realmStep - 1][1]);
+            realmWait = newDimension ? 300 : 60;
+            if (realmStep == 0) com.arcaneguilds.world.spirit.client.SpiritSky.resetCost();
+            return;
+        }
+        if (--realmWait > 0) return;
+        Path dir = root().resolve("realms");
+        try (var image = net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+            Files.createDirectories(dir);
+            image.writeToFile(dir.resolve(shot[0] + ".png").toFile());
+            log("captured realms/" + shot[0] + " in " + mc.level.dimension().location());
+        } catch (java.io.IOException e) {
+            log("could not save " + shot[0] + ": " + e);
+        }
+        realmStep++;
+        realmWait = -1;
     }
 
     private static void finish(Minecraft mc) {
