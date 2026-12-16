@@ -162,6 +162,13 @@ public final class ModRegistry {
             SHRINE_KEEPER = teacher("shrine_keeper", 1.0f, 3.4f),
             MIRROR_DEMON = teacher("mirror_demon", 0.6f, 1.8f);
 
+    /** Step S1.4: the hosts of the Zodiac Isles. Never saved: the isles put them back when a player comes near. */
+    public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.world.spirit.ZodiacHost>>
+            ZODIAC_HOST = ENTITIES.register("zodiac_host", () -> net.minecraft.world.entity.EntityType.Builder
+                    .<com.arcaneguilds.world.spirit.ZodiacHost>of(com.arcaneguilds.world.spirit.ZodiacHost::new,
+                            net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(0.7f, 2.4f).noSave().fireImmune().clientTrackingRange(10).build("zodiac_host"));
+
     private static Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.magic.LostTeacher>> teacher(
             String id, float width, float height) {
         return ENTITIES.register(id, () -> net.minecraft.world.entity.EntityType.Builder

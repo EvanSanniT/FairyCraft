@@ -1,4 +1,4 @@
-# HANDOFF: Celestial Spirit World S1.1–S1.3, S1.2b and Tartaros T1.1–T1.3 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
+# HANDOFF: Celestial Spirit World S1.1–S1.4, S1.2b and Tartaros T1.1–T1.3 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
 
 - **Goal:** the first step of the Spirit World dimension ([docs/spirit-world/PLAN.md](docs/spirit-world/PLAN.md)), Phase 5 step 5.8. Brad builds it. The Tartaros plan is in [docs/tartaros/PLAN.md](docs/tartaros/PLAN.md).
 - **Last agent:** Claude, 2026-12-16
@@ -74,6 +74,15 @@
   - Bug caught by the tests: `Tartaros.spot` falls back to the arrival point for a missing spot, so a loop "until the spot is missing" never ended. `BarrierClouds` reads the layout directly.
   - The bench can now take only some shots: `FAIRYCRAFT_BENCH_ONLY=cloud`. New shots `tartaros-cloud-rebirth` and `tartaros-cloud-crown` (in `docs/tartaros/img/ingame-cloud-*.png`).
   - Tests: `TartarosRulesTest` `barrierClouds` and `cloudsHangOverEveryFloorButTheGateHall`; GameTests `barrierParticlesDrainAndSicken` and `aDragonSlayerBreathesInACloud`. All 346 GameTests and `./gradlew build` pass.
+- **S1.4 the Zodiac Isles (done, local):**
+  - `tools/art/spirit/isles.py` (called by `make_spirit.py`) writes `structure/spirit/isle_<sign>.nbt` (about 5,100 to 5,600 blocks each) and adds 12 pieces to `spirit/layout.json` (version 4). Spots per isle: `<sign>_arrive`, `_return`, `_host`, `_lawn`, `_mote0`..`_mote7`; on the plaza, `shrine_0`..`shrine_11`. The script checks every spot is clear to stand in, the stepping stones are jumps a player can make, no water can spill, and no isle overlaps another, the plaza or the Hall.
+  - Build fix found by the tests: pink petals pop off concrete powder (they need soil), so Aries uses pink carpet.
+  - `world/spirit/ZodiacRules` (pure): ids, host titles, colours, the three trial kinds and their times, strike, lawn and gather geometry, marks saved as a sorted list, the greeting text.
+  - `world/spirit/ZodiacIsles`: shrine and ring travel (every half second, 3 s cooldown), host upkeep every 2 s with a short-lived chunk ticket while a player is within 64 blocks (without it a host was unloaded at once), trials every other tick only for players in one, particles sent only to that player, marks and best times in the player's extra data (`arcaneguilds.zodiac_marks`, `arcaneguilds.zodiac_best_<sign>`). Falls on or near an isle land you back on it. Leaving the dimension, quitting or falling ends a trial.
+  - `world/spirit/ZodiacHost` entity (`arcaneguilds:zodiac_host`, `noSave`), registered in `ModRegistry` with attributes in `LostHooks`; drawn by `TeacherFx.host` (the effects pass now wakes when a host is in view).
+  - Commands under `/spiritworld`: `marks [player]`, `trial abandon`, staff `isle <sign> [player]`.
+  - Bench shots `spirit-isle-*` (`FAIRYCRAFT_BENCH_ONLY=isle`). Docs: `docs/spirit-world/img/zodiac_isles.png`, `ingame-isles.png`, `ingame-isle-host.png`.
+  - Tests: `ZodiacRulesTest` (4), `SpiritLayoutTest` updated; GameTests `ZodiacIslesTests` (5): shrine and ring travel with the host, a chase earning the mark, a path in order, leaving the vigil's lawn, the stars' catch. All 351 GameTests and `./gradlew build` pass.
 - **Tests (2026-12-16):**
   - `./gradlew build`: passes on both loaders, with all JUnit tests (new `SpiritRulesTest`, 4 tests).
   - S1.3: `SpiritRulesTest` (now 6) passes; GameTest `aSpiritDayPaysTrainingOncePerWeek` passes; all 339 GameTests pass.
@@ -81,7 +90,7 @@
   - S1.1: `:neoforge:runGameTestServer`: all 337 passed (new `SpiritWorldTests`, 5 tests: visit and return, non-Celestial refused but staff can send, closed gates, falling players caught, builds protected).
   - Not done yet: a client run to look at it.
 - **Next:**
-  1. S1.4: the Zodiac Isles, or T1.4 gate bosses (needs the magic side for Curse attacks).
+  1. S1.5 Silver Garden and Banquet Terrace, or T1.4 gate bosses (needs the magic side for Curse attacks).
   2. T1.4 must also block explosions inside the Cube.
 - **Decisions and open questions:** see the two PLAN files. In S1.1 only Celestial Spirit mages and staff can enter, pending the entry decision.
 - **How to run:**

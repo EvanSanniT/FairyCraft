@@ -248,7 +248,17 @@ def gate_plaza():
     n = b.save(DATA / "structure/spirit/gate_plaza.nbt")
     origin = [-c, WALK_Y - 1 - F, -c]
     return n, {"template": "arcaneguilds:spirit/gate_plaza", "origin": origin,
-               "spots": {"arrival": [0, WALK_Y, 0], "gate": [0, WALK_Y, gz - c]}}, b
+               "spots": {"arrival": [0, WALK_Y, 0], "gate": [0, WALK_Y, gz - c], **shrine_spots(c)}}, b
+
+
+def shrine_spots(c):
+    """The twelve Zodiac shrines on the plaza rim (see detail_plaza): standing on one takes you to its isle."""
+    out = {}
+    for k in range(12):
+        a = math.radians(k * 30 + 15)
+        px, pz = c + round(19 * math.cos(a)), c + round(19 * math.sin(a))
+        out[f"shrine_{k}"] = [px - c, WALK_Y + 1, pz - c]
+    return out
 
 
 # =====================================================================================================
@@ -975,12 +985,17 @@ def detail_hall(b, d):
 def main():
     n1, plaza, _ = gate_plaza()
     n2, hall, _ = kings_hall()
-    layout = {"version": 3, "builds": {"gate_plaza": plaza, "kings_hall": hall}}
+    import isles
+    isles.DATA_PATH = DATA
+    hall_box = (hall["origin"][0], hall["origin"][2], hall["origin"][0] + 49, hall["origin"][2] + 114)
+    plaza_box = (-29, -29, 30, 30)
+    pieces = isles.build_isles(Build, WALK_Y, plaza_box, hall_box)
+    layout = {"version": 4, "builds": {"gate_plaza": plaza, "kings_hall": hall, **pieces}}
     out = DATA / "spirit/layout.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(layout, indent=2) + "\n")
     print(f"gate_plaza: {n1} blocks, kings_hall: {n2} blocks")
-    print(json.dumps(layout, indent=1))
+
 
 
 if __name__ == "__main__":

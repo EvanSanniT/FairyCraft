@@ -16,7 +16,9 @@ class SpiritLayoutTest {
     void piecesAndSpots() throws Exception {
         var l = real();
         assertTrue(l.version() >= 1);
-        assertEquals(java.util.List.of("gate_plaza", "kings_hall"), java.util.List.copyOf(l.pieces().keySet()));
+        var names = java.util.List.copyOf(l.pieces().keySet());
+        assertEquals(java.util.List.of("gate_plaza", "kings_hall"), names.subList(0, 2));
+        assertEquals(14, names.size(), "the plaza, the hall and twelve Zodiac Isles: " + names);
         var arrival = l.spot("arrival");
         assertEquals(0, arrival.getX());
         assertEquals(101, arrival.getY(), "the arrival point matches SpiritWorld.ARRIVAL");

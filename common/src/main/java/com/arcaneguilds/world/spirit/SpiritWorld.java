@@ -100,6 +100,12 @@ public final class SpiritWorld {
         ServerLevel level = p.server.getLevel(LEVEL);
         if (level == null) return;
         p.fallDistance = 0;
+        BlockPos isle = ZodiacIsles.rescueSpot(p);
+        if (isle != null) {
+            p.teleportTo(level, isle.getX() + .5, isle.getY(), isle.getZ() + .5, p.getYRot(), 0);
+            p.displayClientMessage(Component.literal("The stars catch you and set you back on the isle."), true);
+            return;
+        }
         p.teleportTo(level, ARRIVAL.getX() + .5, ARRIVAL.getY(), ARRIVAL.getZ() + .5, p.getYRot(), 0);
         p.displayClientMessage(Component.literal("The stars catch you and set you back at the gate."), true);
     }
@@ -141,6 +147,7 @@ public final class SpiritWorld {
 
     /** Sends a player back where they came from (the Overworld spawn if that place is gone). */
     public static boolean leave(ServerPlayer p) {
+        ZodiacIsles.abandon(p, "You left the Spirit World.");
         var extra = PlayerStore.INSTANCE.extra(p);
         long since = p.server.overworld().getGameTime() - extra.getLong(ENTERED_AT);
         ServerLevel to = p.server.overworld();
@@ -253,7 +260,10 @@ public final class SpiritWorld {
                     int n = SpiritBuilds.placeAll(level);
                     c.getSource().sendSuccess(() -> Component.literal("Spirit World builds re-placed (" + n + " pieces)."), true);
                     return 1;
-                })));
+                }))
+                .then(ZodiacIsles.isleCommand())
+                .then(ZodiacIsles.marksCommand())
+                .then(ZodiacIsles.trialCommand()));
     }
 
     static int tryEnter(ServerPlayer p) {
