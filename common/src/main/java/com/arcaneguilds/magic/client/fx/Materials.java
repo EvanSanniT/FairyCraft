@@ -17,7 +17,9 @@ public final class Materials {
     public enum Tile {
         WHITE, FLARE, ICE, WATER, FLAME, WIND, LIGHTNING, EARTH, STEEL, CARD, GUN, FUR, IRON, DEMON, RUNE,
         /** Step 3.2 dragon skins. */
-        SCALES, MEMBRANE, FEATHERS, PLATES, BELLY;
+        SCALES, MEMBRANE, FEATHERS, PLATES, BELLY,
+        /** Tartaros T1.4 gate demon skins (tools/art/tartaros/make_demon_skins.py). */
+        HIDE, CHITIN, EMBER, STORMHIDE, BONE, SHROUD, SINEW, FILIGREE;
 
         public static final int COLUMNS = 8, ROWS = 4, SIZE = 16;
         // Half a texel inside the tile so nearest sampling never bleeds into the neighbour.

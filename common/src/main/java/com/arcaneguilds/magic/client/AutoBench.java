@@ -80,7 +80,7 @@ final class AutoBench {
             {"tartaros-boss-winged", "tartaros", "17.5", "122", "-79.8", "180", "8", "tartaros boss 3", "tartaros boss 3 curse 2"},
             {"tartaros-boss-soul", "tartaros", "-17.5", "122", "-62.8", "180", "14", "tartaros boss 4", "tartaros boss 4 curse 1"},
             {"tartaros-boss-arms", "tartaros", "17.5", "122", "-62.8", "180", "14", "tartaros boss 5", "tartaros boss 5 curse 1"},
-            {"tartaros-boss-king", "tartaros", "0.5", "163", "-55.5", "180", "18", "tartaros boss 6", "tartaros boss 6 curse 3"},
+            {"tartaros-boss-king", "tartaros", "0.5", "159.5", "-61.5", "180", "6", "tartaros boss 6", "tartaros boss 6 curse 3"},
     };
     /** The realm shots to take: all, or those whose name contains FAIRYCRAFT_BENCH_ONLY. */
     private static final String[][] REALMS = filterRealms();
