@@ -371,6 +371,7 @@ final class AutoBench {
         }));
         // Step 3.12c: all 7 Exceed companions, idle on shoulder and carrying a Slayer in flight, front and back.
         jobs.add(new Job("exceeds-idle", "exceeds", () -> {
+            LookScenes.removeTravelers();
             LookScenes.removeExceeders();
             LookScenes.exceedCarry = false;
             LookBench.show(LookScenes.Scene.EXCEEDS, root.resolve("exceeds-idle"));
@@ -1021,10 +1022,10 @@ final class AutoBench {
                     case "souls" -> tp(o.add(.25, .15, -3.1), o.add(0, -.45, 1.5));
                     case "souls-back" -> tp(o.add(-.25, .45, 6.1), o.add(0, -.3, 1.5));
                     case "dodges" -> tp(o.add(0, 2.5, -2.5), o.add(0, .8, 4.2));
-                    case "exceeds" -> tp(o.add(0, .9, -4.6), o.add(0, 1.15, 1.6));
-                    case "exceeds-back" -> tp(o.add(0, 1.1, 7.6), o.add(0, 1.15, 1.6));
-                    case "exceeds-flight" -> tp(o.add(0, 1.4, -4.6), o.add(0, 1.5, 1.6));
-                    case "exceeds-flight-back" -> tp(o.add(0, 1.8, 7.6), o.add(0, 1.5, 1.6));
+                    case "exceeds" -> tp(o.add(0, 1.1, -4.6), o.add(0, 1.1, 0.0));
+                    case "exceeds-back" -> tp(o.add(0, 1.25, 4.4), o.add(0, 1.1, 0.0));
+                    case "exceeds-flight" -> tp(o.add(0, 2.0, -4.4), o.add(0, 1.55, 0.0));
+                    case "exceeds-flight-back" -> tp(o.add(0, 2.1, 4.6), o.add(0, 1.55, 0.0));
                     case "reactions" -> tp(o.add(0, 1.3, -2.5), o.add(0, 1.1, 4.8));
                     case "travel" -> tp(o.add(0, 1.9, -1.6), o.add(0, .7, 4.5));
                     case "teachers" -> tp(o.add(0, 1.8, 1), o.add(0, 1.6, 6));
