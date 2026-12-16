@@ -94,6 +94,8 @@ public class GateBossTests {
             near.setHealth(near.getMaxHealth());
             far.setHealth(far.getMaxHealth());
             near.invulnerableTime = far.invulnerableTime = 0;
+            d.getNavigation().stop();                   // it walked toward the near player meanwhile: back to the dais
+            d.teleportTo(centre.getX() + .5, centre.getY(), centre.getZ() + .5);
             int ticks = d.castNow(1);                   // the storm wall
             h.assertTrue(d.casting() != null && d.casting().shape() == GateBossRules.Shape.RING, "the storm wall is marked");
             h.assertTrue(ticks >= 18, "with time to read it");

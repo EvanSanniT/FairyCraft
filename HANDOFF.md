@@ -1,4 +1,4 @@
-# HANDOFF: Celestial Spirit World S1.1–S1.5, S1.2b and Tartaros T1.1–T1.4 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
+# HANDOFF: Celestial Spirit World S1.1–S1.5, S1.7, S1.2b and Tartaros T1.1–T1.4 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
 
 - **Goal:** the first step of the Spirit World dimension ([docs/spirit-world/PLAN.md](docs/spirit-world/PLAN.md)), Phase 5 step 5.8. Brad builds it. The Tartaros plan is in [docs/tartaros/PLAN.md](docs/tartaros/PLAN.md).
 - **Last agent:** Claude, 2026-12-16
@@ -101,6 +101,10 @@
   - Layout: new spots only (cube blocks unchanged, version still 2).
   - Tests: `GateBossRulesTest` (6); GameTests `GateBossTests` (5, each its own batch since they share the Cube): a keeper rises and resets, a Curse hits inside its mark and not outside (and bypasses shields), Devil Slayer +25% and seals paid, the King waits for five seals, blasts leave the Cube whole. Mock players need `hasChangedDimension()` after crossing, or they stay unhurtable. All 359 GameTests pass.
   - Bench shots `tartaros-boss-*` (realm shots now take an optional command at the tp and one 20 ticks before capture).
+- **S1.7 gate ritual (done, local):**
+  - `world/spirit/GateRitualRules` (pure): gold key ids (`arcaneguilds:key_<sign>`), refusals, the hold and party circles, choosing the nearest 4 guests, the progress line.
+  - `world/spirit/GateRitual`: `/spiritworld enter` calls `begin`; every other tick while someone channels (particles to nearby players); on completion `SpiritWorld.enter` for the host and guests, guests marked `arcaneguilds.spirit_host`; `SpiritWorld.leave` calls `GateRitual.left` (guests go home); a guest check every 2 s sends home guests whose host is gone. Cooldowns and rituals in progress are not saved.
+  - Tests: `GateRitualRulesTest` (3); GameTests `GateRitualTests` (3) and `SpiritWorldTests` updated for the ritual. All 362 GameTests pass.
 - **Tests (2026-12-16):**
   - `./gradlew build`: passes on both loaders, with all JUnit tests (new `SpiritRulesTest`, 4 tests).
   - S1.3: `SpiritRulesTest` (now 6) passes; GameTest `aSpiritDayPaysTrainingOncePerWeek` passes; all 339 GameTests pass.
@@ -108,7 +112,7 @@
   - S1.1: `:neoforge:runGameTestServer`: all 337 passed (new `SpiritWorldTests`, 5 tests: visit and return, non-Celestial refused but staff can send, closed gates, falling players caught, builds protected).
   - Not done yet: a client run to look at it.
 - **Next:**
-  1. S1.7 the gate ritual, T1.5 Curse paths (magic side), or party instancing for the Cube.
+  1. S1.6 the King's pact and T1.5 Curse paths (both need the magic side), party instancing for the Cube, or a gate block for S1.7 (open question).
 - **Decisions and open questions:** see the two PLAN files. In S1.1 only Celestial Spirit mages and staff can enter, pending the entry decision.
 - **How to run:**
   - JUnit: `./gradlew :common:test`

@@ -24,14 +24,20 @@ public class SpiritWorldTests {
         return p;
     }
 
-    @GameTest(template = "empty", batch = "spirit_world", timeoutTicks = 200)
+    @GameTest(template = "empty", batch = "spirit_world", timeoutTicks = 300)
     public static void celestialMageVisitsAndReturns(GameTestHelper h) {
         var p = celestial(h);
         var from = p.position();
         h.assertTrue(p.server.getLevel(SpiritWorld.LEVEL) != null, "the Spirit World level must load; levels: " + p.server.levelKeys());
         h.assertTrue(SpiritWorld.refusal(p) == null, "refusal: " + SpiritWorld.refusal(p));
+        GateRitualTests.giveGoldKey(p);
         run(p, "spiritworld enter");
-        h.assertTrue(SpiritWorld.contains(p), "/spiritworld enter must take a Celestial mage in");
+        h.assertFalse(SpiritWorld.contains(p), "S1.7: entering is a ritual now, not instant");
+        h.runAfterDelay(com.arcaneguilds.world.spirit.GateRitualRules.CHANNEL_TICKS + 6, () -> visit(h, p, from));
+    }
+
+    private static void visit(GameTestHelper h, ServerPlayer p, net.minecraft.world.phys.Vec3 from) {
+        h.assertTrue(SpiritWorld.contains(p), "the gate ritual must take a Celestial mage in");
         var level = p.serverLevel();
         h.assertFalse(level.getBlockState(SpiritWorld.ARRIVAL.below()).isAir(), "the Gate Plaza must be laid under the arrival point");
         h.assertTrue(Math.abs(p.getY() - SpiritWorld.ARRIVAL.getY()) < 1, "arrive on top of the plaza");

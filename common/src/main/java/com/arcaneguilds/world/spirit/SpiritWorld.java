@@ -170,6 +170,7 @@ public final class SpiritWorld {
         extra.remove(RETURN);
         extra.remove(ENTERED_AT);
         p.teleportTo(to, x, y, z, p.getYRot(), p.getXRot());
+        GateRitual.left(p);                                  // S1.7: guests go home with their host
         title(p, "HOME", SpiritRules.timePassed(since));
         p.sendSystemMessage(Component.literal(SpiritRules.timePassed(since)));
         return true;
@@ -238,7 +239,7 @@ public final class SpiritWorld {
     public static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("spiritworld")
                 .executes(SpiritWorld::status)
-                .then(Commands.literal("enter").executes(c -> tryEnter(c.getSource().getPlayerOrException())))
+                .then(Commands.literal("enter").executes(c -> GateRitual.begin(c.getSource().getPlayerOrException())))
                 .then(Commands.literal("leave").executes(c -> {
                     var p = c.getSource().getPlayerOrException();
                     if (!contains(p)) {
@@ -267,20 +268,12 @@ public final class SpiritWorld {
                 .then(ZodiacIsles.trialCommand()));
     }
 
-    static int tryEnter(ServerPlayer p) {
-        String no = refusal(p);
-        if (no != null) {
-            p.sendSystemMessage(Component.literal(no));
-            return 0;
-        }
-        return enter(p) ? 1 : 0;
-    }
-
     private static int status(CommandContext<CommandSourceStack> c) {
         var data = Data.get(c.getSource().getServer());
         String training = c.getSource().getPlayer() == null ? "" : " " + SpiritTraining.status(c.getSource().getPlayer());
         c.getSource().sendSuccess(() -> Component.literal("The Spirit World is " + (data.open ? "open" : "closed")
-                + ". Celestial Spirit mages can go in with /spiritworld enter, and /spiritworld leave brings you home."
+                + ". A Celestial Spirit mage with a gold key opens the gate with /spiritworld enter (stand still 5 s; "
+                + "up to " + GateRitualRules.MAX_GUESTS + " others in the circle come too), and /spiritworld leave brings you home."
                 + training), false);
         return 1;
     }
