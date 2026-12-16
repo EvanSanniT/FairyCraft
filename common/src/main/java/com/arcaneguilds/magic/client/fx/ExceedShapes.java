@@ -71,9 +71,13 @@ public final class ExceedShapes {
         if (out == null || frame == null || slug == null) return;
         Palette pal = palette(slug);
         if (carry) {
-            double pitch = flying ? .18 : .08;
+            // In FALL_FLYING the torso's -Z points UP toward the sky and +Y points forward along flight,
+            // so pitching ~+75 deg sets the Exceed upright above the flyer's back gripping their shoulders.
+            double pitch = flying ? 1.32 : .10;
             double bob = Math.sin(age * .28) * .025;
-            Frame bodyAnchor = tiltedFrame(frame, 0, 1.32 + bob, -.26, pitch, 0);
+            double oy = flying ? 1.34 + bob : 1.32 + bob;
+            double oz = flying ? -.44 : -.28;
+            Frame bodyAnchor = tiltedFrame(frame, 0, oy, oz, pitch, 0);
             drawBody(out, bodyAnchor, slug, pal, true, flying, age, light);
         } else if (walking) {
             double hop = Math.abs(Math.sin(age * .42)) * .07;
@@ -82,7 +86,7 @@ public final class ExceedShapes {
             drawBody(out, besideAnchor, slug, pal, false, false, age, light);
         } else {
             double sway = Math.sin(age * .09) * .018;
-            Frame shoulderAnchor = tiltedFrame(frame, .29, 1.46 + sway, -.02, -.04, 0);
+            Frame shoulderAnchor = tiltedFrame(frame, .36, 1.48 + sway, -.02, -.04, 0);
             drawBody(out, shoulderAnchor, slug, pal, false, false, age, light);
         }
     }
@@ -222,22 +226,22 @@ public final class ExceedShapes {
         }
 
         // White feathered Aera wings on back! Large and flapping in flight; compact folded when idle
-        double beat = carry ? Math.sin(age * (flying ? .54 : .26)) * (flying ? .52 : .24) : .08;
-        double span = carry ? .42 * s : .16 * s;
-        double sweep = carry ? -.28 : -.72;
+        double beat = carry ? Math.sin(age * (flying ? .54 : .26)) * (flying ? .48 : .22) : .08;
+        double span = carry ? .60 * s : .16 * s;
+        double sweep = carry ? -.22 : -.72;
         for (int side = -1; side <= 1; side += 2) {
-            int feathers = carry ? 3 : 2;
+            int feathers = carry ? 4 : 2;
             for (int f = 0; f < feathers; f++) {
                 double frac = f / (double) Math.max(1, feathers - 1);
-                double wx = side * (.06 + frac * .04);
-                double wy = bodyH * (.76 - frac * .12);
+                double wx = side * (.06 + frac * .05);
+                double wy = bodyH * (.78 - frac * .11);
                 double wz = -bodyD * .95;
-                double dx = side * (carry ? (.78 - frac * .20) : (.36 - frac * .08));
-                double dy = carry ? (beat + .36 - frac * .34) : (.20 - frac * .26);
+                double dx = side * (carry ? (.86 - frac * .22) : (.36 - frac * .08));
+                double dy = carry ? (beat + .34 - frac * .30) : (.20 - frac * .26);
                 double dz = sweep - frac * .18;
-                double len = span * (1.0 - frac * .22);
-                double thick = carry ? .095 * s : .048 * s;
-                part(out, fr, BLADE, wx, wy, wz, dx, dy, dz, thick, .022 * s, len,
+                double len = span * (1.0 - frac * .20);
+                double thick = carry ? .115 * s : .048 * s;
+                part(out, fr, BLADE, wx, wy, wz, dx, dy, dz, thick, .024 * s, len,
                         FEATHER, 0xFFFDF8, light);
             }
         }

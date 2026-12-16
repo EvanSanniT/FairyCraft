@@ -108,6 +108,7 @@ final class LookScenes {
         removeRankers();
         removeTravelers();
         removeExceeders();
+        UnisonFx.clearStandIns();
         removeTeachers();
         ReactionFx.clear();
         reactionBeat = -2;
@@ -1070,7 +1071,7 @@ final class LookScenes {
                         return exceedCarry;
                     }
                 };
-                Vec3 at = origin.add((3 - k) * 1.35, exceedCarry ? 1.15 : 0.0, 1.6);
+                Vec3 at = origin.add((3 - k) * 1.35, exceedCarry ? 1.15 : 0.0, 0.0);
                 p.moveTo(at.x, at.y, at.z, 180, 0);
                 p.setYHeadRot(180);
                 p.yBodyRot = p.yBodyRotO = 180;
