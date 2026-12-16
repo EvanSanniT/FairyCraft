@@ -111,6 +111,16 @@ final class AutoBench {
             {"tartaros-boss-plague", "tartaros", "17.5", "122", "-46.3", "180", "14", "tartaros boss 8", "tartaros boss 8 curse 1"},
             {"tartaros-boss-necro", "tartaros", "0.5", "122", "-63.3", "180", "14", "tartaros boss 9", "tartaros boss 9 curse 3"},
             {"tartaros-boss-king", "tartaros", "0.5", "159.5", "-61.5", "180", "6", "tartaros boss king", "tartaros boss king curse 3"},
+            {"tartaros-demon-bomb", "tartaros", "-17.5", "122", "-79.8", "180", "14", "tartaros boss 1"},
+            {"tartaros-demon-storm", "tartaros", "0.5", "122", "-79.8", "180", "14", "tartaros boss 2"},
+            {"tartaros-demon-winged", "tartaros", "17.5", "122", "-79.8", "180", "8", "tartaros boss 3"},
+            {"tartaros-demon-soul", "tartaros", "-17.5", "122", "-62.8", "180", "14", "tartaros boss 4"},
+            {"tartaros-demon-arms", "tartaros", "17.5", "122", "-62.8", "180", "14", "tartaros boss 5"},
+            {"tartaros-demon-frost", "tartaros", "-17.5", "122", "-46.3", "180", "14", "tartaros boss 6"},
+            {"tartaros-demon-thorn", "tartaros", "0.5", "122", "-46.3", "180", "14", "tartaros boss 7"},
+            {"tartaros-demon-plague", "tartaros", "17.5", "122", "-46.3", "180", "14", "tartaros boss 8"},
+            {"tartaros-demon-necro", "tartaros", "0.5", "122", "-63.3", "180", "14", "tartaros boss 9"},
+            {"tartaros-demon-king", "tartaros", "0.5", "159.5", "-61.5", "180", "6", "tartaros boss king"},
     };
     /** The realm shots to take: all, or those whose name contains FAIRYCRAFT_BENCH_ONLY. */
     private static final String[][] REALMS = filterRealms();
