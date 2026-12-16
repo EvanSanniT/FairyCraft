@@ -25,9 +25,10 @@ import java.util.UUID;
  * <ul>
  *   <li>Summoning puts the Exceed behind the Slayer's shoulders with Aera wings, lifting them into real flight
  *       (climbing, turning and wing beats via {@link Wings});</li>
- *   <li>Mana drains continuously like a held movement form; {@code B} again or running out of Mana sets the Slayer
+ *   <li>Mana drains continuously like a held movement form; {@code Shift+B} or running out of Mana sets the Slayer
  *       down gently with no fall damage;</li>
- *   <li>Normal spell casting is blocked while carried, except the Exceed's own tap effect.</li>
+ *   <li>Spells still cast on R while carried (Evan, Dec 16); {@code B} fires the Exceed's tap effect and
+ *       {@code Shift+B} lands. Dodges, transformations and Unison Raids stay blocked in the air.</li>
  * </ul>
  */
 public final class Exceeds {

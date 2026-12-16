@@ -114,12 +114,13 @@ public class Step312cTests {
     }
 
     @GameTest(template = "empty", batch = "step312c", skyAccess = true, timeoutTicks = 120)
-    public static void castingBlockedWhileCarriedExceptExceedTap(GameTestHelper h) {
+    public static void spellsCastWhileCarriedAndTheTapIsOnB(GameTestHelper h) {
+        // Evan's pick (Dec 16): R still casts spells while carried; the Exceed's tap effect is on B (client sends
+        // "exceed_tap"), Shift+B ("travel") lands. Dodges stay blocked in the air.
         var p = mage(h, School.FIRE_DRAGON_SLAYER, new BlockPos(2, 3, 2), 20, TravelModes.UNLOCK_PRESTIGE, false);
         var mob = tank(h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(2, 3, 6)), 500f);
         mob.setNoGravity(true);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, mob.getEyePosition());
-        float hpMob = mob.getHealth();
         float hpCaster = p.getHealth();
 
         Casting.input(p, "travel");
@@ -128,22 +129,23 @@ public class Step312cTests {
         var ironFist = MagicKits.def("arcaneguilds:fire_dragons_iron_fist");
         long cdBefore = d.readyAt(ironFist);
 
-        // Normal spell & dodge are blocked while carried
         Casting.castPoolForTest(p, ironFist);
-        Casting.input(p, "dodge1");
-        h.assertTrue(cdBefore == d.readyAt(ironFist), "Normal spell blocked while carried");
+        h.runAfterDelay(ironFist.windupTicks() + 6, () -> {
+            h.assertTrue(d.readyAt(ironFist) != cdBefore, "A spell casts while carried");
+            h.assertTrue(Exceeds.isCarrying(p), "Casting doesn't drop you");
 
-        // R (start1) fires Exceed's tap (Max Speed), accelerating forward without casting slot 1 or hurting caster
-        Vec3 velBefore = p.getDeltaMovement();
-        Casting.input(p, "start1");
-        h.assertTrue(p.getDeltaMovement().horizontalDistanceSqr() > velBefore.horizontalDistanceSqr() + 0.05,
-                "Happy's Max Speed tap boosts flight forward");
-        h.assertTrue(cdBefore == d.readyAt(ironFist), "R triggered Exceed tap instead of Fire Dragon's Iron Fist");
-        h.assertTrue(Math.abs(mob.getHealth() - hpMob) < 1e-4f, "Blocked Fire Dragon's Iron Fist dealt no damage");
-        h.assertTrue(p.getHealth() >= hpCaster, "Caster unhurt by Exceed tap");
+            Vec3 velBefore = p.getDeltaMovement();
+            Casting.input(p, "exceed_tap");
+            h.assertTrue(p.getDeltaMovement().horizontalDistanceSqr() > velBefore.horizontalDistanceSqr() + 0.05,
+                    "Happy's Max Speed (B) boosts flight forward");
+            h.assertTrue(p.getHealth() >= hpCaster, "Caster unhurt by Exceed tap");
 
-        Casting.clear(p);
-        h.succeed();
+            Casting.input(p, "travel");
+            h.assertFalse(Exceeds.isCarrying(p), "Shift+B lands");
+
+            Casting.clear(p);
+            h.succeed();
+        });
     }
 
     @GameTest(template = "empty", batch = "step312c", skyAccess = true, timeoutTicks = 80)
