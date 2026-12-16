@@ -26,11 +26,9 @@ public final class ExceedShapes {
     private static final FxPose POSE = new FxPose();
     private static final Frame BASE = new Frame();
     private static final double[] P = new double[3], D = new double[3], RX = new double[3], UY = new double[3],
-            FZ = new double[3], TAIL_A = new double[3], TAIL_B = new double[3];
+            FZ = new double[3];
 
-    private static final FxMesh SLAB = Primitives.slab(1, 1, 1),
-            BALL = Primitives.sphere(1, 1),
-            SPIKE = Primitives.crystal(1, .48, 4);
+    private static final FxMesh SLAB = Primitives.slab(1, 1, 1);
 
     private static Material mat(String id, Tile tile, int lit, float outline) {
         return new Material("exceed_" + id, tile, lit, Materials.darken(lit, .58f), Materials.lighten(lit, .42f),
@@ -111,173 +109,184 @@ public final class ExceedShapes {
         return BASE.set(P[0], P[1], P[2], RX, UY, FZ);
     }
 
+    // ---- Evan (Dec 16): "more like Minecraft". Every part is a box in pixel units, like vanilla mob models
+    // (cat, parrot, allay): a big cube head, cube body, stubby limbs, a jointed tail and flat feather wings. ----
+
+    /** One model pixel before {@link #K}: a 16-pixel Exceed ends up about 0.68 blocks tall. */
+    private static final double PX = .0243;
+    private static final double[] AX = new double[3], AY = new double[3], AZ = new double[3], HINT = new double[3];
+
     private static void drawBody(FxCanvas out, Frame fr, String slug, Palette pal, boolean carry, boolean flying,
                                  double age, int light) {
-        double s = "pantherlily".equals(slug) ? 1.08 : 0.92;
-        double bodyH = .24 * s, bodyW = .15 * s, bodyD = .13 * s;
+        double s = "pantherlily".equals(slug) ? 1.1 : 1.0;
+        double px = PX * s;
+        int coat = pal.coat, belly = pal.belly;
 
-        // Torso + belly oval
-        part(out, fr, BALL, 0, bodyH * .52, 0, 0, 1, 0, bodyW, bodyH * .56, bodyD, FUR, pal.coat, light);
-        part(out, fr, BALL, 0, bodyH * .50, bodyD * .38, 0, 1, 0, bodyW * .66, bodyH * .44, bodyD * .68,
-                BELLY, pal.belly, light);
+        // Legs (2x3x2), body (5x5x4) with a belly patch.
+        double legSwing = carry ? .35 : 0;
+        for (int side = -1; side <= 1; side += 2) {
+            limb(out, fr, px, side * 1.25, 3, 0, side * .1, -1, carry ? -legSwing : 0, 2, 3, 2, FUR, coat, light);
+        }
+        box(out, fr, px, 0, 5.5, 0, 5, 5, 4, FUR, coat, light);
+        box(out, fr, px, 0, 5.2, 2.05, 3, 3.2, .2, BELLY, belly, light);
 
-        // Outfit / waistcoat / frog belly dots / scarf / vial
-        if (pal.waistcoat || pal.pack || pal.ribbon || pal.vial) {
-            part(out, fr, SLAB, 0, bodyH * .56, 0, 0, 0, 1, bodyW * 1.95, bodyH * .55, bodyD * 1.85,
-                    CLOTH, pal.outfit, light);
-            part(out, fr, SLAB, 0, bodyH * .56, bodyD * .90, 0, 0, 1, bodyW * .35, bodyH * .48, .03,
-                    CLOTH, pal.outfitTrim, light);
+        // Outfits: Happy's pack, vests, Carla's bow, Lily's neck cloth and shoulder plates, Nox's satchel.
+        if (pal.waistcoat || pal.ribbon) {
+            box(out, fr, px, 0, 6.2, 0, 5.4, 3.6, 4.4, CLOTH, pal.outfit, light);
+            box(out, fr, px, 0, 6.2, 2.25, 1, 3.6, .2, CLOTH, pal.outfitTrim, light);
         }
         if (pal.pack) {
-            part(out, fr, SLAB, 0, bodyH * .56, -bodyD * 1.05, 0, 0, -1, bodyW * 1.4, bodyH * .6, bodyD * .85,
-                    CLOTH, pal.outfit, light);
-        }
-        if (pal.ribbon) {
-            part(out, fr, SLAB, -.045, bodyH * .96, bodyD * .72, .4, 0, 1, .065, .045, .028, CLOTH, pal.outfitTrim, light);
-            part(out, fr, SLAB, .045, bodyH * .96, bodyD * .72, -.4, 0, 1, .065, .045, .028, CLOTH, pal.outfitTrim, light);
+            box(out, fr, px, 0, 6, -2.6, 4, 3.6, 1.4, CLOTH, pal.outfit, light);
+            box(out, fr, px, 0, 7.3, -2.6, 4.2, .8, 1.6, CLOTH, pal.outfitTrim, light);
         }
         if (pal.scar) {
-            // Pantherlily red neck cloth + iron shoulder guards
-            part(out, fr, SLAB, 0, bodyH * .95, 0, 0, 0, 1, bodyW * 2.0, .05, bodyD * 1.9, CLOTH, 0xB83038, light);
-            for (int side = -1; side <= 1; side += 2) {
-                part(out, fr, SLAB, side * bodyW * 1.15, bodyH * .88, 0, side * .3, .4, 0, .09, .06, .11,
-                        METAL, 0x7E8796, light);
-            }
-        }
-        if (pal.frogHood) {
-            // Frosch pink tummy dots
-            part(out, fr, BALL, -.04, bodyH * .60, bodyD * .86, 0, 0, 1, .028, .028, .02, BELLY, pal.outfitTrim, light);
-            part(out, fr, BALL, .04, bodyH * .44, bodyD * .86, 0, 0, 1, .028, .028, .02, BELLY, pal.outfitTrim, light);
+            box(out, fr, px, 0, 7.9, 0, 5.4, 1, 4.4, CLOTH, 0xB83038, light);
+            for (int side = -1; side <= 1; side += 2)
+                box(out, fr, px, side * 3.1, 7.6, 0, 1.8, 1.4, 3.2, METAL, 0x9098A8, light);
         }
         if (pal.vial) {
-            part(out, fr, SPIKE, -bodyW * 1.0, bodyH * .38, .02, -.2, -.9, .2, .038, .038, .11,
-                    CLOTH, pal.outfitTrim, light);
+            box(out, fr, px, 0, 8.1, 0, 5.6, 1.1, 4.6, CLOTH, pal.outfit, light);
+            box(out, fr, px, 2.9, 4.6, 1, 1.4, 2, 1.4, CLOTH, pal.outfitTrim, light);
         }
-
-        // Head
-        double headY = bodyH * 1.18, headR = .145 * s;
-        int headColor = pal.frogHood ? 0xFADEC8 : pal.coat;
-        part(out, fr, BALL, 0, headY, .01, 0, 1, 0, headR * 1.12, headR, headR * 1.05, FUR, headColor, light);
-        // Cute cat muzzle + eyes
-        part(out, fr, BALL, 0, headY - headR * .24, headR * .84, 0, 0, 1, headR * .52, headR * .34, headR * .34,
-                BELLY, pal.belly, light);
-        part(out, fr, BALL, 0, headY - headR * .14, headR * 1.12, 0, 0, 1, .022, .016, .016, CLOTH, pal.earInner, light);
-        for (int side = -1; side <= 1; side += 2) {
-            part(out, fr, BALL, side * headR * .44, headY + .01, headR * .90, 0, 0, 1, .026, .032, .018,
-                    CLOTH, pal.eye, light);
-        }
-        if (pal.scar) {
-            // Gold scar streak across left eye
-            part(out, fr, SLAB, headR * .44, headY + .02, headR * 1.0, .2, .9, 0, .02, .085, .015,
-                    CLOTH, pal.outfitTrim, light);
-        }
-
-        // Ears OR Frog Hood OR Bomber Goggles
         if (pal.frogHood) {
-            part(out, fr, BALL, 0, headY + .02, -.02, 0, 1, 0, headR * 1.24, headR * 1.12, headR * 1.12,
-                    CLOTH, pal.coat, light);
+            box(out, fr, px, -1, 6.2, 2.1, 1, 1, .2, BELLY, pal.outfitTrim, light);
+            box(out, fr, px, 1, 4.6, 2.1, 1, 1, .2, BELLY, pal.outfitTrim, light);
+        }
+
+        // Arms (1.5x4x1.5): reach forward over the Slayer's shoulders when carrying, hang when not.
+        double armSwing = Math.sin(age * .2) * .12;
+        for (int side = -1; side <= 1; side += 2) {
+            if (carry) limb(out, fr, px, side * 3.2, 7.6, .4, side * .05, .15, 1, 1.5, 4, 1.5, FUR, coat, light);
+            else limb(out, fr, px, side * 3.2, 7.8, 0, side * .15, -1, armSwing * side, 1.5, 4, 1.5, FUR, coat, light);
+        }
+
+        // Head (7x6x6), muzzle, nose, eyes.
+        int headColor = pal.frogHood ? 0xFADEC8 : coat;
+        double hy = 11;
+        box(out, fr, px, 0, hy, 0, 7, 6, 6, FUR, headColor, light);
+        box(out, fr, px, 0, hy - 1.6, 3.2, 3, 1.8, .9, BELLY, belly, light);
+        box(out, fr, px, 0, hy - .8, 3.7, 1, .7, .3, CLOTH, pal.earInner, light);
+        for (int side = -1; side <= 1; side += 2) {
+            box(out, fr, px, side * 1.8, hy + .5, 3.05, 1.2, 1.8, .2, CLOTH, pal.eye, light);
+            box(out, fr, px, side * 1.6, hy + 1, 3.12, .5, .5, .1, BELLY, 0xFFFFFF, light);
+        }
+        if (pal.scar) box(out, fr, px, 1.8, hy + .4, 3.2, .4, 2.8, .1, CLOTH, pal.outfitTrim, light);
+
+        if (pal.frogHood) {
+            // Frosch's frog suit: a hood box over the head with two frog eyes on top.
+            box(out, fr, px, 0, hy + .7, -.4, 7.8, 6.4, 6, CLOTH, pal.coat, light);
             for (int side = -1; side <= 1; side += 2) {
-                part(out, fr, BALL, side * headR * .65, headY + headR * 1.05, .04, 0, 1, 0, .052, .052, .052,
-                        BELLY, 0xFFFCE0, light);
-                part(out, fr, BALL, side * headR * .65, headY + headR * 1.07, .086, 0, 0, 1, .022, .024, .016,
-                        CLOTH, 0x1A2018, light);
+                box(out, fr, px, side * 2.2, hy + 4.4, 1, 2.2, 2, 2.2, BELLY, 0xFFFCE0, light);
+                box(out, fr, px, side * 2.2, hy + 4.4, 2.15, 1, 1, .1, CLOTH, 0x1A2018, light);
             }
         } else {
-            double earSkew = "volt".equals(slug) ? .48 : .28;
+            // Ears (2x2x1), Volt's are taller, with a lighter inside.
+            double earH = "volt".equals(slug) ? 3 : 2;
+            int earColor = "volt".equals(slug) ? 0xFFE65A : coat;
             for (int side = -1; side <= 1; side += 2) {
-                part(out, fr, SPIKE, side * headR * .62, headY + headR * .74, -.01, side * earSkew, 1.0, .05,
-                        .052 * s, .052 * s, .11 * s, FUR, "volt".equals(slug) ? 0xFFE65A : pal.coat, light);
-                part(out, fr, SPIKE, side * headR * .60, headY + headR * .74, .018, side * earSkew, 1.0, .08,
-                        .030 * s, .026 * s, .075 * s, BELLY, pal.earInner, light);
+                box(out, fr, px, side * 2.4, hy + 3 + earH / 2, 0, 2, earH, 1.2, FUR, earColor, light);
+                box(out, fr, px, side * 2.4, hy + 3 + earH / 2 - .2, .65, 1, earH - .8, .1, BELLY, pal.earInner, light);
             }
             if (pal.goggles) {
-                part(out, fr, SLAB, 0, headY + headR * .58, .03, 0, 0, 1, headR * 2.15, .04, headR * 1.9,
-                        CLOTH, pal.outfit, light);
+                box(out, fr, px, 0, hy + 2.2, 0, 7.4, 1, 6.4, CLOTH, pal.outfit, light);
                 for (int side = -1; side <= 1; side += 2) {
-                    part(out, fr, SLAB, side * headR * .48, headY + headR * .62, headR * .92, 0, 0, 1,
-                            .072, .052, .032, METAL, 0xC8A038, light);
-                    part(out, fr, SLAB, side * headR * .48, headY + headR * .62, headR * .97, 0, 0, 1,
-                            .054, .036, .018, CLOTH, pal.outfitTrim, light);
+                    box(out, fr, px, side * 1.7, hy + 2.3, 3.2, 2, 1.6, .6, METAL, 0xC8A038, light);
+                    box(out, fr, px, side * 1.7, hy + 2.3, 3.5, 1.3, 1, .1, CLOTH, pal.outfitTrim, light);
                 }
             }
-        }
-
-        // Forearms & Hind legs: reaching onto the Slayer's shoulders when carried, tucked cute when idle
-        for (int side = -1; side <= 1; side += 2) {
-            if (carry) {
-                part(out, fr, BALL, side * bodyW * .95, bodyH * .76, bodyD * 1.25, 0, -.3, 1,
-                        .046 * s, .042 * s, .11 * s, FUR, pal.coat, light);
-                part(out, fr, BALL, side * bodyW * .78, bodyH * .08, .02, 0, -1, .2,
-                        .044 * s, .078 * s, .046 * s, FUR, pal.coat, light);
-            } else {
-                part(out, fr, BALL, side * bodyW * .88, bodyH * .54, bodyD * .65, 0, -.6, .6,
-                        .040 * s, .040 * s, .08 * s, FUR, pal.coat, light);
-                part(out, fr, BALL, side * bodyW * .66, bodyH * .08, .02, 0, -1, .1,
-                        .042 * s, .068 * s, .046 * s, FUR, pal.coat, light);
+            if (pal.ribbon) {
+                box(out, fr, px, 2.6, hy + 2.8, .6, 1.6, 1.2, .6, CLOTH, pal.outfitTrim, light);
+                box(out, fr, px, 3.9, hy + 2.8, .6, 1.2, 1.4, .6, CLOTH, pal.outfitTrim, light);
             }
         }
 
-        // Tail (sways gently)
-        double wag = Math.sin(age * (carry ? .36 : .18)) * .08;
-        fr.at(0, bodyH * .24 * K, -bodyD * .88 * K, TAIL_A);
-        fr.at(wag * K, bodyH * ("volt".equals(slug) ? .48 : .40) * K, -bodyD * 2.15 * K, TAIL_B);
-        double[] diff = {TAIL_B[0] - TAIL_A[0], TAIL_B[1] - TAIL_A[1], TAIL_B[2] - TAIL_A[2]};
-        double tLen = Math.sqrt(diff[0] * diff[0] + diff[1] * diff[1] + diff[2] * diff[2]);
-        if (tLen > 1e-4) {
-            POSE.origin(TAIL_A[0], TAIL_A[1], TAIL_A[2]).aim(diff[0], diff[1], diff[2]).scale(.034 * s * K, .034 * s * K, tLen);
-            cel(out, Primitives.prism(5, .85), FUR, pal.coat, light);
-            part(out, fr, BALL, wag, bodyH * ("volt".equals(slug) ? .48 : .40), -bodyD * 2.18, 0, 0, -1,
-                    .042 * s, .042 * s, .052 * s, BELLY, pal.frogHood ? pal.outfitTrim : pal.belly, light);
+        // Tail: three 1x1 cubes curling up behind, the last one in the accent colour.
+        double wag = Math.sin(age * (carry ? .36 : .18)) * .6;
+        for (int i = 0; i < 3; i++) {
+            int c = i == 2 ? (pal.frogHood ? pal.outfitTrim : "volt".equals(slug) ? 0xFFE65A : belly) : coat;
+            box(out, fr, px, wag * i * .5, 4 + i * 1.3, -2.6 - i * 1.1, 1.1, 1.1, 1.6, FUR, c, light);
         }
 
-        // White feathered Aera wings on back! Large and flapping in flight; compact folded when idle
-        // Aera: big when carrying (they lift a whole mage), open and fluttering while hovering idle.
+        // Aera: flat white feather panels from the upper back. Wide and beating when carrying, open and fluttering
+        // while hovering, folded when walking.
         boolean open = carry || flying;
-        double beat = open ? Math.sin(age * (flying ? .54 : .26)) * (flying ? .52 : .24) : .08;
-        double span = carry ? .62 * s : flying ? .30 * s : .16 * s;
-        double sweep = open ? -.28 : -.72;
+        double beat = open ? Math.sin(age * (carry ? .5 : .3)) * (carry ? .45 : .3) : 0;
+        int panels = carry ? 3 : open ? 2 : 1;
+        double span = carry ? 16 : open ? 9 : 5;
         for (int side = -1; side <= 1; side += 2) {
-            int feathers = carry ? 4 : open ? 3 : 2;
-            for (int f = 0; f < feathers; f++) {
-                double frac = f / (double) Math.max(1, feathers - 1);
-                double wx = side * (.06 + frac * .04);
-                double wy = bodyH * (.76 - frac * .12);
-                double wz = -bodyD * .95;
-                double dx = side * (open ? (.78 - frac * .20) : (.36 - frac * .08));
-                double dy = open ? (beat + .36 - frac * .34) : (.20 - frac * .26);
-                double dz = sweep - frac * .18;
-                double len = span * (1.0 - frac * .22);
-                double thick = carry ? .11 * s : open ? .07 * s : .048 * s;
-                feather(out, fr, wx, wy, wz, dx, dy, dz, thick * 1.6, len, light);
+            for (int f = 0; f < panels; f++) {
+                double frac = panels == 1 ? 0 : f / (double) (panels - 1);
+                double dx = side * (open ? .9 - frac * .25 : .25);
+                double dy = open ? .45 + beat - frac * .55 : -.4;
+                double dz = open ? -.35 - frac * .15 : -1;
+                double len = span * (1 - frac * .25);
+                double width = (carry ? 4 : 3) - frac;
+                feather(out, fr, px, side * 1.2, 8 - frac, -2.3, dx, dy, dz, width, len,
+                        f == 0 ? 0xFFFFFF : 0xEDE7DE, light);
             }
         }
     }
 
-    /**
-     * One Aera feather: a flat slab from its root along {@code (dx, dy, dz)}, drawn like the bird-wing feathers in
-     * {@link Step218Shapes}. (The first cut posed a Y-long petal along Z, which squashed every feather into a sliver,
-     * so carried Slayers showed no wings.)
-     */
-    private static void feather(FxTarget out, Frame fr, double x, double y, double z, double dx, double dy,
-                                double dz, double width, double len, int light) {
-        fr.at(x * K, y * K, z * K, P);
-        fr.dir(dx, dy, dz, D);
-        double l = Math.sqrt(D[0] * D[0] + D[1] * D[1] + D[2] * D[2]);
-        if (l < 1e-6) return;
-        double half = len * K / 2;
-        for (int k = 0; k < 3; k++) D[k] /= l;
-        POSE.origin(P[0] + D[0] * half, P[1] + D[1] * half, P[2] + D[2] * half)
-                .aim(D[0], D[1], D[2]).scale(width * K, .028 * K, len * K);
-        cel(out, SLAB, FEATHER, 0xFFFDF8, light);
+    /** A box centred at pixel {@code (x, y, z)} on the body, square to the Exceed's frame. */
+    private static void box(FxTarget out, Frame fr, double px, double x, double y, double z,
+                            double w, double h, double d, Material mat, int lit, int light) {
+        fr.at(x * px * K, y * px * K, z * px * K, P);
+        orient(fr.f, fr.u);
+        POSE.origin(P[0], P[1], P[2]).axes(AX, AY, AZ).scale(w * px * K, h * px * K, d * px * K);
+        cel(out, SLAB, mat, lit, light);
     }
 
-    private static void part(FxTarget out, Frame fr, FxMesh mesh, double x, double y, double z,
-                             double dx, double dy, double dz, double w, double h, double d,
+    /** A limb hanging from the joint at pixel {@code (x, y, z)} along {@code (dx, dy, dz)} in the body frame. */
+    private static void limb(FxTarget out, Frame fr, double px, double x, double y, double z,
+                             double dx, double dy, double dz, double w, double len, double d,
                              Material mat, int lit, int light) {
-        fr.at(x * K, y * K, z * K, P);
         fr.dir(dx, dy, dz, D);
-        POSE.origin(P[0], P[1], P[2]).aim(D[0], D[1], D[2]).scale(w * K, h * K, d * K);
-        cel(out, mesh, mat, lit, light);
+        normalise(D);
+        fr.at(x * px * K, y * px * K, z * px * K, P);
+        double half = len * px * K / 2;
+        // Long axis = local Y: aim Y along the limb, keep Z as close to the body's forward as possible.
+        orient(fr.f, D);
+        POSE.origin(P[0] + D[0] * half, P[1] + D[1] * half, P[2] + D[2] * half).axes(AX, AY, AZ)
+                .scale(w * px * K, len * px * K, d * px * K);
+        cel(out, SLAB, mat, lit, light);
+    }
+
+    /** One flat Aera feather panel: long along its direction, thin across the wing's plane. */
+    private static void feather(FxTarget out, Frame fr, double px, double x, double y, double z, double dx,
+                                double dy, double dz, double width, double len, int lit, int light) {
+        fr.dir(dx, dy, dz, D);
+        normalise(D);
+        fr.at(x * px * K, y * px * K, z * px * K, P);
+        double half = len * px * K / 2;
+        // Width runs across the wing (local X), thin axis faces the body's forward so the panel reads as a flat
+        // wing from behind and in front.
+        orient(fr.f, D);
+        POSE.origin(P[0] + D[0] * half, P[1] + D[1] * half, P[2] + D[2] * half).axes(AX, AY, AZ)
+                .scale(width * px * K, len * px * K, .5 * px * K);
+        cel(out, SLAB, FEATHER, lit, light);
+    }
+
+    /** Right-handed axes: local Y along {@code up}, local Z as near {@code forward} as possible, X = Y x Z. */
+    private static void orient(double[] forward, double[] up) {
+        System.arraycopy(up, 0, AY, 0, 3);
+        normalise(AY);
+        double dot = forward[0] * AY[0] + forward[1] * AY[1] + forward[2] * AY[2];
+        for (int k = 0; k < 3; k++) HINT[k] = forward[k] - AY[k] * dot;
+        if (HINT[0] * HINT[0] + HINT[1] * HINT[1] + HINT[2] * HINT[2] < 1e-8) {
+            // Limb parallel to forward: fall back to the body's up so the basis stays defined.
+            for (int k = 0; k < 3; k++) HINT[k] = -AY[(k + 1) % 3];
+        }
+        normalise(HINT);
+        System.arraycopy(HINT, 0, AZ, 0, 3);
+        AX[0] = AY[1] * AZ[2] - AY[2] * AZ[1];
+        AX[1] = AY[2] * AZ[0] - AY[0] * AZ[2];
+        AX[2] = AY[0] * AZ[1] - AY[1] * AZ[0];
+    }
+
+    private static void normalise(double[] v) {
+        double l = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+        if (l < 1e-9) { v[0] = 0; v[1] = 1; v[2] = 0; return; }
+        v[0] /= l; v[1] /= l; v[2] /= l;
     }
 
     private static void cel(FxTarget out, FxMesh mesh, Material mat, int lit, int light) {
