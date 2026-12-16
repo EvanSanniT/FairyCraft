@@ -124,7 +124,10 @@ public final class ClientEvents {
                 ? "weapon_ammo" : "item", "");
         while (UNISON.consumeClick()) if (mc.screen == null) ClientPayloads.intent("unison", "");
         while (POWER_UP.consumeClick()) if (mc.screen == null) ClientPayloads.intent("powerup_toggle", "");
-        while (TRAVEL.consumeClick()) if (mc.screen == null) ClientPayloads.intent("travel", "");
+        // Evan's pick (Dec 16): while an Exceed carries you, B fires its tap effect and Shift+B lands.
+        while (TRAVEL.consumeClick()) if (mc.screen == null && mc.player != null)
+            ClientPayloads.intent(ClientPayloads.state.getBoolean("exceed_carrying") && !mc.player.isShiftKeyDown()
+                    ? "exceed_tap" : "travel", "");
         while (DODGE.consumeClick()) {
             if (mc.screen == null && mc.player != null) {
                 String dir = mc.player.input.forwardImpulse < -0.1f ? "back"
@@ -309,18 +312,18 @@ public final class ClientEvents {
                         || (LedgerEffects.hasForm(mc.player.getId(), reqForm) && !s.getBoolean("spent"));
                 boolean persistentForm = KnownBehaviors.FORM.equals(slots[i].behavior().type())
                         && slots[i].behavior().flag("persist", true);
-                usable[i] = !exceedCarrying
-                        && s.getFloat("mana") >= costs[i]
+                usable[i] = s.getFloat("mana") >= costs[i]
                         && formOk
                         && (!persistentForm || !LedgerEffects.hasForm(mc.player.getId(), slots[i].id()));
-                if (!exceedCarrying && i == selected)
+                if (i == selected)
                     line.append(net.minecraft.network.chat.Component.translatableWithFallback(
                             slots[i].translationKey(), slots[i].title()).getString())
                             .append(" [").append(glyph(CAST)).append("]");
             }
             if (exceedCarrying) {
                 String tap = s.getString("exceed_tap");
-                line.append(tap.isEmpty() ? "Exceed Tap" : tap).append(" [").append(glyph(CAST)).append("]");
+                actionHints.append(glyph(TRAVEL)).append(" ").append(tap.isEmpty() ? "Exceed Tap" : tap)
+                        .append(" · ⇧").append(glyph(TRAVEL)).append(" land");
             }
             if (!exceedCarrying && line.length() > 0 && slotCount() > 1) actionHints.append("⇧Scroll");
             // Step 2.14 (Evan's pick 4): with items on the shelf, say which key draws them.
@@ -328,7 +331,7 @@ public final class ClientEvents {
                 actionHints.append(actionHints.length() > 0 ? " · " : "").append(glyph(ITEM)).append(" items");
             // Step 2.18: the movement form, named by what it does (on its own key since Dec 11).
             String travelTitle = s.getString("travel_title");
-            if (line.length() > 0 && !travelTitle.isEmpty() && s.getString("in_form").isEmpty())
+            if (!exceedCarrying && line.length() > 0 && !travelTitle.isEmpty() && s.getString("in_form").isEmpty())
                 actionHints.append(actionHints.length() > 0 ? " · " : "").append(glyph(TRAVEL)).append(" ")
                         .append(travelVerb(travelTitle, !s.getString("travel").isEmpty()));
             if (line.length() > 0) action = line.toString();

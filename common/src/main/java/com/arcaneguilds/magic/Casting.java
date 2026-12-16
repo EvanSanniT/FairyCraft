@@ -955,10 +955,6 @@ public final class Casting {
             return;
         }
         if (!action.startsWith("start") || hold != null || !d.hasChosen()) return;
-        if (Exceeds.isCarrying(p)) {
-            Exceeds.tap(p, d);
-            return;
-        }
         // start1..start4 (step 2.6 loadout); anything else casts slot 1 as before.
         int slot = action.length() == 6 && action.charAt(5) >= '1' && action.charAt(5) <= '4' ? action.charAt(5) - '0' : 1;
         if (!ServerSettings.schoolEnabled(d.school)) {
@@ -1104,10 +1100,9 @@ public final class Casting {
 
     private static void startCast(ServerPlayer p, MagicData d, MoveDef m) {
         if (stunned(p)) return;
-        if (Exceeds.isCarrying(p)) {
-            hint(p, "You can't cast while carried.");
-            return;
-        }
+        // Evan's pick (Dec 16): R stays the cast key while an Exceed carries you, like Natsu fighting from Happy's
+        // grip. The Exceed's own tap effect moved to B (Shift+B lands). Dodges, transformations and raids stay
+        // blocked in the air.
         // Evan's pick 1 (Dec 13): a power-up's first second is its eruption; spells wait for it.
         if (PowerUps.transforming(p)) return;
         // Evan (Dec 11): casting a spell takes you out of your movement form. Giant stays up: it is Titan's

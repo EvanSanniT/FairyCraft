@@ -349,7 +349,7 @@ jobs:
             echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
           done
       - name: Exceed companion screenshots
-        if: ${{ matrix.loader == 'neoforge' && (github.ref_name == 'magic/step-3.12c-exceeds' || github.head_ref == 'magic/step-3.12c-exceeds') }}
+        if: ${{ matrix.loader == 'neoforge' && (github.ref_name == 'magic/step-3.12c-exceeds' || github.head_ref == 'magic/step-3.12c-exceeds' || github.ref_name == 'magic/step-3.12c-polish' || github.head_ref == 'magic/step-3.12c-polish') }}
         run: |
           cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
           for f in exceeds-idle/*-day-circle.png exceeds-idle-back/*-day-circle.png exceeds-flight/*-day-circle.png exceeds-flight-back/*-day-circle.png; do
