@@ -89,8 +89,11 @@ public final class SpiritWorld {
         if (server.getTickCount() % 10 != 0) return;
         ServerLevel level = server.getLevel(LEVEL);
         if (level == null) return;
-        for (ServerPlayer p : java.util.List.copyOf(level.players()))
-            if (p.getY() < SpiritRules.RESCUE_Y && !p.isSpectator() && !p.isCreative()) rescue(p);
+        for (ServerPlayer p : java.util.List.copyOf(level.players())) {
+            if (p.isSpectator()) continue;
+            if (p.getY() < SpiritRules.RESCUE_Y && !p.isCreative()) rescue(p);
+            SpiritTraining.tick(p, 10);
+        }
     }
 
     static void rescue(ServerPlayer p) {
@@ -264,8 +267,10 @@ public final class SpiritWorld {
 
     private static int status(CommandContext<CommandSourceStack> c) {
         var data = Data.get(c.getSource().getServer());
+        String training = c.getSource().getPlayer() == null ? "" : " " + SpiritTraining.status(c.getSource().getPlayer());
         c.getSource().sendSuccess(() -> Component.literal("The Spirit World is " + (data.open ? "open" : "closed")
-                + ". Celestial Spirit mages can go in with /spiritworld enter, and /spiritworld leave brings you home."), false);
+                + ". Celestial Spirit mages can go in with /spiritworld enter, and /spiritworld leave brings you home."
+                + training), false);
         return 1;
     }
 

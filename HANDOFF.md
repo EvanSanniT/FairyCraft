@@ -27,14 +27,19 @@
   - `/spiritworld rebuild` re-places them.
   - The old disc is only a fallback if the templates are missing.
   - `tools/art/spirit/build_preview.py` (now with `--cut Y` for cutaways) draws the previews in `docs/spirit-world/img/`.
+- **S1.3 training stay (done, local):**
+  - `SpiritRules` (week, stay ticks, due, XP and progress text) and `world/spirit/SpiritTraining`.
+  - Time inside adds up per player per real week. Once it reaches one Spirit Day, the mage gets 1.5 levels' worth of XP through `Progression.addXp`, once a week.
+  - The progress line shows once a minute.
+  - Saved in the player's extra data (`spirit_week`, `spirit_ticks`, `spirit_claimed`).
 - **Tests (2026-12-16):**
   - `./gradlew build`: passes on both loaders, with all JUnit tests (new `SpiritRulesTest`, 4 tests).
+  - S1.3: `SpiritRulesTest` (now 6) passes; GameTest `aSpiritDayPaysTrainingOncePerWeek` passes; all 339 GameTests pass.
   - S1.2: JUnit `SpiritLayoutTest` (2) passes; GameTest `plazaAndHallArePlaced` passes; all 338 GameTests pass.
   - S1.1: `:neoforge:runGameTestServer`: all 337 passed (new `SpiritWorldTests`, 5 tests: visit and return, non-Celestial refused but staff can send, closed gates, falling players caught, builds protected).
   - Not done yet: a client run to look at it.
 - **Next:**
   1. S1.2b: a starfield sky renderer.
-  2. S1.3: the weekly training stay and its XP.
   3. T1.1: the Tartaros dimension.
 - **Decisions and open questions:** see the two PLAN files. In S1.1 only Celestial Spirit mages and staff can enter, pending the entry decision.
 - **How to run:**

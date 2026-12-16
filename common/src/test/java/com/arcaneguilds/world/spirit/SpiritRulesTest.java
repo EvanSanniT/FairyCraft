@@ -35,4 +35,25 @@ class SpiritRulesTest {
         assertFalse(SpiritRules.blocksDamage(true, true), "the kill command still works");
         assertFalse(SpiritRules.blocksDamage(false, false));
     }
+
+    @Test
+    void weeksStartOnMonday() {
+        long mon = java.time.LocalDate.of(2026, 12, 14).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli();
+        long sunLate = mon + 7 * 86_400_000L - 1;
+        assertEquals(SpiritRules.week(mon), SpiritRules.week(sunLate));
+        assertEquals(SpiritRules.week(mon) - 1, SpiritRules.week(mon - 1), "Sunday night belongs to the week before");
+    }
+
+    @Test
+    void trainingStay() {
+        assertEquals(500, SpiritRules.stayTicks(7, 300, 7, 200));
+        assertEquals(200, SpiritRules.stayTicks(6, 300, 7, 200), "a new week starts from zero");
+        assertFalse(SpiritRules.stayDue(SpiritRules.SPIRIT_DAY_TICKS - 1, -1, 7));
+        assertTrue(SpiritRules.stayDue(SpiritRules.SPIRIT_DAY_TICKS, -1, 7));
+        assertFalse(SpiritRules.stayDue(SpiritRules.SPIRIT_DAY_TICKS * 3, 7, 7), "once a week");
+        assertEquals(150, SpiritRules.stayXp(100));
+        assertEquals(0, SpiritRules.stayXp(0), "nothing at max level");
+        assertEquals("Spirit Day: 7 of 20 minutes of training", SpiritRules.stayProgress(7 * 1200 + 5));
+        assertEquals("Spirit Day: 20 of 20 minutes of training", SpiritRules.stayProgress(99_999));
+    }
 }

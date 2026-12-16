@@ -40,6 +40,41 @@ public final class SpiritRules {
         return inSpiritWorld && !killCommand;
     }
 
+    // ---- S1.3: the training stay ----
+
+    /** The training bundle is worth this many levels of XP at the mage's current level (Claude's number). */
+    public static final double STAY_LEVELS = 1.5;
+
+    /** The real week (Monday to Sunday, UTC) a moment falls in, counted from the epoch. */
+    public static long week(long epochMillis) {
+        long day = Math.floorDiv(epochMillis, 86_400_000L);
+        return Math.floorDiv(day + 3, 7); // epoch day 0 was a Thursday
+    }
+
+    /**
+     * Training ticks after adding {@code add} more this week: a new week starts again from zero.
+     * {@code savedWeek} is the week the saved ticks belong to.
+     */
+    public static long stayTicks(long savedWeek, long savedTicks, long nowWeek, long add) {
+        return (savedWeek == nowWeek ? savedTicks : 0) + Math.max(0, add);
+    }
+
+    /** Whether the week's training is complete and not yet paid. */
+    public static boolean stayDue(long ticks, long claimedWeek, long nowWeek) {
+        return ticks >= SPIRIT_DAY_TICKS && claimedWeek != nowWeek;
+    }
+
+    /** XP for a completed stay, given the XP between the mage's level and the next one. */
+    public static long stayXp(long xpToNextLevel) {
+        return xpToNextLevel <= 0 ? 0 : (long) Math.ceil(xpToNextLevel * STAY_LEVELS);
+    }
+
+    /** The progress line: whole minutes of the 20 done. */
+    public static String stayProgress(long ticks) {
+        long done = Math.min(SPIRIT_DAY_TICKS, Math.max(0, ticks)) / 1200, of = SPIRIT_DAY_TICKS / 1200;
+        return "Spirit Day: " + done + " of " + of + " minutes of training";
+    }
+
     /** Human-world days that "passed" during a stay of this many ticks (whole days, rounded down). */
     public static long outsideDays(long ticksInside) {
         if (ticksInside <= 0) return 0;

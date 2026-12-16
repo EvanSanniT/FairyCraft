@@ -120,4 +120,28 @@ public class SpiritWorldTests {
         SpiritWorld.leave(p);
         h.succeed();
     }
+
+    @GameTest(template = "empty", batch = "spirit_world", timeoutTicks = 200)
+    public static void aSpiritDayPaysTrainingOncePerWeek(GameTestHelper h) {
+        var p = celestial(h);
+        com.arcaneguilds.magic.progress.Progression.setLevel(p, 5);
+        var extra = PlayerStore.INSTANCE.extra(p);
+        long week = SpiritRules.week(com.arcaneguilds.world.spirit.SpiritTraining.clock.getAsLong());
+        extra.putLong("arcaneguilds.spirit_week", week);
+        extra.putLong("arcaneguilds.spirit_ticks", SpiritRules.SPIRIT_DAY_TICKS - 15);
+        extra.remove("arcaneguilds.spirit_claimed");
+        long xp0 = PlayerStore.INSTANCE.magic(p).xp();
+        SpiritWorld.enter(p);
+        h.runAfterDelay(30, () -> {
+            long xp1 = PlayerStore.INSTANCE.magic(p).xp();
+            h.assertTrue(xp1 > xp0, "a finished Spirit Day pays training XP (" + xp0 + " -> " + xp1 + ")");
+            h.assertTrue(extra.getLong("arcaneguilds.spirit_claimed") == week, "and marks this week as done");
+            extra.putLong("arcaneguilds.spirit_ticks", SpiritRules.SPIRIT_DAY_TICKS * 2);
+            h.runAfterDelay(30, () -> {
+                h.assertTrue(PlayerStore.INSTANCE.magic(p).xp() == xp1, "only once a week");
+                SpiritWorld.leave(p);
+                h.succeed();
+            });
+        });
+    }
 }
