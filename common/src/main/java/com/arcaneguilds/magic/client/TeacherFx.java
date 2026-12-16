@@ -122,7 +122,7 @@ public final class TeacherFx {
                         net.minecraft.core.BlockPos.containing(at.add(0, 1, 0)))));
                 FEET = at.subtract(camera);
                 YAW = Mth.rotLerp(partial, h.yHeadRotO, h.yHeadRot);      // it turns to face whoever it watches
-                host(canvas, now + h.getId() * 13, h.sign());
+                HostFx.draw(canvas, FEET, YAW, now + h.getId() * 13, h.sign());
                 continue;
             }
             if (e instanceof com.arcaneguilds.world.tartaros.GateDemon d && !d.isInvisible() && d.isAlive()) {
@@ -439,68 +439,6 @@ public final class TeacherFx {
             MeshFx.body(BALL, POSE, mat("god_black"), c.light(), c.solid());
             POSE.scale(.2 * S);
             MeshFx.glow(BALL, POSE, Materials.argb(.45f, el), c.glow());
-        }
-    }
-
-    // ---- Zodiac hosts (step S1.4): a tall robed figure of starlight in its sign's colour ----
-
-    private static final Material[] HOST_ROBES = new Material[com.arcaneguilds.world.spirit.ZodiacHost.ROLES];
-
-    private static Material hostRobe(int sign) {
-        if (HOST_ROBES[sign] == null) {
-            int c = com.arcaneguilds.world.spirit.ZodiacHost.colour(sign);
-            int robe = Materials.darken(c, .55f);
-            HOST_ROBES[sign] = new Material("zodiac_robe_" + sign, Materials.Tile.CARD, robe, Materials.darken(robe, .55f),
-                    0xFFFFFF, 1f, .03f);
-        }
-        return HOST_ROBES[sign];
-    }
-
-    private static void host(FxCanvas c, double age, int sign) {
-        S = 1.15;
-        frame(FEET, YAW, S);
-        int col = com.arcaneguilds.world.spirit.ZodiacHost.colour(sign);
-        Material robe = hostRobe(sign), gold = Materials.CELESTIAL;
-        double hover = .1 + .06 * Math.sin(age * .05);
-        // the robe, a pale mantle over the shoulders, a deep hood with a face of starlight
-        FR.at(0, .05 + hover, 0, A);
-        FR.dir(0, 1, 0, D);
-        POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).scale(.55 * S, .55 * S, 1.95 * S);
-        MeshFx.body(ROBE, POSE, robe, c.light(), c.solid());
-        MeshFx.outline(ROBE, POSE, MeshFx.outlineWidth(robe.outline(), POSE), Materials.INK, c.ink());
-        blob(c, robe(), 0, 1.85 + hover, 0, .5, .24, .36, 0, 0, 1);
-        blob(c, robe, 0, 2.2 + hover, -.03, .24, .27, .24, 0, 0, 1);
-        FR.at(0, 2.18 + hover, .16, A);
-        POSE.origin(A[0], A[1], A[2]).scale(.15 * S);
-        MeshFx.glow(BALL, POSE, Materials.argb(.95f, 0xFFF6DA), c.glow());
-        for (int side = -1; side <= 1; side += 2) {
-            cap(c, robe, side * .42, 1.82 + hover, 0, side * .5, 1.2 + hover, .25, .13);
-            FR.at(side * .5, 1.12 + hover, .28, A);
-            POSE.origin(A[0], A[1], A[2]).scale(.07 * S);
-            MeshFx.glow(BALL, POSE, Materials.argb(.9f, col), c.glow());
-        }
-        // a gold sash and hem
-        FR.at(0, 1.25 + hover, 0, A);
-        Impacts.ring(A[0], A[1], A[2], .42 * S, .05 * S, gold.lit(), .9f, c.glow());
-        FR.at(0, .12 + hover, 0, A);
-        Impacts.ring(A[0], A[1], A[2], .62 * S, .07 * S, col, .8f, c.glow());
-        // a halo of twelve beads behind the head, its own sign's bead the brightest
-        FR.at(0, 2.3 + hover, -.3, A);
-        FR.dir(0, 0, 1, D);
-        POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).scale(.62 * S).roll(age * .01);
-        MeshFx.glow(RING, POSE, Materials.argb(.9f, gold.lit()), c.glow());
-        for (int k = 0; k < 12; k++) {
-            double a = k * Math.PI / 6 + age * .01;
-            FR.at(Math.cos(a) * .62, 2.3 + hover + Math.sin(a) * .62, -.3, A);
-            POSE.origin(A[0], A[1], A[2]).scale((k == sign ? .085 : .045) * S);
-            MeshFx.glow(BALL, POSE, Materials.argb(k == sign ? 1f : .7f, k == sign ? col : 0xFFE6B0), c.glow());
-        }
-        // stars circling slowly at the feet
-        for (int k = 0; k < 5; k++) {
-            double a = age * .03 + k * Math.PI * 2 / 5, r = .95;
-            FR.at(Math.cos(a) * r, .35 + hover + .25 * Math.sin(age * .07 + k), Math.sin(a) * r, A);
-            POSE.origin(A[0], A[1], A[2]).scale(.06 * S);
-            MeshFx.glow(BALL, POSE, Materials.argb(.85f, k % 2 == 0 ? col : 0xFFF2C8), c.glow());
         }
     }
 

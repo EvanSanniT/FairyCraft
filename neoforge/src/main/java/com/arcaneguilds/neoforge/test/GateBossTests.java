@@ -182,4 +182,35 @@ public class GateBossTests {
             done(h, p);
         });
     }
+
+    @GameTest(template = "empty", batch = "gate_bosses_6", timeoutTicks = 500)
+    public static void theLastFourGatesHaveKeepers(GameTestHelper h) {
+        clear(h);
+        var p = veteran(h, School.SWORD_MAGIC);
+        var level = p.serverLevel();
+        int[] kinds = {GateBossRules.FROST, GateBossRules.THORN, GateBossRules.PLAGUE, GateBossRules.NECRO};
+        for (int k : kinds) {
+            var centre = GateBosses.centre(p.server, k);
+            h.assertTrue(centre != null, "gate " + GateBossRules.gate(k) + " is in the layout");
+            h.assertFalse(level.getBlockState(centre.below()).isAir(), "its dais is built");
+            h.assertTrue(level.getBlockState(centre).isAir() && level.getBlockState(centre.above()).isAir(),
+                    "room to stand on the dais of gate " + GateBossRules.gate(k));
+        }
+        var necro = GateBosses.centre(p.server, GateBossRules.NECRO);
+        standIn(p, necro, 3, 3);
+        h.runAfterDelay(SETTLE, () -> {
+            var d = GateBosses.active(GateBossRules.NECRO);
+            h.assertTrue(d != null, "the Necromancer Demon rises in the middle chamber");
+            h.assertTrue(d.getCustomName().getString().equals("Necromancer Demon"), "titled, not named");
+            p.setHealth(p.getMaxHealth());
+            p.invulnerableTime = 0;
+            int ticks = d.castNow(0);                        // grasping dead: circles under the player
+            h.assertTrue(d.inMarks(p.getX(), p.getZ()), "marked under the player");
+            h.runAfterDelay(ticks + 3, () -> {
+                h.assertTrue(p.getHealth() < p.getMaxHealth(), "its Curse lands");
+                h.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.WITHER), "and the grave clings (wither)");
+                done(h, p);
+            });
+        });
+    }
 }

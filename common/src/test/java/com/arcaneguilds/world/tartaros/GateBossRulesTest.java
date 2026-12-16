@@ -99,4 +99,25 @@ class GateBossRulesTest {
         assertEquals(l.spot("floor_5").getY(), crown.getY(), "the King's arena is the roof");
         assertTrue(crown.getY() > l.spot("keeper_0").getY() + 20);
     }
+
+    @Test
+    void nineGatesAndTheirKeepers() {
+        for (int g = 1; g <= GateBossRules.GATES; g++) {
+            int k = GateBossRules.keeperOf(g);
+            assertNotEquals(GateBossRules.KING, k, "no gate is the King's");
+            assertEquals(g, GateBossRules.gate(k));
+            assertEquals("keeper_" + (g - 1), GateBossRules.spot(k));
+        }
+        assertEquals("crown", GateBossRules.spot(GateBossRules.KING));
+        assertEquals(GateBossRules.FROST, GateBossRules.keeperOf(6));
+        assertEquals(GateBossRules.NECRO, GateBossRules.keeperOf(9));
+        assertEquals("Necromancer Demon", GateBossRules.title(GateBossRules.NECRO));
+        assertTrue(GateBossRules.kingAwaits(0b11111), "the King still asks for the first five seals only");
+        int nine = 0;
+        for (int g = 1; g <= 9; g++) nine |= 1 << GateBossRules.keeperOf(g);
+        assertFalse(GateBossRules.hasSeal(nine, GateBossRules.KING));
+        String line = GateBossRules.sealsLine(nine);
+        assertTrue(line.indexOf("Frost Demon") > line.indexOf("Many-Armed Demon") && line.endsWith("□ Underworld King"),
+                "seals listed in gate order, the King last: " + line);
+    }
 }

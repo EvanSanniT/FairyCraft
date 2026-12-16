@@ -19,7 +19,9 @@ public final class Materials {
         /** Step 3.2 dragon skins. */
         SCALES, MEMBRANE, FEATHERS, PLATES, BELLY,
         /** Tartaros T1.4 gate demon skins (tools/art/tartaros/make_demon_skins.py). */
-        HIDE, CHITIN, EMBER, STORMHIDE, BONE, SHROUD, SINEW, FILIGREE;
+        HIDE, CHITIN, EMBER, STORMHIDE, BONE, SHROUD, SINEW, FILIGREE,
+        /** Spirit World host cloth and skin (tools/art/spirit/make_host_skins.py). The sheet is now full. */
+        BROCADE, SILK, FLEECE, PORCELAIN;
 
         public static final int COLUMNS = 8, ROWS = 4, SIZE = 16;
         // Half a texel inside the tile so nearest sampling never bleeds into the neighbour.

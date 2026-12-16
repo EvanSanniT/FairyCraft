@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "floors": [
     "The Gate Hall",
     "The Rebirth Hall",
@@ -104,6 +104,26 @@
         ],
         "keeper_4": [
           17,
+          120,
+          -69
+        ],
+        "keeper_5": [
+          -17,
+          120,
+          -52
+        ],
+        "keeper_6": [
+          0,
+          120,
+          -52
+        ],
+        "keeper_7": [
+          17,
+          120,
+          -52
+        ],
+        "keeper_8": [
+          0,
           120,
           -69
         ],

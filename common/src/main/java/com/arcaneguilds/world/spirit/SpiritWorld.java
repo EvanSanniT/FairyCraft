@@ -296,6 +296,7 @@ public final class SpiritWorld {
                 }))
                 .then(ZodiacIsles.isleCommand())
                 .then(ZodiacIsles.marksCommand())
+                .then(ZodiacIsles.hostsCommand())
                 .then(ZodiacIsles.trialCommand()));
     }
 

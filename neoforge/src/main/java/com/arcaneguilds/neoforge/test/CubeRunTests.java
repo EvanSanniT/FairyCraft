@@ -91,4 +91,22 @@ public class CubeRunTests {
             h.succeed();
         });
     }
+
+    @GameTest(template = "empty", batch = "cube_runs_3", timeoutTicks = 200)
+    public static void aPlayerWhoseRunIsGoneWakesInTheSharedCube(GameTestHelper h) {
+        clear(h);
+        var a = veteran(h, .5);
+        var b = veteran(h, 30);
+        int k = CubeRuns.start(a);
+        h.assertTrue(k >= 1, "the run starts");
+        CubeRuns.joined(a);
+        h.assertTrue(Tartaros.instanceOf(a) == k, "a member logging in stays in their own run");
+        // b turns up in that copy without being on the run (as after a restart that forgot it)
+        Tartaros.enter(b, k);
+        CubeRuns.joined(b);
+        h.assertTrue(Tartaros.contains(b) && Tartaros.instanceOf(b) == 0, "a stranger in a party's copy is moved to the shared Cube");
+        h.assertTrue(b.position().distanceTo(Tartaros.arrival(0).getBottomCenter()) < 1.5, "onto its ledge");
+        clear(h);
+        h.succeed();
+    }
 }

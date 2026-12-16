@@ -91,6 +91,18 @@ final class DemonFx {
                     m("soul_shroud", Tile.SHROUD, 0x1E2C2E, .5f, .02f), 1.5);
             case GateBossRules.ARMS -> new Look(m("arms_skin", Tile.HIDE, 0x5C5C6E, .45f, .02f),
                     m("arms_plate", Tile.CHITIN, 0x7A7A8E, .5f, .02f), horn, bone, null, 1.55);
+            case GateBossRules.FROST -> new Look(m("frost_skin", Tile.ICE, 0x7FA8D0, .5f, .02f),
+                    m("frost_plate", Tile.CHITIN, 0xD8EEFF, .6f, .02f), m("frost_horn", Tile.ICE, 0xBFE8FF, .55f, .02f),
+                    bone, null, 1.5);
+            case GateBossRules.THORN -> new Look(m("thorn_skin", Tile.HIDE, 0x5A2630, .45f, .02f),
+                    m("thorn_plate", Tile.CHITIN, 0x341418, .5f, .02f), m("thorn_horn", Tile.CHITIN, 0x24100F, .45f, .02f),
+                    bone, m("thorn_vine", Tile.SHROUD, 0x3E6A2C, .5f, .015f), 1.5);
+            case GateBossRules.PLAGUE -> new Look(m("plague_skin", Tile.SINEW, 0x667E3C, .45f, .02f),
+                    m("plague_plate", Tile.CHITIN, 0x3A4626, .5f, .02f), m("plague_horn", Tile.BONE, 0xC9C39A, .5f, .02f),
+                    bone, m("plague_rags", Tile.SHROUD, 0x4A5230, .5f, .02f), 1.45);
+            case GateBossRules.NECRO -> new Look(m("necro_skin", Tile.BONE, 0xD6CCB2, .55f, .02f),
+                    m("necro_plate", Tile.CHITIN, 0x2C2444, .5f, .02f), m("necro_horn", Tile.CHITIN, 0x1A1426, .45f, .02f),
+                    bone, m("necro_robe", Tile.SHROUD, 0x2A2240, .5f, .02f), 1.6);
             default -> new Look(m("king_skin", Tile.HIDE, 0x6A1A26, .4f, .02f),
                     m("king_plate", Tile.CHITIN, 0x2A1418, .5f, .02f), m("king_horn", Tile.CHITIN, 0x140C10, .4f, .02f),
                     bone, m("king_mantle", Tile.SHROUD, 0x22101A, .5f, .02f), 1.95);
@@ -111,10 +123,12 @@ final class DemonFx {
         int eye = enraged ? 0xFF3A1A : glow;
         float hot = hurt ? 1f : enraged ? .95f : .8f;
         boolean king = kind == GateBossRules.KING, winged = kind == GateBossRules.WINGED, soul = kind == GateBossRules.SOUL,
-                arms = kind == GateBossRules.ARMS, storm = kind == GateBossRules.STORM, bomb = kind == GateBossRules.BOMB;
+                arms = kind == GateBossRules.ARMS, storm = kind == GateBossRules.STORM, bomb = kind == GateBossRules.BOMB,
+                frost = kind == GateBossRules.FROST, thorn = kind == GateBossRules.THORN,
+                plague = kind == GateBossRules.PLAGUE, necro = kind == GateBossRules.NECRO;
         double breathe = .03 * Math.sin(age * .08);
         double rear = marking ? .16 : 0, lean = marking ? -.04 : .16;
-        double bulk = arms ? 1.18 : storm ? .86 : winged ? .9 : 1;           // broad or lean
+        double bulk = arms ? 1.18 : plague ? 1.12 : storm || necro ? .86 : winged ? .9 : 1;   // broad or lean
 
         // ---- legs: thigh, shin, ankle, a clawed foot ----
         for (int side = -1; side <= 1; side += 2) {
@@ -146,7 +160,7 @@ final class DemonFx {
         for (int k = 0; k < 5; k++)                                                                        // spine ridge
             spike(c, l.horn(), 0, 1.15 + k * .2 + rear * k * .25, -.22 - (k == 2 ? .06 : 0) + lean * .3 * k / 4,
                     0, .5, -1, .22 + (k % 2) * .08, .05);
-        if (!bomb && !soul) {                                                                             // belly plates
+        if (!bomb && !soul && !plague && !necro) {                                                        // belly plates
             for (int k = 0; k < 3; k++)
                 blob(c, l.plate(), 0, 1.16 + k * .12, .2 + lean * .3, .17 * bulk - k * .02, .05, .06, 0, 0, 1);
         }
@@ -175,7 +189,7 @@ final class DemonFx {
             blob(c, l.bone(), 0, hy + .02, hz + .2, .2, .2, .08, 0, 0, 1);
             spike(c, l.bone(), 0, hy - .04, hz + .27, 0, -.6, 1, .32, .07);                                // the beak
         }
-        if (soul) blob(c, l.cloth(), 0, hy + .06, hz - .04, .33, .33, .34, 0, .2, 1);                      // the hood
+        if (soul || necro) blob(c, l.cloth(), 0, hy + .06, hz - .04, .33, .33, .34, 0, .2, 1);             // the hood
         for (int side = -1; side <= 1; side += 2) {
             double len = king ? 1.05 : storm ? .45 : arms ? .5 : .7;
             double[] dir = king ? new double[] {side * .8, .55, -.5} : bomb ? new double[] {side * .3, 1, .25}
@@ -321,6 +335,89 @@ final class DemonFx {
                     double a = k * Math.PI / 4;
                     spike(c, IRON, Math.cos(a) * .34, chestY + .36, Math.sin(a) * .34 + lean * .5, Math.cos(a), .4, Math.sin(a), .16, .035);
                 }
+            }
+            case GateBossRules.FROST -> {
+                for (int side = -1; side <= 1; side += 2)                                                     // ice shards
+                    for (int k = 0; k < 4; k++)
+                        spike(c, l.horn(), side * (.3 + k * .08), chestY + .3 - k * .12, -.2 - k * .04, side * (.4 + k * .1), 1, -.6,
+                                .45 - k * .07, .07);
+                for (int k = 0; k < 7; k++) {                                                                   // a crown of icicles
+                    double a = k * Math.PI * 2 / 7;
+                    spike(c, l.horn(), Math.cos(a) * .2, hy + .18, hz - .02 + Math.sin(a) * .2, Math.cos(a) * .2, 1,
+                            Math.sin(a) * .2, k % 2 == 0 ? .3 : .2, .035);
+                }
+                glowBall(c, 0, hy - .12, hz + .32, marking ? .14 : .07, .8f, 0xDFF6FF);                       // frost breath
+                for (int k = 0; k < 6; k++) {                                                                   // hail circling
+                    double a = age * .06 + k * Math.PI / 3, r = marking ? 1.4 : 1.1;
+                    glowBall(c, Math.cos(a) * r, 1.2 + .4 * Math.sin(age * .09 + k), Math.sin(a) * r, .07, .9f, 0xE8F8FF);
+                }
+            }
+            case GateBossRules.THORN -> {
+                for (int side = -1; side <= 1; side += 2)                                                     // vines up the limbs
+                    for (int k = 0; k < 6; k++) {
+                        double t = k / 5.0, a = t * Math.PI * 3 + side;
+                        double[] p = {side * (.3 + .15 * Math.cos(a)), .2 + t * 1.6, .15 * Math.sin(a)};
+                        double[] q = {side * (.3 + .15 * Math.cos(a + .9)), .2 + (t + .18) * 1.6, .15 * Math.sin(a + .9)};
+                        cap(c, l.cloth(), p, q, .04);
+                        spike(c, l.horn(), q[0], q[1], q[2], side, .3, .4, .12, .02);
+                    }
+                for (int k = 0; k < 10; k++) {                                                                  // thorns on the back
+                    double a = (k - 4.5) * .3;
+                    spike(c, l.horn(), Math.sin(a) * .4, chestY - .2 + (k % 3) * .2, -.25, Math.sin(a), .5, -1, .24, .04);
+                }
+                for (int k = 0; k < 3; k++)                                                                     // roses
+                    glowBall(c, (k - 1) * .3, chestY + .35 - Math.abs(k - 1) * .08, .1, .06, .95f, 0xE0405E);
+                for (int k = 0; k < 8; k++) {                                                                   // roots into the dais
+                    double a = k * Math.PI / 4;
+                    cap(c, l.cloth(), new double[] {Math.cos(a) * .3, .08, Math.sin(a) * .3},
+                            new double[] {Math.cos(a) * 1.1, .03, Math.sin(a) * 1.1}, .05);
+                }
+            }
+            case GateBossRules.PLAGUE -> {
+                blob(c, l.skin(), 0, 1.26, .12 + lean * .3, .38, .3, .32, 0, 0, 1);                           // a swollen belly
+                for (int k = 0; k < 7; k++) {                                                                   // boils
+                    double a = k * 1.7, y = 1.1 + (k % 4) * .2;
+                    glowBall(c, Math.sin(a) * .34, y, .22 + Math.cos(a) * .15, .05, hot, glow);
+                }
+                for (int k = 0; k < 7; k++) {                                                                   // rags
+                    double a = Math.PI * (k - 3) * .12;
+                    feather(c, l.cloth(), Math.sin(a) * .45, chestY + .25, -.15 + Math.cos(a) * .1,
+                            Math.sin(a) * .3, -1, -.2, 1.1 + (k % 2) * .25, .26);
+                }
+                spike(c, l.horn(), 0, hy - .04, hz + .25, 0, -.4, 1, .38, .08);                                 // a beaked mask
+                double cx = -.95, cy = .9 + .1 * Math.sin(age * .12);                                           // a censer
+                for (int k = 0; k < 4; k++) blob(c, IRON, cx, cy + .2 + k * .1, .45, .02, .045, .02, 0, 1, 0);
+                blob(c, IRON, cx, cy, .45, .12, .1, .12, 0, 1, 0);
+                for (int k = 0; k < 5; k++) {                                                                   // its smoke
+                    double t = ((age * .03 + k * .2) % 1.0);
+                    glowBall(c, cx + Math.sin(age * .1 + k) * .2 * t, cy + .2 + t * 1.2, .45, .08 + t * .1, .6f * (1 - (float) t), glow);
+                }
+            }
+            case GateBossRules.NECRO -> {
+                FR.at(0, .05, -.05, A);                                                                          // a long robe
+                FR.dir(0, 1, 0, D);
+                POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).scale(.62 * S, .5 * S, 1.6 * S);
+                MeshFx.body(ROBE, POSE, l.cloth(), c.light(), c.solid());
+                MeshFx.outline(ROBE, POSE, MeshFx.outlineWidth(l.cloth().outline(), POSE), Materials.INK, c.ink());
+                for (int k = 0; k < 4; k++)                                                                     // ribs
+                    for (int side = -1; side <= 1; side += 2)
+                        cap(c, l.bone(), new double[] {side * .04, chestY + .15 - k * .1, .3 + lean * .5},
+                                new double[] {side * .26, chestY + .1 - k * .1, .2 + lean * .5}, .025);
+                glowBall(c, 0, chestY - .05, .22 + lean * .5, .09, hot, glow);                                  // a heart of grave-light
+                double sx = .95;                                                                                 // the staff
+                cap(c, l.horn(), new double[] {sx, .05, .35}, new double[] {sx, 2.35, .35}, .035);
+                blob(c, l.bone(), sx, 2.48, .35, .13, .14, .14, 0, 0, 1);                                        // its skull
+                for (int side = -1; side <= 1; side += 2) glowBall(c, sx + side * .045, 2.5, .47, .03, 1f, glow);
+                FR.at(sx, 2.48, .35, A);
+                Impacts.ring(A[0], A[1], A[2], .22 * S, .02 * S, glow, hot, c.glow());
+                for (int k = 0; k < 4; k++) {                                                                   // wandering skulls
+                    double a = age * .04 + k * Math.PI / 2, r = marking ? 1.5 : 1.2;
+                    double x = Math.cos(a) * r, y = 1.6 + .3 * Math.sin(age * .08 + k), z = Math.sin(a) * r;
+                    blob(c, l.bone(), x, y, z, .1, .1, .11, -Math.sin(a), 0, Math.cos(a));
+                    glowBall(c, x, y, z, .16, .25f, glow);
+                }
+                blob(c, l.plate(), -.75, 1.5 + .06 * Math.sin(age * .07), .45, .18, .04, .13, 0, 1, .3);         // a floating grimoire
+                glowBall(c, -.75, 1.56 + .06 * Math.sin(age * .07), .45, .07, .8f, glow);
             }
             default -> {
                 // the King: a mantle, gold trim, a spiked crown, the burning ring

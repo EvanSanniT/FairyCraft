@@ -83,7 +83,7 @@ public final class GateBosses {
     /** The centre of a demon's arena in one copy of the Cube. */
     public static BlockPos centre(MinecraftServer server, int kind, int instance) {
         var layout = TartarosBuilds.BUILDS.layout(server);
-        BlockPos at = layout.spot(kind == GateBossRules.KING ? "crown" : "keeper_" + kind);
+        BlockPos at = layout.spot(GateBossRules.spot(kind));
         return at == null ? null : at.offset(CubeRunRules.offsetX(instance), 0, 0);
     }
 
@@ -165,7 +165,7 @@ public final class GateBosses {
         level.playSound(null, centre, kind == GateBossRules.KING ? SoundEvents.WITHER_SPAWN : SoundEvents.WARDEN_EMERGE,
                 SoundSource.HOSTILE, 1.4f, kind == GateBossRules.KING ? .7f : 1f);
         for (ServerPlayer p : arena) title(p, GateBossRules.title(kind),
-                kind == GateBossRules.KING ? "The master of Tartaros rises from the Crown" : "The keeper of gate " + (kind + 1) + " wakes");
+                kind == GateBossRules.KING ? "The master of Tartaros rises from the Crown" : "The keeper of gate " + GateBossRules.gate(kind) + " wakes");
         return d;
     }
 
@@ -184,11 +184,11 @@ public final class GateBosses {
             boolean first = !GateBossRules.hasSeal(seals, kind);
             if (first) PlayerStore.INSTANCE.extra(p).putInt(SEALS, seals | 1 << kind);
             Progression.addXp(p, GateBossRules.reward(kind, first));
-            title(p, (kind == GateBossRules.KING ? "THE KING FALLS" : "GATE " + (kind + 1) + " BROKEN"),
+            title(p, (kind == GateBossRules.KING ? "THE KING FALLS" : "GATE " + GateBossRules.gate(kind) + " BROKEN"),
                     first ? (kind == GateBossRules.KING ? "Tartaros is yours" : "The seal of the " + GateBossRules.title(kind) + " is yours")
                             : "The " + GateBossRules.title(kind) + " falls again");
-            if (first && kind != GateBossRules.KING && GateBossRules.kingAwaits(seals | 1 << kind))
-                p.sendSystemMessage(Component.literal("Five seals burn in your hand. Something waits on the Crown.")
+            if (first && kind != GateBossRules.KING && GateBossRules.kingAwaits(seals | 1 << kind) && !GateBossRules.kingAwaits(seals))
+                p.sendSystemMessage(Component.literal("The seals of the first five gates burn in your hand. Something waits on the Crown.")
                         .withStyle(s -> s.withColor(0xD2452B)));
             paid.add(p);
         }
@@ -256,7 +256,28 @@ public final class GateBosses {
         return Integer.bitCount(s);
     }
 
-    /** Staff: {@code /tartaros boss <1-6>} raises one now in its arena; {@code boss reset} clears every fight. */
+    /** Staff: in the copy you stand in, {@code /tartaros boss <gate 1-9>} or {@code boss king} raises one now in its arena,
+     *  {@code boss <gate> curse <n>} makes it mark a Curse at once; {@code boss reset} clears every fight. */
+    private static int raise(CommandSourceStack src, int k) {
+        ServerLevel level = src.getServer().getLevel(Tartaros.LEVEL);
+        int copy = CubeRunRules.instanceAt(src.getPosition().x);
+        BlockPos centre = level == null ? null : centre(level.getServer(), k, copy);
+        if (centre == null) return 0;
+        if (active(copy, k) != null) active(copy, k).discard();
+        var arena = arena(level, k, centre);
+        spawn(level, k, centre, arena.size(), arena);
+        src.sendSuccess(() -> Component.literal("Raised the " + GateBossRules.title(k) + "."), true);
+        return 1;
+    }
+
+    private static int curseNow(CommandSourceStack src, int k, int n) {
+        var d = active(CubeRunRules.instanceAt(src.getPosition().x), k);
+        if (d == null) return 0;
+        int t = d.castNow(n - 1);
+        src.sendSuccess(() -> Component.literal("The " + GateBossRules.title(k) + " marks " + d.casting().name() + " (" + t + " ticks)."), true);
+        return 1;
+    }
+
     public static LiteralArgumentBuilder<CommandSourceStack> bossCommand() {
         return Commands.literal("boss").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("reset").executes(c -> {
@@ -264,28 +285,15 @@ public final class GateBosses {
                     c.getSource().sendSuccess(() -> Component.literal("Every gate fight is reset."), true);
                     return 1;
                 }))
-                .then(Commands.argument("gate", IntegerArgumentType.integer(1, GateBossRules.KINDS))
-                        .then(Commands.literal("curse").then(Commands.argument("n", IntegerArgumentType.integer(1, 4)).executes(c -> {
-                            int k = IntegerArgumentType.getInteger(c, "gate") - 1;
-                            var d = active(CubeRunRules.instanceAt(c.getSource().getPosition().x), k);
-                            if (d == null) return 0;
-                            int t = d.castNow(IntegerArgumentType.getInteger(c, "n") - 1);
-                            c.getSource().sendSuccess(() -> Component.literal("The " + GateBossRules.title(k) + " marks "
-                                    + d.casting().name() + " (" + t + " ticks)."), true);
-                            return 1;
-                        })))
-                        .executes(c -> {
-                    int k = IntegerArgumentType.getInteger(c, "gate") - 1;
-                    ServerLevel level = c.getSource().getServer().getLevel(Tartaros.LEVEL);
-                    int copy = CubeRunRules.instanceAt(c.getSource().getPosition().x);
-                    BlockPos centre = level == null ? null : centre(level.getServer(), k, copy);
-                    if (centre == null) return 0;
-                    if (active(copy, k) != null) active(copy, k).discard();
-                    var arena = arena(level, k, centre);
-                    spawn(level, k, centre, arena.size(), arena);
-                    c.getSource().sendSuccess(() -> Component.literal("Raised the " + GateBossRules.title(k) + "."), true);
-                    return 1;
-                }))
+                .then(Commands.argument("gate", IntegerArgumentType.integer(1, GateBossRules.GATES))
+                        .then(Commands.literal("curse").then(Commands.argument("n", IntegerArgumentType.integer(1, 4)).executes(c ->
+                                curseNow(c.getSource(), GateBossRules.keeperOf(IntegerArgumentType.getInteger(c, "gate")),
+                                        IntegerArgumentType.getInteger(c, "n")))))
+                        .executes(c -> raise(c.getSource(), GateBossRules.keeperOf(IntegerArgumentType.getInteger(c, "gate")))))
+                .then(Commands.literal("king")
+                        .then(Commands.literal("curse").then(Commands.argument("n", IntegerArgumentType.integer(1, 4)).executes(c ->
+                                curseNow(c.getSource(), GateBossRules.KING, IntegerArgumentType.getInteger(c, "n")))))
+                        .executes(c -> raise(c.getSource(), GateBossRules.KING)))
                 .then(Commands.literal("clear").then(Commands.argument("player", EntityArgument.player()).executes(c -> {
                     var p = EntityArgument.getPlayer(c, "player");
                     PlayerStore.INSTANCE.extra(p).remove(SEALS);

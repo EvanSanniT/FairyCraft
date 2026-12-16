@@ -1045,7 +1045,9 @@ class Cube:
             self.put(x, y + 1, z, "polished_blackstone_wall")
             self.put(x, y + 2, z, "crying_obsidian")
             self.candle(x, y + 3, z, 210)
-        self.put(cx, y + 2, cz, "lectern", facing="south", has_book=True, powered=False)
+        # the book at the back of the dais, so its keeper (the Necromancer Demon) can stand before it
+        self.put(cx, y + 2, cz - 2, "lectern", facing="south", has_book=True, powered=False)
+        self.put(cx, y + 2, cz, "air")                   # explicit air: clears the old lectern when a live server updates
         self.hanging_chandelier(cx, cz, top, 2)
 
     def floor3(self, y, top):
@@ -1299,15 +1301,15 @@ def main():
         for dy in (1, 2):                                # every floor's landing spot must be clear to stand in
             got = cube.get(cube.x1 - 3, lv + dy, cube.tz)
             assert got is None or got.endswith("carpet"), (k, dy, got)
-    for k in range(5):                                   # T1.4: the five gate keepers' daises
+    for k in range(9):                                   # T1.4: the nine gate keepers' daises
         x, y, z = cube.keepers[k]
-        assert cube.get(x, y - 1, z) is not None and cube.get(x, y, z) is None and cube.get(x, y + 1, z) is None, k
+        assert cube.get(x, y - 1, z) is not None and cube.get(x, y, z) in (None, "air") and cube.get(x, y + 1, z) is None, k
         spots[f"keeper_{k}"] = world(x, y, z)
     assert cube.get(c, cube.y1, c) is not None and cube.get(c, cube.y1 + 1, c) is None
     spots["crown"] = world(c, cube.y1 + 1, c)
     for i, (x, y, z) in enumerate(pick_clouds(cube)):
         spots[f"cloud_{i}"] = world(x, y, z)
-    layout = {"version": 2, "floors": FLOOR_NAMES,
+    layout = {"version": 3, "floors": FLOOR_NAMES,
               "builds": {"cube": {"template": "arcaneguilds:tartaros/cube", "origin": origin, "spots": spots}}}
     out = DATA / "tartaros/layout.json"
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -499,6 +499,64 @@ public final class ZodiacIsles {
         return toIsle(p, k) ? 1 : 0;
     }
 
+    static final String LINEUP = "arcaneguilds.host_lineup";
+
+    /**
+     * Staff: {@code /spiritworld hosts lineup <first> <count> [distance]} stands hosts in a row in front of you, facing
+     * you, still (no AI), to look at them; {@code hosts clear} sends them away. They are never saved.
+     */
+    static LiteralArgumentBuilder<CommandSourceStack> hostsCommand() {
+        return Commands.literal("hosts").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("clear").executes(c -> clearLineup(c.getSource().getLevel())))
+                .then(Commands.literal("lineup").then(Commands.argument("first", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, ZodiacHost.ROLES - 1))
+                        .then(Commands.argument("count", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, ZodiacHost.ROLES))
+                                .executes(c -> lineup(c.getSource(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "first"),
+                                        com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "count"), 7))
+                                .then(Commands.argument("distance", com.mojang.brigadier.arguments.IntegerArgumentType.integer(2, 32))
+                                        .executes(c -> lineup(c.getSource(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "first"),
+                                                com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "count"),
+                                                com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "distance")))))));
+    }
+
+    private static int clearLineup(ServerLevel level) {
+        int n = 0;
+        for (var e : level.getAllEntities())
+            if (e instanceof ZodiacHost h && h.getTags().contains(LINEUP)) {
+                h.discard();
+                n++;
+            }
+        return n;
+    }
+
+    private static int lineup(CommandSourceStack src, int first, int count, int distance) {
+        ServerLevel level = src.getLevel();
+        clearLineup(level);
+        var at = src.getPosition();
+        double yaw = Math.toRadians(src.getRotation().y);
+        double fx = -Math.sin(yaw), fz = Math.cos(yaw), rx = -fz, rz = fx;
+        double cx = at.x + fx * distance, cz = at.z + fz * distance;
+        int n = Math.min(count, ZodiacHost.ROLES - first);
+        double gap = 2.6;
+        float face = src.getRotation().y + 180f;
+        for (int i = 0; i < n; i++) {
+            ZodiacHost host = ModRegistry.ZODIAC_HOST.get().create(level);
+            if (host == null) return i;
+            host.setSign(first + i);
+            host.setNoAi(true);
+            host.addTag(LINEUP);
+            double off = (i - (n - 1) / 2.0) * gap;
+            var ground = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                    BlockPos.containing(cx + rx * off, at.y, cz + rz * off));
+            double y = ground.getY() <= at.y + 4 ? ground.getY() : Math.floor(at.y);
+            host.moveTo(cx + rx * off, y, cz + rz * off, face, 0);
+            host.setYHeadRot(face);
+            host.setYBodyRot(face);
+            level.addFreshEntity(host);
+        }
+        src.sendSuccess(() -> Component.literal("Lined up " + n + " host(s)."), false);
+        return n;
+    }
+
     static LiteralArgumentBuilder<CommandSourceStack> marksCommand() {
         return Commands.literal("marks")
                 .executes(c -> {

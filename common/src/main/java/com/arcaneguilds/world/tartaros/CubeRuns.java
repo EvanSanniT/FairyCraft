@@ -219,6 +219,23 @@ public final class CubeRuns {
         return r != null;
     }
 
+    /**
+     * A player logging in inside a copy of the Cube that no run of theirs holds (the run ended while they were away,
+     * or a restart forgot it) is set on the shared Cube's ledge, so they never wake up inside another party's run.
+     */
+    public static void joined(ServerPlayer p) {
+        if (!Tartaros.contains(p)) return;
+        int k = Tartaros.instanceOf(p);
+        if (k == 0) return;
+        Run r = runOf(p.getUUID());
+        if (r != null && r.instance == k) return;
+        var at = Tartaros.arrival(0);
+        Tartaros.ensureBuilds(p.serverLevel(), 0);
+        p.teleportTo(p.serverLevel(), at.getX() + .5, at.getY(), at.getZ() + .5, 180f, 0);
+        p.sendSystemMessage(Component.literal("Your party's run ended while you were away. You wake on the ledge of the shared Cube.")
+                .withStyle(s -> s.withColor(EMBER)));
+    }
+
     public static void forget(ServerPlayer p) {
         // members stay members across a log-out, so they can rejoin; the run ends on its own once empty
     }

@@ -1,4 +1,4 @@
-# HANDOFF: Celestial Spirit World S1.1–S1.5, S1.7, S1.8, S1.2b and Tartaros T1.1–T1.4, T1.8 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
+# HANDOFF: Celestial Spirit World S1.1–S1.5, S1.7, S1.8, S1.2b and Tartaros T1.1–T1.4 (nine gates), T1.8 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
 
 - **Goal:** the first step of the Spirit World dimension ([docs/spirit-world/PLAN.md](docs/spirit-world/PLAN.md)), Phase 5 step 5.8. Brad builds it. The Tartaros plan is in [docs/tartaros/PLAN.md](docs/tartaros/PLAN.md).
 - **Last agent:** Claude, 2026-12-16
@@ -115,6 +115,9 @@
   - `world/tartaros/CubeRuns`: runs in memory (leader, members, invitations); `start`, `invite`, `join`, `rejoin`, `end`; a check every 2 s (from `Tartaros.tick`); commands `run`, `run invite|join|end`, `runs`, `runs prepare`.
   - Made per copy: `Tartaros.enter(p, k)`, `arrival(k)`, `instanceOf`, `floorOf`, `rescue`, `ensureBuilds(level, k)` (`run_builds` versions saved in Tartaros data; `BuildLayout.placeAll(level, offset)`); `BarrierClouds` (cloud index = copy * 64 + i; `clearInstance`); `GateBosses` (slots per copy and kind; `centre/active/ready(…, copy)`; `clearInstance`; the boss commands act on the caller's copy).
   - Tests: `CubeRunRulesTest` (3); GameTests `CubeRunTests` (2): two parties get separate copies with separate keepers, invitations and staff end; an empty run ends after the grace and frees its copy. All 366 GameTests pass.
+- **Hosts detail pass (done, local):** `magic/client/HostFx` draws every `ZodiacHost` (TeacherFx calls it; the old plain robe is gone). Tiles `BROCADE, SILK, FLEECE, PORCELAIN` fill the last four slots (28 to 31) of `textures/fx/materials.png`, painted by `tools/art/spirit/make_host_skins.py`; the sheet is now full. Staff command `/spiritworld hosts lineup|clear` (no-AI, untagged hosts are never touched). Bench shots `spirit-hosts-*`, `spirit-host-*`.
+- **Gates 6 to 9 (done, local):** `GateBossRules` kinds `FROST=6, THORN=7, PLAGUE=8, NECRO=9` (after `KING=5`, so seal bits never move), `gate(kind)`, `keeperOf(gate)`, `spot(kind)`, `holdsDais(kind)`; `KING_SEALS` stays 5. `GateDemon.afflict` adds slowness, rooting, poison or wither on a hit. `DemonFx` figures for the four. Layout version 3 (`keeper_5..8` spots; the ninth chamber's lectern moved back, with explicit air where it stood). Boss command now takes the gate number (`boss 1..9`) or `boss king`. Tests: `GateBossRulesTest` (+1), `GateBossTests.theLastFourGatesHaveKeepers`.
+- **Cube runs follow-up:** `CubeRuns.joined` (on login): someone inside a copy that no run of theirs holds is set on the shared Cube's ledge. Test `CubeRunTests.aPlayerWhoseRunIsGoneWakesInTheSharedCube`. All 368 GameTests pass.
 - **Tests (2026-12-16):**
   - `./gradlew build`: passes on both loaders, with all JUnit tests (new `SpiritRulesTest`, 4 tests).
   - S1.3: `SpiritRulesTest` (now 6) passes; GameTest `aSpiritDayPaysTrainingOncePerWeek` passes; all 339 GameTests pass.

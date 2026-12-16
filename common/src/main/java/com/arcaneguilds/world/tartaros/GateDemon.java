@@ -211,10 +211,10 @@ public class GateDemon extends PathfinderMob implements Enemy {
         return best;
     }
 
-    /** Walk after the nearest player, but never off the arena; the keepers of soul and arms hold their dais. */
+    /** Walk after the nearest player, but never off the arena; some keepers hold their dais (GateBossRules.holdsDais). */
     private void move(ServerPlayer target) {
         int k = kind();
-        if (casting != null || k == GateBossRules.SOUL || k == GateBossRules.ARMS) {
+        if (casting != null || GateBossRules.holdsDais(k)) {
             getNavigation().stop();
             if (position().distanceToSqr(Vec3.atBottomCenterOf(home)) > 2.5)
                 getNavigation().moveTo(home.getX() + .5, home.getY(), home.getZ() + .5, 1.0);
@@ -372,13 +372,28 @@ public class GateDemon extends PathfinderMob implements Enemy {
         for (ServerPlayer p : arena) {
             if (Math.abs(p.getY() - markY) > 3.2 || !inMarks(p.getX(), p.getZ())) continue;
             float dmg = GateBossRules.damage(c, p.getMaxHealth());
-            if (p.hurt(source, dmg)) healed += dmg;
+            if (p.hurt(source, dmg)) {
+                healed += dmg;
+                afflict(p, k);
+            }
         }
         if (k == GateBossRules.SOUL && healed > 0) heal(healed * .5f);      // the Soul-Eater feeds on what it takes
         landFx(level, c);
         casting = null;
         marks.clear();
         nextCurse = GateBossRules.gap(k, enraged());
+    }
+
+    /** What the last four keepers leave behind: frost slows, thorns root, plague poisons, the grave withers. */
+    private static void afflict(ServerPlayer p, int k) {
+        var e = switch (k) {
+            case GateBossRules.FROST -> new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 1);
+            case GateBossRules.THORN -> new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 25, 3);
+            case GateBossRules.PLAGUE -> new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 80, 0);
+            case GateBossRules.NECRO -> new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WITHER, 60, 0);
+            default -> null;
+        };
+        if (e != null) p.addEffect(e);
     }
 
     private void landFx(ServerLevel level, Curse c) {
@@ -389,6 +404,10 @@ public class GateDemon extends PathfinderMob implements Enemy {
             case GateBossRules.WINGED -> ParticleTypes.CLOUD;
             case GateBossRules.SOUL -> ParticleTypes.SCULK_SOUL;
             case GateBossRules.ARMS -> ParticleTypes.SWEEP_ATTACK;
+            case GateBossRules.FROST -> ParticleTypes.SNOWFLAKE;
+            case GateBossRules.THORN -> ParticleTypes.CRIMSON_SPORE;
+            case GateBossRules.PLAGUE -> ParticleTypes.SNEEZE;
+            case GateBossRules.NECRO -> ParticleTypes.SOUL;
             default -> ParticleTypes.SOUL_FIRE_FLAME;
         };
         SoundEvent sound = switch (k) {
@@ -397,6 +416,10 @@ public class GateDemon extends PathfinderMob implements Enemy {
             case GateBossRules.WINGED -> SoundEvents.PHANTOM_SWOOP;
             case GateBossRules.SOUL -> SoundEvents.SCULK_SHRIEKER_SHRIEK;
             case GateBossRules.ARMS -> SoundEvents.PLAYER_ATTACK_SWEEP;
+            case GateBossRules.FROST -> SoundEvents.GLASS_BREAK;
+            case GateBossRules.THORN -> SoundEvents.SWEET_BERRY_BUSH_BREAK;
+            case GateBossRules.PLAGUE -> SoundEvents.BREWING_STAND_BREW;
+            case GateBossRules.NECRO -> SoundEvents.SKELETON_AMBIENT;
             default -> SoundEvents.WITHER_SHOOT;
         };
         double y = markY + .4;

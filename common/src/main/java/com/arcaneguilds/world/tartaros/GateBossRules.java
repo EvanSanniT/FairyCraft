@@ -3,8 +3,9 @@ package com.arcaneguilds.world.tartaros;
 import java.util.List;
 
 /**
- * Step T1.4, the gate bosses: pure rules. Five demons keep the first five of the Nine Gates; the Underworld King
- * waits on the Crown for whoever holds all five seals.
+ * Step T1.4, the gate bosses: pure rules. Nine demons keep the Nine Gates (the last four added in the T1.4 follow-up:
+ * Frost, Thorn, Plague and the Necromancer in the middle chamber); the Underworld King waits on the Crown for whoever
+ * holds the seals of the first five gates (unchanged, so seals already won still count).
  *
  * <ul>
  *   <li>Every attack is a <b>Curse</b>: marked on the ground first, then it lands. It goes through shields and magic
@@ -19,13 +20,36 @@ import java.util.List;
 public final class GateBossRules {
     private GateBossRules() {}
 
-    public static final int BOMB = 0, STORM = 1, WINGED = 2, SOUL = 3, ARMS = 4, KING = 5, KINDS = 6;
-    /** The chambers' order on the Nine Gates floor matches kinds 0 to 4. */
-    public static final int GATES = 5;
+    /** Kinds 0 to 4 keep gates 1 to 5 and 6 to 9 keep gates 6 to 9; kind 5 is the King (so seal bits never move). */
+    public static final int BOMB = 0, STORM = 1, WINGED = 2, SOUL = 3, ARMS = 4, KING = 5, FROST = 6, THORN = 7,
+            PLAGUE = 8, NECRO = 9, KINDS = 10;
+    /** How many gates have keepers, and how many seals the King asks for (gates 1 to 5). */
+    public static final int GATES = 9, KING_SEALS = 5;
     public static final List<String> TITLES = List.of("Bomb Demon", "Storm Demon", "Winged Demon", "Soul-Eater",
-            "Many-Armed Demon", "Underworld King");
-    public static final int[] COLOURS = {0xFF7A2E, 0x6FD3FF, 0xE9E2D0, 0x7FFFD9, 0xB9B9C9, 0xD2152B};
-    private static final double[] HEALTH = {520, 520, 480, 560, 600, 1100};
+            "Many-Armed Demon", "Underworld King", "Frost Demon", "Thorn Demon", "Plague Demon", "Necromancer Demon");
+    public static final int[] COLOURS = {0xFF7A2E, 0x6FD3FF, 0xE9E2D0, 0x7FFFD9, 0xB9B9C9, 0xD2152B, 0xA8E6FF,
+            0xE0405E, 0x9AD94F, 0x9B7BFF};
+    private static final double[] HEALTH = {520, 520, 480, 560, 600, 1100, 560, 580, 560, 640};
+
+    /** The gate a keeper holds (1 to 9), or 0 for the King. */
+    public static int gate(int kind) {
+        return kind == KING ? 0 : kind < KING ? kind + 1 : kind;
+    }
+
+    /** The keeper of a gate (1 to 9). */
+    public static int keeperOf(int gate) {
+        return gate <= 5 ? gate - 1 : gate;
+    }
+
+    /** The layout spot a demon rises at. */
+    public static String spot(int kind) {
+        return kind == KING ? "crown" : "keeper_" + (gate(kind) - 1);
+    }
+
+    /** Keepers that hold their dais rather than walk the chamber. */
+    public static boolean holdsDais(int kind) {
+        return kind == SOUL || kind == ARMS || kind == THORN || kind == NECRO;
+    }
 
     public static final double DEVIL_SLAYER_BONUS = 1.25;
     /** The most health the game lets a mob have (its attribute's cap is 1024). */
@@ -86,7 +110,20 @@ public final class GateBossRules {
             List.of(new Curse("the King's sentence", Shape.LINE, 26, .22, 26, 1.6, 4),
                     new Curse("a ring of judgement", Shape.RING, 30, .26, 5, 12, 0),
                     new Curse("falling curses", Shape.CIRCLE, 28, .2, 2.6, 0, 3),
-                    new Curse("the crushing sky", Shape.SECTORS, 32, .28, 0, 0, 5)));
+                    new Curse("the crushing sky", Shape.SECTORS, 32, .28, 0, 0, 5)),
+            List.of(new Curse("ice lances", Shape.LINE, 26, .2, 13, 1.1, 3),
+                    new Curse("a frozen ring", Shape.RING, 30, .24, 2.5, 7, 0),
+                    new Curse("hailstones", Shape.CIRCLE, 24, .18, 1.7, 0, 4)),
+            List.of(new Curse("bursting thorns", Shape.CIRCLE, 28, .22, 2.4, 0, 3),
+                    new Curse("a briar wall", Shape.RING, 30, .24, 3, 6.5, 0),
+                    new Curse("lashing vines", Shape.SECTORS, 26, .22, 0, 0, 3)),
+            List.of(new Curse("plague clouds", Shape.CIRCLE, 30, .2, 3.2, 0, 2),
+                    new Curse("a blighted pool", Shape.CIRCLE, 32, .26, 4.2, 0, 0),
+                    new Curse("spat bile", Shape.LINE, 24, .2, 12, 1.2, 2)),
+            List.of(new Curse("grasping dead", Shape.CIRCLE, 26, .2, 2, 0, 3),
+                    new Curse("a ring of graves", Shape.RING, 30, .24, 3.5, 7.5, 0),
+                    new Curse("the reaping", Shape.SECTORS, 30, .26, 0, 0, 4),
+                    new Curse("bone spears", Shape.LINE, 24, .2, 13, 1, 4)));
 
     public static List<Curse> curses(int kind) {
         return CURSES.get(kind);
@@ -142,7 +179,7 @@ public final class GateBossRules {
 
     // ---- seals ----
 
-    /** A bit per gate keeper beaten (bits 0 to 4); bit 5 for the King. */
+    /** A bit per kind beaten: bits 0 to 4 and 6 to 9 for the keepers, bit 5 for the King. */
     public static boolean hasSeal(int seals, int kind) {
         return (seals & 1 << kind) != 0;
     }
@@ -156,9 +193,11 @@ public final class GateBossRules {
         return first ? FIRST_XP : REPEAT_XP;
     }
 
+    /** The seals in gate order (1 to 9), then the King. */
     public static String sealsLine(int seals) {
         StringBuilder b = new StringBuilder();
-        for (int k = 0; k < KINDS; k++) {
+        for (int g = 1; g <= GATES + 1; g++) {
+            int k = g <= GATES ? keeperOf(g) : KING;
             if (b.length() > 0) b.append("  ");
             b.append(hasSeal(seals, k) ? "■ " : "□ ").append(title(k));
         }
