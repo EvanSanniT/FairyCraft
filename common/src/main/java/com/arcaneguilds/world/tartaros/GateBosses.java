@@ -1,0 +1,255 @@
+package com.arcaneguilds.world.tartaros;
+
+import com.arcaneguilds.core.ArcaneGuilds;
+import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.core.registry.ModRegistry;
+import com.arcaneguilds.magic.progress.Progression;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.MobSpawnType;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Step T1.4: keeps the gate bosses. Walk into one of the first five chambers of the Nine Gates and its keeper rises on
+ * the dais; beat it for its seal. With all five seals, the Underworld King waits on the Crown.
+ *
+ * <p>Server cost: one check every half second, and only while someone is in Tartaros. One demon per arena at a time;
+ * everyone in the arena fights it together (health grows with their number). Demons are never saved; seals are, with
+ * the player ({@code arcaneguilds.tartaros_seals}). Respawn cooldowns are not saved: a restart resets them.
+ */
+public final class GateBosses {
+    private GateBosses() {}
+
+    public static final String SEALS = "arcaneguilds.tartaros_seals";
+    public static final ResourceKey<DamageType> CURSE = ResourceKey.create(Registries.DAMAGE_TYPE, ArcaneGuilds.id("curse"));
+
+    private static final GateDemon[] ACTIVE = new GateDemon[GateBossRules.KINDS];
+    private static final long[] RESPAWN = new long[GateBossRules.KINDS];
+    /** When each player was last told the Crown is empty, so it isn't said every half second. */
+    private static final Map<UUID, Long> TOLD = new HashMap<>();
+
+    /** Keeps an arena's chunks ticking while its fight is on (refreshed every half second, lapses 5 s after). */
+    private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> FIGHT_TICKET =
+            net.minecraft.server.level.TicketType.create("arcaneguilds_gate_fight",
+                    java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 100);
+
+    private static void hold(ServerLevel level, BlockPos at) {
+        var chunk = new net.minecraft.world.level.ChunkPos(at);
+        level.getChunkSource().addRegionTicket(FIGHT_TICKET, chunk, 3, chunk);      // 3: entities tick in it and its neighbours
+    }
+
+    public static DamageSource curse(ServerLevel level, Entity demon) {
+        return new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(CURSE), demon);
+    }
+
+    /** The centre of a demon's arena: a keeper's dais, or the Crown. */
+    public static BlockPos centre(MinecraftServer server, int kind) {
+        var layout = TartarosBuilds.BUILDS.layout(server);
+        return layout.spot(kind == GateBossRules.KING ? "crown" : "keeper_" + kind);
+    }
+
+    static boolean inArena(int kind, BlockPos centre, ServerPlayer p) {
+        double dx = p.getX() - centre.getX() - .5, dy = p.getY() - centre.getY(), dz = p.getZ() - centre.getZ() - .5;
+        return kind == GateBossRules.KING ? GateBossRules.onCrown(dx, dy, dz) : GateBossRules.inChamber(dx, dy, dz);
+    }
+
+    /** The players fighting in an arena: alive, not spectating or in creative. */
+    public static List<ServerPlayer> arena(ServerLevel level, int kind, BlockPos centre) {
+        List<ServerPlayer> out = new ArrayList<>();
+        for (ServerPlayer p : level.players())
+            if (p.isAlive() && !p.isSpectator() && !p.isCreative() && inArena(kind, centre, p)) out.add(p);
+        return out;
+    }
+
+    public static int seals(ServerPlayer p) {
+        return PlayerStore.INSTANCE.extra(p).getInt(SEALS);
+    }
+
+    public static GateDemon active(int kind) {
+        GateDemon d = ACTIVE[kind];
+        return d == null || d.isRemoved() ? null : d;
+    }
+
+    // ---- the tick ----
+
+    public static void tick(MinecraftServer server) {
+        if (server.getTickCount() % 10 != 3) return;
+        ServerLevel level = server.getLevel(Tartaros.LEVEL);
+        if (level == null || level.players().isEmpty()) return;
+        long now = level.getGameTime();
+        for (int k = 0; k < GateBossRules.KINDS; k++) {
+            if (active(k) != null) {
+                hold(level, active(k).home());
+                continue;
+            }
+            BlockPos c = centre(server, k);
+            if (c == null) continue;
+            List<ServerPlayer> arena = arena(level, k, c);
+            if (arena.isEmpty() || now < RESPAWN[k]) continue;
+            if (k == GateBossRules.KING) {
+                boolean worthy = false;
+                for (ServerPlayer p : arena) worthy |= GateBossRules.kingAwaits(seals(p));
+                if (!worthy) {
+                    for (ServerPlayer p : arena) {
+                        Long told = TOLD.get(p.getUUID());
+                        if (told != null && now - told < 20 * 60) continue;
+                        TOLD.put(p.getUUID(), now);
+                        p.sendSystemMessage(Component.literal("The Crown is empty. Its King waits for whoever holds the "
+                                + "seals of all five gates.").withStyle(s -> s.withColor(0xD2452B)));
+                    }
+                    continue;
+                }
+            }
+            spawn(level, k, c, arena.size(), arena);
+        }
+    }
+
+    /** Raises a demon in its arena now. */
+    public static GateDemon spawn(ServerLevel level, int kind, BlockPos centre, int players, List<ServerPlayer> arena) {
+        hold(level, centre);
+        GateDemon d = ModRegistry.GATE_DEMON.get().create(level);
+        if (d == null) return null;
+        d.setup(kind, centre, Math.max(1, players));
+        d.moveTo(centre.getX() + .5, centre.getY(), centre.getZ() + .5, 180, 0);
+        d.finalizeSpawn(level, level.getCurrentDifficultyAt(centre), MobSpawnType.EVENT, null);
+        level.addFreshEntity(d);
+        ACTIVE[kind] = d;
+        level.playSound(null, centre, kind == GateBossRules.KING ? SoundEvents.WITHER_SPAWN : SoundEvents.WARDEN_EMERGE,
+                SoundSource.HOSTILE, 1.4f, kind == GateBossRules.KING ? .7f : 1f);
+        for (ServerPlayer p : arena) title(p, GateBossRules.title(kind),
+                kind == GateBossRules.KING ? "The master of Tartaros rises from the Crown" : "The keeper of gate " + (kind + 1) + " wakes");
+        return d;
+    }
+
+    /** Pays everyone who fought: XP, the seal the first time, and closes the arena for a while. */
+    static void defeated(GateDemon d) {
+        int kind = d.kind();
+        if (!(d.level() instanceof ServerLevel level)) return;
+        RESPAWN[kind] = level.getGameTime() + GateBossRules.RESPAWN_TICKS;
+        ACTIVE[kind] = null;
+        List<ServerPlayer> paid = new ArrayList<>();
+        for (ServerPlayer p : level.players()) {
+            boolean there = inArena(kind, d.home(), p);
+            if (!there && !(d.fighters().contains(p.getUUID()) && p.distanceTo(d) < 48)) continue;
+            int seals = seals(p);
+            boolean first = !GateBossRules.hasSeal(seals, kind);
+            if (first) PlayerStore.INSTANCE.extra(p).putInt(SEALS, seals | 1 << kind);
+            Progression.addXp(p, GateBossRules.reward(kind, first));
+            title(p, (kind == GateBossRules.KING ? "THE KING FALLS" : "GATE " + (kind + 1) + " BROKEN"),
+                    first ? (kind == GateBossRules.KING ? "Tartaros is yours" : "The seal of the " + GateBossRules.title(kind) + " is yours")
+                            : "The " + GateBossRules.title(kind) + " falls again");
+            if (first && kind != GateBossRules.KING && GateBossRules.kingAwaits(seals | 1 << kind))
+                p.sendSystemMessage(Component.literal("Five seals burn in your hand. Something waits on the Crown.")
+                        .withStyle(s -> s.withColor(0xD2452B)));
+            paid.add(p);
+        }
+        level.playSound(null, d.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, .8f);
+        if (kind == GateBossRules.KING && !paid.isEmpty()) {
+            StringBuilder names = new StringBuilder();
+            for (ServerPlayer p : paid) names.append(names.length() > 0 ? ", " : "").append(p.getGameProfile().getName());
+            level.getServer().getPlayerList().broadcastSystemMessage(Component.literal(names + " brought down the Underworld King in Tartaros.")
+                    .withStyle(s -> s.withColor(0xD2452B)), false);
+        }
+    }
+
+    private static void title(ServerPlayer p, String title, String sub) {
+        p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 50, 20));
+        p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(title).withStyle(s -> s.withColor(0xD2452B))));
+        p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(sub)));
+    }
+
+    // ---- lifecycle ----
+
+    public static void forget(ServerPlayer p) {
+        TOLD.remove(p.getUUID());
+    }
+
+    public static void reset() {
+        for (int k = 0; k < GateBossRules.KINDS; k++) {
+            if (ACTIVE[k] != null && !ACTIVE[k].isRemoved()) ACTIVE[k].discard();
+            ACTIVE[k] = null;
+            RESPAWN[k] = 0;
+        }
+        TOLD.clear();
+    }
+
+    /** Clears an arena's cooldown (staff, tests). */
+    public static void ready(int kind) {
+        RESPAWN[kind] = 0;
+    }
+
+    // ---- commands (under /tartaros) ----
+
+    public static LiteralArgumentBuilder<CommandSourceStack> sealsCommand() {
+        return Commands.literal("seals")
+                .executes(c -> showSeals(c.getSource(), c.getSource().getPlayerOrException()))
+                .then(Commands.argument("player", EntityArgument.player()).requires(s -> s.hasPermission(2))
+                        .executes(c -> showSeals(c.getSource(), EntityArgument.getPlayer(c, "player"))));
+    }
+
+    private static int showSeals(CommandSourceStack src, ServerPlayer p) {
+        int s = seals(p);
+        src.sendSuccess(() -> Component.literal(p.getGameProfile().getName() + "'s seals: " + GateBossRules.sealsLine(s)), false);
+        return Integer.bitCount(s);
+    }
+
+    /** Staff: {@code /tartaros boss <1-6>} raises one now in its arena; {@code boss reset} clears every fight. */
+    public static LiteralArgumentBuilder<CommandSourceStack> bossCommand() {
+        return Commands.literal("boss").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("reset").executes(c -> {
+                    reset();
+                    c.getSource().sendSuccess(() -> Component.literal("Every gate fight is reset."), true);
+                    return 1;
+                }))
+                .then(Commands.argument("gate", IntegerArgumentType.integer(1, GateBossRules.KINDS))
+                        .then(Commands.literal("curse").then(Commands.argument("n", IntegerArgumentType.integer(1, 4)).executes(c -> {
+                            int k = IntegerArgumentType.getInteger(c, "gate") - 1;
+                            var d = active(k);
+                            if (d == null) return 0;
+                            int t = d.castNow(IntegerArgumentType.getInteger(c, "n") - 1);
+                            c.getSource().sendSuccess(() -> Component.literal("The " + GateBossRules.title(k) + " marks "
+                                    + d.casting().name() + " (" + t + " ticks)."), true);
+                            return 1;
+                        })))
+                        .executes(c -> {
+                    int k = IntegerArgumentType.getInteger(c, "gate") - 1;
+                    ServerLevel level = c.getSource().getServer().getLevel(Tartaros.LEVEL);
+                    BlockPos centre = level == null ? null : centre(level.getServer(), k);
+                    if (centre == null) return 0;
+                    if (active(k) != null) active(k).discard();
+                    var arena = arena(level, k, centre);
+                    spawn(level, k, centre, arena.size(), arena);
+                    c.getSource().sendSuccess(() -> Component.literal("Raised the " + GateBossRules.title(k) + "."), true);
+                    return 1;
+                }))
+                .then(Commands.literal("clear").then(Commands.argument("player", EntityArgument.player()).executes(c -> {
+                    var p = EntityArgument.getPlayer(c, "player");
+                    PlayerStore.INSTANCE.extra(p).remove(SEALS);
+                    c.getSource().sendSuccess(() -> Component.literal("Cleared " + p.getGameProfile().getName() + "'s seals."), true);
+                    return 1;
+                })));
+    }
+}

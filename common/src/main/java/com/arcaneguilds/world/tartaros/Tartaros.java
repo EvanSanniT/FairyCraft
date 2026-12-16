@@ -76,6 +76,11 @@ public final class Tartaros {
         BarrierClouds.pulse(level);
     }
 
+    /** Step T1.4: nothing breaks the Cube's blocks, not even a blast. Entities still feel it. */
+    public static boolean shieldsBlocks(Level level) {
+        return inside(level);
+    }
+
     /** Which floor of the Cube a player is on, or -1 outside it. */
     public static int floorOf(MinecraftServer server, ServerPlayer p) {
         if (!contains(p)) return -1;
@@ -104,12 +109,14 @@ public final class Tartaros {
     public static void forget(ServerPlayer p) {
         FLOOR.remove(p.getUUID());
         BarrierClouds.forget(p);
+        GateBosses.forget(p);
     }
 
     /** Forget per-player floor tracking (server stop). */
     public static void reset() {
         FLOOR.clear();
         BarrierClouds.reset();
+        GateBosses.reset();
     }
 
     static void rescue(ServerPlayer p) {
@@ -243,6 +250,8 @@ public final class Tartaros {
                     c.getSource().sendSuccess(() -> Component.literal("Tartaros builds re-placed (" + n + " pieces)."), true);
                     return 1;
                 }))
+                .then(GateBosses.sealsCommand())
+                .then(GateBosses.bossCommand())
                 .then(Commands.literal("clouds").requires(s -> s.hasPermission(2))
                         .executes(Tartaros::clouds)
                         .then(Commands.literal("restore").executes(c -> {

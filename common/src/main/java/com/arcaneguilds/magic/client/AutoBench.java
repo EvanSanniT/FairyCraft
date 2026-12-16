@@ -74,6 +74,13 @@ final class AutoBench {
             {"tartaros-crown", "tartaros", "20.5", "160", "-45.5", "135", "-14"},
             {"tartaros-cloud-rebirth", "tartaros", "8.5", "111", "-60.5", "180", "-4"},
             {"tartaros-cloud-crown", "tartaros", "0.5", "159", "-58.5", "180", "-6"},
+            // T1.4: each keeper on its dais (the 8th field runs at the tp, the 9th 20 ticks before the capture)
+            {"tartaros-boss-bomb", "tartaros", "-17.5", "122", "-79.8", "180", "14", "tartaros boss 1", "tartaros boss 1 curse 1"},
+            {"tartaros-boss-storm", "tartaros", "0.5", "122", "-79.8", "180", "14", "tartaros boss 2", "tartaros boss 2 curse 2"},
+            {"tartaros-boss-winged", "tartaros", "17.5", "122", "-79.8", "180", "8", "tartaros boss 3", "tartaros boss 3 curse 2"},
+            {"tartaros-boss-soul", "tartaros", "-17.5", "122", "-62.8", "180", "14", "tartaros boss 4", "tartaros boss 4 curse 1"},
+            {"tartaros-boss-arms", "tartaros", "17.5", "122", "-62.8", "180", "14", "tartaros boss 5", "tartaros boss 5 curse 1"},
+            {"tartaros-boss-king", "tartaros", "0.5", "163", "-55.5", "180", "18", "tartaros boss 6", "tartaros boss 6 curse 3"},
     };
     /** The realm shots to take: all, or those whose name contains FAIRYCRAFT_BENCH_ONLY. */
     private static final String[][] REALMS = filterRealms();
@@ -1120,6 +1127,7 @@ final class AutoBench {
                 server(mc, (shot[1].equals("tartaros") ? "tartaros send " : "spiritworld send ") + name);
             server(mc, String.format(Locale.ROOT, "execute in arcaneguilds:%s run tp @a %s %s %s %s %s",
                     shot[1], shot[2], shot[3], shot[4], shot[5], shot[6]));
+            if (shot.length > 7) server(mc, shot[7]);
             lockedYaw = Float.parseFloat(shot[5]);
             lockedPitch = Float.parseFloat(shot[6]);
             locked = true;
@@ -1128,6 +1136,7 @@ final class AutoBench {
             if (realmStep == 0) com.arcaneguilds.world.spirit.client.SpiritSky.resetCost();
             return;
         }
+        if (realmWait == 20 && shot.length > 8) server(mc, shot[8]);
         if (--realmWait > 0) return;
         Path dir = root().resolve("realms");
         try (var image = net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget())) {

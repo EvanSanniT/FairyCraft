@@ -169,6 +169,13 @@ public final class ModRegistry {
                             net.minecraft.world.entity.MobCategory.MISC)
                     .sized(0.7f, 2.4f).noSave().fireImmune().clientTrackingRange(10).build("zodiac_host"));
 
+    /** Step T1.4: the gate bosses of Tartaros. Never saved: GateBosses raises one when someone enters its arena. */
+    public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.world.tartaros.GateDemon>>
+            GATE_DEMON = ENTITIES.register("gate_demon", () -> net.minecraft.world.entity.EntityType.Builder
+                    .<com.arcaneguilds.world.tartaros.GateDemon>of(com.arcaneguilds.world.tartaros.GateDemon::new,
+                            net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(1.2f, 3.2f).noSave().fireImmune().clientTrackingRange(10).build("gate_demon"));
+
     private static Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.magic.LostTeacher>> teacher(
             String id, float width, float height) {
         return ENTITIES.register(id, () -> net.minecraft.world.entity.EntityType.Builder

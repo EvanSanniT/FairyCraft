@@ -104,6 +104,7 @@ public final class ArcaneGuilds {
         TickEvent.SERVER_POST.register(Bellwake::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.SpiritWorld::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.tartaros.Tartaros::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.tartaros.GateBosses::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.ZodiacIsles::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.SilverGarden::tick);
         com.arcaneguilds.magic.progress.Progression.xpBoost = com.arcaneguilds.world.spirit.SilverGarden::xpBoost;
@@ -159,6 +160,7 @@ public final class ArcaneGuilds {
                 (level, explosion, entities) -> {
                     if (level.dimension() == Bellwake.SEA)
                         explosion.getToBlow().removeIf(pos -> Bellwake.inTown(level, pos));
+                    if (com.arcaneguilds.world.tartaros.Tartaros.shieldsBlocks(level)) explosion.getToBlow().clear();
                 });
     }
 

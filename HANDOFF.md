@@ -1,4 +1,4 @@
-# HANDOFF: Celestial Spirit World S1.1–S1.5, S1.2b and Tartaros T1.1–T1.3 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
+# HANDOFF: Celestial Spirit World S1.1–S1.5, S1.2b and Tartaros T1.1–T1.4 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
 
 - **Goal:** the first step of the Spirit World dimension ([docs/spirit-world/PLAN.md](docs/spirit-world/PLAN.md)), Phase 5 step 5.8. Brad builds it. The Tartaros plan is in [docs/tartaros/PLAN.md](docs/tartaros/PLAN.md).
 - **Last agent:** Claude, 2026-12-16
@@ -91,6 +91,16 @@
   - `Progression.xpBoost` (a hook, 1.0 by default) multiplies all progression XP; `ArcaneGuilds` points it at `SilverGarden::xpBoost`.
   - Tests: `GardenRulesTest` (3), `SpiritLayoutTest` (16 pieces); GameTests `SilverGardenTests` (3): the bridge is walkable and both hosts appear, tending the day's chores pays and the pity key lands, the feast boosts once per stay. All 354 GameTests pass.
   - Bench shots `spirit-garden-*`; docs `docs/spirit-world/img/ingame-garden-*.png`.
+- **T1.4 gate bosses (done, local):**
+  - `world/tartaros/GateBossRules` (pure): six kinds and titles, health with party scaling, the Curses (shape, warning, share of max health, size), mark geometry (circle, ring, line, eight sectors), enrage, seals and rewards, arena tests.
+  - `world/tartaros/GateDemon` entity (`arcaneguilds:gate_demon`, `noSave`, in the `arcaneguilds:bosses` tag): boss bar, telegraphed Curses as dust marks lying on the floor, lands on players still inside. Past the game's 1024 health cap it keeps its share by dividing blows (`fullHealth()`). Devil Slayer +25% in `hurt`.
+  - `world/tartaros/GateBosses`: every half second while anyone is in Tartaros; raises a keeper when someone enters its chamber (`keeper_0..4` spots on the Nine Gates daises; `crown` for the King, who needs all five seals); a chunk ticket (distance 3, so entities tick) while a fight is on; pays seals (`arcaneguilds.tartaros_seals`) and XP; 5-minute respawn (not saved); commands under `/tartaros`.
+  - Damage type `arcaneguilds:curse` (in `minecraft:bypasses_shield`); `Casting.guarded` lets it through magic guards.
+  - Explosions in Tartaros never break blocks (`ExplosionEvent.DETONATE` in `ArcaneGuilds`).
+  - Client: `TeacherFx.demon` draws each demon (the effects pass wakes for them); `NoopRenderer` adds the title.
+  - Layout: new spots only (cube blocks unchanged, version still 2).
+  - Tests: `GateBossRulesTest` (6); GameTests `GateBossTests` (5, each its own batch since they share the Cube): a keeper rises and resets, a Curse hits inside its mark and not outside (and bypasses shields), Devil Slayer +25% and seals paid, the King waits for five seals, blasts leave the Cube whole. Mock players need `hasChangedDimension()` after crossing, or they stay unhurtable. All 359 GameTests pass.
+  - Bench shots `tartaros-boss-*` (realm shots now take an optional command at the tp and one 20 ticks before capture).
 - **Tests (2026-12-16):**
   - `./gradlew build`: passes on both loaders, with all JUnit tests (new `SpiritRulesTest`, 4 tests).
   - S1.3: `SpiritRulesTest` (now 6) passes; GameTest `aSpiritDayPaysTrainingOncePerWeek` passes; all 339 GameTests pass.
@@ -98,8 +108,7 @@
   - S1.1: `:neoforge:runGameTestServer`: all 337 passed (new `SpiritWorldTests`, 5 tests: visit and return, non-Celestial refused but staff can send, closed gates, falling players caught, builds protected).
   - Not done yet: a client run to look at it.
 - **Next:**
-  1. T1.4 gate bosses (needs the magic side for Curse attacks), or S1.7 the gate ritual.
-  2. T1.4 must also block explosions inside the Cube.
+  1. S1.7 the gate ritual, T1.5 Curse paths (magic side), or party instancing for the Cube.
 - **Decisions and open questions:** see the two PLAN files. In S1.1 only Celestial Spirit mages and staff can enter, pending the entry decision.
 - **How to run:**
   - JUnit: `./gradlew :common:test`

@@ -691,5 +691,8 @@
   "raid.arcaneguilds.raid_tidal_star": "Tidal Star",
   "raid.arcaneguilds.raid_twin_sky": "Twin Sky",
   "raid.arcaneguilds.raid_iron_fire": "Iron Flame",
-  "raid.arcaneguilds.raid_generic": "Unison Raid"
+  "raid.arcaneguilds.raid_generic": "Unison Raid",
+  "entity.arcaneguilds.gate_demon": "Gate Demon",
+  "death.attack.arcaneguilds.curse": "%1$s was undone by a Curse",
+  "death.attack.arcaneguilds.curse.player": "%1$s was undone by %2$s's Curse"
 }

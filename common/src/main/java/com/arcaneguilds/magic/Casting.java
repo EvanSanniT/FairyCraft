@@ -2845,6 +2845,8 @@ public final class Casting {
 
     private static float guarded(ServerPlayer p, net.minecraft.world.damagesource.DamageSource source, float amount) {
         if (amount <= 0 || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return amount;
+        // Step T1.4: a Curse is no spell and no blow: magic guards don't stop it, only being out of its mark does
+        if (source.is(com.arcaneguilds.world.tartaros.GateBosses.CURSE)) return amount;
         long time = now(p);
         boolean fresh = p.invulnerableTime <= 10;
         var aura = auras.get(p);

@@ -733,7 +733,8 @@ public final class LedgerEffects {
                 && PlayerFormLayer.visibleExceedPoses().isEmpty()
                 && !LookBench.active() && MagicFx.PARTICLES.live() == 0 && ImpactFx.idle() && CastFx.idle()
                 && TravelFx.idle() && WeaponFx.idle() && UnisonFx.idle()
-                && !com.arcaneguilds.world.spirit.ZodiacHost.anyOnClient()) return;
+                && !com.arcaneguilds.world.spirit.ZodiacHost.anyOnClient()
+                && !com.arcaneguilds.world.tartaros.GateDemon.anyOnClient()) return;
         var mc = Minecraft.getInstance();
         var level = mc.level;
         if (level == null) return;

@@ -67,6 +67,7 @@ class Cube:
         self.c = self.x0 + N // 2                  # centre column (x and z)
         self.tx, self.tz = self.x1 + 5, self.c     # the stair tower's axis
         self.levels = [self.y0 + l for l in LEVELS]
+        self.keepers = {}
 
     # ---------------------------------------------------------------- small helpers
     def put(self, x, y, z, name, **p):
@@ -846,6 +847,7 @@ class Cube:
         name, floor, wall, column, light = theme
         xb, zb = xa + size - 1, za + size - 1
         cx, cz = xa + size // 2, za + size // 2
+        self.keepers[number - 1] = (cx, y + 2, cz)      # T1.4: the gate keeper stands on the dais
         for x in range(xa, xb + 1):
             for z in range(za, zb + 1):
                 on_wall = x in (xa, xb) or z in (za, zb)
@@ -1297,6 +1299,12 @@ def main():
         for dy in (1, 2):                                # every floor's landing spot must be clear to stand in
             got = cube.get(cube.x1 - 3, lv + dy, cube.tz)
             assert got is None or got.endswith("carpet"), (k, dy, got)
+    for k in range(5):                                   # T1.4: the five gate keepers' daises
+        x, y, z = cube.keepers[k]
+        assert cube.get(x, y - 1, z) is not None and cube.get(x, y, z) is None and cube.get(x, y + 1, z) is None, k
+        spots[f"keeper_{k}"] = world(x, y, z)
+    assert cube.get(c, cube.y1, c) is not None and cube.get(c, cube.y1 + 1, c) is None
+    spots["crown"] = world(c, cube.y1 + 1, c)
     for i, (x, y, z) in enumerate(pick_clouds(cube)):
         spots[f"cloud_{i}"] = world(x, y, z)
     layout = {"version": 2, "floors": FLOOR_NAMES,
