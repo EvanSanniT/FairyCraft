@@ -119,7 +119,7 @@ def underside(b, cx, cz, F, inside, rmax, depth_scale, seed):
 # =====================================================================================================
 def gate_plaza():
     R = 22
-    S = 2 * R + 5            # 49
+    S = 2 * R + 15           # 59: room for the orbiting rings
     c = S // 2               # 24
     F = 30                   # floor layer in the template
     b = Build(S, F + 23, S)
@@ -226,6 +226,7 @@ def gate_plaza():
         b.put(sx, sy - 2, sz, "amethyst_cluster", facing="down", waterlogged=False)
         b.put(sx, sy + 1, sz, "end_rod", facing="up")
 
+    detail_plaza(b, c, F, R, gz, gy, RR)
     n = b.save(DATA / "structure/spirit/gate_plaza.nbt")
     origin = [-c, WALK_Y - 1 - F, -c]
     return n, {"template": "arcaneguilds:spirit/gate_plaza", "origin": origin,
@@ -240,7 +241,7 @@ def kings_hall():
     SX, SZ = W, L + BR
     F = 30
     H = 28                         # wall height above the floor
-    b = Build(SX, F + 52, SZ)
+    b = Build(SX, F + 70, SZ)
     cx = W // 2                    # 24
     X0, X1, Z0, Z1 = 6, 42, 4, 64  # outer walls
 
@@ -485,6 +486,7 @@ def kings_hall():
     for (ex, ez) in ((cx - 2, az - 2), (cx + 2, az - 2), (cx - 2, az + 2), (cx + 2, az + 2)):
         b.put(ex, F + 2, ez, "end_rod", facing="up")
 
+    detail_hall(b, locals())
     n = b.save(DATA / "structure/spirit/kings_hall.nbt")
     plaza_north = -22                               # world z of the plaza's north rim
     oz = plaza_north - (SZ - 1)
@@ -498,10 +500,461 @@ def kings_hall():
                          "throne": world(cx, seat_y + 1, Z0 + 6)}}, b
 
 
+# =====================================================================================================
+# Detail passes (S1.2b): depth and character on top of the base builds
+# =====================================================================================================
+SIGNS = ["red", "lime", "yellow", "light_blue", "orange", "green", "pink", "purple", "magenta", "brown", "cyan", "blue"]
+H4 = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
+
+
+def _facing(dx, dz):
+    for k, v in H4.items():
+        if v == (dx, dz):
+            return k
+    return "north"
+
+
+def _stairs(b, x, y, z, name, facing, half="bottom"):
+    b.put(x, y, z, name + "_stairs", facing=facing, half=half, shape="straight", waterlogged=False)
+
+
+def _lantern(b, x, y, z, hanging=False):
+    b.put(x, y, z, "lantern", hanging=hanging, waterlogged=False)
+
+
+def _chain(b, x, y, z):
+    b.put(x, y, z, "chain", axis="y", waterlogged=False)
+
+
+def _spike(b, x, y, z, height, r0, mats, down=True, tip="end_rod", band=None):
+    s = -1 if down else 1
+    for t in range(height):
+        f = t / max(height - 1, 1)
+        r = r0 * (1 - f) ** (1.0 if band else .85)
+        ri = int(math.ceil(r))
+        for dx in range(-ri, ri + 1):
+            for dz in range(-ri, ri + 1):
+                if math.hypot(dx, dz) <= r + .3:
+                    m = mats[0] if f < .4 else mats[1] if f < .8 else mats[2]
+                    if band and t % 4 == 3:
+                        m = band
+                    b.put(x + dx, y + s * t, z + dz, m)
+    if tip == "end_rod":
+        b.put(x, y + s * height, z, "end_rod", facing="down" if down else "up")
+    elif tip:
+        b.put(x, y + s * height, z, tip, facing="down" if down else "up", waterlogged=False)
+
+
+def _chandelier(b, x, y, z, ceiling, arms=2):
+    """Gold chains down to a ring of lanterns round a glowing heart."""
+    for yy in range(y + 1, ceiling):
+        _chain(b, x, yy, z)
+    b.put(x, y, z, "gold_block")
+    b.put(x, y - 1, z, "sea_lantern")
+    _lantern(b, x, y - 2, z, hanging=True)
+    for dx, dz in H4.values():
+        for a in range(1, arms + 1):
+            b.put(x + dx * a, y, z + dz * a, "smooth_quartz_slab", type="top", waterlogged=False)
+        _lantern(b, x + dx * arms, y - 1, z + dz * arms, hanging=True)
+        b.put(x + dx * arms, y + 1, z + dz * arms, "end_rod", facing="up")
+
+
+def _key(b, px, y, pz, tx, tz, colour):
+    """A great golden key standing on its tip: shaft, two teeth, a bow round a coloured jewel.
+    (tx, tz) is the direction the bow faces across."""
+    for yy in range(y, y + 4):
+        b.put(px, yy, pz, "gold_block")
+    for (u, v) in ((1, 0), (1, 1)):                      # teeth at the bottom of the shaft
+        b.put(px + round(u * tx), y + v, pz + round(u * tz), "gold_block")
+    b.put(px, y + 3, pz, "chiseled_quartz_block")       # collar
+    cy = y + 6
+    for a in range(0, 360, 15):                          # the bow: a ring, radius 2
+        u, v = 2 * math.cos(math.radians(a)), 2 * math.sin(math.radians(a))
+        b.put(px + round(u * tx), cy + round(v), pz + round(u * tz), "gold_block")
+    b.put(px, cy, pz, colour + "_stained_glass")
+    for (u, v) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        b.put(px + round(u * tx), cy + v, pz + round(u * tz), colour + "_stained_glass")
+    b.put(px, cy + 3, pz, "end_rod", facing="up")
+
+
+def detail_plaza(b, c, F, R, gz, gy, RR):
+    # A balustrade round the rim: a low quartz wall with a slab rail, posts with gold caps and lanterns.
+    for x in range(b.size[0]):
+        for z in range(b.size[2]):
+            r = math.hypot(x - c, z - c)
+            if not (R - 1.45 < r <= R - .45):
+                continue
+            if z < c and abs(x - c) <= 3:
+                continue                                 # the way north, to the bridge
+            ang = (math.degrees(math.atan2(z - c, x - c)) + 360) % 360
+            post = min(ang % 15, 15 - ang % 15) < 1.6
+            if post:
+                b.put(x, F + 1, z, "chiseled_quartz_block")
+                b.put(x, F + 2, z, "quartz_pillar", axis="y")
+                b.put(x, F + 3, z, "gold_block")
+                if round(ang) % 30 < 15:
+                    _lantern(b, x, F + 4, z)
+                else:
+                    b.put(x, F + 4, z, "end_rod", facing="up")
+            else:
+                b.put(x, F + 1, z, "quartz_bricks")
+                b.put(x, F + 2, z, "smooth_quartz_slab", type="bottom", waterlogged=False)
+    # Lanterns on chains under the rim.
+    for k in range(36):
+        a = math.radians(k * 10 + 5)
+        x, z = c + round((R - .5) * math.cos(a)), c + round((R - .5) * math.sin(a))
+        drop = 2 + int(noise(k, 1, 301) * 4)
+        for i in range(1, drop + 1):
+            if b.get(x, F - i, z) is None:
+                _chain(b, x, F - i, z)
+        _lantern(b, x, F - drop - 1, z, hanging=True)
+    # The twelve Zodiac shrines replace the plain pedestals: a stepped plinth, a column, and a floating key.
+    for k in range(12):
+        a = math.radians(k * 30 + 15)
+        px, pz = c + round(19 * math.cos(a)), c + round(19 * math.sin(a))
+        if pz < c - 15 and abs(px - c) < 5:
+            continue
+        for dx in range(-2, 3):
+            for dz in range(-2, 3):
+                for y in range(F + 1, F + 6):
+                    if b.get(px + dx, y, pz + dz) in ("smooth_quartz_slab", "chiseled_quartz_block", "quartz_pillar",
+                                                      "gold_block", "lantern"):
+                        b.clear(px + dx, y, pz + dz)
+        for dx in range(-2, 3):
+            for dz in range(-2, 3):
+                ring = max(abs(dx), abs(dz)) == 2
+                if ring:
+                    out = (dx // 2 if abs(dx) == 2 else 0, dz // 2 if abs(dz) == 2 else 0)
+                    if abs(dx) == 2 and abs(dz) == 2:
+                        b.put(px + dx, F + 1, pz + dz, "quartz_bricks")
+                    else:
+                        _stairs(b, px + dx, F + 1, pz + dz, "smooth_quartz", _facing(-out[0], -out[1]))
+                else:
+                    b.put(px + dx, F + 1, pz + dz, "chiseled_quartz_block" if (dx, dz) == (0, 0) else "quartz_bricks")
+                    b.put(px + dx, F + 2, pz + dz, "smooth_quartz_slab", type="bottom", waterlogged=False)
+        b.put(px, F + 2, pz, "quartz_pillar", axis="y")
+        b.put(px, F + 3, pz, "quartz_pillar", axis="y")
+        b.put(px, F + 4, pz, SIGNS[k] + "_stained_glass")
+        b.put(px, F + 5, pz, "sea_lantern")
+        for dx, dz in H4.values():
+            b.put(px + dx, F + 4, pz + dz, "gold_block") if False else None
+        tx, tz = -math.sin(a), math.cos(a)
+        _key(b, px, F + 7, pz, tx, tz, SIGNS[k])
+    # A ring of starlit water round the centre, lit from beneath, crossed by four bridges.
+    for x in range(c - 8, c + 9):
+        for z in range(c - 8, c + 9):
+            r = math.hypot(x - c, z - c)
+            if 5.6 <= r < 7.0 and abs(x - c) > 1 and abs(z - c) > 1:
+                b.put(x, F, z, "water", level=0)
+                b.put(x, F - 1, z, "sea_lantern")
+                b.put(x, F - 2, z, "quartz_bricks")
+            elif 7.0 <= r < 7.7 or 5.0 <= r < 5.6:
+                if abs(x - c) > 1 and abs(z - c) > 1:
+                    b.put(x, F, z, "gold_block")
+    # The Celestial Gate made three deep, jewelled with the twelve signs, on a stepped base.
+    for x in range(c - 12, c + 13):
+        for y in range(F + 1, F + 23):
+            dx, dy = x - c, y - gy
+            r = math.hypot(dx, dy)
+            if RR - .6 <= r <= RR + .6:
+                for dz in (-1, 1):
+                    b.put(x, y, gz + dz, "smooth_quartz")
+            if RR + .6 < r <= RR + 1.3 and y > F + 1:
+                b.put(x, y, gz, "quartz_bricks" if noise(x, y, 302) > .3 else "chiseled_quartz_block")
+    for k in range(12):
+        ang = math.radians(k * 30)
+        x, y = c + round(RR * math.cos(ang)), gy + round(RR * math.sin(ang))
+        if y <= F:
+            continue
+        b.put(x, y, gz, "sea_lantern")
+        for dz in (-1, 1):
+            b.put(x, y, gz + dz, SIGNS[k] + "_stained_glass")
+    for dz in (-2, 2):
+        for x in range(c - 9, c + 10):
+            if abs(x - c) <= 3:
+                continue
+            _stairs(b, x, F + 1, gz + dz, "smooth_quartz", "south" if dz < 0 else "north")
+    # Crystal spikes under the island.
+    for (ox, oz, h) in ((0, 0, 0), (-7, 4, 14), (8, -5, 12), (3, 9, 10), (-9, -8, 11), (10, 7, 9)):
+        top = F - 1
+        while b.get(c + ox, top - 1, c + oz) is not None:
+            top -= 1
+        if h:
+            _spike(b, c + ox, top, c + oz, h, 1.8, ("calcite", "amethyst_block", "amethyst_block"))
+    # Two thin gold rings orbit the island, tilted.
+    for (rad, tilt, yaw, seed) in ((25.5, 14, 20, 0), (27.0, -10, 75, 1)):
+        for k in range(360):
+            a = math.radians(k)
+            x, z0, y0 = rad * math.cos(a), rad * math.sin(a), 0.0
+            t = math.radians(tilt)
+            y1, z1 = z0 * math.sin(t), z0 * math.cos(t)
+            w = math.radians(yaw)
+            x2, z2 = x * math.cos(w) - z1 * math.sin(w), x * math.sin(w) + z1 * math.cos(w)
+            if True:
+                b.put(c + round(x2), F - 6 + round(y1), c + round(z2), "gold_block" if k % 30 else "sea_lantern")
+
+
+def detail_hall(b, d):
+    F, H, cx, X0, X1, Z0, Z1 = d["F"], d["H"], d["cx"], d["X0"], d["X1"], d["Z0"], d["Z1"]
+    L, SZ, roof_at, seat_y, az = d["L"], d["SZ"], d["roof_at"], d["seat_y"], d["az"]
+    mid = (X0 + X1) / 2
+    # Buttresses down the long walls, stepping in as they rise, each crowned with a pinnacle.
+    for wx, out in ((X0, -1), (X1, 1)):
+        for z in range(Z0 + 6, Z1 - 3, 6):
+            for depth in (1, 2, 3):
+                hgt = F + H - (depth - 1) * 7
+                for y in range(F + 1, hgt + 1):
+                    b.put(wx + out * depth, y, z, "quartz_bricks" if y > F + 1 else "blue_terracotta")
+                _stairs(b, wx + out * depth, hgt + 1, z, "smooth_quartz", "east" if out < 0 else "west")
+            for y in range(F + H + 1, F + H + 5):
+                b.put(wx, y, z, "quartz_pillar", axis="y")
+            b.put(wx, F + H + 5, z, "gold_block")
+            b.put(wx, F + H + 6, z, "end_rod", facing="up")
+            b.put(wx + out, F + H + 3, z, "lantern", hanging=False, waterlogged=False)
+        # window sills and a gold star at the head of every window
+        for z in range(Z0 + 1, Z1):
+            k = (z - Z0) % 6
+            if k in (2, 3, 4):
+                _stairs(b, wx + out, F + 6, z, "smooth_quartz", "east" if out > 0 else "west", "top")
+            if k == 3:
+                b.put(wx, F + 22, z, "sea_lantern")
+                b.put(wx, F + 23, z, "gold_block")
+    # Gold ribs over the vault in line with the buttresses.
+    for z in range(Z0, Z1 + 1, 6):
+        for x in range(X0, X1 + 1):
+            b.put(x, roof_at(x), z, "gold_block")
+            b.put(x, roof_at(x) + 1, z, "smooth_quartz_slab", type="bottom", waterlogged=False) \
+                if abs(x - mid) > 1 else None
+    # The flèche: an open lantern-spire astride the ridge, halfway down the roof.
+    fz = (Z0 + Z1) // 2
+    ry = roof_at(cx)
+    for y in range(ry, ry + 9):
+        for dx in range(-2, 3):
+            for dz in range(-2, 3):
+                edge = max(abs(dx), abs(dz)) == 2
+                corner = abs(dx) == 2 and abs(dz) == 2
+                if y < ry + 2:
+                    b.put(cx + dx, y, fz + dz, "quartz_bricks")
+                elif corner:
+                    b.put(cx + dx, y, fz + dz, "quartz_pillar", axis="y")
+                elif edge and y in (ry + 2, ry + 8):
+                    b.put(cx + dx, y, fz + dz, "gold_block")
+    b.put(cx, ry + 2, fz, "sea_lantern")
+    b.put(cx, ry + 3, fz, "end_rod", facing="up")
+    _spike(b, cx, ry + 9, fz, 16, 2.6, ("blue_terracotta", "blue_terracotta", "gold_block"), down=False,
+           band="gold_block")
+    # Tall pointed spires on the towers in place of the flat caps, with an open belfry beneath.
+    for tx in (X0, X1):
+        for y in range(F + 40, F + 48):
+            for x in range(tx - 4, tx + 5):
+                for z in range(Z1 - 4, Z1 + 5):
+                    b.clear(x, y, z)
+        for x in range(tx - 2, tx + 3):
+            for z in range(Z1 - 2, Z1 + 3):
+                for y in range(F + 31, F + 37):
+                    if max(abs(x - tx), abs(z - Z1)) == 2 or True:
+                        pass
+        for x in range(tx - 3, tx + 4):
+            for z in range(Z1 - 3, Z1 + 4):
+                corner = abs(x - tx) == 3 and abs(z - Z1) == 3
+                edge = max(abs(x - tx), abs(z - Z1)) == 3
+                if edge and not corner:
+                    for y in range(F + 32, F + 38):
+                        if abs(x - tx) <= 1 or abs(z - Z1) <= 1:
+                            b.clear(x, y, z)       # belfry arches
+                b.put(x, F + 40, z, "gold_block" if edge else "quartz_bricks")
+        for x in range(tx - 4, tx + 5):
+            for z in range(Z1 - 4, Z1 + 5):
+                if max(abs(x - tx), abs(z - Z1)) == 4 and (x + z) % 2 == 0:
+                    b.put(x, F + 40, z, "smooth_quartz_slab", type="top", waterlogged=False)
+        _lantern(b, tx, F + 35, Z1, hanging=False)
+        b.put(tx, F + 34, Z1, "gold_block")
+        _spike(b, tx, F + 41, Z1, 22, 3.4, ("blue_terracotta", "blue_terracotta", "gold_block"), down=False,
+               band="gold_block")
+        for (dx, dz) in ((3, 3), (3, -3), (-3, 3), (-3, -3)):
+            _spike(b, tx + dx, F + 41, Z1 + dz, 5, .8, ("quartz_bricks", "gold_block", "gold_block"), down=False)
+    # A portico before the door: columns, a gold entablature, a balustrade on top with lanterns.
+    for x in range(cx - 10, cx + 11):
+        for z in range(Z1 + 1, Z1 + 6):
+            b.put(x, F, z, "smooth_quartz" if (x + z) % 2 else "quartz_bricks")
+            b.put(x, F + 13, z, "smooth_quartz")
+            if z == Z1 + 5 or abs(x - cx) == 10:
+                b.put(x, F + 12, z, "gold_block")
+                b.put(x, F + 14, z, "quartz_bricks" if (x + z) % 3 else "chiseled_quartz_block")
+                b.put(x, F + 15, z, "smooth_quartz_slab", type="bottom", waterlogged=False)
+    for x in (cx - 10, cx - 6, cx + 6, cx + 10):
+        for y in range(F + 1, F + 12):
+            b.put(x, y, Z1 + 5, "chiseled_quartz_block" if y in (F + 1, F + 11) else "quartz_pillar",
+                  **({"axis": "y"} if F + 1 < y < F + 11 else {}))
+        _lantern(b, x, F + 16, Z1 + 5)
+    for x in (cx - 6, cx + 6):
+        _lantern(b, x, F + 12, Z1 + 3, hanging=True)
+    # The path from the bridge to the door, gold-edged, with lamp posts; star gardens either side.
+    for z in range(Z1 + 6, L):
+        for x in range(cx - 3, cx + 4):
+            if b.get(x, F, z) is not None:
+                b.put(x, F, z, "gold_block" if abs(x - cx) == 3 else "smooth_quartz")
+    for x in range(1, b.size[0] - 1):
+        for z in range(1, L - 1):
+            if b.get(x, F, z) != "smooth_quartz" or b.get(x, F + 1, z) is not None:
+                continue
+            inside_walls = X0 - 3 <= x <= X1 + 3 and Z0 - 1 <= z <= Z1 + 5
+            if inside_walls or abs(x - cx) <= 4:
+                continue
+            n = noise(x, z, 310)
+            b.put(x, F, z, "moss_block")
+            if n > .55:
+                b.put(x, F + 1, z, ["cornflower", "azure_bluet", "lily_of_the_valley", "allium",
+                                    "white_tulip"][int(noise(z, x, 311) * 4.99)])
+            elif n < .08:
+                b.put(x, F + 1, z, "flowering_azalea", )
+    for z in range(Z1 + 7, L - 1, 4):
+        for x in (cx - 5, cx + 5):
+            if b.get(x, F, z) is None:
+                continue
+            b.put(x, F + 1, z, "quartz_pillar", axis="y")
+            b.put(x, F + 2, z, "quartz_pillar", axis="y")
+            b.put(x, F + 3, z, "gold_block")
+            _lantern(b, x, F + 4, z)
+    # two fountains in the gardens before the portico
+    for fx in (cx - 14, cx + 14):
+        fz2 = Z1 + 4
+        for x in range(fx - 3, fx + 4):
+            for z in range(fz2 - 3, fz2 + 4):
+                r = math.hypot(x - fx, z - fz2)
+                if r <= 3.4:
+                    b.clear(x, F + 1, z)
+                    if r > 2.5:
+                        b.put(x, F + 1, z, "quartz_bricks")
+                        b.put(x, F, z, "gold_block")
+                    else:
+                        b.put(x, F + 1, z, "water", level=0)
+                        b.put(x, F, z, "sea_lantern" if r < 1 else "smooth_quartz")
+        for y in range(F + 1, F + 4):
+            b.put(fx, y, fz2, "quartz_pillar", axis="y")
+        b.put(fx, F + 4, fz2, "amethyst_block")
+        b.put(fx, F + 5, fz2, "amethyst_cluster", facing="up", waterlogged=False)
+    # The bridge: balusters, hanging lanterns under its arch, a towered gateway at the plaza end.
+    for z in range(L, SZ):
+        for x in (cx - 3, cx + 3):
+            if (z - L) % 2 == 0 and b.get(x, F + 1, z) == "smooth_quartz_slab":
+                b.put(x, F + 1, z, "quartz_pillar", axis="y")
+                b.put(x, F + 2, z, "smooth_quartz_slab", type="bottom", waterlogged=False)
+        if (z - L) % 6 == 0:
+            low = F - 1
+            while b.get(cx, low - 1, z) is not None:
+                low -= 1
+            for i in range(1, 3):
+                _chain(b, cx - 2, low - i + 1, z) if False else None
+            _lantern(b, cx, low - 1, z, hanging=True)
+    for x in (cx - 4, cx + 4):
+        zg = SZ - 3
+        for y in range(F, F + 10):
+            for dz in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    if y < F + 9 and (abs(dx) == 1 and abs(dz) == 1):
+                        b.put(x + dx, y, zg + dz, "quartz_pillar", axis="y")
+                    elif y in (F, F + 9) or (dx, dz) == (0, 0):
+                        b.put(x + dx, y, zg + dz, "quartz_bricks" if y < F + 9 else "gold_block")
+        _spike(b, x, F + 10, zg, 5, 1.2, ("quartz_bricks", "gold_block", "gold_block"), down=False)
+    for x in range(cx - 3, cx + 4):
+        rise = int(round(math.sqrt(max(0, 1 - ((x - cx) / 4.2) ** 2)) * 3))
+        b.put(x, F + 8 + rise, SZ - 3, "gold_block")
+        b.put(x, F + 9 + rise, SZ - 3, "smooth_quartz_slab", type="bottom", waterlogged=False)
+    b.put(cx, F + 7, SZ - 3, "lantern", hanging=True, waterlogged=False)
+    _chain(b, cx, F + 8, SZ - 3) if b.get(cx, F + 8, SZ - 3) is None else None
+
+    # Slim turrets on the two back corners.
+    for tx in (X0, X1):
+        for y in range(F + 1, F + H + 8):
+            for dx in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    corner = abs(dx) == 1 and abs(dz) == 1
+                    m = "gold_block" if (y - F) % 9 == 0 else "quartz_pillar" if corner else "quartz_bricks"
+                    if not corner and (y - F) % 9 in (4, 5) and (dx == 0) != (dz == 0):
+                        m = "light_blue_stained_glass"
+                    b.put(tx + dx, y, Z0 + dz, m, **({"axis": "y"} if m == "quartz_pillar" else {}))
+        _spike(b, tx, F + H + 8, Z0, 11, 1.8, ("blue_terracotta", "blue_terracotta", "gold_block"), down=False,
+               band="gold_block")
+    # ---- inside ----
+    # Galleries along both side aisles at mid-height, railed, reached by stairs by the door.
+    GY = F + 12
+    for (xa, xb, colx, inner) in ((X0 + 1, X0 + 5, X0 + 6, 1), (X1 - 5, X1 - 1, X1 - 6, -1)):
+        for x in range(xa, xb + 1):
+            for z in range(Z0 + 1, Z1):
+                stairwell = z >= Z1 - 13 and x in ((xa, xa + 1) if inner > 0 else (xb - 1, xb))
+                if not stairwell:
+                    b.put(x, GY, z, "smooth_quartz_slab", type="top", waterlogged=False)
+        for z in range(Z0 + 1, Z1):
+            rx = colx - inner
+            if b.get(rx, GY + 1, z) is None:
+                b.put(rx, GY + 1, z, "quartz_bricks" if z % 2 else "smooth_quartz")
+                b.put(rx, GY + 2, z, "smooth_quartz_slab", type="bottom", waterlogged=False)
+            if (z - Z0) % 6 == 3:
+                b.put(rx, GY - 1, z, "blue_wall_banner", facing="east" if inner > 0 else "west")
+                _lantern(b, rx, GY + 3, z)
+        # the stair: one step a block, climbing north from the door end
+        sx = (xa, xa + 1) if inner > 0 else (xb - 1, xb)
+        for i in range(12):
+            z = Z1 - 2 - i
+            for x in sx:
+                _stairs(b, x, F + 1 + i, z, "smooth_quartz", "north")
+                for y in range(F + 1, F + 1 + i):
+                    b.put(x, y, z, "quartz_bricks")
+    # chandeliers down the nave in place of the bare lanterns
+    for z in range(Z0 + 10, Z1 - 3, 8):
+        for x in (cx - 7, cx + 7):
+            for y in range(F + 16, roof_at(x)):
+                if b.get(x, y, z) in ("chain", "sea_lantern"):
+                    b.clear(x, y, z)
+        _chandelier(b, cx, F + 22, z, roof_at(cx), arms=3)
+    # gold capitals spreading from every nave column into the vault
+    for colx in (X0 + 6, X1 - 6):
+        for z in range(Z0 + 6, Z1 - 3, 6):
+            for dx, dz in H4.values():
+                _stairs(b, colx + dx, F + H - 1, z + dz, "smooth_quartz", _facing(-dx, -dz), "top")
+            b.put(colx, F + 1, z, "chiseled_quartz_block")
+            for dx, dz in H4.values():
+                _stairs(b, colx + dx, F + 1, z + dz, "smooth_quartz", _facing(-dx, -dz))
+    # a field of stars in the nave floor
+    for x in range(X0 + 8, X1 - 7):
+        for z in range(Z0 + 18, Z1):
+            if abs(x - cx) <= 3:
+                continue
+            n = noise(x, z, 320)
+            if n > .92:
+                b.put(x, F, z, "sea_lantern" if n > .985 else "gold_block")
+            elif n < .25:
+                b.put(x, F, z, "lapis_block")
+    # a canopy over the throne on four gold posts
+    cy = seat_y + 25
+    for (dx, dz) in ((-9, 0), (9, 0), (-9, 11), (9, 11)):
+        for y in range(F + 5, cy):
+            b.put(cx + dx, y, Z0 + 1 + dz, "gold_block" if y % 4 == 0 else "quartz_pillar",
+                  **({"axis": "y"} if y % 4 else {}))
+    for x in range(cx - 9, cx + 10):
+        for z in range(Z0 + 1, Z0 + 13):
+            edge = abs(x - cx) == 9 or z in (Z0 + 1, Z0 + 12)
+            if cy < roof_at(x):
+                b.put(x, cy, z, "gold_block" if edge else "blue_terracotta")
+            if edge and (x + z) % 2 == 0 and cy - 1 > seat_y + 22 and b.get(x, cy - 1, z) is None:
+                b.put(x, cy - 1, z, "end_rod", facing="down")
+    b.clear(cx, seat_y + 26, Z0 + 2)
+    b.put(cx, cy - 1, Z0 + 6, "sea_lantern")
+    # twelve pedestals round the pact altar, each with a candle in its sign's colour
+    for k in range(12):
+        a = math.radians(k * 30)
+        x, z = cx + round(5 * math.cos(a)), az + round(5 * math.sin(a))
+        if b.get(x, F + 1, z) is not None:
+            continue
+        b.put(x, F + 1, z, "chiseled_quartz_block")
+        b.put(x, F + 2, z, SIGNS[k] + "_candle", candles=3, lit=True, waterlogged=False)
+
+
 def main():
     n1, plaza, _ = gate_plaza()
     n2, hall, _ = kings_hall()
-    layout = {"version": 1, "builds": {"gate_plaza": plaza, "kings_hall": hall}}
+    layout = {"version": 2, "builds": {"gate_plaza": plaza, "kings_hall": hall}}
     out = DATA / "spirit/layout.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(layout, indent=2) + "\n")

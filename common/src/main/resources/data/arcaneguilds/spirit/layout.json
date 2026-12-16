@@ -1,12 +1,12 @@
 {
-  "version": 1,
+  "version": 2,
   "builds": {
     "gate_plaza": {
       "template": "arcaneguilds:spirit/gate_plaza",
       "origin": [
-        -24,
+        -29,
         70,
-        -24
+        -29
       ],
       "spots": {
         "arrival": [

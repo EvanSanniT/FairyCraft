@@ -103,7 +103,7 @@ def avg(img):
     return tuple(sum(p[i] for p in px) // n for i in range(3)) + (min(255, sum(p[3] for p in px) // n),)
 
 
-ALIASES = {"soul_campfire": "soul_campfire_log_lit", "pointed_dripstone": "pointed_dripstone_down_tip", "skeleton_skull": "bone_block_side", "red_wall_banner": "red_wool", "crimson_hyphae": "crimson_stem", "soul_fire": "soul_fire_0", "water": "water_still", "lava": "lava_still", "fire": "fire_0", "smooth_quartz": "quartz_block_bottom",
+ALIASES = {"blue_wall_banner": "blue_wool", "soul_campfire": "soul_campfire_log_lit", "pointed_dripstone": "pointed_dripstone_down_tip", "skeleton_skull": "bone_block_side", "red_wall_banner": "red_wool", "crimson_hyphae": "crimson_stem", "soul_fire": "soul_fire_0", "water": "water_still", "lava": "lava_still", "fire": "fire_0", "smooth_quartz": "quartz_block_bottom",
            "smooth_sandstone": "sandstone_top", "smooth_red_sandstone": "red_sandstone_top", "smooth_stone": "smooth_stone",
            "quartz_block": "quartz_block_side", "chiseled_quartz_block": "chiseled_quartz_block", "dirt_path": "dirt_path_top",
            "farmland": "farmland_moist", "campfire": "campfire_log", "bookshelf": "bookshelf", "barrel": "barrel_side",

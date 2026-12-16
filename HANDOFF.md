@@ -51,6 +51,7 @@
   - Previews: `docs/tartaros/img/` (outside, back, and one cutaway per floor). `build_preview.py` learned colours for soul campfires, dripstone, skulls, banners and hyphae.
   - Tests: `TartarosRulesTest` (5), GameTest `everyFloorIsBuiltAndNamed`. All 344 GameTests pass (`fireclaw` failed once and passed on two re-runs; it is unrelated and looks flaky). `./gradlew build` passes.
   - Note: if a build's footprint changes between layout versions, blocks of the old build that the new one doesn't cover stay put. Version 1 never left this machine, so nothing to clean up.
+- **Spirit World detail pass (done, local):** `make_spirit.py` gained `detail_plaza` and `detail_hall` (see the S1.2 row in docs/spirit-world/PLAN.md). Spots and footprints are unchanged; the plaza template is wider (59) for its orbiting rings and the hall template taller for its spires. Layout version 2: 16,089 + 47,169 blocks, placed in about 0.7 s. All 344 GameTests and `./gradlew build` pass.
 - **Tests (2026-12-16):**
   - `./gradlew build`: passes on both loaders, with all JUnit tests (new `SpiritRulesTest`, 4 tests).
   - S1.3: `SpiritRulesTest` (now 6) passes; GameTest `aSpiritDayPaysTrainingOncePerWeek` passes; all 339 GameTests pass.
