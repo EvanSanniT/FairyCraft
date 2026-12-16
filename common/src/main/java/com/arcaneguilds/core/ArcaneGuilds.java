@@ -50,6 +50,7 @@ public final class ArcaneGuilds {
         LifecycleEvent.SERVER_STARTING.register(com.arcaneguilds.core.config.ServerSettings::load);
         LifecycleEvent.SERVER_STOPPED.register(server -> {
             com.arcaneguilds.core.config.ServerSettings.reset();
+            com.arcaneguilds.world.spirit.SpiritBuilds.reset();
             com.arcaneguilds.core.network.Handshake.clear();
             Casting.reset();
             com.arcaneguilds.magic.UnisonRaids.reset();

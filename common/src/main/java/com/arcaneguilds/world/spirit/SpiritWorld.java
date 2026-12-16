@@ -35,8 +35,8 @@ import net.minecraft.world.level.saveddata.SavedData;
 /**
  * The Celestial Spirit World (docs/spirit-world/PLAN.md, step S1.1): a starlit void dimension where nothing
  * can be hurt and nothing can be built or broken except by staff. Its type, dimension and biome are data under
- * {@code data/arcaneguilds/}. The first time anyone arrives, a temporary Gate Plaza is laid at the arrival point;
- * the real builds come in S1.2.
+ * {@code data/arcaneguilds/}. The first time anyone arrives, the Gate Plaza and the Hall of the King
+ * are placed ({@link SpiritBuilds}, S1.2).
  *
  * <p>Who may enter (S1.1): staff, and Celestial Spirit mages. Inside, {@code /spiritworld leave} takes you back
  * where you came from and tells you how much "human-world time" slipped by (one Spirit Day = three months).
@@ -170,19 +170,31 @@ public final class SpiritWorld {
         p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(sub)));
     }
 
-    // ---- the temporary Gate Plaza ----
+    // ---- the builds ----
 
-    /** Lays the plaza if it isn't there yet. Returns the number of blocks placed (0 if it already stood). */
+    /**
+     * Places the Gate Plaza and the Hall of the King if they aren't there yet, or if the layout's version is newer
+     * than the one this server last placed. Returns the number of templates placed (0 if all was in place).
+     */
     public static int ensurePlaza(ServerLevel level) {
         var data = Data.get(level.getServer());
-        if (data.plazaBuilt && !level.getBlockState(ARRIVAL.below()).isAir()) return 0;
-        int n = buildPlaza(level);
+        int want = SpiritBuilds.layout(level.getServer()).version();
+        if (data.buildsVersion >= want && !level.getBlockState(ARRIVAL.below()).isAir()) return 0;
+        int n = SpiritBuilds.placeAll(level);
+        if (n == 0) buildPlaza(level); // templates missing: at least give arrivals somewhere to stand
         data.plazaBuilt = true;
+        data.buildsVersion = want;
         data.setDirty();
         return n;
     }
 
-    /** A disc of pale stone with a gold rim and eight lantern spokes, the arrival point at its centre. */
+    /** The named spot from the layout (arrival, gate, door, altar, throne), or the arrival point. */
+    public static BlockPos spot(MinecraftServer server, String name) {
+        var at = SpiritBuilds.layout(server).spot(name);
+        return at == null ? ARRIVAL : at;
+    }
+
+    /** Fallback only: a disc of pale stone with a gold rim and lantern spokes, the arrival point at its centre. */
     static int buildPlaza(ServerLevel level) {
         int placed = 0;
         BlockPos floor = ARRIVAL.below();
@@ -235,8 +247,8 @@ public final class SpiritWorld {
                 .then(Commands.literal("rebuild").requires(s -> s.hasPermission(2)).executes(c -> {
                     ServerLevel level = c.getSource().getServer().getLevel(LEVEL);
                     if (level == null) return 0;
-                    int n = buildPlaza(level);
-                    c.getSource().sendSuccess(() -> Component.literal("Gate Plaza rebuilt (" + n + " blocks)."), true);
+                    int n = SpiritBuilds.placeAll(level);
+                    c.getSource().sendSuccess(() -> Component.literal("Spirit World builds re-placed (" + n + " pieces)."), true);
                     return 1;
                 })));
     }
@@ -270,6 +282,7 @@ public final class SpiritWorld {
     /** Server-wide Spirit World state, saved with the Overworld. */
     public static final class Data extends SavedData {
         boolean open = true, plazaBuilt;
+        int buildsVersion;
 
         static final SavedData.Factory<Data> FACTORY = new SavedData.Factory<>(Data::new, Data::load, null);
 
@@ -285,6 +298,7 @@ public final class SpiritWorld {
             var d = new Data();
             d.open = !tag.contains("open") || tag.getBoolean("open");
             d.plazaBuilt = tag.getBoolean("plaza_built");
+            d.buildsVersion = tag.getInt("builds_version");
             return d;
         }
 
@@ -292,6 +306,7 @@ public final class SpiritWorld {
         public CompoundTag save(CompoundTag tag, HolderLookup.Provider lookup) {
             tag.putBoolean("open", open);
             tag.putBoolean("plaza_built", plazaBuilt);
+            tag.putInt("builds_version", buildsVersion);
             return tag;
         }
     }

@@ -90,6 +90,24 @@ public class SpiritWorldTests {
         });
     }
 
+    @GameTest(template = "empty", batch = "spirit_world", timeoutTicks = 200)
+    public static void plazaAndHallArePlaced(GameTestHelper h) {
+        var p = celestial(h);
+        SpiritWorld.enter(p);
+        var level = p.serverLevel();
+        var server = p.server;
+        h.assertTrue(level.getBlockState(SpiritWorld.ARRIVAL.below()).is(net.minecraft.world.level.block.Blocks.CHISELED_QUARTZ_BLOCK),
+                "the arrival point is the plaza's centre stone");
+        var altar = SpiritWorld.spot(server, "altar");
+        h.assertTrue(level.getBlockState(altar.offset(0, 1, -3)).is(net.minecraft.world.level.block.Blocks.LECTERN),
+                "the pact altar's lectern stands in the Hall of the King");
+        var door = SpiritWorld.spot(server, "door");
+        h.assertTrue(level.getBlockState(door.below()).isSolid(), "the hall door has floor in front of it");
+        h.assertTrue(level.getBlockState(new net.minecraft.core.BlockPos(0, 100, -40)).isSolid(), "the bridge spans the gap");
+        SpiritWorld.leave(p);
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "spirit_world", timeoutTicks = 100)
     public static void buildsAreProtected(GameTestHelper h) {
         var p = celestial(h);

@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "builds": {
+    "gate_plaza": {
+      "template": "arcaneguilds:spirit/gate_plaza",
+      "origin": [
+        -24,
+        70,
+        -24
+      ],
+      "spots": {
+        "arrival": [
+          0,
+          101,
+          0
+        ],
+        "gate": [
+          0,
+          101,
+          -11
+        ]
+      }
+    },
+    "kings_hall": {
+      "template": "arcaneguilds:spirit/kings_hall",
+      "origin": [
+        -24,
+        70,
+        -135
+      ],
+      "spots": {
+        "door": [
+          0,
+          101,
+          -69
+        ],
+        "altar": [
+          0,
+          101,
+          -106
+        ],
+        "throne": [
+          0,
+          111,
+          -125
+        ]
+      }
+    }
+  }
+}
