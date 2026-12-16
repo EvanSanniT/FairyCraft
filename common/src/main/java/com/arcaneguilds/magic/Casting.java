@@ -2428,6 +2428,7 @@ public final class Casting {
         expireTimeSlows(server);
         advanceRoars(server);
         advanceShots(server);
+        flushHits();
         if (loadStart != 0) {
             long nanos = System.nanoTime() - loadStart;
             int liveShots = 0;
@@ -2987,6 +2988,7 @@ public final class Casting {
         drawnItems.clear();
         itemSwapReady.clear();
         dodgePassUntil.clear();
+        pendingHits.clear();
         dodgePreferred.clear();
         dodgeDirs.clear();
         breakFreeMashes.clear();
@@ -3076,8 +3078,33 @@ public final class Casting {
             send(p, fx);
             return;
         }
-        for (var viewer : p.serverLevel().players())
-            if (viewer.distanceToSqr(p) <= 64 * 64) send(viewer, fx);
+        // Step 3.14 follow-up (Evan, Dec 15): a spell that hits several targets in one tick used to send one packet
+        // per target; queue them and send one "hits" packet per caster per tick (flushHits), keeping each cast
+        // within the 3-message budget in look-update.md.
+        pendingHits.computeIfAbsent(p, k -> new net.minecraft.nbt.ListTag()).add(t);
+    }
+
+    private static final Map<ServerPlayer, net.minecraft.nbt.ListTag> pendingHits = new java.util.LinkedHashMap<>();
+
+    /** Sends the hit effects queued this tick: one packet per caster (a plain "hit" when there was only one). */
+    static void flushHits() {
+        if (pendingHits.isEmpty()) return;
+        for (var e : pendingHits.entrySet()) {
+            ServerPlayer p = e.getKey();
+            var list = e.getValue();
+            if (list.isEmpty() || p.isRemoved() && p.connection == null) continue;
+            CompoundTag t;
+            if (list.size() == 1) t = list.getCompound(0);
+            else {
+                t = new CompoundTag();
+                t.putString("phase", "hits");
+                t.put("hits", list);
+            }
+            var fx = new ModNetwork.Effect(t);
+            for (var viewer : p.serverLevel().players())
+                if (viewer.distanceToSqr(p) <= 64 * 64) send(viewer, fx);
+        }
+        pendingHits.clear();
     }
 
     /** Sends the world-space rank-up flash & stamp effect to nearby viewers. */

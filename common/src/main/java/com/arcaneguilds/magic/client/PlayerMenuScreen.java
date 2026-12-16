@@ -645,22 +645,21 @@ public final class PlayerMenuScreen extends Screen {
                 int lv = Math.max(1, state().getInt("level"));
                 int prestige = Math.max(0, state().getInt("prestige"));
                 boolean cOpen = com.arcaneguilds.magic.MovementSpells.unlockedRankC(lv, prestige);
-                int pick = state().getInt("dodge_pick");
-                int activeIdx = pick == 1 ? 0 : (pick == 2 && cOpen) ? 1 : (cOpen && dodgeMoves.size() > 1 ? 1 : 0);
                 int dh = 16, dgap = 4;
                 int dw = (room - dgap) / 2;
                 for (int i = 0; i < Math.min(2, dodgeMoves.size()); i++) {
                     MoveDef dm = dodgeMoves.get(i);
                     boolean rankC = com.arcaneguilds.magic.MovementSpells.isRankC(dm);
                     boolean unlocked = !rankC || cOpen;
-                    boolean selected = unlocked && i == activeIdx;
+                    boolean selected = unlocked;
                     int dx = left + i * (dw + dgap);
                     boolean hover = mx >= dx && mx < dx + dw && my >= cy && my < cy + dh;
                     g.fill(dx, cy, dx + dw, cy + dh, selected ? accent : unlocked ? FRAME : 0xffb8a07a);
                     g.fill(dx + 1, cy + 1, dx + dw - 1, cy + dh - 1,
                             !unlocked ? 0xffd9c49c : selected ? 0xfffbe7bd : hover ? 0xffffebbc : ROW);
                     String rankTag = rankC ? "Rank C" : "Lv 1";
-                    String label = "Dodge [" + ClientEvents.glyph(ClientEvents.DODGE) + "] "
+                    String keyHint = (i == 0 ? "" : "Shift+") + ClientEvents.glyph(ClientEvents.DODGE);
+                    String label = "[" + keyHint + "] "
                             + Component.translatableWithFallback(dm.translationKey(), dm.title()).getString();
                     int tagW = font.width(rankTag) + 6;
                     if (!unlocked) {
@@ -672,8 +671,6 @@ public final class PlayerMenuScreen extends Screen {
                         g.drawString(font, MenuLayout.fit(label, dw - tagW - 8, font::width), dx + 5, cy + 4, INK, false);
                         g.drawString(font, rankTag, dx + dw - tagW, cy + 4, selected ? accent : MUTED, false);
                         if (hover) tip = Component.literal(dm.title() + " · " + meta(dm));
-                        final int slotIdx = i + 1;
-                        clicks.add(new Click(dx, cy, dw, dh, () -> ClientPayloads.intent("dodge_pick", Integer.toString(slotIdx))));
                     }
                 }
                 cy += dh + 4;

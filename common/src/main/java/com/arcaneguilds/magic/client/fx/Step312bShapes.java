@@ -73,6 +73,43 @@ public final class Step312bShapes {
         glow(SLAB, .45f * fade, lit, out);
     }
 
+    /**
+     * Evan (Dec 15, review): the dodges looked like flat lines. Every movement spell now sheds Roar-style pixel puffs in its element along the path. Small for
+     * normal magic, a little bigger for Lost Magic. {@code from}/{@code to} are the track points (about hip height).
+     */
+    public static void dodgeFlair(FxCanvas canvas, double[] from, double[] to, double u, String element, boolean lost,
+                                  int rgb, boolean low) {
+        double prog = Math.clamp(u, 0, 1);
+        float fade = (float) Math.max(0, 1 - Math.max(0, prog - .25) / .75);
+        if (fade <= .02f) return;
+        String palette = puffPalette(element);
+        int n = low ? 3 : lost ? 8 : 6;
+        double size = lost ? .36 : .27;
+        for (int i = 0; i < n; i++) {
+            double t = n == 1 ? 0 : (double) i / (n - 1);
+            double wob = Math.sin(i * 2.3 + prog * 6) * .12;
+            Step33Shapes.risingPuff(canvas, palette, rgb, i % 2 == 0,
+                    from[0] + (to[0] - from[0]) * t + wob, from[1] - .35 + prog * (.4 + .1 * i),
+                    from[2] + (to[2] - from[2]) * t - wob, size * (1 - .4 * t), Math.PI, fade * (1 - .35f * (float) t));
+        }
+    }
+
+    /** The Roar puff palette for a move element; elements with no palette are shaded from the move's tint. */
+    static String puffPalette(String element) {
+        if (element == null) return "wind";
+        return switch (element) {
+            case "fire" -> "fire";
+            case "ice" -> "ice";
+            case "lightning" -> "lightning";
+            case "dark", "shadow" -> "dark";
+            case "light" -> "white";
+            case "celestial" -> "gold";
+            case "iron", "earth", "physical", "gravity" -> "iron";
+            case "poison" -> "poison";
+            default -> "wind";
+        };
+    }
+
     /** True Heavenly Body Magic: Sema: falling celestial meteor boulder with fiery golden corona rings. */
     public static void sema(FxTarget out, Frame fr, double radius, double age, double delay,
                             int rgb, int light) {

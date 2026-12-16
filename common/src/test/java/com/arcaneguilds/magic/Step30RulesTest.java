@@ -132,6 +132,9 @@ class Step30RulesTest {
         for (var row : rows) {
             assertTrue(Double.isFinite(row.score()) && row.score() > 0, row.move() + " must score above zero");
             if (row.band() != null && row.band().contains(row.score())) continue;
+            // Evan (Dec 10 and Dec 15): Direct Line and Homing Shot stay nerfed on purpose (rookie balance,
+            // step 2.16); balance.json "ignore" keeps them out of the bands, so don't pull them back up.
+            if (bands.ignore().contains(row.move())) continue;
             failures.add(row.move() + " [" + row.key() + "] · " + row.tooltip());
         }
         var rarityProblems = BalanceReport.rarityOrderProblems(bands);

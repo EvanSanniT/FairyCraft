@@ -25,8 +25,9 @@ public final class ClientEvents {
             TRAVEL = key("travel", 66),
             POWER_UP = key("powerup", 72),
             UNISON = key("unison", 85),
-            // Step 3.12b: Left Alt casts the equipped per-school movement spell (outside the 4 spell slots).
-            DODGE = key("dodge", 342);
+            // Step 3.12b, Evan (Dec 15): C casts the Level 1 dash, Shift+C the Rank C movement spell
+            // (not every keyboard has Left Alt; one key keeps the controls simple).
+            DODGE = key("dodge", 67);
 
     private static KeyMapping key(String name, int code) {
         return new KeyMapping(
@@ -128,7 +129,7 @@ public final class ClientEvents {
                 String dir = mc.player.input.forwardImpulse < -0.1f ? "back"
                         : mc.player.input.leftImpulse > 0.1f ? "left"
                         : mc.player.input.leftImpulse < -0.1f ? "right" : "forward";
-                ClientPayloads.intent(mc.player.isShiftKeyDown() ? "dodge1" : "dodge", dir);
+                ClientPayloads.intent(mc.player.isShiftKeyDown() ? "dodge2" : "dodge1", dir);
             }
         }
     }
