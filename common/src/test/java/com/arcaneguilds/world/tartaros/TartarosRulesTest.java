@@ -29,8 +29,40 @@ class TartarosRulesTest {
     }
 
     @Test
+    void floors() {
+        int[] ys = {101, 110, 119, 131, 141, 157};
+        assertEquals(-1, TartarosRules.floorAt(99, ys));
+        assertEquals(0, TartarosRules.floorAt(101, ys));
+        assertEquals(0, TartarosRules.floorAt(109.4, ys), "on the stair below floor 2 you are still on floor 1");
+        assertEquals(1, TartarosRules.floorAt(110, ys));
+        assertEquals(5, TartarosRules.floorAt(160, ys));
+        assertEquals("Floor 3 of 5", TartarosRules.floorLine(2));
+        assertEquals("The roof of the Cube", TartarosRules.floorLine(5));
+    }
+
+    static String json() throws Exception {
+        return Files.readString(Path.of("src/main/resources/data/arcaneguilds/tartaros/layout.json"));
+    }
+
+    @Test
+    void layoutFloorsMatchTheRules() throws Exception {
+        var names = com.google.gson.JsonParser.parseString(json()).getAsJsonObject().getAsJsonArray("floors");
+        assertEquals(TartarosRules.FLOOR_NAMES.size(), names.size());
+        for (int i = 0; i < names.size(); i++) assertEquals(TartarosRules.FLOOR_NAMES.get(i), names.get(i).getAsString());
+        var l = BuildLayout.parse(json());
+        int last = Integer.MIN_VALUE;
+        for (int i = 0; i < names.size(); i++) {
+            var f = l.spot("floor_" + i);
+            assertNotNull(f, "floor_" + i);
+            assertTrue(f.getY() > last, "floors go up");
+            last = f.getY();
+        }
+        assertEquals(l.spot("arrival").getY(), l.spot("floor_0").getY(), "the Gate Hall is level with the ledge");
+    }
+
+    @Test
     void layout() throws Exception {
-        var l = BuildLayout.parse(Files.readString(Path.of("src/main/resources/data/arcaneguilds/tartaros/layout.json")));
+        var l = BuildLayout.parse(json());
         assertTrue(l.version() >= 1);
         assertTrue(l.pieces().containsKey("cube"));
         assertEquals(new net.minecraft.core.BlockPos(0, 101, 0), l.spot("arrival"));

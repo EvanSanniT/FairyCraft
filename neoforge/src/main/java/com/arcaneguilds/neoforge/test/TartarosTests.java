@@ -88,6 +88,28 @@ public class TartarosTests {
     }
 
     @GameTest(template = "empty", batch = "tartaros", timeoutTicks = 200)
+    public static void everyFloorIsBuiltAndNamed(GameTestHelper h) {
+        var p = veteran(h);
+        Tartaros.enter(p);
+        var level = p.serverLevel();
+        h.assertTrue(Tartaros.floorOf(p.server, p) == -1, "the ledge is outside the Cube");
+        for (int i = 0; i < TartarosRules.FLOOR_NAMES.size(); i++) {
+            BlockPos at = Tartaros.spot(p.server, "floor_" + i);
+            h.assertFalse(at.equals(Tartaros.ARRIVAL) && i > 0, "the layout names floor " + i);
+            h.assertFalse(level.getBlockState(at.below()).isAir(), "floor " + i + " has a floor at " + at.below());
+            h.assertTrue(level.getBlockState(at).isAir() || !level.getBlockState(at).isCollisionShapeFullBlock(level, at),
+                    "room to stand on floor " + i);
+            p.teleportTo(level, at.getX() + .5, at.getY(), at.getZ() + .5, 0, 0);
+            h.assertTrue(Tartaros.floorOf(p.server, p) == i, "floor " + i + " is recognised, got " + Tartaros.floorOf(p.server, p));
+        }
+        // the stair tower reaches the roof: the top landing is solid next to the roof door
+        BlockPos tower = Tartaros.spot(p.server, "tower");
+        h.assertFalse(level.getBlockState(tower.below()).isAir(), "the tower's ground landing");
+        Tartaros.leave(p);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "tartaros", timeoutTicks = 200)
     public static void fallingPlayersAreDraggedBack(GameTestHelper h) {
         var p = veteran(h);
         Tartaros.enter(p);

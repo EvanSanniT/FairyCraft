@@ -34,6 +34,25 @@ public final class TartarosRules {
         return null;
     }
 
+    /** The Cube's floors, bottom to top (the same list as {@code floors} in tartaros/layout.json). */
+    public static final java.util.List<String> FLOOR_NAMES = java.util.List.of("The Gate Hall", "The Rebirth Hall",
+            "The Nine Gates", "The Shade's Room", "Throne of the Book", "The Crown");
+
+    /**
+     * Which floor a player standing at feet height {@code y} is on, given each floor's walking height (ascending):
+     * the highest floor whose walking height they have reached. -1 below the first.
+     */
+    public static int floorAt(double y, int[] floorY) {
+        int at = -1;
+        for (int i = 0; i < floorY.length; i++) if (y >= floorY[i] - 0.5) at = i;
+        return at;
+    }
+
+    /** The subtitle shown on reaching a floor, e.g. "Floor 3 of 6". The Crown is the roof. */
+    public static String floorLine(int floor) {
+        return floor == FLOOR_NAMES.size() - 1 ? "The roof of the Cube" : "Floor " + (floor + 1) + " of " + (FLOOR_NAMES.size() - 1);
+    }
+
     /** How much a rescue hurts: never enough to kill, always leaves at least one heart. */
     public static float rescueDamage(float health) {
         return Math.max(0f, Math.min(RESCUE_COST, health - 2f));

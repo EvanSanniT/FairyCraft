@@ -59,13 +59,54 @@ public final class Tartaros {
         return inside(level) && !(who instanceof ServerPlayer p && p.isCreative());
     }
 
-    /** Catches players who fall off the ledge or bridge. */
+    /** The floor each player was last seen on (not saved: a fresh title after a restart is fine). */
+    private static final java.util.Map<java.util.UUID, Integer> FLOOR = new java.util.HashMap<>();
+
+    /** Catches players who fall off the ledge or bridge, and names each floor of the Cube as players reach it. */
     public static void tick(MinecraftServer server) {
         if (server.getTickCount() % 10 != 5) return;
         ServerLevel level = server.getLevel(LEVEL);
         if (level == null) return;
-        for (ServerPlayer p : java.util.List.copyOf(level.players()))
+        for (ServerPlayer p : java.util.List.copyOf(level.players())) {
             if (!p.isSpectator() && !p.isCreative() && p.getY() < TartarosRules.RESCUE_Y) rescue(p);
+            int floor = floorOf(server, p);
+            Integer was = FLOOR.put(p.getUUID(), floor);
+            if (floor >= 0 && (was == null || was != floor)) announceFloor(p, floor);
+        }
+    }
+
+    /** Which floor of the Cube a player is on, or -1 outside it. */
+    public static int floorOf(MinecraftServer server, ServerPlayer p) {
+        if (!contains(p)) return -1;
+        var layout = TartarosBuilds.BUILDS.layout(server);
+        BlockPos min = layout.spot("cube_min"), max = layout.spot("cube_max");
+        if (min == null || max == null) return -1;
+        if (p.getX() < min.getX() || p.getX() > max.getX() + 1 || p.getZ() < min.getZ() || p.getZ() > max.getZ() + 1
+                || p.getY() < min.getY() || p.getY() > max.getY()) return -1;
+        int[] ys = new int[TartarosRules.FLOOR_NAMES.size()];
+        for (int i = 0; i < ys.length; i++) {
+            BlockPos f = layout.spot("floor_" + i);
+            if (f == null) return -1;
+            ys[i] = f.getY();
+        }
+        return TartarosRules.floorAt(p.getY(), ys);
+    }
+
+    static void announceFloor(ServerPlayer p, int floor) {
+        p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 40, 15));
+        p.connection.send(new ClientboundSetTitleTextPacket(
+                Component.literal(TartarosRules.FLOOR_NAMES.get(floor)).withStyle(s -> s.withColor(EMBER))));
+        p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(TartarosRules.floorLine(floor))));
+    }
+
+    /** Forget a player who left the server. */
+    public static void forget(ServerPlayer p) {
+        FLOOR.remove(p.getUUID());
+    }
+
+    /** Forget per-player floor tracking (server stop). */
+    public static void reset() {
+        FLOOR.clear();
     }
 
     static void rescue(ServerPlayer p) {

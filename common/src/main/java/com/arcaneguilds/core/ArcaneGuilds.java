@@ -47,12 +47,14 @@ public final class ArcaneGuilds {
         PlayerEvent.PLAYER_JOIN.register(CommonEvents::login);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.network.Handshake::join);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.core.network.Handshake::quit);
+        PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.tartaros.Tartaros::forget);
         TickEvent.SERVER_POST.register(com.arcaneguilds.core.network.Handshake::tick);
         LifecycleEvent.SERVER_STARTING.register(com.arcaneguilds.core.config.ServerSettings::load);
         LifecycleEvent.SERVER_STOPPED.register(server -> {
             com.arcaneguilds.core.config.ServerSettings.reset();
             com.arcaneguilds.world.spirit.SpiritBuilds.reset();
             com.arcaneguilds.world.tartaros.TartarosBuilds.BUILDS.reset();
+            com.arcaneguilds.world.tartaros.Tartaros.reset();
             com.arcaneguilds.core.network.Handshake.clear();
             Casting.reset();
             com.arcaneguilds.magic.UnisonRaids.reset();

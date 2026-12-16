@@ -80,7 +80,9 @@ public final class BuildLayout {
     /** Places every piece. Returns how many templates were placed. */
     public int placeAll(ServerLevel level) {
         int n = 0;
+        long start = System.nanoTime();
         for (var piece : layout(level.getServer()).pieces().values()) if (place(level, piece)) n++;
+        LOGGER.info("Placed {} build piece(s) from {} in {} ms", n, path, (System.nanoTime() - start) / 1_000_000);
         return n;
     }
 

@@ -1,4 +1,4 @@
-# HANDOFF: Celestial Spirit World S1.1–S1.3 and Tartaros T1.1 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
+# HANDOFF: Celestial Spirit World S1.1–S1.3 and Tartaros T1.1–T1.2 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
 
 - **Goal:** the first step of the Spirit World dimension ([docs/spirit-world/PLAN.md](docs/spirit-world/PLAN.md)), Phase 5 step 5.8. Brad builds it. The Tartaros plan is in [docs/tartaros/PLAN.md](docs/tartaros/PLAN.md).
 - **Last agent:** Claude, 2026-12-16
@@ -41,6 +41,16 @@
   - Combat is real. Falling below y 40 drags you back to the ledge for up to 3 hearts (never below 1 heart) plus Weakness.
   - Not yet covered: explosions inside the Cube are not blocked (no mobs there yet; handle in T1.4).
   - Tests: `TartarosRulesTest` (3), GameTests `TartarosTests` (4). All 343 GameTests pass; `./gradlew build` passes.
+- **T1.2 the Cube's floors (done, local):**
+  - `tools/art/tartaros/make_tartaros.py` rewritten: a 57-block Cube (105,360 blocks, template 83 x 123 x 131). Layout `version` 2, so a server that placed version 1 re-places it.
+  - Floors (slabs at +0, +9, +18, +30, +40; roof at +56): the Gate Hall, the Rebirth Hall, the Nine Gates (nine themed chambers with numbered, barred gates), the Shade's Room, Throne of the Book, and the Crown (roof arena).
+  - A spiral stair tower on the east face (half a block per step, so it is a walk) with a door into every floor and onto the roof.
+  - `layout.json` now has `floors` and the spots `floor_0`..`floor_5`, `tower`, `cube_min`, `cube_max`. The script checks every floor spot is clear to stand in.
+  - `Tartaros.floorOf` and a title ("The Nine Gates / Floor 3 of 5") whenever a player reaches a new floor. Tracking is in memory and cleared on quit and server stop.
+  - `BuildLayout.placeAll` logs how long placing took: about 0.9 s for the Cube, once per server.
+  - Previews: `docs/tartaros/img/` (outside, back, and one cutaway per floor). `build_preview.py` learned colours for soul campfires, dripstone, skulls, banners and hyphae.
+  - Tests: `TartarosRulesTest` (5), GameTest `everyFloorIsBuiltAndNamed`. All 344 GameTests pass (`fireclaw` failed once and passed on two re-runs; it is unrelated and looks flaky). `./gradlew build` passes.
+  - Note: if a build's footprint changes between layout versions, blocks of the old build that the new one doesn't cover stay put. Version 1 never left this machine, so nothing to clean up.
 - **Tests (2026-12-16):**
   - `./gradlew build`: passes on both loaders, with all JUnit tests (new `SpiritRulesTest`, 4 tests).
   - S1.3: `SpiritRulesTest` (now 6) passes; GameTest `aSpiritDayPaysTrainingOncePerWeek` passes; all 339 GameTests pass.
@@ -49,7 +59,7 @@
   - Not done yet: a client run to look at it.
 - **Next:**
   1. S1.2b: a starfield sky renderer.
-  2. T1.2: the Cube's floors.
+  2. T1.3: Barrier Particle clouds, or a detail pass on the Spirit World builds to match the Cube.
 - **Decisions and open questions:** see the two PLAN files. In S1.1 only Celestial Spirit mages and staff can enter, pending the entry decision.
 - **How to run:**
   - JUnit: `./gradlew :common:test`

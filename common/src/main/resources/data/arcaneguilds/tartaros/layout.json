@@ -1,12 +1,20 @@
 {
-  "version": 1,
+  "version": 2,
+  "floors": [
+    "The Gate Hall",
+    "The Rebirth Hall",
+    "The Nine Gates",
+    "The Shade's Room",
+    "Throne of the Book",
+    "The Crown"
+  ],
   "builds": {
     "cube": {
       "template": "arcaneguilds:tartaros/cube",
       "origin": [
-        -24,
-        76,
-        -72
+        -41,
+        60,
+        -110
       ],
       "spots": {
         "arrival": [
@@ -17,17 +25,62 @@
         "gate": [
           0,
           101,
-          -28
+          -41
         ],
         "hall": [
           0,
           101,
-          -48
+          -69
         ],
         "seal": [
           0,
           100,
-          -48
+          -69
+        ],
+        "tower": [
+          36,
+          101,
+          -69
+        ],
+        "cube_min": [
+          -28,
+          100,
+          -97
+        ],
+        "cube_max": [
+          37,
+          186,
+          -41
+        ],
+        "floor_0": [
+          25,
+          101,
+          -69
+        ],
+        "floor_1": [
+          25,
+          110,
+          -69
+        ],
+        "floor_2": [
+          25,
+          119,
+          -69
+        ],
+        "floor_3": [
+          25,
+          131,
+          -69
+        ],
+        "floor_4": [
+          25,
+          141,
+          -69
+        ],
+        "floor_5": [
+          25,
+          157,
+          -69
         ]
       }
     }
