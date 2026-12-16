@@ -26,7 +26,10 @@ final class WingsClient {
         // Step 2.18: Animal Soul: Bird (a movement form) flies on the same wings, for the local player.
         Wings.client(p -> LedgerEffects.hasWings(p.getId())
                 || LedgerEffects.hasBird(p.getId())
-                || p == Minecraft.getInstance().player && "glide".equals(ClientPayloads.state.getString("travel")));
+                || LedgerEffects.hasExceedFlight(p.getId())
+                || (p == Minecraft.getInstance().player
+                        && ("glide".equals(ClientPayloads.state.getString("travel"))
+                                || ClientPayloads.state.getString("travel").startsWith("exceed:"))));
     }
 
     static void tick(Minecraft mc) {
@@ -39,7 +42,8 @@ final class WingsClient {
         if (!p.isFallFlying() || !Wings.active(p)) return;
         // Evan (Dec 11): movement forms glide, they don't fly. The bird's wings only open a glide: no
         // wing-beat thrust and no climbing. Partial forms glide too; only full transformations fly (Evan, Dec 11).
-        if (!LedgerEffects.hasFlight(p.getId())) return;
+        if (!LedgerEffects.hasFlight(p.getId()) && !LedgerEffects.hasExceedFlight(p.getId())
+                && !(p == mc.player && ClientPayloads.state.getString("travel").startsWith("exceed:"))) return;
         Vec3 v = p.getDeltaMovement();
         if (p.input.forwardImpulse > 0) {
             Vec3 look = p.getLookAngle();

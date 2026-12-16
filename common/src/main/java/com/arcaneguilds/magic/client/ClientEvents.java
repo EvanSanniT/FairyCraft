@@ -39,9 +39,10 @@ public final class ClientEvents {
 
     /** Step 2.18: the short V hint for a movement form ("run", "blink", "stop"). */
     static String travelVerb(String title, boolean held) {
-        if (held) return "stop";
+        if (held) return title.contains("Aera") ? "land" : "stop";
         String t = title.toLowerCase(java.util.Locale.ROOT);
-        return t.contains("blink") || t.contains("step") ? "blink" : t.contains("lightning") ? "bolt"
+        return t.contains("aera") ? "fly"
+                : t.contains("blink") || t.contains("step") ? "blink" : t.contains("lightning") ? "bolt"
                 : t.contains("wind") || t.contains("glide") || t.contains("ride") || t.contains("gravity") ? "ride"
                 : t.contains("bird") || t.contains("wings") ? "wings" : t.contains("giant") ? "giant"
                 : t.contains("thrust") || t.contains("jump") || t.contains("vault") || t.contains("leap")
@@ -293,6 +294,7 @@ public final class ClientEvents {
         for (int i = 0; i < n; i++) keys[i] = selected == i ? glyph(CAST) : "⇧";
         // Evan (Dec 11): the partial Satan Soul spell is gone; Soul Extinctor's mini transformation is Satan Soul now.
         boolean inSatanSoul = LedgerEffects.hasForm(mc.player.getId(), "arcaneguilds:soul_extinctor");
+        boolean exceedCarrying = s.getBoolean("exceed_carrying");
         if (school != null) {
             StringBuilder line = new StringBuilder();
             for (int i = 0; i < n; i++) {
@@ -307,17 +309,22 @@ public final class ClientEvents {
                         || (LedgerEffects.hasForm(mc.player.getId(), reqForm) && !s.getBoolean("spent"));
                 boolean persistentForm = KnownBehaviors.FORM.equals(slots[i].behavior().type())
                         && slots[i].behavior().flag("persist", true);
-                usable[i] = s.getFloat("mana") >= costs[i]
+                usable[i] = !exceedCarrying
+                        && s.getFloat("mana") >= costs[i]
                         && formOk
                         && (!persistentForm || !LedgerEffects.hasForm(mc.player.getId(), slots[i].id()));
-                if (i == selected)
+                if (!exceedCarrying && i == selected)
                     line.append(net.minecraft.network.chat.Component.translatableWithFallback(
                             slots[i].translationKey(), slots[i].title()).getString())
                             .append(" [").append(glyph(CAST)).append("]");
             }
-            if (line.length() > 0 && slotCount() > 1) actionHints.append("⇧Scroll");
+            if (exceedCarrying) {
+                String tap = s.getString("exceed_tap");
+                line.append(tap.isEmpty() ? "Exceed Tap" : tap).append(" [").append(glyph(CAST)).append("]");
+            }
+            if (!exceedCarrying && line.length() > 0 && slotCount() > 1) actionHints.append("⇧Scroll");
             // Step 2.14 (Evan's pick 4): with items on the shelf, say which key draws them.
-            if (line.length() > 0 && hasItems(s))
+            if (!exceedCarrying && line.length() > 0 && hasItems(s))
                 actionHints.append(actionHints.length() > 0 ? " · " : "").append(glyph(ITEM)).append(" items");
             // Step 2.18: the movement form, named by what it does (on its own key since Dec 11).
             String travelTitle = s.getString("travel_title");

@@ -55,10 +55,59 @@ public final class LedgerEffects {
     /** Step 2.18: Animal Soul: Bird's look id, drawn by {@link com.arcaneguilds.magic.client.fx.Step218Shapes}. */
     static final String BIRD = "arcaneguilds:animal_soul_bird";
 
-    /** Step 2.18: shows or drops a player's feathered bird wings as their movement form starts or ends. */
+    record ExceedDisplay(String slug, boolean carry) {}
+    private static final Map<Integer, String> EXCEED_CARRIES = new HashMap<>();
+    private static final Map<Integer, ExceedDisplay> BENCH_EXCEEDS = new HashMap<>();
+
+    static void benchExceed(int owner, String slug, boolean carry) {
+        if (slug == null || slug.isEmpty()) BENCH_EXCEEDS.remove(owner);
+        else BENCH_EXCEEDS.put(owner, new ExceedDisplay(slug, carry));
+    }
+
+    static boolean hasExceedFlight(int owner) {
+        if (EXCEED_CARRIES.containsKey(owner)) return true;
+        var bench = BENCH_EXCEEDS.get(owner);
+        return bench != null && bench.carry();
+    }
+
+    static ExceedDisplay exceedDisplay(net.minecraft.world.entity.player.Player player) {
+        int id = player.getId();
+        var bench = BENCH_EXCEEDS.get(id);
+        if (bench != null) return bench;
+        String carried = EXCEED_CARRIES.get(id);
+        if (carried != null) return new ExceedDisplay(carried, true);
+        var mc = Minecraft.getInstance();
+        if (player == mc.player && ClientPayloads.state.getBoolean("exceed_carrying")) {
+            String slug = ClientPayloads.state.getString("exceed");
+            if (!slug.isEmpty()) return new ExceedDisplay(slug, true);
+        }
+        String school = "";
+        int prestige = 0;
+        boolean hidden = false;
+        var rank = ClientPayloads.trackedRank(id);
+        if (rank != null) {
+            school = rank.school();
+            prestige = rank.prestige();
+            hidden = rank.hideExceed();
+        } else if (player == mc.player) {
+            school = ClientPayloads.state.getString("school");
+            prestige = ClientPayloads.state.getInt("prestige");
+            hidden = ClientPayloads.state.getBoolean("exceed_hidden");
+        }
+        if (hidden || prestige < com.arcaneguilds.magic.TravelModes.UNLOCK_PRESTIGE) return null;
+        var def = com.arcaneguilds.magic.Exceeds.forSchool(school);
+        return def == null ? null : new ExceedDisplay(def.slug(), false);
+    }
+
+    /** Step 2.18: shows or drops a player's feathered bird wings or Exceed carry as their movement form starts or ends. */
     static void travel(int owner, String kind) {
         // Step 2.19: every other held movement form draws its own look around the mage.
         TravelFx.set(owner, kind);
+        if (kind != null && kind.startsWith(com.arcaneguilds.magic.client.fx.ExceedShapes.PREFIX)) {
+            EXCEED_CARRIES.put(owner, kind.substring(com.arcaneguilds.magic.client.fx.ExceedShapes.PREFIX.length()));
+        } else {
+            EXCEED_CARRIES.remove(owner);
+        }
         tracks.removeIf(t -> t.owner == owner && t.attachment != null && BIRD.equals(t.attachment.preset));
         var level = Minecraft.getInstance().level;
         // The carrier only fills the track: the attachment draws by its own look id. It is a move that is never a
@@ -197,6 +246,10 @@ public final class LedgerEffects {
         guardHits.clear();
         EatFx.clear();
         ReactionFx.clear();
+        EXCEED_CARRIES.clear();
+        BENCH_EXCEEDS.clear();
+        PlayerFormLayer.clearExceedPoses();
+        TravelFx.clear();
     }
 
     static void tick() {
@@ -676,7 +729,9 @@ public final class LedgerEffects {
 
     private static void drawWorld(PoseStack pose, Vec3 camera, float partial) {
         CastFx.renderOverhead(pose, camera, partial);
-        if (tracks.isEmpty() && !LookBench.active() && MagicFx.PARTICLES.live() == 0 && ImpactFx.idle() && CastFx.idle()
+        if (tracks.isEmpty() && EXCEED_CARRIES.isEmpty() && BENCH_EXCEEDS.isEmpty()
+                && PlayerFormLayer.visibleExceedPoses().isEmpty()
+                && !LookBench.active() && MagicFx.PARTICLES.live() == 0 && ImpactFx.idle() && CastFx.idle()
                 && TravelFx.idle() && WeaponFx.idle() && UnisonFx.idle()) return;
         var mc = Minecraft.getInstance();
         var level = mc.level;
@@ -856,6 +911,15 @@ public final class LedgerEffects {
         EatFx.render(canvas, camera, partial, low());
         ReactionFx.render(canvas, camera, partial, low());
         TravelFx.render(canvas, camera, partial);
+        for (var entry : PlayerFormLayer.visibleExceedPoses()) {
+            Entity owner = level.getEntity(entry.getKey());
+            if (owner == null || owner.isInvisible() || ownFirstPerson(owner)) continue;
+            Vec3 feet = owner.getPosition(partial);
+            if (!FxBudget.inRange(feet.distanceTo(camera))) continue;
+            canvas.light(light(level, feet.add(0, 1.2, 0)));
+            entry.getValue().draw(canvas, level.getGameTime() + partial, canvas.light());
+            canvas.pose(pose.last());
+        }
         TeacherFx.render(canvas, camera, partial);
         ImpactFx.render(canvas, camera, partial);
         CastFx.render(canvas, camera, partial);

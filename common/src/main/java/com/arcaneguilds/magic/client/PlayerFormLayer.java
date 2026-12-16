@@ -20,6 +20,32 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
             new double[]{-1, 0, 0}, new double[]{0, 1, 0}, new double[]{0, 0, 1});
     private static final double[] ELBOW = new double[3], FIST = new double[3], FRONT = new double[3];
 
+    static final class ExceedPose {
+        final PoseStack.Pose root = new PoseStack().last(), torso = new PoseStack().last();
+        String slug = "";
+        boolean carry, flying;
+        double walkSpeed;
+        long frameSeen = -1;
+
+        void draw(FxCanvas canvas, double age, int light) {
+            boolean walking = !carry && walkSpeed > 0.025;
+            canvas.pose(walking ? root : torso);
+            com.arcaneguilds.magic.client.fx.ExceedShapes.draw(canvas, LOCAL, slug, carry, flying, walking, age, light);
+        }
+    }
+
+    private static final java.util.Map<Integer, ExceedPose> EXCEED_POSES = new java.util.HashMap<>();
+
+    static void clearExceedPoses() { EXCEED_POSES.clear(); }
+
+    static java.util.Collection<java.util.Map.Entry<Integer, ExceedPose>> visibleExceedPoses() {
+        var out = new java.util.ArrayList<java.util.Map.Entry<Integer, ExceedPose>>();
+        for (var e : EXCEED_POSES.entrySet()) {
+            if (e.getValue().frameSeen == frame) out.add(e);
+        }
+        return out;
+    }
+
     public PlayerFormLayer(PlayerRenderer renderer) {
         super(renderer);
     }
@@ -37,11 +63,12 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
     public void render(PoseStack stack, MultiBufferSource buffers, int light, AbstractClientPlayer player,
                        float stride, float speed, float partial, float age, float yaw, float pitch) {
         if (!inWorld || player.isInvisible() || player.isSpectator()) return;
+        var model = getParentModel();
+        captureExceed(stack, model, player);
         Attachment attachment = LedgerEffects.attachment(player.getId());
         Attachment power = LedgerEffects.powerUpAttachment(player.getId());
         if (attachment == null && power == null) return;
         long t0 = System.nanoTime();
-        var model = getParentModel();
         if (attachment != null) capture(stack, model, player, attachment);
         if (power != null) {
             capture(stack, model, player, power);
@@ -53,6 +80,22 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                     player.tickCount + partial, erupt);
         }
         LedgerEffects.layerNanos += System.nanoTime() - t0;
+    }
+
+    private static void captureExceed(PoseStack stack, PlayerModel<?> model, AbstractClientPlayer player) {
+        var display = LedgerEffects.exceedDisplay(player);
+        if (display == null) return;
+        ExceedPose pose = EXCEED_POSES.computeIfAbsent(player.getId(), ignored -> new ExceedPose());
+        pose.slug = display.slug();
+        pose.carry = display.carry();
+        pose.flying = WingsClient.flying(player);
+        pose.walkSpeed = Math.hypot(player.getX() - player.xo, player.getZ() - player.zo);
+        copyFrame(stack, pose.root);
+        stack.pushPose();
+        model.body.translateAndRotate(stack);
+        copyFrame(stack, pose.torso);
+        stack.popPose();
+        pose.frameSeen = frame;
     }
 
     private static void capture(PoseStack stack, PlayerModel<?> model, AbstractClientPlayer player, Attachment attachment) {

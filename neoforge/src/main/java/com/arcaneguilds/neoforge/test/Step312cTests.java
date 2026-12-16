@@ -1,0 +1,191 @@
+package com.arcaneguilds.neoforge.test;
+
+import com.arcaneguilds.core.network.ModNetwork;
+import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.magic.Casting;
+import com.arcaneguilds.magic.Exceeds;
+import com.arcaneguilds.magic.MagicKits;
+import com.arcaneguilds.magic.Power;
+import com.arcaneguilds.magic.School;
+import com.arcaneguilds.magic.TravelModes;
+import com.arcaneguilds.magic.Wings;
+import com.arcaneguilds.magic.progress.XpCurve;
+
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.List;
+
+/** Step 3.12c GameTests: Exceed flight, climb, gentle landing, mana depletion, cast block, prestige lock & taps. */
+@GameTestHolder("arcaneguilds")
+@PrefixGameTestTemplate(false)
+public class Step312cTests {
+    private static ServerPlayer mage(GameTestHelper h, School school, BlockPos pos, int level, int prestige,
+                                     boolean gravity) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(pos)));
+        p.setNoGravity(!gravity);
+        p.setOnGround(gravity);
+        var d = PlayerStore.INSTANCE.magic(p);
+        if (school.lostMagic) d.rebind(school);
+        else d.bind(school, 0);
+        d.setProgress(level, XpCurve.xpForLevel(level, prestige, MagicKits.progression()), prestige);
+        d.recomputeAutoStats(MagicKits.stats());
+        d.regen(d.maxMana());
+        Power.syncAttributes(p);
+        ModNetwork.claim(p);
+        return p;
+    }
+
+    private static <T extends net.minecraft.world.entity.LivingEntity> T tank(T e, float hp) {
+        var attr = e.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        if (attr != null) attr.setBaseValue(hp);
+        e.setHealth(hp);
+        return e;
+    }
+
+    @GameTest(template = "empty", batch = "step312c", skyAccess = true, timeoutTicks = 120)
+    public static void prestigeTwoFireSlayerSummonsExceedLiftsAndClimbs(GameTestHelper h) {
+        var p = mage(h, School.FIRE_DRAGON_SLAYER, new BlockPos(2, 2, 2), 20, TravelModes.UNLOCK_PRESTIGE, true);
+        double groundY = p.getY();
+
+        Casting.input(p, "travel");
+        h.assertTrue(Exceeds.isCarrying(p), "Prestige II Fire Slayer is carried by Happy after B");
+        h.assertTrue(Wings.active(p), "Wings are active while carried by Exceed");
+        h.assertTrue(p.isFallFlying(), "Exceed lifts into real Aera fall-flying pose");
+        h.assertTrue(p.getY() > groundY + 0.3, "Exceed lifts Slayer off ground (y=" + p.getY() + ")");
+
+        double liftY = p.getY();
+        h.assertTrue(Exceeds.climb(p), "Carried Slayer can climb in flight");
+        h.assertTrue(p.getY() > liftY, "Climbing moves Slayer higher in flight");
+        Casting.clear(p);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step312c", skyAccess = true, timeoutTicks = 160)
+    public static void pressingBAgainLandsGentlyWithNoFallDamage(GameTestHelper h) {
+        var p = mage(h, School.FIRE_DRAGON_SLAYER, new BlockPos(2, 10, 2), 20, TravelModes.UNLOCK_PRESTIGE, true);
+        p.setOnGround(false);
+        float hpBefore = p.getHealth();
+
+        Casting.input(p, "travel");
+        h.assertTrue(Exceeds.isCarrying(p), "Happy starts carrying");
+        Casting.input(p, "travel");
+        h.assertFalse(Exceeds.isCarrying(p), "Pressing B again ends carry");
+        h.assertFalse(p.isFallFlying(), "Stops fall flying cleanly on dismiss");
+        h.assertTrue(p.hasEffect(MobEffects.SLOW_FALLING), "Gentle descent slow fall applied in midair");
+
+        h.runAfterDelay(65, () -> {
+            h.assertTrue(p.getHealth() >= hpBefore, "Landing after B dismissal deals zero fall damage");
+            Casting.clear(p);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step312c", skyAccess = true, timeoutTicks = 160)
+    public static void runningOutOfManaLandsExceedSafely(GameTestHelper h) {
+        var p = mage(h, School.FIRE_DRAGON_SLAYER, new BlockPos(2, 10, 2), 20, TravelModes.UNLOCK_PRESTIGE, true);
+        p.setOnGround(false);
+        float hpBefore = p.getHealth();
+        var d = Casting.state(p);
+
+        Casting.input(p, "travel");
+        h.assertTrue(Exceeds.isCarrying(p), "Happy starts carrying");
+        // Drain remaining mana right down to just above empty so the next ticks exhaust it cleanly.
+        d.spend(Math.max(0f, d.mana() - 0.1f), p.server.overworld().getGameTime());
+
+        h.runAfterDelay(5, () -> {
+            h.assertFalse(Exceeds.isCarrying(p), "Running out of Mana ends Exceed carry");
+            h.assertFalse(p.isFallFlying(), "Stops fall flying cleanly when out of Mana");
+            h.runAfterDelay(60, () -> {
+                h.assertTrue(p.getHealth() >= hpBefore, "Landing after Mana depletion deals zero fall damage");
+                Casting.clear(p);
+                h.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step312c", skyAccess = true, timeoutTicks = 120)
+    public static void castingBlockedWhileCarriedExceptExceedTap(GameTestHelper h) {
+        var p = mage(h, School.FIRE_DRAGON_SLAYER, new BlockPos(2, 3, 2), 20, TravelModes.UNLOCK_PRESTIGE, false);
+        var mob = tank(h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(2, 3, 6)), 500f);
+        mob.setNoGravity(true);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, mob.getEyePosition());
+        float hpMob = mob.getHealth();
+        float hpCaster = p.getHealth();
+
+        Casting.input(p, "travel");
+        h.assertTrue(Exceeds.isCarrying(p), "Carried by Happy");
+        var d = Casting.state(p);
+        var ironFist = MagicKits.def("arcaneguilds:fire_dragons_iron_fist");
+        long cdBefore = d.readyAt(ironFist);
+
+        // Normal spell & dodge are blocked while carried
+        Casting.castPoolForTest(p, ironFist);
+        Casting.input(p, "dodge1");
+        h.assertTrue(cdBefore == d.readyAt(ironFist), "Normal spell blocked while carried");
+
+        // R (start1) fires Exceed's tap (Max Speed), accelerating forward without casting slot 1 or hurting caster
+        Vec3 velBefore = p.getDeltaMovement();
+        Casting.input(p, "start1");
+        h.assertTrue(p.getDeltaMovement().horizontalDistanceSqr() > velBefore.horizontalDistanceSqr() + 0.05,
+                "Happy's Max Speed tap boosts flight forward");
+        h.assertTrue(cdBefore == d.readyAt(ironFist), "R triggered Exceed tap instead of Fire Dragon's Iron Fist");
+        h.assertTrue(Math.abs(mob.getHealth() - hpMob) < 1e-4f, "Blocked Fire Dragon's Iron Fist dealt no damage");
+        h.assertTrue(p.getHealth() >= hpCaster, "Caster unhurt by Exceed tap");
+
+        Casting.clear(p);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step312c", skyAccess = true, timeoutTicks = 80)
+    public static void prestigeOneSlayerCannotSummonAndNonSlayerKeepsTravelMode(GameTestHelper h) {
+        var slayer = mage(h, School.FIRE_DRAGON_SLAYER, new BlockPos(1, 2, 2), 20, 1, true);
+        Casting.input(slayer, "travel");
+        h.assertFalse(Exceeds.isCarrying(slayer), "Prestige I Slayer cannot summon Exceed");
+        h.assertFalse(slayer.isFallFlying(), "Prestige I Slayer stays on ground");
+
+        var runner = mage(h, School.HIGH_SPEED, new BlockPos(4, 2, 2), 20, TravelModes.UNLOCK_PRESTIGE, true);
+        Casting.input(runner, "travel");
+        h.assertFalse(Exceeds.isCarrying(runner), "Non-Slayer does not get an Exceed");
+        h.assertTrue(TravelModes.activeMode(runner) != null, "Non-Slayer B still triggers their TravelModes movement form");
+
+        Casting.clear(slayer);
+        Casting.clear(runner);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step312c", skyAccess = true, timeoutTicks = 120)
+    public static void allSevenExceedTapsLeaveCasterUnhurt(GameTestHelper h) {
+        var slayers = List.of(
+                School.FIRE_DRAGON_SLAYER,
+                School.SKY_DRAGON_SLAYER,
+                School.IRON_DRAGON_SLAYER,
+                School.WHITE_DRAGON_SLAYER,
+                School.SHADOW_DRAGON_SLAYER,
+                School.LIGHTNING_DRAGON_SLAYER,
+                School.POISON_DRAGON_SLAYER);
+        var creeper = tank(h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(2, 4, 5)), 500f);
+        creeper.setNoGravity(true);
+
+        for (int i = 0; i < slayers.size(); i++) {
+            var p = mage(h, slayers.get(i), new BlockPos(2, 4, 2), 30, TravelModes.UNLOCK_PRESTIGE, false);
+            p.lookAt(EntityAnchorArgument.Anchor.EYES, creeper.getEyePosition());
+            float hpBefore = p.getHealth();
+            Casting.input(p, "travel");
+            h.assertTrue(Exceeds.isCarrying(p), slayers.get(i).id + " carries");
+            Casting.input(p, "exceed_tap");
+            h.assertTrue(p.getHealth() >= hpBefore, slayers.get(i).id + " Exceed tap never hurts caster");
+            Casting.clear(p);
+        }
+        h.succeed();
+    }
+}

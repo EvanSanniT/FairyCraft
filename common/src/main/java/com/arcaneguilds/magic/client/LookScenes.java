@@ -74,6 +74,8 @@ final class LookScenes {
         REACTIONS,
         /** Step 3.12b: paginated gallery of all 38 schools' 2 movement spells. */
         DODGES,
+        /** Step 3.12c: all 7 Dragon Slayer Exceed companions, idle on shoulder and carrying in Aera flight. */
+        EXCEEDS,
         RAIDS
     }
 
@@ -87,7 +89,8 @@ final class LookScenes {
         return scene == Scene.LANCE || scene == Scene.RANKS ? LANCE_TICKS
                 : scene == Scene.IMPACT || scene == Scene.POSES || scene == Scene.HERO || scene == Scene.FORMS
                 || scene == Scene.TRAVEL || scene == Scene.TEACHERS || scene == Scene.DRAGONS
-                || scene == Scene.REACTIONS || scene == Scene.DODGES ? IMPACT_TICKS : SHAPES_TICKS;
+                || scene == Scene.REACTIONS || scene == Scene.DODGES || scene == Scene.EXCEEDS
+                ? IMPACT_TICKS : SHAPES_TICKS;
     }
 
     // Peaks seen while CROWD runs: live particles, most from one player, most from one cast.
@@ -104,6 +107,7 @@ final class LookScenes {
         removeFormers();
         removeRankers();
         removeTravelers();
+        removeExceeders();
         removeTeachers();
         ReactionFx.clear();
         reactionBeat = -2;
@@ -131,6 +135,7 @@ final class LookScenes {
         if (scene == Scene.TEACHERS || scene == Scene.DRAGONS) teachers(scene, origin);
         if (scene == Scene.REACTIONS) reactions(origin);
         if (scene == Scene.DODGES) dodges(origin);
+        if (scene == Scene.EXCEEDS) exceeds(origin);
         if (scene != Scene.CROWD) return;
         int clock = crowdClock++;
         Vec3 target = origin.add(0, 1.2, 10.5);
@@ -1031,5 +1036,55 @@ final class LookScenes {
             LedgerEffects.benchReceive(fx(m, "strike", -2100 - col, from, to, 12, 1, ++poseStamp), aged);
         }
         LookBench.redraw();
+    }
+
+    static boolean exceedCarry;
+    private static final net.minecraft.client.player.RemotePlayer[] EXCEEDERS =
+            new net.minecraft.client.player.RemotePlayer[com.arcaneguilds.magic.client.fx.ExceedShapes.SLUGS.length];
+
+    static void removeExceeders() {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        for (int k = 0; k < EXCEEDERS.length; k++) {
+            if (EXCEEDERS[k] != null) {
+                LedgerEffects.benchExceed(EXCEEDERS[k].getId(), "", false);
+                if (level != null)
+                    level.removeEntity(EXCEEDERS[k].getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            }
+            EXCEEDERS[k] = null;
+        }
+        exceedCarry = false;
+    }
+
+    private static void exceeds(Vec3 origin) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level == null) return;
+        String[] slugs = com.arcaneguilds.magic.client.fx.ExceedShapes.SLUGS;
+        for (int k = 0; k < slugs.length; k++) {
+            if (EXCEEDERS[k] == null || EXCEEDERS[k].level() != level || EXCEEDERS[k].isRemoved()) {
+                var profile = new com.mojang.authlib.GameProfile(
+                        java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-exceed-" + slugs[k]).getBytes()),
+                        "Exceed_" + slugs[k]);
+                var p = new net.minecraft.client.player.RemotePlayer(level, profile) {
+                    @Override
+                    public boolean isFallFlying() {
+                        return exceedCarry;
+                    }
+                };
+                Vec3 at = origin.add((3 - k) * 1.35, exceedCarry ? 1.15 : 0.0, 1.6);
+                p.moveTo(at.x, at.y, at.z, 180, 0);
+                p.setYHeadRot(180);
+                p.yBodyRot = p.yBodyRotO = 180;
+                p.setNoGravity(true);
+                level.addEntity(p);
+                EXCEEDERS[k] = p;
+            }
+            var p = EXCEEDERS[k];
+            p.setPose(exceedCarry ? net.minecraft.world.entity.Pose.FALL_FLYING : net.minecraft.world.entity.Pose.STANDING);
+            LedgerEffects.benchExceed(p.getId(), slugs[k], exceedCarry);
+        }
+        if (LookBench.beat() != travelBeat) {
+            travelBeat = LookBench.beat();
+            LookBench.redraw();
+        }
     }
 }

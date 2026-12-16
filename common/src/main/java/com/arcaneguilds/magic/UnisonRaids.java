@@ -81,6 +81,10 @@ public final class UnisonRaids {
     }
 
     public static void press(ServerPlayer p) {
+        if (Exceeds.isCarrying(p)) {
+            Casting.hintPublic(p, "You can't cast while carried.");
+            return;
+        }
         long now = p.server.overworld().getGameTime();
         var data = PlayerStore.INSTANCE.magic(p);
         if (!eligible(p, now)) {

@@ -221,9 +221,15 @@ public final class MagicData {
     /** The pending generation is independent of an already-awakened Slayer's active generation. */
     public record Lost(String offer, long offerExpires, String source, int offerGeneration, int generation,
                        Map<String, Integer> trialProgress, java.util.List<String> declined, java.util.List<String> powerups,
-                       String equippedPowerup, long powerupReady, long feastReady) {
+                       String equippedPowerup, long powerupReady, long feastReady, boolean hideExceed) {
+        public Lost(String offer, long offerExpires, String source, int offerGeneration, int generation,
+                    Map<String, Integer> trialProgress, java.util.List<String> declined, java.util.List<String> powerups,
+                    String equippedPowerup, long powerupReady, long feastReady) {
+            this(offer, offerExpires, source, offerGeneration, generation, trialProgress, declined, powerups,
+                    equippedPowerup, powerupReady, feastReady, false);
+        }
         public static final Lost EMPTY = new Lost("", 0, "", 0, 0, Map.of(), java.util.List.of(),
-                java.util.List.of(), "", 0, 0);
+                java.util.List.of(), "", 0, 0, false);
         public static final Codec<Lost> CODEC = RecordCodecBuilder.create(b -> b.group(
                 Codec.STRING.optionalFieldOf("offer", "").forGetter(Lost::offer),
                 Codec.LONG.optionalFieldOf("offer_expires", 0L).forGetter(Lost::offerExpires),
@@ -236,7 +242,8 @@ public final class MagicData {
                 Codec.STRING.optionalFieldOf("equipped_powerup", "").forGetter(Lost::equippedPowerup),
                 Codec.LONG.optionalFieldOf("powerup_ready", 0L).forGetter(Lost::powerupReady),
                 // Dec 13 (Evan's pick 4): when the once-a-day free power-up from eating at low health is back.
-                Codec.LONG.optionalFieldOf("feast_ready", 0L).forGetter(Lost::feastReady))
+                Codec.LONG.optionalFieldOf("feast_ready", 0L).forGetter(Lost::feastReady),
+                Codec.BOOL.optionalFieldOf("hide_exceed", false).forGetter(Lost::hideExceed))
                 .apply(b, Lost::new));
         public Lost {
             trialProgress = Map.copyOf(trialProgress);
@@ -246,35 +253,39 @@ public final class MagicData {
         public boolean pending(long now) { return !offer.isEmpty() && now < offerExpires; }
         public Lost withOffer(String id, long expires, String from, int gen) {
             return new Lost(id, expires, from, gen, generation, trialProgress, declined, powerups, equippedPowerup, powerupReady,
-                    feastReady);
+                    feastReady, hideExceed);
         }
         public Lost dismiss(boolean permanently) {
             var sources = new java.util.ArrayList<>(declined);
             if (permanently && !source.isEmpty()) sources.add(source);
             return new Lost("", 0, "", 0, generation, trialProgress, sources, powerups, equippedPowerup, powerupReady,
-                    feastReady);
+                    feastReady, hideExceed);
         }
         public Lost withTrial(Map<String, Integer> progress) {
             return new Lost(offer, offerExpires, source, offerGeneration, generation, progress, declined, powerups, equippedPowerup, powerupReady,
-                    feastReady);
+                    feastReady, hideExceed);
         }
         public Lost withPowerUp(String id, long ready) {
             return new Lost(offer, offerExpires, source, offerGeneration, generation,
-                    trialProgress, declined, powerups, id, ready, feastReady);
+                    trialProgress, declined, powerups, id, ready, feastReady, hideExceed);
         }
         public Lost withFeast(long ready) {
             return new Lost(offer, offerExpires, source, offerGeneration, generation,
-                    trialProgress, declined, powerups, equippedPowerup, powerupReady, ready);
+                    trialProgress, declined, powerups, equippedPowerup, powerupReady, ready, hideExceed);
+        }
+        public Lost withHideExceed(boolean hide) {
+            return new Lost(offer, offerExpires, source, offerGeneration, generation,
+                    trialProgress, declined, powerups, equippedPowerup, powerupReady, feastReady, hide);
         }
         public Lost learnPowerUp(String id) {
             var learned = new java.util.ArrayList<>(powerups);
             learned.add(id);
             return new Lost(offer, offerExpires, source, offerGeneration, generation,
-                    trialProgress, declined, learned, equippedPowerup, powerupReady, feastReady);
+                    trialProgress, declined, learned, equippedPowerup, powerupReady, feastReady, hideExceed);
         }
         public Lost awakened() {
             return new Lost("", 0, "", 0, offerGeneration, Map.of(), declined, java.util.List.of(), "", powerupReady,
-                    feastReady);
+                    feastReady, hideExceed);
         }
     }
 

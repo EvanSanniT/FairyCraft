@@ -161,7 +161,7 @@ final class TravelFx {
         // The server refreshes every 5 s for players who come near: keep the trail of someone already shown.
         if (old != null && old.kind.equals(kind)) return;
         looks.put(owner, new Look(kind, level.getGameTime()));
-        Voice v = VOICES.get(kind);
+        Voice v = VOICES.get(kind.startsWith("exceed:") ? "glide" : kind);
         if (v != null) voice(v.start, level.getEntity(owner));
     }
 
@@ -377,7 +377,9 @@ final class TravelFx {
                 case "meteor" -> meteor(canvas, age, moving, low);
                 case "ecriture_wings" -> ecritureWings(canvas, age, moving, low);
                 case "dolls" -> dolls(canvas, age, low);
-                default -> {}
+                default -> {
+                    if (l.kind.startsWith("exceed:")) feathers(canvas, age, moving, low);
+                }
             }
         }
         frame(Vec3.ZERO, 0, 1);
@@ -1184,12 +1186,19 @@ final class TravelFx {
     /** A push-style tap's palette and the accent drawn where it sets off. */
     private record Jet(int core, int lit, int dark, Material mat, String accent) {}
 
-    private static final Map<String, Jet> JETS = Map.of(
-            "recoil", new Jet(0xFFF7D6, 0xFFCF7A, 0x5A4A3A, Materials.GUN, "muzzle"),
-            "vault", new Jet(0xF2F3F4, 0x9B59B6, 0x3D4652, Materials.EDOLAS, "staff"),
-            "link", new Jet(0xE8FFFF, 0x16A085, 0x0B5345, Materials.SENSORY_TEAL, "chain"),
-            "script_dash", new Jet(0xFFFFFF, 0x5DADE2, 0x1B2631, Materials.SCRIPT_BLUE, "letters"),
-            "leap", new Jet(0xFFE8C4, 0xD9A066, 0x6B4A2A, Materials.BEAST_SOUL, "claws"));
+    private static final Map<String, Jet> JETS = Map.ofEntries(
+            Map.entry("recoil", new Jet(0xFFF7D6, 0xFFCF7A, 0x5A4A3A, Materials.GUN, "muzzle")),
+            Map.entry("vault", new Jet(0xF2F3F4, 0x9B59B6, 0x3D4652, Materials.EDOLAS, "staff")),
+            Map.entry("link", new Jet(0xE8FFFF, 0x16A085, 0x0B5345, Materials.SENSORY_TEAL, "chain")),
+            Map.entry("script_dash", new Jet(0xFFFFFF, 0x5DADE2, 0x1B2631, Materials.SCRIPT_BLUE, "letters")),
+            Map.entry("leap", new Jet(0xFFE8C4, 0xD9A066, 0x6B4A2A, Materials.BEAST_SOUL, "claws")),
+            Map.entry("exceed_happy", new Jet(0xE8F8FF, 0x5CA8EE, 0x26548A, Materials.WATER, "wind")),
+            Map.entry("exceed_carla", new Jet(0xFFF0F6, 0xE06090, 0x7A2444, Materials.WIND, "ring")),
+            Map.entry("exceed_pantherlily", new Jet(0xEFEFEF, 0xA7A9B8, 0x2E303A, Materials.IRON, "slam")),
+            Map.entry("exceed_lector", new Jet(0xFFF8E1, 0xF4D03F, 0x7A2838, Materials.CELESTIAL, "flash")),
+            Map.entry("exceed_frosch", new Jet(0xE8FFE8, 0x48A848, 0x1A3820, Materials.HIGH_SPEED, "hop")),
+            Map.entry("exceed_volt", new Jet(0xFFFBE0, 0xFFE680, 0x9A6A10, Materials.LIGHTNING, "spark")),
+            Map.entry("exceed_nox", new Jet(0xF0D8FF, 0x8E44AD, 0x2A1838, Materials.EDOLAS, "mist")));
 
     /** Recoil Jump, Staff Vault, Link Dash, Solid Script: Dash and Beast Leap: a burst and a trail, each its own. */
     private static void jet(FxCanvas c, Tap t, Vec3 camera, double age, Jet j) {

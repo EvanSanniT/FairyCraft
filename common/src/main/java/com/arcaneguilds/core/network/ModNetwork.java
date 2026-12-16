@@ -185,10 +185,17 @@ public final class ModNetwork {
                                         case "unison" -> {
                                             if (m.revision == d.revision) UnisonRaids.press(p);
                                         }
+                                        case "exceed_toggle" -> {
+                                            if (m.revision == d.revision) {
+                                                d.setLost(d.lost().withHideExceed(!d.lost().hideExceed()));
+                                                send(p, false, false);
+                                                broadcastRank(p, false);
+                                            }
+                                        }
                                         case "break_free" -> Casting.breakFreePress(p);
                                         case "start", "start1", "start2", "start3", "start4",
                                                 "release", "release1", "release2", "release3", "release4",
-                                                "cancel", "exit", "item", "travel", "weapon_swing", "weapon_art", "weapon_ammo" -> {
+                                                "cancel", "exit", "item", "travel", "exceed_tap", "weapon_swing", "weapon_art", "weapon_ammo" -> {
                                             if (m.revision == d.revision)
                                                 Casting.input(p, m.action);
                                         }
@@ -469,6 +476,7 @@ public final class ModNetwork {
         t.putBoolean("lost", d.school != null && d.school.lostMagic);
         // Evan (Dec 13): prestiged mages shed their element's motes; viewers need the school to draw them.
         t.putString("school", d.hasChosen() ? d.schoolId() : "");
+        t.putBoolean("hide_exceed", d.lost().hideExceed());
         return t;
     }
 
@@ -644,13 +652,32 @@ public final class ModNetwork {
         var heldForm = Casting.heldForm(p);
         t.putString("in_form", heldForm == null ? "" : heldForm.id());
         // Step 2.18: the movement form (V) this magic has, and the one held now, for the HUD and wings.
-        var travel = com.arcaneguilds.magic.TravelModes.activeMode(p);
-        var travelOwn = com.arcaneguilds.magic.TravelModes.unlocked(p)
-                ? com.arcaneguilds.magic.TravelModes.modeFor(d.schoolId()) : null;
-        t.putString("travel", travel == null ? "" : travel.kind().name().toLowerCase(java.util.Locale.ROOT));
-        t.putString("travel_title", travelOwn == null ? "" : travelOwn.title());
-        t.putFloat("travel_drain", travel == null ? 0f : travel.drain(com.arcaneguilds.magic.TravelModes.growth(p)));
-        t.putInt("travel_cd", com.arcaneguilds.magic.TravelModes.cooldown(p));
+        // Step 3.12c: Dragon Slayers summon their Exceed companion on B instead.
+        var exceed = com.arcaneguilds.magic.Exceeds.forSchool(d.schoolId());
+        var exceedActive = com.arcaneguilds.magic.Exceeds.activeExceed(p);
+        t.putString("exceed", exceed == null ? "" : exceed.slug());
+        t.putString("exceed_name", exceed == null ? "" : exceed.name());
+        t.putString("exceed_tap", exceed == null ? "" : exceed.tapName());
+        t.putBoolean("exceed_unlocked", exceed != null && com.arcaneguilds.magic.Exceeds.unlocked(p));
+        t.putBoolean("exceed_carrying", exceedActive != null);
+        t.putBoolean("exceed_hidden", persistent.lost().hideExceed());
+        t.putInt("exceed_cd", com.arcaneguilds.magic.Exceeds.cooldown(p));
+        t.putInt("exceed_tap_cd", com.arcaneguilds.magic.Exceeds.tapCooldown(p));
+        if (exceed != null) {
+            boolean unlocked = com.arcaneguilds.magic.Exceeds.unlocked(p);
+            t.putString("travel", exceedActive == null ? "" : exceedActive.lookId());
+            t.putString("travel_title", unlocked ? exceed.name() + ": Aera" : "");
+            t.putFloat("travel_drain", exceedActive == null ? 0f : com.arcaneguilds.magic.Exceeds.drainPerSec(p));
+            t.putInt("travel_cd", com.arcaneguilds.magic.Exceeds.cooldown(p));
+        } else {
+            var travel = com.arcaneguilds.magic.TravelModes.activeMode(p);
+            var travelOwn = com.arcaneguilds.magic.TravelModes.unlocked(p)
+                    ? com.arcaneguilds.magic.TravelModes.modeFor(d.schoolId()) : null;
+            t.putString("travel", travel == null ? "" : travel.kind().name().toLowerCase(java.util.Locale.ROOT));
+            t.putString("travel_title", travelOwn == null ? "" : travelOwn.title());
+            t.putFloat("travel_drain", travel == null ? 0f : travel.drain(com.arcaneguilds.magic.TravelModes.growth(p)));
+            t.putInt("travel_cd", com.arcaneguilds.magic.TravelModes.cooldown(p));
+        }
         // Step 2.11: the full form's Mana drain per second, for the HUD's time-left bar.
         t.putFloat("form_drain", heldForm == null ? 0f
                 : (float) heldForm.behavior().num("drain_per_sec", Casting.FORM_DRAIN));
