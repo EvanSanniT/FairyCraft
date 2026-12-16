@@ -18,7 +18,7 @@ class SpiritLayoutTest {
         assertTrue(l.version() >= 1);
         var names = java.util.List.copyOf(l.pieces().keySet());
         assertEquals(java.util.List.of("gate_plaza", "kings_hall"), names.subList(0, 2));
-        assertEquals(14, names.size(), "the plaza, the hall and twelve Zodiac Isles: " + names);
+        assertEquals(16, names.size(), "the plaza, the hall, twelve Zodiac Isles, the star bridge and the garden: " + names);
         var arrival = l.spot("arrival");
         assertEquals(0, arrival.getX());
         assertEquals(101, arrival.getY(), "the arrival point matches SpiritWorld.ARRIVAL");

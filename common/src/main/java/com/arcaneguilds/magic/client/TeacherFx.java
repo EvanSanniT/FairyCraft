@@ -434,11 +434,11 @@ public final class TeacherFx {
 
     // ---- Zodiac hosts (step S1.4): a tall robed figure of starlight in its sign's colour ----
 
-    private static final Material[] HOST_ROBES = new Material[12];
+    private static final Material[] HOST_ROBES = new Material[com.arcaneguilds.world.spirit.ZodiacHost.ROLES];
 
     private static Material hostRobe(int sign) {
         if (HOST_ROBES[sign] == null) {
-            int c = com.arcaneguilds.world.spirit.ZodiacRules.COLOURS[sign];
+            int c = com.arcaneguilds.world.spirit.ZodiacHost.colour(sign);
             int robe = Materials.darken(c, .55f);
             HOST_ROBES[sign] = new Material("zodiac_robe_" + sign, Materials.Tile.CARD, robe, Materials.darken(robe, .55f),
                     0xFFFFFF, 1f, .03f);
@@ -449,7 +449,7 @@ public final class TeacherFx {
     private static void host(FxCanvas c, double age, int sign) {
         S = 1.15;
         frame(FEET, YAW, S);
-        int col = com.arcaneguilds.world.spirit.ZodiacRules.COLOURS[sign];
+        int col = com.arcaneguilds.world.spirit.ZodiacHost.colour(sign);
         Material robe = hostRobe(sign), gold = Materials.CELESTIAL;
         double hover = .1 + .06 * Math.sin(age * .05);
         // the robe, a pale mantle over the shoulders, a deep hood with a face of starlight

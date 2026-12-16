@@ -614,6 +614,8 @@ def detail_plaza(b, c, F, R, gz, gy, RR):
                 continue
             if z < c and abs(x - c) <= 3:
                 continue                                 # the way north, to the bridge
+            if z > c and abs(x - c) <= 3:
+                continue                                 # the way south, to the Star Bridge and the Silver Garden
             ang = (math.degrees(math.atan2(z - c, x - c)) + 360) % 360
             post = min(ang % 15, 15 - ang % 15) < 1.6
             if post:
@@ -983,14 +985,20 @@ def detail_hall(b, d):
 
 
 def main():
-    n1, plaza, _ = gate_plaza()
+    n1, plaza, plaza_b = gate_plaza()
     n2, hall, _ = kings_hall()
     import isles
     isles.DATA_PATH = DATA
     hall_box = (hall["origin"][0], hall["origin"][2], hall["origin"][0] + 49, hall["origin"][2] + 114)
     plaza_box = (-29, -29, 30, 30)
     pieces = isles.build_isles(Build, WALK_Y, plaza_box, hall_box)
-    layout = {"version": 4, "builds": {"gate_plaza": plaza, "kings_hall": hall, **pieces}}
+    import garden
+    for k in range(12):                                   # the garden must clear every isle
+        x, z, _ = isles.placement(k)
+        assert math.hypot(x, z - garden.CENTRE_Z) > garden.R + 20, ("garden meets isle", k)
+        assert abs(x) > garden.BRIDGE_W + 18, ("bridge meets isle", k) if garden.BRIDGE_FROM < z < garden.CENTRE_Z else None
+    pieces.update(garden.build_garden(Build, WALK_Y, DATA, plaza_b))
+    layout = {"version": 5, "builds": {"gate_plaza": plaza, "kings_hall": hall, **pieces}}
     out = DATA / "spirit/layout.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(layout, indent=2) + "\n")

@@ -68,7 +68,7 @@ public final class ZodiacIsles {
 
     private static final Map<UUID, Trial> TRIALS = new HashMap<>();
     private static final Map<UUID, Long> TRAVELLED = new HashMap<>();
-    private static final Entity[] HOSTS = new Entity[12];
+    private static final Entity[] HOSTS = new Entity[ZodiacHost.ROLES];
     private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> HOST_TICKET =
             net.minecraft.server.level.TicketType.create("arcaneguilds_zodiac_host",
                     java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 100);
@@ -180,8 +180,9 @@ public final class ZodiacIsles {
     /** Puts each isle's host back if a player is near and it is missing. */
     static void hosts(ServerLevel level) {
         MinecraftServer server = level.getServer();
-        for (int k = 0; k < 12; k++) {
-            BlockPos at = isleSpot(server, k, "host");
+        for (int k = 0; k < ZodiacHost.ROLES; k++) {
+            // the twelve isle keepers, then the Silver Garden's gardener and steward
+            BlockPos at = k < 12 ? isleSpot(server, k, "host") : spot(server, k == 12 ? "gardener" : "steward");
             if (at == null) continue;
             Entity have = HOSTS[k];
             boolean someone = false;
@@ -197,7 +198,7 @@ public final class ZodiacIsles {
             ZodiacHost host = ModRegistry.ZODIAC_HOST.get().create(level);
             if (host == null) continue;
             host.setSign(k);
-            BlockPos arrive = isleSpot(server, k, "arrive");
+            BlockPos arrive = k < 12 ? isleSpot(server, k, "arrive") : spot(server, "garden_arrive");
             float yaw = arrive == null ? 0 : yawTowards(at, arrive);
             host.moveTo(at.getX() + .5, at.getY(), at.getZ() + .5, yaw, 0);
             host.setYHeadRot(yaw);

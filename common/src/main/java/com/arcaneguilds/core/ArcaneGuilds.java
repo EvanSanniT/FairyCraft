@@ -49,6 +49,7 @@ public final class ArcaneGuilds {
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.core.network.Handshake::quit);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.tartaros.Tartaros::forget);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.spirit.ZodiacIsles::forget);
+        PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.spirit.SilverGarden::forget);
         TickEvent.SERVER_POST.register(com.arcaneguilds.core.network.Handshake::tick);
         LifecycleEvent.SERVER_STARTING.register(com.arcaneguilds.core.config.ServerSettings::load);
         LifecycleEvent.SERVER_STOPPED.register(server -> {
@@ -57,6 +58,7 @@ public final class ArcaneGuilds {
             com.arcaneguilds.world.tartaros.TartarosBuilds.BUILDS.reset();
             com.arcaneguilds.world.tartaros.Tartaros.reset();
             com.arcaneguilds.world.spirit.ZodiacIsles.reset();
+            com.arcaneguilds.world.spirit.SilverGarden.reset();
             com.arcaneguilds.core.network.Handshake.clear();
             Casting.reset();
             com.arcaneguilds.magic.UnisonRaids.reset();
@@ -103,6 +105,8 @@ public final class ArcaneGuilds {
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.SpiritWorld::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.tartaros.Tartaros::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.ZodiacIsles::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.SilverGarden::tick);
+        com.arcaneguilds.magic.progress.Progression.xpBoost = com.arcaneguilds.world.spirit.SilverGarden::xpBoost;
         LifecycleEvent.SERVER_STOPPING.register(
                 server -> {
                     server.getPlayerList().getPlayers().forEach(p -> com.arcaneguilds.magic.PowerUps.stop(p, false));

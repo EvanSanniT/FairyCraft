@@ -1,4 +1,4 @@
-# HANDOFF: Celestial Spirit World S1.1–S1.4, S1.2b and Tartaros T1.1–T1.3 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
+# HANDOFF: Celestial Spirit World S1.1–S1.5, S1.2b and Tartaros T1.1–T1.3 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
 
 - **Goal:** the first step of the Spirit World dimension ([docs/spirit-world/PLAN.md](docs/spirit-world/PLAN.md)), Phase 5 step 5.8. Brad builds it. The Tartaros plan is in [docs/tartaros/PLAN.md](docs/tartaros/PLAN.md).
 - **Last agent:** Claude, 2026-12-16
@@ -83,6 +83,14 @@
   - Commands under `/spiritworld`: `marks [player]`, `trial abandon`, staff `isle <sign> [player]`.
   - Bench shots `spirit-isle-*` (`FAIRYCRAFT_BENCH_ONLY=isle`). Docs: `docs/spirit-world/img/zodiac_isles.png`, `ingame-isles.png`, `ingame-isle-host.png`.
   - Tests: `ZodiacRulesTest` (4), `SpiritLayoutTest` updated; GameTests `ZodiacIslesTests` (5): shrine and ring travel with the host, a chase earning the mark, a path in order, leaving the vigil's lawn, the stars' catch. All 351 GameTests and `./gradlew build` pass.
+- **S1.5 Silver Garden and Banquet Terrace (done, local):**
+  - `tools/art/spirit/garden.py` writes `structure/spirit/silver_garden.nbt` (16,529 blocks) and `star_bridge.nbt` (2,664 blocks). The plaza balustrade has a south gap for the bridge. Layout version 5 (spots `garden_arrive`, `gardener`, `steward`, `tend_0..13`).
+  - `world/spirit/GardenRules` (pure): daily chores per player (6 of 14), the key chance and pity, the feast boost.
+  - `world/spirit/SilverGarden`: runs every half second only for players within 40 blocks of the garden; crouch to tend; pays XP and maybe a silver key (`ArsenalRules.grant`); the feast once per stay (keyed on `SpiritWorld.ENTERED_AT`, now public). Saved in extra data: `arcaneguilds.garden_day/_done/_paid/_misses`, `arcaneguilds.feast_until/_stay`.
+  - `ZodiacHost` now has 14 roles: 0–11 the keepers, 12 the Head Gardener, 13 the Banquet Steward (`ZodiacIsles.hosts` keeps them too).
+  - `Progression.xpBoost` (a hook, 1.0 by default) multiplies all progression XP; `ArcaneGuilds` points it at `SilverGarden::xpBoost`.
+  - Tests: `GardenRulesTest` (3), `SpiritLayoutTest` (16 pieces); GameTests `SilverGardenTests` (3): the bridge is walkable and both hosts appear, tending the day's chores pays and the pity key lands, the feast boosts once per stay. All 354 GameTests pass.
+  - Bench shots `spirit-garden-*`; docs `docs/spirit-world/img/ingame-garden-*.png`.
 - **Tests (2026-12-16):**
   - `./gradlew build`: passes on both loaders, with all JUnit tests (new `SpiritRulesTest`, 4 tests).
   - S1.3: `SpiritRulesTest` (now 6) passes; GameTest `aSpiritDayPaysTrainingOncePerWeek` passes; all 339 GameTests pass.
@@ -90,7 +98,7 @@
   - S1.1: `:neoforge:runGameTestServer`: all 337 passed (new `SpiritWorldTests`, 5 tests: visit and return, non-Celestial refused but staff can send, closed gates, falling players caught, builds protected).
   - Not done yet: a client run to look at it.
 - **Next:**
-  1. S1.5 Silver Garden and Banquet Terrace, or T1.4 gate bosses (needs the magic side for Curse attacks).
+  1. T1.4 gate bosses (needs the magic side for Curse attacks), or S1.7 the gate ritual.
   2. T1.4 must also block explosions inside the Cube.
 - **Decisions and open questions:** see the two PLAN files. In S1.1 only Celestial Spirit mages and staff can enter, pending the entry decision.
 - **How to run:**

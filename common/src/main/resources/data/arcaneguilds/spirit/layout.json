@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "builds": {
     "gate_plaza": {
       "template": "arcaneguilds:spirit/gate_plaza",
@@ -943,6 +943,110 @@
           97,
           109,
           -33
+        ]
+      }
+    },
+    "star_bridge": {
+      "template": "arcaneguilds:spirit/star_bridge",
+      "origin": [
+        -6,
+        70,
+        21
+      ],
+      "spots": {}
+    },
+    "silver_garden": {
+      "template": "arcaneguilds:spirit/silver_garden",
+      "origin": [
+        -25,
+        70,
+        127
+      ],
+      "spots": {
+        "garden_arrive": [
+          0,
+          101,
+          131
+        ],
+        "gardener": [
+          -10,
+          101,
+          148
+        ],
+        "steward": [
+          12,
+          102,
+          142
+        ],
+        "tend_0": [
+          -4,
+          101,
+          140
+        ],
+        "tend_1": [
+          -4,
+          101,
+          146
+        ],
+        "tend_2": [
+          -4,
+          101,
+          152
+        ],
+        "tend_3": [
+          -4,
+          101,
+          158
+        ],
+        "tend_4": [
+          -4,
+          101,
+          164
+        ],
+        "tend_5": [
+          -12,
+          101,
+          140
+        ],
+        "tend_6": [
+          -12,
+          101,
+          146
+        ],
+        "tend_7": [
+          -12,
+          101,
+          152
+        ],
+        "tend_8": [
+          -12,
+          101,
+          158
+        ],
+        "tend_9": [
+          -12,
+          101,
+          164
+        ],
+        "tend_10": [
+          -9,
+          101,
+          135
+        ],
+        "tend_11": [
+          -9,
+          101,
+          169
+        ],
+        "tend_12": [
+          -17,
+          101,
+          143
+        ],
+        "tend_13": [
+          -17,
+          101,
+          161
         ]
       }
     }

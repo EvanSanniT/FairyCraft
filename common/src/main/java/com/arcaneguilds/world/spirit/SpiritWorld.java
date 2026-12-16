@@ -48,7 +48,8 @@ public final class SpiritWorld {
     /** The arrival point: the top of the Gate Plaza. */
     public static final BlockPos ARRIVAL = new BlockPos(0, 101, 0);
     public static final int PLAZA_RADIUS = 11;
-    static final String RETURN = "arcaneguilds.spirit_return", ENTERED_AT = "arcaneguilds.spirit_entered",
+    static final String RETURN = "arcaneguilds.spirit_return";
+    public static final String ENTERED_AT = "arcaneguilds.spirit_entered",
             VISITED = "arcaneguilds.spirit_visited";
     private static final int GOLD = 0xE3B964;
 

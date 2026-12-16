@@ -67,20 +67,35 @@ public class ZodiacHost extends PathfinderMob {
         goalSelector.addGoal(2, new RandomLookAroundGoal(this));
     }
 
-    public int sign() {
-        return Math.floorMod(entityData.get(SIGN), 12);
+    /** Roles 0-11 keep the Zodiac Isles; 12 is the Silver Garden's Head Gardener, 13 the Banquet Steward. */
+    public static final int ROLES = 14, GARDENER = 12, STEWARD = 13;
+
+    public static String title(int role) {
+        return role < 12 ? ZodiacRules.TITLES.get(role) : role == GARDENER ? GardenRules.GARDENER : GardenRules.STEWARD;
     }
 
-    public void setSign(int sign) {
-        entityData.set(SIGN, sign);
-        setCustomName(Component.literal(ZodiacRules.TITLES.get(sign)).withStyle(s -> s.withColor(ZodiacRules.COLOURS[sign])));
+    public static int colour(int role) {
+        return role < 12 ? ZodiacRules.COLOURS[role] : role == GARDENER ? 0xC9D3E0 : 0x6F8FE8;
+    }
+
+    /** The role: a sign (0-11), {@link #GARDENER} or {@link #STEWARD}. */
+    public int sign() {
+        return Math.floorMod(entityData.get(SIGN), ROLES);
+    }
+
+    public void setSign(int role) {
+        entityData.set(SIGN, role);
+        setCustomName(Component.literal(title(role)).withStyle(s -> s.withColor(colour(role))));
         setCustomNameVisible(true);
     }
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        if (player instanceof ServerPlayer sp) ZodiacIsles.talk(sp, this);
+        if (player instanceof ServerPlayer sp) {
+            if (sign() < 12) ZodiacIsles.talk(sp, this);
+            else SilverGarden.talk(sp, sign());
+        }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
