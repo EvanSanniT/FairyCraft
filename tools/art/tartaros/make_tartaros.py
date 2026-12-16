@@ -1237,6 +1237,36 @@ class Cube:
             self.brazier(c + dx, y1 + 1, c + dz)
 
 
+# Barrier Particle clouds (T1.3): how many on each floor. None in the Gate Hall, so arriving is safe.
+CLOUDS_PER_FLOOR = {1: 2, 2: 3, 3: 2, 4: 2, 5: 2}
+CLOUD_SPACING = 14
+
+
+def pick_clouds(cube):
+    """Cloud centres two blocks above each floor, where the air is most open, spread apart.
+    Returns (x, y, z) template positions; the script checks each one has room to drift."""
+    picked = []
+    for k, count in CLOUDS_PER_FLOOR.items():
+        y = cube.levels[k] + 2
+        cands = []
+        for x in range(cube.x0 + 4, cube.x1 - 3, 2):
+            for z in range(cube.z0 + 4, cube.z1 - 3, 2):
+                box = [(x + dx, y + dy, z + dz) for dx in (-2, 0, 2) for dy in (-1, 0, 1, 2) for dz in (-2, 0, 2)]
+                free = sum(1 for q in box if cube.get(*q) is None)
+                cands.append((free / len(box), -abs(x - cube.c) - abs(z - cube.c), x, z))
+        cands.sort(reverse=True)
+        mine = []
+        for openness, _, x, z in cands:
+            if len(mine) == count:
+                break
+            if all(abs(x - a) + abs(z - b) >= CLOUD_SPACING for a, _, b in mine):
+                assert openness >= .75, (k, x, z, openness)
+                mine.append((x, y, z))
+        assert len(mine) == count, (k, mine)
+        picked += mine
+    return picked
+
+
 def main():
     cube = Cube()
     cube.root()
@@ -1267,6 +1297,8 @@ def main():
         for dy in (1, 2):                                # every floor's landing spot must be clear to stand in
             got = cube.get(cube.x1 - 3, lv + dy, cube.tz)
             assert got is None or got.endswith("carpet"), (k, dy, got)
+    for i, (x, y, z) in enumerate(pick_clouds(cube)):
+        spots[f"cloud_{i}"] = world(x, y, z)
     layout = {"version": 2, "floors": FLOOR_NAMES,
               "builds": {"cube": {"template": "arcaneguilds:tartaros/cube", "origin": origin, "spots": spots}}}
     out = DATA / "tartaros/layout.json"

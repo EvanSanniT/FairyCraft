@@ -69,4 +69,44 @@ class TartarosRulesTest {
         assertTrue(l.spot("hall").getZ() < l.spot("gate").getZ(), "the hall is past the gate");
         assertTrue(l.spot("gate").getZ() < 0, "the Cube is north of the ledge");
     }
+
+    @Test
+    void barrierClouds() {
+        assertTrue(TartarosRules.inCloud(0, 0, 0));
+        assertTrue(TartarosRules.inCloud(TartarosRules.CLOUD_RADIUS - .1, 0, 0));
+        assertFalse(TartarosRules.inCloud(TartarosRules.CLOUD_RADIUS + .1, 0, 0));
+        assertFalse(TartarosRules.inCloud(0, TartarosRules.CLOUD_HALF_HEIGHT + .1, 0));
+        for (int i = 0; i < 11; i++)
+            for (long t = 0; t < 5000; t += 97) {
+                double[] d = TartarosRules.drift(i, t);
+                assertTrue(Math.hypot(d[0], d[1]) <= TartarosRules.CLOUD_DRIFT + 1e-9, "clouds stay near their spot");
+            }
+        assertEquals(TartarosRules.CLOUD_DRAIN_MIN, TartarosRules.cloudDrain(10), 1e-6, "a floor on the drain");
+        assertEquals(5f, TartarosRules.cloudDrain(200), 1e-6);
+        assertTrue(TartarosRules.canInhale("arcaneguilds:lightning_dragon_slayer"));
+        assertTrue(TartarosRules.canInhale("arcaneguilds:poison_dragon_slayer"));
+        assertFalse(TartarosRules.canInhale("arcaneguilds:fire_god_slayer"), "only Dragon Slayers eat the air");
+        assertFalse(TartarosRules.canInhale("arcaneguilds:ice_devil_slayer"));
+        assertFalse(TartarosRules.canInhale(""));
+        assertTrue(TartarosRules.shrugsOffPoison("arcaneguilds:poison_dragon_slayer"));
+        assertFalse(TartarosRules.shrugsOffPoison("arcaneguilds:iron_dragon_slayer"));
+        assertTrue(TartarosRules.inhaleLine(2).contains("■■□□□□"));
+    }
+
+    @Test
+    void cloudsHangOverEveryFloorButTheGateHall() throws Exception {
+        var l = BuildLayout.parse(json());
+        int[] ys = new int[TartarosRules.FLOOR_NAMES.size()];
+        for (int i = 0; i < ys.length; i++) ys[i] = l.spot("floor_" + i).getY();
+        boolean[] has = new boolean[ys.length];
+        int n = 0;
+        for (; l.spot("cloud_" + n) != null; n++) {
+            var c = l.spot("cloud_" + n);
+            int floor = TartarosRules.floorAt(c.getY() - 1, ys);
+            assertTrue(floor >= 1, "cloud_" + n + " must not be in the Gate Hall");
+            has[floor] = true;
+        }
+        assertTrue(n >= 8, "clouds: " + n);
+        for (int f = 1; f < ys.length; f++) assertTrue(has[f], "a cloud on " + TartarosRules.FLOOR_NAMES.get(f));
+    }
 }

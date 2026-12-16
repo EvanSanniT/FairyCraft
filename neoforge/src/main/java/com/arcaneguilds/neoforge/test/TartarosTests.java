@@ -122,4 +122,67 @@ public class TartarosTests {
             h.succeed();
         });
     }
+
+    /** Puts a player in the middle of cloud {@code index}, wherever it has drifted to. */
+    private static void stepInto(ServerPlayer p, int index) {
+        var cloud = com.arcaneguilds.world.tartaros.BarrierClouds.all(p.server, p.serverLevel().getGameTime()).get(index);
+        p.teleportTo(p.serverLevel(), cloud.x(), cloud.y() - 1, cloud.z(), 0, 0);
+        p.setNoGravity(true);
+    }
+
+    @GameTest(template = "empty", batch = "tartaros", timeoutTicks = 200)
+    public static void barrierParticlesDrainAndSicken(GameTestHelper h) {
+        var p = veteran(h);
+        Tartaros.enter(p);
+        var magic = PlayerStore.INSTANCE.magic(p);
+        magic.regen(magic.maxMana());
+        float full = magic.mana();
+        stepInto(p, 0);
+        h.runAfterDelay(30, () -> {
+            stepInto(p, 0);
+            h.assertTrue(magic.mana() < full - 1, "the cloud drains Ethernano: " + magic.mana() + " of " + full);
+            h.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "the cloud sickens");
+            p.setShiftKeyDown(true);
+        });
+        h.runAfterDelay(110, () -> {
+            h.assertFalse(com.arcaneguilds.world.tartaros.BarrierClouds.cleared(0, p.serverLevel().getGameTime()),
+                    "only a Dragon Slayer can breathe a cloud in");
+            p.setNoGravity(false);
+            p.setShiftKeyDown(false);
+            Tartaros.leave(p);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "tartaros", timeoutTicks = 200)
+    public static void aDragonSlayerBreathesInACloud(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var magic = PlayerStore.INSTANCE.magic(p);
+        magic.bind(School.SWORD_MAGIC, 0);
+        com.arcaneguilds.magic.LostMagic.switchSchool(magic, School.LIGHTNING_DRAGON_SLAYER); // Dragon Slayer magic is Lost Magic
+        Progression.setLevel(p, TartarosRules.MIN_LEVEL);
+        Tartaros.enter(p);
+        magic.regen(magic.maxMana());
+        stepInto(p, 2);
+        p.setShiftKeyDown(true);
+        h.runAfterDelay(20, () -> stepInto(p, 2));
+        h.runAfterDelay(40, () -> stepInto(p, 2));
+        h.runAfterDelay(80, () -> {
+            long now = p.serverLevel().getGameTime();
+            try {
+                h.assertTrue(com.arcaneguilds.world.tartaros.BarrierClouds.cleared(2, now), "three seconds of breathing clears the cloud; shift=" + p.isShiftKeyDown() + " mana=" + magic.mana() + " school=" + magic.schoolId() + " at " + p.position() + " cloud " + com.arcaneguilds.world.tartaros.BarrierClouds.all(p.server, now).get(2));
+                h.assertTrue(magic.mana() < 1, "it costs every drop of Ethernano: " + magic.mana());
+                h.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.CONFUSION), "and a hard sickness");
+                var cloud = com.arcaneguilds.world.tartaros.BarrierClouds.all(p.server, now).get(2);
+                h.assertTrue(com.arcaneguilds.world.tartaros.BarrierClouds.cloudAt(
+                        java.util.List.of(cloud), now, cloud.x(), cloud.y(), cloud.z()) == null, "the cleared cloud is harmless");
+            } finally {
+                com.arcaneguilds.world.tartaros.BarrierClouds.restore();
+                p.setNoGravity(false);
+                p.setShiftKeyDown(false);
+                Tartaros.leave(p);
+            }
+            h.succeed();
+        });
+    }
 }

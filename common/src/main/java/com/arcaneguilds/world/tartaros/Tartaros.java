@@ -73,6 +73,7 @@ public final class Tartaros {
             Integer was = FLOOR.put(p.getUUID(), floor);
             if (floor >= 0 && (was == null || was != floor)) announceFloor(p, floor);
         }
+        BarrierClouds.pulse(level);
     }
 
     /** Which floor of the Cube a player is on, or -1 outside it. */
@@ -102,11 +103,13 @@ public final class Tartaros {
     /** Forget a player who left the server. */
     public static void forget(ServerPlayer p) {
         FLOOR.remove(p.getUUID());
+        BarrierClouds.forget(p);
     }
 
     /** Forget per-player floor tracking (server stop). */
     public static void reset() {
         FLOOR.clear();
+        BarrierClouds.reset();
     }
 
     static void rescue(ServerPlayer p) {
@@ -239,7 +242,41 @@ public final class Tartaros {
                     int n = TartarosBuilds.BUILDS.placeAll(level);
                     c.getSource().sendSuccess(() -> Component.literal("Tartaros builds re-placed (" + n + " pieces)."), true);
                     return 1;
-                })));
+                }))
+                .then(Commands.literal("clouds").requires(s -> s.hasPermission(2))
+                        .executes(Tartaros::clouds)
+                        .then(Commands.literal("restore").executes(c -> {
+                            BarrierClouds.restore();
+                            c.getSource().sendSuccess(() -> Component.literal("Every Barrier Particle cloud has gathered again."), true);
+                            return 1;
+                        }))));
+    }
+
+    private static int clouds(CommandContext<CommandSourceStack> c) {
+        var server = c.getSource().getServer();
+        ServerLevel level = server.getLevel(LEVEL);
+        if (level == null) return 0;
+        long now = level.getGameTime();
+        var all = BarrierClouds.all(server, now);
+        StringBuilder sb = new StringBuilder("Barrier Particle clouds: " + all.size());
+        for (var cloud : all) {
+            int floor = TartarosRules.floorAt(cloud.y() - 1.5, floorHeights(server));
+            sb.append("\n  #").append(cloud.index()).append(" ")
+                    .append(floor >= 0 ? TartarosRules.FLOOR_NAMES.get(floor) : "?")
+                    .append(String.format(" (%d, %d, %d) ", (int) cloud.x(), (int) cloud.y(), (int) cloud.z()))
+                    .append(BarrierClouds.cleared(cloud.index(), now) ? "cleared" : "drifting");
+        }
+        c.getSource().sendSuccess(() -> Component.literal(sb.toString()), false);
+        return all.size();
+    }
+
+    private static int[] floorHeights(MinecraftServer server) {
+        int[] ys = new int[TartarosRules.FLOOR_NAMES.size()];
+        for (int i = 0; i < ys.length; i++) {
+            BlockPos f = TartarosBuilds.BUILDS.layout(server).spot("floor_" + i);
+            ys[i] = f == null ? Integer.MAX_VALUE : f.getY();
+        }
+        return ys;
     }
 
     static int tryEnter(ServerPlayer p) {

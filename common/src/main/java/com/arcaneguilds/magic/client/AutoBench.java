@@ -62,7 +62,17 @@ final class AutoBench {
             {"tartaros-shades-room", "tartaros", "10.5", "132", "-60.5", "130", "-8"},
             {"tartaros-throne", "tartaros", "0.5", "143", "-55.5", "180", "-8"},
             {"tartaros-crown", "tartaros", "20.5", "160", "-45.5", "135", "-14"},
+            {"tartaros-cloud-rebirth", "tartaros", "8.5", "111", "-60.5", "180", "-4"},
+            {"tartaros-cloud-crown", "tartaros", "0.5", "159", "-58.5", "180", "-6"},
     };
+    /** The realm shots to take: all, or those whose name contains FAIRYCRAFT_BENCH_ONLY. */
+    private static final String[][] REALMS = filterRealms();
+
+    private static String[][] filterRealms() {
+        String only = System.getenv("FAIRYCRAFT_BENCH_ONLY");
+        if (only == null || only.isBlank()) return REALM_SHOTS;
+        return java.util.Arrays.stream(REALM_SHOTS).filter(s -> s[0].contains(only)).toArray(String[][]::new);
+    }
     private static int realmStep, realmWait = -1;
 
     private enum Stage { TITLE, LOADING, SETTLE, RUN, DONE }
@@ -1075,7 +1085,7 @@ final class AutoBench {
 
     private static void runRealms(Minecraft mc) {
         if (mc.player == null) return;
-        if (realmStep >= REALM_SHOTS.length) {
+        if (realmStep >= REALMS.length) {
             String report = String.format(Locale.ROOT, "spirit sky frames=%d avgMs=%.4f budgetMs=0.5 result=%s",
                     com.arcaneguilds.world.spirit.client.SpiritSky.frames(),
                     com.arcaneguilds.world.spirit.client.SpiritSky.averageMillis(),
@@ -1091,19 +1101,19 @@ final class AutoBench {
             finish(mc);
             return;
         }
-        String[] shot = REALM_SHOTS[realmStep];
+        String[] shot = REALMS[realmStep];
         if (realmWait < 0) {
             mc.options.hideGui = true;
             String name = mc.player.getGameProfile().getName();
             // the first visit to each dimension places its builds
-            if (realmStep == 0 || !shot[1].equals(REALM_SHOTS[realmStep - 1][1]))
+            if (realmStep == 0 || !shot[1].equals(REALMS[realmStep - 1][1]))
                 server(mc, (shot[1].equals("tartaros") ? "tartaros send " : "spiritworld send ") + name);
             server(mc, String.format(Locale.ROOT, "execute in arcaneguilds:%s run tp @a %s %s %s %s %s",
                     shot[1], shot[2], shot[3], shot[4], shot[5], shot[6]));
             lockedYaw = Float.parseFloat(shot[5]);
             lockedPitch = Float.parseFloat(shot[6]);
             locked = true;
-            boolean newDimension = realmStep == 0 || !shot[1].equals(REALM_SHOTS[realmStep - 1][1]);
+            boolean newDimension = realmStep == 0 || !shot[1].equals(REALMS[realmStep - 1][1]);
             realmWait = newDimension ? 300 : 60;
             if (realmStep == 0) com.arcaneguilds.world.spirit.client.SpiritSky.resetCost();
             return;

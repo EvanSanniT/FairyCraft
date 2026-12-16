@@ -1,4 +1,4 @@
-# HANDOFF: Celestial Spirit World S1.1–S1.3, S1.2b and Tartaros T1.1–T1.2 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
+# HANDOFF: Celestial Spirit World S1.1–S1.3, S1.2b and Tartaros T1.1–T1.3 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
 
 - **Goal:** the first step of the Spirit World dimension ([docs/spirit-world/PLAN.md](docs/spirit-world/PLAN.md)), Phase 5 step 5.8. Brad builds it. The Tartaros plan is in [docs/tartaros/PLAN.md](docs/tartaros/PLAN.md).
 - **Last agent:** Claude, 2026-12-16
@@ -63,6 +63,17 @@
   - Tests: `SkyChartTest` (3). All 344 GameTests pass (`ironsword` failed once and passed on two re-runs; unrelated, flaky like `fireclaw`). `./gradlew build` passes.
   - In-game shots: `docs/spirit-world/img/ingame-*.png`, `docs/tartaros/img/ingame-*.png`.
   - **Open:** the bench measures the sky at 1.64 ms a frame (budget 0.5 ms). This machine has no GPU (llvmpipe software rendering), so that time includes rasterising the dome and nebula across the whole screen on the CPU. Precomputing the geometry brought it from 1.93 ms. It needs a measurement on a real GPU before deciding whether to cut more (fewer stars, or merge the dome into the nebula pass).
+- **T1.3 Barrier Particle clouds (done, local):**
+  - `make_tartaros.py` picks 11 cloud spots in open air (`cloud_0`..`cloud_10` in `tartaros/layout.json`): 2 on each floor from the Rebirth Hall up, 3 in the Nine Gates, 2 on the roof, none in the Gate Hall. Template unchanged, layout version still 2.
+  - `TartarosRules`: the cloud shape (4.5 wide, 2.5 half-height), drift (2.5 blocks on a slow circle), drain (2.5% of full Ethernano per half second, at least 2), `canInhale` (any `*_dragon_slayer`; Dragon Slayer magic is Lost Magic and replaces the school), the Poison Dragon Slayer exception, and the inhale progress line.
+  - `world/tartaros/BarrierClouds`, run from `Tartaros.tick` every half second:
+    - drain and Poison I inside a cloud, with an action-bar warning (a hint for slayers);
+    - a slayer crouching in a cloud for 6 pulses breathes it in (portal particles stream to the mouth, breeze-inhale sound);
+    - the cloud is then cleared for 5 minutes, the slayer loses all Ethernano and gets Poison II, Nausea, Weakness and Slowness, plus 400 XP, and players within 48 blocks are told.
+  - Staff: `/tartaros clouds`, `/tartaros clouds restore`. Clouds that were cleared come back after a restart (in-memory only).
+  - Bug caught by the tests: `Tartaros.spot` falls back to the arrival point for a missing spot, so a loop "until the spot is missing" never ended. `BarrierClouds` reads the layout directly.
+  - The bench can now take only some shots: `FAIRYCRAFT_BENCH_ONLY=cloud`. New shots `tartaros-cloud-rebirth` and `tartaros-cloud-crown` (in `docs/tartaros/img/ingame-cloud-*.png`).
+  - Tests: `TartarosRulesTest` `barrierClouds` and `cloudsHangOverEveryFloorButTheGateHall`; GameTests `barrierParticlesDrainAndSicken` and `aDragonSlayerBreathesInACloud`. All 346 GameTests and `./gradlew build` pass.
 - **Tests (2026-12-16):**
   - `./gradlew build`: passes on both loaders, with all JUnit tests (new `SpiritRulesTest`, 4 tests).
   - S1.3: `SpiritRulesTest` (now 6) passes; GameTest `aSpiritDayPaysTrainingOncePerWeek` passes; all 339 GameTests pass.
@@ -70,8 +81,8 @@
   - S1.1: `:neoforge:runGameTestServer`: all 337 passed (new `SpiritWorldTests`, 5 tests: visit and return, non-Celestial refused but staff can send, closed gates, falling players caught, builds protected).
   - Not done yet: a client run to look at it.
 - **Next:**
-  1. T1.3: Barrier Particle clouds in Tartaros.
-  2. S1.4: the Zodiac Isles.
+  1. S1.4: the Zodiac Isles, or T1.4 gate bosses (needs the magic side for Curse attacks).
+  2. T1.4 must also block explosions inside the Cube.
 - **Decisions and open questions:** see the two PLAN files. In S1.1 only Celestial Spirit mages and staff can enter, pending the entry decision.
 - **How to run:**
   - JUnit: `./gradlew :common:test`

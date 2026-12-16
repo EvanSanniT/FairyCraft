@@ -57,4 +57,58 @@ public final class TartarosRules {
     public static float rescueDamage(float health) {
         return Math.max(0f, Math.min(RESCUE_COST, health - 2f));
     }
+
+    // ---- Barrier Particle clouds (T1.3) ----
+
+    /** A cloud is an ellipsoid round its centre: this wide across, this tall. */
+    public static final double CLOUD_RADIUS = 4.5, CLOUD_HALF_HEIGHT = 2.5;
+    /** How far a cloud wanders from its spot, and how long one lap takes. */
+    public static final double CLOUD_DRIFT = 2.5;
+    public static final int CLOUD_LAP_TICKS = 1600;
+    /** Each half-second pulse inside a cloud burns this share of full Ethernano (about 20 s to empty). */
+    public static final float CLOUD_DRAIN = 0.025f, CLOUD_DRAIN_MIN = 2f;
+    /** Half-second pulses a Dragon Slayer must crouch in a cloud to breathe it all in (3 seconds). */
+    public static final int INHALE_PULSES = 6;
+    /** A cleared cloud gathers again after five minutes. */
+    public static final int CLOUD_RETURN_TICKS = 6000;
+    /** What a slayer pays: Ethernano gone, and a sickness this long (ticks). */
+    public static final int SICK_TICKS = 400;
+    /** The reward for clearing a cloud, in progression XP. */
+    public static final long INHALE_XP = 400;
+
+    public static final String CLOUD_WARNING = "Barrier Particles! Your Ethernano is draining away.";
+    public static final String CLOUD_HINT = "A Dragon Slayer could breathe this in. Crouch in the cloud to try.";
+
+    /** Where cloud {@code index} has drifted to at {@code gameTime}: an offset (dx, dz) on a slow circle. */
+    public static double[] drift(int index, long gameTime) {
+        int lap = CLOUD_LAP_TICKS + index * 137;
+        double a = 2 * Math.PI * ((gameTime + index * 211L) % lap) / lap + index;
+        return new double[] {CLOUD_DRIFT * Math.cos(a), CLOUD_DRIFT * Math.sin(a)};
+    }
+
+    /** Whether a point at (dx, dy, dz) from a cloud's centre is inside it. */
+    public static boolean inCloud(double dx, double dy, double dz) {
+        return (dx * dx + dz * dz) / (CLOUD_RADIUS * CLOUD_RADIUS) + (dy * dy) / (CLOUD_HALF_HEIGHT * CLOUD_HALF_HEIGHT) <= 1;
+    }
+
+    /** Ethernano burned per pulse for a mage with this much at full. */
+    public static float cloudDrain(float maxMana) {
+        return Math.max(CLOUD_DRAIN_MIN, maxMana * CLOUD_DRAIN);
+    }
+
+    /** Any Dragon Slayer, of any element, can breathe in a cloud. God and Devil Slayers can't. */
+    public static boolean canInhale(String schoolId) {
+        return schoolId != null && schoolId.endsWith("_dragon_slayer");
+    }
+
+    /** A Poison Dragon Slayer is at home in poison: the clouds can't sicken them, and inhaling costs no sickness. */
+    public static boolean shrugsOffPoison(String schoolId) {
+        return schoolId != null && (schoolId.equals("poison_dragon_slayer") || schoolId.endsWith(":poison_dragon_slayer"));
+    }
+
+    /** The action-bar line while breathing a cloud in. */
+    public static String inhaleLine(int pulses) {
+        int done = Math.min(pulses, INHALE_PULSES);
+        return "Breathing in the Barrier Particles " + "■".repeat(done) + "□".repeat(INHALE_PULSES - done);
+    }
 }
