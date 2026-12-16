@@ -74,8 +74,7 @@ public final class Step312bShapes {
     }
 
     /**
-     * Evan (Dec 15, review): the dodges looked like flat lines. Every movement spell now leaves fading afterimages
-     * of the mage (like Dash-Slash) and sheds Roar-style pixel puffs in its element along the path. Small for
+     * Evan (Dec 15, review): the dodges looked like flat lines. Every movement spell now sheds Roar-style pixel puffs in its element along the path. Small for
      * normal magic, a little bigger for Lost Magic. {@code from}/{@code to} are the track points (about hip height).
      */
     public static void dodgeFlair(FxCanvas canvas, double[] from, double[] to, double u, String element, boolean lost,
@@ -83,20 +82,6 @@ public final class Step312bShapes {
         double prog = Math.clamp(u, 0, 1);
         float fade = (float) Math.max(0, 1 - Math.max(0, prog - .25) / .75);
         if (fade <= .02f) return;
-        // Three ghost silhouettes of the mage in the school's colour (no white-hot core, so schools stay apart).
-        double dx = to[0] - from[0], dz = to[2] - from[2];
-        int ghost = Materials.lighten(rgb, .15f);
-        for (int i = 0; i < 3; i++) {
-            double t = .2 + .25 * i;
-            double gx = from[0] + dx * t, gy = from[1] - .85, gz = from[2] + dz * t;
-            float alpha = fade * (.16f + .1f * i);
-            POSE.origin(gx, gy + .95, gz).aim(dx, 0, dz).scale(.5, .72, .25);
-            glow(SLAB, alpha, ghost, canvas);
-            POSE.origin(gx, gy + 1.6, gz).aim(dx, 0, dz).scale(.4, .4, .4);
-            glow(SLAB, alpha, ghost, canvas);
-            POSE.origin(gx, gy + .35, gz).aim(dx, 0, dz).scale(.42, .6, .22);
-            glow(SLAB, alpha * .8f, ghost, canvas);
-        }
         String palette = puffPalette(element);
         int n = low ? 3 : lost ? 8 : 6;
         double size = lost ? .36 : .27;
