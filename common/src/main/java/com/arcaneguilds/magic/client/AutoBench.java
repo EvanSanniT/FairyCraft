@@ -369,6 +369,27 @@ final class AutoBench {
             LookScenes.travelPage = 2;
             LookBench.show(LookScenes.Scene.TRAVEL, root.resolve("travel-taps"));
         }));
+        // Step 3.12c: all 7 Exceed companions, idle on shoulder and carrying a Slayer in flight, front and back.
+        jobs.add(new Job("exceeds-idle", "exceeds", () -> {
+            LookScenes.removeExceeders();
+            LookScenes.exceedCarry = false;
+            LookBench.show(LookScenes.Scene.EXCEEDS, root.resolve("exceeds-idle"));
+        }));
+        jobs.add(new Job("exceeds-idle-back", "exceeds-back", () -> {
+            LookScenes.removeExceeders();
+            LookScenes.exceedCarry = false;
+            LookBench.show(LookScenes.Scene.EXCEEDS, root.resolve("exceeds-idle-back"));
+        }));
+        jobs.add(new Job("exceeds-flight", "exceeds-flight", () -> {
+            LookScenes.removeExceeders();
+            LookScenes.exceedCarry = true;
+            LookBench.show(LookScenes.Scene.EXCEEDS, root.resolve("exceeds-flight"));
+        }));
+        jobs.add(new Job("exceeds-flight-back", "exceeds-flight-back", () -> {
+            LookScenes.removeExceeders();
+            LookScenes.exceedCarry = true;
+            LookBench.show(LookScenes.Scene.EXCEEDS, root.resolve("exceeds-flight-back"));
+        }));
         jobs.add(new Job("shapes", "front", () -> LookBench.show(LookScenes.Scene.SHAPES, root.resolve("shapes"))));
         // A step review can limit the catalog pages while keeping the other scenes and budget checks.
         boolean slayerReview = "1".equals(System.getenv("FC_BENCH_SLAYER_REVIEW"));
@@ -1000,6 +1021,10 @@ final class AutoBench {
                     case "souls" -> tp(o.add(.25, .15, -3.1), o.add(0, -.45, 1.5));
                     case "souls-back" -> tp(o.add(-.25, .45, 6.1), o.add(0, -.3, 1.5));
                     case "dodges" -> tp(o.add(0, 2.5, -2.5), o.add(0, .8, 4.2));
+                    case "exceeds" -> tp(o.add(0, .9, -4.6), o.add(0, 1.15, 1.6));
+                    case "exceeds-back" -> tp(o.add(0, 1.1, 7.6), o.add(0, 1.15, 1.6));
+                    case "exceeds-flight" -> tp(o.add(0, 1.4, -4.6), o.add(0, 1.5, 1.6));
+                    case "exceeds-flight-back" -> tp(o.add(0, 1.8, 7.6), o.add(0, 1.5, 1.6));
                     case "reactions" -> tp(o.add(0, 1.3, -2.5), o.add(0, 1.1, 4.8));
                     case "travel" -> tp(o.add(0, 1.9, -1.6), o.add(0, .7, 4.5));
                     case "teachers" -> tp(o.add(0, 1.8, 1), o.add(0, 1.6, 6));

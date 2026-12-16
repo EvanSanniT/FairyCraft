@@ -831,7 +831,8 @@ public final class Casting {
 
     /** Step 3.12b: true while {@code e} is within the dodge pass-through window so shots in flight miss them. */
     public static boolean isPhasingShots(LivingEntity e) {
-        return e instanceof ServerPlayer sp && now(sp) < dodgePassUntil.getOrDefault(sp.getUUID(), 0L);
+        return e instanceof ServerPlayer sp
+                && (now(sp) < dodgePassUntil.getOrDefault(sp.getUUID(), 0L) || Exceeds.isPhasing(sp));
     }
 
     private static List<LivingEntity> targets(ServerPlayer p, Vec3 a, Vec3 b, double width) {
@@ -930,7 +931,12 @@ public final class Casting {
         // Evan (Dec 11): movement forms have their own key (B), so magics with a full transformation on V
         // (Animal Soul's Harpy, Beast Soul, Satan Soul) can still use theirs.
         if (action.equals("travel")) {
-            if (d.hasChosen() && !PowerUps.dive(p) && !TravelModes.use(p, d)) hint(p, "Your magic has no movement form yet.");
+            if (d.hasChosen() && !PowerUps.dive(p) && !Exceeds.use(p, d) && !TravelModes.use(p, d))
+                hint(p, "Your magic has no movement form yet.");
+            return;
+        }
+        if (action.equals("exceed_tap")) {
+            if (d.hasChosen()) Exceeds.tap(p, d);
             return;
         }
         if (action.equals("dodge_pick")) {
@@ -949,6 +955,10 @@ public final class Casting {
             return;
         }
         if (!action.startsWith("start") || hold != null || !d.hasChosen()) return;
+        if (Exceeds.isCarrying(p)) {
+            Exceeds.tap(p, d);
+            return;
+        }
         // start1..start4 (step 2.6 loadout); anything else casts slot 1 as before.
         int slot = action.length() == 6 && action.charAt(5) >= '1' && action.charAt(5) <= '4' ? action.charAt(5) - '0' : 1;
         if (!ServerSettings.schoolEnabled(d.school)) {
@@ -979,6 +989,10 @@ public final class Casting {
 
     /** Step 2.10: enters the equipped full transformation (the V key), with the usual cost and checks. */
     public static void transform(ServerPlayer p, MagicData d) {
+        if (Exceeds.isCarrying(p)) {
+            hint(p, "You can't transform while carried.");
+            return;
+        }
         if (!ServerSettings.schoolEnabled(d.school)) {
             hint(p, "This magic is turned off on this server.");
             return;
@@ -1044,6 +1058,10 @@ public final class Casting {
             hint(p, "This magic is turned off on this server.");
             return;
         }
+        if (Exceeds.isCarrying(p)) {
+            hint(p, "You can't cast while carried.");
+            return;
+        }
         MoveDef m = MovementSpells.resolve(MagicKits.active(), d, action, dodgePreferred, p.getUUID());
         if (m == null) {
             hint(p, "Your magic has no movement spell.");
@@ -1086,6 +1104,10 @@ public final class Casting {
 
     private static void startCast(ServerPlayer p, MagicData d, MoveDef m) {
         if (stunned(p)) return;
+        if (Exceeds.isCarrying(p)) {
+            hint(p, "You can't cast while carried.");
+            return;
+        }
         // Evan's pick 1 (Dec 13): a power-up's first second is its eruption; spells wait for it.
         if (PowerUps.transforming(p)) return;
         // Evan (Dec 11): casting a spell takes you out of your movement form. Giant stays up: it is Titan's
@@ -2230,12 +2252,13 @@ public final class Casting {
                         || s.origin.distanceTo(body(s.target)) > s.maxDistance + 1)) return true;
                 Vec3 oldPos = s.pos;
                 Vec3 nextPos;
+                double slow = Exceeds.shotSlowFactor(s.owner.serverLevel(), oldPos, s.owner);
                 if (s.target != null) {
-                    s.age++;
+                    if (slow >= 0.99 || time % 3 == 0) s.age++;
                     nextPos = homingPoint(s.origin, s.direction, s.lockAt.lerp(body(s.target), s.turn), s.age,
                             s.homingDuration);
                 } else {
-                    double step = Math.min(s.speed, Math.max(0, s.maxDistance - s.traveled));
+                    double step = Math.min(s.speed * slow, Math.max(0, s.maxDistance - s.traveled));
                     nextPos = oldPos.add(s.direction.scale(step));
                 }
                 Vec3 blockEnd = s.owner.level().clip(new ClipContext(oldPos, nextPos,
@@ -2471,6 +2494,7 @@ public final class Casting {
             if (caster.empty()) casters.remove(p.getUUID());
         }
         TravelModes.tick(p);
+        Exceeds.tick(p);
         var rush = rushes.get(p.getUUID());
         if (rush != null && rushStep(p, rush)) rushes.remove(p.getUUID());
         var f = forms.get(p);
@@ -2973,6 +2997,7 @@ public final class Casting {
         endForm(p);
         setFormScale(p, 1.0);
         TravelModes.clear(p);
+        Exceeds.clear(p);
         rushes.remove(p.getUUID());
         var g = guards.get(p);
         if (g != null) endGuard(p, g);
@@ -2994,6 +3019,7 @@ public final class Casting {
         breakFreeMashes.clear();
         ChainTracker.reset();
         ReactionTracker.reset();
+        Exceeds.reset();
     }
 
     public static boolean idle(ServerPlayer p) {
@@ -3015,6 +3041,14 @@ public final class Casting {
         if (aura != null)
             send(viewer, packet(p, aura.move, "aura", p.position(), p.position(),
                     (int) (aura.until - now(p)), 1));
+        var exceed = Exceeds.activeExceed(p);
+        if (exceed != null) {
+            var tag = new CompoundTag();
+            tag.putString("phase", "travel");
+            tag.putInt("owner", p.getId());
+            tag.putString("kind", exceed.lookId());
+            ModNetwork.sendEffect(viewer, tag);
+        }
     }
 
     private static void send(ServerPlayer p, ModNetwork.Effect fx) {

@@ -1039,6 +1039,35 @@ public final class PlayerMenuScreen extends Screen {
             cy += 27;
         }
         int prestige = Math.max(0, state().getInt("prestige"));
+        var exceed = com.arcaneguilds.magic.Exceeds.forSchool(school.id);
+        if (exceed != null) {
+            boolean exceedOpen = prestige >= com.arcaneguilds.magic.TravelModes.UNLOCK_PRESTIGE;
+            boolean hidden = state().getBoolean("exceed_hidden");
+            if (cy + 10 > viewTop && cy < viewBottom)
+                g.drawString(font, MenuLayout.fit("Exceed companion · " + ClientEvents.glyph(ClientEvents.TRAVEL)
+                        + " flies with Aera (Prestige II), " + ClientEvents.glyph(ClientEvents.CAST) + " uses tap while carried",
+                        room, font::width), left, cy, MUTED, false);
+            cy += 11;
+            if (cy + 26 > viewTop && cy < viewBottom) {
+                g.fill(left, cy, left + room, cy + 24, FRAME);
+                g.fill(left + 1, cy + 1, left + room - 1, cy + 23, ROW);
+                g.fill(left + 1, cy + 1, left + 3, cy + 23, 0xff000000 | exceed.primaryRgb());
+                String btn = hidden ? "Show" : "Hide";
+                int bw = font.width(btn) + 14, bx = left + room - bw - 4, by = cy + 4;
+                g.fill(bx, by, bx + bw, by + 16, hidden ? 0xffe0c090 : 0xffb8d8a8);
+                g.drawString(font, btn, bx + 7, by + 4, INK, false);
+                if (my >= viewTop && my < viewBottom) {
+                    clicks.add(new Click(bx, by, bw, 16, () -> ClientPayloads.intent("exceed_toggle", "")));
+                }
+                String title = exceed.name() + (exceedOpen ? " · Ready" : " · Prestige II");
+                String detail = "Tap (" + ClientEvents.glyph(ClientEvents.CAST) + "): " + exceed.tapName()
+                        + (hidden ? " · Companion hidden" : "");
+                g.drawString(font, MenuLayout.fit(title, bx - left - 10, font::width), left + 7, cy + 3,
+                        exceedOpen ? INK : MUTED, false);
+                g.drawString(font, MenuLayout.fit(detail, bx - left - 10, font::width), left + 7, cy + 13, MUTED, false);
+            }
+            cy += 28;
+        }
         if (!full.isEmpty()) {
             cy += 2;
             if (cy + 10 > viewTop && cy < viewBottom)
@@ -1064,14 +1093,14 @@ public final class PlayerMenuScreen extends Screen {
                 }
             }
             cy += ((full.size() + cols - 1) / cols) * 12;
-        } else if (full.isEmpty() && options.isEmpty() && collectedSouls.isEmpty() && moveForms.isEmpty()) {
+        } else if (full.isEmpty() && options.isEmpty() && collectedSouls.isEmpty() && moveForms.isEmpty() && exceed == null) {
             for (String line : MenuLayout.wrap(school.title().getString()
                     + " has no transformations. Prestige I still unlocks your aura.", room, font::width)) {
                 if (cy + 9 > viewTop && cy < viewBottom)
                     g.drawString(font, line, left, cy + 2, MUTED, false);
                 cy += 10;
             }
-        } else if (full.isEmpty() && collectedSouls.isEmpty() && cy + 9 > viewTop && cy < viewBottom) {
+        } else if (full.isEmpty() && collectedSouls.isEmpty() && exceed == null && cy + 9 > viewTop && cy < viewBottom) {
             g.drawString(font, MenuLayout.fit("No full transformation for this magic. Prestige I unlocks your aura.",
                     room, font::width), left, cy + 2, MUTED, false);
         }

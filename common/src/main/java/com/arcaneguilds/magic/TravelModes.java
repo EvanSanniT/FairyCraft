@@ -410,19 +410,19 @@ public final class TravelModes {
     // ---- Evan (Dec 11): every movement form has its own special effect, like Wind's slow fall and Titan's quake.
     // Not all of them hurt. Only enemies a spell may hit are touched ({@link Casting#enemy}); never terrain.
 
-    private static java.util.List<net.minecraft.world.entity.LivingEntity> enemiesNear(ServerPlayer p, Vec3 at,
+    static java.util.List<net.minecraft.world.entity.LivingEntity> enemiesNear(ServerPlayer p, Vec3 at,
                                                                                     double radius) {
         var box = new net.minecraft.world.phys.AABB(at, at).inflate(radius, 1.5, radius);
         return p.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, box,
                 e -> e != p && e.isAlive() && Casting.enemy(p, e) && e.position().distanceToSqr(at) <= radius * radius + 2);
     }
 
-    private static void hurt(ServerPlayer p, net.minecraft.world.entity.LivingEntity e, float amount) {
+    static void hurt(ServerPlayer p, net.minecraft.world.entity.LivingEntity e, float amount) {
         e.hurt(p.damageSources().playerAttack(p), amount);
     }
 
-    private static void effect(net.minecraft.world.entity.LivingEntity e, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> type,
-                               int ticks, int amp, ServerPlayer source) {
+    static void effect(net.minecraft.world.entity.LivingEntity e, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> type,
+                       int ticks, int amp, ServerPlayer source) {
         e.addEffect(new MobEffectInstance(type, ticks, amp, false, true, true), source);
     }
 

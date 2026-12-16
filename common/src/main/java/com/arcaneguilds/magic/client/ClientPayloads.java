@@ -13,9 +13,13 @@ import java.util.Map;
 
 public final class ClientPayloads {
     record TrackedRank(boolean chosen, int level, MageRank rank, int prestige, long popUntil, boolean lost,
-                       String school) {
+                       String school, boolean hideExceed) {
         TrackedRank(boolean chosen, int level, MageRank rank, int prestige, long popUntil) {
-            this(chosen, level, rank, prestige, popUntil, false, "");
+            this(chosen, level, rank, prestige, popUntil, false, "", false);
+        }
+
+        TrackedRank(boolean chosen, int level, MageRank rank, int prestige, long popUntil, boolean lost, String school) {
+            this(chosen, level, rank, prestige, popUntil, lost, school, false);
         }
     }
     record DummyDps(int entityId, double dps, float lastHit, long expiresAt) {}
@@ -145,7 +149,8 @@ public final class ClientPayloads {
         long popUntil = pop ? now + 100L : 0L;
         TrackedRank prev = RANKS.get(id);
         if (!pop && prev != null && prev.popUntil > now) popUntil = prev.popUntil;
-        RANKS.put(id, new TrackedRank(true, lv, rank, prestige, popUntil, t.getBoolean("lost"), t.getString("school")));
+        RANKS.put(id, new TrackedRank(true, lv, rank, prestige, popUntil, t.getBoolean("lost"),
+                t.getString("school"), t.getBoolean("hide_exceed")));
         if (pop && mc.player != null && mc.player.getId() == id) markOwnRankPop(now + 100L, rank);
     }
 

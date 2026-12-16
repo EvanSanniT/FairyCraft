@@ -30,7 +30,8 @@ public final class Wings {
         if (p.level().isClientSide) return client.test(p);
         return p instanceof ServerPlayer mage
                 && (Casting.hasFormFlag(mage, "wings") || Casting.hasFormFlag(mage, "fly")
-                || TravelModes.isActive(mage, TravelModes.Kind.GLIDE));
+                || TravelModes.isActive(mage, TravelModes.Kind.GLIDE)
+                || Exceeds.isCarrying(mage));
     }
 
     /** Whether a winged player may spread the wings now (in the air, not swimming or levitating). */
@@ -46,6 +47,7 @@ public final class Wings {
 
     /** Whether a flight in progress must stop (landed, in water, or the wings are gone). */
     public static boolean mustLand(Player p) {
-        return p.onGround() || p.isInWater() || p.isPassenger() || p.hasEffect(MobEffects.LEVITATION);
+        boolean grounded = p.onGround() && !(p instanceof ServerPlayer mage && Exceeds.launching(mage));
+        return grounded || p.isInWater() || p.isPassenger() || p.hasEffect(MobEffects.LEVITATION);
     }
 }
