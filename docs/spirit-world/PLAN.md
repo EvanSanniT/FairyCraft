@@ -1,0 +1,34 @@
+# The Celestial Spirit World: build plan (draft)
+
+An extra dimension for the FairyCraft server, built to match Phase 5 step 5.8 ([phase-5-plan.md](../magic/phase-5-plan.md)). The research and design are in the deck *The Celestial Spirit World* (shared separately).
+
+**Server rules for every step:**
+- It is a server dimension: everything works for many players at once.
+- Staff control it with commands, and no coordinates are hard-coded except the dimension's own arrival point.
+- Saves keep working.
+- The tick and frame budgets from look-update.md hold.
+- Builds are original, NPCs have descriptive titles (never character names), and move names are canon.
+
+## Canon it follows
+- One day in the Spirit World is three months in the human world (Ch. 262 / Ep. 153).
+- A place of peace and of spirits' homes, ruled by the Celestial Spirit King.
+- Spirits recover there.
+- Lucy's team were the first humans invited inside.
+
+## Steps
+
+| Step | What | Status |
+|---|---|---|
+| **S1.1 The realm** | Starlit void dimension (`arcaneguilds:spirit_world`, fixed night, ambient light). A temporary Gate Plaza. `/spiritworld enter/leave` for Celestial Spirit mages, `send/open/close/rebuild` for staff. Place of peace: no damage of any kind (only `/kill`), falling players caught and set back on the plaza, builds protected from non-creative players. Leaving tells you how much human-world time "passed" (1 Spirit Day = 20 real minutes = three months). | in progress |
+| S1.2 Gate Plaza and Hall of the King | Real builds made by code in `tools/art/spirit/` (original art): the arrival plaza, and a giant-scale throne hall. Starfield sky (own renderer, like the Edolas sky). | next |
+| S1.3 The training stay | Once a real week, a stay of one Spirit Day pays a big chunk of training XP ("three months"). Stay timer on the HUD. No trading inside. | |
+| S1.4 Twelve Zodiac Isles | Floating isles, one per Zodiac spirit, each with a host NPC (descriptive title) and a trial; trials feed Star Dress (Phase 4). | |
+| S1.5 Silver Garden and Banquet Terrace | Daily chores for a chance at a silver key; one feast per stay for a long training buff. | |
+| S1.6 The King's pact | With magic: offer a gold key at the Hall (locked for 7 real days) for one Meteor Blade strike anywhere in Earthland. Sealing Stones (5.7) block it. | needs magic side |
+| S1.7 Celestial gate entry | Replace the command entry with a gate ritual using a gold key; a Celestial mage can bring a party. | |
+
+## Open questions (for Evan and Brad)
+- Entry: a gate block, a key ritual, or both?
+- Length of a Spirit Day and the XP for "three months".
+- Anime-only content (Eclipse event, Polaris, Deneb)?
+- Ophiuchus as a 13th gold key?

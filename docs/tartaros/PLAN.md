@@ -1,0 +1,35 @@
+# Tartaros: build plan (draft)
+
+An extra dimension for the FairyCraft server, built to match Phase 5 steps 5.4 and 5.6 ([phase-5-plan.md](../magic/phase-5-plan.md)). The research and design are in the deck *Tartaros* (shared separately).
+
+**Server rules for every step:**
+- It is a server dimension: party-sized instances or shared floors work for many players at once.
+- Staff control it with commands.
+- Saves keep working.
+- The tick and frame budgets hold.
+- Bosses and NPCs have descriptive titles (never character names), move names are canon, and all art is original.
+
+## Canon it follows
+- Tartaros is the demon guild of the Books of Zeref, based in Cube, a floating cube-shaped fortress.
+- Etherious use Curses, which draw on emotion rather than magic.
+- Face is a Magic Pulse Bomb.
+- The Nine Demon Gates, and Mard Geer the Underworld King, with his curses Alegria (Cube becomes Plutogrim) and Memento Mori.
+- Barrier Particles sicken mages; Laxus inhaled a cloud to save a town.
+
+## Steps
+
+| Step | What | Status |
+|---|---|---|
+| T1.1 The underworld | Dimension `arcaneguilds:tartaros`: a dark sky and an abyss with Cube floating in it. Entry and exit, staff open/close/send. | next after S1.1 |
+| T1.2 Cube | Six floors built by code in `tools/art/tartaros/`: Outer Shell, Rebirth Hall, Nine Gate Chambers, the Shade's Room, Throne of the Book, Plutogrim arena. Party instancing so several groups can run it at once. | |
+| T1.3 Barrier Particle clouds | Step 5.4: clouds drain Mana and poison; any Dragon Slayer can inhale one to clear it, at a cost. | |
+| T1.4 Gate bosses | Etherious bosses with descriptive titles: the Bomb Demon, the Storm Demon, the Winged Demon, the Soul-Eater, the Many-Armed Demon, the Underworld King. Curse attacks go through shields and can't be clashed, only dodged. Devil Slayers +25%. | needs magic side |
+| T1.5 Curse paths | Step 5.6 (magic side): Thorn, Bomb, Enhancement, Calamity, Absorption, blade curse; Curse Power bar. Macro is excluded. | magic side |
+| T1.6 Finale | Plutogrim: Alegria traps players in the walls; Memento Mori is a telegraphed dodge check; the Spirit King's pact frees trapped players. | |
+| T1.7 Face alarm (proposal) | A server event: Face pillars with a countdown; failing switches magic off for a few minutes while curses still work. Needs Evan's yes. | proposal |
+
+## Open questions
+- Its own dimension (planned here) or Cube above the Overworld?
+- Seilah as a boss without Macro, or not at all?
+- Starting moves for each curse.
+- How far to use the E.N.D. reveal.

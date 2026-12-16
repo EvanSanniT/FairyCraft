@@ -1,30 +1,35 @@
-# HANDOFF — Phase 3 step 3.12c: Exceed companions for Dragon Slayers
+# HANDOFF: Celestial Spirit World, step S1.1 the realm (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
 
-- **Goal:** [Phase 3 plan § 3.12c](docs/magic/phase-3-plan.md#L245) — give the 7 Dragon Slayer schools Exceed companions instead of movement forms on `B` (`TravelModes`), with Aera real flight, mana drain, tap effects while carried, client-side idle shoulder/companion rendering with K-menu visibility toggle, `ExceedShapes` cel-mesh models, GameTests, and `exceeds` AutoBench screenshots.
-- **Last agent:** Antigravity, 2026-12-15
+- **Goal:** the first step of the Spirit World dimension ([docs/spirit-world/PLAN.md](docs/spirit-world/PLAN.md)), Phase 5 step 5.8. Brad builds it. The Tartaros plan is in [docs/tartaros/PLAN.md](docs/tartaros/PLAN.md).
+- **Last agent:** Claude, 2026-12-16
+- **Local only:** the owner asked to keep this local for now. Not pushed.
 - **Done:**
-  - Branched `magic/step-3.12c-exceeds` cleanly from `origin/main` (`16ff309`, which includes 3.12b, 3.13, 3.14).
-  - `96f1bec`: Authored [NAMES-3.12c.md](NAMES-3.12c.md) with all 7 Dragon Slayer → Exceed pairs (5 canon, 2 original proposals `Volt` and `Nox`) and 7 tap effect names.
-  - `a524a58`: Implemented `Exceeds.java`, `ExceedShapes.java`, HUD/K-menu toggle (`hide_exceed` in `MagicData.Lost`, `"exceed_toggle"`, synced via `rankTag`), `Scene.EXCEEDS` bench scenes (`exceeds-idle`, `exceeds-idle-back`, `exceeds-flight`, `exceeds-flight-back`), `Step312cRulesTest` (JUnit), and `Step312cTests` (NeoForge GameTests).
-- **In progress:**
-  - Opening Draft PR `"Phase 3 step 3.12c: Exceed companions"` and running GitHub Actions CI + NeoForge AutoBench screenshot inspection.
+  - **Dimension `arcaneguilds:spirit_world`** (data: `dimension/spirit_world.json`, `dimension_type/spirit_world.json`, `worldgen/biome/starfield.json`):
+    - A void with fixed night, so the vanilla stars show, and ambient light 0.6.
+    - No beds, no raids, no mob spawns.
+    - It is also added to the GameTest world preset (`tools/test/fixture/.../flat.json`).
+  - **`world/spirit/SpiritRules`** (pure): entry rules, the place-of-peace rule, and the "time passed outside" maths (1 Spirit Day = 20 real minutes = 90 human-world days).
+  - **`world/spirit/SpiritWorld`:**
+    - A temporary Gate Plaza: a floating quartz disc with a gold rim and lantern spokes, laid at (0, 100, 0) on first arrival.
+    - Enter and leave, with the way back saved per player, title cards, and the "about N months passed outside" message on leaving.
+    - Damage is blocked in the dimension; only `/kill` still works.
+    - Falling players are caught below y 40 and set back on the plaza.
+    - Non-creative players can't break or place blocks.
+    - Saved server state (`arcaneguilds_spirit_world`: open flag, plaza built).
+  - **Commands:**
+    - Players: `/spiritworld` (status), `enter` (Celestial Spirit mages), `leave`.
+    - Staff: `send <player>`, `open`, `close`, `rebuild`.
+  - **Hooks in `ArcaneGuilds`:** commands, the server tick, block break and place protection, and `blocksDamage`. `blocksDamage` is already called by both loaders.
+- **Tests (2026-12-16):**
+  - `./gradlew build`: passes on both loaders, with all JUnit tests (new `SpiritRulesTest`, 4 tests).
+  - `:neoforge:runGameTestServer`: all 337 pass (new `SpiritWorldTests`, 5 tests: visit and return, non-Celestial refused but staff can send, closed gates, falling players caught, builds protected).
+  - Not done yet: a client run to look at it.
 - **Next:**
-  1. Wait for CI workflows (`build`, `gametest`, `bench (fabric)`, `bench (neoforge)`) to finish green.
-  2. Download and visually inspect `exceeds-idle`, `exceeds-idle-back`, `exceeds-flight`, `exceeds-flight-back` screenshots and `budget.txt` from `bench (neoforge)` CI log.
-  3. Report to Evan for name approval (`NAMES-3.12c.md`) and merge sign-off.
-- **Shared files touched (parallel work awareness for step 3.14):**
-  - `Casting.java`, `UnisonRaids.java`, `TravelModes.java`, `Wings.java`, `MagicData.java`, `ModNetwork.java`
-  - `WingsClient.java`, `ClientPayloads.java`, `PlayerFormLayer.java`, `LedgerEffects.java`, `TravelFx.java`, `ClientEvents.java`, `PlayerMenuScreen.java`
-  - `LookScenes.java`, `AutoBench.java`, `.github/workflows/ci.yml`
-- **Tests (2026-12-15):**
-  - `./gradlew build --no-watch-fs --console=plain`: **PASSED** (`common`, `fabric`, `neoforge`, `checkCommonImports`, `checkMagicLook`)
-  - JUnit (`:common:test`): **274/274 passed** (0 failed, 0 skipped)
-  - NeoForge GameTests (`:neoforge:runGameTestServer`): **332/332 passed**
-  - GitHub Actions CI (`build`, `gametest`, `bench`): pending
-- **Decisions and open questions:**
-  - Waiting for Evan's review on `NAMES-3.12c.md`: `Volt` `(O)` for Lightning Dragon Slayer, `Nox` `(O)` for Poison Dragon Slayer, and original tap names `Premonition`, `Buster Drop`, `Halo Switch`, `Ribbit Switch`, `Static Snap`, and `Venom Haze`.
-  - Idle Exceed companions show once unlocked at Prestige II (`!hideExceed`); K-menu toggle in Forms tab controls visibility across all nearby clients.
-  - While carried by Exceed (`exceed_carrying`), `R` (`start1..4`) triggers the Exceed's own tap effect while normal spell slots and dodges are blocked.
+  1. S1.2: the real Gate Plaza and Hall of the King, made by code in `tools/art/spirit/`, and a starfield sky.
+  2. S1.3: the weekly training stay and its XP.
+  3. T1.1: the Tartaros dimension.
+- **Decisions and open questions:** see the two PLAN files. In S1.1 only Celestial Spirit mages and staff can enter, pending the entry decision.
 - **How to run:**
-  - `./gradlew :common:clean build --no-watch-fs --console=plain`
-  - `rm -rf neoforge/build/gametest && ./gradlew :neoforge:runGameTestServer --no-watch-fs --console=plain`
+  - JUnit: `./gradlew :common:test`
+  - GameTests: `./gradlew :neoforge:runGameTestServer -q | grep -E "required tests|failed at"`
+  - In game: `/spiritworld send <you>` as staff, or `/spiritworld enter` as a Celestial Spirit mage.
