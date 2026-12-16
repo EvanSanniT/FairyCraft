@@ -30,8 +30,7 @@ public final class ExceedShapes {
 
     private static final FxMesh SLAB = Primitives.slab(1, 1, 1),
             BALL = Primitives.sphere(1, 1),
-            SPIKE = Primitives.crystal(1, .48, 4),
-            BLADE = Primitives.petal(1, .52, .08);
+            SPIKE = Primitives.crystal(1, .48, 4);
 
     private static Material mat(String id, Tile tile, int lit, float outline) {
         return new Material("exceed_" + id, tile, lit, Materials.darken(lit, .58f), Materials.lighten(lit, .42f),
@@ -249,10 +248,27 @@ public final class ExceedShapes {
                 double dz = sweep - frac * .18;
                 double len = span * (1.0 - frac * .22);
                 double thick = carry ? .11 * s : open ? .07 * s : .048 * s;
-                part(out, fr, BLADE, wx, wy, wz, dx, dy, dz, thick, .022 * s, len,
-                        FEATHER, 0xFFFDF8, light);
+                feather(out, fr, wx, wy, wz, dx, dy, dz, thick * 1.6, len, light);
             }
         }
+    }
+
+    /**
+     * One Aera feather: a flat slab from its root along {@code (dx, dy, dz)}, drawn like the bird-wing feathers in
+     * {@link Step218Shapes}. (The first cut posed a Y-long petal along Z, which squashed every feather into a sliver,
+     * so carried Slayers showed no wings.)
+     */
+    private static void feather(FxTarget out, Frame fr, double x, double y, double z, double dx, double dy,
+                                double dz, double width, double len, int light) {
+        fr.at(x * K, y * K, z * K, P);
+        fr.dir(dx, dy, dz, D);
+        double l = Math.sqrt(D[0] * D[0] + D[1] * D[1] + D[2] * D[2]);
+        if (l < 1e-6) return;
+        double half = len * K / 2;
+        for (int k = 0; k < 3; k++) D[k] /= l;
+        POSE.origin(P[0] + D[0] * half, P[1] + D[1] * half, P[2] + D[2] * half)
+                .aim(D[0], D[1], D[2]).scale(width * K, .028 * K, len * K);
+        cel(out, SLAB, FEATHER, 0xFFFDF8, light);
     }
 
     private static void part(FxTarget out, Frame fr, FxMesh mesh, double x, double y, double z,
