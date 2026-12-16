@@ -150,6 +150,23 @@ public final class ModRegistry {
             ITEMS.register(
                     "loadout_lacrima",
                     () -> new BlockItem(LOADOUT_LACRIMA.get(), new Item.Properties()));
+    /** Step S1.8: the Celestial Gate, a physical gate to the Spirit World (crafted; glows; pistons can't move it). */
+    public static final Supplier<com.arcaneguilds.block.CelestialGateBlock> CELESTIAL_GATE =
+            BLOCKS.register(
+                    "celestial_gate",
+                    () ->
+                            new com.arcaneguilds.block.CelestialGateBlock(
+                                    Properties.of()
+                                            .mapColor(MapColor.GOLD)
+                                            .strength(4.0F, 1200.0F)
+                                            .sound(SoundType.AMETHYST)
+                                            .lightLevel(s -> 11)
+                                            .noOcclusion()
+                                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final Supplier<BlockItem> CELESTIAL_GATE_ITEM =
+            ITEMS.register(
+                    "celestial_gate",
+                    () -> new BlockItem(CELESTIAL_GATE.get(), new Item.Properties().rarity(net.minecraft.world.item.Rarity.RARE)));
     /** Step 2.7: teaches one move to a mage of its magic; tradeable; ops give them (no creative tab entry). */
     public static final Supplier<Item> SPELL_SCROLL =
             ITEMS.register(
@@ -229,6 +246,7 @@ public final class ModRegistry {
                                                                         REQUEST_BOARD_ITEM.get());
                                                                 out.accept(
                                                                         LOADOUT_LACRIMA_ITEM.get());
+                                                                out.accept(CELESTIAL_GATE_ITEM.get());
                                                                 LOST_ITEMS.values().forEach(i -> out.accept(i.get()));
                                                             })));
 

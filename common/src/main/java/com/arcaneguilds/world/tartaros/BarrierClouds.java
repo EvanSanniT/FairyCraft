@@ -51,15 +51,24 @@ public final class BarrierClouds {
     /** A cloud's current centre. */
     public record Cloud(int index, double x, double y, double z) {}
 
-    /** Every cloud's spot from the layout, drifted to where it is now. Cleared clouds are included. */
+    /** Cloud indices per copy of the Cube: copy k's clouds are numbered from k * SLOTS (T1.8). */
+    static final int SLOTS = 64;
+
+    /** Every cloud of the shared Cube, drifted to where it is now. Cleared clouds are included. */
     public static List<Cloud> all(MinecraftServer server, long gameTime) {
+        return all(server, gameTime, 0);
+    }
+
+    /** Every cloud of one copy of the Cube (each copy's clouds drift and clear on their own). */
+    public static List<Cloud> all(MinecraftServer server, long gameTime, int instance) {
         List<Cloud> out = new ArrayList<>();
         var layout = TartarosBuilds.BUILDS.layout(server);
-        for (int i = 0; i < 64; i++) {           // read the layout itself: Tartaros.spot falls back to the arrival point
+        int ox = CubeRunRules.offsetX(instance);
+        for (int i = 0; i < SLOTS; i++) {        // read the layout itself: Tartaros.spot falls back to the arrival point
             BlockPos s = layout.spot("cloud_" + i);
             if (s == null) break;
             double[] d = TartarosRules.drift(i, gameTime);
-            out.add(new Cloud(i, s.getX() + .5 + d[0], s.getY() + .5, s.getZ() + .5 + d[1]));
+            out.add(new Cloud(instance * SLOTS + i, s.getX() + ox + .5 + d[0], s.getY() + .5, s.getZ() + .5 + d[1]));
         }
         return out;
     }
@@ -84,7 +93,10 @@ public final class BarrierClouds {
         long now = level.getGameTime();
         List<ServerPlayer> players = level.players();
         if (players.isEmpty()) return;
-        List<Cloud> clouds = all(server, now);
+        java.util.BitSet copies = new java.util.BitSet();
+        for (ServerPlayer p : players) copies.set(Tartaros.instanceOf(p));
+        List<Cloud> clouds = new ArrayList<>();
+        for (int k = copies.nextSetBit(0); k >= 0; k = copies.nextSetBit(k + 1)) clouds.addAll(all(server, now, k));
         if (clouds.isEmpty()) return;
         for (Cloud c : clouds) {
             if (cleared(c.index(), now)) continue;
@@ -188,6 +200,11 @@ public final class BarrierClouds {
     /** Staff: bring every cloud back at once. */
     public static void restore() {
         CLEARED.clear();
+    }
+
+    /** A party's run is over: its copy's clouds all gather again for the next party. */
+    static void clearInstance(int instance) {
+        CLEARED.keySet().removeIf(i -> i / SLOTS == instance);
     }
 
     public static void forget(ServerPlayer p) {

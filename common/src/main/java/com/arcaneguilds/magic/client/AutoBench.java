@@ -64,8 +64,13 @@ final class AutoBench {
             {"spirit-garden-wide", "spirit_world", "34.5", "124", "118.5", "35", "26"},
             {"spirit-garden-terrace", "spirit_world", "2.5", "103", "136.5", "-35", "6"},
             {"spirit-garden-beds", "spirit_world", "-2.5", "104", "134.5", "45", "16"},
+            // S1.8: the Celestial Gate block in the plaza's ring
+            {"spirit-gate-block", "spirit_world", "1.6", "101.3", "-5.6", "160", "22", "spiritworld rebuild"},
+            {"spirit-gate-ring", "spirit_world", "4.5", "103", "-1.5", "160", "-8"},
             {"tartaros-ledge", "tartaros", "0.5", "103", "6.5", "180", "-12"},
             {"tartaros-cube-wide", "tartaros", "52.5", "135", "18.5", "150", "8"},
+            // T1.8: party copy 1 of the Cube, built by the staff command at the tp
+            {"tartaros-run-copy", "tartaros", "1076.5", "135", "18.5", "150", "8", "tartaros runs prepare"},
             {"tartaros-gate-hall", "tartaros", "0.5", "102", "-45.5", "180", "-5"},
             {"tartaros-rebirth-hall", "tartaros", "10.5", "111", "-50.5", "150", "-6"},
             {"tartaros-nine-gates", "tartaros", "0.5", "120", "-43.5", "180", "-6"},

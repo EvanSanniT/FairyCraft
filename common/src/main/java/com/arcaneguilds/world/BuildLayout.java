@@ -86,6 +86,17 @@ public final class BuildLayout {
         return n;
     }
 
+    /** Places every piece moved by {@code offset} (a copy of the builds elsewhere: Tartaros's Cube runs). */
+    public int placeAll(ServerLevel level, BlockPos offset) {
+        int n = 0;
+        long start = System.nanoTime();
+        for (var piece : layout(level.getServer()).pieces().values())
+            if (place(level, new Piece(piece.name(), piece.template(), piece.origin().offset(offset)))) n++;
+        LOGGER.info("Placed {} build piece(s) from {} at offset {} in {} ms", n, path, offset.toShortString(),
+                (System.nanoTime() - start) / 1_000_000);
+        return n;
+    }
+
     static boolean place(ServerLevel level, Piece piece) {
         var template = level.getStructureManager().get(piece.template());
         if (template.isEmpty()) {

@@ -54,6 +54,16 @@ public final class Tartaros {
         return level.dimension() == LEVEL;
     }
 
+    /** Step T1.8: which copy of the Cube an entity is in (0, the shared Cube, unless they're on a party's run). */
+    public static int instanceOf(Entity e) {
+        return CubeRunRules.instanceAt(e.getX());
+    }
+
+    /** A copy's arrival point. */
+    public static BlockPos arrival(int instance) {
+        return ARRIVAL.offset(CubeRunRules.offsetX(instance), 0, 0);
+    }
+
     /** Build protection: only creative players change the Cube's blocks. */
     public static boolean protects(Level level, Entity who) {
         return inside(level) && !(who instanceof ServerPlayer p && p.isCreative());
@@ -74,6 +84,7 @@ public final class Tartaros {
             if (floor >= 0 && (was == null || was != floor)) announceFloor(p, floor);
         }
         BarrierClouds.pulse(level);
+        CubeRuns.tick(server, level);
     }
 
     /** Step T1.4: nothing breaks the Cube's blocks, not even a blast. Entities still feel it. */
@@ -87,6 +98,9 @@ public final class Tartaros {
         var layout = TartarosBuilds.BUILDS.layout(server);
         BlockPos min = layout.spot("cube_min"), max = layout.spot("cube_max");
         if (min == null || max == null) return -1;
+        int dx = CubeRunRules.offsetX(instanceOf(p));
+        min = min.offset(dx, 0, 0);
+        max = max.offset(dx, 0, 0);
         if (p.getX() < min.getX() || p.getX() > max.getX() + 1 || p.getZ() < min.getZ() || p.getZ() > max.getZ() + 1
                 || p.getY() < min.getY() || p.getY() > max.getY()) return -1;
         int[] ys = new int[TartarosRules.FLOOR_NAMES.size()];
@@ -110,6 +124,7 @@ public final class Tartaros {
         FLOOR.remove(p.getUUID());
         BarrierClouds.forget(p);
         GateBosses.forget(p);
+        CubeRuns.forget(p);
     }
 
     /** Forget per-player floor tracking (server stop). */
@@ -117,13 +132,15 @@ public final class Tartaros {
         FLOOR.clear();
         BarrierClouds.reset();
         GateBosses.reset();
+        CubeRuns.reset();
     }
 
     static void rescue(ServerPlayer p) {
         ServerLevel level = p.server.getLevel(LEVEL);
         if (level == null) return;
         p.fallDistance = 0;
-        p.teleportTo(level, ARRIVAL.getX() + .5, ARRIVAL.getY(), ARRIVAL.getZ() + .5, p.getYRot(), 0);
+        BlockPos at = arrival(instanceOf(p));
+        p.teleportTo(level, at.getX() + .5, at.getY(), at.getZ() + .5, p.getYRot(), 0);
         float hurt = TartarosRules.rescueDamage(p.getHealth());
         if (hurt > 0) p.setHealth(p.getHealth() - hurt);
         p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 0));
@@ -141,12 +158,18 @@ public final class Tartaros {
 
     /** Takes a player in, remembering where they came from. Checks nothing: callers check {@link #refusal}. */
     public static boolean enter(ServerPlayer p) {
+        return enter(p, 0);
+    }
+
+    /** Takes a player into a copy of the Cube (0 is the shared one). Checks nothing. */
+    public static boolean enter(ServerPlayer p, int instance) {
         ServerLevel level = p.server.getLevel(LEVEL);
         if (level == null) {
             p.displayClientMessage(Component.literal("Tartaros is unavailable on this server."), true);
             return false;
         }
-        ensureBuilds(level);
+        ensureBuilds(level, instance);
+        BlockPos at = arrival(instance);
         var extra = PlayerStore.INSTANCE.extra(p);
         var back = new CompoundTag();
         back.putString("dimension", p.level().dimension().location().toString());
@@ -158,8 +181,8 @@ public final class Tartaros {
         extra.putBoolean(VISITED, true);
 
         p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, false, false, false));
-        p.teleportTo(level, ARRIVAL.getX() + .5, ARRIVAL.getY(), ARRIVAL.getZ() + .5, 180f, 0);
-        level.playSound(null, ARRIVAL, SoundEvents.WARDEN_HEARTBEAT, SoundSource.AMBIENT, 2f, .5f);
+        p.teleportTo(level, at.getX() + .5, at.getY(), at.getZ() + .5, 180f, 0);
+        level.playSound(null, at, SoundEvents.WARDEN_HEARTBEAT, SoundSource.AMBIENT, 2f, .5f);
         title(p, "TARTAROS", first ? "The Cube is watching." : "");
         if (first)
             p.sendSystemMessage(Component.literal(
@@ -202,6 +225,25 @@ public final class Tartaros {
 
     /** Places the Cube if it isn't there or the layout's version is newer. Returns templates placed. */
     public static int ensureBuilds(ServerLevel level) {
+        return ensureBuilds(level, 0);
+    }
+
+    /** Places a copy of the Cube for a party's run if it isn't there or is out of date. Returns templates placed. */
+    public static int ensureBuilds(ServerLevel level, int instance) {
+        if (instance > 0) {
+            var data = Data.get(level.getServer());
+            int want = TartarosBuilds.BUILDS.layout(level.getServer()).version();
+            BlockPos at = arrival(instance);
+            if (data.runBuilds[instance] >= want && !level.getBlockState(at.below()).isAir()) return 0;
+            int n = TartarosBuilds.BUILDS.placeAll(level, new BlockPos(CubeRunRules.offsetX(instance), 0, 0));
+            if (n == 0)
+                for (int dx = -3; dx <= 3; dx++)
+                    for (int dz = -3; dz <= 3; dz++)
+                        level.setBlockAndUpdate(at.offset(dx, -1, dz), Blocks.BLACKSTONE.defaultBlockState());
+            data.runBuilds[instance] = want;
+            data.setDirty();
+            return n;
+        }
         var data = Data.get(level.getServer());
         int want = TartarosBuilds.BUILDS.layout(level.getServer()).version();
         if (data.buildsVersion >= want && !level.getBlockState(ARRIVAL.below()).isAir()) return 0;
@@ -247,9 +289,14 @@ public final class Tartaros {
                     ServerLevel level = c.getSource().getServer().getLevel(LEVEL);
                     if (level == null) return 0;
                     int n = TartarosBuilds.BUILDS.placeAll(level);
-                    c.getSource().sendSuccess(() -> Component.literal("Tartaros builds re-placed (" + n + " pieces)."), true);
+                    var data = Data.get(level.getServer());
+                    java.util.Arrays.fill(data.runBuilds, 0);       // the party copies are re-placed when next claimed
+                    data.setDirty();
+                    c.getSource().sendSuccess(() -> Component.literal("Tartaros builds re-placed (" + n + " pieces). Party copies refresh on their next run."), true);
                     return 1;
                 }))
+                .then(CubeRuns.runCommand())
+                .then(CubeRuns.runsCommand())
                 .then(GateBosses.sealsCommand())
                 .then(GateBosses.bossCommand())
                 .then(Commands.literal("clouds").requires(s -> s.hasPermission(2))
@@ -300,7 +347,8 @@ public final class Tartaros {
     private static int status(CommandContext<CommandSourceStack> c) {
         var data = Data.get(c.getSource().getServer());
         c.getSource().sendSuccess(() -> Component.literal("Tartaros is " + (data.open ? "open" : "sealed")
-                + ". Mages of level " + TartarosRules.MIN_LEVEL + "+ can go in with /tartaros enter; /tartaros leave brings you back."),
+                + ". Mages of level " + TartarosRules.MIN_LEVEL + "+ can go in with /tartaros enter (the shared Cube) or /tartaros run "
+                + "(a private copy for your party); /tartaros leave brings you back."),
                 false);
         return 1;
     }
@@ -319,6 +367,8 @@ public final class Tartaros {
     public static final class Data extends SavedData {
         boolean open = true;
         int buildsVersion;
+        /** The layout version each party copy was last placed at (index 1 to MAX_RUNS; 0 unused). */
+        final int[] runBuilds = new int[CubeRunRules.MAX_RUNS + 1];
 
         static final SavedData.Factory<Data> FACTORY = new SavedData.Factory<>(Data::new, Data::load, null);
 
@@ -334,6 +384,8 @@ public final class Tartaros {
             var d = new Data();
             d.open = !tag.contains("open") || tag.getBoolean("open");
             d.buildsVersion = tag.getInt("builds_version");
+            int[] runs = tag.getIntArray("run_builds");
+            System.arraycopy(runs, 0, d.runBuilds, 0, Math.min(runs.length, d.runBuilds.length));
             return d;
         }
 
@@ -341,6 +393,7 @@ public final class Tartaros {
         public CompoundTag save(CompoundTag tag, HolderLookup.Provider lookup) {
             tag.putBoolean("open", open);
             tag.putInt("builds_version", buildsVersion);
+            tag.putIntArray("run_builds", runBuilds);
             return tag;
         }
     }

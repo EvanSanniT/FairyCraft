@@ -1,6 +1,7 @@
 package com.arcaneguilds.world.spirit;
 
 import com.arcaneguilds.core.platform.PlayerStore;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -39,12 +40,17 @@ public final class GateRitual {
         final ResourceKey<Level> level;
         final Vec3 centre;
         final int sign;
+        /** True at a Celestial Gate block: the circle is centred on the block, the channel is shorter. */
+        final boolean atGate;
+        final int total;
         int ticks;
 
-        Ritual(ResourceKey<Level> level, Vec3 centre, int sign) {
+        Ritual(ResourceKey<Level> level, Vec3 centre, int sign, boolean atGate) {
             this.level = level;
             this.centre = centre;
             this.sign = sign;
+            this.atGate = atGate;
+            this.total = atGate ? GateRitualRules.GATE_CHANNEL_TICKS : GateRitualRules.CHANNEL_TICKS;
         }
     }
 
@@ -71,10 +77,35 @@ public final class GateRitual {
             return 0;
         }
         if (staff && key < 0) return SpiritWorld.enter(p) ? 1 : 0;
-        OPENING.put(p.getUUID(), new Ritual(p.level().dimension(), p.position(), key));
+        OPENING.put(p.getUUID(), new Ritual(p.level().dimension(), p.position(), key, false));
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1f, 1.2f);
         p.sendSystemMessage(Component.literal("You raise the key of " + GateRitualRules.gateName(key)
                 + ". Stand still in the circle; anyone beside you may come too.").withStyle(s -> s.withColor(GOLD)));
+        return 1;
+    }
+
+    /**
+     * Right-clicking a Celestial Gate block: inside the Spirit World it takes you home; anywhere else a Celestial
+     * mage with a gold key opens it in {@link GateRitualRules#GATE_CHANNEL_TICKS} (staff go straight through).
+     */
+    public static int useGate(ServerPlayer p, BlockPos gate) {
+        if (SpiritWorld.contains(p)) return SpiritWorld.leave(p) ? 1 : 0;
+        boolean staff = p.hasPermissions(2);
+        int key = GateRitualRules.goldKey(arsenal(p));
+        if (opening(p)) {
+            p.displayClientMessage(Component.literal(GateRitualRules.BUSY), true);
+            return 0;
+        }
+        String no = GateRitualRules.gateRefusal(SpiritWorld.refusal(p), staff, SpiritWorld.celestialMage(p), key, false);
+        if (no != null) {
+            p.displayClientMessage(Component.literal(no).withStyle(s -> s.withColor(0xE07A5F)), true);
+            return 0;
+        }
+        if (staff && key < 0) return SpiritWorld.enter(p) ? 1 : 0;
+        OPENING.put(p.getUUID(), new Ritual(p.level().dimension(), Vec3.atBottomCenterOf(gate), key, true));
+        p.serverLevel().playSound(null, gate, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1f, 1.4f);
+        p.sendSystemMessage(Component.literal("You set the key of " + GateRitualRules.gateName(key)
+                + " to the gate. Stay in the circle; anyone in it may come too.").withStyle(s -> s.withColor(GOLD)));
         return 1;
     }
 
@@ -96,7 +127,8 @@ public final class GateRitual {
                 OPENING.remove(e.getKey());
                 continue;
             }
-            if (!GateRitualRules.holds(p.getX() - r.centre.x, p.getZ() - r.centre.z) || Math.abs(p.getY() - r.centre.y) > 1.5) {
+            if (!GateRitualRules.holds(p.getX() - r.centre.x, p.getZ() - r.centre.z, r.atGate)
+                    || Math.abs(p.getY() - r.centre.y) > (r.atGate ? 2.5 : 1.5)) {
                 cancel(p, GateRitualRules.MOVED);
                 continue;
             }
@@ -106,17 +138,17 @@ public final class GateRitual {
             }
             r.ticks += 2;
             draw(p.serverLevel(), r);
-            p.displayClientMessage(Component.literal(GateRitualRules.progressLine(r.sign, r.ticks)).withStyle(s -> s.withColor(GOLD)), true);
+            p.displayClientMessage(Component.literal(GateRitualRules.progressLine(r.sign, r.ticks, r.total)).withStyle(s -> s.withColor(GOLD)), true);
             if (r.ticks % 20 == 0)
                 p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS,
-                        .8f, .7f + r.ticks / (float) GateRitualRules.CHANNEL_TICKS);
-            if (r.ticks >= GateRitualRules.CHANNEL_TICKS) open(p, r);
+                        .8f, .7f + r.ticks / (float) r.total);
+            if (r.ticks >= r.total) open(p, r);
         }
     }
 
     /** The circle: a gold ring guests stand in, the key's sign-coloured ring at the mage's feet, light rising. */
     private static void draw(ServerLevel level, Ritual r) {
-        double u = r.ticks / (double) GateRitualRules.CHANNEL_TICKS;
+        double u = r.ticks / (double) r.total;
         var gold = new DustParticleOptions(new Vector3f(.96f, .78f, .29f), 1.4f);
         int c = r.sign < 0 ? GOLD : ZodiacRules.COLOURS[r.sign];
         var sign = new DustParticleOptions(new Vector3f((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f), 1.2f);
@@ -156,7 +188,7 @@ public final class GateRitual {
         from.sendParticles(ParticleTypes.END_ROD, r.centre.x, r.centre.y + 1, r.centre.z, 40, 1.5, 1.2, 1.5, .05);
         from.playSound(null, host.blockPosition(), SoundEvents.END_PORTAL_SPAWN, SoundSource.PLAYERS, .7f, 1.6f);
         if (!SpiritWorld.enter(host)) return;
-        READY_AT.put(host.getUUID(), host.server.overworld().getGameTime() + GateRitualRules.COOLDOWN_TICKS);
+        if (!r.atGate) READY_AT.put(host.getUUID(), host.server.overworld().getGameTime() + GateRitualRules.COOLDOWN_TICKS);
         int brought = 0;
         String hostName = host.getGameProfile().getName();
         for (int i : GateRitualRules.guests(cand)) {

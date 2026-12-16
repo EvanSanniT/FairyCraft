@@ -191,13 +191,41 @@ public final class SpiritWorld {
     public static int ensurePlaza(ServerLevel level) {
         var data = Data.get(level.getServer());
         int want = SpiritBuilds.layout(level.getServer()).version();
-        if (data.buildsVersion >= want && !level.getBlockState(ARRIVAL.below()).isAir()) return 0;
+        if (data.buildsVersion >= want && !level.getBlockState(ARRIVAL.below()).isAir()) {
+            placeGate(level, data);
+            return 0;
+        }
         int n = SpiritBuilds.placeAll(level);
         if (n == 0) buildPlaza(level); // templates missing: at least give arrivals somewhere to stand
         data.plazaBuilt = true;
         data.buildsVersion = want;
+        data.gatePlaced = false;      // a rebuilt plaza gets its gate back
+        placeGate(level, data);
         data.setDirty();
         return n;
+    }
+
+    /**
+     * S1.8: a Celestial Gate block before the plaza's golden ring, facing the arrival point, so the way home is a thing
+     * you can walk up to. Placed once (staff may move or remove it afterwards), and never over a build block.
+     */
+    static void placeGate(ServerLevel level, Data data) {
+        if (data.gatePlaced) return;
+        BlockPos at = gateBlock(level.getServer());
+        BlockState there = at == null ? null : level.getBlockState(at);
+        // air, or something a player could replace, or the lamp an older plaza kept there (templates don't clear air)
+        boolean free = there != null && (there.isAir() || there.canBeReplaced() || there.is(Blocks.END_ROD));
+        if (free && !level.getBlockState(at.below()).isAir())
+            level.setBlock(at, com.arcaneguilds.core.registry.ModRegistry.CELESTIAL_GATE.get().defaultBlockState()
+                    .setValue(com.arcaneguilds.block.CelestialGateBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
+        data.gatePlaced = true;
+        data.setDirty();
+    }
+
+    /** Where the plaza's gate block stands: on the floor three steps in front of the golden ring (null without a layout). */
+    public static BlockPos gateBlock(MinecraftServer server) {
+        BlockPos ring = SpiritBuilds.layout(server).spot("gate");
+        return ring == null ? null : ring.south(3);
     }
 
     /** The named spot from the layout (arrival, gate, door, altar, throne), or the arrival point. */
@@ -260,6 +288,9 @@ public final class SpiritWorld {
                     ServerLevel level = c.getSource().getServer().getLevel(LEVEL);
                     if (level == null) return 0;
                     int n = SpiritBuilds.placeAll(level);
+                    var data = Data.get(level.getServer());
+                    data.gatePlaced = false;                   // the template cleared the arch: set the gate back
+                    placeGate(level, data);
                     c.getSource().sendSuccess(() -> Component.literal("Spirit World builds re-placed (" + n + " pieces)."), true);
                     return 1;
                 }))
@@ -290,7 +321,7 @@ public final class SpiritWorld {
 
     /** Server-wide Spirit World state, saved with the Overworld. */
     public static final class Data extends SavedData {
-        boolean open = true, plazaBuilt;
+        boolean open = true, plazaBuilt, gatePlaced;
         int buildsVersion;
 
         static final SavedData.Factory<Data> FACTORY = new SavedData.Factory<>(Data::new, Data::load, null);
@@ -308,6 +339,7 @@ public final class SpiritWorld {
             d.open = !tag.contains("open") || tag.getBoolean("open");
             d.plazaBuilt = tag.getBoolean("plaza_built");
             d.buildsVersion = tag.getInt("builds_version");
+            d.gatePlaced = tag.getBoolean("gate_placed");
             return d;
         }
 
@@ -316,6 +348,7 @@ public final class SpiritWorld {
             tag.putBoolean("open", open);
             tag.putBoolean("plaza_built", plazaBuilt);
             tag.putInt("builds_version", buildsVersion);
+            tag.putBoolean("gate_placed", gatePlaced);
             return tag;
         }
     }

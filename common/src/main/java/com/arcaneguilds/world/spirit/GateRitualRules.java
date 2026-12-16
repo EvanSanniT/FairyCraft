@@ -19,6 +19,12 @@ public final class GateRitualRules {
     public static final int MAX_GUESTS = 4;
     /** Ticks after a finished ritual before the same mage can open another (so the gate isn't a ferry). */
     public static final int COOLDOWN_TICKS = 20 * 120;
+    /**
+     * A Celestial Gate block holds the gate half-open: the ritual there takes {@link #GATE_CHANNEL_TICKS}, the mage may
+     * move anywhere inside the circle, and there is no cooldown (the block, not the mage, bears the strain).
+     */
+    public static final int GATE_CHANNEL_TICKS = 60;
+    public static final String SEALED = "The gate is sealed. Only a Celestial Spirit mage with a gold key can open it.";
 
     public static final String NO_KEY = "The gate opens only to a gold Zodiac key. Earn one first.";
     public static final String BUSY = "You're already opening the gate.";
@@ -48,6 +54,22 @@ public final class GateRitualRules {
         return dx * dx + dz * dz <= HOLD_RADIUS * HOLD_RADIUS;
     }
 
+    /** Whether the mage still holds the ritual: tight at their own circle, anywhere in it at a gate block. */
+    public static boolean holds(double dx, double dz, boolean atGate) {
+        double r = atGate ? CIRCLE_RADIUS : HOLD_RADIUS;
+        return dx * dx + dz * dz <= r * r;
+    }
+
+    /** Why a mage can't open a gate block now (null if they can). No cooldown: see {@link #GATE_CHANNEL_TICKS}. */
+    public static String gateRefusal(String entryRefusal, boolean staff, boolean celestial, int goldKey, boolean busy) {
+        if (entryRefusal != null && !staff && !celestial) return SEALED;
+        if (entryRefusal != null) return entryRefusal;
+        if (staff) return null;
+        if (busy) return BUSY;
+        if (goldKey < 0) return NO_KEY;
+        return null;
+    }
+
     public static boolean inCircle(double dx, double dy, double dz) {
         return dx * dx + dz * dz <= CIRCLE_RADIUS * CIRCLE_RADIUS && Math.abs(dy) < 2.5;
     }
@@ -66,7 +88,11 @@ public final class GateRitualRules {
 
     /** "Opening the gate of the Lion ■■■□□". */
     public static String progressLine(int sign, int ticks) {
-        int filled = Math.min(10, ticks * 10 / CHANNEL_TICKS);
+        return progressLine(sign, ticks, CHANNEL_TICKS);
+    }
+
+    public static String progressLine(int sign, int ticks, int total) {
+        int filled = Math.min(10, ticks * 10 / Math.max(1, total));
         return "Opening the gate of " + gateName(sign) + " " + "■".repeat(filled) + "□".repeat(10 - filled);
     }
 

@@ -31,6 +31,7 @@
   "item.arcaneguilds.golden_star_key": "Golden Star Key",
   "item.arcaneguilds.dragon_lacrima": "Dragon Lacrima",
   "block.arcaneguilds.request_board": "Guild Request Board",
+  "block.arcaneguilds.celestial_gate": "Celestial Gate",
   "key.categories.arcaneguilds": "Arcane Guilds",
   "message.arcaneguilds.guild.bad_name": "Guild names must be 3-16 letters, numbers or _.",
   "message.arcaneguilds.guild.already_in": "You are already in a guild. Use /guild leave first.",

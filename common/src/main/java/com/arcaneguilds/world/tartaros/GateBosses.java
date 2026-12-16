@@ -46,8 +46,18 @@ public final class GateBosses {
     public static final String SEALS = "arcaneguilds.tartaros_seals";
     public static final ResourceKey<DamageType> CURSE = ResourceKey.create(Registries.DAMAGE_TYPE, ArcaneGuilds.id("curse"));
 
-    private static final GateDemon[] ACTIVE = new GateDemon[GateBossRules.KINDS];
-    private static final long[] RESPAWN = new long[GateBossRules.KINDS];
+    /** Per copy of the Cube (T1.8) and kind: slot = copy * KINDS + kind. */
+    private static final int SLOTS = (CubeRunRules.MAX_RUNS + 1) * GateBossRules.KINDS;
+    private static final GateDemon[] ACTIVE = new GateDemon[SLOTS];
+    private static final long[] RESPAWN = new long[SLOTS];
+
+    private static int slot(int instance, int kind) {
+        return instance * GateBossRules.KINDS + kind;
+    }
+
+    private static int slotOf(int kind, BlockPos centre) {
+        return slot(CubeRunRules.instanceAt(centre.getX() + .5), kind);
+    }
     /** When each player was last told the Crown is empty, so it isn't said every half second. */
     private static final Map<UUID, Long> TOLD = new HashMap<>();
 
@@ -65,10 +75,16 @@ public final class GateBosses {
         return new DamageSource(level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(CURSE), demon);
     }
 
-    /** The centre of a demon's arena: a keeper's dais, or the Crown. */
+    /** The centre of a demon's arena in the shared Cube: a keeper's dais, or the Crown. */
     public static BlockPos centre(MinecraftServer server, int kind) {
+        return centre(server, kind, 0);
+    }
+
+    /** The centre of a demon's arena in one copy of the Cube. */
+    public static BlockPos centre(MinecraftServer server, int kind, int instance) {
         var layout = TartarosBuilds.BUILDS.layout(server);
-        return layout.spot(kind == GateBossRules.KING ? "crown" : "keeper_" + kind);
+        BlockPos at = layout.spot(kind == GateBossRules.KING ? "crown" : "keeper_" + kind);
+        return at == null ? null : at.offset(CubeRunRules.offsetX(instance), 0, 0);
     }
 
     static boolean inArena(int kind, BlockPos centre, ServerPlayer p) {
@@ -88,8 +104,13 @@ public final class GateBosses {
         return PlayerStore.INSTANCE.extra(p).getInt(SEALS);
     }
 
+    /** The demon awake in an arena of the shared Cube, or null. */
     public static GateDemon active(int kind) {
-        GateDemon d = ACTIVE[kind];
+        return active(0, kind);
+    }
+
+    public static GateDemon active(int instance, int kind) {
+        GateDemon d = ACTIVE[slot(instance, kind)];
         return d == null || d.isRemoved() ? null : d;
     }
 
@@ -100,15 +121,19 @@ public final class GateBosses {
         ServerLevel level = server.getLevel(Tartaros.LEVEL);
         if (level == null || level.players().isEmpty()) return;
         long now = level.getGameTime();
-        for (int k = 0; k < GateBossRules.KINDS; k++) {
-            if (active(k) != null) {
-                hold(level, active(k).home());
-                continue;
-            }
-            BlockPos c = centre(server, k);
+        java.util.BitSet copies = new java.util.BitSet();
+        for (ServerPlayer p : level.players()) copies.set(Tartaros.instanceOf(p));
+        for (int i = 0; i < SLOTS; i++) {
+            GateDemon d = ACTIVE[i];
+            if (d != null && !d.isRemoved()) hold(level, d.home());
+        }
+        for (int copy = copies.nextSetBit(0); copy >= 0; copy = copies.nextSetBit(copy + 1))
+          for (int k = 0; k < GateBossRules.KINDS; k++) {
+            if (active(copy, k) != null) continue;
+            BlockPos c = centre(server, k, copy);
             if (c == null) continue;
             List<ServerPlayer> arena = arena(level, k, c);
-            if (arena.isEmpty() || now < RESPAWN[k]) continue;
+            if (arena.isEmpty() || now < RESPAWN[slot(copy, k)]) continue;
             if (k == GateBossRules.KING) {
                 boolean worthy = false;
                 for (ServerPlayer p : arena) worthy |= GateBossRules.kingAwaits(seals(p));
@@ -136,7 +161,7 @@ public final class GateBosses {
         d.moveTo(centre.getX() + .5, centre.getY(), centre.getZ() + .5, 180, 0);
         d.finalizeSpawn(level, level.getCurrentDifficultyAt(centre), MobSpawnType.EVENT, null);
         level.addFreshEntity(d);
-        ACTIVE[kind] = d;
+        ACTIVE[slotOf(kind, centre)] = d;
         level.playSound(null, centre, kind == GateBossRules.KING ? SoundEvents.WITHER_SPAWN : SoundEvents.WARDEN_EMERGE,
                 SoundSource.HOSTILE, 1.4f, kind == GateBossRules.KING ? .7f : 1f);
         for (ServerPlayer p : arena) title(p, GateBossRules.title(kind),
@@ -148,8 +173,9 @@ public final class GateBosses {
     static void defeated(GateDemon d) {
         int kind = d.kind();
         if (!(d.level() instanceof ServerLevel level)) return;
-        RESPAWN[kind] = level.getGameTime() + GateBossRules.RESPAWN_TICKS;
-        ACTIVE[kind] = null;
+        int slot = slotOf(kind, d.home());
+        RESPAWN[slot] = level.getGameTime() + GateBossRules.RESPAWN_TICKS;
+        ACTIVE[slot] = null;
         List<ServerPlayer> paid = new ArrayList<>();
         for (ServerPlayer p : level.players()) {
             boolean there = inArena(kind, d.home(), p);
@@ -188,17 +214,31 @@ public final class GateBosses {
     }
 
     public static void reset() {
-        for (int k = 0; k < GateBossRules.KINDS; k++) {
-            if (ACTIVE[k] != null && !ACTIVE[k].isRemoved()) ACTIVE[k].discard();
-            ACTIVE[k] = null;
-            RESPAWN[k] = 0;
+        for (int i = 0; i < SLOTS; i++) {
+            if (ACTIVE[i] != null && !ACTIVE[i].isRemoved()) ACTIVE[i].discard();
+            ACTIVE[i] = null;
+            RESPAWN[i] = 0;
         }
         TOLD.clear();
     }
 
-    /** Clears an arena's cooldown (staff, tests). */
+    /** A party's run is over: put its copy's demons to sleep and clear their cooldowns for the next party. */
+    static void clearInstance(int instance) {
+        for (int k = 0; k < GateBossRules.KINDS; k++) {
+            int i = slot(instance, k);
+            if (ACTIVE[i] != null && !ACTIVE[i].isRemoved()) ACTIVE[i].discard();
+            ACTIVE[i] = null;
+            RESPAWN[i] = 0;
+        }
+    }
+
+    /** Clears an arena's cooldown in the shared Cube (staff, tests). */
     public static void ready(int kind) {
-        RESPAWN[kind] = 0;
+        ready(0, kind);
+    }
+
+    public static void ready(int instance, int kind) {
+        RESPAWN[slot(instance, kind)] = 0;
     }
 
     // ---- commands (under /tartaros) ----
@@ -227,7 +267,7 @@ public final class GateBosses {
                 .then(Commands.argument("gate", IntegerArgumentType.integer(1, GateBossRules.KINDS))
                         .then(Commands.literal("curse").then(Commands.argument("n", IntegerArgumentType.integer(1, 4)).executes(c -> {
                             int k = IntegerArgumentType.getInteger(c, "gate") - 1;
-                            var d = active(k);
+                            var d = active(CubeRunRules.instanceAt(c.getSource().getPosition().x), k);
                             if (d == null) return 0;
                             int t = d.castNow(IntegerArgumentType.getInteger(c, "n") - 1);
                             c.getSource().sendSuccess(() -> Component.literal("The " + GateBossRules.title(k) + " marks "
@@ -237,9 +277,10 @@ public final class GateBosses {
                         .executes(c -> {
                     int k = IntegerArgumentType.getInteger(c, "gate") - 1;
                     ServerLevel level = c.getSource().getServer().getLevel(Tartaros.LEVEL);
-                    BlockPos centre = level == null ? null : centre(level.getServer(), k);
+                    int copy = CubeRunRules.instanceAt(c.getSource().getPosition().x);
+                    BlockPos centre = level == null ? null : centre(level.getServer(), k, copy);
                     if (centre == null) return 0;
-                    if (active(k) != null) active(k).discard();
+                    if (active(copy, k) != null) active(copy, k).discard();
                     var arena = arena(level, k, centre);
                     spawn(level, k, centre, arena.size(), arena);
                     c.getSource().sendSuccess(() -> Component.literal("Raised the " + GateBossRules.title(k) + "."), true);

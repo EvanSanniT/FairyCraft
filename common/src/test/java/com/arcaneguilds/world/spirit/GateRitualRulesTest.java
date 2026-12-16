@@ -40,4 +40,17 @@ class GateRitualRulesTest {
         assertEquals(List.of(3, 1, 2, 4), GateRitualRules.guests(near), "the nearest four");
         assertEquals(List.of(), GateRitualRules.guests(List.of()));
     }
+
+    @Test
+    void theGateBlock() {
+        assertEquals(GateRitualRules.SEALED, GateRitualRules.gateRefusal(SpiritRules.NOT_CELESTIAL, false, false, -1, false),
+                "the gate is sealed to everyone but Celestial mages");
+        assertEquals(SpiritRules.CLOSED, GateRitualRules.gateRefusal(SpiritRules.CLOSED, false, true, 4, false));
+        assertEquals(GateRitualRules.NO_KEY, GateRitualRules.gateRefusal(null, false, true, -1, false));
+        assertNull(GateRitualRules.gateRefusal(null, false, true, 4, false), "no cooldown at a gate block");
+        assertNull(GateRitualRules.gateRefusal(null, true, false, -1, false), "staff");
+        assertTrue(GateRitualRules.GATE_CHANNEL_TICKS < GateRitualRules.CHANNEL_TICKS);
+        assertTrue(GateRitualRules.holds(3, 0, true) && !GateRitualRules.holds(3, 0, false), "free to move in the circle at a gate");
+        assertTrue(GateRitualRules.progressLine(4, 30, 60).contains("■■■■■□"));
+    }
 }

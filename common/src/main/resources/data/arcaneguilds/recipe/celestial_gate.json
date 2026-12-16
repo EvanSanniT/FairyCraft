@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [ " E ", "GAG", "QQQ" ],
+  "key": {
+    "E": { "item": "minecraft:ender_eye" },
+    "G": { "item": "minecraft:gold_block" },
+    "A": { "item": "minecraft:amethyst_block" },
+    "Q": { "item": "minecraft:quartz_block" }
+  },
+  "result": { "id": "arcaneguilds:celestial_gate", "count": 1 }
+}

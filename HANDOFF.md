@@ -1,4 +1,4 @@
-# HANDOFF: Celestial Spirit World S1.1–S1.5, S1.7, S1.2b and Tartaros T1.1–T1.4 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
+# HANDOFF: Celestial Spirit World S1.1–S1.5, S1.7, S1.8, S1.2b and Tartaros T1.1–T1.4, T1.8 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
 
 - **Goal:** the first step of the Spirit World dimension ([docs/spirit-world/PLAN.md](docs/spirit-world/PLAN.md)), Phase 5 step 5.8. Brad builds it. The Tartaros plan is in [docs/tartaros/PLAN.md](docs/tartaros/PLAN.md).
 - **Last agent:** Claude, 2026-12-16
@@ -105,6 +105,16 @@
   - `world/spirit/GateRitualRules` (pure): gold key ids (`arcaneguilds:key_<sign>`), refusals, the hold and party circles, choosing the nearest 4 guests, the progress line.
   - `world/spirit/GateRitual`: `/spiritworld enter` calls `begin`; every other tick while someone channels (particles to nearby players); on completion `SpiritWorld.enter` for the host and guests, guests marked `arcaneguilds.spirit_host`; `SpiritWorld.leave` calls `GateRitual.left` (guests go home); a guest check every 2 s sends home guests whose host is gone. Cooldowns and rituals in progress are not saved.
   - Tests: `GateRitualRulesTest` (3); GameTests `GateRitualTests` (3) and `SpiritWorldTests` updated for the ritual. All 362 GameTests pass.
+- **S1.8 Celestial Gate block (done, local):**
+  - `block/CelestialGateBlock` (`arcaneguilds:celestial_gate`, facing, custom shape, END_ROD sparkle): `useWithoutItem` calls `GateRitual.useGate`, which takes you home inside the Spirit World and elsewhere starts an anchored ritual (`GATE_CHANNEL_TICKS` 60, move anywhere in the circle, no cooldown). `GateRitualRules.gateRefusal` says who may.
+  - `SpiritWorld.placeGate` puts one on the plaza floor 3 blocks south of the ring (`gateBlock(server)`), once (`gate_placed` in the saved data); `/spiritworld rebuild` puts it back. It replaces air or a leftover end rod only.
+  - Assets from `tools/art/spirit/make_gate_block.py` (textures, block and item models, blockstate); recipe, loot table, pickaxe tag, lang, creative tab.
+  - Tests: `GateRitualRulesTest` (+1); GameTests `CelestialGateTests` (2).
+- **T1.8 Cube runs (done, local):**
+  - `world/tartaros/CubeRunRules` (pure): copy spacing 1024 on x, 8 copies, `instanceAt(x)`, free slots, invitees, join refusals, the 30 s empty grace.
+  - `world/tartaros/CubeRuns`: runs in memory (leader, members, invitations); `start`, `invite`, `join`, `rejoin`, `end`; a check every 2 s (from `Tartaros.tick`); commands `run`, `run invite|join|end`, `runs`, `runs prepare`.
+  - Made per copy: `Tartaros.enter(p, k)`, `arrival(k)`, `instanceOf`, `floorOf`, `rescue`, `ensureBuilds(level, k)` (`run_builds` versions saved in Tartaros data; `BuildLayout.placeAll(level, offset)`); `BarrierClouds` (cloud index = copy * 64 + i; `clearInstance`); `GateBosses` (slots per copy and kind; `centre/active/ready(…, copy)`; `clearInstance`; the boss commands act on the caller's copy).
+  - Tests: `CubeRunRulesTest` (3); GameTests `CubeRunTests` (2): two parties get separate copies with separate keepers, invitations and staff end; an empty run ends after the grace and frees its copy. All 366 GameTests pass.
 - **Tests (2026-12-16):**
   - `./gradlew build`: passes on both loaders, with all JUnit tests (new `SpiritRulesTest`, 4 tests).
   - S1.3: `SpiritRulesTest` (now 6) passes; GameTest `aSpiritDayPaysTrainingOncePerWeek` passes; all 339 GameTests pass.
@@ -112,7 +122,7 @@
   - S1.1: `:neoforge:runGameTestServer`: all 337 passed (new `SpiritWorldTests`, 5 tests: visit and return, non-Celestial refused but staff can send, closed gates, falling players caught, builds protected).
   - Not done yet: a client run to look at it.
 - **Next:**
-  1. S1.6 the King's pact and T1.5 Curse paths (both need the magic side), party instancing for the Cube, or a gate block for S1.7 (open question).
+  1. S1.6 the King's pact and T1.5 Curse paths (both need the magic side; ask Evan which first). Then T1.6 the finale.
 - **Decisions and open questions:** see the two PLAN files. In S1.1 only Celestial Spirit mages and staff can enter, pending the entry decision.
 - **How to run:**
   - JUnit: `./gradlew :common:test`
