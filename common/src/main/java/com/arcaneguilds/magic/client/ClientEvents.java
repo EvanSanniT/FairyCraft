@@ -181,6 +181,14 @@ public final class ClientEvents {
         // Step 3.2: Lost Magic teachers are drawn by the fx pass (TeacherFx), like the walls.
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.MIRROR_DEMON, MirrorDemonRenderer::new);
+        // Step S1.4: the Zodiac hosts are drawn by the fx pass too (TeacherFx.host); the renderer adds their title.
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.ZODIAC_HOST,
+                net.minecraft.client.renderer.entity.NoopRenderer::new);
+        // Step T1.4: the gate demons are box models (Evan, Dec 16: the blocky look); the fx pass adds their glows.
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.GATE_DEMON,
+                com.arcaneguilds.world.tartaros.client.DemonRenderer::new);
         for (var teacher : java.util.List.of(com.arcaneguilds.core.registry.ModRegistry.DRAGON_TEACHER,
                 com.arcaneguilds.core.registry.ModRegistry.SHRINE_KEEPER))
             dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(teacher,

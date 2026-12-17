@@ -1,4 +1,17 @@
-# HANDOFF: Edolas sky, anime-film look (branch `terra/edolas-e4.6-sky`, on top of `terra/edolas-e4.5-detail`)
+# HANDOFF: combined branch `terra/realms-combined` (Edolas + Celestial Spirit World + Tartaros, on `main`)
+
+- **What this branch is:** `origin/main` (0.9.0) with three lines of work merged in, for Evan's review. Nothing here is merged into `main` or released.
+  1. Edolas, `terra/edolas-e4.6-sky` (the tip of the Edolas branches), plus the `/spawn` countdown fix from `terra/edolas-e1.5-spawn`.
+  2. The Celestial Spirit World and Tartaros, `terra/spirit-s1.1-realm`.
+- **Merge conflicts, all resolved by keeping both sides:** registration lists in `ArcaneGuilds` (commands, ticks, block protection), the client idle check in `LedgerEffects`, the sky and fog mixin lists, the pickaxe tag, the GameTest world preset (it now has every dimension), `AutoBench` (Edolas sky mode and realms mode), the lang file, `.gitignore`. Edolas into main also touched `Casting` (the Edolas X-Ball check runs first, then main's Exceed-carry, stun and power-up checks), `MotionSickness` and `ClientPayloads`.
+- **The full command list** is in [docs/COMMANDS.md](docs/COMMANDS.md).
+- **Last agent:** Claude, 2026-12-17.
+
+The two handoffs follow unchanged.
+
+---
+
+## Edolas handoff: Edolas sky, anime-film look (branch `terra/edolas-e4.6-sky`, on top of `terra/edolas-e4.5-detail`)
 
 - **Asked for by the server owner:** make the sky look like the painted skies in recent anime films. Keep the green and the moons and planets.
 - **Local only:** not pushed yet.
@@ -665,3 +678,150 @@
   - The "no haze indoors" tweak came last. Fabric's run includes it (hall interior haze 0.01). NeoForge's last run was just before it; the code is shared.
   - Contact sheet: `docs/terraforming/edolas/media/e2.2-hall-ground-vehicles-neoforge.jpg` (taken before the indoor tweak, so the hall interior still looks hazy there).
 
+
+---
+
+## Spirit World and Tartaros handoff: Celestial Spirit World S1.1–S1.5, S1.7, S1.8, S1.2b and Tartaros T1.1–T1.4 (nine gates), T1.6 (without the pact), T1.8 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
+
+- **Goal:** the first step of the Spirit World dimension ([docs/spirit-world/PLAN.md](docs/spirit-world/PLAN.md)), Phase 5 step 5.8. Brad builds it. The Tartaros plan is in [docs/tartaros/PLAN.md](docs/tartaros/PLAN.md).
+- **Last agent:** Claude, 2026-12-16
+- **Local only:** the owner asked to keep this local for now. Not pushed.
+- **Done:**
+  - **Dimension `arcaneguilds:spirit_world`** (data: `dimension/spirit_world.json`, `dimension_type/spirit_world.json`, `worldgen/biome/starfield.json`):
+    - A void with fixed night, so the vanilla stars show, and ambient light 0.6.
+    - No beds, no raids, no mob spawns.
+    - It is also added to the GameTest world preset (`tools/test/fixture/.../flat.json`).
+  - **`world/spirit/SpiritRules`** (pure): entry rules, the place-of-peace rule, and the "time passed outside" maths (1 Spirit Day = 20 real minutes = 90 human-world days).
+  - **`world/spirit/SpiritWorld`:**
+    - A temporary Gate Plaza: a floating quartz disc with a gold rim and lantern spokes, laid at (0, 100, 0) on first arrival.
+    - Enter and leave, with the way back saved per player, title cards, and the "about N months passed outside" message on leaving.
+    - Damage is blocked in the dimension; only `/kill` still works.
+    - Falling players are caught below y 40 and set back on the plaza.
+    - Non-creative players can't break or place blocks.
+    - Saved server state (`arcaneguilds_spirit_world`: open flag, plaza built).
+  - **Commands:**
+    - Players: `/spiritworld` (status), `enter` (Celestial Spirit mages), `leave`.
+    - Staff: `send <player>`, `open`, `close`, `rebuild`.
+  - **Hooks in `ArcaneGuilds`:** commands, the server tick, block break and place protection, and `blocksDamage`. `blocksDamage` is already called by both loaders.
+- **S1.2 builds (done, local):**
+  - `tools/art/spirit/make_spirit.py` writes `structure/spirit/gate_plaza.nbt` (14,248 blocks) and `structure/spirit/kings_hall.nbt` (41,935 blocks), plus `spirit/layout.json` (origins and the spots arrival, gate, door, altar and throne).
+  - `world/spirit/SpiritBuilds` reads the layout and places the templates. The templates hold no air, so they float.
+  - `SpiritWorld.ensurePlaza` places them on first arrival, and again whenever the layout `version` goes up (saved as `builds_version`). That is how a later build update reaches a live server.
+  - `/spiritworld rebuild` re-places them.
+  - The old disc is only a fallback if the templates are missing.
+  - `tools/art/spirit/build_preview.py` (now with `--cut Y` for cutaways) draws the previews in `docs/spirit-world/img/`.
+- **S1.3 training stay (done, local):**
+  - `SpiritRules` (week, stay ticks, due, XP and progress text) and `world/spirit/SpiritTraining`.
+  - Time inside adds up per player per real week. Once it reaches one Spirit Day, the mage gets 1.5 levels' worth of XP through `Progression.addXp`, once a week.
+  - The progress line shows once a minute.
+  - Saved in the player's extra data (`spirit_week`, `spirit_ticks`, `spirit_claimed`).
+- **T1.1 Tartaros (done, local):**
+  - Dimension `arcaneguilds:tartaros` (`dimension_type/tartaros.json`: End sky, ambient light 0.08, no skylight; `dimension/tartaros.json`: void; biome `worldgen/biome/underworld.json`: ash particles, basalt-delta sounds). Added to the GameTest preset.
+  - `world/BuildLayout` is the shared layout reader and placer; `SpiritBuilds` and `world/tartaros/TartarosBuilds` both use it.
+  - `tools/art/tartaros/make_tartaros.py` writes `structure/tartaros/cube.nbt` (22,630 blocks) and `tartaros/layout.json`: the Cube's black shell with red seams, a toothed gate, the Gate Hall (first floor) and a chained bridge from a broken arrival ledge. Previews in `docs/tartaros/img/`.
+  - `world/tartaros/TartarosRules` (pure: entry, never-lethal void rescue) and `Tartaros` (travel, builds, protection, saved state `arcaneguilds_tartaros`).
+  - Commands: `/tartaros` status, `enter` (mage level 40+), `leave`; staff `send`, `open`, `close`, `rebuild`.
+  - Combat is real. Falling below y 40 drags you back to the ledge for up to 3 hearts (never below 1 heart) plus Weakness.
+  - Not yet covered: explosions inside the Cube are not blocked (no mobs there yet; handle in T1.4).
+  - Tests: `TartarosRulesTest` (3), GameTests `TartarosTests` (4). All 343 GameTests pass; `./gradlew build` passes.
+- **T1.2 the Cube's floors (done, local):**
+  - `tools/art/tartaros/make_tartaros.py` rewritten: a 57-block Cube (105,360 blocks, template 83 x 123 x 131). Layout `version` 2, so a server that placed version 1 re-places it.
+  - Floors (slabs at +0, +9, +18, +30, +40; roof at +56): the Gate Hall, the Rebirth Hall, the Nine Gates (nine themed chambers with numbered, barred gates), the Shade's Room, Throne of the Book, and the Crown (roof arena).
+  - A spiral stair tower on the east face (half a block per step, so it is a walk) with a door into every floor and onto the roof.
+  - `layout.json` now has `floors` and the spots `floor_0`..`floor_5`, `tower`, `cube_min`, `cube_max`. The script checks every floor spot is clear to stand in.
+  - `Tartaros.floorOf` and a title ("The Nine Gates / Floor 3 of 5") whenever a player reaches a new floor. Tracking is in memory and cleared on quit and server stop.
+  - `BuildLayout.placeAll` logs how long placing took: about 0.9 s for the Cube, once per server.
+  - Previews: `docs/tartaros/img/` (outside, back, and one cutaway per floor). `build_preview.py` learned colours for soul campfires, dripstone, skulls, banners and hyphae.
+  - Tests: `TartarosRulesTest` (5), GameTest `everyFloorIsBuiltAndNamed`. All 344 GameTests pass (`fireclaw` failed once and passed on two re-runs; it is unrelated and looks flaky). `./gradlew build` passes.
+  - Note: if a build's footprint changes between layout versions, blocks of the old build that the new one doesn't cover stay put. Version 1 never left this machine, so nothing to clean up.
+- **Spirit World detail pass (done, local):** `make_spirit.py` gained `detail_plaza` and `detail_hall` (see the S1.2 row in docs/spirit-world/PLAN.md). Spots and footprints are unchanged; the plaza template is wider (59) for its orbiting rings and the hall template taller for its spires. Layout version 2: 16,089 + 47,169 blocks, placed in about 0.7 s. All 344 GameTests and `./gradlew build` pass.
+- **S1.2b the starfield sky (done, local):**
+  - `tools/art/spirit/make_sky.py` paints `textures/environment/spirit_sky_nebula.png` (1024 x 512 equirect: a tilted violet, blue and rose band with faint stars) and `spirit_star.png` (a glow sprite). Original art.
+  - `world/spirit/SkyChart` (pure): 12 original Zodiac stick figures on a ring at 42° elevation, 2,600 seeded stars (denser near the band), twinkle, and the chart's turn (once per Spirit Day).
+  - `world/spirit/client/SpiritSky`: draws a gradient dome, then (additive, in the tilted turning frame) the nebula, the stars, the gold figure lines with bright stars, a gold halo near the pole, and a rare falling star (off with reduced motion). Star and nebula corners are worked out once; per frame only colours change.
+  - The sky also sets the terrain fog to the horizon violet, so far builds fade into the sky, not to black.
+  - Mixins (both loaders): `SpiritSkyMixin` replaces `renderSky` and cancels clouds in the Spirit World; `SpiritFogMixin` hooks `FogRenderer.setupFog`.
+  - The bench has a realms mode (`FAIRYCRAFT_BENCH_REALMS=1`): 8 Spirit World and 8 Tartaros shots, plus `realms-skycost.txt` (sky ms per frame).
+  - Lantern fix: lanterns standing on bottom slabs or hanging under top slabs pop off as items. `Build.settle_lanterns` in `make_spirit.py` swaps those slabs for full blocks, and the portico and buttress lanterns got brackets. Hall layout `version` 3.
+  - Tests: `SkyChartTest` (3). All 344 GameTests pass (`ironsword` failed once and passed on two re-runs; unrelated, flaky like `fireclaw`). `./gradlew build` passes.
+  - In-game shots: `docs/spirit-world/img/ingame-*.png`, `docs/tartaros/img/ingame-*.png`.
+  - **Open:** the bench measures the sky at 1.64 ms a frame (budget 0.5 ms). This machine has no GPU (llvmpipe software rendering), so that time includes rasterising the dome and nebula across the whole screen on the CPU. Precomputing the geometry brought it from 1.93 ms. It needs a measurement on a real GPU before deciding whether to cut more (fewer stars, or merge the dome into the nebula pass).
+- **T1.3 Barrier Particle clouds (done, local):**
+  - `make_tartaros.py` picks 11 cloud spots in open air (`cloud_0`..`cloud_10` in `tartaros/layout.json`): 2 on each floor from the Rebirth Hall up, 3 in the Nine Gates, 2 on the roof, none in the Gate Hall. Template unchanged, layout version still 2.
+  - `TartarosRules`: the cloud shape (4.5 wide, 2.5 half-height), drift (2.5 blocks on a slow circle), drain (2.5% of full Ethernano per half second, at least 2), `canInhale` (any `*_dragon_slayer`; Dragon Slayer magic is Lost Magic and replaces the school), the Poison Dragon Slayer exception, and the inhale progress line.
+  - `world/tartaros/BarrierClouds`, run from `Tartaros.tick` every half second:
+    - drain and Poison I inside a cloud, with an action-bar warning (a hint for slayers);
+    - a slayer crouching in a cloud for 6 pulses breathes it in (portal particles stream to the mouth, breeze-inhale sound);
+    - the cloud is then cleared for 5 minutes, the slayer loses all Ethernano and gets Poison II, Nausea, Weakness and Slowness, plus 400 XP, and players within 48 blocks are told.
+  - Staff: `/tartaros clouds`, `/tartaros clouds restore`. Clouds that were cleared come back after a restart (in-memory only).
+  - Bug caught by the tests: `Tartaros.spot` falls back to the arrival point for a missing spot, so a loop "until the spot is missing" never ended. `BarrierClouds` reads the layout directly.
+  - The bench can now take only some shots: `FAIRYCRAFT_BENCH_ONLY=cloud`. New shots `tartaros-cloud-rebirth` and `tartaros-cloud-crown` (in `docs/tartaros/img/ingame-cloud-*.png`).
+  - Tests: `TartarosRulesTest` `barrierClouds` and `cloudsHangOverEveryFloorButTheGateHall`; GameTests `barrierParticlesDrainAndSicken` and `aDragonSlayerBreathesInACloud`. All 346 GameTests and `./gradlew build` pass.
+- **S1.4 the Zodiac Isles (done, local):**
+  - `tools/art/spirit/isles.py` (called by `make_spirit.py`) writes `structure/spirit/isle_<sign>.nbt` (about 5,100 to 5,600 blocks each) and adds 12 pieces to `spirit/layout.json` (version 4). Spots per isle: `<sign>_arrive`, `_return`, `_host`, `_lawn`, `_mote0`..`_mote7`; on the plaza, `shrine_0`..`shrine_11`. The script checks every spot is clear to stand in, the stepping stones are jumps a player can make, no water can spill, and no isle overlaps another, the plaza or the Hall.
+  - Build fix found by the tests: pink petals pop off concrete powder (they need soil), so Aries uses pink carpet.
+  - `world/spirit/ZodiacRules` (pure): ids, host titles, colours, the three trial kinds and their times, strike, lawn and gather geometry, marks saved as a sorted list, the greeting text.
+  - `world/spirit/ZodiacIsles`: shrine and ring travel (every half second, 3 s cooldown), host upkeep every 2 s with a short-lived chunk ticket while a player is within 64 blocks (without it a host was unloaded at once), trials every other tick only for players in one, particles sent only to that player, marks and best times in the player's extra data (`arcaneguilds.zodiac_marks`, `arcaneguilds.zodiac_best_<sign>`). Falls on or near an isle land you back on it. Leaving the dimension, quitting or falling ends a trial.
+  - `world/spirit/ZodiacHost` entity (`arcaneguilds:zodiac_host`, `noSave`), registered in `ModRegistry` with attributes in `LostHooks`; drawn by `TeacherFx.host` (the effects pass now wakes when a host is in view).
+  - Commands under `/spiritworld`: `marks [player]`, `trial abandon`, staff `isle <sign> [player]`.
+  - Bench shots `spirit-isle-*` (`FAIRYCRAFT_BENCH_ONLY=isle`). Docs: `docs/spirit-world/img/zodiac_isles.png`, `ingame-isles.png`, `ingame-isle-host.png`.
+  - Tests: `ZodiacRulesTest` (4), `SpiritLayoutTest` updated; GameTests `ZodiacIslesTests` (5): shrine and ring travel with the host, a chase earning the mark, a path in order, leaving the vigil's lawn, the stars' catch. All 351 GameTests and `./gradlew build` pass.
+- **S1.5 Silver Garden and Banquet Terrace (done, local):**
+  - `tools/art/spirit/garden.py` writes `structure/spirit/silver_garden.nbt` (16,529 blocks) and `star_bridge.nbt` (2,664 blocks). The plaza balustrade has a south gap for the bridge. Layout version 5 (spots `garden_arrive`, `gardener`, `steward`, `tend_0..13`).
+  - `world/spirit/GardenRules` (pure): daily chores per player (6 of 14), the key chance and pity, the feast boost.
+  - `world/spirit/SilverGarden`: runs every half second only for players within 40 blocks of the garden; crouch to tend; pays XP and maybe a silver key (`ArsenalRules.grant`); the feast once per stay (keyed on `SpiritWorld.ENTERED_AT`, now public). Saved in extra data: `arcaneguilds.garden_day/_done/_paid/_misses`, `arcaneguilds.feast_until/_stay`.
+  - `ZodiacHost` now has 14 roles: 0–11 the keepers, 12 the Head Gardener, 13 the Banquet Steward (`ZodiacIsles.hosts` keeps them too).
+  - `Progression.xpBoost` (a hook, 1.0 by default) multiplies all progression XP; `ArcaneGuilds` points it at `SilverGarden::xpBoost`.
+  - Tests: `GardenRulesTest` (3), `SpiritLayoutTest` (16 pieces); GameTests `SilverGardenTests` (3): the bridge is walkable and both hosts appear, tending the day's chores pays and the pity key lands, the feast boosts once per stay. All 354 GameTests pass.
+  - Bench shots `spirit-garden-*`; docs `docs/spirit-world/img/ingame-garden-*.png`.
+- **T1.4 gate bosses (done, local):**
+  - `world/tartaros/GateBossRules` (pure): six kinds and titles, health with party scaling, the Curses (shape, warning, share of max health, size), mark geometry (circle, ring, line, eight sectors), enrage, seals and rewards, arena tests.
+  - `world/tartaros/GateDemon` entity (`arcaneguilds:gate_demon`, `noSave`, in the `arcaneguilds:bosses` tag): boss bar, telegraphed Curses as dust marks lying on the floor, lands on players still inside. Past the game's 1024 health cap it keeps its share by dividing blows (`fullHealth()`). Devil Slayer +25% in `hurt`.
+  - `world/tartaros/GateBosses`: every half second while anyone is in Tartaros; raises a keeper when someone enters its chamber (`keeper_0..4` spots on the Nine Gates daises; `crown` for the King, who needs all five seals); a chunk ticket (distance 3, so entities tick) while a fight is on; pays seals (`arcaneguilds.tartaros_seals`) and XP; 5-minute respawn (not saved); commands under `/tartaros`.
+  - Damage type `arcaneguilds:curse` (in `minecraft:bypasses_shield`); `Casting.guarded` lets it through magic guards.
+  - Explosions in Tartaros never break blocks (`ExplosionEvent.DETONATE` in `ArcaneGuilds`).
+  - Client: `DemonFx` draws each demon (called from TeacherFx; the effects pass wakes for them); `NoopRenderer` adds the title. Look pass: a shared rig (clawed digitigrade legs, layered torso with pecs, shoulder plates and spine ridge, jaw with fangs, curved segmented horns, jointed clawed arms, tails) and each keeper's own marks; eight new skin tiles (`Materials.Tile.HIDE` to `FILIGREE`, slots 20 to 27 of `textures/fx/materials.png`, painted by `tools/art/tartaros/make_demon_skins.py`, which leaves the other slots alone). Note: `tools/art/fx/make_materials.py` only knows the first 15 tiles; running it would wipe the dragon and demon skins.
+  - Layout: new spots only (cube blocks unchanged, version still 2).
+  - Tests: `GateBossRulesTest` (6); GameTests `GateBossTests` (5, each its own batch since they share the Cube): a keeper rises and resets, a Curse hits inside its mark and not outside (and bypasses shields), Devil Slayer +25% and seals paid, the King waits for five seals, blasts leave the Cube whole. Mock players need `hasChangedDimension()` after crossing, or they stay unhurtable. All 359 GameTests pass.
+  - Bench shots `tartaros-boss-*` (realm shots now take an optional command at the tp and one 20 ticks before capture).
+- **S1.7 gate ritual (done, local):**
+  - `world/spirit/GateRitualRules` (pure): gold key ids (`arcaneguilds:key_<sign>`), refusals, the hold and party circles, choosing the nearest 4 guests, the progress line.
+  - `world/spirit/GateRitual`: `/spiritworld enter` calls `begin`; every other tick while someone channels (particles to nearby players); on completion `SpiritWorld.enter` for the host and guests, guests marked `arcaneguilds.spirit_host`; `SpiritWorld.leave` calls `GateRitual.left` (guests go home); a guest check every 2 s sends home guests whose host is gone. Cooldowns and rituals in progress are not saved.
+  - Tests: `GateRitualRulesTest` (3); GameTests `GateRitualTests` (3) and `SpiritWorldTests` updated for the ritual. All 362 GameTests pass.
+- **S1.8 Celestial Gate block (done, local):**
+  - `block/CelestialGateBlock` (`arcaneguilds:celestial_gate`, facing, custom shape, END_ROD sparkle): `useWithoutItem` calls `GateRitual.useGate`, which takes you home inside the Spirit World and elsewhere starts an anchored ritual (`GATE_CHANNEL_TICKS` 60, move anywhere in the circle, no cooldown). `GateRitualRules.gateRefusal` says who may.
+  - `SpiritWorld.placeGate` puts one on the plaza floor 3 blocks south of the ring (`gateBlock(server)`), once (`gate_placed` in the saved data); `/spiritworld rebuild` puts it back. It replaces air or a leftover end rod only.
+  - Assets from `tools/art/spirit/make_gate_block.py` (textures, block and item models, blockstate); recipe, loot table, pickaxe tag, lang, creative tab.
+  - Tests: `GateRitualRulesTest` (+1); GameTests `CelestialGateTests` (2).
+- **T1.8 Cube runs (done, local):**
+  - `world/tartaros/CubeRunRules` (pure): copy spacing 1024 on x, 8 copies, `instanceAt(x)`, free slots, invitees, join refusals, the 30 s empty grace.
+  - `world/tartaros/CubeRuns`: runs in memory (leader, members, invitations); `start`, `invite`, `join`, `rejoin`, `end`; a check every 2 s (from `Tartaros.tick`); commands `run`, `run invite|join|end`, `runs`, `runs prepare`.
+  - Made per copy: `Tartaros.enter(p, k)`, `arrival(k)`, `instanceOf`, `floorOf`, `rescue`, `ensureBuilds(level, k)` (`run_builds` versions saved in Tartaros data; `BuildLayout.placeAll(level, offset)`); `BarrierClouds` (cloud index = copy * 64 + i; `clearInstance`); `GateBosses` (slots per copy and kind; `centre/active/ready(…, copy)`; `clearInstance`; the boss commands act on the caller's copy).
+  - Tests: `CubeRunRulesTest` (3); GameTests `CubeRunTests` (2): two parties get separate copies with separate keepers, invitations and staff end; an empty run ends after the grace and frees its copy. All 366 GameTests pass.
+- **Hosts detail pass (done, local):** `magic/client/HostFx` draws every `ZodiacHost` (TeacherFx calls it; the old plain robe is gone). Tiles `BROCADE, SILK, FLEECE, PORCELAIN` fill the last four slots (28 to 31) of `textures/fx/materials.png`, painted by `tools/art/spirit/make_host_skins.py`; the sheet is now full. Staff command `/spiritworld hosts lineup|clear` (no-AI, untagged hosts are never touched). Bench shots `spirit-hosts-*`, `spirit-host-*`.
+- **Gates 6 to 9 (done, local):** `GateBossRules` kinds `FROST=6, THORN=7, PLAGUE=8, NECRO=9` (after `KING=5`, so seal bits never move), `gate(kind)`, `keeperOf(gate)`, `spot(kind)`, `holdsDais(kind)`; `KING_SEALS` stays 5. `GateDemon.afflict` adds slowness, rooting, poison or wither on a hit. `DemonFx` figures for the four. Layout version 3 (`keeper_5..8` spots; the ninth chamber's lectern moved back, with explicit air where it stood). Boss command now takes the gate number (`boss 1..9`) or `boss king`. Tests: `GateBossRulesTest` (+1), `GateBossTests.theLastFourGatesHaveKeepers`.
+- **Cube runs follow-up:** `CubeRuns.joined` (on login): someone inside a copy that no run of theirs holds is set on the shared Cube's ledge. Test `CubeRunTests.aPlayerWhoseRunIsGoneWakesInTheSharedCube`. All 368 GameTests pass.
+- **Blocky demons (done, local):** Evan (Dec 16) picked the blocky look for the gate demons (the hosts keep HostFx). All ten keepers are now Minecraft box models:
+  - `tools/art/tartaros/make_demon_models.py` is the one source: it builds each demon from boxes, paints the skins at 3 texels per model unit (`textures/entity/demon/<kind>.png`, plus `<kind>_glow.png` for what glows) and writes `world/tartaros/client/DemonShapes.java`. Never edit `DemonShapes` by hand; change the script and run it again (it is deterministic).
+  - `world/tartaros/client/DemonModel` animates the shared bones (stride, arm sway, arms raised while marking, head look, breathing) and each keeper's own (tail, wings, cape, shroud, circling skulls, floating grimoire). `DemonRenderer` (registered in `ClientEvents` in place of the NoopRenderer) picks the model and scale per kind and draws the glow texture full-bright (it pulses once enraged).
+  - `magic/client/DemonFx` now draws only the free glows (orbs, rings, hail, smoke, the King's burning rings, the Curse sigil), in model units via `DemonRenderer.blocksPerUnit`.
+  - Bench rows `tartaros-demon-*` (calm) beside `tartaros-boss-*` (marking a Curse).
+- **T1.6 finale (done, local, without the pact):** the Underworld King's phases (see the Tartaros PLAN row).
+  - `GateBossRules` (pure): `ALEGRIA`, `MEMENTO_MORI` (new shape `HAVENS`: the marks are the only safe ground), `phase`, `special` (which finale Curse is next), `trapCount`, `havens`, `havenSpots`, `drain`. Finale warnings never shorten when enraged.
+  - `GateDemon`: `castFinale` (announces each phase once), traps (held in place, drained every second, freed by a crouching ally, the timer, death or removal), `free(player)` for the S1.6 pact, `castFinaleNow` for staff and tests, `markCentres`. Synced: pose bits 4 (charging Memento Mori) and 8 (the Cube awake), plus `TRAPPED` (entity ids) so the client can draw the walls.
+  - `DemonFx.finale` (the void sphere, the Crown's veins) and `DemonFx.walls` (flesh round each trapped player); `TeacherFx` calls both for the King.
+  - Staff: `/tartaros boss king alegria|memento`. Bench rows `tartaros-finale-memento` and `tartaros-finale-alegria-3p` (a `-3p` row puts the camera in survival, third person, inside the fight).
+  - Tests: `GateBossRulesTest` (+4, including "every spot on the Crown can reach a haven in time"); GameTest `GateBossTests.theFinaleTrapsAndUnmakes`. All 369 GameTests pass.
+- **Tests (2026-12-16):**
+  - `./gradlew build`: passes on both loaders, with all JUnit tests (new `SpiritRulesTest`, 4 tests).
+  - S1.3: `SpiritRulesTest` (now 6) passes; GameTest `aSpiritDayPaysTrainingOncePerWeek` passes; all 339 GameTests pass.
+  - S1.2: JUnit `SpiritLayoutTest` (2) passes; GameTest `plazaAndHallArePlaced` passes; all 338 GameTests pass.
+  - S1.1: `:neoforge:runGameTestServer`: all 337 passed (new `SpiritWorldTests`, 5 tests: visit and return, non-Celestial refused but staff can send, closed gates, falling players caught, builds protected).
+  - Not done yet: a client run to look at it.
+- **Next:**
+  1. S1.6 the King's pact and T1.5 Curse paths (both need the magic side; ask Evan which first). The pact then frees players trapped by Alegria through `GateDemon.free`.
+- **Decisions and open questions:** see the two PLAN files. In S1.1 only Celestial Spirit mages and staff can enter, pending the entry decision.
+- **How to run:**
+  - JUnit: `./gradlew :common:test`
+  - GameTests: `./gradlew :neoforge:runGameTestServer -q | grep -E "required tests|failed at"`
+  - In game: `/spiritworld send <you>` as staff, or `/spiritworld enter` as a Celestial Spirit mage; `/tartaros send <you>`.

@@ -24,7 +24,9 @@
     "CameraShakeMixin",
     "CastPoseMixin",
     "EdolasSkyMixin",
-    "EdolasFogMixin"
+    "EdolasFogMixin",
+    "SpiritSkyMixin",
+    "SpiritFogMixin"
   ],
   "injectors": {
     "defaultRequire": 1

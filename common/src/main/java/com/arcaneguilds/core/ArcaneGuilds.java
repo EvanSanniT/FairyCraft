@@ -54,14 +54,27 @@ public final class ArcaneGuilds {
                     com.arcaneguilds.world.edolas.counterpart.CounterpartQuest.playerCommands(dispatcher);
                     com.arcaneguilds.world.edolas.journey.Journey.playerCommands(dispatcher);
                     com.arcaneguilds.world.edolas.wanted.Wanted.playerCommands(dispatcher);
+                    com.arcaneguilds.world.spirit.SpiritWorld.commands(dispatcher);
+                    com.arcaneguilds.world.tartaros.Tartaros.commands(dispatcher);
                 });
         PlayerEvent.PLAYER_JOIN.register(CommonEvents::login);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.network.Handshake::join);
+        PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.world.tartaros.CubeRuns::joined);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.core.network.Handshake::quit);
+        PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.tartaros.Tartaros::forget);
+        PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.spirit.ZodiacIsles::forget);
+        PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.spirit.SilverGarden::forget);
+        PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.spirit.GateRitual::forget);
         TickEvent.SERVER_POST.register(com.arcaneguilds.core.network.Handshake::tick);
         LifecycleEvent.SERVER_STARTING.register(com.arcaneguilds.core.config.ServerSettings::load);
         LifecycleEvent.SERVER_STOPPED.register(server -> {
             com.arcaneguilds.core.config.ServerSettings.reset();
+            com.arcaneguilds.world.spirit.SpiritBuilds.reset();
+            com.arcaneguilds.world.tartaros.TartarosBuilds.BUILDS.reset();
+            com.arcaneguilds.world.tartaros.Tartaros.reset();
+            com.arcaneguilds.world.spirit.ZodiacIsles.reset();
+            com.arcaneguilds.world.spirit.SilverGarden.reset();
+            com.arcaneguilds.world.spirit.GateRitual.reset();
             com.arcaneguilds.core.network.Handshake.clear();
             com.arcaneguilds.world.edolas.EdolasSpawn.reset();
             com.arcaneguilds.world.edolas.parkour.Parkour.reset();
@@ -186,6 +199,13 @@ public final class ArcaneGuilds {
                 com.arcaneguilds.world.edolas.wanted.Wanted.soldierHurt(soldier, source);
             return dev.architectury.event.EventResult.pass();
         });
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.SpiritWorld::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.tartaros.Tartaros::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.tartaros.GateBosses::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.ZodiacIsles::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.SilverGarden::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.GateRitual::tick);
+        com.arcaneguilds.magic.progress.Progression.xpBoost = com.arcaneguilds.world.spirit.SilverGarden::xpBoost;
         LifecycleEvent.SERVER_STOPPING.register(
                 server -> {
                     server.getPlayerList().getPlayers().forEach(p -> com.arcaneguilds.magic.PowerUps.stop(p, false));
@@ -235,27 +255,33 @@ public final class ArcaneGuilds {
                                 : EventResult.pass());
         BlockEvent.BREAK.register(
                 (world, pos, state, p, xp) ->
-                        !p.isCreative() && (Bellwake.inTown(world, pos) || PracticeArena.inArena(world, pos)
-                                || com.arcaneguilds.world.edolas.hall.GuildHall.protects(world, pos))
+                        (!p.isCreative() && (Bellwake.inTown(world, pos) || PracticeArena.inArena(world, pos)
+                                || com.arcaneguilds.world.edolas.hall.GuildHall.protects(world, pos)))
+                                        || com.arcaneguilds.world.spirit.SpiritWorld.protects(world, p)
+                                        || com.arcaneguilds.world.tartaros.Tartaros.protects(world, p)
                                 ? EventResult.interruptFalse()
                                 : EventResult.pass());
         BlockEvent.PLACE.register(
                 (world, pos, state, entity) ->
-                        entity instanceof ServerPlayer p
-                                        && !p.isCreative()
-                                        && (Bellwake.inTown(world, pos) || PracticeArena.inArena(world, pos)
-                                                || com.arcaneguilds.world.edolas.hall.GuildHall.protects(world, pos))
+                        (entity instanceof ServerPlayer p
+                                                && !p.isCreative()
+                                                && (Bellwake.inTown(world, pos) || PracticeArena.inArena(world, pos)
+                                                        || com.arcaneguilds.world.edolas.hall.GuildHall.protects(world, pos)))
+                                        || (entity != null && (com.arcaneguilds.world.spirit.SpiritWorld.protects(world, entity)
+                                                || com.arcaneguilds.world.tartaros.Tartaros.protects(world, entity)))
                                 ? EventResult.interruptFalse()
                                 : EventResult.pass());
         ExplosionEvent.DETONATE.register(
                 (level, explosion, entities) -> {
                     if (level.dimension() == Bellwake.SEA)
                         explosion.getToBlow().removeIf(pos -> Bellwake.inTown(level, pos));
+                    if (com.arcaneguilds.world.tartaros.Tartaros.shieldsBlocks(level)) explosion.getToBlow().clear();
                 });
     }
 
     public static boolean blocksDamage(LivingEntity target, DamageSource source) {
-        return CommonEvents.friendlyFire(target, source.getEntity())
+        return com.arcaneguilds.world.spirit.SpiritWorld.blocksDamage(target, source)
+                || CommonEvents.friendlyFire(target, source.getEntity())
                 || DefenseRequests.blocksDamage(source.getEntity(), target)
                 || WardenWard.blocksDamage(target, source)
                 || com.arcaneguilds.magic.SlayerPassives.vanilla(target, source);

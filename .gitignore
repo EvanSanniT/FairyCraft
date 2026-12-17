@@ -2,4 +2,5 @@
 **/build/
 **/run/
 **/run-*/
+common/logs/
 __pycache__/

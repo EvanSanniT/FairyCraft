@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "arcaneguilds:block/celestial_gate"
+    },
+    "facing=east": {
+      "model": "arcaneguilds:block/celestial_gate",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "arcaneguilds:block/celestial_gate",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "arcaneguilds:block/celestial_gate",
+      "y": 270
+    }
+  }
+}

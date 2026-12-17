@@ -46,6 +46,103 @@ final class AutoBench {
     // E1 exit gate: a scripted playthrough (gate in, /spawn home, die in Edolas and respawn there).
     private static int journeyStep = -1, journeyWait;
     private static final StringBuilder journeyLog = new StringBuilder();
+    /**
+     * Spirit World S1.2b and Tartaros: only views of the two dimensions (sky, builds, each Cube floor) and the
+     * Spirit sky's frame cost. Set {@code -Dfairycraft.benchRealms=true} or the environment variable
+     * {@code FAIRYCRAFT_BENCH_REALMS=1}.
+     */
+    static final boolean REALMS_ONLY = Boolean.getBoolean("fairycraft.benchRealms")
+            || "1".equals(System.getenv("FAIRYCRAFT_BENCH_REALMS"));
+    /** name, dimension, x, y, z, yaw, pitch */
+    private static final String[][] REALM_SHOTS = {
+            {"spirit-arrival-north", "spirit_world", "0.5", "101", "6.5", "180", "-8"},
+            {"spirit-up", "spirit_world", "0.5", "101", "0.5", "0", "-89"},
+            {"spirit-sky-east", "spirit_world", "0.5", "101", "0.5", "-90", "-30"},
+            {"spirit-sky-south", "spirit_world", "0.5", "101", "0.5", "0", "-35"},
+            {"spirit-plaza-wide", "spirit_world", "34.5", "118", "30.5", "135", "18"},
+            {"spirit-hall-front", "spirit_world", "22.5", "112", "-48.5", "140", "10"},
+            {"spirit-hall-inside", "spirit_world", "0.5", "102", "-80.5", "180", "-4"},
+            {"spirit-throne", "spirit_world", "0.5", "106", "-96.5", "180", "-12"},
+            {"spirit-isle-ring", "spirit_world", "0.5", "140", "20.5", "0", "16"},
+            {"spirit-isle-aries", "spirit_world", "74.5", "113", "24.5", "-90", "14"},
+            {"spirit-isle-leo", "spirit_world", "-42.5", "126", "65.5", "90", "18"},
+            {"spirit-isle-scorpio", "spirit_world", "-48.5", "112", "-65.5", "90", "12"},
+            {"spirit-isle-aquarius", "spirit_world", "48.5", "118", "-65.5", "-90", "14"},
+            {"spirit-isle-host", "spirit_world", "24.5", "113", "90.5", "0", "6"},
+            {"spirit-garden-bridge", "spirit_world", "-16.5", "112", "36.5", "-30", "12"},
+            {"spirit-garden-wide", "spirit_world", "34.5", "124", "118.5", "35", "26"},
+            {"spirit-garden-terrace", "spirit_world", "2.5", "103", "136.5", "-35", "6"},
+            {"spirit-garden-beds", "spirit_world", "-2.5", "104", "134.5", "45", "16"},
+            // detail pass: every host, in rows and close up (lined up by the staff command)
+            {"spirit-hosts-1", "spirit_world", "0.5", "102.2", "14.5", "180", "8", "execute in arcaneguilds:spirit_world positioned 0.5 102.2 14.5 rotated 180 0 run spiritworld hosts lineup 0 5 9"},
+            {"spirit-hosts-2", "spirit_world", "0.5", "102.2", "14.5", "180", "8", "execute in arcaneguilds:spirit_world positioned 0.5 102.2 14.5 rotated 180 0 run spiritworld hosts lineup 5 5 9"},
+            {"spirit-hosts-3", "spirit_world", "0.5", "102.2", "14.5", "180", "8", "execute in arcaneguilds:spirit_world positioned 0.5 102.2 14.5 rotated 180 0 run spiritworld hosts lineup 10 4 9"},
+            {"spirit-host-ram", "spirit_world", "0.5", "100.9", "9.5", "180", "-9", "execute in arcaneguilds:spirit_world positioned 0.5 101.4 9.5 rotated 180 0 run spiritworld hosts lineup 0 1 3"},
+            {"spirit-host-bull", "spirit_world", "0.5", "100.9", "9.5", "180", "-9", "execute in arcaneguilds:spirit_world positioned 0.5 101.4 9.5 rotated 180 0 run spiritworld hosts lineup 1 1 3"},
+            {"spirit-host-twins", "spirit_world", "0.5", "100.9", "9.5", "180", "-9", "execute in arcaneguilds:spirit_world positioned 0.5 101.4 9.5 rotated 180 0 run spiritworld hosts lineup 2 1 3"},
+            {"spirit-host-crab", "spirit_world", "0.5", "100.9", "9.5", "180", "-9", "execute in arcaneguilds:spirit_world positioned 0.5 101.4 9.5 rotated 180 0 run spiritworld hosts lineup 3 1 3"},
+            {"spirit-host-lion", "spirit_world", "0.5", "100.9", "9.5", "180", "-9", "execute in arcaneguilds:spirit_world positioned 0.5 101.4 9.5 rotated 180 0 run spiritworld hosts lineup 4 1 3"},
+            {"spirit-host-maiden", "spirit_world", "0.5", "100.9", "9.5", "180", "-9", "execute in arcaneguilds:spirit_world positioned 0.5 101.4 9.5 rotated 180 0 run spiritworld hosts lineup 5 1 3"},
+            {"spirit-host-scales", "spirit_world", "0.5", "100.9", "9.5", "180", "-9", "execute in arcaneguilds:spirit_world positioned 0.5 101.4 9.5 rotated 180 0 run spiritworld hosts lineup 6 1 3"},
+            {"spirit-host-scorpion", "spirit_world", "0.5", "100.9", "9.5", "180", "-9", "execute in arcaneguilds:spirit_world positioned 0.5 101.4 9.5 rotated 180 0 run spiritworld hosts lineup 7 1 3"},
+            {"spirit-host-archer", "spirit_world", "0.5", "100.9", "9.5", "180", "-9", "execute in arcaneguilds:spirit_world positioned 0.5 101.4 9.5 rotated 180 0 run spiritworld hosts lineup 8 1 3"},
+            {"spirit-host-seagoat", "spirit_world", "0.5", "100.9", "9.5", "180", "-9", "execute in arcaneguilds:spirit_world positioned 0.5 101.4 9.5 rotated 180 0 run spiritworld hosts lineup 9 1 3"},
+            {"spirit-host-waterbearer", "spirit_world", "0.5", "100.9", "9.5", "180", "-9", "execute in arcaneguilds:spirit_world positioned 0.5 101.4 9.5 rotated 180 0 run spiritworld hosts lineup 10 1 3"},
+            {"spirit-host-fishes", "spirit_world", "0.5", "100.9", "9.5", "180", "-9", "execute in arcaneguilds:spirit_world positioned 0.5 101.4 9.5 rotated 180 0 run spiritworld hosts lineup 11 1 3"},
+            {"spirit-host-gardener", "spirit_world", "0.5", "100.9", "9.5", "180", "-9", "execute in arcaneguilds:spirit_world positioned 0.5 101.4 9.5 rotated 180 0 run spiritworld hosts lineup 12 1 3"},
+            {"spirit-host-steward", "spirit_world", "0.5", "100.9", "9.5", "180", "-9", "execute in arcaneguilds:spirit_world positioned 0.5 101.4 9.5 rotated 180 0 run spiritworld hosts lineup 13 1 3"},
+            {"spirit-host-scorpion-back", "spirit_world", "3.6", "101.4", "3.0", "42", "0", "execute in arcaneguilds:spirit_world positioned 0.5 101.4 9.5 rotated 180 0 run spiritworld hosts lineup 7 1 3"},
+            {"spirit-host-archer-back", "spirit_world", "3.6", "101.4", "3.0", "42", "0", "execute in arcaneguilds:spirit_world positioned 0.5 101.4 9.5 rotated 180 0 run spiritworld hosts lineup 8 1 3"},
+            {"spirit-host-seagoat-back", "spirit_world", "3.6", "101.4", "3.0", "42", "0", "execute in arcaneguilds:spirit_world positioned 0.5 101.4 9.5 rotated 180 0 run spiritworld hosts lineup 9 1 3"},
+            // S1.8: the Celestial Gate block in the plaza's ring
+            {"spirit-gate-block", "spirit_world", "1.6", "101.3", "-5.6", "160", "22", "spiritworld rebuild"},
+            {"spirit-gate-ring", "spirit_world", "4.5", "103", "-1.5", "160", "-8"},
+            {"tartaros-ledge", "tartaros", "0.5", "103", "6.5", "180", "-12"},
+            {"tartaros-cube-wide", "tartaros", "52.5", "135", "18.5", "150", "8"},
+            // T1.8: party copy 1 of the Cube, built by the staff command at the tp
+            {"tartaros-run-copy", "tartaros", "1076.5", "135", "18.5", "150", "8", "tartaros runs prepare"},
+            {"tartaros-gate-hall", "tartaros", "0.5", "102", "-45.5", "180", "-5"},
+            {"tartaros-rebirth-hall", "tartaros", "10.5", "111", "-50.5", "150", "-6"},
+            {"tartaros-nine-gates", "tartaros", "0.5", "120", "-43.5", "180", "-6"},
+            {"tartaros-shades-room", "tartaros", "10.5", "132", "-60.5", "130", "-8"},
+            {"tartaros-throne", "tartaros", "0.5", "143", "-55.5", "180", "-8"},
+            {"tartaros-crown", "tartaros", "20.5", "160", "-45.5", "135", "-14"},
+            {"tartaros-cloud-rebirth", "tartaros", "8.5", "111", "-60.5", "180", "-4"},
+            {"tartaros-cloud-crown", "tartaros", "0.5", "159", "-58.5", "180", "-6"},
+            // T1.4: each keeper on its dais (the 8th field runs at the tp, the 9th 20 ticks before the capture)
+            {"tartaros-boss-bomb", "tartaros", "-17.5", "122", "-79.8", "180", "14", "tartaros boss 1", "tartaros boss 1 curse 1"},
+            {"tartaros-boss-storm", "tartaros", "0.5", "122", "-79.8", "180", "14", "tartaros boss 2", "tartaros boss 2 curse 2"},
+            {"tartaros-boss-winged", "tartaros", "17.5", "122", "-79.8", "180", "8", "tartaros boss 3", "tartaros boss 3 curse 2"},
+            {"tartaros-boss-soul", "tartaros", "-17.5", "122", "-62.8", "180", "14", "tartaros boss 4", "tartaros boss 4 curse 1"},
+            {"tartaros-boss-arms", "tartaros", "17.5", "122", "-62.8", "180", "14", "tartaros boss 5", "tartaros boss 5 curse 1"},
+            {"tartaros-boss-frost", "tartaros", "-17.5", "122", "-46.3", "180", "14", "tartaros boss 6", "tartaros boss 6 curse 1"},
+            {"tartaros-boss-thorn", "tartaros", "0.5", "122", "-46.3", "180", "14", "tartaros boss 7", "tartaros boss 7 curse 2"},
+            {"tartaros-boss-plague", "tartaros", "17.5", "122", "-46.3", "180", "14", "tartaros boss 8", "tartaros boss 8 curse 1"},
+            {"tartaros-boss-necro", "tartaros", "0.5", "122", "-63.3", "180", "14", "tartaros boss 9", "tartaros boss 9 curse 3"},
+            {"tartaros-boss-king", "tartaros", "0.5", "159.5", "-61.5", "180", "6", "tartaros boss king", "tartaros boss king curse 3"},
+            {"tartaros-demon-bomb", "tartaros", "-17.5", "122", "-79.8", "180", "14", "tartaros boss 1"},
+            {"tartaros-demon-storm", "tartaros", "0.5", "122", "-79.8", "180", "14", "tartaros boss 2"},
+            {"tartaros-demon-winged", "tartaros", "17.5", "122", "-79.8", "180", "8", "tartaros boss 3"},
+            {"tartaros-demon-soul", "tartaros", "-17.5", "122", "-62.8", "180", "14", "tartaros boss 4"},
+            {"tartaros-demon-arms", "tartaros", "17.5", "122", "-62.8", "180", "14", "tartaros boss 5"},
+            {"tartaros-demon-frost", "tartaros", "-17.5", "122", "-46.3", "180", "14", "tartaros boss 6"},
+            {"tartaros-demon-thorn", "tartaros", "0.5", "122", "-46.3", "180", "14", "tartaros boss 7"},
+            {"tartaros-demon-plague", "tartaros", "17.5", "122", "-46.3", "180", "14", "tartaros boss 8"},
+            {"tartaros-demon-necro", "tartaros", "0.5", "122", "-63.3", "180", "14", "tartaros boss 9"},
+            {"tartaros-demon-king", "tartaros", "0.5", "159.5", "-61.5", "180", "6", "tartaros boss king"},
+            // T1.6, the finale: Memento Mori gathering over the havens; a player (the camera, seen from behind) in Alegria's walls
+            {"tartaros-finale-memento", "tartaros", "0.5", "170", "-48.5", "180", "32", "tartaros boss king", "tartaros boss king memento"},
+            {"tartaros-finale-alegria-3p", "tartaros", "3.5", "159", "-62.5", "160", "30", "tartaros boss king ; tartaros boss king alegria"},
+    };
+    /** The realm shots to take: all, or those whose name contains FAIRYCRAFT_BENCH_ONLY. */
+    private static final String[][] REALMS = filterRealms();
+
+    private static String[][] filterRealms() {
+        String only = System.getenv("FAIRYCRAFT_BENCH_ONLY");
+        if (only == null || only.isBlank()) return REALM_SHOTS;
+        return java.util.Arrays.stream(REALM_SHOTS).filter(s -> s[0].contains(only)).toArray(String[][]::new);
+    }
+    private static int realmStep, realmWait = -1;
 
     private enum Stage { TITLE, LOADING, SETTLE, RUN, DONE }
 
@@ -201,6 +298,7 @@ final class AutoBench {
             }
             case RUN -> {
                 if (EDOLAS_ONLY) runSky(mc);
+                else if (REALMS_ONLY) runRealms(mc);
                 else run(mc);
             }
             case DONE -> {}
@@ -2099,6 +2197,64 @@ final class AutoBench {
         if (facing == null) return String.format(Locale.ROOT, "tp @a %.3f %.3f %.3f 0 0", at.x, at.y, at.z);
         return String.format(Locale.ROOT, "tp @a %.3f %.3f %.3f facing %.3f %.3f %.3f",
                 at.x, at.y, at.z, facing.x, facing.y, facing.z);
+    }
+
+    private static void runRealms(Minecraft mc) {
+        if (mc.player == null) return;
+        if (realmStep >= REALMS.length) {
+            String report = String.format(Locale.ROOT, "spirit sky frames=%d avgMs=%.4f budgetMs=0.5 result=%s",
+                    com.arcaneguilds.world.spirit.client.SpiritSky.frames(),
+                    com.arcaneguilds.world.spirit.client.SpiritSky.averageMillis(),
+                    com.arcaneguilds.world.spirit.client.SpiritSky.frames() > 0
+                            && com.arcaneguilds.world.spirit.client.SpiritSky.averageMillis() <= .5 ? "PASS" : "FAIL");
+            log(report);
+            try {
+                Files.createDirectories(root());
+                Files.writeString(root().resolve("realms-skycost.txt"), report + "\n");
+            } catch (java.io.IOException e) {
+                log("could not write realms-skycost.txt: " + e);
+            }
+            finish(mc);
+            return;
+        }
+        String[] shot = REALMS[realmStep];
+        if (realmWait < 0) {
+            mc.options.hideGui = true;
+            String name = mc.player.getGameProfile().getName();
+            // the first visit to each dimension places its builds
+            if (realmStep == 0 || !shot[1].equals(REALMS[realmStep - 1][1]))
+                server(mc, (shot[1].equals("tartaros") ? "tartaros send " : "spiritworld send ") + name);
+            server(mc, String.format(Locale.ROOT, "execute in arcaneguilds:%s run tp @a %s %s %s %s %s",
+                    shot[1], shot[2], shot[3], shot[4], shot[5], shot[6]));
+            boolean third = shot[0].endsWith("-3p");      // the camera stands in the fight, seen from behind
+            server(mc, third ? "gamemode survival @a" : "gamemode spectator @a");
+            mc.options.setCameraType(third ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.FIRST_PERSON);
+            if (shot.length > 7) for (String cmd : shot[7].split(" ; ")) server(mc, cmd);
+            lockedYaw = Float.parseFloat(shot[5]);
+            lockedPitch = Float.parseFloat(shot[6]);
+            locked = true;
+            boolean newDimension = realmStep == 0 || !shot[1].equals(REALMS[realmStep - 1][1]);
+            realmWait = newDimension ? 300 : 60;
+            if (realmStep == 0) com.arcaneguilds.world.spirit.client.SpiritSky.resetCost();
+            return;
+        }
+        if (realmWait == 20 && shot.length > 8) server(mc, shot[8]);
+        if (--realmWait > 0) return;
+        Path dir = root().resolve("realms");
+        try (var image = net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+            Files.createDirectories(dir);
+            image.writeToFile(dir.resolve(shot[0] + ".png").toFile());
+            log("captured realms/" + shot[0] + " in " + mc.level.dimension().location());
+        } catch (java.io.IOException e) {
+            log("could not save " + shot[0] + ": " + e);
+        }
+        if (shot[0].endsWith("-3p")) {
+            server(mc, "tartaros boss reset");
+            server(mc, "gamemode spectator @a");
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        }
+        realmStep++;
+        realmWait = -1;
     }
 
     private static void finish(Minecraft mc) {

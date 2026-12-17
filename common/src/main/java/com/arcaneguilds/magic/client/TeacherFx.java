@@ -115,6 +115,33 @@ public final class TeacherFx {
         if (level == null) return;
         double now = level.getGameTime() + partial;
         for (var e : level.entitiesForRendering()) {
+            if (e instanceof com.arcaneguilds.world.spirit.ZodiacHost h && !h.isInvisible()) {
+                Vec3 at = h.getPosition(partial);
+                if (!FxBudget.inRange(at.distanceTo(camera))) continue;
+                canvas.light(FxCanvas.magicLight(net.minecraft.client.renderer.LevelRenderer.getLightColor(level,
+                        net.minecraft.core.BlockPos.containing(at.add(0, 1, 0)))));
+                FEET = at.subtract(camera);
+                YAW = Mth.rotLerp(partial, h.yHeadRotO, h.yHeadRot);      // it turns to face whoever it watches
+                HostFx.draw(canvas, FEET, YAW, now + h.getId() * 13, h.sign());
+                continue;
+            }
+            if (e instanceof com.arcaneguilds.world.tartaros.GateDemon d && !d.isInvisible() && d.isAlive()) {
+                Vec3 at = d.getPosition(partial);
+                if (!FxBudget.inRange(at.distanceTo(camera))) continue;
+                canvas.light(FxCanvas.magicLight(net.minecraft.client.renderer.LevelRenderer.getLightColor(level,
+                        net.minecraft.core.BlockPos.containing(at.add(0, 1, 0)))));
+                FEET = at.subtract(camera);
+                YAW = Mth.rotLerp(partial, d.yBodyRotO, d.yBodyRot);
+                DemonFx.draw(canvas, FEET, YAW, now + d.getId() * 11, d.kind(), d.marking(), d.enragedPose(), d.hurtTime > 0);
+                if (d.kind() == com.arcaneguilds.world.tartaros.GateBossRules.KING) {
+                    DemonFx.finale(canvas, FEET, now, d.chargingMemento(), d.plutogrim());
+                    for (int id : d.trappedIds()) {
+                        var held = level.getEntity(id);
+                        if (held != null) DemonFx.walls(canvas, held.getPosition(partial).subtract(camera), now + id * 7);
+                    }
+                }
+                continue;
+            }
             if (!(e instanceof LostTeacher t) || t.isInvisible()) continue;
             Vec3 feet = t.getPosition(partial);
             if (!FxBudget.inRange(feet.distanceTo(camera))) continue;

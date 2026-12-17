@@ -1,0 +1,1054 @@
+{
+  "version": 5,
+  "builds": {
+    "gate_plaza": {
+      "template": "arcaneguilds:spirit/gate_plaza",
+      "origin": [
+        -29,
+        70,
+        -29
+      ],
+      "spots": {
+        "arrival": [
+          0,
+          101,
+          0
+        ],
+        "gate": [
+          0,
+          101,
+          -11
+        ],
+        "shrine_0": [
+          18,
+          102,
+          5
+        ],
+        "shrine_1": [
+          13,
+          102,
+          13
+        ],
+        "shrine_2": [
+          5,
+          102,
+          18
+        ],
+        "shrine_3": [
+          -5,
+          102,
+          18
+        ],
+        "shrine_4": [
+          -13,
+          102,
+          13
+        ],
+        "shrine_5": [
+          -18,
+          102,
+          5
+        ],
+        "shrine_6": [
+          -18,
+          102,
+          -5
+        ],
+        "shrine_7": [
+          -13,
+          102,
+          -13
+        ],
+        "shrine_8": [
+          -5,
+          102,
+          -18
+        ],
+        "shrine_9": [
+          5,
+          102,
+          -18
+        ],
+        "shrine_10": [
+          13,
+          102,
+          -13
+        ],
+        "shrine_11": [
+          18,
+          102,
+          -5
+        ]
+      }
+    },
+    "kings_hall": {
+      "template": "arcaneguilds:spirit/kings_hall",
+      "origin": [
+        -24,
+        70,
+        -135
+      ],
+      "spots": {
+        "door": [
+          0,
+          101,
+          -69
+        ],
+        "altar": [
+          0,
+          101,
+          -106
+        ],
+        "throne": [
+          0,
+          111,
+          -125
+        ]
+      }
+    },
+    "isle_aries": {
+      "template": "arcaneguilds:spirit/isle_aries",
+      "origin": [
+        71,
+        76,
+        6
+      ],
+      "spots": {
+        "aries_arrive": [
+          82,
+          107,
+          24
+        ],
+        "aries_return": [
+          78,
+          107,
+          24
+        ],
+        "aries_host": [
+          95,
+          108,
+          24
+        ],
+        "aries_lawn": [
+          87,
+          107,
+          24
+        ],
+        "aries_mote0": [
+          83,
+          107,
+          18
+        ],
+        "aries_mote1": [
+          84,
+          108,
+          30
+        ],
+        "aries_mote2": [
+          93,
+          108,
+          32
+        ],
+        "aries_mote3": [
+          95,
+          107,
+          15
+        ],
+        "aries_mote4": [
+          80,
+          110,
+          16
+        ],
+        "aries_mote5": [
+          87,
+          111,
+          12
+        ],
+        "aries_mote6": [
+          93,
+          113,
+          13
+        ],
+        "aries_mote7": [
+          97,
+          114,
+          15
+        ]
+      }
+    },
+    "isle_taurus": {
+      "template": "arcaneguilds:spirit/isle_taurus",
+      "origin": [
+        47,
+        66,
+        47
+      ],
+      "spots": {
+        "taurus_arrive": [
+          58,
+          97,
+          65
+        ],
+        "taurus_return": [
+          54,
+          97,
+          65
+        ],
+        "taurus_host": [
+          71,
+          98,
+          65
+        ],
+        "taurus_lawn": [
+          63,
+          97,
+          65
+        ],
+        "taurus_mote0": [
+          59,
+          98,
+          58
+        ],
+        "taurus_mote1": [
+          60,
+          98,
+          73
+        ],
+        "taurus_mote2": [
+          69,
+          97,
+          74
+        ],
+        "taurus_mote3": [
+          71,
+          97,
+          56
+        ],
+        "taurus_mote4": [
+          56,
+          100,
+          57
+        ],
+        "taurus_mote5": [
+          63,
+          101,
+          53
+        ],
+        "taurus_mote6": [
+          69,
+          103,
+          54
+        ],
+        "taurus_mote7": [
+          73,
+          104,
+          56
+        ]
+      }
+    },
+    "isle_gemini": {
+      "template": "arcaneguilds:spirit/isle_gemini",
+      "origin": [
+        6,
+        80,
+        71
+      ],
+      "spots": {
+        "gemini_arrive": [
+          24,
+          111,
+          82
+        ],
+        "gemini_return": [
+          24,
+          111,
+          78
+        ],
+        "gemini_host": [
+          24,
+          112,
+          95
+        ],
+        "gemini_lawn": [
+          24,
+          111,
+          87
+        ],
+        "gemini_mote0": [
+          31,
+          111,
+          83
+        ],
+        "gemini_mote1": [
+          16,
+          111,
+          84
+        ],
+        "gemini_mote2": [
+          15,
+          111,
+          93
+        ],
+        "gemini_mote3": [
+          32,
+          111,
+          95
+        ],
+        "gemini_mote4": [
+          32,
+          114,
+          80
+        ],
+        "gemini_mote5": [
+          36,
+          115,
+          87
+        ],
+        "gemini_mote6": [
+          35,
+          117,
+          93
+        ],
+        "gemini_mote7": [
+          33,
+          118,
+          97
+        ]
+      }
+    },
+    "isle_cancer": {
+      "template": "arcaneguilds:spirit/isle_cancer",
+      "origin": [
+        -42,
+        70,
+        71
+      ],
+      "spots": {
+        "cancer_arrive": [
+          -24,
+          101,
+          82
+        ],
+        "cancer_return": [
+          -24,
+          101,
+          78
+        ],
+        "cancer_host": [
+          -24,
+          102,
+          95
+        ],
+        "cancer_lawn": [
+          -24,
+          101,
+          87
+        ],
+        "cancer_mote0": [
+          -17,
+          101,
+          83
+        ],
+        "cancer_mote1": [
+          -32,
+          101,
+          84
+        ],
+        "cancer_mote2": [
+          -33,
+          101,
+          93
+        ],
+        "cancer_mote3": [
+          -15,
+          101,
+          93
+        ],
+        "cancer_mote4": [
+          -16,
+          104,
+          80
+        ],
+        "cancer_mote5": [
+          -12,
+          105,
+          87
+        ],
+        "cancer_mote6": [
+          -13,
+          107,
+          93
+        ],
+        "cancer_mote7": [
+          -15,
+          108,
+          97
+        ]
+      }
+    },
+    "isle_leo": {
+      "template": "arcaneguilds:spirit/isle_leo",
+      "origin": [
+        -83,
+        84,
+        47
+      ],
+      "spots": {
+        "leo_arrive": [
+          -58,
+          115,
+          65
+        ],
+        "leo_return": [
+          -54,
+          115,
+          65
+        ],
+        "leo_host": [
+          -71,
+          116,
+          65
+        ],
+        "leo_lawn": [
+          -63,
+          115,
+          65
+        ],
+        "leo_mote0": [
+          -59,
+          115,
+          72
+        ],
+        "leo_mote1": [
+          -60,
+          115,
+          57
+        ],
+        "leo_mote2": [
+          -69,
+          115,
+          57
+        ],
+        "leo_mote3": [
+          -70,
+          115,
+          74
+        ],
+        "leo_mote4": [
+          -56,
+          118,
+          73
+        ],
+        "leo_mote5": [
+          -63,
+          119,
+          77
+        ],
+        "leo_mote6": [
+          -69,
+          121,
+          76
+        ],
+        "leo_mote7": [
+          -73,
+          122,
+          74
+        ]
+      }
+    },
+    "isle_virgo": {
+      "template": "arcaneguilds:spirit/isle_virgo",
+      "origin": [
+        -107,
+        68,
+        6
+      ],
+      "spots": {
+        "virgo_arrive": [
+          -82,
+          99,
+          24
+        ],
+        "virgo_return": [
+          -78,
+          99,
+          24
+        ],
+        "virgo_host": [
+          -95,
+          100,
+          24
+        ],
+        "virgo_lawn": [
+          -87,
+          99,
+          24
+        ],
+        "virgo_mote0": [
+          -84,
+          99,
+          31
+        ],
+        "virgo_mote1": [
+          -84,
+          99,
+          16
+        ],
+        "virgo_mote2": [
+          -93,
+          99,
+          17
+        ],
+        "virgo_mote3": [
+          -94,
+          99,
+          33
+        ],
+        "virgo_mote4": [
+          -80,
+          102,
+          32
+        ],
+        "virgo_mote5": [
+          -87,
+          103,
+          36
+        ],
+        "virgo_mote6": [
+          -93,
+          105,
+          35
+        ],
+        "virgo_mote7": [
+          -97,
+          106,
+          33
+        ]
+      }
+    },
+    "isle_libra": {
+      "template": "arcaneguilds:spirit/isle_libra",
+      "origin": [
+        -107,
+        78,
+        -42
+      ],
+      "spots": {
+        "libra_arrive": [
+          -82,
+          109,
+          -24
+        ],
+        "libra_return": [
+          -78,
+          109,
+          -24
+        ],
+        "libra_host": [
+          -95,
+          110,
+          -24
+        ],
+        "libra_lawn": [
+          -87,
+          109,
+          -24
+        ],
+        "libra_mote0": [
+          -83,
+          109,
+          -17
+        ],
+        "libra_mote1": [
+          -84,
+          109,
+          -32
+        ],
+        "libra_mote2": [
+          -93,
+          109,
+          -33
+        ],
+        "libra_mote3": [
+          -95,
+          109,
+          -15
+        ],
+        "libra_mote4": [
+          -80,
+          112,
+          -16
+        ],
+        "libra_mote5": [
+          -87,
+          113,
+          -12
+        ],
+        "libra_mote6": [
+          -93,
+          115,
+          -13
+        ],
+        "libra_mote7": [
+          -97,
+          116,
+          -15
+        ]
+      }
+    },
+    "isle_scorpio": {
+      "template": "arcaneguilds:spirit/isle_scorpio",
+      "origin": [
+        -83,
+        73,
+        -83
+      ],
+      "spots": {
+        "scorpio_arrive": [
+          -58,
+          104,
+          -65
+        ],
+        "scorpio_return": [
+          -54,
+          104,
+          -65
+        ],
+        "scorpio_host": [
+          -71,
+          105,
+          -65
+        ],
+        "scorpio_lawn": [
+          -63,
+          104,
+          -65
+        ],
+        "scorpio_mote0": [
+          -59,
+          104,
+          -58
+        ],
+        "scorpio_mote1": [
+          -60,
+          104,
+          -72
+        ],
+        "scorpio_mote2": [
+          -69,
+          104,
+          -73
+        ],
+        "scorpio_mote3": [
+          -71,
+          105,
+          -56
+        ],
+        "scorpio_mote4": [
+          -56,
+          107,
+          -57
+        ],
+        "scorpio_mote5": [
+          -63,
+          108,
+          -53
+        ],
+        "scorpio_mote6": [
+          -69,
+          110,
+          -54
+        ],
+        "scorpio_mote7": [
+          -73,
+          111,
+          -56
+        ]
+      }
+    },
+    "isle_sagittarius": {
+      "template": "arcaneguilds:spirit/isle_sagittarius",
+      "origin": [
+        -82,
+        82,
+        -140
+      ],
+      "spots": {
+        "sagittarius_arrive": [
+          -64,
+          113,
+          -115
+        ],
+        "sagittarius_return": [
+          -64,
+          113,
+          -111
+        ],
+        "sagittarius_host": [
+          -64,
+          114,
+          -128
+        ],
+        "sagittarius_lawn": [
+          -64,
+          113,
+          -120
+        ],
+        "sagittarius_mote0": [
+          -71,
+          113,
+          -116
+        ],
+        "sagittarius_mote1": [
+          -56,
+          113,
+          -117
+        ],
+        "sagittarius_mote2": [
+          -55,
+          113,
+          -126
+        ],
+        "sagittarius_mote3": [
+          -73,
+          113,
+          -129
+        ],
+        "sagittarius_mote4": [
+          -72,
+          116,
+          -113
+        ],
+        "sagittarius_mote5": [
+          -76,
+          117,
+          -120
+        ],
+        "sagittarius_mote6": [
+          -75,
+          119,
+          -126
+        ],
+        "sagittarius_mote7": [
+          -73,
+          120,
+          -130
+        ]
+      }
+    },
+    "isle_capricorn": {
+      "template": "arcaneguilds:spirit/isle_capricorn",
+      "origin": [
+        46,
+        65,
+        -140
+      ],
+      "spots": {
+        "capricorn_arrive": [
+          64,
+          96,
+          -115
+        ],
+        "capricorn_return": [
+          64,
+          96,
+          -111
+        ],
+        "capricorn_host": [
+          64,
+          97,
+          -128
+        ],
+        "capricorn_lawn": [
+          64,
+          96,
+          -120
+        ],
+        "capricorn_mote0": [
+          57,
+          96,
+          -116
+        ],
+        "capricorn_mote1": [
+          71,
+          96,
+          -117
+        ],
+        "capricorn_mote2": [
+          71,
+          96,
+          -126
+        ],
+        "capricorn_mote3": [
+          58,
+          96,
+          -128
+        ],
+        "capricorn_mote4": [
+          56,
+          99,
+          -113
+        ],
+        "capricorn_mote5": [
+          52,
+          100,
+          -120
+        ],
+        "capricorn_mote6": [
+          53,
+          102,
+          -126
+        ],
+        "capricorn_mote7": [
+          55,
+          103,
+          -130
+        ]
+      }
+    },
+    "isle_aquarius": {
+      "template": "arcaneguilds:spirit/isle_aquarius",
+      "origin": [
+        47,
+        79,
+        -83
+      ],
+      "spots": {
+        "aquarius_arrive": [
+          58,
+          110,
+          -65
+        ],
+        "aquarius_return": [
+          54,
+          110,
+          -65
+        ],
+        "aquarius_host": [
+          71,
+          111,
+          -65
+        ],
+        "aquarius_lawn": [
+          63,
+          110,
+          -65
+        ],
+        "aquarius_mote0": [
+          59,
+          110,
+          -72
+        ],
+        "aquarius_mote1": [
+          60,
+          111,
+          -58
+        ],
+        "aquarius_mote2": [
+          69,
+          110,
+          -57
+        ],
+        "aquarius_mote3": [
+          70,
+          110,
+          -74
+        ],
+        "aquarius_mote4": [
+          56,
+          113,
+          -73
+        ],
+        "aquarius_mote5": [
+          63,
+          114,
+          -77
+        ],
+        "aquarius_mote6": [
+          69,
+          116,
+          -76
+        ],
+        "aquarius_mote7": [
+          73,
+          117,
+          -74
+        ]
+      }
+    },
+    "isle_pisces": {
+      "template": "arcaneguilds:spirit/isle_pisces",
+      "origin": [
+        71,
+        71,
+        -42
+      ],
+      "spots": {
+        "pisces_arrive": [
+          82,
+          102,
+          -24
+        ],
+        "pisces_return": [
+          78,
+          102,
+          -24
+        ],
+        "pisces_host": [
+          95,
+          103,
+          -24
+        ],
+        "pisces_lawn": [
+          87,
+          102,
+          -24
+        ],
+        "pisces_mote0": [
+          83,
+          102,
+          -31
+        ],
+        "pisces_mote1": [
+          84,
+          102,
+          -16
+        ],
+        "pisces_mote2": [
+          93,
+          102,
+          -16
+        ],
+        "pisces_mote3": [
+          94,
+          102,
+          -33
+        ],
+        "pisces_mote4": [
+          80,
+          105,
+          -32
+        ],
+        "pisces_mote5": [
+          87,
+          106,
+          -36
+        ],
+        "pisces_mote6": [
+          93,
+          108,
+          -35
+        ],
+        "pisces_mote7": [
+          97,
+          109,
+          -33
+        ]
+      }
+    },
+    "star_bridge": {
+      "template": "arcaneguilds:spirit/star_bridge",
+      "origin": [
+        -6,
+        70,
+        21
+      ],
+      "spots": {}
+    },
+    "silver_garden": {
+      "template": "arcaneguilds:spirit/silver_garden",
+      "origin": [
+        -25,
+        70,
+        127
+      ],
+      "spots": {
+        "garden_arrive": [
+          0,
+          101,
+          131
+        ],
+        "gardener": [
+          -10,
+          101,
+          148
+        ],
+        "steward": [
+          12,
+          102,
+          142
+        ],
+        "tend_0": [
+          -4,
+          101,
+          140
+        ],
+        "tend_1": [
+          -4,
+          101,
+          146
+        ],
+        "tend_2": [
+          -4,
+          101,
+          152
+        ],
+        "tend_3": [
+          -4,
+          101,
+          158
+        ],
+        "tend_4": [
+          -4,
+          101,
+          164
+        ],
+        "tend_5": [
+          -12,
+          101,
+          140
+        ],
+        "tend_6": [
+          -12,
+          101,
+          146
+        ],
+        "tend_7": [
+          -12,
+          101,
+          152
+        ],
+        "tend_8": [
+          -12,
+          101,
+          158
+        ],
+        "tend_9": [
+          -12,
+          101,
+          164
+        ],
+        "tend_10": [
+          -9,
+          101,
+          135
+        ],
+        "tend_11": [
+          -9,
+          101,
+          169
+        ],
+        "tend_12": [
+          -17,
+          101,
+          143
+        ],
+        "tend_13": [
+          -17,
+          101,
+          161
+        ]
+      }
+    }
+  }
+}
