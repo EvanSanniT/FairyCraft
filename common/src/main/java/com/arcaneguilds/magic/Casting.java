@@ -985,6 +985,7 @@ public final class Casting {
 
     /** Step 2.10: enters the equipped full transformation (the V key), with the usual cost and checks. */
     public static void transform(ServerPlayer p, MagicData d) {
+        if (com.arcaneguilds.world.edolas.EdolasMagic.blocks(p)) return;
         if (Exceeds.isCarrying(p)) {
             hint(p, "You can't transform while carried.");
             return;
@@ -1099,6 +1100,11 @@ public final class Casting {
     }
 
     private static void startCast(ServerPlayer p, MagicData d, MoveDef m) {
+        // Edolas E1.3: no magic in Edolas without an X-Ball. Checked first, so no Mana is spent.
+        if (com.arcaneguilds.world.edolas.EdolasMagic.blocks(p)) {
+            fizzle(p, m);
+            return;
+        }
         if (stunned(p)) return;
         // Evan's pick (Dec 16): R stays the cast key while an Exceed carries you, like Natsu fighting from Happy's
         // grip. The Exceed's own tap effect moved to B (Shift+B lands). Dodges, transformations and raids stay

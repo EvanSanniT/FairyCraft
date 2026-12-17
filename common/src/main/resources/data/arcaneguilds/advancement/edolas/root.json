@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "arcaneguilds:lacrima_shard"
+    },
+    "title": "Edolas",
+    "description": "Cross into the world where magic runs out",
+    "background": "arcaneguilds:textures/block/edolas_grass_block_top.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "entered": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "arcaneguilds:edolas"
+      }
+    }
+  }
+}

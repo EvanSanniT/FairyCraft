@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "arcaneguilds:item/air_shatter_cannon"
+  }
+}

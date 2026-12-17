@@ -1,0 +1,81 @@
+package com.arcaneguilds.neoforge.test;
+
+import com.arcaneguilds.magic.School;
+import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.world.edolas.AnimaGate;
+import com.arcaneguilds.world.edolas.Edolas;
+import com.arcaneguilds.world.edolas.EdolasData;
+import com.arcaneguilds.world.edolas.EdolasSpawn;
+import com.arcaneguilds.world.edolas.warp.WarpRules;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** E4.5: /warp edolas takes an unlocked mage to Edolas after a warm-up; staff can close it. */
+@GameTestHolder("arcaneguilds")
+@PrefixGameTestTemplate(false)
+public class WarpTests {
+    private static ServerPlayer mage(GameTestHelper h, boolean unlocked) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        PlayerStore.INSTANCE.magic(p).bind(School.ICE_MAKE, 0);
+        com.arcaneguilds.magic.progress.Progression.setLevel(p, EdolasData.get(p.server).gateLevel());
+        if (unlocked) PlayerStore.INSTANCE.extra(p).putBoolean(AnimaGate.UNLOCKED, true);
+        p.setNoGravity(true);
+        EdolasSpawn.clearTimers(p);
+        return p;
+    }
+
+    @GameTest(template = "empty", batch = "edolas-warp", timeoutTicks = 200)
+    public static void warpTakesYouToEdolasAndSpawnBringsYouBack(GameTestHelper h) {
+        var p = mage(h, true);
+        h.assertTrue(EdolasSpawn.warpEdolas(p) == 1, "/warp edolas starts: " + EdolasSpawn.edolasRefusal(p));
+        h.assertTrue(EdolasSpawn.warmingUp(p), "with a warm-up");
+        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS / 2, () ->
+                h.assertTrue(p.level().dimension() == Level.OVERWORLD, "still home halfway through"));
+        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 5, () -> {
+            h.assertTrue(Edolas.contains(p), "in Edolas after the warm-up");
+            h.assertTrue(PlayerStore.INSTANCE.extra(p).contains(AnimaGate.RETURN), "the way back is remembered");
+            h.assertTrue(WarpRules.ALREADY_THERE.equals(EdolasSpawn.edolasRefusal(p)), "no warping again from inside");
+            EdolasSpawn.sendHome(p);
+            EdolasSpawn.clearTimers(p);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "edolas-warp", timeoutTicks = 60)
+    public static void warpNeedsTheGateUnlocked(GameTestHelper h) {
+        var p = mage(h, false);
+        h.assertTrue(AnimaGate.NOT_UNLOCKED.equals(EdolasSpawn.edolasRefusal(p)), "locked until the Gate questline is done");
+        h.assertTrue(EdolasSpawn.warpEdolas(p) == 0, "/warp edolas does nothing");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "edolas-warp", timeoutTicks = 60)
+    public static void staffCanCloseTheWarp(GameTestHelper h) {
+        var p = mage(h, true);
+        var data = EdolasData.get(p.server);
+        data.setWarpOpen(false);
+        try {
+            h.assertTrue(WarpRules.CLOSED.equals(EdolasSpawn.edolasRefusal(p)), "closed for players");
+        } finally {
+            data.setWarpOpen(true);
+        }
+        h.assertTrue(EdolasSpawn.edolasRefusal(p) == null, "open again");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "edolas-warp", timeoutTicks = 200)
+    public static void movingCancelsTheWarp(GameTestHelper h) {
+        var p = mage(h, true);
+        EdolasSpawn.warpEdolas(p);
+        h.runAfterDelay(20, () -> p.teleportTo(p.getX() + 3, p.getY(), p.getZ()));
+        h.runAfterDelay(EdolasSpawn.WARMUP_TICKS + 10, () -> {
+            h.assertFalse(Edolas.contains(p), "a player who moved stays home");
+            h.assertFalse(EdolasSpawn.warmingUp(p), "and the warm-up is over");
+            h.succeed();
+        });
+    }
+}

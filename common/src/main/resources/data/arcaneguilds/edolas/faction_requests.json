@@ -1,0 +1,108 @@
+{
+  "_comment": "E3.1 faction requests. Each faction's are handed out in this order, one at a time. goal: mine_ore, crush_raw, burn_shards, clear_parkour, defeat_mobs, deliver (needs item). Reload with /edolas faction reload.",
+  "requests": [
+    {
+      "id": "ore_haul",
+      "faction": "fairy_tail",
+      "goal": "mine_ore",
+      "count": 8,
+      "rep": 150,
+      "shards": 6,
+      "text": "The guild's out of lacrima. Dig up 8 Lacrima Ore before the Army does."
+    },
+    {
+      "id": "crush_job",
+      "faction": "fairy_tail",
+      "goal": "crush_raw",
+      "count": 6,
+      "rep": 120,
+      "shards": 4,
+      "text": "Run 6 Raw Lacrima through a Crusher; we can't be seen buying shards."
+    },
+    {
+      "id": "wall_run",
+      "faction": "fairy_tail",
+      "goal": "clear_parkour",
+      "count": 1,
+      "rep": 200,
+      "shards": 8,
+      "text": "Prove you can outrun a patrol: finish the Capital Parkour."
+    },
+    {
+      "id": "smuggle_x",
+      "faction": "fairy_tail",
+      "goal": "deliver",
+      "count": 2,
+      "item": "arcaneguilds:x_ball",
+      "rep": 250,
+      "shards": 10,
+      "text": "Smuggle 2 X-Balls to the guild hall. Don't get caught with them."
+    },
+    {
+      "id": "joyride",
+      "faction": "fairy_tail",
+      "goal": "burn_shards",
+      "count": 6,
+      "rep": 150,
+      "shards": 4,
+      "text": "Burn 6 shards of fuel and keep the patrols busy chasing your dust."
+    },
+    {
+      "id": "patrol_plains",
+      "faction": "royal_army",
+      "goal": "defeat_mobs",
+      "count": 10,
+      "rep": 150,
+      "shards": 6,
+      "text": "Patrol bounty: clear 10 hostile creatures out of Edolas."
+    },
+    {
+      "id": "supply_shards",
+      "faction": "royal_army",
+      "goal": "deliver",
+      "count": 16,
+      "item": "arcaneguilds:lacrima_shard",
+      "rep": 150,
+      "shards": 0,
+      "text": "The Army is requisitioning lacrima. Bring 16 Lacrima Shards."
+    },
+    {
+      "id": "patrol_woods",
+      "faction": "royal_army",
+      "goal": "defeat_mobs",
+      "count": 20,
+      "rep": 250,
+      "shards": 10,
+      "text": "A bigger bounty: 20 hostile creatures. The King wants the roads safe."
+    },
+    {
+      "id": "sky_survey",
+      "faction": "exceeds",
+      "goal": "burn_shards",
+      "count": 4,
+      "rep": 120,
+      "shards": 4,
+      "text": "Take a vehicle out and burn 4 shards of fuel charting the skies."
+    },
+    {
+      "id": "ore_offering",
+      "faction": "exceeds",
+      "goal": "deliver",
+      "count": 4,
+      "item": "arcaneguilds:raw_lacrima",
+      "rep": 150,
+      "shards": 6,
+      "text": "The Queen asks for 4 Raw Lacrima as an offering."
+    },
+    {
+      "id": "feather_hunt",
+      "faction": "exceeds",
+      "goal": "deliver",
+      "count": 12,
+      "item": "minecraft:feather",
+      "rep": 100,
+      "shards": 3,
+      "text": "Twelve feathers, for wing-practice cushions. Don't ask."
+    }
+  ]
+}

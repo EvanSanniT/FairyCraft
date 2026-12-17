@@ -1,0 +1,328 @@
+package com.arcaneguilds.world.edolas;
+
+import com.mojang.brigadier.CommandDispatcher;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * E1.5: getting home. {@code /spawn} in Edolas takes you to the Overworld spawn after a 5-second
+ * warm-up (cancelled by moving or being hurt). It's blocked within 15 seconds of a fight and has a
+ * 60-second cooldown. Dying in Edolas brings you back at the Edolas arrival point, not your bed.
+ */
+public final class EdolasSpawn {
+    public static final int WARMUP_TICKS = 5 * 20, COMBAT_TICKS = 15 * 20, COOLDOWN_TICKS = 60 * 20;
+    /** How far you may drift during the warm-up (looking around is fine, walking is not). */
+    public static final double MOVE_TOLERANCE = 0.5;
+
+    /** {@code toEdolas}: a /warp edolas warm-up (E4.5); otherwise a /spawn home. */
+    private record Warmup(Vec3 from, long until, boolean toEdolas) {}
+
+    private static final Map<UUID, Warmup> warmups = new HashMap<>();
+    private static final Map<UUID, Long> lastCombat = new HashMap<>(), readyAt = new HashMap<>();
+    private static final Set<UUID> diedInEdolas = new HashSet<>(), respawning = new HashSet<>();
+
+    private EdolasSpawn() {}
+
+    private static long now(MinecraftServer server) {
+        return server.overworld().getGameTime();
+    }
+
+    private static void bar(ServerPlayer p, String text) {
+        p.displayClientMessage(Component.literal(text), true);
+    }
+
+    public static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("spawn").executes(c -> spawn(c.getSource().getPlayerOrException())));
+        dispatcher.register(Commands.literal("warp")
+                .executes(c -> listWarps(c.getSource().getPlayerOrException()))
+                .then(Commands.literal(com.arcaneguilds.world.edolas.warp.WarpRules.EDOLAS)
+                        .executes(c -> warpEdolas(c.getSource().getPlayerOrException())))
+                .then(Commands.literal(com.arcaneguilds.world.edolas.warp.WarpRules.EARTHLAND).executes(c -> {
+                    var p = c.getSource().getPlayerOrException();
+                    if (!Edolas.contains(p)) {
+                        bar(p, com.arcaneguilds.world.edolas.warp.WarpRules.AWAY);
+                        return 0;
+                    }
+                    return spawn(p);
+                })));
+        dispatcher.register(Commands.literal("edolas").requires(s -> s.hasPermission(2))
+                .then(AnimaGate.command())
+                .then(Commands.literal("warp")
+                        .executes(c -> {
+                            boolean open = EdolasData.get(c.getSource().getServer()).warpOpen();
+                            c.getSource().sendSuccess(() -> Component.literal("/warp edolas is " + (open ? "open." : "closed.")), false);
+                            return 1;
+                        })
+                        .then(Commands.literal("open").executes(c -> setWarp(c.getSource(), true)))
+                        .then(Commands.literal("close").executes(c -> setWarp(c.getSource(), false))))
+                .then(GateQuest.wandererCommand())
+                .then(GateQuest.riftCommand())
+                .then(com.arcaneguilds.world.edolas.lacrima.BlackMarket.command())
+                .then(com.arcaneguilds.world.edolas.hall.GuildHall.command())
+                .then(com.arcaneguilds.world.edolas.parkour.Parkour.command())
+                .then(com.arcaneguilds.world.edolas.faction.Factions.command())
+                .then(com.arcaneguilds.world.edolas.wanted.Wanted.command())
+                .then(com.arcaneguilds.world.edolas.arms.Legendaries.command())
+                .then(com.arcaneguilds.world.edolas.mobs.EdolasMobs.command())
+                .then(com.arcaneguilds.world.edolas.sky.SkyIslands.command())
+                .then(com.arcaneguilds.world.edolas.counterpart.CounterpartQuest.command())
+                .then(com.arcaneguilds.world.edolas.boss.Bosses.command())
+                .then(com.arcaneguilds.world.edolas.raid.Raid.command())
+                .then(com.arcaneguilds.world.edolas.rift.AnimaRift.command())
+                .then(com.arcaneguilds.world.edolas.finale.Finale.command())
+                .then(com.arcaneguilds.world.edolas.station.Stations.command())
+                .then(com.arcaneguilds.world.edolas.journey.Journey.command())
+                .then(Commands.literal("reserves")
+                        .executes(c -> {
+                            var r = com.arcaneguilds.world.edolas.lacrima.MagicReserves.get(c.getSource().getServer());
+                            c.getSource().sendSuccess(() -> Component.literal(r.label()), false);
+                            return 1;
+                        })
+                        .then(Commands.literal("reload").executes(c -> {
+                            com.arcaneguilds.world.edolas.lacrima.MagicReserves.loadRates(c.getSource().getServer());
+                            var r = com.arcaneguilds.world.edolas.lacrima.MagicReserves.rates();
+                            c.getSource().sendSuccess(() -> Component.literal("Reserve rates: " + r), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("sign").executes(c -> {
+                            var p = c.getSource().getPlayerOrException();
+                            com.arcaneguilds.world.edolas.lacrima.MagicReserves.get(c.getSource().getServer())
+                                    .placeSign(c.getSource().getServer(), p.serverLevel(), p.blockPosition(), p.getYRot());
+                            c.getSource().sendSuccess(() -> Component.literal("Reserves sign placed; it updates every 10 seconds."), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("set").then(Commands.argument("percent",
+                                com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg(0, 100)).executes(c -> {
+                            var server = c.getSource().getServer();
+                            var r = com.arcaneguilds.world.edolas.lacrima.MagicReserves.get(server);
+                            r.set(server, com.mojang.brigadier.arguments.DoubleArgumentType.getDouble(c, "percent"));
+                            c.getSource().sendSuccess(() -> Component.literal(r.label()), true);
+                            return 1;
+                        }))))
+                .then(Commands.literal("arrival")
+                        .then(Commands.literal("set").executes(c -> {
+                            var p = c.getSource().getPlayerOrException();
+                            if (!Edolas.contains(p)) {
+                                p.sendSystemMessage(Component.literal("Stand in Edolas to set its arrival point."));
+                                return 0;
+                            }
+                            EdolasData.get(p.server).setArrival(p.blockPosition());
+                            p.sendSystemMessage(Component.literal("Edolas arrival point set to " + p.blockPosition().toShortString() + "."));
+                            return 1;
+                        }))
+                        .executes(c -> {
+                            var server = c.getSource().getServer();
+                            var edolas = server.getLevel(Edolas.LEVEL);
+                            if (edolas == null) return 0;
+                            var pos = EdolasData.get(server).arrival(edolas);
+                            c.getSource().sendSuccess(() -> Component.literal("Edolas arrival point: " + pos.toShortString()), false);
+                            return 1;
+                        })));
+    }
+
+    /** Why /spawn can't start right now, or null if it can. */
+    public static String refusal(ServerPlayer p) {
+        if (!Edolas.contains(p)) return "Use /spawn from Edolas to return to Earth Land.";
+        long time = now(p.server);
+        if (warmups.containsKey(p.getUUID())) return "You're already on your way.";
+        Long fought = lastCombat.get(p.getUUID());
+        if (fought != null && time - fought < COMBAT_TICKS)
+            return "You can't leave during a fight (" + secs(COMBAT_TICKS - (time - fought)) + "s).";
+        Long ready = readyAt.get(p.getUUID());
+        if (ready != null && time < ready) return "/spawn is recharging (" + secs(ready - time) + "s).";
+        return null;
+    }
+
+    private static long secs(long ticks) {
+        return (ticks + 19) / 20;
+    }
+
+    public static int spawn(ServerPlayer p) {
+        String no = refusal(p);
+        if (no != null) {
+            bar(p, no);
+            return 0;
+        }
+        warmups.put(p.getUUID(), new Warmup(p.position(), now(p.server) + WARMUP_TICKS, false));
+        bar(p, "Returning to Earth Land in 5s. Don't move.");
+        return 1;
+    }
+
+    private static int setWarp(CommandSourceStack source, boolean open) {
+        EdolasData.get(source.getServer()).setWarpOpen(open);
+        source.sendSuccess(() -> Component.literal("/warp edolas is now " + (open ? "open." : "closed (the Anima Gate still works).")), true);
+        return 1;
+    }
+
+    private static int listWarps(ServerPlayer p) {
+        String edolas = edolasRefusal(p);
+        p.sendSystemMessage(Component.literal("Warps:"));
+        p.sendSystemMessage(Component.literal(" /warp edolas - " + (edolas == null ? "ready" : edolas)));
+        p.sendSystemMessage(Component.literal(" /warp earthland - " + (Edolas.contains(p) ? "same as /spawn" : "you're here")));
+        return 1;
+    }
+
+    /** E4.5: why /warp edolas can't start right now, or null if it can. */
+    public static String edolasRefusal(ServerPlayer p) {
+        long time = now(p.server);
+        Long fought = lastCombat.get(p.getUUID());
+        Long ready = readyAt.get(p.getUUID());
+        return com.arcaneguilds.world.edolas.warp.WarpRules.edolas(
+                Edolas.contains(p), EdolasData.get(p.server).warpOpen(), p.hasPermissions(2),
+                AnimaGate.refusal(p, false), warmups.containsKey(p.getUUID()),
+                fought == null ? 0 : COMBAT_TICKS - (time - fought),
+                ready == null ? 0 : ready - time);
+    }
+
+    /** /warp edolas: the Anima Gate from anywhere, after a 5-second warm-up. */
+    public static int warpEdolas(ServerPlayer p) {
+        String no = edolasRefusal(p);
+        if (no != null) {
+            bar(p, no);
+            return 0;
+        }
+        warmups.put(p.getUUID(), new Warmup(p.position(), now(p.server) + WARMUP_TICKS, true));
+        bar(p, "Warping to Edolas in 5s. Don't move.");
+        return 1;
+    }
+
+    public static boolean warmingUp(ServerPlayer p) {
+        return warmups.containsKey(p.getUUID());
+    }
+
+    public static void tick(MinecraftServer server) {
+        if (!respawning.isEmpty()) {
+            for (UUID id : respawning) {
+                ServerPlayer p = server.getPlayerList().getPlayer(id);
+                if (p != null && p.isAlive()) toArrival(p);
+            }
+            respawning.clear();
+        }
+        if (warmups.isEmpty()) return;
+        long time = now(server);
+        var it = warmups.entrySet().iterator();
+        while (it.hasNext()) {
+            var e = it.next();
+            ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+            Warmup w = e.getValue();
+            if (p == null || !p.isAlive() || Edolas.contains(p) == w.toEdolas) {
+                it.remove();
+            } else if (p.position().distanceToSqr(w.from) > MOVE_TOLERANCE * MOVE_TOLERANCE) {
+                it.remove();
+                bar(p, (w.toEdolas ? "Warp" : "Return") + " cancelled: you moved.");
+            } else if (time >= w.until) {
+                it.remove();
+                if (w.toEdolas) warpNow(p);
+                else home(p);
+            } else if ((w.until - time) % 20 == 0) {
+                bar(p, (w.toEdolas ? "Warping to Edolas in " : "Returning to Earth Land in ")
+                        + secs(w.until - time) + "s. Don't move.");
+            }
+        }
+    }
+
+    /** The Overworld world spawn, standing on the ground. */
+    public static BlockPos destination(MinecraftServer server) {
+        var overworld = server.overworld();
+        return overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, overworld.getSharedSpawnPos());
+    }
+
+    /** Sends a player home now (the guild hall's return ring): same place as /spawn, no warm-up. */
+    public static void sendHome(ServerPlayer p) {
+        warmups.remove(p.getUUID());
+        home(p);
+    }
+
+    private static void warpNow(ServerPlayer p) {
+        // Staff may have closed the warp, or the gate may have been locked, during the warm-up.
+        String no = edolasRefusal(p);
+        if (no != null) {
+            bar(p, no);
+            return;
+        }
+        bar(p, "");
+        if (AnimaGate.enter(p)) readyAt.put(p.getUUID(), now(p.server) + COOLDOWN_TICKS);
+    }
+
+    private static void home(ServerPlayer p) {
+        var to = destination(p.server);
+        p.teleportTo(p.server.overworld(), to.getX() + 0.5, to.getY(), to.getZ() + 0.5, p.getYRot(), 0);
+        readyAt.put(p.getUUID(), now(p.server) + COOLDOWN_TICKS);
+        bar(p, ""); // clear the countdown
+        p.sendSystemMessage(Component.literal("You're back in Earth Land."));
+    }
+
+    /** Hooked to LIVING_HURT: being hurt cancels a warm-up, and fights with players or hostiles block /spawn. */
+    public static void hurt(LivingEntity victim, DamageSource source) {
+        if (victim.level().isClientSide) return;
+        var attacker = source.getEntity();
+        if (victim instanceof ServerPlayer p) {
+            var w = warmups.remove(p.getUUID());
+            if (w != null) bar(p, (w.toEdolas ? "Warp" : "Return") + " cancelled: you were hurt.");
+            if (attacker instanceof Player || attacker instanceof Enemy) lastCombat.put(p.getUUID(), now(p.server));
+        }
+        if (attacker instanceof ServerPlayer p && (victim instanceof Player || victim instanceof Enemy))
+            lastCombat.put(p.getUUID(), now(p.server));
+    }
+
+    /** Hooked to LIVING_DEATH. */
+    public static void died(LivingEntity entity) {
+        if (entity instanceof ServerPlayer p) {
+            warmups.remove(p.getUUID());
+            if (Edolas.contains(p)) diedInEdolas.add(p.getUUID());
+        }
+    }
+
+    /** Hooked to PLAYER_RESPAWN: a death in Edolas comes back at the arrival point, never the Overworld bed. */
+    public static void respawned(ServerPlayer p, boolean fromEnd) {
+        // Move them on the next server tick, once the respawn has fully finished.
+        if (!fromEnd && diedInEdolas.remove(p.getUUID())) respawning.add(p.getUUID());
+    }
+
+    private static void toArrival(ServerPlayer p) {
+        var edolas = p.server.getLevel(Edolas.LEVEL);
+        if (edolas == null) return;
+        var hall = com.arcaneguilds.world.edolas.hall.GuildHall.respawn(p);  // E2.2: a hall respawn follows the hall
+        var at = hall != null ? hall : EdolasData.get(p.server).arrival(edolas);
+        p.teleportTo(edolas, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, p.getYRot(), 0);
+    }
+
+    public static void quit(ServerPlayer p) {
+        warmups.remove(p.getUUID());
+        AnimaGate.quit(p);
+    }
+
+    public static void reset() {
+        warmups.clear();
+        lastCombat.clear();
+        readyAt.clear();
+        diedInEdolas.clear();
+        respawning.clear();
+        AnimaGate.reset();
+        com.arcaneguilds.world.edolas.lacrima.MagicReserves.reset();
+        com.arcaneguilds.world.edolas.hall.GuildHall.reset();
+    }
+
+    /** For GameTests: forget this player's fight and cooldown timers. */
+    public static void clearTimers(ServerPlayer p) {
+        lastCombat.remove(p.getUUID());
+        readyAt.remove(p.getUUID());
+        warmups.remove(p.getUUID());
+    }
+}

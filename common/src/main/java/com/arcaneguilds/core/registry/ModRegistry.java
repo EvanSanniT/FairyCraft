@@ -28,6 +28,15 @@ public final class ModRegistry {
             DeferredRegister.create("arcaneguilds", Registries.CREATIVE_MODE_TAB);
     public static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> ENTITIES =
             DeferredRegister.create("arcaneguilds", Registries.ENTITY_TYPE);
+    public static final DeferredRegister<net.minecraft.world.effect.MobEffect> MOB_EFFECTS =
+            DeferredRegister.create("arcaneguilds", Registries.MOB_EFFECT);
+
+    /** Edolas E1.3: the X-Ball lets Earth Land magic work in Edolas. */
+    public static final Supplier<net.minecraft.world.effect.MobEffect> X_BALL_EFFECT =
+            MOB_EFFECTS.register("x_ball", com.arcaneguilds.world.edolas.XBallEffect::new);
+    public static final Supplier<Item> X_BALL =
+            ITEMS.register("x_ball", () -> new com.arcaneguilds.world.edolas.XBallItem(
+                    new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.RARE)));
 
     /** The solid, invisible columns of an Ice-Make: Shield wall (not blocks: magic never changes terrain). */
     public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.magic.IceWallPart>>
@@ -84,6 +93,11 @@ public final class ModRegistry {
                         "dragon_lacrima"))
             ITEMS.register(id, () -> new Item(new Item.Properties().stacksTo(1)));
     }
+
+    /** Edolas E1.6: dropped by a Rift Guardian; three different ones open the Anima Gate. */
+    public static final Supplier<Item> ANIMA_FRAGMENT =
+            ITEMS.register("anima_fragment", () -> new com.arcaneguilds.world.edolas.AnimaFragmentItem(
+                    new Item.Properties().stacksTo(16).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
 
     public static final java.util.Map<String, Supplier<Item>> FOCI =
             new java.util.LinkedHashMap<>();
@@ -216,14 +230,48 @@ public final class ModRegistry {
                                                                 out.accept(
                                                                         LOADOUT_LACRIMA_ITEM.get());
                                                                 LOST_ITEMS.values().forEach(i -> out.accept(i.get()));
+                                                                out.accept(ANIMA_FRAGMENT.get());
+                                                                out.accept(X_BALL.get());
+                                                                com.arcaneguilds.world.edolas.terrain.EdolasTerrain.tabItems()
+                                                                        .forEach(i -> out.accept(i.get()));
+                                                                com.arcaneguilds.world.edolas.lacrima.EdolasRegistry.tabItems()
+                                                                        .forEach(i -> out.accept(i.get()));
+                                                                com.arcaneguilds.world.edolas.vehicle.VehicleRegistry.tabItems()
+                                                                        .forEach(i -> out.accept(i.get()));
+                                                                out.accept(com.arcaneguilds.world.edolas.hall.HallRegistry.GUILD_SIGIL.get());
+                                                                com.arcaneguilds.world.edolas.parkour.ParkourRegistry.tabItems()
+                                                                        .forEach(i -> out.accept(i.get()));
+                                                                out.accept(com.arcaneguilds.world.edolas.station.StationRegistry.STATION_ITEM.get());
+                                                                com.arcaneguilds.world.edolas.wanted.WantedRegistry.tabItems()
+                                                                        .forEach(i -> out.accept(i.get()));
+                                                                com.arcaneguilds.world.edolas.arms.ArmsRegistry.tabItems()
+                                                                        .forEach(i -> out.accept(i.get()));
+                                                                com.arcaneguilds.world.edolas.mobs.MobsRegistry.tabItems()
+                                                                        .forEach(i -> out.accept(i.get()));
+                                                                com.arcaneguilds.world.edolas.raid.RaidRegistry.set()
+                                                                        .forEach(i -> out.accept(i.get()));
+                                                                out.accept(com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.MIRROR_CHARM.get());
                                                             })));
 
     private ModRegistry() {}
 
     public static void register() {
+        com.arcaneguilds.world.edolas.lacrima.EdolasRegistry.init();
+        com.arcaneguilds.world.edolas.vehicle.VehicleRegistry.init();
+        com.arcaneguilds.world.edolas.hall.HallRegistry.init();
+        com.arcaneguilds.world.edolas.terrain.EdolasTerrain.init();
+        com.arcaneguilds.world.edolas.parkour.ParkourRegistry.init();
+        com.arcaneguilds.world.edolas.station.StationRegistry.init();
+        com.arcaneguilds.world.edolas.wanted.WantedRegistry.init();
+        com.arcaneguilds.world.edolas.arms.ArmsRegistry.init();
+        com.arcaneguilds.world.edolas.mobs.MobsRegistry.init();
+        com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.init();
+        com.arcaneguilds.world.edolas.boss.BossRegistry.init();
+        com.arcaneguilds.world.edolas.raid.RaidRegistry.init();
         BLOCKS.register();
         ITEMS.register();
         ENTITIES.register();
+        MOB_EFFECTS.register();
         TABS.register();
     }
 }

@@ -32,15 +32,28 @@ public final class ArcaneGuilds {
     public static void init() {
         dev.architectury.event.events.common.InteractionEvent.RIGHT_CLICK_ITEM.register(
                 com.arcaneguilds.magic.SlayerPassives::useItem);
+        dev.architectury.event.events.common.InteractionEvent.RIGHT_CLICK_ITEM.register(
+                com.arcaneguilds.world.edolas.parkour.Parkour::useItem);
         ModRegistry.register();
         ModNetwork.register();
         com.arcaneguilds.magic.MagicKits.init();
         com.arcaneguilds.magic.MoveGrowth.init();
         com.arcaneguilds.magic.LostHooks.init();
+        com.arcaneguilds.world.edolas.wanted.WantedRegistry.attributes();
+        com.arcaneguilds.world.edolas.mobs.MobsRegistry.attributes();
+        com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.attributes();
+        com.arcaneguilds.world.edolas.boss.BossRegistry.attributes();
+        com.arcaneguilds.world.edolas.raid.RaidRegistry.attributes();
         CommandRegistrationEvent.EVENT.register(
                 (dispatcher, context, selection) -> {
                     ModCommands.register(dispatcher);
                     Bellwake.commands(dispatcher);
+                    com.arcaneguilds.world.edolas.EdolasSpawn.commands(dispatcher);
+                    com.arcaneguilds.world.edolas.parkour.Parkour.playerCommands(dispatcher);
+                    com.arcaneguilds.world.edolas.faction.Factions.playerCommands(dispatcher);
+                    com.arcaneguilds.world.edolas.counterpart.CounterpartQuest.playerCommands(dispatcher);
+                    com.arcaneguilds.world.edolas.journey.Journey.playerCommands(dispatcher);
+                    com.arcaneguilds.world.edolas.wanted.Wanted.playerCommands(dispatcher);
                 });
         PlayerEvent.PLAYER_JOIN.register(CommonEvents::login);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.network.Handshake::join);
@@ -50,6 +63,15 @@ public final class ArcaneGuilds {
         LifecycleEvent.SERVER_STOPPED.register(server -> {
             com.arcaneguilds.core.config.ServerSettings.reset();
             com.arcaneguilds.core.network.Handshake.clear();
+            com.arcaneguilds.world.edolas.EdolasSpawn.reset();
+            com.arcaneguilds.world.edolas.parkour.Parkour.reset();
+            com.arcaneguilds.world.edolas.sky.SkyIslands.reset();
+            com.arcaneguilds.world.edolas.sky.RoyalAirship.reset();
+            com.arcaneguilds.world.edolas.journey.Journey.reset();
+            com.arcaneguilds.world.edolas.boss.FairyHunterBoss.reset();
+            com.arcaneguilds.world.edolas.raid.Raid.reset();
+            com.arcaneguilds.world.edolas.rift.AnimaRift.reset();
+            com.arcaneguilds.world.edolas.finale.Finale.reset();
             Casting.reset();
             com.arcaneguilds.magic.UnisonRaids.reset();
             com.arcaneguilds.magic.progress.Progression.reset();
@@ -64,9 +86,22 @@ public final class ArcaneGuilds {
                     com.arcaneguilds.magic.PowerUps.stop(p, false);
                     Casting.clear(p);
                     Requests.forget(p.getUUID());
+                    com.arcaneguilds.world.edolas.EdolasSpawn.quit(p);
+                    com.arcaneguilds.world.edolas.wanted.Wanted.removeBar(p);
+                    com.arcaneguilds.world.edolas.wanted.Wanted.logout(p);
                 });
+        PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.world.edolas.wanted.Wanted::login);
+        // The extra per-player data (gate unlock, quest steps, hall respawn, faction reputation) lives on the entity,
+        // and neither loader carries it over when a player respawns, so copy it to the new player ourselves.
+        PlayerEvent.PLAYER_CLONE.register((oldPlayer, newPlayer, wonGame) -> {
+            var from = com.arcaneguilds.core.platform.PlayerStore.INSTANCE.extra(oldPlayer);
+            var to = com.arcaneguilds.core.platform.PlayerStore.INSTANCE.extra(newPlayer);
+            for (String key : from.getAllKeys()) if (!to.contains(key)) to.put(key, from.get(key).copy());
+        });
         PlayerEvent.PLAYER_RESPAWN.register(
                 (p, end, reason) -> {
+                    com.arcaneguilds.world.edolas.EdolasSpawn.respawned(p, end);
+                    com.arcaneguilds.world.edolas.arms.Legendaries.respawned(p);  // E3.3: soulbound items come back
                     PracticeArena.leave(p);
                     Power.syncAttributes(p);
                     ModNetwork.sync(p);
@@ -92,14 +127,84 @@ public final class ArcaneGuilds {
         TickEvent.SERVER_POST.register(PracticeArena::tick);
         TickEvent.SERVER_POST.register(DefenseRequests::tick);
         TickEvent.SERVER_POST.register(Bellwake::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.EdolasSpawn::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.parkour.Parkour::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.AnimaGate::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.GateQuest::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.lacrima.MagicReserves::tick);
+        LifecycleEvent.SERVER_STARTED.register(com.arcaneguilds.world.edolas.lacrima.MagicReserves::loadRates);
+        // E2.2: the moving guild hall.
+        LifecycleEvent.SERVER_STARTED.register(com.arcaneguilds.world.edolas.hall.GuildHall::loadLayout);
+        // E3.1: factions.
+        LifecycleEvent.SERVER_STARTED.register(com.arcaneguilds.world.edolas.faction.Factions::loadRequests);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.faction.Factions::tick);
+        // E3.2: the Wanted level.
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.wanted.Wanted::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.arms.Arms::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.mobs.EdolasMobs::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.hall.GuildHall::tick);
+        // E3.5: Extalia and the sky.
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.sky.SkyIslands::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.sky.RoyalAirship::tick);
+        // E3.6: Edolas counterparts.
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.counterpart.CounterpartQuest::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.boss.Bosses::tick);  // E3.7
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.raid.Raid::tick);  // E4.2
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.rift.AnimaRift::tick);  // E4.3
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.finale.Finale::tick);  // E4.4
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.journey.Journey::tick);  // E3.8
+        LifecycleEvent.SERVER_STARTED.register(com.arcaneguilds.world.edolas.counterpart.CounterpartQuest::loadTraits);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.hall.GuildHall::playerTick);
+        // E2.3: mining Lacrima Ore restores the Magic Reserves (not in creative).
+        dev.architectury.event.events.common.BlockEvent.BREAK.register((level, pos, state, player, xp) -> {
+            if (state.is(com.arcaneguilds.world.edolas.lacrima.EdolasRegistry.LACRIMA_ORE.get()) && !player.isCreative()) {
+                com.arcaneguilds.world.edolas.lacrima.MagicReserves.get(player.server).oreMined(player.server);
+                com.arcaneguilds.world.edolas.faction.Factions.oreMined(player, pos);  // E3.1
+            }
+            return dev.architectury.event.EventResult.pass();
+        });
+        // E1.6: talking to the Masked Wanderer (a villager) never opens trading. Entity tags exist only on the
+        // server, so the client passes the click through and the server handles it.
+        // E3.1: a barkeep left behind by the moving hall is turned away when its chunk loads.
+        EntityEvent.ADD.register((entity, level) -> com.arcaneguilds.world.edolas.faction.Factions.keepOut(entity)
+                ? dev.architectury.event.EventResult.interruptFalse() : dev.architectury.event.EventResult.pass());
+        // E3.1: faction traders and the black market dealer set each player's prices, or refuse them.
+        dev.architectury.event.events.common.InteractionEvent.INTERACT_ENTITY.register((player, entity, hand) ->
+                player instanceof ServerPlayer sp ? com.arcaneguilds.world.edolas.faction.Factions.interact(sp, entity, hand)
+                        : dev.architectury.event.EventResult.pass());
+        dev.architectury.event.events.common.InteractionEvent.INTERACT_ENTITY.register((player, entity, hand) -> {
+            if (!entity.getTags().contains(com.arcaneguilds.world.edolas.GateQuest.WANDERER))
+                return dev.architectury.event.EventResult.pass();
+            if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && player instanceof ServerPlayer sp)
+                com.arcaneguilds.world.edolas.GateQuest.talk(sp, entity);
+            return dev.architectury.event.EventResult.interruptFalse();
+        });
+        EntityEvent.LIVING_HURT.register((entity, source, amount) -> {
+            com.arcaneguilds.world.edolas.EdolasSpawn.hurt(entity, source);
+            com.arcaneguilds.world.edolas.counterpart.CounterpartQuest.reflect(entity, source, amount);
+            if (entity instanceof com.arcaneguilds.world.edolas.wanted.RoyalSoldier soldier)
+                com.arcaneguilds.world.edolas.wanted.Wanted.soldierHurt(soldier, source);
+            return dev.architectury.event.EventResult.pass();
+        });
         LifecycleEvent.SERVER_STOPPING.register(
                 server -> {
                     server.getPlayerList().getPlayers().forEach(p -> com.arcaneguilds.magic.PowerUps.stop(p, false));
                     DefenseRequests.stop(server);
                     PracticeArena.clearAll();
+                    com.arcaneguilds.world.edolas.wanted.Wanted.reset();
+                    com.arcaneguilds.world.edolas.arms.Arms.reset();
                 });
         EntityEvent.LIVING_DEATH.register(
                 (entity, source) -> {
+                    com.arcaneguilds.world.edolas.EdolasSpawn.died(entity);
+                    // E3.2: arrests (before the death drops) and soldiers killed.
+                    if (entity instanceof ServerPlayer arrested)
+                        com.arcaneguilds.world.edolas.wanted.Wanted.died(arrested, source);
+                    if (entity instanceof ServerPlayer bound)
+                        com.arcaneguilds.world.edolas.arms.Legendaries.died(bound);  // E3.3: soulbound, never dropped
+                    if (entity instanceof com.arcaneguilds.world.edolas.wanted.RoyalSoldier soldier)
+                        com.arcaneguilds.world.edolas.wanted.Wanted.soldierKilled(soldier, source);
+                    com.arcaneguilds.world.edolas.GateQuest.died(entity, source);
                     if (entity instanceof ServerPlayer p) {
                         PracticeArena.stripPracticeItems(p);
                         com.arcaneguilds.magic.PowerUps.stop(p, false);
@@ -114,26 +219,32 @@ public final class ArcaneGuilds {
                         com.arcaneguilds.magic.progress.Progression.awardMobKill(killer, entity);
                     }
                     // Step 2.9: a soul (or other Arsenal entry) whose source mob this was.
-                    if (source != null && source.getEntity() instanceof ServerPlayer slayer)
+                    if (source != null && source.getEntity() instanceof ServerPlayer slayer) {
                         com.arcaneguilds.magic.ArsenalRules.onMobDefeated(slayer, entity);
+                        com.arcaneguilds.world.edolas.faction.Factions.mobDefeated(slayer, entity);  // E3.1 bounties
+                    }
                     Bellwake.death(entity);
                     return EventResult.pass();
                 });
         InteractionEvent.RIGHT_CLICK_BLOCK.register(
                 (p, hand, pos, face) ->
-                        p instanceof ServerPlayer mage && Bellwake.interact(mage, hand, pos)
+                        p instanceof ServerPlayer mage && (Bellwake.interact(mage, hand, pos)
+                                || (hand == net.minecraft.world.InteractionHand.MAIN_HAND
+                                        && com.arcaneguilds.world.edolas.hall.GuildHall.useHearth(mage, pos)))
                                 ? EventResult.interruptTrue()
                                 : EventResult.pass());
         BlockEvent.BREAK.register(
                 (world, pos, state, p, xp) ->
-                        !p.isCreative() && (Bellwake.inTown(world, pos) || PracticeArena.inArena(world, pos))
+                        !p.isCreative() && (Bellwake.inTown(world, pos) || PracticeArena.inArena(world, pos)
+                                || com.arcaneguilds.world.edolas.hall.GuildHall.protects(world, pos))
                                 ? EventResult.interruptFalse()
                                 : EventResult.pass());
         BlockEvent.PLACE.register(
                 (world, pos, state, entity) ->
                         entity instanceof ServerPlayer p
                                         && !p.isCreative()
-                                        && (Bellwake.inTown(world, pos) || PracticeArena.inArena(world, pos))
+                                        && (Bellwake.inTown(world, pos) || PracticeArena.inArena(world, pos)
+                                                || com.arcaneguilds.world.edolas.hall.GuildHall.protects(world, pos))
                                 ? EventResult.interruptFalse()
                                 : EventResult.pass());
         ExplosionEvent.DETONATE.register(

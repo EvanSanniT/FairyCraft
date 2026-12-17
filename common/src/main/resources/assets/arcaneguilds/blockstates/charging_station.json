@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "arcaneguilds:block/charging_station"
+    }
+  }
+}

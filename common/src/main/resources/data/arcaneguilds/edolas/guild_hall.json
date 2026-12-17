@@ -1,0 +1,27 @@
+{
+  "_comment": "Positions are inside the template (x, y, z from its corner). Update these with the template.",
+  "template": "arcaneguilds:edolas/guild_hall",
+  "ground_level": 4,
+  "spawn": [
+    16,
+    4,
+    20
+  ],
+  "hearth": [
+    16,
+    4,
+    23
+  ],
+  "ring": {
+    "min": [
+      25,
+      4,
+      15
+    ],
+    "max": [
+      26,
+      8,
+      18
+    ]
+  }
+}

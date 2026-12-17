@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "kind=guild_tap": {
+      "model": "minecraft:block/barrel"
+    },
+    "kind=royal_fountain": {
+      "model": "minecraft:block/cauldron"
+    },
+    "kind=royal_throne": {
+      "model": "minecraft:block/gold_block"
+    },
+    "kind=palace_archive": {
+      "model": "minecraft:block/bookshelf"
+    },
+    "kind=tower_lookout": {
+      "model": "minecraft:block/cartography_table"
+    },
+    "kind=exceed_oven": {
+      "model": "minecraft:block/smoker"
+    },
+    "kind=mining_winch": {
+      "model": "minecraft:block/grindstone"
+    },
+    "kind=farm_stall": {
+      "model": "minecraft:block/composter"
+    }
+  }
+}
