@@ -1,0 +1,297 @@
+# FairyCraft commands
+
+Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Celestial Spirit World and Tartaros). The GameTest `CommandListTests.fullCommandListIsComplete` reads the live command tree and fails if any server command path is missing here, so this list stays complete.
+
+- **Players:** commands in a "players" table need no permission.
+- **Staff:** everything else needs operator level 2 (`/op <name>`); the console and command blocks can run them too. The server no longer uses LuckPerms, so the `arcaneguilds.command.*` permission nodes are not needed.
+- `<player>` is a player name or selector, `[x]` is optional.
+
+## Setting up a server (once)
+
+1. `./backup.sh`, then put the new jar in `mods/`. Every player needs the same version.
+2. **Spirit World:** nothing to do. Its builds place themselves on the first visit, and it starts open. To look first: `/spiritworld send <you>`.
+3. **Tartaros:** `/tartaros send <you>` places the shared Cube. At a quiet time, `/tartaros runs prepare` places the 8 party copies (about 0.8 s each, a short stall). It starts open; players need mage level 40.
+4. **Edolas**, in this order:
+   1. In Edolas: `/edolas arrival set`.
+   2. In the Overworld: `/edolas gate set`, `/edolas wanderer`, and `/edolas rift 1`, `2`, `3` where each stray rift should be.
+   3. In Edolas: `/edolas sky build`, `/edolas hall start`, `/edolas parkour build` then `/edolas parkour board`, `/edolas raid anchor` (in the palace hangar), `/edolas faction city <from> <to>`, `/edolas faction extalia <radius>`, `/edolas reserves sign`.
+   4. In the Overworld: `/edolas finale village`.
+   5. The launch event: `/edolas rift region <from> <to>` round the guild building, `/edolas rift rehearse`, then `/edolas rift schedule <minutes>`.
+
+## Players
+
+| Command | What it does |
+|---|---|
+| `/ledger` | Opens the Ledger: choose your magic. |
+| `/ledger claim` | Takes your bound focus set. |
+| `/ledger leave` | Leaves the practice arena. |
+| `/guild create <name>` | Founds a guild. |
+| `/guild invite <player>` | Invites a player (leader). |
+| `/guild join <name>` | Joins a guild that invited you. |
+| `/guild leave` | Leaves your guild. |
+| `/guild kick <player>` | Removes a member (leader). |
+| `/guild disband` | Disbands your guild (leader). |
+| `/guild color <color>` | Sets your guild's colour (leader). |
+| `/guild info` | Your guild's details. |
+| `/guild info <name>` | Another guild's details. |
+| `/guild list` | All guilds. |
+| `/guild request <index>` | Turns in one of today's three guild requests (0, 1 or 2). |
+| `/guild defend` | Joins the defense request nearby. |
+| `/port` | Goes to your guild's Bellwake port. |
+| `/port board` | Shows the contract board. |
+| `/port join` | Joins your guild's contract crew. |
+| `/port home` | Goes back from Bellwake. |
+| `/port deliver` | Delivers the crew's report at the lectern. |
+| `/port cancel` | Clears the contract (captain or leader). |
+| `/port status` | The current objective. |
+| `/port escort` | Takes the escort contract (12 Jewel). |
+| `/port retrieval` | Takes the mansion retrieval contract (16 Jewel). |
+| `/port warden` | Takes the island boss contract (24 Jewel). |
+| `/port vote beacon` | Votes for the beacon hall upgrade (after the Warden contract). |
+| `/port vote library` | Votes for the library hall upgrade. |
+| `/spiritworld` | The Spirit World's status and your training time this week. |
+| `/spiritworld enter` | Opens the gate (Celestial Spirit mages with a gold key; stand still 5 s; up to 4 others in the circle come too). |
+| `/spiritworld leave` | Goes home. |
+| `/spiritworld marks` | Your Zodiac marks. |
+| `/spiritworld trial abandon` | Gives up your current Zodiac trial. |
+| `/tartaros` | Tartaros's status. |
+| `/tartaros enter` | Enters the shared Cube (mage level 40). |
+| `/tartaros leave` | Goes back to where you came from. |
+| `/tartaros run` | Claims a private copy of the Cube for your party; players within 8 blocks get an invitation. |
+| `/tartaros run invite <player>` | Invites someone else to your run. |
+| `/tartaros run join` | Goes back into your run (after dying, say). |
+| `/tartaros run join <leader>` | Accepts an invitation. |
+| `/tartaros seals` | Your gate seals. |
+
+Client settings (only on your own screen):
+
+| Command | What it does |
+|---|---|
+| `/fc effects full`, `/fc effects balanced`, `/fc effects minimal` | How many magic particles you see. |
+| `/fc shake on`, `/fc shake off` | Screen shake on hits. |
+| `/fc callouts on`, `/fc callouts off` | Spell name callouts. |
+| `/fc damagenumbers on`, `/fc damagenumbers off` | Floating damage numbers. |
+
+Edolas player commands are in the Edolas section below.
+
+## Staff: Spirit World
+
+| Command | What it does |
+|---|---|
+| `/spiritworld send <player>` | Sends a player in (staff skip the key ritual). |
+| `/spiritworld open` | Opens the Spirit World (the default). |
+| `/spiritworld close` | Closes it to players. |
+| `/spiritworld rebuild` | Re-places the plaza, hall, isles and garden, and puts the Celestial Gate block back. |
+| `/spiritworld isle <sign>` | Takes you to a Zodiac Isle (aries, taurus, …). |
+| `/spiritworld isle <sign> <player>` | Sends a player to a Zodiac Isle. |
+| `/spiritworld marks <player>` | A player's Zodiac marks. |
+| `/spiritworld hosts lineup <first> <count>` | Lines up Spirit hosts in front of you for a look. |
+| `/spiritworld hosts lineup <first> <count> <distance>` | The same, with the spacing in blocks. |
+| `/spiritworld hosts clear` | Removes the lineup. |
+
+## Staff: Tartaros
+
+The boss commands act on the copy of the Cube you stand in.
+
+| Command | What it does |
+|---|---|
+| `/tartaros send <player>` | Sends a player into the shared Cube. |
+| `/tartaros open` | Opens Tartaros (the default). |
+| `/tartaros close` | Closes it to players. |
+| `/tartaros rebuild` | Re-places the Cube; party copies refresh on their next run. |
+| `/tartaros runs` | Lists the party runs. |
+| `/tartaros runs prepare` | Places all 8 party copies now. |
+| `/tartaros run end <run>` | Ends a party's run. |
+| `/tartaros seals <player>` | A player's seals. |
+| `/tartaros boss <gate>` | Raises the keeper of gate 1 to 9. |
+| `/tartaros boss <gate> curse <n>` | Makes it mark Curse n now. |
+| `/tartaros boss king` | Raises the Underworld King on the Crown. |
+| `/tartaros boss king curse <n>` | Makes the King mark Curse n now. |
+| `/tartaros boss king alegria` | The King casts Alegria now. |
+| `/tartaros boss king memento` | The King casts Memento Mori now. |
+| `/tartaros boss reset` | Clears every gate fight. |
+| `/tartaros boss clear <player>` | Wipes a player's seals. |
+| `/tartaros clouds` | Lists the Barrier Particle clouds. |
+| `/tartaros clouds restore` | Brings every cleared cloud back. |
+
+## Edolas
+
+### Edolas: for players
+
+| Command | What it does |
+|---|---|
+| `/warp` | Lists the warps and says whether each is ready, or why not. |
+| `/warp edolas` | Goes to Edolas after a 5-second warm-up. Moving or being hurt cancels it. Needs the Anima Gate unlocked (the gate questline and mage level 20). Blocked for 15 s after a fight; shares the 60 s cooldown with `/spawn`. Staff skip the unlock. |
+| `/warp earthland` | The same as `/spawn`, from Edolas. |
+| `/spawn` | From Edolas, back to the Overworld spawn after a 5-second warm-up. Blocked for 15 s after a fight, 60 s cooldown. |
+| `/journey` | Shows the first-visit journey: every step and what to do next. |
+| `/journey skip` | Skips the current step, if it is optional. |
+| `/journey hide` | Hides or shows the journey panel on the screen. |
+| `/parkour quit` | Leaves the Capital Parkour run you are on. |
+| `/parkour top` | The parkour leaderboard: this week's best times. |
+| `/rep` | Your reputation with each Edolas faction. |
+| `/wanted` | Your Wanted level with the Royal Army. |
+| `/counterpart help` | Agrees to help your Edolas double, once you have found them. |
+| `/counterpart fight` | Challenges your Edolas double instead. |
+
+### Edolas staff: setting up Edolas
+
+| Command | What it does |
+|---|---|
+| `/edolas arrival` | Shows where players arrive in Edolas. |
+| `/edolas arrival set` | Makes where you stand (in Edolas) the arrival point. |
+| `/edolas gate` | Shows the Anima Gate's state. |
+| `/edolas gate set` | Builds the Anima Gate ring where you stand, in the Overworld. |
+| `/edolas gate clear` | Turns the gate off (its blocks stay). |
+| `/edolas gate level <level>` | The mage level the gate needs (default 20). |
+| `/edolas gate unlock <player>` | Completes the gate questline for a player. |
+| `/edolas warp` | Says whether `/warp edolas` is open. |
+| `/edolas warp open` | Opens `/warp edolas` (the default). |
+| `/edolas warp close` | Closes `/warp edolas` for players. The gate still works. |
+| `/edolas wanderer` | Places the Masked Wanderer (the gate questline giver) where you stand. |
+| `/edolas rift <number>` | Places stray rift 1, 2 or 3 of the gate questline where you stand. |
+| `/edolas rift clear` | Removes the stray rifts. |
+| `/edolas sky build` | Raises the sky islands: Extalia, the lacrima crystal, the exile farm, and the Royal airship's route. |
+| `/edolas sky build here` | The same, centred on where you stand. |
+| `/edolas sky status` | Where the sky islands are, or how far building has got. |
+| `/edolas sky quest` | Shows your stage in the exiles' questline. |
+| `/edolas sky quest <stage>` | Sets your stage in the exiles' questline. |
+| `/edolas sky airship launch` | Sends the Royal airship on its route. |
+| `/edolas sky airship land` | Brings the airship down. |
+| `/edolas sky airship status` | Where the airship is. |
+| `/edolas hall` | Shows the moving guild hall's state. |
+| `/edolas hall start` | Places the Edolas guild hall in the Hollow Woods and starts it moving every few hours. |
+| `/edolas hall stop` | Stops it moving. |
+| `/edolas hall move` | Moves it to its next site now. |
+| `/edolas hall reset` | Starts the move timer again. |
+| `/edolas hall remove` | Removes the hall. |
+| `/edolas hall reload` | Reloads `guild_hall.json`. |
+| `/edolas hall interval <minutes>` | Time between moves. |
+| `/edolas hall site <n> here` | Makes where you stand hall site n. |
+| `/edolas hall sigil` | Gives you a Guild Sigil. |
+| `/edolas parkour build` | Builds the 8-stage Capital Parkour where you stand. |
+| `/edolas parkour board` | Places the leaderboard where you stand. |
+| `/edolas parkour stages <n>` | How many checkpoints a run needs. |
+| `/edolas parkour top` | The leaderboard. |
+| `/edolas parkour reset week` | Clears this week's times. |
+| `/edolas parkour reset all` | Clears every time. |
+| `/edolas dealer` | Places a Black Market Dealer where you stand. |
+| `/edolas stations` | Lists the building service stations and their refill times. |
+| `/edolas journey landmark <name>` | Marks where you stand as a journey landmark. |
+| `/edolas journey landmark <name> clear` | Removes a journey landmark. |
+| `/edolas journey set <player> <step>` | Puts a player at a journey step. |
+| `/edolas journey reset <player>` | Starts a player's journey again. |
+
+### Edolas staff: factions, Wanted and items
+
+| Command | What it does |
+|---|---|
+| `/edolas faction npc <faction>` | Places a faction contact where you stand. |
+| `/edolas faction city <from> <to>` | Marks the Royal City area (the box includes both corners). |
+| `/edolas faction city clear` | Removes the Royal City area. |
+| `/edolas faction extalia <radius>` | Marks the Extalia area round where you stand. |
+| `/edolas faction extalia clear` | Removes the Extalia area. |
+| `/edolas faction set <player> <faction> <value>` | Sets a player's reputation with a faction. |
+| `/edolas faction show <player>` | Shows a player's reputation. |
+| `/edolas faction reload` | Reloads the faction settings. |
+| `/edolas wanted set <player> <stars>` | Sets a player's Wanted stars. |
+| `/edolas wanted show <player>` | Shows a player's Wanted level. |
+| `/edolas wanted patrol <player>` | Sends a Royal patrol after a player. |
+| `/edolas wanted log` | Recent confiscations and arrests. |
+| `/edolas legendary give <player> <item>` | Gives a legendary or illegal Edolas item. |
+| `/edolas legendary show <player>` | Shows which legendaries a player holds. |
+| `/edolas legendary reset <player>` | Clears a player's legendary record. |
+| `/edolas mobs spawn` | Spawns one of each Edolas mob round you, for a look. |
+| `/edolas mobs mined` | How much ore has been mined round here (mined-out land draws Lacrima Mites). |
+| `/edolas mobs clearmined` | Forgets all mined-out land. |
+| `/edolas counterpart wake` | Wakes your Edolas double now. |
+| `/edolas counterpart where` | Where your double is. |
+| `/edolas counterpart reset` | Resets your double's quest. |
+
+### Edolas staff: the Magic Reserves
+
+| Command | What it does |
+|---|---|
+| `/edolas reserves` | The Magic Reserves now. |
+| `/edolas reserves set <percent>` | Sets the reserves. |
+| `/edolas reserves reload` | Reloads the drain and refill rates. |
+| `/edolas reserves sign` | Places a sign that shows the reserves (updates every 10 s). |
+
+### Edolas staff: bosses and the raid
+
+| Command | What it does |
+|---|---|
+| `/edolas boss status` | Each boss: where it waits and when it can wake again. |
+| `/edolas boss summon <boss>` | Summons a boss where you stand. |
+| `/edolas boss anchor <boss>` | Makes where you stand a boss's home. |
+| `/edolas boss anchor <boss> clear` | Removes a boss's home. |
+| `/edolas boss hunt <player>` | Sends the Fairy Hunter after a player. |
+| `/edolas boss ready <boss>` | Lets a boss wake again now. |
+| `/edolas raid status` | The Dorma Anim raid's state and lockouts. |
+| `/edolas raid anchor` | Makes where you stand the raid arena (the palace hangar). |
+| `/edolas raid anchor clear` | Removes the raid arena. |
+| `/edolas raid start` | Starts the raid, if enough players are there. |
+| `/edolas raid start force` | Starts it whatever the numbers. |
+| `/edolas raid stop` | Ends the raid. |
+
+### Edolas staff: events
+
+**The Anima Rift.** This is the launch event that takes everyone in the guild building to Edolas.
+
+| Command | What it does |
+|---|---|
+| `/edolas rift region <from> <to>` | Marks the guild building (the box includes both corners). |
+| `/edolas rift schedule` | Opens the rift in 10 minutes, with warnings. |
+| `/edolas rift schedule <minutes>` | Opens it in that many minutes. |
+| `/edolas rift rehearse` | A rehearsal in 10 minutes: everything happens, but no rewards are given. |
+| `/edolas rift rehearse <minutes>` | A rehearsal in that many minutes. |
+| `/edolas rift now` | Opens the rift at once. |
+| `/edolas rift cancel` | Calls it off. |
+| `/edolas rift status` | The region, the time left, and who is inside. |
+
+**The finale (Reverse Anima).** It changes the world for good. Run `./backup.sh` first and read `server/README.md`.
+
+| Command | What it does |
+|---|---|
+| `/edolas finale status` | Whether it has been warned, is ready, or is done, and how far a run has got. |
+| `/edolas finale village` | Makes where you stand (Overworld) the Exceed Village site. |
+| `/edolas finale village clear` | Removes the village site. |
+| `/edolas finale schedule <hours>` | Sets a date instead of waiting for the reserves. |
+| `/edolas finale unschedule` | Hands the timing back to the reserves. |
+| `/edolas finale dryrun` | Lists what would change. It changes nothing. |
+| `/edolas finale run` | Asks to run it. |
+| `/edolas finale run confirm` | Runs it (within 60 s of `run`). |
+| `/edolas finale settle` | Moves the Exceed to the village afterwards, if no site was set before. |
+
+## Staff: magic and progress (`/fc`)
+
+| Command | What it does |
+|---|---|
+| `/ledger recover <player>` | Reissues a player's bound focus set. |
+| `/ledger reset <player>` | Resets a player's magic binding. |
+| `/fc rank get <player>` | A player's level, rank and XP. |
+| `/fc rank set <player> <level>` | Sets a player's level. |
+| `/fc xp add <player> <amount>` | Gives XP. |
+| `/fc prestige set <player> <prestige>` | Sets prestige. |
+| `/fc magic set <player> <school>` | Switches a player's magic, keeping level and records. |
+| `/fc move grant <player> <move>` | Teaches a move. |
+| `/fc move revoke <player> <move>` | Takes a move away. |
+| `/fc scroll give <player> <move>` | Gives a move scroll. |
+| `/fc arsenal give <player> <entry>` | Adds an item to a player's Arsenal. |
+| `/fc arsenal remove <player> <entry>` | Removes an item from a player's Arsenal. |
+| `/fc mastery add <player> <uses> <move>` | Adds mastery uses to a move. |
+| `/fc powerup unlock <player> <id>` | Unlocks a power-up. |
+| `/fc stats get <player>` | A player's stat points. |
+| `/fc stats set <player> <stat> <points>` | Sets a stat. |
+| `/fc stats auto <player>` | Undoes `stats set`: stats grow from level again. |
+| `/fc loadout bypass` | Lets you change your loadout anywhere (toggle). |
+| `/fc lost offer <player> <magic> <gen>` | Offers a player a Lost Magic. |
+| `/fc lost undo <player>` | Undoes a Lost Magic switch. |
+| `/fc lost clear <player>` | Clears a pending Lost Magic offer. |
+| `/fc lost tartaros <player>` | Sets the "reached Tartaros" story flag (opens the Ice Devil Slayer's mirror duel). |
+| `/fc teacher spawn <source>` | Spawns a Lost Magic teacher where you stand. |
+| `/fc teacher where` | Where the teachers are. |
+| `/fc teacher rumour` | Today's teacher rumour. |
+| `/fc devmode` | Dev mode on or off for you. |
+| `/fc balance report` | The balance report. |
+| `/fc balance calibrate` | Re-runs balance calibration. |
