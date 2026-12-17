@@ -124,6 +124,55 @@ final class DemonFx {
         }
     }
 
+    // ---- T1.6, the finale ----
+
+    private static final Materials.Material FLESH = new Materials.Material("plutogrim_flesh", Materials.Tile.DEMON,
+            0x6A1626, 0x24040B, 0xC23A3A, 1f, .03f);
+    private static final Materials.Material VOID = new Materials.Material("memento_void", Materials.Tile.DEMON,
+            0x16070C, 0x050103, 0xFF3A2A, 1f, .02f);
+
+    /**
+     * What the Underworld King adds in the finale, in blocks round its feet: while it gathers Memento Mori a black
+     * sphere swells over its head in a red corona; once Alegria has woken the Cube, slow red veins pulse across the
+     * Crown round it.
+     */
+    static void finale(FxCanvas c, Vec3 feet, double age, boolean charging, boolean awake) {
+        frame(feet, 0, 1);
+        if (awake)
+            for (int k = 0; k < 3; k++) {
+                double r = 5 + k * 5.5 + Math.sin(age * .05 + k) * .6;
+                FR.at(0, .08, 0, A);
+                Impacts.ring(A[0], A[1], A[2], r, .18, 0x8E1424, .35f + .15f * (float) Math.sin(age * .12 + k * 2), c.glow());
+            }
+        if (charging) {
+            double grow = .5 + (age * .05 % 1) * .2;
+            FR.at(0, 11, 0, A);
+            POSE.origin(A[0], A[1], A[2]).aim(0, 0, 1).scale(2.2 + grow);
+            MeshFx.body(ORB, POSE, VOID, c.light(), c.solid());
+            POSE.origin(A[0], A[1], A[2]).aim(0, 0, 1).scale(2.9 + grow + .2 * Math.sin(age * .7));
+            MeshFx.glow(ORB, POSE, Materials.argb(.1f, 0xFF2A1A), c.glow());
+            Impacts.ring(A[0], A[1], A[2], 3.1 + grow, .25, 0xFF4A2A, .8f, c.glow());
+            for (int k = 0; k < 10; k++) {                                     // embers drawn in toward it
+                double t = (age * .03 + k * .1) % 1.0, a = k * 2.4 + age * .01, r = 9 * (1 - t) + 3;
+                FR.at(Math.cos(a) * r, 11 - (1 - t) * 7, Math.sin(a) * r, A);
+                POSE.origin(A[0], A[1], A[2]).aim(0, 0, 1).scale(.18 + .1 * t);
+                MeshFx.glow(ORB, POSE, Materials.argb(.9f, 0xFF6A3A), c.glow());
+            }
+        }
+    }
+
+    /** Alegria's walls round a trapped player (feet relative to the camera): four ridges of flesh risen chest-high from the floor. */
+    static void walls(FxCanvas c, Vec3 feet, double age) {
+        double rise = Math.min(1, .55 + .1 * Math.sin(age * .2)) ;
+        for (int k = 0; k < 4; k++) {
+            double a = k * Math.PI / 2 + .3, dx = Math.cos(a), dz = Math.sin(a);
+            double breathe = 1 + .04 * Math.sin(age * .15 + k);
+            POSE.origin(feet.x + dx * .85, feet.y - .05, feet.z + dz * .85).aim(-dx, 0, -dz).scale(breathe, 1.2 * rise + .35, 1);
+            MeshFx.body(Primitives.wall(1.8, 1, .45, 4, 31 + k), POSE, FLESH, c.light(), c.solid());
+        }
+        Impacts.ring(feet.x, feet.y + .06, feet.z, 1.15 + .05 * Math.sin(age * .3), .12, 0xD2152B, .7f, c.glow());
+    }
+
     // ---- helpers ----
 
     /** A jagged arc of light between two points, re-forking every few ticks. */

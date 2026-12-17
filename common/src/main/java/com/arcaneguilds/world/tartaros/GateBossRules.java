@@ -82,7 +82,9 @@ public final class GateBossRules {
     // ---- attacks ----
 
     /** The shapes a Curse can take on the ground. */
-    public enum Shape { CIRCLE, RING, LINE, SECTORS }
+    /** The shapes a Curse can take on the ground. HAVENS is the reverse of the rest: its marks are the only safe
+     *  ground, and everything else on the arena is hit (Memento Mori). */
+    public enum Shape { CIRCLE, RING, LINE, SECTORS, HAVENS }
 
     /**
      * One Curse: its description, shape, warning ticks, share of the target's maximum health, and size: radius for a
@@ -136,12 +138,83 @@ public final class GateBossRules {
     }
 
     public static int windup(Curse c, boolean enraged) {
+        if (finale(c)) return c.windup();                 // the finale's warnings never shorten: they are the test
         return (int) Math.round(c.windup() * (enraged ? ENRAGED_WINDUP : 1));
     }
 
     /** Damage of a Curse to a target with this maximum health. Never below 2 (a heart). */
     public static float damage(Curse c, double targetMaxHealth) {
         return (float) Math.max(2, c.share() * targetMaxHealth);
+    }
+
+    // ---- T1.6, the finale on the Crown ----
+    //
+    // The King fights in three phases by health. Below ALEGRIA_AT the Cube wakes as a living thing (Alegria): marked
+    // players who fail to step out are swallowed by walls of flesh that rise round them, held there and drained until
+    // an ally pulls them out (crouching beside them) or the walls let go. Below MEMENTO_AT it adds Memento Mori: a
+    // long warning, then everything on the Crown is unmade except a few circles of light. Each phase opens with its
+    // curse at once; after that one of them replaces every SPECIAL_EVERY-th Curse. (The Spirit King's pact, S1.6, will
+    // free trapped players: GateDemon.free is its hook.)
+
+    public static final double ALEGRIA_AT = 2 / 3.0, MEMENTO_AT = 1 / 3.0;
+    /** Alegria: a circle under each chosen player; whoever is still in it when it lands is trapped. */
+    public static final Curse ALEGRIA = new Curse("Alegria", Shape.CIRCLE, 40, .1, 2.4, 0, 0);
+    /** Memento Mori: {@code count} havens of radius {@code a}; the rest of the Crown takes {@code share}. */
+    public static final Curse MEMENTO_MORI = new Curse("Memento Mori", Shape.HAVENS, 90, .7, 3.2, 0, 3);
+    public static final int SPECIAL_EVERY = 4;
+    /** How long the walls hold someone; how long an ally must crouch beside them to pull them free; ticks between drains. */
+    public static final int TRAP_TICKS = 200, FREE_TICKS = 40, DRAIN_EVERY = 20;
+    /** Share of maximum health each drain takes; how near an ally must crouch. */
+    public static final double DRAIN_SHARE = .04, FREE_REACH = 2.5;
+    /** Havens stand between these distances from the Crown's centre. */
+    public static final double HAVEN_NEAR = 8, HAVEN_FAR = 15;
+
+    public static boolean finale(Curse c) {
+        return c == ALEGRIA || c == MEMENTO_MORI;
+    }
+
+    /** 0 the opening, 1 after Alegria wakes, 2 after Memento Mori joins. */
+    public static int phase(double health, double max) {
+        return health <= max * MEMENTO_AT ? 2 : health <= max * ALEGRIA_AT ? 1 : 0;
+    }
+
+    /**
+     * The finale Curse the King casts next instead of its usual one, or null. {@code opened} is the highest phase
+     * already announced; {@code since} is how many Curses it has cast since its last finale Curse; {@code specials}
+     * how many finale Curses so far (they alternate once both are open).
+     */
+    public static Curse special(int phase, int opened, int since, int specials) {
+        if (phase > opened) return phase == 2 ? MEMENTO_MORI : ALEGRIA;
+        if (phase == 0 || since < SPECIAL_EVERY - 1) return null;
+        return phase == 2 && specials % 2 == 1 ? MEMENTO_MORI : ALEGRIA;
+    }
+
+    /** How many players Alegria reaches for: everyone alone, otherwise half (rounded down) so someone stays free. */
+    public static int trapCount(int players) {
+        return players <= 1 ? 1 : players / 2;
+    }
+
+    /** How many havens Memento Mori leaves: three, and one more for every four players past the fourth. */
+    public static int havens(int players) {
+        return MEMENTO_MORI.count() + Math.max(0, players - 1) / 4;
+    }
+
+    /** Haven centres as {x, z} offsets from the Crown's centre: spread evenly round it at varied distance. */
+    public static double[][] havenSpots(long seed, int count) {
+        var rng = new java.util.SplittableRandom(seed);
+        double turn = rng.nextDouble() * Math.PI * 2;
+        double[][] out = new double[count][];
+        for (int i = 0; i < count; i++) {
+            double a = turn + i * Math.PI * 2 / count + (rng.nextDouble() - .5) * .5;
+            double r = HAVEN_NEAR + rng.nextDouble() * (HAVEN_FAR - HAVEN_NEAR);
+            out[i] = new double[]{Math.cos(a) * r, Math.sin(a) * r};
+        }
+        return out;
+    }
+
+    /** Damage of one drain while trapped. Never below 1 (half a heart). */
+    public static float drain(double targetMaxHealth) {
+        return (float) Math.max(1, DRAIN_SHARE * targetMaxHealth);
     }
 
     // ---- geometry (all in the horizontal plane, relative to the mark's centre) ----

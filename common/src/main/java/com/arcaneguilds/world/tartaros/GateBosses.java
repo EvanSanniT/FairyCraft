@@ -201,7 +201,7 @@ public final class GateBosses {
         }
     }
 
-    private static void title(ServerPlayer p, String title, String sub) {
+    static void title(ServerPlayer p, String title, String sub) {
         p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 50, 20));
         p.connection.send(new ClientboundSetTitleTextPacket(Component.literal(title).withStyle(s -> s.withColor(0xD2452B))));
         p.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(sub)));
@@ -257,7 +257,8 @@ public final class GateBosses {
     }
 
     /** Staff: in the copy you stand in, {@code /tartaros boss <gate 1-9>} or {@code boss king} raises one now in its arena,
-     *  {@code boss <gate> curse <n>} makes it mark a Curse at once; {@code boss reset} clears every fight. */
+     *  {@code boss <gate> curse <n>} makes it mark a Curse at once, {@code boss king alegria|memento} casts a finale
+     *  Curse at once; {@code boss reset} clears every fight. */
     private static int raise(CommandSourceStack src, int k) {
         ServerLevel level = src.getServer().getLevel(Tartaros.LEVEL);
         int copy = CubeRunRules.instanceAt(src.getPosition().x);
@@ -278,6 +279,14 @@ public final class GateBosses {
         return 1;
     }
 
+    private static int finaleNow(CommandSourceStack src, boolean memento) {
+        var d = active(CubeRunRules.instanceAt(src.getPosition().x), GateBossRules.KING);
+        if (d == null) return 0;
+        int t = d.castFinaleNow(memento);
+        src.sendSuccess(() -> Component.literal("The Underworld King casts " + d.casting().name() + " (" + t + " ticks)."), true);
+        return 1;
+    }
+
     public static LiteralArgumentBuilder<CommandSourceStack> bossCommand() {
         return Commands.literal("boss").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("reset").executes(c -> {
@@ -293,6 +302,8 @@ public final class GateBosses {
                 .then(Commands.literal("king")
                         .then(Commands.literal("curse").then(Commands.argument("n", IntegerArgumentType.integer(1, 4)).executes(c ->
                                 curseNow(c.getSource(), GateBossRules.KING, IntegerArgumentType.getInteger(c, "n")))))
+                        .then(Commands.literal("alegria").executes(c -> finaleNow(c.getSource(), false)))
+                        .then(Commands.literal("memento").executes(c -> finaleNow(c.getSource(), true)))
                         .executes(c -> raise(c.getSource(), GateBossRules.KING)))
                 .then(Commands.literal("clear").then(Commands.argument("player", EntityArgument.player()).executes(c -> {
                     var p = EntityArgument.getPlayer(c, "player");

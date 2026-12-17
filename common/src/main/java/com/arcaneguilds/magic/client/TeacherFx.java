@@ -133,6 +133,13 @@ public final class TeacherFx {
                 FEET = at.subtract(camera);
                 YAW = Mth.rotLerp(partial, d.yBodyRotO, d.yBodyRot);
                 DemonFx.draw(canvas, FEET, YAW, now + d.getId() * 11, d.kind(), d.marking(), d.enragedPose(), d.hurtTime > 0);
+                if (d.kind() == com.arcaneguilds.world.tartaros.GateBossRules.KING) {
+                    DemonFx.finale(canvas, FEET, now, d.chargingMemento(), d.plutogrim());
+                    for (int id : d.trappedIds()) {
+                        var held = level.getEntity(id);
+                        if (held != null) DemonFx.walls(canvas, held.getPosition(partial).subtract(camera), now + id * 7);
+                    }
+                }
                 continue;
             }
             if (!(e instanceof LostTeacher t) || t.isInvisible()) continue;

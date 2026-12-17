@@ -120,4 +120,67 @@ class GateBossRulesTest {
         assertTrue(line.indexOf("Frost Demon") > line.indexOf("Many-Armed Demon") && line.endsWith("□ Underworld King"),
                 "seals listed in gate order, the King last: " + line);
     }
+
+    // ---- T1.6, the finale ----
+
+    @Test
+    void theFinaleOpensByPhase() {
+        assertEquals(0, GateBossRules.phase(100, 100));
+        assertEquals(1, GateBossRules.phase(60, 100));
+        assertEquals(2, GateBossRules.phase(30, 100));
+        assertNull(GateBossRules.special(0, 0, 9, 0), "nothing special before two thirds");
+        assertSame(GateBossRules.ALEGRIA, GateBossRules.special(1, 0, 0, 0), "Alegria opens phase one at once");
+        assertSame(GateBossRules.MEMENTO_MORI, GateBossRules.special(2, 1, 0, 1), "Memento Mori opens phase two at once");
+        assertSame(GateBossRules.MEMENTO_MORI, GateBossRules.special(2, 0, 0, 0), "a burst straight past both opens the last");
+        assertNull(GateBossRules.special(1, 1, 1, 1), "then it waits a few Curses");
+        assertSame(GateBossRules.ALEGRIA, GateBossRules.special(1, 1, GateBossRules.SPECIAL_EVERY - 1, 1));
+        assertSame(GateBossRules.ALEGRIA, GateBossRules.special(2, 2, 9, 2), "both open: they alternate");
+        assertSame(GateBossRules.MEMENTO_MORI, GateBossRules.special(2, 2, 9, 3));
+    }
+
+    @Test
+    void theFinaleWarningsNeverShorten() {
+        assertEquals(GateBossRules.MEMENTO_MORI.windup(), GateBossRules.windup(GateBossRules.MEMENTO_MORI, true));
+        assertEquals(GateBossRules.ALEGRIA.windup(), GateBossRules.windup(GateBossRules.ALEGRIA, true));
+        assertTrue(GateBossRules.MEMENTO_MORI.windup() >= 80, "time to cross the Crown");
+        assertTrue(GateBossRules.finale(GateBossRules.ALEGRIA));
+        assertFalse(GateBossRules.finale(GateBossRules.curses(GateBossRules.KING).get(0)));
+    }
+
+    @Test
+    void alegriaLeavesSomeoneFree() {
+        assertEquals(1, GateBossRules.trapCount(1));
+        assertEquals(1, GateBossRules.trapCount(2));
+        assertEquals(1, GateBossRules.trapCount(3));
+        assertEquals(4, GateBossRules.trapCount(8));
+        for (int n = 2; n < 20; n++) assertTrue(GateBossRules.trapCount(n) < n);
+        assertTrue(GateBossRules.FREE_TICKS < GateBossRules.TRAP_TICKS, "a friend is quicker than waiting");
+        assertEquals(1f, GateBossRules.drain(10));
+        assertEquals(1.6f, GateBossRules.drain(40), 1e-6);
+        float held = GateBossRules.drain(20) * (GateBossRules.TRAP_TICKS / GateBossRules.DRAIN_EVERY);
+        assertTrue(held < 20, "the walls alone don't kill a full-health player: " + held);
+    }
+
+    @Test
+    void mementoMoriLeavesReachableLight() {
+        assertEquals(3, GateBossRules.havens(1));
+        assertEquals(3, GateBossRules.havens(4));
+        assertEquals(4, GateBossRules.havens(5));
+        for (long seed = 0; seed < 50; seed++) {
+            double[][] h = GateBossRules.havenSpots(seed, 3);
+            for (double[] p : h) {
+                double r = Math.hypot(p[0], p[1]);
+                assertTrue(r >= GateBossRules.HAVEN_NEAR - 1e-9 && r <= GateBossRules.HAVEN_FAR + 1e-9, "on the Crown: " + r);
+            }
+            // anywhere on the Crown, some haven is near enough to sprint to (5.6 blocks a second) within the warning
+            double reach = 5.6 * GateBossRules.MEMENTO_MORI.windup() / 20.0 * .9;
+            for (int a = 0; a < 36; a++)
+                for (double r = 0; r <= GateBossRules.CROWN_RADIUS; r += 2) {
+                    double x = Math.cos(a * Math.PI / 18) * r, z = Math.sin(a * Math.PI / 18) * r, best = 1e9;
+                    for (double[] p : h) best = Math.min(best, Math.hypot(x - p[0], z - p[1]) - GateBossRules.MEMENTO_MORI.a());
+                    assertTrue(best <= reach, "a haven within reach of " + x + "," + z + ": " + best);
+                }
+        }
+        assertArrayEquals(GateBossRules.havenSpots(7, 3)[1], GateBossRules.havenSpots(7, 3)[1], "same seed, same havens");
+    }
 }

@@ -1,4 +1,4 @@
-# HANDOFF: Celestial Spirit World S1.1–S1.5, S1.7, S1.8, S1.2b and Tartaros T1.1–T1.4 (nine gates), T1.8 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
+# HANDOFF: Celestial Spirit World S1.1–S1.5, S1.7, S1.8, S1.2b and Tartaros T1.1–T1.4 (nine gates), T1.6 (without the pact), T1.8 (branch `terra/spirit-s1.1-realm`, from `main` at 2ec9862)
 
 - **Goal:** the first step of the Spirit World dimension ([docs/spirit-world/PLAN.md](docs/spirit-world/PLAN.md)), Phase 5 step 5.8. Brad builds it. The Tartaros plan is in [docs/tartaros/PLAN.md](docs/tartaros/PLAN.md).
 - **Last agent:** Claude, 2026-12-16
@@ -123,6 +123,12 @@
   - `world/tartaros/client/DemonModel` animates the shared bones (stride, arm sway, arms raised while marking, head look, breathing) and each keeper's own (tail, wings, cape, shroud, circling skulls, floating grimoire). `DemonRenderer` (registered in `ClientEvents` in place of the NoopRenderer) picks the model and scale per kind and draws the glow texture full-bright (it pulses once enraged).
   - `magic/client/DemonFx` now draws only the free glows (orbs, rings, hail, smoke, the King's burning rings, the Curse sigil), in model units via `DemonRenderer.blocksPerUnit`.
   - Bench rows `tartaros-demon-*` (calm) beside `tartaros-boss-*` (marking a Curse).
+- **T1.6 finale (done, local, without the pact):** the Underworld King's phases (see the Tartaros PLAN row).
+  - `GateBossRules` (pure): `ALEGRIA`, `MEMENTO_MORI` (new shape `HAVENS`: the marks are the only safe ground), `phase`, `special` (which finale Curse is next), `trapCount`, `havens`, `havenSpots`, `drain`. Finale warnings never shorten when enraged.
+  - `GateDemon`: `castFinale` (announces each phase once), traps (held in place, drained every second, freed by a crouching ally, the timer, death or removal), `free(player)` for the S1.6 pact, `castFinaleNow` for staff and tests, `markCentres`. Synced: pose bits 4 (charging Memento Mori) and 8 (the Cube awake), plus `TRAPPED` (entity ids) so the client can draw the walls.
+  - `DemonFx.finale` (the void sphere, the Crown's veins) and `DemonFx.walls` (flesh round each trapped player); `TeacherFx` calls both for the King.
+  - Staff: `/tartaros boss king alegria|memento`. Bench rows `tartaros-finale-memento` and `tartaros-finale-alegria-3p` (a `-3p` row puts the camera in survival, third person, inside the fight).
+  - Tests: `GateBossRulesTest` (+4, including "every spot on the Crown can reach a haven in time"); GameTest `GateBossTests.theFinaleTrapsAndUnmakes`. All 369 GameTests pass.
 - **Tests (2026-12-16):**
   - `./gradlew build`: passes on both loaders, with all JUnit tests (new `SpiritRulesTest`, 4 tests).
   - S1.3: `SpiritRulesTest` (now 6) passes; GameTest `aSpiritDayPaysTrainingOncePerWeek` passes; all 339 GameTests pass.
@@ -130,7 +136,7 @@
   - S1.1: `:neoforge:runGameTestServer`: all 337 passed (new `SpiritWorldTests`, 5 tests: visit and return, non-Celestial refused but staff can send, closed gates, falling players caught, builds protected).
   - Not done yet: a client run to look at it.
 - **Next:**
-  1. S1.6 the King's pact and T1.5 Curse paths (both need the magic side; ask Evan which first). Then T1.6 the finale.
+  1. S1.6 the King's pact and T1.5 Curse paths (both need the magic side; ask Evan which first). The pact then frees players trapped by Alegria through `GateDemon.free`.
 - **Decisions and open questions:** see the two PLAN files. In S1.1 only Celestial Spirit mages and staff can enter, pending the entry decision.
 - **How to run:**
   - JUnit: `./gradlew :common:test`

@@ -213,4 +213,68 @@ public class GateBossTests {
             });
         });
     }
+
+    /** T1.6: Alegria swallows a marked player into the Crown's walls until an ally pulls them out; Memento Mori
+     *  unmakes everything on the Crown but its havens of light. */
+    @GameTest(template = "empty", batch = "gate_bosses_7", timeoutTicks = 600)
+    public static void theFinaleTrapsAndUnmakes(GameTestHelper h) {
+        clear(h);
+        var a = veteran(h, School.SWORD_MAGIC);
+        var b = veteran(h, School.SWORD_MAGIC);
+        var level = a.serverLevel();
+        var crown = GateBosses.centre(a.server, GateBossRules.KING);
+        a.teleportTo(level, crown.getX() + 6.5, crown.getY(), crown.getZ() + .5, 0, 0);
+        b.teleportTo(level, crown.getX() - 5.5, crown.getY(), crown.getZ() + .5, 0, 0);
+        var king = GateBosses.spawn(level, GateBossRules.KING, crown, 2, GateBosses.arena(level, GateBossRules.KING, crown));
+        h.assertTrue(king != null, "the King rises");
+        h.runAfterDelay(SETTLE, () -> {
+            for (var p : new ServerPlayer[]{a, b}) {
+                p.setHealth(p.getMaxHealth());
+                p.invulnerableTime = 0;
+            }
+            int ticks = king.castFinaleNow(false);
+            h.assertTrue(king.casting() == GateBossRules.ALEGRIA, "Alegria is marked");
+            h.assertTrue(king.plutogrim(), "the Cube is awake");
+            boolean inA = king.inMarks(a.getX(), a.getZ()), inB = king.inMarks(b.getX(), b.getZ());
+            h.assertTrue(inA != inB, "with two players it reaches for one, so the other stays free: " + inA + " " + inB);
+            var held = inA ? a : b;
+            var ally = inA ? b : a;
+            h.runAfterDelay(ticks + 3, () -> {
+                h.assertTrue(king.trapped(held.getUUID()), "the marked player is swallowed by the walls");
+                h.assertFalse(king.trapped(ally.getUUID()), "the other is not");
+                double hx = held.getX(), hz = held.getZ();
+                held.teleportTo(hx + 4, held.getY(), hz);
+                h.runAfterDelay(4, () -> {
+                    h.assertTrue(Math.hypot(held.getX() - hx, held.getZ() - hz) < .5, "the walls hold them where they stand");
+                    ally.teleportTo(hx + 1.2, held.getY(), hz);
+                    ally.setShiftKeyDown(true);
+                });
+                h.runAfterDelay(8 + GateBossRules.FREE_TICKS, () -> {
+                    h.assertFalse(king.trapped(held.getUUID()), "a crouching ally pulls them out");
+                    ally.setShiftKeyDown(false);
+                    // Memento Mori: one in the light, one not
+                    for (var p : new ServerPlayer[]{a, b}) {
+                        p.setHealth(p.getMaxHealth());
+                        p.invulnerableTime = 0;
+                    }
+                    int wait = king.castFinaleNow(true);
+                    h.assertTrue(king.casting() == GateBossRules.MEMENTO_MORI && king.chargingMemento(), "Memento Mori gathers");
+                    h.assertTrue(wait >= 80, "with a long warning: " + wait);
+                    var haven = king.markCentres().get(0);
+                    a.teleportTo(haven.x, crown.getY(), haven.z);
+                    b.teleportTo(crown.getX() + 3.5, crown.getY(), crown.getZ() + 3.5);
+                    h.assertFalse(king.inMarks(a.getX(), a.getZ()), "the haven is safe ground");
+                    h.assertTrue(king.inMarks(b.getX(), b.getZ()), "the rest of the Crown is not");
+                    h.runAfterDelay(wait + 3, () -> {
+                        h.assertTrue(a.getHealth() == a.getMaxHealth(), "the light held: " + a.getHealth());
+                        // (Defense still softens it, as it does every Curse)
+                        h.assertTrue(b.getHealth() < b.getMaxHealth() * .8, "outside it, a heavy share of life is gone: "
+                                + b.getHealth() + "/" + b.getMaxHealth());
+                        h.assertTrue(b.isAlive(), "but one Memento Mori alone leaves a full-health player standing");
+                        done(h, a, b);
+                    });
+                });
+            });
+        });
+    }
 }

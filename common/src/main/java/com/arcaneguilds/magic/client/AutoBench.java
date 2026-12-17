@@ -121,6 +121,9 @@ final class AutoBench {
             {"tartaros-demon-plague", "tartaros", "17.5", "122", "-46.3", "180", "14", "tartaros boss 8"},
             {"tartaros-demon-necro", "tartaros", "0.5", "122", "-63.3", "180", "14", "tartaros boss 9"},
             {"tartaros-demon-king", "tartaros", "0.5", "159.5", "-61.5", "180", "6", "tartaros boss king"},
+            // T1.6, the finale: Memento Mori gathering over the havens; a player (the camera, seen from behind) in Alegria's walls
+            {"tartaros-finale-memento", "tartaros", "0.5", "170", "-48.5", "180", "32", "tartaros boss king", "tartaros boss king memento"},
+            {"tartaros-finale-alegria-3p", "tartaros", "3.5", "159", "-62.5", "160", "30", "tartaros boss king ; tartaros boss king alegria"},
     };
     /** The realm shots to take: all, or those whose name contains FAIRYCRAFT_BENCH_ONLY. */
     private static final String[][] REALMS = filterRealms();
@@ -1167,7 +1170,10 @@ final class AutoBench {
                 server(mc, (shot[1].equals("tartaros") ? "tartaros send " : "spiritworld send ") + name);
             server(mc, String.format(Locale.ROOT, "execute in arcaneguilds:%s run tp @a %s %s %s %s %s",
                     shot[1], shot[2], shot[3], shot[4], shot[5], shot[6]));
-            if (shot.length > 7) server(mc, shot[7]);
+            boolean third = shot[0].endsWith("-3p");      // the camera stands in the fight, seen from behind
+            server(mc, third ? "gamemode survival @a" : "gamemode spectator @a");
+            mc.options.setCameraType(third ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.FIRST_PERSON);
+            if (shot.length > 7) for (String cmd : shot[7].split(" ; ")) server(mc, cmd);
             lockedYaw = Float.parseFloat(shot[5]);
             lockedPitch = Float.parseFloat(shot[6]);
             locked = true;
@@ -1185,6 +1191,11 @@ final class AutoBench {
             log("captured realms/" + shot[0] + " in " + mc.level.dimension().location());
         } catch (java.io.IOException e) {
             log("could not save " + shot[0] + ": " + e);
+        }
+        if (shot[0].endsWith("-3p")) {
+            server(mc, "tartaros boss reset");
+            server(mc, "gamemode spectator @a");
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
         }
         realmStep++;
         realmWait = -1;
