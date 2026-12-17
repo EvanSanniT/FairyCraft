@@ -97,6 +97,7 @@ public class BossTests {
     @GameTest(template = "empty", batch = "boss-panther", timeoutTicks = 300)
     public static void pantherSlicesCutAfterTheWarning(GameTestHelper h) {
         var server = h.getLevel().getServer();
+        MagicTrainingTests.clearStrays(h);   // a stray player nearby would become his target
         Difficulty.normal(server);  // on Peaceful, mobs can't hurt players at all
         var e = boss(h, Boss.PANTHER_CAPTAIN, 1);
         h.assertTrue(BossRules.reach(2) > BossRules.reach(0), "his reach grows with the phases");

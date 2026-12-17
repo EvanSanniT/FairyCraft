@@ -27,6 +27,16 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("arcaneguilds")
 @PrefixGameTestTemplate(false)
 public class MagicTrainingTests {
+    /**
+     * Removes the mock players earlier tests left in this test's level. Tests that count or target players nearby
+     * (the raid's head count, a boss's aim) call it first; only for a test that runs alone in its batch.
+     */
+    public static void clearStrays(GameTestHelper helper) {
+        var level = helper.getLevel();
+        for (var p : java.util.List.copyOf(level.players()))
+            if (p.getGameProfile().getName().startsWith("Mage")) level.getServer().getPlayerList().remove(p);
+    }
+
     public static ServerPlayer survivalPlayer(GameTestHelper helper) {
         // Step 2.17: gametests measure exact numbers from a bare mage, so no Level 1 base points here
         // (Step217Tests turns them on around its own binds).

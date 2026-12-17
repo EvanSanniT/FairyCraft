@@ -105,12 +105,13 @@ public class RaidTests {
     @GameTest(template = "empty", batch = "raid-start")
     public static void itNeedsTenRaidersUnlessForced(GameTestHelper h) {
         var level = h.getLevel();
+        MagicTrainingTests.clearStrays(h);   // earlier tests' players would count as raiders
         var at = h.absolutePos(new BlockPos(2, 1, 2));
         var p = MagicTrainingTests.survivalPlayer(h);
         try {
             p.teleportTo(level, at.getX(), at.getY(), at.getZ(), 0, 0);
             var why = new ArrayList<String>();
-            h.assertTrue(Raid.start(level, at, false, why) == null && !why.isEmpty(), "one raider isn't enough");
+            h.assertTrue(Raid.start(level, at, false, why) == null && !why.isEmpty(), "one raider isn't enough: " + why);
             var d = Raid.start(level, at, true, why);
             h.assertTrue(d != null && Raid.boss(level) == d, "staff can force it");
             var props = level.getEntities((net.minecraft.world.entity.Entity) null, d.getBoundingBox().inflate(40),
