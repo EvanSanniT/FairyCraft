@@ -44,7 +44,10 @@ public final class ManaCharge {
         if (p != null && CHARGING.remove(p.getUUID()) != null) ModNetwork.sync(p);
     }
 
-    /** Every 20 ticks with the normal regen: ends the charge if the mage moved, was hurt or is full. */
+    /**
+     * Every server tick (from {@link Casting#tick}): ends the charge if the mage moved, was hurt or is full; once a
+     * second it adds {@link #MULTIPLIER} times the normal regen, ignoring the after-cast regen delay.
+     */
     public static void tick(ServerPlayer p) {
         Charge c = CHARGING.get(p.getUUID());
         if (c == null) return;
@@ -52,7 +55,12 @@ public final class ManaCharge {
         if (!d.hasChosen() || p.position().distanceToSqr(c.at()) > MAX_DRIFT_SQ || p.getHealth() < c.health()
                 || d.mana() >= d.maxMana() || p.isDeadOrDying()) {
             stop(p);
+            return;
         }
+        if (p.server.overworld().getGameTime() % 20 != 0) return;
+        d.regen(com.arcaneguilds.core.event.CommonEvents.baseRegen(p) * MULTIPLIER
+                * com.arcaneguilds.magic.progress.Stats.regenMultiplier(d) * Casting.manaRegenMultiplier(p));
+        ModNetwork.sync(p);
     }
 
     public static void clear(ServerPlayer p) {

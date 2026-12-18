@@ -2497,6 +2497,7 @@ public final class Casting {
         }
         TravelModes.tick(p);
         Exceeds.tick(p);
+        ManaCharge.tick(p);
         var rush = rushes.get(p.getUUID());
         if (rush != null && rushStep(p, rush)) rushes.remove(p.getUUID());
         var f = forms.get(p);

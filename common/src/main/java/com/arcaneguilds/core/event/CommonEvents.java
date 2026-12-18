@@ -38,18 +38,20 @@ public final class CommonEvents {
 
     public static void tick(ServerPlayer p) {
         if (p.tickCount % 20 != 0) return;
-        com.arcaneguilds.magic.ManaCharge.tick(p);
         MagicData d = Casting.state(p);
-        boolean charging = com.arcaneguilds.magic.ManaCharge.charging(p);
+        // Step 4.2: while the charge key is held, ManaCharge (run from Casting.tick) fills Mana instead.
+        if (com.arcaneguilds.magic.ManaCharge.charging(p)) return;
         if (d.hasChosen()
                 && d.mana() < d.maxMana()
-                && (charging || p.server.overworld().getGameTime() >= d.regenAfter)) {
-            float baseRegen = PracticeArena.active(p) ? 16f : 6f;
-            // Step 4.2: holding the charge key draws Mana in 4x faster.
-            float charge = charging ? com.arcaneguilds.magic.ManaCharge.MULTIPLIER : 1f;
-            d.regen(baseRegen * charge * com.arcaneguilds.magic.progress.Stats.regenMultiplier(d) * Casting.manaRegenMultiplier(p));
+                && p.server.overworld().getGameTime() >= d.regenAfter) {
+            d.regen(baseRegen(p) * com.arcaneguilds.magic.progress.Stats.regenMultiplier(d) * Casting.manaRegenMultiplier(p));
             ModNetwork.sync(p);
         }
+    }
+
+    /** Mana per second before stats: 16 in the practice arena, else 6. */
+    public static float baseRegen(ServerPlayer p) {
+        return PracticeArena.active(p) ? 16f : 6f;
     }
 
     public static Component displayName(ServerPlayer p, Component original) {
