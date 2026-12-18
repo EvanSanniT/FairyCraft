@@ -3,7 +3,8 @@
 - **What:** small fixes from the Dec 18 Phases 1-4 flow review (plan doc https://claude.ai/artifact/R6UCCxc8c21KD5f9zCYYn6) for the Sunday Dec 20 public release.
   1. Tartaros entry: mage level 40 -> 85 (rank S); any prestiged mage may enter at any level (levels restart at prestige, so a Prestige I Lv 1 mage was locked out). `TartarosRules`, `Tartaros.refusal`, unit test, `docs/COMMANDS.md`.
   2. Fire Dragon King Mode lock text no longer says "Phase 4": "Unlocks in a future story update."
-- **State:** done, waiting for CI and Evan's yes. Not merged. Built on `main` fb1cdc7; independent of PR 138.
+  3. Evan's card pick (Dec 18 19:46 UTC, "Also Controlling + claims mod"): PR 139's branch `build/pack-helper-mods` merged in, plus Open Parties and Claims 0.34.1 (both sides), Controlling 19.0.7 and Searchables 1.0.2 (client only) in `pack/mods.json`.
+- **State:** done, waiting for CI and Evan's yes. Not merged. Built on `main` fb1cdc7 + PR 139; independent of PR 138. Still to check by hand: OPAC parties vs Brad's guilds and Tartaros party runs.
 - **Last agent:** Claude, 2026-12-18.
 
 ---
