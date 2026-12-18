@@ -13,14 +13,13 @@
   4. **41 remaining shared non-dodge spell presets (`Step417Shapes.java`):** dedicated cel-shaded looks wired across Fire, Earth, Sky Dragon Slayer, Card, Sensory Link, Edolas Staves, Titan, Beast, Animal Soul, Water, Wind, Lightning, White Dragon Slayer, Heavenly Body, Script Magic, Ice Devil Slayer, High Speed, Teleport, Shadow Dragon Slayer, Guns, Seith Magic, and Sword Magic (`KnownFxPresets.java`, `FxPresets.java`, `SoundStacks.java`, and `"preset"` fields only in 41 move JSONs).
   5. **Visual check & polish:** Inspected `:fabric:runBenchClient` renders (`powerups` day/night/low, `powerups-dual`, `aquarius_tidal_wave` day/night, `blue_fire` close/side, `holy_ray`, `cassiopeia_starlight_rain`, `andromeda_star_chains`, `caelum_beam`, `corvus_feather_storm`, `cancer_scissor_cut`, `capricorn_goat_kick`) and tightened `CelestialKeyShapes.drawStrike`'s secondary star flash (`.85`/`.75f` → `.42`/`.38f`) so pincer/hoof silhouettes read cleanly without an oversized white backdrop.
   - Left `dragon_roar` presets unchanged (asserted by `Step33RulesTest`/`34`/`35`), `storm_shred.json` unchanged (GameTests), and `beast_arm` Take Over souls unchanged (already routed via `SoulShapes`).
-- **In progress:** Running final clean build, checks, JUnit, and NeoForge GameTests after the `CelestialKeyShapes.drawStrike` polish edit.
+- **In progress:** Ready for Claude review on draft PR (waiting for Evan's yes before merging to `main`).
 - **Next:**
-  1. Update `HANDOFF.md` with final post-edit test counts and push.
-  2. Open a draft PR against `main` for Claude's review before Evan decides on `main` (never push/merge to `main`).
+  1. Claude reviews draft PR against `docs/magic/phase-4-plan.md`, `AGENTS.md`, style guide, VFX specs, and balance bands.
+  2. Evan decides on merging to `main`.
 - **Tests:**
-  - Pre-polish (`4d2e46b`): `./gradlew clean build :common:checkCommonImports :common:checkMagicLook :neoforge:runGameTestServer --no-daemon` ✓ — JUnit `442/442` (`0` skipped, `0` failures, `0` errors), GameTests `483/483` (`22.44 s`), `checkCommonImports` ✓, `checkMagicLook` ✓.
+  - Final (`1e7548a`): `./gradlew clean build :common:checkCommonImports :common:checkMagicLook :neoforge:runGameTestServer --no-daemon` ✓ — JUnit `442/442` (`0` skipped, `0` failures, `0` errors), GameTests `483/483` (`24.27 s`), `checkCommonImports` ✓, `checkMagicLook` ✓.
   - Visual bench (`4d2e46b`): `./gradlew :fabric:runBenchClient --no-daemon` ✓ — `budget.txt`: `casts=31 peakLive=383 peakPlayer=120 peakCast=60 caps=600/150/90 result=PASS`; `formcost.txt`: `frames=168 formDrawsPerFrame=6.0 avgFormMs=0.346 maxFormMs=2.982 avgLayerMs=0.008 avgMagicWorldMs=0.512 maxMagicWorldMs=3.262 peakLive=0 cap=600`.
-  - Post-polish (`drawStrike` tweak): pending run.
 - **Open items for reviewer:**
   - `moves-close` bench only iterates a subset of moves in `LookBench.allMoves()`, so `fire_dragons_wing_attack` should be spot-checked in-game or via a targeted `LookBench` filter during review / Step P1.
 - **How to run:**
