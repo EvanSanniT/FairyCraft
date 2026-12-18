@@ -115,6 +115,12 @@ Awakened levels (5.1) are the main answer. Four more tracks so there is always s
 - **Resolve:** below 25% HP with a guildmate down nearby, +15% damage for 10 s, once per fight. Fits in with Brad's combat merge.
 - **Last Resort:** one Legendary spell per school that leaves the caster at 1 HP and gives Magic Deficiency. Casting a banned one sets a Council bounty (5.7).
 
+## 5.14 Storyline Part 2: after Tartaros (Evan, Dec 18)
+
+- Part 1 (Phase 4) ends at Tartaros. **Part 2** carries the canon story on in the same Quest Book and the same rating rules (at least 95% canon, talk to NPCs to start): the **Avatar** arc, then the **Alvarez Empire** arc (the Spriggan 12 as bosses with descriptive titles in the realms). Ratings continue past Prestige V into Third Origin and Awakened levels (5.1).
+- **Fire Dragon King Mode unlocks during Part 2** (Evan; its canon debut is in the Alvarez arc), as a Fire Dragon Slayer power-up on H above Dragon Force.
+- The 100 Years Quest (canon sequel) is a later Part 3 idea, not planned yet.
+
 ## Suggested order
 
 1. 5.12 Magic Drain and 5.3 Magic Deficiency (small engine rules everything else uses).

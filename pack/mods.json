@@ -22,6 +22,11 @@
       "name": "Fiore Character Traders",
       "fileName": "fiorecast-1.8.3.jar",
       "why": "Evan's own mod (Dec 11), added to the whole pack: Fiore character traders. NeoForge only."
+    },
+    {
+      "name": "Jewel Economy",
+      "fileName": "jeweleconomy-1.21.1-1.3.0.jar",
+      "why": "Fiore Hub's server currency mod (Dec 18, from the Fiore Hub v15 draft release): purses, bank, villager shops, regrowing fields and daily chests. Needed on the server and every client. NeoForge only."
     }
   ]
 }
