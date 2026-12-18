@@ -137,7 +137,7 @@ final class AutoBench {
         if (running()) {
             // A new player is offered the school picker; the bench needs a clear view except during Ledger shots.
             ClientPayloads.open = false;
-            if (ledgerStep < 0 && menuStep < 0 && mc.screen != null) {
+            if (ledgerStep < 0 && menuStep < 0 && mc.screen != null && !(LostTour.running() && mc.screen instanceof PlayerMenuScreen)) {
                 log("closing " + mc.screen.getClass().getSimpleName());
                 mc.setScreen(null);
             }
