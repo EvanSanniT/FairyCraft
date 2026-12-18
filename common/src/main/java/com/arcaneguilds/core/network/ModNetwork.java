@@ -143,7 +143,7 @@ public final class ModNetwork {
                                             // school transforms into (or leaves) its equipped transformation.
                                             else if (m.action.equals("powerup_toggle")) {
                                                 if (com.arcaneguilds.magic.PowerUps.hasOwn(p, d)) com.arcaneguilds.magic.PowerUps.toggle(p);
-                                                else com.arcaneguilds.magic.Casting.input(p, "exit");
+                                                else com.arcaneguilds.magic.Casting.input(p, "transform_key");
                                             }
                                             else com.arcaneguilds.magic.PowerUps.equip(p, m.school);
                                         }
@@ -186,6 +186,15 @@ public final class ModNetwork {
                                             var ids = java.util.Arrays.stream(m.school.split(","))
                                                     .map(String::trim).filter(x -> !x.isEmpty()).toList();
                                             PracticeArena.enterLoadout(p, ids);
+                                        }
+                                        case "hold_form" -> {
+                                            // Step 4.2: which transformation H takes (a partial form or the full form).
+                                            if (com.arcaneguilds.magic.Casting.hasForm(p))
+                                                p.displayClientMessage(Component.literal(
+                                                        "Leave your transformation before picking another."), true);
+                                            else com.arcaneguilds.magic.FormSlots.pickHold(
+                                                    com.arcaneguilds.magic.MagicKits.active(), d, m.school);
+                                            send(p, false, true);
                                         }
                                         case "equip_form" -> {
                                             // Step 2.5: one transformation equipped at a time; swap only while not transformed.
@@ -590,6 +599,10 @@ public final class ModNetwork {
         var unlockedTag = new net.minecraft.nbt.ListTag();
         for (String id : persistent.forms().unlocked()) unlockedTag.add(net.minecraft.nbt.StringTag.valueOf(id));
         formsTag.put("unlocked", unlockedTag);
+        var holdPartial = com.arcaneguilds.magic.FormSlots.holdPartial(catalog, persistent);
+        formsTag.putString("hold", holdPartial == null ? com.arcaneguilds.magic.FormSlots.FULL_PICK : holdPartial.id());
+        formsTag.put("hold_options", ids(com.arcaneguilds.magic.FormSlots.heldPartials(catalog, persistent).stream()
+                .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
         t.put("forms", formsTag);
         // Step 2.6 loadout: what the menu needs (carried, known, presets, slots for the rank, swap allowed here).
         var loadoutTag = new CompoundTag();

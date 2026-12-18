@@ -1,6 +1,9 @@
 package com.arcaneguilds.neoforge.test;
 
 import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.magic.Casting;
+import com.arcaneguilds.magic.FormSlots;
+import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.ManaCharge;
 import com.arcaneguilds.magic.Power;
 import com.arcaneguilds.magic.School;
@@ -18,13 +21,17 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class Step42Tests {
     private static ServerPlayer mage(GameTestHelper h) {
+        return mage(h, School.FIRE);
+    }
+
+    private static ServerPlayer mage(GameTestHelper h, School school) {
         var p = MagicTrainingTests.survivalPlayer(h);
         p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 12, 1))));
         p.setNoGravity(true);
         p.setDeltaMovement(Vec3.ZERO);
         p.setOnGround(true);
         var data = PlayerStore.INSTANCE.magic(p);
-        h.assertTrue(data.bind(School.FIRE, 0), "The mage can pick its initial school");
+        h.assertTrue(data.bind(school, 0), "The mage can pick its initial school");
         Power.syncAttributes(p);
         return p;
     }
@@ -56,6 +63,30 @@ public class Step42Tests {
         h.runAfterDelay(30, () -> {
             h.assertFalse(ManaCharge.charging(p), "Moving away stops the charge");
             h.succeed();
+        });
+    }
+
+    /** Step 4.2: H takes the partial form picked in the Forms tab (Beast: Iron Bull or Lizardman); H again lets go. */
+    @GameTest(template = "empty", batch = "step42", timeoutTicks = 120)
+    public static void hTakesThePickedPartialForm(GameTestHelper h) {
+        var p = mage(h, School.find("arcaneguilds:beast"));
+        var d = PlayerStore.INSTANCE.magic(p);
+        d.regen(d.maxMana());
+        var catalog = MagicKits.active();
+        var partials = FormSlots.heldPartials(catalog, d);
+        h.assertTrue(partials.size() >= 2, "Beast knows two partial forms, got " + partials.size());
+        var pick = partials.get(1);
+        h.assertTrue(FormSlots.pickHold(catalog, d, pick.id()), "The second partial can go on H");
+        h.assertTrue(FormSlots.holdPartial(catalog, d) == pick, "H now takes " + pick.id());
+        h.assertFalse(FormSlots.pickHold(catalog, d, FormSlots.FULL_PICK), "No full form before Prestige I");
+        Casting.input(p, "transform_key");
+        h.runAfterDelay(40, () -> {
+            h.assertTrue(Casting.hasForm(p), "H transformed into " + pick.id());
+            Casting.input(p, "transform_key");
+            h.runAfterDelay(5, () -> {
+                h.assertFalse(Casting.hasForm(p), "H again lets the form go");
+                h.succeed();
+            });
         });
     }
 }

@@ -874,6 +874,18 @@ public final class Casting {
             pending.remove(p);
             return;
         }
+        if (action.equals("transform_key")) {
+            // Step 4.2 (Evan, Dec 18): H takes the partial form picked in the Forms tab when nothing is up;
+            // anything else (leaving a form, a drawn soul, the full form) works exactly like V.
+            MoveDef partial = d.hasChosen() && f == null && hold == null && guards.get(p) == null
+                    && drawnSoul(p, d) == null ? FormSlots.holdPartial(MagicKits.active(), d) : null;
+            if (partial != null) {
+                startCast(p, d, partial);
+                return;
+            }
+            input(p, "exit", payload);
+            return;
+        }
         if (action.equals("exit")) {
             var g = guards.get(p);
             if (g != null) endGuard(p, g);
