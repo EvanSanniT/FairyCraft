@@ -97,6 +97,11 @@ public final class TeacherSpawns {
         return null;
     }
 
+    /** Release playtest (LairCheck): the same check, from the NeoForge test package. */
+    public static boolean roomyForTests(ServerLevel level, BlockPos feet, boolean underground, boolean big) {
+        return roomy(level, feet, underground, big);
+    }
+
     /** Solid floor and a pocket of air (5x7x5 for a dragon, 3x4x3 otherwise); caves must be out of the sky. */
     static boolean roomy(ServerLevel level, BlockPos feet, boolean underground, boolean big) {
         int r = big ? 2 : 1, h = big ? 7 : 4;
