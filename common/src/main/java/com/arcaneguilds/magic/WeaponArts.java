@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic;
 
+import com.arcaneguilds.core.config.ServerSettings;
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.magic.kit.ArsenalEntry;
 import com.arcaneguilds.magic.kit.ArsenalEntry.Rarity;
@@ -7,6 +8,7 @@ import com.arcaneguilds.magic.kit.BehaviorDef;
 import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.magic.kit.MoveRole;
 import com.arcaneguilds.magic.kit.MoveShape;
+import com.arcaneguilds.magic.kit.WeaponTuning.Perk;
 import com.arcaneguilds.magic.progress.Mastery;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -35,13 +37,14 @@ public final class WeaponArts {
         int combo, chamber;
     }
 
-    record Round(ArsenalEntry entry, MoveDef move) {}
+    record Round(ArsenalEntry entry, MoveDef move, Perk perk, Vec3 origin) {}
     private record Mark(ServerPlayer owner, ArsenalEntry entry, net.minecraft.world.level.Level level,
                         long due, float damage) {}
 
     public static ArsenalEntry drawn(ServerPlayer p) {
         var d = Casting.state(p);
-        if (!d.hasChosen() || p.isSpectator() || PracticeArena.active(p) || Casting.hasForm(p)) return null;
+        if (!d.hasChosen() || !ServerSettings.schoolEnabled(d.school) || p.isSpectator()
+                || PracticeArena.active(p) || Casting.hasForm(p)) return null;
         var kit = MagicKits.active().schools().get(d.schoolId());
         var item = kit == null ? null : kit.arsenalEntry(Casting.drawnItem(p));
         return item != null && item.weapon() != null && d.collection().arsenal().contains(item.id()) ? item : null;
@@ -52,9 +55,7 @@ public final class WeaponArts {
     }
 
     public static double baseDamage(ArsenalEntry entry, int level) {
-        var tuning = MagicKits.weapons();
-        return tuning.kinds().get(entry.weapon().kind()).damage() * tuning.rarities().get(entry.rarity())
-                * (1 + .05 * (level - 1));
+        return MagicKits.weapons().stats(entry, level).damage();
     }
 
     private static long now(ServerPlayer p) { return p.server.overworld().getGameTime(); }
@@ -64,23 +65,28 @@ public final class WeaponArts {
         if (entry == null || !entry.equals(drawn(p)) || !p.isAlive() || Casting.isPinned(p)) return false;
         var tuning = MagicKits.weapons();
         var kind = entry.weapon().kind();
+        if (kind == ArsenalEntry.Kind.CARD && com.arcaneguilds.world.edolas.EdolasMagic.blocks(p)) return false;
         var attack = tuning.kinds().get(kind);
         var state = STATES.computeIfAbsent(p, ignored -> new State());
         var d = Casting.state(p);
         long time = now(p);
         if (time < state.ready) return false;
         if (attack.mana() > 0 && !d.spend(attack.mana(), time)) return false;
-        state.ready = time + attack.cooldown();
-        float base = (float) baseDamage(entry, level(d, entry.id()));
+        var stats = tuning.stats(entry, level(d, entry.id()));
+        int cooldown = stats.cooldown();
+        state.ready = time + cooldown;
+        float base = (float) stats.damage();
         var from = p.getEyePosition();
-        var to = from.add(p.getLookAngle().scale(attack.reach()));
-        if (kind.gun()) {
+        double reach = stats.reach() + Armour.reach(p);
+        var to = from.add(p.getLookAngle().scale(reach));
+        if (kind.ranged()) {
             var rounds = chambers(entry);
-            String element = rounds.get(Math.floorMod(state.chamber, rounds.size()));
+            String element = rounds.isEmpty() ? "none" : rounds.get(Math.floorMod(state.chamber, rounds.size()));
+            if (element.equals("none")) element = element(stats.perk());
             var move = new MoveDef("arcaneguilds:weapon_round", d.schoolId(), 0, MoveRole.SINGLE_TARGET,
-                    MoveShape.BOLT, false, 0, attack.mana(), attack.cooldown(), base, attack.reach(), 0, 1,
+                    MoveShape.BOLT, false, 0, attack.mana(), cooldown, base, reach, 0, 1,
                     List.of(), false, null, entry.title(), BehaviorDef.NONE, MoveDef.Fx.NONE, element, "magic", false);
-            Casting.weaponShot(p, new Round(entry, move), base, tuning.shotSpeed());
+            Casting.weaponShot(p, new Round(entry, move, stats.perk(), from), base, kind.gun() ? tuning.shotSpeed() : 1.6);
             effect(p, entry, "weapon_shot", from, to, element);
             ModNetwork.sync(p);
             return true;
@@ -89,12 +95,16 @@ public final class WeaponArts {
         int combo = state.lastWeapon.equals(entry.id()) && time - state.lastHit <= tuning.comboTimeout()
                 ? state.combo + 1 : 1;
         boolean last = combo == attack.combo();
-        var targets = Casting.weaponTargets(p, from, to, last ? attack.lastTargets() : 1);
+        int targetsOnFinish = attack.lastTargets();
+        var armour = Armour.requipped(p);
+        if (armour != null && armour.bonus() == com.arcaneguilds.magic.kit.ArmourCatalog.Bonus.HEAVENS_WHEEL)
+            targetsOnFinish++;
+        var targets = Casting.weaponTargets(p, from, to, last ? targetsOnFinish : 1);
         effect(p, entry, "weapon_swing", from, to, "none");
         // Give the slow weapons room to finish on time, then pay the interval back in recovery.
         if (attack.combo() > 0) {
-            int gap = Math.min(attack.cooldown(), Math.max(1, tuning.comboTimeout() - 4));
-            state.ready = time + (last ? attack.cooldown() + (attack.cooldown() - gap) * (attack.combo() - 1) : gap);
+            int gap = Math.min(cooldown, Math.max(1, tuning.comboTimeout() - 4));
+            state.ready = time + (last ? cooldown + (cooldown - gap) * (attack.combo() - 1) : gap);
         }
         boolean landed = false;
         for (var target : targets) {
@@ -102,6 +112,7 @@ public final class WeaponArts {
             float before = target.getHealth() + target.getAbsorptionAmount();
             float raw = base * (float) (last ? attack.lastMultiplier() : 1);
             if (swapStrike) raw *= (float) tuning.requipDamage();
+            raw = Armour.meleeDamage(p, last, damage(stats.perk(), target, from, reach, raw));
             if (!Casting.weaponMeleeHit(p, target, raw)) continue;
             landed = true;
             float dealt = Math.max(0, before - target.getHealth() - target.getAbsorptionAmount());
@@ -117,7 +128,8 @@ public final class WeaponArts {
             }
             if (last && attack.slowTicks() > 0 && target.isAlive())
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, attack.slowTicks(), 0), p);
-            landed(p, entry, target, dealt, "none");
+            applyPerk(p, target, stats.perk(), "none");
+            landed(p, entry, target, dealt, element(stats.perk()));
         }
         if (landed) {
             state.lastHit = time;
@@ -148,7 +160,7 @@ public final class WeaponArts {
         if (entry == null || entry.weapon() == null || !atLeast(entry, Rarity.EPIC)) return null;
         String id = entry.weapon().art().isEmpty() ? MagicKits.weapons().kinds().get(entry.weapon().kind()).art()
                 : entry.weapon().art();
-        var move = MagicKits.def(id);
+        var move = id.isEmpty() ? null : MagicKits.def(id);
         return move != null && move.behavior().flag("item", false)
                 && (ItemKits.belongsTo(move, entry.id()) || move.behavior().flag("weapon_art", false)) ? move : null;
     }
@@ -182,24 +194,68 @@ public final class WeaponArts {
     static boolean roundHit(ServerPlayer p, Round round, LivingEntity target, float damage, float spellScale) {
         if (!Casting.enemy(p, target) || SlayerPassives.spell(p, target, round.move())) return false;
         float before = target.getHealth() + target.getAbsorptionAmount();
-        if (!target.hurt(p.damageSources().indirectMagic(p, p), Power.applySpellScale(spellScale, target, damage))) return false;
-        float dealt = Math.max(0, before - target.getHealth() - target.getAbsorptionAmount());
         String element = round.move().element();
+        float raw = damage(round.perk(), target, round.origin(), round.move().range(), damage);
+        float scaled = Armour.magicDamageTaken(target, element, Power.applySpellScale(spellScale, target, raw));
+        if (!target.hurt(p.damageSources().indirectMagic(p, p), scaled)) return false;
+        float dealt = Math.max(0, before - target.getHealth() - target.getAbsorptionAmount());
         var tuning = MagicKits.weapons();
         if (element.equals("fire") && target.isAlive()) target.igniteForTicks(tuning.fireTicks());
         if (element.equals("ice") && target.isAlive())
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, tuning.iceTicks(), 0), p);
-        if (element.equals("lightning") && dealt > 0) {
+        applyPerk(p, target, round.perk(), element);
+        if ((element.equals("lightning") || round.perk() == Perk.SHOCK) && dealt > 0) {
             var next = Casting.weaponArcTarget(p, target, tuning.arcRange());
             if (next != null && !SlayerPassives.spell(p, next, round.move())) {
-                next.hurt(p.damageSources().indirectMagic(p, p), dealt * (float) tuning.arcDamage());
+                next.hurt(p.damageSources().indirectMagic(p, p),
+                        Armour.magicDamageTaken(next, "lightning", dealt * (float) tuning.arcDamage()));
                 effect(p, round.entry(), "weapon_arc", target.getBoundingBox().getCenter(),
-                        next.getBoundingBox().getCenter(), element);
+                        next.getBoundingBox().getCenter(), "lightning");
             }
         }
         landed(p, round.entry(), target, dealt, element);
         ModNetwork.sync(p);
         return true;
+    }
+
+    private static String element(Perk perk) {
+        return switch (perk) {
+            case BURN -> "fire";
+            case CHILL -> "ice";
+            case SHOCK -> "lightning";
+            case VENOM -> "poison";
+            default -> "none";
+        };
+    }
+
+    private static float damage(Perk perk, LivingEntity target, Vec3 origin, double reach, float amount) {
+        return switch (perk) {
+            case KEEN -> amount * 1.07f;
+            case PIERCE -> target.getArmorValue() > 0 ? amount * 1.15f : amount;
+            case DEMON -> SlayerPassives.slays(target, SlayerPassives.DEMONS) ? amount * 1.25f : amount;
+            case PRECISION -> target.getBoundingBox().getCenter().distanceToSqr(origin) > reach * reach / 4
+                    ? amount * 1.12f : amount;
+            case BURN -> amount + Armour.magicDamageTaken(target, "fire", amount * .08f);
+            default -> amount;
+        };
+    }
+
+    private static void applyPerk(ServerPlayer p, LivingEntity target, Perk perk, String ammo) {
+        if (!target.isAlive()) return;
+        switch (perk) {
+            case BURN -> {
+                if (!ammo.equals("fire")) target.igniteForTicks(40);
+            }
+            case CHILL -> {
+                if (!ammo.equals("ice")) target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30), p);
+            }
+            case SHOCK -> {
+                if (!ammo.equals("lightning")) target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 16), p);
+            }
+            case VENOM -> target.addEffect(new MobEffectInstance(MobEffects.POISON, 50), p);
+            case REPEL -> target.knockback(.28, p.getX() - target.getX(), p.getZ() - target.getZ());
+            default -> {}
+        }
     }
 
     static void artHit(ServerPlayer p, MoveDef move, LivingEntity target, float damage) {
@@ -272,6 +328,21 @@ public final class WeaponArts {
         var uses = new CompoundTag();
         data.collection().weaponHits().forEach(uses::putInt);
         tag.put("weapon_hits", uses);
+        var stats = new CompoundTag();
+        var tuning = MagicKits.weapons();
+        for (var item : ArsenalRules.shelf(MagicKits.active(), data)) {
+            if (item.weapon() == null) continue;
+            var values = tuning.stats(item, level(data, item.id()));
+            var row = new CompoundTag();
+            row.putDouble("damage", values.damage());
+            row.putDouble("rate", values.rate());
+            double reach = values.reach();
+            if (item.equals(current)) reach += Armour.reach(p);
+            row.putDouble("reach", reach);
+            row.putString("perk", values.perk().id());
+            stats.put(item.id(), row);
+        }
+        tag.put("weapon_stats", stats);
     }
 
     private static boolean atLeast(ArsenalEntry entry, Rarity rarity) { return entry.rarity().ordinal() >= rarity.ordinal(); }

@@ -22,10 +22,16 @@ public record ArsenalEntry(String id, String title, Rarity rarity, String source
     }
 
     public enum Kind {
-        SWORD, SPEAR, AXE, HAMMER, PISTOL, RIFLE;
+        SWORD, SPEAR, AXE, HAMMER, PISTOL, RIFLE, CARD;
 
         public String id() { return name().toLowerCase(Locale.ROOT); }
+        public boolean ranged() { return gun() || this == CARD; }
         public boolean gun() { return this == PISTOL || this == RIFLE; }
+
+        public String school() {
+            if (this == CARD) return "arcaneguilds:card_magic";
+            return gun() ? "arcaneguilds:guns_magic" : "arcaneguilds:sword_magic";
+        }
 
         public static Kind parse(String id) { return valueOf(id.toUpperCase(Locale.ROOT)); }
     }
