@@ -24,7 +24,7 @@ Same rules as before: one step branch `magic/step-4.N-<topic>`, `HANDOFF.md`, pu
 - **Raging Bolt did nothing** unless a mob stood inside a 0.65-block lane, and under a ceiling lower than half a block it drew nothing at all. It now aims a little wider, always strikes the aimed spot, and hits a mob standing next to the strike.
 - **Rainbow Fire: Stink Flame** used Sacred Song's rings floating 2 to 5 blocks up. It now bursts from the ground at the aimed spot: a ring of yellow flames and a low stinking haze.
 - **Gravity "Strength" Kata** used Titan's giant boot. It is now a gravity meteor that drops on the aimed spot (12 blocks) under a gravity seal, then the ground caves in. Damage 14 to 12 so it stays in its balance band.
-- **Keys (Evan's card):** C dashes, **Shift+C uses the movement form** (and the Exceed: C taps while carried, Shift+C lands), **B casts the Rank C movement spell.**
+- **Keys (Evan, Dec 18):** C dashes, **B casts the Rank C movement spell, Shift+B uses the movement form** (and the Exceed: Shift+B calls and lands it, C taps while carried).
 - **Lost Magic is extremely rare and one and done (Evan):** a teacher that has taught never returns within 1,000 blocks of that spot (saved per world); teachers spawn 5 times less often and stay away 3 real days after teaching; lacrima in 0.1% of chests, tomes in 0.2%. Chests roll once and the item is used up.
 - **Auras after Prestige I:** working as built. Regular schools get one faint mote about every 2 seconds (Evan, Dec 13: tiny so nobody looks overpowered); Lost Magic gets more. The real aura is the Phase 4 Second Origin (section 6). Decision D2: bring a visible Prestige I aura forward.
 
@@ -108,7 +108,7 @@ A **Wardrobe** tab in the K menu: the **guild mark** (pick where it sits on the 
 
 - **Edolas magic (Evan):** your own magic works in Edolas only during a story quest step and inside the Royal City. Mana does **not** refill in Edolas unless you eat **lacrima food** (new foods made from Lacrima Shards at the black market or a cooking station). *Decision D5:* what the X-Ball does after this.
 - **Exceed speed and flight scale with level and rank** *(Claude's numbers)*: flight speed 60% at rank D up to 100% at S, +5% per prestige; flight time grows the same way.
-- **Lost Magic movement forms:** 8 new forms for the God Slayers, Ice Devil Slayer, Crash, Memory-Make and both Arcs; Dragon Slayers call the Exceed with Shift+C.
+- **Lost Magic movement forms:** 8 new forms for the God Slayers, Ice Devil Slayer, Crash, Memory-Make and both Arcs; Dragon Slayers call the Exceed with Shift+B.
 - **Magic items for the 30 schools with none:** 6 each (element lacrima, Slayer relics, Lost Magic tools), plus potions and boss artifacts, 180 in all.
 - **Guild hooks:** job spell events, anti-farming, `/fc stats` and `/fc top`.
 - **Wizard Saints:** 10 seats from Prestige V, won by duels, after Tartaros.
