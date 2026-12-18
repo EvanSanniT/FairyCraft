@@ -651,4 +651,65 @@ public final class Step14Shapes {
             }
         }
     }
+
+    /**
+     * Evan (Dec 18): Rainbow Fire: Stink Flame must be an AoE from ground level. Yellow flames burst up round the
+     * aimed spot (Purple Net's flame ring in Romeo's yellow), with a stinking haze rolling low over the ground.
+     */
+    public static void stinkFlame(FxTarget out, Frame fr, double radius, double age, double life, int light) {
+        if (age >= life) return;
+        KitShapes.purpleNet(out, fr, radius, age, life, light, 0xE8D23A, 0x8DB600);
+        double fade = age > life - 10 ? Math.max(0, (life - age) / 10) : Math.min(1, age / 4);
+        FxMesh puff = Primitives.sphere(1, 1);
+        for (int i = 0; i < 14; i++) {
+            double a = MoveShapes.hash(i, 3) * Math.PI * 2, r = Math.sqrt(MoveShapes.hash(i, 5)) * radius * .85;
+            double rise = (age * .045 + MoveShapes.hash(i, 7)) % 1.0, y = .15 + rise * 1.4;
+            fr.at(Math.cos(a) * r, y, Math.sin(a) * r, A);
+            double size = (.35 + .4 * rise) * (.8 + .4 * MoveShapes.hash(i, 9));
+            POSE.origin(A[0], A[1], A[2]).aim(fr.u[0], fr.u[1], fr.u[2]).scale(size);
+            MeshFx.glow(puff, POSE, Materials.argb((float) (.42 * fade * (1 - rise)), i % 3 == 0 ? 0xC9D33A : 0x9CB84A),
+                    out.glow());
+        }
+    }
+
+    /**
+     * Evan (Dec 18): Gravity's "Strength" Kata should look like gravity, not a boot. A dark meteor drops on the aimed
+     * spot under a gravity seal, then the ground caves in under Gravity Change's crush.
+     */
+    public static void gravityMeteor(FxTarget out, Frame fr, double radius, double age, double fireAt, double life,
+                                     int light) {
+        if (age >= life) return;
+        if (age < fireAt) {
+            double k = age / fireAt, h = 9 * (1 - k) * (1 - k) + .6;
+            float seal = (float) Math.min(1, age / 4);
+            for (int i = 0; i < 32; i++) {
+                double a0 = i * Math.PI / 16 + age * .05, a1 = (i + 1) * Math.PI / 16 + age * .05;
+                fr.at(Math.cos(a0) * radius, .07, Math.sin(a0) * radius, A);
+                fr.at(Math.cos(a1) * radius, .07, Math.sin(a1) * radius, B);
+                beam(out, A, B, .1, Materials.argb(.8f * seal, 0x9B59B6));
+                fr.at(Math.cos(a0) * radius * .55, .07, Math.sin(a0) * radius * .55, A);
+                fr.at(Math.cos(a1) * radius * .55, .07, Math.sin(a1) * radius * .55, B);
+                beam(out, A, B, .06, Materials.argb(.6f * seal, 0xF5EEF8));
+            }
+            FxMesh rock = Primitives.sphere(1, 1);
+            double size = .45 + radius * .18;
+            fr.at(0, h, 0, A);
+            POSE.origin(A[0], A[1], A[2]).aim(fr.u[0], fr.u[1], fr.u[2]).roll(age * .4).scale(size);
+            cel(out, rock, Materials.GRAVITY, Materials.GRAVITY.lit(), MeshFx.FULL_BRIGHT, false);
+            POSE.scale(size * 1.6);
+            MeshFx.glow(rock, POSE, Materials.argb(.55f, 0x9B59B6), out.glow());
+            fr.at(0, h + 3.5, 0, B);
+            beam(out, A, B, size * 1.1, Materials.argb(.45f, 0x7D3C98));
+            beam(out, A, B, size * .45, Materials.argb(.8f, 0xF5EEF8));
+            return;
+        }
+        double after = age - fireAt;
+        gravityChange(out, fr, radius, after, life - fireAt, light);
+        if (after < 8) {
+            FxMesh ring = Primitives.ring(1, .08, 28, 4);
+            fr.at(0, .1, 0, A);
+            POSE.origin(A[0], A[1], A[2]).aim(fr.u[0], fr.u[1], fr.u[2]).scale(radius * (.4 + after * .14));
+            MeshFx.glow(ring, POSE, Materials.argb((float) (.9 * (1 - after / 8)), 0xF5EEF8), out.glow());
+        }
+    }
 }
