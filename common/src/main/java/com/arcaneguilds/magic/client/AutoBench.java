@@ -167,7 +167,7 @@ final class AutoBench {
                 if (mc.player != null && mc.level != null && mc.screen == null) {
                     stage = Stage.SETTLE;
                     wait = 80;
-                    if (LIVE) server(mc, "difficulty easy");
+                    if (LIVE || LOST) server(mc, "difficulty easy");
                     server(mc, "gamerule doDaylightCycle false");
                     server(mc, "gamerule doWeatherCycle false");
                     server(mc, "gamerule doMobSpawning false");
@@ -184,7 +184,7 @@ final class AutoBench {
                 log("bench origin " + o);
                 server(mc, "gamemode spectator @a");
                 // The gallery's dummies at 3, 10 and 15 blocks (the camera stands in for the caster).
-                for (int d : new int[] {3, 10, 15})
+                for (int d : LOST ? new int[0] : new int[] {3, 10, 15})
                     server(mc, String.format(Locale.ROOT,
                             "summon minecraft:armor_stand %.2f %.2f %.2f {ShowArms:1b,NoGravity:1b,Invulnerable:1b}",
                             o.x, o.y, o.z + d));
@@ -198,6 +198,7 @@ final class AutoBench {
             }
             case RUN -> {
                 if (LivePlaytest.running()) LivePlaytest.tick(mc);
+                if (LostTour.running()) LostTour.tick(mc);
                 run(mc);
             }
             case DONE -> {}
@@ -249,7 +250,27 @@ final class AutoBench {
         log("live shard " + shard + "/" + shards + ": " + jobs.size() + " schools");
     }
 
+    static final boolean LOST = "1".equals(System.getenv("FC_LOST"));
+
+    /** Lost Magic tour: every way to earn every Lost Magic, one job per path, split over the shards. */
+    private static void planLost() {
+        int shards = Math.max(1, Integer.parseInt(System.getenv().getOrDefault("FC_FILM_SHARDS", "1")));
+        int shard = Integer.parseInt(System.getenv().getOrDefault("FC_FILM_SHARD", "0"));
+        Path out = root().resolve("lost");
+        var plans = LostTour.plans();
+        for (int i = 0; i < plans.size(); i++) {
+            if (i % shards != shard) continue;
+            var p = plans.get(i);
+            jobs.add(new Job("lost-" + p.key(), "live", () -> LostTour.start(p, out)));
+        }
+        log("lost shard " + shard + "/" + shards + ": " + jobs.size() + " paths");
+    }
+
     private static void plan() {
+        if (LOST) {
+            planLost();
+            return;
+        }
         if (LIVE) {
             planLive();
             return;
@@ -598,7 +619,7 @@ final class AutoBench {
             job = null;
         }
         if (job != null && started) {
-            boolean busy = LookBench.capturing() || LivePlaytest.running();
+            boolean busy = LookBench.capturing() || LivePlaytest.running() || LostTour.running();
             if (busy && --wait > 0) return;
             if (busy) {
                 log("gave up on " + job.name + " (no progress)");
@@ -658,7 +679,7 @@ final class AutoBench {
             started = false;
             locked = false;
             if (job == null) {
-                if (!FILM && !LIVE && !Boolean.getBoolean("fairycraft.benchFormsOnly")) {
+                if (!FILM && !LIVE && !LOST && !Boolean.getBoolean("fairycraft.benchFormsOnly")) {
                     LookBench.keepHud = false;
                     LookBench.reset();
                     savedGuiScale = mc.options.guiScale().get();
@@ -683,7 +704,7 @@ final class AutoBench {
         log("capturing " + job.name);
         job.start.run();
         started = true;
-        wait = 20 * 60 * (FILM || LIVE ? 40 : 8); // watchdog: eight minutes per job (forty for a school's films)
+        wait = 20 * 60 * (FILM || LIVE || LOST ? 40 : 8); // watchdog: eight minutes per job (forty for a school's films)
     }
 
     private static void runLedger(Minecraft mc) {
