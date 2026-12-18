@@ -658,7 +658,7 @@ public final class PlayerMenuScreen extends Screen {
                     g.fill(dx + 1, cy + 1, dx + dw - 1, cy + dh - 1,
                             !unlocked ? 0xffd9c49c : selected ? 0xfffbe7bd : hover ? 0xffffebbc : ROW);
                     String rankTag = rankC ? "Rank C" : "Lv 1";
-                    String keyHint = (i == 0 ? "" : "Shift+") + ClientEvents.glyph(ClientEvents.DODGE);
+                    String keyHint = ClientEvents.glyph(i == 0 ? ClientEvents.DODGE : ClientEvents.TRAVEL);
                     String label = "[" + keyHint + "] "
                             + Component.translatableWithFallback(dm.translationKey(), dm.title()).getString();
                     int tagW = font.width(rankTag) + 6;
@@ -1044,8 +1044,8 @@ public final class PlayerMenuScreen extends Screen {
             boolean exceedOpen = prestige >= com.arcaneguilds.magic.TravelModes.UNLOCK_PRESTIGE;
             boolean hidden = state().getBoolean("exceed_hidden");
             if (cy + 10 > viewTop && cy < viewBottom)
-                g.drawString(font, MenuLayout.fit("Exceed companion · " + ClientEvents.glyph(ClientEvents.TRAVEL)
-                        + " flies with Aera (Prestige II), " + ClientEvents.glyph(ClientEvents.CAST) + " uses tap while carried",
+                g.drawString(font, MenuLayout.fit("Exceed companion · " + ClientEvents.formKey()
+                        + " flies with Aera (Prestige II), " + ClientEvents.glyph(ClientEvents.DODGE) + " uses tap while carried",
                         room, font::width), left, cy, MUTED, false);
             cy += 11;
             if (cy + 26 > viewTop && cy < viewBottom) {
