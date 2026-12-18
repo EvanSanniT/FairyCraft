@@ -96,6 +96,13 @@ jobs:
           awk '/===== END LOSTEXTRA =====/{exit} show{print} /===== LOSTEXTRA =====/{show=1}' "$log" || true
           echo "=====END lostextra====="
           grep -nE 'lostpath|Exception|ERROR' "$log" | grep -v DEBUG | head -80 || true
+      - name: Where nature puts each teacher (normal world)
+        if: always()
+        run: |
+          ./gradlew :neoforge:runLairServer --no-daemon 2>&1 | tee "$RUNNER_TEMP/lairs.log" || true
+          echo "=====FCTSV lairs====="
+          awk '/===== END LAIRS =====/{exit} show{print} /===== LAIRS =====/{show=1}' "$RUNNER_TEMP/lairs.log" || true
+          echo "=====END lairs====="
 
   film:
     if: github.event_name == 'workflow_dispatch' && inputs.film

@@ -72,7 +72,11 @@ public final class LostPathPlaytest {
 
     private enum Mode { TEACHER, LACRIMA, TOME, DECLINE }
 
-    private record PathPlan(Mode mode, String source, int route, String element, School student) {}
+    private record PathPlan(Mode mode, String source, int route, String element, School student, int level, int prestige) {
+        PathPlan(Mode mode, String source, int route, String element, School student) {
+            this(mode, source, route, element, student, LEVEL, 0);
+        }
+    }
 
     private static final class Lane {
         final BlockPos origin;
@@ -126,6 +130,8 @@ public final class LostPathPlaytest {
                             student = School.find(s.affinity().getFirst());
                         if (s.kind().equals("mirror")) student = School.ICE_MAKE;
                         lane.queue.add(new PathPlan(Mode.TEACHER, s.id(), r, null, student));
+                        if (s.kind().equals("mirror"))
+                            lane.queue.add(new PathPlan(Mode.TEACHER, s.id(), r, null, student, 100, 5));
                     }
                 }
             }
@@ -168,7 +174,7 @@ public final class LostPathPlaytest {
                 LostSources.skipCooldowns = false;
                 TeacherSpawns.enabled = true;
                 level.setWeatherParameters(20 * 60 * 10, 0, false, false);
-                String extra = lootReport(level) + naturalSpawnReport(level, lanes.getFirst().origin);
+                String extra = lootReport(level);
                 String report = String.join("\n", rows) + "\n";
                 try {
                     Path out = Path.of("playtest");
@@ -231,7 +237,7 @@ public final class LostPathPlaytest {
         p.moveTo(Vec3.atBottomCenterOf(lane.origin));
         var d = Casting.state(p);
         d.rebind(plan.student());
-        d.setProgress(LEVEL, 0, 0);
+        d.setProgress(plan.level(), plan.level() >= 100 ? Long.MAX_VALUE : 0, plan.prestige());
         d.regen(d.maxMana());
         p.setHealth(p.getMaxHealth());
         ModNetwork.claim(p);
@@ -260,6 +266,10 @@ public final class LostPathPlaytest {
         // Offer waiting: the K-menu review + accept (or decline) flow, then the new magic's first spell.
         if (lane.phase == 0 && d.lost().pending(now)) {
             lane.phase = 1;
+            if (lane.duelStart > 0) {
+                lane.duelTicks += now - lane.duelStart;
+                lane.duelStart = 0;
+            }
             clearEnvironment(level, lane);
             return;
         }
@@ -284,7 +294,8 @@ public final class LostPathPlaytest {
             lane.castCheckAt = now + 20;
             return;
         }
-        if (lane.phase == 2 && now >= lane.castCheckAt) {
+        if (lane.phase == 2 && now < lane.castCheckAt) return;
+        if (lane.phase == 2) {
             var nd = Casting.state(p);
             if (lane.dummy == null) {
                 var cow = EntityType.COW.create(level);
@@ -547,6 +558,8 @@ public final class LostPathPlaytest {
             default -> {}
         }
         lane.surviveTicks++;
+        // The trial counts once a second from the player tick; test players may not get one, so count here.
+        if ((now - lane.surviveStart) % 20 == 19) LostSources.tickPlayer(p);
         if (!LostSources.inElement(p, element) && now - lane.surviveStart == 40)
             lane.log.append("not counted as standing in ").append(element).append("; ");
     }
@@ -623,7 +636,8 @@ public final class LostPathPlaytest {
         };
         if (!result.equals("PASS")) fails++;
         rows.add(String.join("\t", result, s.school().id.replace("arcaneguilds:", ""), path, expectedGen,
-                plan.student().id.replace("arcaneguilds:", ""), String.valueOf(lane.sessions),
+                plan.student().id.replace("arcaneguilds:", "") + " L" + plan.level() + (plan.prestige() > 0 ? " P" + plan.prestige() : ""),
+                String.valueOf(lane.sessions),
                 String.valueOf(lane.kills), String.valueOf(lane.items),
                 String.format(Locale.ROOT, "%.0f", lane.surviveTicks / 20.0), String.valueOf(lane.duels),
                 String.format(Locale.ROOT, "%.0f", lane.duelTicks / 20.0), String.valueOf(lane.duelsLost),

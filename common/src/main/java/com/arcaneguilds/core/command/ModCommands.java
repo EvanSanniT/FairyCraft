@@ -413,6 +413,30 @@ public final class ModCommands {
                         c.getSource().sendSuccess(() -> Component.translatable("lost.arcaneguilds.teacher.spawned", t.getDisplayName()), true);
                         return 1;
                     })))
+                // Release playtest: where nature would put this teacher's lair near here (nothing is spawned).
+                .then(Commands.literal("lair").then(Commands.argument("source", StringArgumentType.word())
+                    .suggests((c, b) -> SharedSuggestionProvider.suggest(com.arcaneguilds.magic.LostSources.all().values().stream()
+                            .filter(s -> s.spawn() != null).map(com.arcaneguilds.magic.LostSources.Source::key), b))
+                    .executes(c -> {
+                        var src = com.arcaneguilds.magic.LostSources.get(StringArgumentType.getString(c, "source"));
+                        if (src == null || src.spawn() == null) {
+                            c.getSource().sendFailure(Component.translatable("lost.arcaneguilds.teacher.unknown"));
+                            return 0;
+                        }
+                        var level = c.getSource().getLevel();
+                        var near = net.minecraft.core.BlockPos.containing(c.getSource().getPosition());
+                        for (int cx = (near.getX() >> 4) - 7; cx <= (near.getX() >> 4) + 7; cx++)
+                            for (int cz = (near.getZ() >> 4) - 7; cz <= (near.getZ() >> 4) + 7; cz++)
+                                level.getChunk(cx, cz);
+                        net.minecraft.core.BlockPos pos = null;
+                        int tries = 0;
+                        while (pos == null && tries++ < 20)
+                            pos = com.arcaneguilds.magic.TeacherSpawns.place(level, near, src.spawn(), src.kind().equals("dragon"));
+                        String msg = "Lair for " + src.key() + " near " + near.toShortString() + ": "
+                                + (pos == null ? "none found" : pos.toShortString() + " after " + tries + " tries");
+                        c.getSource().sendSuccess(() -> Component.literal(msg), false);
+                        return pos == null ? 0 : 1;
+                    })))
                 .then(Commands.literal("where").executes(c -> {
                     var at = com.arcaneguilds.magic.TeacherSpawns.where(c.getSource().getPlayerOrException());
                     c.getSource().sendSuccess(() -> at == null ? Component.translatable("lost.arcaneguilds.teacher.none")

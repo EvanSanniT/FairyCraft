@@ -91,6 +91,12 @@ loom.runs {
         vmArg '-Dfairycraft.playtest=true'
         programArgs '--world', 'world'
     }
+    lairServer {
+        server()
+        runDir 'build/lairs'
+        vmArg '-Dfairycraft.lairCheck=true'
+        programArgs '--nogui'
+    }
     lostPathServer {
         server()
         runDir 'build/lostpath'
@@ -106,6 +112,14 @@ tasks.register('prepareLostPathSettings', Copy) {
 }
 tasks.named('runLostPathServer') {
     dependsOn 'prepareLostPathSettings'
+}
+tasks.register('prepareLairSettings', Copy) {
+    from rootProject.file('tools/test/server.properties')
+    into layout.buildDirectory.dir('lairs')
+}
+tasks.named('runLairServer') {
+    dependsOn 'prepareLairSettings'
+    doFirst { def f = layout.buildDirectory.file("lairs/eula.txt").get().asFile; f.parentFile.mkdirs(); f.text = "eula=true\n" }
 }
 tasks.register('preparePlaytestSettings', Copy) {
     from rootProject.file('tools/test/server.properties')
