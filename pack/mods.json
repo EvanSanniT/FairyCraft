@@ -15,6 +15,48 @@
       "fileName": "NeoforgeSkyboxes-0.1.1+mc1.21.1.jar",
       "clientOnly": true,
       "why": "Renders the Magnolia cinematic Overworld sky from the resource pack on NeoForge 1.21.1."
+    },
+    {
+      "name": "Just Enough Items (JEI)",
+      "projectID": 238222,
+      "fileID": 9882346,
+      "fileName": "jei-1.21.1-neoforge-19.76.1.484.jar",
+      "why": "Recipe viewer, so players can look up vehicle parts, armour and lacrima food recipes (Evan, Dec 18)."
+    },
+    {
+      "name": "Jade",
+      "projectID": 324717,
+      "fileID": 8591319,
+      "fileName": "Jade-1.21.1-NeoForge-15.10.6.jar",
+      "why": "Shows what you're looking at (block, mob, health) (Evan, Dec 18). Latest release; 15.11.0 is still beta."
+    },
+    {
+      "name": "spark",
+      "projectID": 361579,
+      "fileID": 6225208,
+      "fileName": "spark-1.10.124-neoforge.jar",
+      "why": "Server and client profiler, to find lag on the server (Evan, Dec 18)."
+    },
+    {
+      "name": "ModernFix",
+      "projectID": 790626,
+      "fileID": 9861439,
+      "fileName": "modernfix-neoforge-5.28.0-mc1.21.1.jar",
+      "why": "Faster loading and lower memory use (Evan, Dec 18)."
+    },
+    {
+      "name": "FerriteCore",
+      "projectID": 429235,
+      "fileID": 7524151,
+      "fileName": "ferritecore-7.0.3-neoforge.jar",
+      "why": "Lower memory use (Evan, Dec 18)."
+    },
+    {
+      "name": "Chunky",
+      "projectID": 485681,
+      "fileID": 6383261,
+      "fileName": "Chunky-NeoForge-1.4.23.jar",
+      "why": "Pre-generates the world so the server doesn't lag while players explore (Evan, Dec 18)."
     }
   ],
   "bundled": [
