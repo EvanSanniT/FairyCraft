@@ -45,10 +45,16 @@ final class WingsClient {
         if (!LedgerEffects.hasFlight(p.getId()) && !LedgerEffects.hasExceedFlight(p.getId())
                 && !(p == mc.player && ClientPayloads.state.getString("travel").startsWith("exceed:"))) return;
         Vec3 v = p.getDeltaMovement();
+        boolean exceed = LedgerEffects.hasExceedFlight(p.getId())
+                || (p == mc.player && ClientPayloads.state.getString("travel").startsWith("exceed:"));
+        double cruise = exceed && p == mc.player ? com.arcaneguilds.magic.Exceeds.cruise(
+                ClientPayloads.state.getInt("level"), ClientPayloads.state.getInt("prestige")) : CRUISE;
         if (p.input.forwardImpulse > 0) {
             Vec3 look = p.getLookAngle();
-            v = v.add(look.scale(CRUISE).subtract(v).scale(PULL)).add(look.scale(PULL * .5));
+            v = v.add(look.scale(cruise).subtract(v).scale(PULL)).add(look.scale(PULL * .5 * cruise / CRUISE));
         }
+        // An Exceed never outruns its cruise speed (dives included), so it stays below High Speed.
+        if (exceed && v.length() > cruise * 1.15) v = v.scale(cruise * 1.15 / v.length());
         if (jump) v = v.add(0, CLIMB, 0);
         p.setDeltaMovement(v);
     }

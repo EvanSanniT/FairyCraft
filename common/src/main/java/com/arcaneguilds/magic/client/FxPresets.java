@@ -517,6 +517,36 @@ final class FxPresets {
                     return true;
                 });
 
+        reg("arcaneguilds:open_gate_taurus", Materials.EARTH, Mark.CRACK, Pose.OVERHEAD)
+                .groundSeal().duration(22).impactOffset(10)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) Step14Shapes.celestialGate(m.canvas(), LedgerEffects.frame(m, 0, -1.4, 0),
+                            u, u * t.duration(), 0xC08A3A, m.canvas().light());
+                    else Step14Shapes.taurusRampage(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
+                            Math.max(6, len), u * t.duration(), t.duration(), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    Step14Shapes.taurusRampage(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.add(0, 0, 1.8).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            10, elapsed, duration, canvas.light());
+                    return true;
+                });
+
+        // Evan (Dec 18): Evil Explosion used the Cards school's falling-card look. It is Satan Soul's own blast now:
+        // the black orb charges in the hands, then a dark dome bursts on the aimed spot.
+        reg("arcaneguilds:evil_explosion", Materials.DEMON, Mark.RUNE, Pose.TWO_HAND_CHARGE)
+                .groundSeal().duration(HeroShapes.DOME_TICKS)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    double age = u * t.duration();
+                    if (tell) {
+                        Vec3 o = m.origin();
+                        HeroShapes.demonOrb(m.canvas(), o.x, o.y, o.z, .12 + u * .3, age, m.canvas().light());
+                    } else {
+                        Vec3 at = m.at(0, 0, len);
+                        HeroShapes.dome(m.canvas(), at.x, at.y, at.z, Math.max(2, t.size()), age, m.canvas().light());
+                    }
+                });
+
         reg("arcaneguilds:solid_script_fire", Materials.SCRIPT_BLUE, Mark.SCORCH, Pose.PALM_THRUST)
                 .benchRange(10)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step14Shapes.scriptWord(

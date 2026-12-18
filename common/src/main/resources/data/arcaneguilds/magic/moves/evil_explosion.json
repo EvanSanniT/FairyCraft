@@ -21,7 +21,7 @@
     "area_radius": 2.8
   },
   "fx": {
-    "preset": "arcaneguilds:thunderbolts_fate",
+    "preset": "arcaneguilds:evil_explosion",
     "seal": "demon",
     "tint": "#7A2A9A"
   },

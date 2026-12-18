@@ -101,7 +101,7 @@ public final class KnownFxPresets {
             "arcaneguilds:giant_fist",
             "arcaneguilds:giant_stomp",
             "arcaneguilds:stink_flame",
-            "arcaneguilds:gravity_meteor",
+            "arcaneguilds:gravity_meteor", "arcaneguilds:open_gate_taurus", "arcaneguilds:evil_explosion",
             "arcaneguilds:maguilty_sodom",
             "arcaneguilds:maguilty_rays",
             // Step 2.15: own looks for the full-form and item spells (preset id = move id)

@@ -127,7 +127,9 @@ public final class ClientEvents {
         // Evan (Dec 18, 16:41 UTC): B casts the Rank C movement spell; Shift+B uses the movement form, and calls or
         // lands the Exceed.
         while (TRAVEL.consumeClick()) if (mc.screen == null && mc.player != null) {
-            if (mc.player.isShiftKeyDown()) ClientPayloads.intent("travel", "");
+            // Evan (Dec 18, 19:13 UTC): while an Exceed carries you, B on its own lands too.
+            if (mc.player.isShiftKeyDown() || ClientPayloads.state.getBoolean("exceed_carrying"))
+                ClientPayloads.intent("travel", "");
             else ClientPayloads.intent("dodge2", dodgeDir(mc));
         }
         // C dashes. While an Exceed carries you, C fires its tap instead (Evan's Dec 16 pick).
@@ -365,7 +367,7 @@ public final class ClientEvents {
             if (exceedCarrying) {
                 String tap = s.getString("exceed_tap");
                 actionHints.append(glyph(DODGE)).append(" ").append(tap.isEmpty() ? "Exceed Tap" : tap)
-                        .append(" · ⇧").append(glyph(TRAVEL)).append(" land");
+                        .append(" · ").append(glyph(TRAVEL)).append(" land");
             }
             if (!exceedCarrying && line.length() > 0 && slotCount() > 1) actionHints.append("⇧Scroll");
             // Step 2.14 (Evan's pick 4): with items on the shelf, say which key draws them.

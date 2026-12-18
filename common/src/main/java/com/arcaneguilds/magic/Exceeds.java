@@ -21,14 +21,14 @@ import java.util.UUID;
 
 /**
  * Step 3.12c (Evan, Dec 11 and Dec 15): Dragon Slayers get no movement form in {@link TravelModes}. Instead, each
- * of the 7 Dragon Slayer schools summons an Exceed companion on {@code B} (unlocked at Prestige II):
+ * of the 7 Dragon Slayer schools summons an Exceed companion on {@code Shift+B} (unlocked at Prestige II):
  * <ul>
  *   <li>Summoning puts the Exceed behind the Slayer's shoulders with Aera wings, lifting them into real flight
  *       (climbing, turning and wing beats via {@link Wings});</li>
  *   <li>Mana drains continuously like a held movement form; {@code Shift+B} or running out of Mana sets the Slayer
  *       down gently with no fall damage;</li>
- *   <li>Spells still cast on R while carried (Evan, Dec 16); {@code B} fires the Exceed's tap effect and
- *       {@code Shift+B} lands. Dodges, transformations and Unison Raids stay blocked in the air.</li>
+ *   <li>Spells still cast on R while carried (Evan, Dec 16); {@code C} fires the Exceed's tap effect and
+ *       {@code B} or {@code Shift+B} lands (Evan, Dec 18). Dodges, transformations and Unison Raids stay blocked in the air.</li>
  * </ul>
  */
 public final class Exceeds {
@@ -150,6 +150,16 @@ public final class Exceeds {
      * Handles {@code B} when pressed by a Dragon Slayer: lifts off into real Aera flight if grounded/free, or sets
      * down gently if already carried. Returns false for non-Dragon Slayers so {@link TravelModes} runs.
      */
+    /**
+     * Evan (Dec 18): an Exceed is never faster than High Speed (a full High Speed run is about 0.56 blocks a tick),
+     * and its speed grows with level and rank: 0.30 blocks a tick at level 1 up to 0.50 at level 100, +0.01 per
+     * prestige (0.55 at Prestige V level 100). Wings in full forms keep their own 1.1.
+     */
+    public static double cruise(int level, int prestige) {
+        double lv = Math.clamp((level - 1) / 99.0, 0, 1);
+        return 0.30 + 0.20 * lv + 0.01 * Math.clamp(prestige, 0, 5);
+    }
+
     public static boolean use(ServerPlayer p, MagicData d) {
         ExceedDef def = forSchool(d.schoolId());
         if (def == null) return false;

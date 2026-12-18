@@ -221,6 +221,8 @@ final class SoundStacks {
         alias("arcaneguilds:darkness_wave", "arcaneguilds:snow_dragon");
         alias("arcaneguilds:demon_grip", "arcaneguilds:water_lock");
         alias("arcaneguilds:demon_blast", "arcaneguilds:thunderbolts_fate");
+        alias("arcaneguilds:open_gate_taurus", "arcaneguilds:giant_stomp");
+        alias("arcaneguilds:evil_explosion", "arcaneguilds:soul_extinctor");
         // Dec 12: Poison Dragon's own looks keep the sounds they had.
         alias("arcaneguilds:poison_mist", "arcaneguilds:thunderbolts_fate");
         alias("arcaneguilds:poison_scale_fangs", "arcaneguilds:storm_shred");

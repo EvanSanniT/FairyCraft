@@ -51,6 +51,8 @@ public final class PlayerMenuScreen extends Screen {
     /** The magic's own colour, for stripes and chips (never for text). */
     private int accent = ACCENT;
     private record Click(int x, int y, int w, int h, Runnable action) {}
+    /** The prestige button asks for a second click before it resets your level. */
+    private boolean prestigeConfirm;
     private boolean powerUpPage = true;
     private int powerUpScroll, powerUpRows, powerUpVisible;
     private int formsScroll, formsMaxScroll;
@@ -269,6 +271,8 @@ public final class PlayerMenuScreen extends Screen {
         if (overLabel) tip = Component.translatable("menu.arcaneguilds.prestige_damage", MageRank.prestigeRoman(prestige),
                 Math.round((MageRank.prestigeDamage(prestige) - 1) * 100));
         Stat[] all = Stat.values();
+        int unspent = s.getInt("unspent_points");
+        boolean spendable = s.getBoolean("manual_stats") && unspent > 0;
         int sy0 = top + 30;
         for (int i = 0; i < all.length; i++) {
             int col = i & 1, row = i >> 1;
@@ -284,6 +288,15 @@ public final class PlayerMenuScreen extends Screen {
             String name = MenuLayout.fit(all[i].title, colW - 12 - font.width(num) - 4, font::width);
             g.drawString(font, name, sx + 9, sy, INK, false);
             g.drawString(font, num, sx + colW - font.width(num), sy, INK, false);
+            // Evan (Dec 18): from Prestige III you place your own points; a + sits by each stat while you have some.
+            if (spendable) {
+                int bx = sx + colW + 1;
+                boolean overPlus = mx >= bx && mx < bx + 8 && my >= sy - 1 && my < sy + 9;
+                g.fill(bx, sy - 1, bx + 8, sy + 9, overPlus ? 0xff3a7d3a : 0xff5a9a5a);
+                g.drawString(font, "+", bx + 2, sy, 0xffffffff, false);
+                Stat st = all[i];
+                clicks.add(new Click(bx, sy - 1, 8, 10, () -> ClientPayloads.intent("stat_add", st.name())));
+            }
         }
         if (chartR > 0) {
             // Evan (Dec 9): the STR label sat on the XP bar; the chart starts lower.
@@ -308,7 +321,24 @@ public final class PlayerMenuScreen extends Screen {
             g.drawString(font, MenuLayout.fit(role.edge, statRoom - 9, font::width), left + 9, y2, MUTED, false);
             y2 += 11;
         }
-        for (String line : new String[] {hp, mana, xpLine, clashes}) {
+        String points = s.getBoolean("manual_stats")
+                ? (unspent > 0 ? unspent + " stat point" + (unspent == 1 ? "" : "s") + " to place: press +" : "")
+                : prestige < 3 ? "You place your own stat points from Prestige III" : "";
+        // Evan (Dec 18): at level 100 you can prestige here (the Phase 4 S-Class trial quests take this over later).
+        if (lv >= 100 && prestige < 5 && y2 + 18 <= bottom - 4) {
+            String pl = prestigeConfirm ? "Click again: back to Lv 1 at Prestige " + MageRank.prestigeRoman(prestige + 1)
+                    : "Prestige to " + MageRank.prestigeRoman(prestige + 1);
+            int bw = Math.min(room, font.width(pl) + 12);
+            g.fill(left, y2, left + bw, y2 + 16, FRAME);
+            g.fill(left + 1, y2 + 1, left + bw - 1, y2 + 15, prestigeConfirm ? 0xffe8c66a : ROW);
+            g.drawString(font, MenuLayout.fit(pl, bw - 12, font::width), left + 6, y2 + 4, INK, false);
+            clicks.add(new Click(left, y2, bw, 16, () -> {
+                if (prestigeConfirm) ClientPayloads.intent("prestige_up", "");
+                prestigeConfirm = !prestigeConfirm;
+            }));
+            y2 += 20;
+        }
+        for (String line : new String[] {points, hp, mana, xpLine, clashes}) {
             if (line.isEmpty() || y2 + 9 > bottom - 4) continue;
             g.drawString(font, MenuLayout.fit(line, room, font::width), left, y2, MUTED, false);
             y2 += 11;

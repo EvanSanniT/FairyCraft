@@ -712,4 +712,58 @@ public final class Step14Shapes {
             MeshFx.glow(ring, POSE, Materials.argb((float) (.9 * (1 - after / 8)), 0xF5EEF8), out.glow());
         }
     }
+
+    /**
+     * Evan (Dec 18): Open Gate: Taurus used Aquarius's water wave. Taurus now comes out of his own gate: a bull
+     * spirit in brown and white with gold horns swings his great axe down, and the blow tears a line of earth shock
+     * forward across the lane.
+     */
+    public static void taurusRampage(FxTarget out, Frame fr, double reach, double age, double life, int light) {
+        if (age >= life) return;
+        double rise = HeroShapes.snap(age, 4), fade = age > life - 6 ? Math.max(0, (life - age) / 6) : 1;
+        if (rise * fade < .03) return;
+        // The bull: a stout body, a white muzzle and two gold horns.
+        FxMesh body = Primitives.crystal(1, .6, 6);
+        fr.at(0, 1.15 * rise, .2, A);
+        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.5, .95 * rise, .4);
+        cel(out, body, Materials.EARTH, 0x8B5A2B, light, false);
+        FxMesh head = Primitives.sphere(1, 1);
+        fr.at(0, 2.1 * rise, .35, A);
+        POSE.origin(A[0], A[1], A[2]).aim(fr.f[0], fr.f[1], fr.f[2]).scale(.3 * rise);
+        cel(out, head, Materials.CELESTIAL, 0xFFF8E1, light, false);
+        FxMesh horn = Primitives.crystal(1, .35, 4);
+        for (int side = -1; side <= 1; side += 2) {
+            fr.at(side * .32 * rise, 2.3 * rise, .35, A);
+            POSE.origin(A[0], A[1], A[2]).aim(fr.r[0] * side + fr.u[0] * .7, fr.r[1] * side + fr.u[1] * .7,
+                    fr.r[2] * side + fr.u[2] * .7).scale(.07, .07, .38 * rise);
+            cel(out, horn, Materials.CELESTIAL, 0xF4D03F, light, false);
+        }
+        // The axe swings from overhead down in front of him over the first 6 ticks.
+        double swing = Math.min(1, age / 6.0), ang = (1 - swing) * 1.9;
+        double hy = 1.6 + Math.cos(ang) * 1.6, hz = .5 + Math.sin(ang) * 1.6;
+        fr.at(.45, 1.6, .5, B);
+        fr.at(.45, hy * rise, hz, C);
+        beam(out, B, C, .09, Materials.argb(.95f, 0x6E4A24));
+        FxMesh blade = Primitives.crescent(1, .9, .45, .2, 8);
+        POSE.origin(C[0], C[1], C[2]).axes(fr.r, fr.u, fr.f).roll(ang).scale(.75, .75, .35);
+        cel(out, blade, Materials.STEEL, 0xE8E8E8, light, false);
+        MeshFx.glow(blade, POSE, Materials.argb(.35f * (float) fade, 0xF4D03F), out.glow());
+        // The blow: a crack of earth shock racing forward with rocks kicked up along it.
+        if (swing < 1) return;
+        double run = Math.min(reach, (age - 6) * 1.6);
+        FxMesh rock = Primitives.crystal(1, .7, 5);
+        int n = (int) Math.max(1, run / .8);
+        for (int i = 0; i < n; i++) {
+            double z = 1.4 + i * .8, side = (MoveShapes.hash(i, 11) - .5) * .9;
+            double h = (.25 + .45 * MoveShapes.hash(i, 13)) * fade * Math.max(0, 1 - (run - z) / 6);
+            if (h < .03) continue;
+            fr.at(side, h * .5, z, A);
+            POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).roll(MoveShapes.hash(i, 17) * 3).scale(.22, h, .22);
+            cel(out, rock, Materials.EARTH, 0xA0703A, light, false);
+        }
+        fr.at(0, .08, 1.2, A);
+        fr.at(0, .08, 1.2 + run, B);
+        beam(out, A, B, .28, Materials.argb(.6f * (float) fade, 0xF4D03F));
+        beam(out, A, B, .1, Materials.argb(.9f * (float) fade, 0xFFF8E1));
+    }
 }
