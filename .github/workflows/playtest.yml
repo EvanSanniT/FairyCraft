@@ -1,0 +1,131 @@
+name: Release playtest
+
+# Evan (Dec 18): test everything before the public release without a human playtest.
+# sweep: bots on a GameTest server cast every spell, power-up, travel mode and item, and report each.
+# film:  the headless bench client records every move frame by frame; clips are made into MP4s.
+# Cloud agents can't download artifacts, so each job also prints its results into the log.
+on:
+  workflow_dispatch:
+    inputs:
+      film:
+        description: Record the spell films too
+        type: boolean
+        default: true
+  push:
+    branches: ['claude/**', 'magic/release-playtest']
+
+concurrency:
+  group: playtest-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sweep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Bots cast every spell and use every item
+        run: |
+          set -o pipefail
+          ./gradlew :neoforge:runPlaytestServer --no-daemon 2>&1 | tee "$RUNNER_TEMP/playtest.log" || true
+          grep -q '===== END PLAYTEST =====' "$RUNNER_TEMP/playtest.log"
+      - name: Report
+        if: always()
+        run: |
+          log="$RUNNER_TEMP/playtest.log"
+          awk '/===== END PLAYTEST =====/{exit} show{print} /===== PLAYTEST =====/{show=1}' "$log" > "$RUNNER_TEMP/report.tsv" || true
+          echo "=====FCTSV report====="
+          cat "$RUNNER_TEMP/report.tsv"
+          echo "=====END report====="
+          {
+            echo "## Release playtest"
+            echo
+            grep -A1 '===== END PLAYTEST =====' "$log" | tail -1
+            echo
+            echo '| result | kind | school | id | note |'
+            echo '| --- | --- | --- | --- | --- |'
+            awk -F'\t' 'NR>1 && $1!="PASS" {print "| "$1" | "$2" | "$3" | "$4" | "$13" |"}' "$RUNNER_TEMP/report.tsv"
+          } >> "$GITHUB_STEP_SUMMARY"
+          grep -nE 'Exception|ERROR' "$log" | grep -v 'DEBUG' | head -60 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playtest-report
+          path: ${{ runner.temp }}/report.tsv
+          if-no-files-found: ignore
+
+  film:
+    if: github.event_name == 'push' || inputs.film
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Headless OpenGL and ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils ffmpeg fonts-dejavu-core imagemagick
+      - name: Client options for an unattended run
+        run: |
+          mkdir -p neoforge/run-bench
+          cat > neoforge/run-bench/options.txt <<'OPT'
+          version:3955
+          onboardAccessibility:false
+          pauseOnLostFocus:false
+          tutorialStep:none
+          joinedFirstServer:true
+          skipMultiplayerWarning:true
+          renderDistance:4
+          simulationDistance:5
+          maxFps:60
+          guiScale:2
+          narrator:0
+          soundCategory_master:0.0
+          OPT
+      - name: Film every move in this shard
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          MESA_GL_VERSION_OVERRIDE: '4.5'
+          FC_FILM: '1'
+          FC_FILM_SHARD: ${{ matrix.shard }}
+          FC_FILM_SHARDS: '10'
+        run: |
+          timeout 75m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :neoforge:runBenchClient --no-daemon || {
+            status=$?
+            echo "Client exit code: $status"
+            tail -80 neoforge/run-bench/logs/latest.log || true
+          }
+          grep -E 'FairyCraft bench|Exception' neoforge/run-bench/logs/latest.log | tail -60 || true
+      - name: Make MP4s
+        if: always()
+        run: |
+          film=neoforge/run-bench/screenshots/fairycraft-bench/auto/film
+          test -d "$film" || { echo "no films"; exit 1; }
+          python3 -I tools/test/playtest/make_films.py "$film" common/src/main/resources/data/arcaneguilds/magic/moves common/src/main/resources/data/arcaneguilds/magic/schools "$RUNNER_TEMP/films"
+          ls -la "$RUNNER_TEMP/films"
+          for f in "$RUNNER_TEMP"/films/*.mp4; do
+            n=$(basename "$f" .mp4)
+            echo "=====FCMP4 $n====="
+            base64 -w 60000 "$f"
+            echo "=====END $n====="
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: films-${{ matrix.shard }}
+          path: ${{ runner.temp }}/films/
+          if-no-files-found: ignore

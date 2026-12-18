@@ -187,6 +187,11 @@ final class AutoBench {
                     server(mc, String.format(Locale.ROOT,
                             "summon minecraft:armor_stand %.2f %.2f %.2f {ShowArms:1b,NoGravity:1b,Invulnerable:1b}",
                             o.x, o.y, o.z + d));
+                // Films show a stand-in caster where the spells start.
+                if (FILM)
+                    server(mc, String.format(Locale.ROOT,
+                            "summon minecraft:armor_stand %.2f %.2f %.2f {ShowArms:1b,NoGravity:1b,Invulnerable:1b,Rotation:[0f,0f]}",
+                            o.x, o.y, o.z - 0.6));
                 plan();
                 stage = Stage.RUN;
             }
@@ -195,7 +200,30 @@ final class AutoBench {
         }
     }
 
+    static final boolean FILM = "1".equals(System.getenv("FC_FILM"));
+
+    /** Release playtest films: one job per school in this shard, nothing else. */
+    private static void planFilm() {
+        int shards = Math.max(1, Integer.parseInt(System.getenv().getOrDefault("FC_FILM_SHARDS", "1")));
+        int shard = Integer.parseInt(System.getenv().getOrDefault("FC_FILM_SHARD", "0"));
+        var schools = com.arcaneguilds.magic.MagicKits.active().moves().values().stream()
+                .map(MoveDef::school).distinct().sorted().toList();
+        Path out = root().resolve("film");
+        for (int i = 0; i < schools.size(); i++) {
+            if (i % shards != shard) continue;
+            String school = schools.get(i);
+            jobs.add(new Job("film-" + school.substring(school.indexOf(':') + 1), "lane",
+                    () -> LookBench.film(out.resolve(school.substring(school.indexOf(':') + 1)),
+                            move -> move.school().equals(school))));
+        }
+        log("film shard " + shard + "/" + shards + ": " + jobs.size() + " schools");
+    }
+
     private static void plan() {
+        if (FILM) {
+            planFilm();
+            return;
+        }
         jobs.add(new Job("crowd-20", "crowd-20", () ->
                 LookScenes.crowd20 = new CrowdLoadScene(Minecraft.getInstance(), LookBench.origin(), root().resolve("crowd-20"))));
         Path root = root();
@@ -595,7 +623,7 @@ final class AutoBench {
             started = false;
             locked = false;
             if (job == null) {
-                if (!Boolean.getBoolean("fairycraft.benchFormsOnly")) {
+                if (!FILM && !Boolean.getBoolean("fairycraft.benchFormsOnly")) {
                     LookBench.keepHud = false;
                     LookBench.reset();
                     savedGuiScale = mc.options.guiScale().get();
@@ -620,7 +648,7 @@ final class AutoBench {
         log("capturing " + job.name);
         job.start.run();
         started = true;
-        wait = 20 * 60 * 8; // watchdog: eight minutes per job
+        wait = 20 * 60 * (FILM ? 40 : 8); // watchdog: eight minutes per job (forty for a school's films)
     }
 
     private static void runLedger(Minecraft mc) {

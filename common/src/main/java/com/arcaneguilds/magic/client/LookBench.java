@@ -248,7 +248,63 @@ final class LookBench {
     }
 
     static boolean capturing() {
-        return shot >= 0;
+        return shot >= 0 || film;
+    }
+
+    // Release playtest films (Evan, Dec 18): every frame of every move, by day, for MP4 clips.
+    private static boolean film;
+    private static int frame;
+
+    /** Records every tick of each move into {@code dir/<move>/f0000.png ...}. */
+    static void film(Path dir, Predicate<MoveDef> include) {
+        reset();
+        catalogMoves = allMoves().stream().filter(include).toList();
+        if (catalogMoves.isEmpty()) return;
+        catalogIndex = 0;
+        move = catalogMoves.getFirst();
+        var mc = Minecraft.getInstance();
+        previousHud = mc.options.hideGui;
+        mc.options.hideGui = true;
+        output = dir;
+        film = true;
+        all = true;
+        startFilm();
+    }
+
+    private static void startFilm() {
+        frame = 0;
+        age = 0;
+        light = 0;
+        settle = 20;
+        rendered = false;
+    }
+
+    private static void tickFilm(Minecraft mc) {
+        if (!rendered || --settle > 0) return;
+        Path dir = output.resolve(moveSlug(move));
+        try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+            Files.createDirectories(dir);
+            image.writeToFile(dir.resolve(String.format(Locale.ROOT, "f%04d.png", frame)).toFile());
+        } catch (IOException e) {
+            film = false;
+            reset();
+            return;
+        }
+        if (++frame >= length()) {
+            if (catalogIndex + 1 >= catalogMoves.size()) {
+                film = false;
+                mc.options.hideGui = previousHud;
+                move = null;
+                age = 0;
+                return;
+            }
+            move = catalogMoves.get(++catalogIndex);
+            startFilm();
+            return;
+        }
+        age = frame;
+        settle = 1;
+        rendered = false;
     }
 
     private static void stopCapture() {
@@ -258,6 +314,7 @@ final class LookBench {
 
     static void reset() {
         stopCapture();
+        film = false;
         move = null;
         scene = null;
         paused = false;
@@ -296,6 +353,10 @@ final class LookBench {
         if (scene != null) LookScenes.tick(scene, origin);
         if (mc.screen != null) {
             rendered = false;
+            return;
+        }
+        if (film) {
+            tickFilm(mc);
             return;
         }
         if (shot < 0) {

@@ -80,3 +80,22 @@ tasks.register('prepareLoadTestSettings', Copy) {
 tasks.named('runLoadTestServer') {
     dependsOn 'prepareLoadTestSettings'
 }
+
+// Release playtest (Evan, Dec 18): bots cast every spell, power-up, travel mode and item and report each one.
+loom.runs {
+    playtestServer {
+        server()
+        runDir 'build/playtest'
+        vmArg '-Dneoforge.gameTestServer=true'
+        vmArg '-Dneoforge.enabledGameTestNamespaces=arcaneguilds_playtest'
+        vmArg '-Dfairycraft.playtest=true'
+        programArgs '--world', 'world'
+    }
+}
+tasks.register('preparePlaytestSettings', Copy) {
+    from rootProject.file('tools/test/server.properties')
+    into layout.buildDirectory.dir('playtest')
+}
+tasks.named('runPlaytestServer') {
+    dependsOn 'preparePlaytestSettings'
+}
