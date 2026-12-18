@@ -82,8 +82,8 @@ class Step32RulesTest {
     }
 
     @Test void lootIsRareAndFindsTheVanillaTables() {
-        assertEquals(0.002f, LostHooks.LACRIMA_CHANCE);
-        assertEquals(0.005f, LostHooks.TOME_CHANCE);
+        assertEquals(0.001f, LostHooks.LACRIMA_CHANCE);
+        assertEquals(0.002f, LostHooks.TOME_CHANCE);
         assertTrue(LostHooks.matches("minecraft:chests/ancient_city", LostHooks.LACRIMA_TABLES));
         assertTrue(LostHooks.matches("ResourceKey[minecraft:loot_table / minecraft:chests/stronghold_library]", LostHooks.TOME_TABLES));
         assertFalse(LostHooks.matches("minecraft:chests/simple_dungeon", LostHooks.TOME_TABLES));

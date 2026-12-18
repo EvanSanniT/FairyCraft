@@ -98,6 +98,9 @@ final class FxPresets {
                 }
             });
 
+    /** Ticks from cast to the gravity meteor landing; matches strength_kata.json delay_ticks. */
+    static final int GRAVITY_METEOR_DELAY = 12;
+
     private static Preset reg(String id, Material mat, Mark mark, Pose pose) {
         Preset p = new Preset(id, mat, mark, pose);
         PRESETS.put(id, p);
@@ -514,6 +517,36 @@ final class FxPresets {
                     return true;
                 });
 
+        reg("arcaneguilds:open_gate_taurus", Materials.EARTH, Mark.CRACK, Pose.OVERHEAD)
+                .groundSeal().duration(22).impactOffset(10)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) Step14Shapes.celestialGate(m.canvas(), LedgerEffects.frame(m, 0, -1.4, 0),
+                            u, u * t.duration(), 0xC08A3A, m.canvas().light());
+                    else Step14Shapes.taurusRampage(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
+                            Math.max(6, len), u * t.duration(), t.duration(), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    Step14Shapes.taurusRampage(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.add(0, 0, 1.8).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            10, elapsed, duration, canvas.light());
+                    return true;
+                });
+
+        // Evan (Dec 18): Evil Explosion used the Cards school's falling-card look. It is Satan Soul's own blast now:
+        // the black orb charges in the hands, then a dark dome bursts on the aimed spot.
+        reg("arcaneguilds:evil_explosion", Materials.DEMON, Mark.RUNE, Pose.TWO_HAND_CHARGE)
+                .groundSeal().duration(HeroShapes.DOME_TICKS)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    double age = u * t.duration();
+                    if (tell) {
+                        Vec3 o = m.origin();
+                        HeroShapes.demonOrb(m.canvas(), o.x, o.y, o.z, .12 + u * .3, age, m.canvas().light());
+                    } else {
+                        Vec3 at = m.at(0, 0, len);
+                        HeroShapes.dome(m.canvas(), at.x, at.y, at.z, Math.max(2, t.size()), age, m.canvas().light());
+                    }
+                });
+
         reg("arcaneguilds:solid_script_fire", Materials.SCRIPT_BLUE, Mark.SCORCH, Pose.PALM_THRUST)
                 .benchRange(10)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step14Shapes.scriptWord(
@@ -767,6 +800,38 @@ final class FxPresets {
                         m.canvas(), LedgerEffects.frame(m, 0, 0, 0), tell, Math.max(2, len),
                         u * t.duration(), t.duration(),
                         d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0xD35400), m.canvas().light()));
+
+        // Evan (Dec 18): Stink Flame bursts from the ground at the aimed spot (it used Sacred Song's floating rings).
+        reg("arcaneguilds:stink_flame", Materials.PURPLE_FLAME, Mark.SCORCH, Pose.TWO_HAND_CHARGE)
+                .groundSeal().strikeOriginZ().aimTellAtB().duration(24)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
+                            Materials.PURPLE_FLAME.tinted(0xFFE8D23A), 0xFFF2A8, u * t.duration(), m.canvas().light());
+                    else Step14Shapes.stinkFlame(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Math.max(2, t.size()),
+                            u * t.duration(), t.duration(), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    Step14Shapes.stinkFlame(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.add(0, 0, 7).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0), 3.0, elapsed, duration,
+                            canvas.light());
+                    return true;
+                });
+
+        // Evan (Dec 18): Gravity's "Strength" Kata is a meteor that drops on the aimed spot, not a stomp.
+        reg("arcaneguilds:gravity_meteor", Materials.GRAVITY, Mark.CRACK, Pose.OVERHEAD)
+                .groundSeal().strikeOriginZ().aimTellAtB().duration(GRAVITY_METEOR_DELAY + 22).impactOffset(GRAVITY_METEOR_DELAY + 1)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Materials.GRAVITY,
+                            0xF5EEF8, u * t.duration(), m.canvas().light());
+                    else Step14Shapes.gravityMeteor(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Math.max(2, t.size()),
+                            u * t.duration(), GRAVITY_METEOR_DELAY, t.duration(), m.canvas().light());
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    Step14Shapes.gravityMeteor(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
+                            feet.add(0, 0, 7).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0), 3.0, elapsed,
+                            GRAVITY_METEOR_DELAY, duration, canvas.light());
+                    return true;
+                });
 
         reg("arcaneguilds:giant_stomp", Materials.TITAN, Mark.CRACK, Pose.OVERHEAD)
                 .groundSeal().duration(16)

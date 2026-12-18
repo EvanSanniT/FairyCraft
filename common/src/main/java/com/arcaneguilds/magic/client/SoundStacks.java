@@ -221,6 +221,8 @@ final class SoundStacks {
         alias("arcaneguilds:darkness_wave", "arcaneguilds:snow_dragon");
         alias("arcaneguilds:demon_grip", "arcaneguilds:water_lock");
         alias("arcaneguilds:demon_blast", "arcaneguilds:thunderbolts_fate");
+        alias("arcaneguilds:open_gate_taurus", "arcaneguilds:giant_stomp");
+        alias("arcaneguilds:evil_explosion", "arcaneguilds:soul_extinctor");
         // Dec 12: Poison Dragon's own looks keep the sounds they had.
         alias("arcaneguilds:poison_mist", "arcaneguilds:thunderbolts_fate");
         alias("arcaneguilds:poison_scale_fangs", "arcaneguilds:storm_shred");
@@ -270,6 +272,8 @@ final class SoundStacks {
                 "item.armor.equip_iron@0.8*.9+block.chain.place@0.8*.45", "block.anvil.hit@1.5*.45",
                 "block.chain.break@1.15*.45", "");
         alias("arcaneguilds:beast_soul_roar", "arcaneguilds:giant_stomp");
+        alias("arcaneguilds:gravity_meteor", "arcaneguilds:giant_stomp");
+        alias("arcaneguilds:stink_flame", "arcaneguilds:purple_net");
         alias("arcaneguilds:beast_soul_iron_hide", "arcaneguilds:giant_stomp");
         alias("arcaneguilds:beast_soul_charge", "arcaneguilds:high_speed_rush");
         alias("arcaneguilds:dark_ecriture_darkness_full", "arcaneguilds:satan_soul");
