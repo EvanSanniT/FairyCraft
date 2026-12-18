@@ -32,24 +32,41 @@ Same rules as before: one step branch `magic/step-4.N-<topic>`, `HANDOFF.md`, pu
 
 - **Story quests start by talking to NPCs** (Evan, Dec 18): the Guild Master at your guild hall, and a client or town elder in each arc's town (descriptive titles in the realms). Talking opens the chapter; turning in a quest is a talk too. The job board gives side and daily jobs.
 - **Quest Book** in the K menu (our own, D1): it tracks what the NPCs gave you, with chapters per arc drawn as a node map (as in the clip Evan sent), each node a quest with its tasks, rewards and what it unlocks. Side chapters, daily and weekly jobs, and a "how it works" chapter that teaches each system (casting, forms, items, vehicles). Quests are data files, so new ones need no code.
-- **What quests give:** most of a run's XP *(Claude's number: about 70% if you follow the story; jobs and hunts make up the rest)*, **Spell Scrolls** that teach pool moves (rank alone no longer teaches them), items, armour, blueprints, cosmetics, titles, and story flags (Tartaros opens the Ice Devil Slayer duel). Lost Magic stays a rare find in the world, never a quest reward.
+- **What quests give:** most of a run's XP *(Claude's numbers: story quests about 55%, other quests about 35%, mobs and the rest about 10%)*, **Spell Scrolls** that teach pool moves (rank alone no longer teaches them), items, armour, blueprints, cosmetics, titles, and story flags (Tartaros opens the Ice Devil Slayer duel). Lost Magic stays a rare find in the world, never a quest reward.
 - **Every quest has a power rating:** `prestige x 100 + level` (Prestige V level 100 = 600). Mobs spawned for a quest scale to it. **Mini-bosses are 5% above it, bosses 10% above** *(Claude's numbers)*, so a boss is a little harder than the level the quest asks for. You can start a quest up to 10% under its rating; below that it warns you.
-- **Quest types (mix them inside every arc):** hunt, escort, stealth (stay unseen), heist (get in, take it, get out), defence waves, timed survival, races (on foot or in a vehicle), vehicle chase, puzzle (runes, seals, light beams), ritual sabotage, investigation (talk, follow clues, pick the right suspect), duels, tournament brackets, building (rebuild something with the town), crafting (forge or brew it), collection, sky-island hops, transformation trials, boss raids (party), and choices that change the next quest.
+- **Two kinds of quests (Evan, Dec 18 19:31 UTC):** the **storyline**, at least 95% canon (a quest that doesn't move the story forward goes to the other quests instead), and **other quests**, a much bigger and always growing set so there is always something new and fun to do on the server, every one of them rewarded (section 2c).
+- **Quest types (used in both kinds):** hunt, escort, stealth (stay unseen), heist (get in, take it, get out), defence waves, timed survival, races (on foot or in a vehicle), vehicle chase, puzzle (runes, seals, light beams), ritual sabotage, investigation (talk, follow clues, pick the right suspect), duels, tournament brackets, building (rebuild something with the town), crafting (forge or brew it), collection, sky-island hops, transformation trials, boss raids (party), and choices that change the next quest.
 
 ## 2b. Progression that keeps pace with the story (Evan, Dec 18)
 
 Checked against main's numbers (`XpCurve`, `progression.json`, `MageRank`): ranks are D Lv 1-49, C 50-59, B 60-69, A 70-84, S 85-100. Level 100 costs 1.46 million XP at Prestige 0, and each prestige costs 20% more, so all of Part 1 (Prestige 0 Lv 1 to Prestige V Lv 100) is **13.1 million XP**. Today a player grinding mobs earns a few thousand XP an hour, so without quests Part 1 would take thousands of hours. Quests have to carry it.
 
 - **Arcs are placed by play time, not by level.** The XP curve is steep at the top of each run (levels 80 to 100 are about half of a run), so arcs evenly spaced by level would bunch up early and leave long empty stretches late (the draft 2 table had 7 arcs in the first 11% of the XP and 31% between Sun Village and Tartaros). The table below places each arc so play time between arcs stays even.
-- **Target: about 140 hours** for Part 1 if you follow the story *(Claude's number)*: about 33 hours for the first run to the S-Class trial, then 9 to 12 hours per canon arc, and 25 hours for Tartaros. Side arcs add about 5 hours each.
-- **Each chapter's XP budget** is the XP between its rating and the next chapter's. Quests give **70%** of it, split over the chapter's quests by size (boss quests more). Quest mobs, jobs and hunts give the rest, and quest mobs give XP scaled to the quest's rating (today a kill gives at most 60 XP).
+- **Target: about 140 hours** for Part 1, playing the story with the other quests alongside *(Claude's number)*: about 33 hours for the first run to the S-Class trial, then 9 to 12 hours per canon arc, and 25 hours for Tartaros.
+- **Each chapter's XP budget** is the XP between its rating and the next chapter's. Story quests give **55%** of it, split over the chapter's quests by size (boss quests more). Other quests give about 35% and mobs the rest, and quest mobs give XP scaled to the quest's rating (today a kill gives at most 60 XP).
 - **Catch-up and no skipping:** below a chapter's rating, jobs at your level give up to double XP until you reach it. Above it, an earlier chapter's XP falls off, so replaying easy quests is not the fast way up.
 - **Prestige runs fit the story:** run 0 is arcs 1 to 8 and the S-Class trial; Prestige I is Oración Seis and Edolas; II is Tenrou; III is X791 and the Grand Magic Games; IV is Sun Village; V is Tartaros. Gear, Spell Scrolls and stat points (manual stats from Prestige III, as on main) come from quests along the way.
 - **Story pace test** (part of step 4.3, rerun in P3): a JUnit model that plays the story as a normal player (quest XP + 30% from mobs) checks that every chapter is reached within 10% of its rating and that no gap between arcs is more than 15 hours. A bot GameTest runs one quest of each type at its rating and checks that a player at that rating can win it, the mini-bosses need a little more, and the bosses need a little more again.
 
+## 2c. Other quests: always something new to do (Evan, Dec 18)
+
+Not part of the storyline, but a big part of Phase 4's effort. Every quest here is rated like the story (enemies scale to your rating), gives XP, Jewel and a reward worth the time, and is data-driven so new ones ship without code. *(Kinds, counts and timings are Claude's.)*
+
+- **Guild job board:** requests posted at your guild hall and in every town, refreshed daily, sorted D to S and by prestige. Hunts, escorts, deliveries, rescues, investigations, guarding a town at night, clearing a dungeon. A few hundred templates with random places, targets and twists, so the same job rarely plays the same way twice.
+- **Daily and weekly jobs:** 3 daily and 3 weekly picks per player, plus a guild weekly the whole guild fills together.
+- **Bounties:** named dark-mage outlaws (descriptive titles) roaming the world with a Wanted poster; hunt them alone or with a party, or turn them in alive for more.
+- **World events:** server-wide, announced in chat: a dragon sighting, a dark guild raid on a town, a meteor of lacrima, a Rune Knight call to arms. Everyone nearby can join; rewards by contribution.
+- **Dungeons and lairs:** generated dungeons with puzzles, traps and a boss, from D rank to Prestige V, with weekly modifiers.
+- **Side stories:** short chains with their own characters, including the anime-only arcs (Daphne, Key of the Starry Sky, Eclipse Celestial Spirits) and originals about towns, guilds and spirits.
+- **Guild and town quests:** build up your guild hall and help towns grow (new shops and services as you help).
+- **Crafting, vehicle and cosmetic quests:** forge a weapon, build an engine, win a race, earn a cosmetic set.
+- **Mastery trials:** per school, at each move level and prestige: hit 20 moving targets, hold a shield through a barrage, finish an obstacle course with your movement spell.
+- **Competitive:** weekly tournaments and duel brackets, timed time-trial leaderboards, the Grand Magic Games as a yearly server event after the story arc.
+- **Seasons:** a rotating season every few weeks with its own quest line, cosmetics and leaderboards, so returning players always find something new.
+
 ## 3. Story Part 1: from the first job to Tartaros
 
-All 15 canon arcs up to Tartaros, plus 3 anime-only arcs as optional side chapters. Each arc is a chapter of 6 to 12 quests with at least one mini-boss and a boss. Ratings rise in a straight line so a player following the story keeps up without grinding.
+All 15 canon arcs up to Tartaros, and nothing else: the storyline is at least 95% canon (Evan). The 3 anime-only arcs moved to the other quests as side stories (section 2c). Each arc is a chapter of 6 to 12 quests with at least one mini-boss and a boss. Ratings rise in a straight line so a player following the story keeps up without grinding.
 
 | # | Arc | Opens at | Rating | About hour | Quest ideas | Boss (title) |
 |---|---|---|---|---|---|---|
@@ -63,17 +80,14 @@ All 15 canon arcs up to Tartaros, plus 3 anime-only arcs as optional side chapte
 | 8 | Battle of Fairy Tail | S, Lv 88 | 88 | 27 | Destroy Thunder Palace lacrima across town on a timer, rune-trap puzzles, guild duel bracket | Lightning Heir |
 | | S-Class trial, then Prestige I | S, Lv 100 | 100 | 33 | (existing prestige path) | |
 | 9 | Oración Seis | P I, D, Lv 25 | 125 | 36 | Guild alliance campaign, six dark mage mini-bosses, stop the walking city | Nirvana's Master |
-| 10 | Daphne *(side, anime)* | P I, A, Lv 72 | 172 | 45 | Lacrima mech chase in vehicles | The Dragonoid |
-| 11 | Edolas | P I, S, Lv 93 | 193 | 50 | Wraps the existing Edolas journey, factions, counterpart and Dorma Anim raid | The Fairy Hunter, Dorma Anim |
-| 12 | Tenrou Island | P II, A, Lv 79 | 279 | 60 | S-Class trial with a partner, dark guild invasion, escape the black dragon (survival) | Grimoire's Master |
-| 13 | X791 | P III, C, Lv 54 | 354 | 72 | Seven years later: rebuild the guild hall, pay its debts, old rivals return | Twilight Ogre's Boss |
-| 14 | Key of the Starry Sky *(side, anime)* | P III, A, Lv 80 | 380 | 82 | Collect the clock parts across Fiore | The Clock's Herald |
-| 15 | Grand Magic Games | P III, S, Lv 94 | 394 | 87 | Scripted Games: Hidden, Chariot, Pandemonium, Naval Battle, the Battle; then the dragon festival (Fire Dragon King Mode unlocks) | Dragon of the Eclipse |
-| 16 | Eclipse Celestial Spirits *(side, anime)* | P IV, C, Lv 52 | 452 | 99 | Corrupted Zodiac hosts on the Spirit World isles | Corrupted Zodiac keepers |
-| 17 | Sun Village | P IV, A, Lv 73 | 473 | 104 | Thaw the giants' village, recover the Eternal Flame | Tomb Raider Chief |
-| 18 | Tartaros | P V, D, Lv 29 | 529 | 116 | Face bomb countdown across the map, the existing Cube runs and nine gate demons spread over the run, Barrier Particles; the Underworld King needs P V Lv 100 (rating 600). **Built for a party of 4** (Evan, Dec 18): gate demons and the King are tuned so four Prestige V level 100 players win; fewer can enter, but solo is meant to be very hard | The Underworld King |
+| 10 | Edolas | P I, S, Lv 93 | 193 | 50 | Wraps the existing Edolas journey, factions, counterpart and Dorma Anim raid | The Fairy Hunter, Dorma Anim |
+| 11 | Tenrou Island | P II, A, Lv 79 | 279 | 60 | S-Class trial with a partner, dark guild invasion, escape the black dragon (survival) | Grimoire's Master |
+| 12 | X791 | P III, C, Lv 54 | 354 | 72 | Seven years later: rebuild the guild hall, pay its debts, old rivals return | Twilight Ogre's Boss |
+| 13 | Grand Magic Games | P III, S, Lv 94 | 394 | 87 | Scripted Games: Hidden, Chariot, Pandemonium, Naval Battle, the Battle; then the dragon festival (Fire Dragon King Mode unlocks) | Dragon of the Eclipse |
+| 14 | Sun Village | P IV, A, Lv 73 | 473 | 104 | Thaw the giants' village, recover the Eternal Flame | Tomb Raider Chief |
+| 15 | Tartaros | P V, D, Lv 29 | 529 | 116 | Face bomb countdown across the map, the existing Cube runs and nine gate demons spread over the run, Barrier Particles; the Underworld King needs P V Lv 100 (rating 600). **Built for a party of 4** (Evan, Dec 18): gate demons and the King are tuned so four Prestige V level 100 players win; fewer can enter, but solo is meant to be very hard | The Underworld King |
 
-*Ratings, hours and quest ideas are Claude's (hours assume the 140-hour target in 2b); boss titles follow the realms' descriptive-title rule.* Arc list: canon arcs in order from the Fairy Tail arc lists (Fiction Horizon, Dec 2026). Tartaros finishes Part 1; the Phase 5 curses and Third Origin follow it. The existing Edolas, Spirit World and Tartaros content becomes chapters 11, 16 and 18 rather than standalone places.
+*Ratings, hours and quest ideas are Claude's (hours assume the 140-hour target in 2b); boss titles follow the realms' descriptive-title rule.* Arc list: canon arcs in order from the Fairy Tail arc lists (Fiction Horizon, Dec 2026). Tartaros finishes Part 1; the Phase 5 curses and Third Origin follow it. The existing Edolas and Tartaros content becomes chapters 10 and 15 rather than standalone places; the Spirit World hosts the Loke arc and the Celestial side stories.
 
 ## 4. Spells that look like real magic
 
@@ -150,17 +164,17 @@ GPT Astra for engine work, Sol (Medium) for data waves. **Brad** = needs his wor
 | 4.1 | Spell look revamp I: Ice-Make pilot, Fire redo, Gravity; read at range | Sol |
 | 4.2 | Lost Magic movement forms; Exceed speed and flight by level and rank | Sol |
 | 4.3 | Quest engine, story NPCs and Quest Book: chapters, node map, tasks, rewards, power rating, quest-scaled mobs, XP budgets, story pace test | Astra |
-| 4.4 | Story chapter 1: arcs 1 to 8 (D to S, first run) | Astra |
+| 4.4 | Story chapter 1: arcs 1 to 8 (D to S, first run); other quests I: job board, dailies and weeklies, bounties | Astra |
 | 4.5 | Pool engine, Spell Scrolls, spell wheel, Spellbook | Astra |
 | 4.6 | Pools wave A: all schools to 12 | Sol |
 | 4.7 | Requip armour sets and weapon stats (Guns, Cards too) | Astra |
 | 4.8 | Second Origin, aura, seal marks, title cards; Celestial spirit companions from Prestige I | Astra |
 | 4.9 | Magic items for 30 schools, drops, anti-farming | Sol |
 | 4.10 | Engineering Bench, parts, SE-Plug, Earth Land vehicles, blueprints | Astra |
-| 4.11 | Story chapter 2: arcs 9 to 12 (Prestige I to II), Edolas magic rules and lacrima food | Astra |
+| 4.11 | Other quests II: world events, dungeons, side stories; story chapter 2: arcs 9 to 11 (Prestige I to II), Edolas magic rules and lacrima food | Astra |
 | 4.12 | Pools wave B: all to 20 | Sol |
 | 4.13 | Wardrobe and cosmetics | Sol |
-| 4.14 | Story chapter 3: arcs 13 to 17 (Prestige III to IV), Fire Dragon King Mode | Astra |
+| 4.14 | Other quests III: guild and town, crafting, mastery trials, tournaments, seasons; story chapter 3: arcs 12 to 14 (Prestige III to IV), Fire Dragon King Mode | Astra |
 | 4.15 | Story chapter 4: Tartaros (Prestige V), Face countdown; Wizard Saints (**Brad** for the world) | Astra |
 | 4.16 | Pools wave C: all to 30 with Legendary moves | Sol |
 | 4.17 | Spell look revamp II: every remaining school | Sol |
@@ -179,5 +193,5 @@ GPT Astra for engine work, Sol (Medium) for data waves. **Brad** = needs his wor
 5. **D5 X-Ball:** a story item that lets you cast during an Edolas quest.
 6. **D6 Damage numbers:** on, with a toggle.
 7. **D7 Summoned beasts:** Celestial Spirits only; spirits come out with you from Prestige I (section 10, step 4.8). Evan's change.
-8. **D8 Anime-only arcs** (Daphne, Key of the Starry Sky, Eclipse Celestial Spirits): optional side chapters.
+8. **D8 Anime-only arcs** (Daphne, Key of the Starry Sky, Eclipse Celestial Spirits): side stories in the other quests, not the storyline (Evan, Dec 18 19:31 UTC: the storyline is at least 95% canon).
 9. **D9 Releases in Phase 4:** a 0.9.x patch after each step, each with Evan's yes.
