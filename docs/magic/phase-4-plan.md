@@ -71,7 +71,7 @@ All 15 canon arcs up to Tartaros, plus 3 anime-only arcs as optional side chapte
 | 15 | Grand Magic Games | P III, S, Lv 94 | 394 | 87 | Scripted Games: Hidden, Chariot, Pandemonium, Naval Battle, the Battle; then the dragon festival (Fire Dragon King Mode unlocks) | Dragon of the Eclipse |
 | 16 | Eclipse Celestial Spirits *(side, anime)* | P IV, C, Lv 52 | 452 | 99 | Corrupted Zodiac hosts on the Spirit World isles | Corrupted Zodiac keepers |
 | 17 | Sun Village | P IV, A, Lv 73 | 473 | 104 | Thaw the giants' village, recover the Eternal Flame | Tomb Raider Chief |
-| 18 | Tartaros | P V, D, Lv 29 | 529 | 116 | Face bomb countdown across the map, the existing Cube runs and nine gate demons spread over the run, Barrier Particles; the Underworld King needs P V Lv 100 (rating 600) | The Underworld King |
+| 18 | Tartaros | P V, D, Lv 29 | 529 | 116 | Face bomb countdown across the map, the existing Cube runs and nine gate demons spread over the run, Barrier Particles; the Underworld King needs P V Lv 100 (rating 600). **Built for a party of 4** (Evan, Dec 18): gate demons and the King are tuned so four Prestige V level 100 players win; fewer can enter, but solo is meant to be very hard | The Underworld King |
 
 *Ratings, hours and quest ideas are Claude's (hours assume the 140-hour target in 2b); boss titles follow the realms' descriptive-title rule.* Arc list: canon arcs in order from the Fairy Tail arc lists (Fiction Horizon, Dec 2026). Tartaros finishes Part 1; the Phase 5 curses and Third Origin follow it. The existing Edolas, Spirit World and Tartaros content becomes chapters 11, 16 and 18 rather than standalone places.
 
