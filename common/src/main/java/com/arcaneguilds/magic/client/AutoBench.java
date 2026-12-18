@@ -188,14 +188,17 @@ final class AutoBench {
                             "summon minecraft:armor_stand %.2f %.2f %.2f {ShowArms:1b,NoGravity:1b,Invulnerable:1b}",
                             o.x, o.y, o.z + d));
                 // Films show a stand-in caster where the spells start.
-                if (FILM)
+                if (FILM && !LIVE)
                     server(mc, String.format(Locale.ROOT,
                             "summon minecraft:armor_stand %.2f %.2f %.2f {ShowArms:1b,NoGravity:1b,Invulnerable:1b,Rotation:[0f,0f]}",
                             o.x, o.y, o.z - 0.6));
                 plan();
                 stage = Stage.RUN;
             }
-            case RUN -> run(mc);
+            case RUN -> {
+                if (LivePlaytest.running()) LivePlaytest.tick(mc);
+                run(mc);
+            }
             case DONE -> {}
         }
     }
@@ -219,7 +222,38 @@ final class AutoBench {
         log("film shard " + shard + "/" + shards + ": " + jobs.size() + " schools");
     }
 
+    static final boolean LIVE = "1".equals(System.getenv("FC_LIVE"));
+
+    /** Release playtest, live: the bench player casts every spell of each school in this shard. */
+    private static void planLive() {
+        int shards = Math.max(1, Integer.parseInt(System.getenv().getOrDefault("FC_FILM_SHARDS", "1")));
+        int shard = Integer.parseInt(System.getenv().getOrDefault("FC_FILM_SHARD", "0"));
+        var all = com.arcaneguilds.magic.MagicKits.active().moves().values().stream()
+                .map(MoveDef::school).distinct().sorted().toList();
+        // Spread the three 130-move schools (Beast, Demon, Animal Soul) over different shards.
+        var schools = new java.util.ArrayList<>(all);
+        schools.sort(java.util.Comparator.comparingLong((String s) -> -com.arcaneguilds.magic.MagicKits.active().moves()
+                .values().stream().filter(m -> m.school().equals(s)).count()).thenComparing(s -> s));
+        Path out = root().resolve("live");
+        long[] load = new long[shards];
+        for (String school : schools) {
+            int best = 0;
+            for (int i = 1; i < shards; i++) if (load[i] < load[best]) best = i;
+            load[best] += com.arcaneguilds.magic.MagicKits.active().moves().values().stream()
+                    .filter(m -> m.school().equals(school)).count();
+            if (best != shard) continue;
+            jobs.add(new Job("live-" + school.substring(school.indexOf(':') + 1), "live",
+                    () -> LivePlaytest.start(school, out)));
+        }
+        server(Minecraft.getInstance(), "difficulty easy");
+        log("live shard " + shard + "/" + shards + ": " + jobs.size() + " schools");
+    }
+
     private static void plan() {
+        if (LIVE) {
+            planLive();
+            return;
+        }
         if (FILM) {
             planFilm();
             return;
@@ -564,8 +598,9 @@ final class AutoBench {
             job = null;
         }
         if (job != null && started) {
-            if (LookBench.capturing() && --wait > 0) return;
-            if (LookBench.capturing()) {
+            boolean busy = LookBench.capturing() || LivePlaytest.running();
+            if (busy && --wait > 0) return;
+            if (busy) {
                 log("gave up on " + job.name + " (no progress)");
                 LookBench.reset();
             } else log("finished " + job.name);
@@ -623,7 +658,7 @@ final class AutoBench {
             started = false;
             locked = false;
             if (job == null) {
-                if (!FILM && !Boolean.getBoolean("fairycraft.benchFormsOnly")) {
+                if (!FILM && !LIVE && !Boolean.getBoolean("fairycraft.benchFormsOnly")) {
                     LookBench.keepHud = false;
                     LookBench.reset();
                     savedGuiScale = mc.options.guiScale().get();
@@ -648,7 +683,7 @@ final class AutoBench {
         log("capturing " + job.name);
         job.start.run();
         started = true;
-        wait = 20 * 60 * (FILM ? 40 : 8); // watchdog: eight minutes per job (forty for a school's films)
+        wait = 20 * 60 * (FILM || LIVE ? 40 : 8); // watchdog: eight minutes per job (forty for a school's films)
     }
 
     private static void runLedger(Minecraft mc) {
@@ -1024,6 +1059,7 @@ final class AutoBench {
                 switch (preset) {
                     case "crowd-20" -> tp(o.add(11, 10, -12), o.add(0, 1, 7));
                     case "caster" -> tp(o.add(0, 0, -0.8), null);
+                    case "live" -> tp(o, o.add(0, 1.4, 9.5));
                     // Square to the flight path, about 4 blocks away, like the concept render.
                     case "lane" -> tp(o.add(11, 2.5, 5), o.add(0, 0.5, 5));
                     case "hero" -> tp(o.add(4.2, 0.2, 4.2), o.add(0, 1.6, 4.6));
