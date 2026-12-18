@@ -1100,6 +1100,7 @@ public final class Casting {
     }
 
     private static void startCast(ServerPlayer p, MagicData d, MoveDef m) {
+        ManaCharge.stop(p); // Step 4.2: casting ends a Mana charge.
         // Edolas E1.3: no magic in Edolas without an X-Ball. Checked first, so no Mana is spent.
         if (com.arcaneguilds.world.edolas.EdolasMagic.blocks(p)) {
             fizzle(p, m);
@@ -3001,6 +3002,7 @@ public final class Casting {
         setFormScale(p, 1.0);
         TravelModes.clear(p);
         Exceeds.clear(p);
+        ManaCharge.clear(p);
         rushes.remove(p.getUUID());
         var g = guards.get(p);
         if (g != null) endGuard(p, g);

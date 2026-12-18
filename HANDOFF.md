@@ -16,7 +16,7 @@ Branch `magic/step-4.2-transformations`, built on `magic/fixes-dec18` (PR 138). 
 - [ ] Partial held forms (Iron Bull, Lizardman, Satan Soul partials...) off the spell slots and onto H, picked in the Forms tab. Watch `FormSlots.transformationSlot`, `LoadoutRules`, the Forms tab in `PlayerMenuScreen`, and HUD hints ("V transform" text -> "H").
 - [ ] Dual-mode spells: canon names first (research), new move JSONs with `form` set to the mode, loadout swap while the power-up runs.
 - [ ] Lost Magic movement forms (TravelModes entries, TravelFx looks).
-- [ ] Mana charge (new key, intent, `MagicData.regen` boost, aura FX).
+- [x] Mana charge: `ManaCharge` (hold J, 4x regen, ignores the post-cast pause; moving half a block, a hit, a cast or full Mana stops it), HUD hint, GameTests `Step42Tests`. Still to do: an aura look while charging; block charging in Edolas once step 4.11's lacrima-food rule lands.
 - [ ] GameTests for each, then PR.
 
 ## Rules

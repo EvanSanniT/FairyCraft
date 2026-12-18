@@ -1,0 +1,61 @@
+package com.arcaneguilds.neoforge.test;
+
+import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.magic.ManaCharge;
+import com.arcaneguilds.magic.Power;
+import com.arcaneguilds.magic.School;
+import com.arcaneguilds.magic.progress.Stats;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** Step 4.2 (Evan, Dec 18): holding J charges Mana 4x faster; moving stops it. */
+@GameTestHolder("arcaneguilds")
+@PrefixGameTestTemplate(false)
+public class Step42Tests {
+    private static ServerPlayer mage(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 12, 1))));
+        p.setNoGravity(true);
+        p.setDeltaMovement(Vec3.ZERO);
+        p.setOnGround(true);
+        var data = PlayerStore.INSTANCE.magic(p);
+        h.assertTrue(data.bind(School.FIRE, 0), "The mage can pick its initial school");
+        Power.syncAttributes(p);
+        return p;
+    }
+
+    @GameTest(template = "empty", batch = "step42", timeoutTicks = 120)
+    public static void manaChargeFillsFaster(GameTestHelper h) {
+        var p = mage(h);
+        var d = PlayerStore.INSTANCE.magic(p);
+        d.drain(d.mana(), p.server.overworld().getGameTime());
+        h.assertTrue(ManaCharge.start(p), "Charging starts on the ground with Mana to fill");
+        float perSecond = 6f * ManaCharge.MULTIPLIER * Stats.regenMultiplier(d);
+        h.runAfterDelay(45, () -> {
+            p.setDeltaMovement(Vec3.ZERO);
+            h.assertTrue(ManaCharge.charging(p), "Still charging while standing still");
+            h.assertTrue(d.mana() >= perSecond * 1.9f,
+                    "Charging fills about 4x faster: " + d.mana() + " after ~2 s, want " + perSecond * 2);
+            ManaCharge.stop(p);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step42", timeoutTicks = 80)
+    public static void movingStopsTheCharge(GameTestHelper h) {
+        var p = mage(h);
+        var d = PlayerStore.INSTANCE.magic(p);
+        d.drain(d.mana(), p.server.overworld().getGameTime());
+        h.assertTrue(ManaCharge.start(p), "Charging starts");
+        h.runAfterDelay(5, () -> p.teleportTo(p.getX() + 2, p.getY(), p.getZ()));
+        h.runAfterDelay(30, () -> {
+            h.assertFalse(ManaCharge.charging(p), "Moving away stops the charge");
+            h.succeed();
+        });
+    }
+}

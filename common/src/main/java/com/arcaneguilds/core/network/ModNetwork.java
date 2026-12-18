@@ -152,6 +152,8 @@ public final class ModNetwork {
                                                     .filter(st -> st.name().equals(m.school)).findFirst().orElse(null);
                                             com.arcaneguilds.magic.progress.Stats.spend(p, stat);
                                         }
+                                        case "charge_start" -> com.arcaneguilds.magic.ManaCharge.start(p);
+                                        case "charge_stop" -> com.arcaneguilds.magic.ManaCharge.stop(p);
                                         case "prestige_up" -> com.arcaneguilds.magic.progress.Progression.prestigeUp(p);
                                         case "lost_review", "lost_accept", "lost_decline" ->
                                                 com.arcaneguilds.magic.LostMagic.respond(p, m.action, m.school, m.revision);
@@ -672,6 +674,7 @@ public final class ModNetwork {
         t.putString("exceed_tap", exceed == null ? "" : exceed.tapName());
         t.putBoolean("exceed_unlocked", exceed != null && com.arcaneguilds.magic.Exceeds.unlocked(p));
         t.putBoolean("exceed_carrying", exceedActive != null);
+        t.putBoolean("mana_charging", com.arcaneguilds.magic.ManaCharge.charging(p));
         t.putBoolean("exceed_hidden", persistent.lost().hideExceed());
         t.putInt("exceed_cd", com.arcaneguilds.magic.Exceeds.cooldown(p));
         t.putInt("exceed_tap_cd", com.arcaneguilds.magic.Exceeds.tapCooldown(p));
