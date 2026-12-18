@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "builds": {
+    "island_west": {
+      "template": "arcaneguilds:bank/island_west",
+      "origin": [
+        -71,
+        -32,
+        -65
+      ]
+    },
+    "island_core": {
+      "template": "arcaneguilds:bank/island_core",
+      "origin": [
+        -24,
+        -65,
+        -38
+      ]
+    },
+    "island_middle": {
+      "template": "arcaneguilds:bank/island_middle",
+      "origin": [
+        -24,
+        -20,
+        -70
+      ]
+    },
+    "island_east": {
+      "template": "arcaneguilds:bank/island_east",
+      "origin": [
+        25,
+        -30,
+        -70
+      ]
+    },
+    "bank": {
+      "template": "arcaneguilds:bank/bank",
+      "origin": [
+        -26,
+        -58,
+        -28
+      ],
+      "spots": {
+        "arrival": [
+          0,
+          0,
+          29
+        ],
+        "return_pad": [
+          0,
+          0,
+          33
+        ],
+        "box_min": [
+          -80,
+          -90,
+          -84
+        ],
+        "box_max": [
+          80,
+          70,
+          84
+        ],
+        "banker_0": [
+          -10,
+          4,
+          -19
+        ],
+        "banker_1": [
+          -5,
+          4,
+          -19
+        ],
+        "banker_2": [
+          0,
+          4,
+          -19
+        ],
+        "banker_3": [
+          5,
+          4,
+          -19
+        ],
+        "banker_4": [
+          10,
+          4,
+          -19
+        ]
+      }
+    }
+  }
+}

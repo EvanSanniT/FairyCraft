@@ -11,6 +11,22 @@ The two handoffs follow unchanged.
 
 ---
 
+## Sky Bank handoff (branch `world/sky-bank`, from `main` at fb1cdc7)
+
+- **Asked for by the server owner:** a bank on a floating island away from spawn, reached with `/warp bank`, with real depth and detail.
+- **Done:**
+  - **Generator:** `tools/art/bank/make_bank.py` writes five templates (`structure/bank/island_west|core|middle|east`, `bank`) and `bank/layout.json`. Preview offline with `tools/art/bank/preview.py`.
+  - **Island:** about 100x108 blocks, a strata underside cone 54 deep with a keel, five islets (one with a pavilion, joined by a rope bridge), plaza with a lodestone return pad, avenue, gardens, fountains, orchard pool, overlooks.
+  - **Bank:** podium and steps, portico with six columns and "SKY BANK" lettering, coffered hall, colonnades and balconies, offices, a teller counter with five tellers, copper dome with gold ribs and a beacon cupola, two clock towers. Two stairs lead down to a vault level: corridors with red-glass "lasers", an antechamber, a round vault door, deposit-box walls, gold mounds and a glass floor over a shaft through the island.
+  - **Code:** `world/bank/SkyBank` (build job over ticks, chunk forcing, protection, no monsters, fall catch, return pad, tellers) and `SkyBankRules` (pure rules). `/warp bank` in `EdolasSpawn` and `WarpRules`; `/spawn` also works from the bank.
+  - **Tellers:** villagers tagged `jewelbank`, so Jewel Economy opens its bank on right-click. Without Jewel Economy they say so.
+  - **Staff commands:** `/skybank` (status), `build`, `build here`, `build at <x> <y> <z>`, `tellers`, `tp`. Default spot 640, 220, -640 from world spawn. See docs/COMMANDS.md.
+- **Checked:** `:common:test` passes; GameTests: all 486 required pass (three new in `SkyBankTests`); `./gradlew build` passes; bench screenshots in `docs/bank/img/`.
+- **Next:** test on the real server (build time, TPS while building); Evan's review before `main`.
+- **Last agent:** Claude, 2026-12-18.
+
+---
+
 ## Edolas handoff: Edolas sky, anime-film look (branch `terra/edolas-e4.6-sky`, on top of `terra/edolas-e4.5-detail`)
 
 - **Asked for by the server owner:** make the sky look like the painted skies in recent anime films. Keep the green and the moons and planets.

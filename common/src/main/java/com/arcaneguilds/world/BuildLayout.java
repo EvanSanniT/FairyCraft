@@ -97,6 +97,13 @@ public final class BuildLayout {
         return n;
     }
 
+    /** Places one named piece moved by {@code offset} (the Sky Bank places its pieces a tick apart). */
+    public boolean place(ServerLevel level, String name, BlockPos offset) {
+        var piece = layout(level.getServer()).pieces().get(name);
+        if (piece == null) return false;
+        return place(level, new Piece(piece.name(), piece.template(), piece.origin().offset(offset)));
+    }
+
     static boolean place(ServerLevel level, Piece piece) {
         var template = level.getStructureManager().get(piece.template());
         if (template.isEmpty()) {

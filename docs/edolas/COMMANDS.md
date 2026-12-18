@@ -12,7 +12,8 @@ Every command the Edolas dimension adds. The GameTest `CommandListTests` reads t
 | `/warp` | Lists the warps and says whether each is ready, or why not. |
 | `/warp edolas` | Goes to Edolas after a 5-second warm-up. Moving or being hurt cancels it. Needs the Anima Gate unlocked (the gate questline and mage level 20). Blocked for 15 s after a fight; shares the 60 s cooldown with `/spawn`. Staff skip the unlock. |
 | `/warp earthland` | The same as `/spawn`, from Edolas. |
-| `/spawn` | From Edolas, back to the Overworld spawn after a 5-second warm-up. Blocked for 15 s after a fight, 60 s cooldown. |
+| `/warp bank` | Goes to the Sky Bank's arrival plaza after a 5-second warm-up, from anywhere in the Overworld. Same fight block and cooldown as the other warps. |
+| `/spawn` | From Edolas or the Sky Bank, back to the Overworld spawn after a 5-second warm-up. Blocked for 15 s after a fight, 60 s cooldown. |
 | `/journey` | Shows the first-visit journey: every step and what to do next. |
 | `/journey skip` | Skips the current step, if it is optional. |
 | `/journey hide` | Hides or shows the journey panel on the screen. |
