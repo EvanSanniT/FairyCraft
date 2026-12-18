@@ -88,8 +88,8 @@ final class LivePlaytest {
             // whole spell stay in frame (the bench player keeps casting; only the view moves).
             var stand = EntityType.ARMOR_STAND.create(sp.serverLevel());
             if (stand != null) {
-                Vec3 at = origin.add(5.2, 1.0, -4.2);
-                Vec3 look = origin.add(0, 1.3, 5.5).subtract(at.add(0, stand.getEyeHeight(), 0));
+                Vec3 at = origin.add(4.0, 1.1, -2.6);
+                Vec3 look = origin.add(0.2, 0.9, 4.6).subtract(at.add(0, stand.getEyeHeight(), 0));
                 float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
                 float pitch = (float) -Math.toDegrees(Math.atan2(look.y, Math.hypot(look.x, look.z)));
                 stand.setInvisible(true);
@@ -101,7 +101,7 @@ final class LivePlaytest {
                 camera = stand;
                 cameraId = stand.getId();
             }
-            double[][] spots = {{-2.2, 7}, {0, 9.5}, {2.2, 7}};
+            double[][] spots = {{-2.2, 7}, {0, 9.5}, {2.2, 7}, {1.6, 2.8}};
             for (double[] spot : spots) {
                 var husk = EntityType.HUSK.create(sp.serverLevel());
                 if (husk == null) continue;
@@ -126,6 +126,8 @@ final class LivePlaytest {
             if (cam != null && mc.getCameraEntity() != cam) {
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
                 mc.setCameraEntity(cam);
+                // The bench player's held focus would float in front of the side camera.
+                mc.gameRenderer.setRenderHand(false);
             }
         }
         var m = moves.get(index);
@@ -155,7 +157,7 @@ final class LivePlaytest {
                     e.setDeltaMovement(Vec3.ZERO);
                 }
                 for (int i = 0; i < targets.size(); i++) {
-                    double[][] spots = {{-2.2, 7}, {0, 9.5}, {2.2, 7}};
+                    double[][] spots = {{-2.2, 7}, {0, 9.5}, {2.2, 7}, {1.6, 2.8}};
                     targets.get(i).teleportTo(origin.x + spots[i][0], origin.y, origin.z + spots[i][1]);
                 }
                 hpStart = targets.stream().mapToDouble(LivingEntity::getHealth).sum();
@@ -169,7 +171,9 @@ final class LivePlaytest {
                 e.setCustomName(Component.literal(String.format(Locale.ROOT, "%.0f / %.0f HP", e.getHealth(), TARGET_HP)));
         });
         if (t == castAt) onServer(sp -> {
-            var mid = targets.size() > 1 ? targets.get(1) : null;
+            boolean shortReach = (m.shape() == com.arcaneguilds.magic.kit.MoveShape.STRIKE
+                    || m.shape() == com.arcaneguilds.magic.kit.MoveShape.CONE) && m.range() < 7;
+            var mid = targets.size() > 3 ? targets.get(shortReach ? 3 : 1) : null;
             if (mid != null) sp.lookAt(EntityAnchorArgument.Anchor.EYES, mid.getBoundingBox().getCenter());
             var d = Casting.state(sp);
             if (m.equals(Casting.slotDef(sp, d, 1))) Casting.input(sp, "start1");
@@ -192,6 +196,7 @@ final class LivePlaytest {
                     targets.clear();
                 });
                 mc.setCameraEntity(mc.player);
+                mc.gameRenderer.setRenderHand(true);
                 cameraId = -1;
                 onServer(sp -> {
                     if (camera != null) camera.discard();
