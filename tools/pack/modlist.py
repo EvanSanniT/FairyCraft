@@ -8,7 +8,7 @@ Reads pack/mods.json and
   bundled-globs                    prints a file pattern per bundled mod, to replace older versions
   server-list                      prints mods/required-mods.txt for the server ZIP
   check <curseforge.zip> <server.zip>
-                                   fails unless both ZIPs give players and server the same mods
+                                   checks shared mods and ensures client-only mods stay out of the server ZIP
 Standard library only. Run with python3 -I.
 """
 import json
@@ -58,6 +58,8 @@ def load(path=ROOT / "pack" / "mods.json"):
         for key, kind in (("name", str), ("projectID", int), ("fileID", int), ("fileName", str)):
             if not isinstance(m.get(key), kind) or isinstance(m.get(key), bool):
                 raise SystemExit(f"{where}: '{key}' must be a {kind.__name__}")
+        if not isinstance(m.get('clientOnly', False), bool):
+            raise SystemExit(f"{where}: 'clientOnly' must be a bool")
         plain_jar(m["fileName"], where)
         if m["projectID"] in seen:
             raise SystemExit(f"{where}: projectID {m['projectID']} is listed twice")
@@ -88,6 +90,7 @@ def jars(names, prefix):
 
 def check(client_zip, server_zip, mods, bundled=()):
     by_ids = {(m["projectID"], m["fileID"]): m["fileName"] for m in mods}
+    client_only = {m["fileName"] for m in mods if m.get("clientOnly", False)}
     problems = []
     with zipfile.ZipFile(client_zip) as z:
         manifest = json.loads(z.read("manifest.json"))
@@ -108,16 +111,18 @@ def check(client_zip, server_zip, mods, bundled=()):
     expected = {m["fileName"] for m in mods} | {m["fileName"] for m in bundled}
     for name in sorted(expected - client):
         problems.append(f"pack is missing {name} from pack/mods.json")
-    for name in sorted(expected - server):
+    for name in sorted(expected - client_only - server):
         problems.append(f"server is missing {name} from pack/mods.json")
-    for name in sorted(client - server):
+    for name in sorted(client - server - client_only):
         problems.append(f"only the pack has {name}")
     for name in sorted(server - client):
         problems.append(f"only the server has {name} (players would get a registry error on join)")
+    for name in sorted(server & client_only):
+        problems.append(f"server contains client-only mod {name}")
     if problems:
         print("Pack and server mods differ:\n  " + "\n  ".join(problems), file=sys.stderr)
         return 1
-    print("Pack and server hold the same mods: " + ", ".join(sorted(client)))
+    print("Pack and server hold the same shared mods: " + ", ".join(sorted(client - client_only)))
     return 0
 
 
@@ -136,7 +141,7 @@ def main(argv):
     elif cmd == "manifest-files":
         print(json.dumps(manifest_files(mods)))
     elif cmd == "server-list":
-        sys.stdout.write(server_list(mods))
+        sys.stdout.write(server_list([m for m in mods if not m.get("clientOnly", False)]))
     elif cmd == "check" and len(argv) == 3:
         return check(argv[1], argv[2], mods, bundled)
     else:
