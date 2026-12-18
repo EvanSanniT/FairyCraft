@@ -1,0 +1,80 @@
+package com.arcaneguilds.core.launch;
+
+import java.util.List;
+import java.util.Random;
+
+/**
+ * Pure rules for the launch features (Evan, Dec 18 2026): the Hall of Firsts, the founding guilds and the always-on
+ * weekly bounty. Kept free of game classes so they can be unit-tested.
+ */
+public final class LaunchRules {
+    private LaunchRules() {}
+
+    /** How many guilds earn the Founding Guild mark. */
+    public static final int FOUNDING_GUILDS = 4;
+
+    /** Xaero's Minimap and World Map read this code from chat and switch to fair-play mode (no entity radar, no cave
+     *  mode), so rare Lost Magic teachers can't be spotted on a map. It shows as nothing in chat. */
+    public static final String XAERO_FAIR_PLAY = "§f§a§i§r§x§a§e§r§o";
+
+    /** One weekly hunt: kill {@code count} of {@code mob} (a registry id) this week. */
+    public record Hunt(String mob, String name, int count, int jewel, int xp) {}
+
+    /** Hunts the weekly bounty picks from. Counts, Jewel and XP are Claude's starting numbers. */
+    public static final List<Hunt> HUNTS = List.of(
+            new Hunt("minecraft:zombie", "Zombies", 40, 60, 1500),
+            new Hunt("minecraft:skeleton", "Skeletons", 35, 60, 1500),
+            new Hunt("minecraft:creeper", "Creepers", 25, 70, 1600),
+            new Hunt("minecraft:spider", "Spiders", 30, 60, 1500),
+            new Hunt("minecraft:husk", "Husks", 30, 70, 1600),
+            new Hunt("minecraft:stray", "Strays", 25, 70, 1600),
+            new Hunt("minecraft:drowned", "Drowned", 25, 70, 1600),
+            new Hunt("minecraft:slime", "Slimes", 30, 70, 1600),
+            new Hunt("minecraft:enderman", "Endermen", 15, 90, 2000),
+            new Hunt("minecraft:witch", "Witches", 8, 90, 2000),
+            new Hunt("minecraft:pillager", "Pillagers", 20, 90, 2000),
+            new Hunt("minecraft:vindicator", "Vindicators", 8, 100, 2200),
+            new Hunt("minecraft:phantom", "Phantoms", 10, 90, 2000),
+            new Hunt("minecraft:blaze", "Blazes", 12, 110, 2400),
+            new Hunt("minecraft:magma_cube", "Magma Cubes", 20, 100, 2200),
+            new Hunt("minecraft:wither_skeleton", "Wither Skeletons", 10, 120, 2600),
+            new Hunt("minecraft:guardian", "Guardians", 12, 110, 2400));
+
+    /** The bounty week for a day counted from 1970-01-01 (a Thursday); weeks start on Monday. */
+    public static long week(long epochDay) {
+        return Math.floorDiv(epochDay + 3, 7);
+    }
+
+    /** The hunt for a week: the hunts in a fixed shuffled order, one per week, round and round, so two weeks in a
+     *  row never share a hunt and every hunt comes up once per cycle. */
+    public static Hunt huntFor(long week) {
+        return HUNTS.get(ORDER[(int) Math.floorMod(week, (long) HUNTS.size())]);
+    }
+
+    private static final int[] ORDER = order();
+
+    private static int[] order() {
+        var idx = new java.util.ArrayList<Integer>();
+        for (int i = 0; i < HUNTS.size(); i++) idx.add(i);
+        java.util.Collections.shuffle(idx, new Random(7919L));
+        return idx.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    /** "Hunt 40 Zombies (12/40)" style progress text. */
+    public static String progress(Hunt h, int kills, boolean done) {
+        return done ? "Weekly bounty done: " + h.count() + " " + h.name() + ". A new one comes on Monday."
+                : "Weekly bounty: hunt " + h.count() + " " + h.name() + " (" + Math.min(kills, h.count()) + "/" + h.count()
+                        + ") for " + h.jewel() + " Jewel and " + h.xp() + " XP.";
+    }
+
+    /** The server-wide line for a first. {@code who} is one or more player names. */
+    public static String firstLine(String who, String title) {
+        return "\u2605 FIRST IN FIORE \u2605 " + who + (who.contains(", ") ? " are the first " : " is the first ") + title + "!";
+    }
+
+    /** The line for a founding guild, or null once all the founding places are taken. */
+    public static String foundingLine(String guild, int number) {
+        if (number < 1 || number > FOUNDING_GUILDS) return null;
+        return "\u2605 [" + guild + "] is Founding Guild " + number + " of " + FOUNDING_GUILDS + "!";
+    }
+}

@@ -81,6 +81,7 @@ public final class Requests {
             player.sendSystemMessage(line);
         }
         DefenseRequests.showOffer(player, data, day);
+        player.sendSystemMessage(com.arcaneguilds.core.launch.WeeklyBounty.line(player));
 
     }
 

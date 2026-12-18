@@ -34,7 +34,7 @@ import net.minecraft.world.level.saveddata.SavedData;
  * anyone arrives its builds are placed from {@link TartarosBuilds}. Combat is real here; the only mercy is the void
  * (fall and the chains drag you back to the ledge, hurt).
  *
- * <p>Who may enter: staff, and mages of level {@link TartarosRules#MIN_LEVEL} or more.
+ * <p>Who may enter: staff, mages of level {@link TartarosRules#MIN_LEVEL} or more, and any prestiged mage.
  * {@code /tartaros leave} takes you back where you came from.
  */
 public final class Tartaros {
@@ -152,7 +152,8 @@ public final class Tartaros {
 
     public static String refusal(ServerPlayer p) {
         var magic = PlayerStore.INSTANCE.magic(p);
-        return TartarosRules.entryRefusal(p.hasPermissions(2), magic.hasChosen(), magic.level(), Data.get(p.server).open,
+        return TartarosRules.entryRefusal(p.hasPermissions(2), magic.hasChosen(), magic.level(), magic.prestige(),
+                Data.get(p.server).open,
                 contains(p));
     }
 
