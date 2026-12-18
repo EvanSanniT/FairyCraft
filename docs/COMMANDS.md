@@ -10,7 +10,7 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 
 1. `./backup.sh`, then put the new jar in `mods/`. Every player needs the same version.
 2. **Spirit World:** nothing to do. Its builds place themselves on the first visit, and it starts open. To look first: `/spiritworld send <you>`.
-3. **Tartaros:** `/tartaros send <you>` places the shared Cube. At a quiet time, `/tartaros runs prepare` places the 8 party copies (about 0.8 s each, a short stall). It starts open; players need mage level 40.
+3. **Tartaros:** `/tartaros send <you>` places the shared Cube. At a quiet time, `/tartaros runs prepare` places the 8 party copies (about 0.8 s each, a short stall). It starts open; players need mage level 85 (rank S) or any prestige.
 4. **Edolas**, in this order:
    1. In Edolas: `/edolas arrival set`.
    2. In the Overworld: `/edolas gate set`, `/edolas wanderer`, and `/edolas rift 1`, `2`, `3` where each stray rift should be.
@@ -55,7 +55,7 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/spiritworld marks` | Your Zodiac marks. |
 | `/spiritworld trial abandon` | Gives up your current Zodiac trial. |
 | `/tartaros` | Tartaros's status. |
-| `/tartaros enter` | Enters the shared Cube (mage level 40). |
+| `/tartaros enter` | Enters the shared Cube (mage level 85, or any prestige). |
 | `/tartaros leave` | Goes back to where you came from. |
 | `/tartaros run` | Claims a private copy of the Cube for your party; players within 8 blocks get an invitation. |
 | `/tartaros run invite <player>` | Invites someone else to your run. |

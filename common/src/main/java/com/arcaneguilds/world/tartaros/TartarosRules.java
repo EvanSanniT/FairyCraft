@@ -8,8 +8,11 @@ package com.arcaneguilds.world.tartaros;
 public final class TartarosRules {
     private TartarosRules() {}
 
-    /** The mage level needed to go in without staff help. */
-    public static final int MIN_LEVEL = 40;
+    /**
+     * The mage level needed to go in without staff help: rank S (release plan, Dec 18 2026). The Cube is endgame
+     * content, built for a party of Prestige V mages in the Phase 4 story. Any prestige also counts.
+     */
+    public static final int MIN_LEVEL = 85;
     /** Below this height a falling player is caught by the Cube's chains. */
     public static final int RESCUE_Y = 40;
     /** What being caught costs, in health points (half hearts). */
@@ -21,16 +24,23 @@ public final class TartarosRules {
             NOT_THERE = "You are not in Tartaros.";
 
     public static String tooWeak(int level) {
-        return "The Cube would swallow you whole. Reach mage level " + MIN_LEVEL + " first (you are level " + level + ").";
+        return "The Cube would swallow you whole. Reach mage level " + MIN_LEVEL + " (rank S) first (you are level " + level
+                + "). Bring a party: Tartaros is built for one.";
     }
 
     /** Why a player can't go in, or null if they may. Staff pass every check but "already there". */
     public static String entryRefusal(boolean staff, boolean hasMagic, int level, boolean open, boolean inside) {
+        return entryRefusal(staff, hasMagic, level, 0, open, inside);
+    }
+
+    /** As above; a mage who has prestiged at least once may go in at any level (levels restart at each prestige). */
+    public static String entryRefusal(boolean staff, boolean hasMagic, int level, int prestige, boolean open,
+            boolean inside) {
         if (inside) return ALREADY_THERE;
         if (staff) return null;
         if (!open) return CLOSED;
         if (!hasMagic) return NO_MAGIC;
-        if (level < MIN_LEVEL) return tooWeak(level);
+        if (prestige <= 0 && level < MIN_LEVEL) return tooWeak(level);
         return null;
     }
 

@@ -1,3 +1,13 @@
+# HANDOFF: release quick fixes for 0.9.1 (branch `claude/project-thread-oshkx6`)
+
+- **What:** small fixes from the Dec 18 Phases 1-4 flow review (plan doc https://claude.ai/artifact/R6UCCxc8c21KD5f9zCYYn6) for the Sunday Dec 20 public release.
+  1. Tartaros entry: mage level 40 -> 85 (rank S); any prestiged mage may enter at any level (levels restart at prestige, so a Prestige I Lv 1 mage was locked out). `TartarosRules`, `Tartaros.refusal`, unit test, `docs/COMMANDS.md`.
+  2. Fire Dragon King Mode lock text no longer says "Phase 4": "Unlocks in a future story update."
+- **State:** done, waiting for CI and Evan's yes. Not merged. Built on `main` fb1cdc7; independent of PR 138.
+- **Last agent:** Claude, 2026-12-18.
+
+---
+
 # HANDOFF: combined branch `terra/realms-combined` (Edolas + Celestial Spirit World + Tartaros, on `main`)
 
 - **What this branch is:** `origin/main` (0.9.0) with three lines of work merged in, for Evan's review. Nothing here is merged into `main` or released.
