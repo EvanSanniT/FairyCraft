@@ -4,6 +4,7 @@ import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.core.config.ServerSettings;
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.magic.balance.SpellReach;
 import com.arcaneguilds.magic.kit.ArmourCatalog.Bonus;
 import com.arcaneguilds.magic.kit.ArmourCatalog.Piece;
 import com.arcaneguilds.magic.kit.ArmourCatalog.RequipSet;
@@ -48,21 +49,23 @@ public final class Armour {
         if (PracticeArena.active(player) || player.isSpectator()) return new Totals(0, 0, null);
         var set = requipped(player);
         var saved = saved(player);
+        var equipped = saved.getCompound("equipped");
+        int rating = rating(player);
         int defense = 0;
         double toughness = 0;
         for (Slot slot : Slot.values()) {
-            var piece = activePiece(player, saved, set, slot);
+            var piece = activePiece(saved, equipped, rating, set, slot);
             defense += piece.defense();
             toughness += piece.toughness();
         }
         return new Totals(defense, toughness, set == null ? null : set.bonus());
     }
 
-    private static Piece activePiece(ServerPlayer player, CompoundTag saved, RequipSet requip, Slot slot) {
+    private static Piece activePiece(CompoundTag saved, CompoundTag equipped, int rating, RequipSet requip, Slot slot) {
         if (requip != null) return requip.piece(slot);
-        String id = saved.getCompound("equipped").getString(slot.id());
+        String id = equipped.getString(slot.id());
         var set = MagicKits.armour().town().get(id);
-        return set != null && owns(saved, slot, id) && rating(player) >= set.rating() ? set.piece(slot) : EMPTY;
+        return set != null && owns(saved, slot, id) && rating >= set.rating() ? set.piece(slot) : EMPTY;
     }
 
     public static boolean equip(ServerPlayer player, Slot slot, String id) {
@@ -198,7 +201,8 @@ public final class Armour {
         var totals = totals(player);
         armour.putInt("defense", totals.defense());
         armour.putDouble("toughness", totals.toughness());
-        armour.putInt("rating", rating(player));
+        int rating = rating(player);
+        armour.putInt("rating", rating);
         armour.putBoolean("town", inTown(player));
         armour.putBoolean("manage", canManage(player));
         if (requip != null) {
@@ -221,7 +225,7 @@ public final class Armour {
             }
             row.put("choices", list);
             row.putString("equipped", equipped.getString(slot.id()));
-            putPiece(row, activePiece(player, saved, requip, slot));
+            putPiece(row, activePiece(saved, equipped, rating, requip, slot));
             armour.put(slot.id(), row);
         }
         state.put("armour", armour);
@@ -312,6 +316,13 @@ public final class Armour {
             case ARMADURA_FAIRY -> move.behavior().flag("item", false) ? damage * 1.1f : damage;
             default -> damage;
         };
+    }
+
+    static double spellReach(ServerPlayer player, MoveDef move, double reach) {
+        if (!move.id().equals("arcaneguilds:giants_de_malevo_lance")) return reach;
+        var set = requipped(player);
+        return set != null && set.bonus() == Bonus.GIANTS
+                ? Math.min(reach + 2, SpellReach.maxReach(move)) : reach;
     }
 
     static double reach(ServerPlayer player) {

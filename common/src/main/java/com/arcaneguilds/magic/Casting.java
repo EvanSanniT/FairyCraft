@@ -1392,7 +1392,7 @@ public final class Casting {
             this.time = time;
             this.a = p.getEyePosition();
             this.dir = p.getLookAngle();
-            this.range = PowerUps.range(p, m);
+            this.range = Armour.spellReach(p, m, PowerUps.range(p, m));
         }
 
         @Override public ServerPlayer caster() { return p; }

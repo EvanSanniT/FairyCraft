@@ -564,8 +564,8 @@ public final class ModNetwork {
             statsTag.putInt(st.id, d.stat(st));
         }
         if (!PracticeArena.active(p)) {
-            statsTag.putInt("defense", d.stat(com.arcaneguilds.magic.progress.Stat.DEFENSE)
-                    + t.getCompound("armour").getInt("defense"));
+            statsTag.putInt("defense", com.arcaneguilds.magic.progress.Stats.pointsWithGear(
+                    d.stat(com.arcaneguilds.magic.progress.Stat.DEFENSE), t.getCompound("armour").getInt("defense")));
         }
         t.put("stats", statsTag);
         t.putBoolean("manual_stats", persistent.isManualStats());

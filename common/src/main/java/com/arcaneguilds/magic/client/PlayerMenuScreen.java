@@ -1428,7 +1428,7 @@ public final class PlayerMenuScreen extends Screen {
                     var weapon = state().getCompound("weapon_stats").getCompound(e.id());
                     if (!weapon.isEmpty()) {
                         detail.append("\n").append(Component.translatable("weapon.arcaneguilds.stats",
-                                PersonalBests.format(weapon.getDouble("damage")),
+                                com.arcaneguilds.magic.Power.shown(weapon.getDouble("damage")),
                                 PersonalBests.format(weapon.getDouble("rate")),
                                 PersonalBests.format(weapon.getDouble("reach"))));
                         if (!weapon.getString("perk").equals("none")) detail.append("\n").append(

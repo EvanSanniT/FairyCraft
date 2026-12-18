@@ -170,7 +170,7 @@ public final class Stats {
     public static float strengthMultiplier(ServerPlayer player) {
         if (player == null) return 1.0f;
         MagicData d = dataOf(player);
-        return d != null && d.hasChosen() ? strengthMultiplier(d.stat(Stat.STRENGTH) + Armour.strength(player), config()) : 1.0f;
+        return d != null && d.hasChosen() ? strengthMultiplier(pointsWithGear(d.stat(Stat.STRENGTH), Armour.strength(player)), config()) : 1.0f;
     }
 
     /** Total max HP for a chosen mage ({@code min(400, base + healthPts * 1)}), or 20 for non-mages. */
@@ -207,8 +207,12 @@ public final class Stats {
     public static double defenseReduction(ServerPlayer player) {
         if (player == null) return 0.0;
         MagicData d = dataOf(player);
-        return defenseReduction((d != null && d.hasChosen() ? d.stat(Stat.DEFENSE) : 0)
-                + Armour.totals(player).defense(), config());
+        return defenseReduction(pointsWithGear(d != null && d.hasChosen() ? d.stat(Stat.DEFENSE) : 0,
+                Armour.totals(player).defense()), config());
+    }
+
+    public static int pointsWithGear(int points, int bonus) {
+        return Math.clamp((long) points + bonus, 0, Integer.MAX_VALUE);
     }
 
     /** Max Ethernano: {@code min(400, power.maxMana + ethernanoPts * 1)} for chosen mages. */
@@ -232,7 +236,7 @@ public final class Stats {
     public static float magicPowerMultiplier(ServerPlayer player) {
         if (player == null) return 1.0f;
         MagicData d = dataOf(player);
-        return d != null && d.hasChosen() ? magicPowerMultiplier(d.stat(Stat.MAGIC_POWER) + Armour.magicPower(player), config()) : 1.0f;
+        return d != null && d.hasChosen() ? magicPowerMultiplier(pointsWithGear(d.stat(Stat.MAGIC_POWER), Armour.magicPower(player)), config()) : 1.0f;
     }
 
     /** Ethernano recovery rate multiplier from Focus ({@code 1 + pts * 0.01}). */

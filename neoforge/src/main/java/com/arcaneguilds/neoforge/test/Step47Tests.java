@@ -18,6 +18,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -120,6 +121,8 @@ public class Step47Tests {
         h.assertTrue(item != null && id.equals(item.id()), "G draws a card as a weapon");
         var target = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 5));
         target.setNoGravity(true);
+        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024);
+        target.setHealth(target.getMaxHealth());
         p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
         float health = target.getHealth();
         float mana = data.mana();
@@ -129,7 +132,7 @@ public class Step47Tests {
         h.succeedWhen(() -> {
             h.assertTrue(target.getHealth() < health, "The aimed card deals damage");
             h.assertTrue(target.isOnFire(), "The Ember Card applies its burn perk");
-            h.assertTrue(data.collection().weaponHits().getOrDefault(id, 0) == 1, "One landed throw levels the weapon");
+            h.assertTrue(data.collection().weaponHits().getOrDefault(id, 0) == 1, "One landed throw counts towards weapon mastery");
         });
     }
 }

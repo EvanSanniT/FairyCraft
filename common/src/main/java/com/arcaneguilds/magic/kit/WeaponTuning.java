@@ -1,6 +1,7 @@
 package com.arcaneguilds.magic.kit;
 
 import com.arcaneguilds.core.ArcaneGuilds;
+import com.arcaneguilds.magic.progress.Mastery;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -44,11 +45,11 @@ public record WeaponTuning(Map<ArsenalEntry.Kind, Attack> kinds, Map<ArsenalEntr
     public Stats stats(ArsenalEntry entry, int level) {
         var kind = kinds.get(entry.weapon().kind());
         var profile = profiles.getOrDefault(entry.id(), Profile.DEFAULT);
-        int mastery = Math.clamp(level, 1, 5) - 1;
+        int mastery = Math.clamp(level, 1, Mastery.MAX_LEVEL) - 1;
         int rarity = profile == Profile.DEFAULT ? 0 : entry.rarity().ordinal();
         int handling = profile == Profile.DEFAULT ? 0 : mastery;
         return new Stats(
-                kind.damage() * profile.damage() * rarities.get(entry.rarity()) * (1 + .05 * mastery),
+                kind.damage() * profile.damage() * rarities.get(entry.rarity()) * (1 + Mastery.DAMAGE_PER_LEVEL * mastery),
                 kind.rate() * profile.rate() * (1 + .025 * rarity + .02 * handling),
                 kind.reach() * profile.reach() * (1 + .02 * rarity + .015 * handling), profile.perk());
     }
@@ -58,7 +59,7 @@ public record WeaponTuning(Map<ArsenalEntry.Kind, Attack> kinds, Map<ArsenalEntr
         private static WeaponTuning read() {
             try (var input = WeaponTuning.class.getResourceAsStream("/data/arcaneguilds/magic/weapons.json");
                  var reader = new InputStreamReader(java.util.Objects.requireNonNull(input), StandardCharsets.UTF_8)) {
-                return parse(JsonParser.parseReader(reader).getAsJsonObject());
+                return parse(JsonParser.parseReader(reader).getAsJsonObject(), Map.of());
             } catch (Exception ex) {
                 throw new IllegalStateException("Missing or invalid bundled weapons.json", ex);
             }
@@ -72,7 +73,7 @@ public record WeaponTuning(Map<ArsenalEntry.Kind, Attack> kinds, Map<ArsenalEntr
             var resource = manager.getResource(ArcaneGuilds.id("magic/weapons.json"));
             if (resource.isPresent()) {
                 try (var reader = resource.get().openAsReader()) {
-                    return parse(JsonParser.parseReader(reader).getAsJsonObject());
+                    return parse(JsonParser.parseReader(reader).getAsJsonObject(), bundled().profiles());
                 }
             }
         } catch (Exception ex) {
@@ -81,7 +82,7 @@ public record WeaponTuning(Map<ArsenalEntry.Kind, Attack> kinds, Map<ArsenalEntr
         return bundled();
     }
 
-    private static WeaponTuning parse(JsonObject root) {
+    private static WeaponTuning parse(JsonObject root, Map<String, Profile> inheritedProfiles) {
         var kinds = new EnumMap<ArsenalEntry.Kind, Attack>(ArsenalEntry.Kind.class);
         var rarities = new EnumMap<ArsenalEntry.Rarity, Double>(ArsenalEntry.Rarity.class);
         for (var kind : ArsenalEntry.Kind.values()) {
@@ -96,7 +97,7 @@ public record WeaponTuning(Map<ArsenalEntry.Kind, Attack> kinds, Map<ArsenalEntr
         }
         for (var rarity : ArsenalEntry.Rarity.values())
             rarities.put(rarity, number(root.getAsJsonObject("rarities"), rarity.name().toLowerCase(java.util.Locale.ROOT)));
-        var profiles = new HashMap<String, Profile>();
+        var profiles = new HashMap<>(inheritedProfiles);
         var entries = root.getAsJsonObject("profiles");
         if (entries != null) for (var entry : entries.entrySet()) {
             var row = entry.getValue().getAsJsonObject();

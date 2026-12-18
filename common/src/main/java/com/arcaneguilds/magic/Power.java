@@ -185,7 +185,7 @@ public final class Power {
                 var armour = Armour.totals(mage);
                 amount = Armour.environmentalDamage(armour.bonus(), source, amount);
                 if (source.getEntity() != null || source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC)) {
-                    int defense = (chosen ? data.stat(Stat.DEFENSE) : 0) + armour.defense();
+                    int defense = Stats.pointsWithGear(chosen ? data.stat(Stat.DEFENSE) : 0, armour.defense());
                     double reduction = PowerUps.defense(source, Stats.defenseReduction(defense, Stats.config()));
                     amount *= (float) Math.max(0.0, 1.0 - reduction);
                     boolean contact = !source.is(DamageTypeTags.BYPASSES_ARMOR);
