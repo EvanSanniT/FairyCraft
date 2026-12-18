@@ -34,6 +34,11 @@ public final class TeacherSpawns {
     /** Chunks a roll stands for: the plan's per-chunk chance times an 8x8 chunk search area. */
     public static final int AREA_CHUNKS = 64;
     public static final int SAFE_RADIUS = 48;
+    /**
+     * Evan (Dec 18): once a teacher has taught someone, the place it was found never offers it again. Its source
+     * never comes back within this many blocks of a spot where it has already taught.
+     */
+    public static final int SPENT_RADIUS = 1000;
     public static boolean enabled = true;
 
     public static void tick(MinecraftServer server) {
@@ -52,6 +57,7 @@ public final class TeacherSpawns {
             if (!LostSources.hasFlag(p, s.locked()) || p.isSpectator()) continue;
             if (rng.nextDouble() >= s.spawn().chunkChance() * AREA_CHUNKS) continue;
             var pos = place(level, p.blockPosition(), s.spawn(), s.kind().equals("dragon"));
+            if (pos != null && world.spentNear(s.id(), pos)) continue;
             if (pos == null) continue;
             spawn(level, pos, s);
             return; // at most one a cycle
@@ -125,6 +131,7 @@ public final class TeacherSpawns {
     public static void leave(MinecraftServer server, LostSources.Source s) {
         var world = World.get(server);
         var e = world.entries.get(s.id());
+        if (e != null && e.pos != null) world.spend(s.id(), e.pos);
         if (e != null && e.uuid != null) {
             for (var level : server.getAllLevels())
                 if (level.getEntity(e.uuid) instanceof LostTeacher t) t.flyOff();
@@ -210,6 +217,19 @@ public final class TeacherSpawns {
         }
 
         final Map<String, Entry> entries = new LinkedHashMap<>();
+        /** Where each source has already taught (one and done, Evan Dec 18). */
+        final Map<String, java.util.List<BlockPos>> spent = new LinkedHashMap<>();
+
+        void spend(String source, BlockPos pos) {
+            spent.computeIfAbsent(source, k -> new java.util.ArrayList<>()).add(pos.immutable());
+            setDirty();
+        }
+
+        public boolean spentNear(String source, BlockPos pos) {
+            for (var at : spent.getOrDefault(source, java.util.List.of()))
+                if (at.distSqr(pos) < (double) SPENT_RADIUS * SPENT_RADIUS) return true;
+            return false;
+        }
 
         public static World get(MinecraftServer server) {
             return server.overworld().getDataStorage().computeIfAbsent(FACTORY, FILE);
@@ -246,6 +266,9 @@ public final class TeacherSpawns {
                 list.put(id, c);
             });
             tag.put("teachers", list);
+            var used = new CompoundTag();
+            spent.forEach((id, spots) -> used.putLongArray(id, spots.stream().mapToLong(BlockPos::asLong).toArray()));
+            tag.put("spent", used);
             return tag;
         }
 
@@ -259,6 +282,12 @@ public final class TeacherSpawns {
                 if (c.hasUUID("uuid")) e.uuid = c.getUUID("uuid");
                 e.awayUntil = c.getLong("away_until");
                 w.entries.put(id, e);
+            }
+            var used = tag.getCompound("spent");
+            for (String id : used.getAllKeys()) {
+                var spots = new java.util.ArrayList<BlockPos>();
+                for (long l : used.getLongArray(id)) spots.add(BlockPos.of(l));
+                w.spent.put(id, spots);
             }
             return w;
         }

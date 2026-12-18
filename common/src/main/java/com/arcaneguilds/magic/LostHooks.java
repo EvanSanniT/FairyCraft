@@ -21,8 +21,12 @@ import java.util.Map;
 public final class LostHooks {
     private LostHooks() {}
 
-    /** Loot tables (vanilla ids) and the chance of one Lost item per chest. Plan: lacrima 0.2%, tomes 0.5%. */
-    public static final float LACRIMA_CHANCE = 0.002f, TOME_CHANCE = 0.005f;
+    /**
+     * Loot tables (vanilla ids) and the chance of one Lost item per chest. Evan (Dec 18): Lost Magic must be extremely
+     * rare, so lacrima 0.1% and tomes 0.2% (were 0.2% and 0.5%). A chest rolls its loot once and the item is used up,
+     * so each find is one and done.
+     */
+    public static final float LACRIMA_CHANCE = 0.001f, TOME_CHANCE = 0.002f;
     public static final List<String> LACRIMA_TABLES =
             List.of("minecraft:chests/ancient_city", "minecraft:chests/ancient_city_ice_box");
     public static final List<String> TOME_TABLES =

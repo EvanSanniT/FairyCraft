@@ -5,7 +5,7 @@
   "spawn": {
     "where": "peak",
     "min_y": 180,
-    "chunk_chance": 0.00025
+    "chunk_chance": 0.00005
   },
   "paths": {
     "shrine": {
@@ -29,5 +29,5 @@
     }
   },
   "memento": "arcaneguilds:teacher_memento_fire_god",
-  "leaves_for_ticks": 720000
+  "leaves_for_ticks": 5184000
 }
