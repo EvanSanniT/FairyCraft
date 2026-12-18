@@ -88,6 +88,18 @@ public final class ClientPayloads {
                         PlayerMenuScreen.elementColour(t.getString("element")), "✦");
             return;
         }
+        if (phase.equals(com.arcaneguilds.world.edolas.arms.Arms.FX_PHASE)) {
+            ArmsFx.receive(t);  // E3.3
+            return;
+        }
+        if (phase.equals(com.arcaneguilds.world.edolas.rift.AnimaRift.FX_PHASE)) {
+            com.arcaneguilds.world.edolas.client.RiftSky.receive(t);  // E4.3
+            return;
+        }
+        if (phase.equals(com.arcaneguilds.world.edolas.journey.Journey.FX_PHASE)) {
+            JourneyHud.receive(t);  // E3.8
+            return;
+        }
         if (phase.equals("powerup_eaten")) {
             EatFx.start(t.getInt("owner"), t.getString("element"),
                     new net.minecraft.world.phys.Vec3(t.getDouble("ax"), t.getDouble("ay"), t.getDouble("az")));

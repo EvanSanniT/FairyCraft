@@ -1,0 +1,70 @@
+{
+  "_comment": "E3.6 counterpart traits. Each is the opposite of one play style (duellist, hunter, wanderer, miner, merchant), measured from vanilla stats. Lines are original.",
+  "traits": [
+    {
+      "id": "pacifist",
+      "title": "the Pacifist",
+      "opposite_of": "duellist",
+      "greeting": "You've fought people. I can tell. I never have.",
+      "wish": {
+        "item": "minecraft:poppy",
+        "count": 6
+      },
+      "wish_line": "Bring me six poppies for the graves by the road.",
+      "help_line": "Thank you. Maybe one of us can stay gentle.",
+      "fight_line": "Fine. If that's who you are, show me."
+    },
+    {
+      "id": "beast_friend",
+      "title": "the Beast-Friend",
+      "opposite_of": "hunter",
+      "greeting": "The creatures here trust me. They run from you.",
+      "wish": {
+        "item": "minecraft:wheat",
+        "count": 16
+      },
+      "wish_line": "Sixteen wheat would feed my flock through the dry spell.",
+      "help_line": "They'll eat well tonight. So will I.",
+      "fight_line": "Then come on, hunter. I bite back."
+    },
+    {
+      "id": "homebody",
+      "title": "the Homebody",
+      "opposite_of": "wanderer",
+      "greeting": "You never stop walking, do you? I've hardly left this spot.",
+      "wish": {
+        "item": "minecraft:candle",
+        "count": 4
+      },
+      "wish_line": "Four candles, and my little corner of the world will feel like home.",
+      "help_line": "Warm light. You should try staying still sometime.",
+      "fight_line": "Wander off, or fight. Your choice."
+    },
+    {
+      "id": "gardener",
+      "title": "the Gardener",
+      "opposite_of": "miner",
+      "greeting": "You dig the world hollow. I help it grow back.",
+      "wish": {
+        "item": "minecraft:bone_meal",
+        "count": 8
+      },
+      "wish_line": "Eight bone meal, for the seedlings on the slope.",
+      "help_line": "Look at them go. The ground thanks you.",
+      "fight_line": "Then I'll put you in the ground myself."
+    },
+    {
+      "id": "giver",
+      "title": "the Giver",
+      "opposite_of": "merchant",
+      "greeting": "You count every coin. I give mine away.",
+      "wish": {
+        "item": "arcaneguilds:lacrima_shard",
+        "count": 12
+      },
+      "wish_line": "Twelve Lacrima Shards for the families under the palace walls.",
+      "help_line": "They'll keep the lamps lit a while longer.",
+      "fight_line": "Keep your shards, then. Earn them back from me."
+    }
+  ]
+}

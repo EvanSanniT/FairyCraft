@@ -176,8 +176,13 @@ public final class Progression {
     }
 
     /** Adds XP respecting the level-100 cap; returns XP actually granted. */
+    /** Multiplies XP a player earns (1 = none): the Spirit World's feast sets it (step S1.5). */
+    public static java.util.function.ToDoubleFunction<ServerPlayer> xpBoost = p -> 1.0;
+
     public static int addXp(ServerPlayer player, long amount) {
         if (player == null || amount <= 0) return 0;
+        double boost = xpBoost.applyAsDouble(player);
+        if (boost != 1.0) amount = Math.round(amount * boost);
         ProgressionConfig cfg = config();
         MagicData d = PlayerStore.INSTANCE.magic(player);
         int oldLevel = d.level();

@@ -1,0 +1,13 @@
+{
+  "type": "arcaneguilds:spirit_world",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "arcaneguilds:starfield",
+      "features": false,
+      "lakes": false,
+      "structure_overrides": [],
+      "layers": []
+    }
+  }
+}

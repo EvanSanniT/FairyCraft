@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "minecraft:block/snow",
+    "side": "minecraft:block/grass_block_snow",
+    "bottom": "arcaneguilds:block/edolas_dirt",
+    "particle": "arcaneguilds:block/edolas_dirt"
+  }
+}

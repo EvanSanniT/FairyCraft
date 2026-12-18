@@ -164,6 +164,7 @@ public final class ClientEvents {
                         : 0);
         LookBench.init();
         AutoBench.init();
+        com.arcaneguilds.world.edolas.client.EdolasClient.init();
         MagicFx.init();
         WingsClient.init();
         dev.architectury.registry.ReloadListenerRegistry.register(
@@ -180,10 +181,34 @@ public final class ClientEvents {
         // Step 3.2: Lost Magic teachers are drawn by the fx pass (TeacherFx), like the walls.
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.MIRROR_DEMON, MirrorDemonRenderer::new);
+        // Step S1.4: the Zodiac hosts are drawn by the fx pass too (TeacherFx.host); the renderer adds their title.
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.ZODIAC_HOST,
+                net.minecraft.client.renderer.entity.NoopRenderer::new);
+        // Step T1.4: the gate demons are box models (Evan, Dec 16: the blocky look); the fx pass adds their glows.
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.GATE_DEMON,
+                com.arcaneguilds.world.tartaros.client.DemonRenderer::new);
         for (var teacher : java.util.List.of(com.arcaneguilds.core.registry.ModRegistry.DRAGON_TEACHER,
                 com.arcaneguilds.core.registry.ModRegistry.SHRINE_KEEPER))
             dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(teacher,
                     net.minecraft.client.renderer.entity.NoopRenderer::new);
+        // E2.4: lacrima vehicles.
+        for (var frame : com.arcaneguilds.world.edolas.vehicle.VehicleFrame.values())
+            dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                    com.arcaneguilds.world.edolas.vehicle.VehicleRegistry.type(frame),
+                    ctx -> new com.arcaneguilds.world.edolas.vehicle.client.VehicleRenderer(ctx, frame));
+        // E3.2/E3.4: the Royal Army and Edolas's creatures, each on its own model.
+        com.arcaneguilds.world.edolas.mobs.client.EdolasMobRenderers.register();
+        // E3.6: counterparts, in their owners' mirrored skins.
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.COUNTERPART,
+                com.arcaneguilds.world.edolas.counterpart.client.CounterpartRenderer::new);
+        // E3.7: the captains wear the army model; their waves and slices are drawn by BossFx.
+        com.arcaneguilds.world.edolas.mobs.client.EdolasMobRenderers.registerCaptains();
+        com.arcaneguilds.world.edolas.raid.client.RaidRenderers.register();  // E4.2
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.world.edolas.boss.BossRegistry.MARK, net.minecraft.client.renderer.entity.NoopRenderer::new);
         KeyMappingRegistry.register(CAST);
         dev.architectury.event.events.client.ClientRawInputEvent.MOUSE_SCROLLED.register(
                 // Evan (Dec 11): Shift + mouse wheel did nothing while the trackpad worked. On macOS (and some mice)
@@ -204,8 +229,13 @@ public final class ClientEvents {
         ClientTickEvent.CLIENT_PRE.register(HoverMotion::tick);
         ClientTickEvent.CLIENT_POST.register(SlayerSenses::tick);
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> logout());
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> com.arcaneguilds.world.edolas.counterpart.client.MirrorSkins.clear());
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> com.arcaneguilds.world.edolas.client.RiftSky.clear());  // E4.3
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(p -> JourneyHud.clear());
         ClientPlayerEvent.CLIENT_PLAYER_JOIN.register(p -> com.arcaneguilds.core.network.Handshake.hello());
+        ClientGuiEvent.RENDER_HUD.register((g, dt) -> com.arcaneguilds.world.edolas.client.LensFlare.draw(g));  // first: under the HUD
         ClientGuiEvent.RENDER_HUD.register((g, dt) -> draw(g));
+        ClientGuiEvent.RENDER_HUD.register((g, dt) -> JourneyHud.draw(g));  // E3.8
     }
 
     /** True for chosen/trial mages (vanilla health hearts are skipped while armor and absorption stay). */

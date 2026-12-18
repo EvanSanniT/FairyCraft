@@ -1,0 +1,7 @@
+{
+  "_comment": "Edolas Magic Reserves rates, in percentage points (0-100). Tune here; no code change needed. Drains are written as positive numbers.",
+  "drain_per_charge_spent": 0.001,
+  "drain_per_engine_shard": 0.004,
+  "drain_per_x_ball": 0.01,
+  "restore_per_ore_mined": 0.002
+}

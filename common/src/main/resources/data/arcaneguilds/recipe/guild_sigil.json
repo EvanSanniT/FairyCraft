@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:compass"
+    },
+    {
+      "item": "arcaneguilds:lacrima_shard"
+    },
+    {
+      "item": "arcaneguilds:lacrima_shard"
+    }
+  ],
+  "result": {
+    "id": "arcaneguilds:guild_sigil",
+    "count": 1
+  }
+}

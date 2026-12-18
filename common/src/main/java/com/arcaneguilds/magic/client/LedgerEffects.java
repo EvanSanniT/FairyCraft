@@ -221,7 +221,7 @@ public final class LedgerEffects {
 
     private static Boolean low;
 
-    static boolean low() {
+    public static boolean low() {
         if (low == null) low = Files.isRegularFile(settings());
         return low;
     }
@@ -732,7 +732,9 @@ public final class LedgerEffects {
         if (tracks.isEmpty() && EXCEED_CARRIES.isEmpty() && BENCH_EXCEEDS.isEmpty()
                 && PlayerFormLayer.visibleExceedPoses().isEmpty()
                 && !LookBench.active() && MagicFx.PARTICLES.live() == 0 && ImpactFx.idle() && CastFx.idle()
-                && TravelFx.idle() && WeaponFx.idle() && UnisonFx.idle()) return;
+                && TravelFx.idle() && WeaponFx.idle() && UnisonFx.idle() && BossFx.idle() && JourneyHud.idle()
+                && !com.arcaneguilds.world.spirit.ZodiacHost.anyOnClient()
+                && !com.arcaneguilds.world.tartaros.GateDemon.anyOnClient()) return;
         var mc = Minecraft.getInstance();
         var level = mc.level;
         if (level == null) return;
@@ -921,6 +923,8 @@ public final class LedgerEffects {
             canvas.pose(pose.last());
         }
         TeacherFx.render(canvas, camera, partial);
+        BossFx.render(canvas, camera, partial);  // E3.7
+        JourneyHud.render(canvas, camera, partial);  // E3.8
         ImpactFx.render(canvas, camera, partial);
         CastFx.render(canvas, camera, partial);
         MagicFx.render(canvas, camera, partial);
