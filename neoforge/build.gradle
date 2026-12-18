@@ -91,6 +91,21 @@ loom.runs {
         vmArg '-Dfairycraft.playtest=true'
         programArgs '--world', 'world'
     }
+    lostPathServer {
+        server()
+        runDir 'build/lostpath'
+        vmArg '-Dneoforge.gameTestServer=true'
+        vmArg '-Dneoforge.enabledGameTestNamespaces=arcaneguilds_lostpath'
+        vmArg '-Dfairycraft.playtest=true'
+        programArgs '--world', 'world'
+    }
+}
+tasks.register('prepareLostPathSettings', Copy) {
+    from rootProject.file('tools/test/server.properties')
+    into layout.buildDirectory.dir('lostpath')
+}
+tasks.named('runLostPathServer') {
+    dependsOn 'prepareLostPathSettings'
 }
 tasks.register('preparePlaytestSettings', Copy) {
     from rootProject.file('tools/test/server.properties')

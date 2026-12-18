@@ -7,7 +7,34 @@ name: Release playtest
 on:
   workflow_dispatch:
     inputs:
-      film:
+      lostpath:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Bots earn every Lost Magic by every path
+        run: |
+          set -o pipefail
+          ./gradlew :neoforge:runLostPathServer --no-daemon 2>&1 | tee "$RUNNER_TEMP/lostpath.log" || true
+          grep -q '===== END LOSTPATH =====' "$RUNNER_TEMP/lostpath.log"
+      - name: Report
+        if: always()
+        run: |
+          log="$RUNNER_TEMP/lostpath.log"
+          echo "=====FCTSV lostpath====="
+          awk '/===== END LOSTPATH =====/{exit} show{print} /===== LOSTPATH =====/{show=1}' "$log" || true
+          echo "=====END lostpath====="
+          echo "=====FCTSV lostextra====="
+          awk '/===== END LOSTEXTRA =====/{exit} show{print} /===== LOSTEXTRA =====/{show=1}' "$log" || true
+          echo "=====END lostextra====="
+          grep -nE 'lostpath|Exception|ERROR' "$log" | grep -v DEBUG | head -80 || true
+
+  film:
         description: Record the frame-by-frame spell films (visual bench)
         type: boolean
         default: false
