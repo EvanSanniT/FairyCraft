@@ -12,9 +12,7 @@ import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.TravelModes;
 import com.arcaneguilds.magic.kit.KitCatalog;
 import com.arcaneguilds.magic.kit.MoveDef;
-import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
-import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -31,13 +29,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
@@ -47,7 +43,6 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.UUID;
 
 /**
  * Release playtest (Evan, Dec 18): bots cast every spell in the catalog, use every power-up, every
@@ -186,12 +181,9 @@ public final class ReleasePlaytest {
             }
     }
 
-    private static ServerPlayer mage(ServerLevel level, School school, BlockPos origin, int serial, int lane) {
-        String name = "Bot" + lane + "_" + serial;
-        var profile = new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)), name);
-        var player = FakePlayerFactory.get(level, profile);
-        var connection = player.connection.getConnection();
-        if (connection.channel() == null) new EmbeddedChannel(connection);
+    private static ServerPlayer mage(GameTestHelper helper, School school, BlockPos origin) {
+        // A real connected player (like MagicTrainingTests), so Casting's server tick advances its casts.
+        var player = MagicTrainingTests.survivalPlayer(helper);
         player.moveTo(Vec3.atBottomCenterOf(origin));
         player.setNoGravity(true);
         player.setHealth(player.getMaxHealth());
@@ -200,7 +192,6 @@ public final class ReleasePlaytest {
         magic.rebind(school);
         magic.regen(magic.maxMana());
         ModNetwork.claim(player);
-        level.addNewPlayer(player);
         return player;
     }
 
@@ -229,7 +220,7 @@ public final class ReleasePlaytest {
         lane.powerSeen = false;
         clearSpells(level, lane.origin);
         var school = School.find(task.school());
-        lane.mage = mage(level, school == null ? School.FIRE : school, lane.origin, lane.serial, lane.index);
+        lane.mage = mage(helper, school == null ? School.FIRE : school, lane.origin);
         lane.target = level.getEntities((Entity) null, new AABB(lane.origin).inflate(12, 8, 30),
                 e -> e instanceof LivingEntity && e.getTags().contains("fc_playtest_target")).stream()
                 .map(e -> (LivingEntity) e).findFirst().orElse(null);
@@ -380,7 +371,7 @@ public final class ReleasePlaytest {
             PowerUps.stop(p, false);
         } catch (Throwable ignored) {
         }
-        level.removePlayerImmediately(p, Entity.RemovalReason.DISCARDED);
+        level.getServer().getPlayerList().remove(p);
         clearSpells(level, lane.origin);
         floor(level, lane.origin);
         lane.task = null;
