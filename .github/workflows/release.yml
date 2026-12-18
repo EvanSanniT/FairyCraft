@@ -107,13 +107,12 @@ jobs:
           git commit -m "Add FairyCraft $V to releases/"
           git push origin "HEAD:${{ inputs.ref }}"
       - name: Put the new mod on the Apex server
-        if: ${{ inputs.deploy_apex }}
+        if: ${{ !inputs.prerelease && inputs.deploy_apex }}
         # Runs only once the APEX_FTP_HOST, APEX_FTP_USER and APEX_FTP_PASSWORD repo
         # secrets exist (Apex panel: FTP File Access). It swaps the FairyCraft and
         # Architectury jars, and the mods we bundle ourselves (pack/mods.json "bundled"),
         # in the server's mods folder; the server loads them on its next restart.
         # CurseForge-only mods (FTB Library) are not touched.
-        if: ${{ !inputs.prerelease }}
         env:
           APEX_FTP_HOST: ${{ secrets.APEX_FTP_HOST }}
           APEX_FTP_USER: ${{ secrets.APEX_FTP_USER }}
