@@ -1,3 +1,16 @@
+# HANDOFF: release quick fixes for 0.9.1 (branch `claude/project-thread-oshkx6`)
+
+- **What:** small fixes from the Dec 18 Phases 1-4 flow review (plan doc https://claude.ai/artifact/R6UCCxc8c21KD5f9zCYYn6) for the Sunday Dec 20 public release.
+  1. Tartaros entry: any prestiged mage may enter at any level (levels restart at prestige, so a Prestige I Lv 1 mage was locked out). The level 85 idea was dropped once the launch moved after Phase 4: at level 85 Defense softens the Underworld King's Memento Mori to under 20% of max health (GateBossTests.thefinaletrapsandunmakes caught it), so step 4.15 should retune the Cube for Prestige V parties. `TartarosRules`, `Tartaros.refusal`, unit test, `docs/COMMANDS.md`.
+  2. Fire Dragon King Mode lock text no longer says "Phase 4": "Unlocks in a future story update."
+  3. Evan's card pick (Dec 18 19:46 UTC, "Also Controlling + claims mod"): PR 139's branch `build/pack-helper-mods` merged in, plus Open Parties and Claims 0.34.1 (both sides), Controlling 19.0.7 and Searchables 1.0.2 (client only) in `pack/mods.json`.
+  4. Evan (Dec 18 19:49-19:55 UTC): add every worthwhile mod, make them work together; yes to the launch ideas; weekly bounty always up; NO Simple Voice Chat, NO LuckPerms, NO Open Parties and Claims (removed again). Added Xaero's Minimap 26.6.0 + World Map 1.47.0, AppleSkin 3.0.9, Mouse Tweaks 2.26.1 (all clientOnly). New package `core/launch`: `LaunchRules` (pure, `LaunchRulesTest`), `Firsts` (Hall of Firsts + 4 Founding Guilds, SavedData `arcaneguilds_firsts`, `/firsts`, `/firsts reset <key>`), `WeeklyBounty` (`/bounty`, LIVING_DEATH hook, progress on the player's extra tag, shown on the request board), `Welcome` (join line with Xaero fair-play code, `/guide`). Hooks: rank S (Progression), Lost Magic accept, Zodiac marks, Tartaros gates and King, Dorma Anim, guild create, request board. New roots added to `CommandListTests.MOD_ROOTS` and `docs/COMMANDS.md`. Runbook: `docs/LAUNCH.md`.
+- **Launch:** Evan (Dec 18 19:51 UTC) delayed the public launch until all of Phase 4 is done.
+- **State:** waiting for CI and Evan's yes. Not merged. Built on `main` fb1cdc7 + PR 139; independent of PR 138 (its keys are what `/guide` describes).
+- **Last agent:** Claude, 2026-12-18.
+
+---
+
 # HANDOFF: combined branch `terra/realms-combined` (Edolas + Celestial Spirit World + Tartaros, on `main`)
 
 - **What this branch is:** `origin/main` (0.9.0) with three lines of work merged in, for Evan's review. Nothing here is merged into `main` or released.
@@ -8,22 +21,6 @@
 - **Last agent:** Claude, 2026-12-17.
 
 The two handoffs follow unchanged.
-
----
-
-## Sky Bank handoff (branch `world/sky-bank`, from `main` at fb1cdc7)
-
-- **Asked for by the server owner:** a bank on a floating island away from spawn, reached with `/warp bank`, with real depth and detail.
-- **Done:**
-  - **Generator:** `tools/art/bank/make_bank.py` writes five templates (`structure/bank/island_west|core|middle|east`, `bank`) and `bank/layout.json`. Preview offline with `tools/art/bank/preview.py`.
-  - **Island:** about 100x108 blocks, a strata underside cone 54 deep with a keel, five islets (one with a pavilion, joined by a rope bridge), plaza with a lodestone return pad, avenue, gardens, fountains, orchard pool, overlooks.
-  - **Bank:** podium and steps, portico with six columns and "SKY BANK" lettering, coffered hall, colonnades and balconies, offices, a teller counter with five tellers, copper dome with gold ribs and a beacon cupola, two clock towers. Two stairs lead down to a vault level: corridors with red-glass "lasers", an antechamber, a round vault door, deposit-box walls, gold mounds and a glass floor over a shaft through the island.
-  - **Code:** `world/bank/SkyBank` (build job over ticks, chunk forcing, protection, no monsters, fall catch, return pad, tellers) and `SkyBankRules` (pure rules). `/warp bank` in `EdolasSpawn` and `WarpRules`; `/spawn` also works from the bank.
-  - **Tellers:** villagers tagged `jewelbank`, so Jewel Economy opens its bank on right-click. Without Jewel Economy they say so.
-  - **Staff commands:** `/skybank` (status), `build`, `build here`, `build at <x> <y> <z>`, `tellers`, `tp`. Default spot 640, 220, -640 from world spawn. See docs/COMMANDS.md.
-- **Checked:** `:common:test` passes; GameTests: all 486 required pass (three new in `SkyBankTests`); `./gradlew build` passes; bench screenshots in `docs/bank/img/`.
-- **Next:** test on the real server (build time, TPS while building); Evan's review before `main`.
-- **Last agent:** Claude, 2026-12-18.
 
 ---
 

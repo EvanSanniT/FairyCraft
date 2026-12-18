@@ -208,6 +208,30 @@ public final class Progression {
         applyProgress(player, d, clamped, xp, d.prestige());
     }
 
+    /**
+     * Evan (Dec 18): a player at level 100 prestiges from the K menu (until the Phase 4 S-Class trial quests take this
+     * over). Level goes back to 1 and XP to 0 in the next prestige. From Prestige III ({@code manual_prestige}) you
+     * place your own stat points: the run starts from the level 1 spread and each level-up adds points to spend.
+     */
+    public static boolean prestigeUp(ServerPlayer player) {
+        if (player == null) return false;
+        ProgressionConfig cfg = config();
+        MagicData d = PlayerStore.INSTANCE.magic(player);
+        if (!d.hasChosen() || d.level() < cfg.maxLevel() || d.prestige() >= cfg.prestigeMax()) return false;
+        int next = d.prestige() + 1;
+        d.setProgress(1, 0L, next);
+        d.recomputeAutoStats(Stats.config());
+        if (next >= Stats.config().manualPrestige()) d.setManualStats(true, 0);
+        d.clampMana();
+        Power.syncAttributes(player);
+        player.displayClientMessage(net.minecraft.network.chat.Component.literal("Prestige "
+                + MageRank.prestigeRoman(next) + ": back to level 1, and your spells hit harder."
+                + (next == Stats.config().manualPrestige() ? " You now place your own stat points." : "")), false);
+        ModNetwork.sync(player);
+        ModNetwork.broadcastRank(player, true);
+        return true;
+    }
+
     /** Op / test helper: sets prestige (0..5) and keeps level clamped, snapping XP threshold cleanly. */
     public static void setPrestige(ServerPlayer player, int prestige) {
         if (player == null) return;
@@ -279,6 +303,8 @@ public final class Progression {
             } else {
                 player.sendSystemMessage(msg);
             }
+            if (newRank == MageRank.S)
+                com.arcaneguilds.core.launch.Firsts.claim(player, "rank_s", "mage to reach rank S");
         }
     }
 }

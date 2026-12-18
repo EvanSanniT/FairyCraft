@@ -141,6 +141,12 @@ public final class ModNetwork {
                                             else if (m.action.equals("powerup_toggle")) com.arcaneguilds.magic.PowerUps.toggle(p);
                                             else com.arcaneguilds.magic.PowerUps.equip(p, m.school);
                                         }
+                                        case "stat_add" -> {
+                                            var stat = java.util.Arrays.stream(com.arcaneguilds.magic.progress.Stat.values())
+                                                    .filter(st -> st.name().equals(m.school)).findFirst().orElse(null);
+                                            com.arcaneguilds.magic.progress.Stats.spend(p, stat);
+                                        }
+                                        case "prestige_up" -> com.arcaneguilds.magic.progress.Progression.prestigeUp(p);
                                         case "lost_review", "lost_accept", "lost_decline" ->
                                                 com.arcaneguilds.magic.LostMagic.respond(p, m.action, m.school, m.revision);
                                         case "bind" -> {

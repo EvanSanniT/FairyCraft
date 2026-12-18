@@ -124,11 +124,18 @@ public final class SlayerPassives {
         return true;
     }
 
+    /** Hunger a Slayer's meal gives: 3 drumsticks, with the saturation of bread (Claude's numbers). */
+    public static final int MEAL_FOOD = 6;
+    public static final float MEAL_SATURATION = 0.6f;
+
     private static boolean feed(ServerPlayer p, LostDef def, Meals counter, long now) {
         var d = PlayerStore.INSTANCE.magic(p);
-        if (now < counter.mealReady || d.mana() >= d.maxMana()) return false;
+        // Evan (Dec 18): eating your element fills your hunger too, so a Slayer with full Mana can still eat it.
+        boolean hungry = p.getFoodData().needsFood();
+        if (now < counter.mealReady || (d.mana() >= d.maxMana() && !hungry)) return false;
         float before = d.mana();
         d.regen(def.mana());
+        p.getFoodData().eat(MEAL_FOOD, MEAL_SATURATION);
         counter.mealReady = now + def.mealCooldown();
         chomp(p, def.element());
         p.displayClientMessage(Component.translatable("lost.arcaneguilds.meal", Math.round(d.mana() - before)), true);

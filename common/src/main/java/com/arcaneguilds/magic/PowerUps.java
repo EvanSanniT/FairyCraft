@@ -396,7 +396,10 @@ public final class PowerUps {
 
     public static void writeState(ServerPlayer p, MagicData data, CompoundTag tag) {
         var held = HELD.get(p);
-        tag.putString("powerup_equipped", data.lost().equippedPowerup());
+        // Evan (Dec 18): H and its power ring go away after switching out of the school the power-up belongs to.
+        var equipped = MagicKits.active().powerUps().get(data.lost().equippedPowerup());
+        tag.putString("powerup_equipped", equipped != null && equipped.matches(data.schoolId())
+                ? data.lost().equippedPowerup() : "");
         var learned = new net.minecraft.nbt.ListTag();
         for (var id : data.lost().powerups()) learned.add(net.minecraft.nbt.StringTag.valueOf(id));
         tag.put("powerup_learned", learned);

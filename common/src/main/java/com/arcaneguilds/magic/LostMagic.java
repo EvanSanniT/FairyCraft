@@ -81,6 +81,9 @@ public final class LostMagic {
                 ModNetwork.broadcastRank(p, true);
                 p.server.getPlayerList().broadcastSystemMessage(
                         Component.translatable("lost.arcaneguilds.awakened", p.getDisplayName(), school.title()), false);
+                com.arcaneguilds.core.launch.Firsts.claim(p, "lost_magic", "mage to awaken Lost Magic");
+                com.arcaneguilds.core.launch.Firsts.claim(p, "lost_" + id.replaceAll("[^A-Za-z0-9_]", "_"),
+                        school.title().getString());
                 LostSources.onAccepted(p, offer);
             }
             default -> { return; }

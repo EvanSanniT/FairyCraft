@@ -21,12 +21,12 @@ public final class ClientEvents {
             LEDGER = key("ledger", 75),
             // Step 2.14: G draws the next Arsenal item (its own spell bar), or puts the last one away.
             ITEM = key("swap_item", 71),
-            // Evan (Dec 11): B uses the movement form (V still does when the magic has no full form).
+            // Evan (Dec 18, 16:41 UTC): B casts the Rank C movement spell, Shift+B uses the movement form (and the
+            // Exceed). (The key keeps its "travel" id so saved bindings carry over.)
             TRAVEL = key("travel", 66),
             POWER_UP = key("powerup", 72),
             UNISON = key("unison", 85),
-            // Step 3.12b, Evan (Dec 15): C casts the Level 1 dash, Shift+C the Rank C movement spell
-            // (not every keyboard has Left Alt; one key keeps the controls simple).
+            // Step 3.12b, Evan (Dec 15): C casts the Level 1 dash (and fires the Exceed's tap while it carries you).
             DODGE = key("dodge", 67);
 
     private static KeyMapping key(String name, int code) {
@@ -124,18 +124,32 @@ public final class ClientEvents {
                 ? "weapon_ammo" : "item", "");
         while (UNISON.consumeClick()) if (mc.screen == null) ClientPayloads.intent("unison", "");
         while (POWER_UP.consumeClick()) if (mc.screen == null) ClientPayloads.intent("powerup_toggle", "");
-        // Evan's pick (Dec 16): while an Exceed carries you, B fires its tap effect and Shift+B lands.
-        while (TRAVEL.consumeClick()) if (mc.screen == null && mc.player != null)
-            ClientPayloads.intent(ClientPayloads.state.getBoolean("exceed_carrying") && !mc.player.isShiftKeyDown()
-                    ? "exceed_tap" : "travel", "");
+        // Evan (Dec 18, 16:41 UTC): B casts the Rank C movement spell; Shift+B uses the movement form, and calls or
+        // lands the Exceed.
+        while (TRAVEL.consumeClick()) if (mc.screen == null && mc.player != null) {
+            // Evan (Dec 18, 19:13 UTC): while an Exceed carries you, B on its own lands too.
+            if (mc.player.isShiftKeyDown() || ClientPayloads.state.getBoolean("exceed_carrying"))
+                ClientPayloads.intent("travel", "");
+            else ClientPayloads.intent("dodge2", dodgeDir(mc));
+        }
+        // C dashes. While an Exceed carries you, C fires its tap instead (Evan's Dec 16 pick).
         while (DODGE.consumeClick()) {
             if (mc.screen == null && mc.player != null) {
-                String dir = mc.player.input.forwardImpulse < -0.1f ? "back"
-                        : mc.player.input.leftImpulse > 0.1f ? "left"
-                        : mc.player.input.leftImpulse < -0.1f ? "right" : "forward";
-                ClientPayloads.intent(mc.player.isShiftKeyDown() ? "dodge2" : "dodge1", dir);
+                if (ClientPayloads.state.getBoolean("exceed_carrying")) ClientPayloads.intent("exceed_tap", "");
+                else ClientPayloads.intent("dodge1", dodgeDir(mc));
             }
         }
+    }
+
+    private static String dodgeDir(Minecraft mc) {
+        return mc.player.input.forwardImpulse < -0.1f ? "back"
+                : mc.player.input.leftImpulse > 0.1f ? "left"
+                : mc.player.input.leftImpulse < -0.1f ? "right" : "forward";
+    }
+
+    /** The movement form's key, as the HUD and Ledger show it: Shift + the movement spell key (Evan, Dec 18). */
+    public static String formKey() {
+        return "Shift+" + glyph(TRAVEL);
     }
 
     public static boolean drawnWeapon() { return ClientPayloads.state.getBoolean("weapon_drawn"); }
@@ -352,8 +366,8 @@ public final class ClientEvents {
             }
             if (exceedCarrying) {
                 String tap = s.getString("exceed_tap");
-                actionHints.append(glyph(TRAVEL)).append(" ").append(tap.isEmpty() ? "Exceed Tap" : tap)
-                        .append(" · ⇧").append(glyph(TRAVEL)).append(" land");
+                actionHints.append(glyph(DODGE)).append(" ").append(tap.isEmpty() ? "Exceed Tap" : tap)
+                        .append(" · ").append(glyph(TRAVEL)).append(" land");
             }
             if (!exceedCarrying && line.length() > 0 && slotCount() > 1) actionHints.append("⇧Scroll");
             // Step 2.14 (Evan's pick 4): with items on the shelf, say which key draws them.
@@ -362,7 +376,7 @@ public final class ClientEvents {
             // Step 2.18: the movement form, named by what it does (on its own key since Dec 11).
             String travelTitle = s.getString("travel_title");
             if (!exceedCarrying && line.length() > 0 && !travelTitle.isEmpty() && s.getString("in_form").isEmpty())
-                actionHints.append(actionHints.length() > 0 ? " · " : "").append(glyph(TRAVEL)).append(" ")
+                actionHints.append(actionHints.length() > 0 ? " · " : "").append("⇧").append(glyph(TRAVEL)).append(" ")
                         .append(travelVerb(travelTitle, !s.getString("travel").isEmpty()));
             if (line.length() > 0) action = line.toString();
         }

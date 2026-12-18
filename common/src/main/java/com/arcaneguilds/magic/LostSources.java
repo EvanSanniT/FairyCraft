@@ -107,7 +107,7 @@ public final class LostSources {
         }
         return new Source(id, j.get("magic").getAsString(), j.get("kind").getAsString(), j.get("element").getAsString(),
                 spawn, List.copyOf(affinity), routes, str(j, "memento"), str(j, "locked"),
-                j.has("leaves_for_ticks") ? j.get("leaves_for_ticks").getAsLong() : 720000L);
+                j.has("leaves_for_ticks") ? j.get("leaves_for_ticks").getAsLong() : 5184000L);
     }
 
     private static String str(JsonObject j, String k) {

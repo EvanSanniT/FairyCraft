@@ -309,6 +309,18 @@ public final class Stats {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) recompute(p);
     }
 
+    /** Evan (Dec 18): from Prestige III a player spends their own points, one at a time, from the K menu. */
+    public static boolean spend(ServerPlayer player, Stat stat) {
+        if (player == null || stat == null) return false;
+        MagicData d = PlayerStore.INSTANCE.magic(player);
+        if (!d.isManualStats() || d.unspentPoints() <= 0) return false;
+        d.setStat(stat, d.stat(stat) + 1);
+        d.setManualStats(true, d.unspentPoints() - 1);
+        Power.syncAttributes(player);
+        ModNetwork.sync(player);
+        return true;
+    }
+
     /** Op / test helper: assigns an exact point value cleanly and preserves it during combat XP gains. */
     public static void setStat(ServerPlayer player, Stat stat, int points) {
         if (player == null || stat == null) return;

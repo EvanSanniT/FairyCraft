@@ -57,10 +57,14 @@ public final class ArcaneGuilds {
                     com.arcaneguilds.world.spirit.SpiritWorld.commands(dispatcher);
                     com.arcaneguilds.world.tartaros.Tartaros.commands(dispatcher);
                     com.arcaneguilds.world.bank.SkyBank.commands(dispatcher);
+                    com.arcaneguilds.core.launch.Firsts.commands(dispatcher);
+                    com.arcaneguilds.core.launch.WeeklyBounty.commands(dispatcher);
+                    com.arcaneguilds.core.launch.Welcome.commands(dispatcher);
                 });
         PlayerEvent.PLAYER_JOIN.register(CommonEvents::login);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.network.Handshake::join);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.world.tartaros.CubeRuns::joined);
+        PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.launch.Welcome::login);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.core.network.Handshake::quit);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.tartaros.Tartaros::forget);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.spirit.ZodiacIsles::forget);
@@ -237,6 +241,7 @@ public final class ArcaneGuilds {
                     if (entity instanceof com.arcaneguilds.world.edolas.wanted.RoyalSoldier soldier)
                         com.arcaneguilds.world.edolas.wanted.Wanted.soldierKilled(soldier, source);
                     com.arcaneguilds.world.edolas.GateQuest.died(entity, source);
+                    com.arcaneguilds.core.launch.WeeklyBounty.died(entity, source);
                     if (entity instanceof ServerPlayer p) {
                         PracticeArena.stripPracticeItems(p);
                         com.arcaneguilds.magic.PowerUps.stop(p, false);
