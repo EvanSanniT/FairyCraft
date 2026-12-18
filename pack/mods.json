@@ -59,13 +59,6 @@
       "why": "Pre-generates the world so the server doesn't lag while players explore (Evan, Dec 18)."
     },
     {
-      "name": "Open Parties and Claims",
-      "projectID": 636608,
-      "fileID": 9927815,
-      "fileName": "open-parties-and-claims-neoforge-1.21.1-0.34.1.jar",
-      "why": "Land claims and parties so a public server isn't griefed (Evan's 0.9.1 pick, Dec 18)."
-    },
-    {
       "name": "Controlling",
       "projectID": 250398,
       "fileID": 9874881,
