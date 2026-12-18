@@ -138,7 +138,13 @@ public final class ModNetwork {
                                     switch (m.action) {
                                         case "powerup_toggle", "powerup_equip" -> {
                                             if (m.revision != d.revision) send(p, false, true);
-                                            else if (m.action.equals("powerup_toggle")) com.arcaneguilds.magic.PowerUps.toggle(p);
+                                            // Step 4.2 (Evan, Dec 18): H is the transformation key. A school with a
+                                            // power-up of its own (Dragon Force, dual modes...) toggles it; any other
+                                            // school transforms into (or leaves) its equipped transformation.
+                                            else if (m.action.equals("powerup_toggle")) {
+                                                if (com.arcaneguilds.magic.PowerUps.hasOwn(p, d)) com.arcaneguilds.magic.PowerUps.toggle(p);
+                                                else com.arcaneguilds.magic.Casting.input(p, "exit");
+                                            }
                                             else com.arcaneguilds.magic.PowerUps.equip(p, m.school);
                                         }
                                         case "stat_add" -> {

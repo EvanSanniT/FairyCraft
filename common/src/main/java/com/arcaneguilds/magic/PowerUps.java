@@ -225,6 +225,19 @@ public final class PowerUps {
         return true;
     }
 
+    /**
+     * Step 4.2: whether H belongs to a power-up for this mage: one is running, or one that fits their school is
+     * equipped or learned. Otherwise H is their transformation key.
+     */
+    public static boolean hasOwn(ServerPlayer p, MagicData d) {
+        if (active(p) || HELD.containsKey(p)) return true;
+        var equipped = MagicKits.active().powerUps().get(d.lost().equippedPowerup());
+        if (equipped != null && equipped.matches(d.schoolId())) return true;
+        for (var entry : MagicKits.active().powerUps().entrySet())
+            if (entry.getValue().matches(d.schoolId()) && d.lost().powerups().contains(entry.getKey())) return true;
+        return false;
+    }
+
     public static boolean toggle(ServerPlayer p) {
         if (active(p)) {
             // Evan's pick 2 (Dec 13): letting go early with H is clean; only running out of Mana leaves you Drained.
