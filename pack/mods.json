@@ -80,6 +80,38 @@
       "fileName": "Searchables-neoforge-1.21.1-1.0.2.jar",
       "clientOnly": true,
       "why": "Library that Controlling needs."
+    },
+    {
+      "name": "Xaero's Minimap",
+      "projectID": 263420,
+      "fileID": 9067173,
+      "fileName": "xaerominimap-neoforge-1.21.1-26.6.0.jar",
+      "clientOnly": true,
+      "why": "Minimap and waypoints. FairyCraft turns on its fair-play mode on join (no entity radar, no cave mode), so rare Lost Magic teachers stay rare finds."
+    },
+    {
+      "name": "Xaero's World Map",
+      "projectID": 317780,
+      "fileID": 9067277,
+      "fileName": "xaeroworldmap-neoforge-1.21.1-1.47.0.jar",
+      "clientOnly": true,
+      "why": "Full world map for finding towns, rifts and friends."
+    },
+    {
+      "name": "AppleSkin",
+      "projectID": 248787,
+      "fileID": 7854442,
+      "fileName": "appleskin-neoforge-mc1.21-3.0.9.jar",
+      "clientOnly": true,
+      "why": "Shows hunger and saturation from food, including element meals."
+    },
+    {
+      "name": "Mouse Tweaks",
+      "projectID": 60089,
+      "fileID": 5637846,
+      "fileName": "MouseTweaks-neoforge-mc1.21-2.26.1.jar",
+      "clientOnly": true,
+      "why": "Faster inventory handling."
     }
   ],
   "bundled": [

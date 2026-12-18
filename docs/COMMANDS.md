@@ -49,6 +49,10 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/port warden` | Takes the island boss contract (24 Jewel). |
 | `/port vote beacon` | Votes for the beacon hall upgrade (after the Warden contract). |
 | `/port vote library` | Votes for the library hall upgrade. |
+| `/firsts` | The Hall of Firsts (the first player to reach each milestone) and the 4 Founding Guilds. |
+| `/firsts reset <key>` | Staff: clears a wrong first or founding guild by its key. |
+| `/bounty` | This week's bounty hunt and your progress (Jewel and XP, once a week, Monday to Sunday UTC). |
+| `/guide` | The starter guide: keys, ranks, guilds, the bounty, Lost Magic and the realms. |
 | `/spiritworld` | The Spirit World's status and your training time this week. |
 | `/spiritworld enter` | Opens the gate (Celestial Spirit mages with a gold key; stand still 5 s; up to 4 others in the circle come too). |
 | `/spiritworld leave` | Goes home. |
