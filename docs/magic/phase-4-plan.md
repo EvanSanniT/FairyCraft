@@ -83,7 +83,7 @@ All 15 canon arcs up to Tartaros, and nothing else: the storyline is at least 95
 | 10 | Edolas | P I, S, Lv 93 | 193 | 50 | Wraps the existing Edolas journey, factions, counterpart and Dorma Anim raid | The Fairy Hunter, Dorma Anim |
 | 11 | Tenrou Island | P II, A, Lv 79 | 279 | 60 | S-Class trial with a partner, dark guild invasion, escape the black dragon (survival) | Grimoire's Master |
 | 12 | X791 | P III, C, Lv 54 | 354 | 72 | Seven years later: rebuild the guild hall, pay its debts, old rivals return | Twilight Ogre's Boss |
-| 13 | Grand Magic Games | P III, S, Lv 94 | 394 | 87 | Scripted Games: Hidden, Chariot, Pandemonium, Naval Battle, the Battle; then the dragon festival (Fire Dragon King Mode unlocks) | Dragon of the Eclipse |
+| 13 | Grand Magic Games | P III, S, Lv 94 | 394 | 87 | Scripted Games: Hidden, Chariot, Pandemonium, Naval Battle, the Battle; then the dragon festival | Dragon of the Eclipse |
 | 14 | Sun Village | P IV, A, Lv 73 | 473 | 104 | Thaw the giants' village, recover the Eternal Flame | Tomb Raider Chief |
 | 15 | Tartaros | P V, D, Lv 29 | 529 | 116 | Face bomb countdown across the map, the existing Cube runs and nine gate demons spread over the run, Barrier Particles; the Underworld King needs P V Lv 100 (rating 600). **Built for a party of 4** (Evan, Dec 18): gate demons and the King are tuned so four Prestige V level 100 players win; fewer can enter, but solo is meant to be very hard | The Underworld King |
 
@@ -151,6 +151,7 @@ Planned:
 - **Every Celestial key move uses its own spirit** (step 4.1, about 70 moves: today most borrow another school's look), and **from Prestige I a key can summon the real spirit to fight beside you for a set time** (step 4.8, joins the companion rule in section 10).
 - **Each Take Over soul gets its own partial transformation spells** (step 4.6): switching souls swaps the partial set (for example Beast Soul arm and roar, Satan Soul claw and wings, Animal Soul cat and bird).
 - **Every transformation goes on H** (step 4.2), not on spell slots: Take Over full and partial souls, Satan Soul, Dragon Force and Lost Magic power-ups. Movement forms stay on Shift+B. A school with more than one transformation picks which one H uses in the K menu.
+- **Dual-element modes get their own spells** (Evan, Dec 18; step 4.2): main has 3 (Lightning Flame, Iron Shadow, White Shadow) as H power-ups that only change damage. While a mode is active it swaps in its own canon-named spells (about 4 each, names checked against canon in the step), using the same loadout swap as forms. **Fire Dragon King Mode moved to Phase 5** (Evan): it unlocks in storyline Part 2 (Alvarez), its canon debut.
 - **A Mana charge button** (step 4.2): hold a key (Claude's pick: J) to stand still and charge Mana at about 4 times the normal rate, with a school-coloured aura; you can't cast or move while charging, and a hit stops it.
 - **Move levels for every move** (step 4.5): moves already level 1 to 5, but only from hits on living targets, so forms, shields, heals and movement spells never level. Count a use on every cast for those.
 
@@ -162,7 +163,7 @@ GPT Astra for engine work, Sol (Medium) for data waves. **Brad** = needs his wor
 |---|---|---|
 | 4.0 | Combat merge: Brad's fighting system + magic (**Brad**) | Astra |
 | 4.1 | Spell look revamp I: Ice-Make pilot, Fire redo, Gravity; read at range | Sol |
-| 4.2 | Lost Magic movement forms; Exceed speed and flight by level and rank | Sol |
+| 4.2 | Lost Magic movement forms; Exceed speed and flight by level and rank; every transformation on H; dual-element modes with their own spells | Sol |
 | 4.3 | Quest engine, story NPCs and Quest Book: chapters, node map, tasks, rewards, power rating, quest-scaled mobs, XP budgets, story pace test | Astra |
 | 4.4 | Story chapter 1: arcs 1 to 8 (D to S, first run); other quests I: job board, dailies and weeklies, bounties | Astra |
 | 4.5 | Pool engine, Spell Scrolls, spell wheel, Spellbook | Astra |
@@ -174,7 +175,7 @@ GPT Astra for engine work, Sol (Medium) for data waves. **Brad** = needs his wor
 | 4.11 | Other quests II: world events, dungeons, side stories; story chapter 2: arcs 9 to 11 (Prestige I to II), Edolas magic rules and lacrima food | Astra |
 | 4.12 | Pools wave B: all to 20 | Sol |
 | 4.13 | Wardrobe and cosmetics | Sol |
-| 4.14 | Other quests III: guild and town, crafting, mastery trials, tournaments, seasons; story chapter 3: arcs 12 to 14 (Prestige III to IV), Fire Dragon King Mode | Astra |
+| 4.14 | Other quests III: guild and town, crafting, mastery trials, tournaments, seasons; story chapter 3: arcs 12 to 14 (Prestige III to IV) | Astra |
 | 4.15 | Story chapter 4: Tartaros (Prestige V), Face countdown; Wizard Saints (**Brad** for the world) | Astra |
 | 4.16 | Pools wave C: all to 30 with Legendary moves | Sol |
 | 4.17 | Spell look revamp II: every remaining school | Sol |
