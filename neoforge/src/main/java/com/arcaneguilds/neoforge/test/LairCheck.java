@@ -56,7 +56,7 @@ public final class LairCheck {
                     .append('\t').append(pos == null ? "NONE in 20 tries" : pos.toShortString() + " (try " + tries + ")").append('\n');
         }
         // Peak diagnosis: why a peak lair is or isn't found, at three peak sites.
-        out.append("peak-site\tsamples\ty>=180\tsturdy floor\troomy small\troomy big\tmax y\n");
+        out.append("peak-site\tsamples\ty>=180\ty>=120 mountain\troomy small\troomy big\tmax y\n");
         for (BlockPos from : java.util.List.of(spawn, spawn.offset(3000, 0, 0), spawn.offset(0, 0, -3000))) {
             BlockPos site = null;
             try {
@@ -77,9 +77,9 @@ public final class LairCheck {
                 int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 maxY = Math.max(maxY, y);
                 var pos = new BlockPos(x, y, z);
-                if (y < 180) continue;
-                high++;
-                if (level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)) sturdy++;
+                if (y >= 180) high++;
+                if (y < 120 || !level.getBiome(pos).is(net.minecraft.tags.BiomeTags.IS_MOUNTAIN)) continue;
+                sturdy++;
                 if (TeacherSpawns.roomyForTests(level, pos, false, false)) small++;
                 if (TeacherSpawns.roomyForTests(level, pos, false, true)) big++;
             }

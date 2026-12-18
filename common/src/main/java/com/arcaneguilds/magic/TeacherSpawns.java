@@ -84,7 +84,10 @@ public final class TeacherSpawns {
             if (spawn.where().equals("peak")) {
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 var pos = new BlockPos(x, y, z);
-                if (y >= spawn.minY() && roomy(level, pos, false, big)) found = pos;
+                // Release playtest (Dec 18): real peaks rarely reach y 180 within 96 blocks of a player, so peak
+                // lairs never appeared. Now: any mountain biome (BiomeTags.IS_MOUNTAIN) at or above min_y (120).
+                if (y >= spawn.minY() && level.getBiome(pos).is(net.minecraft.tags.BiomeTags.IS_MOUNTAIN)
+                        && roomy(level, pos, false, big)) found = pos;
             } else {
                 int top = Math.min(spawn.maxY(), level.getMaxBuildHeight() - 4);
                 for (int y = top; y > level.getMinBuildHeight() + 6 && found == null; y--) {

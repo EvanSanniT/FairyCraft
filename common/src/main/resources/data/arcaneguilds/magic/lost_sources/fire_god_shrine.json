@@ -4,7 +4,7 @@
   "element": "fire",
   "spawn": {
     "where": "peak",
-    "min_y": 180,
+    "min_y": 120,
     "chunk_chance": 0.00025
   },
   "paths": {
