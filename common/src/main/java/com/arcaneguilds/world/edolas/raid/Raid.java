@@ -199,6 +199,9 @@ public final class Raid {
             p.sendSystemMessage(Component.literal("The Dorma Anim falls! The King's war-machine is broken.").withStyle(ChatFormatting.GOLD));
             if (claim(p, data, week)) rewarded++;
         }
+        var winners = new java.util.ArrayList<ServerPlayer>();
+        for (UUID id : raiders) if (server.getPlayerList().getPlayer(id) instanceof ServerPlayer w) winners.add(w);
+        com.arcaneguilds.core.launch.Firsts.claimGroup(winners, "dorma_anim", "to bring down the Dorma Anim");
         data.clears++;
         data.setDirty();
         LOG.info("[Raid] Dorma Anim defeated; {} of {} raider(s) rewarded", rewarded, raiders.size());

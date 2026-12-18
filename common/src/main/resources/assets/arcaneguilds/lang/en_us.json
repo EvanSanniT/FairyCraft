@@ -107,7 +107,7 @@
   "powerup.arcaneguilds.forms_page": "Full forms",
   "powerup.arcaneguilds.menu_hint": "%s toggles the equipped power-up. It lasts while Mana holds; running dry leaves you Drained.",
   "powerup.arcaneguilds.wrong_school": "This power-up belongs to another magic.",
-  "powerup.arcaneguilds.phase4": "Locked until the Phase 4 story.",
+  "powerup.arcaneguilds.phase4": "Unlocks in a future story update.",
   "powerup.arcaneguilds.locked": "Locked",
   "powerup.arcaneguilds.rank": "Unlocks at rank %s.",
   "powerup.arcaneguilds.equip_active": "End your power-up before equipping another.",

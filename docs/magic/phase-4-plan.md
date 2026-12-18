@@ -157,46 +157,48 @@ Planned:
 
 ## 11. Steps
 
-GPT Astra for engine work, Sol (Medium) for data waves. **Brad** = needs his work.
+Codex runs on **GPT-6.2 Sol (High)** for every step (Evan, Dec 18 20:00 UTC). The Model column says which agent builds the step. **Brad** = needs his work.
 
-| Step | What | Model |
+| Step | What | Built by |
 |---|---|---|
-| 4.0 | Combat merge: Brad's fighting system + magic (**Brad**) | Astra |
-| 4.1 | Spell look revamp I: Ice-Make pilot, Fire redo, Gravity; read at range | Sol |
-| 4.2 | Lost Magic movement forms; Exceed speed and flight by level and rank; every transformation on H; dual-element modes with their own spells | Sol |
-| 4.3 | Quest engine, story NPCs and Quest Book: chapters, node map, tasks, rewards, power rating, quest-scaled mobs, XP budgets, story pace test | Astra |
-| 4.4 | Story chapter 1: arcs 1 to 8 (D to S, first run); other quests I: job board, dailies and weeklies, bounties | Astra |
-| 4.5 | Pool engine, Spell Scrolls, spell wheel, Spellbook | Astra |
-| 4.6 | Pools wave A: all schools to 12 | Sol |
-| 4.7 | Requip armour sets and weapon stats (Guns, Cards too) | Astra |
-| 4.8 | Second Origin, aura, seal marks, title cards; Celestial spirit companions from Prestige I | Astra |
-| 4.9 | Magic items for 30 schools, drops, anti-farming | Sol |
-| 4.10 | Engineering Bench, parts, SE-Plug, Earth Land vehicles, blueprints | Astra |
-| 4.11 | Other quests II: world events, dungeons, side stories; story chapter 2: arcs 9 to 11 (Prestige I to II), Edolas magic rules and lacrima food | Astra |
-| 4.12 | Pools wave B: all to 20 | Sol |
-| 4.13 | Wardrobe and cosmetics | Sol |
-| 4.14 | Other quests III: guild and town, crafting, mastery trials, tournaments, seasons; story chapter 3: arcs 12 to 14 (Prestige III to IV) | Astra |
-| 4.15 | Story chapter 4: Tartaros (Prestige V), Face countdown; Wizard Saints (**Brad** for the world) | Astra |
-| 4.16 | Pools wave C: all to 30 with Legendary moves | Sol |
-| 4.17 | Spell look revamp II: every remaining school | Sol |
-| 4.18 | Guild hooks, stats and top commands; Phase 4 balance | Sol |
+| 4.0 | Combat merge: Brad's fighting system + magic (**Brad**) | Brad (+ Codex, Sol High) |
+| 4.1 | Spell look revamp I: Ice-Make pilot, Fire redo, Gravity; read at range | Gemini |
+| 4.2 | Lost Magic movement forms; Exceed speed and flight by level and rank; every transformation on H; dual-element modes with their own spells | Claude |
+| 4.3 | Quest engine, story NPCs and Quest Book: chapters, node map, tasks, rewards, power rating, quest-scaled mobs, XP budgets, story pace test | Claude |
+| 4.4 | Story chapter 1: arcs 1 to 8 (D to S, first run); other quests I: job board, dailies and weeklies, bounties | Gemini |
+| 4.5 | Pool engine, Spell Scrolls, spell wheel, Spellbook | Claude |
+| 4.6 | Pools wave A: all schools to 12 | Codex (Sol High) |
+| 4.7 | Requip armour sets and weapon stats (Guns, Cards too) | Codex (Sol High) |
+| 4.8 | Second Origin, aura, seal marks, title cards; Celestial spirit companions from Prestige I | Claude |
+| 4.9 | Magic items for 30 schools, drops, anti-farming | Codex (Sol High) |
+| 4.10 | Engineering Bench, parts, SE-Plug, Earth Land vehicles, blueprints | Codex (Sol High) |
+| 4.11 | Other quests II: world events, dungeons, side stories; story chapter 2: arcs 9 to 11 (Prestige I to II), Edolas magic rules and lacrima food | Gemini |
+| 4.12 | Pools wave B: all to 20 | Codex (Sol High) |
+| 4.13 | Wardrobe and cosmetics | Gemini |
+| 4.14 | Other quests III: guild and town, crafting, mastery trials, tournaments, seasons; story chapter 3: arcs 12 to 14 (Prestige III to IV) | Gemini |
+| 4.15 | Story chapter 4: Tartaros (Prestige V), Face countdown; Wizard Saints (**Brad** for the world) | Gemini + Brad |
+| 4.16 | Pools wave C: all to 30 with Legendary moves | Codex (Sol High) |
+| 4.17 | Spell look revamp II: every remaining school | Gemini |
+| 4.18 | Guild hooks, stats and top commands; Phase 4 balance | Claude |
 
 **Polish part, then 1.0:** P1 look (every spell at 16 blocks on a real graphics card, sound for every school), P2 feel (cast timing, HUD, K menu, Ledger), P3 balance (bots over ~1,800 spells, bot duels), P4 new players (tutorial chapter, school picker previews, guide book), P5 server (real-server test #22, 20-bot load test, TPS budget), P6 full playtest with videos and Evan's own play, then 1.0 with Evan's yes.
 
 **Launch (Evan, Dec 18 19:51 UTC):** the public launch waits until all of Phase 4 is done. No release on Dec 20.
 
-**Who builds what (Evan, Dec 18 19:52 UTC: use Claude, Gemini and Codex together).** Each step keeps its own branch `magic/step-4.N-<topic>` with `HANDOFF.md`. No two agents touch the same step at once. Claude reviews every step's PR against this plan before it goes to Evan.
+**Who builds what (Evan, Dec 18 19:52 UTC: use Claude, Gemini and Codex together).** Each step keeps its own branch `magic/step-4.N-<topic>` with `HANDOFF.md`. No two agents touch the same step at once.
+
+**Review rule (Evan, Dec 18 20:00 UTC):** Claude reviews **everything Codex and Gemini push for Phase 4** before it can go to main. For each step PR, Claude checks it against this plan, AGENTS.md, the style guide and VFX specs, canon names and the balance bands, confirms CI and GameTests are green, and posts a review on the PR. Then Claude gives Evan a short summary with recommendations (merge, fix first, or what to change) and waits for Evan's yes. Nothing from Phase 4 reaches main without both steps.
 
 | Agent | Steps | Why |
 |---|---|---|
 | **Claude** | 4.2 transformations on H and dual modes, 4.3 quest engine, story NPCs and Quest Book, 4.5 pool engine and Spell Scrolls, 4.8 Second Origin and spirit companions, 4.18 balance, the story pace test and bot duels | Engine work that the other steps build on, plus the tests |
-| **Codex** (Astra for engine, Sol for data) | 4.7 armour slots, Requip armour and weapon stats; 4.10 Engineering Bench and vehicles; 4.6, 4.12, 4.16 pool waves; 4.9 magic items and drops | Big systems and big data waves |
+| **Codex** (GPT-6.2 Sol High) | 4.7 armour slots, Requip armour and weapon stats; 4.10 Engineering Bench and vehicles; 4.6, 4.12, 4.16 pool waves; 4.9 magic items and drops | Big systems and big data waves |
 | **Gemini** | 4.1 and 4.17 spell look revamps (Wing Attack, Dragon Force looks, all Celestial key spirits); 4.13 wardrobe and cosmetics; story chapters 4.4, 4.11, 4.14 and the other-quests content (quests as data files, after 4.3 lands) | Visual work and large amounts of written content |
 | **Brad** | 4.0 combat merge, the Tartaros world for 4.15 | His systems |
 
 **Start now, in parallel:** Claude on 4.2 then 4.3, Codex on 4.7, Gemini on 4.1. Then Claude 4.5, Codex 4.10, Gemini 4.4 (once 4.3 is merged), and on down the table. Steps that need another step first: 4.4, 4.11, 4.14 and the other quests need 4.3; the pool waves need 4.5; 4.13 needs 4.7's slots.
 
-**Starting Codex or Gemini on a step:** open the repo and say: "Read AGENTS.md and docs/magic/phase-4-plan.md, then build step 4.N on branch magic/step-4.N-<topic>. Push checkpoints and keep HANDOFF.md current. Ask Evan before main."
+**Starting Codex or Gemini on a step:** open the repo and say: "Read AGENTS.md and docs/magic/phase-4-plan.md, then build step 4.N on branch magic/step-4.N-<topic>. Push checkpoints and keep HANDOFF.md current. Open a draft PR when the step works; Claude reviews it before Evan decides on main."
 
 
 ## 12. Decisions (Evan approved all on Dec 18, 16:45 UTC)

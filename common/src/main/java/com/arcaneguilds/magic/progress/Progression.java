@@ -303,6 +303,8 @@ public final class Progression {
             } else {
                 player.sendSystemMessage(msg);
             }
+            if (newRank == MageRank.S)
+                com.arcaneguilds.core.launch.Firsts.claim(player, "rank_s", "mage to reach rank S");
         }
     }
 }
