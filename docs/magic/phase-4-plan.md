@@ -1,145 +1,157 @@
-# Phase 4 plan: full spell pools, magic items, Second Origin, the world, then polish and 1.0 (draft)
+# Phase 4 plan: quests and the story to Tartaros, full spell pools, items, armour, vehicles, then polish and 1.0 (draft 2)
 
-Status: **draft, waiting for Evan's picks** (section 9). Written 2026-12-18 from Evan's notes (Dec 10 to Dec 15), the Dec 18 release playtest report, and Evan's three TikTok clips. Numbers marked *(Claude's numbers)* are starting points for playtests. Nothing here is built yet.
+Status: **draft, waiting for Evan's picks** (section 12). Written 2026-12-18 from Evan's notes (Dec 10 to 15), the Dec 18 release playtest report, his TikTok clips, and his Dec 18 list. Numbers marked *(Claude's numbers)* are starting points for playtests. Nothing here is built yet, except the fixes in section 1.
 
 Plan page: https://claude.ai/artifact/2P9Xg6qPkwvpzY56R1T2Hd
 
-Timing: Phase 4 starts **after the public release** of 0.9.x (Evan wants it out by Dec 20). It ends with a polish part that improves Phases 1 to 4, then **1.0**. Phase 5 (lore mechanics, Third Origin, endless levels; `phase-5-plan.md`) comes after 1.0 as 1.x updates.
+**Evan's Dec 18 direction:** quests are the main way to get stronger, and they should vary a lot. Story Part 1 runs from the first arc to **Tartaros**, with all the canon arcs, not 4. Quest and enemy strength grow in a straight line with normal play, so finishing Tartaros needs about **S rank, level 100, Prestige V**; story bosses and mini-bosses are a little harder than the level they ask for. Players build their own engines and vehicles. Cosmetics. Real armour for Requip, and Requip weapons whose stats fit what they were made for. Every spell should look like real magic. Lost Magic is extremely rare and one and done.
 
-Same rules as Phases 2 and 3: one step branch `magic/step-4.N-<topic>`, `HANDOFF.md`, pushed checkpoints, GameTests and `KitRules` green, canon names only (originals go to Evan in one batch per step), magic never changes terrain, nothing on `main` without a yes from Evan or Brad.
+Timing: Phase 4 starts after the public 0.9.x release. It ends with a polish part over Phases 1 to 4, then **1.0**. Phase 5 (`phase-5-plan.md`) comes after 1.0.
 
-## 0. Where we start (main, 0.9.0, Dec 18 playtest)
+Same rules as before: one step branch `magic/step-4.N-<topic>`, `HANDOFF.md`, pushed checkpoints, GameTests and `KitRules` green, canon names only (originals go to Evan in one batch per step), bosses and NPCs get descriptive titles in the realms, magic never changes terrain, nothing on `main` without a yes from Evan or Brad.
 
-- 38 schools: 23 regular (Caster, Holder, Take Over, Misc) and 15 Lost Magic. 819 spells, all cast by bots with 0 crashes and 0 blocks changed.
-- Most schools have **6 spells** (2 starters, 2 pool, 2 movement). Only the item schools (Celestial, Requip, Guns, Cards, the three soul schools) have 47 to 131, because of their items.
-- **156 magic items in 8 schools; 30 schools have none.** Items are only given by `/fc arsenal give`; nothing drops them yet.
-- **All 15 Lost Magic schools have no movement form** (the report said 16; the 16th is Demon, whose V is the Satan Soul full form). Dragon Slayers get an Exceed at Prestige II instead (Evan, Dec 11).
-- Spells read small from 8+ blocks: a quick circle and a thin trail, no clear hit flash or number.
-- Self-centred bursts (radius 3 to 4.5) and 4-block Slayer punches feel weak next to 12-block Caster strikes.
-- A Lv100 Prestige V mage does about 29x a spell's listed damage to mobs (10x monster bonus x Magic Power) and one-shots 300 HP mobs. Fine today, a problem once bosses ship.
-- Locked for Phase 4 in code: Fire Dragon King Mode (`locked: phase4`), the `tartaros_reached` story flag, Celestial Star Dress at Prestige III, Legendary (L) pool moves, item drops.
+## 0. What main already has (checked Dec 18, main 4ea833d)
 
-## 1. Spell pools: every school to 30 moves (Evan, Dec 15)
+- **38 schools**, 23 regular and 15 Lost Magic; 819 spells; most schools have 6.
+- **156 magic items in 8 schools.** Requip weapons get damage, rate and reach from their **kind** only (sword, spear, axe, hammer, pistol in `weapons.json`), not from the weapon itself. Requip armours exist only as forms and spells, not as armour you wear.
+- **Edolas** (`world/edolas`): a 12-step first-visit journey, factions and reputation, Wanted level and Royal soldiers, black market, Lacrima Ore and Magic Reserves, X-Balls (10 minutes of casting), Legion taming, Extalia, your counterpart, the Fairy Hunter boss, the Dorma Anim raid and a finale. **Vehicles:** 4 frames (Lacrima Cart, Magic Four-Wheel, River Skiff, Sky Skiff) plus the Royal Airship, 3 engine tiers (Spark, Flame, Sky) assembled at the Refinery from a kept **blueprint**, Refined Cores and iron, running on Lacrima Shards.
+- **Celestial Spirit World** (`world/spirit`): Gate Plaza and Hall of the King, the weekly training stay, 12 Zodiac isles with trials and star marks (meant for Star Dress), the Silver Garden, gate ritual and gate block.
+- **Tartaros** (`world/tartaros`): Cube with five floors, Barrier Particle clouds, nine gate demons and the Underworld King (Alegria, Memento Mori), party runs in 8 copies.
+- **Quest pieces:** Phase 3 Lost Magic paths with step types (`train`, `kill_tag`, `bring_item`, `survive_element`, `receive_lacrima`, `duel`, `mirror_duel`, `read_tome`), Bellwake co-op jobs, guild request boards. There is no quest book and no story yet.
 
-- **Target:** 38 schools x 30 regular moves = **1,140** (Claude's reading: the 30 count starters and movement spells, not item, soul or form spells). With items, souls and forms that is **about 1,800 spells** at 1.0, up from 819.
-- **Unlock ladder per school** *(Claude's numbers)*:
+## 1. Fixed now, on branch `magic/fixes-dec18` (before the public release)
 
-| Stage | New moves | Total |
+- **Raging Bolt did nothing** unless a mob stood inside a 0.65-block lane, and under a ceiling lower than half a block it drew nothing at all. It now aims a little wider, always strikes the aimed spot, and hits a mob standing next to the strike.
+- **Rainbow Fire: Stink Flame** used Sacred Song's rings floating 2 to 5 blocks up. It now bursts from the ground at the aimed spot: a ring of yellow flames and a low stinking haze.
+- **Gravity "Strength" Kata** used Titan's giant boot. It is now a gravity meteor that drops on the aimed spot (12 blocks) under a gravity seal, then the ground caves in. Damage 14 to 12 so it stays in its balance band.
+- **Keys (Evan's card):** C dashes, **Shift+C uses the movement form** (and the Exceed: C taps while carried, Shift+C lands), **B casts the Rank C movement spell.**
+- **Lost Magic is extremely rare and one and done (Evan):** a teacher that has taught never returns within 1,000 blocks of that spot (saved per world); teachers spawn 5 times less often and stay away 3 real days after teaching; lacrima in 0.1% of chests, tomes in 0.2%. Chests roll once and the item is used up.
+- **Auras after Prestige I:** working as built. Regular schools get one faint mote about every 2 seconds (Evan, Dec 13: tiny so nobody looks overpowered); Lost Magic gets more. The real aura is the Phase 4 Second Origin (section 6). Decision D2: bring a visible Prestige I aura forward.
+
+## 2. Quests are the main way to get stronger
+
+- **Quest Book** in the K menu *(decision D1)*: chapters per arc drawn as a node map (as in the clip Evan sent), each node a quest with its tasks, rewards and what it unlocks. Side chapters, daily and weekly jobs, and a "how it works" chapter that teaches each system (casting, forms, items, vehicles). Quests are data files, so new ones need no code.
+- **What quests give:** most of a run's XP *(Claude's number: about 70% if you follow the story; jobs and hunts make up the rest)*, **Spell Scrolls** that teach pool moves (rank alone no longer teaches them), items, armour, blueprints, cosmetics, titles, and story flags (Tartaros opens the Ice Devil Slayer duel). Lost Magic stays a rare find in the world, never a quest reward.
+- **Every quest has a power rating:** `prestige x 100 + level` (Prestige V level 100 = 600). Mobs spawned for a quest scale to it. **Mini-bosses are 5% above it, bosses 10% above** *(Claude's numbers)*, so a boss is a little harder than the level the quest asks for. You can start a quest up to 10% under its rating; below that it warns you.
+- **Quest types (mix them inside every arc):** hunt, escort, stealth (stay unseen), heist (get in, take it, get out), defence waves, timed survival, races (on foot or in a vehicle), vehicle chase, puzzle (runes, seals, light beams), ritual sabotage, investigation (talk, follow clues, pick the right suspect), duels, tournament brackets, building (rebuild something with the town), crafting (forge or brew it), collection, sky-island hops, transformation trials, boss raids (party), and choices that change the next quest.
+
+## 3. Story Part 1: from the first job to Tartaros
+
+All 15 canon arcs up to Tartaros, plus 3 anime-only arcs as optional side chapters. Each arc is a chapter of 6 to 12 quests with at least one mini-boss and a boss. Ratings rise in a straight line so a player following the story keeps up without grinding.
+
+| # | Arc | Opens at | Rating | Quest ideas | Boss (title) |
+|---|---|---|---|---|---|
+| 1 | Macao (Mt. Hakobe) | D, Lv 5 | 5 | Blizzard rescue, track footprints, cave hunt | Hakobe Ape King |
+| 2 | Daybreak | D, Lv 12 | 12 | Sneak into a mansion, find the book, read its hidden message | The Duke's Hired Guard |
+| 3 | Eisenwald (Lullaby) | C, Lv 25 | 25 | Train chase in a Magic Mobile, break a wind barrier, stop the flute | Reaper of Eisenwald, then the Lullaby demon |
+| 4 | Galuna Island | C, Lv 38 | 38 | Moon-drip ritual sabotage, defend the village, race a revival timer | The Ice Demon |
+| 5 | Phantom Lord | B, Lv 52 | 52 | Guild hall defence, climb the walking guild, break the cannon's lacrima, 4 element mini-bosses | Iron Master of Phantom |
+| 6 | Loke *(side, canon)* | B, Lv 58 | 58 | Spirit grave investigation, plead with the Spirit King | Spirit's trial |
+| 7 | Tower of Heaven | A, Lv 75 | 75 | Prison break, casino game, survive the Etherion countdown | The Tower's Holy Mage |
+| 8 | Battle of Fairy Tail | S, Lv 95 | 95 | Destroy Thunder Palace lacrima across town on a timer, rune-trap puzzles, guild duel bracket | Lightning Heir |
+| | S-Class trial, then Prestige I | S, Lv 100 | 100 | (existing prestige path) | |
+| 9 | Oración Seis | P I, B | 155 | Guild alliance campaign, six dark mage mini-bosses, stop the walking city | Nirvana's Master |
+| 10 | Daphne *(side, anime)* | P I, A | 170 | Lacrima mech chase in vehicles | The Dragonoid |
+| 11 | Edolas | P I, A to S | 185 | Wraps the existing Edolas journey, factions, counterpart and Dorma Anim raid | The Fairy Hunter, Dorma Anim |
+| 12 | Tenrou Island | P II, S | 290 | S-Class trial with a partner, dark guild invasion, escape the black dragon (survival) | Grimoire's Master |
+| 13 | X791 | P III, C to B | 335 | Seven years later: rebuild the guild hall, pay its debts, old rivals return | Twilight Ogre's Boss |
+| 14 | Key of the Starry Sky *(side, anime)* | P III, B | 355 | Collect the clock parts across Fiore | The Clock's Herald |
+| 15 | Grand Magic Games | P III, A to S | 375 | Scripted Games: Hidden, Chariot, Pandemonium, Naval Battle, the Battle; then the dragon festival (Fire Dragon King Mode unlocks) | Dragon of the Eclipse |
+| 16 | Eclipse Celestial Spirits *(side, anime)* | P IV, A | 470 | Corrupted Zodiac hosts on the Spirit World isles | Corrupted Zodiac keepers |
+| 17 | Sun Village | P IV, B to S | 480 | Thaw the giants' village, recover the Eternal Flame | Tomb Raider Chief |
+| 18 | Tartaros | P V, S, Lv 100 | 600 | Face bomb countdown across the map, the existing Cube runs and nine gate demons, Barrier Particles, the Underworld King | The Underworld King |
+
+*Ratings and quest ideas are Claude's; boss titles follow the realms' descriptive-title rule.* Arc list: canon arcs in order from the Fairy Tail arc lists (Fiction Horizon, Dec 2026). Tartaros finishes Part 1; the Phase 5 curses and Third Origin follow it. The existing Edolas, Spirit World and Tartaros content becomes chapters 11, 16 and 18 rather than standalone places.
+
+## 4. Spells that look like real magic
+
+Evan: "All, if not most, spells need to look like that." Many spells still share one look: 99 moves use the `beast_arm` preset, 7 use Titan's `giant_stomp`, and Fire's four bolts all use `purple_rain` in different colours.
+
+- **Pilot (Evan's pick):** Ice-Make Lance and Ice-Make: Snow Dragon rebuilt to the style guide at hero quality: a big seal, a real wind-up, a cel-shaded ice shape with ink outline, crystal debris, frost decals, a shatter impact and a lingering mist. Screenshots to Evan before the rest.
+- **Fire redo, checked against canon:** Macao's Purple Flare (Purple Net, Purple Rain) and Romeo's Rainbow Fire: **Purple Fire** sticks to what it hits, **Blue Fire** is cold, **Yellow Fire** gives off a strange smell (Fairy Tail Wiki, Romeo Conbolt). Each fire move gets its own shape: Purple Rain as a volley of purple flame bullets, Blue Fire as a cold flame that frosts what it hits, Purple Fire as a sticky burn that stays on the target, Fire Blast (Evan's original) as a heavy orange blast. *Decision D3:* rename "Rainbow Fire: Stink Flame" to the canon **Yellow Fire**.
+- **Gravity:** every Gravity move reads as gravity (pulls, crushes, meteors, floating debris). Strength Kata is done (section 1).
+- **Then every school**, one at a time, starting with the schools whose moves share a preset, each with before and after screenshots.
+- **Read at range** (playtest #1): impact flash and ring by damage, floating damage numbers *(decision D6)*, thicker trails for small spells, and a hit sound.
+
+## 5. Spell pools: every school to 30 moves (Evan, Dec 15)
+
+- 38 schools x 30 = **1,140 regular moves**; with items, souls and forms **about 1,800 spells** at 1.0.
+- **Ladder:** rank D 3, C +5, B +5, A +5, S +5 and the second movement spell, Prestige I to IV +1 each, Prestige V 2 Legendary = 30 *(Claude's numbers)*. **Pool moves come from quest Spell Scrolls** (section 2); the rank only says when a scroll can be learned.
+- Three waves across all 38 schools (decision D4): 12, then 20, then 30. Canon names first; originals in one batch per wave.
+- **Spell wheel** (TikTok idea): hold R, flick to a learned move, release to swap it into the active slot (1 s slot cooldown). **Spellbook page** in the Ledger with previews and 3 saved loadouts.
+- From the TikToks: **Blink** for Teleport (mark and return, 128-block cap, not within 5 s of a hit), ground-slam finishers with crater decals for Titan, Iron Dragon Slayer, Earth and Requip, a tethered ally heal for the Support schools.
+
+## 6. Second Origin at Prestige I
+
+As queued in `phase-3-plan.md`: a 1.5 s eruption and a title card at Prestige I, +25% max Mana and regen, an aura in the school's colours that grows each prestige (K menu toggle), school-coloured body seal marks during the release and power-ups, and Arc of Time's "Second Origin Release" as a 10 s boost on top of anyone.
+
+## 7. Requip armour and weapons with real stats
+
+- **Armour you wear:** each Requip armour becomes a 4-piece set that the Requip swaps on in one go (your own armour goes into the Requip space and comes back when you change out). Each set has defence and toughness by rarity, a set bonus that fits its design, and its existing spells. Examples (names to check against the canon list): Heaven's Wheel (+Magic Power, more blades), Black Wing (+Strength, dive), Flame Empress (fire resist, fire damage), Sea Empress (water resist, swim), Lightning Empress (lightning resist, Speed), Purgatory (big Strength and Defense, slower), Adamantine (the most Defense, a guard), Giant's (longer throws), Clear Heart Clothing (no armour, big Speed and crits).
+- **Weapons with their own stats:** each Requip weapon gets attack damage, attack speed, reach and one stat buff that fits what it was made for, on top of its kind, scaled by rarity and weapon level (step 3.8b): for example a flame blade adds fire damage and burn, a spear adds reach, a demon-slaying sword adds damage against demons. Guns and Cards get the same treatment.
+- Armour and weapons drop from story bosses and quest rewards.
+
+## 8. Build your own engines and vehicles
+
+Edolas already has frames, engines, blueprints and shard fuel. Phase 4 brings building to Earth Land:
+
+- **Engineering Bench** (new block): assemble a vehicle from parts. Parts are crafted: chassis, wheels or hull, seats, an engine, and an **SE-Plug** (canon: the plug that draws the driver's own magic power to run a Magic Mobile). In Earth Land the SE-Plug drinks the driver's Mana, so stronger mages drive faster and further; Edolas vehicles keep burning Lacrima Shards.
+- **Blueprints** come from quests (the Eisenwald train chase gives the Magic Mobile), bosses and guild jobs, and are kept like Edolas blueprints.
+- **Vehicles:** Magic Mobile (story), Magic Four-Wheel, Magic Bike, River Boat, and late game a guild Airship built together (with Brad). Upgrades: engine tier, armour plating, a mounted lacrima cannon, boost.
+- Dragon Slayers get motion sickness in vehicles, as today.
+
+## 9. Cosmetics
+
+A **Wardrobe** tab in the K menu: the **guild mark** (pick where it sits on the body and its colour, as in canon), capes and outfits (original designs), aura colours, spell trail tints, titles, vehicle paints and emblems. Earned from quests, bosses, achievements and events, never sold. Cosmetic only: no stats. Phase 5 adds season cosmetics.
+
+## 10. Other changes Evan asked for
+
+- **Edolas magic (Evan):** your own magic works in Edolas only during a story quest step and inside the Royal City. Mana does **not** refill in Edolas unless you eat **lacrima food** (new foods made from Lacrima Shards at the black market or a cooking station). *Decision D5:* what the X-Ball does after this.
+- **Exceed speed and flight scale with level and rank** *(Claude's numbers)*: flight speed 60% at rank D up to 100% at S, +5% per prestige; flight time grows the same way.
+- **Lost Magic movement forms:** 8 new forms for the God Slayers, Ice Devil Slayer, Crash, Memory-Make and both Arcs; Dragon Slayers call the Exceed with Shift+C.
+- **Magic items for the 30 schools with none:** 6 each (element lacrima, Slayer relics, Lost Magic tools), plus potions and boss artifacts, 180 in all.
+- **Guild hooks:** job spell events, anti-farming, `/fc stats` and `/fc top`.
+- **Wizard Saints:** 10 seats from Prestige V, won by duels, after Tartaros.
+- **Summoned beasts** stay in the backlog for Phase 5 (decision D7); Celestial spirits and Titan get bigger.
+
+## 11. Steps
+
+GPT Astra for engine work, Sol (Medium) for data waves. **Brad** = needs his work.
+
+| Step | What | Model |
 |---|---|---|
-| Rank D | 2 starters + rookie movement spell | 3 |
-| Rank C | +5 | 8 |
-| Rank B | +5 | 13 |
-| Rank A | +5 | 18 |
-| Rank S | +5 and the second movement spell | 24 |
-| Prestige I to IV | +1 each | 28 |
-| Prestige V | 2 Legendary | 30 |
+| 4.0 | Combat merge: Brad's fighting system + magic (**Brad**) | Astra |
+| 4.1 | Spell look revamp I: Ice-Make pilot, Fire redo, Gravity; read at range | Sol |
+| 4.2 | Lost Magic movement forms; Exceed speed and flight by level and rank | Sol |
+| 4.3 | Quest engine and Quest Book: chapters, node map, tasks, rewards, power rating, quest-scaled mobs | Astra |
+| 4.4 | Story chapter 1: arcs 1 to 8 (D to S, first run) | Astra |
+| 4.5 | Pool engine, Spell Scrolls, spell wheel, Spellbook | Astra |
+| 4.6 | Pools wave A: all schools to 12 | Sol |
+| 4.7 | Requip armour sets and weapon stats (Guns, Cards too) | Astra |
+| 4.8 | Second Origin, aura, seal marks, title cards | Astra |
+| 4.9 | Magic items for 30 schools, drops, anti-farming | Sol |
+| 4.10 | Engineering Bench, parts, SE-Plug, Earth Land vehicles, blueprints | Astra |
+| 4.11 | Story chapter 2: arcs 9 to 12 (Prestige I to II), Edolas magic rules and lacrima food | Astra |
+| 4.12 | Pools wave B: all to 20 | Sol |
+| 4.13 | Wardrobe and cosmetics | Sol |
+| 4.14 | Story chapter 3: arcs 13 to 17 (Prestige III to IV), Fire Dragon King Mode | Astra |
+| 4.15 | Story chapter 4: Tartaros (Prestige V), Face countdown; Wizard Saints (**Brad** for the world) | Astra |
+| 4.16 | Pools wave C: all to 30 with Legendary moves | Sol |
+| 4.17 | Spell look revamp II: every remaining school | Sol |
+| 4.18 | Guild hooks, stats and top commands; Phase 4 balance | Sol |
 
-- Each school's 30 keeps its role mix: about 10 single-target, 8 area, 6 defence or utility, 2 movement, 2 support or self-buff, 2 Legendary. Support schools (Arc of Time, Sky Dragon, Sky God) swap some damage for ally heals and buffs.
-- **Built in three waves across all 38 schools** (breadth first, decision D1): wave A to 12, wave B to 20, wave C to 30. Every wave ships as a public patch, so players everywhere see new moves at once.
-- **Names:** canon first from `research/fairy-tail-reference.md` and `phase3-canon.md`. A school without enough canon moves (most Lost Magic) gets original names, sent to Evan in one batch per wave.
-- **From the TikToks** (Claude went by the playtest thread's read of the clips, not the video itself):
-  - **Blink** becomes a Teleport (Mest) pool move: tap to set a mark, tap again to return to it. Cost grows with distance; cap 128 blocks, same dimension, and it can't be used within 5 s of taking a hit, so it isn't a PvP escape *(decision D5)*. Original name needed.
-  - **Ground slam with a crater** becomes heavy slam finishers for Titan, Iron Dragon Slayer, Earth and Requip: a big crater decal, debris and shake, never real block changes.
-  - **Healing palm** becomes an ally heal with a tether for the Support schools (God Slayer Heal style).
+**Polish part, then 1.0:** P1 look (every spell at 16 blocks on a real graphics card, sound for every school), P2 feel (cast timing, HUD, K menu, Ledger), P3 balance (bots over ~1,800 spells, bot duels), P4 new players (tutorial chapter, school picker previews, guide book), P5 server (real-server test #22, 20-bot load test, TPS budget), P6 full playtest with videos and Evan's own play, then 1.0 with Evan's yes.
 
-## 2. Spell wheel and spellbook (TikTok idea)
+**Order:** 4.1 and 4.2 right after the public release, then 4.3 and 4.4 (quests first, since they are the main way to get stronger), then down the list; 4.0 whenever Brad is ready, before 4.11.
 
-- With 30 moves you need a fast way to change the 4 slots. **Hold R** *(Claude's pick, rebindable)* to open a radial wheel of your learned moves; flick to a move and release to swap it into the active slot. A swap costs a 1 s slot cooldown *(decision D2)*, so the 4-slot fight stays but you can adapt mid-fight.
-- The Ledger gets a **Spellbook page**: every move of your school by rank, locked moves greyed with their unlock, mastery stars, a short preview loop, and up to 3 saved loadouts.
-- Mouse and trackpad both work (Evan plays on a Mac).
+## 12. Decisions for Evan (with Claude's pick)
 
-## 3. Second Origin at Prestige I (Evan, Dec 15)
-
-As queued at the end of `phase-3-plan.md`:
-
-- **Release:** reaching Prestige I releases the Second Origin: a 1.5 s eruption, a "Second Origin" title card and sound. Mages already at Prestige I+ get it on their next login.
-- **Effect:** +25% max Mana and +25% Mana regen, permanent *(Claude's numbers)*.
-- **Aura:** school colours, built on PrestigeMotes, grows with each prestige. Shown in combat and during the release; K menu toggle hides it. Small for regular schools, bigger for Lost Magic.
-- **Body seal marks (TikTok idea):** school-coloured marks spread over the skin during the release and while any power-up is on (Dragon Force, Drives, Demonization). Built like the Devil Slayer marks.
-- **Title cards (TikTok idea):** a full-screen title card when a player earns Second Origin, a Lost Magic, a Slayer generation, or a prestige.
-- **Arc of Time "Second Origin Release":** a 10 s boost on top of whatever the target already is (Evan, Dec 15): allies in 8 blocks get the aura, +25% Mana regen and -1 Mana cost, stacking with their own Second Origin. 90 s cooldown.
-
-## 4. Magic items for the 30 schools without any
-
-Playtest: 30 of 38 schools have no items. Phase 3 rule (Evan, Dec 10): lower rarities share spells, Rare and up get their own.
-
-- **Count:** **6 items per school** *(decision D3)*: Common, Uncommon (sharing 1 spell), Rare (1 own spell), Epic (2 own spells), Legendary (1 own spell + a passive), plus one school trinket (a passive only). 30 x 6 = **180 new items**, 336 in all.
-- **Kinds:**
-  - **Caster, Misc and Edolas schools (15):** element lacrima held in the off-hand, each adding a signature spell, like the Dragon Lacrima for Slayers.
-  - **Slayers (11):** relics earned from teacher fights and bosses: dragon scales, god feathers, the devil's horn. Each grants a roar variant or a power-up boost.
-  - **Crash, Memory-Make, Arc of Time, Arc of Embodiment (4):** school tools such as Arc of Embodiment brushes and Arc of Time hourglass charms (names to check against canon).
-- **Shared items for everyone:** Ethernano potions (refill Mana) and Magic Bottles (short Magic Power or Focus boost), craftable and job rewards; **cursed artifacts** as one-of-a-kind Legendary boss drops (a Lullaby-style flute that calls a demon for 20 s); **guild relics** with Brad (one per guild, a raid shield over the hall).
-- **Not in Phase 4:** Magic Sealing Stone cuffs. They are part of Phase 5 (5.11 Sealing Stones and Rune Knights).
-
-## 5. Movement forms for the 15 Lost Magic schools
-
-Evan's rules: every school gets a movement form (Dec 11), each with its own special effect, unlocked at Prestige II, partial forms only glide, Dragon Slayers get an Exceed instead.
-
-- **Below Prestige II, V shows a hint** ("Movement forms unlock at Prestige II"; Dragon Slayers: "Your Exceed joins you at Prestige II"). This is the playtest's release fix; if it ships with 0.9.x, step 4.2 keeps it.
-- **Dragon Slayers (7):** V calls the Exceed (flight, from step 3.12c).
-- **New forms (8)** *(names in one batch for Evan's OK)*: Fire, Lightning and Sky God Slayer (black-flame, black-lightning and black-wind dashes that burn, shock or lift what they pass), Ice Devil Slayer (ice-slide trail that slows enemies, decal only), Crash (shockwave hop that knocks back), Memory-Make (afterimage step that leaves a decoy), Arc of Time (time-step that slows nearby enemies for 1 s), Arc of Embodiment (ride a painted beast).
-
-## 6. Spells that read from far away (playtest #1)
-
-- **Impact flash and ring** scaled by damage, so a 30-damage hit reads from 16 blocks.
-- **Floating damage numbers**, on by default with a K menu toggle *(decision D6)*; crits and clashes in a different colour.
-- **Minimum on-screen size:** spells with radius under 1.5 get thicker trails and bigger seals, so nothing vanishes at 8+ blocks. Stays inside the look-update performance budget.
-- A hit sound for the caster on every landed hit.
-
-## 7. The world: bosses, story arcs, trials, Wizard Saints (Dec 10 roadmap)
-
-Needs **step 4.0, Brad's fighting system merged with magic** (Evan, Dec 10: before Phase 4), and Brad's structures.
-
-- **Bosses** drop souls, keys, relics and Legendary items. Monster bonus drops from 10x to 6x when bosses ship *(decision D7)* so a Prestige V mage stops one-shotting everything. Fire Dragon King Mode unlocks from the Fire Dragon's boss quest.
-- **Story arcs and quests** reuse the Phase 3 step types (`train`, `kill_tag`, `bring_item`, `survive_element`, `receive_lacrima`, `duel`, `mirror_duel`, `read_tome`). **Four arcs for 1.0** *(decision D8)*: Lullaby (Eisenwald), Galuna Island (Deliora), Phantom Lord, Tenrou Island (S-Class trial). The Tartaros gate sets `tartaros_reached` and opens the Ice Devil Slayer duel; the full Tartaros arc and curses are Phase 5. Celestial Star Dress is a Prestige III quest.
-- **S-Class trial:** a timed party trial on a Tenrou-style island; passing gives the S-Class title and the S-rank job board.
-- **Wizard Saints:** 10 seats, open from Prestige V, won by challenge duels; seat holders get a title, an aura trim and a weekly stipend. Seasons and the challenge window come in Phase 5.
-- **Guild hooks (Dec 10, #13 leftovers):** guild-job spell events (MOVE_CAST, MOVE_HIT, MOVE_KILL), anti-farming limits on XP and drops, `/fc stats` and `/fc top` leaderboards.
-- **Holder summoned beasts (#41) stay in the backlog** for Phase 5 *(decision D4)*; Phase 4 makes Celestial spirits and Titan bigger and longer-lived instead, which covers the TikTok's giant summon feel.
-
-## 8. Steps
-
-Models follow the Phase 3 split: GPT Astra for engine steps, Sol (Medium) for data waves. Steps marked **Brad** need his work.
-
-| Step | What | Model | Needs |
-|---|---|---|---|
-| 4.0 | Combat merge: Brad's fighting system + magic | Astra | **Brad** |
-| 4.1 | Read at range: impact flash, damage numbers, minimum spell size, hit sound | Sol | |
-| 4.2 | 8 Lost Magic movement forms, V hints, Exceed on V | Sol | |
-| 4.3 | Pool engine: 30-slot ladder, spell wheel, Spellbook page, loadouts | Astra | |
-| 4.4 | Pools wave A: all 38 schools to 12 moves (228 moves) | Sol | names batch |
-| 4.5 | Second Origin, aura, body seal marks, title cards, Arc of Time boost | Astra | |
-| 4.6 | Items: 180 new items for 30 schools, potions, Magic Bottles | Sol | names batch |
-| 4.7 | Pools wave B: all to 20 (304 moves; Blink, slams, ally heals) | Sol | names batch |
-| 4.8 | Drops and anti-farming: mob, job and boss loot tables, limits | Sol | |
-| 4.9 | Bosses, cursed artifacts, Fire Dragon King Mode, monster bonus retune | Astra | **Brad** |
-| 4.10 | Story arcs and quests: 4 arcs, Tartaros gate, Star Dress quest | Astra | **Brad** |
-| 4.11 | S-Class trial and Wizard Saint seats | Sol | **Brad** |
-| 4.12 | Pools wave C: all to 30 incl. Legendary (380 moves) | Sol | names batch |
-| 4.13 | Guild hooks, `/fc stats` and `/fc top`, guild relics | Sol | **Brad** |
-| 4.14 | Phase 4 balance: reach for bursts and Slayer punches, DPS spread | Sol | |
-
-### Polish part (improves Phases 1 to 4, then 1.0)
-
-| Step | What |
-|---|---|
-| 4.P1 | Look pass: every spell checked at 16 blocks on a real graphics card against the VFX specs; sound layers for every school |
-| 4.P2 | Feel pass: cast timing, hit pause, form transitions, HUD, K menu and Ledger cleanup |
-| 4.P3 | Full balance pass over ~1,800 spells with the bot playtest; bot 1v1 duels for PvP |
-| 4.P4 | New player flow: first-join tutorial, school picker with previews, guide book, tooltips |
-| 4.P5 | Server: real-server smoke test (#22), 20-bot load test, TPS and particle budget, configs |
-| 4.P6 | Full release playtest (bots + videos), Evan's own play, then **1.0** with Evan's yes |
-
-**Order (decision D9):** 4.1 and 4.2 first (fast, public players notice them), then 4.3 to 4.8, with 4.0 whenever Brad is ready; 4.0 must land before 4.9. Each finished step can ship as a 0.9.x patch to the public server, each with Evan's yes.
-
-## 9. Decisions for Evan (with Claude's pick)
-
-1. **D1 Pool order:** breadth first, all 38 schools to 12, then 20, then 30 *(recommended: every player sees new moves each patch)*; or school by school to 30.
-2. **D2 Spell wheel:** swap into a slot with a 1 s slot cooldown *(recommended: keeps 4-slot fights readable)*; or cast straight from the wheel.
-3. **D3 Items per school:** 6 *(recommended: 180 items, matches the shelf Requip and Guns have, without 600 names)*; or 3; or 10.
-4. **D4 Summoned beasts:** stay in the backlog for Phase 5 *(recommended: a 39th school with 30 moves would push 1.0 back)*; or build them in Phase 4.
-5. **D5 Blink:** 128-block cap and no use within 5 s of a hit *(recommended: stops PvP escapes)*; or no cap.
-6. **D6 Damage numbers:** on by default with a toggle *(recommended: the playtest's top feel issue)*; or off by default.
-7. **D7 Monster bonus:** 10x down to 6x when bosses ship *(recommended: bosses stay a fight)*; or keep 10x and give bosses more health.
-8. **D8 Story arcs for 1.0:** 4 arcs *(recommended: Lullaby, Galuna, Phantom Lord, Tenrou)*; or all 7 including Tower of Heaven, Oración Seis and Edolas.
-9. **D9 Releases during Phase 4:** a 0.9.x patch after each step, each with your yes *(recommended: the public server keeps getting content)*; or one big release at 1.0.
+1. **D1 Quest Book:** our own Quest Book in the K menu *(recommended: story quests need our own task types, power ratings and magic rewards)*, or the FTB Quests mod (its editor, but another mod in the pack and its own look).
+2. **D2 Prestige I aura before Second Origin:** make the Prestige motes clearly visible now *(recommended: a small, visible ring of motes in combat, so prestige shows before step 4.8)*, or wait for Second Origin.
+3. **D3 Stink Flame name:** rename to the canon "Yellow Fire" *(recommended)*, or keep "Rainbow Fire: Stink Flame".
+4. **D4 Pool order:** all 38 schools to 12, then 20, then 30 *(recommended)*, or one school at a time.
+5. **D5 X-Ball:** becomes a story item that lets you cast during an Edolas quest *(recommended: keeps the canon item and your rule)*, or removed.
+6. **D6 Damage numbers:** on with a toggle *(recommended)*, or off by default.
+7. **D7 Summoned beasts:** Phase 5 *(recommended)*, or Phase 4.
+8. **D8 Anime-only arcs** (Daphne, Key of the Starry Sky, Eclipse Celestial Spirits): optional side chapters *(recommended)*, or leave them out.
+9. **D9 Releases in Phase 4:** a 0.9.x patch after each step, each with your yes *(recommended)*, or one release at 1.0.
