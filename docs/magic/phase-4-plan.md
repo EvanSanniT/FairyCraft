@@ -126,6 +126,20 @@ A **Wardrobe** tab in the K menu: the **guild mark** (pick where it sits on the 
 - **Wizard Saints:** 10 seats from Prestige V, won by duels, after Tartaros.
 - **Summoned beasts are Celestial Spirits only** (Evan, Dec 18; this replaces the Holder beast-sealing idea in the backlog). **From Prestige I, a Celestial mage's spirit comes out and stays with them** as a companion *(Claude's details)*: you pick one key you own, the spirit walks and fights beside you with its own two moves, and it costs a little Mana each second while out (more for Zodiac keys than silver). Prestige III allows two spirits at once. Leo can come out on his own, as in canon. A spirit that is knocked out goes back to the Spirit World for 60 s.
 
+## 10b. Evan's Dec 18 afternoon list (19:13 UTC)
+
+Fixed now on `magic/fixes-dec18` (PR 138): Open Gate: Taurus has its own look (was Aquarius), Evil Explosion uses a demon blast (was the Cards look), B lands the Exceed, Exceeds fly slower than a full High Speed run and speed up with level and prestige, H and its ring disappear after switching out of a Slayer school, eating your element fills hunger. Two gaps found on main while checking: **there was no way to prestige without an op command, and stat points could never be placed by hand.** Now: a Prestige button in the K menu at level 100 (two clicks), and from Prestige III a + by each stat to place your points (each level-up gives points instead of auto-spreading them).
+
+Planned:
+- **Fire Dragon's Wing Attack** (step 4.1): two sweeping arcs of flame swung from both arms, crossing in front of the Slayer, the way it looks in the show.
+- **Dragon Force, God Slayer's wrath and every Lost Magic power-up look like their element** (step 4.1): scales and flame patterns for Dragon Force in the element's colours, black flames and a halo of the god element for the God Slayers. **Strength target** *(Claude's numbers, checked by bot duels in step 4.18)*: a Slayer in Dragon Force beats one equal player clearly and loses narrowly to two (about 40% win rate against two equal players); starting point +35% damage and +20% damage taken reduction while active, up from today's values.
+- **Armour for everyone** (step 4.7): hidden armour slots for all players that raise Defense, with canon or story armour at every level (guild uniforms, Rune Knight armour, Council robes, Phantom and Tartaros gear, Edolas Royal Army plate; never Requip armour), dropped by story bosses and sold in towns. **Visible cosmetic slots** go on top (step 4.13), so armour never changes how you look unless you want it to.
+- **Every Celestial key move uses its own spirit** (step 4.1, about 70 moves: today most borrow another school's look), and **from Prestige I a key can summon the real spirit to fight beside you for a set time** (step 4.8, joins the companion rule in section 10).
+- **Each Take Over soul gets its own partial transformation spells** (step 4.6): switching souls swaps the partial set (for example Beast Soul arm and roar, Satan Soul claw and wings, Animal Soul cat and bird).
+- **Every transformation goes on H** (step 4.2), not on spell slots: Take Over full and partial souls, Satan Soul, Dragon Force and Lost Magic power-ups. Movement forms stay on Shift+B. A school with more than one transformation picks which one H uses in the K menu.
+- **A Mana charge button** (step 4.2): hold a key (Claude's pick: J) to stand still and charge Mana at about 4 times the normal rate, with a school-coloured aura; you can't cast or move while charging, and a hit stops it.
+- **Move levels for every move** (step 4.5): moves already level 1 to 5, but only from hits on living targets, so forms, shields, heals and movement spells never level. Count a use on every cast for those.
+
 ## 11. Steps
 
 GPT Astra for engine work, Sol (Medium) for data waves. **Brad** = needs his work.
