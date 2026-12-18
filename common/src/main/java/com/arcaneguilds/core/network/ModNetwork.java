@@ -141,6 +141,10 @@ public final class ModNetwork {
                                             else if (m.action.equals("powerup_toggle")) com.arcaneguilds.magic.PowerUps.toggle(p);
                                             else com.arcaneguilds.magic.PowerUps.equip(p, m.school);
                                         }
+                                        case "armour_equip", "armour_buy" -> {
+                                            if (m.revision == d.revision)
+                                                com.arcaneguilds.magic.Armour.intent(p, m.action, m.school);
+                                        }
                                         case "stat_add" -> {
                                             var stat = java.util.Arrays.stream(com.arcaneguilds.magic.progress.Stat.values())
                                                     .filter(st -> st.name().equals(m.school)).findFirst().orElse(null);
@@ -521,6 +525,7 @@ public final class ModNetwork {
         t.putString("item", drawn == null ? "" : drawn.id());
         t.putString("item_title", drawn == null ? "" : drawn.title());
         com.arcaneguilds.magic.WeaponArts.sync(p, persistent, t);
+        com.arcaneguilds.magic.Armour.sync(p, t);
         long nowTick = p.server == null ? 0L : p.server.overworld().getGameTime();
         var chain = com.arcaneguilds.magic.ChainTracker.snapshot(p.getUUID(), nowTick);
         t.putInt("chain_count", chain.count());
@@ -557,6 +562,10 @@ public final class ModNetwork {
         var statsTag = new CompoundTag();
         for (var st : com.arcaneguilds.magic.progress.Stat.values()) {
             statsTag.putInt(st.id, d.stat(st));
+        }
+        if (!PracticeArena.active(p)) {
+            statsTag.putInt("defense", d.stat(com.arcaneguilds.magic.progress.Stat.DEFENSE)
+                    + t.getCompound("armour").getInt("defense"));
         }
         t.put("stats", statsTag);
         t.putBoolean("manual_stats", persistent.isManualStats());

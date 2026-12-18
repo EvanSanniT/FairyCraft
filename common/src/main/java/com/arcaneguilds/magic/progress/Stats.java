@@ -2,6 +2,7 @@ package com.arcaneguilds.magic.progress;
 
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.magic.Armour;
 import com.arcaneguilds.magic.MagicData;
 import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.Power;
@@ -169,7 +170,7 @@ public final class Stats {
     public static float strengthMultiplier(ServerPlayer player) {
         if (player == null) return 1.0f;
         MagicData d = dataOf(player);
-        return d != null && d.hasChosen() ? strengthMultiplier(d.stat(Stat.STRENGTH), config()) : 1.0f;
+        return d != null && d.hasChosen() ? strengthMultiplier(d.stat(Stat.STRENGTH) + Armour.strength(player), config()) : 1.0f;
     }
 
     /** Total max HP for a chosen mage ({@code min(400, base + healthPts * 1)}), or 20 for non-mages. */
@@ -206,7 +207,8 @@ public final class Stats {
     public static double defenseReduction(ServerPlayer player) {
         if (player == null) return 0.0;
         MagicData d = dataOf(player);
-        return d != null && d.hasChosen() ? defenseReduction(d.stat(Stat.DEFENSE), config()) : 0.0;
+        return defenseReduction((d != null && d.hasChosen() ? d.stat(Stat.DEFENSE) : 0)
+                + Armour.totals(player).defense(), config());
     }
 
     /** Max Ethernano: {@code min(400, power.maxMana + ethernanoPts * 1)} for chosen mages. */
@@ -230,7 +232,7 @@ public final class Stats {
     public static float magicPowerMultiplier(ServerPlayer player) {
         if (player == null) return 1.0f;
         MagicData d = dataOf(player);
-        return d != null && d.hasChosen() ? magicPowerMultiplier(d.stat(Stat.MAGIC_POWER), config()) : 1.0f;
+        return d != null && d.hasChosen() ? magicPowerMultiplier(d.stat(Stat.MAGIC_POWER) + Armour.magicPower(player), config()) : 1.0f;
     }
 
     /** Ethernano recovery rate multiplier from Focus ({@code 1 + pts * 0.01}). */
@@ -281,7 +283,7 @@ public final class Stats {
      * server-side (via {@link PlayerStore}) and client-side (via registered client state provider).
      */
     public static double speed(Player player) {
-        if (player instanceof ServerPlayer sp) return 1.0 + speedBonus(sp);
+        if (player instanceof ServerPlayer sp) return 1.0 + speedBonus(sp) + Armour.speedBonus(sp);
         if (player != null && player.level().isClientSide) {
             return 1.0 + speedBonus(clientSpeedPoints.applyAsInt(player), config());
         }

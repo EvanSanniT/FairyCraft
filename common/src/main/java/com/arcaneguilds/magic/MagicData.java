@@ -747,6 +747,12 @@ public final class MagicData {
         if (amount > 0) jewel = (int) Math.min(Integer.MAX_VALUE, (long) jewel + amount);
     }
 
+    public boolean spendJewel(int amount) {
+        if (amount < 0 || amount > jewel) return false;
+        jewel -= amount;
+        return true;
+    }
+
     public boolean hasCompletedDefense() {
         return defense;
     }

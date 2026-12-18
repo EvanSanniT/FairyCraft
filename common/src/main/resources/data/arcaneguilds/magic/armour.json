@@ -1,0 +1,39 @@
+{
+  "rarities": {
+    "common": {"defense": 16, "toughness": 1},
+    "uncommon": {"defense": 28, "toughness": 2},
+    "rare": {"defense": 40, "toughness": 4},
+    "epic": {"defense": 52, "toughness": 6},
+    "legendary": {"defense": 64, "toughness": 9}
+  },
+  "town_sets": [
+    {"id": "arcaneguilds:guild_uniform", "rating": 1, "defense": 12, "toughness": 0, "price": 0},
+    {"id": "arcaneguilds:rune_knight_armour", "rating": 25, "defense": 24, "toughness": 2, "price": 24},
+    {"id": "arcaneguilds:phantom_lord_gear", "rating": 50, "defense": 36, "toughness": 3, "price": 44},
+    {"id": "arcaneguilds:council_robes", "rating": 75, "defense": 44, "toughness": 2, "price": 64},
+    {"id": "arcaneguilds:royal_army_plate", "rating": 193, "defense": 56, "toughness": 6, "price": 108},
+    {"id": "arcaneguilds:tartaros_gear", "rating": 529, "defense": 72, "toughness": 8, "price": 180}
+  ],
+  "requip_sets": [
+    {"id": "arcaneguilds:armor_heavens_wheel", "rarity": "rare", "bonus": "heavens_wheel"},
+    {"id": "arcaneguilds:armor_morning_star", "rarity": "epic", "bonus": "morning_star"},
+    {"id": "arcaneguilds:armor_black_wing", "rarity": "rare", "bonus": "black_wing"},
+    {"id": "arcaneguilds:armor_flame_empress", "rarity": "rare", "bonus": "flame_empress"},
+    {"id": "arcaneguilds:armor_sea_empress", "rarity": "rare", "bonus": "sea_empress"},
+    {"id": "arcaneguilds:armor_lightning_empress", "rarity": "rare", "bonus": "lightning_empress"},
+    {"id": "arcaneguilds:armor_adamantine", "rarity": "rare", "bonus": "adamantine", "defense": 84, "toughness": 12},
+    {"id": "arcaneguilds:armor_purgatory", "rarity": "epic", "bonus": "purgatory", "defense": 60, "toughness": 8},
+    {"id": "arcaneguilds:clothing_clear_heart", "rarity": "epic", "bonus": "clear_heart", "defense": 0, "toughness": 0},
+    {"id": "arcaneguilds:armor_ataraxia", "rarity": "epic", "bonus": "ataraxia"},
+    {"id": "arcaneguilds:armor_nakagami", "rarity": "legendary", "bonus": "nakagami"},
+    {"id": "arcaneguilds:armor_armadura_fairy", "rarity": "legendary", "bonus": "armadura_fairy"},
+    {"id": "arcaneguilds:armor_heart_kreuz", "rarity": "common", "bonus": "heart_kreuz"},
+    {"id": "arcaneguilds:armor_piercing", "rarity": "common", "bonus": "piercing"},
+    {"id": "arcaneguilds:armor_rabbit", "rarity": "common", "bonus": "rabbit"},
+    {"id": "arcaneguilds:armor_giants", "rarity": "uncommon", "bonus": "giants"},
+    {"id": "arcaneguilds:armor_wind_god", "rarity": "uncommon", "bonus": "wind_god"},
+    {"id": "arcaneguilds:armor_robe_of_yuen", "rarity": "uncommon", "bonus": "yuen", "defense": 20, "toughness": 1},
+    {"id": "arcaneguilds:armor_thousand_arms", "rarity": "uncommon", "bonus": "thousand_arms"},
+    {"id": "arcaneguilds:armor_seduction", "rarity": "uncommon", "bonus": "seduction", "defense": 16, "toughness": 1}
+  ]
+}

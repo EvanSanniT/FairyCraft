@@ -1,0 +1,123 @@
+package com.arcaneguilds.magic.kit;
+
+import com.arcaneguilds.core.ArcaneGuilds;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.logging.LogUtils;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+
+/** Data for the four hidden slots and the sets that can occupy them. */
+public record ArmourCatalog(Map<String, TownSet> town, Map<String, RequipSet> requip) {
+    public enum Slot {
+        HEAD(20), CHEST(35), LEGS(30), FEET(15);
+
+        private final int share;
+
+        Slot(int share) { this.share = share; }
+
+        public String id() { return name().toLowerCase(Locale.ROOT); }
+
+        public Piece piece(int defense, int toughness) {
+            return new Piece(defense * share / 100, toughness * share / 100.0);
+        }
+    }
+
+    public enum Bonus {
+        HEAVENS_WHEEL, MORNING_STAR, BLACK_WING, FLAME_EMPRESS, SEA_EMPRESS, LIGHTNING_EMPRESS,
+        ADAMANTINE, PURGATORY, CLEAR_HEART, ATARAXIA, NAKAGAMI, ARMADURA_FAIRY, HEART_KREUZ,
+        PIERCING, RABBIT, GIANTS, WIND_GOD, YUEN, THOUSAND_ARMS, SEDUCTION;
+
+        public String id() { return name().toLowerCase(Locale.ROOT); }
+    }
+
+    public record Piece(int defense, double toughness) {}
+    public record TownSet(String id, int rating, int defense, int toughness, int price) {
+        public Piece piece(Slot slot) { return slot.piece(defense, toughness); }
+    }
+    public record RequipSet(String id, Bonus bonus, int defense, int toughness) {
+        public Piece piece(Slot slot) { return slot.piece(defense, toughness); }
+    }
+
+    public ArmourCatalog {
+        town = Collections.unmodifiableMap(new LinkedHashMap<>(town));
+        requip = Map.copyOf(requip);
+    }
+
+    public static ArmourCatalog bundled() { return Bundled.DATA; }
+
+    private static class Bundled {
+        static final ArmourCatalog DATA = read();
+
+        private static ArmourCatalog read() {
+            try (var reader = new InputStreamReader(Objects.requireNonNull(
+                    ArmourCatalog.class.getResourceAsStream("/data/arcaneguilds/magic/armour.json")), StandardCharsets.UTF_8)) {
+                return parse(JsonParser.parseReader(reader).getAsJsonObject());
+            } catch (Exception ex) {
+                throw new IllegalStateException("Missing or invalid bundled armour.json", ex);
+            }
+        }
+    }
+
+    public static ArmourCatalog load(ResourceManager manager) {
+        try {
+            var resource = manager.getResource(ArcaneGuilds.id("magic/armour.json"));
+            if (resource.isPresent()) {
+                try (var reader = resource.get().openAsReader()) {
+                    return parse(JsonParser.parseReader(reader).getAsJsonObject());
+                }
+            }
+        } catch (Exception ex) {
+            LogUtils.getLogger().warn("FairyCraft armour.json skipped", ex);
+        }
+        return bundled();
+    }
+
+    private static ArmourCatalog parse(JsonObject root) {
+        var town = new LinkedHashMap<String, TownSet>();
+        for (var value : root.getAsJsonArray("town_sets")) {
+            var row = value.getAsJsonObject();
+            String id = location(row);
+            if (town.putIfAbsent(id, new TownSet(id, number(row, "rating", 600), number(row, "defense", 160),
+                    number(row, "toughness", 20), number(row, "price", 10000))) != null)
+                throw new IllegalArgumentException("Duplicate town armour " + id);
+        }
+        var rarities = new EnumMap<ArsenalEntry.Rarity, Piece>(ArsenalEntry.Rarity.class);
+        for (var rarity : ArsenalEntry.Rarity.values()) {
+            var row = root.getAsJsonObject("rarities").getAsJsonObject(rarity.name().toLowerCase(Locale.ROOT));
+            rarities.put(rarity, new Piece(number(row, "defense", 160), number(row, "toughness", 20)));
+        }
+        var requip = new LinkedHashMap<String, RequipSet>();
+        for (var value : root.getAsJsonArray("requip_sets")) {
+            var row = value.getAsJsonObject();
+            String id = location(row);
+            var base = rarities.get(ArsenalEntry.Rarity.parse(row.get("rarity").getAsString()));
+            int defense = row.has("defense") ? number(row, "defense", 160) : base.defense();
+            int toughness = row.has("toughness") ? number(row, "toughness", 20) : (int) base.toughness();
+            var bonus = Bonus.valueOf(row.get("bonus").getAsString().toUpperCase(Locale.ROOT));
+            if (town.containsKey(id) || requip.putIfAbsent(id, new RequipSet(id, bonus, defense, toughness)) != null)
+                throw new IllegalArgumentException("Duplicate Requip armour " + id);
+        }
+        return new ArmourCatalog(town, requip);
+    }
+
+    private static String location(JsonObject row) {
+        return ResourceLocation.parse(row.get("id").getAsString()).toString();
+    }
+
+    private static int number(JsonObject row, String field, int max) {
+        double value = row.get(field).getAsDouble();
+        if (!Double.isFinite(value) || value != (int) value || value < 0 || value > max)
+            throw new IllegalArgumentException("Invalid armour value " + field);
+        return (int) value;
+    }
+}

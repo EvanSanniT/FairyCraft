@@ -146,6 +146,7 @@ public final class Power {
                         com.arcaneguilds.magic.kit.MagicRole.TANK_STEADY, AttributeModifier.Operation.ADD_VALUE));
             else if (!tank && has) steadyAttr.removeModifier(MAGE_STEADY_ID);
         }
+        Armour.syncAttributes(player);
         Casting.syncScale(player);
     }
 
@@ -176,20 +177,22 @@ public final class Power {
             fistHit = amount > 0f;
             fistMonster = isNonBossMonster(victim) && cfg.fistMonsterBonus() > 1.0;
         }
-        if (victim instanceof ServerPlayer mage && PlayerStore.INSTANCE.magic(mage).hasChosen()) {
-            if (source.getEntity() instanceof Mob) {
-                amount *= (float) cfg.mobDamageTaken();
-            }
-            if (amount > 0f
-                    && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
-                    && (source.getEntity() != null
-                            || source.is(DamageTypes.MAGIC)
-                            || source.is(DamageTypes.INDIRECT_MAGIC))) {
-                double reduction = PowerUps.defense(source, Stats.defenseReduction(mage));
-                if (reduction > 0.0) amount *= (float) Math.max(0.0, 1.0 - reduction);
-                // Step 2.8: Tank magics take less damage (25% since Evan, Dec 11: tanks need strong defense).
-                if (MagicKits.role(PlayerStore.INSTANCE.magic(mage)) == com.arcaneguilds.magic.kit.MagicRole.TANK)
-                    amount *= com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN;
+        if (victim instanceof ServerPlayer mage) {
+            var data = PlayerStore.INSTANCE.magic(mage);
+            boolean chosen = data.hasChosen();
+            if (chosen && source.getEntity() instanceof Mob) amount *= (float) cfg.mobDamageTaken();
+            if (amount > 0f && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+                var armour = Armour.totals(mage);
+                amount = Armour.environmentalDamage(armour.bonus(), source, amount);
+                if (source.getEntity() != null || source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC)) {
+                    int defense = (chosen ? data.stat(Stat.DEFENSE) : 0) + armour.defense();
+                    double reduction = PowerUps.defense(source, Stats.defenseReduction(defense, Stats.config()));
+                    amount *= (float) Math.max(0.0, 1.0 - reduction);
+                    boolean contact = !source.is(DamageTypeTags.BYPASSES_ARMOR);
+                    amount = Armour.combatDamage(armour, contact, amount);
+                    if (chosen && MagicKits.role(data) == com.arcaneguilds.magic.kit.MagicRole.TANK)
+                        amount *= com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN;
+                }
             }
         }
         return new IncomingResult(amount, fistHit, fistMonster);
