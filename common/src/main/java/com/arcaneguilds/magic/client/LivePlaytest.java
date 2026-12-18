@@ -39,7 +39,7 @@ import java.util.Locale;
  */
 final class LivePlaytest {
     private static final int LEAD = 12, WATCH = 46;
-    private static final double TARGET_HP = 5000;
+    private static final double TARGET_HP = 1000;
 
     private static List<MoveDef> moves = List.of();
     private static int index = -1, t;
