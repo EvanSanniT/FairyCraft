@@ -23,7 +23,7 @@ public final class Welcome {
             "Every week: /bounty shows the hunt everyone can finish for Jewel and XP.",
             "Lost Magic (Dragon, God and Devil Slayers and more) is found in the world, very rarely, and only once per place.",
             "Realms: the Anima Gate to Edolas (Lv 20), the Celestial Spirit World (Celestial mages with a gold key), "
-                    + "Tartaros (Lv 85, bring a party): /tartaros enter.",
+                    + "Tartaros (Lv 40, bring a party): /tartaros enter.",
             "Firsts: /firsts shows the Hall of Firsts. Be the first, and the whole server hears it."};
 
     public static void login(ServerPlayer p) {

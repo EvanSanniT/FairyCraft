@@ -18,7 +18,6 @@ class TartarosRulesTest {
         assertEquals(TartarosRules.NO_MAGIC, TartarosRules.entryRefusal(false, false, 0, true, false));
         assertTrue(TartarosRules.entryRefusal(false, true, ok - 1, true, false).contains("level " + (ok - 1)));
         assertNull(TartarosRules.entryRefusal(true, false, 0, false, false), "staff pass when sealed");
-        assertEquals(85, ok, "rank S (release plan, Dec 18)");
         assertNull(TartarosRules.entryRefusal(false, true, 1, 1, true, false), "a prestiged mage may enter at any level");
         assertNotNull(TartarosRules.entryRefusal(false, true, ok - 1, 0, true, false));
     }

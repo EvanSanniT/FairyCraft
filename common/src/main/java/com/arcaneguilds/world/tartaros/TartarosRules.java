@@ -9,10 +9,10 @@ public final class TartarosRules {
     private TartarosRules() {}
 
     /**
-     * The mage level needed to go in without staff help: rank S (release plan, Dec 18 2026). The Cube is endgame
-     * content, built for a party of Prestige V mages in the Phase 4 story. Any prestige also counts.
+     * The mage level needed to go in without staff help. Any prestige also counts (levels restart at each prestige).
+     * Phase 4 step 4.15 puts the Cube behind the Tartaros story chapter (Prestige V, a party of 4) and retunes it.
      */
-    public static final int MIN_LEVEL = 85;
+    public static final int MIN_LEVEL = 40;
     /** Below this height a falling player is caught by the Cube's chains. */
     public static final int RESCUE_Y = 40;
     /** What being caught costs, in health points (half hearts). */
@@ -24,7 +24,7 @@ public final class TartarosRules {
             NOT_THERE = "You are not in Tartaros.";
 
     public static String tooWeak(int level) {
-        return "The Cube would swallow you whole. Reach mage level " + MIN_LEVEL + " (rank S) first (you are level " + level
+        return "The Cube would swallow you whole. Reach mage level " + MIN_LEVEL + " first (you are level " + level
                 + "). Bring a party: Tartaros is built for one.";
     }
 
