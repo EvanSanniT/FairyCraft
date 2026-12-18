@@ -1,0 +1,33 @@
+{
+  "title": "Lightning Flame Dragon's Crimson Bolt Dive",
+  "school": "arcaneguilds:fire_dragon_slayer",
+  "slot": 4,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 14,
+  "radius": 4,
+  "max_targets": 5,
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 15,
+    "duration_ticks": 27
+  },
+  "fx": {
+    "preset": "arcaneguilds:thunder_palace",
+    "seal": "fire",
+    "tint": "#FF9129"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "Natsu Dragneel",
+    "canon": false
+  }
+}

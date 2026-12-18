@@ -54,4 +54,24 @@ class Step38RulesTest {
         assertEquals(1800, reloaded.lost().powerupReady());
         assertEquals(24000, reloaded.lost().feastReady());
     }
+
+    /** Step 4.2 (Evan, Dec 18): each dual-element mode carries 4 spells of the magic it belongs to. */
+    @Test
+    void dualModesCarryFourOwnSpells() {
+        var catalog = MagicKits.bundled();
+        for (String id : List.of("arcaneguilds:lightning_flame_mode", "arcaneguilds:iron_shadow_mode",
+                "arcaneguilds:white_shadow_mode")) {
+            var def = catalog.powerUps().get(id);
+            assertNotNull(def, id);
+            assertEquals(4, def.spells().size(), id + " spells");
+            for (String spell : def.spells()) {
+                var m = catalog.move(spell);
+                assertNotNull(m, spell + " exists");
+                assertTrue(def.matches(m.school()), spell + " belongs to " + def.magics());
+                for (var school : catalog.schools().values())
+                    assertFalse(school.starterMoves().contains(spell) || school.poolMoves().contains(spell),
+                            spell + " casts only in its mode");
+            }
+        }
+    }
 }

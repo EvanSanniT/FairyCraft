@@ -20,5 +20,11 @@
   "fx": {
     "preset": "arcaneguilds:white_shadow_mode",
     "tint": "#F5EDFF"
-  }
+  },
+  "spells": [
+    "arcaneguilds:white_shadow_dragons_rough_silk",
+    "arcaneguilds:white_shadow_dragons_dusk_fang",
+    "arcaneguilds:white_shadow_dragons_twilight_wing",
+    "arcaneguilds:white_shadow_dragons_eclipse_burst"
+  ]
 }

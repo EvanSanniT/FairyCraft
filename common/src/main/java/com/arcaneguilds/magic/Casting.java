@@ -1196,7 +1196,16 @@ public final class Casting {
         var catalog = MagicKits.active();
         List<MoveDef> list;
         if (held != null) list = LoadoutRules.activeInForm(catalog, d, held);
-        else {
+        else if (!PowerUps.spells(p).isEmpty()) {
+            // Step 4.2 (Evan, Dec 18): a dual-element mode swaps its own spells onto the bar while it runs.
+            list = new ArrayList<>();
+            for (String id : PowerUps.spells(p)) {
+                MoveDef m = catalog.move(id);
+                if (list.size() >= LoadoutRules.slots(d)) break; // the rank's slots, like any loadout
+                if (m != null && m.school().equals(d.schoolId())) list.add(m);
+            }
+            if (list.isEmpty()) return slotDef(d, slot);
+        } else {
             // Step 2.14: a drawn Arsenal item puts its own loadout on the bar.
             var item = ItemKits.item(catalog, d, drawnItem(p));
             if (item == null) return slotDef(d, slot);

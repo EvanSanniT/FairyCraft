@@ -5,6 +5,7 @@ import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.magic.FormSlots;
 import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.ManaCharge;
+import com.arcaneguilds.magic.PowerUps;
 import com.arcaneguilds.magic.Power;
 import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.progress.Stats;
@@ -88,5 +89,26 @@ public class Step42Tests {
                 h.succeed();
             });
         });
+    }
+
+    /** Step 4.2 (Evan, Dec 18): Lightning Flame Dragon Mode swaps its own 4 spells onto the bar while it runs. */
+    @GameTest(template = "empty", batch = "step42", timeoutTicks = 80)
+    public static void dualModePutsItsOwnSpellsOnTheBar(GameTestHelper h) {
+        String flame = "arcaneguilds:lightning_flame_mode";
+        var p = Step37Tests.mage(h, School.FIRE_DRAGON_SLAYER, 12, 1, 1, 85, 0);
+        var d = PlayerStore.INSTANCE.magic(p);
+        var before = Casting.slotDef(p, d, 1);
+        h.assertTrue(PowerUps.unlock(p, flame) && PowerUps.equip(p, flame) && PowerUps.toggle(p), "The mode starts");
+        var spells = MagicKits.active().powerUps().get(flame).spells();
+        h.assertTrue(spells.size() == 4, "The mode carries 4 spells, got " + spells.size());
+        for (int slot = 1; slot <= 4; slot++) {
+            var m = Casting.slotDef(p, d, slot);
+            h.assertTrue(m != null && m.id().equals(spells.get(slot - 1)),
+                    "Slot " + slot + " casts " + spells.get(slot - 1) + ", got " + (m == null ? "nothing" : m.id()));
+        }
+        PowerUps.stop(p, false);
+        var after = Casting.slotDef(p, d, 1);
+        h.assertTrue(after != null && after.equals(before), "The normal bar comes back when the mode ends");
+        h.succeed();
     }
 }

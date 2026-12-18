@@ -76,6 +76,11 @@ public final class PowerUps {
         if (held != null) HELD.put(p, new Held(held.id(), held.school(), held.def(), held.since() - ERUPT_TICKS));
     }
 
+    /** Step 4.2: the spells the active power-up puts on the bar (dual-element modes), or none. */
+    public static java.util.List<String> spells(ServerPlayer p) {
+        return active(p) ? HELD.get(p).def().spells() : java.util.List.of();
+    }
+
     static PowerUpDef.Mods mods(ServerPlayer p) {
         return active(p) ? HELD.get(p).def().mods() : PowerUpDef.Mods.NONE;
     }
