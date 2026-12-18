@@ -639,10 +639,10 @@ public final class CelestialKeyShapes {
         f.at(0, .05, front, A);
         POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(-.55 + age * .18).scale(1.15, .95, .65);
         cel(c, ARC, spec.material, rgb, c.light(), fade);
-        glow(c, ARC, core, .65f * fade);
+        glow(c, ARC, core, .52f * fade);
         if (!low) {
-            POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(.85 - age * .14).scale(.85);
-            glow(c, STAR, STAR_WHITE, .75f * fade);
+            POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(.85 - age * .14).scale(.42);
+            glow(c, STAR, STAR_WHITE, .38f * fade);
         }
     }
 
