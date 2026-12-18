@@ -23,9 +23,9 @@
     "effects": "nausea:140:0,poison:80:0"
   },
   "fx": {
-    "preset": "arcaneguilds:sacred_song",
+    "preset": "arcaneguilds:stink_flame",
     "seal": "fire",
-    "tint": "#6DBE3A"
+    "tint": "#E8D23A"
   },
   "element": "fire",
   "damage_type": "magic",

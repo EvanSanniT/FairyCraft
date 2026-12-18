@@ -5,7 +5,7 @@
   "spawn": {
     "where": "deep_cave",
     "max_y": 0,
-    "chunk_chance": 0.00025
+    "chunk_chance": 0.00005
   },
   "affinity": [
     "arcaneguilds:demon"
@@ -51,5 +51,5 @@
     }
   },
   "memento": "arcaneguilds:teacher_memento_poison_dragon",
-  "leaves_for_ticks": 720000
+  "leaves_for_ticks": 5184000
 }
