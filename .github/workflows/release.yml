@@ -11,6 +11,10 @@ on:
       ref:
         description: "Branch to build and add the releases folder to"
         default: main
+      deploy_apex:
+        description: "Upload bundled mods to the live Apex server"
+        type: boolean
+        default: false
       prerelease:
         description: "Mark as a pre-release"
         type: boolean
@@ -103,6 +107,7 @@ jobs:
           git commit -m "Add FairyCraft $V to releases/"
           git push origin "HEAD:${{ inputs.ref }}"
       - name: Put the new mod on the Apex server
+        if: ${{ inputs.deploy_apex }}
         # Runs only once the APEX_FTP_HOST, APEX_FTP_USER and APEX_FTP_PASSWORD repo
         # secrets exist (Apex panel: FTP File Access). It swaps the FairyCraft and
         # Architectury jars, and the mods we bundle ourselves (pack/mods.json "bundled"),
