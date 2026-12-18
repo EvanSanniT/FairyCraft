@@ -121,6 +121,28 @@ public final class Armour {
         return added;
     }
 
+    /** Shared award path for authored quest rewards and the existing boss encounters. */
+    public static boolean grantReward(ServerPlayer player, String id) {
+        if (MagicKits.armour().town().containsKey(id)) return grantSet(player, id);
+        var catalog = MagicKits.active();
+        var magic = PlayerStore.INSTANCE.magic(player);
+        var school = catalog.schools().get(magic.schoolId());
+        var item = school == null ? null : school.arsenalEntry(id);
+        if (item == null || item.weapon() == null || !ArsenalRules.grant(catalog, magic, id)) return false;
+        ModNetwork.sync(player);
+        if (player.connection != null)
+            player.displayClientMessage(Component.translatable("armour.arcaneguilds.reward", item.title()), false);
+        return true;
+    }
+
+    public static void rewardBoss(ServerPlayer player, String boss) {
+        var reward = MagicKits.armour().bossRewards().get(boss);
+        if (reward == null) return;
+        grantReward(player, reward.armour());
+        String weapon = reward.arsenal().get(PlayerStore.INSTANCE.magic(player).schoolId());
+        if (weapon != null) grantReward(player, weapon);
+    }
+
     public static Component title(String id) {
         return Component.translatable("armour." + id.replace(':', '.'));
     }

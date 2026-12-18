@@ -87,7 +87,7 @@ public record WeaponTuning(Map<ArsenalEntry.Kind, Attack> kinds, Map<ArsenalEntr
         for (var kind : ArsenalEntry.Kind.values()) {
             var row = root.getAsJsonObject("kinds").getAsJsonObject(kind.id());
             if (row == null && kind == ArsenalEntry.Kind.CARD) {
-                kinds.put(kind, new Attack(5, 1.6, 16, 0, 1, 1, 0, 2, ""));
+                kinds.put(kind, new Attack(5, 1.6, 16, 0, 1, 1, 0, 1, ""));
                 continue;
             }
             kinds.put(kind, new Attack(number(row, "damage"), number(row, "rate"), number(row, "reach"), ticks(row, "combo"),

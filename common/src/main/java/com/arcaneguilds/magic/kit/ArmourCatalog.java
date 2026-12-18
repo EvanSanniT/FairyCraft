@@ -17,7 +17,8 @@ import java.util.Map;
 import java.util.Objects;
 
 /** Data for the four hidden slots and the sets that can occupy them. */
-public record ArmourCatalog(Map<String, TownSet> town, Map<String, RequipSet> requip) {
+public record ArmourCatalog(Map<String, TownSet> town, Map<String, RequipSet> requip,
+                            Map<String, BossReward> bossRewards) {
     public enum Slot {
         HEAD(20), CHEST(35), LEGS(30), FEET(15);
 
@@ -48,9 +49,12 @@ public record ArmourCatalog(Map<String, TownSet> town, Map<String, RequipSet> re
         public Piece piece(Slot slot) { return slot.piece(defense, toughness); }
     }
 
+    public record BossReward(String armour, Map<String, String> arsenal) {}
+
     public ArmourCatalog {
         town = Collections.unmodifiableMap(new LinkedHashMap<>(town));
         requip = Map.copyOf(requip);
+        bossRewards = Map.copyOf(bossRewards);
     }
 
     public static ArmourCatalog bundled() { return Bundled.DATA; }
@@ -107,7 +111,18 @@ public record ArmourCatalog(Map<String, TownSet> town, Map<String, RequipSet> re
             if (town.containsKey(id) || requip.putIfAbsent(id, new RequipSet(id, bonus, defense, toughness)) != null)
                 throw new IllegalArgumentException("Duplicate Requip armour " + id);
         }
-        return new ArmourCatalog(town, requip);
+        var rewards = new LinkedHashMap<String, BossReward>();
+        var rewardData = root.getAsJsonObject("boss_rewards");
+        if (rewardData != null) for (var entry : rewardData.entrySet()) {
+            var row = entry.getValue().getAsJsonObject();
+            String armour = row.get("armour").getAsString();
+            if (!town.containsKey(armour)) throw new IllegalArgumentException("Unknown armour reward " + armour);
+            var arsenal = new LinkedHashMap<String, String>();
+            row.getAsJsonObject("arsenal").entrySet().forEach(weapon ->
+                    arsenal.put(weapon.getKey(), ResourceLocation.parse(weapon.getValue().getAsString()).toString()));
+            rewards.put(entry.getKey(), new BossReward(armour, Map.copyOf(arsenal)));
+        }
+        return new ArmourCatalog(town, requip, rewards);
     }
 
     private static String location(JsonObject row) {

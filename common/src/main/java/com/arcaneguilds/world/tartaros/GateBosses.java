@@ -190,6 +190,8 @@ public final class GateBosses {
             if (first && kind != GateBossRules.KING && GateBossRules.kingAwaits(seals | 1 << kind) && !GateBossRules.kingAwaits(seals))
                 p.sendSystemMessage(Component.literal("The seals of the first five gates burn in your hand. Something waits on the Crown.")
                         .withStyle(s -> s.withColor(0xD2452B)));
+            if (kind == GateBossRules.KING)
+                com.arcaneguilds.magic.Armour.rewardBoss(p, "underworld_king");
             paid.add(p);
         }
         level.playSound(null, d.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, .8f);

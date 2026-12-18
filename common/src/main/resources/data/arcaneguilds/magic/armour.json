@@ -35,5 +35,23 @@
     {"id": "arcaneguilds:armor_robe_of_yuen", "rarity": "uncommon", "bonus": "yuen", "defense": 20, "toughness": 1},
     {"id": "arcaneguilds:armor_thousand_arms", "rarity": "uncommon", "bonus": "thousand_arms"},
     {"id": "arcaneguilds:armor_seduction", "rarity": "uncommon", "bonus": "seduction", "defense": 16, "toughness": 1}
-  ]
+  ],
+  "boss_rewards": {
+    "fairy_hunter": {
+      "armour": "arcaneguilds:royal_army_plate",
+      "arsenal": {
+        "arcaneguilds:sword_magic": "arcaneguilds:armor_piercing",
+        "arcaneguilds:guns_magic": "arcaneguilds:gun_hunter_rifle",
+        "arcaneguilds:card_magic": "arcaneguilds:card_wind"
+      }
+    },
+    "underworld_king": {
+      "armour": "arcaneguilds:tartaros_gear",
+      "arsenal": {
+        "arcaneguilds:sword_magic": "arcaneguilds:blade_benizakura",
+        "arcaneguilds:guns_magic": "arcaneguilds:gun_royal_fiore",
+        "arcaneguilds:card_magic": "arcaneguilds:card_the_world"
+      }
+    }
+  }
 }
