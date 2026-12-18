@@ -68,7 +68,7 @@ public final class ReleasePlaytest {
         final BlockPos origin;
         Task task;
         ServerPlayer mage;
-        LivingEntity target;
+        LivingEntity target, near;
         long start, castAt, releaseAt, end;
         float targetStart, targetMin, casterStart, casterMin, manaStart, manaMin;
         long readyBefore;
@@ -221,9 +221,6 @@ public final class ReleasePlaytest {
         clearSpells(level, lane.origin);
         var school = School.find(task.school());
         lane.mage = mage(helper, school == null ? School.FIRE : school, lane.origin);
-        lane.target = level.getEntities((Entity) null, new AABB(lane.origin).inflate(12, 8, 30),
-                e -> e instanceof LivingEntity && e.getTags().contains("fc_playtest_target")).stream()
-                .map(e -> (LivingEntity) e).findFirst().orElse(null);
         if (lane.target == null || !lane.target.isAlive()) {
             var cow = EntityType.COW.create(level);
             cow.setNoAi(true);
@@ -233,13 +230,29 @@ public final class ReleasePlaytest {
             level.addFreshEntity(cow);
             lane.target = cow;
         }
+        if (lane.near == null || !lane.near.isAlive()) {
+            var cow = EntityType.COW.create(level);
+            cow.setNoAi(true);
+            cow.addTag("fc_playtest_target");
+            cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024);
+            cow.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+            level.addFreshEntity(cow);
+            lane.near = cow;
+        }
+        // A second dummy 2.5 blocks ahead and 1.5 to the side, for melee strikes and bursts around the caster.
+        lane.near.setNoGravity(true);
+        lane.near.moveTo(lane.origin.getX() + 2.0, lane.origin.getY(), lane.origin.getZ() + 3.0);
+        lane.near.setDeltaMovement(Vec3.ZERO);
+        lane.near.setHealth(lane.near.getMaxHealth());
+        lane.near.removeAllEffects();
+        lane.near.clearFire();
         lane.target.setNoGravity(true);
         lane.target.moveTo(Vec3.atBottomCenterOf(lane.origin.offset(0, 0, TARGET_Z)));
         lane.target.setDeltaMovement(Vec3.ZERO);
         lane.target.setHealth(lane.target.getMaxHealth());
         lane.target.removeAllEffects();
         lane.target.clearFire();
-        lane.mage.lookAt(EntityAnchorArgument.Anchor.EYES, lane.target.getBoundingBox().getCenter());
+        lane.mage.lookAt(EntityAnchorArgument.Anchor.EYES, aim(lane).getBoundingBox().getCenter());
         var d = Casting.state(lane.mage);
         if (task.move() != null && ItemKits.isItemSpell(task.move())) {
             var owner = ItemKits.owner(catalog, task.move());
@@ -261,13 +274,13 @@ public final class ReleasePlaytest {
         var d = Casting.state(p);
         var task = lane.task;
         if (now == lane.castAt) {
-            lane.targetStart = lane.targetMin = lane.target.getHealth();
+            lane.targetStart = lane.targetMin = lane.target.getHealth() + lane.near.getHealth();
             lane.casterStart = lane.casterMin = p.getHealth();
             lane.manaStart = lane.manaMin = d.mana();
             lane.readyBefore = task.move() == null ? 0 : d.readyAt(task.move());
             lane.casterPos = p.position();
             lane.moved = 0;
-            p.lookAt(EntityAnchorArgument.Anchor.EYES, lane.target.getBoundingBox().getCenter());
+            p.lookAt(EntityAnchorArgument.Anchor.EYES, aim(lane).getBoundingBox().getCenter());
             switch (task.kind()) {
                 case MOVE -> {
                     var m = task.move();
@@ -303,14 +316,23 @@ public final class ReleasePlaytest {
             }
             if (task.kind() == Kind.MOVE && task.move().form() != null && !task.move().form().isEmpty()
                     && Casting.inForm(p, task.move().id())) lane.formSeen = true;
-            if (lane.target.isAlive()) lane.targetMin = Math.min(lane.targetMin, lane.target.getHealth());
-            else lane.targetMin = 0;
+            float hp = (lane.target.isAlive() ? lane.target.getHealth() : 0) + (lane.near.isAlive() ? lane.near.getHealth() : 0);
+            lane.targetMin = Math.min(lane.targetMin, hp);
             lane.casterMin = Math.min(lane.casterMin, p.getHealth());
             lane.manaMin = Math.min(lane.manaMin, d.mana());
             lane.moved = Math.max(lane.moved, p.position().distanceTo(lane.casterPos));
             // Keep the target in place so later hits still land; the caster keeps any movement it made.
             lane.target.setDeltaMovement(Vec3.ZERO);
+            lane.near.setDeltaMovement(Vec3.ZERO);
         }
+    }
+
+    /** Short melee strikes and cones aim at the near dummy; everything else at the one 6 blocks ahead. */
+    private static LivingEntity aim(Lane lane) {
+        var m = lane.task.move();
+        boolean shortReach = m != null && (m.shape() == com.arcaneguilds.magic.kit.MoveShape.STRIKE
+                || m.shape() == com.arcaneguilds.magic.kit.MoveShape.CONE) && m.range() < TARGET_Z;
+        return shortReach ? lane.near : lane.target;
     }
 
     private static void finish(ServerLevel level, Lane lane) {
@@ -344,7 +366,7 @@ public final class ReleasePlaytest {
                 note.append("did not cast (no mana spent, no cooldown); ");
             } else if (shouldHit && dealt <= 0) {
                 result = "WARN";
-                note.append("cast but did not hurt the dummy 6 blocks ahead; ");
+                note.append("cast but hurt neither dummy (2.9 and 6 blocks away); ");
             }
         } else if (task.kind() == Kind.POWER_UP) {
             if (!lane.powerSeen) {
