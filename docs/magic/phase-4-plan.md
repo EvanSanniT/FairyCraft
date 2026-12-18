@@ -183,7 +183,21 @@ GPT Astra for engine work, Sol (Medium) for data waves. **Brad** = needs his wor
 
 **Polish part, then 1.0:** P1 look (every spell at 16 blocks on a real graphics card, sound for every school), P2 feel (cast timing, HUD, K menu, Ledger), P3 balance (bots over ~1,800 spells, bot duels), P4 new players (tutorial chapter, school picker previews, guide book), P5 server (real-server test #22, 20-bot load test, TPS budget), P6 full playtest with videos and Evan's own play, then 1.0 with Evan's yes.
 
-**Order:** 4.1 and 4.2 right after the public release, then 4.3 and 4.4 (quests first, since they are the main way to get stronger), then down the list; 4.0 whenever Brad is ready, before 4.11.
+**Launch (Evan, Dec 18 19:51 UTC):** the public launch waits until all of Phase 4 is done. No release on Dec 20.
+
+**Who builds what (Evan, Dec 18 19:52 UTC: use Claude, Gemini and Codex together).** Each step keeps its own branch `magic/step-4.N-<topic>` with `HANDOFF.md`. No two agents touch the same step at once. Claude reviews every step's PR against this plan before it goes to Evan.
+
+| Agent | Steps | Why |
+|---|---|---|
+| **Claude** | 4.2 transformations on H and dual modes, 4.3 quest engine, story NPCs and Quest Book, 4.5 pool engine and Spell Scrolls, 4.8 Second Origin and spirit companions, 4.18 balance, the story pace test and bot duels | Engine work that the other steps build on, plus the tests |
+| **Codex** (Astra for engine, Sol for data) | 4.7 armour slots, Requip armour and weapon stats; 4.10 Engineering Bench and vehicles; 4.6, 4.12, 4.16 pool waves; 4.9 magic items and drops | Big systems and big data waves |
+| **Gemini** | 4.1 and 4.17 spell look revamps (Wing Attack, Dragon Force looks, all Celestial key spirits); 4.13 wardrobe and cosmetics; story chapters 4.4, 4.11, 4.14 and the other-quests content (quests as data files, after 4.3 lands) | Visual work and large amounts of written content |
+| **Brad** | 4.0 combat merge, the Tartaros world for 4.15 | His systems |
+
+**Start now, in parallel:** Claude on 4.2 then 4.3, Codex on 4.7, Gemini on 4.1. Then Claude 4.5, Codex 4.10, Gemini 4.4 (once 4.3 is merged), and on down the table. Steps that need another step first: 4.4, 4.11, 4.14 and the other quests need 4.3; the pool waves need 4.5; 4.13 needs 4.7's slots.
+
+**Starting Codex or Gemini on a step:** open the repo and say: "Read AGENTS.md and docs/magic/phase-4-plan.md, then build step 4.N on branch magic/step-4.N-<topic>. Push checkpoints and keep HANDOFF.md current. Ask Evan before main."
+
 
 ## 12. Decisions (Evan approved all on Dec 18, 16:45 UTC)
 
