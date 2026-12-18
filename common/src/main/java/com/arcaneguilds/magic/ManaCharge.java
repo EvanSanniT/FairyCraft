@@ -37,11 +37,15 @@ public final class ManaCharge {
         }
         CHARGING.put(p.getUUID(), new Charge(p.position(), p.getHealth()));
         ModNetwork.sync(p);
+        show(p, true);
         return true;
     }
 
     public static void stop(ServerPlayer p) {
-        if (p != null && CHARGING.remove(p.getUUID()) != null) ModNetwork.sync(p);
+        if (p != null && CHARGING.remove(p.getUUID()) != null) {
+            ModNetwork.sync(p);
+            show(p, false);
+        }
     }
 
     /**
@@ -57,13 +61,25 @@ public final class ManaCharge {
             stop(p);
             return;
         }
-        if (p.server.overworld().getGameTime() % 20 != 0) return;
+        long time = p.server.overworld().getGameTime();
+        if (time % 40 == 0) show(p, true); // refresh for players who came into view since it started
+        if (time % 20 != 0) return;
         d.regen(com.arcaneguilds.core.event.CommonEvents.baseRegen(p) * MULTIPLIER
                 * com.arcaneguilds.magic.progress.Stats.regenMultiplier(d) * Casting.manaRegenMultiplier(p));
         ModNetwork.sync(p);
     }
 
     public static void clear(ServerPlayer p) {
-        if (p != null) CHARGING.remove(p.getUUID());
+        if (p != null && CHARGING.remove(p.getUUID()) != null) show(p, false);
+    }
+
+    /** Tells everyone in sight (and the mage) to show or drop the charging motes ({@code ManaChargeFx}). */
+    private static void show(ServerPlayer p, boolean on) {
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putString("phase", "mana_charge");
+        tag.putInt("owner", p.getId());
+        tag.putBoolean("on", on);
+        for (var viewer : p.serverLevel().players())
+            if (viewer.distanceToSqr(p) <= 64 * 64) ModNetwork.sendEffect(viewer, tag);
     }
 }
