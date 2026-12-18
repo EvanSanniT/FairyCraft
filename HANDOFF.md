@@ -32,3 +32,10 @@ Branch: `claude/project-thread-nqn9mr` (thread "Playtest everything before publi
 ## How to run
 - `./gradlew :neoforge:runPlaytestServer` → `neoforge/build/playtest/playtest/report.tsv`
 - `FC_FILM=1 FC_FILM_SHARD=0 FC_FILM_SHARDS=1 ./gradlew :neoforge:runBenchClient` → `run-bench/screenshots/fairycraft-bench/auto/film/`
+
+## Lost Magic playtest (Dec 18, Evan: "show me how to obtain lost magic and make sure everything works", every school)
+- `LostPathPlaytest` (namespace arcaneguilds_lostpath, `:neoforge:runLostPathServer`): bots walk all 30 paths (7 dragons x 1st/2nd/3rd gen, 3 shrines, mirror at Lv40 and Lv100 PV, 4 tomes, decline). Result: 29 PASS, mirror Lv40 WARN (bot lost 3/3). Loot rolls: lacrima 0.16-0.24%, tomes 0.46-0.5%.
+- `LairCheck` (`:neoforge:runLairServer`, normal world): found that peak teachers never got a lair (real peaks rarely >= y 180). Fix 21fed29 (IS_MOUNTAIN biome + min_y 120) - taken onto magic/fixes-dec18 as 641094b.
+- `/fc teacher lair <source>`: op command, reports where nature would place a lair (nothing spawned).
+- `LostTour` (bench client, FC_LOST=1, workflow input `lost`): 29 captioned videos via tools/test/playtest/make_lost.py. Copies in project files playtest/lost-magic/.
+- Guide doc: https://claude.ai/artifact/MM1UEWHwypQxdviJic5Zt5
