@@ -33,7 +33,7 @@ def main() -> int:
         results.append("\t".join([school, move, title, dealt, mana]))
         off = max(0.0, (begin - rec0) / 1000 - 0.1)
         dur = (int(ms) - begin) / 1000 + 0.2
-        caption = f"{school.replace('_', ' ').title()}  |  {title or move}  |  {float(dealt):.0f} damage, {float(mana):.0f} mana"
+        caption = f"{school.replace('_', ' ').title()}  |  {title or move}  |  {float(dealt):,.0f} damage to the husks"
         with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as t:
             t.write(caption)
         (out / school).mkdir(exist_ok=True)

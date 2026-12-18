@@ -39,7 +39,7 @@ import java.util.Locale;
  */
 final class LivePlaytest {
     private static final int LEAD = 12, WATCH = 46;
-    private static final double TARGET_HP = 300;
+    private static final double TARGET_HP = 5000;
 
     private static List<MoveDef> moves = List.of();
     private static int index = -1, t;
@@ -49,6 +49,8 @@ final class LivePlaytest {
     private static float manaStart;
     private static Path cues;
     private static Vec3 origin;
+    private static volatile int cameraId = -1;
+    private static net.minecraft.world.entity.Entity camera;
 
     private LivePlaytest() {}
 
@@ -65,7 +67,6 @@ final class LivePlaytest {
                 .sorted(java.util.Comparator.comparing(MoveDef::id)).toList();
         cues = out.resolve("cues.tsv");
         mc.options.hideGui = false;
-        mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         mc.options.chatVisibility().set(ChatVisiblity.HIDDEN);
         index = moves.isEmpty() ? -1 : 0;
         t = 0;
@@ -82,6 +83,24 @@ final class LivePlaytest {
             ModNetwork.sync(sp);
             targets.forEach(e -> e.discard());
             targets.clear();
+            if (camera != null) camera.discard();
+            // A hidden stand three-quarters behind the mage is the camera, so the mage, the targets and the
+            // whole spell stay in frame (the bench player keeps casting; only the view moves).
+            var stand = EntityType.ARMOR_STAND.create(sp.serverLevel());
+            if (stand != null) {
+                Vec3 at = origin.add(5.2, 1.0, -4.2);
+                Vec3 look = origin.add(0, 1.3, 5.5).subtract(at.add(0, stand.getEyeHeight(), 0));
+                float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+                float pitch = (float) -Math.toDegrees(Math.atan2(look.y, Math.hypot(look.x, look.z)));
+                stand.setInvisible(true);
+                stand.setNoGravity(true);
+                stand.setInvulnerable(true);
+                stand.moveTo(at.x, at.y, at.z, yaw, pitch);
+                stand.setYHeadRot(yaw);
+                sp.serverLevel().addFreshEntity(stand);
+                camera = stand;
+                cameraId = stand.getId();
+            }
             double[][] spots = {{-2.2, 7}, {0, 9.5}, {2.2, 7}};
             for (double[] spot : spots) {
                 var husk = EntityType.HUSK.create(sp.serverLevel());
@@ -101,6 +120,14 @@ final class LivePlaytest {
 
     static void tick(Minecraft mc) {
         if (index < 0) return;
+        mc.getToasts().clear();
+        if (cameraId >= 0 && mc.level != null) {
+            var cam = mc.level.getEntity(cameraId);
+            if (cam != null && mc.getCameraEntity() != cam) {
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                mc.setCameraEntity(cam);
+            }
+        }
         var m = moves.get(index);
         int windup = Math.max(0, m.windupTicks());
         int castAt = LEAD, releaseAt = m.charge() ? LEAD + IceGuard.CHARGE_TICKS + 1 : -1;
@@ -153,8 +180,7 @@ final class LivePlaytest {
         if (t >= end) {
             onServer(sp -> {
                 double dealt = hpStart - targets.stream().mapToDouble(e -> e.isAlive() ? e.getHealth() : 0).sum();
-                float mana = manaStart - Casting.state(sp).mana();
-                cue("end", m, dealt, mana);
+                cue("end", m, dealt, 0);
             });
             t = 0;
             if (++index >= moves.size()) {
@@ -165,7 +191,12 @@ final class LivePlaytest {
                     targets.forEach(e -> e.discard());
                     targets.clear();
                 });
-                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                mc.setCameraEntity(mc.player);
+                cameraId = -1;
+                onServer(sp -> {
+                    if (camera != null) camera.discard();
+                    camera = null;
+                });
             }
             return;
         }

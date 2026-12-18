@@ -167,6 +167,7 @@ final class AutoBench {
                 if (mc.player != null && mc.level != null && mc.screen == null) {
                     stage = Stage.SETTLE;
                     wait = 80;
+                    if (LIVE) server(mc, "difficulty easy");
                     server(mc, "gamerule doDaylightCycle false");
                     server(mc, "gamerule doWeatherCycle false");
                     server(mc, "gamerule doMobSpawning false");
@@ -245,7 +246,6 @@ final class AutoBench {
             jobs.add(new Job("live-" + school.substring(school.indexOf(':') + 1), "live",
                     () -> LivePlaytest.start(school, out)));
         }
-        server(Minecraft.getInstance(), "difficulty easy");
         log("live shard " + shard + "/" + shards + ": " + jobs.size() + " schools");
     }
 
