@@ -20,7 +20,7 @@
     "self_effects": "slow_falling:120:0,jump_boost:120:1"
   },
   "fx": {
-    "preset": "arcaneguilds:storm_mail",
+    "preset": "arcaneguilds:dark_ecriture_wings",
     "seal": "script_magic",
     "tint": "#3A1A4A"
   },

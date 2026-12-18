@@ -22,7 +22,7 @@
     "fx_height": 7
   },
   "fx": {
-    "preset": "arcaneguilds:maguilty_rays",
+    "preset": "arcaneguilds:holy_ray",
     "seal": "heavenly_body",
     "tint": "#FFF4C8",
     "ring_tint": "#E6EFFF"

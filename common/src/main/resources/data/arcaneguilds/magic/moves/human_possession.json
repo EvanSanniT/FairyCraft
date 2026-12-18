@@ -24,7 +24,7 @@
     "slow_ticks": 20
   },
   "fx": {
-    "preset": "arcaneguilds:water_lock",
+    "preset": "arcaneguilds:human_possession",
     "seal": "seith_magic",
     "tint": "#5ACF9A"
   },
