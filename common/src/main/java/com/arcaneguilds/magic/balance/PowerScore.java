@@ -69,8 +69,11 @@ public final class PowerScore {
     }
 
     public static double weaponScore(com.arcaneguilds.magic.kit.WeaponTuning.Attack attack, double rarity) {
-        double hitsPerSecond = 20.0 / attack.cooldown();
-        return attack.damage() * rarity * hitsPerSecond * (1 + attack.reach() / 40) / Math.max(1, attack.mana());
+        return weaponScore(attack.damage() * rarity, attack.cooldown(), attack.reach(), attack.mana());
+    }
+
+    static double weaponScore(double damage, int cooldown, double reach, int mana) {
+        return damage * (20.0 / cooldown) * (1 + reach / 40) / Math.max(1, mana);
     }
 
     public static double score(MoveDef move) {

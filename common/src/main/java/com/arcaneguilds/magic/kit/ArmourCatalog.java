@@ -20,16 +20,19 @@ import java.util.Objects;
 public record ArmourCatalog(Map<String, TownSet> town, Map<String, RequipSet> requip,
                             Map<String, BossReward> bossRewards) {
     public enum Slot {
-        HEAD(20), CHEST(35), LEGS(30), FEET(15);
+        HEAD(0, 20), CHEST(20, 55), LEGS(55, 85), FEET(85, 100);
 
-        private final int share;
+        private final int from, to;
 
-        Slot(int share) { this.share = share; }
+        Slot(int from, int to) {
+            this.from = from;
+            this.to = to;
+        }
 
         public String id() { return name().toLowerCase(Locale.ROOT); }
 
         public Piece piece(int defense, int toughness) {
-            return new Piece(defense * share / 100, toughness * share / 100.0);
+            return new Piece(defense * to / 100 - defense * from / 100, toughness * (to - from) / 100.0);
         }
     }
 
