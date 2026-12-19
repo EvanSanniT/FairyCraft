@@ -175,7 +175,10 @@ class Step30RulesTest {
             assertNotNull(band, tier);
             assertTrue(band.mid() > previous, tier + " must have a higher weapon score");
             previous = band.mid();
-            assertEquals(6, rows.stream().filter(row -> row.tier().equals(tier) && row.kind().equals("weapon")).count());
+            for (var kind : ArsenalEntry.Kind.values()) {
+                assertTrue(rows.stream().anyMatch(row -> row.tier().equals(tier) && row.kind().equals("weapon")
+                        && row.move().equals("arcaneguilds:weapon_" + kind.id())), kind + " missing from " + tier);
+            }
         }
     }
 

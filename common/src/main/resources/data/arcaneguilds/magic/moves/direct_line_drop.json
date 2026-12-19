@@ -23,7 +23,7 @@
     "slow_ticks": 40
   },
   "fx": {
-    "preset": "arcaneguilds:direct_line",
+    "preset": "arcaneguilds:direct_line_drop",
     "seal": "teleport",
     "tint": "#C9B3FF"
   },

@@ -49,6 +49,10 @@ public final class Step38bShapes {
                               double age) {
         Vec3 dir = direction.normalize();
         if (dir.lengthSqr() < 1e-4) dir = new Vec3(0, 0, 1);
+        if (kind == Kind.CARD) {
+            card(canvas, hand.add(dir.scale(.12 * scale)), dir, tint, scale, -.25);
+            return;
+        }
         double handle = switch (kind) {
             case SWORD -> .28;
             case SPEAR -> .95;
@@ -56,6 +60,7 @@ public final class Step38bShapes {
             case HAMMER -> .53;
             case PISTOL -> .24;
             case RIFLE -> .54;
+            case CARD -> 0;
         };
         int edge = Materials.lighten(tint, .35f);
         place(hand, dir, .1 * scale, .08 * scale, handle * scale);
@@ -182,6 +187,29 @@ public final class Step38bShapes {
         glow(canvas, RUNE, tint, (float) (1 - progress) * .7f);
         if (progress < .7) Step33Shapes.risingPuff(canvas, palette(tint), tint, true, point.x, point.y + progress * .3,
                 point.z, .2 + .1 * progress, Math.PI, (float) (1 - progress));
+    }
+
+    private static void card(FxCanvas canvas, Vec3 point, Vec3 aim, int tint, double scale, double spin) {
+        place(point, aim, .16 * scale, .035 * scale, .24 * scale);
+        POSE.roll(spin);
+        solid(canvas, PLATE, Materials.RUNE, Materials.lighten(tint, .62f), Materials.darken(tint, .5f), 1);
+        POSE.scale(1.05, 1.1, 1.05);
+        glow(canvas, PLATE, tint, .36f);
+    }
+
+    public static void cardRelease(FxCanvas canvas, Vec3 from, Vec3 direction, double progress, int tint) {
+        var point = from.add(direction.scale(.35)).add(direction.z * .23, -.25, -direction.x * .23);
+        place(point, direction, .22 + .1 * progress, .22 + .1 * progress, .04);
+        POSE.roll(progress * 2);
+        glow(canvas, RUNE, tint, (float) (1 - progress) * .8f);
+    }
+
+    public static void cardTrace(FxCanvas canvas, Vec3 from, Vec3 to, double progress, int tint, long tick) {
+        var aim = to.subtract(from).normalize();
+        if (aim.lengthSqr() < .01) return;
+        card(canvas, from.lerp(to, progress), aim, tint, 1, (tick % 20 + progress) * 1.1);
+        Trails.layeredBeam(from.x, from.y, from.z, to.x, to.y, to.z, .028, HOT,
+                Materials.lighten(tint, .2f), false, 0, 2, canvas.glow());
     }
 
     /** A four-point flash facing along {@code aim}: a white core with a rarity-coloured halo. */

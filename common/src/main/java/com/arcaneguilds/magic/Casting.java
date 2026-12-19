@@ -1277,6 +1277,7 @@ public final class Casting {
     public static void setDrawnItem(ServerPlayer p, String entryId) {
         if (entryId == null || entryId.isEmpty()) drawnItems.remove(p.getUUID());
         else drawnItems.put(p.getUUID(), entryId);
+        Armour.syncAttributes(p);
     }
 
     /** The full transformation the player is in (its loadout is up), or null; partial forms are spells. */
@@ -1413,7 +1414,7 @@ public final class Casting {
             this.time = time;
             this.a = p.getEyePosition();
             this.dir = p.getLookAngle();
-            this.range = PowerUps.range(p, m);
+            this.range = Armour.spellReach(p, m, PowerUps.range(p, m));
         }
 
         @Override public ServerPlayer caster() { return p; }
@@ -1913,7 +1914,7 @@ public final class Casting {
 
     private static boolean resolveHit(ServerPlayer p, MoveDef m, LivingEntity e, float damage, long castStamp, float spellMult) {
         if (SlayerPassives.spell(p, e, m)) return false;
-        damage = SlayerPassives.damage(p, m, e, damage);
+        damage = Armour.spellDamage(p, m, SlayerPassives.damage(p, m, e, damage));
         long time = now(p);
         var casterData = state(p);
         boolean chainEligible = ChainTracker.counts(casterData, m);
@@ -1929,6 +1930,7 @@ public final class Casting {
                         * com.arcaneguilds.magic.progress.Mastery.damageMultiplier(casterData, m)
                         * com.arcaneguilds.magic.progress.MageRank.prestigeDamage(casterData.prestige())
                         * chainMult * eclipseMult);
+        finalDamage = Armour.magicDamageTaken(e, m.element(), finalDamage);
         boolean bonus = Power.isNonBossMonster(e) && Power.config().monsterBonus() > 1.0;
         float hpBefore = e.getHealth();
         boolean respectArmor = m.behavior().flag("armored_contact", false)
@@ -2994,7 +2996,7 @@ public final class Casting {
         ChainTracker.clear(p.getUUID());
         pending.remove(p);
         roars.removeIf(roar -> roar.cast.p == p);
-        drawnItems.remove(p.getUUID());
+        setDrawnItem(p, "");
         itemSwapReady.remove(p.getUUID());
         dodgePassUntil.remove(p.getUUID());
         dodgePreferred.remove(p.getUUID());

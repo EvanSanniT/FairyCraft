@@ -20,7 +20,7 @@
     "self_effects": "speed:60:1,resistance:60:0"
   },
   "fx": {
-    "preset": "arcaneguilds:direct_line_rescue",
+    "preset": "arcaneguilds:direct_line_recall",
     "seal": "teleport",
     "tint": "#C9B3FF"
   },

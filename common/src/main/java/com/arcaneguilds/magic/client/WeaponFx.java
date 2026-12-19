@@ -57,7 +57,7 @@ final class WeaponFx {
         var level = Minecraft.getInstance().level;
         String sound = switch (phase) {
             case "weapon_swing" -> "weapon_swing";
-            case "weapon_shot" -> "weapon_shot";
+            case "weapon_shot" -> kind == Kind.CARD ? "weapon_swing" : "weapon_shot";
             case "weapon_pop", "weapon_requip" -> "weapon_pop";
             default -> "";
         };
@@ -95,7 +95,10 @@ final class WeaponFx {
             double u = Math.clamp((now - t.start + partial) / t.duration, 0, 1);
             switch (t.phase) {
                 case "weapon_swing" -> Step38bShapes.swing(canvas, t.kind, a, dir, u, t.tint);
-                case "weapon_shot" -> Step38bShapes.muzzle(canvas, t.kind, a, dir, u, t.tint);
+                case "weapon_shot" -> {
+                    if (t.kind == Kind.CARD) Step38bShapes.cardRelease(canvas, a, dir, u, t.tint);
+                    else Step38bShapes.muzzle(canvas, t.kind, a, dir, u, t.tint);
+                }
                 case "weapon_art_fx" -> {
                     // Evan's pick 6 (Dec 14): Arts swing bigger; Dash-Slash and Lunge leave afterimages along the
                     // dash, and Slam sends a shockwave ring over the ground (visual only).
@@ -110,8 +113,11 @@ final class WeaponFx {
                     if (t.kind == Kind.HAMMER)
                         Step38bShapes.shockwave(canvas, a.add(0, -1.62, 0), t.tint, u, LedgerEffects.low());
                 }
-                case "weapon_trace", "weapon_arc" ->
-                        Step38bShapes.trace(canvas, a, b, t.tint, t.element.equals("lightning"), t.start);
+                case "weapon_trace" -> {
+                    if (t.kind == Kind.CARD) Step38bShapes.cardTrace(canvas, a, b, u, t.tint, t.start);
+                    else Step38bShapes.trace(canvas, a, b, t.tint, t.element.equals("lightning"), t.start);
+                }
+                case "weapon_arc" -> Step38bShapes.trace(canvas, a, b, t.tint, true, t.start);
                 case "weapon_mark" -> {
                     var victim = level.getEntity(t.victim);
                     if (victim == null || !victim.isAlive()) continue;

@@ -19,7 +19,7 @@
     "width": 0.6
   },
   "fx": {
-    "preset": "arcaneguilds:water_slicer",
+    "preset": "arcaneguilds:water_cane",
     "seal": "water",
     "tint": "#3A8FE0"
   },

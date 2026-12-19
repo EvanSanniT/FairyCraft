@@ -77,7 +77,9 @@ public class Step33Tests {
         // Dec 15: fireclaw and ironsword failed now and then on CI because a busy server ran the dash a tick or
         // two late; check at the usual time, or as soon after it as the aimed target is hit (up to 20 ticks).
         afterHit(h, () -> first.getHealth() < targetHp, m.windupTicks() + waitAfterRelease, 20, () -> {
-            h.assertTrue(first.getHealth() < targetHp, id + " hits the aimed target, HP " + first.getHealth() + ", ready " + PlayerStore.INSTANCE.magic(p).readyAt(m));
+            h.assertTrue(first.getHealth() < targetHp, id + " hits the aimed target, HP " + first.getHealth() + ", ready " + PlayerStore.INSTANCE.magic(p).readyAt(m)
+                    + ", second HP " + second.getHealth() + ", mage at " + p.position() + " yaw " + p.getYRot() + " pitch " + p.getXRot()
+                    + ", target at " + first.position());
             h.assertTrue((second.getHealth() < secondHp) == area, id + " hits only its intended target set");
             h.assertTrue(outside.getHealth() == outsideHp, id + " misses targets outside the cast, HP " + outside.getHealth());
             h.assertTrue(p.getHealth() == hp, id + " does not hurt its caster");
@@ -118,7 +120,8 @@ public class Step33Tests {
         attack(h, School.FIRE_DRAGON_SLAYER, "fire_dragons_wing_attack", true, 8, target -> {});
     }
 
-    @GameTest(template = "empty", batch = "step33")
+    // Dashes run in their own batch: a neighbouring test's knockback could nudge the mage off its lane.
+    @GameTest(template = "empty", batch = "step33_dash")
     public static void fireClaw(GameTestHelper h) {
         attack(h, School.FIRE_DRAGON_SLAYER, "fire_dragons_claw", false, 4, target -> {});
     }
@@ -156,7 +159,8 @@ public class Step33Tests {
         attack(h, School.IRON_DRAGON_SLAYER, "iron_dragons_roar", true, 4, target -> {});
     }
 
-    @GameTest(template = "empty", batch = "step33")
+    // Dashes run in their own batch: a neighbouring test's knockback could nudge the mage off its lane.
+    @GameTest(template = "empty", batch = "step33_dash")
     public static void ironSword(GameTestHelper h) {
         attack(h, School.IRON_DRAGON_SLAYER, "iron_dragons_sword", false, 3, target -> {});
     }

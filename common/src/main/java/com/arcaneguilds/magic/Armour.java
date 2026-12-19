@@ -1,0 +1,409 @@
+package com.arcaneguilds.magic;
+
+import com.arcaneguilds.core.ArcaneGuilds;
+import com.arcaneguilds.core.config.ServerSettings;
+import com.arcaneguilds.core.network.ModNetwork;
+import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.magic.balance.SpellReach;
+import com.arcaneguilds.magic.kit.ArmourCatalog.Bonus;
+import com.arcaneguilds.magic.kit.ArmourCatalog.Piece;
+import com.arcaneguilds.magic.kit.ArmourCatalog.RequipSet;
+import com.arcaneguilds.magic.kit.ArmourCatalog.Slot;
+import com.arcaneguilds.magic.kit.MoveDef;
+import com.arcaneguilds.magic.kit.MoveShape;
+import com.arcaneguilds.port.Bellwake;
+import com.arcaneguilds.world.edolas.wanted.Wanted;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+
+/** Personal armour stays in the player's extra data, and a drawn Requip set overlays all four slots. */
+public final class Armour {
+    private Armour() {}
+
+    private static final String SAVE_KEY = "arcaneguilds.armour";
+    private static final String DEFAULT_SET = "arcaneguilds:guild_uniform";
+    private static final Piece EMPTY = new Piece(0, 0);
+
+    /** The most hidden armour can take off a Tartaros Curse, as a share of what would land without it. */
+    public static final float CURSE_GEAR_SHARE = .2f;
+
+    public record Totals(int defense, double toughness, Bonus bonus) {}
+
+    public static RequipSet requipped(ServerPlayer player) {
+        if (PracticeArena.active(player) || player.isSpectator()) return null;
+        var magic = PlayerStore.INSTANCE.magic(player);
+        if (magic.school != School.SWORD_MAGIC || !ServerSettings.schoolEnabled(magic.school)) return null;
+        String id = Casting.drawnItem(player);
+        if (id.isEmpty() || !magic.collection().arsenal().contains(id)) return null;
+        var school = MagicKits.active().schools().get(magic.schoolId());
+        return school == null || school.arsenalEntry(id) == null ? null : MagicKits.armour().requip().get(id);
+    }
+
+    public static Totals totals(ServerPlayer player) {
+        if (PracticeArena.active(player) || player.isSpectator()) return new Totals(0, 0, null);
+        var set = requipped(player);
+        var saved = saved(player);
+        var equipped = saved.getCompound("equipped");
+        int rating = rating(player);
+        int defense = 0;
+        double toughness = 0;
+        for (Slot slot : Slot.values()) {
+            var piece = activePiece(saved, equipped, rating, set, slot);
+            defense += piece.defense();
+            toughness += piece.toughness();
+        }
+        return new Totals(defense, toughness, set == null ? null : set.bonus());
+    }
+
+    private static Piece activePiece(CompoundTag saved, CompoundTag equipped, int rating, RequipSet requip, Slot slot) {
+        if (requip != null) return requip.piece(slot);
+        String id = equipped.getString(slot.id());
+        var set = MagicKits.armour().town().get(id);
+        return set != null && owns(saved, slot, id) && rating >= set.rating() ? set.piece(slot) : EMPTY;
+    }
+
+    public static boolean equip(ServerPlayer player, Slot slot, String id) {
+        if (!canManage(player) || requipped(player) != null || slot == null || id == null) return false;
+        var saved = saved(player);
+        if (!id.isEmpty()) {
+            var set = MagicKits.armour().town().get(id);
+            if (set == null || rating(player) < set.rating() || !owns(saved, slot, id)) return false;
+        }
+        var equipped = saved.getCompound("equipped");
+        if (equipped.getString(slot.id()).equals(id)) return false;
+        if (id.isEmpty()) equipped.remove(slot.id());
+        else equipped.putString(slot.id(), id);
+        saved.put("equipped", equipped);
+        store(player, saved);
+        return true;
+    }
+
+    public static boolean buy(ServerPlayer player, Slot slot, String id) {
+        if (!canManage(player) || slot == null || !inTown(player)) return false;
+        var set = MagicKits.armour().town().get(id);
+        var saved = saved(player);
+        if (set == null || !set.shop() || rating(player) < set.rating() || owns(saved, slot, id)) return false;
+        if (!PlayerStore.INSTANCE.magic(player).spendJewel(set.price() / 4)) return false;
+        addPiece(saved, slot, id);
+        store(player, saved);
+        return true;
+    }
+
+    /** Called by quest and boss rewards. An already-owned piece is safe to grant again. */
+    public static boolean grantPiece(ServerPlayer player, Slot slot, String id) {
+        if (slot == null || !MagicKits.armour().town().containsKey(id)) return false;
+        var saved = saved(player);
+        if (owns(saved, slot, id)) return false;
+        addPiece(saved, slot, id);
+        store(player, saved);
+        return true;
+    }
+
+    /** Grants a complete set to a participating boss killer or quest recipient. */
+    public static boolean grantSet(ServerPlayer player, String id) {
+        if (!MagicKits.armour().town().containsKey(id)) return false;
+        var saved = saved(player);
+        boolean added = false;
+        for (Slot slot : Slot.values()) {
+            if (!owns(saved, slot, id)) {
+                addPiece(saved, slot, id);
+                added = true;
+            }
+        }
+        if (added) {
+            store(player, saved);
+            if (player.connection != null)
+                player.displayClientMessage(Component.translatable("armour.arcaneguilds.reward", title(id)), false);
+        }
+        return added;
+    }
+
+    /**
+     * Step 4.7 fix round (Evan, Dec 19): one found or quest-given piece of {@code rarity}. Picks that rarity's set
+     * nearest above the player's story rating (so it grows with them; a piece past their rating waits until they
+     * reach it), in a slot they don't own yet. With every slot of every fitting set owned, it pays Jewel instead.
+     * Returns the set id, "jewel", or null when nothing could be given.
+     */
+    public static String grantFind(ServerPlayer player, com.arcaneguilds.magic.kit.ArsenalEntry.Rarity rarity,
+                                   net.minecraft.util.RandomSource random) {
+        if (player == null || rarity == null) return null;
+        var saved = saved(player);
+        var sets = MagicKits.armour().world(rarity);
+        int rating = rating(player);
+        var fits = new java.util.ArrayList<com.arcaneguilds.magic.kit.ArmourCatalog.TownSet>();
+        for (var set : sets) if (set.rating() <= rating + FIND_REACH && set.rating() >= rating - FIND_REACH * 3) fits.add(set);
+        if (fits.isEmpty() && !sets.isEmpty()) fits.add(sets.get(sets.get(0).rating() > rating ? 0 : sets.size() - 1));
+        // Highest-rated fitting set first, then the next, so a find feels like an upgrade.
+        fits.sort(java.util.Comparator.comparingInt(com.arcaneguilds.magic.kit.ArmourCatalog.TownSet::rating).reversed());
+        for (var set : fits) {
+            var open = new java.util.ArrayList<Slot>();
+            for (Slot slot : Slot.values()) if (!owns(saved, slot, set.id())) open.add(slot);
+            if (open.isEmpty()) continue;
+            Slot slot = open.get(random.nextInt(open.size()));
+            addPiece(saved, slot, set.id());
+            store(player, saved);
+            if (player.connection != null)
+                player.displayClientMessage(Component.translatable("armour.arcaneguilds.found", title(set.id()),
+                        Component.translatable("armour.arcaneguilds.slot." + slot.id()),
+                        Component.literal(rarity.label).withColor(rarity.color)), false);
+            ModNetwork.sync(player);
+            return set.id();
+        }
+        int jewel = FIND_JEWEL[rarity.ordinal()];
+        var magic = PlayerStore.INSTANCE.magic(player);
+        magic.earnJewel(jewel);
+        PlayerStore.INSTANCE.setMagic(player, magic);
+        if (player.connection != null)
+            player.displayClientMessage(Component.translatable("armour.arcaneguilds.found_all", jewel), false);
+        ModNetwork.sync(player);
+        return "jewel";
+    }
+
+    /** How far past the player's rating a find may reach. */
+    static final int FIND_REACH = 40;
+    /** Jewel paid by a cache whose gear the player already owns in full, by rarity. */
+    static final int[] FIND_JEWEL = {10, 20, 40, 80, 160};
+
+    /** Shared award path for authored quest rewards and the existing boss encounters. */
+    public static boolean grantReward(ServerPlayer player, String id) {
+        if (MagicKits.armour().town().containsKey(id)) return grantSet(player, id);
+        var catalog = MagicKits.active();
+        var magic = PlayerStore.INSTANCE.magic(player);
+        var school = catalog.schools().get(magic.schoolId());
+        var item = school == null ? null : school.arsenalEntry(id);
+        if (item == null || item.weapon() == null || !ArsenalRules.grant(catalog, magic, id)) return false;
+        ModNetwork.sync(player);
+        if (player.connection != null)
+            player.displayClientMessage(Component.translatable("armour.arcaneguilds.reward", item.title()), false);
+        return true;
+    }
+
+    public static void rewardBoss(ServerPlayer player, String boss) {
+        var reward = MagicKits.armour().bossRewards().get(boss);
+        if (reward == null) return;
+        grantReward(player, reward.armour());
+        String weapon = reward.arsenal().get(PlayerStore.INSTANCE.magic(player).schoolId());
+        if (weapon != null) grantReward(player, weapon);
+    }
+
+    public static Component title(String id) {
+        return Component.translatable("armour." + id.replace(':', '.'));
+    }
+
+    private static boolean canManage(ServerPlayer player) {
+        return player.isAlive() && !player.isSpectator() && !PracticeArena.active(player);
+    }
+
+    private static boolean inTown(ServerPlayer player) {
+        return Bellwake.inTown(player.level(), player.blockPosition()) || Wanted.inCity(player);
+    }
+
+    private static int rating(ServerPlayer p) {
+        var magic = PlayerStore.INSTANCE.magic(p);
+        return magic.prestige() * 100 + magic.level();
+    }
+
+    private static CompoundTag saved(ServerPlayer p) {
+        return PlayerStore.INSTANCE.extra(p).getCompound(SAVE_KEY);
+    }
+
+    private static void store(ServerPlayer player, CompoundTag saved) {
+        PlayerStore.INSTANCE.extra(player).put(SAVE_KEY, saved);
+        ModNetwork.sync(player);
+    }
+
+    private static boolean owns(CompoundTag saved, Slot slot, String id) {
+        return id.equals(DEFAULT_SET) || saved.getCompound("owned").getCompound(slot.id()).getBoolean(id);
+    }
+
+    private static void addPiece(CompoundTag saved, Slot slot, String id) {
+        var owned = saved.getCompound("owned");
+        var pieces = owned.getCompound(slot.id());
+        pieces.putBoolean(id, true);
+        owned.put(slot.id(), pieces);
+        saved.put("owned", owned);
+    }
+
+    public static void intent(ServerPlayer player, String action, String payload) {
+        var data = payload.split(",", 2);
+        if (data.length != 2) return;
+        for (Slot slot : Slot.values()) if (data[0].equals(slot.id())) {
+            if (action.equals("armour_buy")) buy(player, slot, data[1]);
+            else equip(player, slot, data[1]);
+            return;
+        }
+    }
+
+    public static void sync(ServerPlayer player, CompoundTag state) {
+        var armour = new CompoundTag();
+        var saved = saved(player);
+        var requip = requipped(player);
+        var totals = totals(player);
+        armour.putInt("defense", totals.defense());
+        armour.putDouble("toughness", totals.toughness());
+        int rating = rating(player);
+        armour.putInt("rating", rating);
+        armour.putBoolean("town", inTown(player));
+        armour.putBoolean("manage", canManage(player));
+        if (requip != null) {
+            armour.putString("requip", requip.id());
+            armour.putString("bonus", requip.bonus().id());
+        }
+        var equipped = saved.getCompound("equipped");
+        var sets = MagicKits.armour().town().values();
+        for (Slot slot : Slot.values()) {
+            var row = new CompoundTag();
+            var list = new ListTag();
+            for (var set : sets) {
+                // Found and quest gear only shows once the player has that piece.
+                if (!set.shop() && !owns(saved, slot, set.id())) continue;
+                var offer = new CompoundTag();
+                offer.putBoolean("shop", set.shop());
+                if (set.rarity() != null) offer.putString("rarity", set.rarity().name());
+                offer.putString("id", set.id());
+                offer.putInt("rating", set.rating());
+                offer.putInt("price", set.price() / 4);
+                offer.putBoolean("owned", owns(saved, slot, set.id()));
+                putPiece(offer, set.piece(slot));
+                list.add(offer);
+            }
+            row.put("choices", list);
+            row.putString("equipped", equipped.getString(slot.id()));
+            putPiece(row, activePiece(saved, equipped, rating, requip, slot));
+            armour.put(slot.id(), row);
+        }
+        state.put("armour", armour);
+    }
+
+    private static void putPiece(CompoundTag tag, Piece piece) {
+        tag.putInt("defense", piece.defense());
+        tag.putDouble("toughness", piece.toughness());
+    }
+
+    public static double speedBonus(ServerPlayer p) {
+        var set = requipped(p);
+        if (set == null) return 0;
+        return switch (set.bonus()) {
+            case CLEAR_HEART -> .20;
+            case RABBIT, LIGHTNING_EMPRESS, WIND_GOD -> .12;
+            case BLACK_WING, SEDUCTION -> .08;
+            case PURGATORY -> -.12;
+            default -> 0;
+        };
+    }
+
+    static void syncAttributes(ServerPlayer player) {
+        var set = requipped(player);
+        boolean sea = set != null && set.bonus() == Bonus.SEA_EMPRESS;
+        attribute(player.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY), "sea_empress_swim",
+                sea ? .65 : 0, AttributeModifier.Operation.ADD_VALUE);
+        attribute(player.getAttribute(Attributes.MOVEMENT_SPEED), "requip_armour_speed",
+                speedBonus(player), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+    }
+
+    private static void attribute(AttributeInstance attribute, String key, double amount,
+                                  AttributeModifier.Operation operation) {
+        if (attribute == null) return;
+        var id = ArcaneGuilds.id(key);
+        var existing = attribute.getModifier(id);
+        if (existing != null && existing.amount() == amount) return;
+        if (existing != null) attribute.removeModifier(id);
+        if (amount != 0) attribute.addTransientModifier(new AttributeModifier(id, amount, operation));
+    }
+
+    static float environmentalDamage(Bonus bonus, DamageSource source, float damage) {
+        if (bonus == Bonus.FLAME_EMPRESS && source.is(DamageTypeTags.IS_FIRE)) return damage * .4f;
+        if (bonus == Bonus.SEA_EMPRESS && source.is(DamageTypes.DROWN)) return damage * .4f;
+        if (bonus == Bonus.LIGHTNING_EMPRESS && source.is(DamageTypes.LIGHTNING_BOLT)) return damage * .5f;
+        return damage;
+    }
+
+    static float magicDamageTaken(LivingEntity victim, String element, float damage) {
+        if (!(victim instanceof ServerPlayer player)) return damage;
+        var set = requipped(player);
+        if (set == null) return damage;
+        return switch (set.bonus()) {
+            case FLAME_EMPRESS -> element.equals("fire") ? damage * .4f : damage;
+            case SEA_EMPRESS -> element.equals("water") ? damage * .4f : damage;
+            case LIGHTNING_EMPRESS -> element.equals("lightning") ? damage * .5f : damage;
+            case NAKAGAMI -> damage * .85f;
+            default -> damage;
+        };
+    }
+
+    public static int magicPower(ServerPlayer player) {
+        var set = requipped(player);
+        return set == null ? 0 : switch (set.bonus()) {
+            case HEAVENS_WHEEL -> 18;
+            case MORNING_STAR, ARMADURA_FAIRY -> 14;
+            default -> 0;
+        };
+    }
+
+    public static int strength(ServerPlayer player) {
+        var set = requipped(player);
+        return set == null ? 0 : switch (set.bonus()) {
+            case PURGATORY -> 20;
+            case BLACK_WING -> 15;
+            case THOUSAND_ARMS -> 10;
+            default -> 0;
+        };
+    }
+
+    static float spellDamage(ServerPlayer player, MoveDef move, float damage) {
+        var set = requipped(player);
+        if (set == null) return damage;
+        return switch (set.bonus()) {
+            case FLAME_EMPRESS -> move.element().equals("fire") ? damage * 1.2f : damage;
+            case MORNING_STAR -> move.element().equals("light") ? damage * 1.15f : damage;
+            case ATARAXIA -> move.shape() == MoveShape.BOLT ? damage * 1.12f : damage;
+            case ARMADURA_FAIRY -> move.behavior().flag("item", false) ? damage * 1.1f : damage;
+            default -> damage;
+        };
+    }
+
+    static double spellReach(ServerPlayer player, MoveDef move, double reach) {
+        if (!move.id().equals("arcaneguilds:giants_de_malevo_lance")) return reach;
+        var set = requipped(player);
+        return set != null && set.bonus() == Bonus.GIANTS
+                ? Math.min(reach + 2, SpellReach.maxReach(move)) : reach;
+    }
+
+    static double reach(ServerPlayer player) {
+        var set = requipped(player);
+        return set == null ? 0 : switch (set.bonus()) {
+            case GIANTS -> .85;
+            case PIERCING -> .50;
+            default -> 0;
+        };
+    }
+
+    static float meleeDamage(ServerPlayer player, boolean finisher, float damage) {
+        var set = requipped(player);
+        if (set == null) return damage;
+        return switch (set.bonus()) {
+            case CLEAR_HEART -> finisher ? damage * 1.35f : damage;
+            case BLACK_WING -> player.getDeltaMovement().y < -.15 && !player.onGround() ? damage * 1.2f : damage;
+            default -> damage;
+        };
+    }
+
+    static float combatDamage(Totals totals, boolean contact, float damage) {
+        if (contact) {
+            damage *= (float) (1 - totals.toughness() / (40 + totals.toughness()));
+            if (totals.bonus() == Bonus.ADAMANTINE) damage *= .88f;
+            if (totals.bonus() == Bonus.HEART_KREUZ) damage *= .95f;
+        }
+        if (totals.bonus() == Bonus.YUEN && !contact) damage *= .9f;
+        return damage;
+    }
+}

@@ -270,6 +270,8 @@ public final class MagicChoiceScreen extends Screen {
                     if (page == Page.DETAILS) change(Page.BROWSE);
                     else onClose();
                 });
+        if (page == Page.BROWSE) button(Component.translatable("armour.arcaneguilds.tab").getString(),
+                x + 81, y + h - 23, 65, () -> minecraft.setScreen(PlayerMenuScreen.openArmour(this)));
         button(
                 reduced() ? "Motion: low" : "Motion: full",
                 x + w - 95,

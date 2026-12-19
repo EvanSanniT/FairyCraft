@@ -40,6 +40,7 @@ public final class ArcaneGuilds {
         com.arcaneguilds.magic.MagicKits.init();
         com.arcaneguilds.magic.MoveGrowth.init();
         com.arcaneguilds.magic.LostHooks.init();
+        com.arcaneguilds.magic.ArmourFinds.init();
         com.arcaneguilds.world.edolas.wanted.WantedRegistry.attributes();
         com.arcaneguilds.world.edolas.mobs.MobsRegistry.attributes();
         com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.attributes();
@@ -243,6 +244,7 @@ public final class ArcaneGuilds {
                         com.arcaneguilds.world.edolas.wanted.Wanted.soldierKilled(soldier, source);
                     com.arcaneguilds.world.edolas.GateQuest.died(entity, source);
                     com.arcaneguilds.core.launch.WeeklyBounty.died(entity, source);
+                    com.arcaneguilds.bounty.Bounties.died(entity, source);           // player bounties
                     if (entity instanceof ServerPlayer p) {
                         PracticeArena.stripPracticeItems(p);
                         com.arcaneguilds.magic.PowerUps.stop(p, false);

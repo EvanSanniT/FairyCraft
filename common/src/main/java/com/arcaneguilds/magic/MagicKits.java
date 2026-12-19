@@ -1,6 +1,7 @@
 package com.arcaneguilds.magic;
 
 import com.arcaneguilds.magic.balance.BalanceBands;
+import com.arcaneguilds.magic.kit.ArmourCatalog;
 import com.arcaneguilds.magic.kit.KitCatalog;
 import com.arcaneguilds.magic.kit.PowerUpDef;
 import com.mojang.serialization.JsonOps;
@@ -46,6 +47,13 @@ public final class MagicKits {
     private static volatile KitCatalog bundledCache = null;
     private static volatile PowerConfig serverPower = null;
     private static volatile com.arcaneguilds.magic.kit.WeaponTuning serverWeapons;
+
+    private static volatile ArmourCatalog serverArmour;
+
+    public static ArmourCatalog armour() {
+        var current = serverArmour;
+        return current == null ? ArmourCatalog.bundled() : current;
+    }
 
     public static com.arcaneguilds.magic.kit.WeaponTuning weapons() {
         var current = serverWeapons;
@@ -144,6 +152,7 @@ public final class MagicKits {
         catalog = load(manager);
         serverPower = loadPower(manager);
         serverWeapons = com.arcaneguilds.magic.kit.WeaponTuning.load(manager);
+        serverArmour = ArmourCatalog.load(manager);
         serverProgression = loadProgression(manager);
         serverStats = loadStats(manager);
         balanceBands = loadBalanceBands(manager);

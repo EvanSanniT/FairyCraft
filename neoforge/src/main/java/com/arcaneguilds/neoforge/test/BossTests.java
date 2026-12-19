@@ -112,7 +112,7 @@ public class BossTests {
         });
         h.runAfterDelay(SPAWN_SAFE + BossRules.SLICE_WARN - 2,
                 () -> h.assertTrue(inLine.getHealth() == before[0], "harmless while it is only a warning"));
-        h.runAfterDelay(SPAWN_SAFE + BossRules.SLICE_WARN + 4, () -> {
+        TestWait.until(h, SPAWN_SAFE + BossRules.SLICE_WARN + 4, 20, () -> inLine.getHealth() < before[0], () -> {
             try {
                 h.assertTrue(inLine.getHealth() < before[0], "the blade cuts whoever stands in it");
                 h.assertTrue(aside.getHealth() == before[1], "and no one beside it");

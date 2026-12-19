@@ -436,6 +436,11 @@ final class LookScenes {
     private static final String[] POWER_SCHOOLS = {"fire_dragon_slayer", "white_dragon_slayer", "shadow_dragon_slayer",
             "ice_devil_slayer", "fire_god_slayer", "fire_dragon_slayer", "iron_dragon_slayer", "shadow_dragon_slayer"};
     static boolean dualModesClose;
+    /** Step 4.17: line up all 7 Dragon Force elements side-by-side in the POWERUPS scene. */
+    static boolean dragonForceElements;
+    private static final String[] DF_SCHOOLS = {"fire_dragon_slayer", "iron_dragon_slayer", "sky_dragon_slayer",
+            "lightning_dragon_slayer", "poison_dragon_slayer", "white_dragon_slayer", "shadow_dragon_slayer"};
+    private static final String[] DF_NAMES = {"FireDF", "IronDF", "SkyDF", "BoltDF", "PoisonDF", "WhiteDF", "ShadowDF"};
 
     /** The eruption bench job: each beat shows the power-ups this many ticks into their eruption. */
     static boolean powerErupt;
@@ -453,12 +458,15 @@ final class LookScenes {
         if (level == null) return;
         int age = LookBench.age(), beat = LookBench.beat();
         int first = dualModesClose ? 5 : 0;
-        for (int i = first; i < POWER_IDS.length; i++) {
+        int last = dragonForceElements ? DF_SCHOOLS.length : POWER_IDS.length;
+        for (int i = first; i < last; i++) {
+            String id = dragonForceElements ? "dragon_force" : POWER_IDS[i];
+            String sch = dragonForceElements ? DF_SCHOOLS[i] : POWER_SCHOOLS[i];
             if (FORMERS[i] == null || FORMERS[i].isRemoved() || FORMERS[i].level() != level) {
-                String id = POWER_IDS[i];
                 var profile = new com.mojang.authlib.GameProfile(
-                        java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-powerup-" + id).getBytes(java.nio.charset.StandardCharsets.UTF_8)),
-                        switch (i) {
+                        java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-powerup-" + (dragonForceElements ? "df-" + sch : id))
+                                .getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+                        dragonForceElements ? DF_NAMES[i] : switch (i) {
                             case 0 -> "DragonForce";
                             case 1 -> "WhiteDrive";
                             case 2 -> "ShadowDrive";
@@ -469,7 +477,9 @@ final class LookScenes {
                             default -> "WhiteShadow";
                         });
                 var player = new net.minecraft.client.player.RemotePlayer(level, profile);
-                double x = dualModesClose ? (6 - i) * 2.05 : POWER_SPACING * (3.5 - i);
+                double x = dualModesClose ? (6 - i) * 2.05
+                        : dragonForceElements ? POWER_SPACING * (3.0 - i)
+                        : POWER_SPACING * (3.5 - i);
                 Vec3 pos = origin.add(x, 0, 1.5);
                 player.moveTo(pos.x, pos.y, pos.z, 180, 0);
                 player.setYHeadRot(180);
@@ -483,10 +493,10 @@ final class LookScenes {
             boolean erupt = powerErupt && beat != eruptBeat[i];
             if (erupt) eruptBeat[i] = beat;
             tag.putString("phase", erupt ? "powerup_start" : "powerup_track");
-            tag.putString("powerup", "arcaneguilds:" + POWER_IDS[i]);
-            tag.putString("school", "arcaneguilds:" + POWER_SCHOOLS[i]);
+            tag.putString("powerup", "arcaneguilds:" + id);
+            tag.putString("school", "arcaneguilds:" + sch);
             LedgerEffects.benchReceive(tag, erupt ? ERUPT_AGES[Math.clamp(beat, 0, 4)] : Math.max(0, beat) * 5 + 4);
-            if (dualModesClose && beat == 3 && (i == 5 || i == 6)) {
+            if (!dragonForceElements && dualModesClose && beat == 3 && (i == 5 || i == 6)) {
                 Vec3 from = FORMERS[i].position().add(0, i == 5 ? 1 : 0, 0);
                 Vec3 to = from.add(i == 5 ? -.7 : .85, 0, i == 5 ? -1.1 : .5);
                 tag.putString("phase", i == 5 ? "powerup_chain" : "powerup_dive");
@@ -603,7 +613,7 @@ final class LookScenes {
                 weaponNanos / 1e6 / Math.max(1, weaponFrames));
     }
 
-    private static double weaponX(int index) { return (2.5 - index) * 1.8; }
+    private static double weaponX(int index) { return ((WEAPON_KINDS.length - 1) / 2.0 - index) * 1.65; }
 
     private static void weaponStandIns(Vec3 origin) {
         var level = net.minecraft.client.Minecraft.getInstance().level;
@@ -635,6 +645,11 @@ final class LookScenes {
             int tint = WEAPON_RARITIES[Math.min(i, WEAPON_RARITIES.length - 1)].color & 0xFFFFFF;
             if (u < .24 || u > .8) {
                 Step38bShapes.weapon(canvas, kind, at.add(-.25, -.34, 0), aim.add(0, -.15, 0), tint, 1, age);
+            } else if (kind == com.arcaneguilds.magic.kit.ArsenalEntry.Kind.CARD) {
+                double flight = (u - .24) / .56;
+                Step38bShapes.cardRelease(canvas, at, aim, flight, tint);
+                var from = at.add(aim.scale(.35 + flight * 1.5));
+                Step38bShapes.cardTrace(canvas, from, from.add(aim.scale(.9)), flight, tint, age);
             } else if (kind.gun()) {
                 Step38bShapes.muzzle(canvas, kind, at, aim, Math.min(.9, (u - .24) * 1.65), tint);
                 Vec3 muzzle = at.add(aim.z * .25, -.25, -aim.x * .25).add(aim.scale(1.1));

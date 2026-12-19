@@ -19,14 +19,14 @@ public final class ClientEvents {
     public static final KeyMapping CAST = key("cast", 82),
             EXIT = key("exit_form", 86),
             LEDGER = key("ledger", 75),
-            // Step 2.14: G draws the next Arsenal item (its own spell bar), or puts the last one away.
-            ITEM = key("swap_item", 71),
+            // Step 2.14: draws the next Arsenal item (its own spell bar), or puts the last one away. X since Evan (Dec 19) moved Mana charge to G.
+            ITEM = key("swap_item", 88),
             // Evan (Dec 18, 16:41 UTC): B casts the Rank C movement spell, Shift+B uses the movement form (and the
             // Exceed). (The key keeps its "travel" id so saved bindings carry over.)
             TRAVEL = key("travel", 66),
-            POWER_UP = key("powerup", 72),
-            // Step 4.2 (Evan, Dec 18): hold J to charge Mana.
-            CHARGE = key("charge_mana", 74),
+            POWER_UP = key("powerup", InputConstants.UNKNOWN.getValue()),
+            // Step 4.2 (Evan, Dec 18): hold G to charge Mana (was J until Evan moved it, Dec 19).
+            CHARGE = key("charge_mana", 71),
             UNISON = key("unison", 85),
             // Step 3.12b, Evan (Dec 15): C casts the Level 1 dash (and fires the Exceed's tap while it carries you).
             DODGE = key("dodge", 67);
@@ -121,11 +121,13 @@ public final class ClientEvents {
             heldSlot = 0;
         }
         held = heldSlot != 0;
-        while (EXIT.consumeClick()) if (mc.screen == null) ClientPayloads.intent("exit", "");
+        // Evan (Dec 19): one key, V, for every transformation: Slayer power-ups (Dragon Force, dual modes...),
+        // Take Over and other forms, and leaving any of them. H is unbound by default (rebind it to get a second key).
+        while (EXIT.consumeClick()) if (mc.screen == null) ClientPayloads.intent("powerup_toggle", "");
         while (ITEM.consumeClick()) if (mc.screen == null) ClientPayloads.intent(mc.player.isShiftKeyDown() && ClientPayloads.state.getString("school").equals("arcaneguilds:guns_magic")
                 ? "weapon_ammo" : "item", "");
         while (UNISON.consumeClick()) if (mc.screen == null) ClientPayloads.intent("unison", "");
-        // Step 4.2: J held charges Mana; letting go (or opening a screen) stops it.
+        // Step 4.2: G held charges Mana; letting go (or opening a screen) stops it.
         boolean chargeDown = CHARGE.isDown() && mc.screen == null;
         if (chargeDown != chargeWas) ClientPayloads.intent(chargeDown ? "charge_start" : "charge_stop", "");
         chargeWas = chargeDown;
@@ -464,7 +466,7 @@ public final class ClientEvents {
         String powerLine = lean && power != null ? net.minecraft.network.chat.Component.translatable(
                 !s.getString("powerup_active").isEmpty() ? "powerup.arcaneguilds.hud_active"
                         : powerReady > 0 ? "powerup.arcaneguilds.hud_cooling" : "powerup.arcaneguilds.hud_ready",
-                glyph(POWER_UP), powerReady > 0 ? (powerReady + 19) / 20 : power.title()).getString() : "";
+                glyph(EXIT), powerReady > 0 ? (powerReady + 19) / 20 : power.title()).getString() : "";
         int want = Math.max(f.width(titleComp), Math.max(lvlW, tryRowW));
         want = Math.max(want, f.width(powerLine));
         want = Math.max(want, Math.max(f.width(hpText), Math.max(jewelRow ? 0 : f.width(jewelText), f.width(bottomLine))));
@@ -486,7 +488,7 @@ public final class ClientEvents {
         SlayerHud.draw(g);
         if (power != null && school != null)
             SlayerHud.powerRing(g, power, school.id, powerReady, !s.getString("powerup_active").isEmpty(),
-                    glyph(POWER_UP));
+                    glyph(EXIT));
         hudShown = true;
         hudX0 = x;
         hudY0 = y;

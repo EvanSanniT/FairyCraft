@@ -35,11 +35,15 @@ class Step38bRulesTest {
                 if (school == School.CELESTIAL_SPIRIT)
                     spells = entry.rarity() == ArsenalEntry.Rarity.COMMON ? 1 : 2;
                 assertEquals(spells, ItemKits.spells(catalog, entry).size(), entry.id());
-                assertEquals(school == School.SWORD_MAGIC || school == School.GUNS_MAGIC, entry.weapon() != null);
+                assertEquals(school != School.CELESTIAL_SPIRIT, entry.weapon() != null);
             }
         }
-        for (var attack : WeaponTuning.bundled().kinds().values()) {
-            var move = catalog.move(attack.art());
+        for (var row : WeaponTuning.bundled().kinds().entrySet()) {
+            if (row.getKey() == ArsenalEntry.Kind.CARD) {
+                assertTrue(row.getValue().art().isEmpty());
+                continue;
+            }
+            var move = catalog.move(row.getValue().art());
             assertEquals(15, move.cost());
             assertEquals(120, move.cooldownTicks());
             assertTrue(move.behavior().flag("item", false));

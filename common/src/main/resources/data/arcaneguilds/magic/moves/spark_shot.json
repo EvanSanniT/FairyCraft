@@ -21,7 +21,7 @@
     "area_radius": 2.2
   },
   "fx": {
-    "preset": "arcaneguilds:thunderbolts_fate",
+    "preset": "arcaneguilds:spark_shot",
     "seal": "guns_magic",
     "tint": "#FFC94A"
   },

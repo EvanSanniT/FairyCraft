@@ -120,7 +120,8 @@ public class LandTests {
         h.assertTrue((gname.toLowerCase()).equals(data.owner(LandRules.key(c.x, c.z))), "claimed: " + data.owner(LandRules.key(c.x, c.z)));
         h.assertTrue(Jewels.balance(server, leader.getUUID()) == 4000, "paid 1,000 J, left " + Jewels.balance(server, leader.getUUID()));
 
-        BlockPos chest = h.absolutePos(new BlockPos(1, 1, 2));
+        BlockPos lp = leader.blockPosition();             // next to the leader, but always in the claimed chunk
+        BlockPos chest = lp.offset(0, 0, (lp.getZ() & 15) == 15 ? -1 : 1);
         h.getLevel().setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState());
         h.assertTrue(Land.blocksBreak(h.getLevel(), chest, stranger), "strangers can't break");
         h.assertTrue(Land.blocksUse(stranger, InteractionHand.MAIN_HAND, chest), "strangers can't open chests");
@@ -189,6 +190,34 @@ public class LandTests {
             h.assertTrue(LandData.get(server).record(a.getUUID())[0] == 1, "a win on the record");
             gd.disband(guild);
             h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "land_duel_bounty", timeoutTicks = 260)
+    public static void losingADuelNeverPaysABounty(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        var a = at(h, new BlockPos(1, 1, 1));
+        var b = at(h, new BlockPos(3, 1, 1));
+        var poster = at(h, new BlockPos(5, 1, 1));
+        java.util.Map<java.util.UUID, Long> bank = new java.util.HashMap<>();
+        com.arcaneguilds.bounty.JewelBank.useTestBank(bank);
+        bank.put(poster.getUUID(), 5_000L);
+        h.assertTrue(com.arcaneguilds.bounty.Bounties.place(poster, b, 5_000), "a bounty on b");
+        run(a, "duel " + b.getGameProfile().getName());
+        run(b, "duel accept");
+        h.runAfterDelay(DuelRules_COUNTDOWN() * 20 + 15, () -> {
+            try {
+                h.assertTrue(Duels.state(a, b) == 1, "the duel is live");
+                b.die(b.damageSources().playerAttack(a));   // the death event itself: the duel calls it off first
+                h.assertTrue(b.isAlive(), "the duel loser lives");
+                h.assertFalse(Duels.inDuel(a), "the duel is over");
+                h.assertTrue(bank.getOrDefault(a.getUUID(), 0L) == 0L, "winning a duel doesn't claim a bounty");
+                h.assertTrue(com.arcaneguilds.bounty.BountyData.get(server).total(b.getUUID()) == 5_000L, "it stays up");
+                com.arcaneguilds.bounty.Bounties.refund(server, b.getUUID());
+                h.succeed();
+            } finally {
+                com.arcaneguilds.bounty.JewelBank.useTestBank(null);
+            }
         });
     }
 

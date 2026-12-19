@@ -16,8 +16,8 @@ public final class Welcome {
 
     static final String[] GUIDE = {
             "Welcome to FairyCraft: you are a mage of Fiore.",
-            "Keys: Shift + scroll picks a move, R casts it, K opens your mage menu, G draws an item, H a power-up, "
-                    + "V a transformation, B your movement spell, Shift+B your movement form, C dashes, U a Unison Raid.",
+            "Keys: Shift + scroll picks a move, R casts it, K opens your mage menu, X draws an item, V transforms (power-ups too), "
+                    + "G (hold) charges Mana, B your movement spell, Shift+B your movement form, C dashes, U a Unison Raid.",
             "Grow: every spell hit and kill gives XP. Ranks go D (Lv 1), C (50), B (60), A (70), S (85); at Lv 100 you can prestige.",
             "Guilds: /guild create <name> founds one (the first 4 are Founding Guilds). Request boards give daily jobs.",
             "Every week: /bounty shows the hunt everyone can finish for Jewel and XP.",

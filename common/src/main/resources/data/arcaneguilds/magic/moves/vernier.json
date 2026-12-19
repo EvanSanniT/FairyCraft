@@ -20,7 +20,7 @@
     "self_effects": "speed:120:0"
   },
   "fx": {
-    "preset": "arcaneguilds:storm_mail",
+    "preset": "arcaneguilds:vernier",
     "seal": "wind",
     "tint": "#E2FFE8"
   },

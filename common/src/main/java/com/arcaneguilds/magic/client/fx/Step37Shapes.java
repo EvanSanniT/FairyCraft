@@ -36,11 +36,15 @@ public final class Step37Shapes {
                             double age, int tint, boolean low) {
         switch (preset) {
             case "arcaneguilds:dragon_force" -> {
-                int core = Materials.lighten(tint, .72f);
-                eruption(c, frame, erupt, tint, core, Look.LIGHT, low);
-                eruptCircle(c, frame, age, tint, core, 1.05, 8, low);
-                if (limbs != null) eyes(c, frame, limbs, core, core, age);
-                motes(c, frame, age, core, low ? 5 : 12, false);
+                int elemTint = dragonElementTint(school, tint);
+                int elemEdge = dragonElementEdge(school, elemTint);
+                int core = Materials.lighten(elemTint, .72f);
+                eruption(c, frame, erupt, elemTint, core, Look.LIGHT, low);
+                eruptCircle(c, frame, age, elemTint, core, 1.05, 8, low);
+                dragonScales(c, frame, limbs, school, elemTint, elemEdge, age, low);
+                dragonElementAccent(c, frame, school, elemTint, elemEdge, core, age, low);
+                if (limbs != null) eyes(c, frame, limbs, core, elemTint, age);
+                motes(c, frame, age, core, low ? 5 : 12, school.contains("lightning") || school.contains("white"));
             }
             case "arcaneguilds:white_drive" -> {
                 eruption(c, frame, erupt, tint, WHITE, Look.LIGHT, low);
@@ -72,12 +76,15 @@ public final class Step37Shapes {
             }
             case "arcaneguilds:god_slayer_state" -> {
                 boolean sky = school.endsWith("sky_god_slayer"), lightning = school.endsWith("lightning_god_slayer");
-                eruption(c, frame, erupt, tint, Materials.lighten(tint, .5f), Look.GOD, low);
-                eruptCircle(c, frame, age, tint, Materials.lighten(tint, .5f), 1.1, 7, low);
+                int core = Materials.lighten(tint, .58f);
+                eruption(c, frame, erupt, tint, core, Look.GOD, low);
+                eruptCircle(c, frame, age, tint, core, 1.1, 7, low);
+                godHalo(c, frame, school, tint, core, age, low);
+                godShoulderFlames(c, frame, tint, core, age, low);
                 if (sky) wind(c, frame, age, tint, low ? 5 : 10);
                 if (lightning) bolts(c, frame, age, tint, low ? 3 : 6);
-                if (limbs != null) eyes(c, frame, limbs, tint, Materials.lighten(tint, .6f), age);
-                motes(c, frame, age, tint, low ? 4 : 10, false);
+                if (limbs != null) eyes(c, frame, limbs, tint, core, age);
+                motes(c, frame, age, tint, low ? 4 : 10, lightning);
             }
             default -> {}
         }
@@ -129,16 +136,18 @@ public final class Step37Shapes {
                 glow(c, TONGUE, core, alpha * .9f);
             }
             case SMOKE, GOD -> {
-                // Round 3: dark fire is a soft coloured flame with a smoky dark heart, never a hard faceted body (the
-                // outlined black lances read as thorns, then the shaded ones as crystals).
-                POSE.scale(w * 1.3, w * 1.3, len);
-                glow(c, TONGUE, tint, alpha * (look == Look.GOD ? .7f : .5f));
-                POSE.scale(w * .55, w * .55, len * .8);
-                MeshFx.body(TONGUE, POSE, Materials.DEMON.tile(), Materials.argb(alpha * .55f, INK),
-                        Materials.argb(alpha * .55f, INK), FULL_BRIGHT, c.translucent());
+                // Round 3 + Step 4.17: dark god-fire has a bold obsidian-black flame heart edged sharply in the god
+                // element's color so it reads unmistakably in both daylight and night.
+                POSE.scale(w * 1.32, w * 1.32, len);
+                glow(c, TONGUE, tint, alpha * (look == Look.GOD ? .82f : .5f));
+                POSE.scale(w * .68, w * .68, len * .86);
+                MeshFx.body(TONGUE, POSE, Materials.DEMON.tile(), Materials.argb(Math.min(1f, alpha * .9f), 0x0A060E),
+                        Materials.argb(Math.min(1f, alpha * .9f), 0x050308), FULL_BRIGHT, c.translucent());
                 if (look == Look.GOD) {
-                    POSE.scale(w * .22, w * .22, len * .6);
-                    glow(c, TONGUE, core, alpha * .6f);
+                    MeshFx.outline(TONGUE, POSE, MeshFx.outlineWidth(.022f, POSE),
+                            Materials.argb(alpha * .88f, tint), c.ink());
+                    POSE.scale(w * .24, w * .24, len * .58);
+                    glow(c, TONGUE, core, alpha * .55f);
                 }
             }
         }
@@ -243,6 +252,202 @@ public final class Step37Shapes {
             glow(c, BAR, rgb, flicker);
             POSE.scale(.05, .014, .014);
             glow(c, BAR, bloom, flicker);
+        }
+    }
+
+    /** Elemental Dragon Force palette (Step 4.17). */
+    private static int dragonElementTint(String school, int fallback) {
+        if (school.contains("fire")) return 0xFF7B24;
+        if (school.contains("iron")) return 0xA8B8CA;
+        if (school.contains("sky")) return 0x72E4C0;
+        if (school.contains("lightning")) return 0xFFD43B;
+        if (school.contains("poison")) return 0x9CE04B;
+        if (school.contains("white")) return 0xFFF2C2;
+        if (school.contains("shadow")) return 0x7C48B8;
+        return fallback;
+    }
+
+    private static int dragonElementEdge(String school, int tint) {
+        if (school.contains("fire")) return 0xFFE380;
+        if (school.contains("iron")) return 0xE2ECF5;
+        if (school.contains("sky")) return 0xD8FFF0;
+        if (school.contains("lightning")) return 0xC6A2FF;
+        if (school.contains("poison")) return 0x3A6E26;
+        if (school.contains("white")) return 0xFFD966;
+        if (school.contains("shadow")) return 0x260F40;
+        return Materials.lighten(tint, .45f);
+    }
+
+    /** Cel-shaded overlapping dragon scale plates on forearms, shoulders, and cheeks in the Slayer's element colors. */
+    private static void dragonScales(FxCanvas c, Frame f, float[] limbs, String school,
+                                     int tint, int edge, double age, boolean low) {
+        float pulse = (float) (.85 + .15 * Math.sin(age * .22));
+        boolean metal = school.contains("iron");
+        Materials.Material mat = metal ? Materials.IRON : school.contains("shadow") ? Materials.DEMON : Step33Shapes.DRAGON_FIRE;
+        if (limbs != null) {
+            for (int side = -1; side <= 1; side += 2) {
+                int arm = side < 0 ? MoveShapes.LEFT_ARM : MoveShapes.RIGHT_ARM;
+                int rows = low ? 2 : 4;
+                for (int r = 0; r < rows; r++) {
+                    double y = 1.6 + r * 2.2;
+                    limb(f, limbs, arm, side * 1.65, y, -2.25, A);
+                    POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(side * (.3 + r * .08))
+                            .scale(.105, .088, .032);
+                    MeshFx.body(PLATE, POSE, mat.tile(),
+                            Materials.argb(1, r % 2 == 0 ? tint : Materials.darken(tint, .72f)),
+                            Materials.argb(1, Materials.darken(tint, .45f)), c.light(), c.solid());
+                    MeshFx.outline(PLATE, POSE, MeshFx.outlineWidth(.014f, POSE), Materials.INK, c.ink());
+                }
+                // Cheek scales framing the eyes.
+                for (int k = 0; k < 2; k++) {
+                    limb(f, limbs, MoveShapes.HEAD, side * (2.6 + k * 1.05), -1.8 + k * 1.15, -4.22, A);
+                    POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(side * .55).scale(.068, .054, .02);
+                    MeshFx.body(PLATE, POSE, mat.tile(), Materials.argb(1, tint),
+                            Materials.argb(1, Materials.darken(tint, .5f)), c.light(), c.solid());
+                    MeshFx.outline(PLATE, POSE, MeshFx.outlineWidth(.01f, POSE), Materials.INK, c.ink());
+                }
+                // Shoulder crest fin flaring slightly outward outside the aura silhouette.
+                limb(f, limbs, arm, side * 2.35, -.4, .22, A);
+                f.dir(side * .78, .62, -.22, DIR);
+                POSE.origin(A[0], A[1], A[2]).aim(DIR[0], DIR[1], DIR[2]).roll(side * .35).scale(.072, .048, .25);
+                MeshFx.body(CRYSTAL, POSE, mat.tile(), Materials.argb(1, edge),
+                        Materials.argb(1, tint), c.light(), c.solid());
+                MeshFx.outline(CRYSTAL, POSE, MeshFx.outlineWidth(.014f, POSE), Materials.INK, c.ink());
+            }
+        } else {
+            for (int side = -1; side <= 1; side += 2) {
+                f.at(side * .34, 1.38, -.08, A);
+                f.dir(side * .72, .68, -.2, DIR);
+                POSE.origin(A[0], A[1], A[2]).aim(DIR[0], DIR[1], DIR[2]).scale(.09, .06, .3);
+                MeshFx.body(PLATE, POSE, mat.tile(), Materials.argb(pulse, tint),
+                        Materials.argb(pulse, Materials.darken(tint, .45f)), c.light(), c.solid());
+                MeshFx.outline(PLATE, POSE, MeshFx.outlineWidth(.016f, POSE), Materials.INK, c.ink());
+            }
+        }
+    }
+
+    /** Per-element Dragon Force signature accents around shoulders and back. */
+    private static void dragonElementAccent(FxCanvas c, Frame f, String school,
+                                            int tint, int edge, int core, double age, boolean low) {
+        if (school.contains("lightning")) {
+            bolts(c, f, age, edge, low ? 2 : 4);
+            return;
+        }
+        if (school.contains("sky")) {
+            int n = low ? 3 : 6;
+            for (int i = 0; i < n; i++) {
+                double t = frac(age / 20 + i / (double) n);
+                double a = TAU * t * 1.4 + i * 1.2, r = .62 + .22 * t;
+                f.at(Math.cos(a) * r, .15 + 1.85 * t, Math.sin(a) * r, A);
+                f.dir(-Math.sin(a), .35, Math.cos(a), DIR);
+                float alpha = (float) Math.sin(Math.PI * t) * .8f;
+                POSE.origin(A[0], A[1], A[2]).aim(DIR[0], DIR[1], DIR[2]).roll(a).scale(.45 * (1 - .25 * t));
+                MeshFx.glow(ARC, POSE, Materials.argb(alpha, edge), c.glow());
+            }
+            return;
+        }
+        if (school.contains("iron")) {
+            for (int side = -1; side <= 1; side += 2) {
+                for (int i = 0; i < (low ? 2 : 3); i++) {
+                    f.at(side * (.36 + i * .08), 1.32 - i * .22, -.22, A);
+                    f.dir(side * .55, .45 - i * .12, -.7, DIR);
+                    POSE.origin(A[0], A[1], A[2]).aim(DIR[0], DIR[1], DIR[2]).scale(.05, .09, .36);
+                    solid(c, CRYSTAL, Materials.IRON, tint, .96f);
+                }
+            }
+            return;
+        }
+        if (school.contains("white")) {
+            int n = low ? 4 : 8;
+            for (int i = 0; i < n; i++) {
+                double a = TAU * i / n + age * .025;
+                double len = .55 + .22 * Math.sin(age * .25 + i * 1.8);
+                f.at(Math.cos(a) * .2, 1.4 + Math.sin(a) * .2, -.26, A);
+                f.dir(Math.cos(a), Math.sin(a), -.2, DIR);
+                POSE.origin(A[0] + DIR[0] * len * .45, A[1] + DIR[1] * len * .45, A[2] + DIR[2] * len * .45)
+                        .aim(DIR[0], DIR[1], DIR[2]).scale(.028, .028, len);
+                glow(c, BAR, i % 2 == 0 ? core : edge, .62f);
+            }
+            return;
+        }
+        // Fire, Poison, Shadow: twin curling elemental shoulder plumes.
+        int n = low ? 3 : 6;
+        for (int i = 0; i < n; i++) {
+            double side = i % 2 == 0 ? -1 : 1;
+            double t = frac(age / 16 + i / (double) n);
+            f.at(side * (.32 + .18 * t), 1.25 + .95 * t, -.18 - .12 * t, A);
+            f.dir(side * .25, 1, -.18, DIR);
+            double len = (.38 + .25 * (1 - t));
+            tongue(c, school.contains("shadow") ? Look.SMOKE : Look.CEL, A, DIR, .14 * (1 - .35 * t), len,
+                    age * .15 + i, tint, core, (float) Math.sin(Math.PI * t) * .85f, i % 2 == 0);
+        }
+    }
+
+    /**
+     * Step 4.17: God Slayer's halo of the god element, tilted behind the head/shoulders: an obsidian-black cel ring
+     * edged in the god element's color, adorned with black flames (Fire), crackling black thunder arcs (Lightning),
+     * or twin swirling black wind crescents (Sky).
+     */
+    private static void godHalo(FxCanvas c, Frame f, String school, int tint, int core, double age, boolean low) {
+        boolean sky = school.endsWith("sky_god_slayer"), lightning = school.endsWith("lightning_god_slayer");
+        f.at(0, 1.98, -.32, A);
+        f.dir(0, .18, 1, DIR);
+        float pulse = (float) (.85 + .15 * Math.sin(age * .24));
+        // Outer dark cel halo ring with bright god-element ink rim.
+        POSE.origin(A[0], A[1], A[2]).aim(DIR[0], DIR[1], DIR[2]).roll(age * .035).scale(.56);
+        darkEdge(c, RING, tint, .96f * pulse, .036f);
+        POSE.origin(A[0], A[1], A[2]).aim(DIR[0], DIR[1], DIR[2]).roll(-age * .05).scale(.47);
+        glow(c, RING, core, .78f * pulse);
+        // Inner counter-rotating dark star sigil.
+        POSE.origin(A[0], A[1], A[2]).aim(DIR[0], DIR[1], DIR[2]).roll(-age * .04).scale(.36, .36, .018);
+        MeshFx.body(STAR, POSE, Materials.DEMON.tile(), Materials.argb(.72f, 0x0A060E),
+                Materials.argb(.72f, 0x050308), FULL_BRIGHT, c.translucent());
+        MeshFx.outline(STAR, POSE, MeshFx.outlineWidth(.018f, POSE), Materials.argb(.9f * pulse, tint), c.ink());
+
+        if (lightning) {
+            int arcs = low ? 4 : 6;
+            long step = (long) Math.floor(age / 3);
+            for (int i = 0; i < arcs; i++) {
+                double a = TAU * i / arcs + age * .04;
+                double j = (MoveShapes.hash(step * 13 + i, 9) - .5) * .28;
+                f.at(Math.cos(a) * .48, 1.98 + Math.sin(a) * .48, -.32, B);
+                f.dir(Math.cos(a + j), Math.sin(a + j), -.08, DIR);
+                POSE.origin(B[0], B[1], B[2]).aim(DIR[0], DIR[1], DIR[2]).roll(a).scale(.05, .05, .42 + .18 * Math.abs(j));
+                darkEdge(c, CRYSTAL, tint, .98f, .022f);
+                glow(c, BAR, core, .82f * pulse);
+            }
+        } else if (sky) {
+            for (int side = -1; side <= 1; side += 2) {
+                double a = age * .09 + (side < 0 ? 0 : Math.PI);
+                f.at(Math.cos(a) * .62, 1.98 + Math.sin(a) * .62, -.30, B);
+                f.dir(-Math.sin(a), Math.cos(a), 0, DIR);
+                POSE.origin(B[0], B[1], B[2]).aim(DIR[0], DIR[1], DIR[2]).roll(a).scale(.48);
+                darkEdge(c, ARC, tint, .92f * pulse, .028f);
+                glow(c, ARC, core, .5f * pulse);
+            }
+        } else {
+            // Fire God Slayer: crown of jagged black flames radiating off the halo.
+            int spikes = low ? 6 : 10;
+            for (int i = 0; i < spikes; i++) {
+                double a = TAU * i / spikes + age * .03;
+                double flicker = .82 + .32 * Math.sin(age * .45 + i * 1.9);
+                f.at(Math.cos(a) * .54, 1.98 + Math.sin(a) * .54, -.32, B);
+                f.dir(Math.cos(a), Math.sin(a), -.06, DIR);
+                tongue(c, Look.GOD, B, DIR, .13, .42 * flicker, a, tint, core, .92f * pulse, i % 2 == 0);
+            }
+        }
+    }
+
+    /** Persistent low-profile black flames hugging the God Slayer's shoulders even after eruption ends. */
+    private static void godShoulderFlames(FxCanvas c, Frame f, int tint, int core, double age, boolean low) {
+        int n = low ? 4 : 8;
+        for (int i = 0; i < n; i++) {
+            double side = i % 2 == 0 ? -1 : 1;
+            double t = frac(age / 14 + i / (double) n);
+            f.at(side * (.3 + .22 * t), 1.38 + .85 * t, -.12 - .12 * t, A);
+            f.dir(side * .28, 1, -.15, DIR);
+            tongue(c, Look.GOD, A, DIR, .16 * (1 - .25 * t), .45 + .22 * (1 - t), age * .12 + i,
+                    tint, core, (float) Math.sin(Math.PI * t) * .95f, i % 2 == 0);
         }
     }
 

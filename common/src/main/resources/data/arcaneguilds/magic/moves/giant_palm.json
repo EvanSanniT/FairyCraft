@@ -23,7 +23,7 @@
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:giant_fist",
+    "preset": "arcaneguilds:giant_palm",
     "seal": "titan",
     "tint": "#E0C090"
   },
