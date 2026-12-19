@@ -104,8 +104,22 @@ Evan: "All, if not most, spells need to look like that." Many spells still share
 - 38 schools x 30 = **1,140 regular moves**; with items, souls and forms **about 1,800 spells** at 1.0.
 - **Ladder:** rank D 3, C +5, B +5, A +5, S +5 and the second movement spell, Prestige I to IV +1 each, Prestige V 2 Legendary = 30 *(Claude's numbers)*. **Pool moves come from quest Spell Scrolls** (section 2); the rank only says when a scroll can be learned.
 - Three waves across all 38 schools (decision D4): 12, then 20, then 30. Canon names first; originals in one batch per wave.
-- **Spell wheel** (TikTok idea): hold R, flick to a learned move, release to swap it into the active slot (1 s slot cooldown). **Spellbook page** in the Ledger with previews and 3 saved loadouts.
+- **Spell wheel** (TikTok idea; Evan, Dec 19: key Z, and it only works at a Loadout Lacrima, like every swap): hold Z, flick to a learned move, release to put it in a slot. **Spellbook page** in the Ledger with previews and 3 saved loadouts.
 - From the TikToks: **Blink** for Teleport (mark and return, 128-block cap, not within 5 s of a hit), ground-slam finishers with crater decals for Titan, Iron Dragon Slayer, Earth and Requip, a tethered ally heal for the Support schools.
+
+## 5b. Collect them all: the Move Dex and exploring (Evan, Dec 19 20:30 UTC)
+
+Learning moves should feel like Pokémon: you collect them from all over the game, not only from the story. Evan picked ideas 1 to 5 (trading was left out). Planned now, built in the steps below, not yet.
+
+1. **Move Dex** (K menu page, step 4.5 or later): your school's whole pool, each move learned, seen or "???". Each entry hints where it comes from ("a scroll from the job board", "the Tenrou arc", "a lair in the snow"). Collecting the pool is a goal of its own.
+2. **Every move has one home** (pool waves 4.6, 4.12, 4.16): each pool move gets a fixed source: a story arc, an other quest, a dungeon or lair, a boss drop, or a world find. About a third from the story, a third from other quests and a third from the world *(Claude's split)*, so the story alone never fills your pool. Scrolls still wait for their rung on the ladder.
+3. **Hidden quests in the world** (4.11, 4.14): quest givers who only appear in certain places (a hermit in a mountain cave, a sunken shrine, a lost Exceed in a jungle), found by exploring and never posted on the board.
+4. **Landmarks** (4.11, with **Brad** for the builds): small built sites to discover (ruins, old guild halls, lacrima mines, dragon graves). The first visit gives XP and a Dex hint; some hold a scroll chest or a mini-boss.
+5. **Souls, keys and items from the world too** (4.9): some souls only from certain wild mini-bosses, silver keys in landmark chests, rare weapons in lairs. Story arcs still give the canon ones.
+
+**Slayer power-ups (Evan, Dec 19):** every Slayer power-up (Dragon Force, the Drives, God's Wrath, Demonization, the dual-element modes) unlocks at Prestige III, replacing the old rank gates (PR 156).
+
+**Quest rewards and repeats (Evan, Dec 19):** random and other quests, not just the story, give scrolls, armour, items and souls. A party of up to 4 (`/party`) shares quests, and every member gets the same full XP and rewards. A redone quest pays half the XP of the clear before (down to 10%), and its items come only with the first clear.
 
 ## 6. Second Origin at Prestige I
 
@@ -166,13 +180,13 @@ Codex runs on **GPT-6.2 Sol (High)** for every step (Evan, Dec 18 20:00 UTC). Th
 | 4.2 | Exceed speed and flight by level and rank; every transformation on H; dual-element modes with their own spells | Claude |
 | 4.3 | Quest engine, story NPCs and Quest Book: chapters, node map, tasks, rewards, power rating, quest-scaled mobs, XP budgets, story pace test | Claude |
 | 4.4 | Story chapter 1: arcs 1 to 8 (D to S, first run); other quests I: job board, dailies and weeklies, bounties | Gemini |
-| 4.5 | Pool engine, Spell Scrolls, spell wheel, Spellbook | Claude |
+| 4.5 | Pool engine, Spell Scrolls, spell wheel, Spellbook, Move Dex (5b) | Claude |
 | 4.6 | Pools wave A: all schools to 12 | Codex (Sol High) |
 | 4.7 | Requip armour sets and weapon stats (Guns, Cards too) | Codex (Sol High) |
 | 4.8 | Second Origin, aura, seal marks, title cards; Celestial spirit companions from Prestige I | Claude |
-| 4.9 | Magic items for 30 schools, drops, anti-farming | Codex (Sol High) |
+| 4.9 | Magic items for 30 schools, drops, anti-farming; souls, keys and items found in the world (5b) | Codex (Sol High) |
 | 4.10 | Engineering Bench, parts, SE-Plug, Earth Land vehicles, blueprints | Codex (Sol High) |
-| 4.11 | Other quests II: world events, dungeons, side stories; story chapter 2: arcs 9 to 11 (Prestige I to II), Edolas magic rules and lacrima food | Gemini |
+| 4.11 | Other quests II: world events, dungeons, side stories, hidden quests and landmarks (5b); story chapter 2: arcs 9 to 11 (Prestige I to II), Edolas magic rules and lacrima food | Gemini |
 | 4.12 | Pools wave B: all to 20 | Codex (Sol High) |
 | 4.13 | Wardrobe and cosmetics | Gemini |
 | 4.14 | Other quests III: guild and town, crafting, mastery trials, tournaments, seasons; story chapter 3: arcs 12 to 14 (Prestige III to IV) | Gemini |
