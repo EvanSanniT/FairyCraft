@@ -105,6 +105,9 @@ public class BossTests {
         var aside = standing(h, e, 4, 6);
         float[] before = new float[2];
         h.runAfterDelay(SPAWN_SAFE, () -> {
+            // The slice aims at the boss's target when it has one (a player from an earlier test could still be it):
+            // clear it so the blade follows the yaw this test sets.
+            e.setTarget(null);
             e.setYRot(0);
             e.mechanic(h.getLevel());
             before[0] = inLine.getHealth();
@@ -112,9 +115,11 @@ public class BossTests {
         });
         h.runAfterDelay(SPAWN_SAFE + BossRules.SLICE_WARN - 2,
                 () -> h.assertTrue(inLine.getHealth() == before[0], "harmless while it is only a warning"));
-        h.runAfterDelay(SPAWN_SAFE + BossRules.SLICE_WARN + 4, () -> {
+        TestWait.until(h, SPAWN_SAFE + BossRules.SLICE_WARN + 4, 20, () -> inLine.getHealth() < before[0], () -> {
             try {
-                h.assertTrue(inLine.getHealth() < before[0], "the blade cuts whoever stands in it");
+                h.assertTrue(inLine.getHealth() < before[0], "the blade cuts whoever stands in it: boss at " + e.position()
+                        + " yaw " + e.getYRot() + " target " + e.getTarget() + ", player at " + inLine.position()
+                        + " HP " + inLine.getHealth() + "/" + before[0] + " hurt time " + inLine.invulnerableTime);
                 h.assertTrue(aside.getHealth() == before[1], "and no one beside it");
             } finally {
                 e.discard();

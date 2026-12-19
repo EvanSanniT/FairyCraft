@@ -41,7 +41,7 @@ public class WantedTests {
         return s;
     }
 
-    @GameTest(template = "empty", batch = "wanted", timeoutTicks = 120)
+    @GameTest(template = "empty", batch = "wanted", timeoutTicks = 180)
     public static void soldiersIgnoreTheInnocentAndChaseTheWanted(GameTestHelper h) {
         var p = MagicTrainingTests.survivalPlayer(h);
         // Everything inside the test area's barrier walls (at 5).
@@ -53,7 +53,8 @@ public class WantedTests {
         h.runAfterDelay(30, () -> {
             h.assertTrue(s.getTarget() == null, "nobody Wanted: no target, had " + s.getTarget());
             Wanted.setStars(p, 2);
-            h.runAfterDelay(40, () -> {
+            // Target goals look only now and then (and less often on a busy server): wait up to 40 more ticks.
+            TestWait.until(h, 40, 40, () -> s.getTarget() == p, () -> {
                 h.assertTrue(s.getTarget() == p, "Wanted: the soldier goes after them, target " + s.getTarget());
                 Wanted.setStars(p, 0);
                 h.runAfterDelay(25, () -> {

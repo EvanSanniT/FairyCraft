@@ -576,4 +576,211 @@ public final class Step41Shapes {
             }
         }
     }
+
+    // ---- 5. Bat: Swarm & Alegria: Carnival canon looks ----
+
+    /** Bat: Swarm — flocking swarm of articulated flapping winged cel-shaded bats fanning across the lane! */
+    public static void batSwarm(FxCanvas c, Frame fr, boolean tell, double len, double s, double age, boolean low) {
+        int wing = 0x3A2850, body = 0x241836, eye = 0xFF5FA8, trail = 0x8F6BC4;
+        if (tell) {
+            // Pulsing echolocation crescent wave rings + 3 fluttering bat silhouettes rising from hands.
+            for (int k = 0; k < 2; k++) {
+                fr.at(0, .05, .38 + k * .28 + s * .35, A);
+                POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.45 + k * .28 + s * .22);
+                MeshFx.glow(THIN_RING, POSE, Materials.argb((float) (.65 * (1 - k * .28)), trail), c.glow());
+            }
+            for (int i = 0; i < 3; i++) {
+                double a = (i - 1) * .55;
+                fr.at(Math.sin(a) * .55, .15 + s * .22 + Math.sin(age * .6 + i) * .08, .55, B);
+                drawBat(c, fr, B[0], B[1], B[2], .68, age * 1.3 + i * 2.1, body, wing, eye, (float) (.55 + .45 * s));
+            }
+            return;
+        }
+        double reach = Math.max(4, len);
+        int count = low ? 5 : 9;
+        float fade = (float) Math.clamp(1.25 - Math.max(0, s - .72) / .28, .32, 1);
+
+        // Flocking bat swarm arching forward, then swirling around the target on impact/linger.
+        for (int i = 0; i < count; i++) {
+            double phase = i * 2.39996;
+            double lag = (i % 4) * .065;
+            double p = Math.clamp((s - lag * .35) / (1 - lag * .25), 0, 1);
+            double x, y, z;
+            if (s < .68) {
+                z = Math.max(.4, reach * Math.min(1, p * 1.35));
+                x = Math.sin(phase + age * .18) * (1.25 * Math.sin(p * Math.PI * .9) + .22);
+                y = .15 + Math.cos(phase * 1.3 + age * .22) * .72 + Math.sin(p * Math.PI) * .35;
+            } else {
+                double swirlU = (s - .68) / .32;
+                double ang = phase + age * .28;
+                double rad = .95 + .85 * Math.sin(swirlU * Math.PI);
+                z = reach + Math.sin(ang) * rad * .75;
+                x = Math.cos(ang) * rad;
+                y = -.15 + Math.sin(swirlU * Math.PI) * .95 + Math.cos(ang * 2) * .28;
+            }
+            fr.at(x, y, z, A);
+            double sz = .78 + .28 * MoveShapes.hash(i, 41);
+            drawBat(c, fr, A[0], A[1], A[2], sz, age * 1.45 + i * 1.9, body, wing, eye, fade);
+
+            // Subtle dark violet slipstream behind each bat so the flock reads cleanly at range.
+            fr.dir(0, 0, 1, D);
+            ribbonBack(c, A, D, 1.35, .14 * fade, trail, .52f * fade);
+        }
+
+        // Fluttering dark shadow puffs & magenta bite pop at target on impact/linger.
+        if (s >= .56) {
+            double impU = Math.clamp((s - .56) / .44, 0, 1);
+            float impA = (float) (1 - impU * .55);
+            fr.at(0, -1.25, reach, A);
+            POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).scale(.85 + 1.65 * impU);
+            MeshFx.glow(THIN_RING, POSE, Materials.argb(.68f * impA, trail), c.glow());
+            for (int i = 0; i < (low ? 3 : 6); i++) {
+                double a = i * TAU / (low ? 3 : 6) + age * .1;
+                fr.at(Math.cos(a) * (1.0 + impU * .65), -.25 + impU * .95, reach + Math.sin(a) * .9, B);
+                Step33Shapes.risingPuff(c, "dark", wing, i % 2 == 0, B[0], B[1], B[2], .44, Math.PI, impA * .72f);
+            }
+        }
+    }
+
+    /** Single articulated cel-shaded flapping winged bat with pointed ears & glowing magenta eyes. */
+    private static void drawBat(FxCanvas c, Frame fr, double x, double y, double z,
+                                double scale, double flapPhase, int bodyRgb, int wingRgb, int eyeRgb, float alpha) {
+        if (alpha <= .04f) return;
+        double flap = Math.sin(flapPhase) * .68;
+        // Faceted dark body core.
+        POSE.origin(x, y, z).axes(fr.r, fr.u, fr.f).scale(.19 * scale, .16 * scale, .32 * scale);
+        celInk(c, ORB, Materials.DEMON, bodyRgb, 0x120A1E, alpha, .022f);
+        // Pointed bat ears + glowing pinpoint eyes.
+        for (int s = -1; s <= 1; s += 2) {
+            POSE.origin(x + fr.r[0] * s * .11 * scale + fr.u[0] * .16 * scale + fr.f[0] * .12 * scale,
+                        y + fr.r[1] * s * .11 * scale + fr.u[1] * .16 * scale + fr.f[1] * .12 * scale,
+                        z + fr.r[2] * s * .11 * scale + fr.u[2] * .16 * scale + fr.f[2] * .12 * scale)
+                    .aim(fr.u[0] + fr.r[0] * s * .35, fr.u[1] + fr.r[1] * s * .35, fr.u[2] + fr.r[2] * s * .35)
+                    .scale(.08 * scale, .08 * scale, .18 * scale);
+            celInk(c, CRYSTAL, Materials.DEMON, bodyRgb, 0x120A1E, alpha, .014f);
+
+            POSE.origin(x + fr.r[0] * s * .07 * scale + fr.u[0] * .05 * scale + fr.f[0] * .24 * scale,
+                        y + fr.r[1] * s * .07 * scale + fr.u[1] * .05 * scale + fr.f[1] * .24 * scale,
+                        z + fr.r[2] * s * .07 * scale + fr.u[2] * .05 * scale + fr.f[2] * .24 * scale)
+                    .axes(fr.r, fr.u, fr.f).scale(.045 * scale);
+            MeshFx.glow(ORB, POSE, Materials.argb(alpha, eyeRgb), c.glow());
+
+            // Articulated flapping wing membrane (swept out horizontally, tilted by flap angle).
+            double wy = flap * .75 + .18;
+            double wx = s * (1.0 - Math.abs(flap) * .28);
+            double wz = -.22;
+            POSE.origin(x + fr.r[0] * s * .18 * scale, y + fr.r[1] * s * .18 * scale, z + fr.r[2] * s * .18 * scale)
+                    .aim(fr.r[0] * wx + fr.u[0] * wy + fr.f[0] * wz,
+                         fr.r[1] * wx + fr.u[1] * wy + fr.f[1] * wz,
+                         fr.r[2] * wx + fr.u[2] * wy + fr.f[2] * wz)
+                    .roll(s * .35).scale(.68 * scale, .32 * scale, .78 * scale);
+            celInk(c, BLADE, Materials.DEMON, wingRgb, 0x180D2B, alpha, .02f);
+            // Outer scalloped wing tip angled slightly backward & down.
+            POSE.origin(x + (fr.r[0] * wx + fr.u[0] * wy + fr.f[0] * wz) * .56 * scale,
+                        y + (fr.r[1] * wx + fr.u[1] * wy + fr.f[1] * wz) * .56 * scale,
+                        z + (fr.r[2] * wx + fr.u[2] * wy + fr.f[2] * wz) * .56 * scale)
+                    .aim(fr.r[0] * s * .85 + fr.u[0] * (wy - .42) - fr.f[0] * .48,
+                         fr.r[1] * s * .85 + fr.u[1] * (wy - .42) - fr.f[1] * .48,
+                         fr.r[2] * s * .85 + fr.u[2] * (wy - .42) - fr.f[2] * .48)
+                    .roll(s * .2).scale(.48 * scale, .26 * scale, .56 * scale);
+            celInk(c, BLADE, Materials.DEMON, bodyRgb, 0x120A1E, alpha, .018f);
+        }
+    }
+
+    /**
+     * Alegria: Carnival — canon Tartaros Alegria Curse look: dark plum/crimson writhing organic
+     * tendrils curling up from a gaping cursed ground maw, studded with blinking rose-gold curse
+     * eyes and churning dark-magenta miasma (NO generic spikes or plain white ring!).
+     */
+    public static void alegriaCarnival(FxCanvas c, Frame fr, double radius, boolean tell,
+                                       double age, double duration, boolean low) {
+        int flesh = 0x8F285D, plum = 0x3A1347, deep = 0x1A0626, rose = 0xE870B0, eyeCore = 0xFFF0C2;
+        double u = Math.clamp(age / Math.max(1, duration), 0, 1);
+        if (tell) {
+            double open = .35 + .65 * u;
+            fr.at(0, .06, 0, A);
+            POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).roll(age * .06).scale(radius * open);
+            celInk(c, RING, Materials.DEMON, plum, deep, (float) (.5 + .45 * u), .028f);
+            MeshFx.glow(THIN_RING, POSE, Materials.argb(.72f * (float) u, rose), c.glow());
+            for (int i = 0; i < 3; i++) {
+                double a = i * TAU / 3 + age * .05;
+                fr.at(Math.cos(a) * radius * .52 * open, .14, Math.sin(a) * radius * .52 * open, B);
+                drawCurseEye(c, fr, B[0], B[1], B[2], .48 * open, age + i, rose, eyeCore, (float) u);
+            }
+            return;
+        }
+        float fade = (float) Math.clamp(1.3 - Math.max(0, u - .58) / .42, .42, 1);
+        double grow = Math.min(1, age / 5.5);
+
+        // Cursed organic ground pool / contracting containment rings (plum + magenta, NOT white!).
+        fr.at(0, .06, 0, A);
+        POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).roll(age * .05).scale(radius);
+        celInk(c, RING, Materials.DEMON, plum, deep, fade * .92f, .03f);
+        MeshFx.glow(THIN_RING, POSE, Materials.argb(.72f * fade, rose), c.glow());
+        POSE.origin(A[0], A[1] + .03, A[2]).aim(0, 1, 0).roll(-age * .08).scale(radius * .62, radius * .62, .025);
+        celInk(c, STAR6, Materials.DEMON, deep, 0x0E0317, fade * .85f, .02f);
+
+        // Six sinuous writhing organic Alegria tendrils (4 overlapping undulating segments each).
+        int tendrils = low ? 4 : 6;
+        for (int t = 0; t < tendrils; t++) {
+            double baseA = t * TAU / tendrils + age * .035;
+            double baseR = radius * .66;
+            double bx = Math.cos(baseA) * baseR, bz = Math.sin(baseA) * baseR;
+            double prevX = bx, prevY = .08, prevZ = bz;
+            for (int seg = 1; seg <= 4; seg++) {
+                double f = seg / 4.0;
+                double curl = Math.sin(age * .24 + t * 1.6 + seg * 1.1) * (.48 * f);
+                double inward = baseR * (1 - f * .42) + curl;
+                double twistA = baseA + Math.sin(age * .18 + seg * .8 + t) * .28 * f;
+                double nx = Math.cos(twistA) * inward;
+                double nz = Math.sin(twistA) * inward;
+                double ny = (f * 2.55 + Math.cos(age * .2 + t + seg) * .18) * grow;
+                fr.at(prevX, prevY, prevZ, A);
+                fr.at(nx, ny, nz, B);
+                for (int k = 0; k < 3; k++) Z[k] = B[k] - A[k];
+                double segLen = Math.sqrt(Z[0] * Z[0] + Z[1] * Z[1] + Z[2] * Z[2]);
+                double thick = (.34 * (1 - f * .58)) * grow;
+                if (segLen > .04 && thick > .04) {
+                    POSE.origin(A[0], A[1], A[2]).aim(Z[0], Z[1], Z[2]).roll(seg * .4 + t)
+                            .scale(thick, thick * .92, segLen * 1.24);
+                    celInk(c, seg == 4 ? LANCE : PRISM, Materials.DEMON,
+                            seg % 2 == 0 ? flesh : plum, deep, fade, .026f);
+                }
+                prevX = nx; prevY = ny; prevZ = nz;
+            }
+        }
+
+        // Five blinking Alegria Curse eyes peering between the writhing tendrils.
+        int eyes = low ? 3 : 5;
+        for (int i = 0; i < eyes; i++) {
+            double a = i * TAU / eyes + .32 + age * .04;
+            double rr = radius * (.44 + .26 * (i % 2));
+            double ey = (.78 + .65 * MoveShapes.hash(i, 67)) * grow;
+            fr.at(Math.cos(a) * rr, ey, Math.sin(a) * rr, B);
+            drawCurseEye(c, fr, B[0], B[1], B[2], .55 + .18 * (i % 2), age + i * 2.3, rose, eyeCore, fade);
+        }
+
+        // Churning dark-magenta Alegria curse miasma billowing low over the maw.
+        int puffs = low ? 6 : 12;
+        for (int i = 0; i < puffs; i++) {
+            double a = i * 2.39996 + age * .06;
+            double r = Math.sqrt(MoveShapes.hash(i, 71)) * radius * .78;
+            double rise = (age * .06 + MoveShapes.hash(i, 73)) % 1.0;
+            fr.at(Math.cos(a) * r, .18 + rise * 1.35, Math.sin(a) * r, B);
+            Step33Shapes.risingPuff(c, "dark", i % 2 == 0 ? rose : plum, i % 3 == 0,
+                    B[0], B[1], B[2], .62 + .24 * rise, Math.PI, fade * (.72f - .2f * (float) rise));
+        }
+    }
+
+    /** Blinking Alegria Curse eye: dark plum lid, glowing rose iris, vertical pale-gold slit pupil. */
+    private static void drawCurseEye(FxCanvas c, Frame fr, double x, double y, double z,
+                                     double scale, double t, int irisRgb, int pupilRgb, float alpha) {
+        double blink = Math.max(.22, .68 + .32 * Math.sin(t * .25));
+        POSE.origin(x, y, z).axes(fr.r, fr.u, fr.f).scale(.36 * scale, .22 * scale * blink, .12 * scale);
+        celInk(c, ORB, Materials.DEMON, 0x260A36, 0x100317, alpha, .022f);
+        POSE.origin(x, y, z).axes(fr.r, fr.u, fr.f).scale(.24 * scale, .16 * scale * blink, .15 * scale);
+        MeshFx.glow(ORB, POSE, Materials.argb(alpha * .92f, irisRgb), c.glow());
+        POSE.origin(x, y, z).axes(fr.r, fr.u, fr.f).scale(.06 * scale, .15 * scale * blink, .17 * scale);
+        MeshFx.glow(ORB, POSE, Materials.argb(alpha, pupilRgb), c.glow());
+    }
 }

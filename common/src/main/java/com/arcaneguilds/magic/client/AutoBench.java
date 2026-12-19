@@ -1,5 +1,8 @@
 package com.arcaneguilds.magic.client;
 
+import com.arcaneguilds.world.edolas.vehicle.LacrimaVehicle;
+import com.arcaneguilds.world.edolas.vehicle.VehicleFrame;
+import com.arcaneguilds.world.edolas.vehicle.VehiclePart;
 import com.arcaneguilds.magic.kit.MoveDef;
 import dev.architectury.event.events.client.ClientTickEvent;
 
@@ -39,6 +42,11 @@ final class AutoBench {
     static final boolean ENABLED = Boolean.getBoolean("fairycraft.autobench");
     /** Edolas E1.2: only the sky shots (day, dusk, night from five headings) and the sky's frame cost. */
     static final boolean EDOLAS_ONLY = Boolean.getBoolean("fairycraft.benchEdolasOnly");
+    private static final boolean VEHICLES_ONLY = "1".equals(System.getenv("FAIRYCRAFT_BENCH_VEHICLES"));
+    private static final VehicleFrame[] ENGINEERING_FRAMES = {
+            VehicleFrame.MAGIC_MOBILE, VehicleFrame.FOUR_WHEEL, VehicleFrame.MAGIC_BIKE, VehicleFrame.RIVER_BOAT
+    };
+    private static int engineeringStep = -1, engineeringWait;
     private static final String[][] SKY_TIMES = {{"day", "6000"}, {"afternoon", "8000"}, {"golden", "12100"}, {"sunset", "12800"}, {"dusk", "13300"}, {"night", "18000"}};
     private static final float[][] SKY_VIEWS = {{-90, -30}, {0, -30}, {90, -30}, {180, -30}, {0, -89}};
     private static final String[] SKY_VIEW_NAMES = {"east", "south", "west", "north", "up"};
@@ -316,11 +324,13 @@ final class AutoBench {
                     server(mc, String.format(Locale.ROOT,
                             "summon minecraft:armor_stand %.2f %.2f %.2f {ShowArms:1b,NoGravity:1b,Invulnerable:1b}",
                             o.x, o.y, o.z + d));
-                plan();
+                if (VEHICLES_ONLY) engineeringStep = 0;
+                else plan();
                 stage = Stage.RUN;
             }
             case RUN -> {
-                if (EDOLAS_ONLY) runSky(mc);
+                if (engineeringStep >= 0) runEngineering(mc);
+                else if (EDOLAS_ONLY) runSky(mc);
                 else if (REALMS_ONLY) runRealms(mc);
                 else run(mc);
             }
@@ -334,18 +344,18 @@ final class AutoBench {
         String review41 = System.getenv("FC_BENCH_41_REVIEW");
         if (review41 != null && !review41.isEmpty()) {
             String dir = "before".equals(review41) ? "step41-before" : "step41-after";
-            Predicate<MoveDef> targets = move -> switch (move.id()) {
-                case "arcaneguilds:purple_rain", "arcaneguilds:purple_net",
-                        "arcaneguilds:fire_blast", "arcaneguilds:blue_fire",
+            Predicate<MoveDef> laneTargets = move -> switch (move.id()) {
+                case "arcaneguilds:purple_rain", "arcaneguilds:fire_blast", "arcaneguilds:blue_fire",
                         "arcaneguilds:rainbow_fire_stink_flame",
                         "arcaneguilds:lightning_flame_dragons_brilliant_flame",
                         "arcaneguilds:gravity_change", "arcaneguilds:undrawn_slice_kata",
                         "arcaneguilds:flight_kata", "arcaneguilds:giant_stomp",
-                        "arcaneguilds:beast_arm_iron_bull", "arcaneguilds:bat_full",
-                        "arcaneguilds:alegria_full" -> true;
+                        "arcaneguilds:bat_full_swarm", "arcaneguilds:alegria_full_carnival" -> true;
                 default -> false;
             };
-            jobs.add(new Job(dir, "hero", () -> LookBench.catalog(root.resolve(dir), targets)));
+            jobs.add(new Job(dir, "hero", () -> LookBench.catalog(root.resolve(dir), laneTargets)));
+            jobs.add(new Job(dir + "-iron-bull", "self-close", () -> LookBench.catalog(root.resolve(dir),
+                    move -> "arcaneguilds:beast_arm_iron_bull".equals(move.id()))));
             return;
         }
         // Step 4.1 Ice-Make pilot fast review mode: Lance & Snow Dragon (day+night close+side) + powerups & dual modes.
@@ -483,6 +493,19 @@ final class AutoBench {
         jobs.add(new Job("pilot-side", "side", () -> LookBench.catalog(root.resolve("pilot-side"),
                 move -> "arcaneguilds:ice_make_lance".equals(move.id())
                         || "arcaneguilds:ice_make_snow_dragon".equals(move.id()))));
+        // Step 4.1 items 2-5 review shots in normal CI bench (centered self-close camera for Iron Bull).
+        Predicate<MoveDef> step41Lane = move -> switch (move.id()) {
+            case "arcaneguilds:purple_rain", "arcaneguilds:fire_blast", "arcaneguilds:blue_fire",
+                    "arcaneguilds:rainbow_fire_stink_flame",
+                    "arcaneguilds:lightning_flame_dragons_brilliant_flame",
+                    "arcaneguilds:gravity_change", "arcaneguilds:undrawn_slice_kata",
+                    "arcaneguilds:flight_kata", "arcaneguilds:giant_stomp",
+                    "arcaneguilds:bat_full_swarm", "arcaneguilds:alegria_full_carnival" -> true;
+            default -> false;
+        };
+        jobs.add(new Job("step41-after", "hero", () -> LookBench.catalog(root.resolve("step41-after"), step41Lane)));
+        jobs.add(new Job("step41-iron-bull", "self-close", () -> LookBench.catalog(root.resolve("step41-after"),
+                move -> "arcaneguilds:beast_arm_iron_bull".equals(move.id()))));
         // Dec 13 (Evan: the power-ups need a lot of work): one close look at each power-up, three-quarter view.
         if ("1".equals(System.getenv("FC_BENCH_POWERUPS_REVIEW"))) {
             // Round 2: the eruption at five moments of its first second, all five power-ups side by side.
@@ -2295,8 +2318,62 @@ final class AutoBench {
             mc.options.guiScale().set(savedGuiScale);
             mc.resizeDisplay();
             mc.setScreen(null);
-            finish(mc);
+            engineeringStep = 0;
         }
+    }
+
+    private static void runEngineering(Minecraft mc) {
+        if (engineeringStep >= ENGINEERING_FRAMES.length) {
+            finish(mc);
+            return;
+        }
+        var frame = ENGINEERING_FRAMES[engineeringStep];
+        Vec3 at = LookBench.origin().add(engineeringStep * 12, 0, -14);
+        if (engineeringWait == 0) {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            server(mc, "gamemode spectator @a");
+            server(mc, "time set 5500");
+            server(mc, "weather clear");
+            if (engineeringStep > 0) server(mc, "kill @e[tag=bench_engineering_vehicle]");
+            String floor = frame == VehicleFrame.RIVER_BOAT ? "water" : "polished_andesite";
+            server(mc, String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:%s",
+                    (int) Math.floor(at.x) - 4, (int) at.y - 1, (int) Math.floor(at.z) - 4,
+                    (int) Math.floor(at.x) + 4, (int) at.y - 1, (int) Math.floor(at.z) + 4, floor));
+            if (frame != VehicleFrame.RIVER_BOAT)
+                server(mc, String.format(Locale.ROOT, "setblock %d %d %d arcaneguilds:engineering_bench",
+                        (int) Math.floor(at.x) - 3, (int) at.y, (int) Math.floor(at.z) - 2));
+            int equipment = VehiclePart.SE_PLUG.bit;
+            if (frame == VehicleFrame.FOUR_WHEEL) equipment |= VehiclePart.ARMOUR.bit | VehiclePart.CANNON.bit | VehiclePart.BOOST.bit;
+            server(mc, String.format(Locale.ROOT,
+                    "summon arcaneguilds:%s %.3f %.3f %.3f {Tags:[\"bench_engineering_vehicle\"],equipment:%d,engine:{id:\"arcaneguilds:%s_engine\",count:1}}",
+                    frame.id, at.x, at.y, at.z, equipment, frame.minTier.name().toLowerCase(Locale.ROOT)));
+            double back = frame == VehicleFrame.MAGIC_BIKE ? 2.6 : frame == VehicleFrame.FOUR_WHEEL ? 3.6 : 3.2;
+            Vec3 camera = at.add(back, 1.0, back);
+            lockedYaw = 135;
+            lockedPitch = (float) Math.toDegrees(Math.atan2(1.0 + mc.player.getEyeHeight() - .65, Math.hypot(back, back)));
+            locked = true;
+            server(mc, String.format(Locale.ROOT, "tp @a %.3f %.3f %.3f %.1f %.1f",
+                    camera.x, camera.y, camera.z, lockedYaw, lockedPitch));
+        }
+        if (++engineeringWait < 55) return;
+        boolean seen = java.util.stream.StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false)
+                .anyMatch(e -> e instanceof LacrimaVehicle vehicle && vehicle.frame == frame
+                        && vehicle.distanceToSqr(at) < 16 && vehicle.fitted(VehiclePart.SE_PLUG) && vehicle.engineTier() != null);
+        if (!seen) {
+            if (engineeringWait < 200) return;
+            throw new IllegalStateException("Engineering bench fixture did not spawn " + frame.id);
+        }
+        Path output = root().resolve("engineering");
+        try (var image = net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+            Files.createDirectories(output);
+            image.writeToFile(output.resolve(frame.id.replace('_', '-') + ".png").toFile());
+            log("captured engineering/" + frame.id);
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("Could not save the engineering bench capture", e);
+        }
+        engineeringWait = 0;
+        engineeringStep++;
     }
 
     private static void camera(Minecraft mc, String preset) {
@@ -2308,6 +2385,7 @@ final class AutoBench {
                     // Square to the flight path, about 4 blocks away, like the concept render.
                     case "lane" -> tp(o.add(11, 2.5, 5), o.add(0, 0.5, 5));
                     case "hero" -> tp(o.add(4.2, 0.2, 4.2), o.add(0, 1.6, 4.6));
+                    case "self-close" -> tp(o.add(3.4, 1.35, 3.6), o.add(0, 1.1, 0.15));
                     case "ten" -> tp(o.add(10, 1, 3), o.add(0, 1, 3));
                     // Four and a half blocks from the 10-block dummy, three-quarter view.
                     case "impact" -> tp(o.add(3.2, 1.7, 6.8), o.add(0, 0.8, 10));

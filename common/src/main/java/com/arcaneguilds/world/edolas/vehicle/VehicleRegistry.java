@@ -21,12 +21,18 @@ public final class VehicleRegistry {
     private static final Map<EngineTier, Supplier<Item>> ENGINES = new EnumMap<>(EngineTier.class);
     private static final Map<EngineTier, Supplier<Item>> BLUEPRINTS = new EnumMap<>(EngineTier.class);
 
+    private static final Map<VehicleFrame, Supplier<Item>> FRAME_BLUEPRINTS = new EnumMap<>(VehicleFrame.class);
+
     static {
         for (VehicleFrame frame : VehicleFrame.values()) {
             TYPES.put(frame, ModRegistry.ENTITIES.register(frame.id, () -> EntityType.Builder
                     .<LacrimaVehicle>of((type, level) -> new LacrimaVehicle(type, level, frame), MobCategory.MISC)
                     .sized(frame.width, frame.height).clientTrackingRange(10).build(frame.id)));
             FRAMES.put(frame, ModRegistry.ITEMS.register(frame.id, () -> new VehicleFrameItem(frame, new Item.Properties())));
+            if (frame.engineering()) {
+                FRAME_BLUEPRINTS.put(frame, ModRegistry.ITEMS.register(frame.id + "_blueprint",
+                        () -> new VehicleBlueprintItem(frame, new Item.Properties())));
+            }
         }
         for (EngineTier tier : EngineTier.values()) {
             String name = tier.name().toLowerCase(java.util.Locale.ROOT);
@@ -54,13 +60,19 @@ public final class VehicleRegistry {
         return BLUEPRINTS.get(tier);
     }
 
+    public static Supplier<Item> blueprint(VehicleFrame frame) {
+        return FRAME_BLUEPRINTS.get(frame);
+    }
+
     /** Loads this class so its entries join the registers before they're submitted. */
-    public static void init() {}
+    public static void init() { EngineeringBench.init(); }
 
     public static List<Supplier<Item>> tabItems() {
         List<Supplier<Item>> out = new ArrayList<>(FRAMES.values());
         out.addAll(ENGINES.values());
         out.addAll(BLUEPRINTS.values());
+        out.addAll(FRAME_BLUEPRINTS.values());
+        out.addAll(EngineeringBench.tabItems());
         return out;
     }
 }

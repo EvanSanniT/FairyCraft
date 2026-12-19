@@ -192,7 +192,9 @@ public final class KnownFxPresets {
             "arcaneguilds:flight_kata",
             "arcaneguilds:beast_takeover",
             "arcaneguilds:animal_soul_takeover",
-            "arcaneguilds:demon_takeover");
+            "arcaneguilds:demon_takeover",
+            "arcaneguilds:bat_full_swarm",
+            "arcaneguilds:alegria_full_carnival");
 
     public static boolean isKnown(String id) {
         return id != null && (ALL.contains(id) || ItemLooks.BASE.containsKey(id));

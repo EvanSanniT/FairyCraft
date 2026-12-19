@@ -304,6 +304,35 @@ final class FxPresets {
                     return true;
                 });
 
+        reg("arcaneguilds:bat_full_swarm", Materials.DEMON, Mark.CLAW, Pose.TWO_HAND_CHARGE)
+                .groundSeal().projectileTrail().duration(20).impactOffset(12).showLinger().benchRange(10)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) ->
+                        com.arcaneguilds.magic.client.fx.Step41Shapes.batSwarm(
+                                m.canvas(), LedgerEffects.frame(m, 0, 0, 0), tell, Math.max(4, len),
+                                u, u * t.duration(), lowFx))
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    double s = elapsed <= 2 ? .34 + elapsed * .06 : elapsed / (double) Math.max(1, duration);
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.batSwarm(canvas,
+                            LedgerEffects.frame(LedgerEffects.basis(canvas,
+                                    eye.add(0, -.25, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            false, 10, Math.min(1, s), elapsed, LedgerEffects.low());
+                    return true;
+                });
+
+        reg("arcaneguilds:alegria_full_carnival", Materials.DEMON, Mark.RUNE, Pose.OVERHEAD)
+                .targetGroundSeal().strikeOriginZ().aimTellAtB().duration(24).impactOffset(10).showLinger()
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) ->
+                        com.arcaneguilds.magic.client.fx.Step41Shapes.alegriaCarnival(
+                                m.canvas(), LedgerEffects.frame(m, 0, tell ? -.05 : 0, 0), Math.max(2.5, t.size()),
+                                tell, u * t.duration(), t.duration(), lowFx))
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.alegriaCarnival(canvas,
+                            LedgerEffects.frame(LedgerEffects.basis(canvas,
+                                    feet.add(0, 0, 6.5).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            3.2, false, elapsed, duration, LedgerEffects.low());
+                    return true;
+                });
+
         reg("arcaneguilds:lizardman", Materials.LIZARD, Mark.CLAW, Pose.TWO_HAND_CHARGE)
                 .groundSeal().duration(120)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> LedgerEffects.form(m, d, true));

@@ -326,6 +326,8 @@ final class SoundStacks {
         alias("arcaneguilds:beast_takeover", "arcaneguilds:beast_arm");
         alias("arcaneguilds:animal_soul_takeover", "arcaneguilds:high_speed_rush");
         alias("arcaneguilds:demon_takeover", "arcaneguilds:satan_soul");
+        alias("arcaneguilds:bat_full_swarm", "arcaneguilds:tornado_shot");
+        alias("arcaneguilds:alegria_full_carnival", "arcaneguilds:satan_soul");
         alias("arcaneguilds:lightning_flame_brilliant", "arcaneguilds:dragon_roar");
         alias("arcaneguilds:flight_kata", "arcaneguilds:direct_line");
         alias("arcaneguilds:animal_soul_rabbit", "arcaneguilds:high_speed_rush");
