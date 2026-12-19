@@ -1,0 +1,32 @@
+{
+  "title": "Requip: Axe Cleave",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.5
+  },
+  "fx": {
+    "preset": "arcaneguilds:wind_edge",
+    "seal": "sword_magic"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:heavens_wheel_blade"
+}

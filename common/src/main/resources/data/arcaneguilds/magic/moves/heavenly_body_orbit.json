@@ -1,0 +1,35 @@
+{
+  "title": "Heavenly Body: Orbit",
+  "school": "arcaneguilds:heavenly_body",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 18,
+  "radius": 2.6,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "aimed_ground": true,
+    "area_radius": 2.6,
+    "vertical_push": 0.8,
+    "fx_height": 6.0,
+    "duration_ticks": 18
+  },
+  "fx": {
+    "preset": "arcaneguilds:the_prayers_fountain",
+    "seal": "heavenly_body"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Jellal Fernandes",
+    "canon": false
+  }
+}

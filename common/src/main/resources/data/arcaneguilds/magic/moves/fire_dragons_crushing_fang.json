@@ -1,0 +1,33 @@
+{
+  "title": "Fire Dragon's Crushing Fang",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 7,
+  "cooldown_ticks": 24,
+  "damage": 12,
+  "range": 12,
+  "radius": 2,
+  "max_targets": 3,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 1.15,
+    "pierce": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:fire_dragons_wing_attack",
+    "seal": "fire",
+    "tint": "#FF7544"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:fire_dragon_slayer",
+  "element": "fire",
+  "source": {
+    "character": "Natsu Dragneel",
+    "canon": true
+  }
+}

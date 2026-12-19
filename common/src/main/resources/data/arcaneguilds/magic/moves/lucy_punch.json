@@ -1,0 +1,34 @@
+{
+  "title": "Lucy Punch",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 16,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "lane_cut",
+    "width": 0.7,
+    "duration_ticks": 12
+  },
+  "fx": {
+    "preset": "arcaneguilds:heavens_wheel_pentagram_sword",
+    "seal": "celestial_spirit"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lucy Heartfilia",
+    "canon": true
+  },
+  "requires_item": "arcaneguilds:celestial_key_leo"
+}

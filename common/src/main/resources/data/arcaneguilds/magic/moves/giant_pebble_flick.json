@@ -1,0 +1,35 @@
+{
+  "title": "Giant: Pebble Flick",
+  "school": "arcaneguilds:titan",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 10,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.2,
+    "knockback": 0.6,
+    "duration_ticks": 10
+  },
+  "fx": {
+    "preset": "arcaneguilds:moon_flash",
+    "seal": "titan"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "inventory_focus": true,
+  "source": {
+    "character": "Makarov Dreyar",
+    "canon": false
+  }
+}

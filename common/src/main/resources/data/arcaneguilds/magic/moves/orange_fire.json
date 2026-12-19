@@ -1,0 +1,37 @@
+{
+  "title": "Orange Fire",
+  "school": "arcaneguilds:fire",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 4,
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "count": 5,
+    "spread_rad": 0.105,
+    "width": 0.23,
+    "duration_ticks": 11,
+    "max_hits_per_target": 3,
+    "reset_immunity": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:purple_rain",
+    "seal": "fire",
+    "tint": "#FF7A1E"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "Macao Conbolt",
+    "canon": true
+  }
+}

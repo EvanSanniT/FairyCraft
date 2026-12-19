@@ -14,6 +14,9 @@ import java.util.List;
  * entry teaches (souls, Requip armour, keys, weapons), which their items gate instead. With the 2 starters, rank D
  * holds 3 moves, then C, B, A and S add 5 each, Prestige I to IV add 1 each, and Prestige V adds the last 2
  * (the Legendary moves): 29, plus the school's two movement spells outside the slots.
+ *
+ * <p>Step 4.6: a move may pin itself to a prestige rung with {@code "ladder_prestige": 1..5} in its behavior (Iced
+ * Shell sits on Prestige V wherever it is listed). Pinned moves don't take a counted rung; they come last.
  */
 public final class PoolLadder {
     private PoolLadder() {}
@@ -57,14 +60,37 @@ public final class PoolLadder {
             if (e.form() != null) taught.add(e.form());
             if (e.fullForm() != null) taught.add(e.fullForm());
         }
-        for (String id : def.poolMoves()) if (!taught.contains(id)) out.add(id);
+        var pinned = new ArrayList<String>();
+        for (String id : def.poolMoves()) {
+            if (taught.contains(id)) continue;
+            if (pinnedPrestige(id) > 0) pinned.add(id);
+            else out.add(id);
+        }
+        pinned.sort(java.util.Comparator.comparingInt(PoolLadder::pinnedPrestige));
+        out.addAll(pinned);
         return out;
+    }
+
+    /** The prestige rung a move pins itself to ({@code behavior.ladder_prestige}), or 0 when it takes a counted rung. */
+    public static int pinnedPrestige(String moveId) {
+        var m = MagicKits.def(moveId);
+        return m == null ? 0 : Math.clamp(m.behavior().integer("ladder_prestige", 0), 0, 5);
+    }
+
+    /** The rung for the move at {@code index} of {@link #laddered}: pinned moves keep their own prestige rung. */
+    private static Step stepAt(List<String> list, int index) {
+        int pin = pinnedPrestige(list.get(index));
+        if (pin > 0) return new Step(MageRank.S, pin);
+        int counted = 0;
+        for (int i = 0; i < index; i++) if (pinnedPrestige(list.get(i)) == 0) counted++;
+        return step(counted);
     }
 
     /** The rung for {@code moveId} in {@code def}, or null when the ladder doesn't gate it. */
     public static Step stepFor(SchoolDef def, String moveId) {
-        int i = laddered(def).indexOf(moveId);
-        return i < 0 ? null : step(i);
+        var list = laddered(def);
+        int i = list.indexOf(moveId);
+        return i < 0 ? null : stepAt(list, i);
     }
 
     /** Why a mage can't learn {@code moveId} yet, or null when the ladder allows it. */
@@ -80,7 +106,7 @@ public final class PoolLadder {
         if (def == null || d == null) return out;
         var list = laddered(def);
         for (int i = 0; i < list.size(); i++)
-            if (step(i).reached(d.level(), d.prestige()) && !d.loadout().learned().contains(list.get(i))) out.add(list.get(i));
+            if (stepAt(list, i).reached(d.level(), d.prestige()) && !d.loadout().learned().contains(list.get(i))) out.add(list.get(i));
         return out;
     }
 }

@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:talus",
-    "arcaneguilds:rock_avalanche"
+    "arcaneguilds:rock_avalanche",
+    "arcaneguilds:rumbling_mt_fuji",
+    "arcaneguilds:rock_mountain",
+    "arcaneguilds:supreme_king_rock_crush",
+    "arcaneguilds:iron_rock_wall_continuous_formation",
+    "arcaneguilds:iron_rock_powder_explosion",
+    "arcaneguilds:iron_rock_fist",
+    "arcaneguilds:quicksand_grip",
+    "arcaneguilds:boulder_throw"
   ],
   "grows": {
     "arcaneguilds:talus": "arcaneguilds:iron_rock_spikes",

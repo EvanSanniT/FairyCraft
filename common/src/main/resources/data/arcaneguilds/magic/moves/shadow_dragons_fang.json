@@ -1,0 +1,34 @@
+{
+  "title": "Shadow Dragon's Fang",
+  "school": "arcaneguilds:shadow_dragon_slayer",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 31,
+  "damage": 14,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 1.35,
+    "width": 0.65
+  },
+  "fx": {
+    "preset": "arcaneguilds:god_slayer_ball",
+    "seal": "script_magic",
+    "tint": "#8054B3",
+    "ring_tint": "#9A6FD1"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Rogue Cheney",
+    "canon": false
+  }
+}

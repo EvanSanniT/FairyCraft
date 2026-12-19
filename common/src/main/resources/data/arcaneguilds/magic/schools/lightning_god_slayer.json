@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:black_lightning_ball",
-    "arcaneguilds:lightning_gods_armour"
+    "arcaneguilds:lightning_gods_armour",
+    "arcaneguilds:lightning_gods_charged_particle_cannon",
+    "arcaneguilds:lightning_gods_black_spear",
+    "arcaneguilds:lightning_gods_storm_cage",
+    "arcaneguilds:lightning_gods_thunder_rain",
+    "arcaneguilds:lightning_gods_dark_arc",
+    "arcaneguilds:lightning_gods_static_ward",
+    "arcaneguilds:lightning_gods_judgment",
+    "arcaneguilds:lightning_gods_black_dive"
   ],
   "stat_weights": {
     "strength": 0.25,

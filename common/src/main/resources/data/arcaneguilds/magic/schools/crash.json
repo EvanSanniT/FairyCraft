@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:crash_fist",
-    "arcaneguilds:shatter_line"
+    "arcaneguilds:shatter_line",
+    "arcaneguilds:crash_splinter",
+    "arcaneguilds:crash_breaker",
+    "arcaneguilds:crash_shockwall",
+    "arcaneguilds:crash_rupture",
+    "arcaneguilds:crash_quake_step",
+    "arcaneguilds:crash_shatter_shot",
+    "arcaneguilds:crash_collapse",
+    "arcaneguilds:crash_fracture_field"
   ],
   "stat_weights": {
     "strength": 0.05,

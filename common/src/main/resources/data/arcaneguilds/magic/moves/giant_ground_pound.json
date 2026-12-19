@@ -1,0 +1,35 @@
+{
+  "title": "Giant: Ground Pound",
+  "school": "arcaneguilds:titan",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 10,
+  "cooldown_ticks": 24,
+  "damage": 12,
+  "range": 18,
+  "radius": 0,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "count": 5,
+    "spread_rad": 0.22,
+    "speed": 2.0,
+    "width": 0.35,
+    "duration_ticks": 12
+  },
+  "fx": {
+    "preset": "arcaneguilds:heavens_wheel_circle_sword",
+    "seal": "titan"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "character": "Makarov Dreyar",
+    "canon": false
+  }
+}

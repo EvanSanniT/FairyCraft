@@ -1,0 +1,34 @@
+{
+  "title": "Water Cyclone",
+  "school": "arcaneguilds:water",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 16,
+  "radius": 2.8,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "aimed_ground": true,
+    "area_radius": 2.8,
+    "fx_height": 5.0,
+    "duration_ticks": 16
+  },
+  "fx": {
+    "preset": "arcaneguilds:water_nebula",
+    "seal": "water"
+  },
+  "element": "water",
+  "damage_type": "magic",
+  "source": {
+    "character": "Juvia Lockser",
+    "canon": true
+  }
+}

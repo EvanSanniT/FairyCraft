@@ -1,0 +1,35 @@
+{
+  "title": "Rock Mountain",
+  "school": "arcaneguilds:earth",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 0,
+  "radius": 3.0,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 3.0,
+    "knockback": 0.6,
+    "vertical_push": 0.35,
+    "duration_ticks": 16
+  },
+  "fx": {
+    "preset": "arcaneguilds:beast_arm_bear",
+    "seal": "earth"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "character": "Jura Neekis",
+    "canon": true
+  }
+}

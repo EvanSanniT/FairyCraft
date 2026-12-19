@@ -1,0 +1,35 @@
+{
+  "title": "Three-Layered Magic Circle: Mist Lance",
+  "school": "arcaneguilds:edolas_staves",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 10,
+  "range": 28,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.4,
+    "width": 0.35,
+    "slow_ticks": 50,
+    "slow_amp": 3
+  },
+  "fx": {
+    "preset": "arcaneguilds:paralyze_bullet",
+    "seal": "edolas_staves"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "character": "Mystogan",
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:edolas_staff_bundle"
+}

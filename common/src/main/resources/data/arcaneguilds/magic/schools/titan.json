@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:giant_palm",
-    "arcaneguilds:giant_grip"
+    "arcaneguilds:giant_grip",
+    "arcaneguilds:giant_knuckle_rain",
+    "arcaneguilds:giant_shoulder_charge",
+    "arcaneguilds:giant_hammer_fist",
+    "arcaneguilds:giant_clap",
+    "arcaneguilds:giant_body_wall",
+    "arcaneguilds:giant_pebble_flick",
+    "arcaneguilds:giant_ground_pound",
+    "arcaneguilds:giant_shadow"
   ],
   "grows": {
     "arcaneguilds:giant_palm": "arcaneguilds:giant_fist",

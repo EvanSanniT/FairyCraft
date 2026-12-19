@@ -1,0 +1,35 @@
+{
+  "title": "\"Rise\" Kata",
+  "school": "arcaneguilds:gravity_sword",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 11,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.45,
+    "slow_ticks": 60,
+    "slow_amp": 1
+  },
+  "fx": {
+    "preset": "arcaneguilds:blue_fire",
+    "seal": "gravity_sword"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Kagura Mikazuchi",
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:archenemy_sword"
+}

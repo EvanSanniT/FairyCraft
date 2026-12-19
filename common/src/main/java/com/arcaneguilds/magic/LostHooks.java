@@ -40,6 +40,7 @@ public final class LostHooks {
         EntityAttributeRegistry.register(ModRegistry.ZODIAC_HOST, com.arcaneguilds.world.spirit.ZodiacHost::attributes);
         EntityAttributeRegistry.register(ModRegistry.GATE_DEMON, com.arcaneguilds.world.tartaros.GateDemon::attributes);
         TickEvent.SERVER_POST.register(TeacherSpawns::tick);
+        TickEvent.SERVER_POST.register(IcedShell::tick);
         TickEvent.PLAYER_POST.register(p -> {
             if (p instanceof ServerPlayer sp && sp.tickCount % 20 == 0) LostSources.tickPlayer(sp);
         });
@@ -49,6 +50,7 @@ public final class LostHooks {
         });
         EntityEvent.LIVING_HURT.register((entity, source, amount) -> {
             if (LostTeacher.arenaBlocks(entity, source)) return EventResult.interruptFalse();
+            if (IcedShell.blocks(entity, source)) return EventResult.interruptFalse();
             if (entity instanceof ServerPlayer p && amount > 0) Casting.observeDamage(p);
             return EventResult.pass();
         });
