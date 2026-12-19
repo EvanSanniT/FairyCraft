@@ -8,7 +8,10 @@ package com.arcaneguilds.world.tartaros;
 public final class TartarosRules {
     private TartarosRules() {}
 
-    /** The mage level needed to go in without staff help. */
+    /**
+     * The mage level needed to go in without staff help. Any prestige also counts (levels restart at each prestige).
+     * Phase 4 step 4.15 puts the Cube behind the Tartaros story chapter (Prestige V, a party of 4) and retunes it.
+     */
     public static final int MIN_LEVEL = 40;
     /** Below this height a falling player is caught by the Cube's chains. */
     public static final int RESCUE_Y = 40;
@@ -21,16 +24,23 @@ public final class TartarosRules {
             NOT_THERE = "You are not in Tartaros.";
 
     public static String tooWeak(int level) {
-        return "The Cube would swallow you whole. Reach mage level " + MIN_LEVEL + " first (you are level " + level + ").";
+        return "The Cube would swallow you whole. Reach mage level " + MIN_LEVEL + " first (you are level " + level
+                + "). Bring a party: Tartaros is built for one.";
     }
 
     /** Why a player can't go in, or null if they may. Staff pass every check but "already there". */
     public static String entryRefusal(boolean staff, boolean hasMagic, int level, boolean open, boolean inside) {
+        return entryRefusal(staff, hasMagic, level, 0, open, inside);
+    }
+
+    /** As above; a mage who has prestiged at least once may go in at any level (levels restart at each prestige). */
+    public static String entryRefusal(boolean staff, boolean hasMagic, int level, int prestige, boolean open,
+            boolean inside) {
         if (inside) return ALREADY_THERE;
         if (staff) return null;
         if (!open) return CLOSED;
         if (!hasMagic) return NO_MAGIC;
-        if (level < MIN_LEVEL) return tooWeak(level);
+        if (prestige <= 0 && level < MIN_LEVEL) return tooWeak(level);
         return null;
     }
 

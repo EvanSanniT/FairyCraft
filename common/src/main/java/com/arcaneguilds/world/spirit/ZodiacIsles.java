@@ -409,6 +409,9 @@ public final class ZodiacIsles {
             title(p, "Star Mark of " + ZodiacRules.sign(k), marks.size() + " of 12 · " + ZodiacRules.time(took),
                     ZodiacRules.COLOURS[k]);
             p.sendSystemMessage(say(k, "Well done. This sign's mark is yours. " + ZodiacRules.marksLine(marks)));
+            com.arcaneguilds.core.launch.Firsts.claim(p, "star_mark", "mage to earn a Star Mark");
+            if (marks.size() == 12)
+                com.arcaneguilds.core.launch.Firsts.claim(p, "star_marks_all", "mage to carry all twelve Star Marks");
             if (marks.size() == 12)
                 p.sendSystemMessage(Component.literal("You carry all twelve star marks.").withStyle(s -> s.withColor(0xFFE38A)));
         } else {
