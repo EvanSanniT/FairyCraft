@@ -62,9 +62,10 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/tartaros` | Tartaros's status. |
 | `/tartaros enter` | Enters the shared Cube (mage level 40, or any prestige). |
 | `/tartaros leave` | Goes back to where you came from. |
-| `/tartaros run` | Claims a private copy of the Cube for your party; players within 8 blocks get an invitation. |
+| `/tartaros run` | Claims a private copy of the Cube for your party; players within 8 blocks get an invitation. The party climbs floor by floor: each floor's bosses rise by themselves, and the party is teleported to the next floor when the floor is cleared. |
 | `/tartaros run invite <player>` | Invites someone else to your run. |
-| `/tartaros run join` | Goes back into your run (after dying, say). |
+| `/tartaros run join` | Goes back into your run (after dying, say), at the fight your party is on. |
+| `/tartaros run status` | Shows which floor and boss your party's climb is on. |
 | `/tartaros run join <leader>` | Accepts an invitation. |
 | `/tartaros seals` | Your gate seals. |
 

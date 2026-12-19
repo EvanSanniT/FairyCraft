@@ -85,6 +85,7 @@ public final class Tartaros {
         }
         BarrierClouds.pulse(level);
         CubeRuns.tick(server, level);
+        CubeClimb.tick(server, level);
     }
 
     /** Step T1.4: nothing breaks the Cube's blocks, not even a blast. Entities still feel it. */

@@ -15,7 +15,11 @@ The floors, bottom to top (inside the 57-block cube):
 
 A spiral stair tower on the east face links every floor and the roof.
 
-Walking level on the arrival ledge is y 101 (Tartaros.ARRIVAL). Templates hold no air: the Cube floats in the dark.
+Outside, the Cube sits in a giant block of still water behind a glass skin, crusted with purple-black rock, on the
+back of a beast: a great toothed maw with tusks under the gate, black legs hanging into the dark, smoke from its mouth.
+
+Walking level on the arrival ledge is y 101 (Tartaros.ARRIVAL). Templates hold no air (the Cube floats in the dark),
+except where the layout-3 Cube had blocks that this one doesn't, so that re-placing it over an old world erases them.
 
 Run from the repository root:
     python3 tools/art/tartaros/make_tartaros.py
@@ -29,10 +33,26 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "spirit"))
 from make_spirit import Build, noise, DATA, WALK_Y  # noqa: E402
 
+
+def smooth(x, z, scale, seed):
+    """Smooth 0..1 value noise: the hash noise read on a coarse grid and blended between its points."""
+    fx, fz = x / scale, z / scale
+    ix, iz = math.floor(fx), math.floor(fz)
+    tx, tz = fx - ix, fz - iz
+    tx, tz = tx * tx * (3 - 2 * tx), tz * tz * (3 - 2 * tz)
+    a = noise(ix, iz, seed) * (1 - tx) + noise(ix + 1, iz, seed) * tx
+    b = noise(ix, iz + 1, seed) * (1 - tx) + noise(ix + 1, iz + 1, seed) * tx
+    return a * (1 - tz) + b * tz
+
 N = 57                          # the cube's edge (7 panels of 8, plus 1)
-M = 13                          # margin round it in the template (tower, spikes, chains)
+M = 13                          # margin round it (tower, spikes); every position below is in this frame
+SIDE = 5                        # extra template room on each side, and BELOW extra room under it, for the
+BELOW = 12                      # water, the beast's legs and the shards. The frame stays put so the noise that
+                                # textures the inside (and the cloud spots) reads exactly as in layout 3
 APPROACH = 48                   # bridge-head, bridge and ledge south of the cube
-F = 40                          # template y of the cube's bottom face
+F = 40                          # y of the cube's bottom face (the beast and its legs hang below, into BELOW)
+JACKET = 5                      # the block of still water round the Cube's sides, glass skin included
+OLD_BUILD = "5d6e9b5"           # the last commit with the layout-3 Cube: its leftovers are erased in the world
 LEVELS = [0, 9, 18, 30, 40, 56] # floor slabs, relative to the bottom face; the last is the roof
 FLOOR_NAMES = ["The Gate Hall", "The Rebirth Hall", "The Nine Gates", "The Shade's Room", "Throne of the Book",
                "The Crown"]
@@ -60,7 +80,7 @@ class Cube:
         self.SX = N + 2 * M
         self.SZ = N + 2 * M + APPROACH
         self.SY = F + N + 26
-        self.b = Build(self.SX, self.SY, self.SZ)
+        self.b = Build(self.SX + 2 * SIDE, self.SY + BELOW, self.SZ + 2 * SIDE)
         self.x0 = self.z0 = M
         self.y0 = F
         self.x1, self.z1, self.y1 = self.x0 + N - 1, self.z0 + N - 1, self.y0 + N - 1
@@ -71,13 +91,13 @@ class Cube:
 
     # ---------------------------------------------------------------- small helpers
     def put(self, x, y, z, name, **p):
-        self.b.put(x, y, z, name, **p)
+        self.b.put(x + SIDE, y + BELOW, z + SIDE, name, **p)
 
     def get(self, x, y, z):
-        return self.b.get(x, y, z)
+        return self.b.get(x + SIDE, y + BELOW, z + SIDE)
 
     def clear(self, x, y, z):
-        self.b.clear(x, y, z)
+        self.b.clear(x + SIDE, y + BELOW, z + SIDE)
 
     def stairs(self, x, y, z, name, facing, half="bottom"):
         self.put(x, y, z, name + "_stairs", facing=facing, half=half, shape="straight", waterlogged=False)
@@ -259,40 +279,174 @@ class Cube:
             return "polished_blackstone" if noise(x, z, 55) > .2 else "blackstone"
         return "polished_blackstone_bricks" if (x + z) % 2 else "polished_blackstone"
 
-    # ---------------------------------------------------------------- the root of rock under the cube
-    def root(self):
+    # ---------------------------------------------------------------- the beast the Cube rides on
+    def skin(self, x, y, z):
+        """Black hide with purple veins and blotches."""
+        v = abs(smooth(x + y * .6, z - y * .4, 7, 61) - .5)
+        if v < .035:
+            return "crying_obsidian"
+        n = smooth(x - y * .3, z + y * .5, 5, 62)
+        if n > .74:
+            return "purple_terracotta"
+        if n < .22:
+            return "obsidian"
+        return "blackstone" if noise(x, y * 31 + z, 63) > .25 else "polished_blackstone"
+
+    def body_depth(self, x, z):
+        """How far the beast's back reaches below the Cube's bottom face at (x, z), or 0 off its back."""
+        half = N / 2 + JACKET
+        dx, dz = abs(x - self.c) / half, abs(z - self.c) / half
+        r = (dx ** 4 + dz ** 4) ** .25 * .6 + math.hypot(dx, dz) * .4
+        edge = 1.04 + .1 * (smooth(x, z, 5, 64) - .5)
+        if r > edge:
+            return 0
+        return 3 + int(24 * (1 - min(r / edge, 1) ** 2) ** .7 * (.8 + .4 * smooth(x, z, 6, 65)))
+
+    MAW = 22                                             # half the width of the mouth
+
+    def maw_shape(self, dx):
+        """Mouth heights at dx from the centre: top lip row, bottom lip row, chin row, and the two jaw fronts."""
+        y0, z1 = self.y0, self.z1
+        u = min(abs(dx) / self.MAW, 1.0)
+        corner = y0 - 10
+        top = corner + int(round(5 * (1 - u * u)))
+        bot = corner - int(round(11 * (1 - u * u) ** .8))
+        chin = bot - 5 - int(round(3 * (1 - u * u)))
+        return top, bot, chin, z1 + 10 - int(round(3 * u ** 4)), z1 + 12 - int(round(4 * u ** 4))
+
+    def beast(self):
         x0, x1, z0, z1, y0, c = self.x0, self.x1, self.z0, self.z1, self.y0, self.c
-        half = N / 2
-        for x in range(x0 - 2, x1 + 3):
-            for z in range(z0 - 2, z1 + 3):
-                r = max(abs(x - c), abs(z - c)) / half * .7 + math.hypot(x - c, z - c) / half * .3
-                edge = 1.05 + .12 * (noise(x // 3, z // 3, 61) - .5)
-                if r > edge:
-                    continue
-                d = int(round((1 - min(r / edge, 1)) ** 1.25 * 36 * (.55 + .7 * noise(x // 2, z // 2, 62)))) + 1
-                for i in range(1, d + 1):
-                    t = i / d
-                    n3 = noise(x + i * 7, z - i * 3, 63)
-                    if n3 > .94:
-                        mat = "magma_block"
-                    elif n3 < .05:
-                        mat = "crying_obsidian"
-                    elif t < .25:
-                        mat = "blackstone" if noise(x, z + i, 64) > .3 else "polished_blackstone"
-                    elif t < .7:
-                        mat = "basalt"
+        T = JACKET
+        self.depth = {}
+        for x in range(x0 - T, x1 + T + 1):              # its back, under the Cube and the water
+            for z in range(z0 - T, z1 + T + 1):
+                d = self.body_depth(x, z)
+                if d:
+                    self.depth[(x, z)] = d
+                    for i in range(1, d + 1):
+                        self.put(x, y0 - i, z, self.skin(x, y0 - i, z))
+        # the head under the gate: upper jaw, a gaping mouth, an underbite jaw
+        W = self.MAW
+        for dx in range(-W - 5, W + 6):
+            x = c + dx
+            top, bot, chin, zu, zl = self.maw_shape(dx)
+            fade = max(0, abs(dx) - W)                   # the head rounds off past the corners of the mouth
+            for y in range(chin + fade, y0):
+                front = zu if y >= top else zl - max(0, chin + 2 - y) if y <= bot else zu
+                front -= fade
+                for z in range(z1 - 8, front + 1):
+                    if bot < y < top and z >= z1 + 2:
+                        continue                         # the mouth
+                    inside = bot - 1 <= y <= top + 1 and z >= z1 + 1 and abs(dx) < W
+                    if z <= z1 + 1 and bot < y < top:    # the throat at the back of the mouth
+                        m = "shroomlight" if abs(dx) < 3 and abs(y - (top + bot) // 2) < 2 else \
+                            "magma_block" if noise(x, y, 66) > .45 else "nether_wart_block"
+                    elif inside:
+                        m = "nether_wart_block" if noise(x, y * 7 + z, 67) > .3 else "red_nether_bricks"
                     else:
-                        mat = "smooth_basalt" if noise(x, i, 65) > .5 else "tuff"
-                    self.put(x, y0 - i, z, mat, **axis_props(mat))
-                if d > 6 and noise(x, z, 66) > .86:
-                    self.drip(x, y0 - d - 1, z, thickness="frustum")
-                    self.drip(x, y0 - d - 2, z)
-        for (sx, sz, h) in ((c - 9, c + 6, 16), (c + 7, c - 5, 20), (c + 2, c + 11, 12), (c - 12, c - 10, 13),
-                            (c + 13, c + 9, 11)):
-            top = y0 - 1
-            while self.get(sx, top - 1, sz) is not None:
-                top -= 1
-            self.spike(sx, top, sz, h, 2.6, down=True, mats=("basalt", "blackstone", "magma_block"))
+                        m = self.skin(x, y, z)
+                    self.put(x, y, z, m)
+            if abs(dx) < 8 and bot < top - 2:            # a tongue
+                for z in range(z1 + 2, z1 + 9 - abs(dx) // 2):
+                    self.put(x, bot + 1, z, "crimson_hyphae" if noise(x, z, 68) > .5 else "nether_wart_block",
+                             axis="y")
+        # teeth: a front row up top, an underbite row below, a short second row behind each
+        for dx in range(-W + 2, W - 1):
+            x = c + dx
+            top, bot, chin, zu, zl = self.maw_shape(dx)
+            room = top - bot - 1
+            fang = 1.0 if abs(abs(dx) - 12) <= 1 else .65
+            if dx % 3 == 0 and room > 2:
+                n = max(1, int(room * .45 * fang + noise(x, 1, 69)))
+                self.tooth(x, top - 1, zu, n, -1)
+                self.tooth(x, top - 1, zu - 3, max(1, n - 2), -1)
+            if dx % 3 == 1:
+                n = 2 + int(noise(x, 2, 69) * 2) + (3 if fang == 1.0 else 0)
+                self.tooth(x, bot + 1, zl - 1, n, 1)
+                if room > 2:
+                    self.tooth(x, bot + 1, zu - 2, max(1, min(n - 2, room // 2)), 1)
+        for side in (-1, 1):                             # two great tusks curling up out of the corners
+            top, bot, chin, zu, zl = self.maw_shape(side * (W - 3))
+            self.tusk(c + side * (W - 3), bot + 1, zl - 1, side)
+        for dx in (-15, -9, 9, 15):                      # smoke: signal fires on the lower lip
+            top, bot, chin, zu, zl = self.maw_shape(dx)
+            z = zu + 1
+            if z < zl:
+                self.put(c + dx, bot, z, "hay_block", axis="y")
+                self.put(c + dx, bot + 1, z, "campfire", lit=True, facing="south", signal_fire=True,
+                         waterlogged=False)
+        # legs: black tentacles hanging into the dark, curling at the tips; none under the jaw
+        legs = []
+        for k in range(11):
+            a = 2 * math.pi * k / 11 + .3
+            if 40 < math.degrees(a) % 360 < 140:         # +z is south: the jaw
+                continue
+            legs.append((a, .62))
+        legs += [(1.1, .2), (3.9, .25), (5.6, .15)]
+        half = N / 2 + JACKET
+        for i, (a, rr) in enumerate(legs):
+            bx = int(round(c + math.cos(a) * rr * half))
+            bz = int(round(c + math.sin(a) * rr * half))
+            d = self.depth.get((bx, bz), 3)
+            self.leg(bx, y0 - d + 1, bz, a, i)
+
+    def tooth(self, x, y, z, n, s):
+        """A pale tooth n long from (x, y, z), downward (s = -1) or upward (s = 1), tapering to a slab."""
+        for k in range(n):
+            if k == n - 1 and n > 1:
+                self.slab(x, y + s * k, z, "quartz", "top" if s < 0 else "bottom")
+            else:
+                self.put(x, y + s * k, z, "calcite" if k % 3 != 2 else "bone_block", **({"axis": "y"} if k % 3 == 2 else {}))
+        if n >= 4:                                       # big ones are two wide at the root
+            self.put(x + 1, y, z, "calcite")
+            self.put(x + 1, y + s, z, "calcite")
+
+    def tusk(self, x, y, z, side):
+        steps = 60
+        for k in range(steps + 1):
+            t = k / steps
+            px = x + side * (5 * t + 4 * t * t)
+            py = y + 15 * t ** 1.2
+            pz = z + 7 * math.sin(t * math.pi * .85)
+            r = 2.3 * (1 - t) ** .8 + .45
+            m = "bone_block" if t < .45 else "calcite" if t < .85 else "quartz_block"
+            ri = int(math.ceil(r))
+            for dx in range(-ri, ri + 1):
+                for dy in range(-ri, ri + 1):
+                    for dz in range(-ri, ri + 1):
+                        if dx * dx + dy * dy + dz * dz <= r * r + .2:
+                            self.put(int(round(px + dx)), int(round(py + dy)), int(round(pz + dz)), m,
+                                     **axis_props(m))
+
+    def leg(self, x, y, z, a, seed):
+        """A tentacle from the beast's belly: down and out, swaying, its tip curled; purple suckers inside."""
+        ox, oz = math.cos(a), math.sin(a)
+        px, pz = -oz, ox
+        length = y + BELOW - 3
+        reach = 9 + noise(seed, 1, 70) * 6
+        sway = 2 + noise(seed, 2, 70) * 2.5
+        phase = noise(seed, 3, 70) * 6.28
+        steps = length * 3
+        for k in range(steps + 1):
+            t = k / steps
+            h = reach * t ** .8 + (5 * ((t - .8) / .2) if t > .8 else 0)
+            w = sway * math.sin(t * 6.28 * 1.2 + phase)
+            cy = y - length * t + (7 * ((t - .8) / .2) ** 2 if t > .8 else 0)
+            cx, cz = x + ox * h + px * w, z + oz * h + pz * w
+            r = 2.8 * (1 - t) ** .7 + .5
+            ri = int(math.ceil(r))
+            for dx in range(-ri, ri + 1):
+                for dz in range(-ri, ri + 1):
+                    if math.hypot(dx, dz) > r + .3:
+                        continue
+                    inward = -(dx * ox + dz * oz) > r * .55
+                    if t > .9:
+                        m = "crying_obsidian"
+                    elif inward and k % 5 < 2:
+                        m = "purple_terracotta" if k % 10 < 5 else "crying_obsidian"
+                    else:
+                        m = "obsidian" if t > .5 or noise(dx, k, 71 + seed) > .6 else "blackstone"
+                    self.put(int(round(cx + dx)), int(round(cy)), int(round(cz + dz)), m)
 
     # ---------------------------------------------------------------- horns, chains into the void, debris
     def chains_and_horns(self):
@@ -304,33 +458,169 @@ class Cube:
                 if x == x1 and abs(z - self.tz) < 6:
                     continue
                 self.spike(x, y1 + 2, z, 7 + int(noise(x, z, 70) * 5), 1.3, lean=(dx * 2, dz * 2))
-        for (x, z, length) in ((x0 - 1, z0 - 1, 30), (x1 + 1, z0 - 1, 24), (x0 - 1, z1 + 1, 22), (x1 + 1, z1 + 1, 34),
-                               (c, z0 - 1, 18), (x0 - 1, c, 26), (c - 8, z1 + 1, 15)):
-            top = y0 - 1
-            for y in range(top - length, top + 1):
-                self.chain(x, y, z)
-            yb = top - length - 1                        # a broken shackle at the end
-            self.put(x, yb, z, "polished_blackstone_bricks")
-            for dx, dz in HORIZ.values():
-                self.put(x + dx, yb, z + dz, "polished_blackstone_wall")
-            self.chain(x, yb - 1, z)
-        for k in range(16):                              # broken rock adrift round the Cube
-            px = int(noise(k, 1, 80) * (self.SX - 6)) + 3
-            pz = int(noise(k, 2, 80) * (self.z1 + M - 6)) + 3
-            py = int(self.y0 - 8 + noise(k, 3, 80) * (N + 8))
-            if self.x0 - 6 < px < self.x1 + 10 and self.z0 - 6 < pz < self.z1 + 6:
+        T = JACKET
+        for k in range(22):                              # shards of purple-black rock adrift round the water
+            px = int(noise(k, 1, 80) * (self.SX + 2 * SIDE - 4)) + 2 - SIDE
+            pz = int(noise(k, 2, 80) * (self.z1 + M + SIDE - 4)) + 2 - SIDE
+            py = int(self.y0 - 10 + noise(k, 3, 80) * (N + 14))
+            if self.x0 - T - 3 < px < self.x1 + T + 3 and self.z0 - T - 3 < pz < self.z1 + T + 3:
                 continue
-            r = 1.2 + noise(k, 4, 80) * 1.8
-            ri = int(math.ceil(r))
-            for dx in range(-ri, ri + 1):
-                for dz in range(-ri, ri + 1):
-                    for dy in range(-ri, 1):
-                        if math.hypot(dx, dz) + abs(dy) * 1.3 <= r + noise(px + dx, pz + dz, 81) * .6:
-                            mat = "blackstone" if dy == 0 else "basalt" if dy > -2 else "magma_block"
-                            self.put(px + dx, py + dy, pz + dz, mat, **axis_props(mat))
-            if noise(k, 5, 80) > .5:
-                for y in range(py - ri - 6, py - ri):
-                    self.chain(px, y, pz)
+            if abs(px - self.tx) < 8 and abs(pz - self.tz) < 8 or abs(px - c) < 14 and pz > self.z1:
+                continue                                 # clear of the tower, the gate and the bridge
+            h = 3 + int(noise(k, 4, 80) * 5)
+            lean = (int((noise(k, 5, 80) - .5) * 6), int((noise(k, 6, 80) - .5) * 6))
+            mats = ("obsidian", "purple_terracotta", "crying_obsidian")
+            self.spike(px, py, pz, h, 1.2 + noise(k, 7, 80), lean=lean, mats=mats)
+            self.spike(px, py - 1, pz, h // 2 + 2, 1.0 + noise(k, 7, 80) * .8, lean=(-lean[0] // 2, -lean[1] // 2),
+                       down=True, mats=mats)
+
+    # ---------------------------------------------------------------- the block of still water round the Cube
+    def jacketed(self, x, y, z):
+        """Is (x, y, z) in the water's box and not kept clear for the gate, the tower or the Cube itself?"""
+        T = JACKET
+        if not (self.x0 - T <= x <= self.x1 + T and self.z0 - T <= z <= self.z1 + T and self.y0 <= y <= self.y1 + 1):
+            return False
+        if self.x0 <= x <= self.x1 and self.z0 <= z <= self.z1:
+            return False
+        if x > self.x1 and abs(z - self.tz) <= 4:        # the stair tower
+            return False
+        if z > self.z1 and abs(x - self.c) <= 10 and y <= self.y0 + 10:   # the gate's terrace, cut into the water
+            return False
+        return True
+
+    def glass(self, x, y, z):
+        if noise(x * 3 + z, y, 72) > .97:
+            return "glass"
+        return "blue_stained_glass" if smooth(x + z, y, 6, 73) > .68 else "light_blue_stained_glass"
+
+    def water(self):
+        """Still water: every water block is boxed in by blocks or more water, so it never flows."""
+        T = JACKET
+        cand = set()
+        for x in range(self.x0 - T, self.x1 + T + 1):
+            for z in range(self.z0 - T, self.z1 + T + 1):
+                for y in range(self.y0, self.y1 + 2):
+                    if self.jacketed(x, y, z) and self.get(x, y, z) is None:
+                        cand.add((x, y, z))
+        wet = set()
+        for (x, y, z) in cand:
+            outer = x in (self.x0 - T, self.x1 + T) or z in (self.z0 - T, self.z1 + T) or y == self.y1 + 1
+            shut = not outer and all(q in cand or self.get(*q) is not None
+                                     for q in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z),
+                                               (x, y, z + 1), (x, y, z - 1)))
+            if shut:
+                wet.add((x, y, z))
+            else:
+                self.put(x, y, z, self.glass(x, y, z))
+        for (x, y, z) in wet:
+            off = max(self.x0 - x, x - self.x1, self.z0 - z, z - self.z1)
+            if off == 3 and (y - self.y0) % 6 == 3 and (x + z) % 6 == 3:
+                self.put(x, y, z, "sea_lantern")         # light hanging in the water
+            else:
+                self.put(x, y, z, "water", level=0)
+        grid = self.b.grid                               # stairs, slabs and chains under water are wet too
+        for (x, y, z) in list(wet):
+            for q in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1), (x, y, z - 1)):
+                q = (q[0] + SIDE, q[1] + BELOW, q[2] + SIDE)  # the grid is in template coordinates
+                g = grid.get(q)
+                qx, qy, qz = q
+                boxed = all((qx + a, qy + b2, qz + c2) in grid for a, b2, c2 in
+                            ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)))
+                if g and boxed and ("waterlogged", "false") in g[1]:
+                    grid[q] = (g[0], tuple(sorted((k, "true" if k == "waterlogged" else v) for k, v in g[1])))
+
+    # ---------------------------------------------------------------- purple-black rock grown over the water
+    def crust_block(self, x, y, z):
+        n = smooth(x - z, y, 4, 75)
+        if n > .82:
+            return "amethyst_block"
+        if n > .72:
+            return "purple_concrete"
+        if n > .6:
+            return "purple_terracotta"
+        if abs(smooth(x + z, y * 2, 5, 76) - .5) < .05:
+            return "crying_obsidian"
+        return "obsidian" if smooth(x + z, y, 3, 77) > .45 else "blackstone"
+
+    def crust(self):
+        T, y0, y1 = JACKET, self.y0, self.y1
+        L = N + 2 * T
+        for face, (ox, oz) in HORIZ.items():
+            for u in range(L):
+                if face in ("north", "south"):
+                    x, z = self.x0 - T + u, self.z0 - T if face == "north" else self.z1 + T
+                else:
+                    x, z = self.x0 - T if face == "west" else self.x1 + T, self.z0 - T + u
+                for y in range(y0, y1 + 2):
+                    v = y - y0
+                    if face == "south" and abs(x - self.c) <= 12 and y <= y0 + 12:
+                        continue
+                    if face == "east" and abs(z - self.tz) <= 6:
+                        continue
+                    edge = max(0.0, 1 - min(u, L - 1 - u) / 9)
+                    m = smooth(u, v, 9, 78 + len(face)) + .35 * smooth(u, v, 4, 79 + len(face)) \
+                        + .6 * (1 - v / N) ** 2 + .3 * edge
+                    if m < .95:
+                        continue
+                    k = 1 + min(2, int((m - .95) * 6))
+                    for i in range(k):
+                        qx, qz = x + ox * i, z + oz * i
+                        if i == 0 or self.get(qx, y, qz) is None:
+                            self.put(qx, y, qz, self.crust_block(qx, y, qz))
+                    if k == 3 and noise(x, y + z, 80) > .8:
+                        qx, qz = x + ox * 3, z + oz * 3
+                        if self.get(qx, y, qz) is None:
+                            self.put(qx, y, qz, "amethyst_cluster", facing=face, waterlogged=False)
+        # rock ridges climbing the four corners from the beast's back, broken into shards at the top
+        for (cx, cz, sx, sz) in ((self.x0 - T, self.z0 - T, -1, -1), (self.x1 + T, self.z0 - T, 1, -1),
+                                 (self.x0 - T, self.z1 + T, -1, 1), (self.x1 + T, self.z1 + T, 1, 1)):
+            h = int(N * (.45 + .35 * noise(cx, cz, 81)))
+            for y in range(y0 - 4, y0 + h):
+                f = (y - y0 + 4) / (h + 4)
+                r = 3.6 * (1 - f) ** .6 + .8 + smooth(cx, y, 3, 82) * 1.2
+                ri = int(math.ceil(r))
+                for dx in range(-ri, ri + 1):
+                    for dz in range(-ri, ri + 1):
+                        if math.hypot(dx, dz) > r:
+                            continue
+                        q = (cx + dx, y, cz + dz)
+                        if max(self.x0 - q[0], q[0] - self.x1, self.z0 - q[2], q[2] - self.z1) < 2:
+                            continue                     # keep off the Cube's own wall and ribs
+                        self.put(*q, self.crust_block(*q))
+            for j in range(3):
+                self.spike(cx + sx * (j % 2), y0 + h - 3 + j * 2, cz + sz * (j // 2), 7 + j * 3, 1.6 - j * .3,
+                           lean=(sx * (3 + j), sz * (4 - j)), mats=("obsidian", "purple_terracotta", "crying_obsidian"))
+
+    # ---------------------------------------------------------------- leftovers of the layout-3 Cube
+    def erase_old(self, origin):
+        """Air wherever the old Cube had a block and this one has none, so re-placing it leaves nothing behind."""
+        import gzip
+        import subprocess
+        import tempfile
+        from build_preview import read_nbt
+        root = Path(__file__).resolve().parents[3]
+        try:
+            raw = subprocess.run(["git", "show", f"{OLD_BUILD}:common/src/main/resources/data/arcaneguilds/structure/"
+                                  "tartaros/cube.nbt"], cwd=root, capture_output=True, check=True).stdout
+            old_layout = json.loads(subprocess.run(["git", "show", f"{OLD_BUILD}:common/src/main/resources/data/"
+                                                    "arcaneguilds/tartaros/layout.json"], cwd=root,
+                                                   capture_output=True, check=True).stdout)
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            print("warning: no layout-3 Cube in git history; nothing erased")
+            return 0
+        with tempfile.NamedTemporaryFile(suffix=".nbt") as f:
+            f.write(raw)
+            f.flush()
+            nbt = read_nbt(f.name)
+        o = old_layout["builds"]["cube"]["origin"]
+        shift = [o[i] - origin[i] for i in range(3)]
+        n = 0
+        for blk in nbt["blocks"]:
+            x, y, z = (blk["pos"][i] + shift[i] for i in range(3))
+            if self.get(x, y, z) is None:
+                self.put(x, y, z, "air")
+                n += 1
+        return n
 
     # ---------------------------------------------------------------- the stair tower
     @staticmethod
@@ -347,7 +637,7 @@ class Cube:
         top = y1 + 8
         for dx in range(-5, 6):                          # clear ribs and spikes where the tower stands
             for dz in range(-5, 6):
-                for y in range(y0 - 30, top + 20):
+                for y in range(y0, top + 20):            # the beast's back below stays: the root fills it
                     if tx + dx > self.x1:
                         self.clear(tx + dx, y, tz + dz)
         for y in range(y0 - 3, top + 1):
@@ -472,8 +762,8 @@ class Cube:
                     self.put(x, y0, z, "chiseled_polished_blackstone" if edge and (x + z) % 3 == 0 else
                              "polished_blackstone_bricks" if edge else
                              ("polished_deepslate" if (x + z) % 2 else "deepslate_tiles"))
-                for i in range(1, 4 + int(noise(x, z, 95) * 4)):
-                    self.put(x, y0 - i, z, "blackstone" if i < 3 else "basalt", **({"axis": "y"} if i >= 3 else {}))
+                for i in range(1, 4):                    # the beast's upper jaw is under it
+                    self.put(x, y0 - i, z, "blackstone" if noise(x, z + i, 95) > .3 else "obsidian")
                 if edge and abs(x - c) > 2 and self.get(x, y0 + 1, z) is None:
                     self.put(x, y0 + 1, z, "polished_blackstone_wall")
         for z in range(zb, zb + 10):
@@ -1271,9 +1561,37 @@ def pick_clouds(cube):
     return picked
 
 
+def open_arena(cube, y):
+    """The clearest 13 x 13 patch of a floor (a gate keeper's chamber is as big), nearest the middle on a tie."""
+    best = None
+    for x in range(cube.x0 + 8, cube.x1 - 7):
+        for z in range(cube.z0 + 8, cube.z1 - 7):
+            if any(cube.get(x + dx, y, z + dz) is None for dx in range(-6, 7) for dz in range(-6, 7)):
+                continue
+            blocked = sum(1 for dx in range(-6, 7) for dz in range(-6, 7) for dy in (1, 2, 3)
+                          if (cube.get(x + dx, y + dy, z + dz) or "carpet").endswith("carpet") is False)
+            key = (blocked, abs(x - cube.c) + abs(z - cube.c), x, z)
+            best = key if best is None or key < best else best
+    assert best is not None and best[0] <= 70, (y, best)
+    return best[2], best[3]
+
+
+def landing(cube, x, y, z):
+    """Where a party is set down for a fight at (x, y, z): five blocks in front of it (south first), on solid floor
+    with two clear blocks to stand in. y is the walking level."""
+    def clear(q):
+        got = cube.get(*q)
+        return got is None or got.endswith("carpet")
+    for dz, dx in ((5, 0), (4, 0), (5, 1), (5, -1), (-5, 0), (-4, 0), (0, 5), (0, -5), (4, 2), (4, -2), (3, 0)):
+        q = (x + dx, y, z + dz)
+        if cube.get(q[0], y - 1, q[2]) not in (None, "air") and clear(q) and clear((q[0], y + 1, q[2])):
+            return q
+    raise AssertionError(("no landing", x, y, z))
+
+
 def main():
     cube = Cube()
-    cube.root()
+    cube.beast()
     cube.shell()
     cube.floor0(cube.levels[0], cube.levels[1] - 1)
     for k, fn in enumerate((cube.floor1, cube.floor2, cube.floor3, cube.floor4), start=1):
@@ -1285,9 +1603,10 @@ def main():
     cube.gate()
     ledge_c = cube.approach()
     cube.tower()
+    cube.water()
+    cube.crust()
 
     c, y0 = cube.c, cube.y0
-    n = cube.b.save(DATA / "structure/tartaros/cube.nbt")
     origin = [-c, WALK_Y - 1 - y0, -ledge_c]
 
     def world(x, y, z):
@@ -1307,14 +1626,27 @@ def main():
         spots[f"keeper_{k}"] = world(x, y, z)
     assert cube.get(c, cube.y1, c) is not None and cube.get(c, cube.y1 + 1, c) is None
     spots["crown"] = world(c, cube.y1 + 1, c)
+    # Floor climb (party runs): an open arena on each hall without chambers, and where the party lands for each fight.
+    # A spot is the demon's home, a block above the floor as on a keeper's dais, so the Curse marks lie on the floor.
+    for k in (0, 1, 3, 4):
+        x, z = open_arena(cube, cube.levels[k])
+        spots[f"arena_{k}"] = world(x, cube.levels[k] + 2, z)
+        spots[f"arena_{k}_entry"] = world(*landing(cube, x, cube.levels[k] + 1, z))
+    for k in range(9):
+        x, y, z = cube.keepers[k]
+        spots[f"keeper_entry_{k}"] = world(*landing(cube, x, y - 1, z))
     for i, (x, y, z) in enumerate(pick_clouds(cube)):
         spots[f"cloud_{i}"] = world(x, y, z)
-    layout = {"version": 3, "floors": FLOOR_NAMES,
+    erased = cube.erase_old(origin)
+    origin = [origin[0] - SIDE, origin[1] - BELOW, origin[2] - SIDE]   # the template's own corner
+    n = cube.b.save(DATA / "structure/tartaros/cube.nbt")
+    print(f"erased {erased} leftovers of the layout-3 Cube")
+    layout = {"version": 4, "floors": FLOOR_NAMES,
               "builds": {"cube": {"template": "arcaneguilds:tartaros/cube", "origin": origin, "spots": spots}}}
     out = DATA / "tartaros/layout.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(layout, indent=2) + "\n")
-    print(f"cube: {n} blocks, size {cube.SX} x {cube.SY} x {cube.SZ}")
+    print(f"cube: {n} blocks, size {cube.SX + 2 * SIDE} x {cube.SY + BELOW} x {cube.SZ + 2 * SIDE}")
 
 
 if __name__ == "__main__":

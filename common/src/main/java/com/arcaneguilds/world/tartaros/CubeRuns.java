@@ -24,7 +24,8 @@ import java.util.UUID;
 /**
  * Step T1.8: Cube runs ({@link CubeRunRules}). {@code /tartaros run} claims a private copy of the Cube for a party:
  * the leader goes in at once and the players near them get a clickable invitation. Each copy has its own gate bosses
- * and Barrier clouds, so several parties can climb at the same time without meeting.
+ * and Barrier clouds, so several parties can climb at the same time without meeting. A run climbs floor by floor
+ * ({@link CubeClimb}): each floor's demons rise by themselves and the party is lifted on when the floor is cleared.
  *
  * <p>Server cost: a copy is placed only the first time it is claimed (and again after a layout update); a check
  * every two seconds while anyone is in Tartaros. Runs are not saved: after a restart a copy is free again once
@@ -42,6 +43,8 @@ public final class CubeRuns {
         final Set<UUID> members = new LinkedHashSet<>();
         final Map<UUID, Long> invited = new HashMap<>();
         long emptySince = -1;
+        /** The floor climb: which fight the party is on. */
+        final CubeClimb.State climb = new CubeClimb.State();
 
         Run(int instance, UUID leader) {
             this.instance = instance;
@@ -163,6 +166,7 @@ public final class CubeRuns {
         r.members.add(p.getUUID());
         r.invited.remove(p.getUUID());
         r.emptySince = -1;
+        CubeClimb.rejoined(p, r);
         String name = p.getGameProfile().getName();
         ServerLevel level = p.serverLevel();
         for (ServerPlayer o : level.players())
@@ -185,6 +189,7 @@ public final class CubeRuns {
         }
         if (!Tartaros.enter(p, r.instance)) return false;
         r.emptySince = -1;
+        CubeClimb.rejoined(p, r);
         return true;
     }
 
@@ -266,6 +271,13 @@ public final class CubeRuns {
                             .withStyle(s -> s.withColor(EMBER)));
                     return 1;
                 })))
+                .then(Commands.literal("status").executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    Run r = runOf(p.getUUID());
+                    p.sendSystemMessage(Component.literal(r == null ? "You aren't on a run. Start one with /tartaros run."
+                            : CubeClimb.status(r)).withStyle(s -> s.withColor(EMBER)));
+                    return r == null ? 0 : 1;
+                }))
                 .then(Commands.literal("join").executes(c -> rejoin(c.getSource().getPlayerOrException()) ? 1 : 0)
                         .then(Commands.argument("leader", EntityArgument.player()).executes(c ->
                         join(c.getSource().getPlayerOrException(), EntityArgument.getPlayer(c, "leader")) ? 1 : 0)))
