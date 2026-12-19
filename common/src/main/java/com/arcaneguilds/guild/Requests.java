@@ -130,6 +130,7 @@ public final class Requests {
         data.addFame(guild, 1);
         MagicData magic = rewardMage(player, job.emeralds(), MANA_REWARD);
         com.arcaneguilds.magic.ArmourFinds.boardJob(player); // step 4.7: jobs sometimes pay in armour
+        com.arcaneguilds.world.edolas.vehicle.EngineeringBench.guildJob(player);
         player.sendSystemMessage(Component.translatable("message.arcaneguilds.board.complete", job.emeralds(),
             guild.name, (int) magic.maxMana()).withStyle(ChatFormatting.GREEN));
         return null;

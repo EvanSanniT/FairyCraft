@@ -65,4 +65,17 @@ class FuelMathTest {
         assertEquals(800, FuelMath.range(EngineTier.SPARK, VehicleFrame.CART.tank), 1e-9);
         assertEquals(600, FuelMath.range(EngineTier.SKY, VehicleFrame.SKY_SKIFF.tank), 1e-9);
     }
+    @Test
+    void anExperiencedMageGoesFurtherAndBoostUsesExtraMana() {
+        float beginner = FuelMath.manaStrength(1, 0);
+        float veteran = FuelMath.manaStrength(100, 5);
+        assertEquals(0, beginner);
+        assertEquals(1, veteran);
+        assertTrue(FuelMath.manaCost(EngineTier.SPARK, 10, veteran, false)
+                < FuelMath.manaCost(EngineTier.SPARK, 10, beginner, false));
+        assertTrue(FuelMath.manaCost(EngineTier.SPARK, 10, veteran, true)
+                > FuelMath.manaCost(EngineTier.SPARK, 10, veteran, false));
+        assertEquals(0, FuelMath.manaCost(EngineTier.SPARK, FuelMath.MAX_TICK_DISTANCE + 1, veteran, false));
+    }
+
 }

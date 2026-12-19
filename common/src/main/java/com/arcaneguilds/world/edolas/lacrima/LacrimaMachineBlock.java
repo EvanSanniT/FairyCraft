@@ -59,7 +59,7 @@ public final class LacrimaMachineBlock extends Block {
             }
             case REFINERY -> {
                 if (held.getItem() instanceof com.arcaneguilds.world.edolas.vehicle.EngineBlueprintItem blueprint)
-                    return assemble(player, blueprint.tier);
+                    return assemble(player, blueprint.tier, EdolasRegistry.REFINED_CORE.get());
                 if (!held.is(EdolasRegistry.LACRIMA_SHARD.get()) || held.getCount() < SHARDS_PER_CORE)
                     return hint(player, "The Refinery needs " + SHARDS_PER_CORE + " Lacrima Shards in hand.");
                 held.consume(SHARDS_PER_CORE, player);
@@ -82,16 +82,20 @@ public final class LacrimaMachineBlock extends Block {
     }
 
     /** E2.4: builds an engine from a held blueprint (kept) plus Refined Cores and Iron Blocks from the inventory. */
-    static boolean assemble(Player player, com.arcaneguilds.world.edolas.vehicle.EngineTier tier) {
+    public static boolean assemble(Player player, com.arcaneguilds.world.edolas.vehicle.EngineTier tier, Item core) {
         var inv = player.getInventory();
-        int cores = inv.countItem(EdolasRegistry.REFINED_CORE.get()), iron = inv.countItem(net.minecraft.world.item.Items.IRON_BLOCK);
-        if (cores < tier.cores || iron < tier.ironBlocks)
-            return hint(player, "A " + tier.title + " Engine needs " + tier.cores + " Refined Lacrima Core"
-                    + (tier.cores == 1 ? "" : "s") + " and " + tier.ironBlocks + " Iron Blocks (you have " + cores + " and " + iron + ").");
-        take(player, EdolasRegistry.REFINED_CORE.get(), tier.cores);
-        take(player, net.minecraft.world.item.Items.IRON_BLOCK, tier.ironBlocks);
-        give(player, com.arcaneguilds.world.edolas.vehicle.VehicleRegistry.engine(tier).get(), 1);
-        player.displayClientMessage(Component.literal(tier.title + " Engine built."), true);
+        var ironBlock = net.minecraft.world.item.Items.IRON_BLOCK;
+        int cores = inv.countItem(core), iron = inv.countItem(ironBlock);
+        var engine = com.arcaneguilds.world.edolas.vehicle.VehicleRegistry.engine(tier).get();
+        if (cores < tier.cores || iron < tier.ironBlocks) {
+            player.displayClientMessage(Component.translatable("engineering.arcaneguilds.engine_materials",
+                    engine.getDescription(), tier.cores, core.getDescription(), tier.ironBlocks), true);
+            return false;
+        }
+        take(player, core, tier.cores);
+        take(player, ironBlock, tier.ironBlocks);
+        give(player, engine, 1);
+        player.displayClientMessage(Component.translatable("engineering.arcaneguilds.assembled", engine.getDescription()), true);
         return true;
     }
 
@@ -106,7 +110,7 @@ public final class LacrimaMachineBlock extends Block {
     }
 
     /** Takes up to {@code n} of an item from anywhere in the inventory; returns how many were taken. */
-    static int take(Player player, Item item, int n) {
+    public static int take(Player player, Item item, int n) {
         int taken = 0;
         var inv = player.getInventory();
         for (int i = 0; i < inv.getContainerSize() && taken < n; i++) {

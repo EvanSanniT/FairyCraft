@@ -15,6 +15,12 @@ public enum VehicleFrame {
             new Vec3(0, 0.4375, 0.0625), new Vec3(0, 0.4375, -0.8125)),
     SKY_SKIFF("sky_skiff", "Sky Skiff", Medium.AIR, EngineTier.SKY, 24, 2.2f, 1.2f, 3f,
             new Vec3(0, 0.5625, 0.0625), new Vec3(0, 0.5625, -0.8125)),
+    MAGIC_MOBILE("magic_mobile", "Magic Mobile", Medium.LAND, EngineTier.SPARK, 12, 1.75f, 1.1f, 4f,
+            new Vec3(0, 0.75, 0.1), new Vec3(0, 0.75, -0.75)),
+    MAGIC_BIKE("magic_bike", "Magic Bike", Medium.LAND, EngineTier.SPARK, 8, 0.85f, 0.95f, 6f,
+            new Vec3(0, 0.8, -0.2)),
+    RIVER_BOAT("river_boat", "River Boat", Medium.WATER, EngineTier.FLAME, 12, 1.6f, 0.8f, 3.5f,
+            new Vec3(0, 0.4375, 0.0625), new Vec3(0, 0.4375, -0.8125)),
     /** E3.5: the Royal transport. Six seats (helm first); seized in the hijack event, never crafted. */
     ROYAL_AIRSHIP("royal_airship", "Royal Transport Airship", Medium.AIR, EngineTier.SKY, 64, 3.5f, 1.6f, 1.6f,
             new Vec3(0, 0.6, 1.6), new Vec3(-0.6, 0.6, 0.31), new Vec3(0.6, 0.6, 0.31),
@@ -41,6 +47,18 @@ public enum VehicleFrame {
         this.height = height;
         this.turnRate = turnRate;
         this.seats = seats;
+    }
+
+    public boolean engineering() {
+        return this == MAGIC_MOBILE || this == MAGIC_BIKE || this == FOUR_WHEEL || this == RIVER_BOAT;
+    }
+
+    public int runningGearCount() {
+        return switch (medium) {
+            case WATER -> 1;
+            case LAND -> this == MAGIC_BIKE ? 2 : 4;
+            case AIR -> 0;
+        };
     }
 
     public boolean accepts(EngineTier tier) {
