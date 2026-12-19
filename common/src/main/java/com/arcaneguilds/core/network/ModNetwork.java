@@ -223,6 +223,12 @@ public final class ModNetwork {
                                             }
                                         }
                                         case "break_free" -> Casting.breakFreePress(p);
+                                        case "vehicle_cannon", "vehicle_boost" -> {
+                                            if (p.getVehicle() instanceof com.arcaneguilds.world.edolas.vehicle.LacrimaVehicle vehicle) {
+                                                if (m.action.equals("vehicle_cannon")) vehicle.fireCannon(p);
+                                                else vehicle.boost(p);
+                                            }
+                                        }
                                         case "start", "start1", "start2", "start3", "start4",
                                                 "release", "release1", "release2", "release3", "release4",
                                                 "cancel", "exit", "item", "travel", "exceed_tap", "weapon_swing", "weapon_art", "weapon_ammo" -> {

@@ -2,6 +2,7 @@ package com.arcaneguilds.world.edolas.vehicle.client;
 
 import com.arcaneguilds.world.edolas.vehicle.LacrimaVehicle;
 import com.arcaneguilds.world.edolas.vehicle.VehicleFrame;
+import com.arcaneguilds.world.edolas.vehicle.VehiclePart;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.geom.ModelPart;
@@ -47,10 +48,14 @@ public class VehicleRenderer extends EntityRenderer<LacrimaVehicle> {
         for (String name : parts) {
             boolean engineOnly = name.startsWith("engine") || name.startsWith("prop");
             if (engineOnly && !engine) continue;
+            if (name.equals("upgrade_armour") && !vehicle.fitted(VehiclePart.ARMOUR)) continue;
+            if (name.equals("upgrade_cannon") && !vehicle.fitted(VehiclePart.CANNON)) continue;
+            if (name.equals("upgrade_boost") && !vehicle.fitted(VehiclePart.BOOST)) continue;
             ModelPart part = root.getChild(name);
             if (name.startsWith("wheel")) part.xRot = -wheel;
             if (name.startsWith("prop")) part.zRot = prop;
-            int lit = running && name.contains("glow") ? LightTexture.FULL_BRIGHT : light;
+            int lit = (running && name.contains("glow")) || (vehicle.boosting() && name.equals("upgrade_boost"))
+                    ? LightTexture.FULL_BRIGHT : light;
             part.render(pose, buffer, lit, OverlayTexture.NO_OVERLAY);
         }
         pose.popPose();
