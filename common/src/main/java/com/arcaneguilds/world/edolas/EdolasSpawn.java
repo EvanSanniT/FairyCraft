@@ -30,8 +30,31 @@ public final class EdolasSpawn {
     /** How far you may drift during the warm-up (looking around is fine, walking is not). */
     public static final double MOVE_TOLERANCE = 0.5;
 
-    /** {@code toEdolas}: a /warp edolas warm-up (E4.5); otherwise a /spawn home. */
-    private record Warmup(Vec3 from, long until, boolean toEdolas) {}
+    /** Where a warm-up goes: home to spawn (/spawn), Edolas (/warp edolas, E4.5) or the Sky Bank (/warp bank). */
+    private enum To { HOME, EDOLAS, BANK }
+
+    private record Warmup(Vec3 from, long until, To to) {
+        /** Whether the player is already where this warm-up goes (it is then dropped). */
+        boolean arrived(ServerPlayer p) {
+            return switch (to) {
+                case EDOLAS -> Edolas.contains(p);
+                case BANK -> com.arcaneguilds.world.bank.SkyBank.at(p);
+                case HOME -> !Edolas.contains(p) && !com.arcaneguilds.world.bank.SkyBank.at(p);
+            };
+        }
+
+        String what() {
+            return to == To.HOME ? "Return" : "Warp";
+        }
+
+        String countdown(long secs) {
+            return switch (to) {
+                case EDOLAS -> "Warping to Edolas in " + secs + "s. Don't move.";
+                case BANK -> "Warping to the Sky Bank in " + secs + "s. Don't move.";
+                case HOME -> "Returning to spawn in " + secs + "s. Don't move.";
+            };
+        }
+    }
 
     private static final Map<UUID, Warmup> warmups = new HashMap<>();
     private static final Map<UUID, Long> lastCombat = new HashMap<>(), readyAt = new HashMap<>();
@@ -53,6 +76,8 @@ public final class EdolasSpawn {
                 .executes(c -> listWarps(c.getSource().getPlayerOrException()))
                 .then(Commands.literal(com.arcaneguilds.world.edolas.warp.WarpRules.EDOLAS)
                         .executes(c -> warpEdolas(c.getSource().getPlayerOrException())))
+                .then(Commands.literal(com.arcaneguilds.world.edolas.warp.WarpRules.BANK)
+                        .executes(c -> warpBank(c.getSource().getPlayerOrException())))
                 .then(Commands.literal(com.arcaneguilds.world.edolas.warp.WarpRules.EARTHLAND).executes(c -> {
                     var p = c.getSource().getPlayerOrException();
                     if (!Edolas.contains(p)) {
@@ -136,9 +161,10 @@ public final class EdolasSpawn {
                         })));
     }
 
-    /** Why /spawn can't start right now, or null if it can. */
+    /** Why /spawn can't start right now, or null if it can. It works from Edolas and from the Sky Bank. */
     public static String refusal(ServerPlayer p) {
-        if (!Edolas.contains(p)) return "Use /spawn from Edolas to return to Earth Land.";
+        if (!Edolas.contains(p) && !com.arcaneguilds.world.bank.SkyBank.at(p))
+            return "Use /spawn from Edolas or the Sky Bank to return to spawn.";
         long time = now(p.server);
         if (warmups.containsKey(p.getUUID())) return "You're already on your way.";
         Long fought = lastCombat.get(p.getUUID());
@@ -159,8 +185,9 @@ public final class EdolasSpawn {
             bar(p, no);
             return 0;
         }
-        warmups.put(p.getUUID(), new Warmup(p.position(), now(p.server) + WARMUP_TICKS, false));
-        bar(p, "Returning to Earth Land in 5s. Don't move.");
+        var w = new Warmup(p.position(), now(p.server) + WARMUP_TICKS, To.HOME);
+        warmups.put(p.getUUID(), w);
+        bar(p, w.countdown(secs(WARMUP_TICKS)));
         return 1;
     }
 
@@ -175,6 +202,8 @@ public final class EdolasSpawn {
         p.sendSystemMessage(Component.literal("Warps:"));
         p.sendSystemMessage(Component.literal(" /warp edolas - " + (edolas == null ? "ready" : edolas)));
         p.sendSystemMessage(Component.literal(" /warp earthland - " + (Edolas.contains(p) ? "same as /spawn" : "you're here")));
+        String bank = bankRefusal(p);
+        p.sendSystemMessage(Component.literal(" /warp bank - " + (bank == null ? "ready" : bank)));
         return 1;
     }
 
@@ -197,8 +226,34 @@ public final class EdolasSpawn {
             bar(p, no);
             return 0;
         }
-        warmups.put(p.getUUID(), new Warmup(p.position(), now(p.server) + WARMUP_TICKS, true));
-        bar(p, "Warping to Edolas in 5s. Don't move.");
+        var w = new Warmup(p.position(), now(p.server) + WARMUP_TICKS, To.EDOLAS);
+        warmups.put(p.getUUID(), w);
+        bar(p, w.countdown(secs(WARMUP_TICKS)));
+        return 1;
+    }
+
+    /** Why /warp bank can't start right now, or null if it can. */
+    public static String bankRefusal(ServerPlayer p) {
+        long time = now(p.server);
+        Long fought = lastCombat.get(p.getUUID());
+        Long ready = readyAt.get(p.getUUID());
+        return com.arcaneguilds.world.edolas.warp.WarpRules.bank(
+                com.arcaneguilds.world.bank.SkyBank.built(p.server), p.level().dimension() == net.minecraft.world.level.Level.OVERWORLD,
+                com.arcaneguilds.world.bank.SkyBank.at(p), warmups.containsKey(p.getUUID()),
+                fought == null ? 0 : COMBAT_TICKS - (time - fought),
+                ready == null ? 0 : ready - time);
+    }
+
+    /** /warp bank: the Sky Bank's arrival plaza, after a 5-second warm-up. */
+    public static int warpBank(ServerPlayer p) {
+        String no = bankRefusal(p);
+        if (no != null) {
+            bar(p, no);
+            return 0;
+        }
+        var w = new Warmup(p.position(), now(p.server) + WARMUP_TICKS, To.BANK);
+        warmups.put(p.getUUID(), w);
+        bar(p, w.countdown(secs(WARMUP_TICKS)));
         return 1;
     }
 
@@ -221,18 +276,20 @@ public final class EdolasSpawn {
             var e = it.next();
             ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
             Warmup w = e.getValue();
-            if (p == null || !p.isAlive() || Edolas.contains(p) == w.toEdolas) {
+            if (p == null || !p.isAlive() || w.arrived(p)) {
                 it.remove();
             } else if (p.position().distanceToSqr(w.from) > MOVE_TOLERANCE * MOVE_TOLERANCE) {
                 it.remove();
-                bar(p, (w.toEdolas ? "Warp" : "Return") + " cancelled: you moved.");
+                bar(p, w.what() + " cancelled: you moved.");
             } else if (time >= w.until) {
                 it.remove();
-                if (w.toEdolas) warpNow(p);
-                else home(p);
+                switch (w.to) {
+                    case EDOLAS -> warpNow(p);
+                    case BANK -> bankNow(p);
+                    case HOME -> home(p);
+                }
             } else if ((w.until - time) % 20 == 0) {
-                bar(p, (w.toEdolas ? "Warping to Edolas in " : "Returning to Earth Land in ")
-                        + secs(w.until - time) + "s. Don't move.");
+                bar(p, w.countdown(secs(w.until - time)));
             }
         }
     }
@@ -260,6 +317,20 @@ public final class EdolasSpawn {
         if (AnimaGate.enter(p)) readyAt.put(p.getUUID(), now(p.server) + COOLDOWN_TICKS);
     }
 
+    private static void bankNow(ServerPlayer p) {
+        // the warm-up only blocked the warp; check the rest again (built, still in the Overworld)
+        String no = bankRefusal(p);
+        if (no != null) {
+            bar(p, no);
+            return;
+        }
+        bar(p, "");
+        if (com.arcaneguilds.world.bank.SkyBank.arrive(p)) {
+            readyAt.put(p.getUUID(), now(p.server) + COOLDOWN_TICKS);
+            p.sendSystemMessage(Component.literal("Welcome to the Sky Bank. Tellers are inside; the lodestone on the plaza takes you back."));
+        }
+    }
+
     private static void home(ServerPlayer p) {
         var to = destination(p.server);
         p.teleportTo(p.server.overworld(), to.getX() + 0.5, to.getY(), to.getZ() + 0.5, p.getYRot(), 0);
@@ -274,7 +345,7 @@ public final class EdolasSpawn {
         var attacker = source.getEntity();
         if (victim instanceof ServerPlayer p) {
             var w = warmups.remove(p.getUUID());
-            if (w != null) bar(p, (w.toEdolas ? "Warp" : "Return") + " cancelled: you were hurt.");
+            if (w != null) bar(p, w.what() + " cancelled: you were hurt.");
             if (attacker instanceof Player || attacker instanceof Enemy) lastCombat.put(p.getUUID(), now(p.server));
         }
         if (attacker instanceof ServerPlayer p && (victim instanceof Player || victim instanceof Enemy))

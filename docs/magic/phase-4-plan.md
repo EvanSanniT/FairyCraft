@@ -134,7 +134,7 @@ A **Wardrobe** tab in the K menu: the **guild mark** (pick where it sits on the 
 
 - **Edolas magic (Evan):** your own magic works in Edolas only during a story quest step and inside the Royal City. Mana does **not** refill in Edolas unless you eat **lacrima food** (new foods made from Lacrima Shards at the black market or a cooking station). *Decision D5:* what the X-Ball does after this.
 - **Exceed speed and flight scale with level and rank** *(Claude's numbers)*: flight speed 60% at rank D up to 100% at S, +5% per prestige; flight time grows the same way.
-- **Lost Magic movement forms:** 8 new forms for the God Slayers, Ice Devil Slayer, Crash, Memory-Make and both Arcs; Dragon Slayers call the Exceed with Shift+B.
+- **Lost Magic movement forms:** dropped (Evan, Dec 18: Lost Magic does not need movement forms). Dragon Slayers call the Exceed with Shift+B.
 - **Magic items for the 30 schools with none:** 6 each (element lacrima, Slayer relics, Lost Magic tools), plus potions and boss artifacts, 180 in all.
 - **Guild hooks:** job spell events, anti-farming, `/fc stats` and `/fc top`.
 - **Wizard Saints:** 10 seats from Prestige V, won by duels, after Tartaros.
@@ -163,7 +163,7 @@ Codex runs on **GPT-6.2 Sol (High)** for every step (Evan, Dec 18 20:00 UTC). Th
 |---|---|---|
 | 4.0 | Combat merge: Brad's fighting system + magic (**Brad**) | Brad (+ Codex, Sol High) |
 | 4.1 | Spell look revamp I: Ice-Make pilot, Fire redo, Gravity; read at range | Gemini |
-| 4.2 | Lost Magic movement forms; Exceed speed and flight by level and rank; every transformation on H; dual-element modes with their own spells | Claude |
+| 4.2 | Exceed speed and flight by level and rank; every transformation on H; dual-element modes with their own spells | Claude |
 | 4.3 | Quest engine, story NPCs and Quest Book: chapters, node map, tasks, rewards, power rating, quest-scaled mobs, XP budgets, story pace test | Claude |
 | 4.4 | Story chapter 1: arcs 1 to 8 (D to S, first run); other quests I: job board, dailies and weeklies, bounties | Gemini |
 | 4.5 | Pool engine, Spell Scrolls, spell wheel, Spellbook | Claude |

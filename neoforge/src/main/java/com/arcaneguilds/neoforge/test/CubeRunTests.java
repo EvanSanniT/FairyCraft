@@ -3,11 +3,13 @@ package com.arcaneguilds.neoforge.test;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.progress.Progression;
+import com.arcaneguilds.world.tartaros.ClimbRules;
 import com.arcaneguilds.world.tartaros.CubeRunRules;
 import com.arcaneguilds.world.tartaros.CubeRuns;
 import com.arcaneguilds.world.tartaros.GateBossRules;
 import com.arcaneguilds.world.tartaros.GateBosses;
 import com.arcaneguilds.world.tartaros.Tartaros;
+import com.arcaneguilds.world.tartaros.TartarosBuilds;
 import com.arcaneguilds.world.tartaros.TartarosRules;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -58,13 +60,15 @@ public class CubeRunTests {
         var centreA = GateBosses.centre(a.server, GateBossRules.STORM, ka);
         a.teleportTo(a.serverLevel(), centreA.getX() + 4.5, centreA.getY() - 1, centreA.getZ() + 4.5, 0, 0);
         h.runAfterDelay(30, () -> {
-            h.assertTrue(GateBosses.active(ka, GateBossRules.STORM) != null, "the keeper rises in party A's copy");
+            h.assertTrue(GateBosses.active(ka, GateBossRules.STORM) == null,
+                    "in a run, walking into a chamber wakes nothing: the party's climb raises its own demons");
             h.assertTrue(GateBosses.active(kb, GateBossRules.STORM) == null, "not in party B's");
             h.assertTrue(GateBosses.active(GateBossRules.STORM) == null, "nor in the shared Cube");
             h.assertTrue(Tartaros.floorOf(a.server, a) == 2, "floors are named in a copy too: " + Tartaros.floorOf(a.server, a));
             h.assertTrue(CubeRuns.end(a.server, ka), "staff can end a run");
             h.assertFalse(Tartaros.contains(a) || Tartaros.contains(friend), "its party goes home");
-            h.assertTrue(GateBosses.active(ka, GateBossRules.STORM) == null, "and its keeper sleeps");
+            for (int kind = 0; kind < GateBossRules.KINDS; kind++)
+                h.assertTrue(GateBosses.active(ka, kind) == null, "and its demons sleep");
             h.assertTrue(Tartaros.instanceOf(b) == kb, "the other party climbs on");
             clear(h);
             h.succeed();
@@ -108,5 +112,53 @@ public class CubeRunTests {
         h.assertTrue(b.position().distanceTo(Tartaros.arrival(0).getBottomCenter()) < 1.5, "onto its ledge");
         clear(h);
         h.succeed();
+    }
+
+    private static net.minecraft.core.BlockPos spot(ServerPlayer p, String name, int run) {
+        return TartarosBuilds.BUILDS.layout(p.server).spot(name).offset(CubeRunRules.offsetX(run), 0, 0);
+    }
+
+    @GameTest(template = "empty", batch = "cube_runs_4", timeoutTicks = 700)
+    public static void theClimbRaisesEachFloorsDemonsAndLiftsTheParty(GameTestHelper h) {
+        clear(h);
+        var a = veteran(h, .5);
+        var friend = veteran(h, 2.5);
+        int k = CubeRuns.start(a);
+        h.assertTrue(k >= 1 && CubeRuns.join(friend, a), "a party of two starts a run");
+        for (var p : java.util.List.of(a, friend)) {
+            p.hasChangedDimension();
+            p.getAbilities().invulnerable = true;      // the test is about the climb, not surviving the Curses
+        }
+        h.assertTrue(GateBosses.active(k, GateBossRules.BOMB) == null, "nothing wakes while the party is on the ledge");
+        var hall = spot(a, "arena_0_entry", k);
+        a.teleportTo(a.serverLevel(), hall.getX() + .5, hall.getY(), hall.getZ() + .5, 0, 0);   // the friend stays on the ledge
+        int rise = ClimbRules.RISE_TICKS + 40, lift = ClimbRules.LIFT_TICKS + 40;
+        h.runAfterDelay(rise, () -> {
+            var d = GateBosses.active(k, GateBossRules.BOMB);
+            h.assertTrue(d != null, "stepping into the Gate Hall raises its first demon by itself");
+            h.assertTrue(d.home().equals(spot(a, "arena_0", k)), "on the hall's arena: " + d.home());
+            h.assertTrue(Math.abs(d.fullHealth() - GateBossRules.health(GateBossRules.BOMB, 2)) < 1, "as strong as the party is big");
+            d.kill();
+        });
+        h.runAfterDelay(2 * rise, () -> {
+            h.assertTrue(Tartaros.floorOf(a.server, a) == 0, "no lift between two demons of one floor");
+            var d = GateBosses.active(k, GateBossRules.STORM);
+            h.assertTrue(d != null, "the floor's second demon rises after the first falls");
+            d.kill();
+        });
+        h.runAfterDelay(2 * rise + lift, () -> {
+            var up = spot(a, "arena_1_entry", k);
+            for (var p : java.util.List.of(a, friend)) {
+                h.assertTrue(Tartaros.floorOf(p.server, p) == 1, "the whole party is lifted to the Rebirth Hall: " + p.position());
+                h.assertTrue(p.position().distanceTo(up.getBottomCenter()) < 1.5, "onto the arena's landing");
+            }
+        });
+        h.runAfterDelay(3 * rise + lift, () -> {
+            h.assertTrue(GateBosses.active(k, GateBossRules.WINGED) != null, "and the next floor's demon rises");
+            h.assertTrue(GateBosses.active(k, GateBossRules.BOMB) == null, "the fallen don't come back mid-climb");
+            for (var p : java.util.List.of(a, friend)) p.getAbilities().invulnerable = false;
+            clear(h);
+            h.succeed();
+        });
     }
 }

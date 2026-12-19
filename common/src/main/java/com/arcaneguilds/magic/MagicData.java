@@ -93,15 +93,22 @@ public final class MagicData {
      * Step 2.5: the one transformation a mage has equipped (Evan, Dec 9: "only one at a time") and the
      * forms unlocked beyond the starters (filled by step 2.11's unlock switch). Empty = the starter form.
      */
-    public record Forms(String equipped, java.util.List<String> unlocked) {
+    public record Forms(String equipped, java.util.List<String> unlocked, String hold) {
         public static final Forms EMPTY = new Forms("", java.util.List.of());
         public static final Codec<Forms> CODEC = RecordCodecBuilder.create(b -> b.group(
                 Codec.STRING.optionalFieldOf("equipped", "").forGetter(Forms::equipped),
-                Codec.STRING.listOf().optionalFieldOf("unlocked", java.util.List.of()).forGetter(Forms::unlocked))
+                Codec.STRING.listOf().optionalFieldOf("unlocked", java.util.List.of()).forGetter(Forms::unlocked),
+                // Step 4.2: the partial form H takes ("" = the equipped full form).
+                Codec.STRING.optionalFieldOf("hold", "").forGetter(Forms::hold))
                 .apply(b, Forms::new));
+
+        public Forms(String equipped, java.util.List<String> unlocked) {
+            this(equipped, unlocked, "");
+        }
 
         public Forms {
             equipped = equipped == null ? "" : equipped;
+            hold = hold == null ? "" : hold;
             unlocked = unlocked == null ? java.util.List.of() : java.util.List.copyOf(new java.util.LinkedHashSet<>(unlocked));
         }
     }

@@ -99,6 +99,11 @@ final class AutoBench {
             {"spirit-gate-ring", "spirit_world", "4.5", "103", "-1.5", "160", "-8"},
             {"tartaros-ledge", "tartaros", "0.5", "103", "6.5", "180", "-12"},
             {"tartaros-cube-wide", "tartaros", "52.5", "135", "18.5", "150", "8"},
+            // the Cube's outside: the block of water, its rock crust, the beast's maw and legs
+            {"tartaros-cube-front", "tartaros", "0.5", "122", "34.5", "180", "14"},
+            {"tartaros-cube-maw", "tartaros", "-34.5", "88", "8.5", "221", "-2"},
+            {"tartaros-cube-legs", "tartaros", "62.5", "66", "-8.5", "134", "-14"},
+            {"tartaros-cube-west", "tartaros", "-95.5", "118", "-69.5", "-90", "4"},
             // T1.8: party copy 1 of the Cube, built by the staff command at the tp
             {"tartaros-run-copy", "tartaros", "1076.5", "135", "18.5", "150", "8", "tartaros runs prepare"},
             {"tartaros-gate-hall", "tartaros", "0.5", "102", "-45.5", "180", "-5"},
@@ -133,6 +138,22 @@ final class AutoBench {
             // T1.6, the finale: Memento Mori gathering over the havens; a player (the camera, seen from behind) in Alegria's walls
             {"tartaros-finale-memento", "tartaros", "0.5", "170", "-48.5", "180", "32", "tartaros boss king", "tartaros boss king memento"},
             {"tartaros-finale-alegria-3p", "tartaros", "3.5", "159", "-62.5", "160", "30", "tartaros boss king ; tartaros boss king alegria"},
+            // the Sky Bank, built by the first row's command with its anchor at 3000 220 3000
+            {"bank-approach", "overworld", "3000.5", "238", "3080.5", "180", "8", "skybank build at 3000 220 3000"},
+            {"bank-aerial", "overworld", "3072.5", "290", "3072.5", "135", "32"},
+            {"bank-arrival", "overworld", "3000.5", "221.6", "3029.5", "180", "-10"},
+            {"bank-portico", "overworld", "3008.5", "225", "3017.5", "160", "-28"},
+            {"bank-hall", "overworld", "3000.5", "226", "3006.5", "180", "4"},
+            {"bank-tellers", "overworld", "3002.5", "225.6", "2988.5", "180", "6"},
+            {"bank-dome-up", "overworld", "3000.5", "225", "2993.5", "180", "-82"},
+            {"bank-balcony", "overworld", "3016.5", "232", "3005.5", "125", "14"},
+            {"bank-stairs", "overworld", "3016.5", "225.6", "2983.5", "0", "40"},
+            {"bank-vault-door", "overworld", "3000.5", "207.6", "3011.5", "180", "2"},
+            {"bank-vault", "overworld", "3010.5", "213", "2999.5", "135", "28"},
+            {"bank-towers", "overworld", "2948.5", "252", "3044.5", "-140", "8"},
+            {"bank-garden", "overworld", "3040.5", "224", "3010.5", "180", "16"},
+            {"bank-pavilion", "overworld", "2952.5", "227", "3026.5", "125", "8"},
+            {"bank-below", "overworld", "3034.5", "140", "3064.5", "150", "-38"},
     };
     /** The realm shots to take: all, or those whose name contains FAIRYCRAFT_BENCH_ONLY. */
     private static final String[][] REALMS = filterRealms();
@@ -2222,10 +2243,13 @@ final class AutoBench {
             mc.options.hideGui = true;
             String name = mc.player.getGameProfile().getName();
             // the first visit to each dimension places its builds
-            if (realmStep == 0 || !shot[1].equals(REALMS[realmStep - 1][1]))
+            boolean overworld = shot[1].equals("overworld");
+            // the Sky Bank is big: draw far enough to see all of it from the approach
+            if (overworld && mc.options.renderDistance().get() < 12) mc.options.renderDistance().set(12);
+            if (!overworld && (realmStep == 0 || !shot[1].equals(REALMS[realmStep - 1][1])))
                 server(mc, (shot[1].equals("tartaros") ? "tartaros send " : "spiritworld send ") + name);
-            server(mc, String.format(Locale.ROOT, "execute in arcaneguilds:%s run tp @a %s %s %s %s %s",
-                    shot[1], shot[2], shot[3], shot[4], shot[5], shot[6]));
+            server(mc, String.format(Locale.ROOT, "execute in %s:%s run tp @a %s %s %s %s %s",
+                    overworld ? "minecraft" : "arcaneguilds", shot[1], shot[2], shot[3], shot[4], shot[5], shot[6]));
             boolean third = shot[0].endsWith("-3p");      // the camera stands in the fight, seen from behind
             server(mc, third ? "gamemode survival @a" : "gamemode spectator @a");
             mc.options.setCameraType(third ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.FIRST_PERSON);

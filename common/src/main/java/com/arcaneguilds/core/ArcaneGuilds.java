@@ -57,6 +57,7 @@ public final class ArcaneGuilds {
                     com.arcaneguilds.world.edolas.wanted.Wanted.playerCommands(dispatcher);
                     com.arcaneguilds.world.spirit.SpiritWorld.commands(dispatcher);
                     com.arcaneguilds.world.tartaros.Tartaros.commands(dispatcher);
+                    com.arcaneguilds.world.bank.SkyBank.commands(dispatcher);
                     com.arcaneguilds.core.launch.Firsts.commands(dispatcher);
                     com.arcaneguilds.core.launch.WeeklyBounty.commands(dispatcher);
                     com.arcaneguilds.core.launch.Welcome.commands(dispatcher);
@@ -70,6 +71,16 @@ public final class ArcaneGuilds {
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.spirit.ZodiacIsles::forget);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.spirit.SilverGarden::forget);
         PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.spirit.GateRitual::forget);
+        PlayerEvent.PLAYER_QUIT.register(com.arcaneguilds.world.bank.SkyBank::quit);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.bank.SkyBank::tick);
+        // the Sky Bank: no hostile mobs spawn on its island
+        EntityEvent.LIVING_CHECK_SPAWN.register((entity, level, x, y, z, type, spawner) ->
+                com.arcaneguilds.world.bank.SkyBank.blocksSpawn(entity, level, x, y, z)
+                        ? EventResult.interruptFalse() : EventResult.pass());
+        // its tellers open Jewel Economy's bank; without that mod they say why nothing opens
+        dev.architectury.event.events.common.InteractionEvent.INTERACT_ENTITY.register((player, entity, hand) ->
+                player instanceof ServerPlayer sp && com.arcaneguilds.world.bank.SkyBank.interact(sp, entity)
+                        ? EventResult.interruptFalse() : EventResult.pass());
         TickEvent.SERVER_POST.register(com.arcaneguilds.core.network.Handshake::tick);
         LifecycleEvent.SERVER_STARTING.register(com.arcaneguilds.core.config.ServerSettings::load);
         LifecycleEvent.SERVER_STOPPED.register(server -> {
@@ -80,6 +91,7 @@ public final class ArcaneGuilds {
             com.arcaneguilds.world.spirit.ZodiacIsles.reset();
             com.arcaneguilds.world.spirit.SilverGarden.reset();
             com.arcaneguilds.world.spirit.GateRitual.reset();
+            com.arcaneguilds.world.bank.SkyBank.reset();
             com.arcaneguilds.core.network.Handshake.clear();
             com.arcaneguilds.world.edolas.EdolasSpawn.reset();
             com.arcaneguilds.world.edolas.parkour.Parkour.reset();
@@ -265,6 +277,7 @@ public final class ArcaneGuilds {
                                 || com.arcaneguilds.world.edolas.hall.GuildHall.protects(world, pos)))
                                         || com.arcaneguilds.world.spirit.SpiritWorld.protects(world, p)
                                         || com.arcaneguilds.world.tartaros.Tartaros.protects(world, p)
+                                        || com.arcaneguilds.world.bank.SkyBank.protects(world, pos, p)
                                 ? EventResult.interruptFalse()
                                 : EventResult.pass());
         BlockEvent.PLACE.register(
@@ -275,6 +288,8 @@ public final class ArcaneGuilds {
                                                         || com.arcaneguilds.world.edolas.hall.GuildHall.protects(world, pos)))
                                         || (entity != null && (com.arcaneguilds.world.spirit.SpiritWorld.protects(world, entity)
                                                 || com.arcaneguilds.world.tartaros.Tartaros.protects(world, entity)))
+                                        || (entity instanceof net.minecraft.world.entity.player.Player pl
+                                                && com.arcaneguilds.world.bank.SkyBank.protects(world, pos, pl))
                                 ? EventResult.interruptFalse()
                                 : EventResult.pass());
         ExplosionEvent.DETONATE.register(
@@ -282,6 +297,7 @@ public final class ArcaneGuilds {
                     if (level.dimension() == Bellwake.SEA)
                         explosion.getToBlow().removeIf(pos -> Bellwake.inTown(level, pos));
                     if (com.arcaneguilds.world.tartaros.Tartaros.shieldsBlocks(level)) explosion.getToBlow().clear();
+                    explosion.getToBlow().removeIf(pos -> com.arcaneguilds.world.bank.SkyBank.inside(level, pos));
                 });
     }
 
