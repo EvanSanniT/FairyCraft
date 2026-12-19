@@ -330,6 +330,24 @@ final class AutoBench {
 
     private static void plan() {
         Path root = root();
+        // Step 4.1 items 2-5 review mode (before / after captures).
+        String review41 = System.getenv("FC_BENCH_41_REVIEW");
+        if (review41 != null && !review41.isEmpty()) {
+            String dir = "before".equals(review41) ? "step41-before" : "step41-after";
+            Predicate<MoveDef> targets = move -> switch (move.id()) {
+                case "arcaneguilds:purple_rain", "arcaneguilds:purple_net",
+                        "arcaneguilds:fire_blast", "arcaneguilds:blue_fire",
+                        "arcaneguilds:rainbow_fire_stink_flame",
+                        "arcaneguilds:lightning_flame_dragons_brilliant_flame",
+                        "arcaneguilds:gravity_change", "arcaneguilds:undrawn_slice_kata",
+                        "arcaneguilds:flight_kata", "arcaneguilds:giant_stomp",
+                        "arcaneguilds:beast_arm_iron_bull", "arcaneguilds:bat_full",
+                        "arcaneguilds:alegria_full" -> true;
+                default -> false;
+            };
+            jobs.add(new Job(dir, "hero", () -> LookBench.catalog(root.resolve(dir), targets)));
+            return;
+        }
         // Step 4.1 Ice-Make pilot fast review mode: Lance & Snow Dragon (day+night close+side) + powerups & dual modes.
         if ("1".equals(System.getenv("FC_BENCH_41_PILOT"))) {
             Predicate<MoveDef> pilot = move -> "arcaneguilds:ice_make_lance".equals(move.id())
@@ -804,7 +822,8 @@ final class AutoBench {
             locked = false;
             if (job == null) {
                 if (!Boolean.getBoolean("fairycraft.benchFormsOnly")
-                        && !"1".equals(System.getenv("FC_BENCH_41_PILOT"))) {
+                        && !"1".equals(System.getenv("FC_BENCH_41_PILOT"))
+                        && (System.getenv("FC_BENCH_41_REVIEW") == null || System.getenv("FC_BENCH_41_REVIEW").isEmpty())) {
                     LookBench.keepHud = false;
                     LookBench.reset();
                     savedGuiScale = mc.options.guiScale().get();

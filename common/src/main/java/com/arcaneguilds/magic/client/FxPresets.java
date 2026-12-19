@@ -133,22 +133,33 @@ final class FxPresets {
                 });
 
         reg("arcaneguilds:purple_rain", Materials.PURPLE_FLAME, Mark.SCORCH, Pose.OVERHEAD)
-                .groundSeal().projectileTrail().duration(SpellGeometry.RAIN_TICKS)
-                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
-                    if (!tell) {
-                        long seed = LedgerEffects.rainSeed(t);
-                        double s = HeroShapes.rainProgress(u, LedgerEffects.rainLag(seed));
-                        Vec3 o = m.origin(), end = m.at(0, 0, len);
-                        HeroShapes.rainBolt(m.canvas(), o.x, o.y, o.z, end.x, end.y, end.z,
-                                HeroShapes.rainLift(len, LedgerEffects.rainVary(seed)),
-                                HeroShapes.rainSplay(len, LedgerEffects.rainSide(seed)), s,
-                                u * t.duration(), seed, m.canvas().light(),
-                                d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0xB04BFF));
-                        return;
-                    }
-                    double d0 = .28;
-                    m.rod(0, 0, z - d0, 0, 0, z, .045, .19, 0xff9a37c0);
-                    m.glowRod(0, 0, z - .12, 0, 0, z + .19, .12, .02, 0xffffd087);
+                .groundSeal().projectileTrail().duration(SpellGeometry.RAIN_TICKS + 4).impactOffset(9).showLinger().benchRange(11)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) ->
+                        com.arcaneguilds.magic.client.fx.Step41Shapes.purpleRain(
+                                m.canvas(), LedgerEffects.frame(m, 0, 0, 0), tell, Math.max(4, len),
+                                u, u * t.duration(), tint(d, t, u, 0xB04BFF), lowFx))
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    double s = elapsed <= 2 ? .34 + elapsed * .06 : elapsed / (double) Math.max(1, duration);
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.purpleRain(canvas,
+                            LedgerEffects.frame(LedgerEffects.basis(canvas,
+                                    eye.add(0, -.25, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            false, 10, Math.min(1, s), elapsed, 0xB04BFF, LedgerEffects.low());
+                    return true;
+                });
+
+        reg("arcaneguilds:lightning_flame_brilliant", Step33Shapes.DRAGON_FIRE, Mark.SCORCH, Pose.TWO_HAND_CHARGE)
+                .groundSeal().projectileTrail().duration(18).impactOffset(11).benchRange(10)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) ->
+                        com.arcaneguilds.magic.client.fx.Step41Shapes.lightningFlameBrilliant(
+                                m.canvas(), LedgerEffects.frame(m, 0, 0, 0), tell, Math.max(5, len),
+                                u, u * t.duration(), lowFx))
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    double s = elapsed <= 2 ? .32 + elapsed * .05 : elapsed / (double) Math.max(1, duration);
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.lightningFlameBrilliant(canvas,
+                            LedgerEffects.frame(LedgerEffects.basis(canvas,
+                                    eye.add(0, -.2, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            false, 10, Math.min(1, s), elapsed, LedgerEffects.low());
+                    return true;
                 });
 
         reg("arcaneguilds:storm_shred", Materials.WIND, Mark.SLASH, Pose.TWO_HAND_CHARGE)
@@ -247,6 +258,51 @@ final class FxPresets {
         reg("arcaneguilds:beast_arm", Materials.IRON, Mark.CLAW, Pose.SWORD_SLASH)
                 .groundSeal().duration(120)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> LedgerEffects.form(m, d, true));
+
+        reg("arcaneguilds:beast_takeover", Materials.BEAST, Mark.CLAW, Pose.SWORD_SLASH)
+                .groundSeal().duration(20)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    LedgerEffects.form(m, d, true);
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.beastTakeover(
+                            m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u * t.duration(), lowFx);
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.beastTakeover(canvas,
+                            LedgerEffects.frame(LedgerEffects.basis(canvas,
+                                    eye.add(0, -.35, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            elapsed, LedgerEffects.low());
+                    return true;
+                });
+
+        reg("arcaneguilds:animal_soul_takeover", Materials.ANIMAL, Mark.SPLASH, Pose.TWO_HAND_CHARGE)
+                .groundSeal().duration(20)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    LedgerEffects.form(m, d, true);
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.animalSoulTakeover(
+                            m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u * t.duration(), lowFx);
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.animalSoulTakeover(canvas,
+                            LedgerEffects.frame(LedgerEffects.basis(canvas,
+                                    eye.add(0, -.35, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            elapsed, LedgerEffects.low());
+                    return true;
+                });
+
+        reg("arcaneguilds:demon_takeover", Materials.DEMON, Mark.RUNE, Pose.TWO_HAND_CHARGE)
+                .groundSeal().duration(20)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                    LedgerEffects.form(m, d, true);
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.demonTakeover(
+                            m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u * t.duration(), lowFx);
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.demonTakeover(canvas,
+                            LedgerEffects.frame(LedgerEffects.basis(canvas,
+                                    eye.add(0, -.35, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            elapsed, LedgerEffects.low());
+                    return true;
+                });
 
         reg("arcaneguilds:lizardman", Materials.LIZARD, Mark.CLAW, Pose.TWO_HAND_CHARGE)
                 .groundSeal().duration(120)
@@ -723,30 +779,51 @@ final class FxPresets {
                 });
 
         reg("arcaneguilds:slice_kata", Materials.GRAVITY, Mark.SLASH, Pose.SWORD_SLASH)
-                .duration(12)
+                .duration(14).impactOffset(5).benchRange(8)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
                     LedgerEffects.vec(m.origin(), p1);
-                    LedgerEffects.vec(m.at(0, 0, len), p2);
-                    Step14Shapes.sliceKata(m.canvas(), p1, p2, tell, u * t.duration(), m.canvas().light());
+                    LedgerEffects.vec(m.at(0, 0, Math.max(3, len)), p2);
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.sliceKata(
+                            m.canvas(), LedgerEffects.frame(m, 0, 0, 0), p1, p2, tell, u * t.duration(), lowFx);
                 })
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
                     LedgerEffects.vec(eye.add(0, -.3, 0).subtract(cam), p1);
-                    LedgerEffects.vec(feet.add(0, 1.0, 3).subtract(cam), p2);
-                    Step14Shapes.sliceKata(canvas, p1, p2, false, elapsed, canvas.light());
+                    LedgerEffects.vec(feet.add(0, 1.0, 5).subtract(cam), p2);
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.sliceKata(canvas,
+                            LedgerEffects.frame(LedgerEffects.basis(canvas,
+                                    eye.add(0, -.3, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            p1, p2, false, elapsed, LedgerEffects.low());
+                    return true;
+                });
+
+        reg("arcaneguilds:flight_kata", Materials.GRAVITY, Mark.SLASH, Pose.PALM_THRUST)
+                .groundSeal().projectileTrail().duration(16).benchRange(10)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) ->
+                        com.arcaneguilds.magic.client.fx.Step41Shapes.flightKata(
+                                m.canvas(), LedgerEffects.frame(m, 0, 0, 0), tell, Math.max(4, len),
+                                u, u * t.duration(), lowFx))
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    double s = elapsed <= 2 ? .32 + elapsed * .06 : elapsed / (double) Math.max(1, duration);
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.flightKata(canvas,
+                            LedgerEffects.frame(LedgerEffects.basis(canvas,
+                                    eye.add(0, -.25, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            false, 10, Math.min(1, s), elapsed, LedgerEffects.low());
                     return true;
                 });
 
         reg("arcaneguilds:gravity_change", Materials.GRAVITY, Mark.CRACK, Pose.OVERHEAD)
-                .groundSeal().duration(Casting.GRAVITY_TICKS).impactOffset(16)
+                .groundSeal().duration(Casting.GRAVITY_TICKS).impactOffset(16).showLinger()
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
                     if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Materials.GRAVITY, 0xF5EEF8,
                             u * t.duration(), m.canvas().light());
-                    else Step14Shapes.gravityChange(m.canvas(), LedgerEffects.frame(m, 0, -.3, 0),
-                            Math.max(2, t.size()), u * t.duration(), t.duration(), m.canvas().light());
+                    else com.arcaneguilds.magic.client.fx.Step41Shapes.gravityChange(m.canvas(),
+                            LedgerEffects.frame(m, 0, -.3, 0), Math.max(2, t.size()), u * t.duration(), t.duration(), lowFx);
                 })
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
-                    Step14Shapes.gravityChange(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
-                            feet.subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0), 4.5, elapsed, duration, canvas.light());
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.gravityChange(canvas,
+                            LedgerEffects.frame(LedgerEffects.basis(canvas,
+                                    feet.subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            4.5, elapsed, duration, LedgerEffects.low());
                     return true;
                 });
 
@@ -828,17 +905,19 @@ final class FxPresets {
 
         // Evan (Dec 18): Stink Flame bursts from the ground at the aimed spot (it used Sacred Song's floating rings).
         reg("arcaneguilds:stink_flame", Materials.PURPLE_FLAME, Mark.SCORCH, Pose.TWO_HAND_CHARGE)
-                .groundSeal().strikeOriginZ().aimTellAtB().duration(24)
+                .groundSeal().strikeOriginZ().aimTellAtB().duration(24).impactOffset(10).showLinger()
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
                     if (tell) MoveShapes.handCrescent(m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
                             Materials.PURPLE_FLAME.tinted(0xFFE8D23A), 0xFFF2A8, u * t.duration(), m.canvas().light());
-                    else Step14Shapes.stinkFlame(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Math.max(2, t.size()),
-                            u * t.duration(), t.duration(), m.canvas().light());
+                    else com.arcaneguilds.magic.client.fx.Step41Shapes.stinkFlame(
+                            m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Math.max(2, t.size()),
+                            u * t.duration(), t.duration(), lowFx);
                 })
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
-                    Step14Shapes.stinkFlame(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
-                            feet.add(0, 0, 7).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0), 3.0, elapsed, duration,
-                            canvas.light());
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.stinkFlame(canvas,
+                            LedgerEffects.frame(LedgerEffects.basis(canvas,
+                                    feet.add(0, 0, 7).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            3.4, elapsed, duration, LedgerEffects.low());
                     return true;
                 });
 
@@ -859,15 +938,18 @@ final class FxPresets {
                 });
 
         reg("arcaneguilds:giant_stomp", Materials.TITAN, Mark.CRACK, Pose.OVERHEAD)
-                .groundSeal().duration(16)
-                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> Step21Shapes.giantStomp(
-                        m.canvas(), LedgerEffects.frame(m, 0, -.25, 0), Math.max(2, t.size()), tell,
-                        u * t.duration(), t.duration(),
-                        d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0xD35400), m.canvas().light()))
+                .groundSeal().duration(18).impactOffset(8).showLinger()
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) ->
+                        com.arcaneguilds.magic.client.fx.Step41Shapes.giantStomp(
+                                m.canvas(), LedgerEffects.frame(m, 0, -.25, 0), Math.max(2, t.size()), tell,
+                                u * t.duration(), t.duration(),
+                                d.fx().resolvedTint(Math.round(t.stamp() + u * t.duration()), 0xD35400), lowFx))
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
-                    Step21Shapes.giantStomp(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
-                            feet.subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
-                            4.5, false, elapsed, duration, d == null ? 0xD35400 : d.fx().resolvedTint(elapsed, 0xD35400), canvas.light());
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.giantStomp(canvas,
+                            LedgerEffects.frame(LedgerEffects.basis(canvas,
+                                    feet.subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            4.5, false, elapsed, duration, d == null ? 0xD35400 : d.fx().resolvedTint(elapsed, 0xD35400),
+                            LedgerEffects.low());
                     return true;
                 });
 
@@ -1290,6 +1372,47 @@ final class FxPresets {
                             m.canvas(), LedgerEffects.frame(m, 0, 0, 0), spec, tell,
                             Math.max(2, len), Math.max(1.5, t.size()), u * t.duration(), t.duration(),
                             tint(d, t, u, spec.defaultTint()), lowFx));
+        }
+
+        // Step 4.1 Fire overrides: heavy orange Fire Blast + Blue Fire keeping PR #143 flame puffs plus frost impact.
+        reg("arcaneguilds:fire_blast", Step33Shapes.DRAGON_FIRE, Mark.SCORCH, Pose.TWO_HAND_CHARGE)
+                .groundSeal().projectileTrail().duration(20).impactOffset(12).showLinger().benchRange(10)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) ->
+                        com.arcaneguilds.magic.client.fx.Step41Shapes.fireBlast(
+                                m.canvas(), LedgerEffects.frame(m, 0, 0, 0), tell, Math.max(4, len),
+                                u, u * t.duration(), tint(d, t, u, 0xFF6B14), lowFx))
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    double s = elapsed <= 2 ? .32 + elapsed * .06 : elapsed / (double) Math.max(1, duration);
+                    com.arcaneguilds.magic.client.fx.Step41Shapes.fireBlast(canvas,
+                            LedgerEffects.frame(LedgerEffects.basis(canvas,
+                                    eye.add(0, -.25, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            false, 10, Math.min(1, s), elapsed, 0xFF6B14, LedgerEffects.low());
+                    return true;
+                });
+
+        var blueSpec = com.arcaneguilds.magic.client.fx.Step417Shapes.SPECS.get("arcaneguilds:blue_fire");
+        if (blueSpec != null) {
+            reg("arcaneguilds:blue_fire", Step33Shapes.DRAGON_FIRE, Mark.FROST, Pose.TWO_HAND_CHARGE)
+                    .groundSeal().projectileTrail().duration(20).impactOffset(12).showLinger().benchRange(10)
+                    .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
+                        var fr = LedgerEffects.frame(m, 0, 0, 0);
+                        com.arcaneguilds.magic.client.fx.Step417Shapes.draw(
+                                m.canvas(), fr, blueSpec, tell, Math.max(4, len), Math.max(1.5, t.size()),
+                                u * t.duration(), t.duration(), tint(d, t, u, 0x1F6BFF), lowFx);
+                        if (!tell) com.arcaneguilds.magic.client.fx.Step41Shapes.blueFireFrost(
+                                m.canvas(), fr, Math.max(4, len), u, u * t.duration(), lowFx);
+                    })
+                    .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                        double s = elapsed <= 2 ? .3 + elapsed * .06 : elapsed / (double) Math.max(1, duration);
+                        var fr = LedgerEffects.frame(LedgerEffects.basis(canvas,
+                                eye.add(0, -.25, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0);
+                        com.arcaneguilds.magic.client.fx.Step417Shapes.draw(
+                                canvas, fr, blueSpec, false, 10, 1.8, Math.min(duration, elapsed * (elapsed <= 2 ? 4 : 1)),
+                                duration, 0x1F6BFF, LedgerEffects.low());
+                        com.arcaneguilds.magic.client.fx.Step41Shapes.blueFireFrost(
+                                canvas, fr, 10, Math.min(1, s), elapsed, LedgerEffects.low());
+                        return true;
+                    });
         }
     }
 

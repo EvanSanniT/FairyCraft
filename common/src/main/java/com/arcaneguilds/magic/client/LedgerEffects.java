@@ -429,8 +429,9 @@ public final class LedgerEffects {
             boolean dmgOnly = n.getBoolean("dmg_only");
             if (!dmgOnly) {
                 boolean heavy = n.getDouble("size") > 0;
+                float dmg = n.contains("dmg") ? n.getFloat("dmg") : (float) m.damage();
                 MagicFx.impact(m, owner, stamp, at, heavy, false);
-                ImpactFx.hit(m, at, heavy);
+                ImpactFx.hit(m, at, heavy, 0, dmg);
                 if (lastHit.size() > 256) lastHit.clear();
                 lastHit.put(key(owner, m), level.getGameTime());
             }

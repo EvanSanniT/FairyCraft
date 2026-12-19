@@ -25,7 +25,7 @@
     "self_effects": "night_vision:200:0"
   },
   "fx": {
-    "preset": "arcaneguilds:beast_arm",
+    "preset": "arcaneguilds:animal_soul_takeover",
     "seal": "animal_soul",
     "tint": "#A88A6A"
   },

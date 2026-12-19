@@ -31,7 +31,7 @@
     "fly": true
   },
   "fx": {
-    "preset": "arcaneguilds:beast_arm",
+    "preset": "arcaneguilds:beast_takeover",
     "seal": "beast",
     "tint": "#4A8A6A"
   },

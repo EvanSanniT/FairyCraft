@@ -55,7 +55,15 @@ public final class ImpactFx {
     private static int domeNext;
     private static final int[] burnEntity = new int[BURNS];
     private static final double[] burnUntil = new double[BURNS];
+    private static final boolean[] burnFrost = new boolean[BURNS];
     private static int burnNext;
+    // Step 4.1 read-at-range starburst impact flashes sized by damage.
+    private static final int BURSTS = 16;
+    private static final double[] burstX = new double[BURSTS], burstY = new double[BURSTS], burstZ = new double[BURSTS],
+            burstSize = new double[BURSTS], burstBorn = new double[BURSTS];
+    private static final int[] burstRgb = new int[BURSTS];
+    private static int burstNext;
+    private static final FxMesh BURST_STAR = Primitives.star(6, .42);
 
     /** Magic-effects time in ticks: client ticks that were not hit-paused. */
     private static long clock;
@@ -68,6 +76,7 @@ public final class ImpactFx {
     private static void resetSlots() {
         for (int i = 0; i < RINGS; i++) ringBorn[i] = -1000;
         for (int i = 0; i < FLASHES; i++) flashBorn[i] = -1000;
+        for (int i = 0; i < BURSTS; i++) burstBorn[i] = -1000;
         for (int i = 0; i < DOMES; i++) domeBorn[i] = -1000;
         for (int i = 0; i < BURNS; i++) burnUntil[i] = -1000;
     }
@@ -224,29 +233,48 @@ public final class ImpactFx {
 
     /** A move struck a target at {@code at}. */
     static void hit(MoveDef m, Vec3 at, boolean heavy) {
-        hit(m, at, heavy, 0);
+        hit(m, at, heavy, 0, heavy ? 12f : 5f);
+    }
+
+    static void hit(MoveDef m, Vec3 at, boolean heavy, int aged) {
+        hit(m, at, heavy, aged, heavy ? 12f : 5f);
     }
 
     /**
-     * A hit that happened {@code aged} fx ticks ago (the bench uses this to capture each stage of an
-     * impact on its own beat). Only a fresh hit pauses, shakes and plays sound.
+     * A hit that happened {@code aged} fx ticks ago, with damage-scaled flash, ring and decal so hits
+     * read cleanly from range (Step 4.1).
      */
-    static void hit(MoveDef m, Vec3 at, boolean heavy, int aged) {
+    static void hit(MoveDef m, Vec3 at, boolean heavy, int aged, float damage) {
         SchoolFx school = MagicFx.school(m);
         double born = clock - aged;
-        flash(at, school, born);
-        if (school == SchoolFx.FIRE && aged == 0) burn(at);
+        float dmg = Math.max(2f, damage);
+        boolean coldFire = m != null && "arcaneguilds:blue_fire".equals(m.id());
+        flash(at, coldFire ? SchoolFx.ICE_MAKE : school, born);
+        // Starburst impact flash sized by damage (reads clearly from 20+ blocks away).
+        int bi = burstNext;
+        burstNext = (burstNext + 1) % BURSTS;
+        burstX[bi] = at.x;
+        burstY[bi] = at.y;
+        burstZ[bi] = at.z;
+        burstSize[bi] = Math.clamp(.5 + dmg * .075, .5, 2.25);
+        burstBorn[bi] = born;
+        burstRgb[bi] = coldFire ? 0x7CEBFF : MagicFx.tint(m, clock);
+
+        if (school == SchoolFx.FIRE && aged == 0) burn(at, coldFire);
         if (aged == 0) {
             SoundStacks.play(m, SoundStacks.Beat.IMPACT, at);
             SoundStacks.play(heavy ? SoundStacks.HEAVY : SoundStacks.HIT, at);
         }
         double d = distance(at);
+        double ringRad = Math.clamp(1.25 + dmg * .14, 1.25, 4.4);
+        double decalRad = Math.clamp(.4 + dmg * .045, .4, 1.65);
         if (!heavy) {
-            decal(m, at, .45, born);
+            decal(m, at, decalRad, born);
+            if (dmg >= 6f) ring(m, at, ringRad, born);
             return;
         }
-        ring(m, at, 2.4, born);
-        decal(m, at, 1.1, born);
+        ring(m, at, Math.max(2.2, ringRad), born);
+        decal(m, at, Math.max(.9, decalRad), born);
         if (budget().level() != FxBudget.Level.MINIMAL && FxBudget.detail(d) > 0) {
             var mc = Minecraft.getInstance();
             double g = mc.level == null ? Double.NaN : ground(mc.level, at);
@@ -262,9 +290,12 @@ public final class ImpactFx {
     private static final com.arcaneguilds.magic.client.fx.FxParticles.Style LICK =
             new com.arcaneguilds.magic.client.fx.FxParticles.Style(SchoolFx.FIRE, .04, .5, 1, -.003f, .9f, .16f, 6, 10,
                     com.arcaneguilds.magic.client.fx.FxParticles.Sprite.FLAME, 0xC77BFF);
+    private static final com.arcaneguilds.magic.client.fx.FxParticles.Style FROST_LICK =
+            new com.arcaneguilds.magic.client.fx.FxParticles.Style(SchoolFx.ICE_MAKE, .03, .45, 1, -.002f, .85f, .15f, 6, 11,
+                    com.arcaneguilds.magic.client.fx.FxParticles.Sprite.SPARK, 0x7CEBFF);
 
-    /** Purple flame keeps licking a struck target for 3 s (visual only, it never spreads to blocks). */
-    private static void burn(Vec3 at) {
+    /** Sticky purple flame (or cold blue frost for Blue Fire) keeps licking a struck target for 3 s. */
+    private static void burn(Vec3 at, boolean frost) {
         var mc = Minecraft.getInstance();
         if (mc.level == null) return;
         for (var e : mc.level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(1.5))) {
@@ -272,6 +303,7 @@ public final class ImpactFx {
             burnNext = (burnNext + 1) % BURNS;
             burnEntity[i] = e.getId();
             burnUntil[i] = clock + 60;
+            burnFrost[i] = frost;
             return;
         }
     }
@@ -290,7 +322,8 @@ public final class ImpactFx {
             AABB box = e.getBoundingBox();
             double x = box.minX + Math.random() * box.getXsize(), y = box.minY + Math.random() * box.getYsize(),
                     z = box.minZ + Math.random() * box.getZsize();
-            MagicFx.PARTICLES.burst(LICK, 1, x, y, z, 0, 1, 0, distance(new Vec3(x, y, z)), e.getId(), -3, false, false);
+            MagicFx.PARTICLES.burst(burnFrost[i] ? FROST_LICK : LICK, 1, x, y, z, 0, 1, 0,
+                    distance(new Vec3(x, y, z)), e.getId(), -3, false, false);
         }
     }
 
@@ -448,6 +481,18 @@ public final class ImpactFx {
             double r = Impacts.ringRadius(age, ringR[i]);
             Impacts.ring(ringX[i] - camera.x, ringY[i] - camera.y, ringZ[i] - camera.z, r, .55, ringRgb[i], a, canvas.glow());
             Impacts.ring(ringX[i] - camera.x, ringY[i] - camera.y, ringZ[i] - camera.z, r * .7, .25, 0xFFFFFF, a * .6f, canvas.glow());
+        }
+        // Damage-scaled starburst impact flash so hits read crisply across the arena.
+        for (int i = 0; i < BURSTS; i++) {
+            double age = now - burstBorn[i];
+            if (age < 0 || age > 6.5) continue;
+            float a = (float) (1 - age / 6.5);
+            double bx = burstX[i] - camera.x, by = burstY[i] - camera.y, bz = burstZ[i] - camera.z;
+            double sc = burstSize[i] * (.65 + age * .28);
+            POSE.origin(bx, by, bz).aim(-bx, -by, -bz).roll(age * .25).scale(sc, sc, .1);
+            MeshFx.glow(BURST_STAR, POSE, Materials.argb(.92f * a, 0xFFFFFF), canvas.glow());
+            POSE.scale(sc * 1.25, sc * 1.25, .08);
+            MeshFx.glow(BURST_STAR, POSE, Materials.argb(.68f * a, burstRgb[i]), canvas.glow());
         }
         for (int i = 0; i < DOMES; i++) {
             double age = now - domeBorn[i];
