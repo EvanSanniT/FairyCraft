@@ -1,6 +1,6 @@
 # HANDOFF: step 4.6, pool wave A (Claude), stacked on step 4.5
 
-Branch `magic/step-4.6-pools-a`, made from `magic/step-4.5-pools` (f1f23fe, PR 155). Codex is out of usage, so Claude builds wave A (Evan's card "Claude: 149, then pool wave A").
+Branch `magic/step-4.6-pools-a`, made from `magic/step-4.5-pools` (f1f23fe, PR 155), with main merged in after PR 150 (ca9e27c). Codex is out of usage, so Claude builds wave A (Evan's card "Claude: 149, then pool wave A").
 
 ## Decided by Evan (Dec 19)
 - 304 names approved (card, 23:28 UTC), canon first: `/mnt/project-files/magic/step-4.6/names-wave-a.md`. After approval Claude swapped 2 names that clashed with existing moves: Regulus Impact (Leo key) -> Celestial Guard, Trinity Sword -> Requip: Sword Storm (102 canon, 202 original).
@@ -12,7 +12,7 @@ Branch `magic/step-4.6-pools-a`, made from `magic/step-4.5-pools` (f1f23fe, PR 1
   - Band-safe: a starter donor (guards only) gets its cooldown stretched by the starter/pool band ratio; the 1st-gen Dragon Slayer +10% is evened out the same way. Score = value / (cost x cooldown), so the copy lands where the donor sat in its band.
   - Looks are the donor's preset, tinted with the school colour (own looks = later polish, like the step 4.2 dual-mode spells).
 - `PoolLadder`: `behavior.ladder_prestige` pins a move to a prestige rung (Iced Shell = 5); pinned moves take no counted rung and come last.
-- `magic/IcedShell`: the hit is replaced by a seal (60 s: no AI, pinned, frosted, untouchable, can't deal damage, no break-free), then the target thaws at full health. The caster dies by the `arcaneguilds:iced_shell` damage type with no killer (kill credit cleared), so nobody gets a kill. Hooks: `Casting.resolveHit`, `breakFreePress`, `LostHooks` (hurt + server tick).
+- `magic/IcedShell`: the hit is replaced by a seal (60 s: no AI, pinned, frosted, untouchable, can't deal damage, no break-free), then the target thaws at full health. The caster dies by the `arcaneguilds:iced_shell` damage type with no killer (kill credit cleared), so nobody gets a kill. Hooks: `Casting.resolveHit`, `breakFreePress`, `LostHooks` (hurt + server tick), and `land/Duels.callOff` (a duel ends as a draw, not a forfeit win; Brad's file, one small method).
 - Tests: `Step46RulesTest` (ladder sizes, Iced Shell rung, scroll gate), `Step46Tests` GameTest (seal + caster death), pool counts updated in Step31/33/34/35/36 and `KitRulesTest`.
 
 ## Next

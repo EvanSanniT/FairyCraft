@@ -89,6 +89,9 @@ public final class IcedShell {
             for (var other : level.players())
                 if (other.distanceToSqr(target) < 64 * 64) other.sendSystemMessage(line);
         }
+        // A duel (Brad's /duel) ends as a draw before the caster falls, so it is not a forfeit win.
+        com.arcaneguilds.land.Duels.callOff(caster);
+        if (target instanceof ServerPlayer sealedPlayer) com.arcaneguilds.land.Duels.callOff(sealedPlayer);
         spend(caster);
         return true;
     }
