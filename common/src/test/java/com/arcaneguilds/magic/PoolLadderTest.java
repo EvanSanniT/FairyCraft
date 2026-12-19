@@ -62,4 +62,11 @@ class PoolLadderTest {
         for (var e : demon.arsenal())
             for (String id : e.moves()) assertFalse(PoolLadder.laddered(demon).contains(id), id + " is taught by " + e.id());
     }
+
+    @Test
+    void theWheelPutsAMoveInTheSlotAndTradesPlaces() {
+        assertEquals(java.util.List.of("c", "b"), LoadoutRules.place(java.util.List.of("a", "b"), 0, "c"));
+        assertEquals(java.util.List.of("b", "a"), LoadoutRules.place(java.util.List.of("a", "b"), 0, "b"), "trades places");
+        assertEquals(java.util.List.of("a", "b", "c"), LoadoutRules.place(java.util.List.of("a", "b"), 2, "c"), "fills an empty slot");
+    }
 }

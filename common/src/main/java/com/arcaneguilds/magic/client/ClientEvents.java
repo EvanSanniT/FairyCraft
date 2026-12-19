@@ -31,7 +31,9 @@ public final class ClientEvents {
             CHARGE = key("charge_mana", 71),
             UNISON = key("unison", 85),
             // Step 3.12b, Evan (Dec 15): C casts the Level 1 dash (and fires the Exceed's tap while it carries you).
-            DODGE = key("dodge", 67);
+            DODGE = key("dodge", 67),
+            // Step 4.5: hold Z at a Loadout Lacrima for the spell wheel (Evan, Dec 19: only where loadouts change anyway).
+            WHEEL = key("spell_wheel", 90);
 
     private static KeyMapping key(String name, int code) {
         return new KeyMapping(
@@ -113,6 +115,8 @@ public final class ClientEvents {
                         ? new PlayerMenuScreen() : new MagicChoiceScreen());
         int slots = slotCount();
         if (slots > 0 && selected >= slots) selected = 0;
+        while (WHEEL.consumeClick())
+            if (mc.screen == null) SpellWheelScreen.open(mc, selected);
         var driven = mc.player.getVehicle() instanceof LacrimaVehicle vehicle
                 && vehicle.getControllingPassenger() == mc.player ? vehicle : null;
         while (CAST.consumeClick())
@@ -260,6 +264,7 @@ public final class ClientEvents {
         KeyMappingRegistry.register(CHARGE);
         KeyMappingRegistry.register(UNISON);
         KeyMappingRegistry.register(DODGE);
+        KeyMappingRegistry.register(WHEEL);
         ClientTickEvent.CLIENT_POST.register(ClientEvents::tick);
         // Step 2.20: hovering movement forms steer the mage's own body before it moves each tick.
         ClientTickEvent.CLIENT_PRE.register(HoverMotion::tick);

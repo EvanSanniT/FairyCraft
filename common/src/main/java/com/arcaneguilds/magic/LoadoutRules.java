@@ -293,6 +293,18 @@ public final class LoadoutRules {
         return changed;
     }
 
+    /** Step 4.5 spell wheel: the slot list after putting {@code pick} into {@code slot}; a move carried elsewhere trades places. */
+    public static List<String> place(List<String> active, int slot, String pick) {
+        var next = new ArrayList<>(active);
+        while (next.size() <= slot) next.add("");
+        int was = next.indexOf(pick);
+        String old = next.get(slot);
+        next.set(slot, pick);
+        if (was >= 0 && was != slot) next.set(was, old);
+        next.removeIf(String::isEmpty);
+        return next;
+    }
+
     /** Op support ({@code /fc move grant}); step 2.7's learning calls this too. */
     public static boolean learn(KitCatalog catalog, MagicData d, String moveId) {
         if (d.school == null || !ofSchool(catalog, d.school, moveId)) return false;

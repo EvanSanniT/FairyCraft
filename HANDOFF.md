@@ -12,10 +12,11 @@ Branch `magic/step-4.5-pools`, made from main 18fe2ba (after PR 152). Plan: `doc
   - It counts `pool_moves` in order and skips moves that Arsenal entries teach.
   - `tooEarly`, plus `learnableNow` for scroll rewards.
 - `LoadoutRules.scrollProblem` is gated by the ladder.
-- JUnit: `PoolLadderTest`.
+- `magic/client/SpellWheelScreen`: hold Z (key `spell_wheel`) to open it, then point at a move and let go (or click). `LoadoutRules.place` puts the move in the picked slot, trading places with the slot it was in. It sends `loadout_set`, and the server still checks `canSwap`. Away from a Lacrima it only shows a message.
+- JUnit: `PoolLadderTest` (ladder, scroll gate, wheel placement).
 
 ## Next
 1. When PR 150 (quests) merges, merge main in. `Quests.scroll` ("pool") should then pick from `PoolLadder.learnableNow`.
-2. Spell wheel (client): hold Z at a Lacrima to show a radial of learned moves; flick and release to set the active slot. Server side, reuse the loadout intent and check `canSwap`.
+2. Spell wheel: check it in the bench (a `wheel` job) and add it to the key list in the docs/guide.
 3. Spellbook page in the K menu (Techniques tab): list every pool move with its rung (`PoolLadder.stepFor`), learned or locked, with a preview. The 3 presets already exist (`MagicData.Loadout.PRESETS`).
 4. GameTests: a Rank D mage can't read a Rank C scroll, and a wheel swap is refused away from a Lacrima.
