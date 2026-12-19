@@ -138,18 +138,20 @@ public final class Step41Shapes {
         }
     }
 
-    /** Fire Blast: heavy roaring orange fireball with jagged flame tongues, double heat rings & billowing smoke. */
+    /** Fire Blast: real layered roaring fire (white-yellow core, orange & red flickering flame licks, embers — NO solid shell!). */
     public static void fireBlast(FxCanvas c, Frame fr, boolean tell, double len, double s, double age,
                                  int tintRgb, boolean low) {
-        int vivid = 0xFF6B14, gold = 0xFFD04A, deep = 0x9C1F08, core = 0xFFF4C2;
+        int orange = 0xFF6E12, red = 0xC9210A, gold = 0xFFD84D, core = 0xFFFCE0;
         if (tell) {
-            double open = .3 + .7 * s;
+            double open = .35 + .65 * s;
+            float a = (float) (.5 + .5 * s);
             fr.at(0, .05, .5, A);
-            POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).roll(age * .3).scale(.36 * open);
-            celInk(c, ORB, Step33Shapes.DRAGON_FIRE, vivid, deep, (float) (.45 + .55 * s), .028f);
-            MeshFx.glow(ORB, POSE, Materials.argb(.78f, gold), c.glow());
-            POSE.scale(.72 * open);
-            MeshFx.glow(RING, POSE, Materials.argb(.72f, gold), c.glow());
+            POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.26 * open);
+            MeshFx.glow(ORB, POSE, Materials.argb(a * .95f, core), c.glow());
+            Step33Shapes.risingPuff(c, "fire", orange, true, A[0], A[1], A[2], .68 * open, Math.PI, a);
+            Step33Shapes.risingPuff(c, "wind", red, false, A[0], A[1] + .1, A[2] - .1, .52 * open, Math.PI, a * .85f);
+            POSE.scale(.68 * open);
+            MeshFx.glow(THIN_RING, POSE, Materials.argb(.65f * a, gold), c.glow());
             return;
         }
         double reach = Math.max(4, len);
@@ -158,46 +160,54 @@ public final class Step41Shapes {
         fr.at(0, 0, front, A);
         fr.dir(0, 0, 1, D);
 
-        // Chunky heavy orange-red core orb + hot white-gold glow shell.
-        double rad = .82 + .28 * Math.min(1, s * 1.6);
-        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).roll(age * .22).scale(rad);
-        celInk(c, ORB, Step33Shapes.DRAGON_FIRE, vivid, deep, fade, .036f);
-        POSE.scale(rad * .74);
-        MeshFx.glow(ORB, POSE, Materials.argb(.86f * fade, core), c.glow());
-        POSE.scale(rad * 1.32);
-        MeshFx.glow(ORB, POSE, Materials.argb(.22f * fade, gold), c.glow());
+        // Hot incandescent white-yellow core (glow only — zero solid shell or ink outline).
+        double flicker = 1 + .15 * Math.sin(age * 2.1);
+        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.44 * flicker);
+        MeshFx.glow(ORB, POSE, Materials.argb(.95f * fade, core), c.glow());
+        POSE.scale(.72 * flicker);
+        MeshFx.glow(ORB, POSE, Materials.argb(.58f * fade, gold), c.glow());
+        POSE.scale(1.12 * flicker);
+        MeshFx.glow(ORB, POSE, Materials.argb(.24f * fade, orange), c.glow());
 
-        // Eight jagged cel-shaded orange-gold flame tongues flaring backward off the blast head.
-        int tongues = low ? 5 : 8;
-        for (int i = 0; i < tongues; i++) {
-            double a = age * .22 + i * TAU / tongues;
-            double ox = Math.cos(a) * rad * .62, oy = Math.sin(a) * rad * .62;
-            fr.at(ox, oy, Math.max(.4, front - .35 - (i % 2) * .22), B);
-            fr.dir(Math.cos(a) * .42, Math.sin(a) * .42, -1, Z);
-            norm(Z);
-            POSE.origin(B[0], B[1], B[2]).aim(Z[0], Z[1], Z[2]).roll(a)
-                    .scale(.24, .2, .95 + .28 * Math.sin(age * .8 + i));
-            celInk(c, LANCE, Step33Shapes.DRAGON_FIRE, i % 2 == 0 ? gold : vivid, deep, fade, .024f);
+        // Layered tapering fire ribbon trail: bright gold core -> fiery orange -> deep red outer wash.
+        double back = Math.min(front + .5, 4.0);
+        ribbonBack(c, A, D, back, 1.05 * fade, red, .52f * fade);
+        ribbonBack(c, A, D, back * .92, .68 * fade, orange, .74f * fade);
+        ribbonBack(c, A, D, back * .75, .28 * fade, gold, .92f * fade);
+
+        // Roaring layered pixel flame licks swirling around the core & tapering backward (orange inner, red outer).
+        Step33Shapes.risingPuff(c, "fire", orange, true, A[0], A[1], A[2], 1.15 * flicker, Math.PI, fade);
+        int licks = low ? 7 : 12;
+        for (int i = 0; i < licks; i++) {
+            double frac = i / (double) licks;
+            double spin = age * .42 + i * 2.39996;
+            double spread = (.22 + .36 * frac) * (1 - frac * .32);
+            double pz = Math.max(.35, front - frac * Math.min(front, 3.6));
+            double px = Math.cos(spin) * spread + Math.sin(age * .9 + i) * .12;
+            double py = Math.sin(spin) * spread + frac * .22;
+            fr.at(px, py, pz, B);
+            double sz = (1.02 - frac * .52) * (.85 + .25 * Math.sin(age * 1.4 + i * 1.7));
+            // Inner orange flame billows near head, transitioning to deep flickering red licks further back.
+            if (i % 3 == 0) {
+                Step33Shapes.risingPuff(c, "wind", red, i % 2 == 0, B[0], B[1], B[2], sz * 1.05,
+                        Math.PI + Math.sin(spin) * .28, fade * (.92f - .28f * (float) frac));
+            } else {
+                Step33Shapes.risingPuff(c, "fire", i % 2 == 0 ? orange : gold, i % 2 == 0, B[0], B[1], B[2], sz,
+                        Math.PI + Math.cos(spin) * .22, fade * (.95f - .25f * (float) frac));
+            }
         }
 
-        // Counter-rotating double heat shock rings encircling the heavy blast.
-        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).roll(age * .2).scale(rad * 1.38);
-        MeshFx.glow(RING, POSE, Materials.argb(.82f * fade, gold), c.glow());
-        POSE.origin(A[0], A[1], A[2]).aim(fr.u[0] * .6 + fr.f[0] * .8, fr.u[1] * .6 + fr.f[1] * .8,
-                fr.u[2] * .6 + fr.f[2] * .8).roll(-age * .25).scale(rad * 1.62);
-        MeshFx.glow(THIN_RING, POSE, Materials.argb(.68f * fade, vivid), c.glow());
-
-        // Dense flame ribbon & billowing fire smoke puffs trailing behind.
-        double back = Math.min(front + .5, 3.6);
-        ribbonBack(c, A, D, back, .75 * fade, vivid, .62f * fade);
-        ribbonBack(c, A, D, back * .85, .32 * fade, gold, .85f * fade);
-        int puffs = low ? 4 : 7;
-        for (int i = 0; i < puffs; i++) {
-            double frac = i / (double) puffs;
-            double pz = Math.max(.4, front - .45 - frac * Math.min(front, 3.2));
-            fr.at(Math.sin(age * .35 + i * 2.1) * .35, Math.cos(age * .28 + i * 1.7) * .28, pz, B);
-            Step33Shapes.risingPuff(c, "fire", i % 2 == 0 ? vivid : gold, i % 3 == 0,
-                    B[0], B[1], B[2], .68 + .25 * (1 - frac), Math.PI, fade * (.9f - .3f * (float) frac));
+        // Flying glowing embers peeling upward and backward off the blaze.
+        int embers = low ? 4 : 8;
+        for (int i = 0; i < embers; i++) {
+            double ef = ((age * .12 + MoveShapes.hash(i, 31)) % 1.0);
+            double ang = i * 2.39996 + age * .18;
+            double ez = Math.max(.4, front - .35 - ef * 3.4);
+            double ex = Math.cos(ang) * (.35 + ef * .85);
+            double ey = Math.sin(ang) * (.28 + ef * .6) + ef * .55;
+            fr.at(ex, ey, ez, B);
+            POSE.origin(B[0], B[1], B[2]).axes(fr.r, fr.u, fr.f).scale(.085 * (1 - ef * .4));
+            MeshFx.glow(ORB, POSE, Materials.argb(fade * (1 - (float) ef * .5f), i % 2 == 0 ? core : orange), c.glow());
         }
 
         // Heavy detonation burst on impact.
@@ -205,11 +215,11 @@ public final class Step41Shapes {
             double impU = Math.clamp((s - .52) / .48, 0, 1);
             float flashA = (float) (1 - impU);
             fr.at(0, 0, reach, A);
-            POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).roll(impU * 1.4).scale(1.1 + 2.6 * impU);
-            MeshFx.glow(STAR6, POSE, Materials.argb(.92f * flashA, core), c.glow());
+            POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).roll(impU * 1.4).scale(1.15 + 2.5 * impU);
+            MeshFx.glow(STAR6, POSE, Materials.argb(.9f * flashA, core), c.glow());
             fr.at(0, -1.35, reach, A);
-            POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).scale(.9 + 3.2 * impU);
-            MeshFx.glow(RING, POSE, Materials.argb(.85f * flashA, vivid), c.glow());
+            POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).scale(.9 + 3.1 * impU);
+            MeshFx.glow(RING, POSE, Materials.argb(.82f * flashA, orange), c.glow());
         }
     }
 
@@ -232,147 +242,212 @@ public final class Step41Shapes {
         }
     }
 
-    /** Rainbow Fire: Stink Flame — ring of bold yellow flame tongues + unmistakable billowing yellow-green stink cloud! */
+    private static final int[] RAINBOW = {
+        0xFF2B2B, 0xFF7D1A, 0xFFE633, 0x35D94A, 0x26A8FF, 0x4E4DFF, 0xC642FF
+    };
+
+    private static int rainbowColor(double t) {
+        double p = ((t % 1.0) + 1.0) % 1.0 * RAINBOW.length;
+        int i0 = ((int) p) % RAINBOW.length, i1 = (i0 + 1) % RAINBOW.length;
+        float f = (float) (p - Math.floor(p));
+        int c0 = RAINBOW[i0], c1 = RAINBOW[i1];
+        int r = (int) (((c0 >> 16) & 0xFF) * (1 - f) + ((c1 >> 16) & 0xFF) * f);
+        int g = (int) (((c0 >> 8) & 0xFF) * (1 - f) + ((c1 >> 8) & 0xFF) * f);
+        int b = (int) ((c0 & 0xFF) * (1 - f) + (c1 & 0xFF) * f);
+        return (r << 16) | (g << 8) | b;
+    }
+
+    /**
+     * Rainbow Fire: Stink Flame — vibrant flames cycling continuously through all rainbow colours
+     * around the ground ring, with the stink as a thin, wispy yellow-green haze drifting on top.
+     */
     public static void stinkFlame(FxCanvas c, Frame fr, double radius, double age, double life, boolean low) {
         if (age > life) return;
         double rise = HeroShapes.snap(age, 4);
         double fade = age > life - 8 ? Math.max(.35, (life - age) / 8) : Math.min(1, age / 3);
-        int yellow = 0xFFE033, deepYel = 0xB38300, sickGreen = 0x99C93A, fogGreen = 0xC6E05A;
 
-        // Ground ring of tall jagged cel-shaded yellow flames.
-        int n = low ? 10 : 16;
-        for (int i = 0; i < n; i++) {
-            double a = i * TAU / n + age * .03;
-            double h = (.95 + .48 * MoveShapes.hash(i, 1) + .18 * Math.sin(age * .55 + i)) * rise * fade;
-            fr.at(Math.cos(a) * radius * .92, h * .38, Math.sin(a) * radius * .92, A);
-            fr.dir(0, 1, 0, D);
-            POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(a)
-                    .scale(.24, .22, h);
-            celInk(c, LANCE, Step33Shapes.DRAGON_FIRE, i % 2 == 0 ? yellow : 0xFFF380, deepYel, (float) fade, .026f);
+        // Segmented rainbow glowing ground ring.
+        int segs = low ? 14 : 21;
+        for (int i = 0; i < segs; i++) {
+            double a0 = i * TAU / segs, a1 = (i + 1) * TAU / segs;
+            int rgb = rainbowColor(i / (double) segs + age * .07);
+            fr.at(Math.cos(a0) * radius, .07, Math.sin(a0) * radius, A);
+            fr.at(Math.cos(a1) * radius, .07, Math.sin(a1) * radius, B);
+            beam(c, A, B, .2 * rise, Materials.argb((float) (.88 * fade), rgb));
         }
 
-        // Ground perimeter rings framing the toxic zone.
-        fr.at(0, .06, 0, A);
-        POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).scale(radius);
-        MeshFx.glow(RING, POSE, Materials.argb((float) (.85 * fade), yellow), c.glow());
-        POSE.scale(radius * .68);
-        MeshFx.glow(THIN_RING, POSE, Materials.argb((float) (.58 * fade), sickGreen), c.glow());
+        // Layered flickering rainbow pixel flames ringing the perimeter (no solid yellow spikes!).
+        int n = low ? 12 : 18;
+        for (int i = 0; i < n; i++) {
+            double a = i * TAU / n + age * .025;
+            double hueShift = i / (double) n + age * .075;
+            int baseRgb = rainbowColor(hueShift);
+            int tipRgb = rainbowColor(hueShift + .12);
+            double flicker = .82 + .32 * Math.sin(age * .85 + i * 1.9);
+            double bx = Math.cos(a) * radius * .92, bz = Math.sin(a) * radius * .92;
+            // Hot pale base puff + vivid mid flame + flickering rainbow tip.
+            fr.at(bx, .28 * rise, bz, A);
+            Step33Shapes.risingPuff(c, "wind", 0xFFF6C8, i % 2 == 0, A[0], A[1], A[2], .48 * rise, Math.PI, (float) (.78 * fade));
+            fr.at(bx, (.68 + .15 * flicker) * rise, bz, A);
+            Step33Shapes.risingPuff(c, "wind", baseRgb, i % 2 == 0, A[0], A[1], A[2], .78 * rise * flicker, Math.PI, (float) fade);
+            fr.at(bx, (1.28 + .22 * flicker) * rise, bz, A);
+            Step33Shapes.risingPuff(c, "wind", tipRgb, i % 3 == 0, A[0], A[1], A[2], .56 * rise * flicker,
+                    Math.PI + Math.sin(age * .7 + i) * .22, (float) (.9 * fade));
+        }
 
-        // Dense billowing yellow-green stink cloud rising thick across the AoE!
-        int clouds = low ? 10 : 18;
-        for (int i = 0; i < clouds; i++) {
-            double a = MoveShapes.hash(i, 3) * TAU + age * .045 * (i % 2 == 0 ? 1 : -1);
-            double r = Math.sqrt(MoveShapes.hash(i, 5)) * radius * .86;
-            double wave = (age * .055 + MoveShapes.hash(i, 7)) % 1.0;
-            double y = .28 + wave * 1.95;
-            double sz = (.62 + .42 * MoveShapes.hash(i, 9)) * rise;
+        // Thin, wispy stink haze drifting gently ON TOP of the rainbow flames (secondary read, never poison blobs).
+        int wisps = low ? 4 : 7;
+        for (int i = 0; i < wisps; i++) {
+            double a = MoveShapes.hash(i, 3) * TAU + age * .04;
+            double r = Math.sqrt(MoveShapes.hash(i, 5)) * radius * .72;
+            double wave = (age * .045 + MoveShapes.hash(i, 7)) % 1.0;
+            double y = 1.72 + wave * .92;
             fr.at(Math.cos(a) * r, y, Math.sin(a) * r, B);
-            Step33Shapes.risingPuff(c, "poison", i % 2 == 0 ? sickGreen : fogGreen, i % 3 == 0,
-                    B[0], B[1], B[2], sz, Math.PI, (float) (.78 * fade * (1 - wave * .35)));
-            if (i % 3 == 0) {
-                POSE.origin(B[0], B[1] + .25, B[2]).axes(fr.r, fr.u, fr.f).scale(.18 * (1 - wave * .4));
-                MeshFx.glow(ORB, POSE, Materials.argb((float) (.72 * fade), 0xE7FF66), c.glow());
-            }
+            Step33Shapes.risingPuff(c, "wind", 0xC6E05A, false, B[0], B[1], B[2],
+                    (.55 + .22 * wave) * rise, Math.PI, (float) (.26 * fade * (1 - wave * .45)));
         }
     }
 
-    /** Lightning Flame Dragon's Brilliant Flame (split off purple_rain): blazing fire orb fused with cyan-gold lightning! */
+    /** Lightning Flame Dragon's Brilliant Flame: roaring layered fire fused with crackling cyan-gold lightning (no urchin shell!). */
     public static void lightningFlameBrilliant(FxCanvas c, Frame fr, boolean tell, double len, double s,
                                                double age, boolean low) {
-        int fire = 0xFF7D1A, gold = 0xFFE35C, bolt = 0x9CEBFF, deep = 0x9E260A;
+        int fire = 0xFF7D1A, red = 0xCC220A, gold = 0xFFE35C, core = 0xFFFCE0, bolt = 0x9CEBFF;
         if (tell) {
+            double open = .35 + .65 * s;
+            float a = (float) (.5 + .5 * s);
             fr.at(0, 0, .5, A);
-            POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).roll(age * .35).scale(.3 + .28 * s);
-            celInk(c, ORB, Step33Shapes.DRAGON_FIRE, fire, deep, (float) (.5 + .5 * s), .028f);
-            POSE.scale(.5 + .3 * s);
-            MeshFx.glow(RING, POSE, Materials.argb(.85f, gold), c.glow());
+            POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.28 * open);
+            MeshFx.glow(ORB, POSE, Materials.argb(a, core), c.glow());
+            Step33Shapes.risingPuff(c, "fire", fire, true, A[0], A[1], A[2], .68 * open, Math.PI, a);
+            MoveShapes.bolt(c, A, new double[] {A[0] + .35, A[1] + .35, A[2]}, .06, (long) (age * 3), gold, bolt, c.light());
             return;
         }
         double reach = Math.max(5, len);
         double front = Math.min(reach, Math.max(1.8, reach * Math.min(1, s * 1.38)));
         float fade = (float) Math.clamp(1.25 - s * .85, 0, 1);
+        double flicker = 1 + .16 * Math.sin(age * 2.2);
         fr.at(0, 0, front, A);
         fr.dir(0, 0, 1, D);
 
-        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).roll(age * .3).scale(.78);
-        celInk(c, ORB, Step33Shapes.DRAGON_FIRE, fire, deep, fade, .034f);
-        POSE.scale(.62);
-        MeshFx.glow(ORB, POSE, Materials.argb(.9f * fade, 0xFFF7C8), c.glow());
+        // Hot white-yellow core + layered orange & deep red roaring flame licks (zero ink-outlined ball or spikes).
+        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.44 * flicker);
+        MeshFx.glow(ORB, POSE, Materials.argb(.96f * fade, core), c.glow());
+        POSE.scale(.72 * flicker);
+        MeshFx.glow(ORB, POSE, Materials.argb(.58f * fade, gold), c.glow());
+        Step33Shapes.risingPuff(c, "fire", fire, true, A[0], A[1], A[2], 1.12 * flicker, Math.PI, fade);
 
-        // Twin tilted lightning-flame rings orbiting the projectile.
-        for (int r = -1; r <= 1; r += 2) {
-            POSE.origin(A[0], A[1], A[2]).aim(r * .55, .65, .52).roll(age * .38 * r).scale(1.18);
-            MeshFx.glow(RING, POSE, Materials.argb(.85f * fade, r > 0 ? gold : bolt), c.glow());
+        int licks = low ? 6 : 10;
+        for (int i = 0; i < licks; i++) {
+            double frac = i / (double) licks;
+            double spin = age * .48 + i * 2.39996;
+            double pz = Math.max(.35, front - frac * Math.min(front, 3.4));
+            fr.at(Math.cos(spin) * (.22 + .3 * frac), Math.sin(spin) * (.22 + .3 * frac), pz, B);
+            double sz = (0.98 - frac * .48) * flicker;
+            if (i % 3 == 0) {
+                Step33Shapes.risingPuff(c, "wind", red, false, B[0], B[1], B[2], sz, Math.PI, fade * (.9f - .25f * (float) frac));
+            } else {
+                Step33Shapes.risingPuff(c, "fire", i % 2 == 0 ? fire : gold, i % 2 == 0, B[0], B[1], B[2], sz,
+                        Math.PI, fade * (.94f - .24f * (float) frac));
+            }
         }
-        // Jagged lightning arcs licking back along the blazing trail.
+
+        // Embers + crackling cyan-gold lightning arcs curling around the blazing flame core.
+        for (int i = 0; i < (low ? 3 : 6); i++) {
+            double ef = ((age * .14 + MoveShapes.hash(i, 41)) % 1.0);
+            double ang = i * 2.39996 + age * .25;
+            fr.at(Math.cos(ang) * (.38 + ef * .75), Math.sin(ang) * (.3 + ef * .6) + ef * .4,
+                    Math.max(.4, front - .3 - ef * 3.0), B);
+            POSE.origin(B[0], B[1], B[2]).axes(fr.r, fr.u, fr.f).scale(.085 * (1 - ef * .35));
+            MeshFx.glow(ORB, POSE, Materials.argb(fade * (1 - (float) ef * .45f), i % 2 == 0 ? bolt : core), c.glow());
+        }
         long step = (long) (age * 3);
-        for (int i = 0; i < (low ? 2 : 3); i++) {
-            double ang = i * TAU / 3 + age * .25;
-            fr.at(Math.cos(ang) * .45, Math.sin(ang) * .45, front, B);
-            fr.at(Math.cos(ang + .8) * .68, Math.sin(ang + .8) * .68, Math.max(.4, front - 2.6), C);
-            MoveShapes.bolt(c, B, C, .085, step + i * 17, gold, bolt, c.light());
+        for (int i = 0; i < (low ? 2 : 4); i++) {
+            double ang = i * TAU / (low ? 2 : 4) + age * .35;
+            fr.at(Math.cos(ang) * .62, Math.sin(ang) * .62, front + .1, B);
+            fr.at(Math.cos(ang + .95) * .82, Math.sin(ang + .95) * .82, Math.max(.4, front - 2.9), C);
+            MoveShapes.bolt(c, B, C, .09, step + i * 19, gold, bolt, c.light());
         }
-        ribbonBack(c, A, D, Math.min(front + .4, 3.2), .58 * fade, fire, .68f * fade);
+        ribbonBack(c, A, D, Math.min(front + .4, 3.6), .92 * fade, red, .48f * fade);
+        ribbonBack(c, A, D, Math.min(front + .4, 3.3), .58 * fade, fire, .72f * fade);
         ribbonBack(c, A, D, Math.min(front + .4, 2.8), .22 * fade, gold, .92f * fade);
     }
 
     // ---- 2. Gravity Family ----
 
-    /** Gravity Change: crushing downward compression rings, plunging pressure arrows & floating stone chunks! */
+    /**
+     * Gravity Change: dark-purple crushing dome pressing DOWN over the area, ground rings pulling
+     * INWARD toward the center, and debris/stones slammed downward (NO sideways white cones!).
+     */
     public static void gravityChange(FxCanvas c, Frame fr, double radius, double age, double life, boolean low) {
         if (age > life) return;
         double u = Math.clamp(age / Math.max(1, life), 0, 1);
-        float fade = (float) Math.clamp(1.22 - u * .75, .38, 1);
-        int vivid = 0x9B4DFF, deep = 0x2E1054, pale = 0xF3E6FF;
+        float fade = (float) Math.clamp(1.22 - u * .65, .42, 1);
+        int deep = 0x260A4A, mid = 0x521C8C, vivid = 0x8F47DB, rim = 0xC696FF;
 
-        // Heavy concentric dark-violet gravity well seal on the ground.
-        fr.at(0, .06, 0, A);
-        POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).roll(age * .06).scale(radius);
-        celInk(c, RING, Materials.GRAVITY, deep, 0x16072B, fade * .88f, .028f);
-        MeshFx.glow(RING, POSE, Materials.argb(.68f * fade, vivid), c.glow());
-        POSE.scale(radius * .62);
-        MeshFx.glow(THIN_RING, POSE, Materials.argb(.78f * fade, pale), c.glow());
-        POSE.origin(A[0], A[1] + .02, A[2]).aim(0, 1, 0).roll(-age * .08).scale(radius * .52, radius * .52, .03);
-        MeshFx.glow(STAR6, POSE, Materials.argb(.42f * fade, vivid), c.glow());
-
-        // Three thick pulsing compression rings slamming downward continuously.
-        for (int k = 0; k < 3; k++) {
-            double cycle = (age * .095 + k / 3.0) % 1.0;
-            double h = 3.2 * (1 - cycle) + .12;
-            double rr = radius * (.96 - cycle * .22);
+        // 1. Dark-purple translucent dome pressing DOWN from above (cel translucent pass — NOT bright white additive!).
+        double press = 1 - Math.pow(1 - Math.min(1, u * 1.45), 2);
+        double domeH = 3.1 - 1.35 * press;
+        int levels = low ? 3 : 5;
+        for (int k = 0; k < levels; k++) {
+            double t = k / (double) Math.max(1, levels - 1);
+            double h = .1 + t * domeH;
+            double rr = radius * Math.cos(t * Math.PI * .46);
+            if (rr < .35) continue;
             fr.at(0, h, 0, A);
             POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).scale(rr);
-            MeshFx.glow(RING, POSE, Materials.argb((float) (.78 * fade * cycle), k == 0 ? pale : vivid), c.glow());
+            MeshFx.body(RING, POSE, Materials.GRAVITY.tile(),
+                    Materials.argb(fade * (float) (.44 + .22 * (1 - t)), k == levels - 1 ? deep : mid),
+                    Materials.argb(fade * (float) (.44 + .22 * (1 - t)), deep),
+                    MeshFx.FULL_BRIGHT, c.translucent());
+        }
+        // Dark-purple dome cap shell hovering above and pushing straight down.
+        fr.at(0, domeH * .38, 0, A);
+        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(radius * .92, domeH * .68, radius * .92);
+        MeshFx.body(ORB, POSE, Materials.GRAVITY.tile(),
+                Materials.argb(fade * .24f, mid), Materials.argb(fade * .32f, deep),
+                MeshFx.FULL_BRIGHT, c.translucent());
+
+        // 2. Ground rings PULLING INWARD toward the center + radial inward pull arrows!
+        fr.at(0, .06, 0, A);
+        POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).roll(-age * .05).scale(radius);
+        celInk(c, RING, Materials.GRAVITY, deep, 0x110324, fade * .92f, .028f);
+        for (int k = 0; k < 2; k++) {
+            double cycle = (age * .09 + k * .5) % 1.0; // 0 (edge) -> 1 (center) = PULLING INWARD
+            double rr = Math.max(.35, radius * (1 - cycle * .88));
+            fr.at(0, .09, 0, A);
+            POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).scale(rr);
+            MeshFx.body(THIN_RING, POSE, Materials.GRAVITY.tile(),
+                    Materials.argb(fade * (float) (.78 * (1 - cycle * .3)), vivid),
+                    Materials.argb(fade * (float) (.78 * (1 - cycle * .3)), deep),
+                    MeshFx.FULL_BRIGHT, c.translucent());
+        }
+        int pulls = low ? 5 : 8;
+        for (int i = 0; i < pulls; i++) {
+            double a = i * TAU / pulls - age * .03;
+            double cycle = (age * .12 + i * .13) % 1.0;
+            double rOuter = radius * (.95 - cycle * .52);
+            double rInner = Math.max(.25, rOuter - .75);
+            fr.at(Math.cos(a) * rOuter, .11, Math.sin(a) * rOuter, B);
+            fr.at(Math.cos(a) * rInner, .09, Math.sin(a) * rInner, C);
+            beam(c, B, C, .12, Materials.argb(fade * .78f, rim));
         }
 
-        // Bold downward gravity-crush streaks / spears plunging into the ground.
-        int streaks = low ? 5 : 8;
-        for (int i = 0; i < streaks; i++) {
-            double a = i * TAU / streaks + age * .04;
-            double rr = radius * (.45 + .38 * (i % 2));
-            double fall = (age * .18 + i * .19) % 1.0;
-            double top = 3.8 * (1 - fall) + .6;
-            fr.at(Math.cos(a) * rr, top, Math.sin(a) * rr, B);
-            fr.dir(0, -1, 0, D);
-            POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).scale(.13, .13, .95);
-            celInk(c, LANCE, Materials.GRAVITY, pale, vivid, fade, .016f);
-            fr.at(Math.cos(a) * rr, top + 1.1, Math.sin(a) * rr, C);
-            beam(c, B, C, .11, Materials.argb((float) (.68 * fade), vivid));
-        }
-
-        // Floating fractured stone chunks suspended inside the well, slamming down late.
+        // 3. Downward dark-purple pressure streaks & fractured rocks SLAMMED down to the ground!
         int rocks = low ? 5 : 9;
         for (int i = 0; i < rocks; i++) {
-            double a = i * 2.39996 + age * .08;
-            double rr = radius * (.35 + .52 * MoveShapes.hash(i, 11));
-            double bob = Math.sin(age * .22 + i * 1.3) * .35;
-            double lift = u > .72 ? (1 - (u - .72) / .28) : 1;
-            double y = Math.max(.18, (.9 + 1.45 * MoveShapes.hash(i, 13) + bob) * lift);
-            double sz = .18 + .14 * MoveShapes.hash(i, 17);
-            float rockA = u > .78 ? (float) Math.clamp((1 - u) / .22, 0, 1) : 1f;
+            double a = i * 2.39996 + age * .02;
+            double rr = radius * (.3 + .52 * MoveShapes.hash(i, 11));
+            double startY = 1.6 + 1.35 * MoveShapes.hash(i, 13);
+            double slam = Math.min(1, u * 1.55 + MoveShapes.hash(i, 19) * .25);
+            double y = Math.max(.14, startY * (1 - slam * slam));
+            double sz = .18 + .15 * MoveShapes.hash(i, 17);
             fr.at(Math.cos(a) * rr, y, Math.sin(a) * rr, B);
-            POSE.origin(B[0], B[1], B[2]).axes(fr.r, fr.u, fr.f).roll(a + age * .15).scale(sz, sz * 1.15, sz * .85);
-            celInk(c, PRISM, Materials.EARTH, i % 3 == 0 ? 0x9B86B3 : 0x7A6D80, 0x362C42, rockA, .022f);
+            POSE.origin(B[0], B[1], B[2]).axes(fr.r, fr.u, fr.f).roll(a).scale(sz, sz * (1 - slam * .25), sz * .85);
+            celInk(c, PRISM, Materials.EARTH, i % 3 == 0 ? 0x6E568A : 0x5A4C66, deep, fade, .022f);
+            // Vertical dark-violet crushing line directly above each falling stone pushing it down.
+            fr.at(Math.cos(a) * rr, y + .15, Math.sin(a) * rr, B);
+            fr.at(Math.cos(a) * rr, Math.min(domeH + .3, y + 1.45), Math.sin(a) * rr, C);
+            beam(c, B, C, .09, Materials.argb(fade * .65f, vivid));
         }
     }
 

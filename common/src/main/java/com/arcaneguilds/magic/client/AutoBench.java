@@ -349,13 +349,14 @@ final class AutoBench {
                         "arcaneguilds:rainbow_fire_stink_flame",
                         "arcaneguilds:lightning_flame_dragons_brilliant_flame",
                         "arcaneguilds:gravity_change", "arcaneguilds:undrawn_slice_kata",
-                        "arcaneguilds:flight_kata", "arcaneguilds:giant_stomp",
+                        "arcaneguilds:flight_kata",
                         "arcaneguilds:bat_full_swarm", "arcaneguilds:alegria_full_carnival" -> true;
                 default -> false;
             };
             jobs.add(new Job(dir, "hero", () -> LookBench.catalog(root.resolve(dir), laneTargets)));
-            jobs.add(new Job(dir + "-iron-bull", "self-close", () -> LookBench.catalog(root.resolve(dir),
-                    move -> "arcaneguilds:beast_arm_iron_bull".equals(move.id()))));
+            jobs.add(new Job(dir + "-self", "self-close", () -> LookBench.catalog(root.resolve(dir),
+                    move -> "arcaneguilds:beast_arm_iron_bull".equals(move.id())
+                            || "arcaneguilds:giant_stomp".equals(move.id()))));
             return;
         }
         // Step 4.1 Ice-Make pilot fast review mode: Lance & Snow Dragon (day+night close+side) + powerups & dual modes.
@@ -493,19 +494,20 @@ final class AutoBench {
         jobs.add(new Job("pilot-side", "side", () -> LookBench.catalog(root.resolve("pilot-side"),
                 move -> "arcaneguilds:ice_make_lance".equals(move.id())
                         || "arcaneguilds:ice_make_snow_dragon".equals(move.id()))));
-        // Step 4.1 items 2-5 review shots in normal CI bench (centered self-close camera for Iron Bull).
+        // Step 4.1 items 2-5 review shots in normal CI bench (centered self-close camera for Iron Bull & Giant Stomp).
         Predicate<MoveDef> step41Lane = move -> switch (move.id()) {
             case "arcaneguilds:purple_rain", "arcaneguilds:fire_blast", "arcaneguilds:blue_fire",
                     "arcaneguilds:rainbow_fire_stink_flame",
                     "arcaneguilds:lightning_flame_dragons_brilliant_flame",
                     "arcaneguilds:gravity_change", "arcaneguilds:undrawn_slice_kata",
-                    "arcaneguilds:flight_kata", "arcaneguilds:giant_stomp",
+                    "arcaneguilds:flight_kata",
                     "arcaneguilds:bat_full_swarm", "arcaneguilds:alegria_full_carnival" -> true;
             default -> false;
         };
         jobs.add(new Job("step41-after", "hero", () -> LookBench.catalog(root.resolve("step41-after"), step41Lane)));
-        jobs.add(new Job("step41-iron-bull", "self-close", () -> LookBench.catalog(root.resolve("step41-after"),
-                move -> "arcaneguilds:beast_arm_iron_bull".equals(move.id()))));
+        jobs.add(new Job("step41-self", "self-close", () -> LookBench.catalog(root.resolve("step41-after"),
+                move -> "arcaneguilds:beast_arm_iron_bull".equals(move.id())
+                        || "arcaneguilds:giant_stomp".equals(move.id()))));
         // Dec 13 (Evan: the power-ups need a lot of work): one close look at each power-up, three-quarter view.
         if ("1".equals(System.getenv("FC_BENCH_POWERUPS_REVIEW"))) {
             // Round 2: the eruption at five moments of its first second, all five power-ups side by side.
