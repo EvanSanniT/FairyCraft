@@ -316,8 +316,9 @@ public final class Armour {
         double base = 1 + Stats.speedBonus(p) + (role == MagicRole.SPEED ? MagicRole.SPEED_BONUS : 0);
         // Stat and gear modifiers add to the base. The held travel form multiplies that result.
         double ceiling = HIGH_SPEED_RUN / VANILLA_GRASS_SPRINT / TravelModes.speedMultiplier(p);
-        // A speed bonus never turns into a slowdown when the player is already at the ceiling; Purgatory's -12% stays.
-        return requested <= 0 ? requested : Math.max(0, Math.min(requested, ceiling - base));
+        // Codex's ceiling: a drawn Requip set holds the total at High Speed's run (it can trim a mage already past it,
+        // e.g. max Speed in Flight Armor) but never pushes below it.
+        return Math.min(requested, ceiling - base);
     }
 
     static void syncAttributes(ServerPlayer player) {
