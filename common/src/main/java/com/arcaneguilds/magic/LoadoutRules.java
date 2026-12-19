@@ -312,7 +312,8 @@ public final class LoadoutRules {
             return "Written in " + magic + ". Only its mages can read it.";
         if (known(catalog, d).contains(m)) return "You already know this move.";
         if (!ofSchool(catalog, d.school, m.id())) return "This scroll teaches nothing you can learn.";
-        return null;
+        // Step 4.5: the rank (or prestige) says when a pool move's scroll can be read.
+        return PoolLadder.tooEarly(catalog.schools().get(d.school.id), m.id(), d.level(), d.prestige());
     }
 
     /** Op support ({@code /fc move revoke}): forgets a learned move and takes it out of the loadout. */
