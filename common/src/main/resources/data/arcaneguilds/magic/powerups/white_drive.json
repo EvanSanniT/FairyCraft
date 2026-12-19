@@ -4,7 +4,7 @@
   "magics": [
     "arcaneguilds:white_dragon_slayer"
   ],
-  "unlock": {
+  "unlock": { "prestige": 3,
     "rank": "B"
   },
   "drain_per_sec": 7.5,

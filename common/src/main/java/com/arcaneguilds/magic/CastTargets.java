@@ -29,13 +29,14 @@ final class CastTargets {
                 || e.isAlliedTo(p)
                 || p.server.isUnderSpawnProtection(p.serverLevel(), e.blockPosition(), p))
             return false;
-        if (e instanceof ServerPlayer mage)
-            return !mage.isCreative()
-                    && !mage.isSpectator()
-                    && p.server.isPvpAllowed()
-                    && com.arcaneguilds.core.config.ServerSettings.magicPvP(p.server)
+        if (e instanceof ServerPlayer mage) {
+            if (mage.isCreative() || mage.isSpectator() || !p.server.isPvpAllowed()) return false;
+            if (com.arcaneguilds.land.Duels.state(p, mage) > 0) return true;   // duellists, guild mates or not
+            return com.arcaneguilds.core.config.ServerSettings.magicPvP(p.server)
                     && p.canHarmPlayer(mage)
-                    && !GuildData.get(p.server).sameGuild(p.getUUID(), mage.getUUID());
+                    && !GuildData.get(p.server).sameGuild(p.getUUID(), mage.getUUID())
+                    && com.arcaneguilds.land.Land.pvp(p, mage);                // zones, the PvP setting, parties
+        }
         return !(e instanceof net.minecraft.world.entity.decoration.ArmorStand)
                 && !(e instanceof net.minecraft.world.entity.npc.Npc)
                 && !e.isInvulnerable();

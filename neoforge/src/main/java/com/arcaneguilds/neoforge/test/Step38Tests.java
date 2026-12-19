@@ -58,10 +58,10 @@ public class Step38Tests {
                     "A matching foreign spell hurts and teaches " + id + " (HP " + initial[0] + " -> " + b.getHealth()
                             + ", learned " + data(b).lost().powerups() + ", PvP target " + Casting.enemy(a, b) + ")");
             h.assertTrue(a.getHealth() == casterHealth, "The spell leaves its caster unhurt");
-            h.assertFalse(PowerUps.equip(b, id), "Learning the mode early does not bypass level 41");
-            data(b).setProgress(41, 0, 0);
+            h.assertFalse(PowerUps.equip(b, id), "Learning the mode early does not bypass Prestige III");
+            data(b).setProgress(40, 0, 3);
             Stats.recompute(b);
-            h.assertTrue(PowerUps.equip(b, id), "Level 41 can equip a learned mode");
+            h.assertTrue(PowerUps.equip(b, id), "Prestige III can equip a learned mode");
             Casting.clear(a);
             Casting.clear(b);
             Casting.clear(third);
@@ -124,7 +124,7 @@ public class Step38Tests {
     @GameTest(template = "empty", batch = "step38")
     public static void lightningFlameChainsToOneEnemyAndUsesTheSharedSlot(GameTestHelper h) {
         int y = 134;
-        var p = mage(h, School.FIRE_DRAGON_SLAYER, y, 1, 1, 85, 0);
+        var p = mage(h, School.FIRE_DRAGON_SLAYER, y, 1, 1, 85, 3);
         h.assertTrue(PowerUps.unlock(p, FLAME) && PowerUps.equip(p, FLAME), "Fire unlocks and equips the mode");
         var d = data(p);
         float startingMana = d.mana(), health = p.getHealth();
@@ -164,7 +164,7 @@ public class Step38Tests {
     @GameTest(template = "empty", batch = "step38")
     public static void ironShadowPiercesAndDives(GameTestHelper h) {
         int y = 154;
-        var p = mage(h, School.IRON_DRAGON_SLAYER, y, 1, 1, 60, 0);
+        var p = mage(h, School.IRON_DRAGON_SLAYER, y, 1, 1, 60, 3);
         var front = foe(h, 1, y, 4);
         var back = foe(h, 1, y, 6);
         var furthest = foe(h, 1, y, 8);
@@ -243,7 +243,7 @@ public class Step38Tests {
 
     private static void whiteShadowHit(GameTestHelper h, School defender, int y) {
         h.getLevel().getServer().setPvpAllowed(true);
-        var p = mage(h, School.SHADOW_DRAGON_SLAYER, y, 1, 1, 60, 0);
+        var p = mage(h, School.SHADOW_DRAGON_SLAYER, y, 1, 1, 60, 3);
         var target = mage(h, defender, y, 1, 5, 60, 0);
         var move = MagicKits.active().move("arcaneguilds:shadow_dragons_roar");
         if (defender == School.SHADOW_DRAGON_SLAYER)
