@@ -269,10 +269,20 @@ final class FxPresets {
                 });
 
         reg("arcaneguilds:ice_lance", Materials.ICE, Mark.FROST, Pose.FIST_ON_PALM)
-                .projectileTrail().benchRange(10)
+                .projectileTrail().duration(22).benchRange(10)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
-                    if (tell) KitShapes.lanceTell(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u, u * t.duration(), m.canvas().light());
-                    else KitShapes.lances(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), len, u, m.canvas().light());
+                    if (tell) com.arcaneguilds.magic.client.fx.PilotIceShapes.lanceTell(
+                            m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u, u * t.duration(), lowFx);
+                    else com.arcaneguilds.magic.client.fx.PilotIceShapes.lances(
+                            m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Math.max(4, len), u, u * t.duration(), lowFx);
+                })
+                .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
+                    double s = elapsed / (double) Math.max(1, duration);
+                    com.arcaneguilds.magic.client.fx.PilotIceShapes.lances(canvas,
+                            LedgerEffects.frame(LedgerEffects.basis(canvas,
+                                    eye.add(0, -.25, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            10, s, elapsed, LedgerEffects.low());
+                    return true;
                 });
 
         reg("arcaneguilds:water_lock", Materials.WATER, Mark.SPLASH, Pose.PALM_THRUST)
@@ -691,16 +701,21 @@ final class FxPresets {
                 });
 
         reg("arcaneguilds:snow_dragon", Materials.LYON_ICE, Mark.FROST, Pose.FIST_ON_PALM)
-                .groundSeal().duration(16)
+                .groundSeal().duration(24).benchRange(12)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
-                    if (tell) MoveShapes.laneMarker(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), 1.6, .8,
-                            d == null ? 24 : d.range(), -1.5, SchoolFx.DYNAMIC_ICE_MAKE.primary, (float) (.3 + .5 * u));
-                    else Step14Shapes.snowDragon(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), z, u * t.duration(), m.canvas().light());
+                    if (tell) com.arcaneguilds.magic.client.fx.PilotIceShapes.snowDragonTell(
+                            m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
+                            d == null ? 18 : d.range(), u, u * t.duration(), lowFx);
+                    else com.arcaneguilds.magic.client.fx.PilotIceShapes.snowDragon(
+                            m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
+                            Math.max(1.5, z), Math.max(8, len), u * t.duration(), t.duration(), lowFx);
                 })
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
-                    Step14Shapes.snowDragon(canvas, LedgerEffects.frame(LedgerEffects.basis(canvas,
-                            eye.add(0, -.3, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
-                            14 * elapsed / (double) Math.max(1, duration), elapsed, canvas.light());
+                    double s = elapsed / (double) Math.max(1, duration);
+                    com.arcaneguilds.magic.client.fx.PilotIceShapes.snowDragon(canvas,
+                            LedgerEffects.frame(LedgerEffects.basis(canvas,
+                                    eye.add(0, -.25, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
+                            11 * Math.min(1, s * 1.25), 11, elapsed, duration, LedgerEffects.low());
                     return true;
                 });
 

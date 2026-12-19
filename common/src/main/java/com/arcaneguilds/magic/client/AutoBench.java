@@ -330,6 +330,26 @@ final class AutoBench {
 
     private static void plan() {
         Path root = root();
+        // Step 4.1 Ice-Make pilot fast review mode: Lance & Snow Dragon (day+night close+side) + powerups & dual modes.
+        if ("1".equals(System.getenv("FC_BENCH_41_PILOT"))) {
+            Predicate<MoveDef> pilot = move -> "arcaneguilds:ice_make_lance".equals(move.id())
+                    || "arcaneguilds:ice_make_snow_dragon".equals(move.id());
+            jobs.add(new Job("pilot-close", "hero", () -> LookBench.catalog(root.resolve("pilot-close"), pilot)));
+            jobs.add(new Job("pilot-side", "side", () -> LookBench.catalog(root.resolve("pilot-side"), pilot)));
+            jobs.add(new Job("powerups", "powerups", () -> {
+                LookScenes.removeFormers();
+                LookScenes.dualModesClose = false;
+                LookScenes.dragonForceElements = false;
+                LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("powerups"));
+            }));
+            jobs.add(new Job("powerups-dual", "powerups-dual", () -> {
+                LookScenes.removeFormers();
+                LookScenes.dualModesClose = true;
+                LookScenes.dragonForceElements = false;
+                LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("powerups-dual"));
+            }));
+            return;
+        }
         // Step 4.17 targeted review mode: captures only the PR #143 review targets quickly.
         if ("1".equals(System.getenv("FC_BENCH_417_REVIEW"))) {
             Predicate<MoveDef> targets = move -> switch (move.id()) {
@@ -438,6 +458,13 @@ final class AutoBench {
                 move -> "arcaneguilds:fire_dragons_wing_attack".equals(move.id()))));
         jobs.add(new Job("wing-attack-side", "side", () -> LookBench.catalog(root.resolve("wing-attack-side"),
                 move -> "arcaneguilds:fire_dragons_wing_attack".equals(move.id()))));
+        // Step 4.1 pilot: Ice-Make: Lance and Ice-Make: Snow Dragon close-ups & side views in normal CI bench.
+        jobs.add(new Job("pilot-close", "hero", () -> LookBench.catalog(root.resolve("pilot-close"),
+                move -> "arcaneguilds:ice_make_lance".equals(move.id())
+                        || "arcaneguilds:ice_make_snow_dragon".equals(move.id()))));
+        jobs.add(new Job("pilot-side", "side", () -> LookBench.catalog(root.resolve("pilot-side"),
+                move -> "arcaneguilds:ice_make_lance".equals(move.id())
+                        || "arcaneguilds:ice_make_snow_dragon".equals(move.id()))));
         // Dec 13 (Evan: the power-ups need a lot of work): one close look at each power-up, three-quarter view.
         if ("1".equals(System.getenv("FC_BENCH_POWERUPS_REVIEW"))) {
             // Round 2: the eruption at five moments of its first second, all five power-ups side by side.
