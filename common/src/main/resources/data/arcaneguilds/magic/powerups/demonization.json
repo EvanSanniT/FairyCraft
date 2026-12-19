@@ -4,7 +4,7 @@
   "magics": [
     "arcaneguilds:ice_devil_slayer"
   ],
-  "unlock": {
+  "unlock": { "prestige": 3,
     "rank": "S"
   },
   "drain_per_sec": 9,

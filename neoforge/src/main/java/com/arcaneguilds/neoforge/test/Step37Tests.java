@@ -76,7 +76,9 @@ public class Step37Tests {
         int y = 15;
         var p = mage(h, School.FIRE_DRAGON_SLAYER, y, 1, 1, 70, 0);
         var d = data(p);
-        h.assertFalse(PowerUps.equip(p, FORCE), "A first-generation A mage cannot equip Dragon Force");
+        h.assertFalse(PowerUps.equip(p, FORCE), "A mage below Prestige III cannot equip Dragon Force");
+        d.setProgress(70, 0, 3);
+        Stats.recompute(p);
         d.setLost(d.lost().withOffer(p.getScoreboardName(), 0, "test", 3).awakened());
         d.regen(d.maxMana());
         var near = foe(h, 1, y, 5);
@@ -92,12 +94,12 @@ public class Step37Tests {
             near.discard();
             d.regen(d.maxMana());
             double speed = p.getAttributeValue(Attributes.MOVEMENT_SPEED);
-            h.assertTrue(PowerUps.equip(p, FORCE), "Generation three can equip Dragon Force at rank A");
+            h.assertTrue(PowerUps.equip(p, FORCE), "Prestige III can equip Dragon Force at rank A");
             d.spend(d.mana() - 12, now(p));
             h.assertFalse(PowerUps.toggle(p), "The mage needs enough Mana to start and sustain the first tick");
             d.regen(d.maxMana());
             float mana = d.mana();
-            h.assertTrue(PowerUps.toggle(p), "Generation three can transform at rank A");
+            h.assertTrue(PowerUps.toggle(p), "Prestige III can transform at rank A");
             afterStart[0] = d.mana();
             h.assertTrue(afterStart[0] == mana - 12, "Dragon Force pays the start cost");
             h.assertTrue(Math.abs(p.getAttributeValue(Attributes.MOVEMENT_SPEED) / speed - 1.2) < .001,
@@ -130,8 +132,8 @@ public class Step37Tests {
     private static void drive(GameTestHelper h, School school, String id, String spell, int y, String wrong) {
         var p = mage(h, school, y, 1, 1, 59, 0);
         var d = data(p);
-        h.assertFalse(PowerUps.equip(p, id), "Drive is locked before B");
-        d.setProgress(60, 0, 0);
+        h.assertFalse(PowerUps.equip(p, id), "Drive is locked before Prestige III");
+        d.setProgress(60, 0, 3);
         Stats.recompute(p);
         h.assertFalse(PowerUps.equip(p, wrong), "Drive checks the school");
         var first = foe(h, 1, y, 4);
@@ -149,7 +151,7 @@ public class Step37Tests {
             p.moveTo(origin);
             powered[0] = foe(h, 1, y, 4);
             poweredHp[0] = powered[0].getHealth();
-            h.assertTrue(PowerUps.equip(p, id) && PowerUps.toggle(p), "Drive starts at rank B");
+            h.assertTrue(PowerUps.equip(p, id) && PowerUps.toggle(p), "Drive starts at Prestige III");
             cast(p, spell, powered[0]);
         });
         h.runAfterDelay(57, () -> {
@@ -159,7 +161,7 @@ public class Step37Tests {
         });
         h.runAfterDelay(60, () -> {
             h.assertTrue(!PowerUps.active(p) && p.hasEffect(MobEffects.WEAKNESS), "Depletion ends Drive and drains the mage");
-            d.setProgress(85, 0, 0);
+            d.setProgress(85, 0, 3);
             d.regen(d.maxMana());
             h.assertTrue(PowerUps.equip(p, FORCE), "A different power-up may be equipped");
             h.assertFalse(PowerUps.toggle(p), "Another power-up cannot bypass the shared cooldown");
@@ -185,9 +187,9 @@ public class Step37Tests {
         var p = mage(h, School.ICE_DEVIL_SLAYER, y, 1, 1, 84, 0);
         var demon = mage(h, School.DEMON, y, 1, 5, 80, 1);
         var witness = foe(h, 2, y, 5);
-        h.assertFalse(PowerUps.equip(p, DEVIL), "Demonization opens at S");
+        h.assertFalse(PowerUps.equip(p, DEVIL), "Demonization opens at Prestige III");
         h.assertFalse(PowerUps.equip(demon, DEVIL), "A Demon mage cannot equip Demonization");
-        data(p).setProgress(85, 0, 0);
+        data(p).setProgress(85, 0, 3);
         Stats.recompute(p);
         Casting.castPoolForTest(demon, "arcaneguilds:satan_soul_full");
         float[] before = {0}, firstHit = {0};
@@ -236,8 +238,8 @@ public class Step37Tests {
         var p = mage(h, School.FIRE_GOD_SLAYER, y, 1, 1, 84, 0);
         var defender = mage(h, School.WATER, y, 5, 1, 59, 0);
         var schoolData = data(p);
-        h.assertFalse(PowerUps.equip(p, GOD), "God's Wrath opens at S");
-        schoolData.setProgress(85, 0, 0);
+        h.assertFalse(PowerUps.equip(p, GOD), "God's Wrath opens at Prestige III");
+        schoolData.setProgress(85, 0, 3);
         Stats.recompute(p);
         data(defender).setStat(Stat.DEFENSE, 70);
         double reduction = Stats.defenseReduction(defender);
@@ -295,8 +297,8 @@ public class Step37Tests {
 
     @GameTest(template = "empty", batch = "step37")
     public static void transformingEitherSlayerDisablesSameElementImmunity(GameTestHelper h) {
-        var a = mage(h, School.FIRE_DRAGON_SLAYER, 144, 1, 1, 85, 0);
-        var b = mage(h, School.FIRE_DRAGON_SLAYER, 144, 1, 5, 85, 0);
+        var a = mage(h, School.FIRE_DRAGON_SLAYER, 144, 1, 1, 85, 3);
+        var b = mage(h, School.FIRE_DRAGON_SLAYER, 144, 1, 5, 85, 3);
         var roar = MagicKits.active().move("arcaneguilds:fire_dragons_roar");
         h.assertTrue(SlayerPassives.spell(a, b, roar), "Unpowered same-element Slayers absorb the spell");
         h.assertTrue(PowerUps.equip(a, FORCE) && PowerUps.toggle(a), "One Slayer powers up");
@@ -314,7 +316,7 @@ public class Step37Tests {
     /** Evan's pick 4 (Dec 13): eat your element at low health and burst into your power-up, once a day. */
     @GameTest(template = "empty", batch = "step37_polish")
     public static void eatingYourElementAtLowHealthStartsThePowerUp(GameTestHelper h) {
-        var p = mage(h, School.FIRE_DRAGON_SLAYER, 200, 1, 1, 85, 0);
+        var p = mage(h, School.FIRE_DRAGON_SLAYER, 200, 1, 1, 85, 3);
         var d = data(p);
         h.assertTrue(PowerUps.equip(p, FORCE), "Dragon Force equips at S");
         d.setLost(d.lost().withPowerUp(FORCE, now(p) + PowerUps.COOLDOWN));
@@ -339,7 +341,7 @@ public class Step37Tests {
     @GameTest(template = "empty", batch = "step37_polish", timeoutTicks = 80)
     public static void firstSpellInAPowerUpBursts(GameTestHelper h) {
         int y = 216;
-        var p = mage(h, School.FIRE_DRAGON_SLAYER, y, 1, 1, 85, 0);
+        var p = mage(h, School.FIRE_DRAGON_SLAYER, y, 1, 1, 85, 3);
         var target = foe(h, 1, y, 4);
         var beside = foe(h, 3, y, 4);
         float targetHp = target.getHealth(), besideHp = beside.getHealth(), casterHp = p.getHealth();
@@ -371,7 +373,7 @@ public class Step37Tests {
     @GameTest(template = "empty", batch = "step37_polish", timeoutTicks = 60)
     public static void powerUpEruptsBeforeYouCanCast(GameTestHelper h) {
         int y = 232;
-        var p = mage(h, School.FIRE_DRAGON_SLAYER, y, 1, 1, 85, 0);
+        var p = mage(h, School.FIRE_DRAGON_SLAYER, y, 1, 1, 85, 3);
         var target = foe(h, 1, y, 4);
         float hp = target.getHealth();
         var fist = "arcaneguilds:fire_dragons_iron_fist";
