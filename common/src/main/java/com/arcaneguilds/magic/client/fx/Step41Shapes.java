@@ -160,14 +160,12 @@ public final class Step41Shapes {
         fr.at(0, 0, front, A);
         fr.dir(0, 0, 1, D);
 
-        // Hot incandescent white-yellow core (glow only — zero solid shell or ink outline).
+        // Hot incandescent white-yellow core (tight glow only — zero oversized sphere shell or ink outline!).
         double flicker = 1 + .15 * Math.sin(age * 2.1);
-        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.44 * flicker);
+        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.26 * flicker);
         MeshFx.glow(ORB, POSE, Materials.argb(.95f * fade, core), c.glow());
-        POSE.scale(.72 * flicker);
-        MeshFx.glow(ORB, POSE, Materials.argb(.58f * fade, gold), c.glow());
-        POSE.scale(1.12 * flicker);
-        MeshFx.glow(ORB, POSE, Materials.argb(.24f * fade, orange), c.glow());
+        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.44 * flicker);
+        MeshFx.glow(ORB, POSE, Materials.argb(.48f * fade, gold), c.glow());
 
         // Layered tapering fire ribbon trail: bright gold core -> fiery orange -> deep red outer wash.
         double back = Math.min(front + .5, 4.0);
@@ -176,7 +174,13 @@ public final class Step41Shapes {
         ribbonBack(c, A, D, back * .75, .28 * fade, gold, .92f * fade);
 
         // Roaring layered pixel flame licks swirling around the core & tapering backward (orange inner, red outer).
-        Step33Shapes.risingPuff(c, "fire", orange, true, A[0], A[1], A[2], 1.15 * flicker, Math.PI, fade);
+        Step33Shapes.risingPuff(c, "fire", orange, true, A[0], A[1], A[2], 1.24 * flicker, Math.PI, fade);
+        for (int k = 0; k < 3; k++) {
+            double ca = age * .48 + k * TAU / 3;
+            fr.at(Math.cos(ca) * .26, Math.sin(ca) * .26, Math.max(.35, front - .12 - k * .14), B);
+            Step33Shapes.risingPuff(c, k == 2 ? "wind" : "fire", k == 2 ? red : orange, k == 0,
+                    B[0], B[1], B[2], 1.05 * flicker, Math.PI + Math.sin(ca) * .22, fade);
+        }
         int licks = low ? 7 : 12;
         for (int i = 0; i < licks; i++) {
             double frac = i / (double) licks;
@@ -329,12 +333,18 @@ public final class Step41Shapes {
         fr.at(0, 0, front, A);
         fr.dir(0, 0, 1, D);
 
-        // Hot white-yellow core + layered orange & deep red roaring flame licks (zero ink-outlined ball or spikes).
-        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.44 * flicker);
-        MeshFx.glow(ORB, POSE, Materials.argb(.96f * fade, core), c.glow());
-        POSE.scale(.72 * flicker);
-        MeshFx.glow(ORB, POSE, Materials.argb(.58f * fade, gold), c.glow());
-        Step33Shapes.risingPuff(c, "fire", fire, true, A[0], A[1], A[2], 1.12 * flicker, Math.PI, fade);
+        // Hot white-yellow core + layered orange & deep red roaring flame licks (zero oversized ball/spikes).
+        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.26 * flicker);
+        MeshFx.glow(ORB, POSE, Materials.argb(.95f * fade, core), c.glow());
+        POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.42 * flicker);
+        MeshFx.glow(ORB, POSE, Materials.argb(.48f * fade, gold), c.glow());
+        Step33Shapes.risingPuff(c, "fire", fire, true, A[0], A[1], A[2], 1.18 * flicker, Math.PI, fade);
+        for (int k = 0; k < 3; k++) {
+            double ca = age * .5 + k * TAU / 3;
+            fr.at(Math.cos(ca) * .22, Math.sin(ca) * .22, Math.max(.35, front - .15 - k * .12), B);
+            Step33Shapes.risingPuff(c, k == 0 ? "wind" : "fire", k == 0 ? red : fire, k % 2 == 0,
+                    B[0], B[1], B[2], .96 * flicker, Math.PI + Math.sin(ca) * .2, fade);
+        }
 
         int licks = low ? 6 : 10;
         for (int i = 0; i < licks; i++) {
@@ -361,11 +371,12 @@ public final class Step41Shapes {
             MeshFx.glow(ORB, POSE, Materials.argb(fade * (1 - (float) ef * .45f), i % 2 == 0 ? bolt : core), c.glow());
         }
         long step = (long) (age * 3);
-        for (int i = 0; i < (low ? 2 : 4); i++) {
-            double ang = i * TAU / (low ? 2 : 4) + age * .35;
-            fr.at(Math.cos(ang) * .62, Math.sin(ang) * .62, front + .1, B);
-            fr.at(Math.cos(ang + .95) * .82, Math.sin(ang + .95) * .82, Math.max(.4, front - 2.9), C);
-            MoveShapes.bolt(c, B, C, .09, step + i * 19, gold, bolt, c.light());
+        int arcs = low ? 2 : 3;
+        for (int i = 0; i < arcs; i++) {
+            double ang = i * TAU / arcs + age * .35;
+            fr.at(Math.cos(ang) * .48, Math.sin(ang) * .48, front + .12, B);
+            fr.at(Math.cos(ang + .95) * .68, Math.sin(ang + .95) * .68, Math.max(.4, front - 2.9), C);
+            MoveShapes.bolt(c, B, C, .048, step + i * 19, gold, bolt, c.light());
         }
         ribbonBack(c, A, D, Math.min(front + .4, 3.6), .92 * fade, red, .48f * fade);
         ribbonBack(c, A, D, Math.min(front + .4, 3.3), .58 * fade, fire, .72f * fade);
