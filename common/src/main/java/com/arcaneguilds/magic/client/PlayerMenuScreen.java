@@ -1242,7 +1242,8 @@ public final class PlayerMenuScreen extends Screen {
             var def = entry.getValue();
             int y = y0 + (i - powerUpScroll) * rowHeight;
             int generation = st.getInt("slayer_generation");
-            var lock = com.arcaneguilds.magic.PowerUps.lockReason(def, id, school.id, generation, st.getInt("level"), learned);
+            var lock = com.arcaneguilds.magic.PowerUps.lockReason(def, id, school.id, generation, st.getInt("level"),
+                    Math.max(0, st.getInt("prestige")), learned);
             boolean equipped = id.equals(st.getString("powerup_equipped"));
             boolean selectable = lock == null && !equipped && st.getString("powerup_active").isEmpty();
             int tint = lock == null ? 0xff000000 | PowerUpVisuals.tint(def, school.id) : 0xff817a72;
@@ -1262,7 +1263,10 @@ public final class PlayerMenuScreen extends Screen {
                     textX, y + 4, lock == null ? INK : MUTED, false);
             var rank = def.minimumRank(generation);
             var drain = new java.text.DecimalFormat("0.#").format(def.drainPerSec());
-            var resource = def.unlock().level() > 0
+            var resource = def.unlock().prestige() > 0
+                    ? Component.translatable("powerup.arcaneguilds.cost_prestige",
+                            com.arcaneguilds.magic.progress.MageRank.prestigeRoman(def.unlock().prestige()), def.startCost(), drain)
+                    : def.unlock().level() > 0
                     ? Component.translatable("powerup.arcaneguilds.cost_level", def.minimumLevel(generation), def.startCost(), drain)
                     : Component.translatable("powerup.arcaneguilds.cost", rank.letter, def.startCost(), drain);
             g.drawString(font, MenuLayout.fit(resource.getString(), room - 29, font::width), textX, y + 15, MUTED, false);

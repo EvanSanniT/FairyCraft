@@ -95,7 +95,7 @@ public class Step42Tests {
     @GameTest(template = "empty", batch = "step42", timeoutTicks = 80)
     public static void dualModePutsItsOwnSpellsOnTheBar(GameTestHelper h) {
         String flame = "arcaneguilds:lightning_flame_mode";
-        var p = Step37Tests.mage(h, School.FIRE_DRAGON_SLAYER, 12, 1, 1, 85, 0);
+        var p = Step37Tests.mage(h, School.FIRE_DRAGON_SLAYER, 12, 1, 1, 85, 3);
         var d = PlayerStore.INSTANCE.magic(p);
         var before = Casting.slotDef(p, d, 1);
         h.assertTrue(PowerUps.unlock(p, flame) && PowerUps.equip(p, flame) && PowerUps.toggle(p), "The mode starts");

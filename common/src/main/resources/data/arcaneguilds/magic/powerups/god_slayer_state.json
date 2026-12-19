@@ -6,7 +6,7 @@
     "arcaneguilds:lightning_god_slayer",
     "arcaneguilds:fire_god_slayer"
   ],
-  "unlock": {
+  "unlock": { "prestige": 3,
     "rank": "S"
   },
   "drain_per_sec": 9,
