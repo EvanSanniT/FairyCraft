@@ -117,6 +117,8 @@ Learning moves should feel like Pokémon: you collect them from all over the gam
 4. **Landmarks** (4.11, with **Brad** for the builds): small built sites to discover (ruins, old guild halls, lacrima mines, dragon graves). The first visit gives XP and a Dex hint; some hold a scroll chest or a mini-boss.
 5. **Souls, keys and items from the world too** (4.9): some souls only from certain wild mini-bosses, silver keys in landmark chests, rare weapons in lairs. Story arcs still give the canon ones.
 
+6. **Structure mods for the overworld** (Evan, Dec 19 20:33 UTC; added with 4.11): **YUNG's suite** (Better Dungeons, Better Mineshafts, Better Strongholds and YUNG's API, NeoForge 1.21.1) and **Dungeons and Taverns**. Our data adds Spell Scrolls, silver keys and Dex hints to their chests so they feel part of FairyCraft. Before adding them: a server boot test, a check that no structure lands on Magnolia or our realm builds, and both go in `pack/mods.json` for the pack and the server. When Dungeons Arise was left out (heavy on the server, clashes with the look).
+
 **Slayer power-ups (Evan, Dec 19):** every Slayer power-up (Dragon Force, the Drives, God's Wrath, Demonization, the dual-element modes) unlocks at Prestige III, replacing the old rank gates (PR 156).
 
 **Quest rewards and repeats (Evan, Dec 19):** random and other quests, not just the story, give scrolls, armour, items and souls. A party of up to 4 (`/party`) shares quests, and every member gets the same full XP and rewards. A redone quest pays half the XP of the clear before (down to 10%), and its items come only with the first clear.
@@ -186,7 +188,7 @@ Codex runs on **GPT-6.2 Sol (High)** for every step (Evan, Dec 18 20:00 UTC). Th
 | 4.8 | Second Origin, aura, seal marks, title cards; Celestial spirit companions from Prestige I | Claude |
 | 4.9 | Magic items for 30 schools, drops, anti-farming; souls, keys and items found in the world (5b) | Codex (Sol High) |
 | 4.10 | Engineering Bench, parts, SE-Plug, Earth Land vehicles, blueprints | Codex (Sol High) |
-| 4.11 | Other quests II: world events, dungeons, side stories, hidden quests and landmarks (5b); story chapter 2: arcs 9 to 11 (Prestige I to II), Edolas magic rules and lacrima food | Gemini |
+| 4.11 | Other quests II: world events, dungeons, side stories, hidden quests, landmarks and the YUNG / Dungeons and Taverns mods (5b); story chapter 2: arcs 9 to 11 (Prestige I to II), Edolas magic rules and lacrima food | Gemini |
 | 4.12 | Pools wave B: all to 20 | Codex (Sol High) |
 | 4.13 | Wardrobe and cosmetics | Gemini |
 | 4.14 | Other quests III: guild and town, crafting, mastery trials, tournaments, seasons; story chapter 3: arcs 12 to 14 (Prestige III to IV) | Gemini |
