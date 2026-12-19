@@ -81,7 +81,7 @@ Places are named spots that staff set in the world with `/fc quest place <id> [r
 
 ## Parties and repeats (Evan, Dec 19 2026)
 
-- The party is the one `/party` makes (Brad's, `land/Parties`, up to `LandRules.MAX_PARTY`).
+- The party is the one `/party` makes (Brad's, `land/Parties`). A party and a Tartaros raid can be 6, but a quest is shared by at most **4**: the player and their 3 nearest mates.
 - Members within 64 blocks, in the same world, share kill and quest-foe credit.
 - When one member finishes a quest, every member there who is on it finishes too. Nothing is split: each member gets the full XP and rewards, by their own first-clear and repeat rules.
 - A member who already finished the quest and came to help gets the repeat XP for it.

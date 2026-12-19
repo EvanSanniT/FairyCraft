@@ -16,13 +16,21 @@ public final class Party {
     private Party() {}
 
     public static final double RANGE = 64;
+    /** A quest is shared by at most this many players (Evan, Dec 19 2026): /party and raids allow 6, quests 4. */
+    public static final int QUEST_MAX = 4;
 
-    /** {@code p} and the online party mates within {@link #RANGE} blocks of them in the same world. */
+    /**
+     * {@code p} and the online party mates within {@link #RANGE} blocks of them in the same world: the nearest ones,
+     * so that at most {@link #QUEST_MAX} share a quest.
+     */
     public static List<ServerPlayer> nearby(ServerPlayer p) {
+        var mates = new ArrayList<ServerPlayer>();
+        for (var other : Parties.mates(p))
+            if (other.isAlive() && other.level() == p.level() && other.distanceToSqr(p) <= RANGE * RANGE) mates.add(other);
+        mates.sort(java.util.Comparator.comparingDouble(other -> other.distanceToSqr(p)));
         var out = new ArrayList<ServerPlayer>();
         out.add(p);
-        for (var other : Parties.mates(p))
-            if (other.isAlive() && other.level() == p.level() && other.distanceToSqr(p) <= RANGE * RANGE) out.add(other);
+        out.addAll(mates.subList(0, Math.min(mates.size(), QUEST_MAX - 1)));
         return out;
     }
 }
