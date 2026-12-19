@@ -1,0 +1,137 @@
+# Protected land, guild land, parties and duels
+
+Code: `common/src/main/java/com/arcaneguilds/land/`. Pure rules (unit tested) are in `LandRules`, `DuelRules` and `BetPool`; the game side is `Land`, `GuildClaims`, `Parties`, `Duels`, `Jewels` and `LandData` (saved as `arcaneguilds_land`). In-game tests: `LandTests`.
+
+## Zones (staff)
+
+Staff mark boxes of land with `/zone create`. There are two kinds.
+
+| | Safe zone (spawn, towns) | PvP zone (arenas) |
+|---|---|---|
+| Players hurt or killed | Never (only `/kill` and the void get through) | By other players, always |
+| Fighting | Nobody can attack, or attack from inside | Always allowed, even with `/zone pvp zones` |
+| Breaking and placing blocks | Only in creative | Only in creative |
+| Chests, furnaces, doors, buttons, beds, crafting | Allowed | Allowed |
+| Buckets, flint and steel, bone meal, hoes, axes, shovels, frames, armor stands, spawn eggs on blocks | Stopped | Stopped |
+| Animals, villagers, frames and armor stands | Can't be hurt by players | Can't be hurt by players |
+| Monsters spawning | Never | Never |
+| Explosions | Leave blocks alone | Leave blocks alone |
+| Crop trampling | Stopped | Stopped |
+
+- **Overlaps:** where zones overlap, safe wins, then the smaller box. A safe spectator stand inside a big PvP field is safe; a small arena inside a safe town is still safe, so put arenas outside town boxes.
+- **PvP elsewhere:** `/zone pvp everywhere` (default) lets players fight anywhere outside safe zones. `/zone pvp zones` limits fighting to PvP zones and duels. `pvp=true` must stay on in server.properties, or nobody can fight anywhere.
+- **Always on:** guild mates and party mates never hurt each other outside a duel, as before.
+- **Arriving:** crossing into a zone, a guild's land or the wilderness shows "Entering ..." above the hotbar.
+
+## Guild land
+
+Guilds buy Overworld chunks (16 x 16 columns, bedrock to sky) with Jewels. This follows the owners' *Fiore guild land decision plan*.
+
+**Allowance** (shared by the guild, counting every member once, leader included):
+
+| Members | Chunks | Example footprint |
+|---|---|---|
+| 1 | 4 | 32 x 32 blocks |
+| 2 | 9 | 48 x 48 blocks |
+| 3 to 5 | 16 | 64 x 64 blocks |
+| 6 to 10 | 18, 20, 22, 24, 26 | |
+| 11 to 15 | 28, 30, 32, 34, 36 | 96 x 96 at 15 |
+
+From 6 members the allowance is 16 + 2 x (members - 5). Guilds are now capped at 15 members (invites and joins past 15 are refused; bigger guilds from before keep their members). An empty guild gets nothing.
+
+**Price** (Claude's numbers, scaled to Jewel Economy's defaults: a new player's 5,000 J purse, about 1,000 J from a daily chest, a gold ingot worth 1,000 J):
+
+| | Price |
+|---|---|
+| Chunks 1 to 4 | 1,000 J each |
+| Each chunk after that | 250 J more than the one before (chunk 5 is 1,250 J, chunk 16 is 4,000 J) |
+| A solo guild's 4 chunks | 4,000 J |
+| A 3 to 5 member guild's 16 | 35,500 J |
+| A full guild's 36 | 168,000 J |
+| Giving a chunk up | Half the price of the last chunk bought |
+
+Every number is a constant in `LandRules` (`BASE_PRICE`, `STEP_PRICE`, `REFUND_PERCENT`), so it's one line to change.
+
+**Paying:** money comes from the leader's own Jewels. With Jewel Economy installed (the server's currency) it is taken from their bank first, then their purse, and refunds go to their bank. Without Jewel Economy, FairyCraft's own Jewel wallet is used.
+
+**Rules:**
+
+- **Who claims:** only the leader. `/guild claim` shows the price and outlines the chunk. `/guild claim confirm` within 30 seconds, still standing in it, buys it, after checking everything again. That way two claims can't take one chunk.
+- **One estate:** every new chunk must share an edge with the guild's land (not just a corner). Giving a chunk up is refused if it would split the estate.
+- **Gaps between estates:** one chunk is kept clear between guild estates, corners included. Change it with `/guild admin buffer`.
+- **Never over protected land:** refused in any zone, in the server's spawn protection, in any other protected build (other features add theirs to `Land.PROTECTED_CHUNKS`), outside the Overworld, and on chunks that are mostly water. If staff make a zone over land a guild already holds, those chunks go back to the guild with a full refund of the last chunk's price.
+- **Claim range:** `/guild admin range <min> <max>` keeps land inside the published wild range. Example: `/guild admin range 1300 6000` matches `/wild`'s 1,300-block minimum.
+- **On guild land:** only members (and staff in creative) build, break, use buckets and the like, open containers (chests, barrels, furnaces, hoppers, shulkers...) or hurt animals and villagers. Anyone may use doors, gates, buttons and levers, and their own ender chest. Explosions leave its blocks alone.
+- **Members leaving:** a guild above its allowance after members leave keeps its land and protection but can't claim more until it fits again (the plan's rule).
+- **Disbanding** (or the last member leaving): the land is held, still protected, under the old guild's name. A new guild of the same name doesn't inherit it. `/guild admin review` lists it, along with guilds nobody has played in for 90 days. Follow the plan (tell the leader, wait 30 days for an appeal, back up), then `/guild admin release`.
+
+Not covered yet, to test before opening protection (the plan's checklist):
+
+- Pistons pushing into guild land.
+- Fire spreading in.
+- Lava flowing in.
+- Modded machines.
+- Trusted non-members ("allies").
+
+## Parties
+
+`/party` groups of up to 6, apart from guilds, for challenges.
+
+- **No friendly fire:** party mates can't hurt each other outside a duel, and magic treats them as allies.
+- **Cube runs:** a party member who starts a Tartaros Cube run (`/tartaros run`) invites the whole party wherever they are, instead of only the players standing beside them.
+- **Leadership:** if the leader logs out, another online member takes over.
+- **Lifetime:** parties last until the server restarts.
+
+## Duels
+
+`/duel <player> [wager]` (or `/dual`) challenges someone within 32 blocks in the same world. They have 60 seconds to accept.
+
+- **Start:** both are healed to full. A 5-second countdown follows, during which nobody can hurt the other.
+- **Nobody dies:** the first blow that would kill wins the duel, and the loser is left on half a heart with everything they carried. Only the void or `/kill` really kill (as a forfeit).
+- **Duels override PvP rules:** duellists can hurt each other anywhere, even in safe zones, with PvP off, or as guild or party mates. Nobody else can hurt them, and they can't hurt anyone else, until it ends.
+- **Forfeits:** walking more than 48 blocks from where the duel started, changing world, logging out or `/duel cancel`.
+- **Time limit:** after 3 minutes the duel is a draw.
+- **Wagers:** both players must have the wager. It is taken from both when the duel is accepted. The winner gets both stakes in their bank; a draw returns both. Stakes are written to the save while held, so if the server crashes mid-duel they are paid back at the next start. A server stop counts as a draw.
+- **Cooldown:** 60 seconds between duels for each player.
+- **Records:** wins, losses and draws are kept for `/duel stats` and for the betting odds below.
+
+## Spectator betting (design, for a future event)
+
+The goal is a staff-run duel event where the crowd can also bet their own Jewels on the fight. `BetPool` (pure, unit tested) already holds the betting maths. The event commands are not built yet.
+
+### How a fight runs
+
+1. **Setup:** staff build an arena as a PvP zone, with a safe zone for the stands around or beside it, so spectators can't be hit.
+2. **Open the book:** `/duelevent start <fighterA> <fighterB> [minBet] [maxBet]` (planned). Both fighters must accept. The server announces the fight with a clickable link, and a boss bar shows both names, the pool and the live odds.
+3. **Betting window:** `/bet <fighter> <amount>` (planned), for 60 seconds or until staff start the fight.
+   - **Paying:** each stake is taken at once (bank first, then purse) and written to the save.
+   - **Limits:** a minimum and a per-player cap.
+   - **One side only:** each bettor backs one fighter (no hedging).
+   - **Fighters:** they may back themselves but never their opponent, so nobody profits from throwing.
+4. **Fight:** betting closes when the countdown starts. The fight is an ordinary `/duel` with its rules: no deaths, a 3-minute limit, forfeits.
+5. **Settle:** parimutuel.
+   - **Payouts:** the house keeps a cut (planned default 5%, configurable 0 to 50%). The rest of the pool is shared among those who backed the winner, in proportion to their stakes.
+   - **Rounding:** shares round down, and the few leftover Jewels go to the house, so the server never pays out more than came in.
+   - **Refunds in full, no cut:** a draw, a staff cancel, a fighter logging out before the bell, or nobody having backed the winner.
+6. **Results:** posted in chat, with the biggest winners and the fighters' new duel records.
+
+### Why parimutuel
+
+- **The server can't lose money:** payouts come only from stakes, and nobody needs to set odds by hand.
+- **Fair odds:** they move with the crowd, so a favourite pays little and an upset pays a lot.
+- **The cut** is a Jewel sink that offsets inflation. It could fund the event's prizes instead of being destroyed.
+
+### Safeguards
+
+- **Escrow:** every stake is in the save from the moment it is taken. A crash refunds the whole book at the next start, as duel stakes already do.
+- **Staff void:** `/duelevent void` (planned) refunds everything when collusion is suspected.
+- **Logging:** every bet is written to Jewel Economy's transaction log through its API.
+- **Who can bet:** creative players can't bet. Guild and party mates of a fighter may, but only on that fighter, which stops a crew piling onto a planned loss. The per-player cap keeps any one account from moving the odds alone.
+- **Alt accounts:** worth an IP check before big events.
+
+### Later
+
+- **Brackets:** tournaments that run fights in turn, with the book reopening between rounds.
+- **Leaderboard:** seasonal, from duel records.
+- **Stands:** a spectator-only safe zone flag that blocks fighters from entering.
+- **Previews:** odds shown on signs or holograms in the arena.

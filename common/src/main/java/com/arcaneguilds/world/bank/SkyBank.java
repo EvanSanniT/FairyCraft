@@ -79,14 +79,34 @@ public final class SkyBank {
         return s == null ? fallback : new int[]{s.getX(), s.getY(), s.getZ()};
     }
 
+    private static int[] areaMin(MinecraftServer server) {
+        return box(server, "box_min", new int[]{-80, -90, -84});
+    }
+
+    private static int[] areaMax(MinecraftServer server) {
+        return box(server, "box_max", new int[]{80, 70, 84});
+    }
+
     /** Whether a block position is inside the bank's area (the island, its isles and the air around them). */
     public static boolean inside(Level level, BlockPos pos) {
         if (!(level instanceof ServerLevel sl) || sl.dimension() != Level.OVERWORLD) return false;
-        BlockPos a = anchor(sl.getServer());
-        if (a == null) return false;
         var server = sl.getServer();
+        BlockPos a = anchor(server);
+        if (a == null) return false;
         return SkyBankRules.inBox(pos.getX() - a.getX(), pos.getY() - a.getY(), pos.getZ() - a.getZ(),
-                box(server, "box_min", new int[]{-80, -90, -84}), box(server, "box_max", new int[]{80, 70, 84}));
+                areaMin(server), areaMax(server));
+    }
+
+    /** Whether the chunk intersects the built bank's protected footprint at any height. */
+    public static boolean touchesChunk(ServerLevel level, ChunkPos chunk) {
+        if (level.dimension() != Level.OVERWORLD) return false;
+        var server = level.getServer();
+        BlockPos a = anchor(server);
+        if (a == null) return false;
+        int[] min = areaMin(server);
+        int[] max = areaMax(server);
+        return chunk.getMinBlockX() <= a.getX() + max[0] && chunk.getMaxBlockX() >= a.getX() + min[0]
+                && chunk.getMinBlockZ() <= a.getZ() + max[2] && chunk.getMaxBlockZ() >= a.getZ() + min[2];
     }
 
     /** Whether the player is at the Sky Bank. */
