@@ -106,7 +106,12 @@ public class SkyBankTests {
                 "animals are fine");
         h.assertFalse(SkyBank.blocksSpawn(zombie, level, ANCHOR.getX() + 500, ANCHOR.getY(), ANCHOR.getZ()),
                 "and nothing changes elsewhere");
-        var teller = SkyBank.tellers(level).get(0);
+        // The tellers stood in an earlier batch; with no player near, their chunk may have unloaded since,
+        // and entities in unloaded chunks aren't found. Stand them again in that case.
+        if (SkyBank.tellers(level).isEmpty()) SkyBank.placeTellers(level);
+        var tellers = SkyBank.tellers(level);
+        h.assertFalse(tellers.isEmpty(), "the bank has a teller to talk to");
+        var teller = tellers.get(0);
         h.assertTrue(SkyBank.interact(p, teller), "without Jewel Economy a teller explains instead of trading");
         h.assertFalse(SkyBank.interact(p, zombie), "other mobs are left alone");
         h.assertTrue(WarpRules.BANK_FROM_EARTH.equals(WarpRules.bank(true, false, false, false, 0, 0)),
