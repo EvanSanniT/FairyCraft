@@ -74,6 +74,13 @@ final class ArmsFx {
                 burst(AIR_PUFF, 10, at.add(dir.scale(1.2)), dir, owner, cast, mine, true);
                 ImpactFx.armHit(at.add(dir.scale(4)), SchoolFx.WIND, AIR, true);
             }
+            case "mounted_cannon" -> {
+                Vec3 heading = dir.normalize();
+                burst(AIR_PUFF, 5, at, heading, owner, cast, mine, false);
+                for (int i = 1; i <= 12; i++)
+                    burst(AIR_STREAK, 2, at.add(dir.scale(i / 12.0)), heading, owner, cast, mine, false);
+                if (hits > 0) ImpactFx.armHit(at.add(dir), SchoolFx.WIND, AIR, false);
+            }
             case "greatsword_grow" -> {
                 burst(BRASS_GLINT, 4 + hits * 3, at, dir, owner, cast, mine, false);
                 ImpactFx.armHit(at, SchoolFx.SWORD_MAGIC, BRASS, hits >= 4);

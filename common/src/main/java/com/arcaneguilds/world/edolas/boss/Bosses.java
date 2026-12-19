@@ -230,6 +230,8 @@ public final class Bosses {
     }
 
     static void reward(ServerPlayer p, Boss b) {
+        if (b == Boss.FAIRY_HUNTER)
+            com.arcaneguilds.world.edolas.vehicle.EngineeringBench.grantReward(p, "magic_four_wheel");
         if (b.drop != null) {
             String name = Arms.name(b.drop);
             if (Legendaries.grant(p, b.drop)) {

@@ -3,6 +3,7 @@ package com.arcaneguilds.core.launch;
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.progress.Progression;
+import com.arcaneguilds.world.edolas.vehicle.EngineeringBench;
 import com.mojang.brigadier.CommandDispatcher;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -27,6 +28,7 @@ public final class WeeklyBounty {
 
     static final String WEEK = "arcaneguilds.bounty_week", KILLS = "arcaneguilds.bounty_kills",
             DONE = "arcaneguilds.bounty_done";
+    private static final String BLUEPRINT_REWARD = "arcaneguilds.bounty_blueprint_reward";
 
     public static long thisWeek() {
         return LaunchRules.week(LocalDate.now(ZoneOffset.UTC).toEpochDay());
@@ -72,6 +74,11 @@ public final class WeeklyBounty {
         Progression.addXp(p, hunt.xp());
         // Step 4.7 (Evan, Dec 19): quests give armour too; the weekly bounty always gives a Rare cache.
         com.arcaneguilds.magic.Armour.grantReward(p, com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.RARE);
+        if (!tag.getBoolean(BLUEPRINT_REWARD)) {
+            tag.putBoolean(BLUEPRINT_REWARD, true);
+            EngineeringBench.grantReward(p, "river_boat");
+            EngineeringBench.grantReward(p, "flame_engine");
+        }
         ModNetwork.sync(p);
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, .9f, 1f);
         p.sendSystemMessage(Component.literal("Weekly bounty complete! " + hunt.count() + " " + hunt.name() + ": +"
@@ -79,10 +86,11 @@ public final class WeeklyBounty {
     }
 
     public static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("bounty").executes(c -> {
+        dispatcher.register(com.arcaneguilds.bounty.Bounties.add(Commands.literal("bounty").executes(c -> {
             ServerPlayer p = c.getSource().getPlayerOrException();
             p.sendSystemMessage(line(p));
+            p.sendSystemMessage(com.arcaneguilds.bounty.Bounties.boardLine(p));   // player bounties share /bounty
             return 1;
-        }));
+        })));
     }
 }

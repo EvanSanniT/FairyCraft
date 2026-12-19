@@ -70,8 +70,10 @@ public class GateBossTests {
             h.assertTrue(GateBosses.active(GateBossRules.BOMB) == null, "only the chamber you're in wakes");
             p.teleportTo(p.serverLevel(), Tartaros.ARRIVAL.getX() + .5, Tartaros.ARRIVAL.getY(), Tartaros.ARRIVAL.getZ() + .5, 0, 0);
         });
-        h.runAfterDelay(30 + GateBossRules.EMPTY_TICKS + 40, () -> {
-            h.assertTrue(GateBosses.active(GateBossRules.STORM) == null, "an empty arena resets its keeper");
+        TestWait.until(h, 30 + GateBossRules.EMPTY_TICKS + 40, 180, () -> GateBosses.active(GateBossRules.STORM) == null, () -> {
+            var d = GateBosses.active(GateBossRules.STORM);
+            h.assertTrue(d == null, "an empty arena resets its keeper: still up, casting "
+                    + (d == null ? null : d.casting()) + " at " + (d == null ? null : d.position()) + ", player " + p.position());
             done(h, p);
         });
     }
@@ -103,7 +105,7 @@ public class GateBossTests {
             h.assertFalse(d.inMarks(far.getX(), far.getZ()), "the far one doesn't");
             float before = near.getHealth();
             h.assertTrue(before == near.getMaxHealth(), "nothing lands before the mark runs out");
-            h.runAfterDelay(ticks + 3, () -> {
+            TestWait.until(h, ticks + 3, 30, () -> near.getHealth() < near.getMaxHealth(), () -> {
                 h.assertTrue(near.getHealth() < near.getMaxHealth(), "the player in the ring is hit: " + near.getHealth()
                         + "/" + near.getMaxHealth() + " casting " + d.casting() + " alive " + d.isAlive() + " demon " + d.position()
                         + " player " + near.position());

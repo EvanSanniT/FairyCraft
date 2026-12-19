@@ -1,5 +1,8 @@
 package com.arcaneguilds.world.edolas.vehicle;
 
+import com.arcaneguilds.core.network.ModNetwork;
+import com.arcaneguilds.magic.Casting;
+import com.arcaneguilds.world.edolas.Edolas;
 import com.arcaneguilds.world.edolas.lacrima.EdolasRegistry;
 import com.arcaneguilds.world.edolas.lacrima.MagicReserves;
 import net.minecraft.core.particles.ParticleTypes;
@@ -9,6 +12,8 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -23,7 +28,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -42,6 +49,13 @@ public class LacrimaVehicle extends Entity {
     private static final EntityDataAccessor<Float> FUEL = SynchedEntityData.defineId(LacrimaVehicle.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<ItemStack> ENGINE = SynchedEntityData.defineId(LacrimaVehicle.class, EntityDataSerializers.ITEM_STACK);
 
+    private static final EntityDataAccessor<Integer> EQUIPMENT = SynchedEntityData.defineId(LacrimaVehicle.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> MANA_POWER = SynchedEntityData.defineId(LacrimaVehicle.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> BOOSTING = SynchedEntityData.defineId(LacrimaVehicle.class, EntityDataSerializers.BOOLEAN);
+    private static final int BOOST_TICKS = 35, BOOST_COOLDOWN = 100, CANNON_COOLDOWN = 30;
+    private static final float BOOST_MANA = 4, CANNON_MANA = 10;
+    private static final double MANA_SPEED_CAP = 0.9;
+
     public final VehicleFrame frame;
 
     // Driving state (on whichever side simulates).
@@ -54,6 +68,8 @@ public class LacrimaVehicle extends Entity {
     private double fuel, shardsBurned;
     private Vec3 lastPos;
     private float damage;
+    private long boostUntil, boostReady, cannonReady;
+    private Entity lastDriver;
     // Client wheel/propeller angle, for the renderer.
     public float spin, spinO;
 
@@ -78,6 +94,9 @@ public class LacrimaVehicle extends Entity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(FUEL, 0f);
         builder.define(ENGINE, ItemStack.EMPTY);
+        builder.define(EQUIPMENT, 0);
+        builder.define(MANA_POWER, 0f);
+        builder.define(BOOSTING, false);
     }
 
     // ---- state ----
@@ -107,15 +126,97 @@ public class LacrimaVehicle extends Entity {
         return LacrimaEngineItem.overclocked(engine());
     }
 
-    /** True when it can move under its own power. */
+    public void setEquipment(int equipment) {
+        entityData.set(EQUIPMENT, frame.engineering() ? equipment & 15 : 0);
+    }
+
+    public boolean fitted(VehiclePart part) {
+        return (entityData.get(EQUIPMENT) & part.bit) != 0;
+    }
+
+    public boolean manaDrive() {
+        return fitted(VehiclePart.SE_PLUG) && level().dimension() != Edolas.LEVEL;
+    }
+
+    private float manaPower() {
+        if (level().isClientSide) return entityData.get(MANA_POWER);
+        if (!(getControllingPassenger() instanceof ServerPlayer driver) || driver.isSpectator()) return 0;
+        var magic = Casting.state(driver);
+        return magic.school == null || magic.mana() <= 0 ? 0 : 1 + FuelMath.manaStrength(magic.level(), magic.prestige()) * .45f;
+    }
+
+    /** True when it has a compatible engine and an available power source. */
     public boolean powered() {
         EngineTier tier = engineTier();
-        return tier != null && frame.accepts(tier) && fuel() > 0;
+        return tier != null && frame.accepts(tier) && (manaDrive() ? manaPower() > 0 : fuel() > 0);
     }
 
     public double topSpeed() {
         EngineTier tier = engineTier();
-        return tier == null ? 0 : FuelMath.topSpeed(tier, overclocked());
+        if (tier == null) return 0;
+        double boost = boosting() ? 1.3 : 1;
+        double engineSpeed = FuelMath.topSpeed(tier, overclocked()) * boost;
+        return manaDrive() ? Math.min(MANA_SPEED_CAP, engineSpeed * manaPower()) : engineSpeed;
+    }
+
+    public boolean boosting() {
+        return entityData.get(BOOSTING);
+    }
+
+    /** Reuses the normal engine interaction and protects against applying duplicate upgrade items. */
+    public boolean fitUpgrade(Player player, ItemStack held, VehiclePart part) {
+        if (level().isClientSide || !fitted(VehiclePart.SE_PLUG) || part.bit <= VehiclePart.SE_PLUG.bit
+                || fitted(part) || !held.is(part.item())) return false;
+        setEquipment(entityData.get(EQUIPMENT) | part.bit);
+        held.consume(1, player);
+        player.displayClientMessage(Component.translatable("engineering.arcaneguilds.fitted", part.item().getDescription()), true);
+        return true;
+    }
+
+    public boolean boost(ServerPlayer driver) {
+        long now = level().getGameTime();
+        if (getControllingPassenger() != driver || !fitted(VehiclePart.BOOST) || !powered() || now < boostReady
+                || !spendAccessoryEnergy(driver, BOOST_MANA, .5)) return false;
+        boostUntil = now + BOOST_TICKS;
+        boostReady = now + BOOST_COOLDOWN;
+        entityData.set(BOOSTING, true);
+        level().playSound(null, blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.NEUTRAL, .8f, .7f);
+        return true;
+    }
+
+    /** The mounted cannon traces an enemy hit up to the first block, with no explosion or block effects. */
+    public boolean fireCannon(ServerPlayer driver) {
+        long now = level().getGameTime();
+        if (getControllingPassenger() != driver || !fitted(VehiclePart.CANNON) || !powered() || now < cannonReady
+                || !spendAccessoryEnergy(driver, CANNON_MANA, 1)) return false;
+        cannonReady = now + CANNON_COOLDOWN;
+        Vec3 start = driver.getEyePosition();
+        Vec3 end = start.add(driver.getLookAngle().scale(24));
+        Vec3 stop = level().clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, driver))
+                .getLocation();
+        var hit = ProjectileUtil.getEntityHitResult(level(), this, start, stop, new AABB(start, stop).inflate(1),
+                e -> e instanceof Mob mob && mob instanceof Enemy && mob.isAlive()
+                        && !driver.isAlliedTo(mob) && !isPassengerOfSameVehicle(mob));
+        if (hit != null) {
+            stop = hit.getLocation();
+            hit.getEntity().hurt(damageSources().indirectMagic(this, driver), 8 + 2 * engineTier().level);
+        }
+        level().playSound(null, blockPosition(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.NEUTRAL, .9f, .7f);
+        Vec3 muzzle = local(frame == VehicleFrame.FOUR_WHEEL ? -10 : -5, 8, -14);
+        com.arcaneguilds.world.edolas.arms.Arms.fxAt(driver.serverLevel(), driver, "mounted_cannon",
+                muzzle, stop.subtract(muzzle), hit == null ? 0 : 1);
+        return true;
+    }
+
+    private boolean spendAccessoryEnergy(ServerPlayer driver, float mana, double shards) {
+        if (manaDrive()) {
+            if (!Casting.state(driver).spend(mana, level().getGameTime())) return false;
+            ModNetwork.sync(driver);
+        } else {
+            if (fuel() < shards) return false;
+            burn(shards);
+        }
+        return true;
     }
 
     public double speed() {
@@ -197,18 +298,46 @@ public class LacrimaVehicle extends Entity {
 
     private void serverTick() {
         Vec3 pos = position();
-        if (lastPos != null && getControllingPassenger() != null) {
+        var driver = getControllingPassenger();
+        long now = level().getGameTime();
+        if (driver != lastDriver) boostUntil = 0;
+        boolean boost = driver != null && now < boostUntil && powered();
+        entityData.set(BOOSTING, boost);
+        if (lastPos != null && driver != null && driver == lastDriver) {
             double d = frame.medium == VehicleFrame.Medium.AIR ? pos.distanceTo(lastPos)
                     : Math.sqrt(Mth.square(pos.x - lastPos.x) + Mth.square(pos.z - lastPos.z));
             EngineTier tier = engineTier();
-            if (tier != null && fuel > 0) burn(FuelMath.tickCost(tier, d));
+            if (tier != null) {
+                if (manaDrive() && driver instanceof ServerPlayer mage) {
+                    var magic = Casting.state(mage);
+                    float cost = FuelMath.manaCost(tier, d, FuelMath.manaStrength(magic.level(), magic.prestige()), boost);
+                    if (cost > 0 && magic.mana() > 0) {
+                        boolean remains = magic.drain(cost, now);
+                        if (!remains || tickCount % 5 == 0) ModNetwork.sync(mage);
+                    }
+                } else if (fuel > 0) burn(FuelMath.tickCost(tier, d) * (boost ? 1.6 : 1));
+            }
             if (frame == VehicleFrame.FOUR_WHEEL && powered() && d >= SCORCH_SHARE * topSpeed() && tickCount % 5 == 0)
                 scorch();
         }
         lastPos = pos;
-        if (tickCount % 10 == 0 && getControllingPassenger() instanceof ServerPlayer driver)
-            driver.displayClientMessage(Component.literal(dashboard()), true);
+        lastDriver = driver;
+        if (manaDrive()) entityData.set(MANA_POWER, manaPower());
+        if (tickCount % 10 == 0 && driver instanceof ServerPlayer player)
+            player.displayClientMessage(driverDisplay(player), true);
         // E3.2: Wanted.check counts an overclocked engine driven in the Royal City or Royal Plains.
+    }
+
+    private Component driverDisplay(ServerPlayer driver) {
+        if (!fitted(VehiclePart.SE_PLUG)) return Component.literal(dashboard());
+        var status = manaDrive()
+                ? Component.translatable("engineering.arcaneguilds.mana", Math.round(Casting.state(driver).mana()))
+                : Component.literal(dashboard());
+        if (fitted(VehiclePart.CANNON)) status.append("  ·  ").append(Component.translatable(
+                "engineering.arcaneguilds.cannon_key", Component.keybind("key.arcaneguilds.cast")));
+        if (fitted(VehiclePart.BOOST)) status.append("  ·  ").append(Component.translatable(
+                "engineering.arcaneguilds.boost_key", Component.keybind("key.arcaneguilds.dodge")));
+        return status;
     }
 
     /** Share of top speed above which the Magic Four-Wheel's exhaust flames burn mobs behind it. */
@@ -254,13 +383,13 @@ public class LacrimaVehicle extends Entity {
                             lvl.addParticle(ParticleTypes.FLAME, at.x, at.y, at.z, 0, 0.03, 0);
                         }
             }
-            case CART -> {
+            case CART, MAGIC_MOBILE, MAGIC_BIKE -> {
                 if (r.nextInt(8) == 0) {
                     Vec3 at = local(0, 9, -13);
                     lvl.addParticle(ParticleTypes.END_ROD, at.x, at.y, at.z, 0, 0.01, 0);
                 }
             }
-            case RIVER_SKIFF -> {
+            case RIVER_SKIFF, RIVER_BOAT -> {
                 if (moved > 0.08 && isInWater())
                     for (int i = 0; i < 2; i++) {
                         Vec3 at = local((r.nextDouble() - 0.5) * 10, 22, 30);
@@ -347,11 +476,18 @@ public class LacrimaVehicle extends Entity {
             }
             return InteractionResult.PASS;
         }
+        if (fitted(VehiclePart.SE_PLUG)) {
+            for (var part : VehiclePart.values()) {
+                if (part.bit <= VehiclePart.SE_PLUG.bit || !held.is(part.item())) continue;
+                if (level().isClientSide) return InteractionResult.SUCCESS;
+                return fitUpgrade(player, held, part) ? InteractionResult.CONSUME : InteractionResult.FAIL;
+            }
+        }
         if (held.getItem() instanceof LacrimaEngineItem item) {
             if (level().isClientSide) return InteractionResult.SUCCESS;
             return fitEngine(player, held, item.tier) ? InteractionResult.CONSUME : InteractionResult.FAIL;
         }
-        if (held.is(EdolasRegistry.LACRIMA_SHARD.get())) {
+        if (!manaDrive() && held.is(EdolasRegistry.LACRIMA_SHARD.get())) {
             if (level().isClientSide) return InteractionResult.SUCCESS;
             return refuel(player, held) ? InteractionResult.CONSUME : InteractionResult.FAIL;
         }
@@ -370,6 +506,7 @@ public class LacrimaVehicle extends Entity {
     }
 
     public boolean refuel(Player player, ItemStack held) {
+        if (manaDrive()) return false;
         if (com.arcaneguilds.world.edolas.lacrima.Charges.over()) return say(player, "The shards are dead stone now. Nothing will burn.");
         int used = FuelMath.shardsToFill(fuel, frame.tank, held.getCount());
         if (used == 0) return say(player, "The tank is full.");
@@ -390,6 +527,11 @@ public class LacrimaVehicle extends Entity {
         if (level().isClientSide || isRemoved()) return true;
         // Only a player's own hands (or an explosion) take a vehicle apart; spells and arrows don't.
         if (source.is(DamageTypeTags.IS_EXPLOSION)) {
+            if (fitted(VehiclePart.ARMOUR)) {
+                damage += amount * 5;
+                markHurt();
+                if (damage <= 40) return true;
+            }
             breakApart();
             return true;
         }
@@ -399,7 +541,7 @@ public class LacrimaVehicle extends Entity {
             discard();
             return true;
         }
-        damage += amount * 10;
+        damage += amount * (fitted(VehiclePart.ARMOUR) ? 5 : 10);
         markHurt();
         if (damage > 40) breakApart();
         return true;
@@ -413,8 +555,10 @@ public class LacrimaVehicle extends Entity {
             discard();
             return;
         }
-        spawnAtLocation(VehicleFrameItem.withFuel(new ItemStack(VehicleRegistry.frameItem(frame).get()), fuel));
-        if (!engine().isEmpty()) spawnAtLocation(engine().copy());
+        var packed = VehicleFrameItem.withFuel(new ItemStack(VehicleRegistry.frameItem(frame).get()), fuel);
+        if (fitted(VehiclePart.SE_PLUG)) VehicleFrameItem.withBuild(packed, engine(), entityData.get(EQUIPMENT));
+        else if (!engine().isEmpty()) spawnAtLocation(engine().copy());
+        spawnAtLocation(packed);
         setEngine(ItemStack.EMPTY);
         discard();
     }
@@ -568,6 +712,7 @@ public class LacrimaVehicle extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         setFuel(tag.getDouble("fuel"));
+        setEquipment(tag.getInt("equipment"));
         shardsBurned = tag.getDouble("shards_burned");
         setEngine(tag.contains("engine") ? ItemStack.parse(registryAccess(), tag.get("engine")).orElse(ItemStack.EMPTY) : ItemStack.EMPTY);
     }
@@ -575,6 +720,7 @@ public class LacrimaVehicle extends Entity {
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putDouble("fuel", fuel);
+        if (entityData.get(EQUIPMENT) != 0) tag.putInt("equipment", entityData.get(EQUIPMENT));
         tag.putDouble("shards_burned", shardsBurned);
         if (!engine().isEmpty()) tag.put("engine", engine().save(registryAccess()));
     }
