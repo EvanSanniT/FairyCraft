@@ -72,6 +72,7 @@ public final class WeaponArts {
         long time = now(p);
         if (time < state.ready) return false;
         if (attack.mana() > 0 && !d.spend(attack.mana(), time)) return false;
+        ManaCharge.stop(p);
         var stats = tuning.stats(entry, level(d, entry.id()));
         int cooldown = stats.cooldown();
         state.ready = time + cooldown;

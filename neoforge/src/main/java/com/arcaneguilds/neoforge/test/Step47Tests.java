@@ -4,6 +4,7 @@ import com.arcaneguilds.magic.Armour;
 import com.arcaneguilds.magic.ArsenalRules;
 import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.magic.MagicKits;
+import com.arcaneguilds.magic.ManaCharge;
 import com.arcaneguilds.magic.Power;
 import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.WeaponArts;
@@ -125,8 +126,12 @@ public class Step47Tests {
         target.setHealth(target.getMaxHealth());
         p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
         float health = target.getHealth();
+        p.setOnGround(true);
+        data.drain(20, p.server.overworld().getGameTime());
+        h.assertTrue(ManaCharge.start(p), "Start the step 4.2 Mana charge");
         float mana = data.mana();
         h.assertTrue(WeaponArts.swing(p, item), "Left click throws the card");
+        h.assertFalse(ManaCharge.charging(p), "Attacking ends a Mana charge");
         h.assertFalse(WeaponArts.swing(p, item), "The throw has a server cooldown");
         h.assertTrue(data.mana() == mana - 1, "A throw costs one Mana");
         h.succeedWhen(() -> {
