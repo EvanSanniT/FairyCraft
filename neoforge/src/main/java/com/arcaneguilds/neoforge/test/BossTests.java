@@ -119,7 +119,11 @@ public class BossTests {
             try {
                 h.assertTrue(inLine.getHealth() < before[0], "the blade cuts whoever stands in it: boss at " + e.position()
                         + " yaw " + e.getYRot() + " target " + e.getTarget() + ", player at " + inLine.position()
-                        + " HP " + inLine.getHealth() + "/" + before[0] + " hurt time " + inLine.invulnerableTime);
+                        + " HP " + inLine.getHealth() + "/" + before[0] + " hurt time " + inLine.invulnerableTime
+                        + ", difficulty " + h.getLevel().getDifficulty()
+                        + ", immune " + inLine.isInvulnerableTo(h.getLevel().damageSources().mobAttack(e))
+                        + ", marks " + h.getLevel().getEntitiesOfClass(com.arcaneguilds.world.edolas.boss.BossMark.class,
+                                e.getBoundingBox().inflate(16)).size());
                 h.assertTrue(aside.getHealth() == before[1], "and no one beside it");
             } finally {
                 e.discard();
