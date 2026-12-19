@@ -330,6 +330,44 @@ final class AutoBench {
 
     private static void plan() {
         Path root = root();
+        // Step 4.1 items 2-5 review mode (before / after captures).
+        String review41 = System.getenv("FC_BENCH_41_REVIEW");
+        if (review41 != null && !review41.isEmpty()) {
+            String dir = "before".equals(review41) ? "step41-before" : "step41-after";
+            Predicate<MoveDef> targets = move -> switch (move.id()) {
+                case "arcaneguilds:purple_rain", "arcaneguilds:purple_net",
+                        "arcaneguilds:fire_blast", "arcaneguilds:blue_fire",
+                        "arcaneguilds:rainbow_fire_stink_flame",
+                        "arcaneguilds:lightning_flame_dragons_brilliant_flame",
+                        "arcaneguilds:gravity_change", "arcaneguilds:undrawn_slice_kata",
+                        "arcaneguilds:flight_kata", "arcaneguilds:giant_stomp",
+                        "arcaneguilds:beast_arm_iron_bull", "arcaneguilds:bat_full",
+                        "arcaneguilds:alegria_full" -> true;
+                default -> false;
+            };
+            jobs.add(new Job(dir, "hero", () -> LookBench.catalog(root.resolve(dir), targets)));
+            return;
+        }
+        // Step 4.1 Ice-Make pilot fast review mode: Lance & Snow Dragon (day+night close+side) + powerups & dual modes.
+        if ("1".equals(System.getenv("FC_BENCH_41_PILOT"))) {
+            Predicate<MoveDef> pilot = move -> "arcaneguilds:ice_make_lance".equals(move.id())
+                    || "arcaneguilds:ice_make_snow_dragon".equals(move.id());
+            jobs.add(new Job("pilot-close", "hero", () -> LookBench.catalog(root.resolve("pilot-close"), pilot)));
+            jobs.add(new Job("pilot-side", "side", () -> LookBench.catalog(root.resolve("pilot-side"), pilot)));
+            jobs.add(new Job("powerups", "powerups", () -> {
+                LookScenes.removeFormers();
+                LookScenes.dualModesClose = false;
+                LookScenes.dragonForceElements = false;
+                LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("powerups"));
+            }));
+            jobs.add(new Job("powerups-dual", "powerups-dual", () -> {
+                LookScenes.removeFormers();
+                LookScenes.dualModesClose = true;
+                LookScenes.dragonForceElements = false;
+                LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("powerups-dual"));
+            }));
+            return;
+        }
         // Step 4.17 targeted review mode: captures only the PR #143 review targets quickly.
         if ("1".equals(System.getenv("FC_BENCH_417_REVIEW"))) {
             Predicate<MoveDef> targets = move -> switch (move.id()) {
@@ -438,6 +476,13 @@ final class AutoBench {
                 move -> "arcaneguilds:fire_dragons_wing_attack".equals(move.id()))));
         jobs.add(new Job("wing-attack-side", "side", () -> LookBench.catalog(root.resolve("wing-attack-side"),
                 move -> "arcaneguilds:fire_dragons_wing_attack".equals(move.id()))));
+        // Step 4.1 pilot: Ice-Make: Lance and Ice-Make: Snow Dragon close-ups & side views in normal CI bench.
+        jobs.add(new Job("pilot-close", "hero", () -> LookBench.catalog(root.resolve("pilot-close"),
+                move -> "arcaneguilds:ice_make_lance".equals(move.id())
+                        || "arcaneguilds:ice_make_snow_dragon".equals(move.id()))));
+        jobs.add(new Job("pilot-side", "side", () -> LookBench.catalog(root.resolve("pilot-side"),
+                move -> "arcaneguilds:ice_make_lance".equals(move.id())
+                        || "arcaneguilds:ice_make_snow_dragon".equals(move.id()))));
         // Dec 13 (Evan: the power-ups need a lot of work): one close look at each power-up, three-quarter view.
         if ("1".equals(System.getenv("FC_BENCH_POWERUPS_REVIEW"))) {
             // Round 2: the eruption at five moments of its first second, all five power-ups side by side.
@@ -776,7 +821,9 @@ final class AutoBench {
             started = false;
             locked = false;
             if (job == null) {
-                if (!Boolean.getBoolean("fairycraft.benchFormsOnly")) {
+                if (!Boolean.getBoolean("fairycraft.benchFormsOnly")
+                        && !"1".equals(System.getenv("FC_BENCH_41_PILOT"))
+                        && (System.getenv("FC_BENCH_41_REVIEW") == null || System.getenv("FC_BENCH_41_REVIEW").isEmpty())) {
                     LookBench.keepHud = false;
                     LookBench.reset();
                     savedGuiScale = mc.options.guiScale().get();

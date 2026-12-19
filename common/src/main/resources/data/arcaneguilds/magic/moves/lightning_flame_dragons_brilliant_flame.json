@@ -21,7 +21,7 @@
     "knockback": 0.5
   },
   "fx": {
-    "preset": "arcaneguilds:purple_rain",
+    "preset": "arcaneguilds:lightning_flame_brilliant",
     "seal": "fire",
     "tint": "#FF9129"
   },

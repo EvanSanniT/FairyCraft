@@ -240,7 +240,8 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                 return;
             }
             switch (preset) {
-                case "arcaneguilds:beast_arm" -> drawArm(canvas, age);
+                case "arcaneguilds:beast_arm", "arcaneguilds:beast_takeover",
+                        "arcaneguilds:animal_soul_takeover", "arcaneguilds:demon_takeover" -> drawArm(canvas, age);
                 case "arcaneguilds:beast_soul" -> {
                     drawArm(canvas, age);
                     MoveShapes.demonHorns(canvas, LOCAL, limbs, canvas.light(),
@@ -294,7 +295,8 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                 return;
             }
             switch (preset) {
-                case "arcaneguilds:beast_arm" ->
+                case "arcaneguilds:beast_arm", "arcaneguilds:beast_takeover",
+                        "arcaneguilds:animal_soul_takeover", "arcaneguilds:demon_takeover" ->
                         MoveShapes.ironGauntlet(canvas, ELBOW, FIST, FRONT, age, canvas.light());
                 case "arcaneguilds:beast_soul" ->
                         com.arcaneguilds.magic.client.fx.KitShapes.beastSoulArm(canvas, ELBOW, FIST, FRONT, age, canvas.light());
@@ -334,7 +336,8 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
             return;
         }
         switch (attachment.preset) {
-            case "arcaneguilds:beast_arm" ->
+            case "arcaneguilds:beast_arm", "arcaneguilds:beast_takeover",
+                    "arcaneguilds:animal_soul_takeover", "arcaneguilds:demon_takeover" ->
                     MoveShapes.ironGauntlet(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP, player.tickCount, canvas.light());
             case "arcaneguilds:beast_soul" ->
                     com.arcaneguilds.magic.client.fx.KitShapes.beastSoulArm(canvas, GRIP_ELBOW, GRIP_FIST, GRIP_UP,

@@ -25,7 +25,7 @@
     "self_effects": "dolphins_grace:200:0"
   },
   "fx": {
-    "preset": "arcaneguilds:beast_arm",
+    "preset": "arcaneguilds:animal_soul_takeover",
     "seal": "animal_soul",
     "tint": "#6AB0E0"
   },

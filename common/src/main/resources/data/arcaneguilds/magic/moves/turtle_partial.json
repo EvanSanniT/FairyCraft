@@ -25,7 +25,7 @@
     "melee_cut": 0.6
   },
   "fx": {
-    "preset": "arcaneguilds:beast_arm",
+    "preset": "arcaneguilds:animal_soul_takeover",
     "seal": "animal_soul",
     "tint": "#4A8A5A"
   },

@@ -429,8 +429,9 @@ public final class LedgerEffects {
             boolean dmgOnly = n.getBoolean("dmg_only");
             if (!dmgOnly) {
                 boolean heavy = n.getDouble("size") > 0;
+                float dmg = n.contains("dmg") ? n.getFloat("dmg") : (float) m.damage();
                 MagicFx.impact(m, owner, stamp, at, heavy, false);
-                ImpactFx.hit(m, at, heavy);
+                ImpactFx.hit(m, at, heavy, 0, dmg);
                 if (lastHit.size() > 256) lastHit.clear();
                 lastHit.put(key(owner, m), level.getGameTime());
             }
@@ -997,7 +998,7 @@ public final class LedgerEffects {
         String phase = tell ? "tell" : "strike";
         int elapsed = tell ? age : age - tellTicks;
         int duration = tell ? tellTicks : BenchTimeline.duration(move);
-        if (elapsed >= duration) return;
+        if (elapsed > duration || (elapsed == duration && !preset.showLinger)) return;
         Vec3 origin = tell ? eye.add(0, -.18, .7) : eye;
         if (tell) {
             SchoolFx school = MagicFx.school(move);
@@ -1057,9 +1058,12 @@ public final class LedgerEffects {
         }
         if (!tell && ("arcaneguilds:satan_soul".equals(preset.id)
                 || "arcaneguilds:beast_arm".equals(preset.id)
+                || "arcaneguilds:beast_takeover".equals(preset.id)
+                || "arcaneguilds:animal_soul_takeover".equals(preset.id)
+                || "arcaneguilds:demon_takeover".equals(preset.id)
                 || "arcaneguilds:lizardman".equals(preset.id))) {
             form(basis(canvas, feet.subtract(camera), forward, move), move, false);
-            return;
+            if (preset.bench == null) return;
         }
         if (!tell && preset.bench != null && preset.bench.draw(canvas, camera, move, feet, eye, elapsed, duration, P1, P2)) return;
         if (preset.targetGroundSeal) origin = feet.add(0, .04, 3);
@@ -1260,7 +1264,10 @@ public final class LedgerEffects {
             }
             return;
         }
-        if ("arcaneguilds:beast_arm".equals(preset)) {
+        if ("arcaneguilds:beast_arm".equals(preset)
+                || "arcaneguilds:beast_takeover".equals(preset)
+                || "arcaneguilds:animal_soul_takeover".equals(preset)
+                || "arcaneguilds:demon_takeover".equals(preset)) {
             var fr = frame(m, 0, 0, 0);
             if (first) {
                 fr.at(0, -.08, -.28, P1);

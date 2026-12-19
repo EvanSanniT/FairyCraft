@@ -25,7 +25,7 @@
     "melee_cut": 0.7
   },
   "fx": {
-    "preset": "arcaneguilds:beast_arm",
+    "preset": "arcaneguilds:demon_takeover",
     "seal": "demon",
     "tint": "#7A7A80"
   },
