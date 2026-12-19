@@ -72,6 +72,8 @@ public final class WeeklyBounty {
         Progression.addXp(p, hunt.xp());
         // Step 4.7 (Evan, Dec 19): quests give armour too; the weekly bounty always gives a Rare cache.
         com.arcaneguilds.magic.ArmourFinds.questReward(p, com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.RARE);
+        com.arcaneguilds.world.edolas.vehicle.EngineeringBench.grantReward(p, "river_boat");
+        com.arcaneguilds.world.edolas.vehicle.EngineeringBench.grantReward(p, "flame_engine");
         ModNetwork.sync(p);
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, .9f, 1f);
         p.sendSystemMessage(Component.literal("Weekly bounty complete! " + hunt.count() + " " + hunt.name() + ": +"

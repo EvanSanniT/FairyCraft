@@ -25,6 +25,16 @@ public final class FuelMath {
         return distance > MAX_TICK_DISTANCE ? 0 : cost(tier, distance);
     }
 
+    /** Driver progression increases speed up to 145% and improves Mana per block. */
+    public static float manaStrength(int level, int prestige) {
+        return Math.clamp((level - 1 + 100f * prestige) / 599f, 0, 1);
+    }
+
+    public static float manaCost(EngineTier tier, double distance, float strength, boolean boost) {
+        if (distance <= 0 || distance > MAX_TICK_DISTANCE) return 0;
+        return (float) (distance * (0.55 + tier.level * 0.18) * (1 - strength * 0.25) * (boost ? 1.6 : 1));
+    }
+
     /** Fuel left after burning; never below zero. */
     public static double burn(double fuel, double cost) {
         return Math.max(0, fuel - Math.max(0, cost));

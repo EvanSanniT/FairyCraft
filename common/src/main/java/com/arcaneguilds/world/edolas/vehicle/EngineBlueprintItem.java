@@ -21,6 +21,8 @@ public class EngineBlueprintItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.literal("Use at a Lacrima Refinery with " + tier.cores + " Refined Lacrima Core"
                 + (tier.cores == 1 ? "" : "s") + " and " + tier.ironBlocks + " Iron Blocks.").withStyle(ChatFormatting.GRAY));
-        lines.add(Component.literal("The blueprint is kept.").withStyle(ChatFormatting.DARK_GRAY));
+        lines.add(Component.translatable("engineering.arcaneguilds.engine_bench", tier.cores, tier.ironBlocks)
+                .withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("engineering.arcaneguilds.kept").withStyle(ChatFormatting.DARK_GRAY));
     }
 }
