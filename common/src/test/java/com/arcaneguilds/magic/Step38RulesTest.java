@@ -32,10 +32,10 @@ class Step38RulesTest {
             var school = mode.magics().getFirst();
             assertEquals(8, mode.drainPerSec());
             assertEquals(10, mode.startCost());
-            assertNotNull(PowerUps.lockReason(mode, id, school, 1, 85, List.of()));
-            assertNotNull(PowerUps.lockReason(mode, id, school, 1, 40, List.of(id)));
-            assertNotNull(PowerUps.lockReason(mode, id, School.FIRE.id, 1, 85, List.of(id)));
-            assertNull(PowerUps.lockReason(mode, id, school, 1, 41, List.of(id)));
+            assertNotNull(PowerUps.lockReason(mode, id, school, 1, 85, 3, List.of()));
+            assertNotNull(PowerUps.lockReason(mode, id, school, 1, 100, 2, List.of(id)));
+            assertNotNull(PowerUps.lockReason(mode, id, School.FIRE.id, 1, 85, 3, List.of(id)));
+            assertNull(PowerUps.lockReason(mode, id, school, 1, 1, 3, List.of(id)));
         }
     }
 

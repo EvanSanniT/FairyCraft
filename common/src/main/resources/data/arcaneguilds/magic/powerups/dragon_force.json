@@ -4,7 +4,7 @@
   "magics": [
     "*dragon_slayer"
   ],
-  "unlock": {
+  "unlock": { "prestige": 3,
     "rank": "S",
     "rank_gen3": "A"
   },

@@ -4,7 +4,7 @@
   "magics": [
     "arcaneguilds:fire_dragon_slayer"
   ],
-  "unlock": {
+  "unlock": { "prestige": 3,
     "rank": "B",
     "level": 41,
     "eat_magic": [

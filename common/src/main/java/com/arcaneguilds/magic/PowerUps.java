@@ -86,12 +86,12 @@ public final class PowerUps {
     }
 
     /** An unlocked entry is still subject to the shared timer and the available Mana on activation. */
-    public static Component lockReason(PowerUpDef def, String school, int generation, int level) {
-        return lockReason(def, "", school, generation, level, List.of());
+    public static Component lockReason(PowerUpDef def, String school, int generation, int level, int prestige) {
+        return lockReason(def, "", school, generation, level, prestige, List.of());
     }
 
     public static Component lockReason(PowerUpDef def, String id, String school, int generation, int level,
-                                       List<String> learned) {
+                                       int prestige, List<String> learned) {
         if (def == null || !def.matches(school)) return Component.translatable("powerup.arcaneguilds.wrong_school");
         if (!def.locked().isEmpty()) {
             return def.locked().equals("phase4") ? Component.translatable("powerup.arcaneguilds.phase4")
@@ -99,6 +99,8 @@ public final class PowerUps {
         }
         if (!def.unlock().eatMagic().isEmpty() && !learned.contains(id))
             return Component.translatable("powerup.arcaneguilds.eat." + mealElement(def));
+        if (def.unlock().prestige() > 0) return prestige >= def.unlock().prestige() ? null
+                : Component.translatable("powerup.arcaneguilds.prestige", com.arcaneguilds.magic.progress.MageRank.prestigeRoman(def.unlock().prestige()));
         int minimum = def.minimumLevel(generation);
         if (level >= minimum) return null;
         return def.unlock().level() > 0 ? Component.translatable("powerup.arcaneguilds.level", minimum)
@@ -111,7 +113,7 @@ public final class PowerUps {
     }
 
     private static Component lockReason(PowerUpDef def, String id, MagicData d) {
-        return lockReason(def, id, d.schoolId(), d.lost().generation(), d.level(), d.lost().powerups());
+        return lockReason(def, id, d.schoolId(), d.lost().generation(), d.level(), d.prestige(), d.lost().powerups());
     }
 
     /** Only a landed spell from its Slayer school can teach a mode. */
