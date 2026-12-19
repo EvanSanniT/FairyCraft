@@ -23,7 +23,7 @@
     "duration_ticks": 14
   },
   "fx": {
-    "preset": "arcaneguilds:giant_stomp",
+    "preset": "arcaneguilds:magic_wind_palm",
     "seal": "wind",
     "tint": "#BDE8D0"
   },

@@ -23,7 +23,7 @@
     "self_effects": "invisibility:80:0"
   },
   "fx": {
-    "preset": "arcaneguilds:purple_net",
+    "preset": "arcaneguilds:mist_veil",
     "seal": "edolas_staves",
     "tint": "#C8D0E0"
   },

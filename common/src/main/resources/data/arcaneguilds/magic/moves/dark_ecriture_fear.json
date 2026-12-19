@@ -24,7 +24,7 @@
     "effects": "weakness:100:0,slowness:100:1"
   },
   "fx": {
-    "preset": "arcaneguilds:dark_ecriture_pain",
+    "preset": "arcaneguilds:dark_ecriture_fear",
     "seal": "script_magic",
     "tint": "#5A2A6A"
   },

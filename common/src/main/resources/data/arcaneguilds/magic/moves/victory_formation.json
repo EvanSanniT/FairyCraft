@@ -24,7 +24,7 @@
     "reset_immunity": true
   },
   "fx": {
-    "preset": "arcaneguilds:line_formation",
+    "preset": "arcaneguilds:victory_formation",
     "seal": "seith_magic",
     "tint": "#5ACF9A"
   },

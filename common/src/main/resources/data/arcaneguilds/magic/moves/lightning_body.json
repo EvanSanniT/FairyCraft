@@ -23,7 +23,7 @@
     "self_effects": "speed:60:1"
   },
   "fx": {
-    "preset": "arcaneguilds:falcon_heavenward",
+    "preset": "arcaneguilds:lightning_body",
     "seal": "lightning",
     "tint": "#FFE14A"
   },

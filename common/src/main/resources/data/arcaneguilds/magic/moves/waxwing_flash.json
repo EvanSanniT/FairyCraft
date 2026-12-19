@@ -24,7 +24,7 @@
     "anchor_target": true
   },
   "fx": {
-    "preset": "arcaneguilds:dark_ecriture_pain",
+    "preset": "arcaneguilds:waxwing_flash",
     "seal": "script_magic",
     "tint": "#8054B3",
     "ring_tint": "#66429B"

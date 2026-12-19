@@ -157,6 +157,13 @@ final class FxPresets {
                     else MoveShapes.stormShred(m.canvas(), LedgerEffects.frame(m, 0, 0, 0), z, u * t.duration(), 1, m.canvas().light());
                 });
 
+        reg("arcaneguilds:fire_dragons_wing_attack", Materials.PURPLE_FLAME, Mark.SCORCH, Pose.TWO_HAND_CHARGE)
+                .groundSeal().projectileTrail().duration(20).benchRange(8)
+                .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) ->
+                        com.arcaneguilds.magic.client.fx.WingAttackShapes.draw(
+                                m.canvas(), LedgerEffects.frame(m, 0, 0, 0), tell, Math.max(3, len),
+                                u * t.duration(), t.duration(), tint(d, t, u, 0xFF8A2B), lowFx));
+
         // Poison Dragon's Scale Fangs (Dec 12): Storm Shred's flying scales in poison green, with a bench range the
         // close camera can follow to the hit.
         reg("arcaneguilds:poison_scale_fangs", Materials.WIND, Mark.SLASH, Pose.TWO_HAND_CHARGE)
@@ -1237,6 +1244,35 @@ final class FxPresets {
         dodge("arcaneguilds:dodge_slide", "slide");
         dodge("arcaneguilds:dodge_glide", "glide");
         dodge("arcaneguilds:dodge_back", "back");
+
+        // Step 4.17: register every Celestial Spirit key move directly so none fall back to ItemLooks.BASE.
+        for (var spec : com.arcaneguilds.magic.client.fx.CelestialKeyShapes.SPECS.values()) {
+            Preset p = reg(spec.id(), spec.material(), Mark.STAR,
+                    "guard".equals(spec.mode()) || "wall".equals(spec.mode()) ? Pose.FIST_ON_PALM
+                            : "burst".equals(spec.mode()) || "rain".equals(spec.mode()) ? Pose.OVERHEAD
+                            : "wave".equals(spec.mode()) || "lane".equals(spec.mode()) ? Pose.TWO_HAND_CHARGE
+                            : Pose.PALM_THRUST)
+                    .duration("guard".equals(spec.mode()) || "wall".equals(spec.mode()) ? 24 : 18)
+                    .benchRange("guard".equals(spec.mode()) ? 0 : 8);
+            if ("guard".equals(spec.mode()) || "burst".equals(spec.mode()) || "wall".equals(spec.mode())) p.groundSeal();
+            else p.projectileTrail();
+            p.world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) ->
+                    com.arcaneguilds.magic.client.fx.CelestialKeyShapes.draw(
+                            m.canvas(), LedgerEffects.frame(m, 0, 0, 0), spec, tell,
+                            Math.max(2, len), Math.max(1.4, t.size()), u * t.duration(), t.duration(),
+                            tint(d, t, u, spec.defaultTint()), lowFx));
+        }
+
+        // Step 4.17: unique looks replacing the remaining shared non-dodge spell presets.
+        for (var spec : com.arcaneguilds.magic.client.fx.Step417Shapes.SPECS.values()) {
+            Preset p = reg(spec.id(), spec.material(), Mark.RUNE, Pose.TWO_HAND_CHARGE)
+                    .groundSeal().projectileTrail().duration(18).benchRange(8);
+            p.world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) ->
+                    com.arcaneguilds.magic.client.fx.Step417Shapes.draw(
+                            m.canvas(), LedgerEffects.frame(m, 0, 0, 0), spec, tell,
+                            Math.max(2, len), Math.max(1.5, t.size()), u * t.duration(), t.duration(),
+                            tint(d, t, u, spec.defaultTint()), lowFx));
+        }
     }
 
     private static void dodge(String id, String style) {

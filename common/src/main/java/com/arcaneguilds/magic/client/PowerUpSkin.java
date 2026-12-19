@@ -82,7 +82,7 @@ final class PowerUpSkin {
         switch (preset) {
             case "arcaneguilds:dragon_force" -> {
                 marks = SCALES;
-                markColour = Materials.lighten(tint, .15f);
+                markColour = Materials.lighten(tint, .08f);
                 auraColour = core;
             }
             case "arcaneguilds:white_drive" -> {

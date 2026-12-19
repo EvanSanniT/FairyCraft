@@ -66,6 +66,10 @@ final class SoundStacks {
         stack("arcaneguilds:storm_shred", "item.elytra.flying@1.6*.3",
                 "entity.player.attack.sweep@1.7*.8+entity.breeze.wind_burst@1.2*.5",
                 "entity.player.attack.strong*.6", "", "entity.breeze.wind_burst@0.6");
+        stack("arcaneguilds:fire_dragons_wing_attack", "block.fire.ambient@1.3*.55+item.elytra.flying@1.2*.3",
+                "item.firecharge.use@1.05*.85+entity.player.attack.sweep@0.85*.9+entity.blaze.shoot@1.2*.55",
+                "entity.generic.explode@1.25*.55+entity.blaze.hurt@1.1*.45", "",
+                "item.firecharge.use@0.6+entity.generic.explode@0.5");
         stack("arcaneguilds:tornado_shot", "block.tripwire.click_on@1.4*.5",
                 "entity.firework_rocket.blast@1.4*.7+entity.breeze.shoot@1.2*.5",
                 "entity.breeze.wind_burst@1.4*.6", "", "");
@@ -291,6 +295,60 @@ final class SoundStacks {
         alias("arcaneguilds:dodge_slide", "arcaneguilds:ice_lance");
         alias("arcaneguilds:dodge_glide", "arcaneguilds:storm_shred");
         alias("arcaneguilds:dodge_back", "arcaneguilds:high_speed_rush");
+        for (var spec : com.arcaneguilds.magic.client.fx.CelestialKeyShapes.SPECS.values()) {
+            String target = switch (spec.mode()) {
+                case "wave", "spiral" -> "arcaneguilds:open_gate_aquarius";
+                case "guard", "wall" -> "arcaneguilds:dark_ecriture_reflection";
+                case "burst" -> "arcaneguilds:lion_brilliance";
+                case "rain", "volley" -> "arcaneguilds:maguilty_rays";
+                case "lane" -> "arcaneguilds:photon_slicer";
+                case "bind" -> "arcaneguilds:water_lock";
+                default -> "arcaneguilds:regulus_impact";
+            };
+            alias(spec.id(), target);
+        }
+        // Step 4.17: keep sound stacks tailored for the newly un-shared presets.
+        alias("arcaneguilds:fire_blast", "arcaneguilds:purple_rain");
+        alias("arcaneguilds:blue_fire", "arcaneguilds:ice_lance");
+        alias("arcaneguilds:talus", "arcaneguilds:iron_rock_spikes");
+        alias("arcaneguilds:sky_dragons_wing_attack", "arcaneguilds:storm_shred");
+        alias("arcaneguilds:sky_dragons_claw", "arcaneguilds:storm_shred");
+        alias("arcaneguilds:vernier", "arcaneguilds:storm_mail");
+        alias("arcaneguilds:troia", "arcaneguilds:storm_mail");
+        alias("arcaneguilds:wind_edge", "arcaneguilds:storm_shred");
+        alias("arcaneguilds:maguilty_lash", "arcaneguilds:storm_shred");
+        alias("arcaneguilds:the_prayers_fountain", "arcaneguilds:water_lock");
+        alias("arcaneguilds:mist_veil", "arcaneguilds:purple_net");
+        alias("arcaneguilds:giant_palm", "arcaneguilds:giant_fist");
+        alias("arcaneguilds:giant_grip", "arcaneguilds:giant_fist");
+        alias("arcaneguilds:rock_avalanche", "arcaneguilds:iron_rock_spikes");
+        alias("arcaneguilds:beast_arm_bear", "arcaneguilds:beast_arm");
+        alias("arcaneguilds:animal_soul_rabbit", "arcaneguilds:high_speed_rush");
+        alias("arcaneguilds:water_cane", "arcaneguilds:water_slicer");
+        alias("arcaneguilds:water_nebula", "arcaneguilds:water_lock");
+        alias("arcaneguilds:magic_wind_palm", "arcaneguilds:storm_shred");
+        alias("arcaneguilds:storm_bringer", "arcaneguilds:tornado_shot");
+        alias("arcaneguilds:lightning_magic_chain_bolt", "arcaneguilds:lightning_bolt");
+        alias("arcaneguilds:lightning_body", "arcaneguilds:lightning_bolt");
+        alias("arcaneguilds:holy_ray", "arcaneguilds:maguilty_rays");
+        alias("arcaneguilds:holy_nova", "arcaneguilds:lion_brilliance");
+        alias("arcaneguilds:meteor", "arcaneguilds:high_speed_rush");
+        alias("arcaneguilds:pleiades", "arcaneguilds:maguilty_rays");
+        alias("arcaneguilds:dark_ecriture_wings", "arcaneguilds:storm_mail");
+        alias("arcaneguilds:dark_ecriture_fear", "arcaneguilds:dark_ecriture_pain");
+        alias("arcaneguilds:ice_devils_zeroth_destruction_fist", "arcaneguilds:ice_lance");
+        alias("arcaneguilds:high_speed_kick_barrage", "arcaneguilds:high_speed_rush");
+        alias("arcaneguilds:high_speed_afterimage", "arcaneguilds:high_speed_rush");
+        alias("arcaneguilds:direct_line_recall", "arcaneguilds:direct_line_rescue");
+        alias("arcaneguilds:direct_line_drop", "arcaneguilds:direct_line");
+        alias("arcaneguilds:shadow_dragons_slash", "arcaneguilds:trinity_sword");
+        alias("arcaneguilds:waxwing_flash", "arcaneguilds:dark_ecriture_pain");
+        alias("arcaneguilds:spark_shot", "arcaneguilds:thunderbolts_fate");
+        alias("arcaneguilds:paralyze_bullet", "arcaneguilds:homing_shot");
+        alias("arcaneguilds:human_possession", "arcaneguilds:water_lock");
+        alias("arcaneguilds:victory_formation", "arcaneguilds:line_formation");
+        alias("arcaneguilds:heavens_wheel_pentagram_sword", "arcaneguilds:blumenblatt");
+        alias("arcaneguilds:heavens_wheel_circle_sword", "arcaneguilds:blumenblatt");
     }
 
     private static void dualModeStack(String id) {

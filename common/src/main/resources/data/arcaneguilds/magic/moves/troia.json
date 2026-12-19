@@ -20,7 +20,7 @@
     "heal_ally": true
   },
   "fx": {
-    "preset": "arcaneguilds:storm_mail",
+    "preset": "arcaneguilds:troia",
     "seal": "wind",
     "tint": "#AFF7E4"
   },

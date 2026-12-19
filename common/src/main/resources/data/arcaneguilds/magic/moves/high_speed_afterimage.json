@@ -22,7 +22,7 @@
     "self_effects": "speed:60:2"
   },
   "fx": {
-    "preset": "arcaneguilds:storm_mail",
+    "preset": "arcaneguilds:high_speed_afterimage",
     "seal": "high_speed",
     "tint": "#FFB050"
   },
