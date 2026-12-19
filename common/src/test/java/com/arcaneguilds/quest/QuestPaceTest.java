@@ -50,7 +50,9 @@ class QuestPaceTest {
         long prev = -1;
         for (int r = 1; r <= 600; r++) {
             long xp = QuestRating.totalXp(r);
-            assertTrue(xp > prev, "XP rises with rating at " + r);
+            // Prestiging (100 -> 101) costs no XP: level 1 of the next run starts where level 100 ended.
+            if (QuestRating.level(r) == 1 && r > 1) assertEquals(prev, xp, "prestige step at " + r);
+            else assertTrue(xp > prev, "XP rises with rating at " + r);
             prev = xp;
         }
     }
