@@ -26,7 +26,7 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_wolf",
-    "already_hint": "Already in Wolf Soul. Press V to let it go."
+    "already_hint": "Already in Wolf Soul. Press H to let it go."
   },
   "fx": {
     "preset": "arcaneguilds:beast_arm",

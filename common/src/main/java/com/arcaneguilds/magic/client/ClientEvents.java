@@ -19,14 +19,14 @@ public final class ClientEvents {
     public static final KeyMapping CAST = key("cast", 82),
             EXIT = key("exit_form", 86),
             LEDGER = key("ledger", 75),
-            // Step 2.14: G draws the next Arsenal item (its own spell bar), or puts the last one away.
-            ITEM = key("swap_item", 71),
+            // Step 2.14: draws the next Arsenal item (its own spell bar), or puts the last one away. X since Evan (Dec 19) moved Mana charge to G.
+            ITEM = key("swap_item", 88),
             // Evan (Dec 18, 16:41 UTC): B casts the Rank C movement spell, Shift+B uses the movement form (and the
             // Exceed). (The key keeps its "travel" id so saved bindings carry over.)
             TRAVEL = key("travel", 66),
             POWER_UP = key("powerup", 72),
-            // Step 4.2 (Evan, Dec 18): hold J to charge Mana.
-            CHARGE = key("charge_mana", 74),
+            // Step 4.2 (Evan, Dec 18): hold G to charge Mana (was J until Evan moved it, Dec 19).
+            CHARGE = key("charge_mana", 71),
             UNISON = key("unison", 85),
             // Step 3.12b, Evan (Dec 15): C casts the Level 1 dash (and fires the Exceed's tap while it carries you).
             DODGE = key("dodge", 67);

@@ -20,7 +20,7 @@
     "persist": true,
     "drain_per_sec": 4.0,
     "melee_damage": 7.0,
-    "already_hint": "Already transformed. Let the form go with V.",
+    "already_hint": "Already transformed. Let the form go with H.",
     "look": "soul_wisp_partial"
   },
   "fx": {

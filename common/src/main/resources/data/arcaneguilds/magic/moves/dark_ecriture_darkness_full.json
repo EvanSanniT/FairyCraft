@@ -30,7 +30,7 @@
     "look": "dark_ecriture_darkness",
     "scale": 1.08,
     "hud_name": "Darkness",
-    "already_hint": "Already in Dark \u00c9criture: Darkness. Press V to let it go."
+    "already_hint": "Already in Dark \u00c9criture: Darkness. Press H to let it go."
   },
   "fx": {
     "preset": "arcaneguilds:dark_ecriture_darkness_full",

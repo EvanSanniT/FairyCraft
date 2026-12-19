@@ -638,7 +638,7 @@ public final class PlayerMenuScreen extends Screen {
                     ? "Casts while you hold " + editing + " (" + ClientEvents.glyph(ClientEvents.ITEM)
                             + " swaps items). Its own spells only work with it."
                     : "Casts while you are in " + editing
-                            + " (V or H transforms, again lets go). Its own moves only work here.", room, font::width), px, cy + 2, MUTED, false);
+                            + " (H transforms, again lets go). Its own moves only work here.", room, font::width), px, cy + 2, MUTED, false);
         } else {
             g.drawString(font, "Presets", px, cy + 2, MUTED, false);
             px += font.width("Presets") + 6;
@@ -964,7 +964,7 @@ public final class PlayerMenuScreen extends Screen {
         if (!baseOptions.isEmpty()) {
             // Step 2.10 (Evan, Dec 9): a full transformation never takes a spell slot. Equip one; V takes it.
             if (cy + 10 > viewTop && cy < viewBottom)
-                g.drawString(font, MenuLayout.fit("Full transformation · equip one, V or H transforms, again lets go",
+                g.drawString(font, MenuLayout.fit("Full transformation · equip one, H transforms, again lets go",
                         room, font::width), left, cy, MUTED, false);
             cy += 11;
             for (var m : baseOptions) {
@@ -1008,7 +1008,7 @@ public final class PlayerMenuScreen extends Screen {
             }
         } else if (!full.isEmpty() && collectedSouls.isEmpty()) {
             if (cy + 10 > viewTop && cy < viewBottom)
-                g.drawString(font, MenuLayout.fit("Full transformation · opens at Prestige I, then V or H transforms (no spell slot)",
+                g.drawString(font, MenuLayout.fit("Full transformation · opens at Prestige I, then H transforms (no spell slot)",
                         room, font::width), left, cy, MUTED, false);
             cy += 12;
         }
