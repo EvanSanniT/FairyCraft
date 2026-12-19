@@ -138,7 +138,13 @@ public final class ModNetwork {
                                     switch (m.action) {
                                         case "powerup_toggle", "powerup_equip" -> {
                                             if (m.revision != d.revision) send(p, false, true);
-                                            else if (m.action.equals("powerup_toggle")) com.arcaneguilds.magic.PowerUps.toggle(p);
+                                            // Step 4.2 (Evan, Dec 18): H is the transformation key. A school with a
+                                            // power-up of its own (Dragon Force, dual modes...) toggles it; any other
+                                            // school transforms into (or leaves) its equipped transformation.
+                                            else if (m.action.equals("powerup_toggle")) {
+                                                if (com.arcaneguilds.magic.PowerUps.hasOwn(p, d)) com.arcaneguilds.magic.PowerUps.toggle(p);
+                                                else com.arcaneguilds.magic.Casting.input(p, "transform_key");
+                                            }
                                             else com.arcaneguilds.magic.PowerUps.equip(p, m.school);
                                         }
                                         case "armour_equip", "armour_buy" -> {
@@ -150,6 +156,8 @@ public final class ModNetwork {
                                                     .filter(st -> st.name().equals(m.school)).findFirst().orElse(null);
                                             com.arcaneguilds.magic.progress.Stats.spend(p, stat);
                                         }
+                                        case "charge_start" -> com.arcaneguilds.magic.ManaCharge.start(p);
+                                        case "charge_stop" -> com.arcaneguilds.magic.ManaCharge.stop(p);
                                         case "prestige_up" -> com.arcaneguilds.magic.progress.Progression.prestigeUp(p);
                                         case "lost_review", "lost_accept", "lost_decline" ->
                                                 com.arcaneguilds.magic.LostMagic.respond(p, m.action, m.school, m.revision);
@@ -182,6 +190,15 @@ public final class ModNetwork {
                                             var ids = java.util.Arrays.stream(m.school.split(","))
                                                     .map(String::trim).filter(x -> !x.isEmpty()).toList();
                                             PracticeArena.enterLoadout(p, ids);
+                                        }
+                                        case "hold_form" -> {
+                                            // Step 4.2: which transformation H takes (a partial form or the full form).
+                                            if (com.arcaneguilds.magic.Casting.hasForm(p))
+                                                p.displayClientMessage(Component.literal(
+                                                        "Leave your transformation before picking another."), true);
+                                            else com.arcaneguilds.magic.FormSlots.pickHold(
+                                                    com.arcaneguilds.magic.MagicKits.active(), d, m.school);
+                                            send(p, false, true);
                                         }
                                         case "equip_form" -> {
                                             // Step 2.5: one transformation equipped at a time; swap only while not transformed.
@@ -591,6 +608,10 @@ public final class ModNetwork {
         var unlockedTag = new net.minecraft.nbt.ListTag();
         for (String id : persistent.forms().unlocked()) unlockedTag.add(net.minecraft.nbt.StringTag.valueOf(id));
         formsTag.put("unlocked", unlockedTag);
+        var holdPartial = com.arcaneguilds.magic.FormSlots.holdPartial(catalog, persistent);
+        formsTag.putString("hold", holdPartial == null ? com.arcaneguilds.magic.FormSlots.FULL_PICK : holdPartial.id());
+        formsTag.put("hold_options", ids(com.arcaneguilds.magic.FormSlots.heldPartials(catalog, persistent).stream()
+                .map(com.arcaneguilds.magic.kit.MoveDef::id).toList()));
         t.put("forms", formsTag);
         // Step 2.6 loadout: what the menu needs (carried, known, presets, slots for the rank, swap allowed here).
         var loadoutTag = new CompoundTag();
@@ -675,6 +696,7 @@ public final class ModNetwork {
         t.putString("exceed_tap", exceed == null ? "" : exceed.tapName());
         t.putBoolean("exceed_unlocked", exceed != null && com.arcaneguilds.magic.Exceeds.unlocked(p));
         t.putBoolean("exceed_carrying", exceedActive != null);
+        t.putBoolean("mana_charging", com.arcaneguilds.magic.ManaCharge.charging(p));
         t.putBoolean("exceed_hidden", persistent.lost().hideExceed());
         t.putInt("exceed_cd", com.arcaneguilds.magic.Exceeds.cooldown(p));
         t.putInt("exceed_tap_cd", com.arcaneguilds.magic.Exceeds.tapCooldown(p));

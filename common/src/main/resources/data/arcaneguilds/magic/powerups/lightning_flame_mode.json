@@ -21,5 +21,11 @@
   "fx": {
     "preset": "arcaneguilds:lightning_flame_mode",
     "tint": "#FF9129"
-  }
+  },
+  "spells": [
+    "arcaneguilds:lightning_flame_dragons_roar",
+    "arcaneguilds:lightning_flame_dragons_brilliant_flame",
+    "arcaneguilds:lightning_flame_dragons_thunder_fist",
+    "arcaneguilds:lightning_flame_dragons_crimson_bolt_dive"
+  ]
 }

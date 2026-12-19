@@ -48,7 +48,7 @@ class Step34RulesTest {
         var bands = BalanceBands.bundled();
         var rows = BalanceReport.rows(catalog, bands).stream()
                 .filter(row -> WAVE.values().stream().anyMatch(school -> school.id.equals(row.school()))).toList();
-        assertEquals(18, rows.size());
+        assertEquals(18 + 4, rows.size(), "plus 4 White Shadow mode spells (step 4.2)");
         for (var row : rows) {
             assertTrue(row.tier().equals("lost_starter") || row.tier().equals("lost_pool"));
             assertNotNull(bands.band(row.key()), "Dedicated Lost Magic band missing for " + row.key());

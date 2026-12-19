@@ -161,8 +161,8 @@ class KitRulesTest {
         assertEquals(15 + 77 + 36 + 36 + 112, itemSpells - arts, "step 2.14 (15), 3.9a (77), 3.9b (36), converted 3.9c soul partials (36) and 3.10 Common/Uncommon item + soul partial spells (112)");
         assertEquals(16 + itemSpells + soulFullSpells, formOnly, "step 2.13 + 3.12b: 16 school full-form spells + 192 soul full-form spells + item/soul-partial spells + weapon arts");
         long published = schools.values().stream().filter(s -> !s.wip()).count();
-        assertEquals(4 * published + full + formOnly + movement + 2 * souls.size() + soulSpells, moves.size(),
-                "two starters per school plus pool moves, full forms, full-form spells and movement spells, no strays");
+        assertEquals(4 * published + full + formOnly + movement + 2 * souls.size() + soulSpells + 12, moves.size(),
+                "two starters per school plus pool moves, full forms, full-form spells, movement spells and the 12 dual-mode spells (step 4.2), no strays");
         assertEquals(7, schools.values().stream().filter(s -> s.path() == SchoolDef.Path.MISC).count(), "seven Misc schools");
         assertFalse(schools.containsKey("arcaneguilds:dynamic_ice_make"), "Dynamic Ice-Make merged into Ice-Make");
         var c = new KitCatalog(moves, schools, errors);

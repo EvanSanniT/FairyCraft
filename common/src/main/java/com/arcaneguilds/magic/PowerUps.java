@@ -76,6 +76,11 @@ public final class PowerUps {
         if (held != null) HELD.put(p, new Held(held.id(), held.school(), held.def(), held.since() - ERUPT_TICKS));
     }
 
+    /** Step 4.2: the spells the active power-up puts on the bar (dual-element modes), or none. */
+    public static java.util.List<String> spells(ServerPlayer p) {
+        return active(p) ? HELD.get(p).def().spells() : java.util.List.of();
+    }
+
     static PowerUpDef.Mods mods(ServerPlayer p) {
         return active(p) ? HELD.get(p).def().mods() : PowerUpDef.Mods.NONE;
     }
@@ -223,6 +228,19 @@ public final class PowerUps {
         d.setLost(d.lost().withPowerUp(id, d.lost().powerupReady()));
         ModNetwork.sync(p);
         return true;
+    }
+
+    /**
+     * Step 4.2: whether H belongs to a power-up for this mage: one is running, or one that fits their school is
+     * equipped or learned. Otherwise H is their transformation key.
+     */
+    public static boolean hasOwn(ServerPlayer p, MagicData d) {
+        if (active(p) || HELD.containsKey(p)) return true;
+        var equipped = MagicKits.active().powerUps().get(d.lost().equippedPowerup());
+        if (equipped != null && equipped.matches(d.schoolId())) return true;
+        for (var entry : MagicKits.active().powerUps().entrySet())
+            if (entry.getValue().matches(d.schoolId()) && d.lost().powerups().contains(entry.getKey())) return true;
+        return false;
     }
 
     public static boolean toggle(ServerPlayer p) {

@@ -195,6 +195,9 @@ public final class GateBosses {
             paid.add(p);
         }
         level.playSound(null, d.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, .8f);
+        if (!paid.isEmpty()) com.arcaneguilds.core.launch.Firsts.claimGroup(paid,
+                kind == GateBossRules.KING ? "underworld_king" : "tartaros_gate",
+                kind == GateBossRules.KING ? "to bring down the Underworld King" : "to break a gate of Tartaros");
         if (kind == GateBossRules.KING && !paid.isEmpty()) {
             StringBuilder names = new StringBuilder();
             for (ServerPlayer p : paid) names.append(names.length() > 0 ? ", " : "").append(p.getGameProfile().getName());

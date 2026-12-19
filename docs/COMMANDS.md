@@ -10,7 +10,7 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 
 1. `./backup.sh`, then put the new jar in `mods/`. Every player needs the same version.
 2. **Spirit World:** nothing to do. Its builds place themselves on the first visit, and it starts open. To look first: `/spiritworld send <you>`.
-3. **Tartaros:** `/tartaros send <you>` places the shared Cube. At a quiet time, `/tartaros runs prepare` places the 8 party copies (about 0.8 s each, a short stall). It starts open; players need mage level 40.
+3. **Tartaros:** `/tartaros send <you>` places the shared Cube. At a quiet time, `/tartaros runs prepare` places the 8 party copies (about 0.8 s each, a short stall). It starts open; players need mage level 40 or any prestige.
 4. **Edolas**, in this order:
    1. In Edolas: `/edolas arrival set`.
    2. In the Overworld: `/edolas gate set`, `/edolas wanderer`, and `/edolas rift 1`, `2`, `3` where each stray rift should be.
@@ -49,13 +49,17 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/port warden` | Takes the island boss contract (24 Jewel). |
 | `/port vote beacon` | Votes for the beacon hall upgrade (after the Warden contract). |
 | `/port vote library` | Votes for the library hall upgrade. |
+| `/firsts` | The Hall of Firsts (the first player to reach each milestone) and the 4 Founding Guilds. |
+| `/firsts reset <key>` | Staff: clears a wrong first or founding guild by its key. |
+| `/bounty` | This week's bounty hunt and your progress (Jewel and XP, once a week, Monday to Sunday UTC). |
+| `/guide` | The starter guide: keys, ranks, guilds, the bounty, Lost Magic and the realms. |
 | `/spiritworld` | The Spirit World's status and your training time this week. |
 | `/spiritworld enter` | Opens the gate (Celestial Spirit mages with a gold key; stand still 5 s; up to 4 others in the circle come too). |
 | `/spiritworld leave` | Goes home. |
 | `/spiritworld marks` | Your Zodiac marks. |
 | `/spiritworld trial abandon` | Gives up your current Zodiac trial. |
 | `/tartaros` | Tartaros's status. |
-| `/tartaros enter` | Enters the shared Cube (mage level 40). |
+| `/tartaros enter` | Enters the shared Cube (mage level 40, or any prestige). |
 | `/tartaros leave` | Goes back to where you came from. |
 | `/tartaros run` | Claims a private copy of the Cube for your party; players within 8 blocks get an invitation. |
 | `/tartaros run invite <player>` | Invites someone else to your run. |

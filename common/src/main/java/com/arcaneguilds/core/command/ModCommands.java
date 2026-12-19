@@ -531,6 +531,7 @@ public final class ModCommands {
          GuildData.Guild g = data.create(name, p.getUUID());
          refresh(p);
          broadcast(p.server, Component.translatable("message.arcaneguilds.guild.founded", p.getDisplayName(), tag(g)).withStyle(ChatFormatting.GOLD));
+         com.arcaneguilds.core.launch.Firsts.guildFounded(p.server, g.name);
          return 1;
       }
    }
