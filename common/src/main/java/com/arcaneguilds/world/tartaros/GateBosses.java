@@ -34,7 +34,8 @@ import java.util.UUID;
 
 /**
  * Step T1.4: keeps the gate bosses. Walk into one of the first five chambers of the Nine Gates and its keeper rises on
- * the dais; beat it for its seal. With all five seals, the Underworld King waits on the Crown.
+ * the dais; beat it for its seal. With all five seals, the Underworld King waits on the Crown. In a party's run the
+ * demons are raised floor by floor by {@link CubeClimb} instead.
  *
  * <p>Server cost: one check every half second, and only while someone is in Tartaros. One demon per arena at a time;
  * everyone in the arena fights it together (health grows with their number). Demons are never saved; seals are, with
@@ -129,6 +130,7 @@ public final class GateBosses {
         }
         for (int copy = copies.nextSetBit(0); copy >= 0; copy = copies.nextSetBit(copy + 1))
           for (int k = 0; k < GateBossRules.KINDS; k++) {
+            if (copy > 0 && CubeRuns.claimed(copy)) break;   // a party's run raises its own demons (CubeClimb)
             if (active(copy, k) != null) continue;
             BlockPos c = centre(server, k, copy);
             if (c == null) continue;
@@ -196,6 +198,7 @@ public final class GateBosses {
         if (!paid.isEmpty()) com.arcaneguilds.core.launch.Firsts.claimGroup(paid,
                 kind == GateBossRules.KING ? "underworld_king" : "tartaros_gate",
                 kind == GateBossRules.KING ? "to bring down the Underworld King" : "to break a gate of Tartaros");
+        CubeClimb.defeated(d);
         if (kind == GateBossRules.KING && !paid.isEmpty()) {
             StringBuilder names = new StringBuilder();
             for (ServerPlayer p : paid) names.append(names.length() > 0 ? ", " : "").append(p.getGameProfile().getName());

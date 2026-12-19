@@ -1,4 +1,4 @@
-# HANDOFF: Tartaros Cube, outside look (layout version 4)
+# HANDOFF: Tartaros Cube, outside look (layout version 4) and floor climb
 
 - **Step:** Evan asked (Dec 19) for the Cube to sit in a giant block of still water with purple-black rock on and round it, and for its base to look like a monster (toothed mouth, tusks, legs), from two reference pictures. Branch `terra/tartaros-cube-look`.
 - **Last agent:** Claude, 2026-12-19
@@ -10,7 +10,13 @@
     - `erase_old()` writes air where the layout-3 Cube (commit `5d6e9b5`) had blocks that this one doesn't.
     - The template grows by `SIDE` (5 blocks on each side) and `BELOW` (12 blocks underneath). The build keeps its old coordinate frame, so the inside is identical to layout 3, block for block (checked), and every spot is unchanged. The layout version is 4.
   - Bench: new views `tartaros-cube-front|maw|legs|west` in `AutoBench`. Shots are in `docs/tartaros/img/ingame-cube-*.jpg`.
-- **Checks:** no water or waterlogged block touches open air (script check, 47,941 wet cells). `:common:test` passed, the GameTests passed (487 of 487), and `./gradlew build` passed.
+- **Floor climb (Evan, Dec 19, same branch):** in party runs, each floor's bosses rise by themselves, and the party is teleported up when the floor is cleared. Evan chose "a boss on every floor" and "party runs only".
+  - Code: `ClimbRules` (stages: which boss is on which floor, and the pauses) and `CubeClimb` (the per-run state machine, ticked from `Tartaros.tick`, told of kills by `GateBosses.defeated`).
+  - `GateBosses.tick` skips copies that a run holds. `/tartaros run join` sets a member down at the current fight. New command `/tartaros run status`.
+  - The generator adds the spots `arena_0|1|3|4` (+`_entry`) and `keeper_entry_0..8` (layout only; the template is unchanged).
+  - Tests: `ClimbRulesTest` (JUnit) and the GameTest `theClimbRaisesEachFloorsDemonsAndLiftsTheParty`.
+  - Note: the land branch (`guild/claims-zones-duels`, PR #147) also edits `CubeRuns.start` (party invites); expect a small merge there.
+- **Checks:** no water or waterlogged block touches open air (script check, 47,941 wet cells). `:common:test` passed, the GameTests passed (488 of 488), and `./gradlew build` passed.
 - **Next:** Evan's review of the look; a PR when asked. Delete this file in the final commit before merging.
 - **How to run:**
   - Regenerate: `python3 tools/art/tartaros/make_tartaros.py`

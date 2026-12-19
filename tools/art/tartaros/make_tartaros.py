@@ -1561,6 +1561,34 @@ def pick_clouds(cube):
     return picked
 
 
+def open_arena(cube, y):
+    """The clearest 13 x 13 patch of a floor (a gate keeper's chamber is as big), nearest the middle on a tie."""
+    best = None
+    for x in range(cube.x0 + 8, cube.x1 - 7):
+        for z in range(cube.z0 + 8, cube.z1 - 7):
+            if any(cube.get(x + dx, y, z + dz) is None for dx in range(-6, 7) for dz in range(-6, 7)):
+                continue
+            blocked = sum(1 for dx in range(-6, 7) for dz in range(-6, 7) for dy in (1, 2, 3)
+                          if (cube.get(x + dx, y + dy, z + dz) or "carpet").endswith("carpet") is False)
+            key = (blocked, abs(x - cube.c) + abs(z - cube.c), x, z)
+            best = key if best is None or key < best else best
+    assert best is not None and best[0] <= 70, (y, best)
+    return best[2], best[3]
+
+
+def landing(cube, x, y, z):
+    """Where a party is set down for a fight at (x, y, z): five blocks in front of it (south first), on solid floor
+    with two clear blocks to stand in. y is the walking level."""
+    def clear(q):
+        got = cube.get(*q)
+        return got is None or got.endswith("carpet")
+    for dz, dx in ((5, 0), (4, 0), (5, 1), (5, -1), (-5, 0), (-4, 0), (0, 5), (0, -5), (4, 2), (4, -2), (3, 0)):
+        q = (x + dx, y, z + dz)
+        if cube.get(q[0], y - 1, q[2]) not in (None, "air") and clear(q) and clear((q[0], y + 1, q[2])):
+            return q
+    raise AssertionError(("no landing", x, y, z))
+
+
 def main():
     cube = Cube()
     cube.beast()
@@ -1598,6 +1626,15 @@ def main():
         spots[f"keeper_{k}"] = world(x, y, z)
     assert cube.get(c, cube.y1, c) is not None and cube.get(c, cube.y1 + 1, c) is None
     spots["crown"] = world(c, cube.y1 + 1, c)
+    # Floor climb (party runs): an open arena on each hall without chambers, and where the party lands for each fight.
+    # A spot is the demon's home, a block above the floor as on a keeper's dais, so the Curse marks lie on the floor.
+    for k in (0, 1, 3, 4):
+        x, z = open_arena(cube, cube.levels[k])
+        spots[f"arena_{k}"] = world(x, cube.levels[k] + 2, z)
+        spots[f"arena_{k}_entry"] = world(*landing(cube, x, cube.levels[k] + 1, z))
+    for k in range(9):
+        x, y, z = cube.keepers[k]
+        spots[f"keeper_entry_{k}"] = world(*landing(cube, x, y - 1, z))
     for i, (x, y, z) in enumerate(pick_clouds(cube)):
         spots[f"cloud_{i}"] = world(x, y, z)
     erased = cube.erase_old(origin)
