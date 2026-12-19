@@ -1,11 +1,11 @@
 # Step 4.10 Engineering Bench and vehicles
 
-See [Phase 4, section 8](docs/magic/phase-4-plan.md#8-build-your-own-engines-and-vehicles).
+See [Phase 4, section 8](docs/magic/phase-4-plan.md#8-build-your-own-engines-and-vehicles) and [draft PR #152](https://github.com/EvanSanniT/FairyCraft/pull/152).
 
 - **Last agent** Codex, 2026-12-19.
-- **Done** Branch and name list in `6fe9a4a`. Shared assembly, the four Earth Land frames, crafted recipes, reward hooks, Mana drive and upgrades in `1952ea0`. Gameplay tests, recipe book unlocks and the vehicle bench gallery in `eb09ef8`. Client driver keys in `b067608`. This checkpoint centres the vehicle shots on the models.
-- **In progress** Checking the revised camera framing on both loaders. Use the bench-only flag for quick captures.
-- **Next** Inspect the four captures from each loader, address any regressions reported by the tests, then open a draft PR for Claude.
-- **Tests** At `b067608`, GitHub build, 460 JUnit tests, NeoForge GameTests and load test passed. Fabric captured all four models. A local suite run saw the existing Tartaros arena-reset failure. The wider gallery camera is queued for both loaders.
-- **Decisions and open questions** The existing Edolas vehicle family stays the basis for both worlds. New labels use the terms in Evan's brief. The guild Airship implementation is reserved for the later collaboration with Brad. The bench follows the Refinery interaction by using a held blueprint and inventory parts. Earth Land engine assembly uses amethyst and Edolas keeps using Refined Cores. The driving and upgrade controls use the existing movement, cast and dodge keys. The vehicle checks use the existing client bench. No move VFX row applies.
-- **How to run** `./gradlew build :neoforge:runGameTestServer`, `./gradlew :fabric:runBenchClient` and `./gradlew :neoforge:runBenchClient`.
+- **Done** Branch and name list in `6fe9a4a`. Shared assembly, four Earth Land vehicles, recipes, blueprint rewards, Mana drive and upgrades in `1952ea0`. Gameplay tests, recipe book unlocks and bench gallery in `eb09ef8`. Client key routing in `b067608`. Centred vehicle shots in `b25e021`.
+- **In progress** The normal full client benchmarks run in GitHub Actions. Both local focused client runs completed and the four screenshots per loader were inspected.
+- **Next** Claude reviews the draft. Evan decides on merge after the review. Remove this file before merging.
+- **Tests** At `b25e021`, the build, 460 JUnit tests, the 501-test NeoForge GameTest suite and the isolated server load test passed in [branch CI](https://github.com/EvanSanniT/FairyCraft/actions/runs/50515479855). The focused Fabric and NeoForge benchmarks passed locally at that revision. The earlier local GameTest suite passed all four engineering tests. It failed the existing Tartaros keeper reset and Spirit World bridge tests, which passed in GitHub Actions. The bench saves its screenshots under `screenshots/fairycraft-bench/auto/engineering/`. The inspected captures are saved locally under `docs/magic/media/step-4.10/`.
+- **Decisions and open questions** The bench uses a held blueprint and inventory parts. Earth Land engine assembly uses amethyst. Edolas keeps using Refined Cores and Shard fuel. The Eisenwald story can call `EngineeringBench.grantReward(player, "arcaneguilds:magic_mobile")` when the quest lands. The guild Airship is reserved for the collaboration with Brad. There are no original equipment names awaiting approval.
+- **How to run** `./gradlew build :neoforge:runGameTestServer`. Use `FAIRYCRAFT_BENCH_VEHICLES=1 ./gradlew :fabric:runBenchClient :neoforge:runBenchClient` to capture only the vehicle gallery.
