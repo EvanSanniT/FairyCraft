@@ -269,7 +269,7 @@ public final class LandRules {
     // ---- parties ----
 
     /** Party size, the same as a Tartaros Cube run. */
-    public static final int MAX_PARTY = 6;
+    public static final int MAX_PARTY = 4;  // Evan, Dec 19 2026: every party is 4
     public static final int PARTY_INVITE_SECONDS = 60;
 
     public static String partyInviteRefusal(boolean inParty, boolean leader, int size, boolean targetInParty, boolean self) {

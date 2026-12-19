@@ -19,7 +19,7 @@ public final class CubeRunRules {
     /** Private copies (instances 1 to MAX_RUNS). */
     public static final int MAX_RUNS = 8;
     /** Party size, leader included. */
-    public static final int MAX_PARTY = 6;
+    public static final int MAX_PARTY = 4;  // Evan, Dec 19 2026: every party is 4
     /** Players this close to the leader are invited when the run starts. */
     public static final double INVITE_RADIUS = 8;
     /** How long an invitation stands. */

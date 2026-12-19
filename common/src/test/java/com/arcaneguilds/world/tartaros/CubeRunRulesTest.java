@@ -35,7 +35,7 @@ class CubeRunRulesTest {
     void invitationsAndJoining() {
         var near = List.of(new CubeRunRules.Near(0, 3), new CubeRunRules.Near(1, 20), new CubeRunRules.Near(2, 1),
                 new CubeRunRules.Near(3, 5), new CubeRunRules.Near(4, 6), new CubeRunRules.Near(5, 7), new CubeRunRules.Near(6, 2));
-        assertEquals(List.of(2, 6, 0, 3, 4), CubeRunRules.invitees(near), "the nearest five, leaving room for the leader");
+        assertEquals(List.of(2, 6, 0), CubeRunRules.invitees(near), "the nearest three, leaving room for the leader");
         assertNull(CubeRunRules.joinRefusal(true, false, 99999, 0, 6), "members may always come back");
         assertEquals(CubeRunRules.NOT_INVITED, CubeRunRules.joinRefusal(false, false, 0, 0, 1));
         assertEquals(CubeRunRules.NOT_INVITED, CubeRunRules.joinRefusal(false, true, 500, 400, 1), "invitations run out");
