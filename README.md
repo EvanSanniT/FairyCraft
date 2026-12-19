@@ -18,8 +18,8 @@ Land, or build the same engine with Refined Lacrima Cores and iron in Edolas.
 
 The first guild board job awards the Magic Bike and Spark Engine blueprints.
 Weekly bounties award the River Boat and Flame Engine blueprints. The Fairy
-Hunter awards the Magic Four-Wheel blueprint. The Magic Mobile blueprint is
-available to the Eisenwald story through the quest reward hook.
+Hunter awards the Magic Four-Wheel blueprint. The Eisenwald story can award the Magic Mobile blueprint through the quest
+reward hook when that quest lands.
 
 Use the movement keys to drive and use the dismount key to get out. An SE-Plug
 uses the driver's Mana outside Edolas. In Edolas, right-click with Lacrima Shards

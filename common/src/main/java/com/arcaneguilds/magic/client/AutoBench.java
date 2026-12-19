@@ -2272,10 +2272,10 @@ final class AutoBench {
         if (engineeringWait == 0) {
             mc.options.hideGui = true;
             mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
-            locked = false;
             server(mc, "gamemode spectator @a");
             server(mc, "time set 5500");
             server(mc, "weather clear");
+            if (engineeringStep > 0) server(mc, "kill @e[tag=bench_engineering_vehicle]");
             String floor = frame == VehicleFrame.RIVER_BOAT ? "water" : "polished_andesite";
             server(mc, String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:%s",
                     (int) Math.floor(at.x) - 4, (int) at.y - 1, (int) Math.floor(at.z) - 4,
@@ -2286,10 +2286,15 @@ final class AutoBench {
             int equipment = VehiclePart.SE_PLUG.bit;
             if (frame == VehicleFrame.FOUR_WHEEL) equipment |= VehiclePart.ARMOUR.bit | VehiclePart.CANNON.bit | VehiclePart.BOOST.bit;
             server(mc, String.format(Locale.ROOT,
-                    "summon arcaneguilds:%s %.3f %.3f %.3f {equipment:%d,engine:{id:\"arcaneguilds:%s_engine\",count:1}}",
+                    "summon arcaneguilds:%s %.3f %.3f %.3f {Tags:[\"bench_engineering_vehicle\"],equipment:%d,engine:{id:\"arcaneguilds:%s_engine\",count:1}}",
                     frame.id, at.x, at.y, at.z, equipment, frame.minTier.name().toLowerCase(Locale.ROOT)));
-            double back = frame == VehicleFrame.MAGIC_BIKE ? 2.1 : frame == VehicleFrame.FOUR_WHEEL ? 3.1 : 2.7;
-            server(mc, tp(at.add(back, .3, back), at.add(0, .65, 0)));
+            double back = frame == VehicleFrame.MAGIC_BIKE ? 2.6 : frame == VehicleFrame.FOUR_WHEEL ? 3.6 : 3.2;
+            Vec3 camera = at.add(back, 1.0, back);
+            lockedYaw = 135;
+            lockedPitch = (float) Math.toDegrees(Math.atan2(1.0 + mc.player.getEyeHeight() - .65, Math.hypot(back, back)));
+            locked = true;
+            server(mc, String.format(Locale.ROOT, "tp @a %.3f %.3f %.3f %.1f %.1f",
+                    camera.x, camera.y, camera.z, lockedYaw, lockedPitch));
         }
         if (++engineeringWait < 55) return;
         boolean seen = java.util.stream.StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false)
