@@ -11,6 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
@@ -38,6 +39,29 @@ public class VehicleFrameItem extends Item {
         return stack;
     }
 
+    static int equipment(ItemStack stack) {
+        var data = stack.get(DataComponents.CUSTOM_DATA);
+        return data == null ? 0 : data.copyTag().getInt("equipment");
+    }
+
+    static ItemStack builtEngine(ItemStack stack) {
+        var contents = stack.get(DataComponents.CONTAINER);
+        return contents == null ? ItemStack.EMPTY : contents.copyOne();
+    }
+
+    static ItemStack withBuild(ItemStack stack, ItemStack engine, int equipment) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt("equipment", equipment));
+        if (!engine.isEmpty()) stack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(engine.copyWithCount(1))));
+        return stack;
+    }
+
+    /** Restores a packed vehicle's installed parts when the item is placed in the world. */
+    public void unpack(LacrimaVehicle vehicle, ItemStack stack) {
+        vehicle.setFuel(fuel(stack));
+        vehicle.setEquipment(equipment(stack));
+        vehicle.setEngine(builtEngine(stack));
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
@@ -52,16 +76,23 @@ public class VehicleFrameItem extends Item {
             player.displayClientMessage(Component.literal("There's no room for the " + frame.title + " here."), true);
             return InteractionResultHolder.fail(stack);
         }
-        vehicle.setFuel(fuel(stack));
-        level.addFreshEntity(vehicle);
+        unpack(vehicle, stack);
+        if (!level.addFreshEntity(vehicle)) return InteractionResultHolder.fail(stack);
         stack.consume(1, player);
         return InteractionResultHolder.consume(stack);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        lines.add(Component.literal("Needs a Tier " + frame.minTier.numeral() + " engine or better.")
+        var engine = builtEngine(stack);
+        if (!engine.isEmpty()) lines.add(engine.getHoverName().copy().withStyle(ChatFormatting.GRAY));
+        else lines.add(Component.literal("Needs a Tier " + frame.minTier.numeral() + " engine or better.")
                 .withStyle(ChatFormatting.GRAY));
+        int equipment = equipment(stack);
+        for (var part : VehiclePart.values())
+            if ((equipment & part.bit) != 0) lines.add(part.item().getDescription().copy().withStyle(ChatFormatting.GRAY));
+        if ((equipment & VehiclePart.SE_PLUG.bit) != 0)
+            lines.add(Component.translatable("engineering.arcaneguilds.dual_fuel").withStyle(ChatFormatting.AQUA));
         lines.add(Component.literal(String.format(Locale.ROOT, "Fuel %.1f/%d Shards", fuel(stack), frame.tank))
                 .withStyle(ChatFormatting.AQUA));
         lines.add(Component.literal(switch (frame.medium) {

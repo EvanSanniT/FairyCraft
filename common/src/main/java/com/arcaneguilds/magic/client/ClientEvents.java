@@ -3,6 +3,8 @@ package com.arcaneguilds.magic.client;
 import com.arcaneguilds.magic.*;
 import com.arcaneguilds.magic.kit.KnownBehaviors;
 import com.arcaneguilds.magic.kit.MoveDef;
+import com.arcaneguilds.world.edolas.vehicle.LacrimaVehicle;
+import com.arcaneguilds.world.edolas.vehicle.VehiclePart;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import dev.architectury.event.events.client.ClientGuiEvent;
@@ -111,10 +113,16 @@ public final class ClientEvents {
                         ? new PlayerMenuScreen() : new MagicChoiceScreen());
         int slots = slotCount();
         if (slots > 0 && selected >= slots) selected = 0;
+        var driven = mc.player.getVehicle() instanceof LacrimaVehicle vehicle
+                && vehicle.getControllingPassenger() == mc.player ? vehicle : null;
         while (CAST.consumeClick())
             if (mc.screen == null && heldSlot == 0) {
-                heldSlot = Math.max(1, Math.min(slots, selected + 1));
-                ClientPayloads.intent("start" + heldSlot, "");
+                if (driven != null && driven.fitted(VehiclePart.CANNON))
+                    ClientPayloads.intent("vehicle_cannon", "");
+                else {
+                    heldSlot = Math.max(1, Math.min(slots, selected + 1));
+                    ClientPayloads.intent("start" + heldSlot, "");
+                }
             }
         if (heldSlot != 0 && (!CAST.isDown() || mc.screen != null)) {
             ClientPayloads.intent(mc.screen == null ? "release" + heldSlot : "cancel", "");
@@ -144,7 +152,9 @@ public final class ClientEvents {
         // C dashes. While an Exceed carries you, C fires its tap instead (Evan's Dec 16 pick).
         while (DODGE.consumeClick()) {
             if (mc.screen == null && mc.player != null) {
-                if (ClientPayloads.state.getBoolean("exceed_carrying")) ClientPayloads.intent("exceed_tap", "");
+                if (driven != null && driven.fitted(VehiclePart.BOOST))
+                    ClientPayloads.intent("vehicle_boost", "");
+                else if (ClientPayloads.state.getBoolean("exceed_carrying")) ClientPayloads.intent("exceed_tap", "");
                 else ClientPayloads.intent("dodge1", dodgeDir(mc));
             }
         }

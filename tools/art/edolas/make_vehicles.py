@@ -321,6 +321,69 @@ def uv_size(b):
     w, h, d = (max(1, math.ceil(v - 1e-6)) for v in b[3:6])
     return 2 * d + 2 * w, d + h
 
+# Earth Land shares the Edolas renderer and engine parts. Distinct silhouettes keep
+# the enclosed bonnet, single-track bike and wooden river hull readable at a glance.
+MODELS["magic_mobile"] = [
+    part("body_floor", [box(-11, 15, -21, 22, 4, 42, "dark")]),
+    part("body_bonnet", [box(-9, 8, -22, 18, 7, 16, "royal"),
+                         box(-7, 10, -26, 14, 6, 4, "royal", "grille")]),
+    part("body_trim", [box(-11, 13, -20, 2, 5, 38, "cream"),
+                       box(9, 13, -20, 2, 5, 38, "cream"),
+                       box(-11, 13, 19, 22, 6, 4, "royal")]),
+    part("body_windscreen", [box(-9, 4, -6, 18, 5, 1, "glass"),
+                             box(-10, 3, -6, 20, 1, 2, "brass")]),
+    part("body_seats", [box(-8, 12, -2, 16, 3, 10, "leather"),
+                        box(-8, 7, 6, 16, 6, 3, "leather"),
+                        box(-8, 11, 11, 16, 4, 8, "leather"),
+                        box(-8, 6, 19, 16, 7, 2, "leather")]),
+    part("glow_lamps", [box(-10, 10, -24, 4, 4, 3, "lamp"),
+                        box(6, 10, -24, 4, 4, 3, "lamp")]),
+    part("engine_glow", [box(-3, 7, -20, 6, 2, 9, "crystal")]),
+    *wheels((-10, 10), ((-14, 5), (14, 5)), 4),
+]
+MODELS["magic_bike"] = [
+    part("body_frame", [box(-2, 13, -14, 4, 5, 29, "iron"),
+                        box(-3, 11, 8, 6, 3, 10, "teal")]),
+    part("body_tank", [box(-4, 8, -8, 8, 5, 11, "teal", "stripe:cream"),
+                       box(-3, 7, -6, 6, 1, 7, "brass")]),
+    part("body_seat", [box(-4, 8, 3, 8, 3, 13, "leather"),
+                       box(-4, 7, 10, 8, 2, 6, "seat")]),
+    part("body_fork", [box(-4, 8, -18, 2, 11, 2, "iron"),
+                       box(2, 8, -18, 2, 11, 2, "iron"),
+                       box(-1, 3, -16, 2, 8, 2, "iron")]),
+    part("body_handlebar", [box(-7, 3, -15, 14, 2, 2, "brass"),
+                            box(-8, 2, -15, 3, 3, 3, "dark"),
+                            box(5, 2, -15, 3, 3, 3, "dark")]),
+    part("glow_lamp", [box(-3, 5, -19, 6, 4, 2, "lamp"),
+                       box(-2, 9, 17, 4, 2, 1, "taillight")]),
+    part("engine_block", [box(-4, 13, -5, 8, 5, 10, "dark")]),
+    part("engine_glow", [box(-5, 14, -3, 10, 2, 6, "crystal")]),
+    wheel("wheel_front", 0, 18, -16, 3, 6),
+    wheel("wheel_back", 0, 18, 15, 3, 6),
+]
+
+# The Earth Land boat keeps the River Skiff's hull, seats, and jet. Its wood finish
+# and brass rails identify the Earth Land build.
+BOAT_COLOURS = {"ivory": "wood", "teal": "brass", "cream": "wood_lt"}
+MODELS["river_boat"] = [
+    (name, pivot, [(x, y, z, w, h, d, BOAT_COLOURS.get(color, color), decals)
+                   for x, y, z, w, h, d, color, decals in boxes])
+    for name, pivot, boxes in MODELS["river_skiff"]
+]
+
+for frame, side, rear in (("magic_mobile", 11, 23), ("magic_four_wheel", 14, 34),
+                          ("magic_bike", 5, 18), ("river_boat", 10, 23)):
+    plate = box(-side - 1, 14, -7, 1, 4, 18, "iron", "panels")
+    MODELS[frame] += [
+        part("upgrade_armour", [plate, mirror(plate)]),
+        part("upgrade_cannon", [box(side - 5, 8, -10, 5, 5, 7, "iron"),
+                                box(side - 5, 8, -17, 4, 4, 8, "dark"),
+                                box(side - 5.5, 7.5, -17, 5, 5, 2, "brass")]),
+        part("upgrade_boost", [box(-4, 12, rear - 5, 8, 5, 7, "iron"),
+                               box(-3, 13, rear + 2, 6, 3, 2, "crystal")]),
+    ]
+
+
 
 def pack(model):
     """Shelf-pack every box's UV area; returns {(part, index): (u, v)} and the texture size."""
@@ -768,13 +831,81 @@ def blueprint_icon(level):
     return outline(img)
 
 
+def bike_icon():
+    img = icon()
+    rect(img, 2, 9, 6, 13, (58, 58, 73))
+    rect(img, 10, 9, 14, 13, (58, 58, 73))
+    rect(img, 4, 11, 5, 12, (164, 169, 171))
+    rect(img, 11, 11, 12, 12, (164, 169, 171))
+    rect(img, 5, 8, 11, 10, (57, 151, 150))
+    rect(img, 10, 5, 11, 9, (194, 150, 65))
+    rect(img, 9, 4, 12, 5, (222, 181, 91))
+    rect(img, 4, 7, 7, 8, (114, 55, 48))
+    return outline(img)
+
+
+def part_icon(kind):
+    img = icon()
+    iron, dark, brass, wood, gem = (156, 161, 170), (66, 68, 82), (222, 175, 87), (142, 94, 63), (102, 224, 204)
+    if kind == "chassis":
+        rect(img, 3, 3, 5, 13, iron)
+        rect(img, 10, 3, 12, 13, iron)
+        rect(img, 4, 5, 11, 6, iron)
+        rect(img, 4, 10, 11, 11, iron)
+    elif kind == "wheel":
+        rect(img, 4, 2, 11, 13, dark)
+        rect(img, 2, 4, 13, 11, dark)
+        rect(img, 5, 5, 10, 10, iron)
+        rect(img, 7, 7, 8, 8, brass)
+    elif kind == "hull":
+        rect(img, 2, 6, 13, 9, wood)
+        rect(img, 3, 10, 12, 11, wood)
+        rect(img, 4, 12, 11, 12, wood)
+        rect(img, 2, 6, 13, 6, brass)
+    elif kind == "seat":
+        rect(img, 4, 2, 9, 10, wood)
+        rect(img, 4, 8, 12, 11, (165, 74, 58))
+        rect(img, 5, 12, 11, 13, iron)
+    elif kind == "se_plug":
+        rect(img, 3, 6, 9, 11, iron)
+        rect(img, 9, 7, 12, 7, brass)
+        rect(img, 9, 10, 12, 10, brass)
+        rect(img, 4, 7, 6, 10, gem)
+        rect(img, 1, 8, 3, 9, dark)
+    elif kind == "plating":
+        rect(img, 3, 4, 12, 11, dark)
+        rect(img, 4, 3, 11, 12, iron)
+        rect(img, 5, 5, 10, 5, brass)
+        rect(img, 5, 10, 10, 10, brass)
+    elif kind == "cannon":
+        rect(img, 2, 6, 8, 10, dark)
+        rect(img, 8, 6, 13, 8, iron)
+        rect(img, 11, 5, 13, 9, brass)
+        rect(img, 4, 7, 6, 8, gem)
+        rect(img, 4, 11, 7, 12, iron)
+    elif kind == "boost":
+        rect(img, 4, 3, 11, 12, iron)
+        rect(img, 5, 5, 10, 9, gem)
+        rect(img, 5, 12, 10, 13, brass)
+        rect(img, 7, 4, 8, 10, (202, 255, 242))
+    return outline(img)
+
+
 ICONS = {"lacrima_cart": cart_icon, "magic_four_wheel": four_wheel_icon, "river_skiff": river_icon,
          "sky_skiff": sky_icon, "royal_airship": airship_icon,
+         "magic_mobile": cart_icon, "magic_bike": bike_icon, "river_boat": river_icon,
+         **{f"{name}_blueprint": (lambda n=n: blueprint_icon(n))
+            for n, name in enumerate(("magic_bike", "magic_mobile", "river_boat", "magic_four_wheel"), 1)},
+         **{name: (lambda kind=kind: part_icon(kind)) for name, kind in {
+             "vehicle_chassis": "chassis", "vehicle_wheel": "wheel", "vehicle_hull": "hull",
+             "vehicle_seat": "seat", "se_plug": "se_plug", "vehicle_armour_plating": "plating",
+             "mounted_lacrima_cannon": "cannon", "vehicle_boost": "boost"}.items()},
          **{f"{t}_engine": (lambda n=n: engine_icon(n)) for n, t in ((1, "spark"), (2, "flame"), (3, "sky"))},
          **{f"{t}_engine_blueprint": (lambda n=n: blueprint_icon(n)) for n, t in ((1, "spark"), (2, "flame"), (3, "sky"))}}
 
 FRAMES = {"CART": "lacrima_cart", "FOUR_WHEEL": "magic_four_wheel", "RIVER_SKIFF": "river_skiff",
-          "SKY_SKIFF": "sky_skiff", "ROYAL_AIRSHIP": "royal_airship"}
+          "SKY_SKIFF": "sky_skiff", "ROYAL_AIRSHIP": "royal_airship",
+          "MAGIC_MOBILE": "magic_mobile", "MAGIC_BIKE": "magic_bike", "RIVER_BOAT": "river_boat"}
 
 if __name__ == "__main__":
     methods = {}
