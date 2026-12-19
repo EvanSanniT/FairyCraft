@@ -63,7 +63,7 @@ public final class ImpactFx {
             burstSize = new double[BURSTS], burstBorn = new double[BURSTS];
     private static final int[] burstRgb = new int[BURSTS];
     private static int burstNext;
-    private static final FxMesh BURST_STAR = Primitives.star(6, .42);
+    private static final com.arcaneguilds.magic.client.fx.FxMesh BURST_STAR = Primitives.star(6, .42);
 
     /** Magic-effects time in ticks: client ticks that were not hit-paused. */
     private static long clock;

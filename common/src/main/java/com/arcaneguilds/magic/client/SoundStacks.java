@@ -323,6 +323,11 @@ final class SoundStacks {
         alias("arcaneguilds:giant_grip", "arcaneguilds:giant_fist");
         alias("arcaneguilds:rock_avalanche", "arcaneguilds:iron_rock_spikes");
         alias("arcaneguilds:beast_arm_bear", "arcaneguilds:beast_arm");
+        alias("arcaneguilds:beast_takeover", "arcaneguilds:beast_arm");
+        alias("arcaneguilds:animal_soul_takeover", "arcaneguilds:high_speed_rush");
+        alias("arcaneguilds:demon_takeover", "arcaneguilds:satan_soul");
+        alias("arcaneguilds:lightning_flame_brilliant", "arcaneguilds:dragon_roar");
+        alias("arcaneguilds:flight_kata", "arcaneguilds:direct_line");
         alias("arcaneguilds:animal_soul_rabbit", "arcaneguilds:high_speed_rush");
         alias("arcaneguilds:water_cane", "arcaneguilds:water_slicer");
         alias("arcaneguilds:water_nebula", "arcaneguilds:water_lock");

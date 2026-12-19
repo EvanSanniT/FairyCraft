@@ -1058,9 +1058,12 @@ public final class LedgerEffects {
         }
         if (!tell && ("arcaneguilds:satan_soul".equals(preset.id)
                 || "arcaneguilds:beast_arm".equals(preset.id)
+                || "arcaneguilds:beast_takeover".equals(preset.id)
+                || "arcaneguilds:animal_soul_takeover".equals(preset.id)
+                || "arcaneguilds:demon_takeover".equals(preset.id)
                 || "arcaneguilds:lizardman".equals(preset.id))) {
             form(basis(canvas, feet.subtract(camera), forward, move), move, false);
-            return;
+            if (preset.bench == null) return;
         }
         if (!tell && preset.bench != null && preset.bench.draw(canvas, camera, move, feet, eye, elapsed, duration, P1, P2)) return;
         if (preset.targetGroundSeal) origin = feet.add(0, .04, 3);
@@ -1261,7 +1264,10 @@ public final class LedgerEffects {
             }
             return;
         }
-        if ("arcaneguilds:beast_arm".equals(preset)) {
+        if ("arcaneguilds:beast_arm".equals(preset)
+                || "arcaneguilds:beast_takeover".equals(preset)
+                || "arcaneguilds:animal_soul_takeover".equals(preset)
+                || "arcaneguilds:demon_takeover".equals(preset)) {
             var fr = frame(m, 0, 0, 0);
             if (first) {
                 fr.at(0, -.08, -.28, P1);
