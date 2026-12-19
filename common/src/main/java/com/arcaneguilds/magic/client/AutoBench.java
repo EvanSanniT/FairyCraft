@@ -99,6 +99,11 @@ final class AutoBench {
             {"spirit-gate-ring", "spirit_world", "4.5", "103", "-1.5", "160", "-8"},
             {"tartaros-ledge", "tartaros", "0.5", "103", "6.5", "180", "-12"},
             {"tartaros-cube-wide", "tartaros", "52.5", "135", "18.5", "150", "8"},
+            // the Cube's outside: the block of water, its rock crust, the beast's maw and legs
+            {"tartaros-cube-front", "tartaros", "0.5", "122", "34.5", "180", "14"},
+            {"tartaros-cube-maw", "tartaros", "-34.5", "88", "8.5", "221", "-2"},
+            {"tartaros-cube-legs", "tartaros", "62.5", "66", "-8.5", "134", "-14"},
+            {"tartaros-cube-west", "tartaros", "-95.5", "118", "-69.5", "-90", "4"},
             // T1.8: party copy 1 of the Cube, built by the staff command at the tp
             {"tartaros-run-copy", "tartaros", "1076.5", "135", "18.5", "150", "8", "tartaros runs prepare"},
             {"tartaros-gate-hall", "tartaros", "0.5", "102", "-45.5", "180", "-5"},

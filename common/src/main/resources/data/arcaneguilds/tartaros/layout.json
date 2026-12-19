@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "floors": [
     "The Gate Hall",
     "The Rebirth Hall",
@@ -12,9 +12,9 @@
     "cube": {
       "template": "arcaneguilds:tartaros/cube",
       "origin": [
-        -41,
-        60,
-        -110
+        -46,
+        48,
+        -115
       ],
       "spots": {
         "arrival": [
