@@ -122,13 +122,24 @@ public final class CubeRuns {
         }
         long now = leader.server.overworld().getGameTime();
         int asked = 0;
-        for (int i : CubeRunRules.invitees(cand)) {
-            invite(r, leader, near.get(i), now);
-            asked++;
+        // a /party goes in together, wherever its members are; without one, those standing beside the leader
+        var mates = com.arcaneguilds.land.Parties.mates(leader);
+        if (!mates.isEmpty()) {
+            for (ServerPlayer m : mates) {
+                if (asked >= CubeRunRules.MAX_PARTY - 1 || m.isSpectator() || Tartaros.contains(m)) continue;
+                invite(r, leader, m, now);
+                asked++;
+            }
+        } else {
+            for (int i : CubeRunRules.invitees(cand)) {
+                invite(r, leader, near.get(i), now);
+                asked++;
+            }
         }
         leader.sendSystemMessage(Component.literal("The Cube opens a way for your party alone (run " + k + "). "
                 + (asked == 0 ? "Invite friends with /tartaros run invite <player>."
-                : "Invited " + asked + (asked == 1 ? " player" : " players") + " who stood beside you."))
+                : "Invited " + asked + (asked == 1 ? " player" : " players")
+                + (mates.isEmpty() ? " who stood beside you." : " from your party.")))
                 .withStyle(s -> s.withColor(EMBER)));
         return k;
     }
