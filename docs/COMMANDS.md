@@ -46,7 +46,7 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/guild claims map` | A map of the land around you: yours, other guilds', protected. |
 | `/party` | Your party: members, health and where they are. Up to 4 members within 64 blocks share a quest, and each gets the full quest reward. |
 | `/party list` | The same. |
-| `/party create` | Starts a party (up to 4). |
+| `/party create` | Starts a party (up to 6). |
 | `/party invite <player>` | Invites a player (starts a party if you have none; leader). |
 | `/party join <leader>` | Joins a party that invited you (60 s). |
 | `/party leave` | Leaves your party. |
