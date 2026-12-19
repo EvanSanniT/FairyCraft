@@ -902,5 +902,6 @@
   "item.arcaneguilds.armour_cache_legendary": "Legendary Armour Cache",
   "armour.arcaneguilds.found": "You open the cache: %1$s (%2$s, %3$s) joins your Armour tab.",
   "armour.arcaneguilds.found_all": "You already own every piece this cache could hold: +%s Jewel instead.",
-  "armour.arcaneguilds.found_gear": "Found gear \u00b7 %s"
+  "armour.arcaneguilds.found_gear": "Found gear \u00b7 %s",
+  "entity.arcaneguilds.quest_npc": "Quest Giver"
 }

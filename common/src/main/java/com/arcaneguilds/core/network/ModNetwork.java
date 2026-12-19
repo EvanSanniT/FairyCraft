@@ -156,6 +156,9 @@ public final class ModNetwork {
                                                     .filter(st -> st.name().equals(m.school)).findFirst().orElse(null);
                                             com.arcaneguilds.magic.progress.Stats.spend(p, stat);
                                         }
+                                        // Step 4.3: the Quest Book asks for its pages; a node click picks the HUD's quest.
+                                        case "quest_book" -> com.arcaneguilds.quest.Quests.sendBook(p);
+                                        case "quest_track" -> com.arcaneguilds.quest.Quests.track(p, m.school);
                                         case "charge_start" -> com.arcaneguilds.magic.ManaCharge.start(p);
                                         case "charge_stop" -> com.arcaneguilds.magic.ManaCharge.stop(p);
                                         case "prestige_up" -> com.arcaneguilds.magic.progress.Progression.prestigeUp(p);
@@ -543,6 +546,7 @@ public final class ModNetwork {
         t.putString("item_title", drawn == null ? "" : drawn.title());
         com.arcaneguilds.magic.WeaponArts.sync(p, persistent, t);
         com.arcaneguilds.magic.Armour.sync(p, t);
+        com.arcaneguilds.quest.Quests.writeHud(p, t);
         long nowTick = p.server == null ? 0L : p.server.overworld().getGameTime();
         var chain = com.arcaneguilds.magic.ChainTracker.snapshot(p.getUUID(), nowTick);
         t.putInt("chain_count", chain.count());

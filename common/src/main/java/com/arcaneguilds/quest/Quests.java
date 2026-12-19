@@ -1,0 +1,708 @@
+package com.arcaneguilds.quest;
+
+import com.arcaneguilds.core.ArcaneGuilds;
+import com.arcaneguilds.core.network.ModNetwork;
+import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.magic.MagicKits;
+import com.arcaneguilds.magic.progress.Progression;
+import com.arcaneguilds.quest.QuestCatalog.Kind;
+import com.arcaneguilds.quest.QuestCatalog.Quest;
+import com.arcaneguilds.quest.QuestCatalog.Task;
+import com.arcaneguilds.quest.QuestCatalog.TaskType;
+import dev.architectury.event.EventResult;
+import dev.architectury.event.events.common.EntityEvent;
+import dev.architectury.event.events.common.TickEvent;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
+
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Step 4.3: the quest engine. A player's quests are saved with them under {@link #SAVE}: the quests they are on (one
+ * counter per task), the ones they finished, and story flags. Tasks run in order: only the first unfinished one is
+ * live. Talking to a {@link QuestNpc} turns quests in, moves talk tasks on and offers new quests; kills, spell hits and
+ * a once-a-second check (places, items, rating, quest foes) move the rest.
+ */
+public final class Quests {
+    private Quests() {}
+
+    public static final String SAVE = "arcaneguilds.quests";
+    /** Saved on quest foes: the quest they belong to and whose they are. */
+    static final String FOE_QUEST = "arcaneguilds.quest", FOE_OWNER = "arcaneguilds.quest_owner";
+    /** Quest foes are looked for this far from their owner before new ones are raised. */
+    static final double FOE_RANGE = 96;
+    /** A place's foes rise only once the player is this close to it. */
+    static final double PLACE_WAKE = 64;
+
+    /** A warned player who talks again within this many ticks starts the quest anyway. */
+    static final int CONFIRM_TICKS = 20 * 15;
+    private static final Map<UUID, String> confirming = new HashMap<>();
+    private static final Map<UUID, Long> confirmTime = new HashMap<>();
+
+    public static void init() {
+        dev.architectury.registry.ReloadListenerRegistry.register(PackType.SERVER_DATA,
+                (ResourceManagerReloadListener) QuestCatalog::reload);
+        EntityEvent.LIVING_DEATH.register((victim, source) -> {
+            onDeath(victim, source);
+            return EventResult.pass();
+        });
+        TickEvent.SERVER_POST.register(Quests::tick);
+    }
+
+    // ------------------------------------------------------------------ the saved log
+
+    static CompoundTag log(ServerPlayer p) {
+        return PlayerStore.INSTANCE.extra(p).getCompound(SAVE).copy();
+    }
+
+    static void store(ServerPlayer p, CompoundTag log) {
+        PlayerStore.INSTANCE.extra(p).put(SAVE, log);
+    }
+
+    public static boolean active(ServerPlayer p, String quest) {
+        return log(p).getCompound("active").contains(quest);
+    }
+
+    public static boolean done(ServerPlayer p, String quest) {
+        var q = QuestCatalog.active().quest(quest);
+        return q != null && isDone(log(p), QuestCatalog.active(), q);
+    }
+
+    public static boolean flag(ServerPlayer p, String flag) {
+        return log(p).getCompound("flags").contains(flag);
+    }
+
+    /** The task counters of an active quest (empty when it isn't active). */
+    public static int[] progress(ServerPlayer p, String quest) {
+        var active = log(p).getCompound("active");
+        return active.contains(quest) ? active.getIntArray(quest) : new int[0];
+    }
+
+    static long today() {
+        return LocalDate.now(ZoneOffset.UTC).toEpochDay();
+    }
+
+    static long stamp(Kind kind) {
+        return switch (kind) {
+            case DAILY -> today();
+            case WEEKLY -> com.arcaneguilds.core.launch.WeeklyBounty.thisWeek();
+            default -> 1;
+        };
+    }
+
+    static boolean isDone(CompoundTag log, QuestCatalog catalog, Quest q) {
+        var done = log.getCompound("done");
+        if (!done.contains(q.id())) return false;
+        var c = catalog.chapter(q.chapter());
+        Kind kind = c == null ? Kind.SIDE : c.kind();
+        return !kind.repeats() || done.getLong(q.id()) == stamp(kind);
+    }
+
+    /** Finished at least once (repeatable quests count too): enough for a later quest that requires it. */
+    static boolean everDone(CompoundTag log, String quest) {
+        return log.getCompound("done").contains(quest);
+    }
+
+    static boolean chapterOpen(CompoundTag log, QuestCatalog catalog, QuestCatalog.Chapter c) {
+        for (String need : c.requires()) {
+            var req = catalog.chapter(need);
+            if (req == null) continue;
+            for (String q : req.questIds()) if (!everDone(log, q)) return false;
+        }
+        return true;
+    }
+
+    static boolean available(CompoundTag log, QuestCatalog catalog, Quest q) {
+        if (log.getCompound("active").contains(q.id()) || isDone(log, catalog, q)) return false;
+        var c = catalog.chapter(q.chapter());
+        if (c == null || !chapterOpen(log, catalog, c)) return false;
+        for (String r : q.requires()) if (!everDone(log, r)) return false;
+        return true;
+    }
+
+    public static int rating(ServerPlayer p) {
+        var d = PlayerStore.INSTANCE.magic(p);
+        return QuestRating.of(d.prestige(), d.level());
+    }
+
+    /** The first unfinished task, or -1 when every task is done. */
+    static int current(Quest q, int[] prog) {
+        for (int i = 0; i < q.tasks().size(); i++) if (i >= prog.length || prog[i] < q.tasks().get(i).need()) return i;
+        return -1;
+    }
+
+    // ------------------------------------------------------------------ talking
+
+    /** A right-click on a quest giver. */
+    public static void talk(ServerPlayer p, String person) {
+        var catalog = QuestCatalog.active();
+        var npc = catalog.npcs().get(person);
+        if (npc == null) return;
+        var log = log(p);
+        boolean acted = false;
+        // 1. talk tasks and turn-ins
+        for (String id : new ArrayList<>(log.getCompound("active").getAllKeys())) {
+            var q = catalog.quest(id);
+            if (q == null) continue;
+            int[] prog = log.getCompound("active").getIntArray(id);
+            int at = current(q, prog);
+            if (at >= 0 && q.tasks().get(at).type() == TaskType.TALK && q.tasks().get(at).target().equals(person)) {
+                advance(p, q, at, 1);
+                acted = true;
+                if (!q.tasks().get(at).text().isBlank() || !q.doneText().isBlank()) say(p, npc, lineFor(q, at));
+                log = log(p);
+                prog = log.getCompound("active").contains(id) ? log.getCompound("active").getIntArray(id) : null;
+                if (prog == null) continue;
+                at = current(q, prog);
+            }
+            if (at < 0 && q.turnIn().equals(person)) {
+                acted |= complete(p, q);
+                log = log(p);
+            }
+        }
+        if (acted) return;
+        // 2. a new quest
+        Quest offer = null;
+        for (var c : catalog.ordered()) {
+            for (var q : catalog.quests(c))
+                if (q.giver().equals(person) && available(log, catalog, q)) { offer = q; break; }
+            if (offer != null) break;
+        }
+        if (offer != null) {
+            int r = rating(p);
+            long now = p.serverLevel().getGameTime();
+            boolean confirmed = offer.id().equals(confirming.get(p.getUUID()))
+                    && now - confirmTime.getOrDefault(p.getUUID(), 0L) <= CONFIRM_TICKS;
+            if (QuestRating.underRated(r, offer.rating()) && !confirmed) {
+                confirming.put(p.getUUID(), offer.id());
+                confirmTime.put(p.getUUID(), now);
+                say(p, npc, "This one is beyond you for now: power rating " + offer.rating() + ", yours is " + r
+                        + ". Talk to me again if you want it anyway.");
+                return;
+            }
+            confirming.remove(p.getUUID());
+            start(p, offer);
+            return;
+        }
+        // 3. a reminder, or small talk
+        for (String id : log.getCompound("active").getAllKeys()) {
+            var q = catalog.quest(id);
+            if (q == null || !(q.giver().equals(person) || q.turnIn().equals(person))) continue;
+            int at = current(q, log.getCompound("active").getIntArray(id));
+            if (at >= 0) {
+                say(p, npc, taskText(catalog, q.tasks().get(at)) + ".");
+                return;
+            }
+        }
+        if (!npc.idle().isEmpty()) say(p, npc, npc.idle().get(p.getRandom().nextInt(npc.idle().size())));
+    }
+
+    private static String lineFor(Quest q, int task) {
+        String t = q.tasks().get(task).text();
+        return t.isBlank() ? q.doneText() : t;
+    }
+
+    static void say(ServerPlayer p, QuestCatalog.Npc npc, String line) {
+        if (line == null || line.isBlank()) return;
+        p.sendSystemMessage(Component.literal(npc.title() + ": ").withStyle(s -> s.withColor(npc.colour()))
+                .append(Component.literal(line).withStyle(ChatFormatting.WHITE)));
+    }
+
+    // ------------------------------------------------------------------ starting, moving on, finishing
+
+    public static boolean start(ServerPlayer p, Quest q) {
+        var log = log(p);
+        if (log.getCompound("active").contains(q.id())) return false;
+        var active = log.getCompound("active");
+        active.putIntArray(q.id(), new int[q.tasks().size()]);
+        log.put("active", active);
+        if (log.getString("track").isBlank()) log.putString("track", q.id());
+        store(p, log);
+        var catalog = QuestCatalog.active();
+        var giver = catalog.npcs().get(q.giver());
+        if (giver != null) say(p, giver, q.startText());
+        p.sendSystemMessage(Component.literal("New quest: ").withStyle(ChatFormatting.GOLD)
+                .append(Component.literal(q.title()).withStyle(ChatFormatting.YELLOW)));
+        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1f, 1f);
+        check(p, q);
+        changed(p);
+        return true;
+    }
+
+    /** Adds {@code amount} to task {@code index} of an active quest; finishes it when it needs no turn-in. */
+    static void advance(ServerPlayer p, Quest q, int index, int amount) {
+        var log = log(p);
+        var active = log.getCompound("active");
+        if (!active.contains(q.id())) return;
+        int[] prog = active.getIntArray(q.id());
+        if (prog.length < q.tasks().size()) prog = java.util.Arrays.copyOf(prog, q.tasks().size());
+        Task t = q.tasks().get(index);
+        int before = prog[index];
+        prog[index] = Math.min(t.need(), prog[index] + amount);
+        if (prog[index] == before) return;
+        active.putIntArray(q.id(), prog);
+        log.put("active", active);
+        store(p, log);
+        var catalog = QuestCatalog.active();
+        if (prog[index] >= t.need()) {
+            int next = current(q, prog);
+            if (next < 0) {
+                var turnIn = catalog.npcs().get(q.turnIn());
+                if (q.turnIn().isBlank() || turnIn == null) complete(p, q);
+                else p.displayClientMessage(Component.literal(q.title() + ": return to the " + turnIn.title()), true);
+            } else {
+                p.displayClientMessage(Component.literal(q.title() + ": " + taskText(catalog, q.tasks().get(next))), true);
+                check(p, q);
+            }
+        } else if (t.need() > 1) {
+            p.displayClientMessage(Component.literal(taskText(catalog, t) + " " + prog[index] + "/" + t.need()), true);
+        }
+        changed(p);
+    }
+
+    /** Turns a finished quest in: takes collected items, pays the rewards. False when an item went missing. */
+    public static boolean complete(ServerPlayer p, Quest q) {
+        return complete(p, q, false);
+    }
+
+    /** Op and test helper: finishes an active quest now, whatever its tasks say, without taking items. */
+    public static boolean forceComplete(ServerPlayer p, Quest q) {
+        return complete(p, q, true);
+    }
+
+    static boolean complete(ServerPlayer p, Quest q, boolean force) {
+        var catalog = QuestCatalog.active();
+        var log = log(p);
+        var active = log.getCompound("active");
+        if (!active.contains(q.id())) return false;
+        for (int i = 0; i < q.tasks().size(); i++) {
+            Task t = q.tasks().get(i);
+            if (!force && t.type() == TaskType.COLLECT && count(p, t.target()) < t.need()) {
+                int[] prog = active.getIntArray(q.id());
+                if (i < prog.length) prog[i] = 0;
+                active.putIntArray(q.id(), prog);
+                log.put("active", active);
+                store(p, log);
+                p.displayClientMessage(Component.literal(q.title() + ": " + taskText(catalog, t)), true);
+                changed(p);
+                return false;
+            }
+        }
+        if (!force) for (Task t : q.tasks()) if (t.type() == TaskType.COLLECT) take(p, t.target(), t.need());
+        active.remove(q.id());
+        log.put("active", active);
+        var c = catalog.chapter(q.chapter());
+        Kind kind = c == null ? Kind.SIDE : c.kind();
+        var done = log.getCompound("done");
+        done.putLong(q.id(), stamp(kind));
+        log.put("done", done);
+        var flags = log.getCompound("flags");
+        for (String f : q.reward().flags()) flags.putBoolean(f, true);
+        if (!q.reward().title().isBlank()) flags.putBoolean("title:" + q.reward().title(), true);
+        log.put("flags", flags);
+        if (log.getString("track").equals(q.id())) {
+            var keys = active.getAllKeys();
+            log.putString("track", keys.isEmpty() ? "" : keys.iterator().next());
+        }
+        store(p, log);
+        var turnIn = catalog.npcs().get(q.turnIn());
+        if (turnIn != null) say(p, turnIn, q.doneText());
+        long xp = Math.round(QuestRating.xp(catalog, q) * (kind.repeats() ? QuestRating.falloff(rating(p), q.rating()) : 1));
+        int gained = Progression.addXp(p, xp);
+        var r = q.reward();
+        if (r.jewel() > 0) {
+            var magic = PlayerStore.INSTANCE.magic(p);
+            magic.earnJewel(r.jewel());
+            PlayerStore.INSTANCE.setMagic(p, magic);
+        }
+        if (r.cache() != null) com.arcaneguilds.magic.ArmourFinds.questReward(p, r.cache());
+        for (var it : r.items()) {
+            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(it.id()));
+            give(p, new ItemStack(item, Math.max(1, it.count())));
+        }
+        for (String s : r.scrolls()) scroll(p, s);
+        var line = Component.literal("Quest complete: ").withStyle(ChatFormatting.GOLD)
+                .append(Component.literal(q.title()).withStyle(ChatFormatting.YELLOW));
+        var paid = new StringBuilder();
+        if (gained > 0) paid.append(" +").append(gained).append(" XP");
+        if (r.jewel() > 0) paid.append(" +").append(r.jewel()).append(" Jewel");
+        if (!r.title().isBlank()) paid.append(" · title: ").append(r.title());
+        if (!paid.isEmpty()) line.append(Component.literal(paid.toString()).withStyle(ChatFormatting.GRAY));
+        p.sendSystemMessage(line);
+        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, .8f, 1f);
+        ModNetwork.sync(p);
+        changed(p);
+        return true;
+    }
+
+    /** "pool" teaches a random pool move of the player's school they can't cast yet; anything else is a move id. */
+    static void scroll(ServerPlayer p, String spec) {
+        String id = spec;
+        if ("pool".equals(spec)) {
+            var d = PlayerStore.INSTANCE.magic(p);
+            var school = MagicKits.active().schools().get(d.schoolId());
+            if (school == null || school.poolMoves().isEmpty()) return;
+            id = school.poolMoves().get(p.getRandom().nextInt(school.poolMoves().size()));
+        } else if (!spec.contains(":")) id = ArcaneGuilds.MODID + ":" + spec;
+        if (MagicKits.def(id) == null) return;
+        give(p, com.arcaneguilds.magic.item.SpellScrollItem.of(
+                com.arcaneguilds.core.registry.ModRegistry.SPELL_SCROLL.get(), id, 1));
+    }
+
+    static void give(ServerPlayer p, ItemStack stack) {
+        if (!p.getInventory().add(stack)) p.drop(stack, false);
+    }
+
+    static int count(ServerPlayer p, String item) {
+        Item it = BuiltInRegistries.ITEM.get(ResourceLocation.parse(item));
+        int n = 0;
+        for (var s : p.getInventory().items) if (s.is(it)) n += s.getCount();
+        return n;
+    }
+
+    static void take(ServerPlayer p, String item, int amount) {
+        Item it = BuiltInRegistries.ITEM.get(ResourceLocation.parse(item));
+        for (var s : p.getInventory().items) {
+            if (amount <= 0) break;
+            if (!s.is(it)) continue;
+            int n = Math.min(amount, s.getCount());
+            s.shrink(n);
+            amount -= n;
+        }
+    }
+
+    // ------------------------------------------------------------------ hooks
+
+    static void onDeath(LivingEntity victim, DamageSource source) {
+        if (victim.level().isClientSide) return;
+        var catalog = QuestCatalog.active();
+        var tag = PlayerStore.INSTANCE.extra(victim);
+        if (tag.contains(FOE_QUEST) && victim.getServer() != null) {
+            var owner = victim.getServer().getPlayerList().getPlayer(tag.getUUID(FOE_OWNER));
+            var q = catalog.quest(tag.getString(FOE_QUEST));
+            if (owner != null && q != null) {
+                int at = current(q, progress(owner, q.id()));
+                if (at >= 0 && q.tasks().get(at).type() == TaskType.DEFEAT) advance(owner, q, at, 1);
+            }
+            return;
+        }
+        if (!(source.getEntity() instanceof ServerPlayer killer)) return;
+        String type = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString();
+        forCurrent(killer, TaskType.KILL, (q, at, t) -> {
+            boolean any = "any".equals(t.target()) && victim instanceof Enemy;
+            if (any || t.target().equals(type)) advance(killer, q, at, 1);
+        });
+    }
+
+    /** A spell of {@code caster} hit something (from {@link Progression#awardSpellHit}). */
+    public static void onSpellHit(ServerPlayer caster) {
+        if (caster == null || !hasActive(caster)) return;
+        forCurrent(caster, TaskType.HIT, (q, at, t) -> advance(caster, q, at, 1));
+    }
+
+    interface Each {
+        void accept(Quest q, int at, Task t);
+    }
+
+    static void forCurrent(ServerPlayer p, TaskType type, Each each) {
+        var catalog = QuestCatalog.active();
+        var active = log(p).getCompound("active");
+        for (String id : new ArrayList<>(active.getAllKeys())) {
+            var q = catalog.quest(id);
+            if (q == null) continue;
+            int at = current(q, active.getIntArray(id));
+            if (at >= 0 && q.tasks().get(at).type() == type) each.accept(q, at, q.tasks().get(at));
+        }
+    }
+
+    static boolean hasActive(ServerPlayer p) {
+        var extra = PlayerStore.INSTANCE.extra(p);
+        return extra.contains(SAVE) && !extra.getCompound(SAVE).getCompound("active").isEmpty();
+    }
+
+    static void tick(MinecraftServer server) {
+        if (server.getTickCount() % 20 != 0) return;
+        for (var p : server.getPlayerList().getPlayers()) {
+            if (!hasActive(p)) continue;
+            var catalog = QuestCatalog.active();
+            for (String id : new ArrayList<>(log(p).getCompound("active").getAllKeys())) {
+                var q = catalog.quest(id);
+                if (q != null) check(p, q);
+            }
+        }
+    }
+
+    /** Moves the live task when the world already says it is done, and raises quest foes when they are due. */
+    public static void check(ServerPlayer p, Quest q) {
+        int[] prog = progress(p, q.id());
+        int at = current(q, prog);
+        if (at < 0) return;
+        Task t = q.tasks().get(at);
+        switch (t.type()) {
+            case COLLECT -> {
+                if (count(p, t.target()) >= t.need()) advance(p, q, at, t.need());
+            }
+            case RATING -> {
+                if (rating(p) >= t.count()) advance(p, q, at, 1);
+            }
+            case REACH -> {
+                var place = QuestPlaces.of(p.server).get(t.target());
+                if (place == null || QuestPlaces.inside(place, p)) advance(p, q, at, t.need());
+            }
+            case DEFEAT -> raise(p, q, t, t.need() - (at < prog.length ? prog[at] : 0));
+            default -> {}
+        }
+    }
+
+    /** Raises {@code missing} foes for a defeat task unless enough of them are still about. */
+    static void raise(ServerPlayer p, Quest q, Task t, int missing) {
+        if (missing <= 0) return;
+        ServerLevel level = p.serverLevel();
+        var box = new AABB(p.blockPosition()).inflate(FOE_RANGE);
+        int alive = level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive()
+                && q.id().equals(PlayerStore.INSTANCE.extra(m).getString(FOE_QUEST))
+                && PlayerStore.INSTANCE.extra(m).hasUUID(FOE_OWNER)
+                && p.getUUID().equals(PlayerStore.INSTANCE.extra(m).getUUID(FOE_OWNER))).size();
+        if (alive > 0) return;
+        BlockPos at = p.blockPosition();
+        var place = QuestPlaces.of(p.server).get(t.at());
+        if (place != null) {
+            if (place.dimension() != level.dimension() || !place.pos().closerThan(p.blockPosition(), PLACE_WAKE)) return;
+            at = place.pos();
+        }
+        for (int i = 0; i < missing; i++) {
+            var foe = spawnFoe(level, t, q, p.getUUID(), at.offset(p.getRandom().nextInt(7) - 3, 0, p.getRandom().nextInt(7) - 3));
+            if (foe == null) return;
+        }
+    }
+
+    /** One quest foe: its mob type, scaled to the quest's rating and role, saved as the owner's. */
+    public static Mob spawnFoe(ServerLevel level, Task t, Quest q, UUID owner, BlockPos at) {
+        var type = EntityType.byString(t.target()).orElse(null);
+        if (type == null || !(type.create(level) instanceof Mob mob)) return null;
+        BlockPos ground = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
+        if (Math.abs(ground.getY() - at.getY()) > 6) ground = at;
+        mob.moveTo(ground.getX() + .5, ground.getY(), ground.getZ() + .5, level.getRandom().nextFloat() * 360, 0);
+        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(ground), MobSpawnType.EVENT, null);
+        scale(mob, q.rating(), t.role());
+        if (!t.name().isBlank()) {
+            mob.setCustomName(Component.literal(t.name()).withStyle(t.role() == QuestCatalog.Role.BOSS
+                    ? ChatFormatting.RED : t.role() == QuestCatalog.Role.MINIBOSS ? ChatFormatting.GOLD : ChatFormatting.WHITE));
+            mob.setCustomNameVisible(true);
+        }
+        mob.setPersistenceRequired();
+        PlayerStore.INSTANCE.extra(mob).putString(FOE_QUEST, q.id());
+        PlayerStore.INSTANCE.extra(mob).putUUID(FOE_OWNER, owner);
+        level.addFreshEntity(mob);
+        return mob;
+    }
+
+    /** Scales a foe's health and melee damage to a mage of {@code rating} (plus 5% for mini-bosses, 10% for bosses). */
+    public static void scale(Mob mob, int rating, QuestCatalog.Role role) {
+        var hp = mob.getAttribute(Attributes.MAX_HEALTH);
+        if (hp != null) hp.setBaseValue(hp.getBaseValue() * QuestRating.health(rating, role));
+        var dmg = mob.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (dmg != null) dmg.setBaseValue(dmg.getBaseValue() * QuestRating.damage(rating, role));
+        mob.setHealth(mob.getMaxHealth());
+    }
+
+    // ------------------------------------------------------------------ text and the client
+
+    public static String taskText(QuestCatalog catalog, Task t) {
+        if (!t.text().isBlank()) return t.text();
+        return switch (t.type()) {
+            case TALK -> {
+                var npc = catalog.npcs().get(t.target());
+                yield "Talk to the " + (npc == null ? t.target() : npc.title());
+            }
+            case KILL -> "any".equals(t.target()) ? "Defeat " + t.need() + " monsters"
+                    : "Defeat " + t.need() + " " + entityName(t.target());
+            case DEFEAT -> "Defeat " + (t.name().isBlank() ? (t.need() > 1 ? t.need() + " " : "") + entityName(t.target()) : t.name());
+            case COLLECT -> "Bring " + t.need() + " " + BuiltInRegistries.ITEM.get(ResourceLocation.parse(t.target()))
+                    .getDescription().getString();
+            case REACH -> "Go to " + t.target().replace('_', ' ');
+            case HIT -> "Land " + t.need() + " spells";
+            case RATING -> "Reach power rating " + t.count();
+        };
+    }
+
+    static String entityName(String id) {
+        return EntityType.byString(id).map(e -> e.getDescription().getString()).orElse(id);
+    }
+
+    /** Something changed: refresh the HUD line and, if the book is open, the book. */
+    static void changed(ServerPlayer p) {
+        ModNetwork.sync(p);
+        sendBook(p);
+    }
+
+    /** The HUD's tracked quest line, in the state sync. */
+    public static void writeHud(ServerPlayer p, CompoundTag t) {
+        var log = log(p);
+        String id = log.getString("track");
+        var catalog = QuestCatalog.active();
+        var q = catalog.quest(id);
+        if (q == null || !log.getCompound("active").contains(id)) return;
+        int[] prog = log.getCompound("active").getIntArray(id);
+        int at = current(q, prog);
+        var hud = new CompoundTag();
+        hud.putString("title", q.title());
+        if (at < 0) {
+            var turnIn = catalog.npcs().get(q.turnIn());
+            hud.putString("task", "Return to the " + (turnIn == null ? q.turnIn() : turnIn.title()));
+        } else {
+            Task task = q.tasks().get(at);
+            hud.putString("task", taskText(catalog, task));
+            if (task.need() > 1) {
+                hud.putInt("have", at < prog.length ? prog[at] : 0);
+                hud.putInt("need", task.need());
+            }
+        }
+        t.put("quest", hud);
+    }
+
+    /** Picks the quest the HUD follows. */
+    public static void track(ServerPlayer p, String quest) {
+        var log = log(p);
+        if (!log.getCompound("active").contains(quest)) return;
+        log.putString("track", quest);
+        store(p, log);
+        changed(p);
+    }
+
+    /**
+     * The Quest Book: every chapter the player can see, with its quests as nodes. Locked story chapters show only
+     * their title, so the road ahead is visible without spoiling it.
+     */
+    public static CompoundTag book(ServerPlayer p) {
+        return book(QuestCatalog.active(), log(p), rating(p));
+    }
+
+    /** The book for a saved log; the look bench builds one from a sample log. */
+    public static CompoundTag book(QuestCatalog catalog, CompoundTag log, int rating) {
+        var out = new CompoundTag();
+        out.putString("phase", "quest_book");
+        out.putInt("rating", rating);
+        out.putString("track", log.getString("track"));
+        var chapters = new ListTag();
+        boolean teaser = false;
+        for (var c : catalog.ordered()) {
+            boolean open = chapterOpen(log, catalog, c);
+            if (!open && (c.kind() != Kind.STORY || teaser)) continue;
+            var ct = new CompoundTag();
+            ct.putString("id", c.id());
+            ct.putString("title", c.title());
+            ct.putString("kind", c.kind().name().toLowerCase(java.util.Locale.ROOT));
+            ct.putInt("rating", c.rating());
+            ct.putBoolean("open", open);
+            if (!open) {
+                teaser = true;
+                chapters.add(ct);
+                continue;
+            }
+            ct.putString("summary", c.summary());
+            var nodes = new ListTag();
+            for (var q : catalog.quests(c)) nodes.add(node(catalog, log, q));
+            ct.put("nodes", nodes);
+            chapters.add(ct);
+        }
+        out.put("chapters", chapters);
+        return out;
+    }
+
+    static CompoundTag node(QuestCatalog catalog, CompoundTag log, Quest q) {
+        var n = new CompoundTag();
+        n.putString("id", q.id());
+        n.putString("title", q.title());
+        n.putString("summary", q.summary());
+        n.putInt("x", q.x());
+        n.putInt("y", q.y());
+        n.putInt("rating", q.rating());
+        n.putBoolean("boss", q.boss());
+        boolean active = log.getCompound("active").contains(q.id());
+        int state = isDone(log, catalog, q) ? 3 : active ? 2 : available(log, catalog, q) ? 1 : 0;
+        n.putInt("state", state);
+        var giver = catalog.npcs().get(q.giver());
+        n.putString("giver", giver == null ? "" : giver.title());
+        var req = new ListTag();
+        for (String r : q.requires()) req.add(StringTag.valueOf(r));
+        n.put("requires", req);
+        var tasks = new ListTag();
+        int[] prog = active ? log.getCompound("active").getIntArray(q.id()) : new int[0];
+        for (int i = 0; i < q.tasks().size(); i++) {
+            var t = q.tasks().get(i);
+            var tt = new CompoundTag();
+            tt.putString("text", taskText(catalog, t));
+            tt.putInt("have", state == 3 ? t.need() : i < prog.length ? prog[i] : 0);
+            tt.putInt("need", t.need());
+            tasks.add(tt);
+        }
+        n.put("tasks", tasks);
+        n.putString("reward", rewardText(catalog, q));
+        return n;
+    }
+
+    static String rewardText(QuestCatalog catalog, Quest q) {
+        var r = q.reward();
+        var parts = new ArrayList<String>();
+        long xp = QuestRating.xp(catalog, q);
+        if (xp > 0) parts.add(String.format(java.util.Locale.ROOT, "%,d XP", xp));
+        if (r.jewel() > 0) parts.add(r.jewel() + " Jewel");
+        if (r.cache() != null) parts.add(r.cache().label + " Armour Cache");
+        for (var it : r.items())
+            parts.add(it.count() + " " + BuiltInRegistries.ITEM.get(ResourceLocation.parse(it.id())).getDescription().getString());
+        if (!r.scrolls().isEmpty()) parts.add(r.scrolls().size() + (r.scrolls().size() == 1 ? " Spell Scroll" : " Spell Scrolls"));
+        if (!r.title().isBlank()) parts.add("title " + r.title());
+        return String.join(", ", parts);
+    }
+
+    public static void sendBook(ServerPlayer p) {
+        ModNetwork.sendEffect(p, book(p));
+    }
+
+    /** Op and test helper: forgets one quest, or every quest when {@code quest} is null. */
+    public static void reset(ServerPlayer p, String quest) {
+        if (quest == null) {
+            store(p, new CompoundTag());
+        } else {
+            var log = log(p);
+            for (String part : List.of("active", "done")) {
+                var c = log.getCompound(part);
+                c.remove(quest);
+                log.put(part, c);
+            }
+            if (log.getString("track").equals(quest)) log.putString("track", "");
+            store(p, log);
+        }
+        changed(p);
+    }
+}

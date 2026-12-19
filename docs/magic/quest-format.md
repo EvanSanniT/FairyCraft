@@ -1,0 +1,89 @@
+# Quest data format (step 4.3)
+
+Quests are data: no code is needed for a new chapter. This is the format Gemini uses for the story chapters (4.4, 4.11, 4.14, 4.15) and for the other quests.
+
+## Files
+
+- `common/src/main/resources/data/arcaneguilds/quests/<chapter>.json`: one chapter and its quests. The chapter id is the file name.
+- `common/src/main/resources/data/arcaneguilds/quest_npcs/<person>.json`: one quest giver.
+- Examples: `how_it_works.json` (tutorial) and `hakobe.json` (story chapter 1).
+
+## Chapter
+
+| Field | Meaning |
+|---|---|
+| `title` | Shown in the Quest Book. |
+| `kind` | `story`, `side`, `tutorial`, `daily` or `weekly`. Daily and weekly quests can be done again each UTC day or week. |
+| `order` | Story order, 1 to 15 (plan section 3). |
+| `rating` | The power rating the chapter opens at (prestige × 100 + level). For story chapters, use the plan's table (`QuestRating.ARCS`). |
+| `budget_to` | Optional. The rating the chapter's XP budget runs to. By default it is the next story chapter's rating. |
+| `summary` | One or two lines for the book. |
+| `requires` | Chapter ids that must be fully done first. |
+| `quests` | The quests, in order. |
+
+## Quest
+
+| Field | Meaning |
+|---|---|
+| `id` | Short id, unique in the chapter. The full id is `<chapter>/<id>`. |
+| `title`, `summary` | Shown in the book. |
+| `giver` | The person who offers it (a `quest_npcs` id). Talking to them starts it. |
+| `turn_in` | The person who takes it in (defaults to the giver). If empty, it finishes by itself when the last task is done. |
+| `requires` | Quests that must be done first: a short id for this chapter, or a full id. |
+| `rating` | Defaults to the chapter's rating. Players more than 10% under it are warned first, and can confirm by talking again. |
+| `size` | Its share of the chapter's story XP (1 normal, 2 big, 3 boss). Story quests split 55% of the chapter's budget by size. |
+| `start`, `done` | What the giver says on start, and what the turn-in person says at the end. |
+| `x`, `y` | Its node on the chapter's map in the Quest Book (small grid units). |
+| `tasks` | Done in order: only the first unfinished task is live. |
+| `rewards` | See below. |
+
+## Tasks
+
+Every task can have `text`, which replaces the generated line ("Defeat 4 Snow Vulcan").
+
+| `type` | Fields | Done when |
+|---|---|---|
+| `talk` | `target`: person | The player talks to them. |
+| `kill` | `target`: mob id, or `any` for any monster; `count` | The player kills that many. |
+| `defeat` | `target`: mob id; `count`; `name`; `role` (`minion`, `miniboss`, `boss`); `at`: place | The quest raises its own foes, scaled to the quest's rating (mini-boss +5%, boss +10%), at the place once the player is within 64 blocks of it, or around the player if the place isn't set. They come back if they're lost. |
+| `collect` | `target`: item id; `count` | The player carries them. They are taken on turn-in. |
+| `reach` | `target`: place | The player stands inside the place. |
+| `hit` | `count` | The player lands that many spells. |
+| `rating` | `count`: the rating | The player reaches it. |
+
+Places are named spots that staff set in the world with `/fc quest place <id> [radius]`. A place that isn't set yet doesn't block a quest: reach tasks pass, and foes gather around the player.
+
+## Rewards
+
+| Field | Meaning |
+|---|---|
+| `xp` | Optional. Leave it out for story quests: their XP comes from the chapter budget. Other quests default to a quarter of a level per size at their rating. |
+| `jewel` | Jewel. |
+| `cache` | An armour cache: `common` to `legendary`. |
+| `items` | `[{"id": "minecraft:bread", "count": 4}]` |
+| `scrolls` | Spell Scrolls: a move id, or `pool` for a random pool move of the player's school. |
+| `flags` | Story flags other systems read (`Quests.flag`). |
+| `title` | A title the player earns. Original titles need Evan's approval. |
+
+## Person
+
+```json
+{"title": "Mountain Hut Keeper", "look": "ranger", "colour": "B5D6E8", "idle": ["Keep to the ridge."]}
+```
+
+- `title`: always descriptive, never a character's name (Evan's rule).
+- `look`: an outfit in `textures/entity/quest/`. Existing outfits: guild_master, guild_mage, barkeep, townsfolk, ranger, rune_knight and village_elder. Add more with `tools/art/quest_skins.py`.
+- `idle`: lines the person says when they have nothing for the player.
+
+## Checks
+
+`QuestPaceTest` (JUnit) fails on broken links: unknown people, requirements or chapters. It also fails if a story chapter's XP doesn't carry a player to the next chapter within 10%. `/fc quest info` lists the same problems in game.
+
+## Not built yet (after step 4.3)
+
+- Catch-up XP for jobs below the chapter rating (step 4.4, with the job board).
+- Party credit for quest foes: today only the quest's owner gets credit.
+- Ranged mob damage scaling: only melee `ATTACK_DAMAGE` is scaled now.
+- A bot GameTest that a player at a quest's rating can win it (step 4.18 and P3).
+- Quest givers placed in the real world (Brad's builds), plus `/fc quest place` for every place in the data.
+- Once PR 149 merges, `Quests.complete` should give caches through `Armour.grantReward(p, rarity)` instead of `ArmourFinds.questReward`.
