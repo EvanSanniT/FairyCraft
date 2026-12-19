@@ -1,0 +1,35 @@
+{
+  "title": "Iron Shadow Dragon's Sinking Blade",
+  "school": "arcaneguilds:iron_dragon_slayer",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 7,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 6,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.75,
+    "stop_offset": 0.9,
+    "knockback": 0.35
+  },
+  "fx": {
+    "preset": "arcaneguilds:trinity_sword",
+    "seal": "earth",
+    "tint": "#4A4A5E",
+    "ring_tint": "#66429B"
+  },
+  "element": "iron",
+  "damage_type": "magic",
+  "source": {
+    "character": "Gajeel Redfox",
+    "canon": false
+  }
+}

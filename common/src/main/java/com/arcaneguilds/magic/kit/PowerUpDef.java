@@ -8,7 +8,7 @@ import java.util.List;
 
 /** A sustained, separately equipped transformation. This codec is shared by data packs and kit sync. */
 public record PowerUpDef(String title, String family, List<String> magics, Unlock unlock, String locked,
-                         float drainPerSec, int startCost, Mods mods, Look fx) {
+                         float drainPerSec, int startCost, Mods mods, Look fx, List<String> spells) {
     public record Unlock(String rank, String rankGen3, int level, List<String> eatMagic) {
         static final Codec<Unlock> CODEC = RecordCodecBuilder.create(b -> b.group(
                 Codec.STRING.fieldOf("rank").forGetter(Unlock::rank),
@@ -68,11 +68,14 @@ public record PowerUpDef(String title, String family, List<String> magics, Unloc
             Codec.floatRange(.01f, 400).fieldOf("drain_per_sec").forGetter(PowerUpDef::drainPerSec),
             Codec.intRange(0, 400).fieldOf("start_cost").forGetter(PowerUpDef::startCost),
             Mods.CODEC.optionalFieldOf("mods", Mods.NONE).forGetter(PowerUpDef::mods),
-            Look.CODEC.fieldOf("fx").forGetter(PowerUpDef::fx)
+            Look.CODEC.fieldOf("fx").forGetter(PowerUpDef::fx),
+            // Step 4.2 (Evan, Dec 18): dual-element modes put their own spells on the bar while active.
+            Codec.STRING.listOf().optionalFieldOf("spells", List.of()).forGetter(PowerUpDef::spells)
     ).apply(b, PowerUpDef::new));
 
     public PowerUpDef {
         magics = List.copyOf(magics);
+        spells = spells == null ? List.of() : List.copyOf(spells);
         if (title.isBlank() || magics.isEmpty()) throw new IllegalArgumentException("Power-up requires a title and magic");
     }
 

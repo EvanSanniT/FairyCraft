@@ -74,11 +74,49 @@ public final class FormSlots {
     public static boolean equip(KitCatalog catalog, MagicData d, String moveId) {
         for (MoveDef m : equippable(catalog, d)) {
             if (m.id().equals(moveId)) {
-                d.setForms(new MagicData.Forms(m.id(), d.forms().unlocked()));
+                d.setForms(new MagicData.Forms(m.id(), d.forms().unlocked(), d.forms().hold()));
                 return true;
             }
         }
         return false;
+    }
+
+    /**
+     * Step 4.2 (Evan, Dec 18: "every transformation besides the movement forms needs to be H"): the partial held
+     * forms this mage knows (Iron Bull, Lizardman, Satan Soul partials...). Drawn soul partials stay on G.
+     */
+    public static List<MoveDef> heldPartials(KitCatalog catalog, MagicData d) {
+        var out = new ArrayList<MoveDef>();
+        if (catalog == null || d == null || d.school == null) return out;
+        for (MoveDef m : LoadoutRules.known(catalog, d))
+            if (isHeldForm(m) && !isFullForm(m) && d.school.id.equals(m.school()) && !out.contains(m)) out.add(m);
+        return out;
+    }
+
+    /**
+     * The partial form H takes: the one picked in the Forms tab, or, before any full form is open, the first
+     * partial the mage knows. Null means H takes the equipped full form (like V).
+     */
+    public static MoveDef holdPartial(KitCatalog catalog, MagicData d) {
+        var partials = heldPartials(catalog, d);
+        if (partials.isEmpty()) return null;
+        String id = d.forms().hold();
+        if (FULL_PICK.equals(id)) return null;
+        for (MoveDef m : partials) if (m.id().equals(id)) return m;
+        return equippable(catalog, d).isEmpty() ? partials.getFirst() : null;
+    }
+
+    /** What {@link #pickHold} stores when the mage wants H to take the full form. */
+    public static final String FULL_PICK = "full";
+
+    /** Picks what H takes: a known partial form's id, or {@link #FULL_PICK}; false when not allowed. */
+    public static boolean pickHold(KitCatalog catalog, MagicData d, String id) {
+        if (d == null || id == null) return false;
+        boolean ok = FULL_PICK.equals(id) ? !equippable(catalog, d).isEmpty()
+                : heldPartials(catalog, d).stream().anyMatch(m -> m.id().equals(id));
+        if (!ok) return false;
+        d.setForms(new MagicData.Forms(d.forms().equipped(), d.forms().unlocked(), id));
+        return true;
     }
 
     /** Hook for step 2.11 (and tests): adds a form to the unlocked list. */
@@ -86,7 +124,7 @@ public final class FormSlots {
         if (moveId == null || moveId.isBlank() || d.forms().unlocked().contains(moveId)) return;
         var next = new ArrayList<>(d.forms().unlocked());
         next.add(moveId);
-        d.setForms(new MagicData.Forms(d.forms().equipped(), next));
+        d.setForms(new MagicData.Forms(d.forms().equipped(), next, d.forms().hold()));
     }
 
     /**

@@ -874,6 +874,18 @@ public final class Casting {
             pending.remove(p);
             return;
         }
+        if (action.equals("transform_key")) {
+            // Step 4.2 (Evan, Dec 18): H takes the partial form picked in the Forms tab when nothing is up;
+            // anything else (leaving a form, a drawn soul, the full form) works exactly like V.
+            MoveDef partial = d.hasChosen() && f == null && hold == null && guards.get(p) == null
+                    && drawnSoul(p, d) == null ? FormSlots.holdPartial(MagicKits.active(), d) : null;
+            if (partial != null) {
+                startCast(p, d, partial);
+                return;
+            }
+            input(p, "exit", payload);
+            return;
+        }
         if (action.equals("exit")) {
             var g = guards.get(p);
             if (g != null) endGuard(p, g);
@@ -1100,6 +1112,7 @@ public final class Casting {
     }
 
     private static void startCast(ServerPlayer p, MagicData d, MoveDef m) {
+        ManaCharge.stop(p); // Step 4.2: casting ends a Mana charge.
         // Edolas E1.3: no magic in Edolas without an X-Ball. Checked first, so no Mana is spent.
         if (com.arcaneguilds.world.edolas.EdolasMagic.blocks(p)) {
             fizzle(p, m);
@@ -1183,7 +1196,16 @@ public final class Casting {
         var catalog = MagicKits.active();
         List<MoveDef> list;
         if (held != null) list = LoadoutRules.activeInForm(catalog, d, held);
-        else {
+        else if (!PowerUps.spells(p).isEmpty()) {
+            // Step 4.2 (Evan, Dec 18): a dual-element mode swaps its own spells onto the bar while it runs.
+            list = new ArrayList<>();
+            for (String id : PowerUps.spells(p)) {
+                MoveDef m = catalog.move(id);
+                if (list.size() >= LoadoutRules.slots(d)) break; // the rank's slots, like any loadout
+                if (m != null && m.school().equals(d.schoolId())) list.add(m);
+            }
+            if (list.isEmpty()) return slotDef(d, slot);
+        } else {
             // Step 2.14: a drawn Arsenal item puts its own loadout on the bar.
             var item = ItemKits.item(catalog, d, drawnItem(p));
             if (item == null) return slotDef(d, slot);
@@ -2496,6 +2518,7 @@ public final class Casting {
         }
         TravelModes.tick(p);
         Exceeds.tick(p);
+        ManaCharge.tick(p);
         var rush = rushes.get(p.getUUID());
         if (rush != null && rushStep(p, rush)) rushes.remove(p.getUUID());
         var f = forms.get(p);
@@ -3001,6 +3024,7 @@ public final class Casting {
         setFormScale(p, 1.0);
         TravelModes.clear(p);
         Exceeds.clear(p);
+        ManaCharge.clear(p);
         rushes.remove(p.getUUID());
         var g = guards.get(p);
         if (g != null) endGuard(p, g);

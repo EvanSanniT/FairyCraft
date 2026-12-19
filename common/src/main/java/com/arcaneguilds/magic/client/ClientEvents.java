@@ -25,6 +25,8 @@ public final class ClientEvents {
             // Exceed). (The key keeps its "travel" id so saved bindings carry over.)
             TRAVEL = key("travel", 66),
             POWER_UP = key("powerup", 72),
+            // Step 4.2 (Evan, Dec 18): hold J to charge Mana.
+            CHARGE = key("charge_mana", 74),
             UNISON = key("unison", 85),
             // Step 3.12b, Evan (Dec 15): C casts the Level 1 dash (and fires the Exceed's tap while it carries you).
             DODGE = key("dodge", 67);
@@ -123,6 +125,11 @@ public final class ClientEvents {
         while (ITEM.consumeClick()) if (mc.screen == null) ClientPayloads.intent(mc.player.isShiftKeyDown() && ClientPayloads.state.getString("school").equals("arcaneguilds:guns_magic")
                 ? "weapon_ammo" : "item", "");
         while (UNISON.consumeClick()) if (mc.screen == null) ClientPayloads.intent("unison", "");
+        // Step 4.2: J held charges Mana; letting go (or opening a screen) stops it.
+        boolean chargeDown = CHARGE.isDown() && mc.screen == null;
+        if (chargeDown != chargeWas) ClientPayloads.intent(chargeDown ? "charge_start" : "charge_stop", "");
+        chargeWas = chargeDown;
+        while (CHARGE.consumeClick()) { }
         while (POWER_UP.consumeClick()) if (mc.screen == null) ClientPayloads.intent("powerup_toggle", "");
         // Evan (Dec 18, 16:41 UTC): B casts the Rank C movement spell; Shift+B uses the movement form, and calls or
         // lands the Exceed.
@@ -140,6 +147,8 @@ public final class ClientEvents {
             }
         }
     }
+
+    private static boolean chargeWas;
 
     private static String dodgeDir(Minecraft mc) {
         return mc.player.input.forwardImpulse < -0.1f ? "back"
@@ -236,6 +245,7 @@ public final class ClientEvents {
         KeyMappingRegistry.register(ITEM);
         KeyMappingRegistry.register(TRAVEL);
         KeyMappingRegistry.register(POWER_UP);
+        KeyMappingRegistry.register(CHARGE);
         KeyMappingRegistry.register(UNISON);
         KeyMappingRegistry.register(DODGE);
         ClientTickEvent.CLIENT_POST.register(ClientEvents::tick);
@@ -364,6 +374,8 @@ public final class ClientEvents {
                             slots[i].translationKey(), slots[i].title()).getString())
                             .append(" [").append(glyph(CAST)).append("]");
             }
+            if (s.getBoolean("mana_charging"))
+                actionHints.append("Charging Mana (hold ").append(glyph(CHARGE)).append(")");
             if (exceedCarrying) {
                 String tap = s.getString("exceed_tap");
                 actionHints.append(glyph(DODGE)).append(" ").append(tap.isEmpty() ? "Exceed Tap" : tap)
