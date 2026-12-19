@@ -24,7 +24,7 @@
     "momentum_ticks": 60
   },
   "fx": {
-    "preset": "arcaneguilds:high_speed_rush",
+    "preset": "arcaneguilds:high_speed_kick_barrage",
     "seal": "high_speed",
     "tint": "#FFB050"
   },

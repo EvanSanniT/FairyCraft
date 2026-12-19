@@ -21,7 +21,7 @@
     "self_effects": "speed:120:3"
   },
   "fx": {
-    "preset": "arcaneguilds:storm_mail",
+    "preset": "arcaneguilds:meteor",
     "seal": "heavenly_body",
     "tint": "#F5E6A0"
   },

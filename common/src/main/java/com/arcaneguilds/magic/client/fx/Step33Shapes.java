@@ -101,6 +101,7 @@ public final class Step33Shapes {
     private static final int[] GOD_LIGHTNING = {0x603988, 0x241531, 0x150C1F, 0x0D0712, 0x8654BC, 0xB489E3};
     private static final int[] ICE = {0x295B9A, 0x488AC1, 0x70A9E6, 0x8FC0FF, 0xB9DEFF, 0xE9F8FF};
     private static final int[] FIRE = {0xBD321C, 0xEB501C, 0xFF8525, 0xFFBF42, 0xFFE775, 0xFFF8CC};
+    private static final int[] BLUE_FIRE = {0x0B1E59, 0x123C9E, 0x1F6BFF, 0x45A8FF, 0x8CD8FF, 0xE6F8FF};
     private static final int[] IRON = {0x293344, 0x48566B, 0x8395AD, 0xBBCADB, 0xE2EBF5, 0xFFFFFF};
     private static final int[] LIGHTNING = {0x553BA3, 0x7F65D8, 0xB9A9FF, 0xFFC952, 0xFFF08D, 0xFFFFEA};
     private static final int[] SHADOW = {0x20152D, 0x332049, 0x503268, 0x694588, 0x9262B8, 0xBB8CDB};
@@ -243,6 +244,7 @@ public final class Step33Shapes {
             case "fire" -> god ? GOD_FIRE : FIRE;
             case "wind" -> god ? GOD_WIND : null;
             case "ice" -> ICE;
+            case "blue_fire" -> BLUE_FIRE;
             case "iron" -> IRON;
             case "lightning" -> god ? GOD_LIGHTNING : LIGHTNING;
             case "dark" -> SHADOW;
@@ -387,6 +389,7 @@ public final class Step33Shapes {
             case "gold" -> GOLD_LIGHT;
             case "fairy" -> FAIRY_PINK;
             case "ice" -> ICE;
+            case "blue_fire" -> BLUE_FIRE;
             case "poison" -> POISON;
             case "god_fire" -> GOD_FIRE;
             case "god_lightning" -> GOD_LIGHTNING;

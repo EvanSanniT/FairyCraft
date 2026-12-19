@@ -22,7 +22,7 @@
     "slow_amp": 3
   },
   "fx": {
-    "preset": "arcaneguilds:homing_shot",
+    "preset": "arcaneguilds:paralyze_bullet",
     "seal": "guns_magic",
     "tint": "#F5E07A"
   },
