@@ -38,6 +38,7 @@ public final class LostHooks {
         EntityAttributeRegistry.register(ModRegistry.SHRINE_KEEPER, LostTeacher::attributes);
         EntityAttributeRegistry.register(ModRegistry.MIRROR_DEMON, LostTeacher::attributes);
         EntityAttributeRegistry.register(ModRegistry.ZODIAC_HOST, com.arcaneguilds.world.spirit.ZodiacHost::attributes);
+        EntityAttributeRegistry.register(ModRegistry.QUEST_NPC, com.arcaneguilds.quest.QuestNpc::attributes);
         EntityAttributeRegistry.register(ModRegistry.GATE_DEMON, com.arcaneguilds.world.tartaros.GateDemon::attributes);
         TickEvent.SERVER_POST.register(TeacherSpawns::tick);
         TickEvent.SERVER_POST.register(IcedShell::tick);

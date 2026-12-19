@@ -1965,6 +1965,7 @@ final class AutoBench {
             String id = "arcaneguilds:dragon_force";
             st.putInt("level", 85);
             st.putInt("slayer_generation", 1);
+            st.putInt("prestige", 3);
             st.putString("powerup_equipped", id);
             if (benchLoadout.equals("powerup-active")) {
                 st.putString("powerup_active", id);

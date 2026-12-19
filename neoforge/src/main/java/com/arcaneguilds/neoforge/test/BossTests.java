@@ -94,7 +94,7 @@ public class BossTests {
     /** Fresh players can't be hurt for their first 60 ticks. */
     static final int SPAWN_SAFE = 62;
 
-    @GameTest(template = "empty", batch = "boss-panther", timeoutTicks = 300)
+    @GameTest(template = "empty", batch = "boss-panther", timeoutTicks = 600)
     public static void pantherSlicesCutAfterTheWarning(GameTestHelper h) {
         var server = h.getLevel().getServer();
         MagicTrainingTests.clearStrays(h);   // a stray player nearby would become his target
@@ -104,7 +104,9 @@ public class BossTests {
         var inLine = standing(h, e, 0, 6);   // yaw 0 points along +z
         var aside = standing(h, e, 4, 6);
         float[] before = new float[2];
-        h.runAfterDelay(SPAWN_SAFE, () -> {
+        // A new player can't be hurt until it has ticked 60 times, and on a busy CI server the test's chunks are
+        // sometimes not entity-ticking yet (seen: "player ticks 0" after 100 ticks), so wait for real ticks.
+        TestWait.until(h, SPAWN_SAFE, 300, () -> inLine.tickCount > SPAWN_SAFE && aside.tickCount > SPAWN_SAFE, () -> {
             // The slice aims at the boss's target when it has one (a player from an earlier test could still be it):
             // clear it so the blade follows the yaw this test sets.
             e.setTarget(null);
@@ -112,14 +114,18 @@ public class BossTests {
             e.mechanic(h.getLevel());
             before[0] = inLine.getHealth();
             before[1] = aside.getHealth();
-        });
-        h.runAfterDelay(SPAWN_SAFE + BossRules.SLICE_WARN - 2,
-                () -> h.assertTrue(inLine.getHealth() == before[0], "harmless while it is only a warning"));
-        TestWait.until(h, SPAWN_SAFE + BossRules.SLICE_WARN + 4, 20, () -> inLine.getHealth() < before[0], () -> {
+            h.runAfterDelay(BossRules.SLICE_WARN - 2,
+                    () -> h.assertTrue(inLine.getHealth() == before[0], "harmless while it is only a warning"));
+            TestWait.until(h, BossRules.SLICE_WARN + 4, 20, () -> inLine.getHealth() < before[0], () -> {
             try {
                 h.assertTrue(inLine.getHealth() < before[0], "the blade cuts whoever stands in it: boss at " + e.position()
                         + " yaw " + e.getYRot() + " target " + e.getTarget() + ", player at " + inLine.position()
-                        + " HP " + inLine.getHealth() + "/" + before[0] + " hurt time " + inLine.invulnerableTime);
+                        + " HP " + inLine.getHealth() + "/" + before[0] + " hurt time " + inLine.invulnerableTime
+                        + ", player ticks " + inLine.tickCount + " (spawn-safe until 60)"
+                        + ", difficulty " + h.getLevel().getDifficulty()
+                        + ", immune " + inLine.isInvulnerableTo(h.getLevel().damageSources().mobAttack(e))
+                        + ", marks " + h.getLevel().getEntitiesOfClass(com.arcaneguilds.world.edolas.boss.BossMark.class,
+                                e.getBoundingBox().inflate(16)).size());
                 h.assertTrue(aside.getHealth() == before[1], "and no one beside it");
             } finally {
                 e.discard();
@@ -127,6 +133,7 @@ public class BossTests {
                 Difficulty.release(server);
             }
             h.succeed();
+            });
         });
     }
 

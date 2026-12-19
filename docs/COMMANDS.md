@@ -9,10 +9,11 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 ## Setting up a server (once)
 
 1. `./backup.sh`, then put the new jar in `mods/`. Every player needs the same version.
-2. **Sky Bank:** `/skybank build` once (or `/skybank build here` over open sky). Its tellers need Jewel Economy on the server. The Fiore Hub v15 map with the Sky Bank already has it built over the sea east of the city (560, 220, -80): nothing to do.
-3. **Spirit World:** nothing to do. Its builds place themselves on the first visit, and it starts open. To look first: `/spiritworld send <you>`.
-4. **Tartaros:** `/tartaros send <you>` places the shared Cube. At a quiet time, `/tartaros runs prepare` places the 8 party copies (about 0.8 s each, a short stall). It starts open; players need mage level 40 or any prestige.
-5. **Edolas**, in this order:
+2. **Protected land:** stand at spawn and `/zone create spawn safe radius <blocks>` (or `/zone create <name> safe <from> <to>`) for every town and hub; `/zone create <name> pvp <from> <to>` for arenas. Choose `/zone pvp everywhere` or `/zone pvp zones`. Keep `pvp=true` in server.properties. If guild land should only be claimed in a ring of wilderness, `/guild admin range <min> <max>`. See [docs/land/README.md](land/README.md).
+3. **Sky Bank:** `/skybank build` once (or `/skybank build here` over open sky). Its tellers need Jewel Economy on the server. The Fiore Hub v15 map with the Sky Bank already has it built over the sea east of the city (560, 220, -80): nothing to do.
+4. **Spirit World:** nothing to do. Its builds place themselves on the first visit, and it starts open. To look first: `/spiritworld send <you>`.
+5. **Tartaros:** `/tartaros send <you>` places the shared Cube. At a quiet time, `/tartaros runs prepare` places the 8 party copies (about 0.8 s each, a short stall). It starts open; players need mage level 40 or any prestige.
+6. **Edolas**, in this order:
    1. In Edolas: `/edolas arrival set`.
    2. In the Overworld: `/edolas gate set`, `/edolas wanderer`, and `/edolas rift 1`, `2`, `3` where each stray rift should be.
    3. In Edolas: `/edolas sky build`, `/edolas hall start`, `/edolas parkour build` then `/edolas parkour board`, `/edolas raid anchor` (in the palace hangar), `/edolas faction city <from> <to>`, `/edolas faction extalia <radius>`, `/edolas reserves sign`.
@@ -38,6 +39,31 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/guild list` | All guilds. |
 | `/guild request <index>` | Turns in one of today's three guild requests (0, 1 or 2). |
 | `/guild defend` | Joins the defense request nearby. |
+| `/guild claim` | Shows the price of the chunk you stand in and outlines it (leader). |
+| `/guild claim confirm` | Buys that chunk with your Jewels (within 30 s, standing in it). |
+| `/guild unclaim` | Gives up the chunk you stand in for half its price back (leader). |
+| `/guild claims` | Your guild's land: chunks held, allowance, next price, the table. |
+| `/guild claims map` | A map of the land around you: yours, other guilds', protected. |
+| `/party` | Your party: members, health and where they are. Up to 4 members within 64 blocks share a quest, and each gets the full quest reward. |
+| `/party list` | The same. |
+| `/party create` | Starts a party (up to 6). |
+| `/party invite <player>` | Invites a player (starts a party if you have none; leader). |
+| `/party join <leader>` | Joins a party that invited you (60 s). |
+| `/party leave` | Leaves your party. |
+| `/party kick <player>` | Removes a member (leader). |
+| `/party leader <player>` | Hands the party to another member (leader). |
+| `/party disband` | Ends the party (leader). |
+| `/party chat <message>` | Talks to your party only. |
+| `/duel <player>` | Challenges a player within 32 blocks to a duel for fun. |
+| `/duel <player> <wager>` | Challenges them for Jewels: both stake the wager, the winner takes both. |
+| `/duel accept` | Accepts the newest challenge. |
+| `/duel accept <player>` | Accepts that player's challenge. |
+| `/duel decline` | Declines the newest challenge. |
+| `/duel decline <player>` | Declines that player's challenge. |
+| `/duel cancel` | Withdraws your challenge, or forfeits a duel in progress. |
+| `/duel stats` | Your duels won, lost and drawn. |
+| `/duel stats <player>` | Another player's. |
+| `/dual`, `/dual <player>`, `/dual <player> <wager>`, `/dual accept`, `/dual accept <player>`, `/dual decline`, `/dual decline <player>`, `/dual cancel`, `/dual stats`, `/dual stats <player>` | The same as `/duel`. |
 | `/port` | Goes to your guild's Bellwake port. |
 | `/port board` | Shows the contract board. |
 | `/port join` | Joins your guild's contract crew. |
@@ -58,6 +84,7 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/bounty list` | The 10 most wanted players and their bounties. |
 | `/bounty check` | The bounty on your own head. |
 | `/bounty check <player>` | The bounty on a player. |
+| `/quests` | Your tracked quest and its next task. The whole Quest Book is in the K menu (Quests tab). |
 | `/guide` | The starter guide: keys, ranks, guilds, the bounty, Lost Magic and the realms. |
 | `/spiritworld` | The Spirit World's status and your training time this week. |
 | `/spiritworld enter` | Opens the gate (Celestial Spirit mages with a gold key; stand still 5 s; up to 4 others in the circle come too). |
@@ -84,6 +111,28 @@ Client settings (only on your own screen):
 | `/fc damagenumbers on`, `/fc damagenumbers off` | Floating damage numbers. |
 
 Edolas player commands are in the Edolas section below.
+
+## Staff: protected land and guild land
+
+Operator level 2. How zones and claims behave is in [docs/land/README.md](land/README.md).
+
+| Command | What it does |
+|---|---|
+| `/zone` | Says what land you're standing in. |
+| `/zone create <name> <type> <from> <to>` | Makes a `safe` or `pvp` zone between two corners in your world (replaces a zone of that name). Guild land inside it goes back with a full refund. |
+| `/zone create <name> <type> radius <blocks>` | The same, a square around you, bedrock to sky. |
+| `/zone remove <name>` | Deletes a zone. |
+| `/zone list` | Every zone and the PvP setting. |
+| `/zone show <name>` | Outlines a zone with particles at your height. |
+| `/zone pvp` | Shows whether players can fight outside zones. |
+| `/zone pvp everywhere` | Players fight anywhere except safe zones (the default). |
+| `/zone pvp zones` | Players fight only in PvP zones and duels. |
+| `/guild admin unclaim` | Frees the chunk you stand in from any guild (no refund). |
+| `/guild admin release <guild>` | Frees all of a guild's land, or a disbanded guild's held land (no refund). |
+| `/guild admin review` | Land held by disbanded guilds, and guilds nobody has played in for 90 days. |
+| `/guild admin range` | Shows where guild land may be claimed. |
+| `/guild admin range <min> <max>` | Guild land only between these distances from spawn (0 = no limit). |
+| `/guild admin buffer <chunks>` | Chunks kept clear between guild estates (default 1). |
 
 ## Staff: Spirit World
 
@@ -314,6 +363,15 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc lost undo <player>` | Undoes a Lost Magic switch. |
 | `/fc lost clear <player>` | Clears a pending Lost Magic offer. |
 | `/fc lost tartaros <player>` | Sets the "reached Tartaros" story flag (opens the Ice Devil Slayer's mirror duel). |
+| `/fc quest npc <person>` | Staff: puts a quest giver (from `data/arcaneguilds/quest_npcs`) where you stand, facing your way. Saved with the world. |
+| `/fc quest place <id>` | Staff: names the spot you stand on as a quest place (radius 6), e.g. `hakobe_cave`. |
+| `/fc quest place <id> <radius>` | Staff: the same with a radius (2 to 128 blocks). |
+| `/fc quest unplace <id>` | Staff: forgets a quest place. |
+| `/fc quest start <player> <quest>` | Staff: starts a quest by id (`hakobe/a_worried_son`). |
+| `/fc quest complete <player> <quest>` | Staff: finishes a quest now and pays its rewards (no items taken). |
+| `/fc quest reset <player>` | Staff: forgets every quest of a player. |
+| `/fc quest reset <player> <quest>` | Staff: forgets one quest, so it can be taken again. |
+| `/fc quest info` | Staff: chapters, quests, people and places loaded, and any broken links in the quest data. |
 | `/fc teacher spawn <source>` | Spawns a Lost Magic teacher where you stand. |
 | `/fc teacher where` | Where the teachers are. |
 | `/fc teacher rumour` | Today's teacher rumour. |
