@@ -33,7 +33,6 @@ public final class PilotIceShapes {
     private static final FxMesh DRAGON_JAW = Primitives.lance(1.1, .28, 5, .28);
     private static final FxMesh DRAGON_HORN = Primitives.crystal(1.15, .13, 5);
     private static final FxMesh DRAGON_FIN = Primitives.blade(1.15, .42, .08);
-    private static final FxMesh DRAGON_WING = Primitives.crescent(.72, 1.48, .38, .12, 10);
     private static final FxMesh DRAGON_SEG = Primitives.prism(6, .88);
 
     // Gray (ice_make) and Lyon (dynamic_ice_make) palettes from visual-style-guide.md §3.
@@ -347,67 +346,78 @@ public final class PilotIceShapes {
         if (u < .86) {
             float dragonA = u > .72 ? (float) Math.clamp((.86 - u) / .14, 0, 1) : 1f;
             double hz = Math.min(reach, Math.max(1.1, headZ));
-            double hx = Math.sin(hz * .35 - age * .28) * .52;
-            double hy = .12 + Math.cos(hz * .32 + age * .2) * .16;
-            double dx = Math.cos(hz * .35 - age * .28) * .35;
-            drawDragonHead(c, fr, hx, hy, hz, dx, 1.18, .22 + .1 * Math.sin(age * .45), age, dragonA);
+            double hx = Math.sin(hz * .62 - age * .3) * .82;
+            double hy = .22 + Math.cos(hz * .54 + age * .22) * .42;
+            double dx = Math.cos(hz * .62 - age * .3) * .48;
+            drawDragonHead(c, fr, hx, hy, hz, dx, 1.24, .28 + .1 * Math.sin(age * .45), age, dragonA);
 
-            // Swept crystalline wing-fins flanking the dragon's neck/shoulders.
-            double neckZ = Math.max(.35, hz - 1.15);
-            double neckX = Math.sin(neckZ * .35 - age * .28) * .52;
-            double neckY = .12 + Math.cos(neckZ * .32 + age * .2) * .16;
-            double flap = Math.sin(age * .4) * .22;
+            // Swept crystalline dragon wing-fins flaring back and outward from the shoulders.
+            double neckZ = Math.max(.45, hz - .95);
+            double neckX = Math.sin(neckZ * .62 - age * .3) * .82;
+            double neckY = .22 + Math.cos(neckZ * .54 + age * .22) * .42;
+            double flap = Math.sin(age * .4) * .18;
             for (int side = -1; side <= 1; side += 2) {
-                fr.at(neckX + side * .58, neckY + .18, neckZ, B);
-                POSE.origin(B[0], B[1], B[2]).axes(fr.r, fr.u, fr.f)
-                        .roll(side * (.52 + flap)).scale(1.08, .58, .35);
-                MeshFx.body(DRAGON_WING, POSE, Materials.LYON_ICE.tile(),
-                        Materials.argb(dragonA * .92f, LYON_CORE), Materials.argb(dragonA * .92f, LYON_EDGE),
-                        c.light(), c.translucent());
+                fr.at(neckX + side * .38, neckY + .24, neckZ, B);
+                fr.dir(side * (.88 + flap * .25), .62 + flap * .3, -.78, D);
+                POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).roll(side * .35)
+                        .scale(1.12, 1.35, 1.65);
+                MeshFx.body(DRAGON_FIN, POSE, Materials.LYON_ICE.tile(),
+                        Materials.argb(dragonA * .95f, LYON_CORE), Materials.argb(dragonA * .95f, LYON_MID),
+                        c.light(), dragonA > .95f ? c.solid() : c.translucent());
                 if (dragonA >= .45f)
-                    MeshFx.outline(DRAGON_WING, POSE, MeshFx.outlineWidth(.026f, POSE), Materials.INK, c.ink());
+                    MeshFx.outline(DRAGON_FIN, POSE, MeshFx.outlineWidth(.024f, POSE), Materials.INK, c.ink());
+                // Secondary lower wing feather blade.
+                fr.dir(side * .96, .18 + flap * .2, -.88, D);
+                POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).roll(side * .25)
+                        .scale(.85, .95, 1.25);
+                MeshFx.body(DRAGON_FIN, POSE, Materials.LYON_ICE.tile(),
+                        Materials.argb(dragonA * .9f, LYON_LIT), Materials.argb(dragonA * .9f, LYON_EDGE),
+                        c.light(), c.translucent());
             }
 
-            // 10 articulated undulating serpentine segments tapering to a crystalline tail spike.
+            // 10 seamlessly overlapping undulating serpentine segments tapering to a pointed tail crystal.
             int segs = low ? 7 : 10;
-            fr.at(hx, hy, hz - .25, C);
+            fr.at(hx, hy, hz - .18, C);
             double[] prev = {C[0], C[1], C[2]};
             for (int i = 1; i <= segs; i++) {
                 double t = i / (double) segs;
-                double zz = Math.max(.2, hz - .35 - i * .68);
-                double sx = Math.sin(zz * .35 - age * .28) * .52;
-                double sy = .12 + Math.cos(zz * .32 + age * .2) * .16;
-                double r = Math.max(.11, .46 * (1 - t * .68));
+                double zz = Math.max(.2, hz - .25 - i * .62);
+                double sx = Math.sin(zz * .62 - age * .3) * .82;
+                double sy = .22 + Math.cos(zz * .54 + age * .22) * .42;
+                double r = Math.max(.14, .48 * (1 - t * .66));
                 fr.at(sx, sy, zz, B);
 
-                // Link segment along spline tangent.
+                // Overlap each tapered segment along the spline tangent so the body reads continuously.
                 for (int k = 0; k < 3; k++) Z[k] = prev[k] - B[k];
                 double segLen = Math.sqrt(Z[0] * Z[0] + Z[1] * Z[1] + Z[2] * Z[2]);
                 if (segLen > .04) {
-                    POSE.origin((prev[0] + B[0]) * .5, (prev[1] + B[1]) * .5, (prev[2] + B[2]) * .5)
-                            .aim(Z[0], Z[1], Z[2]).roll(i * .52)
-                            .scale(r, r * .92, segLen * .72);
-                    MeshFx.body(DRAGON_SEG, POSE, Materials.LYON_ICE.tile(),
+                    boolean tail = i == segs;
+                    POSE.origin(B[0], B[1], B[2])
+                            .aim(Z[0], Z[1], Z[2]).roll(i * .48)
+                            .scale(tail ? r * 1.15 : r * 1.04, tail ? r * 1.15 : r * .94, segLen * (tail ? 1.55 : 1.26));
+                    FxMesh segMesh = tail ? SHARD : DRAGON_SEG;
+                    MeshFx.body(segMesh, POSE, Materials.LYON_ICE.tile(),
                             Materials.argb(dragonA, i % 2 == 0 ? LYON_LIT : LYON_MID),
                             Materials.argb(dragonA, LYON_EDGE), c.light(),
                             dragonA > .95f ? c.solid() : c.translucent());
                     if (dragonA >= .45f)
-                        MeshFx.outline(DRAGON_SEG, POSE, MeshFx.outlineWidth(.026f, POSE), Materials.INK, c.ink());
+                        MeshFx.outline(segMesh, POSE, MeshFx.outlineWidth(.024f, POSE), Materials.INK, c.ink());
                 }
 
-                // Diamond dorsal ice spine fin sprouting up from each segment.
-                fr.at(sx, sy + r * .88, zz, D);
-                POSE.origin(D[0], D[1], D[2]).axes(fr.r, fr.u, fr.f)
-                        .roll(-.35).scale(.14, .48 * (1 - t * .5), .55 * (1 - t * .4));
+                // Tall swept-back dorsal crystal ridge spine standing proudly upright along the back.
+                fr.at(sx, sy + r * .72, zz, D);
+                fr.dir(0, .86, -.52, Z);
+                POSE.origin(D[0], D[1], D[2]).aim(Z[0], Z[1], Z[2])
+                        .scale(.52 * (1 - t * .42), .55 * (1 - t * .38), .72 * (1 - t * .35));
                 MeshFx.body(DRAGON_FIN, POSE, Materials.LYON_ICE.tile(),
                         Materials.argb(dragonA, LYON_CORE), Materials.argb(dragonA, LYON_MID),
-                        c.light(), c.translucent());
+                        c.light(), dragonA > .95f ? c.solid() : c.translucent());
                 if (dragonA >= .45f)
-                    MeshFx.outline(DRAGON_FIN, POSE, MeshFx.outlineWidth(.02f, POSE), Materials.INK, c.ink());
+                    MeshFx.outline(DRAGON_FIN, POSE, MeshFx.outlineWidth(.018f, POSE), Materials.INK, c.ink());
 
                 if (!low && i % 2 == 0) {
                     Step33Shapes.risingPuff(c, "ice", LYON_LIT, i % 4 == 0, B[0], B[1], B[2],
-                            .52 * (1 - t * .35) * dragonA, Math.PI, .65f * dragonA);
+                            .54 * (1 - t * .35) * dragonA, Math.PI, .65f * dragonA);
                 }
                 prev = new double[] {B[0], B[1], B[2]};
             }

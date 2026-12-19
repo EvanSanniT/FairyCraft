@@ -714,7 +714,7 @@ final class FxPresets {
                 })
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
                     double s = elapsed / (double) Math.max(1, duration);
-                    double headZ = elapsed <= 2 ? 6.2 + elapsed * .8 : 11 * Math.min(1, s * 1.65);
+                    double headZ = elapsed <= 2 ? 5.5 + elapsed * .6 : 11 * Math.min(1, s * 1.65);
                     com.arcaneguilds.magic.client.fx.PilotIceShapes.snowDragon(canvas,
                             LedgerEffects.frame(LedgerEffects.basis(canvas,
                                     eye.add(0, -.25, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
