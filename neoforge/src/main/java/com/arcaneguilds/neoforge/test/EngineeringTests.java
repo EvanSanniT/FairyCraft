@@ -1,11 +1,16 @@
 package com.arcaneguilds.neoforge.test;
 
+import com.arcaneguilds.core.launch.WeeklyBounty;
+import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.core.registry.ModRegistry;
 import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.magic.School;
+import com.arcaneguilds.magic.kit.ArsenalEntry.Rarity;
 import com.arcaneguilds.world.edolas.Edolas;
 import com.arcaneguilds.world.edolas.lacrima.EdolasRegistry;
 import com.arcaneguilds.world.edolas.vehicle.EngineTier;
 import com.arcaneguilds.world.edolas.vehicle.EngineeringBench;
+import com.arcaneguilds.world.edolas.vehicle.LacrimaEngineItem;
 import com.arcaneguilds.world.edolas.vehicle.LacrimaVehicle;
 import com.arcaneguilds.world.edolas.vehicle.VehicleFrame;
 import com.arcaneguilds.world.edolas.vehicle.VehicleFrameItem;
@@ -13,12 +18,15 @@ import com.arcaneguilds.world.edolas.vehicle.VehiclePart;
 import com.arcaneguilds.world.edolas.vehicle.VehicleRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -140,6 +148,36 @@ public class EngineeringTests {
         });
     }
 
+    @GameTest(template = "empty", batch = "engineering_bounty")
+    public static void weeklyBountyGrantsBlueprintsOnlyOnce(GameTestHelper h) {
+        var player = MagicTrainingTests.survivalPlayer(h);
+        try {
+            var hunt = WeeklyBounty.current();
+            var type = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(hunt.mob()));
+            var victim = (LivingEntity) type.create(h.getLevel());
+            var source = h.getLevel().damageSources().playerAttack(player);
+            var boat = VehicleRegistry.blueprint(VehicleFrame.RIVER_BOAT).get();
+            var engine = VehicleRegistry.blueprint(EngineTier.FLAME).get();
+            var cache = ModRegistry.ARMOUR_CACHES.get(Rarity.RARE).get();
+            var inventory = player.getInventory();
+
+            for (int i = 0; i < hunt.count(); i++) WeeklyBounty.died(victim, source);
+            h.assertTrue(inventory.countItem(boat) == 1 && inventory.countItem(engine) == 1
+                            && inventory.countItem(cache) == 1,
+                    "The first bounty completion pays both blueprints and a Rare cache");
+
+            // Simulate a week change without depending on the real UTC clock rolling over during the test.
+            PlayerStore.INSTANCE.extra(player).putLong("arcaneguilds.bounty_week", WeeklyBounty.thisWeek() - 1);
+            for (int i = 0; i < hunt.count(); i++) WeeklyBounty.died(victim, source);
+            h.assertTrue(inventory.countItem(boat) == 1 && inventory.countItem(engine) == 1
+                            && inventory.countItem(cache) == 2,
+                    "The next bounty completion adds a Rare cache without repeating either blueprint");
+        } finally {
+            h.getLevel().getServer().getPlayerList().remove(player);
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "empty", batch = "engineering_edolas")
     public static void theSameFittedVehicleCanRefuelInEdolas(GameTestHelper h) {
         var player = MagicTrainingTests.survivalPlayer(h);
@@ -201,6 +239,14 @@ public class EngineeringTests {
             h.assertFalse(vehicle.fireCannon(p), "The cannon has a server cooldown");
             h.assertTrue(zombie.getHealth() == health && h.getLevel().getBlockState(h.absolutePos(wall)).is(Blocks.STONE),
                     "The shot cannot hit a mob behind the wall or change terrain");
+
+            magic.setProgress(100, 0, 5);
+            magic.regen(magic.maxMana());
+            vehicle.setEngine(LacrimaEngineItem.overclock(VehicleTests.engine(EngineTier.SKY)));
+            h.assertTrue(vehicle.manaDrive() && vehicle.overclocked() && vehicle.boosting(),
+                    "The Mana drive runs with boost and overclock active");
+            h.assertTrue(Math.abs(vehicle.topSpeed() - 0.9) < 1e-6,
+                    "A maxed mage's boosted overclocked Mana drive caps at 0.9 blocks per tick");
         } finally {
             p.stopRiding();
             vehicle.discard();

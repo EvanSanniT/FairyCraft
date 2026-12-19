@@ -17,14 +17,16 @@ Use an engine blueprint at the bench with amethyst and iron blocks in Earth
 Land, or build the same engine with Refined Lacrima Cores and iron in Edolas.
 
 The first guild board job awards the Magic Bike and Spark Engine blueprints.
-Weekly bounties award the River Boat and Flame Engine blueprints. The Fairy
+The first weekly bounty completion awards the River Boat and Flame Engine
+blueprints. Later weekly completions still award a Rare armour cache. The Fairy
 Hunter awards the Magic Four-Wheel blueprint. The Eisenwald story can award the Magic Mobile blueprint through the quest
 reward hook when that quest lands.
 
 Use the movement keys to drive and use the dismount key to get out. An SE-Plug
 uses the driver's Mana outside Edolas. In Edolas, right-click with Lacrima Shards
 to fuel the vehicle. Higher-level and higher-prestige drivers go faster and use
-less Mana per block. Sneak and use an empty hand to remove an engine, then
+less Mana per block. Mana-powered speed is capped at 0.9 blocks per tick, including
+boost and overclock. Sneak and use an empty hand to remove an engine, then
 right-click with the new engine to install it. Use crafted armour plating,
 a mounted lacrima cannon or boost on an assembled vehicle to fit the upgrade.
 The dashboard shows the cannon and boost keybinds. Dragon Slayers still get

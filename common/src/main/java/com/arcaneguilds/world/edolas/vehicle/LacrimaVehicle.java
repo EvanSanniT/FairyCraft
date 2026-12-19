@@ -54,6 +54,7 @@ public class LacrimaVehicle extends Entity {
     private static final EntityDataAccessor<Boolean> BOOSTING = SynchedEntityData.defineId(LacrimaVehicle.class, EntityDataSerializers.BOOLEAN);
     private static final int BOOST_TICKS = 35, BOOST_COOLDOWN = 100, CANNON_COOLDOWN = 30;
     private static final float BOOST_MANA = 4, CANNON_MANA = 10;
+    private static final double MANA_SPEED_CAP = 0.9;
 
     public final VehicleFrame frame;
 
@@ -154,7 +155,8 @@ public class LacrimaVehicle extends Entity {
         EngineTier tier = engineTier();
         if (tier == null) return 0;
         double boost = boosting() ? 1.3 : 1;
-        return FuelMath.topSpeed(tier, overclocked()) * (manaDrive() ? manaPower() : 1) * boost;
+        double engineSpeed = FuelMath.topSpeed(tier, overclocked()) * boost;
+        return manaDrive() ? Math.min(MANA_SPEED_CAP, engineSpeed * manaPower()) : engineSpeed;
     }
 
     public boolean boosting() {
