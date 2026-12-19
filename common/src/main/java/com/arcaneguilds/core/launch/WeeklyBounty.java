@@ -79,10 +79,11 @@ public final class WeeklyBounty {
     }
 
     public static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("bounty").executes(c -> {
+        dispatcher.register(com.arcaneguilds.bounty.Bounties.add(Commands.literal("bounty").executes(c -> {
             ServerPlayer p = c.getSource().getPlayerOrException();
             p.sendSystemMessage(line(p));
+            p.sendSystemMessage(com.arcaneguilds.bounty.Bounties.boardLine(p));   // player bounties share /bounty
             return 1;
-        }));
+        })));
     }
 }
