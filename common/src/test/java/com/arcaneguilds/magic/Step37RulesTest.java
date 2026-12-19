@@ -24,33 +24,36 @@ class Step37RulesTest {
     }
 
     @Test
-    void rankAndSchoolLocksMatchTheSlayerRules() {
+    void prestigeAndSchoolLocksMatchTheSlayerRules() {
         var defs = MagicKits.bundled().powerUps();
         var force = defs.get("arcaneguilds:dragon_force");
-        assertNotNull(PowerUps.lockReason(force, School.FIRE_DRAGON_SLAYER.id, 1, 84));
-        assertNull(PowerUps.lockReason(force, School.FIRE_DRAGON_SLAYER.id, 1, 85));
-        assertNull(PowerUps.lockReason(force, School.IRON_DRAGON_SLAYER.id, 3, 70));
-        assertNotNull(PowerUps.lockReason(force, School.IRON_DRAGON_SLAYER.id, 3, 69));
-        assertNotNull(PowerUps.lockReason(force, School.FIRE.id, 3, 100));
+        // Evan, Dec 19 2026: every Slayer power-up opens at Prestige III, whatever the level, rank or generation.
+        assertNotNull(PowerUps.lockReason(force, School.FIRE_DRAGON_SLAYER.id, 1, 100, 2));
+        assertNull(PowerUps.lockReason(force, School.FIRE_DRAGON_SLAYER.id, 1, 1, 3));
+        assertNotNull(PowerUps.lockReason(force, School.IRON_DRAGON_SLAYER.id, 3, 100, 2));
+        assertNull(PowerUps.lockReason(force, School.IRON_DRAGON_SLAYER.id, 3, 20, 5));
+        assertNotNull(PowerUps.lockReason(force, School.FIRE.id, 3, 100, 5));
 
-        assertNull(PowerUps.lockReason(defs.get("arcaneguilds:white_drive"), School.WHITE_DRAGON_SLAYER.id, 2, 60));
-        assertNotNull(PowerUps.lockReason(defs.get("arcaneguilds:white_drive"), School.WHITE_DRAGON_SLAYER.id, 2, 59));
-        assertNull(PowerUps.lockReason(defs.get("arcaneguilds:shadow_drive"), School.SHADOW_DRAGON_SLAYER.id, 2, 60));
-        assertNotNull(PowerUps.lockReason(defs.get("arcaneguilds:shadow_drive"), School.WHITE_DRAGON_SLAYER.id, 2, 100));
+        assertNull(PowerUps.lockReason(defs.get("arcaneguilds:white_drive"), School.WHITE_DRAGON_SLAYER.id, 2, 60, 3));
+        assertNotNull(PowerUps.lockReason(defs.get("arcaneguilds:white_drive"), School.WHITE_DRAGON_SLAYER.id, 2, 100, 2));
+        assertNull(PowerUps.lockReason(defs.get("arcaneguilds:shadow_drive"), School.SHADOW_DRAGON_SLAYER.id, 2, 60, 3));
+        assertNotNull(PowerUps.lockReason(defs.get("arcaneguilds:shadow_drive"), School.WHITE_DRAGON_SLAYER.id, 2, 100, 5));
 
         var demon = defs.get("arcaneguilds:demonization");
-        assertNull(PowerUps.lockReason(demon, School.ICE_DEVIL_SLAYER.id, 0, 85));
-        assertNotNull(PowerUps.lockReason(demon, School.DEMON.id, 0, 100));
-        assertNotNull(PowerUps.lockReason(demon, School.ICE_DEVIL_SLAYER.id, 0, 84));
+        assertNull(PowerUps.lockReason(demon, School.ICE_DEVIL_SLAYER.id, 0, 85, 3));
+        assertNotNull(PowerUps.lockReason(demon, School.DEMON.id, 0, 100, 5));
+        assertNotNull(PowerUps.lockReason(demon, School.ICE_DEVIL_SLAYER.id, 0, 100, 2));
         var wrath = defs.get("arcaneguilds:god_slayer_state");
         assertEquals("God's Wrath", wrath.title());
         for (School god : Set.of(School.SKY_GOD_SLAYER, School.LIGHTNING_GOD_SLAYER, School.FIRE_GOD_SLAYER)) {
-            assertNull(PowerUps.lockReason(wrath, god.id, 0, 85));
-            assertNotNull(PowerUps.lockReason(wrath, god.id, 0, 84));
+            assertNull(PowerUps.lockReason(wrath, god.id, 0, 85, 3));
+            assertNotNull(PowerUps.lockReason(wrath, god.id, 0, 100, 2));
         }
-        assertNotNull(PowerUps.lockReason(wrath, School.FIRE_DRAGON_SLAYER.id, 0, 100));
+        assertNotNull(PowerUps.lockReason(wrath, School.FIRE_DRAGON_SLAYER.id, 0, 100, 5));
         assertNotNull(PowerUps.lockReason(defs.get("arcaneguilds:fire_dragon_king_mode"),
-                School.FIRE_DRAGON_SLAYER.id, 3, 100));
+                School.FIRE_DRAGON_SLAYER.id, 3, 100, 5));
+        for (var e : defs.entrySet())
+            if (e.getValue().locked().isEmpty()) assertEquals(3, e.getValue().unlock().prestige(), e.getKey());
     }
 
     @Test

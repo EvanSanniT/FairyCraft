@@ -9,12 +9,14 @@ import java.util.List;
 /** A sustained, separately equipped transformation. This codec is shared by data packs and kit sync. */
 public record PowerUpDef(String title, String family, List<String> magics, Unlock unlock, String locked,
                          float drainPerSec, int startCost, Mods mods, Look fx, List<String> spells) {
-    public record Unlock(String rank, String rankGen3, int level, List<String> eatMagic) {
+    /** {@code prestige} above 0 is the whole gate: from that prestige on, level and rank no longer matter. */
+    public record Unlock(String rank, String rankGen3, int level, List<String> eatMagic, int prestige) {
         static final Codec<Unlock> CODEC = RecordCodecBuilder.create(b -> b.group(
                 Codec.STRING.fieldOf("rank").forGetter(Unlock::rank),
                 Codec.STRING.optionalFieldOf("rank_gen3", "").forGetter(Unlock::rankGen3),
                 Codec.intRange(0, 100).optionalFieldOf("level", 0).forGetter(Unlock::level),
-                Codec.STRING.listOf().optionalFieldOf("eat_magic", List.of()).forGetter(Unlock::eatMagic)
+                Codec.STRING.listOf().optionalFieldOf("eat_magic", List.of()).forGetter(Unlock::eatMagic),
+                Codec.intRange(0, 5).optionalFieldOf("prestige", 0).forGetter(Unlock::prestige)
         ).apply(b, Unlock::new));
 
         public Unlock {

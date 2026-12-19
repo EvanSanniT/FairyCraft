@@ -112,6 +112,7 @@ public final class Progression {
         if (attacker == null || target == null || !attacker.isAlive()) return;
         MagicData d = PlayerStore.INSTANCE.magic(attacker);
         if (!d.hasChosen()) return;
+        com.arcaneguilds.quest.Quests.onSpellHit(attacker);
         ProgressionConfig cfg = config();
         long now = attacker.server.overworld().getGameTime();
         if (PracticeArena.isDummy(target)) {

@@ -68,6 +68,10 @@ public final class ClientPayloads {
             receiveRankSync(t);
             return;
         }
+        if (phase.equals("quest_book")) {
+            QuestBook.receive(t);
+            return;
+        }
         if (phase.equals("mana_charge")) {
             var mc = Minecraft.getInstance();
             ManaChargeFx.receive(t.getInt("owner"), t.getBoolean("on"), mc.level == null ? 0 : mc.level.getGameTime());

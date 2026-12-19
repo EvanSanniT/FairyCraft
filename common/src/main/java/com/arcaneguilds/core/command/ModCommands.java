@@ -545,6 +545,9 @@ public final class ModCommands {
          return fail(c, "message.arcaneguilds.guild.not_in");
       } else if (data.of(target.getUUID()) != null) {
          return fail(c, "message.arcaneguilds.guild.target_in_guild");
+      } else if (com.arcaneguilds.land.GuildClaims.memberCapRefusal(g) != null) {
+         c.getSource().sendFailure(Component.literal(com.arcaneguilds.land.GuildClaims.memberCapRefusal(g)));
+         return 0;
       } else {
          g.invites.add(target.getUUID());
          MutableComponent join = Component.translatable("message.arcaneguilds.guild.click_join")
@@ -570,6 +573,9 @@ public final class ModCommands {
          return fail(c, "message.arcaneguilds.guild.already_in");
       } else if (!g.invites.contains(p.getUUID())) {
          return fail(c, "message.arcaneguilds.guild.not_invited");
+      } else if (com.arcaneguilds.land.GuildClaims.memberCapRefusal(g) != null) {
+         c.getSource().sendFailure(Component.literal(com.arcaneguilds.land.GuildClaims.memberCapRefusal(g)));
+         return 0;
       } else {
          data.addMember(g, p.getUUID());
          refresh(p);
@@ -587,6 +593,7 @@ public final class ModCommands {
       } else {
          tellGuild(p.server, g, Component.translatable("message.arcaneguilds.guild.left", p.getDisplayName(), tag(g)).withStyle(ChatFormatting.YELLOW));
          data.removeMember(g, p.getUUID());
+         if (data.byName(g.name) != g) com.arcaneguilds.land.GuildClaims.guildGone(p.server, g.name.toLowerCase(java.util.Locale.ROOT));
          refresh(p);
          return 1;
       }
@@ -604,6 +611,7 @@ public final class ModCommands {
       } else if (target != p && data.of(target.getUUID()) == g) {
          tellGuild(p.server, g, Component.translatable("message.arcaneguilds.guild.kicked", target.getDisplayName(), tag(g)).withStyle(ChatFormatting.RED));
          data.removeMember(g, target.getUUID());
+         if (data.byName(g.name) != g) com.arcaneguilds.land.GuildClaims.guildGone(p.server, g.name.toLowerCase(java.util.Locale.ROOT));
          refresh(target);
          return 1;
       } else {
@@ -623,6 +631,7 @@ public final class ModCommands {
          broadcast(p.server, Component.translatable("message.arcaneguilds.guild.disbanded", tag(g)).withStyle(ChatFormatting.GRAY));
          Collection<UUID> members = List.copyOf(g.members);
          data.disband(g);
+         com.arcaneguilds.land.GuildClaims.guildGone(p.server, g.name.toLowerCase(java.util.Locale.ROOT));
 
          for (UUID m : members) {
             ServerPlayer mp = p.server.getPlayerList().getPlayer(m);

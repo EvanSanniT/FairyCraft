@@ -207,6 +207,13 @@ public final class ModRegistry {
                             net.minecraft.world.entity.MobCategory.MISC)
                     .sized(1.2f, 3.2f).noSave().fireImmune().clientTrackingRange(10).build("gate_demon"));
 
+    /** Step 4.3: quest givers. Saved with the world where staff put them ({@code /fc quest npc <id>}). */
+    public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.quest.QuestNpc>>
+            QUEST_NPC = ENTITIES.register("quest_npc", () -> net.minecraft.world.entity.EntityType.Builder
+                    .<com.arcaneguilds.quest.QuestNpc>of(com.arcaneguilds.quest.QuestNpc::new,
+                            net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(0.6f, 1.95f).fireImmune().clientTrackingRange(10).build("quest_npc"));
+
     private static Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.magic.LostTeacher>> teacher(
             String id, float width, float height) {
         return ENTITIES.register(id, () -> net.minecraft.world.entity.EntityType.Builder

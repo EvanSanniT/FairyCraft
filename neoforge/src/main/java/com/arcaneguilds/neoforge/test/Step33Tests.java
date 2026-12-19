@@ -252,7 +252,8 @@ public class Step33Tests {
         attack(h, School.LIGHTNING_DRAGON_SLAYER, "lightning_dragons_jaw", false, 3, target -> {});
     }
 
-    @GameTest(template = "empty", batch = "step33")
+    // A melee strike like the dashes: its own batch, so a neighbouring test can't knock the mage off its aim.
+    @GameTest(template = "empty", batch = "step33_dash")
     public static void breakdownFist(GameTestHelper h) {
         var p = mage(h, School.LIGHTNING_DRAGON_SLAYER);
         var m = move(h, "lightning_dragons_breakdown_fist");
@@ -262,8 +263,9 @@ public class Step33Tests {
         float hp = p.getHealth(), targetHp = armored.getHealth(), outsideHp = outside.getHealth();
         p.lookAt(EntityAnchorArgument.Anchor.EYES, armored.getBoundingBox().getCenter());
         Casting.castPoolForTest(p, m);
-        h.runAfterDelay(m.windupTicks() + 3, () -> {
-            h.assertTrue(targetHp - armored.getHealth() >= m.damage(), "Breakdown Fist pierces 30 armor");
+        TestWait.until(h, m.windupTicks() + 3, 20, () -> targetHp - armored.getHealth() >= m.damage(), () -> {
+            h.assertTrue(targetHp - armored.getHealth() >= m.damage(), "Breakdown Fist pierces 30 armor: took "
+                    + (targetHp - armored.getHealth()) + " of " + m.damage() + ", mage at " + p.position() + " yaw " + p.getYRot());
             h.assertTrue(outside.getHealth() == outsideHp && p.getHealth() == hp, "Only the aimed target takes damage");
             h.assertTrue(PlayerStore.INSTANCE.magic(p).readyAt(m) > p.server.overworld().getGameTime(),
                     "Breakdown Fist applies cooldown");
