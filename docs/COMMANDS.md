@@ -59,6 +59,7 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/bounty check` | The bounty on your own head. |
 | `/bounty check <player>` | The bounty on a player. |
 | `/quests` | Your tracked quest and its next task. The whole Quest Book is in the K menu (Quests tab). |
+| `/party invite <player>`, `/party accept`, `/party leave`, `/party` | A quest party of up to 4. Members within 64 blocks share quest credit and each get the full reward. |
 | `/guide` | The starter guide: keys, ranks, guilds, the bounty, Lost Magic and the realms. |
 | `/spiritworld` | The Spirit World's status and your training time this week. |
 | `/spiritworld enter` | Opens the gate (Celestial Spirit mages with a gold key; stand still 5 s; up to 4 others in the circle come too). |

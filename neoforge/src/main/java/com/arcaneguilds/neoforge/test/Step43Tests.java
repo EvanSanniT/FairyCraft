@@ -140,4 +140,62 @@ public class Step43Tests {
         h.assertTrue(PlayerStore.INSTANCE.magic(p).jewel() >= 50, "and pays Jewel");
         h.succeed();
     }
+
+    /** Level 60, so a quest's XP never crosses a level and XP can be compared directly. */
+    static ServerPlayer veteran(GameTestHelper h) {
+        var p = mage(h);
+        var data = PlayerStore.INSTANCE.magic(p);
+        data.setProgress(60, 0, 0);
+        PlayerStore.INSTANCE.setMagic(p, data);
+        return p;
+    }
+
+    static int boots(ServerPlayer p) {
+        return p.getInventory().countItem(Items.LEATHER_BOOTS);
+    }
+
+    /** Evan, Dec 19 2026: a party of up to 4 shares quests; each member gets the same full reward. */
+    @GameTest(template = "empty", batch = "quests")
+    public static void aPartyFinishesTogetherAndEachGetsTheFullReward(GameTestHelper h) {
+        var a = veteran(h);
+        var b = veteran(h);
+        try {
+            h.assertTrue(com.arcaneguilds.quest.Party.join(a, b), "Two mages make a party");
+            var q = quest("hakobe/pack_for_snow");
+            Quests.start(a, q);
+            Quests.start(b, q);
+            long xa = PlayerStore.INSTANCE.magic(a).xp(), xb = PlayerStore.INSTANCE.magic(b).xp();
+            int la = PlayerStore.INSTANCE.magic(a).level(), lb = PlayerStore.INSTANCE.magic(b).level();
+            h.assertTrue(Quests.forceComplete(a, q), "One member finishes the quest");
+            h.assertTrue(Quests.done(b, q.id()), "The member beside them finishes it too");
+            h.assertTrue(boots(a) == 1 && boots(b) == 1, "Each gets the item reward (" + boots(a) + ", " + boots(b) + ")");
+            h.assertTrue(la == PlayerStore.INSTANCE.magic(a).level() && lb == PlayerStore.INSTANCE.magic(b).level()
+                    && PlayerStore.INSTANCE.magic(a).xp() - xa == PlayerStore.INSTANCE.magic(b).xp() - xb
+                    && PlayerStore.INSTANCE.magic(a).xp() > xa, "Each gets the same XP, not a split");
+        } finally {
+            com.arcaneguilds.quest.Party.leave(a);
+        }
+        h.succeed();
+    }
+
+    /** Evan, Dec 19 2026: a redone quest pays much less XP each time, and its items only the first time. */
+    @GameTest(template = "empty", batch = "quests")
+    public static void aRedoneQuestPaysLessXpAndNoItems(GameTestHelper h) {
+        var p = veteran(h);
+        var q = quest("hakobe/pack_for_snow");
+        long[] gains = new long[3];
+        for (int run = 0; run < 3; run++) {
+            Quests.start(p, q);
+            long before = PlayerStore.INSTANCE.magic(p).xp();
+            int level = PlayerStore.INSTANCE.magic(p).level();
+            h.assertTrue(Quests.forceComplete(p, q), "Clear " + (run + 1));
+            h.assertTrue(PlayerStore.INSTANCE.magic(p).level() == level, "Stays on one level for the test");
+            gains[run] = PlayerStore.INSTANCE.magic(p).xp() - before;
+        }
+        h.assertTrue(boots(p) == 1, "The boots come only with the first clear (" + boots(p) + ")");
+        h.assertTrue(gains[0] > 0 && Math.abs(gains[1] - gains[0] * QuestRating.repeatShare(1)) <= 1
+                && Math.abs(gains[2] - gains[0] * QuestRating.repeatShare(2)) <= 1,
+                "XP halves each clear: " + java.util.Arrays.toString(gains));
+        h.succeed();
+    }
 }

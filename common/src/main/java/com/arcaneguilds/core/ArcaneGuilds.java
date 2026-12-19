@@ -63,6 +63,7 @@ public final class ArcaneGuilds {
                     com.arcaneguilds.core.launch.WeeklyBounty.commands(dispatcher);
                     com.arcaneguilds.core.launch.Welcome.commands(dispatcher);
                     com.arcaneguilds.quest.QuestCommands.register(dispatcher);
+                    com.arcaneguilds.quest.Party.register(dispatcher);
                 });
         PlayerEvent.PLAYER_JOIN.register(CommonEvents::login);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.network.Handshake::join);
@@ -87,6 +88,7 @@ public final class ArcaneGuilds {
         LifecycleEvent.SERVER_STARTING.register(com.arcaneguilds.core.config.ServerSettings::load);
         LifecycleEvent.SERVER_STOPPED.register(server -> {
             com.arcaneguilds.core.config.ServerSettings.reset();
+            com.arcaneguilds.quest.Party.clear();
             com.arcaneguilds.world.spirit.SpiritBuilds.reset();
             com.arcaneguilds.world.tartaros.TartarosBuilds.BUILDS.reset();
             com.arcaneguilds.world.tartaros.Tartaros.reset();

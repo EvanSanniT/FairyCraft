@@ -299,7 +299,40 @@ public final class Quests {
         return complete(p, q, true);
     }
 
+    /** Earlier clears of {@code quest}: saves from before the count was kept count a finished quest as one. */
+    static int runs(CompoundTag log, String quest) {
+        return Math.max(log.getCompound("runs").getInt(quest), everDone(log, quest) ? 1 : 0);
+    }
+
     static boolean complete(ServerPlayer p, Quest q, boolean force) {
+        if (!complete(p, q, force, false)) return false;
+        for (var m : Party.nearby(p)) {
+            if (m == p) continue;
+            if (active(m, q.id())) complete(m, q, true, true);
+            else if (everDone(log(m), q.id())) helped(m, q, p);
+        }
+        return true;
+    }
+
+    /** A party member who already finished {@code q} helped a friend through it: a repeat clear, XP only. */
+    static void helped(ServerPlayer m, Quest q, ServerPlayer friend) {
+        var catalog = QuestCatalog.active();
+        var log = log(m);
+        int runs = runs(log, q.id());
+        var counts = log.getCompound("runs");
+        counts.putInt(q.id(), runs + 1);
+        log.put("runs", counts);
+        store(m, log);
+        long xp = Math.round(QuestRating.xp(catalog, q) * QuestRating.repeatShare(runs));
+        int gained = Progression.addXp(m, xp);
+        m.sendSystemMessage(Component.literal("Helped " + friend.getScoreboardName() + " finish " + q.title())
+                .withStyle(ChatFormatting.GOLD)
+                .append(Component.literal(gained > 0 ? " +" + gained + " XP (repeat)" : "").withStyle(ChatFormatting.GRAY)));
+        ModNetwork.sync(m);
+    }
+
+    /** {@code shared}: a party member finished it nearby, so this one finishes too, with nothing to hand in. */
+    static boolean complete(ServerPlayer p, Quest q, boolean force, boolean shared) {
         var catalog = QuestCatalog.active();
         var log = log(p);
         var active = log.getCompound("active");
@@ -318,6 +351,11 @@ public final class Quests {
             }
         }
         if (!force) for (Task t : q.tasks()) if (t.type() == TaskType.COLLECT) take(p, t.target(), t.need());
+        int runs = runs(log, q.id());
+        boolean first = runs == 0;
+        var counts = log.getCompound("runs");
+        counts.putInt(q.id(), runs + 1);
+        log.put("runs", counts);
         active.remove(q.id());
         log.put("active", active);
         var c = catalog.chapter(q.chapter());
@@ -335,10 +373,12 @@ public final class Quests {
         }
         store(p, log);
         var turnIn = catalog.npcs().get(q.turnIn());
-        if (turnIn != null) say(p, turnIn, q.doneText());
-        long xp = Math.round(QuestRating.xp(catalog, q) * (kind.repeats() ? QuestRating.falloff(rating(p), q.rating()) : 1));
+        if (turnIn != null && !shared) say(p, turnIn, q.doneText());
+        long xp = Math.round(QuestRating.xp(catalog, q) * QuestRating.repeatShare(runs)
+                * (kind.repeats() ? QuestRating.falloff(rating(p), q.rating()) : 1));
         int gained = Progression.addXp(p, xp);
         var r = q.reward();
+        if (first) {
         if (r.jewel() > 0) {
             var magic = PlayerStore.INSTANCE.magic(p);
             magic.earnJewel(r.jewel());
@@ -350,11 +390,15 @@ public final class Quests {
             give(p, new ItemStack(item, Math.max(1, it.count())));
         }
         for (String s : r.scrolls()) scroll(p, s);
+        }
         var line = Component.literal("Quest complete: ").withStyle(ChatFormatting.GOLD)
                 .append(Component.literal(q.title()).withStyle(ChatFormatting.YELLOW));
         var paid = new StringBuilder();
         if (gained > 0) paid.append(" +").append(gained).append(" XP");
-        if (r.jewel() > 0) paid.append(" +").append(r.jewel()).append(" Jewel");
+        if (first && r.jewel() > 0) paid.append(" +").append(r.jewel()).append(" Jewel");
+        if (!first) paid.append(" (repeat ").append(runs + 1).append(": ")
+                .append(Math.round(QuestRating.repeatShare(runs) * 100)).append("% XP, rewards only come once)");
+        if (shared) paid.append(" · with your party");
         if (!r.title().isBlank()) paid.append(" · title: ").append(r.title());
         if (!paid.isEmpty()) line.append(Component.literal(paid.toString()).withStyle(ChatFormatting.GRAY));
         p.sendSystemMessage(line);
@@ -409,17 +453,18 @@ public final class Quests {
         if (tag.contains(FOE_QUEST) && victim.getServer() != null) {
             var owner = victim.getServer().getPlayerList().getPlayer(tag.getUUID(FOE_OWNER));
             var q = catalog.quest(tag.getString(FOE_QUEST));
-            if (owner != null && q != null) {
-                int at = current(q, progress(owner, q.id()));
-                if (at >= 0 && q.tasks().get(at).type() == TaskType.DEFEAT) advance(owner, q, at, 1);
+            if (owner != null && q != null) for (var m : Party.nearby(owner)) {
+                if (!active(m, q.id())) continue;
+                int at = current(q, progress(m, q.id()));
+                if (at >= 0 && q.tasks().get(at).type() == TaskType.DEFEAT) advance(m, q, at, 1);
             }
             return;
         }
         if (!(source.getEntity() instanceof ServerPlayer killer)) return;
         String type = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString();
-        forCurrent(killer, TaskType.KILL, (q, at, t) -> {
+        for (var m : Party.nearby(killer)) forCurrent(m, TaskType.KILL, (q, at, t) -> {
             boolean any = "any".equals(t.target()) && victim instanceof Enemy;
-            if (any || t.target().equals(type)) advance(killer, q, at, 1);
+            if (any || t.target().equals(type)) advance(m, q, at, 1);
         });
     }
 
@@ -695,7 +740,7 @@ public final class Quests {
             store(p, new CompoundTag());
         } else {
             var log = log(p);
-            for (String part : List.of("active", "done")) {
+            for (String part : List.of("active", "done", "runs")) {
                 var c = log.getCompound(part);
                 c.remove(quest);
                 log.put(part, c);

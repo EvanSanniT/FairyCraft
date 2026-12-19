@@ -85,6 +85,14 @@ public final class QuestRating {
         return Math.round(between(q.rating(), Math.min(MAX, q.rating() + 1)) * OTHER_LEVELS_PER_SIZE * Math.max(1, q.size()));
     }
 
+    /** Each clear after the first pays half the XP of the one before, down to this floor; items only come once. */
+    public static final double REPEAT_FLOOR = 0.1;
+
+    /** XP multiplier for the clear after {@code runs} earlier clears of the same quest (Evan, Dec 19 2026). */
+    public static double repeatShare(int runs) {
+        return runs <= 0 ? 1 : Math.max(REPEAT_FLOOR, Math.pow(0.5, runs));
+    }
+
     /** XP multiplier for a repeatable quest done at {@code player} rating (story quests are done once). */
     public static double falloff(int player, int quest) {
         int over = player - quest;
