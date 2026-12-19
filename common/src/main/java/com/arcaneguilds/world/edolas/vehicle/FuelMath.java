@@ -31,7 +31,7 @@ public final class FuelMath {
     }
 
     public static float manaCost(EngineTier tier, double distance, float strength, boolean boost) {
-        if (distance <= 0 || distance > MAX_TICK_DISTANCE) return 0;
+        if (!(distance > 0 && distance <= MAX_TICK_DISTANCE)) return 0;
         return (float) (distance * (0.55 + tier.level * 0.18) * (1 - strength * 0.25) * (boost ? 1.6 : 1));
     }
 

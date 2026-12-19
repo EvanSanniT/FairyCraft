@@ -8,6 +8,28 @@ FairyCraft is a Fairy Tail inspired Minecraft modpack and server. Current releas
 </p>
 <p align="center"><sub>Left: the mage HUD in game (earlier build). Right: concept mockup of the planned magic style, not a screenshot.</sub></p>
 
+## Engineering Bench
+
+Craft an Engineering Bench to unlock the recipes for vehicle parts. Use a vehicle
+blueprint on the bench with a chassis, wheels or a hull, seats, a compatible
+engine and an SE-Plug in your inventory. The blueprint stays in your hand.
+Use an engine blueprint at the bench with amethyst and iron blocks in Earth
+Land, or build the same engine with Refined Lacrima Cores and iron in Edolas.
+
+The first guild board job awards the Magic Bike and Spark Engine blueprints.
+Weekly bounties award the River Boat and Flame Engine blueprints. The Fairy
+Hunter awards the Magic Four-Wheel blueprint. The Magic Mobile blueprint is
+available to the Eisenwald story through the quest reward hook.
+
+Use the movement keys to drive and use the dismount key to get out. An SE-Plug
+uses the driver's Mana outside Edolas. In Edolas, right-click with Lacrima Shards
+to fuel the vehicle. Higher-level and higher-prestige drivers go faster and use
+less Mana per block. Sneak and use an empty hand to remove an engine, then
+right-click with the new engine to install it. Use crafted armour plating,
+a mounted lacrima cannon or boost on an assembled vehicle to fit the upgrade.
+The dashboard shows the cannon and boost keybinds. Dragon Slayers still get
+motion sickness. The guild Airship is reserved for the later guild build.
+
 ## Play
 
 **Downloads are in the [`releases/`](releases/) folder.** Open the newest version folder (now [0.9.1](releases/0.9.1/)) and grab `FairyCraft-0.9.1-NeoForge-CurseForge.zip`. Import it in the CurseForge desktop app under **Minecraft → Create Custom Profile → Import**, then click **Play**. Everyone joining the server needs the same version; the server ZIP is in the same folder. [Which file do I want?](releases/README.md) · [Hosting a server](server/README.md)
