@@ -18,6 +18,8 @@ public final class LandHooks {
     private LandHooks() {}
 
     public static void init() {
+        Land.PROTECTED_CHUNKS.add(com.arcaneguilds.world.bank.SkyBank::touchesChunk);
+
         // a duellist's death is called off before any other death handler sees it
         EntityEvent.LIVING_DEATH.register((entity, source) ->
                 Duels.intercept(entity, source) ? EventResult.interruptFalse() : EventResult.pass());
