@@ -39,6 +39,7 @@ public final class ArcaneGuilds {
         com.arcaneguilds.magic.MagicKits.init();
         com.arcaneguilds.magic.MoveGrowth.init();
         com.arcaneguilds.magic.LostHooks.init();
+        com.arcaneguilds.magic.ArmourFinds.init();
         com.arcaneguilds.world.edolas.wanted.WantedRegistry.attributes();
         com.arcaneguilds.world.edolas.mobs.MobsRegistry.attributes();
         com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.attributes();

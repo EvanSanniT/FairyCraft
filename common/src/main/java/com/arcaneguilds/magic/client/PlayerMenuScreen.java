@@ -1365,6 +1365,10 @@ public final class PlayerMenuScreen extends Screen {
             Component title = id.isEmpty() ? gear("empty") : Armour.title(id);
             Component action = active ? gear("equipped") : !eligible ? gear("rating", offer.getInt("rating"))
                     : owned ? gear("equip") : town ? gear("buy", price) : gear("town");
+            // Step 4.7 (Evan, Dec 19): found and quest gear shows its rarity.
+            String rarityName = offer.getString("rarity");
+            var rarity = rarityName.isEmpty() ? null : com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.parse(rarityName);
+            if (rarity != null) title = title.copy().withColor(rarity.color);
             int actionWidth = Math.min(room / 2, font.width(action) + 10);
             boolean hover = inside(mx, my, left, cy, room, 14);
             g.fill(left, cy, left + room, cy + 14, active ? STRIP : hover ? 0xffffebbc : ROW);
@@ -1372,7 +1376,8 @@ public final class PlayerMenuScreen extends Screen {
             drawArmourText(g, title, left + 4, cy + 3, room - actionWidth - 7, INK);
             drawArmourText(g, action, left + room - actionWidth + 4, cy + 3, actionWidth - 7, MUTED);
             if (hover) tip = title.copy().append("\n").append(gear("piece", offer.getInt("defense"),
-                    PersonalBests.format(offer.getDouble("toughness")))).append("\n").append(action);
+                    PersonalBests.format(offer.getDouble("toughness")))).append("\n")
+                    .append(rarity == null ? action : gear("found_gear", rarity.label).copy().append(" · ").append(action));
             if (enabled) {
                 String payload = armourSlot.id() + "," + id;
                 clicks.add(new Click(left, cy, room, 14, () -> ClientPayloads.intent(

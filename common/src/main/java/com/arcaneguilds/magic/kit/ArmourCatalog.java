@@ -45,7 +45,17 @@ public record ArmourCatalog(Map<String, TownSet> town, Map<String, RequipSet> re
     }
 
     public record Piece(int defense, double toughness) {}
-    public record TownSet(String id, int rating, int defense, int toughness, int price) {
+    /**
+     * A wearable set for the hidden slots. {@code shop} sets are sold piece by piece in town once the rating is met;
+     * the rest (step 4.7, Evan Dec 19: armour must not come only from the story) are found in the world or given by
+     * quests, and carry a {@code rarity}.
+     */
+    public record TownSet(String id, int rating, int defense, int toughness, int price, boolean shop,
+                          ArsenalEntry.Rarity rarity) {
+        public TownSet(String id, int rating, int defense, int toughness, int price) {
+            this(id, rating, defense, toughness, price, true, null);
+        }
+
         public Piece piece(Slot slot) { return slot.piece(defense, toughness); }
     }
     public record RequipSet(String id, Bonus bonus, int defense, int toughness) {
@@ -61,6 +71,12 @@ public record ArmourCatalog(Map<String, TownSet> town, Map<String, RequipSet> re
     }
 
     public static ArmourCatalog bundled() { return Bundled.DATA; }
+
+    /** The found and quest-given sets of {@code rarity}, lowest rating first. */
+    public java.util.List<TownSet> world(ArsenalEntry.Rarity rarity) {
+        return town.values().stream().filter(s -> !s.shop() && s.rarity() == rarity)
+                .sorted(java.util.Comparator.comparingInt(TownSet::rating)).toList();
+    }
 
     private static class Bundled {
         static final ArmourCatalog DATA = read();
@@ -97,6 +113,16 @@ public record ArmourCatalog(Map<String, TownSet> town, Map<String, RequipSet> re
             if (town.putIfAbsent(id, new TownSet(id, number(row, "rating", 600), number(row, "defense", 160),
                     number(row, "toughness", 20), number(row, "price", 10000))) != null)
                 throw new IllegalArgumentException("Duplicate town armour " + id);
+        }
+        // Step 4.7 (Evan, Dec 19): gear found in the world and given by quests, by rarity, over every rating band.
+        var world = root.getAsJsonArray("world_sets");
+        if (world != null) for (var value : world) {
+            var row = value.getAsJsonObject();
+            String id = location(row);
+            var rarity = ArsenalEntry.Rarity.parse(row.get("rarity").getAsString());
+            if (town.putIfAbsent(id, new TownSet(id, number(row, "rating", 600), number(row, "defense", 160),
+                    number(row, "toughness", 20), 0, false, rarity)) != null)
+                throw new IllegalArgumentException("Duplicate world armour " + id);
         }
         var rarities = new EnumMap<ArsenalEntry.Rarity, Piece>(ArsenalEntry.Rarity.class);
         for (var rarity : ArsenalEntry.Rarity.values()) {

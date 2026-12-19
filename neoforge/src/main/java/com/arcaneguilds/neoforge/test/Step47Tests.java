@@ -140,4 +140,51 @@ public class Step47Tests {
             h.assertTrue(data.collection().weaponHits().getOrDefault(id, 0) == 1, "One landed throw counts towards weapon mastery");
         });
     }
+
+    /**
+     * Step 4.7 fix round (Claude's review): the best town gear must not make the Underworld King's Memento Mori soft.
+     * Tartaros is built for a party of 4 (Evan, Dec 18), so a Prestige V level 100 mage in Tartaros Gear still loses
+     * at least a third of their health to one Memento Mori outside a haven.
+     */
+    @GameTest(template = "empty", batch = "hidden_armour")
+    public static void tartarosGearDoesNotSoftenMementoMori(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var data = Casting.state(p);
+        h.assertTrue(data.bind(School.FIRE, 0), "Bind a school");
+        data.setProgress(100, 0, 5);
+        com.arcaneguilds.magic.progress.Stats.recompute(p);
+        Power.syncAttributes(p);
+        var demon = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 3));
+        var source = com.arcaneguilds.world.tartaros.GateBosses.curse(p.serverLevel(), demon);
+        float max = p.getMaxHealth();
+        float raw = com.arcaneguilds.world.tartaros.GateBossRules.damage(
+                com.arcaneguilds.world.tartaros.GateBossRules.MEMENTO_MORI, max);
+        float bare = Power.scaleIncoming(p, source, raw, false).amount();
+        String gear = "arcaneguilds:tartaros_gear";
+        h.assertTrue(Armour.grantSet(p, gear), "The King's reward set is granted");
+        for (Slot slot : Slot.values()) h.assertTrue(Armour.equip(p, slot, gear), "Equip Tartaros Gear " + slot.id());
+        float geared = Power.scaleIncoming(p, source, raw, false).amount();
+        String numbers = String.format(java.util.Locale.ROOT, "max %.1f, raw %.1f, bare %.1f, Tartaros Gear %.1f",
+                max, raw, bare, geared);
+        System.out.println("[step47] Memento Mori at Prestige V Lv100: " + numbers);
+        h.assertTrue(geared < bare, "Gear still helps: " + numbers);
+        h.assertTrue(geared >= max / 3f, "Tartaros Gear leaves Memento Mori deadly (needs a party of 4): " + numbers);
+        h.succeed();
+    }
+
+    /** Step 4.7 fix round (Evan, Dec 19): a found cache adds a piece of its rarity that fits the opener's rating. */
+    @GameTest(template = "empty", batch = "hidden_armour")
+    public static void armourCacheAddsAFoundPiece(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var data = Casting.state(p);
+        h.assertTrue(data.bind(School.FIRE, 0), "Bind a school");
+        data.setProgress(80, 0, 0);
+        var rarity = com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.RARE;
+        String id = Armour.grantFind(p, rarity, p.getRandom());
+        h.assertTrue("arcaneguilds:blue_pegasus_suit".equals(id), "Rating 80 finds the Blue Pegasus Suit, got " + id);
+        var set = MagicKits.armour().town().get(id);
+        h.assertTrue(set != null && !set.shop() && set.rarity() == rarity, "It is found gear of the cache's rarity");
+        h.assertFalse(Armour.buy(p, Slot.HEAD, id), "Found gear is never sold in town");
+        h.succeed();
+    }
 }

@@ -88,7 +88,7 @@ public final class Armour {
         if (!canManage(player) || slot == null || !inTown(player)) return false;
         var set = MagicKits.armour().town().get(id);
         var saved = saved(player);
-        if (set == null || rating(player) < set.rating() || owns(saved, slot, id)) return false;
+        if (set == null || !set.shop() || rating(player) < set.rating() || owns(saved, slot, id)) return false;
         if (!PlayerStore.INSTANCE.magic(player).spendJewel(set.price() / 4)) return false;
         addPiece(saved, slot, id);
         store(player, saved);
@@ -123,6 +123,52 @@ public final class Armour {
         }
         return added;
     }
+
+    /**
+     * Step 4.7 fix round (Evan, Dec 19): one found or quest-given piece of {@code rarity}. Picks that rarity's set
+     * nearest above the player's story rating (so it grows with them; a piece past their rating waits until they
+     * reach it), in a slot they don't own yet. With every slot of every fitting set owned, it pays Jewel instead.
+     * Returns the set id, "jewel", or null when nothing could be given.
+     */
+    public static String grantFind(ServerPlayer player, com.arcaneguilds.magic.kit.ArsenalEntry.Rarity rarity,
+                                   net.minecraft.util.RandomSource random) {
+        if (player == null || rarity == null) return null;
+        var saved = saved(player);
+        var sets = MagicKits.armour().world(rarity);
+        int rating = rating(player);
+        var fits = new java.util.ArrayList<com.arcaneguilds.magic.kit.ArmourCatalog.TownSet>();
+        for (var set : sets) if (set.rating() <= rating + FIND_REACH && set.rating() >= rating - FIND_REACH * 3) fits.add(set);
+        if (fits.isEmpty() && !sets.isEmpty()) fits.add(sets.get(sets.get(0).rating() > rating ? 0 : sets.size() - 1));
+        // Highest-rated fitting set first, then the next, so a find feels like an upgrade.
+        fits.sort(java.util.Comparator.comparingInt(com.arcaneguilds.magic.kit.ArmourCatalog.TownSet::rating).reversed());
+        for (var set : fits) {
+            var open = new java.util.ArrayList<Slot>();
+            for (Slot slot : Slot.values()) if (!owns(saved, slot, set.id())) open.add(slot);
+            if (open.isEmpty()) continue;
+            Slot slot = open.get(random.nextInt(open.size()));
+            addPiece(saved, slot, set.id());
+            store(player, saved);
+            if (player.connection != null)
+                player.displayClientMessage(Component.translatable("armour.arcaneguilds.found", title(set.id()),
+                        Component.translatable("armour.arcaneguilds.slot." + slot.id()),
+                        Component.literal(rarity.label).withColor(rarity.color)), false);
+            ModNetwork.sync(player);
+            return set.id();
+        }
+        int jewel = FIND_JEWEL[rarity.ordinal()];
+        var magic = PlayerStore.INSTANCE.magic(player);
+        magic.earnJewel(jewel);
+        PlayerStore.INSTANCE.setMagic(player, magic);
+        if (player.connection != null)
+            player.displayClientMessage(Component.translatable("armour.arcaneguilds.found_all", jewel), false);
+        ModNetwork.sync(player);
+        return "jewel";
+    }
+
+    /** How far past the player's rating a find may reach. */
+    static final int FIND_REACH = 40;
+    /** Jewel paid by a cache whose gear the player already owns in full, by rarity. */
+    static final int[] FIND_JEWEL = {10, 20, 40, 80, 160};
 
     /** Shared award path for authored quest rewards and the existing boss encounters. */
     public static boolean grantReward(ServerPlayer player, String id) {
@@ -215,7 +261,11 @@ public final class Armour {
             var row = new CompoundTag();
             var list = new ListTag();
             for (var set : sets) {
+                // Found and quest gear only shows once the player has that piece.
+                if (!set.shop() && !owns(saved, slot, set.id())) continue;
                 var offer = new CompoundTag();
+                offer.putBoolean("shop", set.shop());
+                if (set.rarity() != null) offer.putString("rarity", set.rarity().name());
                 offer.putString("id", set.id());
                 offer.putInt("rating", set.rating());
                 offer.putInt("price", set.price() / 4);
