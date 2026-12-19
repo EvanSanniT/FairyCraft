@@ -157,7 +157,7 @@ public class VehicleTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "vehicle-reserves", timeoutTicks = 160)
+    @GameTest(template = "empty", batch = "vehicle-reserves", timeoutTicks = 460)
     public static void burningFuelDrainsTheReserves(GameTestHelper h) {
         var server = h.getLevel().getServer();
         var reserves = MagicReserves.get(server);
@@ -168,9 +168,10 @@ public class VehicleTests {
         cart.setFuel(8);
         var p = MagicTrainingTests.survivalPlayer(h);
         p.startRiding(cart, true);
-        int[] ticks = {0};
-        h.onEachTick(() -> { if (!cart.isRemoved()) cart.simulate(ticks[0]++ < 75 ? 1 : 0, 0, 0); });
-        h.runAfterDelay(110, () -> {
+        // Count the cart's own ticks: on a busy CI server its chunk is sometimes not entity-ticking for a while,
+        // and a cart that doesn't tick doesn't move (seen: 0.32 Shards burned in 110 test ticks).
+        h.onEachTick(() -> { if (!cart.isRemoved()) cart.simulate(cart.tickCount < 75 ? 1 : 0, 0, 0); });
+        TestWait.until(h, 110, 300, () -> cart.tickCount >= 110, () -> {
             double used = 8 - cart.fuel();
             h.assertTrue(used >= 1, "driving burned at least a Shard (" + used + ")");
             int whole = (int) Math.floor(used + 1e-9);
