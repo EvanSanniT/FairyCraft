@@ -208,7 +208,7 @@ public class GateBossTests {
             p.invulnerableTime = 0;
             int ticks = d.castNow(0);                        // grasping dead: circles under the player
             h.assertTrue(d.inMarks(p.getX(), p.getZ()), "marked under the player");
-            TestWait.until(h, ticks + 3, 30, () -> near.getHealth() < near.getMaxHealth(), () -> {
+            h.runAfterDelay(ticks + 3, () -> {
                 h.assertTrue(p.getHealth() < p.getMaxHealth(), "its Curse lands");
                 h.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.WITHER), "and the grave clings (wither)");
                 done(h, p);
@@ -241,7 +241,7 @@ public class GateBossTests {
             h.assertTrue(inA != inB, "with two players it reaches for one, so the other stays free: " + inA + " " + inB);
             var held = inA ? a : b;
             var ally = inA ? b : a;
-            TestWait.until(h, ticks + 3, 30, () -> near.getHealth() < near.getMaxHealth(), () -> {
+            h.runAfterDelay(ticks + 3, () -> {
                 h.assertTrue(king.trapped(held.getUUID()), "the marked player is swallowed by the walls");
                 h.assertFalse(king.trapped(ally.getUUID()), "the other is not");
                 double hx = held.getX(), hz = held.getZ();
