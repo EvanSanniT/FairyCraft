@@ -184,7 +184,7 @@ def soul(school, slug, title, rarity, family, tint, element, partial_spec, full_
     pbeh = {
         'type': 'arcaneguilds:form', 'persist': True, 'drain_per_sec': 4.0,
         'melee_damage': round(10 * RAR[rarity], 1),
-        'already_hint': 'Already transformed. Let the form go with H.',
+        'already_hint': 'Already transformed. Let the form go with V.',
         'look': 'soul_%s_partial' % slug,
     }
     pbeh.update(pextra or {})
@@ -221,7 +221,7 @@ def soul(school, slug, title, rarity, family, tint, element, partial_spec, full_
         'role': ROLE[school], 'drain_per_sec': 6.0,
         'melee_damage': round(14 * RAR[rarity], 1), 'melee_cut': 0.75, 'other_cut': 0.8,
         'look': 'soul_' + slug,
-        'already_hint': 'Already in %s. Press H to let it go.' % title,
+        'already_hint': 'Already in %s. Press V to let it go.' % title,
     }
     if fly:
         fbeh.update({'wings': True, 'fly': True})

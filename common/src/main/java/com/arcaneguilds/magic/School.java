@@ -78,14 +78,14 @@ public enum School {
             "Elfman Strauss",
             "Caster · Beast Soul Take Over",
             "E24 · Iron Bull arm against Sol.",
-            "Move 1: an iron arm, bare-handed punches hit hard. Move 2: Lizardman scales shrug off blows. Burn Mana, H to end."),
+            "Move 1: an iron arm, bare-handed punches hit hard. Move 2: Lizardman scales shrug off blows. Burn Mana, V to end."),
     DEMON(
             Path.TRANSFORMATION,
             "Demon",
             "Mirajane Strauss",
             "Caster · Satan Soul Take Over",
             "E45 · Mirajane faces Freed.",
-            "Move 2 enters Satan Soul (burns Mana, H to end). Move 1 then fires one Soul Extinctor."),
+            "Move 2 enters Satan Soul (burns Mana, V to end). Move 1 then fires one Soul Extinctor."),
     CELESTIAL_SPIRIT(
             Path.HOLDER,
             "Celestial Spirit",
@@ -113,7 +113,7 @@ public enum School {
             "Lisanna Strauss",
             "Take Over · Animal Soul",
             "E96 · Lisanna springs back into fight.",
-            "Move 1: Cat lands a fast three-claw combo. Move 2: Penguin leaps and slams nearby foes. H exits early."),
+            "Move 1: Cat lands a fast three-claw combo. Move 2: Penguin leaps and slams nearby foes. V exits early."),
     SEITH_MAGIC(
             Path.HOLDER,
             "Seith Magic",

@@ -26,7 +26,7 @@
     "melee_cut": 0.75,
     "other_cut": 0.8,
     "look": "soul_duck",
-    "already_hint": "Already in Animal Soul: Duck. Press H to let it go.",
+    "already_hint": "Already in Animal Soul: Duck. Press V to let it go.",
     "wings": true,
     "fly": true
   },

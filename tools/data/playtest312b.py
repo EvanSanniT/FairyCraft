@@ -212,7 +212,7 @@ write_move("dark_ecriture_darkness_full", {
         "look": "dark_ecriture_darkness",
         "scale": 1.08,
         "hud_name": "Darkness",
-        "already_hint": "Already in Dark Écriture: Darkness. Press H to let it go."
+        "already_hint": "Already in Dark Écriture: Darkness. Press V to let it go."
     },
     "fx": {"preset": "arcaneguilds:dark_ecriture_darkness_full", "seal": "script_magic", "tint": "#C85CFF"},
     "element": "dark",
@@ -287,7 +287,7 @@ write_move("astral_body_full", {
         "look": "astral_body",
         "scale": 1.08,
         "hud_name": "Astral Body",
-        "already_hint": "Already in Astral Body. Press H to let it go."
+        "already_hint": "Already in Astral Body. Press V to let it go."
     },
     "fx": {"preset": "arcaneguilds:astral_body_full", "seal": "heavenly_body", "tint": "#FFD452"},
     "element": "light",

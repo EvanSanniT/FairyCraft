@@ -20,7 +20,7 @@
     "persist": true,
     "drain_per_sec": 4.0,
     "melee_damage": 12.0,
-    "already_hint": "Already transformed. Punch bare-handed, or let the form go with H."
+    "already_hint": "Already transformed. Punch bare-handed, or let the form go with V."
   },
   "fx": {
     "preset": "arcaneguilds:beast_arm",

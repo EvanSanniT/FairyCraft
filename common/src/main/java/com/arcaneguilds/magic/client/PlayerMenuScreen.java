@@ -638,7 +638,7 @@ public final class PlayerMenuScreen extends Screen {
                     ? "Casts while you hold " + editing + " (" + ClientEvents.glyph(ClientEvents.ITEM)
                             + " swaps items). Its own spells only work with it."
                     : "Casts while you are in " + editing
-                            + " (H transforms, again lets go). Its own moves only work here.", room, font::width), px, cy + 2, MUTED, false);
+                            + " (V transforms, V again lets go). Its own moves only work here.", room, font::width), px, cy + 2, MUTED, false);
         } else {
             g.drawString(font, "Presets", px, cy + 2, MUTED, false);
             px += font.width("Presets") + 6;
@@ -934,7 +934,7 @@ public final class PlayerMenuScreen extends Screen {
         String hold = state().getCompound("forms").getString("hold");
         var holdOptions = state().getCompound("forms").getList("hold_options", net.minecraft.nbt.Tag.TAG_STRING);
         if (!holdOptions.isEmpty()) {
-            String hKey = ClientEvents.glyph(ClientEvents.POWER_UP);
+            String hKey = ClientEvents.glyph(ClientEvents.EXIT);
             if (cy + 10 > viewTop && cy < viewBottom)
                 g.drawString(font, MenuLayout.fit("Partial transformation · pick one, " + hKey + " transforms, "
                         + hKey + " again lets go", room, font::width), left, cy, MUTED, false);
@@ -964,7 +964,7 @@ public final class PlayerMenuScreen extends Screen {
         if (!baseOptions.isEmpty()) {
             // Step 2.10 (Evan, Dec 9): a full transformation never takes a spell slot. Equip one; V takes it.
             if (cy + 10 > viewTop && cy < viewBottom)
-                g.drawString(font, MenuLayout.fit("Full transformation · equip one, H transforms, again lets go",
+                g.drawString(font, MenuLayout.fit("Full transformation · equip one, V transforms, V again lets go",
                         room, font::width), left, cy, MUTED, false);
             cy += 11;
             for (var m : baseOptions) {
@@ -1008,7 +1008,7 @@ public final class PlayerMenuScreen extends Screen {
             }
         } else if (!full.isEmpty() && collectedSouls.isEmpty()) {
             if (cy + 10 > viewTop && cy < viewBottom)
-                g.drawString(font, MenuLayout.fit("Full transformation · opens at Prestige I, then H transforms (no spell slot)",
+                g.drawString(font, MenuLayout.fit("Full transformation · opens at Prestige I, then V transforms (no spell slot)",
                         room, font::width), left, cy, MUTED, false);
             cy += 12;
         }
@@ -1180,7 +1180,7 @@ public final class PlayerMenuScreen extends Screen {
         var learned = new java.util.ArrayList<String>();
         var learnedTag = st.getList("powerup_learned", net.minecraft.nbt.Tag.TAG_STRING);
         for (int i = 0; i < learnedTag.size(); i++) learned.add(learnedTag.getString(i));
-        var hint = Component.translatable("powerup.arcaneguilds.menu_hint", ClientEvents.glyph(ClientEvents.POWER_UP));
+        var hint = Component.translatable("powerup.arcaneguilds.menu_hint", ClientEvents.glyph(ClientEvents.EXIT));
         g.drawString(font, MenuLayout.fit(hint.getString(), room, font::width), x0, y0, MUTED, false);
         y0 += 11;
         // Evan's pick 4 (Dec 13, round 2): when the once-a-day low-health feast is back.
