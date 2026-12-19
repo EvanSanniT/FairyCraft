@@ -660,7 +660,7 @@ public final class PlayerMenuScreen extends Screen {
                     ? "Casts while you hold " + editing + " (" + ClientEvents.glyph(ClientEvents.ITEM)
                             + " swaps items). Its own spells only work with it."
                     : "Casts while you are in " + editing
-                            + " (V transforms, V again lets go). Its own moves only work here.", room, font::width), px, cy + 2, MUTED, false);
+                            + " (" + ClientEvents.glyph(ClientEvents.EXIT) + " transforms or lets go). Its own moves only work here.", room, font::width), px, cy + 2, MUTED, false);
         } else {
             g.drawString(font, "Presets", px, cy + 2, MUTED, false);
             px += font.width("Presets") + 6;
@@ -960,23 +960,23 @@ public final class PlayerMenuScreen extends Screen {
         String hold = state().getCompound("forms").getString("hold");
         var holdOptions = state().getCompound("forms").getList("hold_options", net.minecraft.nbt.Tag.TAG_STRING);
         if (!holdOptions.isEmpty()) {
-            String hKey = ClientEvents.glyph(ClientEvents.EXIT);
+            String formKey = ClientEvents.glyph(ClientEvents.EXIT);
             if (cy + 10 > viewTop && cy < viewBottom)
-                g.drawString(font, MenuLayout.fit("Partial transformation · pick one, " + hKey + " transforms, "
-                        + hKey + " again lets go", room, font::width), left, cy, MUTED, false);
+                g.drawString(font, MenuLayout.fit("Partial transformation · pick one, " + formKey + " transforms, "
+                        + formKey + " again lets go", room, font::width), left, cy, MUTED, false);
             cy += 11;
             for (int i = 0; i < holdOptions.size(); i++) {
                 MoveDef m = catalog.move(holdOptions.getString(i));
                 if (m == null) continue;
                 boolean on = m.id().equals(hold);
                 if (cy + 24 > viewTop && cy < viewBottom)
-                    formCard(g, m, left, cy, room, on ? "On " + hKey : "Put on " + hKey, on, mx, my,
+                    formCard(g, m, left, cy, room, on ? "On " + formKey : "Put on " + formKey, on, mx, my,
                             on ? null : () -> ClientPayloads.intent("hold_form", m.id()));
                 cy += 27;
             }
             if (!baseOptions.isEmpty()) {
                 boolean fullOn = FormSlots.FULL_PICK.equals(hold);
-                String line = fullOn ? hKey + " takes your full transformation" : "Use " + hKey + " for the full transformation instead";
+                String line = fullOn ? formKey + " takes your full transformation" : "Use " + formKey + " for the full transformation instead";
                 if (cy + 10 > viewTop && cy < viewBottom) {
                     int lw = font.width(line) + 8;
                     g.fill(left, cy - 1, left + lw, cy + 10, fullOn ? accent : ROW);
@@ -990,7 +990,7 @@ public final class PlayerMenuScreen extends Screen {
         if (!baseOptions.isEmpty()) {
             // Step 2.10 (Evan, Dec 9): a full transformation never takes a spell slot. Equip one; V takes it.
             if (cy + 10 > viewTop && cy < viewBottom)
-                g.drawString(font, MenuLayout.fit("Full transformation · equip one, V transforms, V again lets go",
+                g.drawString(font, MenuLayout.fit("Full transformation · equip one, " + ClientEvents.glyph(ClientEvents.EXIT) + " transforms or lets go",
                         room, font::width), left, cy, MUTED, false);
             cy += 11;
             for (var m : baseOptions) {
@@ -1034,7 +1034,7 @@ public final class PlayerMenuScreen extends Screen {
             }
         } else if (!full.isEmpty() && collectedSouls.isEmpty()) {
             if (cy + 10 > viewTop && cy < viewBottom)
-                g.drawString(font, MenuLayout.fit("Full transformation · opens at Prestige I, then V transforms (no spell slot)",
+                g.drawString(font, MenuLayout.fit("Full transformation · opens at Prestige I, then " + ClientEvents.glyph(ClientEvents.EXIT) + " transforms",
                         room, font::width), left, cy, MUTED, false);
             cy += 12;
         }

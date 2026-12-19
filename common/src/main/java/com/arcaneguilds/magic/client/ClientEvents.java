@@ -24,7 +24,6 @@ public final class ClientEvents {
             // Evan (Dec 18, 16:41 UTC): B casts the Rank C movement spell, Shift+B uses the movement form (and the
             // Exceed). (The key keeps its "travel" id so saved bindings carry over.)
             TRAVEL = key("travel", 66),
-            POWER_UP = key("powerup", InputConstants.UNKNOWN.getValue()),
             // Step 4.2 (Evan, Dec 18): hold G to charge Mana (was J until Evan moved it, Dec 19).
             CHARGE = key("charge_mana", 71),
             UNISON = key("unison", 85),
@@ -122,7 +121,7 @@ public final class ClientEvents {
         }
         held = heldSlot != 0;
         // Evan (Dec 19): one key, V, for every transformation: Slayer power-ups (Dragon Force, dual modes...),
-        // Take Over and other forms, and leaving any of them. H is unbound by default (rebind it to get a second key).
+        // Take Over and other forms, and leaving any of them.
         while (EXIT.consumeClick()) if (mc.screen == null) ClientPayloads.intent("powerup_toggle", "");
         while (ITEM.consumeClick()) if (mc.screen == null) ClientPayloads.intent(mc.player.isShiftKeyDown() && ClientPayloads.state.getString("school").equals("arcaneguilds:guns_magic")
                 ? "weapon_ammo" : "item", "");
@@ -132,7 +131,6 @@ public final class ClientEvents {
         if (chargeDown != chargeWas) ClientPayloads.intent(chargeDown ? "charge_start" : "charge_stop", "");
         chargeWas = chargeDown;
         while (CHARGE.consumeClick()) { }
-        while (POWER_UP.consumeClick()) if (mc.screen == null) ClientPayloads.intent("powerup_toggle", "");
         // Evan (Dec 18, 16:41 UTC): B casts the Rank C movement spell; Shift+B uses the movement form, and calls or
         // lands the Exceed.
         while (TRAVEL.consumeClick()) if (mc.screen == null && mc.player != null) {
@@ -246,7 +244,6 @@ public final class ClientEvents {
         KeyMappingRegistry.register(LEDGER);
         KeyMappingRegistry.register(ITEM);
         KeyMappingRegistry.register(TRAVEL);
-        KeyMappingRegistry.register(POWER_UP);
         KeyMappingRegistry.register(CHARGE);
         KeyMappingRegistry.register(UNISON);
         KeyMappingRegistry.register(DODGE);
