@@ -18,7 +18,7 @@ Eligible Slayers equip a power-up in **K → Forms**. Press **V** to activate or
 
 Press **X** to cycle through collected Requip gear, guns or cards. **Left-click** swings, fires or throws the drawn weapon, and **R** casts the selected item spell. **Shift + X** cycles the rounds a gun's rarity allows. Weapons with a Weapon Art use **right-click** to cast it. Hover over a weapon in **K → Arsenal** to see its level, damage, attack speed, reach and perk.
 
-Open **K → Armour** any time, including before picking a school. Choose a slot to equip a piece from your collection, starting with the free Guild Uniform. Buy pieces there with Jewel while in Bellwake or the Edolas Royal City. The Fairy Hunter and Underworld King also award armour and eligible Arsenal gear. Armour contributes Defense and Toughness without changing the player model. Drawing Requip armour fills all four slots with its set and activates its bonus. Putting it away restores your personal armour.
+Open **K → Armour** any time, including before picking a school. Choose a slot to equip a piece from your collection, starting with the free Guild Uniform. Buy pieces there with Jewel while in Bellwake or the Edolas Royal City. The Fairy Hunter and Underworld King also award armour and eligible Arsenal gear. Open armour caches from structure chests, rare monster and boss drops, guild jobs and weekly bounties to unlock pieces from Common through Legendary. Armour contributes Defense and Toughness without changing the player model. Drawing Requip armour fills all four slots with its set and activates its bonus. Putting it away restores your personal armour.
 
 | Path | School and anime reference | Move 1: single target | Move 2: area or defensive |
 | --- | --- | --- | --- |

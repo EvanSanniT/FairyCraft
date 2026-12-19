@@ -274,6 +274,13 @@
       "toughness": 3
     },
     {
+      "id": "arcaneguilds:blue_pegasus_suit_legendary_99",
+      "rarity": "legendary",
+      "rating": 99,
+      "defense": 58,
+      "toughness": 4
+    },
+    {
       "id": "arcaneguilds:fiore_wanderers_cloak",
       "rarity": "common",
       "rating": 110,
@@ -300,6 +307,13 @@
       "rating": 180,
       "defense": 63,
       "toughness": 6
+    },
+    {
+      "id": "arcaneguilds:mermaid_heel_kimono_legendary_190",
+      "rarity": "legendary",
+      "rating": 190,
+      "defense": 70,
+      "toughness": 7
     },
     {
       "id": "arcaneguilds:crocus_watch_leathers",
@@ -330,6 +344,13 @@
       "toughness": 8
     },
     {
+      "id": "arcaneguilds:raven_tail_cloak_legendary_295",
+      "rarity": "legendary",
+      "rating": 295,
+      "defense": 76,
+      "toughness": 9
+    },
+    {
       "id": "arcaneguilds:bosco_mercenary_gear",
       "rarity": "common",
       "rating": 310,
@@ -341,6 +362,13 @@
       "rarity": "rare",
       "rating": 330,
       "defense": 66,
+      "toughness": 7
+    },
+    {
+      "id": "arcaneguilds:crime_sorciere_mantle_uncommon_341",
+      "rarity": "uncommon",
+      "rating": 341,
+      "defense": 60,
       "toughness": 7
     },
     {
@@ -384,6 +412,20 @@
       "rating": 480,
       "defense": 80,
       "toughness": 9
+    },
+    {
+      "id": "arcaneguilds:seven_kin_battle_garb_legendary_495",
+      "rarity": "legendary",
+      "rating": 495,
+      "defense": 88,
+      "toughness": 10
+    },
+    {
+      "id": "arcaneguilds:fiore_wanderers_cloak_common_505",
+      "rarity": "common",
+      "rating": 505,
+      "defense": 60,
+      "toughness": 7
     },
     {
       "id": "arcaneguilds:worth_woodsea_ranger_garb",

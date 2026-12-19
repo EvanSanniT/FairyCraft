@@ -1,5 +1,14 @@
 package com.arcaneguilds.neoforge.test;
 
+import com.arcaneguilds.magic.ArmourCache;
+import com.arcaneguilds.magic.kit.ArsenalEntry.Rarity;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import com.arcaneguilds.magic.Armour;
 import com.arcaneguilds.magic.ArsenalRules;
 import com.arcaneguilds.magic.Casting;
@@ -7,6 +16,9 @@ import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.ManaCharge;
 import com.arcaneguilds.magic.Power;
 import com.arcaneguilds.magic.School;
+import com.arcaneguilds.magic.TravelModes;
+import com.arcaneguilds.magic.progress.Stat;
+import com.arcaneguilds.magic.progress.Stats;
 import com.arcaneguilds.magic.WeaponArts;
 import com.arcaneguilds.magic.kit.ArmourCatalog.Bonus;
 import com.arcaneguilds.magic.kit.ArmourCatalog.Slot;
@@ -154,23 +166,61 @@ public class Step47Tests {
         data.setProgress(100, 0, 5);
         com.arcaneguilds.magic.progress.Stats.recompute(p);
         Power.syncAttributes(p);
+        p.setNoGravity(true);
         var demon = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 3));
         var source = com.arcaneguilds.world.tartaros.GateBosses.curse(p.serverLevel(), demon);
         float max = p.getMaxHealth();
         float raw = com.arcaneguilds.world.tartaros.GateBossRules.damage(
                 com.arcaneguilds.world.tartaros.GateBossRules.MEMENTO_MORI, max);
-        float bare = Power.scaleIncoming(p, source, raw, false).amount();
-        String gear = "arcaneguilds:tartaros_gear";
-        h.assertTrue(Armour.grantSet(p, gear), "The King's reward set is granted");
-        for (Slot slot : Slot.values()) h.assertTrue(Armour.equip(p, slot, gear), "Equip Tartaros Gear " + slot.id());
-        float geared = Power.scaleIncoming(p, source, raw, false).amount();
-        String numbers = String.format(java.util.Locale.ROOT, "max %.1f, raw %.1f, bare %.1f, Tartaros Gear %.1f",
-                max, raw, bare, geared);
-        System.out.println("[step47] Memento Mori at Prestige V Lv100: " + numbers);
-        h.assertTrue(geared < bare, "Gear still helps: " + numbers);
-        h.assertTrue(geared >= bare * (1f - Armour.CURSE_GEAR_SHARE) - .01f, "Gear takes at most a fifth off a Curse: " + numbers);
-        // GateBossTests' bar for the finale: outside a haven a heavy share of life (over a fifth) is gone
-        h.assertTrue(geared > max * .2f, "Tartaros Gear leaves Memento Mori heavy (needs a party of 4): " + numbers);
+        Difficulty.normal(p.server);
+        h.runAfterDelay(BossTests.SPAWN_SAFE, () -> {
+            try {
+                p.setHealth(max);
+                p.invulnerableTime = 0;
+                h.assertTrue(p.hurt(source, raw), "Memento Mori lands on the unarmoured mage");
+                float bare = max - p.getHealth();
+
+                String gear = "arcaneguilds:tartaros_gear";
+                h.assertTrue(Armour.grantReward(p, gear), "The King's reward set is granted");
+                for (Slot slot : Slot.values()) h.assertTrue(Armour.equip(p, slot, gear), "Equip Tartaros Gear " + slot.id());
+                p.setHealth(max);
+                p.invulnerableTime = 0;
+                h.assertTrue(p.hurt(source, raw), "Memento Mori lands on the armoured mage");
+                float geared = max - p.getHealth();
+
+                String numbers = String.format(java.util.Locale.ROOT, "max %.1f, raw %.1f, bare %.1f, Tartaros Gear %.1f",
+                        max, raw, bare, geared);
+                System.out.println("[step47] Memento Mori at Prestige V Lv100: " + numbers);
+                h.assertTrue(geared < bare, "Gear still helps: " + numbers);
+                h.assertTrue(geared >= bare * (1f - Armour.CURSE_GEAR_SHARE) - .01f,
+                        "Armour cuts at most a fifth from a Curse: " + numbers);
+                h.assertTrue(geared > max * .2f, "The Crown's avoidable hit still takes over a fifth of life: " + numbers);
+                h.succeed();
+            } finally {
+                Difficulty.release(p.server);
+            }
+        });
+    }
+
+    @GameTest(template = "empty", batch = "hidden_armour")
+    public static void requipGearRespectsTheHighSpeedCeiling(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var data = Casting.state(p);
+        h.assertTrue(data.bind(School.SWORD_MAGIC, 0), "Bind Requip");
+        data.setProgress(100, 0, 5);
+        Stats.setStat(p, Stat.SPEED, 10_000);
+        data.regen(data.maxMana());
+        p.setSprinting(true);
+        h.assertTrue(TravelModes.use(p, data) && TravelModes.activeMode(p) != null, "Enter Flight Armor");
+        for (var set : MagicKits.armour().requip().values()) {
+            data.setCollection(data.collection().withArsenal(java.util.List.of(set.id())));
+            Casting.setDrawnItem(p, set.id());
+            double grassSprint = p.getAttributeValue(Attributes.MOVEMENT_SPEED) * 2.1585;
+            h.assertTrue(grassSprint <= Armour.HIGH_SPEED_RUN + .0001,
+                    set.id() + " at maximum Speed and Flight Armor stays under 0.56 blocks per tick: " + grassSprint);
+        }
+        TravelModes.end(p, false);
+        Casting.clear(p);
         h.succeed();
     }
 
@@ -181,7 +231,7 @@ public class Step47Tests {
         var data = Casting.state(p);
         h.assertTrue(data.bind(School.FIRE, 0), "Bind a school");
         data.setProgress(80, 0, 0);
-        var rarity = com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.RARE;
+        var rarity = Rarity.RARE;
         String id = Armour.grantFind(p, rarity, p.getRandom());
         h.assertTrue("arcaneguilds:blue_pegasus_suit".equals(id), "Rating 80 finds the Blue Pegasus Suit, got " + id);
         var set = MagicKits.armour().town().get(id);
@@ -189,4 +239,51 @@ public class Step47Tests {
         h.assertFalse(Armour.buy(p, Slot.HEAD, id), "Found gear is never sold in town");
         h.succeed();
     }
+
+    @GameTest(template = "empty", batch = "hidden_armour")
+    public static void findsUseActualChestAndMonsterLootTables(GameTestHelper h) {
+        var level = h.getLevel();
+        var registries = level.getServer().reloadableRegistries();
+        var lootTables = Registries.LOOT_TABLE;
+        var dungeon = registries.getLootTable(ResourceKey.create(lootTables,
+                ResourceLocation.withDefaultNamespace("chests/simple_dungeon")));
+        var chest = new LootParams.Builder(level)
+                .withParameter(LootContextParams.ORIGIN, Vec3.ZERO)
+                .create(LootContextParamSets.CHEST);
+
+        var zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 3));
+        var player = MagicTrainingTests.survivalPlayer(h);
+        var monster = registries.getLootTable(ResourceKey.create(lootTables,
+                ResourceLocation.withDefaultNamespace("entities/zombie")));
+        var builder = new LootParams.Builder(level)
+                .withParameter(LootContextParams.ORIGIN, Vec3.ZERO)
+                .withParameter(LootContextParams.THIS_ENTITY, zombie)
+                .withParameter(LootContextParams.DAMAGE_SOURCE,
+                        level.damageSources().playerAttack(player));
+        var withoutCredit = builder.create(LootContextParamSets.ENTITY);
+        var withCredit = builder
+                .withParameter(LootContextParams.ATTACKING_ENTITY, player)
+                .withParameter(LootContextParams.LAST_DAMAGE_PLAYER, player)
+                .create(LootContextParamSets.ENTITY);
+
+        var chestCache = java.util.stream.LongStream.range(1, 512).anyMatch(seed -> dropsCache(dungeon, chest, seed));
+        var monsterCache = java.util.stream.LongStream.range(1, 2048).anyMatch(seed -> dropsCache(monster, withCredit, seed));
+        var idleCache = java.util.stream.LongStream.range(1, 512).anyMatch(seed -> dropsCache(monster, withoutCredit, seed));
+        h.assertTrue(chestCache && monsterCache, "Vanilla dungeon chests and player-killed monsters can roll an armour cache");
+        h.assertFalse(idleCache, "An unattended monster death gives no cache");
+
+        h.assertTrue(Armour.grantReward(player, Rarity.LEGENDARY), "A quest can reward a Legendary cache");
+        h.assertTrue(player.getInventory().items.stream().anyMatch(stack ->
+                stack.getItem() instanceof ArmourCache found
+                        && found.rarity() == Rarity.LEGENDARY),
+                "The quest awards a tradable cache of its authored rarity");
+        h.succeed();
+    }
+
+    private static boolean dropsCache(LootTable table,
+                                      LootParams params, long seed) {
+        return table.getRandomItems(params, seed).stream().anyMatch(item ->
+                item.getItem() instanceof ArmourCache);
+    }
+
 }
