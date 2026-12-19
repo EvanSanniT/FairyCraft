@@ -1,3 +1,27 @@
+# HANDOFF: guild land, zones, parties and duels (branch `guild/claims-zones-duels`, from `main` at 9186762)
+
+- **Asked for by the server owner:**
+  - Guild claims on the existing guild system, paid in Jewel Economy and never over protected land.
+  - Staff commands for safe zones (spawn) and PvP zones; no mobs spawning in either.
+  - `/party` for small groups.
+  - `/duel` for fun or a Jewel wager.
+  - A design for a future spectator betting event.
+- **Done:** `com.arcaneguilds.land` (`LandRules`, `DuelRules`, `BetPool`, `Land`, `GuildClaims`, `Parties`, `Duels`, `Jewels`, `LandData`, `LandHooks`).
+  - **Wiring:** `ArcaneGuilds.blocksDamage`, `CastTargets.enemy`, `CubeRuns.start` (party invites), and the guild member cap and disband hand-off in `ModCommands`.
+  - **Docs:** `docs/land/README.md` (rules, the land plan's allowance table, prices, betting design) and `docs/COMMANDS.md`.
+- **Checked:**
+  - `:common:test` passes, with 18 new tests.
+  - GameTests: all 488 required pass, including 5 new in `LandTests`, both without Jewel Economy and with its jar in `neoforge/build/gametest/mods`. Its transaction log showed the stakes, winnings, claim payment and refund.
+  - `./gradlew build` passes.
+- **Next:**
+  - Evan's review.
+  - The land plan's staging tests: pistons, fire and lava into claims, modded machines, allies.
+  - The betting event commands (`/duelevent`, `/bet`), on top of `BetPool`.
+  - The Sky Bank (PR #144) should add its box to `Land.PROTECTED_CHUNKS` once both are merged.
+- **Last agent:** Claude, 2026-12-19.
+
+---
+
 # HANDOFF: release quick fixes for 0.9.1 (branch `claude/project-thread-oshkx6`)
 
 - **What:** small fixes from the Dec 18 Phases 1-4 flow review (plan doc https://claude.ai/artifact/R6UCCxc8c21KD5f9zCYYn6) for the Sunday Dec 20 public release.

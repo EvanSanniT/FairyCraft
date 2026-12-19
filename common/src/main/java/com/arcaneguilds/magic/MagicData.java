@@ -747,6 +747,13 @@ public final class MagicData {
         if (amount > 0) jewel = (int) Math.min(Integer.MAX_VALUE, (long) jewel + amount);
     }
 
+    /** Takes Jewel from the wallet if there is enough; false (and nothing taken) if not. */
+    public boolean spendJewel(long amount) {
+        if (amount < 0 || amount > jewel) return false;
+        jewel -= (int) amount;
+        return true;
+    }
+
     public boolean hasCompletedDefense() {
         return defense;
     }
