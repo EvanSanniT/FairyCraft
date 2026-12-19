@@ -1,15 +1,7 @@
 package com.arcaneguilds.neoforge.test;
 
-import com.arcaneguilds.magic.ArmourCache;
-import com.arcaneguilds.magic.kit.ArsenalEntry.Rarity;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import com.arcaneguilds.magic.Armour;
+import com.arcaneguilds.magic.ArmourCache;
 import com.arcaneguilds.magic.ArsenalRules;
 import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.magic.MagicKits;
@@ -17,21 +9,29 @@ import com.arcaneguilds.magic.ManaCharge;
 import com.arcaneguilds.magic.Power;
 import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.TravelModes;
-import com.arcaneguilds.magic.progress.Stat;
-import com.arcaneguilds.magic.progress.Stats;
 import com.arcaneguilds.magic.WeaponArts;
 import com.arcaneguilds.magic.kit.ArmourCatalog.Bonus;
 import com.arcaneguilds.magic.kit.ArmourCatalog.Slot;
+import com.arcaneguilds.magic.kit.ArsenalEntry.Rarity;
+import com.arcaneguilds.magic.progress.Stat;
+import com.arcaneguilds.magic.progress.Stats;
 import com.arcaneguilds.world.edolas.Edolas;
 import com.arcaneguilds.world.edolas.faction.FactionWorld;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -258,17 +258,17 @@ public class Step47Tests {
         var builder = new LootParams.Builder(level)
                 .withParameter(LootContextParams.ORIGIN, Vec3.ZERO)
                 .withParameter(LootContextParams.THIS_ENTITY, zombie)
-                .withParameter(LootContextParams.DAMAGE_SOURCE,
-                        level.damageSources().playerAttack(player));
+                .withParameter(LootContextParams.DAMAGE_SOURCE, level.damageSources().generic());
         var withoutCredit = builder.create(LootContextParamSets.ENTITY);
+        var idleCache = java.util.stream.LongStream.range(1, 512).anyMatch(seed -> dropsCache(monster, withoutCredit, seed));
         var withCredit = builder
+                .withParameter(LootContextParams.DAMAGE_SOURCE, level.damageSources().playerAttack(player))
                 .withParameter(LootContextParams.ATTACKING_ENTITY, player)
                 .withParameter(LootContextParams.LAST_DAMAGE_PLAYER, player)
                 .create(LootContextParamSets.ENTITY);
 
         var chestCache = java.util.stream.LongStream.range(1, 512).anyMatch(seed -> dropsCache(dungeon, chest, seed));
         var monsterCache = java.util.stream.LongStream.range(1, 2048).anyMatch(seed -> dropsCache(monster, withCredit, seed));
-        var idleCache = java.util.stream.LongStream.range(1, 512).anyMatch(seed -> dropsCache(monster, withoutCredit, seed));
         h.assertTrue(chestCache && monsterCache, "Vanilla dungeon chests and player-killed monsters can roll an armour cache");
         h.assertFalse(idleCache, "An unattended monster death gives no cache");
 
