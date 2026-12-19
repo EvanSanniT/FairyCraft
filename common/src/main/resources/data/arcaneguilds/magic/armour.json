@@ -274,7 +274,7 @@
       "toughness": 3
     },
     {
-      "id": "arcaneguilds:blue_pegasus_suit_legendary_99",
+      "id": "arcaneguilds:galuna_moonstone_mail",
       "rarity": "legendary",
       "rating": 99,
       "defense": 58,
@@ -309,7 +309,7 @@
       "toughness": 6
     },
     {
-      "id": "arcaneguilds:mermaid_heel_kimono_legendary_190",
+      "id": "arcaneguilds:era_council_warden_plate",
       "rarity": "legendary",
       "rating": 190,
       "defense": 70,
@@ -344,7 +344,7 @@
       "toughness": 8
     },
     {
-      "id": "arcaneguilds:raven_tail_cloak_legendary_295",
+      "id": "arcaneguilds:sun_palace_regalia",
       "rarity": "legendary",
       "rating": 295,
       "defense": 76,
@@ -365,7 +365,7 @@
       "toughness": 7
     },
     {
-      "id": "arcaneguilds:crime_sorciere_mantle_uncommon_341",
+      "id": "arcaneguilds:tenrou_pilgrims_robe",
       "rarity": "uncommon",
       "rating": 341,
       "defense": 60,
@@ -414,14 +414,14 @@
       "toughness": 9
     },
     {
-      "id": "arcaneguilds:seven_kin_battle_garb_legendary_495",
+      "id": "arcaneguilds:abyss_palace_relic_mail",
       "rarity": "legendary",
       "rating": 495,
       "defense": 88,
       "toughness": 10
     },
     {
-      "id": "arcaneguilds:fiore_wanderers_cloak_common_505",
+      "id": "arcaneguilds:bellwake_dockhand_coat",
       "rarity": "common",
       "rating": 505,
       "defense": 60,

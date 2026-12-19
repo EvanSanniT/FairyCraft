@@ -54,16 +54,15 @@ WORLD = [
     ("black_dragon_scale_mail", "Black Dragon Scale Mail", "legendary", 600),
 ]
 
-# Rarity variants reuse existing canon-themed labels and keep their own save IDs.
-VARIANTS = [
-    ("blue_pegasus_suit", "Blue Pegasus Suit", "legendary", 99),
-    ("mermaid_heel_kimono", "Mermaid Heel Kimono", "legendary", 190),
-    ("raven_tail_cloak", "Raven Tail Cloak", "legendary", 295),
-    ("crime_sorciere_mantle", "Crime Sorcière Mantle", "uncommon", 341),
-    ("seven_kin_battle_garb", "Seven Kin Battle Garb", "legendary", 495),
-    ("fiore_wanderers_cloak", "Fiore Wanderer's Cloak", "common", 505),
+# Sets that fill a rarity gap in a rating band, each with its own name (Claude, Dec 19; Evan to approve).
+WORLD += [
+    ("galuna_moonstone_mail", "Galuna Moonstone Mail", "legendary", 99),
+    ("era_council_warden_plate", "Era Council Warden Plate", "legendary", 190),
+    ("sun_palace_regalia", "Sun Palace Regalia", "legendary", 295),
+    ("tenrou_pilgrims_robe", "Tenrou Pilgrim's Robe", "uncommon", 341),
+    ("abyss_palace_relic_mail", "Abyss Palace Relic Mail", "legendary", 495),
+    ("bellwake_dockhand_coat", "Bellwake Dockhand Coat", "common", 505),
 ]
-WORLD += [(f"{slug}_{rarity}_{rating}", name, rarity, rating) for slug, name, rarity, rating in VARIANTS]
 WORLD.sort(key=lambda entry: entry[3])
 
 RARITY = {"common": 0.85, "uncommon": 0.95, "rare": 1.05, "epic": 1.15, "legendary": 1.25}

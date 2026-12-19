@@ -316,7 +316,8 @@ public final class Armour {
         double base = 1 + Stats.speedBonus(p) + (role == MagicRole.SPEED ? MagicRole.SPEED_BONUS : 0);
         // Stat and gear modifiers add to the base. The held travel form multiplies that result.
         double ceiling = HIGH_SPEED_RUN / VANILLA_GRASS_SPRINT / TravelModes.speedMultiplier(p);
-        return Math.min(requested, ceiling - base);
+        // A speed bonus never turns into a slowdown when the player is already at the ceiling; Purgatory's -12% stays.
+        return requested <= 0 ? requested : Math.max(0, Math.min(requested, ceiling - base));
     }
 
     static void syncAttributes(ServerPlayer player) {

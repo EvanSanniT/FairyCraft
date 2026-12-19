@@ -34,9 +34,11 @@ public final class ArmourFinds {
             "minecraft:entities/bogged", "minecraft:entities/creeper", "minecraft:entities/spider",
             "minecraft:entities/cave_spider", "minecraft:entities/pillager", "minecraft:entities/vindicator",
             "minecraft:entities/evoker", "minecraft:entities/blaze", "minecraft:entities/wither_skeleton",
-            "minecraft:entities/guardian", "minecraft:entities/shulker", "minecraft:entities/breeze");
+            "minecraft:entities/guardian", "minecraft:entities/shulker", "minecraft:entities/breeze",
+            // Ravagers come with every raid wave, so raid farms would make a boss chance farmable: monster odds only.
+            "minecraft:entities/ravager");
     static final List<String> BOSS_TABLES = List.of("minecraft:entities/wither", "minecraft:entities/warden",
-            "minecraft:entities/elder_guardian", "minecraft:entities/ravager");
+            "minecraft:entities/elder_guardian");
     static final List<String> DRAGON_TABLE = List.of("minecraft:entities/ender_dragon");
 
     public static void init() {
