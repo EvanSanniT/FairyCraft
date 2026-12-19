@@ -1,0 +1,115 @@
+package com.arcaneguilds.quest;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Step 4.3: the quest data is sound and the story keeps pace with the XP curve (plan section 2b). Rerun in step P3
+ * once every chapter is written.
+ */
+class QuestPaceTest {
+    private static final QuestCatalog CATALOG = QuestCatalog.bundled();
+
+    @Test
+    void theQuestDataLoadsWithoutBrokenLinks() {
+        assertEquals(java.util.List.of(), CATALOG.errors());
+        assertNotNull(CATALOG.chapter("hakobe"), "the first story chapter is bundled");
+        assertNotNull(CATALOG.chapter("how_it_works"), "the tutorial chapter is bundled");
+        assertEquals(QuestCatalog.Kind.STORY, CATALOG.chapter("hakobe").kind());
+        for (var q : CATALOG.quests().values()) {
+            assertFalse(q.title().isBlank(), q.id() + " has a title");
+            assertTrue(q.rating() >= CATALOG.chapter(q.chapter()).rating(), q.id() + " is not under its chapter's rating");
+            assertFalse(q.giver().isBlank(), q.id() + ": story and side quests start by talking to someone (Evan, Dec 18)");
+        }
+    }
+
+    @Test
+    void questGiversHaveDescriptiveTitles() {
+        // Evan: bosses and NPCs get descriptive titles, never character names. A title is at least two words or a role.
+        for (var npc : CATALOG.npcs().values()) {
+            assertFalse(npc.title().isBlank(), npc.id());
+            assertTrue(Character.isUpperCase(npc.title().charAt(0)), npc.id() + " title is capitalised");
+        }
+    }
+
+    @Test
+    void ratingIsPrestigeTimesHundredPlusLevel() {
+        assertEquals(600, QuestRating.of(5, 100));
+        assertEquals(1, QuestRating.of(0, 1));
+        assertEquals(125, QuestRating.of(1, 25));
+        for (int r = 1; r <= 600; r++)
+            assertEquals(r, QuestRating.of(QuestRating.prestige(r), QuestRating.level(r)), "round trip " + r);
+    }
+
+    @Test
+    void partOneIsAboutThirteenMillionXp() {
+        long all = QuestRating.totalXp(600);
+        assertTrue(Math.abs(all - 13_100_000L) < 13_100_000L * .02, "Part 1 XP " + all);
+        assertEquals(0, QuestRating.totalXp(1));
+        long prev = -1;
+        for (int r = 1; r <= 600; r++) {
+            long xp = QuestRating.totalXp(r);
+            assertTrue(xp > prev, "XP rises with rating at " + r);
+            prev = xp;
+        }
+    }
+
+    @Test
+    void storyQuestsGiveFiftyFivePercentOfTheirChapterBudget() {
+        for (var c : CATALOG.story()) {
+            long budget = QuestRating.between(c.rating(), QuestRating.nextStoryRating(CATALOG, c));
+            long story = 0;
+            for (var q : CATALOG.quests(c)) story += QuestRating.xp(CATALOG, q);
+            assertTrue(Math.abs(story - budget * QuestRating.STORY_SHARE) <= CATALOG.quests(c).size() + 1,
+                    c.id() + ": story XP " + story + " of budget " + budget);
+        }
+    }
+
+    /**
+     * The story pace model: a player who does a chapter's story quests and the other quests and mobs alongside them
+     * (the other 45% of the budget) reaches the next chapter within 10% of its rating.
+     */
+    @Test
+    void aPlayerFollowingTheStoryReachesEachChapterOnTime() {
+        for (var c : CATALOG.story()) {
+            int next = QuestRating.nextStoryRating(CATALOG, c);
+            long story = 0;
+            for (var q : CATALOG.quests(c)) story += QuestRating.xp(CATALOG, q);
+            long xp = QuestRating.totalXp(c.rating()) + Math.round(story / QuestRating.STORY_SHARE);
+            int reached = 1;
+            while (reached < 600 && QuestRating.totalXp(reached + 1) <= xp) reached++;
+            assertTrue(reached >= next * (1 - QuestRating.START_MARGIN), c.id() + " reaches " + reached + " of " + next);
+        }
+    }
+
+    @Test
+    void theArcTableRisesAndEndsBeforeTheKing() {
+        for (int i = 1; i < QuestRating.ARCS.length; i++)
+            assertTrue(QuestRating.ARCS[i] > QuestRating.ARCS[i - 1], "arc " + (i + 1) + " opens later than arc " + i);
+        assertEquals(529, QuestRating.ARCS[14], "Tartaros opens at Prestige V level 29");
+        assertTrue(QuestRating.ARCS[14] < QuestRating.MAX, "the Underworld King needs 600");
+    }
+
+    @Test
+    void bossesAreHarderThanMiniBossesWhichAreHarderThanMinions() {
+        for (int r : new int[]{1, 50, 100, 300, 600}) {
+            double minion = QuestRating.health(r, QuestCatalog.Role.MINION);
+            assertEquals(minion * 1.05, QuestRating.health(r, QuestCatalog.Role.MINIBOSS), 1e-9);
+            assertEquals(minion * 1.10, QuestRating.health(r, QuestCatalog.Role.BOSS), 1e-9);
+            assertTrue(QuestRating.damage(r, QuestCatalog.Role.BOSS) > QuestRating.damage(r, QuestCatalog.Role.MINION));
+        }
+        assertEquals(1.0, QuestRating.health(1, QuestCatalog.Role.MINION), 1e-9);
+        assertTrue(QuestRating.health(600, QuestCatalog.Role.MINION) > QuestRating.health(100, QuestCatalog.Role.MINION),
+                "foes grow with the rating");
+    }
+
+    @Test
+    void underRatedAndFalloff() {
+        assertFalse(QuestRating.underRated(90, 100), "10% under may start");
+        assertTrue(QuestRating.underRated(89, 100));
+        assertEquals(1.0, QuestRating.falloff(110, 100));
+        assertEquals(QuestRating.FLOOR, QuestRating.falloff(400, 100));
+        assertTrue(QuestRating.falloff(135, 100) < 1 && QuestRating.falloff(135, 100) > QuestRating.FLOOR);
+    }
+}

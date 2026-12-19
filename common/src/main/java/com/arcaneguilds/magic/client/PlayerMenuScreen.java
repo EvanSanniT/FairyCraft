@@ -38,6 +38,7 @@ public final class PlayerMenuScreen extends Screen {
         FORMS("Forms"),
         ARSENAL("Arsenal"),
         ARMOUR("Armour"),
+        QUESTS("Quests"),
         RECORDS("Records");
 
         final String label;
@@ -96,6 +97,7 @@ public final class PlayerMenuScreen extends Screen {
         var s = new PlayerMenuScreen();
         s.tab = tab;
         s.editForm = formId == null ? "" : formId;
+        if (tab == Tab.QUESTS) QuestBook.benchSample();
         return s;
     }
 
@@ -119,6 +121,8 @@ public final class PlayerMenuScreen extends Screen {
         // Ask for fresh numbers (records change on hits without a sync of their own).
         if (!AutoBench.running()) ClientPayloads.intent("state", "");
         Tab[] tabs = school() == null ? new Tab[]{Tab.ARMOUR} : Tab.values();
+        // Step 4.3: the Quest Book asks for fresh pages each time it opens.
+        if (tab == Tab.QUESTS && !AutoBench.running()) ClientPayloads.intent("quest_book", "");
         int[] widths = MenuLayout.tabWidths(w - 20, tabs.length);
         int tx = x + 10;
         for (int i = 0; i < tabs.length; i++) {
@@ -176,12 +180,16 @@ public final class PlayerMenuScreen extends Screen {
         int top = y + 48, bottom = y + h - 29;
         g.fill(x + 8, bottom + 1, x + w - 8, bottom + 2, FRAME);
         Component tooltip = null;
+        java.util.List<Component> questTip = null;
         var offered = School.find(state().getString("lost_offer"));
         if (tab == Tab.CHARACTER && offered != null && minecraft.level != null
                 && minecraft.level.getGameTime() < state().getLong("lost_expires")) {
             drawOffer(g, offered, top, bottom);
         } else if (tab == Tab.ARMOUR) {
             tooltip = armour(g, top, bottom - 3, mx, my);
+        } else if (tab == Tab.QUESTS) {
+            questTip = QuestBook.draw(g, font, x + 8, top, x + w - 8, bottom - 3, mx, my, accent,
+                    (qx, qy, qw, qh, qa) -> clicks.add(new Click(qx, qy, qw, qh, qa)));
         } else if (school == null) {
             panel(g, x + 8, top, x + w - 8, bottom - 3, null);
             centred(g, "Pick your magic first: sign the Magnolia Guild Ledger.", (top + bottom) / 2 - 4, INK);
@@ -191,12 +199,13 @@ public final class PlayerMenuScreen extends Screen {
                 case TECHNIQUES -> techniques(g, school, top, bottom - 3, mx, my);
                 case FORMS -> forms(g, school, top, bottom - 3, mx, my);
                 case ARSENAL -> arsenal(g, school, top, bottom - 3, mx, my);
-                case ARMOUR -> null;
+                case ARMOUR, QUESTS -> null;
                 case RECORDS -> records(g, top, bottom - 3);
             };
         }
         // Screen.render would paint a background over the paper; draw only the widgets.
         for (var child : children()) if (child instanceof Renderable r) r.render(g, mx, my, partial);
+        if (questTip != null) g.renderComponentTooltip(font, questTip, mx, my);
         if (tooltip != null) {
             if (tab == Tab.ARMOUR || tab == Tab.ARSENAL || tab == Tab.FORMS && powerUpPage)
                 g.renderTooltip(font, font.split(tooltip, Math.max(100, Math.min(220, width - 40))), mx, my);
@@ -884,6 +893,10 @@ public final class PlayerMenuScreen extends Screen {
     public boolean mouseScrolled(double mx, double my, double sx, double sy) {
         if (tab == Tab.ARMOUR && armourMaxScroll > 0) {
             armourScroll = Math.clamp(armourScroll - (int) Math.signum(sy), 0, armourMaxScroll);
+            return true;
+        }
+        if (tab == Tab.QUESTS) {
+            QuestBook.listScroll = Math.max(0, QuestBook.listScroll - (int) Math.signum(sy));
             return true;
         }
         if (tab == Tab.RECORDS && recordsMaxScroll > 0) {

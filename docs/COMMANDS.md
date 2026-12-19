@@ -53,6 +53,7 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/firsts` | The Hall of Firsts (the first player to reach each milestone) and the 4 Founding Guilds. |
 | `/firsts reset <key>` | Staff: clears a wrong first or founding guild by its key. |
 | `/bounty` | This week's bounty hunt and your progress (Jewel and XP, once a week, Monday to Sunday UTC). |
+| `/quests` | Your tracked quest and its next task. The whole Quest Book is in the K menu (Quests tab). |
 | `/guide` | The starter guide: keys, ranks, guilds, the bounty, Lost Magic and the realms. |
 | `/spiritworld` | The Spirit World's status and your training time this week. |
 | `/spiritworld enter` | Opens the gate (Celestial Spirit mages with a gold key; stand still 5 s; up to 4 others in the circle come too). |
@@ -309,6 +310,15 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc lost undo <player>` | Undoes a Lost Magic switch. |
 | `/fc lost clear <player>` | Clears a pending Lost Magic offer. |
 | `/fc lost tartaros <player>` | Sets the "reached Tartaros" story flag (opens the Ice Devil Slayer's mirror duel). |
+| `/fc quest npc <person>` | Staff: puts a quest giver (from `data/arcaneguilds/quest_npcs`) where you stand, facing your way. Saved with the world. |
+| `/fc quest place <id>` | Staff: names the spot you stand on as a quest place (radius 6), e.g. `hakobe_cave`. |
+| `/fc quest place <id> <radius>` | Staff: the same with a radius (2 to 128 blocks). |
+| `/fc quest unplace <id>` | Staff: forgets a quest place. |
+| `/fc quest start <player> <quest>` | Staff: starts a quest by id (`hakobe/a_worried_son`). |
+| `/fc quest complete <player> <quest>` | Staff: finishes a quest now and pays its rewards (no items taken). |
+| `/fc quest reset <player>` | Staff: forgets every quest of a player. |
+| `/fc quest reset <player> <quest>` | Staff: forgets one quest, so it can be taken again. |
+| `/fc quest info` | Staff: chapters, quests, people and places loaded, and any broken links in the quest data. |
 | `/fc teacher spawn <source>` | Spawns a Lost Magic teacher where you stand. |
 | `/fc teacher where` | Where the teachers are. |
 | `/fc teacher rumour` | Today's teacher rumour. |

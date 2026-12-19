@@ -1,0 +1,313 @@
+package com.arcaneguilds.magic.client;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Step 4.3: the Quest Book (K menu, Quests tab) and the tracked quest line on the HUD.
+ *
+ * <p>Left: chapters (the story first, then side, tutorial and repeatable ones; the next locked story chapter shows
+ * as a title only). Right: the chosen chapter as a node map: each quest a node at its {@code x, y} from the data,
+ * lines from each quest to the ones it requires, colour by state (locked grey, offered gold, active accent, done
+ * green), bosses as a bigger diamond. Hover a node for its tasks, progress and reward; click an active one to
+ * follow it on the HUD.
+ */
+public final class QuestBook {
+    private QuestBook() {}
+
+    /** The last book the server sent. */
+    static CompoundTag book = new CompoundTag();
+    static String chapter = "";
+    static int listScroll;
+
+    static final int LOCKED = 0xff9c8a6e, OFFERED = 0xffc9922a, DONE = 0xff4e8a3a;
+    /** One map unit in the data is this many pixels before fitting the panel. */
+    static final int GRID = 28;
+
+    static void receive(CompoundTag t) {
+        book = t.copy();
+        var chapters = chapters();
+        boolean known = false;
+        for (int i = 0; i < chapters.size(); i++) if (chapters.getCompound(i).getString("id").equals(chapter)) known = true;
+        if (!known) chapter = defaultChapter();
+    }
+
+    static ListTag chapters() {
+        return book.getList("chapters", Tag.TAG_COMPOUND);
+    }
+
+    /** The chapter holding the tracked quest, else the first open story chapter with something left to do. */
+    static String defaultChapter() {
+        var chapters = chapters();
+        String track = book.getString("track");
+        for (int i = 0; i < chapters.size(); i++) {
+            var c = chapters.getCompound(i);
+            if (!track.isBlank() && track.startsWith(c.getString("id") + "/")) return c.getString("id");
+        }
+        for (int i = 0; i < chapters.size(); i++) {
+            var c = chapters.getCompound(i);
+            if (!c.getBoolean("open")) continue;
+            var nodes = c.getList("nodes", Tag.TAG_COMPOUND);
+            for (int n = 0; n < nodes.size(); n++) if (nodes.getCompound(n).getInt("state") != 3) return c.getString("id");
+        }
+        return chapters.isEmpty() ? "" : chapters.getCompound(0).getString("id");
+    }
+
+    interface Clicks {
+        void add(int x, int y, int w, int h, Runnable action);
+    }
+
+    /** Draws the tab inside {@code x0..x1, y0..y1}; returns a tooltip for the node under the mouse, or null. */
+    static List<Component> draw(GuiGraphics g, Font font, int x0, int y0, int x1, int y1, int mx, int my, int accent,
+                                Clicks clicks) {
+        int ink = PlayerMenuScreen.INK, muted = PlayerMenuScreen.MUTED;
+        g.fill(x0, y0, x1, y1, PlayerMenuScreen.FRAME);
+        g.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, PlayerMenuScreen.SHEET);
+        var chapters = chapters();
+        if (chapters.isEmpty()) {
+            String msg = "No quests yet. Quest givers have a title over their head: talk to one to begin.";
+            var lines = MenuLayout.wrap(msg, x1 - x0 - 30, font::width);
+            int cy = (y0 + y1) / 2 - lines.size() * 5;
+            for (String l : lines) {
+                g.drawString(font, l, (x0 + x1 - font.width(l)) / 2, cy, ink, false);
+                cy += 10;
+            }
+            return null;
+        }
+        // chapter list
+        int listW = Math.min(118, (x1 - x0) / 3);
+        int lx = x0 + 5, ly = y0 + 5;
+        g.fill(x0 + listW + 6, y0 + 1, x0 + listW + 7, y1 - 1, PlayerMenuScreen.FRAME);
+        String lastKind = "";
+        int rowsFit = (y1 - y0 - 10) / 12;
+        int total = chapters.size();
+        listScroll = Math.clamp(listScroll, 0, Math.max(0, total - rowsFit + 2));
+        g.enableScissor(x0 + 1, y0 + 1, x0 + listW + 6, y1 - 1);
+        int cy = ly - listScroll * 12;
+        CompoundTag shown = null;
+        for (int i = 0; i < chapters.size(); i++) {
+            var c = chapters.getCompound(i);
+            String kind = c.getString("kind");
+            if (!kind.equals(lastKind)) {
+                g.drawString(font, heading(kind), lx, cy, muted, false);
+                cy += 11;
+                lastKind = kind;
+            }
+            boolean open = c.getBoolean("open");
+            boolean on = c.getString("id").equals(chapter);
+            if (on) {
+                g.fill(lx - 2, cy - 2, x0 + listW + 4, cy + 10, PlayerMenuScreen.STRIP);
+                shown = c;
+            }
+            String label = (open ? "" : "(locked) ") + c.getString("title");
+            int done = 0, all = 0;
+            var nodes = c.getList("nodes", Tag.TAG_COMPOUND);
+            for (int n = 0; n < nodes.size(); n++) {
+                all++;
+                if (nodes.getCompound(n).getInt("state") == 3) done++;
+            }
+            String count = open && all > 0 ? done + "/" + all : "";
+            g.drawString(font, MenuLayout.fit(label, listW - 8 - font.width(count), font::width), lx + 4, cy,
+                    open ? ink : LOCKED, false);
+            if (!count.isEmpty()) g.drawString(font, count, x0 + listW + 2 - font.width(count), cy, muted, false);
+            if (open) {
+                String id = c.getString("id");
+                int rowY = cy;
+                if (rowY > y0 && rowY < y1 - 8) clicks.add(lx - 2, rowY - 2, listW, 12, () -> chapter = id);
+            }
+            cy += 12;
+        }
+        g.disableScissor();
+        // the map
+        int mx0 = x0 + listW + 12, my0 = y0 + 6, mx1 = x1 - 6, my1 = y1 - 6;
+        if (shown == null) return null;
+        g.drawString(font, MenuLayout.fit(shown.getString("title") + " · power rating " + shown.getInt("rating"),
+                mx1 - mx0, font::width), mx0, my0, ink, false);
+        String summary = shown.getString("summary");
+        int top = my0 + 12;
+        if (!summary.isBlank()) {
+            for (String l : MenuLayout.wrap(summary, mx1 - mx0, font::width).stream().limit(2).toList()) {
+                g.drawString(font, l, mx0, top, muted, false);
+                top += 10;
+            }
+        }
+        top += 4;
+        var nodes = shown.getList("nodes", Tag.TAG_COMPOUND);
+        if (nodes.isEmpty()) return null;
+        int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, minY = Integer.MAX_VALUE, maxY = Integer.MIN_VALUE;
+        for (int i = 0; i < nodes.size(); i++) {
+            var n = nodes.getCompound(i);
+            minX = Math.min(minX, n.getInt("x"));
+            maxX = Math.max(maxX, n.getInt("x"));
+            minY = Math.min(minY, n.getInt("y"));
+            maxY = Math.max(maxY, n.getInt("y"));
+        }
+        int spanX = Math.max(1, maxX - minX), spanY = Math.max(1, maxY - minY);
+        int areaW = mx1 - mx0 - 24, areaH = my1 - top - 22;
+        double step = Math.min(GRID, Math.min(areaW / (double) spanX, areaH / (double) spanY));
+        int ox = mx0 + 12 + (int) ((areaW - step * (maxX - minX)) / 2), oy = top + 8;
+        Map<String, int[]> at = new HashMap<>();
+        for (int i = 0; i < nodes.size(); i++) {
+            var n = nodes.getCompound(i);
+            at.put(n.getString("id"), new int[]{ox + (int) Math.round((n.getInt("x") - minX) * step),
+                    oy + (int) Math.round((n.getInt("y") - minY) * step)});
+        }
+        for (int i = 0; i < nodes.size(); i++) {
+            var n = nodes.getCompound(i);
+            int[] b = at.get(n.getString("id"));
+            var req = n.getList("requires", Tag.TAG_STRING);
+            for (int r = 0; r < req.size(); r++) {
+                int[] a = at.get(req.getString(r));
+                if (a != null) line(g, a[0], a[1], b[0], b[1], n.getInt("state") == 0 ? LOCKED : muted);
+            }
+        }
+        List<Component> tip = null;
+        String track = book.getString("track");
+        for (int i = 0; i < nodes.size(); i++) {
+            var n = nodes.getCompound(i);
+            int[] p = at.get(n.getString("id"));
+            int state = n.getInt("state");
+            int colour = switch (state) {
+                case 1 -> OFFERED;
+                case 2 -> accent;
+                case 3 -> DONE;
+                default -> LOCKED;
+            };
+            int r = n.getBoolean("boss") ? 7 : 5;
+            diamond(g, p[0], p[1], r + 1, PlayerMenuScreen.INK);
+            diamond(g, p[0], p[1], r, colour);
+            if (n.getString("id").equals(track)) diamond(g, p[0], p[1], 2, 0xffffffff);
+            String title = n.getString("title");
+            int tw = Math.min(font.width(title), 90);
+            if (state != 0 || n.getBoolean("boss"))
+                g.drawString(font, MenuLayout.fit(title, 90, font::width), p[0] - tw / 2, p[1] + r + 3,
+                        state == 0 ? LOCKED : ink, false);
+            boolean hover = Math.abs(mx - p[0]) <= r + 2 && Math.abs(my - p[1]) <= r + 2;
+            if (hover) tip = tooltip(n);
+            if (state == 2) {
+                String id = n.getString("id");
+                clicks.add(p[0] - r - 2, p[1] - r - 2, 2 * r + 4, 2 * r + 4, () -> {
+                    ClientPayloads.intent("quest_track", id);
+                    book.putString("track", id);
+                });
+            }
+        }
+        g.drawString(font, MenuLayout.fit("Your power rating: " + book.getInt("rating")
+                + "   · gold: offered, coloured: on it (click to follow), green: done", mx1 - mx0, font::width),
+                mx0, my1 - 8, muted, false);
+        return tip;
+    }
+
+    static String heading(String kind) {
+        return switch (kind) {
+            case "story" -> "Story";
+            case "tutorial" -> "How it works";
+            case "daily" -> "Daily jobs";
+            case "weekly" -> "Weekly jobs";
+            default -> "Side stories";
+        };
+    }
+
+    static List<Component> tooltip(CompoundTag n) {
+        var out = new ArrayList<Component>();
+        out.add(Component.literal(n.getString("title")).withStyle(s -> s.withColor(0xffe0b0).withBold(true)));
+        String giver = n.getString("giver");
+        out.add(Component.literal("Power rating " + n.getInt("rating") + (giver.isBlank() ? "" : " · from the " + giver))
+                .withStyle(s -> s.withColor(0xaaaaaa)));
+        if (!n.getString("summary").isBlank()) out.add(Component.literal(n.getString("summary")));
+        int state = n.getInt("state");
+        if (state != 0) {
+            var tasks = n.getList("tasks", Tag.TAG_COMPOUND);
+            for (int i = 0; i < tasks.size(); i++) {
+                var t = tasks.getCompound(i);
+                boolean done = t.getInt("have") >= t.getInt("need");
+                String count = t.getInt("need") > 1 ? " " + t.getInt("have") + "/" + t.getInt("need") : "";
+                out.add(Component.literal((done ? "✔ " : "• ") + t.getString("text") + count)
+                        .withStyle(s -> s.withColor(done ? 0x7fcf6a : 0xffffff)));
+            }
+        } else {
+            out.add(Component.literal("Locked: finish the quests before it first.").withStyle(s -> s.withColor(0xaaaaaa)));
+        }
+        if (!n.getString("reward").isBlank())
+            out.add(Component.literal("Reward: " + n.getString("reward")).withStyle(s -> s.withColor(0xf0c060)));
+        return out;
+    }
+
+    static void diamond(GuiGraphics g, int cx, int cy, int r, int colour) {
+        for (int dy = -r; dy <= r; dy++) {
+            int half = r - Math.abs(dy);
+            g.fill(cx - half, cy + dy, cx + half + 1, cy + dy + 1, colour);
+        }
+    }
+
+    /** A 1-pixel line made of short steps (GuiGraphics has no line primitive). */
+    static void line(GuiGraphics g, int x0, int y0, int x1, int y1, int colour) {
+        int steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+        if (steps == 0) return;
+        for (int i = 0; i <= steps; i += 1) {
+            int x = x0 + (x1 - x0) * i / steps, y = y0 + (y1 - y0) * i / steps;
+            g.fill(x, y, x + 1, y + 1, colour);
+        }
+    }
+
+    /** Look bench: the first story chapter with two quests done and the third under way. */
+    static void benchSample() {
+        var catalog = com.arcaneguilds.quest.QuestCatalog.active();
+        var log = new CompoundTag();
+        var done = new CompoundTag();
+        var active = new CompoundTag();
+        var story = catalog.story();
+        if (!story.isEmpty()) {
+            var quests = catalog.quests(story.get(0));
+            for (int i = 0; i < quests.size(); i++) {
+                if (i < 2) done.putLong(quests.get(i).id(), 1);
+                else if (i == 2) {
+                    int[] prog = new int[quests.get(i).tasks().size()];
+                    if (prog.length > 0) prog[0] = quests.get(i).tasks().get(0).need();
+                    active.putIntArray(quests.get(i).id(), prog);
+                    log.putString("track", quests.get(i).id());
+                }
+            }
+        }
+        log.put("done", done);
+        log.put("active", active);
+        receive(com.arcaneguilds.quest.Quests.book(catalog, log, 6));
+    }
+
+    // ------------------------------------------------------------------ HUD
+
+    /** The tracked quest, top right (under the Edolas journey panel when that is up). */
+    static void hud(GuiGraphics g) {
+        var mc = Minecraft.getInstance();
+        if (mc.player == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen() || mc.screen != null) return;
+        var q = ClientPayloads.state.getCompound("quest");
+        if (q.isEmpty()) return;
+        var font = mc.font;
+        String title = q.getString("title");
+        String task = q.getString("task") + (q.contains("need") ? " " + q.getInt("have") + "/" + q.getInt("need") : "");
+        var lines = font.split(Component.literal(task), 150);
+        int width = font.width(title);
+        for (var l : lines) width = Math.max(width, font.width(l));
+        width += 10;
+        int height = 6 + 11 + lines.size() * 10;
+        int x = g.guiWidth() - width - 6, y = Math.max(6, JourneyHud.bottom + 4);
+        g.fill(x, y, x + width, y + height, 0x90101018);
+        g.fill(x, y, x + 2, y + height, 0xffc9922a);
+        g.drawString(font, title, x + 6, y + 4, 0xfff0c060, true);
+        int cy = y + 15;
+        for (var l : lines) {
+            g.drawString(font, l, x + 6, cy, 0xffe8e8e8, true);
+            cy += 10;
+        }
+    }
+}

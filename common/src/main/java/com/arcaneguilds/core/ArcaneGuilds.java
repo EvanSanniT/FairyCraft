@@ -40,6 +40,7 @@ public final class ArcaneGuilds {
         com.arcaneguilds.magic.MoveGrowth.init();
         com.arcaneguilds.magic.LostHooks.init();
         com.arcaneguilds.magic.ArmourFinds.init();
+        com.arcaneguilds.quest.Quests.init();
         com.arcaneguilds.world.edolas.wanted.WantedRegistry.attributes();
         com.arcaneguilds.world.edolas.mobs.MobsRegistry.attributes();
         com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry.attributes();
@@ -61,6 +62,7 @@ public final class ArcaneGuilds {
                     com.arcaneguilds.core.launch.Firsts.commands(dispatcher);
                     com.arcaneguilds.core.launch.WeeklyBounty.commands(dispatcher);
                     com.arcaneguilds.core.launch.Welcome.commands(dispatcher);
+                    com.arcaneguilds.quest.QuestCommands.register(dispatcher);
                 });
         PlayerEvent.PLAYER_JOIN.register(CommonEvents::login);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.network.Handshake::join);
