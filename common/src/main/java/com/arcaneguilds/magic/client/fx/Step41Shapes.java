@@ -116,7 +116,7 @@ public final class Step41Shapes {
             ribbonBack(c, A, D, back * .85, .14 * fade, hot, .92f * fade);
 
             if (!low) {
-                Step33Shapes.risingPuff(c, "fire", vivid, i % 2 == 0, A[0] - D[0] * .4, A[1], A[2] - D[2] * .4,
+                Step33Shapes.risingPuff(c, "wind", vivid, i % 2 == 0, A[0] - D[0] * .4, A[1], A[2] - D[2] * .4,
                         .34, Math.PI, .72f * fade);
             }
         }
@@ -133,7 +133,7 @@ public final class Step41Shapes {
             for (int i = 0; i < (low ? 3 : 6); i++) {
                 double a = i * TAU / (low ? 3 : 6) + age * .08;
                 fr.at(Math.cos(a) * .75, .1 + .55 * Math.sin(impU * Math.PI + i), reach + Math.sin(a) * .65, B);
-                Step33Shapes.risingPuff(c, "fire", vivid, i % 2 == 0, B[0], B[1], B[2], .42, Math.PI, impA * .82f);
+                Step33Shapes.risingPuff(c, "wind", vivid, i % 2 == 0, B[0], B[1], B[2], .42, Math.PI, impA * .82f);
             }
         }
     }
@@ -369,9 +369,10 @@ public final class Step41Shapes {
             double lift = u > .72 ? (1 - (u - .72) / .28) : 1;
             double y = Math.max(.18, (.9 + 1.45 * MoveShapes.hash(i, 13) + bob) * lift);
             double sz = .18 + .14 * MoveShapes.hash(i, 17);
+            float rockA = u > .78 ? (float) Math.clamp((1 - u) / .22, 0, 1) : 1f;
             fr.at(Math.cos(a) * rr, y, Math.sin(a) * rr, B);
             POSE.origin(B[0], B[1], B[2]).axes(fr.r, fr.u, fr.f).roll(a + age * .15).scale(sz, sz * 1.15, sz * .85);
-            celInk(c, PRISM, Materials.EARTH, i % 3 == 0 ? 0x9B86B3 : 0x7A6D80, 0x362C42, fade, .022f);
+            celInk(c, PRISM, Materials.EARTH, i % 3 == 0 ? 0x9B86B3 : 0x7A6D80, 0x362C42, rockA, .022f);
         }
     }
 
@@ -501,7 +502,7 @@ public final class Step41Shapes {
             for (int i = 0; i < 6; i++) {
                 double a = i * TAU / 6 + .3;
                 fr.at(Math.cos(a) * waveR * .62, .25, Math.sin(a) * waveR * .62, B);
-                Step33Shapes.risingPuff(c, "earth", 0xC89E74, i % 2 == 0, B[0], B[1], B[2], .68, Math.PI, fade * .72f);
+                Step33Shapes.risingPuff(c, "wind", 0xC89E74, i % 2 == 0, B[0], B[1], B[2], .68, Math.PI, fade * .72f);
             }
         }
     }
@@ -524,7 +525,7 @@ public final class Step41Shapes {
         for (int i = 0; i < (low ? 3 : 6); i++) {
             double a = i * TAU / (low ? 3 : 6) + age * .08;
             fr.at(Math.cos(a) * (1.1 + u * .6), -.2 + u * .8, Math.sin(a) * (1.1 + u * .6), B);
-            Step33Shapes.risingPuff(c, "earth", amber, i % 2 == 0, B[0], B[1], B[2], .52, Math.PI, fade * .72f);
+            Step33Shapes.risingPuff(c, "wind", amber, i % 2 == 0, B[0], B[1], B[2], .52, Math.PI, fade * .72f);
         }
     }
 
@@ -558,8 +559,8 @@ public final class Step41Shapes {
         celInk(c, RING, Materials.DEMON, viol, dark, fade * .82f, .028f);
         MeshFx.glow(RING, POSE, Materials.argb(.78f * fade, crim), c.glow());
         fr.at(0, .95, 0, A);
-        POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).roll(-age * .15).scale(.92);
-        MeshFx.glow(STAR6, POSE, Materials.argb(.62f * fade, crim), c.glow());
+        POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).roll(-age * .15).scale(.95);
+        MeshFx.glow(THIN_RING, POSE, Materials.argb(.72f * fade, crim), c.glow());
         int spikes = low ? 5 : 8;
         for (int i = 0; i < spikes; i++) {
             double a = i * TAU / spikes + age * .08;
@@ -571,7 +572,7 @@ public final class Step41Shapes {
             for (int i = 0; i < 6; i++) {
                 double a = i * TAU / 6 + age * .12;
                 fr.at(Math.cos(a) * 1.1, .1 + u * .9, Math.sin(a) * 1.1, B);
-                Step33Shapes.risingPuff(c, "shadow", crim, i % 2 == 0, B[0], B[1], B[2], .58, Math.PI, fade * .78f);
+                Step33Shapes.risingPuff(c, "dark", crim, i % 2 == 0, B[0], B[1], B[2], .58, Math.PI, fade * .78f);
             }
         }
     }
