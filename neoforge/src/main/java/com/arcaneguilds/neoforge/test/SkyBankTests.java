@@ -91,7 +91,7 @@ public class SkyBankTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "sky_bank_2", timeoutTicks = 60)
+    @GameTest(template = "empty", batch = "sky_bank_2", timeoutTicks = 120)
     public static void protectedAndNoMonsters(GameTestHelper h) {
         ensureBuilt(h);
         var level = h.getLevel().getServer().overworld();
@@ -106,16 +106,28 @@ public class SkyBankTests {
                 "animals are fine");
         h.assertFalse(SkyBank.blocksSpawn(zombie, level, ANCHOR.getX() + 500, ANCHOR.getY(), ANCHOR.getZ()),
                 "and nothing changes elsewhere");
-        // The tellers stood in an earlier batch; with no player near, their chunk may have unloaded since,
-        // and entities in unloaded chunks aren't found. Stand them again in that case.
-        if (SkyBank.tellers(level).isEmpty()) SkyBank.placeTellers(level);
-        var tellers = SkyBank.tellers(level);
-        h.assertFalse(tellers.isEmpty(), "the bank has a teller to talk to");
-        var teller = tellers.get(0);
-        h.assertTrue(SkyBank.interact(p, teller), "without Jewel Economy a teller explains instead of trading");
-        h.assertFalse(SkyBank.interact(p, zombie), "other mobs are left alone");
-        h.assertTrue(WarpRules.BANK_FROM_EARTH.equals(WarpRules.bank(true, false, false, false, 0, 0)),
-                "from Edolas you go home first");
-        h.succeed();
+        // The tellers stood in an earlier batch. With no player near, the bank's chunk can unload in between, and
+        // entities in an unloaded chunk aren't found. Keep the chunk loaded, wait for its entities, and stand the
+        // tellers again if they still aren't there.
+        BlockPos desk = SkyBank.spot(level.getServer(), "banker_0");
+        h.assertTrue(desk != null, "the bank has a teller's desk");
+        int cx = desk.getX() >> 4, cz = desk.getZ() >> 4;
+        level.setChunkForced(cx, cz, true);
+        TestWait.until(h, 1, 30, () -> !SkyBank.tellers(level).isEmpty(), () -> {
+            if (SkyBank.tellers(level).isEmpty()) SkyBank.placeTellers(level);
+            TestWait.until(h, 1, 30, () -> !SkyBank.tellers(level).isEmpty(), () -> {
+                try {
+                    var tellers = SkyBank.tellers(level);
+                    h.assertFalse(tellers.isEmpty(), "the bank has a teller to talk to");
+                    h.assertTrue(SkyBank.interact(p, tellers.get(0)), "without Jewel Economy a teller explains instead of trading");
+                    h.assertFalse(SkyBank.interact(p, zombie), "other mobs are left alone");
+                    h.assertTrue(WarpRules.BANK_FROM_EARTH.equals(WarpRules.bank(true, false, false, false, 0, 0)),
+                            "from Edolas you go home first");
+                } finally {
+                    level.setChunkForced(cx, cz, false);
+                }
+                h.succeed();
+            });
+        });
     }
 }
