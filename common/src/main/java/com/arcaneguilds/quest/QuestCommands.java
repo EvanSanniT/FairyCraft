@@ -1,0 +1,134 @@
+package com.arcaneguilds.quest;
+
+import com.arcaneguilds.core.registry.ModRegistry;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.MobSpawnType;
+
+/**
+ * Step 4.3 staff commands, under {@code /fc quest} (op level 2):
+ * <ul><li>{@code npc <person>}: puts a quest giver where you stand, facing the way you face;</li>
+ * <li>{@code place <id> [radius]} / {@code unplace <id>}: names the spot a quest points at;</li>
+ * <li>{@code start|complete|reset <player> <quest>}, {@code reset <player>}: for testing and fixing saves;</li>
+ * <li>{@code info}: what the data holds and any broken links in it.</li></ul>
+ * Players read their quests in the Quest Book (K menu); {@code /quests} prints the tracked one.
+ */
+public final class QuestCommands {
+    private QuestCommands() {}
+
+    public static void register(CommandDispatcher<CommandSourceStack> d) {
+        d.register(Commands.literal("fc").then(Commands.literal("quest").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("npc").then(Commands.argument("person", StringArgumentType.word())
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(QuestCatalog.active().npcs().keySet(), b))
+                        .executes(QuestCommands::npc)))
+                .then(Commands.literal("place").then(Commands.argument("id", StringArgumentType.word())
+                        .executes(c -> place(c, 6))
+                        .then(Commands.argument("radius", IntegerArgumentType.integer(2, 128))
+                                .executes(c -> place(c, IntegerArgumentType.getInteger(c, "radius"))))))
+                .then(Commands.literal("unplace").then(Commands.argument("id", StringArgumentType.word())
+                        .executes(c -> {
+                            boolean had = QuestPlaces.of(c.getSource().getServer()).remove(StringArgumentType.getString(c, "id"));
+                            c.getSource().sendSuccess(() -> Component.literal(had ? "Place removed" : "No such place"), true);
+                            return had ? 1 : 0;
+                        })))
+                .then(Commands.literal("start").then(Commands.argument("player", EntityArgument.player())
+                        .then(quest().executes(c -> act(c, "start")))))
+                .then(Commands.literal("complete").then(Commands.argument("player", EntityArgument.player())
+                        .then(quest().executes(c -> act(c, "complete")))))
+                .then(Commands.literal("reset").then(Commands.argument("player", EntityArgument.player())
+                        .executes(c -> {
+                            Quests.reset(EntityArgument.getPlayer(c, "player"), null);
+                            c.getSource().sendSuccess(() -> Component.literal("Every quest forgotten"), true);
+                            return 1;
+                        })
+                        .then(quest().executes(c -> act(c, "reset")))))
+                .then(Commands.literal("info").executes(QuestCommands::info))));
+        d.register(Commands.literal("quests").executes(c -> {
+            var p = c.getSource().getPlayerOrException();
+            var t = new net.minecraft.nbt.CompoundTag();
+            Quests.writeHud(p, t);
+            var hud = t.getCompound("quest");
+            c.getSource().sendSuccess(() -> Component.literal(hud.isEmpty()
+                    ? "No quest on the go. Quest givers have a title over their head: talk to one. K opens your Quest Book."
+                    : hud.getString("title") + ": " + hud.getString("task")
+                    + (hud.contains("need") ? " " + hud.getInt("have") + "/" + hud.getInt("need") : "")), false);
+            return 1;
+        }));
+    }
+
+    private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> quest() {
+        return Commands.argument("quest", StringArgumentType.greedyString())
+                .suggests((c, b) -> SharedSuggestionProvider.suggest(QuestCatalog.active().quests().keySet(), b));
+    }
+
+    private static int npc(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        var src = c.getSource();
+        var npc = QuestCatalog.active().npcs().get(StringArgumentType.getString(c, "person"));
+        if (npc == null) {
+            src.sendFailure(Component.literal("No such person in quest_npcs"));
+            return 0;
+        }
+        var level = src.getLevel();
+        var e = ModRegistry.QUEST_NPC.get().create(level);
+        if (e == null) return 0;
+        var at = src.getPosition();
+        float yaw = src.getRotation().y;
+        e.moveTo(at.x, at.y, at.z, yaw, 0);
+        e.setYHeadRot(yaw);
+        e.setYBodyRot(yaw);
+        e.finalizeSpawn(level, level.getCurrentDifficultyAt(e.blockPosition()), MobSpawnType.COMMAND, null);
+        e.setPerson(npc);
+        level.addFreshEntity(e);
+        src.sendSuccess(() -> Component.literal("Placed the " + npc.title()), true);
+        return 1;
+    }
+
+    private static int place(CommandContext<CommandSourceStack> c, int radius) throws CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        String id = StringArgumentType.getString(c, "id");
+        QuestPlaces.of(p.server).set(id, p, radius);
+        c.getSource().sendSuccess(() -> Component.literal("Place " + id + " set here, radius " + radius), true);
+        return 1;
+    }
+
+    private static int act(CommandContext<CommandSourceStack> c, String what) throws CommandSyntaxException {
+        var p = EntityArgument.getPlayer(c, "player");
+        var q = QuestCatalog.active().quest(StringArgumentType.getString(c, "quest").trim());
+        if (q == null) {
+            c.getSource().sendFailure(Component.literal("No such quest"));
+            return 0;
+        }
+        boolean ok = switch (what) {
+            case "start" -> Quests.start(p, q);
+            case "complete" -> {
+                if (!Quests.active(p, q.id())) Quests.start(p, q);
+                yield Quests.forceComplete(p, q);
+            }
+            default -> {
+                Quests.reset(p, q.id());
+                yield true;
+            }
+        };
+        c.getSource().sendSuccess(() -> Component.literal((ok ? "Done: " : "Nothing to do: ") + what + " " + q.id()), true);
+        return ok ? 1 : 0;
+    }
+
+    private static int info(CommandContext<CommandSourceStack> c) {
+        var cat = QuestCatalog.active();
+        var src = c.getSource();
+        src.sendSuccess(() -> Component.literal(cat.chapters().size() + " chapters, " + cat.quests().size()
+                + " quests, " + cat.npcs().size() + " people, "
+                + QuestPlaces.of(src.getServer()).all().size() + " places set"), false);
+        for (String e : cat.errors()) src.sendSuccess(() -> Component.literal("! " + e), false);
+        return 1;
+    }
+}

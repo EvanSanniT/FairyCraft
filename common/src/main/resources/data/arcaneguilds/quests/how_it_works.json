@@ -1,0 +1,39 @@
+{
+  "title": "How it works",
+  "kind": "tutorial",
+  "order": 0,
+  "rating": 1,
+  "summary": "The Guild Trainer walks you through casting, fighting and the Quest Book.",
+  "quests": [
+    {
+      "id": "first_spells", "title": "First Spells", "giver": "guild_trainer", "turn_in": "guild_trainer",
+      "summary": "Pick a move with Shift and the scroll wheel, then cast it with R.",
+      "start": "Show me what your magic can do. Pick a move with Shift and scroll, cast it with R, and land five hits on anything.",
+      "done": "Good. Every school casts like that: the second move is your area or guard spell.",
+      "x": 0, "y": 0,
+      "tasks": [{"type": "hit", "count": 5, "text": "Land 5 spells (Shift + scroll picks, R casts)"}],
+      "rewards": {"xp": 120, "jewel": 50}
+    },
+    {
+      "id": "real_fight", "title": "A Real Fight", "giver": "guild_trainer", "turn_in": "guild_trainer",
+      "requires": ["first_spells"],
+      "summary": "Beat the training foes the Trainer sends at you. Dash with C if they get close.",
+      "start": "Targets don't hit back. These will. Use C to dash out of reach.",
+      "done": "You'll do. Foes on a quest grow with your power rating, so they never stop being a fight.",
+      "x": 1, "y": 0,
+      "tasks": [{"type": "defeat", "target": "minecraft:zombie", "count": 3, "name": "Training Foe",
+                 "text": "Defeat 3 training foes"}],
+      "rewards": {"xp": 250, "jewel": 80, "cache": "common"}
+    },
+    {
+      "id": "the_quest_book", "title": "The Quest Book", "giver": "guild_trainer", "turn_in": "guild_master",
+      "requires": ["real_fight"],
+      "summary": "Open the Quest Book (K, Quests tab), then report to the Guild Master.",
+      "start": "Open your K menu and look under Quests: everything you take on is written there. Then go and see the Guild Master.",
+      "done": "So you're the new one. Good timing: there's someone here who needs help.",
+      "x": 2, "y": 0,
+      "tasks": [{"type": "talk", "target": "guild_master", "text": "Report to the Guild Master"}],
+      "rewards": {"xp": 150, "jewel": 50, "items": [{"id": "minecraft:bread", "count": 4}]}
+    }
+  ]
+}

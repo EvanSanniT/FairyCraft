@@ -220,6 +220,10 @@ public final class ClientEvents {
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.ZODIAC_HOST,
                 net.minecraft.client.renderer.entity.NoopRenderer::new);
+        // Step 4.3: quest givers on the player model, in their own outfits.
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.QUEST_NPC,
+                com.arcaneguilds.quest.client.QuestNpcRenderer::new);
         // Step T1.4: the gate demons are box models (Evan, Dec 16: the blocky look); the fx pass adds their glows.
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.GATE_DEMON,
@@ -272,6 +276,7 @@ public final class ClientEvents {
         ClientGuiEvent.RENDER_HUD.register((g, dt) -> com.arcaneguilds.world.edolas.client.LensFlare.draw(g));  // first: under the HUD
         ClientGuiEvent.RENDER_HUD.register((g, dt) -> draw(g));
         ClientGuiEvent.RENDER_HUD.register((g, dt) -> JourneyHud.draw(g));  // E3.8
+        ClientGuiEvent.RENDER_HUD.register((g, dt) -> QuestBook.hud(g));  // Step 4.3
     }
 
     /** True for chosen/trial mages (vanilla health hearts are skipped while armor and absorption stay). */
