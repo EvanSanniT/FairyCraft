@@ -245,6 +245,7 @@ public final class ArcaneGuilds {
                         com.arcaneguilds.world.edolas.wanted.Wanted.soldierKilled(soldier, source);
                     com.arcaneguilds.world.edolas.GateQuest.died(entity, source);
                     com.arcaneguilds.core.launch.WeeklyBounty.died(entity, source);
+                    com.arcaneguilds.bounty.Bounties.died(entity, source);           // player bounties
                     if (entity instanceof ServerPlayer p) {
                         PracticeArena.stripPracticeItems(p);
                         com.arcaneguilds.magic.PowerUps.stop(p, false);

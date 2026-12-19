@@ -52,7 +52,12 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/port vote library` | Votes for the library hall upgrade. |
 | `/firsts` | The Hall of Firsts (the first player to reach each milestone) and the 4 Founding Guilds. |
 | `/firsts reset <key>` | Staff: clears a wrong first or founding guild by its key. |
-| `/bounty` | This week's bounty hunt and your progress (Jewel and XP, once a week, Monday to Sunday UTC). |
+| `/bounty clear <player>` | Staff: takes every bounty off a player and gives each poster their Jewel back. |
+| `/bounty` | This week's bounty hunt and your progress (Jewel and XP, once a week, Monday to Sunday UTC), and how many players are wanted. |
+| `/bounty set <player> <amount>` | Puts Jewel from your Jewel Economy bank on a player's head (500 J to 10,000,000 J at a time; bounties on one player add up). Whoever kills them is paid the lot into their bank. Their own guild can't claim it (guildmates can't hurt each other anyway). Not refundable. |
+| `/bounty list` | The 10 most wanted players and their bounties. |
+| `/bounty check` | The bounty on your own head. |
+| `/bounty check <player>` | The bounty on a player. |
 | `/quests` | Your tracked quest and its next task. The whole Quest Book is in the K menu (Quests tab). |
 | `/guide` | The starter guide: keys, ranks, guilds, the bounty, Lost Magic and the realms. |
 | `/spiritworld` | The Spirit World's status and your training time this week. |
