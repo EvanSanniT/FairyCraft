@@ -44,6 +44,19 @@ class Step47RulesTest {
     }
 
     @Test
+    void storyTiersAndFoundRaritiesCoverTheWholeRatingCurve() {
+        var armour = ArmourCatalog.bundled();
+        var shopRatings = armour.town().values().stream().filter(ArmourCatalog.TownSet::shop)
+                .map(ArmourCatalog.TownSet::rating).collect(Collectors.toSet());
+        assertTrue(shopRatings.containsAll(Set.of(125, 193, 279, 354, 394, 473, 529)));
+        for (var rarity : ArsenalEntry.Rarity.values()) {
+            var bands = armour.world(rarity).stream()
+                    .map(set -> (set.rating() - 1) / 100).collect(Collectors.toSet());
+            assertEquals(Set.of(0, 1, 2, 3, 4, 5), bands, rarity.name());
+        }
+    }
+
+    @Test
     void everyWeaponHasAProfileAndMasteryImprovesAllThreeStats() {
         var kits = MagicKits.bundled();
         var tuning = WeaponTuning.bundled();

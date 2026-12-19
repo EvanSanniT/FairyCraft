@@ -1,7 +1,9 @@
 package com.arcaneguilds.neoforge.test;
 
 import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.core.registry.ModRegistry;
 import com.arcaneguilds.magic.School;
+import com.arcaneguilds.magic.kit.ArsenalEntry.Rarity;
 import com.arcaneguilds.world.edolas.arms.ArmRules.Kind;
 import com.arcaneguilds.world.edolas.arms.ArmsRegistry;
 import com.arcaneguilds.world.edolas.lacrima.Charges;
@@ -133,15 +135,19 @@ public class RaidTests {
         var p = MagicTrainingTests.survivalPlayer(h);
         try {
             long week = RaidRules.week(System.currentTimeMillis());
+            var cache = ModRegistry.ARMOUR_CACHES.get(Rarity.EPIC).get();
             h.assertTrue(Raid.claim(p, data, week), "the first kill of the week pays");
             for (var piece : RaidRegistry.set())
                 h.assertTrue(p.getInventory().countItem(piece.get()) == 1, "with the Kingslayer armour");
+            h.assertTrue(p.getInventory().countItem(cache) == 1, "and one Epic armour cache");
             h.assertTrue(Raid.hasTitle(p), "and the Kingslayer title");
             var team = level.getScoreboard().getPlayersTeam(p.getScoreboardName());
             h.assertTrue(team != null && team.getPlayerPrefix().getString().startsWith(RaidRules.TITLE), "shown before their name");
             h.assertFalse(Raid.claim(p, data, week), "a second kill that week pays nothing");
             h.assertTrue(p.getInventory().countItem(RaidRegistry.HELM.get()) == 1, "no second set");
+            h.assertTrue(p.getInventory().countItem(cache) == 1, "no second cache");
             h.assertTrue(Raid.claim(p, data, week + 1), "the next week pays again");
+            h.assertTrue(p.getInventory().countItem(cache) == 2, "the next week also awards a cache");
         } finally {
             data.claimed.remove(p.getUUID());
             data.setDirty();

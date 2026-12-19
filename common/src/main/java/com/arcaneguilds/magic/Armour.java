@@ -9,8 +9,11 @@ import com.arcaneguilds.magic.kit.ArmourCatalog.Bonus;
 import com.arcaneguilds.magic.kit.ArmourCatalog.Piece;
 import com.arcaneguilds.magic.kit.ArmourCatalog.RequipSet;
 import com.arcaneguilds.magic.kit.ArmourCatalog.Slot;
+import com.arcaneguilds.magic.kit.ArsenalEntry.Rarity;
 import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.magic.kit.MoveShape;
+import com.arcaneguilds.magic.kit.MagicRole;
+import com.arcaneguilds.magic.progress.Stats;
 import com.arcaneguilds.port.Bellwake;
 import com.arcaneguilds.world.edolas.wanted.Wanted;
 import net.minecraft.nbt.CompoundTag;
@@ -129,11 +132,10 @@ public final class Armour {
 
     /**
      * Step 4.7 fix round (Evan, Dec 19): one found or quest-given piece of {@code rarity}. Picks that rarity's set
-     * nearest above the player's story rating (so it grows with them; a piece past their rating waits until they
-     * reach it), in a slot they don't own yet. With every slot of every fitting set owned, it pays Jewel instead.
+     * nearest to the player's story rating in a slot they don't own yet. Gear above that rating can be saved for later. With every slot of every fitting set owned, it pays Jewel instead.
      * Returns the set id, "jewel", or null when nothing could be given.
      */
-    public static String grantFind(ServerPlayer player, com.arcaneguilds.magic.kit.ArsenalEntry.Rarity rarity,
+    public static String grantFind(ServerPlayer player, Rarity rarity,
                                    net.minecraft.util.RandomSource random) {
         if (player == null || rarity == null) return null;
         var saved = saved(player);
@@ -141,9 +143,11 @@ public final class Armour {
         int rating = rating(player);
         var fits = new java.util.ArrayList<com.arcaneguilds.magic.kit.ArmourCatalog.TownSet>();
         for (var set : sets) if (set.rating() <= rating + FIND_REACH && set.rating() >= rating - FIND_REACH * 3) fits.add(set);
-        if (fits.isEmpty() && !sets.isEmpty()) fits.add(sets.get(sets.get(0).rating() > rating ? 0 : sets.size() - 1));
-        // Highest-rated fitting set first, then the next, so a find feels like an upgrade.
-        fits.sort(java.util.Comparator.comparingInt(com.arcaneguilds.magic.kit.ArmourCatalog.TownSet::rating).reversed());
+        var closest = java.util.Comparator
+                .comparingInt((com.arcaneguilds.magic.kit.ArmourCatalog.TownSet set) -> Math.abs(set.rating() - rating))
+                .thenComparingInt(com.arcaneguilds.magic.kit.ArmourCatalog.TownSet::rating);
+        if (fits.isEmpty()) sets.stream().min(closest).ifPresent(fits::add);
+        fits.sort(closest);
         for (var set : fits) {
             var open = new java.util.ArrayList<Slot>();
             for (Slot slot : Slot.values()) if (!owns(saved, slot, set.id())) open.add(slot);
@@ -155,7 +159,6 @@ public final class Armour {
                 player.displayClientMessage(Component.translatable("armour.arcaneguilds.found", title(set.id()),
                         Component.translatable("armour.arcaneguilds.slot." + slot.id()),
                         Component.literal(rarity.label).withColor(rarity.color)), false);
-            ModNetwork.sync(player);
             return set.id();
         }
         int jewel = FIND_JEWEL[rarity.ordinal()];
@@ -172,6 +175,13 @@ public final class Armour {
     static final int FIND_REACH = 40;
     /** Jewel paid by a cache whose gear the player already owns in full, by rarity. */
     static final int[] FIND_JEWEL = {10, 20, 40, 80, 160};
+
+    /** Gives a quest recipient a tradable cache of the authored rarity. */
+    public static boolean grantReward(ServerPlayer player, Rarity rarity) {
+        if (player == null || rarity == null) return false;
+        var stack = ArmourFinds.cache(rarity);
+        return player.getInventory().add(stack) || player.drop(stack, false) != null;
+    }
 
     /** Shared award path for authored quest rewards and the existing boss encounters. */
     public static boolean grantReward(ServerPlayer player, String id) {
@@ -289,16 +299,26 @@ public final class Armour {
         tag.putDouble("toughness", piece.toughness());
     }
 
+    public static final double HIGH_SPEED_RUN = .56;
+    private static final double VANILLA_GRASS_SPRINT = .2806;
+
     public static double speedBonus(ServerPlayer p) {
         var set = requipped(p);
         if (set == null) return 0;
-        return switch (set.bonus()) {
+        double requested = switch (set.bonus()) {
             case CLEAR_HEART -> .20;
             case RABBIT, LIGHTNING_EMPRESS, WIND_GOD -> .12;
             case BLACK_WING, SEDUCTION -> .08;
             case PURGATORY -> -.12;
             default -> 0;
         };
+        var role = MagicKits.role(Casting.state(p));
+        double base = 1 + Stats.speedBonus(p) + (role == MagicRole.SPEED ? MagicRole.SPEED_BONUS : 0);
+        // Stat and gear modifiers add to the base. The held travel form multiplies that result.
+        double ceiling = HIGH_SPEED_RUN / VANILLA_GRASS_SPRINT / TravelModes.speedMultiplier(p);
+        // Codex's ceiling: a drawn Requip set holds the total at High Speed's run (it can trim a mage already past it,
+        // e.g. max Speed in Flight Armor) but never pushes below it.
+        return Math.min(requested, ceiling - base);
     }
 
     static void syncAttributes(ServerPlayer player) {

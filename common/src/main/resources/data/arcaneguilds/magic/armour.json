@@ -274,6 +274,13 @@
       "toughness": 3
     },
     {
+      "id": "arcaneguilds:galuna_moonstone_mail",
+      "rarity": "legendary",
+      "rating": 99,
+      "defense": 58,
+      "toughness": 4
+    },
+    {
       "id": "arcaneguilds:fiore_wanderers_cloak",
       "rarity": "common",
       "rating": 110,
@@ -300,6 +307,13 @@
       "rating": 180,
       "defense": 63,
       "toughness": 6
+    },
+    {
+      "id": "arcaneguilds:era_council_warden_plate",
+      "rarity": "legendary",
+      "rating": 190,
+      "defense": 70,
+      "toughness": 7
     },
     {
       "id": "arcaneguilds:crocus_watch_leathers",
@@ -330,6 +344,13 @@
       "toughness": 8
     },
     {
+      "id": "arcaneguilds:sun_palace_regalia",
+      "rarity": "legendary",
+      "rating": 295,
+      "defense": 76,
+      "toughness": 9
+    },
+    {
       "id": "arcaneguilds:bosco_mercenary_gear",
       "rarity": "common",
       "rating": 310,
@@ -341,6 +362,13 @@
       "rarity": "rare",
       "rating": 330,
       "defense": 66,
+      "toughness": 7
+    },
+    {
+      "id": "arcaneguilds:tenrou_pilgrims_robe",
+      "rarity": "uncommon",
+      "rating": 341,
+      "defense": 60,
       "toughness": 7
     },
     {
@@ -384,6 +412,20 @@
       "rating": 480,
       "defense": 80,
       "toughness": 9
+    },
+    {
+      "id": "arcaneguilds:abyss_palace_relic_mail",
+      "rarity": "legendary",
+      "rating": 495,
+      "defense": 88,
+      "toughness": 10
+    },
+    {
+      "id": "arcaneguilds:bellwake_dockhand_coat",
+      "rarity": "common",
+      "rating": 505,
+      "defense": 60,
+      "toughness": 7
     },
     {
       "id": "arcaneguilds:worth_woodsea_ranger_garb",
