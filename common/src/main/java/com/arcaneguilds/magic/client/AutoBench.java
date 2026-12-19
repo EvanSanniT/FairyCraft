@@ -803,7 +803,8 @@ final class AutoBench {
             started = false;
             locked = false;
             if (job == null) {
-                if (!Boolean.getBoolean("fairycraft.benchFormsOnly")) {
+                if (!Boolean.getBoolean("fairycraft.benchFormsOnly")
+                        && !"1".equals(System.getenv("FC_BENCH_41_PILOT"))) {
                     LookBench.keepHud = false;
                     LookBench.reset();
                     savedGuiScale = mc.options.guiScale().get();

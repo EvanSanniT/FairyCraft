@@ -58,6 +58,7 @@ final class FxPresets {
         boolean strikeOriginZ;
         boolean aimTellAtB;
         boolean targetGroundSeal;
+        boolean showLinger;
         double benchRange = -1;
         int benchDuration = 10;
         int benchImpactOffset = -1;
@@ -79,6 +80,7 @@ final class FxPresets {
         Preset benchRange(double r) { this.benchRange = r; return this; }
         Preset duration(int d) { this.benchDuration = d; return this; }
         Preset impactOffset(int o) { this.benchImpactOffset = o; return this; }
+        Preset showLinger() { this.showLinger = true; return this; }
         Preset world(WorldDrawer w) { this.world = w; return this; }
         Preset bench(BenchDrawer b) { this.bench = b; return this; }
 
@@ -269,7 +271,7 @@ final class FxPresets {
                 });
 
         reg("arcaneguilds:ice_lance", Materials.ICE, Mark.FROST, Pose.FIST_ON_PALM)
-                .projectileTrail().duration(22).benchRange(10)
+                .projectileTrail().duration(22).impactOffset(13).showLinger().benchRange(10)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
                     if (tell) com.arcaneguilds.magic.client.fx.PilotIceShapes.lanceTell(
                             m.canvas(), LedgerEffects.frame(m, 0, 0, 0), u, u * t.duration(), lowFx);
@@ -277,7 +279,7 @@ final class FxPresets {
                             m.canvas(), LedgerEffects.frame(m, 0, 0, 0), Math.max(4, len), u, u * t.duration(), lowFx);
                 })
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
-                    double s = elapsed / (double) Math.max(1, duration);
+                    double s = elapsed <= 2 ? .24 + elapsed * .05 : elapsed / (double) Math.max(1, duration);
                     com.arcaneguilds.magic.client.fx.PilotIceShapes.lances(canvas,
                             LedgerEffects.frame(LedgerEffects.basis(canvas,
                                     eye.add(0, -.25, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
@@ -701,7 +703,7 @@ final class FxPresets {
                 });
 
         reg("arcaneguilds:snow_dragon", Materials.LYON_ICE, Mark.FROST, Pose.FIST_ON_PALM)
-                .groundSeal().duration(24).benchRange(12)
+                .groundSeal().duration(24).impactOffset(15).showLinger().benchRange(12)
                 .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
                     if (tell) com.arcaneguilds.magic.client.fx.PilotIceShapes.snowDragonTell(
                             m.canvas(), LedgerEffects.frame(m, 0, 0, 0),
@@ -712,10 +714,11 @@ final class FxPresets {
                 })
                 .bench((canvas, cam, d, feet, eye, elapsed, duration, p1, p2) -> {
                     double s = elapsed / (double) Math.max(1, duration);
+                    double headZ = elapsed <= 2 ? 6.2 + elapsed * .8 : 11 * Math.min(1, s * 1.65);
                     com.arcaneguilds.magic.client.fx.PilotIceShapes.snowDragon(canvas,
                             LedgerEffects.frame(LedgerEffects.basis(canvas,
                                     eye.add(0, -.25, 0).subtract(cam), new Vec3(0, 0, 1), d), 0, 0, 0),
-                            11 * Math.min(1, s * 1.25), 11, elapsed, duration, LedgerEffects.low());
+                            headZ, 11, elapsed, duration, LedgerEffects.low());
                     return true;
                 });
 

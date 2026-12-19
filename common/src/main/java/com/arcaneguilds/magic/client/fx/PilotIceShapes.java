@@ -53,7 +53,8 @@ public final class PilotIceShapes {
         POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(age * .06).scale(radius);
         MeshFx.body(RING, POSE, Materials.ICE.tile(), Materials.argb(alpha * .82f, lit),
                 Materials.argb(alpha * .82f, edge), MeshFx.FULL_BRIGHT, c.translucent());
-        MeshFx.outline(RING, POSE, MeshFx.outlineWidth(.026f, POSE), Materials.INK, c.ink());
+        if (alpha >= .52f)
+            MeshFx.outline(RING, POSE, MeshFx.outlineWidth(.026f, POSE), Materials.INK, c.ink());
         MeshFx.glow(RING, POSE, Materials.argb(alpha * .65f, lit), c.glow());
 
         POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(-age * .09).scale(radius * .74);
@@ -63,7 +64,8 @@ public final class PilotIceShapes {
                 .scale(radius * .68, radius * .68, .022);
         MeshFx.body(STAR6, POSE, Materials.ICE_GLASS.tile(), Materials.argb(alpha * .48f, lit),
                 Materials.argb(alpha * .48f, edge), MeshFx.FULL_BRIGHT, c.translucent());
-        MeshFx.outline(STAR6, POSE, MeshFx.outlineWidth(.018f, POSE), Materials.argb(alpha * .85f, edge), c.ink());
+        if (alpha >= .52f)
+            MeshFx.outline(STAR6, POSE, MeshFx.outlineWidth(.018f, POSE), Materials.argb(1, edge), c.ink());
         MeshFx.glow(STAR6, POSE, Materials.argb(alpha * .52f, core), c.glow());
 
         // Six perimeter frost diamond nodes around the outer ring.
@@ -86,7 +88,8 @@ public final class PilotIceShapes {
         POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(0.35).scale(radius, radius, .025);
         MeshFx.body(STAR6, POSE, Materials.ICE.tile(), Materials.argb(alpha * .7f, lit),
                 Materials.argb(alpha * .7f, edge), c.light(), c.translucent());
-        MeshFx.outline(STAR6, POSE, MeshFx.outlineWidth(.022f, POSE), Materials.argb(alpha * .75f, edge), c.ink());
+        if (alpha >= .52f)
+            MeshFx.outline(STAR6, POSE, MeshFx.outlineWidth(.022f, POSE), Materials.argb(1, edge), c.ink());
         POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(0.9).scale(radius * .78);
         MeshFx.glow(RING, POSE, Materials.argb(alpha * .45f, core), c.glow());
         // Six radial frost crack spines etched outward along the ground plane.
@@ -123,8 +126,9 @@ public final class PilotIceShapes {
             MeshFx.body(i % 2 == 0 ? SHARD : DEBRIS_CHUNK, POSE, Materials.ICE.tile(),
                     Materials.argb(alpha, i % 3 == 0 ? ICE_CORE : lit),
                     Materials.argb(alpha, edge), c.light(), alpha > .96f ? c.solid() : c.translucent());
-            MeshFx.outline(i % 2 == 0 ? SHARD : DEBRIS_CHUNK, POSE, MeshFx.outlineWidth(.02f, POSE),
-                    Materials.INK, c.ink());
+            if (alpha >= .45f)
+                MeshFx.outline(i % 2 == 0 ? SHARD : DEBRIS_CHUNK, POSE, MeshFx.outlineWidth(.02f, POSE),
+                        Materials.INK, c.ink());
         }
     }
 
@@ -207,7 +211,7 @@ public final class PilotIceShapes {
 
         // Lingering big seal at Gray's hands fading over the first half of flight.
         float sealFade = (float) Math.clamp(1.15 - s * 1.65, 0, 1);
-        if (sealFade > .02f)
+        if (sealFade > .05f)
             iceSeal(c, fr, 0, 0, .25, false, 1.35, age, ICE_LIT, ICE_CORE, ICE_EDGE, sealFade);
 
         // Travel phase (0..0.72): three bold multi-part cel-shaded crystal lances converging sharply on target.
@@ -263,10 +267,12 @@ public final class PilotIceShapes {
         if (s >= .52) {
             double impU = Math.clamp((s - .52) / .48, 0, 1);
             double impAge = impU * 14.0;
-            float fade = (float) Math.clamp(1.25 - impU * 1.05, 0, 1);
+            float decalFade = (float) Math.clamp(1.15 - impU * .55, .58, 1);
+            float debrisFade = (float) Math.clamp(1.2 - impU * .68, .5, 1);
+            float mistFade = (float) Math.clamp(1.15 - impU * .55, .55, 1);
 
             frostDecal(c, fr, 0, groundY, reach, 1.55 + .45 * Math.min(1, impU * 2), age,
-                    ICE_LIT, ICE_CORE, ICE_EDGE, Math.min(1f, fade * 1.15f));
+                    ICE_LIT, ICE_CORE, ICE_EDGE, decalFade);
 
             // Sharp shatter starburst & expanding ground shockwave ring.
             if (impU < .55) {
@@ -282,8 +288,8 @@ public final class PilotIceShapes {
             }
 
             crystalDebris(c, fr, 0, .05, reach, groundY, impAge * .72, low ? 7 : 12, .24,
-                    ICE_LIT, ICE_EDGE, fade);
-            frostMist(c, fr, 0, groundY, reach, 1.35 + .4 * impU, age, low ? 4 : 8, ICE_LIT, fade);
+                    ICE_LIT, ICE_EDGE, debrisFade);
+            frostMist(c, fr, 0, groundY, reach, 1.35 + .4 * impU, age, low ? 5 : 9, ICE_LIT, mistFade);
         }
     }
 
@@ -325,9 +331,9 @@ public final class PilotIceShapes {
         double groundY = -1.42;
         double u = Math.clamp(age / Math.max(1, duration), 0, 1);
 
-        // Persistent caster ground seal + lane frost wake fading smoothly.
-        float sealFade = (float) Math.clamp(1.2 - u * 1.15, 0, 1);
-        if (sealFade > .02f) {
+        // Persistent caster ground seal + lane frost wake fading smoothly (no dark outline below .52 alpha).
+        float sealFade = (float) Math.clamp(1.15 - u * 1.35, 0, 1);
+        if (sealFade > .05f) {
             iceSeal(c, fr, 0, groundY, .45, true, 2.2, age, LYON_LIT, LYON_CORE, LYON_EDGE, sealFade);
             iceSeal(c, fr, 0, .1, .55, false, 1.35, -age, LYON_LIT, LYON_CORE, LYON_EDGE, sealFade * .8f);
         }
@@ -335,7 +341,7 @@ public final class PilotIceShapes {
         // Frost trail decal left along the lane behind the dragon (visual only).
         double covered = Math.min(reach, Math.max(1.5, headZ));
         frostDecal(c, fr, 0, groundY, covered * .5, Math.min(2.4, 1.45 + covered * .06), age,
-                LYON_LIT, LYON_CORE, LYON_EDGE, sealFade * .85f);
+                LYON_LIT, LYON_CORE, LYON_EDGE, Math.max(.42f, sealFade * .85f));
 
         // Serpentine charging ice dragon body & sculpted head (fade cleanly into shatter crash).
         if (u < .86) {
@@ -358,7 +364,8 @@ public final class PilotIceShapes {
                 MeshFx.body(DRAGON_WING, POSE, Materials.LYON_ICE.tile(),
                         Materials.argb(dragonA * .92f, LYON_CORE), Materials.argb(dragonA * .92f, LYON_EDGE),
                         c.light(), c.translucent());
-                MeshFx.outline(DRAGON_WING, POSE, MeshFx.outlineWidth(.026f, POSE), Materials.INK, c.ink());
+                if (dragonA >= .45f)
+                    MeshFx.outline(DRAGON_WING, POSE, MeshFx.outlineWidth(.026f, POSE), Materials.INK, c.ink());
             }
 
             // 10 articulated undulating serpentine segments tapering to a crystalline tail spike.
@@ -384,7 +391,8 @@ public final class PilotIceShapes {
                             Materials.argb(dragonA, i % 2 == 0 ? LYON_LIT : LYON_MID),
                             Materials.argb(dragonA, LYON_EDGE), c.light(),
                             dragonA > .95f ? c.solid() : c.translucent());
-                    MeshFx.outline(DRAGON_SEG, POSE, MeshFx.outlineWidth(.026f, POSE), Materials.INK, c.ink());
+                    if (dragonA >= .45f)
+                        MeshFx.outline(DRAGON_SEG, POSE, MeshFx.outlineWidth(.026f, POSE), Materials.INK, c.ink());
                 }
 
                 // Diamond dorsal ice spine fin sprouting up from each segment.
@@ -394,7 +402,8 @@ public final class PilotIceShapes {
                 MeshFx.body(DRAGON_FIN, POSE, Materials.LYON_ICE.tile(),
                         Materials.argb(dragonA, LYON_CORE), Materials.argb(dragonA, LYON_MID),
                         c.light(), c.translucent());
-                MeshFx.outline(DRAGON_FIN, POSE, MeshFx.outlineWidth(.02f, POSE), Materials.INK, c.ink());
+                if (dragonA >= .45f)
+                    MeshFx.outline(DRAGON_FIN, POSE, MeshFx.outlineWidth(.02f, POSE), Materials.INK, c.ink());
 
                 if (!low && i % 2 == 0) {
                     Step33Shapes.risingPuff(c, "ice", LYON_LIT, i % 4 == 0, B[0], B[1], B[2],
@@ -408,11 +417,13 @@ public final class PilotIceShapes {
         if (u >= .56) {
             double impU = Math.clamp((u - .56) / .44, 0, 1);
             double impAge = impU * 14.0;
-            float fade = (float) Math.clamp(1.25 - impU * 1.05, 0, 1);
+            float decalFade = (float) Math.clamp(1.15 - impU * .55, .58, 1);
+            float debrisFade = (float) Math.clamp(1.2 - impU * .68, .5, 1);
+            float mistFade = (float) Math.clamp(1.15 - impU * .55, .55, 1);
             double impZ = Math.min(reach, headZ);
 
             frostDecal(c, fr, 0, groundY, impZ, 2.35 + .75 * Math.min(1, impU * 1.8), age,
-                    LYON_LIT, LYON_CORE, LYON_EDGE, Math.min(1f, fade * 1.15f));
+                    LYON_LIT, LYON_CORE, LYON_EDGE, decalFade);
 
             if (impU < .55) {
                 float flashA = (float) (1 - impU / .55);
@@ -427,8 +438,8 @@ public final class PilotIceShapes {
             }
 
             crystalDebris(c, fr, 0, .25, impZ, groundY, impAge * .75, low ? 9 : 16, .3,
-                    LYON_LIT, LYON_EDGE, fade);
-            frostMist(c, fr, 0, groundY, impZ, 2.25 + .55 * impU, age, low ? 6 : 11, LYON_LIT, fade);
+                    LYON_LIT, LYON_EDGE, debrisFade);
+            frostMist(c, fr, 0, groundY, impZ, 2.25 + .55 * impU, age, low ? 6 : 11, LYON_LIT, mistFade);
         }
     }
 
@@ -445,38 +456,46 @@ public final class PilotIceShapes {
         MeshFx.body(DRAGON_SNOUT, POSE, Materials.LYON_ICE.tile(),
                 Materials.argb(alpha, LYON_CORE), Materials.argb(alpha, LYON_EDGE),
                 c.light(), alpha > .95f ? c.solid() : c.translucent());
-        MeshFx.outline(DRAGON_SNOUT, POSE, MeshFx.outlineWidth(.032f, POSE), Materials.INK, c.ink());
+        if (alpha >= .45f)
+            MeshFx.outline(DRAGON_SNOUT, POSE, MeshFx.outlineWidth(.032f, POSE), Materials.INK, c.ink());
         POSE.scale(scale * .84, scale * .84, scale * 1.05);
         MeshFx.glow(DRAGON_SNOUT, POSE, Materials.argb(.32f * alpha, LYON_CORE), c.glow());
 
-        // Hinged roaring lower jaw tilted downward.
-        fr.at(x, y - (.12 + jawOpen * .36) * scale, z - .06 * scale, B);
-        fr.dir(yawBias, -jawOpen * .75, 1, D);
+        // Hinged roaring lower jaw tilted downward + glowing breath core in the maw.
+        double roar = Math.max(.26, jawOpen + .12);
+        fr.at(x, y - (.12 + roar * .42) * scale, z - .06 * scale, B);
+        fr.dir(yawBias, -roar * .85, 1, D);
         norm(D);
         POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).scale(scale * .95);
         MeshFx.body(DRAGON_JAW, POSE, Materials.LYON_ICE.tile(),
                 Materials.argb(alpha, LYON_LIT), Materials.argb(alpha, LYON_EDGE),
                 c.light(), alpha > .95f ? c.solid() : c.translucent());
-        MeshFx.outline(DRAGON_JAW, POSE, MeshFx.outlineWidth(.026f, POSE), Materials.INK, c.ink());
+        if (alpha >= .45f)
+            MeshFx.outline(DRAGON_JAW, POSE, MeshFx.outlineWidth(.026f, POSE), Materials.INK, c.ink());
+        fr.at(x, y - .06 * scale, z + .24 * scale, B);
+        POSE.origin(B[0], B[1], B[2]).axes(fr.r, fr.u, fr.f).scale(.18 * scale, .12 * scale, .22 * scale);
+        MeshFx.glow(ORB, POSE, Materials.argb(alpha * .78f, ICE_CORE), c.glow());
 
-        // Swept twin curved crystalline horns + sharp fangs + glowing eyes.
+        // Swept twin curved crystalline horns + sharp razor fangs + glowing eyes.
         for (int s = -1; s <= 1; s += 2) {
             fr.at(x + s * .28 * scale, y + .28 * scale, z - .32 * scale, B);
             fr.dir(s * .55, .62, -.85, D);
             POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).scale(scale * .95);
             MeshFx.body(DRAGON_HORN, POSE, Materials.LYON_ICE.tile(),
                     Materials.argb(alpha, LYON_CORE), Materials.argb(alpha, LYON_MID),
-                    c.light(), c.solid());
-            MeshFx.outline(DRAGON_HORN, POSE, MeshFx.outlineWidth(.024f, POSE), Materials.INK, c.ink());
+                    c.light(), alpha > .95f ? c.solid() : c.translucent());
+            if (alpha >= .45f)
+                MeshFx.outline(DRAGON_HORN, POSE, MeshFx.outlineWidth(.024f, POSE), Materials.INK, c.ink());
 
-            // Upper fang peeking under snout.
-            fr.at(x + s * .18 * scale, y - .08 * scale, z + .55 * scale, B);
-            fr.dir(0, -1, .2, D);
-            POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).scale(.22 * scale, .22 * scale, .28 * scale);
+            // Razor upper fang peeking forward under the snout.
+            fr.at(x + s * .23 * scale, y - .08 * scale, z + .62 * scale, B);
+            fr.dir(s * .12, -1, .35, D);
+            POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).scale(.12 * scale, .12 * scale, .34 * scale);
             MeshFx.body(SHARD, POSE, Materials.ICE.tile(),
                     Materials.argb(alpha, ICE_CORE), Materials.argb(alpha, LYON_LIT),
-                    MeshFx.FULL_BRIGHT, c.solid());
-            MeshFx.outline(SHARD, POSE, MeshFx.outlineWidth(.014f, POSE), Materials.INK, c.ink());
+                    MeshFx.FULL_BRIGHT, alpha > .95f ? c.solid() : c.translucent());
+            if (alpha >= .45f)
+                MeshFx.outline(SHARD, POSE, MeshFx.outlineWidth(.014f, POSE), Materials.INK, c.ink());
 
             // Glowing pale-cyan dragon eye.
             fr.at(x + s * .26 * scale, y + .16 * scale, z + .14 * scale, B);

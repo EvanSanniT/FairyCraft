@@ -997,7 +997,7 @@ public final class LedgerEffects {
         String phase = tell ? "tell" : "strike";
         int elapsed = tell ? age : age - tellTicks;
         int duration = tell ? tellTicks : BenchTimeline.duration(move);
-        if (elapsed >= duration) return;
+        if (elapsed > duration || (elapsed == duration && !preset.showLinger)) return;
         Vec3 origin = tell ? eye.add(0, -.18, .7) : eye;
         if (tell) {
             SchoolFx school = MagicFx.school(move);
