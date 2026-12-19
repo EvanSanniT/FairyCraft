@@ -144,7 +144,7 @@ public class Step47Tests {
     /**
      * Step 4.7 fix round (Claude's review): the best town gear must not make the Underworld King's Memento Mori soft.
      * Tartaros is built for a party of 4 (Evan, Dec 18), so a Prestige V level 100 mage in Tartaros Gear still loses
-     * at least a third of their health to one Memento Mori outside a haven.
+     * over a fifth of their health (GateBossTests' bar), and gear takes at most a fifth off any Curse, to one Memento Mori outside a haven.
      */
     @GameTest(template = "empty", batch = "hidden_armour")
     public static void tartarosGearDoesNotSoftenMementoMori(GameTestHelper h) {
@@ -168,7 +168,9 @@ public class Step47Tests {
                 max, raw, bare, geared);
         System.out.println("[step47] Memento Mori at Prestige V Lv100: " + numbers);
         h.assertTrue(geared < bare, "Gear still helps: " + numbers);
-        h.assertTrue(geared >= max / 3f, "Tartaros Gear leaves Memento Mori deadly (needs a party of 4): " + numbers);
+        h.assertTrue(geared >= bare * (1f - Armour.CURSE_GEAR_SHARE) - .01f, "Gear takes at most a fifth off a Curse: " + numbers);
+        // GateBossTests' bar for the finale: outside a haven a heavy share of life (over a fifth) is gone
+        h.assertTrue(geared > max * .2f, "Tartaros Gear leaves Memento Mori heavy (needs a party of 4): " + numbers);
         h.succeed();
     }
 

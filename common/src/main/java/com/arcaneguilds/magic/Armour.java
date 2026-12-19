@@ -33,6 +33,9 @@ public final class Armour {
     private static final String DEFAULT_SET = "arcaneguilds:guild_uniform";
     private static final Piece EMPTY = new Piece(0, 0);
 
+    /** The most hidden armour can take off a Tartaros Curse, as a share of what would land without it. */
+    public static final float CURSE_GEAR_SHARE = .2f;
+
     public record Totals(int defense, double toughness, Bonus bonus) {}
 
     public static RequipSet requipped(ServerPlayer player) {

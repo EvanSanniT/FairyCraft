@@ -185,11 +185,20 @@ public final class Power {
                 var armour = Armour.totals(mage);
                 amount = Armour.environmentalDamage(armour.bonus(), source, amount);
                 if (source.getEntity() != null || source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC)) {
-                    int defense = Stats.pointsWithGear(chosen ? data.stat(Stat.DEFENSE) : 0, armour.defense());
+                    int own = chosen ? data.stat(Stat.DEFENSE) : 0;
+                    int defense = Stats.pointsWithGear(own, armour.defense());
                     double reduction = PowerUps.defense(source, Stats.defenseReduction(defense, Stats.config()));
+                    float before = amount;
                     amount *= (float) Math.max(0.0, 1.0 - reduction);
                     boolean contact = !source.is(DamageTypeTags.BYPASSES_ARMOR);
                     amount = Armour.combatDamage(armour, contact, amount);
+                    if (source.is(com.arcaneguilds.world.tartaros.GateBosses.CURSE)) {
+                        // Curses are not magic: hidden armour softens them by at most CURSE_GEAR_SHARE (step 4.7),
+                        // so boss gear never turns Memento Mori into a light hit (it needs a party of 4).
+                        double bare = PowerUps.defense(source, Stats.defenseReduction(own, Stats.config()));
+                        float ungeared = before * (float) Math.max(0.0, 1.0 - bare);
+                        amount = Math.max(amount, ungeared * (1f - Armour.CURSE_GEAR_SHARE));
+                    }
                     if (chosen && MagicKits.role(data) == com.arcaneguilds.magic.kit.MagicRole.TANK)
                         amount *= com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN;
                 }
