@@ -9,9 +9,10 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 ## Setting up a server (once)
 
 1. `./backup.sh`, then put the new jar in `mods/`. Every player needs the same version.
-2. **Spirit World:** nothing to do. Its builds place themselves on the first visit, and it starts open. To look first: `/spiritworld send <you>`.
-3. **Tartaros:** `/tartaros send <you>` places the shared Cube. At a quiet time, `/tartaros runs prepare` places the 8 party copies (about 0.8 s each, a short stall). It starts open; players need mage level 40 or any prestige.
-4. **Edolas**, in this order:
+2. **Sky Bank:** `/skybank build` once (or `/skybank build here` over open sky). Its tellers need Jewel Economy on the server. The Fiore Hub v15 map with the Sky Bank already has it built over the sea east of the city (560, 220, -80): nothing to do.
+3. **Spirit World:** nothing to do. Its builds place themselves on the first visit, and it starts open. To look first: `/spiritworld send <you>`.
+4. **Tartaros:** `/tartaros send <you>` places the shared Cube. At a quiet time, `/tartaros runs prepare` places the 8 party copies (about 0.8 s each, a short stall). It starts open; players need mage level 40 or any prestige.
+5. **Edolas**, in this order:
    1. In Edolas: `/edolas arrival set`.
    2. In the Overworld: `/edolas gate set`, `/edolas wanderer`, and `/edolas rift 1`, `2`, `3` where each stray rift should be.
    3. In Edolas: `/edolas sky build`, `/edolas hall start`, `/edolas parkour build` then `/edolas parkour board`, `/edolas raid anchor` (in the palace hangar), `/edolas faction city <from> <to>`, `/edolas faction extalia <radius>`, `/edolas reserves sign`.
@@ -93,6 +94,19 @@ Edolas player commands are in the Edolas section below.
 | `/spiritworld hosts lineup <first> <count> <distance>` | The same, with the spacing in blocks. |
 | `/spiritworld hosts clear` | Removes the lineup. |
 
+## Staff: the Sky Bank
+
+A domed bank on a floating island in the Overworld sky, far from spawn. Players reach it with `/warp bank` and leave with `/spawn` or by standing on the lodestone in the middle of the arrival plaza for 3 seconds. Its five tellers are Jewel Economy bankers: right-click one to open your bank account (needs Jewel Economy on the server). Only creative players can change its blocks, hostile mobs don't spawn on it, explosions don't break it, and anyone who falls off is caught and set down on the plaza.
+
+| Command | What it does |
+|---|---|
+| `/skybank` | Says whether the Sky Bank is built, where, its layout version, how many tellers stand there, and whether Jewel Economy is installed. |
+| `/skybank build` | Builds the Sky Bank: where it already stands, else 640 blocks east and 640 north of the world spawn, with its lawn at y 220. Takes a few seconds (it loads about 120 chunks, then places five pieces a tick apart); the server may pause briefly. |
+| `/skybank build here` | Builds it over where you stand, with its lawn at y 220. Pick open sky: the island hangs 66 blocks below the lawn and its spires rise 58 above. |
+| `/skybank build at <x> <y> <z>` | Builds it with the island's centre at x, z and its lawn at y (kept between the world's floor and roof). |
+| `/skybank tellers` | Puts the five tellers back behind the counter (after a `/kill`, say). |
+| `/skybank tp` | Takes you to the arrival plaza at once. |
+
 ## Staff: Tartaros
 
 The boss commands act on the copy of the Cube you stand in.
@@ -127,7 +141,8 @@ The boss commands act on the copy of the Cube you stand in.
 | `/warp` | Lists the warps and says whether each is ready, or why not. |
 | `/warp edolas` | Goes to Edolas after a 5-second warm-up. Moving or being hurt cancels it. Needs the Anima Gate unlocked (the gate questline and mage level 20). Blocked for 15 s after a fight; shares the 60 s cooldown with `/spawn`. Staff skip the unlock. |
 | `/warp earthland` | The same as `/spawn`, from Edolas. |
-| `/spawn` | From Edolas, back to the Overworld spawn after a 5-second warm-up. Blocked for 15 s after a fight, 60 s cooldown. |
+| `/warp bank` | Goes to the Sky Bank's arrival plaza after a 5-second warm-up, from anywhere in the Overworld. Same fight block and cooldown as the other warps. |
+| `/spawn` | From Edolas or the Sky Bank, back to the Overworld spawn after a 5-second warm-up. Blocked for 15 s after a fight, 60 s cooldown. |
 | `/journey` | Shows the first-visit journey: every step and what to do next. |
 | `/journey skip` | Skips the current step, if it is optional. |
 | `/journey hide` | Hides or shows the journey panel on the screen. |

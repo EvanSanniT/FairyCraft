@@ -42,7 +42,22 @@ class WarpRulesTest {
     }
 
     @Test
-    void listsBothWarps() {
-        assertEquals(java.util.List.of("edolas", "earthland"), WarpRules.names());
+    void listsEveryWarp() {
+        assertEquals(java.util.List.of("edolas", "earthland", "bank"), WarpRules.names());
+    }
+
+    @Test
+    void theBankMustBeBuiltAndYouInEarthLand() {
+        assertEquals(WarpRules.BANK_NOT_BUILT, WarpRules.bank(false, true, false, false, 0, 0));
+        assertEquals(WarpRules.BANK_FROM_EARTH, WarpRules.bank(true, false, false, false, 0, 0));
+        assertEquals(WarpRules.AT_BANK, WarpRules.bank(true, true, true, false, 0, 0));
+        assertNull(WarpRules.bank(true, true, false, false, 0, 0));
+    }
+
+    @Test
+    void theBankWarpHasTheSameTimers() {
+        assertTrue(WarpRules.bank(true, true, false, false, 40, 0).contains("fight (2s)"));
+        assertTrue(WarpRules.bank(true, true, false, false, 0, 21).contains("recharging (2s)"));
+        assertTrue(WarpRules.bank(true, true, false, true, 0, 0).contains("on your way"));
     }
 }
