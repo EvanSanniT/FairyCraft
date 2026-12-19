@@ -187,11 +187,15 @@ public final class QuestBook {
             diamond(g, p[0], p[1], r + 1, PlayerMenuScreen.INK);
             diamond(g, p[0], p[1], r, colour);
             if (n.getString("id").equals(track)) diamond(g, p[0], p[1], 2, 0xffffffff);
-            String title = n.getString("title");
-            int tw = Math.min(font.width(title), 90);
+            // A label may only use the room up to the nearest node on the same row, so neighbours never overlap.
+            int room = 90;
+            for (int[] o : at.values())
+                if (o != p && Math.abs(o[1] - p[1]) < font.lineHeight + 4) room = Math.min(room, Math.abs(o[0] - p[0]) - 6);
+            room = Math.max(room, 20);
+            String title = MenuLayout.fit(n.getString("title"), room, font::width);
+            int tw = font.width(title);
             if (state != 0 || n.getBoolean("boss"))
-                g.drawString(font, MenuLayout.fit(title, 90, font::width), p[0] - tw / 2, p[1] + r + 3,
-                        state == 0 ? LOCKED : ink, false);
+                g.drawString(font, title, p[0] - tw / 2, p[1] + r + 3, state == 0 ? LOCKED : ink, false);
             boolean hover = Math.abs(mx - p[0]) <= r + 2 && Math.abs(my - p[1]) <= r + 2;
             if (hover) tip = tooltip(n);
             if (state == 2) {

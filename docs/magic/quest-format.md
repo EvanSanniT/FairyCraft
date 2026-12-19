@@ -78,3 +78,12 @@ Places are named spots that staff set in the world with `/fc quest place <id> [r
 ## Checks
 
 `QuestPaceTest` (JUnit) fails on broken links: unknown people, requirements or chapters. It also fails if a story chapter's XP doesn't carry a player to the next chapter within 10%. `/fc quest info` lists the same problems in game.
+
+## Not built yet (after step 4.3)
+
+- Catch-up XP for jobs below the chapter rating (step 4.4, with the job board).
+- Party credit for quest foes: today only the quest's owner gets credit.
+- Ranged mob damage scaling: only melee `ATTACK_DAMAGE` is scaled now.
+- A bot GameTest that a player at a quest's rating can win it (step 4.18 and P3).
+- Quest givers placed in the real world (Brad's builds), plus `/fc quest place` for every place in the data.
+- Once PR 149 merges, `Quests.complete` should give caches through `Armour.grantReward(p, rarity)` instead of `ArmourFinds.questReward`.
