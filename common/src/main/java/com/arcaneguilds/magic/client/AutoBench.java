@@ -306,9 +306,42 @@ final class AutoBench {
     }
 
     private static void plan() {
+        Path root = root();
+        // Step 4.17 targeted review mode: captures only the PR #143 review targets quickly.
+        if ("1".equals(System.getenv("FC_BENCH_417_REVIEW"))) {
+            Predicate<MoveDef> targets = move -> switch (move.id()) {
+                case "arcaneguilds:blue_fire", "arcaneguilds:fire_dragons_wing_attack",
+                        "arcaneguilds:capricorn_goat_kick", "arcaneguilds:capricorn_guard",
+                        "arcaneguilds:cancer_scissor_cut", "arcaneguilds:taurus_axe_smash",
+                        "arcaneguilds:aquarius_tidal_wave" -> true;
+                default -> false;
+            };
+            Predicate<MoveDef> sideTargets = move -> switch (move.id()) {
+                case "arcaneguilds:blue_fire", "arcaneguilds:fire_dragons_wing_attack" -> true;
+                default -> false;
+            };
+            jobs.add(new Job("step417-close", "hero", () -> LookBench.catalog(root.resolve("step417-close"), targets)));
+            jobs.add(new Job("step417-side", "side", () -> LookBench.catalog(root.resolve("step417-side"), sideTargets)));
+            jobs.add(new Job("dragon-force-elements", "powerups", () -> {
+                LookScenes.removeFormers();
+                LookScenes.dualModesClose = false;
+                LookScenes.powerErupt = false;
+                LookScenes.dragonForceElements = true;
+                LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("dragon-force-elements"));
+            }));
+            for (int i = 0; i < 7; i++) {
+                String name = "df-close-" + i;
+                jobs.add(new Job(name, "df-close-" + i, () -> {
+                    LookScenes.dualModesClose = false;
+                    LookScenes.powerErupt = false;
+                    LookScenes.dragonForceElements = true;
+                    LookBench.show(LookScenes.Scene.POWERUPS, root.resolve(name));
+                }));
+            }
+            return;
+        }
         jobs.add(new Job("crowd-20", "crowd-20", () ->
                 LookScenes.crowd20 = new CrowdLoadScene(Minecraft.getInstance(), LookBench.origin(), root().resolve("crowd-20"))));
-        Path root = root();
         // Step 3.2: the Lost Magic teachers, and all seven dragons.
         jobs.add(new Job("teachers", "teachers", () -> {
             LookScenes.mirrorPhases = false;
@@ -370,6 +403,18 @@ final class AutoBench {
             LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("powerups-low"));
             LedgerEffects.resetFormCost();
         }));
+        // Step 4.17: close-ups of all 7 Dragon Force elements + Fire Dragon's Wing Attack in normal CI bench.
+        jobs.add(new Job("dragon-force-elements", "powerups", () -> {
+            LookScenes.removeFormers();
+            LookScenes.dualModesClose = false;
+            LookScenes.powerErupt = false;
+            LookScenes.dragonForceElements = true;
+            LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("dragon-force-elements"));
+        }));
+        jobs.add(new Job("wing-attack-close", "hero", () -> LookBench.catalog(root.resolve("wing-attack-close"),
+                move -> "arcaneguilds:fire_dragons_wing_attack".equals(move.id()))));
+        jobs.add(new Job("wing-attack-side", "side", () -> LookBench.catalog(root.resolve("wing-attack-side"),
+                move -> "arcaneguilds:fire_dragons_wing_attack".equals(move.id()))));
         // Dec 13 (Evan: the power-ups need a lot of work): one close look at each power-up, three-quarter view.
         if ("1".equals(System.getenv("FC_BENCH_POWERUPS_REVIEW"))) {
             // Round 2: the eruption at five moments of its first second, all five power-ups side by side.
@@ -659,7 +704,10 @@ final class AutoBench {
                 LedgerEffects.setLow(false);
             }
             if (job.name.startsWith("weapons")) log(job.name + " meshcost " + LookScenes.weaponCost());
-            if (job.name.startsWith("powerups")) log(job.name + " formcost " + LedgerEffects.formCostReport());
+            if (job.name.startsWith("powerups") || job.name.startsWith("dragon-force-") || job.name.startsWith("df-close-")) {
+                log(job.name + " formcost " + LedgerEffects.formCostReport());
+                LookScenes.dragonForceElements = false;
+            }
             if (job.name.equals("forms-crowd")) {
                 String report = LedgerEffects.formCostReport() + " peakLive=" + LookScenes.formPeakLive
                         + " cap=" + com.arcaneguilds.magic.client.fx.FxBudget.TOTAL;
@@ -2170,6 +2218,10 @@ final class AutoBench {
                     case "powerup-close-0", "powerup-close-1", "powerup-close-2", "powerup-close-3", "powerup-close-4" -> {
                         double x = LookScenes.POWER_SPACING * (3.5 - (preset.charAt(preset.length() - 1) - '0'));
                         yield tp(o.add(x + 1.2, .1, -2.3), o.add(x, 1.0, 1.5));
+                    }
+                    case "df-close-0", "df-close-1", "df-close-2", "df-close-3", "df-close-4", "df-close-5", "df-close-6" -> {
+                        double x = LookScenes.POWER_SPACING * (3.0 - (preset.charAt(preset.length() - 1) - '0'));
+                        yield tp(o.add(x + 1.15, .15, -2.2), o.add(x, 1.0, 1.5));
                     }
                     case "forms" -> tp(o.add(.25, .1, -3.0), o.add(0, -.5, 1.5));
                     case "forms-crowd" -> tp(o.add(.25, .3, -4.2), o.add(0, -.2, 1.5));

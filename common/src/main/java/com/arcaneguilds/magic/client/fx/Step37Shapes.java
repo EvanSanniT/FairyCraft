@@ -290,29 +290,29 @@ public final class Step37Shapes {
                 int rows = low ? 2 : 4;
                 for (int r = 0; r < rows; r++) {
                     double y = 1.6 + r * 2.2;
-                    limb(f, limbs, arm, side * 1.45, y, -2.15, A);
+                    limb(f, limbs, arm, side * 1.65, y, -2.25, A);
                     POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(side * (.3 + r * .08))
-                            .scale(.135, .115, .048);
+                            .scale(.105, .088, .032);
                     MeshFx.body(PLATE, POSE, mat.tile(),
                             Materials.argb(1, r % 2 == 0 ? tint : Materials.darken(tint, .72f)),
                             Materials.argb(1, Materials.darken(tint, .45f)), c.light(), c.solid());
-                    MeshFx.outline(PLATE, POSE, MeshFx.outlineWidth(.018f, POSE), Materials.INK, c.ink());
+                    MeshFx.outline(PLATE, POSE, MeshFx.outlineWidth(.014f, POSE), Materials.INK, c.ink());
                 }
                 // Cheek scales framing the eyes.
                 for (int k = 0; k < 2; k++) {
-                    limb(f, limbs, MoveShapes.HEAD, side * (2.6 + k * 1.1), -1.8 + k * 1.2, -4.18, A);
-                    POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(side * .55).scale(.08, .065, .025);
+                    limb(f, limbs, MoveShapes.HEAD, side * (2.6 + k * 1.05), -1.8 + k * 1.15, -4.22, A);
+                    POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(side * .55).scale(.068, .054, .02);
                     MeshFx.body(PLATE, POSE, mat.tile(), Materials.argb(1, tint),
                             Materials.argb(1, Materials.darken(tint, .5f)), c.light(), c.solid());
-                    MeshFx.outline(PLATE, POSE, MeshFx.outlineWidth(.012f, POSE), Materials.INK, c.ink());
+                    MeshFx.outline(PLATE, POSE, MeshFx.outlineWidth(.01f, POSE), Materials.INK, c.ink());
                 }
-                // Shoulder crest fin flaring slightly outward.
-                limb(f, limbs, arm, side * 2.2, -.4, .2, A);
-                f.dir(side * .75, .65, -.25, DIR);
-                POSE.origin(A[0], A[1], A[2]).aim(DIR[0], DIR[1], DIR[2]).roll(side * .35).scale(.085, .055, .28);
+                // Shoulder crest fin flaring slightly outward outside the aura silhouette.
+                limb(f, limbs, arm, side * 2.35, -.4, .22, A);
+                f.dir(side * .78, .62, -.22, DIR);
+                POSE.origin(A[0], A[1], A[2]).aim(DIR[0], DIR[1], DIR[2]).roll(side * .35).scale(.072, .048, .25);
                 MeshFx.body(CRYSTAL, POSE, mat.tile(), Materials.argb(1, edge),
                         Materials.argb(1, tint), c.light(), c.solid());
-                MeshFx.outline(CRYSTAL, POSE, MeshFx.outlineWidth(.016f, POSE), Materials.INK, c.ink());
+                MeshFx.outline(CRYSTAL, POSE, MeshFx.outlineWidth(.014f, POSE), Materials.INK, c.ink());
             }
         } else {
             for (int side = -1; side <= 1; side += 2) {
@@ -337,7 +337,7 @@ public final class Step37Shapes {
             int n = low ? 3 : 6;
             for (int i = 0; i < n; i++) {
                 double t = frac(age / 20 + i / (double) n);
-                double a = TAU * t * 1.4 + i * 1.2, r = .52 + .22 * t;
+                double a = TAU * t * 1.4 + i * 1.2, r = .62 + .22 * t;
                 f.at(Math.cos(a) * r, .15 + 1.85 * t, Math.sin(a) * r, A);
                 f.dir(-Math.sin(a), .35, Math.cos(a), DIR);
                 float alpha = (float) Math.sin(Math.PI * t) * .8f;

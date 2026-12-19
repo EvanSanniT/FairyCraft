@@ -36,7 +36,7 @@ public final class Step417Shapes {
     public static final Map<String, SpellSpec> SPECS = Map.ofEntries(
             // Fire / Earth (formerly purple_rain)
             e("fire_blast", "heavy_fire_orb", Materials.PURPLE_FLAME, 0xFF7A1E),
-            e("blue_fire", "cold_fire_bolt", Materials.ICE, 0x4FA8FF),
+            e("blue_fire", "cold_fire_bolt", Step33Shapes.DRAGON_FIRE, 0x1F6BFF),
             e("talus", "boulder_hurl", Materials.EARTH, 0x8B6B4A),
             // Sky Dragon Slayer
             e("sky_dragons_wing_attack", "wind_wings", Materials.WIND, 0xBFFFE9),
@@ -127,16 +127,54 @@ public final class Step417Shapes {
                 glow(c, RING, 0xFFAC38, .75f * fade);
             }
             case "cold_fire_bolt" -> {
+                // Blue Fire: roaring cobalt-to-azure cel flame tongues with dark ink outlines and pixel flame puffs
+                // streaming back along the bolt path (never ice shards or crystals).
+                int deep = 0x123C9E, vivid = 0x1F6BFF, bright = 0x45A8FF, coreBlue = 0xC8F0FF;
+                int segs = low ? 5 : 8;
+                double[] trail = new double[3 * segs];
+                for (int i = 0; i < segs; i++) {
+                    double t = i / (double) (segs - 1);
+                    double z = Math.max(.4, front * t);
+                    double sway = Math.sin(age * .45 - t * 4.5) * .12 * (1 - t);
+                    f.at(sway, Math.cos(age * .35 - t * 3.5) * .08 * (1 - t), z, A);
+                    trail[i * 3] = A[0];
+                    trail[i * 3 + 1] = A[1];
+                    trail[i * 3 + 2] = A[2];
+                }
+                Trails.ribbon(trail, segs, .62 * fade, deep, .58f * fade, c.glow());
+                Trails.ribbon(trail, segs, .38 * fade, vivid, .82f * fade, c.glow());
+                Trails.ribbon(trail, segs, .18 * fade, coreBlue, .92f * fade, c.glow());
+
+                // Main billowing flame head (dark-outlined flame core + sweeping curling flame tongues).
                 f.at(0, 0, front, A);
-                POSE.origin(A[0], A[1], A[2]).aim(f.f[0], f.f[1], f.f[2]).roll(age * .35).scale(.34, .34, 1.35);
-                cel(c, LANCE, Materials.ICE, rgb, light, fade);
-                glow(c, LANCE, 0xE7FAFF, .7f * fade);
-                int flakes = low ? 3 : 5;
-                for (int i = 0; i < flakes; i++) {
-                    double a = age * .25 + i * TAU / flakes;
-                    f.at(Math.cos(a) * .45, Math.sin(a) * .45, Math.max(.4, front - i * .35), B);
-                    POSE.origin(B[0], B[1], B[2]).aim(f.f[0], f.f[1], f.f[2]).roll(a).scale(.09, .09, .32);
-                    cel(c, CRYSTAL, Materials.ICE_GLASS, 0xBDF4FF, light, fade * .9f);
+                POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(age * .22).scale(.44, .42, .56);
+                cel(c, ORB, Step33Shapes.DRAGON_FIRE, vivid, light, fade);
+                POSE.scale(.3, .28, .44);
+                glow(c, ORB, coreBlue, .72f * fade);
+
+                int tongues = low ? 4 : 7;
+                for (int i = 0; i < tongues; i++) {
+                    double a = age * .18 + i * TAU / tongues;
+                    double radOff = .18 + .1 * Math.sin(age * .5 + i * 2.1);
+                    double back = front - .28 - (i % 3) * .28;
+                    f.at(Math.cos(a) * radOff, Math.sin(a) * radOff, Math.max(.35, back), B);
+                    f.dir(Math.cos(a) * .45, Math.sin(a) * .45, -1, D);
+                    POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).roll(a + Math.sin(age * .4 + i) * .3)
+                            .scale(.2 * fade, .16 * fade, (.65 + .22 * (i % 2)) * fade);
+                    MeshFx.body(ARC, POSE, Step33Shapes.DRAGON_FIRE.tile(),
+                            Materials.argb(fade, i % 2 == 0 ? vivid : bright),
+                            Materials.argb(fade, deep), light, fade > .96f ? c.solid() : c.translucent());
+                    MeshFx.outline(ARC, POSE, MeshFx.outlineWidth(.026f, POSE), Materials.INK, c.ink());
+                }
+
+                // Pixel flame billows trailing behind the blue fireball.
+                int puffs = low ? 3 : 6;
+                for (int i = 0; i < puffs; i++) {
+                    double frac = i / (double) puffs;
+                    double pz = Math.max(.35, front - .2 - frac * Math.min(front, 2.4));
+                    f.at(Math.sin(age * .3 + i * 2.4) * .24, Math.cos(age * .25 + i * 1.9) * .18, pz, B);
+                    Step33Shapes.risingPuff(c, "blue_fire", vivid, i % 2 == 0, B[0], B[1], B[2],
+                            .46 + .18 * (1 - frac), Math.PI, fade * (.95f - .3f * (float) frac));
                 }
             }
             case "boulder_hurl" -> {

@@ -123,12 +123,12 @@ public final class CelestialKeyShapes {
         float fade = tell ? (float) (.45 + .55 * u) : (float) Math.clamp(1.3 - u * 1.15, 0, 1);
         if (fade <= .02f) return;
 
-        // Every Celestial key summons a spinning golden gate seal behind/under the spirit silhouette.
+        // Every Celestial key summons a subtle spinning golden gate seal behind/under the hero spirit silhouette.
         drawKeySeal(c, f, spec.mode.equals("guard") || spec.mode.equals("burst") || spec.mode.equals("wall"),
                 age, rgb, fade);
 
         if (tell) {
-            drawSpiritIcon(c, f, spec.spirit, spec.material, rgb, core, 0, .55 + .45 * u, .55, age, fade, low);
+            drawSpiritIcon(c, f, spec.spirit, spec.material, rgb, core, .25, .95 + .45 * u, .55, age, fade, low);
             return;
         }
 
@@ -136,17 +136,19 @@ public final class CelestialKeyShapes {
         double front = Math.max(.8, reach * Math.min(1, u * 1.35));
         double rad = Math.max(1.4, size);
 
-        // Unique spirit crest hovering above the action so every single key is unmistakable at 15 blocks.
+        // Big, unmistakable spirit silhouette centered in the focal plane so every key reads as its spirit.
         double iconZ = switch (spec.mode) {
-            case "guard", "wall", "burst" -> .35;
-            default -> Math.min(reach * .45, Math.max(1.2, front * .48));
+            case "guard", "wall", "burst" -> .18;
+            default -> Math.min(reach * .48, Math.max(1.15, front * .52));
         };
         double iconY = switch (spec.mode) {
-            case "guard", "wall" -> 1.15;
-            case "burst" -> 1.35;
-            default -> .92;
+            case "guard" -> 1.05;
+            case "wall" -> 1.25;
+            case "burst" -> 1.25;
+            default -> .55;
         };
-        drawSpiritIcon(c, f, spec.spirit, spec.material, rgb, core, iconY, 1.0, iconZ, age, fade, low);
+        double iconScale = "guard".equals(spec.mode) ? 1.15 : 1.55;
+        drawSpiritIcon(c, f, spec.spirit, spec.material, rgb, core, iconY, iconScale, iconZ, age, fade, low);
 
         // Execute the move's distinct spatial effect in the spirit's palette and silhouette.
         switch (spec.mode) {
@@ -166,18 +168,18 @@ public final class CelestialKeyShapes {
 
     private static void drawKeySeal(FxCanvas c, Frame f, boolean ground, double age, int rgb, float fade) {
         if (ground) {
-            f.at(0, .06, 0, A);
+            f.at(0, .05, 0, A);
             f.dir(0, 1, 0, D);
         } else {
-            f.at(0, .1, .35, A);
+            f.at(0, .15, .15, A);
             f.dir(f.f[0], f.f[1], f.f[2], D);
         }
-        POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(age * .06).scale(ground ? 1.35 : .85);
-        MeshFx.glow(RING, POSE, Materials.argb(.68f * fade, GOLD), c.glow());
-        POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(-age * .08).scale(ground ? 1.0 : .62);
-        MeshFx.glow(RING, POSE, Materials.argb(.58f * fade, rgb), c.glow());
-        POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(age * .04).scale(ground ? .82 : .48, ground ? .82 : .48, .02);
-        MeshFx.glow(STAR6, POSE, Materials.argb(.42f * fade, STAR_WHITE), c.glow());
+        POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(age * .06).scale(ground ? .95 : .58);
+        MeshFx.glow(RING, POSE, Materials.argb(.52f * fade, GOLD), c.glow());
+        POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(-age * .08).scale(ground ? .72 : .42);
+        MeshFx.glow(RING, POSE, Materials.argb(.38f * fade, rgb), c.glow());
+        POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(age * .04).scale(ground ? .56 : .32, ground ? .56 : .32, .02);
+        MeshFx.glow(STAR6, POSE, Materials.argb(.18f * fade, STAR_WHITE), c.glow());
     }
 
     /** Unique cel-shaded spirit emblem/silhouette per Celestial Spirit (40 distinct forms). */
@@ -198,28 +200,50 @@ public final class CelestialKeyShapes {
                 glow(c, ARC, rgb, .75f * fade);
             }
             case "taurus" -> {
-                // Bull head crest with curved white horns + heavy battle axe silhouette.
-                POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.34 * sc, .28 * sc, .32 * sc);
-                cel(c, OCT, mat, rgb, light, fade);
+                // Muscular black-and-white spotted bull head, snout ring, curved horns, and heavy battle axe.
+                POSE.origin(A[0], A[1] - .16 * sc, A[2]).axes(f.r, f.u, f.f).scale(.52 * sc, .44 * sc, .28 * sc);
+                cel(c, SLAB, Materials.BEAST, 0x26262E, light, fade);
+                POSE.origin(A[0], A[1] + .16 * sc, A[2] + .06 * sc).axes(f.r, f.u, f.f).scale(.36 * sc, .32 * sc, .34 * sc);
+                cel(c, OCT, Materials.BONE, 0xF2EFEA, light, fade);
+                POSE.origin(A[0], A[1] + .06 * sc, A[2] + .28 * sc).axes(f.r, f.u, f.f).scale(.2 * sc, .14 * sc, .16 * sc);
+                cel(c, OCT, Materials.BEAST, 0x3A3030, light, fade);
+                // Nose ring.
+                POSE.origin(A[0], A[1] + .0 * sc, A[2] + .36 * sc).axes(f.r, f.u, f.f).scale(.1 * sc);
+                cel(c, RING, Materials.CELESTIAL, GOLD, light, fade);
                 for (int s = -1; s <= 1; s += 2) {
-                    f.at(s * .38 * sc, oy + bob + .18 * sc, oz, B);
-                    f.dir(s * .85, .55, .15, D);
-                    POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).scale(.08 * sc, .08 * sc, .48 * sc);
+                    f.at(s * .32 * sc, oy + bob + .34 * sc, oz, B);
+                    f.dir(s * .82, .62, .12, D);
+                    POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).scale(.09 * sc, .09 * sc, .56 * sc);
                     cel(c, CRYSTAL, Materials.BONE, STAR_WHITE, light, fade);
-                    f.at(s * .28 * sc, oy + bob - .08 * sc, oz + .15, B);
-                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).roll(s * .5).scale(.38 * sc);
-                    cel(c, ARC, Materials.STEEL, 0xD2DAE6, light, fade);
+                    f.at(s * .48 * sc, oy + bob - .08 * sc, oz + .14 * sc, B);
+                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).roll(s * .5).scale(.48 * sc, .38 * sc, .12 * sc);
+                    cel(c, ARC, Materials.STEEL, 0xDCE3EE, light, fade);
                 }
             }
             case "cancer" -> {
-                // Twin coral-red crab pincer shears snapping open/shut.
-                double snap = .18 + .15 * Math.sin(age * .45);
+                // Big articulated coral-red crab carapace crest + huge snapping pincer claws with white inner blades.
+                double snap = .14 + .16 * Math.sin(age * .45);
+                // Crab carapace shield & stalked eyes.
+                POSE.origin(A[0], A[1] - .05 * sc, A[2] - .12 * sc).axes(f.r, f.u, f.f).scale(.42 * sc, .3 * sc, .24 * sc);
+                cel(c, OCT, Materials.STEEL, 0xDC5545, light, fade);
                 for (int s = -1; s <= 1; s += 2) {
-                    f.at(s * .34 * sc, oy + bob, oz, B);
-                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).roll(s * (.45 + snap)).scale(.5 * sc, .38 * sc, .18 * sc);
-                    cel(c, ARC, Materials.STEEL, rgb, light, fade);
-                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).roll(s * (-.15 - snap)).scale(.42 * sc, .1 * sc, .75 * sc);
-                    cel(c, BLADE, Materials.STEEL, 0xEEF4FF, light, fade);
+                    f.at(s * .16 * sc, oy + bob + .2 * sc, oz - .02 * sc, B);
+                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).scale(.06 * sc, .16 * sc, .06 * sc);
+                    cel(c, SLAB, Materials.STEEL, 0xC84232, light, fade);
+                    POSE.origin(B[0], B[1] + .1 * sc, B[2] + .03 * sc).scale(.065 * sc);
+                    cel(c, ORB, Materials.CELESTIAL, 0x1A1822, light, fade);
+                    // Giant outer coral-red pincer claw (upper curved shell + lower jaw + crisp white shear edge).
+                    f.at(s * .52 * sc, oy + bob + .02 * sc, oz + .1 * sc, B);
+                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).roll(s * (.38 + snap))
+                            .scale(.62 * sc, .44 * sc, .22 * sc);
+                    cel(c, ARC, Materials.STEEL, 0xE65C4A, light, fade);
+                    POSE.origin(B[0], B[1] - .08 * sc, B[2] + .06 * sc).axes(f.r, f.u, f.f).roll(s * (-.22 - snap))
+                            .scale(.54 * sc, .28 * sc, .18 * sc);
+                    cel(c, ARC, Materials.STEEL, 0xF5F6FA, light, fade);
+                    // Thick forearm shell cuff joining claw to carapace.
+                    POSE.origin(B[0] - s * .24 * sc, B[1] - .1 * sc, B[2] - .12 * sc).axes(f.r, f.u, f.f)
+                            .scale(.24 * sc, .18 * sc, .2 * sc);
+                    cel(c, OCT, Materials.STEEL, 0xB83C2E, light, fade);
                 }
             }
             case "virgo" -> {
@@ -267,13 +291,35 @@ public final class CelestialKeyShapes {
                 glow(c, STAR, core, .85f * fade);
             }
             case "capricorn" -> {
-                // Swept twin curved goat horns framing a golden medallion.
-                POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.26 * sc, .32 * sc, .14 * sc);
-                cel(c, OCT, Materials.CELESTIAL, GOLD, light, fade);
+                // Recognizable horned goat butler silhouette: dark charcoal suit torso, white shirt V + gold tie,
+                // sculpted goat head + muzzle + sunglasses visor, and sweeping curved ribbed horns.
+                // Suit torso & shoulders.
+                POSE.origin(A[0], A[1] - .28 * sc, A[2]).axes(f.r, f.u, f.f).scale(.48 * sc, .54 * sc, .24 * sc);
+                cel(c, SLAB, Materials.EARTH, 0x262630, light, fade);
+                // Crisp white dress shirt front & dark tie.
+                POSE.origin(A[0], A[1] - .18 * sc, A[2] + .13 * sc).axes(f.r, f.u, f.f).scale(.16 * sc, .32 * sc, .04 * sc);
+                cel(c, SLAB, Materials.BONE, 0xF4F6FA, light, fade);
+                POSE.origin(A[0], A[1] - .22 * sc, A[2] + .155 * sc).axes(f.r, f.u, f.f).scale(.05 * sc, .26 * sc, .03 * sc);
+                cel(c, SLAB, Materials.CELESTIAL, GOLD, light, fade);
+                // Broad dark suit lapels / shoulders.
                 for (int s = -1; s <= 1; s += 2) {
-                    f.at(s * .28 * sc, oy + bob + .22 * sc, oz, B);
-                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).roll(s * .8).scale(.45 * sc, .34 * sc, .16 * sc);
-                    cel(c, ARC, Materials.BONE, rgb, light, fade);
+                    f.at(s * .28 * sc, oy + bob - .05 * sc, oz + .05 * sc, B);
+                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).roll(s * -.22).scale(.18 * sc, .18 * sc, .26 * sc);
+                    cel(c, SLAB, Materials.EARTH, 0x343440, light, fade);
+                }
+                // Goat head & forward-jutting muzzle.
+                POSE.origin(A[0], A[1] + .24 * sc, A[2] + .02 * sc).axes(f.r, f.u, f.f).scale(.26 * sc, .26 * sc, .28 * sc);
+                cel(c, OCT, Materials.BONE, 0x4A3F36, light, fade);
+                POSE.origin(A[0], A[1] + .16 * sc, A[2] + .22 * sc).axes(f.r, f.u, f.f).scale(.16 * sc, .14 * sc, .24 * sc);
+                cel(c, OCT, Materials.BONE, 0x5E5044, light, fade);
+                // Dark butler sunglasses bar + tiny golden glint.
+                POSE.origin(A[0], A[1] + .28 * sc, A[2] + .24 * sc).axes(f.r, f.u, f.f).scale(.26 * sc, .075 * sc, .06 * sc);
+                cel(c, SLAB, Materials.STEEL, 0x111118, light, fade);
+                // Tall swept curved goat horns arching back & outward above the head.
+                for (int s = -1; s <= 1; s += 2) {
+                    f.at(s * .24 * sc, oy + bob + .46 * sc, oz - .06 * sc, B);
+                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).roll(s * .68).scale(.48 * sc, .38 * sc, .14 * sc);
+                    cel(c, ARC, Materials.BONE, 0xD8C6A2, light, fade);
                 }
             }
             case "gemini" -> {
@@ -610,17 +656,18 @@ public final class CelestialKeyShapes {
 
     private static void drawGuard(FxCanvas c, Frame f, KeySpec spec, int rgb, int core,
                                   double age, float fade, boolean low) {
-        f.at(0, .4, 0, A);
-        POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(age * .06).scale(1.15, 1.35, 1.15);
-        cel(c, RING, spec.material, rgb, c.light(), fade * .75f);
-        POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.95, 1.15, .95);
-        glow(c, ORB, core, .22f * fade);
+        // Subtle open ward ring & whispered translucent tint so the caster/target stays fully visible.
+        f.at(0, .18, 0, A);
+        POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(age * .06).scale(.76, .88, .76);
+        cel(c, RING, spec.material, rgb, c.light(), fade * .58f);
+        POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.62, .72, .62);
+        glow(c, ORB, rgb, .06f * fade);
         if (!low) {
             for (int i = 0; i < 4; i++) {
                 double a = TAU * i / 4 + age * .08;
-                f.at(Math.cos(a) * 1.1, .35 + .25 * Math.sin(age * .2 + i), Math.sin(a) * 1.1, B);
-                POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).scale(.2);
-                glow(c, STAR, GOLD, .85f * fade);
+                f.at(Math.cos(a) * .82, .22 + .18 * Math.sin(age * .2 + i), Math.sin(a) * .82, B);
+                POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).scale(.12);
+                glow(c, STAR, GOLD, .62f * fade);
             }
         }
     }
