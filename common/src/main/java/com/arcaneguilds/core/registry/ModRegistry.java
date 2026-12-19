@@ -240,6 +240,24 @@ public final class ModRegistry {
                             new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE))));
     }
 
+    /** Step 4.7 (Evan, Dec 19): found / quest armour comes in sealed caches, one per rarity. */
+    public static final java.util.Map<com.arcaneguilds.magic.kit.ArsenalEntry.Rarity, Supplier<Item>> ARMOUR_CACHES =
+            new java.util.EnumMap<>(com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.class);
+
+    static {
+        for (var r : com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.values()) {
+            var vanilla = switch (r) {
+                case COMMON -> net.minecraft.world.item.Rarity.COMMON;
+                case UNCOMMON -> net.minecraft.world.item.Rarity.UNCOMMON;
+                case RARE -> net.minecraft.world.item.Rarity.RARE;
+                case EPIC, LEGENDARY -> net.minecraft.world.item.Rarity.EPIC;
+            };
+            String name = "armour_cache_" + r.name().toLowerCase(java.util.Locale.ROOT);
+            ARMOUR_CACHES.put(r, ITEMS.register(name, () ->
+                    new com.arcaneguilds.magic.ArmourCache(r, new Item.Properties().stacksTo(16).rarity(vanilla))));
+        }
+    }
+
     public static final Supplier<CreativeModeTab> TAB =
             TABS.register(
                     "main",
@@ -262,6 +280,7 @@ public final class ModRegistry {
                                                                         LOADOUT_LACRIMA_ITEM.get());
                                                                 out.accept(CELESTIAL_GATE_ITEM.get());
                                                                 LOST_ITEMS.values().forEach(i -> out.accept(i.get()));
+                                                                ARMOUR_CACHES.values().forEach(i -> out.accept(i.get()));
                                                                 out.accept(ANIMA_FRAGMENT.get());
                                                                 out.accept(X_BALL.get());
                                                                 com.arcaneguilds.world.edolas.terrain.EdolasTerrain.tabItems()

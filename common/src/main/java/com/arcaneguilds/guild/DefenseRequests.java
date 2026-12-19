@@ -271,6 +271,7 @@ public final class DefenseRequests {
                 data.markCompleted(player.getUUID(), day, REQUEST_ID);
                 PlayerStore.INSTANCE.magic(player).completeDefense();
                 Requests.rewardMage(player, REWARD, Requests.MANA_REWARD);
+                com.arcaneguilds.magic.ArmourFinds.questReward(player, com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.UNCOMMON);
                 player.sendSystemMessage(text("success", REWARD).withStyle(ChatFormatting.GREEN));
                 fameEarned = true;
             }

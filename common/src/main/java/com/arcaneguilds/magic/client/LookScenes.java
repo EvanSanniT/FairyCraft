@@ -603,7 +603,7 @@ final class LookScenes {
                 weaponNanos / 1e6 / Math.max(1, weaponFrames));
     }
 
-    private static double weaponX(int index) { return (2.5 - index) * 1.8; }
+    private static double weaponX(int index) { return ((WEAPON_KINDS.length - 1) / 2.0 - index) * 1.65; }
 
     private static void weaponStandIns(Vec3 origin) {
         var level = net.minecraft.client.Minecraft.getInstance().level;
@@ -635,6 +635,11 @@ final class LookScenes {
             int tint = WEAPON_RARITIES[Math.min(i, WEAPON_RARITIES.length - 1)].color & 0xFFFFFF;
             if (u < .24 || u > .8) {
                 Step38bShapes.weapon(canvas, kind, at.add(-.25, -.34, 0), aim.add(0, -.15, 0), tint, 1, age);
+            } else if (kind == com.arcaneguilds.magic.kit.ArsenalEntry.Kind.CARD) {
+                double flight = (u - .24) / .56;
+                Step38bShapes.cardRelease(canvas, at, aim, flight, tint);
+                var from = at.add(aim.scale(.35 + flight * 1.5));
+                Step38bShapes.cardTrace(canvas, from, from.add(aim.scale(.9)), flight, tint, age);
             } else if (kind.gun()) {
                 Step38bShapes.muzzle(canvas, kind, at, aim, Math.min(.9, (u - .24) * 1.65), tint);
                 Vec3 muzzle = at.add(aim.z * .25, -.25, -aim.x * .25).add(aim.scale(1.1));

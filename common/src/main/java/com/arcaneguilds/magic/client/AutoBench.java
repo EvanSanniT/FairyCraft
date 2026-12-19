@@ -222,6 +222,8 @@ final class AutoBench {
         {null, com.arcaneguilds.magic.School.FIRE_DRAGON_SLAYER, "powerup-drained"},
         {null, com.arcaneguilds.magic.School.ICE_MAKE, "chain-counter"},
         {null, com.arcaneguilds.magic.School.ICE_MAKE, "chain"},
+        {PlayerMenuScreen.Tab.ARMOUR, com.arcaneguilds.magic.School.ICE_MAKE, "armour-personal"},
+        {PlayerMenuScreen.Tab.ARMOUR, com.arcaneguilds.magic.School.SWORD_MAGIC, "armour-requip"},
     };
     private static String benchLoadout = "";
 
@@ -1847,6 +1849,7 @@ final class AutoBench {
         if (step >= base + MENU_SCHOOLS.length) return "menu-hud-new-best.png";
         if (step >= base) {
             var row = MENU_SCHOOLS[step - base];
+            if (row[0] == PlayerMenuScreen.Tab.ARMOUR) return row[2] + ".png";
             if (row.length > 2)
                 return (row[0] == null ? "loadout-hud-" : row[0] == PlayerMenuScreen.Tab.ARSENAL ? "arsenal-menu-" : "loadout-menu-") + row[2]
                         + (row[0] == null ? "" : "-scale" + (row[2].equals("b4") ? 4 : 2)) + ".png";
@@ -2089,6 +2092,33 @@ final class AutoBench {
         return l;
     }
 
+    private static void setupArmourMenu(Minecraft mc, com.arcaneguilds.magic.School school, boolean requip) {
+        var host = mc.getSingleplayerServer();
+        if (host == null || mc.player == null) return;
+        var id = mc.player.getUUID();
+        host.execute(() -> {
+            var player = host.getPlayerList().getPlayer(id);
+            if (player == null) return;
+            var data = com.arcaneguilds.magic.Casting.state(player);
+            com.arcaneguilds.magic.Casting.clear(player);
+            data.school = school;
+            data.setProgress(65, 0, 0);
+            data.earnJewel(85);
+            String uniform = "arcaneguilds:guild_uniform";
+            String knight = "arcaneguilds:rune_knight_armour";
+            com.arcaneguilds.magic.Armour.grantSet(player, knight);
+            for (var slot : com.arcaneguilds.magic.kit.ArmourCatalog.Slot.values()) {
+                com.arcaneguilds.magic.Armour.equip(player, slot, slot.ordinal() < 2 ? knight : uniform);
+            }
+            if (requip) {
+                String set = "arcaneguilds:armor_heavens_wheel";
+                com.arcaneguilds.magic.Armour.grantReward(player, set);
+                com.arcaneguilds.magic.Casting.setDrawnItem(player, set);
+            }
+            com.arcaneguilds.core.network.ModNetwork.sync(player);
+        });
+    }
+
     private static void runMenu(Minecraft mc) {
         int shots = MENU_TABS.length * MENU_SCALES.length;
         if (!ledgerSetup) {
@@ -2098,7 +2128,9 @@ final class AutoBench {
                     : com.arcaneguilds.magic.School.DEMON;
             var row = menuStep >= base && menuStep < base + MENU_SCHOOLS.length ? MENU_SCHOOLS[menuStep - base] : null;
             benchLoadout = row != null && row.length > 2 ? (String) row[2] : "";
-            if (benchLoadout.equals("dev")) {
+            if (benchLoadout.startsWith("armour-")) {
+                setupArmourMenu(mc, benchSchool, benchLoadout.equals("armour-requip"));
+            } else if (benchLoadout.equals("dev")) {
                 if (row[0] != null) {
                     // The magic set command takes one player; @a was refused, so the dev shots had no mage to score.
                     server(mc, "execute as @a run fc magic set @s ice_make");
@@ -2138,13 +2170,19 @@ final class AutoBench {
                 log("capturing " + menuFile(menuStep));
             }
             ledgerSetup = true;
-            ledgerWait = benchLoadout.equals("dev") ? 30 : 6;
+            ledgerWait = benchLoadout.equals("dev") || benchLoadout.startsWith("armour-") ? 30 : 6;
             return;
         }
         if (--ledgerWait > 0) return;
         if (benchLoadout.equals("dev") && (ClientPayloads.state.getString("slot_power1").isEmpty()
                 || ClientPayloads.state.getCompound("move_power").isEmpty())) {
             throw new IllegalStateException("Dev mode power data did not arrive from the integrated server");
+        }
+        if (benchLoadout.startsWith("armour-")) {
+            var armour = ClientPayloads.state.getCompound("armour");
+            boolean requip = benchLoadout.equals("armour-requip");
+            if (armour.getInt("defense") <= 0 || requip == armour.getString("requip").isEmpty())
+                throw new IllegalStateException("The Armour menu did not receive its server equipment");
         }
         Path dir = root().resolve("menu");
         try (var image = net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget())) {

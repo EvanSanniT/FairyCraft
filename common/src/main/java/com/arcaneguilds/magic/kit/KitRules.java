@@ -107,8 +107,7 @@ public final class KitRules {
         // Step 2.9: Arsenal entries that teach moves or forms name moves of this magic.
         for (var e : school.arsenal()) {
             if (e.weapon() != null) {
-                boolean guns = school.id().equals("arcaneguilds:guns_magic");
-                if (guns != e.weapon().kind().gun() || (!guns && !school.id().equals("arcaneguilds:sword_magic")))
+                if (!e.weapon().kind().school().equals(school.id()))
                     problems.add(e.id() + " has a weapon kind that does not belong to " + school.id());
                 String art = e.weapon().art(), signature = e.weapon().signature();
                 if (!art.isEmpty() && !weaponSpell(moves.get(art), school, e, true))

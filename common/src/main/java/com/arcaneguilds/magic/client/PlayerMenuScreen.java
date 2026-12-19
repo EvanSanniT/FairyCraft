@@ -1,10 +1,12 @@
 package com.arcaneguilds.magic.client;
 
 import com.arcaneguilds.core.ArcaneGuilds;
+import com.arcaneguilds.magic.Armour;
 import com.arcaneguilds.magic.FormSlots;
 import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.SchoolMenu;
+import com.arcaneguilds.magic.kit.ArmourCatalog.Slot;
 import com.arcaneguilds.magic.kit.KnownBehaviors;
 import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.magic.progress.MageRank;
@@ -35,6 +37,7 @@ public final class PlayerMenuScreen extends Screen {
         TECHNIQUES("Techniques"),
         FORMS("Forms"),
         ARSENAL("Arsenal"),
+        ARMOUR("Armour"),
         RECORDS("Records");
 
         final String label;
@@ -48,6 +51,9 @@ public final class PlayerMenuScreen extends Screen {
             FRAME = 0xff8a6a44, SHEET = 0xfff4e4c2, STRIP = 0xffdcbd84, ROW = 0xffeed7af;
 
     private Tab tab = Tab.CHARACTER;
+    private Screen previousScreen;
+    private Slot armourSlot = Slot.HEAD;
+    private int armourScroll, armourMaxScroll;
     /** The magic's own colour, for stripes and chips (never for text). */
     private int accent = ACCENT;
     private record Click(int x, int y, int w, int h, Runnable action) {}
@@ -65,6 +71,19 @@ public final class PlayerMenuScreen extends Screen {
 
     public PlayerMenuScreen() {
         super(Component.literal("Mage Record"));
+    }
+
+    static PlayerMenuScreen openArmour(Screen previousScreen) {
+        var screen = new PlayerMenuScreen();
+        screen.tab = Tab.ARMOUR;
+        screen.previousScreen = previousScreen;
+        return screen;
+    }
+
+    @Override
+    public void onClose() {
+        if (previousScreen != null) minecraft.setScreen(previousScreen);
+        else super.onClose();
     }
 
     /** Look-dev bench only: opens straight at one tab. */
@@ -99,13 +118,13 @@ public final class PlayerMenuScreen extends Screen {
         accent = accentFor(school());
         // Ask for fresh numbers (records change on hits without a sync of their own).
         if (!AutoBench.running()) ClientPayloads.intent("state", "");
-        Tab[] tabs = Tab.values();
+        Tab[] tabs = school() == null ? new Tab[]{Tab.ARMOUR} : Tab.values();
         int[] widths = MenuLayout.tabWidths(w - 20, tabs.length);
         int tx = x + 10;
         for (int i = 0; i < tabs.length; i++) {
             Tab t = tabs[i];
             addRenderableWidget(new ParchmentButton(tx, y + 26, widths[i], 18,
-                    (t == tab ? "• " : "") + t.label, t == tab, accent, () -> {
+                    (t == tab ? "• " : "") + (t == Tab.ARMOUR ? gear("tab").getString() : t.label), t == tab, accent, () -> {
                         tab = t;
                         rebuildWidgets();
                     }));
@@ -161,6 +180,8 @@ public final class PlayerMenuScreen extends Screen {
         if (tab == Tab.CHARACTER && offered != null && minecraft.level != null
                 && minecraft.level.getGameTime() < state().getLong("lost_expires")) {
             drawOffer(g, offered, top, bottom);
+        } else if (tab == Tab.ARMOUR) {
+            tooltip = armour(g, top, bottom - 3, mx, my);
         } else if (school == null) {
             panel(g, x + 8, top, x + w - 8, bottom - 3, null);
             centred(g, "Pick your magic first: sign the Magnolia Guild Ledger.", (top + bottom) / 2 - 4, INK);
@@ -170,13 +191,14 @@ public final class PlayerMenuScreen extends Screen {
                 case TECHNIQUES -> techniques(g, school, top, bottom - 3, mx, my);
                 case FORMS -> forms(g, school, top, bottom - 3, mx, my);
                 case ARSENAL -> arsenal(g, school, top, bottom - 3, mx, my);
+                case ARMOUR -> null;
                 case RECORDS -> records(g, top, bottom - 3);
             };
         }
         // Screen.render would paint a background over the paper; draw only the widgets.
         for (var child : children()) if (child instanceof Renderable r) r.render(g, mx, my, partial);
         if (tooltip != null) {
-            if (tab == Tab.FORMS && powerUpPage)
+            if (tab == Tab.ARMOUR || tab == Tab.ARSENAL || tab == Tab.FORMS && powerUpPage)
                 g.renderTooltip(font, font.split(tooltip, Math.max(100, Math.min(220, width - 40))), mx, my);
             else g.renderTooltip(font, tooltip, mx, my);
         }
@@ -860,6 +882,10 @@ public final class PlayerMenuScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double sx, double sy) {
+        if (tab == Tab.ARMOUR && armourMaxScroll > 0) {
+            armourScroll = Math.clamp(armourScroll - (int) Math.signum(sy), 0, armourMaxScroll);
+            return true;
+        }
         if (tab == Tab.RECORDS && recordsMaxScroll > 0) {
             recordsScroll = Math.clamp(recordsScroll - (int) Math.signum(sy) * 20, 0, recordsMaxScroll);
             return true;
@@ -1278,6 +1304,98 @@ public final class PlayerMenuScreen extends Screen {
         g.fill(x0 + 2, y0, x0 + (open ? 7 : 6), y0 + 1, c);
     }
 
+    private static Component gear(String key, Object... args) {
+        return Component.translatable("armour.arcaneguilds." + key, args);
+    }
+
+    private Component armour(GuiGraphics g, int top, int bottom, int mx, int my) {
+        var armour = state().getCompound("armour");
+        String requip = armour.getString("requip");
+        boolean mayEquip = requip.isEmpty() && armour.getBoolean("manage");
+        int cy = panel(g, x + 8, top, x + w - 8, bottom, gear("heading", armour.getInt("defense"),
+                PersonalBests.format(armour.getDouble("toughness"))).getString());
+        int left = x + 15, room = w - 30;
+        int slotWidth = room / Slot.values().length;
+        Component tip = null;
+        for (Slot slot : Slot.values()) {
+            var row = armour.getCompound(slot.id());
+            int sx = left + slot.ordinal() * slotWidth;
+            boolean selected = slot == armourSlot;
+            boolean hover = inside(mx, my, sx, cy, slotWidth - 3, 26);
+            g.fill(sx, cy, sx + slotWidth - 3, cy + 26, selected ? accent : FRAME);
+            g.fill(sx + 1, cy + 1, sx + slotWidth - 4, cy + 25, hover ? 0xffffebbc : selected ? STRIP : ROW);
+            var label = gear("slot." + slot.id());
+            String id = requip.isEmpty() ? row.getString("equipped") : requip;
+            var title = id.isEmpty() ? gear("empty") : Armour.title(id);
+            g.drawString(font, MenuLayout.fit(label.getString(), slotWidth - 12, font::width), sx + 4, cy + 4, INK, false);
+            g.drawString(font, MenuLayout.fit(title.getString(), slotWidth - 12, font::width), sx + 4, cy + 15, MUTED, false);
+            clicks.add(new Click(sx, cy, slotWidth - 3, 26, () -> {
+                armourSlot = slot;
+                armourScroll = 0;
+            }));
+            if (hover) tip = title.copy().append("\n").append(gear("piece", row.getInt("defense"),
+                    PersonalBests.format(row.getDouble("toughness"))));
+        }
+        cy += 31;
+        armourMaxScroll = 0;
+        if (!requip.isEmpty()) {
+            var title = gear("requipped", Armour.title(requip));
+            var bonus = gear("bonus." + armour.getString("bonus"));
+            drawArmourText(g, title, left, cy, room, MUTED);
+            drawArmourText(g, bonus, left, cy + 13, room, INK);
+            if (inside(mx, my, left, cy, room, 24)) tip = title.copy().append("\n").append(bonus);
+            return tip;
+        }
+
+        var row = armour.getCompound(armourSlot.id());
+        String equipped = row.getString("equipped");
+        var choices = row.getList("choices", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        int visible = Math.max(0, (bottom - cy - 4) / 15);
+        armourMaxScroll = Math.max(0, choices.size() + 1 - visible);
+        armourScroll = Math.min(armourScroll, armourMaxScroll);
+        for (int index = armourScroll; index < Math.min(choices.size() + 1, armourScroll + visible); index++) {
+            var offer = index == 0 ? new CompoundTag() : choices.getCompound(index - 1);
+            String id = offer.getString("id");
+            boolean owned = id.isEmpty() || offer.getBoolean("owned");
+            boolean active = id.equals(equipped);
+            boolean eligible = offer.getInt("rating") <= armour.getInt("rating");
+            int price = offer.getInt("price");
+            boolean town = armour.getBoolean("town");
+            boolean enabled = mayEquip && !active && eligible && (owned || town && state().getInt("jewel") >= price);
+            Component title = id.isEmpty() ? gear("empty") : Armour.title(id);
+            Component action = active ? gear("equipped") : !eligible ? gear("rating", offer.getInt("rating"))
+                    : owned ? gear("equip") : town ? gear("buy", price) : gear("town");
+            // Step 4.7 (Evan, Dec 19): found and quest gear shows its rarity.
+            String rarityName = offer.getString("rarity");
+            var rarity = rarityName.isEmpty() ? null : com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.parse(rarityName);
+            if (rarity != null) title = title.copy().withColor(rarity.color);
+            int actionWidth = Math.min(room / 2, font.width(action) + 10);
+            boolean hover = inside(mx, my, left, cy, room, 14);
+            g.fill(left, cy, left + room, cy + 14, active ? STRIP : hover ? 0xffffebbc : ROW);
+            if (enabled) g.fill(left + room - actionWidth, cy, left + room, cy + 14, STRIP);
+            drawArmourText(g, title, left + 4, cy + 3, room - actionWidth - 7, INK);
+            drawArmourText(g, action, left + room - actionWidth + 4, cy + 3, actionWidth - 7, MUTED);
+            if (hover) tip = title.copy().append("\n").append(gear("piece", offer.getInt("defense"),
+                    PersonalBests.format(offer.getDouble("toughness")))).append("\n")
+                    .append(rarity == null ? action : gear("found_gear", rarity.label).copy().append(" · ").append(action));
+            if (enabled) {
+                String payload = armourSlot.id() + "," + id;
+                clicks.add(new Click(left, cy, room, 14, () -> ClientPayloads.intent(
+                        owned ? "armour_equip" : "armour_buy", payload)));
+            }
+            cy += 15;
+        }
+        return tip;
+    }
+
+    private void drawArmourText(GuiGraphics g, Component text, int x, int y, int room, int color) {
+        g.drawString(font, MenuLayout.fit(text.getString(), room, font::width), x, y, color, false);
+    }
+
+    private static boolean inside(int mx, int my, int x, int y, int w, int h) {
+        return mx >= x && mx < x + w && my >= y && my < y + h;
+    }
+
     private Component arsenal(GuiGraphics g, School school, int top, int bottom, int mx, int my) {
         var a = SchoolMenu.arsenal(school);
         var tag = state().getCompound("arsenal");
@@ -1341,12 +1459,25 @@ public final class PlayerMenuScreen extends Screen {
                     g.drawString(font, badge, sx + size - font.width(badge) - 2, sy + size - 9, INK, false);
                     weaponLevel = " · " + Component.translatable("weapon.arcaneguilds.level", lv).getString();
                 }
-                if (hover) tip = Component.literal(e.title() + " · " + e.rarity().label
-                        + (e.kind().isEmpty() ? "" : " · " + e.kind()) + weaponLevel
-                        + (e.source().isEmpty() ? "" : " · " + e.source())
-                        + (spells.isEmpty() ? "" : " · Spells: " + String.join(", ",
-                                spells.stream().map(PlayerMenuScreen::name).toList())
-                                + " · Draw it with " + ClientEvents.glyph(ClientEvents.ITEM)));
+                if (hover) {
+                    var detail = Component.literal(e.title() + " · " + e.rarity().label
+                            + (e.kind().isEmpty() ? "" : " · " + e.kind()) + weaponLevel);
+                    var weapon = state().getCompound("weapon_stats").getCompound(e.id());
+                    if (!weapon.isEmpty()) {
+                        detail.append("\n").append(Component.translatable("weapon.arcaneguilds.stats",
+                                com.arcaneguilds.magic.Power.shown(weapon.getDouble("damage")),
+                                PersonalBests.format(weapon.getDouble("rate")),
+                                PersonalBests.format(weapon.getDouble("reach"))));
+                        if (!weapon.getString("perk").equals("none")) detail.append("\n").append(
+                                Component.translatable("weapon.arcaneguilds.perk." + weapon.getString("perk")));
+                    }
+                    if (!e.source().isEmpty()) detail.append("\n" + e.source());
+                    if (!spells.isEmpty()) detail.append("\n" + String.join(", ",
+                            spells.stream().map(PlayerMenuScreen::name).toList()));
+                    detail.append("\n").append(Component.translatable("weapon.arcaneguilds.draw",
+                            ClientEvents.glyph(ClientEvents.ITEM)));
+                    tip = detail;
+                }
             } else if (i < capacity) {
                 g.fill(sx, sy, sx + size, sy + size, FRAME);
                 g.fill(sx + 1, sy + 1, sx + size - 1, sy + size - 1, 0xffe9d3a6);

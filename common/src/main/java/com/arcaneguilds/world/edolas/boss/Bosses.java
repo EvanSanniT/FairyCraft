@@ -220,6 +220,7 @@ public final class Bosses {
             ServerPlayer p = server.getPlayerList().getPlayer(d.getKey());
             if (p == null || !BossRules.earned(d.getValue(), max)) continue;
             reward(p, b);
+            if (b == Boss.FAIRY_HUNTER) com.arcaneguilds.magic.Armour.rewardBoss(p, "fairy_hunter");
             rewarded++;
         }
         for (ServerPlayer p : ((ServerLevel) e.level()).players())

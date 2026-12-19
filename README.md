@@ -16,7 +16,9 @@ The Ledger opens on first join. Browse a tab, select a school, preview its techn
 
 Eligible Slayers equip a power-up in **K → Forms**. Press **H** to activate or release it. The power-up stays active while Mana lasts and shares a 90-second cooldown with every other H power-up. Releasing it early with H is clean; running out of Mana leaves you Drained for 5 seconds. The first spell that lands in a power-up bursts onto the foes around its target. Once a day, a Slayer at low health who eats their element bursts into their power-up for free.
 
-On the development branch, press **G** to switch a drawn Requip or Guns weapon. **Left-click** swings or fires it, and **R** casts the selected item spell. **Shift + G** cycles the rounds a gun's rarity allows. Epic and Legendary weapons use **right-click** for their Weapon Art. The Arsenal card shows each weapon's level.
+Press **G** to cycle through collected Requip gear, guns or cards. **Left-click** swings, fires or throws the drawn weapon, and **R** casts the selected item spell. **Shift + G** cycles the rounds a gun's rarity allows. Weapons with a Weapon Art use **right-click** to cast it. Hover over a weapon in **K → Arsenal** to see its level, damage, attack speed, reach and perk.
+
+Open **K → Armour** any time, including before picking a school. Choose a slot to equip a piece from your collection, starting with the free Guild Uniform. Buy pieces there with Jewel while in Bellwake or the Edolas Royal City. The Fairy Hunter and Underworld King also award armour and eligible Arsenal gear. Armour contributes Defense and Toughness without changing the player model. Drawing Requip armour fills all four slots with its set and activates its bonus. Putting it away restores your personal armour.
 
 | Path | School and anime reference | Move 1: single target | Move 2: area or defensive |
 | --- | --- | --- | --- |

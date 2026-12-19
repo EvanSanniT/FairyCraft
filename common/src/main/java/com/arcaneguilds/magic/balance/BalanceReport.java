@@ -64,8 +64,19 @@ public final class BalanceReport {
             for (var rarity : ArsenalEntry.Rarity.values()) {
                 String tier = "item_" + rarity.name().toLowerCase(Locale.ROOT);
                 String type = PowerScore.Kind.WEAPON.key();
-                rows.add(new Row("arcaneguilds:weapon_" + kind.id(), kind.gun() ? "arcaneguilds:guns_magic" : "arcaneguilds:sword_magic",
+                rows.add(new Row("arcaneguilds:weapon_" + kind.id(), kind.school(),
                         tier, type, PowerScore.weaponScore(attack, tuning.rarities().get(rarity)), bands.band(tier, type)));
+            }
+        }
+        for (var school : new TreeMap<>(catalog.schools()).values()) {
+            for (var entry : school.arsenal()) {
+                if (entry.weapon() == null) continue;
+                var stats = tuning.stats(entry, 1);
+                var kind = tuning.kinds().get(entry.weapon().kind());
+                String tier = "item_" + entry.rarity().name().toLowerCase(Locale.ROOT);
+                String type = PowerScore.Kind.WEAPON.key();
+                double score = PowerScore.weaponScore(stats.damage(), stats.cooldown(), stats.reach(), kind.mana());
+                rows.add(new Row(entry.id(), school.id(), tier, type, score, bands.band(tier, type)));
             }
         }
         return rows;

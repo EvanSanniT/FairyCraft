@@ -181,6 +181,7 @@ public final class ModCommands {
          c.getSource().sendFailure(Component.literal(target.getGameProfile().getName() + " doesn't have " + id));
          return 0;
       }
+      if (!give && Casting.drawnItem(target).equals(id)) Casting.setDrawnItem(target, "");
       ModNetwork.sync(target);
       c.getSource().sendSuccess(() -> Component.literal((give ? "Added " : "Removed ") + id
             + (give ? " to " : " from ") + target.getGameProfile().getName() + "'s Arsenal"), true);
