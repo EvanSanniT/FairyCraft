@@ -30,6 +30,7 @@ public final class ArcaneGuilds {
     }
 
     public static void init() {
+        com.arcaneguilds.land.LandHooks.init();   // first, so a duellist's death is called off before other handlers
         dev.architectury.event.events.common.InteractionEvent.RIGHT_CLICK_ITEM.register(
                 com.arcaneguilds.magic.SlayerPassives::useItem);
         dev.architectury.event.events.common.InteractionEvent.RIGHT_CLICK_ITEM.register(
@@ -63,7 +64,6 @@ public final class ArcaneGuilds {
                     com.arcaneguilds.core.launch.WeeklyBounty.commands(dispatcher);
                     com.arcaneguilds.core.launch.Welcome.commands(dispatcher);
                     com.arcaneguilds.quest.QuestCommands.register(dispatcher);
-                    com.arcaneguilds.quest.Party.register(dispatcher);
                 });
         PlayerEvent.PLAYER_JOIN.register(CommonEvents::login);
         PlayerEvent.PLAYER_JOIN.register(com.arcaneguilds.core.network.Handshake::join);
@@ -88,7 +88,6 @@ public final class ArcaneGuilds {
         LifecycleEvent.SERVER_STARTING.register(com.arcaneguilds.core.config.ServerSettings::load);
         LifecycleEvent.SERVER_STOPPED.register(server -> {
             com.arcaneguilds.core.config.ServerSettings.reset();
-            com.arcaneguilds.quest.Party.clear();
             com.arcaneguilds.world.spirit.SpiritBuilds.reset();
             com.arcaneguilds.world.tartaros.TartarosBuilds.BUILDS.reset();
             com.arcaneguilds.world.tartaros.Tartaros.reset();
@@ -307,8 +306,13 @@ public final class ArcaneGuilds {
     }
 
     public static boolean blocksDamage(LivingEntity target, DamageSource source) {
+        // duellists hurt each other even when guild mates; zones, the PvP setting and parties are in Land
+        boolean duel = target instanceof net.minecraft.server.level.ServerPlayer v
+                && source.getEntity() instanceof net.minecraft.server.level.ServerPlayer a
+                && com.arcaneguilds.land.Duels.state(a, v) > 0;
         return com.arcaneguilds.world.spirit.SpiritWorld.blocksDamage(target, source)
-                || CommonEvents.friendlyFire(target, source.getEntity())
+                || (!duel && CommonEvents.friendlyFire(target, source.getEntity()))
+                || com.arcaneguilds.land.Land.blocksDamage(target, source)
                 || DefenseRequests.blocksDamage(source.getEntity(), target)
                 || WardenWard.blocksDamage(target, source)
                 || com.arcaneguilds.magic.SlayerPassives.vanilla(target, source);

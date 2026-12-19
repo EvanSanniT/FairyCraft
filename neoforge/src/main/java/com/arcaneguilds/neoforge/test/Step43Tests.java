@@ -141,6 +141,10 @@ public class Step43Tests {
         h.succeed();
     }
 
+    static void run(ServerPlayer p, String command) {
+        p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(0), command);
+    }
+
     /** Level 60, so a quest's XP never crosses a level and XP can be compared directly. */
     static ServerPlayer veteran(GameTestHelper h) {
         var p = mage(h);
@@ -160,7 +164,9 @@ public class Step43Tests {
         var a = veteran(h);
         var b = veteran(h);
         try {
-            h.assertTrue(com.arcaneguilds.quest.Party.join(a, b), "Two mages make a party");
+            run(a, "party invite " + b.getGameProfile().getName());
+            run(b, "party join " + a.getGameProfile().getName());
+            h.assertTrue(com.arcaneguilds.land.Parties.same(a, b), "Two mages make a party");
             var q = quest("hakobe/pack_for_snow");
             Quests.start(a, q);
             Quests.start(b, q);
@@ -173,7 +179,7 @@ public class Step43Tests {
                     && PlayerStore.INSTANCE.magic(a).xp() - xa == PlayerStore.INSTANCE.magic(b).xp() - xb
                     && PlayerStore.INSTANCE.magic(a).xp() > xa, "Each gets the same XP, not a split");
         } finally {
-            com.arcaneguilds.quest.Party.leave(a);
+            run(a, "party disband");
         }
         h.succeed();
     }
