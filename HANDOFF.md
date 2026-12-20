@@ -3,9 +3,9 @@
 See [Phase 4 sections 5 and 5b](docs/magic/phase-4-plan.md#5-spell-pools-every-school-to-30-moves-evan-dec-15).
 
 - **Last agent** Codex, 2026-12-20 UTC.
-- **Done** Started the Step 4.12 branch from main at `59c816e`, which includes pool wave A and Step 4.9.
-- **In progress** Check all 38 schools against the merged catalog and prepare `NAMES-4.12.md` for Evan's approval.
-- **Next** Stop after pushing the names. After approval, build the idempotent generator and donor looks, check the ladder and catalog size, add the scroll GameTest, and capture one move per school on both loaders.
-- **Tests** Branch base verified. Build, GameTests and client benches apply after the approval checkpoint.
-- **Decisions and open questions** Use the main catalog for title and ID collision checks. Canon entries need a checked source. Original entries are proposals.
-- **How to run** After approval, `python3 tools/data/pools412.py`, `./gradlew build :neoforge:runGameTestServer`, and the two client benches.
+- **Done** Started the Step 4.12 branch at `fb5c146` from main `59c816e`, which includes Wave A and Step 4.9. This checkpoint adds [NAMES-4.12.md](NAMES-4.12.md) with 304 proposed moves across 38 schools.
+- **In progress** Waiting for Evan to approve the 21 canon and 283 original names before implementation.
+- **Next** After approval, check for new catalog collisions on main. Add the idempotent generator and donor looks, assign fixed sources and ladder rungs, update exact test counts, verify the catalog size, and add the scroll GameTest. Run the client bench for one move per school on both loaders and open the draft PR for Claude.
+- **Tests** Validated eight proposals per school and unique normalized titles and title-derived IDs against all 1,495 move records and the English display names. Gameplay, build, and client verification are pending implementation.
+- **Decisions and open questions** The canon names use the repository’s checked Fairy Tail reference entries. The live wiki returned HTTP 402. The C/B/A/S/Prestige split is proposed and needs to be checked against the existing ladder.
+- **How to run** After implementation, run `python3 tools/data/pools412.py`, `./gradlew build :neoforge:runGameTestServer`, and the Wave B client benches.
