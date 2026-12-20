@@ -14,6 +14,7 @@ Quests are data: no code is needed for a new chapter. This is the format Gemini 
 |---|---|
 | `title` | Shown in the Quest Book. |
 | `kind` | `story`, `side`, `tutorial`, `daily` or `weekly`. Daily and weekly quests can be done again each UTC day or week. |
+| `repeatable` | Optional boolean (`false`). Lets a `side` chapter refresh each UTC day like the job board. |
 | `order` | Story order, 1 to 15 (plan section 3). |
 | `rating` | The power rating the chapter opens at (prestige × 100 + level). For story chapters, use the plan's table (`QuestRating.ARCS`). |
 | `budget_to` | Optional. The rating the chapter's XP budget runs to. By default it is the next story chapter's rating. |
@@ -45,11 +46,12 @@ Every task can have `text`, which replaces the generated line ("Defeat 4 Snow Vu
 |---|---|---|
 | `talk` | `target`: person | The player talks to them. |
 | `kill` | `target`: mob id, or `any` for any monster; `count` | The player kills that many. |
-| `defeat` | `target`: mob id; `count`; `name`; `role` (`minion`, `miniboss`, `boss`); `at`: place | The quest raises its own foes, scaled to the quest's rating (mini-boss +5%, boss +10%), at the place once the player is within 64 blocks of it, or around the player if the place isn't set. They come back if they're lost. |
+| `defeat` | `target`: mob id; `count`; `name`; `role` (`minion`, `miniboss`, `boss`); `at`: place; optional `scale` (float, sets `Attributes.SCALE`, clamped 0.25–4.0); optional `tint` (hex RGB like `"7CE8FF"`, glowing outline team colour + nameplate colour); optional `fx` (`"lightning"` for visual-only lightning strikes that never damage or change terrain) | The quest raises its own foes, scaled to the quest's rating (mini-boss +5%, boss +10%), at the place once the player is within 64 blocks of it, or around the player if the place isn't set. They come back if they're lost. |
 | `collect` | `target`: item id; `count` | The player carries them. They are taken on turn-in. |
 | `reach` | `target`: place | The player stands inside the place. |
 | `hit` | `count` | The player lands that many spells. |
 | `rating` | `count`: the rating | The player reaches it. |
+| `bounty` | *(none)* | The player finishes this UTC week's server-wide hunt (`/bounty`). |
 
 Places are named spots that staff set in the world with `/fc quest place <id> [radius]`. A place that isn't set yet doesn't block a quest: reach tasks pass, and foes gather around the player.
 
@@ -62,6 +64,7 @@ Places are named spots that staff set in the world with `/fc quest place <id> [r
 | `cache` | An armour cache: `common` to `legendary`. |
 | `items` | `[{"id": "minecraft:bread", "count": 4}]` |
 | `scrolls` | Spell Scrolls: a move id, or `pool` for a random pool move of the player's school. |
+| `blueprints` | Vehicle or engine blueprint ids granted via `EngineeringBench.grantReward` (e.g. `["magic_mobile"]`). |
 | `flags` | Story flags other systems read (`Quests.flag`). |
 | `title` | A title the player earns. Original titles need Evan's approval. |
 
@@ -85,11 +88,24 @@ Places are named spots that staff set in the world with `/fc quest place <id> [r
 - Members within 64 blocks, in the same world, share kill and quest-foe credit.
 - When one member finishes a quest, every member there who is on it finishes too. Nothing is split: each member gets the full XP and rewards, by their own first-clear and repeat rules.
 - A member who already finished the quest and came to help gets the repeat XP for it.
-- Redoing a quest: each clear after the first pays half the XP of the one before (100%, 50%, 25%, ... down to 10%). Items, Jewel, caches and scrolls come only with the first clear.
+- Redoing a story or non-repeatable side quest: each clear after the first pays half the XP of the one before (100%, 50%, 25%, ... down to 10%). Items, Jewel, caches, scrolls, blueprints and titles come only with the first clear.
+- Repeating a daily, weekly or `repeatable: true` side chapter on a **new** UTC reset stamp: pays **full XP** (with falloff and catch-up still applied) and **Jewel** every time. Armour caches, items, scrolls, blueprints and titles stay first-clear only, and a player cannot repeat the same job inside the same reset stamp.
+
+## Places staff must set
+
+Until staff place these spots with `/fc quest place <id> [radius]`, `reach` tasks auto-complete and `defeat` foes gather around the player. Every `reach` target in `data/arcaneguilds/quests/*.json` must be listed here (checked by `QuestPaceTest`).
+
+- **Mt. Hakobe (`hakobe`):** `hakobe_trail`, `hakobe_ridge`, `hakobe_cave`
+- **Daybreak (`daybreak`):** `daybreak_mansion_gate`, `daybreak_library`, `daybreak_courtyard` *(spawn-only: `daybreak_hall`)*
+- **Eisenwald (`eisenwald`):** `eisenwald_station`, `oshibana_line`, `clover_canyon`, `clover_valley` *(spawn-only: `oshibana_station`)*
+- **Galuna Island (`galuna_island`):** `galuna_shore`, `galuna_village`, `galuna_temple`
+- **Phantom Lord (`phantom_lord`):** `phantom_approach`, `phantom_jupiter_room`, `phantom_summit` *(spawn-only: `phantom_hall_interior`)*
+- **Loke (`loke`):** `spirit_grave_hill`, `spirit_gate_plaza`, `spirit_king_hall`
+- **Tower of Heaven (`tower_of_heaven`):** `akane_resort_pier`, `heaven_tower_cells`, `heaven_tower_summit` *(spawn-only: `heaven_card_room`, `heaven_stairwell`, `heaven_keep_landing`)*
+- **Battle of Fairy Tail (`battle_of_fairy_tail`):** `magnolia_guild_hall`, `magnolia_east_bridge`, `kardia_cathedral` *(spawn-only: `magnolia_central_avenue`, `magnolia_square`)*
 
 ## Not built yet (after step 4.3)
 
-- Catch-up XP for jobs below the chapter rating (step 4.4, with the job board).
 - Ranged mob damage scaling: only melee `ATTACK_DAMAGE` is scaled now.
 - A bot GameTest that a player at a quest's rating can win it (step 4.18 and P3).
 - Quest givers placed in the real world (Brad's builds), plus `/fc quest place` for every place in the data.

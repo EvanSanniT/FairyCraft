@@ -1,0 +1,85 @@
+{
+  "title": "Daybreak",
+  "kind": "story",
+  "order": 2,
+  "rating": 15,
+  "requires": ["hakobe"],
+  "summary": "A duke bought a priceless book only to burn it. Break into his mansion and save the pages before ash claims them.",
+  "quests": [
+    {
+      "id": "the_authors_book", "title": "A Book Marked for Burning", "giver": "author_son", "turn_in": "guild_master",
+      "summary": "A client begs the guild to recover a stolen book titled Daybreak before a wealthy duke destroys it.",
+      "start": "A collector bought my father's last book, Daybreak, and swore he would burn it. Please, ask the Guild Master to take this job!",
+      "done": "A collector who burns books deserves no peace. Slip inside his mansion and bring that book home.",
+      "x": 0, "y": 1, "size": 1,
+      "tasks": [{"type": "talk", "target": "guild_master", "text": "Report the Daybreak request to the Guild Master"}],
+      "rewards": {"jewel": 150}
+    },
+    {
+      "id": "gates_of_the_mansion", "title": "Gates of the Mansion", "giver": "guild_master", "turn_in": "mansion_maid",
+      "requires": ["the_authors_book"],
+      "summary": "Reach the duke's estate and meet a maid willing to point you toward the library.",
+      "start": "A maid at the east gate sent word she wants no part in burning books. Find her before the guards notice you.",
+      "done": "You're from the guild? Keep low. The patrol changes at the courtyard arch, and the library sits behind the upper hall.",
+      "x": 1, "y": 0, "size": 1,
+      "tasks": [{"type": "reach", "target": "daybreak_mansion_gate", "text": "Reach the gates of the duke's mansion"},
+                {"type": "talk", "target": "mansion_maid", "text": "Speak to the Mansion Maid"}],
+      "rewards": {"jewel": 160}
+    },
+    {
+      "id": "slip_past_the_patrol", "title": "Slip Past the Patrol", "giver": "mansion_maid", "turn_in": "mansion_maid",
+      "requires": ["gates_of_the_mansion"],
+      "summary": "Clear the hired patrol watching the corridor outside the library wing.",
+      "start": "Three guards hold the east corridor. Take them down quietly before they raise the alarm.",
+      "done": "The hall is clear. The vault door won't wait long—hurry inside.",
+      "x": 2, "y": 1, "size": 1,
+      "tasks": [{"type": "defeat", "target": "minecraft:pillager", "count": 3, "name": "Mansion Guard", "at": "daybreak_hall",
+                 "text": "Defeat the mansion patrol guards"}],
+      "rewards": {"jewel": 180}
+    },
+    {
+      "id": "the_library_vault", "title": "The Library Vault", "giver": "mansion_maid", "turn_in": "mansion_maid",
+      "requires": ["slip_past_the_patrol"],
+      "summary": "Search the library vault and retrieve a book and parchment for the exchange.",
+      "start": "Find the shelves behind the desk and grab the manuscript before the duke returns.",
+      "done": "That's Daybreak! Wait—listen. Boots in the hall. Their captain found us.",
+      "x": 3, "y": 0, "size": 1,
+      "tasks": [{"type": "reach", "target": "daybreak_library", "text": "Enter the library vault"},
+                {"type": "collect", "target": "minecraft:book", "count": 1, "text": "Recover the Daybreak manuscript"}],
+      "rewards": {"jewel": 200, "cache": "common"}
+    },
+    {
+      "id": "captain_of_the_hired", "title": "Captain of the Guard", "giver": "mansion_maid", "turn_in": "mansion_maid",
+      "requires": ["the_library_vault"],
+      "summary": "The captain of the duke's private guard blocks the exit from the library.",
+      "start": "Hold them off while I lock the side stair!",
+      "done": "You beat their captain—but the courtyard just went quiet. Their strongest hired mage is waiting below.",
+      "x": 4, "y": 1, "size": 2,
+      "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "Mansion Captain", "role": "miniboss",
+                 "at": "daybreak_hall", "text": "Defeat the Mansion Captain"}],
+      "rewards": {"jewel": 240, "cache": "uncommon"}
+    },
+    {
+      "id": "the_dukes_guard", "title": "The Duke's Hired Guard", "giver": "mansion_maid", "turn_in": "mansion_maid",
+      "requires": ["captain_of_the_hired"],
+      "summary": "Defeat the duke's deadliest hired mage in the mansion courtyard to escape with Daybreak.",
+      "start": "He carries twin blades and dark wind magic. Don't turn your back on him!",
+      "done": "It's over. Take Daybreak straight back to the author's son before anyone else comes looking.",
+      "x": 5, "y": 0, "size": 3,
+      "tasks": [{"type": "reach", "target": "daybreak_courtyard", "text": "Step into the mansion courtyard"},
+                {"type": "defeat", "target": "minecraft:wither_skeleton", "count": 1, "name": "The Duke's Hired Guard", "role": "boss",
+                 "scale": 1.15, "tint": "C8B8FF", "at": "daybreak_courtyard", "text": "Defeat The Duke's Hired Guard"}],
+      "rewards": {"jewel": 320, "cache": "uncommon", "scrolls": ["pool"]}
+    },
+    {
+      "id": "secret_of_daybreak", "title": "Secret of Daybreak", "giver": "mansion_maid", "turn_in": "author_son",
+      "requires": ["the_dukes_guard"],
+      "summary": "Return the book to the client. Its ink hides a final message.",
+      "start": "Go—his son has waited long enough to see his father's work again.",
+      "done": "Wait... the letters are rearranging themselves! It was a letter to me all along. Thank you for saving it.",
+      "x": 6, "y": 1, "size": 1,
+      "tasks": [{"type": "talk", "target": "author_son", "text": "Return Daybreak to the Author's Son"}],
+      "rewards": {"jewel": 300, "title": "Truth Seeker", "flags": ["arc_daybreak_done"]}
+    }
+  ]
+}
