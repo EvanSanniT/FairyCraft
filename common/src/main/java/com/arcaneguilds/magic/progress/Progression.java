@@ -230,6 +230,7 @@ public final class Progression {
                 + (next == Stats.config().manualPrestige() ? " You now place your own stat points." : "")), false);
         ModNetwork.sync(player);
         ModNetwork.broadcastRank(player, true);
+        com.arcaneguilds.magic.SecondOrigin.prestiged(player, next);  // step 4.8: release / title card
         return true;
     }
 

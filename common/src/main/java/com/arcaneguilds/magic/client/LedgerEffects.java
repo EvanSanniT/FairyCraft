@@ -360,6 +360,7 @@ public final class LedgerEffects {
             MagicFx.travel(t.move, t.owner, t.stamp, t.a.add(dir.scale(u)), dir);
         }
         PrestigeMotes.tick(mc, now);
+        SecondOriginFx.tick(mc, now);  // step 4.8
         ManaChargeFx.tick(mc, now);
         MagicFx.tick(mc);
         CastFx.tick();

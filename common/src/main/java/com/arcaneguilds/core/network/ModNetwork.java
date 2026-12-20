@@ -244,6 +244,12 @@ public final class ModNetwork {
                                                 broadcastRank(p, false);
                                             }
                                         }
+                                        case "aura_toggle" -> {
+                                            if (m.revision == d.revision) {
+                                                com.arcaneguilds.magic.SecondOrigin.toggleAura(p);
+                                                send(p, false, false);
+                                            }
+                                        }
                                         case "break_free" -> Casting.breakFreePress(p);
                                         case "vehicle_cannon", "vehicle_boost" -> {
                                             if (p.getVehicle() instanceof com.arcaneguilds.world.edolas.vehicle.LacrimaVehicle vehicle) {
@@ -742,6 +748,8 @@ public final class ModNetwork {
         t.putBoolean("exceed_carrying", exceedActive != null);
         t.putBoolean("mana_charging", com.arcaneguilds.magic.ManaCharge.charging(p));
         t.putBoolean("exceed_hidden", persistent.lost().hideExceed());
+        t.putBoolean("second_origin", com.arcaneguilds.magic.SecondOrigin.open(persistent));
+        t.putBoolean("aura_hidden", com.arcaneguilds.magic.SecondOrigin.auraHidden(p));
         t.putInt("exceed_cd", com.arcaneguilds.magic.Exceeds.cooldown(p));
         t.putInt("exceed_tap_cd", com.arcaneguilds.magic.Exceeds.tapCooldown(p));
         if (exceed != null) {

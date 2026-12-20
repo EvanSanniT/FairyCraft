@@ -1140,6 +1140,38 @@ public final class PlayerMenuScreen extends Screen {
             cy += 27;
         }
         int prestige = Math.max(0, state().getInt("prestige"));
+        // Step 4.8: the Second Origin card, with the aura's Show / Hide toggle.
+        {
+            boolean open = state().getBoolean("second_origin");
+            boolean auraHidden = state().getBoolean("aura_hidden");
+            if (cy + 10 > viewTop && cy < viewBottom)
+                g.drawString(font, MenuLayout.fit("Second Origin · released at Prestige I", room, font::width),
+                        left, cy, MUTED, false);
+            cy += 11;
+            if (cy + 26 > viewTop && cy < viewBottom) {
+                g.fill(left, cy, left + room, cy + 24, FRAME);
+                g.fill(left + 1, cy + 1, left + room - 1, cy + 23, ROW);
+                g.fill(left + 1, cy + 1, left + 3, cy + 23, 0xffffd36b);
+                int bx = left + room - 4;
+                if (open) {
+                    String btn = auraHidden ? "Show aura" : "Hide aura";
+                    int bw = font.width(btn) + 14;
+                    bx = left + room - bw - 4;
+                    int by = cy + 4;
+                    g.fill(bx, by, bx + bw, by + 16, auraHidden ? 0xffe0c090 : 0xffb8d8a8);
+                    g.drawString(font, btn, bx + 7, by + 4, INK, false);
+                    if (my >= viewTop && my < viewBottom)
+                        clicks.add(new Click(bx, by, bw, 16, () -> ClientPayloads.intent("aura_toggle", "")));
+                }
+                String title = open ? "Second Origin · Released" : "Second Origin · Prestige I";
+                String detail = open ? "+25% max Mana and regen · aura in combat" + (auraHidden ? " (hidden)" : "")
+                        : "Reach Prestige I to release it: +25% max Mana and regen, and an aura";
+                g.drawString(font, MenuLayout.fit(title, bx - left - 10, font::width), left + 7, cy + 3,
+                        open ? INK : MUTED, false);
+                g.drawString(font, MenuLayout.fit(detail, bx - left - 10, font::width), left + 7, cy + 13, MUTED, false);
+            }
+            cy += 28;
+        }
         var exceed = com.arcaneguilds.magic.Exceeds.forSchool(school.id);
         if (exceed != null) {
             boolean exceedOpen = prestige >= com.arcaneguilds.magic.TravelModes.UNLOCK_PRESTIGE;
