@@ -323,7 +323,8 @@ public final class Step41Shapes {
             POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).scale(.28 * open);
             MeshFx.glow(ORB, POSE, Materials.argb(a, core), c.glow());
             Step33Shapes.risingPuff(c, "fire", fire, true, A[0], A[1], A[2], .68 * open, Math.PI, a);
-            MoveShapes.bolt(c, A, new double[] {A[0] + .35, A[1] + .35, A[2]}, .06, (long) (age * 3), gold, bolt, c.light());
+            fr.at(.32, .3, .5, B);
+            crackle(c, A, B, (long) (age * 1.5), .5f + .5f * (float) s, low);
             return;
         }
         double reach = Math.max(5, len);
@@ -370,17 +371,89 @@ public final class Step41Shapes {
             POSE.origin(B[0], B[1], B[2]).axes(fr.r, fr.u, fr.f).scale(.085 * (1 - ef * .35));
             MeshFx.glow(ORB, POSE, Materials.argb(fade * (1 - (float) ef * .45f), i % 2 == 0 ? bolt : core), c.glow());
         }
-        long step = (long) (age * 3);
-        int arcs = low ? 2 : 3;
+        // Evan (Dec 19): the lightning read as gold rods. Now thin, white-hot jagged bolts with a cyan halo and
+        // forks, no ink outline, re-struck every 2 ticks so they flicker like real lightning around the fire.
+        long step = (long) (age / 2);
+        int arcs = low ? 3 : 5;
         for (int i = 0; i < arcs; i++) {
-            double ang = i * TAU / arcs + age * .35;
-            fr.at(Math.cos(ang) * .48, Math.sin(ang) * .48, front + .12, B);
-            fr.at(Math.cos(ang + .95) * .68, Math.sin(ang + .95) * .68, Math.max(.4, front - 2.9), C);
-            MoveShapes.bolt(c, B, C, .048, step + i * 19, gold, bolt, c.light());
+            if (MoveShapes.hash(step * 7 + i, 91) < .2) continue;   // a bolt now and then skips a strike
+            double ang = TAU * MoveShapes.hash(step * 7 + i, 92) + i * TAU / arcs;
+            double r0 = .3 + .25 * MoveShapes.hash(step * 7 + i, 93);
+            fr.at(Math.cos(ang) * r0, Math.sin(ang) * r0, front + .2, B);
+            double back = 1.2 + 2.0 * MoveShapes.hash(step * 7 + i, 94);
+            fr.at(Math.cos(ang + .7) * (r0 + .45), Math.sin(ang + .7) * (r0 + .45), Math.max(.4, front - back), C);
+            crackle(c, B, C, step * 7 + i, fade, low);
         }
         ribbonBack(c, A, D, Math.min(front + .4, 3.6), .92 * fade, red, .48f * fade);
         ribbonBack(c, A, D, Math.min(front + .4, 3.3), .58 * fade, fire, .72f * fade);
         ribbonBack(c, A, D, Math.min(front + .4, 2.8), .22 * fade, gold, .92f * fade);
+    }
+
+    private static final double[] BOLT_PTS = new double[13 * 3], BOLT_SIDE = new double[3], BOLT_UP = new double[3];
+
+    /**
+     * A real lightning bolt from {@code from} to {@code to}: a sharp zig-zag of thin white-hot glow segments inside a
+     * wider cyan halo, with one or two short forks. Glow only (no ink outline), so it reads as light, not a rod.
+     */
+    static void crackle(FxCanvas c, double[] from, double[] to, long seed, float alpha, boolean low) {
+        double dx = to[0] - from[0], dy = to[1] - from[1], dz = to[2] - from[2];
+        double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (len < .15 || alpha <= .02f) return;
+        // Two directions across the bolt for the zig-zag.
+        BOLT_SIDE[0] = dz; BOLT_SIDE[1] = 0; BOLT_SIDE[2] = -dx;
+        double sl = Math.sqrt(BOLT_SIDE[0] * BOLT_SIDE[0] + BOLT_SIDE[2] * BOLT_SIDE[2]);
+        if (sl < 1e-6) { BOLT_SIDE[0] = 1; sl = 1; }
+        for (int k = 0; k < 3; k++) BOLT_SIDE[k] /= sl;
+        BOLT_UP[0] = (dy * BOLT_SIDE[2] - dz * BOLT_SIDE[1]) / len;
+        BOLT_UP[1] = (dz * BOLT_SIDE[0] - dx * BOLT_SIDE[2]) / len;
+        BOLT_UP[2] = (dx * BOLT_SIDE[1] - dy * BOLT_SIDE[0]) / len;
+        int n = Math.clamp((int) (len * 3.2), 4, low ? 8 : 12);
+        double amp = Math.min(.32, .08 + len * .06);
+        for (int i = 0; i <= n; i++) {
+            double t = i / (double) n;
+            double env = i == 0 || i == n ? 0 : 1;   // sharp kinks all along, pinned at both ends
+            double ox = (MoveShapes.hash(seed * 31 + i, 1) - .5) * 2 * amp * env;
+            double oy = (MoveShapes.hash(seed * 31 + i, 2) - .5) * 2 * amp * env;
+            for (int k = 0; k < 3; k++)
+                BOLT_PTS[i * 3 + k] = from[k] + (to[k] - from[k]) * t + BOLT_SIDE[k] * ox + BOLT_UP[k] * oy;
+        }
+        int core = 0xFFFFFF, halo = 0x7FE6FF, deep = 0x3D8BFF;
+        for (int i = 0; i < n; i++) {
+            segment(c, BOLT_PTS, i, i + 1, .11, Materials.argb(.22f * alpha, deep));
+            segment(c, BOLT_PTS, i, i + 1, .045, Materials.argb(.75f * alpha, halo));
+            segment(c, BOLT_PTS, i, i + 1, .018, Materials.argb(alpha, core));
+        }
+        int forks = low ? 1 : 2;
+        for (int f = 0; f < forks; f++) {
+            int at = 1 + (int) (MoveShapes.hash(seed, 40 + f) * (n - 1));
+            double fl = .25 + .35 * MoveShapes.hash(seed, 50 + f);
+            double sx = (f == 0 ? 1 : -1) * fl, sy = (MoveShapes.hash(seed, 60 + f) - .5) * fl;
+            for (int k = 0; k < 3; k++) {
+                A[k] = BOLT_PTS[at * 3 + k];
+                B[k] = A[k] + (to[k] - from[k]) / len * fl * .5 + BOLT_SIDE[k] * sx + BOLT_UP[k] * sy;
+            }
+            bar(c, A, B, .03, Materials.argb(.6f * alpha, halo));
+            bar(c, A, B, .012, Materials.argb(.9f * alpha, core));
+        }
+        // A small white-hot flash where the bolt lands.
+        POSE.origin(to[0], to[1], to[2]).aim(dx, dy, dz).scale(.09);
+        MeshFx.glow(ORB, POSE, Materials.argb(.8f * alpha, core), c.glow());
+    }
+
+    private static void segment(FxCanvas c, double[] pts, int i, int j, double width, int argb) {
+        for (int k = 0; k < 3; k++) {
+            C[k] = pts[i * 3 + k];
+            D[k] = pts[j * 3 + k];
+        }
+        bar(c, C, D, width, argb);
+    }
+
+    private static void bar(FxCanvas c, double[] a, double[] b, double width, int argb) {
+        double dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+        double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (len < 1e-4) return;
+        POSE.origin((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2).aim(dx, dy, dz).scale(width, width, len + width);
+        MeshFx.glow(SLAB, POSE, argb, c.glow());
     }
 
     // ---- 2. Gravity Family ----

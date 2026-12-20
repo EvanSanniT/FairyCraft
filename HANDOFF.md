@@ -35,3 +35,6 @@
 - **How to run:**
   - `JAVA_HOME="$HOME/Library/Java/JavaVirtualMachines/jdk-21.0.13.1+2/Contents/Home" PATH="$JAVA_HOME/bin:$PATH" ./gradlew clean build :common:checkCommonImports :common:checkMagicLook :neoforge:runGameTestServer --no-daemon`
   - Review bench: `FC_BENCH_41_REVIEW=after JAVA_HOME="$HOME/Library/Java/JavaVirtualMachines/jdk-21.0.13.1+2/Contents/Home" PATH="$JAVA_HOME/bin:$PATH" ./gradlew :fabric:runBenchClient --no-daemon`
+
+## Claude, Dec 20 (after fix round 2)
+- Evan (Dec 19, 6:20 PM CT): "the lightning part [of Lightning Flame] looks bad". Brilliant Flame's arcs were ink-outlined gold rods (`MoveShapes.bolt`). Replaced with `Step41Shapes.crackle`: thin white-hot jagged glow segments in a cyan/blue halo, 1-2 forks, a landing flash, no ink; re-struck every 2 ticks, 5 bolts (3 on low). The wind-up spark uses it too.
