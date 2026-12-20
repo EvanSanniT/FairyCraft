@@ -1,0 +1,152 @@
+package com.arcaneguilds.neoforge.test;
+
+import com.arcaneguilds.core.network.ModNetwork;
+import com.arcaneguilds.magic.Casting;
+import com.arcaneguilds.magic.MagicKits;
+import com.arcaneguilds.magic.School;
+import com.arcaneguilds.magic.cosmetic.Wardrobe;
+import com.arcaneguilds.magic.progress.Progression;
+import com.arcaneguilds.quest.Quests;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.ArrayList;
+
+/** Step 4.13 (Part 1): Wardrobe cosmetics — quests, zero stats, Prestige III gate, and rank sync. */
+@GameTestHolder("arcaneguilds")
+@PrefixGameTestTemplate(false)
+public class Step413Tests {
+
+    @GameTest(template = "empty", batch = "step413")
+    public static void questRewardUnlocksCosmeticOnce(GameTestHelper h) {
+        var player = MagicTrainingTests.survivalPlayer(h);
+        h.assertTrue(Casting.state(player).bind(School.FIRE, 0), "Bind Fire Magic");
+        h.assertFalse(Wardrobe.hasUnlocked(player, "cape_travellers_drape"),
+                "Traveller's Drape starts locked");
+
+        var quest = Step43Tests.quest("how_it_works/the_quest_book");
+        Quests.start(player, quest);
+        h.assertTrue(Quests.forceComplete(player, quest), "Complete The Quest Book");
+        h.assertTrue(Wardrobe.hasUnlocked(player, "cape_travellers_drape"),
+                "First clear unlocks Traveller's Drape");
+        h.assertTrue(Wardrobe.equip(player, "cape_travellers_drape"),
+                "Player can equip newly unlocked cape");
+        h.assertTrue("cape_travellers_drape".equals(Wardrobe.look(player).cape()),
+                "Equipped look carries cape_travellers_drape");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step413")
+    public static void cosmeticsNeverChangeAttributesOrSpellDamage(GameTestHelper h) {
+        var caster = MagicTrainingTests.survivalPlayer(h);
+        h.assertTrue(Casting.state(caster).bind(School.FIRE, 0), "Bind Fire Magic");
+        Progression.setPrestige(caster, 3);
+
+        // Record baseline attributes & spell damage against a husk
+        double baseArmor = caster.getAttributeValue(Attributes.ARMOR);
+        double baseHealth = caster.getAttributeValue(Attributes.MAX_HEALTH);
+        double baseSpeed = caster.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        double baseAttack = caster.getAttributeValue(Attributes.ATTACK_DAMAGE);
+
+        Husk dummy1 = h.spawnWithNoFreeWill(EntityType.HUSK, new Vec3(4, 1, 0));
+        float beforeHp1 = dummy1.getHealth();
+        var fireSchool = MagicKits.active().schools().get(School.FIRE.id);
+        var bolt = MagicKits.def(fireSchool.starterMoves().getFirst());
+        h.assertTrue(bolt != null, "Fire starter exists");
+        h.assertTrue(Casting.testHit(caster, bolt, dummy1, (float) bolt.damage()), "Baseline hit lands");
+        float dmgBefore = beforeHp1 - dummy1.getHealth();
+
+        // Unlock & equip all cosmetics including cape, outfit, aura colour, spell tint, and mark
+        h.assertTrue(Wardrobe.hasUnlocked(caster, Wardrobe.SAINT_VESTMENTS_ID), "Prestige III unlocked vestments");
+        Wardrobe.grantFromCommand(caster, "all");
+        Wardrobe.equip(caster, "back");
+        Wardrobe.equip(caster, "crest_spark");
+        Wardrobe.equip(caster, "mark_gold");
+        Wardrobe.equip(caster, "cape_drakewing_cape");
+        Wardrobe.equip(caster, Wardrobe.SAINT_VESTMENTS_ID);
+        Wardrobe.equip(caster, "aura_breeze_jade");
+        Wardrobe.equip(caster, "tint_warm_amber");
+
+        h.assertTrue(Math.abs(caster.getAttributeValue(Attributes.ARMOR) - baseArmor) < 1e-6, "Armor unchanged");
+        h.assertTrue(Math.abs(caster.getAttributeValue(Attributes.MAX_HEALTH) - baseHealth) < 1e-6, "Max health unchanged");
+        h.assertTrue(Math.abs(caster.getAttributeValue(Attributes.MOVEMENT_SPEED) - baseSpeed) < 1e-6, "Speed unchanged");
+        h.assertTrue(Math.abs(caster.getAttributeValue(Attributes.ATTACK_DAMAGE) - baseAttack) < 1e-6, "Attack unchanged");
+
+        Husk dummy2 = h.spawnWithNoFreeWill(EntityType.HUSK, new Vec3(6, 1, 0));
+        float beforeHp2 = dummy2.getHealth();
+        h.assertTrue(Casting.testHit(caster, bolt, dummy2, (float) bolt.damage()), "Equipped hit lands");
+        float dmgAfter = beforeHp2 - dummy2.getHealth();
+        h.assertTrue(Math.abs(dmgAfter - dmgBefore) < 1e-4f,
+                "Spell damage unchanged with full Wardrobe equipped: " + dmgBefore + " vs " + dmgAfter);
+        h.assertTrue(dmgBefore > 0f, "Baseline hit damaged target");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step413")
+    public static void rankSyncCarriesEquippedPicksAndVestmentsRequirePrestigeThree(GameTestHelper h) {
+        var target = MagicTrainingTests.survivalPlayer(h);
+        var viewer = MagicTrainingTests.survivalPlayer(h);
+        h.assertTrue(Casting.state(target).bind(School.ICE_MAKE, 0), "Bind Ice-Make");
+
+        // Prestige II cannot unlock or equip Grand Mage Vestments
+        Progression.setPrestige(target, 2);
+        h.assertFalse(Wardrobe.hasUnlocked(target, Wardrobe.SAINT_VESTMENTS_ID),
+                "Prestige II does not unlock Grand Mage Vestments");
+        h.assertFalse(Wardrobe.equip(target, Wardrobe.SAINT_VESTMENTS_ID),
+                "Cannot equip locked Grand Mage Vestments at Prestige II");
+
+        // Prestige III unlocks it automatically
+        Progression.setPrestige(target, 3);
+        h.assertTrue(Wardrobe.hasUnlocked(target, Wardrobe.SAINT_VESTMENTS_ID),
+                "Prestige III unlocks Grand Mage Vestments");
+
+        Wardrobe.grantFromCommand(target, "cape_starlight_shroud");
+        Wardrobe.grantFromCommand(target, "aura_breeze_jade");
+        Wardrobe.equip(target, "chest");
+        Wardrobe.equip(target, "cape_starlight_shroud");
+        Wardrobe.equip(target, Wardrobe.SAINT_VESTMENTS_ID);
+        Wardrobe.equip(target, "aura_breeze_jade");
+
+        var sent = new ArrayList<CompoundTag>();
+        ModNetwork.setRankSinkForTest((v, t) -> {
+            if (v == viewer) sent.add(t.copy());
+        });
+        try {
+            ModNetwork.sendRankTo(viewer, target);
+        } finally {
+            ModNetwork.setRankSinkForTest(null);
+        }
+        h.assertFalse(sent.isEmpty(), "Rank sync packet sent to viewer");
+        CompoundTag synced = sent.getLast();
+        h.assertTrue(synced.contains("wardrobe", Tag.TAG_COMPOUND), "Rank sync includes wardrobe compound");
+        var look = Wardrobe.Look.fromTag(synced.getCompound("wardrobe"));
+        h.assertTrue("chest".equals(look.markSpot()), "Mark placement synced");
+        h.assertTrue("cape_starlight_shroud".equals(look.cape()), "Cape synced");
+        h.assertTrue(Wardrobe.SAINT_VESTMENTS_ID.equals(look.outfit()), "Outfit synced");
+        h.assertTrue("aura_breeze_jade".equals(look.auraColour()), "Aura breeze jade synced");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step413")
+    public static void fcCosmeticGiveAndListCommandsWork(GameTestHelper h) throws Exception {
+        var player = MagicTrainingTests.survivalPlayer(h);
+        var server = h.getLevel().getServer();
+        var op = server.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+        int given = server.getCommands().getDispatcher().execute(
+                "fc cosmetic give " + player.getGameProfile().getName() + " cape_moonlit_cloak", op);
+        h.assertTrue(given > 0, "/fc cosmetic give succeeds");
+        h.assertTrue(Wardrobe.hasUnlocked(player, "cape_moonlit_cloak"), "cape_moonlit_cloak unlocked by command");
+        int listed = server.getCommands().getDispatcher().execute(
+                "fc cosmetic list " + player.getGameProfile().getName(), op);
+        h.assertTrue(listed > 0, "/fc cosmetic list reports unlocked count");
+        h.succeed();
+    }
+}

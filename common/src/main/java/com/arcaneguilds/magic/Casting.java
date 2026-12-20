@@ -1890,6 +1890,10 @@ public final class Casting {
                 com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p));
     }
 
+    public static boolean testHit(ServerPlayer p, MoveDef m, LivingEntity e, float damage) {
+        return hit(p, m, e, damage);
+    }
+
     private static boolean hit(ServerPlayer p, MoveDef m, LivingEntity e, float damage, float spellMult) {
         return hitRaw(p, m, e, effectiveDamage(p, damage), now(p), spellMult);
     }

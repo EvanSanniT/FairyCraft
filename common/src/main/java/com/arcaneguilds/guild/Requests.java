@@ -132,6 +132,7 @@ public final class Requests {
         com.arcaneguilds.magic.ArmourFinds.boardJob(player); // step 4.7: jobs sometimes pay in armour
         com.arcaneguilds.magic.ItemFinds.boardJob(player); // step 4.9: and sometimes in magic items
         com.arcaneguilds.world.edolas.vehicle.EngineeringBench.guildJob(player);
+        com.arcaneguilds.magic.cosmetic.Wardrobe.onBoardJob(player);
         player.sendSystemMessage(Component.translatable("message.arcaneguilds.board.complete", job.emeralds(),
             guild.name, (int) magic.maxMana()).withStyle(ChatFormatting.GREEN));
         return null;

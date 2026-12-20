@@ -95,7 +95,7 @@ final class FxPresets {
     private static final Preset FALLBACK = new Preset("arcaneguilds:fallback", Materials.ICE, Mark.RUNE, Pose.PALM_THRUST)
             .world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) -> {
                 if (!tell) {
-                    int rgb = MagicFx.tint(d, Math.round(t.stamp() + u * t.duration()));
+                    int rgb = MagicFx.tint(d, Math.round(t.stamp() + u * t.duration()), t.owner());
                     m.rod(0, 0, Math.max(0, z - .8), 0, 0, z, .06, .14, 0xFF000000 | rgb);
                 }
             });

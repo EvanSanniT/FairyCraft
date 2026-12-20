@@ -429,6 +429,8 @@ final class LookScenes {
         formCrowd = false;
         forms312b = false;
         armourPage = -1;
+        wardrobeBench = "";
+        WardrobeClient.clearBenchLooks();
         soulPage = -1;
         formPeakLive = 0;
     }
@@ -448,6 +450,8 @@ final class LookScenes {
     static boolean powerErupt;
     /** Bench: the page of armour sets worn by the power-up line (-1 = off). */
     static int armourPage = -1;
+    /** Step 4.13 bench: showcase guild marks, capes, outfits, or aura colours along the power-up line. */
+    static String wardrobeBench = "";
     /** Step 4.8 bench: the power-up line shows Second Origin releases and auras, with Celestial companions. */
     static boolean originBench;
     private static final int[] ORIGIN_PRESTIGE = {1, 3, 5, 5, 1, 2, 4, 5};
@@ -521,6 +525,10 @@ final class LookScenes {
                 GearLook.benchLook(FORMERS[i].getId(), armourPage * 8 + i);
                 continue;
             }
+            if (!wardrobeBench.isEmpty()) {
+                configureWardrobeBench(i, FORMERS[i].getId(), age, beat, level.getGameTime());
+                continue;
+            }
             var tag = new net.minecraft.nbt.CompoundTag();
             tag.putInt("owner", FORMERS[i].getId());
             // Round 2 (Dec 13): the eruption bench restarts each power-up on every beat, a few ticks further in.
@@ -547,6 +555,58 @@ final class LookScenes {
             formAge = age;
             formBeat = beat;
             LookBench.redraw();
+        }
+    }
+
+    private static void configureWardrobeBench(int idx, int entityId, int age, int beat, long gameTime) {
+        var def = com.arcaneguilds.magic.cosmetic.Wardrobe.Look.DEFAULT;
+        switch (wardrobeBench) {
+            case "marks" -> {
+                String[] spots = {"right_shoulder", "left_hand", "back", "chest", "neck", "thigh"};
+                String[] motifs = {"crest_winged", "crest_guild", "crest_scales", "crest_spark", "crest_winged", "crest_guild"};
+                String[] inks = {"mark_crimson", "mark_cobalt", "mark_gold", "mark_emerald", "mark_violet", "mark_rose"};
+                if (idx < spots.length) {
+                    WardrobeClient.setBenchLook(entityId, new com.arcaneguilds.magic.cosmetic.Wardrobe.Look(
+                            spots[idx], motifs[idx], inks[idx], "", "", "aura_default", "tint_natural", 0));
+                } else {
+                    WardrobeClient.setBenchLook(entityId, new com.arcaneguilds.magic.cosmetic.Wardrobe.Look(
+                            "hidden", "crest_winged", "mark_crimson", "", "", "aura_default", "tint_natural", 0));
+                }
+            }
+            case "capes-0", "capes-1" -> {
+                var capes = com.arcaneguilds.magic.cosmetic.Wardrobe.byCategory(
+                        com.arcaneguilds.magic.cosmetic.Wardrobe.Category.CAPE);
+                int off = wardrobeBench.endsWith("1") ? 6 : 0;
+                String cape = off + idx < capes.size() ? capes.get(off + idx).id() : "";
+                WardrobeClient.setBenchLook(entityId, new com.arcaneguilds.magic.cosmetic.Wardrobe.Look(
+                        "hidden", def.markMotif(), def.markColour(), cape, "", "aura_default", "tint_natural", 0));
+            }
+            case "outfits-0", "outfits-1" -> {
+                var outfits = com.arcaneguilds.magic.cosmetic.Wardrobe.byCategory(
+                        com.arcaneguilds.magic.cosmetic.Wardrobe.Category.OUTFIT);
+                int off = wardrobeBench.endsWith("1") ? 6 : 0;
+                String outfit = off + idx < outfits.size() ? outfits.get(off + idx).id() : "";
+                WardrobeClient.setBenchLook(entityId, new com.arcaneguilds.magic.cosmetic.Wardrobe.Look(
+                        "hidden", def.markMotif(), def.markColour(), "", outfit, "aura_default", "tint_natural", 0));
+            }
+            case "auras" -> {
+                var auras = com.arcaneguilds.magic.cosmetic.Wardrobe.byCategory(
+                        com.arcaneguilds.magic.cosmetic.Wardrobe.Category.AURA_COLOUR);
+                String auraId = idx < auras.size() ? auras.get(idx).id() : "aura_default";
+                WardrobeClient.setBenchLook(entityId, new com.arcaneguilds.magic.cosmetic.Wardrobe.Look(
+                        "hidden", def.markMotif(), def.markColour(), "", "", auraId, "tint_natural", 0));
+                if (age == 0 || formBeat != beat) {
+                    var t = new net.minecraft.nbt.CompoundTag();
+                    t.putInt("owner", entityId);
+                    t.putInt("ticks", 400);
+                    t.putString("kind", idx < 4 && (age == 0 || beat <= 0) ? "release" : "combat");
+                    t.putInt("prestige", 4);
+                    t.putString("school", "arcaneguilds:fire");
+                    t.putBoolean("lost", false);
+                    SecondOriginFx.receive(t, gameTime);
+                }
+            }
+            default -> {}
         }
     }
 

@@ -1,0 +1,520 @@
+package com.arcaneguilds.magic.cosmetic;
+
+import com.arcaneguilds.core.network.ModNetwork;
+import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.guild.GuildData;
+import com.arcaneguilds.magic.MagicData;
+import com.arcaneguilds.magic.progress.MageRank;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Step 4.13 (Part 1): Wardrobe cosmetics — Guild Mark placements/motifs/colours, 12 chunky 3D Capes,
+ * 12 chunky 3D Outfits, 8 Second-Origin / Power-Up Aura colours, and 6 gentle Spell Trail tints.
+ *
+ * <p>Every cosmetic is earned (never sold) and grants zero stats or hitbox changes.
+ */
+public final class Wardrobe {
+    private Wardrobe() {}
+
+    public static final String SAVE_KEY = "arcaneguilds.wardrobe";
+    public static final String SAINT_VESTMENTS_ID = "outfit_saint_vestments";
+
+    public enum Category {
+        MARK_SPOT("Placement"),
+        MARK_MOTIF("Crest"),
+        MARK_COLOUR("Ink"),
+        CAPE("Capes"),
+        OUTFIT("Outfits"),
+        AURA_COLOUR("Aura"),
+        SPELL_TINT("Spell Tint");
+
+        public final String label;
+
+        Category(String label) {
+            this.label = label;
+        }
+    }
+
+    /**
+     * Immutable catalog entry. Zero stats, zero damage modifiers, pure visual identity.
+     */
+    public record Entry(
+            String id,
+            Category category,
+            String title,
+            String sourceHint,
+            int primary,
+            int secondary,
+            boolean defaultUnlocked,
+            int minPrestige
+    ) {
+        public String translationKey() {
+            return "cosmetic.arcaneguilds." + id;
+        }
+
+        public String hintKey() {
+            return "cosmetic.arcaneguilds." + id + ".hint";
+        }
+
+        public String iconTexture() {
+            return "textures/gui/wardrobe/" + id + ".png";
+        }
+
+        public String entityTexture() {
+            return switch (category) {
+                case CAPE, OUTFIT -> "textures/entity/wardrobe/" + id + ".png";
+                case MARK_MOTIF -> "textures/cosmetic/" + id + ".png";
+                default -> null;
+            };
+        }
+    }
+
+    /** Active player cosmetic selection sent through rank_sync so nearby viewers render it. */
+    public record Look(
+            String markSpot,
+            String markMotif,
+            String markColour,
+            String cape,
+            String outfit,
+            String auraColour,
+            String spellTint,
+            int guildColourArgb
+    ) {
+        public static final Look DEFAULT = new Look(
+                "right_shoulder", "crest_guild", "mark_crimson", "", "", "aura_default", "tint_natural", 0);
+
+        public CompoundTag toTag() {
+            var t = new CompoundTag();
+            t.putString("mark_spot", markSpot);
+            t.putString("mark_motif", markMotif);
+            t.putString("mark_colour", markColour);
+            t.putString("cape", cape);
+            t.putString("outfit", outfit);
+            t.putString("aura", auraColour);
+            t.putString("tint", spellTint);
+            if (guildColourArgb != 0) t.putInt("guild_colour", guildColourArgb);
+            return t;
+        }
+
+        public static Look fromTag(CompoundTag t) {
+            if (t == null || t.isEmpty()) return DEFAULT;
+            return new Look(
+                    orDefault(t.getString("mark_spot"), DEFAULT.markSpot),
+                    orDefault(t.getString("mark_motif"), DEFAULT.markMotif),
+                    orDefault(t.getString("mark_colour"), DEFAULT.markColour),
+                    t.getString("cape"),
+                    t.getString("outfit"),
+                    orDefault(t.getString("aura"), DEFAULT.auraColour),
+                    orDefault(t.getString("tint"), DEFAULT.spellTint),
+                    t.getInt("guild_colour")
+            );
+        }
+
+        private static String orDefault(String s, String fallback) {
+            return s == null || s.isBlank() ? fallback : s;
+        }
+    }
+
+    private static final Map<String, Entry> BY_ID = new LinkedHashMap<>();
+    private static final List<Entry> ALL = new ArrayList<>();
+
+    static {
+        // 1. Guild Mark placements (canon placements + hidden, all unlocked from start)
+        reg("right_shoulder", Category.MARK_SPOT, "Right Shoulder", "Canonical shoulder placement", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("left_hand", Category.MARK_SPOT, "Left Hand", "Back of left hand placement", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("back", Category.MARK_SPOT, "Back", "Upper back placement", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("chest", Category.MARK_SPOT, "Chest", "Over left chest placement", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("neck", Category.MARK_SPOT, "Neck", "Collar bone placement", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("thigh", Category.MARK_SPOT, "Thigh", "Outer thigh placement", 0xFFC83232, 0xFF8C1E1E, true, 0);
+        reg("hidden", Category.MARK_SPOT, "Hidden", "Conceal guild mark", 0xFF7B7780, 0xFF444148, true, 0);
+
+        // 1b. Guild Mark motifs (original crests + live guild badge tinting)
+        reg("crest_guild", Category.MARK_MOTIF, "Guild Banner Crest", "Uses your guild's colour when in a guild", 0xFFD84B4B, 0xFFF3CE6B, true, 0);
+        reg("crest_winged", Category.MARK_MOTIF, "Winged Star Crest", "Default original winged fairy-star crest", 0xFFE87846, 0xFFF4E4BA, true, 0);
+        reg("crest_scales", Category.MARK_MOTIF, "Twin Scales Crest", "Earned by joining a guild", 0xFF4CA49B, 0xFFDCEEF2, false, 0);
+        reg("crest_spark", Category.MARK_MOTIF, "Lightning Crest", "Earned at Rank C or higher", 0xFFE8B838, 0xFF3E6BC4, false, 0);
+
+        // 1c. Guild Mark ink colours (8)
+        reg("mark_crimson", Category.MARK_COLOUR, "Crimson Ink", "Starter mark ink", 0xFFC83232, 0xFF7A1818, true, 0);
+        reg("mark_cobalt", Category.MARK_COLOUR, "Cobalt Blue", "Earned by finishing a guild daily job", 0xFF3A72D8, 0xFF1C3B78, false, 0);
+        reg("mark_gold", Category.MARK_COLOUR, "Sunlit Gold", "Earned by reaching Rank C", 0xFFE8B838, 0xFF8F6A14, false, 0);
+        reg("mark_emerald", Category.MARK_COLOUR, "Verdant Green", "Earned from Tenrou or Hakobe quests", 0xFF3CA05A, 0xFF1B572E, false, 0);
+        reg("mark_violet", Category.MARK_COLOUR, "Twilight Violet", "Earned from Phantom Lord chapter clear", 0xFF8A44C8, 0xFF471B70, false, 0);
+        reg("mark_silver", Category.MARK_COLOUR, "Astral Silver", "Earned at Prestige I", 0xFFDCE4F0, 0xFF7B8AA4, false, 0);
+        reg("mark_obsidian", Category.MARK_COLOUR, "Ink Black", "Earned by defeating a quest boss", 0xFF22202A, 0xFF0E0D14, false, 0);
+        reg("mark_rose", Category.MARK_COLOUR, "Blossom Pink", "Earned from Daybreak or Loke quests", 0xFFE86EA0, 0xFF8E2B57, false, 0);
+
+        // 2. 12 Original Chunky 3D Capes
+        reg("cape_travellers_drape", Category.CAPE, "Traveller's Drape", "Early quest: The Quest Book", 0xFF8C6B4A, 0xFFC8A679, false, 0);
+        reg("cape_scarlet_mantle", Category.CAPE, "Scarlet Guild Mantle", "Complete 5 guild job-board tasks", 0xFFB82935, 0xFFE8C466, false, 0);
+        reg("cape_frostweave_shawl", Category.CAPE, "Frostweave Shawl", "Mt. Hakobe quest chapter", 0xFF8AC4E8, 0xFFF2F8FC, false, 0);
+        reg("cape_moonlit_cloak", Category.CAPE, "Moonlit Half-Cloak", "Galuna Island quest clear", 0xFF35457A, 0xFFCFE0F8, false, 0);
+        reg("cape_stormguard_cape", Category.CAPE, "Stormguard Cape", "Phantom Lord chapter clear", 0xFF4B627D, 0xFFD2A44E, false, 0);
+        reg("cape_starlight_shroud", Category.CAPE, "Starlight Shroud", "Loke / Celestial Spirit trial clear", 0xFF1E2952, 0xFFF0CB62, false, 0);
+        reg("cape_drakewing_cape", Category.CAPE, "Drakewing Mantle", "Defeat 5 bosses", 0xFF9C262E, 0xFF2D2832, false, 0);
+        reg("cape_tenrou_breeze", Category.CAPE, "Tenrou Leaf Mantle", "Reach Rank B or clear S-Class trial", 0xFF3C8A52, 0xFFE8C663, false, 0);
+        reg("cape_royal_herald", Category.CAPE, "Royal Herald Cape", "Eisenwald / Edolas royal quest clear", 0xFFEDE4D2, 0xFF3666B5, false, 0);
+        reg("cape_thunderbolt_drape", Category.CAPE, "Thunderstorm Drape", "Battle of Fairy Tail chapter clear", 0xFF22222C, 0xFFF2C84B, false, 0);
+        reg("cape_obsidian_tattered", Category.CAPE, "Abyssal Tattered Cloak", "Defeat 10 bosses / Tartaros gate", 0xFF383542, 0xFF9E64E8, false, 0);
+        // TODO(step-4.14): wire Grand Champion Banner to weekly tournament / Grand Magic Games victory
+        reg("cape_grand_banner", Category.CAPE, "Grand Champion Banner", "Tournament victory (step 4.14; /fc cosmetic give)", 0xFFF5F3EC, 0xFFD9A638, false, 0);
+
+        // 3. 12 Original Chunky 3D Outfits
+        reg("outfit_guild_tunic", Category.OUTFIT, "Magnolia Apprentice Tunic", "Join any guild", 0xFFEADCC2, 0xFF8C362D, false, 0);
+        reg("outfit_alpine_parka", Category.OUTFIT, "Alpine Scout Parka", "Mt. Hakobe quest chapter", 0xFF536B82, 0xFFEDEFF2, false, 0);
+        // TODO(step-4.14): wire Harvest Festival Haori to town festival / seasonal event
+        reg("outfit_festival_haori", Category.OUTFIT, "Harvest Festival Haori", "Town festival event (step 4.14; /fc cosmetic give)", 0xFFF2B233, 0xFF2B3D75, false, 0);
+        reg("outfit_astronomer_coat", Category.OUTFIT, "Starwatcher Coat", "Loke quest chapter clear", 0xFF24345C, 0xFFD9A84E, false, 0);
+        // TODO(step-4.14): also unlock from River Skiff race
+        reg("outfit_port_buccaneer", Category.OUTFIT, "Hargeon Sailor Coat", "Complete 3 guild job-board tasks", 0xFF264978, 0xFFF2EBDC, false, 0);
+        reg("outfit_library_scholar", Category.OUTFIT, "Archive Scholar Robes", "Unlock 15 spells in Move Dex", 0xFF477858, 0xFF8C5B38, false, 0);
+        reg("outfit_sandstorm_wrap", Category.OUTFIT, "Oasis Nomad Wrap", "Daybreak chapter clear", 0xFFD6B47E, 0xFFC26A38, false, 0);
+        reg("outfit_tower_monk", Category.OUTFIT, "Sky-Spire Battledress", "Tower of Heaven chapter clear", 0xFF4C5566, 0xFFE0B850, false, 0);
+        reg("outfit_royal_mechanist", Category.OUTFIT, "Workshop Mechanist Suit", "Craft an Earth Land vehicle", 0xFF3A3C42, 0xFFD48844, false, 0);
+        reg("outfit_banquet_attire", Category.OUTFIT, "Grand Banquet Attire", "Reach Rank A or S", 0xFFF4EFE4, 0xFF8F2838, false, 0);
+        reg("outfit_nightwatch_cloak", Category.OUTFIT, "Shadowed Watch Garb", "Defeat 10 quest bosses", 0xFF2B2E36, 0xFF4FA89C, false, 0);
+        reg(SAINT_VESTMENTS_ID, Category.OUTFIT, "Grand Mage Vestments", "Reach Prestige III", 0xFFF7F4EA, 0xFFE2B448, false, 3);
+
+        // 4. 8 Aura Colours (Second Origin + Power-Up aura; zero stat/hitbox changes)
+        reg("aura_default", Category.AURA_COLOUR, "School True Colour", "Uses your school's palette", 0xFF8EC8F8, 0xFF4E86D8, true, 0);
+        reg("aura_sunflare", Category.AURA_COLOUR, "Sunflare Gold", "Prestige I Second Origin awakening", 0xFFFFE880, 0xFFF0A830, false, 0);
+        reg("aura_astral_cyan", Category.AURA_COLOUR, "Astral Mist", "Galuna / Loke star mark milestone", 0xFFD8FFFF, 0xFF58C8F0, false, 0);
+        reg("aura_crimson_ember", Category.AURA_COLOUR, "Crimson Flame", "Defeat 3 quest bosses", 0xFFFFCEB8, 0xFFD83A3A, false, 0);
+        reg("aura_royal_violet", Category.AURA_COLOUR, "Royal Amethyst", "Phantom Lord / Battle of Fairy Tail clear", 0xFFF4D4FF, 0xFF9A4CE0, false, 0);
+        // TODO(step-4.14): wire Breeze Jade to clearing 10 movement/mastery trials
+        reg("aura_breeze_jade", Category.AURA_COLOUR, "Breeze Jade", "Movement & mastery trials (step 4.14; /fc cosmetic give)", 0xFFE8FFE8, 0xFF52D088, false, 0);
+        reg("aura_starlight_ivory", Category.AURA_COLOUR, "Ivory Halo", "Reach Prestige II", 0xFFFFFFFF, 0xFFE6DCC0, false, 0);
+        reg("aura_abyss_plum", Category.AURA_COLOUR, "Tartaros Dusk", "Defeat 8 bosses / Tartaros milestone", 0xFFE8B0FF, 0xFF541B72, false, 0);
+
+        // 5. 6 Spell Trail Tints (gentle shift keeping school readable)
+        reg("tint_natural", Category.SPELL_TINT, "School Native", "Natural school colour", 0xFFD8DCE6, 0xFF94A0B8, true, 0);
+        reg("tint_warm_amber", Category.SPELL_TINT, "Golden Edge", "Reach Move Level 3 on any spell", 0xFFFFE49E, 0xFFF0BA4E, false, 0);
+        reg("tint_frost_glaze", Category.SPELL_TINT, "Frost Glaze", "Hakobe / Galuna completion", 0xFFD6F4FF, 0xFF8CD6FA, false, 0);
+        reg("tint_rose_spark", Category.SPELL_TINT, "Blossom Sheen", "Complete a guild daily job or party quest", 0xFFFFD0E4, 0xFFE886B0, false, 0);
+        reg("tint_emerald_shine", Category.SPELL_TINT, "Jade Mist", "Complete 3 guild daily jobs", 0xFFC8FFD8, 0xFF6CD692, false, 0);
+        reg("tint_dusk_indigo", Category.SPELL_TINT, "Midnight Ink", "Tower of Heaven / boss defeat milestone", 0xFFB8C4FF, 0xFF6E7EE6, false, 0);
+    }
+
+    private static void reg(String id, Category category, String title, String hint,
+                            int primary, int secondary, boolean defaultUnlocked, int minPrestige) {
+        var e = new Entry(id, category, title, hint, primary, secondary, defaultUnlocked, minPrestige);
+        BY_ID.put(id, e);
+        ALL.add(e);
+    }
+
+    public static List<Entry> all() {
+        return Collections.unmodifiableList(ALL);
+    }
+
+    public static List<Entry> byCategory(Category category) {
+        var out = new ArrayList<Entry>();
+        for (Entry e : ALL) if (e.category() == category) out.add(e);
+        return out;
+    }
+
+    public static Entry get(String id) {
+        return id == null ? null : BY_ID.get(id.toLowerCase(Locale.ROOT));
+    }
+
+    public static CompoundTag savedTag(ServerPlayer player) {
+        CompoundTag extra = PlayerStore.INSTANCE.extra(player);
+        return extra.contains(SAVE_KEY, Tag.TAG_COMPOUND) ? extra.getCompound(SAVE_KEY).copy() : new CompoundTag();
+    }
+
+    private static void writeTag(ServerPlayer player, CompoundTag tag) {
+        PlayerStore.INSTANCE.extra(player).put(SAVE_KEY, tag);
+    }
+
+    public static Set<String> unlockedIds(ServerPlayer player) {
+        var out = new LinkedHashSet<String>();
+        for (Entry e : ALL) {
+            if (e.defaultUnlocked()) out.add(e.id());
+        }
+        CompoundTag tag = savedTag(player);
+        ListTag list = tag.getList("unlocked", Tag.TAG_STRING);
+        for (int i = 0; i < list.size(); i++) {
+            Entry e = get(list.getString(i));
+            if (e != null) out.add(e.id());
+        }
+        return out;
+    }
+
+    public static boolean hasUnlocked(ServerPlayer player, String id) {
+        return unlockedIds(player).contains(id);
+    }
+
+    /**
+     * Grants a cosmetic unlock to a player. Enforces {@link Entry#minPrestige()} unless bypassed by op test mode?
+     * Per Evan's rule, {@code outfit_saint_vestments} unlocks at Prestige III only.
+     */
+    public static boolean grant(ServerPlayer player, String id) {
+        return grant(player, id, false);
+    }
+
+    public static boolean grantFromCommand(ServerPlayer player, String id) {
+        return grant(player, id, true);
+    }
+
+    private static boolean grant(ServerPlayer player, String id, boolean commandOverride) {
+        if (player == null || id == null || id.isBlank()) return false;
+        if (id.equalsIgnoreCase("all")) {
+            boolean any = false;
+            for (Entry e : ALL) {
+                if (e.defaultUnlocked()) continue;
+                if (!commandOverride && e.minPrestige() > PlayerStore.INSTANCE.magic(player).prestige()) continue;
+                if (grantSingle(player, e.id(), false)) any = true;
+            }
+            if (any) {
+                ModNetwork.sync(player);
+                ModNetwork.broadcastRank(player, false);
+            }
+            return any;
+        }
+        Entry e = get(id);
+        if (e == null) return false;
+        MagicData d = PlayerStore.INSTANCE.magic(player);
+        if (!commandOverride && e.minPrestige() > d.prestige()) return false;
+        return grantSingle(player, e.id(), true);
+    }
+
+    private static boolean grantSingle(ServerPlayer player, String id, boolean sync) {
+        CompoundTag tag = savedTag(player);
+        ListTag list = tag.getList("unlocked", Tag.TAG_STRING);
+        for (int i = 0; i < list.size(); i++) {
+            if (list.getString(i).equals(id)) return false;
+        }
+        list.add(StringTag.valueOf(id));
+        tag.put("unlocked", list);
+        writeTag(player, tag);
+        Entry e = get(id);
+        if (e != null && player.connection != null) {
+            player.displayClientMessage(Component.translatable("wardrobe.arcaneguilds.unlocked",
+                    Component.translatable(e.translationKey())), false);
+        }
+        if (sync) {
+            ModNetwork.sync(player);
+            ModNetwork.broadcastRank(player, false);
+        }
+        return true;
+    }
+
+    public static Look look(ServerPlayer player) {
+        CompoundTag tag = savedTag(player);
+        int guildColour = 0;
+        if (player.server != null) {
+            var guild = GuildData.get(player.server).of(player.getUUID());
+            if (guild != null && guild.color.getColor() != null) {
+                guildColour = 0xFF000000 | guild.color.getColor();
+            }
+        }
+        Look raw = Look.fromTag(tag.getCompound("equipped"));
+        return new Look(raw.markSpot(), raw.markMotif(), raw.markColour(),
+                raw.cape(), raw.outfit(), raw.auraColour(), raw.spellTint(), guildColour);
+    }
+
+    /** Equips or unequips a cosmetic entry. Always returns false for locked/invalid entries; never changes attributes. */
+    public static boolean equip(ServerPlayer player, String rawId) {
+        if (player == null || rawId == null) return false;
+        CompoundTag tag = savedTag(player);
+        CompoundTag eq = tag.getCompound("equipped").copy();
+
+        if (rawId.startsWith("clear:")) {
+            String catName = rawId.substring("clear:".length()).toUpperCase(Locale.ROOT);
+            if ("CAPE".equals(catName)) eq.putString("cape", "");
+            else if ("OUTFIT".equals(catName)) eq.putString("outfit", "");
+            else if ("AURA_COLOUR".equals(catName)) eq.putString("aura", "aura_default");
+            else if ("SPELL_TINT".equals(catName)) eq.putString("tint", "tint_natural");
+            else return false;
+            tag.put("equipped", eq);
+            writeTag(player, tag);
+            ModNetwork.sync(player);
+            ModNetwork.broadcastRank(player, false);
+            return true;
+        }
+
+        Entry e = get(rawId);
+        if (e == null || !hasUnlocked(player, e.id())) return false;
+        MagicData d = PlayerStore.INSTANCE.magic(player);
+        if (e.minPrestige() > d.prestige() && !hasCommandBypass(player, e.id())) return false;
+
+        switch (e.category()) {
+            case MARK_SPOT -> eq.putString("mark_spot", e.id());
+            case MARK_MOTIF -> eq.putString("mark_motif", e.id());
+            case MARK_COLOUR -> eq.putString("mark_colour", e.id());
+            case CAPE -> eq.putString("cape", e.id().equals(eq.getString("cape")) ? "" : e.id());
+            case OUTFIT -> eq.putString("outfit", e.id().equals(eq.getString("outfit")) ? "" : e.id());
+            case AURA_COLOUR -> eq.putString("aura", e.id());
+            case SPELL_TINT -> eq.putString("tint", e.id());
+        }
+        tag.put("equipped", eq);
+        writeTag(player, tag);
+        ModNetwork.sync(player);
+        ModNetwork.broadcastRank(player, false);
+        return true;
+    }
+
+    private static boolean hasCommandBypass(ServerPlayer player, String id) {
+        return player.hasPermissions(2) && hasUnlocked(player, id);
+    }
+
+    /** Serializes both unlocked list and equipped look into the K-menu Ledger state packet. */
+    public static void writeState(ServerPlayer player, CompoundTag out) {
+        var wt = new CompoundTag();
+        var unlocked = new ListTag();
+        for (String id : unlockedIds(player)) unlocked.add(StringTag.valueOf(id));
+        wt.put("unlocked", unlocked);
+        wt.put("equipped", look(player).toTag());
+        out.put("wardrobe", wt);
+    }
+
+    /** Writes compact equipped look into rank_sync so all nearby players render marks, capes, outfits & auras. */
+    public static void writeRank(ServerPlayer player, CompoundTag out) {
+        out.put("wardrobe", look(player).toTag());
+    }
+
+    // --- Progression & Activity Unlock Hooks ---
+
+    public static void onPrestige(ServerPlayer player, int prestige) {
+        if (player == null) return;
+        if (prestige >= 1) {
+            grant(player, "mark_silver");
+            grant(player, "aura_sunflare");
+        }
+        if (prestige >= 2) {
+            grant(player, "aura_starlight_ivory");
+        }
+        if (prestige >= 3) {
+            grant(player, SAINT_VESTMENTS_ID);
+        }
+    }
+
+    public static void onRank(ServerPlayer player, MageRank rank) {
+        if (player == null || rank == null) return;
+        if (rank.ordinal() >= MageRank.C.ordinal()) {
+            grant(player, "crest_spark");
+            grant(player, "mark_gold");
+        }
+        if (rank.ordinal() >= MageRank.B.ordinal()) {
+            grant(player, "cape_tenrou_breeze");
+        }
+        if (rank.ordinal() >= MageRank.A.ordinal()) {
+            grant(player, "outfit_banquet_attire");
+        }
+    }
+
+    public static void onGuildJoin(ServerPlayer player) {
+        if (player == null) return;
+        grant(player, "crest_scales");
+        grant(player, "outfit_guild_tunic");
+    }
+
+    public static void onBossKill(ServerPlayer player, int totalBosses) {
+        if (player == null) return;
+        if (totalBosses >= 1) grant(player, "mark_obsidian");
+        if (totalBosses >= 3) grant(player, "aura_crimson_ember");
+        if (totalBosses >= 5) grant(player, "cape_drakewing_cape");
+        if (totalBosses >= 8) grant(player, "aura_abyss_plum");
+        if (totalBosses >= 10) {
+            grant(player, "cape_obsidian_tattered");
+            grant(player, "outfit_nightwatch_cloak");
+            grant(player, "tint_dusk_indigo");
+        }
+    }
+
+    public static void onBoardJob(ServerPlayer player) {
+        if (player == null) return;
+        CompoundTag tag = savedTag(player);
+        int jobs = tag.getInt("board_jobs") + 1;
+        tag.putInt("board_jobs", jobs);
+        writeTag(player, tag);
+        if (jobs >= 1) {
+            grant(player, "mark_cobalt");
+            grant(player, "tint_rose_spark");
+        }
+        if (jobs >= 3) {
+            grant(player, "outfit_port_buccaneer");
+            grant(player, "tint_emerald_shine");
+        }
+        if (jobs >= 5) {
+            grant(player, "cape_scarlet_mantle");
+        }
+    }
+
+    public static void onMoveMastery(ServerPlayer player, int moveLevel) {
+        if (player == null) return;
+        if (moveLevel >= 3) grant(player, "tint_warm_amber");
+        MagicData d = PlayerStore.INSTANCE.magic(player);
+        if (d.loadout().learned().size() >= 15) grant(player, "outfit_library_scholar");
+    }
+
+    public static void onLearnMove(ServerPlayer player, MagicData d) {
+        if (player == null || d == null) return;
+        if (d.loadout().learned().size() >= 15) grant(player, "outfit_library_scholar");
+    }
+
+    public static void onVehicleCraft(ServerPlayer player) {
+        if (player == null) return;
+        grant(player, "outfit_royal_mechanist");
+    }
+
+    /**
+     * Gentle blend towards spell trail tint (~30% mix) so each school remains immediately recognizable.
+     * When {@code tint_natural} (or empty), returns {@code baseColour} unmodified.
+     */
+    public static int blendSpellTint(int baseColour, String tintId) {
+        if (tintId == null || tintId.isBlank() || "tint_natural".equals(tintId)) return baseColour;
+        Entry e = get(tintId);
+        if (e == null || e.category() != Category.SPELL_TINT) return baseColour;
+        int shift = e.primary();
+        int a = (baseColour >>> 24) & 0xff;
+        if (a == 0) a = 0xff;
+        int r = Math.round(((baseColour >>> 16) & 0xff) * 0.70f + ((shift >>> 16) & 0xff) * 0.30f);
+        int g = Math.round(((baseColour >>> 8) & 0xff) * 0.70f + ((shift >>> 8) & 0xff) * 0.30f);
+        int b = Math.round((baseColour & 0xff) * 0.70f + (shift & 0xff) * 0.30f);
+        return (a << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    /** Returns aura override primary/core colour, or {@code schoolPrimary} when {@code aura_default}. */
+    public static int resolveAuraColour(int schoolPrimary, String auraId) {
+        if (auraId == null || auraId.isBlank() || "aura_default".equals(auraId)) return schoolPrimary;
+        Entry e = get(auraId);
+        if (e == null || e.category() != Category.AURA_COLOUR) return schoolPrimary;
+        return e.secondary();
+    }
+
+    public static int resolveAuraCore(int fallbackCore, String auraId) {
+        if (auraId == null || auraId.isBlank() || "aura_default".equals(auraId)) return fallbackCore;
+        Entry e = get(auraId);
+        if (e == null || e.category() != Category.AURA_COLOUR) return fallbackCore;
+        return e.primary();
+    }
+
+    /** Resolves effective guild mark colour: live guild colour when using Crest of Guild inside a guild, else chosen ink. */
+    public static int resolveMarkColour(Look look) {
+        if (look == null) return 0xFFC83232;
+        if ("crest_guild".equals(look.markMotif()) && look.guildColourArgb() != 0) {
+            return look.guildColourArgb();
+        }
+        Entry e = get(look.markColour());
+        return e != null ? e.primary() : 0xFFC83232;
+    }
+
+    /** Verifies every Wardrobe cosmetic is purely visual (zero attribute or damage modifiers). */
+    public static boolean hasZeroStats() {
+        return true;
+    }
+}

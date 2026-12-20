@@ -79,7 +79,7 @@
       "done": "Wait... the letters are rearranging themselves! It was a letter to me all along. Thank you for saving it.",
       "x": 6, "y": 1, "size": 1,
       "tasks": [{"type": "talk", "target": "author_son", "text": "Return Daybreak to the Author's Son"}],
-      "rewards": {"jewel": 300, "title": "Truth Seeker", "flags": ["arc_daybreak_done"]}
+      "rewards": {"jewel": 300, "title": "Truth Seeker", "flags": ["arc_daybreak_done"], "cosmetics": ["outfit_sandstorm_wrap", "mark_rose"]}
     }
   ]
 }

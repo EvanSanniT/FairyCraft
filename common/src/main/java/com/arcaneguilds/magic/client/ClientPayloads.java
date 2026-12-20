@@ -41,6 +41,7 @@ public final class ClientPayloads {
     public static void sync(CompoundTag t) {
         var mc = Minecraft.getInstance();
         state = t;
+        WardrobeClient.receiveState(t);
         syncedAt = mc.level == null ? 0 : mc.level.getGameTime();
         if (mc.player != null) LedgerEffects.reconcileLocalForm(mc.player.getId(), t.getString("in_form"));
         if (t.getBoolean("open")) open = true;
@@ -164,6 +165,7 @@ public final class ClientPayloads {
 
     private static void receiveRankSync(CompoundTag t) {
         GearLook.receive(t);
+        WardrobeClient.receiveRank(t.getInt("owner"), t);
         var mc = Minecraft.getInstance();
         long now = mc.level == null ? 0 : mc.level.getGameTime();
         int id = t.getInt("owner");

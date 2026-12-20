@@ -495,6 +495,33 @@ final class AutoBench {
             LookScenes.originBench = true;
             LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("second-origin"));
         }));
+        // Step 4.13 (Part 1): Wardrobe showcase — guild mark positions, 12 capes, 12 outfits, 8 aura colours.
+        for (String jobName : new String[]{"wardrobe-marks", "wardrobe-capes-0", "wardrobe-capes-1",
+                "wardrobe-outfits-0", "wardrobe-outfits-1", "wardrobe-auras"}) {
+            final String mode = jobName.substring("wardrobe-".length());
+            jobs.add(new Job(jobName, "powerups", () -> {
+                LookScenes.removeFormers();
+                LookScenes.dualModesClose = false;
+                LookScenes.powerErupt = false;
+                LookScenes.dragonForceElements = false;
+                LookScenes.originBench = false;
+                LookScenes.armourPage = -1;
+                LookScenes.wardrobeBench = mode;
+                LookBench.show(LookScenes.Scene.POWERUPS, root.resolve(jobName));
+            }));
+            if (!mode.equals("auras")) {
+                jobs.add(new Job(jobName + "-back", "powerups-back", () -> {
+                    LookScenes.removeFormers();
+                    LookScenes.dualModesClose = false;
+                    LookScenes.powerErupt = false;
+                    LookScenes.dragonForceElements = false;
+                    LookScenes.originBench = false;
+                    LookScenes.armourPage = -1;
+                    LookScenes.wardrobeBench = mode;
+                    LookBench.show(LookScenes.Scene.POWERUPS, root.resolve(jobName + "-back"));
+                }));
+            }
+        }
         // Evan (Dec 20): every FairyCraft armour set worn in 3D, eight per page.
         for (int page = 0; page * 8 < ArmourModels.SETS.length; page++) {
             final int p = page;
@@ -2331,10 +2358,16 @@ final class AutoBench {
                                 : benchLoadout.equals("it") ? "arcaneguilds:armor_heavens_wheel" : ""));
                 log("capturing " + menuFile(menuStep) + " (guiScale=" + scale + ")");
             } else if (menuStep < shots) {
+                var targetTab = MENU_TABS[menuStep % MENU_TABS.length];
+                WardrobeClient.setBenchOverride(targetTab == PlayerMenuScreen.Tab.WARDROBE
+                        ? new com.arcaneguilds.magic.cosmetic.Wardrobe.Look("right_shoulder", "crest_winged",
+                                "mark_gold", "cape_scarlet_mantle", "outfit_astronomer_coat",
+                                "aura_sunflare", "tint_warm_amber", 0)
+                        : null);
                 int scale = MENU_SCALES[menuStep / MENU_TABS.length];
                 mc.options.guiScale().set(scale);
                 mc.resizeDisplay();
-                mc.setScreen(PlayerMenuScreen.benchPreview(MENU_TABS[menuStep % MENU_TABS.length]));
+                mc.setScreen(PlayerMenuScreen.benchPreview(targetTab));
                 log("capturing " + menuFile(menuStep) + " (guiScale=" + scale + ")");
             } else {
                 mc.options.guiScale().set(2);
@@ -2371,6 +2404,7 @@ final class AutoBench {
         ledgerSetup = false;
         if (menuStep >= menuShots()) {
             menuStep = -1;
+            WardrobeClient.setBenchOverride(null);
             ClientPayloads.markNewBest(0, "");
             mc.options.guiScale().set(savedGuiScale);
             mc.resizeDisplay();
@@ -2453,6 +2487,7 @@ final class AutoBench {
                     case "hudcam" -> tp(o.add(-1.9, 0, -1.4), o.add(-0.6, 1.5, 8));
                     case "raids" -> tp(o.add(10, 2.3, -4.5), o.add(0, 1.1, 4.6));
                     case "powerups" -> tp(o.add(0, 1.1, -10.4), o.add(0, 1.1, 1.5));
+                    case "powerups-back" -> tp(o.add(0, 1.25, 11.4), o.add(0, 1.05, 1.5));
                     case "weapons" -> tp(o.add(0, 1.05, -5.5), o.add(0, 1.10, 1.5));
                     case "weapons-observer" -> tp(o.add(-4.3, 1.3, -7.5), o.add(0, 1.15, 1.5));
                     case "powerups-dual" -> tp(o.add(0, .95, -3.6), o.add(0, 1.1, 1.5));
