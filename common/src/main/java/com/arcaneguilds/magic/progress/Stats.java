@@ -224,7 +224,10 @@ public final class Stats {
     }
 
     public static float maxMana(MagicData d, PowerConfig power, StatsConfig cfg) {
-        return d != null ? maxMana(d.hasChosen(), d.stat(Stat.ETHERNANO), power, cfg) : (power == null ? 100 : power.maxMana());
+        if (d == null) return power == null ? 100 : power.maxMana();
+        float base = maxMana(d.hasChosen(), d.stat(Stat.ETHERNANO), power, cfg);
+        // Step 4.8: a released Second Origin (Prestige I+) adds 25%, on top of the Ethernano cap.
+        return com.arcaneguilds.magic.SecondOrigin.open(d) ? base * com.arcaneguilds.magic.SecondOrigin.MANA_MULT : base;
     }
 
     /** Spell damage multiplier from Magic Power ({@code 1 + pts * magic_power_per_point}, 0.6% in 2.17). */
@@ -249,7 +252,8 @@ public final class Stats {
         if (d == null || !d.hasChosen()) return 1.0f;
         float role = com.arcaneguilds.magic.MagicKits.role(d) == com.arcaneguilds.magic.kit.MagicRole.SUPPORT
                 ? com.arcaneguilds.magic.kit.MagicRole.SUPPORT_REGEN : 1.0f;
-        return regenMultiplier(d.stat(Stat.FOCUS), config()) * role;
+        float origin = com.arcaneguilds.magic.SecondOrigin.open(d) ? com.arcaneguilds.magic.SecondOrigin.REGEN_MULT : 1f;
+        return regenMultiplier(d.stat(Stat.FOCUS), config()) * role * origin;
     }
 
     /** Cast wind-up reduction ratio in {@code [0, 0.30]} from Focus ({@code -0.3%/pt}). */

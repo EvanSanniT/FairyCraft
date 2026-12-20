@@ -485,6 +485,16 @@ final class AutoBench {
             LookScenes.dragonForceElements = true;
             LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("dragon-force-elements"));
         }));
+        // Step 4.8: Second Origin releases and auras, and Celestial spirit companions.
+        jobs.add(new Job("second-origin", "powerups", () -> {
+            LookScenes.removeFormers();
+            LookScenes.dualModesClose = false;
+            LookScenes.powerErupt = false;
+            LookScenes.dragonForceElements = false;
+            LookScenes.armourPage = -1;
+            LookScenes.originBench = true;
+            LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("second-origin"));
+        }));
         // Evan (Dec 20): every FairyCraft armour set worn in 3D, eight per page.
         for (int page = 0; page * 8 < ArmourModels.SETS.length; page++) {
             final int p = page;
@@ -493,6 +503,7 @@ final class AutoBench {
                 LookScenes.dualModesClose = false;
                 LookScenes.powerErupt = false;
                 LookScenes.dragonForceElements = false;
+                LookScenes.originBench = false;
                 LookScenes.armourPage = p;
                 LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("armour-sets-" + p));
             }));
