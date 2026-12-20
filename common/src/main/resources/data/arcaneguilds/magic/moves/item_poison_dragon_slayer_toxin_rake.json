@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_claw_strike",
+    "preset": "arcaneguilds:item_poison_dragon_slayer_toxin_rake",
     "seal": "water",
     "tint": "#99C84E"
   },

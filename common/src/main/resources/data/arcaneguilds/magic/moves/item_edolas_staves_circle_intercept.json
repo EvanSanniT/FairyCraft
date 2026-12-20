@@ -24,7 +24,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:gravity_meteor",
+    "preset": "arcaneguilds:item_edolas_staves_circle_intercept",
     "seal": "edolas_staves",
     "tint": "#CF97FF"
   },

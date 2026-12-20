@@ -22,7 +22,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:iron_dragon_scales",
+    "preset": "arcaneguilds:item_iron_dragon_slayer_rivet_guard",
     "seal": "earth",
     "tint": "#A9B1C4"
   },

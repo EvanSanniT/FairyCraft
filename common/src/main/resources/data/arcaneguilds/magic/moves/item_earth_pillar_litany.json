@@ -27,7 +27,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:talus",
+    "preset": "arcaneguilds:item_earth_pillar_litany",
     "seal": "earth",
     "tint": "#B88456"
   },

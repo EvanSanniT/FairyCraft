@@ -23,7 +23,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:god_slayer_ball",
+    "preset": "arcaneguilds:item_fire_dragon_slayer_soot_fang",
     "seal": "fire",
     "tint": "#FF7544"
   },

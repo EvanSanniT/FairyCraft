@@ -28,7 +28,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:ground_shattering_wave",
+    "preset": "arcaneguilds:item_edolas_staves_reed_pulse",
     "seal": "edolas_staves",
     "tint": "#CF97FF"
   },

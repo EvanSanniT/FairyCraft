@@ -24,7 +24,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:lightning_bolt",
+    "preset": "arcaneguilds:item_lightning_forked_strike",
     "seal": "lightning",
     "tint": "#B8F0FF"
   },

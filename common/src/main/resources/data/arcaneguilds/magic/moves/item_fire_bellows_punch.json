@@ -27,7 +27,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:purple_rain",
+    "preset": "arcaneguilds:item_fire_bellows_punch",
     "seal": "fire",
     "tint": "#FF7A1E"
   },

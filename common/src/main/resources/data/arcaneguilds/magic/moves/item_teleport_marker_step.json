@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:direct_line",
+    "preset": "arcaneguilds:item_teleport_marker_step",
     "seal": "teleport",
     "tint": "#C9B3FF"
   },

@@ -27,7 +27,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:storm_bringer",
+    "preset": "arcaneguilds:item_wind_folding_gale",
     "seal": "wind",
     "tint": "#BAF6DD"
   },

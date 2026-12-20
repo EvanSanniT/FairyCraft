@@ -27,6 +27,6 @@ class Step215RulesTest {
             assertTrue(KnownFxPresets.isKnown(preset), preset + " is a registered look");
             assertTrue(presets.add(preset), preset + " is used by one spell only");
         }
-        assertEquals(29 + 77 + 36 + 96 + 36 + 112 + 96 + 8, count, "16 + 192 full-form spells (including Darkness & Astral Body), 15 + 77 + 36 + 36 + 112 item/soul-partial spells and the six right-click Weapon Arts");
+        assertEquals(29 + 77 + 36 + 96 + 36 + 112 + 96 + 8 + 360, count, "16 + 192 full-form spells (including Darkness & Astral Body), 15 + 77 + 36 + 36 + 112 item/soul-partial spells, the six right-click Weapon Arts and 360 step 4.9 school item spells");
     }
 }

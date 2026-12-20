@@ -26,7 +26,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:x_formation",
+    "preset": "arcaneguilds:item_seith_magic_marionette_screen",
     "seal": "seith_magic",
     "tint": "#AE86EA"
   },

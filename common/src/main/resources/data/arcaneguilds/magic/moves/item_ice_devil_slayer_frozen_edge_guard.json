@@ -22,7 +22,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:iron_dragon_scales",
+    "preset": "arcaneguilds:item_ice_devil_slayer_frozen_edge_guard",
     "seal": "ice",
     "tint": "#85C5FF"
   },

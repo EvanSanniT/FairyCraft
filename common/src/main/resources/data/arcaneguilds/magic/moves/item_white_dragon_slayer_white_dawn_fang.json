@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_claw_strike",
+    "preset": "arcaneguilds:item_white_dragon_slayer_white_dawn_fang",
     "seal": "heavenly_body",
     "tint": "#FFF4C8"
   },

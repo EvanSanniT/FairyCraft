@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_fist",
+    "preset": "arcaneguilds:item_white_dragon_slayer_sunlit_talon",
     "seal": "heavenly_body",
     "tint": "#FFF4C8"
   },

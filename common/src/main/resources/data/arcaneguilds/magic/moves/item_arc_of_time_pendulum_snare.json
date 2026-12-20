@@ -27,7 +27,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:iron_maiden",
+    "preset": "arcaneguilds:item_arc_of_time_pendulum_snare",
     "seal": "script_magic",
     "tint": "#E8B253"
   },

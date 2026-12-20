@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:holy_nova",
+    "preset": "arcaneguilds:item_white_dragon_slayer_radiant_nova",
     "seal": "heavenly_body",
     "tint": "#FFF4C8"
   },

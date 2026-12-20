@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:storm_shred",
+    "preset": "arcaneguilds:item_wind_fan_shear",
     "seal": "wind",
     "tint": "#BAF6DD"
   },

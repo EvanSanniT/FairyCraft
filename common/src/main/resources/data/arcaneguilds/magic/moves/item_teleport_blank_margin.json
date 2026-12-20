@@ -26,7 +26,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:magic_wind_palm",
+    "preset": "arcaneguilds:item_teleport_blank_margin",
     "seal": "teleport",
     "tint": "#C9B3FF"
   },

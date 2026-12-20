@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_fist",
+    "preset": "arcaneguilds:item_iron_dragon_slayer_rivet_shot",
     "seal": "earth",
     "tint": "#A9B1C4"
   },

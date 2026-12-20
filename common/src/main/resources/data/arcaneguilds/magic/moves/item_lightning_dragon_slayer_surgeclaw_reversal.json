@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:crash_fist",
+    "preset": "arcaneguilds:item_lightning_dragon_slayer_surgeclaw_reversal",
     "seal": "lightning",
     "tint": "#F8D846"
   },

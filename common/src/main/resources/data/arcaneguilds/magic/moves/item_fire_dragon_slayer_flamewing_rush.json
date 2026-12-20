@@ -24,7 +24,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:high_speed_rush",
+    "preset": "arcaneguilds:item_fire_dragon_slayer_flamewing_rush",
     "seal": "fire",
     "tint": "#FF7544"
   },

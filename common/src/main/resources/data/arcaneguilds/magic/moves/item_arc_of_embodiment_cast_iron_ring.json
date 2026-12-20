@@ -27,7 +27,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:iron_maiden",
+    "preset": "arcaneguilds:item_arc_of_embodiment_cast_iron_ring",
     "seal": "script_magic",
     "tint": "#F2C14E"
   },

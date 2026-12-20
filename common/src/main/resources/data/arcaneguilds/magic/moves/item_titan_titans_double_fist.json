@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:giant_grip",
+    "preset": "arcaneguilds:item_titan_titans_double_fist",
     "seal": "titan",
     "tint": "#E0AF71"
   },

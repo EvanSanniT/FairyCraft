@@ -23,7 +23,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:god_slayer_ball",
+    "preset": "arcaneguilds:item_poison_dragon_slayer_flask_spill",
     "seal": "water",
     "tint": "#99C84E"
   },

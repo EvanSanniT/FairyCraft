@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:water_nebula",
+    "preset": "arcaneguilds:item_water_cloudburst_needles",
     "seal": "water",
     "tint": "#53C8F4"
   },

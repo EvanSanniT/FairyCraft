@@ -24,7 +24,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:crash",
+    "preset": "arcaneguilds:item_crash_hairline_fracture",
     "seal": "script_magic",
     "tint": "#B465E8"
   },

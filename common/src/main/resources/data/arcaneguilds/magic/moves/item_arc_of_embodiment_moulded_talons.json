@@ -24,7 +24,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:belcusas_the_golden_arm",
+    "preset": "arcaneguilds:item_arc_of_embodiment_moulded_talons",
     "seal": "script_magic",
     "tint": "#F2C14E"
   },

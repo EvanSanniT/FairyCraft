@@ -23,7 +23,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:direct_line_rescue",
+    "preset": "arcaneguilds:item_shadow_dragon_slayer_eclipse_step",
     "seal": "script_magic",
     "tint": "#8054B3"
   },

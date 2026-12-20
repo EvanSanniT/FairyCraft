@@ -23,7 +23,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:iron_rock_wall",
+    "preset": "arcaneguilds:item_earth_tablet_bulwark",
     "seal": "earth",
     "tint": "#B88456"
   },

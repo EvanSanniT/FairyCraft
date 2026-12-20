@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:water_nebula",
+    "preset": "arcaneguilds:item_water_runoff_spiral",
     "seal": "water",
     "tint": "#53C8F4"
   },

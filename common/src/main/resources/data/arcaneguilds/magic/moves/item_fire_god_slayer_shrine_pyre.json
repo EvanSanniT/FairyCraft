@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:fire_god_jaws",
+    "preset": "arcaneguilds:item_fire_god_slayer_shrine_pyre",
     "seal": "fire",
     "tint": "#211016"
   },

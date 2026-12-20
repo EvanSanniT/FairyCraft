@@ -24,7 +24,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:altairis",
+    "preset": "arcaneguilds:item_heavenly_body_first_star",
     "seal": "heavenly_body",
     "tint": "#FFD975"
   },

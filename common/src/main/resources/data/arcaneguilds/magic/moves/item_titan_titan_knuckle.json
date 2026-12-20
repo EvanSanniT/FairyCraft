@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:giant_grip",
+    "preset": "arcaneguilds:item_titan_titan_knuckle",
     "seal": "titan",
     "tint": "#E0AF71"
   },

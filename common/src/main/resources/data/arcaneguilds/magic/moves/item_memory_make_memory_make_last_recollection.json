@@ -24,7 +24,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:fire_god_scythe",
+    "preset": "arcaneguilds:item_memory_make_memory_make_last_recollection",
     "seal": "script_magic",
     "tint": "#B465E8"
   },

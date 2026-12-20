@@ -26,7 +26,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:magic_wind_palm",
+    "preset": "arcaneguilds:item_gravity_sword_archenemy_falling_crescent",
     "seal": "gravity_sword",
     "tint": "#BB91F5"
   },

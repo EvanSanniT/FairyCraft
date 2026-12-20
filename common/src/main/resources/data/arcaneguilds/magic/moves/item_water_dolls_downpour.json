@@ -23,7 +23,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:water_slicer",
+    "preset": "arcaneguilds:item_water_dolls_downpour",
     "seal": "water",
     "tint": "#53C8F4"
   },

@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:god_slayer_burst",
+    "preset": "arcaneguilds:item_sky_god_slayer_onyx_skyburst",
     "seal": "wind",
     "tint": "#181E24"
   },

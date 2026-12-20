@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:blue_fire",
+    "preset": "arcaneguilds:item_lightning_relay_discharge",
     "seal": "lightning",
     "tint": "#B8F0FF"
   },

@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:god_slayer_burst",
+    "preset": "arcaneguilds:item_fire_god_slayer_black_flame_offering",
     "seal": "fire",
     "tint": "#211016"
   },

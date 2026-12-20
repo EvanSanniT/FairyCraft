@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:ice_lance",
+    "preset": "arcaneguilds:item_solid_script_solid_script_stitch",
     "seal": "solid_script",
     "tint": "#FFB957"
   },

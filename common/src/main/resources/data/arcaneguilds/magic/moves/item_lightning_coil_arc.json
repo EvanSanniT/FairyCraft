@@ -22,7 +22,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:water_cane",
+    "preset": "arcaneguilds:item_lightning_coil_arc",
     "seal": "lightning",
     "tint": "#B8F0FF"
   },

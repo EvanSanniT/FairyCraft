@@ -53,7 +53,8 @@ class Step35RulesTest {
         var catalog = MagicKits.bundled();
         var bands = BalanceBands.bundled();
         var rows = BalanceReport.rows(catalog, bands).stream()
-                .filter(row -> WAVE.values().stream().anyMatch(school -> school.id.equals(row.school()))).toList();
+                .filter(row -> WAVE.values().stream().anyMatch(school -> school.id.equals(row.school())))
+                .filter(row -> !row.tier().startsWith("item_")).toList();  // step 4.9 item spells use the item bands
         assertEquals(24 + 32, rows.size(), "plus 8 wave A moves each (step 4.6)");
         for (var row : rows) {
             assertTrue(row.tier().equals("lost_starter") || row.tier().equals("lost_pool"));

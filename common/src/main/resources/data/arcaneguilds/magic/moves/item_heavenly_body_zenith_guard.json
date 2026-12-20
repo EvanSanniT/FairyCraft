@@ -24,7 +24,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:meteor",
+    "preset": "arcaneguilds:item_heavenly_body_zenith_guard",
     "seal": "heavenly_body",
     "tint": "#FFD975"
   },

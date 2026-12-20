@@ -27,7 +27,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:talus",
+    "preset": "arcaneguilds:item_seith_magic_spool_lash",
     "seal": "seith_magic",
     "tint": "#AE86EA"
   },

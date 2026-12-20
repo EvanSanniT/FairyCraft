@@ -22,7 +22,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:fire_dragons_wing_attack",
+    "preset": "arcaneguilds:item_fire_dragon_slayer_ruby_scale_burst",
     "seal": "fire",
     "tint": "#FF7544"
   },

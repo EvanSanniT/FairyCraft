@@ -24,7 +24,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_fist",
+    "preset": "arcaneguilds:item_fire_dragon_slayer_scorchwheel",
     "seal": "fire",
     "tint": "#FF7544"
   },

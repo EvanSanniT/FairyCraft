@@ -23,7 +23,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:photon_slicer",
+    "preset": "arcaneguilds:item_lightning_dragon_slayer_serpentine_bolt",
     "seal": "lightning",
     "tint": "#F8D846"
   },

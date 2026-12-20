@@ -26,7 +26,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:direct_line_rescue",
+    "preset": "arcaneguilds:item_teleport_redrawn_route",
     "seal": "teleport",
     "tint": "#C9B3FF"
   },

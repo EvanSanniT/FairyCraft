@@ -23,7 +23,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:god_slayer_lane",
+    "preset": "arcaneguilds:item_lightning_god_slayer_black_circuit_break",
     "seal": "lightning",
     "tint": "#1B1528"
   },

@@ -27,7 +27,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:purple_rain",
+    "preset": "arcaneguilds:item_lightning_thunder_resonance",
     "seal": "lightning",
     "tint": "#B8F0FF"
   },

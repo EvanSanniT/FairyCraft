@@ -26,7 +26,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:mist_veil",
+    "preset": "arcaneguilds:item_sensory_link_spun_ward",
     "seal": "sensory_link",
     "tint": "#16A085"
   },

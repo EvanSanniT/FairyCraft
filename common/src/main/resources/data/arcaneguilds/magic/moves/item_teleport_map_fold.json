@@ -24,7 +24,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:heavens_wheel_pentagram_sword",
+    "preset": "arcaneguilds:item_teleport_map_fold",
     "seal": "teleport",
     "tint": "#C9B3FF"
   },

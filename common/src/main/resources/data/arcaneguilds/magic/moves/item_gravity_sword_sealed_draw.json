@@ -28,7 +28,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:slice_kata",
+    "preset": "arcaneguilds:item_gravity_sword_sealed_draw",
     "seal": "gravity_sword",
     "tint": "#BB91F5"
   },

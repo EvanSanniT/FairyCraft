@@ -22,7 +22,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:wind_edge",
+    "preset": "arcaneguilds:item_heavenly_body_dark_starfall",
     "seal": "heavenly_body",
     "tint": "#FFD975"
   },

@@ -24,7 +24,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:fire_god_scythe",
+    "preset": "arcaneguilds:item_fire_god_slayer_charred_needle",
     "seal": "fire",
     "tint": "#211016"
   },

@@ -27,7 +27,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:talus",
+    "preset": "arcaneguilds:item_earth_masons_tap",
     "seal": "earth",
     "tint": "#B88456"
   },

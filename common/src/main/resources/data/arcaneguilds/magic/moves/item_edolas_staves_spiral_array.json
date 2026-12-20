@@ -27,7 +27,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:sacred_song",
+    "preset": "arcaneguilds:item_edolas_staves_spiral_array",
     "seal": "edolas_staves",
     "tint": "#CF97FF"
   },

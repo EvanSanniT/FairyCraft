@@ -24,7 +24,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:fire_blast",
+    "preset": "arcaneguilds:item_fire_violet_emberfall",
     "seal": "fire",
     "tint": "#FF7A1E"
   },

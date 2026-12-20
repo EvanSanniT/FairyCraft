@@ -22,7 +22,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:wind_edge",
+    "preset": "arcaneguilds:item_seith_magic_totem_tap",
     "seal": "seith_magic",
     "tint": "#AE86EA"
   },

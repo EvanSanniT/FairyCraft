@@ -27,7 +27,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:rock_avalanche",
+    "preset": "arcaneguilds:item_earth_bead_circle",
     "seal": "earth",
     "tint": "#B88456"
   },

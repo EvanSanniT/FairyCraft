@@ -23,7 +23,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:photon_slicer",
+    "preset": "arcaneguilds:item_arc_of_embodiment_engraved_bastion",
     "seal": "script_magic",
     "tint": "#F2C14E"
   },

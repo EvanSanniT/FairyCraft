@@ -24,7 +24,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:sky_dragons_claw",
+    "preset": "arcaneguilds:item_sky_dragon_slayer_tailwind_pulse",
     "seal": "wind",
     "tint": "#AEF9DF"
   },

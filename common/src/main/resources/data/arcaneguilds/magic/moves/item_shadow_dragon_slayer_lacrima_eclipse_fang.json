@@ -23,7 +23,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:god_slayer_ball",
+    "preset": "arcaneguilds:item_shadow_dragon_slayer_lacrima_eclipse_fang",
     "seal": "script_magic",
     "tint": "#8054B3"
   },

@@ -22,7 +22,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:iron_dragon_scales",
+    "preset": "arcaneguilds:item_crash_wardbreaker_crash",
     "seal": "script_magic",
     "tint": "#B465E8"
   },

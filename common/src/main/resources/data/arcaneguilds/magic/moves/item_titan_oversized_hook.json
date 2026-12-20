@@ -27,7 +27,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:purple_rain",
+    "preset": "arcaneguilds:item_titan_oversized_hook",
     "seal": "titan",
     "tint": "#E0AF71"
   },

@@ -26,7 +26,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:magic_wind_palm",
+    "preset": "arcaneguilds:item_wind_cyclone_reap",
     "seal": "wind",
     "tint": "#BAF6DD"
   },

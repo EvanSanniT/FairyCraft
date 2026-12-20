@@ -24,7 +24,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:high_speed_rush",
+    "preset": "arcaneguilds:item_shadow_dragon_slayer_fade_step",
     "seal": "script_magic",
     "tint": "#8054B3"
   },

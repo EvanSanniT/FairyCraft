@@ -23,7 +23,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:god_slayer_ball",
+    "preset": "arcaneguilds:item_memory_make_memory_make_reflected_thought",
     "seal": "script_magic",
     "tint": "#B465E8"
   },

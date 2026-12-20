@@ -24,7 +24,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:gravity_meteor",
+    "preset": "arcaneguilds:item_gravity_sword_lodestone_sweep",
     "seal": "gravity_sword",
     "tint": "#BB91F5"
   },

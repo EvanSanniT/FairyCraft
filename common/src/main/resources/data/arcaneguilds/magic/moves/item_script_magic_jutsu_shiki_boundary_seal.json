@@ -27,7 +27,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:dark_ecriture_fear",
+    "preset": "arcaneguilds:item_script_magic_jutsu_shiki_boundary_seal",
     "seal": "script_magic",
     "tint": "#B667F0"
   },

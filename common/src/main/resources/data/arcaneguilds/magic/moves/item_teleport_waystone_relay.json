@@ -24,7 +24,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:solid_script_fire",
+    "preset": "arcaneguilds:item_teleport_waystone_relay",
     "seal": "teleport",
     "tint": "#C9B3FF"
   },

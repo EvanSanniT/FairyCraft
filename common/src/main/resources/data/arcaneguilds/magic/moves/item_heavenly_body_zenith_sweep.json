@@ -24,7 +24,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:grand_chariot",
+    "preset": "arcaneguilds:item_heavenly_body_zenith_sweep",
     "seal": "heavenly_body",
     "tint": "#FFD975"
   },

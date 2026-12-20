@@ -26,7 +26,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:lightning_body",
+    "preset": "arcaneguilds:item_titan_braced_step",
     "seal": "titan",
     "tint": "#E0AF71"
   },

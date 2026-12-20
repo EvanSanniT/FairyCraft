@@ -27,7 +27,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:talus",
+    "preset": "arcaneguilds:item_heavenly_body_comet_trail",
     "seal": "heavenly_body",
     "tint": "#FFD975"
   },

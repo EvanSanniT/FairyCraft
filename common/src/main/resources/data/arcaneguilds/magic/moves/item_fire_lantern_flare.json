@@ -26,7 +26,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:stink_flame",
+    "preset": "arcaneguilds:item_fire_lantern_flare",
     "seal": "fire",
     "tint": "#FF7A1E"
   },

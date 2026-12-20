@@ -24,7 +24,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:fire_god_scythe",
+    "preset": "arcaneguilds:item_lightning_dragon_slayer_hornstrike",
     "seal": "lightning",
     "tint": "#F8D846"
   },

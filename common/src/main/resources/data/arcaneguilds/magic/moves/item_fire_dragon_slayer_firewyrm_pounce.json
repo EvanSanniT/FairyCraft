@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:crash_fist",
+    "preset": "arcaneguilds:item_fire_dragon_slayer_firewyrm_pounce",
     "seal": "fire",
     "tint": "#FF7544"
   },

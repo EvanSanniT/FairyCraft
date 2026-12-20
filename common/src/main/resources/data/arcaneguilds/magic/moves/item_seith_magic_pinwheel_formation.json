@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:giant_grip",
+    "preset": "arcaneguilds:item_seith_magic_pinwheel_formation",
     "seal": "seith_magic",
     "tint": "#AE86EA"
   },

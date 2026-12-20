@@ -24,7 +24,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:snow_dragon",
+    "preset": "arcaneguilds:item_edolas_staves_resonant_chord",
     "seal": "edolas_staves",
     "tint": "#CF97FF"
   },

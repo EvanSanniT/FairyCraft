@@ -24,7 +24,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:lightning_magic_chain_bolt",
+    "preset": "arcaneguilds:item_sensory_link_resonance_rain",
     "seal": "sensory_link",
     "tint": "#16A085"
   },

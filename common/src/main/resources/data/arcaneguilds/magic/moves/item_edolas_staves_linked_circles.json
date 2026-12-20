@@ -27,7 +27,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:storm_bringer",
+    "preset": "arcaneguilds:item_edolas_staves_linked_circles",
     "seal": "edolas_staves",
     "tint": "#CF97FF"
   },

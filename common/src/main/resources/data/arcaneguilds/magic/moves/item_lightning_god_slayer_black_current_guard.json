@@ -24,7 +24,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:god_slayer_armour",
+    "preset": "arcaneguilds:item_lightning_god_slayer_black_current_guard",
     "seal": "lightning",
     "tint": "#1B1528"
   },

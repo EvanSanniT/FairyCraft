@@ -23,7 +23,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:photon_slicer",
+    "preset": "arcaneguilds:item_fire_dragon_slayer_scarlet_furnace_slash",
     "seal": "fire",
     "tint": "#FF7544"
   },

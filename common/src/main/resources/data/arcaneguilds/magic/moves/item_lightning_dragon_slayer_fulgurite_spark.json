@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_fist",
+    "preset": "arcaneguilds:item_lightning_dragon_slayer_fulgurite_spark",
     "seal": "lightning",
     "tint": "#F8D846"
   },

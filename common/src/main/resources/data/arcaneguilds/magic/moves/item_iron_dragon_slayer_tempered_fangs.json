@@ -21,7 +21,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:iron_dragon_club",
+    "preset": "arcaneguilds:item_iron_dragon_slayer_tempered_fangs",
     "seal": "earth",
     "tint": "#A9B1C4"
   },

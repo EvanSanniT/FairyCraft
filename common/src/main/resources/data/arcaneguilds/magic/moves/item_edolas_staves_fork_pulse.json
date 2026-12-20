@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:ice_lance",
+    "preset": "arcaneguilds:item_edolas_staves_fork_pulse",
     "seal": "edolas_staves",
     "tint": "#CF97FF"
   },

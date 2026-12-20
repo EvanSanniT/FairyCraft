@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_fist",
+    "preset": "arcaneguilds:item_arc_of_time_borrowed_beat",
     "seal": "script_magic",
     "tint": "#E8B253"
   },

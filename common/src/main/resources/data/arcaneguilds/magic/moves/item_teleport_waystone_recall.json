@@ -23,7 +23,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:direct_line_recall",
+    "preset": "arcaneguilds:item_teleport_waystone_recall",
     "seal": "teleport",
     "tint": "#C9B3FF"
   },

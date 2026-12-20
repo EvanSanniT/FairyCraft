@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_fist",
+    "preset": "arcaneguilds:item_arc_of_embodiment_seal_bound_beast",
     "seal": "script_magic",
     "tint": "#F2C14E"
   },

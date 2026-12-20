@@ -25,7 +25,7 @@
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:blue_fire",
+    "preset": "arcaneguilds:item_solid_script_solid_script_double_line",
     "seal": "solid_script",
     "tint": "#FFB957"
   },
