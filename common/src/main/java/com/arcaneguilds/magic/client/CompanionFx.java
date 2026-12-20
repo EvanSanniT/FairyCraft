@@ -61,6 +61,13 @@ final class CompanionFx {
         CelestialKeyShapes.companion(c, FR, spirit, colour(spirit), now + s.getId() * 7, fade, s.hurtTime > 0);
     }
 
+    /** Bench: a companion with no entity behind it (fully faded in). */
+    static void benchDraw(FxCanvas c, String key, Vec3 feet, double yaw, double now) {
+        frame(feet, yaw);
+        String spirit = SpiritCompanion.spirit(key);
+        CelestialKeyShapes.companion(c, FR, spirit, colour(spirit), now, 1f, false);
+    }
+
     /** The gates that open and close as spirits come and go (a seal swelling, then shrinking away). */
     static void gates(FxCanvas c, Vec3 camera, long tick, float partial) {
         GATES.removeIf(g -> tick - g.start > (g.arrive ? ARRIVE : LEAVE));

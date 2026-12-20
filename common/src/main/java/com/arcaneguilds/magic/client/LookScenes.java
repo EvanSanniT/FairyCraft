@@ -417,6 +417,7 @@ final class LookScenes {
     private static int formAge = -1, formBeat = -2;
 
     static void removeFormers() {
+        BENCH_COMPANIONS.clear();
         var level = net.minecraft.client.Minecraft.getInstance().level;
         for (int k = 0; k < FORMERS.length; k++) {
             if (FORMERS[k] != null && level != null)
@@ -447,6 +448,15 @@ final class LookScenes {
     static boolean powerErupt;
     /** Bench: the page of armour sets worn by the power-up line (-1 = off). */
     static int armourPage = -1;
+    /** Step 4.8 bench: the power-up line shows Second Origin releases and auras, with Celestial companions. */
+    static boolean originBench;
+    private static final int[] ORIGIN_PRESTIGE = {1, 3, 5, 5, 1, 2, 4, 5};
+    private static final String[] ORIGIN_SCHOOLS = {"fire_dragon_slayer", "ice_make", "lightning_dragon_slayer",
+            "arc_of_time", "celestial_spirit", "celestial_spirit", "celestial_spirit", "celestial_spirit"};
+    private static final String[] ORIGIN_KEYS = {"", "", "", "", "leo", "aquarius", "taurus", "canis_minor"};
+    /** Bench companions drawn by {@link TeacherFx}: feet position and key. */
+    record BenchCompanion(Vec3 feet, String key) {}
+    static final java.util.List<BenchCompanion> BENCH_COMPANIONS = new java.util.ArrayList<>();
     private static final int[] ERUPT_AGES = {1, 3, 6, 11, 20};
     private static final int[] eruptBeat = new int[POWER_IDS.length];
     static {
@@ -489,6 +499,22 @@ final class LookScenes {
                 player.yBodyRot = player.yBodyRotO = 180;
                 level.addEntity(player);
                 FORMERS[i] = player;
+            }
+            if (originBench) {
+                // Step 4.8: releases (seal marks + eruption) on the left, steady auras with companions on the right.
+                if (age == 0 || formBeat != beat) {
+                    var t = new net.minecraft.nbt.CompoundTag();
+                    t.putInt("owner", FORMERS[i].getId());
+                    t.putInt("ticks", 400);
+                    t.putString("kind", i < 4 && (age == 0 || beat <= 0) ? "release" : "combat");
+                    t.putInt("prestige", ORIGIN_PRESTIGE[i]);
+                    t.putString("school", "arcaneguilds:" + ORIGIN_SCHOOLS[i]);
+                    t.putBoolean("lost", i == 3);
+                    SecondOriginFx.receive(t, level.getGameTime());
+                }
+                if (!ORIGIN_KEYS[i].isEmpty() && BENCH_COMPANIONS.size() < 4)
+                    BENCH_COMPANIONS.add(new BenchCompanion(FORMERS[i].position().add(-1.0, 0, -.5), ORIGIN_KEYS[i]));
+                continue;
             }
             if (armourPage >= 0) {
                 // Evan (Dec 20): eight armour sets per page, each worn in full in its own 3D look.
