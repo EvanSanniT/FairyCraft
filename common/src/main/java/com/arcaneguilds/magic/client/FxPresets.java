@@ -1524,6 +1524,7 @@ final class FxPresets {
         if (p != null) return p;
         String base = com.arcaneguilds.magic.kit.ItemLooks.BASE.get(id);
         if (base == null) base = com.arcaneguilds.magic.kit.ItemLooks49.BASE.get(id);  // step 4.9 school items
+        if (base == null) base = com.arcaneguilds.magic.kit.PoolLooks412.BASE.get(id);
         return base == null ? null : PRESETS.get(base);
     }
 

@@ -1,0 +1,37 @@
+{
+  "title": "Lightning Dragon's Tempest Ascent",
+  "school": "arcaneguilds:lightning_dragon_slayer",
+  "slot": 4,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 31,
+  "damage": 11.2,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 4,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 3.5,
+    "duration_ticks": 16,
+    "effects": "slowness:60:0,poison:40:0",
+    "step412": true,
+    "ladder_prestige": 2,
+    "scroll_quest": "job_board/band_88_storm_lacrima"
+  },
+  "fx": {
+    "seal": "lightning",
+    "tint": "#F8D846",
+    "preset": "arcaneguilds:pool_b_lightning_dragons_tempest_ascent"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

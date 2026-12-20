@@ -1,0 +1,39 @@
+{
+  "title": "Jutsu Shiki: Closed Circle",
+  "school": "arcaneguilds:script_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 14,
+  "range": 16,
+  "radius": 3.0,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "aimed_ground": true,
+    "area_radius": 3.0,
+    "pin": false,
+    "slow_ticks": 40,
+    "fx_height": 5.0,
+    "duration_ticks": 18,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "loke/spirits_trial"
+  },
+  "fx": {
+    "seal": "script_magic",
+    "tint": "#B667F0",
+    "preset": "arcaneguilds:pool_b_jutsu_shiki_closed_circle"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "title": "Gust Meridian",
+  "school": "arcaneguilds:wind",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 21,
+  "damage": 10,
+  "range": 0,
+  "radius": 3.2,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 3.2,
+    "knockback": 1.0,
+    "vertical_push": 0.3,
+    "duration_ticks": 14,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "galuna_island/the_ice_demon"
+  },
+  "fx": {
+    "seal": "wind",
+    "tint": "#BAF6DD",
+    "preset": "arcaneguilds:pool_b_gust_meridian"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

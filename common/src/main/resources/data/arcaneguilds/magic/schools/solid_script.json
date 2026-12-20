@@ -29,7 +29,15 @@
     "arcaneguilds:item_solid_script_solid_script_read_ahead",
     "arcaneguilds:item_solid_script_solid_script_cross_out",
     "arcaneguilds:item_solid_script_solid_script_full_stop",
-    "arcaneguilds:item_solid_script_solid_script_double_line"
+    "arcaneguilds:item_solid_script_solid_script_double_line",
+    "arcaneguilds:pool_b_solid_script_carriage",
+    "arcaneguilds:pool_b_solid_script_step",
+    "arcaneguilds:pool_b_solid_script_shutter",
+    "arcaneguilds:pool_b_solid_script_prism",
+    "arcaneguilds:pool_b_solid_script_anchor",
+    "arcaneguilds:pool_b_solid_script_echo",
+    "arcaneguilds:pool_b_solid_script_break",
+    "arcaneguilds:pool_b_solid_script_bastion"
   ],
   "grows": {
     "arcaneguilds:solid_script_iron": "arcaneguilds:solid_script_fire",

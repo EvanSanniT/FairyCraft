@@ -1,0 +1,38 @@
+{
+  "title": "Direct Line: Relay",
+  "school": "arcaneguilds:teleport",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 4
+  },
+  "cost": 8,
+  "cooldown_ticks": 42,
+  "damage": 16,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:blink",
+    "kind": "drop",
+    "lift": 4.0,
+    "width": 0.75,
+    "stun_ticks": 10,
+    "slow_ticks": 40,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "job_board/band_75_high_hunt"
+  },
+  "fx": {
+    "seal": "teleport",
+    "tint": "#C9B3FF",
+    "preset": "arcaneguilds:pool_b_direct_line_relay"
+  },
+  "element": "spatial",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  }
+}

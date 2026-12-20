@@ -1,0 +1,39 @@
+{
+  "title": "Animal Soul: Migratory Flight",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 24,
+  "damage": 8.8,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 4,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "pierce": true,
+    "width": 0.9,
+    "stop_offset": 1.0,
+    "duration_ticks": 10,
+    "self_effects": "speed:60:1",
+    "step412": true,
+    "ladder_prestige": 1,
+    "scroll_quest": "job_board/band_88_storm_lacrima"
+  },
+  "fx": {
+    "seal": "animal_soul",
+    "tint": "#E0E8FF",
+    "preset": "arcaneguilds:pool_b_animal_soul_migratory_flight"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:animal_soul_bird"
+}

@@ -81,7 +81,15 @@
     "arcaneguilds:beast_arm_horn_charge",
     "arcaneguilds:beast_arm_shell",
     "arcaneguilds:beast_arm_tail_sweep",
-    "arcaneguilds:beast_arm_pounce"
+    "arcaneguilds:beast_arm_pounce",
+    "arcaneguilds:pool_b_beast_arm_tusk_parry",
+    "arcaneguilds:pool_b_beast_arm_hammer_horn",
+    "arcaneguilds:pool_b_beast_arm_barbed_claw",
+    "arcaneguilds:pool_b_beast_arm_battering_ram",
+    "arcaneguilds:pool_b_beast_arm_scale_mantle",
+    "arcaneguilds:pool_b_beast_arm_pincer_throw",
+    "arcaneguilds:pool_b_beast_arm_twin_antlers",
+    "arcaneguilds:pool_b_beast_arm_behemoth_slam"
   ],
   "full_forms": [
     "arcaneguilds:beast_soul_full"

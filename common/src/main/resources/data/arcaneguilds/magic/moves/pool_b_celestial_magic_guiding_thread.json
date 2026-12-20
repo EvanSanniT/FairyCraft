@@ -1,0 +1,39 @@
+{
+  "title": "Celestial Magic: Guiding Thread",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 10,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.2,
+    "knockback": 0.6,
+    "duration_ticks": 10,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "battle_of_fairy_tail/lightning_heir"
+  },
+  "fx": {
+    "seal": "celestial_spirit",
+    "tint": "#E0E8FF",
+    "preset": "arcaneguilds:pool_b_celestial_magic_guiding_thread"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:celestial_key_leo",
+  "inventory_focus": true
+}

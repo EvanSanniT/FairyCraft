@@ -1,0 +1,39 @@
+{
+  "title": "\"Sink\" Kata",
+  "school": "arcaneguilds:gravity_sword",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 21,
+  "damage": 10,
+  "range": 0,
+  "radius": 3.2,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 3.2,
+    "knockback": 1.0,
+    "vertical_push": 0.3,
+    "duration_ticks": 14,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "battle_of_fairy_tail/lightning_heir"
+  },
+  "fx": {
+    "seal": "gravity_sword",
+    "tint": "#BB91F5",
+    "preset": "arcaneguilds:pool_b_sink_kata"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:archenemy_sword"
+}

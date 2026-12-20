@@ -29,7 +29,15 @@
     "arcaneguilds:item_titan_titans_falling_palm",
     "arcaneguilds:item_titan_colossus_hold",
     "arcaneguilds:item_titan_full_weight_stomp",
-    "arcaneguilds:item_titan_titans_double_fist"
+    "arcaneguilds:item_titan_titans_double_fist",
+    "arcaneguilds:pool_b_giant_heel_tap",
+    "arcaneguilds:pool_b_giant_shoulder_drop",
+    "arcaneguilds:pool_b_giant_wide_palm",
+    "arcaneguilds:pool_b_giant_knee_guard",
+    "arcaneguilds:pool_b_giant_double_stomp",
+    "arcaneguilds:pool_b_giant_overhead_clap",
+    "arcaneguilds:pool_b_giant_hammer_sweep",
+    "arcaneguilds:pool_b_giant_basin_slam"
   ],
   "grows": {
     "arcaneguilds:giant_palm": "arcaneguilds:giant_fist",

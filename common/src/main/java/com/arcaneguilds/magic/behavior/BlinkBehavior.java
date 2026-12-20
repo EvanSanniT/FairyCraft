@@ -2,6 +2,7 @@ package com.arcaneguilds.magic.behavior;
 
 import com.arcaneguilds.magic.kit.BehaviorDef;
 import com.arcaneguilds.magic.kit.KnownBehaviors;
+import com.arcaneguilds.world.edolas.EdolasSpawn;
 
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.network.chat.Component;
@@ -11,6 +12,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
@@ -20,7 +23,7 @@ import java.util.WeakHashMap;
 public final class BlinkBehavior implements SpellBehavior {
     private record Mark(ResourceKey<Level> level, Vec3 position, long until) {}
 
-    private final WeakHashMap<ServerPlayer, Mark> waystones = new WeakHashMap<>();
+    private final WeakHashMap<ServerPlayer, Map<String, Mark>> marks = new WeakHashMap<>();
 
     @Override
     public String id() {
@@ -133,19 +136,31 @@ public final class BlinkBehavior implements SpellBehavior {
         var player = ctx.caster();
         var level = player.serverLevel();
         var here = player.position();
-        var mark = waystones.get(player);
-        if (mark == null || mark.until() < ctx.now() || !level.dimension().equals(mark.level())) {
-            waystones.put(player, new Mark(level.dimension(), here, ctx.now() + 400));
-            player.displayClientMessage(Component.translatable("item.arcaneguilds.waystone_marked"), true);
+        int combatLock = ctx.params().integer("combat_lock_ticks", 0);
+        boolean blink = combatLock > 0;
+        if (blink && EdolasSpawn.foughtWithin(player, combatLock)) {
+            player.displayClientMessage(Component.translatable("magic.arcaneguilds.blink_combat"), true);
+            return false;
+        }
+        var playerMarks = marks.computeIfAbsent(player, ignored -> new HashMap<>());
+        playerMarks.values().removeIf(mark -> mark.until() < ctx.now());
+        String moveId = ctx.move().id();
+        var mark = playerMarks.get(moveId);
+        if (mark == null || !level.dimension().equals(mark.level())) {
+            playerMarks.put(moveId, new Mark(level.dimension(), here, ctx.now() + 400));
+            player.displayClientMessage(Component.translatable(blink ? "magic.arcaneguilds.blink_marked"
+                    : "item.arcaneguilds.waystone_marked"), true);
             ctx.fx("guard", here.add(0, 1, 0), here.add(0, 1, 0), 14, ctx.netRadius());
             return true;
         }
         if (here.distanceToSqr(mark.position()) > range * range
                 || !ctx.teleportEntitySafe(player, mark.position())) {
-            player.displayClientMessage(Component.translatable("item.arcaneguilds.waystone_blocked"), true);
+            player.displayClientMessage(Component.translatable(blink ? "magic.arcaneguilds.blink_blocked"
+                    : "item.arcaneguilds.waystone_blocked"), true);
             return false;
         }
-        waystones.remove(player);
+        playerMarks.remove(moveId);
+        if (playerMarks.isEmpty()) marks.remove(player);
         ctx.clearPins(player);
         ctx.fx("guard", here.add(0, 1, 0), player.position().add(0, 1, 0), 14, ctx.netRadius());
         return true;

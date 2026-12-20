@@ -1,0 +1,37 @@
+{
+  "title": "Lightning God's Grounding Coil",
+  "school": "arcaneguilds:lightning_god_slayer",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 5,
+  "cooldown_ticks": 24,
+  "damage": 14,
+  "range": 4,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.65,
+    "duration_ticks": 12,
+    "knockback": 0.3,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_chest": "common_chest"
+  },
+  "fx": {
+    "seal": "lightning",
+    "tint": "#1B1528",
+    "preset": "arcaneguilds:pool_b_lightning_gods_grounding_coil"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

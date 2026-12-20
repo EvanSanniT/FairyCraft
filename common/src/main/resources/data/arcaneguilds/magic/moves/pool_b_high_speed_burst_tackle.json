@@ -1,0 +1,36 @@
+{
+  "title": "High Speed: Burst Tackle",
+  "school": "arcaneguilds:high_speed",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 10,
+  "cooldown_ticks": 22,
+  "damage": 12,
+  "range": 12,
+  "radius": 3.0,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 34,
+    "fx_height": 7.0,
+    "step412": true,
+    "ladder_rank": "S",
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
+  },
+  "fx": {
+    "seal": "high_speed",
+    "tint": "#A8ECFF",
+    "preset": "arcaneguilds:pool_b_high_speed_burst_tackle"
+  },
+  "element": "speed",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  }
+}

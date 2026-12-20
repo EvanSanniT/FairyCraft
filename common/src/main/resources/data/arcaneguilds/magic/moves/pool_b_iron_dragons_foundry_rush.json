@@ -1,0 +1,38 @@
+{
+  "title": "Iron Dragon's Foundry Rush",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 6,
+  "cooldown_ticks": 27,
+  "damage": 15,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.8,
+    "knockback": 0.4,
+    "armored_contact": true,
+    "duration_ticks": 12,
+    "step412": true,
+    "ladder_rank": "S",
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
+  },
+  "fx": {
+    "seal": "earth",
+    "tint": "#A9B1C4",
+    "preset": "arcaneguilds:pool_b_iron_dragons_foundry_rush"
+  },
+  "damage_type": "physical",
+  "school": "arcaneguilds:iron_dragon_slayer",
+  "element": "iron",
+  "source": {
+    "canon": false
+  }
+}

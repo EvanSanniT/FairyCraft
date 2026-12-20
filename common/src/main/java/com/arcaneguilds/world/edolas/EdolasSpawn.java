@@ -339,6 +339,12 @@ public final class EdolasSpawn {
         p.sendSystemMessage(Component.literal("You're back in Earth Land."));
     }
 
+    /** Whether the player has exchanged a hit with a hostile mob or another player recently. */
+    public static boolean foughtWithin(ServerPlayer player, int ticks) {
+        Long fought = lastCombat.get(player.getUUID());
+        return fought != null && now(player.server) - fought < ticks;
+    }
+
     /** Hooked to LIVING_HURT: being hurt cancels a warm-up, and fights with players or hostiles block /spawn. */
     public static void hurt(LivingEntity victim, DamageSource source) {
         if (victim.level().isClientSide) return;

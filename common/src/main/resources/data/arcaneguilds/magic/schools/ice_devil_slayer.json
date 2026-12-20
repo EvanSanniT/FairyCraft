@@ -29,7 +29,15 @@
     "arcaneguilds:item_ice_devil_slayer_banishment_frost",
     "arcaneguilds:item_ice_devil_slayer_pale_devils_fang",
     "arcaneguilds:item_ice_devil_slayer_absolute_rime",
-    "arcaneguilds:item_ice_devil_slayer_frostbound_exorcism"
+    "arcaneguilds:item_ice_devil_slayer_frostbound_exorcism",
+    "arcaneguilds:pool_b_ice_devils_zeroth_hook",
+    "arcaneguilds:pool_b_ice_devils_frost_seal",
+    "arcaneguilds:pool_b_ice_devils_rime_crescent",
+    "arcaneguilds:pool_b_ice_devils_hollow_guard",
+    "arcaneguilds:pool_b_ice_devils_dark_hail",
+    "arcaneguilds:pool_b_ice_devils_zeroth_chain",
+    "arcaneguilds:pool_b_ice_devils_black_glacier",
+    "arcaneguilds:pool_b_ice_devils_zeroth_whiteout"
   ],
   "stat_weights": {
     "strength": 0.05,

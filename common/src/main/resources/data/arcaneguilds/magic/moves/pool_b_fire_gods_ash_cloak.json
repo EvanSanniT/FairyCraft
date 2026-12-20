@@ -1,0 +1,35 @@
+{
+  "title": "Fire God's Ash Cloak",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 5,
+  "cooldown_ticks": 36,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "damage_reduction": 0.25,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "battle_of_fairy_tail/lightning_heir"
+  },
+  "fx": {
+    "seal": "fire",
+    "tint": "#211016",
+    "preset": "arcaneguilds:pool_b_fire_gods_ash_cloak"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:fire_god_slayer",
+  "element": "fire",
+  "source": {
+    "canon": false
+  }
+}

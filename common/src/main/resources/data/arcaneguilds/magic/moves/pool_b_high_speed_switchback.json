@@ -1,0 +1,39 @@
+{
+  "title": "High Speed: Switchback",
+  "school": "arcaneguilds:high_speed",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 22,
+  "damage": 14,
+  "range": 10,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.0,
+    "launch_y": 0.7,
+    "duration_ticks": 10,
+    "rush_speed": 2.5,
+    "momentum_ticks": 60,
+    "step412": true,
+    "ladder_rank": "B",
+    "scroll_quest": "job_board/band_75_high_hunt"
+  },
+  "fx": {
+    "seal": "high_speed",
+    "tint": "#A8ECFF",
+    "preset": "arcaneguilds:pool_b_high_speed_switchback"
+  },
+  "element": "speed",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  }
+}

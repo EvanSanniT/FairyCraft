@@ -29,7 +29,15 @@
     "arcaneguilds:item_earth_iron_bead_barrage",
     "arcaneguilds:item_earth_pillar_litany",
     "arcaneguilds:item_earth_earthen_sanctuary",
-    "arcaneguilds:item_earth_last_bead"
+    "arcaneguilds:item_earth_last_bead",
+    "arcaneguilds:pool_b_stone_rib",
+    "arcaneguilds:pool_b_gravel_bolt",
+    "arcaneguilds:pool_b_basalt_half_dome",
+    "arcaneguilds:pool_b_boulder_coil",
+    "arcaneguilds:pool_b_falling_slabs",
+    "arcaneguilds:pool_b_shale_screen",
+    "arcaneguilds:pool_b_bedrock_stamp",
+    "arcaneguilds:pool_b_basalt_enclosure"
   ],
   "grows": {
     "arcaneguilds:talus": "arcaneguilds:iron_rock_spikes",

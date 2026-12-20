@@ -1,0 +1,40 @@
+{
+  "title": "Evil Shower",
+  "school": "arcaneguilds:demon",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 18,
+  "damage": 4,
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "count": 5,
+    "spread_rad": 0.105,
+    "width": 0.23,
+    "duration_ticks": 11,
+    "max_hits_per_target": 3,
+    "reset_immunity": true,
+    "step412": true,
+    "ladder_rank": "B",
+    "scroll_chest": "common_chest"
+  },
+  "fx": {
+    "seal": "demon",
+    "tint": "#E0E8FF",
+    "preset": "arcaneguilds:pool_b_evil_shower"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "canon": true
+  },
+  "form": "arcaneguilds:satan_soul"
+}

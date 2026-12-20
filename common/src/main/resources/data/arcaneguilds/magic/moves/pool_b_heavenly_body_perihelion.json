@@ -1,0 +1,37 @@
+{
+  "title": "Heavenly Body: Perihelion",
+  "school": "arcaneguilds:heavenly_body",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 10,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.2,
+    "knockback": 0.6,
+    "duration_ticks": 10,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_chest": "common_chest"
+  },
+  "fx": {
+    "seal": "heavenly_body",
+    "tint": "#FFD975",
+    "preset": "arcaneguilds:pool_b_heavenly_body_perihelion"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

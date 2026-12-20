@@ -26,7 +26,7 @@ class Step33RulesTest {
         var schools = WAVE.stream().map(school -> school.id).collect(Collectors.toSet());
         var rows = BalanceReport.rows(catalog, bands).stream().filter(row -> schools.contains(row.school()))
                 .filter(row -> !row.tier().startsWith("item_")).toList();  // step 4.9 item spells use the item bands
-        assertEquals(24 + 8 + 32, rows.size(), "6 moves per Slayer + 4 Lightning Flame and 4 Iron Shadow mode spells (step 4.2) + 8 wave A moves each (step 4.6)");
+        assertEquals(24 + 8 + 64, rows.size(), "6 moves per Slayer + 4 Lightning Flame and 4 Iron Shadow mode spells (step 4.2) + 8 moves per school from each pool wave");
         for (School school : WAVE) {
             var def = catalog.enabled().get(school.id);
             assertNotNull(def, school.id);

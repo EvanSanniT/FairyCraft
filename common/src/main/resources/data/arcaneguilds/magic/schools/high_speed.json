@@ -29,7 +29,15 @@
     "arcaneguilds:item_high_speed_split_second",
     "arcaneguilds:item_high_speed_pursuit_lap",
     "arcaneguilds:item_high_speed_lead_change",
-    "arcaneguilds:item_high_speed_photo_finish"
+    "arcaneguilds:item_high_speed_photo_finish",
+    "arcaneguilds:pool_b_high_speed_switchback",
+    "arcaneguilds:pool_b_high_speed_lateral_cut",
+    "arcaneguilds:pool_b_high_speed_stride_break",
+    "arcaneguilds:pool_b_high_speed_slip_turn",
+    "arcaneguilds:pool_b_high_speed_figure_eight",
+    "arcaneguilds:pool_b_high_speed_heel_reversal",
+    "arcaneguilds:pool_b_high_speed_burst_tackle",
+    "arcaneguilds:pool_b_high_speed_vanishing_lap"
   ],
   "grows": {
     "arcaneguilds:high_speed_afterimage": "arcaneguilds:falcon_heavenward",

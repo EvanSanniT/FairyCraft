@@ -29,7 +29,15 @@
     "arcaneguilds:item_memory_make_memory_make_constellation_recall",
     "arcaneguilds:item_memory_make_memory_make_layered_echo",
     "arcaneguilds:item_memory_make_memory_make_unforgotten_flame",
-    "arcaneguilds:item_memory_make_memory_make_last_recollection"
+    "arcaneguilds:item_memory_make_memory_make_last_recollection",
+    "arcaneguilds:pool_b_memory_make_remembered_parry",
+    "arcaneguilds:pool_b_memory_make_footsteps_recalled",
+    "arcaneguilds:pool_b_memory_make_echo_of_the_first_blade",
+    "arcaneguilds:pool_b_memory_make_lessons_in_lightning",
+    "arcaneguilds:pool_b_memory_make_the_frozen_archive",
+    "arcaneguilds:pool_b_memory_make_repeated_barrage",
+    "arcaneguilds:pool_b_memory_make_mirror_of_yesterday",
+    "arcaneguilds:pool_b_memory_make_vault_of_a_thousand_echoes"
   ],
   "stat_weights": {
     "strength": 0.05,

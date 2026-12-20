@@ -1,0 +1,37 @@
+{
+  "title": "Ice-Make: Cocoon",
+  "school": "arcaneguilds:ice_make",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "shield",
+  "cast": {
+    "type": "charge",
+    "windup_ticks": 16
+  },
+  "cost": 8,
+  "cooldown_ticks": 37,
+  "damage": 0,
+  "range": 2,
+  "radius": 1.6,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:wall",
+    "kind": "ice_shield",
+    "hits": 2,
+    "drain_per_sec": 0,
+    "replace_on_other_cast": true,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_chest": "common_chest"
+  },
+  "fx": {
+    "seal": "ice_make",
+    "tint": "#E0E8FF",
+    "preset": "arcaneguilds:pool_b_ice_make_cocoon"
+  },
+  "element": "ice",
+  "damage_type": "magic",
+  "source": {
+    "canon": true
+  }
+}

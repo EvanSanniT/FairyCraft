@@ -4,6 +4,7 @@ import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.MagicKits;
+import com.arcaneguilds.magic.PoolLadder;
 import com.arcaneguilds.magic.progress.Progression;
 import com.arcaneguilds.quest.QuestCatalog.Kind;
 import com.arcaneguilds.quest.QuestCatalog.Quest;
@@ -419,6 +420,11 @@ public final class Quests {
                 give(p, new ItemStack(item, Math.max(1, it.count())));
             }
             for (String s : r.scrolls()) scroll(p, s);
+            var magic = PlayerStore.INSTANCE.magic(p);
+            var school = MagicKits.active().schools().get(magic.schoolId());
+            for (String id : PoolLadder.laddered(school)) {
+                if (q.id().equals(MagicKits.def(id).behavior().text("scroll_quest", ""))) scroll(p, id);
+            }
             for (String bp : r.blueprints())
                 com.arcaneguilds.world.edolas.vehicle.EngineeringBench.grantReward(p, bp);
         }
@@ -440,14 +446,16 @@ public final class Quests {
         return true;
     }
 
-    /** "pool" teaches a random pool move of the player's school they can't cast yet; anything else is a move id. */
+    /** "pool" rolls an older school scroll. Fixed-source moves are granted only at their assigned quest or chest. */
     static void scroll(ServerPlayer p, String spec) {
         String id = spec;
         if ("pool".equals(spec)) {
             var d = PlayerStore.INSTANCE.magic(p);
             var school = MagicKits.active().schools().get(d.schoolId());
-            if (school == null || school.poolMoves().isEmpty()) return;
-            id = school.poolMoves().get(p.getRandom().nextInt(school.poolMoves().size()));
+            var legacy = PoolLadder.laddered(school).stream()
+                    .filter(move -> !MagicKits.def(move).behavior().flag("step412", false)).toList();
+            if (legacy.isEmpty()) return;
+            id = legacy.get(p.getRandom().nextInt(legacy.size()));
         } else if (!spec.contains(":")) id = ArcaneGuilds.MODID + ":" + spec;
         if (MagicKits.def(id) == null) return;
         give(p, com.arcaneguilds.magic.item.SpellScrollItem.of(

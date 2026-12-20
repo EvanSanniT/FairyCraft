@@ -1,0 +1,38 @@
+{
+  "title": "Solid Script: Carriage",
+  "school": "arcaneguilds:solid_script",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 21,
+  "damage": 7,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 4,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "pierce": true,
+    "width": 0.9,
+    "stop_offset": 1.0,
+    "duration_ticks": 10,
+    "self_effects": "speed:60:1",
+    "step412": true,
+    "ladder_rank": "B",
+    "scroll_quest": "job_board/band_75_high_hunt"
+  },
+  "fx": {
+    "seal": "solid_script",
+    "tint": "#FFB957",
+    "preset": "arcaneguilds:pool_b_solid_script_carriage"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "canon": true
+  }
+}

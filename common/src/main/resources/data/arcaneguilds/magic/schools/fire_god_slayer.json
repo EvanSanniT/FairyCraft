@@ -29,7 +29,15 @@
     "arcaneguilds:item_fire_god_slayer_obsidian_pyre",
     "arcaneguilds:item_fire_god_slayer_crown_of_soot",
     "arcaneguilds:item_fire_god_slayer_black_flame_offering",
-    "arcaneguilds:item_fire_god_slayer_dying_censer"
+    "arcaneguilds:item_fire_god_slayer_dying_censer",
+    "arcaneguilds:pool_b_fire_gods_soot_spear",
+    "arcaneguilds:pool_b_fire_gods_black_brand",
+    "arcaneguilds:pool_b_fire_gods_cauterizing_ring",
+    "arcaneguilds:pool_b_fire_gods_ash_cloak",
+    "arcaneguilds:pool_b_fire_gods_coalstorm",
+    "arcaneguilds:pool_b_fire_gods_obsidian_wake",
+    "arcaneguilds:pool_b_fire_gods_pitchflame_cage",
+    "arcaneguilds:pool_b_fire_gods_sunless_furnace"
   ],
   "stat_weights": {
     "strength": 0.05,

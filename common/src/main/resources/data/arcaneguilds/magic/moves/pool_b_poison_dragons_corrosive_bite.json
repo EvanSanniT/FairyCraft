@@ -1,0 +1,36 @@
+{
+  "title": "Poison Dragon's Corrosive Bite",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 26,
+  "damage": 16,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "lane_cut",
+    "width": 0.8,
+    "duration_ticks": 12,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "job_board/band_75_high_hunt"
+  },
+  "fx": {
+    "seal": "water",
+    "tint": "#99C84E",
+    "preset": "arcaneguilds:pool_b_poison_dragons_corrosive_bite"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:poison_dragon_slayer",
+  "element": "poison",
+  "source": {
+    "canon": false
+  }
+}

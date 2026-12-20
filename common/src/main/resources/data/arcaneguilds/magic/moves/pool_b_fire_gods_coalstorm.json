@@ -1,0 +1,37 @@
+{
+  "title": "Fire God's Coalstorm",
+  "school": "arcaneguilds:fire_god_slayer",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 6,
+  "cooldown_ticks": 28,
+  "damage": 12,
+  "range": 0,
+  "radius": 4,
+  "max_targets": 5,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 4,
+    "duration_ticks": 16,
+    "knockback": 0.35,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "job_board/band_75_high_hunt"
+  },
+  "fx": {
+    "seal": "fire",
+    "tint": "#211016",
+    "preset": "arcaneguilds:pool_b_fire_gods_coalstorm"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

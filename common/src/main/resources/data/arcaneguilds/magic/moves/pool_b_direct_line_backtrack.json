@@ -1,0 +1,38 @@
+{
+  "title": "Direct Line: Backtrack",
+  "school": "arcaneguilds:teleport",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 21,
+  "damage": 10,
+  "range": 0,
+  "radius": 3.2,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 3.2,
+    "knockback": 1.0,
+    "vertical_push": 0.3,
+    "duration_ticks": 14,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_chest": "common_chest"
+  },
+  "fx": {
+    "seal": "teleport",
+    "tint": "#C9B3FF",
+    "preset": "arcaneguilds:pool_b_direct_line_backtrack"
+  },
+  "element": "spatial",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "title": "Celestial Magic: Gate of Falling Starlight",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 10,
+  "cooldown_ticks": 24,
+  "damage": 15.0,
+  "range": 12,
+  "radius": 3.0,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 34,
+    "fx_height": 7.0,
+    "step412": true,
+    "ladder_prestige": 1,
+    "scroll_quest": "daybreak/the_dukes_guard"
+  },
+  "fx": {
+    "seal": "celestial_spirit",
+    "tint": "#E0E8FF",
+    "preset": "arcaneguilds:pool_b_celestial_magic_gate_of_falling_starlight"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:celestial_key_leo",
+  "inventory_focus": true
+}

@@ -1,0 +1,37 @@
+{
+  "title": "Poison Dragon's Numbing Scratch",
+  "school": "arcaneguilds:poison_dragon_slayer",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 5,
+  "cooldown_ticks": 27,
+  "damage": 14,
+  "range": 4,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.65,
+    "duration_ticks": 12,
+    "knockback": 0.3,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_chest": "common_chest"
+  },
+  "fx": {
+    "seal": "water",
+    "tint": "#99C84E",
+    "preset": "arcaneguilds:pool_b_poison_dragons_numbing_scratch"
+  },
+  "element": "poison",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

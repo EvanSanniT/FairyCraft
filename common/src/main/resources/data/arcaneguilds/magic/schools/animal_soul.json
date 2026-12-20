@@ -81,7 +81,15 @@
     "arcaneguilds:animal_soul_rabbit_kick",
     "arcaneguilds:animal_soul_feather_shot",
     "arcaneguilds:animal_soul_burrow",
-    "arcaneguilds:animal_soul_fur_guard"
+    "arcaneguilds:animal_soul_fur_guard",
+    "arcaneguilds:pool_b_animal_soul_quill_flick",
+    "arcaneguilds:pool_b_animal_soul_webbed_sprint",
+    "arcaneguilds:pool_b_animal_soul_spring_heel",
+    "arcaneguilds:pool_b_animal_soul_shell_curl",
+    "arcaneguilds:pool_b_animal_soul_feather_screen",
+    "arcaneguilds:pool_b_animal_soul_burrow_feint",
+    "arcaneguilds:pool_b_animal_soul_prowling_leap",
+    "arcaneguilds:pool_b_animal_soul_migratory_flight"
   ],
   "full_forms": [
     "arcaneguilds:animal_soul_harpy"

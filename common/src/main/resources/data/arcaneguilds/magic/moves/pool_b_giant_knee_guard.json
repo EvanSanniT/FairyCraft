@@ -1,0 +1,38 @@
+{
+  "title": "Giant: Knee Guard",
+  "school": "arcaneguilds:titan",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 10,
+  "cooldown_ticks": 22,
+  "damage": 0,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 3.5,
+    "duration_ticks": 20,
+    "effects": "blindness:80:0",
+    "self_effects": "invisibility:80:0",
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "job_board/band_88_storm_lacrima"
+  },
+  "fx": {
+    "seal": "titan",
+    "tint": "#E0AF71",
+    "preset": "arcaneguilds:pool_b_giant_knee_guard"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  }
+}

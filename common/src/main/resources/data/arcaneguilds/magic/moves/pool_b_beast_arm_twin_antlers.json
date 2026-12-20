@@ -1,0 +1,35 @@
+{
+  "title": "Beast Arm: Twin Antlers",
+  "school": "arcaneguilds:beast",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 19,
+  "damage": 12,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.5,
+    "step412": true,
+    "ladder_rank": "S",
+    "scroll_quest": "tower_of_heaven/the_towers_holy_mage"
+  },
+  "fx": {
+    "seal": "beast",
+    "tint": "#E0E8FF",
+    "preset": "arcaneguilds:pool_b_beast_arm_twin_antlers"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:beast_arm"
+}

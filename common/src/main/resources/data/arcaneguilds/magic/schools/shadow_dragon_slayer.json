@@ -30,7 +30,15 @@
     "arcaneguilds:item_shadow_dragon_slayer_lacrima_eclipse_fang",
     "arcaneguilds:item_shadow_dragon_slayer_shadowcoil_rush",
     "arcaneguilds:item_shadow_dragon_slayer_midnight_wings",
-    "arcaneguilds:item_shadow_dragon_slayer_lightless_roar"
+    "arcaneguilds:item_shadow_dragon_slayer_lightless_roar",
+    "arcaneguilds:pool_b_shadow_dragons_sable_hook",
+    "arcaneguilds:pool_b_shadow_dragons_veiled_strike",
+    "arcaneguilds:pool_b_shadow_dragons_ink_snare",
+    "arcaneguilds:pool_b_shadow_dragons_nightfold",
+    "arcaneguilds:pool_b_shadow_dragons_dusk_talon",
+    "arcaneguilds:pool_b_shadow_dragons_double_silhouette",
+    "arcaneguilds:pool_b_shadow_dragons_blackout_mantle",
+    "arcaneguilds:pool_b_shadow_dragons_starless_maw"
   ],
   "stat_weights": {
     "strength": 0.15,

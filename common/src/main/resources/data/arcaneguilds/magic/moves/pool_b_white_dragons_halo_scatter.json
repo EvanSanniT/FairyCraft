@@ -1,0 +1,37 @@
+{
+  "title": "White Dragon's Halo Scatter",
+  "school": "arcaneguilds:white_dragon_slayer",
+  "slot": 4,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 6,
+  "cooldown_ticks": 31,
+  "damage": 12,
+  "range": 0,
+  "radius": 4,
+  "max_targets": 5,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 4,
+    "duration_ticks": 14,
+    "knockback": 0.35,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "job_board/band_75_high_hunt"
+  },
+  "fx": {
+    "seal": "heavenly_body",
+    "tint": "#FFF4C8",
+    "preset": "arcaneguilds:pool_b_white_dragons_halo_scatter"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

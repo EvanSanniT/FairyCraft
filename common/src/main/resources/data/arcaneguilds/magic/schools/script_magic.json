@@ -29,7 +29,15 @@
     "arcaneguilds:item_script_magic_dark_ecriture_redaction",
     "arcaneguilds:item_script_magic_jutsu_shiki_final_clause",
     "arcaneguilds:item_script_magic_dark_ecriture_erasure",
-    "arcaneguilds:item_script_magic_dark_ecriture_dark_margin"
+    "arcaneguilds:item_script_magic_dark_ecriture_dark_margin",
+    "arcaneguilds:pool_b_dark_ecriture_thorn_script",
+    "arcaneguilds:pool_b_dark_ecriture_numbness",
+    "arcaneguilds:pool_b_jutsu_shiki_closed_circle",
+    "arcaneguilds:pool_b_dark_ecriture_countermark",
+    "arcaneguilds:pool_b_dark_ecriture_panic",
+    "arcaneguilds:pool_b_dark_ecriture_severance",
+    "arcaneguilds:pool_b_jutsu_shiki_binding_clause",
+    "arcaneguilds:pool_b_dark_ecriture_black_edict"
   ],
   "grows": {
     "arcaneguilds:dark_ecriture_fear": "arcaneguilds:dark_ecriture_pain",

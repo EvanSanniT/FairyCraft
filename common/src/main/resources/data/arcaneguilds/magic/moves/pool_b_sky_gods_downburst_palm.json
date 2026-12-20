@@ -1,0 +1,37 @@
+{
+  "title": "Sky God's Downburst Palm",
+  "school": "arcaneguilds:sky_god_slayer",
+  "slot": 4,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 6,
+  "cooldown_ticks": 28,
+  "damage": 12,
+  "range": 0,
+  "radius": 4,
+  "max_targets": 5,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 4,
+    "duration_ticks": 14,
+    "knockback": 0.35,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
+  },
+  "fx": {
+    "seal": "wind",
+    "tint": "#181E24",
+    "preset": "arcaneguilds:pool_b_sky_gods_downburst_palm"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

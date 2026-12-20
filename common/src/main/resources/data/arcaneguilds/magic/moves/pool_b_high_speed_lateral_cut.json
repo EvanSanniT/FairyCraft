@@ -1,0 +1,39 @@
+{
+  "title": "High Speed: Lateral Cut",
+  "school": "arcaneguilds:high_speed",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 22,
+  "damage": 14,
+  "range": 10,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.0,
+    "launch_y": 0.7,
+    "duration_ticks": 10,
+    "rush_speed": 2.5,
+    "momentum_ticks": 60,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_chest": "common_chest"
+  },
+  "fx": {
+    "seal": "high_speed",
+    "tint": "#A8ECFF",
+    "preset": "arcaneguilds:pool_b_high_speed_lateral_cut"
+  },
+  "element": "speed",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  }
+}

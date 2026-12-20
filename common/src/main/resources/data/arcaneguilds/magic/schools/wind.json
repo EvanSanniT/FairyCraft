@@ -29,7 +29,15 @@
     "arcaneguilds:item_wind_cyclone_reap",
     "arcaneguilds:item_wind_scythe_draft",
     "arcaneguilds:item_wind_eye_of_the_scythe",
-    "arcaneguilds:item_wind_rising_harvest"
+    "arcaneguilds:item_wind_rising_harvest",
+    "arcaneguilds:pool_b_wind_wall",
+    "arcaneguilds:pool_b_kitewind_blade",
+    "arcaneguilds:pool_b_gust_meridian",
+    "arcaneguilds:pool_b_squall_fold",
+    "arcaneguilds:pool_b_wind_funnel",
+    "arcaneguilds:pool_b_draft_parry",
+    "arcaneguilds:pool_b_crosswind_sweep",
+    "arcaneguilds:pool_b_rising_jetstream"
   ],
   "grows": {
     "arcaneguilds:storm_bringer": "arcaneguilds:storm_shred",

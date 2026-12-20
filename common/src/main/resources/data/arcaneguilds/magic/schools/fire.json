@@ -30,7 +30,15 @@
     "arcaneguilds:item_fire_prismflare",
     "arcaneguilds:item_fire_iridescent_firewheel",
     "arcaneguilds:item_fire_violet_furnace",
-    "arcaneguilds:item_fire_braziers_last_coal"
+    "arcaneguilds:item_fire_braziers_last_coal",
+    "arcaneguilds:pool_b_wickline",
+    "arcaneguilds:pool_b_cinder_crest",
+    "arcaneguilds:pool_b_firebreak_guard",
+    "arcaneguilds:pool_b_blue_ember_rake",
+    "arcaneguilds:pool_b_violet_wake",
+    "arcaneguilds:pool_b_furnace_punch",
+    "arcaneguilds:pool_b_incandescent_halo",
+    "arcaneguilds:pool_b_crimson_firestorm"
   ],
   "grows": {
     "arcaneguilds:purple_rain": "arcaneguilds:fire_blast",

@@ -1,0 +1,39 @@
+{
+  "title": "Crosswind Sweep",
+  "school": "arcaneguilds:wind",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 12,
+  "cooldown_ticks": 30,
+  "damage": 14,
+  "range": 22,
+  "radius": 1.2,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 1.6,
+    "width": 1.2,
+    "pierce": true,
+    "knockback": 0.45,
+    "vertical_push": 0.2,
+    "per_tick_fx": true,
+    "step412": true,
+    "ladder_rank": "S",
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
+  },
+  "fx": {
+    "seal": "wind",
+    "tint": "#BAF6DD",
+    "preset": "arcaneguilds:pool_b_crosswind_sweep"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

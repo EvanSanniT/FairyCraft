@@ -30,7 +30,15 @@
     "arcaneguilds:item_white_dragon_slayer_lacrima_stigma",
     "arcaneguilds:item_white_dragon_slayer_white_dawn_fang",
     "arcaneguilds:item_white_dragon_slayer_full_spectrum_roar",
-    "arcaneguilds:item_white_dragon_slayer_radiant_nova"
+    "arcaneguilds:item_white_dragon_slayer_radiant_nova",
+    "arcaneguilds:pool_b_white_dragons_gleam_step",
+    "arcaneguilds:pool_b_white_dragons_radiant_claw",
+    "arcaneguilds:pool_b_white_dragons_sunlit_brand",
+    "arcaneguilds:pool_b_white_dragons_ivory_guard",
+    "arcaneguilds:pool_b_white_dragons_halo_scatter",
+    "arcaneguilds:pool_b_white_dragons_dazzling_wing",
+    "arcaneguilds:pool_b_white_dragons_stigma_burst",
+    "arcaneguilds:pool_b_white_dragons_daybreak_pillar"
   ],
   "stat_weights": {
     "strength": 0.05,

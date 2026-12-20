@@ -1,0 +1,40 @@
+{
+  "title": "Animal Soul: Spring Heel",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 12,
+  "cooldown_ticks": 30,
+  "damage": 14,
+  "range": 22,
+  "radius": 1.2,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 1.6,
+    "width": 1.2,
+    "pierce": true,
+    "knockback": 0.45,
+    "vertical_push": 0.2,
+    "per_tick_fx": true,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_chest": "common_chest"
+  },
+  "fx": {
+    "seal": "animal_soul",
+    "tint": "#E0E8FF",
+    "preset": "arcaneguilds:pool_b_animal_soul_spring_heel"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:animal_soul_rabbit"
+}

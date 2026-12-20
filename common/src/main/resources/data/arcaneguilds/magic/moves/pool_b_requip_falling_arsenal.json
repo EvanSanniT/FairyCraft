@@ -1,0 +1,39 @@
+{
+  "title": "Requip: Falling Arsenal",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 10,
+  "cooldown_ticks": 27,
+  "damage": 15.0,
+  "range": 18,
+  "radius": 0,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "count": 5,
+    "spread_rad": 0.22,
+    "speed": 2.0,
+    "width": 0.35,
+    "duration_ticks": 12,
+    "step412": true,
+    "ladder_prestige": 3,
+    "scroll_quest": "battle_of_fairy_tail/lightning_heir"
+  },
+  "fx": {
+    "seal": "sword_magic",
+    "tint": "#E0E8FF",
+    "preset": "arcaneguilds:pool_b_requip_falling_arsenal"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:heavens_wheel_blade"
+}

@@ -29,7 +29,15 @@
     "arcaneguilds:item_lightning_relay_bolt",
     "arcaneguilds:item_lightning_relay_convergence",
     "arcaneguilds:item_lightning_relay_discharge",
-    "arcaneguilds:item_lightning_live_circuit"
+    "arcaneguilds:item_lightning_live_circuit",
+    "arcaneguilds:pool_b_branching_current",
+    "arcaneguilds:pool_b_static_needle",
+    "arcaneguilds:pool_b_grounded_circuit",
+    "arcaneguilds:pool_b_conductor_line",
+    "arcaneguilds:pool_b_magnetic_arc",
+    "arcaneguilds:pool_b_forked_flash",
+    "arcaneguilds:pool_b_thunderhead_mantle",
+    "arcaneguilds:pool_b_lightning_magic_sky_circuit"
   ],
   "grows": {
     "arcaneguilds:lightning_body": "arcaneguilds:yuri_lightning_magic",

@@ -1,0 +1,38 @@
+{
+  "title": "Shadow Dragon's Double Silhouette",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 6,
+  "cooldown_ticks": 27,
+  "damage": 15,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.8,
+    "knockback": 0.4,
+    "armored_contact": true,
+    "duration_ticks": 12,
+    "step412": true,
+    "ladder_rank": "S",
+    "scroll_quest": "eisenwald/the_lullaby_awakens"
+  },
+  "fx": {
+    "seal": "script_magic",
+    "tint": "#8054B3",
+    "preset": "arcaneguilds:pool_b_shadow_dragons_double_silhouette"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:shadow_dragon_slayer",
+  "element": "dark",
+  "source": {
+    "canon": false
+  }
+}

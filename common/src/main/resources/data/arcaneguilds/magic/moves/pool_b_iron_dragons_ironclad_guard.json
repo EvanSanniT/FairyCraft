@@ -1,0 +1,35 @@
+{
+  "title": "Iron Dragon's Ironclad Guard",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 5,
+  "cooldown_ticks": 36,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "damage_reduction": 0.25,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_chest": "temple_chest"
+  },
+  "fx": {
+    "seal": "earth",
+    "tint": "#A9B1C4",
+    "preset": "arcaneguilds:pool_b_iron_dragons_ironclad_guard"
+  },
+  "damage_type": "physical",
+  "school": "arcaneguilds:iron_dragon_slayer",
+  "element": "iron",
+  "source": {
+    "canon": false
+  }
+}

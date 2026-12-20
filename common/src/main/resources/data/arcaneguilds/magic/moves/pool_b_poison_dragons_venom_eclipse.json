@@ -1,0 +1,37 @@
+{
+  "title": "Poison Dragon's Venom Eclipse",
+  "school": "arcaneguilds:poison_dragon_slayer",
+  "slot": 4,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 6,
+  "cooldown_ticks": 34,
+  "damage": 15.0,
+  "range": 0,
+  "radius": 4,
+  "max_targets": 5,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 4,
+    "duration_ticks": 14,
+    "knockback": 0.35,
+    "step412": true,
+    "ladder_prestige": 5,
+    "scroll_quest": "job_board/band_88_storm_lacrima"
+  },
+  "fx": {
+    "seal": "water",
+    "tint": "#99C84E",
+    "preset": "arcaneguilds:pool_b_poison_dragons_venom_eclipse"
+  },
+  "element": "poison",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

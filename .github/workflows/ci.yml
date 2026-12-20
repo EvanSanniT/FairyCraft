@@ -130,6 +130,7 @@ jobs:
           FC_BENCH_OTHER_LOST_REVIEW: ${{ (github.ref_name == 'magic/step-3.6-other-lost-magic' || github.head_ref == 'magic/step-3.6-other-lost-magic') && '1' || '0' }}
           FC_BENCH_POWERUPS_REVIEW: ${{ (github.ref_name == 'magic/step-3.7-power-ups' || github.head_ref == 'magic/step-3.7-power-ups' || github.ref_name == 'magic/step-3.7-polish' || github.head_ref == 'magic/step-3.7-polish' || github.ref_name == 'magic/step-3.7-polish-2' || github.head_ref == 'magic/step-3.7-polish-2' || github.ref_name == 'magic/step-3.7-polish-3' || github.head_ref == 'magic/step-3.7-polish-3' || github.ref_name == 'magic/step-3.8-dual-modes' || github.head_ref == 'magic/step-3.8-dual-modes' || github.ref_name == 'magic/step-3.8-polish' || github.head_ref == 'magic/step-3.8-polish'  || github.ref_name == 'magic/powerup-roar-puffs' || github.head_ref == 'magic/powerup-roar-puffs' || github.ref_name == 'magic/step-3.8b-weapon-arts' || github.head_ref == 'magic/step-3.8b-weapon-arts') && '1' || '0' }}
           FC_BENCH_ITEMS_REVIEW: ${{ (github.ref_name == 'magic/step-3.9a-items-rare' || github.head_ref == 'magic/step-3.9a-items-rare') && '1' || '0' }}
+          FC_BENCH_POOLS412_REVIEW: ${{ (github.ref_name == 'magic/step-4.12-pools-b' || github.head_ref == 'magic/step-4.12-pools-b') && '1' || '0' }}
           FC_BENCH_ITEMS49_REVIEW: ${{ (github.ref_name == 'magic/step-4.9-items' || github.head_ref == 'magic/step-4.9-items') && '1' || '0' }}
         run: |
           loader=${{ matrix.loader }}
@@ -332,6 +333,23 @@ jobs:
             [ ${#slice[@]} -gt 0 ] || continue
             montage "${slice[@]}" -tile 5x3 -geometry 360x203+2+2 -quality 80 "$RUNNER_TEMP/items49-$part.jpg"
             echo "=====FCIMG items49-$part====="; base64 -w0 "$RUNNER_TEMP/items49-$part.jpg"; echo; echo "=====END items49-$part====="
+          done
+
+      - name: Step 4.12 spell contact sheets
+        if: ${{ github.ref_name == 'magic/step-4.12-pools-b' || github.head_ref == 'magic/step-4.12-pools-b' }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          shopt -s nullglob
+          files=(pools412/*-day-impact.png)
+          test "${#files[@]}" -eq 38
+          mkdir -p pools412-sheets
+          for offset in 0 15 30; do
+            name="wave-b-$((offset / 15 + 1))"
+            sheet="pools412-sheets/$name.jpg"
+            montage "${files[@]:offset:15}" -tile 5x3 -geometry 360x203+2+2 -quality 85 "$sheet"
+            echo "=====FCIMG $name====="
+            base64 -w 1000 "$sheet"
+            echo "=====END $name====="
           done
       - name: Soul body screenshots
         if: ${{ matrix.loader == 'neoforge' && (github.ref_name == 'magic/step-3.9c-souls' || github.head_ref == 'magic/step-3.9c-souls' || github.ref_name == 'magic/step-3.10-items-common' || github.head_ref == 'magic/step-3.10-items-common') }}

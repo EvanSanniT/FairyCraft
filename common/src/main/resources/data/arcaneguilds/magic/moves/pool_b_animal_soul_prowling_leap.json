@@ -1,0 +1,38 @@
+{
+  "title": "Animal Soul: Prowling Leap",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 10,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.2,
+    "knockback": 0.6,
+    "duration_ticks": 10,
+    "step412": true,
+    "ladder_rank": "S",
+    "scroll_quest": "galuna_island/the_ice_demon"
+  },
+  "fx": {
+    "seal": "animal_soul",
+    "tint": "#E0E8FF",
+    "preset": "arcaneguilds:pool_b_animal_soul_prowling_leap"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:animal_soul_cat"
+}

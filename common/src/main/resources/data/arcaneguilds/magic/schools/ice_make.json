@@ -17,7 +17,15 @@
     "arcaneguilds:ice_make_ice_geyser",
     "arcaneguilds:ice_make_cold_excalibur",
     "arcaneguilds:ice_make_ice_impact",
-    "arcaneguilds:iced_shell"
+    "arcaneguilds:iced_shell",
+    "arcaneguilds:pool_b_ice_make_floor",
+    "arcaneguilds:pool_b_ice_make_arrows",
+    "arcaneguilds:pool_b_ice_make_cocoon",
+    "arcaneguilds:pool_b_ice_make_cold_slicer",
+    "arcaneguilds:pool_b_ice_make_crescent_blades",
+    "arcaneguilds:pool_b_ice_make_heavy_knights",
+    "arcaneguilds:pool_b_ice_make_death_scythe",
+    "arcaneguilds:pool_b_ice_make_gungnir"
   ],
   "grows": {
     "arcaneguilds:ice_make_lance": "arcaneguilds:ice_make_eagle",

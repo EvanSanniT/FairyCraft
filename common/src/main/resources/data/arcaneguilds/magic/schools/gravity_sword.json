@@ -29,7 +29,15 @@
     "arcaneguilds:item_gravity_sword_archenemy_falling_crescent",
     "arcaneguilds:item_gravity_sword_archenemy_held_horizon",
     "arcaneguilds:item_gravity_sword_archenemy_deep_draw",
-    "arcaneguilds:item_gravity_sword_archenemy_severed_gravity"
+    "arcaneguilds:item_gravity_sword_archenemy_severed_gravity",
+    "arcaneguilds:pool_b_feather_kata",
+    "arcaneguilds:pool_b_pivot_kata",
+    "arcaneguilds:pool_b_sink_kata",
+    "arcaneguilds:pool_b_spiral_kata",
+    "arcaneguilds:pool_b_orbit_kata",
+    "arcaneguilds:pool_b_cleave_kata",
+    "arcaneguilds:pool_b_fall_kata",
+    "arcaneguilds:pool_b_event_horizon_kata"
   ],
   "grows": {
     "arcaneguilds:strength_kata": "arcaneguilds:undrawn_slice_kata",

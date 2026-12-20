@@ -1,0 +1,38 @@
+{
+  "title": "Heavenly Body: Zodiac Arc",
+  "school": "arcaneguilds:heavenly_body",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.2,
+    "launch_y": 0.2,
+    "duration_ticks": 12,
+    "self_effects": "slow_falling:60:0",
+    "step412": true,
+    "ladder_rank": "S",
+    "scroll_quest": "job_board/band_88_storm_lacrima"
+  },
+  "fx": {
+    "seal": "heavenly_body",
+    "tint": "#FFD975",
+    "preset": "arcaneguilds:pool_b_heavenly_body_zodiac_arc"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "title": "Spica Hole",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 21,
+  "damage": 4,
+  "range": 18,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:bind",
+    "duration_ticks": 40,
+    "interval_ticks": 20,
+    "width": 0.6,
+    "pin": true,
+    "reset_immunity": true,
+    "slow_ticks": 20,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "tower_of_heaven/the_towers_holy_mage"
+  },
+  "fx": {
+    "seal": "celestial_spirit",
+    "tint": "#E0E8FF",
+    "preset": "arcaneguilds:pool_b_spica_hole"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "canon": true
+  },
+  "requires_item": "arcaneguilds:celestial_key_leo",
+  "inventory_focus": true
+}

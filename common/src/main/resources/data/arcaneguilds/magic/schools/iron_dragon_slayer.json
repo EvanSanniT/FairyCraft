@@ -30,7 +30,15 @@
     "arcaneguilds:item_iron_dragon_slayer_tempered_fangs",
     "arcaneguilds:item_iron_dragon_slayer_steel_scale_rampart",
     "arcaneguilds:item_iron_dragon_slayer_forged_harpoon",
-    "arcaneguilds:item_iron_dragon_slayer_steel_scale_blade"
+    "arcaneguilds:item_iron_dragon_slayer_steel_scale_blade",
+    "arcaneguilds:pool_b_iron_dragons_foot_blade",
+    "arcaneguilds:pool_b_iron_dragons_rivet_volley",
+    "arcaneguilds:pool_b_iron_dragons_hammer_heel",
+    "arcaneguilds:pool_b_iron_dragons_caltrop_ring",
+    "arcaneguilds:pool_b_iron_dragons_ironclad_guard",
+    "arcaneguilds:pool_b_iron_dragons_chain_vise",
+    "arcaneguilds:pool_b_iron_dragons_foundry_rush",
+    "arcaneguilds:pool_b_iron_dragons_anvil_drop"
   ],
   "stat_weights": {
     "strength": 0.25,

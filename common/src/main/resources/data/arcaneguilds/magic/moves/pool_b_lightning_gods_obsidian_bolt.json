@@ -1,0 +1,38 @@
+{
+  "title": "Lightning God's Obsidian Bolt",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 6,
+  "cooldown_ticks": 25,
+  "damage": 15,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.8,
+    "knockback": 0.4,
+    "armored_contact": true,
+    "duration_ticks": 12,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "eisenwald/the_lullaby_awakens"
+  },
+  "fx": {
+    "seal": "lightning",
+    "tint": "#1B1528",
+    "preset": "arcaneguilds:pool_b_lightning_gods_obsidian_bolt"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:lightning_god_slayer",
+  "element": "lightning",
+  "source": {
+    "canon": false
+  }
+}
