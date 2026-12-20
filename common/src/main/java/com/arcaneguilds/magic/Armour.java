@@ -5,6 +5,8 @@ import com.arcaneguilds.core.config.ServerSettings;
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.balance.SpellReach;
+import com.arcaneguilds.magic.gear.FairyArmourItem;
+import com.arcaneguilds.magic.gear.GearSlots;
 import com.arcaneguilds.magic.kit.ArmourCatalog.Bonus;
 import com.arcaneguilds.magic.kit.ArmourCatalog.Piece;
 import com.arcaneguilds.magic.kit.ArmourCatalog.RequipSet;
@@ -27,8 +29,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
 
-/** Personal armour stays in the player's extra data, and a drawn Requip set overlays all four slots. */
+/**
+ * Personal armour is worn as real items in the FairyCraft armour column of the inventory ({@link GearSlots}, Evan
+ * Dec 20), and a drawn Requip set overlays all four slots. "owned" in the saved data records every piece a player has
+ * ever been given, so finds don't repeat.
+ */
 public final class Armour {
     private Armour() {}
 
@@ -54,49 +61,117 @@ public final class Armour {
     public static Totals totals(ServerPlayer player) {
         if (PracticeArena.active(player) || player.isSpectator()) return new Totals(0, 0, null);
         var set = requipped(player);
-        var saved = saved(player);
-        var equipped = saved.getCompound("equipped");
         int rating = rating(player);
         int defense = 0;
         double toughness = 0;
         for (Slot slot : Slot.values()) {
-            var piece = activePiece(saved, equipped, rating, set, slot);
+            var piece = activePiece(player, rating, set, slot);
             defense += piece.defense();
             toughness += piece.toughness();
         }
         return new Totals(defense, toughness, set == null ? null : set.bonus());
     }
 
-    private static Piece activePiece(CompoundTag saved, CompoundTag equipped, int rating, RequipSet requip, Slot slot) {
+    private static Piece activePiece(ServerPlayer player, int rating, RequipSet requip, Slot slot) {
         if (requip != null) return requip.piece(slot);
-        String id = equipped.getString(slot.id());
+        String id = equippedId(player, slot);
         var set = MagicKits.armour().town().get(id);
-        return set != null && owns(saved, slot, id) && rating >= set.rating() ? set.piece(slot) : EMPTY;
+        return set != null && rating >= set.rating() ? set.piece(slot) : EMPTY;
     }
 
+    /** The set worn in {@code slot} of the FairyCraft armour column, or "". */
+    public static String equippedId(ServerPlayer player, Slot slot) {
+        return FairyArmourItem.setOf(GearSlots.armour(player, slot));
+    }
+
+    /**
+     * Puts the held {@code id} piece into {@code slot} of the FairyCraft armour column (the K menu's equip button; the
+     * inventory does the same by drag and drop). "" takes the worn piece off into the inventory. The default Guild
+     * Uniform is free, so it needs no item.
+     */
     public static boolean equip(ServerPlayer player, Slot slot, String id) {
         if (!canManage(player) || requipped(player) != null || slot == null || id == null) return false;
-        var saved = saved(player);
-        if (!id.isEmpty()) {
-            var set = MagicKits.armour().town().get(id);
-            if (set == null || rating(player) < set.rating() || !owns(saved, slot, id)) return false;
+        var gear = GearSlots.ready(player);
+        int index = slot.ordinal();
+        var worn = gear.getItem(index);
+        if (id.isEmpty()) {
+            if (worn.isEmpty()) return false;
+            gear.setItem(index, ItemStack.EMPTY);
+            give(player, worn);
+            ModNetwork.sync(player);
+            return true;
         }
-        var equipped = saved.getCompound("equipped");
-        if (equipped.getString(slot.id()).equals(id)) return false;
-        if (id.isEmpty()) equipped.remove(slot.id());
-        else equipped.putString(slot.id(), id);
-        saved.put("equipped", equipped);
-        store(player, saved);
+        var set = MagicKits.armour().town().get(id);
+        if (set == null || rating(player) < set.rating() || FairyArmourItem.is(worn, slot, id)) return false;
+        ItemStack piece = takeHeld(player, slot, id);
+        if (piece.isEmpty() && id.equals(DEFAULT_SET)) piece = FairyArmourItem.stack(slot, id);
+        if (piece.isEmpty()) return false;
+        gear.setItem(index, piece);
+        if (!worn.isEmpty()) give(player, worn);
+        ModNetwork.sync(player);
         return true;
+    }
+
+    /** True when the player carries or wears the {@code slot} piece of {@code id}. */
+    public static boolean holds(ServerPlayer player, Slot slot, String id) {
+        if (FairyArmourItem.is(GearSlots.armour(player, slot), slot, id)) return true;
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) if (FairyArmourItem.is(inv.getItem(i), slot, id)) return true;
+        return false;
+    }
+
+    private static ItemStack takeHeld(ServerPlayer player, Slot slot, String id) {
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            var stack = inv.getItem(i);
+            if (FairyArmourItem.is(stack, slot, id)) return inv.removeItem(i, 1);
+        }
+        return ItemStack.EMPTY;
+    }
+
+    private static void give(ServerPlayer player, ItemStack stack) {
+        if (stack.isEmpty()) return;
+        if (!player.getInventory().add(stack)) player.drop(stack, false);
+    }
+
+    /** Hands out one piece as an item and records it as owned. */
+    private static void handOut(ServerPlayer player, CompoundTag saved, Slot slot, String id) {
+        addPiece(saved, slot, id);
+        give(player, FairyArmourItem.stack(slot, id));
+    }
+
+    /**
+     * Dec 20: armour used to be data only. On the first load after the update, the pieces a player had equipped move
+     * into the FairyCraft armour column and the rest of what they owned arrives as items, so nobody loses gear.
+     */
+    public static void migrate(ServerPlayer player) {
+        var saved = saved(player);
+        if (saved.getBoolean("items")) return;
+        var gear = GearSlots.ready(player);
+        var equipped = saved.getCompound("equipped");
+        var owned = saved.getCompound("owned");
+        for (Slot slot : Slot.values()) {
+            String worn = equipped.getString(slot.id());
+            if (!worn.isEmpty() && MagicKits.armour().town().containsKey(worn) && owns(saved, slot, worn)
+                    && gear.getItem(slot.ordinal()).isEmpty())
+                gear.setItem(slot.ordinal(), FairyArmourItem.stack(slot, worn));
+            var pieces = owned.getCompound(slot.id());
+            for (String id : pieces.getAllKeys())
+                if (pieces.getBoolean(id) && !id.equals(worn) && MagicKits.armour().town().containsKey(id))
+                    give(player, FairyArmourItem.stack(slot, id));
+        }
+        saved.remove("equipped");
+        saved.putBoolean("items", true);
+        store(player, saved);
     }
 
     public static boolean buy(ServerPlayer player, Slot slot, String id) {
         if (!canManage(player) || slot == null || !inTown(player)) return false;
         var set = MagicKits.armour().town().get(id);
         var saved = saved(player);
-        if (set == null || !set.shop() || rating(player) < set.rating() || owns(saved, slot, id)) return false;
+        if (set == null || !set.shop() || rating(player) < set.rating() || holds(player, slot, id)) return false;
         if (!PlayerStore.INSTANCE.magic(player).spendJewel(set.price() / 4)) return false;
-        addPiece(saved, slot, id);
+        handOut(player, saved, slot, id);
         store(player, saved);
         return true;
     }
@@ -106,7 +181,7 @@ public final class Armour {
         if (slot == null || !MagicKits.armour().town().containsKey(id)) return false;
         var saved = saved(player);
         if (owns(saved, slot, id)) return false;
-        addPiece(saved, slot, id);
+        handOut(player, saved, slot, id);
         store(player, saved);
         return true;
     }
@@ -118,7 +193,7 @@ public final class Armour {
         boolean added = false;
         for (Slot slot : Slot.values()) {
             if (!owns(saved, slot, id)) {
-                addPiece(saved, slot, id);
+                handOut(player, saved, slot, id);
                 added = true;
             }
         }
@@ -153,7 +228,7 @@ public final class Armour {
             for (Slot slot : Slot.values()) if (!owns(saved, slot, set.id())) open.add(slot);
             if (open.isEmpty()) continue;
             Slot slot = open.get(random.nextInt(open.size()));
-            addPiece(saved, slot, set.id());
+            handOut(player, saved, slot, set.id());
             store(player, saved);
             if (player.connection != null)
                 player.displayClientMessage(Component.translatable("armour.arcaneguilds.found", title(set.id()),
@@ -268,7 +343,6 @@ public final class Armour {
             armour.putString("requip", requip.id());
             armour.putString("bonus", requip.bonus().id());
         }
-        var equipped = saved.getCompound("equipped");
         var sets = MagicKits.armour().town().values();
         for (Slot slot : Slot.values()) {
             var row = new CompoundTag();
@@ -282,13 +356,13 @@ public final class Armour {
                 offer.putString("id", set.id());
                 offer.putInt("rating", set.rating());
                 offer.putInt("price", set.price() / 4);
-                offer.putBoolean("owned", owns(saved, slot, set.id()));
+                offer.putBoolean("owned", holds(player, slot, set.id()) || set.id().equals(DEFAULT_SET));
                 putPiece(offer, set.piece(slot));
                 list.add(offer);
             }
             row.put("choices", list);
-            row.putString("equipped", equipped.getString(slot.id()));
-            putPiece(row, activePiece(saved, equipped, rating, requip, slot));
+            row.putString("equipped", equippedId(player, slot));
+            putPiece(row, activePiece(player, rating, requip, slot));
             armour.put(slot.id(), row);
         }
         state.put("armour", armour);

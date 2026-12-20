@@ -153,6 +153,7 @@ public final class ClientPayloads {
     }
 
     private static void receiveRankSync(CompoundTag t) {
+        GearLook.receive(t);
         var mc = Minecraft.getInstance();
         long now = mc.level == null ? 0 : mc.level.getGameTime();
         int id = t.getInt("owner");

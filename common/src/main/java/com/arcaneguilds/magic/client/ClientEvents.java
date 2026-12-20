@@ -265,6 +265,7 @@ public final class ClientEvents {
         KeyMappingRegistry.register(CHARGE);
         KeyMappingRegistry.register(UNISON);
         KeyMappingRegistry.register(DODGE);
+        GearLook.init();
         KeyMappingRegistry.register(WHEEL);
         ClientTickEvent.CLIENT_POST.register(ClientEvents::tick);
         // Step 2.20: hovering movement forms steer the mage's own body before it moves each tick.

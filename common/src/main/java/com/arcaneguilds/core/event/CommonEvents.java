@@ -23,6 +23,8 @@ public final class CommonEvents {
         com.arcaneguilds.magic.progress.Stats.recompute(p);
         com.arcaneguilds.magic.LoadoutRules.keepCarriedMoves(com.arcaneguilds.magic.MagicKits.active(),
                 PlayerStore.INSTANCE.magic(p));
+        com.arcaneguilds.magic.gear.GearSlots.load(p);
+        com.arcaneguilds.magic.Armour.migrate(p);
         Power.syncAttributes(p);
         ModNetwork.sync(p);
         ModNetwork.broadcastRank(p, false);

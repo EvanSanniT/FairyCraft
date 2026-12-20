@@ -232,6 +232,8 @@ final class AutoBench {
         {null, com.arcaneguilds.magic.School.ICE_MAKE, "chain"},
         {PlayerMenuScreen.Tab.ARMOUR, com.arcaneguilds.magic.School.ICE_MAKE, "armour-personal"},
         {PlayerMenuScreen.Tab.ARMOUR, com.arcaneguilds.magic.School.SWORD_MAGIC, "armour-requip"},
+        // Evan (Dec 20): the inventory's FairyCraft armour and cosmetic columns.
+        {null, com.arcaneguilds.magic.School.ICE_MAKE, "armour-inventory"},
     };
     private static String benchLoadout = "";
 
@@ -1969,7 +1971,7 @@ final class AutoBench {
         if (step >= base + MENU_SCHOOLS.length) return "menu-hud-new-best.png";
         if (step >= base) {
             var row = MENU_SCHOOLS[step - base];
-            if (row[0] == PlayerMenuScreen.Tab.ARMOUR) return row[2] + ".png";
+            if (row[0] == PlayerMenuScreen.Tab.ARMOUR || "armour-inventory".equals(row[2])) return row[2] + ".png";
             if (row.length > 2)
                 return (row[0] == null ? "loadout-hud-" : row[0] == PlayerMenuScreen.Tab.ARSENAL ? "arsenal-menu-" : "loadout-menu-") + row[2]
                         + (row[0] == null ? "" : "-scale" + (row[2].equals("b4") ? 4 : 2)) + ".png";
@@ -2236,6 +2238,18 @@ final class AutoBench {
                 com.arcaneguilds.magic.Armour.grantReward(player, set);
                 com.arcaneguilds.magic.Casting.setDrawnItem(player, set);
             }
+            if (benchLoadout.equals("armour-inventory")) {
+                // Cosmetics on, a useless vanilla chestplate in the vanilla slot, a spare FairyCraft piece in the bag.
+                var gear = com.arcaneguilds.magic.gear.GearSlots.ready(player);
+                gear.setItem(com.arcaneguilds.magic.gear.GearSlots.COSMETIC,
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_HELMET));
+                gear.setItem(com.arcaneguilds.magic.gear.GearSlots.COSMETIC + 2,
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LEATHER_LEGGINGS));
+                player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
+                player.getInventory().add(com.arcaneguilds.magic.gear.FairyArmourItem.stack(
+                        com.arcaneguilds.magic.kit.ArmourCatalog.Slot.FEET, knight));
+            }
             com.arcaneguilds.core.network.ModNetwork.sync(player);
         });
     }
@@ -2261,7 +2275,12 @@ final class AutoBench {
             } else {
                 menuState(mc, benchSchool);
             }
-            if (row != null && row[0] == null) {
+            if (row != null && benchLoadout.equals("armour-inventory")) {
+                mc.options.guiScale().set(3);
+                mc.resizeDisplay();
+                mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+                log("capturing " + menuFile(menuStep) + " (guiScale=3)");
+            } else if (row != null && row[0] == null) {
                 // Spell HUD only, over the world, with 3 or 4 slots.
                 int scale = benchLoadout.equals("b4") ? 4 : 2;
                 mc.options.guiScale().set(scale);
