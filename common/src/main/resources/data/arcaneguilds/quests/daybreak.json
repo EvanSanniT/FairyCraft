@@ -69,7 +69,7 @@
       "tasks": [{"type": "reach", "target": "daybreak_courtyard", "text": "Step into the mansion courtyard"},
                 {"type": "defeat", "target": "minecraft:wither_skeleton", "count": 1, "name": "The Duke's Hired Guard", "role": "boss",
                  "scale": 1.15, "tint": "C8B8FF", "at": "daybreak_courtyard", "text": "Defeat The Duke's Hired Guard"}],
-      "rewards": {"jewel": 320, "cache": "uncommon", "scrolls": ["pool"]}
+      "rewards": {"jewel": 320, "cache": "uncommon", "item_satchel": "uncommon", "scrolls": ["pool"]}
     },
     {
       "id": "secret_of_daybreak", "title": "Secret of Daybreak", "giver": "mansion_maid", "turn_in": "author_son",

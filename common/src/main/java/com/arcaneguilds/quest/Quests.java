@@ -401,6 +401,7 @@ public final class Quests {
         }
         if (first) {
             if (r.cache() != null) com.arcaneguilds.magic.Armour.grantReward(p, r.cache());
+            if (r.satchel() != null) com.arcaneguilds.magic.ItemFinds.grantReward(p, r.satchel());
             for (var it : r.items()) {
                 Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(it.id()));
                 give(p, new ItemStack(item, Math.max(1, it.count())));
@@ -832,6 +833,7 @@ public final class Quests {
         if (xp > 0) parts.add(String.format(java.util.Locale.ROOT, "%,d XP", xp));
         if (r.jewel() > 0) parts.add(r.jewel() + " Jewel");
         if (r.cache() != null) parts.add(r.cache().label + " Armour Cache");
+        if (r.satchel() != null) parts.add(r.satchel().label + " Magic Item Satchel");
         for (var it : r.items())
             parts.add(it.count() + " " + BuiltInRegistries.ITEM.get(ResourceLocation.parse(it.id())).getDescription().getString());
         if (!r.scrolls().isEmpty()) parts.add(r.scrolls().size() + (r.scrolls().size() == 1 ? " Spell Scroll" : " Spell Scrolls"));

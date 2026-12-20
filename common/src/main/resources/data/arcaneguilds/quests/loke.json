@@ -59,7 +59,7 @@
       "x": 4, "y": 1, "size": 3,
       "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "Lion Spirit", "role": "boss",
                  "scale": 1.2, "tint": "FFD24C", "at": "spirit_king_hall", "text": "Complete the trial against the Lion Spirit"}],
-      "rewards": {"jewel": 950, "cache": "epic", "scrolls": ["pool"]}
+      "rewards": {"jewel": 950, "cache": "epic", "item_satchel": "epic", "scrolls": ["pool"]}
     },
     {
       "id": "a_new_key", "title": "The Golden Lion's Promise", "giver": "spirit_world_herald", "turn_in": "celestial_mage_ally",

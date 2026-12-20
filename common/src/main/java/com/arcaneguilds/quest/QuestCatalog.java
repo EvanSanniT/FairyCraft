@@ -87,8 +87,8 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
     }
 
     public record Reward(long xp, int jewel, Rarity cache, List<Item> items, List<String> flags, String title,
-                         List<String> scrolls, List<String> blueprints) {
-        static final Reward NONE = new Reward(-1, 0, null, List.of(), List.of(), "", List.of(), List.of());
+                         List<String> scrolls, List<String> blueprints, Rarity satchel) {
+        static final Reward NONE = new Reward(-1, 0, null, List.of(), List.of(), "", List.of(), List.of(), null);
     }
 
     public record Item(String id, int count) {}
@@ -239,9 +239,11 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
                 items.add(new Item(str(it, "id", ""), it.has("count") ? it.get("count").getAsInt() : 1));
             }
             String cache = str(r, "cache", "");
+            String satchel = str(r, "item_satchel", "");  // step 4.9: a Magic Item Satchel of this rarity
             reward = new Reward(r.has("xp") ? r.get("xp").getAsLong() : -1, r.has("jewel") ? r.get("jewel").getAsInt() : 0,
                     cache.isBlank() ? null : Rarity.valueOf(cache.toUpperCase(Locale.ROOT)), List.copyOf(items),
-                    strings(r, "flags"), str(r, "title", ""), strings(r, "scrolls"), strings(r, "blueprints"));
+                    strings(r, "flags"), str(r, "title", ""), strings(r, "scrolls"), strings(r, "blueprints"),
+                    satchel.isBlank() ? null : Rarity.valueOf(satchel.toUpperCase(Locale.ROOT)));
         }
         String giver = str(j, "giver", "");
         var requires = new ArrayList<String>();

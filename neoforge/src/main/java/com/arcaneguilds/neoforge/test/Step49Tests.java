@@ -100,4 +100,17 @@ public class Step49Tests {
         h.assertTrue(MagicKits.active().move(def.id()).behavior().flag("item", false), "Slot 1 is an item spell");
         h.succeed();
     }
+
+    @GameTest(template = "empty", batch = "step49_items")
+    public static void anArcBossQuestRewardsAMagicItemSatchel(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var quest = Step43Tests.quest("hakobe/the_ape_king");
+        h.assertTrue(quest.reward().satchel() == Rarity.UNCOMMON, "The Hakobe boss quest names an Uncommon satchel");
+        var satchel = com.arcaneguilds.core.registry.ModRegistry.ITEM_SATCHELS.get(Rarity.UNCOMMON).get();
+        int before = p.getInventory().countItem(satchel);
+        com.arcaneguilds.quest.Quests.start(p, quest);
+        h.assertTrue(com.arcaneguilds.quest.Quests.forceComplete(p, quest), "Finish the boss quest");
+        h.assertTrue(p.getInventory().countItem(satchel) == before + 1, "The first clear hands out the satchel");
+        h.succeed();
+    }
 }

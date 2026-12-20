@@ -31,7 +31,7 @@
       "done": "Without a leader, their band will scatter. Strong work.",
       "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "Rogue Captain", "role": "miniboss",
                  "text": "Defeat the Rogue Captain"}],
-      "rewards": {"jewel": 500, "cache": "rare", "scrolls": ["pool"]}
+      "rewards": {"jewel": 500, "cache": "rare", "item_satchel": "rare", "scrolls": ["pool"]}
     }
   ]
 }
