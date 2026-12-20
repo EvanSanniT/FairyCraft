@@ -136,7 +136,8 @@ public class Step44Tests {
         h.assertTrue(Quests.forceComplete(p, daily), "First daily clear");
         long gain1 = PlayerStore.INSTANCE.magic(p).xp() - xp1;
         int jewelGain1 = PlayerStore.INSTANCE.magic(p).jewel() - jewel1;
-        var cacheItem = com.arcaneguilds.magic.ArmourFinds.cache(com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.COMMON).getItem();
+        var cacheItem = com.arcaneguilds.core.registry.ModRegistry.ARMOUR_CACHES
+                .get(com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.COMMON).get();
         int caches1 = p.getInventory().countItem(cacheItem);
         h.assertTrue(gain1 > 0, "First clear pays XP");
         h.assertTrue(jewelGain1 == daily.reward().jewel(), "First clear pays Jewel: " + jewelGain1);
