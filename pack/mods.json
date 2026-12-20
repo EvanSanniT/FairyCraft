@@ -28,7 +28,7 @@
       "projectID": 1689768,
       "fileID": 10459378,
       "fileName": "mezz_config-1.21.1-neoforge-0.7.6-standalone.jar",
-      "why": "Library that JEI needs on the client and the server (mezz_config 0.6.10 or newer, below 1.0.0). Without it the game stops at 'Error loading mods'."
+      "why": "JEI 19.76+ needs it (mezz_config 0.6.10 to below 1.0.0); without it the pack stops at \"Error loading mods\" (Evan, Dec 20 0.9.2)."
     },
     {
       "name": "Jade",
