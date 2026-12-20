@@ -110,8 +110,10 @@ public final class GateRitual {
     }
 
     public static void cancel(ServerPlayer p, String why) {
-        if (OPENING.remove(p.getUUID()) != null && why != null)
+        if (OPENING.remove(p.getUUID()) != null && why != null) {
             p.displayClientMessage(Component.literal(why).withStyle(s -> s.withColor(0xE07A5F)), true);
+            com.mojang.logging.LogUtils.getLogger().debug("Gate ritual for {} cancelled: {}", p.getScoreboardName(), why);
+        }
     }
 
     // ---- the tick ----

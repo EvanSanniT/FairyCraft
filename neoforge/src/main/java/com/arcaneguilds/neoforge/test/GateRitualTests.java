@@ -33,11 +33,15 @@ public class GateRitualTests {
     @GameTest(template = "empty", batch = "gate_ritual_1", timeoutTicks = 300)
     public static void theRitualBringsAGuestWhoFollowsTheHostHome(GameTestHelper h) {
         var host = mage(h, true);
+        // New test players join at the world spawn, where every earlier test's players and any night mobs gather;
+        // a stray hit there broke the circle ("you were struck"). Stand all three inside this test's own floor.
+        var centre = net.minecraft.world.phys.Vec3.atBottomCenterOf(h.absolutePos(new net.minecraft.core.BlockPos(2, 0, 2)));
+        host.teleportTo(h.getLevel(), centre.x, centre.y, centre.z, 0, 0);
         var guest = MagicTrainingTests.survivalPlayer(h);
         PlayerStore.INSTANCE.magic(guest).bind(School.SWORD_MAGIC, 0);
-        guest.teleportTo(host.serverLevel(), host.getX() + 2, host.getY(), host.getZ(), 0, 0);
+        guest.teleportTo(h.getLevel(), centre.x + 2, centre.y, centre.z, 0, 0);
         var far = MagicTrainingTests.survivalPlayer(h);
-        far.teleportTo(host.serverLevel(), host.getX() + 6, host.getY(), host.getZ(), 0, 0);
+        far.teleportTo(h.getLevel(), centre.x + 6, centre.y, centre.z, 0, 0);
         h.assertTrue(GateRitual.begin(host) == 1, "a Celestial mage with a gold key begins the ritual");
         h.assertTrue(GateRitual.opening(host) && !SpiritWorld.contains(host), "it takes time");
         h.runAfterDelay(GateRitualRules.CHANNEL_TICKS + 6, () -> {
