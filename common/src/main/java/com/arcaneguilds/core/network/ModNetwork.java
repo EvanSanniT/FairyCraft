@@ -77,11 +77,33 @@ public final class ModNetwork {
 
     public record Catalog(CompoundTag tag) implements CustomPacketPayload {
         public static final Type<Catalog> TYPE = new Type<>(ArcaneGuilds.id("magic_catalog"));
-        // The full post-3.10 magic catalog exceeds the ordinary 2 MiB NBT accounting budget.
-        // Keep a separate bounded budget for this server-to-client packet.
-        static final StreamCodec<ByteBuf, Catalog> CODEC =
-                ByteBufCodecs.compoundTagCodec(() -> net.minecraft.nbt.NbtAccounter.create(4L * 1024 * 1024))
-                        .map(Catalog::new, Catalog::tag);
+        // The full post-3.10 magic catalog exceeds the ordinary 2 MiB NBT accounting budget, and step 4.6's
+        // pool waves grow it towards the 1 MiB custom payload limit. So the tag travels gzip-compressed
+        // (moves repeat the same keys, so it shrinks several times) with its own bounded decode budget.
+        static final long DECODE_BUDGET = 32L * 1024 * 1024;
+        static final int MAX_WIRE_BYTES = 1024 * 1024 - 4096;
+        static final StreamCodec<ByteBuf, Catalog> CODEC = StreamCodec.of(
+                (buf, c) -> ByteBufCodecs.byteArray(MAX_WIRE_BYTES).encode(buf, compress(c.tag())),
+                buf -> new Catalog(decompress(ByteBufCodecs.byteArray(MAX_WIRE_BYTES).decode(buf))));
+
+        static byte[] compress(CompoundTag tag) {
+            var out = new java.io.ByteArrayOutputStream();
+            try {
+                net.minecraft.nbt.NbtIo.writeCompressed(tag, out);
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+            return out.toByteArray();
+        }
+
+        static CompoundTag decompress(byte[] bytes) {
+            try {
+                return net.minecraft.nbt.NbtIo.readCompressed(new java.io.ByteArrayInputStream(bytes),
+                        net.minecraft.nbt.NbtAccounter.create(DECODE_BUDGET));
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        }
 
         public Type<Catalog> type() {
             return TYPE;

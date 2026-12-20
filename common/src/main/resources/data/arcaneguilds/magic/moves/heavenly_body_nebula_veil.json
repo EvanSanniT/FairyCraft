@@ -1,0 +1,33 @@
+{
+  "title": "Heavenly Body: Nebula Veil",
+  "school": "arcaneguilds:heavenly_body",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 11,
+  "cooldown_ticks": 20,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 80,
+    "melee_bonus": 1.3,
+    "self_effects": "speed:120:3"
+  },
+  "fx": {
+    "preset": "arcaneguilds:meteor",
+    "seal": "heavenly_body"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Jellal Fernandes",
+    "canon": false
+  }
+}

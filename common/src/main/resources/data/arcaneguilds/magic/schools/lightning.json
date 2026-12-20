@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:lightning_body",
-    "arcaneguilds:lightning_magic_chain_bolt"
+    "arcaneguilds:lightning_magic_chain_bolt",
+    "arcaneguilds:spark_lance",
+    "arcaneguilds:thunder_snare",
+    "arcaneguilds:static_net",
+    "arcaneguilds:bolt_spear",
+    "arcaneguilds:thunder_crack",
+    "arcaneguilds:arc_shield",
+    "arcaneguilds:storm_cell",
+    "arcaneguilds:overcharge"
   ],
   "grows": {
     "arcaneguilds:lightning_body": "arcaneguilds:yuri_lightning_magic",

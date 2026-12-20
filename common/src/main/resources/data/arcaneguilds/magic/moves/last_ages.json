@@ -1,0 +1,36 @@
+{
+  "title": "Last Ages",
+  "school": "arcaneguilds:arc_of_time",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 6,
+  "cooldown_ticks": 28,
+  "damage": 12,
+  "range": 0,
+  "radius": 4,
+  "max_targets": 5,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 4,
+    "duration_ticks": 16,
+    "knockback": 0.35
+  },
+  "fx": {
+    "preset": "arcaneguilds:god_slayer_burst",
+    "seal": "script_magic",
+    "tint": "#E8B253",
+    "ring_tint": "#D92A51"
+  },
+  "element": "time",
+  "damage_type": "magic",
+  "source": {
+    "character": "Ultear Milkovich",
+    "canon": true
+  }
+}

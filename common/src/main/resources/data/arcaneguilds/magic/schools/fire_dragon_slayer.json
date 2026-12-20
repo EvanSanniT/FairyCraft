@@ -10,7 +10,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:fire_dragons_wing_attack",
-    "arcaneguilds:fire_dragons_claw"
+    "arcaneguilds:fire_dragons_claw",
+    "arcaneguilds:fire_dragons_sword_horn",
+    "arcaneguilds:fire_dragons_crushing_fang",
+    "arcaneguilds:fire_dragons_flame_elbow",
+    "arcaneguilds:fire_dragons_grip_strike",
+    "arcaneguilds:fire_dragons_freestyle",
+    "arcaneguilds:crimson_lotus_fire_dragons_fist",
+    "arcaneguilds:crimson_lotus_exploding_flame_blade",
+    "arcaneguilds:hidden_fire_form_crimson_lotus_phoenix_blade"
   ],
   "stat_weights": {
     "strength": 0.05,

@@ -1,0 +1,35 @@
+{
+  "title": "Milky Way",
+  "school": "arcaneguilds:sky_dragon_slayer",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 6,
+  "cooldown_ticks": 31,
+  "damage": 12,
+  "range": 0,
+  "radius": 4,
+  "max_targets": 5,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 4,
+    "centered_on_caster": true,
+    "burn_ticks": 30
+  },
+  "fx": {
+    "preset": "arcaneguilds:burning_earth_dance",
+    "seal": "wind",
+    "tint": "#AEF9DF",
+    "ring_tint": "#FFB765"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "character": "Wendy Marvell",
+    "canon": true
+  }
+}

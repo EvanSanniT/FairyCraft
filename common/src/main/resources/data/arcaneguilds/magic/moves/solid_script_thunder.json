@@ -1,0 +1,34 @@
+{
+  "title": "Solid Script: Thunder",
+  "school": "arcaneguilds:solid_script",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 11,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.45,
+    "slow_ticks": 40,
+    "slow_amp": 0
+  },
+  "fx": {
+    "preset": "arcaneguilds:ice_lance",
+    "seal": "solid_script"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "Levy McGarden",
+    "canon": true
+  }
+}

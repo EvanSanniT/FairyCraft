@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:victory_formation",
-    "arcaneguilds:human_possession"
+    "arcaneguilds:human_possession",
+    "arcaneguilds:baryon_formation",
+    "arcaneguilds:crumble",
+    "arcaneguilds:figure_eyes",
+    "arcaneguilds:doll_volley",
+    "arcaneguilds:spirit_lance",
+    "arcaneguilds:totem_guard",
+    "arcaneguilds:puppet_chain",
+    "arcaneguilds:soul_lantern"
   ],
   "grows": {
     "arcaneguilds:victory_formation": "arcaneguilds:line_formation",

@@ -1,0 +1,35 @@
+{
+  "title": "Crash: Splinter",
+  "school": "arcaneguilds:crash",
+  "slot": 4,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 7,
+  "cooldown_ticks": 28,
+  "damage": 10,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 3,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.7,
+    "pierce": true,
+    "break_guard": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:shatter_line",
+    "seal": "script_magic",
+    "tint": "#B465E8",
+    "ring_tint": "#EDD7FF"
+  },
+  "element": "arcane",
+  "damage_type": "magic",
+  "source": {
+    "character": "Gildarts Clive",
+    "canon": false
+  }
+}

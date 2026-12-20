@@ -1,0 +1,33 @@
+{
+  "title": "Celestial Guard",
+  "school": "arcaneguilds:celestial_spirit",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 0,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 120,
+    "self_effects": "slow_falling:120:0,jump_boost:120:1"
+  },
+  "fx": {
+    "preset": "arcaneguilds:dark_ecriture_wings",
+    "seal": "celestial_spirit"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "character": "Lucy Heartfilia",
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:celestial_key_leo"
+}

@@ -626,7 +626,7 @@ public final class Casting {
      * crack pulse; press 3 delegates to {@link #breakFree(ServerPlayer)}.
      */
     public static boolean breakFreePress(ServerPlayer p) {
-        if (!p.isAlive() || p.isSpectator() || !isPinned(p)) {
+        if (!p.isAlive() || p.isSpectator() || !isPinned(p) || IcedShell.sealed(p)) {
             breakFreeMashes.remove(p.getUUID());
             return false;
         }
@@ -1913,6 +1913,8 @@ public final class Casting {
     }
 
     private static boolean resolveHit(ServerPlayer p, MoveDef m, LivingEntity e, float damage, long castStamp, float spellMult) {
+        // Step 4.6: Iced Shell replaces the hit; the caster's life seals the target (IcedShell).
+        if (IcedShell.is(m)) return IcedShell.seal(p, m, e);
         if (SlayerPassives.spell(p, e, m)) return false;
         damage = Armour.spellDamage(p, m, SlayerPassives.damage(p, m, e, damage));
         long time = now(p);

@@ -1,0 +1,35 @@
+{
+  "title": "Roaring Thunder",
+  "school": "arcaneguilds:lightning_dragon_slayer",
+  "slot": 4,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 7,
+  "cooldown_ticks": 31,
+  "damage": 10,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 3,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.7,
+    "pierce": true,
+    "break_guard": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:shatter_line",
+    "seal": "lightning",
+    "tint": "#F8D846",
+    "ring_tint": "#EDD7FF"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "character": "Laxus Dreyar",
+    "canon": true
+  }
+}

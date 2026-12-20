@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:heavenly_gods_dance",
-    "arcaneguilds:god_slayer_heal"
+    "arcaneguilds:god_slayer_heal",
+    "arcaneguilds:sky_gods_black_gale",
+    "arcaneguilds:sky_gods_feather",
+    "arcaneguilds:sky_gods_tempest_wall",
+    "arcaneguilds:sky_gods_healing_wind",
+    "arcaneguilds:sky_gods_spiral",
+    "arcaneguilds:sky_gods_wind_lance",
+    "arcaneguilds:sky_gods_dark_breeze",
+    "arcaneguilds:sky_gods_storm_crown"
   ],
   "stat_weights": {
     "strength": 0.05,

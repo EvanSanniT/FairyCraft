@@ -1,0 +1,39 @@
+{
+  "title": "Smoke Round",
+  "school": "arcaneguilds:guns_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 7,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 4,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "pierce": true,
+    "width": 0.9,
+    "stop_offset": 1.0,
+    "duration_ticks": 10,
+    "self_effects": "speed:60:1"
+  },
+  "fx": {
+    "preset": "arcaneguilds:lightning_body",
+    "seal": "guns_magic"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Bisca Connell",
+    "canon": false
+  },
+  "requires_item": [
+    "arcaneguilds:alzack_focus",
+    "arcaneguilds:bisca_focus"
+  ]
+}

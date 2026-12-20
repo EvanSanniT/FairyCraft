@@ -10,7 +10,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:lightning_dragons_jaw",
-    "arcaneguilds:lightning_dragons_breakdown_fist"
+    "arcaneguilds:lightning_dragons_breakdown_fist",
+    "arcaneguilds:lightning_dragons_heavenward_halberd",
+    "arcaneguilds:roaring_thunder",
+    "arcaneguilds:lightning_dragons_iron_fist",
+    "arcaneguilds:lightning_dragons_iron_hammer",
+    "arcaneguilds:megaton_red_lightning",
+    "arcaneguilds:lightning_dragons_thunder_claw",
+    "arcaneguilds:lightning_dragons_storm_field",
+    "arcaneguilds:lightning_dragons_static_guard"
   ],
   "stat_weights": {
     "strength": 0.05,

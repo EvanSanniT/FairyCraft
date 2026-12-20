@@ -1,0 +1,36 @@
+{
+  "title": "Beast Arm: Horn Charge",
+  "school": "arcaneguilds:beast",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.2,
+    "launch_y": 0.2,
+    "duration_ticks": 12,
+    "self_effects": "slow_falling:60:0"
+  },
+  "fx": {
+    "preset": "arcaneguilds:falcon_heavenward",
+    "seal": "beast"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Elfman Strauss",
+    "canon": false
+  },
+  "form": "arcaneguilds:beast_arm"
+}

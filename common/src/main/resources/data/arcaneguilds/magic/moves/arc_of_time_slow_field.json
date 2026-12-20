@@ -1,0 +1,34 @@
+{
+  "title": "Arc of Time: Slow Field",
+  "school": "arcaneguilds:arc_of_time",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 9,
+  "cooldown_ticks": 31,
+  "damage": 15,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 4,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.78,
+    "pierce": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:white_dragon_roar",
+    "seal": "script_magic",
+    "tint": "#E8B253",
+    "ring_tint": "#E6EFFF"
+  },
+  "element": "time",
+  "damage_type": "magic",
+  "source": {
+    "character": "Ultear Milkovich",
+    "canon": false
+  }
+}

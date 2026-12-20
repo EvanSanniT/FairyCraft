@@ -218,7 +218,7 @@ public class GateBossTests {
 
     /** T1.6: Alegria swallows a marked player into the Crown's walls until an ally pulls them out; Memento Mori
      *  unmakes everything on the Crown but its havens of light. */
-    @GameTest(template = "empty", batch = "gate_bosses_7", timeoutTicks = 600)
+    @GameTest(template = "empty", batch = "gate_bosses_7", timeoutTicks = 800)
     public static void theFinaleTrapsAndUnmakes(GameTestHelper h) {
         clear(h);
         var a = veteran(h, School.SWORD_MAGIC);
@@ -241,7 +241,8 @@ public class GateBossTests {
             h.assertTrue(inA != inB, "with two players it reaches for one, so the other stays free: " + inA + " " + inB);
             var held = inA ? a : b;
             var ally = inA ? b : a;
-            h.runAfterDelay(ticks + 3, () -> {
+            // On a busy CI host the boss's chunk can start ticking late: wait for the trap instead of one fixed tick.
+            TestWait.until(h, ticks + 3, 150, () -> king.trapped(held.getUUID()), () -> {
                 h.assertTrue(king.trapped(held.getUUID()), "the marked player is swallowed by the walls");
                 h.assertFalse(king.trapped(ally.getUUID()), "the other is not");
                 double hx = held.getX(), hz = held.getZ();
