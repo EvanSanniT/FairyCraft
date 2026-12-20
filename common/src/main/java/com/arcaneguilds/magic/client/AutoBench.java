@@ -1977,7 +1977,7 @@ final class AutoBench {
         if (step >= base + MENU_SCHOOLS.length) return "menu-hud-new-best.png";
         if (step >= base) {
             var row = MENU_SCHOOLS[step - base];
-            if (row[0] == PlayerMenuScreen.Tab.ARMOUR || "armour-inventory".equals(row[2])) return row[2] + ".png";
+            if (row.length > 2 && (row[0] == PlayerMenuScreen.Tab.ARMOUR || "armour-inventory".equals(row[2]))) return row[2] + ".png";
             if (row.length > 2)
                 return (row[0] == null ? "loadout-hud-" : row[0] == PlayerMenuScreen.Tab.ARSENAL ? "arsenal-menu-" : "loadout-menu-") + row[2]
                         + (row[0] == null ? "" : "-scale" + (row[2].equals("b4") ? 4 : 2)) + ".png";
