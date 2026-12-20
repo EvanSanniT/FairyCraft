@@ -42,4 +42,14 @@ class PowerTest {
         assertTrue(text.contains("minecraft:warden"));
         assertTrue(text.contains("minecraft:elder_guardian"));
     }
+
+    @Test
+    void vanillaProtectionIsUndoneSoEnchantedVanillaArmourStaysUseless() {
+        assertEquals(10f, Power.undoVanillaProtection(10f, 0f), 1e-4f);
+        for (float prot : new float[]{4f, 12f, 20f, 32f}) {
+            float pre = Power.undoVanillaProtection(10f, prot);
+            float afterVanilla = pre * (1f - Math.min(20f, prot) / 25f);
+            assertEquals(10f, afterVanilla, 1e-3f, "Protection " + prot + " ends at the same damage");
+        }
+    }
 }

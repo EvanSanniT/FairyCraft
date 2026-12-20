@@ -26,7 +26,8 @@
     "EdolasSkyMixin",
     "EdolasFogMixin",
     "SpiritSkyMixin",
-    "SpiritFogMixin"
+    "SpiritFogMixin",
+    "ArmourLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
