@@ -203,6 +203,7 @@ public final class Armour {
         grantReward(player, reward.armour());
         String weapon = reward.arsenal().get(PlayerStore.INSTANCE.magic(player).schoolId());
         if (weapon != null) grantReward(player, weapon);
+        ItemFinds.grantRolled(player, 1);  // step 4.9: a boss also leaves a magic item satchel
     }
 
     public static Component title(String id) {

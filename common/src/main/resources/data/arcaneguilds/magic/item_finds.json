@@ -1,0 +1,32 @@
+{
+  "_comment": "Step 4.9: structure chests that may hold a Magic Item Satchel. Each group's odds live in loot_table/item_finds/<group>.json. Step 4.11 adds YUNG's and Dungeons and Taverns chest ids to these lists (no code needed).",
+  "chests": {
+    "common_chest": [
+      "minecraft:chests/simple_dungeon",
+      "minecraft:chests/abandoned_mineshaft",
+      "minecraft:chests/village/village_weaponsmith",
+      "minecraft:chests/village/village_temple",
+      "minecraft:chests/shipwreck_supply",
+      "minecraft:chests/ruined_portal",
+      "minecraft:chests/igloo_chest"
+    ],
+    "temple_chest": [
+      "minecraft:chests/desert_pyramid",
+      "minecraft:chests/jungle_temple",
+      "minecraft:chests/shipwreck_treasure",
+      "minecraft:chests/pillager_outpost",
+      "minecraft:chests/buried_treasure",
+      "minecraft:chests/underwater_ruin_big",
+      "minecraft:chests/trial_chambers/reward"
+    ],
+    "deep_chest": [
+      "minecraft:chests/stronghold_library",
+      "minecraft:chests/stronghold_corridor",
+      "minecraft:chests/woodland_mansion",
+      "minecraft:chests/bastion_treasure",
+      "minecraft:chests/end_city_treasure",
+      "minecraft:chests/ancient_city",
+      "minecraft:chests/nether_bridge"
+    ]
+  }
+}

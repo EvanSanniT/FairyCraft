@@ -402,6 +402,7 @@ public final class LostSources {
             if (!p.getInventory().add(stack)) p.drop(stack, false);
             p.displayClientMessage(Component.translatable("lost.arcaneguilds.memento", stack.getHoverName()), false);
         }
+        ItemFinds.lairGift(p);  // step 4.9: rare items wait in the teacher's lair
         TeacherSpawns.leave(p.server, s);
     }
 
