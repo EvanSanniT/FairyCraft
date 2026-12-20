@@ -91,6 +91,7 @@ public final class Quests {
             return EventResult.pass();
         });
         TickEvent.SERVER_POST.register(Quests::tick);
+        WorldEvents.init();                                            // step 4.11
     }
 
     // ------------------------------------------------------------------ the saved log
@@ -813,6 +814,7 @@ public final class Quests {
         String id = log.getString("track");
         var catalog = QuestCatalog.active();
         t.put("quest_marks", marks(catalog, log));
+        WorldEvents.writeHud(t);                                       // step 4.11: world event panel
         var q = catalog.quest(id);
         if (q == null || !log.getCompound("active").contains(id)) return;
         int[] prog = log.getCompound("active").getIntArray(id);

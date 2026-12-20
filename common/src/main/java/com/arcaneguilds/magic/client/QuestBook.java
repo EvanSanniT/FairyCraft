@@ -340,30 +340,48 @@ public final class QuestBook {
                 + q.getInt("tz") + " (" + dimName(dim) + ")").withStyle(st -> st.withColor(0xf0c060)));
     }
 
-    /** The tracked quest, top right (under the Edolas journey panel when that is up). */
+    /** The tracked quest, top right (under the Edolas journey panel when that is up), then a running world event. */
     static void hud(GuiGraphics g) {
         var mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen() || mc.screen != null) return;
-        var q = ClientPayloads.state.getCompound("quest");
-        if (q.isEmpty()) return;
         var font = mc.font;
-        String title = q.getString("title");
-        String task = q.getString("task") + (q.contains("need") ? " " + q.getInt("have") + "/" + q.getInt("need") : "");
-        var lines = new ArrayList<>(font.split(Component.literal(task), 150));
-        String way = direction(mc, q);
-        if (!way.isEmpty()) lines.add(Component.literal(way).withStyle(s -> s.withColor(0xf0c060)).getVisualOrderText());
+        int y = Math.max(6, JourneyHud.bottom + 4);
+        var q = ClientPayloads.state.getCompound("quest");
+        if (!q.isEmpty()) {
+            String task = q.getString("task") + (q.contains("need") ? " " + q.getInt("have") + "/" + q.getInt("need") : "");
+            var lines = new ArrayList<>(font.split(Component.literal(task), 150));
+            String way = direction(mc, q);
+            if (!way.isEmpty()) lines.add(Component.literal(way).withStyle(s -> s.withColor(0xf0c060)).getVisualOrderText());
+            y = panel(g, q.getString("title"), lines, y, 0xffc9922a, 0xfff0c060) + 4;
+        }
+        var ev = ClientPayloads.state.getCompound("world_event");     // step 4.11
+        if (!ev.isEmpty()) {
+            var lines = new ArrayList<net.minecraft.util.FormattedCharSequence>();
+            int left = ev.getInt("left");
+            lines.add(Component.literal("Wave " + ev.getInt("wave") + "/3, " + left / 60 + ":" + String.format("%02d", left % 60) + " left")
+                    .getVisualOrderText());
+            String way = direction(mc, ev);
+            if (!way.isEmpty()) lines.add(Component.literal(way).withStyle(s -> s.withColor(0xff9a7a)).getVisualOrderText());
+            panel(g, "World Event: " + ev.getString("title"), lines, y, 0xffd8452b, 0xffff9a7a);
+        }
+    }
+
+    /** One HUD panel at the top right; returns its bottom. */
+    static int panel(GuiGraphics g, String title, java.util.List<net.minecraft.util.FormattedCharSequence> lines, int y, int accent, int titleColour) {
+        var font = Minecraft.getInstance().font;
         int width = font.width(title);
         for (var l : lines) width = Math.max(width, font.width(l));
         width += 10;
         int height = 6 + 11 + lines.size() * 10;
-        int x = g.guiWidth() - width - 6, y = Math.max(6, JourneyHud.bottom + 4);
+        int x = g.guiWidth() - width - 6;
         g.fill(x, y, x + width, y + height, 0x90101018);
-        g.fill(x, y, x + 2, y + height, 0xffc9922a);
-        g.drawString(font, title, x + 6, y + 4, 0xfff0c060, true);
+        g.fill(x, y, x + 2, y + height, accent);
+        g.drawString(font, title, x + 6, y + 4, titleColour, true);
         int cy = y + 15;
         for (var l : lines) {
             g.drawString(font, l, x + 6, cy, 0xffe8e8e8, true);
             cy += 10;
         }
+        return y + height;
     }
 }

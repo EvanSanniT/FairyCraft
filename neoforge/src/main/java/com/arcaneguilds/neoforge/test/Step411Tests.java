@@ -2,6 +2,8 @@ package com.arcaneguilds.neoforge.test;
 
 import com.arcaneguilds.quest.QuestPlaces;
 import com.arcaneguilds.quest.Quests;
+import com.arcaneguilds.quest.WorldEvents;
+import com.arcaneguilds.core.platform.PlayerStore;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -39,6 +41,29 @@ public class Step411Tests {
         var q = t.getCompound("quest");
         h.assertTrue(q.contains("tx"), "The HUD gets a place to point at");
         h.assertTrue(q.getInt("tx") == at.getX() && q.getInt("tz") == at.getZ(), "It's where the Guild Master stands");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "world_events", timeoutTicks = 200)
+    public static void aWorldEventSpawnsFoesAndPaysItsHelpers(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        WorldEvents.stop(server, false);
+        var p = Step43Tests.mage(h);
+        if (p.level() != server.overworld()) {
+            h.succeed();                     // events run in the Overworld only
+            return;
+        }
+        h.assertTrue(WorldEvents.start(server, WorldEvents.Kind.DARK_GUILD_RAID, p), "The event starts near the mage");
+        var foes = WorldEvents.foes();
+        h.assertTrue(!foes.isEmpty(), "Its first wave is out");
+        var t = new CompoundTag();
+        Quests.writeHud(p, t);
+        h.assertTrue(t.getCompound("world_event").contains("tx"), "The HUD points at the event");
+        int before = PlayerStore.INSTANCE.magic(p).jewel();
+        foes.get(0).hurt(p.damageSources().playerAttack(p), 4f);
+        WorldEvents.stop(server, true);
+        h.assertTrue(WorldEvents.foes().isEmpty(), "Its foes leave when it ends");
+        h.assertTrue(PlayerStore.INSTANCE.magic(p).jewel() > before, "A helper is paid Jewel");
         h.succeed();
     }
 }
