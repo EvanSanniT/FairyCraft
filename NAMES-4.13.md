@@ -72,7 +72,7 @@ Original chunky 3D outfits built in `ArmourWorn`/`ArmourModels` style, cosmetic 
 | 9 | `outfit_royal_mechanist` | Workshop Mechanist Suit | (O) | Charcoal coveralls with copper goggles & lacrima toolbelt | Crafting first Earth Land vehicle |
 | 10 | `outfit_banquet_attire` | Grand Banquet Attire | (O) | Crisp ivory & burgundy tailored formal coat with gold sash | Party quest milestone |
 | 11 | `outfit_nightwatch_cloak` | Shadowed Watch Garb | (O) | Charcoal hooded trench coat with muted teal clasps | Completing 10 bounty hunts |
-| 12 | `outfit_saint_vestments` | Grand Mage Vestments | (O) | Flowing white & imperial gold vestments with woven capelet | Reaching S-Rank / Prestige III milestone |
+| 12 | `outfit_saint_vestments` | Grand Mage Vestments | (O) | Flowing white & imperial gold vestments with woven capelet | Reaching Prestige III |
 
 ---
 
@@ -87,7 +87,7 @@ Gentle palette overrides for Second Origin / power-up auras (zero stat/hitbox im
 | `aura_astral_cyan` | Astral Mist | (O) | Pale cyan (`#D8FFFF` / `#58C8F0`) | Spirit World star mark achievement |
 | `aura_crimson_ember` | Crimson Flame | (O) | Rose-red (`#FFCEB8` / `#D83A3A`) | Defeating 3 quest bosses |
 | `aura_royal_violet` | Royal Amethyst | (O) | Luminous violet (`#F4D4FF` / `#9A4CE0`) | Clearing Oración Seis / Phantom arc |
-| `aura_vermilion_jade` | Breeze Jade | (O) | Mint-emerald (`#E8FFE8` / `#52D088`) | Clearing 10 movement/mastery trials |
+| `aura_breeze_jade` | Breeze Jade | (O) | Mint-emerald (`#E8FFE8` / `#52D088`) | Clearing 10 movement/mastery trials |
 | `aura_starlight_ivory` | Ivory Halo | (O) | Pearl white-gold (`#FFFFFF` / `#E6DCC0`) | Prestige II milestone |
 | `aura_abyss_plum` | Tartaros Dusk | (O) | Dark plum-magenta (`#E8B0FF` / `#541B72`) | Clearing a Tartaros gate boss |
 
@@ -161,3 +161,5 @@ Applies cleanly to step 4.10 vehicles (`lacrima_cart`, `magic_four_wheel`, `rive
 
 Per the rules, **Requip armour keeps all existing canon names untouched (`(C)`)** — zero invented names:
 `arcaneguilds:armor_heavens_wheel` (Heaven's Wheel Armor), `arcaneguilds:armor_morning_star` (Morning Star Armor), `arcaneguilds:armor_black_wing` (Black Wing Armor), `arcaneguilds:armor_flame_empress` (Flame Empress Armor), `arcaneguilds:armor_sea_empress` (Sea Empress Armor), `arcaneguilds:armor_lightning_empress` (Lightning Empress Armor), `arcaneguilds:armor_adamantine` (Adamantine Armor), `arcaneguilds:armor_purgatory` (Purgatory Armor), `arcaneguilds:armor_ataraxia` (Ataraxia Armor), `arcaneguilds:armor_nakagami` (Nakagami Armor), `arcaneguilds:armor_armadura_fairy` (Armadura Fairy Armor), `arcaneguilds:armor_heart_kreuz` (Heart Kreuz Armor), `arcaneguilds:armor_piercing` (Piercing Armor), `arcaneguilds:armor_rabbit` (Rabbit Armor), `arcaneguilds:armor_giants` (Giant's Armor), `arcaneguilds:armor_wind_god` (Wind God's Armor), `arcaneguilds:armor_robe_of_yuen` (Robe of Yuen Armor), `arcaneguilds:armor_thousand_arms` (Thousand Arms Armor), `arcaneguilds:armor_seduction` (Seduction Armor).
+
+> APPROVED by Evan (Dec 20 2026, 18:54 UTC) with 2 fixes applied: aura_vermilion_jade -> aura_breeze_jade; Grand Mage Vestments unlock at Prestige III only.
