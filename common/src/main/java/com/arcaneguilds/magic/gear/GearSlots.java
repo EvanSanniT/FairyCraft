@@ -1,0 +1,174 @@
+package com.arcaneguilds.magic.gear;
+
+import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.magic.kit.ArmourCatalog.Slot;
+import com.mojang.datafixers.util.Pair;
+import java.util.Map;
+import java.util.WeakHashMap;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * The two extra armour columns in the player's inventory (Evan, Dec 20), next to the vanilla armour slots:
+ * <ul>
+ *   <li>slots 0-3: FairyCraft armour (head, chest, legs, feet). It protects you and is never drawn.</li>
+ *   <li>slots 4-7: cosmetics. Whatever sits here is what other players see on your body.</li>
+ * </ul>
+ * Vanilla armour still fits the vanilla slots but does nothing ({@code Power.vanillaArmourOff}). The columns are not
+ * part of the vanilla inventory, so they stay on death. Saved in the player's extra data.
+ */
+public final class GearSlots {
+    private GearSlots() {}
+
+    public static final int SIZE = 8, COSMETIC = 4;
+    static final String KEY = "arcaneguilds.gear";
+    /** Menu position of the FairyCraft armour column; the cosmetic column sits one slot to its right. */
+    public static final int COLUMN_X = 182, COLUMN_Y = 8;
+
+    private static final Map<Player, Gear> GEAR = new WeakHashMap<>();
+
+    /** Set by the client: true while the creative inventory is open, where these slots would land on the hotbar. */
+    public static volatile BooleanSupplier hideSlots = () -> false;
+
+    /** Called after a server change, e.g. to broadcast the cosmetics. */
+    public static volatile Consumer<ServerPlayer> onChange = p -> {};
+
+    public static synchronized Gear of(Player player) {
+        return GEAR.computeIfAbsent(player, Gear::new);
+    }
+
+    /** The player's columns, read from their saved data on first use on the server. */
+    public static Gear ready(Player player) {
+        var gear = of(player);
+        if (!gear.loaded && player instanceof ServerPlayer sp) gear.load(sp);
+        return gear;
+    }
+
+    public static ItemStack armour(Player player, Slot slot) {
+        return ready(player).getItem(slot.ordinal());
+    }
+
+    public static ItemStack cosmetic(Player player, Slot slot) {
+        return ready(player).getItem(COSMETIC + slot.ordinal());
+    }
+
+    /** The FairyCraft slot for a vanilla equipment slot, or null (hands, body). */
+    public static Slot slotFor(EquipmentSlot slot) {
+        return switch (slot) {
+            case HEAD -> Slot.HEAD;
+            case CHEST -> Slot.CHEST;
+            case LEGS -> Slot.LEGS;
+            case FEET -> Slot.FEET;
+            default -> null;
+        };
+    }
+
+    /** Whether {@code stack} may go in gear slot {@code index}. */
+    public static boolean fits(int index, ItemStack stack) {
+        if (stack.isEmpty()) return true;
+        Slot slot = Slot.values()[index % COSMETIC];
+        if (index < COSMETIC) return FairyArmourItem.slotOf(stack) == slot && !FairyArmourItem.setOf(stack).isEmpty();
+        // Cosmetics: any wearable piece for that body slot. Vanilla armour is useless as armour but fine as a look.
+        return stack.getItem() instanceof ArmorItem armor && slotFor(armor.getEquipmentSlot()) == slot;
+    }
+
+    /** Loads the saved columns once the player's data is read (login, respawn). */
+    public static void load(ServerPlayer player) {
+        of(player).load(player);
+    }
+
+    /** Adds the 8 slots to a player's inventory menu (called from the InventoryMenu mixin). */
+    public static void addSlots(Player owner, Consumer<net.minecraft.world.inventory.Slot> add) {
+        var gear = of(owner);
+        for (int i = 0; i < SIZE; i++) {
+            int x = COLUMN_X + (i / COSMETIC) * 18, y = COLUMN_Y + (i % COSMETIC) * 18;
+            add.accept(new GearSlot(gear, i, x, y));
+        }
+    }
+
+    private static final ResourceLocation[] EMPTY = {InventoryMenu.EMPTY_ARMOR_SLOT_HELMET,
+            InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS,
+            InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS};
+
+    public static final class GearSlot extends net.minecraft.world.inventory.Slot {
+        GearSlot(Gear gear, int index, int x, int y) {
+            super(gear, index, x, y);
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return fits(getContainerSlot(), stack);
+        }
+
+        @Override
+        public int getMaxStackSize() {
+            return 1;
+        }
+
+        @Override
+        public boolean isActive() {
+            return !hideSlots.getAsBoolean();
+        }
+
+        @Override
+        public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
+            return Pair.of(InventoryMenu.BLOCK_ATLAS, EMPTY[getContainerSlot() % COSMETIC]);
+        }
+
+        public boolean cosmetic() {
+            return getContainerSlot() >= COSMETIC;
+        }
+    }
+
+    public static final class Gear extends SimpleContainer {
+        private final Player owner;
+        private boolean loaded, loading;
+
+        Gear(Player owner) {
+            super(SIZE);
+            this.owner = owner;
+        }
+
+        void load(ServerPlayer player) {
+            var tag = PlayerStore.INSTANCE.extra(player).getCompound(KEY);
+            var items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
+            ContainerHelper.loadAllItems(tag, items, player.registryAccess());
+            loading = true;
+            for (int i = 0; i < SIZE; i++) setItem(i, items.get(i));
+            loading = false;
+            loaded = true;
+        }
+
+        public boolean loaded() {
+            return loaded;
+        }
+
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            if (loading || !loaded || !(owner instanceof ServerPlayer player)) return;
+            var items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
+            for (int i = 0; i < SIZE; i++) items.set(i, getItem(i));
+            var tag = new CompoundTag();
+            ContainerHelper.saveAllItems(tag, items, true, player.registryAccess());
+            PlayerStore.INSTANCE.extra(player).put(KEY, tag);
+            onChange.accept(player);
+        }
+
+        @Override
+        public boolean stillValid(Player player) {
+            return player == owner;
+        }
+    }
+}
