@@ -1,6 +1,6 @@
 # Step 4.12 Wave B spell names
 
-**For Evan’s approval.** Eight moves per school across all 38 schools. The 304 proposed titles include 21 canon spells and 283 originals.
+**APPROVED by Evan (Dec 20 2026, 18:06 UTC)** with one swap: Heavenly Body: Collapsing Star -> canon Heavenly Body: Sema. Eight moves per school across all 38 schools. The 304 proposed titles include 22 canon spells and 282 originals.
 
 Canon names appear first in each school. The live wiki was unavailable during this review, so these names use the repository’s checked entries. “Original” marks a new name proposed for FairyCraft. [Fairy Tail reference](docs/magic/research/fairy-tail-reference.md#2-characters-by-guild)
 
@@ -175,6 +175,7 @@ The proposed spread is one move at C, two each at B, A, and S, and the strongest
 
 ## Heavenly Body Magic (`heavenly_body`)
 
+- Heavenly Body: Sema (Canon; "True Heavenly Body Magic: Sema", the strongest new move)
 - Heavenly Body: Star Needle (Original)
 - Heavenly Body: Umbra (Original)
 - Heavenly Body: Perihelion (Original)
@@ -182,7 +183,6 @@ The proposed spread is one move at C, two each at B, A, and S, and the strongest
 - Heavenly Body: Celestial Meridian (Original)
 - Heavenly Body: Red Giant (Original)
 - Heavenly Body: Zodiac Arc (Original)
-- Heavenly Body: Collapsing Star (Original)
 
 ## High Speed (`high_speed`)
 
