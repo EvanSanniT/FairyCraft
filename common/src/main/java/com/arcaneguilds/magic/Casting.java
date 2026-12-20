@@ -1062,7 +1062,7 @@ public final class Casting {
     }
 
     private static void castDodge(ServerPlayer p, MagicData d, String action, String payload) {
-        if (!d.hasChosen() || stunned(p) || PowerUps.transforming(p)) return;
+        if (!d.hasChosen() || stunned(p) || PowerUps.transforming(p) || SecondOrigin.releasing(p)) return;
         if (!ServerSettings.schoolEnabled(d.school)) {
             hint(p, "This magic is turned off on this server.");
             return;
@@ -1124,6 +1124,9 @@ public final class Casting {
         // blocked in the air.
         // Evan's pick 1 (Dec 13): a power-up's first second is its eruption; spells wait for it.
         if (PowerUps.transforming(p)) return;
+        // Step 4.8: the Second Origin release is an eruption too.
+        if (SecondOrigin.releasing(p)) return;
+        SecondOrigin.combat(p);
         // Evan (Dec 11): casting a spell takes you out of your movement form. Giant stays up: it is Titan's
         // fighting size, and its spells hit harder while it lasts (Evan, Dec 11, PR 87).
         var travel = TravelModes.activeMode(p);
@@ -1505,6 +1508,7 @@ public final class Casting {
                 st.originRegen = m.behavior().flt("mana_regen_bonus", .5f);
                 st.originDiscount = m.behavior().integer("mana_discount", 1);
                 Casting.fx(ally, m, "aura", ally.position(), ally.position().add(ally.getLookAngle()), ticks, 1);
+                SecondOrigin.boosted(ally, ticks);  // step 4.8: the ally shows the Second Origin aura
             }
         }
 
@@ -2523,6 +2527,7 @@ public final class Casting {
         TravelModes.tick(p);
         Exceeds.tick(p);
         ManaCharge.tick(p);
+        SpiritCompanions.tick(p);  // step 4.8b
         var rush = rushes.get(p.getUUID());
         if (rush != null && rushStep(p, rush)) rushes.remove(p.getUUID());
         var f = forms.get(p);
@@ -2746,6 +2751,9 @@ public final class Casting {
 
     public static float punch(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source, float amount) {
         if (melee(source) && source.getDirectEntity() instanceof LivingEntity attacker && stunned(attacker)) return 0;
+        // Step 4.8: a hit taken or dealt counts as combat for the Second Origin aura.
+        if (entity instanceof ServerPlayer hurt) SecondOrigin.combat(hurt);
+        if (source.getEntity() instanceof ServerPlayer striker) SecondOrigin.combat(striker);
         var weaponContact = WEAPON_CONTACT.get();
         boolean weapon = weaponContact != null && weaponContact.target() == entity && weaponContact.source() == source;
         boolean formOverride = weapon;
@@ -3215,6 +3223,11 @@ public final class Casting {
     static List<LivingEntity> raidArea(ServerPlayer mage, MoveDef move, Vec3 at, double radius,
                                       java.util.function.Predicate<LivingEntity> allowed) {
         return areaTargets(mage, move, at, radius, List.of(), allowed);
+    }
+
+    /** Step 4.8b: a Celestial companion's move, drawn with the move's own look from wherever the spirit stands. */
+    static void companionFx(ServerPlayer mage, MoveDef move, Vec3 from, Vec3 to, int ticks, double size) {
+        fx(mage, move, "strike", from, to, ticks, size);
     }
 
     static boolean raidHit(ServerPlayer mage, MoveDef move, LivingEntity target, float damage) {

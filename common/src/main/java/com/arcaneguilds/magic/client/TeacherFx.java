@@ -114,7 +114,18 @@ public final class TeacherFx {
         var level = mc.level;
         if (level == null) return;
         double now = level.getGameTime() + partial;
+        CompanionFx.gates(canvas, camera, level.getGameTime(), partial);
+        for (var b : LookScenes.BENCH_COMPANIONS)                                                // step 4.8 bench
+            CompanionFx.benchDraw(canvas, b.key(), b.feet().subtract(camera), 180, now);
         for (var e : level.entitiesForRendering()) {
+            if (e instanceof com.arcaneguilds.magic.SpiritCompanion sc && !sc.isInvisible()) {     // step 4.8b
+                Vec3 at = sc.getPosition(partial);
+                if (!FxBudget.inRange(at.distanceTo(camera))) continue;
+                canvas.light(FxCanvas.magicLight(net.minecraft.client.renderer.LevelRenderer.getLightColor(level,
+                        net.minecraft.core.BlockPos.containing(at.add(0, 1, 0)))));
+                CompanionFx.draw(canvas, sc, at.subtract(camera), Mth.rotLerp(partial, sc.yHeadRotO, sc.yHeadRot), now);
+                continue;
+            }
             if (e instanceof com.arcaneguilds.world.spirit.ZodiacHost h && !h.isInvisible()) {
                 Vec3 at = h.getPosition(partial);
                 if (!FxBudget.inRange(at.distanceTo(camera))) continue;

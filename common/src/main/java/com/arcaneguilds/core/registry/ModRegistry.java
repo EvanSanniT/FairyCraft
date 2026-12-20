@@ -200,6 +200,13 @@ public final class ModRegistry {
                             net.minecraft.world.entity.MobCategory.MISC)
                     .sized(0.7f, 2.4f).noSave().fireImmune().clientTrackingRange(10).build("zodiac_host"));
 
+    /** Step 4.8b: a Celestial mage's spirit companion. Never saved: SpiritCompanions calls it out again. */
+    public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.magic.SpiritCompanion>>
+            SPIRIT_COMPANION = ENTITIES.register("spirit_companion", () -> net.minecraft.world.entity.EntityType.Builder
+                    .<com.arcaneguilds.magic.SpiritCompanion>of(com.arcaneguilds.magic.SpiritCompanion::new,
+                            net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(0.8f, 1.9f).noSave().noSummon().fireImmune().clientTrackingRange(10).build("spirit_companion"));
+
     /** Step T1.4: the gate bosses of Tartaros. Never saved: GateBosses raises one when someone enters its arena. */
     public static final Supplier<net.minecraft.world.entity.EntityType<com.arcaneguilds.world.tartaros.GateDemon>>
             GATE_DEMON = ENTITIES.register("gate_demon", () -> net.minecraft.world.entity.EntityType.Builder

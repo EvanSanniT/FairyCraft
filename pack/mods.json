@@ -117,6 +117,11 @@
       "name": "Jewel Economy",
       "fileName": "jeweleconomy-1.21.1-1.3.0.jar",
       "why": "Fiore Hub's server currency mod (Dec 18, from the Fiore Hub v15 draft release): purses, bank, villager shops, regrowing fields and daily chests. Needed on the server and every client. NeoForge only."
+    },
+    {
+      "name": "Fiore Living",
+      "fileName": "fioreliving-1.21.1-1.0.0.jar",
+      "why": "Adds guild furniture, customizable flags, clocks, meals and drinks. Placeable blocks and items require the same mod on the server and every client. NeoForge only."
     }
   ]
 }

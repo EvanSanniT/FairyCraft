@@ -72,6 +72,16 @@ public final class ClientPayloads {
             QuestBook.receive(t);
             return;
         }
+        if (phase.equals("spirit_companion")) {                    // step 4.8b
+            var mc = Minecraft.getInstance();
+            CompanionFx.receive(t, mc.level == null ? 0 : mc.level.getGameTime());
+            return;
+        }
+        if (phase.equals("second_origin")) {
+            var mc = Minecraft.getInstance();
+            SecondOriginFx.receive(t, mc.level == null ? 0 : mc.level.getGameTime());
+            return;
+        }
         if (phase.equals("mana_charge")) {
             var mc = Minecraft.getInstance();
             ManaChargeFx.receive(t.getInt("owner"), t.getBoolean("on"), mc.level == null ? 0 : mc.level.getGameTime());

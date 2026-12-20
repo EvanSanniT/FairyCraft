@@ -360,6 +360,7 @@ public final class LedgerEffects {
             MagicFx.travel(t.move, t.owner, t.stamp, t.a.add(dir.scale(u)), dir);
         }
         PrestigeMotes.tick(mc, now);
+        SecondOriginFx.tick(mc, now);  // step 4.8
         ManaChargeFx.tick(mc, now);
         MagicFx.tick(mc);
         CastFx.tick();
@@ -736,6 +737,8 @@ public final class LedgerEffects {
                 && !LookBench.active() && MagicFx.PARTICLES.live() == 0 && ImpactFx.idle() && CastFx.idle()
                 && TravelFx.idle() && WeaponFx.idle() && UnisonFx.idle() && BossFx.idle() && JourneyHud.idle()
                 && !com.arcaneguilds.world.spirit.ZodiacHost.anyOnClient()
+                && !com.arcaneguilds.magic.SpiritCompanion.anyOnClient()
+                && CompanionFx.idle()
                 && !com.arcaneguilds.world.tartaros.GateDemon.anyOnClient()) return;
         var mc = Minecraft.getInstance();
         var level = mc.level;

@@ -442,6 +442,11 @@ jobs:
             echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
           done
           # Evan (Dec 20): every FairyCraft armour set worn in 3D, eight per page.
+          for f in second-origin/powerups-day-release.png second-origin/powerups-night-release.png second-origin/powerups-night-impact.png; do
+            [ -f "$f" ] || continue; n=origin-$(basename $f .png)
+            convert "$f" -quality 88 /tmp/$n.jpg
+            echo "=====FCIMG $n====="; base64 -w0 /tmp/$n.jpg; echo; echo "=====END $n====="
+          done
           for f in armour-sets-*/powerups-day-release.png; do
             [ -f "$f" ] || continue; n=$(dirname $f)
             convert "$f" -quality 88 /tmp/$n.jpg

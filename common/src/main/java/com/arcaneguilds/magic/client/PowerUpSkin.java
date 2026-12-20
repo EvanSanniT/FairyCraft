@@ -26,7 +26,8 @@ final class PowerUpSkin {
     private PowerUpSkin() {}
 
     private static final ResourceLocation SWIRL = tex("swirl"), SCALES = tex("dragon_scales"),
-            DEVIL = tex("devil_marks"), LIGHT = tex("light_veins"), SHADOW = tex("shadow_veins"), GOD = tex("god_marks");
+            DEVIL = tex("devil_marks"), LIGHT = tex("light_veins"), SHADOW = tex("shadow_veins"), GOD = tex("god_marks"),
+            SEALS = tex("second_origin_seals");
 
     /**
      * Marks sit just over the skin's outer jacket layer (0.25); the aura hugs the body just outside it. A second,
@@ -126,6 +127,18 @@ final class PowerUpSkin {
         var model = posed(parent, player, 1);
         model.renderToBuffer(stack, buffers.getBuffer(RenderType.energySwirl(SWIRL, time * .006f % 1, -time * .03f % 1)),
                 LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, argb(1, scale(auraColour, strength)));
+    }
+
+    /**
+     * Step 4.8: glowing seal marks in the school's colour over the body, during the Second Origin release and a
+     * prestiged mage's power-ups. {@code strength} 0..1 fades them in and out.
+     */
+    static void renderSeals(PoseStack stack, MultiBufferSource buffers, AbstractClientPlayer player,
+                            PlayerModel<AbstractClientPlayer> parent, int colour, float strength) {
+        if (strength <= 0) return;
+        var model = posed(parent, player, 0);
+        model.renderToBuffer(stack, buffers.getBuffer(RenderType.eyes(SEALS)), LightTexture.FULL_BRIGHT,
+                OverlayTexture.NO_OVERLAY, argb(1, scale(Materials.lighten(colour, .25f), Math.min(1, strength))));
     }
 
     /** Additive layers fade by darkening the colour. */

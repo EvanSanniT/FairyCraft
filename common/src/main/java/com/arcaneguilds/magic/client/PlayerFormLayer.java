@@ -68,6 +68,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         captureExceed(stack, model, player);
         Attachment attachment = LedgerEffects.attachment(player.getId());
         Attachment power = LedgerEffects.powerUpAttachment(player.getId());
+        seals(stack, buffers, player, model, power != null, partial);
         if (attachment == null && power == null) return;
         long t0 = System.nanoTime();
         if (attachment != null) capture(stack, model, player, attachment);
@@ -81,6 +82,31 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                     player.tickCount + partial, erupt);
         }
         LedgerEffects.layerNanos += System.nanoTime() - t0;
+    }
+
+    /**
+     * Step 4.8: Second Origin seal marks in the school's colour, through the release (spreading in over its first
+     * half second) and over a prestiged mage's held power-up.
+     */
+    private static void seals(PoseStack stack, MultiBufferSource buffers, AbstractClientPlayer player,
+                              net.minecraft.client.model.PlayerModel<AbstractClientPlayer> model, boolean powered,
+                              float partial) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level == null) return;
+        double now = level.getGameTime() + partial;
+        double age = SecondOriginFx.releaseAge(player.getId(), now);
+        float strength;
+        String school;
+        if (age >= 0) {
+            strength = (float) Math.min(1, age / 10.0) * (float) Math.min(1, (30 - age) / 8.0 + .2);
+            school = SecondOriginFx.school(player.getId());
+        } else {
+            var rank = ClientPayloads.ranks().get(player.getId());
+            if (!powered || rank == null || rank.prestige() < 1) return;
+            strength = .55f + .1f * (float) Math.sin((player.tickCount + partial) * .15);
+            school = rank.school();
+        }
+        PowerUpSkin.renderSeals(stack, buffers, player, model, MagicFx.school(school).primary, strength);
     }
 
     private static void captureExceed(PoseStack stack, PlayerModel<?> model, AbstractClientPlayer player) {

@@ -738,6 +738,11 @@ public final class MagicData {
         return mana > 0;
     }
 
+    /** Step 4.8b: a steady cost (a spirit's open gate) that doesn't pause recovery, unlike {@link #drain}. */
+    public void bleed(float amount) {
+        mana = Math.max(0, mana - amount);
+    }
+
     public void regen(float amount) {
         mana = Math.min(maxMana(), mana + amount);
     }
