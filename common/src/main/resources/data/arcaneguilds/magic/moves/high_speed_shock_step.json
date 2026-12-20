@@ -1,0 +1,35 @@
+{
+  "title": "High Speed: Shock Step",
+  "school": "arcaneguilds:high_speed",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 4
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 14,
+  "range": 10,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.9,
+    "knockback": 0.6,
+    "vertical_push": 0.2,
+    "duration_ticks": 12
+  },
+  "fx": {
+    "preset": "arcaneguilds:giant_fist",
+    "seal": "high_speed"
+  },
+  "element": "speed",
+  "damage_type": "physical",
+  "source": {
+    "character": "Jet",
+    "canon": false
+  }
+}

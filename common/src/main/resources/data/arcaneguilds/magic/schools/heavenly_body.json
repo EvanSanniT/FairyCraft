@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:meteor",
-    "arcaneguilds:pleiades"
+    "arcaneguilds:pleiades",
+    "arcaneguilds:heavenly_body_comet_rain",
+    "arcaneguilds:heavenly_body_orbit",
+    "arcaneguilds:heavenly_body_nebula_veil",
+    "arcaneguilds:heavenly_body_star_lance",
+    "arcaneguilds:heavenly_body_singularity",
+    "arcaneguilds:heavenly_body_corona",
+    "arcaneguilds:heavenly_body_shooting_star",
+    "arcaneguilds:heavenly_body_eclipse"
   ],
   "grows": {
     "arcaneguilds:meteor": "arcaneguilds:altairis",

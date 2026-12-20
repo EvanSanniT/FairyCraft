@@ -293,6 +293,18 @@ public final class LoadoutRules {
         return changed;
     }
 
+    /** Step 4.5 spell wheel: the slot list after putting {@code pick} into {@code slot}; a move carried elsewhere trades places. */
+    public static List<String> place(List<String> active, int slot, String pick) {
+        var next = new ArrayList<>(active);
+        while (next.size() <= slot) next.add("");
+        int was = next.indexOf(pick);
+        String old = next.get(slot);
+        next.set(slot, pick);
+        if (was >= 0 && was != slot) next.set(was, old);
+        next.removeIf(String::isEmpty);
+        return next;
+    }
+
     /** Op support ({@code /fc move grant}); step 2.7's learning calls this too. */
     public static boolean learn(KitCatalog catalog, MagicData d, String moveId) {
         if (d.school == null || !ofSchool(catalog, d.school, moveId)) return false;
@@ -312,7 +324,8 @@ public final class LoadoutRules {
             return "Written in " + magic + ". Only its mages can read it.";
         if (known(catalog, d).contains(m)) return "You already know this move.";
         if (!ofSchool(catalog, d.school, m.id())) return "This scroll teaches nothing you can learn.";
-        return null;
+        // Step 4.5: the rank (or prestige) says when a pool move's scroll can be read.
+        return PoolLadder.tooEarly(catalog.schools().get(d.school.id), m.id(), d.level(), d.prestige());
     }
 
     /** Op support ({@code /fc move revoke}): forgets a learned move and takes it out of the loadout. */

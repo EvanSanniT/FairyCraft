@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:paralyze_bullet",
-    "arcaneguilds:spark_shot"
+    "arcaneguilds:spark_shot",
+    "arcaneguilds:piercing_shot",
+    "arcaneguilds:explosion_shot",
+    "arcaneguilds:wind_shot",
+    "arcaneguilds:freeze_round",
+    "arcaneguilds:ricochet",
+    "arcaneguilds:smoke_round",
+    "arcaneguilds:rapid_fire",
+    "arcaneguilds:sniper_shot"
   ],
   "grows": {
     "arcaneguilds:paralyze_bullet": "arcaneguilds:homing_shot",

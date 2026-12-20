@@ -1,0 +1,36 @@
+{
+  "title": "Fire God's Pyre Guard",
+  "school": "arcaneguilds:fire_god_slayer",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 26,
+  "damage": 13,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.4,
+    "knockback": 0.3,
+    "break_guard": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:crash_fist",
+    "seal": "fire",
+    "tint": "#211016",
+    "ring_tint": "#EDD7FF"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "Zancrow",
+    "canon": false
+  }
+}

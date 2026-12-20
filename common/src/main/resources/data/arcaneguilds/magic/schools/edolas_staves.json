@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:skyscraper",
-    "arcaneguilds:mist_veil"
+    "arcaneguilds:mist_veil",
+    "arcaneguilds:sleep_magic",
+    "arcaneguilds:illusion_magic",
+    "arcaneguilds:three_layered_magic_circle_mist_lance",
+    "arcaneguilds:staff_sweep",
+    "arcaneguilds:purple_fog",
+    "arcaneguilds:seven_layered_seal",
+    "arcaneguilds:staff_volley",
+    "arcaneguilds:sky_pillar"
   ],
   "grows": {
     "arcaneguilds:skyscraper": "arcaneguilds:ground_shattering_wave",

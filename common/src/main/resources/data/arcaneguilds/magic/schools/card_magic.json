@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:wind_edge",
-    "arcaneguilds:the_prayers_fountain"
+    "arcaneguilds:the_prayers_fountain",
+    "arcaneguilds:summoned_lightning",
+    "arcaneguilds:suns_strength",
+    "arcaneguilds:icicle",
+    "arcaneguilds:sleep_card",
+    "arcaneguilds:random_throwing",
+    "arcaneguilds:card_magic_bind",
+    "arcaneguilds:card_magic_mirror_card",
+    "arcaneguilds:card_magic_shield_card"
   ],
   "grows": {
     "arcaneguilds:wind_edge": "arcaneguilds:explosion_cards",
@@ -27,7 +35,9 @@
   "arsenal": [
     {
       "id": "arcaneguilds:card_the_lovers",
-      "weapon": {"kind": "card"},
+      "weapon": {
+        "kind": "card"
+      },
       "title": "The Lovers Card",
       "rarity": "rare",
       "source": "Cana's binding card",
@@ -35,7 +45,9 @@
     },
     {
       "id": "arcaneguilds:card_lightning",
-      "weapon": {"kind": "card"},
+      "weapon": {
+        "kind": "card"
+      },
       "title": "Lightning Card",
       "rarity": "uncommon",
       "source": "Cana's thunder card",
@@ -44,7 +56,9 @@
     },
     {
       "id": "arcaneguilds:card_wind",
-      "weapon": {"kind": "card"},
+      "weapon": {
+        "kind": "card"
+      },
       "title": "Wind Card",
       "rarity": "rare",
       "source": "Cana's wind card",
@@ -52,7 +66,9 @@
     },
     {
       "id": "arcaneguilds:card_ice",
-      "weapon": {"kind": "card"},
+      "weapon": {
+        "kind": "card"
+      },
       "title": "Ice Card",
       "rarity": "rare",
       "source": "Cana's ice card",
@@ -60,7 +76,9 @@
     },
     {
       "id": "arcaneguilds:card_the_sun",
-      "weapon": {"kind": "card"},
+      "weapon": {
+        "kind": "card"
+      },
       "title": "The Sun Card",
       "rarity": "rare",
       "source": "Cana's sun card",
@@ -68,7 +86,9 @@
     },
     {
       "id": "arcaneguilds:card_the_tower",
-      "weapon": {"kind": "card"},
+      "weapon": {
+        "kind": "card"
+      },
       "title": "The Tower Card",
       "rarity": "rare",
       "source": "Cana's tower card",
@@ -76,7 +96,9 @@
     },
     {
       "id": "arcaneguilds:card_fortune",
-      "weapon": {"kind": "card"},
+      "weapon": {
+        "kind": "card"
+      },
       "title": "Fortune Card",
       "rarity": "epic",
       "source": "Cana's wheel of fortune",
@@ -84,7 +106,9 @@
     },
     {
       "id": "arcaneguilds:card_fountain",
-      "weapon": {"kind": "card"},
+      "weapon": {
+        "kind": "card"
+      },
       "title": "Fountain Card",
       "rarity": "epic",
       "source": "Cana's fountain card",
@@ -92,7 +116,9 @@
     },
     {
       "id": "arcaneguilds:card_the_star",
-      "weapon": {"kind": "card"},
+      "weapon": {
+        "kind": "card"
+      },
       "title": "The Star Card",
       "rarity": "epic",
       "source": "Cana's star card",
@@ -100,7 +126,9 @@
     },
     {
       "id": "arcaneguilds:card_the_moon",
-      "weapon": {"kind": "card"},
+      "weapon": {
+        "kind": "card"
+      },
       "title": "The Moon Card",
       "rarity": "epic",
       "source": "Cana's moon card",
@@ -108,7 +136,9 @@
     },
     {
       "id": "arcaneguilds:card_the_world",
-      "weapon": {"kind": "card"},
+      "weapon": {
+        "kind": "card"
+      },
       "title": "The World Card",
       "rarity": "legendary",
       "source": "Cana's highest card",
@@ -116,7 +146,9 @@
     },
     {
       "id": "arcaneguilds:card_ember",
-      "weapon": {"kind": "card"},
+      "weapon": {
+        "kind": "card"
+      },
       "title": "Ember Card",
       "rarity": "common",
       "source": "A basic fire card that flicks hot sparks",
@@ -125,7 +157,9 @@
     },
     {
       "id": "arcaneguilds:card_spark",
-      "weapon": {"kind": "card"},
+      "weapon": {
+        "kind": "card"
+      },
       "title": "Spark Card",
       "rarity": "common",
       "source": "A crackling card holding a small static charge",
@@ -134,7 +168,9 @@
     },
     {
       "id": "arcaneguilds:card_breeze",
-      "weapon": {"kind": "card"},
+      "weapon": {
+        "kind": "card"
+      },
       "title": "Breeze Card",
       "rarity": "common",
       "source": "A light wind card that cuts with sharp air",
@@ -143,7 +179,9 @@
     },
     {
       "id": "arcaneguilds:card_brook",
-      "weapon": {"kind": "card"},
+      "weapon": {
+        "kind": "card"
+      },
       "title": "Brook Card",
       "rarity": "common",
       "source": "A cool water card that splashes foes back",
@@ -152,7 +190,9 @@
     },
     {
       "id": "arcaneguilds:card_mist",
-      "weapon": {"kind": "card"},
+      "weapon": {
+        "kind": "card"
+      },
       "title": "Mist Card",
       "rarity": "common",
       "source": "A damp card that veils the caster in fog",
@@ -161,7 +201,9 @@
     },
     {
       "id": "arcaneguilds:card_cinder",
-      "weapon": {"kind": "card"},
+      "weapon": {
+        "kind": "card"
+      },
       "title": "Cinder Card",
       "rarity": "uncommon",
       "source": "An explosive ash card that flares on impact",
@@ -170,7 +212,9 @@
     },
     {
       "id": "arcaneguilds:card_squall",
-      "weapon": {"kind": "card"},
+      "weapon": {
+        "kind": "card"
+      },
       "title": "Squall Card",
       "rarity": "uncommon",
       "source": "A gusty storm card that whips wind",
@@ -179,7 +223,9 @@
     },
     {
       "id": "arcaneguilds:card_rain",
-      "weapon": {"kind": "card"},
+      "weapon": {
+        "kind": "card"
+      },
       "title": "Rain Card",
       "rarity": "uncommon",
       "source": "A downpour card that scatters water darts",
@@ -188,7 +234,9 @@
     },
     {
       "id": "arcaneguilds:card_flare",
-      "weapon": {"kind": "card"},
+      "weapon": {
+        "kind": "card"
+      },
       "title": "Flare Card",
       "rarity": "uncommon",
       "source": "A bright flame card firing fanned fire darts",

@@ -70,8 +70,8 @@ class StarterBalanceSheetTest {
             School school = School.find(move.school());
             return school != null && school.lostMagic;
         });
-        assertEquals(124 + 77 + 36 + 180 + 256 + 46 + 10, defs.size(),
-                "118 existing non-Lost moves, 6 Weapon Arts, 77 step 3.9a, 36 step 3.9b, 180 step 3.9c, 256 step 3.10, and 46 movement + 10 full-form step 3.12b moves");
+        assertEquals(124 + 77 + 36 + 180 + 256 + 46 + 10 + 23 * 8, defs.size(),
+                "118 existing non-Lost moves, 6 Weapon Arts, 77 step 3.9a, 36 step 3.9b, 180 step 3.9c, 256 step 3.10, 46 movement + 10 full-form step 3.12b moves, and 8 wave A moves per school (step 4.6)");
         // Step 2.7: this sheet covers starters only; pool moves have their own wave targets.
         java.util.Set<String> starterIds = new java.util.HashSet<>();
         try (var files = Files.list(root.resolve("schools"))) {

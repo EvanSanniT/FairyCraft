@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:lucy_kick",
-    "arcaneguilds:open_gate_taurus"
+    "arcaneguilds:open_gate_taurus",
+    "arcaneguilds:urano_metria",
+    "arcaneguilds:fleuve_detoiles",
+    "arcaneguilds:celestial_guard",
+    "arcaneguilds:star_shot",
+    "arcaneguilds:wool_shield",
+    "arcaneguilds:lucy_punch",
+    "arcaneguilds:double_lucy_kick",
+    "arcaneguilds:earth_wave"
   ],
   "grows": {
     "arcaneguilds:lucy_kick": "arcaneguilds:open_gate_leo",

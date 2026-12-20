@@ -10,7 +10,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:white_dragons_roar",
-    "arcaneguilds:holy_nova"
+    "arcaneguilds:holy_nova",
+    "arcaneguilds:white_dragons_holy_breath",
+    "arcaneguilds:white_dragons_iron_fist",
+    "arcaneguilds:white_dragons_holy_lance",
+    "arcaneguilds:white_dragons_radiant_wall",
+    "arcaneguilds:white_dragons_light_rain",
+    "arcaneguilds:white_dragons_halo",
+    "arcaneguilds:white_dragons_dawn_dive",
+    "arcaneguilds:white_dragons_brilliance"
   ],
   "stat_weights": {
     "strength": 0.05,

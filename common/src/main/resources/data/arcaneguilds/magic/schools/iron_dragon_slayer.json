@@ -10,7 +10,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:iron_dragons_roar",
-    "arcaneguilds:iron_dragons_sword"
+    "arcaneguilds:iron_dragons_sword",
+    "arcaneguilds:iron_dragons_lance",
+    "arcaneguilds:iron_dragons_lance_demon_logs",
+    "arcaneguilds:karma_demon_iron_god_sword",
+    "arcaneguilds:iron_dragons_hard_fist",
+    "arcaneguilds:iron_dragons_spike_wall",
+    "arcaneguilds:iron_dragons_chain",
+    "arcaneguilds:iron_dragons_scrap_rain",
+    "arcaneguilds:iron_dragons_drill"
   ],
   "stat_weights": {
     "strength": 0.25,

@@ -243,6 +243,12 @@ public final class Duels {
         return true;
     }
 
+    /** Step 4.6 (Evan, Dec 19): Iced Shell calls the duel off as a draw, since nobody wins that fight; stakes come back. */
+    public static void callOff(ServerPlayer p) {
+        Fight f = FIGHTS.get(p.getUUID());
+        if (f != null) end(p.server, f, null, End.DRAW);
+    }
+
     static void end(MinecraftServer s, Fight f, UUID winner, End how) {
         if (FIGHTS.get(f.a) != f) return;
         FIGHTS.remove(f.a);

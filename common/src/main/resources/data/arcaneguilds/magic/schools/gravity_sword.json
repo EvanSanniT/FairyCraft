@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:strength_kata",
-    "arcaneguilds:flight_kata"
+    "arcaneguilds:flight_kata",
+    "arcaneguilds:undrawn_long_sword_style_crawl_kata",
+    "arcaneguilds:bind_kata",
+    "arcaneguilds:crush_kata",
+    "arcaneguilds:rise_kata",
+    "arcaneguilds:heavy_draw",
+    "arcaneguilds:gravity_well",
+    "arcaneguilds:weightless_step",
+    "arcaneguilds:anchor_kata"
   ],
   "grows": {
     "arcaneguilds:strength_kata": "arcaneguilds:undrawn_slice_kata",

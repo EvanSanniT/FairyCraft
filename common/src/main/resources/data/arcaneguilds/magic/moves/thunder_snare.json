@@ -1,0 +1,36 @@
+{
+  "title": "Thunder Snare",
+  "school": "arcaneguilds:lightning",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 3,
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:bind",
+    "duration_ticks": 45,
+    "interval_ticks": 15,
+    "width": 0.55,
+    "pin": false,
+    "reset_immunity": true,
+    "effects": "weakness:100:0,slowness:100:1"
+  },
+  "fx": {
+    "preset": "arcaneguilds:dark_ecriture_fear",
+    "seal": "lightning"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "character": "Yuri Dreyar",
+    "canon": false
+  }
+}

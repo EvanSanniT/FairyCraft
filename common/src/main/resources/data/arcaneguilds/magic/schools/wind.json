@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:storm_bringer",
-    "arcaneguilds:magic_wind_palm"
+    "arcaneguilds:magic_wind_palm",
+    "arcaneguilds:emera_baram",
+    "arcaneguilds:wind_barrier",
+    "arcaneguilds:gale_lance",
+    "arcaneguilds:downdraft",
+    "arcaneguilds:cyclone_snare",
+    "arcaneguilds:razor_gust",
+    "arcaneguilds:tailwind_veil",
+    "arcaneguilds:vacuum_burst"
   ],
   "grows": {
     "arcaneguilds:storm_bringer": "arcaneguilds:storm_shred",

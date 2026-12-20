@@ -10,7 +10,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:troia",
-    "arcaneguilds:vernier"
+    "arcaneguilds:vernier",
+    "arcaneguilds:sky_dragons_roar",
+    "arcaneguilds:sky_dragons_crushing_fang",
+    "arcaneguilds:sky_dragons_wave_wind",
+    "arcaneguilds:leading_sky_arrow",
+    "arcaneguilds:arms",
+    "arcaneguilds:armor",
+    "arcaneguilds:milky_way",
+    "arcaneguilds:shattering_light_sky_drill"
   ],
   "stat_weights": {
     "strength": 0.05,

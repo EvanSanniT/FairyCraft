@@ -1,0 +1,32 @@
+{
+  "title": "Beast Arm: Claw",
+  "school": "arcaneguilds:beast",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.5
+  },
+  "fx": {
+    "preset": "arcaneguilds:wind_edge",
+    "seal": "beast"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Elfman Strauss",
+    "canon": false
+  },
+  "form": "arcaneguilds:beast_arm"
+}

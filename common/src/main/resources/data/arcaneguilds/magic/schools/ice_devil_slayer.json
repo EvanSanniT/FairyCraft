@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:ice_devils_zeroth_destruction_fist",
-    "arcaneguilds:glittering_ice"
+    "arcaneguilds:glittering_ice",
+    "arcaneguilds:ice_devils_zeroth_destruction_bow",
+    "arcaneguilds:ice_devils_frost_fang",
+    "arcaneguilds:ice_devils_zeroth_wall",
+    "arcaneguilds:ice_devils_black_ice_lance",
+    "arcaneguilds:ice_devils_cold_grip",
+    "arcaneguilds:ice_devils_rime_rain",
+    "arcaneguilds:ice_devils_zeroth_spear",
+    "arcaneguilds:ice_devils_frozen_field"
   ],
   "stat_weights": {
     "strength": 0.05,

@@ -1,0 +1,36 @@
+{
+  "title": "Random Throwing",
+  "school": "arcaneguilds:card_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 11,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 18,
+  "radius": 2.6,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "aimed_ground": true,
+    "area_radius": 2.6,
+    "vertical_push": 0.8,
+    "fx_height": 6.0,
+    "duration_ticks": 18
+  },
+  "fx": {
+    "preset": "arcaneguilds:the_prayers_fountain",
+    "seal": "card_magic"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "Cana Alberona",
+    "canon": true
+  },
+  "requires_item": "arcaneguilds:cana_magic_deck"
+}

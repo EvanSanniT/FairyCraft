@@ -10,7 +10,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:poison_dragons_scale",
-    "arcaneguilds:poison_mist"
+    "arcaneguilds:poison_mist",
+    "arcaneguilds:poison_dragons_fang_thrust",
+    "arcaneguilds:poison_dragons_spiral_jaw",
+    "arcaneguilds:poison_dragons_twin_wings",
+    "arcaneguilds:poison_dragons_sharp_horn",
+    "arcaneguilds:poison_dragons_jaw",
+    "arcaneguilds:poison_dragons_venom_rain",
+    "arcaneguilds:poison_dragons_toxic_wall",
+    "arcaneguilds:poison_dragons_rot_burst"
   ],
   "stat_weights": {
     "strength": 0.05,

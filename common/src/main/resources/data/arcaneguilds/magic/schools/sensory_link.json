@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:sensory_link",
-    "arcaneguilds:maguilty_lash"
+    "arcaneguilds:maguilty_lash",
+    "arcaneguilds:three_spread_sensory_link",
+    "arcaneguilds:maguilty_chain",
+    "arcaneguilds:maguilty_pulse",
+    "arcaneguilds:maguilty_ward",
+    "arcaneguilds:maguilty_rain",
+    "arcaneguilds:shared_wound",
+    "arcaneguilds:link_snare",
+    "arcaneguilds:maguilty_bloom"
   ],
   "grows": {
     "arcaneguilds:sensory_link": "arcaneguilds:maguilty_sodom",
