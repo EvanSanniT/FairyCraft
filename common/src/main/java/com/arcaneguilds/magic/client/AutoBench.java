@@ -687,6 +687,12 @@ final class AutoBench {
             jobs.add(new Job("items-signatures", "lane", () -> LookBench.catalog(root.resolve("items-signatures"), signatures)));
             jobs.add(new Job("items-signatures-side", "side", () -> LookBench.catalog(root.resolve("items-signatures-side"), signatures)));
         }
+        // Step 4.9: one item spell per school (each Legendary item's first spell), for the contact sheet.
+        if ("1".equals(System.getenv("FC_BENCH_ITEMS49_REVIEW"))) {
+            Predicate<MoveDef> items49 = move -> move.behavior().flag("step49", false) && move.slot() == 1
+                    && move.id().equals(firstLegendarySpell(move));
+            jobs.add(new Job("items49", "lane", () -> LookBench.catalog(root.resolve("items49"), items49)));
+        }
         // Last, because it clears the dummies so all five casters stand in one clear row.
         jobs.add(new Job("poses", "poses", () -> {
             server(Minecraft.getInstance(), "kill @e[type=minecraft:armor_stand]");
@@ -2568,5 +2574,15 @@ final class AutoBench {
             }
         }
         throw new IllegalStateException("WorldOpenFlows.createFreshLevel not found");
+    }
+
+    /** Step 4.9 bench: the first spell of the Legendary item that {@code move}'s item belongs to's school carries. */
+    private static String firstLegendarySpell(MoveDef move) {
+        var school = com.arcaneguilds.magic.MagicKits.active().schools().get(move.school());
+        if (school == null) return "";
+        for (var e : school.arsenal())
+            if (e.rarity() == com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.LEGENDARY && !e.moves().isEmpty())
+                return e.moves().get(0);
+        return "";
     }
 }
