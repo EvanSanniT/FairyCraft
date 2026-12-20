@@ -276,7 +276,7 @@ public class Step44Tests {
                 }
             }
         }
-        h.assertTrue(seenTypes.size() == 8, "Expected 8 distinct boss bases, got " + seenTypes.size());
+        h.assertTrue(seenTypes.size() == 12, "Expected 12 distinct boss bases (arcs 1-11, Edolas has two), got " + seenTypes.size());
         h.succeed();
     }
 }
