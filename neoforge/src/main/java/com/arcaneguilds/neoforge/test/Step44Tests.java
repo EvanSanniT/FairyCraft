@@ -37,11 +37,17 @@ public class Step44Tests {
     static void finishChapter(GameTestHelper h, ServerPlayer p, String chapterId) {
         var cat = QuestCatalog.active();
         var chapter = cat.chapter(chapterId);
+        var extra = PlayerStore.INSTANCE.extra(p);
+        var log = extra.getCompound(Quests.SAVE).copy();
+        var done = log.getCompound("done");
+        var runs = log.getCompound("runs");
         for (var q : cat.quests(chapter)) {
-            if (!Quests.active(p, q.id())) Quests.start(p, q);
-            Quests.forceComplete(p, q);
+            done.putLong(q.id(), 1L);
+            runs.putInt(q.id(), Math.max(1, runs.getInt(q.id())));
         }
-        discardOwnedFoes(h, p);
+        log.put("done", done);
+        log.put("runs", runs);
+        extra.put(Quests.SAVE, log);
     }
 
     @GameTest(template = "empty", batch = "quests")
@@ -129,6 +135,9 @@ public class Step44Tests {
         // falloff(15, 1) = ~0.928 for BOTH runs, and daily XP at rating 1 is ~25 XP (never crosses level 15)!
         finishChapter(h, p, "hakobe");
         setLevel(p, 15);
+        var cacheItem = com.arcaneguilds.core.registry.ModRegistry.ARMOUR_CACHES
+                .get(com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.COMMON).get();
+        int cachesBefore = p.getInventory().countItem(cacheItem);
         var daily = Step43Tests.quest("dailies/daily_spell_practice");
         Quests.start(p, daily);
         long xp1 = PlayerStore.INSTANCE.magic(p).xp();
@@ -136,12 +145,10 @@ public class Step44Tests {
         h.assertTrue(Quests.forceComplete(p, daily), "First daily clear");
         long gain1 = PlayerStore.INSTANCE.magic(p).xp() - xp1;
         int jewelGain1 = PlayerStore.INSTANCE.magic(p).jewel() - jewel1;
-        var cacheItem = com.arcaneguilds.core.registry.ModRegistry.ARMOUR_CACHES
-                .get(com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.COMMON).get();
         int caches1 = p.getInventory().countItem(cacheItem);
         h.assertTrue(gain1 > 0, "First clear pays XP");
         h.assertTrue(jewelGain1 == daily.reward().jewel(), "First clear pays Jewel: " + jewelGain1);
-        h.assertTrue(caches1 == 1, "First clear grants Common Armour Cache: " + caches1);
+        h.assertTrue(caches1 == cachesBefore + 1, "First clear grants Common Armour Cache: " + caches1);
         // Same UTC stamp: must NOT be offered again.
         h.assertTrue(Quests.done(p, daily.id()), "Daily stays done on the same stamp");
         // Simulate yesterday's stamp on the saved quest log.
@@ -160,7 +167,7 @@ public class Step44Tests {
         int caches2 = p.getInventory().countItem(cacheItem);
         h.assertTrue(gain2 == gain1, "Second clear on new stamp pays full XP: " + gain2 + " vs " + gain1);
         h.assertTrue(jewelGain2 == daily.reward().jewel(), "Second clear pays Jewel again: " + jewelGain2);
-        h.assertTrue(caches2 == 1, "Armour Cache is granted only once: " + caches2);
+        h.assertTrue(caches2 == cachesBefore + 1, "Armour Cache is granted only once: " + caches2);
         h.succeed();
     }
 
