@@ -1,0 +1,9 @@
+{
+  "title": "Mountain Cave Hermit",
+  "look": "village_elder",
+  "colour": "A8A39D",
+  "idle": [
+    "You found me. Not many do."
+  ],
+  "hidden": true
+}

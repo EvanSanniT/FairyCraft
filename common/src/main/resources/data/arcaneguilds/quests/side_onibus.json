@@ -1,0 +1,88 @@
+{
+  "title": "The Missing Mage of Onibus",
+  "kind": "side",
+  "order": 23,
+  "rating": 65,
+  "summary": "The star of Onibus's theatre vanished before opening night, and someone wearing her face took the stage.",
+  "quests": [
+    {
+      "id": "empty_stage",
+      "title": "An Empty Stage",
+      "giver": "theatre_owner",
+      "turn_in": "theatre_owner",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Help the theatre while the owner looks for the missing mage.",
+      "start": "My lead illusion mage is gone, and the show opens tonight. Keep the crowd safe from what's been prowling outside.",
+      "done": "Thank you. And... she was seen backstage after she vanished.",
+      "tasks": [
+        {
+          "type": "kill",
+          "target": "any",
+          "count": 10,
+          "text": "Defeat 10 monsters around Onibus"
+        }
+      ],
+      "rewards": {
+        "jewel": 67
+      }
+    },
+    {
+      "id": "two_faces",
+      "title": "Two of Her",
+      "giver": "theatre_owner",
+      "turn_in": "theatre_owner",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Unmask the impostor during the show.",
+      "start": "There are two of her now. Only one is real. Hit the fake with real magic and watch the mask slip.",
+      "done": "The mask cracked! It ran for the old crater.",
+      "tasks": [
+        {
+          "type": "hit",
+          "count": 20
+        }
+      ],
+      "rewards": {
+        "jewel": 78
+      },
+      "requires": [
+        "empty_stage"
+      ]
+    },
+    {
+      "id": "face_thief",
+      "title": "The Face-Thief",
+      "giver": "theatre_owner",
+      "turn_in": "theatre_owner",
+      "size": 3,
+      "x": 0,
+      "y": 0,
+      "summary": "Chase the thief and free the real mage.",
+      "start": "It keeps the faces it steals. Get hers back.",
+      "done": "She's home. The theatre is yours any night you want a seat.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:illusioner",
+          "name": "Masked Face-Thief",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.1,
+          "tint": "9B59B6",
+          "at": "wizards_crater"
+        }
+      ],
+      "rewards": {
+        "jewel": 179,
+        "cache": "rare",
+        "item_satchel": "rare"
+      },
+      "requires": [
+        "two_faces"
+      ]
+    }
+  ]
+}

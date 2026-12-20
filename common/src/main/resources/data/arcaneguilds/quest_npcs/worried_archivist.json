@@ -1,0 +1,8 @@
+{
+  "title": "Worried Archivist",
+  "look": "village_elder",
+  "colour": "6B5B95",
+  "idle": [
+    "Read quietly. Something down the stacks is listening."
+  ]
+}

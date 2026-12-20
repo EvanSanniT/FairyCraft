@@ -1,0 +1,8 @@
+{
+  "title": "Rune Knight Road Warden",
+  "look": "rune_knight",
+  "colour": "4E6A8E",
+  "idle": [
+    "Stay on the marked road. Lacrima carts go missing off it."
+  ]
+}

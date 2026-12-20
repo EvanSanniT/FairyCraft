@@ -105,6 +105,12 @@ Until staff place these spots with `/fc quest place <id> [radius]`, `reach` task
 - **Tower of Heaven (`tower_of_heaven`):** `akane_resort_pier`, `heaven_tower_cells`, `heaven_tower_summit` *(spawn-only: `heaven_card_room`, `heaven_stairwell`, `heaven_keep_landing`)*
 - **Battle of Fairy Tail (`battle_of_fairy_tail`):** `magnolia_guild_hall`, `magnolia_east_bridge`, `kardia_cathedral` *(spawn-only: `magnolia_central_avenue`, `magnolia_square`)*
 
+## Side arcs, hidden givers and landmarks (step 4.11)
+
+- Eight original side arcs (`side_*.json`, made by `tools/data/sidearcs411.py`), each ending in its own boss. Their givers need placing with `/fc quest npc`: `harbour_lamplighter`, `road_warden`, `theatre_owner`, `carnival_barker`, `wyvern_ranch_keeper`, `worried_archivist` (the Falling Stars and Rival Guild arcs use `town_festival_steward` and `guild_master`).
+- Hidden givers (`"hidden": true` in `quest_npcs`) never get a "!" or "?" and are never pointed at; players find them by exploring. Brad places each one at its landmark: `mountain_cave_hermit`, `sunken_shrine_priestess`, `lost_exceed_scout`, `caravan_ghost`, `dragon_grave_watcher`, `swamp_hag_of_the_reeds` (chapter `hidden_paths`).
+- Landmark place ids (spawn-only, set with `/fc quest place <id> <radius>` once Brad builds them): `old_guild_hall_ruins`, `abandoned_lacrima_mine`, `dragon_grave`, `fallen_rune_tower`, `exceed_lookout`, `dark_guild_hideout`, `moonlit_shrine`, `wizards_crater`, plus `lighthouse_point`.
+
 ## Not built yet (after step 4.3)
 
 - Ranged mob damage scaling: only melee `ATTACK_DAMAGE` is scaled now.

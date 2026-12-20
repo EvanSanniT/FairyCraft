@@ -1,0 +1,9 @@
+{
+  "title": "Swamp Hag of the Reeds",
+  "look": "village_elder",
+  "colour": "5E7A3A",
+  "idle": [
+    "You found me. Not many do."
+  ],
+  "hidden": true
+}

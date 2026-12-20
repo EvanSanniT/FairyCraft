@@ -1,0 +1,8 @@
+{
+  "title": "Onibus Theatre Owner",
+  "look": "townsfolk",
+  "colour": "C9922A",
+  "idle": [
+    "The show must go on, even a mage short."
+  ]
+}
