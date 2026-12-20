@@ -118,7 +118,8 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
     }
 
     /** A quest giver: a descriptive title (never a character's name), a look, and what they say with nothing to give. */
-    public record Npc(String id, String title, String look, int colour, List<String> idle) {}
+    /** {@code hidden}: a giver found only by exploring (step 4.11); never marked or pointed at until found. */
+    public record Npc(String id, String title, String look, int colour, List<String> idle, boolean hidden) {}
 
     public Chapter chapter(String id) {
         return chapters.get(id);
@@ -188,7 +189,8 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
         npcJson.forEach((id, j) -> {
             try {
                 npcs.put(bare(id), new Npc(bare(id), str(j, "title", id), str(j, "look", "guild_mage"),
-                        (int) Long.parseLong(str(j, "colour", "E8C27A"), 16), strings(j, "idle")));
+                        (int) Long.parseLong(str(j, "colour", "E8C27A"), 16), strings(j, "idle"),
+                        j.has("hidden") && j.get("hidden").getAsBoolean()));
             } catch (Exception ex) {
                 errors.add("person " + id + ": " + ex.getMessage());
             }

@@ -810,12 +810,20 @@ public final class Quests {
         var log = log(p);
         String id = log.getString("track");
         var catalog = QuestCatalog.active();
+        t.put("quest_marks", marks(catalog, log));
         var q = catalog.quest(id);
         if (q == null || !log.getCompound("active").contains(id)) return;
         int[] prog = log.getCompound("active").getIntArray(id);
         int at = current(q, prog);
         var hud = new CompoundTag();
         hud.putString("title", q.title());
+        var where = QuestPlaces.of(p.server).get(targetPlace(q, at));
+        if (where != null) {           // step 4.11: the HUD arrow and the map pin point here
+            hud.putString("tdim", where.dimension().location().toString());
+            hud.putInt("tx", where.pos().getX());
+            hud.putInt("ty", where.pos().getY());
+            hud.putInt("tz", where.pos().getZ());
+        }
         if (at < 0) {
             var turnIn = catalog.npcs().get(q.turnIn());
             hud.putString("task", "Return to the " + (turnIn == null ? q.turnIn() : turnIn.title()));
@@ -828,6 +836,42 @@ public final class Quests {
             }
         }
         t.put("quest", hud);
+    }
+
+    /** Step 4.11: the place the tracked quest's next step happens at ("" when it can happen anywhere). */
+    static String targetPlace(Quest q, int at) {
+        if (at < 0) return QuestPlaces.NPC + q.turnIn();
+        Task t = q.tasks().get(at);
+        return switch (t.type()) {
+            case TALK -> QuestPlaces.NPC + t.target();
+            case REACH -> t.target();
+            case DEFEAT, KILL -> t.at() == null ? "" : t.at();
+            default -> "";
+        };
+    }
+
+    /**
+     * Step 4.11: the marks over quest givers for this player: 2 ("?") where a step or a turn-in waits, 1 ("!") where
+     * a new quest is offered. Hidden givers are never marked.
+     */
+    static CompoundTag marks(QuestCatalog catalog, CompoundTag log) {
+        var out = new CompoundTag();
+        for (String id : log.getCompound("active").getAllKeys()) {
+            var q = catalog.quest(id);
+            if (q == null) continue;
+            int at = current(q, log.getCompound("active").getIntArray(id));
+            if (at < 0) out.putInt(q.turnIn(), 2);
+            else if (q.tasks().get(at).type() == TaskType.TALK) out.putInt(q.tasks().get(at).target(), 2);
+        }
+        for (var c : catalog.ordered()) {
+            if (!chapterOpen(log, catalog, c)) continue;
+            for (var q : catalog.quests(c)) {
+                if (out.contains(q.giver()) || !available(log, catalog, q)) continue;
+                var npc = catalog.npcs().get(q.giver());
+                if (npc != null && !npc.hidden()) out.putInt(q.giver(), 1);
+            }
+        }
+        return out;
     }
 
     /** Picks the quest the HUD follows. */

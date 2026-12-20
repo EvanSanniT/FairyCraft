@@ -1,6 +1,6 @@
 # Step 4.11 names (for Evan's approval)
 
-Everything new in step 4.11 that players will read. Bosses and NPCs use descriptive titles, never character names. Guild names and place names from the anime are canon (marked **(canon)**). Everything else is an original FairyCraft name.
+**APPROVED by Evan (Dec 20 2026, 18:47 UTC), all names.** Everything new in step 4.11 that players will read. Bosses and NPCs use descriptive titles, never character names. Guild names and place names from the anime are canon (marked **(canon)**). Everything else is an original FairyCraft name.
 
 ## 1. Story chapter 2 (canon arcs 9 to 11)
 
