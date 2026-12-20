@@ -8,6 +8,7 @@ import com.arcaneguilds.world.edolas.vehicle.VehicleRegistry;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -19,13 +20,28 @@ public class Step44Tests {
         return Step43Tests.mage(h);
     }
 
-    static void finishChapter(ServerPlayer p, String chapterId) {
+    static void setLevel(ServerPlayer p, int level) {
+        var data = PlayerStore.INSTANCE.magic(p);
+        data.setProgress(level, 0, 0);
+        PlayerStore.INSTANCE.setMagic(p, data);
+    }
+
+    static void discardOwnedFoes(GameTestHelper h, ServerPlayer p) {
+        for (var m : h.getLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(64),
+                m -> PlayerStore.INSTANCE.extra(m).hasUUID("arcaneguilds.quest_owner")
+                        && p.getUUID().equals(PlayerStore.INSTANCE.extra(m).getUUID("arcaneguilds.quest_owner")))) {
+            m.discard();
+        }
+    }
+
+    static void finishChapter(GameTestHelper h, ServerPlayer p, String chapterId) {
         var cat = QuestCatalog.active();
         var chapter = cat.chapter(chapterId);
         for (var q : cat.quests(chapter)) {
             if (!Quests.active(p, q.id())) Quests.start(p, q);
             Quests.forceComplete(p, q);
         }
+        discardOwnedFoes(h, p);
     }
 
     @GameTest(template = "empty", batch = "quests")
@@ -40,7 +56,8 @@ public class Step44Tests {
     @GameTest(template = "empty", batch = "quests")
     public static void arc2DaybreakStartsByTalking(GameTestHelper h) {
         var p = mage(h);
-        finishChapter(p, "hakobe");
+        finishChapter(h, p, "hakobe");
+        setLevel(p, 15);
         Quests.talk(p, "author_son");
         h.assertTrue(Quests.active(p, "daybreak/the_authors_book"), "Arc 2 starts by talking to Author's Son");
         h.succeed();
@@ -49,14 +66,16 @@ public class Step44Tests {
     @GameTest(template = "empty", batch = "quests")
     public static void arc3EisenwaldStartsByTalkingAndGrantsMagicMobile(GameTestHelper h) {
         var p = mage(h);
-        finishChapter(p, "hakobe");
-        finishChapter(p, "daybreak");
+        finishChapter(h, p, "hakobe");
+        finishChapter(h, p, "daybreak");
+        setLevel(p, 30);
         Quests.talk(p, "guild_master_envoy");
         h.assertTrue(Quests.active(p, "eisenwald/rumors_at_the_station"),
                 "Arc 3 starts by talking to Guild Council Envoy");
         var chase = Step43Tests.quest("eisenwald/the_magic_mobile_chase");
         Quests.start(p, chase);
         h.assertTrue(Quests.forceComplete(p, chase), "Eisenwald chase completes");
+        discardOwnedFoes(h, p);
         var bp = VehicleRegistry.blueprint(VehicleFrame.MAGIC_MOBILE).get();
         h.assertTrue(p.getInventory().countItem(bp) >= 1,
                 "Magic Mobile blueprint is granted by Eisenwald chase");
@@ -81,14 +100,10 @@ public class Step44Tests {
     public static void catchUpXpBoostsJobsBehindNextStoryArc(GameTestHelper h) {
         var behind = mage(h);
         var atArc = mage(h);
-        finishChapter(behind, "hakobe");
-        finishChapter(atArc, "hakobe");
-        var bd = PlayerStore.INSTANCE.magic(behind);
-        bd.setProgress(1, 0, 0);
-        PlayerStore.INSTANCE.setMagic(behind, bd);
-        var ad = PlayerStore.INSTANCE.magic(atArc);
-        ad.setProgress(15, 0, 0);
-        PlayerStore.INSTANCE.setMagic(atArc, ad);
+        finishChapter(h, behind, "hakobe");
+        finishChapter(h, atArc, "hakobe");
+        setLevel(behind, 1);
+        setLevel(atArc, 15);
         var job = Step43Tests.quest("job_board/band_1_snow_cull");
         long base = com.arcaneguilds.quest.QuestRating.xp(QuestCatalog.active(), job);
         Quests.start(behind, job);
