@@ -315,6 +315,7 @@ public class Step47Tests {
             h.assertTrue(Math.abs(enchanted * (1f - Math.min(20f, protection) / 25f) - plain) < 0.01f,
                     "Protection IV is undone up front, so vanilla's absorb lands back on the plain amount");
             zombie.discard();
+            h.succeed();
         });
     }
 }
