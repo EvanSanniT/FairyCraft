@@ -20,6 +20,10 @@ public class SpiritWorldTests {
 
     private static ServerPlayer celestial(GameTestHelper h) {
         var p = MagicTrainingTests.survivalPlayer(h);
+        // Stand on this test's own floor, not the shared world spawn, where stray hits and shoves cancel warm-ups.
+        var floor = net.minecraft.world.phys.Vec3.atBottomCenterOf(h.absolutePos(new net.minecraft.core.BlockPos(2, 0, 2)));
+        p.teleportTo(h.getLevel(), floor.x, floor.y, floor.z, 0, 0);
+        p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
         PlayerStore.INSTANCE.magic(p).school = School.CELESTIAL_SPIRIT;
         return p;
     }
