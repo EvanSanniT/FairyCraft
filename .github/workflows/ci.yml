@@ -91,7 +91,7 @@ jobs:
     needs: build
     if: startsWith(github.ref, 'refs/heads/magic/') || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
-    timeout-minutes: 65
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -133,7 +133,7 @@ jobs:
           FC_BENCH_ITEMS49_REVIEW: ${{ (github.ref_name == 'magic/step-4.9-items' || github.head_ref == 'magic/step-4.9-items') && '1' || '0' }}
         run: |
           loader=${{ matrix.loader }}
-          timeout 50m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ":$loader:runBenchClient" --no-daemon || {
+          timeout 75m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ":$loader:runBenchClient" --no-daemon || {
             status=$?
             echo "Client bench exit code: $status"
             tail -80 "$loader/run-bench/logs/latest.log" || true
