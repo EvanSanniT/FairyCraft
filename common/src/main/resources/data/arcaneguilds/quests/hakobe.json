@@ -68,7 +68,7 @@
       "tasks": [{"type": "reach", "target": "hakobe_cave", "text": "Enter the cave under the peak"},
                 {"type": "defeat", "target": "minecraft:ravager", "count": 1, "name": "Hakobe Ape King", "role": "boss",
                  "at": "hakobe_cave", "text": "Defeat the Hakobe Ape King"}],
-      "rewards": {"jewel": 150, "cache": "uncommon"}
+      "rewards": {"jewel": 150, "cache": "uncommon", "item_satchel": "uncommon"}
     },
     {
       "id": "home_again", "title": "Home Again", "giver": "hakobe_hut_keeper", "turn_in": "worried_boy",

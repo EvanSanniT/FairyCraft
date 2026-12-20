@@ -1,0 +1,42 @@
+{
+  "title": "Wicklash",
+  "school": "arcaneguilds:fire",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 4
+  },
+  "cost": 9,
+  "cooldown_ticks": 22,
+  "damage": 14,
+  "range": 10,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.9,
+    "knockback": 0.6,
+    "vertical_push": 0.2,
+    "duration_ticks": 12,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_fire_wicklash",
+    "seal": "fire",
+    "tint": "#FF7A1E"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_fire_wick_lantern",
+  "requires_item": [
+    "arcaneguilds:gear_fire_wick_lantern"
+  ]
+}

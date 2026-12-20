@@ -1,0 +1,40 @@
+{
+  "title": "Zenith Guard",
+  "school": "arcaneguilds:heavenly_body",
+  "slot": 3,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 80,
+    "melee_bonus": 1.3,
+    "self_effects": "speed:120:3",
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_heavenly_body_zenith_guard",
+    "seal": "heavenly_body",
+    "tint": "#FFD975"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_heavenly_body_orrery_staff",
+  "requires_item": [
+    "arcaneguilds:gear_heavenly_body_orrery_staff"
+  ]
+}

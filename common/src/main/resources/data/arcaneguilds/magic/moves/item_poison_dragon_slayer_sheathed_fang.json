@@ -1,0 +1,41 @@
+{
+  "title": "Sheathed Fang",
+  "school": "arcaneguilds:poison_dragon_slayer",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 6,
+  "cooldown_ticks": 26,
+  "damage": 14,
+  "range": 4,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.65,
+    "duration_ticks": 12,
+    "knockback": 0.3,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_poison_dragon_slayer_sheathed_fang",
+    "seal": "water",
+    "tint": "#99C84E"
+  },
+  "element": "poison",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_poison_dragon_slayer_serpent_fang_sheath",
+  "requires_item": [
+    "arcaneguilds:gear_poison_dragon_slayer_serpent_fang_sheath"
+  ]
+}

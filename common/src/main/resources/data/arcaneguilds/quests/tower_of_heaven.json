@@ -83,7 +83,7 @@
       "x": 6, "y": 1, "size": 3,
       "tasks": [{"type": "defeat", "target": "minecraft:witch", "count": 1, "name": "The Tower's Holy Mage", "role": "boss",
                  "scale": 1.35, "tint": "E6B0FF", "at": "heaven_tower_summit", "text": "Defeat The Tower's Holy Mage"}],
-      "rewards": {"jewel": 1150, "cache": "epic", "scrolls": ["pool"]}
+      "rewards": {"jewel": 1150, "cache": "epic", "item_satchel": "epic", "scrolls": ["pool"]}
     },
     {
       "id": "home_from_the_sea", "title": "Home from the Sea", "giver": "council_watcher", "turn_in": "resort_captive",

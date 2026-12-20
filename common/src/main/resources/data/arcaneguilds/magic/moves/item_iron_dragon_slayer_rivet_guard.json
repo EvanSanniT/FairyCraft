@@ -1,0 +1,39 @@
+{
+  "title": "Rivet Guard",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 7,
+  "cooldown_ticks": 24,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "damage_reduction": 0.25,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_iron_dragon_slayer_rivet_guard",
+    "seal": "earth",
+    "tint": "#A9B1C4"
+  },
+  "damage_type": "physical",
+  "school": "arcaneguilds:iron_dragon_slayer",
+  "element": "iron",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_iron_dragon_slayer_riveted_vambrace",
+  "requires_item": [
+    "arcaneguilds:gear_iron_dragon_slayer_riveted_vambrace"
+  ]
+}

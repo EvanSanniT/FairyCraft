@@ -1,0 +1,40 @@
+{
+  "title": "Furnace Kicker",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 30,
+  "damage": 16,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "lane_cut",
+    "width": 0.8,
+    "duration_ticks": 12,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_fire_dragon_slayer_furnace_kicker",
+    "seal": "fire",
+    "tint": "#FF7544"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:fire_dragon_slayer",
+  "element": "fire",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_fire_dragon_slayer_kiln_tooth_pendant",
+  "requires_item": [
+    "arcaneguilds:gear_fire_dragon_slayer_kiln_tooth_pendant"
+  ]
+}

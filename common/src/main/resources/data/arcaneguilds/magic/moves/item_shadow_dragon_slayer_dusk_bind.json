@@ -1,0 +1,43 @@
+{
+  "title": "Dusk Bind",
+  "school": "arcaneguilds:shadow_dragon_slayer",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 26,
+  "damage": 5,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:bind",
+    "duration_ticks": 30,
+    "interval_ticks": 15,
+    "width": 0.65,
+    "pin": true,
+    "reset_immunity": true,
+    "anchor_target": true,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_shadow_dragon_slayer_dusk_bind",
+    "seal": "script_magic",
+    "tint": "#8054B3"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_shadow_dragon_slayer_dusk_cloak_clasp",
+  "requires_item": [
+    "arcaneguilds:gear_shadow_dragon_slayer_dusk_cloak_clasp"
+  ]
+}

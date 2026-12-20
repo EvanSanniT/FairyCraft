@@ -17,7 +17,19 @@
     "arcaneguilds:ice_devils_cold_grip",
     "arcaneguilds:ice_devils_rime_rain",
     "arcaneguilds:ice_devils_zeroth_spear",
-    "arcaneguilds:ice_devils_frozen_field"
+    "arcaneguilds:ice_devils_frozen_field",
+    "arcaneguilds:item_ice_devil_slayer_hoarfrost_cut",
+    "arcaneguilds:item_ice_devil_slayer_rime_incision",
+    "arcaneguilds:item_ice_devil_slayer_frozen_edge_guard",
+    "arcaneguilds:item_ice_devil_slayer_frozen_rune_lance",
+    "arcaneguilds:item_ice_devil_slayer_tablet_of_rime",
+    "arcaneguilds:item_ice_devil_slayer_exorcists_slice",
+    "arcaneguilds:item_ice_devil_slayer_pale_edge_sweep",
+    "arcaneguilds:item_ice_devil_slayer_glacial_seal",
+    "arcaneguilds:item_ice_devil_slayer_banishment_frost",
+    "arcaneguilds:item_ice_devil_slayer_pale_devils_fang",
+    "arcaneguilds:item_ice_devil_slayer_absolute_rime",
+    "arcaneguilds:item_ice_devil_slayer_frostbound_exorcism"
   ],
   "stat_weights": {
     "strength": 0.05,
@@ -53,5 +65,76 @@
   "movement_moves": [
     "arcaneguilds:rime_step",
     "arcaneguilds:zerochill_skate"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_ice_devil_slayer_hoarfrost_ring",
+      "title": "Hoarfrost Ring",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:amethyst_shard",
+      "moves": [
+        "arcaneguilds:item_ice_devil_slayer_hoarfrost_cut"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_ice_devil_slayer_rime_carving_knife",
+      "title": "Rime Carving Knife",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_ice_devil_slayer_rime_incision",
+        "arcaneguilds:item_ice_devil_slayer_frozen_edge_guard"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_ice_devil_slayer_devil_runed_ice_tablet",
+      "title": "Devil-Runed Ice Tablet",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:paper",
+      "moves": [
+        "arcaneguilds:item_ice_devil_slayer_frozen_rune_lance",
+        "arcaneguilds:item_ice_devil_slayer_tablet_of_rime"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_ice_devil_slayer_glacial_exorcism_blade",
+      "title": "Glacial Exorcism Blade",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:iron_sword",
+      "moves": [
+        "arcaneguilds:item_ice_devil_slayer_exorcists_slice",
+        "arcaneguilds:item_ice_devil_slayer_pale_edge_sweep",
+        "arcaneguilds:item_ice_devil_slayer_glacial_seal"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_ice_devil_slayer_devil_frost_lacrima",
+      "title": "Devil Frost Lacrima",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:amethyst_shard",
+      "moves": [
+        "arcaneguilds:item_ice_devil_slayer_banishment_frost",
+        "arcaneguilds:item_ice_devil_slayer_pale_devils_fang",
+        "arcaneguilds:item_ice_devil_slayer_absolute_rime",
+        "arcaneguilds:item_ice_devil_slayer_frostbound_exorcism"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

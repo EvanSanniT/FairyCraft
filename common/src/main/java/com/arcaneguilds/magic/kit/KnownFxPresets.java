@@ -197,6 +197,6 @@ public final class KnownFxPresets {
             "arcaneguilds:alegria_full_carnival");
 
     public static boolean isKnown(String id) {
-        return id != null && (ALL.contains(id) || ItemLooks.BASE.containsKey(id));
+        return id != null && (ALL.contains(id) || ItemLooks.BASE.containsKey(id) || ItemLooks49.BASE.containsKey(id));
     }
 }

@@ -41,6 +41,7 @@ public final class ArcaneGuilds {
         com.arcaneguilds.magic.MoveGrowth.init();
         com.arcaneguilds.magic.LostHooks.init();
         com.arcaneguilds.magic.ArmourFinds.init();
+        com.arcaneguilds.magic.ItemFinds.init();  // step 4.9: magic item satchels in structure chests
         com.arcaneguilds.quest.Quests.init();
         com.arcaneguilds.world.edolas.wanted.WantedRegistry.attributes();
         com.arcaneguilds.world.edolas.mobs.MobsRegistry.attributes();
@@ -268,6 +269,7 @@ public final class ArcaneGuilds {
                     // Step 2.9: a soul (or other Arsenal entry) whose source mob this was.
                     if (source != null && source.getEntity() instanceof ServerPlayer slayer) {
                         com.arcaneguilds.magic.ArsenalRules.onMobDefeated(slayer, entity);
+                        com.arcaneguilds.magic.ItemFinds.onKill(slayer, entity);  // step 4.9 satchel drops
                         com.arcaneguilds.world.edolas.faction.Factions.mobDefeated(slayer, entity);  // E3.1 bounties
                     }
                     Bellwake.death(entity);

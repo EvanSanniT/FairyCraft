@@ -1,0 +1,41 @@
+{
+  "title": "Lacrima Choir",
+  "school": "arcaneguilds:edolas_staves",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 16,
+  "damage": 11,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.45,
+    "slow_ticks": 40,
+    "slow_amp": 0,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_edolas_staves_lacrima_choir",
+    "seal": "edolas_staves",
+    "tint": "#CF97FF"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "requires_item": [
+    "arcaneguilds:gear_edolas_staves_five_magic_staves"
+  ],
+  "form": "arcaneguilds:gear_edolas_staves_five_magic_staves"
+}

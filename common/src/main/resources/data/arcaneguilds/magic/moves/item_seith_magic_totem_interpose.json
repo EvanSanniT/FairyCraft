@@ -1,0 +1,43 @@
+{
+  "title": "Totem Interpose",
+  "school": "arcaneguilds:seith_magic",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 19,
+  "damage": 4,
+  "range": 18,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:bind",
+    "duration_ticks": 40,
+    "interval_ticks": 20,
+    "width": 0.6,
+    "pin": true,
+    "reset_immunity": true,
+    "slow_ticks": 20,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_seith_magic_totem_interpose",
+    "seal": "seith_magic",
+    "tint": "#AE86EA"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "requires_item": [
+    "arcaneguilds:gear_seith_magic_soul_totem_ring"
+  ],
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_seith_magic_soul_totem_ring"
+}

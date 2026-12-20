@@ -1,0 +1,40 @@
+{
+  "title": "Closing Epoch",
+  "school": "arcaneguilds:arc_of_time",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 6,
+  "cooldown_ticks": 18,
+  "damage": 12,
+  "range": 20,
+  "radius": 2,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 20,
+    "duration_ticks": 32,
+    "fx_height": 4,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_arc_of_time_closing_epoch",
+    "seal": "script_magic",
+    "tint": "#E8B253"
+  },
+  "element": "time",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_arc_of_time_perpetual_orrery",
+  "requires_item": [
+    "arcaneguilds:gear_arc_of_time_perpetual_orrery"
+  ]
+}

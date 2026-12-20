@@ -62,6 +62,7 @@ Places are named spots that staff set in the world with `/fc quest place <id> [r
 | `xp` | Optional. Leave it out for story quests: their XP comes from the chapter budget. Other quests default to a quarter of a level per size at their rating. |
 | `jewel` | Jewel. |
 | `cache` | An armour cache: `common` to `legendary`. |
+| `item_satchel` | A Magic Item Satchel (step 4.9): `common` to `legendary`. Opening it adds an item from the player's own magic. |
 | `items` | `[{"id": "minecraft:bread", "count": 4}]` |
 | `scrolls` | Spell Scrolls: a move id, or `pool` for a random pool move of the player's school. |
 | `blueprints` | Vehicle or engine blueprint ids granted via `EngineeringBench.grantReward` (e.g. `["magic_mobile"]`). |
@@ -88,7 +89,7 @@ Places are named spots that staff set in the world with `/fc quest place <id> [r
 - Members within 64 blocks, in the same world, share kill and quest-foe credit.
 - When one member finishes a quest, every member there who is on it finishes too. Nothing is split: each member gets the full XP and rewards, by their own first-clear and repeat rules.
 - A member who already finished the quest and came to help gets the repeat XP for it.
-- Redoing a story or non-repeatable side quest: each clear after the first pays half the XP of the one before (100%, 50%, 25%, ... down to 10%). Items, Jewel, caches, scrolls, blueprints and titles come only with the first clear.
+- Redoing a story or non-repeatable side quest: each clear after the first pays half the XP of the one before (100%, 50%, 25%, ... down to 10%). Items, Jewel, caches, satchels, scrolls, blueprints and titles come only with the first clear.
 - Repeating a daily, weekly or `repeatable: true` side chapter on a **new** UTC reset stamp: pays **full XP** (with falloff and catch-up still applied) and **Jewel** every time. Armour caches, items, scrolls, blueprints and titles stay first-clear only, and a player cannot repeat the same job inside the same reset stamp.
 
 ## Places staff must set

@@ -17,7 +17,19 @@
     "arcaneguilds:arc_of_time_slow_field",
     "arcaneguilds:arc_of_time_age",
     "arcaneguilds:arc_of_time_stop",
-    "arcaneguilds:arc_of_time_decay"
+    "arcaneguilds:arc_of_time_decay",
+    "arcaneguilds:item_arc_of_time_stolen_tick",
+    "arcaneguilds:item_arc_of_time_falling_sand",
+    "arcaneguilds:item_arc_of_time_borrowed_beat",
+    "arcaneguilds:item_arc_of_time_backward_hand",
+    "arcaneguilds:item_arc_of_time_pendulum_snare",
+    "arcaneguilds:item_arc_of_time_dial_reset",
+    "arcaneguilds:item_arc_of_time_timekeepers_mark",
+    "arcaneguilds:item_arc_of_time_frozen_chime",
+    "arcaneguilds:item_arc_of_time_lost_hour",
+    "arcaneguilds:item_arc_of_time_counterclockwise",
+    "arcaneguilds:item_arc_of_time_repeating_moment",
+    "arcaneguilds:item_arc_of_time_closing_epoch"
   ],
   "stat_weights": {
     "strength": 0.05,
@@ -49,5 +61,76 @@
   "movement_moves": [
     "arcaneguilds:second_skip",
     "arcaneguilds:temporal_slip"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_arc_of_time_ticking_bead",
+      "title": "Ticking Bead",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:prismarine_crystals",
+      "moves": [
+        "arcaneguilds:item_arc_of_time_stolen_tick"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_arc_of_time_hourglass_charm",
+      "title": "Hourglass Charm",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:echo_shard",
+      "moves": [
+        "arcaneguilds:item_arc_of_time_falling_sand",
+        "arcaneguilds:item_arc_of_time_borrowed_beat"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_arc_of_time_reversing_pocket_watch",
+      "title": "Reversing Pocket Watch",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_arc_of_time_backward_hand",
+        "arcaneguilds:item_arc_of_time_pendulum_snare"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_arc_of_time_timekeepers_dial",
+      "title": "Timekeeper's Dial",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_arc_of_time_dial_reset",
+        "arcaneguilds:item_arc_of_time_timekeepers_mark",
+        "arcaneguilds:item_arc_of_time_frozen_chime"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_arc_of_time_perpetual_orrery",
+      "title": "Perpetual Orrery",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_arc_of_time_lost_hour",
+        "arcaneguilds:item_arc_of_time_counterclockwise",
+        "arcaneguilds:item_arc_of_time_repeating_moment",
+        "arcaneguilds:item_arc_of_time_closing_epoch"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

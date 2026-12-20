@@ -1,0 +1,40 @@
+{
+  "title": "Spiral Array",
+  "school": "arcaneguilds:edolas_staves",
+  "slot": 1,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 12
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 14,
+  "radius": 4.0,
+  "max_targets": 6,
+  "requires_item": [
+    "arcaneguilds:gear_edolas_staves_layered_circle_staves"
+  ],
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "aimed_ground": true,
+    "fx_height": 6.0,
+    "duration_ticks": 16,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_edolas_staves_spiral_array",
+    "seal": "edolas_staves",
+    "tint": "#CF97FF"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_edolas_staves_layered_circle_staves"
+}

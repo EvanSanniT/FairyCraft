@@ -1,0 +1,42 @@
+{
+  "title": "Iron Bead Barrage",
+  "school": "arcaneguilds:earth",
+  "slot": 1,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 9,
+  "cooldown_ticks": 18,
+  "damage": 12,
+  "range": 0,
+  "radius": 3.0,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 3.0,
+    "knockback": 0.6,
+    "vertical_push": 0.35,
+    "duration_ticks": 16,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_earth_iron_bead_barrage",
+    "seal": "earth",
+    "tint": "#B88456"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_earth_iron_rock_prayer_beads",
+  "requires_item": [
+    "arcaneguilds:gear_earth_iron_rock_prayer_beads"
+  ]
+}

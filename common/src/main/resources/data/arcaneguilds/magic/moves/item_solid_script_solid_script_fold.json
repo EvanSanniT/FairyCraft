@@ -1,0 +1,41 @@
+{
+  "title": "Solid Script: Fold",
+  "school": "arcaneguilds:solid_script",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 9,
+  "cooldown_ticks": 22,
+  "damage": 12,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.45,
+    "ignite_ticks": 40,
+    "burn_ticks": 60,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_solid_script_solid_script_fold",
+    "seal": "solid_script",
+    "tint": "#FFB957"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_solid_script_leather_bound_primer",
+  "requires_item": [
+    "arcaneguilds:gear_solid_script_leather_bound_primer"
+  ]
+}

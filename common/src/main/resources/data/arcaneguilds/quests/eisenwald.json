@@ -84,7 +84,7 @@
       "tasks": [{"type": "reach", "target": "clover_valley", "text": "Confront the demon in Clover Valley"},
                 {"type": "defeat", "target": "minecraft:evoker", "count": 1, "name": "Lullaby Demon", "role": "boss",
                  "scale": 1.85, "tint": "9B59B6", "at": "clover_valley", "text": "Defeat the Lullaby Demon"}],
-      "rewards": {"jewel": 550, "cache": "rare", "scrolls": ["pool"]}
+      "rewards": {"jewel": 550, "cache": "rare", "item_satchel": "rare", "scrolls": ["pool"]}
     },
     {
       "id": "after_the_flute", "title": "Silence in the Valley", "giver": "guild_master", "turn_in": "guild_master_envoy",

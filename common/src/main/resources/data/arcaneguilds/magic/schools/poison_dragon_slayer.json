@@ -18,7 +18,19 @@
     "arcaneguilds:poison_dragons_jaw",
     "arcaneguilds:poison_dragons_venom_rain",
     "arcaneguilds:poison_dragons_toxic_wall",
-    "arcaneguilds:poison_dragons_rot_burst"
+    "arcaneguilds:poison_dragons_rot_burst",
+    "arcaneguilds:item_poison_dragon_slayer_venom_prick",
+    "arcaneguilds:item_poison_dragon_slayer_sheathed_fang",
+    "arcaneguilds:item_poison_dragon_slayer_coiled_venom",
+    "arcaneguilds:item_poison_dragon_slayer_flask_spill",
+    "arcaneguilds:item_poison_dragon_slayer_fume_curtain",
+    "arcaneguilds:item_poison_dragon_slayer_toxin_rake",
+    "arcaneguilds:item_poison_dragon_slayer_spitting_claw",
+    "arcaneguilds:item_poison_dragon_slayer_venom_coil",
+    "arcaneguilds:item_poison_dragon_slayer_lacrima_venom_fang",
+    "arcaneguilds:item_poison_dragon_slayer_corrosive_coil",
+    "arcaneguilds:item_poison_dragon_slayer_serpent_cloudburst",
+    "arcaneguilds:item_poison_dragon_slayer_toxin_resonance"
   ],
   "stat_weights": {
     "strength": 0.05,
@@ -58,5 +70,76 @@
   "movement_moves": [
     "arcaneguilds:venom_sway",
     "arcaneguilds:viper_coil_leap"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_poison_dragon_slayer_venom_bead",
+      "title": "Venom Bead",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:prismarine_crystals",
+      "moves": [
+        "arcaneguilds:item_poison_dragon_slayer_venom_prick"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_poison_dragon_slayer_serpent_fang_sheath",
+      "title": "Serpent Fang Sheath",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_poison_dragon_slayer_sheathed_fang",
+        "arcaneguilds:item_poison_dragon_slayer_coiled_venom"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_poison_dragon_slayer_miasma_flask",
+      "title": "Miasma Flask",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:glass_bottle",
+      "moves": [
+        "arcaneguilds:item_poison_dragon_slayer_flask_spill",
+        "arcaneguilds:item_poison_dragon_slayer_fume_curtain"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_poison_dragon_slayer_toxic_fang_gauntlet",
+      "title": "Toxic Fang Gauntlet",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:iron_ingot",
+      "moves": [
+        "arcaneguilds:item_poison_dragon_slayer_toxin_rake",
+        "arcaneguilds:item_poison_dragon_slayer_spitting_claw",
+        "arcaneguilds:item_poison_dragon_slayer_venom_coil"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_poison_dragon_slayer_poison_dragon_lacrima_focus",
+      "title": "Poison Dragon Lacrima Focus",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:amethyst_shard",
+      "moves": [
+        "arcaneguilds:item_poison_dragon_slayer_lacrima_venom_fang",
+        "arcaneguilds:item_poison_dragon_slayer_corrosive_coil",
+        "arcaneguilds:item_poison_dragon_slayer_serpent_cloudburst",
+        "arcaneguilds:item_poison_dragon_slayer_toxin_resonance"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

@@ -1,0 +1,42 @@
+{
+  "title": "Memory-Make: Winter Memory",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 7,
+  "cooldown_ticks": 21,
+  "damage": 17,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.72,
+    "armored_contact": true,
+    "armor_piercing": true,
+    "duration_ticks": 12,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_memory_make_memory_make_winter_memory",
+    "seal": "script_magic",
+    "tint": "#B465E8"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:memory_make",
+  "element": "arcane",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_memory_make_recollection_locket",
+  "requires_item": [
+    "arcaneguilds:gear_memory_make_recollection_locket"
+  ]
+}

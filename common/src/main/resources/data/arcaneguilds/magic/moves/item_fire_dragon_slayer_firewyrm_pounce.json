@@ -1,0 +1,41 @@
+{
+  "title": "Firewyrm Pounce",
+  "school": "arcaneguilds:fire_dragon_slayer",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 5,
+  "cooldown_ticks": 28,
+  "damage": 13,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.4,
+    "knockback": 0.3,
+    "break_guard": true,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_fire_dragon_slayer_firewyrm_pounce",
+    "seal": "fire",
+    "tint": "#FF7544"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_fire_dragon_slayer_fire_dragon_scale_charm",
+  "requires_item": [
+    "arcaneguilds:gear_fire_dragon_slayer_fire_dragon_scale_charm"
+  ]
+}

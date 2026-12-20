@@ -1,0 +1,40 @@
+{
+  "title": "Marked Talon",
+  "school": "arcaneguilds:white_dragon_slayer",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 5,
+  "cooldown_ticks": 23,
+  "damage": 14,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "lane_cut",
+    "width": 0.65,
+    "duration_ticks": 12,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_white_dragon_slayer_marked_talon",
+    "seal": "heavenly_body",
+    "tint": "#FFF4C8"
+  },
+  "element": "light",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_white_dragon_slayer_stigma_gauntlet",
+  "requires_item": [
+    "arcaneguilds:gear_white_dragon_slayer_stigma_gauntlet"
+  ]
+}

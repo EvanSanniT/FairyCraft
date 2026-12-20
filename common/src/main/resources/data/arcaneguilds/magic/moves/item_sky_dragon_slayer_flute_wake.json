@@ -1,0 +1,39 @@
+{
+  "title": "Flute Wake",
+  "school": "arcaneguilds:sky_dragon_slayer",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 37,
+  "damage": 14,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 1.35,
+    "width": 0.65,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_sky_dragon_slayer_flute_wake",
+    "seal": "wind",
+    "tint": "#AEF9DF"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_sky_dragon_slayer_reed_flute",
+  "requires_item": [
+    "arcaneguilds:gear_sky_dragon_slayer_reed_flute"
+  ]
+}

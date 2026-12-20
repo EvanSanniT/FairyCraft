@@ -17,7 +17,19 @@
     "arcaneguilds:solid_script_thunder",
     "arcaneguilds:solid_script_drill",
     "arcaneguilds:solid_script_bullet",
-    "arcaneguilds:solid_script_shine"
+    "arcaneguilds:solid_script_shine",
+    "arcaneguilds:item_solid_script_solid_script_scratch",
+    "arcaneguilds:item_solid_script_solid_script_fold",
+    "arcaneguilds:item_solid_script_solid_script_splinter",
+    "arcaneguilds:item_solid_script_solid_script_stamp",
+    "arcaneguilds:item_solid_script_solid_script_visor",
+    "arcaneguilds:item_solid_script_solid_script_stitch",
+    "arcaneguilds:item_solid_script_solid_script_edge",
+    "arcaneguilds:item_solid_script_solid_script_seal",
+    "arcaneguilds:item_solid_script_solid_script_read_ahead",
+    "arcaneguilds:item_solid_script_solid_script_cross_out",
+    "arcaneguilds:item_solid_script_solid_script_full_stop",
+    "arcaneguilds:item_solid_script_solid_script_double_line"
   ],
   "grows": {
     "arcaneguilds:solid_script_iron": "arcaneguilds:solid_script_fire",
@@ -35,5 +47,76 @@
   "movement_moves": [
     "arcaneguilds:solid_script_slip",
     "arcaneguilds:solid_script_air"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_solid_script_chalk_stub",
+      "title": "Chalk Stub",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_solid_script_solid_script_scratch"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_solid_script_leather_bound_primer",
+      "title": "Leather-Bound Primer",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_solid_script_solid_script_fold",
+        "arcaneguilds:item_solid_script_solid_script_splinter"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_solid_script_rune_typeset",
+      "title": "Rune Typeset",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_solid_script_solid_script_stamp",
+        "arcaneguilds:item_solid_script_solid_script_visor"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_solid_script_silver_nib_quill",
+      "title": "Silver Nib Quill",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_solid_script_solid_script_stitch",
+        "arcaneguilds:item_solid_script_solid_script_edge",
+        "arcaneguilds:item_solid_script_solid_script_seal"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_solid_script_gale_force_reading_glasses",
+      "title": "Gale-Force Reading Glasses",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:spyglass",
+      "moves": [
+        "arcaneguilds:item_solid_script_solid_script_read_ahead",
+        "arcaneguilds:item_solid_script_solid_script_cross_out",
+        "arcaneguilds:item_solid_script_solid_script_full_stop",
+        "arcaneguilds:item_solid_script_solid_script_double_line"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

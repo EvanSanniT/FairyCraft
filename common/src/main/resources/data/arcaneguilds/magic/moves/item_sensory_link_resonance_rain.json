@@ -1,0 +1,40 @@
+{
+  "title": "Resonance Rain",
+  "school": "arcaneguilds:sensory_link",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 22,
+  "damage": 10,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 3,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.4,
+    "width": 0.5,
+    "pierce": true,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_sensory_link_resonance_rain",
+    "seal": "sensory_link",
+    "tint": "#16A085"
+  },
+  "element": "arcane",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_sensory_link_resonance_ribbon",
+  "requires_item": [
+    "arcaneguilds:gear_sensory_link_resonance_ribbon"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "title": "Chain Lash",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 26,
+  "damage": 16,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "lane_cut",
+    "width": 0.8,
+    "duration_ticks": 12,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_iron_dragon_slayer_chain_lash",
+    "seal": "earth",
+    "tint": "#A9B1C4"
+  },
+  "damage_type": "physical",
+  "school": "arcaneguilds:iron_dragon_slayer",
+  "element": "iron",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_iron_dragon_slayer_steel_chain_cuff",
+  "requires_item": [
+    "arcaneguilds:gear_iron_dragon_slayer_steel_chain_cuff"
+  ]
+}

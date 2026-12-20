@@ -18,7 +18,19 @@
     "arcaneguilds:arms",
     "arcaneguilds:armor",
     "arcaneguilds:milky_way",
-    "arcaneguilds:shattering_light_sky_drill"
+    "arcaneguilds:shattering_light_sky_drill",
+    "arcaneguilds:item_sky_dragon_slayer_feather_lift",
+    "arcaneguilds:item_sky_dragon_slayer_flute_wake",
+    "arcaneguilds:item_sky_dragon_slayer_restoring_note",
+    "arcaneguilds:item_sky_dragon_slayer_tailwind_pulse",
+    "arcaneguilds:item_sky_dragon_slayer_kiteguard",
+    "arcaneguilds:item_sky_dragon_slayer_chime_mending",
+    "arcaneguilds:item_sky_dragon_slayer_skywake_burst",
+    "arcaneguilds:item_sky_dragon_slayer_restoring_draft",
+    "arcaneguilds:item_sky_dragon_slayer_sky_scale_blessing",
+    "arcaneguilds:item_sky_dragon_slayer_azure_wing_sweep",
+    "arcaneguilds:item_sky_dragon_slayer_clearwind_breath",
+    "arcaneguilds:item_sky_dragon_slayer_dragons_uplift"
   ],
   "stat_weights": {
     "strength": 0.05,
@@ -58,5 +70,76 @@
   "movement_moves": [
     "arcaneguilds:breeze_slip",
     "arcaneguilds:momentary_wind"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_sky_dragon_slayer_sky_feather_pin",
+      "title": "Sky Feather Pin",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_sky_dragon_slayer_feather_lift"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_sky_dragon_slayer_reed_flute",
+      "title": "Reed Flute",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_sky_dragon_slayer_flute_wake",
+        "arcaneguilds:item_sky_dragon_slayer_restoring_note"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_sky_dragon_slayer_tailwind_ribbon",
+      "title": "Tailwind Ribbon",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_sky_dragon_slayer_tailwind_pulse",
+        "arcaneguilds:item_sky_dragon_slayer_kiteguard"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_sky_dragon_slayer_sky_dragon_wind_chimes",
+      "title": "Sky Dragon Wind Chimes",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:bell",
+      "moves": [
+        "arcaneguilds:item_sky_dragon_slayer_chime_mending",
+        "arcaneguilds:item_sky_dragon_slayer_skywake_burst",
+        "arcaneguilds:item_sky_dragon_slayer_restoring_draft"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_sky_dragon_slayer_sky_dragon_scale_charm",
+      "title": "Sky Dragon Scale Charm",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:echo_shard",
+      "moves": [
+        "arcaneguilds:item_sky_dragon_slayer_sky_scale_blessing",
+        "arcaneguilds:item_sky_dragon_slayer_azure_wing_sweep",
+        "arcaneguilds:item_sky_dragon_slayer_clearwind_breath",
+        "arcaneguilds:item_sky_dragon_slayer_dragons_uplift"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

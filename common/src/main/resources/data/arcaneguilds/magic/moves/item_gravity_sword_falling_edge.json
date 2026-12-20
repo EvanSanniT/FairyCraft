@@ -1,0 +1,42 @@
+{
+  "title": "Falling Edge",
+  "school": "arcaneguilds:gravity_sword",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 11,
+  "cooldown_ticks": 20,
+  "damage": 10,
+  "range": 0,
+  "radius": 3.2,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 3.2,
+    "knockback": 1.0,
+    "vertical_push": 0.3,
+    "duration_ticks": 14,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_gravity_sword_falling_edge",
+    "seal": "gravity_sword",
+    "tint": "#BB91F5"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "requires_item": [
+    "arcaneguilds:gear_gravity_sword_stone_weighted_scabbard"
+  ],
+  "form": "arcaneguilds:gear_gravity_sword_stone_weighted_scabbard"
+}

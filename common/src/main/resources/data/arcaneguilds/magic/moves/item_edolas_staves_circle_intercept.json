@@ -1,0 +1,40 @@
+{
+  "title": "Circle Intercept",
+  "school": "arcaneguilds:edolas_staves",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 10,
+  "cooldown_ticks": 19,
+  "damage": 12,
+  "range": 12,
+  "radius": 3.0,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 34,
+    "fx_height": 7.0,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_edolas_staves_circle_intercept",
+    "seal": "edolas_staves",
+    "tint": "#CF97FF"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "requires_item": [
+    "arcaneguilds:gear_edolas_staves_layered_circle_staves"
+  ],
+  "form": "arcaneguilds:gear_edolas_staves_layered_circle_staves"
+}

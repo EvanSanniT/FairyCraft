@@ -1,0 +1,38 @@
+{
+  "title": "Totem Tap",
+  "school": "arcaneguilds:seith_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 9,
+  "cooldown_ticks": 23,
+  "damage": 12,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.5,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_seith_magic_totem_tap",
+    "seal": "seith_magic",
+    "tint": "#AE86EA"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "requires_item": [
+    "arcaneguilds:gear_seith_magic_threaded_wood_totem"
+  ],
+  "form": "arcaneguilds:gear_seith_magic_threaded_wood_totem"
+}

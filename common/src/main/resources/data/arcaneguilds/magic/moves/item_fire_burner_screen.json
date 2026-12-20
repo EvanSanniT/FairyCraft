@@ -1,0 +1,42 @@
+{
+  "title": "Burner Screen",
+  "school": "arcaneguilds:fire",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 0,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 3.5,
+    "duration_ticks": 20,
+    "effects": "blindness:80:0",
+    "self_effects": "invisibility:80:0",
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_fire_burner_screen",
+    "seal": "fire",
+    "tint": "#FF7A1E"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_fire_violet_flame_burner",
+  "requires_item": [
+    "arcaneguilds:gear_fire_violet_flame_burner"
+  ]
+}

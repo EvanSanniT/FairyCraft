@@ -17,7 +17,19 @@
     "arcaneguilds:spirit_lance",
     "arcaneguilds:totem_guard",
     "arcaneguilds:puppet_chain",
-    "arcaneguilds:soul_lantern"
+    "arcaneguilds:soul_lantern",
+    "arcaneguilds:item_seith_magic_totem_tap",
+    "arcaneguilds:item_seith_magic_spool_lash",
+    "arcaneguilds:item_seith_magic_twin_spool_guard",
+    "arcaneguilds:item_seith_magic_orbit_crossfire",
+    "arcaneguilds:item_seith_magic_mask_phalanx",
+    "arcaneguilds:item_seith_magic_ring_formation",
+    "arcaneguilds:item_seith_magic_orbit_reversal",
+    "arcaneguilds:item_seith_magic_totem_interpose",
+    "arcaneguilds:item_seith_magic_pinwheel_formation",
+    "arcaneguilds:item_seith_magic_doll_encirclement",
+    "arcaneguilds:item_seith_magic_marionette_screen",
+    "arcaneguilds:item_seith_magic_fivefold_volley"
   ],
   "grows": {
     "arcaneguilds:victory_formation": "arcaneguilds:line_formation",
@@ -35,5 +47,76 @@
   "movement_moves": [
     "arcaneguilds:puppet_sway",
     "arcaneguilds:doll_switch"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_seith_magic_threaded_wood_totem",
+      "title": "Threaded Wood Totem",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:totem_of_undying",
+      "moves": [
+        "arcaneguilds:item_seith_magic_totem_tap"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_seith_magic_carved_soul_spools",
+      "title": "Carved Soul Spools",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_seith_magic_spool_lash",
+        "arcaneguilds:item_seith_magic_twin_spool_guard"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_seith_magic_masked_orbit_totems",
+      "title": "Masked Orbit Totems",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:totem_of_undying",
+      "moves": [
+        "arcaneguilds:item_seith_magic_orbit_crossfire",
+        "arcaneguilds:item_seith_magic_mask_phalanx"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_seith_magic_soul_totem_ring",
+      "title": "Soul Totem Ring",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:amethyst_shard",
+      "moves": [
+        "arcaneguilds:item_seith_magic_ring_formation",
+        "arcaneguilds:item_seith_magic_orbit_reversal",
+        "arcaneguilds:item_seith_magic_totem_interpose"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_seith_magic_soul_dolls",
+      "title": "Soul Dolls",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:totem_of_undying",
+      "moves": [
+        "arcaneguilds:item_seith_magic_pinwheel_formation",
+        "arcaneguilds:item_seith_magic_doll_encirclement",
+        "arcaneguilds:item_seith_magic_marionette_screen",
+        "arcaneguilds:item_seith_magic_fivefold_volley"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

@@ -1,0 +1,42 @@
+{
+  "title": "Eye of the Scythe",
+  "school": "arcaneguilds:wind",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 17,
+  "damage": 10,
+  "range": 0,
+  "radius": 3.2,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 3.2,
+    "knockback": 1.0,
+    "vertical_push": 0.3,
+    "duration_ticks": 14,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_wind_eye_of_the_scythe",
+    "seal": "wind",
+    "tint": "#BAF6DD"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_wind_cyclone_scythe",
+  "requires_item": [
+    "arcaneguilds:gear_wind_cyclone_scythe"
+  ]
+}

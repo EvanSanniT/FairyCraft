@@ -1,0 +1,42 @@
+{
+  "title": "Current Bite",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 7,
+  "cooldown_ticks": 30,
+  "damage": 17,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.72,
+    "armored_contact": true,
+    "armor_piercing": true,
+    "duration_ticks": 12,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_lightning_dragon_slayer_current_bite",
+    "seal": "lightning",
+    "tint": "#F8D846"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:lightning_dragon_slayer",
+  "element": "lightning",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_lightning_dragon_slayer_copper_fang_band",
+  "requires_item": [
+    "arcaneguilds:gear_lightning_dragon_slayer_copper_fang_band"
+  ]
+}

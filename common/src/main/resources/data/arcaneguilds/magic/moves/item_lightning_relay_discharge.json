@@ -1,0 +1,41 @@
+{
+  "title": "Relay Discharge",
+  "school": "arcaneguilds:lightning",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 9,
+  "cooldown_ticks": 17,
+  "damage": 11,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.45,
+    "slow_ticks": 60,
+    "slow_amp": 1,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_lightning_relay_discharge",
+    "seal": "lightning",
+    "tint": "#B8F0FF"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_lightning_thunder_palace_relay",
+  "requires_item": [
+    "arcaneguilds:gear_lightning_thunder_palace_relay"
+  ]
+}

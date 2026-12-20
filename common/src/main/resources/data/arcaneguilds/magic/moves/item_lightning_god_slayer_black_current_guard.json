@@ -1,0 +1,40 @@
+{
+  "title": "Black Current Guard",
+  "school": "arcaneguilds:lightning_god_slayer",
+  "slot": 3,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 4,
+  "cooldown_ticks": 28,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "damage_reduction": 0.2,
+    "shock_melee": 3,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_lightning_god_slayer_black_current_guard",
+    "seal": "lightning",
+    "tint": "#1B1528"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_lightning_god_slayer_black_lightning_shrine_relic",
+  "requires_item": [
+    "arcaneguilds:gear_lightning_god_slayer_black_lightning_shrine_relic"
+  ]
+}

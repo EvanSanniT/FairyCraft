@@ -1,0 +1,40 @@
+{
+  "title": "Lodestone Sweep",
+  "school": "arcaneguilds:gravity_sword",
+  "slot": 1,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 10,
+  "cooldown_ticks": 22,
+  "damage": 12,
+  "range": 12,
+  "radius": 3.0,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 12,
+    "duration_ticks": 34,
+    "fx_height": 7.0,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_gravity_sword_lodestone_sweep",
+    "seal": "gravity_sword",
+    "tint": "#BB91F5"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "requires_item": [
+    "arcaneguilds:gear_gravity_sword_lodestone_sword"
+  ],
+  "form": "arcaneguilds:gear_gravity_sword_lodestone_sword"
+}

@@ -1,0 +1,40 @@
+{
+  "title": "Resonant Chord",
+  "school": "arcaneguilds:edolas_staves",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 19,
+  "damage": 12,
+  "range": 22,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.7,
+    "pierce": true,
+    "slow_ticks": 30,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_edolas_staves_resonant_chord",
+    "seal": "edolas_staves",
+    "tint": "#CF97FF"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "requires_item": [
+    "arcaneguilds:gear_edolas_staves_layered_circle_staves"
+  ],
+  "form": "arcaneguilds:gear_edolas_staves_layered_circle_staves"
+}

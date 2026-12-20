@@ -17,7 +17,19 @@
     "arcaneguilds:lightning_gods_dark_arc",
     "arcaneguilds:lightning_gods_static_ward",
     "arcaneguilds:lightning_gods_judgment",
-    "arcaneguilds:lightning_gods_black_dive"
+    "arcaneguilds:lightning_gods_black_dive",
+    "arcaneguilds:item_lightning_god_slayer_black_copper_spark",
+    "arcaneguilds:item_lightning_god_slayer_shrine_arc",
+    "arcaneguilds:item_lightning_god_slayer_grounded_oath",
+    "arcaneguilds:item_lightning_god_slayer_insulator_break",
+    "arcaneguilds:item_lightning_god_slayer_black_static_barrage",
+    "arcaneguilds:item_lightning_god_slayer_obsidian_conduit",
+    "arcaneguilds:item_lightning_god_slayer_temple_thunderbolt",
+    "arcaneguilds:item_lightning_god_slayer_black_current_guard",
+    "arcaneguilds:item_lightning_god_slayer_thunder_shrine_salvo",
+    "arcaneguilds:item_lightning_god_slayer_black_circuit_break",
+    "arcaneguilds:item_lightning_god_slayer_ionised_shrine",
+    "arcaneguilds:item_lightning_god_slayer_obsidian_thunderhead"
   ],
   "stat_weights": {
     "strength": 0.25,
@@ -53,5 +65,76 @@
   "movement_moves": [
     "arcaneguilds:black_spark_step",
     "arcaneguilds:umbral_arc"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_lightning_god_slayer_black_copper_ring",
+      "title": "Black Copper Ring",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:amethyst_shard",
+      "moves": [
+        "arcaneguilds:item_lightning_god_slayer_black_copper_spark"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_lightning_god_slayer_shrine_conductor",
+      "title": "Shrine Conductor",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_lightning_god_slayer_shrine_arc",
+        "arcaneguilds:item_lightning_god_slayer_grounded_oath"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_lightning_god_slayer_obsidian_insulator",
+      "title": "Obsidian Insulator",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_lightning_god_slayer_insulator_break",
+        "arcaneguilds:item_lightning_god_slayer_black_static_barrage"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_lightning_god_slayer_black_lightning_shrine_relic",
+      "title": "Black Lightning Shrine Relic",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_lightning_god_slayer_obsidian_conduit",
+        "arcaneguilds:item_lightning_god_slayer_temple_thunderbolt",
+        "arcaneguilds:item_lightning_god_slayer_black_current_guard"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_lightning_god_slayer_thunder_shrine_cannon",
+      "title": "Thunder Shrine Cannon",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_lightning_god_slayer_thunder_shrine_salvo",
+        "arcaneguilds:item_lightning_god_slayer_black_circuit_break",
+        "arcaneguilds:item_lightning_god_slayer_ionised_shrine",
+        "arcaneguilds:item_lightning_god_slayer_obsidian_thunderhead"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

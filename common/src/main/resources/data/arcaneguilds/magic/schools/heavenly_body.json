@@ -17,7 +17,19 @@
     "arcaneguilds:heavenly_body_singularity",
     "arcaneguilds:heavenly_body_corona",
     "arcaneguilds:heavenly_body_shooting_star",
-    "arcaneguilds:heavenly_body_eclipse"
+    "arcaneguilds:heavenly_body_eclipse",
+    "arcaneguilds:item_heavenly_body_first_star",
+    "arcaneguilds:item_heavenly_body_meridian_ray",
+    "arcaneguilds:item_heavenly_body_zenith_sweep",
+    "arcaneguilds:item_heavenly_body_comet_trail",
+    "arcaneguilds:item_heavenly_body_aphelion_flash",
+    "arcaneguilds:item_heavenly_body_orrery_orbit",
+    "arcaneguilds:item_heavenly_body_conjunction_beam",
+    "arcaneguilds:item_heavenly_body_zenith_guard",
+    "arcaneguilds:item_heavenly_body_seven_star_meridian",
+    "arcaneguilds:item_heavenly_body_dark_starfall",
+    "arcaneguilds:item_heavenly_body_constellation_gate",
+    "arcaneguilds:item_heavenly_body_perihelion_lance"
   ],
   "grows": {
     "arcaneguilds:meteor": "arcaneguilds:altairis",
@@ -38,5 +50,76 @@
   ],
   "full_forms": [
     "arcaneguilds:astral_body_full"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_heavenly_body_star_chart_wand",
+      "title": "Star-Chart Wand",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_heavenly_body_first_star"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_heavenly_body_meridian_staff",
+      "title": "Meridian Staff",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:blaze_rod",
+      "moves": [
+        "arcaneguilds:item_heavenly_body_meridian_ray",
+        "arcaneguilds:item_heavenly_body_zenith_sweep"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_heavenly_body_cometglass_staff",
+      "title": "Cometglass Staff",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:blaze_rod",
+      "moves": [
+        "arcaneguilds:item_heavenly_body_comet_trail",
+        "arcaneguilds:item_heavenly_body_aphelion_flash"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_heavenly_body_orrery_staff",
+      "title": "Orrery Staff",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:blaze_rod",
+      "moves": [
+        "arcaneguilds:item_heavenly_body_orrery_orbit",
+        "arcaneguilds:item_heavenly_body_conjunction_beam",
+        "arcaneguilds:item_heavenly_body_zenith_guard"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_heavenly_body_seven_star_staff",
+      "title": "Seven-Star Staff",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:blaze_rod",
+      "moves": [
+        "arcaneguilds:item_heavenly_body_seven_star_meridian",
+        "arcaneguilds:item_heavenly_body_dark_starfall",
+        "arcaneguilds:item_heavenly_body_constellation_gate",
+        "arcaneguilds:item_heavenly_body_perihelion_lance"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

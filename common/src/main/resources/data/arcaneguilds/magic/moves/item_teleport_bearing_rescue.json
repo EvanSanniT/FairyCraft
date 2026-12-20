@@ -1,0 +1,39 @@
+{
+  "title": "Bearing Rescue",
+  "school": "arcaneguilds:teleport",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "shield",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 4
+  },
+  "cost": 6,
+  "cooldown_ticks": 32,
+  "damage": 0,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 0,
+  "behavior": {
+    "type": "arcaneguilds:blink",
+    "kind": "back",
+    "self_effects": "speed:60:1,resistance:60:0",
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_teleport_bearing_rescue",
+    "seal": "teleport",
+    "tint": "#C9B3FF"
+  },
+  "element": "spatial",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_teleport_recall_compass",
+  "requires_item": [
+    "arcaneguilds:gear_teleport_recall_compass"
+  ]
+}

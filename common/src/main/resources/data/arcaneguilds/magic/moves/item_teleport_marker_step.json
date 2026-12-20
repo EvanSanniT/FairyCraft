@@ -1,0 +1,41 @@
+{
+  "title": "Marker Step",
+  "school": "arcaneguilds:teleport",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 8,
+  "cooldown_ticks": 30,
+  "damage": 12,
+  "range": 18,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "long_cooldown": true,
+    "type": "arcaneguilds:blink",
+    "kind": "behind",
+    "behind_offset": 1.5,
+    "width": 0.75,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_teleport_marker_step",
+    "seal": "teleport",
+    "tint": "#C9B3FF"
+  },
+  "element": "spatial",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_teleport_route_marker",
+  "requires_item": [
+    "arcaneguilds:gear_teleport_route_marker"
+  ]
+}

@@ -17,7 +17,19 @@
     "arcaneguilds:sky_gods_spiral",
     "arcaneguilds:sky_gods_wind_lance",
     "arcaneguilds:sky_gods_dark_breeze",
-    "arcaneguilds:sky_gods_storm_crown"
+    "arcaneguilds:sky_gods_storm_crown",
+    "arcaneguilds:item_sky_god_slayer_black_feather_dart",
+    "arcaneguilds:item_sky_god_slayer_shrine_updraft",
+    "arcaneguilds:item_sky_god_slayer_black_chime_heal",
+    "arcaneguilds:item_sky_god_slayer_inkwind_slash",
+    "arcaneguilds:item_sky_god_slayer_sash_renewal",
+    "arcaneguilds:item_sky_god_slayer_shrine_tempest",
+    "arcaneguilds:item_sky_god_slayer_black_gale_benediction",
+    "arcaneguilds:item_sky_god_slayer_shrine_dance",
+    "arcaneguilds:item_sky_god_slayer_onyx_skyburst",
+    "arcaneguilds:item_sky_god_slayer_black_wind_renewal",
+    "arcaneguilds:item_sky_god_slayer_midnight_updraft",
+    "arcaneguilds:item_sky_god_slayer_tempest_offering"
   ],
   "stat_weights": {
     "strength": 0.05,
@@ -51,5 +63,76 @@
   "movement_moves": [
     "arcaneguilds:dark_squall_step",
     "arcaneguilds:black_gale_glide"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_sky_god_slayer_black_feather_cord",
+      "title": "Black Feather Cord",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_sky_god_slayer_black_feather_dart"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_sky_god_slayer_storm_shrine_chime",
+      "title": "Storm Shrine Chime",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:bell",
+      "moves": [
+        "arcaneguilds:item_sky_god_slayer_shrine_updraft",
+        "arcaneguilds:item_sky_god_slayer_black_chime_heal"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_sky_god_slayer_inkwind_sash",
+      "title": "Inkwind Sash",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_sky_god_slayer_inkwind_slash",
+        "arcaneguilds:item_sky_god_slayer_sash_renewal"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_sky_god_slayer_black_wind_shrine_relic",
+      "title": "Black Wind Shrine Relic",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_sky_god_slayer_shrine_tempest",
+        "arcaneguilds:item_sky_god_slayer_black_gale_benediction",
+        "arcaneguilds:item_sky_god_slayer_shrine_dance"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_sky_god_slayer_onyx_sky_censer",
+      "title": "Onyx Sky Censer",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_sky_god_slayer_onyx_skyburst",
+        "arcaneguilds:item_sky_god_slayer_black_wind_renewal",
+        "arcaneguilds:item_sky_god_slayer_midnight_updraft",
+        "arcaneguilds:item_sky_god_slayer_tempest_offering"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

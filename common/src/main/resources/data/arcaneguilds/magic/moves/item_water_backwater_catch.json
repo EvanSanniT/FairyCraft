@@ -1,0 +1,38 @@
+{
+  "title": "Backwater Catch",
+  "school": "arcaneguilds:water",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 21,
+  "damage": 13,
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.6,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_water_backwater_catch",
+    "seal": "water",
+    "tint": "#53C8F4"
+  },
+  "element": "water",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_water_reed_wrapped_flask",
+  "requires_item": [
+    "arcaneguilds:gear_water_reed_wrapped_flask"
+  ]
+}

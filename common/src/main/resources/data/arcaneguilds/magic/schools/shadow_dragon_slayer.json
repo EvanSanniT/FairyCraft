@@ -18,7 +18,19 @@
     "arcaneguilds:shadow_dragons_dark_claw",
     "arcaneguilds:shadow_dragons_umbra_dive",
     "arcaneguilds:shadow_dragons_hollow_roar",
-    "arcaneguilds:shadow_dragons_eclipse"
+    "arcaneguilds:shadow_dragons_eclipse",
+    "arcaneguilds:item_shadow_dragon_slayer_sootglass_slash",
+    "arcaneguilds:item_shadow_dragon_slayer_umbral_tail_sweep",
+    "arcaneguilds:item_shadow_dragon_slayer_fade_step",
+    "arcaneguilds:item_shadow_dragon_slayer_blackwing_slice",
+    "arcaneguilds:item_shadow_dragon_slayer_umbral_wing_rush",
+    "arcaneguilds:item_shadow_dragon_slayer_clasp_ambush",
+    "arcaneguilds:item_shadow_dragon_slayer_dusk_bind",
+    "arcaneguilds:item_shadow_dragon_slayer_eclipse_step",
+    "arcaneguilds:item_shadow_dragon_slayer_lacrima_eclipse_fang",
+    "arcaneguilds:item_shadow_dragon_slayer_shadowcoil_rush",
+    "arcaneguilds:item_shadow_dragon_slayer_midnight_wings",
+    "arcaneguilds:item_shadow_dragon_slayer_lightless_roar"
   ],
   "stat_weights": {
     "strength": 0.15,
@@ -56,5 +68,76 @@
   "movement_moves": [
     "arcaneguilds:shadow_slip",
     "arcaneguilds:shadow_sink"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_shadow_dragon_slayer_sootglass_ring",
+      "title": "Sootglass Ring",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:amethyst_shard",
+      "moves": [
+        "arcaneguilds:item_shadow_dragon_slayer_sootglass_slash"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_shadow_dragon_slayer_umbral_tail_charm",
+      "title": "Umbral Tail Charm",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:echo_shard",
+      "moves": [
+        "arcaneguilds:item_shadow_dragon_slayer_umbral_tail_sweep",
+        "arcaneguilds:item_shadow_dragon_slayer_fade_step"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_shadow_dragon_slayer_blackwing_dagger",
+      "title": "Blackwing Dagger",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:iron_sword",
+      "moves": [
+        "arcaneguilds:item_shadow_dragon_slayer_blackwing_slice",
+        "arcaneguilds:item_shadow_dragon_slayer_umbral_wing_rush"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_shadow_dragon_slayer_dusk_cloak_clasp",
+      "title": "Dusk Cloak Clasp",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_shadow_dragon_slayer_clasp_ambush",
+        "arcaneguilds:item_shadow_dragon_slayer_dusk_bind",
+        "arcaneguilds:item_shadow_dragon_slayer_eclipse_step"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_shadow_dragon_slayer_shadow_dragon_lacrima_focus",
+      "title": "Shadow Dragon Lacrima Focus",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:amethyst_shard",
+      "moves": [
+        "arcaneguilds:item_shadow_dragon_slayer_lacrima_eclipse_fang",
+        "arcaneguilds:item_shadow_dragon_slayer_shadowcoil_rush",
+        "arcaneguilds:item_shadow_dragon_slayer_midnight_wings",
+        "arcaneguilds:item_shadow_dragon_slayer_lightless_roar"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

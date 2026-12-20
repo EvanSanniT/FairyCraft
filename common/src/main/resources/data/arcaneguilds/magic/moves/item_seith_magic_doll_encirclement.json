@@ -1,0 +1,43 @@
+{
+  "title": "Doll Encirclement",
+  "school": "arcaneguilds:seith_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 18,
+  "damage": 6,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 3,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "count": 3,
+    "spread_rad": 0.2,
+    "width": 0.35,
+    "duration_ticks": 12,
+    "max_hits_per_target": 2,
+    "reset_immunity": true,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_seith_magic_doll_encirclement",
+    "seal": "seith_magic",
+    "tint": "#AE86EA"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "requires_item": [
+    "arcaneguilds:gear_seith_magic_soul_dolls"
+  ],
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_seith_magic_soul_dolls"
+}

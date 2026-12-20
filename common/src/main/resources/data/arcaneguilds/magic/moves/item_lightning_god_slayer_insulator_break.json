@@ -1,0 +1,39 @@
+{
+  "title": "Insulator Break",
+  "school": "arcaneguilds:lightning_god_slayer",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 29,
+  "damage": 14,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 1.35,
+    "width": 0.65,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_lightning_god_slayer_insulator_break",
+    "seal": "lightning",
+    "tint": "#1B1528"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_lightning_god_slayer_obsidian_insulator",
+  "requires_item": [
+    "arcaneguilds:gear_lightning_god_slayer_obsidian_insulator"
+  ]
+}

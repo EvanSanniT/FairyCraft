@@ -1,0 +1,42 @@
+{
+  "title": "Wristband Punch",
+  "school": "arcaneguilds:titan",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 4
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.9,
+    "knockback": 0.55,
+    "vertical_push": 0.2,
+    "duration_ticks": 12,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_titan_wristband_punch",
+    "seal": "titan",
+    "tint": "#E0AF71"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_titan_giants_wristband",
+  "requires_item": [
+    "arcaneguilds:gear_titan_giants_wristband"
+  ]
+}

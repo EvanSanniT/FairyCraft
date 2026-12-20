@@ -1,0 +1,39 @@
+{
+  "title": "Black Feather Dart",
+  "school": "arcaneguilds:sky_god_slayer",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 9,
+  "cooldown_ticks": 23,
+  "damage": 12,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.66,
+    "pierce": false,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_sky_god_slayer_black_feather_dart",
+    "seal": "wind",
+    "tint": "#181E24"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_sky_god_slayer_black_feather_cord",
+  "requires_item": [
+    "arcaneguilds:gear_sky_god_slayer_black_feather_cord"
+  ]
+}

@@ -275,6 +275,24 @@ public final class ModRegistry {
         }
     }
 
+    /** Step 4.9: school magic items come in sealed satchels, one per rarity. */
+    public static final java.util.Map<com.arcaneguilds.magic.kit.ArsenalEntry.Rarity, Supplier<Item>> ITEM_SATCHELS =
+            new java.util.EnumMap<>(com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.class);
+
+    static {
+        for (var r : com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.values()) {
+            var vanilla = switch (r) {
+                case COMMON -> net.minecraft.world.item.Rarity.COMMON;
+                case UNCOMMON -> net.minecraft.world.item.Rarity.UNCOMMON;
+                case RARE -> net.minecraft.world.item.Rarity.RARE;
+                case EPIC, LEGENDARY -> net.minecraft.world.item.Rarity.EPIC;
+            };
+            String name = "item_satchel_" + r.name().toLowerCase(java.util.Locale.ROOT);
+            ITEM_SATCHELS.put(r, ITEMS.register(name, () ->
+                    new com.arcaneguilds.magic.ItemSatchel(r, new Item.Properties().stacksTo(16).rarity(vanilla))));
+        }
+    }
+
     public static final Supplier<CreativeModeTab> TAB =
             TABS.register(
                     "main",
@@ -298,6 +316,7 @@ public final class ModRegistry {
                                                                 out.accept(CELESTIAL_GATE_ITEM.get());
                                                                 LOST_ITEMS.values().forEach(i -> out.accept(i.get()));
                                                                 ARMOUR_CACHES.values().forEach(i -> out.accept(i.get()));
+                                                                ITEM_SATCHELS.values().forEach(i -> out.accept(i.get()));
                                                                 out.accept(ANIMA_FRAGMENT.get());
                                                                 out.accept(X_BALL.get());
                                                                 com.arcaneguilds.world.edolas.terrain.EdolasTerrain.tabItems()

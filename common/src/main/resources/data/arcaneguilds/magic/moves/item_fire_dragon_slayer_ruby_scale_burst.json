@@ -1,0 +1,39 @@
+{
+  "title": "Ruby Scale Burst",
+  "slot": 1,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 7,
+  "cooldown_ticks": 22,
+  "damage": 12,
+  "range": 12,
+  "radius": 2,
+  "max_targets": 3,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 1.15,
+    "pierce": true,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_fire_dragon_slayer_ruby_scale_burst",
+    "seal": "fire",
+    "tint": "#FF7544"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:fire_dragon_slayer",
+  "element": "fire",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_fire_dragon_slayer_fire_dragon_scale_charm",
+  "requires_item": [
+    "arcaneguilds:gear_fire_dragon_slayer_fire_dragon_scale_charm"
+  ]
+}

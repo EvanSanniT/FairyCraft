@@ -17,7 +17,7 @@ class Step31RulesTest {
             assertTrue(kit.lostMagic());
             assertFalse(new MagicData().bind(school, 0));
             assertEquals(2, kit.starterMoves().size());
-            assertEquals(10, kit.poolMoves().size(), "2 pool moves + 8 from pool wave A (step 4.6)");
+            assertEquals(10, PoolLadder.laddered(kit).size(), "2 pool moves + 8 from pool wave A (step 4.6)");
             assertTrue(com.arcaneguilds.magic.kit.Elements.VALID_ELEMENTS.contains(kit.lost().element()));
             assertEquals(List.of(), com.arcaneguilds.magic.kit.KitRules.validate(kit, MagicKits.bundled().moves()));
         }

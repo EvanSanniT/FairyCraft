@@ -1,0 +1,40 @@
+{
+  "title": "Waystone Relay",
+  "school": "arcaneguilds:teleport",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 17,
+  "damage": 14,
+  "range": 16,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 1.8,
+    "width": 0.5,
+    "knockback": 0.4,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_teleport_waystone_relay",
+    "seal": "teleport",
+    "tint": "#C9B3FF"
+  },
+  "element": "spatial",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_teleport_waystone",
+  "requires_item": [
+    "arcaneguilds:gear_teleport_waystone"
+  ]
+}

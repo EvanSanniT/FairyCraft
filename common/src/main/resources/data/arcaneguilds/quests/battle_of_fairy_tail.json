@@ -82,7 +82,7 @@
       "tasks": [{"type": "reach", "target": "kardia_cathedral", "text": "Enter Kardia Cathedral"},
                 {"type": "defeat", "target": "minecraft:breeze", "count": 1, "name": "Lightning Heir", "role": "boss",
                  "scale": 1.35, "tint": "FFE95C", "fx": "lightning", "at": "kardia_cathedral", "text": "Defeat the Lightning Heir"}],
-      "rewards": {"jewel": 1400, "cache": "legendary", "scrolls": ["pool"]}
+      "rewards": {"jewel": 1400, "cache": "legendary", "item_satchel": "legendary", "scrolls": ["pool"]}
     },
     {
       "id": "fantasia_lights", "title": "Parade of Lights", "giver": "guild_master", "turn_in": "town_festival_steward",

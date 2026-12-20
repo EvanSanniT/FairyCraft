@@ -1,0 +1,40 @@
+{
+  "title": "Dying Censer",
+  "school": "arcaneguilds:fire_god_slayer",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 4,
+  "cooldown_ticks": 24,
+  "damage": 14,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "lane_cut",
+    "width": 0.65,
+    "duration_ticks": 12,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_fire_god_slayer_dying_censer",
+    "seal": "fire",
+    "tint": "#211016"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_fire_god_slayer_obsidian_censer",
+  "requires_item": [
+    "arcaneguilds:gear_fire_god_slayer_obsidian_censer"
+  ]
+}

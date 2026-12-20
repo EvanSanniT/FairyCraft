@@ -1,0 +1,39 @@
+{
+  "title": "Eclipse Step",
+  "school": "arcaneguilds:shadow_dragon_slayer",
+  "slot": 3,
+  "role": "defensive",
+  "shape": "shield",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 5,
+  "cooldown_ticks": 25,
+  "damage": 0,
+  "range": 6,
+  "radius": 0,
+  "max_targets": 0,
+  "behavior": {
+    "type": "arcaneguilds:blink",
+    "kind": "rescue",
+    "swap_ally": false,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_shadow_dragon_slayer_eclipse_step",
+    "seal": "script_magic",
+    "tint": "#8054B3"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_shadow_dragon_slayer_dusk_cloak_clasp",
+  "requires_item": [
+    "arcaneguilds:gear_shadow_dragon_slayer_dusk_cloak_clasp"
+  ]
+}

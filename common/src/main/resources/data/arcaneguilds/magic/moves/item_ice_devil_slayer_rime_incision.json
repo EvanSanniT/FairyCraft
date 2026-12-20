@@ -1,0 +1,41 @@
+{
+  "title": "Rime Incision",
+  "school": "arcaneguilds:ice_devil_slayer",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 6,
+  "cooldown_ticks": 24,
+  "damage": 14,
+  "range": 4,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.65,
+    "duration_ticks": 12,
+    "knockback": 0.3,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_ice_devil_slayer_rime_incision",
+    "seal": "ice",
+    "tint": "#85C5FF"
+  },
+  "element": "ice",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_ice_devil_slayer_rime_carving_knife",
+  "requires_item": [
+    "arcaneguilds:gear_ice_devil_slayer_rime_carving_knife"
+  ]
+}

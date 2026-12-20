@@ -17,7 +17,19 @@
     "arcaneguilds:iron_rock_powder_explosion",
     "arcaneguilds:iron_rock_fist",
     "arcaneguilds:quicksand_grip",
-    "arcaneguilds:boulder_throw"
+    "arcaneguilds:boulder_throw",
+    "arcaneguilds:item_earth_granite_flick",
+    "arcaneguilds:item_earth_masons_tap",
+    "arcaneguilds:item_earth_quarry_shock",
+    "arcaneguilds:item_earth_slate_shards",
+    "arcaneguilds:item_earth_tablet_bulwark",
+    "arcaneguilds:item_earth_basalt_litany",
+    "arcaneguilds:item_earth_bead_circle",
+    "arcaneguilds:item_earth_stonefall_verse",
+    "arcaneguilds:item_earth_iron_bead_barrage",
+    "arcaneguilds:item_earth_pillar_litany",
+    "arcaneguilds:item_earth_earthen_sanctuary",
+    "arcaneguilds:item_earth_last_bead"
   ],
   "grows": {
     "arcaneguilds:talus": "arcaneguilds:iron_rock_spikes",
@@ -35,5 +47,76 @@
   "movement_moves": [
     "arcaneguilds:pebble_skim",
     "arcaneguilds:tectonic_vault"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_earth_granite_worry_stone",
+      "title": "Granite Worry Stone",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_earth_granite_flick"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_earth_quarry_mallet",
+      "title": "Quarry Mallet",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_earth_masons_tap",
+        "arcaneguilds:item_earth_quarry_shock"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_earth_slate_ward_tablet",
+      "title": "Slate Ward Tablet",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:paper",
+      "moves": [
+        "arcaneguilds:item_earth_slate_shards",
+        "arcaneguilds:item_earth_tablet_bulwark"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_earth_basalt_prayer_beads",
+      "title": "Basalt Prayer Beads",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:prismarine_crystals",
+      "moves": [
+        "arcaneguilds:item_earth_basalt_litany",
+        "arcaneguilds:item_earth_bead_circle",
+        "arcaneguilds:item_earth_stonefall_verse"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_earth_iron_rock_prayer_beads",
+      "title": "Iron Rock Prayer Beads",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:prismarine_crystals",
+      "moves": [
+        "arcaneguilds:item_earth_iron_bead_barrage",
+        "arcaneguilds:item_earth_pillar_litany",
+        "arcaneguilds:item_earth_earthen_sanctuary",
+        "arcaneguilds:item_earth_last_bead"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

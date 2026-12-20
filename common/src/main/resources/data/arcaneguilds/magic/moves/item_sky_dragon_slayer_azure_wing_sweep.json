@@ -1,0 +1,41 @@
+{
+  "title": "Azure Wing Sweep",
+  "school": "arcaneguilds:sky_dragon_slayer",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 6,
+  "cooldown_ticks": 25,
+  "damage": 12,
+  "range": 0,
+  "radius": 4,
+  "max_targets": 5,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 4,
+    "duration_ticks": 14,
+    "knockback": 0.35,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:item_sky_dragon_slayer_azure_wing_sweep",
+    "seal": "wind",
+    "tint": "#AEF9DF"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_sky_dragon_slayer_sky_dragon_scale_charm",
+  "requires_item": [
+    "arcaneguilds:gear_sky_dragon_slayer_sky_dragon_scale_charm"
+  ]
+}
