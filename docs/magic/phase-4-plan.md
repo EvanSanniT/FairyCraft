@@ -164,6 +164,7 @@ Planned:
 - **Fire Dragon's Wing Attack** (step 4.1): two sweeping arcs of flame swung from both arms, crossing in front of the Slayer, the way it looks in the show.
 - **Dragon Force, God Slayer's wrath and every Lost Magic power-up look like their element** (step 4.1): scales and flame patterns for Dragon Force in the element's colours, black flames and a halo of the god element for the God Slayers. **Strength target** *(Claude's numbers, checked by bot duels in step 4.18)*: a Slayer in Dragon Force beats one equal player clearly and loses narrowly to two (about 40% win rate against two equal players); starting point +35% damage and +20% damage taken reduction while active, up from today's values.
 - **Armour for everyone** (step 4.7): hidden armour slots for all players that raise Defense, with canon or story armour at every level (guild uniforms, Rune Knight armour, Council robes, Phantom and Tartaros gear, Edolas Royal Army plate; never Requip armour), dropped by story bosses and sold in towns. **Visible cosmetic slots** go on top (step 4.13), so armour never changes how you look unless you want it to.
+- **What shows on the body (Evan, Dec 20):** only **Requip armour** (each set gets its own original model, drawn while it is equipped) and **cosmetics**. The hidden armour sets and vanilla armour (iron, diamond...) are not drawn. Built in step 4.13 with the Wardrobe.
 - **Every Celestial key move uses its own spirit** (step 4.1, about 70 moves: today most borrow another school's look), and **from Prestige I a key can summon the real spirit to fight beside you for a set time** (step 4.8, joins the companion rule in section 10).
 - **Each Take Over soul gets its own partial transformation spells** (step 4.6): switching souls swaps the partial set (for example Beast Soul arm and roar, Satan Soul claw and wings, Animal Soul cat and bird).
 - **Every transformation goes on H** (step 4.2), not on spell slots: Take Over full and partial souls, Satan Soul, Dragon Force and Lost Magic power-ups. Movement forms stay on Shift+B. A school with more than one transformation picks which one H uses in the K menu.
@@ -190,7 +191,7 @@ Codex runs on **GPT-6.2 Sol (High)** for every step (Evan, Dec 18 20:00 UTC). Th
 | 4.10 | Engineering Bench, parts, SE-Plug, Earth Land vehicles, blueprints | Codex (Sol High) |
 | 4.11 | Other quests II: world events, dungeons, side stories, hidden quests, landmarks and the YUNG / Dungeons and Taverns mods (5b); story chapter 2: arcs 9 to 11 (Prestige I to II), Edolas magic rules and lacrima food | Gemini |
 | 4.12 | Pools wave B: all to 20 | Codex (Sol High) |
-| 4.13 | Wardrobe and cosmetics | Gemini |
+| 4.13 | Wardrobe and cosmetics; Requip armour drawn on the body | Gemini |
 | 4.14 | Other quests III: guild and town, crafting, mastery trials, tournaments, seasons; story chapter 3: arcs 12 to 14 (Prestige III to IV) | Gemini |
 | 4.15 | Story chapter 4: Tartaros (Prestige V), Face countdown; Wizard Saints (**Brad** for the world) | Gemini + Brad |
 | 4.16 | Pools wave C: all to 30 with Legendary moves | Codex (Sol High) |
