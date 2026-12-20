@@ -239,7 +239,7 @@
             {
               "function": "minecraft:set_custom_data",
               "tag": {
-                "move": "arcaneguilds:pool_b_heavenly_body_umbra"
+                "move": "arcaneguilds:pool_b_heavenly_body_perihelion"
               }
             }
           ]

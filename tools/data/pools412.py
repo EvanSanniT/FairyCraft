@@ -22,7 +22,7 @@ LOOKS = Path("common/src/main/java/com/arcaneguilds/magic/kit/PoolLooks412.java"
 NAMESPACE = "arcaneguilds:"
 PREFIX = "pool_b_"
 
-# Canon entries carry an asterisk, in the order approved in NAMES-4.12.md.
+# Canon entries carry an asterisk. The last entry is the school’s Prestige move.
 NAMES = {
     'animal_soul': 'Animal Soul: Quill Flick|Animal Soul: Webbed Sprint|Animal Soul: Spring Heel|Animal Soul: Shell Curl|Animal Soul: Feather Screen|Animal Soul: Burrow Feint|Animal Soul: Prowling Leap|Animal Soul: Migratory Flight',
     'arc_of_embodiment': 'Arc of Embodiment: Marionette Blade|Arc of Embodiment: Paper Drake|Arc of Embodiment: Glass Hound|Arc of Embodiment: Brass Mantis|Arc of Embodiment: Phantom Keep|Arc of Embodiment: Bronze Chariot|Arc of Embodiment: Serpent Ring|Arc of Embodiment: Colossus of Glass',
@@ -39,7 +39,7 @@ NAMES = {
     'fire_god_slayer': "Fire God's Soot Spear|Fire God's Black Brand|Fire God's Cauterizing Ring|Fire God's Ash Cloak|Fire God's Coalstorm|Fire God's Obsidian Wake|Fire God's Pitchflame Cage|Fire God's Sunless Furnace",
     'gravity_sword': '"Feather" Kata|"Pivot" Kata|"Sink" Kata|"Spiral" Kata|"Orbit" Kata|"Cleave" Kata|"Fall" Kata|"Event Horizon" Kata',
     'guns_magic': 'Bank Shot|Concussive Round|Pincer Shot|Scatter Chamber|Flare Round|Crossfire Round|Counterburst Shot|Full Magazine Salvo',
-    'heavenly_body': '*Heavenly Body: Sema|Heavenly Body: Star Needle|Heavenly Body: Umbra|Heavenly Body: Perihelion|Heavenly Body: Lagrange Ward|Heavenly Body: Celestial Meridian|Heavenly Body: Red Giant|Heavenly Body: Zodiac Arc',
+    'heavenly_body': 'Heavenly Body: Star Needle|Heavenly Body: Umbra|Heavenly Body: Perihelion|Heavenly Body: Lagrange Ward|Heavenly Body: Celestial Meridian|Heavenly Body: Red Giant|Heavenly Body: Zodiac Arc|*Heavenly Body: Sema',
     'high_speed': 'High Speed: Switchback|High Speed: Lateral Cut|High Speed: Stride Break|High Speed: Slip Turn|High Speed: Figure Eight|High Speed: Heel Reversal|High Speed: Burst Tackle|High Speed: Vanishing Lap',
     'ice_devil_slayer': "Ice Devil's Zeroth Hook|Ice Devil's Frost Seal|Ice Devil's Rime Crescent|Ice Devil's Hollow Guard|Ice Devil's Dark Hail|Ice Devil's Zeroth Chain|Ice Devil's Black Glacier|Ice Devil's Zeroth Whiteout",
     'ice_make': '*Ice-Make: Floor|*Ice-Make: Arrows|*Ice-Make: Cocoon|*Ice-Make: Cold Slicer|*Ice-Make: Crescent Blades|*Ice-Make: Heavy Knights|*Ice-Make: Death Scythe|*Ice-Make: Gungnir',
@@ -374,7 +374,11 @@ def main():
             else:
                 params["ladder_rank"] = ranks[index]
             kind = (order + index) % 3
-            if kind == 0:
+            if name == "heavenly_body_sema":
+                params["scroll_quest"] = "tower_of_heaven/the_towers_holy_mage"
+            elif name == "heavenly_body_zodiac_arc":
+                params["scroll_quest"] = "job_board/band_88_storm_lacrima"
+            elif kind == 0:
                 params["scroll_quest"] = STORY_QUESTS[(order + index // 3) % len(STORY_QUESTS)]
             elif kind == 1:
                 params["scroll_quest"] = OTHER_QUESTS[(order + index // 3) % len(OTHER_QUESTS)]

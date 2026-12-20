@@ -9,8 +9,8 @@
     "windup_ticks": 7
   },
   "cost": 8,
-  "cooldown_ticks": 23,
-  "damage": 15.0,
+  "cooldown_ticks": 20,
+  "damage": 12,
   "range": 14,
   "radius": 0,
   "max_targets": 1,
@@ -22,7 +22,7 @@
     "duration_ticks": 12,
     "self_effects": "slow_falling:60:0",
     "step412": true,
-    "ladder_prestige": 5,
+    "ladder_rank": "S",
     "scroll_quest": "job_board/band_88_storm_lacrima"
   },
   "fx": {

@@ -60,13 +60,13 @@ public class Step412Tests {
     public static void waveBScrollsHaveFixedFirstClearAndChestSources(GameTestHelper h) {
         var mage = MagicTrainingTests.survivalPlayer(h);
         h.assertTrue(Casting.state(mage).bind(School.HEAVENLY_BODY, 0), "Bind Heavenly Body Magic");
-        var quest = Step43Tests.quest("eisenwald/the_lullaby_awakens");
+        var quest = Step43Tests.quest("tower_of_heaven/the_towers_holy_mage");
         Quests.start(mage, quest);
-        h.assertTrue(Quests.forceComplete(mage, quest), "Clear Lullaby");
+        h.assertTrue(Quests.forceComplete(mage, quest), "Clear Tower of Heaven");
         String sema = "arcaneguilds:pool_b_heavenly_body_sema";
         h.assertTrue(scrolls(mage, sema) == 1, "The assigned arc gives Sema on its first clear");
         Quests.start(mage, quest);
-        h.assertTrue(Quests.forceComplete(mage, quest), "Repeat Lullaby");
+        h.assertTrue(Quests.forceComplete(mage, quest), "Repeat Tower of Heaven");
         h.assertTrue(scrolls(mage, sema) == 1, "Repeating the arc grants no new Sema scroll");
 
         var level = h.getLevel();

@@ -30,14 +30,14 @@
     "arcaneguilds:item_heavenly_body_dark_starfall",
     "arcaneguilds:item_heavenly_body_constellation_gate",
     "arcaneguilds:item_heavenly_body_perihelion_lance",
-    "arcaneguilds:pool_b_heavenly_body_sema",
     "arcaneguilds:pool_b_heavenly_body_star_needle",
     "arcaneguilds:pool_b_heavenly_body_umbra",
     "arcaneguilds:pool_b_heavenly_body_perihelion",
     "arcaneguilds:pool_b_heavenly_body_lagrange_ward",
     "arcaneguilds:pool_b_heavenly_body_celestial_meridian",
     "arcaneguilds:pool_b_heavenly_body_red_giant",
-    "arcaneguilds:pool_b_heavenly_body_zodiac_arc"
+    "arcaneguilds:pool_b_heavenly_body_zodiac_arc",
+    "arcaneguilds:pool_b_heavenly_body_sema"
   ],
   "grows": {
     "arcaneguilds:meteor": "arcaneguilds:altairis",

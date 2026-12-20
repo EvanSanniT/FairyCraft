@@ -179,7 +179,7 @@
             {
               "function": "minecraft:set_custom_data",
               "tag": {
-                "move": "arcaneguilds:pool_b_heavenly_body_celestial_meridian"
+                "move": "arcaneguilds:pool_b_heavenly_body_red_giant"
               }
             }
           ]

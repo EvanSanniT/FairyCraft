@@ -23,8 +23,8 @@
     "max_hits_per_target": 3,
     "reset_immunity": true,
     "step412": true,
-    "ladder_rank": "A",
-    "scroll_quest": "weeklies/weekly_outlaw_chief"
+    "ladder_rank": "B",
+    "scroll_quest": "eisenwald/the_lullaby_awakens"
   },
   "fx": {
     "seal": "heavenly_body",

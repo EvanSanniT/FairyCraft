@@ -22,7 +22,7 @@
     "duration_ticks": 10,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "galuna_island/the_ice_demon"
+    "scroll_chest": "common_chest"
   },
   "fx": {
     "seal": "heavenly_body",

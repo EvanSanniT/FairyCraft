@@ -9,8 +9,8 @@
     "windup_ticks": 7
   },
   "cost": 10,
-  "cooldown_ticks": 22,
-  "damage": 12,
+  "cooldown_ticks": 24,
+  "damage": 15.0,
   "range": 12,
   "radius": 3.0,
   "max_targets": 6,
@@ -20,8 +20,8 @@
     "duration_ticks": 34,
     "fx_height": 7.0,
     "step412": true,
-    "ladder_rank": "B",
-    "scroll_quest": "eisenwald/the_lullaby_awakens"
+    "ladder_prestige": 5,
+    "scroll_quest": "tower_of_heaven/the_towers_holy_mage"
   },
   "fx": {
     "seal": "heavenly_body",

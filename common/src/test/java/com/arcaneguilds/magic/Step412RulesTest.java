@@ -69,5 +69,8 @@ class Step412RulesTest {
         }
         assertEquals(304, ids.size());
         assertEquals(ids, PoolLooks412.BASE.keySet());
+        var heavenlyBody = catalog.schools().get(School.HEAVENLY_BODY.id);
+        assertEquals(new PoolLadder.Step(MageRank.S, 5),
+                PoolLadder.stepFor(heavenlyBody, "arcaneguilds:pool_b_heavenly_body_sema"));
     }
 }

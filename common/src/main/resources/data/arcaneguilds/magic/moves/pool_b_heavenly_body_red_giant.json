@@ -19,7 +19,7 @@
     "width": 0.6,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "phantom_lord/phantom_lord_master"
+    "scroll_chest": "temple_chest"
   },
   "fx": {
     "seal": "heavenly_body",

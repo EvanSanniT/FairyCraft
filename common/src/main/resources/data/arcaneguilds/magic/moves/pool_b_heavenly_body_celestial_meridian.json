@@ -22,8 +22,8 @@
     "vertical_push": 0.3,
     "duration_ticks": 14,
     "step412": true,
-    "ladder_rank": "S",
-    "scroll_chest": "temple_chest"
+    "ladder_rank": "A",
+    "scroll_quest": "job_board/band_75_high_hunt"
   },
   "fx": {
     "seal": "heavenly_body",
