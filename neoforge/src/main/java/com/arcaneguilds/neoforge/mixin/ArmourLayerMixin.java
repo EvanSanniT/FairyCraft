@@ -9,10 +9,11 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-/** Players show only their cosmetic column (Evan, Dec 20); mobs keep their armour. See {@link GearLook}. */
+/** Players show only their cosmetic column (Evan, Dec 20); mobs keep their armour. See {@link GearLook}.
+ * NeoForge adds a renderArmorPiece overload, so the wildcard reaches the one that reads the slot. */
 @Mixin(HumanoidArmorLayer.class)
 abstract class ArmourLayerMixin {
-    @Redirect(method = "renderArmorPiece", at = @At(value = "INVOKE",
+    @Redirect(method = "renderArmorPiece*", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/LivingEntity;getItemBySlot(Lnet/minecraft/world/entity/EquipmentSlot;)Lnet/minecraft/world/item/ItemStack;"))
     private ItemStack fairycraftLook(LivingEntity entity, EquipmentSlot slot) {
         return GearLook.drawn(entity, slot, entity.getItemBySlot(slot));
