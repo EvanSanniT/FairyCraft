@@ -387,8 +387,6 @@ def main():
             result["fx"]["preset"] = full_id
             if name == "aqua_metria":
                 result["requires_item"] = NAMESPACE + "celestial_key_aquarius"
-            if name == "spica_hole":
-                result["requires_item"] = NAMESPACE + "celestial_key_virgo"
             if name == "direct_line_blink":
                 # The bounded mark-and-return branch already used by the Waystone.
                 params.update(kind="waystone", combat_lock_ticks=100)

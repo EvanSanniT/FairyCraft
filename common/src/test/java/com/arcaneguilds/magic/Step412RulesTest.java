@@ -31,6 +31,7 @@ class Step412RulesTest {
                 default -> 10;
             };
             assertEquals(original + 8, pool.size(), school.id());
+            var foci = School.find(school.id()).foci();
             int prestigeMoves = 0;
             int sMoves = 0;
             var routes = new HashSet<String>();
@@ -42,6 +43,7 @@ class Step412RulesTest {
                 assertTrue(KnownFxPresets.isKnown(PoolLooks412.BASE.get(id)), id + " borrows a known look");
                 assertFalse(move.behavior().flag("item", false));
                 assertFalse(move.behavior().flag("form_only", false));
+                assertTrue(foci.containsAll(move.focusPaths()), id + " can use its school's registered focus");
 
                 var step = PoolLadder.stepFor(school, id);
                 if (step.prestige() > 0) prestigeMoves++;
