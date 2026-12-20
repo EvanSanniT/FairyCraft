@@ -299,14 +299,17 @@ public class Step47Tests {
         h.assertTrue(armour.getModifier(Power.VANILLA_ARMOUR_OFF_ID) == null, "The old vanilla-off modifier is removed");
         int bareArmour = p.getArmorValue();
         double bareTough = p.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
-        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,
-                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_CHESTPLATE));
-        TestWait.until(h, 1, 40, () -> p.getArmorValue() > bareArmour, () -> {
-            h.assertTrue(p.getArmorValue() - bareArmour == 8,
-                    "A netherite chestplate adds its normal 8 armour, got " + bareArmour + " -> " + p.getArmorValue());
-            h.assertTrue(Math.abs(p.getAttributeValue(Attributes.ARMOR_TOUGHNESS) - bareTough - 3) < 1e-6,
-                    "and its normal 3 toughness");
-            h.succeed();
+        // The test player never ticks, so apply the chestplate's attributes the way equipping does.
+        var chest = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_CHESTPLATE);
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
+        chest.forEachModifier(net.minecraft.world.entity.EquipmentSlot.CHEST, (attr, mod) -> {
+            var inst = p.getAttribute(attr);
+            if (inst != null) inst.addOrUpdateTransientModifier(mod);
         });
+        h.assertTrue(p.getArmorValue() - bareArmour == 8,
+                "A netherite chestplate adds its normal 8 armour, got " + bareArmour + " -> " + p.getArmorValue());
+        h.assertTrue(Math.abs(p.getAttributeValue(Attributes.ARMOR_TOUGHNESS) - bareTough - 3) < 1e-6,
+                "and its normal 3 toughness");
+        h.succeed();
     }
 }
