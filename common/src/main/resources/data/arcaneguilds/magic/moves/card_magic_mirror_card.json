@@ -3,26 +3,25 @@
   "school": "arcaneguilds:card_magic",
   "slot": 1,
   "role": "single_target",
-  "shape": "bolt",
+  "shape": "lane",
   "cast": {
     "type": "instant",
-    "windup_ticks": 7
+    "windup_ticks": 6
   },
   "cost": 9,
   "cooldown_ticks": 20,
-  "damage": 11,
-  "range": 24,
+  "damage": 12,
+  "range": 22,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 2.0,
-    "width": 0.45,
-    "slow_ticks": 60,
-    "slow_amp": 1
+    "type": "arcaneguilds:lane",
+    "width": 0.7,
+    "pierce": true,
+    "slow_ticks": 30
   },
   "fx": {
-    "preset": "arcaneguilds:blue_fire",
+    "preset": "arcaneguilds:snow_dragon",
     "seal": "card_magic"
   },
   "element": "fire",

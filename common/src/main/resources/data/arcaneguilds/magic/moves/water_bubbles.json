@@ -3,26 +3,26 @@
   "school": "arcaneguilds:water",
   "slot": 1,
   "role": "single_target",
-  "shape": "strike",
+  "shape": "bolt",
   "cast": {
     "type": "instant",
-    "windup_ticks": 5
+    "windup_ticks": 7
   },
-  "cost": 8,
+  "cost": 9,
   "cooldown_ticks": 20,
-  "damage": 10,
-  "range": 12,
+  "damage": 11,
+  "range": 24,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "giant_fist",
-    "width": 1.0,
-    "pin_ticks": 40,
-    "duration_ticks": 12
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.45,
+    "slow_ticks": 60,
+    "slow_amp": 1
   },
   "fx": {
-    "preset": "arcaneguilds:giant_grip",
+    "preset": "arcaneguilds:blue_fire",
     "seal": "water"
   },
   "element": "water",

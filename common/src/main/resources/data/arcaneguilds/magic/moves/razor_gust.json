@@ -8,20 +8,23 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 9,
+  "cost": 8,
   "cooldown_ticks": 20,
-  "damage": 14,
-  "range": 16,
+  "damage": 4,
+  "range": 20,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:projectile",
-    "speed": 1.8,
-    "width": 0.5,
-    "knockback": 0.4
+    "count": 5,
+    "spread_rad": 0.105,
+    "width": 0.23,
+    "duration_ticks": 11,
+    "max_hits_per_target": 3,
+    "reset_immunity": true
   },
   "fx": {
-    "preset": "arcaneguilds:solid_script_fire",
+    "preset": "arcaneguilds:purple_rain",
     "seal": "wind"
   },
   "element": "wind",

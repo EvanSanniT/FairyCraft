@@ -3,27 +3,26 @@
   "school": "arcaneguilds:solid_script",
   "slot": 1,
   "role": "single_target",
-  "shape": "strike",
+  "shape": "bolt",
   "cast": {
     "type": "instant",
-    "windup_ticks": 7
+    "windup_ticks": 6
   },
-  "cost": 8,
+  "cost": 9,
   "cooldown_ticks": 20,
-  "damage": 12,
-  "range": 14,
+  "damage": 11,
+  "range": 24,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:dash",
-    "width": 0.7,
-    "stop_offset": 1.2,
-    "launch_y": 0.2,
-    "duration_ticks": 12,
-    "self_effects": "slow_falling:60:0"
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.45,
+    "slow_ticks": 40,
+    "slow_amp": 0
   },
   "fx": {
-    "preset": "arcaneguilds:falcon_heavenward",
+    "preset": "arcaneguilds:ice_lance",
     "seal": "solid_script"
   },
   "element": "fire",

@@ -3,25 +3,25 @@
   "school": "arcaneguilds:seith_magic",
   "slot": 1,
   "role": "single_target",
-  "shape": "strike",
+  "shape": "lane",
   "cast": {
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 8,
+  "cost": 9,
   "cooldown_ticks": 20,
-  "damage": 16,
-  "range": 14,
+  "damage": 12,
+  "range": 22,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "lane_cut",
+    "type": "arcaneguilds:lane",
     "width": 0.7,
-    "duration_ticks": 12
+    "pierce": true,
+    "slow_ticks": 30
   },
   "fx": {
-    "preset": "arcaneguilds:heavens_wheel_pentagram_sword",
+    "preset": "arcaneguilds:snow_dragon",
     "seal": "seith_magic"
   },
   "element": "dark",

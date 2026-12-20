@@ -3,23 +3,28 @@
   "school": "arcaneguilds:seith_magic",
   "slot": 1,
   "role": "single_target",
-  "shape": "lane",
+  "shape": "bolt",
   "cast": {
     "type": "instant",
-    "windup_ticks": 7
+    "windup_ticks": 5
   },
   "cost": 8,
   "cooldown_ticks": 20,
-  "damage": 12,
-  "range": 24,
+  "damage": 4,
+  "range": 20,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:lane",
-    "width": 0.5
+    "type": "arcaneguilds:projectile",
+    "count": 4,
+    "spread_rad": 0.09,
+    "width": 0.3,
+    "duration_ticks": 10,
+    "max_hits_per_target": 3,
+    "reset_immunity": true
   },
   "fx": {
-    "preset": "arcaneguilds:wind_edge",
+    "preset": "arcaneguilds:talus",
     "seal": "seith_magic"
   },
   "element": "dark",

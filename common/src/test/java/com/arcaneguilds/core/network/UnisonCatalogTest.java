@@ -20,7 +20,11 @@ class UnisonCatalogTest {
         try {
             ModNetwork.Catalog.CODEC.encode(bytes, new ModNetwork.Catalog(tag));
             var read = ModNetwork.Catalog.CODEC.decode(bytes).tag();
+            int wire = bytes.writerIndex();
             assertFalse(bytes.isReadable());
+            System.out.println("Magic catalog packet: " + wire + " bytes compressed");
+            org.junit.jupiter.api.Assertions.assertTrue(wire < 512 * 1024,
+                    "the compressed catalog stays well under the 1 MiB payload limit: " + wire);
             assertEquals(tag, read);
             assertEquals(6, read.getList("unison_raids", Tag.TAG_COMPOUND).size());
         } finally {

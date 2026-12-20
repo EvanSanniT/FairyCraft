@@ -3,26 +3,25 @@
   "school": "arcaneguilds:edolas_staves",
   "slot": 1,
   "role": "single_target",
-  "shape": "bolt",
+  "shape": "lane",
   "cast": {
     "type": "instant",
-    "windup_ticks": 5
+    "windup_ticks": 6
   },
-  "cost": 8,
+  "cost": 9,
   "cooldown_ticks": 20,
-  "damage": 10,
-  "range": 28,
+  "damage": 12,
+  "range": 22,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 2.4,
-    "width": 0.35,
-    "slow_ticks": 50,
-    "slow_amp": 3
+    "type": "arcaneguilds:lane",
+    "width": 0.7,
+    "pierce": true,
+    "slow_ticks": 30
   },
   "fx": {
-    "preset": "arcaneguilds:paralyze_bullet",
+    "preset": "arcaneguilds:snow_dragon",
     "seal": "edolas_staves"
   },
   "element": "earth",

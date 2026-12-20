@@ -3,27 +3,26 @@
   "school": "arcaneguilds:lightning",
   "slot": 1,
   "role": "single_target",
-  "shape": "burst",
+  "shape": "bolt",
   "cast": {
     "type": "instant",
-    "windup_ticks": 5
+    "windup_ticks": 7
   },
   "cost": 9,
   "cooldown_ticks": 20,
-  "damage": 10,
-  "range": 0,
-  "radius": 3.2,
-  "max_targets": 6,
+  "damage": 11,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:burst",
-    "centered_on_caster": true,
-    "area_radius": 3.2,
-    "knockback": 1.0,
-    "vertical_push": 0.3,
-    "duration_ticks": 14
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.45,
+    "slow_ticks": 60,
+    "slow_amp": 1
   },
   "fx": {
-    "preset": "arcaneguilds:magic_wind_palm",
+    "preset": "arcaneguilds:blue_fire",
     "seal": "lightning"
   },
   "element": "lightning",

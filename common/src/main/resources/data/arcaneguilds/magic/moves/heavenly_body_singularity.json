@@ -11,23 +11,23 @@
   "cost": 8,
   "cooldown_ticks": 20,
   "damage": 12,
-  "range": 14,
+  "range": 10,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:dash",
     "width": 0.7,
     "stop_offset": 1.2,
-    "launch_y": 0.2,
-    "duration_ticks": 12,
-    "self_effects": "slow_falling:60:0"
+    "knockback": 0.6,
+    "duration_ticks": 10
   },
   "fx": {
-    "preset": "arcaneguilds:falcon_heavenward",
+    "preset": "arcaneguilds:moon_flash",
     "seal": "heavenly_body"
   },
   "element": "dark",
   "damage_type": "magic",
+  "inventory_focus": true,
   "source": {
     "character": "Jellal Fernandes",
     "canon": false

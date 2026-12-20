@@ -10,19 +10,21 @@
   },
   "cost": 8,
   "cooldown_ticks": 20,
-  "damage": 10,
-  "range": 28,
+  "damage": 4,
+  "range": 20,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:projectile",
-    "speed": 2.4,
-    "width": 0.35,
-    "slow_ticks": 50,
-    "slow_amp": 3
+    "count": 4,
+    "spread_rad": 0.09,
+    "width": 0.3,
+    "duration_ticks": 10,
+    "max_hits_per_target": 3,
+    "reset_immunity": true
   },
   "fx": {
-    "preset": "arcaneguilds:paralyze_bullet",
+    "preset": "arcaneguilds:talus",
     "seal": "heavenly_body"
   },
   "element": "dark",

@@ -3,28 +3,27 @@
   "school": "arcaneguilds:teleport",
   "slot": 1,
   "role": "single_target",
-  "shape": "bolt",
+  "shape": "burst",
   "cast": {
     "type": "instant",
-    "windup_ticks": 7
+    "windup_ticks": 5
   },
-  "cost": 8,
+  "cost": 9,
   "cooldown_ticks": 20,
-  "damage": 4,
-  "range": 20,
-  "radius": 0,
-  "max_targets": 1,
+  "damage": 10,
+  "range": 0,
+  "radius": 3.2,
+  "max_targets": 6,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "count": 5,
-    "spread_rad": 0.105,
-    "width": 0.23,
-    "duration_ticks": 11,
-    "max_hits_per_target": 3,
-    "reset_immunity": true
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 3.2,
+    "knockback": 1.0,
+    "vertical_push": 0.3,
+    "duration_ticks": 14
   },
   "fx": {
-    "preset": "arcaneguilds:purple_rain",
+    "preset": "arcaneguilds:magic_wind_palm",
     "seal": "teleport"
   },
   "element": "spatial",

@@ -3,27 +3,23 @@
   "school": "arcaneguilds:animal_soul",
   "slot": 1,
   "role": "single_target",
-  "shape": "strike",
+  "shape": "lane",
   "cast": {
     "type": "instant",
-    "windup_ticks": 4
+    "windup_ticks": 7
   },
   "cost": 8,
   "cooldown_ticks": 20,
-  "damage": 14,
-  "range": 10,
+  "damage": 12,
+  "range": 20,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "giant_fist",
-    "width": 0.9,
-    "knockback": 0.6,
-    "vertical_push": 0.2,
-    "duration_ticks": 12
+    "type": "arcaneguilds:lane",
+    "width": 0.6
   },
   "fx": {
-    "preset": "arcaneguilds:giant_fist",
+    "preset": "arcaneguilds:water_cane",
     "seal": "animal_soul"
   },
   "element": "physical",

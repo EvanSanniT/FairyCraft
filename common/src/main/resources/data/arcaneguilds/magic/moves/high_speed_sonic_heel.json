@@ -3,31 +3,31 @@
   "school": "arcaneguilds:high_speed",
   "slot": 1,
   "role": "single_target",
-  "shape": "burst",
+  "shape": "strike",
   "cast": {
     "type": "instant",
-    "windup_ticks": 5
+    "windup_ticks": 7
   },
-  "cost": 9,
+  "cost": 8,
   "cooldown_ticks": 20,
-  "damage": 10,
-  "range": 0,
-  "radius": 3.2,
-  "max_targets": 6,
+  "damage": 12,
+  "range": 10,
+  "radius": 0,
+  "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:burst",
-    "centered_on_caster": true,
-    "area_radius": 3.2,
-    "knockback": 1.0,
-    "vertical_push": 0.3,
-    "duration_ticks": 14
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.2,
+    "knockback": 0.6,
+    "duration_ticks": 10
   },
   "fx": {
-    "preset": "arcaneguilds:magic_wind_palm",
+    "preset": "arcaneguilds:moon_flash",
     "seal": "high_speed"
   },
   "element": "speed",
   "damage_type": "physical",
+  "inventory_focus": true,
   "source": {
     "character": "Jet",
     "canon": false

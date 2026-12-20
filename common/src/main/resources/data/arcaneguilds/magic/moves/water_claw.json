@@ -3,31 +3,27 @@
   "school": "arcaneguilds:water",
   "slot": 1,
   "role": "single_target",
-  "shape": "strike",
+  "shape": "lane",
   "cast": {
     "type": "instant",
-    "windup_ticks": 7
+    "windup_ticks": 5
   },
   "cost": 8,
   "cooldown_ticks": 20,
-  "damage": 12,
-  "range": 10,
+  "damage": 13,
+  "range": 20,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:dash",
-    "width": 0.7,
-    "stop_offset": 1.2,
-    "knockback": 0.6,
-    "duration_ticks": 10
+    "type": "arcaneguilds:lane",
+    "width": 0.6
   },
   "fx": {
-    "preset": "arcaneguilds:moon_flash",
+    "preset": "arcaneguilds:maguilty_lash",
     "seal": "water"
   },
   "element": "water",
   "damage_type": "magic",
-  "inventory_focus": true,
   "source": {
     "character": "Juvia Lockser",
     "canon": true

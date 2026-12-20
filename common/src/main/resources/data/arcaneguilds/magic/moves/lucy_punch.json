@@ -3,25 +3,23 @@
   "school": "arcaneguilds:celestial_spirit",
   "slot": 1,
   "role": "single_target",
-  "shape": "strike",
+  "shape": "lane",
   "cast": {
     "type": "instant",
-    "windup_ticks": 6
+    "windup_ticks": 7
   },
   "cost": 8,
   "cooldown_ticks": 20,
-  "damage": 16,
-  "range": 14,
+  "damage": 12,
+  "range": 24,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "lane_cut",
-    "width": 0.7,
-    "duration_ticks": 12
+    "type": "arcaneguilds:lane",
+    "width": 0.5
   },
   "fx": {
-    "preset": "arcaneguilds:heavens_wheel_pentagram_sword",
+    "preset": "arcaneguilds:wind_edge",
     "seal": "celestial_spirit"
   },
   "element": "light",

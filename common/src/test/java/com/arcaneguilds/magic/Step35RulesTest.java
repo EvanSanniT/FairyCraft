@@ -82,7 +82,7 @@ class Step35RulesTest {
     void devilRoundUsesTheIceDevilKit() {
         var kit = MagicKits.bundled().enabled().get(School.ICE_DEVIL_SLAYER.id);
         var expected = new java.util.HashSet<>(kit.starterMoves());
-        expected.addAll(kit.poolMoves());
+        expected.addAll(kit.poolMoves().subList(0, 2));   // the kit as it was; pool wave A moves are learned later
         assertEquals(expected, Set.copyOf(MirrorDuel.DEVIL_MOVES));
         assertTrue(MirrorDuel.DEVIL_HEALTH > 0 && MirrorDuel.DEVIL_HEALTH <= 1);
         assertTrue(MirrorDuel.CRACKED_GAP < 1 && MirrorDuel.CRACKED_WINDUP < 1);

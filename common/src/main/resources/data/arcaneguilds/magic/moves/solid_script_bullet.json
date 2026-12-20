@@ -6,22 +6,23 @@
   "shape": "strike",
   "cast": {
     "type": "instant",
-    "windup_ticks": 6
+    "windup_ticks": 5
   },
   "cost": 8,
   "cooldown_ticks": 20,
-  "damage": 16,
-  "range": 14,
+  "damage": 10,
+  "range": 12,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:strike",
-    "kind": "lane_cut",
-    "width": 0.7,
+    "kind": "giant_fist",
+    "width": 1.0,
+    "pin_ticks": 40,
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:heavens_wheel_pentagram_sword",
+    "preset": "arcaneguilds:giant_grip",
     "seal": "solid_script"
   },
   "element": "fire",

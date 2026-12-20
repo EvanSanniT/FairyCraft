@@ -3,26 +3,28 @@
   "school": "arcaneguilds:lightning",
   "slot": 1,
   "role": "single_target",
-  "shape": "strike",
+  "shape": "bolt",
   "cast": {
     "type": "instant",
-    "windup_ticks": 5
+    "windup_ticks": 7
   },
   "cost": 8,
   "cooldown_ticks": 20,
-  "damage": 10,
-  "range": 12,
+  "damage": 4,
+  "range": 20,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "giant_fist",
-    "width": 1.0,
-    "pin_ticks": 40,
-    "duration_ticks": 12
+    "type": "arcaneguilds:projectile",
+    "count": 5,
+    "spread_rad": 0.105,
+    "width": 0.23,
+    "duration_ticks": 11,
+    "max_hits_per_target": 3,
+    "reset_immunity": true
   },
   "fx": {
-    "preset": "arcaneguilds:giant_grip",
+    "preset": "arcaneguilds:purple_rain",
     "seal": "lightning"
   },
   "element": "lightning",

@@ -3,25 +3,26 @@
   "school": "arcaneguilds:seith_magic",
   "slot": 1,
   "role": "single_target",
-  "shape": "lane",
+  "shape": "strike",
   "cast": {
     "type": "instant",
-    "windup_ticks": 6
+    "windup_ticks": 5
   },
-  "cost": 9,
+  "cost": 8,
   "cooldown_ticks": 20,
-  "damage": 12,
-  "range": 22,
+  "damage": 10,
+  "range": 12,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:lane",
-    "width": 0.7,
-    "pierce": true,
-    "slow_ticks": 30
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 1.0,
+    "pin_ticks": 40,
+    "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:snow_dragon",
+    "preset": "arcaneguilds:giant_grip",
     "seal": "seith_magic"
   },
   "element": "dark",

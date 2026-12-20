@@ -111,12 +111,15 @@ def regular(d):
         taught |= set(e.get("moves", [])) | set(e.get("full_moves", []))
         for k in ("form", "full_form"):
             if e.get(k): taught.add(e[k])
-    return [m.split(":")[1] for m in d["pool_moves"] if m not in taught]
+    # Moves this script makes never lend to each other, so a re-run picks the same donors.
+    return [m.split(":")[1] for m in d["pool_moves"] if m not in taught and m.split(":")[1] not in GENERATED]
 
 def usable(m, own):
     b = m["behavior"]
     if b["type"] in NEVER or b.get("form_only") or b.get("item"): return False
     if own: return not ({"persist", "form_ticks", "required_form", "look", "mini_form_ticks"} & b.keys())
+    # Walls are a fixed, listed family (WallSizesTest); Guns Magic's longer reach only fits guns (SpellReach).
+    if b["type"] == "arcaneguilds:wall" or m.get("range", 0) > 24: return False
     return b["type"] in SHARED and not (OWN_ONLY & b.keys())
 
 BANDS = {k: v["mid"] for k, v in load(f"{ROOT}/balance.json")["bands"].items()}

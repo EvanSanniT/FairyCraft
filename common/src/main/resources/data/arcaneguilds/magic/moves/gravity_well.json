@@ -3,26 +3,23 @@
   "school": "arcaneguilds:gravity_sword",
   "slot": 1,
   "role": "single_target",
-  "shape": "strike",
+  "shape": "lane",
   "cast": {
     "type": "instant",
     "windup_ticks": 5
   },
   "cost": 8,
   "cooldown_ticks": 20,
-  "damage": 10,
-  "range": 12,
+  "damage": 13,
+  "range": 20,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "giant_fist",
-    "width": 1.0,
-    "pin_ticks": 40,
-    "duration_ticks": 12
+    "type": "arcaneguilds:lane",
+    "width": 0.6
   },
   "fx": {
-    "preset": "arcaneguilds:giant_grip",
+    "preset": "arcaneguilds:maguilty_lash",
     "seal": "gravity_sword"
   },
   "element": "physical",

@@ -3,26 +3,25 @@
   "school": "arcaneguilds:teleport",
   "slot": 1,
   "role": "single_target",
-  "shape": "bolt",
+  "shape": "strike",
   "cast": {
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 9,
+  "cost": 8,
   "cooldown_ticks": 20,
-  "damage": 11,
-  "range": 24,
+  "damage": 16,
+  "range": 14,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 2.0,
-    "width": 0.45,
-    "slow_ticks": 40,
-    "slow_amp": 0
+    "type": "arcaneguilds:strike",
+    "kind": "lane_cut",
+    "width": 0.7,
+    "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:ice_lance",
+    "preset": "arcaneguilds:heavens_wheel_pentagram_sword",
     "seal": "teleport"
   },
   "element": "spatial",
