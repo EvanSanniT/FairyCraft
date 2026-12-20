@@ -331,6 +331,9 @@ public final class Casting {
     }
 
     public static float manaRegenMultiplier(ServerPlayer p) {
+        // Step 4.11 (Evan, Dec 18): no Mana regen in Edolas except while lacrima food is working.
+        if (com.arcaneguilds.world.edolas.EdolasMagic.inEdolas(p)
+                && !com.arcaneguilds.world.edolas.lacrima.LacrimaFoodItem.fed(p)) return 0;
         var st = casters.get(p.getUUID());
         return st != null && now(p) < st.originUntil ? 1 + st.originRegen : 1;
     }

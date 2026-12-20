@@ -512,6 +512,14 @@ public final class Quests {
         });
     }
 
+    /** True when the player has an active quest in {@code chapter} (step 4.11: Edolas story magic). */
+    public static boolean activeIn(ServerPlayer p, String chapter) {
+        if (!hasActive(p)) return false;
+        String prefix = chapter + "/";
+        for (String id : log(p).getCompound("active").getAllKeys()) if (id.startsWith(prefix)) return true;
+        return false;
+    }
+
     /** A spell of {@code caster} hit something (from {@link Progression#awardSpellHit}). */
     public static void onSpellHit(ServerPlayer caster) {
         if (caster != null) QuestBridge.onSpellHit(caster);           // step 4.11: FTB Quests task

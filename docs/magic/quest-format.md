@@ -104,6 +104,9 @@ Until staff place these spots with `/fc quest place <id> [radius]`, `reach` task
 - **Loke (`loke`):** `spirit_grave_hill`, `spirit_gate_plaza`, `spirit_king_hall`
 - **Tower of Heaven (`tower_of_heaven`):** `akane_resort_pier`, `heaven_tower_cells`, `heaven_tower_summit` *(spawn-only: `heaven_card_room`, `heaven_stairwell`, `heaven_keep_landing`)*
 - **Battle of Fairy Tail (`battle_of_fairy_tail`):** `magnolia_guild_hall`, `magnolia_east_bridge`, `kardia_cathedral` *(spawn-only: `magnolia_central_avenue`, `magnolia_square`)*
+- **Oración Seis (`oracion_seis`):** *(spawn-only: `worth_woodsea`, `nirvana_ruins`, `nirvana_core`)*
+- **Edolas (`edolas_story`):** *(spawn-only, in Edolas: `edolas_forest_hideout`, `edolas_royal_city`)*. While a quest of this chapter is active, magic works in Edolas without an X-Ball; Mana only regenerates there after eating lacrima food.
+- **Tenrou Island (`tenrou`):** *(spawn-only: `tenrou_beach`, `tenrou_great_tree`, `tenrou_airship`)*
 
 ## Side arcs, hidden givers and landmarks (step 4.11)
 
