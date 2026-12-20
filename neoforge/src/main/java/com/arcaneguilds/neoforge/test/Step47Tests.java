@@ -287,35 +287,29 @@ public class Step47Tests {
     }
 
 
-    /** Evan (Dec 20): vanilla armour can be worn but gives no armour, toughness or Protection. */
+    /** Evan (Dec 20, later): vanilla armour keeps its normal stats; PR 160's old -100% modifier comes off. */
     @GameTest(template = "empty", batch = "hidden_armour")
-    public static void vanillaArmourIsWearableButUseless(GameTestHelper h) {
+    public static void vanillaArmourKeepsItsStats(GameTestHelper h) {
         var p = MagicTrainingTests.survivalPlayer(h);
+        var armour = p.getAttribute(Attributes.ARMOR);
+        armour.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                Power.VANILLA_ARMOUR_OFF_ID, -1.0,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         Power.syncAttributes(p);
+        h.assertTrue(armour.getModifier(Power.VANILLA_ARMOUR_OFF_ID) == null, "The old vanilla-off modifier is removed");
+        int bareArmour = p.getArmorValue();
+        double bareTough = p.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
+        // The test player never ticks, so apply the chestplate's attributes the way equipping does.
         var chest = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_CHESTPLATE);
-        var prot = p.level().registryAccess().registryOrThrow(Registries.ENCHANTMENT)
-                .getHolderOrThrow(net.minecraft.world.item.enchantment.Enchantments.PROTECTION);
-        chest.enchant(prot, 4);
         p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
-        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
-                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_HELMET));
-        TestWait.until(h, 1, 40, () -> p.getArmorValue() == 0, () -> {
-            h.assertTrue(p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(
-                    net.minecraft.world.item.Items.NETHERITE_CHESTPLATE), "Vanilla armour can still be worn");
-            h.assertTrue(p.getArmorValue() == 0, "Worn vanilla armour gives no armour points");
-            h.assertTrue(p.getAttributeValue(Attributes.ARMOR_TOUGHNESS) == 0, "and no toughness");
-            var zombie = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 1));
-            var source = p.damageSources().mobAttack(zombie);
-            float protection = net.minecraft.world.item.enchantment.EnchantmentHelper.getDamageProtection(
-                    p.serverLevel(), p, source);
-            h.assertTrue(protection > 0, "Protection IV counts for vanilla");
-            float enchanted = Power.scaleIncoming(p, source, 10, false).amount();
-            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.item.ItemStack.EMPTY);
-            float plain = Power.scaleIncoming(p, source, 10, false).amount();
-            h.assertTrue(Math.abs(enchanted * (1f - Math.min(20f, protection) / 25f) - plain) < 0.01f,
-                    "Protection IV is undone up front, so vanilla's absorb lands back on the plain amount");
-            zombie.discard();
-            h.succeed();
+        chest.forEachModifier(net.minecraft.world.entity.EquipmentSlot.CHEST, (attr, mod) -> {
+            var inst = p.getAttribute(attr);
+            if (inst != null) inst.addOrUpdateTransientModifier(mod);
         });
+        h.assertTrue(p.getArmorValue() - bareArmour == 8,
+                "A netherite chestplate adds its normal 8 armour, got " + bareArmour + " -> " + p.getArmorValue());
+        h.assertTrue(Math.abs(p.getAttributeValue(Attributes.ARMOR_TOUGHNESS) - bareTough - 3) < 1e-6,
+                "and its normal 3 toughness");
+        h.succeed();
     }
 }

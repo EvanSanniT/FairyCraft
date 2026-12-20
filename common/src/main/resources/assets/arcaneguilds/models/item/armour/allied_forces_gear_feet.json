@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "arcaneguilds:item/armour/allied_forces_gear_feet"
+  }
+}

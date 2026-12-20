@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "arcaneguilds:item/armour/seven_kin_battle_garb_chest"
+  }
+}

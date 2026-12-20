@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "arcaneguilds:item/armour/magic_council_ethernano_plate_feet"
+  }
+}

@@ -64,6 +64,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                        float stride, float speed, float partial, float age, float yaw, float pitch) {
         if (!inWorld || player.isInvisible() || player.isSpectator()) return;
         var model = getParentModel();
+        ArmourWorn.render(stack, buffers, light, player, model);  // Evan (Dec 20): FairyCraft armour looks
         captureExceed(stack, model, player);
         Attachment attachment = LedgerEffects.attachment(player.getId());
         Attachment power = LedgerEffects.powerUpAttachment(player.getId());

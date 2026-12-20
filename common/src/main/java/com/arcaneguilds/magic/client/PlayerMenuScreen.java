@@ -1355,6 +1355,19 @@ public final class PlayerMenuScreen extends Screen {
         }
         cy += 31;
         armourMaxScroll = 0;
+        // Evan (Dec 20): FairyCraft armour can be shown on the body in its own 3D look (cosmetics still win).
+        {
+            boolean shown = armour.getCompound(armourSlot.id()).getBoolean("shown");
+            Component label = gear("show." + (shown ? "on" : "off"), gear("slot." + armourSlot.id()));
+            int bw = Math.min(room, font.width(label) + 12);
+            boolean hover = inside(mx, my, left, cy, bw, 14);
+            g.fill(left, cy, left + bw, cy + 14, hover ? 0xffffebbc : shown ? 0xffb8d8a8 : ROW);
+            drawArmourText(g, label, left + 6, cy + 3, bw - 8, INK);
+            String slotId = armourSlot.id();
+            clicks.add(new Click(left, cy, bw, 14, () -> ClientPayloads.intent("gear_show", slotId)));
+            if (hover) tip = gear("show.tip");
+            cy += 18;
+        }
         if (!requip.isEmpty()) {
             var title = gear("requipped", Armour.title(requip));
             var bonus = gear("bonus." + armour.getString("bonus"));

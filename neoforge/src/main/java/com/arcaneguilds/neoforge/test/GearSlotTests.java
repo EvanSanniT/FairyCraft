@@ -104,4 +104,24 @@ public class GearSlotTests {
         }
         h.succeed();
     }
+
+    @GameTest(template = "empty", batch = "hidden_armour")
+    public static void armourCanShowOrHideOnTheBody(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var piece = FairyArmourItem.stack(Slot.CHEST, RUNE_KNIGHT);
+        GearSlots.ready(p).setItem(Slot.CHEST.ordinal(), piece.copy());
+        h.assertTrue(GearSlots.look(p, Slot.CHEST).isEmpty(), "Hidden by default");
+        GearSlots.toggleShown(p, Slot.CHEST);
+        h.assertTrue(FairyArmourItem.setOf(GearSlots.look(p, Slot.CHEST)).equals(RUNE_KNIGHT), "Shown once chosen");
+
+        GearSlots.toggleShown(p, Slot.CHEST);
+        h.assertTrue(GearSlots.look(p, Slot.CHEST).isEmpty(), "Hidden again");
+        var spare = FairyArmourItem.stack(Slot.CHEST, RUNE_KNIGHT);
+        h.assertTrue(GearSlots.fits(GearSlots.COSMETIC + Slot.CHEST.ordinal(), spare), "A spare piece fits the cosmetic column");
+        GearSlots.ready(p).setItem(GearSlots.COSMETIC + Slot.CHEST.ordinal(), spare);
+        h.assertTrue(FairyArmourItem.setOf(GearSlots.look(p, Slot.CHEST)).equals(RUNE_KNIGHT),
+                "A cosmetic shows even while the armour is hidden");
+        h.succeed();
+    }
+
 }
