@@ -372,6 +372,15 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc quest reset <player>` | Staff: forgets every quest of a player. |
 | `/fc quest reset <player> <quest>` | Staff: forgets one quest, so it can be taken again. |
 | `/fc quest info` | Staff: chapters, quests, people and places loaded, and any broken links in the quest data. |
+| `/fc event start` | Staff: starts a random world event near you (step 4.11). |
+| `/fc event start <kind>` | Staff: starts that world event: dragon_sighting, dark_guild_raid, lacrima_meteor, rune_knight_call, monster_stampede, edolas_rift. |
+| `/fc event status` | Staff: the running world event, its wave, foes left and helpers. |
+| `/fc event stop` | Staff: ends the running world event now (helpers get half pay). |
+| `/fc reward <players> xp <amount>` | Staff and FTB Quests command rewards: FairyCraft XP. |
+| `/fc reward <players> jewel <amount>` | Staff and FTB Quests: Jewel. |
+| `/fc reward <players> scroll <id>` | Staff and FTB Quests: a spell scroll (a move id, or `pool` for a random older scroll of their school). |
+| `/fc reward <players> cache <id>` | Staff and FTB Quests: an Armour Cache of that rarity. |
+| `/fc reward <players> satchel <id>` | Staff and FTB Quests: a Magic Item Satchel of that rarity. |
 | `/fc teacher spawn <source>` | Spawns a Lost Magic teacher where you stand. |
 | `/fc teacher where` | Where the teachers are. |
 | `/fc teacher rumour` | Today's teacher rumour. |

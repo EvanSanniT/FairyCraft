@@ -34,6 +34,27 @@ public final class EdolasRegistry {
     public static final Supplier<Item> REFINED_CORE = ModRegistry.ITEMS.register("refined_lacrima_core",
             () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
 
+    /** Step 4.11: lacrima foods, the only way Mana comes back in Edolas (names approved by Evan, Dec 20 2026). */
+    public static final Supplier<Item> LACRIMA_BREAD = food("lacrima_bread", 5, 0.6f, 0.10f, 60, false);
+    public static final Supplier<Item> ETHER_STEW = food("ether_stew", 8, 0.8f, 0.25f, 120, false);
+    public static final Supplier<Item> SHARD_CANDY = food("shard_candy", 2, 0.2f, 0.06f, 30, true);
+    public static final Supplier<Item> GLOWCAP_SKEWER = food("glowcap_skewer", 6, 0.6f, 0.18f, 90, false);
+    public static final Supplier<Item> CRYSTAL_HONEY_TART = food("crystal_honey_tart", 7, 0.9f, 0.35f, 180, false);
+
+    private static Supplier<Item> food(String id, int nutrition, float saturation, float mana, int seconds, boolean fast) {
+        return ModRegistry.ITEMS.register(id, () -> {
+            var f = new net.minecraft.world.food.FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation)
+                    .alwaysEdible();
+            if (fast) f.fast();
+            return new LacrimaFoodItem(new Item.Properties().food(f.build()).stacksTo(mana >= 0.25f ? 16 : 64)
+                    .rarity(mana >= 0.25f ? Rarity.UNCOMMON : Rarity.COMMON), mana, seconds);
+        });
+    }
+
+    public static java.util.List<Supplier<Item>> foods() {
+        return java.util.List.of(LACRIMA_BREAD, ETHER_STEW, SHARD_CANDY, GLOWCAP_SKEWER, CRYSTAL_HONEY_TART);
+    }
+
     private static Supplier<Block> machine(String id, LacrimaMachineBlock.Kind kind) {
         return ModRegistry.BLOCKS.register(id, () -> new LacrimaMachineBlock(kind, Properties.of().mapColor(MapColor.METAL)
                 .strength(3.5F).requiresCorrectToolForDrops().sound(SoundType.METAL)));
@@ -47,7 +68,9 @@ public final class EdolasRegistry {
     public static void init() {}
 
     public static java.util.List<Supplier<Item>> tabItems() {
-        return java.util.List.of(LACRIMA_ORE_ITEM, RAW_LACRIMA, LACRIMA_SHARD, REFINED_CORE, CRUSHER_ITEM, REFINERY_ITEM,
-                CHARGING_STATION_ITEM);
+        var out = new java.util.ArrayList<>(java.util.List.of(LACRIMA_ORE_ITEM, RAW_LACRIMA, LACRIMA_SHARD, REFINED_CORE,
+                CRUSHER_ITEM, REFINERY_ITEM, CHARGING_STATION_ITEM));
+        out.addAll(foods());
+        return out;
     }
 }

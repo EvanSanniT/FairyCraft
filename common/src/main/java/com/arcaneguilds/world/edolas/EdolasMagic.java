@@ -20,6 +20,8 @@ public final class EdolasMagic {
     public static final String SUPPRESSED = "Your magic won't answer here.";
     public static final String HUNTER_SUPPRESSED = "The Fairy Hunter's spear smothers your X-Ball.";
     public static final String ALREADY_ACTIVE = "An X-Ball is already working.";
+    /** The story chapter (arc 10) whose active quests let a mage cast in Edolas without an X-Ball. */
+    public static final String STORY_CHAPTER = "edolas_story";
     public static final int X_BALL_TICKS = 20 * 60 * 10;
     public static final int X_BALL_COOLDOWN_TICKS = 20 * 60 * 30;
 
@@ -65,6 +67,8 @@ public final class EdolasMagic {
             return true;
         }
         if (hasXBall(p)) return false;
+        // Step 4.11 (Evan, Dec 18): magic answers in Edolas during the Edolas story quests.
+        if (com.arcaneguilds.quest.Quests.activeIn(p, STORY_CHAPTER)) return false;
         p.displayClientMessage(Component.literal(SUPPRESSED), true);
         return true;
     }

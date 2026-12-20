@@ -206,6 +206,13 @@ public final class QuestBook {
                 });
             }
         }
+        if (ClientPayloads.state.getCompound("quest").contains("tx")) {     // step 4.11: map pin for the tracked quest
+            String pin = "[Pin on map]";
+            int pw = font.width(pin), px = mx1 - pw, py = my1 - 20;
+            boolean over = mx >= px && mx < px + pw && my >= py - 1 && my < py + 9;
+            g.drawString(font, pin, px, py, over ? 0xffffe9b0 : 0xffc9922a, false);
+            clicks.add(px, py - 1, pw, 10, QuestBook::pinOnMap);
+        }
         g.drawString(font, MenuLayout.fit("Your power rating: " + book.getInt("rating")
                 + "   · gold: offered, coloured: on it (click to follow), green: done", mx1 - mx0, font::width),
                 mx0, my1 - 8, muted, false);
@@ -290,28 +297,91 @@ public final class QuestBook {
 
     // ------------------------------------------------------------------ HUD
 
-    /** The tracked quest, top right (under the Edolas journey panel when that is up). */
+    private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
+
+    /** Step 4.11: an arrow and the distance to the tracked quest's next place, or "" when it has none. */
+    static String direction(Minecraft mc, CompoundTag q) {
+        if (!q.contains("tx") || mc.player == null || mc.level == null) return "";
+        if (!mc.level.dimension().location().toString().equals(q.getString("tdim")))
+            return "In " + dimName(q.getString("tdim"));
+        double dx = q.getInt("tx") + .5 - mc.player.getX(), dz = q.getInt("tz") + .5 - mc.player.getZ();
+        double dist = Math.sqrt(dx * dx + dz * dz);
+        if (dist < 4) return "You're here";
+        double yaw = Math.toDegrees(Math.atan2(-dx, dz));
+        double rel = net.minecraft.util.Mth.wrapDegrees(yaw - mc.player.getYRot());
+        int i = Math.floorMod((int) Math.round(rel / 45.0), 8);
+        int dy = q.getInt("ty") - mc.player.getBlockY();
+        String height = Math.abs(dy) < 8 ? "" : dy > 0 ? " (up " + dy + ")" : " (down " + -dy + ")";
+        return ARROWS[i] + " " + (int) dist + " blocks" + height;
+    }
+
+    static String dimName(String id) {
+        String path = id.substring(id.indexOf(':') + 1).replace("the_", "").replace('_', ' ');
+        return path.isEmpty() ? id : Character.toUpperCase(path.charAt(0)) + path.substring(1);
+    }
+
+    /** Step 4.11: a Xaero's Minimap waypoint for the tracked quest's place (it turns this chat line into a button). */
+    static void pinOnMap() {
+        var mc = Minecraft.getInstance();
+        var q = ClientPayloads.state.getCompound("quest");
+        if (!q.contains("tx") || mc.player == null) return;
+        String dim = q.getString("tdim");
+        String container = switch (dim) {
+            case "minecraft:overworld" -> "overworld";
+            case "minecraft:the_nether" -> "the-nether";
+            case "minecraft:the_end" -> "the-end";
+            default -> "dim%" + dim.replace(':', '$');
+        };
+        String name = q.getString("title").replace(':', ' ');
+        String initial = name.isEmpty() ? "Q" : name.substring(0, 1).toUpperCase(java.util.Locale.ROOT);
+        mc.gui.getChat().addMessage(Component.literal("xaero-waypoint:" + name + ":" + initial + ":" + q.getInt("tx")
+                + ":" + q.getInt("ty") + ":" + q.getInt("tz") + ":6:false:0:Internal-" + container + "-waypoints"));
+        mc.gui.getChat().addMessage(Component.literal("Quest place: " + q.getInt("tx") + " " + q.getInt("ty") + " "
+                + q.getInt("tz") + " (" + dimName(dim) + ")").withStyle(st -> st.withColor(0xf0c060)));
+    }
+
+    /** The tracked quest, top right (under the Edolas journey panel when that is up), then a running world event. */
     static void hud(GuiGraphics g) {
         var mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen() || mc.screen != null) return;
-        var q = ClientPayloads.state.getCompound("quest");
-        if (q.isEmpty()) return;
         var font = mc.font;
-        String title = q.getString("title");
-        String task = q.getString("task") + (q.contains("need") ? " " + q.getInt("have") + "/" + q.getInt("need") : "");
-        var lines = font.split(Component.literal(task), 150);
+        int y = Math.max(6, JourneyHud.bottom + 4);
+        var q = ClientPayloads.state.getCompound("quest");
+        if (!q.isEmpty()) {
+            String task = q.getString("task") + (q.contains("need") ? " " + q.getInt("have") + "/" + q.getInt("need") : "");
+            var lines = new ArrayList<>(font.split(Component.literal(task), 150));
+            String way = direction(mc, q);
+            if (!way.isEmpty()) lines.add(Component.literal(way).withStyle(s -> s.withColor(0xf0c060)).getVisualOrderText());
+            y = panel(g, q.getString("title"), lines, y, 0xffc9922a, 0xfff0c060) + 4;
+        }
+        var ev = ClientPayloads.state.getCompound("world_event");     // step 4.11
+        if (!ev.isEmpty()) {
+            var lines = new ArrayList<net.minecraft.util.FormattedCharSequence>();
+            int left = ev.getInt("left");
+            lines.add(Component.literal("Wave " + ev.getInt("wave") + "/3, " + left / 60 + ":" + String.format("%02d", left % 60) + " left")
+                    .getVisualOrderText());
+            String way = direction(mc, ev);
+            if (!way.isEmpty()) lines.add(Component.literal(way).withStyle(s -> s.withColor(0xff9a7a)).getVisualOrderText());
+            panel(g, "World Event: " + ev.getString("title"), lines, y, 0xffd8452b, 0xffff9a7a);
+        }
+    }
+
+    /** One HUD panel at the top right; returns its bottom. */
+    static int panel(GuiGraphics g, String title, java.util.List<net.minecraft.util.FormattedCharSequence> lines, int y, int accent, int titleColour) {
+        var font = Minecraft.getInstance().font;
         int width = font.width(title);
         for (var l : lines) width = Math.max(width, font.width(l));
         width += 10;
         int height = 6 + 11 + lines.size() * 10;
-        int x = g.guiWidth() - width - 6, y = Math.max(6, JourneyHud.bottom + 4);
+        int x = g.guiWidth() - width - 6;
         g.fill(x, y, x + width, y + height, 0x90101018);
-        g.fill(x, y, x + 2, y + height, 0xffc9922a);
-        g.drawString(font, title, x + 6, y + 4, 0xfff0c060, true);
+        g.fill(x, y, x + 2, y + height, accent);
+        g.drawString(font, title, x + 6, y + 4, titleColour, true);
         int cy = y + 15;
         for (var l : lines) {
             g.drawString(font, l, x + 6, cy, 0xffe8e8e8, true);
             cy += 10;
         }
+        return y + height;
     }
 }

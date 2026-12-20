@@ -25,6 +25,11 @@ public final class ClientPayloads {
     record DummyDps(int entityId, double dps, float lastHit, long expiresAt) {}
 
     static CompoundTag state = new CompoundTag();
+
+    /** Step 4.11: 1 when this quest giver offers you a quest, 2 when it waits for you, else 0. */
+    public static int questMark(String person) {
+        return person == null ? 0 : state.getCompound("quest_marks").getInt(person);
+    }
     static long syncedAt;
     static boolean open;
     private static long sequence;

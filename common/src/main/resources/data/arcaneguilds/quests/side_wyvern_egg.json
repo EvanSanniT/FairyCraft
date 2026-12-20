@@ -1,0 +1,95 @@
+{
+  "title": "The Wyvern Egg Escort",
+  "kind": "side",
+  "order": 25,
+  "rating": 120,
+  "summary": "A ranch's wyvern egg was stolen by poachers. Get it back before its mother comes looking.",
+  "quests": [
+    {
+      "id": "poachers",
+      "title": "Poachers on the Ridge",
+      "giver": "wyvern_ranch_keeper",
+      "turn_in": "wyvern_ranch_keeper",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Drive the poachers off the ranch.",
+      "start": "Poachers took an egg last night. Their crew is still on the ridge.",
+      "done": "They had the egg in a cart headed for the Dragon Grave.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:pillager",
+          "name": "Egg Poacher",
+          "role": "minion",
+          "count": 5
+        }
+      ],
+      "rewards": {
+        "jewel": 94
+      }
+    },
+    {
+      "id": "warm_nest",
+      "title": "A Warm Nest",
+      "giver": "wyvern_ranch_keeper",
+      "turn_in": "wyvern_ranch_keeper",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Make a nest to keep the egg warm on the way back.",
+      "start": "An egg that cools won't hatch. Bring wool and hay for a travelling nest.",
+      "done": "Soft and warm. Now go get it.",
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:white_wool",
+          "count": 6
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:hay_block",
+          "count": 3
+        }
+      ],
+      "rewards": {
+        "jewel": 109
+      },
+      "requires": [
+        "poachers"
+      ]
+    },
+    {
+      "id": "mother_wyvern",
+      "title": "Mother Wyvern",
+      "giver": "wyvern_ranch_keeper",
+      "turn_in": "wyvern_ranch_keeper",
+      "size": 3,
+      "x": 0,
+      "y": 0,
+      "summary": "The mother found the poachers' trail, and you're on it. Calm her down.",
+      "start": "She thinks you took it. Hold her off until she smells the nest.",
+      "done": "She took the egg home. The ranch owes you, and so does she.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:zoglin",
+          "name": "Mother Wyvern",
+          "role": "boss",
+          "count": 1,
+          "scale": 2.0,
+          "tint": "4E9A3A",
+          "at": "dragon_grave"
+        }
+      ],
+      "rewards": {
+        "jewel": 250,
+        "cache": "epic",
+        "item_satchel": "epic"
+      },
+      "requires": [
+        "warm_nest"
+      ]
+    }
+  ]
+}

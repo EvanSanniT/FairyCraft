@@ -1,0 +1,97 @@
+{
+  "title": "Rival Guild Showdown",
+  "kind": "side",
+  "order": 28,
+  "rating": 420,
+  "summary": "The Copper Hound guild calls our guild weak and challenges its best mages.",
+  "quests": [
+    {
+      "id": "challenge",
+      "title": "The Challenge",
+      "giver": "guild_master",
+      "turn_in": "guild_master",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Answer the Copper Hound's challenge.",
+      "start": "The Copper Hounds want to prove they're better than us. Show them otherwise, politely.",
+      "done": "They're not done. Their champion wants you personally.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:vindicator",
+          "name": "Copper Hound Mage",
+          "role": "minion",
+          "count": 4,
+          "tint": "B87333"
+        },
+        {
+          "type": "defeat",
+          "target": "minecraft:pillager",
+          "name": "Copper Hound Archer",
+          "role": "minion",
+          "count": 3,
+          "tint": "B87333"
+        }
+      ],
+      "rewards": {
+        "jewel": 238
+      }
+    },
+    {
+      "id": "training",
+      "title": "Sharpen Up",
+      "giver": "guild_master",
+      "turn_in": "guild_master",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Train before the final duel.",
+      "start": "Their champion is fast. Land your spells until it's instinct.",
+      "done": "Ready. Go show them what our guild is.",
+      "tasks": [
+        {
+          "type": "hit",
+          "count": 40
+        }
+      ],
+      "rewards": {
+        "jewel": 277
+      },
+      "requires": [
+        "challenge"
+      ]
+    },
+    {
+      "id": "champion",
+      "title": "The Copper Hound Champion",
+      "giver": "guild_master",
+      "turn_in": "guild_master",
+      "size": 3,
+      "x": 0,
+      "y": 0,
+      "summary": "Beat the Copper Hound Champion.",
+      "start": "Win this and they'll never doubt us again.",
+      "done": "They sent a gift with their apology. Our guild's name means something.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:evoker",
+          "name": "Copper Hound Champion",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.2,
+          "tint": "B87333"
+        }
+      ],
+      "rewards": {
+        "jewel": 634,
+        "cache": "legendary",
+        "item_satchel": "legendary"
+      },
+      "requires": [
+        "training"
+      ]
+    }
+  ]
+}

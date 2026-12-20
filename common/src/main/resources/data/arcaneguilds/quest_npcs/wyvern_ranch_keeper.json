@@ -1,0 +1,8 @@
+{
+  "title": "Wyvern Ranch Keeper",
+  "look": "ranger",
+  "colour": "4E9A3A",
+  "idle": [
+    "Wyverns never forget who kept their eggs safe."
+  ]
+}

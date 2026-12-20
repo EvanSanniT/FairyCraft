@@ -26,6 +26,7 @@ public final class QuestCommands {
     private QuestCommands() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
+        QuestBridge.register(d);                                       // step 4.11: FTB Quests rewards
         d.register(Commands.literal("fc").then(Commands.literal("quest").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("npc").then(Commands.argument("person", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(QuestCatalog.active().npcs().keySet(), b))
@@ -52,6 +53,21 @@ public final class QuestCommands {
                         })
                         .then(quest().executes(c -> act(c, "reset")))))
                 .then(Commands.literal("info").executes(QuestCommands::info))));
+        d.register(Commands.literal("fc").then(Commands.literal("event").requires(s -> s.hasPermission(2))
+                .then(Commands.literal("status").executes(c -> {
+                    c.getSource().sendSuccess(() -> Component.literal(WorldEvents.status()), false);
+                    return 1;
+                }))
+                .then(Commands.literal("stop").executes(c -> {
+                    WorldEvents.stop(c.getSource().getServer(), false);
+                    c.getSource().sendSuccess(() -> Component.literal("World event stopped"), true);
+                    return 1;
+                }))
+                .then(Commands.literal("start").executes(c -> startEvent(c, ""))
+                        .then(Commands.argument("kind", StringArgumentType.word())
+                                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                        java.util.Arrays.stream(WorldEvents.Kind.values()).map(k -> k.name().toLowerCase()), b))
+                                .executes(c -> startEvent(c, StringArgumentType.getString(c, "kind")))))));
         d.register(Commands.literal("quests").executes(c -> {
             var p = c.getSource().getPlayerOrException();
             var t = new net.minecraft.nbt.CompoundTag();
@@ -119,6 +135,15 @@ public final class QuestCommands {
             }
         };
         c.getSource().sendSuccess(() -> Component.literal((ok ? "Done: " : "Nothing to do: ") + what + " " + q.id()), true);
+        return ok ? 1 : 0;
+    }
+
+    private static int startEvent(CommandContext<CommandSourceStack> c, String kind) {
+        var src = c.getSource();
+        var kindOf = WorldEvents.kind(kind, new java.util.Random());
+        boolean ok = WorldEvents.start(src.getServer(), kindOf, src.getPlayer());
+        if (ok) src.sendSuccess(() -> Component.literal("Started " + kindOf.title), true);
+        else src.sendFailure(Component.literal("Can't start: an event is running, or no survival player in the Overworld"));
         return ok ? 1 : 0;
     }
 

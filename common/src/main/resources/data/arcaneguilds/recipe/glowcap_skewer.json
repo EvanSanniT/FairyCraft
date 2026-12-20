@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:stick"
+    },
+    {
+      "item": "minecraft:brown_mushroom"
+    },
+    {
+      "item": "minecraft:glow_berries"
+    },
+    {
+      "item": "arcaneguilds:lacrima_shard"
+    }
+  ],
+  "result": {
+    "id": "arcaneguilds:glowcap_skewer",
+    "count": 2
+  }
+}

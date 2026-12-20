@@ -1,0 +1,98 @@
+{
+  "title": "Smugglers of the Lacrima Road",
+  "kind": "side",
+  "order": 22,
+  "rating": 45,
+  "summary": "Lacrima carts vanish between towns. The Rune Knights want the smugglers' guild found.",
+  "quests": [
+    {
+      "id": "missing_carts",
+      "title": "Missing Carts",
+      "giver": "road_warden",
+      "turn_in": "road_warden",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Find the smugglers' lookouts along the road.",
+      "start": "Three carts this week. Their lookouts shoot from the ridges; take them down.",
+      "done": "Archers in guild colours. This is organised.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:pillager",
+          "name": "Lacrima Smuggler",
+          "role": "minion",
+          "count": 4
+        }
+      ],
+      "rewards": {
+        "jewel": 58
+      }
+    },
+    {
+      "id": "seized_lacrima",
+      "title": "Seized Lacrima",
+      "giver": "road_warden",
+      "turn_in": "road_warden",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Recover the stolen lacrima shards.",
+      "start": "They stash the shards in caves off the road. Bring back what you find.",
+      "done": "Raw shards, cut for black-market staves. Good haul.",
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:amethyst_shard",
+          "count": 8,
+          "text": "Recover 8 lacrima shards (amethyst)"
+        }
+      ],
+      "rewards": {
+        "jewel": 67
+      },
+      "requires": [
+        "missing_carts"
+      ]
+    },
+    {
+      "id": "ringleader",
+      "title": "The Ringleader",
+      "giver": "road_warden",
+      "turn_in": "road_warden",
+      "size": 3,
+      "x": 0,
+      "y": 0,
+      "summary": "Break the smuggler guild at its hideout.",
+      "start": "We found their hideout. The ringleader won't come quietly.",
+      "done": "The road is clear. The Council sends its thanks, and its Jewel.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:vindicator",
+          "name": "Smuggler Guard",
+          "role": "minion",
+          "count": 3,
+          "at": "dark_guild_hideout"
+        },
+        {
+          "type": "defeat",
+          "target": "minecraft:vindicator",
+          "name": "Smuggler Guild Ringleader",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.25,
+          "tint": "7FE8F0",
+          "at": "dark_guild_hideout"
+        }
+      ],
+      "rewards": {
+        "jewel": 154,
+        "cache": "rare"
+      },
+      "requires": [
+        "seized_lacrima"
+      ]
+    }
+  ]
+}

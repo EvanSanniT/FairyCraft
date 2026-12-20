@@ -1,0 +1,273 @@
+{
+  "title": "Oración Seis",
+  "kind": "story",
+  "order": 9,
+  "rating": 125,
+  "requires": [
+    "battle_of_fairy_tail"
+  ],
+  "summary": "Four light guilds join forces against a dark guild of six, racing to stop the ancient magic Nirvana from waking.",
+  "quests": [
+    {
+      "id": "four_guild_alliance",
+      "title": "The Four-Guild Alliance",
+      "giver": "guild_alliance_envoy",
+      "turn_in": "guild_alliance_envoy",
+      "size": 1,
+      "summary": "Join the alliance meeting at the guild mansion.",
+      "start": "The Council wants four guilds working as one. Meet the others and prove ours belongs.",
+      "done": "Agreed, then. We march into Worth Woodsea at dawn.",
+      "tasks": [
+        {
+          "type": "talk",
+          "target": "guild_alliance_envoy",
+          "text": "Meet the alliance"
+        },
+        {
+          "type": "hit",
+          "count": 20,
+          "text": "Show the alliance your magic (land 20 spells)"
+        }
+      ],
+      "rewards": {
+        "jewel": 1100
+      },
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "ambush_in_worth_woodsea",
+      "title": "Ambush in Worth Woodsea",
+      "giver": "guild_alliance_envoy",
+      "turn_in": "guild_alliance_envoy",
+      "size": 2,
+      "summary": "Survive the dark guild's ambush in the forest.",
+      "start": "They were waiting for us. Two of the six are coming straight at you.",
+      "done": "We held, barely. They're after something deeper in the woods.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:spider",
+          "name": "Venom Serpent Rider",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.6,
+          "tint": "6B8E23",
+          "at": "worth_woodsea"
+        },
+        {
+          "type": "defeat",
+          "target": "minecraft:vindicator",
+          "name": "Speed-Bending Outrider",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.15,
+          "tint": "C0C0C0",
+          "at": "worth_woodsea"
+        }
+      ],
+      "rewards": {
+        "jewel": 1200,
+        "cache": "rare"
+      },
+      "x": 1,
+      "y": 1,
+      "requires": [
+        "four_guild_alliance"
+      ]
+    },
+    {
+      "id": "girl_from_the_hidden_guild",
+      "title": "The Girl from the Hidden Guild",
+      "giver": "guild_alliance_envoy",
+      "turn_in": "guild_alliance_envoy",
+      "size": 2,
+      "summary": "Protect the young healer from the hidden guild.",
+      "start": "The hidden guild's healer is the only one who can cure our poisoned. They want her taken.",
+      "done": "She's safe with us. Now she can heal the ones who fell.",
+      "tasks": [
+        {
+          "type": "kill",
+          "target": "any",
+          "count": 20,
+          "text": "Hold off 20 monsters around the healer"
+        },
+        {
+          "type": "defeat",
+          "target": "minecraft:bogged",
+          "name": "Earth-Softening Treasure Hunter",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.2,
+          "tint": "8B6B3A",
+          "at": "worth_woodsea"
+        }
+      ],
+      "rewards": {
+        "jewel": 1250
+      },
+      "x": 2,
+      "y": 0,
+      "requires": [
+        "ambush_in_worth_woodsea"
+      ]
+    },
+    {
+      "id": "poisoned_ally",
+      "title": "Poisoned Ally",
+      "giver": "guild_alliance_envoy",
+      "turn_in": "guild_alliance_envoy",
+      "size": 1,
+      "summary": "Gather what the healer needs for an ally's poison.",
+      "start": "One of ours took a venom bite. The healer needs herbs to slow it while she works.",
+      "done": "The poison's out. He'll fight again.",
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:spider_eye",
+          "count": 6
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:glow_berries",
+          "count": 8
+        }
+      ],
+      "rewards": {
+        "jewel": 1250
+      },
+      "x": 3,
+      "y": 1,
+      "requires": [
+        "girl_from_the_hidden_guild"
+      ]
+    },
+    {
+      "id": "nirvana_awakens",
+      "title": "Nirvana Awakens",
+      "giver": "guild_alliance_envoy",
+      "turn_in": "guild_alliance_envoy",
+      "size": 2,
+      "summary": "Stop the six from finishing the ritual.",
+      "start": "Light is turning to dark around the ruins. Nirvana is waking, and a thief with silver keys is helping it.",
+      "done": "Too late. It's standing up. The whole ruin is standing up.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:witch",
+          "name": "Silver Key Thief",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.15,
+          "tint": "B5D6E8",
+          "at": "nirvana_ruins"
+        }
+      ],
+      "rewards": {
+        "jewel": 1350
+      },
+      "x": 4,
+      "y": 0,
+      "requires": [
+        "poisoned_ally"
+      ]
+    },
+    {
+      "id": "boarding_the_walking_city",
+      "title": "Boarding the Walking City",
+      "giver": "guild_alliance_envoy",
+      "turn_in": "guild_alliance_envoy",
+      "size": 1,
+      "summary": "Climb aboard Nirvana as it walks.",
+      "start": "It walks on legs the size of towers, toward the hidden guild's home. Get aboard.",
+      "done": "We're on. Now find what drives it.",
+      "tasks": [
+        {
+          "type": "kill",
+          "target": "any",
+          "count": 25,
+          "text": "Fight your way aboard (25 monsters)"
+        }
+      ],
+      "rewards": {
+        "jewel": 1350
+      },
+      "x": 5,
+      "y": 1,
+      "requires": [
+        "nirvana_awakens"
+      ]
+    },
+    {
+      "id": "breaking_the_six_prayers",
+      "title": "Breaking the Six Prayers",
+      "giver": "guild_alliance_envoy",
+      "turn_in": "guild_alliance_envoy",
+      "size": 2,
+      "summary": "Beat the dark guild's last mage and break the lacrima legs.",
+      "start": "Six lacrima drive the legs. Break them at once, and stop the one who dreams in reflections.",
+      "done": "The legs are down. Their master is all that's left.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:evoker",
+          "name": "Dream-Reflecting Sleeper",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.2,
+          "tint": "7B68EE",
+          "at": "nirvana_core"
+        },
+        {
+          "type": "hit",
+          "count": 30,
+          "text": "Break the six lacrima (land 30 spells)"
+        }
+      ],
+      "rewards": {
+        "jewel": 1450,
+        "cache": "epic"
+      },
+      "x": 6,
+      "y": 0,
+      "requires": [
+        "boarding_the_walking_city"
+      ]
+    },
+    {
+      "id": "the_last_prayer",
+      "title": "The Last Prayer",
+      "giver": "guild_alliance_envoy",
+      "turn_in": "guild_alliance_envoy",
+      "size": 3,
+      "summary": "Face Nirvana's Master at the heart of the city.",
+      "start": "He wants the dark to swallow everything. Light ends him.",
+      "done": "Nirvana falls silent. The alliance holds, and the hidden guild owes you its home.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:husk",
+          "name": "Nirvana's Master",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.6,
+          "tint": "1E3B2F",
+          "at": "nirvana_core"
+        }
+      ],
+      "rewards": {
+        "jewel": 1600,
+        "cache": "epic",
+        "item_satchel": "epic",
+        "scrolls": [
+          "pool"
+        ]
+      },
+      "x": 7,
+      "y": 1,
+      "requires": [
+        "breaking_the_six_prayers"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "title": "Festival of Falling Stars",
+  "kind": "side",
+  "order": 26,
+  "rating": 200,
+  "summary": "Magnolia's star festival brings a meteor shower, and this year something is eating the stars.",
+  "quests": [
+    {
+      "id": "star_shards",
+      "title": "Star Shards",
+      "giver": "town_festival_steward",
+      "turn_in": "town_festival_steward",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Collect the fallen star shards before the crowd does.",
+      "start": "The shards are hot and some of them move. Clear the ones that bite.",
+      "done": "These glow like lacrima. The festival can use them.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:magma_cube",
+          "name": "Star Shard",
+          "role": "minion",
+          "count": 6,
+          "tint": "F5D76E"
+        }
+      ],
+      "rewards": {
+        "jewel": 132
+      }
+    },
+    {
+      "id": "lanterns",
+      "title": "Festival Lanterns",
+      "giver": "town_festival_steward",
+      "turn_in": "town_festival_steward",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Bring lanterns for the night parade.",
+      "start": "The parade needs light the star-eater can't swallow. Lanterns, please.",
+      "done": "Beautiful. Now the sky looks back at us.",
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:lantern",
+          "count": 8
+        }
+      ],
+      "rewards": {
+        "jewel": 154
+      },
+      "requires": [
+        "star_shards"
+      ]
+    },
+    {
+      "id": "star_eater",
+      "title": "The Star-Eater Golem",
+      "giver": "town_festival_steward",
+      "turn_in": "town_festival_steward",
+      "size": 3,
+      "x": 0,
+      "y": 0,
+      "summary": "Stop the golem eating the meteor shower.",
+      "start": "It came down with the meteors and it's swallowing them. The festival ends if it gets them all.",
+      "done": "The sky is full again. Magnolia will talk about this for years.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:wither_skeleton",
+          "name": "Star-Eater Golem",
+          "role": "boss",
+          "count": 1,
+          "scale": 2.0,
+          "tint": "F5D76E"
+        }
+      ],
+      "rewards": {
+        "jewel": 352,
+        "cache": "epic"
+      },
+      "requires": [
+        "lanterns"
+      ]
+    }
+  ]
+}
