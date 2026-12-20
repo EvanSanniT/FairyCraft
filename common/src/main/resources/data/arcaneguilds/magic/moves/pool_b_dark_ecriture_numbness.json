@@ -31,7 +31,6 @@
   },
   "element": "dark",
   "damage_type": "magic",
-  "inventory_focus": true,
   "source": {
     "canon": false
   }

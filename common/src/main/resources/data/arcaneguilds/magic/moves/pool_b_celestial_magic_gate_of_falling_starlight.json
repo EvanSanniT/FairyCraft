@@ -33,5 +33,6 @@
   "source": {
     "canon": false
   },
-  "requires_item": "arcaneguilds:celestial_key_leo"
+  "requires_item": "arcaneguilds:celestial_key_leo",
+  "inventory_focus": true
 }

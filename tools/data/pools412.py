@@ -137,7 +137,6 @@ CAPSTONES = {
     "guns_magic": "tornado_shot",
     "high_speed": "high_speed_gale_strike",
     "ice_devil_slayer": "ice_devils_zeroth_destruction_bow",
-    "iron_dragon_slayer": "ice_devils_zeroth_destruction_bow",
     "lightning": "storm_cell",
     "lightning_dragon_slayer": "lightning_dragons_storm_field",
     "lightning_god_slayer": "lightning_gods_judgment",
@@ -247,11 +246,10 @@ def choose_donor(title, index, school_id, schools, moves, pool, used):
 
 def convert(move, target, index):
     result = copy.deepcopy(move)
-    result.pop("form", None)
-    result.pop("requires_item", None)
     result.pop("signature", None)
     result["behavior"].pop("clash_roar", None)
-    for key in ("form", "requires_item"):
+    for key in ("form", "requires_item", "inventory_focus"):
+        result.pop(key, None)
         if key in target:
             result[key] = target[key]
     school_id = data_id(target["school"])
@@ -387,6 +385,10 @@ def main():
             alias = SIGNATURES.get(name, (None, None))[1]
             aliases[full_id] = NAMESPACE + alias if alias else base["fx"]["preset"]
             result["fx"]["preset"] = full_id
+            if name == "aqua_metria":
+                result["requires_item"] = NAMESPACE + "celestial_key_aquarius"
+            if name == "spica_hole":
+                result["requires_item"] = NAMESPACE + "celestial_key_virgo"
             if name == "direct_line_blink":
                 # The bounded mark-and-return branch already used by the Waystone.
                 params.update(kind="waystone", combat_lock_ticks=100)

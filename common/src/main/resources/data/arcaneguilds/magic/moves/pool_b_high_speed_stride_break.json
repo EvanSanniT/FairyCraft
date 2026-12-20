@@ -31,7 +31,6 @@
   },
   "element": "speed",
   "damage_type": "physical",
-  "inventory_focus": true,
   "source": {
     "canon": false
   }
