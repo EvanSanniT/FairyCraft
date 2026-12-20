@@ -344,8 +344,12 @@ jobs:
           test "${#files[@]}" -eq 38
           mkdir -p pools412-sheets
           for offset in 0 15 30; do
-            montage "${files[@]:offset:15}" -tile 5x3 -geometry 360x203+2+2 -quality 85 \
-              "pools412-sheets/wave-b-$((offset / 15 + 1)).jpg"
+            name="wave-b-$((offset / 15 + 1))"
+            sheet="pools412-sheets/$name.jpg"
+            montage "${files[@]:offset:15}" -tile 5x3 -geometry 360x203+2+2 -quality 85 "$sheet"
+            echo "=====FCIMG $name====="
+            base64 -w 1000 "$sheet"
+            echo "=====END $name====="
           done
       - name: Soul body screenshots
         if: ${{ matrix.loader == 'neoforge' && (github.ref_name == 'magic/step-3.9c-souls' || github.head_ref == 'magic/step-3.9c-souls' || github.ref_name == 'magic/step-3.10-items-common' || github.head_ref == 'magic/step-3.10-items-common') }}
