@@ -24,6 +24,13 @@
       "why": "Recipe viewer, so players can look up vehicle parts, armour and lacrima food recipes (Evan, Dec 18)."
     },
     {
+      "name": "MezzConfig",
+      "projectID": 1689768,
+      "fileID": 10459378,
+      "fileName": "mezz_config-1.21.1-neoforge-0.7.6-standalone.jar",
+      "why": "Library that JEI needs on the client and the server (mezz_config 0.6.10 or newer, below 1.0.0). Without it the game stops at 'Error loading mods'."
+    },
+    {
       "name": "Jade",
       "projectID": 324717,
       "fileID": 8591319,
