@@ -1,0 +1,35 @@
+{
+  "title": "Iced Shell",
+  "school": "arcaneguilds:ice_make",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 30
+  },
+  "cost": 40,
+  "cooldown_ticks": 1200,
+  "damage": 1,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 1.2,
+    "width": 0.6,
+    "iced_shell": true,
+    "ladder_prestige": 5
+  },
+  "fx": {
+    "preset": "arcaneguilds:ice_lance",
+    "seal": "ice_make",
+    "tint": "#DFF6FF"
+  },
+  "element": "ice",
+  "damage_type": "magic",
+  "source": {
+    "character": "Ur",
+    "canon": true
+  }
+}

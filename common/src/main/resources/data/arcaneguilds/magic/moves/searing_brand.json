@@ -1,0 +1,34 @@
+{
+  "title": "Searing Brand",
+  "school": "arcaneguilds:fire",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 10,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 3,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.4,
+    "width": 0.5,
+    "pierce": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:lightning_magic_chain_bolt",
+    "seal": "fire",
+    "tint": "#FF7A1E"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "Macao Conbolt",
+    "canon": false
+  }
+}

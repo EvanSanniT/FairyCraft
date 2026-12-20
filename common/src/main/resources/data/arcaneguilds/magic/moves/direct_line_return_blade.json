@@ -1,0 +1,35 @@
+{
+  "title": "Direct Line: Return Blade",
+  "school": "arcaneguilds:teleport",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 4
+  },
+  "cost": 8,
+  "cooldown_ticks": 40,
+  "damage": 16,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:blink",
+    "kind": "drop",
+    "lift": 4.0,
+    "width": 0.75,
+    "stun_ticks": 10,
+    "slow_ticks": 40
+  },
+  "fx": {
+    "preset": "arcaneguilds:direct_line_drop",
+    "seal": "teleport"
+  },
+  "element": "spatial",
+  "damage_type": "physical",
+  "source": {
+    "character": "Mest Gryder",
+    "canon": false
+  }
+}

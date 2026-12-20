@@ -1,0 +1,33 @@
+{
+  "title": "Supreme King Rock Crush",
+  "school": "arcaneguilds:earth",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 11,
+  "range": 18,
+  "radius": 2.2,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "aimed_lane_spot": true,
+    "lock_width": 1.0,
+    "area_radius": 2.2
+  },
+  "fx": {
+    "preset": "arcaneguilds:spark_shot",
+    "seal": "earth"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "character": "Jura Neekis",
+    "canon": true
+  }
+}

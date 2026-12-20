@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:luminous_minutes",
-    "arcaneguilds:second_origin_release"
+    "arcaneguilds:second_origin_release",
+    "arcaneguilds:parallel_worlds",
+    "arcaneguilds:infinite_sphere",
+    "arcaneguilds:last_ages",
+    "arcaneguilds:arc_of_time_rewind_strike",
+    "arcaneguilds:arc_of_time_slow_field",
+    "arcaneguilds:arc_of_time_age",
+    "arcaneguilds:arc_of_time_stop",
+    "arcaneguilds:arc_of_time_decay"
   ],
   "stat_weights": {
     "strength": 0.05,

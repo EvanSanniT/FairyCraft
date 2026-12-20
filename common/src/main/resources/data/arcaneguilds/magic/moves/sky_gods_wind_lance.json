@@ -1,0 +1,36 @@
+{
+  "title": "Sky God's Wind Lance",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 7,
+  "cooldown_ticks": 22,
+  "damage": 17,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.72,
+    "armored_contact": true,
+    "armor_piercing": true,
+    "duration_ticks": 12
+  },
+  "fx": {
+    "preset": "arcaneguilds:dragon_fist",
+    "seal": "wind",
+    "tint": "#181E24"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:sky_god_slayer",
+  "element": "wind",
+  "source": {
+    "character": "Sherria Blendy",
+    "canon": false
+  }
+}

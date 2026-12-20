@@ -73,7 +73,15 @@
     "arcaneguilds:deer_full_forest_leap",
     "arcaneguilds:deer_full_hoof_kick",
     "arcaneguilds:deer_full_wind_trail",
-    "arcaneguilds:deer_full_calm_coat"
+    "arcaneguilds:deer_full_calm_coat",
+    "arcaneguilds:fox_impact",
+    "arcaneguilds:animal_soul_cat_claw",
+    "arcaneguilds:animal_soul_penguin_slide",
+    "arcaneguilds:animal_soul_bird_dive",
+    "arcaneguilds:animal_soul_rabbit_kick",
+    "arcaneguilds:animal_soul_feather_shot",
+    "arcaneguilds:animal_soul_burrow",
+    "arcaneguilds:animal_soul_fur_guard"
   ],
   "full_forms": [
     "arcaneguilds:animal_soul_harpy"

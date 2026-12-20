@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "arcaneguilds:curse"
+    "arcaneguilds:curse",
+    "arcaneguilds:iced_shell"
   ]
 }

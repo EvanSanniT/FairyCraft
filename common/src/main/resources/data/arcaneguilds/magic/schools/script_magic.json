@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:dark_ecriture_fear",
-    "arcaneguilds:dark_ecriture_wings"
+    "arcaneguilds:dark_ecriture_wings",
+    "arcaneguilds:jutsu_shiki",
+    "arcaneguilds:dark_ecriture_suffering",
+    "arcaneguilds:dark_ecriture_silence",
+    "arcaneguilds:dark_ecriture_sleep",
+    "arcaneguilds:dark_ecriture_slow",
+    "arcaneguilds:dark_ecriture_ruin",
+    "arcaneguilds:rune_trap",
+    "arcaneguilds:dark_ecriture_shield"
   ],
   "grows": {
     "arcaneguilds:dark_ecriture_fear": "arcaneguilds:dark_ecriture_pain",

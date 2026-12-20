@@ -1,0 +1,37 @@
+{
+  "title": "Satan Grip",
+  "school": "arcaneguilds:demon",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 4,
+  "range": 18,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:bind",
+    "duration_ticks": 40,
+    "interval_ticks": 20,
+    "width": 0.6,
+    "pin": true,
+    "reset_immunity": true,
+    "slow_ticks": 20
+  },
+  "fx": {
+    "preset": "arcaneguilds:human_possession",
+    "seal": "demon"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "character": "Mirajane Strauss",
+    "canon": false
+  },
+  "form": "arcaneguilds:satan_soul"
+}

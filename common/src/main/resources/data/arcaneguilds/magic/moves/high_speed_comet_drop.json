@@ -1,0 +1,36 @@
+{
+  "title": "High Speed: Comet Drop",
+  "school": "arcaneguilds:high_speed",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 12,
+  "cooldown_ticks": 30,
+  "damage": 14,
+  "range": 22,
+  "radius": 1.2,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 1.6,
+    "width": 1.2,
+    "pierce": true,
+    "knockback": 0.45,
+    "vertical_push": 0.2,
+    "per_tick_fx": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:storm_bringer",
+    "seal": "high_speed"
+  },
+  "element": "speed",
+  "damage_type": "physical",
+  "source": {
+    "character": "Jet",
+    "canon": false
+  }
+}

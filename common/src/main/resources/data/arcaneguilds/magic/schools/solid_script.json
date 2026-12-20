@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:solid_script_iron",
-    "arcaneguilds:solid_script_storm"
+    "arcaneguilds:solid_script_storm",
+    "arcaneguilds:solid_script_silent",
+    "arcaneguilds:solid_script_hole",
+    "arcaneguilds:solid_script_oil",
+    "arcaneguilds:solid_script_water",
+    "arcaneguilds:solid_script_thunder",
+    "arcaneguilds:solid_script_drill",
+    "arcaneguilds:solid_script_bullet",
+    "arcaneguilds:solid_script_shine"
   ],
   "grows": {
     "arcaneguilds:solid_script_iron": "arcaneguilds:solid_script_fire",

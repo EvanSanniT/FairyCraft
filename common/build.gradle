@@ -5,7 +5,11 @@ dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
 }
-test { useJUnitPlatform() }
+test {
+    useJUnitPlatform()
+    // Cloud agents can't open the HTML report, so failures print their full message in the CI log.
+    testLogging { exceptionFormat 'full'; events 'failed' }
+}
 tasks.register('checkCommonImports') {
     def sources = files(sourceSets.main.allJava, sourceSets.test.allJava)
     inputs.files(sources)

@@ -73,7 +73,15 @@
     "arcaneguilds:croc_full_death_roll",
     "arcaneguilds:croc_full_tail_sweep",
     "arcaneguilds:croc_full_swamp_lunge",
-    "arcaneguilds:croc_full_thick_scales"
+    "arcaneguilds:croc_full_thick_scales",
+    "arcaneguilds:beast_arm_scale_bull",
+    "arcaneguilds:beast_arm_stone_bull",
+    "arcaneguilds:beast_arm_jet_black_sword",
+    "arcaneguilds:beast_arm_claw",
+    "arcaneguilds:beast_arm_horn_charge",
+    "arcaneguilds:beast_arm_shell",
+    "arcaneguilds:beast_arm_tail_sweep",
+    "arcaneguilds:beast_arm_pounce"
   ],
   "full_forms": [
     "arcaneguilds:beast_soul_full"
