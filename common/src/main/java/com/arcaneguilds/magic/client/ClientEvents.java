@@ -222,6 +222,10 @@ public final class ClientEvents {
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.ZODIAC_HOST,
                 net.minecraft.client.renderer.entity.NoopRenderer::new);
+        // Step 4.8b: Celestial companions are drawn by the fx pass (TeacherFx), like the Zodiac hosts.
+        dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
+                com.arcaneguilds.core.registry.ModRegistry.SPIRIT_COMPANION,
+                net.minecraft.client.renderer.entity.NoopRenderer::new);
         // Step 4.3: quest givers on the player model, in their own outfits.
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.QUEST_NPC,

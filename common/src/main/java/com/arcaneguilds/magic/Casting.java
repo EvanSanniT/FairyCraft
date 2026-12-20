@@ -2527,6 +2527,7 @@ public final class Casting {
         TravelModes.tick(p);
         Exceeds.tick(p);
         ManaCharge.tick(p);
+        SpiritCompanions.tick(p);  // step 4.8b
         var rush = rushes.get(p.getUUID());
         if (rush != null && rushStep(p, rush)) rushes.remove(p.getUUID());
         var f = forms.get(p);
@@ -3222,6 +3223,11 @@ public final class Casting {
     static List<LivingEntity> raidArea(ServerPlayer mage, MoveDef move, Vec3 at, double radius,
                                       java.util.function.Predicate<LivingEntity> allowed) {
         return areaTargets(mage, move, at, radius, List.of(), allowed);
+    }
+
+    /** Step 4.8b: a Celestial companion's move, drawn with the move's own look from wherever the spirit stands. */
+    static void companionFx(ServerPlayer mage, MoveDef move, Vec3 from, Vec3 to, int ticks, double size) {
+        fx(mage, move, "strike", from, to, ticks, size);
     }
 
     static boolean raidHit(ServerPlayer mage, MoveDef move, LivingEntity target, float damage) {

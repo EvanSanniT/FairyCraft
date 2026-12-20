@@ -16,6 +16,7 @@
   "lost.arcaneguilds.senses": "Slayer senses",
   "entity.arcaneguilds.ice_wall": "Ice-Make Wall",
   "entity.arcaneguilds.rock_wall": "Iron Rock Wall",
+  "entity.arcaneguilds.spirit_companion": "Celestial Spirit",
   "key.arcaneguilds.bench_capture": "Capture gallery beats",
   "arcaneguilds.bench.error": "Gallery capture failed: %s",
   "arcaneguilds.bench.saved": "Gallery screenshots saved to %s",

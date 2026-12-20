@@ -166,6 +166,17 @@ public final class CelestialKeyShapes {
         }
     }
 
+    /**
+     * Step 4.8: a Celestial companion standing beside its mage: its emblem at chest height over its gate seal,
+     * fading in as it arrives and flickering when it is hurt. {@code spirit} is the key's spirit (leo, plue, ...).
+     */
+    public static void companion(FxCanvas c, Frame f, String spirit, int rgb, double age, float fade, boolean hurt) {
+        int core = Materials.lighten(rgb, .55f);
+        float a = hurt ? fade * (float) (.55 + .45 * Math.abs(Math.sin(age * .9))) : fade;
+        drawKeySeal(c, f, true, age, rgb, a * .8f);
+        drawSpiritIcon(c, f, spirit, Materials.CELESTIAL, rgb, core, 1.05, 1.35, 0, age, a, false);
+    }
+
     private static void drawKeySeal(FxCanvas c, Frame f, boolean ground, double age, int rgb, float fade) {
         if (ground) {
             f.at(0, .05, 0, A);
@@ -541,6 +552,36 @@ public final class CelestialKeyShapes {
                 cel(c, CRYSTAL, Materials.CELESTIAL, rgb, light, fade);
                 POSE.origin(A[0], A[1] + .06 * sc, A[2] + .18 * sc).scale(.14 * sc);
                 cel(c, ORB, Materials.CELESTIAL, NIGHT, light, fade);
+            }
+            case "leo" -> {
+                // Step 4.8: the Lion. A golden mane of blades around a pale face, a star on the brow.
+                POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.34 * sc, .36 * sc, .3 * sc);
+                cel(c, OCT, Materials.BEAST, 0xF2E2C0, light, fade);
+                for (int i = 0; i < 10; i++) {
+                    double t = i * TAU / 10 + age * .01;
+                    f.at(Math.cos(t) * .3 * sc, oy + bob + Math.sin(t) * .3 * sc, oz - .06 * sc, B);
+                    f.dir(Math.cos(t), Math.sin(t), -.1, D);
+                    POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).scale(.1 * sc, .1 * sc, .34 * sc);
+                    cel(c, CRYSTAL, Materials.CELESTIAL, i % 2 == 0 ? 0xE8A63A : GOLD, light, fade);
+                }
+                POSE.origin(A[0], A[1] + .2 * sc, A[2] + .18 * sc).axes(f.r, f.u, f.f).roll(age * .08).scale(.12 * sc);
+                glow(c, STAR, STAR_WHITE, .85f * fade);
+                POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.62 * sc);
+                glow(c, RING, rgb, .45f * fade);
+            }
+            case "aries" -> {
+                // Step 4.8: the Ram. A soft pink fleece cloud with two curled horns.
+                for (int i = 0; i < 6; i++) {
+                    double t = i * TAU / 6 + age * .02;
+                    f.at(Math.cos(t) * .2 * sc, oy + bob + Math.sin(t) * .14 * sc, oz, B);
+                    POSE.origin(B[0], B[1], B[2]).scale(.22 * sc);
+                    cel(c, ORB, Materials.CELESTIAL, 0xF8C8DC, light, fade);
+                }
+                for (int s = -1; s <= 1; s += 2) {
+                    f.at(s * .26 * sc, oy + bob + .16 * sc, oz + .06 * sc, B);
+                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).roll(s * .9).scale(.24 * sc, .24 * sc, .14 * sc);
+                    cel(c, ARC, Materials.BONE, 0xEADBC4, light, fade);
+                }
             }
             default -> {
                 POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(age * .15).scale(.45 * sc);

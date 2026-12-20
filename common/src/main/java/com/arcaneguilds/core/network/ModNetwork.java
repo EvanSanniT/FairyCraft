@@ -244,6 +244,19 @@ public final class ModNetwork {
                                                 broadcastRank(p, false);
                                             }
                                         }
+                                        case "spirit_call" -> {           // step 4.8b
+                                            if (m.revision == d.revision) {
+                                                com.arcaneguilds.magic.SpiritCompanions.toggle(p);
+                                                send(p, false, false);
+                                            }
+                                        }
+                                        case "spirit_pick" -> {
+                                            if (m.revision == d.revision) {
+                                                int slot = "1".equals(m.school) ? 1 : 0;
+                                                com.arcaneguilds.magic.SpiritCompanions.cycle(p, slot);
+                                                send(p, false, false);
+                                            }
+                                        }
                                         case "aura_toggle" -> {
                                             if (m.revision == d.revision) {
                                                 com.arcaneguilds.magic.SecondOrigin.toggleAura(p);
@@ -750,6 +763,12 @@ public final class ModNetwork {
         t.putBoolean("exceed_hidden", persistent.lost().hideExceed());
         t.putBoolean("second_origin", com.arcaneguilds.magic.SecondOrigin.open(persistent));
         t.putBoolean("aura_hidden", com.arcaneguilds.magic.SecondOrigin.auraHidden(p));
+        // Step 4.8b: Celestial companions (slots, picked keys, out or not).
+        t.putInt("spirit_slots", com.arcaneguilds.magic.SpiritCompanions.slots(persistent));
+        t.putBoolean("spirit_out", com.arcaneguilds.magic.SpiritCompanions.wantsOut(p));
+        var spiritPicks = new net.minecraft.nbt.ListTag();
+        for (String k : com.arcaneguilds.magic.SpiritCompanions.picked(p)) spiritPicks.add(net.minecraft.nbt.StringTag.valueOf(k));
+        t.put("spirit_picked", spiritPicks);
         t.putInt("exceed_cd", com.arcaneguilds.magic.Exceeds.cooldown(p));
         t.putInt("exceed_tap_cd", com.arcaneguilds.magic.Exceeds.tapCooldown(p));
         if (exceed != null) {

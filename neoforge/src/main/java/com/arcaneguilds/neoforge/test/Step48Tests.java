@@ -5,6 +5,7 @@ import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.SecondOrigin;
+import com.arcaneguilds.magic.SpiritCompanions;
 import com.arcaneguilds.magic.progress.Progression;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -83,6 +84,95 @@ public class Step48Tests {
             ModNetwork.setEffectSinkForTest(null);
             throw ex;
         }
+    }
+
+    // ---- Step 4.8b: Celestial spirit companions ----
+
+    private static net.minecraft.server.level.ServerPlayer celestial(GameTestHelper h, int prestige, String... keys) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var floor = net.minecraft.world.phys.Vec3.atBottomCenterOf(h.absolutePos(new net.minecraft.core.BlockPos(2, 0, 2)));
+        p.teleportTo(h.getLevel(), floor.x, floor.y, floor.z, 0, 0);
+        h.assertTrue(Casting.state(p).bind(School.CELESTIAL_SPIRIT, 0), "Bind Celestial Spirit Magic");
+        Progression.setPrestige(p, prestige);
+        var d = PlayerStore.INSTANCE.magic(p);
+        for (String k : keys)
+            h.assertTrue(com.arcaneguilds.magic.ArsenalRules.grant(com.arcaneguilds.magic.MagicKits.active(), d, k),
+                    "Grant " + k + ": " + com.arcaneguilds.magic.ArsenalRules.problem(com.arcaneguilds.magic.MagicKits.active(), d, k));
+        PlayerStore.INSTANCE.setMagic(p, d);
+        return p;
+    }
+
+    @GameTest(template = "empty", batch = "step48_spirits")
+    public static void aPickedSpiritComesOutAtPrestigeOneAndCostsMana(GameTestHelper h) {
+        var none = celestial(h, 0, "arcaneguilds:key_aquarius");
+        SpiritCompanions.toggle(none);
+        h.assertTrue(SpiritCompanions.out(none).isEmpty(), "No spirit walks with an unprestiged mage");
+        var p = celestial(h, 1, "arcaneguilds:key_aquarius");
+        h.assertTrue(SpiritCompanions.slots(PlayerStore.INSTANCE.magic(p)) == 1, "One spirit at Prestige I");
+        SpiritCompanions.toggle(p);
+        var out = SpiritCompanions.out(p);
+        h.assertTrue(out.size() == 1 && out.get(0).key().equals("arcaneguilds:key_aquarius"), "Aquarius comes out: " + out);
+        h.assertTrue(out.get(0).distanceTo(p) < 4, "beside the mage");
+        h.assertTrue(SpiritCompanions.moves("arcaneguilds:key_aquarius").size() == 2, "with its own two moves");
+        var d = PlayerStore.INSTANCE.magic(p);
+        d.regen(d.maxMana());
+        float before = d.mana();
+        SpiritCompanions.charge(p);
+        float spent = before - PlayerStore.INSTANCE.magic(p).mana();
+        h.assertTrue(Math.abs(spent - SpiritCompanions.DRAIN_ZODIAC) < .01f, "A Zodiac gate costs its Mana each second: " + spent);
+        d = PlayerStore.INSTANCE.magic(p);
+        d.bleed(d.mana() - .1f);
+        SpiritCompanions.charge(p);
+        h.assertTrue(SpiritCompanions.out(p).isEmpty(), "Running dry sends the spirit home");
+        h.assertFalse(SpiritCompanions.wantsOut(p), "and closes the gate");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step48_spirits")
+    public static void leoOpensHisOwnGate(GameTestHelper h) {
+        var p = celestial(h, 1, "arcaneguilds:key_leo");
+        SpiritCompanions.toggle(p);
+        h.assertTrue(SpiritCompanions.out(p).size() == 1, "Leo comes out");
+        var d = PlayerStore.INSTANCE.magic(p);
+        d.bleed(d.mana());
+        SpiritCompanions.charge(p);
+        h.assertTrue(SpiritCompanions.out(p).size() == 1, "and stays with no Mana at all");
+        SpiritCompanions.toggle(p);
+        h.assertTrue(SpiritCompanions.out(p).isEmpty(), "until he is sent home");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step48_spirits")
+    public static void aKnockedOutSpiritRestsSixtySeconds(GameTestHelper h) {
+        var p = celestial(h, 1, "arcaneguilds:key_taurus");
+        SpiritCompanions.toggle(p);
+        var s = SpiritCompanions.out(p).get(0);
+        s.kill();
+        long now = h.getLevel().getGameTime();
+        h.assertTrue(SpiritCompanions.restingUntil(p, "arcaneguilds:key_taurus") >= now + SpiritCompanions.REST_TICKS - 1,
+                "Knocked out: back to the Spirit World for 60 s");
+        h.runAfterDelay(25, () -> {
+            h.assertTrue(SpiritCompanions.out(p).isEmpty(), "It doesn't come straight back");
+            h.assertTrue(SpiritCompanions.wantsOut(p), "but the gate stays meant to open");
+            SpiritCompanions.toggle(p);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "step48_spirits")
+    public static void twoSpiritsWalkAtPrestigeThree(GameTestHelper h) {
+        var p = celestial(h, 3, "arcaneguilds:key_aquarius", "arcaneguilds:key_lyra");
+        h.assertTrue(SpiritCompanions.slots(PlayerStore.INSTANCE.magic(p)) == 2, "Two slots at Prestige III");
+        SpiritCompanions.cycle(p, 0);
+        SpiritCompanions.cycle(p, 1);
+        var picked = SpiritCompanions.picked(p);
+        h.assertTrue(picked.size() == 2 && !picked.get(0).equals(picked.get(1)) && !picked.get(1).isEmpty(),
+                "Two different keys picked: " + picked);
+        SpiritCompanions.toggle(p);
+        h.assertTrue(SpiritCompanions.out(p).size() == 2, "Both come out: " + SpiritCompanions.out(p));
+        SpiritCompanions.toggle(p);
+        h.assertTrue(SpiritCompanions.out(p).isEmpty(), "Both go home together");
+        h.succeed();
     }
 
     /** The combat pulse is throttled; wait past it before checking the hidden aura. */

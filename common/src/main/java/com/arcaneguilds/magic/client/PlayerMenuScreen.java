@@ -1172,6 +1172,55 @@ public final class PlayerMenuScreen extends Screen {
             }
             cy += 28;
         }
+        // Step 4.8b: Celestial spirit companions (one from Prestige I, two from Prestige III).
+        if (school == School.CELESTIAL_SPIRIT) {
+            int slots = state().getInt("spirit_slots");
+            boolean out = state().getBoolean("spirit_out");
+            var picks = state().getList("spirit_picked", net.minecraft.nbt.Tag.TAG_STRING);
+            if (cy + 10 > viewTop && cy < viewBottom)
+                g.drawString(font, MenuLayout.fit("Celestial spirits · walk and fight beside you, Mana each second",
+                        room, font::width), left, cy, MUTED, false);
+            cy += 11;
+            int rows = Math.max(1, slots);
+            for (int slot = 0; slot < rows; slot++) {
+                if (cy + 26 > viewTop && cy < viewBottom) {
+                    g.fill(left, cy, left + room, cy + 24, FRAME);
+                    g.fill(left + 1, cy + 1, left + room - 1, cy + 23, ROW);
+                    g.fill(left + 1, cy + 1, left + 3, cy + 23, 0xfff4d03f);
+                    int bx = left + room - 4;
+                    String key = slot < picks.size() ? picks.getString(slot) : "";
+                    if (slots > 0) {
+                        final int which = slot;
+                        String pick = "Next key";
+                        int pw = font.width(pick) + 14;
+                        bx -= pw;
+                        int by = cy + 4;
+                        g.fill(bx, by, bx + pw, by + 16, 0xffd8d0b0);
+                        g.drawString(font, pick, bx + 7, by + 4, INK, false);
+                        if (my >= viewTop && my < viewBottom)
+                            clicks.add(new Click(bx, by, pw, 16, () -> ClientPayloads.intent("spirit_pick", String.valueOf(which))));
+                        if (slot == 0) {
+                            String call = out ? "Send home" : "Call";
+                            int cw = font.width(call) + 14;
+                            bx -= cw + 4;
+                            g.fill(bx, by, bx + cw, by + 16, out ? 0xffe0c090 : 0xffb8d8a8);
+                            g.drawString(font, call, bx + 7, by + 4, INK, false);
+                            if (my >= viewTop && my < viewBottom)
+                                clicks.add(new Click(bx, by, cw, 16, () -> ClientPayloads.intent("spirit_call", "")));
+                        }
+                    }
+                    String name = key.isEmpty() ? (slot == 0 ? "No spirit picked" : "Second spirit · empty")
+                            : spiritName(key) + (key.endsWith(":key_leo") ? " · opens his own gate" : "");
+                    String detail = slots == 0 ? "Reach Prestige I to walk with a spirit (two at Prestige III)"
+                            : key.isEmpty() ? "Pick one of your keys" : (out ? "Out with you" : "Resting in the Spirit World")
+                            + " · knocked out = 60 s rest";
+                    g.drawString(font, MenuLayout.fit(name, bx - left - 10, font::width), left + 7, cy + 3,
+                            slots > 0 ? INK : MUTED, false);
+                    g.drawString(font, MenuLayout.fit(detail, bx - left - 10, font::width), left + 7, cy + 13, MUTED, false);
+                }
+                cy += 28;
+            }
+        }
         var exceed = com.arcaneguilds.magic.Exceeds.forSchool(school.id);
         if (exceed != null) {
             boolean exceedOpen = prestige >= com.arcaneguilds.magic.TravelModes.UNLOCK_PRESTIGE;
@@ -1716,4 +1765,17 @@ public final class PlayerMenuScreen extends Screen {
             g.drawString(font, text, x + 4 + (w - 4 - font.width(text)) / 2, y + (h - 8) / 2, INK, false);
         }
     }
+
+    /** "arcaneguilds:key_canis_minor" -> "Canis Minor" (step 4.8b). */
+    private static String spiritName(String key) {
+        String slug = key.substring(key.indexOf(':') + 1).replaceFirst("^key_", "");
+        var out = new StringBuilder();
+        for (String w : slug.split("_")) {
+            if (w.isEmpty()) continue;
+            if (out.length() > 0) out.append(' ');
+            out.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
+        }
+        return out.toString();
+    }
+
 }
