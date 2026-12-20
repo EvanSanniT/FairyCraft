@@ -18,9 +18,10 @@
   3. Implement Step 4.10 `Vehicle Paints` & `Vehicle Emblems` in `LacrimaVehicle` / `VehicleRenderer` + Wardrobe section + bench screenshots.
 - **Shared files touched:** `ModCommands.java`, `ModNetwork.java`, `Permissions.java`, `Requests.java`, `Casting.java`, `Progression.java`, `Mastery.java`, `SpellScrollItem.java`, `QuestCatalog.java`, `Quests.java`, `EngineeringBench.java`, `AutoBench.java`, `LookScenes.java`, `ClientPayloads.java`, `FxPresets.java`, `LedgerEffects.java`, `MagicFx.java`, `PlayerFormLayer.java`, `PlayerMenuScreen.java`, `PowerUpAura.java`, `.github/workflows/ci.yml`, `en_us.json`, `docs/COMMANDS.md`, and 9 quest JSONs.
 - **Tests:**
-  - `:common:clean build`: ✓ PASS (`common`, `fabric`, `neoforge` JARs + checks green, 2026-12-20)
+  - `:common:clean build`: ✓ PASS (`common`, `fabric`, `neoforge` JARs + checks green after merging `origin/main` `5107eb7f` / `0.9.2.2`, 2026-12-20)
   - JUnit (`:common:test`): ✓ 505/505 PASS (`0 failed`, `0 skipped`, includes `WardrobeTest`)
   - NeoForge GameTests (`:neoforge:runGameTestServer`): ✓ 559/559 PASS (includes all 4 `Step413Tests`, `CommandListTests`, `PermissionTests`)
+  - CI run `50667515616` (`ec33fd9f`): `build` ✓, `load-test` ✓, `gametest` ✓, `bench (fabric)` ✓, `bench (neoforge)` ✓ (all 11 Wardrobe `FCIMG` screenshots inspected cleanly)
 - **Decisions and open questions:**
   - Left `NAMES-4.13.md` and `HANDOFF.md` in place during draft PR review per instructions (delete before marking final PR ready to merge).
 - **How to run:**
