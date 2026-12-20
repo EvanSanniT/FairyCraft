@@ -93,4 +93,3 @@ Places are named spots that staff set in the world with `/fc quest place <id> [r
 - Ranged mob damage scaling: only melee `ATTACK_DAMAGE` is scaled now.
 - A bot GameTest that a player at a quest's rating can win it (step 4.18 and P3).
 - Quest givers placed in the real world (Brad's builds), plus `/fc quest place` for every place in the data.
-- Once PR 149 merges, `Quests.complete` should give caches through `Armour.grantReward(p, rarity)` instead of `ArmourFinds.questReward`.

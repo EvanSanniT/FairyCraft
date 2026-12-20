@@ -313,6 +313,7 @@ public final class TravelModes {
         if (m == null) return;
         ModNetwork.broadcastTravel(p, "");
         clearModifiers(p);
+        Armour.syncAttributes(p);
         if (m.kind() == Kind.RIDE) {
             p.removeEffect(MobEffects.SLOW_FALLING);
             p.removeEffect(MobEffects.JUMP);
@@ -374,6 +375,13 @@ public final class TravelModes {
             }
             default -> {}
         }
+        Armour.syncAttributes(p);
+    }
+
+    static double speedMultiplier(ServerPlayer p) {
+        var speed = p.getAttribute(Attributes.MOVEMENT_SPEED);
+        var modifier = speed == null ? null : speed.getModifier(SPEED_ID);
+        return modifier == null ? 1 : 1 + modifier.amount();
     }
 
     private static void addSpeed(ServerPlayer p, double bonus) {

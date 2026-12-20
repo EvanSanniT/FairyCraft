@@ -209,10 +209,10 @@ public final class Step417Shapes {
                 for (int i = 0; i < n; i++) {
                     double a = age * .18 + i * TAU / n;
                     f.at(Math.cos(a) * .9, .1 + Math.sin(age * .2 + i) * .25, Math.sin(a) * .9, A);
-                    POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).scale(.14, .14, .58);
-                    cel(c, LANCE, spec.material, i % 2 == 0 ? core : rgb, light, fade * .9f);
+                    POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).scale(.2, .2, .72);
+                    cel(c, LANCE, spec.material, i % 2 == 0 ? core : rgb, light, fade * .95f);
                 }
-                glowRing(c, f, 0, .06, 0, 1.15, age * .1, rgb, .7f * fade);
+                glowRing(c, f, 0, .06, 0, 1.15, age * .1, rgb, .78f * fade);
             }
             case "calm_rings" -> {
                 for (int i = 0; i < 3; i++) {
@@ -477,15 +477,19 @@ public final class Step417Shapes {
                 for (int i = 0; i < n; i++) {
                     double ang = (i - (n - 1) * .5) * .22;
                     f.at(Math.sin(ang) * front * .4, 0, Math.cos(ang) * front * .6, A);
-                    POSE.origin(A[0], A[1], A[2]).aim(Math.sin(ang), 0, Math.cos(ang)).scale(.14, .14, .85);
-                    glow(c, LANCE, i % 2 == 0 ? 0xFFF7D6 : rgb, .9f * fade);
+                    POSE.origin(A[0], A[1], A[2]).aim(Math.sin(ang), 0, Math.cos(ang)).scale(.2, .2, 1.05);
+                    glow(c, LANCE, i % 2 == 0 ? 0xFFF7D6 : rgb, .95f * fade);
+                    f.at(0, 0, .2, B);
+                    Trails.layeredBeam(B[0], B[1], B[2], A[0], A[1], A[2], .14 * fade, 0xFFF7D6, rgb, false, 0, 1, c.glow());
                 }
             }
             case "needle_round" -> {
                 f.at(0, 0, front, A);
-                POSE.origin(A[0], A[1], A[2]).aim(f.f[0], f.f[1], f.f[2]).scale(.12, .12, 1.35);
+                POSE.origin(A[0], A[1], A[2]).aim(f.f[0], f.f[1], f.f[2]).scale(.18, .18, 1.5);
                 cel(c, LANCE, Materials.GUN, rgb, light, fade);
-                glowRing(c, f, 0, 0, Math.max(.6, front - .8), .35, age * .4, 0xD8B5FF, .82f * fade);
+                f.at(0, 0, Math.max(.2, front - 2.4), B);
+                Trails.layeredBeam(B[0], B[1], B[2], A[0], A[1], A[2], .22 * fade, 0xFFF7D6, 0xD8B5FF, false, 0, 1, c.glow());
+                glowRing(c, f, 0, 0, Math.max(.6, front - .8), .45, age * .4, 0xD8B5FF, .88f * fade);
             }
             case "soul_tether" -> {
                 f.at(0, 0, .4, A);

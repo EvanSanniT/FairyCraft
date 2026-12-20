@@ -357,6 +357,40 @@ jobs:
             convert "$f" -resize 1100x -quality 85 "$RUNNER_TEMP/$n.jpg"
             echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
           done
+      - name: Step 4.1 Pilot and powerups screenshots
+        if: ${{ always() && matrix.loader == 'neoforge' && (github.ref_name == 'magic/step-4.1-spell-looks' || github.head_ref == 'magic/step-4.1-spell-looks') }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto 2>/dev/null || exit 0
+          for f in pilot-close/ice_make_lance-day-*.png pilot-close/ice_make_lance-night-*.png \
+                   pilot-close/ice_make_snow_dragon-day-*.png pilot-close/ice_make_snow_dragon-night-*.png \
+                   pilot-side/ice_make_lance-day-release.png pilot-side/ice_make_lance-day-impact.png \
+                   pilot-side/ice_make_snow_dragon-day-release.png pilot-side/ice_make_snow_dragon-day-impact.png \
+                   powerups/powerups-day-release.png powerups/powerups-night-release.png powerups/powerups-night-impact.png \
+                   powerups-dual/powerups-day-release.png powerups-dual/powerups-night-release.png powerups-dual/powerups-night-impact.png; do
+            [ -f "$f" ] || continue
+            n="pilot-$(basename $(dirname $f))-$(basename $f .png)"
+            convert "$f" -resize 1100x -quality 85 "$RUNNER_TEMP/$n.jpg"
+            echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
+          done
+          school_sheet() { # name, move slugs...
+            sheet_name=$1; shift
+            files=()
+            for m in "$@"; do
+              for beat in day-release day-impact night-impact; do
+                f="step41-after/$m-$beat.png"
+                [ -f "$f" ] && files+=("$f")
+              done
+            done
+            [ "${#files[@]}" -gt 0 ] || return 0
+            montage "${files[@]}" -tile 3x -geometry 480x270+2+2 -quality 82 "$RUNNER_TEMP/$sheet_name.jpg"
+            echo "=====FCIMG $sheet_name====="
+            base64 -w0 "$RUNNER_TEMP/$sheet_name.jpg"
+            echo
+            echo "=====END $sheet_name====="
+          }
+          school_sheet step41-fire purple_rain fire_blast blue_fire rainbow_fire_stink_flame lightning_flame_dragons_brilliant_flame
+          school_sheet step41-gravity gravity_change undrawn_slice_kata flight_kata
+          school_sheet step41-titan-takeover giant_stomp beast_arm_iron_bull bat_full_swarm alegria_full_carnival
       - name: Contact sheets in the log (for agents that cannot download artifacts)
         if: ${{ always() && !(github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2' || github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers' || github.ref_name == 'magic/step-3.6-other-lost-magic' || github.head_ref == 'magic/step-3.6-other-lost-magic' || github.ref_name == 'magic/step-3.7-power-ups' || github.head_ref == 'magic/step-3.7-power-ups' || github.ref_name == 'magic/step-3.7-polish' || github.head_ref == 'magic/step-3.7-polish' || github.ref_name == 'magic/step-3.7-polish-2' || github.head_ref == 'magic/step-3.7-polish-2' || github.ref_name == 'magic/step-3.7-polish-3' || github.head_ref == 'magic/step-3.7-polish-3' || github.ref_name == 'magic/step-3.8-dual-modes' || github.head_ref == 'magic/step-3.8-dual-modes' || github.ref_name == 'magic/step-3.8-polish' || github.head_ref == 'magic/step-3.8-polish'  || github.ref_name == 'magic/powerup-roar-puffs' || github.head_ref == 'magic/powerup-roar-puffs' || github.ref_name == 'magic/step-3.8b-weapon-arts' || github.head_ref == 'magic/step-3.8b-weapon-arts' || github.ref_name == 'magic/step-3.12-unison-raids' || github.head_ref == 'magic/step-3.12-unison-raids') }}
         run: |
@@ -371,13 +405,18 @@ jobs:
             convert $f -quality 88 /tmp/$n.jpg
             echo "=====FCIMG $n====="; base64 -w0 /tmp/$n.jpg; echo; echo "=====END $n====="
           done
+          for f in powerups/powerups-day-release.png powerups/powerups-night-impact.png powerups-dual/powerups-day-release.png powerups-dual/powerups-night-impact.png; do
+            [ -f "$f" ] || continue; n=full-$(basename $(dirname $f))-$(basename $f .png)
+            convert "$f" -resize 1100x -quality 85 "$RUNNER_TEMP/$n.jpg"
+            echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
+          done
           # Movement form looks at full size (Evan wants to see each one).
           for f in travel-held/*.png travel-taps/*.png mirror-phases/*-day-*.png; do
             [ -f "$f" ] || continue; n=full-$(basename $(dirname $f))-$(basename $f .png)
             convert $f -quality 88 /tmp/$n.jpg
             echo "=====FCIMG $n====="; base64 -w0 /tmp/$n.jpg; echo; echo "=====END $n====="
           done
-          for d in lance-hero lance-side lance-caster lance-ten seals reactions crowd impact-side impact-close poses ranks hero hero-front rain forms forms-side forms-low forms-crowd forms-crowd-back travel travel-held travel-taps teachers mirror-phases dragon-fire dragon-iron dragon-sky dragon-white dragon-shadow dragon-lightning dragon-poison dragon-asleep hand-beast_arm_iron_bull hand-soul_extinctor hud shapes ledger menu engineering; do sheet $d $(ls $d/*.png 2>/dev/null); done
+          for d in lance-hero lance-side lance-caster lance-ten seals reactions crowd impact-side impact-close poses ranks hero hero-front rain forms forms-side forms-low forms-crowd forms-crowd-back powerups powerups-dual travel travel-held travel-taps teachers mirror-phases dragon-fire dragon-iron dragon-sky dragon-white dragon-shadow dragon-lightning dragon-poison dragon-asleep hand-beast_arm_iron_bull hand-soul_extinctor hud shapes ledger menu engineering; do sheet $d $(ls $d/*.png 2>/dev/null); done
           sheet moves-release $(ls moves-side/*-day-release.png 2>/dev/null)
           sheet moves-night $(ls moves-side/*-night-impact.png 2>/dev/null)
           sheet moves-close-windup $(ls moves-close/*-day-wind-up.png 2>/dev/null)

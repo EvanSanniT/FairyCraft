@@ -16,8 +16,7 @@ public final class Welcome {
 
     static final String[] GUIDE = {
             "Welcome to FairyCraft: you are a mage of Fiore.",
-            "Keys: Shift + scroll picks a move, R casts it, K opens your mage menu, X draws an item, V transforms (power-ups too), "
-                    + "G (hold) charges Mana, B your movement spell, Shift+B your movement form, C dashes, U a Unison Raid.",
+            "",
             "Grow: every spell hit and kill gives XP. Ranks go D (Lv 1), C (50), B (60), A (70), S (85); at Lv 100 you can prestige.",
             "Guilds: /guild create <name> founds one (the first 4 are Founding Guilds). Request boards give daily jobs.",
             "Every week: /bounty shows the hunt everyone can finish for Jewel and XP.",
@@ -25,6 +24,16 @@ public final class Welcome {
             "Realms: the Anima Gate to Edolas (Lv 20), the Celestial Spirit World (Celestial mages with a gold key), "
                     + "Tartaros (Lv 40, bring a party): /tartaros enter.",
             "Firsts: /firsts shows the Hall of Firsts. Be the first, and the whole server hears it."};
+
+    private static Component controls() {
+        return Component.translatable("guide.arcaneguilds.controls",
+                key("cast"), key("ledger"), key("swap_item"), key("exit_form"), key("charge_mana"),
+                key("travel"), key("dodge"), key("unison"));
+    }
+
+    private static Component key(String id) {
+        return Component.keybind("key.arcaneguilds." + id);
+    }
 
     public static void login(ServerPlayer p) {
         p.sendSystemMessage(Component.literal("Welcome to FairyCraft! Type /guide to get started.")
@@ -36,9 +45,9 @@ public final class Welcome {
         dispatcher.register(Commands.literal("guide").executes(c -> {
             var src = c.getSource();
             for (int i = 0; i < GUIDE.length; i++) {
-                String line = GUIDE[i];
+                var line = i == 1 ? controls().copy() : Component.literal(GUIDE[i]);
                 boolean head = i == 0;
-                src.sendSuccess(() -> Component.literal(line).withStyle(head ? ChatFormatting.GOLD : ChatFormatting.WHITE), false);
+                src.sendSuccess(() -> line.withStyle(head ? ChatFormatting.GOLD : ChatFormatting.WHITE), false);
             }
             return 1;
         }));

@@ -186,7 +186,15 @@ public final class KnownFxPresets {
             "arcaneguilds:human_possession",
             "arcaneguilds:victory_formation",
             "arcaneguilds:heavens_wheel_pentagram_sword",
-            "arcaneguilds:heavens_wheel_circle_sword");
+            "arcaneguilds:heavens_wheel_circle_sword",
+            // Step 4.1: split shared presets & unique looks
+            "arcaneguilds:lightning_flame_brilliant",
+            "arcaneguilds:flight_kata",
+            "arcaneguilds:beast_takeover",
+            "arcaneguilds:animal_soul_takeover",
+            "arcaneguilds:demon_takeover",
+            "arcaneguilds:bat_full_swarm",
+            "arcaneguilds:alegria_full_carnival");
 
     public static boolean isKnown(String id) {
         return id != null && (ALL.contains(id) || ItemLooks.BASE.containsKey(id));
