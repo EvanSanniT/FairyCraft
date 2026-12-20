@@ -277,7 +277,7 @@ def main():
                 json.dump({"parent": "minecraft:item/generated",
                            "textures": {"layer0": "arcaneguilds:item/armour/%s_%s" % (s[0], slot)}}, fh, indent=2)
                 fh.write("\n")
-    for kind in ("fairy_armour", "fairy_cosmetic"):
+    for kind in ("fairy_armour",):
         for slot in SLOTS:
             overrides = [{"predicate": {"arcaneguilds:armour_set": (i + 1) / 64},
                           "model": "arcaneguilds:item/armour/%s_%s" % (s[0], slot)} for i, s in enumerate(SETS)]

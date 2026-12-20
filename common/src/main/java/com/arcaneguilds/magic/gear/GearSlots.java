@@ -24,7 +24,7 @@ import net.minecraft.world.item.ItemStack;
  *   <li>slots 0-3: FairyCraft armour (head, chest, legs, feet). It protects you and is never drawn.</li>
  *   <li>slots 4-7: cosmetics. Whatever sits here is what other players see on your body.</li>
  * </ul>
- * Vanilla armour still fits the vanilla slots but does nothing ({@code Power.vanillaArmourOff}). The columns are not
+ * Vanilla armour keeps its normal stats in the vanilla slots but is not drawn on players. The columns are not
  * part of the vanilla inventory, so they stay on death. Saved in the player's extra data.
  */
 public final class GearSlots {
@@ -108,9 +108,9 @@ public final class GearSlots {
         if (stack.isEmpty()) return true;
         Slot slot = Slot.values()[index % COSMETIC];
         if (index < COSMETIC) return FairyArmourItem.slotOf(stack) == slot && !FairyArmourItem.setOf(stack).isEmpty();
-        // Cosmetics: any wearable piece for that body slot. Vanilla armour is useless as armour but fine as a look,
-        // and FairyCraft sets have cosmetic copies (no stats) drawn in their own 3D look.
-        if (FairyCosmeticItem.slotOf(stack) == slot) return !FairyCosmeticItem.setOf(stack).isEmpty();
+        // Cosmetics: any wearable piece for that body slot, shown as a look only (no stats from this column).
+        // A spare FairyCraft piece here shows its own 3D look.
+        if (FairyArmourItem.slotOf(stack) == slot) return !FairyArmourItem.setOf(stack).isEmpty();
         return stack.getItem() instanceof ArmorItem armor && slotFor(armor.getEquipmentSlot()) == slot;
     }
 

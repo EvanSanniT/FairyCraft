@@ -106,7 +106,7 @@ public class GearSlotTests {
     }
 
     @GameTest(template = "empty", batch = "hidden_armour")
-    public static void armourCanShowOnTheBodyAndMakesCosmeticCopies(GameTestHelper h) {
+    public static void armourCanShowOrHideOnTheBody(GameTestHelper h) {
         var p = MagicTrainingTests.survivalPlayer(h);
         var piece = FairyArmourItem.stack(Slot.CHEST, RUNE_KNIGHT);
         GearSlots.ready(p).setItem(Slot.CHEST.ordinal(), piece.copy());
@@ -114,23 +114,13 @@ public class GearSlotTests {
         GearSlots.toggleShown(p, Slot.CHEST);
         h.assertTrue(FairyArmourItem.setOf(GearSlots.look(p, Slot.CHEST)).equals(RUNE_KNIGHT), "Shown once chosen");
 
-        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, piece);
-        p.setShiftKeyDown(true);
-        piece.getItem().use(h.getLevel(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
-        p.setShiftKeyDown(false);
-        ItemStack copy = ItemStack.EMPTY;
-        for (int i = 0; i < p.getInventory().getContainerSize(); i++)
-            if (com.arcaneguilds.magic.gear.FairyCosmeticItem.setOf(p.getInventory().getItem(i)).equals(RUNE_KNIGHT))
-                copy = p.getInventory().getItem(i);
-        h.assertFalse(copy.isEmpty(), "Crouch + use makes a cosmetic copy");
-        h.assertFalse(p.getMainHandItem().isEmpty(), "and keeps the real piece");
-        h.assertTrue(GearSlots.fits(GearSlots.COSMETIC + Slot.CHEST.ordinal(), copy), "The copy fits the cosmetic column");
-        h.assertFalse(GearSlots.fits(Slot.CHEST.ordinal(), copy), "but never the armour column (no stats)");
-        var cosmetic = copy.copy();
-        GearSlots.ready(p).setItem(GearSlots.COSMETIC + Slot.CHEST.ordinal(), cosmetic);
-        h.assertTrue(com.arcaneguilds.magic.gear.FairyCosmeticItem.setOf(GearSlots.look(p, Slot.CHEST)).equals(RUNE_KNIGHT),
-                "A cosmetic shows instead of the armour");
         GearSlots.toggleShown(p, Slot.CHEST);
+        h.assertTrue(GearSlots.look(p, Slot.CHEST).isEmpty(), "Hidden again");
+        var spare = FairyArmourItem.stack(Slot.CHEST, RUNE_KNIGHT);
+        h.assertTrue(GearSlots.fits(GearSlots.COSMETIC + Slot.CHEST.ordinal(), spare), "A spare piece fits the cosmetic column");
+        GearSlots.ready(p).setItem(GearSlots.COSMETIC + Slot.CHEST.ordinal(), spare);
+        h.assertTrue(FairyArmourItem.setOf(GearSlots.look(p, Slot.CHEST)).equals(RUNE_KNIGHT),
+                "A cosmetic shows even while the armour is hidden");
         h.succeed();
     }
 

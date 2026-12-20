@@ -222,15 +222,14 @@ public final class ClientEvents {
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.ZODIAC_HOST,
                 net.minecraft.client.renderer.entity.NoopRenderer::new);
-        // Evan (Dec 20): every armour set has its own icons, picked by set on both the real and the cosmetic pieces.
+        // Evan (Dec 20): every armour set has its own icons, picked by the set on the piece.
         // Registered at client setup, once the items exist.
         dev.architectury.event.events.client.ClientLifecycleEvent.CLIENT_SETUP.register(mc -> {
             for (var slot : com.arcaneguilds.magic.kit.ArmourCatalog.Slot.values())
-                for (var item : java.util.List.of(com.arcaneguilds.core.registry.ModRegistry.FAIRY_ARMOUR.get(slot),
-                        com.arcaneguilds.core.registry.ModRegistry.FAIRY_COSMETIC.get(slot)))
-                    dev.architectury.registry.item.ItemPropertiesRegistry.register(item.get(),
-                            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("arcaneguilds", "armour_set"),
-                            (stack, level, entity, seed) -> ArmourWorn.predicate(stack));
+                dev.architectury.registry.item.ItemPropertiesRegistry.register(
+                        com.arcaneguilds.core.registry.ModRegistry.FAIRY_ARMOUR.get(slot).get(),
+                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("arcaneguilds", "armour_set"),
+                        (stack, level, entity, seed) -> ArmourWorn.predicate(stack));
         });
         // Step 4.3: quest givers on the player model, in their own outfits.
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(

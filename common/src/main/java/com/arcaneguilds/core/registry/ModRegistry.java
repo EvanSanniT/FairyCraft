@@ -258,16 +258,6 @@ public final class ModRegistry {
                     new com.arcaneguilds.magic.gear.FairyArmourItem(slot, new Item.Properties().stacksTo(1))));
     }
 
-    /** Evan (Dec 20): the cosmetic copies of FairyCraft armour (no stats, worn in the cosmetic column). */
-    public static final java.util.Map<com.arcaneguilds.magic.kit.ArmourCatalog.Slot, Supplier<Item>> FAIRY_COSMETIC =
-            new java.util.EnumMap<>(com.arcaneguilds.magic.kit.ArmourCatalog.Slot.class);
-
-    static {
-        for (var slot : com.arcaneguilds.magic.kit.ArmourCatalog.Slot.values())
-            FAIRY_COSMETIC.put(slot, ITEMS.register("fairy_cosmetic_" + slot.id(), () ->
-                    new com.arcaneguilds.magic.gear.FairyCosmeticItem(slot, new Item.Properties().stacksTo(1))));
-    }
-
     public static final java.util.Map<com.arcaneguilds.magic.kit.ArsenalEntry.Rarity, Supplier<Item>> ARMOUR_CACHES =
             new java.util.EnumMap<>(com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.class);
 

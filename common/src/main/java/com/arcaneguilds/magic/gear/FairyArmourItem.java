@@ -74,22 +74,4 @@ public class FairyArmourItem extends Item {
         lines.add(Component.translatable("item.arcaneguilds.fairy_armour.hint").withStyle(ChatFormatting.DARK_GRAY));
     }
 
-    /** Crouch + use: make a cosmetic copy of this piece (no stats) to wear in the cosmetic column (Evan, Dec 20). */
-    @Override
-    public net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level,
-            net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
-        var held = player.getItemInHand(hand);
-        String set = setOf(held);
-        if (!player.isShiftKeyDown() || set.isEmpty()) return net.minecraft.world.InteractionResultHolder.pass(held);
-        if (!level.isClientSide) {
-            var copy = FairyCosmeticItem.stack(slot, set);
-            if (!player.getInventory().add(copy)) player.drop(copy, false);
-            player.displayClientMessage(Component.translatable("item.arcaneguilds.fairy_cosmetic.made",
-                    Armour.title(set)), true);
-            level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER.value(),
-                    net.minecraft.sounds.SoundSource.PLAYERS, .8f, 1.3f);
-        }
-        return net.minecraft.world.InteractionResultHolder.sidedSuccess(held, level.isClientSide);
-    }
-
 }

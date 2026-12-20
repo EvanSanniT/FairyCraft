@@ -52,7 +52,7 @@ public final class GearLook {
         return looks == null ? ItemStack.EMPTY : looks[slot.ordinal()];
     }
 
-    /** Bench: dress entity {@code id} in armour set number {@code set} (all four cosmetic pieces). */
+    /** Bench: dress entity {@code id} in armour set number {@code set} (all four pieces). */
     static void benchLook(int id, int set) {
         if (set < 0 || set >= ArmourModels.SETS.length) {
             LOOKS.remove(id);
@@ -60,7 +60,7 @@ public final class GearLook {
         }
         var looks = new ItemStack[4];
         for (Slot slot : Slot.values())
-            looks[slot.ordinal()] = com.arcaneguilds.magic.gear.FairyCosmeticItem.stack(slot, ArmourModels.SETS[set]);
+            looks[slot.ordinal()] = com.arcaneguilds.magic.gear.FairyArmourItem.stack(slot, ArmourModels.SETS[set]);
         LOOKS.put(id, looks);
     }
 

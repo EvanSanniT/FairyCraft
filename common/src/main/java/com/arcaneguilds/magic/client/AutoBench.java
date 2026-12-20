@@ -2257,7 +2257,7 @@ final class AutoBench {
                 com.arcaneguilds.magic.Casting.setDrawnItem(player, set);
             }
             if (benchLoadout.equals("armour-inventory")) {
-                // Cosmetics on, a useless vanilla chestplate in the vanilla slot, a spare FairyCraft piece in the bag.
+                // Cosmetics on, a vanilla chestplate (normal stats, not drawn) in the vanilla slot, a spare FairyCraft piece in the bag.
                 var gear = com.arcaneguilds.magic.gear.GearSlots.ready(player);
                 gear.setItem(com.arcaneguilds.magic.gear.GearSlots.COSMETIC,
                         new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_HELMET));

@@ -1,6 +1,6 @@
 package com.arcaneguilds.magic.client;
 
-import com.arcaneguilds.magic.gear.FairyCosmeticItem;
+import com.arcaneguilds.magic.gear.FairyArmourItem;
 import com.arcaneguilds.magic.kit.ArmourCatalog.Slot;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.PlayerModel;
@@ -43,7 +43,7 @@ public final class ArmourWorn {
 
     /** The item model predicate: (index + 1) / 64 for a known set, 0 otherwise. */
     public static float predicate(ItemStack stack) {
-        Integer i = INDEX.get(FairyCosmeticItem.lookOf(stack));
+        Integer i = INDEX.get(FairyArmourItem.setOf(stack));
         return i == null ? 0 : (i + 1) / 64f;
     }
 
@@ -88,7 +88,7 @@ public final class ArmourWorn {
     static void render(PoseStack stack, MultiBufferSource buffers, int light, AbstractClientPlayer player,
                        PlayerModel<AbstractClientPlayer> parent) {
         for (Slot slot : Slot.values()) {
-            Integer set = INDEX.get(FairyCosmeticItem.lookOf(GearLook.look(player.getId(), slot)));
+            Integer set = INDEX.get(FairyArmourItem.setOf(GearLook.look(player.getId(), slot)));
             if (set == null) continue;
             var root = model(ArmourModels.FAMILY_OF[set], slot.ordinal());
             root.getChild("head").copyFrom(parent.head);
