@@ -44,7 +44,15 @@ public final class GearSlots {
     public static volatile Consumer<ServerPlayer> onChange = p -> {};
 
     public static synchronized Gear of(Player player) {
-        return GEAR.computeIfAbsent(player, Gear::new);
+        // Entity.equals compares network ids, and a respawned player keeps the old id, so check the owner itself:
+        // otherwise the new player would share (and save into) the dead player's columns.
+        var gear = GEAR.get(player);
+        if (gear == null || gear.owner != player) {
+            GEAR.remove(player);
+            gear = new Gear(player);
+            GEAR.put(player, gear);
+        }
+        return gear;
     }
 
     /** The player's columns, read from their saved data on first use on the server. */
