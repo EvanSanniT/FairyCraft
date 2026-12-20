@@ -21,8 +21,10 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.ServerScoreboard;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.sounds.SoundEvents;
@@ -59,7 +61,10 @@ public final class Quests {
     /** Saved on quest foes: the quest they belong to, whose they are, and optional visual tint/fx. */
     static final String FOE_QUEST = "arcaneguilds.quest", FOE_OWNER = "arcaneguilds.quest_owner",
             FOE_TINT = "arcaneguilds.quest_tint", FOE_FX = "arcaneguilds.quest_fx";
+    static final String TINT_PREFIX = "fc_qtint_";
+    private record TintedFoe(java.lang.ref.WeakReference<Mob> mob, String uuid, String team) {}
     private static final List<java.lang.ref.WeakReference<Mob>> FX_FOES = new ArrayList<>();
+    private static final List<TintedFoe> TINTED_FOES = new ArrayList<>();
     /** Quest foes are looked for this far from their owner before new ones are raised. */
     static final double FOE_RANGE = 96;
     /** A place's foes rise only once the player is this close to it. */
@@ -75,6 +80,13 @@ public final class Quests {
                 (ResourceManagerReloadListener) QuestCatalog::reload);
         EntityEvent.LIVING_DEATH.register((victim, source) -> {
             onDeath(victim, source);
+            return EventResult.pass();
+        });
+        EntityEvent.ADD.register((entity, level) -> {
+            if (!level.isClientSide && entity instanceof Mob mob && mob.isAlive()) {
+                var extra = PlayerStore.INSTANCE.extra(mob);
+                if (extra.contains(FOE_TINT)) applyTint((ServerLevel) level, mob, extra.getInt(FOE_TINT));
+            }
             return EventResult.pass();
         });
         TickEvent.SERVER_POST.register(Quests::tick);
@@ -468,6 +480,7 @@ public final class Quests {
 
     static void onDeath(LivingEntity victim, DamageSource source) {
         if (victim.level().isClientSide) return;
+        clearTintTeam(victim);
         var catalog = QuestCatalog.active();
         var tag = PlayerStore.INSTANCE.extra(victim);
         if (tag.contains(FOE_QUEST) && victim.getServer() != null) {
@@ -521,7 +534,9 @@ public final class Quests {
     }
 
     static void tick(MinecraftServer server) {
+        tickTintedFoes(server);
         if (server.getTickCount() % 20 != 0) return;
+        pruneTintTeams(server);
         if (server.getTickCount() % 80 == 0) tickBossFx(server);
         for (var p : server.getPlayerList().getPlayers()) {
             if (!hasActive(p)) continue;
@@ -622,14 +637,76 @@ public final class Quests {
     static void applyTint(ServerLevel level, Mob mob, int rgb) {
         mob.setGlowingTag(true);
         var fmt = nearestColor(rgb);
-        String teamName = "fc_qtint_" + fmt.getName();
+        String teamName = TINT_PREFIX + fmt.getName();
         var board = level.getServer().getScoreboard();
         var team = board.getPlayerTeam(teamName);
         if (team == null) {
             team = board.addPlayerTeam(teamName);
             team.setColor(fmt);
         }
-        board.addPlayerToTeam(mob.getStringUUID(), team);
+        String entry = mob.getStringUUID();
+        if (board.getPlayersTeam(entry) != team) board.addPlayerToTeam(entry, team);
+        trackTint(mob, entry, teamName);
+    }
+
+    private static void trackTint(Mob mob, String uuid, String team) {
+        for (var ref : TINTED_FOES) if (ref.mob().get() == mob) return;
+        TINTED_FOES.add(new TintedFoe(new java.lang.ref.WeakReference<>(mob), uuid, team));
+    }
+
+    static void clearTintTeam(LivingEntity entity) {
+        var server = entity.getServer();
+        if (server == null) return;
+        var board = server.getScoreboard();
+        String entry = entity.getStringUUID();
+        var team = board.getPlayersTeam(entry);
+        if (team != null) removeFromTintTeam(board, entry, team);
+        TINTED_FOES.removeIf(t -> t.uuid().equals(entry));
+    }
+
+    private static void removeFromTintTeam(ServerScoreboard board, String entry, PlayerTeam team) {
+        if (board == null || entry == null || team == null || !team.getName().startsWith(TINT_PREFIX)) return;
+        if (board.getPlayersTeam(entry) == team) board.removePlayerFromTeam(entry, team);
+        if (team.getPlayers().isEmpty()) board.removePlayerTeam(team);
+    }
+
+    private static void tickTintedFoes(MinecraftServer server) {
+        if (TINTED_FOES.isEmpty()) return;
+        var board = server.getScoreboard();
+        var it = TINTED_FOES.iterator();
+        while (it.hasNext()) {
+            var ref = it.next();
+            var mob = ref.mob().get();
+            if (mob == null || !mob.isAlive() || mob.isRemoved()) {
+                removeFromTintTeam(board, ref.uuid(), board.getPlayerTeam(ref.team()));
+                it.remove();
+            }
+        }
+    }
+
+    private static void pruneTintTeams(MinecraftServer server) {
+        var board = server.getScoreboard();
+        for (var team : new ArrayList<>(board.getPlayerTeams())) {
+            if (!team.getName().startsWith(TINT_PREFIX)) continue;
+            for (String member : new ArrayList<>(team.getPlayers())) {
+                if (!isEntityAliveAnywhere(server, member)) removeFromTintTeam(board, member, team);
+            }
+            if (team.getPlayers().isEmpty()) board.removePlayerTeam(team);
+        }
+    }
+
+    private static boolean isEntityAliveAnywhere(MinecraftServer server, String member) {
+        UUID uuid;
+        try {
+            uuid = UUID.fromString(member);
+        } catch (IllegalArgumentException ignored) {
+            return false;
+        }
+        for (ServerLevel lvl : server.getAllLevels()) {
+            var entity = lvl.getEntity(uuid);
+            if (entity != null && entity.isAlive() && !entity.isRemoved()) return true;
+        }
+        return false;
     }
 
     static ChatFormatting nearestColor(int rgb) {
