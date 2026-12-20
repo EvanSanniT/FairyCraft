@@ -65,8 +65,18 @@ public final class LostHooks {
     }
 
     /** Works whether the event hands over a ResourceKey ("ResourceKey[... / id]") or a ResourceLocation. */
+    /**
+     * {@code key} is a loot table id or a ResourceKey's text. A table entry ending in {@code *} matches every chest
+     * table of that prefix (step 4.11: {@code betterdungeons:*} covers all of YUNG's dungeon chests, whose paths can
+     * change between versions); "chest" must appear in the path.
+     */
     static boolean matches(String key, List<String> tables) {
-        for (String t : tables) if (key.equals(t) || key.endsWith(" / " + t + "]")) return true;
+        int slash = key.lastIndexOf(" / ");
+        String id = slash >= 0 && key.endsWith("]") ? key.substring(slash + 3, key.length() - 1) : key;
+        for (String t : tables) {
+            if (id.equals(t)) return true;
+            if (t.endsWith("*") && id.startsWith(t.substring(0, t.length() - 1)) && id.contains("chest")) return true;
+        }
         return false;
     }
 

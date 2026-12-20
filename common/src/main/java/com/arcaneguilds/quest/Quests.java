@@ -91,7 +91,8 @@ public final class Quests {
             return EventResult.pass();
         });
         TickEvent.SERVER_POST.register(Quests::tick);
-        WorldEvents.init();                                            // step 4.11
+        WorldEvents.init();
+        TickEvent.SERVER_POST.register(QuestBridge::tick);
     }
 
     // ------------------------------------------------------------------ the saved log
@@ -495,6 +496,7 @@ public final class Quests {
         if (tag.contains(FOE_QUEST) && victim.getServer() != null) {
             var owner = victim.getServer().getPlayerList().getPlayer(tag.getUUID(FOE_OWNER));
             var q = catalog.quest(tag.getString(FOE_QUEST));
+            if (owner != null && q != null) QuestBridge.onFoeDeath(owner, q, victim);
             if (owner != null && q != null) for (var m : Party.nearby(owner)) {
                 if (!active(m, q.id())) continue;
                 int at = current(q, progress(m, q.id()));
@@ -512,6 +514,7 @@ public final class Quests {
 
     /** A spell of {@code caster} hit something (from {@link Progression#awardSpellHit}). */
     public static void onSpellHit(ServerPlayer caster) {
+        if (caster != null) QuestBridge.onSpellHit(caster);           // step 4.11: FTB Quests task
         if (caster == null || !hasActive(caster)) return;
         forCurrent(caster, TaskType.HIT, (q, at, t) -> advance(caster, q, at, 1));
     }

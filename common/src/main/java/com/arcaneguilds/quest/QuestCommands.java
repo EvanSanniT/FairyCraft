@@ -26,6 +26,7 @@ public final class QuestCommands {
     private QuestCommands() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
+        QuestBridge.register(d);                                       // step 4.11: FTB Quests rewards
         d.register(Commands.literal("fc").then(Commands.literal("quest").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("npc").then(Commands.argument("person", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(QuestCatalog.active().npcs().keySet(), b))
