@@ -21,7 +21,7 @@
     "width": 0.7
   },
   "fx": {
-    "preset": "arcaneguilds:direct_line",
+    "preset": "arcaneguilds:flight_kata",
     "seal": "gravity_sword",
     "tint": "#7A4ACF"
   },

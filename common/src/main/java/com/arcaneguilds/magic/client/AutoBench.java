@@ -340,6 +340,45 @@ final class AutoBench {
 
     private static void plan() {
         Path root = root();
+        // Step 4.1 items 2-5 review mode (before / after captures).
+        String review41 = System.getenv("FC_BENCH_41_REVIEW");
+        if (review41 != null && !review41.isEmpty()) {
+            String dir = "before".equals(review41) ? "step41-before" : "step41-after";
+            Predicate<MoveDef> laneTargets = move -> switch (move.id()) {
+                case "arcaneguilds:purple_rain", "arcaneguilds:fire_blast", "arcaneguilds:blue_fire",
+                        "arcaneguilds:rainbow_fire_stink_flame",
+                        "arcaneguilds:lightning_flame_dragons_brilliant_flame",
+                        "arcaneguilds:gravity_change", "arcaneguilds:undrawn_slice_kata",
+                        "arcaneguilds:flight_kata",
+                        "arcaneguilds:bat_full_swarm", "arcaneguilds:alegria_full_carnival" -> true;
+                default -> false;
+            };
+            jobs.add(new Job(dir, "hero", () -> LookBench.catalog(root.resolve(dir), laneTargets)));
+            jobs.add(new Job(dir + "-self", "self-close", () -> LookBench.catalog(root.resolve(dir),
+                    move -> "arcaneguilds:beast_arm_iron_bull".equals(move.id())
+                            || "arcaneguilds:giant_stomp".equals(move.id()))));
+            return;
+        }
+        // Step 4.1 Ice-Make pilot fast review mode: Lance & Snow Dragon (day+night close+side) + powerups & dual modes.
+        if ("1".equals(System.getenv("FC_BENCH_41_PILOT"))) {
+            Predicate<MoveDef> pilot = move -> "arcaneguilds:ice_make_lance".equals(move.id())
+                    || "arcaneguilds:ice_make_snow_dragon".equals(move.id());
+            jobs.add(new Job("pilot-close", "hero", () -> LookBench.catalog(root.resolve("pilot-close"), pilot)));
+            jobs.add(new Job("pilot-side", "side", () -> LookBench.catalog(root.resolve("pilot-side"), pilot)));
+            jobs.add(new Job("powerups", "powerups", () -> {
+                LookScenes.removeFormers();
+                LookScenes.dualModesClose = false;
+                LookScenes.dragonForceElements = false;
+                LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("powerups"));
+            }));
+            jobs.add(new Job("powerups-dual", "powerups-dual", () -> {
+                LookScenes.removeFormers();
+                LookScenes.dualModesClose = true;
+                LookScenes.dragonForceElements = false;
+                LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("powerups-dual"));
+            }));
+            return;
+        }
         // Step 4.17 targeted review mode: captures only the PR #143 review targets quickly.
         if ("1".equals(System.getenv("FC_BENCH_417_REVIEW"))) {
             Predicate<MoveDef> targets = move -> switch (move.id()) {
@@ -448,6 +487,27 @@ final class AutoBench {
                 move -> "arcaneguilds:fire_dragons_wing_attack".equals(move.id()))));
         jobs.add(new Job("wing-attack-side", "side", () -> LookBench.catalog(root.resolve("wing-attack-side"),
                 move -> "arcaneguilds:fire_dragons_wing_attack".equals(move.id()))));
+        // Step 4.1 pilot: Ice-Make: Lance and Ice-Make: Snow Dragon close-ups & side views in normal CI bench.
+        jobs.add(new Job("pilot-close", "hero", () -> LookBench.catalog(root.resolve("pilot-close"),
+                move -> "arcaneguilds:ice_make_lance".equals(move.id())
+                        || "arcaneguilds:ice_make_snow_dragon".equals(move.id()))));
+        jobs.add(new Job("pilot-side", "side", () -> LookBench.catalog(root.resolve("pilot-side"),
+                move -> "arcaneguilds:ice_make_lance".equals(move.id())
+                        || "arcaneguilds:ice_make_snow_dragon".equals(move.id()))));
+        // Step 4.1 items 2-5 review shots in normal CI bench (centered self-close camera for Iron Bull & Giant Stomp).
+        Predicate<MoveDef> step41Lane = move -> switch (move.id()) {
+            case "arcaneguilds:purple_rain", "arcaneguilds:fire_blast", "arcaneguilds:blue_fire",
+                    "arcaneguilds:rainbow_fire_stink_flame",
+                    "arcaneguilds:lightning_flame_dragons_brilliant_flame",
+                    "arcaneguilds:gravity_change", "arcaneguilds:undrawn_slice_kata",
+                    "arcaneguilds:flight_kata",
+                    "arcaneguilds:bat_full_swarm", "arcaneguilds:alegria_full_carnival" -> true;
+            default -> false;
+        };
+        jobs.add(new Job("step41-after", "hero", () -> LookBench.catalog(root.resolve("step41-after"), step41Lane)));
+        jobs.add(new Job("step41-self", "self-close", () -> LookBench.catalog(root.resolve("step41-after"),
+                move -> "arcaneguilds:beast_arm_iron_bull".equals(move.id())
+                        || "arcaneguilds:giant_stomp".equals(move.id()))));
         // Dec 13 (Evan: the power-ups need a lot of work): one close look at each power-up, three-quarter view.
         if ("1".equals(System.getenv("FC_BENCH_POWERUPS_REVIEW"))) {
             // Round 2: the eruption at five moments of its first second, all five power-ups side by side.
@@ -786,7 +846,9 @@ final class AutoBench {
             started = false;
             locked = false;
             if (job == null) {
-                if (!Boolean.getBoolean("fairycraft.benchFormsOnly")) {
+                if (!Boolean.getBoolean("fairycraft.benchFormsOnly")
+                        && !"1".equals(System.getenv("FC_BENCH_41_PILOT"))
+                        && (System.getenv("FC_BENCH_41_REVIEW") == null || System.getenv("FC_BENCH_41_REVIEW").isEmpty())) {
                     LookBench.keepHud = false;
                     LookBench.reset();
                     savedGuiScale = mc.options.guiScale().get();
@@ -2326,6 +2388,7 @@ final class AutoBench {
                     // Square to the flight path, about 4 blocks away, like the concept render.
                     case "lane" -> tp(o.add(11, 2.5, 5), o.add(0, 0.5, 5));
                     case "hero" -> tp(o.add(4.2, 0.2, 4.2), o.add(0, 1.6, 4.6));
+                    case "self-close" -> tp(o.add(3.4, 1.35, 3.6), o.add(0, 1.1, 0.15));
                     case "ten" -> tp(o.add(10, 1, 3), o.add(0, 1, 3));
                     // Four and a half blocks from the 10-block dummy, three-quarter view.
                     case "impact" -> tp(o.add(3.2, 1.7, 6.8), o.add(0, 0.8, 10));

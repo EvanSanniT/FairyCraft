@@ -460,7 +460,8 @@ public final class CastFx {
             if (a <= 0) continue;
             Vec3 p = dn.at.add(dn.dx, 0.45 + t * 0.045, dn.dz).subtract(camera);
             int rgb = dn.bonus ? 0xFFD447 : (dn.move != null ? MagicFx.tint(dn.move, Math.round(now)) : 0xF5E6C8);
-            float mul = dn.bonus ? 1.35f : 0.95f;
+            float distBoost = (float) Math.clamp(p.length() / 10.0, 1.0, 2.2);
+            float mul = (dn.bonus ? 1.4f : 1.05f) * distBoost;
             n = addLabel(n, p, look, Component.literal(formatDamage(dn.amount)), rgb, a,
                     (float) (CALLOUT_BASE * mul * calloutScale(t)));
         }

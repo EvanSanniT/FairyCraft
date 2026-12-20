@@ -29,7 +29,7 @@
     "already_hint": "Already in Wolf Soul. Press V to let it go."
   },
   "fx": {
-    "preset": "arcaneguilds:beast_arm",
+    "preset": "arcaneguilds:beast_takeover",
     "seal": "beast",
     "tint": "#9A9AA8"
   },
