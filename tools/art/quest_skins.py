@@ -16,6 +16,12 @@ LOOKS = {
     "ranger":        ("e0b090", "2a2a2a", "2a2a2a", "c8d0d8", "f8f8f8", "5a4a3a", "3a2a1a", "fur"),
     "rune_knight":   ("e8c0a0", "2a2a3a", None,     "9aa4b0", "2a4aa0", "6a7480", "3a3a40", "plate"),
     "village_elder": ("d8b090", "e8e8e8", "e8e8e8", "3a6a3a", "c8b060", "3a6a3a", "3a2a1a", "robe"),
+    "guild_clerk":   ("f0c8a8", "5a3820", None,     "2e4d7a", "e8dcba", "3a3a4a", "2e1e12", "vest"),
+    "maid_outfit":   ("f2ccb0", "4a2e22", None,     "2e3440", "f4f4f0", "2e3440", "1e1a1a", "maid"),
+    "conductor":     ("e8c0a0", "2a2626", "4a4444", "1f2f54", "d8a840", "242838", "1c1816", "uniform"),
+    "sailor":        ("dfb08a", "3b2a1c", None,     "ebe8dc", "2e5e96", "344a62", "3a281c", "sailor"),
+    "spirit_herald": ("f2d4ba", "f0d470", None,     "f2efe6", "e0b848", "e6dfc8", "b08a38", "robe"),
+    "prisoner_rags": ("d8b298", "3c342e", None,     "7c766e", "a88e64", "5a544e", "3c322a", "rags"),
 }
 
 def box(px, x, y, w, h, c):
@@ -73,6 +79,24 @@ def skin(look, pal):
         box(px, 21, 21, 6, 10, T)                 # tabard
         box(px, 23, 23, 2, 4, rgb("e8e8f0"))      # rune mark
         box(px, 44, 20, 4, 3, rgb("c0c8d0")); box(px, 36, 52, 4, 3, rgb("c0c8d0"))
+    if kind == "vest":
+        box(px, 20, 20, 8, 12, rgb("4a3a2a"))     # buttoned vest
+        box(px, 23, 21, 2, 6, rgb("e8dcba"))      # parchment sash / shirt front
+        box(px, 21, 24, 2, 2, rgb("d8a840"))      # brass badge
+    if kind == "maid":
+        box(px, 21, 25, 6, 7, T)                  # crisp white apron
+        box(px, 22, 20, 4, 2, T)                  # collar
+        box(px, 9, 9, 6, 1, T)                    # headband
+    if kind == "uniform":
+        box(px, 23, 20, 2, 12, T)                 # brass trim line
+        box(px, 21, 22, 1, 1, T); box(px, 26, 22, 1, 1, T)
+        box(px, 8, 9, 8, 1, T)                    # dark cap band
+    if kind == "sailor":
+        box(px, 20, 20, 8, 3, T)                  # sea-blue collar scarf
+        box(px, 23, 23, 2, 3, T)
+    if kind == "rags":
+        box(px, 21, 22, 2, 2, rgb("5f5a54"))      # stitched patch
+        box(px, 25, 25, 2, 2, rgb("5f5a54"))
     box(px, 20, 27, 8, 1, T if kind != "apron" else rgb("3a2a1a"))
     img.save(OUT + look + ".png")
 

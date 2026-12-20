@@ -14,6 +14,7 @@ Quests are data: no code is needed for a new chapter. This is the format Gemini 
 |---|---|
 | `title` | Shown in the Quest Book. |
 | `kind` | `story`, `side`, `tutorial`, `daily` or `weekly`. Daily and weekly quests can be done again each UTC day or week. |
+| `repeatable` | Optional boolean (`false`). Lets a `side` chapter refresh each UTC day like the job board. |
 | `order` | Story order, 1 to 15 (plan section 3). |
 | `rating` | The power rating the chapter opens at (prestige × 100 + level). For story chapters, use the plan's table (`QuestRating.ARCS`). |
 | `budget_to` | Optional. The rating the chapter's XP budget runs to. By default it is the next story chapter's rating. |
@@ -50,6 +51,7 @@ Every task can have `text`, which replaces the generated line ("Defeat 4 Snow Vu
 | `reach` | `target`: place | The player stands inside the place. |
 | `hit` | `count` | The player lands that many spells. |
 | `rating` | `count`: the rating | The player reaches it. |
+| `bounty` | *(none)* | The player finishes this UTC week's server-wide hunt (`/bounty`). |
 
 Places are named spots that staff set in the world with `/fc quest place <id> [radius]`. A place that isn't set yet doesn't block a quest: reach tasks pass, and foes gather around the player.
 
@@ -62,6 +64,7 @@ Places are named spots that staff set in the world with `/fc quest place <id> [r
 | `cache` | An armour cache: `common` to `legendary`. |
 | `items` | `[{"id": "minecraft:bread", "count": 4}]` |
 | `scrolls` | Spell Scrolls: a move id, or `pool` for a random pool move of the player's school. |
+| `blueprints` | Vehicle or engine blueprint ids granted via `EngineeringBench.grantReward` (e.g. `["magic_mobile"]`). |
 | `flags` | Story flags other systems read (`Quests.flag`). |
 | `title` | A title the player earns. Original titles need Evan's approval. |
 
@@ -89,7 +92,6 @@ Places are named spots that staff set in the world with `/fc quest place <id> [r
 
 ## Not built yet (after step 4.3)
 
-- Catch-up XP for jobs below the chapter rating (step 4.4, with the job board).
 - Ranged mob damage scaling: only melee `ATTACK_DAMAGE` is scaled now.
 - A bot GameTest that a player at a quest's rating can win it (step 4.18 and P3).
 - Quest givers placed in the real world (Brad's builds), plus `/fc quest place` for every place in the data.

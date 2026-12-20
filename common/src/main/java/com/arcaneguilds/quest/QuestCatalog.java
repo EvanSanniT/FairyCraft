@@ -58,10 +58,11 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
     /**
      * What a task asks. talk: speak to an NPC. kill: kill {@code count} of a mob type (or any monster with
      * {@code "any"}). defeat: beat foes the quest raises for you, scaled to its rating. collect: carry items (taken
-     * on turn-in). reach: go to a named place. hit: land spells. rating: reach a power rating.
+     * on turn-in). reach: go to a named place. hit: land spells. rating: reach a power rating. bounty: finish this
+     * week's server-wide hunt.
      */
     public enum TaskType {
-        TALK, KILL, DEFEAT, COLLECT, REACH, HIT, RATING;
+        TALK, KILL, DEFEAT, COLLECT, REACH, HIT, RATING, BOUNTY;
 
         static TaskType of(String s) {
             return valueOf(s.toUpperCase(Locale.ROOT));
@@ -75,13 +76,13 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
 
     public record Task(TaskType type, String target, int count, String text, String name, Role role, String at) {
         public int need() {
-            return type == TaskType.RATING ? 1 : Math.max(1, count);
+            return type == TaskType.RATING || type == TaskType.BOUNTY ? 1 : Math.max(1, count);
         }
     }
 
     public record Reward(long xp, int jewel, Rarity cache, List<Item> items, List<String> flags, String title,
-                         List<String> scrolls) {
-        static final Reward NONE = new Reward(-1, 0, null, List.of(), List.of(), "", List.of());
+                         List<String> scrolls, List<String> blueprints) {
+        static final Reward NONE = new Reward(-1, 0, null, List.of(), List.of(), "", List.of(), List.of());
     }
 
     public record Item(String id, int count) {}
@@ -101,9 +102,14 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
     /**
      * {@code budgetTo}: the rating this chapter's XP budget runs to. 0 means "the next story chapter's rating"; set
      * it while the chapters after this one aren't written yet (plan section 3 lists every arc's rating).
+     * {@code repeatable}: lets a {@code side} chapter refresh daily like the job board.
      */
     public record Chapter(String id, String title, Kind kind, int order, int rating, int budgetTo, String summary,
-                          List<String> requires, List<String> questIds) {}
+                          List<String> requires, List<String> questIds, boolean repeatable) {
+        public boolean repeats() {
+            return kind.repeats() || repeatable;
+        }
+    }
 
     /** A quest giver: a descriptive title (never a character's name), a look, and what they say with nothing to give. */
     public record Npc(String id, String title, String look, int colour, List<String> idle) {}
@@ -195,7 +201,8 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
                 chapters.put(id, new Chapter(id, str(j, "title", id), Kind.of(str(j, "kind", "side")),
                         j.has("order") ? j.get("order").getAsInt() : 0, rating,
                         j.has("budget_to") ? j.get("budget_to").getAsInt() : 0, str(j, "summary", ""),
-                        strings(j, "requires"), List.copyOf(ids)));
+                        strings(j, "requires"), List.copyOf(ids),
+                        j.has("repeatable") && j.get("repeatable").getAsBoolean()));
             } catch (Exception ex) {
                 errors.add("chapter " + id + ": " + ex.getMessage());
             }
@@ -225,7 +232,7 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
             String cache = str(r, "cache", "");
             reward = new Reward(r.has("xp") ? r.get("xp").getAsLong() : -1, r.has("jewel") ? r.get("jewel").getAsInt() : 0,
                     cache.isBlank() ? null : Rarity.valueOf(cache.toUpperCase(Locale.ROOT)), List.copyOf(items),
-                    strings(r, "flags"), str(r, "title", ""), strings(r, "scrolls"));
+                    strings(r, "flags"), str(r, "title", ""), strings(r, "scrolls"), strings(r, "blueprints"));
         }
         String giver = str(j, "giver", "");
         var requires = new ArrayList<String>();

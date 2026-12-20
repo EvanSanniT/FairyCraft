@@ -1,6 +1,6 @@
 # Step 4.4 Proposed Names for Evan's Approval (`NAMES-4.4.md`)
 
-**Status:** Waiting for Evan's approval before wiring any new names into `data/arcaneguilds/quests/`, `data/arcaneguilds/quest_npcs/`, or `tools/art/quest_skins.py`.
+**Status:** Approved by Evan on 2026-12-19 with 6 changes applied below (Arc 5 boss, Arc 6 boss, `celestial_mage_ally`, `town_festival_steward`, Arc 7 mini-boss/quest, Arc 8 mini-boss/quest). Kept on branch until draft PR is ready.
 
 Rules checked:
 - **Descriptive titles only** for all NPCs, mini-bosses, and bosses — **no character names**.
@@ -32,11 +32,11 @@ New NPCs proposed for Step 4.4:
 | `galuna_village_chief` | **Galuna Village Chief** | `[new]` | Arc 4 (Galuna Island): village elder / quest giver | `village_elder` |
 | `island_boatman` | **Island Boatman** | `[new]` | Arc 4 (Galuna Island): ferryman to the cursed island | `sailor` `[new]` |
 | `guild_scout` | **Guild Scout** | `[new]` | Arc 5 (Phantom Lord): warns of the walking guild & Jupiter | `guild_mage` |
-| `celestial_mage_ally` | **Celestial Mage** | `[new]` | Arc 6 (Loke): investigates the fading spirit's grave | `guild_mage` |
+| `celestial_mage_ally` | **Key Bearer** | `[approved]` | Arc 6 (Loke): investigates the fading spirit's grave | `guild_mage` |
 | `spirit_world_herald` | **Spirit World Herald** | `[new]` | Arc 6 (Loke): gate attendant in the Spirit World | `spirit_herald` `[new]` |
 | `resort_captive` | **Tower Captive** | `[new]` | Arc 7 (Tower of Heaven): freed prisoner guiding the climb | `prisoner_rags` `[new]` |
 | `council_watcher` | **Council Watcher** | `[new]` | Arc 7 (Tower of Heaven): reports the Etherion countdown | `rune_knight` |
-| `town_festival_steward` | **Festival Steward** | `[new]` | Arc 8 (Battle of Fairy Tail): evacuates Magnolia before Thunder Palace | `townsfolk` |
+| `town_festival_steward` | **Magnolia Steward** | `[approved]` | Arc 8 (Battle of Fairy Tail): evacuates Magnolia before Thunder Palace | `townsfolk` |
 
 > **Check for Evan:** Are `"Celestial Mage"` and `"Festival Steward"` fine, or would you prefer more distinct titles (e.g., `"Key Bearer"` and `"Magnolia Steward"`)?
 
@@ -50,10 +50,10 @@ New NPCs proposed for Step 4.4:
 | 2. Daybreak | 15 | **Mansion Captain** (leader of the hired guards) | `[new]` | **The Duke's Hired Guard** | `[plan]` |
 | 3. Eisenwald | 30 | **Eisenwald Shadow Mage** *(station vanguard)*, **Reaper of Eisenwald** *(wind-barrier fight)* | `[new]` / `[plan]` | **Lullaby Demon** | `[plan]` |
 | 4. Galuna Island | 43 | **Moon-Drip Cultist**, **Scaled Island Warrior** | `[new]` | **The Ice Demon** | `[plan]` |
-| 5. Phantom Lord | 58 | **Water Element Mage**, **Fire Element Mage**, **Wind Element Mage**, **Earth Element Mage** *(4 element mini-bosses)* | `[new]` | **Iron Master of Phantom** *(alt: `Phantom Lord Master`)* | `[plan]` |
-| 6. Loke *(side, canon)* | 67 | **Graveyard Specter** *(or `Gate Warden`)* | `[new]` | **Spirit's Trial** *(or `Lion Spirit`)* | `[plan]` |
-| 7. Tower of Heaven | 75 | **Blade Assassin**, **Armor Knight**, **Owl Automaton** *(Trinity Raven trio)* | `[new]` | **The Tower's Holy Mage** | `[plan]` |
-| 8. Battle of Fairy Tail | 88 | **Stone-Eye Tactician**, **Green Rune Trickster**, **Wind-Breeze Duelist** *(Thunder Tribe trio)* | `[new]` | **Lightning Heir** | `[plan]` |
+| 5. Phantom Lord | 58 | **Water Element Mage**, **Fire Element Mage**, **Wind Element Mage**, **Earth Element Mage** *(4 element mini-bosses)* | `[approved]` | **Phantom Lord Master** | `[approved]` |
+| 6. Loke *(side, canon)* | 67 | **Graveyard Specter** *(or `Gate Warden`)* | `[approved]` | **Lion Spirit** | `[approved]` |
+| 7. Tower of Heaven | 75 | **Blade Assassin**, **Rock Siren**, **Owl Automaton** *(Trinity Raven trio)* | `[approved]` | **The Tower's Holy Mage** | `[plan]` |
+| 8. Battle of Fairy Tail | 88 | **Stone-Eye Tactician**, **Green Rune Trickster**, **Soul Puppeteer** *(Thunder Tribe trio)* | `[approved]` | **Lightning Heir** | `[plan]` |
 
 > **Notes for Evan:**
 > - **Arc 1 (`hakobe.json`)** already has `Hakobe Ape King` (`boss`) and `Snow Vulcan` (`minion`), but no `miniboss` yet — adding **White-Fur Alpha** satisfies "each arc has a mini-boss and an arc boss" without replacing existing quests.
@@ -115,7 +115,7 @@ New quest inserted between `tracks_in_the_snow` and `the_ape_king`:
 5. `element_of_fire` — **Trial of the Fire Mage** `[new]` *(mini-boss: Fire Element Mage)*
 6. `element_of_wind` — **Trial of the Wind Mage** `[new]` *(mini-boss: Wind Element Mage)*
 7. `element_of_earth` — **Trial of the Earth Mage** `[new]` *(mini-boss: Earth Element Mage)*
-8. `iron_master_of_phantom` — **Iron Master of Phantom** `[new]` *(boss: Iron Master of Phantom)*
+8. `phantom_lord_master` — **Phantom Lord Master** `[approved]` *(boss: Phantom Lord Master)*
 9. `dawn_over_the_ruins` — **Dawn Over the Ruins** `[new]`
 
 ### Arc 6 — `loke` (Rating 67, 6 quests) *(Second build batch — side, canon)*
@@ -123,7 +123,7 @@ New quest inserted between `tracks_in_the_snow` and `the_ape_king`:
 2. `the_spirits_grave` — **The Spirit's Grave** `[new]` *(mini-boss: Graveyard Specter)*
 3. `crossing_the_gate` — **Crossing to the Spirit World** `[new]`
 4. `plead_with_the_king` — **Plead with the Spirit King** `[new]`
-5. `spirits_trial` — **Spirit's Trial** `[new]` *(boss: Spirit's Trial)*
+5. `spirits_trial` — **The Lion Spirit's Trial** `[approved]` *(boss: Lion Spirit)*
 6. `a_new_key` — **The Golden Lion's Promise** `[new]`
 
 ### Arc 7 — `tower_of_heaven` (Rating 75, 8 quests) *(Second build batch)*
@@ -131,7 +131,7 @@ New quest inserted between `tracks_in_the_snow` and `the_ape_king`:
 2. `cells_of_the_tower` — **Cells of the Tower** `[new]`
 3. `the_card_room_trap` — **The Card Room Trap** `[new]` *(mini-boss: Owl Automaton)*
 4. `blades_in_the_stairwell` — **Blades in the Stairwell** `[new]` *(mini-boss: Blade Assassin)*
-5. `armor_of_the_keep` — **Armor of the Keep** `[new]` *(mini-boss: Armor Knight)*
+5. `song_of_the_keep` — **Song of the Keep** `[approved]` *(mini-boss: Rock Siren)*
 6. `etherion_countdown` — **Etherion Countdown** `[new]`
 7. `the_towers_holy_mage` — **The Tower's Holy Mage** `[new]` *(boss: The Tower's Holy Mage)*
 8. `home_from_the_sea` — **Home from the Sea** `[new]`
@@ -141,7 +141,7 @@ New quest inserted between `tracks_in_the_snow` and `the_ape_king`:
 2. `stone_in_the_hall` — **Stone in the Guild Hall** `[new]`
 3. `runes_across_town` — **Runes Across Magnolia** `[new]` *(mini-boss: Green Rune Trickster)*
 4. `eyes_of_stone` — **Eyes of Stone** `[new]` *(mini-boss: Stone-Eye Tactician)*
-5. `wind_in_the_square` — **Wind in the Square** `[new]` *(mini-boss: Wind-Breeze Duelist)*
+5. `souls_in_the_square` — **Souls in the Square** `[approved]` *(mini-boss: Soul Puppeteer)*
 6. `thunder_palace` — **Thunder Palace** `[new]`
 7. `lightning_heir` — **Lightning Heir** `[new]` *(boss: Lightning Heir)*
 8. `fantasia_lights` — **Parade of Lights** `[new]` *(note: "Fantasia" is the canon festival parade)*

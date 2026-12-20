@@ -48,12 +48,23 @@
       "rewards": {"jewel": 80, "cache": "common"}
     },
     {
-      "id": "the_ape_king", "title": "The Ape King's Cave", "giver": "hakobe_hut_keeper", "turn_in": "hakobe_hut_keeper",
+      "id": "alpha_of_the_ridge", "title": "Alpha of the Ridge", "giver": "hakobe_hut_keeper", "turn_in": "hakobe_hut_keeper",
       "requires": ["tracks_in_the_snow"],
+      "summary": "A larger white-furred Vulcan guards the ridge above the hollows. Clear the path to the cave.",
+      "start": "Before you reach the peak cave, an alpha leads the pack along the ridge. Take it down first.",
+      "done": "That opened the ridge path. The cave mouth lies just beyond.",
+      "x": 4, "y": 0, "size": 2,
+      "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "White-Fur Alpha", "role": "miniboss",
+                 "at": "hakobe_ridge", "text": "Defeat the White-Fur Alpha"}],
+      "rewards": {"jewel": 110, "cache": "common"}
+    },
+    {
+      "id": "the_ape_king", "title": "The Ape King's Cave", "giver": "hakobe_hut_keeper", "turn_in": "hakobe_hut_keeper",
+      "requires": ["alpha_of_the_ridge"],
       "summary": "The trail ends at the cave under the peak. Something big lives there.",
       "start": "The cave belongs to the biggest Vulcan on the mountain. Be careful.",
       "done": "You found him! Hurt, but breathing. Let's get him down to the hut.",
-      "x": 4, "y": 1, "size": 3,
+      "x": 5, "y": 1, "size": 3,
       "tasks": [{"type": "reach", "target": "hakobe_cave", "text": "Enter the cave under the peak"},
                 {"type": "defeat", "target": "minecraft:ravager", "count": 1, "name": "Hakobe Ape King", "role": "boss",
                  "at": "hakobe_cave", "text": "Defeat the Hakobe Ape King"}],
@@ -65,7 +76,7 @@
       "summary": "Bring the good news back to the boy at the guild hall.",
       "start": "Go on ahead and tell his boy. We'll bring him down once the storm breaks.",
       "done": "You found him? You really found him! Thank you... when I'm older I'm joining this guild too.",
-      "x": 5, "y": 0, "size": 1,
+      "x": 6, "y": 0, "size": 1,
       "tasks": [{"type": "talk", "target": "worried_boy", "text": "Tell the boy his father is safe"}],
       "rewards": {"jewel": 200}
     }

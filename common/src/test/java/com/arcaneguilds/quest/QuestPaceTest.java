@@ -114,4 +114,29 @@ class QuestPaceTest {
         assertEquals(QuestRating.FLOOR, QuestRating.falloff(400, 100));
         assertTrue(QuestRating.falloff(135, 100) < 1 && QuestRating.falloff(135, 100) > QuestRating.FLOOR);
     }
+
+    @Test
+    void step44ChaptersBlueprintsAndCatchUp() {
+        assertNotNull(CATALOG.chapter("daybreak"));
+        assertNotNull(CATALOG.chapter("eisenwald"));
+        assertNotNull(CATALOG.chapter("job_board"));
+        assertNotNull(CATALOG.chapter("dailies"));
+        assertNotNull(CATALOG.chapter("weeklies"));
+        var chase = CATALOG.quest("eisenwald/the_magic_mobile_chase");
+        assertNotNull(chase);
+        assertTrue(chase.reward().blueprints().contains("magic_mobile"),
+                "Eisenwald chase must grant the magic_mobile blueprint");
+        var board = CATALOG.chapter("job_board");
+        assertEquals(QuestCatalog.Kind.SIDE, board.kind());
+        assertTrue(board.repeats(), "job_board side chapter must refresh daily");
+        var ratings = CATALOG.quests(board).stream().map(QuestCatalog.Quest::rating).distinct().toList();
+        for (int band : new int[]{1, 15, 30, 43, 58, 67, 75, 88})
+            assertTrue(ratings.contains(band), "job_board missing rating band " + band);
+        assertTrue(CATALOG.quest("hakobe/alpha_of_the_ridge").tasks().stream()
+                .anyMatch(t -> t.role() == QuestCatalog.Role.MINIBOSS), "hakobe has a mini-boss");
+        assertEquals(1.0, QuestRating.catchUp(15, 15), 1e-9);
+        assertEquals(1.0, QuestRating.catchUp(20, 15), 1e-9);
+        assertTrue(QuestRating.catchUp(1, 15) > 1.5 && QuestRating.catchUp(1, 15) <= 2.0);
+        assertEquals(2.0, QuestRating.catchUp(1, 100), 1e-9);
+    }
 }
