@@ -1,0 +1,36 @@
+{
+  "title": "Sky God's Black Gale",
+  "school": "arcaneguilds:sky_god_slayer",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 5,
+  "cooldown_ticks": 24,
+  "damage": 14,
+  "range": 4,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.65,
+    "duration_ticks": 12,
+    "knockback": 0.3
+  },
+  "fx": {
+    "preset": "arcaneguilds:ice_devils_zeroth_destruction_fist",
+    "seal": "wind",
+    "tint": "#181E24",
+    "ring_tint": "#C1E2FF"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "character": "Sherria Blendy",
+    "canon": false
+  }
+}

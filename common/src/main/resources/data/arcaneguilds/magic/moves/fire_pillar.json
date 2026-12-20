@@ -1,0 +1,35 @@
+{
+  "title": "Fire Pillar",
+  "school": "arcaneguilds:fire",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 10,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 1.0,
+    "pin_ticks": 40,
+    "duration_ticks": 12
+  },
+  "fx": {
+    "preset": "arcaneguilds:giant_grip",
+    "seal": "fire",
+    "tint": "#FF7A1E"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "character": "Macao Conbolt",
+    "canon": false
+  }
+}

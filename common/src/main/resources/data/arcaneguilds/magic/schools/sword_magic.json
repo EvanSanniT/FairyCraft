@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:heavens_wheel_circle_sword",
-    "arcaneguilds:heavens_wheel_pentagram_sword"
+    "arcaneguilds:heavens_wheel_pentagram_sword",
+    "arcaneguilds:requip_sword_storm",
+    "arcaneguilds:requip_twin_blades",
+    "arcaneguilds:requip_spear_rain",
+    "arcaneguilds:requip_axe_cleave",
+    "arcaneguilds:requip_guard_shield",
+    "arcaneguilds:requip_whip_lash",
+    "arcaneguilds:requip_hammer_fall",
+    "arcaneguilds:requip_blade_wheel"
   ],
   "grows": {
     "arcaneguilds:heavens_wheel_circle_sword": "arcaneguilds:black_wing_moon_flash",

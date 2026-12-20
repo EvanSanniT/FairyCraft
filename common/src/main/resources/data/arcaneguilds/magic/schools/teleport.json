@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:direct_line_drop",
-    "arcaneguilds:direct_line_recall"
+    "arcaneguilds:direct_line_recall",
+    "arcaneguilds:direct_line_blink_strike",
+    "arcaneguilds:direct_line_swap",
+    "arcaneguilds:direct_line_scatter",
+    "arcaneguilds:direct_line_pitfall",
+    "arcaneguilds:direct_line_return_blade",
+    "arcaneguilds:direct_line_doorway",
+    "arcaneguilds:direct_line_escape",
+    "arcaneguilds:direct_line_ambush"
   ],
   "grows": {
     "arcaneguilds:direct_line_drop": "arcaneguilds:direct_line",

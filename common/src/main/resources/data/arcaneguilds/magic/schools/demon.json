@@ -72,7 +72,15 @@
     "arcaneguilds:sprite_full_thorn_volley",
     "arcaneguilds:sprite_full_gloom_lock",
     "arcaneguilds:sprite_full_night_swirl",
-    "arcaneguilds:sprite_full_shadow_ward"
+    "arcaneguilds:sprite_full_shadow_ward",
+    "arcaneguilds:satan_grip",
+    "arcaneguilds:abyss_flare",
+    "arcaneguilds:shadow_claw",
+    "arcaneguilds:demon_wall",
+    "arcaneguilds:hell_lance",
+    "arcaneguilds:dark_pulse",
+    "arcaneguilds:demonic_chains",
+    "arcaneguilds:eclipse_dive"
   ],
   "full_forms": [
     "arcaneguilds:satan_soul_full"

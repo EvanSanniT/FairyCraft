@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:water_cane",
-    "arcaneguilds:water_nebula"
+    "arcaneguilds:water_nebula",
+    "arcaneguilds:water_jigsaw",
+    "arcaneguilds:sierra",
+    "arcaneguilds:water_ray",
+    "arcaneguilds:water_cyclone",
+    "arcaneguilds:water_dome",
+    "arcaneguilds:water_claw",
+    "arcaneguilds:water_bubbles",
+    "arcaneguilds:tidal_sweep"
   ],
   "grows": {
     "arcaneguilds:water_cane": "arcaneguilds:water_lock",

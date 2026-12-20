@@ -10,7 +10,15 @@
   "pool_moves": [
     "arcaneguilds:purple_rain",
     "arcaneguilds:blue_fire",
-    "arcaneguilds:rainbow_fire_stink_flame"
+    "arcaneguilds:rainbow_fire_stink_flame",
+    "arcaneguilds:orange_fire",
+    "arcaneguilds:yellow_fire",
+    "arcaneguilds:fire_pillar",
+    "arcaneguilds:ember_whip",
+    "arcaneguilds:flame_coil",
+    "arcaneguilds:heat_haze",
+    "arcaneguilds:firewall_sweep",
+    "arcaneguilds:searing_brand"
   ],
   "grows": {
     "arcaneguilds:purple_rain": "arcaneguilds:fire_blast",

@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:burning_earth_dance",
-    "arcaneguilds:frozen_earth_rendition"
+    "arcaneguilds:frozen_earth_rendition",
+    "arcaneguilds:memory_make_sword_of_frozen_black_lightning",
+    "arcaneguilds:memory_make_shrine_of_turbulent_fang",
+    "arcaneguilds:memory_make_line_of_ancient_master_swordsmen",
+    "arcaneguilds:memory_make_blade_of_flashing_lightning",
+    "arcaneguilds:memory_make_colorful_slashing_attack_flames",
+    "arcaneguilds:memory_make_showering_ancient_wisdom",
+    "arcaneguilds:memory_make_mirror_shield",
+    "arcaneguilds:memory_make_shadow_bind"
   ],
   "stat_weights": {
     "strength": 0.05,

@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:embodied_beast",
-    "arcaneguilds:iron_maiden"
+    "arcaneguilds:iron_maiden",
+    "arcaneguilds:jet_black_sword",
+    "arcaneguilds:golden_shield",
+    "arcaneguilds:pegasus_wings",
+    "arcaneguilds:ghosts_of_brittia",
+    "arcaneguilds:arc_of_embodiment_chain_beast",
+    "arcaneguilds:arc_of_embodiment_gate_of_spears",
+    "arcaneguilds:arc_of_embodiment_labyrinth",
+    "arcaneguilds:arc_of_embodiment_golem_fist"
   ],
   "stat_weights": {
     "strength": 0.05,

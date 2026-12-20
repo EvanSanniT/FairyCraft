@@ -10,7 +10,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:waxwing_flash",
-    "arcaneguilds:shadow_step"
+    "arcaneguilds:shadow_step",
+    "arcaneguilds:shadow_dragons_fang",
+    "arcaneguilds:shadow_dragons_grasp",
+    "arcaneguilds:shadow_dragons_night_rain",
+    "arcaneguilds:shadow_dragons_shade_wall",
+    "arcaneguilds:shadow_dragons_dark_claw",
+    "arcaneguilds:shadow_dragons_umbra_dive",
+    "arcaneguilds:shadow_dragons_hollow_roar",
+    "arcaneguilds:shadow_dragons_eclipse"
   ],
   "stat_weights": {
     "strength": 0.15,

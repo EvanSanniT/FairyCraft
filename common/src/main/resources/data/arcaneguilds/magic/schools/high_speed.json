@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:high_speed_afterimage",
-    "arcaneguilds:high_speed_kick_barrage"
+    "arcaneguilds:high_speed_kick_barrage",
+    "arcaneguilds:high_speed_gale_strike",
+    "arcaneguilds:high_speed_whirlwind_kick",
+    "arcaneguilds:high_speed_cross_dash",
+    "arcaneguilds:high_speed_sonic_heel",
+    "arcaneguilds:high_speed_blur_guard",
+    "arcaneguilds:high_speed_shock_step",
+    "arcaneguilds:high_speed_comet_drop",
+    "arcaneguilds:high_speed_relay_rush"
   ],
   "grows": {
     "arcaneguilds:high_speed_afterimage": "arcaneguilds:falcon_heavenward",

@@ -1,0 +1,35 @@
+{
+  "title": "Requip: Blade Wheel",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "rain",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 11,
+  "range": 16,
+  "radius": 3.0,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:rain",
+    "waves": 3,
+    "wave_interval_ticks": 4,
+    "reset_immunity": true,
+    "fx_height": 7.0
+  },
+  "fx": {
+    "preset": "arcaneguilds:pleiades",
+    "seal": "sword_magic"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "character": "Erza Scarlet",
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:heavens_wheel_blade"
+}

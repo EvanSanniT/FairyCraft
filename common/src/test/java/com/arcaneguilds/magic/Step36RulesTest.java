@@ -27,7 +27,7 @@ class Step36RulesTest {
             assertNotNull(kit, school.id);
             assertTrue(school.lostMagic && kit.lostMagic() && !kit.wip());
             assertEquals(2, kit.starterMoves().size());
-            assertEquals(2, kit.poolMoves().size());
+            assertEquals(10, kit.poolMoves().size(), "2 pool moves + 8 from pool wave A (step 4.6)");
             assertEquals(List.of(), KitRules.validate(kit, catalog.moves()));
             var teacher = LostSources.get(entry.getKey());
             assertNotNull(teacher);
@@ -46,7 +46,7 @@ class Step36RulesTest {
         var bands = BalanceBands.bundled();
         var rows = BalanceReport.rows(catalog, bands).stream()
                 .filter(row -> WAVE.values().stream().anyMatch(school -> school.id.equals(row.school()))).toList();
-        assertEquals(24, rows.size());
+        assertEquals(24 + 32, rows.size(), "plus 8 wave A moves each (step 4.6)");
         for (var row : rows) {
             assertTrue(row.tier().equals("lost_starter") || row.tier().equals("lost_pool"));
             assertNotNull(bands.band(row.key()), "Dedicated Lost Magic band missing for " + row.key());

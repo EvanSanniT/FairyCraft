@@ -9,7 +9,15 @@
   ],
   "pool_moves": [
     "arcaneguilds:fire_gods_kagutsuchi",
-    "arcaneguilds:fire_gods_scythe"
+    "arcaneguilds:fire_gods_scythe",
+    "arcaneguilds:fire_gods_black_claw",
+    "arcaneguilds:fire_gods_ash_rain",
+    "arcaneguilds:fire_gods_funeral_pyre",
+    "arcaneguilds:fire_gods_ember_wall",
+    "arcaneguilds:fire_gods_burning_fang",
+    "arcaneguilds:fire_gods_cinder_dive",
+    "arcaneguilds:fire_gods_black_spiral",
+    "arcaneguilds:fire_gods_pyre_guard"
   ],
   "stat_weights": {
     "strength": 0.05,
