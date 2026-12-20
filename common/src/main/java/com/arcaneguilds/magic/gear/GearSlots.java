@@ -15,7 +15,6 @@ import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 
@@ -88,18 +87,24 @@ public final class GearSlots {
         of(player).load(player);
     }
 
-    /** Adds the 8 slots to a player's inventory menu (called from the InventoryMenu mixin). */
-    public static void addSlots(Player owner, Consumer<net.minecraft.world.inventory.Slot> add) {
+    /** The 8 slots for a player's inventory menu (added by the InventoryMenu mixin). */
+    public static java.util.List<net.minecraft.world.inventory.Slot> slots(Player owner) {
         var gear = of(owner);
+        var list = new java.util.ArrayList<net.minecraft.world.inventory.Slot>(SIZE);
         for (int i = 0; i < SIZE; i++) {
             int x = COLUMN_X + (i / COSMETIC) * 18, y = COLUMN_Y + (i % COSMETIC) * 18;
-            add.accept(new GearSlot(gear, i, x, y));
+            list.add(new GearSlot(gear, i, x, y));
         }
+        return list;
     }
 
-    private static final ResourceLocation[] EMPTY = {InventoryMenu.EMPTY_ARMOR_SLOT_HELMET,
-            InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS,
-            InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS};
+    // The vanilla empty armour slot icons, named directly so this class never loads InventoryMenu during mod setup.
+    private static final ResourceLocation BLOCK_ATLAS = ResourceLocation.withDefaultNamespace("textures/atlas/blocks.png");
+    private static final ResourceLocation[] EMPTY = {
+            ResourceLocation.withDefaultNamespace("item/empty_armor_slot_helmet"),
+            ResourceLocation.withDefaultNamespace("item/empty_armor_slot_chestplate"),
+            ResourceLocation.withDefaultNamespace("item/empty_armor_slot_leggings"),
+            ResourceLocation.withDefaultNamespace("item/empty_armor_slot_boots")};
 
     public static final class GearSlot extends net.minecraft.world.inventory.Slot {
         GearSlot(Gear gear, int index, int x, int y) {
@@ -123,7 +128,7 @@ public final class GearSlots {
 
         @Override
         public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-            return Pair.of(InventoryMenu.BLOCK_ATLAS, EMPTY[getContainerSlot() % COSMETIC]);
+            return Pair.of(BLOCK_ATLAS, EMPTY[getContainerSlot() % COSMETIC]);
         }
 
         public boolean cosmetic() {

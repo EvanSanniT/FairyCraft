@@ -12,7 +12,8 @@
     "GuildTabMixin",
     "WingGlideMixin",
     "WingTakeOffMixin",
-    "GearMenuMixin"
+    "GearMenuMixin",
+    "MenuSlotInvoker"
   ],
   "client": [
     "WeaponClickMixin",
