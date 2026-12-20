@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "arcaneguilds:item/armour/abyss_palace_relic_mail_legs"
+  }
+}

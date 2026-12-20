@@ -70,6 +70,28 @@ public final class GearSlots {
         return ready(player).getItem(COSMETIC + slot.ordinal());
     }
 
+    /** Evan (Dec 20): FairyCraft armour can be shown on the body or not, per slot (saved in the player's data). */
+    public static final String SHOWN_KEY = "arcaneguilds.gear_shown";
+
+    public static boolean shown(Player player, Slot slot) {
+        return player instanceof ServerPlayer sp
+                && (com.arcaneguilds.core.platform.PlayerStore.INSTANCE.extra(sp).getInt(SHOWN_KEY) & (1 << slot.ordinal())) != 0;
+    }
+
+    public static void toggleShown(ServerPlayer player, Slot slot) {
+        var extra = com.arcaneguilds.core.platform.PlayerStore.INSTANCE.extra(player);
+        extra.putInt(SHOWN_KEY, extra.getInt(SHOWN_KEY) ^ (1 << slot.ordinal()));
+        onChange.accept(player);
+    }
+
+    /** What viewers see for {@code slot}: the cosmetic, else the FairyCraft piece if it is shown, else nothing. */
+    public static ItemStack look(Player player, Slot slot) {
+        var cosmetic = cosmetic(player, slot);
+        if (!cosmetic.isEmpty()) return cosmetic;
+        var armour = armour(player, slot);
+        return !armour.isEmpty() && shown(player, slot) ? armour : ItemStack.EMPTY;
+    }
+
     /** The FairyCraft slot for a vanilla equipment slot, or null (hands, body). */
     public static Slot slotFor(EquipmentSlot slot) {
         return switch (slot) {
@@ -86,7 +108,9 @@ public final class GearSlots {
         if (stack.isEmpty()) return true;
         Slot slot = Slot.values()[index % COSMETIC];
         if (index < COSMETIC) return FairyArmourItem.slotOf(stack) == slot && !FairyArmourItem.setOf(stack).isEmpty();
-        // Cosmetics: any wearable piece for that body slot. Vanilla armour is useless as armour but fine as a look.
+        // Cosmetics: any wearable piece for that body slot. Vanilla armour is useless as armour but fine as a look,
+        // and FairyCraft sets have cosmetic copies (no stats) drawn in their own 3D look.
+        if (FairyCosmeticItem.slotOf(stack) == slot) return !FairyCosmeticItem.setOf(stack).isEmpty();
         return stack.getItem() instanceof ArmorItem armor && slotFor(armor.getEquipmentSlot()) == slot;
     }
 

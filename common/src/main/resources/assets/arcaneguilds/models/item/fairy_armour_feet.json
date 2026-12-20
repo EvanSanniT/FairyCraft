@@ -2,5 +2,265 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "arcaneguilds:item/fairy_armour_feet"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.015625
+      },
+      "model": "arcaneguilds:item/armour/guild_uniform_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.03125
+      },
+      "model": "arcaneguilds:item/armour/rune_knight_armour_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.046875
+      },
+      "model": "arcaneguilds:item/armour/phantom_lord_gear_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.0625
+      },
+      "model": "arcaneguilds:item/armour/council_robes_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.078125
+      },
+      "model": "arcaneguilds:item/armour/allied_forces_gear_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.09375
+      },
+      "model": "arcaneguilds:item/armour/royal_army_plate_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.109375
+      },
+      "model": "arcaneguilds:item/armour/grimoire_heart_robes_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.125
+      },
+      "model": "arcaneguilds:item/armour/twilight_ogre_leathers_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.140625
+      },
+      "model": "arcaneguilds:item/armour/sabertooth_uniform_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.15625
+      },
+      "model": "arcaneguilds:item/armour/sun_village_giant_furs_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.171875
+      },
+      "model": "arcaneguilds:item/armour/tartaros_gear_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.1875
+      },
+      "model": "arcaneguilds:item/armour/hargeon_port_leathers_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.203125
+      },
+      "model": "arcaneguilds:item/armour/onibus_travellers_coat_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.21875
+      },
+      "model": "arcaneguilds:item/armour/clover_town_mage_garb_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.234375
+      },
+      "model": "arcaneguilds:item/armour/lamia_scale_coat_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.25
+      },
+      "model": "arcaneguilds:item/armour/blue_pegasus_suit_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.265625
+      },
+      "model": "arcaneguilds:item/armour/rune_knight_captains_plate_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.28125
+      },
+      "model": "arcaneguilds:item/armour/galuna_moonstone_mail_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.296875
+      },
+      "model": "arcaneguilds:item/armour/fiore_wanderers_cloak_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.3125
+      },
+      "model": "arcaneguilds:item/armour/mermaid_heel_kimono_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.328125
+      },
+      "model": "arcaneguilds:item/armour/quatro_cerberus_vest_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.34375
+      },
+      "model": "arcaneguilds:item/armour/lacrima_crystal_plate_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.359375
+      },
+      "model": "arcaneguilds:item/armour/era_council_warden_plate_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.375
+      },
+      "model": "arcaneguilds:item/armour/crocus_watch_leathers_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.390625
+      },
+      "model": "arcaneguilds:item/armour/crocus_royal_guard_armour_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.40625
+      },
+      "model": "arcaneguilds:item/armour/raven_tail_cloak_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.421875
+      },
+      "model": "arcaneguilds:item/armour/ethernano_woven_robe_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.4375
+      },
+      "model": "arcaneguilds:item/armour/sun_palace_regalia_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.453125
+      },
+      "model": "arcaneguilds:item/armour/bosco_mercenary_gear_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.46875
+      },
+      "model": "arcaneguilds:item/armour/crime_sorciere_mantle_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.484375
+      },
+      "model": "arcaneguilds:item/armour/tenrou_pilgrims_robe_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.5
+      },
+      "model": "arcaneguilds:item/armour/dragon_bone_mail_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.515625
+      },
+      "model": "arcaneguilds:item/armour/magic_council_ethernano_plate_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.53125
+      },
+      "model": "arcaneguilds:item/armour/caracole_isle_divers_suit_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.546875
+      },
+      "model": "arcaneguilds:item/armour/pergrande_knight_plate_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.5625
+      },
+      "model": "arcaneguilds:item/armour/seven_kin_battle_garb_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.578125
+      },
+      "model": "arcaneguilds:item/armour/etherious_hide_armour_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.59375
+      },
+      "model": "arcaneguilds:item/armour/abyss_palace_relic_mail_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.609375
+      },
+      "model": "arcaneguilds:item/armour/bellwake_dockhand_coat_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.625
+      },
+      "model": "arcaneguilds:item/armour/worth_woodsea_ranger_garb_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.640625
+      },
+      "model": "arcaneguilds:item/armour/dragon_scale_mail_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.65625
+      },
+      "model": "arcaneguilds:item/armour/face_lacrima_plate_feet"
+    },
+    {
+      "predicate": {
+        "arcaneguilds:armour_set": 0.671875
+      },
+      "model": "arcaneguilds:item/armour/black_dragon_scale_mail_feet"
+    }
+  ]
 }

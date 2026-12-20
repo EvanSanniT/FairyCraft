@@ -363,6 +363,7 @@ public final class Armour {
             }
             row.put("choices", list);
             row.putString("equipped", equippedId(player, slot));
+            row.putBoolean("shown", com.arcaneguilds.magic.gear.GearSlots.shown(player, slot));  // Evan (Dec 20)
             putPiece(row, activePiece(player, rating, requip, slot));
             armour.put(slot.id(), row);
         }

@@ -485,6 +485,18 @@ final class AutoBench {
             LookScenes.dragonForceElements = true;
             LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("dragon-force-elements"));
         }));
+        // Evan (Dec 20): every FairyCraft armour set worn in 3D, eight per page.
+        for (int page = 0; page * 8 < ArmourModels.SETS.length; page++) {
+            final int p = page;
+            jobs.add(new Job("armour-sets-" + p, "powerups", () -> {
+                LookScenes.removeFormers();
+                LookScenes.dualModesClose = false;
+                LookScenes.powerErupt = false;
+                LookScenes.dragonForceElements = false;
+                LookScenes.armourPage = p;
+                LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("armour-sets-" + p));
+            }));
+        }
         jobs.add(new Job("wing-attack-close", "hero", () -> LookBench.catalog(root.resolve("wing-attack-close"),
                 move -> "arcaneguilds:fire_dragons_wing_attack".equals(move.id()))));
         jobs.add(new Job("wing-attack-side", "side", () -> LookBench.catalog(root.resolve("wing-attack-side"),
