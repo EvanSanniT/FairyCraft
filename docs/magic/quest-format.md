@@ -88,7 +88,21 @@ Places are named spots that staff set in the world with `/fc quest place <id> [r
 - Members within 64 blocks, in the same world, share kill and quest-foe credit.
 - When one member finishes a quest, every member there who is on it finishes too. Nothing is split: each member gets the full XP and rewards, by their own first-clear and repeat rules.
 - A member who already finished the quest and came to help gets the repeat XP for it.
-- Redoing a quest: each clear after the first pays half the XP of the one before (100%, 50%, 25%, ... down to 10%). Items, Jewel, caches and scrolls come only with the first clear.
+- Redoing a story or non-repeatable side quest: each clear after the first pays half the XP of the one before (100%, 50%, 25%, ... down to 10%). Items, Jewel, caches, scrolls, blueprints and titles come only with the first clear.
+- Repeating a daily, weekly or `repeatable: true` side chapter on a **new** UTC reset stamp: pays **full XP** (with falloff and catch-up still applied) and **Jewel** every time. Armour caches, items, scrolls, blueprints and titles stay first-clear only, and a player cannot repeat the same job inside the same reset stamp.
+
+## Places staff must set
+
+Until staff place these spots with `/fc quest place <id> [radius]`, `reach` tasks auto-complete and `defeat` foes gather around the player. Every `reach` target in `data/arcaneguilds/quests/*.json` must be listed here (checked by `QuestPaceTest`).
+
+- **Mt. Hakobe (`hakobe`):** `hakobe_trail`, `hakobe_ridge`, `hakobe_cave`
+- **Daybreak (`daybreak`):** `daybreak_mansion_gate`, `daybreak_library`, `daybreak_courtyard` *(spawn-only: `daybreak_hall`)*
+- **Eisenwald (`eisenwald`):** `eisenwald_station`, `oshibana_line`, `clover_canyon`, `clover_valley` *(spawn-only: `oshibana_station`)*
+- **Galuna Island (`galuna_island`):** `galuna_shore`, `galuna_village`, `galuna_temple`
+- **Phantom Lord (`phantom_lord`):** `phantom_approach`, `phantom_jupiter_room`, `phantom_summit` *(spawn-only: `phantom_hall_interior`)*
+- **Loke (`loke`):** `spirit_grave_hill`, `spirit_gate_plaza`, `spirit_king_hall`
+- **Tower of Heaven (`tower_of_heaven`):** `akane_resort_pier`, `heaven_tower_cells`, `heaven_tower_summit` *(spawn-only: `heaven_card_room`, `heaven_stairwell`, `heaven_keep_landing`)*
+- **Battle of Fairy Tail (`battle_of_fairy_tail`):** `magnolia_guild_hall`, `magnolia_east_bridge`, `kardia_cathedral` *(spawn-only: `magnolia_central_avenue`, `magnolia_square`)*
 
 ## Not built yet (after step 4.3)
 

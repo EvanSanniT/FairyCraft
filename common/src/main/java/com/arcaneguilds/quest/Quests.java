@@ -385,35 +385,38 @@ public final class Quests {
         if (turnIn != null && !shared) say(p, turnIn, q.doneText());
         double catchUp = kind != Kind.STORY && kind != Kind.TUTORIAL
                 ? QuestRating.catchUp(rating(p), storyTarget(log, catalog)) : 1;
-        long xp = Math.round(QuestRating.xp(catalog, q) * QuestRating.repeatShare(runs)
+        // Evan (PR 159): repeatable chapters (job board, dailies, weeklies) pay full XP and Jewel on every new reset
+        // stamp (falloff + catch-up still apply); story and side quests keep the halving repeat rule.
+        double repeatMult = repeats ? 1.0 : QuestRating.repeatShare(runs);
+        long xp = Math.round(QuestRating.xp(catalog, q) * repeatMult
                 * (repeats ? QuestRating.falloff(rating(p), q.rating()) : 1) * catchUp);
         int gained = Progression.addXp(p, xp);
         var r = q.reward();
-        if (first) {
-        if (r.jewel() > 0) {
+        if ((first || repeats) && r.jewel() > 0) {
             var magic = PlayerStore.INSTANCE.magic(p);
             magic.earnJewel(r.jewel());
             PlayerStore.INSTANCE.setMagic(p, magic);
         }
-        if (r.cache() != null) com.arcaneguilds.magic.Armour.grantReward(p, r.cache());
-        for (var it : r.items()) {
-            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(it.id()));
-            give(p, new ItemStack(item, Math.max(1, it.count())));
-        }
-        for (String s : r.scrolls()) scroll(p, s);
-        for (String bp : r.blueprints())
-            com.arcaneguilds.world.edolas.vehicle.EngineeringBench.grantReward(p, bp);
+        if (first) {
+            if (r.cache() != null) com.arcaneguilds.magic.Armour.grantReward(p, r.cache());
+            for (var it : r.items()) {
+                Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(it.id()));
+                give(p, new ItemStack(item, Math.max(1, it.count())));
+            }
+            for (String s : r.scrolls()) scroll(p, s);
+            for (String bp : r.blueprints())
+                com.arcaneguilds.world.edolas.vehicle.EngineeringBench.grantReward(p, bp);
         }
         var line = Component.literal("Quest complete: ").withStyle(ChatFormatting.GOLD)
                 .append(Component.literal(q.title()).withStyle(ChatFormatting.YELLOW));
         var paid = new StringBuilder();
         if (gained > 0) paid.append(" +").append(gained).append(" XP");
-        if (first && r.jewel() > 0) paid.append(" +").append(r.jewel()).append(" Jewel");
-        if (!first) paid.append(" (repeat ").append(runs + 1).append(": ")
+        if ((first || repeats) && r.jewel() > 0) paid.append(" +").append(r.jewel()).append(" Jewel");
+        if (!first && !repeats) paid.append(" (repeat ").append(runs + 1).append(": ")
                 .append(Math.round(QuestRating.repeatShare(runs) * 100)).append("% XP, rewards only come once)");
         else if (catchUp > 1.01) paid.append(" (catch-up ").append(Math.round(catchUp * 100)).append("% XP)");
         if (shared) paid.append(" · with your party");
-        if (!r.title().isBlank()) paid.append(" · title: ").append(r.title());
+        if (first && !r.title().isBlank()) paid.append(" · title: ").append(r.title());
         if (!paid.isEmpty()) line.append(Component.literal(paid.toString()).withStyle(ChatFormatting.GRAY));
         p.sendSystemMessage(line);
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, .8f, 1f);

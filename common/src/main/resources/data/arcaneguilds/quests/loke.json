@@ -1,0 +1,75 @@
+{
+  "title": "Loke",
+  "kind": "story",
+  "order": 6,
+  "rating": 67,
+  "requires": ["phantom_lord"],
+  "summary": "A guildmate carries a secret from the Spirit World and is running out of time. Answer the Key Bearer's call and plead before the Spirit King.",
+  "quests": [
+    {
+      "id": "a_fading_spirit", "title": "A Fading Spirit", "giver": "celestial_mage_ally", "turn_in": "celestial_mage_ally",
+      "summary": "The Key Bearer senses a fellow guildmate losing their light—someone who shouldn't even be in the human world.",
+      "start": "Something is wrong with one of our own—his body is flickering like a dying gate! Hear me out.",
+      "done": "He's a Celestial Spirit trapped outside the gate. His grave is at the hill above town.",
+      "x": 0, "y": 1, "size": 1,
+      "tasks": [{"type": "talk", "target": "celestial_mage_ally", "text": "Listen to the Key Bearer's discovery"}],
+      "rewards": {"jewel": 550}
+    },
+    {
+      "id": "the_spirits_grave", "title": "The Spirit's Grave", "giver": "celestial_mage_ally", "turn_in": "celestial_mage_ally",
+      "requires": ["a_fading_spirit"],
+      "summary": "Investigate the hillside grave and drive back the shadow lingering around the broken seal.",
+      "start": "Follow the old trail up to the cliff marker. A specter clings to the cracked stone.",
+      "done": "That seal leads straight into the Spirit World—no mortal goes there alone, so let's open the gate together.",
+      "x": 1, "y": 0, "size": 2,
+      "tasks": [{"type": "reach", "target": "spirit_grave_hill", "text": "Visit the hillside grave"},
+                {"type": "defeat", "target": "minecraft:wither_skeleton", "count": 1, "name": "Graveyard Specter", "role": "miniboss",
+                 "at": "spirit_grave_hill", "text": "Defeat the Graveyard Specter"}],
+      "rewards": {"jewel": 640, "cache": "rare"}
+    },
+    {
+      "id": "crossing_the_gate", "title": "Crossing to the Spirit World", "giver": "celestial_mage_ally", "turn_in": "spirit_world_herald",
+      "requires": ["the_spirits_grave"],
+      "summary": "Bring amethyst shards to steady the gate crossing and speak with the Spirit World Herald.",
+      "start": "Four amethyst shards will keep the gate steady while we step across the star-line.",
+      "done": "Welcome, guests of the key. The Hall of the King lies straight ahead along the plaza.",
+      "x": 2, "y": 1, "size": 1,
+      "tasks": [{"type": "collect", "target": "minecraft:amethyst_shard", "count": 4, "text": "Bring 4 amethyst shards to steady the gate"},
+                {"type": "reach", "target": "spirit_gate_plaza", "text": "Reach the Spirit Gate Plaza"},
+                {"type": "talk", "target": "spirit_world_herald", "text": "Speak to the Spirit World Herald"}],
+      "rewards": {"jewel": 600}
+    },
+    {
+      "id": "plead_with_the_king", "title": "Plead with the Spirit King", "giver": "spirit_world_herald", "turn_in": "spirit_world_herald",
+      "requires": ["crossing_the_gate"],
+      "summary": "Stand inside the Hall of the King and prove your resolve to overturn a spirit's exile.",
+      "start": "The King listens only to conviction backed by magic. Show the court how firmly you keep your oath.",
+      "done": "The King grants one trial before deciding the Lion's fate.",
+      "x": 3, "y": 0, "size": 1,
+      "tasks": [{"type": "reach", "target": "spirit_king_hall", "text": "Enter the Hall of the King"},
+                {"type": "hit", "count": 12, "text": "Demonstrate your resolve (12 spell hits)"}],
+      "rewards": {"jewel": 620}
+    },
+    {
+      "id": "spirits_trial", "title": "The Lion Spirit's Trial", "giver": "spirit_world_herald", "turn_in": "spirit_world_herald",
+      "requires": ["plead_with_the_king"],
+      "summary": "Face the golden Lion Spirit in single test of strength so his exile can be lifted.",
+      "start": "Prove your bond can carry the weight of a Zodiac gate!",
+      "done": "The King smiles. The sentence is lifted—the Lion lives.",
+      "x": 4, "y": 1, "size": 3,
+      "tasks": [{"type": "defeat", "target": "minecraft:ravager", "count": 1, "name": "Lion Spirit", "role": "boss",
+                 "at": "spirit_king_hall", "text": "Complete the trial against the Lion Spirit"}],
+      "rewards": {"jewel": 950, "cache": "epic", "scrolls": ["pool"]}
+    },
+    {
+      "id": "a_new_key", "title": "The Golden Lion's Promise", "giver": "spirit_world_herald", "turn_in": "celestial_mage_ally",
+      "requires": ["spirits_trial"],
+      "summary": "Return to Earth Land with news that the Lion Spirit has returned to his rightful place.",
+      "start": "Step back through the gate. A friend in Magnolia is waiting to hear the good news.",
+      "done": "He left this promise behind: whenever the stars call, the Lion answers. Thank you for saving him.",
+      "x": 5, "y": 0, "size": 1,
+      "tasks": [{"type": "talk", "target": "celestial_mage_ally", "text": "Bring the news back to the Key Bearer"}],
+      "rewards": {"jewel": 700, "title": "Friend of the Spirits", "flags": ["arc_loke_done"]}
+    }
+  ]
+}

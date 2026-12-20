@@ -1,0 +1,108 @@
+{
+  "title": "Phantom Lord",
+  "kind": "story",
+  "order": 5,
+  "rating": 58,
+  "requires": ["galuna_island"],
+  "summary": "A rival guild attacks Magnolia with a walking iron fortress and a magic cannon. Hold the line, break the four elements, and stop their master.",
+  "quests": [
+    {
+      "id": "wounds_in_the_guild", "title": "Wounds in the Guild", "giver": "guild_scout", "turn_in": "guild_master",
+      "summary": "A rival guild has struck your guildmates in town. Report immediately to the Guild Master.",
+      "start": "They ambushed our members in the park and left iron spears in the guild hall walls! Speak to the Guild Master right now!",
+      "done": "They crossed the line when they hurt our family. We answer in full—steel yourself.",
+      "x": 0, "y": 1, "size": 1,
+      "tasks": [{"type": "talk", "target": "guild_master", "text": "Report the ambush to the Guild Master"}],
+      "rewards": {"jewel": 480}
+    },
+    {
+      "id": "the_walking_guild", "title": "The Walking Guild", "giver": "guild_master", "turn_in": "guild_scout",
+      "requires": ["wounds_in_the_guild"],
+      "summary": "Hold off Phantom Lord's vanguard as their giant walking guild hall lumbers toward Magnolia.",
+      "start": "Phantom's mobile hall is marching on the square. Slow their vanguard while we raise the defense!",
+      "done": "The ground is shaking—they're lining up their Jupiter cannon straight at the hall!",
+      "x": 1, "y": 0, "size": 2,
+      "tasks": [{"type": "reach", "target": "phantom_approach", "text": "Meet the walking guild outside Magnolia"},
+                {"type": "defeat", "target": "minecraft:pillager", "count": 5, "name": "Phantom Raider", "at": "phantom_approach",
+                 "text": "Defeat Phantom's vanguard raiders"}],
+      "rewards": {"jewel": 520, "cache": "uncommon"}
+    },
+    {
+      "id": "cannon_lock_on", "title": "Break the Cannon's Lacrima", "giver": "guild_scout", "turn_in": "guild_scout",
+      "requires": ["the_walking_guild"],
+      "summary": "Board the giant guild hall and shatter the power lacrima feeding the Jupiter cannon.",
+      "start": "If that cannon fires a second time, Magnolia goes under. Get inside and break its core!",
+      "done": "The cannon barrel cracked wide open—but four elite mages just locked the upper corridors!",
+      "x": 2, "y": 1, "size": 2,
+      "tasks": [{"type": "reach", "target": "phantom_jupiter_room", "text": "Reach the Jupiter cannon core"},
+                {"type": "hit", "count": 12, "text": "Shatter the cannon lacrima (12 spell hits)"}],
+      "rewards": {"jewel": 580, "cache": "rare"}
+    },
+    {
+      "id": "element_of_water", "title": "Trial of the Water Mage", "giver": "guild_scout", "turn_in": "guild_scout",
+      "requires": ["cannon_lock_on"],
+      "summary": "Defeat Phantom Lord's rain-soaked water elementalist guarding the lower deck.",
+      "start": "The lower gallery is flooding—their water mage seals the stairs!",
+      "done": "One element down. Three more remain inside the tower.",
+      "x": 3, "y": 0, "size": 2,
+      "tasks": [{"type": "defeat", "target": "minecraft:drowned", "count": 1, "name": "Water Element Mage", "role": "miniboss",
+                 "at": "phantom_hall_interior", "text": "Defeat the Water Element Mage"}],
+      "rewards": {"jewel": 600}
+    },
+    {
+      "id": "element_of_fire", "title": "Trial of the Fire Mage", "giver": "guild_scout", "turn_in": "guild_scout",
+      "requires": ["element_of_water"],
+      "summary": "Break past the blazing fire elementalist holding the mid-level landing.",
+      "start": "Watch the floor grates—fire surges straight through the iron.",
+      "done": "The smoke is clearing. Press upward!",
+      "x": 4, "y": 1, "size": 2,
+      "tasks": [{"type": "defeat", "target": "minecraft:wither_skeleton", "count": 1, "name": "Fire Element Mage", "role": "miniboss",
+                 "at": "phantom_hall_interior", "text": "Defeat the Fire Element Mage"}],
+      "rewards": {"jewel": 600}
+    },
+    {
+      "id": "element_of_wind", "title": "Trial of the Wind Mage", "giver": "guild_scout", "turn_in": "guild_scout",
+      "requires": ["element_of_fire"],
+      "summary": "Overpower the sweeping wind elementalist patrolling the upper bridge.",
+      "start": "Gale blades cross the catwalk every second. Time your dash and strike!",
+      "done": "Three elements down—only earth stands between you and the master's floor.",
+      "x": 5, "y": 0, "size": 2,
+      "tasks": [{"type": "defeat", "target": "minecraft:witch", "count": 1, "name": "Wind Element Mage", "role": "miniboss",
+                 "at": "phantom_hall_interior", "text": "Defeat the Wind Element Mage"}],
+      "rewards": {"jewel": 620, "cache": "rare"}
+    },
+    {
+      "id": "element_of_earth", "title": "Trial of the Earth Mage", "giver": "guild_scout", "turn_in": "guild_scout",
+      "requires": ["element_of_wind"],
+      "summary": "Topple the heavy earth elementalist guarding the iron staircase to the summit.",
+      "start": "That's the last of the four. Break through and end this war!",
+      "done": "The stair to the upper chamber is open. Their master is waiting above.",
+      "x": 6, "y": 1, "size": 2,
+      "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "Earth Element Mage", "role": "miniboss",
+                 "at": "phantom_hall_interior", "text": "Defeat the Earth Element Mage"}],
+      "rewards": {"jewel": 640}
+    },
+    {
+      "id": "phantom_lord_master", "title": "Phantom Lord Master", "giver": "guild_scout", "turn_in": "guild_master",
+      "requires": ["element_of_earth"],
+      "summary": "Confront and defeat the master of Phantom Lord atop the collapsing fortress.",
+      "start": "Everything rides on this fight. Stop the Phantom Lord Master!",
+      "done": "The iron hall is coming down around us—good work. You brought our whole town through the storm.",
+      "x": 7, "y": 0, "size": 3,
+      "tasks": [{"type": "reach", "target": "phantom_summit", "text": "Reach the summit chamber"},
+                {"type": "defeat", "target": "minecraft:ravager", "count": 1, "name": "Phantom Lord Master", "role": "boss",
+                 "at": "phantom_summit", "text": "Defeat the Phantom Lord Master"}],
+      "rewards": {"jewel": 900, "cache": "epic", "scrolls": ["pool"]}
+    },
+    {
+      "id": "dawn_over_the_ruins", "title": "Dawn Over the Ruins", "giver": "guild_master", "turn_in": "guild_master",
+      "requires": ["phantom_lord_master"],
+      "summary": "Collect iron to help start rebuilding the guild hall before the city wakes.",
+      "start": "We fought hard enough to flatten our own front door. Bring twelve iron ingots to get the beams started.",
+      "done": "It won't look pretty yet, but it's ours again. Thank you for standing by the guild.",
+      "x": 8, "y": 1, "size": 1,
+      "tasks": [{"type": "collect", "target": "minecraft:iron_ingot", "count": 12, "text": "Bring 12 iron ingots to rebuild"}],
+      "rewards": {"jewel": 650, "title": "Guild Defender", "flags": ["arc_phantom_lord_done"]}
+    }
+  ]
+}

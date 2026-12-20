@@ -118,4 +118,123 @@ public class Step44Tests {
         h.assertTrue(aGain <= base, "At-arc player gets no catch-up bonus: " + aGain + " vs base " + base);
         h.succeed();
     }
+
+    @GameTest(template = "empty", batch = "quests")
+    public static void dailyOnTwoDifferentStampsPaysFullXpAndJewelButCacheOnce(GameTestHelper h) {
+        var p = mage(h);
+        // Keep level 60 so XP gains never cross a level boundary, and finish no story? Wait: at level 60 catch-up is 1.0
+        // because player rating (60) >= hakobe rating (1), and falloff is 1.0 because daily rating is 1? Wait: over=59 -> falloff!
+        // Instead use a level where we won't level up: level 10 after finishing hakobe & daybreak (rating 15 > 10? Wait catchUp changes!).
+        // Better: finish ALL story chapters? No, even easier: set level 15 after finishing hakobe, then daybreak opens at 15 (catchUp=1.0),
+        // falloff(15, 1) = ~0.928 for BOTH runs, and daily XP at rating 1 is ~25 XP (never crosses level 15)!
+        finishChapter(h, p, "hakobe");
+        setLevel(p, 15);
+        var daily = Step43Tests.quest("dailies/daily_spell_practice");
+        Quests.start(p, daily);
+        long xp1 = PlayerStore.INSTANCE.magic(p).xp();
+        int jewel1 = PlayerStore.INSTANCE.magic(p).jewel();
+        h.assertTrue(Quests.forceComplete(p, daily), "First daily clear");
+        long gain1 = PlayerStore.INSTANCE.magic(p).xp() - xp1;
+        int jewelGain1 = PlayerStore.INSTANCE.magic(p).jewel() - jewel1;
+        var cacheItem = com.arcaneguilds.magic.ArmourFinds.cache(com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.COMMON).getItem();
+        int caches1 = p.getInventory().countItem(cacheItem);
+        h.assertTrue(gain1 > 0, "First clear pays XP");
+        h.assertTrue(jewelGain1 == daily.reward().jewel(), "First clear pays Jewel: " + jewelGain1);
+        h.assertTrue(caches1 == 1, "First clear grants Common Armour Cache: " + caches1);
+        // Same UTC stamp: must NOT be offered again.
+        h.assertTrue(Quests.done(p, daily.id()), "Daily stays done on the same stamp");
+        // Simulate yesterday's stamp on the saved quest log.
+        var saved = PlayerStore.INSTANCE.extra(p).getCompound(Quests.SAVE);
+        var done = saved.getCompound("done");
+        done.putLong(daily.id(), done.getLong(daily.id()) - 1);
+        saved.put("done", done);
+        PlayerStore.INSTANCE.extra(p).put(Quests.SAVE, saved);
+        h.assertFalse(Quests.done(p, daily.id()), "Daily resets on a new stamp");
+        Quests.start(p, daily);
+        long xp2 = PlayerStore.INSTANCE.magic(p).xp();
+        int jewel2 = PlayerStore.INSTANCE.magic(p).jewel();
+        h.assertTrue(Quests.forceComplete(p, daily), "Second daily clear on new stamp");
+        long gain2 = PlayerStore.INSTANCE.magic(p).xp() - xp2;
+        int jewelGain2 = PlayerStore.INSTANCE.magic(p).jewel() - jewel2;
+        int caches2 = p.getInventory().countItem(cacheItem);
+        h.assertTrue(gain2 == gain1, "Second clear on new stamp pays full XP: " + gain2 + " vs " + gain1);
+        h.assertTrue(jewelGain2 == daily.reward().jewel(), "Second clear pays Jewel again: " + jewelGain2);
+        h.assertTrue(caches2 == 1, "Armour Cache is granted only once: " + caches2);
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "quests")
+    public static void arc4GalunaStartsByTalking(GameTestHelper h) {
+        var p = mage(h);
+        finishChapter(h, p, "hakobe");
+        finishChapter(h, p, "daybreak");
+        finishChapter(h, p, "eisenwald");
+        setLevel(p, 43);
+        Quests.talk(p, "island_boatman");
+        h.assertTrue(Quests.active(p, "galuna_island/forbidden_s_class_job"),
+                "Arc 4 starts by talking to Island Boatman");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "quests")
+    public static void arc5PhantomLordStartsByTalking(GameTestHelper h) {
+        var p = mage(h);
+        finishChapter(h, p, "hakobe");
+        finishChapter(h, p, "daybreak");
+        finishChapter(h, p, "eisenwald");
+        finishChapter(h, p, "galuna_island");
+        setLevel(p, 58);
+        Quests.talk(p, "guild_scout");
+        h.assertTrue(Quests.active(p, "phantom_lord/wounds_in_the_guild"),
+                "Arc 5 starts by talking to Guild Scout");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "quests")
+    public static void arc6LokeStartsByTalking(GameTestHelper h) {
+        var p = mage(h);
+        finishChapter(h, p, "hakobe");
+        finishChapter(h, p, "daybreak");
+        finishChapter(h, p, "eisenwald");
+        finishChapter(h, p, "galuna_island");
+        finishChapter(h, p, "phantom_lord");
+        setLevel(p, 67);
+        Quests.talk(p, "celestial_mage_ally");
+        h.assertTrue(Quests.active(p, "loke/a_fading_spirit"),
+                "Arc 6 starts by talking to Key Bearer");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "quests")
+    public static void arc7TowerOfHeavenStartsByTalking(GameTestHelper h) {
+        var p = mage(h);
+        finishChapter(h, p, "hakobe");
+        finishChapter(h, p, "daybreak");
+        finishChapter(h, p, "eisenwald");
+        finishChapter(h, p, "galuna_island");
+        finishChapter(h, p, "phantom_lord");
+        finishChapter(h, p, "loke");
+        setLevel(p, 75);
+        Quests.talk(p, "resort_captive");
+        h.assertTrue(Quests.active(p, "tower_of_heaven/raid_at_the_resort"),
+                "Arc 7 starts by talking to Tower Captive");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "quests")
+    public static void arc8BattleOfFairyTailStartsByTalking(GameTestHelper h) {
+        var p = mage(h);
+        finishChapter(h, p, "hakobe");
+        finishChapter(h, p, "daybreak");
+        finishChapter(h, p, "eisenwald");
+        finishChapter(h, p, "galuna_island");
+        finishChapter(h, p, "phantom_lord");
+        finishChapter(h, p, "loke");
+        finishChapter(h, p, "tower_of_heaven");
+        setLevel(p, 88);
+        Quests.talk(p, "town_festival_steward");
+        h.assertTrue(Quests.active(p, "battle_of_fairy_tail/the_harvest_festival"),
+                "Arc 8 starts by talking to Magnolia Steward");
+        h.succeed();
+    }
 }
