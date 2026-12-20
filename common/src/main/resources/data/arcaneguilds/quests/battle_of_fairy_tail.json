@@ -80,8 +80,8 @@
       "done": "The storm inside the cathedral broke. He finally heard what this guild stands for.",
       "x": 6, "y": 1, "size": 3,
       "tasks": [{"type": "reach", "target": "kardia_cathedral", "text": "Enter Kardia Cathedral"},
-                {"type": "defeat", "target": "minecraft:ravager", "count": 1, "name": "Lightning Heir", "role": "boss",
-                 "at": "kardia_cathedral", "text": "Defeat the Lightning Heir"}],
+                {"type": "defeat", "target": "minecraft:breeze", "count": 1, "name": "Lightning Heir", "role": "boss",
+                 "scale": 1.35, "tint": "FFE95C", "fx": "lightning", "at": "kardia_cathedral", "text": "Defeat the Lightning Heir"}],
       "rewards": {"jewel": 1400, "cache": "legendary", "scrolls": ["pool"]}
     },
     {

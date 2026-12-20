@@ -167,4 +167,26 @@ class QuestPaceTest {
             }
         }
     }
+
+    @Test
+    void arcBossesUseDistinctVanillaBasesWithScaleAndTint() {
+        var bossBases = new java.util.HashSet<String>();
+        for (var c : CATALOG.story()) {
+            var bossTask = CATALOG.quests(c).stream()
+                    .flatMap(q -> q.tasks().stream())
+                    .filter(t -> t.role() == QuestCatalog.Role.BOSS)
+                    .findFirst().orElseThrow(() -> new AssertionError(c.id() + " has no boss task"));
+            assertTrue(bossBases.add(bossTask.target()),
+                    c.id() + " reuses boss mob base " + bossTask.target());
+            if ("hakobe".equals(c.id())) {
+                assertEquals("minecraft:ravager", bossTask.target(), "Hakobe Ape King keeps ravager");
+            } else {
+                assertTrue(bossTask.scale() > 1.0, c.id() + " boss should be scaled up: " + bossTask.scale());
+                assertTrue(bossTask.tint() >= 0, c.id() + " boss should define a tint colour");
+            }
+            if ("battle_of_fairy_tail".equals(c.id()))
+                assertEquals("lightning", bossTask.fx(), "Lightning Heir should have visual-only lightning fx");
+        }
+        assertEquals(8, bossBases.size(), "All 8 story arcs must have distinct boss bases");
+    }
 }

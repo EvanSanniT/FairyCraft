@@ -72,8 +72,8 @@
       "start": "Finish what the seal could not—bring down the Ice Demon!",
       "done": "It crumbled to mist! Wait... look up. The purple film across the sky is peeling away.",
       "x": 5, "y": 0, "size": 3,
-      "tasks": [{"type": "defeat", "target": "minecraft:ravager", "count": 1, "name": "The Ice Demon", "role": "boss",
-                 "at": "galuna_temple", "text": "Defeat The Ice Demon"}],
+      "tasks": [{"type": "defeat", "target": "minecraft:stray", "count": 1, "name": "The Ice Demon", "role": "boss",
+                 "scale": 1.6, "tint": "7CE8FF", "at": "galuna_temple", "text": "Defeat The Ice Demon"}],
       "rewards": {"jewel": 680, "cache": "rare", "scrolls": ["pool"]}
     },
     {

@@ -46,7 +46,7 @@ Every task can have `text`, which replaces the generated line ("Defeat 4 Snow Vu
 |---|---|---|
 | `talk` | `target`: person | The player talks to them. |
 | `kill` | `target`: mob id, or `any` for any monster; `count` | The player kills that many. |
-| `defeat` | `target`: mob id; `count`; `name`; `role` (`minion`, `miniboss`, `boss`); `at`: place | The quest raises its own foes, scaled to the quest's rating (mini-boss +5%, boss +10%), at the place once the player is within 64 blocks of it, or around the player if the place isn't set. They come back if they're lost. |
+| `defeat` | `target`: mob id; `count`; `name`; `role` (`minion`, `miniboss`, `boss`); `at`: place; optional `scale` (float, sets `Attributes.SCALE`, clamped 0.25–4.0); optional `tint` (hex RGB like `"7CE8FF"`, glowing outline team colour + nameplate colour); optional `fx` (`"lightning"` for visual-only lightning strikes that never damage or change terrain) | The quest raises its own foes, scaled to the quest's rating (mini-boss +5%, boss +10%), at the place once the player is within 64 blocks of it, or around the player if the place isn't set. They come back if they're lost. |
 | `collect` | `target`: item id; `count` | The player carries them. They are taken on turn-in. |
 | `reach` | `target`: place | The player stands inside the place. |
 | `hit` | `count` | The player lands that many spells. |

@@ -81,8 +81,8 @@
       "start": "Stop him before the ritual drains the tower dry!",
       "done": "The core is breaking apart—get down to the boats before the waves swallow the tower!",
       "x": 6, "y": 1, "size": 3,
-      "tasks": [{"type": "defeat", "target": "minecraft:ravager", "count": 1, "name": "The Tower's Holy Mage", "role": "boss",
-                 "at": "heaven_tower_summit", "text": "Defeat The Tower's Holy Mage"}],
+      "tasks": [{"type": "defeat", "target": "minecraft:witch", "count": 1, "name": "The Tower's Holy Mage", "role": "boss",
+                 "scale": 1.35, "tint": "E6B0FF", "at": "heaven_tower_summit", "text": "Defeat The Tower's Holy Mage"}],
       "rewards": {"jewel": 1150, "cache": "epic", "scrolls": ["pool"]}
     },
     {

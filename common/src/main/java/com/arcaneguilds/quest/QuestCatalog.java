@@ -74,7 +74,13 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
         }
     }
 
-    public record Task(TaskType type, String target, int count, String text, String name, Role role, String at) {
+    /**
+     * One task. {@code scale} sizes a raised foe via {@code Attributes.SCALE} (1.0 default), {@code tint} is a hex RGB
+     * colour (-1 for none) used for the foe's glow outline and nameplate, and {@code fx} adds a visual-only boss aura
+     * such as {@code "lightning"}.
+     */
+    public record Task(TaskType type, String target, int count, String text, String name, Role role, String at,
+                       double scale, int tint, String fx) {
         public int need() {
             return type == TaskType.RATING || type == TaskType.BOUNTY ? 1 : Math.max(1, count);
         }
@@ -217,9 +223,12 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
         var tasks = new ArrayList<Task>();
         for (JsonElement e : arr(j, "tasks")) {
             var t = e.getAsJsonObject();
+            double scale = t.has("scale") ? t.get("scale").getAsDouble() : 1.0;
+            String tintStr = str(t, "tint", "");
+            int tint = tintStr.isBlank() ? -1 : (int) Long.parseLong(tintStr.startsWith("#") ? tintStr.substring(1) : tintStr, 16);
             tasks.add(new Task(TaskType.of(str(t, "type", "talk")), str(t, "target", ""),
                     t.has("count") ? t.get("count").getAsInt() : 1, str(t, "text", ""), str(t, "name", ""),
-                    Role.of(str(t, "role", "")), str(t, "at", "")));
+                    Role.of(str(t, "role", "")), str(t, "at", ""), scale, tint, str(t, "fx", "")));
         }
         Reward reward = Reward.NONE;
         if (j.has("rewards")) {

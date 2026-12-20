@@ -245,4 +245,38 @@ public class Step44Tests {
                 "Arc 8 starts by talking to Magnolia Steward");
         h.succeed();
     }
+
+    @GameTest(template = "empty", batch = "quests")
+    public static void arcBossesSpawnWithScaleTintAndLightningFx(GameTestHelper h) {
+        var p = mage(h);
+        var pos = h.absolutePos(new net.minecraft.core.BlockPos(3, 2, 3));
+        var seenTypes = new java.util.HashSet<String>();
+        for (var c : QuestCatalog.active().story()) {
+            for (var q : QuestCatalog.active().quests(c)) {
+                for (var t : q.tasks()) {
+                    if (t.role() != QuestCatalog.Role.BOSS) continue;
+                    var mob = Quests.spawnFoe(h.getLevel(), t, q, p.getUUID(), pos);
+                    h.assertTrue(mob != null, "Boss spawns for " + q.id() + " (" + t.target() + ")");
+                    seenTypes.add(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString());
+                    if (t.scale() > 0 && t.scale() != 1.0) {
+                        var attr = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
+                        h.assertTrue(attr != null && Math.abs(attr.getBaseValue() - t.scale()) < 1e-6,
+                                q.id() + " scale mismatch");
+                    }
+                    if (t.tint() >= 0) {
+                        h.assertTrue(mob.isCurrentlyGlowing(), q.id() + " tinted boss glows");
+                        h.assertTrue(PlayerStore.INSTANCE.extra(mob).getInt("arcaneguilds.quest_tint") == t.tint(),
+                                q.id() + " tint saved");
+                    }
+                    if ("lightning".equals(t.fx())) {
+                        h.assertTrue("lightning".equals(PlayerStore.INSTANCE.extra(mob).getString("arcaneguilds.quest_fx")),
+                                "Lightning Heir fx saved");
+                    }
+                    mob.discard();
+                }
+            }
+        }
+        h.assertTrue(seenTypes.size() == 8, "Expected 8 distinct boss bases, got " + seenTypes.size());
+        h.succeed();
+    }
 }

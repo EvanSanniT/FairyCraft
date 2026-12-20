@@ -68,7 +68,7 @@
       "x": 5, "y": 0, "size": 3,
       "tasks": [{"type": "reach", "target": "daybreak_courtyard", "text": "Step into the mansion courtyard"},
                 {"type": "defeat", "target": "minecraft:wither_skeleton", "count": 1, "name": "The Duke's Hired Guard", "role": "boss",
-                 "at": "daybreak_courtyard", "text": "Defeat The Duke's Hired Guard"}],
+                 "scale": 1.15, "tint": "C8B8FF", "at": "daybreak_courtyard", "text": "Defeat The Duke's Hired Guard"}],
       "rewards": {"jewel": 320, "cache": "uncommon", "scrolls": ["pool"]}
     },
     {

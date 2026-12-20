@@ -82,8 +82,8 @@
       "done": "The curse is shattered, and Clover still stands. Not bad for a single afternoon's work.",
       "x": 6, "y": 1, "size": 3,
       "tasks": [{"type": "reach", "target": "clover_valley", "text": "Confront the demon in Clover Valley"},
-                {"type": "defeat", "target": "minecraft:ravager", "count": 1, "name": "Lullaby Demon", "role": "boss",
-                 "at": "clover_valley", "text": "Defeat the Lullaby Demon"}],
+                {"type": "defeat", "target": "minecraft:evoker", "count": 1, "name": "Lullaby Demon", "role": "boss",
+                 "scale": 1.85, "tint": "9B59B6", "at": "clover_valley", "text": "Defeat the Lullaby Demon"}],
       "rewards": {"jewel": 550, "cache": "rare", "scrolls": ["pool"]}
     },
     {

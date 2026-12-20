@@ -90,8 +90,8 @@
       "done": "The iron hall is coming down around us—good work. You brought our whole town through the storm.",
       "x": 7, "y": 0, "size": 3,
       "tasks": [{"type": "reach", "target": "phantom_summit", "text": "Reach the summit chamber"},
-                {"type": "defeat", "target": "minecraft:ravager", "count": 1, "name": "Phantom Lord Master", "role": "boss",
-                 "at": "phantom_summit", "text": "Defeat the Phantom Lord Master"}],
+                {"type": "defeat", "target": "minecraft:illusioner", "count": 1, "name": "Phantom Lord Master", "role": "boss",
+                 "scale": 1.35, "tint": "5DADE2", "at": "phantom_summit", "text": "Defeat the Phantom Lord Master"}],
       "rewards": {"jewel": 900, "cache": "epic", "scrolls": ["pool"]}
     },
     {

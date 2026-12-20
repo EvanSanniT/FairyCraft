@@ -57,8 +57,8 @@
       "start": "Prove your bond can carry the weight of a Zodiac gate!",
       "done": "The King smiles. The sentence is lifted—the Lion lives.",
       "x": 4, "y": 1, "size": 3,
-      "tasks": [{"type": "defeat", "target": "minecraft:ravager", "count": 1, "name": "Lion Spirit", "role": "boss",
-                 "at": "spirit_king_hall", "text": "Complete the trial against the Lion Spirit"}],
+      "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "Lion Spirit", "role": "boss",
+                 "scale": 1.2, "tint": "FFD24C", "at": "spirit_king_hall", "text": "Complete the trial against the Lion Spirit"}],
       "rewards": {"jewel": 950, "cache": "epic", "scrolls": ["pool"]}
     },
     {

@@ -56,8 +56,10 @@ public final class Quests {
     private Quests() {}
 
     public static final String SAVE = "arcaneguilds.quests";
-    /** Saved on quest foes: the quest they belong to and whose they are. */
-    static final String FOE_QUEST = "arcaneguilds.quest", FOE_OWNER = "arcaneguilds.quest_owner";
+    /** Saved on quest foes: the quest they belong to, whose they are, and optional visual tint/fx. */
+    static final String FOE_QUEST = "arcaneguilds.quest", FOE_OWNER = "arcaneguilds.quest_owner",
+            FOE_TINT = "arcaneguilds.quest_tint", FOE_FX = "arcaneguilds.quest_fx";
+    private static final List<java.lang.ref.WeakReference<Mob>> FX_FOES = new ArrayList<>();
     /** Quest foes are looked for this far from their owner before new ones are raised. */
     static final double FOE_RANGE = 96;
     /** A place's foes rise only once the player is this close to it. */
@@ -519,6 +521,7 @@ public final class Quests {
 
     static void tick(MinecraftServer server) {
         if (server.getTickCount() % 20 != 0) return;
+        if (server.getTickCount() % 80 == 0) tickBossFx(server);
         for (var p : server.getPlayerList().getPlayers()) {
             if (!hasActive(p)) continue;
             var catalog = QuestCatalog.active();
@@ -559,11 +562,17 @@ public final class Quests {
         if (missing <= 0) return;
         ServerLevel level = p.serverLevel();
         var box = new AABB(p.blockPosition()).inflate(FOE_RANGE);
-        int alive = level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive()
+        var aliveMobs = level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive()
                 && q.id().equals(PlayerStore.INSTANCE.extra(m).getString(FOE_QUEST))
                 && PlayerStore.INSTANCE.extra(m).hasUUID(FOE_OWNER)
-                && p.getUUID().equals(PlayerStore.INSTANCE.extra(m).getUUID(FOE_OWNER))).size();
-        if (alive > 0) return;
+                && p.getUUID().equals(PlayerStore.INSTANCE.extra(m).getUUID(FOE_OWNER)));
+        if (!aliveMobs.isEmpty()) {
+            for (var m : aliveMobs) {
+                String fx = PlayerStore.INSTANCE.extra(m).getString(FOE_FX);
+                if (!fx.isBlank()) trackFx(m);
+            }
+            return;
+        }
         BlockPos at = p.blockPosition();
         var place = QuestPlaces.of(p.server).get(t.at());
         if (place != null) {
@@ -585,16 +594,86 @@ public final class Quests {
         mob.moveTo(ground.getX() + .5, ground.getY(), ground.getZ() + .5, level.getRandom().nextFloat() * 360, 0);
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(ground), MobSpawnType.EVENT, null);
         scale(mob, q.rating(), t.role());
+        if (t.scale() > 0 && t.scale() != 1.0) {
+            var size = mob.getAttribute(Attributes.SCALE);
+            if (size != null) size.setBaseValue(Math.clamp(t.scale(), 0.25, 4.0));
+        }
+        if (t.tint() >= 0) applyTint(level, mob, t.tint());
         if (!t.name().isBlank()) {
-            mob.setCustomName(Component.literal(t.name()).withStyle(t.role() == QuestCatalog.Role.BOSS
-                    ? ChatFormatting.RED : t.role() == QuestCatalog.Role.MINIBOSS ? ChatFormatting.GOLD : ChatFormatting.WHITE));
+            mob.setCustomName(Component.literal(t.name()).withStyle(s -> t.tint() >= 0 ? s.withColor(t.tint())
+                    : s.withColor(t.role() == QuestCatalog.Role.BOSS
+                    ? ChatFormatting.RED : t.role() == QuestCatalog.Role.MINIBOSS ? ChatFormatting.GOLD : ChatFormatting.WHITE)));
             mob.setCustomNameVisible(true);
         }
         mob.setPersistenceRequired();
-        PlayerStore.INSTANCE.extra(mob).putString(FOE_QUEST, q.id());
-        PlayerStore.INSTANCE.extra(mob).putUUID(FOE_OWNER, owner);
+        var extra = PlayerStore.INSTANCE.extra(mob);
+        extra.putString(FOE_QUEST, q.id());
+        extra.putUUID(FOE_OWNER, owner);
+        if (t.tint() >= 0) extra.putInt(FOE_TINT, t.tint());
+        if (!t.fx().isBlank()) {
+            extra.putString(FOE_FX, t.fx());
+            trackFx(mob);
+        }
         level.addFreshEntity(mob);
         return mob;
+    }
+
+    static void applyTint(ServerLevel level, Mob mob, int rgb) {
+        mob.setGlowingTag(true);
+        var fmt = nearestColor(rgb);
+        String teamName = "fc_qtint_" + fmt.getName();
+        var board = level.getServer().getScoreboard();
+        var team = board.getPlayerTeam(teamName);
+        if (team == null) {
+            team = board.addPlayerTeam(teamName);
+            team.setColor(fmt);
+        }
+        board.addPlayerToTeam(mob.getStringUUID(), team);
+    }
+
+    static ChatFormatting nearestColor(int rgb) {
+        int r = (rgb >> 16) & 0xFF, g = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
+        ChatFormatting best = ChatFormatting.WHITE;
+        int bestDist = Integer.MAX_VALUE;
+        for (ChatFormatting cf : ChatFormatting.values()) {
+            Integer c = cf.getColor();
+            if (c == null) continue;
+            int dr = r - ((c >> 16) & 0xFF), dg = g - ((c >> 8) & 0xFF), db = b - (c & 0xFF);
+            int dist = dr * dr + dg * dg + db * db;
+            if (dist < bestDist) {
+                bestDist = dist;
+                best = cf;
+            }
+        }
+        return best;
+    }
+
+    static void trackFx(Mob mob) {
+        for (var ref : FX_FOES) if (ref.get() == mob) return;
+        FX_FOES.add(new java.lang.ref.WeakReference<>(mob));
+    }
+
+    /** Visual-only boss effects (never changes terrain or deals lightning/fire damage). */
+    static void tickBossFx(MinecraftServer server) {
+        var it = FX_FOES.iterator();
+        while (it.hasNext()) {
+            var mob = it.next().get();
+            if (mob == null || !mob.isAlive() || mob.isRemoved()) {
+                it.remove();
+                continue;
+            }
+            if (!(mob.level() instanceof ServerLevel level)) continue;
+            if ("lightning".equals(PlayerStore.INSTANCE.extra(mob).getString(FOE_FX))) {
+                var bolt = EntityType.LIGHTNING_BOLT.create(level);
+                if (bolt != null) {
+                    bolt.setVisualOnly(true);
+                    double ox = (level.getRandom().nextDouble() - 0.5) * 4.0;
+                    double oz = (level.getRandom().nextDouble() - 0.5) * 4.0;
+                    bolt.moveTo(mob.getX() + ox, mob.getY(), mob.getZ() + oz);
+                    level.addFreshEntity(bolt);
+                }
+            }
+        }
     }
 
     /** Scales a foe's health and melee damage to a mage of {@code rating} (plus 5% for mini-bosses, 10% for bosses). */
