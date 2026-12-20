@@ -132,11 +132,16 @@ public final class ArcaneGuilds {
             var to = com.arcaneguilds.core.platform.PlayerStore.INSTANCE.extra(newPlayer);
             for (String key : from.getAllKeys()) if (!to.contains(key)) to.put(key, from.get(key).copy());
         });
+        com.arcaneguilds.magic.gear.GearSlots.onChange = p -> {
+            ModNetwork.sync(p);
+            ModNetwork.broadcastRank(p, false);  // carries the cosmetics other players draw
+        };
         PlayerEvent.PLAYER_RESPAWN.register(
                 (p, end, reason) -> {
                     com.arcaneguilds.world.edolas.EdolasSpawn.respawned(p, end);
                     com.arcaneguilds.world.edolas.arms.Legendaries.respawned(p);  // E3.3: soulbound items come back
                     PracticeArena.leave(p);
+                    com.arcaneguilds.magic.gear.GearSlots.load(p);  // Dec 20: the gear columns stay on death
                     Power.syncAttributes(p);
                     ModNetwork.sync(p);
                     ModNetwork.broadcastRank(p, false);

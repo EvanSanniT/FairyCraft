@@ -540,6 +540,13 @@ public final class ModNetwork {
         // Evan (Dec 13): prestiged mages shed their element's motes; viewers need the school to draw them.
         t.putString("school", d.hasChosen() ? d.schoolId() : "");
         t.putBoolean("hide_exceed", d.lost().hideExceed());
+        // Dec 20: the cosmetic column is what viewers draw on this player's body (head, chest, legs, feet).
+        var looks = new net.minecraft.nbt.ListTag();
+        for (var slot : com.arcaneguilds.magic.kit.ArmourCatalog.Slot.values()) {
+            var stack = com.arcaneguilds.magic.gear.GearSlots.cosmetic(target, slot);
+            looks.add(stack.isEmpty() ? new CompoundTag() : stack.save(target.registryAccess()));
+        }
+        t.put("cosmetics", looks);
         return t;
     }
 

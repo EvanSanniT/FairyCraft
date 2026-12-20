@@ -38,6 +38,12 @@ public final class WeeklyBounty {
         return LaunchRules.huntFor(thisWeek());
     }
 
+    /** True when the player has completed this UTC week's server-wide hunt. */
+    public static boolean isDoneThisWeek(ServerPlayer p) {
+        var tag = PlayerStore.INSTANCE.extra(p);
+        return tag.getLong(WEEK) == thisWeek() && tag.getBoolean(DONE);
+    }
+
     /** The player's progress line for this week. */
     public static Component line(ServerPlayer p) {
         var tag = PlayerStore.INSTANCE.extra(p);
@@ -80,6 +86,7 @@ public final class WeeklyBounty {
             EngineeringBench.grantReward(p, "flame_engine");
         }
         ModNetwork.sync(p);
+        com.arcaneguilds.quest.Quests.onWeeklyBountyDone(p);
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, .9f, 1f);
         p.sendSystemMessage(Component.literal("Weekly bounty complete! " + hunt.count() + " " + hunt.name() + ": +"
                 + hunt.jewel() + " Jewel, +" + hunt.xp() + " XP.").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));

@@ -11,7 +11,9 @@
     "GuildNameMixin",
     "GuildTabMixin",
     "WingGlideMixin",
-    "WingTakeOffMixin"
+    "WingTakeOffMixin",
+    "GearMenuMixin",
+    "MenuSlotInvoker"
   ],
   "client": [
     "WeaponClickMixin",
@@ -26,7 +28,9 @@
     "EdolasSkyMixin",
     "EdolasFogMixin",
     "SpiritSkyMixin",
-    "SpiritFogMixin"
+    "SpiritFogMixin",
+    "ArmourLayerMixin",
+    "GearScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

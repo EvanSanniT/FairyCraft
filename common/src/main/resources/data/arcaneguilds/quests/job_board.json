@@ -1,0 +1,163 @@
+{
+  "title": "Guild Job Board",
+  "kind": "side",
+  "repeatable": true,
+  "order": 1,
+  "rating": 1,
+  "summary": "Repeatable guild jobs across every rating band from D rank to S rank. Fresh notices post every UTC day.",
+  "quests": [
+    {
+      "id": "band_1_snow_cull", "title": "Ridge Patrol", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
+      "rating": 1, "x": 0, "y": 0, "size": 1,
+      "summary": "Clear monsters prowling the roads near town.",
+      "start": "Easy starter posting: clear six monsters off the ridge road.",
+      "done": "Good work. The merchants will breathe easier tonight.",
+      "tasks": [{"type": "kill", "target": "any", "count": 6, "text": "Defeat 6 monsters"}],
+      "rewards": {"jewel": 60}
+    },
+    {
+      "id": "band_1_herb_run", "title": "Herbs for the Guild", "giver": "job_board_clerk", "turn_in": "guild_barkeep",
+      "rating": 1, "x": 0, "y": 1, "size": 1,
+      "summary": "Gather sweet berries for the guild hall kitchen.",
+      "start": "The barkeep is out of berries for trail rations. Bring eight to the bar.",
+      "done": "Fresh off the bushes! Here's your pay.",
+      "tasks": [{"type": "collect", "target": "minecraft:sweet_berries", "count": 8}],
+      "rewards": {"jewel": 55}
+    },
+    {
+      "id": "band_15_bandit_watch", "title": "Roadside Watch", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
+      "rating": 15, "x": 1, "y": 0, "size": 1,
+      "summary": "Drive off hired raiders harassing travelers on the estate road.",
+      "start": "Pillagers set up a toll near the east estate. Break their camp.",
+      "done": "Road's open again. Nicely handled.",
+      "tasks": [{"type": "defeat", "target": "minecraft:pillager", "count": 4, "name": "Roadside Raider",
+                 "text": "Defeat 4 Roadside Raiders"}],
+      "rewards": {"jewel": 120, "cache": "common"}
+    },
+    {
+      "id": "band_15_supply_crate", "title": "Lost Supply Run", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
+      "rating": 15, "x": 1, "y": 1, "size": 1,
+      "summary": "Replace a lost crate of leather and wheat for a town courier.",
+      "start": "Bring six leather so we can replace a wagon's missing packs.",
+      "done": "Right on time. The courier sends thanks.",
+      "tasks": [{"type": "collect", "target": "minecraft:leather", "count": 6}],
+      "rewards": {"jewel": 110}
+    },
+    {
+      "id": "band_30_rail_clear", "title": "Clear the Tracks", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
+      "rating": 30, "x": 2, "y": 0, "size": 2,
+      "summary": "Clear skeletons lingering along the rail line after dark.",
+      "start": "Night trains keep spotting skeletons by the switches. Clear five of them.",
+      "done": "Line's clear. Conductors owe you a ticket.",
+      "tasks": [{"type": "defeat", "target": "minecraft:skeleton", "count": 5, "name": "Rail Lurker",
+                 "text": "Defeat 5 Rail Lurkers"}],
+      "rewards": {"jewel": 200, "cache": "common"}
+    },
+    {
+      "id": "band_30_dark_scout", "title": "Shadow Scout Sweep", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
+      "rating": 30, "x": 2, "y": 1, "size": 2,
+      "summary": "Defeat a rogue scout sniffing around guild warehouses.",
+      "start": "A dark-guild scout was spotted by the depot. Take them down.",
+      "done": "Good catch. We'll pass their notes to the Council.",
+      "tasks": [{"type": "defeat", "target": "minecraft:witch", "count": 1, "name": "Shadow Scout", "role": "miniboss",
+                 "text": "Defeat the Shadow Scout"}],
+      "rewards": {"jewel": 240, "cache": "uncommon"}
+    },
+    {
+      "id": "band_43_shore_guard", "title": "Harbor Night Watch", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
+      "rating": 43, "x": 3, "y": 0, "size": 2,
+      "summary": "Drive drowned raiders back from the docks.",
+      "start": "Dockworkers won't sail until those drowned are cleared from the piers.",
+      "done": "Boats are launching again. Good work.",
+      "tasks": [{"type": "defeat", "target": "minecraft:drowned", "count": 6, "name": "Harbor Raider",
+                 "text": "Defeat 6 Harbor Raiders"}],
+      "rewards": {"jewel": 280, "cache": "uncommon"}
+    },
+    {
+      "id": "band_43_shrine_clear", "title": "Ruined Shrine Clear", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
+      "rating": 43, "x": 3, "y": 1, "size": 2,
+      "summary": "Bring iron ingots to patch the protective fence around an old coastal shrine.",
+      "start": "Eight iron ingots for the coastal shrine fence. Keep it sealed tight.",
+      "done": "Sturdy enough to hold through storm season.",
+      "tasks": [{"type": "collect", "target": "minecraft:iron_ingot", "count": 8}],
+      "rewards": {"jewel": 260}
+    },
+    {
+      "id": "band_58_guild_courier", "title": "Urgent Guild Dispatch", "giver": "job_board_clerk", "turn_in": "guild_master",
+      "rating": 58, "x": 4, "y": 0, "size": 2,
+      "summary": "Deliver spell-sealed papers and prove your casting readiness to the Guild Master.",
+      "start": "Bring four paper and land ten spells on the training field, then report to the Guild Master.",
+      "done": "Sharp form. You're ready for C-rank work.",
+      "tasks": [{"type": "collect", "target": "minecraft:paper", "count": 4},
+                {"type": "hit", "count": 10, "text": "Land 10 spells"}],
+      "rewards": {"jewel": 340, "cache": "uncommon"}
+    },
+    {
+      "id": "band_58_iron_raiders", "title": "Iron Raider Hunt", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
+      "rating": 58, "x": 4, "y": 1, "size": 2,
+      "summary": "Drive off an armored mercenary leader targeting guild caravans.",
+      "start": "A tough raider captain hit two iron shipments this week. Put a stop to it.",
+      "done": "Caravans are moving again. Strong finish.",
+      "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "Iron Raider Captain", "role": "miniboss",
+                 "text": "Defeat the Iron Raider Captain"}],
+      "rewards": {"jewel": 400, "cache": "rare"}
+    },
+    {
+      "id": "band_67_gate_warden", "title": "Rift Energy Sweep", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
+      "rating": 67, "x": 5, "y": 0, "size": 2,
+      "summary": "Clear unstable monsters stirred up by nearby spirit-gate tremors.",
+      "start": "Eight monsters drawn to the rift outside town. Push them back.",
+      "done": "The air settled right down. Much appreciated.",
+      "tasks": [{"type": "kill", "target": "any", "count": 8, "text": "Defeat 8 monsters"}],
+      "rewards": {"jewel": 420, "cache": "rare"}
+    },
+    {
+      "id": "band_67_spirit_relic", "title": "Recover the Charm", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
+      "rating": 67, "x": 5, "y": 1, "size": 2,
+      "summary": "Supply amethyst shards for a gatekeeper's harmonic charm.",
+      "start": "Six amethyst shards—clean cut, if you can find them.",
+      "done": "They hum just right. Here's your fee.",
+      "tasks": [{"type": "collect", "target": "minecraft:amethyst_shard", "count": 6}],
+      "rewards": {"jewel": 390}
+    },
+    {
+      "id": "band_75_high_hunt", "title": "High-Tier Monster Hunt", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
+      "rating": 75, "x": 6, "y": 0, "size": 3,
+      "summary": "An A-rank contract to eliminate a pack of elite dark-magic constructs.",
+      "start": "Withered constructs are prowling the highland ruins. Clear three of them.",
+      "done": "Only an A-rank mage could make that look easy.",
+      "tasks": [{"type": "defeat", "target": "minecraft:wither_skeleton", "count": 3, "name": "Highland Construct",
+                 "text": "Defeat 3 Highland Constructs"}],
+      "rewards": {"jewel": 520, "cache": "rare", "scrolls": ["pool"]}
+    },
+    {
+      "id": "band_75_sea_watch", "title": "Coastline Defense", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
+      "rating": 75, "x": 6, "y": 1, "size": 2,
+      "summary": "Stop a rogue mage raiding coastal signal towers.",
+      "start": "Intercept the raider captain before they dark out the lighthouse.",
+      "done": "The beacon stayed lit all night. Well done.",
+      "tasks": [{"type": "defeat", "target": "minecraft:ravager", "count": 1, "name": "Tower Siege Beast", "role": "miniboss",
+                 "text": "Defeat the Tower Siege Beast"}],
+      "rewards": {"jewel": 560, "cache": "rare"}
+    },
+    {
+      "id": "band_88_s_rank_sweep", "title": "S-Rank Outlaw Sweep", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
+      "rating": 88, "x": 7, "y": 0, "size": 3,
+      "summary": "An S-rank sweep against a dangerous outlaw squad camping outside Magnolia.",
+      "start": "Four heavy enforcers refused to surrender. Take this posting only if you're ready.",
+      "done": "Magnolia stays quiet tonight because of you.",
+      "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 4, "name": "S-Rank Outlaw",
+                 "text": "Defeat 4 S-Rank Outlaws"}],
+      "rewards": {"jewel": 700, "cache": "epic"}
+    },
+    {
+      "id": "band_88_storm_lacrima", "title": "Storm Lacrima Patrol", "giver": "job_board_clerk", "turn_in": "job_board_clerk",
+      "rating": 88, "x": 7, "y": 1, "size": 3,
+      "summary": "Collect glowstone dust and redstone to stabilize spare city barrier lacrima.",
+      "start": "Bring twelve redstone so our engineers can test the backup barrier.",
+      "done": "Stable and humming. S-rank pay, as promised.",
+      "tasks": [{"type": "collect", "target": "minecraft:redstone", "count": 12}],
+      "rewards": {"jewel": 650, "cache": "rare", "scrolls": ["pool"]}
+    }
+  ]
+}

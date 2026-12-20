@@ -410,6 +410,11 @@ jobs:
             convert "$f" -resize 1100x -quality 85 "$RUNNER_TEMP/$n.jpg"
             echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
           done
+          for f in menu/armour-inventory.png; do
+            [ -f "$f" ] || continue; n=full-armour-inventory
+            convert "$f" -quality 88 /tmp/$n.jpg
+            echo "=====FCIMG $n====="; base64 -w0 /tmp/$n.jpg; echo; echo "=====END $n====="
+          done
           # Movement form looks at full size (Evan wants to see each one).
           for f in travel-held/*.png travel-taps/*.png mirror-phases/*-day-*.png; do
             [ -f "$f" ] || continue; n=full-$(basename $(dirname $f))-$(basename $f .png)

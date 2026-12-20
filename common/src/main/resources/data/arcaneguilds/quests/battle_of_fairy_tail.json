@@ -1,0 +1,98 @@
+{
+  "title": "Battle of Fairy Tail",
+  "kind": "story",
+  "order": 8,
+  "rating": 88,
+  "budget_to": 125,
+  "requires": ["tower_of_heaven"],
+  "summary": "Magnolia's Harvest Festival erupts into civil war. Break the rune traps, stop the Thunder Tribe, disarm Thunder Palace, and face the Lightning Heir.",
+  "quests": [
+    {
+      "id": "the_harvest_festival", "title": "Before the Parade", "giver": "town_festival_steward", "turn_in": "town_festival_steward",
+      "summary": "Help the Magnolia Steward prepare lanterns for the Fantasia Harvest Festival parade.",
+      "start": "Half the town is already lining the avenues! Could you bring eight glowstone dust for the parade floats?",
+      "done": "Much appreciated—Wait. Why did the lamps inside the guild hall just flash dark?",
+      "x": 0, "y": 1, "size": 1,
+      "tasks": [{"type": "collect", "target": "minecraft:glowstone_dust", "count": 8, "text": "Bring 8 glowstone dust for the parade"}],
+      "rewards": {"jewel": 780}
+    },
+    {
+      "id": "stone_in_the_hall", "title": "Stone in the Guild Hall", "giver": "town_festival_steward", "turn_in": "guild_master",
+      "requires": ["the_harvest_festival"],
+      "summary": "Check the guild hall where a challenge has turned the pageant into stone.",
+      "start": "Something awful just happened at the guild hall—hurry to the Guild Master!",
+      "done": "Runes seal every exit. He declared a battle across all of Magnolia—stop his three followers before the town pays for it!",
+      "x": 1, "y": 0, "size": 1,
+      "tasks": [{"type": "reach", "target": "magnolia_guild_hall", "text": "Return to the guild hall"},
+                {"type": "talk", "target": "guild_master", "text": "Speak to the Guild Master"}],
+      "rewards": {"jewel": 820}
+    },
+    {
+      "id": "runes_across_town", "title": "Runes Across Magnolia", "giver": "guild_master", "turn_in": "guild_master",
+      "requires": ["stone_in_the_hall"],
+      "summary": "Defeat the Green Rune Trickster trapping fighters inside enchanted scripts across town.",
+      "start": "Break the green runes lining the east bridge and take down the mage writing them!",
+      "done": "The east bridge barrier just shattered. Keep moving!",
+      "x": 2, "y": 1, "size": 2,
+      "tasks": [{"type": "reach", "target": "magnolia_east_bridge", "text": "Reach Magnolia's east bridge"},
+                {"type": "defeat", "target": "minecraft:witch", "count": 1, "name": "Green Rune Trickster", "role": "miniboss",
+                 "at": "magnolia_east_bridge", "text": "Defeat the Green Rune Trickster"}],
+      "rewards": {"jewel": 900, "cache": "rare"}
+    },
+    {
+      "id": "eyes_of_stone", "title": "Eyes of Stone", "giver": "guild_master", "turn_in": "guild_master",
+      "requires": ["runes_across_town"],
+      "summary": "Confront the Stone-Eye Tactician patrolling the clock avenue before anyone else turns to marble.",
+      "start": "Don't meet his gaze head-on—break his guard along the central avenue!",
+      "done": "The stone curse is already weakening! One member of their trio remains.",
+      "x": 3, "y": 0, "size": 2,
+      "tasks": [{"type": "defeat", "target": "minecraft:wither_skeleton", "count": 1, "name": "Stone-Eye Tactician", "role": "miniboss",
+                 "at": "magnolia_central_avenue", "text": "Defeat the Stone-Eye Tactician"}],
+      "rewards": {"jewel": 920}
+    },
+    {
+      "id": "souls_in_the_square", "title": "Souls in the Square", "giver": "guild_master", "turn_in": "town_festival_steward",
+      "requires": ["eyes_of_stone"],
+      "summary": "Best the Soul Puppeteer commanding enchanted dolls inside Magnolia Square.",
+      "start": "The square is crowded with enchanted figures—defeat the Soul Puppeteer and warn the steward!",
+      "done": "Look straight up! Lightning lacrima just formed a ring over the entire city!",
+      "x": 4, "y": 1, "size": 2,
+      "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "Soul Puppeteer", "role": "miniboss",
+                 "at": "magnolia_square", "text": "Defeat the Soul Puppeteer"},
+                {"type": "talk", "target": "town_festival_steward", "text": "Warn the Magnolia Steward"}],
+      "rewards": {"jewel": 960, "cache": "rare"}
+    },
+    {
+      "id": "thunder_palace", "title": "Thunder Palace", "giver": "town_festival_steward", "turn_in": "town_festival_steward",
+      "requires": ["souls_in_the_square"],
+      "summary": "Shatter the floating ring of lightning lacrima threatening Magnolia before the countdown hits zero.",
+      "start": "Every street is under those lightning orbs! Break them with your magic before they fire!",
+      "done": "The sky stopped crackling! Now head for Kardia Cathedral—their leader waits inside!",
+      "x": 5, "y": 0, "size": 2,
+      "tasks": [{"type": "hit", "count": 20, "text": "Shatter the Thunder Palace lacrima (20 spell hits)"}],
+      "rewards": {"jewel": 1000, "cache": "epic"}
+    },
+    {
+      "id": "lightning_heir", "title": "Lightning Heir", "giver": "town_festival_steward", "turn_in": "guild_master",
+      "requires": ["thunder_palace"],
+      "summary": "Face the Lightning Heir inside Kardia Cathedral to end the battle for Fairy Tail.",
+      "start": "Only you can stop him before he turns the city to ash. Go!",
+      "done": "The storm inside the cathedral broke. He finally heard what this guild stands for.",
+      "x": 6, "y": 1, "size": 3,
+      "tasks": [{"type": "reach", "target": "kardia_cathedral", "text": "Enter Kardia Cathedral"},
+                {"type": "defeat", "target": "minecraft:breeze", "count": 1, "name": "Lightning Heir", "role": "boss",
+                 "scale": 1.35, "tint": "FFE95C", "fx": "lightning", "at": "kardia_cathedral", "text": "Defeat the Lightning Heir"}],
+      "rewards": {"jewel": 1400, "cache": "legendary", "scrolls": ["pool"]}
+    },
+    {
+      "id": "fantasia_lights", "title": "Parade of Lights", "giver": "guild_master", "turn_in": "town_festival_steward",
+      "requires": ["lightning_heir"],
+      "summary": "After the storm clears, join Magnolia for the Fantasia parade.",
+      "start": "Go tell the steward to light the floats. We earned a parade tonight.",
+      "done": "Lights up! Magnolia will remember this Fantasia for a hundred years.",
+      "x": 7, "y": 0, "size": 1,
+      "tasks": [{"type": "talk", "target": "town_festival_steward", "text": "Open the Fantasia parade with the Magnolia Steward"}],
+      "rewards": {"jewel": 1100, "title": "Magnolia's Shield", "flags": ["arc_battle_of_fairy_tail_done"]}
+    }
+  ]
+}

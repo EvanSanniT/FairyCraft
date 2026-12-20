@@ -1,0 +1,37 @@
+{
+  "title": "Weekly Jobs & Bounties",
+  "kind": "weekly",
+  "order": 3,
+  "rating": 1,
+  "summary": "Bigger contracts that reset every Monday at 00:00 UTC, including this week's server-wide bounty.",
+  "quests": [
+    {
+      "id": "weekly_bounty_contract", "title": "Weekly Bounty Contract", "giver": "guild_bounty_warden", "turn_in": "guild_bounty_warden",
+      "rating": 1, "x": 0, "y": 0, "size": 3,
+      "summary": "Complete this week's server-wide hunt (/bounty) for bonus XP and Jewel.",
+      "start": "Check /bounty for this week's mark. Bring proof when the hunt is done.",
+      "done": "Confirmed on the bounty ledger. Clean work this week.",
+      "tasks": [{"type": "bounty"}],
+      "rewards": {"jewel": 300, "cache": "uncommon"}
+    },
+    {
+      "id": "weekly_dungeon_cull", "title": "Weekly Clear: Dark Remnants", "giver": "guild_bounty_warden", "turn_in": "guild_bounty_warden",
+      "rating": 15, "x": 1, "y": 0, "size": 2,
+      "summary": "Cull twenty-five monsters threatening trade routes before Monday.",
+      "start": "Clear twenty-five monsters off the trade roads this week.",
+      "done": "That keeps the roads clear through the weekend.",
+      "tasks": [{"type": "kill", "target": "any", "count": 25, "text": "Defeat 25 monsters"}],
+      "rewards": {"jewel": 350, "cache": "rare"}
+    },
+    {
+      "id": "weekly_outlaw_chief", "title": "Weekly Hunt: Rogue Captain", "giver": "guild_bounty_warden", "turn_in": "guild_bounty_warden",
+      "rating": 43, "x": 2, "y": 0, "size": 3,
+      "summary": "Track down and defeat a rogue dark-guild captain this week.",
+      "start": "A Rogue Captain is rallying stragglers beyond town. Put an end to it.",
+      "done": "Without a leader, their band will scatter. Strong work.",
+      "tasks": [{"type": "defeat", "target": "minecraft:vindicator", "count": 1, "name": "Rogue Captain", "role": "miniboss",
+                 "text": "Defeat the Rogue Captain"}],
+      "rewards": {"jewel": 500, "cache": "rare", "scrolls": ["pool"]}
+    }
+  ]
+}

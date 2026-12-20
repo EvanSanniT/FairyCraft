@@ -114,4 +114,79 @@ class QuestPaceTest {
         assertEquals(QuestRating.FLOOR, QuestRating.falloff(400, 100));
         assertTrue(QuestRating.falloff(135, 100) < 1 && QuestRating.falloff(135, 100) > QuestRating.FLOOR);
     }
+
+    @Test
+    void step44ChaptersBlueprintsAndCatchUp() {
+        assertNotNull(CATALOG.chapter("daybreak"));
+        assertNotNull(CATALOG.chapter("eisenwald"));
+        assertNotNull(CATALOG.chapter("job_board"));
+        assertNotNull(CATALOG.chapter("dailies"));
+        assertNotNull(CATALOG.chapter("weeklies"));
+        var chase = CATALOG.quest("eisenwald/the_magic_mobile_chase");
+        assertNotNull(chase);
+        assertTrue(chase.reward().blueprints().contains("magic_mobile"),
+                "Eisenwald chase must grant the magic_mobile blueprint");
+        var board = CATALOG.chapter("job_board");
+        assertEquals(QuestCatalog.Kind.SIDE, board.kind());
+        assertTrue(board.repeats(), "job_board side chapter must refresh daily");
+        var ratings = CATALOG.quests(board).stream().map(QuestCatalog.Quest::rating).distinct().toList();
+        for (int band : new int[]{1, 15, 30, 43, 58, 67, 75, 88})
+            assertTrue(ratings.contains(band), "job_board missing rating band " + band);
+        assertTrue(CATALOG.quest("hakobe/alpha_of_the_ridge").tasks().stream()
+                .anyMatch(t -> t.role() == QuestCatalog.Role.MINIBOSS), "hakobe has a mini-boss");
+        assertEquals(1.0, QuestRating.catchUp(15, 15), 1e-9);
+        assertEquals(1.0, QuestRating.catchUp(20, 15), 1e-9);
+        assertTrue(QuestRating.catchUp(1, 15) > 1.5 && QuestRating.catchUp(1, 15) <= 2.0);
+        assertEquals(2.0, QuestRating.catchUp(1, 100), 1e-9);
+        for (String id : new String[]{"hakobe", "daybreak", "eisenwald", "galuna_island", "phantom_lord",
+                "loke", "tower_of_heaven", "battle_of_fairy_tail"})
+            assertNotNull(CATALOG.chapter(id), "missing story arc " + id);
+        assertEquals("Phantom Lord Master", CATALOG.quest("phantom_lord/phantom_lord_master").title());
+        assertEquals("The Lion Spirit's Trial", CATALOG.quest("loke/spirits_trial").title());
+        assertEquals("Key Bearer", CATALOG.npcs().get("celestial_mage_ally").title());
+        assertEquals("Magnolia Steward", CATALOG.npcs().get("town_festival_steward").title());
+        assertEquals("Song of the Keep", CATALOG.quest("tower_of_heaven/song_of_the_keep").title());
+        assertEquals("Souls in the Square", CATALOG.quest("battle_of_fairy_tail/souls_in_the_square").title());
+    }
+
+    @Test
+    void everyReachPlaceIsDocumented() throws java.io.IOException {
+        var docPath = java.nio.file.Path.of("../docs/magic/quest-format.md");
+        if (!java.nio.file.Files.exists(docPath)) docPath = java.nio.file.Path.of("docs/magic/quest-format.md");
+        String doc = java.nio.file.Files.readString(docPath);
+        int idx = doc.indexOf("## Places staff must set");
+        assertTrue(idx >= 0, "quest-format.md must contain '## Places staff must set'");
+        int next = doc.indexOf("\n## ", idx + 1);
+        String section = next >= 0 ? doc.substring(idx, next) : doc.substring(idx);
+        for (var q : CATALOG.quests().values()) {
+            for (var t : q.tasks()) {
+                if (t.type() == QuestCatalog.TaskType.REACH) {
+                    assertTrue(section.contains("`" + t.target() + "`"),
+                            q.id() + " reach place '" + t.target() + "' missing from quest-format.md Places staff must set");
+                }
+            }
+        }
+    }
+
+    @Test
+    void arcBossesUseDistinctVanillaBasesWithScaleAndTint() {
+        var bossBases = new java.util.HashSet<String>();
+        for (var c : CATALOG.story()) {
+            var bossTask = CATALOG.quests(c).stream()
+                    .flatMap(q -> q.tasks().stream())
+                    .filter(t -> t.role() == QuestCatalog.Role.BOSS)
+                    .findFirst().orElseThrow(() -> new AssertionError(c.id() + " has no boss task"));
+            assertTrue(bossBases.add(bossTask.target()),
+                    c.id() + " reuses boss mob base " + bossTask.target());
+            if ("hakobe".equals(c.id())) {
+                assertEquals("minecraft:ravager", bossTask.target(), "Hakobe Ape King keeps ravager");
+            } else {
+                assertTrue(bossTask.scale() > 1.0, c.id() + " boss should be scaled up: " + bossTask.scale());
+                assertTrue(bossTask.tint() >= 0, c.id() + " boss should define a tint colour");
+            }
+            if ("battle_of_fairy_tail".equals(c.id()))
+                assertEquals("lightning", bossTask.fx(), "Lightning Heir should have visual-only lightning fx");
+        }
+        assertEquals(8, bossBases.size(), "All 8 story arcs must have distinct boss bases");
+    }
 }

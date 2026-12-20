@@ -248,6 +248,16 @@ public final class ModRegistry {
     }
 
     /** Step 4.7 (Evan, Dec 19): found / quest armour comes in sealed caches, one per rarity. */
+    /** Evan (Dec 20): FairyCraft armour pieces, one item per slot; the set is stored on the stack. */
+    public static final java.util.Map<com.arcaneguilds.magic.kit.ArmourCatalog.Slot, Supplier<Item>> FAIRY_ARMOUR =
+            new java.util.EnumMap<>(com.arcaneguilds.magic.kit.ArmourCatalog.Slot.class);
+
+    static {
+        for (var slot : com.arcaneguilds.magic.kit.ArmourCatalog.Slot.values())
+            FAIRY_ARMOUR.put(slot, ITEMS.register("fairy_armour_" + slot.id(), () ->
+                    new com.arcaneguilds.magic.gear.FairyArmourItem(slot, new Item.Properties().stacksTo(1))));
+    }
+
     public static final java.util.Map<com.arcaneguilds.magic.kit.ArsenalEntry.Rarity, Supplier<Item>> ARMOUR_CACHES =
             new java.util.EnumMap<>(com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.class);
 

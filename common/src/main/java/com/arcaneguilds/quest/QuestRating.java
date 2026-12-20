@@ -101,6 +101,16 @@ public final class QuestRating {
         return 1 - (1 - FLOOR) * (over - FALL_START) / (double) (FALL_END - FALL_START);
     }
 
+    /**
+     * Catch-up XP multiplier for non-story jobs while the player is below their next story chapter's rating
+     * (plan section 2b: up to 2x XP until reaching it).
+     */
+    public static double catchUp(int player, int targetRating) {
+        int behind = targetRating - player;
+        if (behind <= 0) return 1;
+        return Math.min(2.0, 1.0 + behind / 15.0);
+    }
+
     /** True when the giver should warn before starting: the player is more than 10% under the quest's rating. */
     public static boolean underRated(int player, int quest) {
         return player < quest * (1 - START_MARGIN);
