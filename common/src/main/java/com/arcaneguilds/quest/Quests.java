@@ -545,6 +545,8 @@ public final class Quests {
         tickTintedFoes(server);
         if (server.getTickCount() % 20 != 0) return;
         pruneTintTeams(server);
+        if (server.getTickCount() % 400 == 0 && QuestCatalog.refreshDay(today()))     // step 4.11: new contracts
+            for (var p : server.getPlayerList().getPlayers()) changed(p);
         if (server.getTickCount() % 80 == 0) tickBossFx(server);
         for (var p : server.getPlayerList().getPlayers()) {
             if (!hasActive(p)) continue;

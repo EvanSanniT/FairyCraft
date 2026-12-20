@@ -164,6 +164,7 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
             var npcs = new TreeMap<String, JsonObject>();
             MagicKits.readClasspath("data/arcaneguilds/quests", errors, chapters::put);
             MagicKits.readClasspath("data/arcaneguilds/quest_npcs", errors, npcs::put);
+            chapters.put(QuestGen.CHAPTER, QuestGen.chapter(java.time.LocalDate.now(java.time.ZoneOffset.UTC).toEpochDay()));
             b = bundled = build(chapters, npcs, errors);
         }
         return b;
@@ -175,11 +176,28 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
         var npcs = new TreeMap<String, JsonObject>();
         MagicKits.read(manager, "quests", errors, chapters::put);
         MagicKits.read(manager, "quest_npcs", errors, npcs::put);
+        lastChapters = new TreeMap<>(chapters);
+        lastNpcs = new TreeMap<>(npcs);
+        builtDay = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toEpochDay();
+        chapters.put(QuestGen.CHAPTER, QuestGen.chapter(builtDay));
         active = build(chapters, npcs, errors);
         var log = LogUtils.getLogger();
         log.info("FairyCraft quests: {} chapters, {} quests, {} people", active.chapters().size(),
                 active.quests().size(), active.npcs().size());
         active.errors().forEach(e -> log.warn("FairyCraft quests: {}", e));
+    }
+
+    private static volatile Map<String, JsonObject> lastChapters, lastNpcs;
+    private static volatile long builtDay;
+
+    /** Step 4.11: a new UTC day posts new contracts ({@link QuestGen}); the rest of the catalog stays as loaded. */
+    public static boolean refreshDay(long day) {
+        if (lastChapters == null || day == builtDay) return false;
+        var chapters = new TreeMap<>(lastChapters);
+        chapters.put(QuestGen.CHAPTER, QuestGen.chapter(day));
+        builtDay = day;
+        active = build(chapters, new TreeMap<>(lastNpcs), new ArrayList<>());
+        return true;
     }
 
     static QuestCatalog build(Map<String, JsonObject> chapterJson, Map<String, JsonObject> npcJson, List<String> errors) {
