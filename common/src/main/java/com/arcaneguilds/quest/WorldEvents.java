@@ -162,8 +162,15 @@ public final class WorldEvents {
         }
         if (near.level() != level) return false;
         var rng = level.getRandom();
-        double angle = rng.nextDouble() * Math.PI * 2, dist = 40 + rng.nextInt(40);
-        BlockPos spot = BlockPos.containing(near.getX() + Math.cos(angle) * dist, near.getY(), near.getZ() + Math.sin(angle) * dist);
+        BlockPos spot = null;
+        // 40-80 blocks out, somewhere the world is running (foes added to a chunk nobody has loaded never show up);
+        // failing that, closer in.
+        for (int tries = 0; tries < 12 && spot == null; tries++) {
+            double angle = rng.nextDouble() * Math.PI * 2, dist = tries < 8 ? 40 + rng.nextInt(40) : 12 + rng.nextInt(16);
+            BlockPos at = BlockPos.containing(near.getX() + Math.cos(angle) * dist, near.getY(), near.getZ() + Math.sin(angle) * dist);
+            if (level.isPositionEntityTicking(at)) spot = at;
+        }
+        if (spot == null) spot = near.blockPosition();
         spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot);
         current = new Event(kind, level, spot, ratingAround(level, spot, near), near.getUUID(), server.getTickCount());
         server.getPlayerList().broadcastSystemMessage(Component.literal("[World Event] ").withStyle(ChatFormatting.GOLD)
