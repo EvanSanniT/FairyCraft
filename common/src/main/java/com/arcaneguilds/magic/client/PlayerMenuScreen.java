@@ -719,7 +719,7 @@ public final class PlayerMenuScreen extends Screen {
                     g.fill(dx + 1, cy + 1, dx + dw - 1, cy + dh - 1,
                             !unlocked ? 0xffd9c49c : selected ? 0xfffbe7bd : hover ? 0xffffebbc : ROW);
                     String rankTag = rankC ? "Rank C" : "Lv 1";
-                    String keyHint = ClientEvents.glyph(i == 0 ? ClientEvents.DODGE : ClientEvents.TRAVEL);
+                    String keyHint = ClientEvents.glyph(i == 0 ? ClientEvents.DODGE : ClientEvents.DASH2);
                     String label = "[" + keyHint + "] "
                             + Component.translatableWithFallback(dm.translationKey(), dm.title()).getString();
                     int tagW = font.width(rankTag) + 6;

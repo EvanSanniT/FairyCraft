@@ -24,7 +24,7 @@ Same rules as before: one step branch `magic/step-4.N-<topic>`, `HANDOFF.md`, pu
 - **Raging Bolt did nothing** unless a mob stood inside a 0.65-block lane, and under a ceiling lower than half a block it drew nothing at all. It now aims a little wider, always strikes the aimed spot, and hits a mob standing next to the strike.
 - **Rainbow Fire: Stink Flame** used Sacred Song's rings floating 2 to 5 blocks up. It now bursts from the ground at the aimed spot: a ring of yellow flames and a low stinking haze.
 - **Gravity "Strength" Kata** used Titan's giant boot. It is now a gravity meteor that drops on the aimed spot (12 blocks) under a gravity seal, then the ground caves in. Damage 14 to 12 so it stays in its balance band.
-- **Keys (Evan, Dec 18):** C dashes, **B casts the Rank C movement spell, Shift+B uses the movement form** (and the Exceed: Shift+B calls and lands it, C taps while carried).
+- **Keys (Evan, Dec 18):** C dashes, **B casts the Rank C movement spell, H uses the movement form** (and the Exceed: H calls and lands it, C taps while carried; moved off Shift+B by Evan, Dec 20).
 - **Lost Magic is extremely rare and one and done (Evan):** a teacher that has taught never returns within 1,000 blocks of that spot (saved per world); teachers spawn 5 times less often and stay away 3 real days after teaching; lacrima in 0.1% of chests, tomes in 0.2%. Chests roll once and the item is used up.
 - **Auras after Prestige I:** working as built. Regular schools get one faint mote about every 2 seconds (Evan, Dec 13: tiny so nobody looks overpowered); Lost Magic gets more. The real aura comes with Second Origin in step 4.8 (Evan, Dec 18: the aura waits for Second Origin).
 
@@ -150,7 +150,7 @@ A **Wardrobe** tab in the K menu: the **guild mark** (pick where it sits on the 
 
 - **Edolas magic (Evan):** your own magic works in Edolas only during a story quest step and inside the Royal City. Mana does **not** refill in Edolas unless you eat **lacrima food** (new foods made from Lacrima Shards at the black market or a cooking station). *Decision D5:* what the X-Ball does after this.
 - **Exceed speed and flight scale with level and rank** *(Claude's numbers)*: flight speed 60% at rank D up to 100% at S, +5% per prestige; flight time grows the same way.
-- **Lost Magic movement forms:** dropped (Evan, Dec 18: Lost Magic does not need movement forms). Dragon Slayers call the Exceed with Shift+B.
+- **Lost Magic movement forms:** dropped (Evan, Dec 18: Lost Magic does not need movement forms). Dragon Slayers call the Exceed with H.
 - **Magic items for the 30 schools with none:** 6 each (element lacrima, Slayer relics, Lost Magic tools), plus potions and boss artifacts, 180 in all.
 - **Guild hooks:** job spell events, anti-farming, `/fc stats` and `/fc top`.
 - **Wizard Saints:** 10 seats from Prestige V, won by duels, after Tartaros.
@@ -168,7 +168,7 @@ Planned:
 - **What shows on the body (Evan, Dec 20):** only **Requip armour** (each Requip set gets its own original model, drawn while it is equipped) and **cosmetics**. The 27 FairyCraft armour sets in the hidden slots and vanilla armour (iron, diamond, netherite) are not drawn. Built in step 4.13 with the Wardrobe.
 - **Every Celestial key move uses its own spirit** (step 4.1, about 70 moves: today most borrow another school's look), and **from Prestige I a key can summon the real spirit to fight beside you for a set time** (step 4.8, joins the companion rule in section 10).
 - **Each Take Over soul gets its own partial transformation spells** (step 4.6): switching souls swaps the partial set (for example Beast Soul arm and roar, Satan Soul claw and wings, Animal Soul cat and bird).
-- **Every transformation goes on H** (step 4.2), not on spell slots: Take Over full and partial souls, Satan Soul, Dragon Force and Lost Magic power-ups. Movement forms stay on Shift+B. A school with more than one transformation picks which one H uses in the K menu.
+- **Every transformation goes on H** (step 4.2), not on spell slots: Take Over full and partial souls, Satan Soul, Dragon Force and Lost Magic power-ups. Movement forms are on H (Dec 20). A school with more than one transformation picks which one H uses in the K menu.
 - **Dual-element modes get their own spells** (Evan, Dec 18; step 4.2): main has 3 (Lightning Flame, Iron Shadow, White Shadow) as H power-ups that only change damage. While a mode is active it swaps in its own canon-named spells (about 4 each, names checked against canon in the step), using the same loadout swap as forms. **Fire Dragon King Mode moved to Phase 5** (Evan): it unlocks in storyline Part 2 (Alvarez), its canon debut.
 - **A Mana charge button** (step 4.2): hold a key (Claude's pick: J) to stand still and charge Mana at about 4 times the normal rate, with a school-coloured aura; you can't cast or move while charging, and a hit stops it.
 - **Move levels for every move** (step 4.5): moves already level 1 to 5, but only from hits on living targets, so forms, shields, heals and movement spells never level. Count a use on every cast for those.
