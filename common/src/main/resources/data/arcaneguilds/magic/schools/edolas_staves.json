@@ -29,7 +29,15 @@
     "arcaneguilds:item_edolas_staves_fivefold_convergence",
     "arcaneguilds:item_edolas_staves_lacrima_choir",
     "arcaneguilds:item_edolas_staves_linked_circles",
-    "arcaneguilds:item_edolas_staves_array_overload"
+    "arcaneguilds:item_edolas_staves_array_overload",
+    "arcaneguilds:pool_b_staff_counterspin",
+    "arcaneguilds:pool_b_lacrima_crescent",
+    "arcaneguilds:pool_b_mirage_needle",
+    "arcaneguilds:pool_b_two_layered_magic_circle_prism_screen",
+    "arcaneguilds:pool_b_four_layered_magic_circle_split_wave",
+    "arcaneguilds:pool_b_six_layered_magic_circle_crown_array",
+    "arcaneguilds:pool_b_staffstorm",
+    "arcaneguilds:pool_b_eight_layered_magic_circle_lantern_vault"
   ],
   "grows": {
     "arcaneguilds:skyscraper": "arcaneguilds:ground_shattering_wave",

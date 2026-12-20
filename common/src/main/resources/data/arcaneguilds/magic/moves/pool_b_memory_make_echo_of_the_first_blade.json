@@ -1,0 +1,39 @@
+{
+  "title": "Memory-Make: Echo of the First Blade",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 7,
+  "cooldown_ticks": 22,
+  "damage": 17,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.72,
+    "armored_contact": true,
+    "armor_piercing": true,
+    "duration_ticks": 12,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "band_88_storm_lacrima"
+  },
+  "fx": {
+    "seal": "script_magic",
+    "tint": "#B465E8",
+    "ring_tint": "#EDD7FF",
+    "preset": "arcaneguilds:pool_b_memory_make_echo_of_the_first_blade"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:memory_make",
+  "element": "arcane",
+  "source": {
+    "canon": false
+  }
+}

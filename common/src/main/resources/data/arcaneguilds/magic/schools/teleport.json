@@ -29,7 +29,15 @@
     "arcaneguilds:item_teleport_waystone_recall",
     "arcaneguilds:item_teleport_waystone_relay",
     "arcaneguilds:item_teleport_waystone_intercept",
-    "arcaneguilds:item_teleport_waystone_flank"
+    "arcaneguilds:item_teleport_waystone_flank",
+    "arcaneguilds:pool_b_direct_line_pinpoint",
+    "arcaneguilds:pool_b_direct_line_jump_cut",
+    "arcaneguilds:pool_b_direct_line_backtrack",
+    "arcaneguilds:pool_b_direct_line_far_side",
+    "arcaneguilds:pool_b_direct_line_relay",
+    "arcaneguilds:pool_b_direct_line_intercept",
+    "arcaneguilds:pool_b_direct_line_false_exit",
+    "arcaneguilds:pool_b_direct_line_blink"
   ],
   "grows": {
     "arcaneguilds:direct_line_drop": "arcaneguilds:direct_line",

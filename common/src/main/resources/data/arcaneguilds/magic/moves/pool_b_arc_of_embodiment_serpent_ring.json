@@ -1,0 +1,38 @@
+{
+  "title": "Arc of Embodiment: Serpent Ring",
+  "school": "arcaneguilds:arc_of_embodiment",
+  "slot": 4,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 25,
+  "damage": 9,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 4,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 3.5,
+    "duration_ticks": 16,
+    "effects": "slowness:60:0,poison:40:0",
+    "step412": true,
+    "ladder_rank": "S",
+    "scroll_quest": "weekly_outlaw_chief"
+  },
+  "fx": {
+    "seal": "script_magic",
+    "tint": "#F2C14E",
+    "ring_tint": "#FFF1B8",
+    "preset": "arcaneguilds:pool_b_arc_of_embodiment_serpent_ring"
+  },
+  "element": "arcane",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

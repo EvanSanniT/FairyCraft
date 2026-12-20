@@ -1,0 +1,38 @@
+{
+  "title": "Star Formation",
+  "school": "arcaneguilds:seith_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 11,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 3,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 1.8,
+    "knockback": 1.0,
+    "vertical_push": 0.25,
+    "duration_ticks": 12,
+    "step412": true,
+    "ladder_rank": "S",
+    "scroll_chest": "deep_chest"
+  },
+  "fx": {
+    "seal": "seith_magic",
+    "preset": "arcaneguilds:pool_b_star_formation"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:seith_dolls"
+}

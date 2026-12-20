@@ -1,0 +1,37 @@
+{
+  "title": "Falling Slabs",
+  "school": "arcaneguilds:earth",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 10,
+  "cooldown_ticks": 24,
+  "damage": 12,
+  "range": 18,
+  "radius": 0,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "count": 5,
+    "spread_rad": 0.22,
+    "speed": 2.0,
+    "width": 0.35,
+    "duration_ticks": 12,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "the_ice_demon"
+  },
+  "fx": {
+    "seal": "earth",
+    "preset": "arcaneguilds:pool_b_falling_slabs"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

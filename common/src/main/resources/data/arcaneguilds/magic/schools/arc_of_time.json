@@ -29,7 +29,15 @@
     "arcaneguilds:item_arc_of_time_lost_hour",
     "arcaneguilds:item_arc_of_time_counterclockwise",
     "arcaneguilds:item_arc_of_time_repeating_moment",
-    "arcaneguilds:item_arc_of_time_closing_epoch"
+    "arcaneguilds:item_arc_of_time_closing_epoch",
+    "arcaneguilds:pool_b_arc_of_time_deferred_strike",
+    "arcaneguilds:pool_b_arc_of_time_borrowed_second",
+    "arcaneguilds:pool_b_arc_of_time_sandglass_snare",
+    "arcaneguilds:pool_b_arc_of_time_stolen_tempo",
+    "arcaneguilds:pool_b_arc_of_time_unspent_hour",
+    "arcaneguilds:pool_b_arc_of_time_aftershock_loop",
+    "arcaneguilds:pool_b_arc_of_time_stalled_horizon",
+    "arcaneguilds:pool_b_arc_of_time_clockfall"
   ],
   "stat_weights": {
     "strength": 0.05,

@@ -1,0 +1,38 @@
+{
+  "title": "High Speed: Figure Eight",
+  "school": "arcaneguilds:high_speed",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 4,
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "count": 5,
+    "spread_rad": 0.105,
+    "width": 0.23,
+    "duration_ticks": 11,
+    "max_hits_per_target": 3,
+    "reset_immunity": true,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_chest": "temple_chest"
+  },
+  "fx": {
+    "seal": "high_speed",
+    "preset": "arcaneguilds:pool_b_high_speed_figure_eight"
+  },
+  "element": "speed",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  }
+}

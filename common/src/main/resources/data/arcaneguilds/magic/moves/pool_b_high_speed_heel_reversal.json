@@ -1,0 +1,37 @@
+{
+  "title": "High Speed: Heel Reversal",
+  "school": "arcaneguilds:high_speed",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.2,
+    "launch_y": 0.2,
+    "duration_ticks": 12,
+    "self_effects": "slow_falling:60:0",
+    "step412": true,
+    "ladder_rank": "S",
+    "scroll_quest": "phantom_lord_master"
+  },
+  "fx": {
+    "seal": "high_speed",
+    "preset": "arcaneguilds:pool_b_high_speed_heel_reversal"
+  },
+  "element": "speed",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  }
+}

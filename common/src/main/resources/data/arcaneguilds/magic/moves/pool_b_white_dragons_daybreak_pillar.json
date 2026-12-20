@@ -1,0 +1,39 @@
+{
+  "title": "White Dragon's Daybreak Pillar",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 6,
+  "cooldown_ticks": 24,
+  "damage": 15,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.8,
+    "knockback": 0.4,
+    "armored_contact": true,
+    "duration_ticks": 12,
+    "step412": true,
+    "ladder_prestige": 2,
+    "scroll_quest": "band_88_storm_lacrima"
+  },
+  "fx": {
+    "seal": "heavenly_body",
+    "tint": "#FFF4C8",
+    "ring_tint": "#E6EFFF",
+    "preset": "arcaneguilds:pool_b_white_dragons_daybreak_pillar"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:white_dragon_slayer",
+  "element": "light",
+  "source": {
+    "canon": false
+  }
+}

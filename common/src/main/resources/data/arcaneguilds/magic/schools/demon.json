@@ -80,7 +80,15 @@
     "arcaneguilds:hell_lance",
     "arcaneguilds:dark_pulse",
     "arcaneguilds:demonic_chains",
-    "arcaneguilds:eclipse_dive"
+    "arcaneguilds:eclipse_dive",
+    "arcaneguilds:pool_b_evil_orb",
+    "arcaneguilds:pool_b_evil_shower",
+    "arcaneguilds:pool_b_explosion_punch",
+    "arcaneguilds:pool_b_fiend_step",
+    "arcaneguilds:pool_b_nightwing_shear",
+    "arcaneguilds:pool_b_hellbrand_tether",
+    "arcaneguilds:pool_b_abyssal_counter",
+    "arcaneguilds:pool_b_black_crucible"
   ],
   "full_forms": [
     "arcaneguilds:satan_soul_full"

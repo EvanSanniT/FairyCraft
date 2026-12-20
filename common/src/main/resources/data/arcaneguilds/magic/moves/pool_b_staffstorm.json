@@ -1,0 +1,38 @@
+{
+  "title": "Staffstorm",
+  "school": "arcaneguilds:edolas_staves",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 0,
+  "range": 16,
+  "radius": 3.0,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "aimed_ground": true,
+    "area_radius": 3.0,
+    "fx_height": 7.0,
+    "duration_ticks": 20,
+    "effects": "blindness:60:0,nausea:100:0",
+    "step412": true,
+    "ladder_rank": "S",
+    "scroll_quest": "spirits_trial"
+  },
+  "fx": {
+    "seal": "edolas_staves",
+    "preset": "arcaneguilds:pool_b_staffstorm"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:edolas_staff_bundle"
+}

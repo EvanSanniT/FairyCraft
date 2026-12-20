@@ -29,7 +29,15 @@
     "arcaneguilds:item_sky_god_slayer_onyx_skyburst",
     "arcaneguilds:item_sky_god_slayer_black_wind_renewal",
     "arcaneguilds:item_sky_god_slayer_midnight_updraft",
-    "arcaneguilds:item_sky_god_slayer_tempest_offering"
+    "arcaneguilds:item_sky_god_slayer_tempest_offering",
+    "arcaneguilds:pool_b_sky_gods_black_draft",
+    "arcaneguilds:pool_b_sky_gods_downburst_palm",
+    "arcaneguilds:pool_b_sky_gods_sealed_vent",
+    "arcaneguilds:pool_b_sky_gods_sable_updraft",
+    "arcaneguilds:pool_b_sky_gods_ashen_wing",
+    "arcaneguilds:pool_b_sky_gods_black_rainsquall",
+    "arcaneguilds:pool_b_sky_gods_night_current",
+    "arcaneguilds:pool_b_sky_gods_hollow_typhoon"
   ],
   "stat_weights": {
     "strength": 0.05,

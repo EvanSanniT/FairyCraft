@@ -1,0 +1,36 @@
+{
+  "title": "Driftwater Lance",
+  "school": "arcaneguilds:water",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 11,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.45,
+    "slow_ticks": 60,
+    "slow_amp": 1,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "the_dukes_guard"
+  },
+  "fx": {
+    "seal": "water",
+    "preset": "arcaneguilds:pool_b_driftwater_lance"
+  },
+  "element": "water",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

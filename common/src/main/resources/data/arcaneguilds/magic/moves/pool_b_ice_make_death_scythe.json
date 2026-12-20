@@ -1,0 +1,36 @@
+{
+  "title": "Ice-Make: Death Scythe",
+  "school": "arcaneguilds:ice_make",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 10,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 1.0,
+    "pin_ticks": 40,
+    "duration_ticks": 12,
+    "step412": true,
+    "ladder_rank": "S",
+    "scroll_quest": "lightning_heir"
+  },
+  "fx": {
+    "seal": "ice_make",
+    "preset": "arcaneguilds:pool_b_ice_make_death_scythe"
+  },
+  "element": "ice",
+  "damage_type": "magic",
+  "source": {
+    "canon": true
+  }
+}

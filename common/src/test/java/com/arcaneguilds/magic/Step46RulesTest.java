@@ -1,8 +1,11 @@
 package com.arcaneguilds.magic;
 
+import com.arcaneguilds.magic.kit.SchoolDef;
 import com.arcaneguilds.magic.progress.MageRank;
 import com.arcaneguilds.magic.progress.XpCurve;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -17,19 +20,19 @@ class Step46RulesTest {
         var c = MagicKits.active();
         assertEquals(38, c.schools().size());
         for (var s : c.schools().values()) {
-            var list = PoolLadder.laddered(s);
+            var list = waveAPool(s);
             assertTrue(list.size() >= 9, s.id() + " ladders " + list.size() + " pool moves");
             for (String id : list) assertNotNull(c.move(id), id + " exists");
         }
-        assertEquals(List12.FIRE, PoolLadder.laddered(c.schools().get(School.FIRE.id)).size(), "Fire keeps its third pool move");
-        assertEquals(List12.DEMON, PoolLadder.laddered(c.schools().get(School.DEMON.id)).size(), "Demon has one older pool move");
+        assertEquals(List12.FIRE, waveAPool(c.schools().get(School.FIRE.id)).size(), "Fire keeps its third pool move");
+        assertEquals(List12.DEMON, waveAPool(c.schools().get(School.DEMON.id)).size(), "Demon has one older pool move");
     }
 
     @Test
     void icedShellIsPinnedToPrestigeFive() {
         var c = MagicKits.active();
         var ice = c.schools().get(School.ICE_MAKE.id);
-        var list = PoolLadder.laddered(ice);
+        var list = waveAPool(ice);
         assertEquals(ICED_SHELL, list.get(list.size() - 1), "Iced Shell comes last");
         assertEquals(5, PoolLadder.pinnedPrestige(ICED_SHELL));
         var step = PoolLadder.stepFor(ice, ICED_SHELL);
@@ -45,6 +48,11 @@ class Step46RulesTest {
         assertTrue(shell.cooldownTicks() >= 1200, "a once-a-fight move");
         assertNotNull(LoadoutRules.scrollProblem(c, mage(100, 4), shell), "Prestige IV can't read it");
         assertEquals(null, LoadoutRules.scrollProblem(c, mage(1, 5), shell), "Prestige V can");
+    }
+
+    private static List<String> waveAPool(SchoolDef school) {
+        return PoolLadder.laddered(school).stream()
+                .filter(id -> !MagicKits.def(id).behavior().flag("step412", false)).toList();
     }
 
     private static MagicData mage(int level, int prestige) {

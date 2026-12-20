@@ -1,0 +1,38 @@
+{
+  "title": "Iron Dragon's Rivet Volley",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "cone",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 6,
+  "cooldown_ticks": 26,
+  "damage": 10,
+  "range": 12,
+  "radius": 3,
+  "max_targets": 4,
+  "behavior": {
+    "type": "arcaneguilds:cone",
+    "half_angle_deg": 24,
+    "duration_ticks": 16,
+    "knockback": 0.25,
+    "vertical_push": 0.1,
+    "clash_roar": true,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_chest": "common_chest"
+  },
+  "fx": {
+    "seal": "earth",
+    "tint": "#A9B1C4",
+    "preset": "arcaneguilds:pool_b_iron_dragons_rivet_volley"
+  },
+  "damage_type": "physical",
+  "school": "arcaneguilds:iron_dragon_slayer",
+  "element": "iron",
+  "source": {
+    "canon": false
+  }
+}

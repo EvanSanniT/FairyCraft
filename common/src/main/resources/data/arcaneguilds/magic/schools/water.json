@@ -29,7 +29,15 @@
     "arcaneguilds:item_water_dolls_downpour",
     "arcaneguilds:item_water_rainwoven_wings",
     "arcaneguilds:item_water_undercurrent_lash",
-    "arcaneguilds:item_water_shelter_from_the_rain"
+    "arcaneguilds:item_water_shelter_from_the_rain",
+    "arcaneguilds:pool_b_brackish_coil",
+    "arcaneguilds:pool_b_driftwater_lance",
+    "arcaneguilds:pool_b_foam_screen",
+    "arcaneguilds:pool_b_tidewall_break",
+    "arcaneguilds:pool_b_riptide_spiral",
+    "arcaneguilds:pool_b_undertow_lash",
+    "arcaneguilds:pool_b_water_mantle",
+    "arcaneguilds:pool_b_floodgate_spiral"
   ],
   "grows": {
     "arcaneguilds:water_cane": "arcaneguilds:water_lock",

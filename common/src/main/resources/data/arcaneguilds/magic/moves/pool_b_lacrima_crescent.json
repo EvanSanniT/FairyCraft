@@ -1,0 +1,36 @@
+{
+  "title": "Lacrima Crescent",
+  "school": "arcaneguilds:edolas_staves",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 22,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.7,
+    "pierce": true,
+    "slow_ticks": 30,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "weekly_outlaw_chief"
+  },
+  "fx": {
+    "seal": "edolas_staves",
+    "preset": "arcaneguilds:pool_b_lacrima_crescent"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:edolas_staff_bundle"
+}

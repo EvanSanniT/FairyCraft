@@ -4,7 +4,10 @@ import com.arcaneguilds.magic.kit.SchoolDef;
 import com.arcaneguilds.magic.progress.MageRank;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Step 4.5 pool ladder (Phase 4 plan section 5): when a school's pool moves can be learned. Moves come from Spell
@@ -16,7 +19,8 @@ import java.util.List;
  * (the Legendary moves): 29, plus the school's two movement spells outside the slots.
  *
  * <p>Step 4.6: a move may pin itself to a prestige rung with {@code "ladder_prestige": 1..5} in its behavior (Iced
- * Shell sits on Prestige V wherever it is listed). Pinned moves don't take a counted rung; they come last.
+ * Shell sits on Prestige V wherever it is listed). Step 4.12 can likewise reserve a D–S slot with
+ * {@code "ladder_rank"}. Unpinned moves fill the remaining slots in pool order.
  */
 public final class PoolLadder {
     private PoolLadder() {}
@@ -62,7 +66,9 @@ public final class PoolLadder {
         }
         var pinned = new ArrayList<String>();
         for (String id : def.poolMoves()) {
-            if (taught.contains(id)) continue;
+            var move = MagicKits.def(id);
+            if (move == null || taught.contains(id) || move.behavior().flag("item", false)
+                    || move.behavior().flag("form_only", false)) continue;
             if (pinnedPrestige(id) > 0) pinned.add(id);
             else out.add(id);
         }
@@ -77,20 +83,42 @@ public final class PoolLadder {
         return m == null ? 0 : Math.clamp(m.behavior().integer("ladder_prestige", 0), 0, 5);
     }
 
-    /** The rung for the move at {@code index} of {@link #laddered}: pinned moves keep their own prestige rung. */
-    private static Step stepAt(List<String> list, int index) {
-        int pin = pinnedPrestige(list.get(index));
-        if (pin > 0) return new Step(MageRank.S, pin);
-        int counted = 0;
-        for (int i = 0; i < index; i++) if (pinnedPrestige(list.get(i)) == 0) counted++;
-        return step(counted);
+    private static Step pinnedStep(String id) {
+        int prestige = pinnedPrestige(id);
+        if (prestige > 0) return new Step(MageRank.S, prestige);
+        String letter = MagicKits.def(id).behavior().text("ladder_rank", "");
+        for (MageRank rank : RANKS) {
+            if (rank.letter.equals(letter)) return new Step(rank, 0);
+        }
+        return null;
+    }
+
+    private static Map<String, Step> assignments(SchoolDef def) {
+        var list = laddered(def);
+        var reserved = new HashMap<Step, Integer>();
+        var assigned = new LinkedHashMap<String, Step>();
+        for (String id : list) {
+            Step pin = pinnedStep(id);
+            if (pin != null) reserved.merge(pin, 1, Integer::sum);
+            assigned.put(id, pin);
+        }
+        // Prestige V repeats from slot 26 onward. Two slots are reserved for it on the planned ladder.
+        int index = 0;
+        for (var entry : assigned.entrySet()) {
+            if (entry.getValue() != null) continue;
+            Step next = step(index++);
+            while (index <= 27 && reserved.getOrDefault(next, 0) > 0) {
+                reserved.compute(next, (key, count) -> count - 1);
+                next = step(index++);
+            }
+            entry.setValue(next);
+        }
+        return assigned;
     }
 
     /** The rung for {@code moveId} in {@code def}, or null when the ladder doesn't gate it. */
     public static Step stepFor(SchoolDef def, String moveId) {
-        var list = laddered(def);
-        int i = list.indexOf(moveId);
-        return i < 0 ? null : stepAt(list, i);
+        return assignments(def).get(moveId);
     }
 
     /** Why a mage can't learn {@code moveId} yet, or null when the ladder allows it. */
@@ -104,9 +132,9 @@ public final class PoolLadder {
     public static List<String> learnableNow(SchoolDef def, MagicData d) {
         var out = new ArrayList<String>();
         if (def == null || d == null) return out;
-        var list = laddered(def);
-        for (int i = 0; i < list.size(); i++)
-            if (stepAt(list, i).reached(d.level(), d.prestige()) && !d.loadout().learned().contains(list.get(i))) out.add(list.get(i));
+        for (var entry : assignments(def).entrySet())
+            if (entry.getValue().reached(d.level(), d.prestige()) && !d.loadout().learned().contains(entry.getKey()))
+                out.add(entry.getKey());
         return out;
     }
 }

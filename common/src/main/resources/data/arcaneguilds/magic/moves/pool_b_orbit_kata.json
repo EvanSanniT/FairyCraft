@@ -1,0 +1,38 @@
+{
+  "title": "\"Orbit\" Kata",
+  "school": "arcaneguilds:gravity_sword",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 4
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 14,
+  "range": 10,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.9,
+    "knockback": 0.6,
+    "vertical_push": 0.2,
+    "duration_ticks": 12,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_chest": "temple_chest"
+  },
+  "fx": {
+    "seal": "gravity_sword",
+    "preset": "arcaneguilds:pool_b_orbit_kata"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:archenemy_sword"
+}

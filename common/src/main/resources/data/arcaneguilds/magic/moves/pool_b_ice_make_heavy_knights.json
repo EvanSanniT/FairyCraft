@@ -1,0 +1,36 @@
+{
+  "title": "Ice-Make: Heavy Knights",
+  "school": "arcaneguilds:ice_make",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 10,
+  "range": 18,
+  "radius": 1.6,
+  "max_targets": 4,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 1.6,
+    "pierce": true,
+    "slow_ticks": 20,
+    "slow_amp": 0,
+    "step412": true,
+    "ladder_rank": "S",
+    "scroll_chest": "temple_chest"
+  },
+  "fx": {
+    "seal": "ice_make",
+    "preset": "arcaneguilds:pool_b_ice_make_heavy_knights"
+  },
+  "element": "ice",
+  "damage_type": "magic",
+  "source": {
+    "canon": true
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "title": "Arc of Time: Deferred Strike",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 22,
+  "damage": 16,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "lane_cut",
+    "width": 0.8,
+    "duration_ticks": 12,
+    "step412": true,
+    "ladder_rank": "B",
+    "scroll_chest": "common_chest"
+  },
+  "fx": {
+    "seal": "script_magic",
+    "tint": "#E8B253",
+    "ring_tint": "#FFF2AD",
+    "preset": "arcaneguilds:pool_b_arc_of_time_deferred_strike"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:arc_of_time",
+  "element": "time",
+  "source": {
+    "canon": false
+  }
+}

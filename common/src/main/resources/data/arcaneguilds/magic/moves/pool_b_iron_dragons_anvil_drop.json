@@ -1,0 +1,37 @@
+{
+  "title": "Iron Dragon's Anvil Drop",
+  "school": "arcaneguilds:iron_dragon_slayer",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 5,
+  "cooldown_ticks": 26,
+  "damage": 14,
+  "range": 4,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.65,
+    "duration_ticks": 12,
+    "knockback": 0.3,
+    "step412": true,
+    "ladder_prestige": 5,
+    "scroll_chest": "deep_chest"
+  },
+  "fx": {
+    "seal": "earth",
+    "tint": "#A9B1C4",
+    "preset": "arcaneguilds:pool_b_iron_dragons_anvil_drop"
+  },
+  "element": "iron",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  }
+}

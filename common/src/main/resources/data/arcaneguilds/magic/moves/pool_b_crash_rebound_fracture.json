@@ -1,0 +1,36 @@
+{
+  "title": "Crash: Rebound Fracture",
+  "school": "arcaneguilds:crash",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 28,
+  "damage": 14,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 1.35,
+    "width": 0.65,
+    "step412": true,
+    "ladder_rank": "S",
+    "scroll_quest": "the_lullaby_awakens"
+  },
+  "fx": {
+    "seal": "script_magic",
+    "tint": "#B465E8",
+    "ring_tint": "#EDD7FF",
+    "preset": "arcaneguilds:pool_b_crash_rebound_fracture"
+  },
+  "element": "arcane",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

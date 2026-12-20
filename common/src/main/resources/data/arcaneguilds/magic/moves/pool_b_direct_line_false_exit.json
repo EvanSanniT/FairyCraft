@@ -1,0 +1,35 @@
+{
+  "title": "Direct Line: False Exit",
+  "school": "arcaneguilds:teleport",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 16,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "lane_cut",
+    "width": 0.7,
+    "duration_ticks": 12,
+    "step412": true,
+    "ladder_rank": "S",
+    "scroll_quest": "the_dukes_guard"
+  },
+  "fx": {
+    "seal": "teleport",
+    "preset": "arcaneguilds:pool_b_direct_line_false_exit"
+  },
+  "element": "spatial",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  }
+}

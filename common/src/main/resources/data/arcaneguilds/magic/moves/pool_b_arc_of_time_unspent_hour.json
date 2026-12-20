@@ -1,0 +1,39 @@
+{
+  "title": "Arc of Time: Unspent Hour",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 7,
+  "cooldown_ticks": 22,
+  "damage": 17,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.72,
+    "armored_contact": true,
+    "armor_piercing": true,
+    "duration_ticks": 12,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "phantom_lord_master"
+  },
+  "fx": {
+    "seal": "script_magic",
+    "tint": "#E8B253",
+    "ring_tint": "#FFF2AD",
+    "preset": "arcaneguilds:pool_b_arc_of_time_unspent_hour"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:arc_of_time",
+  "element": "time",
+  "source": {
+    "canon": false
+  }
+}

@@ -29,7 +29,15 @@
     "arcaneguilds:item_arc_of_embodiment_imagined_citadel",
     "arcaneguilds:item_arc_of_embodiment_brass_sentinels",
     "arcaneguilds:item_arc_of_embodiment_architects_grasp",
-    "arcaneguilds:item_arc_of_embodiment_unwritten_colossus"
+    "arcaneguilds:item_arc_of_embodiment_unwritten_colossus",
+    "arcaneguilds:pool_b_arc_of_embodiment_marionette_blade",
+    "arcaneguilds:pool_b_arc_of_embodiment_paper_drake",
+    "arcaneguilds:pool_b_arc_of_embodiment_glass_hound",
+    "arcaneguilds:pool_b_arc_of_embodiment_brass_mantis",
+    "arcaneguilds:pool_b_arc_of_embodiment_phantom_keep",
+    "arcaneguilds:pool_b_arc_of_embodiment_bronze_chariot",
+    "arcaneguilds:pool_b_arc_of_embodiment_serpent_ring",
+    "arcaneguilds:pool_b_arc_of_embodiment_colossus_of_glass"
   ],
   "stat_weights": {
     "strength": 0.05,

@@ -1,0 +1,35 @@
+{
+  "title": "Heavenly Body: Lagrange Ward",
+  "school": "arcaneguilds:heavenly_body",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 11,
+  "cooldown_ticks": 20,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 80,
+    "melee_bonus": 1.3,
+    "self_effects": "speed:120:3",
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "band_75_high_hunt"
+  },
+  "fx": {
+    "seal": "heavenly_body",
+    "preset": "arcaneguilds:pool_b_heavenly_body_lagrange_ward"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

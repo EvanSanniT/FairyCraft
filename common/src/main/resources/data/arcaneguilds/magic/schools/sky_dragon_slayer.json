@@ -30,7 +30,15 @@
     "arcaneguilds:item_sky_dragon_slayer_sky_scale_blessing",
     "arcaneguilds:item_sky_dragon_slayer_azure_wing_sweep",
     "arcaneguilds:item_sky_dragon_slayer_clearwind_breath",
-    "arcaneguilds:item_sky_dragon_slayer_dragons_uplift"
+    "arcaneguilds:item_sky_dragon_slayer_dragons_uplift",
+    "arcaneguilds:pool_b_deus_eques",
+    "arcaneguilds:pool_b_deus_corona",
+    "arcaneguilds:pool_b_sky_dragons_crosswind_step",
+    "arcaneguilds:pool_b_sky_dragons_spiral_talon",
+    "arcaneguilds:pool_b_sky_dragons_updraft_kick",
+    "arcaneguilds:pool_b_sky_dragons_shelter_current",
+    "arcaneguilds:pool_b_sky_dragons_slipstream_relay",
+    "arcaneguilds:pool_b_sky_dragons_healing_skyway"
   ],
   "stat_weights": {
     "strength": 0.05,

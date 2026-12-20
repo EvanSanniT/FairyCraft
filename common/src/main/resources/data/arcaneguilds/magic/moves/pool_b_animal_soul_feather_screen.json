@@ -1,0 +1,36 @@
+{
+  "title": "Animal Soul: Feather Screen",
+  "school": "arcaneguilds:animal_soul",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 11,
+  "cooldown_ticks": 20,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 80,
+    "melee_bonus": 1.3,
+    "self_effects": "speed:120:3",
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "band_75_high_hunt"
+  },
+  "fx": {
+    "seal": "animal_soul",
+    "preset": "arcaneguilds:pool_b_animal_soul_feather_screen"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:animal_soul_bird"
+}

@@ -29,7 +29,15 @@
     "arcaneguilds:item_sensory_link_maguilty_weave",
     "arcaneguilds:item_sensory_link_gilded_chorus",
     "arcaneguilds:item_sensory_link_severed_signal",
-    "arcaneguilds:item_sensory_link_resonant_blades"
+    "arcaneguilds:item_sensory_link_resonant_blades",
+    "arcaneguilds:pool_b_maguilty_echo_needle",
+    "arcaneguilds:pool_b_maguilty_suture",
+    "arcaneguilds:pool_b_maguilty_tangle",
+    "arcaneguilds:pool_b_maguilty_crosslink",
+    "arcaneguilds:pool_b_maguilty_second_pulse",
+    "arcaneguilds:pool_b_maguilty_empathy_ward",
+    "arcaneguilds:pool_b_maguilty_convergence",
+    "arcaneguilds:pool_b_maguilty_heartline"
   ],
   "grows": {
     "arcaneguilds:sensory_link": "arcaneguilds:maguilty_sodom",

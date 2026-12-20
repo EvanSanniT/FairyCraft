@@ -1,0 +1,36 @@
+{
+  "title": "Giant: Overhead Clap",
+  "school": "arcaneguilds:titan",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 10,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 1.0,
+    "pin_ticks": 40,
+    "duration_ticks": 12,
+    "step412": true,
+    "ladder_rank": "S",
+    "scroll_quest": "the_dukes_guard"
+  },
+  "fx": {
+    "seal": "titan",
+    "preset": "arcaneguilds:pool_b_giant_overhead_clap"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  }
+}

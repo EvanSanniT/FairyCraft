@@ -1,0 +1,466 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_animal_soul_burrow_feint"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_arc_of_embodiment_phantom_keep"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_arc_of_time_stolen_tempo"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_beast_arm_pincer_throw"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_boulder_coil"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_card_magic_fourfold_deal"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_celestial_magic_silver_parry"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_conductor_line"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_crash_split_horizon"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_dark_ecriture_panic"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_direct_line_intercept"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_fire_dragons_furnace_tail"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_fire_gods_obsidian_wake"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_giant_double_stomp"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_heavenly_body_celestial_meridian"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_high_speed_figure_eight"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_ice_devils_hollow_guard"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_ice_make_heavy_knights"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_iron_dragons_ironclad_guard"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_lightning_dragons_flash_gauntlet"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_lightning_gods_black_sheet_lightning"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_maguilty_empathy_ward"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_memory_make_lessons_in_lightning"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_nightwing_shear"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_orbit_kata"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_poison_dragons_fang_scatter"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_requip_crossguard"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_scatter_chamber"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_shadow_dragons_dusk_talon"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_six_layered_magic_circle_crown_array"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_sky_dragons_spiral_talon"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_sky_gods_black_rainsquall"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_solid_script_anchor"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_tidewall_break"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_totem_pincer"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_violet_wake"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_white_dragons_dazzling_wing"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcaneguilds:spell_scroll",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": {
+                "move": "arcaneguilds:pool_b_wind_funnel"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

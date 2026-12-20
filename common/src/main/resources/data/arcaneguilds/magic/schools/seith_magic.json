@@ -29,7 +29,15 @@
     "arcaneguilds:item_seith_magic_pinwheel_formation",
     "arcaneguilds:item_seith_magic_doll_encirclement",
     "arcaneguilds:item_seith_magic_marionette_screen",
-    "arcaneguilds:item_seith_magic_fivefold_volley"
+    "arcaneguilds:item_seith_magic_fivefold_volley",
+    "arcaneguilds:pool_b_chevron_formation",
+    "arcaneguilds:pool_b_totem_pinwheel",
+    "arcaneguilds:pool_b_spirit_crossbeam",
+    "arcaneguilds:pool_b_totem_pincer",
+    "arcaneguilds:pool_b_pivot_formation",
+    "arcaneguilds:pool_b_orbiting_ward",
+    "arcaneguilds:pool_b_star_formation",
+    "arcaneguilds:pool_b_grand_convergence_formation"
   ],
   "grows": {
     "arcaneguilds:victory_formation": "arcaneguilds:line_formation",

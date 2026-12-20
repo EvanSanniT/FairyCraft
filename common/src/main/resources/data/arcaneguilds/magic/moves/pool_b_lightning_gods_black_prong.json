@@ -1,0 +1,36 @@
+{
+  "title": "Lightning God's Black Prong",
+  "school": "arcaneguilds:lightning_god_slayer",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 28,
+  "damage": 14,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 1.35,
+    "width": 0.65,
+    "step412": true,
+    "ladder_rank": "B",
+    "scroll_quest": "band_75_high_hunt"
+  },
+  "fx": {
+    "seal": "lightning",
+    "tint": "#1B1528",
+    "ring_tint": "#9A6FD1",
+    "preset": "arcaneguilds:pool_b_lightning_gods_black_prong"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "title": "Undertow Lash",
+  "school": "arcaneguilds:water",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.6,
+    "step412": true,
+    "ladder_rank": "S",
+    "scroll_quest": "weekly_outlaw_chief"
+  },
+  "fx": {
+    "seal": "water",
+    "preset": "arcaneguilds:pool_b_undertow_lash"
+  },
+  "element": "water",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

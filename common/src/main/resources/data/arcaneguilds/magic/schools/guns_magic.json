@@ -17,7 +17,15 @@
     "arcaneguilds:ricochet",
     "arcaneguilds:smoke_round",
     "arcaneguilds:rapid_fire",
-    "arcaneguilds:sniper_shot"
+    "arcaneguilds:sniper_shot",
+    "arcaneguilds:pool_b_bank_shot",
+    "arcaneguilds:pool_b_concussive_round",
+    "arcaneguilds:pool_b_pincer_shot",
+    "arcaneguilds:pool_b_scatter_chamber",
+    "arcaneguilds:pool_b_flare_round",
+    "arcaneguilds:pool_b_crossfire_round",
+    "arcaneguilds:pool_b_counterburst_shot",
+    "arcaneguilds:pool_b_full_magazine_salvo"
   ],
   "grows": {
     "arcaneguilds:paralyze_bullet": "arcaneguilds:homing_shot",

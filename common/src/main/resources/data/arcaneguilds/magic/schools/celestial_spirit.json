@@ -17,7 +17,15 @@
     "arcaneguilds:wool_shield",
     "arcaneguilds:lucy_punch",
     "arcaneguilds:double_lucy_kick",
-    "arcaneguilds:earth_wave"
+    "arcaneguilds:earth_wave",
+    "arcaneguilds:pool_b_aqua_metria",
+    "arcaneguilds:pool_b_spica_hole",
+    "arcaneguilds:pool_b_lion_maiden",
+    "arcaneguilds:pool_b_celestial_magic_silver_parry",
+    "arcaneguilds:pool_b_celestial_magic_guiding_thread",
+    "arcaneguilds:pool_b_celestial_magic_astral_lifeline",
+    "arcaneguilds:pool_b_celestial_magic_lantern_constellation",
+    "arcaneguilds:pool_b_celestial_magic_gate_of_falling_starlight"
   ],
   "grows": {
     "arcaneguilds:lucy_kick": "arcaneguilds:open_gate_leo",

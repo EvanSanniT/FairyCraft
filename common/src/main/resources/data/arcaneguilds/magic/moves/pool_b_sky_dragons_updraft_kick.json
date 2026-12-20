@@ -1,0 +1,37 @@
+{
+  "title": "Sky Dragon's Updraft Kick",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 28,
+  "damage": 14,
+  "range": 6,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.75,
+    "stop_offset": 0.9,
+    "knockback": 0.5,
+    "launch_y": 0.15,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "the_ice_demon"
+  },
+  "fx": {
+    "seal": "wind",
+    "tint": "#AEF9DF",
+    "preset": "arcaneguilds:pool_b_sky_dragons_updraft_kick"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:sky_dragon_slayer",
+  "element": "wind",
+  "source": {
+    "canon": false
+  }
+}

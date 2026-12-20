@@ -1,0 +1,35 @@
+{
+  "title": "Direct Line: Jump Cut",
+  "school": "arcaneguilds:teleport",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 14,
+  "range": 16,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 1.8,
+    "width": 0.5,
+    "knockback": 0.4,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "weekly_outlaw_chief"
+  },
+  "fx": {
+    "seal": "teleport",
+    "preset": "arcaneguilds:pool_b_direct_line_jump_cut"
+  },
+  "element": "spatial",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  }
+}

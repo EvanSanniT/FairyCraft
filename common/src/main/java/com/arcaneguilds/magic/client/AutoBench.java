@@ -705,6 +705,12 @@ final class AutoBench {
                     && move.id().equals(firstLegendarySpell(move));
             jobs.add(new Job("items49", "lane", () -> LookBench.catalog(root.resolve("items49"), items49)));
         }
+        // Wave B's Prestige move from every school, captured at the same beats as the item spells.
+        if ("1".equals(System.getenv("FC_BENCH_POOLS412_REVIEW"))) {
+            Predicate<MoveDef> prestige = move -> move.behavior().flag("step412", false)
+                    && move.behavior().integer("ladder_prestige", 0) > 0;
+            jobs.add(new Job("pools412", "lane", () -> LookBench.catalog(root.resolve("pools412"), prestige)));
+        }
         // Last, because it clears the dummies so all five casters stand in one clear row.
         jobs.add(new Job("poses", "poses", () -> {
             server(Minecraft.getInstance(), "kill @e[type=minecraft:armor_stand]");

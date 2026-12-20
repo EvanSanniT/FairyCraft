@@ -1,0 +1,37 @@
+{
+  "title": "Maguilty Second Pulse",
+  "school": "arcaneguilds:sensory_link",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 10,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 1.0,
+    "pin_ticks": 40,
+    "duration_ticks": 12,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "band_75_high_hunt"
+  },
+  "fx": {
+    "seal": "sensory_link",
+    "tint": "#16A085",
+    "preset": "arcaneguilds:pool_b_maguilty_second_pulse"
+  },
+  "element": "arcane",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

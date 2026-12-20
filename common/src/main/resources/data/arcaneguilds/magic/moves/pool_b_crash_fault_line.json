@@ -1,0 +1,37 @@
+{
+  "title": "Crash: Fault Line",
+  "school": "arcaneguilds:crash",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 5,
+  "cooldown_ticks": 24,
+  "damage": 14,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "lane_cut",
+    "width": 0.65,
+    "duration_ticks": 12,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_chest": "common_chest"
+  },
+  "fx": {
+    "seal": "script_magic",
+    "tint": "#B465E8",
+    "ring_tint": "#EDD7FF",
+    "preset": "arcaneguilds:pool_b_crash_fault_line"
+  },
+  "element": "arcane",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

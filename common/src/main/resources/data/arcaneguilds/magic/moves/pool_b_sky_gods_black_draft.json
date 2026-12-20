@@ -1,0 +1,38 @@
+{
+  "title": "Sky God's Black Draft",
+  "school": "arcaneguilds:sky_god_slayer",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 26,
+  "damage": 13,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.4,
+    "knockback": 0.3,
+    "break_guard": true,
+    "step412": true,
+    "ladder_rank": "B",
+    "scroll_quest": "the_ice_demon"
+  },
+  "fx": {
+    "seal": "wind",
+    "tint": "#181E24",
+    "ring_tint": "#80B9AA",
+    "preset": "arcaneguilds:pool_b_sky_gods_black_draft"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

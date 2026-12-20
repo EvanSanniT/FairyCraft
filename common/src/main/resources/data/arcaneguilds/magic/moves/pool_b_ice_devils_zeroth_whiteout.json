@@ -1,0 +1,36 @@
+{
+  "title": "Ice Devil's Zeroth Whiteout",
+  "school": "arcaneguilds:ice_devil_slayer",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 9,
+  "cooldown_ticks": 31,
+  "damage": 15,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 4,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.78,
+    "pierce": true,
+    "step412": true,
+    "ladder_prestige": 3,
+    "scroll_quest": "the_towers_holy_mage"
+  },
+  "fx": {
+    "seal": "ice",
+    "tint": "#85C5FF",
+    "ring_tint": "#C1E2FF",
+    "preset": "arcaneguilds:pool_b_ice_devils_zeroth_whiteout"
+  },
+  "element": "ice",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

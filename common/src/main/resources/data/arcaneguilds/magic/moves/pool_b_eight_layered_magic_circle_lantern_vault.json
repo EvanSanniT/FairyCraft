@@ -1,0 +1,38 @@
+{
+  "title": "Eight-Layered Magic Circle: Lantern Vault",
+  "school": "arcaneguilds:edolas_staves",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 11,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 3,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 1.8,
+    "knockback": 1.0,
+    "vertical_push": 0.25,
+    "duration_ticks": 12,
+    "step412": true,
+    "ladder_prestige": 5,
+    "scroll_quest": "band_88_storm_lacrima"
+  },
+  "fx": {
+    "seal": "edolas_staves",
+    "preset": "arcaneguilds:pool_b_eight_layered_magic_circle_lantern_vault"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:edolas_staff_bundle"
+}

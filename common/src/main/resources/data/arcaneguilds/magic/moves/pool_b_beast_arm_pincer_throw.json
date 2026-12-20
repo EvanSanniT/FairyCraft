@@ -1,0 +1,39 @@
+{
+  "title": "Beast Arm: Pincer Throw",
+  "school": "arcaneguilds:beast",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 3,
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:bind",
+    "duration_ticks": 45,
+    "interval_ticks": 15,
+    "width": 0.55,
+    "pin": false,
+    "reset_immunity": true,
+    "effects": "weakness:100:0,slowness:100:1",
+    "step412": true,
+    "ladder_rank": "S",
+    "scroll_chest": "temple_chest"
+  },
+  "fx": {
+    "seal": "beast",
+    "preset": "arcaneguilds:pool_b_beast_arm_pincer_throw"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:beast_arm"
+}

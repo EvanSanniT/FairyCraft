@@ -1,0 +1,39 @@
+{
+  "title": "Six-Layered Magic Circle: Crown Array",
+  "school": "arcaneguilds:edolas_staves",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 12,
+  "cooldown_ticks": 30,
+  "damage": 14,
+  "range": 22,
+  "radius": 1.2,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 1.6,
+    "width": 1.2,
+    "pierce": true,
+    "knockback": 0.45,
+    "vertical_push": 0.2,
+    "per_tick_fx": true,
+    "step412": true,
+    "ladder_rank": "S",
+    "scroll_chest": "temple_chest"
+  },
+  "fx": {
+    "seal": "edolas_staves",
+    "preset": "arcaneguilds:pool_b_six_layered_magic_circle_crown_array"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:edolas_staff_bundle"
+}

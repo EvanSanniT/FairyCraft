@@ -1,0 +1,37 @@
+{
+  "title": "Giant: Basin Slam",
+  "school": "arcaneguilds:titan",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 11,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 3,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 1.8,
+    "knockback": 1.0,
+    "vertical_push": 0.25,
+    "duration_ticks": 12,
+    "step412": true,
+    "ladder_prestige": 5,
+    "scroll_chest": "deep_chest"
+  },
+  "fx": {
+    "seal": "titan",
+    "preset": "arcaneguilds:pool_b_giant_basin_slam"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  }
+}

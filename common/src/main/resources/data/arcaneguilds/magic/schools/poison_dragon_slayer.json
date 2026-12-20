@@ -30,7 +30,15 @@
     "arcaneguilds:item_poison_dragon_slayer_lacrima_venom_fang",
     "arcaneguilds:item_poison_dragon_slayer_corrosive_coil",
     "arcaneguilds:item_poison_dragon_slayer_serpent_cloudburst",
-    "arcaneguilds:item_poison_dragon_slayer_toxin_resonance"
+    "arcaneguilds:item_poison_dragon_slayer_toxin_resonance",
+    "arcaneguilds:pool_b_poison_dragons_venom_barb",
+    "arcaneguilds:pool_b_poison_dragons_noxious_coil",
+    "arcaneguilds:pool_b_poison_dragons_numbing_scratch",
+    "arcaneguilds:pool_b_poison_dragons_miasma_mantle",
+    "arcaneguilds:pool_b_poison_dragons_corrosive_bite",
+    "arcaneguilds:pool_b_poison_dragons_fang_scatter",
+    "arcaneguilds:pool_b_poison_dragons_viper_wheel",
+    "arcaneguilds:pool_b_poison_dragons_venom_eclipse"
   ],
   "stat_weights": {
     "strength": 0.05,

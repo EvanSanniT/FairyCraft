@@ -17,7 +17,15 @@
     "arcaneguilds:random_throwing",
     "arcaneguilds:card_magic_bind",
     "arcaneguilds:card_magic_mirror_card",
-    "arcaneguilds:card_magic_shield_card"
+    "arcaneguilds:card_magic_shield_card",
+    "arcaneguilds:pool_b_call_cards",
+    "arcaneguilds:pool_b_card_magic_face_down_seal",
+    "arcaneguilds:pool_b_card_magic_cutting_shuffle",
+    "arcaneguilds:pool_b_card_magic_glass_suit",
+    "arcaneguilds:pool_b_card_magic_fourfold_deal",
+    "arcaneguilds:pool_b_card_magic_falling_court",
+    "arcaneguilds:pool_b_card_magic_crown_draw",
+    "arcaneguilds:pool_b_card_magic_final_hand"
   ],
   "grows": {
     "arcaneguilds:wind_edge": "arcaneguilds:explosion_cards",

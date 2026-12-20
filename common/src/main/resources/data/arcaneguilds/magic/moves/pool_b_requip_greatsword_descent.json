@@ -1,0 +1,37 @@
+{
+  "title": "Requip: Greatsword Descent",
+  "school": "arcaneguilds:sword_magic",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 11,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.45,
+    "slow_ticks": 40,
+    "slow_amp": 0,
+    "step412": true,
+    "ladder_rank": "S",
+    "scroll_quest": "weekly_outlaw_chief"
+  },
+  "fx": {
+    "seal": "sword_magic",
+    "preset": "arcaneguilds:pool_b_requip_greatsword_descent"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:heavens_wheel_blade"
+}

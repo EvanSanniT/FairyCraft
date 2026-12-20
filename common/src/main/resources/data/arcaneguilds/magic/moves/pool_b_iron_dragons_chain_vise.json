@@ -1,0 +1,39 @@
+{
+  "title": "Iron Dragon's Chain Vise",
+  "school": "arcaneguilds:iron_dragon_slayer",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 7,
+  "cooldown_ticks": 35,
+  "damage": 7,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:bind",
+    "width": 0.65,
+    "duration_ticks": 40,
+    "interval_ticks": 20,
+    "anchor_target": true,
+    "reset_immunity": true,
+    "pin": true,
+    "step412": true,
+    "ladder_rank": "S",
+    "scroll_quest": "lightning_heir"
+  },
+  "fx": {
+    "seal": "earth",
+    "tint": "#A9B1C4",
+    "preset": "arcaneguilds:pool_b_iron_dragons_chain_vise"
+  },
+  "element": "iron",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  }
+}

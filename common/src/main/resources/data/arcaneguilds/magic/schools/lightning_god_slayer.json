@@ -29,7 +29,15 @@
     "arcaneguilds:item_lightning_god_slayer_thunder_shrine_salvo",
     "arcaneguilds:item_lightning_god_slayer_black_circuit_break",
     "arcaneguilds:item_lightning_god_slayer_ionised_shrine",
-    "arcaneguilds:item_lightning_god_slayer_obsidian_thunderhead"
+    "arcaneguilds:item_lightning_god_slayer_obsidian_thunderhead",
+    "arcaneguilds:pool_b_lightning_gods_black_prong",
+    "arcaneguilds:pool_b_lightning_gods_grounding_coil",
+    "arcaneguilds:pool_b_lightning_gods_obsidian_bolt",
+    "arcaneguilds:pool_b_lightning_gods_midnight_capacitor",
+    "arcaneguilds:pool_b_lightning_gods_black_sheet_lightning",
+    "arcaneguilds:pool_b_lightning_gods_thunderwheel",
+    "arcaneguilds:pool_b_lightning_gods_eclipse_circuit",
+    "arcaneguilds:pool_b_lightning_gods_thunder_vault"
   ],
   "stat_weights": {
     "strength": 0.25,

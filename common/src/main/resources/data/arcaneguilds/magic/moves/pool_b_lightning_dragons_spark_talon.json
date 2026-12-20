@@ -1,0 +1,36 @@
+{
+  "title": "Lightning Dragon's Spark Talon",
+  "slot": 4,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 24,
+  "damage": 16,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "lane_cut",
+    "width": 0.8,
+    "duration_ticks": 12,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "weekly_outlaw_chief"
+  },
+  "fx": {
+    "seal": "lightning",
+    "tint": "#F8D846",
+    "preset": "arcaneguilds:pool_b_lightning_dragons_spark_talon"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:lightning_dragon_slayer",
+  "element": "lightning",
+  "source": {
+    "canon": false
+  }
+}

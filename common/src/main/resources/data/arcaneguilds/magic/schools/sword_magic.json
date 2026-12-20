@@ -17,7 +17,15 @@
     "arcaneguilds:requip_guard_shield",
     "arcaneguilds:requip_whip_lash",
     "arcaneguilds:requip_hammer_fall",
-    "arcaneguilds:requip_blade_wheel"
+    "arcaneguilds:requip_blade_wheel",
+    "arcaneguilds:pool_b_requip_buckler_check",
+    "arcaneguilds:pool_b_requip_sabre_feint",
+    "arcaneguilds:pool_b_requip_halberd_hook",
+    "arcaneguilds:pool_b_requip_crossguard",
+    "arcaneguilds:pool_b_requip_bladed_pinwheel",
+    "arcaneguilds:pool_b_requip_greatsword_descent",
+    "arcaneguilds:pool_b_requip_shield_march",
+    "arcaneguilds:pool_b_requip_falling_arsenal"
   ],
   "grows": {
     "arcaneguilds:heavens_wheel_circle_sword": "arcaneguilds:black_wing_moon_flash",

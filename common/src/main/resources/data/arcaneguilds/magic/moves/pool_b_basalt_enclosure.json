@@ -1,0 +1,33 @@
+{
+  "title": "Basalt Enclosure",
+  "school": "arcaneguilds:earth",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.6,
+    "step412": true,
+    "ladder_prestige": 4,
+    "scroll_quest": "phantom_lord_master"
+  },
+  "fx": {
+    "seal": "earth",
+    "preset": "arcaneguilds:pool_b_basalt_enclosure"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

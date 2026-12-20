@@ -1,0 +1,38 @@
+{
+  "title": "Beast Arm: Scale Mantle",
+  "school": "arcaneguilds:beast",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 0,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 3.5,
+    "duration_ticks": 20,
+    "effects": "blindness:80:0",
+    "self_effects": "invisibility:80:0",
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "band_75_high_hunt"
+  },
+  "fx": {
+    "seal": "beast",
+    "preset": "arcaneguilds:pool_b_beast_arm_scale_mantle"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:beast_arm"
+}

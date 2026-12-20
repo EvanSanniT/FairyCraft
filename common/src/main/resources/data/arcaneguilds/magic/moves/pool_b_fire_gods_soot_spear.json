@@ -1,0 +1,38 @@
+{
+  "title": "Fire God's Soot Spear",
+  "school": "arcaneguilds:fire_god_slayer",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 26,
+  "damage": 13,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.4,
+    "knockback": 0.3,
+    "break_guard": true,
+    "step412": true,
+    "ladder_rank": "B",
+    "scroll_quest": "the_towers_holy_mage"
+  },
+  "fx": {
+    "seal": "fire",
+    "tint": "#211016",
+    "ring_tint": "#D92A51",
+    "preset": "arcaneguilds:pool_b_fire_gods_soot_spear"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

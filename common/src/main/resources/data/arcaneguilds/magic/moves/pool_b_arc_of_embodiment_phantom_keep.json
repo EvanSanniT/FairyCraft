@@ -1,0 +1,36 @@
+{
+  "title": "Arc of Embodiment: Phantom Keep",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 5,
+  "cooldown_ticks": 35,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "damage_reduction": 0.25,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_chest": "temple_chest"
+  },
+  "fx": {
+    "seal": "script_magic",
+    "tint": "#F2C14E",
+    "ring_tint": "#FFF1B8",
+    "preset": "arcaneguilds:pool_b_arc_of_embodiment_phantom_keep"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:arc_of_embodiment",
+  "element": "arcane",
+  "source": {
+    "canon": false
+  }
+}

@@ -30,7 +30,15 @@
     "arcaneguilds:item_fire_dragon_slayer_ruby_scale_burst",
     "arcaneguilds:item_fire_dragon_slayer_firewyrm_pounce",
     "arcaneguilds:item_fire_dragon_slayer_scarlet_afterburn",
-    "arcaneguilds:item_fire_dragon_slayer_scarlet_furnace_slash"
+    "arcaneguilds:item_fire_dragon_slayer_scarlet_furnace_slash",
+    "arcaneguilds:pool_b_fire_dragons_brilliant_flame",
+    "arcaneguilds:pool_b_fire_dragons_scorch_step",
+    "arcaneguilds:pool_b_fire_dragons_backfist",
+    "arcaneguilds:pool_b_fire_dragons_furnace_tail",
+    "arcaneguilds:pool_b_fire_dragons_ember_jaws",
+    "arcaneguilds:pool_b_fire_dragons_kiln_breath",
+    "arcaneguilds:pool_b_fire_dragons_blazing_dive",
+    "arcaneguilds:pool_b_crimson_lotus_caldera_burst"
   ],
   "stat_weights": {
     "strength": 0.05,

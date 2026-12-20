@@ -30,7 +30,15 @@
     "arcaneguilds:item_lightning_dragon_slayer_red_current_fang",
     "arcaneguilds:item_lightning_dragon_slayer_thundercoil_roar",
     "arcaneguilds:item_lightning_dragon_slayer_conductors_pounce",
-    "arcaneguilds:item_lightning_dragon_slayer_surgeclaw_reversal"
+    "arcaneguilds:item_lightning_dragon_slayer_surgeclaw_reversal",
+    "arcaneguilds:pool_b_lightning_dragons_arc_step",
+    "arcaneguilds:pool_b_lightning_dragons_spark_talon",
+    "arcaneguilds:pool_b_lightning_dragons_circuit_break",
+    "arcaneguilds:pool_b_lightning_dragons_coil_rush",
+    "arcaneguilds:pool_b_lightning_dragons_thunderwing",
+    "arcaneguilds:pool_b_lightning_dragons_flash_gauntlet",
+    "arcaneguilds:pool_b_lightning_dragons_chain_fang",
+    "arcaneguilds:pool_b_lightning_dragons_tempest_ascent"
   ],
   "stat_weights": {
     "strength": 0.05,

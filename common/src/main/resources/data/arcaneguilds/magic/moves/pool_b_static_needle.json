@@ -1,0 +1,38 @@
+{
+  "title": "Static Needle",
+  "school": "arcaneguilds:lightning",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 4,
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "count": 5,
+    "spread_rad": 0.105,
+    "width": 0.23,
+    "duration_ticks": 11,
+    "max_hits_per_target": 3,
+    "reset_immunity": true,
+    "step412": true,
+    "ladder_rank": "A",
+    "scroll_quest": "lightning_heir"
+  },
+  "fx": {
+    "seal": "lightning",
+    "preset": "arcaneguilds:pool_b_static_needle"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  }
+}

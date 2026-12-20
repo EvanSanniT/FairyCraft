@@ -29,7 +29,15 @@
     "arcaneguilds:item_crash_wardbreaker_crash",
     "arcaneguilds:item_crash_breakers_cross",
     "arcaneguilds:item_crash_aftershock_fists",
-    "arcaneguilds:item_crash_complete_fracture"
+    "arcaneguilds:item_crash_complete_fracture",
+    "arcaneguilds:pool_b_crash_chip_shot",
+    "arcaneguilds:pool_b_crash_buckle",
+    "arcaneguilds:pool_b_crash_fault_line",
+    "arcaneguilds:pool_b_crash_wedge_blow",
+    "arcaneguilds:pool_b_crash_shard_screen",
+    "arcaneguilds:pool_b_crash_split_horizon",
+    "arcaneguilds:pool_b_crash_rebound_fracture",
+    "arcaneguilds:pool_b_crash_thousand_splinters"
   ],
   "stat_weights": {
     "strength": 0.05,
