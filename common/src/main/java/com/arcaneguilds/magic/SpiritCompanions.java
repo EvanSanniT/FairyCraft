@@ -179,10 +179,11 @@ public final class SpiritCompanions {
         String next = options.get((options.indexOf(now) + 1) % options.size());
         picked.set(slot, next);
         setPicked(p, picked);
+        if (wantsOut(p) && slot == 0) Casting.setDrawnItem(p, next);
         if (wantsOut(p)) refresh(p);
     }
 
-    /** Calls the picked spirits out, or sends them home. */
+    /** Calls the picked spirits out (drawing the first key), or sends them home; for tests and staff. */
     public static void toggle(ServerPlayer p) {
         var d = PlayerStore.INSTANCE.magic(p);
         if (!open(d)) {
@@ -197,8 +198,40 @@ public final class SpiritCompanions {
         }
         if (picked(p).stream().allMatch(String::isEmpty)) cycle(p, 0);
         if (picked(p).stream().allMatch(String::isEmpty)) return;
+        Casting.setDrawnItem(p, picked(p).get(0));  // the first key is in hand while its spirit is out
         setOut(p, true);
         refresh(p);
+    }
+
+    /**
+     * Evan (Dec 20): spirits are called in battle, not from the K menu. Drawing a key with the item key (X) opens its
+     * gate and its spirit steps out to fight; drawing the next key swaps spirits (at Prestige III the last one stays
+     * out beside the new one) and putting the keys away sends them home. Called from {@link Casting#swapItem}.
+     */
+    public static void drawn(ServerPlayer p, ArsenalEntry item) {
+        var d = PlayerStore.INSTANCE.magic(p);
+        boolean key = item != null && item.id().contains(":key_") && !moves(item.id()).isEmpty();
+        if (!key) {
+            if (wantsOut(p) || !out(p).isEmpty()) {
+                setOut(p, false);
+                dismissAll(p);
+                say(p, "Your spirits return to the Spirit World.");
+            }
+            return;
+        }
+        if (!open(d)) return;  // the key's spells still work; its spirit walks with you from Prestige I
+        var picked = new ArrayList<String>();
+        picked.add(item.id());
+        var before = picked(p);
+        String last = before.isEmpty() ? "" : before.get(0);
+        if (slots(d) > 1 && !last.isEmpty() && !last.equals(item.id()) && wantsOut(p)) picked.add(last);
+        setPicked(p, picked);
+        setOut(p, true);
+        refresh(p);
+        long rest = restingUntil(p, item.id()) - p.serverLevel().getGameTime();
+        String name = item.title().replace("'s Key", "");
+        if (rest > 0) say(p, name + " is resting in the Spirit World for " + (rest + 19) / 20 + " s.");
+        else say(p, "Open, gate of " + name + "!");
     }
 
     // ---------------------------------------------------------------- server tick
@@ -207,6 +240,9 @@ public final class SpiritCompanions {
     public static void tick(ServerPlayer p) {
         if (p.tickCount % 10 != 0) return;
         var d = PlayerStore.INSTANCE.magic(p);
+        if (wantsOut(p) && !picked(p).contains(Casting.drawnItem(p))) {
+            setOut(p, false);  // the keys were put away (death, a new loadout, a command): the gates close
+        }
         if (!open(d) || !wantsOut(p) || !p.isAlive() || p.isSpectator()) {
             if (OUT.containsKey(p.getUUID())) dismissAll(p);
             return;
@@ -317,6 +353,7 @@ public final class SpiritCompanions {
         }
         LivingEntity target = target(owner, s);
         long now = level.getGameTime();
+        Role role = role(s.key());
         if (target == null) {
             if (toOwner > FOLLOW) s.getNavigation().moveTo(owner, 1.15);
             else s.getNavigation().stop();
@@ -325,16 +362,64 @@ public final class SpiritCompanions {
         }
         var moves = moves(s.key());
         if (moves.isEmpty()) return;
+        // A guard spirit shields its mage first whenever the mage is under attack.
+        boolean pressed = owner.hurtTime > 0 || owner.tickCount - owner.getLastHurtByMobTimestamp() < 40;
         MoveDef m = moves.get(Math.floorMod(s.moveTurn, moves.size()));
+        if (role == Role.GUARD && pressed)
+            for (var g : moves) if (g.damage() <= 0) m = g;
         double reach = Math.max(3, Math.min(12, m.range() * .8));
+        double want = switch (role) {                       // where each kind of spirit likes to stand
+            case MELEE, AMBUSH -> 2.0;
+            case RANGED -> Math.min(reach, 7);
+            case AREA -> Math.min(reach, 4.5);
+            case GUARD -> 0;                                // guards stay by the mage and fight from there
+        };
+        double gap = s.distanceTo(target);
         s.getLookControl().setLookAt(target);
-        if (m.damage() > 0 && s.distanceTo(target) > reach) s.getNavigation().moveTo(target, 1.2);
+        if (role == Role.GUARD) {
+            if (toOwner > 2.5) s.getNavigation().moveTo(owner, 1.25);
+            else s.getNavigation().stop();
+        } else if (role == Role.RANGED && gap < 3.5) {
+            Vec3 away = s.position().subtract(target.position()).multiply(1, 0, 1);
+            if (away.lengthSqr() > 1e-4) {
+                Vec3 to = s.position().add(away.normalize().scale(4));
+                s.getNavigation().moveTo(to.x, to.y, to.z, 1.3);   // keeps its distance
+            }
+        } else if (m.damage() > 0 && gap > want) s.getNavigation().moveTo(target, role == Role.MELEE ? 1.35 : 1.2);
         else s.getNavigation().stop();
         if (now < s.nextMove) return;
-        if (m.damage() > 0 && (s.distanceTo(target) > reach || !s.hasLineOfSight(target))) return;
+        if (role == Role.AMBUSH && m.damage() > 0 && gap > 2.5 && gap < SIGHT * 1.5) {
+            // Virgo and the other ambushers slip under the ground's surface (no block is touched) and rise beside
+            // the foe.
+            Vec3 dir = target.position().subtract(s.position()).multiply(1, 0, 1);
+            Vec3 at = dir.lengthSqr() < 1e-4 ? target.position() : target.position().subtract(dir.normalize().scale(1.3));
+            fx(owner, s, "sink");
+            s.teleportTo(at.x, target.getY(), at.z);
+            s.getNavigation().stop();
+            fx(owner, s, "rise");
+            gap = s.distanceTo(target);
+        }
+        if (m.damage() > 0 && (gap > reach || !s.hasLineOfSight(target))) return;
         use(owner, s, m, target);
+        s.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         s.moveTurn++;
         s.nextMove = now + Math.max(MIN_GAP, m.cooldownTicks() * 2);
+    }
+
+    /** How a spirit fights: what it does in battle decides where it stands. */
+    public enum Role { MELEE, RANGED, AREA, GUARD, AMBUSH }
+
+    /** Each spirit's way of fighting (Evan, Dec 20: they fight on your behalf, each as itself). */
+    public static Role role(String key) {
+        return switch (SpiritCompanion.spirit(key)) {
+            case "leo", "taurus", "cancer", "capricorn", "ursa_minor", "perseus", "orion", "lacerta", "draco",
+                 "sculptor", "fornax", "pegasus" -> Role.MELEE;
+            case "sagittarius", "corvus", "caelum", "sagitta", "phoenix", "tucana", "apus", "cygnus", "lyra",
+                 "andromeda" -> Role.RANGED;
+            case "aquarius", "scorpio", "pisces", "hydra", "gemini", "delphinus", "triangulum", "cassiopeia" -> Role.AREA;
+            case "virgo", "lepus", "ophiuchus" -> Role.AMBUSH;
+            default -> Role.GUARD;  // aries, libra, plue, horologium, crux, pyxis, columba, grus, norma
+        };
     }
 
     /** Uses one of the key's moves: a strike at the target, or a guard on the mage. */
