@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "arcaneguilds:item/armour/fiore_wanderers_cloak_legs"
+  }
+}

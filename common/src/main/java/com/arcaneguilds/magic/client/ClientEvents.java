@@ -226,6 +226,15 @@ public final class ClientEvents {
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.SPIRIT_COMPANION,
                 net.minecraft.client.renderer.entity.NoopRenderer::new);
+        // Evan (Dec 20): every armour set has its own icons, picked by the set on the piece.
+        // Registered at client setup, once the items exist.
+        dev.architectury.event.events.client.ClientLifecycleEvent.CLIENT_SETUP.register(mc -> {
+            for (var slot : com.arcaneguilds.magic.kit.ArmourCatalog.Slot.values())
+                dev.architectury.registry.item.ItemPropertiesRegistry.register(
+                        com.arcaneguilds.core.registry.ModRegistry.FAIRY_ARMOUR.get(slot).get(),
+                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("arcaneguilds", "armour_set"),
+                        (stack, level, entity, seed) -> ArmourWorn.predicate(stack));
+        });
         // Step 4.3: quest givers on the player model, in their own outfits.
         dev.architectury.registry.client.level.entity.EntityRendererRegistry.register(
                 com.arcaneguilds.core.registry.ModRegistry.QUEST_NPC,

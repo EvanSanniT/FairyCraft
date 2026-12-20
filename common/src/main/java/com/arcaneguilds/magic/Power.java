@@ -95,34 +95,22 @@ public final class Power {
 
     /** Synchronizes {@code mage_max_health} and {@code mage_speed}; heals to full only when first applied. */
     /**
-     * Evan (Dec 20): vanilla armour can still be worn but does nothing. The armour that counts is the hidden-slot
-     * FairyCraft sets and drawn Requip sets ({@link Armour}), which never touch these attributes.
+     * PR 160 zeroed vanilla armour with this modifier. Evan (Dec 20, later): vanilla armour keeps its normal stats,
+     * they are just small next to FairyCraft power, so the old modifier is only removed from players who still carry it.
      */
     public static final ResourceLocation VANILLA_ARMOUR_OFF_ID = ArcaneGuilds.id("vanilla_armour_off");
 
-    /** Zeroes the player's vanilla armour and toughness (a -100% total modifier, so any worn piece counts for 0). */
-    static void vanillaArmourOff(ServerPlayer player) {
+    /** Removes the old vanilla-armour-off modifier, if a player still has it. */
+    static void vanillaArmourBack(ServerPlayer player) {
         for (var holder : java.util.List.of(Attributes.ARMOR, Attributes.ARMOR_TOUGHNESS)) {
             AttributeInstance attr = player.getAttribute(holder);
-            if (attr == null || attr.getModifier(VANILLA_ARMOUR_OFF_ID) != null) continue;
-            attr.addTransientModifier(new AttributeModifier(VANILLA_ARMOUR_OFF_ID, -1.0,
-                    AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            if (attr != null && attr.getModifier(VANILLA_ARMOUR_OFF_ID) != null) attr.removeModifier(VANILLA_ARMOUR_OFF_ID);
         }
-    }
-
-    /**
-     * Undoes what vanilla Protection enchantments will take off later in the hurt chain, so enchanted vanilla armour
-     * stays useless too. Vanilla scales by (1 - min(protection, 20) / 25); this divides by the same amount first.
-     */
-    public static float undoVanillaProtection(float amount, float protection) {
-        if (amount <= 0f || protection <= 0f) return amount;
-        float kept = 1f - Math.min(20f, protection) / 25f;
-        return amount / kept;
     }
 
     public static void syncAttributes(ServerPlayer player) {
         if (player == null) return;
-        vanillaArmourOff(player);
+        vanillaArmourBack(player);
         MagicData data = PlayerStore.INSTANCE.magic(player);
         boolean chosen = data.hasChosen();
         AttributeInstance healthAttr = player.getAttribute(Attributes.MAX_HEALTH);
@@ -230,10 +218,6 @@ public final class Power {
                         amount *= com.arcaneguilds.magic.kit.MagicRole.TANK_TAKEN;
                 }
             }
-            if (amount > 0f && !source.is(DamageTypeTags.BYPASSES_ENCHANTMENTS)
-                    && mage.level() instanceof net.minecraft.server.level.ServerLevel level)
-                amount = undoVanillaProtection(amount,
-                        net.minecraft.world.item.enchantment.EnchantmentHelper.getDamageProtection(level, mage, source));
         }
         return new IncomingResult(amount, fistHit, fistMonster);
     }

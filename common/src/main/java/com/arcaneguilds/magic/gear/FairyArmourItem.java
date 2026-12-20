@@ -73,4 +73,5 @@ public class FairyArmourItem extends Item {
             lines.add(Component.literal(set.rarity().label).withColor(set.rarity().color));
         lines.add(Component.translatable("item.arcaneguilds.fairy_armour.hint").withStyle(ChatFormatting.DARK_GRAY));
     }
+
 }

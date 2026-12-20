@@ -237,6 +237,13 @@ public final class ModNetwork {
                                         case "unison" -> {
                                             if (m.revision == d.revision) UnisonRaids.press(p);
                                         }
+                                        case "gear_show" -> {              // Evan (Dec 20): show armour on the body
+                                            try {
+                                                var gs = com.arcaneguilds.magic.kit.ArmourCatalog.Slot.valueOf(m.school.toUpperCase(java.util.Locale.ROOT));
+                                                com.arcaneguilds.magic.gear.GearSlots.toggleShown(p, gs);
+                                                send(p, false, false);
+                                            } catch (IllegalArgumentException ignored) {}
+                                        }
                                         case "exceed_toggle" -> {
                                             if (m.revision == d.revision) {
                                                 d.setLost(d.lost().withHideExceed(!d.lost().hideExceed()));
@@ -562,7 +569,7 @@ public final class ModNetwork {
         // Dec 20: the cosmetic column is what viewers draw on this player's body (head, chest, legs, feet).
         var looks = new net.minecraft.nbt.ListTag();
         for (var slot : com.arcaneguilds.magic.kit.ArmourCatalog.Slot.values()) {
-            var stack = com.arcaneguilds.magic.gear.GearSlots.cosmetic(target, slot);
+            var stack = com.arcaneguilds.magic.gear.GearSlots.look(target, slot);
             looks.add(stack.isEmpty() ? new CompoundTag() : stack.save(target.registryAccess()));
         }
         t.put("cosmetics", looks);

@@ -427,6 +427,7 @@ final class LookScenes {
         formBeat = -2;
         formCrowd = false;
         forms312b = false;
+        armourPage = -1;
         soulPage = -1;
         formPeakLive = 0;
     }
@@ -444,6 +445,8 @@ final class LookScenes {
 
     /** The eruption bench job: each beat shows the power-ups this many ticks into their eruption. */
     static boolean powerErupt;
+    /** Bench: the page of armour sets worn by the power-up line (-1 = off). */
+    static int armourPage = -1;
     private static final int[] ERUPT_AGES = {1, 3, 6, 11, 20};
     private static final int[] eruptBeat = new int[POWER_IDS.length];
     static {
@@ -486,6 +489,11 @@ final class LookScenes {
                 player.yBodyRot = player.yBodyRotO = 180;
                 level.addEntity(player);
                 FORMERS[i] = player;
+            }
+            if (armourPage >= 0) {
+                // Evan (Dec 20): eight armour sets per page, each worn in full in its own 3D look.
+                GearLook.benchLook(FORMERS[i].getId(), armourPage * 8 + i);
+                continue;
             }
             var tag = new net.minecraft.nbt.CompoundTag();
             tag.putInt("owner", FORMERS[i].getId());

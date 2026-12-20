@@ -485,6 +485,18 @@ final class AutoBench {
             LookScenes.dragonForceElements = true;
             LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("dragon-force-elements"));
         }));
+        // Evan (Dec 20): every FairyCraft armour set worn in 3D, eight per page.
+        for (int page = 0; page * 8 < ArmourModels.SETS.length; page++) {
+            final int p = page;
+            jobs.add(new Job("armour-sets-" + p, "powerups", () -> {
+                LookScenes.removeFormers();
+                LookScenes.dualModesClose = false;
+                LookScenes.powerErupt = false;
+                LookScenes.dragonForceElements = false;
+                LookScenes.armourPage = p;
+                LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("armour-sets-" + p));
+            }));
+        }
         jobs.add(new Job("wing-attack-close", "hero", () -> LookBench.catalog(root.resolve("wing-attack-close"),
                 move -> "arcaneguilds:fire_dragons_wing_attack".equals(move.id()))));
         jobs.add(new Job("wing-attack-side", "side", () -> LookBench.catalog(root.resolve("wing-attack-side"),
@@ -2245,7 +2257,7 @@ final class AutoBench {
                 com.arcaneguilds.magic.Casting.setDrawnItem(player, set);
             }
             if (benchLoadout.equals("armour-inventory")) {
-                // Cosmetics on, a useless vanilla chestplate in the vanilla slot, a spare FairyCraft piece in the bag.
+                // Cosmetics on, a vanilla chestplate (normal stats, not drawn) in the vanilla slot, a spare FairyCraft piece in the bag.
                 var gear = com.arcaneguilds.magic.gear.GearSlots.ready(player);
                 gear.setItem(com.arcaneguilds.magic.gear.GearSlots.COSMETIC,
                         new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_HELMET));
