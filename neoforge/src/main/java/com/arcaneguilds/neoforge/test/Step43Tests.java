@@ -204,4 +204,27 @@ public class Step43Tests {
                 "XP halves each clear: " + java.util.Arrays.toString(gains));
         h.succeed();
     }
+
+    @GameTest(template = "empty", batch = "quests")
+    public static void killedQuestBossLeavesAndDropsEmptyTintTeam(GameTestHelper h) {
+        var p = mage(h);
+        var q = quest("galuna_island/the_ice_demon");
+        var task = q.tasks().get(0);
+        var boss = Quests.spawnFoe(h.getLevel(), task, q, p.getUUID(), h.absolutePos(new BlockPos(3, 2, 3)));
+        h.assertTrue(boss != null, "Tinted quest boss spawns");
+        var board = h.getLevel().getScoreboard();
+        var team = boss.getTeam();
+        h.assertTrue(team != null && team.getName().startsWith("fc_qtint_"), "Boss joins tint team");
+        String teamName = team.getName();
+        String uuid = boss.getStringUUID();
+        h.assertTrue(team.getPlayers().contains(uuid), "Tint team lists live boss");
+
+        boss.kill();
+        h.assertTrue(board.getPlayersTeam(uuid) == null, "Killed boss no longer on any tint team");
+        var remaining = board.getPlayerTeam(teamName);
+        h.assertTrue(remaining == null || !remaining.getPlayers().contains(uuid),
+                "Tint team no longer lists killed boss");
+        h.assertTrue(remaining == null, "Empty tint team is dropped");
+        h.succeed();
+    }
 }

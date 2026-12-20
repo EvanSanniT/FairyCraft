@@ -24,7 +24,7 @@ import net.minecraft.world.item.ItemStack;
  *   <li>slots 0-3: FairyCraft armour (head, chest, legs, feet). It protects you and is never drawn.</li>
  *   <li>slots 4-7: cosmetics. Whatever sits here is what other players see on your body.</li>
  * </ul>
- * Vanilla armour still fits the vanilla slots but does nothing ({@code Power.vanillaArmourOff}). The columns are not
+ * Vanilla armour keeps its normal stats in the vanilla slots but is not drawn on players. The columns are not
  * part of the vanilla inventory, so they stay on death. Saved in the player's extra data.
  */
 public final class GearSlots {
@@ -70,6 +70,28 @@ public final class GearSlots {
         return ready(player).getItem(COSMETIC + slot.ordinal());
     }
 
+    /** Evan (Dec 20): FairyCraft armour can be shown on the body or not, per slot (saved in the player's data). */
+    public static final String SHOWN_KEY = "arcaneguilds.gear_shown";
+
+    public static boolean shown(Player player, Slot slot) {
+        return player instanceof ServerPlayer sp
+                && (com.arcaneguilds.core.platform.PlayerStore.INSTANCE.extra(sp).getInt(SHOWN_KEY) & (1 << slot.ordinal())) != 0;
+    }
+
+    public static void toggleShown(ServerPlayer player, Slot slot) {
+        var extra = com.arcaneguilds.core.platform.PlayerStore.INSTANCE.extra(player);
+        extra.putInt(SHOWN_KEY, extra.getInt(SHOWN_KEY) ^ (1 << slot.ordinal()));
+        onChange.accept(player);
+    }
+
+    /** What viewers see for {@code slot}: the cosmetic, else the FairyCraft piece if it is shown, else nothing. */
+    public static ItemStack look(Player player, Slot slot) {
+        var cosmetic = cosmetic(player, slot);
+        if (!cosmetic.isEmpty()) return cosmetic;
+        var armour = armour(player, slot);
+        return !armour.isEmpty() && shown(player, slot) ? armour : ItemStack.EMPTY;
+    }
+
     /** The FairyCraft slot for a vanilla equipment slot, or null (hands, body). */
     public static Slot slotFor(EquipmentSlot slot) {
         return switch (slot) {
@@ -86,7 +108,9 @@ public final class GearSlots {
         if (stack.isEmpty()) return true;
         Slot slot = Slot.values()[index % COSMETIC];
         if (index < COSMETIC) return FairyArmourItem.slotOf(stack) == slot && !FairyArmourItem.setOf(stack).isEmpty();
-        // Cosmetics: any wearable piece for that body slot. Vanilla armour is useless as armour but fine as a look.
+        // Cosmetics: any wearable piece for that body slot, shown as a look only (no stats from this column).
+        // A spare FairyCraft piece here shows its own 3D look.
+        if (FairyArmourItem.slotOf(stack) == slot) return !FairyArmourItem.setOf(stack).isEmpty();
         return stack.getItem() instanceof ArmorItem armor && slotFor(armor.getEquipmentSlot()) == slot;
     }
 
