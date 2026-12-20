@@ -384,7 +384,7 @@ public final class Quests {
             magic.earnJewel(r.jewel());
             PlayerStore.INSTANCE.setMagic(p, magic);
         }
-        if (r.cache() != null) com.arcaneguilds.magic.ArmourFinds.questReward(p, r.cache());
+        if (r.cache() != null) com.arcaneguilds.magic.Armour.grantReward(p, r.cache());
         for (var it : r.items()) {
             Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(it.id()));
             give(p, new ItemStack(item, Math.max(1, it.count())));

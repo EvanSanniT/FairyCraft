@@ -54,6 +54,17 @@ WORLD = [
     ("black_dragon_scale_mail", "Black Dragon Scale Mail", "legendary", 600),
 ]
 
+# Sets that fill a rarity gap in a rating band, each with its own name (Claude, Dec 19; Evan to approve).
+WORLD += [
+    ("galuna_moonstone_mail", "Galuna Moonstone Mail", "legendary", 99),
+    ("era_council_warden_plate", "Era Council Warden Plate", "legendary", 190),
+    ("sun_palace_regalia", "Sun Palace Regalia", "legendary", 295),
+    ("tenrou_pilgrims_robe", "Tenrou Pilgrim's Robe", "uncommon", 341),
+    ("abyss_palace_relic_mail", "Abyss Palace Relic Mail", "legendary", 495),
+    ("bellwake_dockhand_coat", "Bellwake Dockhand Coat", "common", 505),
+]
+WORLD.sort(key=lambda entry: entry[3])
+
 RARITY = {"common": 0.85, "uncommon": 0.95, "rare": 1.05, "epic": 1.15, "legendary": 1.25}
 
 def curve(points, rating, key):

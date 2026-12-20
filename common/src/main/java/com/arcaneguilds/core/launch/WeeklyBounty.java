@@ -73,7 +73,7 @@ public final class WeeklyBounty {
         PlayerStore.INSTANCE.setMagic(p, magic);
         Progression.addXp(p, hunt.xp());
         // Step 4.7 (Evan, Dec 19): quests give armour too; the weekly bounty always gives a Rare cache.
-        com.arcaneguilds.magic.ArmourFinds.questReward(p, com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.RARE);
+        com.arcaneguilds.magic.Armour.grantReward(p, com.arcaneguilds.magic.kit.ArsenalEntry.Rarity.RARE);
         if (!tag.getBoolean(BLUEPRINT_REWARD)) {
             tag.putBoolean(BLUEPRINT_REWARD, true);
             EngineeringBench.grantReward(p, "river_boat");

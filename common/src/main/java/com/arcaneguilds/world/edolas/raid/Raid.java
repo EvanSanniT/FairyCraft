@@ -1,6 +1,8 @@
 package com.arcaneguilds.world.edolas.raid;
 
 import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.magic.Armour;
+import com.arcaneguilds.magic.kit.ArsenalEntry.Rarity;
 import com.arcaneguilds.world.edolas.Edolas;
 import com.arcaneguilds.world.edolas.boss.BossRules.Boss;
 import com.arcaneguilds.world.edolas.boss.Bosses;
@@ -42,7 +44,7 @@ import java.util.function.LongSupplier;
  * {@link RaidRules#MIN_PLAYERS} raiders in the arena unless forced. Starting sets out the boss, the hangar's
  * {@link RaidRules#TURRETS} turrets and four Sky Skiffs with Tier III engines (raid property: their engines and fuel
  * are lost if one breaks). Everyone who enters the arena while it runs is a raider; on the kill, each raider not yet
- * rewarded this week gets the Kingslayer armour and the title {@value RaidRules#TITLE}.
+ * rewarded this week gets the Kingslayer armour, an Epic armour cache and the title {@value RaidRules#TITLE}.
  */
 public final class Raid {
     private static final Logger LOG = LoggerFactory.getLogger("ArcaneGuilds");
@@ -232,6 +234,7 @@ public final class Raid {
             var s = new ItemStack(item.get());
             if (!p.getInventory().add(s)) p.drop(s, false);
         }
+        Armour.grantReward(p, Rarity.EPIC);
         grantTitle(p);
         p.sendSystemMessage(Component.literal("You claim the Kingslayer armour and the title \"" + RaidRules.TITLE + "\".")
                 .withStyle(ChatFormatting.LIGHT_PURPLE));

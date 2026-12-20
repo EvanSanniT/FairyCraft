@@ -1,5 +1,7 @@
 package com.arcaneguilds.neoforge.test;
 
+import com.arcaneguilds.core.registry.ModRegistry;
+import com.arcaneguilds.magic.kit.ArsenalEntry.Rarity;
 import com.arcaneguilds.world.edolas.counterpart.CounterpartData;
 import com.arcaneguilds.world.edolas.counterpart.CounterpartQuest;
 import com.arcaneguilds.world.edolas.counterpart.CounterpartRegistry;
@@ -67,6 +69,8 @@ public class CounterpartTests {
             h.assertTrue(r.state == State.HELPED, "the story ends helped");
             h.assertTrue(!c.isAlive(), "the double fades away");
             h.assertTrue(hasCharm(p, r.name), "the owner gets <Name>'s Mirror Charm");
+            h.assertTrue(p.getInventory().countItem(ModRegistry.ARMOUR_CACHES.get(Rarity.RARE).get()) == 1,
+                    "helping your double awards one Rare armour cache");
         } finally {
             cleanUp(h, p, stranger);
         }
@@ -86,6 +90,8 @@ public class CounterpartTests {
             c.hurt(level.damageSources().playerAttack(p), 1000);
             h.assertTrue(r.state == State.FOUGHT, "beating them ends the story");
             h.assertTrue(hasCharm(p, r.name), "the charm is won");
+            h.assertTrue(p.getInventory().countItem(ModRegistry.ARMOUR_CACHES.get(Rarity.RARE).get()) == 1,
+                    "defeating your double awards the same Rare armour cache");
             var stack = p.getInventory().items.stream().filter(s -> s.is(CounterpartRegistry.MIRROR_CHARM.get())).findFirst().orElseThrow();
             h.assertTrue(stack.get(DataComponents.LORE) != null, "the charm remembers how it was won");
         } finally {

@@ -1,5 +1,7 @@
 package com.arcaneguilds.world.edolas.counterpart;
 
+import com.arcaneguilds.magic.Armour;
+import com.arcaneguilds.magic.kit.ArsenalEntry.Rarity;
 import com.arcaneguilds.world.edolas.Edolas;
 import com.arcaneguilds.world.edolas.EdolasData;
 import com.arcaneguilds.world.edolas.counterpart.CounterpartRules.State;
@@ -36,8 +38,8 @@ import java.util.UUID;
 
 /**
  * E3.6: wakes each player's counterpart after their first hour in Edolas, brings it into the world while anyone is
- * near its spot, hands out rumours, and runs the help-or-fight ending. The reward either way is
- * "<Name>'s Mirror Charm".
+ * near its spot, hands out rumours, and runs the help-or-fight ending. Either ending rewards
+ * "<Name>'s Mirror Charm" and a Rare armour cache.
  */
 public final class CounterpartQuest {
     static final ResourceLocation TRAITS_FILE = ResourceLocation.fromNamespaceAndPath("arcaneguilds", "edolas/counterpart_traits.json");
@@ -281,6 +283,7 @@ public final class CounterpartQuest {
         CounterpartData.get(p.server).setDirty();
         var charm = charm(r.name, end);
         if (!p.getInventory().add(charm)) p.drop(charm, false);
+        Armour.grantReward(p, Rarity.RARE);
         p.serverLevel().sendParticles(ParticleTypes.END_ROD, c.getX(), c.getY() + 1, c.getZ(), 30, 0.4, 0.8, 0.4, 0.02);
         p.serverLevel().playSound(null, c.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.NEUTRAL, 1, 1.2f);
         if (c.isAlive()) c.discard();
