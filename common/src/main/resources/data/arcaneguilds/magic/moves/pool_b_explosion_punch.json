@@ -3,28 +3,31 @@
   "school": "arcaneguilds:demon",
   "slot": 1,
   "role": "single_target",
-  "shape": "lane",
+  "shape": "strike",
   "cast": {
     "type": "instant",
-    "windup_ticks": 6
+    "windup_ticks": 4
   },
-  "cost": 9,
-  "cooldown_ticks": 20,
+  "cost": 8,
+  "cooldown_ticks": 19,
   "damage": 12,
-  "range": 22,
+  "range": 14,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:lane",
-    "width": 0.7,
-    "pierce": true,
-    "slow_ticks": 30,
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.9,
+    "knockback": 0.55,
+    "vertical_push": 0.2,
+    "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "the_dukes_guard"
+    "scroll_quest": "daybreak/the_dukes_guard"
   },
   "fx": {
     "seal": "demon",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_explosion_punch"
   },
   "element": "dark",

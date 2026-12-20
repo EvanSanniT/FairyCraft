@@ -9,7 +9,7 @@
     "windup_ticks": 5
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 22,
   "damage": 10,
   "range": 12,
   "radius": 0,
@@ -22,10 +22,11 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "lightning_heir"
+    "scroll_quest": "battle_of_fairy_tail/lightning_heir"
   },
   "fx": {
     "seal": "ice_make",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_ice_make_death_scythe"
   },
   "element": "ice",

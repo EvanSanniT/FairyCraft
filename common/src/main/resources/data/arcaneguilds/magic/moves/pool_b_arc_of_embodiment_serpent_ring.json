@@ -9,7 +9,7 @@
     "windup_ticks": 8
   },
   "cost": 6,
-  "cooldown_ticks": 25,
+  "cooldown_ticks": 26,
   "damage": 9,
   "range": 0,
   "radius": 3.5,
@@ -22,12 +22,11 @@
     "effects": "slowness:60:0,poison:40:0",
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
   },
   "fx": {
     "seal": "script_magic",
     "tint": "#F2C14E",
-    "ring_tint": "#FFF1B8",
     "preset": "arcaneguilds:pool_b_arc_of_embodiment_serpent_ring"
   },
   "element": "arcane",

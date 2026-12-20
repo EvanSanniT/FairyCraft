@@ -9,7 +9,7 @@
     "windup_ticks": 8
   },
   "cost": 11,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 21,
   "damage": 12,
   "range": 16,
   "radius": 2.8,
@@ -22,10 +22,11 @@
     "duration_ticks": 16,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "the_lullaby_awakens"
+    "scroll_quest": "eisenwald/the_lullaby_awakens"
   },
   "fx": {
     "seal": "water",
+    "tint": "#53C8F4",
     "preset": "arcaneguilds:pool_b_riptide_spiral"
   },
   "element": "water",

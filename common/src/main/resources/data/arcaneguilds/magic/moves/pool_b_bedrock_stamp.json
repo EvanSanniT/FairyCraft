@@ -9,7 +9,7 @@
     "windup_ticks": 5
   },
   "cost": 9,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 21,
   "damage": 10,
   "range": 0,
   "radius": 3.2,
@@ -27,6 +27,7 @@
   },
   "fx": {
     "seal": "earth",
+    "tint": "#B88456",
     "preset": "arcaneguilds:pool_b_bedrock_stamp"
   },
   "element": "earth",

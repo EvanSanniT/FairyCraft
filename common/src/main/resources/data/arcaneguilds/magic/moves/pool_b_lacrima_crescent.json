@@ -9,7 +9,7 @@
     "windup_ticks": 6
   },
   "cost": 9,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 21,
   "damage": 12,
   "range": 22,
   "radius": 0,
@@ -21,10 +21,11 @@
     "slow_ticks": 30,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
   },
   "fx": {
     "seal": "edolas_staves",
+    "tint": "#CF97FF",
     "preset": "arcaneguilds:pool_b_lacrima_crescent"
   },
   "element": "earth",

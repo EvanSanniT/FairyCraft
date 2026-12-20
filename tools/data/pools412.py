@@ -6,10 +6,14 @@ so the generator still works after the approval document is removed.
 
 import copy
 import json
+import math
 from pathlib import Path
 import re
 import unicodedata
 import zlib
+
+from balance313 import max_reach, move_kind as power_kind, score_move
+from items49 import SCHOOL_TINTS
 
 DATA = Path("common/src/main/resources/data/arcaneguilds")
 MAGIC = DATA / "magic"
@@ -61,10 +65,11 @@ NAMES = {
 }
 
 STORY_QUESTS = (
-    "the_dukes_guard", "the_lullaby_awakens", "the_ice_demon", "phantom_lord_master",
-    "spirits_trial", "the_towers_holy_mage", "lightning_heir",
+    "daybreak/the_dukes_guard", "eisenwald/the_lullaby_awakens", "galuna_island/the_ice_demon",
+    "phantom_lord/phantom_lord_master", "loke/spirits_trial", "tower_of_heaven/the_towers_holy_mage",
+    "battle_of_fairy_tail/lightning_heir",
 )
-OTHER_QUESTS = ("weekly_outlaw_chief", "band_75_high_hunt", "band_88_storm_lacrima")
+OTHER_QUESTS = ("weeklies/weekly_outlaw_chief", "job_board/band_75_high_hunt", "job_board/band_88_storm_lacrima")
 CHESTS = ("common_chest", "temple_chest", "deep_chest")
 
 GUARDS = ("wall", "shield", "parry", "guard", "mantle", "cloak", "ward", "screen",
@@ -92,25 +97,63 @@ SIGNATURES = {
     "spica_hole": ("fleuve_detoiles", None),
     "lion_maiden": ("earth_wave", None),
     "evil_orb": ("abyss_flare", None),
-    "evil_shower": ("dark_pulse", None),
-    "explosion_punch": ("shadow_claw", None),
+    "evil_shower": ("thunder_crack", None),
+    "explosion_punch": ("giant_fist", None),
     "deus_eques": ("vernier", None),
-    "deus_corona": ("armor", None),
-    "fire_dragons_brilliant_flame": ("fire_dragons_grip_strike", None),
+    "deus_corona": ("iron_dragons_scales", None),
+    "fire_dragons_brilliant_flame": ("fire_gods_kagutsuchi", None),
     "iron_dragons_foot_blade": ("iron_dragons_sword", None),
-    "ice_make_floor": ("ice_make_ice_geyser", None),
-    "ice_make_arrows": ("ice_make_super_freeze_arrow", None),
+    "iron_dragons_anvil_drop": ("ice_devils_zeroth_destruction_bow", "giant_stomp"),
+    "ice_make_floor": ("ice_make_ice_impact", None),
+    "ice_make_arrows": ("ice_make_lance", None),
     "ice_make_cocoon": ("ice_make_shield", None),
     "ice_make_cold_slicer": ("ice_make_cold_excalibur", None),
     "ice_make_crescent_blades": ("ice_make_hammer", None),
-    "ice_make_heavy_knights": ("ice_make_snow_dragon", None),
+    "ice_make_heavy_knights": ("ice_make_hammer", None),
     "ice_make_death_scythe": ("ice_make_battle_axe", None),
     "ice_make_gungnir": ("ice_make_lance", None),
     "solid_script_carriage": ("solid_script_drill", None),
     "heavenly_body_sema": ("earth_wave", "heavenly_body_sema"),
     "direct_line_blink": ("direct_line_recall", None),
     "sky_dragons_healing_skyway": ("armor", None),
-    "wind_wall": ("iron_rock_wall", "storm_mail"),
+    "wind_wall": ("iron_rock_wall", None),
+}
+# The signature capstone should match the school's action and target shape.
+CAPSTONES = {
+    "animal_soul": "animal_soul_bird_dive",
+    "arc_of_embodiment": "arc_of_embodiment_golem_fist",
+    "arc_of_time": "last_ages",
+    "beast": "beast_arm_bear",
+    "card_magic": "random_throwing",
+    "celestial_spirit": "earth_wave",
+    "crash": "crash_rupture",
+    "demon": "eclipse_dive",
+    "earth": "rock_mountain",
+    "edolas_staves": "five_layered_sacred_song",
+    "fire": "purple_net",
+    "fire_dragon_slayer": "crimson_lotus_exploding_flame_blade",
+    "fire_god_slayer": "fire_gods_kagutsuchi",
+    "gravity_sword": "crush_kata",
+    "guns_magic": "tornado_shot",
+    "high_speed": "high_speed_gale_strike",
+    "ice_devil_slayer": "ice_devils_zeroth_destruction_bow",
+    "iron_dragon_slayer": "ice_devils_zeroth_destruction_bow",
+    "lightning": "storm_cell",
+    "lightning_dragon_slayer": "lightning_dragons_storm_field",
+    "lightning_god_slayer": "lightning_gods_judgment",
+    "memory_make": "night_of_falling_stars",
+    "poison_dragon_slayer": "poison_dragons_rot_burst",
+    "script_magic": "dark_ecriture_suffering",
+    "seith_magic": "victory_formation",
+    "sensory_link": "maguilty_ward",
+    "shadow_dragon_slayer": "shadow_dragons_eclipse",
+    "sky_god_slayer": "sky_gods_storm_crown",
+    "solid_script": "solid_script_guard",
+    "sword_magic": "requip_sword_storm",
+    "titan": "giant_stomp",
+    "water": "water_cyclone",
+    "white_dragon_slayer": "holy_ray",
+    "wind": "emera_baram",
 }
 ANIMALS = ("cat", "penguin", "rabbit", "penguin", "bird", "rabbit", "cat", "bird")
 
@@ -178,10 +221,12 @@ def usable(move, own_school):
             and "speed:120:3" not in behavior.get("self_effects", ""))
 
 
-def choose_donor(title, school_id, schools, moves, pool, used):
+def choose_donor(title, index, school_id, schools, moves, pool, used):
     name = slug(title)
     if name in SIGNATURES:
         return SIGNATURES[name][0]
+    if index == 7 and school_id in CAPSTONES:
+        return CAPSTONES[school_id]
     kind = name_kind(title)
     tier = schools[school_id].get("lost_magic", False)
     seed = zlib.crc32(name.encode())
@@ -200,40 +245,45 @@ def choose_donor(title, school_id, schools, moves, pool, used):
     raise ValueError(f"No eligible donor for {title}")
 
 
-def dragon_multiplier(school):
-    lost = school.get("lost") or {}
-    return 1.1 if lost.get("family") == "dragon" and 1 in lost.get("generations", []) else 1.0
-
-
-def band_key(school, move, starter=False):
-    prefix = "lost_" if school.get("lost_magic", False) else ""
-    kind = "defense" if is_defense(move) else "attack"
-    return prefix + ("starter" if starter else "pool") + "." + kind
-
-
-def convert(move, donor, donor_school, target_school, target, bands, index):
-    starter = NAMESPACE + donor in donor_school["starter_moves"]
-    ratio = bands[band_key(donor_school, move, starter)] / bands[band_key(target_school, move)]
-    if not is_defense(move) and move.get("damage", 0) > 0:
-        ratio *= dragon_multiplier(target_school) / dragon_multiplier(donor_school)
+def convert(move, target, index):
     result = copy.deepcopy(move)
-    # Wind-up, reach, targets, Mana and the behavior stay in the donor's tested envelope.
-    result["cooldown_ticks"] = max(10, round(move["cooldown_ticks"] * ratio))
     result.pop("form", None)
     result.pop("requires_item", None)
     result.pop("signature", None)
+    result["behavior"].pop("clash_roar", None)
     for key in ("form", "requires_item"):
         if key in target:
             result[key] = target[key]
-    if target["school"] == NAMESPACE + "animal_soul":
+    school_id = data_id(target["school"])
+    if school_id == "animal_soul":
         result["form"] = NAMESPACE + "animal_soul_" + ANIMALS[index]
-    if data_id(target["school"]) not in ("sky_dragon_slayer",) and donor_school != target_school:
-        assert move.get("range", 0) <= 24, donor
     result["school"] = target["school"]
     result["element"] = target["element"]
     result["damage_type"] = target.get("damage_type", "magic")
-    result["fx"] = {key: value for key, value in target.get("fx", {}).items() if key in ("seal", "tint", "ring_tint")}
+    target_fx = target.get("fx", {})
+    result["fx"] = {
+        "seal": target_fx.get("seal", school_id),
+        "tint": target_fx.get("tint") or SCHOOL_TINTS.get(school_id, "#E0E8FF"),
+    }
+    if index == 7 and result.get("damage", 0) > 0:
+        # A harder hit on the capstone can cost more recovery time within the same band.
+        result["damage"] = round(result["damage"] * 1.25, 1)
     return result
+
+
+def tune(move, school, bands):
+    prefix = "lost_" if school.get("lost_magic", False) else ""
+    band = bands[prefix + "pool." + power_kind(move)]
+    move["range"] = min(move.get("range", 0), max_reach(move))
+    target = band * (1.10 if move["behavior"].get("ladder_prestige") else 0.98)
+    move["cooldown_ticks"] = 20
+    cooldown = 20 * score_move(move, school, {}) / target
+    if cooldown < 10:
+        move["cost"] = max(1, math.floor(move["cost"] * cooldown / 10))
+        cooldown = 20 * score_move(move, school, {}) / target
+    move["cooldown_ticks"] = max(10, round(cooldown))
+    if abs(score_move(move, school, {}) / band - 1) > 0.15:
+        raise ValueError(f"PowerScore outside pool band: {move['title']}")
 
 
 def save_looks(aliases):
@@ -313,10 +363,10 @@ def main():
             move_id = PREFIX + name
             full_id = NAMESPACE + move_id
             ids.append(full_id)
-            donor = choose_donor(title, school_id, schools, moves, pool, used)
+            donor = choose_donor(title, index, school_id, schools, moves, pool, used)
             used.add(donor)
             base = moves[donor]
-            result = convert(base, donor, schools[data_id(base["school"])], school, target, bands, index)
+            result = convert(base, target, index)
             result["title"] = title
             result["source"] = {"canon": entry.startswith("*")}
             params = result["behavior"]
@@ -339,12 +389,12 @@ def main():
             result["fx"]["preset"] = full_id
             if name == "direct_line_blink":
                 # The bounded mark-and-return branch already used by the Waystone.
-                params["kind"] = "waystone"
+                params.update(kind="waystone", combat_lock_ticks=100)
+                result["range"] = 24
             if name == "ice_make_floor":
                 # Only the hit area and chill are copied. No ice blocks are placed.
                 params["slow_ticks"] = max(params.get("slow_ticks", 0), 25)
-            if name == "wind_wall":
-                params["kind"] = "shield"
+            tune(result, school, bands)
             write(MAGIC / "moves" / f"{move_id}.json", result)
             additions[f"move.arcaneguilds.{move_id}"] = title
         school["pool_moves"] = [old for old in school["pool_moves"] if not data_id(old).startswith(PREFIX)] + ids

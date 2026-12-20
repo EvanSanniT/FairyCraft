@@ -20,10 +20,11 @@
     "self_effects": "slow_falling:120:0,jump_boost:120:1",
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
   },
   "fx": {
     "seal": "celestial_spirit",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_celestial_magic_astral_lifeline"
   },
   "element": "light",

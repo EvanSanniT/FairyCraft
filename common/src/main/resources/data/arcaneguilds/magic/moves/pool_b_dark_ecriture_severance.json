@@ -9,7 +9,7 @@
     "windup_ticks": 5
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 21,
   "damage": 7,
   "range": 14,
   "radius": 0,
@@ -23,10 +23,11 @@
     "self_effects": "speed:60:1",
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "the_towers_holy_mage"
+    "scroll_quest": "tower_of_heaven/the_towers_holy_mage"
   },
   "fx": {
     "seal": "script_magic",
+    "tint": "#B667F0",
     "preset": "arcaneguilds:pool_b_dark_ecriture_severance"
   },
   "element": "dark",

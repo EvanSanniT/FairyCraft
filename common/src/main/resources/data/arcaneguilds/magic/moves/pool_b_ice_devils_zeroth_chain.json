@@ -8,7 +8,7 @@
     "windup_ticks": 8
   },
   "cost": 7,
-  "cooldown_ticks": 22,
+  "cooldown_ticks": 23,
   "damage": 17,
   "range": 5,
   "radius": 0,
@@ -22,12 +22,11 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
   },
   "fx": {
     "seal": "ice",
     "tint": "#85C5FF",
-    "ring_tint": "#C1E2FF",
     "preset": "arcaneguilds:pool_b_ice_devils_zeroth_chain"
   },
   "damage_type": "magic",

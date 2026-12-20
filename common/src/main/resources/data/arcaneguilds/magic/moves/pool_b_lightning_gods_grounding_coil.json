@@ -27,7 +27,6 @@
   "fx": {
     "seal": "lightning",
     "tint": "#1B1528",
-    "ring_tint": "#9A6FD1",
     "preset": "arcaneguilds:pool_b_lightning_gods_grounding_coil"
   },
   "element": "lightning",

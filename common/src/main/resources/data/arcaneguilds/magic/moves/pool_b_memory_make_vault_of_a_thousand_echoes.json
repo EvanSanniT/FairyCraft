@@ -1,32 +1,32 @@
 {
   "title": "Memory-Make: Vault of a Thousand Echoes",
   "school": "arcaneguilds:memory_make",
-  "slot": 4,
+  "slot": 2,
   "role": "aoe",
-  "shape": "lane",
+  "shape": "rain",
   "cast": {
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 8,
-  "cooldown_ticks": 28,
-  "damage": 11,
-  "range": 24,
-  "radius": 0,
-  "max_targets": 4,
+  "cost": 11,
+  "cooldown_ticks": 21,
+  "damage": 15.0,
+  "range": 16,
+  "radius": 3,
+  "max_targets": 5,
   "behavior": {
-    "type": "arcaneguilds:lane",
-    "width": 0.8,
-    "pierce": true,
-    "effects": "slowness:40:0",
+    "type": "arcaneguilds:rain",
+    "waves": 3,
+    "wave_interval_ticks": 4,
+    "reset_immunity": true,
+    "fx_height": 7,
     "step412": true,
     "ladder_prestige": 4,
-    "scroll_quest": "spirits_trial"
+    "scroll_quest": "loke/spirits_trial"
   },
   "fx": {
     "seal": "script_magic",
     "tint": "#B465E8",
-    "ring_tint": "#EDD7FF",
     "preset": "arcaneguilds:pool_b_memory_make_vault_of_a_thousand_echoes"
   },
   "element": "arcane",

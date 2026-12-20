@@ -27,7 +27,6 @@
   "fx": {
     "seal": "fire",
     "tint": "#211016",
-    "ring_tint": "#D92A51",
     "preset": "arcaneguilds:pool_b_fire_gods_cauterizing_ring"
   },
   "element": "fire",

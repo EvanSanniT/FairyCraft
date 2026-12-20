@@ -9,7 +9,7 @@
     "windup_ticks": 7
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 18,
   "damage": 4,
   "range": 20,
   "radius": 0,
@@ -24,10 +24,11 @@
     "reset_immunity": true,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "the_lullaby_awakens"
+    "scroll_quest": "eisenwald/the_lullaby_awakens"
   },
   "fx": {
     "seal": "guns_magic",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_flare_round"
   },
   "element": "physical",

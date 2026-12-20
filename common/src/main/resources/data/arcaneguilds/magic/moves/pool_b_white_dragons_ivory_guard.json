@@ -8,7 +8,7 @@
     "windup_ticks": 8
   },
   "cost": 5,
-  "cooldown_ticks": 35,
+  "cooldown_ticks": 36,
   "damage": 0,
   "range": 0,
   "radius": 0,
@@ -19,12 +19,11 @@
     "damage_reduction": 0.25,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "the_ice_demon"
+    "scroll_quest": "galuna_island/the_ice_demon"
   },
   "fx": {
     "seal": "heavenly_body",
     "tint": "#FFF4C8",
-    "ring_tint": "#E6EFFF",
     "preset": "arcaneguilds:pool_b_white_dragons_ivory_guard"
   },
   "damage_type": "magic",

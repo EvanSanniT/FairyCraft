@@ -28,6 +28,7 @@
   },
   "fx": {
     "seal": "animal_soul",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_animal_soul_spring_heel"
   },
   "element": "physical",

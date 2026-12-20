@@ -1,24 +1,24 @@
 {
   "title": "Lightning God's Thunder Vault",
-  "school": "arcaneguilds:lightning_god_slayer",
-  "slot": 4,
+  "slot": 3,
   "role": "aoe",
-  "shape": "lane",
+  "shape": "cone",
   "cast": {
     "type": "instant",
-    "windup_ticks": 8
+    "windup_ticks": 10
   },
-  "cost": 7,
-  "cooldown_ticks": 28,
-  "damage": 10,
-  "range": 24,
-  "radius": 0,
-  "max_targets": 3,
+  "cost": 6,
+  "cooldown_ticks": 27,
+  "damage": 12.5,
+  "range": 12,
+  "radius": 3,
+  "max_targets": 4,
   "behavior": {
-    "type": "arcaneguilds:lane",
-    "width": 0.7,
-    "pierce": true,
-    "break_guard": true,
+    "type": "arcaneguilds:cone",
+    "half_angle_deg": 24,
+    "duration_ticks": 16,
+    "knockback": 0.25,
+    "vertical_push": 0.1,
     "step412": true,
     "ladder_prestige": 3,
     "scroll_chest": "deep_chest"
@@ -26,11 +26,11 @@
   "fx": {
     "seal": "lightning",
     "tint": "#1B1528",
-    "ring_tint": "#9A6FD1",
     "preset": "arcaneguilds:pool_b_lightning_gods_thunder_vault"
   },
-  "element": "lightning",
   "damage_type": "magic",
+  "school": "arcaneguilds:lightning_god_slayer",
+  "element": "lightning",
   "source": {
     "canon": false
   }

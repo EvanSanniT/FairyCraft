@@ -9,7 +9,7 @@
     "windup_ticks": 8
   },
   "cost": 6,
-  "cooldown_ticks": 28,
+  "cooldown_ticks": 29,
   "damage": 14,
   "range": 24,
   "radius": 0,
@@ -25,7 +25,6 @@
   "fx": {
     "seal": "lightning",
     "tint": "#1B1528",
-    "ring_tint": "#9A6FD1",
     "preset": "arcaneguilds:pool_b_lightning_gods_black_sheet_lightning"
   },
   "element": "lightning",

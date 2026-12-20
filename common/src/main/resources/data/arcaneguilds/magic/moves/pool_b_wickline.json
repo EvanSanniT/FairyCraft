@@ -22,7 +22,7 @@
     "slow_amp": 1,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "band_75_high_hunt"
+    "scroll_quest": "job_board/band_75_high_hunt"
   },
   "fx": {
     "seal": "fire",

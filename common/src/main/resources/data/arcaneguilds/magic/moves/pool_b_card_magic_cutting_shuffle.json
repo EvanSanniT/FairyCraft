@@ -9,7 +9,7 @@
     "windup_ticks": 6
   },
   "cost": 9,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 21,
   "damage": 12,
   "range": 22,
   "radius": 0,
@@ -21,10 +21,11 @@
     "slow_ticks": 30,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "spirits_trial"
+    "scroll_quest": "loke/spirits_trial"
   },
   "fx": {
     "seal": "card_magic",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_card_magic_cutting_shuffle"
   },
   "element": "fire",

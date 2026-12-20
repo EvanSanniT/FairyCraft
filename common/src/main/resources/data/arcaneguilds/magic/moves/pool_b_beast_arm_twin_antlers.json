@@ -9,7 +9,7 @@
     "windup_ticks": 7
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 19,
   "damage": 12,
   "range": 24,
   "radius": 0,
@@ -19,10 +19,11 @@
     "width": 0.5,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "the_towers_holy_mage"
+    "scroll_quest": "tower_of_heaven/the_towers_holy_mage"
   },
   "fx": {
     "seal": "beast",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_beast_arm_twin_antlers"
   },
   "element": "physical",

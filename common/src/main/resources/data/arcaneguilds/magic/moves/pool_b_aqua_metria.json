@@ -9,7 +9,7 @@
     "windup_ticks": 8
   },
   "cost": 11,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 21,
   "damage": 12,
   "range": 16,
   "radius": 2.8,
@@ -26,6 +26,7 @@
   },
   "fx": {
     "seal": "celestial_spirit",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_aqua_metria"
   },
   "element": "light",

@@ -9,7 +9,7 @@
     "windup_ticks": 5
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 21,
   "damage": 7,
   "range": 14,
   "radius": 0,
@@ -23,10 +23,11 @@
     "self_effects": "speed:60:1",
     "step412": true,
     "ladder_rank": "B",
-    "scroll_quest": "band_75_high_hunt"
+    "scroll_quest": "job_board/band_75_high_hunt"
   },
   "fx": {
     "seal": "titan",
+    "tint": "#E0AF71",
     "preset": "arcaneguilds:pool_b_giant_heel_tap"
   },
   "element": "physical",

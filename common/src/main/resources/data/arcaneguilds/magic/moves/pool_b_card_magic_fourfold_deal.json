@@ -9,7 +9,7 @@
     "windup_ticks": 8
   },
   "cost": 11,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 22,
   "damage": 12,
   "range": 18,
   "radius": 2.6,
@@ -27,6 +27,7 @@
   },
   "fx": {
     "seal": "card_magic",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_card_magic_fourfold_deal"
   },
   "element": "fire",

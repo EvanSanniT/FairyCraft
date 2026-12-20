@@ -9,7 +9,7 @@
     "windup_ticks": 8
   },
   "cost": 5,
-  "cooldown_ticks": 32,
+  "cooldown_ticks": 30,
   "damage": 11,
   "range": 14,
   "radius": 0,
@@ -22,12 +22,11 @@
     "anchor_target": true,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "phantom_lord_master"
+    "scroll_quest": "phantom_lord/phantom_lord_master"
   },
   "fx": {
     "seal": "ice",
     "tint": "#85C5FF",
-    "ring_tint": "#C1E2FF",
     "preset": "arcaneguilds:pool_b_ice_devils_frost_seal"
   },
   "element": "ice",

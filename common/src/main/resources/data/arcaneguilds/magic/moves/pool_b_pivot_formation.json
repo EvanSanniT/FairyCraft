@@ -9,7 +9,7 @@
     "windup_ticks": 5
   },
   "cost": 9,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 23,
   "damage": 6,
   "range": 24,
   "radius": 0,
@@ -24,10 +24,11 @@
     "reset_immunity": true,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "lightning_heir"
+    "scroll_quest": "battle_of_fairy_tail/lightning_heir"
   },
   "fx": {
     "seal": "seith_magic",
+    "tint": "#AE86EA",
     "preset": "arcaneguilds:pool_b_pivot_formation"
   },
   "element": "dark",

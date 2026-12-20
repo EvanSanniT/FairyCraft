@@ -20,12 +20,11 @@
     "swap_ally": false,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
   },
   "fx": {
     "seal": "script_magic",
     "tint": "#8054B3",
-    "ring_tint": "#66429B",
     "preset": "arcaneguilds:pool_b_shadow_dragons_blackout_mantle"
   },
   "element": "dark",

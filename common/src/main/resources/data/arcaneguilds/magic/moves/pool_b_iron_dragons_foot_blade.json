@@ -8,7 +8,7 @@
     "windup_ticks": 8
   },
   "cost": 6,
-  "cooldown_ticks": 24,
+  "cooldown_ticks": 26,
   "damage": 16,
   "range": 5,
   "radius": 0,
@@ -20,7 +20,7 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "B",
-    "scroll_quest": "band_75_high_hunt"
+    "scroll_quest": "job_board/band_75_high_hunt"
   },
   "fx": {
     "seal": "earth",

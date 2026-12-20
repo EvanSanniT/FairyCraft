@@ -9,7 +9,7 @@
     "windup_ticks": 7
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 18,
   "damage": 4,
   "range": 20,
   "radius": 0,
@@ -28,6 +28,7 @@
   },
   "fx": {
     "seal": "wind",
+    "tint": "#BAF6DD",
     "preset": "arcaneguilds:pool_b_kitewind_blade"
   },
   "element": "wind",

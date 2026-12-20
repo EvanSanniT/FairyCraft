@@ -1,38 +1,36 @@
 {
   "title": "White Dragon's Daybreak Pillar",
-  "slot": 3,
-  "role": "single_target",
-  "shape": "strike",
+  "school": "arcaneguilds:white_dragon_slayer",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "rain",
   "cast": {
     "type": "instant",
-    "windup_ticks": 6
+    "windup_ticks": 8
   },
-  "cost": 6,
-  "cooldown_ticks": 24,
-  "damage": 15,
-  "range": 5,
-  "radius": 0,
-  "max_targets": 1,
+  "cost": 11,
+  "cooldown_ticks": 23,
+  "damage": 15.0,
+  "range": 16,
+  "radius": 3,
+  "max_targets": 5,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "giant_fist",
-    "width": 0.8,
-    "knockback": 0.4,
-    "armored_contact": true,
-    "duration_ticks": 12,
+    "type": "arcaneguilds:rain",
+    "waves": 3,
+    "wave_interval_ticks": 4,
+    "reset_immunity": true,
+    "fx_height": 7,
     "step412": true,
     "ladder_prestige": 2,
-    "scroll_quest": "band_88_storm_lacrima"
+    "scroll_quest": "job_board/band_88_storm_lacrima"
   },
   "fx": {
     "seal": "heavenly_body",
     "tint": "#FFF4C8",
-    "ring_tint": "#E6EFFF",
     "preset": "arcaneguilds:pool_b_white_dragons_daybreak_pillar"
   },
-  "damage_type": "magic",
-  "school": "arcaneguilds:white_dragon_slayer",
   "element": "light",
+  "damage_type": "magic",
   "source": {
     "canon": false
   }

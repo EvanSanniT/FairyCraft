@@ -9,7 +9,7 @@
     "windup_ticks": 8
   },
   "cost": 10,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 21,
   "damage": 3,
   "range": 20,
   "radius": 0,
@@ -24,10 +24,11 @@
     "effects": "weakness:100:0,slowness:100:1",
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
   },
   "fx": {
     "seal": "script_magic",
+    "tint": "#B667F0",
     "preset": "arcaneguilds:pool_b_jutsu_shiki_binding_clause"
   },
   "element": "dark",

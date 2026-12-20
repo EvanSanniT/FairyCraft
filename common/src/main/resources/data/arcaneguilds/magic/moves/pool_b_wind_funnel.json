@@ -23,6 +23,7 @@
   },
   "fx": {
     "seal": "wind",
+    "tint": "#BAF6DD",
     "preset": "arcaneguilds:pool_b_wind_funnel"
   },
   "element": "wind",

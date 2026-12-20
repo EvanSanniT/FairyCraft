@@ -22,10 +22,11 @@
     "slow_amp": 1,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "the_dukes_guard"
+    "scroll_quest": "daybreak/the_dukes_guard"
   },
   "fx": {
     "seal": "water",
+    "tint": "#53C8F4",
     "preset": "arcaneguilds:pool_b_driftwater_lance"
   },
   "element": "water",

@@ -9,7 +9,7 @@
     "windup_ticks": 10
   },
   "cost": 5,
-  "cooldown_ticks": 24,
+  "cooldown_ticks": 23,
   "damage": 14,
   "range": 5,
   "radius": 0,
@@ -21,12 +21,11 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "spirits_trial"
+    "scroll_quest": "loke/spirits_trial"
   },
   "fx": {
     "seal": "wind",
     "tint": "#181E24",
-    "ring_tint": "#80B9AA",
     "preset": "arcaneguilds:pool_b_sky_gods_night_current"
   },
   "element": "wind",

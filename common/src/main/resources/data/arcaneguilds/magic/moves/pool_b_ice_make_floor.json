@@ -3,29 +3,31 @@
   "school": "arcaneguilds:ice_make",
   "slot": 2,
   "role": "aoe",
-  "shape": "lane",
+  "shape": "burst",
   "cast": {
     "type": "instant",
-    "windup_ticks": 10
+    "windup_ticks": 8
   },
-  "cost": 10,
-  "cooldown_ticks": 20,
-  "damage": 10,
-  "range": 18,
-  "radius": 1.6,
-  "max_targets": 4,
+  "cost": 11,
+  "cooldown_ticks": 24,
+  "damage": 12,
+  "range": 16,
+  "radius": 2.8,
+  "max_targets": 6,
   "behavior": {
-    "type": "arcaneguilds:lane",
-    "width": 1.6,
-    "pierce": true,
-    "slow_ticks": 25,
-    "slow_amp": 0,
+    "type": "arcaneguilds:burst",
+    "aimed_ground": true,
+    "area_radius": 2.8,
+    "fx_height": 5.0,
+    "duration_ticks": 16,
     "step412": true,
     "ladder_rank": "B",
-    "scroll_quest": "spirits_trial"
+    "scroll_quest": "loke/spirits_trial",
+    "slow_ticks": 25
   },
   "fx": {
     "seal": "ice_make",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_ice_make_floor"
   },
   "element": "ice",

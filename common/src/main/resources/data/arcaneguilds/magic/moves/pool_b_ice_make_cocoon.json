@@ -9,7 +9,7 @@
     "windup_ticks": 16
   },
   "cost": 8,
-  "cooldown_ticks": 36,
+  "cooldown_ticks": 37,
   "damage": 0,
   "range": 2,
   "radius": 1.6,
@@ -26,6 +26,7 @@
   },
   "fx": {
     "seal": "ice_make",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_ice_make_cocoon"
   },
   "element": "ice",

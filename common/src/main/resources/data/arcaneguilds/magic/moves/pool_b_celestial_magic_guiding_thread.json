@@ -22,10 +22,11 @@
     "duration_ticks": 10,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "lightning_heir"
+    "scroll_quest": "battle_of_fairy_tail/lightning_heir"
   },
   "fx": {
     "seal": "celestial_spirit",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_celestial_magic_guiding_thread"
   },
   "element": "light",

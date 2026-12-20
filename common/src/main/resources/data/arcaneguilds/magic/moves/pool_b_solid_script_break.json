@@ -19,10 +19,11 @@
     "width": 0.6,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
   },
   "fx": {
     "seal": "solid_script",
+    "tint": "#FFB957",
     "preset": "arcaneguilds:pool_b_solid_script_break"
   },
   "element": "fire",

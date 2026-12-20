@@ -9,7 +9,7 @@
     "windup_ticks": 5
   },
   "cost": 9,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 19,
   "damage": 11,
   "range": 8,
   "radius": 0,
@@ -23,10 +23,11 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
   },
   "fx": {
     "seal": "titan",
+    "tint": "#E0AF71",
     "preset": "arcaneguilds:pool_b_giant_hammer_sweep"
   },
   "element": "physical",

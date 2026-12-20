@@ -9,7 +9,7 @@
     "windup_ticks": 6
   },
   "cost": 9,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 21,
   "damage": 12,
   "range": 22,
   "radius": 0,
@@ -25,6 +25,7 @@
   },
   "fx": {
     "seal": "demon",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_nightwing_shear"
   },
   "element": "dark",

@@ -8,7 +8,7 @@
     "windup_ticks": 8
   },
   "cost": 6,
-  "cooldown_ticks": 25,
+  "cooldown_ticks": 27,
   "damage": 14,
   "range": 6,
   "radius": 0,
@@ -21,12 +21,11 @@
     "launch_y": 0.15,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "band_88_storm_lacrima"
+    "scroll_quest": "job_board/band_88_storm_lacrima"
   },
   "fx": {
     "seal": "lightning",
     "tint": "#1B1528",
-    "ring_tint": "#9A6FD1",
     "preset": "arcaneguilds:pool_b_lightning_gods_midnight_capacitor"
   },
   "damage_type": "magic",

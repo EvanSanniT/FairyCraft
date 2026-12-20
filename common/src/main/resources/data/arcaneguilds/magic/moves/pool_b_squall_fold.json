@@ -24,10 +24,11 @@
     "per_tick_fx": true,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "band_88_storm_lacrima"
+    "scroll_quest": "job_board/band_88_storm_lacrima"
   },
   "fx": {
     "seal": "wind",
+    "tint": "#BAF6DD",
     "preset": "arcaneguilds:pool_b_squall_fold"
   },
   "element": "wind",

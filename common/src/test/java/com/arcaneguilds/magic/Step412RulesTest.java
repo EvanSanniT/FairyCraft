@@ -1,0 +1,71 @@
+package com.arcaneguilds.magic;
+
+import com.arcaneguilds.magic.kit.KnownFxPresets;
+import com.arcaneguilds.magic.kit.PoolLooks412;
+import com.arcaneguilds.magic.progress.MageRank;
+import com.arcaneguilds.quest.QuestCatalog;
+import org.junit.jupiter.api.Test;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class Step412RulesTest {
+    @Test
+    void everySchoolAddsEightMovesWithOwnLooksAndFixedSources() {
+        var catalog = MagicKits.bundled();
+        var quests = QuestCatalog.bundled();
+        var chestGroups = ItemFinds.groups().keySet();
+        var ids = new HashSet<String>();
+        var titles = new HashSet<String>();
+        assertEquals(1799, catalog.moves().size());
+
+        for (var school : catalog.schools().values()) {
+            var pool = PoolLadder.laddered(school);
+            var wave = pool.stream().map(catalog::move).filter(move -> move.behavior().flag("step412", false)).toList();
+            assertEquals(8, wave.size(), school.id());
+            int original = switch (school.id()) {
+                case "arcaneguilds:fire" -> 11;
+                case "arcaneguilds:demon" -> 9;
+                default -> 10;
+            };
+            assertEquals(original + 8, pool.size(), school.id());
+            int prestigeMoves = 0;
+            int sMoves = 0;
+            var routes = new HashSet<String>();
+            for (var move : wave) {
+                String id = move.id();
+                assertTrue(ids.add(id), id);
+                assertTrue(titles.add(move.title()), move.title());
+                assertEquals(id, move.fx().preset());
+                assertTrue(KnownFxPresets.isKnown(PoolLooks412.BASE.get(id)), id + " borrows a known look");
+                assertFalse(move.behavior().flag("item", false));
+                assertFalse(move.behavior().flag("form_only", false));
+
+                var step = PoolLadder.stepFor(school, id);
+                if (step.prestige() > 0) prestigeMoves++;
+                else if (step.rank() == MageRank.S) sMoves++;
+                else assertTrue(Set.of(MageRank.B, MageRank.A).contains(step.rank()), id);
+
+                var quest = move.behavior().text("scroll_quest", "");
+                var chest = move.behavior().text("scroll_chest", "");
+                assertNotEquals(quest.isEmpty(), chest.isEmpty(), id + " has one source");
+                if (quest.isEmpty()) {
+                    assertTrue(chestGroups.contains(chest), id);
+                    routes.add("world");
+                } else {
+                    var objective = quests.quest(quest);
+                    assertNotNull(objective, quest);
+                    var kind = quests.chapter(objective.chapter()).kind();
+                    routes.add(kind == QuestCatalog.Kind.STORY ? "story" : "other");
+                }
+            }
+            assertEquals(1, prestigeMoves, school.id());
+            assertEquals(2, sMoves, school.id());
+            assertEquals(Set.of("story", "other", "world"), routes, school.id());
+        }
+        assertEquals(304, ids.size());
+        assertEquals(ids, PoolLooks412.BASE.keySet());
+    }
+}

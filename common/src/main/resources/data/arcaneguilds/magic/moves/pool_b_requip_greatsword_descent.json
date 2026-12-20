@@ -9,7 +9,7 @@
     "windup_ticks": 6
   },
   "cost": 9,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 19,
   "damage": 11,
   "range": 24,
   "radius": 0,
@@ -22,10 +22,11 @@
     "slow_amp": 0,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
   },
   "fx": {
     "seal": "sword_magic",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_requip_greatsword_descent"
   },
   "element": "physical",

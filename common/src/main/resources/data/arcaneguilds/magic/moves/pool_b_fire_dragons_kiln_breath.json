@@ -9,7 +9,7 @@
     "windup_ticks": 8
   },
   "cost": 6,
-  "cooldown_ticks": 29,
+  "cooldown_ticks": 28,
   "damage": 13,
   "range": 8,
   "radius": 0,
@@ -22,7 +22,7 @@
     "break_guard": true,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
   },
   "fx": {
     "seal": "fire",

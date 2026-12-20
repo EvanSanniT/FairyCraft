@@ -28,6 +28,7 @@
   },
   "fx": {
     "seal": "edolas_staves",
+    "tint": "#CF97FF",
     "preset": "arcaneguilds:pool_b_six_layered_magic_circle_crown_array"
   },
   "element": "earth",

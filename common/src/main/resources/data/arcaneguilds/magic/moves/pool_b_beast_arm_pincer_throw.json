@@ -9,7 +9,7 @@
     "windup_ticks": 8
   },
   "cost": 10,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 21,
   "damage": 3,
   "range": 20,
   "radius": 0,
@@ -28,6 +28,7 @@
   },
   "fx": {
     "seal": "beast",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_beast_arm_pincer_throw"
   },
   "element": "physical",

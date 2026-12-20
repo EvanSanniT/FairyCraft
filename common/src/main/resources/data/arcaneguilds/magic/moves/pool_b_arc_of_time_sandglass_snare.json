@@ -9,7 +9,7 @@
     "windup_ticks": 8
   },
   "cost": 5,
-  "cooldown_ticks": 32,
+  "cooldown_ticks": 30,
   "damage": 11,
   "range": 14,
   "radius": 0,
@@ -22,12 +22,11 @@
     "anchor_target": true,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "band_88_storm_lacrima"
+    "scroll_quest": "job_board/band_88_storm_lacrima"
   },
   "fx": {
     "seal": "script_magic",
     "tint": "#E8B253",
-    "ring_tint": "#FFF2AD",
     "preset": "arcaneguilds:pool_b_arc_of_time_sandglass_snare"
   },
   "element": "time",

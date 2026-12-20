@@ -9,7 +9,7 @@
     "windup_ticks": 8
   },
   "cost": 6,
-  "cooldown_ticks": 26,
+  "cooldown_ticks": 25,
   "damage": 13,
   "range": 8,
   "radius": 0,
@@ -22,12 +22,11 @@
     "break_guard": true,
     "step412": true,
     "ladder_rank": "B",
-    "scroll_quest": "the_towers_holy_mage"
+    "scroll_quest": "tower_of_heaven/the_towers_holy_mage"
   },
   "fx": {
     "seal": "fire",
     "tint": "#211016",
-    "ring_tint": "#D92A51",
     "preset": "arcaneguilds:pool_b_fire_gods_soot_spear"
   },
   "element": "fire",

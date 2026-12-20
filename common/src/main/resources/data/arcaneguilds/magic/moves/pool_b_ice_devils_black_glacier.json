@@ -27,7 +27,6 @@
   "fx": {
     "seal": "ice",
     "tint": "#85C5FF",
-    "ring_tint": "#C1E2FF",
     "preset": "arcaneguilds:pool_b_ice_devils_black_glacier"
   },
   "element": "ice",

@@ -9,7 +9,7 @@
     "windup_ticks": 5
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 22,
   "damage": 14,
   "range": 10,
   "radius": 0,
@@ -24,10 +24,11 @@
     "momentum_ticks": 60,
     "step412": true,
     "ladder_rank": "B",
-    "scroll_quest": "band_75_high_hunt"
+    "scroll_quest": "job_board/band_75_high_hunt"
   },
   "fx": {
     "seal": "high_speed",
+    "tint": "#A8ECFF",
     "preset": "arcaneguilds:pool_b_high_speed_switchback"
   },
   "element": "speed",

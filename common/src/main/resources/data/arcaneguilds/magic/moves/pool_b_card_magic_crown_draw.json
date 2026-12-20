@@ -9,7 +9,7 @@
     "windup_ticks": 7
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 19,
   "damage": 12,
   "range": 24,
   "radius": 0,
@@ -19,10 +19,11 @@
     "width": 0.5,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
   },
   "fx": {
     "seal": "card_magic",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_card_magic_crown_draw"
   },
   "element": "fire",

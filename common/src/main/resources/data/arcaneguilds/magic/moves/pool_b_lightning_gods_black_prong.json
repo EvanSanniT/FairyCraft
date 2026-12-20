@@ -9,7 +9,7 @@
     "windup_ticks": 8
   },
   "cost": 6,
-  "cooldown_ticks": 28,
+  "cooldown_ticks": 29,
   "damage": 14,
   "range": 24,
   "radius": 0,
@@ -20,12 +20,11 @@
     "width": 0.65,
     "step412": true,
     "ladder_rank": "B",
-    "scroll_quest": "band_75_high_hunt"
+    "scroll_quest": "job_board/band_75_high_hunt"
   },
   "fx": {
     "seal": "lightning",
     "tint": "#1B1528",
-    "ring_tint": "#9A6FD1",
     "preset": "arcaneguilds:pool_b_lightning_gods_black_prong"
   },
   "element": "lightning",

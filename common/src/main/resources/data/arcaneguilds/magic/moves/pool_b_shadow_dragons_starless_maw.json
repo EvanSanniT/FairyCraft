@@ -9,8 +9,8 @@
     "windup_ticks": 10
   },
   "cost": 6,
-  "cooldown_ticks": 31,
-  "damage": 12,
+  "cooldown_ticks": 34,
+  "damage": 15.0,
   "range": 0,
   "radius": 4,
   "max_targets": 5,
@@ -26,7 +26,6 @@
   "fx": {
     "seal": "script_magic",
     "tint": "#8054B3",
-    "ring_tint": "#66429B",
     "preset": "arcaneguilds:pool_b_shadow_dragons_starless_maw"
   },
   "element": "dark",

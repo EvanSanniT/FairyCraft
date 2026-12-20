@@ -23,10 +23,11 @@
     "self_effects": "slow_falling:60:0",
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "phantom_lord_master"
+    "scroll_quest": "phantom_lord/phantom_lord_master"
   },
   "fx": {
     "seal": "high_speed",
+    "tint": "#A8ECFF",
     "preset": "arcaneguilds:pool_b_high_speed_heel_reversal"
   },
   "element": "speed",

@@ -9,7 +9,7 @@
     "windup_ticks": 6
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 22,
   "damage": 16,
   "range": 14,
   "radius": 0,
@@ -21,10 +21,11 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "spirits_trial"
+    "scroll_quest": "loke/spirits_trial"
   },
   "fx": {
     "seal": "sword_magic",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_requip_sabre_feint"
   },
   "element": "physical",

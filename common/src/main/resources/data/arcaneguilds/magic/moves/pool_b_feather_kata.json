@@ -19,10 +19,11 @@
     "width": 0.6,
     "step412": true,
     "ladder_rank": "B",
-    "scroll_quest": "band_75_high_hunt"
+    "scroll_quest": "job_board/band_75_high_hunt"
   },
   "fx": {
     "seal": "gravity_sword",
+    "tint": "#BB91F5",
     "preset": "arcaneguilds:pool_b_feather_kata"
   },
   "element": "physical",

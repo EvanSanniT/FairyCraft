@@ -9,8 +9,8 @@
     "windup_ticks": 5
   },
   "cost": 9,
-  "cooldown_ticks": 20,
-  "damage": 10,
+  "cooldown_ticks": 23,
+  "damage": 12.5,
   "range": 0,
   "radius": 3.2,
   "max_targets": 6,
@@ -27,6 +27,7 @@
   },
   "fx": {
     "seal": "wind",
+    "tint": "#BAF6DD",
     "preset": "arcaneguilds:pool_b_rising_jetstream"
   },
   "element": "wind",

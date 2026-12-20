@@ -9,7 +9,7 @@
     "windup_ticks": 8
   },
   "cost": 6,
-  "cooldown_ticks": 28,
+  "cooldown_ticks": 29,
   "damage": 14,
   "range": 24,
   "radius": 0,
@@ -20,12 +20,11 @@
     "width": 0.65,
     "step412": true,
     "ladder_rank": "B",
-    "scroll_quest": "band_75_high_hunt"
+    "scroll_quest": "job_board/band_75_high_hunt"
   },
   "fx": {
     "seal": "script_magic",
     "tint": "#F2C14E",
-    "ring_tint": "#FFF1B8",
     "preset": "arcaneguilds:pool_b_arc_of_embodiment_marionette_blade"
   },
   "element": "arcane",

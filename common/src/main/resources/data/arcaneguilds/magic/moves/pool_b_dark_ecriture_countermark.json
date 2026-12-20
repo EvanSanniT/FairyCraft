@@ -9,7 +9,7 @@
     "windup_ticks": 5
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 22,
   "damage": 10,
   "range": 12,
   "radius": 0,
@@ -22,10 +22,11 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "band_88_storm_lacrima"
+    "scroll_quest": "job_board/band_88_storm_lacrima"
   },
   "fx": {
     "seal": "script_magic",
+    "tint": "#B667F0",
     "preset": "arcaneguilds:pool_b_dark_ecriture_countermark"
   },
   "element": "dark",

@@ -22,10 +22,11 @@
     "duration_ticks": 10,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
   },
   "fx": {
     "seal": "gravity_sword",
+    "tint": "#BB91F5",
     "preset": "arcaneguilds:pool_b_fall_kata"
   },
   "element": "physical",

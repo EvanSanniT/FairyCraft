@@ -8,7 +8,7 @@
     "windup_ticks": 8
   },
   "cost": 7,
-  "cooldown_ticks": 24,
+  "cooldown_ticks": 26,
   "damage": 17,
   "range": 5,
   "radius": 0,
@@ -27,7 +27,6 @@
   "fx": {
     "seal": "water",
     "tint": "#99C84E",
-    "ring_tint": "#79B943",
     "preset": "arcaneguilds:pool_b_poison_dragons_fang_scatter"
   },
   "damage_type": "magic",

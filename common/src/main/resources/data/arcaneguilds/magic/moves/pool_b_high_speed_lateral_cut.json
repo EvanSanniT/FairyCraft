@@ -9,7 +9,7 @@
     "windup_ticks": 5
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 22,
   "damage": 14,
   "range": 10,
   "radius": 0,
@@ -28,6 +28,7 @@
   },
   "fx": {
     "seal": "high_speed",
+    "tint": "#A8ECFF",
     "preset": "arcaneguilds:pool_b_high_speed_lateral_cut"
   },
   "element": "speed",

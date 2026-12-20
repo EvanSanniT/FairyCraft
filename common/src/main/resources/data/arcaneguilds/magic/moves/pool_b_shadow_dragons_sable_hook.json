@@ -8,7 +8,7 @@
     "windup_ticks": 8
   },
   "cost": 7,
-  "cooldown_ticks": 24,
+  "cooldown_ticks": 26,
   "damage": 17,
   "range": 5,
   "radius": 0,
@@ -22,12 +22,11 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "B",
-    "scroll_quest": "band_75_high_hunt"
+    "scroll_quest": "job_board/band_75_high_hunt"
   },
   "fx": {
     "seal": "script_magic",
     "tint": "#8054B3",
-    "ring_tint": "#66429B",
     "preset": "arcaneguilds:pool_b_shadow_dragons_sable_hook"
   },
   "damage_type": "magic",

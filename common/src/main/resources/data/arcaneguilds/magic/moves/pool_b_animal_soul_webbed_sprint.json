@@ -9,7 +9,7 @@
     "windup_ticks": 7
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 18,
   "damage": 12,
   "range": 20,
   "radius": 0,
@@ -19,10 +19,11 @@
     "width": 0.6,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
   },
   "fx": {
     "seal": "animal_soul",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_animal_soul_webbed_sprint"
   },
   "element": "physical",

@@ -9,8 +9,8 @@
     "windup_ticks": 7
   },
   "cost": 11,
-  "cooldown_ticks": 30,
-  "damage": 14,
+  "cooldown_ticks": 33,
+  "damage": 17.5,
   "range": 16,
   "radius": 3.0,
   "max_targets": 6,
@@ -28,6 +28,7 @@
   },
   "fx": {
     "seal": "demon",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_black_crucible"
   },
   "element": "dark",

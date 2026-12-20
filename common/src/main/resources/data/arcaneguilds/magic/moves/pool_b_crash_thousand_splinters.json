@@ -1,38 +1,36 @@
 {
   "title": "Crash: Thousand Splinters",
-  "slot": 4,
-  "role": "single_target",
-  "shape": "strike",
+  "school": "arcaneguilds:crash",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "burst",
   "cast": {
     "type": "instant",
-    "windup_ticks": 8
+    "windup_ticks": 10
   },
   "cost": 7,
-  "cooldown_ticks": 22,
-  "damage": 17,
-  "range": 5,
-  "radius": 0,
-  "max_targets": 1,
+  "cooldown_ticks": 28,
+  "damage": 15.0,
+  "range": 0,
+  "radius": 4,
+  "max_targets": 5,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "giant_fist",
-    "width": 0.72,
-    "armored_contact": true,
-    "armor_piercing": true,
-    "duration_ticks": 12,
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 4,
+    "duration_ticks": 16,
+    "knockback": 0.65,
     "step412": true,
     "ladder_prestige": 2,
-    "scroll_quest": "band_88_storm_lacrima"
+    "scroll_quest": "job_board/band_88_storm_lacrima"
   },
   "fx": {
     "seal": "script_magic",
     "tint": "#B465E8",
-    "ring_tint": "#EDD7FF",
     "preset": "arcaneguilds:pool_b_crash_thousand_splinters"
   },
-  "damage_type": "magic",
-  "school": "arcaneguilds:crash",
   "element": "arcane",
+  "damage_type": "magic",
   "source": {
     "canon": false
   }

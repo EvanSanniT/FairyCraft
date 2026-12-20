@@ -9,7 +9,7 @@
     "windup_ticks": 5
   },
   "cost": 9,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 19,
   "damage": 11,
   "range": 8,
   "radius": 0,
@@ -27,6 +27,7 @@
   },
   "fx": {
     "seal": "seith_magic",
+    "tint": "#AE86EA",
     "preset": "arcaneguilds:pool_b_star_formation"
   },
   "element": "dark",

@@ -23,10 +23,11 @@
     "self_effects": "slow_falling:60:0",
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "band_88_storm_lacrima"
+    "scroll_quest": "job_board/band_88_storm_lacrima"
   },
   "fx": {
     "seal": "demon",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_fiend_step"
   },
   "element": "dark",

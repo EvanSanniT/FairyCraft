@@ -41,6 +41,7 @@ public final class PoolLadder {
     /** Pool moves each rank adds (after the starters): D 1, C 5, B 5, A 5, S 5. */
     static final int[] RANK_ADDS = {1, 5, 5, 5, 5};
     static final MageRank[] RANKS = {MageRank.D, MageRank.C, MageRank.B, MageRank.A, MageRank.S};
+    private static final int PLANNED_POOL_SLOTS = java.util.Arrays.stream(RANK_ADDS).sum() + 4 + 2;
 
     /** The rung for the {@code index}th laddered pool move (0-based). */
     public static Step step(int index) {
@@ -107,7 +108,7 @@ public final class PoolLadder {
         for (var entry : assigned.entrySet()) {
             if (entry.getValue() != null) continue;
             Step next = step(index++);
-            while (index <= 27 && reserved.getOrDefault(next, 0) > 0) {
+            while (index <= PLANNED_POOL_SLOTS && reserved.getOrDefault(next, 0) > 0) {
                 reserved.compute(next, (key, count) -> count - 1);
                 next = step(index++);
             }

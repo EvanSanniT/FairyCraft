@@ -34,7 +34,8 @@ class WallSizesTest {
             "arcaneguilds:mephit_full_brimstone_guard", "arcaneguilds:perseus_mirror_shield", "arcaneguilds:sculptor_stone_guard",
             "arcaneguilds:sprite_full_shadow_ward", "arcaneguilds:thousand_arms_multi_guard", "arcaneguilds:wind_god_gale_ward",
             "arcaneguilds:item_earth_tablet_bulwark", "arcaneguilds:item_seith_magic_marionette_screen",
-            "arcaneguilds:pool_b_ice_make_cocoon", "arcaneguilds:pool_b_wind_wall");
+            "arcaneguilds:pool_b_ice_make_cocoon", "arcaneguilds:pool_b_solid_script_bastion",
+            "arcaneguilds:pool_b_wind_wall");
 
     private static boolean isWall(MoveDef m) {
         String type = m.behavior().type();

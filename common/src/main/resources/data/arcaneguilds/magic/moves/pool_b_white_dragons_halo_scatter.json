@@ -9,7 +9,7 @@
     "windup_ticks": 10
   },
   "cost": 6,
-  "cooldown_ticks": 27,
+  "cooldown_ticks": 31,
   "damage": 12,
   "range": 0,
   "radius": 4,
@@ -22,12 +22,11 @@
     "knockback": 0.35,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "band_75_high_hunt"
+    "scroll_quest": "job_board/band_75_high_hunt"
   },
   "fx": {
     "seal": "heavenly_body",
     "tint": "#FFF4C8",
-    "ring_tint": "#E6EFFF",
     "preset": "arcaneguilds:pool_b_white_dragons_halo_scatter"
   },
   "element": "light",

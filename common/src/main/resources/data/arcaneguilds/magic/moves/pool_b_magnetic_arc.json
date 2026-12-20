@@ -9,7 +9,7 @@
     "windup_ticks": 7
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 18,
   "damage": 12,
   "range": 20,
   "radius": 0,
@@ -19,10 +19,11 @@
     "width": 0.6,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "the_dukes_guard"
+    "scroll_quest": "daybreak/the_dukes_guard"
   },
   "fx": {
     "seal": "lightning",
+    "tint": "#B8F0FF",
     "preset": "arcaneguilds:pool_b_magnetic_arc"
   },
   "element": "lightning",

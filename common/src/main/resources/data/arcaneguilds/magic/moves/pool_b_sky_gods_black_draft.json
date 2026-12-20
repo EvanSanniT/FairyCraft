@@ -9,7 +9,7 @@
     "windup_ticks": 8
   },
   "cost": 6,
-  "cooldown_ticks": 26,
+  "cooldown_ticks": 25,
   "damage": 13,
   "range": 8,
   "radius": 0,
@@ -22,12 +22,11 @@
     "break_guard": true,
     "step412": true,
     "ladder_rank": "B",
-    "scroll_quest": "the_ice_demon"
+    "scroll_quest": "galuna_island/the_ice_demon"
   },
   "fx": {
     "seal": "wind",
     "tint": "#181E24",
-    "ring_tint": "#80B9AA",
     "preset": "arcaneguilds:pool_b_sky_gods_black_draft"
   },
   "element": "wind",

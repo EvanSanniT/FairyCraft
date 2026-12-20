@@ -9,7 +9,7 @@
     "windup_ticks": 4
   },
   "cost": 8,
-  "cooldown_ticks": 40,
+  "cooldown_ticks": 42,
   "damage": 16,
   "range": 24,
   "radius": 0,
@@ -23,10 +23,11 @@
     "slow_ticks": 40,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "band_75_high_hunt"
+    "scroll_quest": "job_board/band_75_high_hunt"
   },
   "fx": {
     "seal": "teleport",
+    "tint": "#C9B3FF",
     "preset": "arcaneguilds:pool_b_direct_line_relay"
   },
   "element": "spatial",

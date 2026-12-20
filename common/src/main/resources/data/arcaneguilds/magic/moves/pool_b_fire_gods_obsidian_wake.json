@@ -8,7 +8,7 @@
     "windup_ticks": 6
   },
   "cost": 6,
-  "cooldown_ticks": 22,
+  "cooldown_ticks": 25,
   "damage": 15,
   "range": 5,
   "radius": 0,
@@ -27,7 +27,6 @@
   "fx": {
     "seal": "fire",
     "tint": "#211016",
-    "ring_tint": "#D92A51",
     "preset": "arcaneguilds:pool_b_fire_gods_obsidian_wake"
   },
   "damage_type": "magic",

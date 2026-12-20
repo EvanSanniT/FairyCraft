@@ -7,9 +7,17 @@ import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.item.SpellScrollItem;
 import com.arcaneguilds.magic.progress.XpCurve;
+import com.arcaneguilds.quest.Quests;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -46,6 +54,36 @@ public class Step412Tests {
         h.assertTrue(state.loadout().learned().contains(sema) && mage.getItemInHand(hand).isEmpty(),
                 "Prestige V can read Sema at level 1");
         h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step412")
+    public static void waveBScrollsHaveFixedFirstClearAndChestSources(GameTestHelper h) {
+        var mage = MagicTrainingTests.survivalPlayer(h);
+        h.assertTrue(Casting.state(mage).bind(School.HEAVENLY_BODY, 0), "Bind Heavenly Body Magic");
+        var quest = Step43Tests.quest("eisenwald/the_lullaby_awakens");
+        Quests.start(mage, quest);
+        h.assertTrue(Quests.forceComplete(mage, quest), "Clear Lullaby");
+        String sema = "arcaneguilds:pool_b_heavenly_body_sema";
+        h.assertTrue(scrolls(mage, sema) == 1, "The assigned arc gives Sema on its first clear");
+        Quests.start(mage, quest);
+        h.assertTrue(Quests.forceComplete(mage, quest), "Repeat Lullaby");
+        h.assertTrue(scrolls(mage, sema) == 1, "Repeating the arc grants no new Sema scroll");
+
+        var level = h.getLevel();
+        var dungeon = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE,
+                ResourceLocation.withDefaultNamespace("chests/simple_dungeon")));
+        var chest = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO)
+                .create(LootContextParamSets.CHEST);
+        var drops = dungeon.getRandomItems(chest, 412);
+        var waveB = drops.stream().map(SpellScrollItem::moveId).map(MagicKits::def).filter(move -> move != null)
+                .filter(move -> move.behavior().flag("step412", false)).toList();
+        h.assertTrue(waveB.size() == 1 && waveB.getFirst().behavior().text("scroll_chest", "").equals("common_chest"),
+                "The vanilla dungeon table gives a Wave B scroll with the correct fixed source");
+        h.succeed();
+    }
+
+    private static long scrolls(net.minecraft.server.level.ServerPlayer mage, String id) {
+        return mage.getInventory().items.stream().filter(stack -> id.equals(SpellScrollItem.moveId(stack))).count();
     }
 
     private static void level(MagicData state, int level, int prestige) {

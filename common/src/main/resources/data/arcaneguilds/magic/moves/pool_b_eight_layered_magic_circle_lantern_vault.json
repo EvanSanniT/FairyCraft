@@ -3,30 +3,29 @@
   "school": "arcaneguilds:edolas_staves",
   "slot": 2,
   "role": "aoe",
-  "shape": "strike",
+  "shape": "burst",
   "cast": {
     "type": "instant",
-    "windup_ticks": 5
+    "windup_ticks": 12
   },
-  "cost": 9,
-  "cooldown_ticks": 20,
-  "damage": 11,
-  "range": 8,
-  "radius": 0,
-  "max_targets": 3,
+  "cost": 10,
+  "cooldown_ticks": 23,
+  "damage": 15.0,
+  "range": 14,
+  "radius": 4.0,
+  "max_targets": 6,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "giant_fist",
-    "width": 1.8,
-    "knockback": 1.0,
-    "vertical_push": 0.25,
-    "duration_ticks": 12,
+    "type": "arcaneguilds:burst",
+    "aimed_ground": true,
+    "fx_height": 6.0,
+    "duration_ticks": 16,
     "step412": true,
     "ladder_prestige": 5,
-    "scroll_quest": "band_88_storm_lacrima"
+    "scroll_quest": "job_board/band_88_storm_lacrima"
   },
   "fx": {
     "seal": "edolas_staves",
+    "tint": "#CF97FF",
     "preset": "arcaneguilds:pool_b_eight_layered_magic_circle_lantern_vault"
   },
   "element": "earth",

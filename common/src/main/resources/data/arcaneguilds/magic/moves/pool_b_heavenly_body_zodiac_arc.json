@@ -9,8 +9,8 @@
     "windup_ticks": 7
   },
   "cost": 8,
-  "cooldown_ticks": 20,
-  "damage": 12,
+  "cooldown_ticks": 23,
+  "damage": 15.0,
   "range": 14,
   "radius": 0,
   "max_targets": 1,
@@ -23,10 +23,11 @@
     "self_effects": "slow_falling:60:0",
     "step412": true,
     "ladder_prestige": 5,
-    "scroll_quest": "band_88_storm_lacrima"
+    "scroll_quest": "job_board/band_88_storm_lacrima"
   },
   "fx": {
     "seal": "heavenly_body",
+    "tint": "#FFD975",
     "preset": "arcaneguilds:pool_b_heavenly_body_zodiac_arc"
   },
   "element": "dark",

@@ -8,7 +8,7 @@
     "windup_ticks": 8
   },
   "cost": 6,
-  "cooldown_ticks": 28,
+  "cooldown_ticks": 30,
   "damage": 14,
   "range": 6,
   "radius": 0,
@@ -26,7 +26,6 @@
   "fx": {
     "seal": "heavenly_body",
     "tint": "#FFF4C8",
-    "ring_tint": "#E6EFFF",
     "preset": "arcaneguilds:pool_b_white_dragons_dazzling_wing"
   },
   "damage_type": "magic",

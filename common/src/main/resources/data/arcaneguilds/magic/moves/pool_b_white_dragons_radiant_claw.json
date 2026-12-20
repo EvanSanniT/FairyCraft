@@ -21,12 +21,11 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
   },
   "fx": {
     "seal": "heavenly_body",
     "tint": "#FFF4C8",
-    "ring_tint": "#E6EFFF",
     "preset": "arcaneguilds:pool_b_white_dragons_radiant_claw"
   },
   "element": "light",

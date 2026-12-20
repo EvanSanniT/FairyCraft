@@ -22,12 +22,11 @@
     "knockback": 0.35,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "band_75_high_hunt"
+    "scroll_quest": "job_board/band_75_high_hunt"
   },
   "fx": {
     "seal": "fire",
     "tint": "#211016",
-    "ring_tint": "#D92A51",
     "preset": "arcaneguilds:pool_b_fire_gods_coalstorm"
   },
   "element": "fire",

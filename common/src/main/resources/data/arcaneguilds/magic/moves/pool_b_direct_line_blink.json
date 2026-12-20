@@ -9,9 +9,9 @@
     "windup_ticks": 4
   },
   "cost": 6,
-  "cooldown_ticks": 40,
+  "cooldown_ticks": 32,
   "damage": 0,
-  "range": 8,
+  "range": 24,
   "radius": 0,
   "max_targets": 0,
   "behavior": {
@@ -20,10 +20,12 @@
     "self_effects": "speed:60:1,resistance:60:0",
     "step412": true,
     "ladder_prestige": 4,
-    "scroll_quest": "band_88_storm_lacrima"
+    "scroll_quest": "job_board/band_88_storm_lacrima",
+    "combat_lock_ticks": 100
   },
   "fx": {
     "seal": "teleport",
+    "tint": "#C9B3FF",
     "preset": "arcaneguilds:pool_b_direct_line_blink"
   },
   "element": "spatial",

@@ -9,7 +9,7 @@
     "windup_ticks": 5
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 19,
   "damage": 4,
   "range": 20,
   "radius": 0,
@@ -28,6 +28,7 @@
   },
   "fx": {
     "seal": "celestial_spirit",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_celestial_magic_lantern_constellation"
   },
   "element": "light",

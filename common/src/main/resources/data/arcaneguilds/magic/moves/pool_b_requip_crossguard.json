@@ -24,6 +24,7 @@
   },
   "fx": {
     "seal": "sword_magic",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_requip_crossguard"
   },
   "element": "physical",

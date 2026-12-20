@@ -8,7 +8,7 @@
     "windup_ticks": 8
   },
   "cost": 6,
-  "cooldown_ticks": 28,
+  "cooldown_ticks": 30,
   "damage": 14,
   "range": 6,
   "radius": 0,
@@ -26,7 +26,6 @@
   "fx": {
     "seal": "script_magic",
     "tint": "#8054B3",
-    "ring_tint": "#66429B",
     "preset": "arcaneguilds:pool_b_shadow_dragons_veiled_strike"
   },
   "damage_type": "magic",

@@ -24,12 +24,11 @@
     "pin": true,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "the_dukes_guard"
+    "scroll_quest": "daybreak/the_dukes_guard"
   },
   "fx": {
     "seal": "fire",
     "tint": "#211016",
-    "ring_tint": "#D92A51",
     "preset": "arcaneguilds:pool_b_fire_gods_pitchflame_cage"
   },
   "element": "fire",

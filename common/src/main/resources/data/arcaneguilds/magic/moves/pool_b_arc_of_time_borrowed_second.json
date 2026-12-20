@@ -22,12 +22,11 @@
     "knockback": 0.3,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "the_ice_demon"
+    "scroll_quest": "galuna_island/the_ice_demon"
   },
   "fx": {
     "seal": "script_magic",
     "tint": "#E8B253",
-    "ring_tint": "#FFF2AD",
     "preset": "arcaneguilds:pool_b_arc_of_time_borrowed_second"
   },
   "element": "time",

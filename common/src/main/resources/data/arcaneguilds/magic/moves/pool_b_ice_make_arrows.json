@@ -3,30 +3,30 @@
   "school": "arcaneguilds:ice_make",
   "slot": 1,
   "role": "single_target",
-  "shape": "strike",
+  "shape": "bolt",
   "cast": {
     "type": "instant",
-    "windup_ticks": 7
+    "windup_ticks": 6
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
-  "damage": 12,
-  "range": 14,
+  "cost": 9,
+  "cooldown_ticks": 19,
+  "damage": 11,
+  "range": 24,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:dash",
-    "width": 0.7,
-    "stop_offset": 1.2,
-    "launch_y": 0.2,
-    "duration_ticks": 12,
-    "self_effects": "slow_falling:60:0",
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.45,
+    "slow_ticks": 40,
+    "slow_amp": 0,
     "step412": true,
     "ladder_rank": "B",
-    "scroll_quest": "weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
   },
   "fx": {
     "seal": "ice_make",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_ice_make_arrows"
   },
   "element": "ice",

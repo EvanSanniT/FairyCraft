@@ -23,10 +23,11 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "B",
-    "scroll_quest": "band_75_high_hunt"
+    "scroll_quest": "job_board/band_75_high_hunt"
   },
   "fx": {
     "seal": "demon",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_evil_orb"
   },
   "element": "dark",

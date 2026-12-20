@@ -9,7 +9,7 @@
     "windup_ticks": 5
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 21,
   "damage": 4,
   "range": 18,
   "radius": 0,
@@ -28,6 +28,7 @@
   },
   "fx": {
     "seal": "seith_magic",
+    "tint": "#AE86EA",
     "preset": "arcaneguilds:pool_b_totem_pincer"
   },
   "element": "dark",

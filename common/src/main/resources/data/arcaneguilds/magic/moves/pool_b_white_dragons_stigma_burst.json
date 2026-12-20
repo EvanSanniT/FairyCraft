@@ -9,7 +9,7 @@
     "windup_ticks": 10
   },
   "cost": 9,
-  "cooldown_ticks": 34,
+  "cooldown_ticks": 35,
   "damage": 15,
   "range": 24,
   "radius": 0,
@@ -20,12 +20,11 @@
     "pierce": true,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "phantom_lord_master"
+    "scroll_quest": "phantom_lord/phantom_lord_master"
   },
   "fx": {
     "seal": "heavenly_body",
     "tint": "#FFF4C8",
-    "ring_tint": "#E6EFFF",
     "preset": "arcaneguilds:pool_b_white_dragons_stigma_burst"
   },
   "element": "light",

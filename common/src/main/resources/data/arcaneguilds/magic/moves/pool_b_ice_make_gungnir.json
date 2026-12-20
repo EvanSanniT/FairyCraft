@@ -9,8 +9,8 @@
     "windup_ticks": 6
   },
   "cost": 9,
-  "cooldown_ticks": 20,
-  "damage": 11,
+  "cooldown_ticks": 21,
+  "damage": 13.8,
   "range": 24,
   "radius": 0,
   "max_targets": 1,
@@ -22,10 +22,11 @@
     "slow_amp": 0,
     "step412": true,
     "ladder_prestige": 4,
-    "scroll_quest": "band_88_storm_lacrima"
+    "scroll_quest": "job_board/band_88_storm_lacrima"
   },
   "fx": {
     "seal": "ice_make",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_ice_make_gungnir"
   },
   "element": "ice",

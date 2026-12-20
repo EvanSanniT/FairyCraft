@@ -3,29 +3,32 @@
   "school": "arcaneguilds:seith_magic",
   "slot": 2,
   "role": "aoe",
-  "shape": "rain",
+  "shape": "bolt",
   "cast": {
     "type": "instant",
-    "windup_ticks": 8
+    "windup_ticks": 5
   },
-  "cost": 10,
-  "cooldown_ticks": 20,
-  "damage": 11,
-  "range": 16,
-  "radius": 3.0,
-  "max_targets": 6,
+  "cost": 9,
+  "cooldown_ticks": 26,
+  "damage": 7.5,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 3,
   "behavior": {
-    "type": "arcaneguilds:rain",
-    "waves": 3,
-    "wave_interval_ticks": 4,
+    "type": "arcaneguilds:projectile",
+    "count": 3,
+    "spread_rad": 0.2,
+    "width": 0.35,
+    "duration_ticks": 12,
+    "max_hits_per_target": 2,
     "reset_immunity": true,
-    "fx_height": 7.0,
     "step412": true,
     "ladder_prestige": 2,
-    "scroll_quest": "the_dukes_guard"
+    "scroll_quest": "daybreak/the_dukes_guard"
   },
   "fx": {
     "seal": "seith_magic",
+    "tint": "#AE86EA",
     "preset": "arcaneguilds:pool_b_grand_convergence_formation"
   },
   "element": "dark",

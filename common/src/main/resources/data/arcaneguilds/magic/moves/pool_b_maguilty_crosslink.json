@@ -19,7 +19,7 @@
     "width": 0.6,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "the_dukes_guard"
+    "scroll_quest": "daybreak/the_dukes_guard"
   },
   "fx": {
     "seal": "sensory_link",

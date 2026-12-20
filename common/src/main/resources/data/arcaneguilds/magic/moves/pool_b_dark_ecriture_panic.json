@@ -27,6 +27,7 @@
   },
   "fx": {
     "seal": "script_magic",
+    "tint": "#B667F0",
     "preset": "arcaneguilds:pool_b_dark_ecriture_panic"
   },
   "element": "dark",

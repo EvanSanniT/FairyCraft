@@ -9,7 +9,7 @@
     "windup_ticks": 5
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 21,
   "damage": 4,
   "range": 18,
   "radius": 0,
@@ -24,10 +24,11 @@
     "slow_ticks": 20,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "the_lullaby_awakens"
+    "scroll_quest": "eisenwald/the_lullaby_awakens"
   },
   "fx": {
     "seal": "demon",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_hellbrand_tether"
   },
   "element": "dark",

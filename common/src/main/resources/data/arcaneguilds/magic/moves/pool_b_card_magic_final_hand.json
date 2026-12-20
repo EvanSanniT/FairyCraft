@@ -1,28 +1,33 @@
 {
   "title": "Card Magic: Final Hand",
   "school": "arcaneguilds:card_magic",
-  "slot": 1,
-  "role": "single_target",
-  "shape": "lane",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
   "cast": {
     "type": "instant",
-    "windup_ticks": 7
+    "windup_ticks": 8
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
-  "damage": 12,
-  "range": 24,
-  "radius": 0,
-  "max_targets": 1,
+  "cost": 11,
+  "cooldown_ticks": 24,
+  "damage": 15.0,
+  "range": 18,
+  "radius": 2.6,
+  "max_targets": 6,
   "behavior": {
-    "type": "arcaneguilds:lane",
-    "width": 0.5,
+    "type": "arcaneguilds:burst",
+    "aimed_ground": true,
+    "area_radius": 2.6,
+    "vertical_push": 0.8,
+    "fx_height": 6.0,
+    "duration_ticks": 18,
     "step412": true,
     "ladder_prestige": 5,
     "scroll_chest": "deep_chest"
   },
   "fx": {
     "seal": "card_magic",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_card_magic_final_hand"
   },
   "element": "fire",

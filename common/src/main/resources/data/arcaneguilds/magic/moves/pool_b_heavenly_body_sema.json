@@ -9,7 +9,7 @@
     "windup_ticks": 7
   },
   "cost": 10,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 22,
   "damage": 12,
   "range": 12,
   "radius": 3.0,
@@ -21,10 +21,11 @@
     "fx_height": 7.0,
     "step412": true,
     "ladder_rank": "B",
-    "scroll_quest": "the_lullaby_awakens"
+    "scroll_quest": "eisenwald/the_lullaby_awakens"
   },
   "fx": {
     "seal": "heavenly_body",
+    "tint": "#FFD975",
     "preset": "arcaneguilds:pool_b_heavenly_body_sema"
   },
   "element": "dark",

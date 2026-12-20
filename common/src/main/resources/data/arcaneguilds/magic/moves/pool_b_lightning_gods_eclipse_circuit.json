@@ -8,7 +8,7 @@
     "windup_ticks": 10
   },
   "cost": 6,
-  "cooldown_ticks": 24,
+  "cooldown_ticks": 25,
   "damage": 10,
   "range": 12,
   "radius": 3,
@@ -19,15 +19,13 @@
     "duration_ticks": 16,
     "knockback": 0.25,
     "vertical_push": 0.1,
-    "clash_roar": true,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
   },
   "fx": {
     "seal": "lightning",
     "tint": "#1B1528",
-    "ring_tint": "#9A6FD1",
     "preset": "arcaneguilds:pool_b_lightning_gods_eclipse_circuit"
   },
   "damage_type": "magic",

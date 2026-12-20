@@ -6,28 +6,27 @@
   "shape": "burst",
   "cast": {
     "type": "instant",
-    "windup_ticks": 8
+    "windup_ticks": 10
   },
   "cost": 6,
-  "cooldown_ticks": 28,
-  "damage": 9,
+  "cooldown_ticks": 34,
+  "damage": 15.0,
   "range": 0,
-  "radius": 3.5,
-  "max_targets": 4,
+  "radius": 4,
+  "max_targets": 5,
   "behavior": {
     "type": "arcaneguilds:burst",
     "centered_on_caster": true,
-    "area_radius": 3.5,
-    "duration_ticks": 16,
-    "effects": "slowness:60:0,poison:40:0",
+    "area_radius": 4,
+    "duration_ticks": 14,
+    "knockback": 0.35,
     "step412": true,
     "ladder_prestige": 5,
-    "scroll_quest": "band_88_storm_lacrima"
+    "scroll_quest": "job_board/band_88_storm_lacrima"
   },
   "fx": {
     "seal": "water",
     "tint": "#99C84E",
-    "ring_tint": "#79B943",
     "preset": "arcaneguilds:pool_b_poison_dragons_venom_eclipse"
   },
   "element": "poison",

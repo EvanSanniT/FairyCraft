@@ -9,7 +9,7 @@
     "windup_ticks": 8
   },
   "cost": 6,
-  "cooldown_ticks": 28,
+  "cooldown_ticks": 29,
   "damage": 14,
   "range": 24,
   "radius": 0,
@@ -25,7 +25,6 @@
   "fx": {
     "seal": "script_magic",
     "tint": "#B465E8",
-    "ring_tint": "#EDD7FF",
     "preset": "arcaneguilds:pool_b_memory_make_mirror_of_yesterday"
   },
   "element": "arcane",

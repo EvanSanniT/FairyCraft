@@ -19,10 +19,11 @@
     "width": 0.6,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "phantom_lord_master"
+    "scroll_quest": "phantom_lord/phantom_lord_master"
   },
   "fx": {
     "seal": "heavenly_body",
+    "tint": "#FFD975",
     "preset": "arcaneguilds:pool_b_heavenly_body_red_giant"
   },
   "element": "dark",

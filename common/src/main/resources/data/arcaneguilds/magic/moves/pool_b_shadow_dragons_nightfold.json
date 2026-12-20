@@ -21,12 +21,11 @@
     "effects": "poison:40:0",
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "band_88_storm_lacrima"
+    "scroll_quest": "job_board/band_88_storm_lacrima"
   },
   "fx": {
     "seal": "script_magic",
     "tint": "#8054B3",
-    "ring_tint": "#66429B",
     "preset": "arcaneguilds:pool_b_shadow_dragons_nightfold"
   },
   "element": "dark",

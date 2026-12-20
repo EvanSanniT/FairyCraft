@@ -9,7 +9,7 @@
     "windup_ticks": 8
   },
   "cost": 6,
-  "cooldown_ticks": 26,
+  "cooldown_ticks": 25,
   "damage": 13,
   "range": 8,
   "radius": 0,
@@ -22,12 +22,11 @@
     "break_guard": true,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
   },
   "fx": {
     "seal": "script_magic",
     "tint": "#B465E8",
-    "ring_tint": "#EDD7FF",
     "preset": "arcaneguilds:pool_b_memory_make_repeated_barrage"
   },
   "element": "arcane",

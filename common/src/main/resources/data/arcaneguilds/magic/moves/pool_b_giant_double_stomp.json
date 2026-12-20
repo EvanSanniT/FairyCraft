@@ -27,6 +27,7 @@
   },
   "fx": {
     "seal": "titan",
+    "tint": "#E0AF71",
     "preset": "arcaneguilds:pool_b_giant_double_stomp"
   },
   "element": "physical",

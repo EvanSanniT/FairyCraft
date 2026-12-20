@@ -9,7 +9,7 @@
     "windup_ticks": 5
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 21,
   "damage": 4,
   "range": 18,
   "radius": 0,
@@ -24,10 +24,11 @@
     "slow_ticks": 20,
     "step412": true,
     "ladder_rank": "B",
-    "scroll_quest": "the_ice_demon"
+    "scroll_quest": "galuna_island/the_ice_demon"
   },
   "fx": {
     "seal": "edolas_staves",
+    "tint": "#CF97FF",
     "preset": "arcaneguilds:pool_b_staff_counterspin"
   },
   "element": "earth",

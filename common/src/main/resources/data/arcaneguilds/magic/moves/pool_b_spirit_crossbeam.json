@@ -9,7 +9,7 @@
     "windup_ticks": 5
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 19,
   "damage": 4,
   "range": 20,
   "radius": 0,
@@ -24,10 +24,11 @@
     "reset_immunity": true,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "band_88_storm_lacrima"
+    "scroll_quest": "job_board/band_88_storm_lacrima"
   },
   "fx": {
     "seal": "seith_magic",
+    "tint": "#AE86EA",
     "preset": "arcaneguilds:pool_b_spirit_crossbeam"
   },
   "element": "dark",

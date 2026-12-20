@@ -9,7 +9,7 @@
     "windup_ticks": 5
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 19,
   "damage": 4,
   "range": 20,
   "radius": 0,
@@ -24,10 +24,11 @@
     "reset_immunity": true,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "the_towers_holy_mage"
+    "scroll_quest": "tower_of_heaven/the_towers_holy_mage"
   },
   "fx": {
     "seal": "card_magic",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_card_magic_falling_court"
   },
   "element": "fire",

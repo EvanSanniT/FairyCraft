@@ -8,7 +8,7 @@
     "windup_ticks": 8
   },
   "cost": 7,
-  "cooldown_ticks": 22,
+  "cooldown_ticks": 25,
   "damage": 12,
   "range": 12,
   "radius": 2,
@@ -19,12 +19,11 @@
     "pierce": true,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "the_ice_demon"
+    "scroll_quest": "galuna_island/the_ice_demon"
   },
   "fx": {
     "seal": "lightning",
     "tint": "#1B1528",
-    "ring_tint": "#9A6FD1",
     "preset": "arcaneguilds:pool_b_lightning_gods_thunderwheel"
   },
   "damage_type": "magic",

@@ -22,12 +22,11 @@
     "knockback": 0.3,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "spirits_trial"
+    "scroll_quest": "loke/spirits_trial"
   },
   "fx": {
     "seal": "ice",
     "tint": "#85C5FF",
-    "ring_tint": "#C1E2FF",
     "preset": "arcaneguilds:pool_b_ice_devils_dark_hail"
   },
   "element": "ice",

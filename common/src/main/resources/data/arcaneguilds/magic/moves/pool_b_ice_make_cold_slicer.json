@@ -9,7 +9,7 @@
     "windup_ticks": 4
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 21,
   "damage": 14,
   "range": 10,
   "radius": 0,
@@ -23,10 +23,11 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "the_towers_holy_mage"
+    "scroll_quest": "tower_of_heaven/the_towers_holy_mage"
   },
   "fx": {
     "seal": "ice_make",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_ice_make_cold_slicer"
   },
   "element": "ice",

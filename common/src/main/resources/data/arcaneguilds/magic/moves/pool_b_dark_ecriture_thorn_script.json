@@ -9,7 +9,7 @@
     "windup_ticks": 7
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 18,
   "damage": 12,
   "range": 20,
   "radius": 0,
@@ -19,10 +19,11 @@
     "width": 0.6,
     "step412": true,
     "ladder_rank": "B",
-    "scroll_quest": "band_75_high_hunt"
+    "scroll_quest": "job_board/band_75_high_hunt"
   },
   "fx": {
     "seal": "script_magic",
+    "tint": "#B667F0",
     "preset": "arcaneguilds:pool_b_dark_ecriture_thorn_script"
   },
   "element": "dark",

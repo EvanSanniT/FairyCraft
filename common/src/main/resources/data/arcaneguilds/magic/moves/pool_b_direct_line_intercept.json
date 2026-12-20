@@ -27,6 +27,7 @@
   },
   "fx": {
     "seal": "teleport",
+    "tint": "#C9B3FF",
     "preset": "arcaneguilds:pool_b_direct_line_intercept"
   },
   "element": "spatial",

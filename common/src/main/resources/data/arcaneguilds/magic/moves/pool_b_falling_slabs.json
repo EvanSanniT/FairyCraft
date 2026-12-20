@@ -23,10 +23,11 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "the_ice_demon"
+    "scroll_quest": "galuna_island/the_ice_demon"
   },
   "fx": {
     "seal": "earth",
+    "tint": "#B88456",
     "preset": "arcaneguilds:pool_b_falling_slabs"
   },
   "element": "earth",

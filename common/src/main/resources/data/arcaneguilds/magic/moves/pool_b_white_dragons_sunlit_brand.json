@@ -9,7 +9,7 @@
     "windup_ticks": 8
   },
   "cost": 6,
-  "cooldown_ticks": 29,
+  "cooldown_ticks": 28,
   "damage": 13,
   "range": 8,
   "radius": 0,
@@ -27,7 +27,6 @@
   "fx": {
     "seal": "heavenly_body",
     "tint": "#FFF4C8",
-    "ring_tint": "#E6EFFF",
     "preset": "arcaneguilds:pool_b_white_dragons_sunlit_brand"
   },
   "element": "light",

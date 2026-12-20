@@ -9,7 +9,7 @@
     "windup_ticks": 5
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 22,
   "damage": 10,
   "range": 12,
   "radius": 0,
@@ -26,6 +26,7 @@
   },
   "fx": {
     "seal": "solid_script",
+    "tint": "#FFB957",
     "preset": "arcaneguilds:pool_b_solid_script_step"
   },
   "element": "fire",

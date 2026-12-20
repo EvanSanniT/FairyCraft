@@ -9,7 +9,7 @@
     "windup_ticks": 5
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 21,
   "damage": 4,
   "range": 18,
   "radius": 0,
@@ -24,10 +24,11 @@
     "slow_ticks": 20,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "the_towers_holy_mage"
+    "scroll_quest": "tower_of_heaven/the_towers_holy_mage"
   },
   "fx": {
     "seal": "seith_magic",
+    "tint": "#AE86EA",
     "preset": "arcaneguilds:pool_b_totem_pinwheel"
   },
   "element": "dark",

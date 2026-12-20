@@ -9,7 +9,7 @@
     "windup_ticks": 6
   },
   "cost": 9,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 19,
   "damage": 11,
   "range": 24,
   "radius": 0,
@@ -26,6 +26,7 @@
   },
   "fx": {
     "seal": "edolas_staves",
+    "tint": "#CF97FF",
     "preset": "arcaneguilds:pool_b_mirage_needle"
   },
   "element": "earth",

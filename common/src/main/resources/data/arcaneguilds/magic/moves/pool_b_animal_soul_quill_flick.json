@@ -9,7 +9,7 @@
     "windup_ticks": 4
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 21,
   "damage": 14,
   "range": 10,
   "radius": 0,
@@ -23,10 +23,11 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "B",
-    "scroll_quest": "the_dukes_guard"
+    "scroll_quest": "daybreak/the_dukes_guard"
   },
   "fx": {
     "seal": "animal_soul",
+    "tint": "#E0E8FF",
     "preset": "arcaneguilds:pool_b_animal_soul_quill_flick"
   },
   "element": "physical",
