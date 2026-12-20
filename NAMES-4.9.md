@@ -1,8 +1,29 @@
 # Step 4.9 item and spell names for Evan
 
-**Approval requested.** This proposal covers five Arsenal items per school for the 30 schools with empty Arsenal lists on main. That gives **150 items and 360 item spells**. Each school has one item of each rarity and its own 1 / 2 / 2 / 3 / 4 spells from Common to Legendary. These counts are proposed for approval.
+## Changes after Evan’s canon check
 
-**Original** marks a new FairyCraft item name, including descriptive names inspired by canon props. **Canon** marks a name used for an item in the series. Every spell name is an **original proposal** except those marked **(canon)**. Canon references are collected below.
+Fairy Tail Wiki returned HTTP 402 for all ten spell pages, the school indexes, and the search API. These titles could not be confirmed against the wiki. Each was renamed within its original item and rarity, and its canon tag was removed.
+
+| Previous title | Original FairyCraft title |
+| --- | --- |
+| Wings of Love | Rainwoven Wings |
+| Solid Script: Mask | Solid Script: Visor |
+| Solid Script: Sword | Solid Script: Edge |
+| Purgatory Slashing Dragon Fire | Scarlet Furnace Slash |
+| Iron Dragon's Kunai | Tempered Needle Volley |
+| Iron Dragon's Mallet | Ironjaw Hammer |
+| Iron Dragon's Spiked Club | Barbed Iron Club |
+| Iron Dragon's Harpoon | Forged Harpoon |
+| Steel Dragon's Sword | Steel Scale Blade |
+| Sky Dragon's Breath | Clearwind Breath |
+
+## Approved scope
+
+**Evan approved the counts and item choices.** This list covers five Arsenal items per school for the 30 schools with empty Arsenal lists on main. That gives **150 items and 360 item spells**. Each school has one item of each rarity and its own 1 / 2 / 2 / 3 / 4 spells from Common to Legendary.
+
+**Original** marks a new FairyCraft item name, including descriptive names inspired by canon props. **Canon** marks a name used for an item in the series. All item spell names in this revision are **original**. Canon item references are collected below.
+
+Reserve the move ID `arcaneguilds:item_<school_id>_<spell_slug>` for each title. Form the slug by lowercasing, removing accents and apostrophes, using underscores for other punctuation and spaces, and trimming outer underscores. Use the catalog school ID, including `lightning` for Lightning Magic and `script_magic` for Dark Écriture. Both the IDs and the display titles were checked against main and PR #158. Recheck against the merged catalog before generating any moves.
 
 Ice-Make already has Ape and Snow Tiger in its Arsenal. The suggested Frost Focus is an original name and a possible follow-up for that school, outside the 150-item proposal. Seith, Edolas Staves, and Gravity Sword have starting foci but no Arsenal entries, so they are included. Archenemy is proposed as its school's Legendary Arsenal entry using the existing canon weapon name.
 
@@ -16,7 +37,7 @@ Ice-Make already has Ape and Snow Tiger in its Arsenal. The suggested Frost Focu
 | Uncommon | Reed-Wrapped Flask | Original | Reed Current; Backwater Catch |
 | Rare | Tideglass Bracelet | Original | Ebb Shears; Breakwater Ring |
 | Epic | Cloudburst Pendant | Original | Cloudburst Needles; Runoff Spiral; Flood Veil |
-| Legendary | Rain Charm Doll | Original | Doll's Downpour; Wings of Love (canon); Undercurrent Lash; Shelter from the Rain |
+| Legendary | Rain Charm Doll | Original | Doll's Downpour; Rainwoven Wings; Undercurrent Lash; Shelter from the Rain |
 
 ### Fire
 
@@ -64,8 +85,8 @@ Ice-Make already has Ape and Snow Tiger in its Arsenal. The suggested Frost Focu
 | --- | --- | --- | --- |
 | Common | Chalk Stub | Original | Solid Script: Scratch |
 | Uncommon | Leather-Bound Primer | Original | Solid Script: Fold; Solid Script: Splinter |
-| Rare | Rune Typeset | Original | Solid Script: Stamp; Solid Script: Mask (canon) |
-| Epic | Silver Nib Quill | Original | Solid Script: Stitch; Solid Script: Sword (canon); Solid Script: Seal |
+| Rare | Rune Typeset | Original | Solid Script: Stamp; Solid Script: Visor |
+| Epic | Silver Nib Quill | Original | Solid Script: Stitch; Solid Script: Edge; Solid Script: Seal |
 | Legendary | Gale-Force Reading Glasses | Canon | Solid Script: Read Ahead; Solid Script: Cross Out; Solid Script: Full Stop; Solid Script: Double Line |
 
 ### Dark Écriture
@@ -200,7 +221,7 @@ The Waystone Recall name covers both marking the spot and blinking back to it.
 | Uncommon | Kiln Tooth Pendant | Original | Kiln Claw; Furnace Kicker |
 | Rare | Flare Bracer | Original | Flare Fang; Scorchwheel |
 | Epic | Dragonfire Knuckle Guard | Original | Dragonfire Cross; Flamewing Rush; Burning Backfist |
-| Legendary | Fire Dragon Scale Charm | Original | Ruby Scale Burst; Firewyrm Pounce; Scarlet Afterburn; Purgatory Slashing Dragon Fire (canon) |
+| Legendary | Fire Dragon Scale Charm | Original | Ruby Scale Burst; Firewyrm Pounce; Scarlet Afterburn; Scarlet Furnace Slash |
 
 ### Fire God Slayer
 
@@ -228,9 +249,9 @@ The Waystone Recall name covers both marking the spot and blinking back to it.
 | --- | --- | --- | --- |
 | Common | Iron Fang Token | Original | Token Spike |
 | Uncommon | Riveted Vambrace | Original | Rivet Shot; Rivet Guard |
-| Rare | Steel Chain Cuff | Original | Chain Lash; Iron Dragon's Kunai (canon) |
-| Epic | Ironjaw Gauntlet | Original | Ironjaw Strike; Iron Dragon's Mallet (canon); Iron Dragon's Spiked Club (canon) |
-| Legendary | Iron Dragon Scale Charm | Original | Tempered Fangs; Steel Scale Rampart; Iron Dragon's Harpoon (canon); Steel Dragon's Sword (canon) |
+| Rare | Steel Chain Cuff | Original | Chain Lash; Tempered Needle Volley |
+| Epic | Ironjaw Gauntlet | Original | Ironjaw Strike; Ironjaw Hammer; Barbed Iron Club |
+| Legendary | Iron Dragon Scale Charm | Original | Tempered Fangs; Steel Scale Rampart; Forged Harpoon; Steel Scale Blade |
 
 ### Lightning Dragon Slayer
 
@@ -290,7 +311,7 @@ The Waystone Recall name covers both marking the spot and blinking back to it.
 | Uncommon | Reed Flute | Original | Flute Wake; Restoring Note |
 | Rare | Tailwind Ribbon | Original | Tailwind Pulse; Kiteguard |
 | Epic | Sky Dragon Wind Chimes | Original | Chime Mending; Skywake Burst; Restoring Draft |
-| Legendary | Sky Dragon Scale Charm | Original | Sky Scale Blessing; Azure Wing Sweep; Sky Dragon's Breath (canon); Dragon's Uplift |
+| Legendary | Sky Dragon Scale Charm | Original | Sky Scale Blessing; Azure Wing Sweep; Clearwind Breath; Dragon's Uplift |
 
 ### Sky God Slayer
 
@@ -313,8 +334,6 @@ The Waystone Recall name covers both marking the spot and blinking back to it.
 | Legendary | White Dragon Lacrima Focus | Original | Lacrima Stigma; White Dawn Fang; Full-Spectrum Roar; Radiant Nova |
 
 ## Canon references
-
-- The canon spell names come from the checked entries for Water Magic, Solid Script, and Fire, Iron and Sky Dragon Slayers. The item versions are proposed for FairyCraft. [Fairy Tail reference](docs/magic/research/fairy-tail-reference.md#fairy-tail)
 
 - The brief identifies **Gale-Force Reading Glasses** as Solid Script's canon item. [Fairy Tail Wiki](https://fairytail.fandom.com/wiki/Gale-Force_Reading_Glasses)
 - **Archenemy** is the canon sword in the Gravity Sword entry. The repo already uses the sword as a starting focus. [Fairy Tail reference](docs/magic/research/fairy-tail-reference.md#mermaid-heel) · [Implementation plan](docs/magic/codex-implementation-plan.md#6-step-14-add-the-rest-of-the-starting-magic)
