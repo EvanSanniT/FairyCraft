@@ -1,0 +1,40 @@
+{
+  "title": "Umbral Tail Sweep",
+  "school": "arcaneguilds:shadow_dragon_slayer",
+  "slot": 1,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 6,
+  "cooldown_ticks": 36,
+  "damage": 12,
+  "range": 0,
+  "radius": 4,
+  "max_targets": 5,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "area_radius": 4,
+    "centered_on_caster": true,
+    "burn_ticks": 30,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:burning_earth_dance",
+    "seal": "script_magic",
+    "tint": "#8054B3"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_shadow_dragon_slayer_umbral_tail_charm",
+  "requires_item": [
+    "arcaneguilds:gear_shadow_dragon_slayer_umbral_tail_charm"
+  ]
+}

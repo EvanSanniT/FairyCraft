@@ -1,0 +1,42 @@
+{
+  "title": "Braced Step",
+  "school": "arcaneguilds:titan",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 7,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 4,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "pierce": true,
+    "width": 0.9,
+    "stop_offset": 1.0,
+    "duration_ticks": 10,
+    "self_effects": "speed:60:1",
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:lightning_body",
+    "seal": "titan",
+    "tint": "#E0AF71"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_titan_giants_vambrace",
+  "requires_item": [
+    "arcaneguilds:gear_titan_giants_vambrace"
+  ]
+}

@@ -374,6 +374,11 @@ public final class ModNetwork {
         if (def == null) return false;
         java.util.List<String> items = def.requiresItems();
         if (items.isEmpty()) return true;
+        if (def.behavior().flag("step49", false)) {
+            var mage = Casting.state(p);
+            return def.school().equals(mage.schoolId()) && items.contains(def.form())
+                    && def.form().equals(Casting.drawnItem(p)) && mage.collection().arsenal().contains(def.form());
+        }
         int rev = Casting.state(p).revision;
         boolean practicing = PracticeArena.active(p);
         if (def.inventoryFocus()) {

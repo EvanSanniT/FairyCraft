@@ -17,7 +17,19 @@
     "arcaneguilds:fire_gods_burning_fang",
     "arcaneguilds:fire_gods_cinder_dive",
     "arcaneguilds:fire_gods_black_spiral",
-    "arcaneguilds:fire_gods_pyre_guard"
+    "arcaneguilds:fire_gods_pyre_guard",
+    "arcaneguilds:item_fire_god_slayer_charred_needle",
+    "arcaneguilds:item_fire_god_slayer_sable_spark",
+    "arcaneguilds:item_fire_god_slayer_incense_pyre",
+    "arcaneguilds:item_fire_god_slayer_toll_of_ash",
+    "arcaneguilds:item_fire_god_slayer_sootfall_ring",
+    "arcaneguilds:item_fire_god_slayer_shrine_pyre",
+    "arcaneguilds:item_fire_god_slayer_onyx_fang",
+    "arcaneguilds:item_fire_god_slayer_black_incense_veil",
+    "arcaneguilds:item_fire_god_slayer_obsidian_pyre",
+    "arcaneguilds:item_fire_god_slayer_crown_of_soot",
+    "arcaneguilds:item_fire_god_slayer_black_flame_offering",
+    "arcaneguilds:item_fire_god_slayer_dying_censer"
   ],
   "stat_weights": {
     "strength": 0.05,
@@ -53,5 +65,76 @@
   "movement_moves": [
     "arcaneguilds:black_ash_step",
     "arcaneguilds:soot_tempest_vault"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_fire_god_slayer_charred_offering_stick",
+      "title": "Charred Offering Stick",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:amethyst_shard",
+      "moves": [
+        "arcaneguilds:item_fire_god_slayer_charred_needle"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_fire_god_slayer_sable_incense_bowl",
+      "title": "Sable Incense Bowl",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_fire_god_slayer_sable_spark",
+        "arcaneguilds:item_fire_god_slayer_incense_pyre"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_fire_god_slayer_ash_shrine_bell",
+      "title": "Ash Shrine Bell",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_fire_god_slayer_toll_of_ash",
+        "arcaneguilds:item_fire_god_slayer_sootfall_ring"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_fire_god_slayer_black_flame_shrine_relic",
+      "title": "Black Flame Shrine Relic",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_fire_god_slayer_shrine_pyre",
+        "arcaneguilds:item_fire_god_slayer_onyx_fang",
+        "arcaneguilds:item_fire_god_slayer_black_incense_veil"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_fire_god_slayer_obsidian_censer",
+      "title": "Obsidian Censer",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_fire_god_slayer_obsidian_pyre",
+        "arcaneguilds:item_fire_god_slayer_crown_of_soot",
+        "arcaneguilds:item_fire_god_slayer_black_flame_offering",
+        "arcaneguilds:item_fire_god_slayer_dying_censer"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

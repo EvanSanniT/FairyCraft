@@ -1,0 +1,39 @@
+{
+  "title": "Ivory Guard",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 5,
+  "cooldown_ticks": 34,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "damage_reduction": 0.25,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:iron_dragon_scales",
+    "seal": "script_magic",
+    "tint": "#F2C14E"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:arc_of_embodiment",
+  "element": "arcane",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_arc_of_embodiment_ivory_figure",
+  "requires_item": [
+    "arcaneguilds:gear_arc_of_embodiment_ivory_figure"
+  ]
+}

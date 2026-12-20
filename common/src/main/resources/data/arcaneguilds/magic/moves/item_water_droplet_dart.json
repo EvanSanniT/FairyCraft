@@ -1,0 +1,41 @@
+{
+  "title": "Droplet Dart",
+  "school": "arcaneguilds:water",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 12,
+  "cooldown_ticks": 21,
+  "damage": 11,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.45,
+    "slow_ticks": 60,
+    "slow_amp": 1,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:blue_fire",
+    "seal": "water",
+    "tint": "#53C8F4"
+  },
+  "element": "water",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_water_rainwater_vial",
+  "requires_item": [
+    "arcaneguilds:gear_water_rainwater_vial"
+  ]
+}

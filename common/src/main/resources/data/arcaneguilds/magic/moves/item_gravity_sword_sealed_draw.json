@@ -1,0 +1,41 @@
+{
+  "title": "Sealed Draw",
+  "school": "arcaneguilds:gravity_sword",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 4
+  },
+  "cost": 8,
+  "cooldown_ticks": 17,
+  "damage": 12,
+  "range": 18,
+  "radius": 0,
+  "max_targets": 1,
+  "requires_item": [
+    "arcaneguilds:gear_gravity_sword_sealed_gravity_blade"
+  ],
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "lane_cut",
+    "width": 0.6,
+    "vertical_push": -0.35,
+    "duration_ticks": 12,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:slice_kata",
+    "seal": "gravity_sword",
+    "tint": "#BB91F5"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_gravity_sword_sealed_gravity_blade"
+}

@@ -1,0 +1,39 @@
+{
+  "title": "Burning Backfist",
+  "school": "arcaneguilds:fire_dragon_slayer",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 29,
+  "damage": 14,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 1.35,
+    "width": 0.65,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:god_slayer_ball",
+    "seal": "fire",
+    "tint": "#FF7544"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_fire_dragon_slayer_dragonfire_knuckle_guard",
+  "requires_item": [
+    "arcaneguilds:gear_fire_dragon_slayer_dragonfire_knuckle_guard"
+  ]
+}

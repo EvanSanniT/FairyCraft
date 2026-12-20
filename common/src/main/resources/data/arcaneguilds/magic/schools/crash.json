@@ -17,7 +17,19 @@
     "arcaneguilds:crash_quake_step",
     "arcaneguilds:crash_shatter_shot",
     "arcaneguilds:crash_collapse",
-    "arcaneguilds:crash_fracture_field"
+    "arcaneguilds:crash_fracture_field",
+    "arcaneguilds:item_crash_hairline_fracture",
+    "arcaneguilds:item_crash_impact_knuckle",
+    "arcaneguilds:item_crash_bracer_break",
+    "arcaneguilds:item_crash_faultline_punch",
+    "arcaneguilds:item_crash_fracture_echo",
+    "arcaneguilds:item_crash_maul_crash",
+    "arcaneguilds:item_crash_casting_fracture",
+    "arcaneguilds:item_crash_magic_rebound",
+    "arcaneguilds:item_crash_wardbreaker_crash",
+    "arcaneguilds:item_crash_breakers_cross",
+    "arcaneguilds:item_crash_aftershock_fists",
+    "arcaneguilds:item_crash_complete_fracture"
   ],
   "stat_weights": {
     "strength": 0.05,
@@ -49,5 +61,76 @@
   "movement_moves": [
     "arcaneguilds:fracture_step",
     "arcaneguilds:repulse_vault"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_crash_cracked_knuckle_ring",
+      "title": "Cracked Knuckle Ring",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:amethyst_shard",
+      "moves": [
+        "arcaneguilds:item_crash_hairline_fracture"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_crash_impact_bracer",
+      "title": "Impact Bracer",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:iron_ingot",
+      "moves": [
+        "arcaneguilds:item_crash_impact_knuckle",
+        "arcaneguilds:item_crash_bracer_break"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_crash_faultline_gauntlet",
+      "title": "Faultline Gauntlet",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:iron_ingot",
+      "moves": [
+        "arcaneguilds:item_crash_faultline_punch",
+        "arcaneguilds:item_crash_fracture_echo"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_crash_crash_lacrima_maul",
+      "title": "Crash Lacrima Maul",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:amethyst_shard",
+      "moves": [
+        "arcaneguilds:item_crash_maul_crash",
+        "arcaneguilds:item_crash_casting_fracture",
+        "arcaneguilds:item_crash_magic_rebound"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_crash_breakers_fists",
+      "title": "Breaker's Fists",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_crash_wardbreaker_crash",
+        "arcaneguilds:item_crash_breakers_cross",
+        "arcaneguilds:item_crash_aftershock_fists",
+        "arcaneguilds:item_crash_complete_fracture"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

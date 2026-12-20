@@ -1,0 +1,42 @@
+{
+  "title": "Orbit Reversal",
+  "school": "arcaneguilds:seith_magic",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 11,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 3,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 1.8,
+    "knockback": 1.0,
+    "vertical_push": 0.25,
+    "duration_ticks": 12,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:giant_palm",
+    "seal": "seith_magic",
+    "tint": "#AE86EA"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "requires_item": [
+    "arcaneguilds:gear_seith_magic_soul_totem_ring"
+  ],
+  "form": "arcaneguilds:gear_seith_magic_soul_totem_ring"
+}

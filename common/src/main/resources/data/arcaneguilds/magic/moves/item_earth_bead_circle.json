@@ -1,0 +1,43 @@
+{
+  "title": "Bead Circle",
+  "school": "arcaneguilds:earth",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 10,
+  "cooldown_ticks": 30,
+  "damage": 14,
+  "range": 16,
+  "radius": 3.0,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "aimed_ground": true,
+    "area_radius": 3.0,
+    "pin": false,
+    "slow_ticks": 40,
+    "fx_height": 5.0,
+    "duration_ticks": 18,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:rock_avalanche",
+    "seal": "earth",
+    "tint": "#B88456"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_earth_basalt_prayer_beads",
+  "requires_item": [
+    "arcaneguilds:gear_earth_basalt_prayer_beads"
+  ]
+}

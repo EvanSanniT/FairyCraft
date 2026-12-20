@@ -1,0 +1,43 @@
+{
+  "title": "Pendulum Snare",
+  "school": "arcaneguilds:arc_of_time",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 7,
+  "cooldown_ticks": 34,
+  "damage": 7,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:bind",
+    "width": 0.65,
+    "duration_ticks": 40,
+    "interval_ticks": 20,
+    "anchor_target": true,
+    "reset_immunity": true,
+    "pin": true,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:iron_maiden",
+    "seal": "script_magic",
+    "tint": "#E8B253"
+  },
+  "element": "time",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_arc_of_time_reversing_pocket_watch",
+  "requires_item": [
+    "arcaneguilds:gear_arc_of_time_reversing_pocket_watch"
+  ]
+}

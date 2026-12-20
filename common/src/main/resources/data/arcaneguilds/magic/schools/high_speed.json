@@ -17,7 +17,19 @@
     "arcaneguilds:high_speed_blur_guard",
     "arcaneguilds:high_speed_shock_step",
     "arcaneguilds:high_speed_comet_drop",
-    "arcaneguilds:high_speed_relay_rush"
+    "arcaneguilds:high_speed_relay_rush",
+    "arcaneguilds:item_high_speed_quick_heel",
+    "arcaneguilds:item_high_speed_cutback",
+    "arcaneguilds:item_high_speed_stride_check",
+    "arcaneguilds:item_high_speed_relay_feint",
+    "arcaneguilds:item_high_speed_baton_pass",
+    "arcaneguilds:item_high_speed_spike_launch",
+    "arcaneguilds:item_high_speed_corner_cut",
+    "arcaneguilds:item_high_speed_flying_start",
+    "arcaneguilds:item_high_speed_split_second",
+    "arcaneguilds:item_high_speed_pursuit_lap",
+    "arcaneguilds:item_high_speed_lead_change",
+    "arcaneguilds:item_high_speed_photo_finish"
   ],
   "grows": {
     "arcaneguilds:high_speed_afterimage": "arcaneguilds:falcon_heavenward",
@@ -35,5 +47,76 @@
   "movement_moves": [
     "arcaneguilds:quickstep",
     "arcaneguilds:mirage_blitz"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_high_speed_runners_ankle_wrap",
+      "title": "Runner's Ankle Wrap",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:leather",
+      "moves": [
+        "arcaneguilds:item_high_speed_quick_heel"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_high_speed_stride_buckle",
+      "title": "Stride Buckle",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_high_speed_cutback",
+        "arcaneguilds:item_high_speed_stride_check"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_high_speed_slipstream_baton",
+      "title": "Slipstream Baton",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_high_speed_relay_feint",
+        "arcaneguilds:item_high_speed_baton_pass"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_high_speed_sprint_spikes",
+      "title": "Sprint Spikes",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_high_speed_spike_launch",
+        "arcaneguilds:item_high_speed_corner_cut",
+        "arcaneguilds:item_high_speed_flying_start"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_high_speed_velocity_chronograph",
+      "title": "Velocity Chronograph",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:clock",
+      "moves": [
+        "arcaneguilds:item_high_speed_split_second",
+        "arcaneguilds:item_high_speed_pursuit_lap",
+        "arcaneguilds:item_high_speed_lead_change",
+        "arcaneguilds:item_high_speed_photo_finish"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

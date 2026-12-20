@@ -1,0 +1,41 @@
+{
+  "title": "Serpent Cloudburst",
+  "school": "arcaneguilds:poison_dragon_slayer",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 6,
+  "cooldown_ticks": 25,
+  "damage": 12,
+  "range": 0,
+  "radius": 4,
+  "max_targets": 5,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 4,
+    "duration_ticks": 14,
+    "knockback": 0.35,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:holy_nova",
+    "seal": "water",
+    "tint": "#99C84E"
+  },
+  "element": "poison",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_poison_dragon_slayer_poison_dragon_lacrima_focus",
+  "requires_item": [
+    "arcaneguilds:gear_poison_dragon_slayer_poison_dragon_lacrima_focus"
+  ]
+}

@@ -17,7 +17,19 @@
     "arcaneguilds:dark_ecriture_slow",
     "arcaneguilds:dark_ecriture_ruin",
     "arcaneguilds:rune_trap",
-    "arcaneguilds:dark_ecriture_shield"
+    "arcaneguilds:dark_ecriture_shield",
+    "arcaneguilds:item_script_magic_dark_ecriture_score",
+    "arcaneguilds:item_script_magic_dark_ecriture_smudge",
+    "arcaneguilds:item_script_magic_dark_ecriture_blot",
+    "arcaneguilds:item_script_magic_jutsu_shiki_boundary_seal",
+    "arcaneguilds:item_script_magic_jutsu_shiki_closed_clause",
+    "arcaneguilds:item_script_magic_dark_ecriture_etched_lunge",
+    "arcaneguilds:item_script_magic_dark_ecriture_binding_point",
+    "arcaneguilds:item_script_magic_dark_ecriture_steel_margin",
+    "arcaneguilds:item_script_magic_dark_ecriture_redaction",
+    "arcaneguilds:item_script_magic_jutsu_shiki_final_clause",
+    "arcaneguilds:item_script_magic_dark_ecriture_erasure",
+    "arcaneguilds:item_script_magic_dark_ecriture_dark_margin"
   ],
   "grows": {
     "arcaneguilds:dark_ecriture_fear": "arcaneguilds:dark_ecriture_pain",
@@ -38,5 +50,76 @@
   ],
   "full_forms": [
     "arcaneguilds:dark_ecriture_darkness_full"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_script_magic_rune_stylus",
+      "title": "Rune Stylus",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_script_magic_dark_ecriture_score"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_script_magic_inkstone_ring",
+      "title": "Inkstone Ring",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:amethyst_shard",
+      "moves": [
+        "arcaneguilds:item_script_magic_dark_ecriture_smudge",
+        "arcaneguilds:item_script_magic_dark_ecriture_blot"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_script_magic_rulebook_clasp",
+      "title": "Rulebook Clasp",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_script_magic_jutsu_shiki_boundary_seal",
+        "arcaneguilds:item_script_magic_jutsu_shiki_closed_clause"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_script_magic_rune_rapier",
+      "title": "Rune Rapier",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_script_magic_dark_ecriture_etched_lunge",
+        "arcaneguilds:item_script_magic_dark_ecriture_binding_point",
+        "arcaneguilds:item_script_magic_dark_ecriture_steel_margin"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_script_magic_black_letter_grimoire",
+      "title": "Black Letter Grimoire",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:enchanted_book",
+      "moves": [
+        "arcaneguilds:item_script_magic_dark_ecriture_redaction",
+        "arcaneguilds:item_script_magic_jutsu_shiki_final_clause",
+        "arcaneguilds:item_script_magic_dark_ecriture_erasure",
+        "arcaneguilds:item_script_magic_dark_ecriture_dark_margin"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

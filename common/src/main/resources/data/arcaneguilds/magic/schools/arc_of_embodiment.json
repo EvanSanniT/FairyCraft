@@ -17,7 +17,19 @@
     "arcaneguilds:arc_of_embodiment_chain_beast",
     "arcaneguilds:arc_of_embodiment_gate_of_spears",
     "arcaneguilds:arc_of_embodiment_labyrinth",
-    "arcaneguilds:arc_of_embodiment_golem_fist"
+    "arcaneguilds:arc_of_embodiment_golem_fist",
+    "arcaneguilds:item_arc_of_embodiment_sketched_fist",
+    "arcaneguilds:item_arc_of_embodiment_figure_charge",
+    "arcaneguilds:item_arc_of_embodiment_ivory_guard",
+    "arcaneguilds:item_arc_of_embodiment_moulded_talons",
+    "arcaneguilds:item_arc_of_embodiment_cast_iron_ring",
+    "arcaneguilds:item_arc_of_embodiment_seal_bound_beast",
+    "arcaneguilds:item_arc_of_embodiment_engraved_bastion",
+    "arcaneguilds:item_arc_of_embodiment_golden_imprint",
+    "arcaneguilds:item_arc_of_embodiment_imagined_citadel",
+    "arcaneguilds:item_arc_of_embodiment_brass_sentinels",
+    "arcaneguilds:item_arc_of_embodiment_architects_grasp",
+    "arcaneguilds:item_arc_of_embodiment_unwritten_colossus"
   ],
   "stat_weights": {
     "strength": 0.05,
@@ -49,5 +61,76 @@
   "movement_moves": [
     "arcaneguilds:phantasm_step",
     "arcaneguilds:phantom_wingburst"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_arc_of_embodiment_sketchbook",
+      "title": "Sketchbook",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_arc_of_embodiment_sketched_fist"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_arc_of_embodiment_ivory_figure",
+      "title": "Ivory Figure",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_arc_of_embodiment_figure_charge",
+        "arcaneguilds:item_arc_of_embodiment_ivory_guard"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_arc_of_embodiment_figurine_mould",
+      "title": "Figurine Mould",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_arc_of_embodiment_moulded_talons",
+        "arcaneguilds:item_arc_of_embodiment_cast_iron_ring"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_arc_of_embodiment_embodiment_seal",
+      "title": "Embodiment Seal",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:paper",
+      "moves": [
+        "arcaneguilds:item_arc_of_embodiment_seal_bound_beast",
+        "arcaneguilds:item_arc_of_embodiment_engraved_bastion",
+        "arcaneguilds:item_arc_of_embodiment_golden_imprint"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_arc_of_embodiment_architects_folio",
+      "title": "Architect's Folio",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:book",
+      "moves": [
+        "arcaneguilds:item_arc_of_embodiment_imagined_citadel",
+        "arcaneguilds:item_arc_of_embodiment_brass_sentinels",
+        "arcaneguilds:item_arc_of_embodiment_architects_grasp",
+        "arcaneguilds:item_arc_of_embodiment_unwritten_colossus"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

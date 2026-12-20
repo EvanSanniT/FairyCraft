@@ -1,0 +1,38 @@
+{
+  "title": "Solid Script: Edge",
+  "school": "arcaneguilds:solid_script",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 18,
+  "damage": 13,
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.6,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:maguilty_lash",
+    "seal": "solid_script",
+    "tint": "#FFB957"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_solid_script_silver_nib_quill",
+  "requires_item": [
+    "arcaneguilds:gear_solid_script_silver_nib_quill"
+  ]
+}

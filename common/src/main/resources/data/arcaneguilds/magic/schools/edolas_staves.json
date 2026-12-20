@@ -17,7 +17,19 @@
     "arcaneguilds:purple_fog",
     "arcaneguilds:seven_layered_seal",
     "arcaneguilds:staff_volley",
-    "arcaneguilds:sky_pillar"
+    "arcaneguilds:sky_pillar",
+    "arcaneguilds:item_edolas_staves_reed_pulse",
+    "arcaneguilds:item_edolas_staves_fork_pulse",
+    "arcaneguilds:item_edolas_staves_twin_resonance",
+    "arcaneguilds:item_edolas_staves_mirage_pulse",
+    "arcaneguilds:item_edolas_staves_false_horizon",
+    "arcaneguilds:item_edolas_staves_spiral_array",
+    "arcaneguilds:item_edolas_staves_circle_intercept",
+    "arcaneguilds:item_edolas_staves_resonant_chord",
+    "arcaneguilds:item_edolas_staves_fivefold_convergence",
+    "arcaneguilds:item_edolas_staves_lacrima_choir",
+    "arcaneguilds:item_edolas_staves_linked_circles",
+    "arcaneguilds:item_edolas_staves_array_overload"
   ],
   "grows": {
     "arcaneguilds:skyscraper": "arcaneguilds:ground_shattering_wave",
@@ -35,5 +47,76 @@
   "movement_moves": [
     "arcaneguilds:staff_pivot",
     "arcaneguilds:air_form"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_edolas_staves_lacrima_reed_staff",
+      "title": "Lacrima Reed Staff",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:amethyst_shard",
+      "moves": [
+        "arcaneguilds:item_edolas_staves_reed_pulse"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_edolas_staves_lacrima_fork_staff",
+      "title": "Lacrima Fork Staff",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:amethyst_shard",
+      "moves": [
+        "arcaneguilds:item_edolas_staves_fork_pulse",
+        "arcaneguilds:item_edolas_staves_twin_resonance"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_edolas_staves_illusion_lacrima_staff",
+      "title": "Illusion Lacrima Staff",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:amethyst_shard",
+      "moves": [
+        "arcaneguilds:item_edolas_staves_mirage_pulse",
+        "arcaneguilds:item_edolas_staves_false_horizon"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_edolas_staves_layered_circle_staves",
+      "title": "Layered Circle Staves",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:blaze_rod",
+      "moves": [
+        "arcaneguilds:item_edolas_staves_spiral_array",
+        "arcaneguilds:item_edolas_staves_circle_intercept",
+        "arcaneguilds:item_edolas_staves_resonant_chord"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_edolas_staves_five_magic_staves",
+      "title": "Five Magic Staves",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:blaze_rod",
+      "moves": [
+        "arcaneguilds:item_edolas_staves_fivefold_convergence",
+        "arcaneguilds:item_edolas_staves_lacrima_choir",
+        "arcaneguilds:item_edolas_staves_linked_circles",
+        "arcaneguilds:item_edolas_staves_array_overload"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

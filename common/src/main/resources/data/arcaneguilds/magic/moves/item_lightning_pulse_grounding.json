@@ -1,0 +1,42 @@
+{
+  "title": "Pulse Grounding",
+  "school": "arcaneguilds:lightning",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 19,
+  "damage": 10,
+  "range": 0,
+  "radius": 3.2,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 3.2,
+    "knockback": 1.0,
+    "vertical_push": 0.3,
+    "duration_ticks": 14,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:magic_wind_palm",
+    "seal": "lightning",
+    "tint": "#B8F0FF"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_lightning_storm_lacrima_headset",
+  "requires_item": [
+    "arcaneguilds:gear_lightning_storm_lacrima_headset"
+  ]
+}

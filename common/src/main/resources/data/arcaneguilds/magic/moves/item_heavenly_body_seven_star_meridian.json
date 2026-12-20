@@ -1,0 +1,40 @@
+{
+  "title": "Seven-Star Meridian",
+  "school": "arcaneguilds:heavenly_body",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 8,
+  "cooldown_ticks": 16,
+  "damage": 12,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.45,
+    "damped_motion": 0.2,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:altairis",
+    "seal": "heavenly_body",
+    "tint": "#FFD975"
+  },
+  "element": "dark",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_heavenly_body_seven_star_staff",
+  "requires_item": [
+    "arcaneguilds:gear_heavenly_body_seven_star_staff"
+  ]
+}

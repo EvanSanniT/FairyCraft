@@ -1,0 +1,41 @@
+{
+  "title": "Conductor's Pounce",
+  "school": "arcaneguilds:lightning_dragon_slayer",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 5,
+  "cooldown_ticks": 28,
+  "damage": 13,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.4,
+    "knockback": 0.3,
+    "break_guard": true,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:crash_fist",
+    "seal": "lightning",
+    "tint": "#F8D846"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_lightning_dragon_slayer_lightning_dragon_lacrima_focus",
+  "requires_item": [
+    "arcaneguilds:gear_lightning_dragon_slayer_lightning_dragon_lacrima_focus"
+  ]
+}

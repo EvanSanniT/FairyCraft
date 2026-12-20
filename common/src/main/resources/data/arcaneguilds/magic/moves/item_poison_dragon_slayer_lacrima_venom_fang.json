@@ -1,0 +1,41 @@
+{
+  "title": "Lacrima Venom Fang",
+  "school": "arcaneguilds:poison_dragon_slayer",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 6,
+  "cooldown_ticks": 18,
+  "damage": 12,
+  "range": 4,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.65,
+    "duration_ticks": 10,
+    "effects": "poison:80:0",
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:dragon_claw_strike",
+    "seal": "water",
+    "tint": "#99C84E"
+  },
+  "element": "poison",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_poison_dragon_slayer_poison_dragon_lacrima_focus",
+  "requires_item": [
+    "arcaneguilds:gear_poison_dragon_slayer_poison_dragon_lacrima_focus"
+  ]
+}

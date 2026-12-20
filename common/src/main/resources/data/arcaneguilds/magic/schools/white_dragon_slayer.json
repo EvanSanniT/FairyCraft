@@ -18,7 +18,19 @@
     "arcaneguilds:white_dragons_light_rain",
     "arcaneguilds:white_dragons_halo",
     "arcaneguilds:white_dragons_dawn_dive",
-    "arcaneguilds:white_dragons_brilliance"
+    "arcaneguilds:white_dragons_brilliance",
+    "arcaneguilds:item_white_dragon_slayer_chalk_fang",
+    "arcaneguilds:item_white_dragon_slayer_sunlit_talon",
+    "arcaneguilds:item_white_dragon_slayer_bright_rake",
+    "arcaneguilds:item_white_dragon_slayer_prism_fang_ray",
+    "arcaneguilds:item_white_dragon_slayer_shard_halo",
+    "arcaneguilds:item_white_dragon_slayer_stigma_pounce",
+    "arcaneguilds:item_white_dragon_slayer_white_afterimage",
+    "arcaneguilds:item_white_dragon_slayer_marked_talon",
+    "arcaneguilds:item_white_dragon_slayer_lacrima_stigma",
+    "arcaneguilds:item_white_dragon_slayer_white_dawn_fang",
+    "arcaneguilds:item_white_dragon_slayer_full_spectrum_roar",
+    "arcaneguilds:item_white_dragon_slayer_radiant_nova"
   ],
   "stat_weights": {
     "strength": 0.05,
@@ -56,5 +68,76 @@
   "movement_moves": [
     "arcaneguilds:gleam_step",
     "arcaneguilds:white_beam_shift"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_white_dragon_slayer_chalkwhite_fang_pendant",
+      "title": "Chalkwhite Fang Pendant",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:echo_shard",
+      "moves": [
+        "arcaneguilds:item_white_dragon_slayer_chalk_fang"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_white_dragon_slayer_sunlit_claw_ring",
+      "title": "Sunlit Claw Ring",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:amethyst_shard",
+      "moves": [
+        "arcaneguilds:item_white_dragon_slayer_sunlit_talon",
+        "arcaneguilds:item_white_dragon_slayer_bright_rake"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_white_dragon_slayer_prism_fang_bracer",
+      "title": "Prism Fang Bracer",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:iron_ingot",
+      "moves": [
+        "arcaneguilds:item_white_dragon_slayer_prism_fang_ray",
+        "arcaneguilds:item_white_dragon_slayer_shard_halo"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_white_dragon_slayer_stigma_gauntlet",
+      "title": "Stigma Gauntlet",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:iron_ingot",
+      "moves": [
+        "arcaneguilds:item_white_dragon_slayer_stigma_pounce",
+        "arcaneguilds:item_white_dragon_slayer_white_afterimage",
+        "arcaneguilds:item_white_dragon_slayer_marked_talon"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_white_dragon_slayer_white_dragon_lacrima_focus",
+      "title": "White Dragon Lacrima Focus",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:amethyst_shard",
+      "moves": [
+        "arcaneguilds:item_white_dragon_slayer_lacrima_stigma",
+        "arcaneguilds:item_white_dragon_slayer_white_dawn_fang",
+        "arcaneguilds:item_white_dragon_slayer_full_spectrum_roar",
+        "arcaneguilds:item_white_dragon_slayer_radiant_nova"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

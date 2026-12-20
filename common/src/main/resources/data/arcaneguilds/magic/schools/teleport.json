@@ -17,7 +17,19 @@
     "arcaneguilds:direct_line_return_blade",
     "arcaneguilds:direct_line_doorway",
     "arcaneguilds:direct_line_escape",
-    "arcaneguilds:direct_line_ambush"
+    "arcaneguilds:direct_line_ambush",
+    "arcaneguilds:item_teleport_marker_step",
+    "arcaneguilds:item_teleport_crossing_cut",
+    "arcaneguilds:item_teleport_short_detour",
+    "arcaneguilds:item_teleport_compass_reversal",
+    "arcaneguilds:item_teleport_bearing_rescue",
+    "arcaneguilds:item_teleport_map_fold",
+    "arcaneguilds:item_teleport_blank_margin",
+    "arcaneguilds:item_teleport_redrawn_route",
+    "arcaneguilds:item_teleport_waystone_recall",
+    "arcaneguilds:item_teleport_waystone_relay",
+    "arcaneguilds:item_teleport_waystone_intercept",
+    "arcaneguilds:item_teleport_waystone_flank"
   ],
   "grows": {
     "arcaneguilds:direct_line_drop": "arcaneguilds:direct_line",
@@ -35,5 +47,76 @@
   "movement_moves": [
     "arcaneguilds:phase_step",
     "arcaneguilds:spatial_swap"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_teleport_route_marker",
+      "title": "Route Marker",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_teleport_marker_step"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_teleport_crossroads_token",
+      "title": "Crossroads Token",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:gold_nugget",
+      "moves": [
+        "arcaneguilds:item_teleport_crossing_cut",
+        "arcaneguilds:item_teleport_short_detour"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_teleport_recall_compass",
+      "title": "Recall Compass",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:compass",
+      "moves": [
+        "arcaneguilds:item_teleport_compass_reversal",
+        "arcaneguilds:item_teleport_bearing_rescue"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_teleport_folded_map",
+      "title": "Folded Map",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:map",
+      "moves": [
+        "arcaneguilds:item_teleport_map_fold",
+        "arcaneguilds:item_teleport_blank_margin",
+        "arcaneguilds:item_teleport_redrawn_route"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_teleport_waystone",
+      "title": "Waystone",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:lodestone",
+      "moves": [
+        "arcaneguilds:item_teleport_waystone_recall",
+        "arcaneguilds:item_teleport_waystone_relay",
+        "arcaneguilds:item_teleport_waystone_intercept",
+        "arcaneguilds:item_teleport_waystone_flank"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

@@ -17,7 +17,19 @@
     "arcaneguilds:maguilty_rain",
     "arcaneguilds:shared_wound",
     "arcaneguilds:link_snare",
-    "arcaneguilds:maguilty_bloom"
+    "arcaneguilds:maguilty_bloom",
+    "arcaneguilds:item_sensory_link_thread_prick",
+    "arcaneguilds:item_sensory_link_second_pulse",
+    "arcaneguilds:item_sensory_link_linked_reprieve",
+    "arcaneguilds:item_sensory_link_rebound_thread",
+    "arcaneguilds:item_sensory_link_resonance_rain",
+    "arcaneguilds:item_sensory_link_gilded_spindle",
+    "arcaneguilds:item_sensory_link_shared_echo",
+    "arcaneguilds:item_sensory_link_spun_ward",
+    "arcaneguilds:item_sensory_link_maguilty_weave",
+    "arcaneguilds:item_sensory_link_gilded_chorus",
+    "arcaneguilds:item_sensory_link_severed_signal",
+    "arcaneguilds:item_sensory_link_resonant_blades"
   ],
   "grows": {
     "arcaneguilds:sensory_link": "arcaneguilds:maguilty_sodom",
@@ -35,5 +47,76 @@
   "movement_moves": [
     "arcaneguilds:sense_thread_step",
     "arcaneguilds:sensory_veil"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_sensory_link_binding_thread",
+      "title": "Binding Thread",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_sensory_link_thread_prick"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_sensory_link_twin_signal_rings",
+      "title": "Twin Signal Rings",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:amethyst_shard",
+      "moves": [
+        "arcaneguilds:item_sensory_link_second_pulse",
+        "arcaneguilds:item_sensory_link_linked_reprieve"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_sensory_link_resonance_ribbon",
+      "title": "Resonance Ribbon",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_sensory_link_rebound_thread",
+        "arcaneguilds:item_sensory_link_resonance_rain"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_sensory_link_sensory_link_spindle",
+      "title": "Sensory Link Spindle",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_sensory_link_gilded_spindle",
+        "arcaneguilds:item_sensory_link_shared_echo",
+        "arcaneguilds:item_sensory_link_spun_ward"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_sensory_link_maguilty_loom",
+      "title": "Maguilty Loom",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_sensory_link_maguilty_weave",
+        "arcaneguilds:item_sensory_link_gilded_chorus",
+        "arcaneguilds:item_sensory_link_severed_signal",
+        "arcaneguilds:item_sensory_link_resonant_blades"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

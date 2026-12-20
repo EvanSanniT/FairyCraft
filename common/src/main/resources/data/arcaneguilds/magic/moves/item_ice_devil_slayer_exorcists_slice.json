@@ -1,0 +1,42 @@
+{
+  "title": "Exorcist's Slice",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 7,
+  "cooldown_ticks": 21,
+  "damage": 17,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.72,
+    "armored_contact": true,
+    "armor_piercing": true,
+    "duration_ticks": 12,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:dragon_fist",
+    "seal": "ice",
+    "tint": "#85C5FF"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:ice_devil_slayer",
+  "element": "ice",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_ice_devil_slayer_glacial_exorcism_blade",
+  "requires_item": [
+    "arcaneguilds:gear_ice_devil_slayer_glacial_exorcism_blade"
+  ]
+}

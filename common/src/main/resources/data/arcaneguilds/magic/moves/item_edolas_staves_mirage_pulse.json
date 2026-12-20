@@ -1,0 +1,41 @@
+{
+  "title": "Mirage Pulse",
+  "school": "arcaneguilds:edolas_staves",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 4
+  },
+  "cost": 8,
+  "cooldown_ticks": 19,
+  "damage": 12,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 1,
+  "requires_item": [
+    "arcaneguilds:gear_edolas_staves_illusion_lacrima_staff"
+  ],
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "spot_pillar",
+    "width": 0.65,
+    "duration_ticks": 14,
+    "knockback": 0.4,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:ground_shattering_wave",
+    "seal": "edolas_staves",
+    "tint": "#CF97FF"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_edolas_staves_illusion_lacrima_staff"
+}

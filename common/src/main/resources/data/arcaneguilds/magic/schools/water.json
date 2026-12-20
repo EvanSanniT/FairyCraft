@@ -17,7 +17,19 @@
     "arcaneguilds:water_dome",
     "arcaneguilds:water_claw",
     "arcaneguilds:water_bubbles",
-    "arcaneguilds:tidal_sweep"
+    "arcaneguilds:tidal_sweep",
+    "arcaneguilds:item_water_droplet_dart",
+    "arcaneguilds:item_water_reed_current",
+    "arcaneguilds:item_water_backwater_catch",
+    "arcaneguilds:item_water_ebb_shears",
+    "arcaneguilds:item_water_breakwater_ring",
+    "arcaneguilds:item_water_cloudburst_needles",
+    "arcaneguilds:item_water_runoff_spiral",
+    "arcaneguilds:item_water_flood_veil",
+    "arcaneguilds:item_water_dolls_downpour",
+    "arcaneguilds:item_water_rainwoven_wings",
+    "arcaneguilds:item_water_undercurrent_lash",
+    "arcaneguilds:item_water_shelter_from_the_rain"
   ],
   "grows": {
     "arcaneguilds:water_cane": "arcaneguilds:water_lock",
@@ -35,5 +47,76 @@
   "movement_moves": [
     "arcaneguilds:water_slip",
     "arcaneguilds:water_body"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_water_rainwater_vial",
+      "title": "Rainwater Vial",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:glass_bottle",
+      "moves": [
+        "arcaneguilds:item_water_droplet_dart"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_water_reed_wrapped_flask",
+      "title": "Reed-Wrapped Flask",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:glass_bottle",
+      "moves": [
+        "arcaneguilds:item_water_reed_current",
+        "arcaneguilds:item_water_backwater_catch"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_water_tideglass_bracelet",
+      "title": "Tideglass Bracelet",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:spyglass",
+      "moves": [
+        "arcaneguilds:item_water_ebb_shears",
+        "arcaneguilds:item_water_breakwater_ring"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_water_cloudburst_pendant",
+      "title": "Cloudburst Pendant",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:echo_shard",
+      "moves": [
+        "arcaneguilds:item_water_cloudburst_needles",
+        "arcaneguilds:item_water_runoff_spiral",
+        "arcaneguilds:item_water_flood_veil"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_water_rain_charm_doll",
+      "title": "Rain Charm Doll",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:echo_shard",
+      "moves": [
+        "arcaneguilds:item_water_dolls_downpour",
+        "arcaneguilds:item_water_rainwoven_wings",
+        "arcaneguilds:item_water_undercurrent_lash",
+        "arcaneguilds:item_water_shelter_from_the_rain"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

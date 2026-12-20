@@ -1,0 +1,40 @@
+{
+  "title": "Forked Strike",
+  "school": "arcaneguilds:lightning",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 7,
+  "cooldown_ticks": 20,
+  "damage": 10,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.45,
+    "slow_ticks": 10,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:lightning_bolt",
+    "seal": "lightning",
+    "tint": "#B8F0FF"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_lightning_thunder_tuning_fork",
+  "requires_item": [
+    "arcaneguilds:gear_lightning_thunder_tuning_fork"
+  ]
+}

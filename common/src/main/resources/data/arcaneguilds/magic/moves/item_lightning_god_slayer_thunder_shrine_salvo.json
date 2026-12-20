@@ -1,0 +1,39 @@
+{
+  "title": "Thunder Shrine Salvo",
+  "slot": 1,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 7,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 12,
+  "radius": 2,
+  "max_targets": 3,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 1.15,
+    "pierce": true,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:fire_dragons_wing_attack",
+    "seal": "lightning",
+    "tint": "#1B1528"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:lightning_god_slayer",
+  "element": "lightning",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_lightning_god_slayer_thunder_shrine_cannon",
+  "requires_item": [
+    "arcaneguilds:gear_lightning_god_slayer_thunder_shrine_cannon"
+  ]
+}

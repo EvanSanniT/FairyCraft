@@ -18,7 +18,19 @@
     "arcaneguilds:flame_coil",
     "arcaneguilds:heat_haze",
     "arcaneguilds:firewall_sweep",
-    "arcaneguilds:searing_brand"
+    "arcaneguilds:searing_brand",
+    "arcaneguilds:item_fire_flint_spark",
+    "arcaneguilds:item_fire_wicklash",
+    "arcaneguilds:item_fire_lantern_flare",
+    "arcaneguilds:item_fire_violet_emberfall",
+    "arcaneguilds:item_fire_burner_screen",
+    "arcaneguilds:item_fire_ember_knuckle",
+    "arcaneguilds:item_fire_cinder_fan",
+    "arcaneguilds:item_fire_bellows_punch",
+    "arcaneguilds:item_fire_prismflare",
+    "arcaneguilds:item_fire_iridescent_firewheel",
+    "arcaneguilds:item_fire_violet_furnace",
+    "arcaneguilds:item_fire_braziers_last_coal"
   ],
   "grows": {
     "arcaneguilds:purple_rain": "arcaneguilds:fire_blast",
@@ -37,5 +49,76 @@
   "movement_moves": [
     "arcaneguilds:flame_sidestep",
     "arcaneguilds:flare_backdraft"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_fire_cinder_flint",
+      "title": "Cinder Flint",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_fire_flint_spark"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_fire_wick_lantern",
+      "title": "Wick Lantern",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:lantern",
+      "moves": [
+        "arcaneguilds:item_fire_wicklash",
+        "arcaneguilds:item_fire_lantern_flare"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_fire_violet_flame_burner",
+      "title": "Violet Flame Burner",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_fire_violet_emberfall",
+        "arcaneguilds:item_fire_burner_screen"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_fire_ember_gauntlet",
+      "title": "Ember Gauntlet",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:iron_ingot",
+      "moves": [
+        "arcaneguilds:item_fire_ember_knuckle",
+        "arcaneguilds:item_fire_cinder_fan",
+        "arcaneguilds:item_fire_bellows_punch"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_fire_seven_coloured_brazier",
+      "title": "Seven-Coloured Brazier",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_fire_prismflare",
+        "arcaneguilds:item_fire_iridescent_firewheel",
+        "arcaneguilds:item_fire_violet_furnace",
+        "arcaneguilds:item_fire_braziers_last_coal"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

@@ -17,7 +17,19 @@
     "arcaneguilds:cyclone_snare",
     "arcaneguilds:razor_gust",
     "arcaneguilds:tailwind_veil",
-    "arcaneguilds:vacuum_burst"
+    "arcaneguilds:vacuum_burst",
+    "arcaneguilds:item_wind_streamer_flick",
+    "arcaneguilds:item_wind_whistling_dart",
+    "arcaneguilds:item_wind_slipstream_step",
+    "arcaneguilds:item_wind_chime_cut",
+    "arcaneguilds:item_wind_crosswind_chime",
+    "arcaneguilds:item_wind_fan_shear",
+    "arcaneguilds:item_wind_folding_gale",
+    "arcaneguilds:item_wind_windbreak_sweep",
+    "arcaneguilds:item_wind_cyclone_reap",
+    "arcaneguilds:item_wind_scythe_draft",
+    "arcaneguilds:item_wind_eye_of_the_scythe",
+    "arcaneguilds:item_wind_rising_harvest"
   ],
   "grows": {
     "arcaneguilds:storm_bringer": "arcaneguilds:storm_shred",
@@ -35,5 +47,76 @@
   "movement_moves": [
     "arcaneguilds:gale_step",
     "arcaneguilds:updraft_vault"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_wind_silk_streamer",
+      "title": "Silk Streamer",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_wind_streamer_flick"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_wind_reed_whistle",
+      "title": "Reed Whistle",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_wind_whistling_dart",
+        "arcaneguilds:item_wind_slipstream_step"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_wind_squall_chime",
+      "title": "Squall Chime",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:bell",
+      "moves": [
+        "arcaneguilds:item_wind_chime_cut",
+        "arcaneguilds:item_wind_crosswind_chime"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_wind_gale_fan",
+      "title": "Gale Fan",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_wind_fan_shear",
+        "arcaneguilds:item_wind_folding_gale",
+        "arcaneguilds:item_wind_windbreak_sweep"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_wind_cyclone_scythe",
+      "title": "Cyclone Scythe",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_wind_cyclone_reap",
+        "arcaneguilds:item_wind_scythe_draft",
+        "arcaneguilds:item_wind_eye_of_the_scythe",
+        "arcaneguilds:item_wind_rising_harvest"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

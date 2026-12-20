@@ -30,7 +30,7 @@ class Step35RulesTest {
             assertNotNull(kit, school.id);
             assertTrue(school.lostMagic && kit.lostMagic() && !kit.wip());
             assertEquals(2, kit.starterMoves().size());
-            assertEquals(10, kit.poolMoves().size(), "2 pool moves + 8 from pool wave A (step 4.6)");
+            assertEquals(10, PoolLadder.laddered(kit).size(), "2 pool moves + 8 from pool wave A (step 4.6)");
             assertEquals(List.of(), KitRules.validate(kit, catalog.moves()));
             var teacher = LostSources.get(entry.getKey());
             assertNotNull(teacher);

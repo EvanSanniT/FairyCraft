@@ -18,7 +18,19 @@
     "arcaneguilds:iron_dragons_spike_wall",
     "arcaneguilds:iron_dragons_chain",
     "arcaneguilds:iron_dragons_scrap_rain",
-    "arcaneguilds:iron_dragons_drill"
+    "arcaneguilds:iron_dragons_drill",
+    "arcaneguilds:item_iron_dragon_slayer_token_spike",
+    "arcaneguilds:item_iron_dragon_slayer_rivet_shot",
+    "arcaneguilds:item_iron_dragon_slayer_rivet_guard",
+    "arcaneguilds:item_iron_dragon_slayer_chain_lash",
+    "arcaneguilds:item_iron_dragon_slayer_tempered_needle_volley",
+    "arcaneguilds:item_iron_dragon_slayer_ironjaw_strike",
+    "arcaneguilds:item_iron_dragon_slayer_ironjaw_hammer",
+    "arcaneguilds:item_iron_dragon_slayer_barbed_iron_club",
+    "arcaneguilds:item_iron_dragon_slayer_tempered_fangs",
+    "arcaneguilds:item_iron_dragon_slayer_steel_scale_rampart",
+    "arcaneguilds:item_iron_dragon_slayer_forged_harpoon",
+    "arcaneguilds:item_iron_dragon_slayer_steel_scale_blade"
   ],
   "stat_weights": {
     "strength": 0.25,
@@ -56,5 +68,76 @@
   "movement_moves": [
     "arcaneguilds:iron_shunt",
     "arcaneguilds:iron_footblade_vault"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_iron_dragon_slayer_iron_fang_token",
+      "title": "Iron Fang Token",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:gold_nugget",
+      "moves": [
+        "arcaneguilds:item_iron_dragon_slayer_token_spike"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_iron_dragon_slayer_riveted_vambrace",
+      "title": "Riveted Vambrace",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_iron_dragon_slayer_rivet_shot",
+        "arcaneguilds:item_iron_dragon_slayer_rivet_guard"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_iron_dragon_slayer_steel_chain_cuff",
+      "title": "Steel Chain Cuff",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_iron_dragon_slayer_chain_lash",
+        "arcaneguilds:item_iron_dragon_slayer_tempered_needle_volley"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_iron_dragon_slayer_ironjaw_gauntlet",
+      "title": "Ironjaw Gauntlet",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:iron_ingot",
+      "moves": [
+        "arcaneguilds:item_iron_dragon_slayer_ironjaw_strike",
+        "arcaneguilds:item_iron_dragon_slayer_ironjaw_hammer",
+        "arcaneguilds:item_iron_dragon_slayer_barbed_iron_club"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_iron_dragon_slayer_iron_dragon_scale_charm",
+      "title": "Iron Dragon Scale Charm",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:echo_shard",
+      "moves": [
+        "arcaneguilds:item_iron_dragon_slayer_tempered_fangs",
+        "arcaneguilds:item_iron_dragon_slayer_steel_scale_rampart",
+        "arcaneguilds:item_iron_dragon_slayer_forged_harpoon",
+        "arcaneguilds:item_iron_dragon_slayer_steel_scale_blade"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

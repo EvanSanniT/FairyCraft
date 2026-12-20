@@ -1,0 +1,43 @@
+{
+  "title": "Windbreak Sweep",
+  "school": "arcaneguilds:wind",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 11,
+  "cooldown_ticks": 30,
+  "damage": 14,
+  "range": 22,
+  "radius": 1.2,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 1.6,
+    "width": 1.2,
+    "pierce": true,
+    "knockback": 0.45,
+    "vertical_push": 0.2,
+    "per_tick_fx": true,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:storm_bringer",
+    "seal": "wind",
+    "tint": "#BAF6DD"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_wind_gale_fan",
+  "requires_item": [
+    "arcaneguilds:gear_wind_gale_fan"
+  ]
+}

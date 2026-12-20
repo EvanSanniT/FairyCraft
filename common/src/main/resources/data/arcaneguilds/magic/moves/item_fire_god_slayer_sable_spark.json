@@ -1,0 +1,42 @@
+{
+  "title": "Sable Spark",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 6,
+  "cooldown_ticks": 29,
+  "damage": 15,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.8,
+    "knockback": 0.4,
+    "armored_contact": true,
+    "duration_ticks": 12,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:dragon_fist",
+    "seal": "fire",
+    "tint": "#211016"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:fire_god_slayer",
+  "element": "fire",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_fire_god_slayer_sable_incense_bowl",
+  "requires_item": [
+    "arcaneguilds:gear_fire_god_slayer_sable_incense_bowl"
+  ]
+}

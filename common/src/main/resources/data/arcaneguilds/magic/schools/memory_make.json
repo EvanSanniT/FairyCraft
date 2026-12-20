@@ -17,7 +17,19 @@
     "arcaneguilds:memory_make_colorful_slashing_attack_flames",
     "arcaneguilds:memory_make_showering_ancient_wisdom",
     "arcaneguilds:memory_make_mirror_shield",
-    "arcaneguilds:memory_make_shadow_bind"
+    "arcaneguilds:memory_make_shadow_bind",
+    "arcaneguilds:item_memory_make_memory_make_flash_note",
+    "arcaneguilds:item_memory_make_memory_make_mirror_recall",
+    "arcaneguilds:item_memory_make_memory_make_reflected_thought",
+    "arcaneguilds:item_memory_make_memory_make_palimpsest_wave",
+    "arcaneguilds:item_memory_make_memory_make_rewritten_guard",
+    "arcaneguilds:item_memory_make_memory_make_kept_spark",
+    "arcaneguilds:item_memory_make_memory_make_winter_memory",
+    "arcaneguilds:item_memory_make_memory_make_burning_refrain",
+    "arcaneguilds:item_memory_make_memory_make_constellation_recall",
+    "arcaneguilds:item_memory_make_memory_make_layered_echo",
+    "arcaneguilds:item_memory_make_memory_make_unforgotten_flame",
+    "arcaneguilds:item_memory_make_memory_make_last_recollection"
   ],
   "stat_weights": {
     "strength": 0.05,
@@ -49,5 +61,76 @@
   "movement_moves": [
     "arcaneguilds:recall_slip",
     "arcaneguilds:memory_mirror_shift"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_memory_make_reminder_slip",
+      "title": "Reminder Slip",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_memory_make_memory_make_flash_note"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_memory_make_mnemonic_mirror",
+      "title": "Mnemonic Mirror",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_memory_make_memory_make_mirror_recall",
+        "arcaneguilds:item_memory_make_memory_make_reflected_thought"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_memory_make_palimpsest_tome",
+      "title": "Palimpsest Tome",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:book",
+      "moves": [
+        "arcaneguilds:item_memory_make_memory_make_palimpsest_wave",
+        "arcaneguilds:item_memory_make_memory_make_rewritten_guard"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_memory_make_recollection_locket",
+      "title": "Recollection Locket",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_memory_make_memory_make_kept_spark",
+        "arcaneguilds:item_memory_make_memory_make_winter_memory",
+        "arcaneguilds:item_memory_make_memory_make_burning_refrain"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_memory_make_archivists_memory_lens",
+      "title": "Archivist's Memory Lens",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_memory_make_memory_make_constellation_recall",
+        "arcaneguilds:item_memory_make_memory_make_layered_echo",
+        "arcaneguilds:item_memory_make_memory_make_unforgotten_flame",
+        "arcaneguilds:item_memory_make_memory_make_last_recollection"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

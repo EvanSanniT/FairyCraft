@@ -1,0 +1,41 @@
+{
+  "title": "Tailwind Pulse",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 7,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "lane_cut",
+    "width": 0.72,
+    "knockback": 0.75,
+    "vertical_push": 0.15,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:sky_dragons_claw",
+    "seal": "wind",
+    "tint": "#AEF9DF"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:sky_dragon_slayer",
+  "element": "wind",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_sky_dragon_slayer_tailwind_ribbon",
+  "requires_item": [
+    "arcaneguilds:gear_sky_dragon_slayer_tailwind_ribbon"
+  ]
+}

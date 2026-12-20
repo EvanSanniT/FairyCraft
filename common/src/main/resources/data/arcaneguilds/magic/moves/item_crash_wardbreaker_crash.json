@@ -1,0 +1,39 @@
+{
+  "title": "Wardbreaker Crash",
+  "slot": 1,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 4,
+  "cooldown_ticks": 33,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "damage_reduction": 0.25,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:iron_dragon_scales",
+    "seal": "script_magic",
+    "tint": "#B465E8"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:crash",
+  "element": "arcane",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_crash_breakers_fists",
+  "requires_item": [
+    "arcaneguilds:gear_crash_breakers_fists"
+  ]
+}

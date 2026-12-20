@@ -1,0 +1,42 @@
+{
+  "title": "Corner Cut",
+  "school": "arcaneguilds:high_speed",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 4
+  },
+  "cost": 8,
+  "cooldown_ticks": 19,
+  "damage": 14,
+  "range": 10,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.9,
+    "knockback": 0.6,
+    "vertical_push": 0.2,
+    "duration_ticks": 12,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:giant_fist",
+    "seal": "high_speed",
+    "tint": "#A8ECFF"
+  },
+  "element": "speed",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_high_speed_sprint_spikes",
+  "requires_item": [
+    "arcaneguilds:gear_high_speed_sprint_spikes"
+  ]
+}

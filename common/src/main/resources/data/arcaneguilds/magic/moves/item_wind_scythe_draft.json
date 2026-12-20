@@ -1,0 +1,38 @@
+{
+  "title": "Scythe Draft",
+  "school": "arcaneguilds:wind",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 7,
+  "cooldown_ticks": 19,
+  "damage": 13,
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.6,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:maguilty_lash",
+    "seal": "wind",
+    "tint": "#BAF6DD"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_wind_cyclone_scythe",
+  "requires_item": [
+    "arcaneguilds:gear_wind_cyclone_scythe"
+  ]
+}

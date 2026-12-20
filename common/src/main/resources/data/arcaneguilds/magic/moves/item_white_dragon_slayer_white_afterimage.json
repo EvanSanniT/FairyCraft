@@ -1,0 +1,42 @@
+{
+  "title": "White Afterimage",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 6
+  },
+  "cost": 6,
+  "cooldown_ticks": 25,
+  "damage": 15,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.8,
+    "knockback": 0.4,
+    "armored_contact": true,
+    "duration_ticks": 12,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:dragon_fist",
+    "seal": "heavenly_body",
+    "tint": "#FFF4C8"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:white_dragon_slayer",
+  "element": "light",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_white_dragon_slayer_stigma_gauntlet",
+  "requires_item": [
+    "arcaneguilds:gear_white_dragon_slayer_stigma_gauntlet"
+  ]
+}

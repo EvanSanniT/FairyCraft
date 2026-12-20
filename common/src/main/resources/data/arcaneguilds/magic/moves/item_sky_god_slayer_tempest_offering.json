@@ -1,0 +1,41 @@
+{
+  "title": "Tempest Offering",
+  "school": "arcaneguilds:sky_god_slayer",
+  "slot": 4,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 6,
+  "cooldown_ticks": 23,
+  "damage": 12,
+  "range": 0,
+  "radius": 4,
+  "max_targets": 5,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 4,
+    "duration_ticks": 14,
+    "knockback": 0.35,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:holy_nova",
+    "seal": "wind",
+    "tint": "#181E24"
+  },
+  "element": "wind",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_sky_god_slayer_onyx_sky_censer",
+  "requires_item": [
+    "arcaneguilds:gear_sky_god_slayer_onyx_sky_censer"
+  ]
+}

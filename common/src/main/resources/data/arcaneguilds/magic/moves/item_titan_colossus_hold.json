@@ -1,0 +1,42 @@
+{
+  "title": "Colossus Hold",
+  "school": "arcaneguilds:titan",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 9,
+  "cooldown_ticks": 19,
+  "damage": 0,
+  "range": 0,
+  "radius": 3.5,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 3.5,
+    "duration_ticks": 20,
+    "effects": "blindness:80:0",
+    "self_effects": "invisibility:80:0",
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:mist_veil",
+    "seal": "titan",
+    "tint": "#E0AF71"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_titan_colossus_gauntlets",
+  "requires_item": [
+    "arcaneguilds:gear_titan_colossus_gauntlets"
+  ]
+}

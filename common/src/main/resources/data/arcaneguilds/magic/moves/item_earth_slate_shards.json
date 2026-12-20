@@ -1,0 +1,42 @@
+{
+  "title": "Slate Shards",
+  "school": "arcaneguilds:earth",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 11
+  },
+  "cost": 9,
+  "cooldown_ticks": 18,
+  "damage": 10,
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "ground_spikes",
+    "require_ground": true,
+    "pin_ticks": 26,
+    "spike_radius": 1.25,
+    "spike_height": 2.2,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:iron_rock_spikes",
+    "seal": "earth",
+    "tint": "#B88456"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_earth_slate_ward_tablet",
+  "requires_item": [
+    "arcaneguilds:gear_earth_slate_ward_tablet"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "title": "Pillar Litany",
+  "school": "arcaneguilds:earth",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 6,
+  "cooldown_ticks": 20,
+  "damage": 4,
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "count": 4,
+    "spread_rad": 0.09,
+    "width": 0.3,
+    "duration_ticks": 10,
+    "max_hits_per_target": 3,
+    "reset_immunity": true,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:talus",
+    "seal": "earth",
+    "tint": "#B88456"
+  },
+  "element": "earth",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_earth_iron_rock_prayer_beads",
+  "requires_item": [
+    "arcaneguilds:gear_earth_iron_rock_prayer_beads"
+  ]
+}

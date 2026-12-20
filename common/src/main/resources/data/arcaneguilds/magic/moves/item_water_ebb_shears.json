@@ -1,0 +1,38 @@
+{
+  "title": "Ebb Shears",
+  "school": "arcaneguilds:water",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 18,
+  "damage": 12,
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.6,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:water_cane",
+    "seal": "water",
+    "tint": "#53C8F4"
+  },
+  "element": "water",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_water_tideglass_bracelet",
+  "requires_item": [
+    "arcaneguilds:gear_water_tideglass_bracelet"
+  ]
+}

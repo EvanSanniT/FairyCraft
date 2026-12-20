@@ -1,0 +1,42 @@
+{
+  "title": "Feather Lift",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 8,
+  "cooldown_ticks": 31,
+  "damage": 17,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.72,
+    "armored_contact": true,
+    "armor_piercing": true,
+    "duration_ticks": 12,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:dragon_fist",
+    "seal": "wind",
+    "tint": "#AEF9DF"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:sky_dragon_slayer",
+  "element": "wind",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_sky_dragon_slayer_sky_feather_pin",
+  "requires_item": [
+    "arcaneguilds:gear_sky_dragon_slayer_sky_feather_pin"
+  ]
+}

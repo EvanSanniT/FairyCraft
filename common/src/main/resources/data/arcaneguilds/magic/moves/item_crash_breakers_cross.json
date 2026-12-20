@@ -1,0 +1,40 @@
+{
+  "title": "Breaker's Cross",
+  "school": "arcaneguilds:crash",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 5,
+  "cooldown_ticks": 18,
+  "damage": 12,
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "lane_cut",
+    "width": 0.65,
+    "break_guard": true,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:crash",
+    "seal": "script_magic",
+    "tint": "#B465E8"
+  },
+  "element": "arcane",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_crash_breakers_fists",
+  "requires_item": [
+    "arcaneguilds:gear_crash_breakers_fists"
+  ]
+}

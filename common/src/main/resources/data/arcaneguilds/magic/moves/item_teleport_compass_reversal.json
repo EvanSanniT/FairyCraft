@@ -1,0 +1,42 @@
+{
+  "title": "Compass Reversal",
+  "school": "arcaneguilds:teleport",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 8,
+  "cooldown_ticks": 21,
+  "damage": 12,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
+    "stop_offset": 1.2,
+    "launch_y": 0.2,
+    "duration_ticks": 12,
+    "self_effects": "slow_falling:60:0",
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:falcon_heavenward",
+    "seal": "teleport",
+    "tint": "#C9B3FF"
+  },
+  "element": "spatial",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_teleport_recall_compass",
+  "requires_item": [
+    "arcaneguilds:gear_teleport_recall_compass"
+  ]
+}

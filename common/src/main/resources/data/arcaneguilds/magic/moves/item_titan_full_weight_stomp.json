@@ -1,0 +1,42 @@
+{
+  "title": "Full-Weight Stomp",
+  "school": "arcaneguilds:titan",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 4
+  },
+  "cost": 7,
+  "cooldown_ticks": 18,
+  "damage": 12,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.9,
+    "knockback": 0.55,
+    "vertical_push": 0.2,
+    "duration_ticks": 12,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:giant_fist",
+    "seal": "titan",
+    "tint": "#E0AF71"
+  },
+  "element": "physical",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_titan_colossus_gauntlets",
+  "requires_item": [
+    "arcaneguilds:gear_titan_colossus_gauntlets"
+  ]
+}

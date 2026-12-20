@@ -1,0 +1,41 @@
+{
+  "title": "Breakwater Ring",
+  "school": "arcaneguilds:water",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "rain",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 10,
+  "cooldown_ticks": 21,
+  "damage": 11,
+  "range": 16,
+  "radius": 3.0,
+  "max_targets": 6,
+  "behavior": {
+    "type": "arcaneguilds:rain",
+    "waves": 3,
+    "wave_interval_ticks": 4,
+    "reset_immunity": true,
+    "fx_height": 7.0,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:pleiades",
+    "seal": "water",
+    "tint": "#53C8F4"
+  },
+  "element": "water",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_water_tideglass_bracelet",
+  "requires_item": [
+    "arcaneguilds:gear_water_tideglass_bracelet"
+  ]
+}

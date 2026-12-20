@@ -4,14 +4,24 @@ import com.arcaneguilds.magic.kit.BehaviorDef;
 import com.arcaneguilds.magic.kit.KnownBehaviors;
 
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.WeakHashMap;
 
 /**
  * Spatial blink behavior: teleports behind a locked foe and strikes ({@code behind_target}),
  * or blinks self / swaps an ally out of danger ({@code rescue}).
  */
 public final class BlinkBehavior implements SpellBehavior {
+    private record Mark(ResourceKey<Level> level, Vec3 position, long until) {}
+
+    private final WeakHashMap<ServerPlayer, Mark> waystones = new WeakHashMap<>();
+
     @Override
     public String id() {
         return KnownBehaviors.BLINK;
@@ -38,6 +48,8 @@ public final class BlinkBehavior implements SpellBehavior {
             ctx.fx("strike", start.add(0, 1, 0), to, b.integer("duration_ticks", 12), Math.max(0.8, ctx.netRadius()));
             return true;
         }
+
+        if ("waystone".equals(kind)) return waystone(ctx, range);
 
         if ("rescue".equals(kind)) {
             Vec3 end = ctx.clip(eye, eye.add(dir.scale(range)));
@@ -114,6 +126,28 @@ public final class BlinkBehavior implements SpellBehavior {
 
         ctx.dashCaster(ctx.flatDir(), Math.max(0, Math.min(range, eye.distanceTo(end) - 0.6)));
         ctx.fx("strike", from, ctx.caster().getEyePosition(), 10, 1);
+        return true;
+    }
+
+    private boolean waystone(BehaviorContext ctx, double range) {
+        var player = ctx.caster();
+        var level = player.serverLevel();
+        var here = player.position();
+        var mark = waystones.get(player);
+        if (mark == null || mark.until() < ctx.now() || !level.dimension().equals(mark.level())) {
+            waystones.put(player, new Mark(level.dimension(), here, ctx.now() + 400));
+            player.displayClientMessage(Component.translatable("item.arcaneguilds.waystone_marked"), true);
+            ctx.fx("guard", here.add(0, 1, 0), here.add(0, 1, 0), 14, ctx.netRadius());
+            return true;
+        }
+        if (here.distanceToSqr(mark.position()) > range * range
+                || !ctx.teleportEntitySafe(player, mark.position())) {
+            player.displayClientMessage(Component.translatable("item.arcaneguilds.waystone_blocked"), true);
+            return false;
+        }
+        waystones.remove(player);
+        ctx.clearPins(player);
+        ctx.fx("guard", here.add(0, 1, 0), player.position().add(0, 1, 0), 14, ctx.netRadius());
         return true;
     }
 }

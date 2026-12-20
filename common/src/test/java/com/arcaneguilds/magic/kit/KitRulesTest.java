@@ -149,7 +149,7 @@ class KitRulesTest {
         int soulFullSpells = souls.stream().mapToInt(e -> e.fullMoves().size()).sum();
         assertEquals(4 * 48, soulFullSpells, "every soul's full form holds 4 spells (Evan, Dec 14)");
         int pool = schools.values().stream().mapToInt(s -> s.poolMoves().size()).sum() - soulSpells - soulFullSpells;
-        assertEquals(10 * schools.size(), pool, "step 2.7: every school has two pool moves (Evan, Dec 11: Fire has three since Purple Rain moved later, Demon one since its partial Satan Soul spell went), plus 8 each from pool wave A (step 4.6)");
+        assertEquals(10 * schools.size() + 360, pool, "step 2.7: every school has two pool moves (Evan, Dec 11: Fire has three since Purple Rain moved later, Demon one since its partial Satan Soul spell went), plus 8 each from pool wave A and 360 Step 4.9 item spells");
         int full = schools.values().stream().mapToInt(s -> s.fullForms().size()).sum();
         assertEquals(5, full, "Satan Soul, Beast Soul, Harpy, Dark Écriture: Darkness, and Astral Body");
         int movement = schools.values().stream().mapToInt(s -> s.movementMoves().size()).sum();
@@ -158,7 +158,7 @@ class KitRulesTest {
         long itemSpells = moves.values().stream().filter(m -> m.behavior().flag("item", false)).count();
         long arts = moves.values().stream().filter(m -> m.behavior().flag("weapon_art", false)).count();
         assertEquals(6, arts, "step 3.8b adds a default Weapon Art per kind");
-        assertEquals(15 + 77 + 36 + 36 + 112, itemSpells - arts, "step 2.14 (15), 3.9a (77), 3.9b (36), converted 3.9c soul partials (36) and 3.10 Common/Uncommon item + soul partial spells (112)");
+        assertEquals(15 + 77 + 36 + 36 + 112 + 360, itemSpells - arts, "step 2.14 (15), 3.9a (77), 3.9b (36), converted 3.9c soul partials (36) 3.10 Common/Uncommon item + soul partial spells (112), and Step 4.9 item spells (360)");
         assertEquals(16 + itemSpells + soulFullSpells, formOnly, "step 2.13 + 3.12b: 16 school full-form spells + 192 soul full-form spells + item/soul-partial spells + weapon arts");
         long published = schools.values().stream().filter(s -> !s.wip()).count();
         assertEquals(4 * published + 8 * published + full + formOnly + movement + 2 * souls.size() + soulSpells + 12, moves.size(),

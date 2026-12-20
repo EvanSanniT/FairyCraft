@@ -18,7 +18,19 @@
     "arcaneguilds:megaton_red_lightning",
     "arcaneguilds:lightning_dragons_thunder_claw",
     "arcaneguilds:lightning_dragons_storm_field",
-    "arcaneguilds:lightning_dragons_static_guard"
+    "arcaneguilds:lightning_dragons_static_guard",
+    "arcaneguilds:item_lightning_dragon_slayer_fulgurite_spark",
+    "arcaneguilds:item_lightning_dragon_slayer_copper_fang",
+    "arcaneguilds:item_lightning_dragon_slayer_current_bite",
+    "arcaneguilds:item_lightning_dragon_slayer_channelled_fang",
+    "arcaneguilds:item_lightning_dragon_slayer_serpentine_bolt",
+    "arcaneguilds:item_lightning_dragon_slayer_hornstrike",
+    "arcaneguilds:item_lightning_dragon_slayer_rolling_static",
+    "arcaneguilds:item_lightning_dragon_slayer_dragon_channel",
+    "arcaneguilds:item_lightning_dragon_slayer_red_current_fang",
+    "arcaneguilds:item_lightning_dragon_slayer_thundercoil_roar",
+    "arcaneguilds:item_lightning_dragon_slayer_conductors_pounce",
+    "arcaneguilds:item_lightning_dragon_slayer_surgeclaw_reversal"
   ],
   "stat_weights": {
     "strength": 0.05,
@@ -60,5 +72,76 @@
   "movement_moves": [
     "arcaneguilds:thunder_flicker",
     "arcaneguilds:tempest_arc"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_lightning_dragon_slayer_fulgurite_bead",
+      "title": "Fulgurite Bead",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:prismarine_crystals",
+      "moves": [
+        "arcaneguilds:item_lightning_dragon_slayer_fulgurite_spark"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_lightning_dragon_slayer_copper_fang_band",
+      "title": "Copper Fang Band",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_lightning_dragon_slayer_copper_fang",
+        "arcaneguilds:item_lightning_dragon_slayer_current_bite"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_lightning_dragon_slayer_storm_dragon_conduit",
+      "title": "Storm Dragon Conduit",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_lightning_dragon_slayer_channelled_fang",
+        "arcaneguilds:item_lightning_dragon_slayer_serpentine_bolt"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_lightning_dragon_slayer_lightning_dragon_horn",
+      "title": "Lightning Dragon Horn",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_lightning_dragon_slayer_hornstrike",
+        "arcaneguilds:item_lightning_dragon_slayer_rolling_static",
+        "arcaneguilds:item_lightning_dragon_slayer_dragon_channel"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_lightning_dragon_slayer_lightning_dragon_lacrima_focus",
+      "title": "Lightning Dragon Lacrima Focus",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:amethyst_shard",
+      "moves": [
+        "arcaneguilds:item_lightning_dragon_slayer_red_current_fang",
+        "arcaneguilds:item_lightning_dragon_slayer_thundercoil_roar",
+        "arcaneguilds:item_lightning_dragon_slayer_conductors_pounce",
+        "arcaneguilds:item_lightning_dragon_slayer_surgeclaw_reversal"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

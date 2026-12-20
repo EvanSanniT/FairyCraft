@@ -1,0 +1,40 @@
+{
+  "title": "Sky Scale Blessing",
+  "slot": 1,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 7,
+  "cooldown_ticks": 15,
+  "damage": 0,
+  "range": 0,
+  "radius": 6,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 120,
+    "ally_radius": 6,
+    "self_effects": "speed:120:0",
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:vernier",
+    "seal": "wind",
+    "tint": "#AEF9DF"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:sky_dragon_slayer",
+  "element": "wind",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_sky_dragon_slayer_sky_dragon_scale_charm",
+  "requires_item": [
+    "arcaneguilds:gear_sky_dragon_slayer_sky_dragon_scale_charm"
+  ]
+}

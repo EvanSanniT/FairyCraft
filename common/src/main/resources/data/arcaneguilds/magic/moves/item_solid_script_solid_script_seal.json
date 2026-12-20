@@ -1,0 +1,41 @@
+{
+  "title": "Solid Script: Seal",
+  "school": "arcaneguilds:solid_script",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 8,
+  "cooldown_ticks": 20,
+  "damage": 10,
+  "range": 12,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 1.0,
+    "pin_ticks": 40,
+    "duration_ticks": 12,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:giant_grip",
+    "seal": "solid_script",
+    "tint": "#FFB957"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_solid_script_silver_nib_quill",
+  "requires_item": [
+    "arcaneguilds:gear_solid_script_silver_nib_quill"
+  ]
+}

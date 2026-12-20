@@ -1,0 +1,41 @@
+{
+  "title": "Glacial Seal",
+  "school": "arcaneguilds:ice_devil_slayer",
+  "slot": 3,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 5,
+  "cooldown_ticks": 22,
+  "damage": 14,
+  "range": 4,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "giant_fist",
+    "width": 0.65,
+    "duration_ticks": 12,
+    "knockback": 0.3,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:ice_devils_zeroth_destruction_fist",
+    "seal": "ice",
+    "tint": "#85C5FF"
+  },
+  "element": "ice",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_ice_devil_slayer_glacial_exorcism_blade",
+  "requires_item": [
+    "arcaneguilds:gear_ice_devil_slayer_glacial_exorcism_blade"
+  ]
+}

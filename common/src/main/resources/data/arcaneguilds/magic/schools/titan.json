@@ -17,7 +17,19 @@
     "arcaneguilds:giant_body_wall",
     "arcaneguilds:giant_pebble_flick",
     "arcaneguilds:giant_ground_pound",
-    "arcaneguilds:giant_shadow"
+    "arcaneguilds:giant_shadow",
+    "arcaneguilds:item_titan_oversized_hook",
+    "arcaneguilds:item_titan_wristband_punch",
+    "arcaneguilds:item_titan_broad_guard",
+    "arcaneguilds:item_titan_titan_knuckle",
+    "arcaneguilds:item_titan_heel_quake",
+    "arcaneguilds:item_titan_colossus_uppercut",
+    "arcaneguilds:item_titan_vambrace_hammer",
+    "arcaneguilds:item_titan_braced_step",
+    "arcaneguilds:item_titan_titans_falling_palm",
+    "arcaneguilds:item_titan_colossus_hold",
+    "arcaneguilds:item_titan_full_weight_stomp",
+    "arcaneguilds:item_titan_titans_double_fist"
   ],
   "grows": {
     "arcaneguilds:giant_palm": "arcaneguilds:giant_fist",
@@ -35,5 +47,76 @@
   "movement_moves": [
     "arcaneguilds:heavy_sidestep",
     "arcaneguilds:earthshaker_bound"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_titan_iron_hand_wrap",
+      "title": "Iron Hand Wrap",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:leather",
+      "moves": [
+        "arcaneguilds:item_titan_oversized_hook"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_titan_giants_wristband",
+      "title": "Giant's Wristband",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_titan_wristband_punch",
+        "arcaneguilds:item_titan_broad_guard"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_titan_titan_belt",
+      "title": "Titan Belt",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_titan_titan_knuckle",
+        "arcaneguilds:item_titan_heel_quake"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_titan_giants_vambrace",
+      "title": "Giant's Vambrace",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_titan_colossus_uppercut",
+        "arcaneguilds:item_titan_vambrace_hammer",
+        "arcaneguilds:item_titan_braced_step"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_titan_colossus_gauntlets",
+      "title": "Colossus Gauntlets",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:iron_ingot",
+      "moves": [
+        "arcaneguilds:item_titan_titans_falling_palm",
+        "arcaneguilds:item_titan_colossus_hold",
+        "arcaneguilds:item_titan_full_weight_stomp",
+        "arcaneguilds:item_titan_titans_double_fist"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

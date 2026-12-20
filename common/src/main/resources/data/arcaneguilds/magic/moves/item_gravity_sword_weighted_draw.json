@@ -1,0 +1,38 @@
+{
+  "title": "Weighted Draw",
+  "school": "arcaneguilds:gravity_sword",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "cost": 11,
+  "cooldown_ticks": 20,
+  "damage": 13,
+  "range": 20,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.6,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:maguilty_lash",
+    "seal": "gravity_sword",
+    "tint": "#BB91F5"
+  },
+  "element": "physical",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "requires_item": [
+    "arcaneguilds:gear_gravity_sword_weighted_practice_blade"
+  ],
+  "form": "arcaneguilds:gear_gravity_sword_weighted_practice_blade"
+}

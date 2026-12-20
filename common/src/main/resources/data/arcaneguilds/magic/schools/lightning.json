@@ -17,7 +17,19 @@
     "arcaneguilds:thunder_crack",
     "arcaneguilds:arc_shield",
     "arcaneguilds:storm_cell",
-    "arcaneguilds:overcharge"
+    "arcaneguilds:overcharge",
+    "arcaneguilds:item_lightning_copper_spark",
+    "arcaneguilds:item_lightning_coil_arc",
+    "arcaneguilds:item_lightning_coil_snap",
+    "arcaneguilds:item_lightning_thunder_resonance",
+    "arcaneguilds:item_lightning_forked_strike",
+    "arcaneguilds:item_lightning_static_feedback",
+    "arcaneguilds:item_lightning_storm_channel",
+    "arcaneguilds:item_lightning_pulse_grounding",
+    "arcaneguilds:item_lightning_relay_bolt",
+    "arcaneguilds:item_lightning_relay_convergence",
+    "arcaneguilds:item_lightning_relay_discharge",
+    "arcaneguilds:item_lightning_live_circuit"
   ],
   "grows": {
     "arcaneguilds:lightning_body": "arcaneguilds:yuri_lightning_magic",
@@ -35,5 +47,76 @@
   "movement_moves": [
     "arcaneguilds:spark_sidestep",
     "arcaneguilds:volt_blink"
-  ]
+  ],
+  "arsenal": [
+    {
+      "id": "arcaneguilds:gear_lightning_copper_lightning_rod",
+      "title": "Copper Lightning Rod",
+      "rarity": "common",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_lightning_copper_spark"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_lightning_coil_bracelet",
+      "title": "Coil Bracelet",
+      "rarity": "uncommon",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_lightning_coil_arc",
+        "arcaneguilds:item_lightning_coil_snap"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_lightning_thunder_tuning_fork",
+      "title": "Thunder Tuning Fork",
+      "rarity": "rare",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_lightning_thunder_resonance",
+        "arcaneguilds:item_lightning_forked_strike"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_lightning_storm_lacrima_headset",
+      "title": "Storm Lacrima Headset",
+      "rarity": "epic",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:amethyst_shard",
+      "moves": [
+        "arcaneguilds:item_lightning_static_feedback",
+        "arcaneguilds:item_lightning_storm_channel",
+        "arcaneguilds:item_lightning_pulse_grounding"
+      ]
+    },
+    {
+      "id": "arcaneguilds:gear_lightning_thunder_palace_relay",
+      "title": "Thunder Palace Relay",
+      "rarity": "legendary",
+      "kind": "magic_item",
+      "source": "Bosses, loot caches and quest rewards",
+      "icon": "minecraft:quartz",
+      "moves": [
+        "arcaneguilds:item_lightning_relay_bolt",
+        "arcaneguilds:item_lightning_relay_convergence",
+        "arcaneguilds:item_lightning_relay_discharge",
+        "arcaneguilds:item_lightning_live_circuit"
+      ]
+    }
+  ],
+  "arsenal_target": {
+    "common": 1,
+    "uncommon": 1,
+    "rare": 1,
+    "epic": 1,
+    "legendary": 1
+  }
 }

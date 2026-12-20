@@ -1,0 +1,43 @@
+{
+  "title": "Tempered Needle Volley",
+  "school": "arcaneguilds:iron_dragon_slayer",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 7,
+  "cooldown_ticks": 38,
+  "damage": 7,
+  "range": 14,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:bind",
+    "width": 0.65,
+    "duration_ticks": 40,
+    "interval_ticks": 20,
+    "anchor_target": true,
+    "reset_immunity": true,
+    "pin": true,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:iron_maiden",
+    "seal": "earth",
+    "tint": "#A9B1C4"
+  },
+  "element": "iron",
+  "damage_type": "physical",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_iron_dragon_slayer_steel_chain_cuff",
+  "requires_item": [
+    "arcaneguilds:gear_iron_dragon_slayer_steel_chain_cuff"
+  ]
+}

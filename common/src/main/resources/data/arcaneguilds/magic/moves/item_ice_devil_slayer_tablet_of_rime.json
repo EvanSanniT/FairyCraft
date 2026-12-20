@@ -1,0 +1,40 @@
+{
+  "title": "Tablet of Rime",
+  "school": "arcaneguilds:ice_devil_slayer",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "strike",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 5,
+  "cooldown_ticks": 20,
+  "damage": 12,
+  "range": 4,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "kind": "lane_cut",
+    "width": 0.65,
+    "duration_ticks": 12,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:ice_devil_sword",
+    "seal": "ice",
+    "tint": "#85C5FF"
+  },
+  "element": "ice",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_ice_devil_slayer_devil_runed_ice_tablet",
+  "requires_item": [
+    "arcaneguilds:gear_ice_devil_slayer_devil_runed_ice_tablet"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "title": "Shrine Arc",
+  "school": "arcaneguilds:lightning_god_slayer",
+  "slot": 1,
+  "role": "single_target",
+  "shape": "lane",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 8,
+  "cooldown_ticks": 22,
+  "damage": 12,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:lane",
+    "width": 0.76,
+    "pierce": false,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:god_slayer_lane",
+    "seal": "lightning",
+    "tint": "#1B1528"
+  },
+  "element": "lightning",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_lightning_god_slayer_shrine_conductor",
+  "requires_item": [
+    "arcaneguilds:gear_lightning_god_slayer_shrine_conductor"
+  ]
+}

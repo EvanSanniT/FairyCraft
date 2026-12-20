@@ -1,0 +1,39 @@
+{
+  "title": "Frozen Edge Guard",
+  "slot": 2,
+  "role": "defensive",
+  "shape": "armor",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 8
+  },
+  "cost": 5,
+  "cooldown_ticks": 34,
+  "damage": 0,
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "damage_reduction": 0.25,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:iron_dragon_scales",
+    "seal": "ice",
+    "tint": "#85C5FF"
+  },
+  "damage_type": "magic",
+  "school": "arcaneguilds:ice_devil_slayer",
+  "element": "ice",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_ice_devil_slayer_rime_carving_knife",
+  "requires_item": [
+    "arcaneguilds:gear_ice_devil_slayer_rime_carving_knife"
+  ]
+}

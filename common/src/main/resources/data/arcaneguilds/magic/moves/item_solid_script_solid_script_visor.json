@@ -1,0 +1,41 @@
+{
+  "title": "Solid Script: Visor",
+  "school": "arcaneguilds:solid_script",
+  "slot": 2,
+  "role": "single_target",
+  "shape": "bolt",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 7
+  },
+  "cost": 9,
+  "cooldown_ticks": 21,
+  "damage": 11,
+  "range": 24,
+  "radius": 0,
+  "max_targets": 1,
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 2.0,
+    "width": 0.45,
+    "slow_ticks": 60,
+    "slow_amp": 1,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:blue_fire",
+    "seal": "solid_script",
+    "tint": "#FFB957"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_solid_script_rune_typeset",
+  "requires_item": [
+    "arcaneguilds:gear_solid_script_rune_typeset"
+  ]
+}

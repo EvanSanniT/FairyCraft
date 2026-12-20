@@ -1,0 +1,41 @@
+{
+  "title": "Black Flame Offering",
+  "school": "arcaneguilds:fire_god_slayer",
+  "slot": 3,
+  "role": "aoe",
+  "shape": "burst",
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 10
+  },
+  "cost": 6,
+  "cooldown_ticks": 23,
+  "damage": 12,
+  "range": 0,
+  "radius": 4,
+  "max_targets": 5,
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "area_radius": 4,
+    "duration_ticks": 16,
+    "knockback": 0.35,
+    "item": true,
+    "form_only": true,
+    "step49": true
+  },
+  "fx": {
+    "preset": "arcaneguilds:god_slayer_burst",
+    "seal": "fire",
+    "tint": "#211016"
+  },
+  "element": "fire",
+  "damage_type": "magic",
+  "source": {
+    "canon": false
+  },
+  "form": "arcaneguilds:gear_fire_god_slayer_obsidian_censer",
+  "requires_item": [
+    "arcaneguilds:gear_fire_god_slayer_obsidian_censer"
+  ]
+}
