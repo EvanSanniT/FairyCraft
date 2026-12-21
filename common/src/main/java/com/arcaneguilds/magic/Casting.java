@@ -1055,6 +1055,10 @@ public final class Casting {
         }
         if (action.startsWith("release")) {
             if (hold != null && hold.move.charge()) commit(p, hold);
+            else {
+                var b = buffered.get(p.getUUID());
+                if (b != null) buffered.put(p.getUUID(), new Buffered(b.action, b.at, true));
+            }
             return;
         }
         if (!action.startsWith("start") || hold != null || !d.hasChosen()) return;
@@ -1071,7 +1075,32 @@ public final class Casting {
                     : "This magic is turned off on this server.");
             return;
         }
+        // Part 5 (combat feel): a cast pressed in the last few ticks of its cooldown or the shared cast gap goes off
+        // the moment it is ready, instead of fizzling and making the player press again.
+        long time = now(p);
+        long wait = Math.max(d.readyAt(m.id()) - time, d.lastCast() + MagicData.CAST_GAP - time);
+        var behavior = BehaviorRegistry.get(m.behavior().type());
+        if (wait > 0 && wait <= INPUT_BUFFER_TICKS && behavior != null && !behavior.bypassesCooldown()) {
+            buffered.put(p.getUUID(), new Buffered(action, time + wait, false));
+            return;
+        }
+        buffered.remove(p.getUUID());
         startCast(p, d, m);
+    }
+
+    /** Part 5: how early a cast press is remembered before its spell is ready. */
+    public static final int INPUT_BUFFER_TICKS = 4;
+    private record Buffered(String action, long at, boolean released) {}
+    private static final Map<UUID, Buffered> buffered = new HashMap<>();
+
+    /** Fires a remembered cast once its spell is ready (and lets a charge cast go if the key was already let go). */
+    private static void fireBuffered(ServerPlayer p) {
+        var b = buffered.get(p.getUUID());
+        if (b == null || now(p) < b.at) return;
+        buffered.remove(p.getUUID());
+        if (!p.isAlive() || p.isSpectator() || pending.get(p) != null) return;
+        input(p, b.action);
+        if (b.released && pending.get(p) != null) input(p, "release" + b.action.substring(5));
     }
 
     /** Step 2.10: enters the equipped full transformation (the V key), with the usual cost and checks. */
@@ -2586,6 +2615,7 @@ public final class Casting {
     public static void tick(MinecraftServer server) {
         long loadStart = LoadTestMeter.enabled() ? System.nanoTime() : 0;
         for (var p : server.getPlayerList().getPlayers()) {
+            fireBuffered(p);
             advance(p);
             PowerUps.tick(p);
         }
@@ -3147,6 +3177,7 @@ public final class Casting {
         WeaponArts.clear(p);
         ChainTracker.clear(p.getUUID());
         pending.remove(p);
+        buffered.remove(p.getUUID());
         roars.removeIf(roar -> roar.cast.p == p);
         setDrawnItem(p, "");
         itemSwapReady.remove(p.getUUID());

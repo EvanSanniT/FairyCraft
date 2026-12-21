@@ -283,7 +283,8 @@ public final class ImpactFx {
             for (int i = 0; i < aged; i++) DEBRIS.tick();
         }
         if (aged > 0) return;
-        if (!LedgerEffects.low() && d < 24) PAUSE.hit(3);
+        // Part 5: the hit pause grows with the hit (1 to 3 ticks; the VFX spec caps it at 3).
+        if (!LedgerEffects.low() && d < 24) PAUSE.hit(dmg >= 14f ? 3 : dmg >= 8f ? 2 : 1);
         if (!LedgerEffects.low() && shakeOn) SHAKE.hit(d, clock);
     }
 

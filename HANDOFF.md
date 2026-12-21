@@ -1,0 +1,26 @@
+# HANDOFF: Phase 4 Part 5, combat feel
+
+- **Branch:** `magic/p4-combat-feel`. Branched from `magic/p4-fair-fights` (PR 179) at 4ef3d7ca. Merge main in once PR 179 merges.
+- **Last agent:** Claude, Dec 21 ~21:30 UTC. Evan had Claude cover for Gemini for an hour; Gemini continues from here.
+- **Prompt:** `gemini-magic-overhaul.md`, section "Part 5 prompt: Combat feel".
+
+## What already existed before Part 5 (checked in code, don't rebuild)
+- **Hit flash, hit pause, camera shake, ground ring, debris and marks:** `client/ImpactFx.hit(...)`.
+- **Damage numbers with an on/off toggle:** `CastFx.damageNumber`, `/fcfx damage on|off` in `MagicFx`.
+- **Chain counter by the HUD:** `SpellHud` reads `chain_count` from `ChainTracker`.
+
+## Done on this branch (Claude)
+1. **Cast input buffer:** in `Casting.input`, a slot cast pressed within `INPUT_BUFFER_TICKS` (4) of its cooldown or the shared cast gap ending is remembered. `fireBuffered` casts it the moment it's ready. If the key was already let go, a charge cast is released at once. `Casting.clear` drops it.
+2. **Hit pause scales with the hit:** 1 tick (under 8 damage), 2 ticks (8 to 13) or 3 ticks (14 and up). The VFX spec caps it at 3.
+3. **Test:** `CombatFeelTests.castPressedJustBeforeReadyStillGoesOff` checks that a press 3 ticks early fires and a press 12 ticks early doesn't.
+
+## Left for Gemini (Part 5 items)
+- **Item 1, rest:** a hit sound on every hit. Check that `SoundStacks` HIT/HEAVY plays for DoT ticks and spirit hits too.
+- **Item 3:** a stronger third-hit effect on chains: a bigger burst and a sound when `chain_count` reaches 3.
+- **Item 4, mob reactions by weight:** small mobs (bounding box under 0.8 wide) get +50% spell knockback. Bosses and quest bosses get 80% knockback resistance. A short flinch (hurt pose) on any spell hit, and a stagger (0.4 s slow) on hits of 14 or more.
+- **Item 5, quest foe AI:** quest foes and bosses sometimes dodge (side step), ranged ones keep distance, and every ~10 s they use a special with a clear wind-up pose. No warning circles.
+- **Item 6:** a cast pose on every cast. Find any spell with 0 wind-up and no pose, and give it at least a 2-tick pose.
+- **Bench:** FCIMG close-ups of the hit flash, damage numbers, chain counter and mob stagger.
+
+## Rules
+No warning circles. Don't touch Slayer move data or `SlayerShapes`/`slayers_p6.py` (Claude, Part 6). Magic never changes terrain. Mixins use the full method descriptor, never `*`.
