@@ -1,5 +1,6 @@
 package com.arcaneguilds.magic.client;
 
+import com.arcaneguilds.magic.client.fx.FxBudget;
 import com.arcaneguilds.magic.client.fx.FxCanvas;
 import com.arcaneguilds.magic.client.fx.FxMesh;
 import com.arcaneguilds.magic.client.fx.FxPose;
@@ -7,47 +8,46 @@ import com.arcaneguilds.magic.client.fx.Materials;
 import com.arcaneguilds.magic.client.fx.MeshFx;
 import com.arcaneguilds.magic.client.fx.MoveShapes;
 import com.arcaneguilds.magic.client.fx.Primitives;
+import com.arcaneguilds.magic.client.fx.StarlightFx;
 import com.arcaneguilds.world.spirit.ZodiacHost;
+import com.arcaneguilds.world.spirit.ZodiacRules;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Spirit World hosts (S1.4, S1.5; animal pass): the twelve Keepers of the Zodiac Isles, the Head Gardener and the
- * Banquet Steward. Since the Dec 21 look pass (Brad: "just animals and not so much human like") each host is its
- * sign's creature, drawn in the anime style by {@link SpiritFx#keeper}: the Ram a fluffy lamb, the Bull an auburn
- * bull, the Twins two circling foxes, the Crab a crab, the Lion a maned lion, the Maiden a white doe with a flower
- * crown, the Scales an owl holding a balance, the Scorpion a scorpion, the Archer a saddled horse under a bow of
- * light, the Sea-Goat a goat with a fish tail, the Water-Bearer an otter with an urn, and the Fishes two koi. The
- * Gardener is a hedgehog in a straw hat with a watering can; the Steward a penguin in a tall collar with a tray of
- * goblets. Here we add what marks a keeper: the halo of twelve beads with its own sign's bead lit, and the stars
- * circling at its feet.
+ * Spirit World hosts (S1.4, S1.5): the twelve Keepers of the Zodiac Isles, the Head Gardener and the Banquet Steward.
+ * Since Dec 21 (Brad: "we are going to use these character models") the twelve Keepers are the Starlight Lineup 1
+ * bodies from PR 185 (tools/art/starlight), drawn box by box by {@link StarlightFx}, with that kit's aura round them:
+ * the turning seal at the feet, the constellation halo behind the shoulders and the rising sparkles
+ * ({@link StarlightAura}). The kit has no Gardener or Steward, so those two stay the animals of the earlier pass
+ * ({@link SpiritFx#keeper}: a hedgehog in a straw hat, a penguin with a tray), with the stars circling at their feet.
  */
 final class HostFx {
     private HostFx() {}
 
     private static final FxPose POSE = new FxPose();
     private static final MoveShapes.Frame FR = new MoveShapes.Frame();
-    private static final double[] R = new double[3], U = {0, 1, 0}, F = new double[3], A = new double[3], D = new double[3];
-    private static final FxMesh ORB = Primitives.sphere(1, 1), RING = Primitives.ring(1, .05, 28, 4);
-    private static final int GOLD = 0xE6B84E;
+    private static final double[] R = new double[3], U = {0, 1, 0}, F = new double[3], A = new double[3];
+    private static final FxMesh ORB = Primitives.sphere(1, 1);
 
-    static void draw(FxCanvas c, Vec3 feet, double yawDeg, double age, int role) {
+    /** Each Keeper's Lineup 1 body, in ZodiacRules sign order (Aries first). */
+    private static final int[] BODY = new int[12];
+
+    static {
+        for (int role = 0; role < 12; role++) BODY[role] = StarlightFx.id(ZodiacRules.IDS.get(role));
+    }
+
+    static void draw(FxCanvas c, Vec3 feet, double yawDeg, double age, int role, int seed) {
+        if (role < 12 && BODY[role] >= 0) {
+            double far = feet.length();
+            StarlightFx.draw(c, feet.x, feet.y, feet.z, yawDeg, age, BODY[role], 0, far < FxBudget.FULL_DETAIL);
+            StarlightAura.queue(feet, BODY[role], age, seed);
+            return;
+        }
         int col = ZodiacHost.colour(role);
-        double top = SpiritFx.keeper(c, feet, yawDeg, age, role, col);  // the animal itself
+        SpiritFx.keeper(c, feet, yawDeg, age, role, col);  // the Gardener's hedgehog, the Steward's penguin
         frame(feet, yawDeg);
 
-        // ---- halo of twelve beads, and stars at the feet ----
-        if (role < 12) {
-            double hy = top + .15, r = .45;
-            FR.at(0, hy, -.3, A);
-            FR.dir(0, 0, 1, D);
-            POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).scale(r).roll(age * .01);
-            MeshFx.glow(RING, POSE, Materials.argb(.9f, GOLD), c.glow());
-            for (int k = 0; k < 12; k++) {
-                double a = k * Math.PI / 6 + age * .01;
-                glowBall(c, Math.cos(a) * r, hy + Math.sin(a) * r, -.3, k == role ? .075 : .04,
-                        k == role ? 1f : .7f, k == role ? col : 0xFFE6B0);
-            }
-        }
+        // ---- stars at the feet ----
         for (int k = 0; k < 5; k++) {
             double a = age * .03 + k * Math.PI * 2 / 5;
             glowBall(c, Math.cos(a) * .95, .3 + .2 * Math.sin(age * .07 + k), Math.sin(a) * .95, .05, .85f,

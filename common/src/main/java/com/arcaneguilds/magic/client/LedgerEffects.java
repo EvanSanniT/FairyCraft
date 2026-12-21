@@ -943,6 +943,7 @@ public final class LedgerEffects {
         }
         canvas.end();
         PowerUpAura.render(pose, camera, partial);
+        StarlightAura.render(pose);  // the Keepers' Starlight auras, queued by HostFx
         CastFx.renderCallouts(pose, camera, partial);
         if (crowd != null) crowd.rendered(crowdShapesDrawn);
     }
