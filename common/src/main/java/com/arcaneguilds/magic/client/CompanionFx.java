@@ -26,7 +26,6 @@ final class CompanionFx {
     private static final MoveShapes.Frame FR = new MoveShapes.Frame();
     private static final FxPose POSE = new FxPose();
     private static final FxMesh RING = Primitives.ring(1, .06, 28, 4);
-    private static final FxMesh DOME = Primitives.sphere(1, 2);
     private static final double[] R = new double[3], U = {0, 1, 0}, F = new double[3];
     private static final int ARRIVE = 14, LEAVE = 18;
 
@@ -67,7 +66,8 @@ final class CompanionFx {
         float fade = (float) Math.clamp((s.tickCount + partial) / (double) ARRIVE, 0, 1);
         if (s.isDeadOrDying()) fade *= (float) Math.clamp(1 - s.deathTime / 20.0, 0, 1);
         SpiritFx.draw(c, spirit, feet, yaw, now + s.getId() * 7, s.walkAnimation.position(partial),
-                s.walkAnimation.speed(partial), s.getAttackAnim(partial), fade, s.hurtTime > 0, colour(spirit));
+                s.walkAnimation.speed(partial), s.getAttackAnim(partial), fade, s.hurtTime > 0, colour(spirit),
+                s.aiState() == SpiritCompanion.STATE_SHELTER);
         drawStateOverlay(c, feet, spirit, s.aiState(), s.copiedTint(), now, fade);
     }
 
@@ -80,17 +80,13 @@ final class CompanionFx {
         String spirit = SpiritCompanion.spirit(key);
         double beat = now % 40;
         double attack = beat < 10 ? beat / 10 : 0;
-        SpiritFx.draw(c, spirit, feet, yaw, now, 0, 0, attack, 1f, false, colour(spirit));
+        SpiritFx.draw(c, spirit, feet, yaw, now, 0, 0, attack, 1f, false, colour(spirit),
+                state == SpiritCompanion.STATE_SHELTER);
         drawStateOverlay(c, feet, spirit, state, tint, now, 1f);
     }
 
     private static void drawStateOverlay(FxCanvas c, Vec3 feet, String spirit, byte state, int tint, double now, float fade) {
-        if (state == SpiritCompanion.STATE_SHELTER) {
-            POSE.origin(feet.x, feet.y + 1.0, feet.z).aim(0, 1, 0).scale(1.15, 1.35, 1.15);
-            MeshFx.glow(DOME, POSE, Materials.argb(.22f * fade, 0xE6C87A), c.translucent());
-            POSE.origin(feet.x, feet.y + 1.0, feet.z).aim(0, 1, 0).scale(1.22);
-            MeshFx.glow(RING, POSE, Materials.argb(.85f * fade, 0xFFE599), c.glow());
-        } else if (state == SpiritCompanion.STATE_DOZING) {
+        if (state == SpiritCompanion.STATE_DOZING) {
             double bob = Math.sin(now * .12) * .12;
             POSE.origin(feet.x, feet.y + 2.0 + bob, feet.z).aim(0, 1, 0).scale(.45);
             MeshFx.glow(RING, POSE, Materials.argb(.7f * fade, 0xB8C8FF), c.glow());

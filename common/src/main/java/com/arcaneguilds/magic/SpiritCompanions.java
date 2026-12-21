@@ -347,11 +347,17 @@ public final class SpiritCompanions {
         long now = level.getGameTime();
         SpiritCompanion clock = activeHorologiumShelter(p);
         if (clock != null) {
-            clock.shelterHits--;
-            var fxMove = MagicKits.def("arcaneguilds:horologium_shelter");
-            if (fxMove != null) Casting.companionFx(p, fxMove, clock.position().add(0, 1, 0), p.getEyePosition(), 12, 1.8);
-            if (clock.shelterHits <= 0) {
-                endShelter(p, clock, "Horologium's casing shatters after three hits!");
+            boolean attackerHit = source.getEntity() instanceof LivingEntity
+                    || source.getDirectEntity() instanceof LivingEntity
+                    || (source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile proj
+                    && proj.getOwner() instanceof LivingEntity);
+            if (attackerHit) {
+                clock.shelterHits--;
+                var fxMove = MagicKits.def("arcaneguilds:horologium_shelter");
+                if (fxMove != null) Casting.companionFx(p, fxMove, clock.position().add(0, 1, 0), p.getEyePosition(), 12, 1.8);
+                if (clock.shelterHits <= 0) {
+                    endShelter(p, clock, "Horologium's casing shatters after three hits!");
+                }
             }
             return true;
         }
@@ -468,7 +474,11 @@ public final class SpiritCompanions {
                     p.teleportTo(clock.shelterAnchor.x, clock.shelterAnchor.y, clock.shelterAnchor.z);
                 }
                 p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 10, false, false, false));
-                if (clock.shelterAnchor != null) clock.moveTo(clock.shelterAnchor.x, clock.shelterAnchor.y, clock.shelterAnchor.z);
+                if (clock.shelterAnchor != null) {
+                    clock.moveTo(clock.shelterAnchor.x, clock.shelterAnchor.y, clock.shelterAnchor.z, p.getYRot(), 0);
+                    clock.setYHeadRot(p.getYRot());
+                    clock.yBodyRot = clock.yBodyRotO = p.getYRot();
+                }
             }
         } else {
             for (var s : out(p)) {

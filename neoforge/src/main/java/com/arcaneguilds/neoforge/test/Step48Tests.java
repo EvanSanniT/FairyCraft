@@ -262,8 +262,17 @@ public class Step48Tests {
         SpiritCompanions.charge(p);
         h.assertTrue(Math.abs(PlayerStore.INSTANCE.magic(p).mana() - manaStart) < 0.01f, "Horologium skips drain while sheltering");
 
-        // 2 incoming hits are blocked without hurting summoner
+        // Burn, poison/magic, and wither ticks are blocked without using up Shelter hits
         float hpBefore = p.getHealth();
+        for (int i = 0; i < 5; i++) {
+            p.hurt(p.damageSources().onFire(), 2f);
+            p.hurt(p.damageSources().magic(), 2f);
+            p.hurt(p.damageSources().wither(), 2f);
+        }
+        h.assertTrue(p.getHealth() == hpBefore, "Fire, poison and wither ticks are blocked inside Horologium");
+        h.assertTrue(SpiritCompanions.sheltered(p), "Status ticks never shatter Horologium's casing");
+
+        // 2 incoming attacker hits are blocked without hurting summoner
         p.hurt(p.damageSources().mobAttack(foe), 6f);
         p.hurt(p.damageSources().mobAttack(foe), 6f);
         h.assertTrue(p.getHealth() == hpBefore, "Summoner takes no damage inside Horologium");
