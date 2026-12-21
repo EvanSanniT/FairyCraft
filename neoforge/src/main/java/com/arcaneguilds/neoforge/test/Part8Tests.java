@@ -3,6 +3,7 @@ package com.arcaneguilds.neoforge.test;
 import com.arcaneguilds.magic.Casting;
 import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.School;
+import com.arcaneguilds.magic.SpellPlaytest;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -57,15 +58,20 @@ public class Part8Tests {
         var p = MagicTrainingTests.survivalPlayer(h);
         var data = Casting.state(p);
         h.assertTrue(data.bind(School.CELESTIAL_SPIRIT, 0), "Bind Celestial Spirit");
-        p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
-                net.minecraft.resources.ResourceLocation.parse("arcaneguilds:celestial_key_leo"))));
+        var wish = MagicKits.def("arcaneguilds:pool_p8_celestial_magic_evening_wish");
+        com.arcaneguilds.core.network.ModNetwork.claim(p);
+        SpellPlaytest.equipFocus(p, wish);
         data.regen(data.maxMana());
         data.clearCooldownsForTest();
         p.getFoodData().setFoodLevel(10);  // no natural healing during the test
         p.setHealth(p.getMaxHealth());
-        Casting.castPoolForTest(p, MagicKits.def("arcaneguilds:pool_p8_celestial_magic_evening_wish"));
+        long start = h.getLevel().getGameTime();
+        Casting.castPoolForTest(p, wish);
         float low = p.getMaxHealth() * .4f;
-        h.runAfterDelay(20, () -> p.setHealth(low));
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(data.readyAt(wish) >= start + wish.cooldownTicks(), "The wish was cast");
+            p.setHealth(low);
+        });
         h.runAfterDelay(25, () -> {
             h.assertTrue(p.getHealth() > low + 5, "The wish healed at low health: " + p.getHealth() + " from " + low);
             p.setHealth(low);
