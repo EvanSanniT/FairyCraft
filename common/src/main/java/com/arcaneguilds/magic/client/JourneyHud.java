@@ -60,7 +60,8 @@ public final class JourneyHud {
         var font = mc.font;
         int w = g.guiWidth();
         String head = "Journey " + count + "/" + total + (optional ? " · optional" : "");
-        var lines = font.split(net.minecraft.network.chat.Component.literal(hint), 150);
+        int wrapW = HudMath.rightPanelWrapWidth(w, 150);
+        var lines = font.split(net.minecraft.network.chat.Component.literal(hint), wrapW);
         String where = null;
         if (hasTarget) {
             Vec3 me = mc.player.position();
@@ -77,7 +78,7 @@ public final class JourneyHud {
         if (where != null) width = Math.max(width, font.width(where));
         width += 10;
         int height = 8 + 11 + 11 + lines.size() * 10 + (where != null ? 12 : 0);
-        int x = w - width - 6, y = 6;
+        int x = Math.max(2, w - width - 6), y = 6;
         bottom = y + height;
         g.fill(x, y, x + width, y + height, PANEL);
         g.fill(x, y, x + 2, y + height, EDGE);

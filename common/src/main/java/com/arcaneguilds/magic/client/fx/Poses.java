@@ -38,6 +38,10 @@ public final class Poses {
      * and returns their weight against the model's own pose: 0 means leave the arms alone.
      */
     public static double angles(Pose p, double now, double windupStart, double releaseStart, float[] out) {
+        return angles(p, now, windupStart, releaseStart, 0, out);
+    }
+
+    public static double angles(Pose p, double now, double windupStart, double releaseStart, int windupTicks, float[] out) {
         if (!Double.isNaN(releaseStart) && now >= releaseStart) {
             double t = now - releaseStart;
             if (t >= HOLD + EASE_OUT) return 0;
@@ -47,10 +51,13 @@ public final class Poses {
         }
         double t = now - windupStart;
         if (Double.isNaN(windupStart) || t < 0) return 0;
-        // A slight tremble while holding the wind-up, as power gathers.
-        float wobble = (float) (Math.sin(t * 1.7) * .03);
+        // Scale ease-in for fast wind-ups (<= 2t) so the pose reaches full form before release,
+        // and intensify tremble gently near the end of long wind-ups.
+        double easeIn = windupTicks > 0 ? Math.min(EASE_IN, Math.max(1.0, windupTicks * 0.7)) : EASE_IN;
+        double prog = windupTicks > 0 ? Math.clamp(t / windupTicks, 0, 1) : 0;
+        float wobble = (float) (Math.sin(t * (1.7 + prog * 1.4)) * (.03 + prog * .025));
         for (int i = 0; i < 6; i++) out[i] = p.windup[i] + (i % 3 == 0 ? wobble : 0);
-        double w = Math.min(1, t / EASE_IN);
+        double w = Math.min(1, t / easeIn);
         return w * w * (3 - 2 * w);
     }
 

@@ -50,8 +50,7 @@ final class SpellHud {
 
     /** Columns that fit right of the hotbar; 4 slots wrap to 2x2 on narrow screens (GUI scale 4 at 720p). */
     static int columns(int n, int x, int guiWidth) {
-        int fit = Math.max(1, (guiWidth - 2 - x + GAP) / (SLOT + GAP));
-        return Math.max(1, Math.min(n, fit >= n ? n : Math.max(2, Math.min(fit, (n + 1) / 2))));
+        return HudMath.columns(n, x, guiWidth);
     }
 
     /**
@@ -60,14 +59,18 @@ final class SpellHud {
      */
     static void draw(GuiGraphics g, School school, MoveDef[] slots, int[] cooldowns, int[] totals, int[] costs,
                      boolean[] usable, float mana, float max, String[] keys, int unlocked) {
+        draw(g, school, slots, cooldowns, totals, costs, usable, null, mana, max, keys, unlocked);
+    }
+
+    static void draw(GuiGraphics g, School school, MoveDef[] slots, int[] cooldowns, int[] totals, int[] costs,
+                     boolean[] usable, HudMath.BlockReason[] reasons, float mana, float max, String[] keys, int unlocked) {
         var mc = Minecraft.getInstance();
         if (school == null || mc.level == null) return;
         long now = mc.level.getGameTime();
         int n = Math.min(MAX, slots.length);
-        int cx = g.guiWidth() / 2;
-        int x = cx + 91 + 8 + (mc.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR ? 22 : 0);
-        int cols = columns(n, x, g.guiWidth()), rows = (n + cols - 1) / cols;
-        int y0 = g.guiHeight() - SLOT - 1 - (rows - 1) * (SLOT + GAP + 3);
+        var layout = HudMath.layoutSpellBar(g.guiWidth(), g.guiHeight(), n,
+                mc.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR);
+        int x = layout.x(), cols = layout.cols(), rows = layout.rows(), y0 = layout.y0();
         SchoolFx fx = slots[0] != null ? MagicFx.school(slots[0]) : MagicFx.school(school.id);
         for (int i = 0; i < n; i++) {
             if (lastCooldowns[i] > 0 && cooldowns[i] <= 0) flashes[i] = now + 3;
@@ -92,23 +95,31 @@ final class SpellHud {
                     levelChime(slotLevel);
                 }
                 if (benchLevelUp == i) levelUntil[i] = now + LEVEL_FLASH_TICKS / 2;
+                HudMath.BlockReason reason = reasons != null && i < reasons.length ? reasons[i]
+                        : HudMath.blockReason(cooldowns[i], mana, costs[i], usable[i] || mana + 1e-4f < costs[i], true);
                 slot(g, sx, y, slots[i], usable[i] && cooldowns[i] <= 0, cooldowns[i], totals[i], costs[i], fx,
-                        keys[i], now);
+                        keys[i], now, reason);
                 flashX[i] = sx;
                 flashY[i] = y;
             }
         }
-        int blockW = SLOT * cols + GAP * (cols - 1);
+        int blockW = layout.blockW();
         MoveDef dodge = MagicKits.def(ClientPayloads.state.getString("dodge_id"));
+        int[] dpos = dodge != null ? HudMath.dodgePos(layout, g.guiWidth(), g.guiHeight()) : null;
         if (dodge != null) {
             long since = Math.max(0, now - ClientPayloads.syncedAt);
             int dcd = (int) Math.max(0, ClientPayloads.state.getInt("dodge_cd") - since);
             int dcdt = ClientPayloads.state.getInt("dodge_cdt");
             int dcost = ClientPayloads.state.getInt("dodge_cost");
-            dodgeSlot(g, x + blockW + 4, y0 + SLOT - 18, dodge, mana >= (dcost > 0 ? dcost : dodge.cost()) && dcd <= 0,
-                    dcd, dcdt, dcost, fx, ClientEvents.glyph(ClientEvents.DODGE));
+            int effCost = dcost > 0 ? dcost : dodge.cost();
+            HudMath.BlockReason dReason = HudMath.blockReason(dcd, mana, effCost, true, true);
+            dodgeSlot(g, dpos[0], dpos[1], dodge, mana >= effCost && dcd <= 0,
+                    dcd, dcdt, dcost, fx, ClientEvents.glyph(ClientEvents.DODGE), dReason);
         }
-        bar(g, x, y0 - 8, blockW, mana, max, fx, now);
+        int selIdx = Math.clamp(ClientEvents.selected, 0, Math.max(0, n - 1));
+        int selectedCost = selIdx < n && slots[selIdx] != null
+                ? (costs[selIdx] > 0 ? costs[selIdx] : slots[selIdx].cost()) : 0;
+        bar(g, x, y0 - 8, blockW, mana, max, selectedCost, fx, now);
         boolean framed = formFrame(g, x, y0, blockW, rows, mana, now);
         // Drawn last so the Mana bar and the form frame never cover them.
         int tagY = y0 - (framed ? 28 : 19);
@@ -119,9 +130,11 @@ final class SpellHud {
         if (held != null) {
             String label = "Memory: " + held.title();
             int tint = 0xFF000000 | MagicFx.tint(held, now);
-            g.drawString(mc.font, label, x + blockW - mc.font.width(label), tagY - 9, tint, true);
+            int lx = Math.max(2, Math.min(x + blockW - mc.font.width(label), g.guiWidth() - mc.font.width(label) - 2));
+            g.drawString(mc.font, label, lx, tagY - 9, tint, true);
         }
-        drawChainHud(g, x, y0, blockW + (dodge != null ? 22 : 0), tagY - (held != null ? 18 : 9), fx, now);
+        int chainW = !layout.stacked() && dodge != null ? blockW + 22 : blockW;
+        drawChainHud(g, x, y0, chainW, tagY - (held != null ? 18 : 9), fx, now);
         int selected = ClientEvents.selected;
         if (mc.screen == null && selected >= 0 && selected < n && slots[selected] != null) {
             String tip = ClientPayloads.state.getString("slot_power" + (selected + 1));
@@ -208,30 +221,39 @@ final class SpellHud {
         var st = ClientPayloads.state;
         MoveDef form = MagicKits.def(st.getString("in_form"));
         var power = MagicKits.active().powerUps().get(st.getString("powerup_active"));
-        float drain = st.getFloat("form_drain") + st.getFloat("powerup_drain");
+        boolean exceedCarrying = st.getBoolean("exceed_carrying");
+        float travelDrain = exceedCarrying ? st.getFloat("travel_drain") : 0f;
+        float drain = st.getFloat("form_drain") + st.getFloat("powerup_drain") + travelDrain;
         long drained = Math.max(0, st.getLong("powerup_drained") - now);
         if (drain <= 0 && drained == 0) return false;
         int tint = drained > 0 ? 0xffa6a3ad : power != null
                 ? lighten(PowerUpVisuals.tint(power, st.getString("school")))
-                : form != null ? lighten(form.fx().resolvedTint(now, MagicFx.school(form).primary)) : 0xffa6a3ad;
+                : form != null ? lighten(form.fx().resolvedTint(now, MagicFx.school(form).primary))
+                : exceedCarrying ? 0xFFF4E6A2 : 0xffa6a3ad;
         int top = y0 - 16, bottom = y0 + rows * SLOT + (rows - 1) * (GAP + 3) + 2;
         int l = x - 4, r = x + w + 4;
         g.fill(l, top, r, top + 1, tint);
         g.fill(l, bottom, r, bottom + 1, tint);
         g.fill(l, top, l + 1, bottom + 1, tint);
         g.fill(r - 1, top, r, bottom + 1, tint);
+        int ticksLeft = HudMath.ticksLeftFromDrain(mana, drain);
         int secs = secondsLeft(mana, drain);
-        // The bar empties over the first minute shown; at 10 s or less it pulses red.
-        float frac = drained > 0 ? Math.clamp(drained / 100f, 0f, 1f) : Math.clamp(secs / 60f, 0f, 1f);
-        boolean low = drained == 0 && secs <= 10 && !LedgerEffects.low() && (now & 8) == 0;
+        // The bar empties over the first minute shown; flashes clearly during the last 2 seconds (<= 40 ticks).
+        float frac = drained > 0 ? Math.clamp(drained / 100f, 0f, 1f) : Math.clamp(ticksLeft / 1200f, 0f, 1f);
+        boolean flashing = drained == 0 && HudMath.isTimerFlashing(ticksLeft);
+        boolean pulseRed = flashing && (LedgerEffects.low() || (now & 3) < 2);
         if (drained > 0 && !LedgerEffects.low() && (now & 4) != 0) tint = 0xff66636e;
         g.fill(x, y0 - 13, x + w, y0 - 11, 0xC0161220);
-        g.fill(x, y0 - 13, x + (int) (w * frac), y0 - 11, low ? 0xFFE04A4A : tint);
+        g.fill(x, y0 - 13, x + (int) (w * frac), y0 - 11, pulseRed ? 0xFFE04A4A : tint);
         var f = Minecraft.getInstance().font;
+        String timer = HudMath.formatTimer(ticksLeft);
         String label = drained > 0 ? Component.translatable("powerup.arcaneguilds.drained").getString()
                 : power != null ? Component.translatable("powerup.arcaneguilds.drain_hud",
-                        new java.text.DecimalFormat("0.#").format(drain), secs).getString() : secs + "s";
-        g.drawString(f, label, r - f.width(label) - 1, top - 9, low ? 0xFFE04A4A : tint, true);
+                        new java.text.DecimalFormat("0.#").format(drain), secs).getString()
+                : exceedCarrying ? (!st.getString("exceed_name").isEmpty() ? st.getString("exceed_name") + " " : "Aera ") + timer
+                : timer;
+        int lx = Math.max(2, Math.min(r - f.width(label) - 1, g.guiWidth() - f.width(label) - 2));
+        g.drawString(f, label, lx, top - 9, pulseRed ? 0xFFFF5A5A : tint, true);
         return true;
     }
 
@@ -279,9 +301,9 @@ final class SpellHud {
     }
 
     private static void dodgeSlot(GuiGraphics g, int x, int y, MoveDef m, boolean active, int cooldown, int total,
-                                  int costValue, SchoolFx fx, String key) {
+                                  int costValue, SchoolFx fx, String key, HudMath.BlockReason reason) {
         int size = 18;
-        if (x + size >= g.guiWidth()) return;
+        if (x < 0 || x + size > g.guiWidth()) return;
         g.fill(x, y, x + size, y + size, 0xC0161220);
         int border = active ? 0xFF000000 | fx.primary : 0xFF3A3346;
         g.fill(x, y, x + size, y + 1, border);
@@ -303,6 +325,17 @@ final class SpellHud {
                     if (covered(px, py, inner, f)) g.fill(x + 1 + px, y + 1 + py, x + 2 + px, y + 2 + py, c);
         }
         var font = Minecraft.getInstance().font;
+        if (cooldown > 0) {
+            String cdText = HudMath.formatCooldown(cooldown);
+            var pose = g.pose();
+            pose.pushPose();
+            pose.translate(x + size / 2f, y + size / 2f - 2.5f, 0);
+            pose.scale(.7f, .7f, 1);
+            g.drawString(font, cdText, -font.width(cdText) / 2, 0, 0xFFFFF4D2, true);
+            pose.popPose();
+        } else if (reason == HudMath.BlockReason.NO_MANA) {
+            drawReasonIcon(g, x + size / 2, y + size / 2, reason);
+        }
         var pose = g.pose();
         pose.pushPose();
         pose.translate(x, y, 0);
@@ -310,7 +343,8 @@ final class SpellHud {
         String tag = key.length() > 4 ? key.substring(0, 4) : key;
         g.drawString(font, tag, 3, 3, active ? 0xFFF3E8CC : 0xFF8A8296, true);
         String cost = com.arcaneguilds.magic.Power.shown(costValue > 0 ? costValue : m.cost());
-        g.drawString(font, cost, size * 2 - 3 - font.width(cost), size * 2 - 10, 0xFFA6E5EC, true);
+        g.drawString(font, cost, size * 2 - 3 - font.width(cost), size * 2 - 10,
+                reason == HudMath.BlockReason.NO_MANA ? 0xFFFF6E6E : 0xFFA6E5EC, true);
         pose.popPose();
     }
 
@@ -334,9 +368,10 @@ final class SpellHud {
     private static final int[] lastCooldowns = new int[4];
 
     private static void slot(GuiGraphics g, int x, int y, MoveDef m, boolean active, int cooldown, int total, int costValue,
-                             SchoolFx fx, String key, long now) {
+                             SchoolFx fx, String key, long now, HudMath.BlockReason reason) {
         g.fill(x, y, x + SLOT, y + SLOT, 0xC0161220);
-        int border = active ? 0xFF000000 | fx.primary : 0xFF3A3346;
+        int border = active ? 0xFF000000 | fx.primary
+                : reason == HudMath.BlockReason.NO_MANA ? 0xFF9E444A : 0xFF3A3346;
         g.fill(x, y, x + SLOT, y + 1, border);
         g.fill(x, y + SLOT - 1, x + SLOT, y + SLOT, border);
         g.fill(x, y, x + 1, y + SLOT, border);
@@ -365,12 +400,25 @@ final class SpellHud {
         }
         if (active && now < flashUntil) g.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, 0x90FFFFFF);
         var font = Minecraft.getInstance().font;
+        if (cooldown > 0) {
+            // Centered cooldown text: whole seconds above 3 s ("4s"), one decimal below ("1.8", "0.4").
+            String cdText = HudMath.formatCooldown(cooldown);
+            var pose = g.pose();
+            pose.pushPose();
+            pose.translate(x + SLOT / 2f, y + SLOT / 2f - 3f, 0);
+            pose.scale(.78f, .78f, 1);
+            g.drawString(font, cdText, -font.width(cdText) / 2, 0, 0xFFFFF4D2, true);
+            pose.popPose();
+        } else if (reason != null && reason != HudMath.BlockReason.NONE) {
+            drawReasonIcon(g, x + SLOT / 2, y + SLOT / 2, reason);
+        }
         var pose = g.pose();
         pose.pushPose();
         pose.translate(x, y, 0);
         pose.scale(.5f, .5f, 1);
         String cost = com.arcaneguilds.magic.Power.shown(costValue > 0 ? costValue : m.cost());
-        g.drawString(font, cost, SLOT * 2 - 3 - font.width(cost), SLOT * 2 - 10, 0xFFA6E5EC, true);
+        int costCol = reason == HudMath.BlockReason.NO_MANA ? 0xFFFF6E6E : 0xFFA6E5EC;
+        g.drawString(font, cost, SLOT * 2 - 3 - font.width(cost), SLOT * 2 - 10, costCol, true);
         g.drawString(font, key, 3, 3, active ? 0xFFF3E8CC : 0xFF8A8296, true);
         pose.popPose();
         // Step 2.11: the move's level (Lv 2-5) bottom left, gold at Level 5; nothing at Level 1.
@@ -383,6 +431,35 @@ final class SpellHud {
             g.fill(2, SLOT * 2 - 11, 5 + font.width(lv), SLOT * 2 - 1, 0xC03A2410);
             g.drawString(font, lv, 4, SLOT * 2 - 10, max ? 0xFFFFD24A : 0xFFF3E8CC, true);
             pose.popPose();
+        }
+    }
+
+    /** Small pixel icon explaining why a non-cooling slot cannot be cast right now. */
+    private static void drawReasonIcon(GuiGraphics g, int cx, int cy, HudMath.BlockReason reason) {
+        g.fill(cx - 4, cy - 4, cx + 4, cy + 4, 0xB8161220);
+        switch (reason) {
+            case NO_MANA -> {
+                // Hollow cyan/blue Mana drop crossed in red.
+                g.fill(cx - 1, cy - 3, cx + 1, cy - 2, 0xFF6AD5F5);
+                g.fill(cx - 2, cy - 2, cx + 2, cy + 2, 0xFF42A8E8);
+                g.fill(cx - 1, cy + 2, cx + 1, cy + 3, 0xFF42A8E8);
+                for (int i = -3; i <= 3; i++) g.fill(cx + i, cy + i, cx + i + 1, cy + i + 1, 0xFFFF5A5A);
+            }
+            case WRONG_FORM -> {
+                // Small amber padlock for a form-locked finisher or active-form conflict.
+                g.fill(cx - 2, cy - 1, cx + 2, cy + 3, 0xFFE8B84A);
+                g.fill(cx - 1, cy - 3, cx + 1, cy - 1, 0xFFE8B84A);
+                g.fill(cx, cy - 2, cx, cy - 1, 0xFF161220);
+                g.fill(cx, cy, cx + 1, cy + 2, 0xFF161220);
+            }
+            case NO_ITEM -> {
+                // Small sword/key silhouette showing an item, key or soul must be drawn.
+                g.fill(cx - 3, cy + 2, cx - 1, cy + 3, 0xFFC7A87C);
+                g.fill(cx - 2, cy + 1, cx, cy + 2, 0xFFC7A87C);
+                g.fill(cx - 1, cy - 1, cx + 1, cy + 1, 0xFFD8E4F0);
+                g.fill(cx + 1, cy - 3, cx + 3, cy - 1, 0xFFD8E4F0);
+            }
+            default -> {}
         }
     }
 
@@ -402,16 +479,27 @@ final class SpellHud {
         g.fill(x + 10, y + 12, x + 12, y + 15, 0xFF1C1826);
     }
 
-    private static void bar(GuiGraphics g, int x, int y, int w, float mana, float max, SchoolFx fx, long now) {
-        g.fill(x, y, x + w, y + 3, 0xC0161220);
+    private static void bar(GuiGraphics g, int x, int y, int w, float mana, float max, int selectedCost, SchoolFx fx, long now) {
+        g.fill(x, y, x + w, y + 4, 0xC0161220);
         boolean failing = now < failUntil;
-        int fill = max <= 0 ? 0 : (int) (w * Math.clamp(mana / max, 0, 1));
-        int color = failing && (now & 2) == 0 ? 0xFFE04A4A : 0xFF000000 | fx.primary;
-        g.fill(x, y, x + fill, y + 3, color);
+        var preview = HudMath.manaPreview(mana, max, selectedCost, w);
+        int fill = preview.fillPx();
+        int baseColor = failing && (now & 2) == 0 ? 0xFFE04A4A : 0xFF000000 | fx.primary;
+        g.fill(x, y, x + fill, y + 4, baseColor);
+        if (selectedCost > 0) {
+            if (preview.affordable()) {
+                // Lighter section at the right end of filled Mana showing what the selected spell costs.
+                g.fill(x + preview.costStartPx(), y, x + preview.costEndPx(), y + 4, lighten(fx.primary));
+            } else {
+                // Pulsing coral/red band showing the shortfall when you can't afford the selected spell.
+                int pulse = (now & 4) == 0 ? 0xD0FF5A5A : 0x80E04040;
+                g.fill(x + preview.costStartPx(), y, x + preview.costEndPx(), y + 4, pulse);
+            }
+        }
         if (fill > 4) {
             int band = (int) ((now * 2) % (w + 12)) - 6;
             int a = Math.max(x, x + band), b = Math.min(x + fill, x + band + 4);
-            if (b > a) g.fill(a, y, b, y + 3, 0x60FFFFFF);
+            if (b > a) g.fill(a, y, b, y + 4, 0x45FFFFFF);
         }
     }
 }

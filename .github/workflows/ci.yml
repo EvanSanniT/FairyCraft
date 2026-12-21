@@ -371,6 +371,20 @@ jobs:
             convert "$f" -resize 1100x -quality 85 "$RUNNER_TEMP/$n.jpg"
             echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
           done
+      - name: HUD and school picker screenshots
+        if: ${{ matrix.loader == 'neoforge' && (github.ref_name == 'magic/p4-hud' || github.head_ref == 'magic/p4-hud') }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto
+          ls menu/loadout-hud-hud-s*.png ledger/*.png 2>/dev/null || true
+          montage menu/loadout-hud-hud-s2.png menu/loadout-hud-hud-s3.png menu/loadout-hud-hud-s4.png -tile 1x3 -geometry 960x+4+4 "$RUNNER_TEMP/hud-scales.jpg" || true
+          if [ -f "$RUNNER_TEMP/hud-scales.jpg" ]; then
+            echo "=====FCIMG hud-scales====="; base64 -w0 "$RUNNER_TEMP/hud-scales.jpg"; echo; echo "=====END hud-scales====="
+          fi
+          for f in ledger/ledger-scale2-fire.png ledger/ledger-scale3-fire.png ledger/ledger-scale4-compact-details.png ledger/ledger-stat-sword.png ledger/ledger-stat-titan.png; do
+            [ -f "$f" ] || continue; n=$(basename $f .png)
+            convert "$f" -resize 960x -quality 85 "$RUNNER_TEMP/$n.jpg"
+            echo "=====FCIMG $n====="; base64 -w0 "$RUNNER_TEMP/$n.jpg"; echo; echo "=====END $n====="
+          done
       - name: Movement spells and new form screenshots
         if: ${{ matrix.loader == 'neoforge' && (github.ref_name == 'magic/step-3.12b-playtest' || github.head_ref == 'magic/step-3.12b-playtest' || github.ref_name == 'magic/step-3.12b-polish' || github.head_ref == 'magic/step-3.12b-polish') }}
         run: |

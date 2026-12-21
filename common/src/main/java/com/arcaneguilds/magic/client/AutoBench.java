@@ -234,6 +234,10 @@ final class AutoBench {
         {PlayerMenuScreen.Tab.ARMOUR, com.arcaneguilds.magic.School.SWORD_MAGIC, "armour-requip"},
         // Evan (Dec 20): the inventory's FairyCraft armour and cosmetic columns.
         {null, com.arcaneguilds.magic.School.ICE_MAKE, "armour-inventory"},
+        // Phase 4 Part 10: HUD readability contact sheet at GUI scales 2, 3, and 4.
+        {null, com.arcaneguilds.magic.School.ICE_MAKE, "hud-s2"},
+        {null, com.arcaneguilds.magic.School.ICE_MAKE, "hud-s3"},
+        {null, com.arcaneguilds.magic.School.ICE_MAKE, "hud-s4"},
     };
     private static String benchLoadout = "";
 
@@ -2416,7 +2420,43 @@ final class AutoBench {
                 log("capturing " + menuFile(menuStep) + " (guiScale=3)");
             } else if (row != null && row[0] == null) {
                 // Spell HUD only, over the world, with 3 or 4 slots.
-                int scale = benchLoadout.equals("b4") ? 4 : 2;
+                int scale = benchLoadout.equals("b4") ? 4
+                        : benchLoadout.startsWith("hud-s") ? Integer.parseInt(benchLoadout.substring(5)) : 2;
+                if (benchLoadout.startsWith("hud-s")) {
+                    var st = ClientPayloads.state;
+                    st.putString("school", com.arcaneguilds.magic.School.ICE_MAKE.id);
+                    st.putInt("level", 63);
+                    st.putInt("prestige", 2);
+                    st.putFloat("mana", 14f);
+                    st.putFloat("max", 100f);
+                    st.putBoolean("exceed_carrying", true);
+                    st.putString("exceed", "happy");
+                    st.putString("exceed_name", "Happy");
+                    st.putString("exceed_tap", "Max Speed");
+                    st.putFloat("travel_drain", 9f);
+                    st.putString("slot1", "arcaneguilds:ice_make_eagle");
+                    st.putString("slot2", "arcaneguilds:ice_make_shield");
+                    st.putString("slot3", "arcaneguilds:ice_make_lance");
+                    st.putString("slot4", "arcaneguilds:iced_shell");
+                    st.putInt("cd1", 0);
+                    st.putInt("cdt1", 40);
+                    st.putInt("cost1", 10);
+                    st.putInt("cd2", 32);
+                    st.putInt("cdt2", 80);
+                    st.putInt("cost2", 12);
+                    st.putInt("cd3", 100);
+                    st.putInt("cdt3", 160);
+                    st.putInt("cost3", 18);
+                    st.putInt("cd4", 0);
+                    st.putInt("cdt4", 120);
+                    st.putInt("cost4", 40);
+                    st.putInt("dodge_cd", 24);
+                    st.putInt("dodge_cdt", 40);
+                    st.putInt("dodge_cost", 6);
+                    st.putInt("slots", 4);
+                    ClientEvents.selected = 0;
+                    ClientPayloads.syncedAt = mc.level == null ? 0 : mc.level.getGameTime();
+                }
                 mc.options.guiScale().set(scale);
                 mc.resizeDisplay();
                 mc.setScreen(null);

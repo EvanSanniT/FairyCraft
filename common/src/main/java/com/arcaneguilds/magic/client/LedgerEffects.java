@@ -983,7 +983,8 @@ public final class LedgerEffects {
             Vec3 c = hand.add(aim.scale(0.15)).subtract(camera);
             set(N, aim);
             set(UPV, new Vec3(0, 1, 0));
-            Seals.draw(school, c.x, c.y, c.z, N, UPV, HAND_SEAL, age, mode, canvas.seal(), canvas.sealGlow());
+            Seals.draw(school, c.x, c.y, c.z, N, UPV, HAND_SEAL, age, t.phase.equals("tell") ? t.duration : 0, mode,
+                    canvas.seal(), canvas.sealGlow());
         }
         var preset = FxPresets.get(t.move);
         if (mode == Seals.Mode.FIZZLE || (!preset.groundSeal && !preset.targetGroundSeal)) return;
@@ -991,7 +992,8 @@ public final class LedgerEffects {
         Vec3 g = ground.add(0, .04, 0).subtract(camera);
         set(N, new Vec3(0, 1, 0));
         set(UPV, new Vec3(aim.x, 0, aim.z).lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : new Vec3(aim.x, 0, aim.z).normalize());
-        Seals.draw(school, g.x, g.y, g.z, N, UPV, GROUND_SEAL, age, mode, canvas.seal(), canvas.sealGlow());
+        Seals.draw(school, g.x, g.y, g.z, N, UPV, GROUND_SEAL, age, t.phase.equals("tell") ? t.duration : 0, mode,
+                canvas.seal(), canvas.sealGlow());
     }
 
     private static void preview(FxCanvas canvas, Vec3 camera) {
@@ -1115,6 +1117,7 @@ public final class LedgerEffects {
         if (mc.player == null || hand != InteractionHand.MAIN_HAND) return;
         FxCanvas canvas = null;
         long now = mc.level == null ? 0 : mc.level.getGameTime();
+        float partial = mc.getTimer().getGameTimeDeltaPartialTick(true);
         for (var t : tracks)
             if (t.owner == mc.player.getId() && (t.phase.equals("tell") || t.phase.equals("fizzle"))) {
                 if (canvas == null)
@@ -1124,7 +1127,9 @@ public final class LedgerEffects {
                 FP_N[0] = 0;
                 FP_N[1] = 0;
                 FP_N[2] = 1;
-                Seals.draw(MagicFx.school(t.move), side, FP_SEAL_Y, -.62, FP_N, FP_UP, FP_SEAL, now - t.start,
+                double smoothAge = Math.max(0, now - t.start + partial);
+                int wu = t.phase.equals("tell") ? t.duration : 0;
+                Seals.draw(MagicFx.school(t.move), side, FP_SEAL_Y, -.62, FP_N, FP_UP, FP_SEAL, smoothAge, wu,
                         t.phase.equals("fizzle") ? Seals.Mode.FIZZLE : Seals.Mode.CAST, canvas.seal(), canvas.sealGlow());
             }
         if (canvas != null) canvas.end();

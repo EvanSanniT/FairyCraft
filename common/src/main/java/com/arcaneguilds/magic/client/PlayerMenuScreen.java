@@ -1206,7 +1206,8 @@ public final class PlayerMenuScreen extends Screen {
             boolean out = state().getBoolean("spirit_out");
             var picks = state().getList("spirit_picked", net.minecraft.nbt.Tag.TAG_STRING);
             if (cy + 10 > viewTop && cy < viewBottom)
-                g.drawString(font, MenuLayout.fit("Celestial spirits · draw a key with X in battle and its spirit fights for you",
+                g.drawString(font, MenuLayout.fit("Celestial spirits · draw a key with " + ClientEvents.glyph(ClientEvents.ITEM)
+                        + " in battle and its spirit fights for you",
                         room, font::width), left, cy, MUTED, false);
             cy += 11;
             int rows = Math.max(1, slots);
@@ -1220,7 +1221,8 @@ public final class PlayerMenuScreen extends Screen {
                     String name = key.isEmpty() ? (slot == 0 ? "No gate open" : "Second spirit · draw another key")
                             : spiritName(key) + (key.endsWith(":key_leo") ? " · opens his own gate" : "");
                     String detail = slots == 0 ? "Reach Prestige I to walk with a spirit (two at Prestige III)"
-                            : key.isEmpty() ? "X draws your next key; past the last, X puts them away"
+                            : key.isEmpty() ? ClientEvents.glyph(ClientEvents.ITEM) + " draws your next key; past the last, "
+                                    + ClientEvents.glyph(ClientEvents.ITEM) + " puts them away"
                             : (out ? "Fighting beside you · Mana each second" : "Resting in the Spirit World")
                             + " · knocked out = 60 s rest";
                     g.drawString(font, MenuLayout.fit(name, bx - left - 10, font::width), left + 7, cy + 3,
@@ -1251,7 +1253,7 @@ public final class PlayerMenuScreen extends Screen {
                     clicks.add(new Click(bx, by, bw, 16, () -> ClientPayloads.intent("exceed_toggle", "")));
                 }
                 String title = exceed.name() + (exceedOpen ? " · Ready" : " · Prestige II");
-                String detail = "Tap (" + ClientEvents.glyph(ClientEvents.CAST) + "): " + exceed.tapName()
+                String detail = "Tap (" + ClientEvents.glyph(ClientEvents.DODGE) + "): " + exceed.tapName()
                         + (hidden ? " · Companion hidden" : "");
                 g.drawString(font, MenuLayout.fit(title, bx - left - 10, font::width), left + 7, cy + 3,
                         exceedOpen ? INK : MUTED, false);

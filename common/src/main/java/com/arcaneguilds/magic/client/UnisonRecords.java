@@ -31,8 +31,10 @@ final class UnisonRecords {
         var mc = Minecraft.getInstance();
         long now = mc.level == null ? 0 : mc.level.getGameTime();
         g.drawString(font, Component.translatable("unison.arcaneguilds.collection"), left, y + 4, ink, false);
+        String unisonKey = HudMath.optionalKeyLabel(ClientEvents.UNISON.isUnbound(), ClientEvents.glyph(ClientEvents.UNISON));
         var status = ready > now ? Component.translatable("unison.arcaneguilds.cooldown", (ready - now + 19) / 20)
-                : Component.translatable("unison.arcaneguilds.key_hint", ClientEvents.glyph(ClientEvents.UNISON));
+                : unisonKey.isEmpty() ? Component.translatable("unison.arcaneguilds.key_hint_unbound")
+                : Component.translatable("unison.arcaneguilds.key_hint", unisonKey);
         g.drawString(font, MenuLayout.fit(status.getString(), width, font::width), left, y + 15, muted, false);
         y += 29;
         for (int i = 0; i < catalog.size(); i++, y += 25) {
