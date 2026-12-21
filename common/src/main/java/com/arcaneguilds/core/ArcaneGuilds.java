@@ -35,6 +35,10 @@ public final class ArcaneGuilds {
                 com.arcaneguilds.magic.SlayerPassives::useItem);
         dev.architectury.event.events.common.InteractionEvent.RIGHT_CLICK_ITEM.register(
                 com.arcaneguilds.world.edolas.parkour.Parkour::useItem);
+        ChatEvent.RECEIVED.register((player, component) ->
+                player != null && com.arcaneguilds.magic.SpiritCompanions.relayHorologiumChat(player, component)
+                        ? EventResult.interruptFalse()
+                        : EventResult.pass());
         ModRegistry.register();
         ModNetwork.register();
         com.arcaneguilds.magic.MagicKits.init();
@@ -323,6 +327,7 @@ public final class ArcaneGuilds {
                 || com.arcaneguilds.land.Land.blocksDamage(target, source)
                 || DefenseRequests.blocksDamage(source.getEntity(), target)
                 || WardenWard.blocksDamage(target, source)
-                || com.arcaneguilds.magic.SlayerPassives.vanilla(target, source);
+                || com.arcaneguilds.magic.SlayerPassives.vanilla(target, source)
+                || com.arcaneguilds.magic.SpiritCompanions.blocksDamage(target, source);
     }
 }

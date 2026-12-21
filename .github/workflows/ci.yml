@@ -452,8 +452,8 @@ jobs:
             convert "$f" -quality 88 /tmp/$n.jpg
             echo "=====FCIMG $n====="; base64 -w0 /tmp/$n.jpg; echo; echo "=====END $n====="
           done
-          # Evan (Dec 20): every Celestial spirit's own body.
-          for f in spirits-*/powerups-day-release.png spirits-0/powerups-night-release.png; do
+          # Evan (Dec 20): every Celestial spirit's own body + Phase 4 Part 2 canon showcases.
+          for f in spirits-*/powerups-day-release.png spirits-0/powerups-night-release.png spirits-canon-*/powerups-day-release.png; do
             [ -f "$f" ] || continue; n=$(dirname $f)-$(basename $f .png)
             convert "$f" -quality 88 /tmp/$n.jpg
             echo "=====FCIMG $n====="; base64 -w0 /tmp/$n.jpg; echo; echo "=====END $n====="

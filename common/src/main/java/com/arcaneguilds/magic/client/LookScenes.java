@@ -433,6 +433,7 @@ final class LookScenes {
         WardrobeClient.clearBenchLooks();
         GearLook.clear();
         spiritPage = -1;
+        spiritCanonPage = -1;
         soulPage = -1;
         formPeakLive = 0;
     }
@@ -456,6 +457,8 @@ final class LookScenes {
     static String wardrobeBench = "";
     /** Evan (Dec 20): the page of Celestial spirit bodies shown beside the power-up line (-1 = off). */
     static int spiritPage = -1;
+    /** Phase 4 Part 2: canon spirit showcase pages (0=Horologium shelter, 1=Aquarius wave, 2=Virgo dig, 3=Gemini copy). */
+    static int spiritCanonPage = -1;
     /** Every Celestial spirit, in key order (Zodiac, silver, bronze). */
     static final String[] SPIRITS = {"leo", "aries", "aquarius", "gemini", "capricorn", "taurus", "cancer", "virgo",
             "libra", "scorpio", "sagittarius", "pisces", "canis_minor", "lyra", "horologium", "crux", "pyxis", "caelum",
@@ -468,8 +471,12 @@ final class LookScenes {
     private static final String[] ORIGIN_SCHOOLS = {"fire_dragon_slayer", "ice_make", "lightning_dragon_slayer",
             "arc_of_time", "celestial_spirit", "celestial_spirit", "celestial_spirit", "celestial_spirit"};
     private static final String[] ORIGIN_KEYS = {"", "", "", "", "leo", "aquarius", "taurus", "canis_minor"};
-    /** Bench companions drawn by {@link TeacherFx}: feet position and key. */
-    record BenchCompanion(Vec3 feet, String key) {}
+    /** Bench companions drawn by {@link TeacherFx}: feet position, key, synced AI state, and optional copy tint. */
+    record BenchCompanion(Vec3 feet, String key, byte state, int tint) {
+        BenchCompanion(Vec3 feet, String key) {
+            this(feet, key, com.arcaneguilds.magic.SpiritCompanion.STATE_NORMAL, -1);
+        }
+    }
     static final java.util.List<BenchCompanion> BENCH_COMPANIONS = new java.util.ArrayList<>();
     private static final int[] ERUPT_AGES = {1, 3, 6, 11, 20};
     private static final int[] eruptBeat = new int[POWER_IDS.length];
@@ -485,7 +492,7 @@ final class LookScenes {
         if (level == null) return;
         int age = LookBench.age(), beat = LookBench.beat();
         int first = dualModesClose ? 5 : 0;
-        int last = !wardrobeBench.isEmpty() ? wardrobeCount()
+        int last = spiritCanonPage >= 0 ? 2 : !wardrobeBench.isEmpty() ? wardrobeCount()
                 : dragonForceElements ? DF_SCHOOLS.length : POWER_IDS.length;
         for (int i = first; i < last; i++) {
             String id = i < POWER_IDS.length ? POWER_IDS[i] : POWER_IDS[0];
@@ -506,16 +513,66 @@ final class LookScenes {
                             default -> "WhiteShadow";
                         });
                 var player = new net.minecraft.client.player.RemotePlayer(level, profile);
-                double x = !wardrobeBench.isEmpty() ? wardrobeSlotX(i, last)
+                double x = spiritCanonPage >= 0 ? (i == 0 ? 0.0 : -2.2)
+                        : !wardrobeBench.isEmpty() ? wardrobeSlotX(i, last)
                         : dualModesClose ? (6 - i) * 2.05
                         : dragonForceElements ? POWER_SPACING * (3.0 - i)
                         : POWER_SPACING * (3.5 - i);
-                Vec3 pos = origin.add(x, 0, 1.5);
+                Vec3 pos = origin.add(x, spiritCanonPage == 2 && i == 1 ? 0.75 : 0, 1.5);
                 player.moveTo(pos.x, pos.y, pos.z, 180, 0);
                 player.setYHeadRot(180);
                 player.yBodyRot = player.yBodyRotO = 180;
                 level.addEntity(player);
                 FORMERS[i] = player;
+            }
+            if (spiritCanonPage >= 0) {
+                if (i == 0) {
+                    Vec3 cpos = FORMERS[0].position();
+                    if (spiritCanonPage == 0) {
+                        if (BENCH_COMPANIONS.isEmpty()) {
+                            BENCH_COMPANIONS.add(new BenchCompanion(cpos, "horologium",
+                                    com.arcaneguilds.magic.SpiritCompanion.STATE_SHELTER, -1));
+                        }
+                        if (formBeat != beat) {
+                            fireCanonBenchFx(FORMERS[0], "arcaneguilds:horologium_shelter",
+                                    cpos.add(0, 1, 0), cpos.add(0, 1.5, 0), 24, 1.8);
+                        }
+                    } else if (spiritCanonPage == 1) {
+                        if (BENCH_COMPANIONS.isEmpty()) {
+                            BENCH_COMPANIONS.add(new BenchCompanion(cpos.add(1.3, 0, .2), "aquarius"));
+                        }
+                        if (formBeat != beat) {
+                            fireCanonBenchFx(FORMERS[0], "arcaneguilds:aquarius_tidal_wave",
+                                    cpos.add(1.3, .8, .2), cpos.add(-1.2, 1.0, .2), 22, 4.5);
+                        }
+                    } else if (spiritCanonPage == 2) {
+                        Vec3 foeAt = FORMERS.length > 1 && FORMERS[1] != null ? FORMERS[1].position() : cpos.add(-2.2, 0, 0);
+                        if (BENCH_COMPANIONS.isEmpty()) {
+                            BENCH_COMPANIONS.add(new BenchCompanion(foeAt.subtract(0, foeAt.y - origin.y, 0), "virgo"));
+                        }
+                        if (formBeat != beat) {
+                            var gate = new net.minecraft.nbt.CompoundTag();
+                            gate.putString("kind", "rise");
+                            gate.putString("key", "arcaneguilds:key_virgo");
+                            gate.putDouble("x", foeAt.x);
+                            gate.putDouble("y", origin.y);
+                            gate.putDouble("z", foeAt.z);
+                            CompanionFx.receive(gate, level.getGameTime());
+                            fireCanonBenchFx(FORMERS[0], "arcaneguilds:virgo_dig",
+                                    new Vec3(foeAt.x, origin.y, foeAt.z), foeAt.add(0, 1.2, 0), 18, 2.5);
+                        }
+                    } else if (spiritCanonPage == 3) {
+                        if (BENCH_COMPANIONS.isEmpty()) {
+                            BENCH_COMPANIONS.add(new BenchCompanion(cpos.add(1.1, 0, .2), "gemini",
+                                    com.arcaneguilds.magic.SpiritCompanion.STATE_COPIED, 0xFF7B33));
+                        }
+                        if (formBeat != beat) {
+                            fireCanonBenchFx(FORMERS[0], "arcaneguilds:gemini_copy",
+                                    cpos.add(0, 1.2, 0), cpos.add(1.1, 1.2, .2), 18, 1.6);
+                        }
+                    }
+                }
+                continue;
             }
             if (originBench) {
                 // Step 4.8: releases (seal marks + eruption) on the left, steady auras with companions on the right.
@@ -577,6 +634,13 @@ final class LookScenes {
             formBeat = beat;
             LookBench.redraw();
         }
+    }
+
+    private static void fireCanonBenchFx(net.minecraft.client.player.RemotePlayer owner, String moveId,
+                                         Vec3 from, Vec3 to, int ticks, double size) {
+        var m = def(moveId);
+        if (m == null) return;
+        LedgerEffects.benchReceive(fx(m, "strike", owner.getId(), from, to, ticks, size, ++poseStamp), 6);
     }
 
     private static int wardrobeCount() {

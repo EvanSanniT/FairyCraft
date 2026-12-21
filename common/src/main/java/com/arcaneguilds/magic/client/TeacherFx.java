@@ -116,7 +116,7 @@ public final class TeacherFx {
         double now = level.getGameTime() + partial;
         CompanionFx.gates(canvas, camera, level.getGameTime(), partial);
         for (var b : LookScenes.BENCH_COMPANIONS)                                                // step 4.8 bench
-            CompanionFx.benchDraw(canvas, b.key(), b.feet().subtract(camera), 180, now);
+            CompanionFx.benchDraw(canvas, b.key(), b.feet().subtract(camera), 180, now, b.state(), b.tint());
         for (var e : level.entitiesForRendering()) {
             if (e instanceof com.arcaneguilds.magic.SpiritCompanion sc && !sc.isInvisible()) {     // step 4.8b
                 Vec3 at = sc.getPosition(partial);
