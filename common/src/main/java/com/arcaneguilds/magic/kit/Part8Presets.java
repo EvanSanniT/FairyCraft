@@ -457,7 +457,7 @@ public final class Part8Presets {
             Map.entry("arcaneguilds:pool_p8_card_magic_house_rules", new Look("card_magic", "bolt", "", 1)),
             Map.entry("arcaneguilds:pool_p8_card_magic_jokers_switch", new Look("card_magic", "strike", "", 1)),
             Map.entry("arcaneguilds:pool_p8_card_magic_pair_of_hearts", new Look("card_magic", "armor", "hearts", 1)),
-            Map.entry("arcaneguilds:pool_p8_card_magic_straight_flush", new Look("card_magic", "bolt", "", 5)),
+            Map.entry("arcaneguilds:pool_p8_card_magic_straight_flush", new Look("card_magic", "bolt", "flush", 5)),
             Map.entry("arcaneguilds:pool_p8_card_magic_three_of_clubs", new Look("card_magic", "bolt", "converge", 3)),
             Map.entry("arcaneguilds:pool_p8_card_magic_wild_suit", new Look("card_magic", "cone", "wild", 5)),
             Map.entry("arcaneguilds:pool_p8_celestial_magic_binary_orbit", new Look("celestial_spirit", "burst", "", 5)),

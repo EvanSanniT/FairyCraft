@@ -2637,7 +2637,9 @@ public final class Casting {
         boolean ignite = caster != null && caster.kegUntil > now(shot.owner)
                 && target.getUUID().equals(caster.kegTarget) && shot.move.school().equals(School.GUNS_MAGIC.id)
                 && !shot.move.behavior().text("technique", "").equals("keg");
-        boolean hit = hitRaw(shot.owner, shot.move, target, shot.damage * (ignite ? 1.2f : 1f), shot.stamp, shot.spellMult);
+        // castHits already counts this card, so the first one lands at its listed damage.
+        float flush = shot.castHits == null ? 1 : Part8Combat.flush(shot.move, shot.castHits.getOrDefault(target, 1) - 1);
+        boolean hit = hitRaw(shot.owner, shot.move, target, shot.damage * (ignite ? 1.2f : 1f) * flush, shot.stamp, shot.spellMult);
         if (hit && ignite) {
             caster.kegTarget = null;
             blastRaw(shot.owner, shot.move, body(target), 2.5, shot.damage * .45f, shot.spellMult, java.util.List.of(target));
@@ -2708,6 +2710,7 @@ public final class Casting {
             clear(p);
             return;
         }
+        Part8Combat.tick(p, time);
         var caster = casters.get(p.getUUID());
         if (caster != null) {
             if (caster.kegUntil <= time) caster.kegTarget = null;
@@ -3254,6 +3257,7 @@ public final class Casting {
 
     public static void clear(ServerPlayer p) {
         WeaponArts.clear(p);
+        Part8Combat.clear(p);
         ChainTracker.clear(p.getUUID());
         pending.remove(p);
         buffered.remove(p.getUUID());

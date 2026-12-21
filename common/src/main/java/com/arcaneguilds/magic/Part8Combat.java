@@ -11,6 +11,32 @@ import net.minecraft.world.phys.Vec3;
 final class Part8Combat {
     private Part8Combat() {}
 
+    /** Evening Wish: a star waiting on an ally until they fall below half health, or it fades. */
+    private record Wish(long until, String moveId) {}
+    private static final java.util.Map<java.util.UUID, Wish> WISHES = new java.util.HashMap<>();
+    static final float WISH_HEAL = 6;
+
+    /** Runs each tick for every living player. */
+    static void tick(ServerPlayer p, long time) {
+        var wish = WISHES.get(p.getUUID());
+        if (wish == null) return;
+        if (time >= wish.until()) WISHES.remove(p.getUUID());
+        else if (p.getHealth() < p.getMaxHealth() / 2) {
+            WISHES.remove(p.getUUID());
+            p.heal(WISH_HEAL);
+            MotionSickness.healingSpell(p, wish.moveId());
+        }
+    }
+
+    static void clear(ServerPlayer p) {
+        WISHES.remove(p.getUUID());
+    }
+
+    /** Straight Flush: each card that lands on the same foe hits harder than the one before. */
+    static float flush(MoveDef m, int landedBefore) {
+        return m.behavior().text("technique", "").equals("flush") ? 1 + .1f * Math.clamp(landedBefore, 0, 4) : 1;
+    }
+
     static java.util.List<ServerPlayer> allies(ServerPlayer p, double distance) {
         var list = p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(distance),
                 e -> e != p && e.isAlive() && !e.isSpectator() && p.distanceTo(e) <= distance
@@ -82,8 +108,7 @@ final class Part8Combat {
             case "wish" -> {
                 var patients = allies(p, 8);
                 var patient = patients.isEmpty() ? p : patients.getFirst();
-                if (patient.getHealth() < patient.getMaxHealth() / 2) ctx.heal(patient, 6);
-                else Casting.applyEffects(patient, "regeneration:65:0", ctx.move().id());
+                WISHES.put(patient.getUUID(), new Wish(ctx.now() + ctx.params().integer("duration_ticks", 64), ctx.move().id()));
             }
             case "dawn" -> {
                 p.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);

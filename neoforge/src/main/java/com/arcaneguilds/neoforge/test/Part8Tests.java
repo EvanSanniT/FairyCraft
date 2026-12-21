@@ -26,7 +26,12 @@ public class Part8Tests {
         var left = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 24, 6));
         var right = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(3, 24, 6));
         var behind = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(2, 24, -2));
-        for (var foe : java.util.List.of(left, right, behind)) foe.setNoGravity(true);
+        for (var foe : java.util.List.of(left, right, behind)) {
+            foe.setNoGravity(true);
+            // Spells hit monsters far harder than their listed damage; a normal creeper dies before it can glow.
+            foe.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+            foe.setHealth(1000);
+        }
         p.lookAt(EntityAnchorArgument.Anchor.EYES, left.getBoundingBox().getCenter().lerp(right.getBoundingBox().getCenter(), .5));
         var move = MagicKits.def("arcaneguilds:pool_p8_ice_make_mouse");
         data.regen(data.maxMana());
@@ -41,6 +46,32 @@ public class Part8Tests {
                             + ", right hp " + right.getHealth() + " glow " + right.hasEffect(MobEffects.GLOWING) + ")");
             h.assertTrue(!behind.hasEffect(MobEffects.GLOWING), "No shot behind the caster");
             h.assertTrue(data.readyAt(move) >= start + move.cooldownTicks(), "Mouse pays cooldown");
+            Casting.clear(p);
+            h.succeed();
+        });
+    }
+
+    /** Evening Wish waits: nothing at full health, then one heal once the wearer drops below half. */
+    @GameTest(template = "empty", batch = "part8-wish")
+    public static void eveningWishWaitsForHalfHealth(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        var data = Casting.state(p);
+        h.assertTrue(data.bind(School.CELESTIAL_SPIRIT, 0), "Bind Celestial Spirit");
+        p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                net.minecraft.resources.ResourceLocation.parse("arcaneguilds:celestial_key_leo"))));
+        data.regen(data.maxMana());
+        data.clearCooldownsForTest();
+        p.getFoodData().setFoodLevel(10);  // no natural healing during the test
+        p.setHealth(p.getMaxHealth());
+        Casting.castPoolForTest(p, MagicKits.def("arcaneguilds:pool_p8_celestial_magic_evening_wish"));
+        float low = p.getMaxHealth() * .4f;
+        h.runAfterDelay(20, () -> p.setHealth(low));
+        h.runAfterDelay(25, () -> {
+            h.assertTrue(p.getHealth() > low + 5, "The wish healed at low health: " + p.getHealth() + " from " + low);
+            p.setHealth(low);
+        });
+        h.runAfterDelay(30, () -> {
+            h.assertTrue(p.getHealth() < low + 1, "It heals only once: " + p.getHealth());
             Casting.clear(p);
             h.succeed();
         });

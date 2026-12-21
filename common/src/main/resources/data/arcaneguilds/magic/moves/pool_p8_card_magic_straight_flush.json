@@ -11,7 +11,8 @@
     "scroll_chest": "deep_chest",
     "speed": 2.8,
     "spread_rad": 0.045,
-    "type": "arcaneguilds:projectile"
+    "type": "arcaneguilds:projectile",
+    "technique": "flush"
   },
   "fx": {
     "seal": "card_magic",

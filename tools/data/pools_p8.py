@@ -224,6 +224,7 @@ SPECIAL = {
     "pool_p8_card_magic_bottom_deal": "bottom",
     "pool_p8_card_magic_double_down": "double_down",
     "pool_p8_card_magic_wild_suit": "wild",
+    "pool_p8_card_magic_straight_flush": "flush",
     "pool_p8_card_magic_pair_of_hearts": "hearts",
     "pool_p8_interceptor_round": "intercept",
     "pool_p8_splinter_round": "splinters",
