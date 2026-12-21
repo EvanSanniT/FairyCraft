@@ -5,14 +5,14 @@
   "role": "defensive",
   "shape": "shield",
   "cast": {
-    "type": "instant",
-    "windup_ticks": 5
+    "type": "charge",
+    "windup_ticks": 20
   },
-  "cost": 6,
-  "cooldown_ticks": 33,
+  "cost": 7,
+  "cooldown_ticks": 34,
   "damage": 0,
   "range": 0,
-  "radius": 0,
+  "radius": 1.6,
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:shield",

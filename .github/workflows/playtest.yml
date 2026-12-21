@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['magic/p4-spell-audit']
+    paths-ignore: ['HANDOFF.md', 'docs/magic/audit/spells.csv']
 
 permissions:
   contents: read
@@ -27,7 +28,11 @@ jobs:
         run: ./gradlew :neoforge:runPlaytestServer --no-daemon
       - name: Join static checks and live results
         run: |
-          python3 tools/audit/spell_audit.py --live neoforge/build/playtest/playtest/spells.tsv 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          report=neoforge/build/playtest/playtest/spells.tsv
+          python3 tools/audit/spell_audit.py --live "$report" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "=====FCTSV spells====="
+          cat "$report"
+          echo "=====END spells====="
         shell: bash
       - uses: actions/upload-artifact@v4
         if: always()

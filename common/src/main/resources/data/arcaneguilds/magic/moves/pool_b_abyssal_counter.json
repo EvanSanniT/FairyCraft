@@ -5,22 +5,22 @@
   "role": "defensive",
   "shape": "shield",
   "cast": {
-    "type": "instant",
-    "windup_ticks": 6
+    "type": "charge",
+    "windup_ticks": 20
   },
   "cost": 9,
-  "cooldown_ticks": 28,
+  "cooldown_ticks": 35,
   "damage": 0,
   "range": 0,
-  "radius": 0,
+  "radius": 1.6,
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:shield",
     "hits": 2,
     "reflect": true,
-    "scroll_quest": "weeklies/weekly_outlaw_chief",
     "step412": true,
-    "ladder_rank": "S"
+    "ladder_rank": "S",
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
   },
   "fx": {
     "seal": "demon",

@@ -9,7 +9,7 @@
     "windup_ticks": 5
   },
   "cost": 6,
-  "cooldown_ticks": 11,
+  "cooldown_ticks": 25,
   "damage": 4,
   "range": 22,
   "radius": 0,
@@ -21,9 +21,11 @@
     "count": 3,
     "spread_rad": 0.16,
     "stun_ticks": 9,
-    "scroll_quest": "job_board/band_88_storm_lacrima",
     "step412": true,
-    "ladder_rank": "A"
+    "ladder_rank": "A",
+    "scroll_quest": "job_board/band_88_storm_lacrima",
+    "reset_immunity": true,
+    "max_hits_per_target": 3
   },
   "fx": {
     "seal": "guns_magic",

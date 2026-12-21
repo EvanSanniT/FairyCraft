@@ -17,7 +17,7 @@
 
 ## Tests
 
-2026-12-21 static audit covers all 1,799 definitions. Mechanical name, element, balance and reach flag counts are zero. The generator migration has been checked for a clean second run. Build, JUnit, GameTests and both loader visual checks are pending.
+2026-12-21 static audit covers all 1,799 definitions. Mechanical name, element, balance and reach flag counts are zero. The generator migration has been checked for a clean second run. The initial JUnit run passed 508 of 510 tests. This checkpoint adds the shared hold-to-widen and volley immunity settings identified by WallSizesTest and VolleyRulesTest. Rerun pending.
 
 ## Decisions
 

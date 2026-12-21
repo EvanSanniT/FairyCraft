@@ -12,11 +12,11 @@ Projectiles used for explosive shots now burst through the spell hit system. Ban
 
 | Move | School | Updated gameplay or element | Cost / cooldown |
 | --- | --- | --- | --- |
-| `animal_soul_feather_shot` | animal_soul | dash/strike → projectile/bolt, `speed=2.2`, `width=0.3`, `count=3`, `spread_rad=0.13`, range 10 → 18 | 8/20t → 8/20t |
-| `arc_shield` | lightning | burst/burst → shield/shield, `hits=2`, `reflect=True`, radius 3.5 → 0, max_targets 6 → 1 | 10/20t → 10/26t |
-| `card_magic_shield_card` | card_magic | burst/burst → shield/shield, `hits=1`, `reflect=True`, radius 3.5 → 0, max_targets 6 → 1 | 10/20t → 10/19t |
+| `animal_soul_feather_shot` | animal_soul | dash/strike → projectile/bolt, `speed=2.2`, `width=0.3`, `count=3`, `spread_rad=0.13`, `reset_immunity=True`, `max_hits_per_target=3`, range 10 → 18 | 8/20t → 8/45t |
+| `arc_shield` | lightning | burst/burst → shield/shield, `hits=2`, `reflect=True`, radius 3.5 → 1.6, max_targets 6 → 1 | 10/20t → 10/31t |
+| `card_magic_shield_card` | card_magic | burst/burst → shield/shield, `hits=1`, `reflect=True`, radius 3.5 → 1.6, max_targets 6 → 1 | 10/20t → 10/19t |
 | `crash_shatter_shot` | crash | burst/burst → projectile/bolt, `speed=1.7`, `width=0.4`, `projectile_blast_radius=2.2`, range 0 → 16, radius 4 → 2.2, max_targets 5 → 4 | 6/25t → 6/26t |
-| `demon_wall` | demon | burst/burst → shield/shield, `hits=2`, `reflect=False`, radius 3.5 → 0, max_targets 6 → 1 | 10/20t → 10/20t |
+| `demon_wall` | demon | burst/burst → shield/shield, `hits=2`, `reflect=False`, radius 3.5 → 1.6, max_targets 6 → 1 | 10/20t → 10/24t |
 | `demonic_chains` | demon | `pin=True` | 10/20t → 10/25t |
 | `direct_line_ambush` | teleport | projectile/bolt → blink/strike, `kind=behind`, `behind_offset=1.4`, `stun_ticks=6`, range 16 → 17 | 9/20t → 9/20t |
 | `ember_carbine_flare_shot` | guns_magic | delayed_burst/burst → projectile/bolt, `speed=2.0`, `width=0.4`, `burn_ticks=45`, `projectile_blast_radius=2.0`, radius 2.5 → 2.0, max_targets 6 → 4 | 9/30t → 9/25t |
@@ -24,7 +24,7 @@ Projectiles used for explosive shots now burst through the spell hit system. Ban
 | `fire_gods_ash_rain` | fire_god_slayer | burst/burst → rain/rain, `waves=4`, `wave_interval_ticks=6`, `reset_immunity=True`, `burn_ticks=35`, range 0 → 14, radius 4 → 3.5 | 6/28t → 6/30t |
 | `fire_gods_pyre_guard` | fire_god_slayer | dash/strike → aura/armor, `duration_ticks=55`, `spell_cut=0.6`, `thorns=2`, damage 13 → 0, range 8 → 0 | 6/26t → 6/26t |
 | `frost_repeater_ice_lock_round` | guns_magic | `stun_ticks=20` | 9/30t → 9/33t |
-| `giant_body_wall` | titan | burst/burst → shield/shield, `hits=3`, `reflect=False`, radius 3.5 → 0, max_targets 6 → 1 | 10/20t → 10/30t |
+| `giant_body_wall` | titan | burst/burst → shield/shield, `hits=3`, `reflect=False`, radius 3.5 → 1.6, max_targets 6 → 1 | 10/20t → 10/36t |
 | `giant_ground_pound` | titan | projectile/bolt → burst/burst, `centered_on_caster=True`, `knockback=0.7`, `slow_ticks=20`, range 18 → 0, radius 0 → 3.1, max_targets 6 → 5 | 10/24t → 10/23t |
 | `giant_knuckle_rain` | titan | strike/strike → rain/rain, `waves=3`, `wave_interval_ticks=7`, `reset_immunity=True`, `knockback=0.35`, range 8 → 14, radius 0 → 3.5, max_targets 3 → 5 | 9/20t → 9/21t |
 | `ground_shattering_wave` | edolas_staves | element earth → arcane | 8/20t → 8/20t |
@@ -80,15 +80,15 @@ Projectiles used for explosive shots now burst through the spell hit system. Ban
 | `memory_make_shadow_bind` | memory_make | `duration_ticks=30`, `interval_ticks=30`, `width=0.6`, `pin=True` | 5/32t → 5/32t |
 | `open_gate_taurus` | celestial_spirit | `drawn_key=arcaneguilds:key_taurus`, exact drawn Arsenal key replaces inherited item focus | 11/20t → 11/20t |
 | `poison_dragons_venom_rain` | poison_dragon_slayer | burst/burst → rain/rain, `waves=4`, `wave_interval_ticks=6`, `reset_immunity=True`, `effects=poison:70:0`, range 0 → 14, radius 4 → 3.5 | 6/30t → 7/31t |
-| `pool_b_abyssal_counter` | demon | lane/lane → shield/shield, `hits=2`, `reflect=True`, damage 12 → 0, range 22 → 0 | 9/21t → 9/28t |
-| `pool_b_animal_soul_quill_flick` | animal_soul | strike/strike → projectile/bolt, `speed=2.6`, `width=0.3`, `count=3`, `spread_rad=0.13`, range 10 → 16 | 8/21t → 8/21t |
+| `pool_b_abyssal_counter` | demon | lane/lane → shield/shield, `hits=2`, `reflect=True`, damage 12 → 0, range 22 → 0, radius 0 → 1.6 | 9/21t → 9/35t |
+| `pool_b_animal_soul_quill_flick` | animal_soul | strike/strike → projectile/bolt, `speed=2.6`, `width=0.3`, `count=3`, `spread_rad=0.13`, `reset_immunity=True`, `max_hits_per_target=3`, range 10 → 16 | 8/21t → 9/48t |
 | `pool_b_animal_soul_shell_curl` | animal_soul | lane/lane → aura/armor, `duration_ticks=55`, `melee_cut=0.7`, damage 12 → 0, range 22 → 0 | 9/21t → 9/16t |
 | `pool_b_arc_of_embodiment_glass_hound` | arc_of_embodiment | strike/strike → projectile/bolt, `speed=1.6`, `width=0.55`, `homing=True`, range 5 → 18 | 6/23t → 6/31t |
-| `pool_b_arc_of_embodiment_phantom_keep` | arc_of_embodiment | aura/armor → wall/wall, `kind=rock_wall` | 5/36t → 7/40t |
+| `pool_b_arc_of_embodiment_phantom_keep` | arc_of_embodiment | aura/armor → wall/wall, `kind=rock_wall`, radius 0 → 1.6 | 5/36t → 8/45t |
 | `pool_b_arc_of_time_aftershock_loop` | arc_of_time | dash/strike → lane/lane, `follow_up_delay=14`, `follow_up_damage=5`, `width=0.9`, range 6 → 16, radius 0 → 0.9, max_targets 1 → 4 | 6/27t → 7/37t |
 | `pool_b_arc_of_time_stolen_tempo` | arc_of_time | strike/strike → bind/strike, `duration_ticks=45`, `interval_ticks=45`, `pin=False`, `slow_fraction=0.65`, range 5 → 18 | 6/25t → 6/31t |
 | `pool_b_bank_shot` | guns_magic | dash/strike → projectile/bolt, `speed=2.8`, `width=0.22`, `ricochets=1`, `per_tick_fx=True`, range 14 → 26, max_targets 4 → 1 | 8/21t → 8/13t |
-| `pool_b_basalt_enclosure` | earth | burst/burst → wall/wall, `kind=pillar_ring`, `pillar_count=6`, damage 15.0 → 0, radius 3.0 → 0, max_targets 6 → 1 | 10/23t → 10/29t |
+| `pool_b_basalt_enclosure` | earth | burst/burst → wall/wall, `kind=pillar_ring`, `pillar_count=6`, damage 15.0 → 0, radius 3.0 → 1.6, max_targets 6 → 1 | 10/23t → 10/36t |
 | `pool_b_black_crucible` | demon | burst/burst → delayed_burst/burst, `delay_ticks=14`, `area_radius=3.5`, `stun_ticks=8`, range 16 → 14, radius 3.0 → 3.5 | 11/33t → 11/33t |
 | `pool_b_brackish_coil` | water | dash/strike → bind/strike, `duration_ticks=30`, `interval_ticks=30`, `width=0.65`, range 14 → 16, max_targets 4 → 1 | 8/21t → 8/17t |
 | `pool_b_counterburst_shot` | guns_magic | burst/burst → projectile/bolt, `speed=2.2`, `width=0.45`, `knockback=0.6`, `projectile_blast_radius=1.7`, range 18 → 16, radius 2.2 → 1.7, max_targets 6 → 4 | 10/22t → 10/22t |
@@ -115,7 +115,7 @@ Projectiles used for explosive shots now burst through the spell hit system. Ban
 | `pool_b_lacrima_crescent` | edolas_staves | element earth → arcane | 9/21t → 9/21t |
 | `pool_b_lightning_dragons_chain_fang` | lightning_dragon_slayer | strike/strike → bind/strike, `duration_ticks=22`, `interval_ticks=22`, `width=0.6`, `pin=True`, range 5 → 12 | 5/26t → 6/29t |
 | `pool_b_mirage_needle` | edolas_staves | element earth → arcane | 9/19t → 9/19t |
-| `pool_b_pincer_shot` | guns_magic | bind/strike → projectile/bolt, `speed=2.5`, `width=0.28`, `count=3`, `spread_rad=0.16`, `stun_ticks=9`, range 18 → 22 | 8/21t → 6/11t |
+| `pool_b_pincer_shot` | guns_magic | bind/strike → projectile/bolt, `speed=2.5`, `width=0.28`, `count=3`, `spread_rad=0.16`, `stun_ticks=9`, `max_hits_per_target=3`, range 18 → 22 | 8/21t → 6/25t |
 | `pool_b_requip_shield_march` | sword_magic | burst/burst → aura/armor, `duration_ticks=65`, `projectile_cut=0.55`, `self_effects=speed:65:0`, radius 3.5 → 0, max_targets 6 → 1 | 10/22t → 10/16t |
 | `pool_b_riptide_spiral` | water | `centered_on_caster=True`, `knockback=0.6`, `effects=slowness:25:0`, range 16 → 0, radius 2.8 → 3.4, max_targets 6 → 5 | 11/21t → 11/21t |
 | `pool_b_six_layered_magic_circle_crown_array` | edolas_staves | element earth → arcane | 12/30t → 12/30t |
@@ -128,7 +128,7 @@ Projectiles used for explosive shots now burst through the spell hit system. Ban
 | `requip_spear_rain` | sword_magic | strike/strike → rain/rain, `waves=4`, `wave_interval_ticks=4`, `reset_immunity=True`, `armor_piercing=True`, range 8 → 16, radius 0 → 3, max_targets 3 → 5 | 9/20t → 9/22t |
 | `seven_layered_seal` | edolas_staves | element earth → arcane | 9/20t → 9/20t |
 | `shadow_dragons_night_rain` | shadow_dragon_slayer | lane/lane → rain/rain, `waves=3`, `wave_interval_ticks=6`, `reset_immunity=True`, `effects=blindness:35:0`, range 24 → 14, radius 0 → 3.5, max_targets 3 → 5 | 8/32t → 8/32t |
-| `shadow_dragons_shade_wall` | shadow_dragon_slayer | blink/shield → shield/shield, `hits=2`, `reflect=False`, range 6 → 0, max_targets 0 → 1 | 6/26t → 6/33t |
+| `shadow_dragons_shade_wall` | shadow_dragon_slayer | blink/shield → shield/shield, `hits=2`, `reflect=False`, range 6 → 0, radius 0 → 1.6, max_targets 0 → 1 | 6/26t → 7/34t |
 | `sky_gods_healing_wind` | sky_god_slayer | dash/strike → aura/armor, `duration_ticks=45`, `heal_hp=6`, `heal_ally=True`, damage 13 → 0 | 6/26t → 6/26t |
 | `sky_pillar` | edolas_staves | element earth → arcane | 12/30t → 12/30t |
 | `sleep_magic` | edolas_staves | element earth → arcane | 10/20t → 10/20t |
@@ -139,7 +139,7 @@ Projectiles used for explosive shots now burst through the spell hit system. Ban
 | `three_layered_magic_circle_mist_lance` | edolas_staves | element earth → arcane | 9/20t → 9/20t |
 | `thunderclap_chain_bolt_round` | guns_magic | `chain_lightning=True` | 9/20t → 9/20t |
 | `white_dragons_light_rain` | white_dragon_slayer | lane/lane → rain/rain, `waves=3`, `wave_interval_ticks=5`, `reset_immunity=True`, `stigma_ticks=50`, range 24 → 16, radius 0 → 3, max_targets 4 → 5 | 9/34t → 9/34t |
-| `wool_shield` | celestial_spirit | burst/burst → shield/shield, `hits=2`, `reflect=False`, `drawn_key=arcaneguilds:key_aries`, radius 3.5 → 0, max_targets 6 → 1, exact drawn Arsenal key replaces inherited item focus | 10/20t → 10/20t |
+| `wool_shield` | celestial_spirit | burst/burst → shield/shield, `hits=2`, `reflect=False`, `drawn_key=arcaneguilds:key_aries`, radius 3.5 → 1.6, max_targets 6 → 1, exact drawn Arsenal key replaces inherited item focus | 10/20t → 10/24t |
 
 ## Canon and title readings
 

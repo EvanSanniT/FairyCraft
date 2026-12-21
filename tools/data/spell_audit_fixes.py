@@ -117,6 +117,12 @@ def replace(move, behavior, shape, role, reach, radius, targets, params):
     retained = {key: old[key] for key in TUNING_KEYS if key in old}
     move.update(shape=shape, role=role, range=reach, radius=radius, max_targets=targets,
                 behavior={"type": NS + behavior, **params, **retained})
+    if behavior in {"wall", "shield"}:
+        # New barriers use the same tap, medium and full-hold sizes as Ice-Make: Shield.
+        move["cast"] = {"type": "charge", "windup_ticks": 20}
+        move["radius"] = 1.6
+    if behavior == "projectile" and role == "single_target" and params.get("count", 1) > 1:
+        move["behavior"].update(reset_immunity=True, max_hits_per_target=params["count"])
     if role == "defensive":
         move["damage"] = 0
     elif move["damage"] <= 0:
