@@ -172,7 +172,9 @@ public final class MagicKits {
             var res = manager.getResource(com.arcaneguilds.core.ArcaneGuilds.id("magic/balance.json"));
             if (res.isPresent()) {
                 try (var reader = res.get().openAsReader()) {
-                    return BalanceBands.parse(JsonParser.parseReader(reader).getAsJsonObject());
+                    var json = JsonParser.parseReader(reader).getAsJsonObject();
+                    com.arcaneguilds.magic.balance.FairFights.reload(json);
+                    return BalanceBands.parse(json);
                 }
             }
         } catch (Exception ex) {

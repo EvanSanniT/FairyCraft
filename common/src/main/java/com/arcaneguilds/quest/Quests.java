@@ -633,7 +633,12 @@ public final class Quests {
         if (Math.abs(ground.getY() - at.getY()) > 6) ground = at;
         mob.moveTo(ground.getX() + .5, ground.getY(), ground.getZ() + .5, level.getRandom().nextFloat() * 360, 0);
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(ground), MobSpawnType.EVENT, null);
-        scale(mob, q.rating(), t.role());
+        int partySize = 1;
+        if (t.role() == QuestCatalog.Role.BOSS) {
+            var sp = level.getServer().getPlayerList().getPlayer(owner);
+            if (sp != null) partySize = Math.max(1, Party.nearby(sp).size());
+        }
+        scale(mob, q.rating(), t.role(), partySize);
         if (t.scale() > 0 && t.scale() != 1.0) {
             var size = mob.getAttribute(Attributes.SCALE);
             if (size != null) size.setBaseValue(Math.clamp(t.scale(), 0.25, 4.0));
@@ -780,8 +785,15 @@ public final class Quests {
 
     /** Scales a foe's health and melee damage to a mage of {@code rating} (plus 5% for mini-bosses, 10% for bosses). */
     public static void scale(Mob mob, int rating, QuestCatalog.Role role) {
+        scale(mob, rating, role, 1);
+    }
+
+    /** Scales a quest foe; bosses also scale health with party size (1x, 1.7x, 2.3x, 2.8x for 1 to 4 players). */
+    public static void scale(Mob mob, int rating, QuestCatalog.Role role, int partySize) {
         var hp = mob.getAttribute(Attributes.MAX_HEALTH);
-        if (hp != null) hp.setBaseValue(hp.getBaseValue() * QuestRating.health(rating, role));
+        double partyMult = role == QuestCatalog.Role.BOSS
+                ? com.arcaneguilds.magic.balance.FairFights.partyHealthMult(partySize) : 1.0;
+        if (hp != null) hp.setBaseValue(hp.getBaseValue() * QuestRating.health(rating, role) * partyMult);
         var dmg = mob.getAttribute(Attributes.ATTACK_DAMAGE);
         if (dmg != null) dmg.setBaseValue(dmg.getBaseValue() * QuestRating.damage(rating, role));
         mob.setHealth(mob.getMaxHealth());

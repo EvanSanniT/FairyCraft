@@ -97,6 +97,7 @@ public class Step311Tests {
             h.assertTrue(p.getHealth() >= casterHp, "Caster unhurt on baseline cast");
             baselineMob.discard();
             Casting.clear(p);
+            PlayerStore.INSTANCE.magic(p).clearCooldownsForTest();
             ChainTracker.clear(p.getUUID());
             refill(p);
 
@@ -167,6 +168,7 @@ public class Step311Tests {
             float baseDamage = hpBase - baseMob.getHealth();
             baseMob.discard();
             Casting.clear(p);
+            PlayerStore.INSTANCE.magic(p).clearCooldownsForTest();
             ChainTracker.clear(p.getUUID());
             refill(p);
 
