@@ -429,6 +429,9 @@ final class LookScenes {
         formCrowd = false;
         forms312b = false;
         armourPage = -1;
+        wardrobeBench = "";
+        WardrobeClient.clearBenchLooks();
+        GearLook.clear();
         spiritPage = -1;
         soulPage = -1;
         formPeakLive = 0;
@@ -449,6 +452,8 @@ final class LookScenes {
     static boolean powerErupt;
     /** Bench: the page of armour sets worn by the power-up line (-1 = off). */
     static int armourPage = -1;
+    /** Step 4.13 bench: showcase guild marks, capes, outfits, or aura colours along the power-up line. */
+    static String wardrobeBench = "";
     /** Evan (Dec 20): the page of Celestial spirit bodies shown beside the power-up line (-1 = off). */
     static int spiritPage = -1;
     /** Every Celestial spirit, in key order (Zodiac, silver, bronze). */
@@ -480,13 +485,15 @@ final class LookScenes {
         if (level == null) return;
         int age = LookBench.age(), beat = LookBench.beat();
         int first = dualModesClose ? 5 : 0;
-        int last = dragonForceElements ? DF_SCHOOLS.length : POWER_IDS.length;
+        int last = !wardrobeBench.isEmpty() ? wardrobeCount()
+                : dragonForceElements ? DF_SCHOOLS.length : POWER_IDS.length;
         for (int i = first; i < last; i++) {
-            String id = dragonForceElements ? "dragon_force" : POWER_IDS[i];
-            String sch = dragonForceElements ? DF_SCHOOLS[i] : POWER_SCHOOLS[i];
+            String id = i < POWER_IDS.length ? POWER_IDS[i] : POWER_IDS[0];
+            String sch = dragonForceElements ? DF_SCHOOLS[i]
+                    : i < POWER_SCHOOLS.length ? POWER_SCHOOLS[i] : POWER_SCHOOLS[0];
             if (FORMERS[i] == null || FORMERS[i].isRemoved() || FORMERS[i].level() != level) {
                 var profile = new com.mojang.authlib.GameProfile(
-                        java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-powerup-" + (dragonForceElements ? "df-" + sch : id))
+                        java.util.UUID.nameUUIDFromBytes(("fairycraft-bench-powerup-" + (dragonForceElements ? "df-" + sch : id + "-" + i))
                                 .getBytes(java.nio.charset.StandardCharsets.UTF_8)),
                         dragonForceElements ? DF_NAMES[i] : switch (i) {
                             case 0 -> "DragonForce";
@@ -499,7 +506,8 @@ final class LookScenes {
                             default -> "WhiteShadow";
                         });
                 var player = new net.minecraft.client.player.RemotePlayer(level, profile);
-                double x = dualModesClose ? (6 - i) * 2.05
+                double x = !wardrobeBench.isEmpty() ? wardrobeSlotX(i, last)
+                        : dualModesClose ? (6 - i) * 2.05
                         : dragonForceElements ? POWER_SPACING * (3.0 - i)
                         : POWER_SPACING * (3.5 - i);
                 Vec3 pos = origin.add(x, 0, 1.5);
@@ -538,6 +546,10 @@ final class LookScenes {
                 GearLook.benchLook(FORMERS[i].getId(), armourPage * 8 + i);
                 continue;
             }
+            if (!wardrobeBench.isEmpty()) {
+                configureWardrobeBench(i, FORMERS[i].getId(), age, beat, level.getGameTime());
+                continue;
+            }
             var tag = new net.minecraft.nbt.CompoundTag();
             tag.putInt("owner", FORMERS[i].getId());
             // Round 2 (Dec 13): the eruption bench restarts each power-up on every beat, a few ticks further in.
@@ -564,6 +576,99 @@ final class LookScenes {
             formAge = age;
             formBeat = beat;
             LookBench.redraw();
+        }
+    }
+
+    private static int wardrobeCount() {
+        if (wardrobeBench.startsWith("requip-swap")) return 3;
+        if (wardrobeBench.startsWith("requip-")) {
+            int page = Integer.parseInt(wardrobeBench.substring("requip-".length()));
+            return Math.min(3, REQUIPS_BENCH.size() - page * 3);
+        }
+        return wardrobeBench.startsWith("auras") ? 4 : 3;
+    }
+
+    private static final java.util.List<String> REQUIPS_BENCH = com.arcaneguilds.magic.MagicKits.active()
+            .schools().get(com.arcaneguilds.magic.School.SWORD_MAGIC.id).arsenal().stream()
+            .map(com.arcaneguilds.magic.kit.ArsenalEntry::id)
+            .filter(id -> id.startsWith("arcaneguilds:armor_"))
+            .toList();
+
+    private static double wardrobeSlotX(int idx, int count) {
+        double spacing = count == 4 ? 1.55 : 1.75;
+        return spacing * ((count - 1) * 0.5 - idx);
+    }
+
+    private static void configureWardrobeBench(int idx, int entityId, int age, int beat, long gameTime) {
+        var def = com.arcaneguilds.magic.cosmetic.Wardrobe.Look.DEFAULT;
+        if (wardrobeBench.equals("requip-swap")) {
+            String[] sample = {"arcaneguilds:armor_heavens_wheel", "arcaneguilds:armor_black_wing", "arcaneguilds:armor_nakagami"};
+            String armId = sample[idx % sample.length];
+            GearLook.benchRequip(entityId, armId);
+            // Trigger mid-way swap effect (3 ticks into 7-tick animation) on capture beats
+            if (age == 0 || formBeat != beat) {
+                RequipFx.benchStart(entityId, armId, gameTime - 3);
+            }
+            return;
+        }
+        if (wardrobeBench.startsWith("requip-")) {
+            int page = Integer.parseInt(wardrobeBench.substring("requip-".length()));
+            int j = page * 3 + idx;
+            String armId = j < REQUIPS_BENCH.size() ? REQUIPS_BENCH.get(j) : "";
+            GearLook.benchRequip(entityId, armId);
+            return;
+        }
+        if (wardrobeBench.startsWith("marks-")) {
+            int page = wardrobeBench.endsWith("1") ? 1 : 0;
+            String[] spots = {"right_shoulder", "left_hand", "back", "chest", "neck", "thigh"};
+            String[] motifs = {"crest_winged", "crest_guild", "crest_scales", "crest_spark", "crest_winged", "crest_scales"};
+            String[] inks = {"mark_crimson", "mark_cobalt", "mark_gold", "mark_emerald", "mark_violet", "mark_rose"};
+            int j = page * 3 + idx;
+            if (j < spots.length) {
+                WardrobeClient.setBenchLook(entityId, new com.arcaneguilds.magic.cosmetic.Wardrobe.Look(
+                        spots[j], motifs[j], inks[j], "", "", "aura_default", "tint_natural", 0));
+            }
+            return;
+        }
+        if (wardrobeBench.startsWith("capes-")) {
+            var capes = com.arcaneguilds.magic.cosmetic.Wardrobe.byCategory(
+                    com.arcaneguilds.magic.cosmetic.Wardrobe.Category.CAPE);
+            int page = Integer.parseInt(wardrobeBench.substring("capes-".length()));
+            int j = page * 3 + idx;
+            String cape = j < capes.size() ? capes.get(j).id() : "";
+            WardrobeClient.setBenchLook(entityId, new com.arcaneguilds.magic.cosmetic.Wardrobe.Look(
+                    "hidden", def.markMotif(), def.markColour(), cape, "", "aura_default", "tint_natural", 0));
+            return;
+        }
+        if (wardrobeBench.startsWith("outfits-")) {
+            var outfits = com.arcaneguilds.magic.cosmetic.Wardrobe.byCategory(
+                    com.arcaneguilds.magic.cosmetic.Wardrobe.Category.OUTFIT);
+            int page = Integer.parseInt(wardrobeBench.substring("outfits-".length()));
+            int j = page * 3 + idx;
+            String outfit = j < outfits.size() ? outfits.get(j).id() : "";
+            WardrobeClient.setBenchLook(entityId, new com.arcaneguilds.magic.cosmetic.Wardrobe.Look(
+                    "hidden", def.markMotif(), def.markColour(), "", outfit, "aura_default", "tint_natural", 0));
+            return;
+        }
+        if (wardrobeBench.startsWith("auras-")) {
+            var auras = com.arcaneguilds.magic.cosmetic.Wardrobe.byCategory(
+                    com.arcaneguilds.magic.cosmetic.Wardrobe.Category.AURA_COLOUR);
+            int page = Integer.parseInt(wardrobeBench.substring("auras-".length()));
+            int j = page * 4 + idx;
+            String auraId = j < auras.size() ? auras.get(j).id() : "aura_default";
+            WardrobeClient.setBenchLook(entityId, new com.arcaneguilds.magic.cosmetic.Wardrobe.Look(
+                    "hidden", def.markMotif(), def.markColour(), "", "", auraId, "tint_natural", 0));
+            if (age == 0 || formBeat != beat) {
+                var t = new net.minecraft.nbt.CompoundTag();
+                t.putInt("owner", entityId);
+                t.putInt("ticks", 400);
+                // Show full release seals + bright rising motes on ALL 8 aura swatches
+                t.putString("kind", "release");
+                t.putInt("prestige", 4);
+                t.putString("school", "arcaneguilds:fire");
+                t.putBoolean("lost", false);
+                SecondOriginFx.receive(t, gameTime);
+            }
         }
     }
 

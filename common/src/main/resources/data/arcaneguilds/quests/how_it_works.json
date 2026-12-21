@@ -33,7 +33,7 @@
       "done": "So you're the new one. Good timing: there's someone here who needs help.",
       "x": 2, "y": 0,
       "tasks": [{"type": "talk", "target": "guild_master", "text": "Report to the Guild Master"}],
-      "rewards": {"xp": 150, "jewel": 50, "items": [{"id": "minecraft:bread", "count": 4}]}
+      "rewards": {"xp": 150, "jewel": 50, "items": [{"id": "minecraft:bread", "count": 4}], "cosmetics": ["cape_travellers_drape"]}
     }
   ]
 }

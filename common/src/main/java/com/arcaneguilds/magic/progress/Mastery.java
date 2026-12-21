@@ -201,6 +201,7 @@ public final class Mastery {
         String name = Component.translatableWithFallback(m.translationKey(), m.title()).getString();
         banner(p, name + " reached " + label(now) + (now >= MAX_LEVEL ? " (mastered)" : ""));
         for (var l : LISTENERS) l.onLevel(p, d, m, now);
+        com.arcaneguilds.magic.cosmetic.Wardrobe.onMoveMastery(p, now);
         ModNetwork.sync(p);
     }
 

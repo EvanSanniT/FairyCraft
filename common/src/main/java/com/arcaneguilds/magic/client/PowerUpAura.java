@@ -39,7 +39,7 @@ final class PowerUpAura {
             if (entity == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson()) return;
             double erupt = now + partial - attachment.eruptAt;
             float time = now + partial;
-            int tint = attachment.move.fx().resolvedTint(now, MagicFx.school(attachment.move).primary);
+            int tint = WardrobeClient.auraTint(owner, attachment.move.fx().resolvedTint(now, MagicFx.school(attachment.move).primary));
             // Evan's pick 2 (Dec 13): the flames stream back against the way the mage moves; the aura's top
             // trails behind them (position change: other players' velocity isn't synced to this client).
             double lean = 7;

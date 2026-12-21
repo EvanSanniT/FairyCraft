@@ -142,6 +142,8 @@ public final class Progression {
         ProgressionConfig cfg = config();
         if (victim.getType().is(Power.BOSSES)) {
             PersonalBests.onBossKill(killer);
+            com.arcaneguilds.magic.cosmetic.Wardrobe.onBossKill(killer,
+                    PlayerStore.INSTANCE.magic(killer).records().bossesDefeated());
             long day = killer.server.overworld().getGameTime() / 24000L;
             String typeId = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString();
             if (TRACKER.recordBossKill(killer.getUUID(), day, typeId)) addXp(killer, cfg.bossKillXp());
@@ -231,6 +233,7 @@ public final class Progression {
         ModNetwork.sync(player);
         ModNetwork.broadcastRank(player, true);
         com.arcaneguilds.magic.SecondOrigin.prestiged(player, next);  // step 4.8: release / title card
+        com.arcaneguilds.magic.cosmetic.Wardrobe.onPrestige(player, next);
         return true;
     }
 
@@ -248,6 +251,7 @@ public final class Progression {
         Power.syncAttributes(player);
         ModNetwork.sync(player);
         ModNetwork.broadcastRank(player, false);
+        com.arcaneguilds.magic.cosmetic.Wardrobe.onPrestige(player, clampedPrestige);
     }
 
     /**
@@ -296,6 +300,7 @@ public final class Progression {
         ModNetwork.sync(player);
         ModNetwork.broadcastRank(player, rankedUp);
         if (rankedUp) {
+            com.arcaneguilds.magic.cosmetic.Wardrobe.onRank(player, newRank);
             Casting.rankUpFx(player, newRank);
             var msg = Component.translatable(
                     "message.arcaneguilds.rank_up", player.getGameProfile().getName(), newRank.title);

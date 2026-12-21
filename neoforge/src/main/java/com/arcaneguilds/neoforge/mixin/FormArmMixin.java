@@ -17,6 +17,6 @@ abstract class FormArmMixin {
     @Inject(method = "renderHand", at = @At("TAIL"))
     private void drawFormArm(PoseStack stack, MultiBufferSource buffers, int light, AbstractClientPlayer player,
                              ModelPart arm, ModelPart sleeve, CallbackInfo ci) {
-        PlayerFormLayer.firstPerson((PlayerRenderer) (Object) this, stack, player, arm, light);
+        PlayerFormLayer.firstPerson((PlayerRenderer) (Object) this, stack, buffers, player, arm, light);
     }
 }
