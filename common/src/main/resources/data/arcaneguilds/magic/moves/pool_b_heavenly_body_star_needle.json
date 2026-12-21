@@ -31,7 +31,7 @@
     "tint": "#FFD975",
     "preset": "arcaneguilds:pool_b_heavenly_body_star_needle"
   },
-  "element": "dark",
+  "element": "celestial",
   "damage_type": "magic",
   "source": {
     "canon": false

@@ -35,6 +35,7 @@ public final class ProjectileBehavior implements SpellBehavior {
         int count = Math.max(1, b.integer("count", 1));
         double spread = b.num("spread_rad", 0.0);
         double width = b.num("width", 0.45);
+        double blastRadius = b.num("projectile_blast_radius", 0);
         boolean pierce = b.flag("pierce", false);
         boolean homing = b.flag("homing", false);
         boolean requireTarget = b.flag("require_target", false);
@@ -61,7 +62,7 @@ public final class ProjectileBehavior implements SpellBehavior {
                 ctx.fx("strike", a, end, duration, 1);
             }
             ctx.spawnShot(a, dir, speed, width, m.range(), target, target != null ? duration : 0,
-                    pierce, false, 0, dmg, shared);
+                    pierce, blastRadius > 0, blastRadius, dmg, shared);
             return true;
         }
 
@@ -73,7 +74,7 @@ public final class ProjectileBehavior implements SpellBehavior {
             int fxTicks = durationTicks > 0 ? durationTicks
                     : Math.max(2, (int) Math.round(a.distanceTo(end) / speed));
             if (!perTickFx) ctx.fx("strike", a, end, fxTicks, 1);
-            ctx.spawnShot(a, ray, speed, width, m.range(), null, 0, pierce, false, 0, dmg, shared);
+            ctx.spawnShot(a, ray, speed, width, m.range(), null, 0, pierce, blastRadius > 0, blastRadius, dmg, shared);
         }
         return true;
     }

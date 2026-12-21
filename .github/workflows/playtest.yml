@@ -1,0 +1,109 @@
+name: Release playtest
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['magic/p4-spell-audit']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spell-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sweep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Cast every bundled spell on the dedicated server
+        run: ./gradlew :neoforge:runPlaytestServer --no-daemon
+      - name: Join static checks and live results
+        run: |
+          python3 tools/audit/spell_audit.py --live neoforge/build/playtest/playtest/spells.tsv 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spells
+          path: |
+            docs/magic/audit/spells.csv
+            neoforge/build/playtest/playtest/*.tsv
+            neoforge/build/playtest/logs/latest.log
+      - name: Require zero terrain changes
+        run: |
+          python3 - <<'PY'
+          import csv
+          with open("docs/magic/audit/spells.csv", newline="", encoding="utf-8") as stream:
+              changed = [row["id"] for row in csv.DictReader(stream) if int(row["blocks_changed"])]
+          if changed:
+              raise SystemExit("Terrain changed during casts: " + ", ".join(changed))
+          PY
+
+  schools:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare the headless client
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 python3-pil fonts-dejavu-core
+          mkdir -p neoforge/run-bench
+          cat > neoforge/run-bench/options.txt <<'OPT'
+          version:3955
+          onboardAccessibility:false
+          pauseOnLostFocus:false
+          tutorialStep:none
+          renderDistance:6
+          simulationDistance:5
+          maxFps:30
+          guiScale:2
+          narrator:0
+          soundCategory_master:0.0
+          OPT
+          python3 - "${{ matrix.shard }}" <<'PY' >> "$GITHUB_ENV"
+          from pathlib import Path
+          import sys
+          schools = sorted(p.stem for p in Path("common/src/main/resources/data/arcaneguilds/magic/schools").glob("*.json"))
+          print("FC_AUDIT_SCHOOLS=" + ",".join(schools[int(sys.argv[1])::8]))
+          PY
+      - name: Render school contact sheets
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          MESA_GL_VERSION_OVERRIDE: '4.5'
+        run: |
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :neoforge:runBenchClient --no-daemon
+          capture=neoforge/run-bench/screenshots/fairycraft-bench/auto
+          test -f "$capture/DONE"
+          python3 tools/audit/contact_sheets.py "$capture" docs/magic/audit/spells.csv "$RUNNER_TEMP/sheets" "$FC_AUDIT_SCHOOLS"
+          for sheet in "$RUNNER_TEMP"/sheets/*.jpg; do
+            name=$(basename "$sheet" .jpg)
+            echo "=====FCIMG $name====="
+            base64 -w0 "$sheet"
+            echo
+            echo "=====END $name====="
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: school-sheets-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/sheets/*.jpg
+            neoforge/run-bench/logs/latest.log

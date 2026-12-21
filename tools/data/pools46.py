@@ -8,6 +8,7 @@ Iced Shell (Ice-Make) is special: it sits on the Prestige V rung and runs the Ic
 Run from the repo root: python3 tools/data/pools46.py   (run it once; it skips moves that already exist)
 """
 import json, glob, os, re, zlib
+from spell_audit_fixes import apply_spell_fix
 
 ROOT = "common/src/main/resources/data/arcaneguilds/magic"
 LANG = "common/src/main/resources/assets/arcaneguilds/lang/en_us.json"
@@ -173,7 +174,13 @@ for s, line in N.items():
         tag, name = entry.split(" ", 1)
         sid = slug(name)
         ids.append(f"arcaneguilds:{sid}")
-        if sid in moves: continue
+        if sid in moves:
+            old = moves[sid]
+            before = json.dumps(old)
+            apply_spell_fix(sid, old, d)
+            if json.dumps(old) != before:
+                dump(f"{ROOT}/moves/{sid}.json", old)
+            continue
         want = kind_of_name(name)
         if sid == "iced_shell": want = "attack"
         mine = [(m, s, m in d["starter_moves"]) for m in own if kind_of_move(moves[m]) == want and m not in used]
@@ -228,6 +235,7 @@ for s, line in N.items():
             mv["behavior"] = {"type": "arcaneguilds:projectile", "speed": 1.2, "width": 0.6,
                               "iced_shell": True, "ladder_prestige": 5}
             mv["source"]["character"] = "Ur"
+        apply_spell_fix(sid, mv, d)
         dump(f"{ROOT}/moves/{sid}.json", mv)
         moves[sid] = mv
         new_lang[f"move.arcaneguilds.{sid}"] = name

@@ -3,24 +3,21 @@
   "school": "arcaneguilds:lightning",
   "slot": 2,
   "role": "defensive",
-  "shape": "burst",
+  "shape": "shield",
   "cast": {
     "type": "instant",
     "windup_ticks": 5
   },
   "cost": 10,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 26,
   "damage": 0,
   "range": 0,
-  "radius": 3.5,
-  "max_targets": 6,
+  "radius": 0,
+  "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:burst",
-    "centered_on_caster": true,
-    "area_radius": 3.5,
-    "duration_ticks": 20,
-    "effects": "blindness:80:0",
-    "self_effects": "invisibility:80:0"
+    "type": "arcaneguilds:shield",
+    "hits": 2,
+    "reflect": true
   },
   "fx": {
     "preset": "arcaneguilds:mist_veil",

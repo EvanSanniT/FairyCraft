@@ -30,7 +30,7 @@
     "tint": "#CF97FF",
     "preset": "arcaneguilds:pool_b_staffstorm"
   },
-  "element": "earth",
+  "element": "arcane",
   "damage_type": "magic",
   "source": {
     "canon": false

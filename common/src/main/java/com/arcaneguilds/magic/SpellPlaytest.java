@@ -1,0 +1,115 @@
+package com.arcaneguilds.magic;
+
+import com.arcaneguilds.core.registry.ModRegistry;
+import com.arcaneguilds.magic.kit.KnownBehaviors;
+import com.arcaneguilds.magic.kit.MoveDef;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.server.level.ServerPlayer;
+
+/** Fixture setup shared by the dedicated release sweep and the integrated client recording. */
+public final class SpellPlaytest {
+    private SpellPlaytest() {}
+
+    /** Prepare the equipment and prerequisite state, then return ticks before the requested cast. */
+    public static int prepare(ServerPlayer mage, MoveDef move) {
+        var catalog = MagicKits.active();
+        var data = Casting.state(mage);
+        var item = ItemKits.owner(catalog, move);
+        String itemId = item == null ? move.behavior().text("drawn_key", "") : item.id();
+        if (!itemId.isEmpty()) {
+            data.setCollection(new MagicData.Collection(Map.of(), List.of(itemId)));
+            Casting.input(mage, "item");
+        }
+        equipFocus(mage, move);
+        int lead = 5;
+        String formKey = LoadoutRules.isFormOnly(move) && !ItemKits.isItemSpell(move)
+                ? move.form() : move.behavior().text("required_form", "");
+        if (!formKey.isEmpty()) {
+            MoveDef form = catalog.moves().values().stream()
+                    .filter(m -> m.school().equals(move.school()) && FormSlots.isHeldForm(m))
+                    .filter(m -> formKey.equals(m.id()) || formKey.equals(LoadoutRules.formKey(m)))
+                    .sorted(java.util.Comparator.<MoveDef, Boolean>comparing(m -> formKey.equals(m.id())).reversed()
+                            .thenComparing(java.util.Comparator.comparing(FormSlots::isFullForm).reversed())
+                            .thenComparing(MoveDef::id))
+                    .findFirst().orElse(null);
+            if (form != null) {
+                equipFocus(mage, form);
+                // Finishers may require a particular partial form. Prefer an exact id over a shared form key.
+                Casting.castPoolForTest(mage, form);
+                lead = Math.max(lead, form.windupTicks() + MagicData.CAST_GAP + 2);
+            }
+        }
+        for (var power : catalog.powerUps().entrySet()) {
+            if (power.getValue().spells().contains(move.id())) {
+                data.setLost(data.lost().withPowerUp(data.lost().equippedPowerup(), 0));
+                PowerUps.unlock(mage, power.getKey());
+                PowerUps.equip(mage, power.getKey());
+                PowerUps.toggle(mage);
+                lead = Math.max(lead, PowerUps.ERUPT_TICKS + 5);
+                break;
+            }
+        }
+        return lead;
+    }
+
+    /** Exercise the actual input route when the move is on the current bar. */
+    public static void cast(ServerPlayer mage, MoveDef move) {
+        equipFocus(mage, move);
+        var data = Casting.state(mage);
+        for (int slot = 1; slot <= 4; slot++) {
+            if (move.equals(Casting.slotDef(mage, data, slot))) {
+                Casting.input(mage, "start" + slot);
+                return;
+            }
+        }
+        if (move.behavior().flag("dodge", false)) {
+            var school = MagicKits.active().schools().get(move.school());
+            int index = school == null ? -1 : school.movementMoves().indexOf(move.id());
+            if (index >= 0 && index < 2) {
+                Casting.input(mage, "dodge" + (index + 1), "forward");
+                return;
+            }
+        }
+        if (move.behavior().flag("weapon_art", false)) {
+            Casting.input(mage, "weapon_art");
+            return;
+        }
+        if (FormSlots.isFullForm(move) && Casting.drawnSoul(mage, data) != null) {
+            Casting.input(mage, "exit");
+            return;
+        }
+        Casting.castPoolForTest(mage, move);
+    }
+
+    public static void equipFocus(ServerPlayer mage, MoveDef move) {
+        var inventory = mage.getInventory();
+        for (String path : move.focusPaths()) {
+            var item = ModRegistry.FOCI.get(path);
+            if (item == null) continue;
+            for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+                if (!inventory.getItem(slot).is(item.get())) continue;
+                var old = inventory.getItem(inventory.selected);
+                inventory.setItem(inventory.selected, inventory.getItem(slot));
+                inventory.setItem(slot, old);
+                return;
+            }
+        }
+    }
+
+    public static int observeTicks(MoveDef move) {
+        var b = move.behavior();
+        int linger = Math.max(b.integer("duration_ticks", 0), b.integer("delay_ticks", 0)
+                + b.integer("waves", 1) * b.integer("wave_interval_ticks", 4));
+        linger = Math.max(linger, b.integer("follow_up_delay", 0) + b.integer("combo_hits", 1) * b.integer("combo_gap", 2));
+        return Math.max(44, linger + 12) + move.windupTicks() + (move.charge() ? IceGuard.CHARGE_TICKS + 1 : 0);
+    }
+
+    public static double targetDistance(MoveDef move) {
+        var b = move.behavior();
+        if (move.range() <= 0 || b.flag("centered_on_caster", false)
+                || KnownBehaviors.FORM.equals(b.type()) && b.flag("persist", true))
+            return Math.max(1.4, Math.min(2.5, Math.max(move.radius(), b.num("area_radius", 0)) * 0.7));
+        return Math.clamp(move.range() * 0.65, 1.4, 6);
+    }
+}

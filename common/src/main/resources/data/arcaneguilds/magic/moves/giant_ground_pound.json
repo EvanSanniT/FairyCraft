@@ -3,24 +3,22 @@
   "school": "arcaneguilds:titan",
   "slot": 2,
   "role": "aoe",
-  "shape": "bolt",
+  "shape": "burst",
   "cast": {
     "type": "instant",
     "windup_ticks": 7
   },
   "cost": 10,
-  "cooldown_ticks": 24,
+  "cooldown_ticks": 23,
   "damage": 12,
-  "range": 18,
-  "radius": 0,
-  "max_targets": 6,
+  "range": 0,
+  "radius": 3.1,
+  "max_targets": 5,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "count": 5,
-    "spread_rad": 0.22,
-    "speed": 2.0,
-    "width": 0.35,
-    "duration_ticks": 12
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "knockback": 0.7,
+    "slow_ticks": 20
   },
   "fx": {
     "preset": "arcaneguilds:heavens_wheel_circle_sword",

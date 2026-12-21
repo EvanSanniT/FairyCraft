@@ -3,7 +3,7 @@
   "school": "arcaneguilds:teleport",
   "slot": 1,
   "role": "single_target",
-  "shape": "bolt",
+  "shape": "strike",
   "cast": {
     "type": "instant",
     "windup_ticks": 7
@@ -11,14 +11,14 @@
   "cost": 9,
   "cooldown_ticks": 20,
   "damage": 14,
-  "range": 16,
+  "range": 17,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 1.8,
-    "width": 0.5,
-    "knockback": 0.4
+    "type": "arcaneguilds:blink",
+    "kind": "behind",
+    "behind_offset": 1.4,
+    "stun_ticks": 6
   },
   "fx": {
     "preset": "arcaneguilds:solid_script_fire",

@@ -3,24 +3,23 @@
   "school": "arcaneguilds:sword_magic",
   "slot": 2,
   "role": "aoe",
-  "shape": "strike",
+  "shape": "rain",
   "cast": {
     "type": "instant",
     "windup_ticks": 5
   },
   "cost": 9,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 22,
   "damage": 11,
-  "range": 8,
-  "radius": 0,
-  "max_targets": 3,
+  "range": 16,
+  "radius": 3,
+  "max_targets": 5,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "giant_fist",
-    "width": 1.8,
-    "knockback": 1.0,
-    "vertical_push": 0.25,
-    "duration_ticks": 12
+    "type": "arcaneguilds:rain",
+    "waves": 4,
+    "wave_interval_ticks": 4,
+    "reset_immunity": true,
+    "armor_piercing": true
   },
   "fx": {
     "preset": "arcaneguilds:giant_palm",

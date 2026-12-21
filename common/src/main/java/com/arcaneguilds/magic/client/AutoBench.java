@@ -342,6 +342,20 @@ final class AutoBench {
 
     private static void plan() {
         Path root = root();
+        String auditSchools = System.getenv("FC_AUDIT_SCHOOLS");
+        if (auditSchools != null && !auditSchools.isBlank()) {
+            boolean live = "1".equals(System.getenv("FC_LIVE"));
+            for (String school : auditSchools.split(",")) {
+                String schoolId = "arcaneguilds:" + school;
+                String name = "audit-" + school;
+                jobs.add(new Job(name, "side", () -> {
+                    if (live) LivePlaytest.start(schoolId, root.resolve(name));
+                    else LookBench.catalog(root.resolve(name), move -> move.school().equals(schoolId));
+                }));
+            }
+            return;
+        }
+
         // Step 4.1 items 2-5 review mode (before / after captures).
         String review41 = System.getenv("FC_BENCH_41_REVIEW");
         if (review41 != null && !review41.isEmpty()) {
@@ -820,6 +834,7 @@ final class AutoBench {
     }
 
     private static void run(Minecraft mc) {
+        if (LivePlaytest.running()) LivePlaytest.tick(mc);
         if (job != null && started && LookScenes.crowd20 != null) {
             var crowd = LookScenes.crowd20;
             if (!crowd.tick(mc)) return;
@@ -834,9 +849,12 @@ final class AutoBench {
             job = null;
         }
         if (job != null && started) {
-            if (LookBench.capturing() && --wait > 0) return;
-            if (LookBench.capturing()) {
+            boolean busy = LookBench.capturing() || LivePlaytest.running();
+            if (busy && --wait > 0) return;
+            if (busy) {
                 log("gave up on " + job.name + " (no progress)");
+                if (job.name.startsWith("audit-"))
+                    throw new IllegalStateException("Spell audit bench timed out: " + job.name);
                 LookBench.reset();
             } else log("finished " + job.name);
             if (job.name.equals("moves-wave2-low") || job.name.equals("moves-devil-god-low")
@@ -896,7 +914,8 @@ final class AutoBench {
             started = false;
             locked = false;
             if (job == null) {
-                if (!Boolean.getBoolean("fairycraft.benchFormsOnly")
+                if (System.getenv("FC_AUDIT_SCHOOLS") == null
+                        && !Boolean.getBoolean("fairycraft.benchFormsOnly")
                         && !"1".equals(System.getenv("FC_BENCH_41_PILOT"))
                         && (System.getenv("FC_BENCH_41_REVIEW") == null || System.getenv("FC_BENCH_41_REVIEW").isEmpty())) {
                     LookBench.keepHud = false;
@@ -923,7 +942,7 @@ final class AutoBench {
         log("capturing " + job.name);
         job.start.run();
         started = true;
-        wait = 20 * 60 * 8; // watchdog: eight minutes per job
+        wait = 20 * 60 * (job.name.startsWith("audit-") ? 25 : 8);
     }
 
     private static void runSky(Minecraft mc) {

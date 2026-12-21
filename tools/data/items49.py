@@ -5,6 +5,7 @@ The names are kept here so the generated content stays reproducible after the
 review file is removed. Existing items, moves, balance bands and VFX are inputs.
 """
 from __future__ import annotations
+from spell_audit_fixes import apply_spell_fix
 
 import copy
 import json
@@ -425,6 +426,7 @@ def main():
     if len(school_edits) != 30 or len(made) != 360:
         raise ValueError("Step 4.9 must add exactly 30 schools of 12 item spells")
     for mid, move in made.items():
+        apply_spell_fix(mid.removeprefix(MOD), move, schools[move["school"].removeprefix(MOD)], bands)
         write(MAGIC / "moves" / (mid.removeprefix(MOD) + ".json"), move)
     for school_id, school in school_edits.items():
         write(MAGIC / "schools" / (school_id + ".json"), school)

@@ -26,7 +26,7 @@
     "preset": "arcaneguilds:giant_palm",
     "seal": "edolas_staves"
   },
-  "element": "earth",
+  "element": "arcane",
   "damage_type": "magic",
   "source": {
     "character": "Mystogan",

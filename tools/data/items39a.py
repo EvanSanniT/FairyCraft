@@ -1,5 +1,6 @@
 # Step 3.9a item data. Run on clean resources, then run items39b.py (it appends the key spells to kit/ItemLooks).
 import json, os, sys, collections
+from spell_audit_fixes import apply_spell_fix
 ROOT = sys.argv[1]
 MOVES = os.path.join(ROOT, 'common/src/main/resources/data/arcaneguilds/magic/moves')
 SCHOOLS = os.path.join(ROOT, 'common/src/main/resources/data/arcaneguilds/magic/schools')
@@ -45,6 +46,7 @@ def spell(key, title, school, item, rarity, kind, tint, element, dtype='magic', 
     d['element'] = element; d['damage_type'] = dtype
     d['source'] = {'character': character, 'canon': canon}
     path = os.path.join(MOVES, key + '.json')
+    apply_spell_fix(key, d)
     with open(path, 'w') as f: f.write(json.dumps(d, indent=2, ensure_ascii=False) + '\n')
     return 'arcaneguilds:' + key
 
