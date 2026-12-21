@@ -183,4 +183,18 @@ class RoyalCityRulesTest {
         assertTrue(!walls.sets(2, 4, 2));
         assertEquals(125, walls.volume());
     }
+
+    @Test
+    void spireClimbClimbsAboveTheWholeCity() throws Exception {
+        var l = layout();
+        int last = -1;
+        for (String name : new String[]{"spire_start", "spire_cp1", "spire_cp2", "spire_cp3", "spire_finish"}) {
+            int[] p = l.spot(name);
+            assertNotNull(p, name);
+            assertTrue(p[1] > last, name + " should be higher than the checkpoint before it");
+            last = p[1];
+        }
+        int top = l.boxes().stream().filter(b -> b.mode() != RoyalCityRules.Mode.AIR).mapToInt(RoyalCityRules.Box::y1).max().orElse(0);
+        assertTrue(last >= top - 2, "the finish (y " + last + ") should stand at the top of the city (y " + top + ")");
+    }
 }

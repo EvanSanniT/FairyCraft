@@ -138,6 +138,35 @@ already set a box, screenshots for Evan (gate, plaza, palace, Works, undercity, 
   clear south of the palace, and the steps cover every box within the budget.
 - Preview renders (three.js, not in game): `media/e2.1-royal-city-blockout.png`, `media/e2.1-royal-city-palace.png`.
 
+### Layout pass (Dec 21, Brad: "Denser city", then "make the buildings very indepth ... parkour going above everything")
+
+- **Denser:** after the districts are placed, the generator packs the free ground with rows of smaller buildings, each
+  row with a 3-block andesite lane on its door side. It keeps the avenues, plaza (25-block ring), forecourt, hangar
+  mouth, drill yard, market ring, park, gate square and the parkour's first stage open. About 89% of the ground inside
+  the walls is now built or paved; what's left is streets, lanes and squares.
+- **Layered buildings:** every building now has an andesite base course, a ground storey, a brass band, an upper
+  storey in calcite that juts out one block over the door, two-high windows with spruce sills on both storeys, a
+  cornice, and a pitched stair roof with eaves (Royal blue prismarine, lacrima-teal or weathered copper). Some have
+  chimneys with smoke and balconies over the door. Big halls keep flat brass roofs with a parapet. The keep has a
+  stone plinth, quartz pilasters with gold caps, a gold lintel over the great door, and three copper-capped turrets
+  on tier two. The layout file now takes block states (`minecraft:ladder[facing=west]`).
+- **The Spire Climb:** an original hard parkour course from the forecourt to a gold finish 48 blocks up, beside the
+  spire. Four stages with checkpoint pads (spots `spire_start`, `spire_cp1`..`3`, `spire_finish`, for the Phase C
+  timer and checkpoints):
+  1. the forecourt to the first roof: fence post, trapdoor, a ladder jump onto a free-standing pillar, a head-hitter
+     3 gap;
+  2. a lone iron-bar post, then a ladder jump onto the second tier's wall;
+  3. out over the west wing, 4 to 19 blocks above its roof: a trapdoor and fence post, a 3-block neo round a wall, a
+     ladder jump onto a floating pillar, a ladder-to-ladder jump, then sprint gaps of 3 and 4 down onto a trapdoor,
+     a fence post and an iron bar, and back to the third tier;
+  4. a ladder jump onto the spire's glass, a jump back off under a head hitter, a ladder jump onto the north face,
+     the glass rim, the lacrima core, and a 3 gap up to the finish.
+  The generator checks every jump (at most a 4 gap, at most 1 up off a block) and two blocks of headroom at every
+  landing, and stops if one fails. It hasn't been played yet: the jumps need a real run in game.
+- Layout version 3; 4,132 boxes, about 194,000 blocks of volume. 14 tests now (the new one checks that the checkpoints
+  climb and the finish stands at the top of the city). Renders: `media/e2.1-royal-city-blockout.png`,
+  `media/e2.1-spire-climb.png`.
+
 ## 4. Decisions for Brad and Evan
 
 Brad, Dec 21: "Start Phase A" with the proposals: 192 x 192, automatic site near the arrival (with `build here` as

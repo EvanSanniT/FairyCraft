@@ -205,18 +205,21 @@ public final class RoyalCity {
 
     private static final java.util.Map<String, BlockState> BLOCKS = new java.util.HashMap<>();
 
-    /** A block id's default state, or null (logged once) if no such block exists. */
+    /**
+     * A block from the layout, with optional block-state properties ({@code minecraft:spruce_stairs[facing=east]},
+     * {@code minecraft:ladder[facing=west]}), or null (logged once) if it doesn't parse.
+     */
     private static @Nullable BlockState block(String id) {
-        return BLOCKS.computeIfAbsent(id, k -> {
-            var key = net.minecraft.resources.ResourceLocation.tryParse(k);
-            var found = key == null ? java.util.Optional.<Block>empty()
-                    : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(key);
-            if (found.isEmpty()) {
-                LOGGER.error("Royal City: no block {}", k);
-                return null;
-            }
-            return found.get().defaultBlockState();
-        });
+        if (BLOCKS.containsKey(id)) return BLOCKS.get(id);
+        BlockState state = null;
+        try {
+            state = net.minecraft.commands.arguments.blocks.BlockStateParser.parseForBlock(
+                    net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), id, false).blockState();
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            LOGGER.error("Royal City: no block {} ({})", id, e.getMessage());
+        }
+        BLOCKS.put(id, state);
+        return state;
     }
 
     /** A ring of lacrima lights in the street round every street-level spot, so staff can find them before Phase B. */
