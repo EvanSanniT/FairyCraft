@@ -132,6 +132,7 @@ jobs:
           FC_BENCH_ITEMS_REVIEW: ${{ (github.ref_name == 'magic/step-3.9a-items-rare' || github.head_ref == 'magic/step-3.9a-items-rare') && '1' || '0' }}
           FC_BENCH_POOLS412_REVIEW: ${{ (github.ref_name == 'magic/step-4.12-pools-b' || github.head_ref == 'magic/step-4.12-pools-b') && '1' || '0' }}
           FC_BENCH_ITEMS49_REVIEW: ${{ (github.ref_name == 'magic/step-4.9-items' || github.head_ref == 'magic/step-4.9-items') && '1' || '0' }}
+          FC_BENCH_P6_SLAYERS: ${{ (github.ref_name == 'magic/p4-slayers' || github.head_ref == 'magic/p4-slayers') && '1' || '0' }}
         run: |
           loader=${{ matrix.loader }}
           timeout 75m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew ":$loader:runBenchClient" --no-daemon || {
@@ -422,6 +423,21 @@ jobs:
           school_sheet step41-fire purple_rain fire_blast blue_fire rainbow_fire_stink_flame lightning_flame_dragons_brilliant_flame
           school_sheet step41-gravity gravity_change undrawn_slice_kata flight_kata
           school_sheet step41-titan-takeover giant_stomp beast_arm_iron_bull bat_full_swarm alegria_full_carnival
+      - name: Phase 4 Part 6 Slayer screenshots
+        if: ${{ always() && matrix.loader == 'neoforge' && (github.ref_name == 'magic/p4-slayers' || github.head_ref == 'magic/p4-slayers') }}
+        run: |
+          cd ${{ matrix.loader }}/run-bench/screenshots/fairycraft-bench/auto 2>/dev/null || exit 0
+          # Phase 4 Part 6: Slayer moves, one sheet per move (close wind-up / release / impact + side impact).
+          for f in p6-close/*-day-release.png; do
+            [ -f "$f" ] || continue
+            m=$(basename $f -day-release.png)
+            files=()
+            for g in p6-close/$m-day-wind-up.png p6-close/$m-day-release.png p6-close/$m-day-impact.png p6-side/$m-day-impact.png; do
+              [ -f "$g" ] && files+=("$g")
+            done
+            montage "${files[@]}" -tile 2x -geometry 640x360+2+2 -quality 82 "$RUNNER_TEMP/p6-$m.jpg"
+            echo "=====FCIMG p6-$m====="; base64 -w0 "$RUNNER_TEMP/p6-$m.jpg"; echo; echo "=====END p6-$m====="
+          done
       - name: Contact sheets in the log (for agents that cannot download artifacts)
         if: ${{ always() && !(github.ref_name == 'magic/step-3.4-dragon-slayers-wave-2' || github.head_ref == 'magic/step-3.4-dragon-slayers-wave-2' || github.ref_name == 'magic/step-3.5-devil-god-slayers' || github.head_ref == 'magic/step-3.5-devil-god-slayers' || github.ref_name == 'magic/step-3.6-other-lost-magic' || github.head_ref == 'magic/step-3.6-other-lost-magic' || github.ref_name == 'magic/step-3.7-power-ups' || github.head_ref == 'magic/step-3.7-power-ups' || github.ref_name == 'magic/step-3.7-polish' || github.head_ref == 'magic/step-3.7-polish' || github.ref_name == 'magic/step-3.7-polish-2' || github.head_ref == 'magic/step-3.7-polish-2' || github.ref_name == 'magic/step-3.7-polish-3' || github.head_ref == 'magic/step-3.7-polish-3' || github.ref_name == 'magic/step-3.8-dual-modes' || github.head_ref == 'magic/step-3.8-dual-modes' || github.ref_name == 'magic/step-3.8-polish' || github.head_ref == 'magic/step-3.8-polish'  || github.ref_name == 'magic/powerup-roar-puffs' || github.head_ref == 'magic/powerup-roar-puffs' || github.ref_name == 'magic/step-3.8b-weapon-arts' || github.head_ref == 'magic/step-3.8b-weapon-arts' || github.ref_name == 'magic/step-3.12-unison-raids' || github.head_ref == 'magic/step-3.12-unison-raids') }}
         run: |

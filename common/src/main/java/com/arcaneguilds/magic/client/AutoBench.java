@@ -356,6 +356,15 @@ final class AutoBench {
             return;
         }
 
+        // Phase 4 Part 6 review mode: only the Slayer moves that now work like the show (fast, close and side).
+        if ("1".equals(System.getenv("FC_BENCH_P6_SLAYERS"))) {
+            Predicate<MoveDef> p6 = move -> com.arcaneguilds.magic.client.fx.SlayerShapes.SPECS.containsKey(move.id())
+                    || "arcaneguilds:lightning_flame_dragons_brilliant_flame".equals(move.id());
+            jobs.add(new Job("p6-close", "hero", () -> LookBench.catalog(root.resolve("p6-close"), p6)));
+            jobs.add(new Job("p6-side", "side", () -> LookBench.catalog(root.resolve("p6-side"), p6)));
+            // No early return: the rest of the bench (budgets, menus, catalogs) still has to run and pass.
+        }
+
         // Step 4.1 items 2-5 review mode (before / after captures).
         String review41 = System.getenv("FC_BENCH_41_REVIEW");
         if (review41 != null && !review41.isEmpty()) {
@@ -2344,6 +2353,9 @@ final class AutoBench {
         host.execute(() -> {
             var player = host.getPlayerList().getPlayer(id);
             if (player == null) return;
+            // Review modes that stop after their own shots leave the bench camera in spectator, and a spectator's
+            // armour reads as none, so the menu check failed (PR 180). Armour shots always need a real player.
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
             var data = com.arcaneguilds.magic.Casting.state(player);
             com.arcaneguilds.magic.Casting.clear(player);
             data.school = school;

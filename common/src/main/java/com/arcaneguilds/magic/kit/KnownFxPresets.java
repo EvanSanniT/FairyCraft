@@ -10,6 +10,17 @@ public final class KnownFxPresets {
     private KnownFxPresets() {}
 
     public static final Set<String> ALL = Set.of(
+            // Phase 4 Part 6: Slayer moves that work like the show (client/fx/SlayerShapes)
+            "arcaneguilds:fire_dragons_iron_fist",
+            "arcaneguilds:crimson_lotus_fire_dragons_fist",
+            "arcaneguilds:lightning_dragons_iron_fist",
+            "arcaneguilds:lightning_dragons_breakdown_fist",
+            "arcaneguilds:white_dragons_iron_fist",
+            "arcaneguilds:white_shadow_dragons_twilight_wing",
+            "arcaneguilds:pool_b_fire_dragons_brilliant_flame",
+            "arcaneguilds:fire_dragons_crushing_fang",
+            "arcaneguilds:sky_dragons_crushing_fang",
+            "arcaneguilds:fire_dragons_sword_horn",
             // Phase 1 Ice-Make, Water, Fire, Wind, Lightning, Earth
             "arcaneguilds:ice_devil_sword",
             "arcaneguilds:fire_god_jaws",

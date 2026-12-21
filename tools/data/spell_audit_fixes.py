@@ -174,7 +174,10 @@ def apply_spell_fix(slug, move, school=None, bands=None):
         if slug not in {"altairis", "heavenly_body_abyss_break", "abyss_break", "dark_grab", "darkness_cage", "dark_rondo"}:
             move["element"] = "celestial"
 
-    if slug not in CHANGED:
+    from slayers_p6 import CHANGED as SLAYER_CHANGED, apply_slayer_fix
+    apply_slayer_fix(slug, move)
+
+    if slug not in CHANGED and slug not in SLAYER_CHANGED:
         return
     move["range"] = min(move["range"], max_reach(move))
     if school is None:
