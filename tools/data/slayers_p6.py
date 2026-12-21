@@ -60,14 +60,14 @@ def apply_slayer_fix(slug: str, move: dict) -> None:
         _set(move, "dash", "strike", "single_target", 4.5, 0, 1,
              {"width": 0.95, "stop_offset": 1.1, "knockback": 1.1, "launch_y": 0.2, "duration_ticks": 10})
     elif slug in WING:
-        _set(move, "cone", "cone", "aoe", 8, 0, 6,
+        _set(move, "cone", "cone", "aoe", 8, 3, 6,
              {"half_angle_deg": 75, "duration_ticks": 14, "knockback": 0.8, "vertical_push": 0.15})
     elif slug in BRILLIANT:
         _set(move, "projectile", "bolt", "aoe", 10, 5, 8,
              {"speed": 1.3, "width": 0.7, "projectile_blast_radius": 5, "knockback": 0.6})
         move["cast"]["windup_ticks"] = max(move["cast"].get("windup_ticks", 0), 12)
     elif slug in FANG:
-        _set(move, "cone", "cone", "aoe", 5, 0, 4,
+        _set(move, "cone", "cone", "aoe", 5, 2, 4,
              {"half_angle_deg": 50, "duration_ticks": 10, "knockback": 0.5, "vertical_push": 0.1})
     elif slug in HORN:
         _set(move, "dash", "strike", "single_target", move.get("range", 6), 0, 1,

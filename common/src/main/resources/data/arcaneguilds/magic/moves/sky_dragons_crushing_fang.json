@@ -12,7 +12,7 @@
   "cooldown_ticks": 31,
   "damage": 12,
   "range": 5,
-  "radius": 0,
+  "radius": 2,
   "max_targets": 4,
   "behavior": {
     "type": "arcaneguilds:cone",
