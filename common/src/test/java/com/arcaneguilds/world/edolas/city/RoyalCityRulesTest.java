@@ -119,7 +119,8 @@ class RoyalCityRulesTest {
             assertTrue(b.x0() >= -l.margin() && b.x1() < l.size() + l.margin(), b.toString());
             assertTrue(b.z0() >= -l.margin() && b.z1() < l.size() + l.margin(), b.toString());
             assertTrue(b.y0() >= -l.depth() && b.y1() <= l.height(), b.toString());
-            assertTrue(b.block().startsWith("minecraft:"), "vanilla blocks only: " + b);
+            // Vanilla blocks, plus the mod's own parkour pads (Phase C: the Spire Climb is the Capital Parkour).
+            assertTrue(b.block().startsWith("minecraft:") || b.block().startsWith("arcaneguilds:parkour_"), "vanilla blocks or pads only: " + b);
         }
     }
 
@@ -196,5 +197,63 @@ class RoyalCityRulesTest {
         }
         int top = l.boxes().stream().filter(b -> b.mode() != RoyalCityRules.Mode.AIR).mapToInt(RoyalCityRules.Box::y1).max().orElse(0);
         assertTrue(last >= top - 2, "the finish (y " + last + ") should stand at the top of the city (y " + top + ")");
+    }
+
+    /** The block a layout leaves at a cell (null for air), the last box that sets it winning. */
+    private static String at(RoyalCityRules.Layout l, int x, int y, int z) {
+        String got = null;
+        for (var b : l.boxes()) if (b.sets(x, y, z)) got = b.mode() == RoyalCityRules.Mode.AIR ? null : b.block();
+        return got;
+    }
+
+    @Test
+    void everyPostHasRoomToStand() throws Exception {
+        var l = layout();
+        for (var post : RoyalCityRules.POSTS) {
+            int[] p = l.spot(post.spot());
+            assertNotNull(p, post.spot());
+            assertEquals(null, at(l, p[0], p[1], p[2]), post.spot() + " feet");
+            assertEquals(null, at(l, p[0], p[1] + 1, p[2]), post.spot() + " head");
+        }
+        int[] dealer = l.spot("black_market");
+        assertNotNull(at(l, dealer[0], dealer[1] - 1, dealer[2]), "the dealer stands on the vault floor");
+    }
+
+    @Test
+    void theSpireClimbHasItsPads() throws Exception {
+        var l = layout();
+        int[] s = l.spot("spire_start"), f = l.spot("spire_finish");
+        assertEquals("arcaneguilds:parkour_start", at(l, s[0], s[1], s[2]));
+        assertEquals("arcaneguilds:parkour_finish", at(l, f[0], f[1], f[2]));
+        for (int k = 1; k <= 3; k++) {
+            int[] c = l.spot("spire_cp" + k);
+            assertEquals("arcaneguilds:parkour_checkpoint[stage=" + k + "]", at(l, c[0], c[1], c[2]));
+        }
+        assertNotNull(l.spot("spire_board"));
+    }
+
+    @Test
+    void theUndercityHasAWayDown() throws Exception {
+        var l = layout();
+        int[] top = l.spot("undercity_stairs");
+        assertNotNull(top);
+        // The stairwell's top step is open to the street, and the passage at its foot reaches the tunnel.
+        assertEquals(null, at(l, top[0], 0, top[2] + 2));
+        assertEquals(null, at(l, 98, -9, 170));
+        assertEquals(null, at(l, 96, -9, 170));
+    }
+
+    @Test
+    void extaliaRisesClearOfTheCity() {
+        assertEquals(200, RoyalCityRules.extaliaHeight(200, 72, 110, 16));
+        assertEquals(72 + 130 + 16, RoyalCityRules.extaliaHeight(200, 72, 130, 16));
+    }
+
+    @Test
+    void postsNeedOnlyWhatIsMissing() {
+        var gate = RoyalCityRules.POSTS.get(0);
+        assertEquals(2, RoyalCityRules.missing(gate, 0));
+        assertEquals(0, RoyalCityRules.missing(gate, 5));
+        assertTrue(RoyalCityRules.postTag(gate).endsWith(".gate"));
     }
 }

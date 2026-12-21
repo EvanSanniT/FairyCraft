@@ -90,7 +90,7 @@ their feet. The build sets the city box itself (ground - 12 to ground + 64), so 
 **Phase B: blockout. Done (local), Dec 21; see "Phase B as built" below.** Walls, gates, main streets, plaza, palace massing and terraces, district footprints and the
 undercity tunnels, in plain blocks. Walk it in game for scale and travel time (gate to palace in about 40 s on foot).
 
-**Phase C: wiring.**
+**Phase C: wiring. Done (local), Dec 21; see "Phase C as built" below.**
 - Rose Captain, Chief of Staff and the raid hangar take their spots from the layout instead of box fractions (keep the
   fractions as the fallback for worlds with a hand-set box).
 - The black market dealer and the Royal faction NPCs stand at their spots; soldiers patrol along the routes.
@@ -166,6 +166,31 @@ already set a box, screenshots for Evan (gate, plaza, palace, Works, undercity, 
 - Layout version 3; 4,132 boxes, about 194,000 blocks of volume. 14 tests now (the new one checks that the checkpoints
   climb and the finish stands at the top of the city). Renders: `media/e2.1-royal-city-blockout.png`,
   `media/e2.1-spire-climb.png`.
+
+## Phase C as built
+
+- **Arenas and hangar:** the Rose Captain waits on the plaza and the Chief of Staff on the palace forecourt (spots
+  `plaza`, `palace_forecourt`); the raid's hangar is spot `hangar`. A staff anchor still wins, and a world with only a
+  hand-set box keeps the old box fractions.
+- **The Capital Parkour is the Spire Climb:** its pads are part of the city (start, three checkpoints, finish), and
+  when the city finishes building the course takes 3 stages and its leaderboard moves to spot `spire_board`, by the
+  start. Times, boards and first clears carry over. `/edolas parkour build` is now only for a world without the city.
+- **Posts** (`RoyalCityRules.POSTS`, kept by `RoyalCityResidents` every 10 s while a player is within 160 blocks):
+  garrison guards at the gate (2), the plaza (3), the palace forecourt (2), the market (1) and the Works (1), each
+  kept to a beat of 8 to 16 blocks; the beats overlap along the avenues, so the routes between them are walked.
+  Guards ignore players who aren't Wanted and walk back to their beat after a chase (a new goal on `RoyalSoldier`,
+  which only acts on a soldier with a beat). The Royal Quartermaster stands by the barracks' drill yard and the black
+  market dealer in the undercity vault. `/edolas city residents` tops them up at once.
+- **The undercity has a way in:** a railed stairwell beside the south avenue (spot `undercity_stairs`) down to a
+  passage into the tunnel; the dealer stands in the vault (`black_market`, now [96, -9, 143]).
+- **Quests:** the "See the lacrima plaza" step's marker points at the built plaza.
+- **Extalia:** raised over a built city, it goes high enough that its underside clears the city's top (the Spire
+  Climb's finish) by 16 blocks: y 200, or more on high ground. `/edolas city status` says whether an Extalia raised
+  earlier clears the spire, and warns if it doesn't.
+- Layout version 4. 19 tests (new: every post has room to stand, the pads are in place, the undercity has a way
+  down, Extalia's height, the post counts).
+- Not done: patrol routes as waypoints (the beats stand in for them), more Royal faction NPCs than the Quartermaster,
+  and other quests' Royal City steps (only the plaza step points into the city today).
 
 ## 4. Decisions for Brad and Evan
 

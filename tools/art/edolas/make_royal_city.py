@@ -16,7 +16,7 @@ import math
 import os
 
 PATH = "common/src/main/resources/data/arcaneguilds/edolas/royal_city.json"
-VERSION = 3          # raise to re-place the city on live servers
+VERSION = 4          # raise to re-place the city on live servers
 
 boxes = []
 
@@ -319,6 +319,19 @@ box(89, -10, 133, 103, -10, 147, "minecraft:polished_deepslate")
 box(96, -5, 140, 96, -2, 140, "minecraft:air", "air")               # a shaft up to a grate in the avenue
 box(96, -1, 140, 96, -1, 140, "minecraft:iron_bars")
 box(96, -6, 101, 96, -6, 101, LACRIMA)
+# Phase C: the way down. A stairwell beside the south avenue (railed at the street), a landing, and a passage west into
+# the tunnel. Spot `undercity_stairs` is its top; the dealer stands in the vault at `black_market`.
+for i in range(9):
+    z, y = 160 + i, -1 - i
+    box(104, y, z, 106, y, z, "minecraft:polished_deepslate_stairs[facing=north]")
+    air(104, y + 1, z, 106, max(y + 3, 2), z)                          # headroom, open to the street at the top
+box(103, -10, 169, 106, -10, 171, "minecraft:polished_deepslate")
+air(99, -9, 169, 106, -6, 171)
+box(99, -10, 169, 103, -10, 171, "minecraft:polished_deepslate")
+box(103, 0, 160, 103, 0, 169, "minecraft:polished_blackstone_wall")
+box(107, 0, 160, 107, 0, 169, "minecraft:polished_blackstone_wall")
+box(104, 0, 169, 106, 0, 169, "minecraft:polished_blackstone_wall")
+box(105, -6, 170, 105, -6, 170, LACRIMA)
 
 # ---- The Spire Climb (Brad, Dec 21: "parkour going above everything ... ladder jumps and other challenging moves") ----
 # An original hard course: from the forecourt up the keep's west side, out over the west wing high above every roof,
@@ -369,6 +382,7 @@ COURSE = [
     ("finish", 102, 47, 18, "spire_finish"),  # 3 gap, up 1, to the gold finish over the city
 ]
 PK_SPOTS = {}
+PK_PADS = []
 LADDER_BACK = {"east": (-1, 0), "west": (1, 0), "south": (0, -1), "north": (0, 1)}
 for m in COURSE:
     k = m[0]
@@ -390,12 +404,22 @@ for m in COURSE:
         box(x - 1, y, z - 1, x + 1, y, z + 1, GOLD if k == "finish" else PK_PAD)
         box(x, y, z, x, y, z, LACRIMA if k == "finish" else PK_MID)
         PK_SPOTS[m[4]] = [x, y + 1, z]
+        PK_PADS.append((x, y + 1, z, m[4]))
     elif k == "ladder":
         x, y0, z, y1, facing, pillar = m[1], m[2], m[3], m[4], m[5], m[6]
         if pillar is not None:                # a free-standing pillar behind the ladder, one above its top
             dx, dz = LADDER_BACK[facing]
             box(x + dx, pillar, z + dz, x + dx, y1, z + dz, "minecraft:quartz_pillar")
         box(x, y0, z, x, y1, z, f"minecraft:ladder[facing={facing}]")
+# Phase C: the Capital Parkour's pads sit on the checkpoint pads' gold centres (the start, 3 checkpoints, the finish).
+for x, y, z, name in PK_PADS:
+    if name == "spire_start":
+        box(x, y, z, x, y, z, "arcaneguilds:parkour_start")
+    elif name == "spire_finish":
+        box(x, y, z, x, y, z, "arcaneguilds:parkour_finish")
+    else:
+        box(x, y, z, x, y, z, f"arcaneguilds:parkour_checkpoint[stage={name[-1]}]")
+PK_SPOTS["spire_board"] = [71, 0, 43]                                  # the leaderboard, by the start
 box(100, 48, 16, 104, 48, 20, "minecraft:polished_blackstone_wall", "walls")   # a rail round the finish...
 air(100, 48, 18, 100, 48, 18)                                                  # ...open towards the spire
 
@@ -426,7 +450,7 @@ def check_course():
             here = (x, y + TOP.get(k, 1.0), z)
             for dy in (1, 2):                      # two blocks of air to stand in
                 got = solid_at(x, y + dy, z)
-                if got and "ladder" not in got:
+                if got and "ladder" not in got and "parkour_" not in got:
                     raise SystemExit(f"Spire Climb: {k} at {x},{y},{z} has {got} at y {y + dy}")
         if prev:
             gap = math.hypot(here[0] - prev[0], here[2] - prev[2]) - 1
@@ -478,6 +502,7 @@ mark_circle(48, 152, 16)                                             # the marke
 mark_circle(144, 152, 12)                                            # the fountain park
 mark(66, 174, 126, N - 1)                                            # the gate square (gate and parkour start)
 mark(52, 27, 70, 44)                                                 # the Spire Climb's first stage
+mark(100, 157, 108, 172)                                             # the undercity stairwell
 
 WALLS = [WHITE_T, WHITE_T, CALCITE, "minecraft:smooth_sandstone", "minecraft:light_gray_terracotta"]
 ROOFS = [BLUE, BLUE, BLUE, "minecraft:cyan_terracotta", "minecraft:light_blue_terracotta"]
@@ -542,7 +567,8 @@ with open(PATH) as f:
     layout = json.load(f)
 layout["version"] = VERSION
 layout["spots"]["hangar"] = [162, 0, 48]
-layout["spots"]["black_market"] = [96, -9, 140]
+layout["spots"]["black_market"] = [96, -9, 143]
+layout["spots"]["undercity_stairs"] = [105, 0, 158]
 layout["spots"].update(PK_SPOTS)
 layout["boxes"] = boxes
 with open(PATH, "w") as f:

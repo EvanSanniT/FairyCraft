@@ -223,4 +223,57 @@ public final class RoyalCityRules {
     public static long roundDistance(double d) {
         return d < 1000 ? Math.round(d / 10) * 10 : Math.round(d / 50) * 50;
     }
+
+    // ---- Phase C: who stands where ----
+
+    /** What stands at a post: Royal garrison guards walking a beat, the black market dealer, the Royal Quartermaster. */
+    public enum PostKind { GUARD, DEALER, QUARTERMASTER }
+
+    /**
+     * A post at a layout spot: {@code count} of {@code kind}, kept topped up while a player is near. Guards stay within
+     * {@code beat} blocks of the spot; the others stand still on it.
+     */
+    public record Post(String spot, PostKind kind, int count, int beat) {}
+
+    /**
+     * The city's posts: guards on the gate, the plaza, the palace forecourt, the market and the Works (their beats
+     * overlap along the avenues, so the routes between them are walked), the Quartermaster by the barracks' drill yard
+     * and the dealer in the undercity vault.
+     */
+    public static final List<Post> POSTS = List.of(
+            new Post("gate", PostKind.GUARD, 2, 8),
+            new Post("plaza", PostKind.GUARD, 3, 16),
+            new Post("palace_forecourt", PostKind.GUARD, 2, 10),
+            new Post("market", PostKind.GUARD, 1, 14),
+            new Post("works", PostKind.GUARD, 1, 14),
+            new Post("barracks", PostKind.QUARTERMASTER, 1, 0),
+            new Post("black_market", PostKind.DEALER, 1, 0));
+
+    /** Posts are only manned while a player is within this many blocks of the city's centre (garrisons leave past 96). */
+    public static final int POST_WATCH = 160;
+
+    /** The tag a post's residents carry, so each post counts its own. */
+    public static String postTag(Post p) {
+        return "arcaneguilds.city_post." + p.spot();
+    }
+
+    /** How many more a post needs, given how many of its own are about. */
+    public static int missing(Post p, int present) {
+        return Math.max(0, p.count() - present);
+    }
+
+    /** The highest block of the layout above the street (the top of the Spire Climb), for Extalia's clearance. */
+    public static int top(Layout l) {
+        int top = 0;
+        for (Box b : l.boxes()) if (b.mode() != Mode.AIR) top = Math.max(top, b.y1());
+        return top;
+    }
+
+    /**
+     * Extalia's centre height so its underside (it hangs {@code depth} below its centre) clears the city's top by
+     * {@code margin}: the configured height, or higher if the city needs it.
+     */
+    public static int extaliaHeight(int configured, int depth, int cityTopY, int margin) {
+        return Math.max(configured, cityTopY + depth + margin);
+    }
 }

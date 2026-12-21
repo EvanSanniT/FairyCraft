@@ -14,8 +14,9 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * E2.3: the black market dealer, paid in Lacrima Shards. It belongs in the tunnels under Louen (E2.1); until
- * that build exists staff place it with {@code /edolas dealer}. Stock grows as later steps add forbidden
+ * E2.3: the black market dealer, paid in Lacrima Shards. Once the Royal City is built, one stands in its undercity
+ * vault (E2.1 Phase C, {@code RoyalCityResidents}); staff can still place one anywhere with {@code /edolas dealer}.
+ * Stock grows as later steps add forbidden
  * weapons, engine blueprints and overclocked engines (E2.4, E3).
  */
 public final class BlackMarket {

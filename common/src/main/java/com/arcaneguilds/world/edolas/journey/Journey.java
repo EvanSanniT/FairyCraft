@@ -188,6 +188,8 @@ public final class Journey {
                 yield b != null ? b.blockPosition() : hallCentre(server);
             }
             case "plaza" -> {
+                var built = com.arcaneguilds.world.edolas.city.RoyalCity.spot(server, "plaza");  // E2.1 Phase C
+                if (built != null) yield built;
                 var w = FactionWorld.get(server);
                 yield w.cityMin == null || w.cityMax == null ? null
                         : new BlockPos((w.cityMin.getX() + w.cityMax.getX()) / 2, w.cityMin.getY(), (w.cityMin.getZ() + w.cityMax.getZ()) / 2);

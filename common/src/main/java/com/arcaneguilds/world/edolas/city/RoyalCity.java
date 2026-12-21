@@ -84,6 +84,17 @@ public final class RoyalCity {
         return s == null ? null : data.origin.offset(s[0], s[1], s[2]);
     }
 
+    /** Blocks between Extalia's underside and the top of the city (the Spire Climb's finish). */
+    public static final int EXTALIA_CLEARANCE = 16;
+
+    /** The world height of the city's highest block, or null with no city. */
+    public static @Nullable Integer topY(MinecraftServer server) {
+        var data = RoyalCityData.get(server);
+        var l = layout(server);
+        if (data.origin == null || data.state == RoyalCityData.State.NONE || l == null) return null;
+        return data.origin.getY() + RoyalCityRules.top(l);
+    }
+
     /** Whether a position is inside the city's build (terrace included, plinth to sky). */
     public static boolean inside(Level level, BlockPos pos) {
         if (level.dimension() != Edolas.LEVEL || !(level instanceof ServerLevel sl)) return false;
@@ -140,6 +151,7 @@ public final class RoyalCity {
         data.state = RoyalCityData.State.BUILT;
         data.setDirty();
         LOGGER.info("Royal City: built at {}", o.toShortString());
+        handOver(server, l);
         if (builder != null) {
             var p = server.getPlayerList().getPlayer(builder);
             if (p != null) p.sendSystemMessage(Component.literal("The Royal City stands. Its gate is at "
@@ -147,6 +159,15 @@ public final class RoyalCity {
                     + "and the sky islands use it now.").withStyle(s -> s.withColor(GOLD)));
         }
         builder = null;
+    }
+
+    /** Phase C: the systems that live in the city take their places from it once it stands. */
+    static void handOver(MinecraftServer server, RoyalCityRules.Layout l) {
+        BlockPos board = spot(server, "spire_board");
+        int stages = 0;
+        while (l.spot("spire_cp" + (stages + 1)) != null) stages++;
+        if (board != null && stages > 0)
+            com.arcaneguilds.world.edolas.parkour.Parkour.adopt(server, net.minecraft.core.GlobalPos.of(Edolas.LEVEL, board), stages);
     }
 
     private static final BlockState STONE = Blocks.STONE.defaultBlockState(), AIR = Blocks.AIR.defaultBlockState(),
@@ -288,6 +309,7 @@ public final class RoyalCity {
                 .then(Commands.literal("where").executes(c -> where(c.getSource())))
                 .then(Commands.literal("status").executes(RoyalCity::status))
                 .then(Commands.literal("tp").executes(c -> tp(c.getSource().getPlayerOrException())))
+                .then(Commands.literal("residents").executes(RoyalCity::residents))
                 .then(Commands.literal("build")
                         .executes(c -> build(c, false, false))
                         .then(Commands.literal("confirm").executes(c -> build(c, false, true)))
@@ -331,10 +353,34 @@ public final class RoyalCity {
             case BUILDING -> "The Royal City is rising at " + data.origin.toShortString() + ": step " + data.nextSlice
                     + " of " + (l == null ? "?" : l.steps()) + " (" + (l == null ? "?" : l.slices()) + " groundwork, then the buildings).";
             case BUILT -> "The Royal City is built at " + data.origin.toShortString() + " (layout version " + data.version
-                    + (l != null && l.version() > data.version ? ", " + l.version() + " is waiting" : "") + ").";
+                    + (l != null && l.version() > data.version ? ", " + l.version() + " is waiting" : "") + ")." + extalia(server);
         };
         c.getSource().sendSuccess(() -> Component.literal(text), false);
         return 1;
+    }
+
+    /** Status: whether Extalia (if raised) clears the city's top. */
+    private static String extalia(MinecraftServer server) {
+        var centre = com.arcaneguilds.world.edolas.sky.SkyData.get(server).extalia;
+        Integer top = topY(server);
+        var meta = com.arcaneguilds.world.edolas.sky.SkyIslands.meta(server);
+        if (centre == null || top == null || meta == null) return "";
+        int under = centre.getY() - meta.getAsJsonObject("extalia").get("depth").getAsInt();
+        return under > top ? " Extalia's underside clears the spire by " + (under - top) + " blocks."
+                : " Warning: Extalia's underside (y " + under + ") is below the city's top (y " + top + "): re-raise Extalia.";
+    }
+
+    private static int residents(CommandContext<CommandSourceStack> c) {
+        ServerLevel level = c.getSource().getServer().getLevel(Edolas.LEVEL);
+        if (level == null || RoyalCityData.get(c.getSource().getServer()).state != RoyalCityData.State.BUILT) {
+            c.getSource().sendFailure(Component.literal("The Royal City isn't built yet."));
+            return 0;
+        }
+        int came = 0;
+        for (var post : RoyalCityRules.POSTS) came += RoyalCityResidents.man(level, post);
+        int n = came;
+        c.getSource().sendSuccess(() -> Component.literal(n + " resident(s) took their posts (posts whose spot isn't loaded are skipped)."), true);
+        return n;
     }
 
     private static int tp(ServerPlayer p) {
