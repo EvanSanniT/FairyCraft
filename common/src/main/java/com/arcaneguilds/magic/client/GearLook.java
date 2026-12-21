@@ -21,16 +21,15 @@ public final class GearLook {
 
     private static final Map<Integer, ItemStack[]> LOOKS = new HashMap<>();
     private static final Map<Integer, String> REQUIPS = new HashMap<>();
-    private static final Map<Integer, ItemStack> BELT = new HashMap<>();
+    private static final Map<Integer, MagicItemWorn> ITEMS = new HashMap<>();
 
-    static ItemStack belt(int owner) { return BELT.getOrDefault(owner, ItemStack.EMPTY); }
+    static MagicItemWorn magicItem(int owner) { return ITEMS.get(owner); }
 
     static void receive(CompoundTag t) {
         int owner = t.getInt("owner");
-        BELT.remove(owner);
-        var icon = net.minecraft.resources.ResourceLocation.tryParse(t.getString("belt_item"));
-        if (icon != null) net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(icon)
-                .ifPresent(item -> BELT.put(owner, new ItemStack(item)));
+        var worn = MagicItemWorn.find(t.getString("school"), t.getString("magic_item"));
+        if (worn == null) ITEMS.remove(owner);
+        else ITEMS.put(owner, worn);
         String req = t.getString("requip");
         if (req.isEmpty()) REQUIPS.remove(owner);
         else REQUIPS.put(owner, req);
@@ -93,7 +92,7 @@ public final class GearLook {
     static void clear() {
         LOOKS.clear();
         REQUIPS.clear();
-        BELT.clear();
+        ITEMS.clear();
     }
 
     /** Client hooks: hide the gear slots in the creative inventory, forget looks on logout. */

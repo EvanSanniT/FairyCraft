@@ -590,7 +590,7 @@ public final class ModNetwork {
         var req = com.arcaneguilds.magic.Armour.requipped(target);
         t.putString("requip", req == null ? "" : req.id());
         var item = com.arcaneguilds.magic.ItemKits.item(MagicKits.active(), d, Casting.drawnItem(target));
-        if (item != null && "magic_item".equals(item.kind())) t.putString("belt_item", item.icon());
+        if (item != null && "magic_item".equals(item.kind())) t.putString("magic_item", item.id());
         return t;
     }
 

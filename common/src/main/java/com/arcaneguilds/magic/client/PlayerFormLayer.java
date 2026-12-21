@@ -64,19 +64,8 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                        float stride, float speed, float partial, float age, float yaw, float pitch) {
         if (!inWorld || player.isInvisible() || player.isSpectator()) return;
         var model = getParentModel();
-        var belt = GearLook.belt(player.getId());
-        if (!belt.isEmpty()) {
-            // Attach to the waist in model space. Crouching and swimming use the actual torso pose.
-            stack.pushPose();
-            model.body.translateAndRotate(stack);
-            stack.translate(player.getMainArm() == HumanoidArm.RIGHT ? .24 : -.24, .65, -.18);
-            stack.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(180));
-            stack.scale(.34f, .34f, .34f);
-            net.minecraft.client.Minecraft.getInstance().getItemRenderer().renderStatic(belt,
-                    net.minecraft.world.item.ItemDisplayContext.FIXED, light,
-                    net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, stack, buffers, player.level(), player.getId());
-            stack.popPose();
-        }
+        var item = GearLook.magicItem(player.getId());
+        if (item != null) item.draw(stack, buffers, light, model);
         if (!RequipWorn.render(stack, buffers, light, player, model)) {
             ArmourWorn.render(stack, buffers, light, player, model);  // Evan (Dec 20): FairyCraft armour looks
             WardrobeWorn.render(stack, buffers, light, player, model);  // Step 4.13: Wardrobe outfits, capes & marks
