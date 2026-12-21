@@ -1208,6 +1208,7 @@ public final class Casting {
         } finally {
             dodgeDirs.remove(p.getUUID());
         }
+        com.arcaneguilds.quest.Quests.onAction(p, "dodge");  // Part 10: magic tutorial
     }
 
     public static MoveDef activeDodge(ServerPlayer p, MagicData d) {

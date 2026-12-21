@@ -141,6 +141,21 @@ public class Step43Tests {
         h.succeed();
     }
 
+    @GameTest(template = "empty", batch = "quests")
+    public static void tutorialTeachesDodgeAndCharge(GameTestHelper h) {
+        var p = mage(h);
+        var q = quest("how_it_works/mage_basics");
+        h.assertTrue(q != null, "The tutorial has Mana and Footwork");
+        Quests.start(p, q);
+        Quests.onAction(p, "charge_mana");
+        h.assertTrue(Quests.progress(p, q.id())[0] == 0, "Only the live task counts: dodging comes first");
+        for (int i = 0; i < 3; i++) Quests.onAction(p, "dodge");
+        Quests.onAction(p, "charge_mana");
+        Quests.talk(p, "guild_trainer");
+        h.assertTrue(Quests.done(p, q.id()), "Three dodges and a charge, then the trainer takes it in");
+        h.succeed();
+    }
+
     static void run(ServerPlayer p, String command) {
         p.server.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(0), command);
     }
