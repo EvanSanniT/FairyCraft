@@ -2,8 +2,6 @@ package com.arcaneguilds.guild;
 
 import com.arcaneguilds.core.platform.PlayerStore;
 import com.arcaneguilds.magic.MagicData;
-import com.arcaneguilds.magic.MagicKits;
-import com.arcaneguilds.magic.progress.Mastery;
 import com.arcaneguilds.magic.progress.Progression;
 
 import net.minecraft.ChatFormatting;
@@ -49,9 +47,10 @@ public final class MagicRequests {
 
         public String description() {
             return switch (type) {
-                case CAST_ELEMENT -> "Cast " + goal + " " + target + " spells";
-                case BEAT_BOSS_SCHOOL -> "Beat a quest boss with " + shortSchool(target);
-                case MASTERY_STARS -> "Reach mastery Lv " + goal + " on a spell";
+                case CAST_ELEMENT -> "Cast " + goal + (ANY.equals(target) ? "" : " " + target) + " spells";
+                case BEAT_BOSS_SCHOOL -> ANY.equals(target) ? "Beat a quest boss with your magic"
+                        : "Beat a quest boss with " + shortSchool(target);
+                case MASTERY_STARS -> "Raise a spell's mastery level";
             };
         }
 
@@ -62,14 +61,12 @@ public final class MagicRequests {
         }
     }
 
-    private static final List<String> ELEMENTS = List.of(
-            "fire", "ice", "water", "lightning", "wind", "earth", "light", "dark"
-    );
-    private static final List<String> SCHOOLS = List.of(
-            "arcaneguilds:fire", "arcaneguilds:ice_make", "arcaneguilds:water",
-            "arcaneguilds:lightning", "arcaneguilds:wind", "arcaneguilds:earth",
-            "arcaneguilds:sword_magic", "arcaneguilds:celestial_spirit"
-    );
+    /**
+     * Claude's review (Dec 21): a random element or school made most jobs impossible for most mages (an Ice mage
+     * can't cast fire), and counting mastery already on the profile let veterans claim for free. Jobs now ask for
+     * spells and bosses with your own magic, and a mastery level gained today.
+     */
+    static final String ANY = "any";
 
     /** Pure Java per-player progress tracker for unit tests and live server tracking. */
     public static final class Progress {
@@ -79,7 +76,7 @@ public final class MagicRequests {
             long day;
             final Map<String, Integer> elementCasts = new HashMap<>();
             final Map<String, Integer> bossSchoolKills = new HashMap<>();
-            int highestMastery = 1;
+            int masteryLevelUps;
 
             DayProgress(long day) {
                 this.day = day;
@@ -97,7 +94,7 @@ public final class MagicRequests {
                 dp.day = day;
                 dp.elementCasts.clear();
                 dp.bossSchoolKills.clear();
-                dp.highestMastery = 1;
+                dp.masteryLevelUps = 0;
             }
             return dp;
         }
@@ -106,19 +103,21 @@ public final class MagicRequests {
             if (player == null || element == null || element.isBlank()) return;
             String key = element.toLowerCase(Locale.ROOT);
             DayProgress dp = state(player, day);
-            dp.elementCasts.put(key, dp.elementCasts.getOrDefault(key, 0) + 1);
+            dp.elementCasts.merge(key, 1, Integer::sum);
+            if (!ANY.equals(key)) dp.elementCasts.merge(ANY, 1, Integer::sum);
         }
 
         public void recordBossSchool(UUID player, long day, String schoolId) {
             if (player == null || schoolId == null || schoolId.isBlank()) return;
             DayProgress dp = state(player, day);
-            dp.bossSchoolKills.put(schoolId, dp.bossSchoolKills.getOrDefault(schoolId, 0) + 1);
+            dp.bossSchoolKills.merge(schoolId, 1, Integer::sum);
+            if (!ANY.equals(schoolId)) dp.bossSchoolKills.merge(ANY, 1, Integer::sum);
         }
 
         public void recordMastery(UUID player, long day, int level) {
             if (player == null || level <= 0) return;
             DayProgress dp = state(player, day);
-            if (level > dp.highestMastery) dp.highestMastery = level;
+            dp.masteryLevelUps++;
         }
 
         public int current(UUID player, long day, MagicJob job) {
@@ -127,7 +126,7 @@ public final class MagicRequests {
             return switch (job.type()) {
                 case CAST_ELEMENT -> dp.elementCasts.getOrDefault(job.target().toLowerCase(Locale.ROOT), 0);
                 case BEAT_BOSS_SCHOOL -> dp.bossSchoolKills.getOrDefault(job.target(), 0);
-                case MASTERY_STARS -> dp.highestMastery;
+                case MASTERY_STARS -> dp.masteryLevelUps;
             };
         }
 
@@ -145,13 +144,11 @@ public final class MagicRequests {
     /** Deterministic daily rotation: one magic job of each task type. */
     public static List<MagicJob> jobsFor(long day) {
         Random rng = new Random(day * 104729L + 31L);
-        String el = ELEMENTS.get(rng.nextInt(ELEMENTS.size()));
-        String school = SCHOOLS.get(rng.nextInt(SCHOOLS.size()));
-        int masteryGoal = 2 + rng.nextInt(2); // Lv 2 or Lv 3
+        int casts = 20 + 5 * rng.nextInt(3); // 20, 25 or 30 spells
         return List.of(
-                new MagicJob(0, TaskType.CAST_ELEMENT, el, 8, 4, 40L),
-                new MagicJob(1, TaskType.BEAT_BOSS_SCHOOL, school, 1, 6, 80L),
-                new MagicJob(2, TaskType.MASTERY_STARS, "any", masteryGoal, 5, 60L)
+                new MagicJob(0, TaskType.CAST_ELEMENT, ANY, casts, 4, 40L),
+                new MagicJob(1, TaskType.BEAT_BOSS_SCHOOL, ANY, 1, 6, 80L),
+                new MagicJob(2, TaskType.MASTERY_STARS, ANY, 1, 5, 60L)
         );
     }
 
@@ -177,16 +174,7 @@ public final class MagicRequests {
 
     /** Also count any spell mastery level the player already holds on their profile. */
     private static int effectiveProgress(ServerPlayer player, long day, MagicJob job) {
-        int live = PROGRESS.current(player.getUUID(), day, job);
-        if (job.type() != TaskType.MASTERY_STARS) return live;
-        MagicData d = PlayerStore.INSTANCE.magic(player);
-        int best = live;
-        var col = d.collection();
-        for (var m : MagicKits.active().moves().values()) {
-            int uses = col.uses(m.id());
-            if (uses > 0) best = Math.max(best, Mastery.level(uses));
-        }
-        return best;
+        return PROGRESS.current(player.getUUID(), day, job);
     }
 
     public static void showOffers(ServerPlayer player, GuildData data, long day) {
