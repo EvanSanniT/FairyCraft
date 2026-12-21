@@ -7,20 +7,21 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 6,
-  "cooldown_ticks": 26,
+  "cost": 7,
+  "cooldown_ticks": 33,
   "damage": 16,
-  "range": 5,
+  "range": 12,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "lane_cut",
-    "width": 0.8,
-    "duration_ticks": 12,
-    "item": true,
+    "type": "arcaneguilds:bind",
+    "duration_ticks": 26,
+    "interval_ticks": 26,
+    "width": 0.6,
+    "pin": true,
+    "step49": true,
     "form_only": true,
-    "step49": true
+    "item": true
   },
   "fx": {
     "preset": "arcaneguilds:item_iron_dragon_slayer_chain_lash",

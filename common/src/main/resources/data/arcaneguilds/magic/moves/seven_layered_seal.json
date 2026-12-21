@@ -25,7 +25,7 @@
     "preset": "arcaneguilds:ice_lance",
     "seal": "edolas_staves"
   },
-  "element": "earth",
+  "element": "arcane",
   "damage_type": "magic",
   "source": {
     "character": "Mystogan",

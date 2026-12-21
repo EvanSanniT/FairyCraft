@@ -11,20 +11,17 @@
   "cost": 11,
   "cooldown_ticks": 33,
   "damage": 17.5,
-  "range": 16,
-  "radius": 3.0,
+  "range": 14,
+  "radius": 3.5,
   "max_targets": 6,
   "behavior": {
-    "type": "arcaneguilds:burst",
-    "aimed_ground": true,
-    "area_radius": 3.0,
-    "pin": false,
-    "slow_ticks": 40,
-    "fx_height": 5.0,
-    "duration_ticks": 18,
-    "step412": true,
+    "type": "arcaneguilds:delayed_burst",
+    "delay_ticks": 14,
+    "area_radius": 3.5,
+    "stun_ticks": 8,
     "ladder_prestige": 3,
-    "scroll_chest": "deep_chest"
+    "scroll_chest": "deep_chest",
+    "step412": true
   },
   "fx": {
     "seal": "demon",

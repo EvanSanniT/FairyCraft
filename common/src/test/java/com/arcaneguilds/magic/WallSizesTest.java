@@ -35,7 +35,12 @@ class WallSizesTest {
             "arcaneguilds:sprite_full_shadow_ward", "arcaneguilds:thousand_arms_multi_guard", "arcaneguilds:wind_god_gale_ward",
             "arcaneguilds:item_earth_tablet_bulwark", "arcaneguilds:item_seith_magic_marionette_screen",
             "arcaneguilds:pool_b_ice_make_cocoon", "arcaneguilds:pool_b_solid_script_bastion",
-            "arcaneguilds:pool_b_wind_wall");
+            "arcaneguilds:pool_b_wind_wall",
+            // Phase 4 spell audit
+            "arcaneguilds:arc_shield", "arcaneguilds:card_magic_shield_card", "arcaneguilds:demon_wall",
+            "arcaneguilds:giant_body_wall", "arcaneguilds:shadow_dragons_shade_wall", "arcaneguilds:wool_shield",
+            "arcaneguilds:pool_b_abyssal_counter", "arcaneguilds:pool_b_arc_of_embodiment_phantom_keep",
+            "arcaneguilds:pool_b_basalt_enclosure");
 
     private static boolean isWall(MoveDef m) {
         String type = m.behavior().type();

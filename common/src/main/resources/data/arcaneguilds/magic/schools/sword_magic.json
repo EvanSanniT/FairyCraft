@@ -168,8 +168,8 @@
       "source": "Erza's armour that cuts magic itself",
       "icon": "minecraft:netherite_chestplate",
       "weapon": {
-        "kind": "spear",
-        "art": "arcaneguilds:weapon_lunge",
+        "kind": "axe",
+        "art": "arcaneguilds:weapon_cleave",
         "signature": "arcaneguilds:nakagami_starlight"
       }
     },

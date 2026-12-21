@@ -9,7 +9,7 @@
     "windup_ticks": 8
   },
   "cost": 8,
-  "cooldown_ticks": 30,
+  "cooldown_ticks": 31,
   "damage": 14,
   "range": 22,
   "radius": 0,
@@ -23,7 +23,8 @@
     "require_target": true,
     "max_homing_ticks": 14,
     "per_tick_fx": true,
-    "form_only": true
+    "form_only": true,
+    "stun_ticks": 14
   },
   "fx": {
     "preset": "arcaneguilds:lynx_full_keen_lock",

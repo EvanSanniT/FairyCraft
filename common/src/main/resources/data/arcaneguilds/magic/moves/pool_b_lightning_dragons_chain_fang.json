@@ -8,20 +8,21 @@
     "type": "instant",
     "windup_ticks": 10
   },
-  "cost": 5,
-  "cooldown_ticks": 26,
+  "cost": 6,
+  "cooldown_ticks": 29,
   "damage": 14,
-  "range": 5,
+  "range": 12,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "lane_cut",
-    "width": 0.65,
-    "duration_ticks": 12,
+    "type": "arcaneguilds:bind",
+    "duration_ticks": 22,
+    "interval_ticks": 22,
+    "width": 0.6,
+    "pin": true,
+    "scroll_quest": "galuna_island/the_ice_demon",
     "step412": true,
-    "ladder_rank": "S",
-    "scroll_quest": "galuna_island/the_ice_demon"
+    "ladder_rank": "S"
   },
   "fx": {
     "seal": "lightning",

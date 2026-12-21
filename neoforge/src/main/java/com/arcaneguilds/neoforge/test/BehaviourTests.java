@@ -2,7 +2,6 @@ package com.arcaneguilds.neoforge.test;
 
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.core.platform.PlayerStore;
-import com.arcaneguilds.core.registry.ModRegistry;
 import com.arcaneguilds.guild.GuildData;
 import com.arcaneguilds.magic.*;
 import com.arcaneguilds.magic.kit.MoveDef;
@@ -59,18 +58,7 @@ public class BehaviourTests {
     }
 
     private static void equip(ServerPlayer p, MoveDef m) {
-        if (m.focusPaths().isEmpty() || m.inventoryFocus()) return;
-        String focus = m.focusPaths().getFirst();
-        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
-            var stack = p.getInventory().getItem(i);
-            if (stack.is(ModRegistry.FOCI.get(focus).get())) {
-                int slot = p.getInventory().selected;
-                var old = p.getInventory().getItem(slot);
-                p.getInventory().setItem(slot, stack);
-                p.getInventory().setItem(i, old);
-                return;
-            }
-        }
+        com.arcaneguilds.magic.SpellPlaytest.equipFocus(p, m);
     }
 
     private static Creeper creeper(GameTestHelper h, int x, int y, int z) {

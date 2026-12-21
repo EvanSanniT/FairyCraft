@@ -3,27 +3,26 @@
   "school": "arcaneguilds:guns_magic",
   "slot": 1,
   "role": "single_target",
-  "shape": "strike",
+  "shape": "bolt",
   "cast": {
     "type": "instant",
     "windup_ticks": 5
   },
   "cost": 8,
-  "cooldown_ticks": 21,
+  "cooldown_ticks": 13,
   "damage": 7,
-  "range": 14,
+  "range": 26,
   "radius": 0,
-  "max_targets": 4,
+  "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:dash",
-    "pierce": true,
-    "width": 0.9,
-    "stop_offset": 1.0,
-    "duration_ticks": 10,
-    "self_effects": "speed:60:1",
+    "type": "arcaneguilds:projectile",
+    "speed": 2.8,
+    "width": 0.22,
+    "ricochets": 1,
+    "per_tick_fx": true,
+    "scroll_chest": "common_chest",
     "step412": true,
-    "ladder_rank": "B",
-    "scroll_chest": "common_chest"
+    "ladder_rank": "B"
   },
   "fx": {
     "seal": "guns_magic",

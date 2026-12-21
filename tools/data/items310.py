@@ -2,6 +2,7 @@
 Run after items39a.py, items39b.py and items39c.py: python3 tools/data/items310.py <repo root>.
 Idempotent: re-running updates 3.10 entries/spells and preserves existing ItemLooks mappings."""
 import collections
+from spell_audit_fixes import apply_spell_fix
 import json
 import os
 import re
@@ -75,6 +76,7 @@ def write_move(key, d):
         raise RuntimeError(f'Refusing to overwrite starter move {key}')
     path = os.path.join(MOVES, key + '.json')
     GENERATED_IDS.add(key)
+    apply_spell_fix(key, d)
     with open(path, 'w') as f:
         f.write(json.dumps(d, indent=2, ensure_ascii=False) + '\n')
 

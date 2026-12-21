@@ -3,24 +3,23 @@
   "school": "arcaneguilds:titan",
   "slot": 2,
   "role": "aoe",
-  "shape": "strike",
+  "shape": "rain",
   "cast": {
     "type": "instant",
     "windup_ticks": 5
   },
   "cost": 9,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 21,
   "damage": 11,
-  "range": 8,
-  "radius": 0,
-  "max_targets": 3,
+  "range": 14,
+  "radius": 3.5,
+  "max_targets": 5,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "giant_fist",
-    "width": 1.8,
-    "knockback": 1.0,
-    "vertical_push": 0.25,
-    "duration_ticks": 12
+    "type": "arcaneguilds:rain",
+    "waves": 3,
+    "wave_interval_ticks": 7,
+    "reset_immunity": true,
+    "knockback": 0.35
   },
   "fx": {
     "preset": "arcaneguilds:giant_palm",

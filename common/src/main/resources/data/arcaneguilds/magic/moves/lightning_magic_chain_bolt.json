@@ -18,7 +18,8 @@
     "type": "arcaneguilds:projectile",
     "speed": 2.4,
     "width": 0.5,
-    "pierce": true
+    "pierce": true,
+    "chain_lightning": true
   },
   "fx": {
     "preset": "arcaneguilds:lightning_magic_chain_bolt",

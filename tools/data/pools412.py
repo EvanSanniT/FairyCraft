@@ -5,6 +5,7 @@ so the generator still works after the approval document is removed.
 """
 
 import copy
+from spell_audit_fixes import apply_spell_fix
 import json
 import math
 from pathlib import Path
@@ -399,6 +400,7 @@ def main():
                 # Only the hit area and chill are copied. No ice blocks are placed.
                 params["slow_ticks"] = max(params.get("slow_ticks", 0), 25)
             tune(result, school, bands)
+            apply_spell_fix(move_id, result, school, bands)
             write(MAGIC / "moves" / f"{move_id}.json", result)
             additions[f"move.arcaneguilds.{move_id}"] = title
         school["pool_moves"] = [old for old in school["pool_moves"] if not data_id(old).startswith(PREFIX)] + ids

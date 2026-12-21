@@ -29,7 +29,7 @@
     "tint": "#CF97FF",
     "preset": "arcaneguilds:pool_b_mirage_needle"
   },
-  "element": "earth",
+  "element": "arcane",
   "damage_type": "magic",
   "source": {
     "canon": false

@@ -8,21 +8,20 @@
     "windup_ticks": 8
   },
   "cost": 7,
-  "cooldown_ticks": 23,
+  "cooldown_ticks": 29,
   "damage": 17,
-  "range": 5,
+  "range": 12,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "giant_fist",
-    "width": 0.72,
-    "armored_contact": true,
-    "armor_piercing": true,
-    "duration_ticks": 12,
+    "type": "arcaneguilds:bind",
+    "duration_ticks": 24,
+    "interval_ticks": 24,
+    "width": 0.6,
+    "pin": true,
+    "scroll_quest": "weeklies/weekly_outlaw_chief",
     "step412": true,
-    "ladder_rank": "S",
-    "scroll_quest": "weeklies/weekly_outlaw_chief"
+    "ladder_rank": "S"
   },
   "fx": {
     "seal": "ice",

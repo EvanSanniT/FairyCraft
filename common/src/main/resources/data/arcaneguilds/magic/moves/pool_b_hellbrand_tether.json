@@ -9,22 +9,20 @@
     "windup_ticks": 5
   },
   "cost": 8,
-  "cooldown_ticks": 21,
+  "cooldown_ticks": 25,
   "damage": 4,
-  "range": 18,
+  "range": 17,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:bind",
-    "duration_ticks": 40,
-    "interval_ticks": 20,
+    "duration_ticks": 36,
+    "interval_ticks": 12,
     "width": 0.6,
-    "pin": true,
-    "reset_immunity": true,
-    "slow_ticks": 20,
+    "burn_ticks": 24,
+    "scroll_quest": "eisenwald/the_lullaby_awakens",
     "step412": true,
-    "ladder_rank": "S",
-    "scroll_quest": "eisenwald/the_lullaby_awakens"
+    "ladder_rank": "S"
   },
   "fx": {
     "seal": "demon",

@@ -3,24 +3,21 @@
   "school": "arcaneguilds:card_magic",
   "slot": 2,
   "role": "defensive",
-  "shape": "burst",
+  "shape": "shield",
   "cast": {
-    "type": "instant",
-    "windup_ticks": 5
+    "type": "charge",
+    "windup_ticks": 20
   },
   "cost": 10,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 19,
   "damage": 0,
   "range": 0,
-  "radius": 3.5,
-  "max_targets": 6,
+  "radius": 1.6,
+  "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:burst",
-    "centered_on_caster": true,
-    "area_radius": 3.5,
-    "duration_ticks": 20,
-    "effects": "blindness:80:0",
-    "self_effects": "invisibility:80:0"
+    "type": "arcaneguilds:shield",
+    "hits": 1,
+    "reflect": true
   },
   "fx": {
     "preset": "arcaneguilds:mist_veil",

@@ -150,7 +150,9 @@ public final class Casting {
         final MoveDef move;
         final ServerPlayer owner;
         final long stamp;
-        final Vec3 origin, direction;
+        final Vec3 origin;
+        Vec3 direction;
+        int bounces;
         final double speed, width, maxDistance, domeRadius;
         final LivingEntity target;
         final int homingDuration;
@@ -198,6 +200,7 @@ public final class Casting {
             this.castHits = castHits;
             this.perTickFx = move.behavior().flag("per_tick_fx", false);
             this.resetImmunity = move.behavior().flag("reset_immunity", false);
+            this.bounces = target == null ? Math.clamp(move.behavior().integer("ricochets", 0), 0, 1) : 0;
         }
     }
 
@@ -977,18 +980,6 @@ public final class Casting {
             return;
         }
         MoveDef m = slotDef(p, d, slot);
-        // Step 2.9: a form-only move (Evil Explosion) casts only inside its transformation.
-        if (m != null && ItemKits.isItemSpell(m) && !m.form().equals(drawnItem(p))) {
-            var owner = ItemKits.owner(MagicKits.active(), m);
-            hint(p, Component.translatableWithFallback(m.translationKey(), m.title()).getString()
-                    + " only works with " + (owner == null ? "its item" : owner.title()) + " in hand.");
-            return;
-        }
-        if (m != null && LoadoutRules.isFormOnly(m) && !ItemKits.isItemSpell(m) && !inFormKey(p, m.form())) {
-            hint(p, Component.translatableWithFallback(m.translationKey(), m.title()).getString()
-                    + " only works in its transformation.");
-            return;
-        }
         if (m == null) {
             hint(p, MagicKits.active().isEnabled(d.schoolId()) || MagicKits.active().schools().isEmpty()
                     ? "Nothing is bound to that slot yet."
@@ -1042,9 +1033,8 @@ public final class Casting {
     private static boolean boostStruggle(ServerPlayer p, MagicData d, MoveDef m, Struggle st) {
         if (m.damage() <= 0) return false;
         if (!ModNetwork.owns(p, m)) {
-            hint(p, (m.inventoryFocus()
-                    ? "Keep your bound key in your inventory."
-                    : "Hold your bound focus.") + " Use /ledger claim for pending equipment.");
+            p.displayClientMessage(Component.translatable(m.inventoryFocus()
+                    ? "magic.arcaneguilds.cast_bound_key" : "magic.arcaneguilds.cast_bound_focus"), true);
             return true;
         }
         if (d.mana() < manaCost(p, d, m)) {
@@ -1114,7 +1104,28 @@ public final class Casting {
         return p == null ? 0 : dodgePreferred.getOrDefault(p.getUUID(), 0);
     }
 
+    /** The same loadout restrictions apply when starting and when releasing a cast. */
+    private static boolean castEquipmentReady(ServerPlayer p, MoveDef move) {
+        if (move.behavior().flag("weapon_art", false)) {
+            var drawn = WeaponArts.drawn(p);
+            return drawn != null && move.equals(WeaponArts.art(drawn));
+        }
+        String key = move.behavior().text("drawn_key", "");
+        if (!key.isEmpty() && (!key.equals(drawnItem(p)) || ItemKits.item(MagicKits.active(), state(p), key) == null))
+            return false;
+        if (ItemKits.isItemSpell(move)) {
+            var owner = ItemKits.owner(MagicKits.active(), move);
+            if (owner == null || !move.form().equals(drawnItem(p))) return false;
+            return !owner.isSoul() || inForm(p, owner.form());
+        }
+        return !LoadoutRules.isFormOnly(move) || inFormKey(p, move.form());
+    }
+
     private static void startCast(ServerPlayer p, MagicData d, MoveDef m) {
+        if (!castEquipmentReady(p, m)) {
+            p.displayClientMessage(Component.translatable("magic.arcaneguilds.cast_equipment"), true);
+            return;
+        }
         ManaCharge.stop(p); // Step 4.2: casting ends a Mana charge.
         // Edolas E1.3: no magic in Edolas without an X-Ball. Checked first, so no Mana is spent.
         if (com.arcaneguilds.world.edolas.EdolasMagic.blocks(p)) {
@@ -1156,9 +1167,8 @@ public final class Casting {
             return;
         }
         if (!ModNetwork.owns(p, m)) {
-            hint(p, (m.inventoryFocus()
-                    ? "Keep your bound key in your inventory."
-                    : "Hold your bound focus.") + " Use /ledger claim for pending equipment.");
+            p.displayClientMessage(Component.translatable(m.inventoryFocus()
+                    ? "magic.arcaneguilds.cast_bound_key" : "magic.arcaneguilds.cast_bound_focus"), true);
             return;
         }
         if (!behavior.bypassesCooldown() && !d.canCast(m, now(p))) {
@@ -1322,6 +1332,7 @@ public final class Casting {
         if (!d.hasChosen()
                 || d.revision != t.revision
                 || d.mana() < manaCost(p, d, m)
+                || !castEquipmentReady(p, m)
                 || !ModNetwork.owns(p, m)
                 || !p.isAlive()
                 || p.isSpectator() || stunned(p)) return;
@@ -1977,7 +1988,7 @@ public final class Casting {
             reactionDamage = dealt;
             hitFx(p, m, body(e), dealt, bonus, false);
             if (m.behavior().flag("item", false)) WeaponArts.artHit(p, m, e, dealt);
-            if (PowerUps.chainLightning(p, m)) chainLightning(p, e, dealt);
+            if (PowerUps.chainLightning(p, m) || m.behavior().flag("chain_lightning", false)) chainLightning(p, e, dealt);
             PowerUps.finisher(p, e, finalDamage);
             // Step 2.8: Control magics slow whatever their spells hit for half a second.
             if (role == com.arcaneguilds.magic.kit.MagicRole.CONTROL && e.isAlive() && m.behavior().num("slow_fraction", 0) <= 0)
@@ -2175,18 +2186,18 @@ public final class Casting {
     private static final class ShotStep {
         final SpellShot shot;
         final Vec3 oldPos, end;
-        final boolean blockedByBlock;
+        final Direction blockFace;
         final WallHit wall;
         final LivingEntity earliestMob;
         final double earliestDistSq;
         boolean killedInClash;
 
-        ShotStep(SpellShot shot, Vec3 oldPos, Vec3 end, boolean blockedByBlock, WallHit wall,
+        ShotStep(SpellShot shot, Vec3 oldPos, Vec3 end, Direction blockFace, WallHit wall,
                  LivingEntity earliestMob, double earliestDistSq) {
             this.shot = shot;
             this.oldPos = oldPos;
             this.end = end;
-            this.blockedByBlock = blockedByBlock;
+            this.blockFace = blockFace;
             this.wall = wall;
             this.earliestMob = earliestMob;
             this.earliestDistSq = earliestDistSq;
@@ -2296,11 +2307,14 @@ public final class Casting {
                     double step = Math.min(s.speed * slow, Math.max(0, s.maxDistance - s.traveled));
                     nextPos = oldPos.add(s.direction.scale(step));
                 }
-                Vec3 blockEnd = s.owner.level().clip(new ClipContext(oldPos, nextPos,
-                        ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, s.owner)).getLocation();
+                var blockHit = s.owner.level().clip(new ClipContext(oldPos, nextPos,
+                        ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, s.owner));
+                Vec3 blockEnd = blockHit.getLocation();
                 WallHit wall = wallHit(s.owner, oldPos, blockEnd);
                 Vec3 end = wall != null ? wall.at : blockEnd;
-                boolean blockedByBlock = wall == null && blockEnd.distanceToSqr(nextPos) > 1e-6;
+                Direction blockFace = wall == null && blockHit.getType() == HitResult.Type.BLOCK
+                        && (s.bounces > 0 || blockEnd.distanceToSqr(nextPos) > 1e-6)
+                        ? blockHit.getDirection() : null;
                 LivingEntity earliest = null;
                 double earliestDist = Double.MAX_VALUE;
                 if (!s.pierce) {
@@ -2311,7 +2325,7 @@ public final class Casting {
                             .orElse(null);
                     if (earliest != null) earliestDist = oldPos.distanceToSqr(body(earliest));
                 }
-                steps.add(new ShotStep(s, oldPos, end, blockedByBlock, wall, earliest, earliestDist));
+                steps.add(new ShotStep(s, oldPos, end, blockFace, wall, earliest, earliestDist));
                 return false;
             });
         }
@@ -2384,6 +2398,7 @@ public final class Casting {
                             }
                         }
                         if (shouldHit && shotHit(s, target)) {
+                            if (s.move.behavior().flag("push_on_impact", false)) pushFromShot(s, target);
                             landed(s.owner, s.move, target);
                             s.struck.add(target);
                         }
@@ -2398,9 +2413,7 @@ public final class Casting {
                         if (s.struck.add(e)) {
                             if (s.castHits != null) s.castHits.merge(e, 1, Integer::sum);
                             if (shotHit(s, e)) {
-                                double kb = s.move.behavior().num("knockback", 0.0);
-                                double vp = s.move.behavior().num("vertical_push", 0.14);
-                                if (kb > 0) e.push(s.direction.x * kb, vp, s.direction.z * kb);
+                                pushFromShot(s, e);
                                 landed(s.owner, s.move, e);
                             }
                         }
@@ -2412,10 +2425,18 @@ public final class Casting {
                     if (!s.move.behavior().flag("break_guard", false) || !breakGuard(s.owner, step.wall.guard))
                         clash(step.wall.guard, step.wall.at, s.owner);
                     done = true;
-                } else if (step.blockedByBlock) {
-                    if (s.domeOnEnd)
-                        blastRaw(s.owner, s.move, step.end, s.domeRadius, s.damage, s.spellMult, s.struck);
-                    done = true;
+                } else if (step.blockFace != null) {
+                    if (s.bounces > 0) {
+                        Vec3 normal = Vec3.atLowerCornerOf(step.blockFace.getNormal());
+                        s.direction = s.direction.subtract(normal.scale(2 * s.direction.dot(normal)));
+                        s.traveled += step.oldPos.distanceTo(step.end);
+                        s.pos = step.end.add(normal.scale(0.01));
+                        s.bounces--;
+                    } else {
+                        if (s.domeOnEnd)
+                            blastRaw(s.owner, s.move, step.end, s.domeRadius, s.damage, s.spellMult, s.struck);
+                        done = true;
+                    }
                 } else {
                     s.pos = step.end;
                     s.traveled += step.oldPos.distanceTo(step.end);
@@ -2454,6 +2475,14 @@ public final class Casting {
                 com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p), null);
         shot.weaponRound = round;
         shots.computeIfAbsent(p, ignored -> new ArrayList<>()).add(shot);
+    }
+
+    private static void pushFromShot(SpellShot shot, LivingEntity target) {
+        double strength = shot.move.behavior().num("knockback", 0);
+        if (strength > 0) {
+            target.push(shot.direction.x * strength, shot.move.behavior().num("vertical_push", 0.14),
+                    shot.direction.z * strength);
+        }
     }
 
     private static boolean shotHit(SpellShot shot, LivingEntity target) {
@@ -2634,7 +2663,14 @@ public final class Casting {
                 if (time < r.nextDue) return false;
                 for (var e : areaTargets(p, r.move, r.at, r.radius, List.of())) {
                     if (r.resetImmunity) e.invulnerableTime = 0;
-                    hit(p, r.move, e, r.damagePerWave, r.spellMult);
+                    if (hit(p, r.move, e, r.damagePerWave, r.spellMult)) {
+                        double strength = r.move.behavior().num("knockback", 0);
+                        if (strength > 0) {
+                            Vec3 away = new Vec3(e.getX() - r.at.x, 0, e.getZ() - r.at.z).normalize();
+                            e.push(away.x * strength, 0.14, away.z * strength);
+                            e.hurtMarked = true;
+                        }
+                    }
                 }
                 r.wavesLeft--;
                 r.nextDue += r.interval;
@@ -2981,6 +3017,18 @@ public final class Casting {
         if (guards.get(p) == g) guards.remove(p);
         for (var part : g.parts) part.discard();
         fx(p, g.move, "end", g.center, g.center.add(g.normal), 2, 1);
+    }
+
+    /** Whether this move currently protects its caster with a guard or damage-cutting aura. */
+    public static boolean protecting(ServerPlayer p, MoveDef move) {
+        var guard = guards.get(p);
+        if (guard != null && guard.move.id().equals(move.id())) return true;
+        var aura = auras.get(p);
+        var b = move.behavior();
+        return aura != null && aura.move.id().equals(move.id()) && now(p) < aura.until
+                && (aura.plates > 0 || b.num("damage_reduction", 0) > 0
+                || b.num("melee_cut", 0) > 0 || b.num("spell_cut", 0) > 0 || b.num("projectile_cut", 0) > 0
+                || b.num("other_cut", 0) > 0);
     }
 
     /** Remaining defensive plates from an active aura (such as Iron Hide), or 0. */

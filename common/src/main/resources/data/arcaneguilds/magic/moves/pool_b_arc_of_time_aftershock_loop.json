@@ -1,27 +1,26 @@
 {
   "title": "Arc of Time: Aftershock Loop",
   "slot": 4,
-  "role": "single_target",
-  "shape": "strike",
+  "role": "aoe",
+  "shape": "lane",
   "cast": {
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 6,
-  "cooldown_ticks": 27,
+  "cost": 7,
+  "cooldown_ticks": 37,
   "damage": 14,
-  "range": 6,
-  "radius": 0,
-  "max_targets": 1,
+  "range": 16,
+  "radius": 0.9,
+  "max_targets": 4,
   "behavior": {
-    "type": "arcaneguilds:dash",
-    "width": 0.75,
-    "stop_offset": 0.9,
-    "knockback": 0.5,
-    "launch_y": 0.15,
+    "type": "arcaneguilds:lane",
+    "follow_up_delay": 14,
+    "follow_up_damage": 5,
+    "width": 0.9,
+    "scroll_quest": "weeklies/weekly_outlaw_chief",
     "step412": true,
-    "ladder_rank": "S",
-    "scroll_quest": "weeklies/weekly_outlaw_chief"
+    "ladder_rank": "S"
   },
   "fx": {
     "seal": "script_magic",

@@ -11,18 +11,17 @@
   "cost": 11,
   "cooldown_ticks": 21,
   "damage": 12,
-  "range": 16,
-  "radius": 2.8,
-  "max_targets": 6,
+  "range": 0,
+  "radius": 3.4,
+  "max_targets": 5,
   "behavior": {
     "type": "arcaneguilds:burst",
-    "aimed_ground": true,
-    "area_radius": 2.8,
-    "fx_height": 5.0,
-    "duration_ticks": 16,
+    "centered_on_caster": true,
+    "knockback": 0.6,
+    "effects": "slowness:25:0",
+    "scroll_quest": "eisenwald/the_lullaby_awakens",
     "step412": true,
-    "ladder_rank": "A",
-    "scroll_quest": "eisenwald/the_lullaby_awakens"
+    "ladder_rank": "A"
   },
   "fx": {
     "seal": "water",

@@ -3,24 +3,23 @@
   "school": "arcaneguilds:ice_make",
   "slot": 1,
   "role": "single_target",
-  "shape": "strike",
+  "shape": "bolt",
   "cast": {
     "type": "instant",
     "windup_ticks": 7
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 22,
   "damage": 12,
-  "range": 14,
+  "range": 22,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:dash",
-    "width": 0.7,
-    "stop_offset": 1.2,
-    "launch_y": 0.2,
-    "duration_ticks": 12,
-    "self_effects": "slow_falling:60:0"
+    "type": "arcaneguilds:projectile",
+    "speed": 2.4,
+    "width": 0.39,
+    "stun_ticks": 12,
+    "effects": "slowness:40:1"
   },
   "fx": {
     "preset": "arcaneguilds:falcon_heavenward",

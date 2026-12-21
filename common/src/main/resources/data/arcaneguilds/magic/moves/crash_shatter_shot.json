@@ -3,23 +3,22 @@
   "school": "arcaneguilds:crash",
   "slot": 4,
   "role": "aoe",
-  "shape": "burst",
+  "shape": "bolt",
   "cast": {
     "type": "instant",
     "windup_ticks": 10
   },
   "cost": 6,
-  "cooldown_ticks": 25,
+  "cooldown_ticks": 26,
   "damage": 12,
-  "range": 0,
-  "radius": 4,
-  "max_targets": 5,
+  "range": 16,
+  "radius": 2.2,
+  "max_targets": 4,
   "behavior": {
-    "type": "arcaneguilds:burst",
-    "centered_on_caster": true,
-    "area_radius": 4,
-    "duration_ticks": 14,
-    "knockback": 0.35
+    "type": "arcaneguilds:projectile",
+    "speed": 1.7,
+    "width": 0.4,
+    "projectile_blast_radius": 2.2
   },
   "fx": {
     "preset": "arcaneguilds:holy_nova",

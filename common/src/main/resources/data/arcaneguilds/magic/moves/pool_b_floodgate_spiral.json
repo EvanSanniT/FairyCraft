@@ -3,26 +3,24 @@
   "school": "arcaneguilds:water",
   "slot": 2,
   "role": "aoe",
-  "shape": "burst",
+  "shape": "lane",
   "cast": {
     "type": "instant",
     "windup_ticks": 8
   },
   "cost": 11,
-  "cooldown_ticks": 23,
+  "cooldown_ticks": 27,
   "damage": 15.0,
-  "range": 16,
-  "radius": 2.8,
+  "range": 18,
+  "radius": 1.3,
   "max_targets": 6,
   "behavior": {
-    "type": "arcaneguilds:burst",
-    "aimed_ground": true,
-    "area_radius": 2.8,
-    "fx_height": 5.0,
-    "duration_ticks": 16,
+    "type": "arcaneguilds:lane",
+    "width": 1.3,
+    "knockback": 0.7,
+    "scroll_quest": "galuna_island/the_ice_demon",
     "step412": true,
-    "ladder_prestige": 1,
-    "scroll_quest": "galuna_island/the_ice_demon"
+    "ladder_prestige": 1
   },
   "fx": {
     "seal": "water",

@@ -2,21 +2,23 @@
   "title": "Lightning God's Thunder Rain",
   "slot": 3,
   "role": "aoe",
-  "shape": "lane",
+  "shape": "rain",
   "cast": {
     "type": "instant",
     "windup_ticks": 8
   },
   "cost": 7,
-  "cooldown_ticks": 22,
+  "cooldown_ticks": 28,
   "damage": 12,
-  "range": 12,
-  "radius": 2,
-  "max_targets": 3,
+  "range": 16,
+  "radius": 3,
+  "max_targets": 5,
   "behavior": {
-    "type": "arcaneguilds:lane",
-    "width": 1.15,
-    "pierce": true
+    "type": "arcaneguilds:rain",
+    "waves": 3,
+    "wave_interval_ticks": 5,
+    "reset_immunity": true,
+    "stun_ticks": 5
   },
   "fx": {
     "preset": "arcaneguilds:fire_dragons_wing_attack",

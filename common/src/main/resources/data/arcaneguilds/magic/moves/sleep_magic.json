@@ -27,7 +27,7 @@
     "preset": "arcaneguilds:dark_ecriture_fear",
     "seal": "edolas_staves"
   },
-  "element": "earth",
+  "element": "arcane",
   "damage_type": "magic",
   "source": {
     "character": "Mystogan",

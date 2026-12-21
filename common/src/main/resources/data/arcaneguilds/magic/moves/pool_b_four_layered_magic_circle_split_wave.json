@@ -28,7 +28,7 @@
     "tint": "#CF97FF",
     "preset": "arcaneguilds:pool_b_four_layered_magic_circle_split_wave"
   },
-  "element": "earth",
+  "element": "arcane",
   "damage_type": "magic",
   "source": {
     "canon": false

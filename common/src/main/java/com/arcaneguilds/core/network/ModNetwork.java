@@ -413,6 +413,14 @@ public final class ModNetwork {
         int rev = Casting.state(p).revision;
         boolean practicing = PracticeArena.active(p);
         if (def.inventoryFocus()) {
+            String keyPrefix = "arcaneguilds:celestial_key_";
+            if (items.stream().anyMatch(id -> id.startsWith(keyPrefix))) {
+                if (matchesFocus(p, p.getMainHandItem(), items, rev, practicing)
+                        || matchesFocus(p, p.getOffhandItem(), items, rev, practicing)) return true;
+                items = items.stream().filter(id -> id.startsWith(keyPrefix)
+                        && Casting.drawnItem(p).equals("arcaneguilds:key_" + id.substring(keyPrefix.length()))).toList();
+                if (items.isEmpty()) return false;
+            }
             var inv = p.getInventory();
             for (int slot = 0; slot < inv.getContainerSize(); slot++)
                 if (matchesFocus(p, inv.getItem(slot), items, rev, practicing)) return true;

@@ -24,7 +24,8 @@
     "slow_ticks": 20,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "tower_of_heaven/the_towers_holy_mage"
+    "scroll_quest": "tower_of_heaven/the_towers_holy_mage",
+    "drawn_key": "arcaneguilds:key_virgo"
   },
   "fx": {
     "seal": "celestial_spirit",
@@ -35,7 +36,5 @@
   "damage_type": "magic",
   "source": {
     "canon": true
-  },
-  "requires_item": "arcaneguilds:celestial_key_leo",
-  "inventory_focus": true
+  }
 }
