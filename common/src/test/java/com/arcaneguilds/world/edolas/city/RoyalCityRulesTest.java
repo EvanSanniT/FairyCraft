@@ -110,4 +110,77 @@ class RoyalCityRulesTest {
         assertEquals(240, RoyalCityRules.roundDistance(237));
         assertEquals(1250, RoyalCityRules.roundDistance(1262));
     }
+
+    @Test
+    void blockoutBoxesStayInsideTheBuild() throws Exception {
+        var l = layout();
+        assertTrue(l.boxes().size() > 100, "Phase B blockout is in the layout");
+        for (var b : l.boxes()) {
+            assertTrue(b.x0() >= -l.margin() && b.x1() < l.size() + l.margin(), b.toString());
+            assertTrue(b.z0() >= -l.margin() && b.z1() < l.size() + l.margin(), b.toString());
+            assertTrue(b.y0() >= -l.depth() && b.y1() <= l.height(), b.toString());
+            assertTrue(b.block().startsWith("minecraft:"), "vanilla blocks only: " + b);
+        }
+    }
+
+    @Test
+    void arenasAndTheGateStayOpen() throws Exception {
+        var l = layout();
+        for (String name : new String[] {"plaza", "palace_forecourt", "hangar", "gate", "gate_outside"}) {
+            int[] s = l.spot(name);
+            for (int dx = -2; dx <= 2; dx++)
+                for (int dz = -2; dz <= 2; dz++)
+                    for (int y = 0; y <= 3; y++) {
+                        boolean solid = false;
+                        for (var b : l.boxes())
+                            if (b.sets(s[0] + dx, y, s[2] + dz)) solid = b.mode() != RoyalCityRules.Mode.AIR;
+                        assertTrue(!solid, name + " is blocked at " + dx + "," + y + "," + dz);
+                    }
+        }
+    }
+
+    @Test
+    void avenuesStayClearSouthOfThePalace() throws Exception {
+        var l = layout();
+        for (int t = 31; t < l.size() - 2; t++)
+            for (int a = 92; a <= 99; a++)
+                for (int y = 1; y <= 3; y++) {
+                    boolean ns = false, ew = false;
+                    for (var b : l.boxes()) {
+                        if (b.sets(a, y, t)) ns = b.mode() != RoyalCityRules.Mode.AIR;
+                        if (t < l.size() - 2 && t >= 2 && b.sets(t, y, a)) ew = b.mode() != RoyalCityRules.Mode.AIR;
+                    }
+                    assertTrue(!ns, "north-south avenue blocked at " + a + "," + y + "," + t);
+                    assertTrue(!ew, "east-west avenue blocked at " + t + "," + y + "," + a);
+                }
+    }
+
+    @Test
+    void boxStepsCoverEveryBoxInOrderWithinBudget() throws Exception {
+        var l = layout();
+        int seen = 0;
+        for (int k = 0; k < l.boxSteps().size(); k++) {
+            var step = l.boxStep(k);
+            assertTrue(!step.isEmpty());
+            long v = 0;
+            for (var b : step) v += b.volume();
+            assertTrue(step.size() == 1 || v <= RoyalCityRules.BOX_BUDGET, "step " + k + " is " + v);
+            assertEquals(l.boxes().get(seen), step.get(0));
+            seen += step.size();
+        }
+        assertEquals(l.boxes().size(), seen);
+        assertEquals(l.slices() + l.boxSteps().size(), l.steps());
+    }
+
+    @Test
+    void shellsAreHollowAndWallsHaveNoLid() {
+        var shell = new RoyalCityRules.Box(0, 0, 0, 4, 4, 4, "minecraft:stone", RoyalCityRules.Mode.SHELL);
+        assertTrue(shell.sets(0, 2, 2));
+        assertTrue(shell.sets(2, 4, 2), "a shell has a roof");
+        assertTrue(!shell.sets(2, 0, 2), "and no floor");
+        assertTrue(!shell.sets(2, 2, 2), "and is hollow");
+        var walls = new RoyalCityRules.Box(0, 0, 0, 4, 4, 4, "minecraft:stone", RoyalCityRules.Mode.WALLS);
+        assertTrue(!walls.sets(2, 4, 2));
+        assertEquals(125, walls.volume());
+    }
 }

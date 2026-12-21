@@ -31,7 +31,8 @@ import java.util.UUID;
  * {@code /edolas city build} finds a wide, flat stretch of Royal Plains near the arrival point (or builds round a
  * staff member with {@code build here}) and raises the city there one 16 x 16 slice a tick: a stone plinth at street
  * level with the sky cleared above it, the walls and south gate, two avenues with a lacrima conduit down each, the
- * round central plaza, and a ring of lacrima lights on every named spot. When it is done it marks the city box
+ * round central plaza, and a ring of lacrima lights on every named spot; then (Phase B) the blockout of every district
+ * and the palace, a few boxes a tick ({@code boxes} in the layout, from tools/art/edolas/make_royal_city.py). When it is done it marks the city box
  * ({@link FactionWorld#setCity}), so Royal land, the watch, the captains' arenas, the raid hangar and the sky islands
  * all find it. The district buildings come in Phase B.
  *
@@ -126,8 +127,9 @@ public final class RoyalCity {
         }
         ServerLevel level = server.getLevel(Edolas.LEVEL);
         if (level == null) return;
-        if (data.nextSlice < l.slices()) {
-            slice(level, l, data.origin, data.nextSlice);
+        if (data.nextSlice < l.steps()) {
+            if (data.nextSlice < l.slices()) slice(level, l, data.origin, data.nextSlice);
+            else for (var b : l.boxStep(data.nextSlice - l.slices())) place(level, data.origin, b);
             data.nextSlice++;
             data.setDirty();
             return;
@@ -188,6 +190,33 @@ public final class RoyalCity {
 
     private static void set(ServerLevel level, BlockPos pos, BlockState state) {
         if (level.getBlockState(pos) != state) level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+    }
+
+    /** Phase B: one blockout box, at the city's origin. */
+    static void place(ServerLevel level, BlockPos origin, RoyalCityRules.Box b) {
+        BlockState state = b.mode() == RoyalCityRules.Mode.AIR ? AIR : block(b.block());
+        if (state == null) return;
+        var pos = new BlockPos.MutableBlockPos();
+        for (int x = b.x0(); x <= b.x1(); x++)
+            for (int y = b.y0(); y <= b.y1(); y++)
+                for (int z = b.z0(); z <= b.z1(); z++)
+                    if (b.sets(x, y, z)) set(level, pos.set(origin.getX() + x, origin.getY() + y, origin.getZ() + z), state);
+    }
+
+    private static final java.util.Map<String, BlockState> BLOCKS = new java.util.HashMap<>();
+
+    /** A block id's default state, or null (logged once) if no such block exists. */
+    private static @Nullable BlockState block(String id) {
+        return BLOCKS.computeIfAbsent(id, k -> {
+            var key = net.minecraft.resources.ResourceLocation.tryParse(k);
+            var found = key == null ? java.util.Optional.<Block>empty()
+                    : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(key);
+            if (found.isEmpty()) {
+                LOGGER.error("Royal City: no block {}", k);
+                return null;
+            }
+            return found.get().defaultBlockState();
+        });
     }
 
     /** A ring of lacrima lights in the street round every street-level spot, so staff can find them before Phase B. */
@@ -296,8 +325,8 @@ public final class RoyalCity {
         var l = layout(server);
         String text = switch (data.state) {
             case NONE -> "No Royal City yet. /edolas city build finds a site near the arrival point; /edolas city build here builds round you.";
-            case BUILDING -> "The Royal City is rising at " + data.origin.toShortString() + ": slice " + data.nextSlice
-                    + " of " + (l == null ? "?" : l.slices()) + ".";
+            case BUILDING -> "The Royal City is rising at " + data.origin.toShortString() + ": step " + data.nextSlice
+                    + " of " + (l == null ? "?" : l.steps()) + " (" + (l == null ? "?" : l.slices()) + " groundwork, then the buildings).";
             case BUILT -> "The Royal City is built at " + data.origin.toShortString() + " (layout version " + data.version
                     + (l != null && l.version() > data.version ? ", " + l.version() + " is waiting" : "") + ").";
         };
@@ -368,7 +397,7 @@ public final class RoyalCity {
         }
         start(server, origin, src.getEntity() instanceof ServerPlayer p ? p : null);
         BlockPos gate = spot(server, "gate");
-        int seconds = l.slices() / 20 + 1;
+        int seconds = l.steps() / 20 + 1;
         src.sendSuccess(() -> Component.literal("The Royal City starts to rise: its gate will be at " + gate.toShortString()
                 + ". It takes about " + seconds + " s (a short stall while its chunks load). /edolas city tp goes there."), true);
         return 1;

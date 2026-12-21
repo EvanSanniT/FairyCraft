@@ -4,7 +4,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -23,13 +25,37 @@ public final class RoyalCityRules {
         }
     }
 
+    /** How a box is filled: every block, the sides and top, the four sides, or cleared. */
+    public enum Mode { FILL, SHELL, WALLS, AIR }
+
+    /** One blockout box (Phase B), local corners included, and the block id it is made of. */
+    public record Box(int x0, int y0, int z0, int x1, int y1, int z1, String block, Mode mode) {
+        public long volume() {
+            return (long) (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1);
+        }
+
+        /** Whether the box puts a block at local (x, y, z) (a corner-inclusive test of its mode). */
+        public boolean sets(int x, int y, int z) {
+            if (x < x0 || x > x1 || y < y0 || y > y1 || z < z0 || z > z1) return false;
+            boolean side = x == x0 || x == x1 || z == z0 || z == z1;
+            return switch (mode) {
+                case FILL, AIR -> true;
+                case SHELL -> side || y == y1;
+                case WALLS -> side;
+            };
+        }
+    }
+
+    /** Blocks of box volume placed per tick after the groundwork (a box bigger than this gets a tick to itself). */
+    public static final long BOX_BUDGET = 20_000;
+
     /**
      * The parsed layout. {@code size} is the side inside the walls, {@code margin} the paved terrace outside them,
      * {@code depth} how far below the street the plinth and the city box go, {@code height} how high the sky is
      * cleared and the box reaches, {@code wall} the walls' height.
      */
     public record Layout(int version, int size, int margin, int depth, int height, int wall,
-                         Map<String, int[]> spots, Map<String, Area> districts) {
+                         Map<String, int[]> spots, Map<String, Area> districts, List<Box> boxes, List<Integer> boxSteps) {
         public int[] spot(String name) {
             return spots.get(name);
         }
@@ -46,6 +72,17 @@ public final class RoyalCityRules {
 
         public int slices() {
             return slicesPerSide() * slicesPerSide();
+        }
+
+        /** Every tick of a build: the groundwork slices, then the box steps. */
+        public int steps() {
+            return slices() + boxSteps.size();
+        }
+
+        /** The boxes placed in box step {@code k} (0-based, after the slices), in order. */
+        public List<Box> boxStep(int k) {
+            int from = boxSteps.get(k), to = k + 1 < boxSteps.size() ? boxSteps.get(k + 1) : boxes.size();
+            return boxes.subList(from, to);
         }
 
         /** The district a local position is in, or "streets". */
@@ -69,8 +106,32 @@ public final class RoyalCityRules {
             JsonArray a = e.getValue().getAsJsonArray();
             districts.put(e.getKey(), new Area(a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt(), a.get(3).getAsInt()));
         }
+        var boxes = new ArrayList<Box>();
+        if (root.has("boxes"))
+            for (var e : root.getAsJsonArray("boxes")) {
+                JsonArray a = e.getAsJsonArray();
+                boxes.add(new Box(a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt(), a.get(3).getAsInt(),
+                        a.get(4).getAsInt(), a.get(5).getAsInt(), a.get(6).getAsString(),
+                        Mode.valueOf(a.get(7).getAsString().toUpperCase(java.util.Locale.ROOT))));
+            }
         return new Layout(root.get("version").getAsInt(), root.get("size").getAsInt(), root.get("margin").getAsInt(),
-                root.get("depth").getAsInt(), root.get("height").getAsInt(), root.get("wall").getAsInt(), spots, districts);
+                root.get("depth").getAsInt(), root.get("height").getAsInt(), root.get("wall").getAsInt(), spots, districts,
+                List.copyOf(boxes), steps(boxes));
+    }
+
+    /** Where each box step starts: consecutive boxes grouped until their volume passes {@link #BOX_BUDGET}. */
+    static List<Integer> steps(List<Box> boxes) {
+        var out = new ArrayList<Integer>();
+        long used = BOX_BUDGET;
+        for (int i = 0; i < boxes.size(); i++) {
+            long v = boxes.get(i).volume();
+            if (used + v > BOX_BUDGET) {
+                out.add(i);
+                used = 0;
+            }
+            used += v;
+        }
+        return List.copyOf(out);
     }
 
     // ---- choosing a site ----

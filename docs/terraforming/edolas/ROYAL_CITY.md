@@ -87,7 +87,7 @@ their feet. The build sets the city box itself (ground - 12 to ground + 64), so 
 - `RoyalCityRules.java` (pure) and JUnit: site scoring, the box from the bounds, district lookup by position.
 - `/edolas city where` answers "where is the Royal City?" in game, with the coordinates and the direction.
 
-**Phase B: blockout.** Walls, gates, main streets, plaza, palace massing and terraces, district footprints and the
+**Phase B: blockout. Done (local), Dec 21; see "Phase B as built" below.** Walls, gates, main streets, plaza, palace massing and terraces, district footprints and the
 undercity tunnels, in plain blocks. Walk it in game for scale and travel time (gate to palace in about 40 s on foot).
 
 **Phase C: wiring.**
@@ -119,6 +119,24 @@ already set a box, screenshots for Evan (gate, plaza, palace, Works, undercity, 
 - Protection (decision 3): breaking and placing blocks in the build, and explosions, are blocked except for staff in
   creative.
 - `/royalcity` for everyone, `/edolas city where|status|tp` for staff. `RoyalCityRulesTest`: 8 tests.
+
+## Phase B as built
+
+- `tools/art/edolas/make_royal_city.py` writes 753 boxes (about 146,000 blocks of volume) into `royal_city.json`
+  (`boxes`, layout version 2). Each box is a corner pair, a vanilla block and a mode: `fill`, `shell` (sides and top),
+  `walls` or `air` (doors, windows, the undercity).
+- `RoyalCity` places them after the groundwork, in order, grouped into steps of at most 20,000 blocks of volume a tick
+  (one tick for a bigger box). `/edolas city status` counts the steps.
+- What's in it: the stepped three-tier keep with gold bands, the glass and lacrima spire and two wings; the
+  forecourt with lamp masts; the prison block; the airship hangar east of the forecourt (spot `hangar` moved to it);
+  two barracks halls, the drill yard and the watchtower; the Works' pumping hall with roof pipes and two sheds;
+  the plaza's ring fountain (dry in the middle, for the arena) and eight lamps; the market's boardwalk ring with ten
+  stalls and four shops; two rows of seven terraced homes and the hedged fountain park; stables and the vehicle yard by
+  the gate; lamp masts every 16 blocks down both avenues; the undercity tunnel and the black market's vault under
+  the south avenue, with a grate up to the street.
+- Tests (13 now) check that every box stays inside the build, the arenas and the gate stay open, the avenues stay
+  clear south of the palace, and the steps cover every box within the budget.
+- Preview renders (three.js, not in game): `media/e2.1-royal-city-blockout.png`, `media/e2.1-royal-city-palace.png`.
 
 ## 4. Decisions for Brad and Evan
 
