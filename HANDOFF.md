@@ -1,20 +1,37 @@
-# Phase 4 Part 8 · 30 distinct pool spells per school
+# Phase 4 Part 8 · 30 spells per school
 
-Last agent Codex, 2026-12-21. Branch `magic/p4-pools-30` from `319e5ed9`. See [pool progression](docs/magic/codex-implementation-plan.md#phase-2-magic-progression-and-combos) and Evan’s Part 8 brief.
+Last agent Codex, 2026-12-21. Branch `magic/p4-pools-30` from `319e5ed9`. [Plan](docs/magic/codex-implementation-plan.md#phase-2-magic-progression-and-combos).
 
-- Done — opened the branch (a4ff332d). [NAMES-P8.md](NAMES-P8.md) at this commit lists 60 additions and 26 proposed renames. Run `git log -1 --oneline -- NAMES-P8.md` for the proposal hash.
-- In progress — Evan approved all names at b1ebbdb1. Building the five pools. Fresh audit at 319e5ed9 has 1,218 near-copy rows (checked-in report has 1,239). Direct wiki requests returned HTTP 402. The 13 canon labels use the checked Gray, Lyon and Lucy lists in the repository.
-- Next — implement through generators, retain all other titles while differentiating mechanics, check tune, hold and cooldown floors, reach, sources and PoolLadder. Add individual presets in Part8Looks and KnownFxPresets outside Gemini’s edits. No warning circles. Run the audit, FairFightsRulesTest, builds, GameTests and client checks. Report per-school deltas for Claude.
-- Tests — verified 12 additions per short pool, 86 unique titles absent from the CSV after normalization, 26 direct same-pool pairs and unstarred Wave B originals. No runtime changes. Build, JUnit, GameTests and both clients unrun on this branch as of 2026-12-21.
-- Decisions — exclude arsenal from the 30. Keep canon names, terrain, Slayer moves and Part 4 fairness fixes unchanged. Restore pool_b_firebreak_guard and pool_b_giant_knee_guard after spell_audit_fixes.main().
-- How to run — `git switch magic/p4-pools-30`, then `git diff --check 319e5ed9..HEAD`. Compare NAMES-P8.md against tools/data/pools412.py and inspect docs/magic/audit/spells.csv alongside common/src/main/resources/data/arcaneguilds/magic/schools/.
-- Scope discovery — PoolLadder filters out 12 item moves even on schools with 30 raw entries. Before this patch 36 schools have 18 eligible, Fire 19 and Demon 17. Do not count equipment or change Slayers.
+## In progress
 
-## Implementation checkpoint after bd33ce54
-Evan accepts item spells toward 30 and wants them visible. The five short schools have 12 new scroll moves each. 26 new titles reuse prior save ids. Generator, basic mechanics and looks in place. Run `python3 tools/data/pools_p8.py` last. Still to do — render drawn school gear, deepen mechanics and differentiate remaining copies, run tests and audit. Build unverified at this checkpoint.
-- 48471fe9 added 86 profiles. First common test pass 516/518 including FairFightsRulesTest. Corrected two exact roster counts (+60) and added a waist display for the selected magic item using its existing shelf icon. Pending rerun.
-- f236c2bf common tests green. Superseded the flat icon per Evan’s clarification with solid Wardrobe-style geometry on the torso, back, ankle, head or wrist. Updated the dungeon test to require both generations of loot across fixed seeds. Needs visual checks and final rerun.
-- 10c4c3b3 replaced shelf sprites with baked 3D models. Added a viewer sync GameTest, 467 explicit secondary combat jobs, distinct spell cadences and direct school presets. The audit now checks direct lookup before donor aliases as the client does. First full GameTest run at f236c2bf had 3 failures of 590 (dungeon scroll assertion updated, Sky Bank warm-up and finale walls pending rerun). Updated tests in progress.
-- 4aaf7282 first rework pass. Restored the historic starter sheet budgets for Lance and Snow Dragon after its regression check. Run FC_BENCH_P8_GEAR=1 ./gradlew :neoforge:runBenchClient to review accessory silhouettes.
-- 38f52723 restored the missing Lance slow after Memory Copy failed in the earlier build (590/591 passed including the new accessory test). Added aimed multi-target selection, follow-ups, conditional protection and activation effects. Full rerun and 3D checks pending.
-- 497b16d4 adds spell interactions. After a concurrent Gradle compile collided with the client bench, run one Gradle process with :common:clean before verification. Pinned seven additional legacy deliveries that drifted after a Wave B regeneration.
+Evan requested an immediate stop and push for Claude to take over. No draft PR yet. Do not merge, tag, release or push to main. Claude owns remaining checks and GitHub follow-up.
+
+## Done
+
+- b1ebbdb1 and bd33ce54 record the 60 additions and 26 original renames approved by Evan. Wiki returned 402, so canon labels rely on repo references.
+- 48471fe9 through 748cbf8f bring Ice-Make, Requip, Card, Guns and Celestial to 30 ladder spells each with chest scrolls. 467 more entries get combat traits. See tools/data/pools_p8.py, pool_traits.py, Part8Combat, Part8Looks and Part8Presets. 497b16d4 adds targeting and interactions. Preserve Slayer and Part 4 exclusions.
+- 10c4c3b3 and 4aaf7282 implement solid, posed accessories for 150 magic_item entries with shared shapes, school colour, rarity trim and viewer sync. Evan accepts equipment spells counting elsewhere and wants 3D cosmetic-style depth. [NeoForge side capture](docs/magic/media/part8/school-gear-side.png) shows Water vial, bracelet and pendant. PoolLadder still excludes equipment.
+- This checkpoint updates localization and donor handling, static CSV, comparison tool and front bench setup. The first front shot showed power-ups because scene initialization cleared the wardrobe selection. Fix unverified.
+
+## Tests and decisions
+
+2026-12-21 common JUnit 518/518 including FairFightsRulesTest, Fabric and NeoForge loader builds passed before final bench change. 703 matchups, 183 above 75%, 5 high and 7 low outliers. Review Celestial 76.2%, Guns 70.1%, Requip 35.5%. Previous GameTests 590/591 before Lance slow restoration in 38f52723. Stopped 592-test rerun at Evan's request. NeoForge bench side verified, Fabric client pending. No complete VFX, performance, reduced-motion or old-world check.
+
+Fresh base audit 1,218 near-copy rows (older checked-in CSV 1,239), now 503 of 1,859. Restoring old preset IDs in memory leaves 903. Remaining 268 Slayer and 235 non-Slayer outside pool_moves. No non-Slayer pool flags for near-copies. Static CSV has blank live columns. 704 borrowed looks, 709 theme reviews and 13 theme ideas remain. No name, band, element or reach flags.
+
+## Next and how to run
+
+1. Review behavior against NAMES-P8.md. Some concepts are approximations, including Joker’s Switch (dodge/invisibility), Ice Clone (backstep plus delayed burst) and Evening Wish (immediate healing). Review shared look silhouettes with Gemini.
+2. Run the final generator only. Historical pools412.py replay drifts unrelated legacy entries including Slayers. Never commit those. If running spell_audit_fixes.main restore pool_b_firebreak_guard and pool_b_giant_knee_guard afterwards.
+3. Run serially on JDK 21, check front and side, then open a draft PR with per-school table for Claude review. Do not wait on GitHub for Evan.
+
+```sh
+python tools/data/pools_p8.py
+python tools/audit/spell_audit.py
+base=$(mktemp -d)
+git archive 319e5ed9 tools common/src/main | tar -xC "$base"
+(cd "$base" && python tools/audit/spell_audit.py --output /tmp/part8before.csv)
+python tools/audit/part8.py /tmp/part8before.csv docs/magic/audit/spells.csv
+./gradlew build :common:test :neoforge:runGameTestServer
+FC_BENCH_P8_GEAR=1 ./gradlew :fabric:runBenchClient :neoforge:runBenchClient
+```

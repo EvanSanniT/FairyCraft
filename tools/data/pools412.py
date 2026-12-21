@@ -166,6 +166,25 @@ def write(path, value):
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def update_translations(additions):
+    """Only replace move keys in this wave, preserving unrelated translations and formatting."""
+    text = LANG.read_text(encoding="utf-8")
+    pending = dict(additions)
+
+    def translate(match):
+        key = match.group(2)
+        if key not in pending:
+            return match.group(0)
+        return match.group(1) + json.dumps(pending.pop(key), ensure_ascii=False)
+
+    text = re.sub(r'(?m)^( *"(move\.arcaneguilds\.[a-z0-9_]+)": *)"[^\n]*?"(?=,?$)', translate, text)
+    if pending:
+        rows = [f"  {json.dumps(key)}: {json.dumps(title, ensure_ascii=False)}" for key, title in pending.items()]
+        text = text.rstrip().removesuffix("}").rstrip() + ",\n" + ",\n".join(rows) + "\n}\n"
+    assert json.loads(text).items() >= additions.items()
+    LANG.write_text(text, encoding="utf-8")
+
+
 def slug(title):
     ascii_title = unicodedata.normalize("NFKD", title.casefold()).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "_", ascii_title.replace("'", "")).strip("_")
@@ -249,6 +268,7 @@ def convert(move, target, index):
     result = copy.deepcopy(move)
     result.pop("signature", None)
     result["behavior"].pop("clash_roar", None)
+    result["behavior"].pop("technique", None)
     for key in ("form", "requires_item", "inventory_focus"):
         result.pop(key, None)
         if key in target:
@@ -408,15 +428,11 @@ def main():
 
     save_looks(aliases)
     save_chests(chests)
-    lang = read(LANG)
     # Part 8 preserves these ids and replaces approved original titles in its final pass.
     from pools_p8 import RENAMES
     for key, (title, _) in RENAMES.items():
         additions["move.arcaneguilds." + key] = title
-    changed = {key: title for key, title in additions.items() if lang.get(key) != title}
-    if changed:
-        lang.update(changed)
-        write(LANG, lang)
+    update_translations(additions)
     print(f"Generated {len(aliases)} Wave B moves across {len(schools)} schools")
     import pools_p8
     pools_p8.main()

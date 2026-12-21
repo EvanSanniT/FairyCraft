@@ -897,8 +897,9 @@ final class AutoBench {
             LookScenes.originBench = false;
             LookScenes.armourPage = -1;
             LookScenes.spiritPage = -1;
-            LookScenes.wardrobeBench = mode;
             LookBench.show(LookScenes.Scene.POWERUPS, root.resolve(jobName));
+            // show resets the formers on a scene change, including the wardrobe selection.
+            LookScenes.wardrobeBench = mode;
         }));
     }
 

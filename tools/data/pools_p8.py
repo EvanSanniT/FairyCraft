@@ -4,7 +4,7 @@ from pathlib import Path
 from pool_traits import TRAITS
 
 from balance313 import max_reach, score_move, move_kind
-from pools412 import MAGIC, LANG, CHESTS, NAMESPACE as NS, read, write, save_chests, slug
+from pools412 import MAGIC, update_translations, CHESTS, NAMESPACE as NS, read, write, save_chests, slug
 from spell_audit_fixes import replace, tune
 
 JAVA = Path("common/src/main/java/com/arcaneguilds/magic/kit")
@@ -386,12 +386,12 @@ def main():
         if group := move["behavior"].get("scroll_chest"):
             chests[group].append(NS + key)
     save_chests(chests)
-    lang = read(LANG)
+    lang = {}
     for key in sorted(changed | TRAITS.keys()):
         write(MAGIC / "moves" / (key + ".json"), moves[key])
         if key in changed:
             lang["move.arcaneguilds." + key] = moves[key]["title"]
-    write(LANG, lang)
+    update_translations(lang)
     entries = ",\n".join(f'            "{NS}{key}"' for key in sorted(changed | TRAITS.keys()))
     (JAVA / "Part8Presets.java").write_text("""package com.arcaneguilds.magic.kit;
 
@@ -403,7 +403,7 @@ public final class Part8Presets {
 
     public static final Set<String> IDS = Set.of(new String[] {
 """ + entries + "});\n}\n")
-    print(f"Authored {len(changed)} spells")
+    print(f"Authored {len(changed)} spells and reworked {len(TRAITS)} additional pool entries")
 
 
 if __name__ == "__main__":
