@@ -15,11 +15,11 @@
   "radius": 3,
   "max_targets": 5,
   "behavior": {
-    "type": "arcaneguilds:delayed_burst",
     "delay_ticks": 10,
     "ladder_rank": "S",
-    "step412": true,
     "scroll_quest": "weeklies/weekly_outlaw_chief",
+    "step412": true,
+    "type": "arcaneguilds:delayed_burst",
     "technique": "slam"
   },
   "fx": {

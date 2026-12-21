@@ -4,10 +4,10 @@
   "element": "physical",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "width": 0.35,
     "kind": "lane_cut",
     "scroll_chest": "common_chest",
+    "type": "arcaneguilds:strike",
+    "width": 0.35,
     "technique": "tip"
   },
   "fx": {

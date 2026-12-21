@@ -4,11 +4,11 @@
   "element": "light",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:aura",
-    "duration_ticks": 80,
     "ally_radius": 6,
+    "duration_ticks": 80,
+    "scroll_chest": "temple_chest",
     "self_effects": "slow_falling:80:0",
-    "scroll_chest": "temple_chest"
+    "type": "arcaneguilds:aura"
   },
   "fx": {
     "seal": "celestial_spirit",

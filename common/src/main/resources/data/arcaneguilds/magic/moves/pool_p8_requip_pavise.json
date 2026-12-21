@@ -4,9 +4,9 @@
   "element": "physical",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:shield",
     "hits": 3,
-    "scroll_chest": "temple_chest"
+    "scroll_chest": "temple_chest",
+    "type": "arcaneguilds:shield"
   },
   "fx": {
     "seal": "sword_magic",

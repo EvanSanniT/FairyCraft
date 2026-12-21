@@ -11,15 +11,107 @@ import net.minecraft.world.phys.Vec3;
 final class Part8Combat {
     private Part8Combat() {}
 
+    static java.util.List<ServerPlayer> allies(ServerPlayer p, double distance) {
+        var list = p.serverLevel().getEntitiesOfClass(ServerPlayer.class, p.getBoundingBox().inflate(distance),
+                e -> e != p && e.isAlive() && !e.isSpectator() && p.distanceTo(e) <= distance
+                        && Casting.sameSide(p, e) && p.hasLineOfSight(e));
+        list.sort(java.util.Comparator.comparingDouble(e -> e.getHealth() / e.getMaxHealth()));
+        return list;
+    }
+
+    /** Deliveries with target selection that a normal fan or projectile cannot represent. */
+    static boolean direct(BehaviorContext ctx) {
+        var move = ctx.move();
+        String key = ctx.params().text("technique", "");
+        var p = ctx.caster();
+        if (key.equals("bottom")) {
+            var end = ctx.lane(ctx.eye(), ctx.eye().add(ctx.look().scale(ctx.range())));
+            var last = ctx.targets(ctx.eye(), end, .7).stream().max(java.util.Comparator.comparingDouble(p::distanceTo));
+            ctx.fx("strike", ctx.eye(), end, 8, .7);
+            last.ifPresent(e -> {
+                if (ctx.hit(e, move.damage())) push(p, e, 0, 0, .35);
+            });
+            return true;
+        }
+        if (key.equals("outer_edge")) {
+            ctx.fx("strike", p.position(), p.position().add(ctx.flatDir()), 15, move.radius());
+            for (var e : ctx.areaTargets(p.position(), move.radius(), java.util.List.of()))
+                if (p.distanceTo(e) > 2.1 && ctx.hit(e, move.damage())) push(p, e, .55, .2, .1);
+            return true;
+        }
+        if (key.equals("mice") || key.equals("sundown")) {
+            int limit = key.equals("mice") ? 4 : 6;
+            var targets = p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(ctx.range()),
+                    e -> Casting.enemy(p, e) && p.distanceTo(e) <= ctx.range() && p.hasLineOfSight(e)
+                            && ctx.look().dot(e.getBoundingBox().getCenter().subtract(ctx.eye()).normalize()) > .7);
+            if (targets.isEmpty()) return false;
+            targets.sort(java.util.Comparator.comparingDouble(p::distanceTo));
+            for (LivingEntity e : targets.stream().limit(limit).toList()) {
+                var center = e.getBoundingBox().getCenter();
+                var ray = center.subtract(ctx.eye()).normalize();
+                int duration = Math.max(3, (int) (ctx.eye().distanceTo(center) / (limit == 4 ? 1.35 : 3)));
+                ctx.fx("strike", ctx.eye(), center, duration, .45);
+                ctx.spawnShot(ctx.eye(), ray, 2, .3, ctx.range(), e, duration, false, false, 0,
+                        ctx.effectiveDamage(move.damage()), null);
+            }
+            return true;
+        }
+        return false;
+    }
+
     static void cast(BehaviorContext ctx) {
         var p = ctx.caster();
         String key = ctx.params().text("technique", "");
         switch (key) {
+            case "well" -> {
+                var patients = allies(p, 5);
+                patients.add(p);
+                patients.removeIf(e -> e.getHealth() >= e.getMaxHealth());
+                for (var patient : patients) ctx.heal(patient, 8.0 / patients.size());
+            }
+            case "hearts" -> {
+                var patients = allies(p, 10);
+                if (patients.isEmpty()) ctx.heal(p, 4);
+                else {
+                    var ally = patients.getFirst();
+                    boolean hurt = p.getHealth() / p.getMaxHealth() < ally.getHealth() / ally.getMaxHealth();
+                    ctx.heal(p, hurt ? 5 : 3);
+                    ctx.heal(ally, hurt ? 3 : 5);
+                }
+            }
+            case "wish" -> {
+                var patients = allies(p, 8);
+                var patient = patients.isEmpty() ? p : patients.getFirst();
+                if (patient.getHealth() < patient.getMaxHealth() / 2) ctx.heal(patient, 6);
+                else Casting.applyEffects(patient, "regeneration:65:0", ctx.move().id());
+            }
+            case "dawn" -> {
+                p.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+                for (var ally : allies(p, 5)) ally.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            }
+            case "shelter" -> allies(p, 4).stream().findFirst().ifPresent(e -> Casting.applyEffects(e, "absorption:36:0"));
+            case "returning" -> {
+                var end = ctx.clip(ctx.eye(), ctx.eye().add(ctx.look().scale(ctx.range())));
+                ctx.queueShot(end, ctx.look().scale(-1), .5, ctx.effectiveDamage(ctx.move().damage() * .5), ctx.now() + 14);
+            }
+            case "intercept" -> {
+                var end = ctx.clip(ctx.eye(), ctx.eye().add(ctx.look().scale(ctx.range())));
+                for (var arrow : p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.AbstractArrow.class,
+                        new net.minecraft.world.phys.AABB(ctx.eye(), end).inflate(1))) {
+                    if (!(arrow.getOwner() instanceof LivingEntity shooter) || !Casting.enemy(p, shooter)
+                            || !p.hasLineOfSight(arrow) || arrow.getDeltaMovement().dot(ctx.look()) >= 0
+                            || arrow.position().subtract(ctx.eye()).cross(ctx.look()).lengthSqr() > 1) continue;
+                    arrow.discard();
+                    ctx.blast(arrow.position(), 2, ctx.move().damage() * .5, java.util.List.of());
+                    break;
+                }
+            }
             case "float" -> Casting.applyEffects(p, "slow_falling:55:0");
             case "slip" -> Casting.applyEffects(p, "speed:22:1");
             case "soothe" -> ctx.heal(p, 2);
             case "stream" -> Casting.applyEffects(p, "dolphins_grace:100:0,speed:20:0");
             case "douse" -> {
+                for (var ally : allies(p, 6)) ally.clearFire();
                 p.clearFire();
                 Casting.applyEffects(p, "fire_resistance:50:0");
             }
@@ -65,6 +157,9 @@ final class Part8Combat {
 
     static float damage(ServerPlayer p, LivingEntity e, MoveDef m, float damage) {
         boolean bonus = switch (m.behavior().text("technique", "")) {
+            case "airborne" -> !e.onGround();
+            case "counter" -> e.getDeltaMovement().dot(p.position().subtract(e.position())) > .1;
+            case "unison" -> !allies(p, 8).isEmpty();
             case "finish" -> e.getHealth() < .35f * e.getMaxHealth();
             case "hunt" -> e.hasEffect(MobEffects.GLOWING) || e.getHealth() < e.getMaxHealth() * .5;
             case "chase" -> e.getDeltaMovement().dot(e.position().subtract(p.position())) > .1;
@@ -93,6 +188,38 @@ final class Part8Combat {
     static void contact(ServerPlayer p, LivingEntity e, MoveDef m) {
         if (!e.isAlive()) return;
         switch (m.behavior().text("technique", "")) {
+            case "grapnel" -> {
+                Vec3 pull = e.position().subtract(p.position());
+                if (pull.length() > 3 && p.hasLineOfSight(e)) {
+                    Vec3 impulse = pull.normalize().scale(Math.min(1.3, (pull.length() - 3) * .16));
+                    p.push(impulse.x, Math.clamp(impulse.y, -.25, .25), impulse.z);
+                    p.hurtMarked = true;
+                }
+            }
+            case "cover" -> {
+                if (e.getDeltaMovement().dot(p.position().subtract(e.position())) > 0) push(p, e, .36, 0, 0);
+            }
+            case "converge" -> {
+                Vec3 aim = p.getLookAngle();
+                Vec3 delta = e.position().subtract(p.position());
+                Vec3 push = aim.scale(aim.dot(delta)).subtract(delta).normalize().scale(.32);
+                if (!MobWeight.heavy(e)) {
+                    e.push(push.x, .08, push.z);
+                    e.hurtMarked = true;
+                }
+            }
+            case "tidal_star" -> { if (p.distanceTo(e) < 2) push(p, e, 0, 0, .42); }
+            case "wild" -> {
+                if (e.getDeltaMovement().horizontalDistanceSqr() > .01) Casting.applyEffects(e, "slowness:16:1");
+                else e.igniteForTicks(30);
+            }
+            case "splinters" -> {
+                Vec3 ray = e.position().subtract(p.position()).normalize();
+                for (var other : p.serverLevel().getEntitiesOfClass(LivingEntity.class, e.getBoundingBox().inflate(3),
+                        other -> other != e && Casting.enemy(p, other) && e.hasLineOfSight(other)
+                                && other.position().subtract(e.position()).normalize().dot(ray) > .7))
+                    push(p, other, .6, 0, .15);
+            }
             case "lift" -> push(p, e, .08, 0, .32);
             case "launch" -> push(p, e, .25, 0, .42);
             case "pull" -> push(p, e, -.46, 0, .08);

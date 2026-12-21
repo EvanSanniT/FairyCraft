@@ -4,11 +4,11 @@
   "element": "physical",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:lane",
-    "width": 0.55,
-    "stun_ticks": 14,
     "pierce": true,
-    "scroll_chest": "common_chest"
+    "scroll_chest": "common_chest",
+    "stun_ticks": 14,
+    "type": "arcaneguilds:lane",
+    "width": 0.55
   },
   "fx": {
     "seal": "guns_magic",

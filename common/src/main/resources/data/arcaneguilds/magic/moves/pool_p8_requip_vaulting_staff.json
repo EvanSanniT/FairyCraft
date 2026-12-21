@@ -4,11 +4,11 @@
   "element": "physical",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:dash",
     "dodge": true,
     "lift": 0.56,
+    "scroll_chest": "common_chest",
     "self_effects": "resistance:25:0",
-    "scroll_chest": "common_chest"
+    "type": "arcaneguilds:dash"
   },
   "fx": {
     "seal": "sword_magic",

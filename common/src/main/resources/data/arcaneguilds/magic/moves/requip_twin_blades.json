@@ -15,10 +15,10 @@
   "radius": 1,
   "max_targets": 3,
   "behavior": {
+    "follow_up_damage": 6,
+    "follow_up_delay": 11,
     "type": "arcaneguilds:lane",
     "width": 1,
-    "follow_up_delay": 11,
-    "follow_up_damage": 6,
     "technique": "flank"
   },
   "fx": {

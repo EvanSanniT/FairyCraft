@@ -4,11 +4,11 @@
   "element": "physical",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 3.1,
     "per_tick_fx": true,
-    "width": 0.13,
-    "scroll_chest": "common_chest"
+    "scroll_chest": "common_chest",
+    "speed": 3.1,
+    "type": "arcaneguilds:projectile",
+    "width": 0.13
   },
   "fx": {
     "seal": "guns_magic",

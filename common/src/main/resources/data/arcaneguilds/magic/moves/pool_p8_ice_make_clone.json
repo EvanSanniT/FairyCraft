@@ -4,12 +4,12 @@
   "element": "ice",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:dash",
+    "direction": "back",
     "dodge": true,
     "lift": 0.18,
-    "direction": "back",
-    "self_effects": "invisibility:32:0",
     "scroll_chest": "common_chest",
+    "self_effects": "invisibility:32:0",
+    "type": "arcaneguilds:dash",
     "technique": "frost_trail"
   },
   "fx": {

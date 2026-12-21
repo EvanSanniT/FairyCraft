@@ -15,12 +15,12 @@
   "radius": 3,
   "max_targets": 4,
   "behavior": {
-    "type": "arcaneguilds:rain",
-    "waves": 3,
-    "wave_interval_ticks": 8,
     "ladder_rank": "S",
-    "step412": true,
     "scroll_quest": "tower_of_heaven/the_towers_holy_mage",
+    "step412": true,
+    "type": "arcaneguilds:rain",
+    "wave_interval_ticks": 8,
+    "waves": 3,
     "technique": "slam"
   },
   "fx": {

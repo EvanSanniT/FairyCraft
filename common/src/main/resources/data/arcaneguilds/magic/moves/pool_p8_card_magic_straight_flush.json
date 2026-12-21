@@ -4,14 +4,14 @@
   "element": "fire",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 2.8,
-    "per_tick_fx": true,
     "count": 5,
-    "spread_rad": 0.045,
-    "scroll_chest": "deep_chest",
+    "max_hits_per_target": 5,
+    "per_tick_fx": true,
     "reset_immunity": true,
-    "max_hits_per_target": 5
+    "scroll_chest": "deep_chest",
+    "speed": 2.8,
+    "spread_rad": 0.045,
+    "type": "arcaneguilds:projectile"
   },
   "fx": {
     "seal": "card_magic",

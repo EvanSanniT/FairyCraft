@@ -4,11 +4,12 @@
   "element": "physical",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:aura",
-    "duration_ticks": 26,
     "damage_reduction": 0.42,
+    "duration_ticks": 26,
     "knockback": 0.65,
-    "scroll_chest": "common_chest"
+    "scroll_chest": "common_chest",
+    "type": "arcaneguilds:aura",
+    "technique": "parry"
   },
   "fx": {
     "seal": "sword_magic",

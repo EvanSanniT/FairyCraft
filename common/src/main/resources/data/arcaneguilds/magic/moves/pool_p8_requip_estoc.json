@@ -4,11 +4,11 @@
   "element": "physical",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "break_guard": true,
     "armor_piercing": true,
+    "break_guard": true,
     "kind": "lane_cut",
-    "scroll_chest": "temple_chest"
+    "scroll_chest": "temple_chest",
+    "type": "arcaneguilds:strike"
   },
   "fx": {
     "seal": "sword_magic",

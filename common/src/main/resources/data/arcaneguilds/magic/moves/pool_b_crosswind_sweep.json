@@ -15,13 +15,13 @@
   "radius": 2,
   "max_targets": 5,
   "behavior": {
-    "type": "arcaneguilds:cone",
-    "half_angle_deg": 24,
     "effects": "slowness:20:1",
-    "self_effects": "speed:45:1",
+    "half_angle_deg": 24,
     "ladder_rank": "S",
-    "step412": true,
     "scroll_quest": "weeklies/weekly_outlaw_chief",
+    "self_effects": "speed:45:1",
+    "step412": true,
+    "type": "arcaneguilds:cone",
     "technique": "relay"
   },
   "fx": {

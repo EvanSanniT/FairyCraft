@@ -4,12 +4,11 @@
   "element": "fire",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:aura",
+    "ally_radius": 10,
     "duration_ticks": 34,
-    "heal_hp": 6,
-    "heal_ally": true,
-    "self_effects": "regeneration:45:0",
-    "scroll_chest": "common_chest"
+    "scroll_chest": "common_chest",
+    "type": "arcaneguilds:aura",
+    "technique": "hearts"
   },
   "fx": {
     "seal": "card_magic",
@@ -21,7 +20,7 @@
   },
   "requires_item": "arcaneguilds:cana_magic_deck",
   "slot": 2,
-  "cost": 5,
+  "cost": 4,
   "damage": 0,
   "cooldown_ticks": 30,
   "cast": {
@@ -30,7 +29,7 @@
   },
   "shape": "armor",
   "role": "defensive",
-  "range": 12,
+  "range": 0,
   "radius": 0,
   "max_targets": 1
 }

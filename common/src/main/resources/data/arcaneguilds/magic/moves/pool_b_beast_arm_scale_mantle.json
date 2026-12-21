@@ -15,13 +15,13 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:aura",
-    "duration_ticks": 46,
-    "shock_melee": 5,
     "damage_reduction": 0.2,
+    "duration_ticks": 46,
     "ladder_rank": "A",
+    "scroll_quest": "job_board/band_75_high_hunt",
+    "shock_melee": 5,
     "step412": true,
-    "scroll_quest": "job_board/band_75_high_hunt"
+    "type": "arcaneguilds:aura"
   },
   "fx": {
     "seal": "beast",

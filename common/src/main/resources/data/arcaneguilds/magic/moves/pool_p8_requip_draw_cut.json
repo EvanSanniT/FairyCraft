@@ -4,11 +4,11 @@
   "element": "physical",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:aura",
     "duration_ticks": 30,
-    "shock_melee": 6,
     "knockback": 0.4,
-    "scroll_chest": "deep_chest"
+    "scroll_chest": "deep_chest",
+    "shock_melee": 6,
+    "type": "arcaneguilds:aura"
   },
   "fx": {
     "seal": "sword_magic",

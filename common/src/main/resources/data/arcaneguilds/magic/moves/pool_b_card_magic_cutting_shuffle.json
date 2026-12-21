@@ -15,12 +15,12 @@
   "radius": 0.6,
   "max_targets": 4,
   "behavior": {
+    "ladder_rank": "A",
+    "pierce": true,
+    "scroll_quest": "loke/spirits_trial",
+    "step412": true,
     "type": "arcaneguilds:lane",
     "width": 0.6,
-    "pierce": true,
-    "ladder_rank": "A",
-    "step412": true,
-    "scroll_quest": "loke/spirits_trial",
     "technique": "flank"
   },
   "fx": {

@@ -15,16 +15,16 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 2.5,
-    "per_tick_fx": true,
     "count": 5,
-    "spread_rad": 0.18,
     "ladder_rank": "B",
-    "step412": true,
-    "scroll_quest": "weeklies/weekly_outlaw_chief",
-    "reset_immunity": true,
     "max_hits_per_target": 5,
+    "per_tick_fx": true,
+    "reset_immunity": true,
+    "scroll_quest": "weeklies/weekly_outlaw_chief",
+    "speed": 2.5,
+    "spread_rad": 0.18,
+    "step412": true,
+    "type": "arcaneguilds:projectile",
     "technique": "split"
   },
   "fx": {

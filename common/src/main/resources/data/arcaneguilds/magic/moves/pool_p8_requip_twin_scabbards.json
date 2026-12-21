@@ -4,11 +4,12 @@
   "element": "physical",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:aura",
     "duration_ticks": 38,
     "plates": 2,
+    "scroll_chest": "deep_chest",
     "self_effects": "speed:25:0",
-    "scroll_chest": "deep_chest"
+    "type": "arcaneguilds:aura",
+    "technique": "catch_shot"
   },
   "fx": {
     "seal": "sword_magic",

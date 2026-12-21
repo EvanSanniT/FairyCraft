@@ -15,13 +15,13 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "pin_ticks": 12,
-    "knockback": 0.7,
     "kind": "lane_cut",
+    "knockback": 0.7,
     "ladder_rank": "A",
+    "pin_ticks": 12,
     "scroll_chest": "temple_chest",
     "step412": true,
+    "type": "arcaneguilds:strike",
     "technique": "turn"
   },
   "fx": {

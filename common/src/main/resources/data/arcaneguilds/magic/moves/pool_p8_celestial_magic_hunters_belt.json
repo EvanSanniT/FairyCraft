@@ -4,11 +4,11 @@
   "element": "light",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:aura",
     "duration_ticks": 70,
     "melee_bonus": 1.35,
+    "scroll_chest": "temple_chest",
     "self_effects": "strength:46:0",
-    "scroll_chest": "temple_chest"
+    "type": "arcaneguilds:aura"
   },
   "fx": {
     "seal": "celestial_spirit",

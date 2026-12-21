@@ -4,10 +4,10 @@
   "element": "light",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:dash",
-    "pierce": true,
     "effects": "slowness:18:1",
-    "scroll_chest": "common_chest"
+    "pierce": true,
+    "scroll_chest": "common_chest",
+    "type": "arcaneguilds:dash"
   },
   "fx": {
     "seal": "celestial_spirit",

@@ -4,10 +4,11 @@
   "element": "fire",
   "damage_type": "magic",
   "behavior": {
+    "pierce": true,
+    "scroll_chest": "temple_chest",
     "type": "arcaneguilds:lane",
     "width": 0.65,
-    "pierce": true,
-    "scroll_chest": "temple_chest"
+    "technique": "bottom"
   },
   "fx": {
     "seal": "card_magic",

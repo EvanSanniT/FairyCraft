@@ -4,12 +4,12 @@
   "element": "fire",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:aura",
+    "ally_radius": 4,
     "duration_ticks": 50,
     "projectile_cut": 0.4,
-    "ally_radius": 4,
+    "scroll_chest": "deep_chest",
     "self_effects": "resistance:28:0",
-    "scroll_chest": "deep_chest"
+    "type": "arcaneguilds:aura"
   },
   "fx": {
     "seal": "card_magic",

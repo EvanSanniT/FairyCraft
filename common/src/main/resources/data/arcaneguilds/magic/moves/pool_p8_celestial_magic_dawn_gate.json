@@ -4,11 +4,12 @@
   "element": "light",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:aura",
-    "duration_ticks": 35,
     "ally_radius": 5,
+    "duration_ticks": 35,
+    "scroll_chest": "deep_chest",
     "self_effects": "speed:35:0",
-    "scroll_chest": "deep_chest"
+    "type": "arcaneguilds:aura",
+    "technique": "dawn"
   },
   "fx": {
     "seal": "celestial_spirit",

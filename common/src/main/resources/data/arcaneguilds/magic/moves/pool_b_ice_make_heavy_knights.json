@@ -15,13 +15,13 @@
   "radius": 1,
   "max_targets": 4,
   "behavior": {
-    "type": "arcaneguilds:dash",
-    "rush_speed": 0.75,
-    "pierce": true,
     "knockback": 0.85,
     "ladder_rank": "S",
+    "pierce": true,
+    "rush_speed": 0.75,
     "scroll_chest": "temple_chest",
     "step412": true,
+    "type": "arcaneguilds:dash",
     "technique": "brace"
   },
   "fx": {

@@ -4,10 +4,12 @@
   "element": "physical",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:dash",
-    "stop_offset": 2.8,
-    "rush_speed": 1.7,
-    "scroll_chest": "common_chest"
+    "per_tick_fx": true,
+    "scroll_chest": "common_chest",
+    "speed": 2.5,
+    "type": "arcaneguilds:projectile",
+    "width": 0.4,
+    "technique": "grapnel"
   },
   "fx": {
     "seal": "guns_magic",
@@ -29,7 +31,7 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "shape": "strike",
+  "shape": "bolt",
   "role": "single_target",
   "range": 16,
   "radius": 0,

@@ -15,12 +15,12 @@
   "radius": 0.9,
   "max_targets": 3,
   "behavior": {
-    "type": "arcaneguilds:lane",
-    "stun_ticks": 17,
-    "width": 0.9,
     "ladder_rank": "B",
+    "scroll_quest": "job_board/band_75_high_hunt",
     "step412": true,
-    "scroll_quest": "job_board/band_75_high_hunt"
+    "stun_ticks": 17,
+    "type": "arcaneguilds:lane",
+    "width": 0.9
   },
   "fx": {
     "seal": "script_magic",

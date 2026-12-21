@@ -15,12 +15,12 @@
   "radius": 2,
   "max_targets": 5,
   "behavior": {
-    "type": "arcaneguilds:burst",
     "aimed_ground": true,
-    "stun_ticks": 12,
     "ladder_rank": "B",
+    "scroll_quest": "job_board/band_75_high_hunt",
     "step412": true,
-    "scroll_quest": "job_board/band_75_high_hunt"
+    "stun_ticks": 12,
+    "type": "arcaneguilds:burst"
   },
   "fx": {
     "seal": "script_magic",

@@ -15,9 +15,9 @@
   "radius": 4,
   "max_targets": 5,
   "behavior": {
-    "type": "arcaneguilds:burst",
     "aimed_ground": true,
     "effects": "slowness:16:0",
+    "type": "arcaneguilds:burst",
     "technique": "vortex"
   },
   "fx": {

@@ -4,11 +4,11 @@
   "element": "fire",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:aura",
     "duration_ticks": 24,
     "plates": 1,
+    "scroll_chest": "temple_chest",
     "self_effects": "speed:20:1",
-    "scroll_chest": "temple_chest"
+    "type": "arcaneguilds:aura"
   },
   "fx": {
     "seal": "card_magic",

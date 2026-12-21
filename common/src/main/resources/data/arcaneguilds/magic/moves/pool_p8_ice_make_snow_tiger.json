@@ -4,10 +4,10 @@
   "element": "ice",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:dash",
     "launch_y": 0.25,
-    "stop_offset": 1,
     "scroll_chest": "deep_chest",
+    "stop_offset": 1,
+    "type": "arcaneguilds:dash",
     "technique": "chase"
   },
   "fx": {

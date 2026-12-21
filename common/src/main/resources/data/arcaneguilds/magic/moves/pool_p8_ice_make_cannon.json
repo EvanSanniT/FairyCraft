@@ -4,11 +4,12 @@
   "element": "ice",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 1.5,
     "per_tick_fx": true,
     "projectile_blast_radius": 3,
-    "scroll_chest": "temple_chest"
+    "scroll_chest": "temple_chest",
+    "speed": 1.5,
+    "type": "arcaneguilds:projectile",
+    "technique": "steady"
   },
   "fx": {
     "seal": "ice_make",

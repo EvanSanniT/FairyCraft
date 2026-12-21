@@ -4,11 +4,12 @@
   "element": "physical",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 2.2,
     "per_tick_fx": true,
     "ricochets": 1,
-    "scroll_chest": "deep_chest"
+    "scroll_chest": "deep_chest",
+    "speed": 2.2,
+    "type": "arcaneguilds:projectile",
+    "technique": "airborne"
   },
   "fx": {
     "seal": "guns_magic",

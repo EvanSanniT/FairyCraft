@@ -16,8 +16,8 @@
   "max_targets": 7,
   "behavior": {
     "type": "arcaneguilds:rain",
-    "waves": 6,
     "wave_interval_ticks": 4,
+    "waves": 6,
     "technique": "finish"
   },
   "fx": {

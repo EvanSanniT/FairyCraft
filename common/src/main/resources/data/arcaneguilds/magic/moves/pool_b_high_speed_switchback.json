@@ -15,12 +15,12 @@
   "radius": 0.8,
   "max_targets": 3,
   "behavior": {
-    "type": "arcaneguilds:dash",
-    "pierce": true,
-    "self_effects": "speed:20:1",
     "ladder_rank": "B",
-    "step412": true,
+    "pierce": true,
     "scroll_quest": "job_board/band_75_high_hunt",
+    "self_effects": "speed:20:1",
+    "step412": true,
+    "type": "arcaneguilds:dash",
     "technique": "chase"
   },
   "fx": {

@@ -14,12 +14,13 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:aura",
     "duration_ticks": 30,
-    "plates": 1,
     "ladder_rank": "A",
+    "plates": 1,
+    "scroll_quest": "job_board/band_75_high_hunt",
     "step412": true,
-    "scroll_quest": "job_board/band_75_high_hunt"
+    "type": "arcaneguilds:aura",
+    "technique": "catch_spell"
   },
   "fx": {
     "seal": "script_magic",

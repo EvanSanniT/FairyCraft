@@ -4,11 +4,11 @@
   "element": "ice",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:aura",
-    "duration_ticks": 52,
-    "shock_melee": 4,
     "damage_reduction": 0.24,
-    "scroll_chest": "deep_chest"
+    "duration_ticks": 52,
+    "scroll_chest": "deep_chest",
+    "shock_melee": 4,
+    "type": "arcaneguilds:aura"
   },
   "fx": {
     "seal": "ice_make",

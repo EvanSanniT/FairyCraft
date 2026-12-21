@@ -4,11 +4,11 @@
   "element": "ice",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:wall",
     "hits": 2,
-    "pillar_count": 4,
     "kind": "pillar_ring",
-    "scroll_chest": "common_chest"
+    "pillar_count": 4,
+    "scroll_chest": "common_chest",
+    "type": "arcaneguilds:wall"
   },
   "fx": {
     "seal": "ice_make",

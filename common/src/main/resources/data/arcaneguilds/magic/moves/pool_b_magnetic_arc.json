@@ -15,13 +15,13 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 2.1,
-    "per_tick_fx": true,
     "chain_lightning": true,
     "ladder_rank": "A",
+    "per_tick_fx": true,
+    "scroll_quest": "daybreak/the_dukes_guard",
+    "speed": 2.1,
     "step412": true,
-    "scroll_quest": "daybreak/the_dukes_guard"
+    "type": "arcaneguilds:projectile"
   },
   "fx": {
     "seal": "lightning",

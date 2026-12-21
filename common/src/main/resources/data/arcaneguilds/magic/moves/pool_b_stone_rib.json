@@ -15,12 +15,12 @@
   "radius": 3.5,
   "max_targets": 5,
   "behavior": {
-    "type": "arcaneguilds:burst",
     "aimed_ground": true,
     "effects": "slowness:20:1",
     "ladder_rank": "B",
     "scroll_chest": "common_chest",
     "step412": true,
+    "type": "arcaneguilds:burst",
     "technique": "slam"
   },
   "fx": {

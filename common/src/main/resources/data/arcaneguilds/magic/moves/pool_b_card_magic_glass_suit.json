@@ -15,13 +15,13 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:aura",
     "duration_ticks": 45,
-    "plates": 1,
-    "shock_melee": 3,
     "ladder_rank": "A",
-    "step412": true,
+    "plates": 1,
     "scroll_quest": "job_board/band_88_storm_lacrima",
+    "shock_melee": 3,
+    "step412": true,
+    "type": "arcaneguilds:aura",
     "technique": "brace"
   },
   "fx": {

@@ -4,12 +4,12 @@
   "element": "light",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 1.7,
-    "per_tick_fx": true,
     "homing": true,
     "max_homing_ticks": 10,
+    "per_tick_fx": true,
     "scroll_chest": "deep_chest",
+    "speed": 1.7,
+    "type": "arcaneguilds:projectile",
     "technique": "last_light"
   },
   "fx": {

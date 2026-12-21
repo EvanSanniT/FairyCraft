@@ -15,13 +15,13 @@
   "radius": 0.8,
   "max_targets": 3,
   "behavior": {
-    "type": "arcaneguilds:lane",
-    "follow_up_delay": 12,
     "follow_up_damage": 5,
-    "width": 0.8,
+    "follow_up_delay": 12,
     "ladder_rank": "B",
+    "scroll_quest": "galuna_island/the_ice_demon",
     "step412": true,
-    "scroll_quest": "galuna_island/the_ice_demon"
+    "type": "arcaneguilds:lane",
+    "width": 0.8
   },
   "fx": {
     "seal": "edolas_staves",

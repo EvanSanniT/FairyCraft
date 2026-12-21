@@ -15,13 +15,14 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 2.4,
-    "per_tick_fx": true,
     "effects": "glowing:50:0",
     "ladder_rank": "S",
+    "per_tick_fx": true,
+    "scroll_quest": "weeklies/weekly_outlaw_chief",
+    "speed": 2.4,
     "step412": true,
-    "scroll_quest": "weeklies/weekly_outlaw_chief"
+    "type": "arcaneguilds:projectile",
+    "technique": "keg"
   },
   "fx": {
     "seal": "guns_magic",

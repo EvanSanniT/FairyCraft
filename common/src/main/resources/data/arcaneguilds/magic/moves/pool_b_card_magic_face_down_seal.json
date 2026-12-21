@@ -15,13 +15,13 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 1.8,
-    "per_tick_fx": true,
     "effects": "glowing:80:0,weakness:30:0",
     "ladder_rank": "A",
+    "per_tick_fx": true,
     "scroll_chest": "common_chest",
-    "step412": true
+    "speed": 1.8,
+    "step412": true,
+    "type": "arcaneguilds:projectile"
   },
   "fx": {
     "seal": "card_magic",

@@ -15,12 +15,12 @@
   "radius": 2,
   "max_targets": 5,
   "behavior": {
-    "type": "arcaneguilds:cone",
     "half_angle_deg": 40,
     "knockback": 0.45,
     "ladder_rank": "A",
     "scroll_chest": "temple_chest",
     "step412": true,
+    "type": "arcaneguilds:cone",
     "technique": "split"
   },
   "fx": {

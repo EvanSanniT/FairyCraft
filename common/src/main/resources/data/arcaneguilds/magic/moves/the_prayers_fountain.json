@@ -15,10 +15,10 @@
   "radius": 6,
   "max_targets": 6,
   "behavior": {
-    "type": "arcaneguilds:burst",
     "centered_on_caster": true,
-    "vertical_push": 0.25,
     "knockback": 0.7,
+    "type": "arcaneguilds:burst",
+    "vertical_push": 0.25,
     "technique": "douse"
   },
   "fx": {

@@ -14,12 +14,13 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:aura",
-    "duration_ticks": 50,
     "damage_reduction": 0.32,
+    "duration_ticks": 50,
     "ladder_rank": "B",
     "scroll_chest": "common_chest",
-    "step412": true
+    "step412": true,
+    "type": "arcaneguilds:aura",
+    "technique": "lesson"
   },
   "fx": {
     "seal": "script_magic",

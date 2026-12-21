@@ -4,13 +4,14 @@
   "element": "light",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:aura",
-    "duration_ticks": 46,
-    "spell_cut": 0.35,
-    "projectile_cut": 0.5,
     "ally_radius": 5,
+    "duration_ticks": 46,
+    "projectile_cut": 0.5,
+    "scroll_chest": "temple_chest",
     "self_effects": "absorption:46:0",
-    "scroll_chest": "temple_chest"
+    "spell_cut": 0.35,
+    "type": "arcaneguilds:aura",
+    "technique": "eclipse_glass"
   },
   "fx": {
     "seal": "celestial_spirit",

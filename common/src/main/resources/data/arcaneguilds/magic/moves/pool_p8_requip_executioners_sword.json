@@ -4,10 +4,10 @@
   "element": "physical",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "vertical_push": -0.35,
     "kind": "lane_cut",
     "scroll_chest": "deep_chest",
+    "type": "arcaneguilds:strike",
+    "vertical_push": -0.35,
     "technique": "finish"
   },
   "fx": {

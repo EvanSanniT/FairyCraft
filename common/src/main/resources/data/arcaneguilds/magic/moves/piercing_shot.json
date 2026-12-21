@@ -15,9 +15,9 @@
   "radius": 0.45,
   "max_targets": 5,
   "behavior": {
+    "pierce": true,
     "type": "arcaneguilds:lane",
     "width": 0.45,
-    "pierce": true,
     "technique": "pierce"
   },
   "fx": {

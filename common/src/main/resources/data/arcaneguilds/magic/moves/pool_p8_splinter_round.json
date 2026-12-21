@@ -4,11 +4,12 @@
   "element": "physical",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 2.5,
     "per_tick_fx": true,
-    "projectile_blast_radius": 2,
-    "scroll_chest": "temple_chest"
+    "scroll_chest": "temple_chest",
+    "speed": 2.5,
+    "type": "arcaneguilds:projectile",
+    "width": 0.28,
+    "technique": "splinters"
   },
   "fx": {
     "seal": "guns_magic",

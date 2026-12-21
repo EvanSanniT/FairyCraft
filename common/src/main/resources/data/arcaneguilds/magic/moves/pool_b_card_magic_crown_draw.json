@@ -15,13 +15,13 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 2.5,
-    "per_tick_fx": true,
     "homing": true,
     "ladder_rank": "S",
-    "step412": true,
+    "per_tick_fx": true,
     "scroll_quest": "weeklies/weekly_outlaw_chief",
+    "speed": 2.5,
+    "step412": true,
+    "type": "arcaneguilds:projectile",
     "technique": "mark"
   },
   "fx": {

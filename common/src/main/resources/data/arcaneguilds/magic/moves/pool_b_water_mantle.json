@@ -15,13 +15,13 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:aura",
-    "duration_ticks": 60,
     "ally_radius": 6,
-    "self_effects": "slow_falling:60:0,fire_resistance:60:0",
+    "duration_ticks": 60,
     "ladder_rank": "S",
     "scroll_chest": "deep_chest",
+    "self_effects": "slow_falling:60:0,fire_resistance:60:0",
     "step412": true,
+    "type": "arcaneguilds:aura",
     "technique": "douse"
   },
   "fx": {

@@ -4,11 +4,11 @@
   "element": "ice",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:rain",
-    "waves": 2,
-    "wave_interval_ticks": 11,
     "effects": "levitation:5:0",
-    "scroll_chest": "deep_chest"
+    "scroll_chest": "deep_chest",
+    "type": "arcaneguilds:rain",
+    "wave_interval_ticks": 11,
+    "waves": 2
   },
   "fx": {
     "seal": "ice_make",

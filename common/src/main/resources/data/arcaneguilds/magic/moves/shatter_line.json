@@ -15,10 +15,10 @@
   "radius": 1,
   "max_targets": 4,
   "behavior": {
+    "break_guard": true,
+    "pierce": true,
     "type": "arcaneguilds:lane",
     "width": 1,
-    "pierce": true,
-    "break_guard": true,
     "technique": "pierce"
   },
   "fx": {

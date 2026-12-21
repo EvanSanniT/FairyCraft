@@ -4,10 +4,10 @@
   "element": "light",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:burst",
     "aimed_ground": true,
     "effects": "weakness:38:0",
-    "scroll_chest": "common_chest"
+    "scroll_chest": "common_chest",
+    "type": "arcaneguilds:burst"
   },
   "fx": {
     "seal": "celestial_spirit",

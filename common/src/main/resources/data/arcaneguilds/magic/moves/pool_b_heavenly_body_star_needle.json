@@ -15,13 +15,14 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:aura",
     "duration_ticks": 35,
-    "projectile_cut": 0.2,
-    "spell_cut": 0.55,
     "ladder_rank": "B",
+    "projectile_cut": 0.2,
+    "scroll_quest": "eisenwald/the_lullaby_awakens",
+    "spell_cut": 0.55,
     "step412": true,
-    "scroll_quest": "eisenwald/the_lullaby_awakens"
+    "type": "arcaneguilds:aura",
+    "technique": "occult"
   },
   "fx": {
     "seal": "heavenly_body",

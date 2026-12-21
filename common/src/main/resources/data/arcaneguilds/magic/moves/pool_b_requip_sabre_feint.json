@@ -15,11 +15,11 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:dash",
-    "stop_offset": 0.7,
     "ladder_rank": "A",
-    "step412": true,
     "scroll_quest": "loke/spirits_trial",
+    "step412": true,
+    "stop_offset": 0.7,
+    "type": "arcaneguilds:dash",
     "technique": "feint"
   },
   "fx": {

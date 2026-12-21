@@ -4,10 +4,11 @@
   "element": "ice",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:lane",
     "pierce": true,
+    "scroll_chest": "temple_chest",
+    "type": "arcaneguilds:lane",
     "width": 0.85,
-    "scroll_chest": "temple_chest"
+    "technique": "returning"
   },
   "fx": {
     "seal": "ice_make",

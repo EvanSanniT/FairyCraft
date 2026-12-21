@@ -4,12 +4,13 @@
   "element": "physical",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 2.6,
     "per_tick_fx": true,
     "pierce": true,
+    "scroll_chest": "temple_chest",
+    "speed": 2.6,
+    "type": "arcaneguilds:projectile",
     "width": 0.26,
-    "scroll_chest": "temple_chest"
+    "technique": "returning"
   },
   "fx": {
     "seal": "sword_magic",

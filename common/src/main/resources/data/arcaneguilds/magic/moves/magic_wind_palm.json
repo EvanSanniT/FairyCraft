@@ -15,9 +15,9 @@
   "radius": 2,
   "max_targets": 5,
   "behavior": {
-    "type": "arcaneguilds:cone",
     "half_angle_deg": 45,
     "knockback": 0.55,
+    "type": "arcaneguilds:cone",
     "technique": "shove"
   },
   "fx": {

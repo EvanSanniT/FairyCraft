@@ -15,10 +15,10 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 1.9,
     "per_tick_fx": true,
     "projectile_blast_radius": 3.2,
+    "speed": 1.9,
+    "type": "arcaneguilds:projectile",
     "technique": "shove"
   },
   "fx": {

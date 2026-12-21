@@ -4,9 +4,9 @@
   "element": "ice",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:wall",
     "hits": 3,
-    "scroll_chest": "common_chest"
+    "scroll_chest": "common_chest",
+    "type": "arcaneguilds:wall"
   },
   "fx": {
     "seal": "ice_make",

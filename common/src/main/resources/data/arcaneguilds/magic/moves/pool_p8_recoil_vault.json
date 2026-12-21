@@ -4,12 +4,12 @@
   "element": "physical",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:burst",
     "centered_on_caster": true,
     "knockback": 1.2,
-    "vertical_push": 0.16,
-    "self_effects": "slow_falling:20:0",
     "scroll_chest": "common_chest",
+    "self_effects": "slow_falling:20:0",
+    "type": "arcaneguilds:burst",
+    "vertical_push": 0.16,
     "technique": "jump"
   },
   "fx": {

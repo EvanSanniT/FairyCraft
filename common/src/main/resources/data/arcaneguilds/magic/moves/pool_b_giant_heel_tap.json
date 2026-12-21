@@ -15,13 +15,14 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:aura",
-    "duration_ticks": 40,
     "ally_radius": 4,
-    "self_effects": "resistance:35:1",
+    "duration_ticks": 40,
     "ladder_rank": "B",
+    "scroll_quest": "job_board/band_75_high_hunt",
+    "self_effects": "resistance:35:1",
     "step412": true,
-    "scroll_quest": "job_board/band_75_high_hunt"
+    "type": "arcaneguilds:aura",
+    "technique": "shelter"
   },
   "fx": {
     "seal": "titan",

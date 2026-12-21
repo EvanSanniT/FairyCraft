@@ -14,12 +14,12 @@
   "radius": 1.6,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:shield",
     "hits": 1,
-    "reflect": true,
     "ladder_rank": "A",
+    "reflect": true,
+    "scroll_quest": "phantom_lord/phantom_lord_master",
     "step412": true,
-    "scroll_quest": "phantom_lord/phantom_lord_master"
+    "type": "arcaneguilds:shield"
   },
   "fx": {
     "seal": "script_magic",

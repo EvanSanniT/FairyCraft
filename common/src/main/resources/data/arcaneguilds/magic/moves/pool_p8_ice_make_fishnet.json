@@ -4,10 +4,10 @@
   "element": "ice",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:burst",
     "aimed_ground": true,
+    "scroll_chest": "common_chest",
     "stun_ticks": 18,
-    "scroll_chest": "common_chest"
+    "type": "arcaneguilds:burst"
   },
   "fx": {
     "seal": "ice_make",

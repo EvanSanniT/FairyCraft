@@ -8,20 +8,21 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 4,
+  "cost": 5,
   "cooldown_ticks": 30,
   "damage": 0,
   "range": 0,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:aura",
-    "duration_ticks": 70,
     "ally_radius": 5,
-    "self_effects": "regeneration:70:0",
+    "duration_ticks": 70,
     "ladder_rank": "S",
+    "scroll_quest": "weeklies/weekly_outlaw_chief",
+    "self_effects": "resistance:24:0",
     "step412": true,
-    "scroll_quest": "weeklies/weekly_outlaw_chief"
+    "type": "arcaneguilds:aura",
+    "technique": "well"
   },
   "fx": {
     "seal": "celestial_spirit",

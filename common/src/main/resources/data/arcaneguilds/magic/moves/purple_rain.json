@@ -15,14 +15,14 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 2,
-    "per_tick_fx": true,
-    "count": 5,
-    "spread_rad": 0.15,
     "burn_ticks": 25,
-    "reset_immunity": true,
+    "count": 5,
     "max_hits_per_target": 5,
+    "per_tick_fx": true,
+    "reset_immunity": true,
+    "speed": 2,
+    "spread_rad": 0.15,
+    "type": "arcaneguilds:projectile",
     "technique": "burn"
   },
   "fx": {

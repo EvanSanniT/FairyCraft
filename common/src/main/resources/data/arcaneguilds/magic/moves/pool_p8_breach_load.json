@@ -4,11 +4,11 @@
   "element": "physical",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:cone",
-    "half_angle_deg": 32,
     "break_guard": true,
+    "half_angle_deg": 32,
     "knockback": 0.95,
-    "scroll_chest": "temple_chest"
+    "scroll_chest": "temple_chest",
+    "type": "arcaneguilds:cone"
   },
   "fx": {
     "seal": "guns_magic",

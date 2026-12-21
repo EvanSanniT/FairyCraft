@@ -4,10 +4,10 @@
   "element": "physical",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:dash",
     "knockback": 1.25,
     "rush_speed": 1.4,
     "scroll_chest": "common_chest",
+    "type": "arcaneguilds:dash",
     "technique": "stride"
   },
   "fx": {

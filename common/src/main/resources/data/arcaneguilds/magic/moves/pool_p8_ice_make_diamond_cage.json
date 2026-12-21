@@ -4,11 +4,11 @@
   "element": "ice",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "pin_ticks": 24,
     "effects": "resistance:24:2",
     "kind": "lane_cut",
-    "scroll_chest": "deep_chest"
+    "pin_ticks": 24,
+    "scroll_chest": "deep_chest",
+    "type": "arcaneguilds:strike"
   },
   "fx": {
     "seal": "ice_make",

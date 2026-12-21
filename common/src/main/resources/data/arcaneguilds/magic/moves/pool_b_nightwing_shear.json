@@ -15,12 +15,13 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:strike",
     "effects": "weakness:32:0",
     "kind": "lane_cut",
     "ladder_rank": "A",
     "scroll_chest": "temple_chest",
-    "step412": true
+    "step412": true,
+    "type": "arcaneguilds:strike",
+    "technique": "toll"
   },
   "fx": {
     "seal": "demon",

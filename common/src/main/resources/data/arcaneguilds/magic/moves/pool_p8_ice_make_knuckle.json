@@ -4,11 +4,12 @@
   "element": "ice",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "knockback": 1.25,
-    "vertical_push": 0.18,
     "kind": "lane_cut",
-    "scroll_chest": "temple_chest"
+    "knockback": 1.25,
+    "scroll_chest": "temple_chest",
+    "type": "arcaneguilds:strike",
+    "vertical_push": 0.18,
+    "technique": "counter"
   },
   "fx": {
     "seal": "ice_make",

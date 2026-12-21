@@ -4,11 +4,11 @@
   "element": "physical",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 2.75,
-    "per_tick_fx": true,
     "effects": "glowing:100:0",
-    "scroll_chest": "temple_chest"
+    "per_tick_fx": true,
+    "scroll_chest": "temple_chest",
+    "speed": 2.75,
+    "type": "arcaneguilds:projectile"
   },
   "fx": {
     "seal": "guns_magic",

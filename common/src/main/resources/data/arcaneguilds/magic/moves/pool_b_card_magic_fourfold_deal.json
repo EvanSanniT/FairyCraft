@@ -15,16 +15,16 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 1.7,
-    "per_tick_fx": true,
     "count": 4,
-    "spread_rad": 0.31,
     "ladder_rank": "A",
-    "scroll_chest": "temple_chest",
-    "step412": true,
-    "reset_immunity": true,
     "max_hits_per_target": 4,
+    "per_tick_fx": true,
+    "reset_immunity": true,
+    "scroll_chest": "temple_chest",
+    "speed": 1.7,
+    "spread_rad": 0.31,
+    "step412": true,
+    "type": "arcaneguilds:projectile",
     "technique": "split"
   },
   "fx": {

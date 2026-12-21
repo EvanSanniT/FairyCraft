@@ -80,31 +80,31 @@ ADDITIONS = {
     ],
     "card_magic": [
         ('Card Magic: Ace of Spades', False, shot(24, 2.35, 8, width=.18)),
-        ('Card Magic: Pair of Hearts', False, aura(34, heal_hp=6, heal_ally=True, self_effects="regeneration:45:0")),
+        ('Card Magic: Pair of Hearts', False, aura(34, ally_radius=10)),
         ('Card Magic: Three of Clubs', False, shot(16, 1.9, 6, count=3, spread_rad=.29, pierce=True)),
         ('Card Magic: Diamond Cut', False, shot(20, 2.15, 7, count=2, spread_rad=.12)),
         ("Card Magic: Joker's Switch", False, dodge(9, .07, self_effects="invisibility:16:0")),
         ('Card Magic: House Rules', False, shot(17, 1.6, 10, effects="slowness:18:2")),
         ('Card Magic: Bottom Deal', False, attack("lane", 16, 12, 4, .65, width=.65, pierce=True)),
         ('Card Magic: Fold', False, aura(24, plates=1, self_effects="speed:20:1")),
-        ('Card Magic: Double Down', False, shot(15, 2.3, 7, width=.42)),
-        ('Card Magic: Wild Suit', False, fan(9, 46, knockback=.3)),
+        ('Card Magic: Double Down', False, shot(15, 2.3, 7, width=.42, follow_up_damage=5)),
+        ('Card Magic: Wild Suit', False, fan(9, 46, knockback=.3, slow_ticks=16)),
         ('Card Magic: Cut the Deck', False, aura(50, projectile_cut=.4, ally_radius=4, self_effects="resistance:28:0")),
         ('Card Magic: Straight Flush', False, shot(22, 2.8, 5, count=5, spread_rad=.045)),
     ],
     "guns_magic": [
         ('Needle Round', False, shot(22, 3.1, 6, width=.13)),
-        ('Grapnel Round', False, attack("dash", 16, 9, stop_offset=2.8, rush_speed=1.7)),
+        ('Grapnel Round', False, shot(16, 2.5, 9, width=.4)),
         ('Tripwire Volley', False, attack("lane", 16, 15, 3, .55, width=.55, stun_ticks=14, pierce=True)),
         ('Recoil Vault', False, burst(3, knockback=1.2, vertical_push=.16, self_effects="slow_falling:20:0")),
         ('Covering Fire', False, attack("lane", 23, 11, 5, 1.3, width=1.3, effects="weakness:55:0")),
         ('Tracer Round', False, shot(28, 2.75, 7, effects="glowing:100:0")),
         ('Breach Load', False, fan(5, 32, break_guard=True, knockback=.95)),
-        ('Splinter Round', False, shot(20, 2.5, 13, projectile_blast_radius=2)),
+        ('Splinter Round', False, shot(20, 2.5, 13, width=.28)),
         ("Deadeye's Patience", False, shot(28, 3.6, 18, width=.19, windup=18)),
         ('Interceptor Round', False, shot(15, 3.8, 8, width=.7)),
         ('Skipping Bullet', False, shot(24, 2.2, 11, ricochets=1)),
-        ('Six at Sundown', False, fan(22, 36, windup=13)),
+        ('Six at Sundown', False, attack("cone", 22, 13, 6, 2, half_angle_deg=36, windup=13)),
     ],
     "celestial_spirit": [
         ('Gottfried', True, attack("lane", 24, 21, 6, 1.6, width=1.6, windup=18)),
@@ -115,8 +115,8 @@ ADDITIONS = {
         ('Celestial Magic: Hunter’s Belt', False, aura(70, melee_bonus=1.35, self_effects="strength:46:0")),
         ('Celestial Magic: Eclipse Glass', False, aura(46, spell_cut=.35, projectile_cut=.5, ally_radius=5, self_effects="absorption:46:0")),
         ('Celestial Magic: Star Chart', False, attack("lane", 19, 13, 3, 1, width=1, chain_lightning=True)),
-        ('Celestial Magic: Tidal Star', False, burst(6, knockback=-.85, vertical_push=.32)),
-        ('Celestial Magic: Evening Wish', False, aura(48, heal_ally=True, heal_hp=5, self_effects="regeneration:55:0")),
+        ('Celestial Magic: Tidal Star', False, burst(6, knockback=-.85, vertical_push=.06)),
+        ('Celestial Magic: Evening Wish', False, aura(64, ally_radius=8)),
         ('Celestial Magic: Dawn Gate', False, aura(35, ally_radius=5, self_effects="speed:35:0")),
         ('Celestial Magic: Last Light', False, shot(24, 1.7, 16, homing=True, max_homing_ticks=10)),
     ],
@@ -129,7 +129,7 @@ RENAMES = {
     "pool_b_arc_of_time_unspent_hour": ('Arc of Time: Second Hand', wall("shield", 1, reflect=True)),
     "pool_b_beast_arm_scale_mantle": ('Beast Arm: Porcupine Quills', aura(46, shock_melee=5, damage_reduction=.2)),
     "pool_b_card_magic_face_down_seal": ('Card Magic: Marked Deck', shot(18, 1.8, 8, effects="glowing:80:0,weakness:30:0")),
-    "pool_b_celestial_magic_astral_lifeline": ('Celestial Magic: Wishing Well', aura(70, ally_radius=5, self_effects="regeneration:70:0")),
+    "pool_b_celestial_magic_astral_lifeline": ('Celestial Magic: Wishing Well', aura(70, ally_radius=5, self_effects="resistance:24:0")),
     "pool_b_crash_shard_screen": ('Crash: Fault Catcher', aura(30, plates=1)),
     "pool_b_nightwing_shear": ("Devil's Toll", thrust(9, 11, effects="weakness:32:0")),
     "pool_b_stone_rib": ('Lodestone Arch', ground(3.5, effects="slowness:20:1")),
@@ -200,6 +200,37 @@ DELIVERY = {
 }
 
 SPECIAL = {
+    "pool_p8_celestial_magic_dawn_gate": "dawn",
+    "pool_p8_celestial_magic_evening_wish": "wish",
+    "pool_p8_celestial_magic_eclipse_glass": "eclipse_glass",
+    "pool_p8_celestial_magic_tidal_star": "tidal_star",
+    "pool_p8_gottfried": "unison",
+    "pool_p8_ice_make_mouse": "mice",
+    "pool_p8_ice_make_knuckle": "counter",
+    "pool_p8_ice_make_cannon": "steady",
+    "pool_p8_ice_make_saucer": "returning",
+    "pool_p8_requip_swordbreaker": "parry",
+    "pool_p8_requip_chain_flail": "outer_edge",
+    "pool_p8_requip_twin_scabbards": "catch_shot",
+    "pool_p8_requip_dagger_recall": "returning",
+    "pool_p8_card_magic_three_of_clubs": "converge",
+    "pool_p8_card_magic_bottom_deal": "bottom",
+    "pool_p8_card_magic_double_down": "double_down",
+    "pool_p8_card_magic_wild_suit": "wild",
+    "pool_p8_card_magic_pair_of_hearts": "hearts",
+    "pool_p8_interceptor_round": "intercept",
+    "pool_p8_splinter_round": "splinters",
+    "pool_p8_grapnel_round": "grapnel",
+    "pool_p8_skipping_bullet": "airborne",
+    "pool_p8_covering_fire": "cover",
+    "pool_b_celestial_magic_astral_lifeline": "well",
+    "pool_b_crash_shard_screen": "catch_spell",
+    "pool_b_heavenly_body_star_needle": "occult",
+    "pool_b_memory_make_remembered_parry": "lesson",
+    "pool_b_nightwing_shear": "toll",
+    "pool_b_crossfire_round": "keg",
+    "pool_b_giant_heel_tap": "shelter",
+
     "pool_p8_requip_rapier_salute": "tip", "pool_p8_requip_jousting_lance": "stride",
     "pool_p8_requip_executioners_sword": "finish", "pool_p8_card_magic_ace_of_spades": "tip",
     "pool_p8_ice_make_snow_tiger": "chase", "pool_p8_recoil_vault": "jump",
@@ -255,6 +286,8 @@ def configure(key, move, school, spec):
     move.update(slot=1 if role == "single_target" else 2, cost=9, damage=damage, cooldown_ticks=30,
                 cast=dict(type="instant", windup_ticks=params.pop("windup", 5)))
     replace(move, kind, shape, role, reach, radius, targets, params)
+    # replace() retains source keys from a set. Stabilize output across Python hash seeds.
+    move["behavior"] = dict(sorted(move["behavior"].items()))
     move["range"] = min(reach, max_reach(move))
     move["fx"]["preset"] = NS + key
     # Both former starters still belong to StarterBalanceSheet and use runtime floors.
@@ -277,7 +310,6 @@ def cadence(key, move, school, moves):
         desired = 11
     else:
         desired = 9
-    b = move["behavior"]
     tier = "lost_pool" if school.get("lost_magic") else "pool"
     for e in school.get("arsenal", []):
         if NS + key in e.get("moves", []) + e.get("full_moves", []):

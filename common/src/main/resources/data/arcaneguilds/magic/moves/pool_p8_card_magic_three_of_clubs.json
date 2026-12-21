@@ -4,15 +4,16 @@
   "element": "fire",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 1.9,
-    "per_tick_fx": true,
     "count": 3,
-    "spread_rad": 0.29,
+    "max_hits_per_target": 3,
+    "per_tick_fx": true,
     "pierce": true,
-    "scroll_chest": "common_chest",
     "reset_immunity": true,
-    "max_hits_per_target": 3
+    "scroll_chest": "common_chest",
+    "speed": 1.9,
+    "spread_rad": 0.29,
+    "type": "arcaneguilds:projectile",
+    "technique": "converge"
   },
   "fx": {
     "seal": "card_magic",

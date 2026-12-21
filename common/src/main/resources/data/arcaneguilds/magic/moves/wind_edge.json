@@ -15,10 +15,10 @@
   "radius": 2,
   "max_targets": 5,
   "behavior": {
-    "type": "arcaneguilds:cone",
     "half_angle_deg": 32,
-    "vertical_push": 0.2,
     "knockback": 0.6,
+    "type": "arcaneguilds:cone",
+    "vertical_push": 0.2,
     "technique": "lift"
   },
   "fx": {

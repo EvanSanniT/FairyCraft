@@ -4,9 +4,10 @@
   "element": "light",
   "damage_type": "magic",
   "behavior": {
+    "scroll_chest": "common_chest",
     "type": "arcaneguilds:lane",
     "width": 1.6,
-    "scroll_chest": "common_chest"
+    "technique": "unison"
   },
   "fx": {
     "seal": "celestial_spirit",

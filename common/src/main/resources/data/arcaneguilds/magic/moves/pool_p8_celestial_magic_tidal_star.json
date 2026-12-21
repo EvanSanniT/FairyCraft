@@ -4,11 +4,12 @@
   "element": "light",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:burst",
     "centered_on_caster": true,
     "knockback": -0.85,
-    "vertical_push": 0.32,
-    "scroll_chest": "deep_chest"
+    "scroll_chest": "deep_chest",
+    "type": "arcaneguilds:burst",
+    "vertical_push": 0.06,
+    "technique": "tidal_star"
   },
   "fx": {
     "seal": "celestial_spirit",

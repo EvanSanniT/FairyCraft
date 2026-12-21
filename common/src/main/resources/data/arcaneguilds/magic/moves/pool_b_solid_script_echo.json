@@ -15,13 +15,13 @@
   "radius": 4,
   "max_targets": 6,
   "behavior": {
-    "type": "arcaneguilds:burst",
     "centered_on_caster": true,
     "knockback": 1.5,
-    "vertical_push": 0.35,
     "ladder_rank": "S",
+    "scroll_quest": "loke/spirits_trial",
     "step412": true,
-    "scroll_quest": "loke/spirits_trial"
+    "type": "arcaneguilds:burst",
+    "vertical_push": 0.35
   },
   "fx": {
     "seal": "solid_script",

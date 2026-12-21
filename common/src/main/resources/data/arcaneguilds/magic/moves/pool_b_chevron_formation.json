@@ -15,14 +15,14 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:aura",
     "duration_ticks": 42,
     "heal_ally": true,
     "heal_hp": 4,
-    "self_effects": "absorption:40:0",
     "ladder_rank": "B",
     "scroll_chest": "common_chest",
-    "step412": true
+    "self_effects": "absorption:40:0",
+    "step412": true,
+    "type": "arcaneguilds:aura"
   },
   "fx": {
     "seal": "seith_magic",

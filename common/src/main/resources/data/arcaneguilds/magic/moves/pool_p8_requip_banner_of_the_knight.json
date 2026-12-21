@@ -4,11 +4,11 @@
   "element": "physical",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:aura",
-    "duration_ticks": 65,
     "ally_radius": 5,
+    "duration_ticks": 65,
+    "scroll_chest": "deep_chest",
     "self_effects": "resistance:45:0",
-    "scroll_chest": "deep_chest"
+    "type": "arcaneguilds:aura"
   },
   "fx": {
     "seal": "sword_magic",

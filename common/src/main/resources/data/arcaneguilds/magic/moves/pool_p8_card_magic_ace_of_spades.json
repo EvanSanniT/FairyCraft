@@ -4,11 +4,11 @@
   "element": "fire",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 2.35,
     "per_tick_fx": true,
-    "width": 0.18,
     "scroll_chest": "common_chest",
+    "speed": 2.35,
+    "type": "arcaneguilds:projectile",
+    "width": 0.18,
     "technique": "tip"
   },
   "fx": {

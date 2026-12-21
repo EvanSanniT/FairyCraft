@@ -4,11 +4,13 @@
   "element": "fire",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 2.3,
+    "follow_up_damage": 5,
     "per_tick_fx": true,
+    "scroll_chest": "deep_chest",
+    "speed": 2.3,
+    "type": "arcaneguilds:projectile",
     "width": 0.42,
-    "scroll_chest": "deep_chest"
+    "technique": "double_down"
   },
   "fx": {
     "seal": "card_magic",
@@ -20,8 +22,8 @@
   },
   "requires_item": "arcaneguilds:cana_magic_deck",
   "slot": 1,
-  "cost": 4,
-  "damage": 10,
+  "cost": 5,
+  "damage": 7,
   "cooldown_ticks": 30,
   "cast": {
     "type": "instant",

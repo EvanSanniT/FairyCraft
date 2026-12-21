@@ -4,10 +4,12 @@
   "element": "fire",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:cone",
     "half_angle_deg": 46,
     "knockback": 0.3,
-    "scroll_chest": "deep_chest"
+    "scroll_chest": "deep_chest",
+    "slow_ticks": 16,
+    "type": "arcaneguilds:cone",
+    "technique": "wild"
   },
   "fx": {
     "seal": "card_magic",
@@ -20,7 +22,7 @@
   "requires_item": "arcaneguilds:cana_magic_deck",
   "slot": 2,
   "cost": 4,
-  "damage": 13,
+  "damage": 12,
   "cooldown_ticks": 60,
   "cast": {
     "type": "instant",

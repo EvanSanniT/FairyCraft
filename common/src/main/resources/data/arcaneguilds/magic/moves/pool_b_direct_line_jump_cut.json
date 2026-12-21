@@ -15,14 +15,14 @@
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:dash",
-    "dodge": true,
-    "lift": 0.12,
     "direction": "back",
-    "self_effects": "invisibility:22:0",
+    "dodge": true,
     "ladder_rank": "A",
+    "lift": 0.12,
+    "scroll_quest": "weeklies/weekly_outlaw_chief",
+    "self_effects": "invisibility:22:0",
     "step412": true,
-    "scroll_quest": "weeklies/weekly_outlaw_chief"
+    "type": "arcaneguilds:dash"
   },
   "fx": {
     "seal": "teleport",

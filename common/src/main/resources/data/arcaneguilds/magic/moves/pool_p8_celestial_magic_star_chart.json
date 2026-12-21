@@ -4,10 +4,10 @@
   "element": "light",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:lane",
-    "width": 1,
     "chain_lightning": true,
-    "scroll_chest": "temple_chest"
+    "scroll_chest": "temple_chest",
+    "type": "arcaneguilds:lane",
+    "width": 1
   },
   "fx": {
     "seal": "celestial_spirit",

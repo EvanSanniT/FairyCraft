@@ -4,11 +4,12 @@
   "element": "physical",
   "damage_type": "magic",
   "behavior": {
-    "type": "arcaneguilds:burst",
     "centered_on_caster": true,
     "knockback": 0.6,
+    "scroll_chest": "temple_chest",
     "stun_ticks": 6,
-    "scroll_chest": "temple_chest"
+    "type": "arcaneguilds:burst",
+    "technique": "outer_edge"
   },
   "fx": {
     "seal": "sword_magic",
