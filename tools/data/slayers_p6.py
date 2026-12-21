@@ -30,11 +30,18 @@ WING = {  # both arms sweep the element out to the sides
 }
 BRILLIANT = {"pool_b_fire_dragons_brilliant_flame", "lightning_flame_dragons_brilliant_flame"}
 FANG = {"fire_dragons_crushing_fang", "sky_dragons_crushing_fang"}  # wide claw swipe of the hands
-HORN = {"fire_dragons_sword_horn"}  # headbutt charge that throws the target up
+HORN = {"fire_dragons_sword_horn", "poison_dragons_sharp_horn"}  # headbutt charge that throws the target up
+# Part 6 canon pass: every Roar is a breath cone from the mouth, like Fire Dragon's Roar.
+# Sky Dragon's Roar was a dash; the others were point-blank fist strikes. They keep their element and
+# effects and use the shared roar look (dragon_roar preset, own seal and tint).
+ROAR = {
+    "sky_dragons_roar", "shadow_dragons_hollow_roar", "item_lightning_dragon_slayer_thundercoil_roar",
+    "item_shadow_dragon_slayer_lightless_roar", "item_white_dragon_slayer_full_spectrum_roar",
+}
 
-CHANGED = PUNCH | WING | BRILLIANT | FANG | HORN
+CHANGED = PUNCH | WING | BRILLIANT | FANG | HORN | ROAR
 # Evan approved this look (Dec 20: Step41Shapes.crackle lightning on Brilliant Flame); keep it.
-KEEP_LOOK = {"lightning_flame_dragons_brilliant_flame"}
+KEEP_LOOK = {"lightning_flame_dragons_brilliant_flame"} | ROAR
 
 
 def _keep(beh: dict) -> dict:
@@ -69,8 +76,16 @@ def apply_slayer_fix(slug: str, move: dict) -> None:
     elif slug in FANG:
         _set(move, "cone", "cone", "aoe", 5, 2, 4,
              {"half_angle_deg": 50, "duration_ticks": 10, "knockback": 0.5, "vertical_push": 0.1})
+    elif slug in ROAR:
+        move.setdefault("fx", {})["preset"] = NS + "dragon_roar"
+        # Big single hits spread over a cone: damage drops to the Roar line (Fire Dragon's Roar deals 8).
+        move["damage"] = min(move["damage"], 11)
+        _set(move, "cone", "cone", "aoe", 12, 3, 4,
+             {"half_angle_deg": 24, "duration_ticks": 16, "knockback": 0.25, "vertical_push": 0.1,
+              "clash_roar": True})
+        move["cast"]["windup_ticks"] = max(move["cast"].get("windup_ticks", 0), 10)
     elif slug in HORN:
-        _set(move, "dash", "strike", "single_target", move.get("range", 6), 0, 1,
+        _set(move, "dash", "strike", "single_target", max(move.get("range", 6), 6), 0, 1,
              {"width": 0.9, "stop_offset": 1.0, "knockback": 1.3, "launch_y": 0.45, "duration_ticks": 12})
 
 

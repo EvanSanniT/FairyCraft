@@ -39,7 +39,8 @@ public final class SlayerShapes {
             e("pool_b_fire_dragons_brilliant_flame", "brilliant_orb", Step33Shapes.DRAGON_FIRE, "fire", 0xFF8A2A),
             e("fire_dragons_crushing_fang", "claw_swipe", Step33Shapes.DRAGON_FIRE, "fire", 0xFF7544),
             e("sky_dragons_crushing_fang", "claw_swipe", Materials.WIND, "wind", 0xAEF9DF),
-            e("fire_dragons_sword_horn", "horn_charge", Step33Shapes.DRAGON_FIRE, "fire", 0xFF7544)
+            e("fire_dragons_sword_horn", "horn_charge", Step33Shapes.DRAGON_FIRE, "fire", 0xFF7544),
+            e("poison_dragons_sharp_horn", "horn_charge", Materials.LIZARD, "poison", 0x99C84E)
     );
 
     private static Map.Entry<String, SlayerSpec> e(String name, String kind, Material mat, String puff, int tint) {

@@ -1,31 +1,33 @@
 {
   "title": "Thundercoil Roar",
   "slot": 2,
-  "role": "single_target",
-  "shape": "strike",
+  "role": "aoe",
+  "shape": "cone",
   "cast": {
     "type": "instant",
-    "windup_ticks": 8
+    "windup_ticks": 10
   },
   "cost": 7,
   "cooldown_ticks": 21,
-  "damage": 17,
-  "range": 5,
-  "radius": 0,
-  "max_targets": 1,
+  "damage": 11,
+  "range": 12,
+  "radius": 3,
+  "max_targets": 4,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "giant_fist",
-    "width": 0.72,
+    "type": "arcaneguilds:cone",
+    "half_angle_deg": 24,
+    "duration_ticks": 16,
+    "knockback": 0.25,
+    "vertical_push": 0.1,
+    "clash_roar": true,
     "armored_contact": true,
     "armor_piercing": true,
-    "duration_ticks": 12,
     "item": true,
     "form_only": true,
     "step49": true
   },
   "fx": {
-    "preset": "arcaneguilds:item_lightning_dragon_slayer_thundercoil_roar",
+    "preset": "arcaneguilds:dragon_roar",
     "seal": "lightning",
     "tint": "#F8D846"
   },
