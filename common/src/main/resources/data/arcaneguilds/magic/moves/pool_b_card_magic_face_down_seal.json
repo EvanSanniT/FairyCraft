@@ -1,30 +1,27 @@
 {
-  "title": "Card Magic: Face-Down Seal",
+  "title": "Card Magic: Marked Deck",
   "school": "arcaneguilds:card_magic",
   "slot": 1,
   "role": "single_target",
-  "shape": "strike",
+  "shape": "bolt",
   "cast": {
     "type": "instant",
-    "windup_ticks": 8
+    "windup_ticks": 5
   },
-  "cost": 10,
-  "cooldown_ticks": 21,
-  "damage": 3,
-  "range": 20,
+  "cost": 4,
+  "cooldown_ticks": 30,
+  "damage": 8,
+  "range": 18,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:bind",
-    "duration_ticks": 45,
-    "interval_ticks": 15,
-    "width": 0.55,
-    "pin": false,
-    "reset_immunity": true,
-    "effects": "weakness:100:0,slowness:100:1",
-    "step412": true,
+    "type": "arcaneguilds:projectile",
+    "speed": 1.8,
+    "per_tick_fx": true,
+    "effects": "glowing:80:0,weakness:30:0",
+    "scroll_chest": "common_chest",
     "ladder_rank": "A",
-    "scroll_chest": "common_chest"
+    "step412": true
   },
   "fx": {
     "seal": "card_magic",

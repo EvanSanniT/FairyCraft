@@ -1,0 +1,36 @@
+{
+  "title": "Card Magic: Cut the Deck",
+  "school": "arcaneguilds:card_magic",
+  "element": "fire",
+  "damage_type": "magic",
+  "behavior": {
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 50,
+    "projectile_cut": 0.4,
+    "ally_radius": 4,
+    "self_effects": "resistance:28:0",
+    "scroll_chest": "deep_chest"
+  },
+  "fx": {
+    "seal": "card_magic",
+    "tint": "#FFB260",
+    "preset": "arcaneguilds:pool_p8_card_magic_cut_the_deck"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:cana_magic_deck",
+  "slot": 2,
+  "cost": 5,
+  "damage": 0,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "armor",
+  "role": "defensive",
+  "range": 0,
+  "radius": 0,
+  "max_targets": 1
+}

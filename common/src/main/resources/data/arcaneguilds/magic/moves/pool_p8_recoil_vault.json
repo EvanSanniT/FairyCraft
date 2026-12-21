@@ -1,0 +1,39 @@
+{
+  "title": "Recoil Vault",
+  "school": "arcaneguilds:guns_magic",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "knockback": 1.2,
+    "vertical_push": 0.16,
+    "self_effects": "slow_falling:20:0",
+    "scroll_chest": "common_chest"
+  },
+  "fx": {
+    "seal": "guns_magic",
+    "tint": "#F3C982",
+    "preset": "arcaneguilds:pool_p8_recoil_vault"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": [
+    "arcaneguilds:alzack_focus",
+    "arcaneguilds:bisca_focus"
+  ],
+  "slot": 2,
+  "cost": 4,
+  "damage": 13,
+  "cooldown_ticks": 60,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "burst",
+  "role": "aoe",
+  "range": 0,
+  "radius": 3,
+  "max_targets": 6
+}

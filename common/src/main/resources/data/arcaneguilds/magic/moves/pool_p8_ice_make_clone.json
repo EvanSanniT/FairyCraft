@@ -1,0 +1,35 @@
+{
+  "title": "Ice-Make: Clone",
+  "school": "arcaneguilds:ice_make",
+  "element": "ice",
+  "damage_type": "magic",
+  "behavior": {
+    "type": "arcaneguilds:dash",
+    "dodge": true,
+    "lift": 0.18,
+    "direction": "back",
+    "self_effects": "invisibility:32:0",
+    "scroll_chest": "common_chest"
+  },
+  "fx": {
+    "seal": "ice_make",
+    "tint": "#86DEFF",
+    "preset": "arcaneguilds:pool_p8_ice_make_clone"
+  },
+  "source": {
+    "canon": true
+  },
+  "slot": 2,
+  "cost": 6,
+  "damage": 0,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "strike",
+  "role": "defensive",
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1
+}

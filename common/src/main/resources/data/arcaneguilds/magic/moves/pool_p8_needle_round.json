@@ -1,0 +1,38 @@
+{
+  "title": "Needle Round",
+  "school": "arcaneguilds:guns_magic",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 3.1,
+    "per_tick_fx": true,
+    "width": 0.13,
+    "scroll_chest": "common_chest"
+  },
+  "fx": {
+    "seal": "guns_magic",
+    "tint": "#F3C982",
+    "preset": "arcaneguilds:pool_p8_needle_round"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": [
+    "arcaneguilds:alzack_focus",
+    "arcaneguilds:bisca_focus"
+  ],
+  "slot": 1,
+  "cost": 4,
+  "damage": 9,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "bolt",
+  "role": "single_target",
+  "range": 22,
+  "radius": 0,
+  "max_targets": 1
+}

@@ -1,29 +1,27 @@
 {
-  "title": "Water Mantle",
+  "title": "Lifeboat Current",
   "school": "arcaneguilds:water",
   "slot": 2,
   "role": "defensive",
-  "shape": "burst",
+  "shape": "armor",
   "cast": {
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 10,
-  "cooldown_ticks": 22,
+  "cost": 5,
+  "cooldown_ticks": 30,
   "damage": 0,
   "range": 0,
-  "radius": 3.5,
-  "max_targets": 6,
+  "radius": 0,
+  "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:burst",
-    "centered_on_caster": true,
-    "area_radius": 3.5,
-    "duration_ticks": 20,
-    "effects": "blindness:80:0",
-    "self_effects": "invisibility:80:0",
-    "step412": true,
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 60,
+    "ally_radius": 6,
+    "self_effects": "slow_falling:60:0,fire_resistance:60:0",
+    "scroll_chest": "deep_chest",
     "ladder_rank": "S",
-    "scroll_chest": "deep_chest"
+    "step412": true
   },
   "fx": {
     "seal": "water",

@@ -1006,6 +1006,7 @@ final class FxPresets {
                 });
         registerStep215();
         registerStep39();
+        Part8Looks.register(PRESETS);
     }
 
     /** Step 3.9a: the Legendary items' signature looks (Step39Shapes). */

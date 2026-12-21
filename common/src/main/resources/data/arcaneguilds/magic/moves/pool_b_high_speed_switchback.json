@@ -1,30 +1,26 @@
 {
-  "title": "High Speed: Switchback",
+  "title": "High Speed: Photo Finish",
   "school": "arcaneguilds:high_speed",
-  "slot": 1,
-  "role": "single_target",
+  "slot": 2,
+  "role": "aoe",
   "shape": "strike",
   "cast": {
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 22,
+  "cost": 4,
+  "cooldown_ticks": 60,
   "damage": 14,
-  "range": 10,
-  "radius": 0,
-  "max_targets": 1,
+  "range": 13,
+  "radius": 0.8,
+  "max_targets": 3,
   "behavior": {
     "type": "arcaneguilds:dash",
-    "width": 0.7,
-    "stop_offset": 1.0,
-    "launch_y": 0.7,
-    "duration_ticks": 10,
-    "rush_speed": 2.5,
-    "momentum_ticks": 60,
-    "step412": true,
+    "pierce": true,
+    "self_effects": "speed:20:1",
     "ladder_rank": "B",
-    "scroll_quest": "job_board/band_75_high_hunt"
+    "scroll_quest": "job_board/band_75_high_hunt",
+    "step412": true
   },
   "fx": {
     "seal": "high_speed",

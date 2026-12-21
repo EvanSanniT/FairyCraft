@@ -205,7 +205,7 @@ def school_pool(school, moves):
                               item.get("form"), item.get("full_form")) if move_id}
     return [
         data_id(move_id) for move_id in school["pool_moves"]
-        if not data_id(move_id).startswith(PREFIX) and move_id not in taught
+        if not data_id(move_id).startswith((PREFIX, "pool_p8_")) and move_id not in taught
         and not ({"item", "form_only"} & moves[data_id(move_id)]["behavior"].keys())
     ]
 
@@ -409,14 +409,17 @@ def main():
     save_looks(aliases)
     save_chests(chests)
     lang = read(LANG)
+    # Part 8 preserves these ids and replaces approved original titles in its final pass.
+    from pools_p8 import RENAMES
+    for key, (title, _) in RENAMES.items():
+        additions["move.arcaneguilds." + key] = title
     changed = {key: title for key, title in additions.items() if lang.get(key) != title}
-    if not changed.keys() & lang.keys() and changed:
-        tail = LANG.read_text(encoding="utf-8").rstrip().removesuffix("}").rstrip()
-        rows = [f"  {json.dumps(key)}: {json.dumps(title, ensure_ascii=False)}" for key, title in changed.items()]
-        LANG.write_text(tail + ",\n" + ",\n".join(rows) + "\n}\n", encoding="utf-8")
-    elif changed:
-        raise ValueError("Conflicting Wave B translations")
+    if changed:
+        lang.update(changed)
+        write(LANG, lang)
     print(f"Generated {len(aliases)} Wave B moves across {len(schools)} schools")
+    import pools_p8
+    pools_p8.main()
 
 
 if __name__ == "__main__":

@@ -1,25 +1,26 @@
 {
-  "title": "Dark Écriture: Thorn Script",
+  "title": "Dark Écriture: Trespass",
   "school": "arcaneguilds:script_magic",
-  "slot": 1,
-  "role": "single_target",
+  "slot": 2,
+  "role": "aoe",
   "shape": "lane",
   "cast": {
     "type": "instant",
-    "windup_ticks": 7
+    "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 18,
-  "damage": 12,
-  "range": 20,
-  "radius": 0,
-  "max_targets": 1,
+  "cost": 4,
+  "cooldown_ticks": 120,
+  "damage": 25,
+  "range": 12,
+  "radius": 0.9,
+  "max_targets": 3,
   "behavior": {
     "type": "arcaneguilds:lane",
-    "width": 0.6,
-    "step412": true,
+    "stun_ticks": 17,
+    "width": 0.9,
     "ladder_rank": "B",
-    "scroll_quest": "job_board/band_75_high_hunt"
+    "scroll_quest": "job_board/band_75_high_hunt",
+    "step412": true
   },
   "fx": {
     "seal": "script_magic",

@@ -9,3 +9,6 @@ Last agent Codex, 2026-12-21. Branch `magic/p4-pools-30` from `319e5ed9`. See [p
 - Decisions — exclude arsenal from the 30. Keep canon names, terrain, Slayer moves and Part 4 fairness fixes unchanged. Restore pool_b_firebreak_guard and pool_b_giant_knee_guard after spell_audit_fixes.main().
 - How to run — `git switch magic/p4-pools-30`, then `git diff --check 319e5ed9..HEAD`. Compare NAMES-P8.md against tools/data/pools412.py and inspect docs/magic/audit/spells.csv alongside common/src/main/resources/data/arcaneguilds/magic/schools/.
 - Scope discovery — PoolLadder filters out 12 item moves even on schools with 30 raw entries. Before this patch 36 schools have 18 eligible, Fire 19 and Demon 17. Do not count equipment or change Slayers.
+
+## Implementation checkpoint after bd33ce54
+Evan accepts item spells toward 30 and wants them visible. The five short schools have 12 new scroll moves each. 26 new titles reuse prior save ids. Generator, basic mechanics and looks in place. Run `python3 tools/data/pools_p8.py` last. Still to do — render drawn school gear, deepen mechanics and differentiate remaining copies, run tests and audit. Build unverified at this checkpoint.

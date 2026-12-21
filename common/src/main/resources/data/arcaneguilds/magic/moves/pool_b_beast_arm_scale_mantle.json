@@ -1,29 +1,27 @@
 {
-  "title": "Beast Arm: Scale Mantle",
+  "title": "Beast Arm: Porcupine Quills",
   "school": "arcaneguilds:beast",
   "slot": 2,
   "role": "defensive",
-  "shape": "burst",
+  "shape": "armor",
   "cast": {
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 10,
-  "cooldown_ticks": 22,
+  "cost": 4,
+  "cooldown_ticks": 30,
   "damage": 0,
   "range": 0,
-  "radius": 3.5,
-  "max_targets": 6,
+  "radius": 0,
+  "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:burst",
-    "centered_on_caster": true,
-    "area_radius": 3.5,
-    "duration_ticks": 20,
-    "effects": "blindness:80:0",
-    "self_effects": "invisibility:80:0",
-    "step412": true,
+    "type": "arcaneguilds:aura",
+    "duration_ticks": 46,
+    "shock_melee": 5,
+    "damage_reduction": 0.2,
     "ladder_rank": "A",
-    "scroll_quest": "job_board/band_75_high_hunt"
+    "scroll_quest": "job_board/band_75_high_hunt",
+    "step412": true
   },
   "fx": {
     "seal": "beast",

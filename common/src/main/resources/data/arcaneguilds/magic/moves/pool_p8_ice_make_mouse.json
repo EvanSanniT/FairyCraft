@@ -1,0 +1,38 @@
+{
+  "title": "Ice-Make: Mouse",
+  "school": "arcaneguilds:ice_make",
+  "element": "ice",
+  "damage_type": "magic",
+  "behavior": {
+    "type": "arcaneguilds:projectile",
+    "speed": 1.35,
+    "per_tick_fx": true,
+    "count": 4,
+    "spread_rad": 0.34,
+    "effects": "glowing:70:0",
+    "scroll_chest": "temple_chest",
+    "reset_immunity": true,
+    "max_hits_per_target": 4
+  },
+  "fx": {
+    "seal": "ice_make",
+    "tint": "#86DEFF",
+    "preset": "arcaneguilds:pool_p8_ice_make_mouse"
+  },
+  "source": {
+    "canon": true
+  },
+  "slot": 1,
+  "cost": 6,
+  "damage": 4,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "bolt",
+  "role": "single_target",
+  "range": 14,
+  "radius": 0,
+  "max_targets": 1
+}

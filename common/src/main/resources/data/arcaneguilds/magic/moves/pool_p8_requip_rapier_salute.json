@@ -1,0 +1,34 @@
+{
+  "title": "Requip: Rapier Salute",
+  "school": "arcaneguilds:sword_magic",
+  "element": "physical",
+  "damage_type": "magic",
+  "behavior": {
+    "type": "arcaneguilds:strike",
+    "width": 0.35,
+    "kind": "lane_cut",
+    "scroll_chest": "common_chest"
+  },
+  "fx": {
+    "seal": "sword_magic",
+    "tint": "#DBB6FF",
+    "preset": "arcaneguilds:pool_p8_requip_rapier_salute"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:heavens_wheel_blade",
+  "slot": 1,
+  "cost": 4,
+  "damage": 12,
+  "cooldown_ticks": 30,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "strike",
+  "role": "single_target",
+  "range": 5,
+  "radius": 0,
+  "max_targets": 1
+}

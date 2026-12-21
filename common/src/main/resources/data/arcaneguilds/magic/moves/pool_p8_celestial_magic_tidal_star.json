@@ -1,0 +1,36 @@
+{
+  "title": "Celestial Magic: Tidal Star",
+  "school": "arcaneguilds:celestial_spirit",
+  "element": "light",
+  "damage_type": "magic",
+  "behavior": {
+    "type": "arcaneguilds:burst",
+    "centered_on_caster": true,
+    "knockback": -0.85,
+    "vertical_push": 0.32,
+    "scroll_chest": "deep_chest"
+  },
+  "fx": {
+    "seal": "celestial_spirit",
+    "tint": "#FFE38A",
+    "preset": "arcaneguilds:pool_p8_celestial_magic_tidal_star"
+  },
+  "source": {
+    "canon": false
+  },
+  "requires_item": "arcaneguilds:celestial_key_leo",
+  "inventory_focus": true,
+  "slot": 2,
+  "cost": 4,
+  "damage": 16,
+  "cooldown_ticks": 60,
+  "cast": {
+    "type": "instant",
+    "windup_ticks": 5
+  },
+  "shape": "burst",
+  "role": "aoe",
+  "range": 0,
+  "radius": 6,
+  "max_targets": 6
+}

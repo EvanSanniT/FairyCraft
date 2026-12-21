@@ -1,25 +1,25 @@
 {
-  "title": "Memory-Make: Remembered Parry",
+  "title": "Memory-Make: Last Lesson",
   "slot": 2,
   "role": "defensive",
   "shape": "armor",
   "cast": {
     "type": "instant",
-    "windup_ticks": 8
+    "windup_ticks": 5
   },
-  "cost": 5,
-  "cooldown_ticks": 36,
+  "cost": 7,
+  "cooldown_ticks": 30,
   "damage": 0,
   "range": 0,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:aura",
-    "duration_ticks": 60,
-    "damage_reduction": 0.25,
-    "step412": true,
+    "duration_ticks": 50,
+    "damage_reduction": 0.32,
+    "scroll_chest": "common_chest",
     "ladder_rank": "B",
-    "scroll_chest": "common_chest"
+    "step412": true
   },
   "fx": {
     "seal": "script_magic",

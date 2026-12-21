@@ -210,6 +210,6 @@ public final class KnownFxPresets {
 
     public static boolean isKnown(String id) {
         return id != null && (ALL.contains(id) || ItemLooks.BASE.containsKey(id) || ItemLooks49.BASE.containsKey(id)
-                || PoolLooks412.BASE.containsKey(id));
+                || Part8Presets.IDS.contains(id) || PoolLooks412.BASE.containsKey(id));
     }
 }

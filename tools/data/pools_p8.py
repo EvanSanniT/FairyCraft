@@ -1,0 +1,267 @@
+"""Run last after the pool generators. Names approved at b1ebbdb1. No arsenal or Slayer edits."""
+from collections import defaultdict
+from pathlib import Path
+import json
+
+from balance313 import max_reach, score_move, move_kind
+from pools412 import MAGIC, LANG, CHESTS, NAMESPACE as NS, read, write, save_chests, slug
+from spell_audit_fixes import replace, tune
+
+JAVA = Path("common/src/main/java/com/arcaneguilds/magic/kit")
+BALANCE = read(MAGIC / "balance.json")
+
+
+def attack(kind, reach, damage, targets=1, radius=0, **params):
+    shape = dict(projectile="bolt", delayed_burst="burst", dash="strike").get(kind, kind)
+    return kind, shape, "aoe" if targets > 1 else "single_target", reach, radius, targets, damage, params
+
+
+def shot(reach, speed, damage=9, **params):
+    return attack("projectile", reach, damage, speed=speed, per_tick_fx=True, **params)
+
+
+def thrust(reach, damage, **params):
+    return attack("strike", reach, damage, kind_override="lane_cut", **params)
+
+
+def aura(ticks, **params):
+    return "aura", "armor", "defensive", 12 if params.get("heal_ally") else 0, 0, 1, 0, dict(duration_ticks=ticks, **params)
+
+
+def wall(kind, hits, **params):
+    return kind, "shield" if kind == "shield" else "wall", "defensive", 2, 1.6, 1, 0, dict(hits=hits, **params)
+
+
+def fan(reach, angle, **params):
+    return attack("cone", reach, 12, 5, 2, half_angle_deg=angle, **params)
+
+
+def burst(radius, **params):
+    return attack("burst", 0, 13, 6, radius, centered_on_caster=True, **params)
+
+
+def ground(radius, **params):
+    return attack("burst", 14, 14, 5, radius, aimed_ground=True, **params)
+
+
+def dodge(reach, lift, **params):
+    return "dash", "strike", "defensive", reach, 0, 1, 0, dict(dodge=True, lift=lift, **params)
+
+
+# Each row owns its mechanic. Values are starting budgets before the band/floor pass.
+ADDITIONS = {
+    "ice_make": [
+        ('Ice-Make: Wall', True, wall("wall", 3)),
+        ('Ice-Make: Rampart', True, wall("wall", 2, kind_override="pillar_ring", pillar_count=4)),
+        ('Ice-Make: Clone', True, dodge(5, .18, direction="back", self_effects="invisibility:32:0")),
+        ('Ice-Make: Fishnet', True, ground(3, stun_ticks=18)),
+        ('Ice-Make: Saucer', True, attack("lane", 18, 11, 4, 1, pierce=True, width=.85)),
+        ('Ice-Make: Knuckle', True, thrust(4, 10, knockback=1.25, vertical_push=.18)),
+        ('Ice-Make: Cannon', True, shot(22, 1.5, 16, projectile_blast_radius=3, windup=15)),
+        ('Ice-Make: Mouse', True, shot(14, 1.35, 4, count=4, spread_rad=.34, effects="glowing:70:0")),
+        ('Ice-Make: Snow Tiger', True, attack("dash", 12, 14, launch_y=.25, stop_offset=1)),
+        ('Ice-Make: Hedgehog', True, aura(52, shock_melee=4, damage_reduction=.24)),
+        ('Ice-Make: Titan Feet', True, attack("rain", 14, 17, 5, 3, waves=2, wave_interval_ticks=11, effects="levitation:5:0")),
+        ('Ice-Make: Diamond Cage', True, thrust(10, 15, pin_ticks=24, effects="resistance:24:2")),
+    ],
+    "sword_magic": [
+        ('Requip: Rapier Salute', False, thrust(5, 8, width=.35)),
+        ('Requip: Swordbreaker', False, aura(26, damage_reduction=.42, knockback=.65)),
+        ('Requip: Jousting Lance', False, attack("dash", 14, 15, knockback=1.25, rush_speed=1.4)),
+        ('Requip: Vaulting Staff', False, dodge(7, .56, self_effects="resistance:25:0")),
+        ('Requip: Chain Flail', False, burst(5, knockback=.6, stun_ticks=6)),
+        ('Requip: Pavise', False, wall("shield", 3)),
+        ('Requip: Dagger Recall', False, shot(16, 2.6, pierce=True, width=.26)),
+        ('Requip: Estoc', False, thrust(4, 13, break_guard=True, armor_piercing=True)),
+        ('Requip: Banner of the Knight', False, aura(65, ally_radius=5, self_effects="resistance:45:0")),
+        ('Requip: Draw Cut', False, aura(30, shock_melee=6, knockback=.4)),
+        ('Requip: Twin Scabbards', False, aura(38, plates=2, self_effects="speed:25:0")),
+        ("Requip: Executioner's Sword", False, thrust(4, 19, windup=14, vertical_push=-.35)),
+    ],
+    "card_magic": [
+        ('Card Magic: Ace of Spades', False, shot(24, 2.35, 8, width=.18)),
+        ('Card Magic: Pair of Hearts', False, aura(34, heal_hp=6, heal_ally=True, self_effects="regeneration:45:0")),
+        ('Card Magic: Three of Clubs', False, shot(16, 1.9, 6, count=3, spread_rad=.29, pierce=True)),
+        ('Card Magic: Diamond Cut', False, shot(20, 2.15, 7, count=2, spread_rad=.12)),
+        ("Card Magic: Joker's Switch", False, dodge(9, .07, self_effects="invisibility:16:0")),
+        ('Card Magic: House Rules', False, shot(17, 1.6, 10, effects="slowness:18:2")),
+        ('Card Magic: Bottom Deal', False, attack("lane", 16, 12, 4, .65, width=.65, pierce=True)),
+        ('Card Magic: Fold', False, aura(24, plates=1, self_effects="speed:20:1")),
+        ('Card Magic: Double Down', False, shot(15, 2.3, 7, width=.42)),
+        ('Card Magic: Wild Suit', False, fan(9, 46, knockback=.3)),
+        ('Card Magic: Cut the Deck', False, aura(50, projectile_cut=.4, ally_radius=4, self_effects="resistance:28:0")),
+        ('Card Magic: Straight Flush', False, shot(22, 2.8, 5, count=5, spread_rad=.045)),
+    ],
+    "guns_magic": [
+        ('Needle Round', False, shot(22, 3.1, 6, width=.13)),
+        ('Grapnel Round', False, attack("dash", 16, 9, stop_offset=2.8, rush_speed=1.7)),
+        ('Tripwire Volley', False, attack("lane", 16, 15, 3, .55, width=.55, stun_ticks=14, pierce=True)),
+        ('Recoil Vault', False, burst(3, knockback=1.2, vertical_push=.16, self_effects="slow_falling:20:0")),
+        ('Covering Fire', False, attack("lane", 23, 11, 5, 1.3, width=1.3, effects="weakness:55:0")),
+        ('Tracer Round', False, shot(28, 2.75, 7, effects="glowing:100:0")),
+        ('Breach Load', False, fan(5, 32, break_guard=True, knockback=.95)),
+        ('Splinter Round', False, shot(20, 2.5, 13, projectile_blast_radius=2)),
+        ("Deadeye's Patience", False, shot(28, 3.6, 18, width=.19, windup=18)),
+        ('Interceptor Round', False, shot(15, 3.8, 8, width=.7)),
+        ('Skipping Bullet', False, shot(24, 2.2, 11, ricochets=1)),
+        ('Six at Sundown', False, fan(22, 36, windup=13)),
+    ],
+    "celestial_spirit": [
+        ('Gottfried', True, attack("lane", 24, 21, 6, 1.6, width=1.6, windup=18)),
+        ('Celestial Magic: Homeward Star', False, aura(55, ally_radius=8, self_effects="speed:55:1")),
+        ('Celestial Magic: Binary Orbit', False, ground(3, effects="weakness:38:0")),
+        ('Celestial Magic: Comet Tail', False, attack("dash", 10, 11, 4, 1, pierce=True, effects="slowness:18:1")),
+        ('Celestial Magic: Moonrise', False, aura(80, ally_radius=6, self_effects="slow_falling:80:0")),
+        ('Celestial Magic: Hunter’s Belt', False, aura(70, melee_bonus=1.35, self_effects="strength:46:0")),
+        ('Celestial Magic: Eclipse Glass', False, aura(46, spell_cut=.35, projectile_cut=.5, ally_radius=5, self_effects="absorption:46:0")),
+        ('Celestial Magic: Star Chart', False, attack("lane", 19, 13, 3, 1, width=1, chain_lightning=True)),
+        ('Celestial Magic: Tidal Star', False, burst(6, knockback=-.85, vertical_push=.32)),
+        ('Celestial Magic: Evening Wish', False, aura(48, heal_ally=True, heal_hp=5, self_effects="regeneration:55:0")),
+        ('Celestial Magic: Dawn Gate', False, aura(35, ally_radius=5, self_effects="speed:35:0")),
+        ('Celestial Magic: Last Light', False, shot(24, 1.7, 16, homing=True, max_homing_ticks=10)),
+    ],
+}
+
+# Stable ids preserve saves and Wave B scrolls.
+RENAMES = {
+    "pool_b_animal_soul_feather_screen": ('Animal Soul: Moulting Escape', dodge(6, .3, self_effects="speed:36:0")),
+    "pool_b_arc_of_embodiment_marionette_blade": ('Arc of Embodiment: Clockwork Jaws', ground(2, stun_ticks=12)),
+    "pool_b_arc_of_time_unspent_hour": ('Arc of Time: Second Hand', wall("shield", 1, reflect=True)),
+    "pool_b_beast_arm_scale_mantle": ('Beast Arm: Porcupine Quills', aura(46, shock_melee=5, damage_reduction=.2)),
+    "pool_b_card_magic_face_down_seal": ('Card Magic: Marked Deck', shot(18, 1.8, 8, effects="glowing:80:0,weakness:30:0")),
+    "pool_b_celestial_magic_astral_lifeline": ('Celestial Magic: Wishing Well', aura(70, ally_radius=5, self_effects="regeneration:70:0")),
+    "pool_b_crash_shard_screen": ('Crash: Fault Catcher', aura(30, plates=1)),
+    "pool_b_nightwing_shear": ("Devil's Toll", thrust(9, 11, effects="weakness:32:0")),
+    "pool_b_stone_rib": ('Lodestone Arch', ground(3.5, effects="slowness:20:1")),
+    "pool_b_staff_counterspin": ('Lacrima Afterimage', attack("lane", 14, 10, 3, .8, follow_up_delay=12, follow_up_damage=5, width=.8)),
+    "pool_b_cinder_crest": ('Flashover', ground(3, burn_ticks=40)),
+    "pool_b_spiral_kata": ('"Pendulum" Kata', fan(7, 70, knockback=.55)),
+    "pool_b_crossfire_round": ('Powder Keg Round', shot(25, 2.4, 10, effects="glowing:50:0")),
+    "pool_b_heavenly_body_star_needle": ('Heavenly Body: Occultation', aura(35, projectile_cut=.2, spell_cut=.55)),
+    "pool_b_high_speed_switchback": ('High Speed: Photo Finish', attack("dash", 13, 14, 3, .8, pierce=True, self_effects="speed:20:1")),
+    "pool_b_magnetic_arc": ('Lightning Rod', shot(21, 2.1, 10, chain_lightning=True)),
+    "pool_b_memory_make_remembered_parry": ('Memory-Make: Last Lesson', aura(50, damage_reduction=.32)),
+    "pool_b_dark_ecriture_thorn_script": ('Dark Écriture: Trespass', attack("lane", 12, 15, 3, .9, stun_ticks=17, width=.9)),
+    "pool_b_chevron_formation": ("Puppeteer's Exchange", aura(42, heal_ally=True, heal_hp=4, self_effects="absorption:40:0")),
+    "pool_b_maguilty_echo_needle": ('Maguilty Heartbeat', aura(60, heal_ally=True, heal_hp=7, self_effects="regeneration:50:0")),
+    "pool_b_solid_script_echo": ('Solid Script: Bounce', burst(4, knockback=1.5, vertical_push=.35)),
+    "pool_b_requip_crossguard": ('Requip: Catching Fork', thrust(5, 14, pin_ticks=12, knockback=.7)),
+    "pool_b_direct_line_jump_cut": ('Direct Line: Emergency Exit', dodge(8, .12, direction="back", self_effects="invisibility:22:0")),
+    "pool_b_giant_heel_tap": ('Giant: Helping Hand', aura(40, ally_radius=4, self_effects="resistance:35:1")),
+    "pool_b_water_mantle": ('Lifeboat Current', aura(60, ally_radius=6, self_effects="slow_falling:60:0,fire_resistance:60:0")),
+    "pool_b_crosswind_sweep": ('Slipstream Passage', fan(12, 24, effects="slowness:20:1", self_effects="speed:45:1")),
+}
+
+PALETTES = {
+    "ice_make": ("ice", "#86DEFF"),
+    "sword_magic": ("physical", "#DBB6FF"),
+    "card_magic": ("fire", "#FFB260"),
+    "guns_magic": ("physical", "#F3C982"),
+    "celestial_spirit": ("light", "#FFE38A"),
+}
+
+
+def fit(key, move, school):
+    """Constrain the normal tune pass by FairFights. Runtime still applies its post-mastery floor."""
+    bands = BALANCE["bands"]
+    tune(key, move, school, bands)
+    b = move["behavior"]
+    rules = BALANCE["fair_fights"]
+    holds = [b.get(field, 0) for field in ("pin_ticks", "stun_ticks", "slow_ticks")]
+    holds.extend(int(e.split(":")[1]) for e in b.get("effects", "").split(",")
+                 if e.startswith(("slowness:", "levitation:")))
+    area = move["role"] == "aoe"
+    floor = rules["area_floor_ticks" if area else "single_target_floor_ticks"]
+    if b.get("pin_ticks") or b.get("stun_ticks"):
+        floor = rules["hold_floor_ticks"]
+    if b.get("ladder_prestige"):
+        floor = rules["finisher_floor_ticks"]
+    if b["type"] == NS + "lane" or b.get("homing"):
+        floor = max(floor, rules["hard_to_dodge_" + ("area" if area else "single") + "_floor_ticks"])
+    floor = max(floor, 3 * max(holds))
+    tier = "lost_pool" if school.get("lost_magic") else "pool"
+    mid = bands[tier + "." + move_kind(move)]["mid"]
+    # Scale cost first. A long hold can require a larger damage budget at minimum cost.
+    original = move["damage"]
+    for extra in range(32):
+        move.update(damage=original + extra)
+        if extra and not original:
+            break
+        for cd in range(floor, max(121, floor + 1)):
+            move.update(cost=1, cooldown_ticks=cd)
+            cost = max(4, min(24, round(score_move(move, school, {}) / mid)))
+            move["cost"] = cost
+            if abs(score_move(move, school, {}) / mid - 1) <= .145:
+                return
+    raise ValueError(key)
+
+
+def configure(key, move, school, spec):
+    kind, shape, role, reach, radius, targets, damage, options = spec
+    params = options.copy()
+    if "kind_override" in params:
+        params["kind"] = params.pop("kind_override")
+    move.update(slot=1 if role == "single_target" else 2, cost=9, damage=damage, cooldown_ticks=30,
+                cast=dict(type="instant", windup_ticks=params.pop("windup", 5)))
+    replace(move, kind, shape, role, reach, radius, targets, params)
+    move["range"] = min(reach, max_reach(move))
+    move["fx"]["preset"] = NS + key
+    fit(key, move, school)
+
+
+def main():
+    moves = {p.stem: read(p) for p in (MAGIC / "moves").glob("*.json")}
+    schools = {p.stem: read(p) for p in (MAGIC / "schools").glob("*.json")}
+    changed = set()
+    for name, spells in ADDITIONS.items():
+        school = schools[name]
+        element, tint = PALETTES[name]
+        starter = moves[school["starter_moves"][0].removeprefix(NS)]
+        for index, (title, canon, spec) in enumerate(spells):
+            key = "pool_p8_" + slug(title)
+            group = CHESTS[index // 4]
+            move = dict(title=title, school=NS + name, element=element, damage_type="magic",
+                        behavior=dict(scroll_chest=group), fx=dict(seal=name, tint=tint), source=dict(canon=canon))
+            for field in ("requires_item", "inventory_focus"):
+                if field in starter:
+                    move[field] = starter[field]
+            configure(key, move, school, spec)
+            moves[key] = move
+            changed.add(key)
+            if NS + key not in school["pool_moves"]:
+                school["pool_moves"].append(NS + key)
+        write(MAGIC / "schools" / (name + ".json"), school)
+
+    for key, (title, spec) in RENAMES.items():
+        move = moves[key]
+        assert not move["source"]["canon"]
+        move["title"] = title
+        configure(key, move, schools[move["school"].removeprefix(NS)], spec)
+        changed.add(key)
+
+    chests = defaultdict(list)
+    for key, move in moves.items():
+        if group := move["behavior"].get("scroll_chest"):
+            chests[group].append(NS + key)
+    save_chests(chests)
+    lang = read(LANG)
+    for key in sorted(changed):
+        write(MAGIC / "moves" / (key + ".json"), moves[key])
+        lang["move.arcaneguilds." + key] = moves[key]["title"]
+    write(LANG, lang)
+    entries = ",\n".join(f'            "{NS}{key}"' for key in sorted(changed))
+    (JAVA / "Part8Presets.java").write_text("""package com.arcaneguilds.magic.kit;
+
+import java.util.Set;
+
+/** Generated by tools/data/pools_p8.py. Only these ids have Part 8 renderers. */
+public final class Part8Presets {
+    private Part8Presets() {}
+
+    public static final Set<String> IDS = Set.of(
+""" + entries + ");\n}\n")
+    print(f"Authored {len(changed)} spells")
+
+
+if __name__ == "__main__":
+    main()
