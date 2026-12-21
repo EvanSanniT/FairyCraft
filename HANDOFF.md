@@ -6,7 +6,7 @@
 
 ## What already existed before Part 5 (checked in code, don't rebuild)
 - **Hit flash, hit pause, camera shake, ground ring, debris and marks:** `client/ImpactFx.hit(...)`.
-- **Damage numbers with an on/off toggle:** `CastFx.damageNumber`, `/fcfx damage on|off` in `MagicFx`.
+- **Damage numbers with an on/off toggle:** `CastFx.damageNumber`, `/fc damagenumbers on|off` in `MagicFx`.
 - **Chain counter by the HUD:** `SpellHud` reads `chain_count` from `ChainTracker`.
 
 ## Done on this branch (Claude)
