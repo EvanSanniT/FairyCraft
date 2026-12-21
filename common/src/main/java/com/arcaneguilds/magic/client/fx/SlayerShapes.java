@@ -20,9 +20,6 @@ public final class SlayerShapes {
 
     private static final FxMesh ORB = Primitives.sphere(1, 1);
     private static final FxMesh RING = Primitives.ring(1, .08, 22, 4);
-    private static final FxMesh SLAB = Primitives.slab(1, 1, 1);
-    private static final FxMesh LANCE = Primitives.lance(1, .36, 6, .2);
-    private static final FxMesh ARC = Primitives.crescent(.72, 1.25, .34, .18, 10);
     private static final FxMesh WING = Primitives.crescent(1, 1.45, .42, .16, 14);
     private static final FxMesh HORN = Primitives.lance(1, .42, 8, .1);
 
@@ -57,168 +54,211 @@ public final class SlayerShapes {
         double u = Math.clamp(age / Math.max(1, duration), 0, 1);
         float fade = tell ? (float) (.5 + .5 * u) : (float) Math.clamp(1.35 - u * 1.2, 0, 1);
         if (fade <= .02f) return;
-        int light = c.light();
         double reach = Math.max(2.0, len);
 
         if (tell) {
-            // Wind-up: the element gathers in the hands (one fist, or both palms for the two-handed moves).
+            // Wind-up: small pixel flames gather in the fist (or both palms); Brilliant Flame grows one ball between them.
             boolean twoHands = !spec.kind.equals("dragon_punch") && !spec.kind.equals("horn_charge");
             for (int s = twoHands ? -1 : 1; s <= 1; s += 2) {
-                f.at(s * .38, -.05, .35, A);
-                POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(age * .3).scale(.18 + .26 * u);
-                cel(c, ORB, spec.material, rgb, light, fade);
-                glow(c, ORB, core, .55f * fade);
-                if (!low) Step33Shapes.risingPuff(c, spec.puff, rgb, true, A[0], A[1] + .15, A[2], .35 + .25 * u,
-                        0, fade * .9f);
+                f.at(s * .42, -.2, .7, A);
+                if (!low || s == 1) Step33Shapes.risingPuff(c, spec.puff, rgb, true, A[0], A[1], A[2], .16 + .16 * u,
+                        0, fade);
+                if (!low) Step33Shapes.risingPuff(c, spec.puff, rgb, false, A[0], A[1] + .12, A[2], .12 + .1 * u,
+                        Math.sin(age * .5) * .3, fade * .8f);
             }
             if (spec.kind.equals("brilliant_orb")) {
-                // Brilliant Flame: both hands feed one growing ball between them.
-                f.at(0, .05, .5, A);
-                POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(-age * .2).scale(.3 + .7 * u);
-                cel(c, ORB, spec.material, rgb, light, fade);
-                glow(c, RING, core, .7f * fade);
+                f.at(0, -.05, 1.1, A);
+                ball(c, f, spec, rgb, core, A, .12 + .3 * u, age, fade, low ? 4 : 7);
             }
             return;
         }
 
         switch (spec.kind) {
             case "dragon_punch" -> {
-                // A big cel fist wrapped in the element, thrown along the lunge, with a burst on contact.
-                double front = Math.min(reach, .6 + reach * Math.min(1, u * 1.6));
-                f.at(0, 0, front, A);
-                POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.42, .38, .5);
-                cel(c, SLAB, spec.material, rgb, light, fade);
-                for (int k = -1; k <= 2; k++) { // knuckles
-                    f.at(k * .1 - .05, .12, front + .24, B);
-                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).scale(.09, .1, .1);
-                    cel(c, SLAB, spec.material, core, light, fade);
-                }
-                POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.62);
-                glow(c, ORB, core, .45f * fade);
-                int tongues = low ? 4 : 8;
-                for (int i = 0; i < tongues; i++) {
-                    double a = age * .3 + i * TAU / tongues;
-                    f.at(Math.cos(a) * .3, Math.sin(a) * .3, front - .25, B);
-                    f.dir(Math.cos(a) * .4, Math.sin(a) * .4, -1, D);
-                    POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).roll(a).scale(.2 * fade, .16 * fade, .8 * fade);
-                    cel(c, ARC, spec.material, i % 2 == 0 ? rgb : core, light, fade);
-                }
-                int trail = low ? 3 : 6;
+                // A fist of packed element flames driven along the lunge, a flame tail behind it, a starburst on contact.
+                double front = Math.min(reach, .8 + reach * Math.min(1, u * 1.8));
+                f.at(0, -.1, front, A);
+                ball(c, f, spec, rgb, core, A, .38, age, fade, low ? 4 : 7);
+                int trail = low ? 3 : 7;
                 for (int i = 1; i <= trail; i++) {
-                    f.at(Math.sin(age * .4 + i) * .15, Math.cos(age * .3 + i) * .12, Math.max(.3, front - i * .45), B);
-                    Step33Shapes.risingPuff(c, spec.puff, rgb, i % 2 == 1, B[0], B[1], B[2],
-                            .55 - i * .05, Math.PI, fade * (1f - i * .1f));
+                    double back = front - i * .32;
+                    if (back < .4) break;
+                    f.at(Math.sin(age * .5 + i) * .1, -.1 + Math.cos(age * .4 + i) * .08, back, B);
+                    Step33Shapes.risingPuff(c, spec.puff, rgb, i % 2 == 0, B[0], B[1], B[2], .5 - i * .045,
+                            Math.PI / 2, fade * (1f - i * .09f));
                 }
-                if (u > .55) impact(c, f, spec, rgb, core, reach, (u - .55) / .45, fade, light, low, 1.6);
+                if (spec.puff.equals("lightning") && !low) {
+                    f.at(.3, -.25, .5, B);
+                    Step41Shapes.crackle(c, B, A, (long) age / 2, fade, low);
+                }
+                if (u > .45) starburst(c, f, spec, rgb, core, front, (u - .45) / .55, low, 2.2);
             }
             case "wing_sweep" -> {
-                // Both arms throw the element out in two huge wings that open from the front to the sides.
-                double open = Math.min(1, u * 1.5) * Math.toRadians(70);
-                double depth = Math.min(reach, 1.2 + reach * .55 * Math.min(1, u * 1.4));
+                // Two arms of flame sweep out from the hands to both sides, growing toward the tips: a wide wingspan.
+                double open = Math.min(1, u * 1.6) * Math.toRadians(75);
+                int n = low ? 7 : 14;
                 for (int s = -1; s <= 1; s += 2) {
-                    double yaw = s * open;
-                    f.at(Math.sin(yaw) * depth * .6, .1, Math.cos(yaw) * depth * .6, A);
+                    for (int i = 0; i <= n; i++) {
+                        double t = i / (double) n;
+                        double yaw = s * open * t;
+                        double r = .8 + (reach * .85) * t;
+                        double lift = Math.sin(Math.PI * t) * .7 - .1;
+                        f.at(Math.sin(yaw) * r, lift, Math.cos(yaw) * r, B);
+                        Step33Shapes.risingPuff(c, spec.puff, rgb, i % 3 != 1, B[0], B[1], B[2], .35 + .55 * t,
+                                s * (.6 + .6 * t), fade * (float) (.7 + .3 * t));
+                    }
+                    // A soft glowing wing membrane under the flames.
+                    double yaw = s * open * .6;
+                    f.at(Math.sin(yaw) * reach * .5, .25, Math.cos(yaw) * reach * .5, A);
                     f.dir(Math.sin(yaw), 0, Math.cos(yaw), D);
-                    POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(s * (.35 - .6 * u))
-                            .scale(1.5 + 1.4 * u, .9, 1.1 + .8 * u);
-                    cel(c, WING, spec.material, rgb, light, fade * .95f);
-                    glow(c, WING, core, .55f * fade);
-                    int puffs = low ? 3 : 6;
-                    for (int i = 0; i < puffs; i++) {
-                        double t = (i + .5) / puffs;
-                        double py = yaw * t;
-                        f.at(Math.sin(py) * depth * t, .15 + Math.sin(age * .3 + i) * .1, Math.cos(py) * depth * t, B);
-                        Step33Shapes.risingPuff(c, spec.puff, rgb, i % 2 == 0, B[0], B[1], B[2], .5 + .2 * t,
-                                Math.PI, fade * .9f);
+                    POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(s * .4).scale(2.4 + 1.6 * u, 1, 1.6 + u);
+                    glow(c, WING, core, .3f * fade);
+                }
+                if (spec.puff.equals("white") && !low) { // Twilight: dark flames threaded through the white
+                    for (int i = 0; i < 6; i++) {
+                        double a = (i - 2.5) / 2.5 * open;
+                        f.at(Math.sin(a) * reach * .7, .35, Math.cos(a) * reach * .7, B);
+                        Step33Shapes.risingPuff(c, "dark", rgb, true, B[0], B[1], B[2], .55, 0, fade * .8f);
                     }
                 }
             }
             case "brilliant_orb" -> {
-                // A big fireball thrown from both hands that bursts in a wide blast where it lands.
-                double travel = Math.min(1, u / .6);
-                double front = Math.max(.6, reach * travel);
-                if (u < .62) {
-                    f.at(0, 0, front, A);
-                    POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(age * .25).scale(1.05);
-                    cel(c, ORB, spec.material, rgb, light, fade);
-                    POSE.scale(1.35);
-                    glow(c, ORB, core, .5f * fade);
-                    int puffs = low ? 4 : 8;
-                    for (int i = 0; i < puffs; i++) {
-                        double a = age * .35 + i * TAU / puffs;
-                        f.at(Math.cos(a) * .8, Math.sin(a) * .8, front - .3, B);
-                        Step33Shapes.risingPuff(c, spec.puff, rgb, i % 2 == 0, B[0], B[1], B[2], .62, Math.PI, fade);
+                // A big ball of packed flames hurled forward, then a huge blast that fills the area where it lands.
+                double travel = Math.min(1, u / .55);
+                double front = Math.max(1.1, reach * travel);
+                if (u < .58) {
+                    f.at(0, -.05, front, A);
+                    ball(c, f, spec, rgb, core, A, .85, age, 1f, low ? 6 : 12);
+                    for (int i = 1; i <= (low ? 2 : 5); i++) {
+                        f.at(Math.sin(age * .3 + i) * .3, Math.cos(age * .3 + i) * .3, front - .7 - i * .45, B);
+                        Step33Shapes.risingPuff(c, spec.puff, rgb, i % 2 == 0, B[0], B[1], B[2], .7 - i * .08,
+                                Math.PI / 2, 1f - i * .14f);
                     }
                     if (spec.puff.equals("lightning") && !low) {
                         for (int i = 0; i < 3; i++) {
                             double a = age * .9 + i * TAU / 3;
-                            f.at(Math.cos(a) * 1.2, Math.sin(a) * 1.2, front, B);
-                            POSE.origin(B[0], B[1], B[2]).aim(Math.cos(a), Math.sin(a), 0).scale(.08, .08, .7);
-                            glow(c, LANCE, 0xFFF07A, .85f * fade);
+                            f.at(Math.cos(a) * 1.4, Math.sin(a) * 1.4, front, B);
+                            Step41Shapes.crackle(c, A, B, (long) age + i * 7L, .9f, low);
                         }
                     }
                 } else {
-                    impact(c, f, spec, rgb, core, reach, (u - .62) / .38, fade, light, low, Math.max(4, size));
+                    blast(c, f, spec, rgb, core, reach, (u - .58) / .42, low, Math.max(4.5, size));
                 }
             }
             case "claw_swipe" -> {
-                // Three wide claw marks raked across the front.
-                double front = Math.min(reach, 1.2 + reach * .5);
-                for (int i = -1; i <= 1; i++) {
-                    double sweep = (u - .5) * 1.6;
-                    f.at(sweep * 1.2 + i * .1, .3 + i * .32, front, A);
-                    POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).roll(-.5 + i * .12).scale(2.1, .32, 1.1);
-                    cel(c, ARC, spec.material, i == 0 ? core : rgb, light, fade);
-                    glow(c, ARC, core, .4f * fade);
-                    if (!low) Step33Shapes.risingPuff(c, spec.puff, rgb, true, A[0], A[1], A[2], .45, Math.PI, fade * .8f);
+                // Three claw rakes torn diagonally across the front, drawn on as the swipe passes.
+                double front = Math.min(reach, 1.6 + reach * .35);
+                double drawn = Math.min(1, u * 2.2);
+                int n = low ? 5 : 9;
+                for (int line = -1; line <= 1; line++) {
+                    for (int i = 0; i <= n; i++) {
+                        double t = i / (double) n;
+                        if (t > drawn) break;
+                        double x = (t - .5) * 3.4 + line * .2;
+                        double y = 1.1 - t * 2.0 + line * .5;
+                        double z = front + Math.sin(Math.PI * t) * .4;
+                        f.at(x, y, z, B);
+                        Step33Shapes.risingPuff(c, spec.puff, rgb, line == 0, B[0], B[1], B[2],
+                                .28 + .32 * Math.sin(Math.PI * t), 2.2, fade);
+                    }
                 }
+                if (u > .5) starburst(c, f, spec, rgb, core, front, (u - .5) / .5, low, 1.6);
             }
             case "horn_charge" -> {
-                // A long horn of element ahead of the head, streaks behind, a launch burst at the end.
-                double front = Math.min(reach, .5 + reach * Math.min(1, u * 1.5));
-                f.at(0, .35, front, A);
-                POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.42, .42, 1.6);
-                cel(c, HORN, spec.material, rgb, light, fade);
-                glow(c, HORN, core, .5f * fade);
-                for (int i = 1; i <= (low ? 3 : 6); i++) {
-                    f.at(Math.sin(i * 2.3) * .45, .2 + Math.cos(i * 1.7) * .3, Math.max(.2, front - i * .5), B);
-                    POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).scale(.05, .05, .9);
-                    glow(c, LANCE, core, .6f * fade);
+                // A cone of flame like a horn ahead of the head, flames streaming back past the body, a launch burst.
+                double front = Math.min(reach, .9 + reach * Math.min(1, u * 1.5));
+                int n = low ? 4 : 8;
+                for (int i = 0; i < n; i++) {
+                    double t = i / (double) (n - 1);
+                    double r = .45 * (1 - t);
+                    double a = age * .4 + i * 2.1;
+                    f.at(Math.cos(a) * r, .2 + Math.sin(a) * r, front - 1.6 + t * 1.6, B);
+                    Step33Shapes.risingPuff(c, spec.puff, rgb, t < .5, B[0], B[1], B[2], .55 - .35 * t, -Math.PI / 2,
+                            fade);
                 }
-                if (u > .6) impact(c, f, spec, rgb, core, reach, (u - .6) / .4, fade, light, low, 1.8);
+                f.at(0, .2, front - .6, A);
+                POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.3, .3, 1.4);
+                glow(c, HORN, core, .55f * fade);
+                for (int i = 1; i <= (low ? 3 : 6); i++) {
+                    f.at(Math.sin(i * 2.3) * .5, .1 + Math.cos(i * 1.7) * .35, Math.max(.3, front - 1.6 - i * .4), B);
+                    Step33Shapes.risingPuff(c, spec.puff, rgb, false, B[0], B[1], B[2], .3, Math.PI / 2, fade * .7f);
+                }
+                if (u > .6) starburst(c, f, spec, rgb, core, front, (u - .6) / .4, low, 1.8);
             }
             default -> { }
         }
     }
 
-    /** Burst where the attack lands: a widening ring on the ground and a crown of element puffs. */
-    private static void impact(FxCanvas c, Frame f, SlayerSpec spec, int rgb, int core, double reach, double k,
-                               float fade, int light, boolean low, double radius) {
-        k = Math.clamp(k, 0, 1);
-        float a = fade * (float) (1 - k * .7);
-        f.at(0, -.8, reach, A);
-        POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).roll(k * 2).scale(radius * (.35 + .65 * k));
-        glow(c, RING, rgb, .85f * a);
-        POSE.scale(radius * (.2 + .5 * k));
-        glow(c, RING, core, .7f * a);
-        f.at(0, 0, reach, B);
-        POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).scale(.4 + radius * .25 * (1 - k));
-        glow(c, ORB, core, .55f * a);
-        int puffs = low ? 5 : 10;
-        for (int i = 0; i < puffs; i++) {
-            double ang = i * TAU / puffs;
-            double r = radius * (.25 + .6 * k);
-            f.at(Math.cos(ang) * r, -.5 + k * .6, reach + Math.sin(ang) * r, B);
-            Step33Shapes.risingPuff(c, spec.puff, rgb, i % 2 == 0, B[0], B[1], B[2], .5 + .3 * (1 - k), 0, a);
+    /** A ball made of packed flames turning around a bright core. */
+    private static void ball(FxCanvas c, Frame f, SlayerSpec spec, int rgb, int core, double[] at, double r,
+                             double age, float alpha, int n) {
+        POSE.origin(at[0], at[1], at[2]).axes(f.r, f.u, f.f).scale(r * .8);
+        glow(c, ORB, core, .75f * alpha);
+        POSE.scale(r * 1.25);
+        glow(c, ORB, rgb, .3f * alpha);
+        Step33Shapes.risingPuff(c, spec.puff, rgb, true, at[0], at[1], at[2], r * 1.3, 0, alpha);
+        for (int i = 0; i < n; i++) {
+            double a = age * .3 + i * TAU / n;
+            double el = (i % 3 - 1) * .7;
+            f.dir(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el), D);
+            Step33Shapes.risingPuff(c, spec.puff, rgb, i % 2 == 0, at[0] + D[0] * r * .7, at[1] + D[1] * r * .7,
+                    at[2] + D[2] * r * .7, r * .9, a, alpha);
         }
     }
 
-    private static void cel(FxCanvas c, FxMesh mesh, Material mat, int rgb, int light, float alpha) {
-        if (alpha <= .02f) return;
-        boolean clear = alpha < .98f;
-        MeshFx.body(mesh, POSE, mat.tile(), Materials.argb(alpha, rgb),
-                Materials.argb(alpha, Materials.darken(rgb, .55f)), light, clear ? c.translucent() : c.solid());
-        MeshFx.outline(mesh, POSE, MeshFx.outlineWidth(mat.outline(), POSE), Materials.INK, c.ink());
+    /** Contact burst: flames thrown out in a star around the hit point, facing the caster, and a shock ring. */
+    private static void starburst(FxCanvas c, Frame f, SlayerSpec spec, int rgb, int core, double at, double k,
+                                  boolean low, double radius) {
+        k = Math.clamp(k, 0, 1);
+        float a = (float) Math.clamp(1.15 - k, 0, 1);
+        f.at(0, -.1, at, A);
+        POSE.origin(A[0], A[1], A[2]).aim(f.f[0], f.f[1], f.f[2]).roll(k * 2).scale(radius * (.3 + .7 * k));
+        glow(c, RING, core, .9f * a);
+        POSE.origin(A[0], A[1], A[2]).axes(f.r, f.u, f.f).scale(.3 + radius * .3 * (1 - k));
+        glow(c, ORB, core, .7f * a);
+        int n = low ? 6 : 12;
+        for (int i = 0; i < n; i++) {
+            double ang = i * TAU / n;
+            double r = radius * (.2 + .7 * k);
+            f.at(Math.cos(ang) * r, -.1 + Math.sin(ang) * r, at + .2, B);
+            Step33Shapes.risingPuff(c, spec.puff, rgb, i % 2 == 0, B[0], B[1], B[2], .55 - .2 * k, ang - Math.PI / 2, a);
+        }
+    }
+
+    /** Brilliant Flame landing: a wide dome of flames and two ground rings filling the blast radius. */
+    private static void blast(FxCanvas c, Frame f, SlayerSpec spec, int rgb, int core, double at, double k,
+                              boolean low, double radius) {
+        k = Math.clamp(k, 0, 1);
+        float a = (float) Math.clamp(1.3 - k * 1.1, 0, 1);
+        f.at(0, -1.2, at, A);
+        POSE.origin(A[0], A[1], A[2]).aim(0, 1, 0).roll(k * 2).scale(radius * (.4 + .6 * k));
+        glow(c, RING, rgb, .9f * a);
+        POSE.scale(radius * (.25 + .5 * k));
+        glow(c, RING, core, .8f * a);
+        f.at(0, -.3, at, B);
+        POSE.origin(B[0], B[1], B[2]).axes(f.r, f.u, f.f).scale(.8 + radius * .35 * (1 - k * .6));
+        glow(c, ORB, core, .45f * a);
+        Step33Shapes.risingPuff(c, spec.puff, rgb, true, B[0], B[1] + .3, B[2], 1.4 + k, 0, a);
+        int rings = low ? 1 : 2;
+        for (int ring = 0; ring < rings; ring++) {
+            int n = low ? 8 : (ring == 0 ? 16 : 10);
+            double rr = radius * (ring == 0 ? .3 + .7 * k : .2 + .4 * k);
+            double y = ring == 0 ? -1 + k * .4 : -.2 + k * 1.2;
+            for (int i = 0; i < n; i++) {
+                double ang = i * TAU / n + ring * .3;
+                f.at(Math.cos(ang) * rr, y, at + Math.sin(ang) * rr, B);
+                Step33Shapes.risingPuff(c, spec.puff, rgb, i % 2 == 0, B[0], B[1], B[2],
+                        (ring == 0 ? .75 : .95) * (1 - k * .3), 0, a);
+            }
+        }
+        if (spec.puff.equals("lightning") && !low) {
+            f.at(0, -.3, at, B);
+            for (int i = 0; i < 4; i++) {
+                double ang = i * TAU / 4 + k;
+                f.at(Math.cos(ang) * radius * .8 * k, -1, at + Math.sin(ang) * radius * .8 * k, D);
+                Step41Shapes.crackle(c, B, D, i * 13L + (long) (k * 6), a, low);
+            }
+        }
     }
 
     private static void glow(FxCanvas c, FxMesh mesh, int rgb, float alpha) {
