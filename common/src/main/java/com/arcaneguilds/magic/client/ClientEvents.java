@@ -88,7 +88,12 @@ public final class ClientEvents {
     private static int heldSlot;
     private static boolean jumpWasDown;
 
+    /** Every FairyCraft key, for the one-time clash check (KeyClash). */
+    static final java.util.List<KeyMapping> ALL_KEYS =
+            java.util.List.of(CAST, EXIT, LEDGER, ITEM, DASH2, TRAVEL, CHARGE, UNISON, DODGE, WHEEL);
+
     public static void tick(Minecraft mc) {
+        KeyClash.tick(mc, ALL_KEYS);
 
         if (mc.player == null) return;
         LedgerEffects.tick();
