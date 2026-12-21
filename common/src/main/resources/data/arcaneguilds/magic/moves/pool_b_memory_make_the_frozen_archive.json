@@ -1,27 +1,27 @@
 {
   "title": "Memory-Make: The Frozen Archive",
   "school": "arcaneguilds:memory_make",
-  "slot": 4,
+  "slot": 1,
   "role": "single_target",
   "shape": "strike",
   "cast": {
     "type": "instant",
-    "windup_ticks": 10
+    "windup_ticks": 5
   },
-  "cost": 9,
-  "cooldown_ticks": 13,
+  "cost": 4,
+  "cooldown_ticks": 30,
   "damage": 14,
   "range": 5,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:strike",
+    "effects": "slowness:10:1",
     "kind": "lane_cut",
-    "width": 0.65,
-    "duration_ticks": 12,
-    "step412": true,
     "ladder_rank": "A",
     "scroll_quest": "phantom_lord/phantom_lord_master",
+    "step412": true,
+    "type": "arcaneguilds:strike",
+    "width": 0.65,
     "technique": "frost"
   },
   "fx": {

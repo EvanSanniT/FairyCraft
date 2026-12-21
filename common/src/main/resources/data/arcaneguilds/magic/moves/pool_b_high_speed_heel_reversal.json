@@ -6,24 +6,22 @@
   "shape": "strike",
   "cast": {
     "type": "instant",
-    "windup_ticks": 7
+    "windup_ticks": 5
   },
-  "cost": 7,
-  "cooldown_ticks": 23,
+  "cost": 6,
+  "cooldown_ticks": 30,
   "damage": 12,
   "range": 14,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:dash",
-    "width": 0.7,
-    "stop_offset": 1.2,
+    "ladder_rank": "S",
     "launch_y": 0.2,
-    "duration_ticks": 12,
+    "scroll_quest": "phantom_lord/phantom_lord_master",
     "self_effects": "slow_falling:60:0",
     "step412": true,
-    "ladder_rank": "S",
-    "scroll_quest": "phantom_lord/phantom_lord_master",
+    "type": "arcaneguilds:dash",
+    "width": 0.7,
     "technique": "turn"
   },
   "fx": {

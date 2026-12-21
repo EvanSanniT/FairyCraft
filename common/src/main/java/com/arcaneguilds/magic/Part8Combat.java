@@ -26,7 +26,7 @@ final class Part8Combat {
         var p = ctx.caster();
         if (key.equals("bottom")) {
             var end = ctx.lane(ctx.eye(), ctx.eye().add(ctx.look().scale(ctx.range())));
-            var last = ctx.targets(ctx.eye(), end, .7).stream().max(java.util.Comparator.comparingDouble(p::distanceTo));
+            var last = ctx.targets(ctx.eye(), end, .7).stream().max(java.util.Comparator.comparingDouble((LivingEntity foe) -> p.distanceTo(foe)));
             ctx.fx("strike", ctx.eye(), end, 8, .7);
             last.ifPresent(e -> {
                 if (ctx.hit(e, move.damage())) push(p, e, 0, 0, .35);
@@ -45,7 +45,7 @@ final class Part8Combat {
                     e -> Casting.enemy(p, e) && p.distanceTo(e) <= ctx.range() && p.hasLineOfSight(e)
                             && ctx.look().dot(e.getBoundingBox().getCenter().subtract(ctx.eye()).normalize()) > .7);
             if (targets.isEmpty()) return false;
-            targets.sort(java.util.Comparator.comparingDouble(p::distanceTo));
+            targets.sort(java.util.Comparator.comparingDouble((LivingEntity foe) -> p.distanceTo(foe)));
             for (LivingEntity e : targets.stream().limit(limit).toList()) {
                 var center = e.getBoundingBox().getCenter();
                 var ray = center.subtract(ctx.eye()).normalize();

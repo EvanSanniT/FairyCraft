@@ -6,7 +6,7 @@ import java.util.Set;
 public final class Part8Presets {
     private Part8Presets() {}
 
-    public static final Set<String> IDS = Set.of(
+    public static final Set<String> IDS = Set.of(new String[] {
             "arcaneguilds:abyss_flare",
             "arcaneguilds:alegria_full_final_laugh",
             "arcaneguilds:alegria_full_jester_s_dance",
@@ -559,5 +559,5 @@ public final class Part8Presets {
             "arcaneguilds:wolf_full_rend",
             "arcaneguilds:wyvern_full_scale_armour",
             "arcaneguilds:wyvern_full_sky_dive",
-            "arcaneguilds:yellow_fire");
+            "arcaneguilds:yellow_fire"});
 }

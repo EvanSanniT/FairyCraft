@@ -163,6 +163,13 @@ PALETTES = {
 
 # Rebuild the donor templates that gave these attacks the wrong delivery.
 DELIVERY = {
+    "pool_b_crash_split_horizon": attack("dash", 8, 13, width=.7, stop_offset=1.4, knockback=.3, break_guard=True),
+    "pool_b_high_speed_heel_reversal": attack("dash", 14, 12, width=.7, launch_y=.2, self_effects="slow_falling:60:0"),
+    "pool_b_kitewind_blade": shot(20, 2.1, 5, count=3, spread_rad=.12, width=.28),
+    "pool_b_memory_make_mirror_of_yesterday": shot(24, 1.35, 14, width=.65),
+    "pool_b_memory_make_the_frozen_archive": thrust(5, 14, width=.65, effects="slowness:10:1"),
+    "pool_b_violet_wake": shot(20, 1.85, 5, count=3, spread_rad=.16, burn_ticks=20),
+    "pool_b_wind_funnel": attack("lane", 20, 13, 4, 1.1, width=1.1),
     "shatter_line": attack("lane", 21, 16, 4, 1, width=1, pierce=True, break_guard=True),
     "water_nebula": ground(4, effects="slowness:16:0"),
     "magic_wind_palm": fan(8, 45, knockback=.55),
@@ -338,6 +345,7 @@ def main():
         school = schools[name]
         element, tint = PALETTES[name]
         starter = moves[school["starter_moves"][0].removeprefix(NS)]
+        school["pool_moves"] = [mid for mid in school["pool_moves"] if not mid.startswith(NS + "pool_p8_")]
         for index, (title, canon, spec) in enumerate(spells):
             key = "pool_p8_" + slug(title)
             group = CHESTS[index // 4]
@@ -393,8 +401,8 @@ import java.util.Set;
 public final class Part8Presets {
     private Part8Presets() {}
 
-    public static final Set<String> IDS = Set.of(
-""" + entries + ");\n}\n")
+    public static final Set<String> IDS = Set.of(new String[] {
+""" + entries + "});\n}\n")
     print(f"Authored {len(changed)} spells")
 
 
