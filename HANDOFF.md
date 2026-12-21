@@ -25,10 +25,10 @@ existing looks; they are not part of the Spirit World.
 - `HostFx`: roles 0-11 map by `ZodiacRules.IDS` to the Lineup 1 bodies. The twelve-bead halo and foot stars are
   dropped for Keepers (the aura replaces them). Roles 12-13 still call `SpiritFx.keeper` (hedgehog, penguin) with
   foot stars. `TeacherFx` passes the entity id as the aura seed.
-- The animal Keepers (roles 0-11) in `SpiritFx.keeper` are now unused; left in place until Brad confirms.
+- The animal Keepers (roles 0-11) in `SpiritFx.keeper` are now unused; only the hedgehog (12) and penguin (13) draw.
+  The unused animals can be removed once Evan has reviewed the Starlight Keepers in game.
 
 ## In progress / next
-- Brad: Gardener and Steward looks (keep animals, or use a Lineup 1 body such as Horologium for the Steward).
 - In game: check the aura in crowds, water and with shaders; consider a `cast` flash when a Keeper talks.
 - PR 185 and this branch both add the spirit_aura textures; whichever merges second should drop its copy.
 
