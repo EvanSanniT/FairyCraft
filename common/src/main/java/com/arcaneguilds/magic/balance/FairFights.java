@@ -3,36 +3,134 @@ package com.arcaneguilds.magic.balance;
 import com.arcaneguilds.magic.kit.BehaviorDef;
 import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.magic.kit.MoveRole;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Phase 4 Part 4 ("Fair fights, v3"): anti-spam cooldown floors, shared cast gap,
  * 3x hold cooldown rule, post-hold free window, PvP 3-hit break on long holds,
  * and quest boss party health scaling. Applied AFTER Mastery, prestige and server multipliers.
+ *
+ * <p>All tunable numbers live in {@code data/arcaneguilds/magic/balance.json} under
+ * {@code "fair_fights"} so they can be adjusted without code changes; defaults match Evan's
+ * Dec 21 softer-floor decision.
  */
 public final class FairFights {
     private FairFights() {}
 
-    /** Shared minimum gap between any two spell casts (0.4 s = 8 ticks). Weapon Arts swings keep their own timing. */
-    public static final int CAST_GAP_TICKS = 8;
-    /** Free window after any hold ends during which the same target cannot be held again (1.5 s = 30 ticks). */
-    public static final int FREE_WINDOW_TICKS = 30;
-    /** Holds strictly longer than 2 s (40 ticks) break early in PvP once the held player takes 3 hits. */
-    public static final int LONG_HOLD_TICKS = 40;
-    public static final int LONG_HOLD_BREAK_HITS = 3;
+    public record Settings(
+            int castGapTicks,
+            int freeWindowTicks,
+            int longHoldTicks,
+            int longHoldBreakHits,
+            int pokeFloorTicks,
+            int singleTargetFloorTicks,
+            int areaFloorTicks,
+            int holdFloorTicks,
+            int hardToDodgeSingleFloorTicks,
+            int hardToDodgeAreaFloorTicks,
+            int finisherFloorTicks,
+            double[] bossPartyHealth
+    ) {
+        public static final Settings DEFAULT = new Settings(
+                8,   // 0.4 s shared cast gap
+                30,  // 1.5 s post-hold free window
+                40,  // > 2 s holds break early in PvP
+                3,   // 3 attacker hits to break a long hold
+                10,  // 0.5 s pokes / quick shots
+                30,  // 1.5 s single-target damage
+                60,  // 3 s area
+                120, // 6 s hard hold (+ 3x duration)
+                40,  // 2 s hard-to-dodge + high-damage single-target
+                70,  // 3.5 s hard-to-dodge + high-damage area
+                200, // 10 s finishers
+                new double[]{1.0, 1.7, 2.3, 2.8}
+        );
 
-    /** Cooldown floors by role (ticks). Applied after Mastery, prestige, and server multipliers. */
-    public static final int POKE_FLOOR_TICKS = 20;           // 1 s
-    public static final int SINGLE_TARGET_FLOOR_TICKS = 40;  // 2 s
-    public static final int AREA_FLOOR_TICKS = 80;           // 4 s
-    public static final int HOLD_FLOOR_TICKS = 120;          // 6 s (+ 3x hold duration)
-    public static final int FINISHER_FLOOR_TICKS = 200;      // 10 s
+        public static Settings parse(JsonObject root) {
+            if (root == null || !root.has("fair_fights") || !root.get("fair_fights").isJsonObject()) {
+                return DEFAULT;
+            }
+            JsonObject ff = root.getAsJsonObject("fair_fights");
+            Settings d = DEFAULT;
+            double[] party = d.bossPartyHealth;
+            if (ff.has("boss_party_health") && ff.get("boss_party_health").isJsonArray()) {
+                JsonArray arr = ff.getAsJsonArray("boss_party_health");
+                if (arr.size() > 0) {
+                    party = new double[arr.size()];
+                    for (int i = 0; i < arr.size(); i++) party[i] = arr.get(i).getAsDouble();
+                }
+            }
+            return new Settings(
+                    intOr(ff, "cast_gap_ticks", d.castGapTicks),
+                    intOr(ff, "free_window_ticks", d.freeWindowTicks),
+                    intOr(ff, "long_hold_ticks", d.longHoldTicks),
+                    intOr(ff, "long_hold_break_hits", d.longHoldBreakHits),
+                    intOr(ff, "poke_floor_ticks", d.pokeFloorTicks),
+                    intOr(ff, "single_target_floor_ticks", d.singleTargetFloorTicks),
+                    intOr(ff, "area_floor_ticks", d.areaFloorTicks),
+                    intOr(ff, "hold_floor_ticks", d.holdFloorTicks),
+                    intOr(ff, "hard_to_dodge_single_floor_ticks", d.hardToDodgeSingleFloorTicks),
+                    intOr(ff, "hard_to_dodge_area_floor_ticks", d.hardToDodgeAreaFloorTicks),
+                    intOr(ff, "finisher_floor_ticks", d.finisherFloorTicks),
+                    party
+            );
+        }
+
+        private static int intOr(JsonObject obj, String key, int fallback) {
+            return obj.has(key) ? Math.max(0, obj.get(key).getAsInt()) : fallback;
+        }
+    }
+
+    private static volatile Settings active = loadBundled();
+
+    private static Settings loadBundled() {
+        try (var in = FairFights.class.getClassLoader().getResourceAsStream(BalanceBands.RESOURCE)) {
+            if (in == null) return Settings.DEFAULT;
+            try (var reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+                return Settings.parse(JsonParser.parseReader(reader).getAsJsonObject());
+            }
+        } catch (Exception ignored) {
+            return Settings.DEFAULT;
+        }
+    }
+
+    public static void reload(JsonObject root) {
+        active = Settings.parse(root);
+    }
+
+    public static Settings settings() {
+        return active;
+    }
+
+    /** Shared minimum gap between any two spell casts (0.4 s = 8 ticks). Weapon Arts swings keep their own timing. */
+    public static final int CAST_GAP_TICKS = active.castGapTicks();
+    /** Free window after any hold ends during which the same target cannot be held again (1.5 s = 30 ticks). */
+    public static final int FREE_WINDOW_TICKS = active.freeWindowTicks();
+    /** Holds strictly longer than 2 s (40 ticks) break early in PvP once the held player takes 3 hits. */
+    public static final int LONG_HOLD_TICKS = active.longHoldTicks();
+    public static final int LONG_HOLD_BREAK_HITS = active.longHoldBreakHits();
+
+    /** Cooldown floors by role (ticks). Loaded from balance.json "fair_fights". */
+    public static final int POKE_FLOOR_TICKS = active.pokeFloorTicks();
+    public static final int SINGLE_TARGET_FLOOR_TICKS = active.singleTargetFloorTicks();
+    public static final int AREA_FLOOR_TICKS = active.areaFloorTicks();
+    public static final int HOLD_FLOOR_TICKS = active.holdFloorTicks();
+    public static final int HARD_TO_DODGE_SINGLE_FLOOR_TICKS = active.hardToDodgeSingleFloorTicks();
+    public static final int HARD_TO_DODGE_AREA_FLOOR_TICKS = active.hardToDodgeAreaFloorTicks();
+    public static final int FINISHER_FLOOR_TICKS = active.finisherFloorTicks();
 
     /** Quest boss health multipliers for party sizes 1..4. */
-    public static final double[] BOSS_PARTY_HEALTH = {1.0, 1.7, 2.3, 2.8};
+    public static final double[] BOSS_PARTY_HEALTH = active.bossPartyHealth().clone();
 
     public static double partyHealthMult(int partySize) {
-        int idx = Math.clamp(partySize, 1, BOSS_PARTY_HEALTH.length) - 1;
-        return BOSS_PARTY_HEALTH[idx];
+        double[] table = active.bossPartyHealth();
+        int idx = Math.clamp(partySize, 1, table.length) - 1;
+        return table[idx];
     }
 
     /** True for movement dodges, teleports, shields, and walls (keep their existing dedicated cooldown rules). */
@@ -123,24 +221,25 @@ public final class FairFights {
     /** Minimum runtime cooldown ticks for {@code m} based on its role, hold duration, and dodgeability. */
     public static int roleCooldownFloor(MoveDef m) {
         if (isCooldownExempt(m)) return 0;
+        Settings s = active;
         int floor;
         if (isFinisher(m)) {
-            floor = FINISHER_FLOOR_TICKS;
+            floor = s.finisherFloorTicks();
         } else if (isHardHold(m)) {
-            floor = HOLD_FLOOR_TICKS;
+            floor = s.holdFloorTicks();
         } else if (isAreaMove(m)) {
-            floor = AREA_FLOOR_TICKS;
+            floor = s.areaFloorTicks();
         } else if (m.damage() <= 0) {
-            floor = POKE_FLOOR_TICKS;
+            floor = s.pokeFloorTicks();
         } else if (m.damage() <= 8.0 && m.cost() <= 7) {
-            floor = POKE_FLOOR_TICKS;
+            floor = s.pokeFloorTicks();
         } else {
-            floor = SINGLE_TARGET_FLOOR_TICKS;
+            floor = s.singleTargetFloorTicks();
         }
         int ht = holdTicks(m);
         if (ht > 0) floor = Math.max(floor, ht * 3);
         if (isHardToDodge(m) && m.damage() >= 12.0 && !isFinisher(m)) {
-            floor = Math.max(floor, isAreaMove(m) ? 100 : 60);
+            floor = Math.max(floor, isAreaMove(m) ? s.hardToDodgeAreaFloorTicks() : s.hardToDodgeSingleFloorTicks());
         }
         return floor;
     }

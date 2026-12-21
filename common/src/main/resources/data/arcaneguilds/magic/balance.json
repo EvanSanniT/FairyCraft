@@ -102,5 +102,19 @@
     "arcaneguilds:direct_line",
     "arcaneguilds:homing_shot",
     "arcaneguilds:iced_shell"
-  ]
+  ],
+  "fair_fights": {
+    "cast_gap_ticks": 8,
+    "free_window_ticks": 30,
+    "long_hold_ticks": 40,
+    "long_hold_break_hits": 3,
+    "poke_floor_ticks": 10,
+    "single_target_floor_ticks": 30,
+    "area_floor_ticks": 60,
+    "hold_floor_ticks": 120,
+    "hard_to_dodge_single_floor_ticks": 40,
+    "hard_to_dodge_area_floor_ticks": 70,
+    "finisher_floor_ticks": 200,
+    "boss_party_health": [1.0, 1.7, 2.3, 2.8]
+  }
 }

@@ -1,53 +1,46 @@
 # HANDOFF — Phase 4 Part 4: Fair fights, v3
 
-- **Branch:** `magic/p4-fair-fights` (based on `origin/magic/p4-spell-audit` @ `4ea41318`, pending merge of PRs #177 and #178)
-- **Goal:** Phase 4 Part 4 — eliminate stun-locks and spell spamming while keeping fighting feel intact (no damage caps, no level squeeze), verify reach compliance, add quest boss party scaling + free window, run equal-level bot sparring report across all 38 schools, and document every changed spell in `docs/magic/balance/fair-fights.md` for Claude's review and Evan's approval.
+- **Branch:** `magic/p4-fair-fights` (merged `origin/main` @ `517121e6`, which includes PR #174 and PR #178)
+- **PR:** [#179](https://github.com/EvanSanniT/FairyCraft/pull/179) (Draft — waiting for Claude's review & Evan's approval of `docs/magic/balance/fair-fights.md`)
+- **Goal:** Phase 4 Part 4 — softer anti-spam cooldown floors (Evan's Dec 21 decision) in `balance.json`, stun-lock rules unchanged, upgraded sparring bots with role-balanced 4-spell loadouts + strafing + wind-ups + reactive shields/walls/dodges, "Proposed fixes for Evan" (NOT applied yet), fix CI GameTest failure (`cosmeticsneverchangeattributesorspelldamage`), and keep Slayer move data/looks untouched for Claude's Part 6 branch (`magic/p4-slayers`).
 - **Last agent:** Antigravity (Gemini), 2026-12-21
 
 ## Done
-- `common/src/main/java/com/arcaneguilds/magic/balance/FairFights.java`:
-  - Shared cast gap (`8` ticks / `0.4 s`).
-  - Role cooldown floors applied **after** Mastery, prestige, and server multipliers: pokes `1 s (20t)`, single-target `2 s (40t)`, area `4 s (80t)`, hard holds `6 s (120t)` + `>= 3x` hold duration, hard-to-dodge + high-damage (`damage >= 12`) `60t` ST / `100t` area, finishers `10 s (200t)`. Shields, walls, dodges, teleports, and held forms remain exempt.
-  - Quest boss party HP scaling: `1.0x / 1.7x / 2.3x / 2.8x` for 1–4 players.
-- `common/src/main/java/com/arcaneguilds/magic/Casting.java` + `MagicData.java` + `ArcaneGuilds.java` + `ModNetwork.java`:
-  - `commitCost` enforces `FairFights.applyCooldownFloor` after Mastery/prestige/server multipliers (Weapon Arts exempt).
-  - `Pin` tracks `duration` and `hitsTaken`; added `holdFreeUntil` map (`30` ticks / `1.5 s` post-hold free window for players, mobs, and quest bosses, rejecting follow-up holds from any caster or spirit).
-  - Long holds (`> 40t` / `2 s`) in PvP break on the 3rd attacker hit (`onHeldHit`) and grant the free window with hint `"Hold shattered after 3 hits!"`.
-  - Fixed `ConcurrentModificationException` in `advance()` when `onHeldHit` removes holds during iteration.
-  - `ModNetwork` syncs `max(moveLeft, gapLeft)` and floored cooldown total (or `CAST_GAP` when only the shared gap remains) so the HUD cooldown ring reflects both rules.
-  - Added `MagicData.clearCooldownsForTest()` strictly for test fixtures that recast a spell immediately to compare damage/XP/power-up/chain numbers.
-- `common/src/main/java/com/arcaneguilds/magic/client/ImpactFx.java` + `LedgerEffects.java`:
-  - Added `holdFreeShimmer(Vec3 at)` custom-particle shimmer (`"hold_free"`, respects `FxBudget`, zero vanilla particles).
-- `common/src/main/java/com/arcaneguilds/quest/Quests.java`:
-  - Added `scale(Mob, int, Role, int partySize)` scaling `Role.BOSS` health by `FairFights.partyHealthMult(partySize)` using `Party.nearby(sp).size()`.
-- `common/src/main/java/com/arcaneguilds/magic/balance/SparringSim.java`:
-  - Equal-level sparring simulation across all 38 schools (`38 × 37 / 2 × 10 = 7,030` duels, top 4 non-item/non-form spells per school, real Fair Fights rules).
-  - Output: `MATCHUPS=703 OVER_70=338` (documented with school win rates, top damage/hold spells, and note on stationary 4-spell bot limitations; no global damage caps applied).
-- `docs/magic/balance/fair-fights.md`:
-  - Full rules summary, `1,397` spells with raised runtime cooldown floors (old → new + reason), `0` spells over `SpellReach.maxReach`, and full `SparringSim` report for Evan's approval.
-- Tests added/updated:
-  - `common/src/test/java/com/arcaneguilds/magic/FairFightsRulesTest.java` (rules, reach, all 1,799 bundled moves, sparring summary).
-  - `neoforge/src/main/java/com/arcaneguilds/neoforge/test/FairFightsTests.java` (`holdCooldownFollowsThreeXAndSixSecondFloor`, `freeWindowBlocksChainedHoldsAndSpiritHolds`, `longHoldInPvpBreaksAfterThreeHits`, `questBossScalesWithPartySizeAndGetsFreeWindow`, `sharedCastGapIsEightTicks`).
-  - Updated `Step22Tests`, `Step23Tests`, `Step24Tests`, `Step37Tests`, `Step311Tests` to call `clearCooldownsForTest()` strictly between baseline and comparison casts.
+- **Merged `origin/main` (`517121e6`):** cleanly brought in PR #174 (Wardrobe/Requip) and PR #178 (Spell Audit). No conflicts.
+- **PR #177 (`magic/p4-spirits-canon`):** fast-forwarded local branch to Claude's merge commit `21e55585` (skipped step 1). Verified `build` ✓, `load-test` ✓, `gametest` ✓ on GitHub Actions; `bench (fabric)` and `bench (neoforge)` still in progress.
+- **Softer cooldown floors in `balance.json` (`"fair_fights"`):**
+  - `common/src/main/resources/data/arcaneguilds/magic/balance.json`: single source of truth (`cast_gap_ticks=8`, `free_window_ticks=30`, `long_hold_ticks=40`, `long_hold_break_hits=3`, `poke_floor_ticks=10`, `single_target_floor_ticks=30`, `area_floor_ticks=60`, `hold_floor_ticks=120`, `hard_to_dodge_single_floor_ticks=40`, `hard_to_dodge_area_floor_ticks=70`, `finisher_floor_ticks=200`, `boss_party_health=[1.0, 1.7, 2.3, 2.8]`).
+  - `common/src/main/java/com/arcaneguilds/magic/balance/FairFights.java`: loads `"fair_fights"` from `balance.json` and exposes `reload(JsonObject)` wired into `MagicKits.loadBalanceBands` so datapack reloads tune values without code edits.
+  - Updated counts: **1,321 / 1,799** spells raised (`finisher=35`, `hold=120`, `area=454`, `single-target=712`, `poke=0`, `3x hold=283`, `hard-to-dodge high-dmg=146`).
+- **Upgraded `SparringSim.java`:**
+  - Role-balanced 4-spell loadouts (1 non-hold damage, 1 area/control, 1 defense shield/wall/aura, 1 movement dodge/blink/teleport, filling gaps with best combat spells).
+  - 2D circular arena (`r=20`) with tangential strafing and effective preferred range (never camping outside primary offensive spell reach).
+  - Wind-ups before firing + reactive defense within `<= 6` ticks of incoming big hits (`damage >= 10`) or hard holds (dodge `6t` pass-through window or shield/wall mitigation + hold block; shields/walls also usable while pinned).
+  - New results: `MATCHUPS=703 OVER_70=439 OVER_75=439` (`teleport` dropped `92.2% -> 55.9%`, `arc_of_time` `71.6% -> 53.2%`, `wind` rose `18.1% -> 60.5%`).
+- **`docs/magic/balance/fair-fights.md`:**
+  - Updated rules, softer-floor counts, full upgraded sparring report, **Proposed fixes for Evan (NOT applied yet — awaiting approval)** naming top outlier causing spells + all `439` matchups `>75%` with their `1–3` winning causing spells (Slayer moves flagged as proposals only for Claude's Part 6), and all `1,321` raised spells.
+- **Fixed CI GameTest failure (`cosmeticsneverchangeattributesorspelldamage`):**
+  - Was failing `179.52002 vs 0.0` because `Step413Tests` recast Fire's `start1` while still on cooldown. Added `st.clearCooldownsForTest()` right beside `st.regen(st.maxMana())` in `Step413Tests.java`.
+- **Untouched:** zero Slayer move data or Slayer looks modified (reserved for Claude's `magic/p4-slayers` Part 6).
 
 ## In progress
-- Draft PR opened to `main`; waiting for Claude's review and Evan's approval of `docs/magic/balance/fair-fights.md`.
+- Draft PR #179 updated and waiting for Claude's review and Evan's approval of `docs/magic/balance/fair-fights.md` (specifically the **Proposed fixes for Evan** list).
 
 ## Next
-1. Claude reviews Draft PR and Evan approves the per-spell list in `docs/magic/balance/fair-fights.md` (including whether to tune any top DPS/hold spells from the sparring report individually).
-2. Remove `HANDOFF.md` before final merge (not yet).
+1. Merge `origin/main` into `magic/p4-fair-fights` again once PR #177 merges.
+2. Claude reviews PR #179; Evan approves/adjusts the **Proposed fixes for Evan** list in `docs/magic/balance/fair-fights.md`.
+3. Remove `HANDOFF.md` before final merge.
 
 ## Tests
-- `./gradlew build --no-watch-fs --console=plain`: **PASS** (verified on production code prior to test-only reporting edit)
-- `:common:test --no-watch-fs --console=plain`: **513/513 PASS** (`fail=0, skip=0`, 2026-12-21)
-- `:neoforge:runGameTestServer --no-watch-fs --console=plain`: **569/569 PASS** (`All 569 required tests passed :)`, 2026-12-21; includes all 5 new `FairFightsTests` and confirms prior 2 flakes passed cleanly on rerun)
+- `./gradlew build --no-watch-fs --console=plain`: **PASS** (13 s, 2026-12-21)
+- `:common:test --no-watch-fs --console=plain`: **517/517 PASS** (`fail=0, skip=0`, 2026-12-21)
+- `:neoforge:runGameTestServer --no-watch-fs --console=plain`: **574/574 PASS** (`All 574 required tests passed :)`, 2026-12-21 — includes `cosmeticsneverchangeattributesorspelldamage` and all 5 `FairFightsTests`)
 
 ## Decisions and open questions
-- Branched from `origin/magic/p4-spell-audit` (`4ea41318`) because PRs #177 and #178 had not yet merged into `origin/main`.
-- **Evan's approval needed:** `docs/magic/balance/fair-fights.md` lists all 1,397 spells with raised runtime cooldown floors and the 338/703 sparring matchups over 70% (driven mostly by low-damage control/tank schools vs. fast ST DPS schools in a stationary 4-spell duel without shields/walls/dashes/items/Weapon Arts). No global damage caps were added; review whether specific top DPS/hold spells should be tuned individually.
+- **Evan's approval needed:** Review `## Proposed fixes for Evan` in `docs/magic/balance/fair-fights.md` (top outliers: `pool_b_magnetic_arc`, `thunder_palace`, `urano_metria`, `star_shot`, `explosion_cards`, `thunderbolts_fate`, `pool_b_wind_funnel`, `vacuum_burst`, `pool_b_arc_of_embodiment_paper_drake`, `beast_arm_stone_bull`, `pool_b_fiend_step`, `demonic_chains`; weak outliers: `talus`, `pool_b_giant_knee_guard`, `pool_b_firebreak_guard`; Slayer entries flagged as proposals only for Part 6).
 
 ## How to run
 ```bash
-./gradlew :common:test --no-watch-fs --console=plain
+./gradlew build --no-watch-fs --console=plain
 rm -rf neoforge/build/gametest && ./gradlew :neoforge:runGameTestServer --no-watch-fs --console=plain
 ```
