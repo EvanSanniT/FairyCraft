@@ -31,17 +31,16 @@
   - Updated `Step22Tests`, `Step23Tests`, `Step24Tests`, `Step37Tests`, `Step311Tests` to call `clearCooldownsForTest()` strictly between baseline and comparison casts.
 
 ## In progress
-- Running clean verification rerun of `:common:test` and `:neoforge:runGameTestServer`, then opening draft PR to `main` and stopping for Claude's review.
+- Draft PR opened to `main`; waiting for Claude's review and Evan's approval of `docs/magic/balance/fair-fights.md`.
 
 ## Next
-1. Confirm clean JUnit and NeoForge GameTest runs pass (re-running the 2 unrelated flakes from the previous run: `pantherslicescutafterthewarning` and `warpbankthenthewardsthenthepadhome`).
-2. Open Draft PR `Phase 4 Part 4: fair fights v3` to `main` and wait for Claude's review and Evan's approval of `docs/magic/balance/fair-fights.md`.
-3. Remove `HANDOFF.md` before final merge (not yet).
+1. Claude reviews Draft PR and Evan approves the per-spell list in `docs/magic/balance/fair-fights.md` (including whether to tune any top DPS/hold spells from the sparring report individually).
+2. Remove `HANDOFF.md` before final merge (not yet).
 
 ## Tests
-- `./gradlew build --no-watch-fs --console=plain`: **PASS** (prior run, before small `FairFightsRulesTest` reporting edit)
-- `:common:test --tests com.arcaneguilds.magic.FairFightsRulesTest`: **PASS** (`MATCHUPS=703 OVER_70=338`)
-- `:neoforge:runGameTestServer`: prior run **567/569** (all 5 new `FairFightsTests` and all 11 updated tests passed; 2 unrelated flakes: `pantherslicescutafterthewarning` and `warpbankthenthewardsthenthepadhome`) — clean rerun pending.
+- `./gradlew build --no-watch-fs --console=plain`: **PASS** (verified on production code prior to test-only reporting edit)
+- `:common:test --no-watch-fs --console=plain`: **513/513 PASS** (`fail=0, skip=0`, 2026-12-21)
+- `:neoforge:runGameTestServer --no-watch-fs --console=plain`: **569/569 PASS** (`All 569 required tests passed :)`, 2026-12-21; includes all 5 new `FairFightsTests` and confirms prior 2 flakes passed cleanly on rerun)
 
 ## Decisions and open questions
 - Branched from `origin/magic/p4-spell-audit` (`4ea41318`) because PRs #177 and #178 had not yet merged into `origin/main`.
