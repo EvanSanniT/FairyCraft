@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class PlaytestBlockWritesMixin {
     @Unique private static final boolean fairyCraft$auditWrites = Boolean.getBoolean("fairycraft.playtest");
 
-    @Inject(method = "setBlockState", at = @At("RETURN"))
+    @Inject(method = "setBlockState(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)Lnet/minecraft/world/level/block/state/BlockState;", at = @At("RETURN"))
     private void fairyCraft$recordWrite(BlockPos pos, BlockState state, boolean moving,
                                        CallbackInfoReturnable<BlockState> result) {
         if (fairyCraft$auditWrites && result.getReturnValue() != null && result.getReturnValue() != state
