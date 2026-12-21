@@ -256,4 +256,45 @@ class RoyalCityRulesTest {
         assertEquals(0, RoyalCityRules.missing(gate, 5));
         assertTrue(RoyalCityRules.postTag(gate).endsWith(".gate"));
     }
+
+    @Test
+    void everySoundHasItsSpot() throws Exception {
+        var l = layout();
+        for (var a : RoyalCityRules.AMBIENTS) {
+            assertNotNull(l.spot(a.spot()), a.spot());
+            assertEquals(0, a.every() % 5, "the ambience ticks every 5: " + a.spot());
+        }
+        assertNotNull(l.spot("palace"));
+    }
+
+    @Test
+    void thePalaceBellTollsAtDawnAndDusk() {
+        assertTrue(RoyalCityRules.bellTolls(0));
+        assertTrue(RoyalCityRules.bellTolls(24000 + 30));
+        assertTrue(RoyalCityRules.bellTolls(12060));
+        assertTrue(!RoyalCityRules.bellTolls(6000));
+        assertTrue(!RoyalCityRules.bellTolls(15));
+    }
+
+    @Test
+    void thePalaceStairsClimbToTheWarRoom() throws Exception {
+        var l = layout();
+        for (int i = 0; i < 12; i++) {           // the throne hall to the library
+            assertTrue(at(l, 108, i, 13 + i).startsWith("minecraft:quartz_stairs"), "library stair " + i);
+            assertEquals(null, at(l, 108, i + 1, 13 + i), "headroom over library stair " + i);
+            assertEquals(null, at(l, 108, i + 2, 13 + i), "headroom over library stair " + i);
+        }
+        for (int i = 0; i < 9; i++) {            // the library to the war room
+            assertTrue(at(l, 100, 12 + i, 12 + i).startsWith("minecraft:quartz_stairs"), "war room stair " + i);
+            assertEquals(null, at(l, 100, 13 + i, 12 + i), "headroom over war room stair " + i);
+            assertEquals(null, at(l, 100, 14 + i, 12 + i), "headroom over war room stair " + i);
+        }
+    }
+
+    @Test
+    void theHangarIsOneTallRoom() throws Exception {
+        var l = layout();
+        int[] h = l.spot("hangar");
+        for (int y = 0; y <= 12; y++) assertEquals(null, at(l, h[0], y, h[2]), "hangar open at y " + y);
+    }
 }

@@ -97,7 +97,7 @@ undercity tunnels, in plain blocks. Walk it in game for scale and travel time (g
 - The rooftop Capital Parkour replaces the placeholder; the story quests' Royal City steps point at real spots.
 - Extalia and the airship route are checked against the palace spire's height (Extalia stays above y 180).
 
-**Phase D: detail and life.** Final materials, lacrima conduits, lamp masts, interiors for the palace, barracks and
+**Phase D: detail and life. Done (local), Dec 21; see "Phase D as built" below.** Final materials, lacrima conduits, lamp masts, interiors for the palace, barracks and
 market, ambient sounds (fountains, the Works' hum), and lacrima particles along the conduits. Citizens later, if
 wanted (a new mob is its own step).
 
@@ -191,6 +191,35 @@ already set a box, screenshots for Evan (gate, plaza, palace, Works, undercity, 
   down, Extalia's height, the post counts).
 - Not done: patrol routes as waypoints (the beats stand in for them), more Royal faction NPCs than the Quartermaster,
   and other quests' Royal City steps (only the plaza step points into the city today).
+
+## Phase D as built
+
+- **Lights everywhere:** every building has lanterns on each floor (hanging under the floor above, standing upstairs,
+  on chains in the tall halls), so nothing spawns in a dark room. Two-storey buildings have a ladder up through the
+  floor in a front corner, so the upper floors can be reached.
+- **Homes:** each small house has a bed against the back wall, a table with a potted flower and a chair, a barrel by
+  the door, and a shelf of books upstairs.
+- **The palace:** the throne hall has a polished floor, a blue runner from the great door to a gold throne on a
+  two-step dais, two rows of quartz pillars, blue and gold banners and lacrima lights set in the ceiling. Stairs climb
+  to a library on tier two (bookshelves, reading tables) and on to a war room on tier three under the spire
+  (a map table, a lectern).
+- **Barracks:** the north hall sleeps the garrison (bunks on both floors, foot lockers, an armoury of smithing
+  tables and barrels); the south hall is the mess (four long tables with benches, smokers).
+- **Lacrima Works:** the pumping hall is now one tall room with two rows of lacrima tanks (glass round a lacrima
+  core on copper plinths, lit copper bulbs and chains above) under a gantry.
+- **Shops:** a counter three blocks in from the door, shelves and barrels behind it.
+- **The hangar** is one tall room now (it had a floor 4 blocks up, which would have boxed in the raid).
+- **Lacrima glow** (`LacrimaGlow`, client only): small full-bright teal motes drift up off lacrima blocks near the
+  player: the avenue conduits, lamps, palace lights and the Works' tanks. It follows the particle setting
+  (none on Minimal) and is capped at 90, like the Edolas mist.
+- **Sounds** (`RoyalCityAmbience`, `RoyalCityRules.AMBIENTS`): the plaza's ring fountain and the park's, the Works'
+  lacrima hum and charging pad, water dripping in the black market's vault, and the palace bell tolling three times
+  from the spire at dawn and at dusk. Only while a player is near the city.
+- Layout version 5; 5,079 boxes. 23 tests (new: sound spots, the bell's times, the palace stairs are climbable with
+  headroom, the hangar is one room).
+- Renders (cutaways, not in game): `media/e2.1-throne-hall.png`, `media/e2.1-barracks.png`, `media/e2.1-works.png`.
+- Not done: citizens (a new mob, its own step), interiors for the prison cells and the hangar's workshops, a
+  "final materials" pass (the palette is the blockout's, which reads well in the renders).
 
 ## 4. Decisions for Brad and Evan
 

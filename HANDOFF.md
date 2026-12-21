@@ -21,14 +21,18 @@
 - Phase C (Brad: "Start Phase C"): captains, raid hangar, quest marker and Extalia use the city; the Spire Climb is
   the Capital Parkour; guards, the Quartermaster and the dealer keep their posts (`RoyalCityResidents`); an undercity
   stairwell. Layout version 4. See the plan's "Phase C as built".
+- Phase D (Brad: "Start Phase D"): lights, ladders and furniture in every building; palace throne hall, library and
+  war room; barracks and mess; Works tanks; shop counters; one-room hangar; client lacrima glow (`LacrimaGlow`);
+  fountain, hum, drip and dawn/dusk bells (`RoyalCityAmbience`). Layout version 5. See the plan's "Phase D as built".
 
 ## Next
 - Brad or Evan: `/edolas city build` in a test world, then `/edolas city tp`, and send screenshots.
 - Brad: play the Spire Climb in game and say which jumps are too hard or too easy.
-- Phase D (detail and life), when Brad asks. Phase C left: patrol waypoints, more faction NPCs, other quest steps.
+- Phase E (checks: placement cost, both loaders, screenshots for Evan), when Brad asks. Left over: patrol waypoints,
+  more faction NPCs, other quest steps, citizens, prison and hangar interiors.
 
 ## Tests
-- `RoyalCityRulesTest` (19 tests) passes, run with javac and the JUnit console launcher (gson on the classpath).
+- `RoyalCityRulesTest` (23 tests) passes, run with javac and the JUnit console launcher (gson on the classpath).
 - Gradle build not run: this sandbox cannot reach the NeoForge/Fabric/Architectury Maven servers. `RoyalCity`,
   `RoyalCityData` and the hooks need Minecraft classes, so they have not been compiled. Please build on CI.
 - Not run in game: the site search, the placement, the timing and the protection.

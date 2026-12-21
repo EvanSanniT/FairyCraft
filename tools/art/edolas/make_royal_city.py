@@ -16,7 +16,7 @@ import math
 import os
 
 PATH = "common/src/main/resources/data/arcaneguilds/edolas/royal_city.json"
-VERSION = 4          # raise to re-place the city on live servers
+VERSION = 5          # raise to re-place the city on live servers
 
 boxes = []
 
@@ -102,7 +102,7 @@ def windows_on(x0, z0, x1, z1, y, sill=True, step=4):
 
 
 def building(x0, z0, x1, z1, h, wall, roof, trim="minecraft:waxed_cut_copper", door=None, windows=True,
-             upper=None, chimney=False, balcony=False, arcade=False, overhang=True):
+             upper=None, chimney=False, balcony=False, arcade=False, overhang=True, floors=True, furnish=True):
     """A layered building standing on the street:
     - a polished andesite base course, then `wall` up to the first floor (4 high);
     - a `trim` band at the first floor, and above it the upper storey in `upper` (default calcite), jutting out one
@@ -113,7 +113,16 @@ def building(x0, z0, x1, z1, h, wall, roof, trim="minecraft:waxed_cut_copper", d
     door is (side, at): side n/s/e/w, `at` the x (n/s) or z (e/w) of its middle."""
     upper = upper or ("minecraft:calcite" if wall != "minecraft:calcite" else "minecraft:white_terracotta")
     side = door[0] if door else None
-    if h < 7:                                                     # a one-storey building: base, walls, band, roof
+    if h >= 7 and not floors:                                     # one tall storey (the hangar, the Works hall)
+        box(x0, 0, z0, x1, 0, z1, BASE, "walls")
+        box(x0, 1, z0, x1, h - 2, z1, wall, "walls")
+        box(x0, h - 1, z0, x1, h - 1, z1, trim, "walls")
+        if windows:
+            windows_on(x0, z0, x1, z1, 2)
+            windows_on(x0, z0, x1, z1, h - 5, step=6)
+        top = h
+        ux0, uz0, ux1, uz1 = x0, z0, x1, z1
+    elif h < 7:                                                   # a one-storey building: base, walls, band, roof
         box(x0, 0, z0, x1, 0, z1, BASE, "walls")
         box(x0, 1, z0, x1, h - 2, z1, wall, "walls")
         box(x0, h - 1, z0, x1, h - 1, z1, trim, "shell")
@@ -179,6 +188,63 @@ def building(x0, z0, x1, z1, h, wall, roof, trim="minecraft:waxed_cut_copper", d
                 air(at, f + 1, uz0, at, f + 2, uz0)
 
 
+    interior(x0, z0, x1, z1, h, side, floors, furnish and not arcade, roof)
+
+
+FACING = {"s": "south", "n": "north", "e": "east", "w": "west"}
+BACK = {"s": "north", "n": "south", "e": "west", "w": "east"}
+
+
+def interior(x0, z0, x1, z1, h, side, floors, furnish, roof):
+    """Phase D: lights in every building (so nothing spawns in a dark room), a ladder to the upper floor, and for a
+    small building with a door a bed, a table and chair, a barrel and a shelf of books upstairs."""
+    flat = roof in FLAT_ROOF or (x1 - x0) > 30 or (z1 - z0) > 30
+    xs = list(range(x0 + 4, x1 - 2, 10)) or [(x0 + x1) // 2]
+    zs = list(range(z0 + 4, z1 - 2, 10)) or [(z0 + z1) // 2]
+    for x in xs:
+        for z in zs:
+            if h < 7:
+                box(x, h - 2, z, x, h - 2, z, "minecraft:lantern[hanging=true]")
+            elif floors:
+                box(x, 3, z, x, 3, z, "minecraft:lantern[hanging=true]")
+                box(x, 5, z, x, 5, z, "minecraft:lantern")
+            elif flat:
+                box(x, h - 2, z, x, h - 2, z, "minecraft:chain")
+                box(x, h - 3, z, x, h - 3, z, "minecraft:lantern[hanging=true]")
+            else:
+                box(x, 0, z, x, 0, z, "minecraft:lantern")
+    if not side:
+        return
+    # local frame: u along the back wall (1 = first column), v in from the back wall (1 = first row)
+    if side in "sn":
+        W, D = x1 - x0 - 1, z1 - z0 - 1
+    else:
+        W, D = z1 - z0 - 1, x1 - x0 - 1
+
+    def at(u, v):
+        return {"s": (x0 + u, z0 + v), "n": (x1 - u, z1 - v), "e": (x0 + v, z1 - u), "w": (x1 - v, z0 + u)}[side]
+
+    def put(u, v, y, block):
+        x, z = at(u, v)
+        box(x, y, z, x, y, z, block)
+
+    ladder_facing = {"s": "west", "n": "east", "e": "south", "w": "north"}[side]
+    if h >= 7 and floors and W >= 5 and D >= 4:                   # a ladder up through the floor in a front corner
+        x, z = at(W, D)
+        box(x, 0, z, x, 4, z, f"minecraft:ladder[facing={ladder_facing}]")
+    if not furnish or not (4 <= W <= 14 and 4 <= D <= 14):
+        return
+    put(1, 1, 0, f"minecraft:blue_bed[facing={BACK[side]},part=head]")
+    put(1, 2, 0, f"minecraft:blue_bed[facing={BACK[side]},part=foot]")
+    put(W, 1, 0, "minecraft:spruce_slab[type=top]")
+    put(W, 1, 1, "minecraft:potted_blue_orchid")
+    put(W, 2, 0, f"minecraft:spruce_stairs[facing={FACING[side]}]")
+    put(1, D, 0, "minecraft:barrel[facing=up]")
+    if h >= 7 and floors:
+        for u in range(2, W - 1):
+            put(u, 1, 5, "minecraft:bookshelf")
+
+
 def ring(cx, cz, r0, r1, y0, y1, block):
     """A ring of blocks between radii r0 and r1, as one-column boxes merged along z."""
     R = int(math.ceil(r1))
@@ -227,6 +293,59 @@ for cx, cz in ((80, 11), (112, 11), (112, 25)):                     # turrets on
     for k in range(4):
         box(cx - 2 + k, 24 + k, cz - 2 + k, cx + 2 - k, 24 + k, cz + 2 - k, "minecraft:waxed_oxidized_cut_copper")
 box(93, 7, 30, 99, 7, 30, GOLD)                                      # a gold lintel over the great door
+# Phase D: inside the keep. The throne hall (tier one): a blue runner from the great door to a gold throne on a
+# dais, two rows of quartz pillars, the King's blue banners on the north wall, lacrima lights in the ceiling.
+# Stairs climb to the library (tier two) and on to the war room (tier three) under the spire.
+box(71, -1, 7, 121, -1, 29, "minecraft:polished_diorite")
+box(95, 0, 13, 97, 0, 29, "minecraft:blue_carpet")
+box(89, 0, 7, 103, 0, 12, QUARTZ)                                    # the dais
+box(89, 0, 12, 103, 0, 12, "minecraft:quartz_stairs[facing=north]")
+box(93, 1, 7, 99, 1, 10, "minecraft:smooth_quartz")
+box(93, 1, 10, 99, 1, 10, "minecraft:quartz_stairs[facing=north]")
+box(96, 2, 8, 96, 2, 8, "minecraft:gold_block")                     # the throne: a gold seat with a tall back
+box(96, 2, 9, 96, 2, 9, "minecraft:quartz_stairs[facing=north]")
+box(96, 3, 8, 96, 5, 8, GOLD)
+box(96, 6, 8, 96, 6, 8, LACRIMA)
+box(95, 2, 9, 95, 2, 9, "minecraft:quartz_slab[type=bottom]")
+box(97, 2, 9, 97, 2, 9, "minecraft:quartz_slab[type=bottom]")
+box(92, 0, 13, 100, 0, 13, "minecraft:blue_carpet")
+for z in range(14, 29, 5):                                          # the pillar rows
+    for x in (86, 106):
+        box(x, 0, z, x, 9, z, "minecraft:quartz_pillar")
+        box(x, 10, z, x, 10, z, GOLD)
+for x in (78, 86, 106, 114):                                        # banners on the north wall
+    box(x, 3, 7, x, 9, 7, "minecraft:blue_wool")
+    box(x, 10, 7, x, 10, 7, GOLD)
+    box(x, 2, 7, x, 2, 7, "minecraft:yellow_wool")
+for x in range(82, 113, 8):                                         # lacrima lights set in the ceiling
+    for z in (12, 18, 24):
+        box(x, 11, z, x, 11, z, LACRIMA)
+for i in range(12):                                                 # stairs up to the library (tier two)
+    box(107, i, 13 + i, 109, i, 13 + i, "minecraft:quartz_stairs[facing=south]")
+air(107, 11, 20, 109, 11, 23)
+box(110, 0, 13, 110, 10, 24, "minecraft:quartz_pillar")             # a wall beside the stairs
+# The library (tier two): bookshelves round the walls, reading tables, lacrima lights.
+box(79, 12, 10, 113, 13, 10, "minecraft:bookshelf")
+box(79, 12, 26, 107, 13, 26, "minecraft:bookshelf")
+box(79, 12, 11, 79, 13, 25, "minecraft:bookshelf")
+box(113, 12, 11, 113, 13, 12, "minecraft:bookshelf")
+for x in (86, 94):
+    box(x, 12, 15, x + 4, 12, 15, "minecraft:dark_oak_slab[type=top]")
+    box(x, 12, 21, x + 4, 12, 21, "minecraft:dark_oak_slab[type=top]")
+    box(x + 2, 13, 15, x + 2, 13, 15, "minecraft:lantern")
+    box(x + 2, 13, 21, x + 2, 13, 21, "minecraft:lantern")
+for x, z in ((90, 13), (90, 23), (106, 13), (106, 23)):
+    box(x, 20, z, x, 20, z, LACRIMA)
+for i in range(9):                                                  # stairs up to the war room (tier three)
+    box(99, 12 + i, 12 + i, 101, 12 + i, 12 + i, "minecraft:quartz_stairs[facing=south]")
+air(99, 20, 17, 101, 20, 19)
+# The war room (tier three): a map table of Edolas under the spire's core, lacrima light.
+box(91, 21, 16, 93, 21, 20, "minecraft:cartography_table")
+box(92, 22, 18, 92, 22, 18, "minecraft:lectern[facing=east]")
+for x in (89, 103):
+    box(x, 27, 18, x, 27, 18, "minecraft:lantern[hanging=true]")
+box(88, 21, 14, 88, 22, 14, "minecraft:blue_wool")
+box(104, 21, 22, 104, 22, 22, "minecraft:blue_wool")
 building(40, 10, 69, 26, 8, CALCITE, BLUE, door=("s", 54))           # west wing
 building(123, 10, 152, 26, 8, CALCITE, BLUE, door=("s", 138))        # east wing
 # Forecourt (z 31..47, the Chief of Staff's arena): open, edged by brass lamp masts.
@@ -241,7 +360,7 @@ for z in range(12, 34, 4):
     box(8, 3, z, 8, 5, z, "minecraft:iron_bars")
     box(36, 3, z, 36, 5, z, "minecraft:iron_bars")
 # Airship hangar (east): a tall hall open to the west, the raid's hangar.
-building(140, 34, 184, 62, 16, "minecraft:smooth_stone", "minecraft:waxed_cut_copper", trim=GOLD, windows=False)
+building(140, 34, 184, 62, 16, "minecraft:smooth_stone", "minecraft:waxed_cut_copper", trim=GOLD, windows=False, floors=False)
 air(140, 0, 38, 140, 13, 58)                                        # the hangar mouth
 
 # ---- Barracks and Watch (x 0..71, z 64..127) ----
@@ -251,15 +370,43 @@ box(4, 0, 64, 12, 27, 74, STONE_B, "shell")                         # the watcht
 box(4, 27, 64, 12, 27, 74, COPPER, "walls")
 box(5, 28, 65, 11, 28, 73, BLUE)
 air(8, 0, 74, 8, 3, 74)
+# Phase D: the north hall is the barracks (two rows of bunks, foot lockers), the south hall the mess (long tables).
+for x in range(16, 59, 3):
+    if 35 <= x <= 39:
+        continue
+    box(x, 0, 67, x, 0, 67, "minecraft:blue_bed[facing=north,part=head]")
+    box(x, 0, 68, x, 0, 68, "minecraft:blue_bed[facing=north,part=foot]")
+    box(x, 0, 69, x, 0, 69, "minecraft:barrel[facing=up]")
+    box(x, 5, 67, x, 5, 67, "minecraft:blue_bed[facing=north,part=head]")
+    box(x, 5, 68, x, 5, 68, "minecraft:blue_bed[facing=north,part=foot]")
+box(16, 0, 82, 30, 0, 82, "minecraft:smithing_table")
+box(44, 0, 82, 58, 0, 82, "minecraft:barrel[facing=up]")
+for z in (113, 119):
+    for x0 in (18, 42):
+        box(x0, 0, z, x0 + 14, 0, z, "minecraft:spruce_slab[type=top]")
+        box(x0, 0, z - 1, x0 + 14, 0, z - 1, "minecraft:spruce_stairs[facing=north]")
+        box(x0, 0, z + 1, x0 + 14, 0, z + 1, "minecraft:spruce_stairs[facing=south]")
+box(16, 0, 123, 24, 0, 123, "minecraft:smoker[facing=north]")
+box(50, 0, 123, 58, 0, 123, "minecraft:barrel[facing=up]")
 for x in range(16, 60, 6):                                          # the drill yard's posts
     box(x, 0, 90, x, 2, 90, "minecraft:oak_fence")
     box(x, 0, 102, x, 2, 102, "minecraft:oak_fence")
 
 # ---- Lacrima Works (x 120..191, z 64..127) ----
-building(128, 68, 184, 88, 14, "minecraft:polished_andesite", COPPER, trim=GOLD, door=("s", 156))
+building(128, 68, 184, 88, 14, "minecraft:polished_andesite", COPPER, trim=GOLD, door=("s", 156), floors=False)
 for x in range(134, 182, 8):                                        # pipes along the roof
     box(x, 15, 70, x, 15, 86, "minecraft:waxed_copper_block")
     box(x, 16, 78, x, 18, 78, LACRIMA)
+# Phase D: inside the pumping hall, two rows of lacrima tanks on copper plinths under a gantry.
+for x in range(134, 182, 8):
+    for z in (73, 83):
+        box(x - 1, 0, z - 1, x + 1, 0, z + 1, "minecraft:waxed_copper_block")
+        box(x - 1, 1, z - 1, x + 1, 4, z + 1, LGLASS, "walls")
+        box(x, 1, z, x, 4, z, LACRIMA)
+        box(x - 1, 5, z - 1, x + 1, 5, z + 1, "minecraft:waxed_cut_copper")
+        box(x, 6, z, x, 12, z, "minecraft:waxed_copper_bulb[lit=true]" if x % 16 == 6 else "minecraft:chain")
+box(130, 8, 78, 182, 8, 78, "minecraft:waxed_cut_copper_slab[type=top]")   # the gantry over the aisle
+box(130, 9, 78, 182, 9, 78, "minecraft:iron_bars")
 building(128, 104, 150, 124, 7, "minecraft:polished_andesite", BLUE, door=("n", 139))
 building(162, 104, 184, 124, 7, "minecraft:polished_andesite", BLUE, door=("n", 173))
 box(154, -1, 100, 158, -1, 102, LGLASS)                             # a charging pad in the yard, off the avenue
@@ -286,6 +433,22 @@ building(6, 132, 26, 144, 7, WHITE_T, BLUE, door=("e", 138))
 building(6, 160, 26, 172, 7, WHITE_T, BLUE, door=("e", 166))
 building(70, 132, 88, 144, 7, WHITE_T, BLUE, door=("w", 138))
 building(70, 160, 88, 172, 7, WHITE_T, BLUE, door=("w", 166))
+
+
+def shop(x0, z0, x1, z1, side):
+    """Phase D: a counter across the shop three blocks in from the door, shelves and barrels behind it."""
+    inner = x0 + 4 if side == "e" else x1 - 4                  # e: the door is on the east wall (x1)
+    cx = x1 - 4 if side == "e" else x0 + 4
+    box(cx, 0, z0 + 2, cx, 0, z1 - 2, "minecraft:spruce_slab[type=top]")
+    air(cx, 0, (z0 + z1) // 2, cx, 0, (z0 + z1) // 2)           # a gap to walk round
+    back = x0 + 1 if side == "e" else x1 - 1
+    box(back, 0, z0 + 1, back, 2, z1 - 1, "minecraft:bookshelf")
+    box(inner, 0, z0 + 1, inner, 0, z0 + 3, "minecraft:barrel[facing=up]")
+    box(inner, 0, z1 - 3, inner, 0, z1 - 1, "minecraft:barrel[facing=up]")
+    box(cx, 1, z0 + 3, cx, 1, z0 + 3, "minecraft:lantern")
+
+
+shop(6, 132, 26, 144, "e"); shop(6, 160, 26, 172, "e"); shop(70, 132, 88, 144, "w"); shop(70, 160, 88, 172, "w")
 
 # ---- Gardens and Homes (x 96..191, z 128..175) ----
 for row_z, door_side in ((132, "s"), (164, "n")):
@@ -569,6 +732,8 @@ layout["version"] = VERSION
 layout["spots"]["hangar"] = [162, 0, 48]
 layout["spots"]["black_market"] = [96, -9, 143]
 layout["spots"]["undercity_stairs"] = [105, 0, 158]
+layout["spots"]["park"] = [144, 1, 152]                                # Phase D: sound sources
+layout["spots"]["works_hall"] = [156, 0, 78]
 layout["spots"].update(PK_SPOTS)
 layout["boxes"] = boxes
 with open(PATH, "w") as f:

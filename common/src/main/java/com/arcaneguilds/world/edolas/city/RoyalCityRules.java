@@ -276,4 +276,30 @@ public final class RoyalCityRules {
     public static int extaliaHeight(int configured, int depth, int cityTopY, int margin) {
         return Math.max(configured, cityTopY + depth + margin);
     }
+
+    // ---- Phase D: the city's sounds ----
+
+    /**
+     * A sound the city plays at a spot: {@code sound} (a vanilla sound id) every {@code every} ticks, from a random
+     * point up to {@code spread} blocks off the spot and {@code up} blocks above it.
+     */
+    public record Ambient(String spot, String sound, float volume, float pitch, int every, int spread, int up) {}
+
+    public static final List<Ambient> AMBIENTS = List.of(
+            new Ambient("plaza", "minecraft:block.water.ambient", 1.0F, 1.0F, 50, 7, 0),      // the ring fountain
+            new Ambient("park", "minecraft:block.water.ambient", 0.6F, 1.2F, 70, 1, 0),      // the park's fountain
+            new Ambient("works_hall", "minecraft:block.beacon.ambient", 1.4F, 0.6F, 70, 20, 4),  // the Works' hum
+            new Ambient("black_market", "minecraft:block.pointed_dripstone.drip_water", 0.7F, 0.9F, 45, 5, 3),
+            new Ambient("works", "minecraft:block.beacon.power_select", 0.5F, 0.5F, 400, 3, 1));  // the charging pad
+
+    /** The palace bell tolls three times at dawn and at dusk, from the spire. */
+    public static final String BELL = "minecraft:block.bell.use";
+    public static final int[] BELL_TOLLS = {0, 30, 60};
+
+    /** Whether the palace bell tolls at this time of day (0..23999). */
+    public static boolean bellTolls(long dayTime) {
+        long t = Math.floorMod(dayTime, 12000L);   // dawn (0) and dusk (12000)
+        for (int toll : BELL_TOLLS) if (t == toll) return true;
+        return false;
+    }
 }
