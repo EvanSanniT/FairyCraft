@@ -2134,6 +2134,12 @@ public final class Casting {
                 tag.putString("text", callout);
                 tag.putBoolean("chain", true);
                 tag.putString("school", casterData.school.id);
+                // Part 5: the third hit lands with its own big burst on the target.
+                var at = body(e);
+                tag.putString("move", m.id());
+                tag.putDouble("x", at.x);
+                tag.putDouble("y", at.y);
+                tag.putDouble("z", at.z);
                 ModNetwork.sendEffect(p, tag);
                 ModNetwork.sync(p);
             } else if (res.changed()) {
