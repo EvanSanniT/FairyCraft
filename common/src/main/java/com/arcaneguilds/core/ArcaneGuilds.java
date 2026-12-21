@@ -63,6 +63,7 @@ public final class ArcaneGuilds {
                     com.arcaneguilds.world.edolas.counterpart.CounterpartQuest.playerCommands(dispatcher);
                     com.arcaneguilds.world.edolas.journey.Journey.playerCommands(dispatcher);
                     com.arcaneguilds.world.edolas.wanted.Wanted.playerCommands(dispatcher);
+                    com.arcaneguilds.world.edolas.city.RoyalCity.playerCommands(dispatcher);
                     com.arcaneguilds.world.spirit.SpiritWorld.commands(dispatcher);
                     com.arcaneguilds.world.tartaros.Tartaros.commands(dispatcher);
                     com.arcaneguilds.world.bank.SkyBank.commands(dispatcher);
@@ -111,6 +112,7 @@ public final class ArcaneGuilds {
             com.arcaneguilds.world.edolas.raid.Raid.reset();
             com.arcaneguilds.world.edolas.rift.AnimaRift.reset();
             com.arcaneguilds.world.edolas.finale.Finale.reset();
+            com.arcaneguilds.world.edolas.city.RoyalCity.reset();
             Casting.reset();
             com.arcaneguilds.magic.UnisonRaids.reset();
             com.arcaneguilds.magic.progress.Progression.reset();
@@ -234,6 +236,7 @@ public final class ArcaneGuilds {
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.SpiritWorld::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.tartaros.Tartaros::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.tartaros.GateBosses::tick);
+        TickEvent.SERVER_POST.register(com.arcaneguilds.world.edolas.city.RoyalCity::tick);  // E2.1: raises the Royal City
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.ZodiacIsles::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.SilverGarden::tick);
         TickEvent.SERVER_POST.register(com.arcaneguilds.world.spirit.GateRitual::tick);
@@ -295,6 +298,7 @@ public final class ArcaneGuilds {
                                         || com.arcaneguilds.world.spirit.SpiritWorld.protects(world, p)
                                         || com.arcaneguilds.world.tartaros.Tartaros.protects(world, p)
                                         || com.arcaneguilds.world.bank.SkyBank.protects(world, pos, p)
+                                        || com.arcaneguilds.world.edolas.city.RoyalCity.protects(world, pos, p)
                                 ? EventResult.interruptFalse()
                                 : EventResult.pass());
         BlockEvent.PLACE.register(
@@ -307,6 +311,7 @@ public final class ArcaneGuilds {
                                                 || com.arcaneguilds.world.tartaros.Tartaros.protects(world, entity)))
                                         || (entity instanceof net.minecraft.world.entity.player.Player pl
                                                 && com.arcaneguilds.world.bank.SkyBank.protects(world, pos, pl))
+                                        || (entity != null && com.arcaneguilds.world.edolas.city.RoyalCity.protects(world, pos, entity))
                                 ? EventResult.interruptFalse()
                                 : EventResult.pass());
         ExplosionEvent.DETONATE.register(
@@ -315,6 +320,7 @@ public final class ArcaneGuilds {
                         explosion.getToBlow().removeIf(pos -> Bellwake.inTown(level, pos));
                     if (com.arcaneguilds.world.tartaros.Tartaros.shieldsBlocks(level)) explosion.getToBlow().clear();
                     explosion.getToBlow().removeIf(pos -> com.arcaneguilds.world.bank.SkyBank.inside(level, pos));
+                    explosion.getToBlow().removeIf(pos -> com.arcaneguilds.world.edolas.city.RoyalCity.inside(level, pos));
                 });
     }
 

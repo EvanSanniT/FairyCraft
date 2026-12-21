@@ -1,0 +1,165 @@
+package com.arcaneguilds.world.edolas.city;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * Step E2.1, the Royal City (docs/terraforming/edolas/ROYAL_CITY.md): pure rules, so JUnit can check them. The city's
+ * layout lives in {@code data/arcaneguilds/edolas/royal_city.json}: every position there is local, x and z from the
+ * north-west inner corner of the walls and y from street level (0 is the first block you walk in).
+ */
+public final class RoyalCityRules {
+    private RoyalCityRules() {}
+
+    /** A rectangle of the city, local x and z, both corners included. */
+    public record Area(int x0, int z0, int x1, int z1) {
+        public boolean contains(int x, int z) {
+            return x >= x0 && x <= x1 && z >= z0 && z <= z1;
+        }
+    }
+
+    /**
+     * The parsed layout. {@code size} is the side inside the walls, {@code margin} the paved terrace outside them,
+     * {@code depth} how far below the street the plinth and the city box go, {@code height} how high the sky is
+     * cleared and the box reaches, {@code wall} the walls' height.
+     */
+    public record Layout(int version, int size, int margin, int depth, int height, int wall,
+                         Map<String, int[]> spots, Map<String, Area> districts) {
+        public int[] spot(String name) {
+            return spots.get(name);
+        }
+
+        /** Side of the whole build, terrace included. */
+        public int span() {
+            return size + 2 * margin;
+        }
+
+        /** Groundwork slices along one side (16 x 16 columns each). */
+        public int slicesPerSide() {
+            return (span() + SLICE - 1) / SLICE;
+        }
+
+        public int slices() {
+            return slicesPerSide() * slicesPerSide();
+        }
+
+        /** The district a local position is in, or "streets". */
+        public String district(int x, int z) {
+            for (var e : districts.entrySet()) if (e.getValue().contains(x, z)) return e.getKey();
+            return "streets";
+        }
+    }
+
+    public static final int SLICE = 16;
+
+    public static Layout parse(String json) {
+        JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+        var spots = new LinkedHashMap<String, int[]>();
+        for (var e : root.getAsJsonObject("spots").entrySet()) {
+            JsonArray a = e.getValue().getAsJsonArray();
+            spots.put(e.getKey(), new int[] {a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt()});
+        }
+        var districts = new LinkedHashMap<String, Area>();
+        for (var e : root.getAsJsonObject("districts").entrySet()) {
+            JsonArray a = e.getValue().getAsJsonArray();
+            districts.put(e.getKey(), new Area(a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt(), a.get(3).getAsInt()));
+        }
+        return new Layout(root.get("version").getAsInt(), root.get("size").getAsInt(), root.get("margin").getAsInt(),
+                root.get("depth").getAsInt(), root.get("height").getAsInt(), root.get("wall").getAsInt(), spots, districts);
+    }
+
+    // ---- choosing a site ----
+
+    /** Samples per side when judging a site (a 7 x 7 grid over the whole build). */
+    public static final int SAMPLES = 7;
+    /** The most the ground may rise and fall across a site and still count as flat. */
+    public static final int MAX_RELIEF = 10;
+
+    /**
+     * How good a site is, from a {@link #SAMPLES} x {@link #SAMPLES} grid of whether each point is Royal Plains and
+     * the ground height there: -1 if any point is off the plains or the ground is too uneven, else higher is flatter.
+     */
+    public static int siteScore(boolean[] plains, int[] heights) {
+        for (boolean p : plains) if (!p) return -1;
+        int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
+        for (int h : heights) {
+            min = Math.min(min, h);
+            max = Math.max(max, h);
+        }
+        int relief = max - min;
+        return relief > MAX_RELIEF ? -1 : MAX_RELIEF - relief;
+    }
+
+    /** Street level for a site: the median ground height, so the plinth cuts as much as it fills. */
+    public static int streetLevel(int[] heights) {
+        int[] s = heights.clone();
+        Arrays.sort(s);
+        return s[s.length / 2];
+    }
+
+    /** Offset (blocks from the build's corner) of sample {@code i} along one side. */
+    public static int sampleOffset(int i, int span) {
+        return Math.round(i * (span - 1) / (float) (SAMPLES - 1));
+    }
+
+    // ---- the groundwork, column by column ----
+
+    /** What the top block of a column is. */
+    public enum Ground { TERRACE, PAVING, STREET, CONDUIT, PLAZA, WALL, GATE_TOWER, GATE }
+
+    /** Gate opening on the south wall: local x from and to (inclusive). */
+    public static final int GATE_HALF = 6;
+
+    /**
+     * What stands in a column at local {@code (x, z)} (the terrace is outside 0..size-1). Walls are two thick on the
+     * inner edge; the south wall has the gate with a tower each side; two avenues cross at the plaza, with a lacrima
+     * conduit down the middle of each.
+     */
+    public static Ground ground(Layout l, int x, int z) {
+        int n = l.size(), mid = n / 2;
+        if (x < 0 || z < 0 || x >= n || z >= n) return Ground.TERRACE;
+        boolean wall = x <= 1 || z <= 1 || x >= n - 2 || z >= n - 2;
+        if (z >= n - 2) {
+            int dx = x - mid;
+            if (dx >= -GATE_HALF && dx < GATE_HALF) return Ground.GATE;
+            if (dx >= -GATE_HALF - 4 && dx < GATE_HALF + 4) return Ground.GATE_TOWER;
+        }
+        if (wall) return Ground.WALL;
+        int dxp = x - mid, dzp = z - mid;
+        if (dxp * dxp + dzp * dzp <= PLAZA_RADIUS * PLAZA_RADIUS) return Ground.PLAZA;
+        if (x == mid - 1 || x == mid || z == mid - 1 || z == mid) return Ground.CONDUIT;
+        if (Math.abs(dxp + .5) <= 4 || Math.abs(dzp + .5) <= 4) return Ground.STREET;
+        return Ground.PAVING;
+    }
+
+    public static final int PLAZA_RADIUS = 18;
+
+    /** How high a column's wall stands above the street (0 where there is none). */
+    public static int wallHeight(Layout l, Ground g) {
+        return switch (g) {
+            case WALL -> l.wall();
+            case GATE_TOWER -> l.wall() + 6;
+            default -> 0;
+        };
+    }
+
+    // ---- telling players where it is ----
+
+    /** "north-east" and so on, for a step of (dx, dz) blocks (north is -z). Empty when there is no step. */
+    public static String direction(double dx, double dz) {
+        if (dx == 0 && dz == 0) return "";
+        double angle = Math.toDegrees(Math.atan2(dx, -dz));      // 0 north, 90 east
+        String[] names = {"north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"};
+        return names[(int) Math.floorMod(Math.round(angle / 45), 8)];
+    }
+
+    /** The distance rounded for a message: to 10 blocks under 1,000, then to 50. */
+    public static long roundDistance(double d) {
+        return d < 1000 ? Math.round(d / 10) * 10 : Math.round(d / 50) * 50;
+    }
+}

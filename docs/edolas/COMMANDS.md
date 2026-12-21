@@ -77,7 +77,11 @@ Every command the Edolas dimension adds. The GameTest `CommandListTests` reads t
 | Command | What it does |
 |---|---|
 | `/edolas faction npc <faction>` | Places a faction contact where you stand. |
-| `/edolas faction city <from> <to>` | Marks the Royal City area (the box includes both corners). |
+| `/edolas city build` | Raises the Royal City (E2.1) on the nearest wide, flat Royal Plains to the arrival point, a slice a tick (about 9 s), then sets the city box. `build confirm` re-places a built city (or replaces a hand-marked box). |
+| `/edolas city build here` | Raises the Royal City centred on you instead. |
+| `/edolas city where` / `status` / `tp` | Where the city's gate is; how far a build has got; go to the gate. |
+| `/royalcity` | Anyone: where the Royal City's gate is, and how far and which way from you in Edolas. |
+| `/edolas faction city <from> <to>` | Marks the Royal City area by hand (the box includes both corners). `/edolas city build` sets it for you. |
 | `/edolas faction city clear` | Removes the Royal City area. |
 | `/edolas faction extalia <radius>` | Marks the Extalia area round where you stand. |
 | `/edolas faction extalia clear` | Removes the Extalia area. |

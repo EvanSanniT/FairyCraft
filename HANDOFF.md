@@ -8,10 +8,18 @@
   (lacrima city, four districts round a central plaza, palace quarter north, undercity, rooftop parkour), phases A-E
   and four open decisions.
 
+- Phase A (Brad: "Start Phase A", with the plan's proposals): `world/edolas/city/RoyalCity`, `RoyalCityData`,
+  `RoyalCityRules`, `data/arcaneguilds/edolas/royal_city.json`, hooks in `ArcaneGuilds` (tick, `/royalcity`,
+  block and explosion protection, reset) and `EdolasSpawn` (`/edolas city`). Details in the plan's "Phase A as built".
+  Command docs updated.
+
 ## Next
-- Wait for Brad/Evan on the plan's section 4 decisions (size, site, block protection, name).
-- Then Phase A: `make_royal_city.py`, `royal_city.json`, `RoyalCity` with `/edolas city build|where|tp`, and
-  `RoyalCityRules` with JUnit.
+- Brad or Evan: `/edolas city build` in a test world, then `/edolas city tp`, and send screenshots.
+- Phase B: blockout of the districts and the palace as templates (`tools/art/edolas/make_royal_city.py`), placed
+  after the groundwork.
 
 ## Tests
-- Docs only so far; nothing to build.
+- `RoyalCityRulesTest` (8 tests) passes, run with javac and the JUnit console launcher (gson on the classpath).
+- Gradle build not run: this sandbox cannot reach the NeoForge/Fabric/Architectury Maven servers. `RoyalCity`,
+  `RoyalCityData` and the hooks need Minecraft classes, so they have not been compiled. Please build on CI.
+- Not run in game: the site search, the placement, the timing and the protection.

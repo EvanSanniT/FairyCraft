@@ -77,7 +77,7 @@ their feet. The build sets the city box itself (ground - 12 to ground + 64), so 
 
 ## 3. Phases (structure first)
 
-**Phase A: placement and data (no art yet).**
+**Phase A: placement and data (no art yet). Done (local), Dec 21; see "Phase A as built" below.**
 - `tools/art/edolas/make_royal_city.py` writes the city as structure templates (one per district, so no single piece
   is huge) and `data/arcaneguilds/edolas/royal_city.json`: the pieces, their offsets and named spots (`gate`,
   `plaza`, `palace_forecourt`, `hangar`, `prison`, `black_market`, `parkour_start`, patrol routes, ...).
@@ -104,9 +104,23 @@ wanted (a new mob is its own step).
 **Phase E: checks.** Placement cost (target well under a second per tick slice), both loaders, a world where staff
 already set a box, screenshots for Evan (gate, plaza, palace, Works, undercity, rooftops).
 
+## Phase A as built
+
+- `data/arcaneguilds/edolas/royal_city.json`: layout version, size 192, terrace 8, plinth depth 12, cleared height 64,
+  wall 8, 14 named spots and 7 districts (local coordinates). Templates move to Phase B: Phase A raises the ground
+  from code, so no huge template files are needed for the plinth.
+- `RoyalCity` (`world/edolas/city`): `/edolas city build` searches out from the arrival point in rings of 96 blocks
+  (up to 2,400) for a site whose 7 x 7 sample grid is all Royal Plains with at most 10 blocks of relief, using the
+  terrain generator only (no chunk loading). `build here` centres it on the staff member. It then places one 16 x 16
+  slice a tick (169 slices, about 9 s): stone plinth to 12 below the street, the street block, calcite walls with a
+  blue cap, the south gate with copper-capped towers, two avenues with a sea-lantern conduit down each, the calcite
+  plaza, and air up to 64 above. Lacrima lights ring every street-level spot. Then it calls `FactionWorld.setCity`.
+  A build resumes after a restart; a higher layout version re-places the city.
+- Protection (decision 3): breaking and placing blocks in the build, and explosions, are blocked except for staff in
+  creative.
+- `/royalcity` for everyone, `/edolas city where|status|tp` for staff. `RoyalCityRulesTest`: 8 tests.
+
 ## 4. Decisions for Brad and Evan
 
-1. Size: 192 x 192 (proposed), or smaller (128 x 128) to place faster.
-2. Site: automatic search near the arrival (proposed), or always at a staff member's feet.
-3. Protection: can players break the city's blocks? Proposed: no (like the Cube), except staff in creative.
-4. Should the city get its own name besides "Royal City"? The quests and code already use the label.
+Brad, Dec 21: "Start Phase A" with the proposals: 192 x 192, automatic site near the arrival (with `build here` as
+the other way), blocks protected except for staff in creative, and the name stays "Royal City".
