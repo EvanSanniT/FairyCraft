@@ -328,7 +328,7 @@ public final class Tartaros {
         return all.size();
     }
 
-    private static int[] floorHeights(MinecraftServer server) {
+    static int[] floorHeights(MinecraftServer server) {
         int[] ys = new int[TartarosRules.FLOOR_NAMES.size()];
         for (int i = 0; i < ys.length; i++) {
             BlockPos f = TartarosBuilds.BUILDS.layout(server).spot("floor_" + i);

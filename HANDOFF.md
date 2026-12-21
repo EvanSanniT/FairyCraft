@@ -1,12 +1,29 @@
-# HANDOFF: Phase 4 Part 6, Slayer spells like the show (branch magic/p4-slayers)
+# HANDOFF: Tartaros boss not spawning (terra/step-1.8c-tartaros-boss-spawn)
 
-Last agent: Claude, 2026-12-21. Plan: /mnt/project-files/magic/phase4-prompts/gemini-magic-overhaul.md, Part 6.
+**Goal:** Brad, Dec 21: "the boss isn't automatically spawning when I go in".
+
+**Base:** `main` at ada4baa. **Last agent:** Claude, 2026-12-21.
+
+## Cause
+In a party run (`/tartaros run`, T1.8 floor climb) the first boss rises 3 s after the party steps into the Gate
+Hall, at `arena_0` (0, 102, -88): the far end of the hall, about 35-47 blocks from the gate. But the demon only
+counted players inside a 13 x 13 square round that spot (`GateBossRules.inChamber`). So it stood idle, saw an empty
+arena and discarded itself after 20 s (`EMPTY_TICKS`), usually before the player got there. It only rose again once
+someone walked into that square. The same applied to the Rebirth Hall, Shade's Room and Throne arenas.
 
 ## Done
-- `tools/data/slayers_p6.py`: Iron Fist moves (fire, lightning, white, Crimson Lotus, Breakdown, Ice Devil's Zeroth Destruction) are lunging punches (dash, 4.5 reach, knockback); Wing Attacks (fire, sky, twilight) are 150-degree sweeps (cone 75 half-angle, 8 deep); Brilliant Flame is a thrown fireball with a radius-5 blast; Crushing Fang is a wide claw swipe; Sword Horn launches. Hooked into `spell_audit_fixes.apply_spell_fix`, so generator reruns keep it and the band/reach refit runs (cost/cooldown change, damage kept).
-- Own looks: `client/fx/SlayerShapes.java` (registered in FxPresets after the 4.17 looks; ids in KnownFxPresets). Lightning Flame Brilliant Flame keeps Evan's approved crackle look.
-- Tests: `SlayerCanonTests` (punch lunges and hits, wing hits a foe 60 degrees to the side, Brilliant Flame blast hits a foe 3 blocks from impact). Step33 Iron Fist moved to the dash batch; Step312c carry test casts Roar (Iron Fist now moves you).
-- Bench: `FC_BENCH_P6_SLAYERS=1` on this branch, CI step prints `p6-<move>` sheets.
+- `GateBosses.arena`: an open hall arena of the climb (a demon whose home is not its own keeper chamber, and not the
+  King) now counts every fighting player on that floor of the same copy (`Tartaros.floorOf`). Keeper chambers and the
+  Crown are unchanged. That makes the demon chase the party, stops the 20 s reset while they are on the floor, and
+  pays everyone on the floor when it falls.
+- `Tartaros.floorHeights` is package-private so GateBosses can use it.
 
-## Next
-- Review bench sheets; then the canon check of the other Slayer moves (Roars, Claws, Talons, Secret Arts) and own looks for the rest of the 386 Slayer moves.
+## Not changed (ask Brad/Evan)
+- The shared Cube (`/tartaros enter`) still has no boss in the Gate Hall by design (T1.4): its keepers rise only
+  when you walk into gates 1-5 on the Nine Gates floor, and the King on the Crown with all five seals. If Brad used
+  `/tartaros enter`, that's why nothing rose; making it climb like a run would be a design change.
+
+## Tests
+- Gradle build not run: this sandbox cannot reach the NeoForge/Fabric/Architectury Maven servers. Please build on CI
+  or locally, then in game: `/tartaros run`, walk in through the gate and check the Bomb Demon rises after 3 s and
+  stays until you reach it.
