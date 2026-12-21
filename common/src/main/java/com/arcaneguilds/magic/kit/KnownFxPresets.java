@@ -10,6 +10,19 @@ public final class KnownFxPresets {
     private KnownFxPresets() {}
 
     public static final Set<String> ALL = Set.of(
+            // Phase 4 Part 7: own presets for the 12 previously-shared Requip (sword_magic) spells
+            "arcaneguilds:black_wing_moon_flash",
+            "arcaneguilds:heavens_wheel_blumenblatt",
+            "arcaneguilds:parry_step",
+            "arcaneguilds:requip_axe_cleave",
+            "arcaneguilds:requip_blade_wheel",
+            "arcaneguilds:requip_guard_shield",
+            "arcaneguilds:requip_hammer_fall",
+            "arcaneguilds:requip_spear_rain",
+            "arcaneguilds:requip_sword_storm",
+            "arcaneguilds:requip_twin_blades",
+            "arcaneguilds:requip_whip_lash",
+            "arcaneguilds:speed_armor_evade",
             // Phase 4 Part 6: Slayer moves that work like the show (client/fx/SlayerShapes)
             "arcaneguilds:fire_dragons_iron_fist",
             "arcaneguilds:crimson_lotus_fire_dragons_fist",

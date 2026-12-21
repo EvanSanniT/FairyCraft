@@ -23,7 +23,7 @@
     "duration_ticks": 12
   },
   "fx": {
-    "preset": "arcaneguilds:heavens_wheel_circle_sword",
+    "preset": "arcaneguilds:requip_sword_storm",
     "seal": "sword_magic"
   },
   "element": "physical",
