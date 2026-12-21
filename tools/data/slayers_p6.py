@@ -39,6 +39,9 @@ ROAR = {
     "item_shadow_dragon_slayer_lightless_roar", "item_white_dragon_slayer_full_spectrum_roar",
 }
 
+# Form-only item spells must keep their own preset id (Step215RulesTest); ItemLooks49 points these at the roar look.
+ROAR_LOOK_ITEMS = {s for s in ROAR if s.startswith("item_")}
+
 CHANGED = PUNCH | WING | BRILLIANT | FANG | HORN | ROAR
 # Evan approved this look (Dec 20: Step41Shapes.crackle lightning on Brilliant Flame); keep it.
 KEEP_LOOK = {"lightning_flame_dragons_brilliant_flame"} | ROAR
@@ -77,12 +80,11 @@ def apply_slayer_fix(slug: str, move: dict) -> None:
         _set(move, "cone", "cone", "aoe", 5, 2, 4,
              {"half_angle_deg": 50, "duration_ticks": 10, "knockback": 0.5, "vertical_push": 0.1})
     elif slug in ROAR:
-        move.setdefault("fx", {})["preset"] = NS + "dragon_roar"
+        move.setdefault("fx", {})["preset"] = NS + (slug if slug in ROAR_LOOK_ITEMS else "dragon_roar")
         # Big single hits spread over a cone: damage drops to the Roar line (Fire Dragon's Roar deals 8).
         move["damage"] = min(move["damage"], 11)
         _set(move, "cone", "cone", "aoe", 12, 3, 4,
-             {"half_angle_deg": 24, "duration_ticks": 16, "knockback": 0.25, "vertical_push": 0.1,
-              "clash_roar": True})
+             {"half_angle_deg": 24, "duration_ticks": 16, "knockback": 0.25, "vertical_push": 0.1})
         move["cast"]["windup_ticks"] = max(move["cast"].get("windup_ticks", 0), 10)
     elif slug in HORN:
         _set(move, "dash", "strike", "single_target", max(move.get("range", 6), 6), 0, 1,
