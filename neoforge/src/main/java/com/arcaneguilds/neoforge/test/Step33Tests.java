@@ -105,7 +105,8 @@ public class Step33Tests {
         else h.runAfterDelay(1, () -> waitHit(h, hit, left - 1, check));
     }
 
-    @GameTest(template = "empty", batch = "step33")
+    // Phase 4 Part 6: Iron Fist is a lunging punch now, so it runs with the dashes.
+    @GameTest(template = "empty", batch = "step33_dash")
     public static void fireIronFist(GameTestHelper h) {
         attack(h, School.FIRE_DRAGON_SLAYER, "fire_dragons_iron_fist", false, 3, target -> {});
     }

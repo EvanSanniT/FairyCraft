@@ -867,6 +867,23 @@ public final class Quests {
         t.put("quest", hud);
     }
 
+    public static boolean isQuestFoe(LivingEntity e) {
+        return e != null && PlayerStore.INSTANCE.extra(e).contains(FOE_QUEST);
+    }
+
+    /** Tracked quest destination in the player's current dimension, or null. */
+    public static BlockPos trackedTargetPos(ServerPlayer p) {
+        var log = log(p);
+        String id = log.getString("track");
+        var catalog = QuestCatalog.active();
+        var q = catalog.quest(id);
+        if (q == null || !log.getCompound("active").contains(id)) return null;
+        int at = current(q, log.getCompound("active").getIntArray(id));
+        var where = QuestPlaces.of(p.server).get(targetPlace(q, at));
+        if (where == null || !p.level().dimension().equals(where.dimension())) return null;
+        return where.pos();
+    }
+
     /** Step 4.11: the place the tracked quest's next step happens at ("" when it can happen anywhere). */
     static String targetPlace(Quest q, int at) {
         if (at < 0) return QuestPlaces.NPC + q.turnIn();

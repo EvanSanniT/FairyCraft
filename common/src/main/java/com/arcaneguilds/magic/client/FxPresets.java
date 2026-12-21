@@ -1403,6 +1403,18 @@ final class FxPresets {
                             tint(d, t, u, spec.defaultTint()), lowFx));
         }
 
+        // Phase 4 Part 6: Slayer moves that work like the show (punch, wide wings, big Brilliant Flame...).
+        for (var spec : com.arcaneguilds.magic.client.fx.SlayerShapes.SPECS.values()) {
+            Preset p = reg(spec.id(), spec.material(), Mark.SCORCH,
+                    "dragon_punch".equals(spec.kind()) || "horn_charge".equals(spec.kind()) ? Pose.OVERHEAD : Pose.TWO_HAND_CHARGE)
+                    .groundSeal().projectileTrail().duration("brilliant_orb".equals(spec.kind()) ? 24 : 16).benchRange(8);
+            p.world((m, t, d, u, len, tell, lowFx, z, cam, p1, p2, hr, hu, hf) ->
+                    com.arcaneguilds.magic.client.fx.SlayerShapes.draw(
+                            m.canvas(), LedgerEffects.frame(m, 0, 0, 0), spec, tell,
+                            Math.max(2, len), Math.max(1.5, t.size()), u * t.duration(), t.duration(),
+                            tint(d, t, u, spec.defaultTint()), lowFx));
+        }
+
         // Step 4.1 Fire overrides: heavy orange Fire Blast + Blue Fire keeping PR #143 flame puffs plus frost impact.
         reg("arcaneguilds:fire_blast", Step33Shapes.DRAGON_FIRE, Mark.SCORCH, Pose.TWO_HAND_CHARGE)
                 .groundSeal().projectileTrail().duration(20).impactOffset(12).showLinger().benchRange(10)

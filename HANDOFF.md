@@ -1,6 +1,6 @@
 # HANDOFF: Phase 4 Part 5, combat feel
 
-- **Branch:** `magic/p4-combat-feel`. Branched from `magic/p4-fair-fights` (PR 179) at 4ef3d7ca. Merge main in once PR 179 merges.
+- **Branch:** `magic/p4-combat-feel` (PR 182, base main). PRs 177, 179 and 180 are merged into main, and main is merged in here. This file replaces main's Part 6 HANDOFF, which Claude tracks in project memory.
 - **Last agent:** Claude, Dec 21 ~21:30 UTC. Evan had Claude cover for Gemini for an hour; Gemini continues from here.
 - **Prompt:** `gemini-magic-overhaul.md`, section "Part 5 prompt: Combat feel".
 

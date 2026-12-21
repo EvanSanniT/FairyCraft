@@ -82,6 +82,12 @@ final class SpiritFx {
     /** Draws one spirit with its feet at {@code feet} (camera relative). */
     static void draw(FxCanvas c, String spirit, Vec3 feet, double yawDeg, double age, double walkPos, double walkAmt,
                      double attack, float alpha, boolean hurt, int eye) {
+        draw(c, spirit, feet, yawDeg, age, walkPos, walkAmt, attack, alpha, hurt, eye, false);
+    }
+
+    /** Draws one spirit, switching Horologium to its open glass shelter casing around the summoner when sheltering. */
+    static void draw(FxCanvas c, String spirit, Vec3 feet, double yawDeg, double age, double walkPos, double walkAmt,
+                     double attack, float alpha, boolean hurt, int eye, boolean shelter) {
         AGE = age;
         WALK = walkPos;
         AMT = Math.min(1, walkAmt * 1.6);
@@ -89,6 +95,13 @@ final class SpiritFx {
         ALPHA = alpha;
         HURT = hurt;
         EYE = eye;
+        if (shelter && "horologium".equals(spirit)) {
+            S = 1.0;
+            frame(feet, yawDeg, 1.0);
+            horologiumShelter(c);
+            motes(c);
+            return;
+        }
         S = scale(spirit);
         frame(feet, yawDeg, S);
         switch (spirit) {
@@ -570,6 +583,52 @@ final class SpiritFx {
         gball(c, -.1, 1.82 + h, .19, .035, 1f, EYE);
         gball(c, .1, 1.82 + h, .19, .035, 1f, EYE);
         chestStar(c, 1.95 + h, .1);
+    }
+
+    /** Sheltering Horologium: full-size wooden grandfather clock standing around the summoner with a clear glass door. */
+    private static void horologiumShelter(FxCanvas c) {
+        Material wood = m(Tile.EARTH, 0x6E4426), brass = GOLD, face = m(Tile.PORCELAIN, 0xF6EEDC);
+        // Base pedestal and open back/side casing framing the summoner inside.
+        slab(c, wood, 0, .04, -.02, 1.18, .08, .92);
+        slab(c, brass, 0, .09, -.02, 1.08, .03, .84);
+        slab(c, wood, 0, 1.12, -.38, 1.06, 2.08, .12);
+        slab(c, wood, -.47, 1.12, -.01, .12, 2.08, .86);
+        slab(c, wood, .47, 1.12, -.01, .12, 2.08, .86);
+        // Brass door rails framing the clear front glass pane.
+        slab(c, brass, -.41, 1.08, .39, .05, 1.96, .05);
+        slab(c, brass, .41, 1.08, .39, .05, 1.96, .05);
+        slab(c, brass, 0, .14, .39, .86, .05, .05);
+        slab(c, brass, 0, 2.04, .39, .86, .05, .05);
+        // Upper clock hood and dial above the summoner's head.
+        slab(c, wood, 0, 2.15, -.01, 1.24, .14, .94);
+        slab(c, wood, 0, 2.50, -.02, .88, .58, .72);
+        blob(c, wood, 0, 2.84, -.02, .42, .22, .32, 0, 0, 1);
+        blob(c, face, 0, 2.50, .35, .25, .25, .035, 0, 0, 1);
+        gring(c, 0, 2.50, .37, .26, .025, GOLD_RGB, 1f, 0, 0, 1);
+        double ah = AGE * .02, am = AGE * .2;
+        cap(c, DARK, new double[] {0, 2.50, .395}, new double[] {Math.sin(ah) * .13, 2.50 + Math.cos(ah) * .13, .395}, .015);
+        cap(c, DARK, new double[] {0, 2.50, .395}, new double[] {Math.sin(am) * .19, 2.50 + Math.cos(am) * .19, .395}, .01);
+        // Pendulum kept low in the lower window so the summoner inside remains clear.
+        double sw = Math.sin(AGE * .2) * .3;
+        double[] piv = {0, .70, .30}, bob = {Math.sin(sw) * .35, .70 - Math.cos(sw) * .35, .30};
+        cap(c, brass, piv, bob, .012);
+        blob(c, brass, bob[0], bob[1], bob[2], .07, .07, .02, 0, 0, 1);
+        // Outer brass clock arms, eyes, and crown star.
+        for (int s = -1; s <= 1; s += 2) {
+            double[] sh = {s * .55, 1.68, -.02};
+            double[] hd = {s * .80, 1.24, .14};
+            cap(c, brass, sh, hd, .04);
+            blob(c, brass, hd[0], hd[1], hd[2], .065, .065, .065, 0, 0, 1);
+        }
+        gball(c, -.12, 2.86, .28, .04, 1f, EYE);
+        gball(c, .12, 2.86, .28, .04, 1f, EYE);
+        chestStar(c, 3.04, .12);
+        // Translucent front glass door (no bubble) showing the summoner inside.
+        FR.at(0, 1.09, .40, A);
+        FR.dir(0, 0, 1, D);
+        POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).scale(.76, 1.84, .02);
+        MeshFx.body(SLAB, POSE, Tile.ICE, Materials.argb(.17f * ALPHA, 0xDCEEFF),
+                Materials.argb(.11f * ALPHA, 0x9BC4E6), c.light(), c.translucent());
     }
 
     /** The Southern Cross: a great floating stone cross set with its five stars, a pair of stone hands at its sides. */
