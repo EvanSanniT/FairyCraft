@@ -337,20 +337,31 @@ public final class Tartaros {
         return ys;
     }
 
+    /**
+     * {@code /tartaros enter} (Brad, Dec 21: going in should wake the bosses): starts a run, so the party climbs its own
+     * copy and the first boss rises 3 s after it steps into the Gate Hall ({@link CubeClimb}). Someone already on a run
+     * goes back to it. Only when every copy is taken does it fall back to the shared Cube and its walk-in keepers.
+     */
     static int tryEnter(ServerPlayer p) {
         String no = refusal(p);
         if (no != null) {
             p.sendSystemMessage(Component.literal(no));
             return 0;
         }
-        return enter(p) ? 1 : 0;
+        if (CubeRuns.runOf(p.getUUID()) != null) return CubeRuns.rejoin(p) ? 1 : 0;
+        ServerLevel level = p.server.getLevel(LEVEL);
+        if (level != null && !CubeRuns.hasRoom(level)) {
+            p.sendSystemMessage(Component.literal(CubeRunRules.SHARED_FALLBACK).withStyle(s -> s.withColor(EMBER)));
+            return enter(p) ? 1 : 0;
+        }
+        return CubeRuns.start(p) >= 0 ? 1 : 0;
     }
 
     private static int status(CommandContext<CommandSourceStack> c) {
         var data = Data.get(c.getSource().getServer());
         c.getSource().sendSuccess(() -> Component.literal("Tartaros is " + (data.open ? "open" : "sealed")
-                + ". Mages of level " + TartarosRules.MIN_LEVEL + "+ can go in with /tartaros enter (the shared Cube) or /tartaros run "
-                + "(a private copy for your party); /tartaros leave brings you back."),
+                + ". Mages of level " + TartarosRules.MIN_LEVEL + "+ can go in with /tartaros enter (or /tartaros run): your party climbs its own copy of the Cube, "
+                + "a boss on every floor. /tartaros leave brings you back."),
                 false);
         return 1;
     }

@@ -5,7 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Step T1.8, Cube runs (party instancing): pure rules. Besides the shared Cube that {@code /tartaros enter} leads to
+ * Step T1.8, Cube runs (party instancing): pure rules. Besides the shared Cube (staff {@code /tartaros send}, or {@code /tartaros enter} when every copy is taken)
  * (instance 0), Tartaros holds {@link #MAX_RUNS} private copies of the Cube, side by side along x,
  * {@link #SPACING} blocks apart. A party leader's {@code /tartaros run} claims a free copy; the leader goes in at
  * once and invites the players near them, who join with a click. Each copy has its own gate bosses and Barrier
@@ -27,7 +27,10 @@ public final class CubeRunRules {
     /** A run with nobody inside for this long ends, and its copy is freed. */
     public static final int EMPTY_GRACE_TICKS = 20 * 30;
 
-    public static final String NO_ROOM = "Every copy of the Cube is taken by another party. Try again soon, or /tartaros enter the shared Cube.";
+    public static final String NO_ROOM = "Every copy of the Cube is taken by another party. Try again soon.";
+    /** {@code /tartaros enter} when every copy is taken: in to the shared Cube, whose keepers wait in their chambers. */
+    public static final String SHARED_FALLBACK = "Every copy of the Cube is taken, so you enter the shared Cube. Its keepers "
+            + "wake when you walk into their chambers on the Nine Gates.";
     public static final String NOT_INVITED = "That party hasn't invited you, or its invitation has run out.";
     public static final String FULL = "That party is full.";
     public static final String NO_RUN = "There is no such run.";

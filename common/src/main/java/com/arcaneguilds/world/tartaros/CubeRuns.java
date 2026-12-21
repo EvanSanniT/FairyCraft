@@ -83,6 +83,11 @@ public final class CubeRuns {
         return busy;
     }
 
+    /** Whether a copy of the Cube is free for a new run. */
+    static boolean hasRoom(ServerLevel level) {
+        return CubeRunRules.freeSlot(busy(level)) >= 0;
+    }
+
     /** {@code /tartaros run}: claims a copy, takes the leader in and invites those nearby. Returns the copy, or -1. */
     public static int start(ServerPlayer leader) {
         String no = Tartaros.refusal(leader);

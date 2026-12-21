@@ -18,12 +18,15 @@ someone walked into that square. The same applied to the Rebirth Hall, Shade's R
   pays everyone on the floor when it falls.
 - `Tartaros.floorHeights` is package-private so GateBosses can use it.
 
-## Not changed (ask Brad/Evan)
-- The shared Cube (`/tartaros enter`) still has no boss in the Gate Hall by design (T1.4): its keepers rise only
-  when you walk into gates 1-5 on the Nine Gates floor, and the King on the Crown with all five seals. If Brad used
-  `/tartaros enter`, that's why nothing rose; making it climb like a run would be a design change.
+- `/tartaros enter` now starts a run (Brad, Dec 21, picked "Enter starts a run"): `Tartaros.tryEnter` rejoins the
+  player's run if they have one, else calls `CubeRuns.start` (claims a copy, invites a /party or players beside
+  them). If all 8 copies are busy it falls back to the shared Cube with `CubeRunRules.SHARED_FALLBACK`.
+  `CubeRuns.hasRoom` added. Status text, NO_ROOM text, javadocs and docs/tartaros/PLAN.md (T1.8) updated.
+- Brad had used `/tartaros enter`: the shared Cube never had a Gate Hall boss (walk-in keepers on the Nine Gates
+  only), which was the real reason nothing rose.
 
 ## Tests
 - Gradle build not run: this sandbox cannot reach the NeoForge/Fabric/Architectury Maven servers. Please build on CI
   or locally, then in game: `/tartaros run`, walk in through the gate and check the Bomb Demon rises after 3 s and
-  stays until you reach it.
+  stays until you reach it. Also `/tartaros enter` (should start a run and print "The Cube opens a way for your
+  party alone"), and with all 8 copies busy (`/tartaros runs`) it should drop you in the shared Cube.
