@@ -67,8 +67,8 @@ public final class MovementSpells {
         return moves.getFirst();
     }
 
-    /** The dash shown on the HUD: the Level 1 one on C (B casts the Rank C one, H the movement form), Evan Dec 20. */
+    /** The dodge shown on the HUD and cast by C: the best one unlocked (Rank C upgrades it), Evan Dec 21. */
     public static MoveDef active(KitCatalog catalog, MagicData d, Map<UUID, Integer> preferredSlots, UUID playerId) {
-        return resolve(catalog, d, "dodge1", preferredSlots, playerId);
+        return resolve(catalog, d, "dodge", preferredSlots, playerId);
     }
 }

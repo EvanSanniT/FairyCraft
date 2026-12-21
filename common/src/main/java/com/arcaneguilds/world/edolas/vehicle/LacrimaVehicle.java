@@ -336,7 +336,7 @@ public class LacrimaVehicle extends Entity {
         if (fitted(VehiclePart.CANNON)) status.append("  ·  ").append(Component.translatable(
                 "engineering.arcaneguilds.cannon_key", Component.keybind("key.arcaneguilds.cast")));
         if (fitted(VehiclePart.BOOST)) status.append("  ·  ").append(Component.translatable(
-                "engineering.arcaneguilds.boost_key", Component.keybind("key.arcaneguilds.dodge")));
+                "engineering.arcaneguilds.boost_key", Component.keybind("key.arcaneguilds.dodge_key")));
         return status;
     }
 

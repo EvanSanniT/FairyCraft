@@ -27,9 +27,9 @@ final class LookBench {
     private static final String[] BEATS = {"circle", "wind-up", "release", "impact", "linger"};
     private static final KeyMapping CAPTURE =
             new KeyMapping(
-                    "key.arcaneguilds.bench_capture",
+                    "key.arcaneguilds.bench_capture_dev",
                     InputConstants.Type.KEYSYM,
-                    295,
+                    InputConstants.UNKNOWN.getValue(),  // Evan (Dec 21): developer key, unbound for players
                     "key.categories.arcaneguilds");
     private static final net.minecraft.world.phys.Vec3 GALLERY_ORIGIN =
             new net.minecraft.world.phys.Vec3(.5, 0, .5);

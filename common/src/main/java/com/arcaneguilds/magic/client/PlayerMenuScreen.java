@@ -735,14 +735,15 @@ public final class PlayerMenuScreen extends Screen {
                     MoveDef dm = dodgeMoves.get(i);
                     boolean rankC = com.arcaneguilds.magic.MovementSpells.isRankC(dm);
                     boolean unlocked = !rankC || cOpen;
-                    boolean selected = unlocked;
+                    // C casts the best dodge unlocked: the Rank C one replaces the Level 1 one once it opens.
+                    boolean selected = unlocked && (rankC || !cOpen || dodgeMoves.size() < 2);
                     int dx = left + i * (dw + dgap);
                     boolean hover = mx >= dx && mx < dx + dw && my >= cy && my < cy + dh;
                     g.fill(dx, cy, dx + dw, cy + dh, selected ? accent : unlocked ? FRAME : 0xffb8a07a);
                     g.fill(dx + 1, cy + 1, dx + dw - 1, cy + dh - 1,
                             !unlocked ? 0xffd9c49c : selected ? 0xfffbe7bd : hover ? 0xffffebbc : ROW);
                     String rankTag = rankC ? "Rank C" : "Lv 1";
-                    String keyHint = ClientEvents.glyph(i == 0 ? ClientEvents.DODGE : ClientEvents.DASH2);
+                    String keyHint = ClientEvents.glyph(ClientEvents.DODGE);
                     String label = "[" + keyHint + "] "
                             + Component.translatableWithFallback(dm.translationKey(), dm.title()).getString();
                     int tagW = font.width(rankTag) + 6;
@@ -750,7 +751,7 @@ public final class PlayerMenuScreen extends Screen {
                         lockIcon(g, dx + 4, cy + 3, false);
                         g.drawString(font, MenuLayout.fit(label, dw - tagW - 18, font::width), dx + 15, cy + 4, MUTED, false);
                         g.drawString(font, rankTag, dx + dw - tagW, cy + 4, MUTED, false);
-                        if (hover) tip = Component.literal("Unlocks at Rank C: " + dm.title());
+                        if (hover) tip = Component.literal("At Rank C your dodge becomes " + dm.title());
                     } else {
                         g.drawString(font, MenuLayout.fit(label, dw - tagW - 8, font::width), dx + 5, cy + 4, INK, false);
                         g.drawString(font, rankTag, dx + dw - tagW, cy + 4, selected ? accent : MUTED, false);
