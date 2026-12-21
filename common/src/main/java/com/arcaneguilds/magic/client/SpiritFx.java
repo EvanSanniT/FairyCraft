@@ -144,7 +144,8 @@ final class SpiritFx {
         return switch (spirit) {
             case "taurus", "sagittarius", "pegasus" -> 1.12;
             case "leo", "capricorn", "orion", "aquarius", "draco", "hydra" -> 1.04;
-            case "plue", "lepus", "columba", "tucana", "apus" -> .6;
+            case "lepus", "columba", "tucana", "apus" -> .6;
+            case "plue" -> .75;
             case "gemini", "ursa_minor", "lacerta", "corvus", "sagitta", "pyxis", "norma" -> .75;
             default -> .95;
         };
@@ -491,7 +492,7 @@ final class SpiritFx {
             double a = AGE * .06 + t * Math.PI, rr = .6;
             double x = Math.cos(a) * rr, z = Math.sin(a) * rr, y = 1.0 + .25 * Math.sin(AGE * .09 + t * 2);
             fish(c, m(Tile.SCALES, t == 0 ? 0x3C4C9A : 0xEDE6F2), m(Tile.MEMBRANE, t == 0 ? 0x7A8AE8 : 0xF2B8CF),
-                    x, y, z, -Math.sin(a), 0, Math.cos(a), .75 + ATT * .2, AGE * .3 + t);
+                    x, y, z, -Math.sin(a), 0, Math.cos(a), 1.35 + ATT * .2, AGE * .3 + t);
         }
         for (int k = 0; k < 9; k++) {
             double a = AGE * .06 + k * Math.PI / 8;
@@ -679,7 +680,7 @@ final class SpiritFx {
         double a = AGE * .07;
         double x = Math.cos(a) * .7, z = Math.sin(a) * .7, y = .9 + .55 * Math.sin(a * 2);
         double dy = Math.cos(a * 2) * .8;
-        fish(c, m(Tile.BELLY, 0x6F9FC8), m(Tile.MEMBRANE, 0x4E7FA8), x, y, z, -Math.sin(a), dy, Math.cos(a), 1.1, AGE * .4);
+        fish(c, m(Tile.BELLY, 0x6F9FC8), m(Tile.MEMBRANE, 0x4E7FA8), x, y, z, -Math.sin(a), dy, Math.cos(a), 1.8, AGE * .4);
         hem(c, .05, .7, .1, 0x9AE8F7, .5f * ALPHA);
     }
 
@@ -847,8 +848,8 @@ final class SpiritFx {
         Material scales = m(Tile.SCALES, 0x3E7A4A), belly = m(Tile.BELLY, 0xE6C86A), wing = m(Tile.MEMBRANE, 0x6AAA7A);
         quad(c, scales, belly, .95, .62, .3, .32);
         for (int s = -1; s <= 1; s += 2) {
-            double flap = .5 * Math.sin(AGE * .2) + .3;
-            sheet(c, wing, s * .2, .8, .1, s, .4 + flap, -.2, 0, 0, -1, .9, .55);
+            double flap = .45 * Math.sin(AGE * .2) + .7;
+            wing(c, wing, s * .2, .8, .1, s, flap, -.35, .7, .5);
         }
         blob(c, scales, HEAD[0], HEAD[1] + .05, HEAD[2] + .08, .15, .13, .26, 0, -.1, 1);
         for (int s = -1; s <= 1; s += 2) spike(c, HORNS, s * .08, HEAD[1] + .15, HEAD[2] - .02, s * .2, .5, -1, .3, .035);
@@ -867,9 +868,9 @@ final class SpiritFx {
         Material coat = m(Tile.FUR, 0xF6F4F0), mane = m(Tile.FLEECE, 0xBFD8F2), wing = m(Tile.FEATHERS, 0xF8F8F6);
         horse(c, coat, m(Tile.BONE, 0xD8C49A), mane, 1.0, .1, true);
         for (int s = -1; s <= 1; s += 2) {
-            double flap = .6 * Math.sin(AGE * .15) + .4;
-            sheet(c, wing, s * .22, 1.15, .25, s, .3 + flap, -.15, 0, 0, -1, 1.0, .45);
-            sheet(c, wing, s * .22, 1.12, .05, s * .8, .2 + flap * .8, -.4, 0, 0, -1, .7, .35);
+            double flap = .45 * Math.sin(AGE * .15) + .8;
+            wing(c, wing, s * .22, 1.15, .25, s, flap, -.3, .75, .45);
+            wing(c, wing, s * .22, 1.12, .05, s * .8, flap * .8, -.5, .55, .35);
         }
     }
 
@@ -1252,13 +1253,14 @@ final class SpiritFx {
         double hy = y + .1 * Math.sin(AGE * .1);
         double dive = Math.sin(ATT * Math.PI) * .3;
         blob(c, body, 0, hy - dive, dive, .2 * size, .2 * size, .34 * size, 0, -.15 - dive, 1);
-        double flap = Math.sin(AGE * flapSpeed) * .8;
+        double flap = .55 + Math.sin(AGE * flapSpeed) * .6;            // wings held up in a V, beating
         for (int s = -1; s <= 1; s += 2) {
             double[] root = {s * .14 * size, hy + .06 - dive, .04 + dive};
-            double ex = s * Math.cos(flap) * .45 * size, ey = Math.sin(flap) * .45 * size;
-            sheet(c, wing, root[0], root[1], root[2], s * Math.cos(flap), Math.sin(flap), -.15, 0, 0, -1, .48 * size, .34 * size);
-            sheet(c, wing, root[0] + ex, root[1] + ey, root[2] - .05, s * Math.cos(flap * 1.4), Math.sin(flap * 1.4), -.35,
-                    0, 0, -1, .42 * size, .26 * size);
+            double ex = s * Math.cos(flap) * .4 * size, ey = Math.sin(flap) * .4 * size;
+            wing(c, wing, root[0], root[1], root[2], s * Math.cos(flap), Math.sin(flap), -.3, .42 * size, .36 * size);
+            double tip = flap * .7;
+            wing(c, wing, root[0] + ex, root[1] + ey, root[2] - .1, s * Math.cos(tip), Math.sin(tip), -.45, .36 * size,
+                    .28 * size);
         }
         sheet(c, wing, 0, hy - .02 - dive, -.28 * size + dive, 0, -.15, -1, 1, 0, 0, .3 * size, .26 * size);
         HEADX = 0;
@@ -1346,8 +1348,18 @@ final class SpiritFx {
         N[0] = L[1] * W[2] - L[2] * W[1];
         N[1] = L[2] * W[0] - L[0] * W[2];
         N[2] = L[0] * W[1] - L[1] * W[0];
-        POSE.origin(A[0], A[1], A[2]).axes(W, N, L).scale(width * S, .035 * S, len * S);
+        POSE.origin(A[0], A[1], A[2]).axes(W, N, L).scale(width * S, THICK * S, len * S);
         paint(c, PANEL, m);
+    }
+
+    /** How thick {@link #sheet} draws: thin cloth by default, wings a little fuller so they read side-on. */
+    private static double THICK = .035;
+
+    private static void wing(FxCanvas c, Material m, double x, double y, double z, double lx, double ly, double lz,
+                             double len, double width) {
+        THICK = .075;
+        sheet(c, m, x, y, z, lx, ly, lz, 0, .35, -1, len, width);
+        THICK = .035;
     }
 
     private static double unit(double[] v) {
