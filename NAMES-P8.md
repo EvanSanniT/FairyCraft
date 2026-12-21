@@ -1,6 +1,6 @@
 # Part 8 · Spell names for Evan
 
-**Pending approval.** Please review the 60 additions first, then the proposed changes to existing titles below. The effects describe gameplay in FairyCraft. Approval covers the names only.
+**Approved by Evan.** These 60 additions and 26 title changes describe gameplay in FairyCraft.
 
 Each school below has 18 entries in `pool_moves` at `319e5ed9`. Each gains 12. Starters and arsenal entries contribute zero to that calculation. Weapon techniques use the school’s regular kit. No new armour, card item, gun model, spirit contract or key is required. Constructs and marks fade without changing blocks. No warning circles.
 
