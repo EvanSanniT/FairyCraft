@@ -18,9 +18,10 @@
     "type": "arcaneguilds:cone",
     "half_angle_deg": 70,
     "knockback": 0.55,
-    "ladder_rank": "A",
     "scroll_quest": "job_board/band_88_storm_lacrima",
-    "step412": true
+    "step412": true,
+    "ladder_rank": "A",
+    "technique": "pull"
   },
   "fx": {
     "seal": "gravity_sword",

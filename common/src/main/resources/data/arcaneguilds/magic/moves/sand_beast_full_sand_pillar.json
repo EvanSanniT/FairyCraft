@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 10
   },
-  "cost": 8,
-  "cooldown_ticks": 25,
+  "cost": 9,
+  "cooldown_ticks": 22,
   "damage": 11,
   "range": 18,
   "radius": 0.8,
@@ -19,7 +19,8 @@
     "type": "arcaneguilds:lane",
     "width": 0.8,
     "pierce": true,
-    "form_only": true
+    "form_only": true,
+    "technique": "spring"
   },
   "fx": {
     "preset": "arcaneguilds:sand_beast_full_sand_pillar",

@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 8,
-  "cooldown_ticks": 25,
+  "cost": 13,
+  "cooldown_ticks": 16,
   "damage": 10,
   "range": 14,
   "radius": 3.0,
@@ -19,7 +19,8 @@
     "type": "arcaneguilds:delayed_burst",
     "delay_ticks": 12,
     "duration_ticks": 24,
-    "form_only": true
+    "form_only": true,
+    "technique": "slam"
   },
   "fx": {
     "preset": "arcaneguilds:hawk_full_dive_strike",

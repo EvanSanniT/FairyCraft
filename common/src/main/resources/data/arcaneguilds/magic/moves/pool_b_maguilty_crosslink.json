@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 6,
+  "cooldown_ticks": 27,
   "damage": 13,
   "range": 20,
   "radius": 0,
@@ -19,7 +19,8 @@
     "width": 0.6,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "daybreak/the_dukes_guard"
+    "scroll_quest": "daybreak/the_dukes_guard",
+    "technique": "mark"
   },
   "fx": {
     "seal": "sensory_link",

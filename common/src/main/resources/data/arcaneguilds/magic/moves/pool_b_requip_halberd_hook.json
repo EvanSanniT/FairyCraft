@@ -6,22 +6,22 @@
   "shape": "strike",
   "cast": {
     "type": "instant",
-    "windup_ticks": 6
+    "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 22,
-  "damage": 16,
-  "range": 14,
+  "cost": 4,
+  "cooldown_ticks": 30,
+  "damage": 12,
+  "range": 7,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:strike",
+    "width": 0.9,
     "kind": "lane_cut",
-    "width": 0.7,
-    "duration_ticks": 12,
+    "scroll_quest": "job_board/band_88_storm_lacrima",
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "job_board/band_88_storm_lacrima"
+    "technique": "pull"
   },
   "fx": {
     "seal": "sword_magic",

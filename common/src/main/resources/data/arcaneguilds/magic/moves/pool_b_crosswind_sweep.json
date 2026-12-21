@@ -19,9 +19,10 @@
     "half_angle_deg": 24,
     "effects": "slowness:20:1",
     "self_effects": "speed:45:1",
-    "ladder_rank": "S",
     "scroll_quest": "weeklies/weekly_outlaw_chief",
-    "step412": true
+    "step412": true,
+    "ladder_rank": "S",
+    "technique": "relay"
   },
   "fx": {
     "seal": "wind",

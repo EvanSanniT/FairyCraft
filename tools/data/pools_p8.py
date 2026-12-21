@@ -1,7 +1,7 @@
 """Run last after the pool generators. Names approved at b1ebbdb1. No arsenal or Slayer edits."""
 from collections import defaultdict
 from pathlib import Path
-import json
+from pool_traits import TRAITS
 
 from balance313 import max_reach, score_move, move_kind
 from pools412 import MAGIC, LANG, CHESTS, NAMESPACE as NS, read, write, save_chests, slug
@@ -134,7 +134,7 @@ RENAMES = {
     "pool_b_nightwing_shear": ("Devil's Toll", thrust(9, 11, effects="weakness:32:0")),
     "pool_b_stone_rib": ('Lodestone Arch', ground(3.5, effects="slowness:20:1")),
     "pool_b_staff_counterspin": ('Lacrima Afterimage', attack("lane", 14, 10, 3, .8, follow_up_delay=12, follow_up_damage=5, width=.8)),
-    "pool_b_cinder_crest": ('Flashover', ground(3, burn_ticks=40)),
+    "pool_b_cinder_crest": ('Flashover', ground(3, effects="glowing:20:0")),
     "pool_b_spiral_kata": ('"Pendulum" Kata', fan(7, 70, knockback=.55)),
     "pool_b_crossfire_round": ('Powder Keg Round', shot(25, 2.4, 10, effects="glowing:50:0")),
     "pool_b_heavenly_body_star_needle": ('Heavenly Body: Occultation', aura(35, projectile_cut=.2, spell_cut=.55)),
@@ -158,6 +158,57 @@ PALETTES = {
     "card_magic": ("fire", "#FFB260"),
     "guns_magic": ("physical", "#F3C982"),
     "celestial_spirit": ("light", "#FFE38A"),
+}
+
+
+# Rebuild the donor templates that gave these attacks the wrong delivery.
+DELIVERY = {
+    "shatter_line": attack("lane", 21, 16, 4, 1, width=1, pierce=True, break_guard=True),
+    "water_nebula": ground(4, effects="slowness:16:0"),
+    "magic_wind_palm": fan(8, 45, knockback=.55),
+    "purple_rain": shot(21, 2, 4, count=5, spread_rad=.15, burn_ticks=25),
+    "pool_b_ice_make_arrows": shot(23, 2.5, 4, count=5, spread_rad=.18),
+    "pool_b_ice_make_cold_slicer": attack("lane", 12, 12, 3, .75, width=.75, effects="slowness:14:1"),
+    "pool_b_ice_make_crescent_blades": shot(19, 1.65, 6, count=2, pierce=True, spread_rad=.24),
+    "pool_b_ice_make_death_scythe": fan(6, 82, knockback=.65),
+    "pool_b_ice_make_floor": ground(4, slow_ticks=20, slow_amp=2),
+    "pool_b_ice_make_heavy_knights": attack("dash", 8, 15, 4, 1, rush_speed=.75, pierce=True, knockback=.85),
+    "ice_make_lance": shot(24, 2.65, 8, width=.27),
+    "ice_make_snow_dragon": attack("lane", 22, 16, 5, 1.4, width=1.4, effects="slowness:20:0"),
+    "requip_sword_storm": attack("rain", 14, 19, 6, 4, waves=5, wave_interval_ticks=4),
+    "requip_twin_blades": attack("lane", 6, 10, 3, 1, width=1, follow_up_delay=11, follow_up_damage=6),
+    "pool_b_requip_buckler_check": thrust(3, 10, knockback=.7, break_guard=True),
+    "pool_b_requip_greatsword_descent": attack("delayed_burst", 8, 18, 5, 3, delay_ticks=10, windup=10),
+    "pool_b_requip_halberd_hook": thrust(7, 12, width=.9),
+    "pool_b_requip_sabre_feint": attack("dash", 6, 10, stop_offset=.7),
+    "the_prayers_fountain": burst(6, vertical_push=.25, knockback=.7),
+    "wind_edge": fan(11, 32, vertical_push=.2, knockback=.6),
+    "pool_b_card_magic_crown_draw": shot(20, 2.5, 12, homing=True),
+    "pool_b_card_magic_cutting_shuffle": attack("lane", 16, 14, 4, .6, width=.6, pierce=True),
+    "pool_b_card_magic_falling_court": attack("rain", 16, 16, 4, 3, waves=3, wave_interval_ticks=8),
+    "pool_b_card_magic_fourfold_deal": shot(18, 1.7, 5, count=4, spread_rad=.31),
+    "pool_b_card_magic_glass_suit": aura(45, plates=1, shock_melee=3),
+    "explosion_shot": shot(19, 1.9, 14, projectile_blast_radius=3.2),
+    "piercing_shot": attack("lane", 28, 13, 5, .45, width=.45, pierce=True),
+    "pool_b_concussive_round": shot(16, 2.2, 11, knockback=1.1, push_on_impact=True),
+    "pool_b_flare_round": shot(25, 1.6, 9, burn_ticks=32),
+    "pool_b_scatter_chamber": fan(8, 40, knockback=.45),
+    "urano_metria": attack("rain", 14, 23, 7, 4, waves=6, wave_interval_ticks=4, windup=19),
+    "pool_b_lion_maiden": attack("dash", 12, 15, 4, 1, pierce=True, rush_speed=1.55),
+    "pool_b_celestial_magic_guiding_thread": shot(20, 1.8, 10, homing=True, max_homing_ticks=14),
+    "pool_b_celestial_magic_lantern_constellation": ground(3, effects="glowing:60:0"),
+}
+
+SPECIAL = {
+    "pool_p8_requip_rapier_salute": "tip", "pool_p8_requip_jousting_lance": "stride",
+    "pool_p8_requip_executioners_sword": "finish", "pool_p8_card_magic_ace_of_spades": "tip",
+    "pool_p8_ice_make_snow_tiger": "chase", "pool_p8_recoil_vault": "jump",
+    "pool_p8_deadeyes_patience": "steady", "pool_p8_six_at_sundown": "sundown",
+    "pool_p8_celestial_magic_last_light": "last_light", "pool_p8_ice_make_clone": "frost_trail",
+    "pool_b_animal_soul_feather_screen": "cleanse", "pool_b_cinder_crest": "flashover",
+    "pool_b_high_speed_switchback": "chase", "pool_b_stone_rib": "slam",
+    "pool_b_water_mantle": "douse", "pool_b_crosswind_sweep": "relay",
+    "pool_b_requip_crossguard": "turn", "pool_b_spiral_kata": "pull",
 }
 
 
@@ -209,6 +260,40 @@ def configure(key, move, school, spec):
     fit(key, move, school)
 
 
+def cadence(key, move, school, moves):
+    """Use distinct cast tempos for commitment, setup and pursuit. Never alter form or focus metadata."""
+    technique = TRAITS[key]
+    if technique in {"finish", "crush", "breach", "slam", "fracture", "surge", "rally", "sanctuary"}:
+        desired = 13
+    elif technique in {"pierce", "mark", "slip", "hunt", "prime", "rush", "chase", "feint"}:
+        desired = 6
+    elif technique in {"turn", "reel", "glide", "pull", "brace", "jump", "vault", "recoil"}:
+        desired = 7
+    elif technique in {"repel", "guard", "fortify", "lift", "launch", "ground", "vortex", "split"}:
+        desired = 11
+    else:
+        desired = 9
+    b = move["behavior"]
+    tier = "lost_pool" if school.get("lost_magic") else "pool"
+    for e in school.get("arsenal", []):
+        if NS + key in e.get("moves", []) + e.get("full_moves", []):
+            tier = "item_" + e["rarity"].lower()
+            break
+    target = BALANCE["bands"][tier + "." + move_kind(move)]["mid"]
+    # Use the server's existing post-mastery floor for legacy moves. Keep the original hit budget.
+    choices = []
+    for cost in range(4, 25):
+        move.update(cost=cost, cooldown_ticks=20)
+        cd = max(10, round(20 * score_move(move, school, moves) / target))
+        move["cooldown_ticks"] = cd
+        error = abs(score_move(move, school, moves) / target - 1)
+        if error < .145:
+            choices.append((abs(desired - cost), error, cost, cd))
+    if not choices:
+        raise ValueError(key)
+    _, _, move["cost"], move["cooldown_ticks"] = min(choices)
+
+
 def main():
     moves = {p.stem: read(p) for p in (MAGIC / "moves").glob("*.json")}
     schools = {p.stem: read(p) for p in (MAGIC / "schools").glob("*.json")}
@@ -239,17 +324,31 @@ def main():
         configure(key, move, schools[move["school"].removeprefix(NS)], spec)
         changed.add(key)
 
+    for key, technique in TRAITS.items():
+        move = moves[key]
+        name = move["school"].removeprefix(NS)
+        assert "slayer" not in name and NS + key in schools[name]["pool_moves"]
+        if key in DELIVERY:
+            configure(key, move, schools[name], DELIVERY[key])
+        else:
+            cadence(key, move, schools[name], moves)
+        move["behavior"]["technique"] = technique
+        move["fx"]["preset"] = NS + key
+    for key, technique in SPECIAL.items():
+        moves[key]["behavior"]["technique"] = technique
+    assert SPECIAL.keys() <= changed
     chests = defaultdict(list)
     for key, move in moves.items():
         if group := move["behavior"].get("scroll_chest"):
             chests[group].append(NS + key)
     save_chests(chests)
     lang = read(LANG)
-    for key in sorted(changed):
+    for key in sorted(changed | TRAITS.keys()):
         write(MAGIC / "moves" / (key + ".json"), moves[key])
-        lang["move.arcaneguilds." + key] = moves[key]["title"]
+        if key in changed:
+            lang["move.arcaneguilds." + key] = moves[key]["title"]
     write(LANG, lang)
-    entries = ",\n".join(f'            "{NS}{key}"' for key in sorted(changed))
+    entries = ",\n".join(f'            "{NS}{key}"' for key in sorted(changed | TRAITS.keys()))
     (JAVA / "Part8Presets.java").write_text("""package com.arcaneguilds.magic.kit;
 
 import java.util.Set;

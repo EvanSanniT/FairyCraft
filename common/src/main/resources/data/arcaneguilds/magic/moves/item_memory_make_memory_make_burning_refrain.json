@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 10
   },
-  "cost": 6,
-  "cooldown_ticks": 25,
+  "cost": 9,
+  "cooldown_ticks": 17,
   "damage": 12,
   "range": 0,
   "radius": 4,
@@ -21,7 +21,8 @@
     "burn_ticks": 30,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "burn"
   },
   "fx": {
     "preset": "arcaneguilds:item_memory_make_memory_make_burning_refrain",

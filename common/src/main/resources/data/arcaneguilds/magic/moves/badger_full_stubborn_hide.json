@@ -19,7 +19,8 @@
     "type": "arcaneguilds:aura",
     "duration_ticks": 60,
     "damage_reduction": 0.26,
-    "form_only": true
+    "form_only": true,
+    "technique": "brace"
   },
   "fx": {
     "preset": "arcaneguilds:badger_full_stubborn_hide",

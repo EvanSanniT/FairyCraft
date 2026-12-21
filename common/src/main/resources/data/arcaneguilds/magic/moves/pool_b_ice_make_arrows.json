@@ -6,23 +6,26 @@
   "shape": "bolt",
   "cast": {
     "type": "instant",
-    "windup_ticks": 6
+    "windup_ticks": 5
   },
   "cost": 9,
-  "cooldown_ticks": 19,
-  "damage": 11,
-  "range": 24,
+  "cooldown_ticks": 30,
+  "damage": 4,
+  "range": 23,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:projectile",
-    "speed": 2.0,
-    "width": 0.45,
-    "slow_ticks": 40,
-    "slow_amp": 0,
+    "speed": 2.5,
+    "per_tick_fx": true,
+    "count": 5,
+    "spread_rad": 0.18,
+    "scroll_quest": "weeklies/weekly_outlaw_chief",
     "step412": true,
     "ladder_rank": "B",
-    "scroll_quest": "weeklies/weekly_outlaw_chief"
+    "reset_immunity": true,
+    "max_hits_per_target": 5,
+    "technique": "split"
   },
   "fx": {
     "seal": "ice_make",

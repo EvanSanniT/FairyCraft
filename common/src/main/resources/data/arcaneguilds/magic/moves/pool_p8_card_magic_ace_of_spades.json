@@ -8,7 +8,8 @@
     "speed": 2.35,
     "per_tick_fx": true,
     "width": 0.18,
-    "scroll_chest": "common_chest"
+    "scroll_chest": "common_chest",
+    "technique": "tip"
   },
   "fx": {
     "seal": "card_magic",

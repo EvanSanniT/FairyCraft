@@ -19,9 +19,9 @@
     "speed": 2.1,
     "per_tick_fx": true,
     "chain_lightning": true,
-    "ladder_rank": "A",
     "scroll_quest": "daybreak/the_dukes_guard",
-    "step412": true
+    "step412": true,
+    "ladder_rank": "A"
   },
   "fx": {
     "seal": "lightning",

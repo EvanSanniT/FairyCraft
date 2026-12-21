@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 9,
-  "cooldown_ticks": 19,
+  "cost": 6,
+  "cooldown_ticks": 28,
   "damage": 11,
   "range": 8,
   "radius": 0,
@@ -23,7 +23,8 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_chest": "deep_chest"
+    "scroll_chest": "deep_chest",
+    "technique": "mark"
   },
   "fx": {
     "seal": "seith_magic",

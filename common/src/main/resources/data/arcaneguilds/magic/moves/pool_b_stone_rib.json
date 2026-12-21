@@ -18,9 +18,10 @@
     "type": "arcaneguilds:burst",
     "aimed_ground": true,
     "effects": "slowness:20:1",
+    "step412": true,
     "scroll_chest": "common_chest",
     "ladder_rank": "B",
-    "step412": true
+    "technique": "slam"
   },
   "fx": {
     "seal": "earth",

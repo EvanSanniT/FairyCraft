@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 4
   },
-  "cost": 8,
-  "cooldown_ticks": 21,
+  "cost": 11,
+  "cooldown_ticks": 15,
   "damage": 14,
   "range": 10,
   "radius": 0,
@@ -23,7 +23,8 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_chest": "temple_chest"
+    "scroll_chest": "temple_chest",
+    "technique": "vortex"
   },
   "fx": {
     "seal": "gravity_sword",

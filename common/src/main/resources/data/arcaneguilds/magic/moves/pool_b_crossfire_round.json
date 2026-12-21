@@ -19,9 +19,9 @@
     "speed": 2.4,
     "per_tick_fx": true,
     "effects": "glowing:50:0",
-    "ladder_rank": "S",
     "scroll_quest": "weeklies/weekly_outlaw_chief",
-    "step412": true
+    "step412": true,
+    "ladder_rank": "S"
   },
   "fx": {
     "seal": "guns_magic",

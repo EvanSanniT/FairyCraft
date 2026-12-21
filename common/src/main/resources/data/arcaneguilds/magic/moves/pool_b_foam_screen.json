@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 10,
-  "cooldown_ticks": 22,
+  "cost": 9,
+  "cooldown_ticks": 24,
   "damage": 0,
   "range": 0,
   "radius": 3.5,
@@ -23,7 +23,8 @@
     "self_effects": "invisibility:80:0",
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "job_board/band_88_storm_lacrima"
+    "scroll_quest": "job_board/band_88_storm_lacrima",
+    "technique": "cleanse"
   },
   "fx": {
     "seal": "water",

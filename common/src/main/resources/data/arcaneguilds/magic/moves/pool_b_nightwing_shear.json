@@ -18,9 +18,9 @@
     "type": "arcaneguilds:strike",
     "effects": "weakness:32:0",
     "kind": "lane_cut",
+    "step412": true,
     "scroll_chest": "temple_chest",
-    "ladder_rank": "A",
-    "step412": true
+    "ladder_rank": "A"
   },
   "fx": {
     "seal": "demon",

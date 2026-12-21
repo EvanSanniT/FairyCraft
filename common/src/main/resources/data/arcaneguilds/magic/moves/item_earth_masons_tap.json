@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 22,
+  "cost": 6,
+  "cooldown_ticks": 29,
   "damage": 4,
   "range": 20,
   "radius": 0,
@@ -24,7 +24,8 @@
     "reset_immunity": true,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "mark"
   },
   "fx": {
     "preset": "arcaneguilds:item_earth_masons_tap",

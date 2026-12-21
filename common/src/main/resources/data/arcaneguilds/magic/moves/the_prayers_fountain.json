@@ -6,21 +6,20 @@
   "shape": "burst",
   "cast": {
     "type": "instant",
-    "windup_ticks": 8
+    "windup_ticks": 5
   },
-  "cost": 11,
-  "cooldown_ticks": 20,
-  "damage": 12,
-  "range": 18,
-  "radius": 2.6,
+  "cost": 4,
+  "cooldown_ticks": 60,
+  "damage": 13,
+  "range": 0,
+  "radius": 6,
   "max_targets": 6,
   "behavior": {
     "type": "arcaneguilds:burst",
-    "aimed_ground": true,
-    "area_radius": 2.6,
-    "vertical_push": 0.8,
-    "fx_height": 6.0,
-    "duration_ticks": 18
+    "centered_on_caster": true,
+    "vertical_push": 0.25,
+    "knockback": 0.7,
+    "technique": "douse"
   },
   "fx": {
     "preset": "arcaneguilds:the_prayers_fountain",

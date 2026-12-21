@@ -9,7 +9,8 @@
     "knockback": 1.2,
     "vertical_push": 0.16,
     "self_effects": "slow_falling:20:0",
-    "scroll_chest": "common_chest"
+    "scroll_chest": "common_chest",
+    "technique": "jump"
   },
   "fx": {
     "seal": "guns_magic",

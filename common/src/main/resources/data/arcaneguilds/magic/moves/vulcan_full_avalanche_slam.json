@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 9,
-  "cooldown_ticks": 25,
+  "cost": 13,
+  "cooldown_ticks": 17,
   "damage": 12,
   "range": 0,
   "radius": 3.5,
@@ -22,7 +22,8 @@
     "vertical_push": 0.1,
     "duration_ticks": 14,
     "stun_ticks": 10,
-    "form_only": true
+    "form_only": true,
+    "technique": "fracture"
   },
   "fx": {
     "preset": "arcaneguilds:vulcan_full_avalanche_slam",

@@ -21,7 +21,8 @@
     "self_effects": "speed:120:3",
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "galuna_island/the_ice_demon"
+    "scroll_quest": "galuna_island/the_ice_demon",
+    "technique": "guard"
   },
   "fx": {
     "seal": "heavenly_body",

@@ -12,6 +12,8 @@ final class Part8Looks {
 
     static void register(Map<String, FxPresets.Preset> presets) {
         for (String id : Part8Presets.IDS) {
+            // Prefer finished school-specific art over this interim preset.
+            if (presets.containsKey(id)) continue;
             var move = com.arcaneguilds.magic.MagicKits.bundled().move(id);
             String school = move.school().substring("arcaneguilds:".length());
             var material = switch (school) {
@@ -25,6 +27,18 @@ final class Part8Looks {
                 case "lightning" -> Materials.LIGHTNING;
                 case "wind" -> Materials.WIND;
                 case "fire" -> Materials.PURPLE_FLAME;
+                case "animal_soul" -> Materials.ANIMAL;
+                case "beast" -> Materials.BEAST;
+                case "demon" -> Materials.DEMON;
+                case "gravity_sword" -> Materials.GRAVITY;
+                case "script_magic", "solid_script" -> Materials.SCRIPT_BLUE;
+                case "heavenly_body" -> Materials.STAR;
+                case "high_speed" -> Materials.HIGH_SPEED;
+                case "seith_magic" -> Materials.SEITH;
+                case "teleport" -> Materials.TELEPORT;
+                case "sensory_link" -> Materials.SENSORY_TEAL;
+                case "edolas_staves" -> Materials.EDOLAS;
+                case "titan" -> Materials.TITAN;
                 default -> Materials.RUNE;
             };
             Mark mark = switch (school) {
@@ -42,15 +56,28 @@ final class Part8Looks {
             };
             var preset = new FxPresets.Preset(id, material, mark, pose).duration(14);
             if (move.shape() == com.arcaneguilds.magic.kit.MoveShape.BOLT) preset.projectileTrail();
+            String technique = move.behavior().text("technique", "");
+            int spin = switch (technique) {
+                case "vortex", "turn", "sweep", "split" -> 5;
+                case "pull", "reel", "recoil", "echo" -> -3;
+                case "mark", "pierce", "tip", "ground" -> 0;
+                default -> 2;
+            };
+            int points = move.behavior().integer("count", move.maxTargets());
             preset.world((m, t, d, u, len, tell, low, z, cam, p1, p2, hr, hu, hf) -> {
                 if (tell || d == null) return;
                 int rgb = MagicFx.tint(d, t.stamp(), t.owner());
                 double size = Math.max(.32, Math.min(3, d.radius()));
-                int count = low ? 3 : Math.min(8, 3 + d.maxTargets());
+                int count = low ? 3 : Math.min(8, 2 + points + (spin == 5 ? 2 : 0));
                 for (int i = 0; i < count; i++) {
-                    double a = Math.PI * 2 * i / count + u * 2;
+                    double a = Math.PI * 2 * i / count + u * spin;
                     double x = Math.cos(a), y = Math.sin(a);
                     double reach = size * (.45 + .55 * Math.sin(Math.PI * u));
+                    if (spin < 0) reach *= 1.4 - u;
+                    if (school.equals("celestial_spirit")) {
+                        double r = reach * (i % 2 == 0 ? .9 : .5);
+                        m.glowRod(x * r, y * r, z, x * r, y * r + .24, z, .09, .008, 0xffffea98);
+                    }
                     switch (d.shape()) {
                         case ARMOR, BURST -> m.rod(x * reach, .1, y * reach, x * reach * 1.1,
                                 .8 + u, y * reach * 1.1, .1, .015, 0xff000000 | rgb);

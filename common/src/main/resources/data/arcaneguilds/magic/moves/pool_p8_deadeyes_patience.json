@@ -8,7 +8,8 @@
     "speed": 3.6,
     "per_tick_fx": true,
     "width": 0.19,
-    "scroll_chest": "deep_chest"
+    "scroll_chest": "deep_chest",
+    "technique": "steady"
   },
   "fx": {
     "seal": "guns_magic",

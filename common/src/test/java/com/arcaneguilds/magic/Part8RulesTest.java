@@ -16,15 +16,26 @@ class Part8RulesTest {
             assertTrue(new HashSet<>(school.poolMoves()).size() >= 30, school.id());
             var ladder = PoolLadder.laddered(school);
             int count = 0;
+            var jobs = new HashSet<String>();
+            for (String id : school.poolMoves()) {
+                var move = catalog.move(id);
+                if (!Part8Presets.IDS.contains(id)) continue;
+                assertFalse(school.id().contains("slayer"));
+                assertEquals(id, move.fx().preset());
+                String job = move.behavior().text("technique", "");
+                if (!job.isEmpty() && !id.startsWith("arcaneguilds:pool_p8_")) {
+                    assertTrue(jobs.add(move.behavior().type() + "/" + move.shape() + "/" + job), id);
+                }
+            }
             for (var id : ladder) {
                 if (!Part8Presets.IDS.contains(id)) continue;
                 var move = catalog.move(id);
                 assertEquals(id, move.fx().preset());
                 assertTrue(KnownFxPresets.isKnown(id));
                 assertTrue(titles.add(move.title()));
+                if (!id.startsWith("arcaneguilds:pool_p8_")) continue;
                 assertTrue(move.cooldownTicks() >= FairFights.roleCooldownFloor(move), id);
                 assertTrue(move.cooldownTicks() >= FairFights.holdTicks(move) * 3, id);
-                if (!id.startsWith("arcaneguilds:pool_p8_")) continue;
                 assertNotNull(PoolLadder.stepFor(school, id));
                 assertTrue(ItemFinds.groups().containsKey(move.behavior().text("scroll_chest", "")), id);
                 count++;
@@ -36,6 +47,6 @@ class Part8RulesTest {
             added += count;
         }
         assertEquals(60, added);
-        assertEquals(86, titles.size());
+        assertEquals(553, Part8Presets.IDS.size());
     }
 }

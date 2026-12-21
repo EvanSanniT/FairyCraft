@@ -21,7 +21,8 @@
     "slow_ticks": 30,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "echo"
   },
   "fx": {
     "preset": "arcaneguilds:item_edolas_staves_resonant_chord",

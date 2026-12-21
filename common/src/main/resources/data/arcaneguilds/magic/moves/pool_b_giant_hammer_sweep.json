@@ -23,7 +23,8 @@
     "duration_ticks": 12,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "weeklies/weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief",
+    "technique": "sweep"
   },
   "fx": {
     "seal": "titan",

@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 7,
+  "cooldown_ticks": 23,
   "damage": 10,
   "range": 12,
   "radius": 0,
@@ -22,7 +22,8 @@
     "duration_ticks": 12,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "brace"
   },
   "fx": {
     "preset": "arcaneguilds:item_script_magic_dark_ecriture_steel_margin",

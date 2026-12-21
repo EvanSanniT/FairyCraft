@@ -17,10 +17,11 @@
   "behavior": {
     "type": "arcaneguilds:burst",
     "aimed_ground": true,
-    "burn_ticks": 40,
+    "effects": "glowing:20:0",
+    "step412": true,
     "scroll_chest": "common_chest",
     "ladder_rank": "A",
-    "step412": true
+    "technique": "flashover"
   },
   "fx": {
     "seal": "fire",

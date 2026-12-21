@@ -6,7 +6,8 @@
   "behavior": {
     "type": "arcaneguilds:cone",
     "half_angle_deg": 36,
-    "scroll_chest": "deep_chest"
+    "scroll_chest": "deep_chest",
+    "technique": "sundown"
   },
   "fx": {
     "seal": "guns_magic",

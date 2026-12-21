@@ -9,7 +9,7 @@
     "windup_ticks": 7
   },
   "cost": 11,
-  "cooldown_ticks": 30,
+  "cooldown_ticks": 29,
   "damage": 14,
   "range": 16,
   "radius": 3.0,
@@ -21,10 +21,11 @@
     "pin": false,
     "slow_ticks": 40,
     "fx_height": 5.0,
-    "duration_ticks": 18
+    "duration_ticks": 18,
+    "technique": "launch"
   },
   "fx": {
-    "preset": "arcaneguilds:rock_avalanche",
+    "preset": "arcaneguilds:rumbling_mt_fuji",
     "seal": "earth"
   },
   "element": "earth",

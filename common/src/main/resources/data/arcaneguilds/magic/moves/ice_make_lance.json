@@ -6,23 +6,23 @@
   "shape": "bolt",
   "cast": {
     "type": "instant",
-    "windup_ticks": 6
+    "windup_ticks": 5
   },
-  "cost": 9,
-  "cooldown_ticks": 20,
-  "damage": 11,
+  "cost": 4,
+  "cooldown_ticks": 30,
+  "damage": 8,
   "range": 24,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:projectile",
-    "speed": 2.0,
-    "width": 0.45,
-    "slow_ticks": 40,
-    "slow_amp": 0
+    "speed": 2.65,
+    "per_tick_fx": true,
+    "width": 0.27,
+    "technique": "pierce"
   },
   "fx": {
-    "preset": "arcaneguilds:ice_lance",
+    "preset": "arcaneguilds:ice_make_lance",
     "seal": "ice_make"
   },
   "element": "ice",

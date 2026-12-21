@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 8,
-  "cooldown_ticks": 18,
+  "cost": 9,
+  "cooldown_ticks": 16,
   "damage": 4,
   "range": 20,
   "radius": 0,
@@ -24,7 +24,8 @@
     "reset_immunity": true,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_chest": "temple_chest"
+    "scroll_chest": "temple_chest",
+    "technique": "trail"
   },
   "fx": {
     "seal": "fire",

@@ -19,9 +19,10 @@
     "dodge": true,
     "lift": 0.3,
     "self_effects": "speed:36:0",
-    "ladder_rank": "A",
     "scroll_quest": "job_board/band_75_high_hunt",
-    "step412": true
+    "step412": true,
+    "ladder_rank": "A",
+    "technique": "cleanse"
   },
   "fx": {
     "seal": "animal_soul",

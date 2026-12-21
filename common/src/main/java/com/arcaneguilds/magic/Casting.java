@@ -1486,6 +1486,7 @@ public final class Casting {
                 memory.memoryUntil = time + memoryTicks;
             }
         } else if (!behavior.execute(ctx)) return;
+        Part8Combat.cast(ctx);
         commitCost(p, d, m, time, cost);
         SpiritCompanions.noteLastSpell(p, m);
         // Evan (Dec 11): Water Lock can't be cast again while its lock still holds someone.
@@ -2055,6 +2056,7 @@ public final class Casting {
         // Step 4.6: Iced Shell replaces the hit; the caster's life seals the target (IcedShell).
         if (IcedShell.is(m)) return IcedShell.seal(p, m, e);
         if (SlayerPassives.spell(p, e, m)) return false;
+        damage = Part8Combat.damage(p, e, m, damage);
         damage = Armour.spellDamage(p, m, SlayerPassives.damage(p, m, e, damage));
         long time = now(p);
         var casterData = state(p);
@@ -2091,6 +2093,7 @@ public final class Casting {
         }
         float reactionDamage = finalDamage;
         if (accepted) {
+            Part8Combat.contact(p, e, m);
             if (e instanceof ServerPlayer victim && e != p) {
                 PowerUps.ateSpell(p, casterData.school, victim, m);
                 rememberEnemyMove(victim, m, time);

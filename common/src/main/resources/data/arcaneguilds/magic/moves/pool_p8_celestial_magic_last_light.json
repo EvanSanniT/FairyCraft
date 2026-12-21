@@ -9,7 +9,8 @@
     "per_tick_fx": true,
     "homing": true,
     "max_homing_ticks": 10,
-    "scroll_chest": "deep_chest"
+    "scroll_chest": "deep_chest",
+    "technique": "last_light"
   },
   "fx": {
     "seal": "celestial_spirit",

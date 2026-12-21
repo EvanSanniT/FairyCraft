@@ -18,9 +18,9 @@
     "type": "arcaneguilds:lane",
     "stun_ticks": 17,
     "width": 0.9,
-    "ladder_rank": "B",
     "scroll_quest": "job_board/band_75_high_hunt",
-    "step412": true
+    "step412": true,
+    "ladder_rank": "B"
   },
   "fx": {
     "seal": "script_magic",

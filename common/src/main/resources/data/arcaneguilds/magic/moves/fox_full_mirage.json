@@ -20,7 +20,8 @@
     "duration_ticks": 60,
     "self_effects": "invisibility:40:0",
     "form_only": true,
-    "damage_reduction": 0.38
+    "damage_reduction": 0.38,
+    "technique": "veil"
   },
   "fx": {
     "preset": "arcaneguilds:fox_full_mirage",

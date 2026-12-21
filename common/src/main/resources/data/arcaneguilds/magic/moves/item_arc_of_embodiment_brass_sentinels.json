@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 6,
-  "cooldown_ticks": 16,
+  "cost": 10,
+  "cooldown_ticks": 10,
   "damage": 12,
   "range": 10,
   "radius": 0,
@@ -21,7 +21,8 @@
     "duration_ticks": 14,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "guard"
   },
   "fx": {
     "preset": "arcaneguilds:item_arc_of_embodiment_brass_sentinels",

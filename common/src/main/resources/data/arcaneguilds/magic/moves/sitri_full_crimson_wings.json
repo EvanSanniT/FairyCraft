@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 10,
-  "cooldown_ticks": 30,
+  "cost": 7,
+  "cooldown_ticks": 43,
   "damage": 20,
   "range": 16,
   "radius": 0,
@@ -23,7 +23,8 @@
     "width": 0.35,
     "duration_ticks": 12,
     "burn_ticks": 30,
-    "form_only": true
+    "form_only": true,
+    "technique": "glide"
   },
   "fx": {
     "preset": "arcaneguilds:sitri_full_crimson_wings",

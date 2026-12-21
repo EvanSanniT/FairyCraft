@@ -23,7 +23,8 @@
     "duration_ticks": 12,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "bash"
   },
   "fx": {
     "preset": "arcaneguilds:item_gravity_sword_scabbard_check",

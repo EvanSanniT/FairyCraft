@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 7
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 9,
+  "cooldown_ticks": 17,
   "damage": 12,
   "range": 10,
   "radius": 0,
@@ -22,7 +22,8 @@
     "duration_ticks": 10,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_chest": "common_chest"
+    "scroll_chest": "common_chest",
+    "technique": "weaken"
   },
   "fx": {
     "seal": "script_magic",

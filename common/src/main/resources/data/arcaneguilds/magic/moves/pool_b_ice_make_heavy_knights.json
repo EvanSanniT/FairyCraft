@@ -1,28 +1,28 @@
 {
   "title": "Ice-Make: Heavy Knights",
   "school": "arcaneguilds:ice_make",
-  "slot": 1,
-  "role": "single_target",
-  "shape": "bolt",
+  "slot": 2,
+  "role": "aoe",
+  "shape": "strike",
   "cast": {
     "type": "instant",
-    "windup_ticks": 6
+    "windup_ticks": 5
   },
-  "cost": 9,
-  "cooldown_ticks": 19,
-  "damage": 11,
-  "range": 24,
-  "radius": 0,
-  "max_targets": 1,
+  "cost": 5,
+  "cooldown_ticks": 60,
+  "damage": 15,
+  "range": 8,
+  "radius": 1,
+  "max_targets": 4,
   "behavior": {
-    "type": "arcaneguilds:projectile",
-    "speed": 2.0,
-    "width": 0.45,
-    "slow_ticks": 40,
-    "slow_amp": 0,
+    "type": "arcaneguilds:dash",
+    "rush_speed": 0.75,
+    "pierce": true,
+    "knockback": 0.85,
     "step412": true,
+    "scroll_chest": "temple_chest",
     "ladder_rank": "S",
-    "scroll_chest": "temple_chest"
+    "technique": "brace"
   },
   "fx": {
     "seal": "ice_make",

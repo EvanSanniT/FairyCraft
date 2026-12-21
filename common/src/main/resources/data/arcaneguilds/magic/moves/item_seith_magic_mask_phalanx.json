@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 9,
-  "cooldown_ticks": 22,
+  "cost": 7,
+  "cooldown_ticks": 28,
   "damage": 12,
   "range": 22,
   "radius": 0,
@@ -21,7 +21,8 @@
     "slow_ticks": 30,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "brace"
   },
   "fx": {
     "preset": "arcaneguilds:item_seith_magic_mask_phalanx",

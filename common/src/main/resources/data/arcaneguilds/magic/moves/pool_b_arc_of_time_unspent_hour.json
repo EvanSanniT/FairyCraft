@@ -17,9 +17,9 @@
     "type": "arcaneguilds:shield",
     "hits": 1,
     "reflect": true,
-    "ladder_rank": "A",
     "scroll_quest": "phantom_lord/phantom_lord_master",
-    "step412": true
+    "step412": true,
+    "ladder_rank": "A"
   },
   "fx": {
     "seal": "script_magic",

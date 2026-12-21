@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 8,
-  "cooldown_ticks": 16,
+  "cost": 11,
+  "cooldown_ticks": 11,
   "damage": 6,
   "range": 24,
   "radius": 0,
@@ -22,7 +22,8 @@
     "follow_up_damage": 4.0,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "split"
   },
   "fx": {
     "preset": "arcaneguilds:item_wind_fan_shear",

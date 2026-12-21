@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 4
   },
-  "cost": 8,
-  "cooldown_ticks": 19,
+  "cost": 7,
+  "cooldown_ticks": 22,
   "damage": 14,
   "range": 10,
   "radius": 0,
@@ -23,7 +23,8 @@
     "duration_ticks": 12,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "vault"
   },
   "fx": {
     "preset": "arcaneguilds:item_high_speed_flying_start",

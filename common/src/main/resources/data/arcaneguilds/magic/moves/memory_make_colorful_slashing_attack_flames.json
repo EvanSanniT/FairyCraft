@@ -8,7 +8,7 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 8,
+  "cost": 9,
   "cooldown_ticks": 28,
   "damage": 11,
   "range": 24,
@@ -18,10 +18,11 @@
     "type": "arcaneguilds:lane",
     "width": 0.8,
     "pierce": true,
-    "effects": "slowness:40:0"
+    "effects": "slowness:40:0",
+    "technique": "scorch"
   },
   "fx": {
-    "preset": "arcaneguilds:frozen_earth_rendition",
+    "preset": "arcaneguilds:memory_make_colorful_slashing_attack_flames",
     "seal": "script_magic",
     "tint": "#B465E8",
     "ring_tint": "#C8F5FF"

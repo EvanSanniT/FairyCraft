@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 6,
-  "cooldown_ticks": 29,
+  "cost": 7,
+  "cooldown_ticks": 24,
   "damage": 14,
   "range": 24,
   "radius": 0,
@@ -20,7 +20,8 @@
     "width": 0.65,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_chest": "deep_chest"
+    "scroll_chest": "deep_chest",
+    "technique": "recoil"
   },
   "fx": {
     "seal": "script_magic",

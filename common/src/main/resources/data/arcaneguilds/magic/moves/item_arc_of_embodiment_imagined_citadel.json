@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 5,
-  "cooldown_ticks": 28,
+  "cost": 13,
+  "cooldown_ticks": 11,
   "damage": 14,
   "range": 24,
   "radius": 0,
@@ -20,7 +20,8 @@
     "width": 0.65,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "rally"
   },
   "fx": {
     "preset": "arcaneguilds:item_arc_of_embodiment_imagined_citadel",

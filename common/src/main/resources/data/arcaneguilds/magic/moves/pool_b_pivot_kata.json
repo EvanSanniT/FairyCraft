@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 8,
-  "cooldown_ticks": 22,
+  "cost": 7,
+  "cooldown_ticks": 24,
   "damage": 13,
   "range": 14,
   "radius": 0,
@@ -21,7 +21,8 @@
     "width": 0.7,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_chest": "common_chest"
+    "scroll_chest": "common_chest",
+    "technique": "turn"
   },
   "fx": {
     "seal": "gravity_sword",

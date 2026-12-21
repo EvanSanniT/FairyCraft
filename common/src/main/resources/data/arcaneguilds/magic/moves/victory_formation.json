@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 9,
-  "cooldown_ticks": 20,
+  "cost": 13,
+  "cooldown_ticks": 16,
   "damage": 6,
   "range": 24,
   "radius": 0,
@@ -21,7 +21,8 @@
     "width": 0.35,
     "duration_ticks": 12,
     "max_hits_per_target": 2,
-    "reset_immunity": true
+    "reset_immunity": true,
+    "technique": "rally"
   },
   "fx": {
     "preset": "arcaneguilds:victory_formation",

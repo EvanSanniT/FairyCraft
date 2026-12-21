@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 9,
-  "cooldown_ticks": 17,
+  "cost": 13,
+  "cooldown_ticks": 12,
   "damage": 10,
   "range": 0,
   "radius": 3.2,
@@ -23,7 +23,8 @@
     "duration_ticks": 14,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "finish"
   },
   "fx": {
     "preset": "arcaneguilds:item_wind_eye_of_the_scythe",

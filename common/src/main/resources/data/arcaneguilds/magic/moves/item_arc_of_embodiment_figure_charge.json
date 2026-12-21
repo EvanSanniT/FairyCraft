@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 8
   },
-  "cost": 7,
-  "cooldown_ticks": 29,
+  "cost": 9,
+  "cooldown_ticks": 23,
   "damage": 14,
   "range": 24,
   "radius": 0,
@@ -20,7 +20,8 @@
     "width": 0.65,
     "item": true,
     "form_only": true,
-    "step49": true
+    "step49": true,
+    "technique": "shove"
   },
   "fx": {
     "preset": "arcaneguilds:item_arc_of_embodiment_figure_charge",

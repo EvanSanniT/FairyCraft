@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 9,
-  "cooldown_ticks": 21,
+  "cost": 11,
+  "cooldown_ticks": 17,
   "damage": 10,
   "range": 0,
   "radius": 3.2,
@@ -23,7 +23,8 @@
     "duration_ticks": 14,
     "step412": true,
     "ladder_rank": "A",
-    "scroll_quest": "battle_of_fairy_tail/lightning_heir"
+    "scroll_quest": "battle_of_fairy_tail/lightning_heir",
+    "technique": "ground"
   },
   "fx": {
     "seal": "gravity_sword",

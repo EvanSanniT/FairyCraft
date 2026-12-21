@@ -20,9 +20,9 @@
     "heal_ally": true,
     "heal_hp": 4,
     "self_effects": "absorption:40:0",
+    "step412": true,
     "scroll_chest": "common_chest",
-    "ladder_rank": "B",
-    "step412": true
+    "ladder_rank": "B"
   },
   "fx": {
     "seal": "seith_magic",

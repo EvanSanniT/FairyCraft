@@ -1,27 +1,28 @@
 {
   "title": "Explosion Shot",
   "school": "arcaneguilds:guns_magic",
-  "slot": 2,
-  "role": "aoe",
+  "slot": 1,
+  "role": "single_target",
   "shape": "bolt",
   "cast": {
     "type": "instant",
-    "windup_ticks": 8
+    "windup_ticks": 5
   },
-  "cost": 10,
-  "cooldown_ticks": 20,
-  "damage": 11,
-  "range": 18,
-  "radius": 2.2,
-  "max_targets": 4,
+  "cost": 6,
+  "cooldown_ticks": 30,
+  "damage": 14,
+  "range": 19,
+  "radius": 0,
+  "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:projectile",
-    "speed": 2.0,
-    "width": 0.4,
-    "projectile_blast_radius": 2.2
+    "speed": 1.9,
+    "per_tick_fx": true,
+    "projectile_blast_radius": 3.2,
+    "technique": "shove"
   },
   "fx": {
-    "preset": "arcaneguilds:spark_shot",
+    "preset": "arcaneguilds:explosion_shot",
     "seal": "guns_magic"
   },
   "element": "physical",

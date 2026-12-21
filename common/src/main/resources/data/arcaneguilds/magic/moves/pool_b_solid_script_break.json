@@ -8,8 +8,8 @@
     "type": "instant",
     "windup_ticks": 5
   },
-  "cost": 8,
-  "cooldown_ticks": 20,
+  "cost": 13,
+  "cooldown_ticks": 12,
   "damage": 13,
   "range": 20,
   "radius": 0,
@@ -19,7 +19,8 @@
     "width": 0.6,
     "step412": true,
     "ladder_rank": "S",
-    "scroll_quest": "weeklies/weekly_outlaw_chief"
+    "scroll_quest": "weeklies/weekly_outlaw_chief",
+    "technique": "fracture"
   },
   "fx": {
     "seal": "solid_script",
