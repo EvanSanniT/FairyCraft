@@ -220,6 +220,7 @@ public final class ArcaneGuilds {
             return dev.architectury.event.EventResult.interruptFalse();
         });
         EntityEvent.LIVING_HURT.register((entity, source, amount) -> {
+            com.arcaneguilds.magic.Casting.onHeldHit(entity, source);
             com.arcaneguilds.world.edolas.EdolasSpawn.hurt(entity, source);
             com.arcaneguilds.world.edolas.counterpart.CounterpartQuest.reflect(entity, source, amount);
             if (entity instanceof com.arcaneguilds.world.edolas.wanted.RoyalSoldier soldier)

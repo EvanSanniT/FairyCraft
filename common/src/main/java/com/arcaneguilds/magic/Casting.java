@@ -347,8 +347,10 @@ public final class Casting {
 
     private static void commitCost(ServerPlayer p, MagicData d, MoveDef m, long now, int cost) {
         int base = isWeaponArt(p, m) ? 120 : com.arcaneguilds.magic.progress.Mastery.cooldownTicks(d, m);
-        int cooldown = (int) Math.round(base
-                * ServerSettings.cooldownMultiplier());
+        int cooldown = (int) Math.round(base * ServerSettings.cooldownMultiplier());
+        if (!isWeaponArt(p, m)) {
+            cooldown = com.arcaneguilds.magic.balance.FairFights.applyCooldownFloor(m, cooldown);
+        }
         d.commit(m.id(), cost, cooldown, now);
     }
 
@@ -585,10 +587,88 @@ public final class Casting {
     public static final int ITEM_SWAP_TICKS = 10;
     public static final int BREAK_FREE_PRESSES = 3, BREAK_FREE_WINDOW = 20;
 
-    private record Pin(Vec3 anchor, long until, boolean heavyGravity, MoveDef source, boolean stun) {}
+    private record Pin(Vec3 anchor, long until, boolean heavyGravity, MoveDef source, boolean stun, long duration,
+                       int hitsTaken) {}
 
     private static final Map<LivingEntity, Pin> pins = new WeakHashMap<>();
+    private static final Map<LivingEntity, Long> holdFreeUntil = new WeakHashMap<>();
     private static boolean forwardingLink;
+
+    /** True while {@code target} is inside the 1.5 s (30 ticks) post-hold free window. */
+    public static boolean isHoldImmune(LivingEntity target, long now) {
+        if (target == null) return false;
+        Long until = holdFreeUntil.get(target);
+        if (until == null) return false;
+        if (now >= until) {
+            holdFreeUntil.remove(target);
+            return false;
+        }
+        return true;
+    }
+
+    public static boolean holdFree(LivingEntity target) {
+        if (target == null || target.getServer() == null) return false;
+        return isHoldImmune(target, target.getServer().overworld().getGameTime());
+    }
+
+    private static void startFreeWindow(LivingEntity target, long time) {
+        if (target == null || !target.isAlive()) return;
+        holdFreeUntil.put(target, time + com.arcaneguilds.magic.balance.FairFights.FREE_WINDOW_TICKS);
+        if (target.level() instanceof ServerLevel sl) {
+            var n = new CompoundTag();
+            n.putString("phase", "hold_free");
+            n.putInt("target", target.getId());
+            n.putDouble("x", target.getX());
+            n.putDouble("y", target.getY() + target.getBbHeight() * 0.5);
+            n.putDouble("z", target.getZ());
+            n.putInt("ticks", com.arcaneguilds.magic.balance.FairFights.FREE_WINDOW_TICKS);
+            ModNetwork.broadcastEffect(sl, target.position(), n);
+        }
+    }
+
+    /**
+     * PvP 3-hit break (Fair Fights v3): a held player in a long hold (&gt; 2 s) breaks free on the 3rd attacker hit
+     * and receives the 1.5 s free window. Returns true if the hit broke the hold.
+     */
+    public static boolean onHeldHit(LivingEntity target, DamageSource source) {
+        if (!(target instanceof ServerPlayer sp) || target.getServer() == null || source == null) return false;
+        boolean attacker = source.getEntity() instanceof LivingEntity
+                || source.getDirectEntity() instanceof LivingEntity
+                || (source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile proj
+                && proj.getOwner() instanceof LivingEntity);
+        if (!attacker) return false;
+        long time = target.getServer().overworld().getGameTime();
+        Pin pin = pins.get(sp);
+        if (pin == null || time >= pin.until) return false;
+        if (pin.duration <= com.arcaneguilds.magic.balance.FairFights.LONG_HOLD_TICKS) return false;
+        int nextHits = pin.hitsTaken + 1;
+        if (nextHits >= com.arcaneguilds.magic.balance.FairFights.LONG_HOLD_BREAK_HITS) {
+            pins.remove(sp);
+            MoveDef fxMove = clearHoldsOn(sp);
+            if (fxMove == null) fxMove = pin.source;
+            if (fxMove != null) fx(sp, fxMove, "breakfree", body(sp), body(sp).add(0, 1, 0), 12, 1);
+            startFreeWindow(sp, time);
+            hint(sp, "Hold shattered after 3 hits!");
+            if (sp.connection != null) ModNetwork.sync(sp);
+            return true;
+        }
+        pins.put(sp, new Pin(pin.anchor, pin.until, pin.heavyGravity, pin.source, pin.stun, pin.duration, nextHits));
+        return false;
+    }
+
+    /** Public read/test helper matching the enforced HUD cooldown floor. */
+    public static int displayCooldown(MagicData d, MoveDef m) {
+        int base = com.arcaneguilds.magic.progress.Mastery.cooldownTicks(d, m);
+        int scaled = (int) Math.round(base * ServerSettings.cooldownMultiplier());
+        return com.arcaneguilds.magic.balance.FairFights.applyCooldownFloor(m, scaled);
+    }
+
+    /** Test helper to apply a timed hold through the exact same free-window rules. */
+    public static void applyHoldForTest(LivingEntity target, long durationTicks, MoveDef source) {
+        if (target == null || target.getServer() == null) return;
+        long now = target.getServer().overworld().getGameTime();
+        pin(target, now + durationTicks, false, source, false);
+    }
 
     static void pin(LivingEntity target, long until, boolean heavyGravity, MoveDef source) {
         boolean stun = source != null && source.behavior().integer("stun_ticks", 0) > 0;
@@ -596,8 +676,11 @@ public final class Casting {
     }
 
     static void pin(LivingEntity target, long until, boolean heavyGravity, MoveDef source, boolean stun) {
-        if (!target.isAlive()) return;
-        pins.put(target, new Pin(target.position(), until, heavyGravity, source, stun));
+        if (!target.isAlive() || target.getServer() == null) return;
+        long time = target.getServer().overworld().getGameTime();
+        if (isHoldImmune(target, time)) return;
+        long duration = Math.max(1L, until - time);
+        pins.put(target, new Pin(target.position(), until, heavyGravity, source, stun, duration, 0));
         if (target instanceof ServerPlayer sp && sp.connection != null) ModNetwork.sync(sp);
     }
 
@@ -607,6 +690,7 @@ public final class Casting {
         long time = living.getServer() == null ? 0 : living.getServer().overworld().getGameTime();
         if (!living.isAlive() || time >= pin.until) {
             pins.remove(living);
+            if (living.isAlive()) startFreeWindow(living, time);
             return false;
         }
         return true;
@@ -695,6 +779,7 @@ public final class Casting {
         if (fxMove == null && pin != null) fxMove = pin.source;
         if (fxMove == null) fxMove = slotDef(d, 1);
         if (fxMove != null) fx(p, fxMove, "breakfree", body(p), body(p).add(0, 1, 0), 12, 1);
+        startFreeWindow(p, time);
         com.arcaneguilds.magic.progress.Progression.awardBreakFree(p);
         ModNetwork.sync(p);
         return true;
@@ -2634,18 +2719,21 @@ public final class Casting {
         }
         var held = holds.get(p);
         if (held != null) {
-            held.removeIf(h -> {
+            var snapshot = new ArrayList<>(held);
+            for (var h : snapshot) {
+                if (!held.contains(h)) continue;
                 if (!h.target.isAlive() || !enemy(p, h.target)) {
                     pins.remove(h.target);
-                    return true;
+                    held.remove(h);
+                    continue;
                 }
                 if (time >= h.next && time < h.until) {
                     if (h.resetImmunity) h.target.invulnerableTime = 0;
                     hit(p, h.move, h.target, (float) h.move.damage(), h.spellMult);
                     h.next += h.interval;
                 }
-                return time >= h.until;
-            });
+                if (time >= h.until) held.remove(h);
+            }
             if (held.isEmpty()) holds.remove(p);
         }
         var blasts = delayed.get(p);
@@ -2692,6 +2780,7 @@ public final class Casting {
         if (pin == null) return;
         if (!living.isAlive() || time >= pin.until) {
             pins.remove(living);
+            if (living.isAlive()) startFreeWindow(living, time);
             if (living instanceof ServerPlayer sp && sp.connection != null) ModNetwork.sync(sp);
             return;
         }
@@ -2711,7 +2800,8 @@ public final class Casting {
         var pin = pins.get(living);
         if (pin == null) return;
         if (pin.heavyGravity && living.getY() < pin.anchor.y) {
-            pin = new Pin(new Vec3(pin.anchor.x, living.getY(), pin.anchor.z), pin.until, true, pin.source, pin.stun);
+            pin = new Pin(new Vec3(pin.anchor.x, living.getY(), pin.anchor.z), pin.until, true, pin.source, pin.stun,
+                    pin.duration, pin.hitsTaken);
             pins.put(living, pin);
         }
         double dy = living.getY() - pin.anchor.y;
@@ -3098,6 +3188,7 @@ public final class Casting {
     public static void reset() {
         casters.clear();
         pins.clear();
+        holdFreeUntil.clear();
         struggles.clear();
         roars.clear();
         breakFreeReady.clear();

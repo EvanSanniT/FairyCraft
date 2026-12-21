@@ -175,12 +175,14 @@ public class Step23Tests {
             h.runAfterDelay(32, () -> {
                 long firstPvp = data.xp() - beforePvp;
                 h.assertTrue(firstPvp == 6L, "First PvP spell hit grants 6 XP, got " + firstPvp);
+                data.clearCooldownsForTest();
                 Casting.input(attacker, "start1"); // Same pair within 60s -> 0 XP
                 h.runAfterDelay(32, () -> {
                     h.assertTrue(data.xp() - beforePvp == 6L, "Second PvP hit within 60s grants 0 XP");
 
                     // Hit practice dummy -> updates rolling 5s DPS + last hit and grants +2 dummy XP.
                     long beforeDummy = data.xp();
+                    data.clearCooldownsForTest();
                     attacker.lookAt(EntityAnchorArgument.Anchor.EYES, dummy.getBoundingBox().getCenter());
                     Casting.input(attacker, "start1");
                     h.runAfterDelay(15, () -> {
@@ -230,6 +232,7 @@ public class Step23Tests {
             w2.setNoAi(true);
             w2.setHealth(5f);
             long before2 = data.xp();
+            data.clearCooldownsForTest();
             caster.lookAt(EntityAnchorArgument.Anchor.EYES, w2.getBoundingBox().getCenter());
             Casting.input(caster, "start1"); // Same boss type same day -> only +4 hit, 0 boss kill XP
             h.runAfterDelay(20, () -> {

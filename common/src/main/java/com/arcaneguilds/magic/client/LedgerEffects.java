@@ -464,6 +464,10 @@ public final class LedgerEffects {
                     level.getGameTime() - aged));
             return;
         }
+        if (phase.equals("hold_free")) {
+            ImpactFx.holdFreeShimmer(at);
+            return;
+        }
         if (phase.equals("breakfree_crack")) {
             ImpactFx.breakFreeCrack(m, at);
             return;

@@ -21,7 +21,8 @@ public final class MagicData {
      */
     public static final int SCHEMA = 11;
     /** Ticks between any two casts, so the two slots cannot be fired on the same tick. */
-    public static final int CAST_GAP = 6;
+    /** Shared minimum gap between any two spell casts (0.4 s = 8 ticks, Fair Fights v3). */
+    public static final int CAST_GAP = com.arcaneguilds.magic.balance.FairFights.CAST_GAP_TICKS;
 
     /** Serialized stat allocation block (keeps {@link #CODEC} within DFU's 16-field group cap). */
     public record StatProfile(Map<String, Integer> points, boolean manual, int unspent, int lostManaOffset) {
@@ -713,6 +714,18 @@ public final class MagicData {
 
     public long readyAt(com.arcaneguilds.magic.kit.MoveDef m) {
         return readyAt(m.id());
+    }
+
+    /** Test helper: clears spell cooldowns and shared cast gap between baseline and comparison casts. */
+    public void clearCooldownsForTest() {
+        moveReady.clear();
+        ready = 0;
+        lastCast = 0;
+    }
+
+    /** Game time of the most recent committed cast (0 when none). */
+    public long lastCast() {
+        return lastCast;
     }
 
     /** False while this move cools down or within {@link #CAST_GAP} ticks of the last cast. */

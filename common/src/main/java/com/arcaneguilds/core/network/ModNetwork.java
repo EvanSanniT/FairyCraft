@@ -814,10 +814,11 @@ public final class ModNetwork {
             }
             t.putInt("cost" + slot, com.arcaneguilds.magic.progress.Mastery.cost(d, m));
             t.putInt("lvl" + slot, com.arcaneguilds.magic.progress.Mastery.level(persistent, m));
-            t.putInt("cd" + slot, (int) Math.clamp(d.readyAt(m) - time, 0L, 6000L));
-            int cd = (int) Math.round(com.arcaneguilds.magic.progress.Mastery.cooldownTicks(persistent, m)
-                    * ServerSettings.cooldownMultiplier());
-            t.putInt("cdt" + slot, cd);
+            long gapLeft = Math.max(0L, d.lastCast() + com.arcaneguilds.magic.MagicData.CAST_GAP - time);
+            long moveLeft = Math.max(0L, d.readyAt(m) - time);
+            t.putInt("cd" + slot, (int) Math.clamp(Math.max(moveLeft, gapLeft), 0L, 6000L));
+            int cd = Casting.displayCooldown(persistent, m);
+            t.putInt("cdt" + slot, moveLeft >= gapLeft || moveLeft > 0 ? cd : com.arcaneguilds.magic.MagicData.CAST_GAP);
         }
         var dodge = Casting.activeDodge(p, d);
         t.putString("dodge_id", dodge == null ? "" : dodge.id());

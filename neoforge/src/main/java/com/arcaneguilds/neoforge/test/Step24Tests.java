@@ -83,6 +83,7 @@ public class Step24Tests {
 
                 // Spell cast against Defense 100 target deals 19.2 * 0.6 = 11.52.
                 float hpBeforeDef = victim.getHealth();
+                PlayerStore.INSTANCE.magic(caster).clearCooldownsForTest();
                 caster.lookAt(EntityAnchorArgument.Anchor.EYES, victim.getBoundingBox().getCenter());
                 Casting.input(caster, "start1");
                 h.runAfterDelay(24, () -> {

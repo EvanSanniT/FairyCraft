@@ -388,6 +388,14 @@ public final class ImpactFx {
         MagicFx.benchBurst(MagicFx.school(m), 2, 6, at, new Vec3(0, 1, 0), -1, -1, false);
     }
 
+    /** Faint shimmer emitted when a target enters the 1.5 s post-hold free window (Fair Fights v3). */
+    static void holdFreeShimmer(Vec3 at) {
+        if (budget().level() == FxBudget.Level.MINIMAL) return;
+        int count = budget().level() == FxBudget.Level.FULL ? 6 : 3;
+        MagicFx.benchBurst(MagicFx.school("arcaneguilds:white_dragon_slayer"), 2, count, at,
+                new Vec3(0, 1, 0), 0xFFF4D0, -1, false);
+    }
+
     /**
      * E3.3: an Edolas arm struck (or swept past) {@code at}: a hit flash on the nearest mob, and for heavy hits a
      * ground ring in the arm's colour and a light shake.
