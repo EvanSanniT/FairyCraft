@@ -2340,6 +2340,9 @@ final class AutoBench {
         host.execute(() -> {
             var player = host.getPlayerList().getPlayer(id);
             if (player == null) return;
+            // Review modes that stop after their own shots leave the bench camera in spectator, and a spectator's
+            // armour reads as none, so the menu check failed (PR 180). Armour shots always need a real player.
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
             var data = com.arcaneguilds.magic.Casting.state(player);
             com.arcaneguilds.magic.Casting.clear(player);
             data.school = school;
