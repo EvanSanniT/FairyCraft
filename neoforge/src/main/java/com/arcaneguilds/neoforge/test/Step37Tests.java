@@ -82,6 +82,7 @@ public class Step37Tests {
         // Prestige III now starts from the Level 1 spread with points to place (Evan, Dec 21); this test is about
         // Dragon Force, so give the mage the usual Level 70 spread as if those points were already placed.
         d.recomputeAutoStats(Stats.config());
+        d.setManualStats(true, 0);  // placed, so later recomputes leave the spread alone
         d.setLost(d.lost().withOffer(p.getScoreboardName(), 0, "test", 3).awakened());
         d.regen(d.maxMana());
         var near = foe(h, 1, y, 5);
