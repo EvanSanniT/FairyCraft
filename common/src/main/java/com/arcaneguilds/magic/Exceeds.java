@@ -21,14 +21,14 @@ import java.util.UUID;
 
 /**
  * Step 3.12c (Evan, Dec 11 and Dec 15): Dragon Slayers get no movement form in {@link TravelModes}. Instead, each
- * of the 7 Dragon Slayer schools summons an Exceed companion on {@code Shift+B} (unlocked at Prestige II):
+ * of the 7 Dragon Slayer schools summons an Exceed companion on {@code H} (unlocked at Prestige II):
  * <ul>
  *   <li>Summoning puts the Exceed behind the Slayer's shoulders with Aera wings, lifting them into real flight
  *       (climbing, turning and wing beats via {@link Wings});</li>
- *   <li>Mana drains continuously like a held movement form; {@code Shift+B} or running out of Mana sets the Slayer
+ *   <li>Mana drains continuously like a held movement form; {@code H} or running out of Mana sets the Slayer
  *       down gently with no fall damage;</li>
  *   <li>Spells still cast on R while carried (Evan, Dec 16); {@code C} fires the Exceed's tap effect and
- *       {@code B} or {@code Shift+B} lands (Evan, Dec 18). Dodges, transformations and Unison Raids stay blocked in the air.</li>
+ *       {@code H} lands (Evan, Dec 20). Dodges, transformations and Unison Raids stay blocked in the air.</li>
  * </ul>
  */
 public final class Exceeds {

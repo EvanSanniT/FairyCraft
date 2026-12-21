@@ -535,6 +535,19 @@ final class AutoBench {
                 LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("armour-sets-" + p));
             }));
         }
+        // Evan (Dec 20): every Celestial spirit's own body, eight per page, beside a mage for scale.
+        for (int page = 0; page * 8 < LookScenes.SPIRITS.length; page++) {
+            final int p = page;
+            jobs.add(new Job("spirits-" + p, "powerups", () -> {
+                LookScenes.removeFormers();
+                LookScenes.dualModesClose = false;
+                LookScenes.powerErupt = false;
+                LookScenes.dragonForceElements = false;
+                LookScenes.originBench = false;
+                LookScenes.spiritPage = p;
+                LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("spirits-" + p));
+            }));
+        }
         jobs.add(new Job("wing-attack-close", "hero", () -> LookBench.catalog(root.resolve("wing-attack-close"),
                 move -> "arcaneguilds:fire_dragons_wing_attack".equals(move.id()))));
         jobs.add(new Job("wing-attack-side", "side", () -> LookBench.catalog(root.resolve("wing-attack-side"),

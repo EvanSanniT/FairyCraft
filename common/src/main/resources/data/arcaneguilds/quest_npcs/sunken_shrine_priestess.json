@@ -1,0 +1,9 @@
+{
+  "title": "Sunken Shrine Priestess",
+  "look": "spirit_herald",
+  "colour": "6FB7D9",
+  "idle": [
+    "You found me. Not many do."
+  ],
+  "hidden": true
+}

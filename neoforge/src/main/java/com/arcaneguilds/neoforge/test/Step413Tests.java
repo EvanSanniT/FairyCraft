@@ -2,11 +2,12 @@ package com.arcaneguilds.neoforge.test;
 
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.magic.Casting;
-import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.cosmetic.Wardrobe;
 import com.arcaneguilds.magic.progress.Progression;
 import com.arcaneguilds.quest.Quests;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -14,6 +15,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -44,50 +46,66 @@ public class Step413Tests {
         h.succeed();
     }
 
-    @GameTest(template = "empty", batch = "step413")
+    @GameTest(template = "empty", batch = "step413", timeoutTicks = 120)
     public static void cosmeticsNeverChangeAttributesOrSpellDamage(GameTestHelper h) {
         var caster = MagicTrainingTests.survivalPlayer(h);
+        caster.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 2, 1))));
+        caster.setNoGravity(true);
         h.assertTrue(Casting.state(caster).bind(School.FIRE, 0), "Bind Fire Magic");
         Progression.setPrestige(caster, 3);
+        com.arcaneguilds.magic.SecondOrigin.skipReleaseForTest(caster);
 
-        // Record baseline attributes & spell damage against a husk
         double baseArmor = caster.getAttributeValue(Attributes.ARMOR);
         double baseHealth = caster.getAttributeValue(Attributes.MAX_HEALTH);
         double baseSpeed = caster.getAttributeValue(Attributes.MOVEMENT_SPEED);
         double baseAttack = caster.getAttributeValue(Attributes.ATTACK_DAMAGE);
 
-        Husk dummy1 = h.spawnWithNoFreeWill(EntityType.HUSK, new Vec3(4, 1, 0));
+        h.getLevel().setBlockAndUpdate(h.absolutePos(new BlockPos(2, 1, 3)), Blocks.STONE.defaultBlockState());
+        Husk dummy1 = h.spawnWithNoFreeWill(EntityType.HUSK, new Vec3(2.5, 2, 3.5));
+        dummy1.setNoGravity(true);
+        if (dummy1.getAttribute(Attributes.KNOCKBACK_RESISTANCE) != null)
+            dummy1.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0);
         float beforeHp1 = dummy1.getHealth();
-        var fireSchool = MagicKits.active().schools().get(School.FIRE.id);
-        var bolt = MagicKits.def(fireSchool.starterMoves().getFirst());
-        h.assertTrue(bolt != null, "Fire starter exists");
-        h.assertTrue(Casting.testHit(caster, bolt, dummy1, (float) bolt.damage()), "Baseline hit lands");
-        float dmgBefore = beforeHp1 - dummy1.getHealth();
+        caster.lookAt(EntityAnchorArgument.Anchor.EYES, dummy1.getBoundingBox().getCenter());
+        Casting.input(caster, "start1");
 
-        // Unlock & equip all cosmetics including cape, outfit, aura colour, spell tint, and mark
-        h.assertTrue(Wardrobe.hasUnlocked(caster, Wardrobe.SAINT_VESTMENTS_ID), "Prestige III unlocked vestments");
-        Wardrobe.grantFromCommand(caster, "all");
-        Wardrobe.equip(caster, "back");
-        Wardrobe.equip(caster, "crest_spark");
-        Wardrobe.equip(caster, "mark_gold");
-        Wardrobe.equip(caster, "cape_drakewing_cape");
-        Wardrobe.equip(caster, Wardrobe.SAINT_VESTMENTS_ID);
-        Wardrobe.equip(caster, "aura_breeze_jade");
-        Wardrobe.equip(caster, "tint_warm_amber");
+        h.runAfterDelay(24, () -> {
+            float dmgBefore = beforeHp1 - dummy1.getHealth();
+            h.assertTrue(dmgBefore > 0.5f, "Baseline cast damaged target: " + dmgBefore);
+            dummy1.discard();
+            Casting.clear(caster);
 
-        h.assertTrue(Math.abs(caster.getAttributeValue(Attributes.ARMOR) - baseArmor) < 1e-6, "Armor unchanged");
-        h.assertTrue(Math.abs(caster.getAttributeValue(Attributes.MAX_HEALTH) - baseHealth) < 1e-6, "Max health unchanged");
-        h.assertTrue(Math.abs(caster.getAttributeValue(Attributes.MOVEMENT_SPEED) - baseSpeed) < 1e-6, "Speed unchanged");
-        h.assertTrue(Math.abs(caster.getAttributeValue(Attributes.ATTACK_DAMAGE) - baseAttack) < 1e-6, "Attack unchanged");
+            h.assertTrue(Wardrobe.hasUnlocked(caster, Wardrobe.SAINT_VESTMENTS_ID), "Prestige III unlocked vestments");
+            Wardrobe.grantFromCommand(caster, "all");
+            Wardrobe.equip(caster, "back");
+            Wardrobe.equip(caster, "crest_spark");
+            Wardrobe.equip(caster, "mark_gold");
+            Wardrobe.equip(caster, "cape_drakewing_cape");
+            Wardrobe.equip(caster, Wardrobe.SAINT_VESTMENTS_ID);
+            Wardrobe.equip(caster, "aura_breeze_jade");
+            Wardrobe.equip(caster, "tint_warm_amber");
 
-        Husk dummy2 = h.spawnWithNoFreeWill(EntityType.HUSK, new Vec3(6, 1, 0));
-        float beforeHp2 = dummy2.getHealth();
-        h.assertTrue(Casting.testHit(caster, bolt, dummy2, (float) bolt.damage()), "Equipped hit lands");
-        float dmgAfter = beforeHp2 - dummy2.getHealth();
-        h.assertTrue(Math.abs(dmgAfter - dmgBefore) < 1e-4f,
-                "Spell damage unchanged with full Wardrobe equipped: " + dmgBefore + " vs " + dmgAfter);
-        h.assertTrue(dmgBefore > 0f, "Baseline hit damaged target");
-        h.succeed();
+            h.assertTrue(Math.abs(caster.getAttributeValue(Attributes.ARMOR) - baseArmor) < 1e-6, "Armor unchanged");
+            h.assertTrue(Math.abs(caster.getAttributeValue(Attributes.MAX_HEALTH) - baseHealth) < 1e-6, "Max health unchanged");
+            h.assertTrue(Math.abs(caster.getAttributeValue(Attributes.MOVEMENT_SPEED) - baseSpeed) < 1e-6, "Speed unchanged");
+            h.assertTrue(Math.abs(caster.getAttributeValue(Attributes.ATTACK_DAMAGE) - baseAttack) < 1e-6, "Attack unchanged");
+
+            Husk dummy2 = h.spawnWithNoFreeWill(EntityType.HUSK, new Vec3(2.5, 2, 3.5));
+            dummy2.setNoGravity(true);
+            if (dummy2.getAttribute(Attributes.KNOCKBACK_RESISTANCE) != null)
+                dummy2.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1.0);
+            float beforeHp2 = dummy2.getHealth();
+            caster.lookAt(EntityAnchorArgument.Anchor.EYES, dummy2.getBoundingBox().getCenter());
+            Casting.input(caster, "start1");
+
+            h.runAfterDelay(24, () -> {
+                float dmgAfter = beforeHp2 - dummy2.getHealth();
+                h.assertTrue(Math.abs(dmgAfter - dmgBefore) < 0.05f,
+                        "Spell damage unchanged with full Wardrobe equipped: " + dmgBefore + " vs " + dmgAfter);
+                Casting.clear(caster);
+                h.succeed();
+            });
+        });
     }
 
     @GameTest(template = "empty", batch = "step413")

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:bowl"
+    },
+    {
+      "item": "minecraft:carrot"
+    },
+    {
+      "item": "minecraft:potato"
+    },
+    {
+      "item": "arcaneguilds:lacrima_shard"
+    },
+    {
+      "item": "arcaneguilds:lacrima_shard"
+    }
+  ],
+  "result": {
+    "id": "arcaneguilds:ether_stew",
+    "count": 1
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "title": "The Lighthouse That Wouldn't Go Out",
+  "kind": "side",
+  "order": 21,
+  "rating": 20,
+  "summary": "A lighthouse on Hargeon's point keeps burning with no keeper. The harbour wants to know why.",
+  "quests": [
+    {
+      "id": "strange_light",
+      "title": "A Light With No Keeper",
+      "giver": "harbour_lamplighter",
+      "turn_in": "harbour_lamplighter",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Ask around the docks about the lighthouse that lights itself.",
+      "start": "Every night the point lights up, and the boats that follow it end on the rocks. Clear the shore first.",
+      "done": "Drowned, all of them. The light is calling them up.",
+      "tasks": [
+        {
+          "type": "kill",
+          "target": "minecraft:drowned",
+          "count": 5,
+          "text": "Defeat 5 drowned on the shore"
+        }
+      ],
+      "rewards": {
+        "jewel": 46
+      }
+    },
+    {
+      "id": "salt_and_oil",
+      "title": "Salt and Lamp Oil",
+      "giver": "harbour_lamplighter",
+      "turn_in": "harbour_lamplighter",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Bring what the lamplighter needs to cut the false light.",
+      "start": "If I can't put it out, I can outshine it. Bring me glowstone and kelp to pack the lamp.",
+      "done": "That'll burn bright enough to draw them away from the boats.",
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:glowstone_dust",
+          "count": 6
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:kelp",
+          "count": 8
+        }
+      ],
+      "rewards": {
+        "jewel": 53
+      },
+      "requires": [
+        "strange_light"
+      ]
+    },
+    {
+      "id": "the_keeper",
+      "title": "The Keeper Who Never Left",
+      "giver": "harbour_lamplighter",
+      "turn_in": "harbour_lamplighter",
+      "size": 3,
+      "x": 0,
+      "y": 0,
+      "summary": "Climb the point and face what keeps the lamp burning.",
+      "start": "The old keeper drowned the night the lamp went out. He's still tending it.",
+      "done": "Let him rest. Here, he left this in the lamp room.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:drowned",
+          "name": "Drowned Lighthouse Keeper",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.4,
+          "tint": "5FB3C9",
+          "at": "lighthouse_point"
+        }
+      ],
+      "rewards": {
+        "jewel": 114,
+        "cache": "uncommon",
+        "item_satchel": "uncommon"
+      },
+      "requires": [
+        "salt_and_oil"
+      ]
+    }
+  ]
+}

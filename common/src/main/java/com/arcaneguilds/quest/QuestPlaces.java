@@ -7,6 +7,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -41,6 +42,17 @@ public final class QuestPlaces extends SavedData {
 
     public void set(String id, ServerPlayer at, int radius) {
         places.put(id, new Place(at.level().dimension(), at.blockPosition(), Math.max(2, radius)));
+        setDirty();
+    }
+
+    /** Step 4.11: where quest givers stand, so quest directions can point at them ("npc:<person>"). */
+    public static final String NPC = "npc:";
+
+    public void noteNpc(String person, ServerLevel level, BlockPos pos) {
+        if (person == null || person.isBlank()) return;
+        var old = places.get(NPC + person);
+        if (old != null && old.dimension() == level.dimension() && old.pos().closerThan(pos, 2)) return;
+        places.put(NPC + person, new Place(level.dimension(), pos, 3));
         setDirty();
     }
 

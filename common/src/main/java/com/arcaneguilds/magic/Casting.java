@@ -331,6 +331,9 @@ public final class Casting {
     }
 
     public static float manaRegenMultiplier(ServerPlayer p) {
+        // Step 4.11 (Evan, Dec 18): no Mana regen in Edolas except while lacrima food is working.
+        if (com.arcaneguilds.world.edolas.EdolasMagic.inEdolas(p)
+                && !com.arcaneguilds.world.edolas.lacrima.LacrimaFoodItem.fed(p)) return 0;
         var st = casters.get(p.getUUID());
         return st != null && now(p) < st.originUntil ? 1 + st.originRegen : 1;
     }
@@ -1120,7 +1123,7 @@ public final class Casting {
         }
         if (stunned(p)) return;
         // Evan's pick (Dec 16): R stays the cast key while an Exceed carries you, like Natsu fighting from Happy's
-        // grip. The Exceed's own tap effect moved to B (Shift+B lands). Dodges, transformations and raids stay
+        // grip. The Exceed's own tap effect is on C (H lands). Dodges, transformations and raids stay
         // blocked in the air.
         // Evan's pick 1 (Dec 13): a power-up's first second is its eruption; spells wait for it.
         if (PowerUps.transforming(p)) return;
@@ -1243,6 +1246,7 @@ public final class Casting {
         setDrawnItem(p, next);
         var item = ItemKits.item(catalog, d, next);
         WeaponArts.swapped(p, previous, item);
+        SpiritCompanions.drawn(p, item);  // Evan (Dec 20): a drawn key opens its gate and the spirit fights
         if (item != null && !item.form().isEmpty()) {
             MoveDef partial = catalog.move(item.form());
             if (partial != null) enterDrawnSoulPartial(p, partial);
@@ -1888,10 +1892,6 @@ public final class Casting {
     private static boolean hit(ServerPlayer p, MoveDef m, LivingEntity e, float damage) {
         return hitRaw(p, m, e, effectiveDamage(p, damage), now(p),
                 com.arcaneguilds.magic.progress.Stats.magicPowerMultiplier(p));
-    }
-
-    public static boolean testHit(ServerPlayer p, MoveDef m, LivingEntity e, float damage) {
-        return hit(p, m, e, damage);
     }
 
     private static boolean hit(ServerPlayer p, MoveDef m, LivingEntity e, float damage, float spellMult) {

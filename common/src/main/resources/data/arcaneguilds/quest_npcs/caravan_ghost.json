@@ -1,0 +1,9 @@
+{
+  "title": "Caravan Ghost",
+  "look": "townsfolk",
+  "colour": "B5D6E8",
+  "idle": [
+    "You found me. Not many do."
+  ],
+  "hidden": true
+}

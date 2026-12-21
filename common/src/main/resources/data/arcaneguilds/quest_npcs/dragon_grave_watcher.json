@@ -1,0 +1,9 @@
+{
+  "title": "Dragon Grave Watcher",
+  "look": "rune_knight",
+  "colour": "D8452B",
+  "idle": [
+    "You found me. Not many do."
+  ],
+  "hidden": true
+}

@@ -1,0 +1,94 @@
+{
+  "title": "Clockwork Carnival",
+  "kind": "side",
+  "order": 24,
+  "rating": 85,
+  "summary": "A travelling carnival of wind-up rides arrived overnight. Its toys have started walking off on their own.",
+  "quests": [
+    {
+      "id": "loose_toys",
+      "title": "Loose Toys",
+      "giver": "carnival_barker",
+      "turn_in": "carnival_barker",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Round up the runaway wind-up soldiers.",
+      "start": "Our wind-up soldiers wound themselves up! Knock them down before they reach town.",
+      "done": "Gears and springs everywhere. Someone rewound them.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:skeleton",
+          "name": "Wind-up Soldier",
+          "role": "minion",
+          "count": 6,
+          "tint": "B87333"
+        }
+      ],
+      "rewards": {
+        "jewel": 77
+      }
+    },
+    {
+      "id": "spare_parts",
+      "title": "Spare Parts",
+      "giver": "carnival_barker",
+      "turn_in": "carnival_barker",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Bring parts so the barker can jam the master gear.",
+      "start": "The Ringmaster built the master gear. Bring me iron and copper and I'll make a wrench to jam it.",
+      "done": "That should do it, if you can get close.",
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:iron_ingot",
+          "count": 8
+        },
+        {
+          "type": "collect",
+          "target": "minecraft:copper_ingot",
+          "count": 12
+        }
+      ],
+      "rewards": {
+        "jewel": 90
+      },
+      "requires": [
+        "loose_toys"
+      ]
+    },
+    {
+      "id": "ringmaster",
+      "title": "The Ringmaster of Gears",
+      "giver": "carnival_barker",
+      "turn_in": "carnival_barker",
+      "size": 3,
+      "x": 0,
+      "y": 0,
+      "summary": "Stop the Ringmaster in the big top.",
+      "start": "The Ringmaster wants a show that never ends. End it.",
+      "done": "The rides are just rides again. Free tickets for life.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:vindicator",
+          "name": "Ringmaster of Gears",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.5,
+          "tint": "B87333"
+        }
+      ],
+      "rewards": {
+        "jewel": 205,
+        "cache": "epic"
+      },
+      "requires": [
+        "spare_parts"
+      ]
+    }
+  ]
+}

@@ -431,6 +431,7 @@ final class LookScenes {
         armourPage = -1;
         wardrobeBench = "";
         WardrobeClient.clearBenchLooks();
+        spiritPage = -1;
         soulPage = -1;
         formPeakLive = 0;
     }
@@ -452,6 +453,14 @@ final class LookScenes {
     static int armourPage = -1;
     /** Step 4.13 bench: showcase guild marks, capes, outfits, or aura colours along the power-up line. */
     static String wardrobeBench = "";
+    /** Evan (Dec 20): the page of Celestial spirit bodies shown beside the power-up line (-1 = off). */
+    static int spiritPage = -1;
+    /** Every Celestial spirit, in key order (Zodiac, silver, bronze). */
+    static final String[] SPIRITS = {"leo", "aries", "aquarius", "gemini", "capricorn", "taurus", "cancer", "virgo",
+            "libra", "scorpio", "sagittarius", "pisces", "canis_minor", "lyra", "horologium", "crux", "pyxis", "caelum",
+            "ophiuchus", "corvus", "lepus", "delphinus", "columba", "grus", "lacerta", "tucana", "sculptor", "fornax",
+            "sagitta", "triangulum", "apus", "norma", "cygnus", "draco", "pegasus", "orion", "perseus", "cassiopeia",
+            "andromeda", "phoenix", "ursa_minor", "hydra"};
     /** Step 4.8 bench: the power-up line shows Second Origin releases and auras, with Celestial companions. */
     static boolean originBench;
     private static final int[] ORIGIN_PRESTIGE = {1, 3, 5, 5, 1, 2, 4, 5};
@@ -518,6 +527,14 @@ final class LookScenes {
                 }
                 if (!ORIGIN_KEYS[i].isEmpty() && BENCH_COMPANIONS.size() < 4)
                     BENCH_COMPANIONS.add(new BenchCompanion(FORMERS[i].position().add(-1.0, 0, -.5), ORIGIN_KEYS[i]));
+                continue;
+            }
+            if (spiritPage >= 0) {
+                int idx = spiritPage * 8 + i;
+                int onPage = Math.min(8, SPIRITS.length - spiritPage * 8);
+                if (idx < SPIRITS.length && BENCH_COMPANIONS.size() < onPage
+                        && BENCH_COMPANIONS.stream().noneMatch(b -> b.key().equals(SPIRITS[idx])))
+                    BENCH_COMPANIONS.add(new BenchCompanion(FORMERS[i].position().add(-1.1, 0, -.5), SPIRITS[idx]));
                 continue;
             }
             if (armourPage >= 0) {

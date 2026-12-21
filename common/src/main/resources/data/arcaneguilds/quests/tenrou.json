@@ -1,0 +1,249 @@
+{
+  "title": "Tenrou Island",
+  "kind": "story",
+  "order": 11,
+  "rating": 279,
+  "requires": [
+    "edolas_story"
+  ],
+  "summary": "The S-Class Trial on the guild's holy island turns into a war when a dark guild lands, and a black dragon follows.",
+  "quests": [
+    {
+      "id": "s_class_trial_notice",
+      "title": "The S-Class Trial Notice",
+      "giver": "s_class_trial_proctor",
+      "turn_in": "s_class_trial_proctor",
+      "size": 1,
+      "summary": "Earn a place in the S-Class Trial.",
+      "start": "Eight are chosen to sail for the island. Show me you're one of them.",
+      "done": "You're on the list. Pick a partner; nobody takes the trial alone.",
+      "tasks": [
+        {
+          "type": "rating",
+          "count": 279,
+          "text": "Reach power rating 279"
+        },
+        {
+          "type": "hit",
+          "count": 40,
+          "text": "Prove it (land 40 spells)"
+        }
+      ],
+      "rewards": {
+        "jewel": 2600
+      },
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "choose_your_partner",
+      "title": "Choose Your Partner",
+      "giver": "s_class_trial_proctor",
+      "turn_in": "s_class_trial_proctor",
+      "size": 1,
+      "summary": "Train with a partner before sailing.",
+      "start": "Your partner watches your back. Train together until it's instinct.",
+      "done": "Good pair. The boat leaves at first light.",
+      "tasks": [
+        {
+          "type": "kill",
+          "target": "any",
+          "count": 30,
+          "text": "Train together (30 monsters)"
+        }
+      ],
+      "rewards": {
+        "jewel": 2650
+      },
+      "x": 1,
+      "y": 1,
+      "requires": [
+        "s_class_trial_notice"
+      ]
+    },
+    {
+      "id": "eight_paths_of_tenrou",
+      "title": "Eight Paths of Tenrou",
+      "giver": "s_class_trial_proctor",
+      "turn_in": "s_class_trial_proctor",
+      "size": 2,
+      "summary": "Choose a path on the island and beat its examiner.",
+      "start": "Eight paths, eight trials. Some meet an examiner, some meet each other.",
+      "done": "Through. Wait. Is that smoke on the shore?",
+      "tasks": [
+        {
+          "type": "kill",
+          "target": "any",
+          "count": 25,
+          "text": "Clear your path (25 monsters)"
+        }
+      ],
+      "rewards": {
+        "jewel": 2700
+      },
+      "x": 2,
+      "y": 0,
+      "requires": [
+        "choose_your_partner"
+      ]
+    },
+    {
+      "id": "the_dark_guild_lands",
+      "title": "The Dark Guild Lands",
+      "giver": "s_class_trial_proctor",
+      "turn_in": "s_class_trial_proctor",
+      "size": 2,
+      "summary": "Hold the beach against the dark guild's landing.",
+      "start": "Their airship anchored off the island. The trial is over; this is a war now.",
+      "done": "The beach holds. Their elite are coming for the great tree.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:vindicator",
+          "name": "Purgatory Kin Captain",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.25,
+          "tint": "4B0082",
+          "at": "tenrou_beach"
+        },
+        {
+          "type": "kill",
+          "target": "any",
+          "count": 20,
+          "text": "Push them off the beach (20 monsters)"
+        }
+      ],
+      "rewards": {
+        "jewel": 2800,
+        "cache": "epic"
+      },
+      "x": 3,
+      "y": 1,
+      "requires": [
+        "eight_paths_of_tenrou"
+      ]
+    },
+    {
+      "id": "kin_of_purgatory",
+      "title": "Kin of Purgatory",
+      "giver": "s_class_trial_proctor",
+      "turn_in": "s_class_trial_proctor",
+      "size": 2,
+      "summary": "Defeat the dark guild's sorceress before she burns the great tree.",
+      "start": "If the great tree falls, our marks stop protecting us. Stop her.",
+      "done": "The tree stands. Only their master is left on the airship.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:evoker",
+          "name": "Purgatory Kin Sorceress",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.25,
+          "tint": "8B0000",
+          "at": "tenrou_great_tree"
+        }
+      ],
+      "rewards": {
+        "jewel": 2900
+      },
+      "x": 4,
+      "y": 0,
+      "requires": [
+        "the_dark_guild_lands"
+      ]
+    },
+    {
+      "id": "grimoires_master",
+      "title": "The Grimoire's Master",
+      "giver": "s_class_trial_proctor",
+      "turn_in": "s_class_trial_proctor",
+      "size": 3,
+      "summary": "Board the airship and beat the dark guild's master.",
+      "start": "He was one of us, long ago. Finish it.",
+      "done": "His heart engine stops. And then the sky goes black.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:skeleton",
+          "name": "Grimoire's Master",
+          "role": "boss",
+          "count": 1,
+          "scale": 1.4,
+          "tint": "4B0082",
+          "at": "tenrou_airship"
+        }
+      ],
+      "rewards": {
+        "jewel": 3100,
+        "cache": "legendary",
+        "item_satchel": "legendary"
+      },
+      "x": 5,
+      "y": 1,
+      "requires": [
+        "kin_of_purgatory"
+      ]
+    },
+    {
+      "id": "the_black_dragon_descends",
+      "title": "The Black Dragon Descends",
+      "giver": "s_class_trial_proctor",
+      "turn_in": "s_class_trial_proctor",
+      "size": 2,
+      "summary": "Survive the black dragon's attack.",
+      "start": "Don't fight it. Nobody can. Hold hands, hold the line, and live.",
+      "done": "A light from the island's first master covered us all.",
+      "tasks": [
+        {
+          "type": "kill",
+          "target": "any",
+          "count": 30,
+          "text": "Hold the line (30 monsters)"
+        },
+        {
+          "type": "hit",
+          "count": 50,
+          "text": "Give everything (land 50 spells)"
+        }
+      ],
+      "rewards": {
+        "jewel": 3200
+      },
+      "x": 6,
+      "y": 0,
+      "requires": [
+        "grimoires_master"
+      ]
+    },
+    {
+      "id": "seven_years_asleep",
+      "title": "Seven Years Asleep",
+      "giver": "s_class_trial_proctor",
+      "turn_in": "guild_master",
+      "size": 1,
+      "summary": "Wake up, seven years later.",
+      "start": "...",
+      "done": "Seven years. The town grew up without us. Time to catch up.",
+      "tasks": [
+        {
+          "type": "talk",
+          "target": "guild_master",
+          "text": "Find the Guild Master back in Magnolia"
+        }
+      ],
+      "rewards": {
+        "jewel": 3400,
+        "scrolls": [
+          "pool"
+        ]
+      },
+      "x": 7,
+      "y": 1,
+      "requires": [
+        "the_black_dragon_descends"
+      ]
+    }
+  ]
+}

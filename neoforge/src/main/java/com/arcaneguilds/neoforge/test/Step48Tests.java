@@ -179,4 +179,49 @@ public class Step48Tests {
     private static final class SecondOriginPulse {
         static final int WAIT = 45;
     }
+
+    /** Evan (Dec 20): spirits are called in battle by drawing their key with X, not from the K menu. */
+    @GameTest(template = "empty", batch = "step48_spirits")
+    public static void drawingAKeyCallsItsSpiritAndPuttingItAwaySendsItHome(GameTestHelper h) {
+        var p = celestial(h, 1, "arcaneguilds:key_leo", "arcaneguilds:key_aquarius");
+        var d = PlayerStore.INSTANCE.magic(p);
+        Casting.swapItem(p, d);
+        String first = Casting.drawnItem(p);
+        h.assertTrue(first.contains(":key_"), "X draws a key: " + first);
+        var out = SpiritCompanions.out(p);
+        h.assertTrue(out.size() == 1 && out.get(0).key().equals(first), "and its spirit steps out: " + out);
+        var catalog = com.arcaneguilds.magic.MagicKits.active();
+        String second = com.arcaneguilds.magic.ItemKits.next(catalog, d, first);
+        Casting.setDrawnItem(p, second);
+        SpiritCompanions.drawn(p, com.arcaneguilds.magic.ItemKits.item(catalog, d, second));
+        out = SpiritCompanions.out(p);
+        h.assertTrue(out.size() == 1 && out.get(0).key().equals(second), "The next key swaps spirits at Prestige I: " + out);
+        Casting.setDrawnItem(p, "");
+        SpiritCompanions.drawn(p, null);
+        h.assertTrue(SpiritCompanions.out(p).isEmpty() && !SpiritCompanions.wantsOut(p), "Empty hands send it home");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step48_spirits")
+    public static void atPrestigeThreeTheLastKeysSpiritStaysOut(GameTestHelper h) {
+        var p = celestial(h, 3, "arcaneguilds:key_taurus", "arcaneguilds:key_lyra");
+        var d = PlayerStore.INSTANCE.magic(p);
+        var catalog = com.arcaneguilds.magic.MagicKits.active();
+        for (String k : new String[] {"arcaneguilds:key_taurus", "arcaneguilds:key_lyra"}) {
+            Casting.setDrawnItem(p, k);
+            SpiritCompanions.drawn(p, com.arcaneguilds.magic.ItemKits.item(catalog, d, k));
+        }
+        h.assertTrue(SpiritCompanions.out(p).size() == 2, "Both spirits fight: " + SpiritCompanions.out(p));
+        h.assertTrue(SpiritCompanions.role("arcaneguilds:key_taurus") == SpiritCompanions.Role.MELEE
+                && SpiritCompanions.role("arcaneguilds:key_lyra") == SpiritCompanions.Role.RANGED
+                && SpiritCompanions.role("arcaneguilds:key_virgo") == SpiritCompanions.Role.AMBUSH,
+                "Each spirit fights its own way");
+        Casting.setDrawnItem(p, "");
+        SpiritCompanions.tick(p);  // keys put away some other way (death, a command): the gates close
+        h.runAfterDelay(12, () -> {
+            SpiritCompanions.tick(p);
+            h.assertFalse(SpiritCompanions.wantsOut(p), "Putting the keys away closes the gates");
+            h.succeed();
+        });
+    }
 }

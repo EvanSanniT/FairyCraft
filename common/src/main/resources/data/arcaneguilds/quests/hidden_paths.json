@@ -1,0 +1,195 @@
+{
+  "title": "Hidden Paths",
+  "kind": "side",
+  "order": 30,
+  "rating": 30,
+  "summary": "People who don't want to be found, out in the world. Find them and they have work, and secrets.",
+  "quests": [
+    {
+      "id": "mountain_cave_hermit",
+      "title": "The Hermit's Errand",
+      "giver": "mountain_cave_hermit",
+      "turn_in": "mountain_cave_hermit",
+      "rating": 30,
+      "size": 2,
+      "x": 0,
+      "y": 0,
+      "summary": "Clear the ruins the hermit once guarded.",
+      "start": "You found me. Do something for me and I'll teach you something no school will.",
+      "done": "As promised. Don't tell the others where I am.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:skeleton",
+          "name": "Ruin Sentinel",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.2,
+          "at": "old_guild_hall_ruins"
+        }
+      ],
+      "rewards": {
+        "jewel": 84,
+        "scrolls": [
+          "pool"
+        ],
+        "item_satchel": "rare"
+      }
+    },
+    {
+      "id": "sunken_shrine_priestess",
+      "title": "The Shrine's Light",
+      "giver": "sunken_shrine_priestess",
+      "turn_in": "sunken_shrine_priestess",
+      "rating": 60,
+      "size": 2,
+      "x": 1,
+      "y": 0,
+      "summary": "Cleanse the moonlit shrine.",
+      "start": "You found me. Do something for me and I'll teach you something no school will.",
+      "done": "As promised. Don't tell the others where I am.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:drowned",
+          "name": "Shrine Defiler",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.2,
+          "at": "moonlit_shrine"
+        }
+      ],
+      "rewards": {
+        "jewel": 108,
+        "scrolls": [
+          "pool"
+        ],
+        "item_satchel": "rare"
+      }
+    },
+    {
+      "id": "lost_exceed_scout",
+      "title": "A Scout Far From Home",
+      "giver": "lost_exceed_scout",
+      "turn_in": "lost_exceed_scout",
+      "rating": 90,
+      "size": 2,
+      "x": 2,
+      "y": 0,
+      "summary": "Help a lost Exceed get back to the lookout.",
+      "start": "You found me. Do something for me and I'll teach you something no school will.",
+      "done": "As promised. Don't tell the others where I am.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:phantom",
+          "name": "Night Glider",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.2,
+          "at": "exceed_lookout"
+        }
+      ],
+      "rewards": {
+        "jewel": 132,
+        "scrolls": [
+          "pool"
+        ],
+        "item_satchel": "rare"
+      }
+    },
+    {
+      "id": "caravan_ghost",
+      "title": "The Last Caravan",
+      "giver": "caravan_ghost",
+      "turn_in": "caravan_ghost",
+      "rating": 140,
+      "size": 2,
+      "x": 3,
+      "y": 0,
+      "summary": "Finish the delivery a ghost never made.",
+      "start": "You found me. Do something for me and I'll teach you something no school will.",
+      "done": "As promised. Don't tell the others where I am.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:zombie",
+          "name": "Mine Ghoul",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.2,
+          "at": "abandoned_lacrima_mine"
+        }
+      ],
+      "rewards": {
+        "jewel": 172,
+        "scrolls": [
+          "pool"
+        ],
+        "item_satchel": "epic"
+      }
+    },
+    {
+      "id": "dragon_grave_watcher",
+      "title": "Watch Over the Grave",
+      "giver": "dragon_grave_watcher",
+      "turn_in": "dragon_grave_watcher",
+      "rating": 250,
+      "size": 2,
+      "x": 4,
+      "y": 0,
+      "summary": "Keep grave robbers out of the Dragon Grave.",
+      "start": "You found me. Do something for me and I'll teach you something no school will.",
+      "done": "As promised. Don't tell the others where I am.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:wither_skeleton",
+          "name": "Grave Robber",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.2,
+          "at": "dragon_grave"
+        }
+      ],
+      "rewards": {
+        "jewel": 260,
+        "scrolls": [
+          "pool"
+        ],
+        "item_satchel": "epic"
+      }
+    },
+    {
+      "id": "swamp_hag_of_the_reeds",
+      "title": "The Hag's Bargain",
+      "giver": "swamp_hag_of_the_reeds",
+      "turn_in": "swamp_hag_of_the_reeds",
+      "rating": 380,
+      "size": 2,
+      "x": 5,
+      "y": 0,
+      "summary": "Fetch what the hag wants from the fallen rune tower.",
+      "start": "You found me. Do something for me and I'll teach you something no school will.",
+      "done": "As promised. Don't tell the others where I am.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:witch",
+          "name": "Tower Hexer",
+          "role": "miniboss",
+          "count": 1,
+          "scale": 1.2,
+          "at": "fallen_rune_tower"
+        }
+      ],
+      "rewards": {
+        "jewel": 364,
+        "scrolls": [
+          "pool"
+        ],
+        "item_satchel": "legendary"
+      }
+    }
+  ]
+}

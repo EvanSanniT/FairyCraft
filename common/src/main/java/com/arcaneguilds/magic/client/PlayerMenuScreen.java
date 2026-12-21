@@ -724,7 +724,7 @@ public final class PlayerMenuScreen extends Screen {
                     g.fill(dx + 1, cy + 1, dx + dw - 1, cy + dh - 1,
                             !unlocked ? 0xffd9c49c : selected ? 0xfffbe7bd : hover ? 0xffffebbc : ROW);
                     String rankTag = rankC ? "Rank C" : "Lv 1";
-                    String keyHint = ClientEvents.glyph(i == 0 ? ClientEvents.DODGE : ClientEvents.TRAVEL);
+                    String keyHint = ClientEvents.glyph(i == 0 ? ClientEvents.DODGE : ClientEvents.DASH2);
                     String label = "[" + keyHint + "] "
                             + Component.translatableWithFallback(dm.translationKey(), dm.title()).getString();
                     int tagW = font.width(rankTag) + 6;
@@ -1187,7 +1187,7 @@ public final class PlayerMenuScreen extends Screen {
             boolean out = state().getBoolean("spirit_out");
             var picks = state().getList("spirit_picked", net.minecraft.nbt.Tag.TAG_STRING);
             if (cy + 10 > viewTop && cy < viewBottom)
-                g.drawString(font, MenuLayout.fit("Celestial spirits · walk and fight beside you, Mana each second",
+                g.drawString(font, MenuLayout.fit("Celestial spirits · draw a key with X in battle and its spirit fights for you",
                         room, font::width), left, cy, MUTED, false);
             cy += 11;
             int rows = Math.max(1, slots);
@@ -1198,30 +1198,11 @@ public final class PlayerMenuScreen extends Screen {
                     g.fill(left + 1, cy + 1, left + 3, cy + 23, 0xfff4d03f);
                     int bx = left + room - 4;
                     String key = slot < picks.size() ? picks.getString(slot) : "";
-                    if (slots > 0) {
-                        final int which = slot;
-                        String pick = "Next key";
-                        int pw = font.width(pick) + 14;
-                        bx -= pw;
-                        int by = cy + 4;
-                        g.fill(bx, by, bx + pw, by + 16, 0xffd8d0b0);
-                        g.drawString(font, pick, bx + 7, by + 4, INK, false);
-                        if (my >= viewTop && my < viewBottom)
-                            clicks.add(new Click(bx, by, pw, 16, () -> ClientPayloads.intent("spirit_pick", String.valueOf(which))));
-                        if (slot == 0) {
-                            String call = out ? "Send home" : "Call";
-                            int cw = font.width(call) + 14;
-                            bx -= cw + 4;
-                            g.fill(bx, by, bx + cw, by + 16, out ? 0xffe0c090 : 0xffb8d8a8);
-                            g.drawString(font, call, bx + 7, by + 4, INK, false);
-                            if (my >= viewTop && my < viewBottom)
-                                clicks.add(new Click(bx, by, cw, 16, () -> ClientPayloads.intent("spirit_call", "")));
-                        }
-                    }
-                    String name = key.isEmpty() ? (slot == 0 ? "No spirit picked" : "Second spirit · empty")
+                    String name = key.isEmpty() ? (slot == 0 ? "No gate open" : "Second spirit · draw another key")
                             : spiritName(key) + (key.endsWith(":key_leo") ? " · opens his own gate" : "");
                     String detail = slots == 0 ? "Reach Prestige I to walk with a spirit (two at Prestige III)"
-                            : key.isEmpty() ? "Pick one of your keys" : (out ? "Out with you" : "Resting in the Spirit World")
+                            : key.isEmpty() ? "X draws your next key; past the last, X puts them away"
+                            : (out ? "Fighting beside you · Mana each second" : "Resting in the Spirit World")
                             + " · knocked out = 60 s rest";
                     g.drawString(font, MenuLayout.fit(name, bx - left - 10, font::width), left + 7, cy + 3,
                             slots > 0 ? INK : MUTED, false);

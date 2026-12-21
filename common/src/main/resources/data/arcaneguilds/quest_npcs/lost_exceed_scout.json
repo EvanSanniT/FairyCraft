@@ -1,0 +1,9 @@
+{
+  "title": "Lost Exceed Scout",
+  "look": "ranger",
+  "colour": "F2EEE6",
+  "idle": [
+    "You found me. Not many do."
+  ],
+  "hidden": true
+}

@@ -67,7 +67,7 @@ public final class MovementSpells {
         return moves.getFirst();
     }
 
-    /** The dash shown on the HUD: the Level 1 one on C (B casts the Rank C one, Shift+B the movement form), Evan Dec 18. */
+    /** The dash shown on the HUD: the Level 1 one on C (B casts the Rank C one, H the movement form), Evan Dec 20. */
     public static MoveDef active(KitCatalog catalog, MagicData d, Map<UUID, Integer> preferredSlots, UUID playerId) {
         return resolve(catalog, d, "dodge1", preferredSlots, playerId);
     }

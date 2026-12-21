@@ -91,6 +91,8 @@ public final class Quests {
             return EventResult.pass();
         });
         TickEvent.SERVER_POST.register(Quests::tick);
+        WorldEvents.init();
+        TickEvent.SERVER_POST.register(QuestBridge::tick);
     }
 
     // ------------------------------------------------------------------ the saved log
@@ -496,6 +498,7 @@ public final class Quests {
         if (tag.contains(FOE_QUEST) && victim.getServer() != null) {
             var owner = victim.getServer().getPlayerList().getPlayer(tag.getUUID(FOE_OWNER));
             var q = catalog.quest(tag.getString(FOE_QUEST));
+            if (owner != null && q != null) QuestBridge.onFoeDeath(owner, q, victim);
             if (owner != null && q != null) for (var m : Party.nearby(owner)) {
                 if (!active(m, q.id())) continue;
                 int at = current(q, progress(m, q.id()));
@@ -511,8 +514,17 @@ public final class Quests {
         });
     }
 
+    /** True when the player has an active quest in {@code chapter} (step 4.11: Edolas story magic). */
+    public static boolean activeIn(ServerPlayer p, String chapter) {
+        if (!hasActive(p)) return false;
+        String prefix = chapter + "/";
+        for (String id : log(p).getCompound("active").getAllKeys()) if (id.startsWith(prefix)) return true;
+        return false;
+    }
+
     /** A spell of {@code caster} hit something (from {@link Progression#awardSpellHit}). */
     public static void onSpellHit(ServerPlayer caster) {
+        if (caster != null) QuestBridge.onSpellHit(caster);           // step 4.11: FTB Quests task
         if (caster == null || !hasActive(caster)) return;
         forCurrent(caster, TaskType.HIT, (q, at, t) -> advance(caster, q, at, 1));
     }
@@ -547,6 +559,8 @@ public final class Quests {
         tickTintedFoes(server);
         if (server.getTickCount() % 20 != 0) return;
         pruneTintTeams(server);
+        if (server.getTickCount() % 400 == 0 && QuestCatalog.refreshDay(today()))     // step 4.11: new contracts
+            for (var p : server.getPlayerList().getPlayers()) changed(p);
         if (server.getTickCount() % 80 == 0) tickBossFx(server);
         for (var p : server.getPlayerList().getPlayers()) {
             if (!hasActive(p)) continue;
@@ -812,12 +826,21 @@ public final class Quests {
         var log = log(p);
         String id = log.getString("track");
         var catalog = QuestCatalog.active();
+        t.put("quest_marks", marks(catalog, log));
+        WorldEvents.writeHud(t);                                       // step 4.11: world event panel
         var q = catalog.quest(id);
         if (q == null || !log.getCompound("active").contains(id)) return;
         int[] prog = log.getCompound("active").getIntArray(id);
         int at = current(q, prog);
         var hud = new CompoundTag();
         hud.putString("title", q.title());
+        var where = QuestPlaces.of(p.server).get(targetPlace(q, at));
+        if (where != null) {           // step 4.11: the HUD arrow and the map pin point here
+            hud.putString("tdim", where.dimension().location().toString());
+            hud.putInt("tx", where.pos().getX());
+            hud.putInt("ty", where.pos().getY());
+            hud.putInt("tz", where.pos().getZ());
+        }
         if (at < 0) {
             var turnIn = catalog.npcs().get(q.turnIn());
             hud.putString("task", "Return to the " + (turnIn == null ? q.turnIn() : turnIn.title()));
@@ -830,6 +853,42 @@ public final class Quests {
             }
         }
         t.put("quest", hud);
+    }
+
+    /** Step 4.11: the place the tracked quest's next step happens at ("" when it can happen anywhere). */
+    static String targetPlace(Quest q, int at) {
+        if (at < 0) return QuestPlaces.NPC + q.turnIn();
+        Task t = q.tasks().get(at);
+        return switch (t.type()) {
+            case TALK -> QuestPlaces.NPC + t.target();
+            case REACH -> t.target();
+            case DEFEAT, KILL -> t.at() == null ? "" : t.at();
+            default -> "";
+        };
+    }
+
+    /**
+     * Step 4.11: the marks over quest givers for this player: 2 ("?") where a step or a turn-in waits, 1 ("!") where
+     * a new quest is offered. Hidden givers are never marked.
+     */
+    static CompoundTag marks(QuestCatalog catalog, CompoundTag log) {
+        var out = new CompoundTag();
+        for (String id : log.getCompound("active").getAllKeys()) {
+            var q = catalog.quest(id);
+            if (q == null) continue;
+            int at = current(q, log.getCompound("active").getIntArray(id));
+            if (at < 0) out.putInt(q.turnIn(), 2);
+            else if (q.tasks().get(at).type() == TaskType.TALK) out.putInt(q.tasks().get(at).target(), 2);
+        }
+        for (var c : catalog.ordered()) {
+            if (!chapterOpen(log, catalog, c)) continue;
+            for (var q : catalog.quests(c)) {
+                if (out.contains(q.giver()) || !available(log, catalog, q)) continue;
+                var npc = catalog.npcs().get(q.giver());
+                if (npc != null && !npc.hidden()) out.putInt(q.giver(), 1);
+            }
+        }
+        return out;
     }
 
     /** Picks the quest the HUD follows. */

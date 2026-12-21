@@ -1,0 +1,94 @@
+{
+  "title": "The Library That Eats Readers",
+  "kind": "side",
+  "order": 27,
+  "rating": 300,
+  "summary": "Readers vanish between the stacks of an old library. The books are hungry.",
+  "quests": [
+    {
+      "id": "vanished",
+      "title": "Vanished Readers",
+      "giver": "worried_archivist",
+      "turn_in": "worried_archivist",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Search the stacks for the missing readers.",
+      "start": "Three readers walked into the far stacks and never came out. Ink spirits guard the shelves now.",
+      "done": "Ink everywhere. They were pulled into the pages.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:vex",
+          "name": "Ink Wisp",
+          "role": "minion",
+          "count": 6,
+          "tint": "1B1B2F"
+        }
+      ],
+      "rewards": {
+        "jewel": 180
+      }
+    },
+    {
+      "id": "blank_pages",
+      "title": "Blank Pages",
+      "giver": "worried_archivist",
+      "turn_in": "worried_archivist",
+      "size": 1,
+      "x": 0,
+      "y": 0,
+      "summary": "Bring blank books to trap the ink.",
+      "start": "Ink fills empty pages. Bring me books and I'll set a trap.",
+      "done": "Ready. Lure it out with magic and it will come.",
+      "tasks": [
+        {
+          "type": "collect",
+          "target": "minecraft:book",
+          "count": 10
+        },
+        {
+          "type": "hit",
+          "count": 25
+        }
+      ],
+      "rewards": {
+        "jewel": 210
+      },
+      "requires": [
+        "vanished"
+      ]
+    },
+    {
+      "id": "ink_wyrm",
+      "title": "The Ink Wyrm",
+      "giver": "worried_archivist",
+      "turn_in": "worried_archivist",
+      "size": 3,
+      "x": 0,
+      "y": 0,
+      "summary": "Face the wyrm at the heart of the library.",
+      "start": "It has swallowed every story in the building. Make it give them back.",
+      "done": "The readers woke up on the reading-room floor. Take this from the restricted shelf.",
+      "tasks": [
+        {
+          "type": "defeat",
+          "target": "minecraft:breeze",
+          "name": "Ink Wyrm",
+          "role": "boss",
+          "count": 1,
+          "scale": 2.5,
+          "tint": "1B1B2F"
+        }
+      ],
+      "rewards": {
+        "jewel": 480,
+        "cache": "legendary",
+        "item_satchel": "epic"
+      },
+      "requires": [
+        "blank_pages"
+      ]
+    }
+  ]
+}

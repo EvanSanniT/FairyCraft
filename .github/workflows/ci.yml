@@ -452,6 +452,12 @@ jobs:
             convert "$f" -quality 88 /tmp/$n.jpg
             echo "=====FCIMG $n====="; base64 -w0 /tmp/$n.jpg; echo; echo "=====END $n====="
           done
+          # Evan (Dec 20): every Celestial spirit's own body.
+          for f in spirits-*/powerups-day-release.png spirits-0/powerups-night-release.png; do
+            [ -f "$f" ] || continue; n=$(dirname $f)-$(basename $f .png)
+            convert "$f" -quality 88 /tmp/$n.jpg
+            echo "=====FCIMG $n====="; base64 -w0 /tmp/$n.jpg; echo; echo "=====END $n====="
+          done
           if [ "${GITHUB_REF_NAME:-}" = "magic/step-4.13-wardrobe" ] || [ "${GITHUB_HEAD_REF:-}" = "magic/step-4.13-wardrobe" ]; then
             for f in wardrobe-*/powerups-day-release.png menu/menu-scale2-wardrobe.png; do
               [ -f "$f" ] || continue

@@ -90,6 +90,12 @@ public class SpiritCompanion extends PathfinderMob {
     }
 
     @Override
+    public void aiStep() {
+        super.aiStep();
+        updateSwingTime();  // the strike swing the client draws (SpiritFx)
+    }
+
+    @Override
     protected void registerGoals() {}  // SpiritCompanions walks and fights for it
 
     @Override

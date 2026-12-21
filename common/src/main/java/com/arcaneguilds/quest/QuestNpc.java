@@ -86,6 +86,14 @@ public class QuestNpc extends PathfinderMob {
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        // Step 4.11: remember where this giver stands, for quest directions.
+        if (!level().isClientSide && tickCount % 100 == 1 && level() instanceof net.minecraft.server.level.ServerLevel sl)
+            QuestPlaces.of(sl.getServer()).noteNpc(person(), sl, blockPosition());
+    }
+
+    @Override
     public boolean isPushable() {
         return false;
     }
