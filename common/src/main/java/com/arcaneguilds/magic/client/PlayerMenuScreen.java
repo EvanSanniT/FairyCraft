@@ -1459,7 +1459,7 @@ public final class PlayerMenuScreen extends Screen {
         }
         if (!requip.isEmpty()) {
             int previewW = 64;
-            int previewH = Math.min(58, Math.max(38, bottom - cy - 4));
+            int previewH = Math.min(62, Math.max(44, bottom - cy - 4));
             int px0 = left + room - previewW, py0 = cy;
             g.fill(px0, py0, left + room, py0 + previewH, FRAME);
             g.fill(px0 + 1, py0 + 1, left + room - 1, py0 + previewH - 1, ROW);
@@ -1468,8 +1468,13 @@ public final class PlayerMenuScreen extends Screen {
             var bonus = gear("bonus." + armour.getString("bonus"));
             int textW = Math.max(60, room - previewW - 6);
             drawArmourText(g, title, left, cy, textW, MUTED);
-            drawArmourText(g, bonus, left, cy + 13, textW, INK);
-            if (inside(mx, my, left, cy, textW, 24)) tip = title.copy().append("\n").append(bonus);
+            int by = cy + 12;
+            for (String line : MenuLayout.wrap(bonus.getString(), textW, font::width)) {
+                if (by + 9 > bottom - 4) break;
+                g.drawString(font, line, left, by, INK, false);
+                by += 10;
+            }
+            if (inside(mx, my, left, cy, textW, Math.max(24, by - cy))) tip = title.copy().append("\n").append(bonus);
             return tip;
         }
 

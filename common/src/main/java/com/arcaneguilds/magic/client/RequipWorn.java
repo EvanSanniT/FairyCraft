@@ -142,7 +142,7 @@ public final class RequipWorn {
 
         int cx = (x0 + x1) / 2;
         int cy = (y0 + y1) / 2;
-        float scale = Math.max(14f, Math.min(28f, (y1 - y0) * 0.62f));
+        float scale = Math.max(11f, Math.min(24f, (y1 - y0) * 0.42f));
         float angle = AutoBench.running() ? 205f : (System.currentTimeMillis() % 7200L) * 0.05f;
 
         g.enableScissor(x0 + 1, y0 + 1, x1 - 1, y1 - 1);
@@ -150,7 +150,7 @@ public final class RequipWorn {
         Lighting.setupForEntityInInventory();
         var stack = g.pose();
         stack.pushPose();
-        stack.translate(cx, cy - scale * 0.55f, 120f);
+        stack.translate(cx, cy - scale * 0.40f, 120f);
         stack.scale(scale, scale, -scale);
         stack.mulPose(Axis.XP.rotationDegrees(12f));
         stack.mulPose(Axis.YP.rotationDegrees(angle));
