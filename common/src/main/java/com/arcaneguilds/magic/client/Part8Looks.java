@@ -11,11 +11,14 @@ final class Part8Looks {
     private Part8Looks() {}
 
     static void register(Map<String, FxPresets.Preset> presets) {
-        for (String id : Part8Presets.IDS) {
+        for (var entry : Part8Presets.LOOKS.entrySet()) {
+            String id = entry.getKey();
+            var look = entry.getValue();
             // Prefer finished school-specific art over this interim preset.
             if (presets.containsKey(id)) continue;
-            var move = com.arcaneguilds.magic.MagicKits.bundled().move(id);
-            String school = move.school().substring("arcaneguilds:".length());
+            // The catalog isn't loaded yet when FxPresets builds (and the bundled reader misses mod jars), so
+            // the generator writes what the look needs into Part8Presets.
+            String school = look.school();
             var material = switch (school) {
                 case "ice_make" -> Materials.ICE_GLASS;
                 case "card_magic" -> Materials.CARD;
@@ -55,15 +58,15 @@ final class Part8Looks {
                 default -> Pose.PALM_THRUST;
             };
             var preset = new FxPresets.Preset(id, material, mark, pose).duration(14);
-            if (move.shape() == com.arcaneguilds.magic.kit.MoveShape.BOLT) preset.projectileTrail();
-            String technique = move.behavior().text("technique", "");
+            if (look.shape().equals("bolt")) preset.projectileTrail();
+            String technique = look.technique();
             int spin = switch (technique) {
                 case "vortex", "turn", "sweep", "split" -> 5;
                 case "pull", "reel", "recoil", "echo" -> -3;
                 case "mark", "pierce", "tip", "ground" -> 0;
                 default -> 2;
             };
-            int points = move.behavior().integer("count", move.maxTargets());
+            int points = look.count();
             preset.world((m, t, d, u, len, tell, low, z, cam, p1, p2, hr, hu, hf) -> {
                 if (tell || d == null) return;
                 int rgb = MagicFx.tint(d, t.stamp(), t.owner());

@@ -49,4 +49,22 @@ class Part8RulesTest {
         assertEquals(60, added);
         assertEquals(553, Part8Presets.IDS.size());
     }
+
+    /** The client builds Part 8 looks before the catalog loads, so the generated look data must match the moves. */
+    @org.junit.jupiter.api.Test
+    void part8LookDataMatchesTheMoves() {
+        var moves = MagicKits.bundled().moves();
+        var wrong = new java.util.ArrayList<String>();
+        for (var e : com.arcaneguilds.magic.kit.Part8Presets.LOOKS.entrySet()) {
+            var m = moves.get(e.getKey());
+            var look = e.getValue();
+            if (m == null) { wrong.add(e.getKey() + " has no move"); continue; }
+            if (!m.school().equals("arcaneguilds:" + look.school())
+                    || !m.shape().name().equalsIgnoreCase(look.shape())
+                    || !m.behavior().text("technique", "").equals(look.technique()))
+                wrong.add(e.getKey());
+        }
+        org.junit.jupiter.api.Assertions.assertTrue(wrong.isEmpty(),
+                () -> "Rerun tools/data/pools_p8.py, Part8Presets is stale for: " + wrong);
+    }
 }
