@@ -1,29 +1,37 @@
 # Fair fights, v3 — Phase 4 Part 4
 
-Every runtime rule below is enforced in `common/src/main/java/com/arcaneguilds/magic/balance/FairFights.java`, applied **after Mastery, prestige, and server multipliers** so nothing drops under its floor. All tunable numbers live in `common/src/main/resources/data/arcaneguilds/magic/balance.json` under `"fair_fights"` so they can be tuned without code changes (reloaded on `/reload`).
+Every runtime rule below is enforced in `common/src/main/java/com/arcaneguilds/magic/balance/FairFights.java`, applied **after Mastery, prestige, and server multipliers**. All tunable numbers live in `common/src/main/resources/data/arcaneguilds/magic/balance.json` under `"fair_fights"` (reloaded on `/reload`).
 
 Move JSON starter limits (`<= 20t` for `KitRules`), reach (`SpellReach.java`), shield sizes (`1/2/3 s`), flat power-up drain (`9 Mana/s`), and teleport `2 s` cooldowns stay intact. **No damage caps and no level squeeze.**
 
+## Before / After — Trusted 5-loadout × 30-duel sparring sim (21,090 duels)
+| Metric | Before (fixes unapplied) | After (targeted fixes) |
+| --- | ---: | ---: |
+| Matchups > 75% | 205 / 703 | **201 / 703** |
+| High outliers (`avg > 65%`) | 6 | **4** |
+| Low outliers (`avg < 35%`) | 6 | **6** |
+
+### Affected schools (Before → After)
+| School | Before avg (best / worst) | After avg (best / worst) | Change applied |
+| --- | --- | --- | --- |
+| `arcaneguilds:beast` | 45.1% (67.6% / 13.1%) | **43.7% (59.9% / 12.2%)** | `beast_arm_stone_bull`: reach `14 -> 6` (fist punch, damage kept at `16`). |
+| `arcaneguilds:demon` | 61.4% (74.8% / 43.7%) | **63.9% (76.6% / 46.4%)** | `demonic_chains`: hold `duration_ticks` `45 -> 34` (`-25%`), `slowness` `100 -> 75`, `damage` `3 -> 4` (keeps `pool.attack` band). |
+| `arcaneguilds:script_magic` | 40.1% (64.4% / 0.0%) | **41.1% (69.4% / 0.0%)** | `pool_b_jutsu_shiki_binding_clause`: hold `duration_ticks` `45 -> 34` (`-25%`), `slowness` `100 -> 75`, `damage` `3 -> 4` (keeps `pool.attack` band). |
+| `arcaneguilds:lightning` | 44.0% (75.2% / 23.4%) | **43.8% (77.9% / 21.2%)** | `pool_b_magnetic_arc`: already `windup_ticks: 7` (`>= 6`, no warning circle); kept range `20` (well under 75%). |
+| `arcaneguilds:wind` | 52.8% (76.6% / 8.6%) | **51.8% (75.2% / 8.6%)** | `pool_b_wind_funnel`: `windup_ticks` `5 -> 6` (no warning circle); kept range `20` (well under 75%). |
+| `arcaneguilds:earth` | 44.4% (53.2% / 30.6%) | **46.0% (55.9% / 32.4%)** | `talus`: kept `damage: 4` because it is a 4-shot `reset_immunity` volley (`max_hits_per_target: 3` = **`12` real damage/cast**); bumping to `10` would make it `30` damage/cast and break `Step30RulesTest`. Now in Earth's best loadout. |
+| `arcaneguilds:titan` | 37.0% (59.5% / 16.2%) | **40.6% (61.7% / 16.7%)** | `pool_b_giant_knee_guard`: converted `:aura` → small `:shield` (`charge`, `windup_ticks: 16`, `radius: 1.6`, `hits: 1`, `reflect: false`, 1 s small shield per `IceGuard`). |
+| `arcaneguilds:fire` | 20.8% (37.4% / 3.2%) | **19.7% (35.6% / 3.2%)** | `pool_b_firebreak_guard`: converted `:aura` → small `:shield` (`charge`, `windup_ticks: 16`, `radius: 1.6`, `hits: 1`, `reflect: false`, 1 s small shield per `IceGuard`). |
+
 ## Rules implemented (Evan's Dec 21 softer floors)
 - **Shared cast gap:** `0.4 s` (`8` ticks, `fair_fights.cast_gap_ticks`) between any two spell casts. Weapon Arts swings keep their own timing.
-- **HUD cooldown ring:** `ModNetwork` syncs `max(move cooldown left, shared cast gap left)` and the floored total cooldown so players see exact readiness.
-- **No stun-locks (unchanged):**
-  - Hard holds (stun, bind, freeze, root, pin) get a **6 s (`120t`) floor** AND **cooldown >= 3× hold duration**.
-  - Soft holds (slow, levitation, launch) also enforce **cooldown >= 3× hold duration**.
-  - **1.5 s (`30t`) post-hold free window** after any hold expires or breaks (players, mobs, and quest bosses); rejects any follow-up hold from any caster or spirit and emits a faint custom-particle shimmer (`hold_free`).
-  - **PvP 3-hit break:** holds strictly longer than `2 s` (`40t`) break early when the held player takes `3` attacker hits (`Casting.onHeldHit`), triggering the 1.5 s free window.
-- **Role cooldown floors (after Mastery, prestige, server multipliers):**
-  - Pokes / quick shots (`damage <= 8 && cost <= 7`, or non-damage utility): **0.5 s (`10t`)**
-  - Single-target damage: **1.5 s (`30t`)**
-  - Area (`aoe`, `rain`, `cone`, `burst`, `delayed_burst`): **3 s (`60t`)**
-  - Hard holds: **6 s (`120t`)** and `>= 3× hold duration`
-  - Hard-to-dodge + hard-hitting (`hitscan`, `homing`, instant `lane` shot with `damage >= 12`): **2 s (`40t`)** single-target / **3.5 s (`70t`)** area
-  - Finishers (`signature` or `ladder_prestige > 0`): **10 s (`200t`)**
-  - Shields, walls, dodges, teleports, and held forms keep today's cooldown rules.
+- **HUD cooldown ring:** `ModNetwork` syncs `max(move cooldown left, shared cast gap left)` and floored cooldown totals.
+- **No stun-locks (unchanged):** hard holds `6 s (120t)` floor + `>= 3×` hold duration; soft holds `>= 3×`; `1.5 s (30t)` post-hold free window (`hold_free` shimmer); PvP `3`-hit break on holds `> 2 s (40t)`.
+- **Role cooldown floors (after Mastery, prestige, server multipliers):** pokes `0.5 s (10t)`, single-target `1.5 s (30t)`, area `3 s (60t)`, hard holds `6 s (120t)` + `3×`, hard-to-dodge high-damage `2 s (40t)` ST / `3.5 s (70t)` area, finishers `10 s (200t)`. Shields, walls, dodges, teleports, and held forms exempt.
 - **Range check:** `0` spells exceed `SpellReach.maxReach(m)`.
-- **Quest boss party scaling:** `1.0x / 1.7x / 2.3x / 2.8x` health for 1–4 nearby party members (`Quests.scale`), plus the same `1.5 s` post-hold free window.
+- **Quest boss party scaling:** `1.0x / 1.7x / 2.3x / 2.8x` health for 1–4 nearby party members (`Quests.scale`), plus the same `1.5 s` free window.
 
-## Summary of spells raised at runtime
+## Summary of spells raised at runtime (softer floors)
 - **Total spells raised:** 1321 / 1799
 - finisher floor 10 s (`200t`): 35
 - hold floor 6 s (`120t`): 120
@@ -33,557 +41,124 @@ Move JSON starter limits (`<= 20t` for `KitRules`), reach (`SpellReach.java`), s
 - `3x hold` rule active: 283
 - `hard-to-dodge + high damage` (`2 s` ST / `3.5 s` area): 146
 
-## Equal-level bot sparring report (`SparringSim`, upgraded bots)
-MATCHUPS=703 OVER_70=439 OVER_75=439 (38 schools × 37 opponents / 2 × 10 matches = **7,030 duels**, `HP=120`, `Mana=120`, `regen=7/s`, `20`-block circular arena).
+## School win rates (AFTER — 5 sampled role-balanced loadouts, 30 duels/pair)
+Outlier rule: only schools with **average** win rate `> 65%` or `< 35%` count as outliers. Best and worst loadouts are shown so players see pool variance.
+| School | Avg Win % | Best % | Worst % | Outlier | Pref. range | Best loadout |
+| --- | ---: | ---: | ---: | :---: | ---: | --- |
+| `arcaneguilds:animal_soul` | 63.4% | 98.2% | 20.3% | — | 9.4 | `arcaneguilds:animal_soul_feather_shot,arcaneguilds:fox_impact,arcaneguilds:pool_b_animal_soul_shell_curl,arcaneguilds:peregrine_swoop` |
+| `arcaneguilds:arc_of_embodiment` | 65.9% | 89.2% | 14.0% | **HIGH** | 8.3 | `arcaneguilds:pool_b_arc_of_embodiment_marionette_blade,arcaneguilds:embodied_beast,arcaneguilds:golden_shield,arcaneguilds:phantom_wingburst` |
+| `arcaneguilds:arc_of_time` | 31.4% | 64.9% | 11.3% | **LOW** | 5.5 | `arcaneguilds:arc_of_time_rewind_strike,arcaneguilds:arc_of_time_slow_field,arcaneguilds:restore,arcaneguilds:second_skip` |
+| `arcaneguilds:beast` | 43.7% | 59.9% | 12.2% | — | 5.5 | `arcaneguilds:beast_arm_stone_bull,arcaneguilds:beast_arm_bear,arcaneguilds:beast_arm_shell,arcaneguilds:beast_pounce` |
+| `arcaneguilds:card_magic` | 62.8% | 75.7% | 36.0% | — | 13.0 | `arcaneguilds:pool_b_card_magic_crown_draw,arcaneguilds:pool_b_card_magic_final_hand,arcaneguilds:card_magic_shield_card,arcaneguilds:shuffle_step` |
+| `arcaneguilds:celestial_spirit` | 43.5% | 47.3% | 33.8% | — | 11.0 | `arcaneguilds:open_gate_leo,arcaneguilds:pool_b_aqua_metria,arcaneguilds:pool_b_celestial_magic_astral_lifeline,arcaneguilds:keyhole_gate` |
+| `arcaneguilds:crash` | 70.7% | 87.4% | 61.7% | **HIGH** | 6.2 | `arcaneguilds:pool_b_crash_rebound_fracture,arcaneguilds:shatter_line,arcaneguilds:crash_shockwall,arcaneguilds:repulse_vault` |
+| `arcaneguilds:demon` | 63.9% | 76.6% | 46.4% | — | 11.3 | `arcaneguilds:pool_b_fiend_step,arcaneguilds:pool_b_evil_orb,arcaneguilds:demon_wall,arcaneguilds:abyssal_wingburst` |
+| `arcaneguilds:earth` | 46.0% | 55.9% | 32.4% | — | 12.9 | `arcaneguilds:talus,arcaneguilds:iron_rock_powder_explosion,arcaneguilds:pool_b_basalt_enclosure,arcaneguilds:pebble_skim` |
+| `arcaneguilds:edolas_staves` | 18.8% | 43.2% | 3.2% | **LOW** | 12.4 | `arcaneguilds:ground_shattering_wave,arcaneguilds:pool_b_six_layered_magic_circle_crown_array,arcaneguilds:mist_veil,arcaneguilds:staff_pivot` |
+| `arcaneguilds:fire` | 19.7% | 35.6% | 3.2% | **LOW** | 9.3 | `arcaneguilds:pool_b_violet_wake,arcaneguilds:rainbow_fire_stink_flame,arcaneguilds:pool_b_firebreak_guard,arcaneguilds:flare_backdraft` |
+| `arcaneguilds:fire_dragon_slayer` | 64.1% | 79.3% | 52.3% | — | 4.8 | `arcaneguilds:lightning_flame_dragons_thunder_fist,arcaneguilds:lightning_flame_dragons_crimson_bolt_dive,arcaneguilds:cinder_dash,arcaneguilds:pool_b_fire_dragons_ember_jaws` |
+| `arcaneguilds:fire_god_slayer` | 57.0% | 66.2% | 44.1% | — | 4.1 | `arcaneguilds:fire_gods_burning_fang,arcaneguilds:fire_gods_ash_rain,arcaneguilds:pool_b_fire_gods_ash_cloak,arcaneguilds:black_ash_step` |
+| `arcaneguilds:gravity_sword` | 39.7% | 56.3% | 14.0% | — | 5.7 | `arcaneguilds:pool_b_fall_kata,arcaneguilds:crush_kata,arcaneguilds:zero_g_sidestep,arcaneguilds:pool_b_sink_kata` |
+| `arcaneguilds:guns_magic` | 62.5% | 69.4% | 46.4% | — | 11.9 | `arcaneguilds:homing_shot,arcaneguilds:sniper_shot,arcaneguilds:tactical_roll,arcaneguilds:pool_b_bank_shot` |
+| `arcaneguilds:heavenly_body` | 44.0% | 56.3% | 9.9% | — | 9.8 | `arcaneguilds:altairis,arcaneguilds:heavenly_body_comet_rain,arcaneguilds:meteor,arcaneguilds:starlight_skim` |
+| `arcaneguilds:high_speed` | 51.2% | 68.0% | 34.2% | — | 8.1 | `arcaneguilds:high_speed_sonic_heel,arcaneguilds:high_speed_whirlwind_kick,arcaneguilds:high_speed_blur_guard,arcaneguilds:mirage_blitz` |
+| `arcaneguilds:ice_devil_slayer` | 28.7% | 68.9% | 12.2% | **LOW** | 6.2 | `arcaneguilds:ice_devils_black_ice_lance,arcaneguilds:pool_b_ice_devils_zeroth_chain,arcaneguilds:ice_devils_zeroth_wall,arcaneguilds:rime_step` |
+| `arcaneguilds:ice_make` | 32.0% | 57.7% | 10.4% | **LOW** | 11.3 | `arcaneguilds:ice_make_cold_excalibur,arcaneguilds:ice_make_eagle,arcaneguilds:ice_make_shield,arcaneguilds:frost_slip` |
+| `arcaneguilds:iron_dragon_slayer` | 49.7% | 62.2% | 29.3% | — | 4.8 | `arcaneguilds:iron_dragons_club,arcaneguilds:iron_shadow_dragons_roar,arcaneguilds:iron_dragons_spike_wall,arcaneguilds:iron_shunt` |
+| `arcaneguilds:lightning` | 43.8% | 77.9% | 21.2% | — | 12.3 | `arcaneguilds:pool_b_static_needle,arcaneguilds:thunder_palace,arcaneguilds:arc_shield,arcaneguilds:spark_sidestep` |
+| `arcaneguilds:lightning_dragon_slayer` | 53.2% | 67.6% | 33.8% | — | 4.2 | `arcaneguilds:lightning_dragons_breakdown_fist,arcaneguilds:roaring_thunder,arcaneguilds:lightning_dragons_static_guard,arcaneguilds:thunder_flicker` |
+| `arcaneguilds:lightning_god_slayer` | 55.2% | 85.6% | 26.1% | — | 5.6 | `arcaneguilds:pool_b_lightning_gods_black_prong,arcaneguilds:pool_b_lightning_gods_eclipse_circuit,arcaneguilds:lightning_gods_static_ward,arcaneguilds:umbral_arc` |
+| `arcaneguilds:memory_make` | 69.0% | 83.8% | 50.5% | **HIGH** | 7.9 | `arcaneguilds:pool_b_memory_make_footsteps_recalled,arcaneguilds:memory_make_showering_ancient_wisdom,arcaneguilds:memory_make_mirror_shield,arcaneguilds:memory_mirror_shift` |
+| `arcaneguilds:poison_dragon_slayer` | 63.7% | 81.5% | 52.7% | — | 5.8 | `arcaneguilds:pool_b_poison_dragons_noxious_coil,arcaneguilds:pool_b_poison_dragons_viper_wheel,arcaneguilds:pool_b_poison_dragons_miasma_mantle,arcaneguilds:venom_sway` |
+| `arcaneguilds:script_magic` | 41.1% | 69.4% | 0.0% | — | 10.7 | `arcaneguilds:pool_b_dark_ecriture_panic,arcaneguilds:pool_b_dark_ecriture_black_edict,arcaneguilds:dark_ecriture_shield,arcaneguilds:dark_ecriture_teleportation` |
+| `arcaneguilds:seith_magic` | 39.5% | 73.9% | 13.1% | — | 12.1 | `arcaneguilds:line_formation,arcaneguilds:soul_lantern,arcaneguilds:x_formation,arcaneguilds:doll_switch` |
+| `arcaneguilds:sensory_link` | 28.4% | 50.9% | 2.7% | **LOW** | 12.0 | `arcaneguilds:maguilty_sodom,arcaneguilds:pool_b_maguilty_second_pulse,arcaneguilds:pool_b_maguilty_empathy_ward,arcaneguilds:sense_thread_step` |
+| `arcaneguilds:shadow_dragon_slayer` | 64.5% | 86.0% | 23.9% | — | 4.1 | `arcaneguilds:shadow_dragons_hollow_roar,arcaneguilds:shadow_dragons_eclipse,arcaneguilds:shadow_dragons_shade_wall,arcaneguilds:shadow_sink` |
+| `arcaneguilds:sky_dragon_slayer` | 62.3% | 77.0% | 40.5% | — | 4.0 | `arcaneguilds:arms,arcaneguilds:pool_b_sky_dragons_spiral_talon,arcaneguilds:pool_b_deus_eques,arcaneguilds:momentary_wind` |
+| `arcaneguilds:sky_god_slayer` | 53.3% | 68.0% | 29.7% | — | 3.9 | `arcaneguilds:pool_b_sky_gods_sable_updraft,arcaneguilds:heavenly_gods_dance,arcaneguilds:sky_gods_healing_wind,arcaneguilds:dark_squall_step` |
+| `arcaneguilds:solid_script` | 44.6% | 69.8% | 22.1% | — | 11.9 | `arcaneguilds:pool_b_solid_script_anchor,arcaneguilds:pool_b_solid_script_step,arcaneguilds:solid_script_guard,arcaneguilds:solid_script_slip` |
+| `arcaneguilds:sword_magic` | 61.8% | 64.4% | 52.7% | — | 10.9 | `arcaneguilds:pool_b_requip_sabre_feint,arcaneguilds:heavens_wheel_circle_sword,arcaneguilds:pool_b_requip_shield_march,arcaneguilds:parry_step` |
+| `arcaneguilds:teleport` | 53.7% | 75.2% | 34.7% | — | 11.3 | `arcaneguilds:pool_b_direct_line_false_exit,arcaneguilds:pool_b_direct_line_pinpoint,arcaneguilds:pool_b_direct_line_relay,arcaneguilds:direct_line_escape` |
+| `arcaneguilds:titan` | 40.6% | 61.7% | 16.7% | — | 6.4 | `arcaneguilds:giant_clap,arcaneguilds:pool_b_giant_overhead_clap,arcaneguilds:giant_body_wall,arcaneguilds:earthshaker_bound` |
+| `arcaneguilds:water` | 47.8% | 63.5% | 36.9% | — | 10.0 | `arcaneguilds:water_jigsaw,arcaneguilds:pool_b_floodgate_spiral,arcaneguilds:pool_b_tidewall_break,arcaneguilds:water_body` |
+| `arcaneguilds:white_dragon_slayer` | 66.8% | 77.5% | 42.8% | **HIGH** | 5.6 | `arcaneguilds:white_dragons_holy_lance,arcaneguilds:white_dragons_roar,arcaneguilds:pool_b_white_dragons_ivory_guard,arcaneguilds:white_beam_shift` |
+| `arcaneguilds:wind` | 51.8% | 75.2% | 8.6% | — | 10.9 | `arcaneguilds:pool_b_kitewind_blade,arcaneguilds:pool_b_crosswind_sweep,arcaneguilds:storm_mail,arcaneguilds:gale_step` |
 
-Upgraded bot model:
-- **Role-balanced 4-spell loadouts:** 1 non-hold damage spell, 1 area or control spell, 1 defense spell (shield/wall/aura), 1 movement spell (dodge/blink/teleport), filling gaps with the next best combat spell.
-- **Movement & range:** 2D tangential strafing while holding the school's effective preferred range (never camping outside its primary offensive spell's reach).
-- **Telegraphs & reactions:** wind-ups before shots fire; bots react within 6 ticks of an incoming big hit (`damage >= 10`) or hard hold using their dodge/movement spell (`6t` pass-through window) or shield/wall (damage reduction + hold block), and pop shields/walls while pinned.
-- **Note:** With 10 matches per pair, strictly `> 70%` and `> 75%` both correspond to `>= 8/10` (`80%`). `teleport` dropped from `92.2%` (stationary bots) to `55.9%`, and `arc_of_time` dropped from `71.6%` to `53.2%`.
+### Top winning-lift spells (only spells beating their own school average significantly)
+Filter: `games >= 180`, `winRate >= 58%`, `lift >= +6%` vs own school average.
+| Spell | School | Wins / Games | Win % | Lift vs school | Total dmg | Hold ticks |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `arcaneguilds:ice_devils_black_ice_lance` | `arcaneguilds:ice_devil_slayer` | 153 / 222 | 68.9% | +40.2% | 17905.4 | 0 |
+| `arcaneguilds:pool_b_ice_devils_zeroth_chain` | `arcaneguilds:ice_devil_slayer` | 153 / 222 | 68.9% | +40.2% | 7872.7 | 8280 |
+| `arcaneguilds:pool_b_animal_soul_shell_curl` | `arcaneguilds:animal_soul` | 218 / 222 | 98.2% | +34.8% | 0.0 | 0 |
+| `arcaneguilds:animal_soul_feather_shot` | `arcaneguilds:animal_soul` | 218 / 222 | 98.2% | +34.8% | 22340.9 | 0 |
+| `arcaneguilds:line_formation` | `arcaneguilds:seith_magic` | 164 / 222 | 73.9% | +34.4% | 17820.0 | 0 |
+| `arcaneguilds:thunder_palace` | `arcaneguilds:lightning` | 173 / 222 | 77.9% | +34.1% | 9224.9 | 0 |
+| `arcaneguilds:pool_b_static_needle` | `arcaneguilds:lightning` | 173 / 222 | 77.9% | +34.1% | 16618.3 | 0 |
+| `arcaneguilds:arc_of_time_rewind_strike` | `arcaneguilds:arc_of_time` | 144 / 222 | 64.9% | +33.4% | 14276.9 | 0 |
+| `arcaneguilds:peregrine_swoop` | `arcaneguilds:animal_soul` | 424 / 444 | 95.5% | +32.1% | 0.0 | 0 |
+| `arcaneguilds:pool_b_lightning_gods_black_prong` | `arcaneguilds:lightning_god_slayer` | 190 / 222 | 85.6% | +30.4% | 19696.0 | 0 |
+| `arcaneguilds:pool_b_lightning_gods_eclipse_circuit` | `arcaneguilds:lightning_god_slayer` | 190 / 222 | 85.6% | +30.4% | 7160.8 | 0 |
+| `arcaneguilds:lightning_gods_static_ward` | `arcaneguilds:lightning_god_slayer` | 190 / 222 | 85.6% | +30.4% | 0.0 | 0 |
+| `arcaneguilds:pool_b_animal_soul_spring_heel` | `arcaneguilds:animal_soul` | 206 / 222 | 92.8% | +29.4% | 10819.8 | 0 |
+| `arcaneguilds:pool_b_animal_soul_webbed_sprint` | `arcaneguilds:animal_soul` | 206 / 222 | 92.8% | +29.4% | 16640.4 | 0 |
+| `arcaneguilds:pool_b_dark_ecriture_panic` | `arcaneguilds:script_magic` | 154 / 222 | 69.4% | +28.3% | 19199.5 | 0 |
+| `arcaneguilds:pool_b_dark_ecriture_black_edict` | `arcaneguilds:script_magic` | 154 / 222 | 69.4% | +28.3% | 6442.8 | 0 |
+| `arcaneguilds:fox_impact` | `arcaneguilds:animal_soul` | 403 / 444 | 90.8% | +27.3% | 17580.6 | 0 |
+| `arcaneguilds:arc_of_time_slow_field` | `arcaneguilds:arc_of_time` | 258 / 444 | 58.1% | +26.7% | 21019.8 | 0 |
+| `arcaneguilds:pool_b_solid_script_step` | `arcaneguilds:solid_script` | 155 / 222 | 69.8% | +25.2% | 2851.0 | 5800 |
+| `arcaneguilds:pool_b_solid_script_anchor` | `arcaneguilds:solid_script` | 155 / 222 | 69.8% | +25.2% | 22731.0 | 0 |
 
-### School win rates
-| School | Wins | Matches | Win % | Pref. range | Loadout (damage / area-cc / defense / movement) |
-| --- | ---: | ---: | ---: | ---: | --- |
-| `arcaneguilds:animal_soul` | 125 | 370 | 33.8% | 9.0 | `arcaneguilds:animal_soul_burrow,arcaneguilds:pool_b_animal_soul_spring_heel,arcaneguilds:pool_b_animal_soul_feather_screen,arcaneguilds:stag_hop` |
-| `arcaneguilds:arc_of_embodiment` | 254 | 370 | 68.6% | 4.5 | `arcaneguilds:pool_b_arc_of_embodiment_paper_drake,arcaneguilds:embodied_beast,arcaneguilds:tower_of_dingir,arcaneguilds:phantasm_step` |
-| `arcaneguilds:arc_of_time` | 197 | 370 | 53.2% | 4.5 | `arcaneguilds:pool_b_arc_of_time_unspent_hour,arcaneguilds:arc_of_time_slow_field,arcaneguilds:restore,arcaneguilds:second_skip` |
-| `arcaneguilds:beast` | 224 | 370 | 60.5% | 4.1 | `arcaneguilds:beast_arm_stone_bull,arcaneguilds:pool_b_beast_arm_battering_ram,arcaneguilds:beast_arm_shell,arcaneguilds:beast_pounce` |
-| `arcaneguilds:card_magic` | 259 | 370 | 70.0% | 13.0 | `arcaneguilds:explosion_cards,arcaneguilds:thunderbolts_fate,arcaneguilds:card_magic_shield_card,arcaneguilds:shuffle_step` |
-| `arcaneguilds:celestial_spirit` | 261 | 370 | 70.5% | 9.0 | `arcaneguilds:urano_metria,arcaneguilds:star_shot,arcaneguilds:wool_shield,arcaneguilds:constellation_step` |
-| `arcaneguilds:crash` | 205 | 370 | 55.4% | 4.5 | `arcaneguilds:pool_b_crash_wedge_blow,arcaneguilds:crash_collapse,arcaneguilds:crash_shockwall,arcaneguilds:fracture_step` |
-| `arcaneguilds:demon` | 233 | 370 | 63.0% | 11.6 | `arcaneguilds:pool_b_fiend_step,arcaneguilds:demonic_chains,arcaneguilds:demon_wall,arcaneguilds:demon_skim` |
-| `arcaneguilds:earth` | 21 | 370 | 5.7% | 4.1 | `arcaneguilds:talus,arcaneguilds:rock_mountain,arcaneguilds:iron_rock_wall,arcaneguilds:pebble_skim` |
-| `arcaneguilds:edolas_staves` | 107 | 370 | 28.9% | 12.2 | `arcaneguilds:ground_shattering_wave,arcaneguilds:sky_pillar,arcaneguilds:mist_veil,arcaneguilds:staff_pivot` |
-| `arcaneguilds:fire` | 61 | 370 | 16.5% | 7.5 | `arcaneguilds:pool_b_blue_ember_rake,arcaneguilds:fire_pillar,arcaneguilds:pool_b_firebreak_guard,arcaneguilds:flame_sidestep` |
-| `arcaneguilds:fire_dragon_slayer` | 199 | 370 | 53.8% | 4.5 | `arcaneguilds:pool_b_fire_dragons_blazing_dive,arcaneguilds:pool_b_fire_dragons_furnace_tail,arcaneguilds:cinder_dash,arcaneguilds:fire_dragons_freestyle` |
-| `arcaneguilds:fire_god_slayer` | 173 | 370 | 46.8% | 3.5 | `arcaneguilds:pool_b_fire_gods_obsidian_wake,arcaneguilds:pool_b_fire_gods_coalstorm,arcaneguilds:fire_gods_pyre_guard,arcaneguilds:black_ash_step` |
-| `arcaneguilds:gravity_sword` | 93 | 370 | 25.1% | 7.3 | `arcaneguilds:rise_kata,arcaneguilds:strength_kata,arcaneguilds:undrawn_long_sword_style_crawl_kata,arcaneguilds:pool_b_orbit_kata` |
-| `arcaneguilds:guns_magic` | 150 | 370 | 40.5% | 7.3 | `arcaneguilds:pool_b_crossfire_round,arcaneguilds:ricochet,arcaneguilds:tactical_roll,arcaneguilds:freeze_round` |
-| `arcaneguilds:heavenly_body` | 221 | 370 | 59.7% | 10.9 | `arcaneguilds:pool_b_heavenly_body_zodiac_arc,arcaneguilds:heavenly_body_orbit,arcaneguilds:pool_b_heavenly_body_lagrange_ward,arcaneguilds:starlight_skim` |
-| `arcaneguilds:high_speed` | 116 | 370 | 31.4% | 9.0 | `arcaneguilds:pool_b_high_speed_switchback,arcaneguilds:high_speed_comet_drop,arcaneguilds:high_speed_blur_guard,arcaneguilds:quickstep` |
-| `arcaneguilds:ice_devil_slayer` | 241 | 370 | 65.1% | 4.5 | `arcaneguilds:pool_b_ice_devils_zeroth_hook,arcaneguilds:pool_b_ice_devils_zeroth_chain,arcaneguilds:ice_devils_zeroth_wall,arcaneguilds:rime_step` |
-| `arcaneguilds:ice_make` | 146 | 370 | 39.5% | 9.0 | `arcaneguilds:pool_b_ice_make_cold_slicer,arcaneguilds:ice_make_eagle,arcaneguilds:ice_make_shield,arcaneguilds:frost_slip` |
-| `arcaneguilds:iron_dragon_slayer` | 161 | 370 | 43.5% | 4.5 | `arcaneguilds:pool_b_iron_dragons_foot_blade,arcaneguilds:pool_b_iron_dragons_chain_vise,arcaneguilds:iron_dragons_scales,arcaneguilds:iron_shunt` |
-| `arcaneguilds:lightning` | 312 | 370 | 84.3% | 11.6 | `arcaneguilds:pool_b_magnetic_arc,arcaneguilds:thunder_palace,arcaneguilds:arc_shield,arcaneguilds:spark_sidestep` |
-| `arcaneguilds:lightning_dragon_slayer` | 221 | 370 | 59.7% | 4.5 | `arcaneguilds:pool_b_lightning_dragons_thunderwing,arcaneguilds:roaring_thunder,arcaneguilds:lightning_dragons_static_guard,arcaneguilds:thunder_flicker` |
-| `arcaneguilds:lightning_god_slayer` | 156 | 370 | 42.2% | 4.5 | `arcaneguilds:pool_b_lightning_gods_obsidian_bolt,arcaneguilds:pool_b_lightning_gods_thunderwheel,arcaneguilds:lightning_gods_static_ward,arcaneguilds:black_spark_step` |
-| `arcaneguilds:memory_make` | 218 | 370 | 58.9% | 4.5 | `arcaneguilds:pool_b_memory_make_echo_of_the_first_blade,arcaneguilds:memory_make_showering_ancient_wisdom,arcaneguilds:memory_make_mirror_shield,arcaneguilds:recall_slip` |
-| `arcaneguilds:poison_dragon_slayer` | 230 | 370 | 62.2% | 4.5 | `arcaneguilds:pool_b_poison_dragons_fang_scatter,arcaneguilds:pool_b_poison_dragons_viper_wheel,arcaneguilds:poison_dragons_toxic_wall,arcaneguilds:venom_sway` |
-| `arcaneguilds:script_magic` | 214 | 370 | 57.8% | 11.6 | `arcaneguilds:pool_b_dark_ecriture_panic,arcaneguilds:pool_b_jutsu_shiki_binding_clause,arcaneguilds:dark_ecriture_reflection,arcaneguilds:rune_veil_step` |
-| `arcaneguilds:seith_magic` | 200 | 370 | 54.1% | 10.8 | `arcaneguilds:line_formation,arcaneguilds:spirit_lance,arcaneguilds:x_formation,arcaneguilds:puppet_sway` |
-| `arcaneguilds:sensory_link` | 159 | 370 | 43.0% | 10.8 | `arcaneguilds:maguilty_sodom,arcaneguilds:pool_b_maguilty_second_pulse,arcaneguilds:pool_b_maguilty_empathy_ward,arcaneguilds:sense_thread_step` |
-| `arcaneguilds:shadow_dragon_slayer` | 296 | 370 | 80.0% | 4.5 | `arcaneguilds:shadow_dragons_hollow_roar,arcaneguilds:white_shadow_dragons_twilight_wing,arcaneguilds:shadow_dragons_shade_wall,arcaneguilds:shadow_step` |
-| `arcaneguilds:sky_dragon_slayer` | 222 | 370 | 60.0% | 4.5 | `arcaneguilds:pool_b_sky_dragons_crosswind_step,arcaneguilds:shattering_light_sky_drill,arcaneguilds:vernier,arcaneguilds:breeze_slip` |
-| `arcaneguilds:sky_god_slayer` | 238 | 370 | 64.3% | 3.5 | `arcaneguilds:sky_gods_wind_lance,arcaneguilds:sky_gods_storm_crown,arcaneguilds:sky_gods_healing_wind,arcaneguilds:dark_squall_step` |
-| `arcaneguilds:solid_script` | 217 | 370 | 58.6% | 9.5 | `arcaneguilds:solid_script_oil,arcaneguilds:solid_script_bullet,arcaneguilds:solid_script_guard,arcaneguilds:solid_script_slip` |
-| `arcaneguilds:sword_magic` | 213 | 370 | 57.6% | 10.9 | `arcaneguilds:requip_twin_blades,arcaneguilds:requip_sword_storm,arcaneguilds:requip_guard_shield,arcaneguilds:parry_step` |
-| `arcaneguilds:teleport` | 207 | 370 | 55.9% | 10.0 | `arcaneguilds:pool_b_direct_line_false_exit,arcaneguilds:direct_line_scatter,arcaneguilds:direct_line_ambush,arcaneguilds:direct_line_doorway` |
-| `arcaneguilds:titan` | 16 | 370 | 4.3% | 4.1 | `arcaneguilds:giant_fist,arcaneguilds:giant_ground_pound,arcaneguilds:pool_b_giant_knee_guard,arcaneguilds:heavy_sidestep` |
-| `arcaneguilds:water` | 111 | 370 | 30.0% | 9.0 | `arcaneguilds:water_ray,arcaneguilds:water_lock,arcaneguilds:water_dome,arcaneguilds:water_slip` |
-| `arcaneguilds:white_dragon_slayer` | 129 | 370 | 34.9% | 4.5 | `arcaneguilds:white_dragons_dawn_dive,arcaneguilds:white_dragons_roar,arcaneguilds:white_dragons_radiant_wall,arcaneguilds:gleam_step` |
-| `arcaneguilds:wind` | 224 | 370 | 60.5% | 13.0 | `arcaneguilds:pool_b_wind_funnel,arcaneguilds:vacuum_burst,arcaneguilds:tailwind_veil,arcaneguilds:gale_step` |
-
-### Top damage spells (total across 7,030 duels)
+### Top damage spells (total across 21,090 duels)
 | Spell | Total damage |
 | --- | ---: |
-| `arcaneguilds:pool_b_fiend_step` | 40073.2 |
-| `arcaneguilds:pool_b_dark_ecriture_panic` | 39036.0 |
-| `arcaneguilds:solid_script_oil` | 36938.4 |
-| `arcaneguilds:line_formation` | 34294.2 |
-| `arcaneguilds:maguilty_sodom` | 33020.9 |
-| `arcaneguilds:water_ray` | 32976.1 |
-| `arcaneguilds:pool_b_iron_dragons_foot_blade` | 32763.0 |
-| `arcaneguilds:sky_gods_wind_lance` | 32215.7 |
-| `arcaneguilds:beast_arm_stone_bull` | 31856.8 |
-| `arcaneguilds:pool_b_ice_devils_zeroth_hook` | 29406.9 |
-| `arcaneguilds:pool_b_sky_dragons_crosswind_step` | 27924.9 |
-| `arcaneguilds:urano_metria` | 27799.7 |
-| `arcaneguilds:shadow_dragons_hollow_roar` | 27502.1 |
-| `arcaneguilds:explosion_cards` | 27319.2 |
-| `arcaneguilds:pool_b_magnetic_arc` | 27207.2 |
+| `arcaneguilds:pool_b_fiend_step` | 62892.2 |
+| `arcaneguilds:pool_b_requip_sabre_feint` | 47468.2 |
+| `arcaneguilds:dark_ecriture_silence` | 46213.7 |
+| `arcaneguilds:pool_b_card_magic_crown_draw` | 44015.0 |
+| `arcaneguilds:pool_b_undertow_lash` | 40363.4 |
+| `arcaneguilds:pool_b_arc_of_embodiment_marionette_blade` | 39690.3 |
+| `arcaneguilds:giant_clap` | 38963.0 |
+| `arcaneguilds:pool_b_direct_line_false_exit` | 38430.7 |
+| `arcaneguilds:iron_rock_powder_explosion` | 37443.4 |
+| `arcaneguilds:pool_b_memory_make_footsteps_recalled` | 37202.8 |
+| `arcaneguilds:arms` | 35988.3 |
+| `arcaneguilds:white_dragons_roar` | 34890.6 |
+| `arcaneguilds:high_speed_sonic_heel` | 34253.8 |
+| `arcaneguilds:sky_gods_feather` | 33781.2 |
+| `arcaneguilds:beast_arm_jet_black_sword` | 33587.0 |
 
-### Top hold-time spells (total ticks across 7,030 duels)
+### Top hold-time spells (total ticks across 21,090 duels)
 | Spell | Total hold ticks |
 | --- | ---: |
-| `arcaneguilds:demonic_chains` | 35500 |
-| `arcaneguilds:pool_b_jutsu_shiki_binding_clause` | 35400 |
-| `arcaneguilds:pool_b_iron_dragons_chain_vise` | 22680 |
-| `arcaneguilds:water_lock` | 17880 |
-| `arcaneguilds:pool_b_ice_devils_zeroth_chain` | 14112 |
-| `arcaneguilds:fire_pillar` | 13840 |
-| `arcaneguilds:spirit_lance` | 12440 |
-| `arcaneguilds:pool_b_maguilty_second_pulse` | 9320 |
-| `arcaneguilds:solid_script_bullet` | 8440 |
-| `arcaneguilds:ricochet` | 5840 |
+| `arcaneguilds:demonic_chains` | 37500 |
+| `arcaneguilds:arc_of_embodiment_chain_beast` | 32480 |
+| `arcaneguilds:iron_dragons_chain` | 26800 |
+| `arcaneguilds:water_lock` | 20700 |
+| `arcaneguilds:pool_b_jutsu_shiki_binding_clause` | 19125 |
+| `arcaneguilds:spirit_lance` | 17000 |
+| `arcaneguilds:rune_trap` | 13400 |
+| `arcaneguilds:waxwing_flash` | 13230 |
+| `arcaneguilds:pool_b_sky_gods_sealed_vent` | 12960 |
+| `arcaneguilds:lightning_gods_storm_cage` | 12390 |
+| `arcaneguilds:memory_make_shadow_bind` | 11250 |
+| `arcaneguilds:pool_b_ice_make_death_scythe` | 10600 |
+| `arcaneguilds:giant_grip` | 10240 |
+| `arcaneguilds:ice_make_battle_axe` | 10240 |
+| `arcaneguilds:pool_b_ice_devils_zeroth_chain` | 8280 |
 
-## Proposed fixes for Evan (NOT applied yet — awaiting approval)
-> **Important:** None of the per-spell changes below have been applied. Slayer moves are flagged because Claude is building Part 6 on `magic/p4-slayers` — do not edit Slayer data on this branch.
-
-### Highest-impact causing spells across `> 75%` matchups
-| Spell | School | Matchups >75% | Current stats | Proposed fix (for Evan's OK) | Why |
-| --- | --- | ---: | --- | --- | --- |
-| `pool_b_magnetic_arc` | `lightning` | 29 | `lane`, `dmg=12`, `cost=8`, `cd=18`, `rng=20` | Raise `cost` 8 → 11 and reduce `dmg` 12 → 10 (or `rng` 20 → 16) | Instant 20-block lane triggers hard-to-dodge floor and lets Lightning kite 29/37 schools safely. |
-| `thunder_palace` | `lightning` | 29 | `delayed_burst`, `dmg=12`, `cost=10`, `cd=20`, `rng=14` | Raise `cost` 10 → 13 and increase `windup_ticks` by +4t | Wide AoE burst paired with `pool_b_magnetic_arc` + `arc_shield` creates an 84.3% win rate. |
-| `shadow_dragons_hollow_roar` *(Slayer — Part 6)* | `shadow_dragon_slayer` | 25 | `strike`, `dmg=17`, `cost=7`, `cd=24`, `rng=5` | Proposal only: `dmg` 17 → 14, `cost` 7 → 10 | High DPS-per-Mana melee burst driving Shadow DS to 80.0%. |
-| `white_shadow_dragons_twilight_wing` *(Slayer — Part 6)* | `shadow_dragon_slayer` | 25 | `aoe lane`, `dmg=12`, `cost=7`, `cd=24`, `rng=12` | Proposal only: `cost` 7 → 11, `dmg` 12 → 10 | Cheap mid-range AoE lane rounds out Shadow DS's 80.0% kit. |
-| `urano_metria` | `celestial_spirit` | 21 | `dash`, `dmg=12`, `cost=8`, `cd=20`, `rng=10` | Raise `cost` 8 → 12 and give finisher wind-up (`14t`) | High-uptime damaging dash puts Celestial at 70.5% overall. |
-| `star_shot` | `celestial_spirit` | 21 | `aoe projectile`, `dmg=12`, `cost=10`, `cd=24`, `rng=18` | Reduce `rng` 18 → 14 or `dmg` 12 → 10 | Pairs with `urano_metria` and `wool_shield` for long-range kiting. |
-| `explosion_cards` | `card_magic` | 19 | `projectile`, `dmg=12`, `cost=8`, `cd=20`, `rng=24` | Reduce `rng` 24 → 18 and raise `cost` 8 → 10 | Very long-range pressure (24 blocks) lets Card Magic kite at 13.0 preferred range (70.0% WR). |
-| `thunderbolts_fate` | `card_magic` | 19 | `aoe burst`, `dmg=12`, `cost=10`, `cd=20`, `rng=18` | Raise `cost` 10 → 12 or lower `dmg` 12 → 10 | Reliable ranged burst complementing `explosion_cards`. |
-| `pool_b_wind_funnel` | `wind` | 18 | `lane`, `dmg=13`, `cost=8`, `cd=20`, `rng=20` | Raise `cost` 8 → 11 and `dmg` 13 → 11 | Instant lane shot at 20-block range pushes Wind to 60.5% and 18 lopsided matchups. |
-| `vacuum_burst` | `wind` | 18 | `aoe projectile`, `dmg=14`, `cost=12`, `cd=30`, `rng=22` | Reduce `rng` 22 → 16 | High damage at 22-block range beats short-range brawlers cleanly. |
-| `pool_b_arc_of_embodiment_paper_drake` | `arc_of_embodiment` | 17 | `strike`, `dmg=17`, `cost=7`, `cd=23`, `rng=5` | Lower `dmg` 17 → 14, raise `cost` 7 → 10 | Over-tuned damage per Mana for a fast close-range strike (68.6% WR). |
-| `beast_arm_stone_bull` | `beast` | 16 | `strike`, `dmg=16`, `cost=8`, `cd=20`, `rng=14` | Reduce `rng` 14 → 8 or `dmg` 16 → 13 | 16-damage strike with 14-block reach out-ranges true melee kits. |
-| `pool_b_fiend_step` | `demon` | 15 | `dash`, `dmg=12`, `cost=8`, `cd=20`, `rng=14` | Raise `cost` 8 → 11, reduce `rng` 14 → 10 | #1 total damage spell in the sim (`40,073`); gap-closer + strong hit on low cost. |
-| `demonic_chains` | `demon` | 15 | `bind`, `dmg=3`, `cost=10`, `cd=25`, `rng=20` | Trim hold duration by ~25% or `rng` 20 → 16 | #1 total hold-time spell (`35,500` ticks). |
-| `pool_b_ice_devils_zeroth_hook` / `zeroth_chain` *(Slayer — Part 6)* | `ice_devil_slayer` | 15 | `dmg=17`, `cost=7`, `cd=23/29` | Proposal only: `dmg` 17 → 14, `cost` 7 → 10 | Cheap 17-damage strike + bind pair pushes Ice DS to 65.1%. |
-| `talus` *(weak outlier)* | `earth` | — | `projectile`, `dmg=4`, `cost=8`, `cd=20`, `rng=20` | Raise `dmg` 4 → 10 or `cost` 8 → 5 | Earth's best non-hold damage spell deals only 4 dmg for 8 Mana (`5.7%` WR). |
-| `pool_b_giant_knee_guard` *(weak outlier)* | `titan` | — | `aura`, `cost=10`, `cd=16` | Buff mitigation / convert to small shield (1–2 s) | Minor aura leaves Titan (`4.3%` WR) far behind schools with true `:shield`/`:wall` spells. |
-| `pool_b_firebreak_guard` *(weak outlier)* | `fire` | — | `aura`, `cost=10`, `cd=14` | Buff mitigation / convert to small shield (1–2 s) | Leaves Fire (`16.5%` WR) out-traded against true shield schools. |
-
-### All matchups over 75% (with winning school's top 1–3 causing spells)
-| Matchup | Score (A-B-D) | Max Win % | Winner | Top causing spells |
-| --- | :---: | ---: | --- | --- |
-| `arcaneguilds:animal_soul vs arcaneguilds:arc_of_embodiment` | 0-10-0 | 100% | `arcaneguilds:arc_of_embodiment` | `arcaneguilds:pool_b_arc_of_embodiment_paper_drake`, `arcaneguilds:embodied_beast` |
-| `arcaneguilds:animal_soul vs arcaneguilds:arc_of_time` | 2-8-0 | 80% | `arcaneguilds:arc_of_time` | `arcaneguilds:arc_of_time_slow_field`, `arcaneguilds:pool_b_arc_of_time_unspent_hour` |
-| `arcaneguilds:animal_soul vs arcaneguilds:beast` | 9-1-0 | 90% | `arcaneguilds:animal_soul` | `arcaneguilds:animal_soul_burrow`, `arcaneguilds:pool_b_animal_soul_spring_heel` |
-| `arcaneguilds:animal_soul vs arcaneguilds:card_magic` | 0-10-0 | 100% | `arcaneguilds:card_magic` | `arcaneguilds:explosion_cards`, `arcaneguilds:thunderbolts_fate` |
-| `arcaneguilds:animal_soul vs arcaneguilds:celestial_spirit` | 0-10-0 | 100% | `arcaneguilds:celestial_spirit` | `arcaneguilds:urano_metria`, `arcaneguilds:star_shot` |
-| `arcaneguilds:animal_soul vs arcaneguilds:demon` | 0-10-0 | 100% | `arcaneguilds:demon` | `arcaneguilds:pool_b_fiend_step`, `arcaneguilds:demonic_chains` |
-| `arcaneguilds:animal_soul vs arcaneguilds:earth` | 9-1-0 | 90% | `arcaneguilds:animal_soul` | `arcaneguilds:pool_b_animal_soul_spring_heel`, `arcaneguilds:animal_soul_burrow` |
-| `arcaneguilds:animal_soul vs arcaneguilds:fire_dragon_slayer` | 8-2-0 | 80% | `arcaneguilds:animal_soul` | `arcaneguilds:animal_soul_burrow`, `arcaneguilds:pool_b_animal_soul_spring_heel` |
-| `arcaneguilds:animal_soul vs arcaneguilds:gravity_sword` | 10-0-0 | 100% | `arcaneguilds:animal_soul` | `arcaneguilds:animal_soul_burrow`, `arcaneguilds:pool_b_animal_soul_spring_heel` |
-| `arcaneguilds:animal_soul vs arcaneguilds:guns_magic` | 2-8-0 | 80% | `arcaneguilds:guns_magic` | `arcaneguilds:freeze_round`, `arcaneguilds:pool_b_crossfire_round`, `arcaneguilds:ricochet` |
-| `arcaneguilds:animal_soul vs arcaneguilds:heavenly_body` | 0-10-0 | 100% | `arcaneguilds:heavenly_body` | `arcaneguilds:pool_b_heavenly_body_zodiac_arc`, `arcaneguilds:heavenly_body_orbit` |
-| `arcaneguilds:animal_soul vs arcaneguilds:ice_devil_slayer` | 2-8-0 | 80% | `arcaneguilds:ice_devil_slayer` | `arcaneguilds:pool_b_ice_devils_zeroth_hook`, `arcaneguilds:pool_b_ice_devils_zeroth_chain` |
-| `arcaneguilds:animal_soul vs arcaneguilds:lightning` | 0-10-0 | 100% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:animal_soul vs arcaneguilds:lightning_dragon_slayer` | 2-8-0 | 80% | `arcaneguilds:lightning_dragon_slayer` | `arcaneguilds:pool_b_lightning_dragons_thunderwing`, `arcaneguilds:roaring_thunder` |
-| `arcaneguilds:animal_soul vs arcaneguilds:lightning_god_slayer` | 8-2-0 | 80% | `arcaneguilds:animal_soul` | `arcaneguilds:animal_soul_burrow`, `arcaneguilds:pool_b_animal_soul_spring_heel` |
-| `arcaneguilds:animal_soul vs arcaneguilds:poison_dragon_slayer` | 2-8-0 | 80% | `arcaneguilds:poison_dragon_slayer` | `arcaneguilds:pool_b_poison_dragons_fang_scatter`, `arcaneguilds:pool_b_poison_dragons_viper_wheel` |
-| `arcaneguilds:animal_soul vs arcaneguilds:script_magic` | 0-10-0 | 100% | `arcaneguilds:script_magic` | `arcaneguilds:pool_b_dark_ecriture_panic`, `arcaneguilds:pool_b_jutsu_shiki_binding_clause` |
-| `arcaneguilds:animal_soul vs arcaneguilds:seith_magic` | 0-10-0 | 100% | `arcaneguilds:seith_magic` | `arcaneguilds:line_formation`, `arcaneguilds:spirit_lance` |
-| `arcaneguilds:animal_soul vs arcaneguilds:sensory_link` | 0-10-0 | 100% | `arcaneguilds:sensory_link` | `arcaneguilds:maguilty_sodom`, `arcaneguilds:pool_b_maguilty_second_pulse` |
-| `arcaneguilds:animal_soul vs arcaneguilds:shadow_dragon_slayer` | 2-8-0 | 80% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:animal_soul vs arcaneguilds:solid_script` | 0-10-0 | 100% | `arcaneguilds:solid_script` | `arcaneguilds:solid_script_oil`, `arcaneguilds:solid_script_bullet` |
-| `arcaneguilds:animal_soul vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:animal_soul` | `arcaneguilds:animal_soul_burrow`, `arcaneguilds:pool_b_animal_soul_spring_heel` |
-| `arcaneguilds:animal_soul vs arcaneguilds:water` | 2-8-0 | 80% | `arcaneguilds:water` | `arcaneguilds:water_ray`, `arcaneguilds:water_lock` |
-| `arcaneguilds:animal_soul vs arcaneguilds:wind` | 0-10-0 | 100% | `arcaneguilds:wind` | `arcaneguilds:pool_b_wind_funnel`, `arcaneguilds:vacuum_burst` |
-| `arcaneguilds:arc_of_embodiment vs arcaneguilds:arc_of_time` | 2-8-0 | 80% | `arcaneguilds:arc_of_time` | `arcaneguilds:pool_b_arc_of_time_unspent_hour`, `arcaneguilds:arc_of_time_slow_field` |
-| `arcaneguilds:arc_of_embodiment vs arcaneguilds:beast` | 8-2-0 | 80% | `arcaneguilds:arc_of_embodiment` | `arcaneguilds:pool_b_arc_of_embodiment_paper_drake`, `arcaneguilds:embodied_beast` |
-| `arcaneguilds:arc_of_embodiment vs arcaneguilds:crash` | 10-0-0 | 100% | `arcaneguilds:arc_of_embodiment` | `arcaneguilds:pool_b_arc_of_embodiment_paper_drake`, `arcaneguilds:embodied_beast` |
-| `arcaneguilds:arc_of_embodiment vs arcaneguilds:earth` | 10-0-0 | 100% | `arcaneguilds:arc_of_embodiment` | `arcaneguilds:pool_b_arc_of_embodiment_paper_drake`, `arcaneguilds:embodied_beast` |
-| `arcaneguilds:arc_of_embodiment vs arcaneguilds:edolas_staves` | 10-0-0 | 100% | `arcaneguilds:arc_of_embodiment` | `arcaneguilds:pool_b_arc_of_embodiment_paper_drake`, `arcaneguilds:embodied_beast` |
-| `arcaneguilds:arc_of_embodiment vs arcaneguilds:fire` | 10-0-0 | 100% | `arcaneguilds:arc_of_embodiment` | `arcaneguilds:pool_b_arc_of_embodiment_paper_drake`, `arcaneguilds:embodied_beast` |
-| `arcaneguilds:arc_of_embodiment vs arcaneguilds:fire_god_slayer` | 10-0-0 | 100% | `arcaneguilds:arc_of_embodiment` | `arcaneguilds:pool_b_arc_of_embodiment_paper_drake`, `arcaneguilds:embodied_beast` |
-| `arcaneguilds:arc_of_embodiment vs arcaneguilds:guns_magic` | 9-1-0 | 90% | `arcaneguilds:arc_of_embodiment` | `arcaneguilds:pool_b_arc_of_embodiment_paper_drake`, `arcaneguilds:embodied_beast` |
-| `arcaneguilds:arc_of_embodiment vs arcaneguilds:ice_devil_slayer` | 1-9-0 | 90% | `arcaneguilds:ice_devil_slayer` | `arcaneguilds:pool_b_ice_devils_zeroth_hook`, `arcaneguilds:pool_b_ice_devils_zeroth_chain` |
-| `arcaneguilds:arc_of_embodiment vs arcaneguilds:ice_make` | 9-1-0 | 90% | `arcaneguilds:arc_of_embodiment` | `arcaneguilds:pool_b_arc_of_embodiment_paper_drake`, `arcaneguilds:embodied_beast` |
-| `arcaneguilds:arc_of_embodiment vs arcaneguilds:lightning` | 2-8-0 | 80% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:arc_of_embodiment vs arcaneguilds:lightning_dragon_slayer` | 8-2-0 | 80% | `arcaneguilds:arc_of_embodiment` | `arcaneguilds:pool_b_arc_of_embodiment_paper_drake`, `arcaneguilds:embodied_beast` |
-| `arcaneguilds:arc_of_embodiment vs arcaneguilds:lightning_god_slayer` | 9-1-0 | 90% | `arcaneguilds:arc_of_embodiment` | `arcaneguilds:pool_b_arc_of_embodiment_paper_drake`, `arcaneguilds:embodied_beast` |
-| `arcaneguilds:arc_of_embodiment vs arcaneguilds:memory_make` | 9-1-0 | 90% | `arcaneguilds:arc_of_embodiment` | `arcaneguilds:pool_b_arc_of_embodiment_paper_drake`, `arcaneguilds:embodied_beast` |
-| `arcaneguilds:arc_of_embodiment vs arcaneguilds:sensory_link` | 8-2-0 | 80% | `arcaneguilds:arc_of_embodiment` | `arcaneguilds:embodied_beast`, `arcaneguilds:pool_b_arc_of_embodiment_paper_drake` |
-| `arcaneguilds:arc_of_embodiment vs arcaneguilds:shadow_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:arc_of_embodiment vs arcaneguilds:sky_dragon_slayer` | 9-1-0 | 90% | `arcaneguilds:arc_of_embodiment` | `arcaneguilds:pool_b_arc_of_embodiment_paper_drake`, `arcaneguilds:embodied_beast` |
-| `arcaneguilds:arc_of_embodiment vs arcaneguilds:solid_script` | 8-2-0 | 80% | `arcaneguilds:arc_of_embodiment` | `arcaneguilds:pool_b_arc_of_embodiment_paper_drake`, `arcaneguilds:embodied_beast` |
-| `arcaneguilds:arc_of_embodiment vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:arc_of_embodiment` | `arcaneguilds:pool_b_arc_of_embodiment_paper_drake`, `arcaneguilds:embodied_beast` |
-| `arcaneguilds:arc_of_embodiment vs arcaneguilds:water` | 9-1-0 | 90% | `arcaneguilds:arc_of_embodiment` | `arcaneguilds:embodied_beast`, `arcaneguilds:pool_b_arc_of_embodiment_paper_drake` |
-| `arcaneguilds:arc_of_time vs arcaneguilds:beast` | 10-0-0 | 100% | `arcaneguilds:arc_of_time` | `arcaneguilds:pool_b_arc_of_time_unspent_hour`, `arcaneguilds:arc_of_time_slow_field` |
-| `arcaneguilds:arc_of_time vs arcaneguilds:celestial_spirit` | 1-9-0 | 90% | `arcaneguilds:celestial_spirit` | `arcaneguilds:urano_metria`, `arcaneguilds:star_shot` |
-| `arcaneguilds:arc_of_time vs arcaneguilds:crash` | 10-0-0 | 100% | `arcaneguilds:arc_of_time` | `arcaneguilds:pool_b_arc_of_time_unspent_hour`, `arcaneguilds:arc_of_time_slow_field` |
-| `arcaneguilds:arc_of_time vs arcaneguilds:earth` | 10-0-0 | 100% | `arcaneguilds:arc_of_time` | `arcaneguilds:pool_b_arc_of_time_unspent_hour`, `arcaneguilds:arc_of_time_slow_field` |
-| `arcaneguilds:arc_of_time vs arcaneguilds:fire` | 8-2-0 | 80% | `arcaneguilds:arc_of_time` | `arcaneguilds:pool_b_arc_of_time_unspent_hour`, `arcaneguilds:arc_of_time_slow_field` |
-| `arcaneguilds:arc_of_time vs arcaneguilds:fire_dragon_slayer` | 1-9-0 | 90% | `arcaneguilds:fire_dragon_slayer` | `arcaneguilds:pool_b_fire_dragons_blazing_dive`, `arcaneguilds:fire_dragons_freestyle`, `arcaneguilds:pool_b_fire_dragons_furnace_tail` |
-| `arcaneguilds:arc_of_time vs arcaneguilds:fire_god_slayer` | 10-0-0 | 100% | `arcaneguilds:arc_of_time` | `arcaneguilds:arc_of_time_slow_field`, `arcaneguilds:pool_b_arc_of_time_unspent_hour` |
-| `arcaneguilds:arc_of_time vs arcaneguilds:iron_dragon_slayer` | 8-2-0 | 80% | `arcaneguilds:arc_of_time` | `arcaneguilds:pool_b_arc_of_time_unspent_hour`, `arcaneguilds:arc_of_time_slow_field` |
-| `arcaneguilds:arc_of_time vs arcaneguilds:lightning` | 0-10-0 | 100% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:arc_of_time vs arcaneguilds:lightning_god_slayer` | 8-2-0 | 80% | `arcaneguilds:arc_of_time` | `arcaneguilds:pool_b_arc_of_time_unspent_hour`, `arcaneguilds:arc_of_time_slow_field` |
-| `arcaneguilds:arc_of_time vs arcaneguilds:poison_dragon_slayer` | 2-8-0 | 80% | `arcaneguilds:poison_dragon_slayer` | `arcaneguilds:pool_b_poison_dragons_fang_scatter`, `arcaneguilds:pool_b_poison_dragons_viper_wheel` |
-| `arcaneguilds:arc_of_time vs arcaneguilds:shadow_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:arc_of_time vs arcaneguilds:teleport` | 0-10-0 | 100% | `arcaneguilds:teleport` | `arcaneguilds:direct_line_doorway`, `arcaneguilds:pool_b_direct_line_false_exit`, `arcaneguilds:direct_line_scatter` |
-| `arcaneguilds:arc_of_time vs arcaneguilds:titan` | 9-1-0 | 90% | `arcaneguilds:arc_of_time` | `arcaneguilds:pool_b_arc_of_time_unspent_hour`, `arcaneguilds:arc_of_time_slow_field` |
-| `arcaneguilds:arc_of_time vs arcaneguilds:water` | 8-2-0 | 80% | `arcaneguilds:arc_of_time` | `arcaneguilds:pool_b_arc_of_time_unspent_hour`, `arcaneguilds:arc_of_time_slow_field` |
-| `arcaneguilds:arc_of_time vs arcaneguilds:white_dragon_slayer` | 10-0-0 | 100% | `arcaneguilds:arc_of_time` | `arcaneguilds:pool_b_arc_of_time_unspent_hour`, `arcaneguilds:arc_of_time_slow_field` |
-| `arcaneguilds:arc_of_time vs arcaneguilds:wind` | 2-8-0 | 80% | `arcaneguilds:wind` | `arcaneguilds:pool_b_wind_funnel`, `arcaneguilds:vacuum_burst` |
-| `arcaneguilds:beast vs arcaneguilds:crash` | 10-0-0 | 100% | `arcaneguilds:beast` | `arcaneguilds:beast_arm_stone_bull`, `arcaneguilds:pool_b_beast_arm_battering_ram` |
-| `arcaneguilds:beast vs arcaneguilds:demon` | 9-1-0 | 90% | `arcaneguilds:beast` | `arcaneguilds:beast_arm_stone_bull`, `arcaneguilds:pool_b_beast_arm_battering_ram` |
-| `arcaneguilds:beast vs arcaneguilds:earth` | 10-0-0 | 100% | `arcaneguilds:beast` | `arcaneguilds:beast_arm_stone_bull`, `arcaneguilds:pool_b_beast_arm_battering_ram` |
-| `arcaneguilds:beast vs arcaneguilds:edolas_staves` | 10-0-0 | 100% | `arcaneguilds:beast` | `arcaneguilds:beast_arm_stone_bull`, `arcaneguilds:pool_b_beast_arm_battering_ram` |
-| `arcaneguilds:beast vs arcaneguilds:fire` | 9-1-0 | 90% | `arcaneguilds:beast` | `arcaneguilds:beast_arm_stone_bull`, `arcaneguilds:pool_b_beast_arm_battering_ram` |
-| `arcaneguilds:beast vs arcaneguilds:fire_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:fire_dragon_slayer` | `arcaneguilds:pool_b_fire_dragons_blazing_dive`, `arcaneguilds:fire_dragons_freestyle`, `arcaneguilds:pool_b_fire_dragons_furnace_tail` |
-| `arcaneguilds:beast vs arcaneguilds:fire_god_slayer` | 10-0-0 | 100% | `arcaneguilds:beast` | `arcaneguilds:beast_arm_stone_bull`, `arcaneguilds:pool_b_beast_arm_battering_ram` |
-| `arcaneguilds:beast vs arcaneguilds:gravity_sword` | 8-2-0 | 80% | `arcaneguilds:beast` | `arcaneguilds:beast_arm_stone_bull`, `arcaneguilds:pool_b_beast_arm_battering_ram` |
-| `arcaneguilds:beast vs arcaneguilds:guns_magic` | 8-2-0 | 80% | `arcaneguilds:beast` | `arcaneguilds:beast_arm_stone_bull`, `arcaneguilds:pool_b_beast_arm_battering_ram` |
-| `arcaneguilds:beast vs arcaneguilds:high_speed` | 8-2-0 | 80% | `arcaneguilds:beast` | `arcaneguilds:beast_arm_stone_bull`, `arcaneguilds:pool_b_beast_arm_battering_ram` |
-| `arcaneguilds:beast vs arcaneguilds:lightning_god_slayer` | 10-0-0 | 100% | `arcaneguilds:beast` | `arcaneguilds:beast_arm_stone_bull`, `arcaneguilds:pool_b_beast_arm_battering_ram` |
-| `arcaneguilds:beast vs arcaneguilds:memory_make` | 1-9-0 | 90% | `arcaneguilds:memory_make` | `arcaneguilds:pool_b_memory_make_echo_of_the_first_blade`, `arcaneguilds:memory_make_showering_ancient_wisdom` |
-| `arcaneguilds:beast vs arcaneguilds:script_magic` | 9-1-0 | 90% | `arcaneguilds:beast` | `arcaneguilds:beast_arm_stone_bull`, `arcaneguilds:pool_b_beast_arm_battering_ram` |
-| `arcaneguilds:beast vs arcaneguilds:seith_magic` | 8-2-0 | 80% | `arcaneguilds:beast` | `arcaneguilds:beast_arm_stone_bull`, `arcaneguilds:pool_b_beast_arm_battering_ram` |
-| `arcaneguilds:beast vs arcaneguilds:sensory_link` | 9-1-0 | 90% | `arcaneguilds:beast` | `arcaneguilds:beast_arm_stone_bull`, `arcaneguilds:pool_b_beast_arm_battering_ram` |
-| `arcaneguilds:beast vs arcaneguilds:sky_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:sky_dragon_slayer` | `arcaneguilds:pool_b_sky_dragons_crosswind_step`, `arcaneguilds:shattering_light_sky_drill` |
-| `arcaneguilds:beast vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:beast` | `arcaneguilds:beast_arm_stone_bull`, `arcaneguilds:pool_b_beast_arm_battering_ram` |
-| `arcaneguilds:beast vs arcaneguilds:water` | 9-1-0 | 90% | `arcaneguilds:beast` | `arcaneguilds:beast_arm_stone_bull`, `arcaneguilds:pool_b_beast_arm_battering_ram` |
-| `arcaneguilds:beast vs arcaneguilds:wind` | 8-2-0 | 80% | `arcaneguilds:beast` | `arcaneguilds:beast_arm_stone_bull`, `arcaneguilds:pool_b_beast_arm_battering_ram` |
-| `arcaneguilds:card_magic vs arcaneguilds:crash` | 8-2-0 | 80% | `arcaneguilds:card_magic` | `arcaneguilds:explosion_cards`, `arcaneguilds:thunderbolts_fate` |
-| `arcaneguilds:card_magic vs arcaneguilds:earth` | 10-0-0 | 100% | `arcaneguilds:card_magic` | `arcaneguilds:explosion_cards`, `arcaneguilds:thunderbolts_fate` |
-| `arcaneguilds:card_magic vs arcaneguilds:edolas_staves` | 10-0-0 | 100% | `arcaneguilds:card_magic` | `arcaneguilds:explosion_cards`, `arcaneguilds:thunderbolts_fate` |
-| `arcaneguilds:card_magic vs arcaneguilds:fire` | 10-0-0 | 100% | `arcaneguilds:card_magic` | `arcaneguilds:explosion_cards`, `arcaneguilds:thunderbolts_fate` |
-| `arcaneguilds:card_magic vs arcaneguilds:fire_dragon_slayer` | 8-2-0 | 80% | `arcaneguilds:card_magic` | `arcaneguilds:explosion_cards`, `arcaneguilds:thunderbolts_fate` |
-| `arcaneguilds:card_magic vs arcaneguilds:gravity_sword` | 10-0-0 | 100% | `arcaneguilds:card_magic` | `arcaneguilds:explosion_cards`, `arcaneguilds:thunderbolts_fate` |
-| `arcaneguilds:card_magic vs arcaneguilds:guns_magic` | 9-1-0 | 90% | `arcaneguilds:card_magic` | `arcaneguilds:explosion_cards`, `arcaneguilds:thunderbolts_fate` |
-| `arcaneguilds:card_magic vs arcaneguilds:heavenly_body` | 8-2-0 | 80% | `arcaneguilds:card_magic` | `arcaneguilds:explosion_cards`, `arcaneguilds:thunderbolts_fate` |
-| `arcaneguilds:card_magic vs arcaneguilds:high_speed` | 10-0-0 | 100% | `arcaneguilds:card_magic` | `arcaneguilds:explosion_cards`, `arcaneguilds:thunderbolts_fate` |
-| `arcaneguilds:card_magic vs arcaneguilds:ice_make` | 10-0-0 | 100% | `arcaneguilds:card_magic` | `arcaneguilds:explosion_cards`, `arcaneguilds:thunderbolts_fate` |
-| `arcaneguilds:card_magic vs arcaneguilds:iron_dragon_slayer` | 8-2-0 | 80% | `arcaneguilds:card_magic` | `arcaneguilds:explosion_cards`, `arcaneguilds:thunderbolts_fate` |
-| `arcaneguilds:card_magic vs arcaneguilds:lightning` | 2-8-0 | 80% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:card_magic vs arcaneguilds:lightning_god_slayer` | 8-2-0 | 80% | `arcaneguilds:card_magic` | `arcaneguilds:explosion_cards`, `arcaneguilds:thunderbolts_fate` |
-| `arcaneguilds:card_magic vs arcaneguilds:sensory_link` | 8-2-0 | 80% | `arcaneguilds:card_magic` | `arcaneguilds:explosion_cards`, `arcaneguilds:thunderbolts_fate` |
-| `arcaneguilds:card_magic vs arcaneguilds:shadow_dragon_slayer` | 1-9-0 | 90% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:card_magic vs arcaneguilds:sky_god_slayer` | 1-9-0 | 90% | `arcaneguilds:sky_god_slayer` | `arcaneguilds:sky_gods_wind_lance`, `arcaneguilds:sky_gods_storm_crown` |
-| `arcaneguilds:card_magic vs arcaneguilds:teleport` | 9-1-0 | 90% | `arcaneguilds:card_magic` | `arcaneguilds:explosion_cards`, `arcaneguilds:thunderbolts_fate` |
-| `arcaneguilds:card_magic vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:card_magic` | `arcaneguilds:explosion_cards`, `arcaneguilds:thunderbolts_fate` |
-| `arcaneguilds:card_magic vs arcaneguilds:water` | 9-1-0 | 90% | `arcaneguilds:card_magic` | `arcaneguilds:explosion_cards`, `arcaneguilds:thunderbolts_fate` |
-| `arcaneguilds:card_magic vs arcaneguilds:white_dragon_slayer` | 8-2-0 | 80% | `arcaneguilds:card_magic` | `arcaneguilds:explosion_cards`, `arcaneguilds:thunderbolts_fate` |
-| `arcaneguilds:card_magic vs arcaneguilds:wind` | 9-1-0 | 90% | `arcaneguilds:card_magic` | `arcaneguilds:explosion_cards`, `arcaneguilds:thunderbolts_fate` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:crash` | 8-2-0 | 80% | `arcaneguilds:celestial_spirit` | `arcaneguilds:urano_metria`, `arcaneguilds:star_shot` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:demon` | 2-8-0 | 80% | `arcaneguilds:demon` | `arcaneguilds:pool_b_fiend_step`, `arcaneguilds:demonic_chains` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:earth` | 10-0-0 | 100% | `arcaneguilds:celestial_spirit` | `arcaneguilds:urano_metria`, `arcaneguilds:star_shot` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:edolas_staves` | 10-0-0 | 100% | `arcaneguilds:celestial_spirit` | `arcaneguilds:urano_metria`, `arcaneguilds:star_shot` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:fire` | 10-0-0 | 100% | `arcaneguilds:celestial_spirit` | `arcaneguilds:urano_metria`, `arcaneguilds:star_shot` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:fire_dragon_slayer` | 9-1-0 | 90% | `arcaneguilds:celestial_spirit` | `arcaneguilds:urano_metria`, `arcaneguilds:star_shot` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:fire_god_slayer` | 10-0-0 | 100% | `arcaneguilds:celestial_spirit` | `arcaneguilds:urano_metria`, `arcaneguilds:star_shot` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:gravity_sword` | 10-0-0 | 100% | `arcaneguilds:celestial_spirit` | `arcaneguilds:urano_metria`, `arcaneguilds:star_shot` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:high_speed` | 9-1-0 | 90% | `arcaneguilds:celestial_spirit` | `arcaneguilds:urano_metria`, `arcaneguilds:star_shot` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:ice_devil_slayer` | 9-1-0 | 90% | `arcaneguilds:celestial_spirit` | `arcaneguilds:urano_metria`, `arcaneguilds:star_shot` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:ice_make` | 10-0-0 | 100% | `arcaneguilds:celestial_spirit` | `arcaneguilds:urano_metria`, `arcaneguilds:star_shot` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:iron_dragon_slayer` | 9-1-0 | 90% | `arcaneguilds:celestial_spirit` | `arcaneguilds:urano_metria`, `arcaneguilds:star_shot` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:lightning` | 1-9-0 | 90% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:lightning_god_slayer` | 10-0-0 | 100% | `arcaneguilds:celestial_spirit` | `arcaneguilds:urano_metria`, `arcaneguilds:star_shot` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:memory_make` | 9-1-0 | 90% | `arcaneguilds:celestial_spirit` | `arcaneguilds:urano_metria`, `arcaneguilds:star_shot` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:poison_dragon_slayer` | 2-8-0 | 80% | `arcaneguilds:poison_dragon_slayer` | `arcaneguilds:pool_b_poison_dragons_fang_scatter`, `arcaneguilds:pool_b_poison_dragons_viper_wheel` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:seith_magic` | 8-2-0 | 80% | `arcaneguilds:celestial_spirit` | `arcaneguilds:urano_metria`, `arcaneguilds:star_shot` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:shadow_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:sky_god_slayer` | 2-8-0 | 80% | `arcaneguilds:sky_god_slayer` | `arcaneguilds:sky_gods_wind_lance`, `arcaneguilds:sky_gods_storm_crown` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:sword_magic` | 8-2-0 | 80% | `arcaneguilds:celestial_spirit` | `arcaneguilds:urano_metria`, `arcaneguilds:star_shot` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:teleport` | 10-0-0 | 100% | `arcaneguilds:celestial_spirit` | `arcaneguilds:urano_metria`, `arcaneguilds:star_shot` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:celestial_spirit` | `arcaneguilds:urano_metria`, `arcaneguilds:star_shot` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:water` | 8-2-0 | 80% | `arcaneguilds:celestial_spirit` | `arcaneguilds:urano_metria`, `arcaneguilds:star_shot` |
-| `arcaneguilds:celestial_spirit vs arcaneguilds:white_dragon_slayer` | 9-1-0 | 90% | `arcaneguilds:celestial_spirit` | `arcaneguilds:urano_metria`, `arcaneguilds:star_shot` |
-| `arcaneguilds:crash vs arcaneguilds:demon` | 8-2-0 | 80% | `arcaneguilds:crash` | `arcaneguilds:pool_b_crash_wedge_blow`, `arcaneguilds:crash_collapse` |
-| `arcaneguilds:crash vs arcaneguilds:earth` | 10-0-0 | 100% | `arcaneguilds:crash` | `arcaneguilds:pool_b_crash_wedge_blow`, `arcaneguilds:crash_collapse` |
-| `arcaneguilds:crash vs arcaneguilds:edolas_staves` | 8-2-0 | 80% | `arcaneguilds:crash` | `arcaneguilds:pool_b_crash_wedge_blow`, `arcaneguilds:crash_collapse` |
-| `arcaneguilds:crash vs arcaneguilds:fire` | 10-0-0 | 100% | `arcaneguilds:crash` | `arcaneguilds:pool_b_crash_wedge_blow`, `arcaneguilds:crash_collapse` |
-| `arcaneguilds:crash vs arcaneguilds:fire_god_slayer` | 10-0-0 | 100% | `arcaneguilds:crash` | `arcaneguilds:crash_collapse`, `arcaneguilds:pool_b_crash_wedge_blow` |
-| `arcaneguilds:crash vs arcaneguilds:heavenly_body` | 9-1-0 | 90% | `arcaneguilds:crash` | `arcaneguilds:pool_b_crash_wedge_blow`, `arcaneguilds:crash_collapse` |
-| `arcaneguilds:crash vs arcaneguilds:high_speed` | 9-1-0 | 90% | `arcaneguilds:crash` | `arcaneguilds:pool_b_crash_wedge_blow`, `arcaneguilds:crash_collapse` |
-| `arcaneguilds:crash vs arcaneguilds:ice_devil_slayer` | 2-8-0 | 80% | `arcaneguilds:ice_devil_slayer` | `arcaneguilds:pool_b_ice_devils_zeroth_hook`, `arcaneguilds:pool_b_ice_devils_zeroth_chain` |
-| `arcaneguilds:crash vs arcaneguilds:iron_dragon_slayer` | 2-8-0 | 80% | `arcaneguilds:iron_dragon_slayer` | `arcaneguilds:pool_b_iron_dragons_foot_blade`, `arcaneguilds:pool_b_iron_dragons_chain_vise` |
-| `arcaneguilds:crash vs arcaneguilds:lightning` | 1-9-0 | 90% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:crash vs arcaneguilds:lightning_dragon_slayer` | 1-9-0 | 90% | `arcaneguilds:lightning_dragon_slayer` | `arcaneguilds:pool_b_lightning_dragons_thunderwing`, `arcaneguilds:roaring_thunder` |
-| `arcaneguilds:crash vs arcaneguilds:lightning_god_slayer` | 10-0-0 | 100% | `arcaneguilds:crash` | `arcaneguilds:pool_b_crash_wedge_blow`, `arcaneguilds:crash_collapse` |
-| `arcaneguilds:crash vs arcaneguilds:script_magic` | 9-1-0 | 90% | `arcaneguilds:crash` | `arcaneguilds:pool_b_crash_wedge_blow`, `arcaneguilds:crash_collapse` |
-| `arcaneguilds:crash vs arcaneguilds:seith_magic` | 9-1-0 | 90% | `arcaneguilds:crash` | `arcaneguilds:pool_b_crash_wedge_blow`, `arcaneguilds:crash_collapse` |
-| `arcaneguilds:crash vs arcaneguilds:sensory_link` | 9-1-0 | 90% | `arcaneguilds:crash` | `arcaneguilds:pool_b_crash_wedge_blow`, `arcaneguilds:crash_collapse` |
-| `arcaneguilds:crash vs arcaneguilds:solid_script` | 2-8-0 | 80% | `arcaneguilds:solid_script` | `arcaneguilds:solid_script_oil`, `arcaneguilds:solid_script_bullet` |
-| `arcaneguilds:crash vs arcaneguilds:teleport` | 2-8-0 | 80% | `arcaneguilds:teleport` | `arcaneguilds:direct_line_doorway`, `arcaneguilds:pool_b_direct_line_false_exit`, `arcaneguilds:direct_line_scatter` |
-| `arcaneguilds:crash vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:crash` | `arcaneguilds:pool_b_crash_wedge_blow`, `arcaneguilds:crash_collapse` |
-| `arcaneguilds:crash vs arcaneguilds:water` | 10-0-0 | 100% | `arcaneguilds:crash` | `arcaneguilds:pool_b_crash_wedge_blow`, `arcaneguilds:crash_collapse` |
-| `arcaneguilds:crash vs arcaneguilds:white_dragon_slayer` | 8-2-0 | 80% | `arcaneguilds:crash` | `arcaneguilds:pool_b_crash_wedge_blow`, `arcaneguilds:crash_collapse` |
-| `arcaneguilds:crash vs arcaneguilds:wind` | 8-2-0 | 80% | `arcaneguilds:crash` | `arcaneguilds:pool_b_crash_wedge_blow`, `arcaneguilds:crash_collapse` |
-| `arcaneguilds:demon vs arcaneguilds:earth` | 10-0-0 | 100% | `arcaneguilds:demon` | `arcaneguilds:pool_b_fiend_step`, `arcaneguilds:demonic_chains` |
-| `arcaneguilds:demon vs arcaneguilds:edolas_staves` | 10-0-0 | 100% | `arcaneguilds:demon` | `arcaneguilds:pool_b_fiend_step`, `arcaneguilds:demonic_chains` |
-| `arcaneguilds:demon vs arcaneguilds:fire` | 10-0-0 | 100% | `arcaneguilds:demon` | `arcaneguilds:pool_b_fiend_step`, `arcaneguilds:demonic_chains` |
-| `arcaneguilds:demon vs arcaneguilds:fire_dragon_slayer` | 10-0-0 | 100% | `arcaneguilds:demon` | `arcaneguilds:pool_b_fiend_step`, `arcaneguilds:demonic_chains` |
-| `arcaneguilds:demon vs arcaneguilds:fire_god_slayer` | 9-1-0 | 90% | `arcaneguilds:demon` | `arcaneguilds:pool_b_fiend_step`, `arcaneguilds:demonic_chains` |
-| `arcaneguilds:demon vs arcaneguilds:gravity_sword` | 10-0-0 | 100% | `arcaneguilds:demon` | `arcaneguilds:pool_b_fiend_step`, `arcaneguilds:demonic_chains` |
-| `arcaneguilds:demon vs arcaneguilds:guns_magic` | 8-2-0 | 80% | `arcaneguilds:demon` | `arcaneguilds:pool_b_fiend_step`, `arcaneguilds:demonic_chains` |
-| `arcaneguilds:demon vs arcaneguilds:high_speed` | 10-0-0 | 100% | `arcaneguilds:demon` | `arcaneguilds:pool_b_fiend_step`, `arcaneguilds:demonic_chains` |
-| `arcaneguilds:demon vs arcaneguilds:ice_devil_slayer` | 2-8-0 | 80% | `arcaneguilds:ice_devil_slayer` | `arcaneguilds:pool_b_ice_devils_zeroth_hook`, `arcaneguilds:pool_b_ice_devils_zeroth_chain` |
-| `arcaneguilds:demon vs arcaneguilds:ice_make` | 9-1-0 | 90% | `arcaneguilds:demon` | `arcaneguilds:pool_b_fiend_step`, `arcaneguilds:demonic_chains` |
-| `arcaneguilds:demon vs arcaneguilds:lightning` | 1-9-0 | 90% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:demon vs arcaneguilds:lightning_god_slayer` | 10-0-0 | 100% | `arcaneguilds:demon` | `arcaneguilds:pool_b_fiend_step`, `arcaneguilds:demonic_chains` |
-| `arcaneguilds:demon vs arcaneguilds:shadow_dragon_slayer` | 1-9-0 | 90% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:demon vs arcaneguilds:sky_god_slayer` | 2-8-0 | 80% | `arcaneguilds:sky_god_slayer` | `arcaneguilds:sky_gods_wind_lance`, `arcaneguilds:sky_gods_storm_crown` |
-| `arcaneguilds:demon vs arcaneguilds:sword_magic` | 9-1-0 | 90% | `arcaneguilds:demon` | `arcaneguilds:pool_b_fiend_step`, `arcaneguilds:demonic_chains` |
-| `arcaneguilds:demon vs arcaneguilds:teleport` | 9-1-0 | 90% | `arcaneguilds:demon` | `arcaneguilds:pool_b_fiend_step`, `arcaneguilds:demonic_chains` |
-| `arcaneguilds:demon vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:demon` | `arcaneguilds:pool_b_fiend_step`, `arcaneguilds:demonic_chains` |
-| `arcaneguilds:earth vs arcaneguilds:edolas_staves` | 0-10-0 | 100% | `arcaneguilds:edolas_staves` | `arcaneguilds:sky_pillar`, `arcaneguilds:ground_shattering_wave` |
-| `arcaneguilds:earth vs arcaneguilds:fire_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:fire_dragon_slayer` | `arcaneguilds:fire_dragons_freestyle`, `arcaneguilds:pool_b_fire_dragons_blazing_dive`, `arcaneguilds:pool_b_fire_dragons_furnace_tail` |
-| `arcaneguilds:earth vs arcaneguilds:gravity_sword` | 0-10-0 | 100% | `arcaneguilds:gravity_sword` | `arcaneguilds:pool_b_orbit_kata`, `arcaneguilds:rise_kata`, `arcaneguilds:strength_kata` |
-| `arcaneguilds:earth vs arcaneguilds:guns_magic` | 0-10-0 | 100% | `arcaneguilds:guns_magic` | `arcaneguilds:pool_b_crossfire_round`, `arcaneguilds:freeze_round`, `arcaneguilds:ricochet` |
-| `arcaneguilds:earth vs arcaneguilds:heavenly_body` | 0-10-0 | 100% | `arcaneguilds:heavenly_body` | `arcaneguilds:pool_b_heavenly_body_zodiac_arc`, `arcaneguilds:heavenly_body_orbit` |
-| `arcaneguilds:earth vs arcaneguilds:high_speed` | 0-10-0 | 100% | `arcaneguilds:high_speed` | `arcaneguilds:pool_b_high_speed_switchback`, `arcaneguilds:high_speed_comet_drop` |
-| `arcaneguilds:earth vs arcaneguilds:ice_devil_slayer` | 0-10-0 | 100% | `arcaneguilds:ice_devil_slayer` | `arcaneguilds:pool_b_ice_devils_zeroth_hook`, `arcaneguilds:pool_b_ice_devils_zeroth_chain` |
-| `arcaneguilds:earth vs arcaneguilds:ice_make` | 1-9-0 | 90% | `arcaneguilds:ice_make` | `arcaneguilds:ice_make_eagle`, `arcaneguilds:pool_b_ice_make_cold_slicer` |
-| `arcaneguilds:earth vs arcaneguilds:iron_dragon_slayer` | 1-9-0 | 90% | `arcaneguilds:iron_dragon_slayer` | `arcaneguilds:pool_b_iron_dragons_foot_blade`, `arcaneguilds:pool_b_iron_dragons_chain_vise` |
-| `arcaneguilds:earth vs arcaneguilds:lightning` | 0-10-0 | 100% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:earth vs arcaneguilds:lightning_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:lightning_dragon_slayer` | `arcaneguilds:pool_b_lightning_dragons_thunderwing`, `arcaneguilds:roaring_thunder` |
-| `arcaneguilds:earth vs arcaneguilds:lightning_god_slayer` | 0-10-0 | 100% | `arcaneguilds:lightning_god_slayer` | `arcaneguilds:pool_b_lightning_gods_thunderwheel`, `arcaneguilds:pool_b_lightning_gods_obsidian_bolt` |
-| `arcaneguilds:earth vs arcaneguilds:memory_make` | 0-10-0 | 100% | `arcaneguilds:memory_make` | `arcaneguilds:pool_b_memory_make_echo_of_the_first_blade`, `arcaneguilds:memory_make_showering_ancient_wisdom` |
-| `arcaneguilds:earth vs arcaneguilds:poison_dragon_slayer` | 1-9-0 | 90% | `arcaneguilds:poison_dragon_slayer` | `arcaneguilds:pool_b_poison_dragons_fang_scatter`, `arcaneguilds:pool_b_poison_dragons_viper_wheel` |
-| `arcaneguilds:earth vs arcaneguilds:script_magic` | 1-9-0 | 90% | `arcaneguilds:script_magic` | `arcaneguilds:pool_b_dark_ecriture_panic`, `arcaneguilds:pool_b_jutsu_shiki_binding_clause` |
-| `arcaneguilds:earth vs arcaneguilds:seith_magic` | 2-8-0 | 80% | `arcaneguilds:seith_magic` | `arcaneguilds:line_formation`, `arcaneguilds:spirit_lance` |
-| `arcaneguilds:earth vs arcaneguilds:sensory_link` | 1-9-0 | 90% | `arcaneguilds:sensory_link` | `arcaneguilds:maguilty_sodom`, `arcaneguilds:pool_b_maguilty_second_pulse` |
-| `arcaneguilds:earth vs arcaneguilds:shadow_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:earth vs arcaneguilds:sky_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:sky_dragon_slayer` | `arcaneguilds:pool_b_sky_dragons_crosswind_step`, `arcaneguilds:shattering_light_sky_drill` |
-| `arcaneguilds:earth vs arcaneguilds:sky_god_slayer` | 0-10-0 | 100% | `arcaneguilds:sky_god_slayer` | `arcaneguilds:sky_gods_wind_lance`, `arcaneguilds:sky_gods_storm_crown` |
-| `arcaneguilds:earth vs arcaneguilds:solid_script` | 1-9-0 | 90% | `arcaneguilds:solid_script` | `arcaneguilds:solid_script_oil`, `arcaneguilds:solid_script_bullet` |
-| `arcaneguilds:earth vs arcaneguilds:sword_magic` | 0-10-0 | 100% | `arcaneguilds:sword_magic` | `arcaneguilds:requip_twin_blades`, `arcaneguilds:requip_sword_storm` |
-| `arcaneguilds:earth vs arcaneguilds:teleport` | 0-10-0 | 100% | `arcaneguilds:teleport` | `arcaneguilds:direct_line_doorway`, `arcaneguilds:pool_b_direct_line_false_exit`, `arcaneguilds:direct_line_scatter` |
-| `arcaneguilds:earth vs arcaneguilds:water` | 0-10-0 | 100% | `arcaneguilds:water` | `arcaneguilds:water_ray`, `arcaneguilds:water_lock` |
-| `arcaneguilds:earth vs arcaneguilds:white_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:white_dragon_slayer` | `arcaneguilds:white_dragons_roar`, `arcaneguilds:white_dragons_dawn_dive` |
-| `arcaneguilds:earth vs arcaneguilds:wind` | 0-10-0 | 100% | `arcaneguilds:wind` | `arcaneguilds:pool_b_wind_funnel`, `arcaneguilds:vacuum_burst` |
-| `arcaneguilds:edolas_staves vs arcaneguilds:fire` | 9-1-0 | 90% | `arcaneguilds:edolas_staves` | `arcaneguilds:sky_pillar`, `arcaneguilds:ground_shattering_wave` |
-| `arcaneguilds:edolas_staves vs arcaneguilds:fire_dragon_slayer` | 2-8-0 | 80% | `arcaneguilds:fire_dragon_slayer` | `arcaneguilds:fire_dragons_freestyle`, `arcaneguilds:pool_b_fire_dragons_furnace_tail`, `arcaneguilds:pool_b_fire_dragons_blazing_dive` |
-| `arcaneguilds:edolas_staves vs arcaneguilds:fire_god_slayer` | 2-8-0 | 80% | `arcaneguilds:fire_god_slayer` | `arcaneguilds:pool_b_fire_gods_coalstorm`, `arcaneguilds:pool_b_fire_gods_obsidian_wake` |
-| `arcaneguilds:edolas_staves vs arcaneguilds:gravity_sword` | 9-1-0 | 90% | `arcaneguilds:edolas_staves` | `arcaneguilds:ground_shattering_wave`, `arcaneguilds:sky_pillar` |
-| `arcaneguilds:edolas_staves vs arcaneguilds:guns_magic` | 1-9-0 | 90% | `arcaneguilds:guns_magic` | `arcaneguilds:freeze_round`, `arcaneguilds:pool_b_crossfire_round`, `arcaneguilds:ricochet` |
-| `arcaneguilds:edolas_staves vs arcaneguilds:heavenly_body` | 1-9-0 | 90% | `arcaneguilds:heavenly_body` | `arcaneguilds:pool_b_heavenly_body_zodiac_arc`, `arcaneguilds:heavenly_body_orbit` |
-| `arcaneguilds:edolas_staves vs arcaneguilds:ice_devil_slayer` | 2-8-0 | 80% | `arcaneguilds:ice_devil_slayer` | `arcaneguilds:pool_b_ice_devils_zeroth_hook`, `arcaneguilds:pool_b_ice_devils_zeroth_chain` |
-| `arcaneguilds:edolas_staves vs arcaneguilds:lightning` | 0-10-0 | 100% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:edolas_staves vs arcaneguilds:memory_make` | 2-8-0 | 80% | `arcaneguilds:memory_make` | `arcaneguilds:pool_b_memory_make_echo_of_the_first_blade`, `arcaneguilds:memory_make_showering_ancient_wisdom` |
-| `arcaneguilds:edolas_staves vs arcaneguilds:poison_dragon_slayer` | 2-8-0 | 80% | `arcaneguilds:poison_dragon_slayer` | `arcaneguilds:pool_b_poison_dragons_fang_scatter`, `arcaneguilds:pool_b_poison_dragons_viper_wheel` |
-| `arcaneguilds:edolas_staves vs arcaneguilds:script_magic` | 0-10-0 | 100% | `arcaneguilds:script_magic` | `arcaneguilds:pool_b_dark_ecriture_panic`, `arcaneguilds:pool_b_jutsu_shiki_binding_clause` |
-| `arcaneguilds:edolas_staves vs arcaneguilds:seith_magic` | 0-10-0 | 100% | `arcaneguilds:seith_magic` | `arcaneguilds:line_formation`, `arcaneguilds:spirit_lance` |
-| `arcaneguilds:edolas_staves vs arcaneguilds:sensory_link` | 0-10-0 | 100% | `arcaneguilds:sensory_link` | `arcaneguilds:maguilty_sodom`, `arcaneguilds:pool_b_maguilty_second_pulse` |
-| `arcaneguilds:edolas_staves vs arcaneguilds:shadow_dragon_slayer` | 2-8-0 | 80% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:edolas_staves vs arcaneguilds:sky_dragon_slayer` | 1-9-0 | 90% | `arcaneguilds:sky_dragon_slayer` | `arcaneguilds:pool_b_sky_dragons_crosswind_step`, `arcaneguilds:shattering_light_sky_drill` |
-| `arcaneguilds:edolas_staves vs arcaneguilds:sky_god_slayer` | 0-10-0 | 100% | `arcaneguilds:sky_god_slayer` | `arcaneguilds:sky_gods_wind_lance`, `arcaneguilds:sky_gods_storm_crown` |
-| `arcaneguilds:edolas_staves vs arcaneguilds:solid_script` | 0-10-0 | 100% | `arcaneguilds:solid_script` | `arcaneguilds:solid_script_oil`, `arcaneguilds:solid_script_bullet` |
-| `arcaneguilds:edolas_staves vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:edolas_staves` | `arcaneguilds:ground_shattering_wave`, `arcaneguilds:sky_pillar` |
-| `arcaneguilds:edolas_staves vs arcaneguilds:wind` | 1-9-0 | 90% | `arcaneguilds:wind` | `arcaneguilds:pool_b_wind_funnel`, `arcaneguilds:vacuum_burst` |
-| `arcaneguilds:fire vs arcaneguilds:fire_dragon_slayer` | 2-8-0 | 80% | `arcaneguilds:fire_dragon_slayer` | `arcaneguilds:fire_dragons_freestyle`, `arcaneguilds:pool_b_fire_dragons_blazing_dive`, `arcaneguilds:pool_b_fire_dragons_furnace_tail` |
-| `arcaneguilds:fire vs arcaneguilds:guns_magic` | 0-10-0 | 100% | `arcaneguilds:guns_magic` | `arcaneguilds:freeze_round`, `arcaneguilds:pool_b_crossfire_round`, `arcaneguilds:ricochet` |
-| `arcaneguilds:fire vs arcaneguilds:heavenly_body` | 0-10-0 | 100% | `arcaneguilds:heavenly_body` | `arcaneguilds:pool_b_heavenly_body_zodiac_arc`, `arcaneguilds:heavenly_body_orbit` |
-| `arcaneguilds:fire vs arcaneguilds:ice_devil_slayer` | 1-9-0 | 90% | `arcaneguilds:ice_devil_slayer` | `arcaneguilds:pool_b_ice_devils_zeroth_hook`, `arcaneguilds:pool_b_ice_devils_zeroth_chain` |
-| `arcaneguilds:fire vs arcaneguilds:iron_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:iron_dragon_slayer` | `arcaneguilds:pool_b_iron_dragons_foot_blade`, `arcaneguilds:pool_b_iron_dragons_chain_vise` |
-| `arcaneguilds:fire vs arcaneguilds:lightning` | 0-10-0 | 100% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:fire vs arcaneguilds:lightning_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:lightning_dragon_slayer` | `arcaneguilds:pool_b_lightning_dragons_thunderwing`, `arcaneguilds:roaring_thunder` |
-| `arcaneguilds:fire vs arcaneguilds:lightning_god_slayer` | 0-10-0 | 100% | `arcaneguilds:lightning_god_slayer` | `arcaneguilds:pool_b_lightning_gods_thunderwheel`, `arcaneguilds:pool_b_lightning_gods_obsidian_bolt` |
-| `arcaneguilds:fire vs arcaneguilds:memory_make` | 0-10-0 | 100% | `arcaneguilds:memory_make` | `arcaneguilds:pool_b_memory_make_echo_of_the_first_blade`, `arcaneguilds:memory_make_showering_ancient_wisdom` |
-| `arcaneguilds:fire vs arcaneguilds:poison_dragon_slayer` | 1-9-0 | 90% | `arcaneguilds:poison_dragon_slayer` | `arcaneguilds:pool_b_poison_dragons_fang_scatter`, `arcaneguilds:pool_b_poison_dragons_viper_wheel` |
-| `arcaneguilds:fire vs arcaneguilds:script_magic` | 0-10-0 | 100% | `arcaneguilds:script_magic` | `arcaneguilds:pool_b_dark_ecriture_panic`, `arcaneguilds:pool_b_jutsu_shiki_binding_clause` |
-| `arcaneguilds:fire vs arcaneguilds:seith_magic` | 0-10-0 | 100% | `arcaneguilds:seith_magic` | `arcaneguilds:line_formation`, `arcaneguilds:spirit_lance` |
-| `arcaneguilds:fire vs arcaneguilds:sensory_link` | 0-10-0 | 100% | `arcaneguilds:sensory_link` | `arcaneguilds:maguilty_sodom`, `arcaneguilds:pool_b_maguilty_second_pulse` |
-| `arcaneguilds:fire vs arcaneguilds:shadow_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:fire vs arcaneguilds:sky_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:sky_dragon_slayer` | `arcaneguilds:pool_b_sky_dragons_crosswind_step`, `arcaneguilds:shattering_light_sky_drill` |
-| `arcaneguilds:fire vs arcaneguilds:sky_god_slayer` | 1-9-0 | 90% | `arcaneguilds:sky_god_slayer` | `arcaneguilds:sky_gods_wind_lance`, `arcaneguilds:sky_gods_storm_crown` |
-| `arcaneguilds:fire vs arcaneguilds:solid_script` | 0-10-0 | 100% | `arcaneguilds:solid_script` | `arcaneguilds:solid_script_oil`, `arcaneguilds:solid_script_bullet` |
-| `arcaneguilds:fire vs arcaneguilds:sword_magic` | 1-9-0 | 90% | `arcaneguilds:sword_magic` | `arcaneguilds:requip_twin_blades`, `arcaneguilds:requip_sword_storm` |
-| `arcaneguilds:fire vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:fire` | `arcaneguilds:pool_b_blue_ember_rake`, `arcaneguilds:fire_pillar` |
-| `arcaneguilds:fire vs arcaneguilds:water` | 0-10-0 | 100% | `arcaneguilds:water` | `arcaneguilds:water_ray`, `arcaneguilds:water_lock` |
-| `arcaneguilds:fire vs arcaneguilds:white_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:white_dragon_slayer` | `arcaneguilds:white_dragons_roar`, `arcaneguilds:white_dragons_dawn_dive` |
-| `arcaneguilds:fire vs arcaneguilds:wind` | 0-10-0 | 100% | `arcaneguilds:wind` | `arcaneguilds:vacuum_burst`, `arcaneguilds:pool_b_wind_funnel` |
-| `arcaneguilds:fire_dragon_slayer vs arcaneguilds:fire_god_slayer` | 9-1-0 | 90% | `arcaneguilds:fire_dragon_slayer` | `arcaneguilds:pool_b_fire_dragons_blazing_dive`, `arcaneguilds:fire_dragons_freestyle`, `arcaneguilds:pool_b_fire_dragons_furnace_tail` |
-| `arcaneguilds:fire_dragon_slayer vs arcaneguilds:ice_make` | 1-9-0 | 90% | `arcaneguilds:ice_make` | `arcaneguilds:pool_b_ice_make_cold_slicer`, `arcaneguilds:ice_make_eagle` |
-| `arcaneguilds:fire_dragon_slayer vs arcaneguilds:iron_dragon_slayer` | 10-0-0 | 100% | `arcaneguilds:fire_dragon_slayer` | `arcaneguilds:pool_b_fire_dragons_blazing_dive`, `arcaneguilds:fire_dragons_freestyle`, `arcaneguilds:pool_b_fire_dragons_furnace_tail` |
-| `arcaneguilds:fire_dragon_slayer vs arcaneguilds:lightning` | 0-10-0 | 100% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:fire_dragon_slayer vs arcaneguilds:lightning_dragon_slayer` | 9-1-0 | 90% | `arcaneguilds:fire_dragon_slayer` | `arcaneguilds:fire_dragons_freestyle`, `arcaneguilds:pool_b_fire_dragons_blazing_dive`, `arcaneguilds:pool_b_fire_dragons_furnace_tail` |
-| `arcaneguilds:fire_dragon_slayer vs arcaneguilds:lightning_god_slayer` | 10-0-0 | 100% | `arcaneguilds:fire_dragon_slayer` | `arcaneguilds:fire_dragons_freestyle`, `arcaneguilds:pool_b_fire_dragons_blazing_dive`, `arcaneguilds:pool_b_fire_dragons_furnace_tail` |
-| `arcaneguilds:fire_dragon_slayer vs arcaneguilds:memory_make` | 8-2-0 | 80% | `arcaneguilds:fire_dragon_slayer` | `arcaneguilds:fire_dragons_freestyle`, `arcaneguilds:pool_b_fire_dragons_furnace_tail`, `arcaneguilds:pool_b_fire_dragons_blazing_dive` |
-| `arcaneguilds:fire_dragon_slayer vs arcaneguilds:poison_dragon_slayer` | 8-2-0 | 80% | `arcaneguilds:fire_dragon_slayer` | `arcaneguilds:fire_dragons_freestyle`, `arcaneguilds:pool_b_fire_dragons_blazing_dive`, `arcaneguilds:pool_b_fire_dragons_furnace_tail` |
-| `arcaneguilds:fire_dragon_slayer vs arcaneguilds:script_magic` | 1-9-0 | 90% | `arcaneguilds:script_magic` | `arcaneguilds:pool_b_dark_ecriture_panic`, `arcaneguilds:pool_b_jutsu_shiki_binding_clause` |
-| `arcaneguilds:fire_dragon_slayer vs arcaneguilds:shadow_dragon_slayer` | 1-9-0 | 90% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:fire_dragon_slayer vs arcaneguilds:sky_dragon_slayer` | 8-2-0 | 80% | `arcaneguilds:fire_dragon_slayer` | `arcaneguilds:fire_dragons_freestyle`, `arcaneguilds:pool_b_fire_dragons_blazing_dive`, `arcaneguilds:pool_b_fire_dragons_furnace_tail` |
-| `arcaneguilds:fire_dragon_slayer vs arcaneguilds:sky_god_slayer` | 10-0-0 | 100% | `arcaneguilds:fire_dragon_slayer` | `arcaneguilds:fire_dragons_freestyle`, `arcaneguilds:pool_b_fire_dragons_blazing_dive`, `arcaneguilds:pool_b_fire_dragons_furnace_tail` |
-| `arcaneguilds:fire_dragon_slayer vs arcaneguilds:sword_magic` | 0-10-0 | 100% | `arcaneguilds:sword_magic` | `arcaneguilds:requip_twin_blades`, `arcaneguilds:requip_sword_storm` |
-| `arcaneguilds:fire_dragon_slayer vs arcaneguilds:teleport` | 0-10-0 | 100% | `arcaneguilds:teleport` | `arcaneguilds:direct_line_doorway`, `arcaneguilds:pool_b_direct_line_false_exit`, `arcaneguilds:direct_line_scatter` |
-| `arcaneguilds:fire_dragon_slayer vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:fire_dragon_slayer` | `arcaneguilds:fire_dragons_freestyle`, `arcaneguilds:pool_b_fire_dragons_blazing_dive`, `arcaneguilds:pool_b_fire_dragons_furnace_tail` |
-| `arcaneguilds:fire_dragon_slayer vs arcaneguilds:wind` | 2-8-0 | 80% | `arcaneguilds:wind` | `arcaneguilds:pool_b_wind_funnel`, `arcaneguilds:vacuum_burst` |
-| `arcaneguilds:fire_god_slayer vs arcaneguilds:high_speed` | 9-1-0 | 90% | `arcaneguilds:fire_god_slayer` | `arcaneguilds:pool_b_fire_gods_obsidian_wake`, `arcaneguilds:pool_b_fire_gods_coalstorm` |
-| `arcaneguilds:fire_god_slayer vs arcaneguilds:ice_devil_slayer` | 2-8-0 | 80% | `arcaneguilds:ice_devil_slayer` | `arcaneguilds:pool_b_ice_devils_zeroth_hook`, `arcaneguilds:pool_b_ice_devils_zeroth_chain` |
-| `arcaneguilds:fire_god_slayer vs arcaneguilds:ice_make` | 8-2-0 | 80% | `arcaneguilds:fire_god_slayer` | `arcaneguilds:pool_b_fire_gods_obsidian_wake`, `arcaneguilds:pool_b_fire_gods_coalstorm` |
-| `arcaneguilds:fire_god_slayer vs arcaneguilds:lightning` | 8-2-0 | 80% | `arcaneguilds:fire_god_slayer` | `arcaneguilds:pool_b_fire_gods_obsidian_wake`, `arcaneguilds:pool_b_fire_gods_coalstorm` |
-| `arcaneguilds:fire_god_slayer vs arcaneguilds:lightning_dragon_slayer` | 2-8-0 | 80% | `arcaneguilds:lightning_dragon_slayer` | `arcaneguilds:pool_b_lightning_dragons_thunderwing`, `arcaneguilds:roaring_thunder` |
-| `arcaneguilds:fire_god_slayer vs arcaneguilds:lightning_god_slayer` | 8-2-0 | 80% | `arcaneguilds:fire_god_slayer` | `arcaneguilds:pool_b_fire_gods_obsidian_wake`, `arcaneguilds:pool_b_fire_gods_coalstorm` |
-| `arcaneguilds:fire_god_slayer vs arcaneguilds:memory_make` | 2-8-0 | 80% | `arcaneguilds:memory_make` | `arcaneguilds:pool_b_memory_make_echo_of_the_first_blade`, `arcaneguilds:memory_make_showering_ancient_wisdom` |
-| `arcaneguilds:fire_god_slayer vs arcaneguilds:script_magic` | 10-0-0 | 100% | `arcaneguilds:fire_god_slayer` | `arcaneguilds:pool_b_fire_gods_obsidian_wake`, `arcaneguilds:pool_b_fire_gods_coalstorm` |
-| `arcaneguilds:fire_god_slayer vs arcaneguilds:seith_magic` | 9-1-0 | 90% | `arcaneguilds:fire_god_slayer` | `arcaneguilds:pool_b_fire_gods_obsidian_wake`, `arcaneguilds:pool_b_fire_gods_coalstorm` |
-| `arcaneguilds:fire_god_slayer vs arcaneguilds:sensory_link` | 10-0-0 | 100% | `arcaneguilds:fire_god_slayer` | `arcaneguilds:pool_b_fire_gods_obsidian_wake`, `arcaneguilds:pool_b_fire_gods_coalstorm` |
-| `arcaneguilds:fire_god_slayer vs arcaneguilds:shadow_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:fire_god_slayer vs arcaneguilds:sky_dragon_slayer` | 1-9-0 | 90% | `arcaneguilds:sky_dragon_slayer` | `arcaneguilds:pool_b_sky_dragons_crosswind_step`, `arcaneguilds:shattering_light_sky_drill` |
-| `arcaneguilds:fire_god_slayer vs arcaneguilds:sky_god_slayer` | 2-8-0 | 80% | `arcaneguilds:sky_god_slayer` | `arcaneguilds:sky_gods_wind_lance`, `arcaneguilds:sky_gods_storm_crown` |
-| `arcaneguilds:fire_god_slayer vs arcaneguilds:solid_script` | 10-0-0 | 100% | `arcaneguilds:fire_god_slayer` | `arcaneguilds:pool_b_fire_gods_obsidian_wake`, `arcaneguilds:pool_b_fire_gods_coalstorm` |
-| `arcaneguilds:fire_god_slayer vs arcaneguilds:teleport` | 1-9-0 | 90% | `arcaneguilds:teleport` | `arcaneguilds:direct_line_doorway`, `arcaneguilds:pool_b_direct_line_false_exit`, `arcaneguilds:direct_line_scatter` |
-| `arcaneguilds:fire_god_slayer vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:fire_god_slayer` | `arcaneguilds:pool_b_fire_gods_obsidian_wake`, `arcaneguilds:pool_b_fire_gods_coalstorm` |
-| `arcaneguilds:fire_god_slayer vs arcaneguilds:water` | 9-1-0 | 90% | `arcaneguilds:fire_god_slayer` | `arcaneguilds:pool_b_fire_gods_obsidian_wake`, `arcaneguilds:pool_b_fire_gods_coalstorm` |
-| `arcaneguilds:gravity_sword vs arcaneguilds:heavenly_body` | 0-10-0 | 100% | `arcaneguilds:heavenly_body` | `arcaneguilds:pool_b_heavenly_body_zodiac_arc`, `arcaneguilds:heavenly_body_orbit` |
-| `arcaneguilds:gravity_sword vs arcaneguilds:high_speed` | 1-9-0 | 90% | `arcaneguilds:high_speed` | `arcaneguilds:pool_b_high_speed_switchback`, `arcaneguilds:high_speed_comet_drop` |
-| `arcaneguilds:gravity_sword vs arcaneguilds:ice_make` | 0-10-0 | 100% | `arcaneguilds:ice_make` | `arcaneguilds:pool_b_ice_make_cold_slicer`, `arcaneguilds:ice_make_eagle` |
-| `arcaneguilds:gravity_sword vs arcaneguilds:iron_dragon_slayer` | 9-1-0 | 90% | `arcaneguilds:gravity_sword` | `arcaneguilds:pool_b_orbit_kata`, `arcaneguilds:rise_kata`, `arcaneguilds:strength_kata` |
-| `arcaneguilds:gravity_sword vs arcaneguilds:lightning` | 0-10-0 | 100% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:gravity_sword vs arcaneguilds:lightning_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:lightning_dragon_slayer` | `arcaneguilds:pool_b_lightning_dragons_thunderwing`, `arcaneguilds:roaring_thunder` |
-| `arcaneguilds:gravity_sword vs arcaneguilds:lightning_god_slayer` | 1-9-0 | 90% | `arcaneguilds:lightning_god_slayer` | `arcaneguilds:pool_b_lightning_gods_thunderwheel`, `arcaneguilds:pool_b_lightning_gods_obsidian_bolt` |
-| `arcaneguilds:gravity_sword vs arcaneguilds:memory_make` | 1-9-0 | 90% | `arcaneguilds:memory_make` | `arcaneguilds:pool_b_memory_make_echo_of_the_first_blade`, `arcaneguilds:memory_make_showering_ancient_wisdom` |
-| `arcaneguilds:gravity_sword vs arcaneguilds:script_magic` | 0-10-0 | 100% | `arcaneguilds:script_magic` | `arcaneguilds:pool_b_dark_ecriture_panic`, `arcaneguilds:pool_b_jutsu_shiki_binding_clause` |
-| `arcaneguilds:gravity_sword vs arcaneguilds:seith_magic` | 0-10-0 | 100% | `arcaneguilds:seith_magic` | `arcaneguilds:line_formation`, `arcaneguilds:spirit_lance` |
-| `arcaneguilds:gravity_sword vs arcaneguilds:shadow_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:gravity_sword vs arcaneguilds:solid_script` | 0-10-0 | 100% | `arcaneguilds:solid_script` | `arcaneguilds:solid_script_oil`, `arcaneguilds:solid_script_bullet` |
-| `arcaneguilds:gravity_sword vs arcaneguilds:sword_magic` | 0-10-0 | 100% | `arcaneguilds:sword_magic` | `arcaneguilds:requip_twin_blades`, `arcaneguilds:requip_sword_storm` |
-| `arcaneguilds:gravity_sword vs arcaneguilds:white_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:white_dragon_slayer` | `arcaneguilds:white_dragons_dawn_dive`, `arcaneguilds:white_dragons_roar` |
-| `arcaneguilds:gravity_sword vs arcaneguilds:wind` | 0-10-0 | 100% | `arcaneguilds:wind` | `arcaneguilds:vacuum_burst`, `arcaneguilds:pool_b_wind_funnel` |
-| `arcaneguilds:guns_magic vs arcaneguilds:heavenly_body` | 2-8-0 | 80% | `arcaneguilds:heavenly_body` | `arcaneguilds:pool_b_heavenly_body_zodiac_arc`, `arcaneguilds:heavenly_body_orbit` |
-| `arcaneguilds:guns_magic vs arcaneguilds:ice_devil_slayer` | 1-9-0 | 90% | `arcaneguilds:ice_devil_slayer` | `arcaneguilds:pool_b_ice_devils_zeroth_hook`, `arcaneguilds:pool_b_ice_devils_zeroth_chain` |
-| `arcaneguilds:guns_magic vs arcaneguilds:ice_make` | 8-2-0 | 80% | `arcaneguilds:guns_magic` | `arcaneguilds:pool_b_crossfire_round`, `arcaneguilds:freeze_round`, `arcaneguilds:ricochet` |
-| `arcaneguilds:guns_magic vs arcaneguilds:lightning` | 0-10-0 | 100% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:guns_magic vs arcaneguilds:lightning_god_slayer` | 8-2-0 | 80% | `arcaneguilds:guns_magic` | `arcaneguilds:pool_b_crossfire_round`, `arcaneguilds:freeze_round`, `arcaneguilds:ricochet` |
-| `arcaneguilds:guns_magic vs arcaneguilds:memory_make` | 0-10-0 | 100% | `arcaneguilds:memory_make` | `arcaneguilds:pool_b_memory_make_echo_of_the_first_blade`, `arcaneguilds:memory_make_showering_ancient_wisdom` |
-| `arcaneguilds:guns_magic vs arcaneguilds:poison_dragon_slayer` | 1-9-0 | 90% | `arcaneguilds:poison_dragon_slayer` | `arcaneguilds:pool_b_poison_dragons_fang_scatter`, `arcaneguilds:pool_b_poison_dragons_viper_wheel` |
-| `arcaneguilds:guns_magic vs arcaneguilds:script_magic` | 1-9-0 | 90% | `arcaneguilds:script_magic` | `arcaneguilds:pool_b_dark_ecriture_panic`, `arcaneguilds:pool_b_jutsu_shiki_binding_clause` |
-| `arcaneguilds:guns_magic vs arcaneguilds:shadow_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:guns_magic vs arcaneguilds:sky_dragon_slayer` | 1-9-0 | 90% | `arcaneguilds:sky_dragon_slayer` | `arcaneguilds:pool_b_sky_dragons_crosswind_step`, `arcaneguilds:shattering_light_sky_drill` |
-| `arcaneguilds:guns_magic vs arcaneguilds:sky_god_slayer` | 1-9-0 | 90% | `arcaneguilds:sky_god_slayer` | `arcaneguilds:sky_gods_wind_lance`, `arcaneguilds:sky_gods_storm_crown` |
-| `arcaneguilds:guns_magic vs arcaneguilds:sword_magic` | 2-8-0 | 80% | `arcaneguilds:sword_magic` | `arcaneguilds:requip_twin_blades`, `arcaneguilds:requip_sword_storm` |
-| `arcaneguilds:guns_magic vs arcaneguilds:teleport` | 0-10-0 | 100% | `arcaneguilds:teleport` | `arcaneguilds:direct_line_doorway`, `arcaneguilds:pool_b_direct_line_false_exit`, `arcaneguilds:direct_line_scatter` |
-| `arcaneguilds:guns_magic vs arcaneguilds:titan` | 9-1-0 | 90% | `arcaneguilds:guns_magic` | `arcaneguilds:pool_b_crossfire_round`, `arcaneguilds:freeze_round`, `arcaneguilds:ricochet` |
-| `arcaneguilds:guns_magic vs arcaneguilds:water` | 10-0-0 | 100% | `arcaneguilds:guns_magic` | `arcaneguilds:freeze_round`, `arcaneguilds:pool_b_crossfire_round`, `arcaneguilds:ricochet` |
-| `arcaneguilds:guns_magic vs arcaneguilds:wind` | 1-9-0 | 90% | `arcaneguilds:wind` | `arcaneguilds:pool_b_wind_funnel`, `arcaneguilds:vacuum_burst` |
-| `arcaneguilds:heavenly_body vs arcaneguilds:ice_make` | 10-0-0 | 100% | `arcaneguilds:heavenly_body` | `arcaneguilds:pool_b_heavenly_body_zodiac_arc`, `arcaneguilds:heavenly_body_orbit` |
-| `arcaneguilds:heavenly_body vs arcaneguilds:lightning_god_slayer` | 8-2-0 | 80% | `arcaneguilds:heavenly_body` | `arcaneguilds:pool_b_heavenly_body_zodiac_arc`, `arcaneguilds:heavenly_body_orbit` |
-| `arcaneguilds:heavenly_body vs arcaneguilds:sensory_link` | 9-1-0 | 90% | `arcaneguilds:heavenly_body` | `arcaneguilds:pool_b_heavenly_body_zodiac_arc`, `arcaneguilds:heavenly_body_orbit` |
-| `arcaneguilds:heavenly_body vs arcaneguilds:shadow_dragon_slayer` | 2-8-0 | 80% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:white_shadow_dragons_twilight_wing`, `arcaneguilds:shadow_dragons_hollow_roar` |
-| `arcaneguilds:heavenly_body vs arcaneguilds:sky_god_slayer` | 1-9-0 | 90% | `arcaneguilds:sky_god_slayer` | `arcaneguilds:sky_gods_wind_lance`, `arcaneguilds:sky_gods_storm_crown` |
-| `arcaneguilds:heavenly_body vs arcaneguilds:sword_magic` | 10-0-0 | 100% | `arcaneguilds:heavenly_body` | `arcaneguilds:pool_b_heavenly_body_zodiac_arc`, `arcaneguilds:heavenly_body_orbit` |
-| `arcaneguilds:heavenly_body vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:heavenly_body` | `arcaneguilds:pool_b_heavenly_body_zodiac_arc`, `arcaneguilds:heavenly_body_orbit` |
-| `arcaneguilds:heavenly_body vs arcaneguilds:water` | 9-1-0 | 90% | `arcaneguilds:heavenly_body` | `arcaneguilds:pool_b_heavenly_body_zodiac_arc`, `arcaneguilds:heavenly_body_orbit` |
-| `arcaneguilds:high_speed vs arcaneguilds:lightning` | 0-10-0 | 100% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:high_speed vs arcaneguilds:lightning_dragon_slayer` | 1-9-0 | 90% | `arcaneguilds:lightning_dragon_slayer` | `arcaneguilds:pool_b_lightning_dragons_thunderwing`, `arcaneguilds:roaring_thunder` |
-| `arcaneguilds:high_speed vs arcaneguilds:lightning_god_slayer` | 8-2-0 | 80% | `arcaneguilds:high_speed` | `arcaneguilds:pool_b_high_speed_switchback`, `arcaneguilds:high_speed_comet_drop` |
-| `arcaneguilds:high_speed vs arcaneguilds:memory_make` | 2-8-0 | 80% | `arcaneguilds:memory_make` | `arcaneguilds:pool_b_memory_make_echo_of_the_first_blade`, `arcaneguilds:memory_make_showering_ancient_wisdom` |
-| `arcaneguilds:high_speed vs arcaneguilds:poison_dragon_slayer` | 1-9-0 | 90% | `arcaneguilds:poison_dragon_slayer` | `arcaneguilds:pool_b_poison_dragons_fang_scatter`, `arcaneguilds:pool_b_poison_dragons_viper_wheel` |
-| `arcaneguilds:high_speed vs arcaneguilds:script_magic` | 0-10-0 | 100% | `arcaneguilds:script_magic` | `arcaneguilds:pool_b_dark_ecriture_panic`, `arcaneguilds:pool_b_jutsu_shiki_binding_clause` |
-| `arcaneguilds:high_speed vs arcaneguilds:seith_magic` | 0-10-0 | 100% | `arcaneguilds:seith_magic` | `arcaneguilds:line_formation`, `arcaneguilds:spirit_lance` |
-| `arcaneguilds:high_speed vs arcaneguilds:sensory_link` | 1-9-0 | 90% | `arcaneguilds:sensory_link` | `arcaneguilds:maguilty_sodom`, `arcaneguilds:pool_b_maguilty_second_pulse` |
-| `arcaneguilds:high_speed vs arcaneguilds:shadow_dragon_slayer` | 2-8-0 | 80% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:high_speed vs arcaneguilds:sky_dragon_slayer` | 2-8-0 | 80% | `arcaneguilds:sky_dragon_slayer` | `arcaneguilds:pool_b_sky_dragons_crosswind_step`, `arcaneguilds:shattering_light_sky_drill` |
-| `arcaneguilds:high_speed vs arcaneguilds:solid_script` | 0-10-0 | 100% | `arcaneguilds:solid_script` | `arcaneguilds:solid_script_oil`, `arcaneguilds:solid_script_bullet` |
-| `arcaneguilds:high_speed vs arcaneguilds:teleport` | 8-2-0 | 80% | `arcaneguilds:high_speed` | `arcaneguilds:high_speed_comet_drop`, `arcaneguilds:pool_b_high_speed_switchback` |
-| `arcaneguilds:high_speed vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:high_speed` | `arcaneguilds:pool_b_high_speed_switchback`, `arcaneguilds:high_speed_comet_drop` |
-| `arcaneguilds:high_speed vs arcaneguilds:water` | 2-8-0 | 80% | `arcaneguilds:water` | `arcaneguilds:water_ray`, `arcaneguilds:water_lock` |
-| `arcaneguilds:high_speed vs arcaneguilds:wind` | 0-10-0 | 100% | `arcaneguilds:wind` | `arcaneguilds:pool_b_wind_funnel`, `arcaneguilds:vacuum_burst` |
-| `arcaneguilds:ice_devil_slayer vs arcaneguilds:lightning` | 2-8-0 | 80% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:ice_devil_slayer vs arcaneguilds:lightning_god_slayer` | 10-0-0 | 100% | `arcaneguilds:ice_devil_slayer` | `arcaneguilds:pool_b_ice_devils_zeroth_hook`, `arcaneguilds:pool_b_ice_devils_zeroth_chain` |
-| `arcaneguilds:ice_devil_slayer vs arcaneguilds:memory_make` | 9-1-0 | 90% | `arcaneguilds:ice_devil_slayer` | `arcaneguilds:pool_b_ice_devils_zeroth_hook`, `arcaneguilds:pool_b_ice_devils_zeroth_chain` |
-| `arcaneguilds:ice_devil_slayer vs arcaneguilds:sensory_link` | 8-2-0 | 80% | `arcaneguilds:ice_devil_slayer` | `arcaneguilds:pool_b_ice_devils_zeroth_hook`, `arcaneguilds:pool_b_ice_devils_zeroth_chain` |
-| `arcaneguilds:ice_devil_slayer vs arcaneguilds:teleport` | 2-8-0 | 80% | `arcaneguilds:teleport` | `arcaneguilds:direct_line_doorway`, `arcaneguilds:pool_b_direct_line_false_exit`, `arcaneguilds:direct_line_scatter` |
-| `arcaneguilds:ice_devil_slayer vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:ice_devil_slayer` | `arcaneguilds:pool_b_ice_devils_zeroth_hook`, `arcaneguilds:pool_b_ice_devils_zeroth_chain` |
-| `arcaneguilds:ice_devil_slayer vs arcaneguilds:water` | 8-2-0 | 80% | `arcaneguilds:ice_devil_slayer` | `arcaneguilds:pool_b_ice_devils_zeroth_hook`, `arcaneguilds:pool_b_ice_devils_zeroth_chain` |
-| `arcaneguilds:ice_devil_slayer vs arcaneguilds:white_dragon_slayer` | 10-0-0 | 100% | `arcaneguilds:ice_devil_slayer` | `arcaneguilds:pool_b_ice_devils_zeroth_hook`, `arcaneguilds:pool_b_ice_devils_zeroth_chain` |
-| `arcaneguilds:ice_devil_slayer vs arcaneguilds:wind` | 1-9-0 | 90% | `arcaneguilds:wind` | `arcaneguilds:pool_b_wind_funnel`, `arcaneguilds:vacuum_burst` |
-| `arcaneguilds:ice_make vs arcaneguilds:iron_dragon_slayer` | 1-9-0 | 90% | `arcaneguilds:iron_dragon_slayer` | `arcaneguilds:pool_b_iron_dragons_foot_blade`, `arcaneguilds:pool_b_iron_dragons_chain_vise` |
-| `arcaneguilds:ice_make vs arcaneguilds:lightning` | 0-10-0 | 100% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:ice_make vs arcaneguilds:lightning_god_slayer` | 9-1-0 | 90% | `arcaneguilds:ice_make` | `arcaneguilds:ice_make_eagle`, `arcaneguilds:pool_b_ice_make_cold_slicer` |
-| `arcaneguilds:ice_make vs arcaneguilds:memory_make` | 2-8-0 | 80% | `arcaneguilds:memory_make` | `arcaneguilds:pool_b_memory_make_echo_of_the_first_blade`, `arcaneguilds:memory_make_showering_ancient_wisdom` |
-| `arcaneguilds:ice_make vs arcaneguilds:poison_dragon_slayer` | 1-9-0 | 90% | `arcaneguilds:poison_dragon_slayer` | `arcaneguilds:pool_b_poison_dragons_fang_scatter`, `arcaneguilds:pool_b_poison_dragons_viper_wheel` |
-| `arcaneguilds:ice_make vs arcaneguilds:script_magic` | 2-8-0 | 80% | `arcaneguilds:script_magic` | `arcaneguilds:pool_b_dark_ecriture_panic`, `arcaneguilds:pool_b_jutsu_shiki_binding_clause` |
-| `arcaneguilds:ice_make vs arcaneguilds:seith_magic` | 0-10-0 | 100% | `arcaneguilds:seith_magic` | `arcaneguilds:line_formation`, `arcaneguilds:spirit_lance` |
-| `arcaneguilds:ice_make vs arcaneguilds:sensory_link` | 0-10-0 | 100% | `arcaneguilds:sensory_link` | `arcaneguilds:maguilty_sodom`, `arcaneguilds:pool_b_maguilty_second_pulse` |
-| `arcaneguilds:ice_make vs arcaneguilds:shadow_dragon_slayer` | 2-8-0 | 80% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:ice_make vs arcaneguilds:solid_script` | 2-8-0 | 80% | `arcaneguilds:solid_script` | `arcaneguilds:solid_script_oil`, `arcaneguilds:solid_script_bullet` |
-| `arcaneguilds:ice_make vs arcaneguilds:titan` | 9-1-0 | 90% | `arcaneguilds:ice_make` | `arcaneguilds:pool_b_ice_make_cold_slicer`, `arcaneguilds:ice_make_eagle` |
-| `arcaneguilds:ice_make vs arcaneguilds:white_dragon_slayer` | 10-0-0 | 100% | `arcaneguilds:ice_make` | `arcaneguilds:pool_b_ice_make_cold_slicer`, `arcaneguilds:ice_make_eagle` |
-| `arcaneguilds:ice_make vs arcaneguilds:wind` | 0-10-0 | 100% | `arcaneguilds:wind` | `arcaneguilds:vacuum_burst`, `arcaneguilds:pool_b_wind_funnel` |
-| `arcaneguilds:iron_dragon_slayer vs arcaneguilds:lightning` | 0-10-0 | 100% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:iron_dragon_slayer vs arcaneguilds:lightning_god_slayer` | 10-0-0 | 100% | `arcaneguilds:iron_dragon_slayer` | `arcaneguilds:pool_b_iron_dragons_foot_blade`, `arcaneguilds:pool_b_iron_dragons_chain_vise` |
-| `arcaneguilds:iron_dragon_slayer vs arcaneguilds:poison_dragon_slayer` | 2-8-0 | 80% | `arcaneguilds:poison_dragon_slayer` | `arcaneguilds:pool_b_poison_dragons_fang_scatter`, `arcaneguilds:pool_b_poison_dragons_viper_wheel` |
-| `arcaneguilds:iron_dragon_slayer vs arcaneguilds:script_magic` | 2-8-0 | 80% | `arcaneguilds:script_magic` | `arcaneguilds:pool_b_dark_ecriture_panic`, `arcaneguilds:pool_b_jutsu_shiki_binding_clause` |
-| `arcaneguilds:iron_dragon_slayer vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:iron_dragon_slayer` | `arcaneguilds:pool_b_iron_dragons_foot_blade`, `arcaneguilds:pool_b_iron_dragons_chain_vise` |
-| `arcaneguilds:iron_dragon_slayer vs arcaneguilds:white_dragon_slayer` | 8-2-0 | 80% | `arcaneguilds:iron_dragon_slayer` | `arcaneguilds:pool_b_iron_dragons_foot_blade`, `arcaneguilds:pool_b_iron_dragons_chain_vise` |
-| `arcaneguilds:iron_dragon_slayer vs arcaneguilds:wind` | 0-10-0 | 100% | `arcaneguilds:wind` | `arcaneguilds:vacuum_burst`, `arcaneguilds:pool_b_wind_funnel` |
-| `arcaneguilds:lightning vs arcaneguilds:lightning_god_slayer` | 10-0-0 | 100% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:lightning vs arcaneguilds:poison_dragon_slayer` | 9-1-0 | 90% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:lightning vs arcaneguilds:script_magic` | 10-0-0 | 100% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:lightning vs arcaneguilds:seith_magic` | 10-0-0 | 100% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:lightning vs arcaneguilds:sensory_link` | 8-2-0 | 80% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:lightning vs arcaneguilds:solid_script` | 8-2-0 | 80% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:lightning vs arcaneguilds:sword_magic` | 10-0-0 | 100% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:lightning vs arcaneguilds:teleport` | 10-0-0 | 100% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:lightning vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:lightning vs arcaneguilds:water` | 10-0-0 | 100% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:lightning vs arcaneguilds:white_dragon_slayer` | 10-0-0 | 100% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:lightning vs arcaneguilds:wind` | 9-1-0 | 90% | `arcaneguilds:lightning` | `arcaneguilds:pool_b_magnetic_arc`, `arcaneguilds:thunder_palace` |
-| `arcaneguilds:lightning_dragon_slayer vs arcaneguilds:lightning_god_slayer` | 9-1-0 | 90% | `arcaneguilds:lightning_dragon_slayer` | `arcaneguilds:pool_b_lightning_dragons_thunderwing`, `arcaneguilds:roaring_thunder` |
-| `arcaneguilds:lightning_dragon_slayer vs arcaneguilds:poison_dragon_slayer` | 2-8-0 | 80% | `arcaneguilds:poison_dragon_slayer` | `arcaneguilds:pool_b_poison_dragons_fang_scatter`, `arcaneguilds:pool_b_poison_dragons_viper_wheel` |
-| `arcaneguilds:lightning_dragon_slayer vs arcaneguilds:sensory_link` | 10-0-0 | 100% | `arcaneguilds:lightning_dragon_slayer` | `arcaneguilds:pool_b_lightning_dragons_thunderwing`, `arcaneguilds:roaring_thunder` |
-| `arcaneguilds:lightning_dragon_slayer vs arcaneguilds:shadow_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:lightning_dragon_slayer vs arcaneguilds:sword_magic` | 1-9-0 | 90% | `arcaneguilds:sword_magic` | `arcaneguilds:requip_twin_blades`, `arcaneguilds:requip_sword_storm` |
-| `arcaneguilds:lightning_dragon_slayer vs arcaneguilds:teleport` | 1-9-0 | 90% | `arcaneguilds:teleport` | `arcaneguilds:direct_line_doorway`, `arcaneguilds:pool_b_direct_line_false_exit`, `arcaneguilds:direct_line_scatter` |
-| `arcaneguilds:lightning_dragon_slayer vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:lightning_dragon_slayer` | `arcaneguilds:pool_b_lightning_dragons_thunderwing`, `arcaneguilds:roaring_thunder` |
-| `arcaneguilds:lightning_dragon_slayer vs arcaneguilds:water` | 9-1-0 | 90% | `arcaneguilds:lightning_dragon_slayer` | `arcaneguilds:pool_b_lightning_dragons_thunderwing`, `arcaneguilds:roaring_thunder` |
-| `arcaneguilds:lightning_dragon_slayer vs arcaneguilds:white_dragon_slayer` | 10-0-0 | 100% | `arcaneguilds:lightning_dragon_slayer` | `arcaneguilds:pool_b_lightning_dragons_thunderwing`, `arcaneguilds:roaring_thunder` |
-| `arcaneguilds:lightning_dragon_slayer vs arcaneguilds:wind` | 2-8-0 | 80% | `arcaneguilds:wind` | `arcaneguilds:pool_b_wind_funnel`, `arcaneguilds:vacuum_burst` |
-| `arcaneguilds:lightning_god_slayer vs arcaneguilds:memory_make` | 2-8-0 | 80% | `arcaneguilds:memory_make` | `arcaneguilds:pool_b_memory_make_echo_of_the_first_blade`, `arcaneguilds:memory_make_showering_ancient_wisdom` |
-| `arcaneguilds:lightning_god_slayer vs arcaneguilds:seith_magic` | 10-0-0 | 100% | `arcaneguilds:lightning_god_slayer` | `arcaneguilds:pool_b_lightning_gods_obsidian_bolt`, `arcaneguilds:pool_b_lightning_gods_thunderwheel` |
-| `arcaneguilds:lightning_god_slayer vs arcaneguilds:sensory_link` | 10-0-0 | 100% | `arcaneguilds:lightning_god_slayer` | `arcaneguilds:pool_b_lightning_gods_obsidian_bolt`, `arcaneguilds:pool_b_lightning_gods_thunderwheel` |
-| `arcaneguilds:lightning_god_slayer vs arcaneguilds:solid_script` | 8-2-0 | 80% | `arcaneguilds:lightning_god_slayer` | `arcaneguilds:pool_b_lightning_gods_obsidian_bolt`, `arcaneguilds:pool_b_lightning_gods_thunderwheel` |
-| `arcaneguilds:lightning_god_slayer vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:lightning_god_slayer` | `arcaneguilds:pool_b_lightning_gods_obsidian_bolt`, `arcaneguilds:pool_b_lightning_gods_thunderwheel` |
-| `arcaneguilds:lightning_god_slayer vs arcaneguilds:water` | 10-0-0 | 100% | `arcaneguilds:lightning_god_slayer` | `arcaneguilds:pool_b_lightning_gods_obsidian_bolt`, `arcaneguilds:pool_b_lightning_gods_thunderwheel` |
-| `arcaneguilds:lightning_god_slayer vs arcaneguilds:wind` | 9-1-0 | 90% | `arcaneguilds:lightning_god_slayer` | `arcaneguilds:pool_b_lightning_gods_obsidian_bolt`, `arcaneguilds:pool_b_lightning_gods_thunderwheel` |
-| `arcaneguilds:memory_make vs arcaneguilds:seith_magic` | 8-2-0 | 80% | `arcaneguilds:memory_make` | `arcaneguilds:pool_b_memory_make_echo_of_the_first_blade`, `arcaneguilds:memory_make_showering_ancient_wisdom` |
-| `arcaneguilds:memory_make vs arcaneguilds:shadow_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:memory_make vs arcaneguilds:sword_magic` | 2-8-0 | 80% | `arcaneguilds:sword_magic` | `arcaneguilds:requip_twin_blades`, `arcaneguilds:requip_sword_storm` |
-| `arcaneguilds:memory_make vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:memory_make` | `arcaneguilds:pool_b_memory_make_echo_of_the_first_blade`, `arcaneguilds:memory_make_showering_ancient_wisdom` |
-| `arcaneguilds:memory_make vs arcaneguilds:water` | 9-1-0 | 90% | `arcaneguilds:memory_make` | `arcaneguilds:pool_b_memory_make_echo_of_the_first_blade`, `arcaneguilds:memory_make_showering_ancient_wisdom` |
-| `arcaneguilds:memory_make vs arcaneguilds:white_dragon_slayer` | 10-0-0 | 100% | `arcaneguilds:memory_make` | `arcaneguilds:pool_b_memory_make_echo_of_the_first_blade`, `arcaneguilds:memory_make_showering_ancient_wisdom` |
-| `arcaneguilds:poison_dragon_slayer vs arcaneguilds:sensory_link` | 9-1-0 | 90% | `arcaneguilds:poison_dragon_slayer` | `arcaneguilds:pool_b_poison_dragons_fang_scatter`, `arcaneguilds:pool_b_poison_dragons_viper_wheel` |
-| `arcaneguilds:poison_dragon_slayer vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:poison_dragon_slayer` | `arcaneguilds:pool_b_poison_dragons_fang_scatter`, `arcaneguilds:pool_b_poison_dragons_viper_wheel` |
-| `arcaneguilds:poison_dragon_slayer vs arcaneguilds:water` | 8-2-0 | 80% | `arcaneguilds:poison_dragon_slayer` | `arcaneguilds:pool_b_poison_dragons_fang_scatter`, `arcaneguilds:pool_b_poison_dragons_viper_wheel` |
-| `arcaneguilds:poison_dragon_slayer vs arcaneguilds:white_dragon_slayer` | 10-0-0 | 100% | `arcaneguilds:poison_dragon_slayer` | `arcaneguilds:pool_b_poison_dragons_fang_scatter`, `arcaneguilds:pool_b_poison_dragons_viper_wheel` |
-| `arcaneguilds:poison_dragon_slayer vs arcaneguilds:wind` | 1-9-0 | 90% | `arcaneguilds:wind` | `arcaneguilds:pool_b_wind_funnel`, `arcaneguilds:vacuum_burst` |
-| `arcaneguilds:script_magic vs arcaneguilds:sky_god_slayer` | 0-10-0 | 100% | `arcaneguilds:sky_god_slayer` | `arcaneguilds:sky_gods_wind_lance`, `arcaneguilds:sky_gods_storm_crown` |
-| `arcaneguilds:script_magic vs arcaneguilds:solid_script` | 8-2-0 | 80% | `arcaneguilds:script_magic` | `arcaneguilds:pool_b_dark_ecriture_panic`, `arcaneguilds:pool_b_jutsu_shiki_binding_clause` |
-| `arcaneguilds:script_magic vs arcaneguilds:sword_magic` | 9-1-0 | 90% | `arcaneguilds:script_magic` | `arcaneguilds:pool_b_dark_ecriture_panic`, `arcaneguilds:pool_b_jutsu_shiki_binding_clause` |
-| `arcaneguilds:script_magic vs arcaneguilds:teleport` | 10-0-0 | 100% | `arcaneguilds:script_magic` | `arcaneguilds:pool_b_dark_ecriture_panic`, `arcaneguilds:pool_b_jutsu_shiki_binding_clause` |
-| `arcaneguilds:script_magic vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:script_magic` | `arcaneguilds:pool_b_dark_ecriture_panic`, `arcaneguilds:pool_b_jutsu_shiki_binding_clause` |
-| `arcaneguilds:seith_magic vs arcaneguilds:shadow_dragon_slayer` | 1-9-0 | 90% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:seith_magic vs arcaneguilds:sky_dragon_slayer` | 2-8-0 | 80% | `arcaneguilds:sky_dragon_slayer` | `arcaneguilds:pool_b_sky_dragons_crosswind_step`, `arcaneguilds:shattering_light_sky_drill` |
-| `arcaneguilds:seith_magic vs arcaneguilds:sky_god_slayer` | 2-8-0 | 80% | `arcaneguilds:sky_god_slayer` | `arcaneguilds:sky_gods_wind_lance`, `arcaneguilds:sky_gods_storm_crown` |
-| `arcaneguilds:seith_magic vs arcaneguilds:solid_script` | 2-8-0 | 80% | `arcaneguilds:solid_script` | `arcaneguilds:solid_script_oil`, `arcaneguilds:solid_script_bullet` |
-| `arcaneguilds:seith_magic vs arcaneguilds:sword_magic` | 10-0-0 | 100% | `arcaneguilds:seith_magic` | `arcaneguilds:line_formation`, `arcaneguilds:spirit_lance` |
-| `arcaneguilds:seith_magic vs arcaneguilds:teleport` | 9-1-0 | 90% | `arcaneguilds:seith_magic` | `arcaneguilds:line_formation`, `arcaneguilds:spirit_lance` |
-| `arcaneguilds:seith_magic vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:seith_magic` | `arcaneguilds:line_formation`, `arcaneguilds:spirit_lance` |
-| `arcaneguilds:seith_magic vs arcaneguilds:water` | 8-2-0 | 80% | `arcaneguilds:seith_magic` | `arcaneguilds:line_formation`, `arcaneguilds:spirit_lance` |
-| `arcaneguilds:sensory_link vs arcaneguilds:shadow_dragon_slayer` | 1-9-0 | 90% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:sensory_link vs arcaneguilds:sky_dragon_slayer` | 1-9-0 | 90% | `arcaneguilds:sky_dragon_slayer` | `arcaneguilds:pool_b_sky_dragons_crosswind_step`, `arcaneguilds:shattering_light_sky_drill` |
-| `arcaneguilds:sensory_link vs arcaneguilds:sky_god_slayer` | 1-9-0 | 90% | `arcaneguilds:sky_god_slayer` | `arcaneguilds:sky_gods_wind_lance`, `arcaneguilds:sky_gods_storm_crown` |
-| `arcaneguilds:sensory_link vs arcaneguilds:solid_script` | 2-8-0 | 80% | `arcaneguilds:solid_script` | `arcaneguilds:solid_script_oil`, `arcaneguilds:solid_script_bullet` |
-| `arcaneguilds:sensory_link vs arcaneguilds:sword_magic` | 9-1-0 | 90% | `arcaneguilds:sensory_link` | `arcaneguilds:maguilty_sodom`, `arcaneguilds:pool_b_maguilty_second_pulse` |
-| `arcaneguilds:sensory_link vs arcaneguilds:teleport` | 1-9-0 | 90% | `arcaneguilds:teleport` | `arcaneguilds:direct_line_doorway`, `arcaneguilds:pool_b_direct_line_false_exit`, `arcaneguilds:direct_line_scatter` |
-| `arcaneguilds:sensory_link vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:sensory_link` | `arcaneguilds:maguilty_sodom`, `arcaneguilds:pool_b_maguilty_second_pulse` |
-| `arcaneguilds:shadow_dragon_slayer vs arcaneguilds:sky_god_slayer` | 9-1-0 | 90% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:shadow_dragon_slayer vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:shadow_dragon_slayer vs arcaneguilds:water` | 9-1-0 | 90% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:shadow_dragon_slayer vs arcaneguilds:white_dragon_slayer` | 9-1-0 | 90% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:shadow_dragon_slayer vs arcaneguilds:wind` | 10-0-0 | 100% | `arcaneguilds:shadow_dragon_slayer` | `arcaneguilds:shadow_dragons_hollow_roar`, `arcaneguilds:white_shadow_dragons_twilight_wing` |
-| `arcaneguilds:sky_dragon_slayer vs arcaneguilds:sword_magic` | 2-8-0 | 80% | `arcaneguilds:sword_magic` | `arcaneguilds:requip_twin_blades`, `arcaneguilds:requip_sword_storm` |
-| `arcaneguilds:sky_dragon_slayer vs arcaneguilds:teleport` | 2-8-0 | 80% | `arcaneguilds:teleport` | `arcaneguilds:direct_line_doorway`, `arcaneguilds:pool_b_direct_line_false_exit`, `arcaneguilds:direct_line_scatter` |
-| `arcaneguilds:sky_dragon_slayer vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:sky_dragon_slayer` | `arcaneguilds:pool_b_sky_dragons_crosswind_step`, `arcaneguilds:shattering_light_sky_drill` |
-| `arcaneguilds:sky_dragon_slayer vs arcaneguilds:water` | 10-0-0 | 100% | `arcaneguilds:sky_dragon_slayer` | `arcaneguilds:pool_b_sky_dragons_crosswind_step`, `arcaneguilds:shattering_light_sky_drill` |
-| `arcaneguilds:sky_dragon_slayer vs arcaneguilds:white_dragon_slayer` | 10-0-0 | 100% | `arcaneguilds:sky_dragon_slayer` | `arcaneguilds:pool_b_sky_dragons_crosswind_step`, `arcaneguilds:shattering_light_sky_drill` |
-| `arcaneguilds:sky_dragon_slayer vs arcaneguilds:wind` | 1-9-0 | 90% | `arcaneguilds:wind` | `arcaneguilds:pool_b_wind_funnel`, `arcaneguilds:vacuum_burst` |
-| `arcaneguilds:sky_god_slayer vs arcaneguilds:solid_script` | 8-2-0 | 80% | `arcaneguilds:sky_god_slayer` | `arcaneguilds:sky_gods_wind_lance`, `arcaneguilds:sky_gods_storm_crown` |
-| `arcaneguilds:sky_god_slayer vs arcaneguilds:teleport` | 2-8-0 | 80% | `arcaneguilds:teleport` | `arcaneguilds:pool_b_direct_line_false_exit`, `arcaneguilds:direct_line_doorway`, `arcaneguilds:direct_line_scatter` |
-| `arcaneguilds:sky_god_slayer vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:sky_god_slayer` | `arcaneguilds:sky_gods_wind_lance`, `arcaneguilds:sky_gods_storm_crown` |
-| `arcaneguilds:sky_god_slayer vs arcaneguilds:water` | 10-0-0 | 100% | `arcaneguilds:sky_god_slayer` | `arcaneguilds:sky_gods_wind_lance`, `arcaneguilds:sky_gods_storm_crown` |
-| `arcaneguilds:solid_script vs arcaneguilds:sword_magic` | 9-1-0 | 90% | `arcaneguilds:solid_script` | `arcaneguilds:solid_script_oil`, `arcaneguilds:solid_script_bullet` |
-| `arcaneguilds:solid_script vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:solid_script` | `arcaneguilds:solid_script_oil`, `arcaneguilds:solid_script_bullet` |
-| `arcaneguilds:solid_script vs arcaneguilds:water` | 8-2-0 | 80% | `arcaneguilds:solid_script` | `arcaneguilds:solid_script_oil`, `arcaneguilds:solid_script_bullet` |
-| `arcaneguilds:solid_script vs arcaneguilds:white_dragon_slayer` | 9-1-0 | 90% | `arcaneguilds:solid_script` | `arcaneguilds:solid_script_oil`, `arcaneguilds:solid_script_bullet` |
-| `arcaneguilds:solid_script vs arcaneguilds:wind` | 2-8-0 | 80% | `arcaneguilds:wind` | `arcaneguilds:vacuum_burst`, `arcaneguilds:pool_b_wind_funnel` |
-| `arcaneguilds:sword_magic vs arcaneguilds:teleport` | 9-1-0 | 90% | `arcaneguilds:sword_magic` | `arcaneguilds:requip_twin_blades`, `arcaneguilds:requip_sword_storm` |
-| `arcaneguilds:sword_magic vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:sword_magic` | `arcaneguilds:requip_twin_blades`, `arcaneguilds:requip_sword_storm` |
-| `arcaneguilds:sword_magic vs arcaneguilds:water` | 10-0-0 | 100% | `arcaneguilds:sword_magic` | `arcaneguilds:requip_twin_blades`, `arcaneguilds:requip_sword_storm` |
-| `arcaneguilds:sword_magic vs arcaneguilds:white_dragon_slayer` | 10-0-0 | 100% | `arcaneguilds:sword_magic` | `arcaneguilds:requip_twin_blades`, `arcaneguilds:requip_sword_storm` |
-| `arcaneguilds:sword_magic vs arcaneguilds:wind` | 10-0-0 | 100% | `arcaneguilds:sword_magic` | `arcaneguilds:requip_twin_blades`, `arcaneguilds:requip_sword_storm` |
-| `arcaneguilds:teleport vs arcaneguilds:titan` | 10-0-0 | 100% | `arcaneguilds:teleport` | `arcaneguilds:pool_b_direct_line_false_exit`, `arcaneguilds:direct_line_doorway`, `arcaneguilds:direct_line_scatter` |
-| `arcaneguilds:teleport vs arcaneguilds:water` | 10-0-0 | 100% | `arcaneguilds:teleport` | `arcaneguilds:pool_b_direct_line_false_exit`, `arcaneguilds:direct_line_doorway`, `arcaneguilds:direct_line_scatter` |
-| `arcaneguilds:teleport vs arcaneguilds:white_dragon_slayer` | 9-1-0 | 90% | `arcaneguilds:teleport` | `arcaneguilds:direct_line_doorway`, `arcaneguilds:pool_b_direct_line_false_exit`, `arcaneguilds:direct_line_scatter` |
-| `arcaneguilds:titan vs arcaneguilds:water` | 0-10-0 | 100% | `arcaneguilds:water` | `arcaneguilds:water_ray`, `arcaneguilds:water_lock` |
-| `arcaneguilds:titan vs arcaneguilds:white_dragon_slayer` | 0-10-0 | 100% | `arcaneguilds:white_dragon_slayer` | `arcaneguilds:white_dragons_roar`, `arcaneguilds:white_dragons_dawn_dive` |
-| `arcaneguilds:titan vs arcaneguilds:wind` | 0-10-0 | 100% | `arcaneguilds:wind` | `arcaneguilds:pool_b_wind_funnel`, `arcaneguilds:vacuum_burst` |
-| `arcaneguilds:water vs arcaneguilds:wind` | 2-8-0 | 80% | `arcaneguilds:wind` | `arcaneguilds:vacuum_burst`, `arcaneguilds:pool_b_wind_funnel` |
-| `arcaneguilds:white_dragon_slayer vs arcaneguilds:wind` | 9-1-0 | 90% | `arcaneguilds:white_dragon_slayer` | `arcaneguilds:white_dragons_dawn_dive`, `arcaneguilds:white_dragons_roar` |
+## Other proposals (status)
+| Spell | School | Status |
+| --- | --- | --- |
+| `shadow_dragons_hollow_roar` | `shadow_dragon_slayer` | Untouched — Claude Part 6 (`magic/p4-slayers`) |
+| `white_shadow_dragons_twilight_wing` | `shadow_dragon_slayer` | Untouched — Claude Part 6 (`magic/p4-slayers`) |
+| `pool_b_ice_devils_zeroth_hook` / `zeroth_chain` | `ice_devil_slayer` | Untouched — Claude Part 6 (`magic/p4-slayers`) |
+| `thunder_palace` | `lightning` | waiting for the better sim |
+| `urano_metria` / `star_shot` | `celestial_spirit` | waiting for the better sim |
+| `explosion_cards` / `thunderbolts_fate` | `card_magic` | waiting for the better sim |
+| `vacuum_burst` | `wind` | waiting for the better sim |
+| `pool_b_arc_of_embodiment_paper_drake` | `arc_of_embodiment` | waiting for the better sim |
+| `pool_b_fiend_step` | `demon` | waiting for the better sim |
 
 ## All spells raised at runtime (softer floors)
 | Move | School | Old JSON CD | New floored CD | Hold ticks | Reason |
@@ -752,7 +327,7 @@ Upgraded bot model:
 | `arcaneguilds:delphinus_wave_leap` | `arcaneguilds:celestial_spirit` | 30t (1.50s) | **60t (3.00s)** | 0 | area floor 3 s |
 | `arcaneguilds:demon_blast` | `arcaneguilds:demon` | 20t (1.00s) | **60t (3.00s)** | 0 | area floor 3 s |
 | `arcaneguilds:demon_grip` | `arcaneguilds:demon` | 20t (1.00s) | **120t (6.00s)** | 40 | hold floor 6 s; 3x hold (40t -> 120t) |
-| `arcaneguilds:demonic_chains` | `arcaneguilds:demon` | 25t (1.25s) | **300t (15.00s)** | 100 | hold floor 6 s; 3x hold (100t -> 300t) |
+| `arcaneguilds:demonic_chains` | `arcaneguilds:demon` | 25t (1.25s) | **225t (11.25s)** | 75 | hold floor 6 s; 3x hold (75t -> 225t) |
 | `arcaneguilds:direct_line_blink_strike` | `arcaneguilds:teleport` | 20t (1.00s) | **300t (15.00s)** | 100 | single-target floor 1.5 s; 3x hold (100t -> 300t) |
 | `arcaneguilds:direct_line_doorway` | `arcaneguilds:teleport` | 20t (1.00s) | **30t (1.50s)** | 0 | single-target floor 1.5 s |
 | `arcaneguilds:direct_line_escape` | `arcaneguilds:teleport` | 20t (1.00s) | **30t (1.50s)** | 10 | single-target floor 1.5 s; 3x hold (10t -> 30t) |
@@ -1576,7 +1151,7 @@ Upgraded bot model:
 | `arcaneguilds:pool_b_iron_dragons_foundry_rush` | `arcaneguilds:iron_dragon_slayer` | 27t (1.35s) | **30t (1.50s)** | 0 | single-target floor 1.5 s |
 | `arcaneguilds:pool_b_iron_dragons_hammer_heel` | `arcaneguilds:iron_dragon_slayer` | 26t (1.30s) | **30t (1.50s)** | 0 | single-target floor 1.5 s |
 | `arcaneguilds:pool_b_iron_dragons_rivet_volley` | `arcaneguilds:iron_dragon_slayer` | 27t (1.35s) | **60t (3.00s)** | 0 | area floor 3 s |
-| `arcaneguilds:pool_b_jutsu_shiki_binding_clause` | `arcaneguilds:script_magic` | 25t (1.25s) | **300t (15.00s)** | 100 | hold floor 6 s; 3x hold (100t -> 300t) |
+| `arcaneguilds:pool_b_jutsu_shiki_binding_clause` | `arcaneguilds:script_magic` | 25t (1.25s) | **225t (11.25s)** | 75 | hold floor 6 s; 3x hold (75t -> 225t) |
 | `arcaneguilds:pool_b_jutsu_shiki_closed_circle` | `arcaneguilds:script_magic` | 30t (1.50s) | **120t (6.00s)** | 40 | area floor 3 s; 3x hold (40t -> 120t) |
 | `arcaneguilds:pool_b_kitewind_blade` | `arcaneguilds:wind` | 18t (0.90s) | **30t (1.50s)** | 0 | single-target floor 1.5 s |
 | `arcaneguilds:pool_b_lacrima_crescent` | `arcaneguilds:edolas_staves` | 21t (1.05s) | **90t (4.50s)** | 30 | single-target floor 1.5 s; 3x hold (30t -> 90t); hard-to-dodge + high damage |

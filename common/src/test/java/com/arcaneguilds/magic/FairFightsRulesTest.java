@@ -111,35 +111,33 @@ class FairFightsRulesTest {
         sb.append(String.format(Locale.ROOT,
                 "RAISED=%d TOTAL=%d FINISHER=%d HOLD=%d AREA=%d ST=%d POKE=%d THREEX=%d HTD=%d%n",
                 raised, totalMoves, finisher, hold, area, st, poke, threeX, htd));
+        long highOut = r.schools().stream().filter(SparringSim.SchoolSummary::isHighOutlier).count();
+        long lowOut = r.schools().stream().filter(SparringSim.SchoolSummary::isLowOutlier).count();
         sb.append(String.format(Locale.ROOT,
-                "MATCHUPS=%d OVER_70=%d OVER_75=%d%n",
-                r.matchups().size(), r.overSeventy().size(), r.overSeventyFive().size()));
-        var wins = new TreeMap<String, Integer>();
-        var games = new TreeMap<String, Integer>();
-        for (var mu : r.matchups()) {
-            wins.merge(mu.a(), mu.aWins(), Integer::sum);
-            wins.merge(mu.b(), mu.bWins(), Integer::sum);
-            int total = mu.aWins() + mu.bWins() + mu.draws();
-            games.merge(mu.a(), total, Integer::sum);
-            games.merge(mu.b(), total, Integer::sum);
-        }
+                "MATCHUPS=%d OVER_75=%d HIGH_OUTLIERS=%d LOW_OUTLIERS=%d%n",
+                r.matchups().size(), r.overSeventyFive().size(), highOut, lowOut));
         sb.append("SCHOOL_RATES:\n");
-        for (var id : games.keySet()) {
-            int w = wins.getOrDefault(id, 0), g = games.get(id);
-            sb.append(String.format(Locale.ROOT, "  %s\t%d\t%d\t%.1f%%\t%.1f\t%s%n",
-                    id, w, g, 100.0 * w / Math.max(1, g),
-                    r.preferredRanges().getOrDefault(id, 8.0),
-                    String.join(",", r.loadouts().getOrDefault(id, java.util.List.of()))));
+        for (var sc : r.schools()) {
+            sb.append(String.format(Locale.ROOT, "  %s\t%d\t%d\t%.1f%%\t%.1f%%\t%.1f%%\t%.1f\t%s\t%s%n",
+                    sc.school(), sc.wins(), sc.games(),
+                    sc.avgWinRate() * 100.0, sc.bestWinRate() * 100.0, sc.worstWinRate() * 100.0,
+                    sc.avgPrefRange(),
+                    String.join(",", sc.bestLoadout()),
+                    String.join(",", sc.worstLoadout())));
+        }
+        sb.append("TOP_CAUSES:\n");
+        for (var e : r.topCauses()) {
+            sb.append(String.format(Locale.ROOT, "  %s\t%s\t%d\t%d\t%.1f%%\t%+.1f%%\t%.1f\t%d%n",
+                    e.spell(), e.school(), e.wins(), e.games(), e.winRate() * 100.0, e.liftVsSchool() * 100.0,
+                    e.totalDamage(), e.totalHoldTicks()));
         }
         sb.append("TOP_DAMAGE:\n");
-        for (var e : r.topDamage()) sb.append(String.format(Locale.ROOT, "  %s\t%.1f%n", e.getKey(), e.getValue()));
+        for (var e : r.topDamage()) {
+            sb.append(String.format(Locale.ROOT, "  %s\t%.1f%n", e.spell(), e.totalDamage()));
+        }
         sb.append("TOP_HOLD_TICKS:\n");
-        for (var e : r.topHoldTicks()) sb.append(String.format(Locale.ROOT, "  %s\t%d%n", e.getKey(), e.getValue()));
-        sb.append("OVER_75:\n");
-        for (var mu : r.overSeventyFive()) {
-            sb.append(String.format(Locale.ROOT, "  %s vs %s\t%d-%d-%d\t%.0f%%\t%s\t%s%n",
-                    mu.a(), mu.b(), mu.aWins(), mu.bWins(), mu.draws(),
-                    mu.maxWinRate() * 100.0, mu.winner(), String.join(",", mu.topCauses())));
+        for (var e : r.topHoldTicks()) {
+            sb.append(String.format(Locale.ROOT, "  %s\t%d%n", e.spell(), e.totalHoldTicks()));
         }
         Path out = Path.of("build/sparring-summary.txt");
         Files.createDirectories(out.getParent());

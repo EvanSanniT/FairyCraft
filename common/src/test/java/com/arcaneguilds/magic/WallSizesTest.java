@@ -40,7 +40,9 @@ class WallSizesTest {
             "arcaneguilds:arc_shield", "arcaneguilds:card_magic_shield_card", "arcaneguilds:demon_wall",
             "arcaneguilds:giant_body_wall", "arcaneguilds:shadow_dragons_shade_wall", "arcaneguilds:wool_shield",
             "arcaneguilds:pool_b_abyssal_counter", "arcaneguilds:pool_b_arc_of_embodiment_phantom_keep",
-            "arcaneguilds:pool_b_basalt_enclosure");
+            "arcaneguilds:pool_b_basalt_enclosure",
+            // Phase 4 Part 4 fair-fights
+            "arcaneguilds:pool_b_firebreak_guard", "arcaneguilds:pool_b_giant_knee_guard");
 
     private static boolean isWall(MoveDef m) {
         String type = m.behavior().type();

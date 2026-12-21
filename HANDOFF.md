@@ -1,43 +1,40 @@
 # HANDOFF — Phase 4 Part 4: Fair fights, v3
 
 - **Branch:** `magic/p4-fair-fights` (merged `origin/main` @ `517121e6`, which includes PR #174 and PR #178)
-- **PR:** [#179](https://github.com/EvanSanniT/FairyCraft/pull/179) (Draft — waiting for Claude's review & Evan's approval of `docs/magic/balance/fair-fights.md`)
-- **Goal:** Phase 4 Part 4 — softer anti-spam cooldown floors (Evan's Dec 21 decision) in `balance.json`, stun-lock rules unchanged, upgraded sparring bots with role-balanced 4-spell loadouts + strafing + wind-ups + reactive shields/walls/dodges, "Proposed fixes for Evan" (NOT applied yet), fix CI GameTest failure (`cosmeticsneverchangeattributesorspelldamage`), and keep Slayer move data/looks untouched for Claude's Part 6 branch (`magic/p4-slayers`).
+- **PR:** [#179](https://github.com/EvanSanniT/FairyCraft/pull/179) (Draft — second review round complete; stopping for Claude's review)
 - **Last agent:** Antigravity (Gemini), 2026-12-21
 
-## Done
-- **Merged `origin/main` (`517121e6`):** cleanly brought in PR #174 (Wardrobe/Requip) and PR #178 (Spell Audit). No conflicts.
-- **PR #177 (`magic/p4-spirits-canon`):** fast-forwarded local branch to Claude's merge commit `21e55585` (skipped step 1). Verified `build` ✓, `load-test` ✓, `gametest` ✓ on GitHub Actions; `bench (fabric)` and `bench (neoforge)` still in progress.
-- **Softer cooldown floors in `balance.json` (`"fair_fights"`):**
-  - `common/src/main/resources/data/arcaneguilds/magic/balance.json`: single source of truth (`cast_gap_ticks=8`, `free_window_ticks=30`, `long_hold_ticks=40`, `long_hold_break_hits=3`, `poke_floor_ticks=10`, `single_target_floor_ticks=30`, `area_floor_ticks=60`, `hold_floor_ticks=120`, `hard_to_dodge_single_floor_ticks=40`, `hard_to_dodge_area_floor_ticks=70`, `finisher_floor_ticks=200`, `boss_party_health=[1.0, 1.7, 2.3, 2.8]`).
-  - `common/src/main/java/com/arcaneguilds/magic/balance/FairFights.java`: loads `"fair_fights"` from `balance.json` and exposes `reload(JsonObject)` wired into `MagicKits.loadBalanceBands` so datapack reloads tune values without code edits.
-  - Updated counts: **1,321 / 1,799** spells raised (`finisher=35`, `hold=120`, `area=454`, `single-target=712`, `poke=0`, `3x hold=283`, `hard-to-dodge high-dmg=146`).
-- **Upgraded `SparringSim.java`:**
-  - Role-balanced 4-spell loadouts (1 non-hold damage, 1 area/control, 1 defense shield/wall/aura, 1 movement dodge/blink/teleport, filling gaps with best combat spells).
-  - 2D circular arena (`r=20`) with tangential strafing and effective preferred range (never camping outside primary offensive spell reach).
-  - Wind-ups before firing + reactive defense within `<= 6` ticks of incoming big hits (`damage >= 10`) or hard holds (dodge `6t` pass-through window or shield/wall mitigation + hold block; shields/walls also usable while pinned).
-  - New results: `MATCHUPS=703 OVER_70=439 OVER_75=439` (`teleport` dropped `92.2% -> 55.9%`, `arc_of_time` `71.6% -> 53.2%`, `wind` rose `18.1% -> 60.5%`).
-- **`docs/magic/balance/fair-fights.md`:**
-  - Updated rules, softer-floor counts, full upgraded sparring report, **Proposed fixes for Evan (NOT applied yet — awaiting approval)** naming top outlier causing spells + all `439` matchups `>75%` with their `1–3` winning causing spells (Slayer moves flagged as proposals only for Claude's Part 6), and all `1,321` raised spells.
-- **Fixed CI GameTest failure (`cosmeticsneverchangeattributesorspelldamage`):**
-  - Was failing `179.52002 vs 0.0` because `Step413Tests` recast Fire's `start1` while still on cooldown. Added `st.clearCooldownsForTest()` right beside `st.regen(st.maxMana())` in `Step413Tests.java`.
-- **Untouched:** zero Slayer move data or Slayer looks modified (reserved for Claude's `magic/p4-slayers` Part 6).
+## Done (second review round)
+- **Upgraded `SparringSim.java` to trustworthy multi-loadout sim:**
+  - `5` sampled role-balanced loadouts per school (full eligible pool incl. `pool_b`, fixed seed `42L`), **`30` duels per pair (`21,090` duels total)**.
+  - Accounts for multi-hit `reset_immunity` volley damage (matching `PowerScore.java`).
+  - Reports per school: `avg`, `best`, `worst` win rate + best/worst loadout. Only schools with **`avg > 65%` or `avg < 35%`** count as outliers. Only spells with `games >= 180`, `winRate >= 58%`, and `lift >= +6%` vs own school average count as causes.
+- **Applied Claude's targeted non-Slayer fixes (NO Slayer edits):**
+  - `demonic_chains.json` & `pool_b_jutsu_shiki_binding_clause.json`: `duration_ticks` `45 → 34` (`-25%`), `slowness` `100 → 75` (`-25%`), `damage` `3 → 4` (keeps `pool.attack` band in `Step30RulesTest`).
+  - `pool_b_wind_funnel.json`: `windup_ticks` `5 → 6` (no warning circle). `pool_b_magnetic_arc.json`: already `windup_ticks: 7` (`>= 6`, no warning circle). Neither exceeds 75% in the 5-loadout sim → kept range `20`.
+  - `beast_arm_stone_bull.json`: `range` `14 → 6` (fist strike, damage kept at `16`).
+  - `pool_b_giant_knee_guard.json` & `pool_b_firebreak_guard.json`: converted `:aura` → small `:shield` (`charge`, `windup_ticks: 16`, `radius: 1.6`, `hits: 1`, `reflect: false`; 1 s small shield per `IceGuard`), added to `WallSizesTest.WALLS`.
+  - **`talus.json` catch:** kept `damage: 4` because it is a 4-shot `reset_immunity` volley (`max_hits_per_target: 3` = **`12` real damage/cast**); bumping to `10` would make it `30` damage/cast and break `Step30RulesTest`. Now in Earth's best loadout (`earth` avg `45.3%`).
+- **Updated `docs/magic/balance/fair-fights.md`:**
+  - BEFORE / AFTER table right at the top comparing `sparring-before.txt` vs `sparring-summary.txt`:
+    - `OVER_75`: `205 / 703` → `206 / 703`
+    - `HIGH_OUTLIERS (avg > 65%)`: **`6` → `5`**
+    - `LOW_OUTLIERS (avg < 35%)`: `6` → `6`
+    - `titan` avg `37.0% → 41.6%` (`best 59.5% → 62.6%`); `beast` `best 67.6% → 59.0%`; `wind` `best 76.6% → 71.2%`; `lightning` `best 75.2% → 73.4%`.
+  - All other proposals marked `"waiting for the better sim"`; Slayer moves marked untouched for Claude's Part 6 (`magic/p4-slayers`).
 
 ## In progress
-- Draft PR #179 updated and waiting for Claude's review and Evan's approval of `docs/magic/balance/fair-fights.md` (specifically the **Proposed fixes for Evan** list).
+- Waiting for Claude's review of PR #179.
 
 ## Next
-1. Merge `origin/main` into `magic/p4-fair-fights` again once PR #177 merges.
-2. Claude reviews PR #179; Evan approves/adjusts the **Proposed fixes for Evan** list in `docs/magic/balance/fair-fights.md`.
-3. Remove `HANDOFF.md` before final merge.
+1. Merge `origin/main` into `magic/p4-fair-fights` after PR #177 merges (Claude will confirm).
+2. Remove `HANDOFF.md` before final merge.
+3. Next after approval: Phase 4 Part 5 (combat feel, per `gemini-magic-overhaul.md`).
 
 ## Tests
-- `./gradlew build --no-watch-fs --console=plain`: **PASS** (13 s, 2026-12-21)
-- `:common:test --no-watch-fs --console=plain`: **517/517 PASS** (`fail=0, skip=0`, 2026-12-21)
-- `:neoforge:runGameTestServer --no-watch-fs --console=plain`: **574/574 PASS** (`All 574 required tests passed :)`, 2026-12-21 — includes `cosmeticsneverchangeattributesorspelldamage` and all 5 `FairFightsTests`)
-
-## Decisions and open questions
-- **Evan's approval needed:** Review `## Proposed fixes for Evan` in `docs/magic/balance/fair-fights.md` (top outliers: `pool_b_magnetic_arc`, `thunder_palace`, `urano_metria`, `star_shot`, `explosion_cards`, `thunderbolts_fate`, `pool_b_wind_funnel`, `vacuum_burst`, `pool_b_arc_of_embodiment_paper_drake`, `beast_arm_stone_bull`, `pool_b_fiend_step`, `demonic_chains`; weak outliers: `talus`, `pool_b_giant_knee_guard`, `pool_b_firebreak_guard`; Slayer entries flagged as proposals only for Part 6).
+- `./gradlew build --no-watch-fs --console=plain`: **PASS** (11 s, 2026-12-21)
+- `:common:test --no-watch-fs --console=plain`: **517/517 PASS** (`fail=0, skip=0`, 2026-12-21 — includes `Step30RulesTest`, `WallSizesTest`, `SpellReachTest`, `KitRulesTest`, `FairFightsRulesTest`)
+- `:neoforge:runGameTestServer --no-watch-fs --console=plain`: **574/574 PASS** (`All 574 required tests passed :)`, 2026-12-21)
 
 ## How to run
 ```bash

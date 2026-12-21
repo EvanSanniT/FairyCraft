@@ -16,19 +16,26 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
-import java.util.Set;
+import java.util.TreeMap;
 
 /**
- * Equal-level bot sparring report (Phase 4 Part 4: Fair fights, v3 — upgraded bots).
- * Each school picks a role-balanced 4-spell loadout (damage, area/control, defense, movement
- * where available). Bots strafe, keep their school's preferred range, respect wind-ups, and react
- * with shields/walls/dodges against big hits or while held — all under FairFights cooldown floors,
- * 0.4 s shared cast gap, 1.5 s post-hold free window, and 3-hit break on holds &gt; 2 s.
+ * Equal-level multi-loadout bot sparring report (Phase 4 Part 4: Fair fights, v3).
+ *
+ * <p>Each school samples {@value #LOADOUTS_PER_SCHOOL} role-balanced 4-spell loadouts (damage,
+ * area/control, defense, movement where available) from its full eligible pool (including {@code pool_b}),
+ * and plays {@value #MATCHES_PER_PAIR} duels per school pair (21,090 duels total) with a fixed seed.
+ * Bots strafe, keep preferred range, respect wind-ups, and react with shields/walls/dodges under
+ * the live {@link FairFights} cooldown floors, shared cast gap, free window, and 3-hit break.
+ *
+ * <p>A school is only an outlier when its <b>average</b> win rate across all sampled loadouts is
+ * above 65% or below 35%. A spell only counts as a cause when its win rate in loadouts containing it
+ * beats the baseline noticeably.
  */
 public final class SparringSim {
     private SparringSim() {}
 
-    public static final int MATCHES_PER_PAIR = 10;
+    public static final int LOADOUTS_PER_SCHOOL = 5;
+    public static final int MATCHES_PER_PAIR = 30;
     private static final double BOT_HP = 120.0;
     private static final double BOT_MANA = 120.0;
     private static final double MANA_REGEN_PER_TICK = 0.35; // 7/s
@@ -39,21 +46,27 @@ public final class SparringSim {
     private static final double DODGE_DASH_BLOCKS = 3.5;
     private static final int DODGE_IFRAMES = 6;
 
-    public record Matchup(String a, String b, int aWins, int bWins, int draws, List<String> topCauses) {
+    public record SchoolSummary(String school, double avgWinRate, double bestWinRate, double worstWinRate,
+                                int wins, int games, List<String> bestLoadout, List<String> worstLoadout,
+                                double avgPrefRange) {
+        public boolean isHighOutlier() { return avgWinRate > 0.65; }
+        public boolean isLowOutlier() { return avgWinRate < 0.35; }
+    }
+
+    public record SpellStat(String spell, String school, int wins, int games, double winRate, double liftVsSchool,
+                            double totalDamage, long totalHoldTicks) {}
+
+    public record Matchup(String a, String b, int aWins, int bWins, int draws) {
         public double maxWinRate() {
             return Math.max(aWins, bWins) / (double) Math.max(1, aWins + bWins + draws);
         }
-
-        public String winner() {
-            return aWins >= bWins ? a : b;
-        }
     }
 
-    public record Report(List<Matchup> matchups, List<Matchup> overSeventy, List<Matchup> overSeventyFive,
-                         List<Map.Entry<String, Double>> topDamage,
-                         List<Map.Entry<String, Long>> topHoldTicks,
-                         Map<String, List<String>> loadouts,
-                         Map<String, Double> preferredRanges) {}
+    public record Report(List<Matchup> matchups, List<Matchup> overSeventyFive,
+                         List<SchoolSummary> schools,
+                         List<SpellStat> topCauses,
+                         List<SpellStat> topDamage,
+                         List<SpellStat> topHoldTicks) {}
 
     private static boolean isDefense(MoveDef m) {
         if (m == null) return false;
@@ -79,68 +92,95 @@ public final class SparringSim {
         return true;
     }
 
-    /** Role-balanced 4-spell loadout: damage, area/control, defense, movement (filling gaps with best combat spells). */
-    public static List<MoveDef> roleLoadout(KitCatalog catalog, SchoolDef school) {
+    /** Multi-hit damage per cast matching PowerScore (volleys stack when reset_immunity is true). */
+    public static double castDamage(MoveDef m) {
+        if (m.damage() <= 0) return 0;
+        BehaviorDef b = m.behavior();
+        double hits = 1;
+        int count = b.integer("count", 1);
+        if (count > 1 && b.flag("reset_immunity", false)) {
+            int cap = b.integer("max_hits_per_target", 0);
+            hits = cap > 0 ? Math.min(count, cap) : count;
+        }
+        hits *= Math.max(1, b.integer("combo_hits", 1));
+        return m.damage() * hits;
+    }
+
+    /** Samples {@value #LOADOUTS_PER_SCHOOL} distinct role-balanced 4-spell loadouts from the school's pool. */
+    public static List<List<MoveDef>> sampleLoadouts(KitCatalog catalog, SchoolDef school, Random rng) {
         var all = new ArrayList<MoveDef>();
         for (var m : catalog.moves().values()) {
             if (isEligible(m, school)) all.add(m);
         }
-        var picked = new ArrayList<MoveDef>();
-        var used = new HashSet<String>();
-
-        // 1. Damage (pure damage DPS, non-hold single-target/poke/finisher; fall back to any damage spell)
-        all.stream()
-                .filter(m -> !isMovement(m) && !isDefense(m) && m.damage() > 0 && !FairFights.isAreaMove(m) && !FairFights.isHardHold(m))
-                .max(Comparator.comparingDouble(SparringSim::scoreDamage).thenComparing(MoveDef::id))
-                .or(() -> all.stream()
-                        .filter(m -> !isMovement(m) && !isDefense(m) && m.damage() > 0 && !FairFights.isAreaMove(m))
-                        .max(Comparator.comparingDouble(SparringSim::scoreDamage).thenComparing(MoveDef::id)))
-                .ifPresent(m -> { picked.add(m); used.add(m.id()); });
-
-        // 2. Area or Control
-        all.stream()
-                .filter(m -> !used.contains(m.id()) && !isMovement(m) && !isDefense(m) && isAreaOrControl(m))
-                .max(Comparator.comparingDouble(SparringSim::scoreOffense).thenComparing(MoveDef::id))
-                .ifPresent(m -> { picked.add(m); used.add(m.id()); });
-
-        // 3. Defense (shield / wall / defensive aura)
-        all.stream()
-                .filter(m -> !used.contains(m.id()) && isDefense(m) && !isMovement(m))
-                .max(Comparator.comparingDouble(SparringSim::scoreDefense).thenComparing(MoveDef::id))
-                .ifPresent(m -> { picked.add(m); used.add(m.id()); });
-
-        // 4. Movement (dodge / blink / teleport)
-        all.stream()
-                .filter(m -> !used.contains(m.id()) && isMovement(m))
-                .max(Comparator.comparingDouble(SparringSim::scoreMovement).thenComparing(MoveDef::id))
-                .ifPresent(m -> { picked.add(m); used.add(m.id()); });
-
-        // Fill remaining slots with best distinct combat spells
-        all.stream()
-                .filter(m -> !used.contains(m.id()) && !isMovement(m) && (m.damage() > 0 || FairFights.isHardHold(m)))
+        var dmgPool = all.stream()
+                .filter(m -> !isMovement(m) && !isDefense(m) && castDamage(m) > 0 && !FairFights.isAreaMove(m) && !FairFights.isHardHold(m))
+                .sorted(Comparator.comparingDouble(SparringSim::scoreDamage).reversed().thenComparing(MoveDef::id))
+                .toList();
+        if (dmgPool.isEmpty()) {
+            dmgPool = all.stream()
+                    .filter(m -> !isMovement(m) && !isDefense(m) && castDamage(m) > 0 && !FairFights.isAreaMove(m))
+                    .sorted(Comparator.comparingDouble(SparringSim::scoreDamage).reversed().thenComparing(MoveDef::id))
+                    .toList();
+        }
+        var ccPool = all.stream()
+                .filter(m -> !isMovement(m) && !isDefense(m) && isAreaOrControl(m))
                 .sorted(Comparator.comparingDouble(SparringSim::scoreOffense).reversed().thenComparing(MoveDef::id))
-                .forEach(m -> {
-                    if (picked.size() < 4) {
-                        picked.add(m);
-                        used.add(m.id());
-                    }
-                });
-        return picked;
+                .toList();
+        var defPool = all.stream()
+                .filter(m -> isDefense(m) && !isMovement(m))
+                .sorted(Comparator.comparingDouble(SparringSim::scoreDefense).reversed().thenComparing(MoveDef::id))
+                .toList();
+        var movPool = all.stream()
+                .filter(SparringSim::isMovement)
+                .sorted(Comparator.comparingDouble(SparringSim::scoreMovement).reversed().thenComparing(MoveDef::id))
+                .toList();
+        var fillPool = all.stream()
+                .filter(m -> !isMovement(m) && (castDamage(m) > 0 || FairFights.isHardHold(m)))
+                .sorted(Comparator.comparingDouble(SparringSim::scoreOffense).reversed().thenComparing(MoveDef::id))
+                .toList();
+
+        var result = new ArrayList<List<MoveDef>>();
+        for (int k = 0; k < LOADOUTS_PER_SCHOOL; k++) {
+            var picked = new ArrayList<MoveDef>();
+            var used = new HashSet<String>();
+            // Loadout 0 is always the top-scored role pick; 1..4 sample broadly across the full pool.
+            pickFrom(dmgPool, used, picked, k == 0 ? 0 : rng.nextInt(Math.max(1, dmgPool.size())));
+            pickFrom(ccPool, used, picked, k == 0 ? 0 : rng.nextInt(Math.max(1, ccPool.size())));
+            pickFrom(defPool, used, picked, k == 0 ? 0 : rng.nextInt(Math.max(1, defPool.size())));
+            pickFrom(movPool, used, picked, k == 0 ? 0 : rng.nextInt(Math.max(1, movPool.size())));
+            int startFill = k == 0 ? 0 : rng.nextInt(Math.max(1, fillPool.size()));
+            for (int step = 0; picked.size() < 4 && step < fillPool.size(); step++) {
+                pickFrom(fillPool, used, picked, (startFill + step) % fillPool.size());
+            }
+            if (!picked.isEmpty()) result.add(picked);
+        }
+        return result;
     }
 
-    /** Backwards-compatible alias kept for callers expecting topFour. */
+    private static void pickFrom(List<MoveDef> pool, HashSet<String> used, List<MoveDef> picked, int startIdx) {
+        if (pool.isEmpty()) return;
+        for (int step = 0; step < pool.size(); step++) {
+            MoveDef m = pool.get((startIdx + step) % pool.size());
+            if (used.add(m.id())) {
+                picked.add(m);
+                return;
+            }
+        }
+    }
+
+    /** Backwards-compatible single-loadout helper. */
     public static List<MoveDef> topFour(KitCatalog catalog, SchoolDef school) {
-        return roleLoadout(catalog, school);
+        return sampleLoadouts(catalog, school, new Random(42L)).get(0);
     }
 
     private static double scoreDamage(MoveDef m) {
         int cd = Math.max(10, FairFights.applyCooldownFloor(m, m.cooldownTicks()));
-        return (m.damage() * (FairFights.isHardToDodge(m) ? 1.15 : 0.95)) / (cd / 20.0);
+        return (castDamage(m) * (FairFights.isHardToDodge(m) ? 1.15 : 0.95)) / (cd / 20.0);
     }
 
     private static double scoreOffense(MoveDef m) {
         int cd = Math.max(10, FairFights.applyCooldownFloor(m, m.cooldownTicks()));
-        double dps = (m.damage() * (FairFights.isHardToDodge(m) ? 1.15 : 0.92)) / (cd / 20.0);
+        double dps = (castDamage(m) * (FairFights.isHardToDodge(m) ? 1.15 : 0.92)) / (cd / 20.0);
         double cc = FairFights.isHardHold(m) ? FairFights.holdTicks(m) * 0.06 : FairFights.holdTicks(m) * 0.02;
         return dps + cc;
     }
@@ -150,24 +190,23 @@ public final class SparringSim {
         int cd = Math.max(20, m.cooldownTicks());
         String t = m.behavior().type();
         double typeBonus = t.endsWith(":shield") ? 1.5 : t.endsWith(":wall") ? 1.25 : 0.7;
-        return (dur * typeBonus) / (cd / 20.0) + (m.damage() > 0 ? 0.5 : 0.0);
+        return (dur * typeBonus) / (cd / 20.0) + (castDamage(m) > 0 ? 0.5 : 0.0);
     }
 
     private static double scoreMovement(MoveDef m) {
         int cd = Math.max(10, m.cooldownTicks());
         double teleportBonus = (m.behavior().flag("teleport", false) || m.behavior().type().endsWith(":blink")) ? 1.25 : 1.0;
         double dodgeBonus = m.behavior().flag("dodge", false) ? 1.25 : 1.0;
-        double dmgBonus = m.damage() > 0 ? 0.6 : 0.0;
+        double dmgBonus = castDamage(m) > 0 ? 0.6 : 0.0;
         return (teleportBonus * dodgeBonus) / (cd / 40.0) + dmgBonus;
     }
 
     private static double preferredRange(List<MoveDef> loadout) {
-        // Fight within reach of ALL offensive spells (using effectiveRange so self-bursts stay close).
         double minOff = 999.0;
         double sum = 0;
         int n = 0;
         for (var m : loadout) {
-            if (!isDefense(m) && !isMovement(m) && (m.damage() > 0 || FairFights.isHardHold(m))) {
+            if (!isDefense(m) && !isMovement(m) && (castDamage(m) > 0 || FairFights.isHardHold(m))) {
                 double er = effectiveRange(m);
                 minOff = Math.min(minOff, er);
                 sum += er;
@@ -176,7 +215,6 @@ public final class SparringSim {
         }
         if (n == 0) return 6.0;
         double avg = (sum / n) * 0.68;
-        // Never camp outside our primary offensive spell's reach
         return Math.clamp(Math.min(avg, minOff * 0.9), 3.5, 13.0);
     }
 
@@ -193,7 +231,6 @@ public final class SparringSim {
     }
 
     private static final class Bot {
-        final String school;
         final List<MoveDef> spells;
         final long[] ready;
         final double prefRange;
@@ -215,8 +252,7 @@ public final class SparringSim {
         int pendingSlot = -1;
         long pendingFireAt = -1;
 
-        Bot(String school, List<MoveDef> spells, double prefRange, double x, double z, int strafeSign, int strafeFlipAt) {
-            this.school = school;
+        Bot(List<MoveDef> spells, double prefRange, double x, double z, int strafeSign, int strafeFlipAt) {
             this.spells = spells;
             this.ready = new long[spells.size()];
             this.prefRange = prefRange;
@@ -227,8 +263,7 @@ public final class SparringSim {
         }
 
         double distTo(Bot other) {
-            double dx = x - other.x, dz = z - other.z;
-            return Math.hypot(dx, dz);
+            return Math.hypot(x - other.x, z - other.z);
         }
 
         void move(Bot other, int t, Random rng) {
@@ -268,63 +303,140 @@ public final class SparringSim {
                 .filter(s -> catalog.isEnabled(s.id()))
                 .sorted(Comparator.comparing(SchoolDef::id))
                 .toList();
-        var loadouts = new HashMap<String, List<MoveDef>>();
-        var loadoutNames = new HashMap<String, List<String>>();
-        var prefRanges = new HashMap<String, Double>();
-        for (var s : schools) {
-            var pick = roleLoadout(catalog, s);
-            loadouts.put(s.id(), pick);
-            loadoutNames.put(s.id(), pick.stream().map(MoveDef::id).toList());
-            prefRanges.put(s.id(), preferredRange(pick));
-        }
+        Random rng = new Random(42L);
+        var schoolLoadouts = new HashMap<String, List<List<MoveDef>>>();
+        var schoolRanges = new HashMap<String, double[]>();
+        var loadoutWins = new HashMap<String, int[]>();
+        var loadoutGames = new HashMap<String, int[]>();
+        var schoolWins = new TreeMap<String, Integer>();
+        var schoolGames = new TreeMap<String, Integer>();
+        var spellWins = new HashMap<String, Integer>();
+        var spellGames = new HashMap<String, Integer>();
+        var spellSchool = new HashMap<String, String>();
         var damageBySpell = new HashMap<String, Double>();
         var holdBySpell = new HashMap<String, Long>();
+
+        for (var s : schools) {
+            var lists = sampleLoadouts(catalog, s, rng);
+            schoolLoadouts.put(s.id(), lists);
+            double[] ranges = new double[lists.size()];
+            for (int k = 0; k < lists.size(); k++) ranges[k] = preferredRange(lists.get(k));
+            schoolRanges.put(s.id(), ranges);
+            loadoutWins.put(s.id(), new int[lists.size()]);
+            loadoutGames.put(s.id(), new int[lists.size()]);
+            for (var m : catalog.moves().values()) {
+                if (m.school().equals(s.id())) spellSchool.put(m.id(), s.id());
+            }
+        }
+
         var matchups = new ArrayList<Matchup>();
-        var over70 = new ArrayList<Matchup>();
         var over75 = new ArrayList<Matchup>();
-        Random rng = new Random(42L);
 
         for (int i = 0; i < schools.size(); i++) {
             for (int j = i + 1; j < schools.size(); j++) {
                 String sa = schools.get(i).id();
                 String sb = schools.get(j).id();
+                var laList = schoolLoadouts.get(sa);
+                var lbList = schoolLoadouts.get(sb);
+                double[] ra = schoolRanges.get(sa);
+                double[] rb = schoolRanges.get(sb);
                 int wa = 0, wb = 0, dr = 0;
-                var aSpellScore = new HashMap<String, Double>();
-                var bSpellScore = new HashMap<String, Double>();
                 for (int m = 0; m < MATCHES_PER_PAIR; m++) {
-                    int winner = fight(sa, loadouts.get(sa), prefRanges.get(sa),
-                            sb, loadouts.get(sb), prefRanges.get(sb),
-                            rng, damageBySpell, holdBySpell, aSpellScore, bSpellScore);
-                    if (winner > 0) wa++;
-                    else if (winner < 0) wb++;
-                    else dr++;
+                    int ka = m % laList.size();
+                    int kb = (m / laList.size() + m) % lbList.size();
+                    var la = laList.get(ka);
+                    var lb = lbList.get(kb);
+                    int winner = fight(la, ra[ka], lb, rb[kb], rng, damageBySpell, holdBySpell);
+                    loadoutGames.get(sa)[ka]++;
+                    loadoutGames.get(sb)[kb]++;
+                    schoolGames.merge(sa, 1, Integer::sum);
+                    schoolGames.merge(sb, 1, Integer::sum);
+                    for (var mv : la) spellGames.merge(mv.id(), 1, Integer::sum);
+                    for (var mv : lb) spellGames.merge(mv.id(), 1, Integer::sum);
+                    if (winner > 0) {
+                        wa++;
+                        loadoutWins.get(sa)[ka]++;
+                        schoolWins.merge(sa, 1, Integer::sum);
+                        for (var mv : la) spellWins.merge(mv.id(), 1, Integer::sum);
+                    } else if (winner < 0) {
+                        wb++;
+                        loadoutWins.get(sb)[kb]++;
+                        schoolWins.merge(sb, 1, Integer::sum);
+                        for (var mv : lb) spellWins.merge(mv.id(), 1, Integer::sum);
+                    } else {
+                        dr++;
+                    }
                 }
-                Map<String, Double> winScores = wa >= wb ? aSpellScore : bSpellScore;
-                List<String> causes = winScores.entrySet().stream()
-                        .sorted(Map.Entry.<String, Double>comparingByValue().reversed())
-                        .limit(3)
-                        .map(Map.Entry::getKey)
-                        .toList();
-                Matchup mu = new Matchup(sa, sb, wa, wb, dr, causes);
+                Matchup mu = new Matchup(sa, sb, wa, wb, dr);
                 matchups.add(mu);
-                if (mu.maxWinRate() > 0.70) over70.add(mu);
                 if (mu.maxWinRate() > 0.75) over75.add(mu);
             }
         }
-        var topDmg = damageBySpell.entrySet().stream()
-                .sorted(Map.Entry.<String, Double>comparingByValue().reversed()).limit(15).toList();
-        var topHold = holdBySpell.entrySet().stream()
-                .sorted(Map.Entry.<String, Long>comparingByValue().reversed()).limit(15).toList();
-        return new Report(matchups, over70, over75, topDmg, topHold, loadoutNames, prefRanges);
+
+        var schoolAvgMap = new HashMap<String, Double>();
+        var summaries = new ArrayList<SchoolSummary>();
+        for (var s : schools) {
+            String id = s.id();
+            var lists = schoolLoadouts.get(id);
+            int[] lw = loadoutWins.get(id);
+            int[] lg = loadoutGames.get(id);
+            double bestWr = -1, worstWr = 2;
+            int bestIdx = 0, worstIdx = 0;
+            double sumRange = 0;
+            for (int k = 0; k < lists.size(); k++) {
+                double wr = lw[k] / (double) Math.max(1, lg[k]);
+                if (wr > bestWr) { bestWr = wr; bestIdx = k; }
+                if (wr < worstWr) { worstWr = wr; worstIdx = k; }
+                sumRange += schoolRanges.get(id)[k];
+            }
+            int tw = schoolWins.getOrDefault(id, 0);
+            int tg = schoolGames.getOrDefault(id, 0);
+            double avg = tw / (double) Math.max(1, tg);
+            schoolAvgMap.put(id, avg);
+            summaries.add(new SchoolSummary(
+                    id, avg, Math.max(0, bestWr), Math.min(1, worstWr), tw, tg,
+                    lists.get(bestIdx).stream().map(MoveDef::id).toList(),
+                    lists.get(worstIdx).stream().map(MoveDef::id).toList(),
+                    sumRange / Math.max(1, lists.size())
+            ));
+        }
+
+        var spellStats = new ArrayList<SpellStat>();
+        for (var e : spellGames.entrySet()) {
+            String id = e.getKey();
+            int g = e.getValue();
+            int w = spellWins.getOrDefault(id, 0);
+            double wr = w / (double) Math.max(1, g);
+            String sc = spellSchool.getOrDefault(id, "");
+            double lift = wr - schoolAvgMap.getOrDefault(sc, 0.5);
+            spellStats.add(new SpellStat(id, sc, w, g, wr, lift,
+                    damageBySpell.getOrDefault(id, 0.0), holdBySpell.getOrDefault(id, 0L)));
+        }
+
+        var topCauses = spellStats.stream()
+                .filter(st -> st.games() >= 180 && st.winRate() >= 0.58 && st.liftVsSchool() >= 0.06)
+                .sorted(Comparator.comparingDouble(SpellStat::liftVsSchool).reversed()
+                        .thenComparing(Comparator.comparingDouble(SpellStat::winRate).reversed()))
+                .limit(20)
+                .toList();
+        var topDmg = spellStats.stream()
+                .sorted(Comparator.comparingDouble(SpellStat::totalDamage).reversed())
+                .limit(15)
+                .toList();
+        var topHold = spellStats.stream()
+                .sorted(Comparator.comparingLong(SpellStat::totalHoldTicks).reversed())
+                .filter(st -> st.totalHoldTicks() > 0)
+                .limit(15)
+                .toList();
+
+        return new Report(matchups, over75, summaries, topCauses, topDmg, topHold);
     }
 
-    private static int fight(String sa, List<MoveDef> la, double pa,
-                             String sb, List<MoveDef> lb, double pb,
-                             Random rng, Map<String, Double> dmgTotals, Map<String, Long> holdTotals,
-                             Map<String, Double> aSpellScore, Map<String, Double> bSpellScore) {
+    private static int fight(List<MoveDef> la, double pa, List<MoveDef> lb, double pb,
+                             Random rng, Map<String, Double> dmgTotals, Map<String, Long> holdTotals) {
         double startHalf = Math.min(8.0, Math.max(4.0, (pa + pb) * 0.5));
-        Bot a = new Bot(sa, la, pa, -startHalf, 0, rng.nextBoolean() ? 1 : -1, 30 + rng.nextInt(20));
-        Bot b = new Bot(sb, lb, pb, startHalf, 0, rng.nextBoolean() ? 1 : -1, 30 + rng.nextInt(20));
+        Bot a = new Bot(la, pa, -startHalf, 0, rng.nextBoolean() ? 1 : -1, 30 + rng.nextInt(20));
+        Bot b = new Bot(lb, pb, startHalf, 0, rng.nextBoolean() ? 1 : -1, 30 + rng.nextInt(20));
         for (int t = 0; t < MAX_TICKS; t++) {
             a.mana = Math.min(BOT_MANA, a.mana + MANA_REGEN_PER_TICK);
             b.mana = Math.min(BOT_MANA, b.mana + MANA_REGEN_PER_TICK);
@@ -334,9 +446,9 @@ public final class SparringSim {
             a.move(b, t, rng);
             b.move(a, t, rng);
 
-            resolvePending(a, b, t, rng, dmgTotals, holdTotals, aSpellScore);
+            resolvePending(a, b, t, rng, dmgTotals, holdTotals);
             if (b.hp <= 0) return 1;
-            resolvePending(b, a, t, rng, dmgTotals, holdTotals, bSpellScore);
+            resolvePending(b, a, t, rng, dmgTotals, holdTotals);
             if (a.hp <= 0) return -1;
 
             tryReactOrCast(a, b, t, rng);
@@ -360,10 +472,9 @@ public final class SparringSim {
         var cfg = FairFights.settings();
         if (t < atk.lastCast + cfg.castGapTicks()) return;
 
-        // Reactive defense against an incoming big hit or hold winding up (<= 6 ticks away)
         boolean dangerIncoming = def.pendingMove != null
                 && (def.pendingFireAt - t) <= 6
-                && (def.pendingMove.damage() >= 10.0 || FairFights.isHardHold(def.pendingMove));
+                && (castDamage(def.pendingMove) >= 10.0 || FairFights.isHardHold(def.pendingMove));
         boolean pinned = t < atk.pinUntil;
 
         if (pinned || dangerIncoming) {
@@ -381,7 +492,7 @@ public final class SparringSim {
             if (isDefense(m) || isMovement(m)) continue;
             if (t < atk.ready[i] || atk.mana < m.cost()) continue;
             if (dist > effectiveRange(m) + 0.5) continue;
-            double v = m.damage()
+            double v = castDamage(m)
                     + (FairFights.isHardHold(m) && t >= def.freeUntil ? 8.0 : 0.0)
                     + (FairFights.isHardToDodge(m) ? 3.0 : 0.0)
                     + rng.nextDouble() * 3.5;
@@ -399,7 +510,6 @@ public final class SparringSim {
             return;
         }
 
-        // No offensive spell in range: use a movement spell to close/reposition
         if (dist > atk.prefRange + 1.5) {
             tryUseMovement(atk, def, t, true);
         }
@@ -414,9 +524,11 @@ public final class SparringSim {
             int cd = Math.max(20, m.cooldownTicks());
             bot.ready[i] = t + cd;
             bot.lastCast = t;
-            int dur = Math.clamp(m.behavior().integer("duration_ticks", 40), 20, 60);
+            String type = m.behavior().type();
+            // Shields use IceGuard small/medium/large life (20t on tap, up to 60t held); model 20t–40t.
+            int dur = type.endsWith(":shield") ? 24 : Math.clamp(m.behavior().integer("duration_ticks", 40), 20, 60);
             bot.shieldUntil = t + dur;
-            bot.shieldBlock = m.behavior().type().endsWith(":shield") ? 0.72 : m.behavior().type().endsWith(":wall") ? 0.62 : 0.45;
+            bot.shieldBlock = type.endsWith(":shield") ? 0.72 : type.endsWith(":wall") ? 0.62 : 0.40;
             return true;
         }
         return false;
@@ -441,7 +553,6 @@ public final class SparringSim {
                 bot.x += nx * dash;
                 bot.z += nz * dash;
             } else {
-                // Dodge tangentially (keeping range instead of blindly retreating forever)
                 bot.x += (-nz * bot.strafeSign * 0.95 - nx * 0.2) * dash;
                 bot.z += (nx * bot.strafeSign * 0.95 - nz * 0.2) * dash;
             }
@@ -456,14 +567,13 @@ public final class SparringSim {
     }
 
     private static void resolvePending(Bot atk, Bot def, int t, Random rng,
-                                       Map<String, Double> dmgTotals, Map<String, Long> holdTotals,
-                                       Map<String, Double> matchupSpellScore) {
+                                       Map<String, Double> dmgTotals, Map<String, Long> holdTotals) {
         if (atk.pendingMove == null || t < atk.pendingFireAt) return;
         MoveDef m = atk.pendingMove;
         int slot = atk.pendingSlot;
         atk.pendingMove = null;
         atk.pendingSlot = -1;
-        if (t < atk.pinUntil) return; // interrupted by a hold landing during wind-up
+        if (t < atk.pinUntil) return;
         if (atk.mana < m.cost()) return;
 
         var cfg = FairFights.settings();
@@ -473,7 +583,7 @@ public final class SparringSim {
 
         double dist = atk.distTo(def);
         if (dist > effectiveRange(m) + 2.5) return;
-        if (t < def.iframeUntil && rng.nextDouble() < 0.82) return; // dodge pass-through window (not guaranteed)
+        if (t < def.iframeUntil && rng.nextDouble() < 0.82) return;
 
         double distPenalty = Math.max(0.0, (dist - 5.0) * 0.012);
         double hitChance;
@@ -483,14 +593,13 @@ public final class SparringSim {
         else hitChance = 0.65 - distPenalty;
         if (rng.nextDouble() > Math.clamp(hitChance, 0.30, 0.95)) return;
 
-        double dealt = m.damage();
+        double dealt = castDamage(m);
         boolean shielded = t < def.shieldUntil;
         if (shielded) dealt *= (1.0 - def.shieldBlock);
 
         if (dealt > 0) {
             def.hp -= dealt;
             dmgTotals.merge(m.id(), dealt, Double::sum);
-            matchupSpellScore.merge(m.id(), dealt, Double::sum);
             if (t < def.pinUntil && def.pinDuration > cfg.longHoldTicks()) {
                 def.pinHits++;
                 if (def.pinHits >= cfg.longHoldBreakHits()) {
@@ -505,7 +614,6 @@ public final class SparringSim {
             def.pinDuration = ht;
             def.pinHits = 0;
             holdTotals.merge(m.id(), (long) ht, Long::sum);
-            matchupSpellScore.merge(m.id(), ht * 0.25, Double::sum);
         } else if (!shielded && ht >= 20) {
             def.slowUntil = Math.max(def.slowUntil, t + ht);
         }
@@ -513,17 +621,13 @@ public final class SparringSim {
 
     public static void main(String[] args) {
         Report r = run(MagicKits.bundled());
-        System.out.printf(Locale.ROOT, "MATCHUPS=%d OVER_70=%d OVER_75=%d%n",
-                r.matchups().size(), r.overSeventy().size(), r.overSeventyFive().size());
-        System.out.println("--- TOP DAMAGE ---");
-        for (var e : r.topDamage()) System.out.printf(Locale.ROOT, "  %s: %.1f%n", e.getKey(), e.getValue());
-        System.out.println("--- TOP HOLD TICKS ---");
-        for (var e : r.topHoldTicks()) System.out.printf(Locale.ROOT, "  %s: %d%n", e.getKey(), e.getValue());
-        System.out.println("--- OVER 75% MATCHUPS ---");
-        for (var mu : r.overSeventyFive()) {
-            System.out.printf(Locale.ROOT, "  %s vs %s: %d-%d-%d (%.0f%%) winner=%s causes=%s%n",
-                    mu.a(), mu.b(), mu.aWins(), mu.bWins(), mu.draws(),
-                    mu.maxWinRate() * 100.0, mu.winner(), String.join(", ", mu.topCauses()));
+        long highOut = r.schools().stream().filter(SchoolSummary::isHighOutlier).count();
+        long lowOut = r.schools().stream().filter(SchoolSummary::isLowOutlier).count();
+        System.out.printf(Locale.ROOT, "MATCHUPS=%d OVER_75=%d HIGH_OUTLIERS=%d LOW_OUTLIERS=%d%n",
+                r.matchups().size(), r.overSeventyFive().size(), highOut, lowOut);
+        for (var s : r.schools()) {
+            System.out.printf(Locale.ROOT, "  %s avg=%.1f%% best=%.1f%% worst=%.1f%%%n",
+                    s.school(), s.avgWinRate() * 100.0, s.bestWinRate() * 100.0, s.worstWinRate() * 100.0);
         }
     }
 }
