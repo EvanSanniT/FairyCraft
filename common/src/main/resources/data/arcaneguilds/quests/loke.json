@@ -69,7 +69,7 @@
       "done": "He left this promise behind: whenever the stars call, the Lion answers. Thank you for saving him.",
       "x": 5, "y": 0, "size": 1,
       "tasks": [{"type": "talk", "target": "celestial_mage_ally", "text": "Bring the news back to the Key Bearer"}],
-      "rewards": {"jewel": 700, "title": "Friend of the Spirits", "flags": ["arc_loke_done"]}
+      "rewards": {"jewel": 700, "title": "Friend of the Spirits", "flags": ["arc_loke_done"], "cosmetics": ["cape_starlight_shroud", "outfit_astronomer_coat"]}
     }
   ]
 }

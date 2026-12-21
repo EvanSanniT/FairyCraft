@@ -63,6 +63,7 @@ public class SpellScrollItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
         LoadoutRules.learn(MagicKits.active(), d, m.id());
+        com.arcaneguilds.magic.cosmetic.Wardrobe.onLearnMove(p, d);
         if (!p.getAbilities().instabuild) stack.shrink(1);
         Mastery.banner(p, "Learned " + Component.translatableWithFallback(m.translationKey(), m.title()).getString()
                 + "! Add it at a Loadout Lacrima.");

@@ -92,6 +92,7 @@ public final class ModCommands {
       var catalog = com.arcaneguilds.magic.MagicKits.active();
       boolean ok = grant ? com.arcaneguilds.magic.LoadoutRules.learn(catalog, d, id)
             : com.arcaneguilds.magic.LoadoutRules.forget(d, id);
+      if (ok && grant) com.arcaneguilds.magic.cosmetic.Wardrobe.onLearnMove(target, d);
       if (!ok) {
          c.getSource().sendFailure(Component.literal(grant
                ? "Not a move of " + target.getGameProfile().getName() + "'s magic: " + raw
@@ -466,6 +467,21 @@ public final class ModCommands {
             .then(Commands.literal("balance").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.fc("balance")))
                 .then(Commands.literal("report").executes(c -> balanceCommand(c.getSource(), false)))
                 .then(Commands.literal("calibrate").executes(c -> balanceCommand(c.getSource(), true))))
+            .then(Commands.literal("cosmetic").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.fc("cosmetic")))
+                .then(Commands.literal("give")
+                    .then(Commands.argument("player", EntityArgument.player())
+                        .then(Commands.argument("cosmetic", StringArgumentType.word())
+                            .suggests((c, b) -> {
+                                var ids = new java.util.ArrayList<String>();
+                                ids.add("all");
+                                for (var e : com.arcaneguilds.magic.cosmetic.Wardrobe.all()) ids.add(e.id());
+                                return SharedSuggestionProvider.suggest(ids, b);
+                            })
+                            .executes(ModCommands::cosmeticGive))))
+                .then(Commands.literal("list")
+                    .executes(c -> cosmeticList(c.getSource(), c.getSource().getPlayerOrException()))
+                    .then(Commands.argument("player", EntityArgument.player())
+                        .executes(c -> cosmeticList(c.getSource(), EntityArgument.getPlayer(c, "player"))))))
             .then(Commands.literal("stats").requires(com.arcaneguilds.core.platform.Permissions.require(com.arcaneguilds.core.platform.Permissions.fc("stats")))
                 .then(Commands.literal("get")
                     .then(Commands.argument("player", EntityArgument.player()).executes(c -> {
@@ -517,6 +533,34 @@ public final class ModCommands {
       );
    }
 
+   private static int cosmeticGive(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+      var target = EntityArgument.getPlayer(c, "player");
+      String id = StringArgumentType.getString(c, "cosmetic").trim();
+      boolean ok = com.arcaneguilds.magic.cosmetic.Wardrobe.grantFromCommand(target, id);
+      if (!ok) {
+         if ("all".equalsIgnoreCase(id)) {
+            c.getSource().sendSuccess(() -> Component.literal(target.getGameProfile().getName() + " already unlocked every cosmetic."), false);
+            return 1;
+         }
+         if (com.arcaneguilds.magic.cosmetic.Wardrobe.get(id) == null) {
+            c.getSource().sendFailure(Component.literal("Unknown cosmetic: " + id));
+            return 0;
+         }
+         c.getSource().sendSuccess(() -> Component.literal(target.getGameProfile().getName() + " already unlocked " + id), false);
+         return 1;
+      }
+      c.getSource().sendSuccess(() -> Component.literal("Granted cosmetic " + id + " to " + target.getGameProfile().getName()), true);
+      return 1;
+   }
+
+   private static int cosmeticList(CommandSourceStack source, ServerPlayer target) {
+      var unlocked = com.arcaneguilds.magic.cosmetic.Wardrobe.unlockedIds(target);
+      var all = com.arcaneguilds.magic.cosmetic.Wardrobe.all();
+      source.sendSuccess(() -> Component.literal(target.getGameProfile().getName() + " cosmetics ("
+            + unlocked.size() + "/" + all.size() + "): " + String.join(", ", unlocked)), false);
+      return unlocked.size();
+   }
+
    private static int create(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
       ServerPlayer p = c.getSource().getPlayerOrException();
       String name = StringArgumentType.getString(c, "name");
@@ -529,6 +573,8 @@ public final class ModCommands {
          return fail(c, "message.arcaneguilds.guild.taken");
       } else {
          GuildData.Guild g = data.create(name, p.getUUID());
+         com.arcaneguilds.magic.cosmetic.Wardrobe.onGuildJoin(p);
+         ModNetwork.broadcastRank(p, false);
          refresh(p);
          broadcast(p.server, Component.translatable("message.arcaneguilds.guild.founded", p.getDisplayName(), tag(g)).withStyle(ChatFormatting.GOLD));
          com.arcaneguilds.core.launch.Firsts.guildFounded(p.server, g.name);
@@ -578,6 +624,8 @@ public final class ModCommands {
          return 0;
       } else {
          data.addMember(g, p.getUUID());
+         com.arcaneguilds.magic.cosmetic.Wardrobe.onGuildJoin(p);
+         ModNetwork.broadcastRank(p, false);
          refresh(p);
          tellGuild(p.server, g, Component.translatable("message.arcaneguilds.guild.joined", p.getDisplayName(), tag(g)).withStyle(ChatFormatting.GREEN));
          return 1;

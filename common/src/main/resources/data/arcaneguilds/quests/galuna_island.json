@@ -74,7 +74,7 @@
       "x": 5, "y": 0, "size": 3,
       "tasks": [{"type": "defeat", "target": "minecraft:stray", "count": 1, "name": "The Ice Demon", "role": "boss",
                  "scale": 1.6, "tint": "7CE8FF", "at": "galuna_temple", "text": "Defeat The Ice Demon"}],
-      "rewards": {"jewel": 680, "cache": "rare", "item_satchel": "rare", "scrolls": ["pool"]}
+      "rewards": {"jewel": 680, "cache": "rare", "item_satchel": "rare", "scrolls": ["pool"], "cosmetics": ["cape_moonlit_cloak", "tint_frost_glaze", "aura_astral_cyan"]}
     },
     {
       "id": "breaking_the_illusion", "title": "Under the Same Sky", "giver": "galuna_village_chief", "turn_in": "island_boatman",

@@ -260,6 +260,7 @@ public final class LedgerEffects {
             CastFx.clear();
             TravelFx.clear();
             WeaponFx.clear();
+            RequipFx.clear();
             EatFx.clear();
             ReactionFx.clear();
             world = level;
@@ -739,7 +740,7 @@ public final class LedgerEffects {
         if (tracks.isEmpty() && EXCEED_CARRIES.isEmpty() && BENCH_EXCEEDS.isEmpty()
                 && PlayerFormLayer.visibleExceedPoses().isEmpty()
                 && !LookBench.active() && MagicFx.PARTICLES.live() == 0 && ImpactFx.idle() && CastFx.idle()
-                && TravelFx.idle() && WeaponFx.idle() && UnisonFx.idle() && BossFx.idle() && JourneyHud.idle()
+                && TravelFx.idle() && WeaponFx.idle() && RequipFx.idle() && UnisonFx.idle() && BossFx.idle() && JourneyHud.idle()
                 && !com.arcaneguilds.world.spirit.ZodiacHost.anyOnClient()
                 && !com.arcaneguilds.magic.SpiritCompanion.anyOnClient()
                 && CompanionFx.idle()
@@ -749,6 +750,7 @@ public final class LedgerEffects {
         if (level == null) return;
         var canvas = FxCanvas.begin(pose.last());
         WeaponFx.draw(canvas, camera, partial);
+        RequipFx.draw(canvas, camera, partial);
         UnisonFx.world(canvas, camera, partial);
         drawCamera = camera;
         int shapes = 0, crowdShapesDrawn = 0;
@@ -807,7 +809,7 @@ public final class LedgerEffects {
                 Vec3 right = flat.cross(new Vec3(0, 1, 0));
                 Vec3 hand = owner.getPosition(partial).add(0, owner.getBbHeight() * .62 + .45 + .05 * Math.sin(age * .2), 0)
                         .add(flat.scale(.35)).add(right.scale(.4)).subtract(camera);
-                int rgb = MagicFx.tint(t.move, (long) age);
+                int rgb = MagicFx.tint(t.move, (long) age, t.owner);
                 STRUGGLE_POSE.origin(hand.x, hand.y, hand.z).scale(.11 + .015 * Math.sin(age * .3));
                 MeshFx.glow(STRUGGLE_SPHERE, STRUGGLE_POSE, Materials.argb(.8f, rgb), canvas.glow());
                 set(N, flat);
@@ -823,7 +825,7 @@ public final class LedgerEffects {
                 Vec3 from = owner.getPosition(partial).add(0, owner.getBbHeight() * .62, 0).subtract(camera);
                 Vec3 to = patient.getPosition(partial).add(0, patient.getBbHeight() * .55, 0).subtract(camera);
                 Integer ring = t.move.fx().ringTint();
-                int glow = ring == null ? MagicFx.tint(t.move, (long) age) : ring;
+                int glow = ring == null ? MagicFx.tint(t.move, (long) age, t.owner) : ring;
                 double grow = Math.min(1, age / 6), w = (.05 + .015 * Math.sin(age * .6)) * grow;
                 Trails.layeredBeam(from.x, from.y, from.z, to.x, to.y, to.z, w, Materials.lighten(glow, .55f), glow,
                         true, (long) (age / 4), 8, canvas.glow());
@@ -833,7 +835,7 @@ public final class LedgerEffects {
                 Vec3 mid = a.subtract(camera);
                 double r = 0.25 + 0.04 * Math.sin(age * 1.4);
                 STRUGGLE_POSE.origin(mid.x, mid.y, mid.z).scale(r);
-                int rgb = MagicFx.tint(t.move, (long) (t.start + age));
+                int rgb = MagicFx.tint(t.move, (long) (t.start + age), t.owner);
                 MeshFx.glow(STRUGGLE_SPHERE, STRUGGLE_POSE, Materials.argb(0.75f, rgb), canvas.glow());
                 Impacts.ring(mid.x, mid.y, mid.z, 0.55 + 0.1 * Math.sin(age), 0.18, rgb, 0.8f, canvas.glow());
                 if (owner != null && !ownFirstPerson(owner)) {

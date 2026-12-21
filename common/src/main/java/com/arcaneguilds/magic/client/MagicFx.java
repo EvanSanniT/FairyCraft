@@ -65,13 +65,21 @@ public final class MagicFx {
         return fx.hasTint() ? fx.resolvedTint(tick, fallback) : fallback;
     }
 
-    private static int particleOverride(MoveDef m, long tick) {
+    /** Applies the caster's optional Wardrobe gentle spell trail tint shift on top of {@link #tint(MoveDef, long)}. */
+    static int tint(MoveDef m, long tick, int owner) {
+        return WardrobeClient.spellTint(owner, tint(m, tick));
+    }
+
+    private static int particleOverride(MoveDef m, long tick, int owner) {
+        int base = tint(m, tick);
+        int shifted = WardrobeClient.spellTint(owner, base);
+        if (shifted != base) return shifted;
         if (m == null) return -1;
         var fx = m.fx();
-        int base = school(m).primary;
+        int schoolPrimary = school(m).primary;
         if (!fx.hasTint()) return -1;
-        int resolved = fx.resolvedTint(tick, base);
-        return resolved == base && !fx.rainbow() ? -1 : resolved;
+        int resolved = fx.resolvedTint(tick, schoolPrimary);
+        return resolved == schoolPrimary && !fx.rainbow() ? -1 : resolved;
     }
 
     private static Path settings() {
@@ -171,13 +179,15 @@ public final class MagicFx {
         var mc = Minecraft.getInstance();
         long tick = mc.level == null ? cast : mc.level.getGameTime();
         return PARTICLES.burst(s, count, at.x, at.y, at.z, dir.x, dir.y, dir.z, distance(at), owner, cast,
-                mine(owner), heavy, particleOverride(m, tick));
+                mine(owner), heavy, particleOverride(m, tick, owner));
     }
 
     /** Evan (Dec 13): one of a prestiged mage's element motes, drifting along {@code dir}. */
     static void prestigeMote(String schoolId, int owner, long stamp, Vec3 at, Vec3 dir) {
-        var s = STYLES.get(school(schoolId))[1];
-        PARTICLES.burst(s, 1, at.x, at.y, at.z, dir.x, dir.y, dir.z, distance(at), owner, stamp, mine(owner), false, -1);
+        var sch = school(schoolId);
+        var s = STYLES.get(sch)[1];
+        PARTICLES.burst(s, 1, at.x, at.y, at.z, dir.x, dir.y, dir.z, distance(at), owner, stamp, mine(owner), false,
+                WardrobeClient.auraOverride(owner, sch.primary));
     }
 
     static void release(MoveDef m, int owner, long cast, Vec3 at, Vec3 dir) {

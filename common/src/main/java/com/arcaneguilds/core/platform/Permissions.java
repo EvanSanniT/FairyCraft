@@ -43,7 +43,7 @@ public interface Permissions {
     String LEDGER_RECOVER = PREFIX + "ledger.recover", LEDGER_RESET = PREFIX + "ledger.reset";
     /** /fc and each of its subcommands, by name. */
     List<String> FC = List.of("rank", "xp", "prestige", "move", "scroll", "arsenal", "mastery", "loadout", "lost",
-            "teacher", "magic", "devmode", "balance", "stats");
+            "teacher", "magic", "devmode", "balance", "stats", "cosmetic");
 
     static String fc(String sub) {
         return PREFIX + "fc." + sub;
