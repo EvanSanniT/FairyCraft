@@ -11,9 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Step 4.8b: Celestial companions. Each spirit is its key's emblem (the same silhouette its key moves show) standing
- * over a turning gate seal at its mage's side; it fades in through a gate when called and out again when it goes
- * home or is knocked out.
+ * Step 4.8b: Celestial companions. Each spirit has its own body (SpiritFx, Evan Dec 20); it fades in through a gate
+ * seal when its key is drawn and out again when it goes home or is knocked out.
  */
 final class CompanionFx {
     private CompanionFx() {}
@@ -35,7 +34,7 @@ final class CompanionFx {
 
     static void receive(CompoundTag t, long now) {
         GATES.add(new Gate(new Vec3(t.getDouble("x"), t.getDouble("y"), t.getDouble("z")), t.getString("key"),
-                "arrive".equals(t.getString("kind")), now));
+                ("arrive".equals(t.getString("kind")) || "rise".equals(t.getString("kind"))), now));
         if (GATES.size() > 16) GATES.remove(0);
     }
 
@@ -52,20 +51,22 @@ final class CompanionFx {
         FR.set(at.x, at.y, at.z, R, U, F);
     }
 
-    /** One companion, feet relative to the camera. */
+    /** One companion, feet relative to the camera: its own body (SpiritFx), walking and striking. */
     static void draw(FxCanvas c, SpiritCompanion s, Vec3 feet, double yaw, double now) {
-        frame(feet, yaw);
         String spirit = SpiritCompanion.spirit(s.key());
-        float fade = (float) Math.clamp(s.tickCount / (double) ARRIVE, 0, 1);
+        float partial = (float) (now - Math.floor(now));
+        float fade = (float) Math.clamp((s.tickCount + partial) / (double) ARRIVE, 0, 1);
         if (s.isDeadOrDying()) fade *= (float) Math.clamp(1 - s.deathTime / 20.0, 0, 1);
-        CelestialKeyShapes.companion(c, FR, spirit, colour(spirit), now + s.getId() * 7, fade, s.hurtTime > 0);
+        SpiritFx.draw(c, spirit, feet, yaw, now + s.getId() * 7, s.walkAnimation.position(partial),
+                s.walkAnimation.speed(partial), s.getAttackAnim(partial), fade, s.hurtTime > 0, colour(spirit));
     }
 
-    /** Bench: a companion with no entity behind it (fully faded in). */
+    /** Bench: a companion with no entity behind it (fully faded in); every other beat it strikes. */
     static void benchDraw(FxCanvas c, String key, Vec3 feet, double yaw, double now) {
-        frame(feet, yaw);
         String spirit = SpiritCompanion.spirit(key);
-        CelestialKeyShapes.companion(c, FR, spirit, colour(spirit), now, 1f, false);
+        double beat = now % 40;
+        double attack = beat < 10 ? beat / 10 : 0;
+        SpiritFx.draw(c, spirit, feet, yaw, now, 0, 0, attack, 1f, false, colour(spirit));
     }
 
     /** The gates that open and close as spirits come and go (a seal swelling, then shrinking away). */

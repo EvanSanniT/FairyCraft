@@ -1246,6 +1246,7 @@ public final class Casting {
         setDrawnItem(p, next);
         var item = ItemKits.item(catalog, d, next);
         WeaponArts.swapped(p, previous, item);
+        SpiritCompanions.drawn(p, item);  // Evan (Dec 20): a drawn key opens its gate and the spirit fights
         if (item != null && !item.form().isEmpty()) {
             MoveDef partial = catalog.move(item.form());
             if (partial != null) enterDrawnSoulPartial(p, partial);
