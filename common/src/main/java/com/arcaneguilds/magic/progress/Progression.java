@@ -129,7 +129,12 @@ public final class Progression {
         }
         if (target instanceof Mob) {
             if (TRACKER.recordMobHit(attacker.getUUID(), castStamp, target.getUUID(), cfg.mobHitMaxTargets())) {
-                addXp(attacker, cfg.mobHitXp());
+                double mult = 1.0;
+                if (!target.getType().is(Power.BOSSES)) {
+                    String typeId = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString();
+                    mult = AntiFarm.recordHit(attacker.getUUID(), now / 24000L, typeId);
+                }
+                addXp(attacker, AntiFarm.scaleXp(cfg.mobHitXp(), mult));
             }
         }
     }
@@ -149,7 +154,10 @@ public final class Progression {
             if (TRACKER.recordBossKill(killer.getUUID(), day, typeId)) addXp(killer, cfg.bossKillXp());
             return;
         }
-        addXp(killer, XpCurve.mobKillXp(victim.getMaxHealth(), cfg));
+        long day = killer.server.overworld().getGameTime() / 24000L;
+        String typeId = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString();
+        double mult = AntiFarm.recordKill(killer.getUUID(), day, typeId);
+        addXp(killer, AntiFarm.scaleXp(XpCurve.mobKillXp(victim.getMaxHealth(), cfg), mult));
     }
 
     public static void awardClashWin(ServerPlayer winner) {
