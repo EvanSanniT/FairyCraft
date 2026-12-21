@@ -9,6 +9,7 @@ import com.arcaneguilds.magic.kit.BehaviorDef;
 import com.arcaneguilds.magic.kit.KnownBehaviors;
 import com.arcaneguilds.magic.kit.MoveDef;
 import com.arcaneguilds.magic.progress.Progression;
+import com.arcaneguilds.quest.Party;
 import com.arcaneguilds.quest.Quests;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -867,14 +868,19 @@ public final class SpiritCompanions {
         useFaithfulMove(owner, s, exec, target, share, now);
     }
 
-    /** Public/package-private entry point for tests or scripted triggers. */
-    static void use(ServerPlayer owner, SpiritCompanion s, MoveDef m, LivingEntity target) {
+    /** Public entry point for AI dispatch, scripted triggers, and tests. */
+    public static void use(ServerPlayer owner, SpiritCompanion s, MoveDef m, LivingEntity target) {
         long now = owner.serverLevel().getGameTime();
         String spirit = SpiritCompanion.spirit(s.key());
         Profile prof = PROFILES.getOrDefault(spirit, new Profile(role(s.key()), "", ""));
         MoveDef copied = "gemini".equals(spirit) ? copiedMove(s) : null;
         boolean copy = copied != null && "arcaneguilds:gemini_copy".equals(m.id());
         executeSpiritMove(owner, s, spirit, m, copy ? copied : m, copy, target, prof, now);
+    }
+
+    /** Test helper: invokes a direct spell hit as the mage (without touching Casting.java). */
+    public static void fullPowerHitForTest(ServerPlayer owner, MoveDef m, LivingEntity target) {
+        Casting.raidHit(owner, m, target, (float) m.damage());
     }
 
     // ---------------------------------------------------------------- individual canon skills
@@ -970,6 +976,8 @@ public final class SpiritCompanions {
     static void startCruxSearch(ServerPlayer owner, SpiritCompanion s, MoveDef m, long now) {
         s.searchMove = m;
         s.dozeUntil = now + DOZE_TICKS;
+        s.nextMove = Math.max(s.nextMove, now + DOZE_TICKS + 40);
+        s.moveTurn++;
         s.setAiState(SpiritCompanion.STATE_DOZING);
         Casting.companionFx(owner, m, s.position().add(0, 1.2, 0), s.position().add(0, 1.8, 0), 20, 1.2);
         say(owner, "Crux nods off to search the stars...");
@@ -979,6 +987,7 @@ public final class SpiritCompanions {
         long now = owner.serverLevel().getGameTime();
         s.setAiState(SpiritCompanion.STATE_NORMAL);
         s.revealUntil = now + REVEAL_TICKS;
+        s.nextMove = Math.max(s.nextMove, now + 40);
         MoveDef fxMove = m != null ? m : MagicKits.def("arcaneguilds:crux_search");
         if (fxMove != null) Casting.companionFx(owner, fxMove, s.position().add(0, 1, 0), owner.position().add(0, 1, 0), 18, 6.0);
 

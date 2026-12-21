@@ -87,7 +87,7 @@ final class CompanionFx {
     private static void drawStateOverlay(FxCanvas c, Vec3 feet, String spirit, byte state, int tint, double now, float fade) {
         if (state == SpiritCompanion.STATE_SHELTER) {
             POSE.origin(feet.x, feet.y + 1.0, feet.z).aim(0, 1, 0).scale(1.15, 1.35, 1.15);
-            MeshFx.translucent(DOME, POSE, Materials.argb(.24f * fade, 0xE6C87A), c.translucent());
+            MeshFx.glow(DOME, POSE, Materials.argb(.22f * fade, 0xE6C87A), c.translucent());
             POSE.origin(feet.x, feet.y + 1.0, feet.z).aim(0, 1, 0).scale(1.22);
             MeshFx.glow(RING, POSE, Materials.argb(.85f * fade, 0xFFE599), c.glow());
         } else if (state == SpiritCompanion.STATE_DOZING) {
