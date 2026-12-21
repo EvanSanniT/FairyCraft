@@ -18,9 +18,9 @@
     "type": "arcaneguilds:burst",
     "aimed_ground": true,
     "effects": "glowing:20:0",
-    "step412": true,
-    "scroll_chest": "common_chest",
     "ladder_rank": "A",
+    "scroll_chest": "common_chest",
+    "step412": true,
     "technique": "flashover"
   },
   "fx": {

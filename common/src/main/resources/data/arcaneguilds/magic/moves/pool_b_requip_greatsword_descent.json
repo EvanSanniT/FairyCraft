@@ -17,9 +17,9 @@
   "behavior": {
     "type": "arcaneguilds:delayed_burst",
     "delay_ticks": 10,
-    "scroll_quest": "weeklies/weekly_outlaw_chief",
-    "step412": true,
     "ladder_rank": "S",
+    "step412": true,
+    "scroll_quest": "weeklies/weekly_outlaw_chief",
     "technique": "slam"
   },
   "fx": {

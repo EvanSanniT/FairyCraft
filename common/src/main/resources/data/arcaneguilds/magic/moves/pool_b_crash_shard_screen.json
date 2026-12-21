@@ -17,9 +17,9 @@
     "type": "arcaneguilds:aura",
     "duration_ticks": 30,
     "plates": 1,
-    "scroll_quest": "job_board/band_75_high_hunt",
+    "ladder_rank": "A",
     "step412": true,
-    "ladder_rank": "A"
+    "scroll_quest": "job_board/band_75_high_hunt"
   },
   "fx": {
     "seal": "script_magic",

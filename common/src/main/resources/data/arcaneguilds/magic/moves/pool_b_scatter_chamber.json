@@ -18,9 +18,9 @@
     "type": "arcaneguilds:cone",
     "half_angle_deg": 40,
     "knockback": 0.45,
-    "step412": true,
-    "scroll_chest": "temple_chest",
     "ladder_rank": "A",
+    "scroll_chest": "temple_chest",
+    "step412": true,
     "technique": "split"
   },
   "fx": {

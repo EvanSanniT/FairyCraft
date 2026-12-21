@@ -20,9 +20,9 @@
     "per_tick_fx": true,
     "count": 5,
     "spread_rad": 0.18,
-    "scroll_quest": "weeklies/weekly_outlaw_chief",
-    "step412": true,
     "ladder_rank": "B",
+    "step412": true,
+    "scroll_quest": "weeklies/weekly_outlaw_chief",
     "reset_immunity": true,
     "max_hits_per_target": 5,
     "technique": "split"

@@ -18,9 +18,9 @@
     "type": "arcaneguilds:lane",
     "width": 0.75,
     "effects": "slowness:14:1",
-    "scroll_quest": "tower_of_heaven/the_towers_holy_mage",
-    "step412": true,
     "ladder_rank": "A",
+    "step412": true,
+    "scroll_quest": "tower_of_heaven/the_towers_holy_mage",
     "technique": "frost"
   },
   "fx": {

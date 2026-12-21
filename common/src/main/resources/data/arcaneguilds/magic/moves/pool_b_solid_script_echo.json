@@ -19,9 +19,9 @@
     "centered_on_caster": true,
     "knockback": 1.5,
     "vertical_push": 0.35,
-    "scroll_quest": "loke/spirits_trial",
+    "ladder_rank": "S",
     "step412": true,
-    "ladder_rank": "S"
+    "scroll_quest": "loke/spirits_trial"
   },
   "fx": {
     "seal": "solid_script",

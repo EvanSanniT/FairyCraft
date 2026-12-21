@@ -18,9 +18,9 @@
     "type": "arcaneguilds:rain",
     "waves": 3,
     "wave_interval_ticks": 8,
-    "scroll_quest": "tower_of_heaven/the_towers_holy_mage",
-    "step412": true,
     "ladder_rank": "S",
+    "step412": true,
+    "scroll_quest": "tower_of_heaven/the_towers_holy_mage",
     "technique": "slam"
   },
   "fx": {

@@ -18,9 +18,9 @@
     "type": "arcaneguilds:cone",
     "half_angle_deg": 82,
     "knockback": 0.65,
-    "scroll_quest": "battle_of_fairy_tail/lightning_heir",
-    "step412": true,
     "ladder_rank": "S",
+    "step412": true,
+    "scroll_quest": "battle_of_fairy_tail/lightning_heir",
     "technique": "finish"
   },
   "fx": {

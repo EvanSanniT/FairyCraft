@@ -19,9 +19,9 @@
     "follow_up_delay": 12,
     "follow_up_damage": 5,
     "width": 0.8,
-    "scroll_quest": "galuna_island/the_ice_demon",
+    "ladder_rank": "B",
     "step412": true,
-    "ladder_rank": "B"
+    "scroll_quest": "galuna_island/the_ice_demon"
   },
   "fx": {
     "seal": "edolas_staves",

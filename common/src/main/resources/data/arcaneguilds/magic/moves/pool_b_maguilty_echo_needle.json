@@ -20,9 +20,9 @@
     "heal_ally": true,
     "heal_hp": 7,
     "self_effects": "regeneration:50:0",
-    "scroll_quest": "battle_of_fairy_tail/lightning_heir",
+    "ladder_rank": "B",
     "step412": true,
-    "ladder_rank": "B"
+    "scroll_quest": "battle_of_fairy_tail/lightning_heir"
   },
   "fx": {
     "seal": "sensory_link",

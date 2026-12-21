@@ -19,9 +19,9 @@
     "duration_ticks": 35,
     "projectile_cut": 0.2,
     "spell_cut": 0.55,
-    "scroll_quest": "eisenwald/the_lullaby_awakens",
+    "ladder_rank": "B",
     "step412": true,
-    "ladder_rank": "B"
+    "scroll_quest": "eisenwald/the_lullaby_awakens"
   },
   "fx": {
     "seal": "heavenly_body",

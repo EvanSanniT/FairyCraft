@@ -6,18 +6,19 @@
   "shape": "lane",
   "cast": {
     "type": "instant",
-    "windup_ticks": 5
+    "windup_ticks": 10
   },
-  "cost": 5,
-  "cooldown_ticks": 70,
-  "damage": 16,
-  "range": 22,
-  "radius": 1.4,
-  "max_targets": 5,
+  "cost": 10,
+  "cooldown_ticks": 20,
+  "damage": 10,
+  "range": 18,
+  "radius": 1.6,
+  "max_targets": 4,
   "behavior": {
     "type": "arcaneguilds:lane",
-    "width": 1.4,
-    "effects": "slowness:20:0",
+    "width": 1.6,
+    "pierce": true,
+    "slow_ticks": 20,
     "technique": "chase"
   },
   "fx": {

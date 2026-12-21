@@ -20,9 +20,9 @@
     "per_tick_fx": true,
     "homing": true,
     "max_homing_ticks": 14,
-    "scroll_quest": "battle_of_fairy_tail/lightning_heir",
-    "step412": true,
     "ladder_rank": "A",
+    "step412": true,
+    "scroll_quest": "battle_of_fairy_tail/lightning_heir",
     "technique": "relay"
   },
   "fx": {

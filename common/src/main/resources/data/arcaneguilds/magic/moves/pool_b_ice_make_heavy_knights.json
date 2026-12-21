@@ -19,9 +19,9 @@
     "rush_speed": 0.75,
     "pierce": true,
     "knockback": 0.85,
-    "step412": true,
-    "scroll_chest": "temple_chest",
     "ladder_rank": "S",
+    "scroll_chest": "temple_chest",
+    "step412": true,
     "technique": "brace"
   },
   "fx": {

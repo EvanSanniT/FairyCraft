@@ -19,9 +19,9 @@
     "speed": 1.6,
     "per_tick_fx": true,
     "burn_ticks": 32,
-    "scroll_quest": "eisenwald/the_lullaby_awakens",
-    "step412": true,
     "ladder_rank": "A",
+    "step412": true,
+    "scroll_quest": "eisenwald/the_lullaby_awakens",
     "technique": "mark"
   },
   "fx": {

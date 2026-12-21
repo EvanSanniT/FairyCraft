@@ -17,9 +17,9 @@
     "type": "arcaneguilds:aura",
     "duration_ticks": 50,
     "damage_reduction": 0.32,
-    "step412": true,
+    "ladder_rank": "B",
     "scroll_chest": "common_chest",
-    "ladder_rank": "B"
+    "step412": true
   },
   "fx": {
     "seal": "script_magic",

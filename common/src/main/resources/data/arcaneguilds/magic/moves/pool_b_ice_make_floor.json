@@ -19,9 +19,9 @@
     "aimed_ground": true,
     "slow_ticks": 20,
     "slow_amp": 2,
-    "scroll_quest": "loke/spirits_trial",
-    "step412": true,
     "ladder_rank": "B",
+    "step412": true,
+    "scroll_quest": "loke/spirits_trial",
     "technique": "ground"
   },
   "fx": {

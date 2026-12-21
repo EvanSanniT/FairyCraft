@@ -664,6 +664,18 @@ final class LookScenes {
     }
 
     private static void configureWardrobeBench(int idx, int entityId, int age, int beat, long gameTime) {
+        if (wardrobeBench.equals("school-gear")) {
+            var tag = new net.minecraft.nbt.CompoundTag();
+            tag.putInt("owner", entityId);
+            tag.putString("school", "arcaneguilds:water");
+            tag.putString("magic_item", "arcaneguilds:gear_water_" + switch (idx) {
+                case 0 -> "rainwater_vial";
+                case 1 -> "tideglass_bracelet";
+                default -> "cloudburst_pendant";
+            });
+            GearLook.receive(tag);
+            return;
+        }
         var def = com.arcaneguilds.magic.cosmetic.Wardrobe.Look.DEFAULT;
         if (wardrobeBench.equals("requip-swap")) {
             String[] sample = {"arcaneguilds:armor_heavens_wheel", "arcaneguilds:armor_black_wing", "arcaneguilds:armor_nakagami"};

@@ -19,9 +19,9 @@
     "pin_ticks": 12,
     "knockback": 0.7,
     "kind": "lane_cut",
-    "step412": true,
-    "scroll_chest": "temple_chest",
     "ladder_rank": "A",
+    "scroll_chest": "temple_chest",
+    "step412": true,
     "technique": "turn"
   },
   "fx": {

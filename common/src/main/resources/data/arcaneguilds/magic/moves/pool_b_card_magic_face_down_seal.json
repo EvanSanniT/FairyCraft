@@ -19,9 +19,9 @@
     "speed": 1.8,
     "per_tick_fx": true,
     "effects": "glowing:80:0,weakness:30:0",
-    "step412": true,
+    "ladder_rank": "A",
     "scroll_chest": "common_chest",
-    "ladder_rank": "A"
+    "step412": true
   },
   "fx": {
     "seal": "card_magic",

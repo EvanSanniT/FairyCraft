@@ -19,9 +19,9 @@
     "duration_ticks": 60,
     "ally_radius": 6,
     "self_effects": "slow_falling:60:0,fire_resistance:60:0",
-    "step412": true,
-    "scroll_chest": "deep_chest",
     "ladder_rank": "S",
+    "scroll_chest": "deep_chest",
+    "step412": true,
     "technique": "douse"
   },
   "fx": {

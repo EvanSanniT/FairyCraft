@@ -20,9 +20,9 @@
     "lift": 0.12,
     "direction": "back",
     "self_effects": "invisibility:22:0",
-    "scroll_quest": "weeklies/weekly_outlaw_chief",
+    "ladder_rank": "A",
     "step412": true,
-    "ladder_rank": "A"
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
   },
   "fx": {
     "seal": "teleport",

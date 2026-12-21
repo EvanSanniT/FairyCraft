@@ -173,8 +173,8 @@ DELIVERY = {
     "pool_b_ice_make_death_scythe": fan(6, 82, knockback=.65),
     "pool_b_ice_make_floor": ground(4, slow_ticks=20, slow_amp=2),
     "pool_b_ice_make_heavy_knights": attack("dash", 8, 15, 4, 1, rush_speed=.75, pierce=True, knockback=.85),
-    "ice_make_lance": shot(24, 2.65, 8, width=.27),
-    "ice_make_snow_dragon": attack("lane", 22, 16, 5, 1.4, width=1.4, effects="slowness:20:0"),
+    "ice_make_lance": shot(24, 2.65, 11, width=.27, slow_ticks=40, windup=6),
+    "ice_make_snow_dragon": attack("lane", 18, 10, 4, 1.6, width=1.6, pierce=True, slow_ticks=20, windup=10),
     "requip_sword_storm": attack("rain", 14, 19, 6, 4, waves=5, wave_interval_ticks=4),
     "requip_twin_blades": attack("lane", 6, 10, 3, 1, width=1, follow_up_delay=11, follow_up_damage=6),
     "pool_b_requip_buckler_check": thrust(3, 10, knockback=.7, break_guard=True),
@@ -257,7 +257,11 @@ def configure(key, move, school, spec):
     replace(move, kind, shape, role, reach, radius, targets, params)
     move["range"] = min(reach, max_reach(move))
     move["fx"]["preset"] = NS + key
-    fit(key, move, school)
+    # Both former starters still belong to StarterBalanceSheet and use runtime floors.
+    if key in {"ice_make_lance", "ice_make_snow_dragon"}:
+        move.update(cost=9 if key == "ice_make_lance" else 10, cooldown_ticks=20)
+    else:
+        fit(key, move, school)
 
 
 def cadence(key, move, school, moves):

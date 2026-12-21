@@ -19,9 +19,9 @@
     "duration_ticks": 70,
     "ally_radius": 5,
     "self_effects": "regeneration:70:0",
-    "scroll_quest": "weeklies/weekly_outlaw_chief",
+    "ladder_rank": "S",
     "step412": true,
-    "ladder_rank": "S"
+    "scroll_quest": "weeklies/weekly_outlaw_chief"
   },
   "fx": {
     "seal": "celestial_spirit",

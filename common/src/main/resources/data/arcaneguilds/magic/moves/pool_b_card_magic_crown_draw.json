@@ -19,9 +19,9 @@
     "speed": 2.5,
     "per_tick_fx": true,
     "homing": true,
-    "scroll_quest": "weeklies/weekly_outlaw_chief",
-    "step412": true,
     "ladder_rank": "S",
+    "step412": true,
+    "scroll_quest": "weeklies/weekly_outlaw_chief",
     "technique": "mark"
   },
   "fx": {

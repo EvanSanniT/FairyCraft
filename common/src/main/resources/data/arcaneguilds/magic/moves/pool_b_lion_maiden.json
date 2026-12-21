@@ -18,9 +18,9 @@
     "type": "arcaneguilds:dash",
     "pierce": true,
     "rush_speed": 1.55,
-    "scroll_quest": "job_board/band_88_storm_lacrima",
-    "step412": true,
     "ladder_rank": "A",
+    "step412": true,
+    "scroll_quest": "job_board/band_88_storm_lacrima",
     "technique": "chase"
   },
   "fx": {

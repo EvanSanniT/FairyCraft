@@ -6,11 +6,11 @@
   "shape": "bolt",
   "cast": {
     "type": "instant",
-    "windup_ticks": 5
+    "windup_ticks": 6
   },
-  "cost": 4,
-  "cooldown_ticks": 30,
-  "damage": 8,
+  "cost": 9,
+  "cooldown_ticks": 20,
+  "damage": 11,
   "range": 24,
   "radius": 0,
   "max_targets": 1,
@@ -19,6 +19,7 @@
     "speed": 2.65,
     "per_tick_fx": true,
     "width": 0.27,
+    "slow_ticks": 40,
     "technique": "pierce"
   },
   "fx": {

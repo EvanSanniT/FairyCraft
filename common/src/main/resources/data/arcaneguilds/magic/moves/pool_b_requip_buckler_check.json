@@ -19,9 +19,9 @@
     "knockback": 0.7,
     "break_guard": true,
     "kind": "lane_cut",
-    "step412": true,
-    "scroll_chest": "common_chest",
     "ladder_rank": "B",
+    "scroll_chest": "common_chest",
+    "step412": true,
     "technique": "bash"
   },
   "fx": {

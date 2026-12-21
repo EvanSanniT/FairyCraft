@@ -19,9 +19,9 @@
     "duration_ticks": 46,
     "shock_melee": 5,
     "damage_reduction": 0.2,
-    "scroll_quest": "job_board/band_75_high_hunt",
+    "ladder_rank": "A",
     "step412": true,
-    "ladder_rank": "A"
+    "scroll_quest": "job_board/band_75_high_hunt"
   },
   "fx": {
     "seal": "beast",

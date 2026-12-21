@@ -20,9 +20,9 @@
     "per_tick_fx": true,
     "knockback": 1.1,
     "push_on_impact": true,
-    "scroll_quest": "daybreak/the_dukes_guard",
-    "step412": true,
     "ladder_rank": "A",
+    "step412": true,
+    "scroll_quest": "daybreak/the_dukes_guard",
     "technique": "recoil"
   },
   "fx": {
