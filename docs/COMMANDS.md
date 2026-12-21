@@ -87,6 +87,9 @@ Every command FairyCraft adds, for the combined build (0.9.0 plus Edolas, the Ce
 | `/bounty check <player>` | The bounty on a player. |
 | `/quests` | Your tracked quest and its next task. The whole Quest Book is in the K menu (Quests tab). |
 | `/guide` | The starter guide: keys, ranks, guilds, the bounty, Lost Magic and the realms. |
+| `/top <board>` | Server top 10: `level`, `prestige`, `mastery`, `bosses` or `duels`. |
+| `/stats` | Your own school, level, prestige, Second Origin, mastery stars, top 4 spells and duel record. |
+| `/stats <player>` | The same for another player. |
 | `/spiritworld` | The Spirit World's status and your training time this week. |
 | `/spiritworld enter` | Opens the gate (Celestial Spirit mages with a gold key; stand still 5 s; up to 4 others in the circle come too). |
 | `/spiritworld leave` | Goes home. |

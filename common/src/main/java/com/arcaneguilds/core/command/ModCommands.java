@@ -190,6 +190,14 @@ public final class ModCommands {
    }
 
    public static void register(CommandDispatcher<CommandSourceStack> d) {
+      // Step 4.18: leaderboards and player stats for everyone (the /fc copies stay for staff).
+      d.register(Commands.literal("top")
+            .then(Commands.argument("board", StringArgumentType.word())
+               .suggests((c, b) -> SharedSuggestionProvider.suggest(List.of("level", "prestige", "mastery", "bosses", "duels"), b))
+               .executes(ModCommands::topCommand)));
+      d.register(Commands.literal("stats")
+            .executes(c -> playerSummary(c, c.getSource().getPlayerOrException()))
+            .then(Commands.argument("player", EntityArgument.player()).executes(ModCommands::playerSummary)));
       d.register(
          Commands.literal("guild")
             .then(Commands.literal("create").then(Commands.argument("name", StringArgumentType.word()).executes(ModCommands::create)))
@@ -795,7 +803,10 @@ public final class ModCommands {
    }
 
    private static int playerSummary(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-      var target = EntityArgument.getPlayer(c, "player");
+      return playerSummary(c, EntityArgument.getPlayer(c, "player"));
+   }
+
+   private static int playerSummary(CommandContext<CommandSourceStack> c, ServerPlayer target) {
       var snap = com.arcaneguilds.magic.progress.Leaderboards.get(c.getSource().getServer()).capture(target);
       String school = snap.school().contains(":") ? snap.school().substring(snap.school().indexOf(':') + 1) : snap.school();
       String spells = snap.topSpells().isEmpty() ? "none yet" : String.join(", ", snap.topSpells());
