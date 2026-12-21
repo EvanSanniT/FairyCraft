@@ -42,6 +42,7 @@ public final class Armour {
     private static final String SAVE_KEY = "arcaneguilds.armour";
     private static final String DEFAULT_SET = "arcaneguilds:guild_uniform";
     private static final Piece EMPTY = new Piece(0, 0);
+    private static final java.util.Map<ServerPlayer, String> LAST_REQUIP = new java.util.WeakHashMap<>();
 
     /** The most hidden armour can take off a Tartaros Curse, as a share of what would land without it. */
     public static final float CURSE_GEAR_SHARE = .2f;
@@ -404,6 +405,22 @@ public final class Armour {
                 sea ? .65 : 0, AttributeModifier.Operation.ADD_VALUE);
         attribute(player.getAttribute(Attributes.MOVEMENT_SPEED), "requip_armour_speed",
                 speedBonus(player), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        String nextId = set == null ? "" : set.id();
+        String prevId = LAST_REQUIP.put(player, nextId);
+        if (!nextId.equals(prevId == null ? "" : prevId)) {
+            ModNetwork.broadcastRank(player, false);
+            WeaponArts.onRequipChanged(player, !nextId.isEmpty());
+            if (!nextId.isEmpty() && player.serverLevel() != null) {
+                var fx = new CompoundTag();
+                fx.putString("phase", "requip_swap");
+                fx.putInt("owner", player.getId());
+                fx.putString("armour", nextId);
+                fx.putDouble("x", player.getX());
+                fx.putDouble("y", player.getY());
+                fx.putDouble("z", player.getZ());
+                ModNetwork.broadcastEffect(player.serverLevel(), player.position(), fx);
+            }
+        }
     }
 
     private static void attribute(AttributeInstance attribute, String key, double amount,

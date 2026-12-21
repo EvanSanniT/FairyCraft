@@ -260,6 +260,7 @@ public final class LedgerEffects {
             CastFx.clear();
             TravelFx.clear();
             WeaponFx.clear();
+            RequipFx.clear();
             EatFx.clear();
             ReactionFx.clear();
             world = level;
@@ -735,7 +736,7 @@ public final class LedgerEffects {
         if (tracks.isEmpty() && EXCEED_CARRIES.isEmpty() && BENCH_EXCEEDS.isEmpty()
                 && PlayerFormLayer.visibleExceedPoses().isEmpty()
                 && !LookBench.active() && MagicFx.PARTICLES.live() == 0 && ImpactFx.idle() && CastFx.idle()
-                && TravelFx.idle() && WeaponFx.idle() && UnisonFx.idle() && BossFx.idle() && JourneyHud.idle()
+                && TravelFx.idle() && WeaponFx.idle() && RequipFx.idle() && UnisonFx.idle() && BossFx.idle() && JourneyHud.idle()
                 && !com.arcaneguilds.world.spirit.ZodiacHost.anyOnClient()
                 && !com.arcaneguilds.magic.SpiritCompanion.anyOnClient()
                 && CompanionFx.idle()
@@ -745,6 +746,7 @@ public final class LedgerEffects {
         if (level == null) return;
         var canvas = FxCanvas.begin(pose.last());
         WeaponFx.draw(canvas, camera, partial);
+        RequipFx.draw(canvas, camera, partial);
         UnisonFx.world(canvas, camera, partial);
         drawCamera = camera;
         int shapes = 0, crowdShapesDrawn = 0;

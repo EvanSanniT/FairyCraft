@@ -431,6 +431,7 @@ final class LookScenes {
         armourPage = -1;
         wardrobeBench = "";
         WardrobeClient.clearBenchLooks();
+        GearLook.clear();
         spiritPage = -1;
         soulPage = -1;
         formPeakLive = 0;
@@ -579,8 +580,19 @@ final class LookScenes {
     }
 
     private static int wardrobeCount() {
+        if (wardrobeBench.startsWith("requip-swap")) return 3;
+        if (wardrobeBench.startsWith("requip-")) {
+            int page = Integer.parseInt(wardrobeBench.substring("requip-".length()));
+            return Math.min(3, REQUIPS_BENCH.size() - page * 3);
+        }
         return wardrobeBench.startsWith("auras") ? 4 : 3;
     }
+
+    private static final java.util.List<String> REQUIPS_BENCH = com.arcaneguilds.magic.MagicKits.active()
+            .schools().get(com.arcaneguilds.magic.School.SWORD_MAGIC.id).arsenal().stream()
+            .map(com.arcaneguilds.magic.kit.ArsenalEntry::id)
+            .filter(id -> id.startsWith("arcaneguilds:armor_"))
+            .toList();
 
     private static double wardrobeSlotX(int idx, int count) {
         double spacing = count == 4 ? 1.55 : 1.75;
@@ -589,6 +601,23 @@ final class LookScenes {
 
     private static void configureWardrobeBench(int idx, int entityId, int age, int beat, long gameTime) {
         var def = com.arcaneguilds.magic.cosmetic.Wardrobe.Look.DEFAULT;
+        if (wardrobeBench.equals("requip-swap")) {
+            String[] sample = {"arcaneguilds:armor_heavens_wheel", "arcaneguilds:armor_black_wing", "arcaneguilds:armor_nakagami"};
+            String armId = sample[idx % sample.length];
+            GearLook.benchRequip(entityId, armId);
+            // Trigger mid-way swap effect (3 ticks into 7-tick animation) on capture beats
+            if (age == 0 || formBeat != beat) {
+                RequipFx.benchStart(entityId, armId, gameTime - 3);
+            }
+            return;
+        }
+        if (wardrobeBench.startsWith("requip-")) {
+            int page = Integer.parseInt(wardrobeBench.substring("requip-".length()));
+            int j = page * 3 + idx;
+            String armId = j < REQUIPS_BENCH.size() ? REQUIPS_BENCH.get(j) : "";
+            GearLook.benchRequip(entityId, armId);
+            return;
+        }
         if (wardrobeBench.startsWith("marks-")) {
             int page = wardrobeBench.endsWith("1") ? 1 : 0;
             String[] spots = {"right_shoulder", "left_hand", "back", "chest", "neck", "thigh"};

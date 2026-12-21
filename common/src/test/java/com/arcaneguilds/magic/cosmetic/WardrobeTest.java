@@ -58,14 +58,36 @@ class WardrobeTest {
         var bookQuest = quests.quest("how_it_works/the_quest_book");
         assertNotNull(bookQuest);
         assertEquals(List.of("cape_travellers_drape"), bookQuest.reward().cosmetics());
-        for (var ch : quests.ordered()) {
-            for (String qid : ch.questIds()) {
-                var q = quests.quest(qid);
-                assertNotNull(q, qid);
-                for (String cos : q.reward().cosmetics()) {
-                    assertNotNull(Wardrobe.get(cos), "unknown quest cosmetic reward " + cos + " in " + q.id());
+        for (var q : quests.ordered()) {
+            for (String qid : q.questIds()) {
+                var quest = quests.quest(qid);
+                assertNotNull(quest, qid);
+                for (String cos : quest.reward().cosmetics()) {
+                    assertNotNull(Wardrobe.get(cos), "unknown quest cosmetic reward " + cos + " in " + quest.id());
                 }
             }
+        }
+    }
+
+    @Test
+    void everyRequipArmourHasModelTexturesAndColours() {
+        var catalog = com.arcaneguilds.magic.MagicKits.bundled();
+        var swordMagic = catalog.schools().get("arcaneguilds:sword_magic");
+        assertNotNull(swordMagic, "sword_magic bundled");
+        var armours = swordMagic.arsenal().stream()
+                .filter(e -> e.id().startsWith("arcaneguilds:armor_"))
+                .toList();
+        assertEquals(19, armours.size(), "all 19 Requip armours present");
+        for (var entry : armours) {
+            assertTrue(com.arcaneguilds.magic.client.RequipModels.ARMOURS.containsKey(entry.id()),
+                    "missing 3D cubes for " + entry.id());
+            assertTrue(com.arcaneguilds.magic.client.RequipModels.COLOURS.containsKey(entry.id()),
+                    "missing swap palette for " + entry.id());
+            String slug = entry.id().substring(entry.id().indexOf(':') + 1);
+            String entRes = "/assets/arcaneguilds/textures/entity/requip/" + slug + ".png";
+            String guiRes = "/assets/arcaneguilds/textures/gui/requip/" + slug + ".png";
+            assertNotNull(WardrobeTest.class.getResource(entRes), "missing entity texture: " + entRes);
+            assertNotNull(WardrobeTest.class.getResource(guiRes), "missing gui icon: " + guiRes);
         }
     }
 }

@@ -2,24 +2,27 @@
 
 - **Goal:** [Phase 4 plan § 9 & § 10b](docs/magic/phase-4-plan.md#L145) + Requip revamp (all 19 original 3D Requip armours drawn on the body, rank sync, swap flash FX, in-hand weapons, K-menu preview).
 - **Last agent:** Antigravity, 2026-12-21
-- **Done (Part 0 — 4.13 fix round complete):**
+- **Done (Part 0 — 4.13 fix round):**
   - Merged `origin/main` (`f50ab9e2`, includes step 4.11 PR #169 & `0.9.2.2` `ArmourLayerMixin` fix) cleanly (`80c02523`).
   - Reverted `Casting.java` completely (`0` diff vs `origin/main`, removing `testHit`); updated `Step413Tests.cosmeticsNeverChangeAttributesOrSpellDamage` to use public `Casting.input(caster, "start1")`.
   - Fixed `PlayerMenuScreen.java` tab bar to use a balanced two-row layout when `tabs.length > 5` so every tab label (`Character`, `Techniques`, `Forms`, `Arsenal`, `Armour`, `Wardrobe`, `Quests`, `Records`) renders untruncated.
   - Updated `tools/art/wardrobe/make_wardrobe_art.py` to preserve all existing `en_us.json` Unicode escapes (append-only diff for new keys) and thickened cape & outfit geometry (`inflate` 0.42–1.08, raised shoulder pauldrons/mantles, clasps, flared skirts, belts, cuffs, collars, hood rims, goggles, tiara).
-  - Updated `LookScenes.java`, `AutoBench.java`, and `.github/workflows/ci.yml`: close-up 3-player/4-player bench views (`wardrobe-close-front`, `wardrobe-close-back`, `wardrobe-close-3q`, `wardrobe-close-auras`) placed after `poses` (`armor_stand`s cleared), and all 8 Aura Colours switched to `"release"` beat so every aura hue renders clearly.
-- **In progress (Part 1 — Requip revamp, starting now):**
-  1. Audit `sword_magic.json` (19 `armor_*` entries), `Armour.java`, `WeaponFx` / held item code, and `ArmourWorn` / `GearLook` / `ModNetwork.rankTag`.
-  2. Sync drawn Requip id (`requip`) in `ModNetwork.rankTag` -> `GearLook`.
-  3. Generate original chunky 3D models & textures (`tools/art/armour/make_requip_armour.py` -> `RequipModels.java` + textures/icons) for all 19 Requip armours (distinct wings/skirts/pauldrons/capes, canon names only).
-  4. Render drawn Requip armour on top of cosmetics/armour (`ArmourWorn` / `PlayerFormLayer` + first-person arm + K-menu preview) and hide/replace underlying armour cleanly; putting it away restores the previous look.
-  5. Add short original Requip swap flash effect (~0.3s particles & burst in the armour's colours) and in-hand weapon rendering for the 8 weapon-bearing armours.
-  6. Add NeoForge GameTests (sync carries drawn armour, putting away clears it, mobs unaffected) + AutoBench front/back + swap mid-way shots & CI `FCIMG` steps, push, and stop for Claude's review.
-- **Shared files touched:** `AutoBench.java`, `LookScenes.java`, `PlayerMenuScreen.java`, `WardrobeTab.java`, `WardrobeClient.java`, `WardrobeWorn.java`, `WardrobeModels.java`, `Wardrobe.java`, `ModNetwork.java`, `ModCommands.java`, `Permissions.java`, `Progression.java`, `Mastery.java`, `Requests.java`, `QuestCatalog.java`, `Quests.java`, `EngineeringBench.java`, `SpellScrollItem.java`, `FxPresets.java`, `LedgerEffects.java`, `MagicFx.java`, `PlayerFormLayer.java`, `PowerUpAura.java`, `.github/workflows/ci.yml`, `en_us.json`, `docs/COMMANDS.md`, and 9 quest JSONs (`Casting.java` is untouched vs `main`).
-- **Tests (verified after Part 0 fixes + `main` merge):**
-  - `./gradlew build`: ✓ PASS (`common`, `fabric`, `neoforge`)
-  - JUnit (`:common:test`): ✓ 505/505 PASS
-  - NeoForge GameTests (`:neoforge:runGameTestServer`): ✓ 564/564 PASS (2026-12-21)
+  - Updated `LookScenes.java`, `AutoBench.java`, and `.github/workflows/ci.yml`: close-up 3-player/4-player bench views (`wardrobe-close-front`, `wardrobe-close-back`, `wardrobe-close-3q`, `wardrobe-close-auras`) placed after `poses` (`armor_stand`s cleared), and all 8 Aura Colours switched to `"release"` beat (`af5ac725`).
+- **Done (Part 1 — Requip revamp, ready for Claude's review):**
+  - **Rank sync (`ModNetwork.rankTag`, `Armour.java`, `WeaponArts.java`, `GearLook.java`):** synced the player's currently drawn `arcaneguilds:armor_*` id (or `""`) in `rank_sync` (`"requip"`) and broadcast `"requip_swap"` effect packets on draw/swap via `Armour.syncAttributes` + `WeaponArts.onRequipChanged`.
+  - **Original 3D models & textures (`tools/art/armour/make_requip_armour.py` -> `RequipModels.java`, `textures/entity/requip/armor_*.png`, `textures/gui/requip/armor_*.png`):** generated 19 distinct chunky raised-cube armor sets + silhouettes (steel/feather wings, dark bat wings, flame crest, sea fins, lightning horns, shield pauldrons, spiked mantle, crescent crest, star skirt, golden crest, cross gauntlets, lance/rabbit/giant/wind/eastern robe/multi-arm gauntlets, sash) and matching 16×16 icons.
+  - **Drawn on top & 1st person (`RequipWorn.java`, `PlayerFormLayer.java`, `GearLook.drawn`, `FormArmMixin.java`):** drawing any Requip armour hides vanilla/FairyCraft/Wardrobe body armour layers in 3rd person & 1st person (`GearLook.drawn(...)` returns `ItemStack.EMPTY`, mobs unaffected) and restoring/sheathing restores the player's previous look.
+  - **Requip swap flash (`RequipFx.java`, `ClientPayloads.java`, `LedgerEffects.java`):** ~0.35s (`DURATION = 7` ticks) flash ring, 4 snapping plates, crisp `SPARK` burst tinted to the armour's palette, and local equip sound.
+  - **In-hand weapons (`WeaponFx.java`):** added `GearLook.requips()` fallback when a drawn Requip armour specifies `weapon()` (covers the 8 weapon-bearing sets in both 1st and 3rd person).
+  - **K-menu 3D preview (`PlayerMenuScreen.java`):** added spinning 3D preview box (`RequipWorn.renderGuiPreview`) in `armour()` and `arsenal()` showing whichever Requip armour is currently drawn.
+  - **Tests & bench:** added `WardrobeTest.everyRequipArmourHasModelTexturesAndColours()` (JUnit), `Step413Tests.requipSyncCarriesDrawnArmourAndPuttingAwayClearsIt()` (GameTest), 7 front + 7 back close-up jobs (`wardrobe-requip-0..6`), `wardrobe-requip-swap`, and `menu/menu-scale2-armour-requip.png` in `LookScenes.java`, `AutoBench.java`, and `.github/workflows/ci.yml`.
+- **Shared files touched:** `AutoBench.java`, `LookScenes.java`, `PlayerMenuScreen.java`, `PlayerFormLayer.java`, `GearLook.java`, `ClientPayloads.java`, `LedgerEffects.java`, `WeaponFx.java`, `WardrobeTab.java`, `WardrobeClient.java`, `WardrobeWorn.java`, `WardrobeModels.java`, `Wardrobe.java`, `ModNetwork.java`, `ModCommands.java`, `Armour.java`, `WeaponArts.java`, `Permissions.java`, `Progression.java`, `Mastery.java`, `Requests.java`, `QuestCatalog.java`, `Quests.java`, `EngineeringBench.java`, `SpellScrollItem.java`, `FxPresets.java`, `MagicFx.java`, `PowerUpAura.java`, `FormArmMixin.java` (fabric & neoforge), `.github/workflows/ci.yml`, `en_us.json`, `docs/COMMANDS.md`, and 9 quest JSONs (`Casting.java` has `0` diff vs `origin/main`).
+- **Tests (verified after final Part 1 edits):**
+  - `./gradlew :neoforge:clean build --no-watch-fs --console=plain`: ✓ PASS (`common`, `fabric`, `neoforge`)
+  - JUnit (`:common:test`): ✓ 514/514 PASS (0 failed, 0 skipped)
+  - NeoForge GameTests (`:neoforge:runGameTestServer`): ✓ 565/565 PASS (2026-12-21)
+- **Next (after Claude's review):**
+  - Address any review notes on Part 0 + Part 1 (or proceed with Titles / Vehicle Paints / Step 4.14 only once directed).
 - **How to run:**
-  - `./gradlew :common:clean build --no-watch-fs --console=plain`
+  - `./gradlew :common:clean :neoforge:clean build --no-watch-fs --console=plain`
   - `rm -rf neoforge/build/gametest && ./gradlew :neoforge:runGameTestServer --no-watch-fs --console=plain`

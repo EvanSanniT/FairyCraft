@@ -579,6 +579,8 @@ public final class ModNetwork {
         }
         t.put("cosmetics", looks);
         com.arcaneguilds.magic.cosmetic.Wardrobe.writeRank(target, t);
+        var req = com.arcaneguilds.magic.Armour.requipped(target);
+        t.putString("requip", req == null ? "" : req.id());
         return t;
     }
 

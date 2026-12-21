@@ -760,6 +760,13 @@ final class AutoBench {
             final String amode = "auras-" + p;
             addWardrobeJob(jobs, root, "wardrobe-" + amode, "wardrobe-close-auras", amode);
         }
+        // Step 4.13 Requip revamp: all 19 original 3D Requip armours (front + back) + swap effect mid-way.
+        for (int p = 0; p < 7; p++) {
+            final String rmode = "requip-" + p;
+            addWardrobeJob(jobs, root, "wardrobe-" + rmode, "wardrobe-close-front", rmode);
+            addWardrobeJob(jobs, root, "wardrobe-" + rmode + "-back", "wardrobe-close-back", rmode);
+        }
+        addWardrobeJob(jobs, root, "wardrobe-requip-swap", "wardrobe-close-front", "requip-swap");
         jobs.add(new Job("ranks", "poses", () -> {
             LookScenes.removeFormers();
             ClientPayloads.state = new net.minecraft.nbt.CompoundTag();

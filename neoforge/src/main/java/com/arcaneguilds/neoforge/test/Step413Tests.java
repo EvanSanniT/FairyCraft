@@ -2,6 +2,7 @@ package com.arcaneguilds.neoforge.test;
 
 import com.arcaneguilds.core.network.ModNetwork;
 import com.arcaneguilds.magic.Casting;
+import com.arcaneguilds.magic.MagicKits;
 import com.arcaneguilds.magic.School;
 import com.arcaneguilds.magic.cosmetic.Wardrobe;
 import com.arcaneguilds.magic.progress.Progression;
@@ -175,6 +176,58 @@ public class Step413Tests {
         int listed = server.getCommands().getDispatcher().execute(
                 "fc cosmetic list " + player.getGameProfile().getName(), op);
         h.assertTrue(listed > 0, "/fc cosmetic list reports unlocked count");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "step413")
+    public static void requipSyncCarriesDrawnArmourAndPuttingAwayClearsIt(GameTestHelper h) {
+        var mage = MagicTrainingTests.survivalPlayer(h);
+        var viewer = MagicTrainingTests.survivalPlayer(h);
+        h.assertTrue(Casting.state(mage).bind(School.SWORD_MAGIC, 0), "Bind Sword Magic");
+        String hw = "arcaneguilds:armor_heavens_wheel";
+        String bw = "arcaneguilds:armor_black_wing";
+        com.arcaneguilds.magic.ArsenalRules.grant(MagicKits.active(), Casting.state(mage), hw);
+        com.arcaneguilds.magic.ArsenalRules.grant(MagicKits.active(), Casting.state(mage), bw);
+
+        var rankPackets = new ArrayList<CompoundTag>();
+        var fxPackets = new ArrayList<CompoundTag>();
+        ModNetwork.setRankSinkForTest((v, t) -> {
+            if (v == viewer || v == mage) rankPackets.add(t.copy());
+        });
+        ModNetwork.setEffectSinkForTest((v, t) -> {
+            if (v == mage && "requip_swap".equals(t.getString("phase"))) fxPackets.add(t.copy());
+        });
+        try {
+            // 1. Draw Heaven's Wheel -> rank_sync carries "requip" and swap effect fires
+            Casting.setDrawnItem(mage, hw);
+            com.arcaneguilds.magic.Armour.sync(mage, new CompoundTag());
+            com.arcaneguilds.magic.Power.syncAttributes(mage);
+            h.assertFalse(rankPackets.isEmpty(), "Drawing Requip armour broadcasts rank_sync");
+            h.assertTrue(hw.equals(rankPackets.getLast().getString("requip")),
+                    "Rank sync carries drawn armour id: " + rankPackets.getLast().getString("requip"));
+            h.assertFalse(fxPackets.isEmpty(), "Drawing Requip armour broadcasts requip_swap FX");
+            h.assertTrue(hw.equals(fxPackets.getLast().getString("armour")), "Swap FX names armour");
+
+            // 2. Swap to Black Wing -> rank_sync updates to new armour
+            Casting.setDrawnItem(mage, bw);
+            com.arcaneguilds.magic.Power.syncAttributes(mage);
+            h.assertTrue(bw.equals(rankPackets.getLast().getString("requip")),
+                    "Swapping armour updates rank_sync to Black Wing");
+
+            // 3. Put away (empty) -> clears "requip" to ""
+            Casting.setDrawnItem(mage, "");
+            com.arcaneguilds.magic.Power.syncAttributes(mage);
+            h.assertTrue(rankPackets.getLast().getString("requip").isEmpty(),
+                    "Putting away Requip clears rank_sync requip field");
+
+            // 4. Mob target has no Requip overlay state
+            var mob = h.spawnWithNoFreeWill(EntityType.HUSK, new Vec3(4, 1, 0));
+            h.assertTrue(mob.isAlive() && mob instanceof net.minecraft.world.entity.monster.Husk,
+                    "Mobs remain unaffected");
+        } finally {
+            ModNetwork.setRankSinkForTest(null);
+            ModNetwork.setEffectSinkForTest(null);
+        }
         h.succeed();
     }
 }

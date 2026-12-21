@@ -459,7 +459,7 @@ jobs:
             echo "=====FCIMG $n====="; base64 -w0 /tmp/$n.jpg; echo; echo "=====END $n====="
           done
           if [ "${GITHUB_REF_NAME:-}" = "magic/step-4.13-wardrobe" ] || [ "${GITHUB_HEAD_REF:-}" = "magic/step-4.13-wardrobe" ]; then
-            for f in wardrobe-*/powerups-day-release.png menu/menu-scale2-wardrobe.png menu/menu-scale3-wardrobe.png; do
+            for f in wardrobe-*/powerups-day-release.png menu/menu-scale2-wardrobe.png menu/menu-scale3-wardrobe.png menu/menu-scale2-armour-requip.png; do
               [ -f "$f" ] || continue
               if [[ "$f" == menu/* ]]; then
                 n=full-$(basename "$f" .png)

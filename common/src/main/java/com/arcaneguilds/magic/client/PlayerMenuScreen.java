@@ -1458,11 +1458,18 @@ public final class PlayerMenuScreen extends Screen {
             cy += 18;
         }
         if (!requip.isEmpty()) {
+            int previewW = 64;
+            int previewH = Math.min(58, Math.max(38, bottom - cy - 4));
+            int px0 = left + room - previewW, py0 = cy;
+            g.fill(px0, py0, left + room, py0 + previewH, FRAME);
+            g.fill(px0 + 1, py0 + 1, left + room - 1, py0 + previewH - 1, ROW);
+            RequipWorn.renderGuiPreview(g, px0, py0, left + room, py0 + previewH, requip);
             var title = gear("requipped", Armour.title(requip));
             var bonus = gear("bonus." + armour.getString("bonus"));
-            drawArmourText(g, title, left, cy, room, MUTED);
-            drawArmourText(g, bonus, left, cy + 13, room, INK);
-            if (inside(mx, my, left, cy, room, 24)) tip = title.copy().append("\n").append(bonus);
+            int textW = Math.max(60, room - previewW - 6);
+            drawArmourText(g, title, left, cy, textW, MUTED);
+            drawArmourText(g, bonus, left, cy + 13, textW, INK);
+            if (inside(mx, my, left, cy, textW, 24)) tip = title.copy().append("\n").append(bonus);
             return tip;
         }
 
@@ -1631,7 +1638,27 @@ public final class PlayerMenuScreen extends Screen {
                 : anyItem ? "Marked items carry their own spells: press " + ClientEvents.glyph(ClientEvents.ITEM)
                         + " to draw one, and set its loadout in Techniques."
                 : "Entries are collected for now; what each one does in a fight comes in a later step.";
-        for (String line : MenuLayout.wrap(when, room, font::width)) {
+        String drawnReq = "";
+        if (def != null && School.SWORD_MAGIC.id.equals(school.id)) {
+            String itemId = state().getString("item");
+            String armReq = state().getCompound("armour").getString("requip");
+            if (RequipModels.ARMOURS.containsKey(itemId)) drawnReq = itemId;
+            else if (RequipModels.ARMOURS.containsKey(armReq)) drawnReq = armReq;
+        }
+        int textRoom = drawnReq.isEmpty() ? room : Math.max(80, room - 64);
+        if (!drawnReq.isEmpty()) {
+            int pw = 56, ph = Math.min(48, Math.max(32, bottom - cy + 8));
+            int px0 = left + room - pw, py0 = Math.max(top2, Math.min(cy - 8, bottom - ph - 3));
+            g.fill(px0, py0, left + room, py0 + ph, FRAME);
+            g.fill(px0 + 1, py0 + 1, left + room - 1, py0 + ph - 1, ROW);
+            RequipWorn.renderGuiPreview(g, px0, py0, left + room, py0 + ph, drawnReq);
+            if (cy + 9 <= bottom - 4) {
+                g.drawString(font, MenuLayout.fit("Drawn: " + Armour.title(drawnReq).getString(), textRoom, font::width),
+                        left, cy, accent, false);
+                cy += 11;
+            }
+        }
+        for (String line : MenuLayout.wrap(when, textRoom, font::width)) {
             if (cy + 9 > bottom - 4) break;
             g.drawString(font, line, left, cy, MUTED, false);
             cy += 10;

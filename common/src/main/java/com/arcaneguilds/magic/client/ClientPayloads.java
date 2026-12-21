@@ -97,6 +97,10 @@ public final class ClientPayloads {
             LedgerEffects.travel(t.getInt("owner"), t.getString("kind"));
             return;
         }
+        if (phase.equals("requip_swap")) {
+            RequipFx.receive(t);
+            return;
+        }
         if (phase.equals("travel_tap")) {
             // Step 2.19: Teleport: Blink and Lightning Travel draw their own look from where to where.
             TravelFx.tap(t.getString("kind"),
