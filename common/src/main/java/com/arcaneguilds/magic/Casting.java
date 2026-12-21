@@ -1123,7 +1123,7 @@ public final class Casting {
         }
         if (stunned(p)) return;
         // Evan's pick (Dec 16): R stays the cast key while an Exceed carries you, like Natsu fighting from Happy's
-        // grip. The Exceed's own tap effect moved to B (Shift+B lands). Dodges, transformations and raids stay
+        // grip. The Exceed's own tap effect is on C (H lands). Dodges, transformations and raids stay
         // blocked in the air.
         // Evan's pick 1 (Dec 13): a power-up's first second is its eruption; spells wait for it.
         if (PowerUps.transforming(p)) return;

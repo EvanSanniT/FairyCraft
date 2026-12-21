@@ -116,7 +116,7 @@ public class Step312cTests {
     @GameTest(template = "empty", batch = "step312c", skyAccess = true, timeoutTicks = 120)
     public static void spellsCastWhileCarriedAndTheTapIsOnB(GameTestHelper h) {
         // Evan's pick (Dec 16): R still casts spells while carried; the Exceed's tap effect is on B (client sends
-        // "exceed_tap"), Shift+B ("travel") lands. Dodges stay blocked in the air.
+        // "exceed_tap"), H ("travel") lands. Dodges stay blocked in the air.
         var p = mage(h, School.FIRE_DRAGON_SLAYER, new BlockPos(2, 3, 2), 20, TravelModes.UNLOCK_PRESTIGE, false);
         var mob = tank(h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(2, 3, 6)), 500f);
         mob.setNoGravity(true);
@@ -141,7 +141,7 @@ public class Step312cTests {
             h.assertTrue(p.getHealth() >= hpCaster, "Caster unhurt by Exceed tap");
 
             Casting.input(p, "travel");
-            h.assertFalse(Exceeds.isCarrying(p), "Shift+B lands");
+            h.assertFalse(Exceeds.isCarrying(p), "H lands");
 
             Casting.clear(p);
             h.succeed();
