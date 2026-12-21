@@ -9,17 +9,18 @@
     "windup_ticks": 10
   },
   "cost": 5,
-  "cooldown_ticks": 24,
+  "cooldown_ticks": 28,
   "damage": 14,
-  "range": 4,
+  "range": 4.5,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "giant_fist",
-    "width": 0.65,
-    "duration_ticks": 12,
-    "knockback": 0.3
+    "type": "arcaneguilds:dash",
+    "width": 0.95,
+    "stop_offset": 1.1,
+    "knockback": 1.1,
+    "launch_y": 0.2,
+    "duration_ticks": 10
   },
   "fx": {
     "preset": "arcaneguilds:ice_devils_zeroth_destruction_fist",

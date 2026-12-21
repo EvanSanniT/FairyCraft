@@ -2,21 +2,23 @@
   "title": "Fire Dragon's Wing Attack",
   "slot": 3,
   "role": "aoe",
-  "shape": "lane",
+  "shape": "cone",
   "cast": {
     "type": "instant",
     "windup_ticks": 8
   },
   "cost": 7,
-  "cooldown_ticks": 24,
+  "cooldown_ticks": 31,
   "damage": 12,
-  "range": 12,
-  "radius": 2,
-  "max_targets": 3,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 6,
   "behavior": {
-    "type": "arcaneguilds:lane",
-    "width": 1.15,
-    "pierce": true
+    "type": "arcaneguilds:cone",
+    "half_angle_deg": 75,
+    "duration_ticks": 14,
+    "knockback": 0.8,
+    "vertical_push": 0.15
   },
   "fx": {
     "preset": "arcaneguilds:fire_dragons_wing_attack",

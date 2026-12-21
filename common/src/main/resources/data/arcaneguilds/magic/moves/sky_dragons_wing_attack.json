@@ -2,7 +2,7 @@
   "title": "Sky Dragon's Wing Attack",
   "slot": 2,
   "role": "aoe",
-  "shape": "burst",
+  "shape": "cone",
   "cast": {
     "type": "instant",
     "windup_ticks": 8
@@ -10,16 +10,15 @@
   "cost": 9,
   "cooldown_ticks": 20,
   "damage": 10,
-  "range": 0,
-  "radius": 4,
-  "max_targets": 4,
+  "range": 8,
+  "radius": 0,
+  "max_targets": 6,
   "behavior": {
-    "type": "arcaneguilds:burst",
-    "centered_on_caster": true,
-    "area_radius": 4,
-    "knockback": 1,
-    "vertical_push": 0.18,
-    "duration_ticks": 14
+    "type": "arcaneguilds:cone",
+    "half_angle_deg": 75,
+    "duration_ticks": 14,
+    "knockback": 0.8,
+    "vertical_push": 0.15
   },
   "fx": {
     "preset": "arcaneguilds:sky_dragons_wing_attack",

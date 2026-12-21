@@ -7,21 +7,23 @@
     "type": "instant",
     "windup_ticks": 6
   },
-  "cost": 8,
+  "cost": 10,
   "cooldown_ticks": 20,
   "damage": 15,
-  "range": 4,
+  "range": 4.5,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "giant_fist",
-    "width": 0.65,
+    "type": "arcaneguilds:dash",
+    "width": 0.95,
+    "stop_offset": 1.1,
+    "knockback": 1.1,
+    "launch_y": 0.2,
     "duration_ticks": 10,
     "burn_ticks": 40
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_fist",
+    "preset": "arcaneguilds:fire_dragons_iron_fist",
     "seal": "fire",
     "tint": "#FF7544"
   },

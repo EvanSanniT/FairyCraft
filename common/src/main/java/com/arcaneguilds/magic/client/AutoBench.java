@@ -356,6 +356,15 @@ final class AutoBench {
             return;
         }
 
+        // Phase 4 Part 6 review mode: only the Slayer moves that now work like the show (fast, close and side).
+        if ("1".equals(System.getenv("FC_BENCH_P6_SLAYERS"))) {
+            Predicate<MoveDef> p6 = move -> com.arcaneguilds.magic.client.fx.SlayerShapes.SPECS.containsKey(move.id())
+                    || "arcaneguilds:lightning_flame_dragons_brilliant_flame".equals(move.id());
+            jobs.add(new Job("p6-close", "hero", () -> LookBench.catalog(root.resolve("p6-close"), p6)));
+            jobs.add(new Job("p6-side", "side", () -> LookBench.catalog(root.resolve("p6-side"), p6)));
+            return;
+        }
+
         // Step 4.1 items 2-5 review mode (before / after captures).
         String review41 = System.getenv("FC_BENCH_41_REVIEW");
         if (review41 != null && !review41.isEmpty()) {

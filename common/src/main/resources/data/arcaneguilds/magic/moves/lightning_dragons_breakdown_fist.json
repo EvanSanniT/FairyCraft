@@ -8,21 +8,23 @@
     "windup_ticks": 8
   },
   "cost": 7,
-  "cooldown_ticks": 24,
+  "cooldown_ticks": 30,
   "damage": 17,
-  "range": 5,
+  "range": 4.5,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "giant_fist",
-    "width": 0.72,
+    "type": "arcaneguilds:dash",
+    "width": 0.95,
+    "stop_offset": 1.1,
+    "knockback": 1.1,
+    "launch_y": 0.2,
+    "duration_ticks": 10,
     "armored_contact": true,
-    "armor_piercing": true,
-    "duration_ticks": 12
+    "armor_piercing": true
   },
   "fx": {
-    "preset": "arcaneguilds:dragon_fist",
+    "preset": "arcaneguilds:lightning_dragons_breakdown_fist",
     "seal": "lightning",
     "tint": "#FFD25D"
   },
