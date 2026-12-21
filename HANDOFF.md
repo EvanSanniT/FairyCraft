@@ -18,8 +18,8 @@
 
 ## Left for Gemini (Part 5 items)
 - **Item 1, rest:** a hit sound on every hit. Check that `SoundStacks` HIT/HEAVY plays for DoT ticks and spirit hits too.
-- **Item 5, quest foe AI:** quest foes and bosses sometimes dodge (side step), ranged ones keep distance, and every ~10 s they use a special with a clear wind-up pose. No warning circles.
-- **Item 6:** a cast pose on every cast. Find any spell with 0 wind-up and no pose, and give it at least a 2-tick pose.
+- **Item 5, quest foe AI (the biggest piece left; start here):** hook it in `Quests` next to `tickBossFx`, using the `FOE_QUEST` extra tag to find quest foes. quest foes and bosses sometimes dodge (side step), ranged ones keep distance, and every ~10 s they use a special with a clear wind-up pose. No warning circles.
+- **Item 6:** checked: all 1,799 move JSONs have `windup_ticks` > 0. What's left is checking in bench shots that each preset's `Pose` reads well (fold it into the Part 7 looks waves).
 - **Bench:** FCIMG close-ups of the hit flash, damage numbers, chain counter and mob stagger.
 
 ## Rules
