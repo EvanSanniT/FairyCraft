@@ -20,7 +20,6 @@ public final class SlayerShapes {
 
     private static final FxMesh ORB = Primitives.sphere(1, 1);
     private static final FxMesh RING = Primitives.ring(1, .08, 22, 4);
-    private static final FxMesh WING = Primitives.crescent(1, 1.45, .42, .16, 14);
     private static final FxMesh HORN = Primitives.lance(1, .42, 8, .1);
 
     /** kind = how it moves; puff = the Roar pixel-flame palette (see Step33Shapes.risingPuff). */
@@ -108,12 +107,7 @@ public final class SlayerShapes {
                         Step33Shapes.risingPuff(c, spec.puff, rgb, i % 3 != 1, B[0], B[1], B[2], .35 + .55 * t,
                                 s * (.6 + .6 * t), fade * (float) (.7 + .3 * t));
                     }
-                    // A soft glowing wing membrane under the flames.
-                    double yaw = s * open * .6;
-                    f.at(Math.sin(yaw) * reach * .5, .25, Math.cos(yaw) * reach * .5, A);
-                    f.dir(Math.sin(yaw), 0, Math.cos(yaw), D);
-                    POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).roll(s * .4).scale(2.4 + 1.6 * u, 1, 1.6 + u);
-                    glow(c, WING, core, .3f * fade);
+                    // (The flat glow membrane read as a white crescent in bench shots, Dec 21: flames only.)
                 }
                 if (spec.puff.equals("white") && !low) { // Twilight: dark flames threaded through the white
                     for (int i = 0; i < 6; i++) {
