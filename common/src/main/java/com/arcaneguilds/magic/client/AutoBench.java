@@ -362,7 +362,7 @@ final class AutoBench {
                     || "arcaneguilds:lightning_flame_dragons_brilliant_flame".equals(move.id());
             jobs.add(new Job("p6-close", "hero", () -> LookBench.catalog(root.resolve("p6-close"), p6)));
             jobs.add(new Job("p6-side", "side", () -> LookBench.catalog(root.resolve("p6-side"), p6)));
-            return;
+            // No early return: the rest of the bench (budgets, menus, catalogs) still has to run and pass.
         }
 
         // Step 4.1 items 2-5 review mode (before / after captures).
