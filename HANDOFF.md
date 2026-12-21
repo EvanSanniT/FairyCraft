@@ -12,3 +12,4 @@ Last agent Codex, 2026-12-21. Branch `magic/p4-pools-30` from `319e5ed9`. See [p
 
 ## Implementation checkpoint after bd33ce54
 Evan accepts item spells toward 30 and wants them visible. The five short schools have 12 new scroll moves each. 26 new titles reuse prior save ids. Generator, basic mechanics and looks in place. Run `python3 tools/data/pools_p8.py` last. Still to do — render drawn school gear, deepen mechanics and differentiate remaining copies, run tests and audit. Build unverified at this checkpoint.
+- 48471fe9 added 86 profiles. First common test pass 516/518 including FairFightsRulesTest. Corrected two exact roster counts (+60) and added a waist display for the selected magic item using its existing shelf icon. Pending rerun.

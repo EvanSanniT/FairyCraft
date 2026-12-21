@@ -1408,8 +1408,11 @@ public final class Casting {
 
     /** Draws {@code entryId} ("" puts the item away); for the swap key and tests. */
     public static void setDrawnItem(ServerPlayer p, String entryId) {
+        String previous = drawnItem(p);
         if (entryId == null || entryId.isEmpty()) drawnItems.remove(p.getUUID());
         else drawnItems.put(p.getUUID(), entryId);
+        if (!previous.equals(drawnItem(p)) && (previous.startsWith("arcaneguilds:gear_")
+                || drawnItem(p).startsWith("arcaneguilds:gear_"))) ModNetwork.broadcastRank(p, false);
         Armour.syncAttributes(p);
     }
 
