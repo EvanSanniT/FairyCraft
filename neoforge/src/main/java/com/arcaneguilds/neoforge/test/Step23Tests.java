@@ -269,4 +269,24 @@ public class Step23Tests {
         clear(viewer, target);
         h.succeed();
     }
+
+    /** Evan (Dec 21): Prestige V set by command left stats on auto, so no points could be placed. */
+    @GameTest(template = "empty", batch = "step23")
+    public static void prestigeSetByCommandStillPlacesOwnPoints(GameTestHelper h) {
+        var p = mage(h, School.FIRE, 1, 1);
+        Progression.setLevel(p, 100);
+        Progression.setPrestige(p, 5);
+        var d = PlayerStore.INSTANCE.magic(p);
+        var cfg = com.arcaneguilds.magic.progress.Stats.config();
+        int expected = com.arcaneguilds.magic.progress.Stats.pointsBetween(1, 100, cfg);
+        h.assertTrue(d.isManualStats() && d.unspentPoints() == expected && expected > 0,
+                "Prestige V by command switches to placing points with every level's points: manual="
+                        + d.isManualStats() + " unspent=" + d.unspentPoints() + " expected=" + expected);
+        var stat = com.arcaneguilds.magic.progress.Stat.STRENGTH;
+        int before = d.stat(stat);
+        h.assertTrue(com.arcaneguilds.magic.progress.Stats.spend(p, stat) && d.stat(stat) == before + 1
+                        && d.unspentPoints() == expected - 1, "A point can be spent at Prestige V");
+        clear(p);
+        h.succeed();
+    }
 }

@@ -306,7 +306,17 @@ public final class Stats {
         if (player == null) return;
         MagicData d = PlayerStore.INSTANCE.magic(player);
         StatsConfig cfg = config();
-        if (d.hasChosen() && !d.isManualStats()) {
+        if (d.hasChosen() && !d.isManualStats() && d.prestige() >= cfg.manualPrestige()) {
+            // Evan (Dec 21): a Prestige III+ mage who got there without the K-menu prestige (op commands, an older
+            // save) never switched to placing points, so the Character tab had nothing to spend. Start them from the
+            // Level 1 spread and hand back every level's points, the same total a real Prestige III run has.
+            int level = d.level(), prestige = d.prestige();
+            long xp = d.xp();
+            d.setProgress(1, 0L, prestige);
+            d.recomputeAutoStats(cfg);
+            d.setProgress(level, xp, prestige);
+            d.setManualStats(true, pointsBetween(1, level, cfg));
+        } else if (d.hasChosen() && !d.isManualStats()) {
             d.recomputeAutoStats(cfg);
         } else if (!d.hasChosen() && !d.isManualStats()) {
             d.clearStats();
