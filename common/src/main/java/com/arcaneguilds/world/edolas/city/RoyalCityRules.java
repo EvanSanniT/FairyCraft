@@ -302,4 +302,45 @@ public final class RoyalCityRules {
         for (int toll : BELL_TOLLS) if (t == toll) return true;
         return false;
     }
+
+    // ---- Phase E: placement cost ----
+
+    /** A step slower than this is a noticeable hitch on a server (a tick is 50 ms). */
+    public static final long HITCH_MS = 50;
+
+    /** How long each build step took: the slowest (and which), the average, how many were hitches. */
+    public static final class Timing {
+        private long total, max;
+        private int steps, slowest = -1, hitches;
+
+        public void reset() {
+            total = max = 0;
+            steps = hitches = 0;
+            slowest = -1;
+        }
+
+        public void add(int step, long nanos) {
+            steps++;
+            total += nanos;
+            if (nanos > max) {
+                max = nanos;
+                slowest = step;
+            }
+            if (nanos / 1_000_000 >= HITCH_MS) hitches++;
+        }
+
+        public int steps() {
+            return steps;
+        }
+
+        public long maxMs() {
+            return max / 1_000_000;
+        }
+
+        public String summary() {
+            if (steps == 0) return "no steps timed";
+            return steps + " steps, average " + (total / steps / 1_000_000) + " ms, slowest " + maxMs() + " ms (step "
+                    + slowest + ")" + (hitches == 0 ? ", no hitches" : ", " + hitches + " over " + HITCH_MS + " ms");
+        }
+    }
 }

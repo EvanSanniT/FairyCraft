@@ -101,7 +101,7 @@ undercity tunnels, in plain blocks. Walk it in game for scale and travel time (g
 market, ambient sounds (fountains, the Works' hum), and lacrima particles along the conduits. Citizens later, if
 wanted (a new mob is its own step).
 
-**Phase E: checks.** Placement cost (target well under a second per tick slice), both loaders, a world where staff
+**Phase E: checks. Partly done (local), Dec 21; see "Phase E" below.** Placement cost (target well under a second per tick slice), both loaders, a world where staff
 already set a box, screenshots for Evan (gate, plaza, palace, Works, undercity, rooftops).
 
 ## Phase A as built
@@ -220,6 +220,24 @@ already set a box, screenshots for Evan (gate, plaza, palace, Works, undercity, 
 - Renders (cutaways, not in game): `media/e2.1-throne-hall.png`, `media/e2.1-barracks.png`, `media/e2.1-works.png`.
 - Not done: citizens (a new mob, its own step), interiors for the prison cells and the hangar's workshops, a
   "final materials" pass (the palette is the blockout's, which reads well in the renders).
+
+## Phase E
+
+- **Placement cost:** the build places at most 20,000 blocks of box volume a tick: 169 groundwork slices (16 x 16
+  columns, plinth to sky, ~19,700 positions each; blocks already right are skipped) and then 5 box steps. Placement
+  sends the block to clients but triggers no neighbour updates, so ladders, lanterns and pads stay put. The build now
+  times every step: `/edolas city status` and the server log give the steps, the average, the slowest step and how
+  many went over 50 ms (a tick). The likely cost is the chunks loading and generating as the build reaches them; if
+  the slowest steps are over 50 ms on Evan's server, lower `BOX_BUDGET` and the slice size. Tests check every step
+  stays inside the budget and the buildings go up in under 40 steps.
+- **A world where staff already set a box:** `/edolas city build` refuses until `confirm` and says it will replace
+  the box; until a city is built every system (captains, hangar, Extalia, quest marker, residents) keeps using the
+  staff box. Checked in the code.
+- **Preview set for Evan** (three.js from the layout, not in game): `media/e2.1-evan/1-gate.png` .. `5-rooftops.png`.
+- 25 tests.
+- **Still to do:** compile and run both loaders (NeoForge and Fabric) and take in-game screenshots (gate, plaza,
+  palace, Works, undercity, rooftops). The build needs the NeoForge, Fabric, Architectury and Mojang servers, which
+  this sandbox can't reach.
 
 ## 4. Decisions for Brad and Evan
 

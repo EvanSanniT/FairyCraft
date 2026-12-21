@@ -297,4 +297,29 @@ class RoyalCityRulesTest {
         int[] h = l.spot("hangar");
         for (int y = 0; y <= 12; y++) assertEquals(null, at(l, h[0], y, h[2]), "hangar open at y " + y);
     }
+
+    @Test
+    void timingFindsTheSlowestStep() {
+        var t = new RoyalCityRules.Timing();
+        assertEquals("no steps timed", t.summary());
+        t.add(0, 10_000_000);
+        t.add(1, 70_000_000);
+        t.add(2, 20_000_000);
+        assertEquals(3, t.steps());
+        assertEquals(70, t.maxMs());
+        assertEquals("3 steps, average 33 ms, slowest 70 ms (step 1), 1 over 50 ms", t.summary());
+        t.reset();
+        assertEquals(0, t.steps());
+    }
+
+    @Test
+    void noStepPlacesMoreThanTheBudget() throws Exception {
+        var l = layout();
+        for (int k = 0; k < l.steps() - l.slices(); k++) {
+            var step = l.boxStep(k);
+            long v = step.stream().mapToLong(RoyalCityRules.Box::volume).sum();
+            assertTrue(v <= RoyalCityRules.BOX_BUDGET || step.size() == 1, "step " + k + " places " + v);
+        }
+        assertTrue(l.steps() - l.slices() < 40, "the buildings go up in under 2 seconds of steps");
+    }
 }

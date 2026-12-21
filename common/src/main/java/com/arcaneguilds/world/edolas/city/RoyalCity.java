@@ -122,6 +122,7 @@ public final class RoyalCity {
         data.version = layout(server).version();
         data.nextSlice = 0;
         data.setDirty();
+        TIMING.reset();
         builder = by == null ? null : by.getUUID();
         LOGGER.info("Royal City: building at {}", origin.toShortString());
     }
@@ -139,8 +140,10 @@ public final class RoyalCity {
         ServerLevel level = server.getLevel(Edolas.LEVEL);
         if (level == null) return;
         if (data.nextSlice < l.steps()) {
+            long t0 = System.nanoTime();
             if (data.nextSlice < l.slices()) slice(level, l, data.origin, data.nextSlice);
             else for (var b : l.boxStep(data.nextSlice - l.slices())) place(level, data.origin, b);
+            TIMING.add(data.nextSlice, System.nanoTime() - t0);
             data.nextSlice++;
             data.setDirty();
             return;
@@ -150,7 +153,7 @@ public final class RoyalCity {
         FactionWorld.get(server).setCity(o.offset(0, -l.depth(), 0), o.offset(l.size() - 1, l.height(), l.size() - 1));
         data.state = RoyalCityData.State.BUILT;
         data.setDirty();
-        LOGGER.info("Royal City: built at {}", o.toShortString());
+        LOGGER.info("Royal City: built at {} ({})", o.toShortString(), TIMING.summary());
         handOver(server, l);
         if (builder != null) {
             var p = server.getPlayerList().getPlayer(builder);
@@ -160,6 +163,9 @@ public final class RoyalCity {
         }
         builder = null;
     }
+
+    /** Phase E: how long each step of the current (or last) build took on this server, for status and the log. */
+    static final RoyalCityRules.Timing TIMING = new RoyalCityRules.Timing();
 
     /** Phase C: the systems that live in the city take their places from it once it stands. */
     static void handOver(MinecraftServer server, RoyalCityRules.Layout l) {
@@ -351,9 +357,11 @@ public final class RoyalCity {
         String text = switch (data.state) {
             case NONE -> "No Royal City yet. /edolas city build finds a site near the arrival point; /edolas city build here builds round you.";
             case BUILDING -> "The Royal City is rising at " + data.origin.toShortString() + ": step " + data.nextSlice
-                    + " of " + (l == null ? "?" : l.steps()) + " (" + (l == null ? "?" : l.slices()) + " groundwork, then the buildings).";
+                    + " of " + (l == null ? "?" : l.steps()) + " (" + (l == null ? "?" : l.slices()) + " groundwork, then the buildings)."
+                    + (TIMING.steps() > 0 ? " So far: " + TIMING.summary() + "." : "");
             case BUILT -> "The Royal City is built at " + data.origin.toShortString() + " (layout version " + data.version
-                    + (l != null && l.version() > data.version ? ", " + l.version() + " is waiting" : "") + ")." + extalia(server);
+                    + (l != null && l.version() > data.version ? ", " + l.version() + " is waiting" : "") + ")." + extalia(server)
+                    + (TIMING.steps() > 0 ? " Last build on this server: " + TIMING.summary() + "." : "");
         };
         c.getSource().sendSuccess(() -> Component.literal(text), false);
         return 1;

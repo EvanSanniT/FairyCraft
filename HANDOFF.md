@@ -24,15 +24,18 @@
 - Phase D (Brad: "Start Phase D"): lights, ladders and furniture in every building; palace throne hall, library and
   war room; barracks and mess; Works tanks; shop counters; one-room hangar; client lacrima glow (`LacrimaGlow`);
   fountain, hum, drip and dawn/dusk bells (`RoyalCityAmbience`). Layout version 5. See the plan's "Phase D as built".
+- Phase E (Brad: "Start Phase E"): the build times every step (status and log); budget and staff-box paths
+  checked; preview set for Evan in `docs/terraforming/edolas/media/e2.1-evan/`. Compile, both loaders and in-game
+  screenshots still to do (the sandbox can't reach the mod build's Maven servers).
 
 ## Next
 - Brad or Evan: `/edolas city build` in a test world, then `/edolas city tp`, and send screenshots.
 - Brad: play the Spire Climb in game and say which jumps are too hard or too easy.
-- Phase E (checks: placement cost, both loaders, screenshots for Evan), when Brad asks. Left over: patrol waypoints,
+- Compile both loaders, build in a test world, read `/edolas city status` timings, take screenshots. Left over: patrol waypoints,
   more faction NPCs, other quest steps, citizens, prison and hangar interiors.
 
 ## Tests
-- `RoyalCityRulesTest` (23 tests) passes, run with javac and the JUnit console launcher (gson on the classpath).
+- `RoyalCityRulesTest` (25 tests) passes, run with javac and the JUnit console launcher (gson on the classpath).
 - Gradle build not run: this sandbox cannot reach the NeoForge/Fabric/Architectury Maven servers. `RoyalCity`,
   `RoyalCityData` and the hooks need Minecraft classes, so they have not been compiled. Please build on CI.
 - Not run in game: the site search, the placement, the timing and the protection.
