@@ -27,8 +27,8 @@ public final class Welcome {
 
     private static Component controls() {
         return Component.translatable("guide.arcaneguilds.controls",
-                key("cast"), key("ledger"), key("swap_item"), key("exit_form"), key("charge_mana"),
-                key("movement_form"), key("dodge"), key("unison_raid"));
+                key("cast"), key("ledger"), key("swap_item"), key("exit_form"), key("charge_mana_hold"),
+                key("movement_form"), key("dodge_key"), key("unison_raid"));
     }
 
     private static Component key(String id) {

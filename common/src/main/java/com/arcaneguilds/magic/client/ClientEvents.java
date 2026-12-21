@@ -27,12 +27,12 @@ public final class ClientEvents {
             // key (Rank C movement spell) is gone: C is the one dodge key, and at Rank C it casts the longer dodge.
             TRAVEL = key("movement_form", 72),
             // Step 4.2 (Evan, Dec 18): hold G to charge Mana (was J until Evan moved it, Dec 19).
-            CHARGE = key("charge_mana", 71),
+            CHARGE = key("charge_mana_hold", 67),  // Evan (Dec 21): hold C to charge (was G); new id so saved G goes
             // Evan (Dec 21): keys most players never press stay unbound so they don't take up letters. Unison Raid needs a
             // partner and is rare; new id so old saved U bindings don't carry over. Bind it under Controls.
             UNISON = key("unison_raid", InputConstants.UNKNOWN.getValue()),
             // Step 3.12b, Evan (Dec 15): C casts the Level 1 dash (and fires the Exceed's tap while it carries you).
-            DODGE = key("dodge", 67),
+            DODGE = key("dodge_key", 90),  // Evan (Dec 21): Z dodges (was C); new id so saved C bindings go
             // Step 4.5: hold Z at a Loadout Lacrima for the spell wheel (Evan, Dec 19: only where loadouts change anyway).
             // Evan (Dec 21): "we don't need a spell wheel": unbound by default (new id, so old Z bindings go too).
             WHEEL = key("spell_wheel_unbound", InputConstants.UNKNOWN.getValue());
