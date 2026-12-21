@@ -1,0 +1,112 @@
+# Edolas step E2.1: the Royal City (plan)
+
+Brad, Dec 21: "where is the royal city in the dimension?", then "Plan the Royal City". Today there is no city: staff
+mark an empty box with `/edolas faction city <from> <to>`, and every system that needs the city reads that box.
+
+**Original design (AGENTS.md rule 6).** "Royal City" stays as the label the code and quests already use. The layout,
+the palace and the look below are our own; they do not recreate the show's capital, its palace or any of its scenes.
+
+## 1. What already waits for the city
+
+Setting the city box switches these on, so the build must keep them working:
+
+| System | What it reads | Where |
+|---|---|---|
+| Royal land (factions) | the box, plus the Royal Plains biome | `FactionWorld.inCity` |
+| The city watch (Wanted) | inside the box the watch sees everything; an X-Ball there is an offence | `Wanted.inCity`, `Offence.X_BALL_IN_CITY` |
+| Rose Captain | arena at the box's centre | `Bosses.anchor`, `Arena.CITY_STREETS` |
+| Chief of Staff | arena at the north quarter (min z + 1/4 of the depth) | `Arena.PALACE` |
+| Dorma Anim raid | hangar 24 blocks south of the Chief of Staff's arena | `Raid` (default hangar) |
+| Sky islands | `/edolas sky build` centres Extalia over the city; Extalia counts only at y >= its floor | `SkyIslands`, `FactionWorld` |
+| Royal airship | sinks back toward the city at the end of its route | `AirshipRules` |
+| Black market dealer | meant for tunnels under the city | `BlackMarket` (E2.3 note) |
+| Capital Parkour | an 8-stage placeholder course "in the city's spirit" | `edolas/parkour.json`, `make_parkour.py` |
+| Story quests | "Escape from the Royal City", "The Dragon Chain Cannon", "Fall of the Mechanical Guardian" use `edolas_royal_city` as a place label only | `quests/edolas_story.json` |
+| Magic rules (Phase 4) | your own magic works inside the Royal City | `docs/magic/phase-4-plan.md` |
+
+## 2. The design
+
+**Site.** On the Royal Plains, the nearest wide, flat stretch to the arrival point. `/edolas city build` searches
+outward from the arrival for a 208 x 208 area that is all Royal Plains with little slope; staff can instead build at
+their feet. The build sets the city box itself (ground - 12 to ground + 64), so nobody marks it by hand any more.
+
+**Size.** 192 x 192 blocks inside the walls (12 x 12 chunks), on a raised stone plinth that hides uneven ground.
+
+**Look: "lacrima city".** Edolas has no magic in its people, so the city runs on lacrima, and it shows:
+- pale limestone (calcite, smooth sandstone, white terracotta) with Royal Army blue and brass roofs (blue terracotta,
+  cut copper, gold trim), echoing the airships;
+- glowing lacrima conduits (sea lanterns and light-blue stained glass in channels) running down every main street to
+  the palace, so you can follow the light to the centre;
+- tall brass lamp masts with floating lacrima buoys, and pipework on the Works' roofs;
+- the Royal Plains' colours outside, trimmed hedges and fountains inside.
+
+**Layout.** A ring city with four districts round a central plaza, the palace to the north:
+
+```
+                 N
+     +-----------------------+
+     |      PALACE QUARTER   |   Chief of Staff arena (palace forecourt)
+     |   [ palace ] hangar   |   raid hangar 24 blocks south of the arena
+     |-----------+-----------|
+     | BARRACKS  |  LACRIMA  |
+  W  | & WATCH   |  WORKS    |  E
+     |------ [ PLAZA ] ------|   Rose Captain arena (centre of the box)
+     | MARKET    |  GARDENS  |
+     | RING      |  & HOMES  |
+     |-----------+-----------|
+     |      GATE PLAZA       |   main gate, road to the plains, checkpoint
+     +-----------------------+
+                 S          (UNDERCITY tunnels beneath, black market)
+```
+
+- **Gate Plaza (south):** the twin-towered main gate, a checkpoint where Wanted players are stopped, the stables and
+  a vehicle yard for lacrima vehicles.
+- **Market Ring (south-west):** stalls and shops round a sunken ring; faction request boards.
+- **Gardens and Homes (south-east):** terraced houses, a fountain park, the quieter streets.
+- **Barracks and Watch (west):** the soldiers' barracks, a drill yard and the watchtower; Royal patrols start here.
+- **Lacrima Works (east):** lacrima machines, an Engineering Bench, charging stations and the conduit pumping hall.
+- **Central Plaza:** a round, open plaza with a great lacrima fountain: the Rose Captain's arena.
+- **Palace Quarter (north):** the palace on a stepped terrace with a wide forecourt (the Chief of Staff's arena),
+  the airship hangar on its south side (the raid's hangar), the prison block, and the cannon platform on the roof.
+- **The palace, our own shape:** a stepped white keep of three tiers, each ringed by a slowly lit brass band, with a
+  single lacrima spire on top, flanked by two low wings. No towers or silhouettes copied from the show.
+- **Undercity:** tunnels under the streets with grates up to the plaza, the black market dealer, and the escape route
+  for "Escape from the Royal City".
+- **Rooftops:** the real Capital Parkour, 8 stages across roofs, lamp masts and the Works' pipes, replacing the
+  placeholder course; same pads and `parkour.json` format.
+
+## 3. Phases (structure first)
+
+**Phase A: placement and data (no art yet).**
+- `tools/art/edolas/make_royal_city.py` writes the city as structure templates (one per district, so no single piece
+  is huge) and `data/arcaneguilds/edolas/royal_city.json`: the pieces, their offsets and named spots (`gate`,
+  `plaza`, `palace_forecourt`, `hangar`, `prison`, `black_market`, `parkour_start`, patrol routes, ...).
+- `RoyalCity.java` (server): `/edolas city build`, `where`, `tp` (staff), placement spread over ticks like the Cube and
+  the sky islands, then `FactionWorld.setCity` from the build's bounds. A layout version, so live servers re-place
+  once after an update. It never builds over a box staff already set without `build confirm`.
+- `RoyalCityRules.java` (pure) and JUnit: site scoring, the box from the bounds, district lookup by position.
+- `/edolas city where` answers "where is the Royal City?" in game, with the coordinates and the direction.
+
+**Phase B: blockout.** Walls, gates, main streets, plaza, palace massing and terraces, district footprints and the
+undercity tunnels, in plain blocks. Walk it in game for scale and travel time (gate to palace in about 40 s on foot).
+
+**Phase C: wiring.**
+- Rose Captain, Chief of Staff and the raid hangar take their spots from the layout instead of box fractions (keep the
+  fractions as the fallback for worlds with a hand-set box).
+- The black market dealer and the Royal faction NPCs stand at their spots; soldiers patrol along the routes.
+- The rooftop Capital Parkour replaces the placeholder; the story quests' Royal City steps point at real spots.
+- Extalia and the airship route are checked against the palace spire's height (Extalia stays above y 180).
+
+**Phase D: detail and life.** Final materials, lacrima conduits, lamp masts, interiors for the palace, barracks and
+market, ambient sounds (fountains, the Works' hum), and lacrima particles along the conduits. Citizens later, if
+wanted (a new mob is its own step).
+
+**Phase E: checks.** Placement cost (target well under a second per tick slice), both loaders, a world where staff
+already set a box, screenshots for Evan (gate, plaza, palace, Works, undercity, rooftops).
+
+## 4. Decisions for Brad and Evan
+
+1. Size: 192 x 192 (proposed), or smaller (128 x 128) to place faster.
+2. Site: automatic search near the arrival (proposed), or always at a staff member's feet.
+3. Protection: can players break the city's blocks? Proposed: no (like the Cube), except staff in creative.
+4. Should the city get its own name besides "Royal City"? The quests and code already use the label.
