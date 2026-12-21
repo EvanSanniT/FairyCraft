@@ -9,7 +9,7 @@ never copying anime frames or other mods.
 from __future__ import annotations
 
 import json
-import os
+import re
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -21,7 +21,7 @@ ENTITY_DIR = ASSETS / "textures/entity/wardrobe"
 LANG_FILE = ASSETS / "lang/en_us.json"
 MODELS_JAVA = ROOT / "common/src/main/java/com/arcaneguilds/magic/client/WardrobeModels.java"
 
-INK = (26, 23, 33, 255)
+INK = (24, 21, 30, 255)
 
 
 def hex_rgba(h: str, alpha: int = 255) -> tuple[int, int, int, int]:
@@ -47,18 +47,6 @@ def mix(a: tuple[int, int, int, int], b: tuple[int, int, int, int], t: float) ->
     )
 
 
-# ---------------------------------------------------------------------------
-# Cube pack helper for Minecraft 64x64 entity texture boxes (UV unwrap)
-# Standard box unwrap at (u, v):
-#   top:    (u + d,     v,     w, d)
-#   bottom: (u + d + w, v,     w, d)
-#   left:   (u,         v + d, d, h)
-#   front:  (u + d,     v + d, w, h)
-#   right:  (u + d + w, v + d, d, h)
-#   back:   (u + 2d + w,v + d, w, h)
-# ---------------------------------------------------------------------------
-
-
 def paint_box_faces(
     img: Image.Image,
     u: int,
@@ -82,9 +70,9 @@ def paint_box_faces(
             px[x, y] = c
 
     faces = [
-        ("top", u + d, v, w, d, 1.12),
-        ("bottom", u + d + w, v, w, d, 0.78),
-        ("left", u, v + d, d, h, 0.90),
+        ("top", u + d, v, w, d, 1.15),
+        ("bottom", u + d + w, v, w, d, 0.76),
+        ("left", u, v + d, d, h, 0.88),
         ("front", u + d, v + d, w, h, 1.00),
         ("right", u + d + w, v + d, d, h, 0.94),
         ("back", u + 2 * d + w, v + d, w, h, 0.96),
@@ -95,12 +83,12 @@ def paint_box_faces(
                 c = shade(base, light)
                 edge = lx == 0 or lx == fw - 1 or ly == 0 or ly == fh - 1
                 if edge:
-                    c = mix(shade(base, 0.55), INK, 0.65)
+                    c = mix(shade(base, 0.48), INK, 0.72)
                 elif pattern == "pleats" and fname in ("front", "back"):
                     if (lx % 3) == 1:
-                        c = shade(base, light * 0.86)
+                        c = shade(base, light * 0.82)
                     elif (lx % 3) == 2:
-                        c = shade(base, light * 1.07)
+                        c = shade(base, light * 1.10)
                 elif pattern == "stars" and fname in ("front", "back"):
                     if (lx * 5 + ly * 7) % 13 == 0:
                         c = accent
@@ -111,10 +99,7 @@ def paint_box_faces(
                     if lx == fw // 2 or lx == fw // 2 - 1:
                         c = trim
                 elif pattern == "tattered" and ly >= fh - 3:
-                    if (lx + ly) % 2 == 0:
-                        c = INK
-                    else:
-                        c = accent
+                    c = INK if (lx + ly) % 2 == 0 else accent
                 elif pattern == "leaf" and fname in ("front", "back") and ly >= fh - 3:
                     c = accent if (lx % 2 == 0) else trim
 
@@ -127,13 +112,8 @@ def paint_box_faces(
                 put(fx + lx, fy + ly, c)
 
 
-# ---------------------------------------------------------------------------
-# Catalog metadata (aligned 1:1 with Wardrobe.java and NAMES-4.13.md)
-# ---------------------------------------------------------------------------
-
 CAPES = [
-    # (id, title, hint, style, primary, trim, accent, pattern)
-    ("cape_travellers_drape", "Traveller's Drape", "Early quest: The Quest Book", "half", "#8C6B4A", "#5C442E", "#C8A679", "pleats"),
+    ("cape_travellers_drape", "Traveller's Drape", "Early quest: The Quest Book", "half", "#8C6B4A", "#5C442E", "#E6B86C", "pleats"),
     ("cape_scarlet_mantle", "Scarlet Guild Mantle", "Complete 5 guild job-board tasks", "royal", "#B82935", "#E8C466", "#FFF0B0", "pleats"),
     ("cape_frostweave_shawl", "Frostweave Shawl", "Mt. Hakobe quest chapter", "shawl", "#8AC4E8", "#F2F8FC", "#D4F0FF", "pleats"),
     ("cape_moonlit_cloak", "Moonlit Half-Cloak", "Galuna Island quest clear", "half", "#35457A", "#CFE0F8", "#9EC0F8", "stars"),
@@ -147,58 +127,60 @@ CAPES = [
     ("cape_grand_banner", "Grand Champion Banner", "Tournament victory (step 4.14; /fc cosmetic give)", "royal", "#F5F3EC", "#D9A638", "#C83232", "stripe"),
 ]
 
-# Cape style cube specs:
-# part ids: 1 = body, 2 = rightArm, 3 = leftArm (so shoulder wraps follow torso smoothly)
-# cube = (part, x, y, z, w, h, d, inflate100, u, v, role)
-# role: 'upper', 'lower', 'collar', 'pad'
+
 def cape_cubes_for_style(style: str) -> list[tuple[int, int, int, int, int, int, int, int, int, int, str]]:
+    """Chunky 3D capes: wraparound raised shoulder collar/mantle + stepped back drape + front clasps."""
     if style == "half":
         return [
-            (1, -5, -1, -2, 10, 3, 5, 22, 0, 0, "collar"),
-            (1, -5, 0, 2, 10, 9, 2, 15, 0, 14, "upper"),
-            (1, -6, 9, 3, 9, 9, 1, 12, 0, 30, "lower"),
+            (1, -6, -2, -3, 11, 4, 7, 42, 0, 0, "collar"),
+            (1, -6, -1, -3, 5, 3, 5, 48, 28, 0, "pad"),
+            (1, -5, 0, 2, 9, 10, 2, 36, 0, 16, "upper"),
+            (1, -6, 9, 4, 8, 9, 2, 24, 0, 32, "lower"),
+            (1, -4, 1, -4, 4, 2, 1, 30, 28, 16, "pad"),
         ]
     if style == "shawl":
         return [
-            (1, -6, -1, -3, 12, 4, 6, 26, 0, 0, "collar"),
-            (1, -5, 2, 2, 10, 7, 2, 18, 0, 16, "upper"),
-            (1, -4, 8, 2, 8, 5, 2, 14, 0, 30, "lower"),
+            (1, -6, -2, -3, 12, 5, 7, 52, 0, 0, "collar"),
+            (1, -5, 2, 2, 10, 7, 2, 38, 0, 16, "upper"),
+            (1, -4, 8, 3, 8, 5, 2, 28, 0, 32, "lower"),
+            (1, -3, 1, -4, 6, 3, 1, 28, 28, 16, "pad"),
         ]
     if style == "clasped":
         return [
-            (1, -5, -1, -3, 10, 3, 6, 22, 0, 0, "collar"),
-            (1, -5, 0, 2, 10, 10, 2, 14, 0, 14, "upper"),
-            (1, -5, 10, 3, 10, 9, 1, 10, 0, 30, "lower"),
-            (1, -3, 0, -3, 6, 2, 1, 10, 28, 14, "pad"),
+            (1, -6, -2, -3, 12, 4, 7, 48, 0, 0, "collar"),
+            (1, -5, 0, 2, 10, 10, 2, 38, 0, 16, "upper"),
+            (1, -6, 9, 4, 12, 10, 2, 28, 0, 32, "lower"),
+            (1, -4, 1, -4, 8, 2, 1, 32, 28, 16, "pad"),
         ]
     if style == "notched":
         return [
-            (1, -6, -1, -3, 12, 3, 6, 24, 0, 0, "collar"),
-            (1, -5, 0, 2, 10, 10, 2, 16, 0, 14, "upper"),
-            (1, -5, 10, 3, 4, 9, 1, 10, 0, 30, "lower"),
-            (1, 1, 10, 3, 4, 9, 1, 10, 14, 30, "lower"),
+            (1, -6, -2, -3, 12, 4, 7, 50, 0, 0, "collar"),
+            (1, -6, 0, 2, 12, 10, 2, 36, 0, 16, "upper"),
+            (1, -6, 9, 4, 5, 10, 2, 26, 0, 32, "lower"),
+            (1, 1, 9, 4, 5, 10, 2, 26, 16, 32, "lower"),
+            (1, -6, -2, -2, 3, 3, 5, 50, 28, 0, "pad"),
+            (1, 3, -2, -2, 3, 3, 5, 50, 28, 12, "pad"),
         ]
     if style == "tattered":
         return [
-            (1, -5, -1, -3, 10, 3, 6, 20, 0, 0, "collar"),
-            (1, -5, 0, 2, 10, 10, 2, 14, 0, 14, "upper"),
-            (1, -5, 10, 3, 3, 9, 1, 8, 0, 30, "lower"),
-            (1, -1, 10, 3, 2, 10, 1, 8, 12, 30, "lower"),
-            (1, 2, 10, 3, 3, 8, 1, 8, 22, 30, "lower"),
+            (1, -6, -2, -3, 12, 4, 7, 46, 0, 0, "collar"),
+            (1, -5, 0, 2, 10, 10, 2, 34, 0, 16, "upper"),
+            (1, -6, 9, 4, 3, 10, 2, 22, 0, 32, "lower"),
+            (1, -1, 9, 4, 3, 11, 2, 22, 12, 32, "lower"),
+            (1, 3, 9, 4, 3, 9, 2, 22, 24, 32, "lower"),
         ]
-    # "royal" full floor-length mantle with shoulder pads
+    # "royal": dramatic wide collar, heavy shoulder epaulettes, tiered 2-step floor drape, chest chain clasp
     return [
-        (1, -6, -1, -3, 12, 3, 6, 26, 0, 0, "collar"),
-        (1, -5, 0, 2, 10, 11, 2, 16, 0, 14, "upper"),
-        (1, -6, 11, 3, 12, 9, 1, 12, 0, 31, "lower"),
-        (1, -7, -1, -2, 3, 3, 4, 20, 32, 0, "pad"),
-        (1, 4, -1, -2, 3, 3, 4, 20, 32, 12, "pad"),
+        (1, -6, -2, -3, 12, 4, 7, 54, 0, 0, "collar"),
+        (1, -5, 0, 2, 10, 11, 2, 40, 0, 16, "upper"),
+        (1, -6, 10, 4, 12, 10, 2, 30, 0, 32, "lower"),
+        (1, -7, -2, -2, 4, 4, 5, 55, 28, 0, "pad"),
+        (1, 3, -2, -2, 4, 4, 5, 55, 28, 14, "pad"),
+        (1, -3, 1, -4, 6, 2, 1, 35, 36, 46, "pad"),
     ]
 
 
-# Outfits: 12 original chunky 3D outfits (part: 0=head, 1=body, 2=rightArm, 3=leftArm, 4=rightLeg, 5=leftLeg)
 OUTFITS = [
-    # (id, title, hint, style, primary, secondary, trim, head_feat)
     ("outfit_guild_tunic", "Magnolia Apprentice Tunic", "Join any guild", "tunic", "#EADCC2", "#473B35", "#C8423A", "scarf"),
     ("outfit_alpine_parka", "Alpine Scout Parka", "Mt. Hakobe quest chapter", "parka", "#536B82", "#354150", "#EDEFF2", "hood_rim"),
     ("outfit_festival_haori", "Harvest Festival Haori", "Town festival event (step 4.14; /fc cosmetic give)", "haori", "#F2B233", "#2B3D75", "#FFF5D6", "none"),
@@ -215,43 +197,49 @@ OUTFITS = [
 
 
 def outfit_cubes_for_style(style: str, head_feat: str) -> list[tuple[int, int, int, int, int, int, int, int, int, int, str]]:
+    """Chunky 3D outfits matching make_set_armour.py raised thicknesses (.55-.115 inflate)."""
     cubes: list[tuple[int, int, int, int, int, int, int, int, int, int, str]] = [
-        # Core jacket/torso + belt
-        (1, -4, 0, -2, 8, 12, 4, 34, 0, 0, "torso"),
-        (1, -4, 9, -2, 8, 3, 4, 48, 0, 20, "belt"),
-        # Chunky sleeves on both arms
-        (2, -3, -2, -2, 4, 9, 4, 32, 28, 0, "sleeve"),
-        (2, -3, 7, -2, 4, 3, 4, 44, 28, 16, "cuff"),
-        (3, -1, -2, -2, 4, 9, 4, 32, 28, 0, "sleeve"),
-        (3, -1, 7, -2, 4, 3, 4, 44, 28, 16, "cuff"),
-        # Trousers + chunky cuffed boots
-        (4, -2, 0, -2, 4, 7, 4, 32, 0, 32, "leg"),
-        (4, -2, 7, -2, 4, 5, 4, 46, 28, 32, "boot"),
-        (5, -2, 0, -2, 4, 7, 4, 32, 0, 32, "leg"),
-        (5, -2, 7, -2, 4, 5, 4, 46, 28, 32, "boot"),
+        # Thick torso + raised chest plate + heavy waist belt & buckle
+        (1, -4, 0, -2, 8, 12, 4, 72, 0, 0, "torso"),
+        (1, -3, 1, -3, 6, 6, 1, 40, 28, 0, "clasp"),
+        (1, -4, 9, -2, 8, 3, 4, 108, 0, 20, "belt"),
+        # Chunky shoulder caps + sleeves + raised gauntlets/cuffs
+        (2, -4, -3, -3, 5, 4, 6, 42, 28, 12, "shoulder"),
+        (2, -3, 1, -2, 4, 6, 4, 62, 28, 22, "sleeve"),
+        (2, -3, 7, -2, 4, 3, 4, 82, 44, 0, "cuff"),
+        (3, -1, -3, -3, 5, 4, 6, 42, 28, 12, "shoulder"),
+        (3, -1, 1, -2, 4, 6, 4, 62, 28, 22, "sleeve"),
+        (3, -1, 7, -2, 4, 3, 4, 82, 44, 0, "cuff"),
+        # Trousers + thick cuffed boots + toe caps
+        (4, -2, 0, -2, 4, 7, 4, 58, 0, 32, "leg"),
+        (4, -2, 7, -2, 4, 5, 4, 85, 28, 32, "boot"),
+        (4, -2, 10, -3, 4, 2, 1, 72, 44, 16, "cuff"),
+        (5, -2, 0, -2, 4, 7, 4, 58, 0, 32, "leg"),
+        (5, -2, 7, -2, 4, 5, 4, 85, 28, 32, "boot"),
+        (5, -2, 10, -3, 4, 2, 1, 72, 44, 16, "cuff"),
     ]
     if style in ("greatcoat", "robes", "vestments", "haori"):
-        # Coat tails / flared lower hem wrapping thighs cleanly
-        cubes.append((4, -2, 0, -2, 4, 6, 4, 56, 0, 46, "skirt"))
-        cubes.append((5, -2, 0, -2, 4, 6, 4, 56, 0, 46, "skirt"))
+        # Flared long coat tails stepping outside the legs
+        cubes.append((4, -2, 0, -2, 4, 6, 4, 88, 0, 46, "skirt"))
+        cubes.append((5, -2, 0, -2, 4, 6, 4, 88, 0, 46, "skirt"))
+        cubes.append((1, -5, 10, 2, 10, 5, 1, 40, 24, 46, "skirt"))
     if style in ("parka", "vestments", "martial"):
-        # Raised collar / shoulder pads
-        cubes.append((1, -5, -1, -3, 10, 3, 6, 24, 28, 46, "collar"))
+        # Raised fur/martial collar wrapping shoulders
+        cubes.append((1, -5, -2, -3, 10, 3, 7, 55, 28, 46, "collar"))
     if style == "vestments":
-        # Woven capelet over back shoulders
-        cubes.append((1, -5, 0, 2, 10, 8, 2, 18, 0, 50, "capelet"))
+        # Imperial woven back capelet
+        cubes.append((1, -6, 0, 2, 12, 9, 2, 45, 0, 50, "capelet"))
     if head_feat == "scarf":
-        cubes.append((1, -5, -1, -3, 10, 3, 6, 30, 28, 46, "accent_collar"))
+        cubes.append((1, -5, -2, -3, 10, 3, 7, 65, 28, 46, "collar"))
     elif head_feat == "hood_rim":
-        cubes.append((0, -4, -3, -4, 8, 3, 8, 38, 28, 46, "hood"))
+        cubes.append((0, -4, -4, -4, 8, 4, 8, 88, 28, 46, "hood"))
     elif head_feat == "goggles":
-        cubes.append((0, -4, -6, -5, 8, 3, 2, 22, 28, 46, "goggles"))
+        cubes.append((0, -4, -7, -5, 8, 3, 2, 55, 28, 46, "goggles"))
     elif head_feat == "crown":
-        cubes.append((0, -4, -9, -4, 8, 2, 8, 24, 28, 46, "tiara"))
+        cubes.append((0, -4, -10, -4, 8, 3, 8, 60, 28, 46, "tiara"))
     return cubes
 
 
-# Extra metadata matching Wardrobe.java (for lang keys & icons)
 MARK_SPOTS = [
     ("right_shoulder", "Right Shoulder", "Canonical shoulder placement"),
     ("left_hand", "Left Hand", "Back of left hand placement"),
@@ -301,10 +289,6 @@ TINTS = [
 ]
 
 
-# ---------------------------------------------------------------------------
-# 1. Crest PNG generators (32x32 crisp white tintable shapes + ink outline)
-# ---------------------------------------------------------------------------
-
 def make_crest(path: Path, kind: str) -> None:
     img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
     px = img.load()
@@ -316,15 +300,12 @@ def make_crest(path: Path, kind: str) -> None:
             px[x, y] = c
 
     if kind in ("crest_winged", "crest_guild"):
-        # Original winged fairy-star emblem (left/right swept feathers + slender tail + central star)
-        # Central spine & head diamond
         for y in range(6, 25):
             dot(15, y)
             dot(16, y)
         for dx, dy in [(0, -2), (-1, -1), (1, -1), (0, 0), (-1, 1), (1, 1)]:
             dot(15 + dx, 8 + dy, soft)
             dot(16 + dx, 8 + dy, soft)
-        # Swept stylized wings (3 tiered feathers on each side)
         for i in range(9):
             dot(14 - i, 12 - i // 2)
             dot(17 + i, 12 - i // 2)
@@ -336,11 +317,9 @@ def make_crest(path: Path, kind: str) -> None:
         for i in range(5):
             dot(14 - i, 18)
             dot(17 + i, 18)
-        # Curved tail swirl
         for t in range(5):
             dot(16 + t, 24 + (1 if t in (1, 2) else 0))
         if kind == "crest_guild":
-            # Add shield banner frame around central crest
             for y in range(4, 21):
                 dot(6, y, soft)
                 dot(25, y, soft)
@@ -350,7 +329,6 @@ def make_crest(path: Path, kind: str) -> None:
                 dot(6 + i, 21 + i // 2, soft)
                 dot(25 - i, 21 + i // 2, soft)
     elif kind == "crest_scales":
-        # Twin scales & diamond emblem
         for y in range(4, 27):
             dot(15, y)
             dot(16, y)
@@ -367,7 +345,7 @@ def make_crest(path: Path, kind: str) -> None:
             w = 3 - abs(y - 21)
             for x in range(15 - w, 17 + w):
                 dot(x, y, soft)
-    else:  # crest_spark
+    else:
         pts = [
             (18, 4), (17, 5), (16, 6), (15, 7), (14, 8), (13, 9), (12, 10), (11, 11),
             (10, 12), (11, 12), (12, 12), (13, 12), (14, 12), (15, 12), (16, 12),
@@ -380,7 +358,6 @@ def make_crest(path: Path, kind: str) -> None:
                 for dy in (0, 1):
                     dot(x + dx, y + dy)
 
-    # Add clean 1px dark outline around non-transparent pixels
     copy = img.copy().load()
     for y in range(32):
         for x in range(32):
@@ -393,22 +370,16 @@ def make_crest(path: Path, kind: str) -> None:
     img.save(path)
 
 
-# ---------------------------------------------------------------------------
-# 2. GUI Icons (24x24 pixel art swatches / silhouettes)
-# ---------------------------------------------------------------------------
-
 def draw_spot_icon(path: Path, spot_id: str) -> None:
     img = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     body = (212, 204, 190, 255)
-    # Stylized torso silhouette
     d.rectangle([8, 3, 15, 8], fill=body, outline=INK)
     d.rectangle([7, 9, 16, 16], fill=body, outline=INK)
     d.rectangle([4, 9, 6, 16], fill=body, outline=INK)
     d.rectangle([17, 9, 19, 16], fill=body, outline=INK)
     d.rectangle([8, 17, 11, 22], fill=body, outline=INK)
     d.rectangle([12, 17, 15, 22], fill=body, outline=INK)
-
     mark = (216, 52, 56, 255)
     if spot_id == "right_shoulder":
         d.rectangle([4, 9, 6, 11], fill=mark)
@@ -458,7 +429,6 @@ def draw_outfit_icon(path: Path, prim: str, sec: str, trim: str) -> None:
     img = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     c1, c2, c3 = hex_rgba(prim), hex_rgba(sec), hex_rgba(trim)
-    # Torso coat + sleeves + trousers
     d.rectangle([4, 4, 19, 10], fill=c1, outline=INK)
     d.rectangle([7, 4, 16, 15], fill=c1, outline=INK)
     d.rectangle([7, 11, 16, 13], fill=c3)
@@ -467,18 +437,18 @@ def draw_outfit_icon(path: Path, prim: str, sec: str, trim: str) -> None:
     img.save(path)
 
 
-# ---------------------------------------------------------------------------
-# 3. Entity 3D sheets & Cube java file
-# ---------------------------------------------------------------------------
-
 def build_cape_texture(path: Path, cid: str, style: str, phex: str, thex: str, ahex: str, pat: str) -> None:
     img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
     p, t, a = hex_rgba(phex), hex_rgba(thex), hex_rgba(ahex)
+    seen_uv: set[tuple[int, int]] = set()
     for (_, _, _, _, w, h, d, _, u, v, role) in cape_cubes_for_style(style):
+        if (u, v) in seen_uv:
+            continue
+        seen_uv.add((u, v))
         if role == "collar":
             paint_box_faces(img, u, v, w, h, d, t, p, a, "solid", clasp_front=True)
         elif role == "pad":
-            paint_box_faces(img, u, v, w, h, d, t, a, p, "solid", band_bottom=True)
+            paint_box_faces(img, u, v, w, h, d, t, a, p, "solid", band_bottom=True, clasp_front=True)
         elif role == "upper":
             paint_box_faces(img, u, v, w, h, d, p, t, a, pat, band_top=True)
         else:
@@ -496,10 +466,14 @@ def build_outfit_texture(path: Path, oid: str, style: str, phex: str, shex: str,
         seen_uv.add((u, v))
         if role == "torso":
             paint_box_faces(img, u, v, w, h, d, p, t, s, "stripe", band_top=True)
+        elif role == "clasp":
+            paint_box_faces(img, u, v, w, h, d, t, p, s, "solid", clasp_front=True)
         elif role == "belt":
             paint_box_faces(img, u, v, w, h, d, t, s, (255, 226, 130, 255), "solid", clasp_front=True)
+        elif role == "shoulder":
+            paint_box_faces(img, u, v, w, h, d, t, p, s, "solid", band_bottom=True)
         elif role == "sleeve":
-            paint_box_faces(img, u, v, w, h, d, p, t, s, "solid", band_top=True)
+            paint_box_faces(img, u, v, w, h, d, p, t, s, "solid")
         elif role in ("cuff", "collar", "capelet"):
             paint_box_faces(img, u, v, w, h, d, t, p, s, "solid", band_bottom=True)
         elif role == "leg":
@@ -549,10 +523,9 @@ def emit_wardrobe_models_java(cape_entries: dict, outfit_entries: dict) -> None:
     MODELS_JAVA.write_text("\n".join(lines), encoding="utf-8")
 
 
-def update_lang(entries: list[tuple[str, str, str]]) -> None:
-    lang = json.loads(LANG_FILE.read_text(encoding="utf-8"))
-    # UI & message keys
-    lang.update({
+def update_lang_preserving_existing(entries: list[tuple[str, str, str]]) -> None:
+    """Appends Wardrobe lang keys cleanly without altering any existing en_us.json escape sequences."""
+    new_keys: dict[str, str] = {
         "tab.arcaneguilds.wardrobe": "Wardrobe",
         "wardrobe.arcaneguilds.subtitle": "Cosmetic looks — earned in-world, zero stats",
         "wardrobe.arcaneguilds.section.mark": "Guild Mark",
@@ -567,11 +540,31 @@ def update_lang(entries: list[tuple[str, str, str]]) -> None:
         "wardrobe.arcaneguilds.equipped": "Equipped",
         "wardrobe.arcaneguilds.unlocked": "Wardrobe unlocked: %s!",
         "wardrobe.arcaneguilds.part2_teaser": "Titles & Vehicle Paints arrive next (step 4.13 Part 2)",
-    })
+    }
     for cid, title, hint in entries:
-        lang[f"cosmetic.arcaneguilds.{cid}"] = title
-        lang[f"cosmetic.arcaneguilds.{cid}.hint"] = hint
-    LANG_FILE.write_text(json.dumps(lang, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        new_keys[f"cosmetic.arcaneguilds.{cid}"] = title
+        new_keys[f"cosmetic.arcaneguilds.{cid}.hint"] = hint
+
+    raw = LANG_FILE.read_text(encoding="utf-8")
+    existing = json.loads(raw)
+    missing = {k: v for k, v in new_keys.items() if k not in existing}
+    if not missing:
+        return
+
+    # Append only missing keys right before the final closing '}' while preserving all existing lines byte-for-byte
+    idx = raw.rfind("}")
+    before = raw[:idx].rstrip()
+    if before.endswith("}") or before.endswith("\""):
+        pass
+    if not before.endswith(","):
+        before += ","
+    lines = [before]
+    items = list(missing.items())
+    for i, (k, v) in enumerate(items):
+        comma = "," if i < len(items) - 1 else ""
+        lines.append(f'  {json.dumps(k, ensure_ascii=True)}: {json.dumps(v, ensure_ascii=False)}{comma}')
+    lines.append("}")
+    LANG_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> None:
@@ -589,7 +582,6 @@ def main() -> None:
 
     for mid, title, hint, prim, sec in MARK_MOTIFS:
         make_crest(COSMETIC_DIR / f"{mid}.png", mid)
-        # Gui icon copies crest with ink colour accent background badge
         crest = Image.open(COSMETIC_DIR / f"{mid}.png").resize((24, 24), Image.NEAREST)
         badge = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
         bd = ImageDraw.Draw(badge)
@@ -623,7 +615,7 @@ def main() -> None:
         lang_entries.append((tid, title, hint))
 
     emit_wardrobe_models_java(cape_models, outfit_models)
-    update_lang(lang_entries)
+    update_lang_preserving_existing(lang_entries)
     print(f"Generated {len(lang_entries)} Wardrobe icons/lang entries, 4 crests, {len(CAPES)} capes, {len(OUTFITS)} outfits.")
 
 

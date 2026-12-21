@@ -124,16 +124,34 @@ public final class PlayerMenuScreen extends Screen {
         Tab[] tabs = school() == null ? new Tab[]{Tab.ARMOUR, Tab.WARDROBE} : Tab.values();
         // Step 4.3: the Quest Book asks for fresh pages each time it opens.
         if (tab == Tab.QUESTS && !AutoBench.running()) ClientPayloads.intent("quest_book", "");
-        int[] widths = MenuLayout.tabWidths(w - 20, tabs.length);
+        boolean twoRows = tabs.length > 5;
+        int row1Count = twoRows ? (tabs.length + 1) / 2 : tabs.length;
+        int rowH = twoRows ? 15 : 18;
+        int row1Y = twoRows ? y + 23 : y + 26;
+        int[] w1 = MenuLayout.tabWidths(w - 20, row1Count);
         int tx = x + 10;
-        for (int i = 0; i < tabs.length; i++) {
+        for (int i = 0; i < row1Count; i++) {
             Tab t = tabs[i];
-            addRenderableWidget(new ParchmentButton(tx, y + 26, widths[i], 18,
+            addRenderableWidget(new ParchmentButton(tx, row1Y, w1[i], rowH,
                     (t == tab ? "• " : "") + (t == Tab.ARMOUR ? gear("tab").getString() : t.label), t == tab, accent, () -> {
                         tab = t;
                         rebuildWidgets();
                     }));
-            tx += widths[i];
+            tx += w1[i];
+        }
+        if (twoRows) {
+            int row2Count = tabs.length - row1Count;
+            int[] w2 = MenuLayout.tabWidths(w - 20, row2Count);
+            tx = x + 10;
+            for (int i = 0; i < row2Count; i++) {
+                Tab t = tabs[row1Count + i];
+                addRenderableWidget(new ParchmentButton(tx, y + 39, w2[i], rowH,
+                        (t == tab ? "• " : "") + (t == Tab.ARMOUR ? gear("tab").getString() : t.label), t == tab, accent, () -> {
+                            tab = t;
+                            rebuildWidgets();
+                        }));
+                tx += w2[i];
+            }
         }
         addRenderableWidget(new ParchmentButton(x + w - 70, y + h - 23, 60, 18, "Close", false, this::onClose));
         if (tab == Tab.TECHNIQUES && school() != null) {
@@ -178,7 +196,7 @@ public final class PlayerMenuScreen extends Screen {
             String who = MenuLayout.fit(SchoolMenu.pathLabel(school) + " · " + school.character, roomRight, font::width);
             if (!who.isEmpty()) g.drawString(font, who, x + w - 12 - font.width(who), y + 9, 0xffe6cf9f, true);
         }
-        int top = y + 48, bottom = y + h - 29;
+        int top = (school == null ? 2 : Tab.values().length) > 5 ? y + 57 : y + 48, bottom = y + h - 29;
         g.fill(x + 8, bottom + 1, x + w - 8, bottom + 2, FRAME);
         Component tooltip = null;
         java.util.List<Component> questTip = null;

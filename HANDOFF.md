@@ -1,29 +1,25 @@
-# HANDOFF — Phase 4 step 4.13 (Part 1): Wardrobe tab, guild marks, capes, outfits & tints
+# HANDOFF — Phase 4 step 4.13: Wardrobe + Requip Revamp (`magic/step-4.13-wardrobe`)
 
-- **Goal:** [Phase 4 plan § 9 & § 10b](docs/magic/phase-4-plan.md#L145) — build Part 1 of step 4.13 (Wardrobe tab in `PlayerMenuScreen`, earned zero-stat cosmetics, guild marks in all 6 canon placements + original crests + 8 inks + live guild colour, 12 chunky 3D capes, 12 chunky 3D outfits, 8 Second-Origin / Power-Up aura colours including `aura_breeze_jade`, 6 gentle spell trail tints, quest `"cosmetics"` rewards, `/fc cosmetic give|list`, `AutoBench` showcase + CI `FCIMG` log steps, JUnit + GameTests), push and open a draft PR, and **stop for Claude's review** before Part 2 (19 Requip 3D armour models, titles under nametag, vehicle paints & emblems).
-- **Last agent:** Antigravity, 2026-12-20
-- **Done:**
-  - Picked up Claude's approved `NAMES-4.13.md` commit (`ad441646`: `aura_breeze_jade`, Prestige III `outfit_saint_vestments`).
-  - Implemented `com.arcaneguilds.magic.cosmetic.Wardrobe`: 57 pure-cosmetic entries (7 mark placements, 4 original crests, 8 mark inks, 12 capes, 12 outfits with `outfit_saint_vestments` strictly gated at Prestige III, 8 aura colours, 6 spell trail tints). Unlocks persist under `arcaneguilds.wardrobe` in player extra NBT and sync in `ModNetwork.rankTag` and ledger `State`.
-  - Wired progression/world unlock hooks (`Progression` rank/prestige/bosses, `Requests` job board, `Mastery` move level 3, `LoadoutRules` / `SpellScrollItem` / `ModCommands` Move Dex, `EngineeringBench` vehicle crafting, `ModCommands` guild join/create), plus `QuestCatalog.Reward.cosmetics` across 9 existing quest chapters. Future step 4.14 unlock sources carry `TODO(step-4.14)` comments and remain testable via `/fc cosmetic give|list`.
-  - Updated `Permissions.FC`, `ModCommands` (`/fc cosmetic give <player> <cosmetic|all>`, `/fc cosmetic list [player]`), and `docs/COMMANDS.md`.
-  - Generated all original assets via [tools/art/wardrobe/make_wardrobe_art.py](tools/art/wardrobe/make_wardrobe_art.py): 4 original 32×32 crest PNGs, 24 entity texture sheets (12 capes + 12 outfits), 57 GUI icons, `WardrobeModels.java` chunky 3D cube tables, and all `en_us.json` keys.
-  - Built client rendering and HUD integration: `WardrobeClient`, `WardrobeWorn` (6-part chunky outfits, swaying chunky capes, and billboard-free body-zone Guild Marks), aura tint overrides in `PlayerFormLayer`, `PowerUpAura`, `MagicFx.prestigeMote`, gentle 30% spell trail tint shift in `MagicFx` / `FxPresets` / `LedgerEffects`, and `WardrobeTab` inside `PlayerMenuScreen` (`Tab.WARDROBE`).
-  - Added JUnit `WardrobeTest`, NeoForge GameTests `Step413Tests`, `AutoBench` showcase jobs (`wardrobe-marks`, `wardrobe-capes-0/1`, `wardrobe-outfits-0/1`, `wardrobe-auras`, front/back + `menu-scale2-wardrobe`), and `.github/workflows/ci.yml` `FCIMG` log prints for `magic/step-4.13-wardrobe`.
-- **In progress (Part 1 review gate):**
-  - Ready for Claude's review before Part 2.
-- **Next (Part 2, after Claude's review):**
-  1. Generate original 3D models & textures (`make_requip_armour.py`) for all 19 Requip `armor_*` sets (`sword_magic.json`), drawn in `ArmourWorn` / `WardrobeWorn` over cosmetics & FairyCraft armour whenever equipped, plus GameTest & front/back bench screenshots.
-  2. Implement Wardrobe `Titles` section (`Firsts` titles + existing story quest titles + new Part 2 achievement/boss titles in `NAMES-4.13.md`) and under-nametag display.
-  3. Implement Step 4.10 `Vehicle Paints` & `Vehicle Emblems` in `LacrimaVehicle` / `VehicleRenderer` + Wardrobe section + bench screenshots.
-- **Shared files touched:** `ModCommands.java`, `ModNetwork.java`, `Permissions.java`, `Requests.java`, `Casting.java`, `Progression.java`, `Mastery.java`, `SpellScrollItem.java`, `QuestCatalog.java`, `Quests.java`, `EngineeringBench.java`, `AutoBench.java`, `LookScenes.java`, `ClientPayloads.java`, `FxPresets.java`, `LedgerEffects.java`, `MagicFx.java`, `PlayerFormLayer.java`, `PlayerMenuScreen.java`, `PowerUpAura.java`, `.github/workflows/ci.yml`, `en_us.json`, `docs/COMMANDS.md`, and 9 quest JSONs.
-- **Tests:**
-  - `:common:clean build`: ✓ PASS (`common`, `fabric`, `neoforge` JARs + checks green after merging `origin/main` `5107eb7f` / `0.9.2.2`, 2026-12-20)
-  - JUnit (`:common:test`): ✓ 505/505 PASS (`0 failed`, `0 skipped`, includes `WardrobeTest`)
-  - NeoForge GameTests (`:neoforge:runGameTestServer`): ✓ 559/559 PASS (includes all 4 `Step413Tests`, `CommandListTests`, `PermissionTests`)
-  - CI run `50667515616` (`ec33fd9f`): `build` ✓, `load-test` ✓, `gametest` ✓, `bench (fabric)` ✓, `bench (neoforge)` ✓ (all 11 Wardrobe `FCIMG` screenshots inspected cleanly)
-- **Decisions and open questions:**
-  - Left `NAMES-4.13.md` and `HANDOFF.md` in place during draft PR review per instructions (delete before marking final PR ready to merge).
+- **Goal:** [Phase 4 plan § 9 & § 10b](docs/magic/phase-4-plan.md#L145) + Requip revamp (all 19 original 3D Requip armours drawn on the body, rank sync, swap flash FX, in-hand weapons, K-menu preview).
+- **Last agent:** Antigravity, 2026-12-21
+- **Done (Part 0 — 4.13 fix round complete):**
+  - Merged `origin/main` (`f50ab9e2`, includes step 4.11 PR #169 & `0.9.2.2` `ArmourLayerMixin` fix) cleanly (`80c02523`).
+  - Reverted `Casting.java` completely (`0` diff vs `origin/main`, removing `testHit`); updated `Step413Tests.cosmeticsNeverChangeAttributesOrSpellDamage` to use public `Casting.input(caster, "start1")`.
+  - Fixed `PlayerMenuScreen.java` tab bar to use a balanced two-row layout when `tabs.length > 5` so every tab label (`Character`, `Techniques`, `Forms`, `Arsenal`, `Armour`, `Wardrobe`, `Quests`, `Records`) renders untruncated.
+  - Updated `tools/art/wardrobe/make_wardrobe_art.py` to preserve all existing `en_us.json` Unicode escapes (append-only diff for new keys) and thickened cape & outfit geometry (`inflate` 0.42–1.08, raised shoulder pauldrons/mantles, clasps, flared skirts, belts, cuffs, collars, hood rims, goggles, tiara).
+  - Updated `LookScenes.java`, `AutoBench.java`, and `.github/workflows/ci.yml`: close-up 3-player/4-player bench views (`wardrobe-close-front`, `wardrobe-close-back`, `wardrobe-close-3q`, `wardrobe-close-auras`) placed after `poses` (`armor_stand`s cleared), and all 8 Aura Colours switched to `"release"` beat so every aura hue renders clearly.
+- **In progress (Part 1 — Requip revamp, starting now):**
+  1. Audit `sword_magic.json` (19 `armor_*` entries), `Armour.java`, `WeaponFx` / held item code, and `ArmourWorn` / `GearLook` / `ModNetwork.rankTag`.
+  2. Sync drawn Requip id (`requip`) in `ModNetwork.rankTag` -> `GearLook`.
+  3. Generate original chunky 3D models & textures (`tools/art/armour/make_requip_armour.py` -> `RequipModels.java` + textures/icons) for all 19 Requip armours (distinct wings/skirts/pauldrons/capes, canon names only).
+  4. Render drawn Requip armour on top of cosmetics/armour (`ArmourWorn` / `PlayerFormLayer` + first-person arm + K-menu preview) and hide/replace underlying armour cleanly; putting it away restores the previous look.
+  5. Add short original Requip swap flash effect (~0.3s particles & burst in the armour's colours) and in-hand weapon rendering for the 8 weapon-bearing armours.
+  6. Add NeoForge GameTests (sync carries drawn armour, putting away clears it, mobs unaffected) + AutoBench front/back + swap mid-way shots & CI `FCIMG` steps, push, and stop for Claude's review.
+- **Shared files touched:** `AutoBench.java`, `LookScenes.java`, `PlayerMenuScreen.java`, `WardrobeTab.java`, `WardrobeClient.java`, `WardrobeWorn.java`, `WardrobeModels.java`, `Wardrobe.java`, `ModNetwork.java`, `ModCommands.java`, `Permissions.java`, `Progression.java`, `Mastery.java`, `Requests.java`, `QuestCatalog.java`, `Quests.java`, `EngineeringBench.java`, `SpellScrollItem.java`, `FxPresets.java`, `LedgerEffects.java`, `MagicFx.java`, `PlayerFormLayer.java`, `PowerUpAura.java`, `.github/workflows/ci.yml`, `en_us.json`, `docs/COMMANDS.md`, and 9 quest JSONs (`Casting.java` is untouched vs `main`).
+- **Tests (verified after Part 0 fixes + `main` merge):**
+  - `./gradlew build`: ✓ PASS (`common`, `fabric`, `neoforge`)
+  - JUnit (`:common:test`): ✓ 505/505 PASS
+  - NeoForge GameTests (`:neoforge:runGameTestServer`): ✓ 564/564 PASS (2026-12-21)
 - **How to run:**
   - `./gradlew :common:clean build --no-watch-fs --console=plain`
   - `rm -rf neoforge/build/gametest && ./gradlew :neoforge:runGameTestServer --no-watch-fs --console=plain`
