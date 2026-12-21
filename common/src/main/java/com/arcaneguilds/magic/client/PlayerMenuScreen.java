@@ -1466,15 +1466,18 @@ public final class PlayerMenuScreen extends Screen {
             RequipWorn.renderGuiPreview(g, px0, py0, left + room, py0 + previewH, requip);
             var title = gear("requipped", Armour.title(requip));
             var bonus = gear("bonus." + armour.getString("bonus"));
-            int textW = Math.max(60, room - previewW - 6);
-            drawArmourText(g, title, left, cy, textW, MUTED);
+            int availW = Math.max(60, room - previewW - 8);
+            int textW = Math.min(availW, Math.max(140, room * 45 / 100));
+            drawArmourText(g, title, left, cy, availW, MUTED);
             int by = cy + 12;
+            int hitW = Math.min(availW, font.width(title));
             for (String line : MenuLayout.wrap(bonus.getString(), textW, font::width)) {
                 if (by + 9 > bottom - 4) break;
                 g.drawString(font, line, left, by, INK, false);
+                hitW = Math.max(hitW, font.width(line));
                 by += 10;
             }
-            if (inside(mx, my, left, cy, textW, Math.max(24, by - cy))) tip = title.copy().append("\n").append(bonus);
+            if (inside(mx, my, left, cy, hitW, Math.max(24, by - cy))) tip = title.copy().append("\n").append(bonus);
             return tip;
         }
 
