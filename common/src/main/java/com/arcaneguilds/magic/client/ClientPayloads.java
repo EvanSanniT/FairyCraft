@@ -159,6 +159,11 @@ public final class ClientPayloads {
                 markNewBest(now + NEW_BEST_TICKS, t.getString("text"));
                 if (t.getBoolean("chain")) {
                     markChainCallout(now + com.arcaneguilds.magic.ChainTracker.CALLOUT_TICKS, t.getString("text"));
+                    // Part 5: a stronger third-hit effect: a heavy impact (ring, debris, pause, shake) on the target.
+                    var chainMove = com.arcaneguilds.magic.MagicKits.def(t.getString("move"));
+                    if (chainMove != null && t.contains("x"))
+                        ImpactFx.hit(chainMove, new net.minecraft.world.phys.Vec3(t.getDouble("x"), t.getDouble("y"),
+                                t.getDouble("z")), true, 0, 24f);
                 }
                 CastFx.rankFlash(mc.player.getId(), mc.player.position(), NEW_BEST_GOLD, "★");
             }
