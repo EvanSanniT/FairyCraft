@@ -73,7 +73,7 @@ public final class CombatFeelTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty", batch = "combat-feel", timeoutTicks = 80)
+    @GameTest(template = "empty", batch = "combat-feel", timeoutTicks = 440)
     public static void questBossSlamHasATellThenHits(GameTestHelper h) {
         var server = h.getLevel().getServer();
         Difficulty.normal(server);  // on Peaceful, mobs can't hurt players at all
@@ -82,16 +82,19 @@ public final class CombatFeelTests {
         var boss = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 1));
         com.arcaneguilds.quest.QuestFoeAi.track(boss, com.arcaneguilds.quest.QuestCatalog.Role.BOSS);
         boss.setTarget(p);
-        float hp = p.getHealth();
-        com.arcaneguilds.quest.QuestFoeAi.startSpecial(h.getLevel(), boss);
-        h.assertTrue(com.arcaneguilds.quest.QuestFoeAi.windingUp(boss), "The boss shows its wind-up first");
-        h.runAfterDelay(com.arcaneguilds.quest.QuestFoeAi.SPECIAL_WINDUP - 5, () ->
-                h.assertTrue(p.getHealth() >= hp, "Nothing hits during the wind-up, so the mage can get away"));
-        h.runAfterDelay(com.arcaneguilds.quest.QuestFoeAi.SPECIAL_WINDUP + 4, () -> {
-            h.assertTrue(p.getHealth() < hp, "The slam hits a mage 3 blocks away");
-            h.assertFalse(com.arcaneguilds.quest.QuestFoeAi.windingUp(boss), "The special ends after the slam");
-            Difficulty.release(server);
-            h.succeed();
+        // A new player can't be hurt until it has ticked 60 times (spawn protection), so wait for real ticks first.
+        TestWait.until(h, BossTests.SPAWN_SAFE, 300, () -> p.tickCount > BossTests.SPAWN_SAFE, () -> {
+            float hp = p.getHealth();
+            com.arcaneguilds.quest.QuestFoeAi.startSpecial(h.getLevel(), boss);
+            h.assertTrue(com.arcaneguilds.quest.QuestFoeAi.windingUp(boss), "The boss shows its wind-up first");
+            h.runAfterDelay(com.arcaneguilds.quest.QuestFoeAi.SPECIAL_WINDUP - 5, () ->
+                    h.assertTrue(p.getHealth() >= hp, "Nothing hits during the wind-up, so the mage can get away"));
+            h.runAfterDelay(com.arcaneguilds.quest.QuestFoeAi.SPECIAL_WINDUP + 4, () -> {
+                h.assertTrue(p.getHealth() < hp, "The slam hits a mage 3 blocks away");
+                h.assertFalse(com.arcaneguilds.quest.QuestFoeAi.windingUp(boss), "The special ends after the slam");
+                Difficulty.release(server);
+                h.succeed();
+            });
         });
     }
 
