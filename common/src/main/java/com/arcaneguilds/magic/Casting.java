@@ -1106,6 +1106,10 @@ public final class Casting {
 
     /** The same loadout restrictions apply when starting and when releasing a cast. */
     private static boolean castEquipmentReady(ServerPlayer p, MoveDef move) {
+        if (move.behavior().flag("weapon_art", false)) {
+            var drawn = WeaponArts.drawn(p);
+            return drawn != null && move.equals(WeaponArts.art(drawn));
+        }
         String key = move.behavior().text("drawn_key", "");
         if (!key.isEmpty() && (!key.equals(drawnItem(p)) || ItemKits.item(MagicKits.active(), state(p), key) == null))
             return false;

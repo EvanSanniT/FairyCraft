@@ -1,6 +1,8 @@
 package com.arcaneguilds.magic;
 
 import com.arcaneguilds.core.registry.ModRegistry;
+import com.arcaneguilds.magic.kit.ArsenalEntry;
+import com.arcaneguilds.magic.kit.KitCatalog;
 import com.arcaneguilds.magic.kit.KnownBehaviors;
 import com.arcaneguilds.magic.kit.MoveDef;
 import java.util.List;
@@ -16,6 +18,7 @@ public final class SpellPlaytest {
         var catalog = MagicKits.active();
         var data = Casting.state(mage);
         var item = ItemKits.owner(catalog, move);
+        if (item == null && move.behavior().flag("weapon_art", false)) item = weaponArtOwner(catalog, move);
         String itemId = item == null ? move.behavior().text("drawn_key", "") : item.id();
         if (!itemId.isEmpty()) {
             data.setCollection(new MagicData.Collection(Map.of(), List.of(itemId)));
@@ -80,6 +83,17 @@ public final class SpellPlaytest {
             return;
         }
         Casting.castPoolForTest(mage, move);
+    }
+
+    private static ArsenalEntry weaponArtOwner(KitCatalog catalog, MoveDef move) {
+        var own = catalog.schools().get(move.school());
+        if (own != null) {
+            for (var entry : own.arsenal()) if (move.equals(WeaponArts.art(entry))) return entry;
+        }
+        for (var school : catalog.enabled().values()) {
+            for (var entry : school.arsenal()) if (move.equals(WeaponArts.art(entry))) return entry;
+        }
+        return null;
     }
 
     public static void equipFocus(ServerPlayer mage, MoveDef move) {

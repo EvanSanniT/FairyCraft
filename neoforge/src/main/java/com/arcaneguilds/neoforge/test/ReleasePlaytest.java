@@ -254,22 +254,20 @@ public final class ReleasePlaytest {
         clearSpells(level, lane.origin);
         var school = School.find(task.school());
         lane.mage = mage(helper, school == null ? School.FIRE : school, lane.origin);
-        if (lane.target == null || !lane.target.isAlive()) {
-            var cow = EntityType.COW.create(level);
-            cow.setNoAi(true);
-            cow.addTag("fc_playtest_target");
-            cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024);
-            level.addFreshEntity(cow);
-            lane.target = cow;
-        }
-        if (lane.near == null || !lane.near.isAlive()) {
-            var cow = EntityType.COW.create(level);
-            cow.setNoAi(true);
-            cow.addTag("fc_playtest_target");
-            cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024);
-            level.addFreshEntity(cow);
-            lane.near = cow;
-        }
+        if (lane.target != null) { lane.target.discard(); lane.target = null; }
+        if (lane.near != null) { lane.near.discard(); lane.near = null; }
+        var farCow = EntityType.COW.create(level);
+        farCow.setNoAi(true);
+        farCow.addTag("fc_playtest_target");
+        farCow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024);
+        level.addFreshEntity(farCow);
+        lane.target = farCow;
+        var nearCow = EntityType.COW.create(level);
+        nearCow.setNoAi(true);
+        nearCow.addTag("fc_playtest_target");
+        nearCow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024);
+        level.addFreshEntity(nearCow);
+        lane.near = nearCow;
         // A second dummy 2.5 blocks ahead and 1.5 to the side, for melee strikes and bursts around the caster.
         lane.near.setNoGravity(true);
         lane.near.moveTo(lane.origin.getX() + 2.0, lane.origin.getY(), lane.origin.getZ() + 3.0);
@@ -287,12 +285,14 @@ public final class ReleasePlaytest {
         lane.mage.lookAt(EntityAnchorArgument.Anchor.EYES, aim(lane).getBoundingBox().getCenter());
         MoveDef move = task.move();
         if (move != null && move.behavior().num("heal_hp", 0) > 0) {
-            var board = level.getScoreboard();
-            var team = board.getPlayerTeam("fcAuditAllies");
-            if (team == null) team = board.addPlayerTeam("fcAuditAllies");
-            board.addPlayerToTeam(lane.mage.getScoreboardName(), team);
-            board.addPlayerToTeam(lane.target.getScoreboardName(), team);
-            lane.target.setHealth(lane.target.getMaxHealth() - 24);
+            if (move.damage() <= 0) {
+                var board = level.getScoreboard();
+                var team = board.getPlayerTeam("fcAuditAllies");
+                if (team == null) team = board.addPlayerTeam("fcAuditAllies");
+                board.addPlayerToTeam(lane.mage.getScoreboardName(), team);
+                board.addPlayerToTeam(lane.target.getScoreboardName(), team);
+                lane.target.setHealth(lane.target.getMaxHealth() - 24);
+            }
             lane.mage.setHealth(lane.mage.getMaxHealth() * 0.5f);
         }
         int lead = move == null ? 5 : SpellPlaytest.prepare(lane.mage, move);
@@ -310,7 +310,7 @@ public final class ReleasePlaytest {
         if (now == lane.castAt) {
             lane.targetStart = lane.targetMin = lane.target.getHealth() + lane.near.getHealth();
             lane.casterStart = lane.casterMin = p.getHealth();
-            lane.healStart = p.getHealth() + lane.target.getHealth();
+            lane.healStart = p.getHealth() + (task.move() != null && task.move().damage() > 0 ? 0 : lane.target.getHealth());
             lane.manaStart = lane.manaMin = d.mana();
             lane.readyBefore = task.move() == null ? 0 : d.readyAt(task.move());
             lane.casterPos = p.position();
@@ -379,7 +379,8 @@ public final class ReleasePlaytest {
         }
         if (Casting.protecting(mage, move)) lane.effects.add("shield_up");
         if (b.num("heal_hp", 0) > 0 || b.integer("restore_ticks", 0) > 0) {
-            lane.healed = Math.max(lane.healed, mage.getHealth() + lane.target.getHealth() - lane.healStart);
+            float cur = mage.getHealth() + (move.damage() > 0 ? 0 : lane.target.getHealth());
+            lane.healed = Math.max(lane.healed, cur - lane.healStart);
             if (lane.healed > 0.01f) lane.effects.add("heal");
         }
     }
@@ -448,7 +449,15 @@ public final class ReleasePlaytest {
         }
         var board = level.getScoreboard();
         board.removePlayerFromTeam(p.getScoreboardName());
-        board.removePlayerFromTeam(lane.target.getScoreboardName());
+        if (lane.target != null) {
+            board.removePlayerFromTeam(lane.target.getScoreboardName());
+            lane.target.discard();
+            lane.target = null;
+        }
+        if (lane.near != null) {
+            lane.near.discard();
+            lane.near = null;
+        }
         try {
             Casting.clear(p);
             PowerUps.stop(p, false);
