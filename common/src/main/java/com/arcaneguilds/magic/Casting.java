@@ -2309,6 +2309,7 @@ public final class Casting {
                 WallHit wall = wallHit(s.owner, oldPos, blockEnd);
                 Vec3 end = wall != null ? wall.at : blockEnd;
                 Direction blockFace = wall == null && blockHit.getType() == HitResult.Type.BLOCK
+                        && (s.bounces > 0 || blockEnd.distanceToSqr(nextPos) > 1e-6)
                         ? blockHit.getDirection() : null;
                 LivingEntity earliest = null;
                 double earliestDist = Double.MAX_VALUE;
@@ -2393,7 +2394,7 @@ public final class Casting {
                             }
                         }
                         if (shouldHit && shotHit(s, target)) {
-                            pushFromShot(s, target);
+                            if (s.move.behavior().flag("push_on_impact", false)) pushFromShot(s, target);
                             landed(s.owner, s.move, target);
                             s.struck.add(target);
                         }
@@ -2477,7 +2478,6 @@ public final class Casting {
         if (strength > 0) {
             target.push(shot.direction.x * strength, shot.move.behavior().num("vertical_push", 0.14),
                     shot.direction.z * strength);
-            target.hurtMarked = true;
         }
     }
 

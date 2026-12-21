@@ -8,26 +8,26 @@ See [the spell CSV](spells.csv) for each pair of similar moves, power bands and 
 
 | Move | Role | New action |
 | --- | --- | --- |
-| Brackish Coil | control | bind at 16 blocks, radius 0, up to 1 targets. `duration_ticks=30`, `interval_ticks=30`, `width=0.65` |
-| Driftwater Lance | poke | projectile at 22 blocks, radius 0, up to 1 targets. `speed=2.7`, `width=0.32`, `knockback=0.35` |
-| Riptide Spiral | burst | burst at 0 blocks, radius 3.4, up to 5 targets. `centered_on_caster=True`, `knockback=0.6`, `effects=slowness:25:0` |
-| Floodgate Spiral | finisher | lane at 18 blocks, radius 1.3, up to 6 targets. `width=1.3`, `knockback=0.7` |
-| Animal Soul: Quill Flick | poke | projectile at 16 blocks, radius 0, up to 1 targets. `speed=2.6`, `width=0.3`, `count=3`, `spread_rad=0.13` |
-| Animal Soul: Shell Curl | defence | aura at 0 blocks, radius 0, up to 1 targets. `duration_ticks=55`, `melee_cut=0.7` |
-| Abyssal Counter | defence | shield at 0 blocks, radius 0, up to 1 targets. `hits=2`, `reflect=True` |
-| Hellbrand Tether | control | bind at 17 blocks, radius 0, up to 1 targets. `duration_ticks=36`, `interval_ticks=12`, `width=0.6`, `burn_ticks=24` |
-| Black Crucible | finisher | delayed_burst at 14 blocks, radius 3.5, up to 6 targets. `delay_ticks=14`, `area_radius=3.5`, `stun_ticks=8` |
-| Arc of Embodiment: Glass Hound | poke | projectile at 18 blocks, radius 0, up to 1 targets. `speed=1.6`, `width=0.55`, `homing=True` |
-| Arc of Embodiment: Phantom Keep | defence | wall at 0 blocks, radius 0, up to 1 targets. `kind=rock_wall` |
-| Arc of Time: Stolen Tempo | control | bind at 18 blocks, radius 0, up to 1 targets. `duration_ticks=45`, `interval_ticks=45`, `pin=False`, `slow_fraction=0.65` |
-| Arc of Time: Aftershock Loop | area | lane at 16 blocks, radius 0.9, up to 4 targets. `follow_up_delay=14`, `follow_up_damage=5`, `width=0.9` |
-| Spirit Crossbeam | area | lane at 22 blocks, radius 0.5, up to 5 targets. `width=0.5`, `pierce=True` |
-| Basalt Enclosure | finisher | wall at 0 blocks, radius 0, up to 1 targets. `kind=pillar_ring`, `pillar_count=6` |
-| High Speed: Cross Dash | movement | dash at 13 blocks, radius 0.7, up to 3 targets. `pierce=True`, `width=0.7`, `rush_speed=1.7`, `knockback=0.5` |
-| High Speed: Figure Eight | movement | dash at 11 blocks, radius 0, up to 1 targets. `width=0.55`, `rush_speed=1.9`, `momentum_ticks=8`, `knockback=0.65`, `stop_offset=1.2` |
-| Direct Line: Ambush | movement | blink at 17 blocks, radius 0, up to 1 targets. `kind=behind`, `behind_offset=1.4`, `stun_ticks=6` |
-| Giant: Ground Pound | burst | burst at 0 blocks, radius 3.1, up to 5 targets. `centered_on_caster=True`, `knockback=0.7`, `slow_ticks=20` |
-| Giant: Double Stomp | area | rain at 10 blocks, radius 3.4, up to 5 targets. `waves=2`, `wave_interval_ticks=8`, `knockback=0.3`, `fx_height=1.0`, `reset_immunity=True` |
+| Brackish Coil | control | Pins one foe for 30 ticks inside a short water coil. |
+| Driftwater Lance | poke | Fires a narrow, fast water lance with light knockback. |
+| Riptide Spiral | burst | Pushes and slows nearby foes in a pulse centered on the caster. |
+| Floodgate Spiral | finisher | Launches a wide lane with strong knockback. |
+| Animal Soul: Quill Flick | poke | Fans three quills with independent hits. |
+| Animal Soul: Shell Curl | defence | Curls into a stance that cuts melee damage for 55 ticks. |
+| Abyssal Counter | defence | Raises a reflecting barrier that stops two hits. |
+| Hellbrand Tether | control | Holds one foe and deals damage every 12 ticks. |
+| Black Crucible | finisher | Gives a 14-tick warning before an aimed blast briefly stuns its targets. |
+| Arc of Embodiment: Glass Hound | poke | Sends a slower homing construct toward one target. |
+| Arc of Embodiment: Phantom Keep | defence | Raises a solid, hold-to-widen barrier. |
+| Arc of Time: Stolen Tempo | control | Slows the target's motion without pinning it. |
+| Arc of Time: Aftershock Loop | area | Fires along one lane and repeats the hit 14 ticks later. |
+| Spirit Crossbeam | area | Sends a narrow beam through multiple targets. |
+| Basalt Enclosure | defence | Raises six defensive pillars in a ring. |
+| High Speed: Cross Dash | movement | Rushes through multiple foes with knockback along the route. |
+| High Speed: Figure Eight | movement | Builds momentum through a short rush and stops at the first foe. |
+| Direct Line: Ambush | movement | Blinks around the target and delivers a brief interrupt. |
+| Giant: Ground Pound | burst | Slows and pushes targets around the point of contact. |
+| Giant: Double Stomp | area | Splits the attack into two close-spaced impact waves. |
 
 ## Review queue by school
 

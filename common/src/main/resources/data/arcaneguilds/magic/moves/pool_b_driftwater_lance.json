@@ -19,6 +19,7 @@
     "speed": 2.7,
     "width": 0.32,
     "knockback": 0.35,
+    "push_on_impact": true,
     "scroll_quest": "daybreak/the_dukes_guard",
     "step412": true,
     "ladder_rank": "A"

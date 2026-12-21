@@ -6,7 +6,7 @@ Starter cooldowns still use the existing kit limits. The Python audit uses the s
 
 For Celestial moves tied to a specific spirit, Taurus, Aries's Wool Shield and Virgo's Spica Hole now check for their matching drawn Arsenal key. Leo and Aquarius's older bound inventory keys work when held in either hand or when their matching Arsenal key is drawn. Armour spells verify the drawn item through release. Take Over partial spells check the active partial form as well as the drawn soul.
 
-Projectiles used for explosive shots now burst through the spell hit system. Bank Shot ricochets once off a solid face within its existing reach budget. Chain Bolt and Chain Bolt Round arc to one visible secondary target. Rain waves split the listed damage. Walls and shields still use transient spell hitboxes.
+Projectiles used for explosive shots now burst through the spell hit system. Bank Shot ricochets once off a solid face within its existing reach budget. Chain Bolt and Chain Bolt Round arc to one visible secondary target. Rain waves split the listed damage. New walls and shields use the shared tap and hold sizes and transient hitboxes. Single-target volleys can land every projectile.
 
 ## Move changes
 

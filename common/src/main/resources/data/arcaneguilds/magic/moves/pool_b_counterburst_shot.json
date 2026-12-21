@@ -19,10 +19,11 @@
     "speed": 2.2,
     "width": 0.45,
     "knockback": 0.6,
+    "push_on_impact": true,
     "projectile_blast_radius": 1.7,
-    "scroll_chest": "deep_chest",
+    "step412": true,
     "ladder_rank": "S",
-    "step412": true
+    "scroll_chest": "deep_chest"
   },
   "fx": {
     "seal": "guns_magic",
