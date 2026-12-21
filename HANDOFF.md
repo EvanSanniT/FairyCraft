@@ -1,7 +1,7 @@
 # HANDOFF: Phase 4 Part 5, combat feel
 
 - **Branch:** `magic/p4-combat-feel` (PR 182, base main). PRs 177, 179 and 180 are merged into main, and main is merged in here. This file replaces main's Part 6 HANDOFF, which Claude tracks in project memory.
-- **Last agent:** Claude, Dec 21 ~21:30 UTC. Evan had Claude cover for Gemini for an hour; Gemini continues from here.
+- **Last agent:** Claude, Dec 21 ~21:30 UTC. Claude finished Part 5 (Evan wants a release after Parts 5 and 6). Remove this file before merging.
 - **Prompt:** `gemini-magic-overhaul.md`, section "Part 5 prompt: Combat feel".
 
 ## What already existed before Part 5 (checked in code, don't rebuild)
@@ -16,11 +16,13 @@
 4. **Item 4, mob reactions by weight (`MobWeight`, called from `Casting.resolveHit` after a hit lands, never on players):** small mobs (under 0.8 wide and 1.2 tall) get an extra push of 0.35 and a lift of 0.15. Heavy mobs (the bosses tag, or 100+ real max health) keep only 25% of the push. Spells with listed damage 14 or more give non-heavy mobs a 0.4 s stagger (Slowness III). Vanilla `hurt` already plays the flinch. Test: `mobsReactByWeight`.
 5. **Item 3, stronger third hit:** the chain-complete banner now carries the move and target spot, and the caster's client plays a heavy impact there (`ClientPayloads`, `ImpactFx.hit(..., heavy, 24)`): big ring, debris, 3-tick pause, shake, heavy hit sound.
 
-## Left for Gemini (Part 5 items)
-- **Item 1, rest:** a hit sound on every hit. Check that `SoundStacks` HIT/HEAVY plays for DoT ticks and spirit hits too.
-- **Item 5, quest foe AI (the biggest piece left; start here):** hook it in `Quests` next to `tickBossFx`, using the `FOE_QUEST` extra tag to find quest foes. quest foes and bosses sometimes dodge (side step), ranged ones keep distance, and every ~10 s they use a special with a clear wind-up pose. No warning circles.
-- **Item 6:** checked: all 1,799 move JSONs have `windup_ticks` > 0. What's left is checking in bench shots that each preset's `Pose` reads well (fold it into the Part 7 looks waves).
-- **Bench:** FCIMG close-ups of the hit flash, damage numbers, chain counter and mob stagger.
+6. **Item 5, quest foe AI (`quest/QuestFoeAi`, tracked from `Quests.spawnFoe`, ticked in `Quests.tick`):** quest foes side-step when their mage starts a cast wind-up (one roll per wind-up, 30%, bosses 50%), ranged foes back off from a mage closer than 4 blocks, and mini-bosses and bosses do a special every 10 s: 1 s wind-up on the body (stops, faces you, sparks gather, growl, rises), then a slam that hits and throws back players within 4 blocks. No warning circles, no terrain change. Tests: `questBossSlamHasATellThenHits`, `questFoeSideStepsMovesItSideways`.
+7. **Item 1, hit sounds:** checked. Spell and spirit hits both go through `Casting.hitRaw` -> `hitFx` -> `ImpactFx.hit`, which plays `SoundStacks` HIT/HEAVY. Burn and poison DoT ticks are vanilla fire/effect damage with the vanilla hurt sound.
+
+## Left (Part 7 / Part 10)
+- **Item 6:** all 1,799 move JSONs have `windup_ticks` > 0. Checking each preset's `Pose` in bench shots folds into the Part 7 looks waves.
+- **Bench:** FCIMG close-ups of the hit flash, damage numbers, chain counter and mob stagger (Part 10 polish).
+- Quest foes raised before a server restart don't get the new AI until they are raised again (same as boss fx).
 
 ## Rules
 No warning circles. Don't touch Slayer move data or `SlayerShapes`/`slayers_p6.py` (Claude, Part 6). Magic never changes terrain. Mixins use the full method descriptor, never `*`.

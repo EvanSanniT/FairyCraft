@@ -557,6 +557,7 @@ public final class Quests {
 
     static void tick(MinecraftServer server) {
         tickTintedFoes(server);
+        QuestFoeAi.tick(server);
         if (server.getTickCount() % 20 != 0) return;
         pruneTintTeams(server);
         if (server.getTickCount() % 400 == 0 && QuestCatalog.refreshDay(today()))     // step 4.11: new contracts
@@ -660,6 +661,7 @@ public final class Quests {
             trackFx(mob);
         }
         level.addFreshEntity(mob);
+        QuestFoeAi.track(mob, t.role());  // Part 5: side-steps, keeps distance, specials with a body tell
         return mob;
     }
 

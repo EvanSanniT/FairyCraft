@@ -3245,6 +3245,11 @@ public final class Casting {
         Exceeds.reset();
     }
 
+    /** True while the mage is winding up a cast (quest foes read it to side-step, Part 5). */
+    public static boolean windingUp(ServerPlayer p) {
+        return pending.get(p) != null;
+    }
+
     public static boolean idle(ServerPlayer p) {
         return !casters.containsKey(p.getUUID());
     }

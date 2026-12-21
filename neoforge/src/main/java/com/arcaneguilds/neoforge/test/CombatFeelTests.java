@@ -72,4 +72,41 @@ public final class CombatFeelTests {
         h.assertTrue(husk.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "A big hit staggers a normal mob");
         h.succeed();
     }
+
+    @GameTest(template = "empty", batch = "combat-feel", timeoutTicks = 80)
+    public static void questBossSlamHasATellThenHits(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        Difficulty.normal(server);  // on Peaceful, mobs can't hurt players at all
+        var p = MagicTrainingTests.survivalPlayer(h);
+        p.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 4))));
+        var boss = h.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 1));
+        com.arcaneguilds.quest.QuestFoeAi.track(boss, com.arcaneguilds.quest.QuestCatalog.Role.BOSS);
+        boss.setTarget(p);
+        float hp = p.getHealth();
+        com.arcaneguilds.quest.QuestFoeAi.startSpecial(h.getLevel(), boss);
+        h.assertTrue(com.arcaneguilds.quest.QuestFoeAi.windingUp(boss), "The boss shows its wind-up first");
+        h.runAfterDelay(com.arcaneguilds.quest.QuestFoeAi.SPECIAL_WINDUP - 5, () ->
+                h.assertTrue(p.getHealth() >= hp, "Nothing hits during the wind-up, so the mage can get away"));
+        h.runAfterDelay(com.arcaneguilds.quest.QuestFoeAi.SPECIAL_WINDUP + 4, () -> {
+            h.assertTrue(p.getHealth() < hp, "The slam hits a mage 3 blocks away");
+            h.assertFalse(com.arcaneguilds.quest.QuestFoeAi.windingUp(boss), "The special ends after the slam");
+            Difficulty.release(server);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "combat-feel", timeoutTicks = 40)
+    public static void questFoeSideStepsMovesItSideways(GameTestHelper h) {
+        var p = MagicTrainingTests.survivalPlayer(h);
+        p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);  // the husk shouldn't chase or hit
+        p.moveTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 6))));
+        var foe = h.spawn(EntityType.PIG, new BlockPos(1, 2, 1));
+        double x = foe.getX();
+        com.arcaneguilds.quest.QuestFoeAi.sideStep(foe, p);
+        h.runAfterDelay(8, () -> {
+            h.assertTrue(Math.abs(foe.getX() - x) > .6, "A side-step moves the foe off the line, moved "
+                    + Math.abs(foe.getX() - x));
+            h.succeed();
+        });
+    }
 }
