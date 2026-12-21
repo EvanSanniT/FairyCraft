@@ -16,13 +16,17 @@ class Step418RulesTest {
     void antiFarmHalvesEachRepeatDownToTenPercentFloor() {
         var tr = new AntiFarm.Tracker();
         UUID p = UUID.randomUUID();
-        assertEquals(1.0, tr.recordHit(p, 0, "minecraft:zombie"), 1e-6);
-        assertEquals(0.5, tr.recordHit(p, 0, "minecraft:zombie"), 1e-6);
-        assertEquals(0.25, tr.recordHit(p, 0, "minecraft:zombie"), 1e-6);
-        assertEquals(0.125, tr.recordHit(p, 0, "minecraft:zombie"), 1e-6);
-        assertEquals(0.1, tr.recordHit(p, 0, "minecraft:zombie"), 1e-6);
+        // Normal play: the first FREE_HITS hits on a mob type in a day pay in full.
+        for (int i = 0; i < AntiFarm.FREE_HITS; i++) assertEquals(1.0, tr.recordHit(p, 0, "minecraft:zombie"), 1e-6, "hit " + i);
+        // Then it halves every FALLOFF_STEP more hits, down to the 10% floor.
+        for (int i = 0; i < AntiFarm.FALLOFF_STEP; i++) assertEquals(0.5, tr.recordHit(p, 0, "minecraft:zombie"), 1e-6);
+        for (int i = 0; i < AntiFarm.FALLOFF_STEP; i++) assertEquals(0.25, tr.recordHit(p, 0, "minecraft:zombie"), 1e-6);
+        for (int i = 0; i < AntiFarm.FALLOFF_STEP; i++) assertEquals(0.125, tr.recordHit(p, 0, "minecraft:zombie"), 1e-6);
         assertEquals(0.1, tr.recordHit(p, 0, "minecraft:zombie"), 1e-6);
         assertEquals(0.1, tr.lastHitMult(p, 0, "minecraft:zombie"), 1e-6);
+        // Kills get FREE_KILLS full ones.
+        for (int i = 0; i < AntiFarm.FREE_KILLS; i++) assertEquals(1.0, tr.recordKill(p, 0, "minecraft:zombie"), 1e-6);
+        assertEquals(0.5, tr.recordKill(p, 0, "minecraft:zombie"), 1e-6);
 
         // Different mob type starts fresh at 1.0
         assertEquals(1.0, tr.recordHit(p, 0, "minecraft:skeleton"), 1e-6);

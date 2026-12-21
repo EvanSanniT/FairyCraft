@@ -78,9 +78,10 @@ public final class Step418Tests {
         h.assertTrue(masteryAfterFirst == masteryBefore + 1, "First zombie hit gives full mastery use");
 
         // Repeat hits on the same mob type fall off to the 10% floor
-        for (int i = 2; i <= 8; i++) Progression.awardSpellHit(p, i, z);
+        // Past the free amount (FREE_HITS) and several fall-off steps, down to the floor.
+        for (int i = 2; i <= AntiFarm.FREE_HITS + 4 * AntiFarm.FALLOFF_STEP; i++) Progression.awardSpellHit(p, i, z);
         long beforeFloorHit = PlayerStore.INSTANCE.magic(p).xp();
-        Progression.awardSpellHit(p, 9L, z);
+        Progression.awardSpellHit(p, 100_000L, z);
         long floorGain = PlayerStore.INSTANCE.magic(p).xp() - beforeFloorHit;
         h.assertTrue(floorGain < firstGain, "Repeated mob-farm XP drops: " + floorGain + " < " + firstGain);
 
@@ -91,7 +92,7 @@ public final class Step418Tests {
 
         // Different mob type still pays full XP
         long beforeSk = PlayerStore.INSTANCE.magic(p).xp();
-        Progression.awardSpellHit(p, 10L, sk);
+        Progression.awardSpellHit(p, 100_001L, sk);
         long skGain = PlayerStore.INSTANCE.magic(p).xp() - beforeSk;
         h.assertTrue(skGain == firstGain, "Different mob type pays full XP: " + skGain + " == " + firstGain);
         h.succeed();

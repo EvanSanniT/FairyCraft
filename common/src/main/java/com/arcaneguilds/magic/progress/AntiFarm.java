@@ -17,6 +17,19 @@ import java.util.UUID;
 public final class AntiFarm {
     private AntiFarm() {}
 
+    /**
+     * Evan (Dec 21, card "Free amount, then fall off"): normal play stays full value. Per mob type per day the first
+     * FREE_KILLS kills and FREE_HITS spell hits pay in full; after that the value halves every FALLOFF_STEP more,
+     * down to the 10% floor.
+     */
+    public static final int FREE_KILLS = 30, FREE_HITS = 150, FALLOFF_STEP = 10;
+
+    /** Multiplier for the repeat numbered {@code prior} (0-based) with {@code free} full-value repeats first. */
+    public static double share(int prior, int free) {
+        if (prior < free) return 1.0;
+        return QuestRating.repeatShare(1 + (prior - free) / FALLOFF_STEP);
+    }
+
     /** Pure Java per-player tracker for unit tests and live server checks. */
     public static final class Tracker {
         private final Map<UUID, DayState> byPlayer = new HashMap<>();
@@ -54,7 +67,7 @@ public final class AntiFarm {
             DayState s = state(player, day);
             int prior = s.hits.getOrDefault(targetTypeId, 0);
             s.hits.put(targetTypeId, prior + 1);
-            return QuestRating.repeatShare(prior);
+            return share(prior, FREE_HITS);
         }
 
         /** Returns the multiplier applied to the most recent recorded hit against {@code targetTypeId} (1.0 if none). */
@@ -62,14 +75,14 @@ public final class AntiFarm {
             if (player == null || targetTypeId == null || targetTypeId.isBlank()) return 1.0;
             DayState s = state(player, day);
             int count = s.hits.getOrDefault(targetTypeId, 0);
-            return count <= 0 ? 1.0 : QuestRating.repeatShare(count - 1);
+            return count <= 0 ? 1.0 : share(count - 1, FREE_HITS);
         }
 
         /** Returns the next hit multiplier without recording a hit. */
         public double peekHit(UUID player, long day, String targetTypeId) {
             if (player == null || targetTypeId == null || targetTypeId.isBlank()) return 1.0;
             DayState s = state(player, day);
-            return QuestRating.repeatShare(s.hits.getOrDefault(targetTypeId, 0));
+            return share(s.hits.getOrDefault(targetTypeId, 0), FREE_HITS);
         }
 
         /** Records one mob kill of {@code targetTypeId} and returns the XP multiplier (1.0 .. 0.1). */
@@ -78,7 +91,7 @@ public final class AntiFarm {
             DayState s = state(player, day);
             int prior = s.kills.getOrDefault(targetTypeId, 0);
             s.kills.put(targetTypeId, prior + 1);
-            return QuestRating.repeatShare(prior);
+            return share(prior, FREE_KILLS);
         }
 
         /** Adds fractional mastery credit and returns whole mastery uses earned (never silently loses 0.1 hits). */
