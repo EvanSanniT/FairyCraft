@@ -2,9 +2,9 @@
 
 Last agent Codex, 2026-12-21. Branch `magic/p4-pools-30` from `319e5ed9`. See [pool progression](docs/magic/codex-implementation-plan.md#phase-2-magic-progression-and-combos) and Evan’s Part 8 brief.
 
-- Done — opened the branch. This checkpoint covers planning only.
-- In progress — compare the audit to pool membership and verify proposed names for NAMES-P8.md.
-- Next — push the list and stop for Evan. After approval, implement through generators, check sources and PoolLadder, add individual presets outside Gemini’s files, run the audit, FairFightsRulesTest, builds, GameTests and client checks. Report per-school deltas for Claude.
-- Tests — no runtime changes. Build, JUnit, GameTests and both clients unrun on this branch as of 2026-12-21.
-- Decisions — never rename canon, count arsenal entries, change terrain or edit Slayer and fairness work. Restore pool_b_firebreak_guard and pool_b_giant_knee_guard after spell_audit_fixes.main().
-- How to run — git switch magic/p4-pools-30 and inspect docs/magic/audit/spells.csv alongside common/src/main/resources/data/arcaneguilds/magic/schools/.
+- Done — opened the branch (a4ff332d). [NAMES-P8.md](NAMES-P8.md) at this commit lists 60 additions and 26 proposed renames. Run `git log -1 --oneline -- NAMES-P8.md` for the proposal hash.
+- In progress — stopped for Evan’s name approval. No implementation started. Direct wiki requests returned HTTP 402. The 13 canon labels use the checked Gray, Lyon and Lucy lists in the repository.
+- Next — after approval, implement through generators, retain all other titles while differentiating mechanics, check tune, hold and cooldown floors, reach, sources and PoolLadder. Add individual presets in Part8Looks and KnownFxPresets outside Gemini’s edits. No warning circles. Run the audit, FairFightsRulesTest, builds, GameTests and client checks. Report per-school deltas for Claude.
+- Tests — verified 12 additions per short pool, 86 unique titles absent from the CSV after normalization, 26 direct same-pool pairs and unstarred Wave B originals. No runtime changes. Build, JUnit, GameTests and both clients unrun on this branch as of 2026-12-21.
+- Decisions — exclude arsenal from the 30. Keep canon names, terrain, Slayer moves and Part 4 fairness fixes unchanged. Restore pool_b_firebreak_guard and pool_b_giant_knee_guard after spell_audit_fixes.main().
+- How to run — `git switch magic/p4-pools-30`, then `git diff --check 319e5ed9..HEAD`. Compare NAMES-P8.md against tools/data/pools412.py and inspect docs/magic/audit/spells.csv alongside common/src/main/resources/data/arcaneguilds/magic/schools/.
