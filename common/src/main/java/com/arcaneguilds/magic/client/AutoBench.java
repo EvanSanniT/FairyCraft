@@ -342,6 +342,20 @@ final class AutoBench {
 
     private static void plan() {
         Path root = root();
+        String auditSchools = System.getenv("FC_AUDIT_SCHOOLS");
+        if (auditSchools != null && !auditSchools.isBlank()) {
+            boolean live = "1".equals(System.getenv("FC_LIVE"));
+            for (String school : auditSchools.split(",")) {
+                String schoolId = "arcaneguilds:" + school;
+                String name = "audit-" + school;
+                jobs.add(new Job(name, "side", () -> {
+                    if (live) LivePlaytest.start(schoolId, root.resolve(name));
+                    else LookBench.catalog(root.resolve(name), move -> move.school().equals(schoolId));
+                }));
+            }
+            return;
+        }
+
         // Step 4.1 items 2-5 review mode (before / after captures).
         String review41 = System.getenv("FC_BENCH_41_REVIEW");
         if (review41 != null && !review41.isEmpty()) {
@@ -753,7 +767,35 @@ final class AutoBench {
             server(Minecraft.getInstance(), "kill @e[type=minecraft:armor_stand]");
             LookBench.show(LookScenes.Scene.POSES, root.resolve("poses"));
         }));
+        // Step 4.13 close-ups (2-4 players per frame, zero armour-stand clutter):
+        // Guild marks (front, 3/4 view for shoulder/thigh, back), 12 capes (4 pages front+back), 12 outfits (4 pages front+back), 8 auras (2 pages).
+        for (int p = 0; p < 2; p++) {
+            final String mode = "marks-" + p;
+            addWardrobeJob(jobs, root, "wardrobe-" + mode, "wardrobe-close-front", mode);
+            addWardrobeJob(jobs, root, "wardrobe-" + mode + "-3q", "wardrobe-close-3q", mode);
+            addWardrobeJob(jobs, root, "wardrobe-" + mode + "-back", "wardrobe-close-back", mode);
+        }
+        for (int p = 0; p < 4; p++) {
+            final String cmode = "capes-" + p;
+            addWardrobeJob(jobs, root, "wardrobe-" + cmode, "wardrobe-close-front", cmode);
+            addWardrobeJob(jobs, root, "wardrobe-" + cmode + "-back", "wardrobe-close-back", cmode);
+            final String omode = "outfits-" + p;
+            addWardrobeJob(jobs, root, "wardrobe-" + omode, "wardrobe-close-front", omode);
+            addWardrobeJob(jobs, root, "wardrobe-" + omode + "-back", "wardrobe-close-back", omode);
+        }
+        for (int p = 0; p < 2; p++) {
+            final String amode = "auras-" + p;
+            addWardrobeJob(jobs, root, "wardrobe-" + amode, "wardrobe-close-auras", amode);
+        }
+        // Step 4.13 Requip revamp: all 19 original 3D Requip armours (front + back) + swap effect mid-way.
+        for (int p = 0; p < 7; p++) {
+            final String rmode = "requip-" + p;
+            addWardrobeJob(jobs, root, "wardrobe-" + rmode, "wardrobe-close-front", rmode);
+            addWardrobeJob(jobs, root, "wardrobe-" + rmode + "-back", "wardrobe-close-back", rmode);
+        }
+        addWardrobeJob(jobs, root, "wardrobe-requip-swap", "wardrobe-close-front", "requip-swap");
         jobs.add(new Job("ranks", "poses", () -> {
+            LookScenes.removeFormers();
             ClientPayloads.state = new net.minecraft.nbt.CompoundTag();
             LookBench.keepHud = true;
             LookBench.show(LookScenes.Scene.RANKS, root.resolve("ranks"));
@@ -832,7 +874,22 @@ final class AutoBench {
             jobs.removeIf(job -> !job.name.startsWith("forms") && !job.name.startsWith("hand-"));
     }
 
+    private static void addWardrobeJob(java.util.Collection<Job> list, Path root, String jobName, String cam, String mode) {
+        list.add(new Job(jobName, cam, () -> {
+            LookScenes.removeFormers();
+            LookScenes.dualModesClose = false;
+            LookScenes.powerErupt = false;
+            LookScenes.dragonForceElements = false;
+            LookScenes.originBench = false;
+            LookScenes.armourPage = -1;
+            LookScenes.spiritPage = -1;
+            LookScenes.wardrobeBench = mode;
+            LookBench.show(LookScenes.Scene.POWERUPS, root.resolve(jobName));
+        }));
+    }
+
     private static void run(Minecraft mc) {
+        if (LivePlaytest.running()) LivePlaytest.tick(mc);
         if (job != null && started && LookScenes.crowd20 != null) {
             var crowd = LookScenes.crowd20;
             if (!crowd.tick(mc)) return;
@@ -847,9 +904,12 @@ final class AutoBench {
             job = null;
         }
         if (job != null && started) {
-            if (LookBench.capturing() && --wait > 0) return;
-            if (LookBench.capturing()) {
+            boolean busy = LookBench.capturing() || LivePlaytest.running();
+            if (busy && --wait > 0) return;
+            if (busy) {
                 log("gave up on " + job.name + " (no progress)");
+                if (job.name.startsWith("audit-"))
+                    throw new IllegalStateException("Spell audit bench timed out: " + job.name);
                 LookBench.reset();
             } else log("finished " + job.name);
             if (job.name.equals("moves-wave2-low") || job.name.equals("moves-devil-god-low")
@@ -909,7 +969,8 @@ final class AutoBench {
             started = false;
             locked = false;
             if (job == null) {
-                if (!Boolean.getBoolean("fairycraft.benchFormsOnly")
+                if (System.getenv("FC_AUDIT_SCHOOLS") == null
+                        && !Boolean.getBoolean("fairycraft.benchFormsOnly")
                         && !"1".equals(System.getenv("FC_BENCH_41_PILOT"))
                         && (System.getenv("FC_BENCH_41_REVIEW") == null || System.getenv("FC_BENCH_41_REVIEW").isEmpty())) {
                     LookBench.keepHud = false;
@@ -936,7 +997,7 @@ final class AutoBench {
         log("capturing " + job.name);
         job.start.run();
         started = true;
-        wait = 20 * 60 * 8; // watchdog: eight minutes per job
+        wait = 20 * 60 * (job.name.startsWith("audit-") ? 25 : 8);
     }
 
     private static void runSky(Minecraft mc) {
@@ -2357,10 +2418,16 @@ final class AutoBench {
                                 : benchLoadout.equals("it") ? "arcaneguilds:armor_heavens_wheel" : ""));
                 log("capturing " + menuFile(menuStep) + " (guiScale=" + scale + ")");
             } else if (menuStep < shots) {
+                var targetTab = MENU_TABS[menuStep % MENU_TABS.length];
+                WardrobeClient.setBenchOverride(targetTab == PlayerMenuScreen.Tab.WARDROBE
+                        ? new com.arcaneguilds.magic.cosmetic.Wardrobe.Look("right_shoulder", "crest_winged",
+                                "mark_gold", "cape_scarlet_mantle", "outfit_astronomer_coat",
+                                "aura_sunflare", "tint_warm_amber", 0)
+                        : null);
                 int scale = MENU_SCALES[menuStep / MENU_TABS.length];
                 mc.options.guiScale().set(scale);
                 mc.resizeDisplay();
-                mc.setScreen(PlayerMenuScreen.benchPreview(MENU_TABS[menuStep % MENU_TABS.length]));
+                mc.setScreen(PlayerMenuScreen.benchPreview(targetTab));
                 log("capturing " + menuFile(menuStep) + " (guiScale=" + scale + ")");
             } else {
                 mc.options.guiScale().set(2);
@@ -2397,6 +2464,7 @@ final class AutoBench {
         ledgerSetup = false;
         if (menuStep >= menuShots()) {
             menuStep = -1;
+            WardrobeClient.setBenchOverride(null);
             ClientPayloads.markNewBest(0, "");
             mc.options.guiScale().set(savedGuiScale);
             mc.resizeDisplay();
@@ -2480,6 +2548,11 @@ final class AutoBench {
                     case "raids" -> tp(o.add(10, 2.3, -4.5), o.add(0, 1.1, 4.6));
                     case "powerups" -> tp(o.add(0, 1.1, -10.4), o.add(0, 1.1, 1.5));
                     case "spirits-canon" -> tp(o.add(0, 1.35, -4.4), o.add(-.6, 1.1, 1.5));
+                    case "powerups-back" -> tp(o.add(0, 1.25, 11.4), o.add(0, 1.05, 1.5));
+                    case "wardrobe-close-front" -> tp(o.add(0, 1.12, -2.9), o.add(0, 1.05, 1.5));
+                    case "wardrobe-close-back" -> tp(o.add(0, 1.18, 5.9), o.add(0, 1.05, 1.5));
+                    case "wardrobe-close-3q" -> tp(o.add(-3.0, 1.22, -1.75), o.add(0, 1.02, 1.5));
+                    case "wardrobe-close-auras" -> tp(o.add(0, 1.20, -3.7), o.add(0, 1.05, 1.5));
                     case "weapons" -> tp(o.add(0, 1.05, -5.5), o.add(0, 1.10, 1.5));
                     case "weapons-observer" -> tp(o.add(-4.3, 1.3, -7.5), o.add(0, 1.15, 1.5));
                     case "powerups-dual" -> tp(o.add(0, .95, -3.6), o.add(0, 1.1, 1.5));

@@ -26,7 +26,7 @@
     "preset": "arcaneguilds:ground_shattering_wave",
     "seal": "edolas_staves"
   },
-  "element": "earth",
+  "element": "arcane",
   "damage_type": "magic",
   "source": {
     "character": "Mystogan"

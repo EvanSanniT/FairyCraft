@@ -2,6 +2,7 @@
 transformation plus 1-2 partial spells (Rare 2 in all, Epic and Legendary 3) and, from Prestige I, a full form (V key)
 with 4 spells of its own (Evan, Dec 14). Run after items39a.py and items39b.py: python3 tools/data/items39c.py <root>."""
 import json, os, re, sys, collections
+from spell_audit_fixes import apply_spell_fix
 ROOT = sys.argv[1]
 MOVES = os.path.join(ROOT, 'common/src/main/resources/data/arcaneguilds/magic/moves')
 SCHOOLS = os.path.join(ROOT, 'common/src/main/resources/data/arcaneguilds/magic/schools')
@@ -34,6 +35,7 @@ LOOKS = collections.OrderedDict()
 ENTRIES = collections.defaultdict(list)
 
 def write(key, d):
+    apply_spell_fix(key, d)
     with open(os.path.join(MOVES, key + '.json'), 'w') as f: f.write(json.dumps(d, indent=2, ensure_ascii=False) + '\n')
 
 def move(key, title, magic, slot, kind, tint, element, rarity, form=None, full=False, extra=None, canon=False, character=''):

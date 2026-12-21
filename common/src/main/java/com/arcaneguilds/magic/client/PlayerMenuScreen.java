@@ -38,6 +38,7 @@ public final class PlayerMenuScreen extends Screen {
         FORMS("Forms"),
         ARSENAL("Arsenal"),
         ARMOUR("Armour"),
+        WARDROBE("Wardrobe"),
         QUESTS("Quests"),
         RECORDS("Records");
 
@@ -120,19 +121,37 @@ public final class PlayerMenuScreen extends Screen {
         accent = accentFor(school());
         // Ask for fresh numbers (records change on hits without a sync of their own).
         if (!AutoBench.running()) ClientPayloads.intent("state", "");
-        Tab[] tabs = school() == null ? new Tab[]{Tab.ARMOUR} : Tab.values();
+        Tab[] tabs = school() == null ? new Tab[]{Tab.ARMOUR, Tab.WARDROBE} : Tab.values();
         // Step 4.3: the Quest Book asks for fresh pages each time it opens.
         if (tab == Tab.QUESTS && !AutoBench.running()) ClientPayloads.intent("quest_book", "");
-        int[] widths = MenuLayout.tabWidths(w - 20, tabs.length);
+        boolean twoRows = tabs.length > 5;
+        int row1Count = twoRows ? (tabs.length + 1) / 2 : tabs.length;
+        int rowH = twoRows ? 15 : 18;
+        int row1Y = twoRows ? y + 23 : y + 26;
+        int[] w1 = MenuLayout.tabWidths(w - 20, row1Count);
         int tx = x + 10;
-        for (int i = 0; i < tabs.length; i++) {
+        for (int i = 0; i < row1Count; i++) {
             Tab t = tabs[i];
-            addRenderableWidget(new ParchmentButton(tx, y + 26, widths[i], 18,
+            addRenderableWidget(new ParchmentButton(tx, row1Y, w1[i], rowH,
                     (t == tab ? "• " : "") + (t == Tab.ARMOUR ? gear("tab").getString() : t.label), t == tab, accent, () -> {
                         tab = t;
                         rebuildWidgets();
                     }));
-            tx += widths[i];
+            tx += w1[i];
+        }
+        if (twoRows) {
+            int row2Count = tabs.length - row1Count;
+            int[] w2 = MenuLayout.tabWidths(w - 20, row2Count);
+            tx = x + 10;
+            for (int i = 0; i < row2Count; i++) {
+                Tab t = tabs[row1Count + i];
+                addRenderableWidget(new ParchmentButton(tx, y + 39, w2[i], rowH,
+                        (t == tab ? "• " : "") + (t == Tab.ARMOUR ? gear("tab").getString() : t.label), t == tab, accent, () -> {
+                            tab = t;
+                            rebuildWidgets();
+                        }));
+                tx += w2[i];
+            }
         }
         addRenderableWidget(new ParchmentButton(x + w - 70, y + h - 23, 60, 18, "Close", false, this::onClose));
         if (tab == Tab.TECHNIQUES && school() != null) {
@@ -177,7 +196,7 @@ public final class PlayerMenuScreen extends Screen {
             String who = MenuLayout.fit(SchoolMenu.pathLabel(school) + " · " + school.character, roomRight, font::width);
             if (!who.isEmpty()) g.drawString(font, who, x + w - 12 - font.width(who), y + 9, 0xffe6cf9f, true);
         }
-        int top = y + 48, bottom = y + h - 29;
+        int top = (school == null ? 2 : Tab.values().length) > 5 ? y + 57 : y + 48, bottom = y + h - 29;
         g.fill(x + 8, bottom + 1, x + w - 8, bottom + 2, FRAME);
         Component tooltip = null;
         java.util.List<Component> questTip = null;
@@ -187,6 +206,10 @@ public final class PlayerMenuScreen extends Screen {
             drawOffer(g, offered, top, bottom);
         } else if (tab == Tab.ARMOUR) {
             tooltip = armour(g, top, bottom - 3, mx, my);
+        } else if (tab == Tab.WARDROBE) {
+            int top2 = panel(g, x + 8, top, x + w - 8, bottom - 3, "Wardrobe · Cosmetics");
+            tooltip = WardrobeTab.draw(g, font, x + 8, top2, x + w - 8, bottom - 3, mx, my, accent,
+                    state().getInt("prestige"), (wx, wy, ww, wh, wa) -> clicks.add(new Click(wx, wy, ww, wh, wa)));
         } else if (tab == Tab.QUESTS) {
             questTip = QuestBook.draw(g, font, x + 8, top, x + w - 8, bottom - 3, mx, my, accent,
                     (qx, qy, qw, qh, qa) -> clicks.add(new Click(qx, qy, qw, qh, qa)));
@@ -199,7 +222,7 @@ public final class PlayerMenuScreen extends Screen {
                 case TECHNIQUES -> techniques(g, school, top, bottom - 3, mx, my);
                 case FORMS -> forms(g, school, top, bottom - 3, mx, my);
                 case ARSENAL -> arsenal(g, school, top, bottom - 3, mx, my);
-                case ARMOUR, QUESTS -> null;
+                case ARMOUR, WARDROBE, QUESTS -> null;
                 case RECORDS -> records(g, top, bottom - 3);
             };
         }
@@ -207,7 +230,7 @@ public final class PlayerMenuScreen extends Screen {
         for (var child : children()) if (child instanceof Renderable r) r.render(g, mx, my, partial);
         if (questTip != null) g.renderComponentTooltip(font, questTip, mx, my);
         if (tooltip != null) {
-            if (tab == Tab.ARMOUR || tab == Tab.ARSENAL || tab == Tab.FORMS && powerUpPage)
+            if (tab == Tab.ARMOUR || tab == Tab.WARDROBE || tab == Tab.ARSENAL || tab == Tab.FORMS && powerUpPage)
                 g.renderTooltip(font, font.split(tooltip, Math.max(100, Math.min(220, width - 40))), mx, my);
             else g.renderTooltip(font, tooltip, mx, my);
         }
@@ -895,6 +918,10 @@ public final class PlayerMenuScreen extends Screen {
             armourScroll = Math.clamp(armourScroll - (int) Math.signum(sy), 0, armourMaxScroll);
             return true;
         }
+        if (tab == Tab.WARDROBE && WardrobeTab.maxScroll > 0) {
+            WardrobeTab.scroll = Math.clamp(WardrobeTab.scroll - (int) Math.signum(sy) * 20, 0, WardrobeTab.maxScroll);
+            return true;
+        }
         if (tab == Tab.QUESTS) {
             QuestBook.listScroll = Math.max(0, QuestBook.listScroll - (int) Math.signum(sy));
             return true;
@@ -1431,11 +1458,26 @@ public final class PlayerMenuScreen extends Screen {
             cy += 18;
         }
         if (!requip.isEmpty()) {
+            int previewW = 64;
+            int previewH = Math.min(62, Math.max(44, bottom - cy - 4));
+            int px0 = left + room - previewW, py0 = cy;
+            g.fill(px0, py0, left + room, py0 + previewH, FRAME);
+            g.fill(px0 + 1, py0 + 1, left + room - 1, py0 + previewH - 1, ROW);
+            RequipWorn.renderGuiPreview(g, px0, py0, left + room, py0 + previewH, requip);
             var title = gear("requipped", Armour.title(requip));
             var bonus = gear("bonus." + armour.getString("bonus"));
-            drawArmourText(g, title, left, cy, room, MUTED);
-            drawArmourText(g, bonus, left, cy + 13, room, INK);
-            if (inside(mx, my, left, cy, room, 24)) tip = title.copy().append("\n").append(bonus);
+            int availW = Math.max(60, room - previewW - 8);
+            int textW = Math.min(availW, Math.max(140, room * 45 / 100));
+            drawArmourText(g, title, left, cy, availW, MUTED);
+            int by = cy + 12;
+            int hitW = Math.min(availW, font.width(title));
+            for (String line : MenuLayout.wrap(bonus.getString(), textW, font::width)) {
+                if (by + 9 > bottom - 4) break;
+                g.drawString(font, line, left, by, INK, false);
+                hitW = Math.max(hitW, font.width(line));
+                by += 10;
+            }
+            if (inside(mx, my, left, cy, hitW, Math.max(24, by - cy))) tip = title.copy().append("\n").append(bonus);
             return tip;
         }
 
@@ -1604,7 +1646,27 @@ public final class PlayerMenuScreen extends Screen {
                 : anyItem ? "Marked items carry their own spells: press " + ClientEvents.glyph(ClientEvents.ITEM)
                         + " to draw one, and set its loadout in Techniques."
                 : "Entries are collected for now; what each one does in a fight comes in a later step.";
-        for (String line : MenuLayout.wrap(when, room, font::width)) {
+        String drawnReq = "";
+        if (def != null && School.SWORD_MAGIC.id.equals(school.id)) {
+            String itemId = state().getString("item");
+            String armReq = state().getCompound("armour").getString("requip");
+            if (RequipModels.ARMOURS.containsKey(itemId)) drawnReq = itemId;
+            else if (RequipModels.ARMOURS.containsKey(armReq)) drawnReq = armReq;
+        }
+        int textRoom = drawnReq.isEmpty() ? room : Math.max(80, room - 64);
+        if (!drawnReq.isEmpty()) {
+            int pw = 56, ph = Math.min(48, Math.max(32, bottom - cy + 8));
+            int px0 = left + room - pw, py0 = Math.max(top2, Math.min(cy - 8, bottom - ph - 3));
+            g.fill(px0, py0, left + room, py0 + ph, FRAME);
+            g.fill(px0 + 1, py0 + 1, left + room - 1, py0 + ph - 1, ROW);
+            RequipWorn.renderGuiPreview(g, px0, py0, left + room, py0 + ph, drawnReq);
+            if (cy + 9 <= bottom - 4) {
+                g.drawString(font, MenuLayout.fit("Drawn: " + Armour.title(drawnReq).getString(), textRoom, font::width),
+                        left, cy, accent, false);
+                cy += 11;
+            }
+        }
+        for (String line : MenuLayout.wrap(when, textRoom, font::width)) {
             if (cy + 9 > bottom - 4) break;
             g.drawString(font, line, left, cy, MUTED, false);
             cy += 10;

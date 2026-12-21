@@ -28,7 +28,7 @@
     "seal": "edolas_staves",
     "tint": "#CF97FF"
   },
-  "element": "earth",
+  "element": "arcane",
   "damage_type": "magic",
   "source": {
     "canon": false

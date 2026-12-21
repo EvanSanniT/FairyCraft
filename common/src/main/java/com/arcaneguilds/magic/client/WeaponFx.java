@@ -87,6 +87,26 @@ final class WeaponFx {
             Step38bShapes.weapon(canvas, e.getValue().kind, hand, look.add(0, -.15, 0), e.getValue().tint, 1,
                     now + partial);
         }
+        var swordSchool = com.arcaneguilds.magic.MagicKits.active().schools()
+                .get(com.arcaneguilds.magic.School.SWORD_MAGIC.id);
+        for (var re : GearLook.requips().entrySet()) {
+            int id = re.getKey();
+            if (DRAWN.containsKey(id) || swordSchool == null) continue;
+            var actor = level.getEntity(id);
+            if (actor == null || actor.isInvisible() || actor.isSpectator() || actor.position().distanceToSqr(camera) > 48 * 48
+                    || EFFECTS.stream().anyMatch(t -> t.owner == id && (t.phase.equals("weapon_swing") || t.phase.equals("weapon_shot"))))
+                continue;
+            var entry = swordSchool.arsenalEntry(re.getValue());
+            if (entry == null || entry.weapon() == null) continue;
+            if (++count > FxBudget.SHAPES) break;
+            Vec3 look = actor.getLookAngle();
+            Vec3 hand = actor.getEyePosition(partial).subtract(camera).add(look.z * .34, -.55, -look.x * .34)
+                    .add(look.scale(LedgerEffects.ownFirstPerson(actor) ? .50 : .21));
+            canvas.light(FxCanvas.magicLight(net.minecraft.client.renderer.LevelRenderer.getLightColor(level,
+                    actor.blockPosition())));
+            Step38bShapes.weapon(canvas, entry.weapon().kind(), hand, look.add(0, -.15, 0),
+                    entry.rarity().color, 1, now + partial);
+        }
         for (var t : EFFECTS) {
             if (!FxBudget.inRange(t.a.distanceTo(camera)) || ++count > FxBudget.SHAPES) continue;
             canvas.light(FxCanvas.magicLight(net.minecraft.client.renderer.LevelRenderer.getLightColor(level,

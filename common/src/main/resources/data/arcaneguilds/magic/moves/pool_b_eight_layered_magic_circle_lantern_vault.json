@@ -28,7 +28,7 @@
     "tint": "#CF97FF",
     "preset": "arcaneguilds:pool_b_eight_layered_magic_circle_lantern_vault"
   },
-  "element": "earth",
+  "element": "arcane",
   "damage_type": "magic",
   "source": {
     "canon": false

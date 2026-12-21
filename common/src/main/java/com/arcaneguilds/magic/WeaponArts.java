@@ -360,6 +360,10 @@ public final class WeaponArts {
         effect(p, entry, entry == null ? "weapon_sheathe" : "weapon_draw", at, at, "none");
     }
 
+    static void onRequipChanged(ServerPlayer p, boolean drawnNow) {
+        drawEffect(p, drawnNow ? drawn(p) : null);
+    }
+
     static void effect(ServerPlayer p, ArsenalEntry entry, String phase, Vec3 a, Vec3 b, String element) {
         send(p, packet(p, entry, phase, a, b, element), a, b);
     }

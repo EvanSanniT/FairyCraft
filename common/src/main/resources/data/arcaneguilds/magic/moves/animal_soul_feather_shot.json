@@ -3,23 +3,25 @@
   "school": "arcaneguilds:animal_soul",
   "slot": 1,
   "role": "single_target",
-  "shape": "strike",
+  "shape": "bolt",
   "cast": {
     "type": "instant",
     "windup_ticks": 7
   },
   "cost": 8,
-  "cooldown_ticks": 20,
+  "cooldown_ticks": 45,
   "damage": 12,
-  "range": 10,
+  "range": 18,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:dash",
-    "width": 0.7,
-    "stop_offset": 1.2,
-    "knockback": 0.6,
-    "duration_ticks": 10
+    "type": "arcaneguilds:projectile",
+    "speed": 2.2,
+    "width": 0.3,
+    "count": 3,
+    "spread_rad": 0.13,
+    "reset_immunity": true,
+    "max_hits_per_target": 3
   },
   "fx": {
     "preset": "arcaneguilds:moon_flash",

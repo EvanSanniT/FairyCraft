@@ -64,7 +64,10 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
                        float stride, float speed, float partial, float age, float yaw, float pitch) {
         if (!inWorld || player.isInvisible() || player.isSpectator()) return;
         var model = getParentModel();
-        ArmourWorn.render(stack, buffers, light, player, model);  // Evan (Dec 20): FairyCraft armour looks
+        if (!RequipWorn.render(stack, buffers, light, player, model)) {
+            ArmourWorn.render(stack, buffers, light, player, model);  // Evan (Dec 20): FairyCraft armour looks
+            WardrobeWorn.render(stack, buffers, light, player, model);  // Step 4.13: Wardrobe outfits, capes & marks
+        }
         captureExceed(stack, model, player);
         Attachment attachment = LedgerEffects.attachment(player.getId());
         Attachment power = LedgerEffects.powerUpAttachment(player.getId());
@@ -78,7 +81,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
             var level = net.minecraft.client.Minecraft.getInstance().level;
             double erupt = level == null ? 1e9 : level.getGameTime() + partial - power.eruptAt;
             PowerUpSkin.render(stack, buffers, light, player, model, power.preset, power.move.school(),
-                    power.move.fx().resolvedTint((long) (player.tickCount + partial), MagicFx.school(power.move).primary),
+                    WardrobeClient.auraTint(player.getId(), power.move.fx().resolvedTint((long) (player.tickCount + partial), MagicFx.school(power.move).primary)),
                     player.tickCount + partial, erupt);
         }
         LedgerEffects.layerNanos += System.nanoTime() - t0;
@@ -106,7 +109,7 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
             strength = .55f + .1f * (float) Math.sin((player.tickCount + partial) * .15);
             school = rank.school();
         }
-        PowerUpSkin.renderSeals(stack, buffers, player, model, MagicFx.school(school).primary, strength);
+        PowerUpSkin.renderSeals(stack, buffers, player, model, WardrobeClient.auraTint(player.getId(), MagicFx.school(school).primary), strength);
     }
 
     private static void captureExceed(PoseStack stack, PlayerModel<?> model, AbstractClientPlayer player) {
@@ -387,11 +390,12 @@ public final class PlayerFormLayer extends RenderLayer<AbstractClientPlayer, Pla
         canvas.end();
     }
 
-    public static void firstPerson(PlayerRenderer renderer, PoseStack stack, AbstractClientPlayer player,
-                                   ModelPart drawnArm, int light) {
+    public static void firstPerson(PlayerRenderer renderer, PoseStack stack, MultiBufferSource buffers,
+                                   AbstractClientPlayer player, ModelPart drawnArm, int light) {
         var model = renderer.getModel();
         boolean left = player.getMainArm() == HumanoidArm.LEFT;
         if (drawnArm != (left ? model.leftArm : model.rightArm) || player.isInvisible()) return;
+        RequipWorn.renderFirstPersonArm(stack, buffers, light, player, drawnArm, left);
         Attachment attachment = LedgerEffects.attachment(player.getId());
         if (attachment == null) return;
         attachment.left = left;

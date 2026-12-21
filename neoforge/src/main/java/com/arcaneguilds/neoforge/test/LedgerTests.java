@@ -50,18 +50,7 @@ public class LedgerTests {
     }
 
     private static void equip(ServerPlayer p, MoveDef m) {
-        if (m.focusPaths().isEmpty() || m.inventoryFocus()) return;
-        String focus = m.focusPaths().getFirst();
-        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
-            var stack = p.getInventory().getItem(i);
-            if (stack.is(ModRegistry.FOCI.get(focus).get())) {
-                int slot = p.getInventory().selected;
-                var old = p.getInventory().getItem(slot);
-                p.getInventory().setItem(slot, stack);
-                p.getInventory().setItem(i, old);
-                return;
-            }
-        }
+        com.arcaneguilds.magic.SpellPlaytest.equipFocus(p, m);
     }
 
     private static void attack(GameTestHelper h, School school, MoveDef m) {
@@ -924,14 +913,7 @@ public class LedgerTests {
     @GameTest(template = "empty", batch = "step14_aquarius_splash", timeoutTicks = 120)
     public static void aquariusSplashesCasterToo(GameTestHelper h) {
         var p = mage(h, School.CELESTIAL_SPIRIT);
-        var inv = p.getInventory();
-        for (int s = 0; s < 9; s++) {
-            if (!inv.getItem(s).isEmpty()) {
-                inv.setItem(9 + s, inv.getItem(s));
-                inv.setItem(s, ItemStack.EMPTY);
-            }
-        }
-        h.assertTrue(p.getMainHandItem().isEmpty(), "Keys kept in inventory, main hand free");
+        equip(p, def("arcaneguilds:open_gate_aquarius"));
         var target = h.spawnWithNoFreeWill(EntityType.CREEPER, new BlockPos(1, 2, 6));
         target.setNoGravity(true);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
@@ -1003,6 +985,7 @@ public class LedgerTests {
                 .thenExecute(() -> {
                     var dummy = PracticeArena.dummy(p);
                     p.lookAt(EntityAnchorArgument.Anchor.EYES, dummy.getBoundingBox().getCenter());
+                    equip(p, def("arcaneguilds:open_gate_leo"));
                     Casting.input(p, "start1");
                 })
                 .thenIdle(def("arcaneguilds:open_gate_leo").windupTicks() + 12)

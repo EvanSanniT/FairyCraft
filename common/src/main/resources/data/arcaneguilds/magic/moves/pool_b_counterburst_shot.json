@@ -3,7 +3,7 @@
   "school": "arcaneguilds:guns_magic",
   "slot": 2,
   "role": "aoe",
-  "shape": "burst",
+  "shape": "bolt",
   "cast": {
     "type": "instant",
     "windup_ticks": 8
@@ -11,14 +11,16 @@
   "cost": 10,
   "cooldown_ticks": 22,
   "damage": 11,
-  "range": 18,
-  "radius": 2.2,
-  "max_targets": 6,
+  "range": 16,
+  "radius": 1.7,
+  "max_targets": 4,
   "behavior": {
-    "type": "arcaneguilds:burst",
-    "aimed_lane_spot": true,
-    "lock_width": 1.0,
-    "area_radius": 2.2,
+    "type": "arcaneguilds:projectile",
+    "speed": 2.2,
+    "width": 0.45,
+    "knockback": 0.6,
+    "push_on_impact": true,
+    "projectile_blast_radius": 1.7,
     "step412": true,
     "ladder_rank": "S",
     "scroll_chest": "deep_chest"

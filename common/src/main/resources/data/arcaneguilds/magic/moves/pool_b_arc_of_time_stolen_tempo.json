@@ -8,21 +8,20 @@
     "windup_ticks": 6
   },
   "cost": 6,
-  "cooldown_ticks": 25,
+  "cooldown_ticks": 31,
   "damage": 15,
-  "range": 5,
+  "range": 18,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "giant_fist",
-    "width": 0.8,
-    "knockback": 0.4,
-    "armored_contact": true,
-    "duration_ticks": 12,
+    "type": "arcaneguilds:bind",
+    "duration_ticks": 45,
+    "interval_ticks": 45,
+    "pin": false,
+    "slow_fraction": 0.65,
+    "scroll_chest": "temple_chest",
     "step412": true,
-    "ladder_rank": "A",
-    "scroll_chest": "temple_chest"
+    "ladder_rank": "A"
   },
   "fx": {
     "seal": "script_magic",

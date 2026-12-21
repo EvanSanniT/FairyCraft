@@ -429,6 +429,8 @@ public final class Quests {
             }
             for (String bp : r.blueprints())
                 com.arcaneguilds.world.edolas.vehicle.EngineeringBench.grantReward(p, bp);
+            for (String cos : r.cosmetics())
+                com.arcaneguilds.magic.cosmetic.Wardrobe.grant(p, cos);
         }
         var line = Component.literal("Quest complete: ").withStyle(ChatFormatting.GOLD)
                 .append(Component.literal(q.title()).withStyle(ChatFormatting.YELLOW));

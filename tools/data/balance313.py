@@ -264,6 +264,8 @@ def max_reach(m: dict) -> float:
 
 
 def main() -> None:
+    from spell_audit_fixes import apply_spell_fix
+
     # 1. Weapons tuning
     weapons = load_json(WEAPONS_PATH)
     weapons["kinds"]["sword"]["rate"] = 1.55
@@ -576,8 +578,10 @@ def main() -> None:
             m["range"] = int(mr) if mr == int(mr) else mr
 
     # Save all moves
+    active_bands = load_json(BALANCE_PATH)["bands"]
     for mid, m in moves.items():
         slug = mid.split(":", 1)[1]
+        apply_spell_fix(slug, m, schools[m["school"]], active_bands)
         save_json(MOVES_DIR / f"{slug}.json", m)
 
     # 4. Calibrate & write balance.json cleanly

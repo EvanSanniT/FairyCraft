@@ -251,6 +251,11 @@ public final class ModNetwork {
                                                 broadcastRank(p, false);
                                             }
                                         }
+                                        case "wardrobe_equip" -> {
+                                            if (com.arcaneguilds.magic.cosmetic.Wardrobe.equip(p, m.school)) {
+                                                send(p, false, false);
+                                            }
+                                        }
                                         case "spirit_call" -> {           // step 4.8b
                                             if (m.revision == d.revision) {
                                                 com.arcaneguilds.magic.SpiritCompanions.toggle(p);
@@ -408,6 +413,14 @@ public final class ModNetwork {
         int rev = Casting.state(p).revision;
         boolean practicing = PracticeArena.active(p);
         if (def.inventoryFocus()) {
+            String keyPrefix = "arcaneguilds:celestial_key_";
+            if (items.stream().anyMatch(id -> id.startsWith(keyPrefix))) {
+                if (matchesFocus(p, p.getMainHandItem(), items, rev, practicing)
+                        || matchesFocus(p, p.getOffhandItem(), items, rev, practicing)) return true;
+                items = items.stream().filter(id -> id.startsWith(keyPrefix)
+                        && Casting.drawnItem(p).equals("arcaneguilds:key_" + id.substring(keyPrefix.length()))).toList();
+                if (items.isEmpty()) return false;
+            }
             var inv = p.getInventory();
             for (int slot = 0; slot < inv.getContainerSize(); slot++)
                 if (matchesFocus(p, inv.getItem(slot), items, rev, practicing)) return true;
@@ -573,6 +586,9 @@ public final class ModNetwork {
             looks.add(stack.isEmpty() ? new CompoundTag() : stack.save(target.registryAccess()));
         }
         t.put("cosmetics", looks);
+        com.arcaneguilds.magic.cosmetic.Wardrobe.writeRank(target, t);
+        var req = com.arcaneguilds.magic.Armour.requipped(target);
+        t.putString("requip", req == null ? "" : req.id());
         return t;
     }
 
@@ -612,6 +628,7 @@ public final class ModNetwork {
         t.putString("item_title", drawn == null ? "" : drawn.title());
         com.arcaneguilds.magic.WeaponArts.sync(p, persistent, t);
         com.arcaneguilds.magic.Armour.sync(p, t);
+        com.arcaneguilds.magic.cosmetic.Wardrobe.writeState(p, t);
         com.arcaneguilds.quest.Quests.writeHud(p, t);
         long nowTick = p.server == null ? 0L : p.server.overworld().getGameTime();
         var chain = com.arcaneguilds.magic.ChainTracker.snapshot(p.getUUID(), nowTick);

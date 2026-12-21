@@ -1,5 +1,6 @@
 # Step 3.9a item data. Run on clean resources, then run items39b.py (it appends the key spells to kit/ItemLooks).
 import json, os, sys, collections
+from spell_audit_fixes import apply_spell_fix
 ROOT = sys.argv[1]
 MOVES = os.path.join(ROOT, 'common/src/main/resources/data/arcaneguilds/magic/moves')
 SCHOOLS = os.path.join(ROOT, 'common/src/main/resources/data/arcaneguilds/magic/schools')
@@ -45,6 +46,7 @@ def spell(key, title, school, item, rarity, kind, tint, element, dtype='magic', 
     d['element'] = element; d['damage_type'] = dtype
     d['source'] = {'character': character, 'canon': canon}
     path = os.path.join(MOVES, key + '.json')
+    apply_spell_fix(key, d)
     with open(path, 'w') as f: f.write(json.dumps(d, indent=2, ensure_ascii=False) + '\n')
     return 'arcaneguilds:' + key
 
@@ -91,7 +93,7 @@ spell('ataraxia_calm_thrust', 'Ataraxia: Calm Thrust', S, 'armor_ataraxia', 'epi
 spell('ataraxia_stillness', 'Ataraxia: Stillness', S, 'armor_ataraxia', 'epic', 'shield', '#B0E0F0', 'physical', character=E)
 spell('ataraxia_quiet_rain', 'Ataraxia: Quiet Rain', S, 'armor_ataraxia', 'epic', 'rain', '#A0D8E8', 'physical', 'physical', character=E)
 # Legendary
-item(S, 'armor_nakagami', 'Nakagami Armor', 'legendary', "Erza's armour that cuts magic itself", 'minecraft:netherite_chestplate', 'spear', signature='arcaneguilds:nakagami_starlight')
+item(S, 'armor_nakagami', 'Nakagami Armor', 'legendary', "Erza's armour that cuts magic itself", 'minecraft:netherite_chestplate', 'axe', signature='arcaneguilds:nakagami_starlight')
 spell('nakagami_starlight', 'Nakagami Starlight', S, 'armor_nakagami', 'legendary', 'lane', '#E8E0FF', 'light', extra={'width': 1.6}, canon=True, character=E, tweak={'dmg': 20, 'range': 22, 'cost': 16, 'cd': 100, 'targets': 6, 'preset': 'arcaneguilds:nakagami_starlight'})
 spell('nakagami_heavens_divide', "Nakagami: Heaven's Divide", S, 'armor_nakagami', 'legendary', 'lane', '#D8D0F8', 'light', extra={'width': 1.0}, character=E)
 spell('nakagami_magic_sever', 'Nakagami: Magic Sever', S, 'armor_nakagami', 'legendary', 'dash', '#C8C0F0', 'light', extra={'effects': 'weakness:60:0'}, character=E)

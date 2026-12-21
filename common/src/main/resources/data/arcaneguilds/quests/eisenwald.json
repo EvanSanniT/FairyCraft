@@ -94,7 +94,7 @@
       "done": "The Council will hear of what your guild stopped today. Rest well; darker rumors already drift south from the sea.",
       "x": 7, "y": 0, "size": 1,
       "tasks": [{"type": "talk", "target": "guild_master_envoy", "text": "Report the victory to the Guild Council Envoy"}],
-      "rewards": {"jewel": 400, "title": "Flute Breaker", "flags": ["arc_eisenwald_done"]}
+      "rewards": {"jewel": 400, "title": "Flute Breaker", "flags": ["arc_eisenwald_done"], "cosmetics": ["cape_royal_herald"]}
     }
   ]
 }

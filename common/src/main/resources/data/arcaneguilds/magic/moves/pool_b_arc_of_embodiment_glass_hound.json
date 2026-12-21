@@ -2,25 +2,25 @@
   "title": "Arc of Embodiment: Glass Hound",
   "slot": 4,
   "role": "single_target",
-  "shape": "strike",
+  "shape": "bolt",
   "cast": {
     "type": "instant",
     "windup_ticks": 8
   },
   "cost": 6,
-  "cooldown_ticks": 23,
+  "cooldown_ticks": 31,
   "damage": 16,
-  "range": 5,
+  "range": 18,
   "radius": 0,
   "max_targets": 1,
   "behavior": {
-    "type": "arcaneguilds:strike",
-    "kind": "lane_cut",
-    "width": 0.8,
-    "duration_ticks": 12,
+    "type": "arcaneguilds:projectile",
+    "speed": 1.6,
+    "width": 0.55,
+    "homing": true,
+    "scroll_quest": "eisenwald/the_lullaby_awakens",
     "step412": true,
-    "ladder_rank": "A",
-    "scroll_quest": "eisenwald/the_lullaby_awakens"
+    "ladder_rank": "A"
   },
   "fx": {
     "seal": "script_magic",

@@ -1,6 +1,7 @@
 """Step 3.9b: the other 10 gold Zodiac keys and 8 Rare silver keys for Celestial Spirit Magic (2 spells each).
 Run on clean resources: python3 tools/data/items39b.py <repo root>. Appends to kit/ItemLooks (written by items39a.py)."""
 import json, os, re, sys, collections
+from spell_audit_fixes import apply_spell_fix
 ROOT = sys.argv[1]
 MOVES = os.path.join(ROOT, 'common/src/main/resources/data/arcaneguilds/magic/moves')
 SCHOOL = os.path.join(ROOT, 'common/src/main/resources/data/arcaneguilds/magic/schools/celestial_spirit.json')
@@ -46,6 +47,7 @@ def spell(key, title, item, rarity, kind, tint, element, extra=None, canon=False
     d['fx'] = {'preset': 'arcaneguilds:' + key, 'seal': 'celestial_spirit', 'tint': tint}
     d['element'] = element; d['damage_type'] = 'magic'
     d['source'] = {'character': character, 'canon': canon}
+    apply_spell_fix(key, d)
     with open(os.path.join(MOVES, key + '.json'), 'w') as f: f.write(json.dumps(d, indent=2, ensure_ascii=False) + '\n')
 
 def key(iid, title, rarity, source, icon):

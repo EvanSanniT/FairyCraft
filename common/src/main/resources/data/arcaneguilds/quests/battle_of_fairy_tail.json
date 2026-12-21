@@ -92,7 +92,7 @@
       "done": "Lights up! Magnolia will remember this Fantasia for a hundred years.",
       "x": 7, "y": 0, "size": 1,
       "tasks": [{"type": "talk", "target": "town_festival_steward", "text": "Open the Fantasia parade with the Magnolia Steward"}],
-      "rewards": {"jewel": 1100, "title": "Magnolia's Shield", "flags": ["arc_battle_of_fairy_tail_done"]}
+      "rewards": {"jewel": 1100, "title": "Magnolia's Shield", "flags": ["arc_battle_of_fairy_tail_done"], "cosmetics": ["cape_thunderbolt_drape"]}
     }
   ]
 }

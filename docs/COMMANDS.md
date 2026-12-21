@@ -355,6 +355,9 @@ The boss commands act on the copy of the Cube you stand in.
 | `/fc arsenal remove <player> <entry>` | Removes an item from a player's Arsenal. |
 | `/fc mastery add <player> <uses> <move>` | Adds mastery uses to a move. |
 | `/fc powerup unlock <player> <id>` | Unlocks a power-up. |
+| `/fc cosmetic give <player> <cosmetic>` | Unlocks a cosmetic (`all` for every cosmetic) for testing. |
+| `/fc cosmetic list` | Lists your unlocked Wardrobe cosmetics. |
+| `/fc cosmetic list <player>` | Lists a player's unlocked Wardrobe cosmetics. |
 | `/fc stats get <player>` | A player's stat points. |
 | `/fc stats set <player> <stat> <points>` | Sets a stat. |
 | `/fc stats auto <player>` | Undoes `stats set`: stats grow from level again. |

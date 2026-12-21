@@ -30,7 +30,7 @@
     "tint": "#FFD975",
     "preset": "arcaneguilds:pool_b_heavenly_body_zodiac_arc"
   },
-  "element": "dark",
+  "element": "celestial",
   "damage_type": "magic",
   "source": {
     "canon": false

@@ -102,7 +102,7 @@
       "done": "It won't look pretty yet, but it's ours again. Thank you for standing by the guild.",
       "x": 8, "y": 1, "size": 1,
       "tasks": [{"type": "collect", "target": "minecraft:iron_ingot", "count": 12, "text": "Bring 12 iron ingots to rebuild"}],
-      "rewards": {"jewel": 650, "title": "Guild Defender", "flags": ["arc_phantom_lord_done"]}
+      "rewards": {"jewel": 650, "title": "Guild Defender", "flags": ["arc_phantom_lord_done"], "cosmetics": ["cape_stormguard_cape", "mark_violet", "aura_royal_violet"]}
     }
   ]
 }

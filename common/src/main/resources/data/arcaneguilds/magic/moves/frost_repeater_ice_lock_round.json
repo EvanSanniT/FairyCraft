@@ -9,7 +9,7 @@
     "windup_ticks": 6
   },
   "cost": 9,
-  "cooldown_ticks": 30,
+  "cooldown_ticks": 33,
   "damage": 18.5,
   "range": 24,
   "radius": 0,
@@ -22,7 +22,8 @@
     "slow_ticks": 20,
     "slow_amp": 6,
     "form_only": true,
-    "item": true
+    "item": true,
+    "stun_ticks": 20
   },
   "fx": {
     "preset": "arcaneguilds:frost_repeater_ice_lock_round",

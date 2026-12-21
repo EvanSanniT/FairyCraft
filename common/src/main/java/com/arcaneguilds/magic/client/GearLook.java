@@ -20,8 +20,13 @@ public final class GearLook {
     private GearLook() {}
 
     private static final Map<Integer, ItemStack[]> LOOKS = new HashMap<>();
+    private static final Map<Integer, String> REQUIPS = new HashMap<>();
 
     static void receive(CompoundTag t) {
+        int owner = t.getInt("owner");
+        String req = t.getString("requip");
+        if (req.isEmpty()) REQUIPS.remove(owner);
+        else REQUIPS.put(owner, req);
         if (!t.contains("cosmetics", Tag.TAG_LIST)) return;
         var mc = Minecraft.getInstance();
         if (mc.level == null) return;
@@ -37,13 +42,23 @@ public final class GearLook {
         else LOOKS.remove(t.getInt("owner"));
     }
 
-    /** The stack the armour layer should draw for {@code slot}: the cosmetic for players, the real item for mobs. */
+    /** The stack the armour layer should draw for {@code slot}: hidden if Requip active or no cosmetic, else cosmetic. Mobs keep worn. */
     public static ItemStack drawn(LivingEntity entity, EquipmentSlot slot, ItemStack worn) {
         if (!(entity instanceof Player)) return worn;
+        if (!requip(entity.getId()).isEmpty()) return ItemStack.EMPTY;
         Slot gear = GearSlots.slotFor(slot);
         if (gear == null) return worn;
         var looks = LOOKS.get(entity.getId());
         return looks == null ? ItemStack.EMPTY : looks[gear.ordinal()];
+    }
+
+    public static String requip(int playerId) {
+        return REQUIPS.getOrDefault(playerId, "");
+    }
+
+    static void benchRequip(int id, String armourId) {
+        if (armourId == null || armourId.isEmpty()) REQUIPS.remove(id);
+        else REQUIPS.put(id, armourId);
     }
 
     /** The look a player shows for {@code slot} (empty if none). */
@@ -64,8 +79,13 @@ public final class GearLook {
         LOOKS.put(id, looks);
     }
 
+    static Map<Integer, String> requips() {
+        return REQUIPS;
+    }
+
     static void clear() {
         LOOKS.clear();
+        REQUIPS.clear();
     }
 
     /** Client hooks: hide the gear slots in the creative inventory, forget looks on logout. */

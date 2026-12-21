@@ -93,7 +93,7 @@
       "done": "Everyone made it off the tower alive. I never thought I'd see a calm sea again.",
       "x": 7, "y": 0, "size": 1,
       "tasks": [{"type": "talk", "target": "resort_captive", "text": "Reunite with the Tower Captive"}],
-      "rewards": {"jewel": 850, "title": "Tower Survivor", "flags": ["arc_tower_of_heaven_done"]}
+      "rewards": {"jewel": 850, "title": "Tower Survivor", "flags": ["arc_tower_of_heaven_done"], "cosmetics": ["outfit_tower_monk"]}
     }
   ]
 }

@@ -105,6 +105,8 @@ public final class EngineeringBench extends Block {
         LacrimaMachineBlock.take(player, VehiclePart.SE_PLUG.item(), 1);
         engine.shrink(1);
         give(player, packed);
+        if (player instanceof ServerPlayer sp)
+            com.arcaneguilds.magic.cosmetic.Wardrobe.onVehicleCraft(sp);
         player.displayClientMessage(Component.translatable("engineering.arcaneguilds.assembled", packed.getHoverName()), true);
         return true;
     }

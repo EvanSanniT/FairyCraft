@@ -16,10 +16,10 @@
   "max_targets": 1,
   "behavior": {
     "type": "arcaneguilds:bind",
-    "duration_ticks": 60,
-    "pin": false,
-    "slow_fraction": 0.5,
-    "anchor_target": true
+    "duration_ticks": 30,
+    "interval_ticks": 30,
+    "width": 0.6,
+    "pin": true
   },
   "fx": {
     "preset": "arcaneguilds:luminous_minutes",
