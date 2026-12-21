@@ -521,6 +521,19 @@ final class AutoBench {
                 LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("spirits-" + p));
             }));
         }
+        // Phase 4 Part 2: canon spirit behaviours (0=Horologium shelter, 1=Aquarius wave, 2=Virgo dig, 3=Gemini copy).
+        for (int cp = 0; cp < 4; cp++) {
+            final int p = cp;
+            jobs.add(new Job("spirits-canon-" + p, "spirits-canon", () -> {
+                LookScenes.removeFormers();
+                LookScenes.dualModesClose = false;
+                LookScenes.powerErupt = false;
+                LookScenes.dragonForceElements = false;
+                LookScenes.originBench = false;
+                LookScenes.spiritCanonPage = p;
+                LookBench.show(LookScenes.Scene.POWERUPS, root.resolve("spirits-canon-" + p));
+            }));
+        }
         jobs.add(new Job("wing-attack-close", "hero", () -> LookBench.catalog(root.resolve("wing-attack-close"),
                 move -> "arcaneguilds:fire_dragons_wing_attack".equals(move.id()))));
         jobs.add(new Job("wing-attack-side", "side", () -> LookBench.catalog(root.resolve("wing-attack-side"),
@@ -2466,6 +2479,7 @@ final class AutoBench {
                     case "hudcam" -> tp(o.add(-1.9, 0, -1.4), o.add(-0.6, 1.5, 8));
                     case "raids" -> tp(o.add(10, 2.3, -4.5), o.add(0, 1.1, 4.6));
                     case "powerups" -> tp(o.add(0, 1.1, -10.4), o.add(0, 1.1, 1.5));
+                    case "spirits-canon" -> tp(o.add(0, 1.35, -4.4), o.add(-.6, 1.1, 1.5));
                     case "weapons" -> tp(o.add(0, 1.05, -5.5), o.add(0, 1.10, 1.5));
                     case "weapons-observer" -> tp(o.add(-4.3, 1.3, -7.5), o.add(0, 1.15, 1.5));
                     case "powerups-dual" -> tp(o.add(0, .95, -3.6), o.add(0, 1.1, 1.5));

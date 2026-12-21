@@ -3,7 +3,12 @@ package com.arcaneguilds.magic.client;
 import com.arcaneguilds.magic.SpiritCompanion;
 import com.arcaneguilds.magic.client.fx.CelestialKeyShapes;
 import com.arcaneguilds.magic.client.fx.FxCanvas;
+import com.arcaneguilds.magic.client.fx.FxMesh;
+import com.arcaneguilds.magic.client.fx.FxPose;
+import com.arcaneguilds.magic.client.fx.Materials;
+import com.arcaneguilds.magic.client.fx.MeshFx;
 import com.arcaneguilds.magic.client.fx.MoveShapes;
+import com.arcaneguilds.magic.client.fx.Primitives;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.Vec3;
 
@@ -11,13 +16,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Step 4.8b: Celestial companions. Each spirit has its own body (SpiritFx, Evan Dec 20); it fades in through a gate
- * seal when its key is drawn and out again when it goes home or is knocked out.
+ * Step 4.8b & Phase 4 Part 2: Celestial companions. Each spirit has its own body (SpiritFx),
+ * gate arrival/departure seals, and state overlays (Horologium shelter enclosure, Crux dozing motes,
+ * Gemini copied-spell mirror halo).
  */
 final class CompanionFx {
     private CompanionFx() {}
 
     private static final MoveShapes.Frame FR = new MoveShapes.Frame();
+    private static final FxPose POSE = new FxPose();
+    private static final FxMesh RING = Primitives.ring(1, .06, 28, 4);
+    private static final FxMesh DOME = Primitives.sphere(1, 2);
     private static final double[] R = new double[3], U = {0, 1, 0}, F = new double[3];
     private static final int ARRIVE = 14, LEAVE = 18;
 
@@ -59,14 +68,37 @@ final class CompanionFx {
         if (s.isDeadOrDying()) fade *= (float) Math.clamp(1 - s.deathTime / 20.0, 0, 1);
         SpiritFx.draw(c, spirit, feet, yaw, now + s.getId() * 7, s.walkAnimation.position(partial),
                 s.walkAnimation.speed(partial), s.getAttackAnim(partial), fade, s.hurtTime > 0, colour(spirit));
+        drawStateOverlay(c, feet, spirit, s.aiState(), s.copiedTint(), now, fade);
     }
 
     /** Bench: a companion with no entity behind it (fully faded in); every other beat it strikes. */
     static void benchDraw(FxCanvas c, String key, Vec3 feet, double yaw, double now) {
+        benchDraw(c, key, feet, yaw, now, SpiritCompanion.STATE_NORMAL, -1);
+    }
+
+    static void benchDraw(FxCanvas c, String key, Vec3 feet, double yaw, double now, byte state, int tint) {
         String spirit = SpiritCompanion.spirit(key);
         double beat = now % 40;
         double attack = beat < 10 ? beat / 10 : 0;
         SpiritFx.draw(c, spirit, feet, yaw, now, 0, 0, attack, 1f, false, colour(spirit));
+        drawStateOverlay(c, feet, spirit, state, tint, now, 1f);
+    }
+
+    private static void drawStateOverlay(FxCanvas c, Vec3 feet, String spirit, byte state, int tint, double now, float fade) {
+        if (state == SpiritCompanion.STATE_SHELTER) {
+            POSE.origin(feet.x, feet.y + 1.0, feet.z).aim(0, 1, 0).scale(1.15, 1.35, 1.15);
+            MeshFx.translucent(DOME, POSE, Materials.argb(.24f * fade, 0xE6C87A), c.translucent());
+            POSE.origin(feet.x, feet.y + 1.0, feet.z).aim(0, 1, 0).scale(1.22);
+            MeshFx.glow(RING, POSE, Materials.argb(.85f * fade, 0xFFE599), c.glow());
+        } else if (state == SpiritCompanion.STATE_DOZING) {
+            double bob = Math.sin(now * .12) * .12;
+            POSE.origin(feet.x, feet.y + 2.0 + bob, feet.z).aim(0, 1, 0).scale(.45);
+            MeshFx.glow(RING, POSE, Materials.argb(.7f * fade, 0xB8C8FF), c.glow());
+        } else if (state == SpiritCompanion.STATE_COPIED) {
+            int rgb = tint >= 0 ? tint : 0xFFE47A;
+            POSE.origin(feet.x, feet.y + .95, feet.z).aim(Math.sin(now * .08), .3, Math.cos(now * .08)).scale(.92);
+            MeshFx.glow(RING, POSE, Materials.argb(.85f * fade, rgb), c.glow());
+        }
     }
 
     /** The gates that open and close as spirits come and go (a seal swelling, then shrinking away). */

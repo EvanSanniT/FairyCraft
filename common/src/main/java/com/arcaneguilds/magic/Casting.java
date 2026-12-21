@@ -870,6 +870,7 @@ public final class Casting {
 
     public static void input(ServerPlayer p, String action, String payload) {
         if (!p.isAlive() || p.isSpectator()) return;
+        if (SpiritCompanions.interceptInput(p, action)) return;
         var d = state(p);
         var hold = pending.get(p);
         var f = forms.get(p);
@@ -1122,6 +1123,7 @@ public final class Casting {
             return;
         }
         if (stunned(p)) return;
+        if (SpiritCompanions.sheltered(p)) return;
         // Evan's pick (Dec 16): R stays the cast key while an Exceed carries you, like Natsu fighting from Happy's
         // grip. The Exceed's own tap effect is on C (H lands). Dodges, transformations and raids stay
         // blocked in the air.
@@ -1357,6 +1359,7 @@ public final class Casting {
             }
         } else if (!behavior.execute(ctx)) return;
         commitCost(p, d, m, time, cost);
+        SpiritCompanions.noteLastSpell(p, m);
         // Evan (Dec 11): Water Lock can't be cast again while its lock still holds someone.
         if (ctx.cooldownUntil > 0) d.holdReady(m.id(), ctx.cooldownUntil);
         // Step 2.7: buffs on the caster ("self_effects"); a self move with no damage counts a mastery use per cast.
