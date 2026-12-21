@@ -160,6 +160,18 @@ Filter: `games >= 180`, `winRate >= 58%`, `lift >= +6%` vs own school average.
 | `pool_b_arc_of_embodiment_paper_drake` | `arc_of_embodiment` | waiting for the better sim |
 | `pool_b_fiend_step` | `demon` | waiting for the better sim |
 
+## Weak schools for Part 9 (notes only, nothing applied)
+These schools average under 35% in the 5-loadout x 30-duel sim. Buffs go to Evan in Part 9 (final balance). They use damage, a faster wind-up or a better shield, never range past `SpellReach` and never a global change.
+
+| School | Avg (best / worst) | First thing to look at |
+| --- | --- | --- |
+| `fire` | 19.7% (35.6% / 3.2%) | Its single-target damage spells sit at the bottom of the attack band. Raise the weakest 2 pool shots to the band middle. Even its best loadout loses, so the gap is in damage, not in loadout picks. |
+| `edolas_staves` | 18.8% (43.2% / 3.2%) | It's a long-range control school with slow wind-ups. Cut the wind-up on its 2 main damage staves and give `mist_veil` a real 1 s shield. |
+| `sensory_link` | 28.4% (50.9% / 2.7%) | Support role: the empathy ward and pulse are weak on their own. Make the ward a medium shield and give the pulse a small heal for the caster. |
+| `arc_of_time` | 31.4% (64.9% / 11.3%) | The good loadout (Rewind Strike + Slow Field) works, but most pool picks are utility with no damage. Give 2 utility spells a damage tick. |
+| `ice_make` | 32.0% (57.7% / 10.4%) | Its creations have long cast times. Cut the wind-up on Lance/Hammer-type spells by 2-4 ticks. |
+| `ice_devil_slayer` | 28.7% (68.9% / 12.2%) | Slayer: Claude handles it in Part 6 (`magic/p4-slayers`). |
+
 ## All spells raised at runtime (softer floors)
 | Move | School | Old JSON CD | New floored CD | Hold ticks | Reason |
 | --- | --- | ---: | ---: | ---: | --- |
