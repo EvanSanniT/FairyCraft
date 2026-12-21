@@ -75,7 +75,14 @@ final class SpiritFx {
     // Shared palette.
     private static final int GOLD_RGB = 0xE6B84E, STARLIGHT = 0xFFF2C8;
     private static final Material GOLD = m(Tile.FILIGREE, GOLD_RGB), SKIN = m(Tile.PORCELAIN, 0xF2DCC8),
-            HORNS = m(Tile.BONE, 0xEADFC6), STEELM = m(Tile.STEEL, 0xD8DEE8), DARK = m(Tile.CHITIN, 0x2E2A36);
+            HORNS = m(Tile.BONE, 0xEADFC6), STEELM = m(Tile.STEEL, 0xD8DEE8), DARK = m(Tile.CHITIN, 0x2E2A36),
+            EYE_WHITE = m(Tile.PORCELAIN, 0xFBF8F4), MOUTH = m(Tile.PORCELAIN, 0x8E3A4A),
+            BLUSH = m(Tile.PORCELAIN, 0xF4A6B4);
+
+    /** The face being drawn: its brow colour and expression (see {@link #animeFace}); reset for every spirit. */
+    private static Material BROW = DARK;
+    private static int MOOD;
+    private static boolean FACE_DONE;
 
     // ---------------------------------------------------------------- entry
 
@@ -95,6 +102,9 @@ final class SpiritFx {
         ALPHA = alpha;
         HURT = hurt;
         EYE = eye;
+        BROW = DARK;
+        MOOD = 0;
+        FACE_DONE = false;
         if (shelter && "horologium".equals(spirit)) {
             S = 1.0;
             frame(feet, yawDeg, 1.0);
@@ -1164,32 +1174,167 @@ final class SpiritFx {
     }
 
     private static void face(FxCanvas c, Material skin, double r) {
-        cap(c, skin, new double[] {0, HEAD[1] - r - .12, 0}, new double[] {0, HEAD[1] - r * .5, .01}, r * .38);
-        blob(c, skin, HEAD[0], HEAD[1], HEAD[2], r * .95, r * 1.08, r, 0, 0, 1);
-        blob(c, skin, HEAD[0], HEAD[1] - .02, HEAD[2] + r * .95, .022, .035, .025, 0, -.3, 1);
+        animeFace(c, skin, BROW, r, MOOD);
+    }
+
+    /**
+     * An anime face (Brad, Dec 21: "make them look better"): a rounded skull over a tapered chin, large eyes with ink
+     * lashes, an iris in the key's light with a pupil and a bright catch-light, brows, a small mouth and a little blush.
+     * {@code mood}: 0 calm, 1 smiling (eyes closed in happy arcs), 2 fierce (brows down), 3 shy (blush, eyes low).
+     */
+    private static void animeFace(FxCanvas c, Material skin, Material brow, double r, int mood) {
+        double hx = HEAD[0], hy = HEAD[1], hz = HEAD[2];
+        cap(c, skin, new double[] {hx, hy - r - .12, hz - .02}, new double[] {hx, hy - r * .5, hz}, r * .34);
+        blob(c, skin, hx, hy + r * .06, hz - r * .04, r * .98, r * 1.0, r * .96, 0, 0, 1);         // skull
+        blob(c, skin, hx, hy - r * .42, hz + r * .2, r * .66, r * .6, r * .68, 0, -.35, 1);        // cheeks and chin
+        double ez = hz + r * .8, ey = hy - r * .12;
+        int iris = mix(EYE, 0x1A1430, .35f), deep = mix(EYE, 0x120E22, .72f);
+        for (int s = -1; s <= 1; s += 2) {
+            double ex = hx + s * r * .4;
+            if (mood == 1) {                                                                    // happy closed arcs
+                cap(c, DARK, new double[] {ex - r * .17, ey - r * .02, ez}, new double[] {ex, ey + r * .08, ez + r * .03},
+                        r * .035);
+                cap(c, DARK, new double[] {ex, ey + r * .08, ez + r * .03}, new double[] {ex + r * .17, ey - r * .02, ez},
+                        r * .035);
+            } else {
+                double look = mood == 3 ? -r * .05 : 0;
+                flat(c, EYE_WHITE, ex, ey, ez, r * .2, r * .25, r * .07, s * .3, 0, 1);
+                flat(c, m(Tile.PORCELAIN, iris), ex - s * r * .02, ey - r * .03 + look, ez + r * .045, r * .15, r * .2,
+                        r * .05, s * .3, 0, 1);
+                flat(c, m(Tile.PORCELAIN, deep), ex - s * r * .02, ey - r * .05 + look, ez + r * .07, r * .075, r * .11,
+                        r * .04, s * .3, 0, 1);
+                gball(c, ex - s * r * .07, ey + r * .06 + look, ez + r * .1, r * .055, 1f, 0xFFFFFF);
+                gball(c, ex + s * r * .04, ey - r * .1 + look, ez + r * .1, r * .028, .9f, 0xFFFFFF);
+                gball(c, ex, ey - r * .04, ez + r * .06, r * .16, .22f, EYE);                // the key's light
+                // Upper lash line, thick at the outer corner, and a flick.
+                cap(c, DARK, new double[] {ex + s * r * .2, ey + r * .14, ez + r * .03},
+                        new double[] {ex - s * r * .17, ey + r * .2, ez + r * .06}, r * .045);
+                cap(c, DARK, new double[] {ex + s * r * .2, ey + r * .14, ez + r * .03},
+                        new double[] {ex + s * r * .3, ey + r * .2, ez - r * .02}, r * .03);
+            }
+            double tilt = mood == 2 ? -.12 : mood == 3 ? .06 : 0;                             // brows
+            cap(c, brow, new double[] {ex - s * r * .16, ey + r * (.4 + tilt), ez + r * .04},
+                    new double[] {ex + s * r * .18, ey + r * (.44 - tilt * .5), ez}, r * .035);
+            if (mood == 3 || mood == 1)
+                flat(c, BLUSH, ex + s * r * .05, ey - r * .34, ez - r * .02, r * .12, r * .05, r * .03, s * .5, 0, 1);
+        }
+        if (mood == 1) {                                                                       // open smile
+            flat(c, MOUTH, hx, hy - r * .58, hz + r * .8, r * .12, r * .07, r * .04, 0, -.2, 1);
+        } else {
+            cap(c, MOUTH, new double[] {hx - r * .08, hy - r * .58, hz + r * .8},
+                    new double[] {hx + r * .08, hy - r * (mood == 2 ? .6 : .57), hz + r * .8}, r * .02);
+        }
+        FACE_DONE = true;
+    }
+
+    /** Like {@link #blob} but without the ink rim: for small features painted on a face. */
+    private static void flat(FxCanvas c, Material mat, double x, double y, double z, double rx, double ry, double rz,
+                             double dx, double dy, double dz) {
+        FR.at(x, y, z, A);
+        FR.dir(dx, dy, dz, D);
+        POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).scale(rx * S, ry * S, rz * S);
+        int lit = HURT ? Materials.lighten(mix(mat.lit(), 0xFF4A4A, .45f), .1f) : mat.lit();
+        MeshFx.body(BALL, POSE, mat.tile(), Materials.argb(ALPHA, lit), Materials.argb(ALPHA, lit), c.light(),
+                ALPHA < .999f ? c.translucent() : c.solid());
+    }
+
+    /** Hair styles for {@link #hairStyle}. */
+    private static final int BOB = 0, LONG = 1, PONY = 2, SPIKY = 3, MANE = 4, BUNS = 5, SWEPT = 6, BRAID = 7;
+
+    /**
+     * Anime hair over the skull: a crown that frames the face, a fringe of soft points over the brow, side locks, then
+     * the style's own shape behind. Strands sway with the walk.
+     */
+    private static void hairStyle(FxCanvas c, Material hair, double r, int style, double len) {
+        double hx = HEAD[0], hy = HEAD[1], hz = HEAD[2], sway = .05 * Math.sin(AGE * .05) + .12 * AMT;
+        blob(c, hair, hx, hy + r * .3, hz - r * .2, r * 1.08, r * .92, r * 1.04, 0, .25, 1);           // crown
+        blob(c, hair, hx, hy + r * .05, hz - r * .45, r * .98, r * .95, r * .75, 0, 0, 1);              // back of head
+        if (style == MANE || style == SWEPT) {
+            for (int k = -3; k <= 3; k++)                                                          // swept-back points
+                spike(c, hair, hx + k * r * .26, hy + r * (.75 - Math.abs(k) * .08), hz + r * .5,
+                        k * .25, .55, -1, r * (1.3 - Math.abs(k) * .1), r * .28);
+            for (int s = -1; s <= 1; s += 2)
+                spike(c, hair, hx + s * r * .45, hy + r * .55, hz + r * .72, s * .55, -.6, .2, r * .55, r * .14);
+        } else {
+            for (int k = -2; k <= 2; k++)                                                          // the fringe
+                spike(c, hair, hx + k * r * .28, hy + r * .62, hz + r * .62, k * .22, -1, .38,
+                        r * (.62 - Math.abs(k) * .06), r * .2);
+        }
+        if (style == SPIKY || style == MANE)
+            for (int k = 0; k < 7; k++) {
+                double a = -1.2 + k * .4;
+                spike(c, hair, hx + Math.sin(a) * r * .6, hy + r * .55 + Math.cos(a) * r * .3, hz - r * .35,
+                        Math.sin(a) * .9, .7 + Math.cos(a) * .4, -.6, r * (style == MANE ? 1.35 : .9), r * .3);
+            }
+        for (int s = -1; s <= 1; s += 2)                                                           // side locks
+            spike(c, hair, hx + s * r * .86, hy + r * .1, hz + r * .2, s * .12, -1, .1,
+                    r * (style == SPIKY || style == MANE || style == SWEPT ? .7 : 1.15), r * .2);
+        switch (style) {
+            case LONG -> {
+                panel(c, hair, hx, hy + r * .35, hz - r * .78, .04 * Math.sin(AGE * .05), -1, -.25 - sway, len, r * 2.1);
+                for (int s = -1; s <= 1; s += 2)
+                    panel(c, hair, hx + s * r * .72, hy, hz - r * .35, s * .15, -1, -.15 - sway, len * .8, r * .8);
+            }
+            case BOB -> {
+                for (int s = -1; s <= 1; s += 2)
+                    blob(c, hair, hx + s * r * .62, hy - r * .35, hz - r * .2, r * .5, r * .62, r * .72, s * .2, -1, 0);
+                blob(c, hair, hx, hy - r * .3, hz - r * .55, r * .95, r * .65, r * .6, 0, -1, 0);
+            }
+            case PONY -> {
+                double[] prev = {hx, hy + r * .7, hz - r * .8};
+                blob(c, GOLD, prev[0], prev[1], prev[2], r * .16, r * .16, r * .12, 0, 0, 1);
+                for (int k = 1; k <= 5; k++) {
+                    double[] p = {hx + Math.sin(AGE * .06 + k) * r * .12, hy + r * .7 - k * len * .2,
+                            hz - r * .9 - k * r * (.25 + sway) + k * k * r * .02};
+                    cap(c, hair, prev, p, r * (.3 - k * .035));
+                    prev = p;
+                }
+            }
+            case BUNS -> {
+                for (int s = -1; s <= 1; s += 2) {
+                    blob(c, hair, hx + s * r * .72, hy + r * .78, hz - r * .2, r * .36, r * .36, r * .36, 0, 0, 1);
+                    panel(c, hair, hx + s * r * .8, hy + r * .6, hz - r * .35, s * .2, -1, -.2 - sway, len, r * .45);
+                }
+            }
+            case BRAID -> {
+                double[] prev = {hx, hy - r * .2, hz - r * .8};
+                for (int k = 1; k <= 7; k++) {
+                    double[] p = {hx + Math.sin(AGE * .05 + k * .7) * r * .1, hy - r * .2 - k * len * .14,
+                            hz - r * .95 - k * r * sway * .5};
+                    blob(c, hair, p[0], p[1], p[2], r * .2, r * .17, r * .2, 0, 1, 0);
+                    prev = p;
+                }
+                blob(c, GOLD, prev[0], prev[1] - r * .15, prev[2], r * .12, r * .08, r * .12, 0, 1, 0);
+            }
+            case SWEPT -> {
+                for (int k = -1; k <= 1; k++)
+                    spike(c, hair, hx + k * r * .4, hy + r * .2, hz - r * .8, k * .2, -.5, -1, r * .9, r * .3);
+            }
+            default -> { }
+        }
     }
 
     private static void hairLong(FxCanvas c, Material hair, double r, double len) {
-        blob(c, hair, HEAD[0], HEAD[1] + r * .25, HEAD[2] - r * .12, r * 1.06, r * 1.02, r * 1.02, 0, .15, 1);
-        panel(c, hair, 0, HEAD[1] + r * .4, HEAD[2] - r * .7, .04 * Math.sin(AGE * .05), -1, -.25 - .1 * AMT, len, r * 2.1);
-        for (int s = -1; s <= 1; s += 2)
-            panel(c, hair, s * r * .85, HEAD[1], HEAD[2] + r * .1, s * .1, -1, .05, len * .55, r * .55);
+        hairStyle(c, hair, r, LONG, len);
     }
 
     private static void hairShort(FxCanvas c, Material hair, double r) {
-        blob(c, hair, HEAD[0], HEAD[1] + r * .3, HEAD[2] - r * .15, r * 1.05, r * .9, r * 1.02, 0, .3, 1);
-        for (int k = -2; k <= 2; k++)
-            spike(c, hair, k * r * .3, HEAD[1] + r * .7, HEAD[2] + r * .3, k * .2, .4, .8, r * .6, r * .25);
+        hairStyle(c, hair, r, SPIKY, 0);
     }
 
     private static void eyes(FxCanvas c, double x, double y, double z, int rgb) {
+        if (FACE_DONE) return;                                                                 // the anime face has its own
         eyesAt(c, HEAD, x, y, z, .028, rgb);
     }
 
+    /** A creature's eyes: glossy dark beads with a white catch-light, ringed with the key's light. */
     private static void eyesAt(FxCanvas c, double[] head, double x, double y, double z, double r, int rgb) {
+        Material bead = m(Tile.PORCELAIN, mix(rgb, 0x120E22, .7f));
         for (int s = -1; s <= 1; s += 2) {
-            gball(c, head[0] + s * x, head[1] + y, head[2] + z, r, 1f, 0xFFF8E0);
-            gball(c, head[0] + s * x, head[1] + y, head[2] + z - .005, r * 1.9, .45f, rgb);
+            double ex = head[0] + s * x, ey = head[1] + y, ez = head[2] + z;
+            blob(c, bead, ex, ey, ez, r * 1.15, r * 1.35, r * .9, s * .4, 0, 1);
+            gball(c, ex - s * r * .35, ey + r * .45, ez + r * .75, r * .42, 1f, 0xFFFFFF);
+            gball(c, ex, ey, ez, r * 1.9, .3f, rgb);
         }
     }
 
