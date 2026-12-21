@@ -30,7 +30,9 @@ public final class ClientEvents {
             TRAVEL = key("movement_form", 72),
             // Step 4.2 (Evan, Dec 18): hold G to charge Mana (was J until Evan moved it, Dec 19).
             CHARGE = key("charge_mana", 71),
-            UNISON = key("unison", 85),
+            // Evan (Dec 21): keys most players never press stay unbound so they don't take up letters. Unison Raid needs a
+            // partner and is rare; new id so old saved U bindings don't carry over. Bind it under Controls.
+            UNISON = key("unison_raid", InputConstants.UNKNOWN.getValue()),
             // Step 3.12b, Evan (Dec 15): C casts the Level 1 dash (and fires the Exceed's tap while it carries you).
             DODGE = key("dodge", 67),
             // Step 4.5: hold Z at a Loadout Lacrima for the spell wheel (Evan, Dec 19: only where loadouts change anyway).
