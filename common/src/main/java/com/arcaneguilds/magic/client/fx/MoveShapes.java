@@ -220,16 +220,17 @@ public final class MoveShapes {
      * streaks off the tips. The server sends Storm Shred's two pulses as two strikes, so one each.
      */
     public static void stormShred(FxTarget out, Frame fr, double z, double age, int blades, int light) {
+        FxMesh blade = Primitives.crescent(1.15, 1.2, .22, .09, 10);
         for (int k = 0; k < blades; k++) {
             double zz = z - k * 1.1;
             if (zz < .25) continue;
             double s = k == 0 ? 1 : .8, roll = 1.25 + k * .5;
             fr.at(0, -.1, zz, A);
-            for (int layer = 0; layer < 2; layer++) { // an outer blade of air with a brighter one riding inside it
-                double r = (1.15 - layer * .3) * s;
-                POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).roll(roll).scale(r, 1, r);
-                ElementFeel.stream(out, ElementFeel.Feel.WIND, POSE, ElementFeel.Flow.ARC, 0, 1.3, .34 * s, .26 * s, 0xBDE8D0, layer == 1, age, k * 2 + layer, false);
-            }
+            POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).roll(roll).scale(1.15 * s, 1, 1.15 * s); // the air it drags
+            ElementFeel.stream(out, ElementFeel.Feel.WIND, POSE, ElementFeel.Flow.ARC, 0, 1.3, .34 * s, .26 * s, 0xBDE8D0, false, age, k * 2, false);
+            fr.at(0, -.1, zz + .22 * s, A);
+            POSE.origin(A[0], A[1], A[2]).axes(fr.r, fr.u, fr.f).roll(roll).scale(s); // and the hard edge in front of it
+            cel(out, blade, Materials.WIND, 0xEAFBEF, light, true);
             for (int tip = -1; tip <= 1; tip += 2) {
                 double tx = Math.cos(roll) * tip * .45 * s, ty = -Math.sin(roll) * tip * .45 * s;
                 ribbon(out, fr, tx, -.1 + ty, zz - .25 * s, Math.min(zz, 1.1), .1, 0xC4EBCC, .7f);
