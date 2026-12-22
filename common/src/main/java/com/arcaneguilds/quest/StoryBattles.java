@@ -844,6 +844,13 @@ public final class StoryBattles {
                 Entity foe = storyLevel.getEntity(fid);
                 if (foe != null && !foe.isRemoved()) foe.discard();
             }
+            // Defensive sweep: discard any foe tagged for this slot even if its UUID drifted
+            var slotBox = new AABB(b.origin).inflate(72);
+            for (Mob stray : storyLevel.getEntitiesOfClass(Mob.class, slotBox,
+                    m -> PlayerStore.INSTANCE.extra(m).contains(FOE_SLOT)
+                            && PlayerStore.INSTANCE.extra(m).getInt(FOE_SLOT) == slot)) {
+                stray.discard();
+            }
             for (ServerPlayer sp : new ArrayList<>(storyLevel.players())) {
                 if (StoryBattleRules.slotAt(sp.getX()) == slot || b.inside.contains(sp.getUUID())) {
                     restoreHome(sp);

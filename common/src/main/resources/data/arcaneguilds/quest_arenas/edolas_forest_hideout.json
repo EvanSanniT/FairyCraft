@@ -1,0 +1,49 @@
+{
+  "id": "edolas_forest_hideout",
+  "title": "Edolas Forest Hideout",
+  "structure": "arcaneguilds:story/edolas_forest_hideout",
+  "version": 1,
+  "time_of_day": 14000,
+  "player_spawn": [
+    26,
+    2,
+    10
+  ],
+  "boss_spawn": [
+    26,
+    2,
+    40
+  ],
+  "minion_spawns": [
+    [
+      18,
+      2,
+      36
+    ],
+    [
+      34,
+      2,
+      36
+    ],
+    [
+      14,
+      2,
+      30
+    ],
+    [
+      38,
+      2,
+      30
+    ],
+    [
+      20,
+      2,
+      42
+    ],
+    [
+      32,
+      2,
+      42
+    ]
+  ]
+}

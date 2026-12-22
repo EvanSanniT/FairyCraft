@@ -229,19 +229,20 @@ public class StoryBattleTests {
         var arenas = StoryArenas.active();
         var errs = arenas.validateStructures(story);
         h.assertTrue(errs.isEmpty(), "Arena validation errors: " + errs);
+        h.assertTrue(arenas.arenas().size() >= 45, "Expected all 45 story battle arenas, found " + arenas.arenas().size());
 
-        // Build each bundled arena in its own slot and verify solid ground + 3 free air blocks above spawns
+        // Build representative arenas from Part 1 and Part 2C templates and verify solid floor + 3 free air blocks
         var p = Step43Tests.mage(h);
         var q = QuestCatalog.active().quest("hakobe/the_ape_king");
         int s0 = StoryBattles.startOrRejoin(p, q, 1, "hakobe_cave", 0);
         ServerPlayer p2 = Step43Tests.mage(h);
-        int s1 = StoryBattles.startOrRejoin(p2, q, 1, "eisenwald_station", 0);
+        int s1 = StoryBattles.startOrRejoin(p2, q, 1, "domus_flau_arena", 0);
         ServerPlayer p3 = Step43Tests.mage(h);
-        int s2 = StoryBattles.startOrRejoin(p3, q, 1, "galuna_temple", 0);
+        int s2 = StoryBattles.startOrRejoin(p3, q, 1, "tenrou_airship", 0);
         h.runAfterDelay(110, () -> {
             checkArenaSpawns(h, story, s0, "hakobe_cave");
-            checkArenaSpawns(h, story, s1, "eisenwald_station");
-            checkArenaSpawns(h, story, s2, "galuna_temple");
+            checkArenaSpawns(h, story, s1, "domus_flau_arena");
+            checkArenaSpawns(h, story, s2, "tenrou_airship");
             StoryBattles.end(h.getLevel().getServer(), s0);
             StoryBattles.end(h.getLevel().getServer(), s1);
             StoryBattles.end(h.getLevel().getServer(), s2);

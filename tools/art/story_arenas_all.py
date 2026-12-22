@@ -8,6 +8,7 @@ Supports --batch 1..5 (3 chapters per batch) or --all.
 Every arena is <= 56x32x56 (well under 64x40x64), enclosed with a backdrop so no void shows
 from the fight floor, well-lit, and guarantees solid floor + 3 free air blocks at every spawn.
 """
+from __future__ import annotations
 import argparse
 import gzip
 import json
