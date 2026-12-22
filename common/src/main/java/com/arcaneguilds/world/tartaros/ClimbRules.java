@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * The floor climb in a party's Cube run (Evan, Dec 19): pure rules. Every floor has a fight. A floor's demons rise one
  * after another, by themselves, as soon as the party reaches them; when its last demon falls, the whole party is lifted
- * to the next floor. The shared Cube ({@code /tartaros enter}) keeps its walk-in keepers.
+ * to the next floor. {@code /tartaros enter} and {@code /tartaros run} both start a run; the shared Cube keeps its walk-in keepers.
  *
  * <p>The nine keepers and the King are spread over the six levels. On the Nine Gates the fights stay in the keepers' own
  * chambers; on the other floors they are held on an open arena in the hall (spots {@code arena_<floor>} in
