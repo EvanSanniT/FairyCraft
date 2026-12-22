@@ -247,7 +247,7 @@
   "arcaneguilds.effects.full": "Full",
   "arcaneguilds.effects.balanced": "Balanced",
   "arcaneguilds.effects.minimal": "Minimal",
-  "arcaneguilds.effects.tip": "How many magic particles you see. Pick Balanced or Minimal if big fights run slowly. Spell shapes always show.",
+  "arcaneguilds.effects.tip": "How many magic particles you see. Pick Balanced or Minimal if big fights run slowly. Minimal also leaves out the ink outlines. Spell shapes always show.",
   "arcaneguilds.shake.on": "Magic camera shake: on",
   "arcaneguilds.shake.off": "Magic camera shake: off",
   "arcaneguilds.callouts.on": "Move callouts: on",
