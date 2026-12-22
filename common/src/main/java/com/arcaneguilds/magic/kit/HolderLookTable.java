@@ -165,7 +165,7 @@ public final class HolderLookTable {
             pool_p8_card_magic_double_down                   cards      2  1.2    0 1
             pool_p8_card_magic_fold                          deck       4  1.0    0 2
             pool_p8_card_magic_house_rules                   cards      6  1.1    0 2
-            pool_p8_card_magic_jokers_switch                 cards      1  1.1    0 3
+            pool_p8_card_magic_jokers_switch                 cards      1  1.3    0 3
             pool_p8_card_magic_pair_of_hearts                deck       2  1.3    0 0
             pool_p8_card_magic_straight_flush                cards      5  1.0    0 1
             pool_p8_card_magic_three_of_clubs                cards      3  1.1    0 2
