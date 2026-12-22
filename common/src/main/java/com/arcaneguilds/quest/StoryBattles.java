@@ -84,6 +84,7 @@ public final class StoryBattles {
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, ArcaneGuilds.id("story"));
     static final String HOME = "arcaneguilds.story_home";
     static final String FOE_SLOT = "arcaneguilds.story_battle";
+    static final String FOE_TASK = "arcaneguilds.story_task";
     static final String FOE_REMATCH = "arcaneguilds.story_rematch";
     private static final String SLOT_DATA_FILE = "arcaneguilds_story_slots";
 
@@ -689,36 +690,70 @@ public final class StoryBattles {
     private static void spawnBattleFoes(ServerLevel level, Battle b) {
         Quest q = QuestCatalog.active().quest(b.questId);
         if (q == null || b.taskIndex < 0 || b.taskIndex >= q.tasks().size()) return;
-        Task t = q.tasks().get(b.taskIndex);
-        int count = t.need();
         b.scaledFor = Math.max(1, b.members.size());
-        for (int i = 0; i < count; i++) {
-            BlockPos local = (t.role() == Role.BOSS || t.role() == Role.MINIBOSS) && i == 0
-                    ? b.arena.bossSpawn()
-                    : b.arena.minionSpawn(i);
-            BlockPos worldAt = b.origin.offset(local);
-            Mob foe = Quests.spawnFoe(level, t, q, b.owner, worldAt);
-            if (foe == null) continue;
-            // Snap cleanly onto the exact arena spawn point (do not let heightmap jump onto roofs)
-            foe.moveTo(worldAt.getX() + 0.5, worldAt.getY(), worldAt.getZ() + 0.5, foe.getYRot(), 0);
-            if (t.role() == Role.BOSS && b.scaledFor > 1) {
-                var hp = foe.getAttribute(Attributes.MAX_HEALTH);
-                if (hp != null) {
-                    // Quests.spawnFoe already multiplied by Party.nearby(owner) — normalize to actual battle count
-                    var ownerP = level.getServer().getPlayerList().getPlayer(b.owner);
-                    int oldCount = ownerP == null ? 1 : Math.max(1, Party.nearby(ownerP).size());
-                    double ratio = FairFights.partyHealthMult(b.scaledFor) / FairFights.partyHealthMult(oldCount);
-                    hp.setBaseValue(hp.getBaseValue() * ratio);
-                    foe.setHealth(foe.getMaxHealth());
-                }
+        List<Integer> group = new ArrayList<>();
+        group.add(b.taskIndex);
+        Task firstTask = q.tasks().get(b.taskIndex);
+        for (int nextIdx = b.taskIndex + 1; nextIdx < q.tasks().size(); nextIdx++) {
+            Task nt = q.tasks().get(nextIdx);
+            if (nt.together() && nt.type() == TaskType.DEFEAT && nt.at().equals(firstTask.at())) {
+                group.add(nextIdx);
+            } else {
+                break;
             }
-            var extra = PlayerStore.INSTANCE.extra(foe);
-            extra.putInt(FOE_SLOT, b.slot);
-            if (b.rematchLevel > 0) extra.putInt(FOE_REMATCH, b.rematchLevel);
-            b.foeIds.add(foe.getUUID());
         }
+        int totalNeeded = 0;
+        int spawnOffset = 0;
+        for (int taskIdx : group) {
+            Task t = q.tasks().get(taskIdx);
+            int count = t.need();
+            totalNeeded += count;
+            for (int i = 0; i < count; i++) {
+                BlockPos local = (t.role() == Role.BOSS || t.role() == Role.MINIBOSS) && spawnOffset == 0
+                        ? b.arena.bossSpawn()
+                        : b.arena.minionSpawn(spawnOffset);
+                spawnOffset++;
+                BlockPos worldAt = b.origin.offset(local);
+                Mob foe = Quests.spawnFoe(level, t, q, b.owner, worldAt);
+                if (foe == null) continue;
+                foe.moveTo(worldAt.getX() + 0.5, worldAt.getY(), worldAt.getZ() + 0.5, foe.getYRot(), 0);
+                if (t.role() == Role.BOSS && b.scaledFor > 1) {
+                    var hp = foe.getAttribute(Attributes.MAX_HEALTH);
+                    if (hp != null) {
+                        var ownerP = level.getServer().getPlayerList().getPlayer(b.owner);
+                        int oldCount = ownerP == null ? 1 : Math.max(1, Party.nearby(ownerP).size());
+                        double ratio = FairFights.partyHealthMult(b.scaledFor) / FairFights.partyHealthMult(oldCount);
+                        hp.setBaseValue(hp.getBaseValue() * ratio);
+                        foe.setHealth(foe.getMaxHealth());
+                    }
+                }
+                if (b.rematchLevel > 1) {
+                    applyRematchStats(foe, b.rematchLevel);
+                }
+                var extra = PlayerStore.INSTANCE.extra(foe);
+                extra.putInt(FOE_SLOT, b.slot);
+                extra.putInt(FOE_TASK, taskIdx);
+                if (b.rematchLevel > 0) extra.putInt(FOE_REMATCH, b.rematchLevel);
+                b.foeIds.add(foe.getUUID());
+            }
+        }
+        b.needed = Math.max(1, totalNeeded);
         level.playSound(null, b.origin.offset(b.arena.bossSpawn()), SoundEvents.RAID_HORN.value(),
                 SoundSource.HOSTILE, 0.9f, 1.0f);
+    }
+
+    private static void applyRematchStats(Mob foe, int level) {
+        double hpMult = level == 2 ? 1.5 : 2.0;
+        double dmgMult = level == 2 ? 1.25 : 1.5;
+        var hp = foe.getAttribute(Attributes.MAX_HEALTH);
+        if (hp != null) {
+            hp.setBaseValue(hp.getBaseValue() * hpMult);
+            foe.setHealth(foe.getMaxHealth());
+        }
+        var dmg = foe.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (dmg != null) {
+            dmg.setBaseValue(dmg.getBaseValue() * dmgMult);
+        }
     }
 
     private static void rescaleBossForLateJoin(ServerLevel level, Battle b) {
@@ -753,12 +788,14 @@ public final class StoryBattles {
         Quest q = QuestCatalog.active().quest(b.questId);
         // Credit goes ONLY to players currently inside THIS battle slot
         if (q != null && b.rematchLevel == 0) {
+            int taskIdx = PlayerStore.INSTANCE.extra(victim).contains(FOE_TASK)
+                    ? PlayerStore.INSTANCE.extra(victim).getInt(FOE_TASK)
+                    : b.taskIndex;
             for (UUID pid : new ArrayList<>(b.inside)) {
                 ServerPlayer sp = victim.getServer().getPlayerList().getPlayer(pid);
                 if (sp == null) continue;
                 if (Quests.active(sp, q.id())) {
-                    int at = Quests.current(q, Quests.progress(sp, q.id()));
-                    if (at == b.taskIndex) Quests.advance(sp, q, at, 1);
+                    Quests.advance(sp, q, taskIdx, 1);
                 }
             }
         }

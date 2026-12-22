@@ -51,6 +51,18 @@
           "text": "Enter the frozen halls of Sun Village"
         },
         {
+          "type": "defeat",
+          "target": "minecraft:skeleton",
+          "count": 1,
+          "name": "Treasure Hunter Sniper",
+          "role": "miniboss",
+          "at": "sun_village_hall",
+          "scale": 1.2,
+          "tint": "38BDF8",
+          "style": "sniper",
+          "text": "Defeat the Treasure Hunter Sniper"
+        },
+        {
           "type": "collect",
           "target": "minecraft:snowball",
           "count": 16,

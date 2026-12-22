@@ -856,7 +856,7 @@ public final class Quests {
             }
             mob.setTarget(foeOf);
         }
-        QuestFoeAi.track(mob, t.role());  // Part 5: side-steps, keeps distance, specials with a body tell
+        QuestFoeAi.track(mob, t.role(), t.style());  // Part 5 + Part 2A: side-steps, keeps distance, themed specials
         return mob;
     }
 

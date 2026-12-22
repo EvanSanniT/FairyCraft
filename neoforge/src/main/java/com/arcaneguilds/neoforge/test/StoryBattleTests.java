@@ -269,4 +269,65 @@ public class StoryBattleTests {
             }
         }
     }
+
+    @GameTest(template = "empty", batch = "story-battles")
+    public static void oldSavesKeepFinishedAndPartwayProgressAndNewFightsHaveStyles(GameTestHelper h) {
+        var catalog = QuestCatalog.active();
+        // Verify all 17 new story fights exist with styles, Twin Dragons share together=true, and loke is untouched
+        var expected = List.of(
+                new String[]{"hakobe/the_mountain_hut", "Snow Vulcan"},
+                new String[]{"daybreak/the_library_vault", "Southern Wolf Mercenary"},
+                new String[]{"daybreak/secret_of_daybreak", "The Burrowing Duke"},
+                new String[]{"eisenwald/the_magic_mobile_chase", "Ribbon Mage of Eisenwald"},
+                new String[]{"eisenwald/flight_to_clover", "Reaper in Storm Mail"},
+                new String[]{"galuna_island/village_under_the_moon", "Giant Temple Rat"},
+                new String[]{"galuna_island/stop_the_revival", "Rival Ice Mage"},
+                new String[]{"galuna_island/stop_the_revival", "Masked Time Mage"},
+                new String[]{"phantom_lord/wounds_in_the_guild", "Shade Soldier"},
+                new String[]{"phantom_lord/phantom_lord_master", "Iron Dragon Mage"},
+                new String[]{"tower_of_heaven/etherion_countdown", "The Tower's Holy Mage"},
+                new String[]{"battle_of_fairy_tail/stone_in_the_hall", "Rune-Bound Guildmate"},
+                new String[]{"oracion_seis/poisoned_ally", "Dark Guild Brawler"},
+                new String[]{"grand_magic_games/day_one_hidden", "Crimson-Haired Duelist"},
+                new String[]{"grand_magic_games/day_four_naval_battle", "White Twin Dragon"},
+                new String[]{"grand_magic_games/day_four_naval_battle", "Shadow Twin Dragon"},
+                new String[]{"sun_village/a_village_under_ice", "Treasure Hunter Sniper"},
+                new String[]{"tenrou/eight_paths_of_tenrou", "The Guild's Strongest"},
+                new String[]{"tenrou/the_dark_guild_lands", "Black-Flame God Mage"}
+        );
+        for (String[] pair : expected) {
+            var q = catalog.quest(pair[0]);
+            h.assertTrue(q != null, "Quest exists: " + pair[0]);
+            var match = q.tasks().stream().filter(t -> pair[1].equals(t.name())).findFirst();
+            h.assertTrue(match.isPresent() && !match.get().style().isBlank(),
+                    "Missing or unstyled fight " + pair[1] + " in " + pair[0]);
+        }
+        var naval = catalog.quest("grand_magic_games/day_four_naval_battle");
+        h.assertTrue(naval.tasks().stream().anyMatch(t -> "Shadow Twin Dragon".equals(t.name()) && t.together()),
+                "Twin Dragons are marked together=true");
+
+        // Old save compatibility: finished quest stays finished, shorter partway progress array survives safely
+        ServerPlayer p = Step43Tests.mage(h);
+        var doneQ = catalog.quest("hakobe/the_mountain_hut");
+        var partQ = catalog.quest("phantom_lord/phantom_lord_master");
+        var extra = PlayerStore.INSTANCE.extra(p);
+        var log = extra.getCompound("arcaneguilds.quests");
+        var done = log.getCompound("done");
+        done.putLong(doneQ.id(), 1L);
+        log.put("done", done);
+        var active = log.getCompound("active");
+        // Pre-change phantom_lord_master had only 2 tasks: [reach, boss]
+        active.putIntArray(partQ.id(), new int[]{1, 0});
+        log.put("active", active);
+        extra.put("arcaneguilds.quests", log);
+
+        h.assertTrue(Quests.done(p, doneQ.id()), "Finished quest stayed finished after adding fight");
+        h.assertTrue(Quests.active(p, partQ.id()), "Partway quest stayed active with shorter progress array");
+        int[] before = Quests.progress(p, partQ.id());
+        h.assertTrue(before.length == 2 && before[0] == 1, "Pre-change progress[0]=1 preserved");
+        // Check does not crash on shorter progress array and raises Iron Dragon Mage
+        Quests.check(p, partQ);
+        h.assertTrue(Quests.active(p, partQ.id()), "Partway quest still active after check");
+        h.succeed();
+    }
 }

@@ -88,6 +88,18 @@
           "text": "Step onto the Domus Flau arena floor"
         },
         {
+          "type": "defeat",
+          "target": "minecraft:witch",
+          "count": 1,
+          "name": "Crimson-Haired Duelist",
+          "role": "miniboss",
+          "at": "domus_flau_arena",
+          "scale": 1.2,
+          "tint": "EF4444",
+          "style": "hair",
+          "text": "Defeat the Crimson-Haired Duelist"
+        },
+        {
           "type": "action",
           "target": "dodge",
           "count": 12,
@@ -206,6 +218,31 @@
           "type": "reach",
           "target": "domus_flau_arena",
           "text": "Dive into the Domus Flau water sphere"
+        },
+        {
+          "type": "defeat",
+          "target": "minecraft:vindicator",
+          "count": 1,
+          "name": "White Twin Dragon",
+          "role": "miniboss",
+          "at": "domus_flau_arena",
+          "scale": 1.2,
+          "tint": "F8FAFC",
+          "style": "white_dragon",
+          "text": "Defeat the White Twin Dragon"
+        },
+        {
+          "type": "defeat",
+          "target": "minecraft:wither_skeleton",
+          "count": 1,
+          "name": "Shadow Twin Dragon",
+          "role": "miniboss",
+          "at": "domus_flau_arena",
+          "scale": 1.2,
+          "tint": "334155",
+          "style": "shadow_dragon",
+          "text": "Defeat the Shadow Twin Dragon",
+          "together": true
         },
         {
           "type": "hit",

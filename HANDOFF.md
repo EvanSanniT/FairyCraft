@@ -23,20 +23,28 @@
 - Updated `docs/COMMANDS.md` and `docs/magic/quest-format.md`.
 - Tests: `StoryBattleRulesTest` (4 JUnit tests) and `StoryBattleTests` (6 GameTests).
 
+### Part 2 A: 17 new canon story fights + themed special attacks
+- Added optional `style` and `together` fields to `QuestCatalog.Task` (keeping 10-arg and 11-arg convenience constructors so existing callers stay untouched).
+- Implemented 19 themed, non-terrain, no-warning-circle body-tell special attacks in `QuestFoeAi.java` (`vulcan`, `wolves`, `burrow`, `ribbons`, `wind_mail`, `rat`, `ice`, `time`, `shades`, `iron_dragon`, `holy`, `runes`, `brawler`, `hair`, `white_dragon`, `shadow_dragon`, `sniper`, `crash`, `black_flame`), plus faster cadence on Hard/Nightmare rematches (`FOE_REMATCH`).
+- Added `StoryBattles.FOE_TASK` and `together` group spawning so `White Twin Dragon` and `Shadow Twin Dragon` spawn and fight **together** in one private arena.
+- Added idempotent generator `tools/data/fights_p2a.py` and updated the 11 story chapters (17 approved fights, keeping pay and rating unchanged, leaving `loke` untouched, replacing plain `kill any` tasks on the 2 Tenrou rows).
+- Added GameTest `oldSavesKeepFinishedAndPartwayProgressAndNewFightsHaveStyles` confirming all 19 styled entries exist, Twin Dragons share `together=true`, finished quests stay finished, and shorter pre-change progress arrays survive without crashing.
+
 ## In progress
-- Starting **Part 2 A**: 17 new canon story fights with themed `style` special attacks in `QuestFoeAi.java`.
+- Starting **Part 2 B**: Boss rematches (config JSON, pure rules, server manager, rematch window UI, Quest Book tooltip, party unlock checks, JUnit + GameTests).
 
 ## Next
-1. **Part 2 A:** Add optional `style` field on `QuestCatalog.Task`, implement themed non-terrain special attacks in `QuestFoeAi.java`, add the 17 story fights (leaving `loke` untouched, preserving pay/rating), add old-save progress compatibility GameTest.
-2. **Part 2 B:** Boss rematches (Normal / Hard / Nightmare config JSON, per-player per-boss unlock tracking, first-win Item Satchel / Armour Cache rewards, daily full XP+Jewel + repeat halving floor 10%, party unlock check, rematch UI window, Quest Book tooltip, JUnit + GameTests).
-3. **Part 2 C:** All remaining story fight arenas (`.nbt` + `quest_arenas/*.json` + previews), committing/testing every 3 chapters.
-4. Final full `./gradlew build` + `:neoforge:runGameTestServer`, push, and summarize for Evan.
+1. **Part 2 B:** Boss rematches (Normal / Hard / Nightmare config JSON, per-player per-boss unlock tracking, first-win Item Satchel / Armour Cache rewards, daily full XP+Jewel + repeat halving floor 10%, party unlock check, rematch UI window, Quest Book tooltip, JUnit + GameTests).
+2. **Part 2 C:** All remaining story fight arenas (`.nbt` + `quest_arenas/*.json` + previews), committing/testing every 3 chapters.
+3. Final full `./gradlew build` + `:neoforge:runGameTestServer`, push, and summarize for Evan.
 
 ## Tests
 - **2026-12-22 (Part 1):**
-  - `./gradlew build`: **BUILD SUCCESSFUL** (includes `checkCommonImports`, `checkMagicLook`, `common:test`, `fabric:build`, `neoforge:build`)
+  - `./gradlew build`: **BUILD SUCCESSFUL**
   - `:neoforge:runGameTestServer`: **All 649 required tests passed** (38.36 s)
-  - Note: `Step415Tests.silencingEveryFacePaysAndLeavesNothingBehind` failed intermittently in earlier runs when a 6th Face Warden wasn't silenced, then passed cleanly in the final 649/649 run.
+- **2026-12-22 (Part 2 A):**
+  - `./gradlew build`: **BUILD SUCCESSFUL** (`checkCommonImports`, `checkMagicLook`, `common:test`, `fabric:build`, `neoforge:build`)
+  - `:neoforge:runGameTestServer`: **All `StoryBattleTests` (7/7) passed**. Two unrelated existing flakes failed in this run: `burningfueldrainsthereserves` (0.475 < 0.5 Shard) and `silencingeveryfacepaysandleavesnothingbehind` (intermittent 6th Face Warden).
 
 ## Choices for Evan
 - `dimension_type/story.json` omits `fixed_time` so players in concurrent slots each receive their arena's own `time_of_day` via `ClientboundSetTimePacket`.

@@ -123,6 +123,18 @@
       "done": "The poison's out. He'll fight again.",
       "tasks": [
         {
+          "type": "defeat",
+          "target": "minecraft:piglin_brute",
+          "count": 2,
+          "name": "Dark Guild Brawler",
+          "role": "miniboss",
+          "at": "worth_woodsea",
+          "scale": 1.2,
+          "tint": "F97316",
+          "style": "brawler",
+          "text": "Defeat the 2 Dark Guild Brawlers"
+        },
+        {
           "type": "collect",
           "target": "minecraft:spider_eye",
           "count": 6

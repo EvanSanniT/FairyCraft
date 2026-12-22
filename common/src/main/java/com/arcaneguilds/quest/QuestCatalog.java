@@ -83,11 +83,21 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
 
     /**
      * One task. {@code scale} sizes a raised foe via {@code Attributes.SCALE} (1.0 default), {@code tint} is a hex RGB
-     * colour (-1 for none) used for the foe's glow outline and nameplate, and {@code fx} adds a visual-only boss aura
-     * such as {@code "lightning"}.
+     * colour (-1 for none) used for the foe's glow outline and nameplate, {@code fx} adds a visual-only boss aura
+     * such as {@code "lightning"}, and {@code style} picks a themed special attack in {@link QuestFoeAi}.
      */
     public record Task(TaskType type, String target, int count, String text, String name, Role role, String at,
-                       double scale, int tint, String fx) {
+                       double scale, int tint, String fx, String style, boolean together) {
+        public Task(TaskType type, String target, int count, String text, String name, Role role, String at,
+                    double scale, int tint, String fx) {
+            this(type, target, count, text, name, role, at, scale, tint, fx, "", false);
+        }
+
+        public Task(TaskType type, String target, int count, String text, String name, Role role, String at,
+                    double scale, int tint, String fx, String style) {
+            this(type, target, count, text, name, role, at, scale, tint, fx, style, false);
+        }
+
         public int need() {
             return type == TaskType.RATING || type == TaskType.BOUNTY ? 1 : Math.max(1, count);
         }
@@ -270,7 +280,8 @@ public record QuestCatalog(Map<String, Chapter> chapters, Map<String, Quest> que
             int tint = tintStr.isBlank() ? -1 : (int) Long.parseLong(tintStr.startsWith("#") ? tintStr.substring(1) : tintStr, 16);
             tasks.add(new Task(TaskType.of(str(t, "type", "talk")), str(t, "target", ""),
                     t.has("count") ? t.get("count").getAsInt() : 1, str(t, "text", ""), str(t, "name", ""),
-                    Role.of(str(t, "role", "")), str(t, "at", ""), scale, tint, str(t, "fx", "")));
+                    Role.of(str(t, "role", "")), str(t, "at", ""), scale, tint, str(t, "fx", ""), str(t, "style", ""),
+                    t.has("together") && t.get("together").getAsBoolean()));
         }
         Reward reward = Reward.NONE;
         if (j.has("rewards")) {
