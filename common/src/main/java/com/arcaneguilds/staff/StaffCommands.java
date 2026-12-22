@@ -78,11 +78,13 @@ public final class StaffCommands {
                 .then(number("level", "level", 1, 100, (c, p) -> {
                     needMagic(p);
                     Progression.setLevel(p, IntegerArgumentType.getInteger(c, "level"));
+                    StaffSetups.refresh(p);
                     return name(p) + " is now " + rank(p);
                 }))
                 .then(number("prestige", "prestige", 0, 5, (c, p) -> {
                     needMagic(p);
                     Progression.setPrestige(p, IntegerArgumentType.getInteger(c, "prestige"));
+                    StaffSetups.refresh(p);
                     return name(p) + " is now " + rank(p);
                 }))
                 .then(number("xp", "amount", 1, 100_000_000, (c, p) -> {
