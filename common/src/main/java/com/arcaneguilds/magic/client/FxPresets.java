@@ -1422,7 +1422,7 @@ final class FxPresets {
                 case SLASH -> Pose.SWORD_SLASH;
                 case OVERHEAD -> Pose.OVERHEAD;
                 case GUARD, CHARGE -> Pose.TWO_HAND_CHARGE;
-                case THRUST, EVADE -> Pose.ARM_THRUST;
+                case THRUST, EVADE -> Pose.PALM_THRUST;
             };
             Preset p = reg(spec.id(), spec.material(), Mark.SLASH, pose)
                     .groundSeal().projectileTrail().duration(18).benchRange(8);

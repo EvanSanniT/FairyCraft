@@ -170,7 +170,20 @@ public final class RequipShapes {
             e("weapon_cleave", "sabre_feint", Materials.STEEL, 0xDCE4F0, 0xC0392B, "iron", PoseHint.SLASH, 3, 1.05, 1),
             e("weapon_dash_slash", "sabre_feint", Materials.STEEL, 0xE6ECF4, 0xFFE680, "white", PoseHint.THRUST, 2, 1.0, 2),
             e("weapon_lunge", "sabre_feint", Materials.STEEL, 0xD2DAE6, 0xFFFFFF, "iron", PoseHint.THRUST, 1, 1.05, 3),
-            e("weapon_slam", "hammer_slam", Materials.IRON, 0xC8D0DC, 0xFFE680, "iron", PoseHint.OVERHEAD, 1, 1.05, 4)
+            e("weapon_slam", "hammer_slam", Materials.IRON, 0xC8D0DC, 0xFFE680, "iron", PoseHint.OVERHEAD, 1, 1.05, 4),
+
+            // ---- Part 8 Requip Pool (11 unique; pool_p8_requip_dagger_recall left for Claude) ----
+            e("pool_p8_requip_banner_of_the_knight", "knight_banner", Materials.CELESTIAL, 0xE8C868, 0xC0392B, "white", PoseHint.OVERHEAD, 3, 1.05, 0),
+            e("pool_p8_requip_chain_flail", "chain_flail", Materials.IRON, 0x6E7684, 0xD84A38, "iron", PoseHint.SLASH, 7, 1.08, 0),
+            e("pool_p8_requip_draw_cut", "iaido_draw", Materials.STEEL, 0xDCE6F8, 0x6C5CE7, "white", PoseHint.GUARD, 2, 1.0, 0),
+            e("pool_p8_requip_estoc", "estoc_pierce", Materials.STEEL, 0xEBF2FF, 0x74C0FC, "white", PoseHint.THRUST, 4, 1.08, 0),
+            e("pool_p8_requip_executioners_sword", "executioner_cleave", Materials.IRON, 0x58606E, 0xC0392B, "shadow", PoseHint.OVERHEAD, 1, 1.22, 0),
+            e("pool_p8_requip_jousting_lance", "joust_lance", Materials.STEEL, 0xF5EFE0, 0xC0392B, "white", PoseHint.THRUST, 3, 1.15, 0),
+            e("pool_p8_requip_pavise", "pavise_wall", Materials.IRON, 0x9AA6B8, 0xC0392B, "iron", PoseHint.GUARD, 3, 1.12, 0),
+            e("pool_p8_requip_rapier_salute", "rapier_salute", Materials.STEEL, 0xF0F4FA, 0xF4D03F, "white", PoseHint.THRUST, 2, 1.0, 0),
+            e("pool_p8_requip_swordbreaker", "swordbreaker_parry", Materials.IRON, 0x7C8492, 0xF5B041, "iron", PoseHint.GUARD, 3, 1.0, 0),
+            e("pool_p8_requip_twin_scabbards", "twin_scabbards", Materials.STEEL, 0x4E6A8E, 0xF4D03F, "iron", PoseHint.GUARD, 2, 1.0, 0),
+            e("pool_p8_requip_vaulting_staff", "vault_staff", Materials.STEEL, 0xB8D0C8, 0x58D68D, "wind", PoseHint.EVADE, 2, 1.05, 0)
     );
 
     private static Map.Entry<String, Spec> e(String slug, String kind, Material mat, int primary, int accent,
@@ -236,6 +249,17 @@ public final class RequipShapes {
             case "blade_whip" -> bladeWhip(c, f, spec, lit, accent, core, reach, u, age, fade, sc, low);
             case "element_wave" -> elementWave(c, f, spec, lit, accent, core, reach, u, age, fade, sc, low);
             case "evade_parry" -> evadeParry(c, f, spec, lit, accent, core, u, age, fade, sc, low);
+            case "knight_banner" -> knightBanner(c, f, spec, lit, accent, core, u, age, fade, sc, low);
+            case "chain_flail" -> chainFlail(c, f, spec, lit, accent, core, size, u, age, fade, sc, low);
+            case "iaido_draw" -> iaidoDraw(c, f, spec, lit, accent, core, u, age, fade, sc, low);
+            case "estoc_pierce" -> estocPierce(c, f, spec, lit, accent, core, reach, u, age, fade, sc, low);
+            case "executioner_cleave" -> executionerCleave(c, f, spec, lit, accent, core, reach, u, age, fade, sc, low);
+            case "joust_lance" -> joustLance(c, f, spec, lit, accent, core, reach, u, age, fade, sc, low);
+            case "pavise_wall" -> paviseWall(c, f, spec, lit, accent, core, u, age, fade, sc, low);
+            case "rapier_salute" -> rapierSalute(c, f, spec, lit, accent, core, reach, u, age, fade, sc, low);
+            case "swordbreaker_parry" -> swordbreakerParry(c, f, spec, lit, accent, core, u, age, fade, sc, low);
+            case "twin_scabbards" -> twinScabbards(c, f, spec, lit, accent, core, u, age, fade, sc, low);
+            case "vault_staff" -> vaultStaff(c, f, spec, lit, accent, core, u, age, fade, sc, low);
             default -> sabreFeint(c, f, spec, lit, accent, core, reach, u, age, fade, sc, low);
         }
     }
@@ -830,6 +854,264 @@ public final class RequipShapes {
         f.dir(0, 0, 1, D);
         drawSword(c, B, D, .3 + s.variant * .4, .95 * sc, s.material, lit, accent, fade, false);
         impactBurst(c, f, s, front, u, lit, accent, core, 1.5 * sc, low);
+    }
+
+    // ---- Part 8 Requip unique silhouettes (11 spells; dagger_recall left for Claude) ----
+
+    /** Tall planted knight standard with fluttering swallowtail pennant, cross finial, and rally rings. */
+    private static void knightBanner(FxCanvas c, Frame f, Spec s, int lit, int accent, int core,
+                                     double u, double age, float fade, double sc, boolean low) {
+        double drop = Math.min(1.0, u * 2.4);
+        double py = -.85 + (1 - drop) * 1.2;
+        f.at(.55 * sc, py + 1.35 * sc, .75, A);
+        f.dir(0, 1, 0, D);
+        POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).scale(.07 * sc, .07 * sc, 2.7 * sc);
+        cel(c, SHAFT, Materials.IRON, lit, fade, true);
+        // Gold cross finial at peak
+        f.at(.55 * sc, py + 2.7 * sc, .75, B);
+        POSE.origin(B[0], B[1], B[2]).aim(0, 0, 1).scale(.45 * sc);
+        cel(c, STAR4, s.material, core, fade, true);
+        glow(STAR4, fade * .6f, lit, c);
+        // Two-segment fluttering crimson pennant banner
+        for (int seg = 0; seg < 2; seg++) {
+            double flutter = Math.sin(age * .45 - seg * 1.1) * (.08 + seg * .07);
+            f.at((.55 + .48 + seg * .55) * sc, py + 2.05 * sc, .75 + flutter, C);
+            POSE.origin(C[0], C[1], C[2]).aim(0, 0, 1).roll(flutter * 1.2).scale((.58 - seg * .12) * sc, (.42 - seg * .06) * sc, .05 * sc);
+            cel(c, SLAB, Materials.STEEL, seg == 0 ? accent : lit, fade, true);
+        }
+        // Rising rally ring expanding around allies (no warning circle: vertical crest shimmer).
+        double r = (1.1 + u * 2.2) * sc;
+        f.at(0, -.55 + u * .9, 0, B);
+        f.dir(0, 1, 0, D);
+        POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).scale(r);
+        glow(RING, fade * .48f, lit, c);
+        if (!low) {
+            Step33Shapes.risingPuff(c, s.puff, lit, true, B[0], B[1], B[2], .42 * sc, age * .2, fade * .75f);
+        }
+    }
+
+    /** Spiked iron flail head sweeping out along the outer edge of its radius on chain links. */
+    private static void chainFlail(FxCanvas c, Frame f, Spec s, int lit, int accent, int core,
+                                   double size, double u, double age, float fade, double sc, boolean low) {
+        double orbit = Math.max(2.6, Math.min(4.8, size * .85));
+        double sweep = u * TAU * 1.35;
+        double hx = Math.cos(sweep) * orbit, hz = Math.sin(sweep) * orbit;
+        int links = low ? 4 : Math.max(6, s.count);
+        for (int i = 1; i < links; i++) {
+            double t = i / (double) links;
+            f.at(hx * t, .15 + Math.sin(t * Math.PI) * -.15, hz * t, A);
+            POSE.origin(A[0], A[1], A[2]).aim(hx, 0, hz).roll(i * .9).scale(.14 * sc, .14 * sc, .28 * sc);
+            cel(c, RING, s.material, i % 2 == 0 ? lit : Materials.darken(lit, .72f), fade, true);
+        }
+        f.at(hx, .15, hz, B);
+        POSE.origin(B[0], B[1], B[2]).aim(hx, 0, hz).roll(age * .45).scale(.95 * sc);
+        cel(c, MACE_HEAD, s.material, lit, fade, true);
+        glow(MACE_HEAD, fade * .4f, accent, c);
+        int spikes = low ? 3 : 6;
+        for (int i = 0; i < spikes; i++) {
+            double ang = i * TAU / spikes + age * .3;
+            f.dir(Math.cos(ang), Math.sin(ang) * .45, Math.sin(ang), D);
+            POSE.origin(B[0] + D[0] * .32 * sc, B[1] + D[1] * .32 * sc, B[2] + D[2] * .32 * sc)
+                    .aim(D[0], D[1], D[2]).scale(.62 * sc);
+            cel(c, SPIKE, Materials.IRON, accent, fade, true);
+        }
+        if (!low && u > .35) {
+            Step33Shapes.risingPuff(c, s.puff, accent, false, B[0], B[1], B[2], .48 * sc, age * .25, fade * .8f);
+        }
+    }
+
+    /** Iaido scabbard stance with a gleaming coiled draw-cut crescent ready to counter melee hits. */
+    private static void iaidoDraw(FxCanvas c, Frame f, Spec s, int lit, int accent, int core,
+                                  double u, double age, float fade, double sc, boolean low) {
+        // Slanted sheath resting across the hip/left side
+        f.at(-.52 * sc, -.15, .55, A);
+        f.dir(-.35, -.12, .92, D);
+        POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).scale(.12 * sc, .08 * sc, 1.55 * sc);
+        cel(c, SLAB, Materials.IRON, accent, fade, true);
+        // Quick silver draw flash snapping diagonally across the front
+        double slash = Math.min(1.0, u * 2.1);
+        f.at(-.25 + .6 * slash, -.05 + .15 * slash, 1.05, B);
+        f.dir(0, 0, 1, D);
+        POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).roll(-.55 + slash * .4).scale((1.15 + .45 * slash) * sc);
+        cel(c, CRESCENT, s.material, lit, fade * .95f, true);
+        glow(CRESCENT, fade * .55f, core, c);
+        if (!low) {
+            f.at(-.3 * sc, -.05, .8, C);
+            POSE.origin(C[0], C[1], C[2]).aim(0, 0, 1).roll(age * .2).scale(.45 * sc);
+            glow(STAR4, fade * .68f, core, c);
+        }
+    }
+
+    /** Needle-rigid diamond estoc driving straight forward through shattered guard rings. */
+    private static void estocPierce(FxCanvas c, Frame f, Spec s, int lit, int accent, int core,
+                                    double reach, double u, double age, float fade, double sc, boolean low) {
+        double front = Math.min(reach * 1.15, 1.2 + reach * Math.min(1, u * 1.85));
+        f.at(0, .05, front, A);
+        f.dir(0, 0, 1, D);
+        POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).scale(.08 * sc, .08 * sc, 2.5 * sc);
+        cel(c, SPEAR_HEAD, s.material, lit, fade, true);
+        glow(SPEAR_HEAD, fade * .5f, core, c);
+        // Shattering armor ring shards flying outward where it breaks guard
+        int rings = low ? 2 : 3;
+        for (int i = 0; i < rings; i++) {
+            double z = 1.0 + i * (front - 1.0) / Math.max(1, rings);
+            f.at(0, .05, z, B);
+            POSE.origin(B[0], B[1], B[2]).aim(0, 0, 1).roll(age * .3 + i).scale((.45 + u * .55) * sc);
+            glow(RING, fade * (.55f - i * .1f), accent, c);
+        }
+        impactBurst(c, f, s, front, u, lit, accent, core, 1.55 * sc, low);
+    }
+
+    /** Massive broad flat-tipped executioner greatsword chopping vertically down into stone dust. */
+    private static void executionerCleave(FxCanvas c, Frame f, Spec s, int lit, int accent, int core,
+                                          double reach, double u, double age, float fade, double sc, boolean low) {
+        double swing = Math.min(1.0, u * 2.2);
+        double pitch = -1.25 + swing * 2.45;
+        double front = Math.min(reach, 2.5);
+        f.at(0, Math.cos(pitch) * 1.35 * sc + .3, front * .75 + Math.sin(pitch) * .9 * sc, A);
+        f.dir(0, -Math.sin(pitch), Math.cos(pitch), D);
+        drawSword(c, A, D, 1.57, 1.45 * sc, s.material, lit, accent, fade, true);
+        // Heavy crimson edge glow & downward impact slab
+        if (swing > .7) {
+            double hit = Math.min(1.0, (u - .25) / .65);
+            f.at(0, -.55, front, B);
+            f.dir(0, 1, 0, D);
+            POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).scale((.8 + hit * 1.8) * sc);
+            glow(RING, (float) ((1 - hit * .6) * fade * .65), accent, c);
+            if (!low) {
+                for (int i = -1; i <= 1; i++) {
+                    f.at(i * .65 * sc, -.35 + hit * .35, front, C);
+                    Step33Shapes.risingPuff(c, s.puff, accent, i == 0, C[0], C[1], C[2], .52 * sc, age * .25, fade * .85f);
+                }
+            }
+        }
+        impactBurst(c, f, s, front, u, lit, accent, core, 2.2 * sc, low);
+    }
+
+    /** Conical tournament vamplate + long striped jousting lance charging straight ahead with wind cones. */
+    private static void joustLance(FxCanvas c, Frame f, Spec s, int lit, int accent, int core,
+                                   double reach, double u, double age, float fade, double sc, boolean low) {
+        double front = Math.min(reach, 1.6 + reach * .65 * Math.min(1, u * 1.6));
+        f.at(0, .05, front, A);
+        f.dir(0, 0, 1, D);
+        drawSpear(c, A, D, 0, 1.45 * sc, s.material, lit, accent, fade, 2.6);
+        // Conical crimson/gold vamplate guard ring behind tip
+        f.at(0, .05, Math.max(.8, front - 1.5 * sc), B);
+        POSE.origin(B[0], B[1], B[2]).aim(0, 0, 1).scale(.58 * sc, .58 * sc, .32 * sc);
+        cel(c, MACE_HEAD, Materials.IRON, accent, fade, true);
+        if (!low) {
+            for (int i = 0; i < 2; i++) {
+                f.at(0, .05, Math.max(.9, front - .8 - i * .9), C);
+                POSE.origin(C[0], C[1], C[2]).aim(0, 0, 1).roll(age * .4 + i).scale((.65 + i * .3) * sc);
+                glow(RING, fade * (.52f - i * .15f), core, c);
+            }
+        }
+        impactBurst(c, f, s, front, u, lit, accent, core, 1.8 * sc, low);
+    }
+
+    /** Tall rounded siege pavise tower shield with cross-bracing and 3 glowing pip gems matching hits: 3. */
+    private static void paviseWall(FxCanvas c, Frame f, Spec s, int lit, int accent, int core,
+                                   double u, double age, float fade, double sc, boolean low) {
+        double rise = Math.min(1.0, u * 2.5);
+        f.at(0, -.15 + (1 - rise) * -.45, 1.25, A);
+        f.dir(0, 0, 1, D);
+        POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).scale(1.38 * sc, 1.55 * sc, 1.15 * sc);
+        cel(c, KITE_SHIELD, s.material, lit, fade, true);
+        // Vertical iron rib & crimson heraldic chevron bar
+        f.at(0, -.15, 1.38, B);
+        POSE.origin(B[0], B[1], B[2]).aim(0, 0, 1).scale(.14 * sc, 1.55 * sc, .08 * sc);
+        cel(c, SLAB, Materials.IRON, accent, fade, true);
+        f.at(0, .05, 1.4, B);
+        POSE.origin(B[0], B[1], B[2]).aim(0, 0, 1).scale(.82 * sc, .14 * sc, .08 * sc);
+        cel(c, SLAB, Materials.IRON, accent, fade, true);
+        // Three floating shield-pip gems above the top rim (hits: 3)
+        for (int i = -1; i <= 1; i++) {
+            f.at(i * .42 * sc, .98 * sc + Math.sin(age * .35 + i) * .06, 1.25, C);
+            POSE.origin(C[0], C[1], C[2]).aim(0, 0, 1).roll(age * .25).scale(.22 * sc);
+            cel(c, SHARD, Materials.STAR, core, fade, true);
+            glow(SHARD, fade * .6f, lit, c);
+        }
+    }
+
+    /** Ornate swept-hilt rapier executing a salute arc then a laser-thin Z-feint pinpoint thrust. */
+    private static void rapierSalute(FxCanvas c, Frame f, Spec s, int lit, int accent, int core,
+                                     double reach, double u, double age, float fade, double sc, boolean low) {
+        double phase = Math.min(1.0, u * 1.9);
+        double front = Math.min(reach, 1.2 + reach * .72 * phase);
+        double flick = phase < .4 ? Math.sin(phase / .4 * Math.PI) * .45 : 0;
+        f.at(flick * .5, .1 + flick * .4, front, A);
+        f.dir(-flick * .25, flick * .2, 1, D);
+        POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).scale(.05 * sc, .05 * sc, 2.35 * sc);
+        cel(c, SPEAR_HEAD, s.material, lit, fade, true);
+        // Bell guard cup in gold
+        f.at(flick * .5 - D[0] * .9, .1 + flick * .4 - D[1] * .9, Math.max(.7, front - .95), B);
+        POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).scale(.28 * sc);
+        cel(c, ORB, Materials.CELESTIAL, accent, fade, true);
+        // Pinpoint tip spark
+        f.at(flick * .5, .1 + flick * .4, front + .6, C);
+        POSE.origin(C[0], C[1], C[2]).aim(0, 0, 1).roll(age * .45).scale(.48 * sc);
+        glow(STAR4, fade * .85f, core, c);
+        if (!low) impactBurst(c, f, s, front, u, lit, accent, core, 1.25 * sc, false);
+    }
+
+    /** Heavy notched parrying dagger/swordbreaker angled diagonally to catch incoming blades. */
+    private static void swordbreakerParry(FxCanvas c, Frame f, Spec s, int lit, int accent, int core,
+                                          double u, double age, float fade, double sc, boolean low) {
+        f.at(.1, .08, 1.15, A);
+        f.dir(-.42, .55, .72, D);
+        drawSword(c, A, D, .4, 1.1 * sc, s.material, lit, accent, fade, false);
+        // Comb-like catching notches along the blade spine
+        for (int i = 0; i < (low ? 2 : 3); i++) {
+            double t = -.35 + i * .35;
+            f.at(.1 + t * .28, .08 + t * .32, 1.15 + t * .3, B);
+            POSE.origin(B[0], B[1], B[2]).aim(1, 0, 0).scale(.18 * sc, .08 * sc, .08 * sc);
+            cel(c, SLAB, Materials.IRON, accent, fade, true);
+        }
+        // Deflection sparks radiating off the notched edge
+        double pulse = .55 + .45 * Math.sin(age * .7);
+        f.at(.0, .2, 1.25, C);
+        POSE.origin(C[0], C[1], C[2]).aim(0, 0, 1).roll(age * .4).scale((.6 + .35 * pulse) * sc);
+        glow(STAR5, fade * .55f, accent, c);
+    }
+
+    /** Two floating crossed scabbard sheaths flanking the shoulders that snap inward to intercept shots. */
+    private static void twinScabbards(FxCanvas c, Frame f, Spec s, int lit, int accent, int core,
+                                      double u, double age, float fade, double sc, boolean low) {
+        double snap = Math.sin(u * Math.PI) * .28;
+        for (int side = -1; side <= 1; side += 2) {
+            f.at(side * (.78 - snap) * sc, .12 + Math.sin(age * .35 + side) * .08, .92, A);
+            f.dir(side * -.25, .15, .95, D);
+            POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).scale(.16 * sc, .11 * sc, 1.65 * sc);
+            cel(c, SLAB, s.material, lit, fade, true);
+            // Gold chape tip cap
+            f.at(side * (.78 - snap) * sc + D[0] * .78 * sc, .12 + D[1] * .78 * sc, .92 + D[2] * .78 * sc, B);
+            POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).scale(.2 * sc);
+            cel(c, SHARD, Materials.CELESTIAL, accent, fade, true);
+            if (!low) glow(SHARD, fade * .48f, core, c);
+        }
+    }
+
+    /** Tall iron-shod quarterstaff planting diagonally beneath the caster's vault with green wind rings. */
+    private static void vaultStaff(FxCanvas c, Frame f, Spec s, int lit, int accent, int core,
+                                   double u, double age, float fade, double sc, boolean low) {
+        double tilt = -.45 + u * .9;
+        f.at(0, -.35 + u * .5, .45 - u * .65, A);
+        f.dir(0, Math.cos(tilt), Math.sin(tilt), D);
+        POSE.origin(A[0], A[1], A[2]).aim(D[0], D[1], D[2]).scale(.075 * sc, .075 * sc, 2.4 * sc);
+        cel(c, SHAFT, s.material, lit, fade, true);
+        // Iron ferrules on both ends
+        for (int end = -1; end <= 1; end += 2) {
+            POSE.origin(A[0] + D[0] * end * 1.1 * sc, A[1] + D[1] * end * 1.1 * sc, A[2] + D[2] * end * 1.1 * sc)
+                    .aim(D[0], D[1], D[2]).scale(.14 * sc);
+            cel(c, ORB, Materials.IRON, accent, fade, true);
+        }
+        // Upward spring rings propelling the dodge vault
+        for (int i = 0; i < (low ? 1 : 2); i++) {
+            f.at(0, -.7 + u * (.9 + i * .45), -.2 * i, B);
+            f.dir(0, 1, 0, D);
+            POSE.origin(B[0], B[1], B[2]).aim(D[0], D[1], D[2]).scale((.7 + u * .8 - i * .15) * sc);
+            glow(RING, fade * (.55f - i * .18f), accent, c);
+        }
     }
 
     // ---- Low-level cel/outline/glow helpers ----

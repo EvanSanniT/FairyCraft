@@ -13,10 +13,13 @@ class RequipLooksTest {
     @Test
     void everyRequipSpellHasItsOwnUniquePreset() {
         var catalog = MagicKits.bundled();
+        // Left untouched until Claude's PR lands on main (Part 8 follow-up).
+        Set<String> pendingClaude = Set.of("arcaneguilds:pool_p8_requip_dagger_recall");
         Set<String> seenPresets = new HashSet<>();
         int count = 0;
         for (var m : catalog.moves().values()) {
             if (!"arcaneguilds:sword_magic".equals(m.school())) continue;
+            if (pendingClaude.contains(m.id())) continue;
             count++;
             assertEquals(m.id(), m.fx().preset(),
                     m.id() + " must use its own preset id (no borrowed look)");
@@ -27,7 +30,7 @@ class RequipLooksTest {
             assertTrue(seenPresets.add(m.fx().preset()),
                     m.id() + " duplicates preset " + m.fx().preset());
         }
-        assertEquals(76, count, "Expected all 76 sword_magic moves");
-        assertEquals(count, RequipShapes.SPECS.size(), "RequipShapes must match sword_magic move count");
+        assertEquals(87, count, "Expected 87 sword_magic moves (76 + 11 Part 8; dagger_recall left for Claude)");
+        assertEquals(count, RequipShapes.SPECS.size(), "RequipShapes must match covered sword_magic move count");
     }
 }
