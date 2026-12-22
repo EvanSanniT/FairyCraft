@@ -1,6 +1,7 @@
 package com.arcaneguilds.magic.client;
 
 import com.arcaneguilds.magic.kit.MoveDef;
+import com.arcaneguilds.magic.kit.SoundCrowd;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -433,6 +434,12 @@ final class SoundStacks {
     }
 
     private static final RandomSource RANDOM = RandomSource.create();
+    private static final SoundCrowd CROWD = new SoundCrowd();
+
+    /** From the player's body, not the camera, so third person hears its own casts at full volume. */
+    private static double toListener(Minecraft mc, Vec3 at) {
+        return mc.player == null ? 0 : mc.player.position().distanceTo(at);
+    }
 
     static void play(MoveDef m, Beat beat, Vec3 at) {
         play(of(m, beat), at);
@@ -442,9 +449,12 @@ final class SoundStacks {
     static void play(List<Layer> layers, Vec3 at) {
         var mc = Minecraft.getInstance();
         if (mc.level == null || layers.isEmpty()) return;
+        long now = mc.level.getGameTime();
+        float crowd = CROWD.add(now, toListener(mc, at));
         for (Layer l : layers) {
+            if (!CROWD.allow(now, l)) continue;
             float pitch = l.pitch * (0.92f + RANDOM.nextFloat() * 0.16f);
-            var sound = new SimpleSoundInstance(l.sound, SoundSource.PLAYERS, l.volume, pitch, RANDOM, false, 0,
+            var sound = new SimpleSoundInstance(l.sound, SoundSource.PLAYERS, l.volume * crowd, pitch, RANDOM, false, 0,
                     SoundInstance.Attenuation.LINEAR, at.x, at.y, at.z, false);
             if (l.delay > 0) mc.getSoundManager().playDelayed(sound, l.delay);
             else mc.getSoundManager().play(sound);
@@ -456,7 +466,7 @@ final class SoundStacks {
         var layers = of(m, Beat.FAR);
         if (mc.level == null || layers.isEmpty()) return;
         double d = mc.gameRenderer.getMainCamera().getPosition().distanceTo(at);
-        float volume = tailVolume(d);
+        float volume = tailVolume(d) * CROWD.gain(mc.level.getGameTime(), toListener(mc, at));
         if (volume <= 0) return;
         for (Layer l : layers)
             mc.getSoundManager().play(new SimpleSoundInstance(l.sound, SoundSource.PLAYERS, volume * l.volume,
