@@ -3,6 +3,7 @@ package com.arcaneguilds.magic;
 import com.arcaneguilds.core.ArcaneGuilds;
 import com.arcaneguilds.core.config.ServerSettings;
 import com.arcaneguilds.core.platform.PlayerStore;
+import com.arcaneguilds.magic.balance.FairFights;
 import com.arcaneguilds.magic.kit.PowerConfig;
 import com.arcaneguilds.magic.progress.Stat;
 import com.arcaneguilds.magic.progress.Stats;
@@ -219,7 +220,19 @@ public final class Power {
                 }
             }
         }
+        if (victim instanceof ServerPlayer hurt && source.getEntity() instanceof ServerPlayer attacker && hurt != attacker)
+            amount *= pvpDial(attacker, hurt);
         return new IncomingResult(amount, fistHit, fistMonster);
+    }
+
+    /** Both schools' dials for one player hitting another (balance.json); players without a magic have none. */
+    private static float pvpDial(ServerPlayer attacker, ServerPlayer victim) {
+        var from = PlayerStore.INSTANCE.magic(attacker);
+        var to = PlayerStore.INSTANCE.magic(victim);
+        double dial = 1;
+        if (from.hasChosen()) dial *= FairFights.pvpDealt(from.schoolId());
+        if (to.hasChosen()) dial *= FairFights.pvpTaken(to.schoolId(), MagicKits.role(to));
+        return (float) dial;
     }
 
     /** Pure math helper tested in {@code PowerTest}: scales an empty-hand mage punch. */

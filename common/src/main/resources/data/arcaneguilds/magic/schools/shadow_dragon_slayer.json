@@ -41,13 +41,13 @@
     "arcaneguilds:pool_b_shadow_dragons_starless_maw"
   ],
   "stat_weights": {
-    "strength": 0.15,
-    "health": 0.1,
-    "defense": 0.05,
-    "ethernano": 0.1,
-    "magic_power": 0.1,
-    "focus": 0.15,
-    "speed": 0.35
+    "strength": 0.11,
+    "health": 0.17,
+    "defense": 0.09,
+    "ethernano": 0.08,
+    "magic_power": 0.17,
+    "focus": 0.11,
+    "speed": 0.27
   },
   "lost": {
     "family": "dragon",

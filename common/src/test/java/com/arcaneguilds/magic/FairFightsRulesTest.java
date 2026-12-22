@@ -125,6 +125,14 @@ class FairFightsRulesTest {
                 .map(level -> SparringSim.run(catalog, Fighter.Setup.at(level))).toList();
         sb.append(String.format(Locale.ROOT, "OVER_75_LEVEL_1=%d OVER_75_LEVEL_100=%d%n",
                 ends.get(0).overSeventyFive().size(), ends.get(1).overSeventyFive().size()));
+        // Steps B2 and B3: nobody runs away and nobody is left behind at any level. Before them, 350 to 503 of the 703
+        // matchups were lopsided. What is left is mostly a Slayer eating the only element the other school has.
+        for (var report : java.util.List.of(ends.get(0), r, ends.get(1))) {
+            assertTrue(report.overSeventyFive().size() <= 60, "lopsided matchups: " + report.overSeventyFive().size());
+            for (var sc : report.schools())
+                assertTrue(sc.avgWinRate() > 0.35 && sc.avgWinRate() < 0.68, sc.school() + " wins " + sc.avgWinRate());
+            assertEquals(0.60, slayersAgainstOthers(catalog, report), 0.05, "Slayers win about 60% of even fights");
+        }
         sb.append("SCHOOL_RATES:\n");
         for (var sc : r.schools()) {
             sb.append(String.format(Locale.ROOT, "  %s\t%d\t%d\t%.1f%%\t%.1f%%\t%.1f%%\t%.1f\t%s\t%s%n",
@@ -152,5 +160,34 @@ class FairFightsRulesTest {
         Files.createDirectories(out.getParent());
         Files.writeString(out, sb.toString());
         Files.writeString(Path.of("build/fair-fights-changed.txt"), changedLines.toString());
+    }
+
+    private static double slayersAgainstOthers(com.arcaneguilds.magic.kit.KitCatalog catalog, SparringSim.Report report) {
+        double wins = 0, games = 0;
+        for (var m : report.matchups()) {
+            boolean a = slayer(catalog, m.a()), b = slayer(catalog, m.b());
+            if (a == b || catalog.schools().get(a ? m.b() : m.a()).lostMagic()) continue;
+            wins += (a ? m.aWins() : m.bWins()) + m.draws() / 2.0;
+            games += m.aWins() + m.bWins() + m.draws();
+        }
+        return wins / games;
+    }
+
+    private static boolean slayer(com.arcaneguilds.magic.kit.KitCatalog catalog, String school) {
+        var lost = catalog.schools().get(school).lost();
+        return lost != null && lost.slayer();
+    }
+
+    @Test
+    void pvpDialsCoverEverySchoolAndTanksKeepTheirToughness() {
+        var catalog = MagicKits.bundled();
+        for (var school : catalog.schools().values()) {
+            if (!catalog.isEnabled(school.id())) continue;
+            assertTrue(FairFights.settings().pvpDials().containsKey(school.id()), school.id() + " needs a pvp dial");
+            double dealt = FairFights.pvpDealt(school.id()), taken = FairFights.pvpTaken(school.id(), school.role());
+            assertTrue(dealt >= FairFights.MIN_DIAL && dealt <= FairFights.MAX_DIAL, school.id() + " " + dealt);
+            assertEquals(school.role() == com.arcaneguilds.magic.kit.MagicRole.TANK ? 1 : 1 / dealt, taken, 1e-9, school.id());
+        }
+        assertEquals(1, FairFights.pvpDealt("arcaneguilds:unknown"));
     }
 }

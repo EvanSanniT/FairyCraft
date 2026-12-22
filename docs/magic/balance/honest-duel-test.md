@@ -71,4 +71,4 @@ Win rate against all other schools at Level 50, average skill:
 | high_speed | 18% |
 
 The gap comes from automatic stats: Health and Defense are worth far more in a duel than Mana, Focus and Speed, and
-tanks also take 25% less damage. Step B2 evens that out.
+tanks also take 25% less damage.

@@ -276,6 +276,7 @@ public final class SparringSim {
         double mana;
         long regenAfter = 0;
         long nextStrike = 0;
+        boolean holdFire = false;
         long safeUntil = 0;
         double lastHurt = 0;
         boolean powered = false, powerUsed = false;
@@ -619,7 +620,10 @@ public final class SparringSim {
         double dist = atk.distTo(def);
         if (dist > f.strikeReach() + (f.shot() ? 0 : 0.6)) return;
         if (f.strikeCost() > 0) {
-            if (atk.mana < f.strikeCost()) return;
+            // Every shot pauses Mana recovery, so a shooter holds fire when low and lets it come back.
+            if (atk.mana < f.mana() * 0.25) atk.holdFire = true;
+            else if (atk.mana > f.mana() * 0.6) atk.holdFire = false;
+            if (atk.holdFire || atk.mana < f.strikeCost()) return;
             atk.spend(f.strikeCost(), t);
         }
         atk.nextStrike = t + f.strikeTicks();

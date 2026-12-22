@@ -58,13 +58,13 @@
     }
   ],
   "stat_weights": {
-    "strength": 0.05,
-    "health": 0.1,
-    "defense": 0.15,
-    "ethernano": 0.15,
-    "magic_power": 0.3,
-    "focus": 0.15,
-    "speed": 0.1
+    "strength": 0.06,
+    "health": 0.09,
+    "defense": 0.13,
+    "ethernano": 0.17,
+    "magic_power": 0.26,
+    "focus": 0.17,
+    "speed": 0.12
   },
   "movement_moves": [
     "arcaneguilds:frost_slip",

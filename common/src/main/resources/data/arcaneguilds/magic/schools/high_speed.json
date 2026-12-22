@@ -44,13 +44,13 @@
     "arcaneguilds:high_speed_kick_barrage": "arcaneguilds:high_speed_rush"
   },
   "stat_weights": {
-    "strength": 0.15,
-    "health": 0.1,
-    "defense": 0.05,
-    "ethernano": 0.1,
-    "magic_power": 0.1,
-    "focus": 0.15,
-    "speed": 0.35
+    "strength": 0.06,
+    "health": 0.18,
+    "defense": 0.1,
+    "ethernano": 0.08,
+    "magic_power": 0.16,
+    "focus": 0.08,
+    "speed": 0.34
   },
   "movement_moves": [
     "arcaneguilds:quickstep",

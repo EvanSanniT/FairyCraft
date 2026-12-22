@@ -81,11 +81,13 @@ public record Fighter(String school, double health, double mana, double regen, d
                              Iterable<PowerUpDef> powerUps) {
         var points = Stats.allocateFor(s.level(), school.id(), stats);
         MagicRole role = school.role();
+        double dial = FairFights.pvpDealt(school.id());
         double origin = s.prestige() >= 1 ? SECOND_ORIGIN : 1;
         double damage = Stats.magicPowerMultiplier(points.get(Stat.MAGIC_POWER), stats)
-                * (role == MagicRole.ATTACKER ? MagicRole.ATTACK_BONUS : 1) * MageRank.prestigeDamage(s.prestige());
+                * (role == MagicRole.ATTACKER ? MagicRole.ATTACK_BONUS : 1) * MageRank.prestigeDamage(s.prestige()) * dial;
         double taken = (1 - Stats.defenseReduction(points.get(Stat.DEFENSE) + s.armour(), stats))
-                * (role == MagicRole.TANK ? MagicRole.TANK_TAKEN : 1);
+                * (role == MagicRole.TANK ? MagicRole.TANK_TAKEN : 1)
+                * FairFights.pvpTaken(school.id(), role);
         double regen = BASE_REGEN / 20 * Stats.regenMultiplier(points.get(Stat.FOCUS), stats) * origin
                 * (role == MagicRole.SUPPORT ? MagicRole.SUPPORT_REGEN : 1);
         double speed = 1 + Stats.speedBonus(points.get(Stat.SPEED), stats)
@@ -95,7 +97,7 @@ public record Fighter(String school, double health, double mana, double regen, d
         int ticks = FIST_TICKS, cost = 0;
         boolean shot = false;
         if (s.strikes()) {
-            double strength = Stats.strengthMultiplier(points.get(Stat.STRENGTH), stats);
+            double strength = Stats.strengthMultiplier(points.get(Stat.STRENGTH), stats) * dial;
             strike = (FIST + power.fistBonusVsPlayers()) * strength;
             // The strongest common weapon this magic can draw, if it uses weapons at all.
             for (var entry : school.arsenal()) {

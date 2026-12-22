@@ -7,9 +7,10 @@ Targets: Slayers win about 60% of even fights, other Lost Magic about 53%, no ma
 player must be able to beat a Slayer. No global nerfs. Tanks keep the 25% and pay with lower damage. Dragon Force stays.
 
 - [x] B1 honest duel test: `Fighter`, `SparringSim`, `SparringFighterTest`, `docs/magic/balance/honest-duel-test.md`
-- [ ] B2 even out `stat_weights` per school, then `QuestPaceTest`
-- [ ] B3 one PvP dial per school in `balance.json`, plus single-spell fixes (after the look PRs 196, 201 to 204 merge)
-- [ ] B4 three non-element spells each for Wind, Fire, Lightning, Ice-Make (names go to Evan first)
+- [x] B2 `stat_weights` evened out for 20 schools: `docs/magic/balance/even-schools.md`
+- [ ] B3 `pvp_dials` in `balance.json` done. Left, after look PRs 196 and 201 to 204 merge: every damaging Solid Script
+      spell is tagged fire (even Water and Oil), so Fire Slayers eat them all; retag to script
+- [ ] B4 three non-element spells each for Wind, Fire, Lightning, Ice-Make; Script and Seith have the same problem (names go to Evan first)
 - [ ] B5 fair `/duel` option, real power on challenges, no PvP rewards for beating someone far weaker
 - [ ] B6 ten matchups for Evan and Brad, plus the Prestige III free-stat check
 
